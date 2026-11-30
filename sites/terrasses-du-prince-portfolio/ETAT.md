@@ -1,21 +1,25 @@
-# ETAT : terrasses-du-prince-portfolio (phase 1 sur 3, 30/11/2026)
+# ETAT : terrasses-du-prince-portfolio (phase 2 sur 3 faite, 30/11/2026)
 
-## Fait
-- Gabarit ardoise copié et adapté ; DESIGN.md (matrice, décisions) ; contenu réel dans `src/data/site.ts` + `carte.json`.
-- 7 pages (accueil, carte, formules, salle, histoire, réservation, 404) ; build OK (`dist/terrasses-du-prince/portfolio/`, 2,3 Mo).
-- 14 photos WebP (`public/photos/`), og.jpg tiré de la photo de salle.
-- noindex, mention Maquette KYW et pied KYW vérifiés par grep sur chaque page.
+## Fait en phase 1
+- Gabarit ardoise adapté, DESIGN.md, contenu réel (`site.ts`, `carte.json`), 7 pages, 14 photos WebP, og.jpg, noindex / Maquette KYW / pied KYW.
 
-## Reste (phases 2 et 3)
-- QA navigateur : captures desktop/mobile, galerie `nth-child(3n)` avec 8 portraits, aperçus flottants, débordements 320-390 px, nom en deux lignes (« Les Terrasses » / « du Prince ») dans le hero et le loader, contraste de l'accent.
-- Test de clic réel de l'en-tête, bas de page en 1440 (leçon intégrée).
-- Favicon (encore celui du gabarit), `RAPPORT.md`, `pnpm index`, commit.
-- Loader.astro et Footer.astro non relus pour du texte propre au gabarit.
+## Fait en phase 2 (motion, états, mobile, finitions)
+- Motion du gabarit (loader, rideau, lignes écrites, spécialité effacée puis réécrite, onglets, prix écrits, mots géants, marquee d'état) conservé et vérifié : aucune erreur console, `is-loaded` atteint sur les 7 pages, en 1440 comme à 320 / 390.
+- Aperçu photo des lignes de carte : bug du gabarit corrigé (`overwrite: true` tuait les `quickTo`, l'aperçu restait figé hors écran) ; il se range désormais dans la gouttière à droite de la colonne de prix (jamais sur le plat lu), repli « à côté du pointeur » sous ~1200 px ; focus clavier idem. Mesuré : 1440 → x 1172-1412 ; 1100 → repli pointeur.
+- Loader : nom en deux lignes (comme le hero), centré, trait ambre sous le nom (engine.css le plaçait en bas, collé au trait).
+- Mobile : en-tête sans débordement (Formules/La salle masqués < 768, La maison < 421, Réserver masqué < 768 car la barre basse l'offre) ; titre du hero calé sur la gouttière sous 480 px (`--t-mega` = (100vw − 2rem) / 5,5, « TERRASSES » ne rogne plus à 320) ; mots géants de la salle 16 vw < 480 ; aucun débordement horizontal 320 / 360 / 390 / 430 / 479 sur les 6 pages ; cibles tactiles ≥ 44 px (`pointer: coarse`) et retour `:active`.
+- Reduced motion : 7 pages, zéro élément masqué (opacity / clip), loader absent, marquee statique, aperçu masqué (vignettes inline).
+- Horaires : cases vides (samedi midi) affichent « fermé » (accueil et réservation).
+- Favicon aux couleurs du site (T ambre sur bleu nuit), `theme-color` #1a1f24.
+- Tests faits (Playwright maison, sans shoot complet) : clics réels des 5 liens d'en-tête sur 6 pages (aucun échec), tap mobile des liens, bas de page 1440 et 390 (bande du site, mention Maquette KYW, logo KYW visibles, barre fixe ne les couvre pas), onglets et flèches, aperçu.
+- Build : `scripts/q.sh pp2-build node scripts/build-site.mjs sites/terrasses-du-prince-portfolio` OK (7 pages).
 
-## Décisions et hypothèses
-- Adresse : Gembloux (Avenue des Combattants 95), pas le siège BCE de Namur ; tél. 081 877 008 ; e-mail non affiché.
-- Horaires : 12h-14h30 et 18h30-22h, samedi midi fermé ; autres fermetures inconnues.
-- Chefs (Résimont, Tasseroul) cités avec « à confirmer » (2022) ; aucune distinction ni chiffre inventé.
-- Aperçu « Rigatoni » (photo de pâtes à la burrata) et « Cocktail Maison » : rapprochements plausibles, alt neutres, à signaler.
-- Placeholders : aucun plat, avis ou chiffre inventé ; seul `email.placeholder: true`.
-- `gabarits/UTILISATION.md` non modifié (protégé) : ajouter ardoise → terrasses-du-prince.
+## Reste (phase 3 et captures)
+- Agent « captures » : shoot complet + audit (axe, LCP) ; je n'ai pas lancé d'audit.
+- Contraste de l'accent ambre sur le clair (`.clair`) non mesuré ; pages 404 / formules / histoire / réservation vues seulement par script (pas de planche).
+- `RAPPORT.md` à écrire ; `gabarits/UTILISATION.md` (ardoise → terrasses-du-prince) à mettre à jour par la session mère.
+- Les anciennes hypothèses de la phase 1 (adresse Gembloux, chefs « à confirmer », aperçus Rigatoni et Cocktail Maison, seul `email.placeholder`) restent valables.
+
+## Pièges
+- Le dépôt est partagé avec les agents awwwards et legacy du même restaurant : à ma fin, un rebase / index fusionné (UU sur `data/suivi.html` et `dist/suivi/index.html`) et des `dist/terrasses-du-prince/portfolio/` partiellement indexés par un autre agent. Je n'ai touché ni à `suivi`, ni à `dist/index.html`.
+- Leçon proposée : `data/usage/test-3/lecons-proposees/terrasses-du-prince.md`.
