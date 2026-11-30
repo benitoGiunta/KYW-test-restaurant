@@ -1,0 +1,114 @@
+---
+// Accueil = l'ardoise. Pas de hero photo : nom en deux lignes, spécialités, onglets par temps du repas, lignes plat / prix.
+// Nom et accroche sont peints au premier rendu (aucun data-intro) : le texte est l'élément LCP.
+import Base from '../layouts/Base.astro';
+import Ardoise from '../components/Ardoise.astro';
+import { site, photoDe, adresseLigne, creneauService, platDe, specialitesNumeros } from '../data/site';
+import { u, asset } from '../lib/url';
+const salle = photoDe('/photos/hero-salle-960.webp');
+const trio = photoDe('/photos/table-dressee.webp');
+const specs = specialitesNumeros.map((n) => platDe(n)!).filter(Boolean);
+const carte = `https://www.openstreetmap.org/?mlat=${site.geo.lat}&mlon=${site.geo.lon}#map=18/${site.geo.lat}/${site.geo.lon}`;
+---
+<Base>
+  <section class="ardoise col-carte" aria-label="L'ardoise">
+    <div>
+      <h1 class="ardoise__nom cap"><span>{site.nomLignes[0]}</span><span>{site.nomLignes[1]}</span></h1>
+      <p class="ardoise__accroche lead">{site.baseline}</p>
+      <a class="ardoise__lien" href={u('/formules/')}>Les menus et le lunch <span aria-hidden="true">→</span></a>
+
+      <p class="petite-cap" style="margin-top: calc(var(--u) * 3)">Les spécialités de la maison</p>
+      <ul class="specs">
+        {specs.map((p) => (
+          <li class="spec"><span class="spec__num">{p.numero}</span><span class="spec__nom">{p.nom}</span><span class="spec__prix num">{p.prix}</span></li>
+        ))}
+      </ul>
+
+      <Ardoise />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="formules-titre">
+    <div class="col-carte">
+      <div>
+        <p class="petite-cap">Menus et lunch</p>
+        <h2 class="cap cat__titre" id="formules-titre" data-split="words">Cinq façons de passer à table</h2>
+        <div class="formules" style="margin-top: calc(var(--u) * 3)">
+          {site.menus.map((m, i) => (
+            <article class="formule" data-reveal="fade" data-delay={String(i * 0.1)}>
+              <p class="formule__prix num" data-prix-ecrit>{m.prix}</p>
+              <h3 class="formule__nom">{m.nom}</h3>
+              <p class="formule__quand">{m.quand}</p>
+              <p class="formule__desc">{m.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="salle clair" aria-labelledby="salle-titre">
+    <div class="wrap salle__grid">
+      <figure class="salle__media" data-reveal="clip">
+        <img src={asset(salle.src)} alt={salle.alt} width={salle.largeur} height={salle.hauteur} loading="lazy" decoding="async" />
+      </figure>
+      <div>
+        <p class="petite-cap">La salle</p>
+        <h2 class="cat__titre cap" id="salle-titre" data-split="lines">Lanternes rouges, banquettes brunes et chaises fuchsia</h2>
+        <p class="muted" style="margin-top: var(--u)">Une salle en longueur, un comptoir éclairé en bleu, des tables dressées pour un anniversaire ou un dîner d'affaires.</p>
+        <a class="ardoise__lien" href={u('/salle/')}>Voir la salle <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <ul class="mots cap wrap" data-mots aria-label="Salle, bar, banquettes">
+      {site.motsSalle.map((m) => <li>{m}</li>)}
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="maison-titre">
+    <div class="wrap maison">
+      <figure class="maison__media" data-reveal="fade">
+        <img src={asset(trio.src)} alt={trio.alt} width={trio.largeur} height={trio.hauteur} loading="lazy" decoding="async" />
+      </figure>
+      <div data-reveal="fade" data-delay="0.15">
+        <p class="petite-cap">La maison</p>
+        <h2 class="cap" id="maison-titre">Une cuisine de quartier</h2>
+        <p>{site.histoire[0]}</p>
+        <p style="margin-top: var(--u)">{site.histoire[2]}</p>
+        <a class="lien" href={u('/histoire/')}>La maison <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="horaires-titre">
+    <div class="wrap acces">
+      <div>
+        <p class="petite-cap">Horaires</p>
+        <h2 class="cap cat__titre" id="horaires-titre">Midi et soir</h2>
+        <table class="horaires" style="margin-top: var(--u)">
+          <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+          <tbody>
+            {site.horaires.map((h) => {
+              const midi = creneauService(h, 'midi'); const soir = creneauService(h, 'soir');
+              return (
+                <tr data-jour-ligne-tab={h.jour}>
+                  <td>{h.jour}</td>
+                  {h.creneaux.length ? (<>
+                    <td class={midi ? undefined : 'ferme'}>{midi ? `${midi.ouverture} à ${midi.fermeture}` : ''}</td>
+                    <td class={soir ? undefined : 'ferme'}>{soir ? `${soir.ouverture} à ${soir.fermeture}` : ''}</td>
+                  </>) : <td class="ferme" colspan="2">{h.note || 'fermé'}</td>}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div class="stack">
+        <p class="petite-cap">Accès</p>
+        <address><strong>{site.nom}</strong><br />{adresseLigne()}</address>
+        {site.acces.map((a) => <p class={a.placeholder ? 'muted' : undefined}>{a.texte}</p>)}
+        <p><a class="link" href={carte} rel="noopener">Voir sur la carte</a></p>
+        <p><a class="link" href={u('/reservation/')}>Réserver une table</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

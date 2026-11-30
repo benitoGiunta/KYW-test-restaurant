@@ -1,0 +1,20 @@
+---
+// L'ardoise : onglets par temps du repas (la carte est la même midi et soir), panneaux de catégories. Sans JS : tout affiché.
+import { site, groupes } from '../data/site';
+import Lignes from './Lignes.astro';
+const services = groupes.map((g) => ({ id: g.id, label: g.label, sous: g.sous, cats: site.carte.filter((c) => c.groupe === g.id) }));
+---
+<div class="onglets" role="tablist" aria-label="La carte" data-onglets>
+  {services.map((s) => (
+    <button class="onglets__tab" role="tab" id={`tab-${s.id}`} aria-controls={`panneau-${s.id}`} aria-selected="false" data-service={s.id} type="button">
+      {s.label}<small>{s.sous}</small>
+    </button>
+  ))}
+  <span class="onglets__trait" data-trait aria-hidden="true"></span>
+</div>
+{services.map((s) => (
+  <div class="panneau" id={`panneau-${s.id}`} role="tabpanel" aria-labelledby={`tab-${s.id}`} hidden>
+    <h2 class="panneau__titre-js cap cat__titre" style="margin-top: calc(var(--u) * 4)">{s.label}</h2>
+    {s.cats.map((c) => <Lignes cat={c} />)}
+  </div>
+))}
