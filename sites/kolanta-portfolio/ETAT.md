@@ -1,0 +1,5 @@
+# ETAT kolanta-portfolio (phase 1/3, construction-1)
+Fait : gabarit encre copié et adapté ; DESIGN.md ; site.ts + carte.json (56 plats) ; 16 photos WebP + 960 ; pages accueil, carte, emporter, histoire (« La maison »), réservation, 404 ; Plan redessiné ; tokens bleu nuit / bordeaux ; favicon, OG ; build OK (`dist/kolanta/portfolio/`, 6 pages) ; noindex, mention KYW et pied de page présents.
+Reste (phases 2 et 3) : motion et QA navigateur (hero, rouleau scrub avec 12 plats, TitreV, loader), contrôle des `.portraits` CSS avec 3 photos portrait sur l'accueil, vérif mobile du header à 4 liens, contrôle clics d'en-tête et bas de page (leçon portfolio), RAPPORT.md, `pnpm index`, commit de `dist/`.
+Décisions : voir DESIGN.md. `gabarits/UTILISATION.md` à mettre à jour (interdit en test) : encre + kolanta.
+Pièges : photos presque toutes en portrait (hero sur canard / soupe rouge) ; réservation téléphone seulement (pas de bouton en ligne) ; `base.css` commentaire « Portraits (chefs) » réutilisé pour la salle.

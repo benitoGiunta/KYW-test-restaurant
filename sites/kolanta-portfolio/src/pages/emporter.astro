@@ -1,0 +1,32 @@
+---
+// Page « À emporter » réelle : le site actuel propose un « menu à emporter » (dépliant : carte entière et menus A et B).
+// Aucun délai, aucun mode de commande, aucune zone : le dossier ne les donne pas ; seul le téléphone est affiché.
+import Base from '../layouts/Base.astro';
+import HeroPage from '../components/HeroPage.astro';
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const { emporter } = site;
+---
+<Base title="À emporter" description={`Le menu à emporter de ${site.nom} à ${site.adresse.commune} : la carte entière et les menus A et B, à venir chercher sur place.`} preloads={[{ href: '/photos/plat-pad-thai-960.webp', media: '(max-width: 767px)' }, { href: '/photos/plat-pad-thai.webp', media: '(min-width: 768px)' }]}>
+  <HeroPage photo="/photos/plat-pad-thai.webp" photoMobile="/photos/plat-pad-thai-960.webp" titre={emporter.titre} phrase="La carte de la maison, à venir chercher sur place." />
+
+  <section class="section" aria-labelledby="emporter-titre">
+    <div class="wrap colonne">
+      <p class="chapeau" data-reveal="fade">01</p>
+      <h2 class="titre-centre" id="emporter-titre" data-split="lines">Le menu à emporter</h2>
+      <p class="texte" data-reveal="up">{emporter.texte}</p>
+    </div>
+    <div class="wrap emporter-liste" style="margin-top: calc(var(--u) * 3)">
+      <ul style="list-style: none; padding: 0" data-reveal="up">
+        {site.menus.map((m) => (
+          <li class="ligne ligne--sans"><span class="ligne__num" aria-hidden="true">·</span><span class="ligne__nom">{m.nom}<span class="ligne__desc">{m.lignes.map((l) => l.join(' ou ')).join(', ')}</span></span><span class="ligne__prix">{m.prix}</span></li>
+        ))}
+        <li class="ligne ligne--sans"><span class="ligne__num" aria-hidden="true">·</span><span class="ligne__nom">À la carte<span class="ligne__desc">{site.noteRiz}</span></span><span class="ligne__prix"></span></li>
+      </ul>
+      <div class="actions actions--centre">
+        <a class="btn btn--plein" href={telHref()}>Appeler le {site.telephone.replace('+32 ', '0')}</a>
+        <a class="btn" href={u('/carte/')}>Voir la carte</a>
+      </div>
+    </div>
+  </section>
+</Base>

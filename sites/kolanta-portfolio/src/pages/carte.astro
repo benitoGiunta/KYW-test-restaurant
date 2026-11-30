@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroPage from '../components/HeroPage.astro';
+import Rouleau from '../components/Rouleau.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+
+// Carte réelle : 56 plats numérotés transcrits du dépliant (src/data/carte.json), deux menus. Boissons et desserts :
+// inconnus au dossier, donc absents (jamais de ligne inventée).
+const piment = (n: number) => (n === 1 ? 'un piment' : n === 2 ? 'deux piments' : '');
+const chapeau = (i: number) => String(i + 2).padStart(2, '0');
+---
+<Base title="La carte" description={`La carte de ${site.nom} à ${site.adresse.commune} : potages, entrées, currys, sautés, canard, fruits de mer, pad thaï, menus A et B.`} preloads={[{ href: '/photos/plat-soupe-rouge-960.webp', media: '(max-width: 767px)' }, { href: '/photos/plat-soupe-rouge.webp', media: '(min-width: 768px)' }]}>
+  <HeroPage photo="/photos/plat-soupe-rouge.webp" photoMobile="/photos/plat-soupe-rouge-960.webp" titre="La carte" phrase="Cinquante-six plats numérotés et deux menus. Tous les plats sont servis avec du riz blanc." />
+
+  <section class="section" aria-labelledby="menus-titre">
+    <div class="wrap">
+      <p class="chapeau" data-reveal="fade">01</p>
+      <h2 class="titre-centre" id="menus-titre" data-split="lines" style="text-align: center">Les menus</h2>
+      <div class="formules">
+        {site.menus.map((m, i) => (
+          <article class="formule" data-reveal="up" data-delay={String(i * 0.1)}>
+            <h3>{m.nom}</h3>
+            <p class="formule__prix">{m.prix}</p>
+            {m.lignes.map((l) => <p>{l.join(' ou ')}</p>)}
+          </article>
+        ))}
+      </div>
+      <p class="menu-reel__sous" style="text-align: center; margin-top: 1.5rem" data-reveal="fade">Dessert de la maison compris dans chaque menu.</p>
+    </div>
+  </section>
+
+  {site.carte.map((c, i) => (
+    <section class="section section--serre" aria-labelledby={`cat-${i}`}>
+      <div class="wrap">
+        <div class="menu-reel">
+          <div class="menu-reel__entete">
+            <p class="chapeau" data-reveal="fade">{chapeau(i)}</p>
+            <h2 class="titre-centre" id={`cat-${i}`} data-split="lines">{c.categorie}</h2>
+          </div>
+          <ol class="menu-reel__lignes" style="list-style: none; padding: 0" data-reveal="up">
+            {c.plats.map((p) => (
+              <li class="ligne">
+                <span class="ligne__num">{p.numero}</span>
+                <span class="ligne__nom">{p.nom}{(p.description || p.piments > 0) && <span class="ligne__desc">{[p.description, piment(p.piments)].filter(Boolean).join(' · ')}</span>}</span>
+                <span class="ligne__prix">{p.prix}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section section--serre" aria-label="Réserver">
+    <div class="wrap menu-reel">
+      <p class="menu-reel__sous" style="text-align: center" data-reveal="fade">{site.noteRiz} Les plats se commandent aussi à emporter.</p>
+      <div class="actions actions--centre">
+        <a class="btn btn--plein" href={u('/reservation/')}>Réserver une table</a>
+        <a class="btn" href={u('/emporter/')}>À emporter</a>
+      </div>
+    </div>
+  </section>
+
+  <Rouleau epingle={false} id="rouleau" numero="11" />
+</Base>
