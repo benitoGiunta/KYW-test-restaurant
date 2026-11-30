@@ -94,7 +94,7 @@ export const site: Restaurant = {
   ],
   histoire: [
     'Ko Lanta est un restaurant thaïlandais Asian fusion installé chaussée de Dinant, à Wépion. La maison se présente comme un tout nouveau restaurant, ouvert aux familles, aux amis et aux occasions spéciales.',
-    'En cuisine, les plats sont préparés avec des ingrédients frais et authentiques. Les chefs combinent les techniques classiques avec une touche contemporaine : des currys, des sautés, des soupes parfumées, un pad thaï.',
+    'Au menu, des currys massaman, rouge et vert, des sautés, des raviolis, des soupes Tom Yum et Tom Kha, un pad thaï. Chaque plat arrive avec son riz blanc, et un ou deux piments signalent les currys relevés.',
     'Le restaurant se trouve derrière le centre paramédical de Wépion, en face du club nautique, côté Meuse. La salle est contemporaine : tables en bois, fauteuils en cuir, statue thaïlandaise et grande baie vitrée sur la verdure.',
     'La carte compte cinquante-six plats numérotés, des potages aux fruits de mer, et deux menus. Le homard grillé à l’ail et à l’oignon se réserve vingt-quatre heures à l’avance, pour deux personnes au minimum.',
   ],
@@ -117,8 +117,8 @@ export const site: Restaurant = {
     photo('/photos/plat-soupe-rouge.webp', 'Soupe rouge aux crevettes et citron vert, dans un bol doré', 1800, 802),
   ],
   valeurs: [
-    'Des ingrédients frais et authentiques',
-    'Les techniques classiques, avec une touche contemporaine',
+    'Cinquante-six plats numérotés et deux menus',
+    'Le homard grillé, sur réservation vingt-quatre heures à l’avance',
     'Du riz blanc avec chaque plat',
     'Le piment indiqué sur la carte : un ou deux selon le curry',
     'Ouvert midi et soir, sauf le mardi',
