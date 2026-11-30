@@ -13,7 +13,7 @@ export const resto = {
   facebookLabel: 'Les Coulisses sur Facebook',
   plan: 'https://www.openstreetmap.org/?mlat=50.4272&mlon=4.7563#map=17/50.4272/4.7563',
   geo: { lat: 50.4272098, lon: 4.7562715 },
-  depuis: '2010', // « Restaurant depuis 2010 » : visuel Noël du site, à confirmer
+  depuis: '2010', // « Restaurant depuis 2010 » : visuel Noël du site
   services: [
     { nom: 'Midi', de: `12${NB}h${NB}00`, a: `13${NB}h${NB}30`, iso: ['12:00', '13:30'] },
     { nom: 'Soir', de: `18${NB}h${NB}30`, a: `21${NB}h${NB}30`, iso: ['18:30', '21:30'] },

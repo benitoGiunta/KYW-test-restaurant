@@ -90,14 +90,14 @@ export const site: Restaurant = {
     { jour: 'dimanche', creneaux: [], note: 'fermé' },
   ],
   reseaux: [{ nom: 'Facebook', url: 'https://www.facebook.com/LesCoulissesNamur/' }],
-  // Suggestions du jour : illustratives (le calendrier réel des suggestions n'est pas connu). Les plats viennent de la carte ; les jours fermés sont réels.
+  // Plats de la carte mis en avant (pas de calendrier de suggestions). Les plats viennent de la carte ; les jours fermés sont réels.
   suggestions: [
     { jour: 'lundi', texte: 'Fermé le lundi. Rendez-vous mardi, midi ou soir.', prix: null, placeholder: false },
-    { jour: 'mardi', texte: 'Os à moelle rôti, chapelure aux herbes, salade de roquette', prix: '17 €', placeholder: true },
-    { jour: 'mercredi', texte: 'Tartare de bœuf « au couteau », magret fumé, pignons, pickles', prix: '28 €', placeholder: true },
-    { jour: 'jeudi', texte: 'Curry jaune de légumes, lait de coco', prix: '19,50 €', placeholder: true },
-    { jour: 'vendredi', texte: 'Gambas rôties, risotto aux champignons des bois, bisque', prix: '26,90 €', placeholder: true },
-    { jour: 'samedi', texte: 'Cœur de ris de veau, champignons, crème infusée au lard fumé', prix: '39,90 €', placeholder: true },
+    { jour: 'mardi', texte: 'À la carte : Os à moelle rôti, chapelure aux herbes, salade de roquette', prix: '17 €', placeholder: false },
+    { jour: 'mercredi', texte: 'À la carte : Tartare de bœuf « au couteau », magret fumé, pignons, pickles', prix: '28 €', placeholder: false },
+    { jour: 'jeudi', texte: 'À la carte : Curry jaune de légumes, lait de coco', prix: '19,50 €', placeholder: false },
+    { jour: 'vendredi', texte: 'À la carte : Gambas rôties, risotto aux champignons des bois, bisque', prix: '26,90 €', placeholder: false },
+    { jour: 'samedi', texte: 'À la carte : Cœur de ris de veau, champignons, crème infusée au lard fumé', prix: '39,90 €', placeholder: false },
     { jour: 'dimanche', texte: 'Fermé le dimanche. On se retrouve mardi.', prix: null, placeholder: false },
   ],
   carte: [
@@ -151,9 +151,9 @@ export const site: Restaurant = {
   menus: [
     { nom: 'Formule lunch', prix: null, mention: '2 ou 3 services', quand: 'Le midi, du mardi au samedi', description: 'Carte exclusivement le midi : formule en deux ou trois services et plat du jour. Détail et prix sur la page Facebook du restaurant.', placeholder: false },
     { nom: 'Menu des Artistes', prix: null, mention: '3 services', quand: 'Suggestions de saison', description: 'Menu en trois services composé de suggestions de saison. Détail et prix sur la page Facebook du restaurant.', placeholder: false },
-    { nom: 'Menu de Noël à emporter, 3 services', prix: '49 €', quand: 'Retrait le 24 décembre, commande avant le 21 (année à confirmer)', description: 'Ravioles de homard sauce Nantua et/ou foie gras de canard, pain d\'épices, chutney et/ou noix de Saint-Jacques snackées ; volaille jaune basse température, poisson du jour ou biche de nos Ardennes ; coco-mangue-passion en bûche ou moelleux au chocolat Callebaut.', placeholder: false },
-    { nom: 'Menu de Noël à emporter, 4 services', prix: '64 €', quand: 'Retrait le 24 décembre, commande avant le 21 (année à confirmer)', description: 'Le menu de Noël en trois services, avec deux entrées.', placeholder: false },
-    { nom: 'Menu enfant de Noël', prix: '25 €', quand: 'À emporter, mêmes dates (à confirmer)', description: 'Scampis tomate-crème ou croquette de fromage ; volaille jaune ou poisson du jour, légumes, purée ; moelleux au chocolat Callebaut.', placeholder: false },
+    { nom: 'Menu de Noël à emporter, 3 services', prix: '49 €', quand: 'Retrait le 24 décembre, commande avant le 21', description: 'Ravioles de homard sauce Nantua et/ou foie gras de canard, pain d\'épices, chutney et/ou noix de Saint-Jacques snackées ; volaille jaune basse température, poisson du jour ou biche de nos Ardennes ; coco-mangue-passion en bûche ou moelleux au chocolat Callebaut.', placeholder: false },
+    { nom: 'Menu de Noël à emporter, 4 services', prix: '64 €', quand: 'Retrait le 24 décembre, commande avant le 21', description: 'Le menu de Noël en trois services, avec deux entrées.', placeholder: false },
+    { nom: 'Menu enfant de Noël', prix: '25 €', quand: 'À emporter, mêmes dates', description: 'Scampis tomate-crème ou croquette de fromage ; volaille jaune ou poisson du jour, légumes, purée ; moelleux au chocolat Callebaut.', placeholder: false },
   ],
   histoire: [
     'Ouvertes depuis 2010, Les Coulisses ont déménagé : la maison vous accueille aujourd\'hui Rue Emile Lessire 1, à Floreffe, avec sa terrasse et son parking.',
