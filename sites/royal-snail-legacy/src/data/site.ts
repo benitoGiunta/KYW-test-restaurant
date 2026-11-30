@@ -32,7 +32,7 @@ export const nav = [
 
 const midi = '12' + NB + 'h' + NB + '00 à 14' + NB + 'h' + NB + '00';
 const soir = '19' + NB + 'h' + NB + '00 à 21' + NB + 'h' + NB + '00';
-// jour 0 = lundi. dimanche : « fermé (à confirmer) » dans le dossier (sources divergentes).
+// jour 0 = lundi. dimanche : « fermé » (à vérifier) dans le dossier (sources divergentes).
 export const horaires = [
   { jour: 'Lundi', midi: null, soir },
   { jour: 'Mardi', midi: null, soir },
