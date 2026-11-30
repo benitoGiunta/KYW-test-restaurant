@@ -46,7 +46,7 @@ export const offres: Offre[] = [
   { id: 'stages', nom: 'Stages pour enfants', repere: '21 et 22 décembre 2026',
     accroche: 'Cuisine de fêtes et de partage.',
     texte: 'Le prochain stage, « Cuisine de fêtes et de partage », se tient les 21 et 22 décembre 2026 pour les enfants de 6 à 12 ans.',
-    details: ['21 et 22 décembre 2026', 'Enfants de 6 à 12 ans', 'Renseignements et inscription auprès de Gwen'], photo: 'tartinesEtoile' },
+    details: ['21 et 22 décembre 2026', 'Pour les 6 à 12 ans', 'Renseignements et inscription auprès de Gwen'], photo: 'tartinesEtoile' },
   { id: 'traiteur', nom: 'Service traiteur', repere: 'Formules famille et lunchs',
     accroche: 'La même cuisine, livrée à votre table.',
     texte: 'Des formules pour la famille et des lunchs d’entreprise, avec la même cuisine de saison, saine et gourmande.',
