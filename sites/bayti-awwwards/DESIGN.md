@@ -104,3 +104,6 @@ Mesures (Playwright, build local, `scripts/q.sh bayti-mesure`) : h1 au `left` 21
 45. [ ] Contraste AA : à mesurer par axe en phase 3 (attention aux 0,3 s de glissement entre deux tons).
 46. [x] Texte réel partout, aucun canvas.
 47. [x] Cibles : `.btn` 44 px de haut, `.menu-bouton` 42×44 px, `.menu__fermer` 44 px.
+
+## Révision 2 (30/11/2026)
+Le fond fixe `#fond` ne glisse plus en scrub : chaque section garde son aplat et le changement de ton se fait par dégradé dans son padding haut (sans texte) ; le voile du fil bascule en 0,3 s. Raison : un ton intermédiaire sous le texte rendait des listes illisibles (REVUE-2 F1-1 bis).

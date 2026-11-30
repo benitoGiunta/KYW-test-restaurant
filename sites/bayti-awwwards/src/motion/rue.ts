@@ -54,7 +54,7 @@ function startIdle(paves: HTMLElement) {
   });
 }
 
-/** Le ton du fond suit la section : jour, carreau, nuit, par glissement scrubbé. */
+/** Le ton suit la section : jour, carreau, nuit ; chaque section garde son aplat, le glissement est dans son padding haut. */
 function tonDuFond() {
   const fond = document.getElementById('fond');
   if (!fond) return;
@@ -64,18 +64,29 @@ function tonDuFond() {
   const cibles = [fond, document.getElementById('fil-voile')].filter(Boolean) as HTMLElement[];
   gsap.set(cibles, { backgroundColor: fondDe(sections[0]) });
   document.documentElement.classList.add('fond-on');
+  const voile = document.getElementById('fil-voile');
+  const fondEl = document.getElementById('fond');
   sections.forEach((s, i) => {
     if (!i) return;
     const de = fondDe(sections[i - 1]);
     const vers = fondDe(s);
     if (de === vers) return;
-    gsap.fromTo(cibles, { backgroundColor: de }, {
-      backgroundColor: vers,
-      ease: 'none',
-      immediateRender: false,
-      scrollTrigger: { trigger: s, start: 'top 62%', end: 'top 38%', scrub: true, invalidateOnRefresh: true },
-    });
+    // Glissement dans le padding haut de la section (sans texte) : jamais de texte sur un ton intermédiaire.
+    const pad = parseFloat(getComputedStyle(s).paddingTop) || 0;
+    if (pad > 24) {
+      s.style.setProperty('--de', de);
+      s.style.setProperty('--glisse', `${Math.round(pad - 8)}px`);
+    }
+    // Voile du fil : bascule en 0,3 s quand la frontière passe sous le fil (bas de l'écran).
+    if (voile) {
+      ScrollTrigger.create({
+        trigger: s, start: 'top bottom-=40',
+        onEnter: () => gsap.to(voile, { backgroundColor: vers, duration: 0.3, overwrite: 'auto' }),
+        onLeaveBack: () => gsap.to(voile, { backgroundColor: de, duration: 0.3, overwrite: 'auto' }),
+      });
+    }
   });
+  if (fondEl) gsap.set(fondEl, { backgroundColor: fondDe(sections[0]) });
 }
 
 /** Entrée : le fil se dessine du n° 6 au n° 15 (premier chargement seulement). */
