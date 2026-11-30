@@ -200,5 +200,6 @@ export const creneauService = (h: Horaire, s: Service) => h.creneaux.find((c) =>
 export const servicesTexte = () => {
   const midi = site.horaires.filter((h) => creneauService(h, 'midi')).map((h) => h.jour);
   const soir = site.horaires.filter((h) => creneauService(h, 'soir')).map((h) => h.jour);
-  return `Le soir du ${soir[0]} au ${soir[soir.length - 1]}, le midi ${midi.join(' et ')}`;
+  const plage = (j: string[]) => `du ${j[0]} au ${j[j.length - 1]}`;
+  return plage(midi) === plage(soir) ? `Midi et soir, ${plage(soir)}` : `Le soir ${plage(soir)}, le midi ${plage(midi)}`;
 };

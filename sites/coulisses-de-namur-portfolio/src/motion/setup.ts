@@ -133,8 +133,14 @@ function onglets() {
   const choisir = (idx: number, anime = true) => {
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === idx)); t.tabIndex = k === idx ? 0 : -1; panneaux[k].hidden = k !== idx; });
     poser(tabs[idx], anime);
-    const lignes = panneaux[idx].querySelectorAll<HTMLElement>('[data-ecrit]');
-    lignes.forEach((l) => ScrollTrigger.refresh());
+    // Le panneau qui s'ouvre se réécrit (s'efface et se réécrit) ; le premier affichage est géré par lignesEcrites.
+    if (anime && !prefersReducedMotion()) {
+      panneaux[idx].querySelectorAll<HTMLElement>('[data-ecrit]').forEach((l) => {
+        l.classList.add('est-ecrit');
+        gsap.fromTo(l.querySelectorAll('.ligne'), { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.6, ease: ease.out, stagger: 0.03, clearProps: 'clipPath' });
+      });
+    }
+    ScrollTrigger.refresh();
   };
   const h = new Date().getHours();
   const defaut = tabs.findIndex((t) => t.dataset.service === (h < 15 ? 'midi' : 'soir'));
@@ -156,6 +162,8 @@ function lignesEcrites() {
   const listes = document.querySelectorAll<HTMLElement>('[data-ecrit]');
   listes.forEach((l) => {
     const lignes = l.querySelectorAll<HTMLElement>('.ligne');
+    // Panneau masqué (onglet non choisi) : pas de déclencheur à 0 px, onglets() écrit les lignes à l'ouverture.
+    if (l.closest('[hidden]')) { l.classList.add('est-ecrit'); return; }
     ScrollTrigger.create({
       trigger: l, start: 'top 92%', once: true,
       onEnter: () => {
