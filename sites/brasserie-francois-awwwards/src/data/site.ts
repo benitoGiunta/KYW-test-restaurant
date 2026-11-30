@@ -10,7 +10,7 @@ const NB = ' ';
 export const site = {
   nom: 'Brasserie François',
   baseline: 'L’âme et le décor d’une brasserie parisienne au centre de Namur',
-  description: 'Brasserie de tradition Place Saint-Aubain à Namur : décor parisien, moules, huîtres, gibiers de saison, brunch du dimanche et salle classée à l’étage. Ouvert 7 jours sur 7.',
+  description: 'Brasserie de tradition Place Saint-Aubain à Namur : décor parisien, moules, huîtres, gibiers de saison, brunch du dimanche, salle classée à l’étage.',
   typeCuisine: 'Brasserie française et belge',
   adresse: { rue: 'Place Saint-Aubain', numero: '3', cp: '5000', commune: 'Namur', pays: 'BE' },
   telephone: '+32 81 22 11 23',

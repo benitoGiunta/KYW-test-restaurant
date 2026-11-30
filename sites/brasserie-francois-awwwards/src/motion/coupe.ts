@@ -66,9 +66,9 @@ export function startCoupe() {
     gsap.ticker.add((_t, dt) => {
       if (!visible.matches || document.hidden) return;
       const v = Math.min(Math.abs(scrollState().velocity), 60);
-      fil = (fil + (dt / 1000) * (5 + v * 0.6)) % 1000;
+      fil = (fil + (dt / 1000) * (16 + v * 0.6)) % 1000;
       rail.style.setProperty('--fil', `${fil.toFixed(2)}px`);
-      gsap.set(marque, { y: idle.y * 10 + Math.sin(idle.t * 1.3) * 1.5 });
+      gsap.set(marque, { y: idle.y * 10 + Math.sin(idle.t * 1.1) * 6 });
     });
   }
 
