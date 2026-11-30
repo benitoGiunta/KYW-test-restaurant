@@ -41,9 +41,9 @@ const photo = (src: string, alt: string, largeur: number, hauteur: number): Phot
 
 export const site: Restaurant = {
   "slug": "oh-la-vache",
-  "nom": "Oh la Vache !",
-  "baseline": "Resto grill, cuisine française et italienne : fondues, pierrades, raclettes. Ouvert 7 jours sur 7 à Erpent.",
-  "description": "Oh la Vache !, resto grill à Erpent (Namur) : fondues, pierrades, raclette, viandes grillées, burgers Angus et 13 gin'to. Terrasse, ouvert 7j/7.",
+  "nom": "Oh la Vache !",
+  "baseline": "Resto grill, cuisine française et italienne : fondues, pierrades, raclettes. Ouvert 7 jours sur 7 à Erpent.",
+  "description": "Oh la Vache !, resto grill à Erpent (Namur) : fondues, pierrades, raclette, viandes grillées, burgers Angus et 13 gin’to. Terrasse, ouvert 7j/7.",
   "url": "https://ohlavache-erpent.be",
   "typeCuisine": "Grill, cuisine française et italienne",
   "adresse": {
@@ -176,13 +176,13 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "L'assiette d'antipasti",
+          "nom": "L’assiette d’antipasti",
           "description": "",
           "prix": "16,90 €",
           "placeholder": false
         },
         {
-          "nom": "L'assiette de foie gras et son verre de Moelleux",
+          "nom": "L’assiette de foie gras et son verre de Moelleux",
           "description": "",
           "prix": "21,50 €",
           "placeholder": false
@@ -193,13 +193,13 @@ export const site: Restaurant = {
       "categorie": "Entrées chaudes",
       "plats": [
         {
-          "nom": "Pain à l'ail",
+          "nom": "Pain à l’ail",
           "description": "",
           "prix": "4,50 €",
           "placeholder": false
         },
         {
-          "nom": "Pain à l'ail et mozzarella",
+          "nom": "Pain à l’ail et mozzarella",
           "description": "",
           "prix": "5,50 €",
           "placeholder": false
@@ -241,7 +241,7 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "Les cuisses de grenouilles panées à l'ail crème ou beurre à l'ail",
+          "nom": "Les cuisses de grenouilles panées à l’ail crème ou beurre à l’ail",
           "description": "",
           "prix": "18,50 €",
           "placeholder": false
@@ -253,13 +253,13 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "Les scampis à l'indienne",
+          "nom": "Les scampis à l’indienne",
           "description": "",
           "prix": "18,50 €",
           "placeholder": false
         },
         {
-          "nom": "Les scampis à l'ail crème",
+          "nom": "Les scampis à l’ail crème",
           "description": "",
           "prix": "18,50 €",
           "placeholder": false
@@ -317,13 +317,13 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "L'assiette chicken nuggets",
+          "nom": "L’assiette chicken nuggets",
           "description": "",
           "prix": "13,90 €",
           "placeholder": false
         },
         {
-          "nom": "L'assiette fricadelle",
+          "nom": "L’assiette fricadelle",
           "description": "",
           "prix": "13,90 €",
           "placeholder": false
@@ -369,7 +369,7 @@ export const site: Restaurant = {
       "categorie": "Nos plats",
       "plats": [
         {
-          "nom": "Le jambonneau à l'ancienne ou sauce roquefort",
+          "nom": "Le jambonneau à l’ancienne ou sauce roquefort",
           "description": "",
           "prix": "25,90 €",
           "placeholder": false
@@ -387,7 +387,7 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "Le tartare à l'italienne",
+          "nom": "Le tartare à l’italienne",
           "description": "haché minute",
           "prix": "25,80 €",
           "placeholder": false
@@ -441,31 +441,31 @@ export const site: Restaurant = {
       "plats": [
         {
           "nom": "La fondue bourguignonne",
-          "description": "min. 2 couverts ; frites, crudités et 4 sauces froides maison ; supplément viande 10 €",
+          "description": "min. 2 couverts ; frites, crudités et 4 sauces froides maison ; supplément viande 10 €",
           "prix": "25,90 € / pers.",
           "placeholder": false
         },
         {
           "nom": "La fondue savoyarde",
-          "description": "min. 2 couverts ; pain, crudités et charcuteries",
+          "description": "min. 2 couverts ; pain, crudités et charcuteries",
           "prix": "26,50 € / pers.",
           "placeholder": false
         },
         {
           "nom": "La pierrade mixte",
-          "description": "min. 2 couverts ; bœuf, merguez, poulet ; frites, crudités et 4 sauces froides maison",
+          "description": "min. 2 couverts ; bœuf, merguez, poulet ; frites, crudités et 4 sauces froides maison",
           "prix": "29,00 € / pers.",
           "placeholder": false
         },
         {
           "nom": "La pierrade de bœuf",
-          "description": "morceau de viande cuit sur pierre à table ; 4 sauces froides maison",
+          "description": "morceau de viande cuit sur pierre à table ; 4 sauces froides maison",
           "prix": "27,50 €",
           "placeholder": false
         },
         {
           "nom": "La raclette",
-          "description": "min. 2 couverts ; pommes grenaille, crudités et charcuteries",
+          "description": "min. 2 couverts ; pommes grenaille, crudités et charcuteries",
           "prix": "25,00 € / pers.",
           "placeholder": false
         }
@@ -475,7 +475,7 @@ export const site: Restaurant = {
       "categorie": "Nos viandes",
       "plats": [
         {
-          "nom": "Les côtes d'agneau grillées",
+          "nom": "Les côtes d’agneau grillées",
           "description": "",
           "prix": "26,90 €",
           "placeholder": false
@@ -505,7 +505,7 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "L'osso bucco",
+          "nom": "L’osso bucco",
           "description": "",
           "prix": "28,50 €",
           "placeholder": false
@@ -517,13 +517,13 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "Les minis brochettes d'agneau",
+          "nom": "Les minis brochettes d’agneau",
           "description": "salade grecque, tzatziki et pommes de terre grenaille aux herbes",
           "prix": "29,70 €",
           "placeholder": false
         },
         {
-          "nom": "L'assiette mixte grill",
+          "nom": "L’assiette mixte grill",
           "description": "bœuf, agneau, lard, saucisse, merguez, poulet",
           "prix": "31,00 €",
           "placeholder": false
@@ -564,25 +564,25 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "L'entrecôte de bœuf",
+          "nom": "L’entrecôte de bœuf",
           "description": "",
           "prix": "29,00 €",
           "placeholder": false
         },
         {
-          "nom": "L'entrecôte Rib Eye Argentine Grass-fed",
+          "nom": "L’entrecôte Rib Eye Argentine Grass-fed",
           "description": "",
           "prix": "31,00 €",
           "placeholder": false
         },
         {
-          "nom": "L'entrecôte Irlandaise",
+          "nom": "L’entrecôte Irlandaise",
           "description": "",
           "prix": "28,90 €",
           "placeholder": false
         },
         {
-          "nom": "La côte à l'os",
+          "nom": "La côte à l’os",
           "description": "",
           "prix": "33,90 €",
           "placeholder": false
@@ -630,7 +630,7 @@ export const site: Restaurant = {
         },
         {
           "nom": "Le burger Rossini (Angus beef)",
-          "description": "pain brioché, viande de bœuf, foie gras, confit d'oignons, salade",
+          "description": "pain brioché, viande de bœuf, foie gras, confit d’oignons, salade",
           "prix": "22,90 €",
           "placeholder": false
         },
@@ -646,49 +646,49 @@ export const site: Restaurant = {
       "categorie": "Nos escalopes",
       "plats": [
         {
-          "nom": "L'escalope de veau du chef",
+          "nom": "L’escalope de veau du chef",
           "description": "oignons, lardon, ail, champignons crème tomatée, gratinée",
           "prix": "24,70 €",
           "placeholder": false
         },
         {
-          "nom": "L'escalope de veau mamamia",
+          "nom": "L’escalope de veau mamamia",
           "description": "sauce tomate, poivron, oignons, ail, gratinée",
           "prix": "24,70 €",
           "placeholder": false
         },
         {
-          "nom": "L'escalope de veau maison",
+          "nom": "L’escalope de veau maison",
           "description": "jambon, champignons crème gratinée",
           "prix": "24,70 €",
           "placeholder": false
         },
         {
-          "nom": "L'escalope de veau tomate fraîches mozzarella",
+          "nom": "L’escalope de veau tomate fraîches mozzarella",
           "description": "sauce tomate, tomate, mozzarella gratinée",
           "prix": "24,70 €",
           "placeholder": false
         },
         {
-          "nom": "L'escalope de poulet miel & moutarde",
+          "nom": "L’escalope de poulet miel & moutarde",
           "description": "escalopine de poulet, jambon de Parme, sauce miel-moutarde, gratinée",
           "prix": "23,70 €",
           "placeholder": false
         },
         {
-          "nom": "L'escalope de veau pizzaïola",
+          "nom": "L’escalope de veau pizzaïola",
           "description": "sauce tomate, ail, câpres, anchois, gratinée",
           "prix": "24,70 €",
           "placeholder": false
         },
         {
-          "nom": "L'escalope de poulet panée maison",
+          "nom": "L’escalope de poulet panée maison",
           "description": "jambon, champignons crème gratinée",
           "prix": "23,70 €",
           "placeholder": false
         },
         {
-          "nom": "L'escalope de veau milanaise",
+          "nom": "L’escalope de veau milanaise",
           "description": "",
           "prix": "21,70 €",
           "placeholder": false
@@ -729,13 +729,13 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "Les linguines scampis à l'ail et huile d'olives",
+          "nom": "Les linguines scampis à l’ail et huile d’olives",
           "description": "",
           "prix": "21,70 €",
           "placeholder": false
         },
         {
-          "nom": "Les linguines scampis sauce tomate à l'ail",
+          "nom": "Les linguines scampis sauce tomate à l’ail",
           "description": "",
           "prix": "22,70 €",
           "placeholder": false
@@ -770,13 +770,13 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "L'Hollandaise",
+          "nom": "L’Hollandaise",
           "description": "salade, crudités, dés de fromage et jambon",
           "prix": "18,40 €",
           "placeholder": false
         },
         {
-          "nom": "L'Hawaïenne",
+          "nom": "L’Hawaïenne",
           "description": "salade, crudités, jambon, ananas, maïs, poulet",
           "prix": "18,90 €",
           "placeholder": false
@@ -890,14 +890,14 @@ export const site: Restaurant = {
         },
         {
           "nom": "Boule de glace",
-          "description": "2 boules 5.90 ; chantilly 1.40",
+          "description": "2 boules 5.90 ; chantilly 1.40",
           "prix": "3,20 €",
           "placeholder": false
         }
       ]
     },
     {
-      "categorie": "Nos desserts Vachement bon !",
+      "categorie": "Nos desserts Vachement bon !",
       "plats": [
         {
           "nom": "La gaufre au sucre",
@@ -984,7 +984,7 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "L'orange givrée",
+          "nom": "L’orange givrée",
           "description": "",
           "prix": "10,50 €",
           "placeholder": false
@@ -1020,7 +1020,7 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "L'assiette de fromage",
+          "nom": "L’assiette de fromage",
           "description": "",
           "prix": "11,00 €",
           "placeholder": false
@@ -1056,7 +1056,7 @@ export const site: Restaurant = {
         },
         {
           "nom": "Latte macchiato",
-          "description": "aromatisés : noisette, vanille, spéculoos, caramel",
+          "description": "aromatisés : noisette, vanille, spéculoos, caramel",
           "prix": "4,70 €",
           "placeholder": false
         },
@@ -1269,7 +1269,7 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "Houppe « Jambes en l'air »",
+          "nom": "Houppe « Jambes en l’air »",
           "description": "",
           "prix": "5,50 €",
           "placeholder": false
@@ -1339,14 +1339,14 @@ export const site: Restaurant = {
       "categorie": "Cocktails",
       "plats": [
         {
-          "nom": "« Oh la vache ! »",
-          "description": "vodka, amaretto, jus d'ananas, energy drink",
+          "nom": "« Oh la vache ! »",
+          "description": "vodka, amaretto, jus d’ananas, energy drink",
           "prix": "11,50 €",
           "placeholder": false
         },
         {
           "nom": "Cocktail sans alcool",
-          "description": "jus d'orange, jus d'ananas, sirop de fraise",
+          "description": "jus d’orange, jus d’ananas, sirop de fraise",
           "prix": "8,90 €",
           "placeholder": false
         },
@@ -1443,7 +1443,7 @@ export const site: Restaurant = {
       ]
     },
     {
-      "categorie": "Gin'To (tous accompagnés d'un tonic sélectionné)",
+      "categorie": "Gin’To (tous accompagnés d’un tonic sélectionné)",
       "plats": [
         {
           "nom": "Gin de Namur",
@@ -1494,7 +1494,7 @@ export const site: Restaurant = {
           "placeholder": false
         },
         {
-          "nom": "Cuberd'Gin",
+          "nom": "Cuberd’Gin",
           "description": "",
           "prix": "14,00 €",
           "placeholder": false
@@ -1613,7 +1613,7 @@ export const site: Restaurant = {
     {
       "nom": "Menu 3 services",
       "prix": "43,50 €",
-      "description": "Apéro (kir, cava ou verre de moelleux), une entrée (scampis piquant maison, fondu parmesan ou pêche au thon), un plat (côtes d'agneau grillées, steak de bœuf sauce au choix ou pavé de saumon béarnaise), dessert (mousse au chocolat maison, tiramisu maison ou bavarois framboise) ; accompagnement frites, croquettes, purée ou pommes grenailles",
+      "description": "Apéro (kir, cava ou verre de moelleux), une entrée (scampis piquant maison, fondu parmesan ou pêche au thon), un plat (côtes d’agneau grillées, steak de bœuf sauce au choix ou pavé de saumon béarnaise), dessert (mousse au chocolat maison, tiramisu maison ou bavarois framboise) ; accompagnement frites, croquettes, purée ou pommes grenailles",
       "placeholder": false
     },
     {
@@ -1625,7 +1625,7 @@ export const site: Restaurant = {
     {
       "nom": "Menu raclette, fondue savoyarde ou bourguignonne",
       "prix": "45,00 € / pers.",
-      "description": "Min. 2 personnes ; apéritif (coupe de cava, kir ou verre de moelleux), entrée (assiette de foie gras ou toast saumon fumé), plat au choix",
+      "description": "Min. 2 personnes ; apéritif (coupe de cava, kir ou verre de moelleux), entrée (assiette de foie gras ou toast saumon fumé), plat au choix",
       "placeholder": false
     },
     {
@@ -1642,10 +1642,10 @@ export const site: Restaurant = {
     }
   ],
   "histoire": [
-    "Oh la Vache ! est un restaurant grill de la Chaussée de Marche, à Erpent, aux portes de Namur. On y vient pour les viandes grillées, les burgers au bœuf Angus et les plats à partager.",
-    "La cuisine est française et italienne : fondues, pierrades et raclettes dès deux couverts, escalopes gratinées, pâtes, salades et desserts « Vachement bon ! ».",
-    "On s'y installe sur la terrasse, entre canapés et parasols, ou dans la salle sous tente, sous le lustre. Le restaurant annonce ouvrir tous les jours.",
-    "Côté bar, la carte compte treize gin'to, dont plusieurs gins de Namur et de Belgique, et une sélection de cocktails et de bières."
+    "Oh la Vache ! est un restaurant grill de la Chaussée de Marche, à Erpent, aux portes de Namur. On y vient pour les viandes grillées, les burgers au bœuf Angus et les plats à partager.",
+    "La cuisine est française et italienne : fondues, pierrades et raclettes dès deux couverts, escalopes gratinées, pâtes, salades et desserts « Vachement bon ! ».",
+    "On s’y installe sur la terrasse, entre canapés et parasols, ou dans la salle sous tente, sous le lustre. Le restaurant annonce ouvrir tous les jours.",
+    "Côté bar, la carte compte treize gin’to, dont plusieurs gins de Namur et de Belgique, et une sélection de cocktails et de bières."
   ],
   "equipe": [],
   "avis": [],
@@ -1803,7 +1803,7 @@ export interface Picto { categorie: string; picto: ObjetId }
 export const guinguette = {
   "heroTitre": [
     "Oh la vache,",
-    "à table !"
+    "à table !"
   ],
   "slogan": {
     "texte": "Fondues, pierrades, raclettes et grillades, à Erpent",
@@ -2056,7 +2056,7 @@ export const guinguette = {
       "picto": "verre"
     },
     {
-      "categorie": "Gin'To",
+      "categorie": "Gin’To",
       "picto": "bouteille"
     },
     {
@@ -2069,7 +2069,7 @@ export const guinguette = {
     "Bières",
     "Limonades et softs",
     "Cocktails",
-    "Gin'To (tous accompagnés d'un tonic sélectionné)",
+    "Gin’To (tous accompagnés d’un tonic sélectionné)",
     "Gins et mocktails 0%",
     "Cafés et pousse-café"
   ],
@@ -2077,7 +2077,7 @@ export const guinguette = {
     "Spécialités fondues, pierrades de bœuf et raclette",
     "Bœuf",
     "Burgers",
-    "Nos desserts Vachement bon !"
+    "Nos desserts Vachement bon !"
   ],
   "reperes": [
     {
@@ -2089,7 +2089,7 @@ export const guinguette = {
       "r": 3
     },
     {
-      "texte": "Treize gin'to à la carte, dont des gins de Namur et de Belgique, servis avec un tonic choisi.",
+      "texte": "Treize gin’to à la carte, dont des gins de Namur et de Belgique, servis avec un tonic choisi.",
       "r": -2
     },
     {
@@ -2106,7 +2106,7 @@ export const guinguette = {
   "terrasse": {
     "connue": true,
     "placeholder": false,
-    "texte": "La terrasse s'étend sous parasols et pergola, avec des canapés pour l'apéritif et des tables dressées pour manger dehors.",
+    "texte": "La terrasse s’étend sous parasols et pergola, avec des canapés pour l’apéritif et des tables dressées pour manger dehors.",
     "points": [
       "canapés et parasols",
       "tables sous pergola",
@@ -2120,9 +2120,9 @@ export const guinguette = {
       "et vachement bon"
     ],
     "motItalique": "vachement bon",
-    "texte": "Des viandes grillées, des fondues et des pierrades à partager, des burgers au bœuf Angus et un bar à gin'to. À Erpent, tous les jours selon le restaurant."
+    "texte": "Des viandes grillées, des fondues et des pierrades à partager, des burgers au bœuf Angus et un bar à gin’to. À Erpent, tous les jours selon le restaurant."
   },
-  "finale": "À table !"
+  "finale": "À table !"
 } as unknown as {
   heroTitre: string[]; slogan: { texte: string; placeholder: boolean }; objets: Objet[]; tirages: Tirage[]; pictos: Picto[];
   boissons: string[]; accueilCats: string[]; reperes: { texte: string; r: number }[];

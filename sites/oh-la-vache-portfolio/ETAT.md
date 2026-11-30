@@ -15,3 +15,5 @@
 # Phase 3 sur 3 (27/11/2026)
 **Fait** : lecture de QA-build.md et planche accueil ; correction du dock de nav mobile (5e lien coupé, 320/360/390 mesurés OK, capture 320 vérifiée) ; faux positifs 404 tranchés par mesure ; RAPPORT.md écrit ; build OK.
 **Reste** : `gabarits/UTILISATION.md` et gabarit guinguette (protégés), sloplint, publication par la session de correction.
+
+# Révision 1 (30/11/2026) : terminée, REVISION-1.md écrit, rebuild OK.

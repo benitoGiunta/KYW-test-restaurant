@@ -47,7 +47,7 @@ function marquee() {
     let etat = '';
     const ouvert = auj?.c.find((c) => c.ouverture <= hhmm && hhmm < c.fermeture);
     const suivant = auj?.c.find((c) => c.ouverture > hhmm);
-    if (ouvert) { texte = `Ouvert jusqu'à ${ouvert.fermeture}`; etat = 'is-ouvert'; }
+    if (ouvert) { texte = `Ouvert jusqu’à ${ouvert.fermeture}`; etat = 'is-ouvert'; }
     else if (suivant) { texte = `Fermé, rouvre à ${suivant.ouverture}`; etat = 'is-ferme'; }
     else {
       for (let k = 1; k <= 7; k++) {
