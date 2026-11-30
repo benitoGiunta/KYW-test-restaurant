@@ -2102,7 +2102,7 @@ export const guinguette = {
     "prix": "43,50 €",
     "periode": "menu trois services avec apéritif"
   },
-  "horairesNote": "Horaires du site actuel du restaurant. Le vendredi et le mardi sont à confirmer auprès du restaurant.",
+  "horairesNote": "Pour tout renseignement, appelez le restaurant.",
   "terrasse": {
     "connue": true,
     "placeholder": false,
