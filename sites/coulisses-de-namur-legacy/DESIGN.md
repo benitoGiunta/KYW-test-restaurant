@@ -15,7 +15,7 @@
 - **Nav** · masthead sticky 73 px : trois liens, la marque, trois liens, Réserver ; sous 78rem, menu en `popover` (bouton Menu, Échap, focus rendu au bouton).
 - **Hero review** · self (pas d'outil Agent en session) : fix · 3 findings · 3 resolved (REFLEX 44c hero court, 44a contenu bas, 79 vide sous le contenu : titre agrandi, comptoir agrandi, paddings 3xl / 2xl) ; sloplint hero : clean.
 - **Motion** · calm : le comptoir se dresse au chargement (filet rose tiré en `scaleX`, heures posées, 80 ms d'écart), un seul reveal (`.js [data-reveal]`, opacity + translateY 14 px) sur lignes de carte, jours, photos ; pastille « Ouvert aujourd'hui » qui veille (3,2 s) ; tout désactivé sous reduced-motion.
-- **Sweep** · phase 3.
+- **Sweep** · phase 3 faite : sloplint render 0 FAIL, 0 REFLEX ouvert, 16 waived (voir RAPPORT.md).
 
 ## Approche conservée
 Macrostructure : multipage éditorial (empreinte non lue en phase 1). Posture calme, aucune chorégraphie. Dérogations : slider supprimé (gate 18), pop-up remplacé par un bandeau, `vh` absent (6a), faux envoi absent (70). Test miroir : un voisin avec le même site aurait un hero photo plein écran ; ici le hero est un comptoir d'heures, la décision changée.

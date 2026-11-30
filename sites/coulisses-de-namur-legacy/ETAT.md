@@ -1,4 +1,8 @@
-# ETAT · coulisses-de-namur · legacy · construction-2 (2026-11-30)
+# ETAT · coulisses-de-namur · legacy · construction-3 (2026-11-30)
+
+## Phase 3 (QA, 2026-11-30)
+- Sloplint --render 7 URL : 0 FAIL, 0 REFLEX ouvert (16 waived), build OK, index régénéré. Légendes photo corrigées, favicon ajouté (404 console), RAPPORT.md écrit. `--kept` non lancé (before.json absent). Serveur arrêté (PID 16904).
+- Reste : photos, carte des boissons, prix des formules, polices ttf vers woff2.
 
 ## Fait (phase 2)
 - Hero : sloplint `--render --stage hero` clean (0 FAIL, 0 REFLEX, 0 WARN) à 1280, 1440, 1920, 375. Revue hero faite en auto-notation `self` (pas d'outil Agent) : 3 findings (44c, 44a, 79) tous résolus par un titre à 6,5 rem au maximum, un comptoir plus grand, paddings 3xl / 2xl.
