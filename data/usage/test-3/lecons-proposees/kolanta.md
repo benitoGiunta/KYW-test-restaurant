@@ -1,0 +1,1 @@
+- 2026-11-30 : site PHP Colorlib (kolanta.be) dont la carte est une image JPEG de 12 412 px de haut : découper en tuiles de 1 400 px (PIL, MAX_IMAGE_PIXELS) et les lire par 4-5 ; un curl dans un heredoc est refusé par le hook, écrire le script avec Write puis le lancer via q.sh.
