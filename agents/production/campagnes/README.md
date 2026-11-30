@@ -47,7 +47,7 @@ Produire un message de lancement : `python3 scripts/message-lancement.py <campag
    mesure et son transcript disparaît avec son conteneur : `usage` de `get_session` reste alors la seule mesure de son coût.
    Commit et push du registre au moins toutes les heures (branche de travail ; ne déclenche aucune publication).
 8. Fin de campagne : `../5-verification.md` (dont la publication finale du lot `scripts/publier.sh "fin de campagne <campagne>"`,
-   sans effet si rien n'a changé), `node scripts/suivi.mjs` ; même contrôle du stockage qu'à l'étape 1 (`stockage.json`, `fin`) ; mesure de la session mère elle-même
+   sans effet si rien n'a changé, puis `scripts/purger-deploiements.sh` une fois ce dernier déploiement READY), `node scripts/suivi.mjs` ; même contrôle du stockage qu'à l'étape 1 (`stockage.json`, `fin`) ; mesure de la session mère elle-même
    (`python3 scripts/usage-detail.py <son id local> data/usage/<campagne>/mere-detail.json`, plus son `usage` de
    `get_session` dans `sessions.json`, étape `pilotage`) ; puis `data/usage/<campagne>/BILAN.md` : restaurants terminés,
    abandonnés ou non lancés (et à quelle étape), heures de début et de fin, utilisation hebdomadaire au début et à la fin,

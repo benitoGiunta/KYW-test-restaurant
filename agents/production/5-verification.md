@@ -23,6 +23,12 @@ Puis : `python3 scripts/scan-brouillon.py /tmp/claude-0/scan-campagne.json <slug
   correction (`scripts/publier.sh`), plus une **publication finale du lot** par la session mère :
   `scripts/publier.sh "fin de campagne <campagne>"`. Le script ne publie rien si `dist/` n'a pas changé depuis la dernière
   publication (jamais de publication vide ni double) et fusionne `publication` en cas de refus.
+- **Purge des anciens déploiements (30/11/2026)** : Vercel conserve tous les déploiements, chacun avec une copie complète de
+  `dist/`. `scripts/publier.sh` appelle `scripts/purger-deploiements.sh` après chaque publication réussie : il garde le
+  déploiement en ligne et supprime tous les autres (API Vercel, jeton injecté par le proxy). Le dernier déploiement
+  contient tous les restaurants publiés (tous les lots, 3 variantes chacun) : rien ne disparaît du site. En fin de
+  campagne, la session mère relance `scripts/purger-deploiements.sh` une fois le dernier déploiement READY, pour ne
+  garder qu'une copie.
 - Le développement ne publie jamais : il vérifie ses sites en local (`2-developpement.md`, étape 3).
 
 ## Stockage
