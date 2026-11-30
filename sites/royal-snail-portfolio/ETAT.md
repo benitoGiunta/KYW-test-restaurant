@@ -21,3 +21,7 @@
 - Distinctions : Michelin et Visit Namur présentés comme simples fiches, pas comme récompense.
 - Placeholders `placeholder: true` : aucun ; manques signalés : photos de plats, histoire, avis. Textes wellness/séminaire limités aux faits du dossier et des photos.
 - Pas de dist/ dans le dossier du site ; `pnpm index` à relancer après la phase finale.
+
+# ETAT — phase 3 (QA) terminée
+- Corrections : dégradé « L'hôtel » (z-index photos + aubergine), scrim hero aubergine. Build OK, RAPPORT.md écrit.
+- Reste : shoot/audit complet (axe, LCP, reduced motion) non fait ; `pnpm index` fait ici.
