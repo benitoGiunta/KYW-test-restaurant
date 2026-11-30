@@ -1,4 +1,10 @@
-# ETAT : oh-happy-food portfolio, phase 2 sur 3 (30/11/2026)
+# ETAT : oh-happy-food portfolio, phase 3 sur 3 terminée (30/11/2026)
+
+## Phase 3 (QA)
+- Fait : footer du site `<footer>` -> `<section>` (axe 0), `.cell:hover` sous `@media (hover:hover)`, build final OK, RAPPORT.md écrit. La « 404 » du QA-build était la réponse brute de serve.mjs (faux positif).
+- Reste : srcset/poids images hero (LCP mobile 3,7 s throttlé), contraste vert, UTILISATION.md (session mère).
+
+# Phase 2 (historique)
 
 ## Fait (phase 2)
 - Build OK (`scripts/q.sh ohf2-build-final node scripts/build-site.mjs sites/oh-happy-food-portfolio`), 7 pages, 0 erreur console, 0 image cassée.
