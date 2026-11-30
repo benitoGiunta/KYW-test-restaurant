@@ -33,12 +33,21 @@
 - **Plan de composition** (accueil) : affiche (poster) / affirmation (statement, une phrase) / cinq offres (index avec vignettes rondes) / mur de six cercles / agenda (deux cercles-dates, section verte) / paire asymétrique (assiette + engagements) / pied (cercles décalés). Ateliers : tête + cinq fiches alternées + rail de thèmes (filmstrip, scroll-snap). Mobile 390 : une colonne de quatre, h1 à 21vw, rail horizontal, vignettes d'index à 4 rem.
 - **Test de généricité** : « un modèle générique atterrirait-il ici ? » Hero centré sur dégradé : non (texte à gauche, assiette cerclée). Trois cartes égales pour les offres : changé en index à vignettes. Eyebrow sur chaque titre : non, un repère seulement sur les fiches (information réelle). Numérotation décorative : aucune.
 
+## Mouvement (phase 2, codé)
+- **Pilote** `src/motion/cercle.ts` : une variable, la rotation de la table. `rotation = k × (progression × 180 + pointeur × 10) + repos × 6 °/s × t`, distribuée par `data-tourne="k"` à l'assiette du hero (k 0,5, repos), aux six cercles du mur (k alterné ±0,25 à ±0,5), aux photos des fiches, d'à propos et des engagements, à la pastille de la marque (k 2 : un tour par page), aux ronds du pied (le disque vert tourne au repos) et du menu, à l'assiette vide de la 404 (repos, état figé `data-etat="0"`). Seuls les éléments visibles sont écrits (IntersectionObserver), `gsap.quickSetter`, `gsap.ticker` unique.
+- **Signature** : l'assiette du hero s'ouvre en `clip-path: circle()` de 9 % à 71 % en tournant de -100° à 0 (1,5 s, `ease.out`) dans l'intro, sous le filet qui reste posé. Toute autre photo ronde (`data-ouvre`) s'ouvre en cercle à son entrée (1,3 s).
+- **Transition** « on débarrasse, on ressert » (`src/motion/setup.ts`) : une assiette brune s'ouvre en cercle depuis le point de clic (0,8 s, `ease.inOut`), la pastille de la marque y fait un demi-tour, puis le cercle se referme vers le centre (0,85 s). Clavier : depuis le centre.
+- **Loader** : aucun (décision phase 1, `#loader` absent). **GL** : aucun. **Curseur suiveur** : aucun (curseur natif seul).
+- **Hovers, trois traitements** : (1) CTA et « Réserver » : un disque vert pomme naît sous le pointeur et remplit la pilule (`@property --disque`, `src/motion/boutons.ts` pour `--x/--y`) ; sur la section verte, le disque est crème. (2) Nav et liens : le trait se dessine (nav) ; liens de texte soulignés au repos en vert cuit, une bande vert pomme monte au survol ; liens utilitaires : soulignement qui apparaît. (3) Lignes d'index : la ligne se remplit de vert pomme et la vignette tourne d'un quart de tour. Tous sous `@media (hover: hover)`, recopiés sur `:focus-visible`, `:active` présent.
+- **Repos** : l'assiette du hero tourne à 1 tour par minute (6 °/s, ~0,1° par frame à 600 px de diamètre), le disque du pied aussi ; au toucher, la vitesse de défilement remplace le pointeur.
+- **Mouvement réduit** : pas de Lenis, pas de ticker de rotation, pas de clip ; `html:not(.motion)` laisse tout peint (cercles ouverts, assiette à 0°) ; transitions CSS coupées, états de couleur et de remplissage conservés.
+
 ## Sur-utilisation de la skill
 1. Trois concepts, trois territoires (assiette, nombre, fiche), notés, ancre, test de l'échange : § Concepts ci-dessus. [coché]
 2. Aucun exemple travaillé de concepts.md (ni braise, ni pavage, ni mise en place, ni cadre, ni solde, ni phrase unique) : relu, [coché]
 3. Concept Card au format exact, verbe « tourner » compris : § Concept Card. [coché]
 4. Concept au pied (`Footer.astro` : `.pied__rond`), carte/ateliers (`.index__vignette`, `.fiche__photo`), réservation (`.resa__tel` souligné vert), 404 (`.vide__assiette`) : grep `rond|assiette` dans `src/`. [coché]
-5. Moment signature et recette : ouverture circulaire du hero (phase 2). [planifié, non codé]
+5. Moment signature et recette : ouverture circulaire du hero en tournant d'un quart de tour (`src/motion/cercle.ts` § 2, `data-signature` dans `index.astro`), puis rotation au repos (1 tour par minute) ; capture `.shots/aw2/a-intro.png`, `b-hero.png`. [coché]
 6. Palette 6 rôles, références réelles : § Système. [coché]
 7. Défauts à éviter : pas de crème + terracotta (justifié), pas d'acide sur noir (le vert pomme n'est jamais sur noir en grand ; `#b9d44a` en accent texte sur nuit seulement), pas de dégradé, pas de verre, pas d'eyebrow répété, pas de 01/02/03, pas d'Inter/Fraunces/Playfair. [coché]
 8. Test de généricité : § Système. [coché]
@@ -52,3 +61,30 @@
 16. Chaque famille une fois par page : accueil 7 familles distinctes. [coché]
 17. Hero en 3 s : nom, métier, appel, assiette visibles à 1440×900 (mesure : cta bas 783 px). [coché]
 18. Mobile 390 recomposé : h1 `clamp(...21vw...)`, rail `overflow-x` + `scroll-snap`, mesure sans débordement (scrollWidth 390 sur 5 pages). [coché]
+19. Menu mobile : `Header.astro` (`.menu-bouton` `aria-expanded`, `#menu` plein écran), `motion/menu.ts` (focus piégé, Échap, retour du focus) ; mesure 390 : `aria-expanded` true puis false, focus dans `#menu` après 7 Tab, focus rendu à `.menu-bouton` (`.logs/aw2-verif.log`). [coché]
+20. Engine verbatim (`src/engine/`), `astro.ts`, `transition:persist` sur `#curtain` (`Base.astro:69`) ; pas de `#gl` ni de `#cursor` (sans objet) ; `transition:animate="none"` (`Base.astro:32`). [coché]
+21. Une horloge : grep `addEventListener('scroll'|requestAnimationFrame` dans `src/motion src/components src/pages` = 0 ; `gsap.ticker.add` (`cercle.ts:35`, `idle.ts:15`). [coché]
+22. Code de page dans `onPage()` avec nettoyage (`cercle.ts:37-70`, `menu.ts`, `boutons.ts:6-16`). [coché]
+23. Aucune CSS `transform` sur élément GSAP : grep `transform` dans `site.css` = 0 (seul `scale`/`rotate` individuels). [coché]
+24. Module pilote `cercle.ts` avec `startIdle()` (`cercle.ts:29`) et pointeur (`idle.ts:14`). [coché]
+25. Loader : aucun, décidé (Concept Card « Théâtre ») ; `#loader` absent du HTML. [coché]
+26. Transition du concept : 0,8 s aller, 0,85 s retour (`setup.ts`), mesure clic vers page prête < 1 s hors attentes (`.logs/aw2-verif.log`). [coché]
+27. Intro : h1 `data-split="words" data-intro`, accroche `data-reveal="up" data-intro`, signature dans `intro` ; premier frame `a-intro.png`. [coché]
+28. Épinglages : aucun (sans objet). [coché]
+29. Repli statique dessiné : `.motion [data-ouvre]` seul cache, réduit = `cache: []` (`.logs/aw2-verif2.log`). [coché]
+30. Copies décoratives : aucune ; ronds décoratifs `aria-hidden`. [coché]
+31. Une famille d'easing (`ease.out`, `ease.inOut` de l'engine ; CSS `cubic-bezier(.165,.84,.44,1)` = power3.out), durées 0,4 à 1,5 s, stagger engine 35 à 80 ms, engagements 60 ms. [coché]
+32. Trois traitements (disque, trait, quart de tour), § Mouvement. [coché]
+33. Hover sous `(hover: hover)`, recopié sur `:focus-visible`, état de couleur gardé en réduit (`site.css`, bloc « Phase 2 »). [coché]
+34. Liens de texte soulignés au repos (`.lien` : filet 2 px vert cuit). [coché]
+35. `hover.noHoverChange` : phase 3 (report.json). [à prouver]
+36. `idleMotion` : rotation de l'assiette 6 °/s mesurée (16,7° puis 22,7° une seconde après, `.logs/aw2-verif.log`) ; `idleAt` en phase 3. [coché code]
+37. Curseur natif seul ; rien ne dépend du hover au toucher (`boutons.ts` coupé si `isTouch`). [coché]
+38. Pas de blur, pas de `box-shadow` animé, pas de `will-change`. [coché]
+39. Réduit : `startCercle` rend avant ticker ; classes `js is-booted` sans `lenis` ni `motion`, assiette immobile (`.logs/aw2-verif.log`). [coché]
+40. GL : sans objet, décision écrite (Concept Card), lignes `// GL` retirées de l'engine. [coché]
+41. Sans objet. [coché]
+44. Skip link « Aller au contenu » premier dans `body`, focus `:focus-visible` dans l'accent (`engine.css:33`) et disque plein au clavier. [coché code]
+45. Contraste : texte #20300a sur vert pomme, #2a1b12 sur bande vert pomme, crème sur nuit ; mesure phase 3. [à prouver]
+46. Texte réel, aucun canvas. [coché]
+47. Cibles : boutons 48 px, « Menu » 44 px, nav 44 px ; mesure phase 3. [coché code]

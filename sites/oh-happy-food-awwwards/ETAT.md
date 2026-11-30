@@ -1,12 +1,18 @@
-# ETAT : oh-happy-food · awwwards · phase 1 (construction-1)
-## Fait
-- Brief, 3 concepts, choix « le cercle », Concept Card, système (DESIGN.md, points 1 à 18 cochés sauf 5 planifié).
-- Scaffold, engine verbatim (copié d'un site frère sans GL), tokens.css et site.css réels, polices (Bricolage Grotesque, Hanken Grotesk), photos en webp.
-- Contenu `src/data/site.ts`, `src/lib/photos.ts`, pages `/`, `/ateliers/`, `/a-propos/`, `/reservation/`, 404, en-tête, pied composé + `KywFooter`, JSON-LD `FoodService`, OG et favicon.
-- Build passe ; mesures hero 1440, 1280, 1024, 390 : pas de débordement, h1 et CTA dans la flottaison, `.display` à gauche ≥ gutter (après retrait du retrait négatif).
-## Reste (phases 2 et 3)
-- Mouvement : `src/motion/` vide ; `data-split`/`data-reveal`/`data-intro` à poser (toujours avec split ou reveal), signature d'ouverture circulaire et rotation au repos de l'assiette, hovers des index, rideau (`#curtain` en place).
-- QA navigateur complète, axe, clavier, LCP, jury, sloplint ; vérifier contraste du `.sec-pomme` et des états hover ; `apple-touch-icon` absent (non requis).
-- Points 42 à 63 de la checklist.
+# ETAT : oh-happy-food · awwwards · phase 2 (construction-2)
+## Fait (phase 1)
+- Brief, concept « le cercle », Concept Card, système, pages `/`, `/ateliers/`, `/a-propos/`, `/reservation/`, 404, pied + `KywFooter`, JSON-LD, OG, favicon (DESIGN.md points 1 à 18).
+## Fait (phase 2)
+- `src/motion/` : `setup.ts` (transition iris depuis le point de clic, 0,8 s par sens), `cercle.ts` (pilote : rotation `data-tourne`, repos `data-repos`, signature `data-signature`, ouverture `data-ouvre`), `idle.ts`, `menu.ts` (copié de bayti), `boutons.ts` (disque sous le pointeur). `start(setupMotion)` dans Base.astro.
+- Reveals déclaratifs sur toutes les pages (h1 `data-intro`, titres `data-split="lines"`, blocs sans lien `data-reveal="up"`).
+- Trois traitements de hover (disque, trait, quart de tour), `(hover: hover)` + `:focus-visible` + `:active`, mouvement réduit sans transition.
+- Menu mobile (bouton « Menu », panneau plein écran nuit, focus piégé, Échap, retour du focus) ; nav masquée sous 48 rem.
+- Pied du site passé de `<footer>` à `<section aria-label>` (le paquet KYW porte le seul `<footer>`) ; hover/focus du lien KYW souligné.
+- Favicon PNG 32 px et `apple-touch-icon` 180 px (depuis `favicon.svg`), liés dans Base.astro ; `scroll-padding-inline` sur le rail des thèmes.
+- Vérifications (serveur 4417, tué) : 0 erreur console ni requête échouée ; signature finie (`circle(71%)`), rotation 6 °/s ; mur ouvert et tourné au défilement ; transition vers ateliers propre (rideau caché, h1 visible) ; `scrollWidth` 390 sur les 5 pages ; menu OK ; réduit : rien de caché, rien ne bouge. Captures ciblées `.shots/aw2/` (non commitées).
+- Build : `scripts/q.sh build pnpm build:site sites/oh-happy-food-awwwards` passe.
+## Reste (phase 3)
+- Shoot complet (agent captures), axe, clavier, LCP, contraste des états (bande vert pomme sous le texte, disque crème sur la section verte), `hover.noHoverChange`, `idleMotion`/`idleAt`, jury, sloplint, RAPPORT.md ; points 35, 45, 47 et 42 à 63.
 ## Décisions
-- Pas un restaurant : `/carte/` devient `/ateliers/`, aucune carte ni horaire. Pas de loader, pas de GL. Réservation par `tel:`, `mailto:`, lien du site actuel, formulaire `mailto:`.
+- Pas de loader, pas de GL, pas de curseur suiveur. Le h1 de l'accueil est en `data-split="words"` (trois mots en `span` bloc, pas `lines`).
+- La rotation des photos rondes au défilement est bornée (±90° sur toute la page, k ≤ 0,5) ; le texte ne tourne jamais.
+- `data-etat="0"` sur la 404 fige la progression.
