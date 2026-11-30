@@ -1,4 +1,4 @@
-# ETAT — pizzeria-de-boninne · portfolio · construction phase 2 sur 3 faite (30/11/2026)
+# ETAT — pizzeria-de-boninne · portfolio · construction phases 1 à 3 faites (30/11/2026)
 
 ## Fait
 - Gabarit **guinguette** copié (sans node_modules, dist, revues) et adapté ; DESIGN.md avec matrice de choix.
@@ -46,3 +46,8 @@ photo du four et ses 5 recadrages (illustratif), 4 avis d'exemple, page terrasse
 - Le formulaire de `/reservation/` est en `data-reveal` : invisible tant qu'il n'est pas défilé (molette, pas `scrollTo`) ; un `fill` Playwright échoue avant.
 - Mesurer la géométrie de la table seulement une fois la section en haut de fenêtre (sinon les tirages sont encore décalés par l'entrée).
 - Un objet relâché sur la zone texte du hero revient à sa place : voulu, pas un bug.
+
+## Phase 3 (30/11/2026) : QA faite
+- Planche accueil et QA-build lues ; seul défaut réel : dock mobile coupé, corrigé (voir RAPPORT.md), vérifié par mesure 320/360/390 et capture 390.
+- 404 axe et cibles : faux positifs serve.mjs. Build final OK (7 pages).
+- Reste : `pnpm index`, publication (session de correction), UTILISATION.md (session mère).
