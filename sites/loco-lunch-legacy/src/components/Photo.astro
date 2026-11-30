@@ -1,0 +1,19 @@
+---
+// Une photo du client dans un slot Hallmark. `nom` = clé de photos.json ; alt = le sujet de l'index des photos.
+import { photos, sujets } from '../data/site';
+interface Props { nom: string; slot: string; alt?: string; sizes?: string; position?: string; priorite?: boolean; class?: string; legende?: string; ratio?: string }
+const { nom, slot, alt, sizes = '100vw', position = '50% 50%', priorite = false, class: cls, legende, ratio } = Astro.props;
+const m = photos[nom];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const tri = [...m.ws].sort((a, b) => a - b);
+const srcset = tri.map((l) => `${base}photos/${nom}-${l}.webp ${l}w`).join(', ');
+const defaut = tri.find((l) => l >= 800) ?? tri[tri.length - 1];
+const texte = alt ?? sujets[nom];
+---
+<figure class:list={['photo', cls]}>
+  <div class="photo__slot" data-slot={slot} data-alt={texte} style={`aspect-ratio: ${ratio ?? `${m.w} / ${m.h}`}`}>
+    <img src={`${base}photos/${nom}-${defaut}.webp`} srcset={srcset} sizes={sizes} width={m.w} height={m.h} alt={texte} style={`object-position: ${position}`}
+      loading={priorite ? 'eager' : 'lazy'} fetchpriority={priorite ? 'high' : 'auto'} decoding={priorite ? 'sync' : 'async'} />
+  </div>
+  {legende && <figcaption>{legende}</figcaption>}
+</figure>

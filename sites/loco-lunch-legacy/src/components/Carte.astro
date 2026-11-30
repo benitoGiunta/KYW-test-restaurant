@@ -1,0 +1,24 @@
+---
+// Carte en Rows : un niveau de prix par bloc, ses trois prix en tête, puis les recettes (nom col. 1, composition col. 2).
+import { niveaux } from '../data/site';
+interface Props { niveau?: number }
+const { niveau } = Astro.props;
+const liste = niveaux.map((n, i) => ({ ...n, i })).filter((n) => niveau === undefined || n.i === niveau);
+---
+{liste.map((n) => (
+  <section class="niveau" aria-labelledby={`niveau-${n.i}`}>
+    <div class="niveau__tete">
+      <h3 id={`niveau-${n.i}`} class="visually-hidden">Recettes à {n.wrap} en wrap</h3>
+      <dl class="prix" aria-label="Prix du niveau">
+        <div><dt>Wrap</dt><dd class="num">{n.wrap}</dd></div>
+        <div><dt>Sandwich</dt><dd class="num">{n.sandwich}</dd></div>
+        <div><dt>Salade</dt><dd class="num">{n.salade}</dd></div>
+      </dl>
+    </div>
+    <ul class="rows">
+      {n.plats.map((p) => (
+        <li class="row"><h4 class="row__nom">{p.nom}</h4><p class="row__desc">{p.description}</p></li>
+      ))}
+    </ul>
+  </section>
+))}
