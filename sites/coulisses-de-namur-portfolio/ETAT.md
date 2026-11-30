@@ -1,4 +1,4 @@
-# ETAT — coulisses-de-namur-portfolio (phase 2 sur 3 faite, construction-2)
+# ETAT — coulisses-de-namur-portfolio (phase 3 sur 3 faite, QA)
 
 ## Fait
 - Gabarit Ardoise copié, renommé, contenu entièrement remplacé (`src/data/site.ts`) depuis dossier.md / donnees.json.
@@ -30,3 +30,7 @@
 - Notes publiques (Resto.be 9,1 etc.) affichées avec « à confirmer » ; aucune citation d'avis.
 - Descriptions des plats nulles du dossier laissées vides ; « cuisson longue » conservé pour l'os à moelle.
 - Placeholders : suggestions du jour (5 lignes), notes publiques, texte « photos d'avant le déménagement ».
+
+## Phase 3 (QA) : fait
+- Pages sans captures lues en ciblé ; mots géants coupés à 375 px corrigés (base.css l.181) ; build final OK ; RAPPORT.md écrit.
+- Reste : `pnpm index`, publication par la session mère.
