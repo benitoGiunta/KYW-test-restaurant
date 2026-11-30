@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { site, faits } from '../data/site';
+import carte from '../data/carte.json';
+import type { CleePhoto } from '../lib/photos';
+
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const photoDe: Record<string, CleePhoto> = { 'Les moules': 'moules', 'Les poissons et crustacés': 'poisson', 'Le coin du boucher': 'boeuf' };
+---
+<Base page="carte" title="La carte" description="La carte de la Brasserie François à Namur : choucroutes, huîtres, moules de Zélande, poissons, gibiers de saison, coin du boucher. Prix en euros.">
+  <section class="page-tete" data-niveau="salle" aria-labelledby="t-carte">
+    <div class="wrap g page-tete__grille">
+      <h1 id="t-carte" class="display display--mega page-tete__titre" data-split="lines" data-intro>La carte</h1>
+      <p class="page-tete__note">{faits.carte} Transcription de la carte en ligne ; les gibiers sont ceux de la saison automnale 2026. Les prix sont en euros.</p>
+    </div>
+    <nav class="wrap" aria-label="Rubriques de la carte">
+      <ul class="nav-cartes">
+        {carte.map((c) => <li><a href={`#${slug(c.titre)}`}>{c.titre.replace(/ \(.*\)$/, '')}</a></li>)}
+      </ul>
+    </nav>
+  </section>
+
+  <div data-niveau="air">
+    <div class="wrap">
+      {carte.map((c) => (
+        <section class="cat" id={slug(c.titre)} aria-labelledby={`h-${slug(c.titre)}`}>
+          <div class="cat__tete">
+            <h2 id={`h-${slug(c.titre)}`} class="display">{c.titre}</h2>
+            {photoDe[c.titre] ? <figure data-reveal="fade"><Photo cle={photoDe[c.titre]} sizes="(min-width: 56rem) 30vw, 50vw" widths={[480, 800]} /></figure> : null}
+          </div>
+          <ul class="cat__liste">
+            {c.plats.map((p) => (
+              <li class="plat">
+                <span class="plat__nom">{p.nom}</span>
+                <span class="plat__prix prix">{p.prixTexte}</span>
+                {p.desc ? <span class="plat__desc">{p.desc}</span> : null}
+              </li>
+            ))}
+          </ul>
+          {c.titre.startsWith('Les choucroutes') ? <p class="cat__note">Servies en décembre et en janvier.</p> : null}
+          {c.titre.startsWith('Les poissons') ? <p class="cat__note">Le demi-homard est au prix du jour.</p> : null}
+          {c.titre.startsWith('Boissons') ? <p class="cat__note">{faits.houppe} La carte complète des vins, bulles et alcools n’est pas reproduite ici.</p> : null}
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>
