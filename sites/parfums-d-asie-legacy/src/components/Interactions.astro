@@ -1,0 +1,70 @@
+---
+// Interactions de la page : barre rétractable, menu, reveal, jour courant, formulaire sans envoi.
+---
+<script is:inline>
+(function () {
+  var d = document, reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Barre rétractable : se retire en descendant, revient en remontant, au focus ou près du haut.
+  var h = d.querySelector('[data-header]');
+  if (h) {
+    var y0 = scrollY, tick = false;
+    var maj = function () {
+      var y = scrollY, bas = y > y0 + 4, haut = y < y0 - 4;
+      if (y < 160 || haut || h.querySelector(':focus-visible')) h.classList.remove('is-retiree');
+      else if (bas) h.classList.add('is-retiree');
+      if (bas || haut) y0 = y; tick = false;
+    };
+    addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(maj); } }, { passive: true });
+    h.addEventListener('focusin', function () { h.classList.remove('is-retiree'); });
+  }
+  // Menu mobile en dialogue modal.
+  var dlg = d.querySelector('[data-menu]'), ouvrir = d.querySelector('[data-menu-open]');
+  if (dlg && ouvrir && dlg.showModal) {
+    ouvrir.addEventListener('click', function () { dlg.showModal(); });
+    dlg.querySelector('[data-menu-close]').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('a')) dlg.close(); });
+    dlg.addEventListener('close', function () { ouvrir.focus(); });
+  }
+  // Reveal unique : visible sans script, état final garanti si IntersectionObserver manque.
+  var rv = [].slice.call(d.querySelectorAll('[data-reveal]'));
+  if (!('IntersectionObserver' in window) || reduit) rv.forEach(function (e) { e.classList.add('is-in'); });
+  else {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    rv.forEach(function (e) { io.observe(e); });
+  }
+  // Jour courant des horaires (heure de Bruxelles).
+  try {
+    var nom = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'Europe/Brussels' }).format(new Date());
+    var n = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[nom];
+    var l = d.querySelector('.schedule__ligne[data-jour="' + n + '"]');
+    if (l) { l.classList.add('is-now'); l.setAttribute('aria-current', 'date'); var t = l.querySelector('dt'); if (t) t.insertAdjacentHTML('beforeend', ' <span class="now">aujourd’hui</span>'); }
+  } catch (e) {}
+  // Formulaire : validation au blur puis à l'input, aucun faux envoi.
+  var f = d.querySelector('form[data-endpoint]');
+  if (!f) return;
+  var etat = f.querySelector('#resa-etat'), btn = f.querySelector('[type=submit]');
+  var date = f.querySelector('#datum');
+  try { var a = new Date(); date.min = a.getFullYear() + '-' + ('0' + (a.getMonth() + 1)).slice(-2) + '-' + ('0' + a.getDate()).slice(-2); } catch (e) {}
+  var msg = { nm: 'Indiquez votre nom.', em: 'Indiquez une adresse e-mail, par exemple nom@exemple.be.', aantal: 'Choisissez le nombre de personnes.', datum: 'Choisissez une date à partir d’aujourd’hui.' };
+  function verifie(c) {
+    var aide = d.getElementById(c.id + '-aide'); if (!aide) return true;
+    var ok = c.checkValidity(); c.toggleAttribute('aria-invalid', !ok); if (!ok) c.setAttribute('aria-invalid', 'true');
+    aide.textContent = ok ? '' : (c.type === 'email' && c.value ? 'Cette adresse semble incomplète : écrivez-la sous la forme nom@exemple.be.' : (msg[c.name] || msg[c.id] || 'Champ à corriger.'));
+    return ok;
+  }
+  var champs = [].slice.call(f.querySelectorAll('input, select, textarea'));
+  champs.forEach(function (c) {
+    c.addEventListener('blur', function () { if (c.value || c.dataset.touche) { c.dataset.touche = '1'; verifie(c); } });
+    c.addEventListener('input', function () { if (c.dataset.touche || c.hasAttribute('aria-invalid')) verifie(c); });
+    c.addEventListener('change', function () { c.dataset.touche = '1'; verifie(c); });
+  });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var premier = null;
+    champs.forEach(function (c) { c.dataset.touche = '1'; if (!verifie(c) && !premier) premier = c; });
+    if (premier) { etat.className = 'champ--large etat etat--erreur'; etat.textContent = 'Le formulaire contient des erreurs : corrigez les champs signalés.'; premier.focus(); return; }
+    etat.className = 'champ--large etat';
+    if (!f.dataset.endpoint) { etat.textContent = 'Rien n’a été envoyé : ce formulaire n’est pas encore relié. Pour réserver, appelez le 081 73 88 22.'; return; }
+  });
+})();
+</script>
