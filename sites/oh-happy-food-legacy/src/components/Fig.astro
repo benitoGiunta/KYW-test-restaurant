@@ -1,0 +1,12 @@
+---
+interface Props { p: { f: string; w: number; h: number; alt: string }; sizes?: string; hero?: boolean; caption?: string; tear?: string; fit?: string; ratio?: string; class?: string }
+const { p, sizes = '(min-width: 60rem) 40vw, 92vw', hero = false, caption, tear, fit = 'center', ratio, class: cls = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const src = `${base}photos/${p.f}.webp`;
+---
+<figure class:list={['fig', cls]} data-slot={p.f} data-alt={p.alt} style={`aspect-ratio:${ratio ?? `${p.w} / ${p.h}`}`}>
+  <span class="fig__img" style={tear ? `clip-path:${tear}` : undefined}>
+    <img src={src} width={p.w} height={p.h} alt={p.alt} sizes={sizes} loading={hero ? 'eager' : 'lazy'} fetchpriority={hero ? 'high' : undefined} decoding={hero ? 'auto' : 'async'} style={`object-position:${fit}`} />
+  </span>
+  {caption && <figcaption data-keep>{caption}</figcaption>}
+</figure>
