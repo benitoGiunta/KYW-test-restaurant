@@ -34,3 +34,13 @@
 ## Phase 3 (QA) : fait
 - Pages sans captures lues en ciblé ; mots géants coupés à 375 px corrigés (base.css l.181) ; build final OK ; RAPPORT.md écrit.
 - Reste : `pnpm index`, publication par la session mère.
+
+## Revue 2 (relecteur-site, 30/11) : faite
+- REVUE-2.md écrite : A_CORRIGER (0 F0, 0 F1, 2 F2, 6 F3). Corrections de la passe 1 vérifiées une à une (tableau dans REVUE-2.md).
+- Reste : F2-1 lead `/histoire/` (« ouverte depuis 2010 » à Floreffe), F2-2 logo absent de l'accueil et page salle mince, finitions F3 (panneaux, axe moderate, carte sous le pli, nbsp des guillemets).
+- Serveur 4741 arrêté (PID 3964). Fichiers non commités.
+
+## Publication (agent publication, test-3)
+- Build de contrôle OK ; noindex, pied KYW et mention « Maquette KYW » présents sur toutes les pages ; `pnpm index` relancé.
+- Aucun F0/F1 restant dans REVUE-2 : variante prête pour la mise en ligne par la session de correction (non faite ici : publication = `scripts/publier.sh`, pas dans ce rôle).
+- Reste : F2/F3 de REVUE-2 (portfolio et awwwards), rien pour legacy.

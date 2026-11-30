@@ -26,3 +26,8 @@
 - Sloplint FAIL 50 sur un mot `{resto.adresse.ligne}` dans un h2 : la longueur d'une expression de gabarit est comptée comme un mot ; passer par une variable courte.
 - Dépôt partagé : un rebase d'un agent frère a vidé `src/` quelques secondes pendant la session ; les fichiers sont revenus (autostash). Commiter tôt.
 - Serveur de dev arrêté en fin de passe (PID noté 10487).
+
+## Publication (agent publication, test-3)
+- Build de contrôle OK ; noindex, pied KYW et mention « Maquette KYW » présents sur toutes les pages ; `pnpm index` relancé.
+- Aucun F0/F1 restant dans REVUE-2 : variante prête pour la mise en ligne par la session de correction (non faite ici : publication = `scripts/publier.sh`, pas dans ce rôle).
+- Reste : F2/F3 de REVUE-2 (portfolio et awwwards), rien pour legacy.
