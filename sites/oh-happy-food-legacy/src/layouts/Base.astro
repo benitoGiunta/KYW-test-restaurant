@@ -18,6 +18,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <style is:global>html, body { overflow-x: clip; }</style>
     <script is:inline>document.documentElement.classList.add('js');</script>
     <link rel="preconnect" href="https://api.fontshare.com" />
     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
@@ -32,11 +33,22 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   <body data-page={page}>
     <a class="skip" href="#contenu">Aller au contenu</a>
     <Nav page={page} />
-    <main id="contenu"><slot /></main>
+    <main id="contenu" tabindex="-1"><slot /></main>
     {close && <Contact />}
     <Footer />
     <script is:inline>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
 document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+<script is:inline>
+(() => {
+  const t = document.querySelector('.nav__toggle'), m = document.getElementById('nav-links');
+  if (t && m) m.addEventListener('toggle', (e) => { const o = e.newState === 'open'; t.setAttribute('aria-expanded', String(o)); t.querySelector('[data-label]').textContent = o ? 'Fermer' : 'Menu'; });
+  const sel = '.index__row, .ink__list li, .strip .fig, .sched__row, .field__fig li, .split__fig, .svc__row, .rowlist__r, .stage__card, .stage__fig, .close__txt, .close__fig, .contact__card';
+  if (!('IntersectionObserver' in window)) return;
+  const vh = window.innerHeight, els = [...document.querySelectorAll(sel)].filter((el) => el.getBoundingClientRect().top > vh * 0.92);
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  els.forEach((el) => { const sib = [...el.parentElement.children].indexOf(el); el.style.setProperty('--i', Math.min(sib, 3)); el.setAttribute('data-reveal', ''); io.observe(el); });
+})();
+</script>
     <KywFooter base={import.meta.env.BASE_URL} />
   </body>
 </html>

@@ -7,15 +7,17 @@ import { resto } from '../data/site';
   <PageHead titre="Contactez-moi" chapo="Pour toutes vos questions, je vous réponds dans les meilleurs délais." />
   <section class="contact">
     <div class="container contact__grid">
-      <form class="form" data-endpoint="" method="post" action="#" novalidate>
-        <label>Nom<input name="nom" required autocomplete="name" /></label>
-        <label>Téléphone<input name="tel" type="tel" autocomplete="tel" /></label>
-        <label>Adresse e-mail<input name="email" type="email" required autocomplete="email" /></label>
-        <label>Société<input name="societe" autocomplete="organization" /></label>
-        <label>Sujet<input name="sujet" required /></label>
-        <label class="form__wide">Question<textarea name="question" rows="5" required></textarea></label>
-        <button class="btn btn--primary" type="submit">Envoyer</button>
-        <p class="form__note" role="status">L’envoi n’est pas encore branché sur cette maquette : écrivez à <a href={`mailto:${resto.email}`}>{resto.email}</a> ou appelez.</p>
+      <form class="form" data-endpoint="" method="post" action="#" novalidate aria-labelledby="form-t">
+        <h2 id="form-t" class="visually-hidden">Formulaire de contact</h2>
+        <div class="form__f"><label for="f-nom">Nom</label><input id="f-nom" name="nom" required autocomplete="name" placeholder="Prénom et nom" aria-describedby="f-nom-h" /><p class="form__help" id="f-nom-h" data-help></p></div>
+        <div class="form__f"><label for="f-tel">Téléphone <span class="form__opt">(facultatif)</span></label><input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="0470 00 00 00" aria-describedby="f-tel-h" /><p class="form__help" id="f-tel-h" data-help></p></div>
+        <div class="form__f"><label for="f-email">Adresse e-mail</label><input id="f-email" name="email" type="email" inputmode="email" required autocomplete="email" placeholder="nom@exemple.be" aria-describedby="f-email-h" /><p class="form__help" id="f-email-h" data-help></p></div>
+        <div class="form__f"><label for="f-soc">Société <span class="form__opt">(facultatif)</span></label><input id="f-soc" name="societe" autocomplete="organization" aria-describedby="f-soc-h" /><p class="form__help" id="f-soc-h" data-help></p></div>
+        <div class="form__f"><label for="f-sujet">Sujet</label><input id="f-sujet" name="sujet" required placeholder="Atelier, teambuilding, stage" aria-describedby="f-sujet-h" /><p class="form__help" id="f-sujet-h" data-help></p></div>
+        <div class="form__f form__wide"><label for="f-q">Question</label><textarea id="f-q" name="question" rows="5" required placeholder="Votre groupe, la date souhaitée, vos envies" aria-describedby="f-q-h"></textarea><p class="form__help" id="f-q-h" data-help></p></div>
+        <button class="btn btn--primary" type="submit">Envoyer ma demande</button>
+        <p class="form__result" role="status" aria-live="polite" data-result></p>
+        <p class="form__note">L’envoi n’est pas encore branché sur cette maquette : écrivez à <a href={`mailto:${resto.email}`}>{resto.email}</a> ou appelez.</p>
       </form>
       <address class="contact__card">
         <h2>Coordonnées</h2>
@@ -26,3 +28,31 @@ import { resto } from '../data/site';
     </div>
   </section>
 </Base>
+<script>
+  const MSG = {
+    valueMissing: (f: HTMLInputElement) => f.type === 'email' ? 'Indiquez votre adresse e-mail.' : 'Ce champ est requis.',
+    typeMismatch: () => 'Cette adresse semble incomplète. Écrivez-la sous la forme nom@exemple.be.',
+  };
+  document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form) => {
+    const fields = Array.from(form.querySelectorAll<HTMLInputElement>('input[name], textarea[name]'));
+    const result = form.querySelector<HTMLElement>('[data-result]')!;
+    const touched = new WeakSet<Element>();
+    const check = (f: HTMLInputElement) => {
+      const help = form.querySelector<HTMLElement>('#' + f.id + '-h') ?? f.parentElement!.querySelector<HTMLElement>('[data-help]')!;
+      const ok = f.checkValidity();
+      if (ok) { f.removeAttribute('aria-invalid'); help.textContent = ''; }
+      else { f.setAttribute('aria-invalid', 'true'); help.textContent = f.validity.valueMissing ? MSG.valueMissing(f) : MSG.typeMismatch(); }
+      return ok;
+    };
+    fields.forEach((f) => {
+      f.addEventListener('blur', () => { touched.add(f); if (f.value !== '' || f.required) check(f); });
+      f.addEventListener('input', () => { result.textContent = ''; if (touched.has(f) || f.hasAttribute('aria-invalid')) check(f); });
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bad = fields.filter((f) => { touched.add(f); return !check(f); });
+      if (bad.length) { result.textContent = bad.length === 1 ? 'Un champ est à corriger.' : bad.length + ' champs sont à corriger.'; bad[0].focus(); return; }
+      if (!form.dataset.endpoint) { result.textContent = 'Rien n’a été envoyé : ce formulaire n’est pas encore relié.'; return; }
+    });
+  });
+</script>
