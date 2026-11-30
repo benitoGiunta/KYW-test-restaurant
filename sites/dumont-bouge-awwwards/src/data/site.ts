@@ -32,7 +32,7 @@ export const site = {
 export const journee = [
   { h: '7 h', hDebut: '07:00', titre: 'Le pain du matin', texte: 'Pétri et cuit chaque matin à partir de farines sélectionnées : du Petit Blanc au Soleil aux graines.', lien: '/carte/#pains', cta: 'Les pains' },
   { h: '7 h à 11 h', hDebut: '07:00', titre: 'Le petit-déjeuner', texte: 'Deux formules au tea-room : couques ou croissants, jus d’orange frais, une boisson chaude.', lien: '/carte/#tea-room', cta: 'Les formules' },
-  { h: '11 h 30 à 15 h', hDebut: '11:30', titre: 'Le brunch', texte: 'Croques gratinés, salades, croquettes, toasts, pâtes et méli-mélo, servis à table.', lien: '/carte/#tea-room', cta: 'Le brunch' },
+  { h: '11 h 30 à 15 h', hDebut: '11:30', titre: 'Le brunch', texte: 'Croques gratinés, salades, croquettes, toasts, pâtes et méli-mélo.', lien: '/carte/#tea-room', cta: 'Le brunch' },
   { h: 'Jusqu’à 18 h', hDebut: '15:00', titre: 'Gâteaux et gaufres', texte: 'Gâteaux faits à la main, gaufres de Bruxelles, crêpes et coupes glacées ; sandwichs Dagobert à emporter.', lien: '/carte/#gateaux', cta: 'Les gâteaux' },
 ] as const;
 
