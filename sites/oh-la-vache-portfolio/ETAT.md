@@ -17,3 +17,5 @@
 **Reste** : `gabarits/UTILISATION.md` et gabarit guinguette (protégés), sloplint, publication par la session de correction.
 
 # Révision 1 (30/11/2026) : terminée, REVISION-1.md écrit, rebuild OK.
+
+# Revue 3 (30/11/2026) : REVUE-3.md écrit, verdict PUBLIABLE (F0 0, F1 0, F2 0, F3 5). Serveur port 4851 arrêté. Reste (F3 facultatifs) : logo rogné, poids de 3 webp, guillemets avec espace simple, apostrophe droite setup.ts:55.
