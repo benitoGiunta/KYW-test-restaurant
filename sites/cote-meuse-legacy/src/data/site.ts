@@ -28,7 +28,7 @@ export const photos = {
   spritz: { src: 'photos/spritz-1200.webp', set: 'spritz', w: 1200, h: 900, alt: 'Deux cocktails sur une table de terrasse, bord de Meuse flou' },
   reunion: { src: 'photos/reunion-1920.webp', set: 'reunion', w: 1920, h: 1080, alt: 'Salle de réunion du pont inférieur, longue table dressée' },
   parasols: { src: 'photos/parasols-1920.webp', set: 'parasols', w: 1350, h: 1080, alt: 'La terrasse animée sous les parasols, passerelle de l’Enjambée au fond' },
-  feux: { src: 'photos/feux-1920.webp', set: 'feux', w: 1300, h: 1300, alt: 'Feux d’artifice sur la Meuse, Namur de nuit' },
+  feux: { src: 'photos/feux-1920.webp', set: 'feux', w: 1300, h: 1300, alt: 'La Meuse et les quais de Namur de nuit' },
 };
 
 export const carte = [
