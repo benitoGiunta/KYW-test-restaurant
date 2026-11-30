@@ -1,20 +1,23 @@
-# ETAT : oh-happy-food portfolio, phase 1 sur 3 (30/11/2026)
+# ETAT : oh-happy-food portfolio, phase 2 sur 3 (30/11/2026)
 
-## Fait
-- Gabarit cahier copié et adapté (DESIGN.md : matrice et décisions). Build OK (`scripts/q.sh ohf-build node scripts/build-site.mjs sites/oh-happy-food-portfolio`), 7 pages : /, /ateliers/, /partenaires/, /gwen/, /contact/, /traiteur/, 404.
-- Contenu dans `src/data/site.ts` : uniquement des faits du dossier ; rien d'inventé (avis, horaires, e-mail, producteurs absents).
-- Photos WebP (23), logo, favicon, OG ; noindex et mention KYW présents (KywFooter).
+## Fait (phase 2)
+- Build OK (`scripts/q.sh ohf2-build-final node scripts/build-site.mjs sites/oh-happy-food-portfolio`), 7 pages, 0 erreur console, 0 image cassée.
+- Bug corrigé : le tampon du menu « Au programme » affichait « dimanche 6 décembre, midi » (date inventée par `prochainMidi('')`) au lieu de « stage 21 et 22 décembre ». Vérifié.
+- Mobile 320/390/1440 : débordement horizontal supprimé (grille `.feuille` et formulaire en `minmax(0,1fr)`, lignes manuscrites `max-width:100%`, tampon qui passe à la ligne, `overflow-x: clip` sur `.page-cahier`/`.couverture`). Mesure : over=0 sur 6 pages × 2 largeurs.
+- Reduced motion : 0 texte caché, 0 débordement (6 pages × 1440 et 390).
+- Motion : transitions de survol coupées pendant les tweens GSAP (poses, timbres, fiches) puis rendues ; survol polaroid (redressement + ombre, pointeur fin) ; `:active` des boutons.
+- États formulaire contact : champ invalide (bord rouge, fond teinté), message `aria-live` (« Il manque une information : … », premier champ seulement), envoi (« Un instant… », bouton désactivé, rétabli au `pageshow`).
+- Loader : une fois par session (sessionStorage), ~2,4 s la première fois.
+- a11y : id dupliqué `h-postale` corrigé (`h-postale-titre`).
+- Vérifiés : clics réels des 5 liens d'en-tête (elementFromPoint = `<a>`, URL change), bas de page 1440 (bande KYW, mention, logo visibles), menu mobile, tracé manuscrit + tampon.
 
-## Reste (phases 2 et 3)
-- Animations : vérifier les tracés manuscrits (Caveat : « é », « € » non utilisé), tampon, timbres, carte postale avec le nouveau contenu.
-- QA navigateur : shoot, audit, mobile 320/360/390, clics d'en-tête, bas de page en 1440, contraste du vert #2f6b2c sur papier.
-- Tester le hero (polaroïd portrait 1280x1920 : hauteur à plafonner si trop haut), la page Gwen (une seule fiche), le mur de 6 timbres.
-- Vérifier les `srcset`/dimensions, `.illu` inutiles, 404 sous base.
-- Mettre à jour gabarits/UTILISATION.md (cahier : oh-happy-food), non fait (gabarits/ protégé).
+## Reste (phase 3 / captures)
+- Shoot complet + audit (agent captures), contraste du vert #2f6b2c sur papier, `srcset`.
+- Survol « collé » sur tactile : `.cell:hover` reste vert après un tap (à entourer de `@media (hover:hover)`).
+- Message natif de validation en anglais selon la langue du navigateur (acceptable en maquette).
+- `gabarits/UTILISATION.md` (cahier : oh-happy-food) à faire par la session mère.
 
-## Décisions et hypothèses
-- Pas un restaurant : « Réserver » devient « Contact », « Commander » devient « Traiteur » ; formulaire de démonstration renvoyant vers le formulaire du site actuel.
-- E-mail gwen.evrard@gmail.com (le site affiche aussi gwen@ohhappyfood.be : à confirmer). Baseline « Cuisine douce, saine et gourmande » (texte du logo, à confirmer).
-- Partenaires (3 noms lus sur logos) marqués « à confirmer ». Stage du 21-22 décembre 2026 : date réelle mais périssable (tampon de l'accueil).
-- Prix inconnus affichés « à demander » ; seul tarif connu : teambuilding dès 75 € HTVA par personne.
-- Pas de portrait de Gwen (identité non confirmée) : fiche avec initiale.
+## Hypothèses / pièges
+- Inchangé depuis la phase 1 (e-mail, baseline, partenaires à confirmer, prix « à demander »).
+- Mesurer après la classe `is-loaded` : sinon reveals non déclenchés (faux « texte caché »).
+- Serveur de test arrêté (PID noté, kill).

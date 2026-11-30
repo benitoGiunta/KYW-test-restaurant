@@ -22,6 +22,11 @@ function criticalAssets(): Promise<unknown>[] {
 export async function runLoader(): Promise<void> {
   const root = document.getElementById('loader');
   if (!root) return;
+  // Une fois par session : le retour sur une page (rechargement, lien direct) ne rejoue pas l'étiquette.
+  try {
+    if (sessionStorage.getItem('ohf-etiquette')) return finish(root);
+    sessionStorage.setItem('ohf-etiquette', '1');
+  } catch { /* stockage indisponible : le loader se joue */ }
   if (prefersReducedMotion()) {
     await Promise.race([Promise.all(criticalAssets()), wait(MAX)]);
     await gsap.to(root, { autoAlpha: 0, duration: 0.3 });

@@ -20,7 +20,12 @@ export function initCahier() {
   onPage(postale);
   onPage(fiches);
   onPage(sommaire);
+  onPage(formulaire);
 }
+
+/* Une transition CSS (survol) ne doit pas lisser les tweens GSAP : coupée pendant la pose, rendue ensuite. */
+const libre = (el: HTMLElement) => { el.style.transition = 'none'; };
+const rendre = (el: HTMLElement) => { gsap.set(el, { clearProps: 'transform,opacity,transition' }); };
 
 /* Menu mobile : cellules empilées sous l'en-tête, Escape ferme, défilement bloqué. */
 function menuMobile() {
@@ -80,7 +85,7 @@ function menuDuJour() {
 /* Prochain midi de service (jours getDay() du client, ex. '3,5') : aujourd'hui si le service n'est pas fini (14 h),
    sinon le suivant. Rien de daté en dur dans le HTML : le texte par défaut reste « mercredi ou vendredi midi ». */
 function prochainMidi(jours?: string) {
-  const js = (jours || '').split(',').map(Number).filter((n) => n >= 0 && n <= 6);
+  const js = (jours || '').split(',').filter((t) => t.trim() !== '').map(Number).filter((n) => n >= 0 && n <= 6);
   if (!js.length) return '';
   const d = new Date();
   for (let k = 0; k < 8; k++) {
@@ -110,10 +115,11 @@ function poses() {
   els.forEach((el) => {
     const rot = rotDe(el);
     const dansIntro = !!el.closest('[data-couverture]');
+    libre(el);
     gsap.fromTo(el, { autoAlpha: 0, scale: 1.04, rotate: rot - 4, y: 16 }, {
       autoAlpha: 1, scale: 1, rotate: rot, y: 0, duration: 0.9, ease: ease.out, delay: dansIntro ? 0.35 : 0,
       scrollTrigger: dansIntro ? undefined : once(el),
-      onComplete: () => gsap.set(el, { clearProps: 'transform,opacity' }),
+      onComplete: () => rendre(el),
     });
   });
 }
@@ -126,10 +132,11 @@ function timbres() {
     const ts = q('[data-timbre]', mur);
     ts.forEach((t, i) => {
       const rot = rotDe(t);
+      libre(t);
       gsap.fromTo(t, { autoAlpha: 0, y: 56, rotate: rot + (i % 2 ? 6 : -6), scale: 1.06 }, {
         autoAlpha: 1, y: 0, rotate: rot, scale: 1, duration: 0.8, ease: ease.out, delay: i * 0.09,
         scrollTrigger: once(mur, 'top 80%'),
-        onComplete: () => gsap.set(t, { clearProps: 'transform,opacity' }),
+        onComplete: () => rendre(t),
       });
     });
   });
@@ -152,9 +159,10 @@ function fiches() {
     if (prefersReducedMotion()) { gsap.set(cartes, { autoAlpha: 1 }); return; }
     cartes.forEach((c, i) => {
       const rot = rotDe(c);
+      libre(c);
       gsap.fromTo(c, { autoAlpha: 0, y: 40, rotate: 0 }, {
         autoAlpha: 1, y: 0, rotate: rot, duration: 0.7, ease: ease.out, delay: i * 0.1, scrollTrigger: once(g, 'top 80%'),
-        onComplete: () => gsap.set(c, { clearProps: 'transform,opacity' }),
+        onComplete: () => rendre(c),
       });
     });
   });
@@ -165,4 +173,30 @@ function sommaire() {
   const listes = q('[data-sommaire]');
   if (!listes.length || prefersReducedMotion()) return;
   listes.forEach((l) => gsap.from(q('[data-ligne]', l), { autoAlpha: 0, y: 6, duration: 0.5, stagger: 0.05, ease: ease.out, scrollTrigger: once(l, 'top 88%') }));
+}
+
+/* Formulaire de démonstration : message d'état annoncé (aria-live) pour une saisie incomplète et pour l'envoi. */
+function formulaire() {
+  const f = document.querySelector<HTMLFormElement>('form.form');
+  const etat = f?.querySelector<HTMLElement>('[data-form-etat]');
+  const bouton = f?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (!f || !etat || !bouton) return;
+  const libelle = bouton.textContent || '';
+  const dit = (t: string, erreur = false) => { etat.textContent = t; etat.classList.toggle('is-erreur', erreur); };
+  const invalide = (e: Event) => {
+    if (etat.textContent) return; // seul le premier champ manquant est annoncé
+    const c = e.target as HTMLInputElement;
+    const nom = c.closest('label')?.firstChild?.textContent?.trim() || 'un champ';
+    dit(`Il manque une information : ${nom.toLowerCase()}.`, true);
+  };
+  const envoi = () => { bouton.disabled = true; bouton.textContent = 'Un instant…'; dit('Ouverture du formulaire de Gwen.'); };
+  const retour = () => { bouton.disabled = false; bouton.textContent = libelle; dit(''); };
+  const saisie = () => { if (etat.classList.contains('is-erreur')) dit(''); };
+  const clic = () => dit('');
+  bouton.addEventListener('click', clic);
+  f.addEventListener('invalid', invalide, true);
+  f.addEventListener('submit', envoi);
+  f.addEventListener('input', saisie);
+  addEventListener('pageshow', retour);
+  return () => { f.removeEventListener('invalid', invalide, true); f.removeEventListener('submit', envoi); f.removeEventListener('input', saisie); removeEventListener('pageshow', retour); bouton.removeEventListener('click', clic); };
 }
