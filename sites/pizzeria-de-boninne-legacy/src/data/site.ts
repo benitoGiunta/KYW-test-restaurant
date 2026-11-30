@@ -12,7 +12,7 @@ export const resto = {
   telHref: 'tel:081211113',
   facebook: 'https://www.facebook.com/profile.php?id=100063496124351',
   itineraire: 'https://www.google.com/maps/dir/?api=1&destination=Route+d%27Hannut,+242,+5021+Boninne,+Belgique',
-  anciennete: '12 ans', // « Depuis 12 ans » : affirmation du site d'origine, non datée
+  anciennete: 'plus de dix ans', // ancienneté du site d'origine, non datée : formulation neutre
 };
 
 export const horaires = [
@@ -46,6 +46,7 @@ export const carte = (carteBrute as any[]).map((c) => {
     prix: typo(p.prix),
     nouveau: /nouveau/i.test(p.description || ''),
   }));
-  const min = Math.min(...c.plats.map((p: any) => prixNum(p.prix)));
+  const prix = c.plats.map((p: any) => prixNum(p.prix)).filter((n: number) => n > 0);
+  const min = Math.min(...prix);
   return { id: slug(titre), titre, note, plats, des: typo(`${min.toFixed(2)} €`) };
 });
