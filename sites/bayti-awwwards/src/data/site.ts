@@ -70,8 +70,8 @@ export const avis = {
 };
 
 export const histoire = [
-  'Bayti signifie « foyer » en arabe classique. Le nom dit tout : recréer, autour d’une table familiale, la cuisine de notre enfance.',
-  'Celle du Moyen-Orient, traditionnelle, mezzés, kebbeh, falafel, rakakat, que l’on partage. Avec une touche personnelle, et un geste européen qui la revisite sans la trahir.',
+  'Bayti signifie « foyer » en arabe classique. Recréer, autour d’une table familiale, la cuisine de notre enfance.',
+  'Celle du Moyen-Orient, traditionnelle, mezzés, kebbeh, falafel, rakakat, que l’on partage. Avec une touche personnelle.',
   'Rue du Pont, à Namur, la maison a deux portes : le n° 15 pour le dîner en huit services, le n° 6 pour le comptoir et le traiteur. Et, pour vos événements, Bayti vient chez vous.',
 ];
 

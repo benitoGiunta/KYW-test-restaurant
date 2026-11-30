@@ -61,14 +61,15 @@ function tonDuFond() {
   const sections = [...document.querySelectorAll<HTMLElement>('main [class*="tone-"], .pied')]
     .filter((s) => !s.closest('[hidden]'));
   if (!sections.length) return;
-  gsap.set(fond, { backgroundColor: fondDe(sections[0]) });
+  const cibles = [fond, document.getElementById('fil-voile')].filter(Boolean) as HTMLElement[];
+  gsap.set(cibles, { backgroundColor: fondDe(sections[0]) });
   document.documentElement.classList.add('fond-on');
   sections.forEach((s, i) => {
     if (!i) return;
     const de = fondDe(sections[i - 1]);
     const vers = fondDe(s);
     if (de === vers) return;
-    gsap.fromTo(fond, { backgroundColor: de }, {
+    gsap.fromTo(cibles, { backgroundColor: de }, {
       backgroundColor: vers,
       ease: 'none',
       immediateRender: false,

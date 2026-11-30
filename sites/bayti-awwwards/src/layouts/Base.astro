@@ -16,6 +16,9 @@ const siteUrl = Astro.site ?? new URL(site.url);
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
 const ogImage = new URL(asset(image), siteUrl).href;
 const a = adresses.restaurant;
+const c = adresses.comptoir;
+const jours = ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const adresse = (x: typeof a) => ({ '@type': 'PostalAddress', streetAddress: `${x.rue} ${x.numero}`, postalCode: x.cp, addressLocality: x.commune, addressCountry: 'BE' });
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Restaurant',
@@ -24,14 +27,17 @@ const jsonLd = {
   image: ogImage,
   telephone: site.telephoneHref,
   servesCuisine: ['Moyen-Orient', 'Libanaise'],
-  address: { '@type': 'PostalAddress', streetAddress: `${a.rue} ${a.numero}`, postalCode: a.cp, addressLocality: a.commune, addressCountry: 'BE' },
-  openingHoursSpecification: [
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '11:00', closes: '19:00' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '18:00', closes: '21:00' },
-  ],
+  address: adresse(a),
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: jours, opens: '18:00', closes: '21:00' }],
+  department: {
+    '@type': 'Restaurant',
+    name: `${site.name}, le comptoir`,
+    telephone: site.telephoneHref,
+    address: adresse(c),
+    openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: jours, opens: '11:00', closes: '19:00' }],
+  },
   sameAs: [site.facebook, site.instagram],
-};
----
+};---
 <!doctype html>
 <html lang="fr" transition:animate="none">
   <head>
@@ -71,6 +77,7 @@ const jsonLd = {
       <slot />
     </main>
     <Footer />
+    <div id="fil-voile" transition:persist="fil-voile" aria-hidden="true"></div>
     <div id="fil" transition:persist="fil" aria-hidden="true">
       <span class="fil__porte">n°&nbsp;6</span>
       <span class="fil__ligne"><span class="fil__paves"></span><span class="fil__trace"></span><span class="fil__passant"></span></span>
