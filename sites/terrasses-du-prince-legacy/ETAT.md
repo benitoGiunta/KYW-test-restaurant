@@ -1,28 +1,21 @@
-# ETAT · terrasses-du-prince-legacy · phase 1 (construction-1)
+# ETAT · terrasses-du-prince-legacy · phase 2 (construction-2) terminée
 
-## Fait
-- Audit (AUDIT.md), deal Solstice 1/3, draw 6d3482, scaffold, stamp, comp (2 comps, c1 choisie), DESIGN.md (Picks, Approche, Thème, Composants, Sur-utilisation points 1 à 6).
-- 6 pages statiques : `/`, `/la-carte/`, `/menu-fete-a-emporter/`, `/job/`, `/contact/`, `/404`. Données réelles dans `src/data/site.ts` et `src/data/carte.json` (issu de donnees.json, typographie corrigée). Photos du client en WebP dans `public/photos/`, PDF de la carte dans `public/carte-26-novembre.pdf`.
-- Build OK (`pnpm build:site sites/terrasses-du-prince-legacy`), pied KYW, noindex et mention présents sur les 6 pages (grep).
-- Entrée du journal `.hallmark/log.json`.
+## Fait (phase 2)
+- Nav : popover sous 60rem (bouton icône, Échap, fermeture au clic sur un lien), rangée desktop inchangée, ordre DOM = ordre visuel, skip link conservé.
+- Boutons : huit états (`:hover` sous `hover: hover`, `:active`, `:focus-visible`, `:disabled`), 44 à 52 px ; onglets 44 px.
+- Formulaire de contact : labels visibles, placeholders de format, `autocomplete`/`inputmode`, `aria-describedby` + `aria-invalid`, validation au blur puis à l'input, message « Rien n’a été envoyé… », aide `min-height: 1lh`, états d'input trois canaux.
+- Switcher : flèches, Home, End, panneaux `tabindex="0"`, premier panneau visible sans script.
+- Mouvement : le hero se pose au chargement (transform, 1,4 s, seulement sous `no-preference`) ; aucun reveal (Solstice : calme). Horaires : jour courant marqué d'un filet vermilion et « (aujourd’hui) ».
+- Responsive : cibles >= 44 px en tactile, aucun débordement à 375, 768, 1280 (5 pages) ; photo large corrigée.
+- sloplint rendu hero (via `--url`) : 0 REFLEX, 1 FAIL 34 faux positif (base.css), 1 NOTE hors accueil. Auto-revue du hero `self` : ship. Comp : reproduction écrite dans comp.md.
+- Build OK (`scripts/q.sh build`), noindex + mention + pied KYW + bouton menu sur les 6 pages (grep). Checklist DESIGN.md points 2, 6, 7, 17, 19 à 24, 29, 30, 48, 49, 56, 58, 63, 72 cochés.
 
-## Reste (phases 2 et 3)
-- Rendu navigateur et `sloplint --render` (non fait : hors phase 1), planche de captures desktop/375, contrôle des 5 points : hero 1280x800, hauteur du hero sous la nav, Switcher, Schedule, pied.
-- Phase 2 : nav mobile (aujourd'hui une rangée défilante), états des boutons (:disabled), formulaire de contact, un reveal éventuel, jour courant déjà scripté.
-- Comp : recapturer c1 dans son propre dossier (`--out` distinct) si on veut la preuve image.
-- RAPPORT.md, Sweep, revue.
+## Reste (phase 3)
+- RAPPORT.md, Sweep, revue finale ; captures complètes (agent captures) à lire avant de juger : la mise en page desktop au-delà du hero n'a pas été regardée en entier par moi.
+- À vérifier à la capture : pied « mast » à 375, Schedule en deux colonnes à 375, page /la-carte/ à 768, texte de la page des fêtes (NOTE 58 : paragraphe de 13 mots).
+- Hypothèses de la phase 1 toujours à confirmer par le client (horaires hors samedi midi, offres Job, millésime des menus de fête).
 
-## Décisions et hypothèses
-- Restaurant exploité à Gembloux (avenue des Combattants 95), pas le siège BCE de Namur (dossier.md).
-- Hero : Poster conservé (le tirage disait Index) ; nav slab, pied mast, Switcher après le hero repris du tirage.
-- Logo du client non repris : nom en Yeseva One en direct (le logo clair est illisible, point faible du dossier).
-- Popup des menus de fête supprimé (`dropped`), remplacé par la bande brune `#fetes`.
-- Horaires : lundi à dimanche midi et soir, samedi midi fermé ; seule la mention du site d'origine est prouvée. Les autres jours de fermeture sont à confirmer (hypothèse : ouvert tous les jours sauf samedi midi).
-- Menus de fête : année du retrait non indiquée (millésime à confirmer) ; bouton « Commander » renvoie vers la page du site d'origine (commande en trois étapes non reproduite).
-- Page Job : contenu du site d'origine non extrait, slot `.fill` (« Offres en cours : à compléter par le restaurant ») ; formulaire de contact : champs supposés (nom, e-mail, message), `data-endpoint=""`.
-- Fêtes patronales : lien externe vers le flipbook d'origine (contenu non extrait).
-- Avis resto.be (9,1/10, extraits), presse, histoire des propriétaires : non utilisés dans cette phase (rien d'inventé, rien de repris).
-- Aucun lissage : `hallmarkSlots` non ajouté (pas de remplacement de photo prévu).
-- Fonts via Google Fonts (lien Build hint), pas d'auto-hébergement.
-- `sites/_test-legacy` absent : `astro.config.mjs` copié de `sites/bayti-legacy`.
-- Slots `.fill` : 1 (page Job). Données illustratives marquées : aucune.
+## Pièges
+- `sloplint src` : FAIL 34 sur Base.astro = faux positif (la règle est dans base.css). Waiver : la raison doit partager un mot avec la page (waive 8 réécrit).
+- Le lien « Réalisé par » du KywFooter fait 24 px de haut en tactile : composant intouchable.
+- Serveur de dev du lot : port 4331, PID dans le scratchpad (`tdp-leg2-dev.pid`), arrêté en fin de phase.

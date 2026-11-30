@@ -17,10 +17,10 @@ const bar = cat('Boissons').plats;
     <div class="container hero__in">
       <h1 id="titre-hero">Plaisirs raffinés et convivialité</h1>
       <p class="lead">Brasserie moderne et contemporaine à Gembloux, dans un décor aux couleurs riches.</p>
-      <p class="actions">
+      <div class="actions">
         <a class="btn" href={resto.reservation} rel="noopener">Réserver une table</a>
         <a class="btn btn--secondary" href={`${base}la-carte/`}>Voir la carte</a>
-      </p>
+      </div>
     </div>
   </section>
 
@@ -36,9 +36,9 @@ const bar = cat('Boissons').plats;
           <button role="tab" id="t-brasserie" aria-controls="p-brasserie" aria-selected="false" tabindex="-1" type="button">Plats de brasserie</button>
           <button role="tab" id="t-desserts" aria-controls="p-desserts" aria-selected="false" tabindex="-1" type="button">Desserts</button>
         </div>
-        <div role="tabpanel" id="p-midi" aria-labelledby="t-midi" class="panel"><Rows items={lunch} /></div>
-        <div role="tabpanel" id="p-brasserie" aria-labelledby="t-brasserie" class="panel" data-js-hide><Rows items={brasserie} /></div>
-        <div role="tabpanel" id="p-desserts" aria-labelledby="t-desserts" class="panel" data-js-hide><Rows items={desserts} /></div>
+        <div role="tabpanel" id="p-midi" aria-labelledby="t-midi" class="panel" tabindex="0"><Rows items={lunch} /></div>
+        <div role="tabpanel" id="p-brasserie" aria-labelledby="t-brasserie" class="panel" tabindex="0" data-js-hide><Rows items={brasserie} /></div>
+        <div role="tabpanel" id="p-desserts" aria-labelledby="t-desserts" class="panel" tabindex="0" data-js-hide><Rows items={desserts} /></div>
       </div>
       <p class="actions actions--carte">
         <a class="btn" href={resto.reservation} rel="noopener">Réserver une table</a>
@@ -136,7 +136,7 @@ const bar = cat('Boissons').plats;
       var tabs = [].slice.call(sw.querySelectorAll('[role=tab]'));
       function show(t) { tabs.forEach(function (b) { var on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; document.getElementById(b.getAttribute('aria-controls')).hidden = !on; }); }
       sw.querySelectorAll('[data-js-hide]').forEach(function (p) { p.hidden = true; });
-      tabs.forEach(function (b, i) { b.addEventListener('click', function () { show(b); }); b.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n); }); });
+      tabs.forEach(function (b, i) { b.addEventListener('click', function () { show(b); }); b.addEventListener('keydown', function (e) { var n = e.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length] : e.key === 'ArrowLeft' ? tabs[(i + tabs.length - 1) % tabs.length] : e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[tabs.length - 1] : null; if (!n) return; e.preventDefault(); n.focus(); show(n); }); });
       var j = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][new Date().getDay()];
       var r = document.querySelector('[data-jour="' + j + '"]'); if (r) r.setAttribute('aria-current', 'date');
     })();

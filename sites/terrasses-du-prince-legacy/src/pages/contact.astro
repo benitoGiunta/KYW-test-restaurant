@@ -16,16 +16,44 @@ import { resto } from '../data/site';
         <p><a href={resto.telHref}>{resto.tel}</a><br /><a href={`mailto:${resto.email}`}>{resto.email}</a></p>
         <p><a class="btn" href={resto.reservation} rel="noopener">Réserver en ligne</a></p>
       </address>
-      <form class="well form" data-endpoint="" method="post" action="#">
-        <label for="c-nom">Nom</label>
-        <input id="c-nom" name="nom" type="text" autocomplete="name" required />
-        <label for="c-email">Adresse e-mail</label>
-        <input id="c-email" name="email" type="email" autocomplete="email" required />
-        <label for="c-message">Message</label>
-        <textarea id="c-message" name="message" rows="6" required></textarea>
-        <button class="btn" type="submit">Envoyer</button>
-        <p class="small">Maquette : ce formulaire n’envoie rien pour l’instant.</p>
+      <form class="well form" data-endpoint="" method="post" action="#" novalidate aria-labelledby="titre-form">
+        <h2 id="titre-form" class="form__titre">Écrire au restaurant</h2>
+        <div class="field">
+          <label for="c-nom">Nom</label>
+          <input id="c-nom" name="nom" type="text" autocomplete="name" placeholder="Prénom Nom" required aria-describedby="c-nom-aide" />
+          <p class="field__help" id="c-nom-aide" data-msg="Indiquez votre nom."></p>
+        </div>
+        <div class="field">
+          <label for="c-email">Adresse e-mail</label>
+          <input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nom@exemple.be" required aria-describedby="c-email-aide" />
+          <p class="field__help" id="c-email-aide" data-msg="Cette adresse semble incomplète. Écrivez-la sous la forme nom@exemple.be."></p>
+        </div>
+        <div class="field">
+          <label for="c-message">Message</label>
+          <textarea id="c-message" name="message" rows="6" required aria-describedby="c-message-aide"></textarea>
+          <p class="field__help" id="c-message-aide" data-msg="Écrivez quelques mots pour que le restaurant puisse répondre."></p>
+        </div>
+        <button class="btn" type="submit">Envoyer le message</button>
+        <p class="form__statut" role="status" aria-live="polite" data-statut></p>
       </form>
+      <script is:inline>
+        document.querySelectorAll('form[data-endpoint]').forEach(function (form) {
+          var champs = [].slice.call(form.querySelectorAll('input, textarea')), statut = form.querySelector('[data-statut]'), touche = {};
+          function aide(c) { return document.getElementById(c.getAttribute('aria-describedby')); }
+          function verifie(c) { var ok = c.checkValidity(); c.setAttribute('aria-invalid', ok ? 'false' : 'true'); var a = aide(c); a.textContent = ok ? '' : a.dataset.msg; return ok; }
+          champs.forEach(function (c) {
+            c.addEventListener('blur', function () { touche[c.id] = true; verifie(c); });
+            c.addEventListener('input', function () { if (touche[c.id]) verifie(c); });
+          });
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var premier = null;
+            champs.forEach(function (c) { touche[c.id] = true; if (!verifie(c) && !premier) premier = c; });
+            if (premier) { statut.textContent = 'Vérifiez les champs signalés.'; premier.focus(); return; }
+            if (!form.dataset.endpoint) { statut.textContent = 'Rien n’a été envoyé : ce formulaire n’est pas encore relié.'; return; }
+          });
+        });
+      </script>
     </div>
   </section>
 </Base>
