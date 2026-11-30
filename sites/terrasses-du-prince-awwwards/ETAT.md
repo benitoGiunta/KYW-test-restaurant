@@ -1,20 +1,24 @@
-# ETAT · terrasses-du-prince · awwwards · phase 1 (construction-1)
+# ETAT · terrasses-du-prince · awwwards · phase 2 (construction-2) terminée
 
-## Fait
-- Brief, trois concepts notés, Concept Card, système (palette, typo, grille, plan de composition) et checklist 1 à 18 dans `DESIGN.md`. Concept retenu : **Deux services** (midi ambre, soir nuit fleurie, frise de la journée), verbe « relayer ».
-- Scaffold Astro 5 : engine copié verbatim d'un site frère (sans lignes GL), `astro.ts`, `engine.css`, `tokens.css` et `site.css` aux valeurs du concept, `Base.astro` (head complet, JSON-LD Restaurant, noindex, skip link, ClientRouter, rideau), `Header`, `Footer` (+ `KywFooter`), `Journee` (frise), `Photo`.
-- Contenu : `src/data/site.ts` (coordonnées, services, équipe citée, presse, extraits resto.be) et `src/data/carte.ts` (généré depuis `donnees.json` : 9 catégories, 64 plats, lunch, menus de fêtes), aucun `placeholder`.
-- Pages : `/`, `/carte/`, `/histoire/`, `/reservation/`, `404`. Photos du client en webp ≤ 1800 px dans `src/assets/photos/`, servies par `<Picture>` (AVIF/WebP). Favicon SVG, `favicon-32.png`, `apple-touch-icon.png`, `og.png` composés.
-- Build OK (`pnpm build:site sites/terrasses-du-prince-awwwards`, 5 pages). Mesure Playwright à 1440×900, 1280×720, 1024×768, 390×844 : aucun débordement horizontal, `.display` à gauche ≥ 20 px (seule la bande `overflow-x` voulue du mur dépasse à 390).
+## Fait (phase 1)
+Concept « Deux services » (midi ambre, soir nuit, frise de la journée, verbe relayer), 5 pages, contenu réel, photos du client, favicon, OG. Voir DESIGN.md.
 
-## Reste (phases 2 et 3)
-- Phase 2 : mouvement (changement de service par clip-path, reveals/SplitText sur les `[data-split]`, rideau de transition réel dans `src/motion/setup.ts` qui est vide, hovers par rôle, repos de la frise), curseur facultatif, `src/motion/` à écrire.
-- Phase 3 : QA navigateur (captures, axe, LCP, clavier, reduced motion), checklist 19 à 63 de DESIGN.md, RAPPORT.md, retouches de mise en page après vraies captures (hauteurs de bandes, photos).
-- Pas encore vu en capture : la mise en page n'a été vérifiée que par mesures de rectangles.
+## Fait (phase 2)
+- `src/motion/service.ts` : pilote de l'HEURE (défilement, dérive de repos, pointeur), marqueurs des frises (`--p`), libellé `data-heure-texte`, `html[data-service]`, relais des bandes `[data-relais]` (accueil `#midi`, carte `#lunch`) par clip-path scrubbé. 404 : l'heure erre entre 14 h 30 et 18 h 30.
+- `src/motion/setup.ts` : transition de page « relais » (deux panneaux, `Base.astro` : `curtain__panel--b` ajouté). `src/motion/menu.ts` : volet mobile.
+- `Header.astro` : mini-frise de l'en-tête (marqueur = heure), bouton « Menu » + `<dialog id="volet">` ; `aria-label` retiré du lien de marque (évite label-content-name-mismatch).
+- `Journee.astro` : prop `marqueur` = frise vivante (`data-journee`, libellé d'heure), utilisée au hero et à la 404.
+- Pages : `data-split data-intro` sur les h1, `data-split` sur les h2 display, `data-reveal="clip"` sur les photos, intro du hero.
+- `site.css` (bloc Phase 2) : hovers « relais » et « filet tracé » sous `(hover: hover)` + `:focus-visible`, volet, `::selection`, rideau, réduit. Hero recalé : la frise tient dans le premier écran (1440×900, 1280×720, 390×844 où elle passe au-dessus de la photo).
+- Build OK. Contrôle Playwright local : 0 erreur console ni requête échouée, repos actif, menu (aria-expanded, Tab piégé, Échap, focus rendu), réduit 0 texte caché sur 4 pages, pas de débordement à 1440 et 390.
+
+## Reste (phase 3)
+- Shoot complet (agent captures) puis champs `report.json` : idleMotion/settledMs (repos = libellé + marqueur, petite surface), hover.noHoverChange, smallTargets, contraste, axe.
+- Vérifier visuellement le relais en cours de scrub (capture à mi-course) et la mini-frise de l'en-tête (le segment soir passe sous la nav au bureau : s'il se lit comme un soulignement, l'amincir à 2 px).
+- Grand vide entre « 18 h 30 à 22 h » et la liste du soir à l'accueil (phase 1, `service__liste` margin + photo `grid-row 1 / span 2`) : à resserrer.
+- RAPPORT.md, checklist 35, 36, 41 à 63.
 
 ## Décisions et pièges
-- Adresse = Gembloux (pas le siège de Namur) ; téléphone `081 877 008` et e-mail du site client ; réservation = lien Tablebooker externe (pas d'iframe, pas de formulaire).
-- Le chef 2026 n'est pas confirmé : l'équipe cite la presse de 2022 avec la source et « à confirmer pour 2026 ».
-- Menus de fêtes : millésime « à confirmer » affiché. Avis : seulement resto.be (9,1/10, 1 410 avis, extraits du JSON-LD), pas de Google, pas de Tripadvisor.
-- Le `.cat__tete` est `position: sticky` (carte) : à contrôler avec Lenis en phase 2.
-- `Photo.astro` et `lib/{url,format}.ts` viennent de huile-sur-le-feu-awwwards (aucun gabarit touché).
+- Pas de loader, pas de GL, pas de curseur suiveur (décisions écrites).
+- Le clip-path d'intro de la frise utilise des marges négatives (`inset(-3rem -4rem -1rem -4rem)`) : un `inset(0)` coupait le libellé d'heure placé au-dessus de la barre.
+- Dépôt en cours de fusion (fichiers `UU` d'autres sessions dans `data/suivi.html`, `dist/suivi/`) : ne commiter que les chemins du site.
