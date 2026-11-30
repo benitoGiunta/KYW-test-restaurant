@@ -28,6 +28,6 @@ export const photos = {
   cocktailPont: { src: cocktailPont, alt: 'Un cocktail tenu face au pont de Jambes et à la Meuse.' },
   spritz: { src: spritz, alt: 'Deux cocktails sur une table de terrasse, la Meuse floue en arrière-plan.' },
   quai: { src: quai, alt: 'Le quai de la Meuse à Namur, bateaux amarrés devant la brique rouge de la ville.' },
-  belriveQuai: { src: belriveQuai, alt: 'Le bateau BelRive à quai, devant la Citadelle.' },
+  belriveQuai: { src: belriveQuai, alt: 'Le bateau BelRive à quai, sur la Meuse.' },
 } as const;
 export type CleePhoto = keyof typeof photos;
