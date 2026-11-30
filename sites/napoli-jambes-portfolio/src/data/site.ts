@@ -117,7 +117,7 @@ export const site: Restaurant = {
     { texte: 'Livreur attentionné, pâtes très bonne.', auteur: 'Client Takeaway.com', source: 'Takeaway.com', date: '2026-11-14', placeholder: false },
   ],
   photos: [
-    photo('/photos/pizzas-four.webp', 'Pizzas napolitaines au four, vue du dessus (image générique, pas une photo du restaurant)', 1800, 1200),
+    photo('/photos/pizzas-four.webp', 'Pizzas napolitaines au four, vue du dessus (image générique, pas une photo du restaurant)', 1400, 933),
     photo('/photos/pizza-detail-1.webp', 'Détail de pizzas napolitaines vues du dessus (image générique)', 900, 900),
     photo('/photos/pizza-detail-2.webp', 'Détail de pizzas napolitaines, croûte et garnitures (image générique)', 900, 900),
     photo('/photos/pizza-detail-3.webp', 'Détail de pizzas cuites au four, vue du dessus (image générique)', 900, 900),

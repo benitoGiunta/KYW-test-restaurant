@@ -1,4 +1,4 @@
-# ETAT : napoli-jambes, portfolio, phase 2 sur 3 (motion, interactions, mobile, finitions)
+# ETAT : napoli-jambes, portfolio, phase 3 sur 3 (QA) terminée
 
 ## Fait (phase 1 + phase 2)
 - Phase 1 : gabarit **affiche** adapté, 5 pages, carte réelle (143 articles), pizza tartiflette en 5 couches. Voir DESIGN.md.
@@ -23,3 +23,7 @@
 - Lenis : `window.scrollTo` et `lenis.scrollTo(nombre)` ne déplacent rien en test ; utiliser `page.mouse.wheel` en boucle, ou `jumpTo`.
 - Le `scrollWidth` ne détecte pas un élément hors écran à `overflow-x: clip` : mesurer `getBoundingClientRect().x` des éléments clés (le hero l'a prouvé).
 - Hypothèses inchangées de la phase 1 (nom, horaires, avis, Takeaway : voir DESIGN.md).
+
+## Phase 3 (QA)
+- Fait : lecture QA-build.md et planche accueil ; image pizzas-four allégée ; 404.html réelle vérifiée (axe 0) ; RAPPORT.md écrit ; build final OK.
+- Reste : photos réelles, UTILISATION.md, `pnpm index` et publication par la session mère.
