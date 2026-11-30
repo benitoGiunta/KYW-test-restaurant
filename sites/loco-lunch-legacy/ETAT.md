@@ -1,4 +1,4 @@
-# ETAT · loco-lunch · legacy · phase 2 sur 3 (terminée)
+# ETAT · loco-lunch · legacy · phase 3 sur 3 (QA faite, partielle)
 
 ## Fait (phase 1)
 - Audit, deal/draw/scaffold (Halftone), `comp.md`, `DESIGN.md`, site Astro de 6 pages (accueil, Loco, La carte, Business lunch et event, Contact, 404), données du client seulement, 12 photos + 4 tuiles.
@@ -20,3 +20,9 @@
 - Le menu du téléphone est un Popover : la barre de nav reste sous le fond ombré (voulu) ; le bouton Menu/Fermer reste actionnable.
 - Astro dev affiche une barre d'outils sombre en bas des captures `--url` : ce n'est pas le site.
 - Horaires : 11 h à 14 h (site client), le Petit Futé dit 14 h 30 : à confirmer. Aucune photo de plat fini.
+
+## Fait (phase 3, QA)
+- Titres de La carte corrigés (h2/h3), pied KYW en `#314044`, build passé, `pnpm index`, RAPPORT.md écrit.
+## Reste
+- Sweep sloplint `--render` complet, finish review, entrée `$LOG`, checklist 72 cases dans DESIGN.md (non faits).
+- Faux positif axe 404 : page de repli du serveur de test ; recapturer `404.html` directement.
