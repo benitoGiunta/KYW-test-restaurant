@@ -29,3 +29,7 @@
 Fait : REVUE-1.md (A_CORRIGER : F0 0, F1 1, F2 4, F3 8). Mesures maison sur 5 pages x 1440/390, serveur 4811 arrêté.
 Reste : corriger F1-1 (h2 « La pâtisserie » et « À emporter » tronqués en bureau ≥ 1024 px), puis F2-1 à F2-4, puis passe 2.
 Pièges : la « 404 » du QA est la réponse brute de serve.mjs ; le rail de rubriques mobile défile horizontalement (voulu).
+
+## Revue 2 (relecteur-site, 2026-11-30)
+Fait : REVUE-2.md (PUBLIABLE : F0 0, F1 0, F2 0, F3 10 dont 2 nouveaux). Corrections de REVISION-1 toutes vérifiées (mesures et captures `.shots/relsite-dumont-aww2/`). Serveur 4831 arrêté.
+Reste : F3 facultatifs (rail « 7 h 7 h », « à table » x2, parvis « pavé », attribution de la citation, robots.txt). Piège : QA-revue2.md absent, captures propres refaites.
