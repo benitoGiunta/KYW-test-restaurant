@@ -1,0 +1,57 @@
+# DESIGN : Pizzeria Napoli Jambes, variante awwwards « Le carton »
+
+## Brief
+- Sujet : pizzeria italienne de Jambes (Namur), avenue du Bourgmestre Jean Materne 55. Commande en ligne (Takeaway.com), livraison, emporter. 144 références, pizzas en 30 et 50 cm.
+- Publics : midi en semaine (salariés), soir tous les jours (familles, tablées), habitués de la livraison. Métier du site : commander, appeler, voir la carte et les prix.
+- Ressources : une image générique Takeaway (placeholder), un logo. Aucune photo propre, aucun texte d'histoire, aucun réseau, aucun e-mail.
+- Contraintes : statique, `base` /napoli-jambes/awwwards/, pas de backend, pas de réservation de table (le client n'en a pas).
+- Hypothèses : voir RAPPORT.md. Tout complément est marqué ou absent.
+
+## Trois concepts
+| | A. Le carton | B. Le trajet chaud | C. Le coup de four |
+|---|---|---|---|
+| Territoire | objet du métier (boîte de livraison, kraft, cotes) | service (du four à la porte, chrono) | matière (feu, pâte) |
+| Phrase | Le site est un carton de pizza : plis, cotes en cm, un seul rond. | La page se lit comme une course de livraison, minute par minute. | La page cuit : de la pâte crue à la croûte dorée. |
+| Règle | plis verticaux, cotes, disque unique | frise horaire, étapes | dégradé de cuisson au scroll |
+| Verbe | Grandir (30 à 50) | Livrer | Cuire |
+| Ancre | pizzas en 30 et 50 cm, margherita 11,00 / 21,00 € | 952 avis Takeaway, livreur attentionné | pizzas au four, vue du dessus |
+| Originalité / adéquation / faisabilité / portabilité (bas = mieux) | 4 / 5 / 5 / 2 | 3 / 4 / 3 / 4 | 2 / 3 / 4 / 5 |
+Test de l'échange : B et C tiennent pour n'importe quelle pizzeria à livraison ; A ne tient qu'ici, parce qu'il s'appuie sur la double taille de CETTE carte. Choix : A. Détail repris de B : le chrono horaire (midi et soir) pour la page Commander. De C : rien.
+
+## Concept Card
+- **Idée** : le site est un carton de pizza. La seule unité est le diamètre : 30 cm ou 50 cm.
+- **Métaphore** : choisir sa pizza, c'est choisir son rond ; le carton le contient, les plis le tiennent.
+- **Signature (et recette)** : le rond de 30 cm grandit en 50 cm (anneau pointillé), section « Pour 1,9 fois le prix, 2,8 fois la pizza ». Recette motion.md : scale + stroke-dashoffset sur la clock GSAP, en phase 2.
+- **Émotion (3 premières secondes)** : on sait que c'est une pizzeria, qu'il y a deux tailles, et on peut commander.
+- **Verbe** : Grandir (de 30 à 50). Transition de page : le couvercle se ferme.
+- **Capture** : le hero, « TRENTE OU CINQUANTE » et son disque à deux cotes.
+- **Ancre** : la carte du client vend la même pizza en 30 et 50 cm (margherita 11,00 et 21,00 €).
+- **Théâtre** : loader non (site de commande rapide, le hero doit être immédiat) ; GL non (une image générique ne justifie pas un shader, le disque se fait en CSS/SVG).
+
+## Système
+- **Palette** : ground #d9c6a2 (kraft du carton), ink #1d1712 (encre, 10,6:1), muted #54452f (5,5:1), line #a8946c (plis), accent #b3281a (tomate du tricolore du logo, titres/aplats) et #8f2013 (texte, CTA), curtain #1f2a1c (basilic noir, couvercle et sections sombres ; texte #efe4cc 11,8:1). Références : carton ondulé de livraison, impression flexo une couleur, tricolore du logo Napoli.
+- **Typo** : Big Shoulders Display 800 (display, condensé industriel des impressions de boîtes), Hanken Grotesk 400 à 700 (corps, UI). Échelle fluide `--t-mega` 4,25 à 16 rem, `--t-xl`, `--t-l`, `--t-m`, `--t-body` 16 à 17 px, `--t-s` 14, `--t-xs` 13. Display : interligne 0,84 à 0,92, interlettrage -0,012 à -0,02 em, `text-wrap: balance`. Prix `tabular-nums`, insécables « 11,00 € », « 11 h 30 ».
+- **Grille** : 12 colonnes (4 au téléphone), deux plis verticaux à 1/3 et 2/3 (lignes fortes, `main::before`), cadre : cotes du disque en quatre points (50 cm en haut, 30 cm au centre haut). Humeurs d'espacement : serre, normal, aéré, entracte. Rayon 0 partout, sauf le disque (seul rond).
+- **Mouvement (à faire en phase 2)** : easing `ease.out`/`inOut`, couvercle 0,7 s. Rôles de hover : CTA = remplissage de bas en haut (couvercle qui se ferme) ; nav = pastille qui grandit ; rangs de carte = fond teinté. Repos : l'anneau de 50 cm tourne très lentement (clock GSAP, pause hors écran, arrêt en reduced motion).
+- **Plan de composition** (familles, chacune une fois par page) : accueil = poster (hero), chiffres, index (signatures), données/échelle (section sombre), mur (avis), pied final (disque-bouton + horaires). Carte = poster + index. À propos = statement, paire asymétrique, narration en trois pas (sombre), données. Commander = poster, trois voies, horaires (sombre), faits. Mobile 390 : une colonne, hero texte puis disque, index en deux lignes par plat (nom + prix, puis description), sauts de rubrique en bandeau `overflow-x` + `scroll-snap`.
+- **Test de généricité** : « un modèle générique atterrirait-il ici ? » Kraft + serif + terracotta : refusé, la typo est condensée sans empattement et le kraft est un objet (carton) avec ses plis. Héros avec photo plein cadre : refusé, la photo est un disque de 30 cm dans son anneau de 50. Cartes en pavage : refusé, index à deux prix.
+
+## Sur-utilisation de la skill (phase 1)
+1. [x] Trois concepts, trois territoires, notés, ancre, test de l'échange : tableau ci-dessus.
+2. [x] Aucun exemple travaillé de concepts.md (pas de braise, pavage, glissade sur le gril, cadre, solde, phrase unique).
+3. [x] Concept Card au format exact, verbe « Grandir » : § Concept Card.
+4. [x] Concept au pied (`.pied`, disque-bouton `.bouton-disque`), carte (colonnes 30 / 50 cm), réservation (trois voies, chrono midi et soir), 404 (« Boîte vide », disque pointillé) : `src/pages/*.astro`, `site.css`.
+5. [x] Moment signature : section `.diam` de `index.astro`, recette en § Concept Card (animation en phase 2).
+6. [x] Palette en six rôles, références réelles : `src/styles/tokens.css:22-34`.
+7. [x] Aucun des 8 « defaults to avoid » (kraft justifié : objet carton ; pas d'acide sur noir, pas de dégradé violet, pas de verre dépoli, pas d'eyebrow systématique, pas de 01/02/03, pas d'Inter/Fraunces/Instrument/Playfair).
+8. [x] Test de généricité : § Système.
+9. [~] Détails 7 à 8 : sélection en accent (`site.css:2`), focus en accent (engine.css), favicon du disque (`public/favicon.svg`), OG composée par `og.mjs` (`public/og.png`), pied en composition (`Footer.astro`), 404 dans le concept ; hover/focus complets en phase 2.
+10. [x] Polices : `public/fonts/` (2 fichiers, 2 préchargés), `tokens.css:5-19`.
+11. [x] Échelle fluide unique : `tokens.css`, sauts d'environ x2.
+12. [x] Display réglé : `.display`, `.d-mega`, `.d-xl` dans `site.css`.
+13. [x] Corps 16 à 17 px interligne 1,5, UI 13 à 14 px AA.
+14. [x] Typographie française : insécables dans `euro()`, `heure()`, « » avec insécables, apostrophes ’.
+15. [x] Grille 12 colonnes, deux plis, cotes du disque.
+16. [x] Une famille de section au plus une fois par page.
+17. [x] Hero en 3 s : mesures en ETAT.md (h1, CTA au-dessus de la flottaison à 1440×900).
+18. [x] Mobile 390 recomposé : `site.css` fin de fichier, mesure sans débordement (scrollWidth 390).

@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+import { site, pizzas, pates, pains, salades, desserts, boissons, euro, nbReferences, margherita } from '../data/site';
+const classiques = pizzas.filter((p) => p.famille === 'Pizzas');
+const speciales = pizzas.filter((p) => p.famille === 'Pizzas spéciales');
+const lignesAutres = [
+  { id: 'pates', titre: 'Pâtes', liste: pates },
+  { id: 'pains', titre: 'Pains', liste: pains },
+  { id: 'salades', titre: 'Salades', liste: salades },
+  { id: 'desserts', titre: 'Desserts maison', liste: desserts },
+];
+const sauts = [
+  { id: 'pizzas', t: 'Pizzas' }, { id: 'speciales', t: 'Spéciales' }, { id: 'pates', t: 'Pâtes' }, { id: 'pains', t: 'Pains' },
+  { id: 'salades', t: 'Salades' }, { id: 'desserts', t: 'Desserts' }, { id: 'boissons', t: 'Boissons' },
+];
+const groupes = [{ id: 'pizzas', titre: 'Pizzas', liste: classiques }, { id: 'speciales', titre: 'Pizzas spéciales', liste: speciales }];
+---
+<Base page="carte" title="La carte" description="La carte de Pizzeria Napoli Jambes : pizzas en 30 et 50 cm, pâtes, pains, salades, desserts maison et boissons, avec tous les prix.">
+  <div class="carte-tete wrap">
+    <div class="g">
+      <h1 class="display d-mega" style="grid-column: 1 / -1">La carte</h1>
+      <p class="lead" style="grid-column: 1 / -1; margin-top: var(--serre)">{nbReferences}&nbsp;références. Les pizzas se choisissent d’abord par leur rond : 30&nbsp;cm ou 50&nbsp;cm, deux prix sur chaque ligne.</p>
+    </div>
+  </div>
+  <nav class="sauts" aria-label="Rubriques de la carte">
+    {sauts.map((s) => <a href={`#${s.id}`}>{s.t}</a>)}
+  </nav>
+
+  <div class="wrap">
+    {groupes.map((g) => (
+      <section class="cat" id={g.id} aria-labelledby={`h-${g.id}`}>
+        <div class="cat__titre"><h2 id={`h-${g.id}`} class="display d-xl">{g.titre}</h2><p class="cat__nb">{g.liste.length}&nbsp;pizzas</p></div>
+        <ul class="index">
+          <li class="rang rang--tete" aria-hidden="true"><span class="rang__nom"></span><span class="rang__p30"><i class="pastille pastille--30"></i>30 cm</span><span class="rang__p50"><i class="pastille pastille--50"></i>50 cm</span></li>
+          {g.liste.map((p) => (
+            <li class="rang">
+              <h3 class="rang__nom">{p.nom.replace(/^Pizza /, '')}</h3>
+              <p class="rang__desc">{p.desc}</p>
+              <span class="rang__p30"><span class="sr-only">30 cm : </span>{p.p30 != null ? euro(p.p30) : '·'}</span>
+              <span class="rang__p50"><span class="sr-only">50 cm : </span>{p.p50 != null ? euro(p.p50) : '·'}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    {lignesAutres.map((g) => (
+      <section class="cat" id={g.id} aria-labelledby={`h-${g.id}`}>
+        <div class="cat__titre"><h2 id={`h-${g.id}`} class="display d-xl">{g.titre}</h2><p class="cat__nb">{g.liste.length}&nbsp;références</p></div>
+        <ul class="index">
+          {g.liste.map((l) => (
+            <li class="rang">
+              <h3 class="rang__nom">{l.nom}</h3>
+              {l.desc && <p class="rang__desc">{l.desc}</p>}
+              <span class="rang__prix">{euro(l.prix)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <section class="cat" id="boissons" aria-labelledby="h-boissons">
+      <div class="cat__titre"><h2 id="h-boissons" class="display d-xl">Boissons</h2><p class="cat__nb">{boissons.length}&nbsp;références</p></div>
+      <ul class="index boissons">
+        {boissons.map((l) => (
+          <li class="rang">
+            <h3 class="rang__nom">{l.nom}</h3>
+            {l.desc && <p class="rang__desc">{l.desc}</p>}
+            <span class="rang__prix">{euro(l.prix)}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="carte-note">Prix relevés sur la page de commande en ligne de la pizzeria. Margherita : {euro(margherita.p30)} en 30&nbsp;cm, {euro(margherita.p50)} en 50&nbsp;cm.</p>
+      <div class="actions" style="margin-top: var(--normal)"><a class="cta cta--plein" href={u('/reservation/')}>Commander</a><a class="cta" href={site.telephoneHref}>Appeler</a></div>
+    </section>
+  </div>
+</Base>
