@@ -50,3 +50,8 @@
 - Heures d'ouverture illustratives (jeudi-samedi 19h-22h, dimanche 12h-15h) ; jours conformes au site actuel (Paris Match ajoute le midi, à confirmer).
 - Adresse du restaurant = Namur (Andenne = siège du traiteur seulement).
 - Photos de public/photos du gabarit déplacées (mv) hors du projet, `rm` refusé par la sécurité ; rien de l'ancien restaurant n'est dans le site.
+
+## Revue 1 (relecteur-site, 30/11/2026)
+- Fait : REVUE-1.md écrit (verdict A_CORRIGER : 0 F0, 4 F1, 9 F2, 6 F3). Mesures axe/console/débordement sur 8 pages x 1440 et 390 ; captures desktop lues (home, bateau, terrasse, groupes, histoire, carte).
+- Reste : captures mobiles, reservation et 404 non ouvertes (mesures seules) ; formulaire, clavier, reduced-motion non rejoués.
+- Pièges : la « 404 » du QA est la page racine ; contraste « à vérifier » massif sur les héros photo.

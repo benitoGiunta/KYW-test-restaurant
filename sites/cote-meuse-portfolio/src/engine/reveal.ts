@@ -24,6 +24,7 @@ function splitTween(el: HTMLElement, isIntro: boolean) {
   SplitText.create(el, {
     type: type === 'lines' ? 'lines' : type === 'chars' ? 'lines,words,chars' : `lines,${type}`, // leçon : jamais couper un mot entre deux lettres
     mask: 'lines',
+    aria: 'none', // aria-label sur un <p> = axe aria-prohibited-attr
     autoSplit: true,
     linesClass: 'split-line',
     onSplit(self) {
