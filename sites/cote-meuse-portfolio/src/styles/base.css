@@ -108,8 +108,9 @@ h2, h3 { text-wrap: balance; }
 .maree { --maintenant: 0%; }
 .maree__tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--u) calc(var(--u) * 3); margin-bottom: calc(var(--u) * 3); }
 .maree__scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 0.5rem; scrollbar-color: var(--c-sable) transparent; }
-.maree__grille { min-width: 44rem; display: grid; grid-template-columns: 6.5rem 1fr; row-gap: 0.65rem; align-items: center; }
-.maree__heures { grid-column: 2; display: flex; justify-content: space-between; color: var(--c-muted); border-bottom: 1px solid var(--c-line); padding-bottom: 0.4rem; margin-bottom: 0.4rem; position: relative; }
+.maree__grille { min-width: 0; display: grid; grid-template-columns: 5.2rem 1fr; row-gap: 0.65rem; align-items: center; }
+.maree__jour { font-size: 0.7rem; }
+.maree__heures { font-size: 0.66rem; grid-column: 2; display: flex; justify-content: space-between; color: var(--c-muted); border-bottom: 1px solid var(--c-line); padding-bottom: 0.4rem; margin-bottom: 0.4rem; position: relative; }
 .maree__jour { text-transform: capitalize; color: var(--c-muted); }
 .maree__ligne { position: relative; height: 24px; border-bottom: 1px dashed var(--c-line); }
 .maree__seg { position: absolute; top: 6px; height: 12px; background: var(--c-fg); transition: transform 0.3s, height 0.3s, top 0.3s; cursor: default; }
@@ -261,7 +262,37 @@ h2, h3 { text-wrap: balance; }
 /* Curseur personnalisé : le moteur affiche l'étiquette data-cursor ; on garde le curseur natif. */
 #cursor { font-family: var(--f-mono); font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.04em; }
 
-/* Reduced motion : tout visible, houle statique. */
+/* Phase 2 : lisibilité de la citation terrasse (voile dégradé, contraste du texte crème sur photo claire). */
+.terrasse .media--sous-eau::after { background: linear-gradient(to top, rgb(43 27 16 / 0.82) 0%, rgb(43 27 16 / 0.7) 50%, rgb(43 27 16 / 0.28) 100%); mix-blend-mode: normal; opacity: 1; }
+@media (max-width: 767px) { .citation { font-size: 1.05rem; letter-spacing: 0.05em; } .terrasse { min-height: 70svh; } }
+
+/* Signature : jauge de marée (niveau 0,00 m à 2,40 m lié au défilement, écho du loader). Bureau seulement. */
+.niveau { display: none; }
+@media (min-width: 1100px) and (hover: hover) {
+  .niveau { position: fixed; right: 0.6rem; top: 50%; z-index: 40; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 0.6rem 0.3rem; transform: translateY(-50%); background: rgb(250 248 242 / 0.82); backdrop-filter: blur(4px); color: var(--c-fg); pointer-events: none; transition: opacity 0.4s; }
+  .niveau.is-cache { opacity: 0; }
+  .niveau__rail { position: relative; width: 2px; height: 7rem; background: var(--c-sable); }
+  .niveau__eau { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: var(--c-accent); transform-origin: bottom; transform: scaleY(0); }
+  .niveau__val { writing-mode: vertical-rl; font-size: 0.62rem; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+}
+
+/* États : jauge « maintenant » qui respire, curseur de la ligne de temps, formulaire. */
+.maree__ligne.is-aujourdhui .maree__cursor { animation: respire 2.4s ease-in-out infinite; }
+.etat-badge.is-ouvert::before { animation: respire 2.4s ease-in-out infinite; }
+@keyframes respire { 50% { opacity: 0.35; } }
+.maree__seg { will-change: auto; }
+.form input:hover, .form textarea:hover { background: var(--c-ecume); }
+.form input:focus-visible, .form textarea:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; background: #fff; }
+.form input:user-invalid, .form textarea:user-invalid { border-color: var(--c-accent); box-shadow: inset 4px 0 0 var(--c-accent); }
+.form__etat { min-height: 1.5em; color: var(--c-muted); }
+.form__etat.is-ok { color: var(--c-fg); }
+.form .btn[disabled] { opacity: 0.6; cursor: progress; transform: none; }
+@media (pointer: coarse) { .link, .footer a { min-height: 44px; display: inline-flex; align-items: center; } }
+
+/* Reduced motion : tout visible, houle statique, pas de survol animé ni de pulsation. */
 @media (prefers-reduced-motion: reduce) {
   .media img, .nav a::after, .header__brand::after, .plan__pastille span { transition: none; }
+  .media:hover img, .btn:hover { transform: none; }
+  .maree__ligne.is-aujourdhui .maree__cursor, .etat-badge.is-ouvert::before { animation: none; }
+  .niveau { transition: none; }
 }

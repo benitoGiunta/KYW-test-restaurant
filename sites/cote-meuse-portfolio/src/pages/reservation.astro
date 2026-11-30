@@ -38,6 +38,7 @@ import { site, adresseLigne, telHref, telAffiche } from '../data/site';
         <label>Couverts <input type="number" name="couverts" min="1" max="12" value="2" required /></label>
         <label>Message <textarea name="message" rows="3"></textarea></label>
         <div class="actions" style="margin-top: 0"><button class="btn btn--plein" type="submit">Continuer vers la réservation</button></div>
+        <p class="form__etat mono" role="status" aria-live="polite" data-form-etat></p>
       </form>
     </div>
   </section>
@@ -58,8 +59,16 @@ import { site, adresseLigne, telHref, telAffiche } from '../data/site';
   onPage(() => {
     const form = document.querySelector<HTMLFormElement>('[data-reservation]');
     if (!form) return;
-    const go = (e: SubmitEvent) => { e.preventDefault(); window.open(form.action, '_blank', 'noopener'); };
+    const etat = form.querySelector<HTMLElement>('[data-form-etat]');
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    let t = 0;
+    const go = (e: SubmitEvent) => {
+      e.preventDefault();
+      window.open(form.action, '_blank', 'noopener');
+      if (etat) { etat.textContent = 'Module de réservation du restaurant ouvert dans un nouvel onglet (formulaire de démonstration, rien n\u2019est envoyé).'; etat.classList.add('is-ok'); }
+      if (btn) { btn.disabled = true; t = window.setTimeout(() => { btn.disabled = false; }, 2500); }
+    };
     form.addEventListener('submit', go);
-    return () => form.removeEventListener('submit', go);
+    return () => { form.removeEventListener('submit', go); clearTimeout(t); };
   });
 </script>

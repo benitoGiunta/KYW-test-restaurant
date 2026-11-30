@@ -29,6 +29,9 @@ export function setupMotion() {
     cleanups.push(heroIntro(intro));
     cleanups.push(ligneDeTemps());
     cleanups.push(planTrace());
+    cleanups.push(niveauMaree());
+    cleanups.push(heroParallax());
+    cleanups.push(segmentsDessin());
     return () => cleanups.forEach((c) => c());
   });
 }
@@ -141,4 +144,46 @@ function planTrace() {
   });
   ouvrir('1');
   return () => cleanups.forEach((c) => c());
+}
+
+/** Signature : jauge de marée fixe (bureau). Le niveau suit le défilement, de 0,00 m à 2,40 m, comme le loader. Aucun mouvement imposé : valeur mise à jour sans transition. */
+function niveauMaree() {
+  const root = document.querySelector<HTMLElement>('.niveau');
+  const eau = root?.querySelector<HTMLElement>('[data-niveau-eau]');
+  const val = root?.querySelector<HTMLElement>('[data-niveau-val]');
+  if (!root || !eau || !val) return () => {};
+  let raf = 0;
+  const maj = () => {
+    raf = 0;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    eau.style.transform = `scaleY(${p.toFixed(4)})`;
+    val.textContent = (p * 2.4).toFixed(2).replace('.', ',') + ' m';
+    root.classList.toggle('is-cache', scrollY < innerHeight * 0.4); // masquée sur le hero
+  };
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(maj); };
+  maj();
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); cancelAnimationFrame(raf); };
+}
+
+/** Hero : la photo glisse lentement sous le nom au défilement (bureau, hors reduced motion). */
+function heroParallax() {
+  const img = document.querySelector<HTMLElement>('[data-hero] [data-hero-media] img');
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (!img || !hero || prefersReducedMotion() || isMobile()) return () => {};
+  gsap.set(img, { scale: 1.1 });
+  const tw = gsap.to(img, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  return () => { tw.scrollTrigger?.kill(); tw.kill(); gsap.set(img, { clearProps: 'transform' }); };
+}
+
+/** Ligne de temps : les segments de service se tracent de gauche à droite à l'entrée dans l'écran (une fois). */
+function segmentsDessin() {
+  const root = document.querySelector<HTMLElement>('[data-maree]');
+  if (!root || prefersReducedMotion()) return () => {};
+  const segs = root.querySelectorAll<HTMLElement>('.maree__seg');
+  if (!segs.length) return () => {};
+  const tw = gsap.fromTo(segs, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.9, ease: ease.out, stagger: 0.06, clearProps: 'clipPath', scrollTrigger: { trigger: root, start: 'top 80%', once: true } });
+  return () => { tw.scrollTrigger?.kill(); tw.kill(); gsap.set(segs, { clearProps: 'clipPath' }); };
 }

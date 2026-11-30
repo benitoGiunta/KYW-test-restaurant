@@ -1,4 +1,4 @@
-# ETAT — cote-meuse-portfolio (phase 1 sur 3, construction-1)
+# ETAT — cote-meuse-portfolio (phase 2 sur 3, construction-2 faite ; phase 1 en dessous)
 
 ## Fait
 - Gabarit Marée copié et adapté (DESIGN.md : matrice, décision, palette du logo).
@@ -7,7 +7,30 @@
 - 17 photos client en WebP (public/photos), og.jpg, favicon, tokens recolorés.
 - Build OK : `pnpm build:site sites/cote-meuse-portfolio` -> dist/cote-meuse/portfolio/ (8 pages). Contrôle statique : noindex, mention Maquette KYW, liens internes et assets, aucun tiret cadratin.
 
-## Reste (phases 2 et 3)
+## Phase 2 (construction-2) : fait
+- Signature : jauge de marée fixe (`.niveau`, Base.astro + `niveauMaree()` dans src/motion/setup.ts) : niveau 0,00 à 2,40 m lié au défilement (écho du loader), bureau seulement (>= 1100 px, hover), masquée sur le hero, aria-hidden, sans transition.
+- Motion : parallaxe douce de la photo du hero (scrub, bureau, hors reduced motion) ; segments de la marée des services qui se tracent à l'entrée (clip-path, une fois) ; curseur « maintenant » et pastille « ouvert » qui respirent (CSS).
+- Correctif important : la ligne de temps des services était coupée à 14h en bureau (min-width 44rem dans une colonne étroite : soirs jeu-sam invisibles) ; grille sans min-width, colonne jours 5,2 rem, 08h-23h visible sans défilement.
+- Citation terrasse : voile dégradé sombre (contraste du texte crème sur photo claire), taille réduite en mobile.
+- États : hover/focus/invalide du formulaire de réservation, ligne d'état `aria-live` après envoi, bouton désactivé 2,5 s ; `a.link` et liens du pied à 44 px en pointeur grossier.
+- Reduced motion : pas de parallaxe, pas de tracé des segments, plus de pulsation ni de survol transformé ; contenu entièrement visible (vérifié en capture).
+- Vérifié (scripts maison, build OK `pnpm build:site`) : 0 erreur console (accueil, réservation, mobile, reduced motion) ; clics réels des liens d'en-tête OK sur /, /carte/, /groupes/ (elementFromPoint = <a>) ; bas de page 1440 avec bande, mention Maquette KYW et logo KYW visibles ; pas de débordement horizontal à 390 et 1440 ; jauge absente en mobile.
+
+## Reste pour la phase 3 / captures
+- Shoot et audit complets (agent captures), axe, LCP/CLS mesurés (le parallaxe pose `scale(1.1)` sur l'image du hero : contrôler le CLS et le LCP).
+- Piège de test : un `goto` sur la même URL après un défilement restaure le scroll et masque l'en-tête (elementFromPoint ne trouve plus les liens) : faux positif, utiliser un contexte neuf.
+- Pages /bateau/, /groupes/, /carte/ regardées en capture 1440 : pas de défaut visible ; /histoire/, /terrasse/, /reservation/ (desktop) et 404 non revus en détail.
+- Mentions « BelRive depuis 2023 » et logo client non utilisé : inchangés (phase 1).
+- Leçon proposée : data/usage/test-3/lecons-proposees/cote-meuse.md.
+
+## Phase 1 (rappel)
+- Gabarit Marée copié et adapté (DESIGN.md : matrice, décision, palette du logo).
+- `src/data/site.ts` réécrit depuis donnees.json (nom, adresse Quai des Chasseurs Ardennais 3, tél. 081 61 57 95, info@cotemeuse.com, carte d'été, menu 48 €, réveillon 68 €, presse, mot du chef, trois ponts, bon à savoir, plan).
+- 8 pages : `/`, `/carte/`, `/bateau/`, `/terrasse/`, `/groupes/`, `/histoire/` (La maison), `/reservation/`, 404. Mise en page statique, sans animation nouvelle.
+- 17 photos client en WebP (public/photos), og.jpg, favicon, tokens recolorés.
+- Build OK : `pnpm build:site sites/cote-meuse-portfolio` -> dist/cote-meuse/portfolio/ (8 pages). Contrôle statique : noindex, mention Maquette KYW, liens internes et assets, aucun tiret cadratin.
+
+## Reste de la phase 1 (traité ou reporté ci-dessus)
 - QA navigateur (shoot, audit, clics réels de l'en-tête, bas de page en 1440) ; vérifier le fit du nom en 2 mots, l'en-tête à 6 entrées (4 masquées en mobile) et les listes `index__prix` vides.
 - Animations : conservées telles quelles du gabarit (houle, loader, reveals) ; à vérifier sur les nouvelles pages `/bateau/` et `/groupes/`.
 - Logo du client non utilisé (marque en texte Gambetta) ; option : logo en en-tête.
