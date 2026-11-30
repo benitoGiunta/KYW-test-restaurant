@@ -15,10 +15,10 @@ export type Theme = 'aube' | 'midi' | 'ocre' | 'aprem' | 'corail' | 'nuit' | 'nu
 type Ciel = { haut: string; bas: string; encre: string; doux: string; ligne: string; voile: string; disque: string; heure: number };
 // Mêmes valeurs que tokens.css (data-theme) ; ici en hex / rgba pour que GSAP les interpole.
 const CIELS: Record<Theme, Ciel> = {
-  aube: { haut: '#fbf6ec', bas: '#f4e3c8', encre: '#1b1b1b', doux: 'rgba(27,27,27,0.72)', ligne: 'rgba(27,27,27,0.16)', voile: 'rgba(255,255,255,0.55)', disque: '#ef5d9c', heure: 7 },
-  midi: { haut: '#ffffff', bas: '#fbf6ec', encre: '#1b1b1b', doux: 'rgba(27,27,27,0.72)', ligne: 'rgba(27,27,27,0.16)', voile: 'rgba(255,255,255,0.55)', disque: '#ef5d9c', heure: 9 },
-  ocre: { haut: '#ffffff', bas: '#f6e2b7', encre: '#1b1b1b', doux: 'rgba(27,27,27,0.72)', ligne: 'rgba(27,27,27,0.16)', voile: 'rgba(255,255,255,0.55)', disque: '#ef5d9c', heure: 11.5 },
-  aprem: { haut: '#ffffff', bas: '#fbf6ec', encre: '#1b1b1b', doux: 'rgba(27,27,27,0.72)', ligne: 'rgba(27,27,27,0.16)', voile: 'rgba(255,255,255,0.55)', disque: '#ef5d9c', heure: 14 },
+  aube: { haut: '#fbf6ec', bas: '#f4e3c8', encre: '#1b1b1b', doux: 'rgba(27,27,27,0.88)', ligne: 'rgba(27,27,27,0.16)', voile: 'rgba(255,255,255,0.55)', disque: '#ef5d9c', heure: 7 },
+  midi: { haut: '#ffffff', bas: '#fbf6ec', encre: '#1b1b1b', doux: 'rgba(27,27,27,0.88)', ligne: 'rgba(27,27,27,0.16)', voile: 'rgba(255,255,255,0.55)', disque: '#ef5d9c', heure: 9 },
+  ocre: { haut: '#ffffff', bas: '#f6e2b7', encre: '#1b1b1b', doux: 'rgba(27,27,27,0.88)', ligne: 'rgba(27,27,27,0.16)', voile: 'rgba(255,255,255,0.55)', disque: '#ef5d9c', heure: 11.5 },
+  aprem: { haut: '#ffffff', bas: '#fbf6ec', encre: '#1b1b1b', doux: 'rgba(27,27,27,0.88)', ligne: 'rgba(27,27,27,0.16)', voile: 'rgba(255,255,255,0.55)', disque: '#ef5d9c', heure: 14 },
   corail: { haut: '#ef5d9c', bas: '#d9614e', encre: '#1b1b1b', doux: 'rgba(27,27,27,1)', ligne: 'rgba(27,27,27,0.26)', voile: 'rgba(255,255,255,0.3)', disque: '#fbf6ec', heure: 15.5 },
   nuit: { haut: '#13203a', bas: '#223659', encre: '#fbf6ec', doux: 'rgba(251,246,236,0.66)', ligne: 'rgba(251,246,236,0.2)', voile: 'rgba(11,19,36,0.45)', disque: '#fbf6ec', heure: 17.5 },
   nuitProfonde: { haut: '#0b1324', bas: '#13203a', encre: '#fbf6ec', doux: 'rgba(251,246,236,0.66)', ligne: 'rgba(251,246,236,0.2)', voile: 'rgba(11,19,36,0.45)', disque: '#fbf6ec', heure: 23 },

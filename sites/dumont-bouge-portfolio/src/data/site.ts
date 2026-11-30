@@ -60,7 +60,7 @@ export const site: Restaurant = {
   carte: carteJson as Categorie[],
   menus: [
     { nom: 'Formule Dumont', prix: '13,80 €', description: "Petit-déjeuner de 7h à 11h : 2 couques au choix, jus d'orange frais, 1 boisson chaude ou froide au choix.", placeholder: false },
-    { nom: 'Formule Français', prix: '14,50 €', description: 'Petit-déjeuner de 7h à 11h : 2 croissants ou 2 pistolets, confiture, fromage ou jambon, 1 boisson chaude au choix.', placeholder: false },
+    { nom: 'Formule Français', prix: '14,50 €', description: 'Petit-déjeuner de 7h à 11h : 2 sandwichs ou 2 pistolets, confiture, fromage ou jambon, 1 boisson chaude au choix.', placeholder: false },
   ],
   histoire: [
     "Dumont Bouge est bien plus qu'un salon de thé, c'est un lieu de rencontre et de partage. Nous sommes passionnés par l'art de la dégustation, offrant une grande variété gustative.",
@@ -128,7 +128,7 @@ export const moments: Moment[] = [
     accrochePlaceholder: false, placeholder: false, photo: '/photos/facade.webp',
     lignes: [
       { nom: 'Formule Dumont', detail: '2 couques, jus d’orange frais, boisson', prix: '13,80 €', placeholder: false },
-      { nom: 'Formule Français', detail: '2 croissants ou 2 pistolets, confiture, fromage ou jambon, boisson chaude', prix: '14,50 €', placeholder: false },
+      { nom: 'Formule Français', detail: '2 sandwichs ou 2 pistolets, confiture, fromage ou jambon, boisson chaude', prix: '14,50 €', placeholder: false },
       l('Boissons chaudes', 'Café ou expresso'),
     ],
   },
@@ -178,7 +178,8 @@ const prixNum = (p: string | null) => (p ? parseFloat(p.replace(',', '.')) : NaN
 export const brunchFamilles = site.carte
   .filter((c) => c.categorie.includes('Brunch'))
   .map((c) => {
-    const prix = c.plats.map((p) => prixNum(p.prix)).filter((n) => !Number.isNaN(n));
+    // Les accompagnements (portion de frites) ne sont pas des plats : exclus du prix d'appel.
+    const prix = c.plats.filter((p) => !/^portion/i.test(p.nom)).map((p) => prixNum(p.prix)).filter((n) => !Number.isNaN(n));
     const mini = Math.min(...prix);
     return {
       nom: c.categorie.split('·').pop()!.replace(/\(.*\)/, '').trim(),
