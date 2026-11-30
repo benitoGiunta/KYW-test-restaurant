@@ -21,7 +21,7 @@ export const photos = {
   trancheuse: { src: trancheuse, alt: 'Trancheuse à pain et bacs de garnitures dans la cuisine' },
   comptoir: { src: comptoir, alt: 'Le comptoir, ses lampes chauffantes et ses boiseries' },
   patates: { src: patates, alt: 'Bacs de patates douces et de poires épluchées' },
-  equipe: { src: equipe, alt: 'Trois personnes au travail dans la cuisine' },
+  equipe: { src: equipe, alt: 'Une équipe au travail dans la cuisine' },
   facade: { src: facade, alt: 'L’intérieur du lunch vu depuis la vitrine, comptoir et boiseries' },
   couteaux: { src: couteaux, alt: 'Couteaux aux poignées vertes et roses accrochés au mur de la cuisine' },
   poire: { src: poire, alt: 'Des mains épluchent une poire au-dessus de l’évier' },
