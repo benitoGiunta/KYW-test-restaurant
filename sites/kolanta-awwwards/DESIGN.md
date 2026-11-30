@@ -57,3 +57,33 @@ Choix : concept 1, parce que le numéro tient du hero au pied, à la carte, à l
 16. [x] Une famille de section par page : voir plan de composition.
 17. [x] Hero en 3 secondes : nom, cuisine, bouton d'appel visibles à 1440 × 900 (mesure : h1 top 174, CTA top 752, bas 804 sur 900).
 18. [x] Mobile 390 : mesures h1 [14,125,374,230], aucun défilement horizontal (scrollWidth 390), strips à scroll-snap.
+
+### Phase 2 (construction-2, 30/11/2026) : mouvement et interactions
+Décision révisée : l'immobilité de la phase 1 est remplacée par un repos porteur du concept. Le ticket de commande de l'en-tête (« N° 27, nom du plat ») feuillette la vraie carte (un numéro toutes les 1,5 s) quand le visiteur ne fait rien ; c'est le seul objet qui bouge au repos, petit et `aria-hidden`.
+19. [x] Menu mobile : `<dialog id="menu-mobile">` modal, bouton « Menu » `aria-expanded` (`src/components/Header.astro`), plein écran, Tab bouclé, Échap natif, focus rendu au bouton, fermé avant navigation (`src/motion/menu.ts`). Mesure Playwright 390 : aria-expanded true puis false, focus dans le dialog après 6 Tab, focus sur le bouton après Échap.
+20. [x] Engine copié tel quel, `src/engine/astro.ts`, `transition:persist="curtain"` sur `#curtain`, `transition:animate="none"` sur `<html>` (`src/layouts/Base.astro`). Pas de `#gl` ni de `#cursor` (aucun GL, pas de suiveur : décision).
+21. [x] Une horloge : grep `addEventListener('scroll'` / `requestAnimationFrame` hors engine = 0 ; repos et pilote sur `gsap.ticker` (`src/motion/idle.ts`, `chiffre.ts`).
+22. [x] Code de page dans `onPage()` avec nettoyage rendu (`chiffre.ts`, `rangs.ts`, `menu.ts`, `setup.ts`).
+23. [x] Aucune CSS `transform` sur élément animé par GSAP (le filet du ticket utilise `scale`, non tweené).
+24. [x] Module pilote `src/motion/chiffre.ts` : variable = numéro de carte courant (défilement → 1 à 53a), pointeur (±1 numéro), repos (`startIdle`), survol ou focus d'un rang (le serveur note le numéro) ; état épinglable par `data-state`.
+25. [x] Pas de loader (Concept Card) : aucun composant ni `role="status"`.
+26. [x] Transition du concept : rideau bordeaux coupé net (clip-path), il annonce la destination (« De 1 à 53a », « Histoire », le numéro de téléphone) ; sortie 0,75 s, entrée 0,95 s (`setup.ts`).
+27. [x] Intro `data-intro` : « Dites un chiffre. » (fondu), photo du hero (scale), coins (fondu) ; h1 peint d'emblée (LCP).
+28. [x] Aucun épinglage GSAP (titres de catégorie en `position: sticky` CSS, phase 1).
+29. [x] Repli statique : révélations et compteurs seulement sous `html.motion` / hors mouvement réduit ; mesure : 0 élément caché sur 4 pages en réduit, numéros réels affichés.
+30. [x] Copies décoratives `aria-hidden` : chiffres animés des rangs (texte réel en `sr-only`, `Rang.astro`), ticket d'en-tête.
+31. [x] Easing de l'engine seul (`ease.out`, `ease.inOut`, `ease.soft`), hover 0,25 à 0,4 s, staggers 40 à 80 ms.
+32. [x] Trois traitements : CTA (fond qui monte du bas, comme un ticket), liens (soulignés, trait qui s'épaissit ; téléphones géants : trait tiré), rangs (décalage, chiffre or vers crème, numéro qui roule).
+33. [x] Hover sous `(hover: hover)`, mêmes états sur `:focus-visible`, `:active` présent (`site.css` § Phase 2).
+34. [x] Liens texte soulignés au repos (`.lien`).
+35. [ ] À prouver en phase 3 (`report.json` hover).
+36. [~] Repos : ticket qui feuillette la carte, mesure 3 → 4 en 1,8 s ; `idleMotion` à confirmer en phase 3.
+37. [x] Curseur natif jamais masqué, pas de suiveur ; menu et rangs fonctionnent sans survol.
+38. [x] Ni blur animé, ni box-shadow, ni `will-change` permanent.
+39. [~] Réduit : Lenis et compteurs coupés par l'engine et `prefersReducedMotion()` ; champs `reduced.*` en phase 3.
+40. [x] GL sans objet, décision écrite dans la Concept Card.
+41. [x] Sans objet (pas de GL).
+44. [~] Skip link « Aller au contenu » en premier ; anneau or (`engine.css`).
+45. [ ] Contraste à mesurer en phase 3.
+46. [x] Texte réel partout, aucun canvas.
+47. [x] « Menu » et « Fermer » 44 px, CTA 52 px (`min-height: 3.25rem`) ; mesure : bouton Menu 78 × 44.

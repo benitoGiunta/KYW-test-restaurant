@@ -4,11 +4,28 @@ import { site } from '../data/site';
 interface Props { actif?: string }
 const { actif = '' } = Astro.props;
 const liens = [['carte', 'Carte'], ['histoire', 'Histoire'], ['reservation', 'Réserver']] as const;
+const tel = site.telephone.replace(/ /g, ' ');
 ---
 <header class="entete">
   <a class="entete__nom" href={u('/')} aria-label="Ko Lanta, accueil">Ko<span class="entete__point">&nbsp;</span>Lanta</a>
+  <p class="ticket" aria-hidden="true"><span class="ticket__n">N°</span><span class="ticket__fen"><span class="ticket__num" data-ticket-num>1</span></span><span class="ticket__nom" data-ticket-nom>Tom Yum</span></p>
   <nav class="entete__nav" aria-label="Navigation principale">
     {liens.map(([k, t]) => <a href={u(`/${k}/`)} aria-current={actif === k ? 'page' : undefined}>{t}</a>)}
   </nav>
-  <a class="entete__tel" href={`tel:${site.telephoneHref}`}>Appeler le {site.telephone.replace(/ /g, ' ')}</a>
+  <a class="entete__tel" href={`tel:${site.telephoneHref}`}>Appeler le {tel}</a>
+  <button class="entete__menu" type="button" aria-expanded="false" aria-controls="menu-mobile" data-menu-ouvrir>Menu</button>
 </header>
+<dialog id="menu-mobile" class="feuille" aria-label="Menu" data-tone="laque">
+  <div class="feuille__tete">
+    <span class="entete__nom" aria-hidden="true">Ko Lanta</span>
+    <button type="button" class="feuille__fermer" data-menu-fermer>Fermer</button>
+  </div>
+  <nav aria-label="Navigation mobile">
+    <ul class="feuille__liens">
+      <li><a class="feuille__lien" href={u('/')} aria-current={actif === '' ? 'page' : undefined}><span>Accueil</span></a></li>
+      {liens.map(([k, t]) => <li><a class="feuille__lien" href={u(`/${k}/`)} aria-current={actif === k ? 'page' : undefined}><span>{t === 'Réserver' ? 'Réservation' : t}</span></a></li>)}
+    </ul>
+  </nav>
+  <a class="btn btn--plein feuille__tel" href={`tel:${site.telephoneHref}`}>Appeler le {tel}</a>
+  <p class="feuille__note">{site.adresse.rue} {site.adresse.numero}, {site.adresse.commune}. Fermé le mardi.</p>
+</dialog>

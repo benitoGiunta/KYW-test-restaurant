@@ -22,8 +22,7 @@ body { background: var(--c-bg); }
 .lien { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 2px; transition: background-size 0.3s, color 0.3s; }
 @media (hover: hover) { .lien:hover { background-size: 100% 3px; color: var(--c-accent); } }
 .btn { display: inline-flex; align-items: center; min-height: 3.25rem; padding: 0.8em 1.6em; font-weight: 600; font-size: var(--t-s); letter-spacing: 0.1em; text-transform: uppercase; border: 1.5px solid var(--c-fg); transition: background 0.25s, color 0.25s, border-color 0.25s; }
-.btn--plein { background: var(--c-accent); color: #12181d; border-color: var(--c-accent); }
-@media (hover: hover) { .btn:hover { background: var(--c-fg); color: var(--c-bg); border-color: var(--c-fg); } .btn--plein:hover { background: var(--c-fg); } }
+.btn--plein { color: #12181d; border-color: var(--c-accent); }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--s-serre); }
 
 /* En-tête */
@@ -162,3 +161,68 @@ a.rang { color: inherit; }
 /* 404 */
 .perdu { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 7rem; padding-bottom: var(--s-aere); }
 .perdu .chiffre { font-size: var(--t-mega); line-height: 0.85; }
+
+/* ===== Phase 2 : mouvement, états, menu mobile ===== */
+/* Ticket de commande de l'en-tête : le numéro courant de la carte (module pilote src/motion/chiffre.ts). */
+.ticket { display: flex; align-items: baseline; gap: 0.45rem; margin-left: clamp(1rem, 2vw, 2.2rem); padding: 0.35rem 0.7rem 0.4rem; border: 1px solid rgb(241 231 211 / 0.28); position: relative; font-size: var(--t-xs); letter-spacing: 0.12em; text-transform: uppercase; color: #a3acae; white-space: nowrap; }
+.ticket::after { content: ''; position: absolute; left: -1px; right: -1px; bottom: -1px; height: 2px; background: #e3aa3c; transform-origin: left; scale: var(--rang, 0) 1; transition: scale 0.4s; }
+.ticket__fen { display: inline-block; overflow: clip; min-width: 2.4ch; line-height: 1; }
+.ticket__num { display: inline-block; font-family: var(--f-display); font-weight: 900; font-size: 1.5rem; letter-spacing: 0; color: #e3aa3c; font-variant-numeric: tabular-nums; }
+.ticket__nom { display: inline-block; max-width: 16ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+@media (max-width: 1099px) { .ticket__nom { display: none; } }
+
+/* Bouton de menu et feuille plein écran (sous 720 px) */
+.entete__menu { display: none; min-height: 44px; padding: 0 1rem; border: 1.5px solid currentColor; font-size: var(--t-s); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-left: auto; transition: background 0.25s, color 0.25s; }
+@media (max-width: 719px) {
+  .entete__nav { display: none; }
+  .entete__menu { display: inline-flex; align-items: center; }
+  .ticket { margin-left: 0.8rem; }
+}
+.feuille { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0.9rem var(--gutter) 2rem; border: 0; inset: 0; display: none; flex-direction: column; gap: 1.5rem; overflow-y: auto; }
+.feuille[open] { display: flex; }
+.feuille::backdrop { background: color-mix(in srgb, var(--laque-bg) 80%, transparent); }
+.feuille__tete { display: flex; justify-content: space-between; align-items: center; }
+.feuille__fermer { min-height: 44px; padding: 0 1rem; border: 1.5px solid currentColor; font-size: var(--t-s); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.feuille__liens { list-style: none; padding: 0; margin: auto 0 0; }
+.feuille__lien { display: block; overflow: clip; font-family: var(--f-display); font-weight: 900; font-size: clamp(3rem, 16vw, 6rem); line-height: 1; text-transform: uppercase; padding-block: 0.08em; border-top: 1px solid var(--c-line); }
+.feuille__lien span { display: inline-block; }
+.feuille__lien[aria-current='page'] { color: var(--c-accent); }
+.feuille__tel { align-self: flex-start; }
+.feuille__note { font-size: var(--t-s); color: var(--c-muted); }
+
+/* Rideau : le nom de la destination dans son masque */
+.curtain__panel { display: grid; place-items: center; overflow: clip; }
+.curtain__nom { display: block; font-family: var(--f-display); font-weight: 900; font-size: clamp(3rem, 11vw, 12rem); line-height: 0.9; text-transform: uppercase; color: #f3c25c; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Rôle 1, CTA : le fond monte depuis le bas comme un ticket qui sort du bloc */
+.btn { background-image: linear-gradient(var(--c-fg), var(--c-fg)); background-repeat: no-repeat; background-position: 0 100%; background-size: 100% 0; transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s, border-color 0.25s; }
+.btn--plein { background-color: var(--c-accent); }
+@media (hover: hover) { .btn:hover { background-color: transparent; background-size: 100% 100%; color: var(--c-bg); border-color: var(--c-fg); } .btn--plein:hover { background-color: var(--c-accent); } }
+.btn:focus-visible { background-size: 100% 100%; color: var(--c-bg); border-color: var(--c-fg); }
+.btn:active { translate: 0 1px; background-size: 100% 100%; }
+@media (hover: hover) { .entete__menu:hover, .feuille__fermer:hover { background: #f1e7d3; color: #12181d; } }
+.entete__menu:focus-visible, .feuille__fermer:focus-visible { background: #f1e7d3; color: #12181d; }
+
+/* Rôle 2, liens : soulignés au repos, le trait s'épaissit (même état au focus) */
+.lien:focus-visible { background-size: 100% 3px; color: var(--c-accent); }
+.lien:active { background-size: 100% 4px; }
+.entete__nav a:focus-visible, .entete__tel:focus-visible { background-size: 100% 2px; }
+@media (hover: hover) { .entete__nav a[aria-current='page']:hover { background-size: 100% 4px; } .entete__nom:hover .entete__point { background: #e3aa3c; } }
+.entete__nom:focus-visible .entete__point { background: #e3aa3c; }
+.entete__point { display: inline-block; width: 0.3em; transition: background 0.25s; }
+.pied__tel, .tel-geant { background: linear-gradient(currentColor, currentColor) 0 96% / 0 0.06em no-repeat; transition: background-size 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s; }
+@media (hover: hover) { .pied__tel:hover, .tel-geant:hover { background-size: 100% 0.06em; } }
+.pied__tel:focus-visible, .tel-geant:focus-visible { color: var(--c-fg); background-size: 100% 0.06em; }
+.kyw-footer__link:hover, .kyw-footer__link:focus-visible { text-decoration: underline; }
+
+/* Rôle 3, rangs : décalage à droite, chiffre or vers crème, le numéro roule (src/motion/rangs.ts) */
+a.rang:focus-visible { padding-left: 0.75rem; outline-offset: -2px; }
+a.rang:focus-visible .rang__num { color: var(--c-fg); }
+a.rang:active { padding-left: 1rem; }
+.rang__num [data-num] { display: inline-block; min-width: 2ch; }
+
+/* Mouvement réduit et sans script : tout est déjà visible (révélations seulement sous html.motion). */
+html:not(.motion) .ticket::after { transition: none; }
+/* Titres d'un mot au téléphone : la largeur du mot (4,5 em en Big Shoulders 900) tient dans la colonne. */
+@media (max-width: 719px) { .display--mega { font-size: min(var(--t-mega), calc((100vw - 2 * var(--gutter)) / 4.7)); } }
+.split-line { padding-top: 0.16em; margin-top: -0.16em; } /* capitales accentuées (É) dans le masque */
