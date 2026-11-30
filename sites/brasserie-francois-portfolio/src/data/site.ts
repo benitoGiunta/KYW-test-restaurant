@@ -69,7 +69,7 @@ export const site: Restaurant = {
   nomLignes: ['Brasserie', 'François'],
   baseline: "L'âme et le décor d'une brasserie parisienne au centre de Namur.",
   description:
-    "Brasserie François, brasserie de tradition Place Saint-Aubain à Namur : la carte (moules, huîtres, gibier, choucroutes), le brunch du dimanche, la salle de réceptions et la réservation en ligne.",
+    "Brasserie de tradition Place Saint-Aubain à Namur : carte (moules, huîtres, gibier, choucroutes), brunch du dimanche, salle de réceptions, réservation.",
   url: 'https://www.brasseriefrancois.be',
   typeCuisine: 'Brasserie française et belge, fruits de mer, moules, gibier de saison',
   adresse: { rue: 'Place Saint-Aubain', numero: '3', cp: '5000', commune: 'Namur', pays: 'BE' },

@@ -1,4 +1,8 @@
-# ETAT — brasserie-francois-portfolio (construction-2, phase 2/3 faite ; phase 1 en dessous)
+# ETAT — brasserie-francois-portfolio : phase 3 (QA) faite, voir RAPPORT.md ; build passe
+
+## Phase 3 : meta descriptions raccourcies (accueil, brunch, salle), rebuild OK, 404 réelle sans violation.
+
+## Anciennes phases
 
 ## Phase 2 (construction-2) : faite
 - Motion du gabarit Ardoise conservé et contrôlé en navigateur (desktop 1440, mobile 390, reduced motion, 6 pages) : aucune révélation restée cachée (visibility / clip-path), aucune erreur console, onglets Carte / Boissons (lignes écrites, trait doré aligné).
