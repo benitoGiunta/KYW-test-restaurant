@@ -1,0 +1,1 @@
+- 2026-11-30 : Oh Happy Food (Odoo) n'est pas un restaurant (animatrice culinaire, ni carte ni horaires) : la sélection devrait écarter ce type avant la recherche ; images Odoo en doublon jpg/webp (dédupliquer par hash 16x16), WebSearch pauvre sur ce type de TPE.
