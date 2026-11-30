@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { carte } from '../data/carte';
+import { restaurant as r } from '../data/site';
+import { fmtPrix, fmtTel } from '../lib/format';
+const total = carte.reduce((n, c) => n + c.plats.length, 0);
+---
+<Base
+  theme="farine"
+  current="carte"
+  title="La carte"
+  description="La carte de La Dolce Vita à Boninne : pizzas au feu de bois, pâtes, gratinés maison, viandes, salades d’été, menu enfant, boissons. Prix en euros."
+>
+  <section class="carte-head wrap" aria-labelledby="carte-titre">
+    <h1 id="carte-titre" class="display h-mega" data-split="lines" data-intro>La carte</h1>
+    <p class="carte-head__lead">{total} références, des pizzas au feu de bois aux escalopes maison. Plat emporté : une canette offerte, emballage 1,50&nbsp;€. Réservation au <a class="link" href={r.telHref}>{fmtTel(r.tel)}</a>.</p>
+  </section>
+
+  <nav class="rail" aria-label="Rubriques de la carte">
+    <ul class="rail__list wrap">
+      {carte.map((c) => <li><a class="rail__link" href={`#${c.slug}`}>{c.titre}</a></li>)}
+    </ul>
+  </nav>
+
+  {carte.map((c) => (
+    <section class="cat wrap" id={c.slug} aria-labelledby={`h-${c.slug}`}>
+      <header class="cat__head">
+        <h2 id={`h-${c.slug}`} class="display h-l">{c.titre}</h2>
+        {c.note && <p class="muted">{c.note}</p>}
+      </header>
+      <ul class="plats">
+        {c.plats.map((p) => (
+          <li class="plat">
+            <div class="plat__body">
+              <h3 class="plat__nom">{p.nom}</h3>
+              {p.description && <p class="plat__desc">{p.description}</p>}
+            </div>
+            {p.prix !== null && <p class="plat__prix">{fmtPrix(p.prix)}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>

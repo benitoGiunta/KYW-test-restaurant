@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { restaurant as r, photos, ANNEES, JOURS_LONG } from '../data/site';
+import { carte } from '../data/carte';
+import { fmtPrix, fmtTel } from '../lib/format';
+const B = import.meta.env.BASE_URL;
+const rangee = carte.filter((c) => c.groupe === 'cuisine' && !['extras', 'enfants'].includes(c.slug)).map((c) => {
+  const p = c.plats.map((x) => x.prix).filter((x): x is number => x !== null);
+  const min = Math.min(...p), max = Math.max(...p);
+  return { slug: c.slug, titre: c.titre, n: c.plats.length, prix: min === max ? fmtPrix(min) : `${fmtPrix(min)} à ${fmtPrix(max)}` };
+});
+---
+<Base
+  title="Pizzeria au feu de bois à Boninne"
+  description="La Dolce Vita, pizzeria de Boninne près de Namur : pizzas au four à bois, pâtes, gratinés maison. Ouvert du mardi au samedi, midi et soir."
+>
+  <section class="hero wrap" aria-labelledby="hero-titre">
+    <div class="hero__text">
+      <p class="hero__kicker">Pizzeria au feu de bois · {r.ville}</p>
+      <h1 id="hero-titre" class="display hero__title" data-split="lines" data-intro>
+        <span class="hero__line"><em>La</em> Dolce</span>
+        <span class="hero__line">Vita</span>
+      </h1>
+      <p class="hero__lead">{r.baseline}. Ouvert {JOURS_LONG}, midi et soir, route d’Hannut à Boninne.</p>
+      <div class="hero__cta">
+        <a class="btn" href={`${B}reservation/`}>Réserver une table</a>
+        <a class="btn btn--ghost" href={r.telHref}>Appeler le {fmtTel(r.tel)}</a>
+      </div>
+    </div>
+    <figure class="hero__media arch" data-reveal="clip" data-intro>
+      <Photo alt={photos.four.alt} sizes="(min-width: 64rem) 36vw, 80vw" priority pos="30% 50%" ratio="3 / 4" />
+      <figcaption class="credit">{photos.four.credit}</figcaption>
+    </figure>
+  </section>
+
+  <section class="statement wrap" aria-label="La maison en une phrase">
+    <p class="statement__text display">
+      Un <em>four à bois</em> traditionnel, des ingrédients frais, des recettes <em>authentiques</em>.
+    </p>
+    <p class="statement__side">Depuis {ANNEES} ans à Boninne, dans une ambiance familiale, chaleureuse et conviviale.</p>
+  </section>
+
+  <section class="index wrap" aria-labelledby="index-titre">
+    <h2 id="index-titre" class="display h-l">À la carte</h2>
+    <ul class="index__list">
+      {rangee.map((c) => (
+        <li>
+          <a class="index__row" href={`${B}carte/#${c.slug}`}>
+            <span class="index__name">{c.titre}</span>
+            <span class="index__n">{c.n} {c.n > 1 ? 'plats' : 'plat'}</span>
+            <span class="index__prix">{c.prix}</span>
+            <span class="index__go" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="paire wrap" aria-labelledby="cree-titre">
+    <figure class="paire__media arch">
+      <Photo alt="Bord de pizza gonflé et doré, la croûte de près" sizes="(min-width: 64rem) 34vw, 80vw" pos="85% 85%" ratio="4 / 5" />
+    </figure>
+    <div class="paire__text">
+      <h2 id="cree-titre" class="display h-xl">Crée ta <em>pizza</em></h2>
+      <p>Une base, classique (tomate ou crème) ou spéciale (pesto, pistache ou truffe), puis les ingrédients de votre choix.</p>
+      <dl class="prix-liste">
+        <div><dt>Base classique</dt><dd>{fmtPrix(9)}</dd></div>
+        <div><dt>Base spéciale</dt><dd>{fmtPrix(11.5)}</dd></div>
+      </dl>
+      <p class="muted">Ingrédients classiques + 2,50&nbsp;€, de la mer + 4,00&nbsp;€, jambon type Parme + 4,00&nbsp;€, burrata + 5,00&nbsp;€.</p>
+      <a class="btn btn--ghost" href={`${B}carte/#createur`}>Voir la carte</a>
+    </div>
+  </section>
+
+  <section class="services wrap" aria-labelledby="services-titre">
+    <h2 id="services-titre" class="display h-xl">Deux services, <em>{JOURS_LONG}</em></h2>
+    <div class="ruler" role="img" aria-label="Midi de 12 h à 14 h, pause de 14 h à 18 h, soir de 18 h à 22 h">
+      <span class="ruler__seg ruler__seg--on" style="flex: 2"><b>Midi</b></span>
+      <span class="ruler__seg" style="flex: 4"></span>
+      <span class="ruler__seg ruler__seg--on" style="flex: 4"><b>Soir</b></span>
+      <span class="ruler__tick" style="left: 0">12&nbsp;h</span>
+      <span class="ruler__tick ruler__tick--mid" style="left: 20%">14&nbsp;h</span>
+      <span class="ruler__tick ruler__tick--mid" style="left: 60%">18&nbsp;h</span>
+      <span class="ruler__tick ruler__tick--end">22&nbsp;h</span>
+    </div>
+    <dl class="hours">
+      <div><dt>Midi</dt><dd>12&nbsp;h à 14&nbsp;h</dd></div>
+      <div><dt>Soir</dt><dd>18&nbsp;h à 22&nbsp;h</dd></div>
+      <div><dt>Lundi et dimanche</dt><dd>Fermé</dd></div>
+      <div><dt>Jours fériés</dt><dd>Fermé le midi</dd></div>
+    </dl>
+  </section>
+</Base>

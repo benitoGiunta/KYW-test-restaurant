@@ -1,0 +1,80 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import KywFooter from '@kyw/footer';
+import { restaurant as r, MAQUETTE } from '../data/site';
+import Header from '../components/Header.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/site.css';
+
+interface Props { title: string; description: string; theme?: 'suie' | 'farine'; current?: string }
+const { title, description, theme = 'suie', current = '' } = Astro.props;
+const B = import.meta.env.BASE_URL;
+const fullTitle = `${title} | ${r.nom}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${B}og.png`, Astro.site).href;
+const heures = (d: number) => `${String(d).padStart(2, '0')}:00`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: r.nom,
+  description: r.description,
+  servesCuisine: ['Italienne', 'Pizza'],
+  telephone: '+32 81 21 11 13',
+  url: new URL(B, Astro.site).href,
+  image: ogImage,
+  address: { '@type': 'PostalAddress', streetAddress: r.adresse.rue, postalCode: r.adresse.cp, addressLocality: 'Boninne', addressRegion: 'Namur', addressCountry: 'BE' },
+  openingHoursSpecification: r.services.map((s) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    opens: heures(s.debut),
+    closes: heures(s.fin),
+  })),
+  sameAs: [r.facebook],
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none" data-theme={theme === 'farine' ? 'farine' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={theme === 'farine' ? '#f2e9d8' : '#15100d'} />
+    <link rel="icon" href={`${B}favicon.svg`} type="image/svg+xml" />
+    <link rel="sitemap" href={`${B}sitemap-index.xml`} />
+    <link rel="preload" href={`${B}fonts/zodiak-700-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${B}fonts/switzer-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__panel"></div></div>
+    <Header current={current} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+    <KywFooter base={B} note={MAQUETTE} />
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>
