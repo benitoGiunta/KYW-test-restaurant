@@ -24,7 +24,7 @@ import rochers from '../assets/photos/27-rochers-chocolat.webp';
 import biscuitsCoeur from '../assets/photos/28-biscuits-coeur.webp';
 import assiette from '../assets/photos/30-assiette-legumes-varies.webp';
 
-export const credit = 'Photos : Oh Happy Food';
+export const credit = 'Photos : Oh Happy Food';
 export const photos = {
   assiette: { src: assiette, alt: 'Une assiette ronde de légumes, de fruits et de graines disposés en cercle, entourée de petits bols, sur un fond brun.' },
   tartinesBanane: { src: tartinesBanane, alt: 'Des tartines à la banane sur une assiette fleurie.' },

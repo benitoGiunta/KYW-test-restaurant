@@ -12,7 +12,7 @@ export const site = {
   baseline: 'Cuisine douce, saine et gourmande',
   baselineAConfirmer: true,
   description: 'Ateliers culinaires, teambuilding, stages pour enfants et traiteur à Wépion, près de Namur. Cuisine de saison, saine et gourmande, avec Gwen.',
-  typeCuisine: 'Cuisine santé de saison : index glycémique bas, sans gluten, sans lactose de vache, options végétariennes et vegan',
+  typeCuisine: 'Cuisine santé de saison : principalement à index glycémique bas, sans gluten et sans lactose de vache, options végétariennes et vegan',
   adresse: { rue: 'Chemin de la Sablonnière', numero: '8', cp: '5100', commune: 'Wépion (Namur)', pays: 'BE' },
   telephone: '+32 498 57 73 21',
   telephoneHref: 'tel:+32498577321',
@@ -46,11 +46,11 @@ export const offres: Offre[] = [
   { id: 'stages', nom: 'Stages pour enfants', repere: '21 et 22 décembre 2026',
     accroche: 'Cuisine de fêtes et de partage.',
     texte: 'Le prochain stage, « Cuisine de fêtes et de partage », se tient les 21 et 22 décembre 2026 pour les enfants de 6 à 12 ans.',
-    details: ['21 et 22 décembre 2026', 'Pour les 6 à 12 ans', 'Renseignements et inscription auprès de Gwen'], photo: 'tartinesEtoile' },
+    details: ['21 et 22 décembre 2026', 'Pour les 6 à 12 ans', 'Renseignements auprès de Gwen'], photo: 'tartinesEtoile' },
   { id: 'traiteur', nom: 'Service traiteur', repere: 'Formules famille et lunchs',
     accroche: 'La même cuisine, livrée à votre table.',
     texte: 'Des formules pour la famille et des lunchs d’entreprise, avec la même cuisine de saison, saine et gourmande.',
-    details: ['Formules famille', 'Lunchs d’entreprise', 'Tarifs sur demande auprès de Gwen'], photo: 'saladeComposee' },
+    details: ['Formules famille', 'Lunchs d’entreprise'], photo: 'saladeComposee' },
 ];
 
 export const themes = ['Collations saines', 'Zéro déchet', 'Petit déjeuner équilibré', 'Menu en trois services avec vins'];
@@ -59,7 +59,7 @@ export const engagements = [
   { titre: 'De saison', texte: 'Des légumes de saison et des super-aliments, au rythme de ce qui pousse.' },
   { titre: 'Sans gaspillage', texte: 'Cuisiner pour ne rien jeter : l’anti-gaspillage fait partie de chaque atelier.' },
   { titre: 'Local et raisonné', texte: 'Une production locale et raisonnée, chaque fois que c’est possible.' },
-  { titre: 'Doux pour tous', texte: 'Index glycémique bas, sans gluten, sans lactose de vache, avec des alternatives végétariennes et vegan.' },
+  { titre: 'Doux pour tous', texte: 'Cuisine principalement à index glycémique bas, sans gluten et sans lactose de vache, avec des alternatives végétariennes et vegan.' },
 ];
 
 export const gwen = {
@@ -79,6 +79,5 @@ export const partenaires = [
 
 export const acces = [
   'Les ateliers ont lieu chez vous, à Wépion ou à La Plante, selon la formule choisie.',
-  'Wépion est une section de Namur, sur la rive gauche de la Meuse.',
-  'Le lieu exact et l’accès sont précisés à la confirmation de la date.',
+  'Wépion fait partie de Namur.',
 ];
