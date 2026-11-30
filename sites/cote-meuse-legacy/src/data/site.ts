@@ -59,7 +59,7 @@ export const reveillon = {
 export const ponts = [
   { nom: 'Pont inférieur', role: 'Salle de réunion', chiffre: '24', unite: 'personnes autour d’une grande table', desc: 'Réunion, repas ou exposition. Privatisable seule, indépendante du restaurant.' },
   { nom: 'Pont intermédiaire', role: 'Restaurant', chiffre: '44+', unite: 'couverts à table', desc: 'Le restaurant, à privatiser entier. Le chef Alex adapte son menu à l’événement.' },
-  { nom: 'Pont supérieur', role: 'Terrasse', chiffre: '', unite: 'grande capacité', desc: 'Au soleil, pour l’apéritif par exemple.' },
+  { nom: 'Pont supérieur', role: 'Terrasse', chiffre: '', unite: 'grande capacité', desc: 'Au soleil, pour l’apéritif.' },
 ];
 
 // Jours du site d'origine : « du jeudi au samedi le soir et le dimanche midi ». Heures précises absentes.
