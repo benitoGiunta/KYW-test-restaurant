@@ -1,4 +1,4 @@
-# ETAT · royal-snail legacy · construction-2 (phase 2 sur 3 faite)
+# ETAT · royal-snail legacy · construction-3 (phase 3 sur 3 faite)
 
 ## Fait
 - Audit sloplint `--before` du site d'origine, AUDIT.md.
@@ -36,3 +36,8 @@
 - Descriptions de chambres tronquées (« … ») non reprises ; notes limitées aux phrases complètes.
 - Photo 03 (table dressée) illustre la table sans affirmer qu'elle est celle du restaurant (alt neutre).
 - Piège : un composant Astro ne doit pas avoir de prop nommée `slot` (lue comme nom de slot, la figure disparaît) ; renommée `zone`.
+
+## Fait en phase 3 (QA)
+- Contraste pencil, og.jpg + og:image + twitter:card, masthead 320 px sur une ligne. Axe contraste : 0 sur 3 pages. Build et `pnpm index` passent. RAPPORT.md écrit.
+## Reste
+- Gates jugées, finish review par agent frais, log Hallmark (`theme.mjs log`), reflex 59 (écart 62 px avant le pied), robots/sitemap : non faits.
