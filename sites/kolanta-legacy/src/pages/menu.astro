@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { resto, carte, euro } from '../data/site';
+import menus from '../data/carte.json';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+---
+<Base page="menu" title="La carte, Ko Lanta" description="La carte de Ko Lanta à Wépion : potages, entrées, currys, sautés, fruits de mer, pad thaï et deux menus, avec les prix.">
+  <header class="phead">
+    <div class="container phead__in">
+      <h1>La carte</h1>
+      <p class="lead">Tous les plats sont servis avec du riz blanc.</p>
+    </div>
+  </header>
+  <section class="sec" aria-label="La carte">
+    <div class="container">
+      <nav class="index" aria-label="Rubriques de la carte">
+        <a href="#menus">Menus</a>
+        {carte.carte.map((c) => <a href={`#${slug(c.cat)}`}>{c.cat}</a>)}
+      </nav>
+      <div class="cats">
+        <div class="cat cat--wide" id="menus">
+          <h2>Menus</h2>
+          <ul class="ledger">
+            {menus.menus.map((m) => (
+              <li>
+                <h3>{m.nom}</h3>
+                <ul class="courses">{m.cours.map((c) => <li>{c}</li>)}</ul>
+                <span class="price">{euro(m.prix)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {carte.carte.map((c) => (
+          <div class="cat" id={slug(c.cat)}>
+            <h2>{c.cat}</h2>
+            <ul class="rows">
+              {c.plats.map((p) => (
+                <li>
+                  <span class="n">{p.n}</span>
+                  <h3>{p.nom}{p.piment > 0 && <span class="pep" aria-label={`${p.piment} piment${p.piment > 1 ? 's' : ''}`}>{p.piment} piment{p.piment > 1 ? 's' : ''}</span>}</h3>
+                  <span class="p">{euro(p.prix)}</span>
+                  {p.desc && <p class="d">{p.desc}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div class="notes">
+        <p>Les currys sont signalés d’un ou deux piments selon leur force. Le riz blanc accompagne tous les plats.</p>
+        <p>Le menu à emporter se passe en direct&nbsp;: <a class="link" href={`${base}menu-a-emporter.jpeg`}>le dépliant en image</a>. Réservation au <a class="link num" href={resto.telHref}>{resto.tel}</a>.</p>
+      </div>
+    </div>
+  </section>
+</Base>

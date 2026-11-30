@@ -1,0 +1,17 @@
+---
+// Photo du client dans un slot Hallmark ; la légende (un fait) reste hors du slot.
+import { photos } from '../data/site';
+interface Props { id: string; sizes?: string; position?: string; priorite?: boolean; ratio?: string; legende?: boolean; class?: string }
+const { id, sizes = '100vw', position = '50% 50%', priorite = false, ratio, legende = false, class: cls } = Astro.props;
+const p = photos[id];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const tri = [...p.l].sort((a, b) => a - b);
+const srcset = tri.map((l) => `${base}photos/${p.f}${l === p.w ? '' : `-${l}`}.webp ${l}w`).join(', ');
+---
+<figure class:list={['photo', cls]}>
+  <div class="slot" data-slot={id} data-alt={p.alt} style={ratio ? `aspect-ratio:${ratio}` : undefined}>
+    <img src={`${base}photos/${p.f}.webp`} srcset={srcset} sizes={sizes} width={p.w} height={p.h} alt={p.alt}
+      loading={priorite ? 'eager' : 'lazy'} fetchpriority={priorite ? 'high' : undefined} decoding="async" style={`object-position:${position}`} />
+  </div>
+  {legende && p.leg && <figcaption>{p.leg}</figcaption>}
+</figure>

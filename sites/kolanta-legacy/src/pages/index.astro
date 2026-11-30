@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { resto, carte, horaires, euro } from '../data/site';
+import menus from '../data/carte.json';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const lesMenus = menus.menus;
+---
+<Base page="accueil" title="Ko Lanta, restaurant thaïlandais à Wépion" description="Ko Lanta, restaurant thaïlandais et asian fusion chaussée de Dinant 717 à Wépion : currys, soupes, pad thaï, deux menus, plats à emporter.">
+  <section class="hero" aria-labelledby="h1">
+    <Photo id="canard" priorite position="50% 60%" sizes="100vw" />
+    <div class="container hero__in">
+      <h1 id="h1">Cuisine thaïlandaise à Wépion</h1>
+      <div class="hero__side">
+        <p class="lead">Currys, soupes et pad thaï, servis avec du riz blanc.</p>
+        <div class="actions">
+          <a class="btn" href={resto.telHref}>Réserver au {resto.tel}</a>
+          <a class="btn" href={`${base}menu/`}>Voir la carte</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="apropos">
+    <div class="container grid">
+      <h2 id="apropos" class="statement">{/* Hallmark, reworded "À PROPOS DE NOUS" · statement, 67 */}Un voyage où l’Orient s’invite dans l’assiette.</h2>
+      <div class="about__text">
+        <p>Ko Lanta est un restaurant thaïlandais et asian fusion de la région namuroise, chaussée de Dinant 717 à Wépion, derrière le centre médical, en face du club nautique côté Meuse.</p>
+        <p>Les plats sont préparés avec des ingrédients frais et authentiques. Les chefs combinent les techniques classiques avec une touche contemporaine, pour un dîner en famille, un repas entre amis ou une occasion spéciale.</p>
+      </div>
+      <Photo id="boeuf" class="about__photo" sizes="(max-width: 60rem) 80vw, 30vw" legende />
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="menus">
+    <div class="container">
+      <div class="sec__head">
+        <h2 id="menus">Deux menus, dessert de la maison compris</h2>
+        <p class="lead">Un menu A et un menu B, avec le choix à chaque service.</p>
+      </div>
+      <ul class="ledger">
+        {lesMenus.map((m) => (
+          <li>
+            <h3>{m.nom}</h3>
+            <ul class="courses">{m.cours.map((c) => <li>{c}</li>)}</ul>
+            <span class="price">{euro(m.prix)}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="menus__foot">
+        <a class="btn" href={`${base}menu/`}>Toute la carte</a>
+        <a class="link" href={`${base}menu-a-emporter.jpeg`}>Le menu à emporter, à venir chercher sur place&nbsp;(image)</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="room" aria-label="La salle">
+    <Photo id="salle" ratio="21 / 9" position="50% 45%" sizes="100vw" legende />
+  </section>
+
+  <section class="sec" aria-labelledby="horaires">
+    <div class="container grid">
+      <div class="hours">
+        <h2 id="horaires">Ouvert tous les jours, sauf le mardi</h2>
+        <dl class="schedule">
+          {horaires.map((h) => (
+            <div class={h.ferme ? 'closed' : undefined}>
+              <dt>{h.jour}</dt>
+              <dd>{h.ferme ? 'Fermé' : <><time datetime="12:00">{h.midi.split(' à ')[0]}</time> à <time datetime="14:30">{h.midi.split(' à ')[1]}</time>{' et '}<time datetime="18:30">{h.soir.split(' à ')[0]}</time> à <time datetime="22:30">{h.soir.split(' à ')[1]}</time></>}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div class="addr">
+        <address>{resto.rue}<br />{resto.ville}</address>
+        <p class="muted">{resto.repere}.</p>
+        <a class="link" href={resto.carteUrl} rel="noopener">Itinéraire sur la carte</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec book" aria-labelledby="reserver">
+    <div class="container book__in">
+      <h2 id="reserver">Réserver une table</h2>
+      <a class="book__tel" href={resto.telHref}>{resto.tel}</a>
+      <p class="muted">La réservation se fait par téléphone.</p>
+    </div>
+  </section>
+</Base>
