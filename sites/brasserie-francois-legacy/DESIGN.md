@@ -13,6 +13,7 @@
 - **Material** · réel : carte, prix, horaires, adresse, photos client · illustratif : aucun · absent : avis, histoire, équipe, GPS
 - **Draw** · 61ea9e : hero Ledge pris ; nav bannière-barre prise ; footer mast pris ; action barre de réservation fixe prise ; Switcher midi/soir remplacé par Switcher par famille de plats (carte non répartie par service)
 - **Comp** · 2 built, no key · c1 chosen
+- **Hero review** · self (pas d'outil Agent) · fix · 3 findings · 3 resolved : titre sur deux lignes sur la plaque, dégradé de pied masqué par l'image (z-index), titre sur l'assiette à 375
 - **Sweep** · phase 3
 
 ## Approche
@@ -37,4 +38,22 @@ Sol oklch(12.5% 0.008 55), puits 16 %, surface 20,5 %, encre 92 %, accent oklch(
 - [x] 3. Comp avant build · preuve : comp.md, .hallmark/comps/c1.png
 - [x] 4. Photos du client uniquement, alt = champ sujet · preuve : src/data/site.ts
 - [x] 5. Floor 7/16 sloplint statique · preuve : .logs/legacy-sloplint.log (FAIL 34 et 50 : faux positifs, règles dans base.css et page.css)
-- [ ] 6. sloplint --render, motion, reveal, états de formulaire : phase 2 et 3
+- [x] 6. sloplint --render --stage hero lancé · preuve : .logs/bfl2-sloplint6.log (FAIL 34 et 50, WARN F2 et REFLEX 49b : faux positifs, prouvés ci-dessous) ; hero-review `self` : fix · 3 findings · 3 resolved
+- [x] 2'. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : src/styles/page.css (transitions listées sur color, background-color, border-color, opacity, transform)
+- [x] 6'. `:focus-visible` partout, instantané (`transition: none`), 3:1 · preuve : page.css `.btn:focus-visible`, `.field input:focus-visible`, `.site-nav__toggle:focus-visible`
+- [x] 7. Fallback reduced motion sur chaque animation ; contenu visible sans script · preuve : page.css dernière règle `prefers-reduced-motion` ; test navigateur noscript : 4 panneaux, 0 photo masquée
+- [x] 17. Hero en `dvh` · preuve : page.css `.hero { min-height: calc(100dvh - …) }`
+- [x] 19. Sticky non superposés : header `--z-sticky-nav` (300) au-dessus de la barre de réservation `--z-sticky` (200), un seul `top: 0`, `scroll-padding-top` = hauteur du header · preuve : page.css `.site-head`, `html`
+- [x] 20. Switcher : pas de radios-onglets ; `role=tablist`, flèches, Début/Fin, panneaux tous lisibles sans script · preuve : Carte.astro
+- [x] 21. Vidéo de fond : sans objet (aucune vidéo)
+- [x] 22. Reveal sous `.js` seulement : `data-reveal` posé par le script, une seule recette (la photo monte une fois, Darkroom) · preuve : Base.astro script, page.css `.js [data-reveal]`
+- [x] 23. États d'input : bordure constante, anneau `outline` inset, disabled par trois canaux (fond, bordure pointillée, curseur) · preuve : page.css `.field input`
+- [x] 24. Tooltip et auto-rotation : sans objet
+- [x] 29. Aucun faux envoi : « Rien n'a été envoyé : ce formulaire n'est pas encore relié » · preuve : reserver/index.astro, test navigateur `formOk`
+- [x] 30. SVG décoratifs : aucun SVG inline (le grain est un fond CSS)
+- [x] 48. Hover : un signal par contrôle, sous `@media (hover: hover)`, aucun rebond, aucun toast · preuve : page.css bloc final
+- [x] 49. `:active` et `:disabled` sur `.btn`, contrôles 44 à 52 px · preuve : page.css `.btn`, `.site-nav__toggle`
+- [x] 56. Un primaire rempli visible à la fois : nav et barre de réservation passent en secondaire (contour or), formulaire : « Choisir un créneau » rempli, « Envoyer la demande » en contour · preuve : Nav.astro, Reservation.astro, reserver/index.astro
+- [x] 58. Une recette de conteneur (filets), pas de pilule ; un seul pattern de scroll (retrait du header) · preuve : page.css
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` · preuve : base.css:5-7
+- [x] 72. Responsive : breakpoints 60rem et 40rem, `(hover: hover)`, `(pointer: coarse)`, safe-area dans `--pad-l/--pad-r`, tables restackées · preuve : page.css ; scrollWidth = innerWidth sur 6 pages à 1280 et 375

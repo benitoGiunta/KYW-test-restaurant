@@ -37,5 +37,43 @@ const ld = {
   <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
     <slot />
+    <script>
+      (function () {
+        var d = document, root = d.documentElement, head = d.querySelector('.site-head'), menu = d.getElementById('menu');
+        var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function setH() { if (head) root.style.setProperty('--header-h', head.offsetHeight + 'px'); }
+        setH(); addEventListener('resize', setH); if (d.fonts && d.fonts.ready) d.fonts.ready.then(setH);
+        var toggle = d.querySelector('.site-nav__toggle');
+        if (menu && toggle) menu.addEventListener('toggle', function (e) { toggle.setAttribute('aria-expanded', String(e.newState === 'open')); toggle.firstElementChild.textContent = e.newState === 'open' ? 'Fermer' : 'Menu'; });
+        if (menu) matchMedia('(min-width: 60.01rem)').addEventListener('change', function () { try { menu.hidePopover(); } catch (e) {} });
+        var last = scrollY, tick = false;
+        if (head && !calm) addEventListener('scroll', function () {
+          if (tick) return; tick = true;
+          requestAnimationFrame(function () {
+            var y = scrollY, open = menu && menu.matches(':popover-open');
+            if (open || y < 160 || y < last - 6) root.classList.remove('nav-hidden');
+            else if (y > last + 6) root.classList.add('nav-hidden');
+            last = y; tick = false;
+          });
+        }, { passive: true });
+        if ('IntersectionObserver' in window && !calm) {
+          var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+          var pend = [];
+          d.querySelectorAll('main .photo').forEach(function (el) {
+            if (el.closest('.hero__bg') || el.getBoundingClientRect().top < innerHeight) return;
+            el.setAttribute('data-reveal', ''); io.observe(el); pend.push(el);
+          });
+          setTimeout(function () { pend.forEach(function (el) { el.classList.add('is-in'); }); }, 8000);
+        }
+        var day = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date());
+        d.querySelectorAll('.schedule__row').forEach(function (r) {
+          var dt = r.querySelector('dt');
+          if (dt && dt.textContent.trim().toLowerCase() === day.toLowerCase()) {
+            r.setAttribute('aria-current', 'date');
+            var s = d.createElement('span'); s.className = 'schedule__today'; s.textContent = 'Aujourd’hui'; dt.appendChild(s);
+          }
+        });
+      })();
+    </script>
   </body>
 </html>

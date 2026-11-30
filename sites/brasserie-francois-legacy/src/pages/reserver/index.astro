@@ -25,16 +25,52 @@ import { u } from "../../lib/url";
         <div>
           <h2 class="visually-hidden">Demande de réservation rapide</h2>
           <p class="lead">Votre demande de réservation rapide, pour un repas ou pour le brunch du dimanche.</p>
-          <form class="form" data-endpoint="" novalidate>
-            <div class="field"><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" required /></div>
-            <div class="field"><label for="tel">Téléphone</label><input id="tel" name="tel" type="tel" autocomplete="tel" required /></div>
-            <div class="field"><label for="mail">E-mail</label><input id="mail" name="mail" type="email" autocomplete="email" /></div>
-            <div class="field"><label for="type">Que voulez-vous faire ?</label><select id="type" name="type"><option>Repas à la brasserie</option><option>Brunch du dimanche</option></select></div>
-            <div class="field"><label for="date">Date</label><input id="date" name="date" type="date" /></div>
-            <div class="field"><label for="pers">Nombre de personnes</label><input id="pers" name="personnes" type="number" min="1" max="15" inputmode="numeric" /></div>
-            <div class="field field--wide"><label for="msg">Message</label><textarea id="msg" name="message"></textarea></div>
-            <div class="field field--wide"><button class="btn btn--primary" type="submit">Envoyer la demande</button></div>
+          <form class="form" data-endpoint="" data-tel={site.tel} novalidate aria-describedby="form-status">
+            <div class="field"><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" placeholder="Prénom et nom" required aria-describedby="nom-h" /><p class="field__help" id="nom-h">Pour retrouver la réservation.</p></div>
+            <div class="field"><label for="tel">Téléphone</label><input id="tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="04xx xx xx xx" required aria-describedby="tel-h" /><p class="field__help" id="tel-h">Pour vous joindre si besoin.</p></div>
+            <div class="field"><label for="mail">E-mail <span class="muted">(facultatif)</span></label><input id="mail" name="mail" type="email" autocomplete="email" placeholder="nom@exemple.be" aria-describedby="mail-h" /><p class="field__help" id="mail-h">Au format nom@exemple.be.</p></div>
+            <div class="field"><label for="type">Que voulez-vous faire ?</label><select id="type" name="type" aria-describedby="type-h"><option>Repas à la brasserie</option><option>Brunch du dimanche</option></select><p class="field__help" id="type-h">Le brunch a lieu le dimanche.</p></div>
+            <div class="field"><label for="date">Date</label><input id="date" name="date" type="date" required aria-describedby="date-h" /><p class="field__help" id="date-h">À partir d’aujourd’hui.</p></div>
+            <div class="field"><label for="pers">Nombre de personnes</label><input id="pers" name="personnes" type="number" min="1" max="15" inputmode="numeric" placeholder="2" required aria-describedby="pers-h" /><p class="field__help" id="pers-h">De 1 à 15 personnes.</p></div>
+            <div class="field field--wide"><label for="msg">Message <span class="muted">(facultatif)</span></label><textarea id="msg" name="message" aria-describedby="msg-h"></textarea><p class="field__help" id="msg-h">Une allergie, une chaise haute, une occasion.</p></div>
+            <div class="field field--wide"><button class="btn" type="submit">Envoyer la demande</button><p class="form__status" id="form-status" role="status" aria-live="polite"></p></div>
           </form>
+          <script>
+            (function () {
+              var form = document.querySelector('form[data-endpoint]'); if (!form) return;
+              var status = form.querySelector('.form__status'), tel = form.dataset.tel;
+              var d = new Date(), pad = function (n) { return String(n).padStart(2, '0'); };
+              form.elements.date.min = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+              var msg = {
+                nom: function (f) { return f.value.trim() ? '' : 'Indiquez votre nom.'; },
+                tel: function (f) { var v = f.value.replace(/[^0-9+]/g, ''); return !f.value.trim() ? 'Indiquez un numéro de téléphone.' : v.length < 8 ? 'Ce numéro paraît incomplet. Écrivez-le comme 04xx xx xx xx.' : ''; },
+                mail: function (f) { return f.value && !f.checkValidity() ? 'Cette adresse paraît incomplète. Écrivez-la comme nom@exemple.be.' : ''; },
+                date: function (f) { return !f.value ? 'Choisissez une date.' : f.value < f.min ? 'Cette date est passée. Choisissez à partir d’aujourd’hui.' : ''; },
+                personnes: function (f) { var n = Number(f.value); return !f.value ? 'Indiquez le nombre de personnes.' : n < 1 ? 'Indiquez au moins une personne.' : n > 15 ? 'Au-delà de 15 personnes, appelez le ' + tel + '.' : ''; }
+              };
+              function check(f) {
+                var fn = msg[f.name]; if (!fn) return true;
+                var m = fn(f), box = f.closest('.field'), help = box.querySelector('.field__help');
+                if (!help.dataset.hint) help.dataset.hint = help.textContent;
+                if (m) { f.setAttribute('aria-invalid', 'true'); help.textContent = m; box.dataset.state = 'error'; }
+                else { f.removeAttribute('aria-invalid'); help.textContent = help.dataset.hint; delete box.dataset.state; }
+                return !m;
+              }
+              var fields = Array.prototype.slice.call(form.elements).filter(function (f) { return msg[f.name]; });
+              fields.forEach(function (f) {
+                f.addEventListener('blur', function () { if (f.value || f.dataset.touched) { f.dataset.touched = '1'; check(f); } });
+                f.addEventListener('input', function () { if (f.dataset.touched) check(f); });
+              });
+              form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var first = null;
+                fields.forEach(function (f) { f.dataset.touched = '1'; if (!check(f) && !first) first = f; });
+                if (first) { status.textContent = 'Corrigez les champs signalés avant d’envoyer.'; status.dataset.state = 'error'; first.focus(); return; }
+                delete status.dataset.state;
+                status.textContent = 'Rien n’a été envoyé : ce formulaire n’est pas encore relié. Pour réserver maintenant, appelez le ' + tel + ' ou choisissez un créneau en ligne.';
+              });
+            })();
+          </script>
         </div>
       </div>
     </section>
