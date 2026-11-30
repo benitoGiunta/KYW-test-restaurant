@@ -21,7 +21,7 @@ export const nav = [
 
 export const metiers = [
   { titre: 'Rénovation complète', texte: 'Transformation d’immeubles, maisons et bureaux en logements modernes et performants.' },
-  { titre: 'Gros œuvre et structure', texte: 'Maçonnerie, démolition, renforcement et mise aux normes des bâtiments.' },
+  { titre: 'Gros œuvre et structure', texte: 'Travaux de structure et de gros œuvre des bâtiments.' },
   { titre: 'Finitions et aménagements', texte: 'Plafonnage, peinture, revêtements de sol, menuiseries et équipements sur mesure.' },
   { titre: 'Installations techniques', texte: 'Électricité, plomberie, chauffage et solutions énergétiques durables.' },
   { titre: 'Gestion de projet clé en main', texte: 'Coordination des travaux, respect des délais et accompagnement personnalisé.' },
