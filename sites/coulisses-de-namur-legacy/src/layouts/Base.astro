@@ -39,5 +39,38 @@ const ldJson = JSON.stringify({
     <KywFooter base={import.meta.env.BASE_URL} />
     <script is:inline>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
 document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+    <script>
+      const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Reveal : un seul, sans effet si le script ou IntersectionObserver manque
+      const cibles = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window && !calme) {
+        const vu = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); vu.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+        cibles.forEach((c) => vu.observe(c));
+        setTimeout(() => cibles.forEach((c) => c.classList.add('is-in')), 4000);
+      } else cibles.forEach((c) => c.classList.add('is-in'));
+
+      // Jour courant (heure de Bruxelles) : horaires et comptoir du hero
+      try {
+        const nom = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Brussels', weekday: 'short' }).format(new Date());
+        const i = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(nom);
+        document.querySelector<HTMLElement>(`.jour[data-jour="${i}"]`)?.setAttribute('aria-current', 'date');
+        const auj = document.querySelector<HTMLElement>('[data-auj]');
+        if (auj && i >= 0) {
+          if (i >= 1 && i <= 5) auj.textContent = 'Ouvert aujourd’hui';
+          else { auj.textContent = 'Fermé aujourd’hui, réouverture mardi'; auj.setAttribute('data-ferme', ''); }
+        }
+      } catch {}
+
+      // Carte : la pastille de la rubrique en cours
+      const pastilles = document.querySelectorAll<HTMLAnchorElement>('.index a[href^="#"]');
+      if (pastilles.length && 'IntersectionObserver' in window) {
+        const suivi = new IntersectionObserver((es) => es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          pastilles.forEach((a) => (a.getAttribute('href') === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+        }), { rootMargin: '-25% 0px -65% 0px' });
+        document.querySelectorAll('.carte-bloc[id]').forEach((s) => suivi.observe(s));
+      }
+    </script>
   </body>
 </html>
