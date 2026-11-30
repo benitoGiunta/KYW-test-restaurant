@@ -1,9 +1,17 @@
-# ETAT construction-1 : pizzeria-de-boninne, awwwards (30/11/2026)
-## Fait
-Brief, 3 concepts, Concept Card, système (DESIGN.md) ; scaffold Astro, engine verbatim (sans GL), polices Zodiak + Switzer ; `site.ts` et `carte.ts` (86 plats réels générés depuis donnees.json) ; pages `/`, `/carte/`, `/histoire/`, `/reservation/`, 404 en mise en page statique ; `scripts/q.sh build` passe (5 pages) ; mesures Playwright 1440, 1280, 1024, 390 : aucun débordement horizontal, h1 et CTA du hero dans le viewport, `.display` à gauche >= gutter, aucune requête en échec.
-## Reste (phases 2 et 3)
-Mouvement : arche qui s'ouvre et grandit, braise du pied qui palpite, transitions (curtain brique), `setupMotion` vide ; `data-split`/`data-reveal` posés seulement sur h1 et média du hero ; aperçu au curseur sur la carte ; `public/og.png` (og.mjs) ; QA navigateur, axe, audit, RAPPORT.md, points 42 à 63 de la checklist ; sitemap/robots à vérifier ; `pnpm index` et publication hors de cette phase.
-## Décisions et hypothèses
-Loader non, GL non. Pas de section équipe, d'avis ni d'e-mail (inconnus). Une seule photo (probable stock) recadrée en trois cadrages, créditée « illustrative ». « 12 ans » vient du site actuel : constante `ANNEES`. Prix de la carte sur place ; emporter et livraison (PDF non transcrits) non vérifiés. Facebook : seul réseau connu. Terrasse non mentionnée (à confirmer). Nom du restaurant masqué visuellement sous 30 rem dans l'en-tête (arche seule, nom en `aria-label`).
-## Pièges
-`scripts/q.sh` obligatoire même pour font.mjs ; un script Playwright maison sans argument de chemin a écrit dans `undefined/` (supprimé).
+# ETAT construction-2 : pizzeria-de-boninne, awwwards (30/11/2026)
+## Fait (phase 1)
+Brief, Concept Card « la bouche du four », système, 5 pages statiques, données réelles (86 plats), build. Détail : DESIGN.md.
+## Fait (phase 2)
+- Pilote `src/motion/four.ts` + `idle.ts` : l'arche du hero grandit au défilement (scale 1 à 1,1), la photo recule, lueur de braise (`.hero__heat`) qui vacille ; pointeur et temps en entrée ; flamme du pied qui respire ; règle des heures qui se remplit (`--fill`).
+- Transition « enfourner » (`setup.ts`) : porte en arche brique montante, 0,75 s / 0,8 s ; menu fermé avant.
+- Menu mobile plein écran (< 48 rem) : `Header.astro`, `motion/menu.ts`, mesuré (aria-expanded, focus piégé, Échap, retour du focus).
+- Reveals : h2 en `data-split`, statement, médias secondaires en clip ; 404 avec intro.
+- Hovers sous `(hover: hover)` + `:focus-visible` + `:active` ; `.link` s'épaissit ; pied KYW souligné au survol ; `::selection` braise ; favicon PNG 32 et apple-touch 180.
+- Build passe ; contrôles : aucune erreur console, scrollWidth 390 = 390, réduit sans texte caché ni Lenis, repos 0,44 % / 1,5 s.
+## Reste (phase 3)
+Shoot complet et report.json (points 35, 36, 39, 45 ; LCP), `public/og.png`, axe, audit, RAPPORT.md, points 42 à 63, `pnpm index`.
+## Pièges et hypothèses
+- LCP : h1 (`data-split data-intro`) et arche (`data-reveal="clip" data-intro`) sont cachés jusqu'à l'intro (décision phase 1, signature) ; si le LCP mesuré est mauvais, retirer `data-intro` du h1 d'abord.
+- ScrollTrigger `start: 0` n'est pas actif à scroll 0 et `onToggle` ne part pas pour un élément visible au chargement : `start: -1` + `onRefresh` (four.ts).
+- Repos : au-delà de ~0,5 % de pixels en 1,5 s, `settledMs` risque null ; amplitude de dérive réglée à 0,25 %.
+- Port 4417 occupé par un autre agent ; serveur propre sur 4433.
