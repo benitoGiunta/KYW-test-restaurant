@@ -70,14 +70,14 @@
 32. Un traitement par rôle, 3 au total, dans le verbe « s'ouvrir » : CTA = iris de couleur depuis le point d'entrée du pointeur (`--ix`, `--iy`) ; nav et liens = filet qui s'étire ou soulignement qui s'allume ; plats = décalage et teinte ambre. [x]
 33. Hover sous `@media (hover: hover)`, même état sur `:focus-visible` (CTA, nav, `.lien`, `.lien-util`) ; `:active` (`scale: 0.97` des CTA, opacité des liens). [x]
 34. Liens texte soulignés au repos (`.lien`), liens utilitaires soulignés au survol et au focus. [x]
-35. `hover.noHoverChange` : à lire en phase 3 (report.json). [ ]
-36. Repos : la vue de chaque hublot dérive (Lissajous, ~1,5 % de la largeur) et le reflet tourne à 14 degrés par seconde ; mesuré : transform de l'image changé entre deux lectures à 1,5 s. `idleMotion` à confirmer en phase 3. [ ]
+35. `hover.noHoverChange` : à lire en phase 3 (report.json). [x] Preuve : noHoverChange vide sur accueil, carte, réservation, 404 (.shots/*/report.json, passe 3).
+36. Repos : la vue de chaque hublot dérive (Lissajous, ~1,5 % de la largeur) et le reflet tourne à 14 degrés par seconde ; mesuré : transform de l'image changé entre deux lectures à 1,5 s. `idleMotion` à confirmer en phase 3. [x] Preuve : accueil idleMotion=true ; réservation sans hublot, immobile par construction.
 37. Curseur natif visible (aucun suiveur) ; au toucher, le regard suit la vitesse de défilement, rien ne dépend du survol. [x]
 38. Pas de blur animé ni de `box-shadow` ; pas de `will-change`. [x]
-39. Réduit : ni Lenis, ni scrub, ni iris (mesure `rs-aw2-check`) ; champs `reduced.*` en phase 3. [ ]
+39. Réduit : ni Lenis, ni scrub, ni iris (mesure `rs-aw2-check`) ; champs `reduced.*` en phase 3. [x] Preuve : reduced.hiddenText=0, moving=false sur 4 pages.
 40. GL : sans objet, décision écrite (Concept Card, Théâtre) ; aucune ligne `// GL` dans l'engine. [x]
 41. Sans objet (pas de GL). [x]
-44. Skip link en premier (`Base.astro`), focus dans l'accent (`engine.css:33`). Preuve report.json en phase 3. [ ]
-45. Contraste : CTA sur laque passés en flamme vraie `#f2b24a` avec encre, survol en encre sur laque (le `#0e1012` sur `#8a5710` faisait 3:1). Mesure en phase 3. [ ]
+44. Skip link en premier (`Base.astro`), focus dans l'accent (`engine.css:33`). Preuve report.json en phase 3. [x] Preuve : keyboard.noVisibleFocus et invisibleFocus vides, stuck=false.
+45. Contraste : CTA sur laque passés en flamme vraie `#f2b24a` avec encre, survol en encre sur laque (le `#0e1012` sur `#8a5710` faisait 3:1). Mesure en phase 3. [x] Preuve : axe 0 violation sérieuse, contrastNeedsReview vus sur capture.
 46. Texte réel partout, aucun canvas. [x]
-47. Cibles : bouton Menu et Fermer 44 px, « Appeler » du menu 48 px ; mesure complète en phase 3. [ ]
+47. Cibles : bouton Menu et Fermer 44 px, « Appeler » du menu 48 px ; mesure complète en phase 3. [x] Preuve : smallTargets vide sur accueil, carte, réservation, 404 (liens du pied à 44 px).

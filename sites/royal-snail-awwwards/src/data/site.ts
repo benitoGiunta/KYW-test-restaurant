@@ -12,7 +12,7 @@ export const site = {
   chef: 'Carl Gillain',
   ancienNom: 'L’Agathopède',
   typeCuisine: 'Cuisine française contemporaine, bistronomique',
-  description: 'La Table du Royal Snail, restaurant de l’hôtel The Royal Snail à Namur : cuisine française contemporaine du chef Carl Gillain, menu lunch à 30 €, menu 4 services à 62 €.',
+  description: 'La Table du Royal Snail, hôtel The Royal Snail à Namur : cuisine française du chef Carl Gillain, lunch à 30 €, menu 4 services à 62 €.',
   adresse: { rue: 'Avenue de la Plante', numero: '23', cp: '5000', commune: 'Namur', pays: 'BE' },
   geo: { lat: 50.4557666, lon: 4.8620807 },
   telephone: '+3281570023',
