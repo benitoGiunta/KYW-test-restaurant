@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import Houle from '../components/Houle.astro';
+import { site, photoDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const table = photoDe('/photos/table-dressee-terrasse.webp');
+const spritz = photoDe('/photos/spritz-terrasse.webp');
+const [menu, reveillon] = site.menus;
+---
+<Base title="La carte" description={`La carte de ${site.nom} à Namur : menu 3 services à 48 €, carte de saison et menu du réveillon du 31 décembre 2026 à 68 € par personne.`}>
+  <section class="hero hero--texte" aria-labelledby="t-carte">
+    <div class="wrap hero__bas">
+      <span class="eyebrow mono" data-reveal="fade" data-intro>La carte</span>
+      <h1 id="t-carte" style="font-size: var(--t-xl)" data-split="words" data-intro>Une cuisine de saison, sincère et authentique</h1>
+      <p class="lead" style="margin-top: calc(var(--u) * 3)">Des saveurs traditionnelles avec une touche de modernité, et des produits que le chef s'attache à ne pas dénaturer.</p>
+    </div>
+  </section>
+
+  <section class="sec sec--eau" aria-label="Formules">
+    <Houle fill="eau" />
+    <div class="wrap">
+      <div class="menus">
+        <article class="menu" data-reveal="up">
+          <p class="mono muted">menu</p>
+          <h2 style="font-size: var(--t-m); font-weight: 500">{menu.nom}</h2>
+          <p class="menu__prix">{menu.prix}</p>
+          <p class="muted">{menu.description}</p>
+        </article>
+        <article class="menu" data-reveal="up" data-delay="0.08">
+          <p class="mono muted">31 décembre 2026</p>
+          <h2 style="font-size: var(--t-m); font-weight: 500">{reveillon.nom}</h2>
+          <p class="menu__prix">{reveillon.prix}</p>
+          <p class="muted">{reveillon.description}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--ciel sec--fin" aria-label="Carte détaillée">
+    <Houle fill="ciel" />
+    <div class="wrap grid12">
+      <div class="col-large">
+        <p class="muted" style="margin-bottom: calc(var(--u) * 4)">Carte du moment, qui change avec la saison. Les prix s'entendent TTC ; le menu est servi à l'ensemble de la table à partir de 6 couverts.</p>
+        {site.carte.map((cat) => (
+          <div class="carte-cat">
+            <div class="carte-cat__tete">
+              <h2 data-split="words">{cat.categorie}</h2>
+            </div>
+            <ol class="index" data-reveal="up">
+              {cat.plats.map((p, i) => (
+                <li>
+                  <span class="index__num mono">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="index__nom">{p.nom}{p.description ? <span class="index__desc">{p.description}</span> : null}</span>
+                  <span class="index__prix"></span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+        <div class="paire" style="margin-top: calc(var(--u) * 8)">
+          <figure class="media" data-reveal="clip" data-cursor="Voir">
+            <img src={asset(table.src)} alt={table.alt} width={table.largeur} height={table.hauteur} loading="lazy" decoding="async" />
+            <figcaption class="mono">Une table dressée sur la terrasse</figcaption>
+          </figure>
+          <figure class="media" data-reveal="clip" data-cursor="Voir">
+            <img src={asset(spritz.src)} alt={spritz.alt} width={spritz.largeur} height={spritz.hauteur} loading="lazy" decoding="async" />
+          </figure>
+        </div>
+        <div class="actions">
+          <a class="btn btn--plein" href={u('/reservation/')}>Réserver une table</a>
+          <a class="btn" href={u('/groupes/')}>Le traiteur des fêtes</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

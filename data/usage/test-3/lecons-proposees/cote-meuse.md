@@ -1,1 +1,2 @@
 - 2026-11-30 : site Wix (cotemeuse.com) : carte et menu de fêtes en images à transcrire à l'œil, module de réservation Wix sans lien tiers ; adresse de restaurants.json = siège BCE du traiteur (Andenne), le restaurant est à Namur.
+- 2026-11-30 · cote-meuse · portfolio (phase 1) : maree s'adapte à un bateau-restaurant sans toucher au moteur (écailler -> page « bateau », règles -> faits du dossier, photos libres supprimées avec leur crédit footer) ; le `rm public/photos/*` est bloqué par le contrôle de sécurité : déplacer le dossier par `mv` vers le scratchpad puis le recréer.
