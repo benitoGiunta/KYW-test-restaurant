@@ -1,0 +1,26 @@
+---
+import carte from '../data/carte.json';
+import { euro } from '../data/site';
+const tous = carte.flatMap((c) => c.plats.map((p) => ({ ...p, cat: c.categorie })));
+const trouver = (re: RegExp) => tous.filter((p) => re.test(p.nom));
+const items = [
+  { titre: 'Canard laqué pékinois', plats: trouver(/pékinois/i) },
+  { titre: 'Bœuf sauté sauce teppan', plats: trouver(/teppan/i) },
+  { titre: 'Spécialités à la vapeur', plats: tous.filter((p) => p.cat === 'Spécialités à la vapeur').slice(0, 1), sans: true },
+  { titre: 'Plats thaïs', plats: trouver(/\(Thaï\)/i).slice(0, 1), sans: true },
+];
+---
+<section class="section" id="specialites" aria-labelledby="t-spec">
+  <div class="container">
+    <h2 id="t-spec">Les plats à retenir</h2>
+    <ul class="rows">
+      {items.map((s) => (
+        <li class="row row--spec">
+          <h3>{s.titre}</h3>
+          <p class="muted">{s.plats.length && !s.sans ? s.plats.map((p) => `n° ${p.n}, ${euro(p.prix)}`).join(' ; ') : 'Voir la carte'}</p>
+          <a class="lien" href="#carte">La carte</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

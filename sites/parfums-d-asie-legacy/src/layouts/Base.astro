@@ -1,0 +1,55 @@
+---
+import Nav from '../components/Nav.astro';
+import Pied from '../components/Pied.astro';
+import KywFooter from '@kyw/footer';
+import { resto, horaires } from '../data/site';
+interface Props { title: string; description: string; page?: string }
+const { title, description, page = 'accueil' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const ogImage = new URL(`${base}og.jpg`, Astro.site).href;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const jours = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const ldJson = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.nom, image: ogImage, telephone: '+3281738822', email: resto.email,
+  address: { '@type': 'PostalAddress', streetAddress: 'Rue Patenier 11', postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: resto.geo.lat, longitude: resto.geo.lon }, servesCuisine: ['Chinoise', 'Thaïlandaise'], acceptsReservations: true, sameAs: [resto.facebook],
+  openingHoursSpecification: horaires.flatMap((j) => [j.midi && { '@type': 'OpeningHoursSpecification', dayOfWeek: jours[j.n], opens: '11:30', closes: '14:30' }, { '@type': 'OpeningHoursSpecification', dayOfWeek: jours[j.n], opens: '17:30', closes: '23:00' }].filter(Boolean)),
+});
+const ff = (fam: string, w: number, f: string) => `@font-face{font-family:"${fam}";font-weight:${w};font-style:normal;font-display:swap;src:url(${base}fonts/${f}.woff2) format("woff2")}`;
+const fontCss = [ff('Sofia Sans Extra Condensed', 200, 'sofia-200'), ff('Sofia Sans Extra Condensed', 400, 'sofia-400'), ff('Barlow', 300, 'barlow-300'), ff('Barlow', 400, 'barlow-400'),
+  '@font-face{font-family:"Sofia repli";src:local("Arial Narrow"),local("Arial");size-adjust:70%;ascent-override:129%;descent-override:43%;line-gap-override:0%}',
+  '@font-face{font-family:"Barlow repli";src:local("Arial");size-adjust:96%;ascent-override:104%;descent-override:21%;line-gap-override:0%}'].join('');
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1b1613" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <link rel="preload" href={`${base}fonts/sofia-200.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/barlow-400.woff2`} as="font" type="font/woff2" crossorigin />
+    <style set:html={fontCss}></style>
+    {page !== '404' && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" /><meta property="og:locale" content="fr_BE" />
+    <meta property="og:site_name" content={resto.nom} /><meta property="og:title" content={title} />
+    <meta property="og:description" content={description} /><meta property="og:image" content={ogImage} />
+    <script type="application/ld+json" set:html={ldJson} />
+    <style is:global>
+      @import "../styles/page.css";
+    </style>
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <Nav />
+    <main id="contenu" tabindex="-1"><slot /></main>
+    <Pied />
+    <script is:inline>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </body>
+</html>

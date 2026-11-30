@@ -1,0 +1,47 @@
+---
+import { menus, lunch, euro } from '../data/site';
+---
+<section class="section" id="menus" aria-labelledby="t-menus">
+  <div class="container">
+    <h2 id="t-menus">Midi et menus</h2>
+    <div class="switcher" data-switcher>
+      <div class="switcher__tabs" role="tablist" aria-label="Formules">
+        <button class="tab" role="tab" id="tab-midi" aria-controls="panel-midi" aria-selected="true" type="button">Le midi</button>
+        <button class="tab" role="tab" id="tab-menus" aria-controls="panel-menus" aria-selected="false" tabindex="-1" type="button">Les menus</button>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-midi" aria-labelledby="tab-midi">
+        <div class="lunch">
+          <p class="figure lunch__prix">{euro(lunch.sur)}</p>
+          <div>
+            <h3>Lunch sur place</h3>
+            <p>Du lundi au vendredi, midi seulement, sauf jours fériés. Un plat au choix parmi quinze de la carte (n° {lunch.plats}).</p>
+            <p class="muted">À emporter : {euro(lunch.emporter)}.</p>
+          </div>
+        </div>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-menus" aria-labelledby="tab-menus" data-second>
+        <ul class="rows">
+          {menus.map((m) => (
+            <li class="row row--menu">
+              <h3>{m.nom}</h3>
+              <div class="row__corps">{m.lignes.map((l) => <p>{l}</p>)}</div>
+              <p class="row__prix num">{euro(m.prix)}<span class="muted">{m.par}</span></p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-switcher]'); if (!root) return;
+    var tabs = [].slice.call(root.querySelectorAll('[role=tab]')), panels = [].slice.call(root.querySelectorAll('[role=tabpanel]'));
+    function show(i) { tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; }); panels.forEach(function (p, k) { p.hidden = k !== i; }); }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { show(i); });
+      t.addEventListener('keydown', function (e) { var n = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length : -1; if (n > -1) { show(n); tabs[n].focus(); e.preventDefault(); } });
+    });
+    show(0);
+  })();
+</script>

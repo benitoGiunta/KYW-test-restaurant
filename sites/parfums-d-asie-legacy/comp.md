@@ -1,0 +1,3 @@
+# Comp · Parfums d'Asie
+Chemins : `.hallmark/comps/c1.html` (+ `c1.png`), `c2.html` (+ `c2.png`). Axe : type-led à gauche et photo tenue aux colonnes (c1) contre photo plein cadre sous scrim (c2). **Choix : c1.** Raison : la photo de 1920 px est de qualité moyenne (JPEG 2017) ; tenue en colonne portrait elle reste nette et le titre garde toute sa masse, alors que c2 impose du texte sur la zone la plus claire de la vitrine.
+Inventaire des médiums : titre, lead, boutons = `code` ; photo de salle = `raster` (source client) ; les plats = `neither` (aucune photo de plat, région non soutenue, coupée).
