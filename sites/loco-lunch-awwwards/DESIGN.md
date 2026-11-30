@@ -57,3 +57,38 @@ Du héros au pied : mosaïque (accueil), mur des 15 carreaux, paliers colorés d
 17. Hero en 3 s : nom, offre, horaire, téléphone au-dessus de la flottaison (mesure ci-dessous).
 18. Mobile 390 recomposé : `site.css` media 720/860 ; mesures : h1 [16,96,358,79], mosaïque [16,392,358,358], scrollWidth 390 (journal `.logs/loco-mesure.log`).
 Mesure hero (x, y, l, h) : 1440 h1 [33,181,788,255] mosaïque [854,121,554,554] ; 1280 h1 [30,147,699,228] ; 1024 h1 [26,111,556,185] ; aucun `.display` sous le gutter, aucun débordement horizontal (1440 et 390, 4 pages).
+
+## Mouvement réalisé (phase 2)
+- Module pilote `src/motion/carreaux.ts` : une variable, la bascule (vitesse de défilement lissée) + pointeur décalé (`src/motion/idle.ts`, `startIdle()`), distribuée à la mosaïque du héros (penche vers le pointeur, ±10°), au mur des 15 carreaux (vacille avec la vitesse après sa cascade d'entrée) et à la mosaïque de la 404.
+- Signature : la mosaïque 2 x 2 entre carreau par carreau (`rotationY` -90 à 0, stagger 0,12 s, `ease.out`), puis au repos deux carreaux échangent leur place en se retournant sur la tranche toutes les 2,2 s (pause hors écran). Le mur des 15 recettes se retourne en cascade (`rotationX`, stagger grille 0,05 s) à son entrée. 404 : le carreau manquant (pointillés) change de place de la même façon.
+- Transition « carreaux » (`setup.ts`) : huit carreaux de l'identité (4 x 2, 2 x 4 au téléphone) se retournent pour couvrir (0,77 s) puis découvrir (0,84 s). Pas de loader (Concept Card).
+- Repos : décidé et actif (échange de carreaux). Mouvement réduit : rien n'est lancé, mosaïque et mur peints à plat, transition en fondu 0,2 s de l'engine.
+
+## Sur-utilisation de la skill (phase 2)
+19. [x] Menu mobile : `motion/menu.ts` (`aria-expanded`, dialog plein écran, focus piégé Tab/Maj+Tab, Échap, focus rendu) ; mesure 390 : ouvert `true` focus « Fermer », Échap `false` focus `menu-bouton`.
+20. [x] Engine copié tel quel, `engine/astro.ts`, `transition:persist="curtain"` (`Base.astro:67`), `transition:animate="none"` sur `<html>` (`Base.astro:37`) ; `#gl` et `#cursor` sans objet (pas de GL, pas de follower).
+21. [x] Une horloge : grep `addEventListener('scroll')` et `requestAnimationFrame` hors engine = 0 ; tout par `gsap.ticker` (`carreaux.ts`, `idle.ts`).
+22. [x] Code de page dans `onPage()` avec nettoyage (`carreaux.ts:97`, `menu.ts`).
+23. [x] Aucune CSS `transform` sur élément GSAP : faces `[data-face]`, `li` du mur, `.curtain__tuile`, conteneurs de mosaïque n'ont aucun transform CSS ; les survols de `.carreau`/`.btn` passent par `translate`/`rotate` sur des éléments que GSAP ne touche pas.
+24. [x] Module pilote avec `startIdle` et pointeur (`carreaux.ts:49`, `:89`).
+25. [x] Loader décidé : non (Concept Card), aucun `#loader` ni `role="status"`.
+26. [x] Transition du concept ≤ 1 s par sens : 0,77 s / 0,84 s (`setup.ts`), mesurée 1675 ms aller-retour avec chargement.
+27. [x] Intro `data-intro` + `data-split="lines"` sur chaque h1 (5 pages), mosaïque jouée dans `intro` ; capture 1440 à 2,5 s : h1 et mosaïque complets.
+28. [x] Épinglages : aucun (sans objet).
+29. [x] Repli statique : en réduit, mosaïque 2 x 2 et mur 5 x 3 à plat, aplats dessinés ; mesure `hidden=0`, `transform: none` sur le mur.
+30. [x] Copies décoratives : rideau `aria-hidden`, mosaïque `aria-hidden="true"` (images décoratives), aucun titre dupliqué.
+31. [x] Une famille d'easing (`ease.out|soft|inOut` + `power3.in` pour la tranche), durées du tableau Timing, stagger 0,05 à 0,12 s (mosaïque 4 éléments ; 404 plafonné à 0,9 s / 16).
+32. [x] Trois traitements : carreau qui se soulève avec ombre dure (CTA et carreaux du mur), soulignement qui s'épaissit ou se remplit (liens, nav), glissement du titre de recette (carte, non lien).
+33. [x] Hover sous `@media (hover: hover)` (`site.css:165`), même état sur `:focus-visible` (`site.css:175-180`), `:active` présent, aucune durée requise (visible en réduit).
+34. [x] Liens texte `.lien` soulignés au repos.
+35. [ ] `hover.noHoverChange` : à prouver par `report.json` (phase 3) ; lien du pied KYW souligné au survol et au focus.
+36. [~] `idleMotion` : échange de carreaux toutes les 2,2 s (contrôle Playwright : ordre des tuiles changé en 4,6 s) ; `report.json` en phase 3.
+37. [x] Curseur natif visible, pas de follower ; rien ne dépend du survol au toucher.
+38. [x] Pas de blur animé, pas de `box-shadow` au scroll (ombres uniquement au survol/focus), pas de `will-change` permanent.
+39. [x] Réduit : pas de classe `motion`, pas de Lenis (`lenis=false`), pas de scrub, pas de loader, `hidden=0`.
+40. [x] GL sans objet, décision écrite (Concept Card), lignes `// GL` supprimées de l'engine.
+41. [x] Sans objet (pas de GL).
+44. [x] Skip link en premier (`Base.astro`), anneau de focus accent partout (`engine.css:33`), carreaux avec anneau intérieur.
+45. [ ] Contraste AA : à mesurer en phase 3.
+46. [x] Texte réel partout (SplitText garde le texte, aucun canvas).
+47. [x] Cibles : `.btn` `min-height: 44px` (« Commander », « Appeler ») ; carreaux ≥ 70 px au téléphone.

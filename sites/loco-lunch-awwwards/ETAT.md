@@ -1,23 +1,26 @@
-# ETAT : loco-lunch awwwards, phase 1 (construction-1)
+# ETAT : loco-lunch awwwards, phase 2 (construction-2) terminée
 
-## Fait
-- DESIGN.md (brief, 3 concepts, Concept Card « Carreaux fous », système, checklist 1 à 18).
-- Scaffold Astro 5, engine copié de bayti-awwwards (sans GL), `engine.css`, `url.ts`, `menu.ts`, `Photo.astro`, tokens, `site.css`.
-- `src/data/site.ts` (coordonnées, horaires, 15 recettes sur 3 paliers, business, valeurs, équipe), `lib/photos.ts` (12 photos + 4 tuiles).
-- Pages : `/`, `/carte/`, `/histoire/`, `/reservation/` (Commander), 404. Header, menu mobile, pied, favicon SVG, apple-touch, OG provisoire.
-- Build OK (`pnpm build:site sites/loco-lunch-awwwards` -> `dist/loco-lunch/awwwards/`), pas de débordement horizontal.
+## Fait (phase 1)
+- DESIGN.md, scaffold Astro 5, engine (sans GL), pages `/`, `/carte/`, `/histoire/`, `/reservation/` (Commander), 404, données, photos.
 
-## Reste (phases 2 et 3)
-- Phase 2 : signature (flip des 4 tuiles du héros + mur de 15 carreaux au scroll), idle de la mosaïque, reveals `data-split` / `data-reveal` (les attributs `data-split` du h1 et des titres sont posés mais rien n'est joué sans `data-intro`), transition de page « carreaux », survols finalisés, `.curtain__nom` à affiner.
-- Phase 3 : QA navigateur (captures desktop/mobile/reduced motion), audit axe, LCP, OG composée avec la vraie police (`og.mjs`), JSON-LD à valider, RAPPORT.md, checklist 42 à 63, revue des photos lazy (captures de page entière montrent des cadres vides tant que le défilement n'a pas eu lieu).
-- Aucune photo de plat fini : les photos de cuisine illustrent le travail ; photos libres via `photos.mjs` possibles si la revue l'exige (créditées, marquées).
+## Fait (phase 2)
+- `src/motion/idle.ts` (entrée de repos), `src/motion/carreaux.ts` (module pilote « bascule » : mosaïque du héros et de la 404, mur des 15 carreaux), `src/motion/setup.ts` (transition « carreaux » 8 tuiles).
+- Rideau : `.curtain__grille` de 8 carreaux dans `Base.astro` (remplace `.curtain__panel`).
+- Reveals : `data-split="lines" data-intro` sur les 5 h1, `data-split` sur les h2, `data-reveal="clip"` sur les photos de paire, `data-reveal="up"` sur la lede du mur.
+- Survols par rôle sous `(hover: hover)` + `:focus-visible` + `:active` (fin de `site.css`) ; lien du pied KYW souligné.
+- 404 : plus de carreau rose (confondu avec le trou), trou en pointillés qui change de place.
+- Contrôle Playwright (script de scratchpad) : 0 erreur console ou requête, h1 visibles sur 5 pages après intro, échange de carreaux au repos constaté, mur à plat après la cascade, transition carte 1675 ms, scrollWidth 1440 et 390 sur 5 pages, menu mobile (ouverture, Échap, retour du focus), réduit : `hidden=0`, ni Lenis ni transform.
+- Build OK (`scripts/q.sh aww2-build pnpm build:site sites/loco-lunch-awwwards`).
+
+## Reste (phase 3)
+- Shoot complet (agent captures), `report.json` : `idleMotion`, `settledMs` non null (échange toutes les 2,2 s, fenêtre calme 1,7 s), `noHoverChange`, contraste, cibles, LCP (h1 et mosaïque animés à l'intro : vérifier que le LCP reste bas ; repli possible : retirer `data-intro` du h1).
+- OG composée avec la vraie police, JSON-LD, RAPPORT.md, checklist 42 à 63, points 35, 36, 45.
 
 ## Décisions
-- Pas de loader, pas de GL (voir Concept Card). Page « Commander » à l'URL /reservation/ (comptoir à emporter, pas de table).
-- Aucun avis ni note (Restaurant Guru/Nonoresto tiers, non confirmés). Horaires du site client (Petit Futé dit 14 h 30 : non retenu).
-- Texte « Les classiques / Les arrangés / Les fous » : noms de paliers inventés par l'agence (libellés, pas des faits) ; à signaler.
-- « Aucune n'est sage » : ton éditorial tiré de la valeur « folie » du client.
-- Antoine et Clément cités sans lien avec les visages des photos (légendes neutres).
+- Pas de loader, pas de GL, pas de follower de curseur. Mosaïque du héros `aria-hidden` (art d'identité, images décoratives) pour que l'échange de place ne réordonne pas des textes alternatifs.
+- Repos actif : échange de deux carreaux toutes les 2,2 s, seulement si la mosaïque est à l'écran.
+
 ## Pièges
-- `scrollWidth` > viewport venait du pied en `font-size` 37vw (4 lettres) : plafonner à 30vw.
-- Display Clash : `letter-spacing` < -0.035em fait coller les mots, ajouter `word-spacing`.
+- `scrollWidth` > viewport venait du pied en `font-size` 37vw : plafonné à 30vw.
+- Display Clash : `letter-spacing` < -0.035em colle les mots, ajouter `word-spacing`.
+- Survols en `translate`/`rotate` (propriétés individuelles), jamais `transform`, pour ne pas croiser GSAP.
