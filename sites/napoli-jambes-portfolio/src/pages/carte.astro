@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import Bento from '../components/Bento.astro';
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const slug = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const tons: ('rouge' | 'jaune' | 'vert')[][] = [['rouge', 'jaune', 'vert'], ['vert', 'rouge', 'jaune'], ['jaune', 'vert', 'rouge']];
+---
+<Base title="La carte" description={`La carte de la ${site.nom} à ${site.adresse.commune} : pizzas 30 et 50 cm, pizzas spéciales, pâtes, pains, salades, desserts maison et boissons.`} fin="rouge">
+  <Affiche tone="jaune" plein label="titre">
+    <div class="wrap">
+      <h1 id="titre" class="display display--mega affiche__titre" data-split="chars" data-intro>La carte</h1>
+      <p class="lead">{site.carte.reduce((n, c) => n + c.plats.length, 0)} références, prix affichés. Pizzas en 30 cm pour soi, en 50 cm à partager.</p>
+      <nav class="actions" aria-label="Catégories de la carte" data-reveal="up" data-intro data-delay="0.4">
+        {site.carte.map((c) => <a class="btn" href={`#${slug(c.categorie)}`}>{c.categorie}</a>)}
+      </nav>
+    </div>
+  </Affiche>
+
+  <Affiche tone="creme" prev="jaune" label="plats-titre">
+    <div class="wrap stack" style="--u: calc(var(--gutter) * 2)">
+      <h2 id="plats-titre" class="sr-only">Les plats</h2>
+      {site.carte.map((c, i) => (
+        <section id={slug(c.categorie)} aria-labelledby={`h-${slug(c.categorie)}`}>
+          <h3 id={`h-${slug(c.categorie)}`} class="display display--xl affiche__chapeau" data-split="words">{c.categorie}</h3>
+          {c.categorie.includes('spéciales')
+            ? <Bento plats={c.plats} tones={tons[i % tons.length]} />
+            : (
+              <ul class="carteliste" role="list">
+                {c.plats.map((p) => (
+                  <li>
+                    <span class="carteliste__nom">{p.nom}{p.description && <small>{p.description}</small>}</span>
+                    <span class="carteliste__prix">{p.prix}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+        </section>
+      ))}
+    </div>
+  </Affiche>
+
+  <Affiche tone="rouge" prev="creme" label="cmd-titre">
+    <div class="wrap">
+      <h2 id="cmd-titre" class="display display--mega affiche__titre" data-split="chars">On vous livre ?</h2>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/commander/')}>Commander</a>
+        <a class="btn" href={telHref()}>{site.telephone}</a>
+      </div>
+    </div>
+  </Affiche>
+</Base>
