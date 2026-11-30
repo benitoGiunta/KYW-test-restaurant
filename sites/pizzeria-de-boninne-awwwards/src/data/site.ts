@@ -37,7 +37,6 @@ export const valeurs = ['Four à bois traditionnel', 'Ingrédients frais', 'Rece
 export const photos = {
   four: {
     alt: 'Pizza cuite au feu de bois posée sur une planche, devant la bouche du four où brûle le feu',
-    credit: 'Photo illustrative, origine à confirmer',
   },
 };
 
