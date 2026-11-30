@@ -34,7 +34,7 @@
   `ground` #120f0d (salle) ; `ink` #ece3d0 ; `muted` #a99f8d ; `line` #3a322b ; `accent` #d4ab52 (or) ; `curtain` #5a1621 (bordeaux, niveau étage et rideau de transition). Niveau « air » (terrasse, carte) : ground #f1f0ec, ink #17120f, muted #5b534a, accent #7a1d2b. Les niveaux repeignent les rôles par `[data-niveau]`, tout le texte suit.
 - **Typo** : Bodoni Moda (Google, 400 à 700, une seule police variable) pour l'affichage : lettrage d'enseigne parisienne ; General Sans (Fontshare, 400 et 600) pour le texte et l'interface. Échelle fluide `--t-mega` 3,4 à 11 rem ; `--t-xl` ; `--t-l` ; `--t-m` ; `--t-body` 16 à 17 px ; `--t-s` 14 px ; `--t-xs` 13 px. Display : interlettrage -0,04em (mega), -0,032em (xl), -0,022em (l), interligne 0,88 à 1 ; `text-wrap: balance`.
 - **Grille** : 12 colonnes, gouttière fluide 16 à 40 px ; lignes fortes : bord gauche (gouttière), colonne 8 (corps des niveaux), colonne 6 (listes de la carte) ; humeurs d'espacement : serré, normal, aéré, entracte. Rayon : 0 (angles droits, cadre doré à 1 px).
-- **Mouvement (planifié, phase 2)** : easing `ease.inOut` et `ease.out` de l'engine ; transition de page = rideau bordeaux qui monte (0,8 s) puis s'efface vers le haut (0,9 s). Hovers : CTA = remplissage qui monte comme une dorure (.btn::before) ; nav = filet doré qui s'étend ; lignes de carte = glissement de 0,5 rem et passage à l'or. Repos : le repère de niveau respire (translation de 2 px sur l'horloge GSAP, désactivé en mouvement réduit).
+- **Mouvement (phase 2, livré)** : une famille d'easing (`ease.inOut` pour ce qui se hisse : rideau, chariot, menu ; `ease.out` pour les entrées ; survols en `cubic-bezier(0.16, 1, 0.3, 1)` 0,3 à 0,6 s). Pilote unique `src/motion/coupe.ts` : le niveau sous la ligne de lecture (38 % de la hauteur) est distribué au repère fixe (chariot hissé d'un palier à l'autre, 0,9 s, nom du niveau, couleurs du niveau) et à l'en-tête (repeint par `data-niveau`, transition 0,6 s ; au téléphone il nomme le niveau). Transition : rideau bordeaux hissé depuis le bas (0,8 s) puis qui poursuit vers le haut (0,9 s). Intro : h1 `data-split="lines" data-intro`, cadre du hero `data-reveal="clip"` ; titres de section en `data-split="lines"`, textes de niveau en `data-reveal="up"`. Calendrier : les mois de saison se remplissent ligne après ligne (`motion/pages.ts`, stagger 50 ms). Survols : trois traitements (dorure qui monte, filet doré qui s'étend, ligne hissée). Repos : le câble du monte-plats défile à 5 px/s (plus vite au défilement) et le symbole de niveau suit la hauteur du pointeur (± 5 px) ; immobile en mouvement réduit. Loader : aucun (décision phase 1). GL : aucun.
 - **Plan de composition** :
   - Accueil : poster (titre + table en cadre doré + index des trois niveaux) / coupe : étage (photo large + texte, bordeaux) / salle (texte + photo, noir) / terrasse (titre, texte, panoramique, clair) / index de la carte avec photos décalées / calendrier (données) / bandeau téléphone (bordeaux) / pied-enseigne.
   - Carte : titre + rubriques / listes à titre collant et photo (clair).
@@ -48,7 +48,7 @@
 2. Aucun exemple travaillé (pas de braise, pavage, mise en place, cadre de viewport, solde, phrase unique) : vérifié par relecture de concepts.md.
 3. Concept Card au format exact, verbe « hisser » : § Concept Card.
 4. Concept au pied (adresse en enseigne, `Footer.astro`), à la carte (rubriques = niveau « air »), à la réservation, à la 404 (« Un palier sans porte », `404.astro`).
-5. Moment signature : repère de niveau repeignant le fond au défilement (phase 2).
+5. Moment signature : repère de niveau fixe (symbole de niveau d'architecte sur un rail à trois paliers) hissé au défilement, en-tête repeint par le niveau traversé : `src/motion/coupe.ts`, `Base.astro:80`, `site.css` § Repère. Mesuré (1440×900) : haut `salle` y 88, `#etage` y 0, `#salle` y 88, `#terrasse` `air` y 176, en-tête `data-niveau` identique.
 6. Palette 6 rôles : `src/styles/tokens.css:31-40` ; références nommées ci-dessus.
 7. Défauts évités : pas de crème + terracotta (noir/or/bordeaux), pas d'acide sur noir, pas de dégradé violet, pas de verre dépoli, pas d'eyebrow sur chaque titre (étiquettes seulement sur les cotes), pas de 01/02/03 ; Bodoni Moda justifié par le lettrage d'enseigne parisienne (pas de Playfair, Fraunces, Inter).
 8. Test de généricité : § Système.
@@ -62,3 +62,30 @@
 16. Famille de section : poster, paire asymétrique, index, données, média plein cadre, pied, au plus une fois par page.
 17. Hero en 3 s : mesures 1440×900 : h1 [33,122,938,422], CTA [33,580,244,637], média [971,122,1407,637] ; 1280×720 CTA bas = 596 ; 1024×768 = 547 ; 390×844 CTA bas = 341.
 18. Mobile 390 recomposé : `site.css` bloc `max-width: 56rem`, aucun débordement (scrollWidth = 390 sur les 4 pages).
+19. [x] Menu mobile accessible : `src/motion/menu.ts` (bouton « Menu » `aria-expanded`, panneau fixe plein écran 390×844 hissé par `clip-path`, Tab bouclé sur bouton + 3 liens, Échap ferme et rend le focus au bouton, fermeture au clic avant le rideau) ; test Playwright 390 : ouvert `[0,0,390,844]`, focus « La carte », après 4 Tab retour à « La carte », Échap : `aria-expanded=false`, focus `top__menu`.
+20. [x] Engine verbatim (copié de chez-guillaume), `src/engine/astro.ts` ; `transition:persist` sur `#curtain` et `#repere` (`Base.astro:79-80`), pas de `#gl` ni de `#cursor` (aucun suiveur, décision) ; `transition:animate="none"` sur `<html>` (`Base.astro:42`).
+21. [x] Une horloge : `grep addEventListener('scroll')|requestAnimationFrame` dans `src/motion`, `src/components`, `src/pages` : aucun résultat ; repos et câble sur `gsap.ticker` (`coupe.ts:66`, `idle.ts:15`).
+22. [x] Code de page dans `onPage()` avec nettoyage : `coupe.ts` (liste des sections), `menu.ts` (écouteurs retirés), `pages.ts` (IntersectionObserver déconnecté, tweens dans le gsap.context).
+23. [x] Aucune CSS `transform` sur élément GSAP : `.btn::before` et `.lien-nav--cta::before` passés en `translate` (non GSAP), chariot et symbole sans transform CSS, cases du calendrier sans transform CSS ; seul `transform` restant : `.plan::before/::after` (pseudo-éléments statiques).
+24. [x] Module pilote `src/motion/coupe.ts` avec entrée de repos `startIdle()` (`idle.ts`) et influence du pointeur (`idle.y * 10` px sur le symbole).
+25. [x] Loader décidé : aucun (Concept Card, Théâtre) ; pas de `role="status"`.
+26. [x] Transition du concept : rideau bordeaux hissé, 0,8 s + 0,9 s (`setup.ts`) ; clic « La carte » mesuré à environ 0,9 s avant la page lisible.
+27. [x] Intro `data-intro` : h1 en lignes + cadre du hero en clip ; titre et photo du hero peints sous le rideau (pas de loader).
+28. [x] Épinglages : aucun pin ni scrub (le repère suit un état discret, animé par quickTo) ; `.cat__tete` en `position: sticky` CSS seulement.
+29. [x] Repli statique dessiné : sans JS, nav en ligne et repère masqué ; en réduit, trois bandes de ton, repère posé sans animation (`gsap.set`), câble fixe, cases du calendrier pleines ; test réduit : `motion=false`, 0 texte caché, capture identique à 1,5 s d'écart.
+30. [x] Copies décoratives `aria-hidden` : `#repere`, `.top__niveau` (doublent un état), `.pied__enseigne` ; aucun titre dupliqué.
+31. [x] Une famille d'easing (expo de l'engine + une courbe de survol), durées du tableau Timing, stagger 50 à 60 ms (calendrier, menu).
+32. [x] Trois traitements dans le verbe « hisser » (`site.css` § Micro-interactions) : dorure qui monte (`.btn`, `.lien-nav--cta`), filet doré (nav, pied, liens texte, téléphone), ligne hissée `.hisse` (index des niveaux, index de la carte, rubriques de la carte, portes de la 404).
+33. [x] Survols sous `@media (hover: hover)` (`site.css` bloc dédié), mêmes états sur `:focus-visible`, `:active` présent ; en réduit, couleur et filet gardés, sans déplacement.
+34. [x] Liens texte soulignés au repos (`.lien-texte`).
+35. [ ] À prouver par `report.json` en phase 3 (`hover.noHoverChange`).
+36. [ ] Repos : câble à vitesse constante + symbole ; captures bureau à 1,5 s d'écart différentes (test maison) ; `idleMotion` à lire en phase 3.
+37. [x] Curseur natif jamais masqué, aucun suiveur ; rien ne dépend du survol au toucher (le repère est masqué sous 56 rem, l'en-tête nomme le niveau).
+38. [x] Pas de blur animé ni de `box-shadow` ; `will-change` absent.
+39. [x] Réduit : ni Lenis (pas de classe `lenis`), ni GL, ni scrub, ni loader ; 0 texte caché (test maison) ; `reduced.*` à confirmer en phase 3.
+40. [x] GL sans objet, décision écrite (Concept Card) ; lignes `// GL` retirées de l'engine.
+41. Sans objet (pas de GL).
+44. [x] Skip link en premier (`Base.astro`, avant le rideau) ; anneau de focus dans l'accent (`engine.css:33`) ; à confirmer par le clavier en phase 3.
+45. [ ] Contraste AA : en-tête et repère prennent les rôles du niveau traversé (paires calculées dans `tokens.css`) ; à mesurer en phase 3.
+46. [x] Texte réel partout, aucun canvas.
+47. [x] Cibles : « Menu » 72×44, liens de nav 44 px de haut, CTA 52 px ; `smallTargets` à lire en phase 3.
