@@ -45,12 +45,13 @@ export const carte = [
 
 export const reveillon = {
   date: '31 décembre 2026', prix: '68 € par personne',
+  // Les mises en bouche ouvrent le menu sans être comptées : les 4 services sont les 4 plats numérotés.
+  prelude: { nom: 'Mises en bouche', desc: 'Bonbon de saumon fumé et chair de crabe ; feuilleté aux crevettes grises ; tartare de veau, avocat, citron confit et tomates séchées' },
   services: [
-    { nom: 'Mises en bouche', desc: 'Bonbon de saumon fumé et chair de crabe ; feuilleté aux crevettes grises ; tartare de veau, avocat, citron confit et tomates séchées' },
-    { nom: 'Entrée', desc: 'Terrine de foie gras, gros sel, poivre du Sichuan, chutney de figues, pain brioché' },
-    { nom: 'Pâtes', desc: 'Ravioles de homard, crémeux de céleri-rave, coulis de crustacés' },
-    { nom: 'Plat', desc: 'Volaille de nos Ardennes, mousseline de butternut, sauce aux morilles et vin jaune, coulis de cresson, millefeuille de pommes de terre' },
-    { nom: 'Dessert', desc: 'Dôme exotique, vanille, fruit de la passion, chocolat' },
+    { nom: 'Terrine de foie gras', desc: 'Gros sel, poivre du Sichuan, chutney de figues, pain brioché' },
+    { nom: 'Ravioles de homard', desc: 'Crémeux de céleri-rave, coulis de crustacés' },
+    { nom: 'Volaille de nos Ardennes', desc: 'Mousseline de butternut, sauce aux morilles et vin jaune, coulis de cresson, millefeuille de pommes de terre' },
+    { nom: 'Dôme exotique', desc: 'Vanille, fruit de la passion, chocolat' },
   ],
   note: 'Sélection de vins, prosecco et champagne proposée.',
 };

@@ -1,14 +1,24 @@
 ---
 import Horaires from './Horaires.astro';
 import { resto } from '../data/site';
+const path = Astro.url.pathname.replace(/\/+$/, '').split('/').pop() ?? '';
+const fins: Record<string, [string, string]> = {
+  carte: ['Une table à la carte', 'Les plats de la carte se réservent comme le reste : par téléphone ou par le formulaire.'],
+  reservations: ['À quai', 'Le téléphone reste le plus direct pour réserver.'],
+  reveillon: ['Le 31 décembre', 'Pour réserver le menu du réveillon, appelez-nous ou passez par le formulaire.'],
+  'terrasse-et-interieur': ['Terrasse ou salle', 'Dites-nous votre préférence en réservant.'],
+  'groupe-event-traiteur': ['Pour un groupe', 'Parlez-nous de votre événement par téléphone ou par écrit.'],
+  contact: ['Nous trouver', 'L’adresse, le téléphone et les jours d’ouverture sont ci-dessous.'],
+};
+const fin = fins[path] ?? ['Pour finir', 'Réservez par téléphone ou par le formulaire.'];
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <div class="letter" role="region" aria-label="Coordonnées et horaires">
   <div class="container letter-in">
     <div class="letter-head">
-      <p class="small">Pour finir</p>
+      <p class="small">{fin[0]}</p>
       <h2>On vous attend à quai.</h2>
-      <p class="lead">Réservez par téléphone, ou écrivez-nous : le chef et la salle s’occupent du reste.</p>
+      <p class="lead">{fin[1]}</p>
       <p class="letter-actions"><a class="btn btn-primary" href={`${B}reservations/`}>Réserver une table</a> <a class="btn btn-plain" href={resto.telHref}>{resto.tel}</a></p>
     </div>
     <div class="letter-cols">
