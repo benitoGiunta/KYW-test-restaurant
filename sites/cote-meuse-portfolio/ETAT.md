@@ -1,4 +1,10 @@
-# ETAT — cote-meuse-portfolio (phase 2 sur 3, construction-2 faite ; phase 1 en dessous)
+# ETAT — cote-meuse-portfolio (phase 3 sur 3 : QA faite, TERMINE ; phases 2 et 1 en dessous)
+
+## Phase 3 (QA) : fait
+- CLS accueil 0,121 -> 0,002 (taille CSS du nom 18,9 vw ; intro hero en opacité seule). Histoire : source Paris Match non répétée. 404 : contraste footer non reproduit (0 violation).
+- Pages accueil, histoire, terrasse, réservation, 404 : 0 erreur, 0 axe, pas de débordement. Build OK. Détails : RAPPORT.md.
+- Reste (hors périmètre) : revue humaine des contrastes « à vérifier », confirmation horaires et mentions BelRive.
+
 
 ## Fait
 - Gabarit Marée copié et adapté (DESIGN.md : matrice, décision, palette du logo).

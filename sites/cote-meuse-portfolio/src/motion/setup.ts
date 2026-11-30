@@ -74,9 +74,9 @@ function heroIntro(intro: gsap.core.Timeline) {
   const tl = gsap.timeline({ paused: true });
   // La photo reste peinte sous le rideau (élément LCP) : elle se pose par un léger dézoom au lieu d'une découpe.
   if (media) tl.fromTo(media, { scale: 1.08 }, { scale: 1, duration: 1.6, ease: ease.out }, 0);
-  if (nom.length) tl.fromTo(nom, { y: '0.18em', autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.5, ease: ease.out, stagger: 0.08 }, 0.35); // transform seulement : letter-spacing décalait la mise en page (CLS 0,11)
+  if (nom.length) tl.fromTo(nom, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.5, ease: ease.out, stagger: 0.08 }, 0.35); // transform seulement : letter-spacing décalait la mise en page (CLS 0,11)
   else if (titre.length) tl.fromTo(titre, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: ease.out, stagger: 0.12 }, 0.5);
-  if (apres.length) tl.fromTo(apres, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: ease.out, stagger: 0.1 }, 0.9);
+  if (apres.length) tl.fromTo(apres, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: ease.out, stagger: 0.1 }, 0.9);
   intro.add(() => tl.play(), 0);
   return () => { tl.kill(); };
 }
