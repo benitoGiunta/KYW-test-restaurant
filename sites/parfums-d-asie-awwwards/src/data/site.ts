@@ -1,6 +1,6 @@
 // Contenu de Parfums d'Asie. Sources : data/restaurants/parfums-d-asie/ (donnees.json, dossier.md, photos/).
 // Hypothèses : aucune histoire, équipe, avis ni baseline connus -> aucun n'est affiché (rien d'inventé).
-// Parking, accessibilité, nombre de couverts : inconnus, signalés comme « à confirmer ».
+// Parking, accessibilité, nombre de couverts : inconnus, non mentionnés.
 // Aucune commande en ligne ni formulaire : réservation par téléphone ou e-mail (liens tel: et mailto:).
 export { carte } from './plats';
 export type { Plat, Categorie } from './plats';
