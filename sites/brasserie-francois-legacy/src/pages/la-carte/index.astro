@@ -1,0 +1,47 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Photo from "../../components/Photo.astro";
+import Horaires from "../../components/Horaires.astro";
+import Reservation from "../../components/Reservation.astro";
+import Footer from "../../components/Footer.astro";
+import { site, brunch } from "../../data/site";
+import { u } from "../../lib/url";
+import Carte from "../../components/Carte.astro";
+import carte from "../../data/carte.json";
+const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const principales = carte.slice(0, 10);
+const boissons = carte[10];
+const apres: Record<string, 'poisson' | 'boeuf'> = { 'Les entrées': 'poisson', 'Les poissons et crustacés': 'boeuf' };
+---
+<Base title="Notre carte, Brasserie François à Namur" description="La carte de la Brasserie François : choucroutes, huîtres, moules, poissons, gibiers de saison, coin du boucher. Prix en euros.">
+  <Nav current="la-carte/" />
+  <main id="contenu">
+    <div class="container page-head">
+      <h1>Notre carte</h1>
+      <p class="lead">Cuisine de tradition, réalisée sur place par l’équipe. Carte renouvelée tous les six mois, suggestions toutes les trois semaines.</p>
+    </div>
+    <div class="container carte-layout">
+      <nav class="carte-index" aria-label="Familles de plats">
+        {[...principales, boissons].map((c) => <a href={`#${slug(c.categorie)}`}>{c.categorie}</a>)}
+      </nav>
+      <div>
+        {principales.map((c) => (
+          <div class="carte-cat" id={slug(c.categorie)}>
+            <h2>{c.categorie}</h2>
+            <Carte cats={[c]} id={slug(c.categorie)} />
+            {apres[c.categorie] && <Photo name={apres[c.categorie]} class="carte-photo" sizes="(min-width: 60rem) 70vw, 100vw" caption={apres[c.categorie] === 'poisson' ? 'Filet de poisson, tomates anciennes.' : 'Pièces de bœuf du coin du boucher.'} />}
+          </div>
+        ))}
+        <div class="carte-cat" id={slug(boissons.categorie)}>
+          <h2>{boissons.categorie}</h2>
+          <Carte cats={[boissons]} id="boissons" />
+          <p class="muted more">La carte des vins (maison, blancs, rosés, rouges, bulles et champagnes, vins prestigieux) et celle des apéritifs se consultent sur <a class="link" href={`${site.siteOrigine}/restaurant/carte/les-vins-maison.html`} rel="noopener" target="_blank">le site de la brasserie</a>.</p>
+        </div>
+      </div>
+    </div>
+    <section class="band"><div class="container section--tight"><p class="lead">Une table, un brunch, un verre en terrasse : <a class="link" href={u('reserver/')}>réservez en ligne</a> ou appelez le <a class="link num" href={site.telHref}>{site.tel}</a>.</p></div></section>
+  </main>
+  <Reservation />
+  <Footer />
+</Base>
