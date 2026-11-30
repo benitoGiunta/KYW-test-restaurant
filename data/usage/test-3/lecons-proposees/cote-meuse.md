@@ -1,0 +1,1 @@
+- 2026-11-30 : site Wix (cotemeuse.com) : carte et menu de fêtes en images à transcrire à l'œil, module de réservation Wix sans lien tiers ; adresse de restaurants.json = siège BCE du traiteur (Andenne), le restaurant est à Namur.
