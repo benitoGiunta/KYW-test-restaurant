@@ -4,7 +4,8 @@ import Photo from '../components/Photo.astro';
 import { restaurant as r, carte, menus, lunch, horaires, eur, numerosVedettes } from '../data/site';
 const base = import.meta.env.BASE_URL;
 const tous = carte.flatMap((c) => c.plats);
-const vedette = tous.find((p) => p.n === '31')!;
+const vedette = tous.find((p) => p.n === numerosVedettes[0])!;
+const vedettes = numerosVedettes.map((n) => { const p = tous.find((x) => x.n === n)!; return { n, nom: p.nom, prix: eur(p.prix) }; });
 const index = carte.map((c) => {
   const prix = c.plats.map((p) => p.prix);
   return { id: c.id, nom: c.nom, de: c.plats[0].n, a: c.plats.at(-1)!.n, nb: c.plats.length, min: Math.min(...prix), max: Math.max(...prix) };
@@ -12,33 +13,33 @@ const index = carte.map((c) => {
 ---
 <Base description="Parfums d’Asie, restaurant chinois et thaïlandais rue Patenier à Namur-Salzinnes : 116 plats numérotés, canard laqué pékinois, lunch dès 9 €. Ouvert midi et soir.">
   <section class="hero wrap grille" aria-labelledby="h1">
-    <h1 id="h1" class="display hero__titre"><span>Parfums</span><span class="acc">d’Asie</span></h1>
-    <div class="hero__bon">
+    <h1 id="h1" class="display hero__titre" data-split="lines" data-intro><span>Parfums</span><span class="acc">d’Asie</span></h1>
+    <div class="hero__bon" data-odometre={JSON.stringify(vedettes)} data-reveal="up" data-intro data-delay="0.35">
       <p class="etiquette">Plat n°</p>
-      <span class="hero__bonnum num" aria-hidden="true">{vedette.n}</span>
-      <p>{vedette.nom}, {eur(vedette.prix)}. Ici chaque plat a son numéro.</p>
+      <span class="hero__bonnum num" aria-hidden="true" data-odo>{vedette.n}</span>
+      <p><span data-odo-txt>{vedette.nom}, {eur(vedette.prix)}</span>. Ici chaque plat a son numéro.</p>
       <div class="btns hero__btns">
         <a class="btn btn--plein" href={r.telHref}>Appeler le {r.tel}</a>
         <a class="btn btn--ligne" href={`${base}carte/`}>Voir la carte</a>
       </div>
     </div>
-    <div class="hero__media"><Photo id="hero" priority sizes="100vw" widths={[800, 1200, 1600, 1920]} /></div>
-    <div class="hero__bas">
+    <div class="hero__media" data-reveal="clip" data-intro data-delay="0.15"><Photo id="hero" priority sizes="100vw" widths={[800, 1200, 1600, 1920]} /></div>
+    <div class="hero__bas" data-reveal="fade" data-intro data-delay="0.6">
       <p class="hero__sous">Cuisine chinoise et thaïlandaise<br />Namur-Salzinnes</p>
     </div>
   </section>
 
   <section class="statement wrap grille" aria-label="Le principe">
-    <p class="display statement__texte">{r.nbPlats} plats, {r.nbPlats} numéros. Des potages aux <em>légumes</em>, chaque ligne de la carte s’appelle par son chiffre.</p>
-    <p class="statement__suite">Le canard laqué pékinois, le bœuf sauté sauce teppan, les plats thaïs : tout se retrouve par son numéro, du {tous[0].n} au {tous.at(-1)!.n}.</p>
+    <p class="display statement__texte" data-split="lines">{r.nbPlats} plats, {r.nbPlats} numéros. Des potages aux <em>légumes</em>, chaque ligne de la carte s’appelle par son chiffre.</p>
+    <p class="statement__suite" data-reveal="up">Le canard laqué pékinois, le bœuf sauté sauce teppan, les plats thaïs : tout se retrouve par son numéro, du {tous[0].n} au {tous.at(-1)!.n}.</p>
   </section>
 
   <section class="index wrap" aria-labelledby="h-index">
-    <div class="index__tete"><h2 id="h-index" class="display" style="font-size:var(--t-l)">La carte par numéros</h2><p class="etiquette">{r.nbPlats} plats, 8 familles</p></div>
-    <ul class="index__liste">
+    <div class="index__tete"><h2 id="h-index" class="display" style="font-size:var(--t-l)" data-split="lines">La carte par numéros</h2><p class="etiquette">{r.nbPlats} plats, 8 familles</p></div>
+    <ul class="index__liste" data-reveal="up">
       {index.map((c) => (
         <li><a class="index__ligne" href={`${base}carte/#${c.id}`}>
-          <span class="index__plage">{c.de} à {c.a}</span>
+          <span class="index__plage"><span class="roll"><span>{c.de} à {c.a}</span><span aria-hidden="true">{c.de} à {c.a}</span></span></span>
           <span class="index__nom">{c.nom}</span>
           <span class="index__prix">{c.nb} plats, de {eur(c.min)} à {eur(c.max)}</span>
         </a></li>
@@ -48,24 +49,24 @@ const index = carte.map((c) => {
 
   <section class="formules papier" aria-labelledby="h-formules">
     <div class="wrap grille">
-      <div class="formules__tete"><h2 id="h-formules" class="display formules__titre">Les formules</h2><p class="etiquette">Prix par personne sauf mention</p></div>
+      <div class="formules__tete"><h2 id="h-formules" class="display formules__titre" data-split="lines">Les formules</h2><p class="etiquette">Prix par personne sauf mention</p></div>
       {menus.map((m) => (
-        <div class="formule"><h3 class="display formule__nom">{m.nom}</h3><p class="formule__prix">{eur(m.prix)}</p><p class="formule__txt"><strong>{m.court}</strong></p></div>
+        <div class="formule" data-reveal="up"><h3 class="display formule__nom">{m.nom}</h3><p class="formule__prix">{eur(m.prix)}</p><p class="formule__txt"><strong>{m.court}</strong></p></div>
       ))}
-      <div class="formule"><h3 class="display formule__nom">Lunch</h3><p class="formule__prix">{eur(lunch.surPlace)}</p><p class="formule__txt"><strong>Sur place, {eur(lunch.emporter)} à emporter</strong>Lundi au vendredi, midi.</p></div>
-      <p class="btns" style="grid-column:1/-1;margin-top:var(--gutter)"><a class="btn btn--plein" style="background:var(--c-paper-ink);border-color:var(--c-paper-ink);color:var(--c-paper)" href={`${base}carte/#formules`}>Le détail des formules</a></p>
+      <div class="formule" data-reveal="up"><h3 class="display formule__nom">Lunch</h3><p class="formule__prix">{eur(lunch.surPlace)}</p><p class="formule__txt"><strong>Sur place, {eur(lunch.emporter)} à emporter</strong>Lundi au vendredi, midi.</p></div>
+      <p class="btns" style="grid-column:1/-1;margin-top:var(--gutter)"><a class="btn btn--encre" href={`${base}carte/#formules`}>Le détail des formules</a></p>
     </div>
   </section>
 
   <section class="paire wrap grille" aria-labelledby="h-salle">
-    <div class="paire__grande"><Photo id="vitrine" sizes="(min-width: 900px) 40vw, 80vw" widths={[480, 800, 1000]} /></div>
+    <div class="paire__grande" data-reveal="clip"><Photo id="vitrine" sizes="(min-width: 900px) 40vw, 80vw" widths={[480, 800, 1000]} /></div>
     <div class="paire__txt">
-      <h2 id="h-salle" class="display">Midi et soir, tous les jours</h2>
+      <h2 id="h-salle" class="display" data-split="lines">Midi et soir, tous les jours</h2>
       <p class="texte">Banquettes de cuir, serviettes orange, lanternes à la vitrine : la salle de la rue Patenier accueille anniversaires et dîners d’affaires.</p>
       <ul class="horaires">
         {horaires.map((h) => (<li><b>{h.jours}</b><span>{h.midi}</span><span>{h.soir}</span></li>))}
       </ul>
     </div>
-    <div class="paire__petite"><Photo id="comptoir" sizes="(min-width: 900px) 30vw, 60vw" widths={[480, 800]} /></div>
+    <div class="paire__petite" data-reveal="clip" data-delay="0.15"><Photo id="comptoir" sizes="(min-width: 900px) 30vw, 60vw" widths={[480, 800]} /></div>
   </section>
 </Base>

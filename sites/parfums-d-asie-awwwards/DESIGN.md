@@ -55,3 +55,29 @@ Test de l'échange : A ne tient pas avec un restaurant sans carte numérotée ; 
 16. Famille de section au plus une fois par page : accueil = poster, statement, index, données, paire, pied.
 17. Hero en 3 s : mesuré 1440x900, h1 et CTA « Appeler » dans la flottaison (log `.logs/pda-mesure.log`).
 18. Mobile 390 : scrollWidth 390 sur 4 pages (`.logs/pda-mesure.log`), titres 24-26vw, saut en bande scroll-snap.
+
+### Phase 2 (mouvement et interactions)
+Décisions : pas de loader (inchangé), pas de GL ; curseur natif seul (pas de follower : le concept est au clavier téléphonique, pas au pointeur). Repos : l'odomètre change de numéro toutes les 4 s et ses roues respirent (au plus 0,06 cran), pointeur ± 0,05 cran ; pause hors écran et onglet caché.
+19. [x] Menu mobile : `Header.astro` (bouton `.top__menu`, `aria-expanded`, `aria-controls`), `motion/menu.ts` (focus piégé Tab/Maj+Tab, Échap, focus rendu, fermeture au clic et au passage desktop), calque plein écran `motion.css` § Menu ; mesuré 390 : 390x844, focus « La carte », Échap → `aria-expanded=false`, focus sur `.top__menu` (`.logs/pda-aw2-check4.log`).
+20. [x] Engine verbatim (`src/engine/*`), `astro.ts`, `transition:persist="curtain"`, `transition:animate="none"` sur `<html>` (`Base.astro`) ; ni `#gl` ni `#cursor` (sans objet).
+21. [x] Une horloge : `grep addEventListener('scroll')|requestAnimationFrame` dans `src/motion`, `components`, `pages` = 0 ; odomètre et repos au `gsap.ticker` (`numero.ts`, `idle.ts`).
+22. [x] Code de page dans `onPage()` avec nettoyage (`numero.ts`, `menu.ts` : écouteurs retirés, ticker retiré, texte d'origine rendu).
+23. [x] Aucune CSS `transform` sur un élément GSAP : `.curtain__panel` (clip-path), `.curtain__num`, `.odo__piste`, `[data-odo-txt]` sans transform CSS ; les `.roll` et `.lien-nav::after` sont en CSS seule.
+24. [x] Module pilote `src/motion/numero.ts` (variable : le numéro composé ; distribuée à l'odomètre, au texte du plat, au rideau de l'accueil), `startIdle()` (`idle.ts`), pointeur et clic.
+25. [x] Loader décidé : aucun (Concept Card § Théâtre), pas de composant ni de `role="status"`.
+26. [x] Transition du concept (`setup.ts`) : le bon sort de l'imprimante, panneau fuchsia en clip-path 0,8 s, numéro de la page visée (116 carte, 11 maison, 081 réservation, numéro courant pour l'accueil) ; aller 0,85 s, retour 0,9 s ; mesuré `curtain mid visible num=116` puis `hidden`.
+27. [x] Intro : `data-split="lines" data-intro` sur chaque h1, `data-reveal` intro sur bon, média, bas du hero (`index.astro`) ; premier frame : nom, 31 orange, deux CTA.
+28. [x] Épinglages : aucun scrub ni pin (seuls les sticky CSS de la carte).
+29. [x] Repli statique : `html:not(.motion)` garde le numéro imprimé « 31 » (pas de roues), rien de caché (`reduced hidden=0 num=31`), roulements remplacés par un soulignement, rideau en fondu de l'engine.
+30. [x] Copies décoratives (`.roll > span + span`) en `aria-hidden="true"`, jamais dans un titre.
+31. [x] Une famille : `ease.out/inOut/soft` en JS, `--e` (power3.out) en CSS ; durées 0,25 à 0,9 s ; stagger 60 ms entre roues.
+32. [x] Trois traitements : le numéro roule (plats, plages, téléphones), le bouton se remplit depuis le bas, le trait se trace (nav, pied, saut de familles).
+33. [x] `:hover` sous `@media (hover: hover)` seulement (`grep -c ':hover' site.css` = 0), même état sur `:focus-visible`, `:active` présent, variante soulignée en mouvement réduit.
+34. [x] Liens de texte soulignés au repos, trait épaissi à l'accent au survol (`motion.css` § 3).
+37. [x] Curseur natif, aucun contenu au survol seul (l'odomètre tourne seul au toucher).
+38. [x] Ni blur, ni box-shadow au scroll, aucun `will-change` posé.
+39. [x] Réduit : `motion=false lenis=false roues=0 hidden=0` (`.logs/pda-aw2-check4.log`).
+40. [x] GL sans objet (décision écrite, Concept Card) ; lignes `// GL` absentes de l'engine.
+44. [x] Skip link premier (`Base.astro`), anneau orange partout, encre sur papier.
+47. [x] « Réserver », « Appeler », bouton Menu ≥ 44 px ; liens du pied, du saut et de la nav à 44 px sous `(pointer: coarse)`.
+À prouver en phase 3 par `report.json` : 35, 36, 41, 45 et la confirmation de 44 et 47.

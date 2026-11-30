@@ -1,0 +1,112 @@
+/* Parfums d'Asie : mouvement et interactions (phase 2).
+   Verbe : appeler, composer un numéro. Trois traitements, une courbe (power3.out, « soft » de l'engine) :
+   1. le numéro roule (liens de plats, plages de l'index, téléphones) ;
+   2. le bouton se remplit depuis le bas comme un bon qui sort (CTA) ;
+   3. le trait se trace (navigation, liens du pied ; liens de texte soulignés au repos, trait qui s'épaissit). */
+:root { --e: cubic-bezier(0.165, 0.84, 0.44, 1); }
+
+/* 1. Roulement du numéro : copie aria-hidden qui monte. */
+.roll { display: inline-grid; overflow: clip; vertical-align: bottom; }
+.roll > span { grid-area: 1 / 1; transition: translate .5s var(--e); }
+.roll > span + span { translate: 0 105%; color: var(--c-accent); }
+@media (hover: hover) {
+  a:hover .roll > span, .roll:hover > span, .plat:hover .roll > span { translate: 0 -105%; }
+  a:hover .roll > span + span, .roll:hover > span + span, .plat:hover .roll > span + span { translate: 0 0; }
+}
+a:focus-visible .roll > span, .roll:focus-visible > span { translate: 0 -105%; }
+a:focus-visible .roll > span + span, .roll:focus-visible > span + span { translate: 0 0; }
+a:active .roll > span, .roll:active > span { translate: 0 -105%; }
+a:active .roll > span + span, .roll:active > span + span { translate: 0 0; }
+.plat__n.roll > span + span { color: var(--c-fg); }
+.pied__tel.roll > span + span, .top__tel.roll > span + span, .gros.roll > span + span { color: var(--c-fg); }
+/* Ligne d'index : la plage roule, le nom passe à l'accent, la flèche entre. */
+.index__ligne .index__nom { transition: color .35s var(--e); }
+@media (hover: hover) { a.index__ligne:hover .index__nom { color: var(--c-accent); } }
+a.index__ligne:focus-visible .index__nom { color: var(--c-accent); }
+
+/* 2. Bouton : le remplissage monte depuis le bas (clip-path), le texte change d'encre. */
+.btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fill, var(--c-fg)); clip-path: inset(100% 0 0 0); transition: clip-path .45s var(--e); }
+.btn--plein { --fill: var(--c-fg); }
+.btn--ligne { --fill: var(--c-accent); }
+.btn--encre { background: var(--c-paper-ink); border-color: var(--c-paper-ink); color: var(--c-paper); --fill: var(--c-accent); }
+@media (hover: hover) {
+  .btn:hover::before { clip-path: inset(0 0 0 0); }
+  .btn--plein:hover, .btn--ligne:hover { color: var(--c-bg); }
+  .btn--encre:hover { color: var(--c-paper-ink); }
+}
+.btn:focus-visible::before, .btn:active::before { clip-path: inset(0 0 0 0); }
+.btn--plein:focus-visible, .btn--ligne:focus-visible, .btn--plein:active, .btn--ligne:active { color: var(--c-bg); }
+.btn--encre:focus-visible, .btn--encre:active { color: var(--c-paper-ink); }
+.btn:active { scale: .98; }
+
+/* 3. Trait qui se trace : navigation, pied, saut de familles. */
+@media (hover: hover) { .lien-nav:hover::after { transform: scaleX(1); } }
+.lien-nav:focus-visible::after { transform: scaleX(1); }
+.trace { background: linear-gradient(currentColor 0 0) left bottom / 0% 2px no-repeat; transition: background-size .45s var(--e), color .35s var(--e); }
+@media (hover: hover) { .trace:hover { background-size: 100% 2px; color: var(--c-accent); } }
+.trace:focus-visible, .trace[aria-current='page'] { background-size: 100% 2px; }
+.saut a { background: linear-gradient(var(--c-accent) 0 0) left bottom / 0% 2px no-repeat; transition: background-size .45s var(--e); }
+@media (hover: hover) { .saut a:hover { background-size: 100% 2px; } }
+.saut a:focus-visible, .saut a.is-actif { background-size: 100% 2px; }
+/* Liens de texte : soulignés au repos, le trait s'épaissit à l'accent. */
+p a, .texte a, address a { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-thickness .3s var(--e), text-decoration-color .3s; }
+@media (hover: hover) { p a:not(.btn):not(.pied__tel):not(.gros):hover, .texte a:hover, address a:hover { text-decoration-thickness: 4px; text-decoration-color: var(--c-accent); } }
+p a:not(.btn):focus-visible, .texte a:focus-visible, address a:focus-visible { text-decoration-thickness: 4px; text-decoration-color: var(--c-accent); }
+p a.btn, p a.pied__tel, a.gros { text-decoration: none; }
+/* Pied KYW : retour au survol sans toucher au paquet. */
+.kyw-footer__link:hover, .kyw-footer__link:focus-visible { text-decoration: underline; }
+
+/* Odomètre du hero : trois roues de chiffres (construites en JS, mouvement autorisé seulement). */
+.odo { display: inline-flex; margin-block: -.1em; }
+.odo__roue { display: inline-block; height: 1em; overflow: clip; }
+.odo__piste { display: flex; flex-direction: column; }
+.odo__piste span { display: block; height: 1em; line-height: 1; text-align: center; }
+[data-odo] { cursor: pointer; }
+
+/* Rideau : le bon sort de l'imprimante, avec le numéro de la page visée. */
+.curtain__panel { clip-path: inset(100% 0 0 0); }
+.curtain__masque { position: absolute; left: var(--gutter); bottom: var(--gutter); overflow: clip; z-index: 1; }
+.curtain__num { display: block; font-family: var(--f-display); font-weight: 800; font-size: clamp(8rem, 30vw, 28rem); line-height: .8; color: var(--c-fg); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+/* Menu mobile : bouton « Menu », calque plein écran, focus piégé (src/motion/menu.ts). */
+.top__menu { display: none; }
+@media (max-width: 760px) {
+  .js .top__menu { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 .9rem; border: 2px solid var(--c-accent); color: var(--c-fg); font-weight: 600; font-size: var(--t-s); letter-spacing: .06em; text-transform: uppercase; position: relative; z-index: 2; }
+  .js .top__menu[aria-expanded='true'] { background: var(--c-accent); color: var(--c-bg); }
+  .js .top__nav { position: fixed; inset: 0; z-index: 1; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: center; gap: .4rem; padding: 6rem var(--gutter) 3rem; background: var(--c-bg); font-family: var(--f-display); font-weight: 800; font-size: clamp(2.8rem, 14vw, 4.5rem); letter-spacing: -.01em; line-height: .95; visibility: hidden; clip-path: inset(0 0 100% 0); transition: clip-path .6s var(--e), visibility 0s .6s; }
+  .js .top.is-open .top__nav { visibility: visible; clip-path: inset(0 0 0 0); transition: clip-path .6s var(--e), visibility 0s 0s; }
+  .js .top__nav .lien-nav { padding: .3rem 0; }
+  .js .top__nav .lien-nav::after { bottom: 0; height: 4px; }
+  .js .top__nav .top__tel { display: inline-grid; margin-top: 1.5rem; font-size: .55em; min-height: 44px; align-items: center; }
+  .js .top { background: var(--c-bg); }
+  .js .top__nom { position: relative; z-index: 2; }
+}
+html.menu-ouvert, html.menu-ouvert body { overflow: hidden; }
+
+/* Cibles tactiles */
+@media (pointer: coarse) {
+  .pied__liens a, .saut a, .lien-nav { min-height: 44px; display: inline-flex; align-items: center; }
+  p a:not(.btn), address a { display: inline-block; min-height: 24px; padding-block: .15rem; }
+}
+
+/* Mouvement réduit : rien ne roule, rien ne se cache ; les états finaux restent lisibles. */
+@media (prefers-reduced-motion: reduce) {
+  .roll > span { translate: none !important; }
+  .roll > span + span { visibility: hidden; }
+  a:focus-visible .roll, .roll:focus-visible { text-decoration: underline; text-underline-offset: .15em; }
+  .btn::before { clip-path: none; opacity: 0; }
+  .btn:focus-visible::before, .btn:active::before { opacity: 1; }
+  .js .top__nav { clip-path: none !important; }
+}
+@media (prefers-reduced-motion: reduce) and (hover: hover) {
+  a:hover .roll, .plat:hover .plat__n { text-decoration: underline; text-underline-offset: .15em; }
+  .btn:hover::before { opacity: 1; }
+}
+
+/* Masques de SplitText : place pour les accents des capitales (« NUMÉROS ») au-dessus d'un interligne de 0,88. */
+[data-split] :has(> .split-line) { padding-top: .18em; margin-top: -.18em; }
+/* Roulement : chaque copie a sa marge, la voisine ne déborde jamais dans le masque. */
+.roll > span { padding-block: .12em; }
+.roll { margin-block: -.12em; }
+.curtain__num { line-height: 1; }
+.index__prix { font-variant-numeric: normal; }

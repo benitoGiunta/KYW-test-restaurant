@@ -1,20 +1,24 @@
-# ETAT : parfums-d-asie-awwwards, construction-1
+# ETAT : parfums-d-asie-awwwards, construction-2
 
-## Fait
-- Brief, 3 concepts, Concept Card, système, checklist 1 à 18 : DESIGN.md.
-- Scaffold (package.json, astro.config, tsconfig), engine verbatim (engine.md sans lignes GL, astro.ts d'astro.md), tokens.css, engine.css.
-- Contenu : src/data/site.ts + plats.ts (116 plats réels, 8 familles, prix de donnees.json), menus, lunch, horaires, 7 photos de salle (08 exclue : visages).
-- Pages : /, /carte/, /a-propos/, /reservation/, 404 ; Base, Header, Pied, Photo ; favicon, og.png (capture du hero), robots.txt, JSON-LD Restaurant.
-- Build OK ; mesures 1440/1280/1024/390 : pas de débordement horizontal, h1 et CTA du hero visibles.
+## Fait (phase 1)
+- Brief, concepts, Concept Card, système, pages, contenu réel, favicon, og.png, JSON-LD (voir DESIGN.md).
 
-## Reste (phases 2 et 3)
-- Phase 2 : odomètre du hero (repos 4 s), hover plat, rideau fuchsia (setTransition), révélations data-split/data-reveal ; setupMotion est vide.
-- Phase 3 : QA navigateur complète (captures, axe, clavier, reduced motion), RAPPORT.md, points 19+ de la checklist.
-- og.png est une capture du hero statique : à refaire si le hero change.
+## Fait (phase 2)
+- `src/motion/numero.ts` : pilote « le numéro », odomètre à 3 roues construit en JS (31, 55, 45, 100, noms et prix réels en `data-odometre`), nouveau numéro toutes les 4 s, respiration + pointeur au ticker, clic = numéro suivant, pause hors écran et onglet caché.
+- `src/motion/idle.ts` (entrée de repos), `src/motion/menu.ts` (menu mobile accessible), `src/motion/setup.ts` (rideau du bon avec numéro de page).
+- `src/styles/motion.css` : trois traitements (roulement, remplissage, trait), menu plein écran sous 760 px, odomètre, rideau, cibles tactiles, mouvement réduit ; tous les `:hover` retirés de site.css.
+- Reveals sur toutes les pages (h1 split intro, hero, statement, index, formules, paire, mur, réservation, 404 en chars).
+- Correctifs : accents des capitales coupés par le masque SplitText, copies de roulement qui débordaient, virgule tabulaire de l'index, bouton papier inline remplacé par `.btn--encre`.
+- Build OK (`.logs/pda-awww-build4.log`). Contrôle navigateur (`.logs/pda-aw2-check4.log`) : 0 erreur JS, scrollWidth 1440 et 390 sur 5 pages, menu, Échap, réduit OK.
+- DESIGN.md : checklist 19 à 47 (phase 2).
+
+## Reste (phase 3)
+- Shoot complet (agent captures) puis : `hover.noHoverChange`, `idleMotion`, `reduced.*`, contraste, cibles (points 35, 36, 41, 45, 47).
+- RAPPORT.md ; og.png à refaire si le hero change (il n'a pas changé de composition).
+- Vérifier à l'œil un roulement complet sur `.index__ligne` et `.plat` après le correctif de marge (capture statique faite avant).
 
 ## Décisions et pièges
-- Pas de loader ni de GL (DESIGN.md).
-- « 116 plats, 116 numéros » : numérotation 01 à 104 avec variantes A/B ; le décompte vient de donnees.json.
-- Familles nommées d'après dossier.md (donnees.json : categorie null). Chop suey rangé dans « Légumes » comme la source.
-- Lien commande en ligne (parfumsdasie-namur.be) non repris : « à confirmer ». Avis Tripadvisor / Guru non repris (écart fort).
-- Photos 750 px : seul le hero (1920 px) est plein cadre.
+- Pas de loader, pas de GL, pas de follower de curseur.
+- L'odomètre n'existe qu'avec `.motion` : en réduit ou sans JS, le « 31 » imprimé reste.
+- Les numéros du rideau viennent des données (116 plats, n° 11 rue Patenier, indicatif 081) ; 404 pour une adresse inconnue.
+- Port 4471 occupé par un autre agent : serveur de contrôle sur 4497.
