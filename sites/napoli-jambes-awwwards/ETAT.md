@@ -1,9 +1,9 @@
-# ETAT : napoli-jambes awwwards, fin de la phase 1
+# ETAT : napoli-jambes awwwards, fin de la phase 2
 ## Fait
-Concept « Le carton » et DESIGN.md (brief, trois concepts, Concept Card, système, checklist 1 à 18) ; scaffold Astro, engine verbatim (copie de chez-guillaume-awwwards), tokens.css/site.css, polices (Big Shoulders 800, Hanken), `site.ts` + `carte.json` (pizzas 30/50 appariées par nom) ; Base.astro (head complet, JSON-LD, noindex, KywFooter), Header, Footer, Disque, Horaires ; pages `/`, `/carte/`, `/a-propos/`, `/reservation/`, 404 ; favicon, og.png. Build OK (`scripts/q.sh build`). Mesures 1440, 1280, 1024, 390 : pas de débordement, h1 à gauche ≥ gutter, CTA du hero au-dessus de la flottaison.
-## Reste (phases 2 et 3)
-Animations : intro du hero (`data-split="lines" data-intro` sur le h1, `data-reveal` sur le disque, jamais `data-intro` seul), le disque qui passe de 30 à 50 cm (section `.diam`), idle de l'anneau, hovers de nav/rangs, aperçu au curseur de la carte, transition (couvercle déjà posé dans `motion/setup.ts`). QA navigateur, audit, axe, Lighthouse, jury, contraste de l'accent #b3281a (grands titres seulement).
+Phase 1 (voir DESIGN.md). Phase 2 : pilote `src/motion/carton.ts` (variable g de 30 à 50 cm), repos `src/motion/idle.ts` (pointillés qui défilent, pointeur), signature épinglée au bureau / scrubbée au téléphone dans la section « diam » (cote 30 à 50 cm, surface × 1,0 à × 2,8), intro du hero (l'anneau grandit de 0,6 à 1), reveals `data-split`/`data-reveal` sur toutes les pages, survols sous `(hover: hover)` + `:focus-visible`, `:active`, menu téléphone plein écran (`menu.ts`, copié de be-belge-awwwards), anneaux en SVG `pathLength=100`, favicon PNG 32 et apple-touch-icon 180, `.split-line` à marge haute pour les accents. Build OK. Contrôle Playwright (1440, 390, 390 réduit, 5 pages) : scrollWidth = largeur partout, 0 erreur console ni requête échouée, 0 texte caché en réduit, menu conforme (aria-expanded, piège, Échap, retour du focus, fermeture à la navigation).
+## Reste (phase 3)
+Shoot complet et audit (agent captures), `report.json` : noHoverChange, idleMotion/settledMs, reduced, contraste, cibles, LCP ; jury ; RAPPORT.md final.
 ## Décisions
-Pas de loader ni de GL. Menu mobile sans JS (nav visible en ligne). Page `/a-propos/` choisie car l'histoire est inconnue (page honnête sur les faits). Page `/reservation/` s'appelle « Commander » : pas de réservation de table chez le client. Ratios 1,9 et 2,8 calculés depuis les prix de la margherita.
+Pas de loader, pas de GL, pas de curseur suiveur. Signature épinglée seulement ≥ 48 rem. Les prix ne sont jamais interpolés (seuls le diamètre et la surface comptent).
 ## Pièges
-Le `::after` d'un bouton rond dépassait le viewport à 390 (scrollWidth 403) : largeur 84 % + anneau à -8 %.
+Un `import` placé après des `const` dans le frontmatter de Header.astro a cassé le build (« Unterminated string literal ») : imports en tête. Un anneau en bordure `dashed` qui tourne élargirait la page : SVG + `stroke-dashoffset`. Dans `.sauts` (carte), les liens dépassent la fenêtre mais dans un conteneur `overflow-x` (pas un débordement de page).

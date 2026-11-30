@@ -55,3 +55,42 @@ Test de l'échange : B et C tiennent pour n'importe quelle pizzeria à livraison
 16. [x] Une famille de section au plus une fois par page.
 17. [x] Hero en 3 s : mesures en ETAT.md (h1, CTA au-dessus de la flottaison à 1440×900).
 18. [x] Mobile 390 recomposé : `site.css` fin de fichier, mesure sans débordement (scrollWidth 390).
+
+## Mouvement (phase 2)
+- **Pilote** : `src/motion/carton.ts`. Une variable, g (0 = 30 cm, 1 = 50 cm), distribuée à la figure de la section « diam » (`--g` fait grandir le rond plein jusqu'à l'anneau, la cote compte de 30 à 50 cm, la surface de × 1,0 à × 2,8) et aux anneaux pointillés (un quart de tour de pointillés sur la course). Entrée de repos (`src/motion/idle.ts`, recette motion.md) : les pointillés de chaque anneau à l'écran défilent à 0,5 unité/s sur 100 (un carton qui tourne sur le comptoir), le pointeur les pousse de ± 1,5 unité. Anneaux en SVG `pathLength="100"`, animés par `stroke-dashoffset` : aucun transform, aucun débordement de boîte (leçon ferme-blanche).
+- **Signature** : au bureau (≥ 48 rem), la section sombre s'épingle (`start: 'top top'`, `end: '+=90%'`, `pin`, `scrub: 0.6`, `invalidateOnRefresh`) et le défilement fait grandir le rond de 30 à 50 cm ; au téléphone, même scrub sans épinglage sur la figure (`top 75%` à `bottom 45%`). Mesure : g = 0 / 0,56 / 1, « 30 cm / 41 cm / 50 cm », « × 1,0 / × 1,9 / × 2,8 ».
+- **Intro du hero** : h1 `data-split="lines" data-intro`, chapeau et actions `data-reveal="up" data-intro` (0,3 et 0,42 s), photo du disque de 0,86 à 1, anneau de 50 cm qui part de 0,6 (la taille de la 30) et grandit jusqu'à 1 (1,2 s, `ease.inOut`), puis les deux cotes (stagger 60 ms). Le dernier frame est le hero de la phase 1 : premier frame lisible = meilleur frame.
+- **Transition** : le couvercle se rabat de bas en haut (0,7 s) puis se relève (0,8 s), `setTransition` dans `setup.ts`.
+- **Survols** (sous `@media (hover: hover)`, mêmes états en `:focus-visible`) : CTA et bouton « Menu » = remplissage de bas en haut (le couvercle) ; nav = la pastille grandit ; disque-bouton et liens du volet = le rond grandit / la ligne glisse ; liens texte soulignés au repos, trait épaissi (1,5 à 3 px) au survol. Trois traitements : remplir, grandir, souligner. `:active` sur CTA, nav, disque-bouton, liens.
+- **Menu téléphone** : `src/motion/menu.ts` (bouton « Menu » `aria-expanded`, volet plein écran `role="dialog"`, focus sur le premier lien, piégé, Échap ferme et rend le focus, fermeture avant navigation), volet sombre avec un anneau pointillé en coin.
+- **Mouvement réduit** : ni Lenis ni loader ni GL (aucun), pas de scrub ni d'épinglage ; la figure garde l'état dessiné de la phase 1 (30 pleine dans 50 pointillée, « 30 cm », compteur de surface masqué), anneaux immobiles.
+- **Curseur** : natif, pas de follower (décision : site de commande, le curseur suiveur n'apporte rien au verbe).
+
+## Sur-utilisation de la skill (phase 2)
+19. [x] Menu mobile accessible : `src/components/Header.astro` (volet), `src/motion/menu.ts` ; mesure Playwright 390 : `aria-expanded` true puis false, focus piégé après 6 Tab, Échap rend le focus au bouton, volet caché après navigation.
+20. [x] Engine verbatim, `src/engine/astro.ts`, `transition:persist="curtain"` (`Base.astro:71`), `transition:animate="none"` (`Base.astro:34`) ; ni `#gl` ni `#cursor` (absents, décision).
+21. [x] Une horloge : `gsap.ticker` (`carton.ts`, `idle.ts`) ; grep `addEventListener('scroll'|requestAnimationFrame` dans `src/motion/` : 0.
+22. [x] Code de page dans `onPage()` avec nettoyage (`carton.ts` : observer, matchMedia, références ; `menu.ts` : écouteurs).
+23. [x] Aucune CSS `transform` sur élément GSAP : `.diam__30` par `scale: calc(…var(--g))`, anneaux par `stroke-dashoffset`, photo et anneau du hero sans transform CSS.
+24. [x] Module pilote `carton.ts` + `startIdle()` (`idle.ts`) et pointeur (`idle.x`), appelés une fois dans `setup.ts`.
+25. [x] Loader décidé : aucun (Concept Card, Théâtre) ; pas de composant ni de `role="status"`.
+26. [x] Transition du concept 0,7 s + 0,8 s (`setup.ts`).
+27. [x] Intro `data-intro` sur toutes les pages (h1 + chapeau) ; capture 1440 à 2,9 s = hero complet.
+28. [x] Épinglage conforme (`carton.ts`, `start: 'top top'`, `pin`, `invalidateOnRefresh`), section à `min-height: 100svh`.
+29. [x] Repli statique dessiné : `html:not(.motion) .diam__x`, `.is-statique`, figure de la phase 1 intacte ; 390 réduit : 0 texte caché sur 5 pages.
+30. [x] Copies décoratives : aucune copie de titre ; anneaux et cotes `aria-hidden`, figure `role="img"` avec `aria-label`.
+31. [x] Une famille d'easing (`ease.out`/`ease.inOut` de l'engine, `cubic-bezier(0.22, 1, 0.36, 1)` en CSS), durées 0,3 à 1,2 s, stagger 60 ms.
+32. [x] Trois traitements (remplir, grandir, souligner), dans le verbe « Grandir ».
+33. [x] Hover sous `(hover: hover)` (`site.css`, bloc « Survols »), `:focus-visible` équivalent hors media query.
+34. [x] Liens texte `.lien` soulignés au repos.
+35. [ ] `hover.noHoverChange` : à lire dans `report.json` (phase 3).
+36. [~] Repos : défilement des pointillés, mesuré -1,333 à -1,842 en 1 s (1440) ; `idleMotion` à confirmer par `report.json`.
+37. [x] Curseur natif, rien ne dépend du survol au toucher (menu au clic, signature au défilement).
+38. [x] Pas de blur, pas de `box-shadow` animée (l'ombre du disque est fixe), pas de `will-change`.
+39. [~] Réduit : ni Lenis, ni GL, ni scrub, ni loader (code) ; `reduced.*` en phase 3.
+40. [x] GL sans objet, décision écrite (Concept Card, Théâtre).
+41. [x] Sans objet (pas de GL).
+44. [~] Skip link « Aller au contenu » en premier (`Base.astro`), focus en accent (`engine.css:33`) ; preuve `report.json` en phase 3.
+45. [ ] Contraste AA : phase 3.
+46. [x] Texte réel partout, aucun canvas.
+47. [~] Cibles : « Menu » 74 × 44 px, CTA 52 px, nav 40 px ; `report.json` en phase 3.
