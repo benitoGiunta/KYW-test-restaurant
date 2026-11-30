@@ -1,22 +1,28 @@
-# ETAT : loco-lunch portfolio (phase 1 sur 3, construction-1)
+# ETAT : loco-lunch portfolio (phase 2 sur 3, construction-2)
 
-## Fait
-- Gabarit Affiche copié et adapté ; DESIGN.md (matrice, concept, art direction) ; `src/data/site.ts` entièrement remplacé (dossier Loco).
-- Pages : `/`, `/carte/`, `/loco/`, `/business/`, `/commander/`, `/404` ; en-tête, pied de page, KywFooter, noindex, mention maquette (héritées, vérifiées dans dist).
-- Photos du client en WebP (≤ 1800 px) dans `public/photos/` ; favicon.png, og.jpg ; Plat.astro redessiné (Club, 5 couches).
-- Build OK : `dist/loco-lunch/portfolio/` (6 pages).
+## Fait (phase 1)
+- Gabarit Affiche adapté, DESIGN.md, `src/data/site.ts`, 6 pages, photos WebP, favicon, OG, Plat.astro (Club en 5 couches).
 
-## Reste (phases 2 et 3)
-- Aucune QA navigateur faite : tester 375 / 1440, débordements de titres géants (« BUSINESS LUNCH », « COMMANDER », « ON VOUS LE PRÉPARE ? »), contraste texte sur orange (ink sur #F06030) et rose, plan SVG schématique de la visite.
-- Motion : drivers du gabarit non touchés (empile, galerie, marquee) ; vérifier le prix qui claque (`data-empile-prix`), la pastille d'état (horaires 11 h à 14 h) et le reduced motion.
-- Mini-script clics réels en-tête (1440) et capture du bas de page (prompt, leçons intégrées).
-- RAPPORT.md, sloplint, audit, `pnpm index`, commit de `dist/loco-lunch/` non faits.
-- Photos libres de sandwichs : non ajoutées (le dossier en réclame ; crédit en colophon + `placeholder: true` si ajoutées).
+## Fait (phase 2)
+- Hero : le plat était hors écran (grille `.hero` / `.hero__grille` sans `minmax(0,1fr)`, h1 splitté à min-content ~9400 px) ; corrigé, hero 1440 et 375 vérifiés par capture.
+- Signature « ça s'empile » : (a) driver `empile` : le ScrollTrigger visait la scène sticky (progress jamais scrubé, tout visible d'emblée) ; trigger = `.empile`, `start: 'top 56px'` ; items allumés d'après `tl.time()` (alignés sur la chute des couches) ; mesuré à 20 / 50 / 100 % : 2 / 3 / 5 items, couches 1 → 5, prix qui claque en caractères au dernier état. (b) Scène retaillée sur la hauteur de fenêtre (desktop `svh`, mobile < 768) : liste, Club et prix tiennent dans 900 et 812 px de haut (avant : prix coupé, liste sous le prix).
+- Titres géants : `.display--mega` plafonné à `min(var(--t-mega), 10.4vw)` (« COMMANDER » rognait de 22 px en 1440 sans split).
+- Menu mobile : page courante en encre soulignée (orange sur jaune illisible).
+- États vérifiés : pastille (fermé · ouvre mardi 11h00 un lundi soir), étiquette « aujourd'hui » (lundi), menu plein écran à 375, horaires en liste à 375, bento (hover translate + ombre existants), galerie inclinée mobile (scroll-snap), reduced motion : 5 pages sans erreur console, aucun débordement (scrollWidth = clientWidth sur 5 pages x 3 modes).
+- Mini-script clics réels sur l'en-tête (1440, 5 pages) et capture du bas de page : voir fin de ce fichier.
 
-## Décisions / hypothèses
-- Affiche retenu (28 / 30) ; `gabarits/UTILISATION.md` NON mis à jour (consigne : ne pas toucher à gabarits/) : à ajouter « affiche : makimono, loco-lunch ».
-- Prix affiché = sandwich ; wrap et salade en ligne `formats`.
-- Notes Restaurant Guru / Nonoresto affichées comme « relevées, à confirmer » (aucun avis cité). Antoine et Clément sans photo (silhouette), car le dossier ne lie pas les prénoms aux photos.
-- Horaires 11 h à 14 h (Petit Futé : 14 h 30, à confirmer). Plan « Venir » schématique, sans fleuve ni monument.
-- Placeholders : aucune donnée inventée ; `placeholder: true` nulle part ; limites : définition phonétique `[ˈlo.ko]` (transcription courante, à valider) ; le chapeau de la page Loco « Trois amis, une cuisine, quinze recettes » repose sur le dossier.
-- Jetons conservés sous leurs noms (`--rouge` = orange) pour ne pas casser le moteur.
+## Reste (phase 3 et captures)
+- Shoot complet / audit (agent captures), sloplint, RAPPORT.md à compléter, `pnpm index`, commit de `dist/loco-lunch/` (non fait ici).
+- Contraste texte ink sur orange et rose : non mesuré à l'axe (audit à lire).
+- Plan SVG « Venir » schématique : lu en capture mobile, correct ; à revoir en 1440.
+- Photos libres de sandwichs : toujours non ajoutées.
+- `gabarits/UTILISATION.md` à mettre à jour (« affiche : makimono, loco-lunch ») ; défauts du gabarit Affiche (grille hero, trigger empile) à reporter dans `gabarits/affiche/` (mode figé : non touché).
+
+## Pièges
+- scrollWidth = clientWidth ne prouve rien avec `overflow: clip` : mesurer `getBoundingClientRect().right` des titres.
+- Serveur propre sur le port 4463 (4417 pris par un autre agent), PID dans `.logs/lp2-serve.pid`.
+
+## Clics réels et bas de page (1440)
+- 5 pages x liens de l'en-tête : 0 KO (elementFromPoint = le lien, URL changée après clic).
+- Bas de page : mention « Maquette KYW, certaines données sont illustratives » et logo « Réalisé par Know Your Website » visibles en fenêtre (capture lue).
+- Build final passé (`scripts/q.sh lp2-build node scripts/build-site.mjs sites/loco-lunch-portfolio`, exit 0), `dist/loco-lunch/portfolio/` à jour.
