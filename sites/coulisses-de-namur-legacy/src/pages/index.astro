@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Rows from '../components/Rows.astro';
+import Horaires from '../components/Horaires.astro';
+import Reservation from '../components/Reservation.astro';
+import carte from '../data/carte.json';
+import { resto } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const choix = [
+  carte[0].plats[0], carte[0].plats[1], carte[1].plats[4], carte[1].plats[1], carte[2].plats[1],
+];
+---
+<Base page="accueil" title="Les Coulisses, restaurant de cuisine française de saison à Floreffe" description="Les Coulisses, restaurant à Floreffe : une carte française de saison, ris de veau, tartare de bœuf au couteau, gambas rôties, du mardi au samedi midi et soir.">
+  <section class="hero">
+    <div class="container hero__grille">
+      <div class="hero__texte">
+        <h1>Les Coulisses, cuisine française de saison.</h1>
+        <p class="lead">Restaurant depuis {resto.depuis}, désormais à Floreffe.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={resto.reserver} rel="noopener">Réserver une table</a>
+          <a class="btn btn--ghost" href={resto.telHref}>Appeler le {resto.tel}</a>
+        </div>
+      </div>
+      <dl class="comptoir puits" aria-label="Heures de service">
+        <div class="comptoir__jours"><dt>Ouvert</dt><dd>du mardi au samedi</dd></div>
+        {resto.services.map((s) => (
+          <div class="comptoir__service">
+            <dt>{s.nom}</dt>
+            <dd class="num"><time datetime={s.iso[0]}>{s.de}</time> à <time datetime={s.iso[1]}>{s.a}</time></dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="annonce" aria-labelledby="h-demenage">
+    <div class="container annonce__grille">
+      <h2 id="h-demenage">Nous avons déménagé : {resto.adresse.ligne}, à Floreffe.</h2>
+      <p>Nous vous attendons avec impatience. <a href={resto.plan} rel="noopener">Voir le plan</a></p>
+    </div>
+  </section>
+
+  <section class="plats" aria-labelledby="h-plats">
+    <div class="container plats__grille">
+      <div class="plats__tete">
+        <h2 id="h-plats">Une carte qui suit les saisons.</h2>
+        <p>Entrées, pièces, plats végétariens et végan. Nos entrées se prennent aussi en plat.</p>
+        <a class="link" href={`${base}carte/`}>Toute la carte</a>
+      </div>
+      <Rows plats={choix} label="Quelques plats de la carte" />
+    </div>
+  </section>
+
+  <section class="salle">
+    <div class="container">
+      <Photo nom="salle" class="salle__photo" priorite={false} legende="Le bar et la salle." sizes="(min-width: 60rem) 760px, 100vw" />
+    </div>
+  </section>
+
+  <Horaires />
+  <Reservation />
+</Base>
