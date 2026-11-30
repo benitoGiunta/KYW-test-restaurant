@@ -161,7 +161,7 @@ export const cahier = {
   /** Noms lus sur les logos du site d'origine (nature du partenariat non précisée). */
   partenaires: [
     { nom: 'Paysans Artisans', precision: '' },
-    { nom: 'Notre-Dame au Bois', precision: 'fraises de Wépion' },
+    { nom: 'Notre-Dame au Bois', precision: '' },
     { nom: 'Jardin animé', precision: '' },
   ] as Partenaire[],
   postale: {
