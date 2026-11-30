@@ -1,0 +1,1 @@
+- 2026-11-30 : restaurants.json donne le siège BCE (Namur) alors que le restaurant est à Gembloux (pied de page du site) ; carte PDF dont la 1re moitié est les boissons (pdftotext -layout lisible) ; hook bloque curl/cat hors q.sh même dans un heredoc : écrire le script dans le scratchpad puis `q.sh bash <script>`.
