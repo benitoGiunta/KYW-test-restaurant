@@ -113,7 +113,26 @@ function suggestion() {
   const onNext = () => aller(i + 1);
   prev?.addEventListener('click', onPrev);
   next?.addEventListener('click', onNext);
-  return () => { prev?.removeEventListener('click', onPrev); next?.removeEventListener('click', onNext); tl?.kill(); };
+  // Flèches du clavier quand le focus est dans le bloc ; balayage horizontal au doigt (le défilement vertical reste libre).
+  const clavier = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); onPrev(); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); onNext(); }
+  };
+  let x0 = 0, y0 = 0;
+  const debut = (e: PointerEvent) => { x0 = e.clientX; y0 = e.clientY; };
+  const fin = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? onNext : onPrev)();
+  };
+  root.addEventListener('keydown', clavier);
+  root.addEventListener('pointerdown', debut, { passive: true });
+  root.addEventListener('pointerup', fin, { passive: true });
+  return () => {
+    prev?.removeEventListener('click', onPrev); next?.removeEventListener('click', onNext);
+    root.removeEventListener('keydown', clavier); root.removeEventListener('pointerdown', debut); root.removeEventListener('pointerup', fin);
+    tl?.kill();
+  };
 }
 
 /** Onglets midi / soir : soulignement jaune qui glisse ; aria-selected ; panneaux. Par défaut le service en cours ou le soir. */
@@ -145,6 +164,7 @@ function onglets() {
   root.addEventListener('keydown', clavier);
   const resize = () => { const cur = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'); if (cur >= 0) poser(tabs[cur], false); };
   addEventListener('resize', resize);
+  document.fonts?.ready.then(resize); // les polices changent la largeur des onglets : le trait est reposé sans animation
   return () => { tabs.forEach((t, k) => t.removeEventListener('click', handlers[k])); root.removeEventListener('keydown', clavier); removeEventListener('resize', resize); };
 }
 
@@ -204,7 +224,8 @@ function prixEcrits() {
   if (prefersReducedMotion()) return;
   document.querySelectorAll<HTMLElement>('[data-prix-ecrit]').forEach((el) => {
     const t = el.textContent || '';
-    el.innerHTML = [...t].map((c) => `<span style="display:inline-block">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+    el.setAttribute('aria-label', t);
+    el.innerHTML = [...t].map((c) => `<span aria-hidden="true" style="display:inline-block">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
     gsap.from(el.children, { yPercent: 70, autoAlpha: 0, duration: 0.7, ease: ease.out, stagger: 0.05, scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
   });
 }
@@ -234,7 +255,13 @@ function formulaire() {
   if (!form) return;
   const date = form.querySelector<HTMLInputElement>('input[type="date"]');
   if (date) { const d = new Date(); date.min = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
-  const go = (e: SubmitEvent) => { e.preventDefault(); window.open(form.action, '_blank', 'noopener'); };
+  const statut = form.querySelector<HTMLElement>('[data-form-statut]');
+  const go = (e: SubmitEvent) => {
+    e.preventDefault();
+    const ouvert = window.open(form.action, '_blank'); // avec la fonctionnalité 'noopener' le retour serait toujours null
+    if (ouvert) ouvert.opener = null;
+    if (statut) statut.textContent = ouvert ? 'La réservation se poursuit dans un nouvel onglet.' : 'Votre navigateur a bloqué le nouvel onglet : utilisez le bouton « Réserver » ci-dessus.';
+  };
   form.addEventListener('submit', go);
   return () => form.removeEventListener('submit', go);
 }

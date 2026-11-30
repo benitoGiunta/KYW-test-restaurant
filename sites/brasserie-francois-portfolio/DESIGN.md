@@ -51,3 +51,20 @@ le noir et l'or, pas par des ornements.
 
 Limiteraient encore : aucune photo de la salle principale ni de façade (le décor parisien n'est pas montré), pas
 d'histoire ni d'équipe prouvées, carte des vins non transcrite, 8 photos seulement pour l'aperçu.
+
+## Passe construction-2 (phase 2 sur 3) : motion, états, mobile
+
+Le système de motion du gabarit Ardoise (loader à trait, rideau de page, lignes qui s'écrivent, ligne « À l'ardoise »
+effacée puis réécrite, aperçu photo au pointeur, prix écrits, mots géants, barre d'état) est conservé tel quel et
+vérifié avec le contenu de la brasserie. Ajouts et corrections :
+
+- Mobile : l'en-tête débordait à 390 px (scrollWidth 409) ; « Réserver » quitte l'en-tête mobile (il reste dans la barre
+  basse fixe), le nom de la brasserie et deux liens tiennent.
+- Ligne « À l'ardoise » : flèches gauche / droite du clavier dans le bloc, balayage horizontal au doigt ; mouvement réduit
+  inchangé (changement sans animation).
+- Prix écrits : le prix garde un `aria-label` complet, les caractères animés passent en `aria-hidden`.
+- Onglets Carte / Boissons : le trait doré est reposé quand les polices sont chargées.
+- Réservation : zone d'état `role="status"` (nouvel onglet ouvert, ou navigateur qui l'a bloqué), champs invalides
+  signalés (`:user-invalid`), survol et focus de `select`.
+- Lignes à aperçu photo : `role="group"` sur le bloc focalisable étiqueté.
+- Reduced motion : aucune révélation cachée (contrôle sur 6 pages), barre d'état statique, aperçu photo désactivé.
