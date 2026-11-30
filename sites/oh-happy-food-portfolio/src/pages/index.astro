@@ -1,0 +1,127 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, cahier, photoDe, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+import Polaroid from '../components/Polaroid.astro';
+import Timbre from '../components/Timbre.astro';
+import MenuDuJour from '../components/MenuDuJour.astro';
+import Sommaire from '../components/Sommaire.astro';
+const cover = photoDe('/photos/assiette-legumes.webp');
+const rots = [-3, 2, -2, 3, -1.5, 2.5];
+const mur = [
+  { p: '/photos/tajine.webp', l: 'Tajine végétarien', d: 'aux boulettes' },
+  { p: '/photos/samoussas.webp', l: 'Samoussas', d: 'dorés' },
+  { p: '/photos/soupe-coco.webp', l: 'Soupe au lait de coco', d: 'en verrines' },
+  { p: '/photos/rouleaux.webp', l: 'Rouleaux de printemps', d: 'frais' },
+  { p: '/photos/galette-coeur.webp', l: 'Galette en cœur', d: 'pour les enfants' },
+  { p: '/photos/tartines-etoile.webp', l: 'Tartines étoilées', d: 'à la banane' },
+];
+---
+<Base>
+  <section class="couverture" data-couverture aria-labelledby="h1">
+    <div class="wrap couverture__inner">
+      <div>
+        <div class="etiquette" data-colle>
+          <p class="etiquette__ligne">Cahier de recettes, {cahier.saison}</p>
+          <h1 class="etiquette__nom" id="h1">{site.nom}</h1>
+          <p class="etiquette__ligne">Ateliers, stages et traiteur, {site.adresse.commune}.</p>
+        </div>
+        <p class="couverture__accroche lead">{site.baseline} Gwen cuisine de saison, sans gluten et sans lactose de vache la plupart du temps, et vous apprend à le faire : ateliers, teambuilding, stages pour les enfants et traiteur.</p>
+        <div class="actions">
+          <a class="btn btn--plein" href={u('/contact/')} data-magnetic="0.2">Écrire à Gwen</a>
+          <a class="btn" href={u('/ateliers/')}>Voir les ateliers</a>
+        </div>
+      </div>
+      <Polaroid photo={cover} rot={-2} legende="une assiette de saison" class="couverture__photo" critical />
+    </div>
+  </section>
+
+  <section class="page-cahier" aria-label="Au programme">
+    <div class="wrap feuille">
+      <MenuDuJour />
+      <div class="feuille__marge">
+        <p class="annot annot--fleche">les dates se confirment avec Gwen</p>
+        <p class="muted" style="margin-top: var(--u); font-size: var(--t-s)">Le stage des 21 et 22 décembre 2026 s'adresse aux enfants de 6 à 12 ans. Les ateliers du mardi se font pour l'asbl Les Epicurieux.</p>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-sommaire">
+    <div class="wrap">
+      <div class="titre">
+        <p class="titre__sur">Sommaire</p>
+        <h2 id="h-sommaire" data-split="words">Ce qu'on cuisine ensemble</h2>
+      </div>
+      <div class="feuille">
+        <div>
+          <Sommaire cat={cahier.sommaire[0]} depart={1} />
+          <p class="actions"><a class="btn" href={u('/ateliers/')}>Toutes les formules</a></p>
+        </div>
+        <div class="feuille__marge">
+          <Timbre photo={photoDe('/photos/salade-composee.webp')} rot={3} legende="Salade composée" detail="une table dressée" />
+          <p class="annot annot--fleche" style="margin-top: var(--u)">tablier et matériel fournis</p>
+        </div>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-mur">
+    <div class="wrap">
+      <div class="titre">
+        <p class="titre__sur">Dans le cahier</p>
+        <h2 id="h-mur" data-split="words">Des recettes à refaire chez soi</h2>
+      </div>
+      <div class="mur" data-mur>
+        {mur.map((m, i) => (
+          <div><Timbre photo={photoDe(m.p)} rot={rots[i]} legende={m.l} detail={m.d} /></div>
+        ))}
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-postale">
+    <div class="wrap postale">
+      <div>
+        <p class="titre__sur">Carte postale</p>
+        <h2 data-split="words" style="margin-bottom: var(--u)">Manger, c'est la santé</h2>
+        <Polaroid photo={photoDe('/photos/atelier-enfants.webp')} rot={-2.5} legende="des mains d'enfants, des cake pops" />
+      </div>
+      <article class="postale__carte" data-postale aria-labelledby="h-postale">
+        <span class="postale__coin postale__coin--tl" aria-hidden="true"></span><span class="postale__coin postale__coin--tr" aria-hidden="true"></span>
+        <span class="postale__coin postale__coin--bl" aria-hidden="true"></span><span class="postale__coin postale__coin--br" aria-hidden="true"></span>
+        <p class="postale__lieu">Carte postale, {site.adresse.commune}</p>
+        <h2 id="h-postale" style="font-size: var(--t-m); margin-bottom: var(--u)">{cahier.postale.titre}</h2>
+        <div class="postale__texte">
+          {cahier.postale.lignes.map((t) => <p>{t}</p>)}
+        </div>
+        <p class="postale__signature main">{cahier.postale.signataire}</p>
+      </article>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-venir">
+    <div class="wrap">
+      <div class="titre">
+        <p class="titre__sur">Pratique</p>
+        <h2 id="h-venir" data-split="words">Où et comment</h2>
+      </div>
+      <div class="pratique">
+        <div class="stack">
+          <address>{adresseLigne()}</address>
+          <p><a class="link" href={telHref()}>{site.telephone}</a></p>
+          <p><a class="link" href={`mailto:${site.email.valeur}`}>{site.email.valeur}</a></p>
+          <p class="muted" style="font-size: var(--t-s)">Pas de salle ouverte au public : Gwen se déplace chez vous ou vous accueille à Wépion ou à La Plante.</p>
+          <div class="actions"><a class="btn btn--plein" href={u('/contact/')}>Contacter Gwen</a></div>
+        </div>
+        <div class="stack">
+          <Polaroid photo={photoDe('/photos/ustensiles.webp')} rot={2} legende="la table d'atelier" />
+        </div>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+</Base>
