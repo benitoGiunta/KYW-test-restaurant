@@ -7,7 +7,7 @@
 // - Aucun avis, note, distinction inventés ; notes TripAdvisor / Tablebooker du dossier non reprises (non vérifiées).
 // - Coordonnées GPS inconnues : plan en lien externe par recherche d'adresse.
 // - Ancien nom du bateau (La Cuisine du BelRive, 2016) non repris : source à confirmer.
-const NB = ' ';
+const NB = '\u00a0';
 
 export const site = {
   name: 'Côté Meuse',
