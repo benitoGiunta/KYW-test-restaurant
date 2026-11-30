@@ -1,0 +1,1 @@
+- 2026-11-30 : site Takeaway.com (pizzeria-napoli-jambes.be) : carte en texte HTML de / (strip des balises, prix « € 13,50 »), héro = image générique stock Takeaway (non client), avis = Takeaway (note 4,5/952) pas Google ; WebSearch donne tél. et GPS (resto.be JSON-LD) ; curl hors q.sh refusé par le hook.
