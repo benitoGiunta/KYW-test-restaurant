@@ -12,3 +12,7 @@ Reste : sweep sloplint + finish review + log Hallmark + checklist 72 cases DESIG
 # Revue 1 (relecteur-site) · 2026-11-30
 Fait : REVUE-1.md (A_CORRIGER : F0 0, F1 1, F2 4, F3 6). Mesures maison sur 8 pages x 3 largeurs, clavier, formulaires, LCP/CLS. Serveur 4741 arrêté (PID 371). Rien modifié dans src/ ni dist/.
 Reste : réviseur traite F1-1 (« quatre services » vs 5 lignes), F2-1 à F2-4 ; F3 au choix.
+
+# Revue 2 (relecteur-site) · 2026-11-30
+Fait : REVUE-2.md (PUBLIABLE : F0 0, F1 0, F2 0, F3 7). 6 corrections de REVISION-1 vérifiées (5 OUI, F2-4 partiel acceptable). Mesures sur 8 pages x 3 largeurs : 0 violation axe, 0 débordement, 0 erreur, 0 lien mort. Serveur 4763 arrêté (PID 9478). Rien modifié dans src/ ni dist/.
+Reste : F3 au choix (JSON-LD horaires, hallmarkSlots, og.jpg, titre de clôture répété, aria-expanded burger).
