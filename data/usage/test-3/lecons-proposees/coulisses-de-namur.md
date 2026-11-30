@@ -1,2 +1,1 @@
-- 2026-11-30 : site WordPress/Enfold (lescoulissesdenamur.be) : pages internes en curl (capture-site ne suit pas les liens), carte en texte HTML, page Boissons vide ; photos < 450 px ; menu de Noël en images avec dates d'une année passée ; slug « …-de-namur » mais commune Floreffe.
-- 2026-11-30 · coulisses-de-namur · portfolio : `rm` sur un glob (`public/photos/*`) est bloqué par le garde-fou ; copier le gabarit par `tar --exclude='./public/photos/*'` évite la suppression.
+- 2026-11-30 · coulisses-de-namur · awwwards : le hook refuse `node .claude/skills/awwwards/scripts/font.mjs`, `planche.py` et `pnpm index` hors `scripts/q.sh`, et un refus annule toute la commande composée (heredocs compris) : passer par q.sh dès la première commande.
