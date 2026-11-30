@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Hublot from '../components/Hublot.astro';
+import { u } from '../lib/url';
+import { euro } from '../lib/format';
+import { site, carte, menus } from '../data/site';
+---
+<Base page="carte" title="La carte" description="La carte de La Table du Royal Snail à Namur : mises en bouche, entrées, plats et desserts de 12 à 44 €, menu lunch à 30 € et menu 4 services à 62 €.">
+  <section class="wrap grid entete" aria-labelledby="titre-carte">
+    <h1 class="display" id="titre-carte" data-split>La carte</h1>
+    <p class="lede">Cuisine française du chef {site.chef}. Elle suit la saison et peut changer : prix et plats relevés le 30 novembre 2026.</p>
+  </section>
+
+  <section class="sec laque" style="padding-top: var(--normal)">
+    <div class="wrap grid carte__corps">
+      <div class="carte__liste">
+        {carte.map((c) => (
+          <section class="carte__cat" aria-labelledby={`cat-${c.categorie}`}>
+            <h2 class="display" id={`cat-${c.categorie}`}>{c.categorie}</h2>
+            <ul class="index">
+              {c.plats.map((p) => (
+                <li class={`index__ligne ${p.phare ? 'index__ligne--phare' : ''}`}><h3 class="index__nom">{p.nom}</h3><span class="index__prix">{euro(p.prix)}</span>{p.desc && <p class="index__desc">{p.desc}</p>}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <p class="petit carte__note">Le point ambré signale les plats de la maison. Vins au verre et carte de vins étendue : demandez-la à table.</p>
+      </div>
+      <aside class="carte__vignette" aria-hidden="true"><Hublot cle="verres" decorative sizes="25vw" widths={[480, 800]} /></aside>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="t-menus">
+    <div class="wrap grid">
+      <h2 class="menus__tete titre display" id="t-menus">Les menus.</h2>
+      <div class="menus__liste">
+        {menus.map((m) => (
+          <article class="menu-carte">
+            <p class="menu-carte__quand">{m.quand}</p>
+            <h3 class="menu-carte__nom">{m.nom}</h3>
+            <p class="menu-carte__prix">{euro(m.prix)}<span class="petit"> par personne</span></p>
+            <p class="corps">{m.texte}</p>
+          </article>
+        ))}
+      </div>
+      <div class="cta-rang" style="grid-column: 1 / -1"><a class="cta" href={u('/reservation/')}><span class="cta__txt">Réserver une table</span></a></div>
+    </div>
+  </section>
+</Base>
