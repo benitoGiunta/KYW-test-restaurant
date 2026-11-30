@@ -14,3 +14,6 @@ Workflow : `wf_cb8d6b89-935` (reprise possible : `resumeFromRunId`, args `{"slug
 - awwwards : révision 2 selon `REVUE-2.md`.
 - portfolio, legacy : revue 3 (captures + revue) non faite.
 - Aucun site jugé publiable par le workflow ; publication par la session de correction.
+
+## Reprise 30/11 (terminée 17:09 UTC)
+Workflow repris et terminé. awwwards revue 2 F0=0 F1=0 (publiable) ; legacy revue 3 PUBLIABLE ; portfolio revue 3 A_CORRIGER F1-1 = décision humaine (pas un restaurant), techniquement publiable. Plus rien à faire côté développement.
