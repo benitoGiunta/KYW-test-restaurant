@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import Chapitre from '../components/Chapitre.astro';
+import { site, photoDe, horairesResume, adresseLigne, telHref } from '../data/site';
+import { u, asset } from '../lib/url';
+const hero = photoDe('/photos/hero-terrasse.webp');
+const heroM = photoDe('/photos/hero-terrasse-960.webp');
+const c = site.chiffres;
+const motsNom = site.nom.split(' ');
+const galerie = ['/photos/gal-bar-nb.webp', '/photos/gal-jacuzzi-nb.webp', '/photos/gal-table-nb.webp', '/photos/gal-sauna-nb.webp', '/photos/gal-vegetal-nb.webp'].map(photoDe);
+const hauteurs = ['basse', 'haute', 'moyenne', 'basse', 'haute'];
+const offres = site.hotel.offres;
+const menu = site.menus[0];
+const lunch = site.menus[1];
+const decl = site.declaration;
+const resume = horairesResume();
+---
+<Base preloadImage={{ href: heroM.src, media: '(max-width: 767px)' }}>
+  <section class="hero" data-hero aria-label="Accueil">
+    <picture class="hero__photo">
+      <source media="(max-width: 767px)" srcset={asset(heroM.src)} />
+      <img src={asset(hero.src)} alt={hero.alt} width={hero.largeur} height={hero.hauteur} fetchpriority="high" decoding="async" data-critical />
+    </picture>
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="wrap hero__contenu">
+      <p class="petite-cap hero__sur">La Table du Royal Snail · {adresseLigne()}</p>
+      <h1 class="hero__nom">{motsNom.map((m, i) => <><span class="hero__mot"><span class="hero__mot-in" data-hero-mot>{m}</span></span>{i < motsNom.length - 1 ? ' ' : ''}</>)}</h1>
+      <p class="hero__accroche">{site.baseline}</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/reservation/')} data-magnetic="0.2">Réserver une table</a>
+        <a class="lien lien--fleche" href="#services">Découvrir la table</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="guides" aria-label="Fiches du restaurant">
+    <div class="wrap guides__inner" data-reveal="fade">
+      <p class="petite-cap guides__sur">Référencé par</p>
+      <ul class="guides__liste">
+        {site.distinctions.map((d) => (
+          <li><a class="guides__item" href={d.url} rel="noopener"><span class="guides__nom">{d.nom}</span><span class="guides__detail">{d.detail}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <Chapitre id="services" chiffre={c.services} photo={photoDe('/photos/chap-table.webp')} lien={{ href: u('/menu/'), label: 'Lire le menu' }}>
+    <p>Le menu 4 services suit la carte du moment : carpaccio de Saint-Jacques, dos de saumon fondant, filet de biche rôti, puis L'Orange et le Safran. Il est servi pour la table entière.</p>
+    <p>Les fromages de la fromagerie Kaas se prennent en supplément ou à la place du dessert, pour 7,50 € de plus.</p>
+  </Chapitre>
+
+  <Chapitre id="prix" chiffre={c.prix} photo={photoDe('/photos/chap-verres.webp')} inverse filet lien={{ href: u('/carte/'), label: 'Voir la carte' }}>
+    <p>{menu.prix} par personne pour le menu 4 services. À la carte, les mises en bouche, entrées, plats et desserts vont de 12 à 44 €.</p>
+    <p>Une sélection de vins au verre complète la carte de vins étendue.</p>
+  </Chapitre>
+
+  <section class="citation" aria-labelledby="citation-source">
+    <div class="wrap citation__wrap">
+      <p class="petite-cap" id="citation-source">{decl.source}</p>
+      <p class="citation__texte">{decl.texte}</p>
+      <p class="citation__lien">{decl.noteSource} : {decl.note}</p>
+    </div>
+  </section>
+
+  <Chapitre id="lunch" chiffre={c.lunch} photo={photoDe('/photos/chap-terrasse.webp')} lien={{ href: u('/reservation/'), label: 'Réserver un lunch' }}>
+    <p>Le menu lunch est servi {lunch.quand} : une entrée et un plat, ou un plat et un dessert, pour {lunch.prix}.</p>
+    <p>Le service peut tenir en une heure. La terrasse en bois donne sur la piscine de l'hôtel.</p>
+  </Chapitre>
+
+  <section class="onglets" data-onglets aria-labelledby="onglets-titre">
+    <div class="onglets__photos" aria-hidden="true">
+      {offres.map((o, i) => { const p = photoDe(o.photo); return <img class:list={['onglets__photo', { 'is-active': i === 0 }]} data-onglet-photo src={asset(p.src)} alt="" width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" />; })}
+    </div>
+    <div class="wrap onglets__contenu">
+      <h2 class="petite-cap" id="onglets-titre">L'hôtel</h2>
+      <p class="onglets__intro">{site.hotel.intro}</p>
+      <div class="onglets__liste" role="tablist" aria-label="Les services de l'hôtel">
+        {offres.map((o, i) => (
+          <button class="onglet" role="tab" id={`onglet-${i}`} aria-controls={`panneau-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} type="button">
+            <span class="onglet__nom">{o.nom}</span><span class="onglet__barre" aria-hidden="true"></span>
+          </button>
+        ))}
+      </div>
+      {offres.map((o, i) => (
+        <div class="onglets__panneau" role="tabpanel" id={`panneau-${i}`} aria-labelledby={`onglet-${i}`} hidden={i !== 0}>
+          <p>{o.texte}{o.textePlaceholder && <span class="illu">texte illustratif</span>}</p>
+        </div>
+      ))}
+      <p class="onglets__action"><a class="btn" href={u('/hotel/')}>Découvrir l'hôtel</a></p>
+    </div>
+  </section>
+
+  <section class="galerie" aria-label="L'hôtel en noir et blanc">
+    <div class="galerie__bande">
+      {galerie.map((p, i) => (
+        <figure class:list={['galerie__item', `galerie__item--${hauteurs[i]}`]} data-reveal="up" data-delay={String(i * 0.08)} data-cursor="Voir">
+          <img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" />
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="cloture" data-rideau aria-labelledby="cloture-titre">
+    <div class="rideau" aria-hidden="true"></div>
+    <div class="wrap cloture__bloc">
+      <p class="chiffre chiffre--centre" aria-hidden="true"><span data-compteur={String(c.heure.valeur)}>{c.heure.valeur}</span></p>
+      <h2 class="petite-cap" id="cloture-titre"><span class="sr-only">{c.heure.valeur} {c.heure.libelle}</span><span aria-hidden="true">{c.heure.libelle}</span></h2>
+      <p class="cloture__sous">{c.heure.sousLibelle}.</p>
+      <address class="cloture__adresse">{adresseLigne()}</address>
+      <dl class="cloture__horaires">
+        {resume.map((r) => <div><dt>{r.libelle}</dt><dd>{r.valeur}</dd></div>)}
+      </dl>
+      <div class="actions actions--centre">
+        <a class="btn btn--primary" href={u('/reservation/')}>Réserver une table</a>
+        <a class="lien" href={telHref()}>{site.telephone}</a>
+      </div>
+    </div>
+  </section>
+</Base>

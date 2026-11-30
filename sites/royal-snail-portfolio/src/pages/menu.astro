@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroPage from '../components/HeroPage.astro';
+import { site, photoDe, menuServices, menuOptions } from '../data/site';
+import { u, asset } from '../lib/url';
+const menu = site.menus[0];
+const photos = ['/photos/facade-piscine.webp', '/photos/chap-verres.webp', '/photos/menu-bar.webp'].map(photoDe);
+---
+<Base title="Le menu" description={`Le menu 4 services de La Table du Royal Snail à Namur : ${menu.prix} par personne, servi pour la table entière. Carpaccio de Saint-Jacques, filet de biche rôti.`}>
+  <HeroPage titre="Le menu" chiffre={site.chiffres.services} sur={`${menu.nom}, ${menu.prix}`}>
+    <p>{menu.services} services, {menu.quand}. Une carte qui change avec les produits de saison, signée Carl Gillain.</p>
+  </HeroPage>
+
+  <section class="section" aria-labelledby="menu-titre">
+    <div class="wrap menu__grille">
+      <h2 class="sr-only" id="menu-titre">{menu.nom}</h2>
+      <ol class="menu__liste" aria-labelledby="menu-titre">
+        {menuServices.map((p, i) => (
+          <li class="menu__ligne" data-reveal="up">
+            <span class="menu__numero" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span class="menu__nom">{p.nom}</span>
+            {p.description && <span class="menu__desc">{p.description}</span>}
+          </li>
+        ))}
+      </ol>
+      <aside class="menu__cote" data-reveal="fade">
+        <p class="petite-cap">Suppléments et options</p>
+        <ul class="menu__options">
+          {menuOptions.map((p) => <li><span>{p.nom}</span>{p.prix && <strong>{p.prix}</strong>}</li>)}
+        </ul>
+        <p class="muted">{site.reservation.note} Les plats de saison changent : la carte ci-contre est celle du moment.</p>
+        <p class="actions"><a class="btn" href={u('/carte/')}>La carte</a> <a class="btn btn--primary" href={u('/reservation/')}>Réserver</a></p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--photos" aria-label="La maison">
+    <div class="wrap triptyque">
+      {photos.map((p, i) => (
+        <figure class:list={['triptyque__item', `triptyque__item--${i}`]} data-reveal="clip" data-delay={String(i * 0.1)}>
+          <img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" />
+        </figure>
+      ))}
+    </div>
+  </section>
+</Base>

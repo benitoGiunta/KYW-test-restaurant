@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroPage from '../components/HeroPage.astro';
+import { site, photoDe, telHref } from '../data/site';
+import { asset } from '../lib/url';
+const offres = site.hotel.offres;
+---
+<Base title="L'hôtel" description={`L'hôtel The Royal Snail à Namur : chambres de ${site.hotel.chambres[0].prix} à ${site.hotel.chambres[6].prix}, wellness et salle de séminaire. Renseignements au ${site.telephone}.`}>
+  <HeroPage titre="L'hôtel" sur="Chambres, wellness, séminaire">
+    <p>{site.hotel.intro}</p>
+  </HeroPage>
+
+  <section class="section" aria-label="Les services de l'hôtel">
+    <div class="wrap offres">
+      {offres.map((o, i) => { const p = photoDe(o.photo); return (
+        <article class:list={['offre', { 'offre--inverse': i % 2 === 1 }]}>
+          <figure class="offre__photo" data-reveal="clip">
+            <img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" />
+          </figure>
+          <div class="offre__texte">
+            <h2 class="offre__nom">{o.nom}</h2>
+            <p>{o.texte}{o.textePlaceholder && <span class="illu">texte illustratif</span>}</p>
+            {o.nom === 'Chambres' && (
+              <ul class="menu__options">
+                {site.hotel.chambres.map((c) => <li><span>{c.nom}</span><strong>{c.prix}</strong></li>)}
+              </ul>
+            )}
+            {o.nom === 'Chambres' && <p class="muted">{site.hotel.chambresNote}</p>}
+          </div>
+        </article>
+      ); })}
+    </div>
+  </section>
+
+  <section class="section section--contact" aria-labelledby="contact-titre">
+    <div class="wrap contact">
+      <h2 class="petite-cap" id="contact-titre">Réserver une chambre ou demander un forfait</h2>
+      <p class="contact__texte">Pour une chambre, le wellness ou un séminaire, appelez l'hôtel ou passez par son site.</p>
+      <p class="actions"><a class="btn btn--primary" href={telHref()}>Appeler le {site.telephone}</a> <a class="btn" href={site.url} rel="noopener">Site de l'hôtel</a></p>
+    </div>
+  </section>
+</Base>
