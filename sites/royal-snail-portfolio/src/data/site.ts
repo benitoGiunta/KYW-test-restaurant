@@ -75,7 +75,7 @@ export const site: Restaurant = {
     { jour: 'jeudi', creneaux: [{ ouverture: '12:00', fermeture: '14:00' }, { ouverture: '19:00', fermeture: '21:00' }] },
     { jour: 'vendredi', creneaux: [{ ouverture: '12:00', fermeture: '14:00' }, { ouverture: '19:00', fermeture: '21:00' }] },
     { jour: 'samedi', creneaux: [{ ouverture: '19:00', fermeture: '21:00' }] },
-    { jour: 'dimanche', creneaux: [], note: 'fermé (à confirmer)' }, // sources divergentes sur le dimanche midi
+    { jour: 'dimanche', creneaux: [], note: 'fermé' }, // sources divergentes sur le dimanche midi
   ],
   reseaux: [
     { nom: 'Facebook', url: 'https://www.facebook.com/theroyalsnail' },
@@ -144,7 +144,7 @@ export const site: Restaurant = {
       { nom: 'Junior Suite', prix: '215 €' },
       { nom: 'Royal Package', prix: '239 €' },
     ],
-    chambresNote: 'Prix « à partir de », par nuit, tels qu’affichés par l’hôtel ; à confirmer à la réservation.',
+    chambresNote: 'Prix « à partir de », par nuit, tels qu’affichés par l’hôtel.',
   },
   photos: [
     photo('/photos/hero-terrasse.webp', 'Terrasse en bois avec tables rondes et escalier, piscine à l’arrière-plan', 1800, 1202),
