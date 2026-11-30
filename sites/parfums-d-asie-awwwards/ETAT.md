@@ -22,3 +22,7 @@
 - L'odomètre n'existe qu'avec `.motion` : en réduit ou sans JS, le « 31 » imprimé reste.
 - Les numéros du rideau viennent des données (116 plats, n° 11 rue Patenier, indicatif 081) ; 404 pour une adresse inconnue.
 - Port 4471 occupé par un autre agent : serveur de contrôle sur 4497.
+
+## Phase 3 (construction-3)
+- Cibles tactiles et survol du logo corrigés (motion.css), rebuild OK, audit 0 FAIL, captures ciblées réservation et a-propos propres. RAPPORT.md écrit.
+- Reste : critique jury indépendant (non lancé), contraste de la note du pied KYW (paquet).
