@@ -1,4 +1,4 @@
-# ETAT : loco-lunch awwwards, phase 2 (construction-2) terminée
+# ETAT : loco-lunch awwwards, phase 3 (construction-3, QA) terminée
 
 ## Fait (phase 1)
 - DESIGN.md, scaffold Astro 5, engine (sans GL), pages `/`, `/carte/`, `/histoire/`, `/reservation/` (Commander), 404, données, photos.
@@ -24,3 +24,9 @@
 - `scrollWidth` > viewport venait du pied en `font-size` 37vw : plafonné à 30vw.
 - Display Clash : `letter-spacing` < -0.035em colle les mots, ajouter `word-spacing`.
 - Survols en `translate`/`rotate` (propriétés individuelles), jamais `transform`, pour ne pas croiser GSAP.
+
+## Fait (phase 3)
+- Corrections : overflow horizontal du mur, CLS mobile (boutons empilés, polices de repli), cibles du pied. Voir RAPPORT.md. Build OK, `pnpm index` fait.
+
+## Reste
+- Critique jury indépendant, captures complètes carte, histoire, réservation, logo sans survol, remplacement des illustratifs éventuels.
