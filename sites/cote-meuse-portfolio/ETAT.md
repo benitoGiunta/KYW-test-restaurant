@@ -55,3 +55,9 @@
 - Fait : REVUE-1.md écrit (verdict A_CORRIGER : 0 F0, 4 F1, 9 F2, 6 F3). Mesures axe/console/débordement sur 8 pages x 1440 et 390 ; captures desktop lues (home, bateau, terrasse, groupes, histoire, carte).
 - Reste : captures mobiles, reservation et 404 non ouvertes (mesures seules) ; formulaire, clavier, reduced-motion non rejoués.
 - Pièges : la « 404 » du QA est la page racine ; contraste « à vérifier » massif sur les héros photo.
+
+# Publication (agent publication, 30/11/2026, phase test)
+Fait : build des 3 variantes OK (portfolio, awwwards, legacy) ; `node scripts/index.mjs` OK (index : 3 liens cote-meuse présents) ; noindex et kyw-footer vérifiés ; serveur local 4620 (PID 2889) arrêté après vérification. Commit local 6add6e88 (dist/suivi/index.html régénéré).
+Reste : PAS de push. Le push est refusé (non fast-forward) : la branche locale a 11 commits cote-meuse non poussés (revues 1 à 3, révisions, correctifs legacy et portfolio) et l'origine a 28 commits plus récents (dont 3512020b, QA legacy). Les deux côtés ont touché dist/ ; un rebase a conflicté sur dist/suivi/index.html et a été annulé (rien perdu, autostash réappliqué).
+Pièges : ne pas forcer le push ; reconcilier d'abord (rebase sur origin, puis remesurer dist/cote-meuse), puis publier via scripts/publier.sh une seule fois. Les publications des variantes ne doivent pas partir d'un état local en retard sur origin.
+Hypothèse : awwwards publiable selon la règle (REVUE-2 A_CORRIGER, 0 F0/F1 ; 3 F2 restants, dont F2-1b et F2-7 que le verdict demandait avant PUBLIABLE).
