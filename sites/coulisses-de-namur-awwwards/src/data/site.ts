@@ -76,7 +76,7 @@ export const affiches = [
 
 export const menusAnnexes = [
   { nom: 'Formule Lunch', detail: 'Deux ou trois services ou plat du jour, uniquement le midi. Détail sur la page Facebook du restaurant.' },
-  { nom: 'Menu des Artistes', detail: 'Trois services, suggestions de saison. Détail sur la page Facebook du restaurant.' },
+  { nom: 'Menu des Artistes', detail: 'Trois services, suggestions de saison. Composition à retrouver sur Facebook.' },
 ];
 
 export const histoire = [
