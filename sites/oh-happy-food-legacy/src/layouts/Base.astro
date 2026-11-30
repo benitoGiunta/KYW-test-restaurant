@@ -5,8 +5,8 @@ import Contact from '../components/Contact.astro';
 import KywFooter from '@kyw/footer';
 import '../styles/page.css';
 import { resto } from '../data/site';
-interface Props { title: string; description: string; page: string; close?: boolean }
-const { title, description, page, close = true } = Astro.props;
+interface Props { title: string; description: string; page: string; close?: boolean; closeTitre?: string; closeTexte?: string; closePhoto?: any }
+const { title, description, page, close = true, closeTitre, closeTexte, closePhoto } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
@@ -24,6 +24,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
     <link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap" rel="stylesheet" />
     {page !== '404' && <link rel="canonical" href={canonical} />}
+    <script type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@type": "LocalBusiness", name: resto.nom, description: resto.baseline, url: canonical, telephone: resto.tel, email: resto.email, address: { "@type": "PostalAddress", streetAddress: resto.rue, postalCode: "5100", addressLocality: "Wépion", addressCountry: "BE" } })} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_BE" />
     <meta property="og:title" content={title} />
@@ -36,7 +37,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <a class="skip" href="#contenu">Aller au contenu</a>
     <Nav page={page} />
     <main id="contenu" tabindex="-1"><slot /></main>
-    {close && <Contact />}
+    {close && <Contact titre={closeTitre} texte={closeTexte} photo={closePhoto} />}
     <Footer />
     <script is:inline>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
 document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
