@@ -27,7 +27,7 @@ export function setupMotion() {
   });
 
   onPage(() => {
-    const cleanups = [etat(), suggestion(), onglets(), lignesEcrites(), apercu(), prixEcrits(), motsGeants(), aujourdhui(), formulaire()];
+    const cleanups = [etat(), suggestion(), onglets(), lignesEcrites(), apercu(), prixEcrits(), motsGeants(), aujourdhui(), formulaire(), cherche(), liensPlats()];
     return () => cleanups.forEach((c) => c && c());
   });
 }
@@ -238,8 +238,110 @@ function formulaire() {
     e.preventDefault();
     const f = new FormData(form);
     const corps = ['Nom : ' + f.get('nom'), 'Date : ' + f.get('date'), 'Service : ' + f.get('service'), 'Couverts : ' + f.get('couverts'), '', String(f.get('message') || '')].join('\n');
+    const etat = form.querySelector<HTMLElement>('[data-form-etat]');
+    if (etat) etat.innerHTML = `Votre messagerie s'ouvre avec le message prêt. Rien n'est envoyé avant que vous le validiez. Elle ne s'ouvre pas ? Appelez le <a href="tel:+3281738822">081 73 88 22</a>.`;
     window.location.href = `${form.action}?subject=${encodeURIComponent('Réservation')}&body=${encodeURIComponent(corps)}`;
   };
   form.addEventListener('submit', go);
   return () => form.removeEventListener('submit', go);
+}
+
+/* ---------- Phase 2 : signature « la carte se réécrit » (recherche par numéro) et liens des spécialités ---------- */
+const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+/** Ouvre une liste d'ardoise (lignes visibles sans clip) : évite une ligne restée fermée dans un panneau caché. */
+function reveler(liste: Element) {
+  liste.classList.add('est-ecrit');
+  gsap.set(liste.querySelectorAll('.ligne'), { clearProps: 'clipPath' });
+}
+
+function selectionnerOnglet(panneauId: string) {
+  const tab = document.querySelector<HTMLButtonElement>(`[data-onglets] [aria-controls="${panneauId}"]`);
+  if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
+}
+
+/** Recherche : chaque frappe efface les lignes puis réécrit celles qui restent (clip-path), compteur annoncé (aria-live). */
+function cherche() {
+  const root = document.querySelector<HTMLElement>('[data-cherche]');
+  const ardoise = document.querySelector<HTMLElement>('[data-ardoise]');
+  if (!root || !ardoise) return;
+  const input = root.querySelector<HTMLInputElement>('input')!;
+  const effacer = root.querySelector<HTMLButtonElement>('[data-cherche-effacer]')!;
+  const etat = root.querySelector<HTMLElement>('[data-cherche-etat]')!;
+  const lignes = [...ardoise.querySelectorAll<HTMLElement>('.ligne')];
+  const cats = [...ardoise.querySelectorAll<HTMLElement>('.cat')];
+  const index = lignes.map((l) => ({ l, num: norm(l.dataset.num || ''), txt: norm(l.querySelector('.ligne__texte')?.textContent || '') }));
+  const reduced = prefersReducedMotion();
+  root.hidden = false;
+  let tl: gsap.core.Tween | null = null;
+
+  const filtrer = () => {
+    const q = norm(input.value);
+    effacer.hidden = !q;
+    if (!q) {
+      delete ardoise.dataset.filtre;
+      lignes.forEach((l) => { l.removeAttribute('data-cache'); l.removeAttribute('data-trouve'); });
+      cats.forEach((c) => c.removeAttribute('data-cache'));
+      etat.textContent = '';
+      etat.removeAttribute('data-vide');
+      ScrollTrigger.refresh();
+      return;
+    }
+    ardoise.dataset.filtre = '';
+    ardoise.querySelectorAll('.lignes').forEach(reveler);
+    const mots = q.split(/\s+/);
+    let n = 0;
+    const visibles: HTMLElement[] = [];
+    index.forEach(({ l, num, txt }) => {
+      const ok = mots.every((m) => num.startsWith(m) || txt.includes(m));
+      l.toggleAttribute('data-cache', !ok);
+      l.toggleAttribute('data-trouve', ok && num === q);
+      if (ok) { n++; visibles.push(l); }
+    });
+    cats.forEach((c) => c.toggleAttribute('data-cache', !c.querySelector('.ligne:not([data-cache])')));
+    etat.toggleAttribute('data-vide', n === 0);
+    etat.textContent = n === 0
+      ? `Aucun plat pour « ${input.value.trim()} ». Essayez un numéro (40) ou un mot (canard).`
+      : `${n} plat${n > 1 ? 's' : ''} sur ${lignes.length}`;
+    if (!reduced) {
+      tl?.kill();
+      tl = gsap.fromTo(visibles.slice(0, 24), { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.45, ease: ease.out, stagger: 0.025, clearProps: 'clipPath' });
+    }
+  };
+  const vider = () => { input.value = ''; filtrer(); input.focus(); };
+  const touche = (e: KeyboardEvent) => { if (e.key === 'Escape' && input.value) { e.preventDefault(); vider(); } };
+  input.addEventListener('input', filtrer);
+  input.addEventListener('keydown', touche);
+  effacer.addEventListener('click', vider);
+  return () => { input.removeEventListener('input', filtrer); input.removeEventListener('keydown', touche); effacer.removeEventListener('click', vider); tl?.kill(); };
+}
+
+/** Une spécialité (ou un lien #plat-NN) ouvre le bon onglet, défile jusqu'à la ligne et la surligne un instant. */
+function liensPlats() {
+  const aller = (id: string) => {
+    const cible = document.getElementById(id);
+    if (!cible || !cible.classList.contains('ligne')) return false;
+    const input = document.querySelector<HTMLInputElement>('#cherche-champ');
+    if (input?.value) { input.value = ''; input.dispatchEvent(new Event('input')); }
+    const panneau = cible.closest<HTMLElement>('.panneau');
+    if (panneau) selectionnerOnglet(panneau.id);
+    const liste = cible.closest('.lignes');
+    if (liste) reveler(liste);
+    requestAnimationFrame(() => {
+      cible.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+      cible.toggleAttribute('data-flash', true);
+      setTimeout(() => cible.removeAttribute('data-flash'), 2600);
+    });
+    return true;
+  };
+  const clic = (e: Event) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-plat]');
+    if (!a) return;
+    if (aller(`plat-${a.dataset.plat}`)) { e.preventDefault(); history.replaceState(null, '', `#plat-${a.dataset.plat}`); }
+  };
+  const hash = () => { if (location.hash.startsWith('#plat-')) aller(location.hash.slice(1)); };
+  document.addEventListener('click', clic);
+  addEventListener('hashchange', hash);
+  hash();
+  return () => { document.removeEventListener('click', clic); removeEventListener('hashchange', hash); };
 }
