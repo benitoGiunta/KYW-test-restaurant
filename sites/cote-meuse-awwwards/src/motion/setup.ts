@@ -1,9 +1,11 @@
-// Mouvement global (phase 1 : transition de page seule, la phase 2 ajoute la jauge des ponts et les révélations).
+// Mouvement global : transition de page et module pilote des ponts (jauge, flottaison, intro, chiffres).
 // Transition « descendre d'un pont » : le rideau monte du bas comme la coque d'un bateau.
 import { gsap } from 'gsap';
 import { ease, setTransition } from '../engine';
+import { setupPonts } from './ponts';
 
 export function setupMotion() {
+  setupPonts();
   setTransition({
     leave: (c) => {
       const panneau = c.querySelector('.curtain__panel');

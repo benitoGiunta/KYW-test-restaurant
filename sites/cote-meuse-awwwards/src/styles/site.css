@@ -13,14 +13,8 @@ body { background: var(--c-bg); }
 .prose p { max-width: 62ch; line-height: 1.55; }
 .prose p + p { margin-top: 1em; }
 .lien { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-.lien:hover { color: var(--c-accent); }
 .note { font-size: var(--t-s); color: var(--c-muted); margin-top: 0.75rem; }
 .num { font-variant-numeric: tabular-nums; }
-.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.4rem; border: 1px solid currentColor; font-size: var(--t-s); font-weight: 600; transition: background-color .25s, color .25s, border-color .25s; }
-.btn--plein { background: var(--c-fg); color: var(--c-bg); border-color: var(--c-fg); }
-.btn--plein:hover { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-bg); }
-.btn--trait:hover { background: var(--c-fg); color: var(--c-bg); }
-.btn[aria-current='page'] { background: var(--c-accent); border-color: var(--c-accent); }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: calc(var(--u) * 2); }
 .media { overflow: hidden; background: var(--c-line); }
 .media picture, .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -29,8 +23,6 @@ body { background: var(--c-bg); }
 .site-header { position: absolute; z-index: var(--z-header); inset: 0 0 auto 0; display: flex; justify-content: space-between; align-items: center; padding: calc(var(--u) * 1.2) var(--gutter); background: none; color: var(--c-fg); }
 .site-header__logo { font-family: var(--f-display); font-weight: 800; font-size: 1.25rem; letter-spacing: -0.03em; }
 .site-header nav { display: flex; align-items: center; gap: clamp(0.9rem, 3vw, 2rem); font-size: var(--t-s); font-weight: 600; }
-.nav-lien { padding-block: 0.7rem; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .3s; }
-.nav-lien:hover, .nav-lien[aria-current='page'] { background-size: 100% 1px; }
 
 /* Accueil : pont supérieur, affiche */
 .hero { min-height: 100svh; padding-top: calc(var(--u) * 7); padding-bottom: calc(var(--u) * 3); display: flex; }
@@ -39,7 +31,6 @@ body { background: var(--c-bg); }
 .hero__titre { grid-column: 1 / -1; grid-row: 2; font-size: min(16.4vw, 22rem); letter-spacing: -0.06em; line-height: 0.86; white-space: nowrap; margin-block: var(--u) calc(var(--u) * 2); }
 .hero__media { grid-column: 6 / -1; grid-row: 3; aspect-ratio: 2 / 1; align-self: start; }
 .hero__bas { grid-column: 1 / span 4; grid-row: 3; align-self: end; }
-.hero__titre span { display: inline; }
 .hero__titre .l2 { margin-left: 0; }
 
 /* Les ponts */
@@ -116,3 +107,78 @@ body { background: var(--c-bg); }
   .site-header nav { gap: 0.8rem; }
   .btn { padding: 0 1rem; }
 }
+
+/* ===== Phase 2 : mouvement, interactions, finitions ===== */
+::selection { background: var(--c-accent); color: var(--c-bg); }
+:focus-visible { outline-color: var(--c-accent); }
+
+/* Deux traitements, verbe « embarquer » : (1) le plein monte du bas comme la coque (CTA) ; (2) le trait de flottaison monte et s'épaissit (nav, liens). */
+.btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.4rem; border: 1px solid currentColor;
+  font-size: var(--t-s); font-weight: 600; line-height: 1.2;
+  --remplir: var(--c-fg);
+  background-image: linear-gradient(var(--remplir), var(--remplir)); background-repeat: no-repeat; background-position: 50% 100%; background-size: 100% 0%;
+  transition: background-size .5s cubic-bezier(0.16, 1, 0.3, 1), color .3s, border-color .3s;
+}
+.btn--plein { background-color: var(--c-fg); color: var(--c-bg); border-color: var(--c-fg); --remplir: var(--c-accent); }
+.btn[aria-current='page'] { background-color: var(--c-accent); border-color: var(--c-accent); --remplir: var(--c-fg); }
+.btn:focus-visible { background-size: 100% 100%; color: var(--c-bg); }
+.btn--plein:focus-visible { border-color: var(--c-accent); }
+.btn:active { translate: 0 1px; }
+.nav-lien, .site-header__logo {
+  padding-block: 0.7rem;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.45rem) / 0% 1px no-repeat;
+  transition: background-size .35s cubic-bezier(0.16, 1, 0.3, 1), background-position .35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-lien[aria-current='page'] { background-size: 100% 1px; }
+.nav-lien:focus-visible, .site-header__logo:focus-visible { background-size: 100% 2px; background-position: 0 calc(100% - 0.6rem); }
+.lien { text-decoration-color: currentColor; transition: text-decoration-thickness .3s, text-underline-offset .3s, text-decoration-color .3s; }
+.lien:focus-visible { text-decoration-thickness: 3px; text-underline-offset: 0.12em; text-decoration-color: var(--c-accent); }
+.kyw-footer__link:focus-visible { text-decoration: underline; }
+@media (hover: hover) {
+  .btn:hover { background-size: 100% 100%; color: var(--c-bg); }
+  .btn--plein:hover { border-color: var(--c-accent); }
+  .nav-lien:hover, .site-header__logo:hover { background-size: 100% 2px; background-position: 0 calc(100% - 0.6rem); }
+  .lien:hover { text-decoration-thickness: 3px; text-underline-offset: 0.12em; text-decoration-color: var(--c-accent); }
+  .kyw-footer__link:hover { text-decoration: underline; }
+}
+
+/* Intro du hero : le titre monte d'un cran (variable tweenée par GSAP, aucun transform CSS) */
+.hero__titre span { display: inline-block; translate: 0 calc(var(--monte, 0) * 1em); }
+.motion .hero__titre span { --monte: 0.22; }
+.hero__media { position: relative; }
+/* Ligne de flottaison : repos, le courant passe sous la coque */
+.hero__media { overflow: visible; background: none; }
+.hero__media picture { display: block; overflow: hidden; background: var(--c-line); }
+/* Ligne de flottaison sous la photo : la terrasse posée sur l'eau ; au téléphone, dans le bas de la photo */
+.flottaison { position: absolute; left: 0; top: calc(100% + 10px); width: 100%; height: 22px; overflow: hidden; pointer-events: none; }
+.flottaison path { fill: none; stroke: var(--c-fg); stroke-opacity: 0.7; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+@media (max-width: 800px) {
+  .flottaison { top: auto; bottom: 7%; height: 18px; }
+  .flottaison path { stroke: #fff; stroke-opacity: 0.9; }
+  .hist > * { grid-column: 1 / -1 !important; }
+}
+
+/* Jauge des ponts : la signature */
+.jauge { position: fixed; z-index: var(--z-header); left: clamp(6px, calc(var(--gutter) * 0.28), 14px); top: 27vh; height: 46vh; display: grid; grid-template-columns: 2px auto; column-gap: 7px; pointer-events: none; color: var(--c-fg); transition: color .4s; }
+.jauge[data-ton='teck'] { --c-fg: var(--teck-fg); --c-muted: var(--teck-muted); --c-line: var(--teck-line); --c-accent: var(--teck-accent); }
+.jauge[data-ton='cale'] { --c-fg: var(--cale-fg); --c-muted: var(--cale-muted); --c-line: var(--cale-line); --c-accent: var(--cale-accent); }
+.jauge__rail { position: relative; background: var(--c-line); transition: background-color .4s; }
+.jauge__plein { position: absolute; inset: 0; background: var(--c-accent); transform-origin: 50% 0%; transition: background-color .4s; }
+html:not(.js) .jauge { display: none; }
+.jauge__crans span { position: absolute; left: -3px; width: 8px; height: 2px; background: var(--c-fg); }
+.jauge__nom { writing-mode: vertical-rl; rotate: 180deg; font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--c-muted); white-space: nowrap; overflow: hidden; align-self: end; transition: color .4s; }
+.jauge__txt { display: block; }
+@media (max-width: 1100px) { .jauge { grid-template-columns: 2px; } .jauge__nom { display: none; } }
+@media (max-width: 800px) { .jauge { left: 4px; top: 30vh; height: 40vh; } .jauge__crans span { left: -2px; width: 6px; } }
+@media print { .jauge { display: none; } }
+
+/* Capitales accentuées (« À quai ») dans les masques de SplitText */
+.split-line { padding-top: 0.16em; margin-top: -0.16em; }
+/* Marge du flanc : au bureau, la jauge a sa propre colonne à gauche du contenu */
+@media (min-width: 1101px) {
+  .wrap { padding-left: calc(var(--gutter) + 20px); }
+  .site-header { padding-left: calc(var(--gutter) + 20px); }
+}
+/* Rideau : la coque qui monte porte le nom du bateau */
+.curtain__nom { position: absolute; left: var(--gutter); bottom: var(--gutter); font-family: var(--f-display); font-weight: 800; font-size: var(--t-xl); letter-spacing: -0.05em; line-height: 0.9; color: #e6edef; }
