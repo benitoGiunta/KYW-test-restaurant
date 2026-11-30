@@ -157,7 +157,7 @@ export const guinguette = {
     connue: false,
     placeholder: true,
     exemple: {
-      texte: 'Une large terrasse est mentionnée par une source tierce : places, jours et horaires sont à confirmer avec le restaurant.',
+      texte: 'Une terrasse vous attend aux beaux jours : pour les places et les horaires, appelez la maison.',
       points: ['terrasse large (source tierce)*', 'nombre de places*', 'jours et horaires*', 'animaux acceptés ?*'],
     },
   },
@@ -166,7 +166,7 @@ export const guinguette = {
     faits: [
       { titre: 'Une canette offerte', texte: 'pour tout plat emporté.' },
       { titre: 'Emballage 1,50 €', texte: 'supplément emballage à emporter, selon la carte sur place.' },
-      { titre: 'Livraison', texte: 'proposée par la maison (zone et frais : à confirmer).' },
+      { titre: 'Livraison', texte: 'proposée par la maison : zone et frais auprès du restaurant.' },
     ],
     pdf: 'http://www.pizzerialadolcevita.be/#menu',
   },
