@@ -1,4 +1,7 @@
-# ETAT — parfums-d-asie · portfolio · phase 2 faite (construction-2) ; phase 1 ci-dessous
+# ETAT — parfums-d-asie · portfolio · phase 3 (QA) faite
+
+Phase 3 : axe label-content-name-mismatch corrigé (a.spec sans aria-label), rebuild OK, RAPPORT.md écrit. Reste : voir RAPPORT.md (points ouverts).
+
 
 ## Fait
 - Gabarit ardoise copié (sans dist/ node_modules), package renommé, DESIGN.md (matrice, décisions).
