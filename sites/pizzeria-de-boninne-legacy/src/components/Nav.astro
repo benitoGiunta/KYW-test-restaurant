@@ -5,15 +5,36 @@ const { base } = Astro.props;
 <header class="nav">
   <div class="container nav__in">
     <a class="nav__brand" href={base} aria-label={`${resto.nom}, ${resto.lieu}, accueil`}>
-      <img src={`${base}photos/05-logo.png`} width="659" height="517" alt={`${resto.nom} ${resto.lieu}`} />
+      <img src={`${base}photos/05-logo.png`} width="659" height="517" alt="" />
     </a>
-    <nav aria-label="Principale">
+    <button class="btn btn--secondary btn--s nav__toggle" type="button" popovertarget="menu" aria-controls="menu" aria-expanded="false">Menu</button>
+    <nav id="menu" popover="auto" aria-label="Principale">
       <ul class="nav__links">
         <li><a href="#carte">La carte</a></li>
         <li><a href="#histoire">Notre histoire</a></li>
         <li><a href="#contact">Horaires et contact</a></li>
-        <li><a class="btn btn--primary btn--s" href={resto.telHref}>{resto.tel}</a></li>
+        <li><a class="btn btn--secondary btn--s" href={resto.telHref}>Réserver au {resto.tel}</a></li>
       </ul>
     </nav>
   </div>
 </header>
+<script>
+  const menu = document.getElementById('menu');
+  const toggle = document.querySelector('.nav__toggle');
+  if (menu && toggle) {
+    const sync = () => toggle.setAttribute('aria-expanded', String(menu.matches(':popover-open')));
+    menu.addEventListener('toggle', sync);
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { if (menu.matches(':popover-open')) menu.hidePopover(); }));
+  }
+  // lien actif : la section la plus haute qui a franchi le tiers supérieur de l'écran
+  const liens = [...document.querySelectorAll('.nav__links a[href^="#"]')];
+  const cibles = liens.map((a) => document.querySelector(a.getAttribute('href') as string));
+  const marquer = () => {
+    const seuil = window.innerHeight * 0.35;
+    let actif = -1;
+    cibles.forEach((el, i) => { if (el && el.getBoundingClientRect().top <= seuil) actif = i; });
+    liens.forEach((a, i) => (i === actif ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  document.addEventListener('scroll', marquer, { passive: true });
+  marquer();
+</script>

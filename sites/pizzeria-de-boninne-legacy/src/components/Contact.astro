@@ -20,20 +20,78 @@ import { resto, horaires, feries } from '../data/site';
         <p><a href={resto.itineraire} rel="noopener">Obtenir l’itinéraire</a></p>
       </address>
     </div>
-    <form class="form" id="formulaire" data-endpoint="" method="post" action="#contact">
-      <h3>Réserver ou écrire</h3>
+    <form class="form" id="formulaire" data-endpoint="" action="#contact" novalidate aria-labelledby="form-titre">
+      <h3 id="form-titre">Réserver ou écrire</h3>
       <p class="muted">Réservation, événement privé ou question : le plus rapide reste le téléphone.</p>
-      <label>Votre nom<input type="text" name="nom" autocomplete="name" required /></label>
-      <label>Votre e-mail<input type="email" name="email" autocomplete="email" required /></label>
-      <label>Sujet
-        <select name="sujet" required>
+      <div class="field">
+        <label for="f-nom">Votre nom</label>
+        <input id="f-nom" type="text" name="nom" autocomplete="name" placeholder="Prénom et nom" required aria-describedby="f-nom-aide" />
+        <p class="help" id="f-nom-aide"></p>
+      </div>
+      <div class="field">
+        <label for="f-email">Votre e-mail</label>
+        <input id="f-email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="nom@exemple.be" required aria-describedby="f-email-aide" />
+        <p class="help" id="f-email-aide"></p>
+      </div>
+      <div class="field">
+        <label for="f-sujet">Sujet</label>
+        <select id="f-sujet" name="sujet" required aria-describedby="f-sujet-aide">
           <option value="">Choisir un sujet</option>
           <option>Réservation</option><option>Événement privé</option><option>Autre</option>
         </select>
-      </label>
-      <label>Votre message<textarea name="message" rows="4" required></textarea></label>
-      <button class="btn btn--primary" type="submit">Envoyer</button>
+        <p class="help" id="f-sujet-aide"></p>
+      </div>
+      <div class="field">
+        <label for="f-message">Votre message</label>
+        <textarea id="f-message" name="message" rows="4" placeholder="Date, heure et nombre de personnes" required aria-describedby="f-message-aide"></textarea>
+        <p class="help" id="f-message-aide"></p>
+      </div>
+      <button class="btn btn--primary" type="submit">Envoyer le message</button>
+      <p class="form__statut" role="status" aria-live="polite"></p>
       <p class="muted" data-placeholder="true">Maquette : l’envoi n’est pas branché.</p>
     </form>
   </div>
 </section>
+<script>
+  const msgs: Record<string, string> = {
+    nom: 'Indiquez votre nom.',
+    email: 'Cette adresse semble incomplète. Écrivez-la sous la forme nom@exemple.be.',
+    sujet: 'Choisissez un sujet dans la liste.',
+    message: 'Écrivez votre message.',
+  };
+  const form = document.querySelector<HTMLFormElement>('form[data-endpoint]');
+  if (form) {
+    const champs = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea')];
+    const statut = form.querySelector('.form__statut') as HTMLElement;
+    const aide = (c: HTMLElement) => document.getElementById(c.id + '-aide') as HTMLElement;
+    const verifier = (c: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+      const ok = c.checkValidity() && c.value.trim() !== '';
+      if (ok) { c.removeAttribute('aria-invalid'); aide(c).textContent = ''; }
+      else { c.setAttribute('aria-invalid', 'true'); aide(c).textContent = msgs[c.name]; }
+      return ok;
+    };
+    champs.forEach((c) => {
+      c.addEventListener('blur', () => { if (c.value !== '' || c.hasAttribute('aria-invalid')) verifier(c); });
+      c.addEventListener('input', () => { if (c.hasAttribute('aria-invalid')) verifier(c); });
+      c.addEventListener('change', () => { if (c.hasAttribute('aria-invalid')) verifier(c); });
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      statut.textContent = '';
+      const mauvais = champs.filter((c) => !verifier(c));
+      if (mauvais.length) { mauvais[0].focus(); statut.textContent = 'Certains champs sont à corriger.'; return; }
+      if (!form.dataset.endpoint) { statut.textContent = 'Rien n’a été envoyé : ce formulaire n’est pas encore relié.'; return; }
+    });
+  }
+  // jour courant des horaires (heure de Bruxelles)
+  const jours = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  const nom = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date());
+  const auj = jours.find((j) => j.toLowerCase() === nom.toLowerCase());
+  document.querySelectorAll('.schedule__r').forEach((r) => {
+    const dt = r.querySelector('dt');
+    if (dt && dt.textContent === auj) {
+      r.setAttribute('aria-current', 'date');
+      const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'aujourd’hui'; dt.append(' ', t);
+    }
+  });
+</script>
