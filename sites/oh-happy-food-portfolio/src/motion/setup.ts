@@ -7,9 +7,9 @@ export function setupMotion() {
   setLoaderFormat((p) => `p. ${Math.max(1, Math.round(p))}`);
   setLoaderExit((root) =>
     gsap.timeline()
-      .to(root.querySelector('.etiquette'), { scale: 0.97, duration: 0.18, ease: 'power2.in' })
-      .to(root.querySelector('.etiquette'), { scale: 1, duration: 0.25, ease: 'back.out(2)' })
-      .to(root, { yPercent: -100, duration: 0.75, ease: ease.inOut }, '+=0.05'),
+      .to(root.querySelector('.etiquette'), { scale: 0.97, duration: 0.12, ease: 'power2.in' })
+      .to(root.querySelector('.etiquette'), { scale: 1, duration: 0.18, ease: 'back.out(2)' })
+      .to(root, { yPercent: -100, duration: 0.5, ease: ease.inOut }, '+=0.02'),
   );
   setTransition({
     leave: (c) => gsap.timeline()

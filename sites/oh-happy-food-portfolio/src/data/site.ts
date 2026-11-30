@@ -122,7 +122,7 @@ export const cahier = {
     lignes: [
       { service: 'Les mardis', texte: 'Ateliers enfants après l’école' },
       { service: 'Décembre', texte: 'Stage cuisine de fêtes, 6 à 12 ans' },
-      { service: 'En équipe', texte: 'Teambuilding dès 8 personnes' },
+      { service: 'En équipe', texte: 'Teambuilding sur devis' },
     ],
     prix: [{ libelle: 'teambuilding', prix: 'dès 75 € HTVA par personne' }],
   },
@@ -158,11 +158,11 @@ export const cahier = {
       lignes: [l('Formules famille', null), l('Lunchs d’entreprise', null)],
     },
   ] as CategorieSommaire[],
-  /** Noms lus sur les logos affichés par le site actuel (aucune précision sur la nature du partenariat). */
+  /** Noms lus sur les logos du site d'origine (nature du partenariat non précisée). */
   partenaires: [
-    { nom: 'Paysans Artisans', precision: 'logo affiché sur le site actuel, nom à confirmer' },
-    { nom: 'Notre-Dame au Bois', precision: 'fraises de Wépion, nom lu sur un logo, à confirmer' },
-    { nom: 'Jardin animé', precision: 'logo affiché sur le site actuel, nom à confirmer' },
+    { nom: 'Paysans Artisans', precision: '' },
+    { nom: 'Notre-Dame au Bois', precision: 'fraises de Wépion' },
+    { nom: 'Jardin animé', precision: '' },
   ] as Partenaire[],
   postale: {
     titre: 'Un mot de Gwen',
