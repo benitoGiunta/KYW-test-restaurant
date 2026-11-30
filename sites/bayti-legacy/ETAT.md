@@ -22,3 +22,6 @@ AUDIT.md, DESIGN.md, comp.md, thème Squeeze, 8 pages, build OK, KywFooter, noin
 - .hallmark/log.json en conflit (UU) : non touché ; entrée de log bayti-legacy à écrire par la session mère.
 - Pas de finish review sous-agent (self), pas de jury. Contraste paper-hover à vérifier si repris.
 - Serveurs arrêtés.
+
+## Passe de revue 1 (relecteur-site, 30/11/2026)
+Fait : REVUE-1.md écrit (A_CORRIGER, F0 0, F1 0, F2 5, F3 7). Captures ciblées ajoutées dans `.shots-bayti-legacy-revue1/` (menu, carte-restaurant, avis, galerie, chez-vous, 404 mobile, burger). Reste : traiter F2-1 à F2-5 puis passe 2. Pièges : QA-revue1.md lisait mal `reduced.moving` et `skipLinkFirst` (faux positifs) ; sloplint en file:// signale de faux FAIL (polices, logo).
