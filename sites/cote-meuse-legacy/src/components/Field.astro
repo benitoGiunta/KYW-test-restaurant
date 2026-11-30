@@ -1,0 +1,17 @@
+---
+// Champ de formulaire : label visible au-dessus, aide réservée (1lh), messages liés par aria-describedby.
+const { id, label, name, type = 'text', optional = false, help = '', missing = 'Ce champ est à remplir.', format = '', rows, options, ...rest } = Astro.props;
+---
+<div class="field">
+  <label for={id}>{label}{optional && <span class="opt"> (facultatif)</span>}</label>
+  {options ? (
+    <select id={id} name={name} required={!optional} aria-describedby={`${id}-h`} data-missing={missing} {...rest}>
+      {options.map((o) => <option value={o.v} disabled={o.v === ''} selected={o.v === ''}>{o.t}</option>)}
+    </select>
+  ) : rows ? (
+    <textarea id={id} name={name} rows={rows} required={!optional} aria-describedby={`${id}-h`} data-missing={missing} {...rest}></textarea>
+  ) : (
+    <input id={id} name={name} type={type} required={!optional} aria-describedby={`${id}-h`} data-missing={missing} data-format={format || undefined} {...rest} />
+  )}
+  <p class="field-help small" id={`${id}-h`} data-help={help}>{help}</p>
+</div>

@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import Field from '../components/Field.astro';
 import { resto } from '../data/site';
+const couverts = [{ v: '', t: 'Choisir' }, ...Array.from({ length: 12 }, (_, i) => ({ v: String(i + 1), t: String(i + 1) })), { v: '13+', t: '13 ou plus' }];
 ---
 <Base page="reservations/" title="Réserver une table, Côté Meuse à Namur" description="Réserver une table au restaurant Côté Meuse, sur le bateau BelRive à Namur : nombre de personnes, date, heure, ou par téléphone.">
   <header class="page-head container">
@@ -9,15 +11,19 @@ import { resto } from '../data/site';
     <p class="lead">Dites-nous combien vous serez, quel jour et à quelle heure. Les jours d’ouverture sont en bas de page.</p>
   </header>
   <section class="container split">
-    <form class="form" action={`mailto:${resto.email}`} method="post" enctype="text/plain" data-endpoint="" aria-labelledby="f-res">
+    <form class="form" data-endpoint="" novalidate aria-labelledby="f-res">
       <h2 class="h3" id="f-res">Votre demande</h2>
-      <label>Nombre de personnes<input name="personnes" type="number" min="1" max="60" inputmode="numeric" required /></label>
-      <label>Date<input name="date" type="date" required /></label>
-      <label>Heure<input name="heure" type="time" required /></label>
-      <label>Nom<input name="nom" autocomplete="name" required /></label>
-      <label>Téléphone<input name="tel" type="tel" autocomplete="tel" /></label>
+      <p class="small">Tous les champs sont obligatoires, sauf ceux marqués « facultatif ».</p>
+      <Field id="r-pers" label="Nombre de personnes" name="personnes" options={couverts} missing="Choisissez le nombre de personnes." autocomplete="off" />
+      <Field id="r-date" label="Date" name="date" type="date" missing="Choisissez une date." help="Les jours d’ouverture sont en bas de page." />
+      <Field id="r-heure" label="Heure" name="heure" type="text" inputmode="numeric" placeholder="19:30" pattern="([01]?[0-9]|2[0-3]):[0-5][0-9]" format="Écrivez l’heure comme 19:30." missing="Indiquez une heure, par exemple 19:30." autocomplete="off" />
+      <Field id="r-nom" label="Nom" name="nom" autocomplete="name" missing="Indiquez le nom de la réservation." />
+      <Field id="r-tel" label="Téléphone" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="0470 12 34 56" optional help="Pour vous rappeler si besoin." />
       <button class="btn btn-primary" type="submit">Envoyer la demande</button>
-      <p class="small">Votre messagerie s’ouvre avec la demande prête à partir. Pour une table de {resto.couvertsTable} personnes ou plus, le menu est le même pour tous.</p>
+      <div class="form-status" role="status" aria-live="polite">
+        <p class="form-msg" data-unsent hidden>Rien n’a été envoyé : ce formulaire n’est pas encore relié. Pour réserver dès maintenant, appelez le <a href={resto.telHref}>{resto.tel}</a>.</p>
+      </div>
+      <p class="small">Pour une table de {resto.couvertsTable} personnes ou plus, le menu est le même pour tous.</p>
     </form>
     <div class="stack">
       <h2 class="h3">Plus direct</h2>
