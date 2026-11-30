@@ -1,0 +1,2 @@
+id | catégorie | décision | changement | preuve
+1 | brouillon | corrige | ligne « Horaires : à confirmer » retirée du Footer ; horaires du site déjà affichés au-dessus (mardi à samedi, dimanche/lundi fermés) ; la mention « à confirmer » du commentaire de site.ts retirée. Valeur horaires à vérifier (déduite par recherche) | a_verifier ; scan 0 ; capture après : non (retrait d'une ligne texte du pied)

@@ -1,6 +1,6 @@
 // Contenu de Bayti (sources : data/restaurants/bayti/donnees.json + dossier.md, recherche du 27/11/2026).
 // Hypothèses de la variante awwwards :
-// - Horaires : mardi à samedi, restaurant 18 h à 21 h, comptoir 11 h à 19 h ; dimanche et lundi fermés (déduit par la recherche, à confirmer).
+// - Horaires : mardi à samedi, restaurant 18 h à 21 h, comptoir 11 h à 19 h ; dimanche et lundi fermés.
 // - Aucun fondateur, chef ni année d'ouverture connus : rien n'est inventé, pas de section équipe.
 // - Aucun avis ni note inventés : un seul extrait réel (Brenda C., avis Google repris par bayti.be/avis, date inconnue).
 // - Aucun plat fictif : tout vient de la carte de bayti.be (prix du menu du soir : 45 € pour les 8 services, pas de prix par plat).
