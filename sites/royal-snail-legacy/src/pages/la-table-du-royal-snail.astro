@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Reservation from '../components/Reservation.astro';
+import carte from '../data/carte.json';
+import { resto, NB } from '../data/site';
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, '-');
+---
+<Base page="la-table-du-royal-snail/" title="La Table du Royal Snail, cuisine française à Namur" description="La carte et les menus de La Table du Royal Snail, restaurant de l’hôtel avenue de la Plante à Namur : menu lunch à 30 €, menu 4 services à 62 €.">
+  <section class="hero hero--index" aria-labelledby="h-tb">
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <h1 id="h-tb">La Table du Royal Snail</h1>
+        <p class="lead">Cuisine française contemporaine, signée {resto.chef}. La carte suit la saison.</p>
+        <p class="hero__actions">
+          <a class="btn" href="#reserver">Réserver une table</a>
+          <a class="link" href="#carte">Lire la carte</a>
+        </p>
+      </div>
+      <ol class="index" aria-label="Sur cette page">
+        {carte.map((c) => <li><a href={`#${slug(c.categorie)}`}>{c.categorie}</a></li>)}
+        <li><a href="#menus">Les menus</a></li>
+        <li><a href="#reserver">Horaires et réservation</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section carte" id="carte" aria-labelledby="h-carte">
+    <div class="container">
+      <h2 id="h-carte">La carte</h2>
+      <p class="fine">Carte relevée sur le site actuel le 30 novembre 2026 ; elle change avec les saisons.</p>
+      {carte.map((c) => (
+        <div class="carte__bloc" id={slug(c.categorie)}>
+          <h3 class="carte__cat">{c.categorie}</h3>
+          <ul class="rows ruled">
+            {c.plats.map((p) => (
+              <li class="rows__item">
+                <h4>{p.nom}</h4>
+                <p class="rows__desc">{p.description ?? ''}</p>
+                <span class="rows__price num">{p.prix}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section pair" aria-label="Verres et bar">
+    <div class="container pair__grid">
+      <Photo zone="table-bar" nom="02-bar" largeurs={[800, 1600]} w={1600} h={600} alt="Bar illuminé, tabourets et bouteilles en fond" sizes="(min-width: 900px) 60vw, 100vw" />
+      <div>
+        <h2>Vins au verre et fromages</h2>
+        <p class="lead">Une sélection de vins au verre complète la carte de vins étendue. Les fromages viennent de la fromagerie Kaas.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section menus" id="menus" aria-labelledby="h-menus">
+    <div class="container">
+      <h2 id="h-menus">Les menus</h2>
+      <div class="menus__grid">
+        <article class="stock menus__card">
+          <h3>Menu lunch</h3>
+          <p class="menus__price num">30{NB}€ <span>par personne</span></p>
+          <p>Mercredi, jeudi et vendredi. Entrée et plat, ou plat et dessert. Service possible en une heure. Fromages Kaas à la place du dessert, +7,50{NB}€.</p>
+        </article>
+        <article class="stock menus__card">
+          <h3>Menu 4 services</h3>
+          <p class="menus__price num">62{NB}€ <span>par personne</span></p>
+          <p>Carpaccio de Saint-Jacques, dos de saumon fondant, filet de biche rôti, L’Orange &amp; le Safran. Servi par table entière. Fromages Kaas en supplément ou à la place du dessert, +7,50{NB}€.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <Reservation />
+</Base>

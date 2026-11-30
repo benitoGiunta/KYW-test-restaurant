@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Reservation from '../components/Reservation.astro';
+import carte from '../data/carte.json';
+import { resto, chambres, NB } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const minChambre = Math.min(...chambres.map((c) => c.prix));
+const portes = [
+  { href: 'la-table-du-royal-snail/', nom: 'La Table du Royal Snail', texte: `Cuisine française contemporaine par Carl Gillain. Menu lunch à 30${NB}€ du mercredi au vendredi.` },
+  { href: 'nos-chambres/', nom: 'Nos chambres', texte: `Huit formules, de ${chambres[0].m2}${NB}m² à ${chambres[6].m2}${NB}m². À partir de ${minChambre}${NB}€ la nuit.` },
+  { href: 'wellness/', nom: 'Wellness', texte: 'Un jacuzzi devant un mur de pierre, un sauna éclairé en vert, la carte des massages.' },
+  { href: 'seminaire/', nom: 'Séminaire', texte: 'Journée, demi-journée ou séjour d’une nuit, avec le restaurant et ses voisins Cavo et Wine&More.' },
+];
+const entrees = carte[0].plats;
+---
+<Base page="/" title="The Royal Snail, hôtel et table à Namur" description="Hôtel de l’avenue de la Plante à Namur : chambres, wellness, séminaires et La Table du Royal Snail, cuisine française contemporaine de Carl Gillain.">
+  <section class="hero hero--poster" aria-labelledby="h-home">
+    <Photo class="hero__photo" zone="home-hero" nom="01-terrasse-piscine" largeurs={[800, 1600]} w={2000} h={1335} alt="Terrasse en bois aux tables rondes, avec la piscine de l’hôtel à l’arrière-plan" position="40% 60%" priorite sizes="100vw" />
+    <div class="container hero__over">
+      <div class="stock hero__card">
+        <h1 id="h-home">Le Royal Snail, hôtel et table à Namur</h1>
+        <p class="lead">Chambres, wellness, séminaires et une table bistronomique, avenue de la Plante.</p>
+        <p class="hero__actions">
+          <a class="btn" href={`${base}la-table-du-royal-snail/#reserver`}>Réserver une table</a>
+          <a class="link" href={resto.chambresResa}>Réserver une chambre</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement" aria-labelledby="h-table">
+    <div class="container statement__grid">
+      <div class="statement__text">
+        <h2 id="h-table">À la table, la carte suit la saison</h2>
+        <p class="lead dropcap">Mont d’Or gratiné, tartare de bœuf, filet de biche rôti : La Table du Royal Snail cuisine à la française, sous la signature de {resto.chef}.</p>
+        <p><a class="link" href={`${base}la-table-du-royal-snail/`}>Voir la carte</a></p>
+      </div>
+      <Photo class="statement__photo" zone="home-table" nom="03-table-salle" largeurs={[800, 1600]} w={2000} h={1334} alt="Longue table dressée vue à travers une ouverture ronde, murs végétaux au fond" sizes="(min-width: 900px) 50vw, 100vw" />
+    </div>
+  </section>
+
+  <section class="section doors" aria-labelledby="h-portes">
+    <div class="container">
+      <h2 id="h-portes">Quatre portes, une maison</h2>
+      <ul class="ruled doors__list">
+        {portes.map((p, i) => (
+          <li class="doors__row">
+            <span class="doors__n num">{String(i + 1).padStart(2, '0')}</span>
+            <h3><a href={`${base}${p.href}`}>{p.nom}</a></h3>
+            <p>{p.texte}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section menus" aria-labelledby="h-menus">
+    <div class="container">
+      <h2 id="h-menus">Deux menus, à la carte aussi</h2>
+      <div class="menus__grid">
+        <article class="stock menus__card">
+          <h3>Menu lunch</h3>
+          <p class="menus__price num">30{NB}€ <span>par personne</span></p>
+          <p>Mercredi, jeudi et vendredi. Entrée et plat, ou plat et dessert. Le service peut se faire en une heure.</p>
+        </article>
+        <article class="stock menus__card">
+          <h3>Menu 4 services</h3>
+          <p class="menus__price num">62{NB}€ <span>par personne</span></p>
+          <p>Carpaccio de Saint-Jacques, dos de saumon fondant, filet de biche rôti, L’Orange &amp; le Safran. Servi par table entière.</p>
+        </article>
+      </div>
+      <ul class="rows rows--teaser ruled">
+        {entrees.map((p) => (
+          <li class="rows__item"><h3>{p.nom}</h3>{p.description ? <p class="rows__desc">{p.description}</p> : <p class="rows__desc" />}<span class="rows__price num">{p.prix}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <Reservation />
+</Base>
