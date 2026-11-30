@@ -8,6 +8,7 @@
 - **Files** · `src/layouts/Base.astro`, `src/components/*`, `src/pages/*`, `src/styles/{tokens,base,page}.css`, `src/data/{site.ts,carte.json}`
 - **Shape** · Multipage house site (annuaire d'hôtel : une maison, quatre portes) ; draw 5ac8d0 (Marquee Hero, Index, masthead, colophon block, barre de réservation collante)
 - **Theme** · Atelier, dealt 2/3 (seed `restaurant-namur-hotel-restaurant-a3f2·7812cee0·2026-11-30·r0`). Écartés : Vellum (blackletter, l'hôtel n'a ni cave ni registre gothique), Spore (sombre et bougies : le site d'origine est clair et aéré, la moitié des photos sont lumineuses).
+- **Motion** · calm : un reveal (fondu et 10 px sur 500 ms, une fois), aucun autre mouvement
 - **Chrome** · nav : masthead (nom en Sentient, téléphone, liens, bouton de réservation) · footer : colophon block
 - **Hero** · Poster sur `/` (terrasse et piscine en plein cadre, carte de papier en bas à gauche), Banner sur les pages intérieures, Index sur `/la-table-du-royal-snail` (la carte s'ouvre : sommaire numéroté à droite)
 - **Signature** · la terrasse en bois et la piscine en plein cadre, avec la carte de papier (stock) posée comme une fiche de maison
@@ -47,5 +48,23 @@ Atelier : papier limé (`--color-paper`), encre brun profond, Sentient 300 pour 
 - [x] 6. Photos du client uniquement, WebP, `width`/`height` · preuve : `public/photos/`, `src/components/Photo.astro`
 - [x] 7. Aucune donnée inventée (avis, métriques, histoire) · preuve : `src/data/site.ts` et `carte.json` copiés de `donnees.json`
 - [x] 8. Pied KYW, noindex, mention sur chaque page · preuve : grep des 7 pages de `dist/royal-snail/legacy/`
-- [ ] 9. sloplint `--render` sur serveur de dev · phase 2 (le lint statique de `dist/` ne lit pas le CSS externe : FAIL 26a et 34 sans valeur)
-- [ ] 10. Motion, états, nav mobile, formulaire · phase 2
+- [x] 9. sloplint `--render --stage hero` sur serveur de dev · preuve : `.logs/rs-sloplint3.log` (0 REFLEX ; FAIL 34 sur Base.astro = faux positif connu, `scrollWidth` = largeur de fenêtre sur 6 pages à 375 et 1280, `.logs/rs-check.log` ; NOTE 58 : 108 mots sur l'écran de y=2550, à traiter en phase 3)
+- [x] 10. Hero review : pas de sous-agent disponible, auto-notation `self` · preuve : `.hallmark/shots/rs-p2-planche2.png` ; finding 1 (figure avec marge UA de 40 px, photo non pleine largeur) resolved par `.photo { margin: 0 }` ; finding 2 (carte sous la photo, z-index 1 de l'image) resolved par `z-index: var(--z-raised)` ; finding 3 (carte de 377 px au téléphone, recouverte par la barre) resolved (274 px, photo finissant au-dessus de la barre). `hero-review: self · 3 findings · 3 resolved`
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : `grep 'transition: all' src/styles` = 0 ; transitions sur `background-color`, `color`, `opacity`, `transform`
+- [x] 6. `:focus-visible` partout, instantané (26a, 15) · preuve : `base.css:15` (outline 2px `--color-focus`, sans transition) ; barre sombre `page.css` `.bookbar a:focus-visible` en `--color-paper` ; ligne de la porte `.doors__row:has(a:focus-visible)`
+- [x] 7. Fallback reduced motion, contenu visible sans script (27, 62) · preuve : `page.css` fin (`.js [data-reveal]` sous `prefers-reduced-motion` et `print`) ; mesure à 1280 : sans JS 0 élément non opaque, mouvement réduit 0 (`.logs/rs-rm.log`)
+- [x] 17. Hero en `dvh`/`svh` (6a) · preuve : `page.css` `.hero--poster .hero__photo` (dvh au bureau, svh au téléphone) ; plus aucun `vh` nu
+- [x] 19. Sticky non superposés (56) · preuve : un seul élément fixe, `.bookbar` (`--z-sticky`) ; la masthead n'est pas collante (dérogation : nav sur deux lignes de 110 px, trop haute pour coller) ; le menu Popover est en couche supérieure
+- [x] 20. Radios-onglets gardés (53) · sans objet : aucun switcher de carte (la carte est un sommaire d'ancres, tout visible)
+- [x] 21. Vidéo de fond (28a, 28b) · sans objet : aucune vidéo
+- [x] 22. Reveal sous `.js` seulement (62) · preuve : `.js [data-reveal]` dans `page.css` ; `<script is:inline>` de `Base.astro` pose `.js`
+- [x] 23. États d'input (39a) · sans objet : aucun champ. L'original n'avait qu'un formulaire de newsletter (supprimé en phase 1) ; la réservation de la table est le lien externe du site d'origine et le téléphone, conservés tels quels. Aucun faux envoi
+- [x] 24. Tooltip et auto-rotation (17, 18) · sans objet : aucun tooltip, aucune rotation (slider supprimé en phase 1)
+- [x] 29. Aucun faux envoi (70) · sans objet : aucun formulaire
+- [x] 30. SVG décoratifs `aria-hidden` (33) · sans objet : aucun `<svg>` ni `<canvas>` dans `src/` (favicon en fichier)
+- [x] 48. Hover : un signal, conteneur, pas de rebond, pas de toast (11, 12, 16) · preuve : `@media (hover: hover)` sur `.btn`, `.link`, nav, `.index a`, `.doors__row` (ligne entière cliquable par lien étiré, fond et soulignement) ; aucun hover sur les lignes de carte ni de chambres
+- [x] 49. `:active`, `:disabled`, contrôles 44 à 52 px (26b, 39b) · preuve : `.btn` 52 px, `:active` à 1 px, `[aria-disabled]` ; barre collante et menu 44 px ; liens isolés 44 px sous `(pointer: coarse)` ; aucun libellé replié à 375 (`.logs/rs-check.log`)
+- [x] 56. Un primaire rempli (F4) · preuve : `.btn` ardoise-encre rempli, un par zone (carte du hero, fin de page) ; la nav porte `.btn--quiet`, jamais deux remplis côte à côte
+- [x] 58. Une recette de conteneur, un pattern de scroll (F7, F8) · preuve : `.stock` pour les cartes de papier, aucune chorégraphie de scroll ; un seul reveal
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : `base.css:12-14`
+- [x] 72. Responsive · preuve : breakpoints 60rem et 40rem, `(hover: hover)`, `(pointer: coarse)`, `env(safe-area-inset-*)` sur la barre et le menu, `viewport-fit=cover`, `overflow-x: clip` sur `html, body` ; menu Popover plein écran sous 60rem (Échap ferme, clic sur un lien ferme)

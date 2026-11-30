@@ -13,7 +13,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -36,6 +36,22 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <Footer />
     <BookBar />
     <KywFooter base={import.meta.env.BASE_URL} />
+    <script>
+      // Un reveal (une fois), le jour courant des horaires, la fermeture du menu au clic. Sans script, tout reste visible.
+      const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const els = document.querySelectorAll('[data-reveal]');
+      if (reduit || !('IntersectionObserver' in window)) els.forEach((e) => e.classList.add('is-in'));
+      else {
+        const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+        els.forEach((e) => io.observe(e));
+      }
+      const jour = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date()).toLowerCase();
+      document.querySelectorAll('.schedule__row').forEach((r) => {
+        if (r.querySelector('dt')?.textContent?.trim().toLowerCase() === jour) { r.setAttribute('data-today', ''); r.setAttribute('aria-current', 'date'); }
+      });
+      const menu = document.getElementById('menu');
+      menu?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a') && menu.matches(':popover-open')) menu.hidePopover(); });
+    </script>
     <script is:inline>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelector('img')?.remove(); s.prepend(im); } };</script>
   </body>
 </html>
