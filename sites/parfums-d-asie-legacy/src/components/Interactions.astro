@@ -64,7 +64,13 @@
     champs.forEach(function (c) { c.dataset.touche = '1'; if (!verifie(c) && !premier) premier = c; });
     if (premier) { etat.className = 'champ--large etat etat--erreur'; etat.textContent = 'Le formulaire contient des erreurs : corrigez les champs signalés.'; premier.focus(); return; }
     etat.className = 'champ--large etat';
-    if (!f.dataset.endpoint) { etat.textContent = 'Rien n’a été envoyé : ce formulaire n’est pas encore relié. Pour réserver, appelez le 081 73 88 22.'; return; }
+    if (!f.dataset.endpoint) {
+      var v = function (id) { return (f.querySelector('#' + id) || {}).value || ''; };
+      var corps = 'Nom : ' + v('nm') + '\nPersonnes : ' + v('aantal') + '\nDate : ' + v('datum') + (v('tel') ? '\nTéléphone : ' + v('tel') : '') + (v('msg') ? '\nMessage : ' + v('msg') : '') + '\n\nDemande de réservation, à confirmer par le restaurant.';
+      etat.textContent = 'Votre messagerie s’ouvre avec la demande pré-remplie : envoyez-la pour finir. Rien n’a été envoyé depuis cette page (maquette). Pour réserver tout de suite, appelez le 081 73 88 22.';
+      location.href = 'mailto:' + (f.dataset.mailto || '') + '?subject=' + encodeURIComponent('Demande de réservation') + '&body=' + encodeURIComponent(corps);
+      return;
+    }
   });
 })();
 </script>

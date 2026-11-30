@@ -102,7 +102,7 @@ export const site: Restaurant = {
   typeCuisine: 'Cuisine chinoise et thaïlandaise',
   adresse: { rue: 'Rue Patenier', numero: '11', cp: '5000', commune: 'Namur', pays: 'BE' },
   acces: [
-    { texte: 'Namur-Salzinnes, rue Patenier 11.', placeholder: false },
+    { texte: 'Quartier de Salzinnes.', placeholder: false },
   ],
   geo: { lat: 50.46412, lon: 4.845711 },
   telephone: '+32 81 73 88 22',
@@ -126,7 +126,7 @@ export const site: Restaurant = {
     { nom: 'Menu A', prix: '14,80\u00a0€', quand: 'Par personne', description: "Potage piquant ou croquettes de soja au poulet, puis un plat au choix : poulet au curry (31), poulet à l'ananas (34), dés de porc sauce aigre-douce (52) ou chop suey au poulet (100).", placeholder: false },
     { nom: 'Menu B', prix: '16,80\u00a0€', quand: 'Par personne', description: "Potage maïs et crabe, brochette de porc et loempia, puis un plat au choix : poulet sauce Gon-Bao (32), boulettes de porc façon du chef (54), bœuf aux oignons (55) ou chop suey au bœuf (102).", placeholder: false },
     { nom: 'Menu D', prix: '40\u00a0€', quand: 'Pour deux personnes, minimum deux', description: "Potage de raviolis chinois, hors-d'œuvre variés 4 couleurs, puis cinq spécialités à partager : dés de poulet aigre-doux, bœuf sauté sauce pimentée, scampis aux noix de cajou, canard aux champignons parfumés et pousses de bambou, riz sauté cantonnais.", placeholder: false },
-    { nom: 'Menu thaïlandais', prix: '22\u00a0€', quand: 'Par personne', description: "Potage piquant aux scampis et à la citronnelle, rouleaux de printemps thaïs, puis un plat au choix : canard laqué au curry et noix de coco (45), scampis aux 5 parfums (72A) ou émincé de bœuf aux légumes, thaï (59).", placeholder: false },
+    { nom: 'Menu thaïlandais', prix: '22\u00a0€', quand: 'Par personne', description: "Potage piquant aux scampis et à la citronnelle, rouleaux de printemps thaïs, puis un plat au choix : canard laqué au curry et noix de coco (45), scampis aux 5 parfums (72A) ou le n° 59 de la carte (libellé à confirmer).", placeholder: false },
     { nom: 'Lunch', prix: '9\u00a0€', quand: 'Du lundi au vendredi, midi seulement, sauf jours fériés', description: "Un plat au choix parmi quinze (28, 30, 31, 33, 50, 51, 53, 56, 58, 62, 90, 91, 95, 96, 98). À emporter : 8\u00a0€.", placeholder: false },
   ],
   histoire: [
