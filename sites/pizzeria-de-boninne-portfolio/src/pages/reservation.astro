@@ -35,6 +35,7 @@ const g = guinguette;
         <label>Heure <input type="time" name="heure" required /></label>
         <label>Couverts <input type="number" name="couverts" min="1" max="12" value="2" required /></label>
         <label class="large">Message <textarea name="message" rows="3"></textarea></label>
+        <p class="form__statut" role="status" aria-live="polite" data-statut hidden></p>
         <div class="actions"><button class="btn btn--plein" type="submit">Continuer vers le formulaire</button></div>
       </form>
     </div>
@@ -71,7 +72,12 @@ const g = guinguette;
   onPage(() => {
     const form = document.querySelector<HTMLFormElement>('[data-reservation]');
     if (!form) return;
-    const go = (e: SubmitEvent) => { e.preventDefault(); window.open(form.action, '_blank', 'noopener'); };
+    const statut = form.querySelector<HTMLElement>('[data-statut]');
+    const go = (e: SubmitEvent) => {
+      e.preventDefault();
+      window.open(form.action, '_blank', 'noopener');
+      if (statut) { statut.hidden = false; statut.textContent = "Le formulaire de la maison s'ouvre dans un nouvel onglet. Rien n'a été envoyé depuis cette maquette."; }
+    };
     form.addEventListener('submit', go);
     return () => form.removeEventListener('submit', go);
   });

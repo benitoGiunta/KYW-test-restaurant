@@ -1,4 +1,4 @@
-# ETAT — pizzeria-de-boninne · portfolio · construction phase 1 sur 3 (30/11/2026)
+# ETAT — pizzeria-de-boninne · portfolio · construction phase 2 sur 3 faite (30/11/2026)
 
 ## Fait
 - Gabarit **guinguette** copié (sans node_modules, dist, revues) et adapté ; DESIGN.md avec matrice de choix.
@@ -28,3 +28,21 @@ photo du four et ses 5 recadrages (illustratif), 4 avis d'exemple, page terrasse
 ## Pièges
 - Tirages déjà en `/photos/s/` : `petite()` des pages normalise le chemin (pas de `/s/s/`).
 - Gabarit protégé : aucune correction reportée dedans ; `geo` rendu optionnel côté site seulement.
+
+## Phase 2 (30/11/2026) : fait
+- Mesuré en navigateur (Playwright, serveur 4417, tué) : 7 pages x 320/390/1440 sans débordement horizontal, sans erreur JS, footer KYW + noindex + mention maquette présents partout (0 problème sur 21 pages) ; h1 du hero tient de 320 à 1440 (scrollWidth = clientWidth) ; clics réels sur les 5 liens de l'en-tête OK à 1440 (elementFromPoint = lien, URL change) ; bas de page 1440 : footer KYW visible dans la fenêtre.
+- Interactions : objets du hero et tirages de la table saisissables à la souris (drag mesuré) et aux flèches ; reduced-motion : 0 animation en cours, rien de masqué, objets toujours saisissables, table en grille.
+- Correctifs : (1) hero, les blocs `.hero__inner > *` couvraient parasol et pizza : `width: fit-content` (6 objets sur 6 au premier plan) ; (2) table : tirages de la 2e rangée déplacés sur les côtés (x 2 et 80, y 50-52), `h2` limité à 12ch, lede à 36rem : aucun tirage sur le texte ni hors scène à 1024/1280/1440 ; objets verre, tomate, fourchette repositionnés ; (3) mobile : marge basse du hero augmentée, objets à 40-53 px sous le dernier bouton (la bouteille touchait « Voir la carte ») ; (4) formulaire : état `:user-invalid`, état désactivé, message `role="status"` après validation (« Rien n'a été envoyé depuis cette maquette »), `select` focus visible ; (5) `.btn:active`, cibles 44 px sous `pointer: coarse` (liens, nav, pied).
+- Motion/signature du gabarit conservés tels quels (loader nappe, rideau corail, chute + bounce.out, table de tirages, avis flou vers net, idle flottant, marquee d'état) : vérifiés actifs, non modifiés.
+- Build : `scripts/q.sh build node scripts/build-site.mjs sites/pizzeria-de-boninne-portfolio` OK, 7 pages.
+
+## Reste (phase 3)
+- Captures complètes par l'agent « captures » (desktop, mobile, reduced motion, clavier) puis revue ; axe/contrastes non relancés (palette inchangée).
+- Photos : toujours une seule source recadrée ; `photos.mjs` non utilisé.
+- `gabarits/UTILISATION.md` à mettre à jour par la session mère : « guinguette | pizzeria-de-boninne ».
+- Vérifier visuellement la table à 1280x720 (géométrie mesurée OK, pas de capture de la scène complète : le défilement Lenis a donné des captures décalées).
+
+## Pièges (phase 2)
+- Le formulaire de `/reservation/` est en `data-reveal` : invisible tant qu'il n'est pas défilé (molette, pas `scrollTo`) ; un `fill` Playwright échoue avant.
+- Mesurer la géométrie de la table seulement une fois la section en haut de fenêtre (sinon les tirages sont encore décalés par l'entrée).
+- Un objet relâché sur la zone texte du hero revient à sa place : voulu, pas un bug.

@@ -128,8 +128,8 @@ export const guinguette = {
     { src: '/photos/s/feu-four.webp', alt: 'Flammes dans la bouche du four à bois, au fond', x: 28, y: 4, r: 5, legende: 'Le feu de bois', placeholder: true },
     { src: '/photos/s/pizza-centre.webp', alt: 'Pizza tomate, mozzarella et basilic sur une planche en bois brut', x: 52, y: 8, r: -3, legende: 'Tomate, mozzarella', placeholder: true },
     { src: '/photos/s/logo-noir.webp', alt: 'Logo La Dolce Vita, noir et ornements dorés', x: 76, y: 6, r: 8, legende: 'La Dolce Vita', placeholder: false },
-    { src: '/photos/s/croute-bois.webp', alt: 'Bord de pizza alvéolé sur une planche à écorce', x: 10, y: 52, r: 6, legende: 'La croûte', placeholder: true },
-    { src: '/photos/s/pizza-droite.webp', alt: 'Pizza, détail de la garniture et du bord, planche de bois', x: 60, y: 54, r: -6, legende: 'À partager', placeholder: true },
+    { src: '/photos/s/croute-bois.webp', alt: 'Bord de pizza alvéolé sur une planche à écorce', x: 2, y: 50, r: 6, legende: 'La croûte', placeholder: true },
+    { src: '/photos/s/pizza-droite.webp', alt: 'Pizza, détail de la garniture et du bord, planche de bois', x: 80, y: 52, r: -6, legende: 'À partager', placeholder: true },
   ] as Tirage[],
   /** Pictogramme au trait par catégorie de carte (le plus spécifique d'abord). */
   pictos: [

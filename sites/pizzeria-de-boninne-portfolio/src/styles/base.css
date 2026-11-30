@@ -89,6 +89,8 @@ html.motion .obj.is-flottant .obj__svg { animation: flotte 4.5s ease-in-out infi
 .hero { position: relative; min-height: calc(100svh - 7rem); display: grid; align-content: center; padding-block: calc(var(--u) * 10) calc(var(--u) * 14); overflow: clip; }
 .hero__inner { position: relative; z-index: 3; text-align: center; max-width: 60rem; margin-inline: auto; pointer-events: none; }
 .hero__inner > * { pointer-events: auto; }
+/* Phase 2 : les blocs du hero épousent leur contenu, sinon ils couvrent les objets posés à côté (parasol, pizza) et les rendent insaisissables. */
+.hero:not(.hero--page) .hero__inner > *, .hero:not(.hero--page) .hero__titre span { width: fit-content; max-width: 100%; margin-inline: auto; }
 .hero__titre { font-size: var(--t-xl); line-height: 0.95; }
 .hero__titre span { display: block; }
 .hero__titre .l2 { font-weight: 400; }
@@ -113,8 +115,8 @@ html.motion .obj.is-flottant .obj__svg { animation: flotte 4.5s ease-in-out infi
 /* La table (signature) */
 .table { position: relative; min-height: 100svh; overflow: clip; }
 .table__titre { position: absolute; inset: auto 0; top: 50%; translate: 0 -50%; z-index: 1; text-align: center; pointer-events: none; }
-.table__titre h2 { font-size: var(--t-xl); color: var(--c-lin); }
-.table__titre p { font-family: var(--f-display); font-style: italic; font-size: var(--t-m); margin-top: 0.4em; color: var(--c-lin); }
+.table__titre h2 { max-width: 12ch; margin-inline: auto; font-size: var(--t-xl); color: var(--c-lin); }
+.table__titre p { max-width: 36rem; margin-inline: auto; font-family: var(--f-display); font-style: italic; font-size: var(--t-m); margin-top: 0.4em; color: var(--c-lin); }
 .table__scene { position: relative; z-index: 2; height: 100svh; }
 .table__scene .tirage { position: absolute; left: var(--x); top: var(--y); rotate: var(--r); --w: clamp(11rem, 15vw, 15rem); transition: rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s; }
 .table__scene .tirage:hover { rotate: 0deg; }
@@ -215,8 +217,15 @@ html.motion .avis__mot { --flou: 14px; }
 .form label { display: grid; gap: 0.35em; font-weight: 700; font-size: var(--t-s); }
 .form label.large { grid-column: 1 / -1; }
 .form input, .form select, .form textarea { font: inherit; padding: 0.7em 1em; border: 2px solid var(--c-ink); border-radius: 16px; background: var(--c-blanc); color: var(--c-ink); }
-.form input:focus-visible, .form textarea:focus-visible { outline: 3px solid var(--c-canard); outline-offset: 2px; }
+.form input:focus-visible, .form select:focus-visible, .form textarea:focus-visible { outline: 3px solid var(--c-canard); outline-offset: 2px; }
 .form .actions { grid-column: 1 / -1; margin-top: 0; }
+
+/* États du formulaire (phase 2) : invalide après saisie, accusé de validation lisible par lecteur d'écran */
+.form input:user-invalid, .form textarea:user-invalid { border-color: var(--c-corail-ink); background: #fbeee9; }
+.form input:disabled, .form button:disabled { opacity: 0.55; cursor: not-allowed; }
+.form__statut { grid-column: 1 / -1; margin: 0; padding: 0.8em 1.1em; border-radius: 16px; background: var(--c-paille); color: var(--c-ink); font-weight: 700; font-size: var(--t-s); }
+.form__statut[hidden] { display: none; }
+.btn:active { transform: scale(0.97); }
 
 /* Page 404 */
 .page-404 { min-height: 60svh; display: grid; place-content: center; text-align: center; padding-block: calc(var(--u) * 8); position: relative; }
@@ -246,13 +255,19 @@ html.motion .avis__mot { --flou: 14px; }
 /* Rideau : panneau corail à coins arrondis */
 .curtain__panel { border-radius: var(--radius) var(--radius) 0 0; }
 
+/* Cibles tactiles de 44 px pour les liens en ligne et le pied (phase 2) */
+@media (pointer: coarse) {
+  .link, .footer .link, .kyw-footer a, .kyw-signature a { min-height: 44px; display: inline-flex; align-items: center; }
+  .nav a { min-height: 44px; display: inline-flex; align-items: center; }
+}
+
 /* Mobile */
 @media (max-width: 767px) {
   .header__inner { grid-template-columns: 1fr auto; }
   .nav { position: fixed; left: 50%; bottom: max(0.75rem, env(safe-area-inset-bottom)); translate: -50% 0; z-index: var(--z-header); max-width: calc(100vw - 1.5rem); overflow-x: auto; scrollbar-width: none; box-shadow: 0 10px 30px rgb(31 26 23 / 0.25); }
   .nav a { white-space: nowrap; }
   body { padding-bottom: 4.5rem; }
-  .hero { padding-block: calc(var(--u) * 8) calc(var(--u) * 16); min-height: 0; }
+  .hero { padding-block: calc(var(--u) * 8) calc(var(--u) * 20); min-height: 0; }
   .hero__titre { font-size: clamp(2.6rem, 14vw, 3.6rem); }
   .hero__slogan { font-size: clamp(1.4rem, 7vw, 2rem); transform: translateX(0) rotate(-2deg); }
   .obj:not(.obj--mobile) { display: none; }
