@@ -80,8 +80,8 @@ export const menusAnnexes = [
 ];
 
 export const histoire = [
-  'Les Coulisses ouvrent en 2010. Le nom dit déjà le lieu : ici, on regarde le service depuis l’envers du décor, là où la salle se prépare avant que le rideau se lève.',
-  'Le restaurant a quitté Namur pour la Rue Emile Lessire, à Floreffe, où il sert aujourd’hui une cuisine française de saison : ris de veau, tartare coupé au couteau, gambas rôties, un curry de légumes pour les tables végétariennes.',
+  'Les Coulisses, restaurant depuis 2010 (date à confirmer).',
+  'Le restaurant est installé Rue Emile Lessire, à Floreffe, où il sert aujourd’hui une cuisine française de saison : ris de veau, tartare coupé au couteau, gambas rôties, un curry de légumes pour les tables végétariennes.',
   'La maison travaille du mardi au samedi, au déjeuner comme au dîner. Le Comté des croquettes est affiné par la Maison Saint-Aubain.',
 ];
 export const pratique = [
