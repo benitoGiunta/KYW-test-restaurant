@@ -160,7 +160,7 @@ export const site: Restaurant = {
     ],
     business: [
       { titre: 'Composez', texte: 'Assortiments de sandwichs, wraps et desserts pour réunions, colloques et événements, à partir de 5 personnes.' },
-      { titre: 'Commandez par e-mail', texte: 'À info@loco-lunch.be, au plus tard la veille à 14 h.' },
+      { titre: 'Commandez par e\u2011mail', texte: 'À info@loco-lunch.be, au plus tard la veille à 14 h.' },
       { titre: 'Livraison', texte: 'Livraison possible.' },
     ],
   },
