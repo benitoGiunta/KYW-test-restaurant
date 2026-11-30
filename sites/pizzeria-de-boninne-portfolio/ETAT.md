@@ -51,3 +51,8 @@ photo du four et ses 5 recadrages (illustratif), 4 avis d'exemple, page terrasse
 - Planche accueil et QA-build lues ; seul défaut réel : dock mobile coupé, corrigé (voir RAPPORT.md), vérifié par mesure 320/360/390 et capture 390.
 - 404 axe et cibles : faux positifs serve.mjs. Build final OK (7 pages).
 - Reste : `pnpm index`, publication (session de correction), UTILISATION.md (session mère).
+
+## Relecture passe 1 (relecteur-site, 30/11/2026) : faite
+- `REVUE-1.md` écrit : verdict A_CORRIGER, 0 F0, 1 F1, 4 F2, 3 F3 (T-faux-1 : bandeau « Service du soir » à corriger en midi et soir, `Marquee.astro:5`).
+- Reste pour la correction : F1 + F2 (réservation en ligne, eyebrows/italiques, trois promesses, photo unique, horaires répétés), F3 (espaces insécables, filigrane Avis aria-hidden).
+- Pièges : la « 404 » du QA est la réponse brute de serve.mjs (faux positifs axe et cible tactile) ; le robots.txt et le sitemap existent.
