@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Rang from '../components/Rang.astro';
+import Menus from '../components/Menus.astro';
+import { u } from '../lib/url';
+import { categories, nbPlats, site } from '../data/site';
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, '-');
+const murs: Record<string, [any, any]> = { 'Entrées chaudes': ['rouleaux', 'potage'], 'Bœufs': ['boeuf', 'scampis'], 'Canards': ['canard', 'curry'] };
+---
+<Base title="La carte" actif="carte" description="La carte de Ko Lanta à Wépion : 56 plats thaïlandais numérotés de 1 à 53a, potages, currys, sautés au wok, pad thaï et deux menus. Riz blanc avec tous les plats.">
+  <section class="entree">
+    <div class="wrap">
+      <h1 class="display display--mega">La carte</h1>
+      <div class="grid entree__intro">
+        <div class="prose">
+          <p class="chapeau">{nbPlats} plats, numérotés de 1 à 53a. Dites le numéro, on s’occupe du reste.</p>
+          <p style="margin-top:1rem">Tous les plats sont servis avec du riz blanc. Le homard (48) se commande 24&nbsp;h à l’avance, pour deux personnes au minimum.</p>
+        </div>
+      </div>
+      <ul class="sommaire" aria-label="Aller à une catégorie">
+        {categories.map((c) => <li><a class="lien" href={`#${slug(c.categorie)}`}>{c.categorie}</a></li>)}
+        <li><a class="lien" href="#menus">Menus A et B</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:var(--s-aere)">
+    <div class="wrap">
+      {categories.map((c) => (
+        <>
+          <section class="cat grid" id={slug(c.categorie)} aria-labelledby={`h-${slug(c.categorie)}`}>
+            <div class="cat__nom">
+              <h2 id={`h-${slug(c.categorie)}`} class="display display--l">{c.categorie}</h2>
+              <p class="etiquette">{c.plats.length} plats, du {c.plats[0].num} au {c.plats[c.plats.length - 1].num}</p>
+            </div>
+            <ul class="cat__liste rangs">
+              {c.plats.map((p) => <li><Rang p={p} /></li>)}
+            </ul>
+          </section>
+          {murs[c.categorie] && (
+            <div class="mur" style="margin-top:var(--s-aere)">
+              <figure class="photo"><Photo cle={murs[c.categorie][0]} widths={[480, 800]} sizes="(min-width: 720px) 28vw, 50vw" /></figure>
+              <figure class="photo"><Photo cle={murs[c.categorie][1]} widths={[480, 800]} sizes="(min-width: 720px) 28vw, 50vw" /></figure>
+            </div>
+          )}
+        </>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec" data-tone="nappe" id="menus" aria-labelledby="t-menus">
+    <div class="wrap">
+      <h2 id="t-menus" class="display display--xl sec__tete">Menus A et B</h2>
+      <Menus />
+      <p class="legende" style="margin-top:var(--s-serre);font-size:var(--t-s)">Dessert de la maison compris. Réservation au <a class="lien" href={`tel:${site.telephoneHref}`}>{site.telephone.replace(/ /g, ' ')}</a>.</p>
+    </div>
+  </section>
+</Base>
