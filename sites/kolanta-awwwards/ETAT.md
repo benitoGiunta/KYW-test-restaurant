@@ -1,4 +1,4 @@
-# ETAT : kolanta-awwwards, fin de la phase 2 (construction-2)
+# ETAT : kolanta-awwwards, fin de la phase 3 (QA)
 
 ## Fait
 - Phase 1 : concept « Dites un chiffre », pages `/`, `/carte/`, `/histoire/`, `/reservation/`, 404, contenu réel (voir DESIGN.md, RAPPORT.md).
@@ -16,3 +16,7 @@
 - Immobilité de la phase 1 remplacée par le ticket qui feuillette la carte (concept, pas une forme décorative) ; WCAG 2.2.2 : objet ambiant de 60 px, `aria-hidden`.
 - Pas de loader, pas de GL, pas de suiveur de curseur.
 - Le nom du plat du ticket est masqué sous 1100 px (place dans l'en-tête).
+
+## Phase 3 (QA)
+Fait : audit 0 FAIL, captures 4 pages, corrections (description, LCP hero, cibles tactiles, en-tête), build OK, `pnpm index`. Voir RAPPORT.md.
+Reste : critique jury indépendant (2 passes), relecture des `contrastNeedsReview`, recapture histoire et 404.

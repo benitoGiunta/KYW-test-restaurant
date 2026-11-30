@@ -11,7 +11,7 @@ export const site = {
   name: 'Ko Lanta',
   baseline: 'Restaurant thaïlandais · Asian fusion',
   url: 'https://kyw-test-restaurant.vercel.app/kolanta/awwwards/',
-  description: 'Ko Lanta, restaurant thaïlandais Asian fusion à Wépion : curries, pad thaï et sautés au wok. Carte numérotée, ouvert tous les jours sauf le mardi. Réservation au 081 13 88 53.',
+  description: 'Ko Lanta, restaurant thaïlandais Asian fusion à Wépion : curries, pad thaï et wok. Carte numérotée, ouvert tous les jours sauf le mardi. Tél. 081 13 88 53.',
   telephone: '081 13 88 53',
   telephoneHref: '+3281138853',
   facebook: 'https://www.facebook.com/profile.php?id=61562111467408',
