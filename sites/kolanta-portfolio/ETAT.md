@@ -1,9 +1,4 @@
-# ETAT kolanta-portfolio (phase 2/3, construction-2)
-Fait phase 1 : voir DESIGN.md (gabarit encre adapté, 56 plats, 16 photos, 6 pages).
-Fait phase 2 :
-- Motion du gabarit vérifié sur le vrai contenu : loader, rideau horizontal, hero (photo respire, trait, lien), Rouleau épinglé au scrub (12 plats, translateX de 0 à -3504 px, plus de saut), traits de pinceau, sceau, tracés du plan, allumage des titres verticaux. 0 erreur console sur 6 pages (desktop, mobile, reduced motion).
-- Ajout (signature carte) : index collant des rubriques de la carte avec scrollspy (aria-current) + filtre « Plats pimentés » (9 plats, 4 rubriques, aria-pressed, annonce `role=status`), défilement par scrollToTarget ; code dans `src/motion/setup.ts` (`carteNav`), `carte.astro`, fin de `base.css`. Mobile : chips en défilement horizontal, bouton filtre toujours visible.
-- Contrôles : clics réels sur les 4 liens d'en-tête (ok), elementFromPoint = <a> sur 6 pages, bas de page 1440 (bande KYW + mention + logo visibles sur /, /carte/, /histoire/), scrollWidth = largeur de fenêtre en 1440 et 390 sur 6 pages, en-tête mobile 107 px (4 liens sur une ligne, pas de débordement), Rouleau mobile = défilement natif snap, reduced motion = Rouleau natif, aucun texte caché, pas d'épinglage.
-- États : survol/focus des liens, boutons, prix de plat, sceau ; hover des chips sous `@media (hover: hover)`.
-Reste (phase 3 et captures) : shoot complet par l'agent captures ; revue visuelle fine des photos portrait (« portraits » salle sur l'accueil, vue d'ensemble) ; RAPPORT.md ; `pnpm index` ; commit de `dist/` (non fait ici : phase 2, build local seulement) ; `gabarits/UTILISATION.md` (kolanta sur encre, interdit en test).
-Pièges : le script Playwright de contrôle est dans le scratchpad (kolanta-p2-*.mjs) ; l'en-tête reste en `mix-blend-mode: difference` (lisible : hero sombre voilé, `absolute` donc il défile) ; scroll à la molette obligatoire (Lenis).
+# ETAT kolanta-portfolio (phase 3/3, QA terminée)
+Fait : QA des 6 pages (1440 et 390), 2 corrections CSS vérifiées (casse des jours, horaires du pied), build final OK. Voir RAPPORT.md.
+Reste : `pnpm index`, publication (session mère) ; photo enseigne paramédicale sur /histoire/ à remplacer si mieux.
+Pièges : scroll à la molette (Lenis) ; captures du scratchpad préfixées kolanta-qa-.
