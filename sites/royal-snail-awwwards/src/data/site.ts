@@ -49,7 +49,7 @@ export const heure = (s: string) => s.split('-').map((h) => h.replace(/^0/, '').
 
 export const menus = [
   { nom: 'Menu lunch', prix: 30, quand: 'Mercredi, jeudi et vendredi midi', texte: 'Entrée et plat, ou plat et dessert. Servi en une heure si vous le souhaitez. Fromages Kaas à la place du dessert, supplément de 7,50 €.' },
-  { nom: 'Menu 4 services', prix: 62, quand: 'Midi et soir, par table entière', texte: 'Carpaccio de Saint-Jacques, dos de saumon fondant, filet de biche rôti, L’Orange & le Safran. Fromages Kaas en supplément ou à la place du dessert, 7,50 €.' },
+  { nom: 'Menu 4 services', prix: 62, quand: 'Par table entière', texte: 'Carpaccio de Saint-Jacques, dos de saumon fondant, filet de biche rôti, L’Orange & le Safran. Fromages Kaas en supplément ou à la place du dessert, 7,50 €.' },
 ];
 
 type Plat = { nom: string; desc?: string; prix: number; phare?: boolean; placeholder?: boolean };
@@ -96,6 +96,6 @@ export const equipe = [{ nom: 'Carl Gillain', role: 'Chef de cuisine', placehold
 export const acces = [
   { titre: 'Adresse', texte: 'Avenue de la Plante 23, 5000 Namur, dans l’hôtel The Royal Snail.' },
   { titre: 'Règlement', texte: 'Espèces, cartes bancaires, Bancontact et Edenred.' },
-  { titre: 'Menu 4 services', texte: 'Servi pour toute la table : prévenez-nous de vos convives en réservant.' },
+  { titre: 'Menu 4 services', texte: 'Servi pour toute la table.' },
   { titre: 'Menu lunch', texte: 'Du mercredi au vendredi midi, possible en une heure.' },
 ];

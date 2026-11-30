@@ -4,9 +4,19 @@ import Footer from '../components/Footer.astro';
 import BookBar from '../components/BookBar.astro';
 import KywFooter from '@kyw/footer';
 import '../styles/page.css';
+import { resto, horaires } from '../data/site';
 interface Props { title: string; description: string; page: string }
 const { title, description, page } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const jours = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const ouvert = (h: string) => h.replace(/\u00a0/g, ' ').match(/(\d+) h (\d+) à (\d+) h (\d+)/)!;
+const spec = horaires.flatMap((j, i) => [j.midi, j.soir].filter(Boolean).map((h) => { const m = ouvert(h as string); return { '@type': 'OpeningHoursSpecification', dayOfWeek: jours[i], opens: `${m[1].padStart(2, '0')}:${m[2]}`, closes: `${m[3]}:${m[4]}` }; }));
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.table, telephone: resto.tel, email: resto.email,
+  address: { '@type': 'PostalAddress', streetAddress: resto.adresse.rue, postalCode: resto.adresse.cp, addressLocality: resto.adresse.ville, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: 50.4557666, longitude: 4.8620807 },
+  openingHoursSpecification: spec, sameAs: [resto.facebook, resto.instagram], servesCuisine: 'Française contemporaine',
+};
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 <!doctype html>
@@ -30,6 +40,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:description" content={description} />
     <meta property="og:image" content={new URL(`${base}og.jpg`, Astro.site).href} />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   </head>
   <body data-page={page}>
     <a class="skip" href="#contenu">Aller au contenu</a>

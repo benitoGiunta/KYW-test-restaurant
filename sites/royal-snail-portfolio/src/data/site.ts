@@ -123,13 +123,13 @@ export const site: Restaurant = {
   // Aucune citation d'avis n'est récupérable (dossier) : un énoncé tiré de la carte remplace la citation, jamais un témoignage inventé.
   declaration: {
     source: 'La carte',
-    texte: "Mont d'Or gratiné, tartare de bœuf, filet de biche rôti : une cuisine française contemporaine, pensée pour être partagée.",
+    texte: "Mont d'Or gratiné, tartare de bœuf, filet de biche rôti : une cuisine française contemporaine.",
     note: '4,4 sur 5, 16 avis',
-    noteSource: 'Trouve Ton Resto', // 4,375 / 16 avis (dossier) ; « plats à partager » : thème d'avis paraphrasé par le dossier
+    noteSource: 'Trouve Ton Resto', // 4,375 / 16 avis (dossier) ; notion de plats à partager retirée (avis paraphrasé, non prouvé)
     noteUrl: 'https://theroyalsnail.com/la-table-du-royal-snail/',
   },
   hotel: {
-    intro: "Le restaurant occupe une page d'un hôtel 4 étoiles : chambres, wellness et salle de séminaire sont à quelques pas de la table.",
+    intro: "Le restaurant occupe une page d'un hôtel de Namur : chambres, wellness et salle de séminaire sont à quelques pas de la table.",
     offres: [
       { nom: 'Chambres', texte: "Sept catégories de chambre, de la Single à la Royal Package, avec vue sur la piscine, la rivière ou le jardin.", textePlaceholder: false, photo: '/photos/hotel-chambre.webp' },
       { nom: 'Wellness', texte: "Un jacuzzi et un sauna pour prolonger la soirée. Forfaits sur demande.", textePlaceholder: false, photo: '/photos/hotel-wellness.webp' },
@@ -158,7 +158,6 @@ export const site: Restaurant = {
     photo('/photos/gal-bar-nb.webp', 'Le bar et ses tabourets, bouteilles en fond', 900, 338),
     photo('/photos/gal-jacuzzi-nb.webp', 'Jacuzzi devant un mur de pierre', 800, 534),
     photo('/photos/gal-sauna-nb.webp', 'Le sauna de l’hôtel', 800, 534),
-    photo('/photos/gal-vegetal-nb.webp', 'Mur végétal', 900, 338),
     photo('/photos/gal-table-nb.webp', 'Longue table dressée à travers une ouverture ronde', 900, 600),
     photo('/photos/hotel-chambre.webp', 'Chambre aux murs sombres, lit double et coussins rouges', 1140, 642),
     photo('/photos/hotel-wellness.webp', 'Jacuzzi devant un mur de pierre, bougies', 800, 450),
