@@ -1,0 +1,30 @@
+---
+// État d'ouverture, calculé dans le navigateur à partir des lignes du Schedule (heure de Bruxelles). Sans script : le texte reste vide, les horaires sont dans la page.
+---
+<p class="statut" data-statut><span class="statut__point" aria-hidden="true"></span><span class="statut__texte"></span></p>
+<script>
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-schedule] .schedule__row')];
+  if (rows.length) {
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+    const jours = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const i = jours.indexOf(get('weekday'));
+    const now = Number(get('hour')) * 60 + Number(get('minute'));
+    const mn = (s: string) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+    const plages = (row: HTMLElement) => [...row.querySelectorAll('time')].map((t) => { const [a, b] = (t.textContent ?? '').split(' à '); return [a.trim(), b.trim()]; });
+    let texte = '';
+    let ouvert = false;
+    if (i >= 0) {
+      rows.forEach((r, k) => { if (k === i) r.setAttribute('aria-current', 'date'); else r.removeAttribute('aria-current'); });
+      for (const [a, b] of plages(rows[i])) {
+        if (now >= mn(a) && now < mn(b)) { texte = `Ouvert maintenant, jusqu’à ${b}`; ouvert = true; break; }
+        if (now < mn(a)) { texte = `Fermé, ouvre à ${a}`; break; }
+      }
+      if (!texte) { const d = plages(rows[(i + 1) % 7])[0]; texte = `Fermé, rouvre demain à ${d[0]}`; }
+    }
+    document.querySelectorAll<HTMLElement>('[data-statut]').forEach((el) => {
+      el.dataset.ouvert = String(ouvert);
+      el.querySelector('.statut__texte')!.textContent = texte;
+    });
+  }
+</script>

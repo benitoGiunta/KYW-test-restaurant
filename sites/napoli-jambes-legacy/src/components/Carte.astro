@@ -1,5 +1,5 @@
 ---
-// Carte en Index + Rows : index collant des catégories à gauche, lignes titre / prix à droite. Tout est dans le HTML (aucun script).
+// Carte en Index + Rows : index collant des catégories à gauche, lignes titre / prix à droite. Tout est dans le HTML ; le script ne fait que marquer la catégorie courante et tracer le filet des titres.
 import carte from '../data/carte.json';
 import Prix from './Prix.astro';
 const total = carte.reduce((n, c) => n + c.plats.length, 0);
@@ -12,12 +12,12 @@ const total = carte.reduce((n, c) => n + c.plats.length, 0);
     </header>
     <nav class="carte__index" aria-label="Catégories de la carte">
       <ul>
-        {carte.map((c) => <li><a href={`#${c.id}`}><span>{c.label}</span><span class="num small">{c.plats.length}</span></a></li>)}
+        {carte.map((c) => <li><a href={`#${c.id}`} data-cat={c.id}><span>{c.label}</span><span class="num small">{c.plats.length}</span></a></li>)}
       </ul>
     </nav>
     <div class="carte__corps">
       {carte.map((c) => (
-        <section class="cat" id={c.id} aria-labelledby={`${c.id}-t`}>
+        <section class="cat" id={c.id} aria-labelledby={`${c.id}-t`} data-reveal>
           <h3 id={`${c.id}-t`}>{c.label}</h3>
           <ul class="rows">
             {c.plats.map((p) => (
@@ -33,3 +33,30 @@ const total = carte.reduce((n, c) => n + c.plats.length, 0);
     </div>
   </div>
 </section>
+<script>
+  const cats = [...document.querySelectorAll<HTMLElement>('.cat')];
+  const liens = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-cat]')].map((a) => [a.dataset.cat!, a]));
+  const liste = document.querySelector<HTMLElement>('.carte__index ul');
+  if ('IntersectionObserver' in window && cats.length) {
+    // Un seul reveal : le filet doré sous chaque titre de catégorie se trace une fois, à l'entrée.
+    const rev = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); rev.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    cats.forEach((c) => rev.observe(c));
+    // Catégorie courante : la dernière dont le haut a passé la ligne de lecture.
+    const spy = new IntersectionObserver(() => {
+      const ligne = window.innerHeight * 0.35;
+      let cur = cats[0];
+      for (const c of cats) if (c.getBoundingClientRect().top <= ligne) cur = c;
+      const rect = cats[cats.length - 1].getBoundingClientRect();
+      const dedans = cats[0].getBoundingClientRect().top <= ligne && rect.bottom > ligne;
+      liens.forEach((a, id) => {
+        if (dedans && id === cur.id) {
+          if (a.getAttribute('aria-current') !== 'true') {
+            a.setAttribute('aria-current', 'true');
+            if (liste && liste.scrollWidth > liste.clientWidth) liste.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' });
+          }
+        } else a.removeAttribute('aria-current');
+      });
+    }, { threshold: [0, 0.05, 0.25, 0.5, 0.75, 1], rootMargin: '-30% 0px -60% 0px' });
+    cats.forEach((c) => spy.observe(c));
+  }
+</script>
