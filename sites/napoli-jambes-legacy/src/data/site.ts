@@ -49,5 +49,5 @@ export const photos = {
     alt: 'Une pizza enfournée à la pelle dans un four en pierre', placeholder: true,
     credit: { nom: 'Øyvind Holmstad', url: 'https://commons.wikimedia.org/wiki/File:Pizza_baker_woman_stone_oven_2.jpg', licence: 'CC BY-SA 4.0, Wikimedia Commons' },
   },
-  hero: { src: 'photos/takeaway-generique.webp', w: 1600, h: 1067, alt: 'Pizzas napolitaines vues du dessus', placeholder: true },
+  hero: { src: 'photos/takeaway-generique-1100.webp', w: 1100, h: 734, alt: 'Pizzas napolitaines vues du dessus', placeholder: true },
 };

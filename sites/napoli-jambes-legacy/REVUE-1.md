@@ -1,0 +1,37 @@
+# Revue legacy · Pizzeria Napoli Jambes · passe 1
+Verdict : A_CORRIGER
+Lecture en une ligne de l'idée du site (sans avoir lu DESIGN.md) : la carte d'une pizzeria de livraison de Jambes mise à plat en typographie chaude (brun, crème, rouge tomate), avec filets pointillés nom/prix et index collant des catégories ; le site sert à lire la carte et à commander en ligne.
+
+## Conditions de la revue
+- `QA-revue1.md` et ses planches n'existent pas : le shoot « revue1 » a échoué (`.shots-napoli-jambes-legacy-revue1/summary.json` : « browser … has been closed » sur les 3 pages ; seuls 17 PNG desktop de l'accueil, sans mobile, sans /review, sans 404). Preuves utilisées : `QA-build.md` et ses planches (`.shots-napoli-jambes-legacy-build/{home,napoli-jambes-item}/planche.png`, captures du 22:39 à 22:45, antérieures à une retouche CSS des cibles à 22:46 et au build de 22:51), les 17 PNG revue1 (22:51, build courant : `d-01-hero`, `d-04-scroll`, `d-06-scroll`), le HTML de `dist/` et des captures ciblées faites ici (serveur 127.0.0.1:4617, PID 24655, arrêté) : `napoli-jl-rev1-d-avis.png`, `-m-menu.png`, `-contact.png`, `-404.png` (scratchpad). La 404 du site a été ouverte directement (`/404.html`), pas la réponse brute du serveur.
+- Non couvert : mobile de /contact, /colofon et 404 (pas de capture) ; reduced-motion et hover relus uniquement via les chiffres de `QA-build.md` (0 texte caché, 0 focus invisible). Pas de sloplint fiable : exécuté sur HTML statique (`--genre atmospheric --render`), il rend sans CSS ni polices (24 FAIL parasites : pas d'estampille, pas de focus, polices non chargées) ; ses résultats ne sont pas retenus. L'auto-revue du hero (`self`) figure dans DESIGN.md.
+- Mesures reprises : build OK (5 pages), console 0, requêtes en échec 0, axe 0 sur accueil et avis, 0 débordement (scrollWidth = 1440 et 390 mesuré ici), `audit.mjs` 0 FAIL, 15 WARN.
+
+## Scores /10
+- Design 7,5 : palette brun/crème/rouge cohérente, Yeseva One + Archivo Narrow, filet pointillé nom/prix lisible (`d-04-scroll`), index collant, aucune signature IA flagrante ; mais hero desktop pris par une image générique et bande avis qui utilise une photo sans rapport.
+- Usabilité 8 : carte de 144 lignes navigable (index collant, `aria-current`), barre d'action mobile (Commander, Appeler), menu Popover qui s'ouvre et se ferme à Échap (mesuré), cibles à 0 sous 24 px (mesuré 1440 et 390), focus visible.
+- Créativité 6,5 : l'idée « carte typographique » est propre mais sage ; trois blocs égaux sous le hero, pas de moment mémorable.
+- Contenu 6 : faits conformes au dossier, avis verbatim, aucune invention majeure ; mais une ligne parasite du panier dans la carte (F1), des libellés de plateforme bruts et un « ou par téléphone » non prouvé.
+- Technique 7 : 0 erreur, 0 axe, CLS 0,011 ; mais LCP mobile 2784 ms (> 2,5 s) à cause de l'image hero de 410 Ko, JSON-LD sans horaires, pas d'og:image.
+
+## Findings
+- **F1-1 · T-faux · ligne « Votre commande 0,00 € » dans Boissons.** Un élément du panier Takeaway a été copié comme article (`src/data/carte.json`, dernière ligne de Boissons ; HTML : `<span class="row__nom">Votre commande</span> … 0,00 €` ; capture `.shots-napoli-jambes-legacy-revue1/home/d-06-scroll.png` en bas à gauche). Il gonfle aussi les compteurs : 144 références et « Boissons 21 » devraient être 143 et 20 (`donnees.json` porte la même ligne avec `prix: 0.0`). Correction : supprimer la ligne de `carte.json`, recalculer les compteurs et le texte « 144 références » (hero carte, `<meta description>` dit « plus de 140 », ok), vérifier `dist/` par grep.
+- **F2-1 · T-invente (léger) · « En ligne, sur le site de commande Takeaway.com, ou par téléphone. »** (section « Commander » sous le hero). Prendre une commande par téléphone n'est pas prouvé : le numéro vient d'annuaires, le site client n'en affiche aucun (dossier.md § Pratique ; leçon commune : une procédure « par téléphone » est une invention). Correction : « En ligne, sur le site de commande Takeaway.com. » et garder le numéro comme simple contact.
+- **F2-2 · Performance · LCP mobile 2784 ms** (`QA-build.md`, élément `img`), image hero `photos/takeaway-generique.webp` de 410 Ko (> 300 Ko), 1600 px servie sans `srcset` (le `sizes` est posé mais il n'y a qu'une source). Correction : redimensionner à ~900 px de large et viser moins de 150 Ko, ou fournir deux largeurs.
+- **F2-3 · Contenu · libellés de plateforme bruts en boissons** (10 lignes) : « Coca-Cola Coke Soft drink 1500 ml », « FANTA ORANGE Lemonade SLEEKCAN 330ML », « SPRITE Lemonade SLEEKCAN 330 ML », « Fanta Lemon Lemonade 1.5 L » (point décimal) ; anglicismes et casse incohérente (`d-06-scroll`). Correction : « Coca-Cola 1,5 L », « Fanta Orange 33 cl », « Sprite 33 cl », et unités à la française.
+- **F2-4 · SEO · JSON-LD `Restaurant` sans `openingHoursSpecification`**, sans `priceRange` ni `hasMenu` utile (`index.html`, adresse et téléphone présents). Les horaires du dossier existent : les ajouter.
+- **F3-1 · Typographie · virgules sans espace** dans deux descriptions de `carte.json` : « Pizza pesto : épinard,oignons,parmesan » et « Pizza royale : mozzarella,scampis ». Correction : espace après chaque virgule.
+- **F3-2 · Image de la bande avis sans rapport** : une femme à la pelle devant un four à bois (`napoli-jl-rev1-d-avis.png`) à côté d'un avis sur la livraison ; légendée « illustratif », mais elle suggère une personne du restaurant et un four à bois non prouvé. Correction : légende plus nette (« Image de bibliothèque, pas le restaurant ») ou image neutre de pizza.
+- **F3-3 · Trois blocs égaux** (Commander / Livraison et emporter / Deux tailles) sous le hero : motif générique ; en faire une ligne de faits ou varier les largeurs.
+- **F3-4 · SEO/partage** : pas d'`og:image` ni `twitter:card` (WARN `audit.mjs` sur 4 pages) ; choix volontaire noté dans RAPPORT.md, acceptable pour une maquette noindex, à signaler seulement.
+- **F3-5 · Statut d'ouverture** : « Fermé, rouvre demain à 11:00 » repose sur des horaires que Namur CentreVille contredit (dossier.md) ; la mention est calculée côté client, correcte selon le Schedule affiché. Le RAPPORT.md le signale déjà ; rien à corriger sauf rendre le point visible dans la maquette si le client le demande.
+
+Aucun F0 : build OK, 0 console, 0 lien mort (11 URL internes testées en 200 : pages, 404, favicon, 3 photos, police, logo KYW, sitemap-index), 0 débordement, 0 axe sur accueil et avis, mention « Maquette KYW, certaines données sont illustratives » + logo KYW + `noindex` sur les 5 pages, `lang="fr"`, un seul h1 par page, lien d'évitement présent. L'axe « color-contrast » sur la 404 de `QA-build.md` vient de la 404 racine du serveur (leçon commune), pas de la 404 du site (vue ici : correcte).
+PUBLIABLE est refusé uniquement à cause de F1-1 (fait faux dans la carte) ; avec F1-1 et F2-1 corrigés, il devient publiable.
+
+Comptes : F0 = 0, F1 = 1, F2 = 4, F3 = 5.
+
+## Ce qui est bien (à ne pas casser à la révision)
+1. La carte en lignes avec filet pointillé nom/prix et index collant (desktop `d-04-scroll`, mobile `m-02/m-03` de la planche) : dense mais très lisible.
+2. Fidélité aux sources : avis repris mot pour mot (négatif inclus), note 4,5 sur 952 attribuée à Takeaway.com, horaires et adresse conformes à `donnees.json`, images stand-in annoncées comme telles.
+3. Mobile pensé : barre d'action Commander / Appeler, menu Popover plein largeur fonctionnel (`napoli-jl-rev1-m-menu.png`), index de catégories collant, aucune largeur parasite.

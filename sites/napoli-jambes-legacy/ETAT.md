@@ -1,4 +1,4 @@
-# ETAT · napoli-jambes legacy · construction-2 (phase 2 sur 3) terminée · 2026-11-30
+# ETAT · napoli-jambes legacy · construction-3 (phase 3 sur 3, QA) terminée · 2026-11-30
 
 ## Fait
 - Audit (`AUDIT.md`, `.hallmark/before.*`), deal/draw/scaffold/stamp (Solstice 3/3, draw 88717d), comp (2 construits, c1 retenu, `comp.md`), `DESIGN.md` (Picks, système, composants, cases 1 à 8).
@@ -34,3 +34,6 @@
 ## Pièges
 - `q.sh` est obligatoire pour tout `node` (hook) ; la bibliothèque de photos ne répond qu'à quelques sujets (pizza, tomatoes basil) ; `capture.mjs` ne prend qu'une URL par appel.
 - Polices copiées depuis `dist/le-servais/legacy/fonts/` (Archivo, Archivo Narrow) et `dist/les-potes-au-feu/legacy/fonts/` (Yeseva One).
+
+## Phase 3 (QA)
+- Cibles de liens en ligne portées à 24 px (tel, crédit photo), vérifiées. Faux positif axe 404 (404 racine). Build OK. Détail et placeholders : RAPPORT.md. Reste : `pnpm index` et commit par la session mère.
