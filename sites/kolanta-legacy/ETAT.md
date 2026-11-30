@@ -1,22 +1,21 @@
-# ETAT · Ko Lanta, variante legacy · phase 1 (construction-1) terminée
+# ETAT · Ko Lanta, variante legacy · phase 2 (construction-2) terminée
 
-## Fait
-- Audit (`AUDIT.md`, `.hallmark/before.txt`), deal Atelier (draw `cbc64b`), scaffold, stamp, comps c1/c2 (`comp.md`), `DESIGN.md` (Picks, approche, composants, checklist).
-- Contenu : `src/data/site.ts` (identité, horaires, photos), `src/data/carte.json` (56 plats, 2 menus, tirés de `donnees.json`, typographie corrigée).
-- Pages : `/` (hero Poster, statement et plat, menus en registre, salle pleine largeur, horaires et adresse, réservation), `/menu/` (carte complète, index de rubriques), `/galerie/` (12 photos), `/contact/`, `/404.html`. `KywFooter`, `noindex` et mention vérifiés sur les 5 routes.
-- Photos : 16 WebP (+ variantes demi-largeur) dans `public/photos/`, dépliant à emporter en lien (`public/menu-a-emporter.jpeg`).
-- Build : `pnpm build:site sites/kolanta-legacy` passe, `dist/kolanta/legacy/` écrit.
+## Fait (phase 1 + 2)
+- Phase 1 : audit, deal Atelier, comps, DESIGN.md, 5 routes, 16 photos, carte de 56 plats (voir DESIGN.md).
+- Phase 2 : entrée du hero (poster qui se pose, titre/phrase/boutons en cascade), un reveal `[data-reveal]` sous `.js.rv`, nav edge-aligned avec menu `<nav popover>` sous 60rem (bouton Menu/Fermer, Échap, clic dehors), index de la carte collant avec rubrique en cours, horaires avec jour courant et statut d'ouverture (Bruxelles), états des contrôles (`:focus-visible`, `:active`, `:disabled`, hover sous `(hover: hover)`), horaires restackés au téléphone (créneaux insécables), safe-area (`viewport-fit=cover`), `overflow-x: clip` aussi inline dans Base, reduced-motion explicite.
+- Hero review (self : pas d'outil Agent) : `ship`. Comp : trois questions répondues dans `comp.md`. sloplint hero + render : 0 FAIL, 0 REFLEX, 1 WARN 23 (lettrine ardoise, permise par le thème), 1 NOTE 58.
+- Test Playwright (320, 375, 1280) : aucun débordement horizontal, menu s'ouvre et se ferme (Échap), statut d'ouverture correct, 0 erreur console, JS coupé : contenu visible et bouton Menu opérant, mouvement réduit : pas de reveal.
+- Build `pnpm build:site sites/kolanta-legacy` passe ; pied KYW, noindex et mention sur les 5 routes ; aucun tiret cadratin.
+- `RAPPORT.md` écrit.
 
-## Reste (phases 2 et 3)
-- Phase 2 : menu de nav replié sur mobile (aujourd'hui une seconde ligne défilante), un reveal, jour courant dans les horaires, les trois questions de reproduction du comp, l'air WebGL du thème (optionnel, sinon papier fixe), taille tactile 44 px des liens, `RAPPORT.md`.
-- Phase 3 : `sloplint src --render` (fait seulement en `--before`), jugement gates § 5, revue de fin, QA 375 et 1920, `preflight.json`.
-- Aucune capture du build n'a été regardée dans cette phase (consigne : pas de QA navigateur) : le hero tient 100dvh moins la nav, à confirmer.
+## Reste (phase 3 et captures)
+- sloplint `src --render` complet (pas seulement `--stage hero`), jugement gates § 5, revue de fin, QA 375 et 1920, `preflight.json`.
+- Captures pleines pages : le reveal laisse masqué ce qui n'est pas défilé ; défiler avant de capturer (ou `reducedMotion: 'reduce'`).
+- Polices Fontshare/Google par `<link>` (non auto-hébergées).
+- Pas de formulaire ni de switcher : sans objet (réservation par `tel:`, carte en page à ancres).
 
-## Décisions et hypothèses
-- Thème Atelier (clair) contre Darkroom : les photos du client sont en couleur. L'identité sombre et dorée vient du gabarit Colorlib, pas de la marque.
-- Adresse du site (Chaussée de Dinant 717), pas le siège BCE ; coordonnées du lien carte lues dans l'iframe de `contact.php`.
-- Aucune donnée fictive : pas d'avis, d'e-mail, de boissons ni de desserts ; donc aucun `placeholder` ni `.fill`.
-- « Cuisine, services, paiement » repris du pied du site d'origine. TikTok ajouté (dossier) aux deux réseaux d'origine.
-- Fonts par `<link>` Fontshare et Google (build hint), non auto-hébergées ; repli Georgia et system-ui.
-- Waivers : 8 (séquence gardée), 69 (heures répétées dans le pied).
-- Piège : `Photo.astro` cache le contenu d'un `[data-slot]` qui contient une image (base.css), la légende est donc hors slot.
+## Décisions et pièges
+- `Photo` ne porte plus `.about__photo` : un `div[data-reveal]` l'enveloppe.
+- `.site-nav[popover]` est neutralisé au bureau (`position: static`, `display: flex` forcé) ; sous 60rem il repasse en panneau fixe sous la nav.
+- Les waivers doivent avoir trois champs séparés par « · » (le 69 était rejeté en phase 1, corrigé) ; `answered` n'accepte que les findings Finish (WARN 23 laissé tel quel).
+- Les commandes `curl` passent par q.sh (hook) ; un hook qui refuse bloque toute la commande composée.

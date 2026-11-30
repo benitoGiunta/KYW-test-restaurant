@@ -17,4 +17,8 @@ Pas de clé `TOGETHER_API_KEY` : deux comps HTML du premier écran, avec `tokens
 | Galerie, contact | raster | 12 photos du client |
 | Logo | neither | pas de logo isolé : wordmark en Sentient |
 
-Les trois questions de reproduction : phase 2.
+## Reproduction (phase 2, capture 1280x800 côte à côte : `.hallmark/shots/kl2-comp-vs-build.png`)
+- **Masse** : l'image tient tout l'écran sous la nav, le titre trois lignes en bas à gauche couvre environ un quart de la largeur. Reproduit : même cadrage (`object-position: 50% 60%`), même voile du bas.
+- **Intervalle** : titre en Sentient 300 à ~6 rem, interligne 0,98, colonne droite (phrase et deux boutons) alignée sur la ligne de base du titre. Reproduit ; la colonne de droite est nouvelle (le comp n'avait que le titre).
+- **Entrée** : le comp est une image fixe ; le build ajoute une entrée unique (poster qui se pose de 1,05 à 1 en 1,4 s, titre puis phrase puis boutons qui se lèvent de 14 px, `--ease-out`), coupée sous `prefers-reduced-motion`.
+- **Plus grand écart** : le voile du build est plus léger au centre (photo plus lumineuse) et la nav porte « Réserver » en contour ; la nav du comp n'avait que quatre liens. Gardé : c'est le chrome edge-aligned du stamp. `comp: 2 built, no key · c1 chosen · reproduced (checked at 1280x800)`
