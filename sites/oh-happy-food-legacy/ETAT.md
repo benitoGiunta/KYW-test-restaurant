@@ -1,4 +1,4 @@
-# ETAT · Oh Happy Food · variante legacy · phase 2 (construction-2) terminée
+# ETAT · Oh Happy Food · variante legacy · phase 3 (QA) terminée
 
 ## Fait (phase 1 + 2)
 - Phase 1 : audit, design, comps, 10 pages, contenu du dossier seul (voir DESIGN.md).
@@ -19,3 +19,7 @@
 - `.strip__b` utilise `translate` : le reveal passe par `transform` pour ne pas l'écraser.
 - La barre sombre en bas des captures en dev est la barre Astro, absente du build.
 - Hypothèses : libellé « Envoyer ma demande » (verbe d'action) remplace « Envoyer » ; « Suivre sur Facebook » raccourcit l'ancien libellé (même lien).
+
+## Phase 3
+- QA lue, corrections : focus des rangées, og:image/twitter:card, landmark contentinfo. Build et index OK. Voir RAPPORT.md.
+- Reste : sloplint complet, finish review, jury, log theme.mjs, cases DESIGN.md non rejoués.
