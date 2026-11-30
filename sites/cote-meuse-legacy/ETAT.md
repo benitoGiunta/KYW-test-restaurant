@@ -8,3 +8,7 @@ Pièges : `.hero > .fig` perdait contre `figure.fig[data-slot]` (utiliser `.hero
 # Phase 3/3 (QA) · 2026-11-30
 Fait : 4 corrections QA (brand aria-label, contraste note pied KYW, og:image/twitter:card/og:url, double contentinfo) vérifiées par axe sur accueil, carte, 404 (0 violation). Build OK, index régénéré, RAPPORT.md écrit.
 Reste : sweep sloplint + finish review + log Hallmark + checklist 72 cases DESIGN.md (non faits) ; og.jpg dédié ; horaires `.fill`. Serveurs arrêtés.
+
+# Revue 1 (relecteur-site) · 2026-11-30
+Fait : REVUE-1.md (A_CORRIGER : F0 0, F1 1, F2 4, F3 6). Mesures maison sur 8 pages x 3 largeurs, clavier, formulaires, LCP/CLS. Serveur 4741 arrêté (PID 371). Rien modifié dans src/ ni dist/.
+Reste : réviseur traite F1-1 (« quatre services » vs 5 lignes), F2-1 à F2-4 ; F3 au choix.
