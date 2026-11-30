@@ -157,7 +157,7 @@ export const site: Restaurant = {
   sceau: { initiales: 'KL', placeholder: false },
   emporter: {
     titre: 'À emporter',
-    texte: 'Le restaurant propose un menu à emporter, à venir chercher sur place. Le dépliant reprend la carte entière et les deux menus A et B.',
+    texte: 'Le restaurant propose un menu à emporter, à récupérer sur place. Le dépliant reprend la carte entière et les deux menus A et B.',
   },
 };
 
