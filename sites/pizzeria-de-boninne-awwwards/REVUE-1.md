@@ -1,0 +1,41 @@
+# Revue awwwards · La Dolce Vita (Pizzeria de Boninne) · passe 1
+Verdict : BLOQUANT (un seul F0, correction d'une ligne ; le reste du site est proche de PUBLIABLE)
+Lecture en une ligne de l'idée du site (sans avoir lu DESIGN.md) : une pizzeria au feu de bois dont l'identité est l'arche de la bouche du four (cadres en arche, transition « porte de four » brique), sombre et braise sur l'accueil, farine claire sur la carte.
+
+Scores /10 (évalués par moi, sans critique jury : l'outil Agent n'existe pas en session d'agent) :
+- Design 8 : hero en arche et titre serif fort (`d-01-hero`), hiérarchie nette, section horaires en frise Midi/Soir originale (`d-06-scroll`) ; retenu par le vide sous « Crée ta pizza » et une seule photo.
+- Usabilité 8 : appel et réservation à un clic partout, menu plein écran avec focus piégé, Échap et retour du focus (`motion/menu.ts:17-47`), lien d'évitement en premier (`keyboard.stops[0]`), mobile pensé (`m-01-hero`).
+- Créativité 7 : concept cohérent et tenu jusqu'au 404 et au pied de page ; transition brique (`d-90-transition-a/b/c` dans `.shots-pizzeria-de-boninne-awwwards-build/home/`) ; peu de surprise au défilement, aucun GL.
+- Contenu 7 : tous les faits vérifiés contre `donnees.json` ; texte propre, vouvoiement, pas de filler lourd ; une invention (F0) et quelques tournures molles.
+- Technique 9 : build OK, 0 erreur console, 0 requête en échec, 0 violation axe, 0 débordement (390 et 1440), LCP mobile 1048 ms (accueil), 1612 ms (histoire), CLS 0, `lang="fr"`, un `h1` par page, JSON-LD `Restaurant` complet, favicon, OG 1200x630, 404 conçue.
+
+## Couverture et hypothèses
+- `QA-revue1.md` et ses planches n'existent pas dans le dossier (le brief les annonçait). Preuves utilisées : `QA-build.md`, `.shots-pizzeria-de-boninne-awwwards-build/` (accueil, carte, témoin 404, planches lues), `.shots/home/` (21:12, postérieur à `src/` 20:54, donc réutilisé), puis captures ciblées de mes soins sur un serveur à moi (port 4561, copie de `dist/` de 21:14) : histoire complète (desktop, mobile, reduced, clavier), réservation (4 premières vues desktop seulement). Mobile de la réservation et `404.html` réelle : capture lancée mais non lue faute de temps (CPU partagé avec d'autres agents) ; ils ne sont pas couverts, à lire en passe 2 si une correction touche ces pages.
+- Texte : extraction du HTML de `dist/` de 5 pages, comparée à `donnees.json` et `dossier.md` ; carte de 85 lignes comparée à `donnees.json` par script (86 plats, aucun prix différent ; « Napoli » existe deux fois, pizza et pâtes, et les 2 noms écrits avec apostrophe ou œ diffèrent seulement par la typographie).
+- Liens : 8 URL internes testées à 200 (accueil, carte, histoire, réservation, 404.html, og.png, sitemap-index.xml, favicon.svg) ; `tel:+3281211113`, Facebook, formulaire `pizzerialadolcevita.be/#contact` et lien Google Maps conformes au dossier ; aucun lien sans préfixe `/pizzeria-de-boninne/awwwards/`.
+- Contraste (les 16 + 4 + 6 `contrastNeedsReview` de l'audit) : mesuré sur les jetons de `tokens.css` : cendre `#b3a58f` sur suie 7,8:1 ; braise sur suie 5,8:1 ; thème farine : texte secondaire 5,4:1, braise assombrie 4,9:1. Tous ≥ 4,5:1. Le « 404 » à 4,36:1 de `QA-build.md` est la réponse brute de `serve.mjs` (leçon commune), pas `404.html`.
+- Conforme au prompt de production, donc non relevé : `noindex, nofollow`, une seule photo exploitable marquée « illustrative ».
+
+## Findings (triés par gravité)
+
+### F0
+- **T-invente · « Quatre cents degrés, quelques minutes, une pizza. »** (`src/components/SiteFooter.astro:13`, rendu en pied de CHAQUE page : `d-07-scroll`, `m-06-scroll`, `404`). Aucune température de four ni durée de cuisson dans `dossier.md` ni `donnees.json` (grep `400|degr` : 0 résultat) et le texte n'est pas marqué illustratif. C'est une métrique inventée (règle § B.1 : bloquant). Correction : remplacer par une phrase sourcée, par exemple « Des pizzas artisanales cuites au feu de bois. » en évitant la répétition avec le hero (cf. F3), ou « Un four à bois traditionnel, des ingrédients frais. » ; relancer `pnpm build:site` et `pnpm index`.
+
+### F2
+- **F2-1 · Date relative en dur** : « 12 ans » apparaît dans `<h1>` de l'histoire, le `<title>` des méta, la description, le texte du hero (« Depuis 12 ans à Boninne ») et la page histoire (`histoire/index.html`, `index.html`). Source : site actuel consulté le 30/11/2026, donc valable à cette date seulement (leçon commune : neutraliser les dates relatives). Correction : une constante unique (`ANNEES_ACTIVITE = 12`) avec mention « selon le site actuel », ou formulation sans nombre dans le `<title>` et la méta.
+- **F2-2 · Une seule photo, trois cadrages sur l'accueil + la même sur l'histoire** (`d-01-hero`, `d-05-scroll`, `histoire/d-01-hero`). Source 800x534 recadrée en portrait affiché à ~554x740 : agrandissement visible (bord de la croûte et fond flous, `d-01-hero`). Correction : limiter à deux cadrages sur l'accueil (retirer celui de « Crée ta pizza » ou le remplacer par un visuel typographique / l'arche seule), ne pas dépasser la largeur native du recadrage.
+- **F2-3 · Mobile : l'en-tête n'affiche plus le nom** (`m-01-hero`, `histoire/m-01-hero`) : seul l'icône arche reste, et sa zone cliquable fait 18x44 px (`mobile.smallTargets: "La Dolce Vita 18x44"`, sous 24 px de large). Le nom ne revient que dans le `h1`. Correction : agrandir la zone du lien (padding horizontal ≥ 6 px) et afficher « La Dolce Vita » en texte si la place le permet (il y a ~200 px libres entre l'icône et « Réserver »).
+- **F2-4 · Vides verticaux trop grands** : environ 200 px de noir sous le bloc « Crée ta pizza » au défilement 5 (`d-05-scroll`), ~200 px entre l'image et le titre « Deux services » (`d-06-scroll`), ~300 px sous les lignes d'horaires sur mobile (`m-05-scroll`). Lecture : rythme lâche, pas un bug de reveal (aucun texte caché en reduced-motion : `hiddenText: 0`). Correction : réduire le `padding-block` des sections concernées (`styles/site.css`) d'un tiers.
+
+### F3
+- **F3-1 · Phrase d'accroche répétée** : « Des pizzas artisanales cuites au feu de bois. » dans le hero et reprise dans le pied avant correction de la phase 3 ; le WARN `audit.mjs` sur la réservation (adresse en double, bloc réservation + pied) est justifié, laissé.
+- **F3-2 · « oeuf cru »** sans ligature (`src/data/carte.ts:29-30`) alors que le reste du site écrit « œufs ». Correction : `œuf cru` (la donnée source écrit « oeuf » : décision de typographie, pas de fait).
+- **F3-3 · Tournures molles** : « Le plus simple : un coup de téléphone. » (`reservation/index.html`, formule de préférence non sourcée ; le dossier dit seulement « formulaire et téléphone »), « tout est à deux clics » (histoire). Correction : « Réservez par téléphone ou via le formulaire du restaurant. » ; « La carte, les horaires et le numéro pour réserver. »
+- **F3-4 · Histoire : deux blocs « À table » à la suite** (CTA « À table, simplement » puis pied « À table. », `histoire/d-04-scroll`) ; le logo apparaît en rectangle noir pur `#000` sur fond `#15100d` (bord visible, `histoire/d-03-scroll`). Correction : retirer le CTA doublon ou le titre du pied sur cette page ; donner au cadre du logo la couleur `--c-panel` ou le détourer.
+- **F3-5 · Lien téléphone du hero** : 104x23 px sur desktop (`desktop.smallTargets`), 1 px sous le minimum de 24 px. Correction : `min-height: 24px` sur `.hero a[href^="tel:"]`.
+- **F3-6 · og.png** : bouton principal coupé en bas (signalé dans `RAPPORT.md`) ; sans conséquence tant que l'image n'est pas affichée en carte.
+
+## Ce qui est bien (à ne pas casser à la révision)
+1. Le concept arche / bouche du four est tenu partout : cadres photo, curseur d'horaires, logo, transition brique, 404 « pas au menu » (`d-01-hero`, `d-06-scroll`, `d-90-transition-b`).
+2. La rigueur des données : 85 lignes de carte conformes à `donnees.json`, avis et réseaux à `null` donc non affichés, horaires, téléphone, adresse, formulaire et Facebook exacts, photo marquée « illustrative, origine à confirmer ».
+3. La robustesse technique : menu plein écran accessible (focus piégé, Échap), skip link, focus visible orange (`k-02-focus`), mouvement réduit propre (0 texte caché, 0 mouvement), 60 fps mobile bridé, LCP < 1,7 s sur toutes les pages mesurées.
