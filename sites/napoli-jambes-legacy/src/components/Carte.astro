@@ -1,0 +1,35 @@
+---
+// Carte en Index + Rows : index collant des catégories à gauche, lignes titre / prix à droite. Tout est dans le HTML (aucun script).
+import carte from '../data/carte.json';
+import Prix from './Prix.astro';
+const total = carte.reduce((n, c) => n + c.plats.length, 0);
+---
+<section class="carte" id="carte" aria-labelledby="carte-t">
+  <div class="container carte__grille">
+    <header class="carte__tete">
+      <h2 id="carte-t">La carte</h2>
+      <p class="lead">{total} références : pizzas en 30 et 50 cm, pâtes, pains, salades, desserts maison, boissons.</p>
+    </header>
+    <nav class="carte__index" aria-label="Catégories de la carte">
+      <ul>
+        {carte.map((c) => <li><a href={`#${c.id}`}><span>{c.label}</span><span class="num small">{c.plats.length}</span></a></li>)}
+      </ul>
+    </nav>
+    <div class="carte__corps">
+      {carte.map((c) => (
+        <section class="cat" id={c.id} aria-labelledby={`${c.id}-t`}>
+          <h3 id={`${c.id}-t`}>{c.label}</h3>
+          <ul class="rows">
+            {c.plats.map((p) => (
+              <li class="row">
+                <span class="row__nom">{p.nom}</span>
+                <Prix v={p.prix} />
+                {p.description && <span class="row__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</section>
