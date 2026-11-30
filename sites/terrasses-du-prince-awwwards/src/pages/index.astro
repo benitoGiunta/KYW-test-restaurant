@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Journee from '../components/Journee.astro';
+import { site, services, provenances, avis, soirSelection } from '../data/site';
+import { carte, lunch } from '../data/carte';
+import { u } from '../lib/url';
+const plats = carte.flatMap((c) => c.plats);
+const soir = soirSelection.map((nom) => plats.find((p) => p.nom === nom)!).filter(Boolean);
+const midi = services[0], nuit = services[1];
+---
+<Base title="Brasserie contemporaine à Gembloux" description="Les Terrasses du Prince, brasserie contemporaine à Gembloux : lunch en semaine dès 22 €, carte le soir, grande terrasse et réservation en ligne." page="home">
+  <section class="bande hero" aria-labelledby="titre-accueil">
+    <div class="wrap grille hero__grille">
+      <div class="hero__texte">
+        <h1 id="titre-accueil" class="display display--mega hero__titre" data-split>Les Terrasses du Prince</h1>
+        <p class="hero__accroche">Brasserie contemporaine à l’entrée de Gembloux. Deux services par jour, deux lumières dans la salle.</p>
+        <div class="cta-groupe">
+          <a class="cta" href={u('/reservation/')}>Réserver une table</a>
+          <a class="cta cta--ghost" href={site.telephoneHref}>Appeler le {site.telephone}</a>
+        </div>
+      </div>
+      <div class="hero__media">
+        <div class="cadre cadre--portrait" data-gl><Photo cle="salleLongue" widths={[480, 800, 1012]} sizes="(max-width: 760px) 90vw, 30vw" prioritaire /></div>
+      </div>
+      <div class="hero__journee"><Journee /></div>
+    </div>
+  </section>
+
+  <section class="bande bande--midi service" id="midi" aria-labelledby="titre-midi">
+    <div class="wrap grille">
+      <div class="service__tete">
+        <h2 id="titre-midi" class="display display--xl service__nom">Midi</h2>
+        <p class="service__heures">{midi.texte}, en semaine pour le lunch</p>
+      </div>
+      <div class="service__liste">
+        <ul class="index index--grand">
+          {lunch.map((m) => <li class="index__ligne"><span class="index__nom">{m.nom}</span><span class="index__prix">{m.prix}&nbsp;€</span></li>)}
+        </ul>
+        <p class="service__note petit">Menus servis en semaine, le midi. Fermé le samedi midi.</p>
+        <div class="service__cta"><a class="cta" href={u('/reservation/')}>Réserver pour midi</a></div>
+      </div>
+      <div class="service__media service__media--decale">
+        <div class="cadre cadre--portrait"><Photo cle="pates" widths={[480, 800, 1012]} sizes="(max-width: 760px) 90vw, 30vw" /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bande service" id="soir" aria-labelledby="titre-soir">
+    <div class="wrap grille">
+      <div class="service__tete">
+        <h2 id="titre-soir" class="display display--xl service__nom">Soir</h2>
+        <p class="service__heures">{nuit.texte}, tous les jours</p>
+      </div>
+      <div class="service__liste">
+        <ul class="index">
+          {soir.map((p) => <li class="index__ligne"><span class="index__nom">{p.nom}</span><span class="index__prix">{p.prixTexte}</span>{p.description && <span class="index__desc">{p.description}</span>}</li>)}
+        </ul>
+        <div class="service__cta cta-groupe">
+          <a class="cta" href={u('/carte/')}>Lire toute la carte</a>
+          <a class="cta cta--ghost" href={u('/reservation/')}>Réserver pour le soir</a>
+        </div>
+      </div>
+      <div class="service__media">
+        <div class="cadre cadre--portrait"><Photo cle="cocktail" widths={[480, 800, 1012]} sizes="(max-width: 760px) 90vw, 30vw" /></div>
+        <p class="credit">{site.creditPhotos}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="provenance bande" aria-labelledby="titre-provenance">
+    <div class="wrap grille">
+      <div class="provenance__texte">
+        <h2 id="titre-provenance" class="display display--l">Sur la carte, des noms d’ici</h2>
+        <ul class="provenance__liste display display--xl" style="margin-top:var(--serre)">
+          {provenances.map((p) => <li>{p}</li>)}
+        </ul>
+      </div>
+      <p class="provenance__note petit">Produits cités sur la carte du restaurant. Le bœuf du burger et du filet vient d’un élevage, selon la carte : « en direct de mon élevage ».</p>
+    </div>
+  </section>
+
+  <section class="bande mur" aria-labelledby="titre-mur">
+    <div class="wrap">
+      <div class="grille">
+        <h2 id="titre-mur" class="mur__tete display display--l">Entre les deux services, la salle se prépare</h2>
+      </div>
+      <ul class="mur__bande">
+        <li><div class="cadre cadre--haut"><Photo cle="cave" widths={[480, 800]} sizes="(max-width: 760px) 70vw, 30vw" /></div><p class="mur__legende">La cave, visible depuis la salle.</p></li>
+        <li><div class="cadre cadre--haut"><Photo cle="dressage" widths={[480, 800]} sizes="(max-width: 760px) 70vw, 30vw" /></div><p class="mur__legende">Le dressage, côté cuisine.</p></li>
+        <li><div class="cadre cadre--haut"><Photo cle="service" widths={[480, 800]} sizes="(max-width: 760px) 70vw, 30vw" /></div><p class="mur__legende">Le service, en salle.</p></li>
+      </ul>
+      <div class="grille" style="margin-top:var(--normal)">
+        <p class="mur__texte corps">Cocktails maison, gins et rhums, bières de Bertinchamps, cafés Delahaut et thés Kusmi : voilà ce que propose le bar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bande bande--serre avis" aria-labelledby="titre-avis">
+    <div class="wrap grille">
+      <div class="avis__tete">
+        <h2 id="titre-avis" class="sr-only">Ce que disent les clients</h2>
+        <p class="avis__chiffre">{avis.note}</p>
+        <p class="petit" style="margin-top:var(--serre)">sur {avis.source}, d’après {avis.nombre} avis.</p>
+      </div>
+      <ul class="avis__liste">
+        {avis.extraits.map((e) => <li><blockquote><p>« {e.texte} »</p></blockquote><p class="petit">{avis.source}, {e.date}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="final bande" aria-labelledby="titre-final">
+    <div class="wrap grille">
+      <h2 id="titre-final" class="final__titre display display--xl">Midi ou soir, la table est prête</h2>
+      <div class="final__actions cta-groupe">
+        <a class="cta" href={u('/reservation/')}>Réserver une table</a>
+        <a class="cta cta--ghost" href={site.telephoneHref}>{site.telephone}</a>
+      </div>
+      <address class="final__adresse corps">{site.adresse.rue} {site.adresse.numero}, {site.adresse.cp}&nbsp;{site.adresse.commune}<br /><a class="lien" href={site.plan} rel="noopener">Voir le plan</a></address>
+    </div>
+  </section>
+</Base>

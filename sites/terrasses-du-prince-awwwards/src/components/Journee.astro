@@ -1,0 +1,18 @@
+---
+// La journée en deux services : frise de 11 h à 23 h, segments proportionnels aux heures réelles (ancre du concept).
+import { services } from '../data/site';
+interface Props { marqueur?: boolean; classe?: string }
+const { marqueur = false, classe = '' } = Astro.props;
+const a = 11, b = 23, total = b - a;
+const pct = (h: number) => `${((h - a) / total) * 100}%`;
+const larg = (h0: number, h1: number) => `${((h1 - h0) / total) * 100}%`;
+---
+<figure class={`journee ${classe}`} aria-label="Les deux services de la journée : midi de 12 h à 14 h 30, soir de 18 h 30 à 22 h">
+  <div class="journee__frise" aria-hidden="true">
+    {services.map((s) => <span class={`journee__seg journee__seg--${s.id}`} style={`left:${pct(s.h0)};width:${larg(s.h0, s.h1)}`}></span>)}
+    {marqueur && <span class="journee__marque" style={`left:${pct(16.5)}`}></span>}
+  </div>
+  <ul class="journee__legende">
+    {services.map((s) => <li class={`journee__leg journee__leg--${s.id}`} style={`left:${pct(s.h0)}`}><strong>{s.nom}</strong> <span>{s.texte}</span></li>)}
+  </ul>
+</figure>

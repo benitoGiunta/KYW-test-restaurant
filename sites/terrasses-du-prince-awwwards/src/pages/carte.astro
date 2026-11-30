@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { site, services } from '../data/site';
+import { carte, lunch } from '../data/carte';
+import { u } from '../lib/url';
+const photoPar: Record<string, 'fleurs' | 'pates' | 'cocktail' | 'cave'> = { entrees: 'fleurs', 'plats-brasserie': 'pates', boissons: 'cocktail', desserts: 'cave' };
+---
+<Base title="La carte" description="La carte des Terrasses du Prince à Gembloux : entrées, plats de brasserie, poissons, viandes, desserts maison, boissons et lunch en semaine dès 22 €." page="carte">
+  <section class="bande page-tete">
+    <div class="wrap">
+      <h1 class="display display--mega" data-split>La carte</h1>
+      <p class="page-tete__chapo">Cuisine de brasserie, quelques détours par l’Asie, desserts faits maison. Prix en euros, d’après la carte du 26 novembre.</p>
+      <ul class="carte__nav">
+        <li><a class="lien" href="#lunch">Lunch</a></li>
+        {carte.map((c) => <li><a class="lien" href={`#${c.id}`}>{c.titre}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bande bande--midi carte__lunch" id="lunch" aria-labelledby="titre-lunch">
+    <div class="wrap grille">
+      <div class="service__tete">
+        <h2 id="titre-lunch" class="display display--xl service__nom">Midi</h2>
+        <p class="service__heures">Lunch en semaine, {services[0].texte}</p>
+      </div>
+      <div class="service__liste">
+        <ul class="index index--grand">
+          {lunch.map((m) => <li class="index__ligne"><span class="index__nom">{m.nom}</span><span class="index__prix">{m.prix}&nbsp;€</span></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="bande" style="padding-block:0">
+    <div class="wrap">
+      {carte.map((c) => (
+        <section class="cat" id={c.id} aria-labelledby={`t-${c.id}`}>
+          <div class="cat__tete">
+            <h2 id={`t-${c.id}`} class="display display--l">{c.titre}</h2>
+            {c.note && <p class="cat__note petit">{c.note}</p>}
+          </div>
+          <ul class="index">
+            {c.plats.map((p) => (
+              <li class="index__ligne">
+                <span class="index__nom">{p.nom}</span>
+                <span class="index__prix">{p.prixTexte}</span>
+                {p.description && <span class="index__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+          {photoPar[c.id] && <div class="carte__photo"><div class="cadre cadre--paysage"><Photo cle={photoPar[c.id]} widths={[480, 800]} sizes="(max-width: 760px) 90vw, 30vw" /></div></div>}
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="final bande" aria-labelledby="titre-final">
+    <div class="wrap grille">
+      <h2 id="titre-final" class="final__titre display display--xl">Un plat vous attend</h2>
+      <div class="final__actions cta-groupe">
+        <a class="cta" href={u('/reservation/')}>Réserver une table</a>
+        <a class="cta cta--ghost" href={site.telephoneHref}>{site.telephone}</a>
+      </div>
+      <p class="final__adresse petit">Carte du 26 novembre. Les plats et les prix peuvent évoluer ; un doute, appelez le restaurant.</p>
+    </div>
+  </section>
+</Base>
