@@ -10,3 +10,4 @@
 - 2026-11-30 · napoli-jambes · portfolio (phase 2) : prix géants (`--t-prix` 13rem) : `container-type: inline-size` sur le parent et `font-size: min(var(--t-prix), 15cqi)` + `white-space: nowrap` évitent le retour à la ligne caractère par caractère ; un test `scrollWidth` ne le voit pas, seule la capture le montre.
 - 2026-11-30 : le shoot du crawl 404 capture la 404 racine du dépôt, pas celle du site : ses violations axe ne sont pas celles du site (vérifier sur dist/<slug>/<variante>/404.html).
 - 2026-11-30 · napoli-jambes · portfolio (phase 3) : arrêter le serveur de contrôle seulement après la fin du shoot de fond (kill trop tôt = rapport absent) ; image générique 1800 px/518 Ko déclenche WARN audit, la livrer à 1400 px (~280 Ko).
+- 2026-11-30 · napoli-jambes awwwards phase 3 : QA-build.md et .shots absents au lancement de la phase QA ; le prompt doit prévoir le repli (shoot en série des pages via q.sh, hook refuse shoot hors q.sh même dans un script de fond).
