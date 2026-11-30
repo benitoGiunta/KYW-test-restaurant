@@ -131,7 +131,7 @@ function empile() {
   const items = q('[data-empile-item]', section);
   const prix = section.querySelector<HTMLElement>('[data-empile-prix]');
   if (prefersReducedMotion() || !couches.length) { items.forEach((i) => i.classList.add('is-on')); return; }
-  const split = prix ? SplitText.create(prix, { type: 'chars' }) : null;
+  const split = prix ? SplitText.create(prix, { type: 'chars', aria: 'none' }) : null;
   const tl = gsap.timeline({
     scrollTrigger: { trigger: section.closest<HTMLElement>('.empile') ?? section, start: 'top 56px', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
       onUpdate: (st) => { const n = Math.floor(((st.animation?.time() ?? 0) - 0.3) / 0.9) + 1; items.forEach((it, i) => it.classList.toggle('is-on', i < n)); } },

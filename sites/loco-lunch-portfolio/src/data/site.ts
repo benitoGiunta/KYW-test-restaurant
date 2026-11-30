@@ -114,8 +114,8 @@ export const site: Restaurant = {
       categorie: '5,50 € le wrap',
       plats: [
         { nom: 'Club', description: 'Jambon blanc, gouda, sauce tartare, cornichons, œuf, crudités de saison, salade', prix: '6,50 €', formats: F1, placeholder: false, badges: ['signature'] },
-        { nom: 'Bollywood', description: 'Houmous de pois chiche, huile pimentée, pois chiches soufflés au zaatar, crudités de saison, salade', prix: '6,50 €', formats: F1, placeholder: false, badges: ['végé', 'épicé'] },
-        { nom: 'Eataly', description: 'Mozzarella, parmesan, émulsion de roquette, tomates séchées, olives noires, spaghettis croquants, roquette', prix: '6,50 €', formats: F1, placeholder: false, badges: ['végé'] },
+        { nom: 'Bollywood', description: 'Houmous de pois chiche, huile pimentée, pois chiches soufflés au zaatar, crudités de saison, salade', prix: '6,50 €', formats: F1, placeholder: false },
+        { nom: 'Eataly', description: 'Mozzarella, parmesan, émulsion de roquette, tomates séchées, olives noires, spaghettis croquants, roquette', prix: '6,50 €', formats: F1, placeholder: false },
         { nom: 'Tonton', description: 'Thon, mayonnaise aux herbes, œuf, crudités de saison, salade', prix: '6,50 €', formats: F1, placeholder: false },
         { nom: 'Pain de viande maison', description: 'Pain de viande maison, sauce tartare, crudités de saison, salade', prix: '6,50 €', formats: F1, placeholder: false },
       ],
@@ -125,7 +125,7 @@ export const site: Restaurant = {
       plats: [
         { nom: 'Caesar', description: 'Poulet grillé, parmesan, sauce yogourt, oignon rouge, tomate (été), chou blanc (hiver), crumble de bacon, iceberg', prix: '7,50 €', formats: F2, placeholder: false },
         { nom: 'Campagnard', description: 'Pain de viande maison, sauce moutarde, granola, pomme, miel, roquette', prix: '7,50 €', formats: F2, placeholder: false },
-        { nom: 'T’chin T’chin', description: 'Poulet grillé, sauce curry rouge, pickles carotte et chou blanc, crumble thaï, noix de cajou, iceberg', prix: '7,50 €', formats: F2, placeholder: false, badges: ['épicé'] },
+        { nom: 'T’chin T’chin', description: 'Poulet grillé, sauce curry rouge, pickles carotte et chou blanc, crumble thaï, noix de cajou, iceberg', prix: '7,50 €', formats: F2, placeholder: false },
         { nom: 'Dalocobert', description: 'Pain de viande maison, gouda, sauce tartare, crudités de saison, salade', prix: '7,50 €', formats: F2, placeholder: false },
         { nom: 'Pince-moi', description: 'Crabe aux œufs mimosas, feuilles de citrus, oignons frits, crudités de saison, salade', prix: '7,50 €', formats: F2, placeholder: false },
       ],
@@ -137,19 +137,19 @@ export const site: Restaurant = {
         { nom: 'Rokt Laks', description: 'Saumon fumé, cream cheese safrané, pomme, aneth, salade', prix: '8 €', formats: F3, placeholder: false },
         { nom: 'El Magnifico', description: 'Poulet grillé, cheddar, guacamole, pimiento, oignon rouge, tacos, iceberg', prix: '8 €', formats: F3, placeholder: false },
         { nom: 'Pouli Crousty', description: 'Poulet pané, sauce tartare, crudités de saison, salade', prix: '8 €', formats: F3, placeholder: false },
-        { nom: 'Patati Patata', description: 'Chèvre frais, patate douce, granola, miel, salade', prix: '8 €', formats: F3, placeholder: false, badges: ['végé'] },
+        { nom: 'Patati Patata', description: 'Chèvre frais, patate douce, granola, miel, salade', prix: '8 €', formats: F3, placeholder: false },
       ],
     },
   ],
   menus: [
-    { nom: 'Les classiques', prix: '6,50 €', description: 'Club, Bollywood, Eataly, Tonton, pain de viande maison. Le sandwich à 6,50 €, le wrap à 5,50 €, la salade à 9,50 €.', placeholder: false },
-    { nom: 'Les gourmands', prix: '7,50 €', description: 'Caesar, Campagnard, T’chin T’chin, Dalocobert, Pince-moi. Le sandwich à 7,50 €, le wrap à 6,50 €, la salade à 10,50 €.', placeholder: false },
-    { nom: 'Les fous', prix: '8 €', description: 'New-yorkais, Rokt Laks, El Magnifico, Pouli Crousty, Patati Patata. Le sandwich à 8 €, le wrap à 7 €, la salade à 11 €.', placeholder: false },
+    { nom: 'Niveau 1', prix: '6,50 €', description: 'Club, Bollywood, Eataly, Tonton, pain de viande maison. Le sandwich à 6,50 €, le wrap à 5,50 €, la salade à 9,50 €.', placeholder: false },
+    { nom: 'Niveau 2', prix: '7,50 €', description: 'Caesar, Campagnard, T’chin T’chin, Dalocobert, Pince-moi. Le sandwich à 7,50 €, le wrap à 6,50 €, la salade à 10,50 €.', placeholder: false },
+    { nom: 'Niveau 3', prix: '8 €', description: 'New-yorkais, Rokt Laks, El Magnifico, Pouli Crousty, Patati Patata. Le sandwich à 8 €, le wrap à 7 €, la salade à 11 €.', placeholder: false },
   ],
   ardoise: {
     titre: 'L’ardoise de saison',
     lignes: ['Gorgo cuillère', 'Pulled pork'],
-    note: 'Suggestions annoncées pour l’hiver sur le site actuel ; l’ardoise change avec les saisons.',
+    note: 'L’ardoise change avec les saisons.',
     placeholder: false,
   },
   etapes: {
@@ -161,7 +161,7 @@ export const site: Restaurant = {
     business: [
       { titre: 'Composez', texte: 'Assortiments de sandwichs, wraps et desserts pour réunions, colloques et événements, à partir de 5 personnes.' },
       { titre: 'Commandez par e-mail', texte: 'À info@loco-lunch.be, au plus tard la veille à 14 h.' },
-      { titre: 'Retirez ou faites-vous livrer', texte: 'Livraison possible, à convenir avec Loco.' },
+      { titre: 'Livraison', texte: 'Livraison possible.' },
     ],
   },
   histoire: [
@@ -173,10 +173,7 @@ export const site: Restaurant = {
     { nom: 'Antoine', role: 'Prépare les plats, made in Loco', placeholder: false },
     { nom: 'Clément', role: 'Prépare les plats, made in Loco', placeholder: false },
   ],
-  notes: [
-    { source: 'Restaurant Guru', valeur: '4,8', sur: '5', nombre: 56, aConfirmer: true },
-    { source: 'Nonoresto', valeur: '9,4', sur: '10', nombre: 67, aConfirmer: true },
-  ],
+  notes: [],
   photos: [
     photo('/photos/01-preparation-chou-rouge.webp', 'Préparation de chou rouge en cuisine', 1080, 720),
     photo('/photos/02-trancheuse-pain.webp', 'Trancheuse et bacs de garnitures en cuisine', 1080, 720),
