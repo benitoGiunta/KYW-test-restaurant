@@ -1,4 +1,4 @@
-# ETAT · Ko Lanta, variante legacy · phase 2 (construction-2) terminée
+# ETAT · Ko Lanta, variante legacy · phase 3 (QA) terminée
 
 ## Fait (phase 1 + 2)
 - Phase 1 : audit, deal Atelier, comps, DESIGN.md, 5 routes, 16 photos, carte de 56 plats (voir DESIGN.md).
@@ -19,3 +19,6 @@
 - `.site-nav[popover]` est neutralisé au bureau (`position: static`, `display: flex` forcé) ; sous 60rem il repasse en panneau fixe sous la nav.
 - Les waivers doivent avoir trois champs séparés par « · » (le 69 était rejeté en phase 1, corrigé) ; `answered` n'accepte que les findings Finish (WARN 23 laissé tel quel).
 - Les commandes `curl` passent par q.sh (hook) ; un hook qui refuse bloque toute la commande composée.
+
+## Phase 3 (QA)
+Corrections QA appliquées et build final passé (voir RAPPORT.md). Reste : captures galerie/contact, contrastes accueil à vérifier à la main, finish review sous-agent non lancée (pas d'outil Agent), commit non fait.
