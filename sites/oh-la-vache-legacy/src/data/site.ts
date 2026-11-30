@@ -7,7 +7,6 @@ export const site = {
   description: `Restaurant grill à Erpent, cuisine française et italienne : fondues, pierrades, raclettes et viandes grillées. Ouvert 7 jours sur 7, réservation par téléphone.`,
   adresse: { rue: 'Chaussée de Marche 581', ville: '5101 Erpent (Namur)' },
   tel: { affiche: `0494${nb}29${nb}44${nb}72`, href: 'tel:+32494294472' },
-  mailto: 'mailto:sprl-lacroix@hotmail.com', // adresse de la société affichée sur le site d'origine, à confirmer
   facebook: 'https://www.facebook.com/restoohlavache/', // le pied d'origine pointait vers « lepontdesanges » (autre page)
   instagram: 'https://www.instagram.com/resto_oh_la_vache/',
   horaires: [
