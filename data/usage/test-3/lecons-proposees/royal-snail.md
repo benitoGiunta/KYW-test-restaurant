@@ -1,0 +1,1 @@
+- 2026-11-30 : site d'hôtel WordPress/Ovatheme (theroyalsnail.com) dont le restaurant n'est qu'une page FR+EN dupliquée ; aucune photo de plat ; adresse de restaurants.json = siège BCE (Avenue Albert 1er) vs Avenue de la Plante ; e-mail de restaurants.json = autre enseigne (Cavo) ; Trouve Ton Resto en curl donne JSON-LD (horaires, GPS), Restaurant Guru bloqué Cloudflare.
