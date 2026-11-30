@@ -50,7 +50,25 @@ const ldJson = JSON.stringify({
 document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
       // Jour courant dans les horaires (étape de surface).
       const j = new Date().getDay();
-      document.querySelectorAll('[data-jour]').forEach((el) => { if (Number(el.getAttribute('data-jour')) === j) el.classList.add('is-today'); });</script>
+      document.querySelectorAll('[data-jour]').forEach((el) => { if (Number(el.getAttribute('data-jour')) === j) { el.classList.add('is-today'); el.setAttribute('aria-current', 'date'); } });</script>
+    <script is:inline>
+      // Interface : menu du téléphone (libellé et état) et reveal unique de la bande de lettres. Rien n'est caché sans ce script (.js seulement).
+      try {
+        const menu = document.getElementById('menu-principal');
+        const bouton = document.querySelector('.nav__toggle');
+        if (menu && bouton) {
+          const maj = (ouvert) => { bouton.setAttribute('aria-expanded', String(ouvert)); bouton.textContent = ouvert ? bouton.dataset.fermer : bouton.dataset.ouvrir; };
+          menu.addEventListener('toggle', (e) => maj(e.newState === 'open'));
+          menu.addEventListener('click', (e) => { if (e.target.closest('a') && menu.matches(':popover-open')) menu.hidePopover(); });
+          matchMedia('(min-width: 60.0625rem)').addEventListener('change', (e) => { if (e.matches && menu.matches(':popover-open')) menu.hidePopover(); });
+        }
+        const cibles = document.querySelectorAll('[data-reveal]');
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.25 });
+          cibles.forEach((c) => io.observe(c));
+        } else cibles.forEach((c) => c.classList.add('is-in'));
+      } catch (e) { document.querySelectorAll('[data-reveal]').forEach((c) => c.classList.add('is-in')); }
+    </script>
     <KywFooter base={import.meta.env.BASE_URL} />
   </body>
 </html>
