@@ -156,9 +156,9 @@ export const site: Restaurant = {
     { nom: 'Menu enfant de Noël', prix: '25 €', quand: 'À emporter, mêmes dates (à confirmer)', description: 'Scampis tomate-crème ou croquette de fromage ; volaille jaune ou poisson du jour, légumes, purée ; moelleux au chocolat Callebaut.', placeholder: false },
   ],
   histoire: [
-    'Les Coulisses est un restaurant ouvert depuis 2010 (selon le visuel de Noël de la maison). Il a déménagé : il vous accueille aujourd\'hui Rue Emile Lessire 1, à Floreffe.',
+    'Ouvertes depuis 2010, Les Coulisses ont déménagé : la maison vous accueille aujourd\'hui Rue Emile Lessire 1, à Floreffe, avec sa terrasse et son parking.',
     'Sa carte suit les saisons : cœur de ris de veau, tartare de bœuf « au couteau », gambas rôties et risotto, croquettes au Comté affiné Maison Saint-Aubain. Les plats végétariens et végan, dont un curry jaune de légumes, y ont leur place.',
-    'Le midi, une carte à part avec une formule lunch en deux ou trois services. Le soir, la cuisine est ouverte de 18h30 à 21h30. Une terrasse, un parking et le wifi complètent la maison.',
+    'Le midi, une carte à part avec une formule lunch en deux ou trois services. Le soir, la cuisine est ouverte de 18h30 à 21h30. Le wifi est à disposition.',
   ],
   notes: [
     { source: 'Resto.be', valeur: '9,1 sur 10', nombre: '407 avis' },
@@ -192,7 +192,9 @@ export function photoDe(src: string): Photo {
 
 export const adresseLigne = (r: Restaurant = site) => `${r.adresse.rue} ${r.adresse.numero}, ${r.adresse.cp} ${r.adresse.commune}`;
 export const horaireTexte = (h: Horaire) => (h.creneaux.length ? h.creneaux.map((c) => `${c.ouverture} à ${c.fermeture}`).join(', ') : h.note || 'fermé');
-export const telHref = (r: Restaurant = site) => `tel:${r.telephone.replace(/\s+/g, '')}`;
+/** Numéro belge local (081/83.43.83) -> international (+3281834383). */
+export const telIntl = (t: string) => '+32' + t.replace(/[^0-9]/g, '').replace(/^0/, '');
+export const telHref = (r: Restaurant = site) => `tel:${telIntl(r.telephone)}`;
 export const carteDe = (service: Service) => site.carte.filter((c) => c.service === service || c.service === 'tous');
 /** Créneau d'un service pour un jour : 'midi' = ouverture avant 15:00. */
 export const creneauService = (h: Horaire, s: Service) => h.creneaux.find((c) => (s === 'midi' ? c.ouverture < '15:00' : c.ouverture >= '15:00')) || null;

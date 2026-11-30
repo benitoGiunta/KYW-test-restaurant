@@ -1,12 +1,15 @@
 ---
 // L'ardoise : onglets midi / soir (sticky), panneaux de catégories. Sans JS : les deux services affichés l'un sous l'autre.
-import { carteDe, site, creneauService } from '../data/site';
+import { carteDe, site, creneauService, type Categorie } from '../data/site';
 import Lignes from './Lignes.astro';
+import { u } from '../lib/url';
+const MAX = 7; // extrait : la carte complete est sur /carte/
+const extrait = (cats: Categorie[]) => { let n = 0; return cats.map((c) => { const k = Math.max(0, MAX - n); n += Math.min(k, c.plats.length); return k ? { ...c, plats: c.plats.slice(0, k) } : null; }).filter(Boolean) as Categorie[]; };
 const joursMidi = site.horaires.filter((h) => creneauService(h, 'midi')).map((h) => h.jour.slice(0, 3) + '.');
 const joursSoir = site.horaires.filter((h) => creneauService(h, 'soir')).map((h) => h.jour);
 const services = [
-  { id: 'midi', label: 'Midi', sous: `${joursMidi[0]} au ${joursMidi[joursMidi.length - 1]}`, cats: carteDe('midi') },
-  { id: 'soir', label: 'Soir', sous: `${joursSoir[0].slice(0, 3)}. au ${joursSoir[joursSoir.length - 1].slice(0, 3)}.`, cats: carteDe('soir') },
+  { id: 'midi', label: 'Midi', sous: `${joursMidi[0]} au ${joursMidi[joursMidi.length - 1]}`, cats: extrait(carteDe('midi')) },
+  { id: 'soir', label: 'Soir', sous: `${joursSoir[0].slice(0, 3)}. au ${joursSoir[joursSoir.length - 1].slice(0, 3)}.`, cats: extrait(carteDe('soir')) },
 ];
 ---
 <div class="onglets" role="tablist" aria-label="Service" data-onglets>
@@ -21,6 +24,7 @@ const services = [
   <div class="panneau" id={`panneau-${s.id}`} role="tabpanel" aria-labelledby={`tab-${s.id}`} hidden>
     <h2 class="panneau__titre-js cap cat__titre" style="margin-top: calc(var(--u) * 4)">{s.label} <span class="muted" style="font-size: var(--t-s); font-family: var(--f-body); letter-spacing: 0.1em">{s.sous}</span></h2>
     {s.cats.map((c) => <Lignes cat={c} />)}
+    <p><a class="ardoise__lien" href={u('/carte/')}>Toute la carte <span aria-hidden="true">→</span></a></p>
   </div>
 ))}
 <div class="apercu" data-apercu aria-hidden="true"><img alt="" width="560" height="700" /></div>
