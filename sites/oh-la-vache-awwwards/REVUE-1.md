@@ -1,42 +1,44 @@
 # Revue awwwards · Oh la Vache ! · passe 1
 Verdict : A_CORRIGER
-Lecture en une ligne de l'idée du site (sans avoir lu DESIGN.md) : une journée en quatre « heures » (11 h, 19 h, 21 h, 23 h 45) qui organise la carte et l'accueil, avec un grand titre noir sur crème, des photos découpées en polygones et un compte à rebours « minuit moins le quart ».
+Lecture en une ligne de l'idée du site (sans avoir lu DESIGN.md) : un « cadran » de la journée : une horloge d'en-tête qui avance de 11:00 à 23:45 au défilement et une carte découpée en quatre « heures » (11 h, 19 h, 21 h, 23 h 45), en noir, crème et rouge, avec des photos détourées en polygone.
 
-Hypothèses : captures de `.shots-oh-la-vache-awwwards-revue1/` (10:00 à 10:12) postérieures au `dist/` (10:03) et à `src/` : réutilisées. Histoire, réservation et 404.html réelle n'étaient pas couvertes : mesurées ici (`.shots-oh-la-vache-awwwards-revue1/rev1/`, journaux `.logs/relecteur-olv-mesure.log` et `relecteur-olv-cible.log`).
+Scores /10
+- Design 7 : typographie très grasse et fond alterné crème/noir, hero net (`d-01-hero`), mais l'en-tête transparent se superpose au contenu et aux photos (`d-03-scroll`, `m-04-scroll`).
+- Usabilité 6 : appel et carte accessibles en un geste, mais à 390 px le texte défile sous le logo et les boutons sans fond (voir F1-1).
+- Créativité 7 : le fil horaire (horloge, aiguille de transition, heures de carte) est cohérent et propre à une maison ouverte jusqu'à minuit moins le quart ; la bande « en chiffres » reste générique.
+- Contenu 7 : 226 plats sur 226 identiques à `donnees.json` (script, 0 écart), aucune invention marquée comme vraie, texte « Illustratif » sur la page La maison ; page La maison très mince (3 phrases) faute de données.
+- Technique 8 : 0 erreur console, 0 requête en échec, CLS 0, LCP mobile 1 180 ms (QA), 0 débordement à 1440 et 390 px sur 5 pages, 0 lien mort, JSON-LD `Restaurant` avec adresse et 7 jours d'horaires.
 
-## Scores /10
-- Design 7 : hero desktop net (`home/d-01-hero.png`), typographie forte, rythme crème/noir ; mais en-tête transparent qui entre en collision avec le contenu sur mobile (`home/m-02`, `rev1/reservation-390-40.png`) et page « La maison » pauvre.
-- Usabilité 6 : appel et réservation clairs, menu mobile correct (dialog, focus rendu à « Menu » après Échap), mais texte illisible sous l'en-tête à 390 px et puces d'heures de la carte collées.
-- Créativité 7 : concept des heures et transition en rideau (`d-90-transition-*`), bien tenu ; les horloges de l'en-tête (11:00, 13:00, 19:00, 22:30) sont décoratives et ambiguës.
-- Contenu 6 : carte exacte (226 plats, 0 écart de nom, prix et description contre donnees.json) ; mais le concept « minuit moins le quart » contredit les horaires lundi à jeudi, et le vendredi non confirmé est affiché comme sûr dans le pied de page de toutes les pages.
-- Technique 7 : build OK, 0 erreur console, 0 requête échouée, 0 débordement (scrollWidth = fenêtre, 5 pages x 390/1440), 0 lien mort (19 liens internes), CLS 0, LCP mobile 1,2 s, reduced-motion sans texte à opacité 0, JSON-LD Restaurant avec adresse et horaires ; mais axe `color-contrast` serious et poids d'images.
+Preuves : QA-revue1.md (accueil, carte, 404) + mesure ciblée par moi sur 5 pages × 1440/390 px (axe-core complet, débordement, console, `h1`, noindex, mention, logo KYW, alt) et captures des pages La maison et Réservation (non couvertes par le QA).
 
 ## Findings
-**F1-1 · En-tête mobile transparent : le contenu passe sous le logo et les boutons** · `src/styles/site.css:34` (`.tete` fixe, `mix-blend-mode: difference`, pas de fond). Preuve : `rev1/reservation-390-40.png` (« Horaires du site du restaurant… » traverse « Oh la Vache ! / Appeler / Menu »), `home/m-02-scroll.png` (« Midi sur la terrasse » sous le logo), `home/m-03-scroll.png` (« Le soir La salle sous tente » sous l'en-tête), `rev1/histoire-390-40.png` (logo illisible sur la photo). Mesure : texte du `main` sous l'en-tête à 390 px aux défilements 2700 et 4050 (carte). Correction : fond opaque ou voile (crème/noir selon la section) pour `.tete` sous 48 rem, ou `padding-top` des blocs et suppression du blend sur mobile.
 
-**F1-2 · Fait non confirmé affiché comme sûr : « jusqu'à 23 h 45 du vendredi au dimanche »** · pied de page de toutes les pages (`src/data/site.ts`, `reservation` ci-dessous) et JSON-LD (vendredi 23:45). Le dossier dit « vendredi inclus ou non : à confirmer » (Rankeat : vendredi et samedi jusqu'à minuit). Seule la page Réservation le signale (`rev1/reservation-1440-40.png`). Correction : « jusqu'à 23 h 45 le week-end (selon le site du restaurant) » dans le pied de page et le tableau d'horaires, vendredi marqué « à confirmer ».
+### F0 (bloquant) : aucun
 
-**F2-1 · Axe `color-contrast` serious sur toutes les pages** : `.tete__nom`, `.tete__horloge`, `.nl` (5 nœuds à 1440 px) ; `.tete__nom` et `button[aria-controls=menu]` (2 nœuds à 390 px) ; `log relecteur-olv-mesure.log` lignes 3 à 50. Axe calcule du blanc sur #f7f6f2 (1,08) à cause du blend : faux positif sur fond uni, mais le contraste réel sur photo est insuffisant (voir F1-1) et la violation reste dans tout audit. Correction : couleur explicite (pas de blend) pilotée par la section sous l'en-tête.
+### F1 (majeur)
+- **F1-1 · En-tête fixe sans fond, texte illisible dessous (mobile et bureau).** `src/styles/site.css:34` : `.tete { position: fixed; background: transparent; mix-blend-mode: difference }`. À 390 px le contenu passe sous le logo et « Appeler / Menu » et se superpose : « Le soir La salle sous tente… » sur le logo (`home/m-03-scroll.png`), « Chaussée de Marche 581 » sur le logo (`home/m-06-scroll.png`), liste de plats sous l'en-tête (`carte/m-03-scroll.png`), « Le site actuel du restaurant » (`histoire-390-s2`), lignes d'horaires (`reservation-390-s2`). Sur bureau, le logo et la nav deviennent cyan/gris sur la photo (`home/d-03-scroll.png`) et le titre collant « Au grill » chevauche le logo et l'horloge (`carte/d-04-scroll.png`). Axe le confirme : `color-contrast` serious, 5 nœuds (1440) et 2 (390) sur chaque page, ratio 1,08:1 mesuré sur le blanc d'origine. Correction attendue : fond plein (crème ou noir selon le thème, ou fond translucide + `backdrop-filter`) sur `.tete`, ou masquage de l'en-tête au défilement vers le bas ; abandonner `mix-blend-mode: difference` pour les liens ; décaler le `top` des titres collants de la carte de la hauteur de l'en-tête ; relancer axe à 4 positions de défilement.
 
-**F2-2 · Concept « minuit moins le quart » démenti par les horaires** : titre du pied (« Minuit moins le quart, la table est encore là. »), `carte.astro:8` (« Quatre heures dans la journée, de 11 h à minuit moins le quart ») et section « 23 h 45 Le dernier verre ; or lundi à jeudi la fermeture est à 22 h 30 (`reservation`). Correction : « le week-end » dans la phrase d'intro de la carte et dans la ligne d'horaires du pied, ou « 22 h 30, minuit moins le quart le week-end ».
+### F2 (mineur)
+- **F2-1 · Identifiant dupliqué sur la carte.** `src/pages/carte.astro:23-24` : l'id `r-${h.id}-${titre.length}-${titre.charCodeAt(2)}` est identique pour « Entrées froides » et « Entrées chaudes » (`r-onze-15-116`). Preuve : script sur `dist/…/carte/index.html` (1 id dupliqué) ; axe `landmark-unique` (moderate) sur la carte à 1440 et 390 px, deux régions au même nom. Correction : id fondé sur l'index de la rubrique.
+- **F2-2 · Navigation de la carte à 390 px : « 11 hPour commencer », « 23 h 45Le dernier verre ».** Capture `carte-390-top.png` : plus d'espace entre l'heure et le libellé (`.nl` en `inline-flex` sans `gap`, `site.css:29`). Correction : `gap: 0.4em` sur `.nl`.
+- **F2-3 · Descriptions d'images et légendes plus précises que les données.** `src/lib/photos.ts:21` : l'alt de la pergola ajoute « tables dressées sur le gazon, ardoise des suggestions » (le `sujet` de la photo 11 dit « Terrasse avec pergola et tables » ; l'ardoise est la photo 10) ; `photos.ts:23` et `histoire.astro:24` : « salle sous tente en journée » (le `sujet` de la photo 17 : « Salle sous tente avec lustre », rien sur le moment de la journée) ; `index.astro:45` : légende « Le soir » pour la salle rouge (le `sujet` ne dit pas « le soir »). Règle commune : le champ `sujet` de `photos/index.json` fait foi. Correction : alts et légendes alignés sur `sujet`.
+- **F2-4 · Vendredi présenté comme certain dans le pied de page de toutes les pages.** « jusqu'à 23 h 45 du vendredi au dimanche » (pied, 5 pages, et JSON-LD) alors que la page Réservation précise que le vendredi reste à confirmer (dossier : « vendredi inclus ou non : à confirmer »). `donnees.json` donne 23:45 le vendredi : l'écart n'est pas un faux, mais le site se contredit. Correction : « selon le site du restaurant » dans le pied, ou aligner la page Réservation.
 
-**F2-3 · Puces d'heures de la carte collées sur mobile** : « 11 hPour commencer », « 19 hAu grill », « 21 hVachement bon ! », « 23 h 45Le dernier verre » (`oh-la-vache-item/m-01-hero.png`, texte extrait du dist). Correction : espace ou `gap` entre l'heure et le libellé.
+### F3 (finition)
+- **F3-1** Pied de page : « Photos : Oh la Vache !. Police : … » (double ponctuation, `Footer.astro:29` avec `site.credit` terminé par « ! »). Reformuler : « Photos : Oh la Vache ! · Police : … ».
+- **F3-2** Espace insécable : « de 11 h à minuit » se coupe en « 11 / h » à 390 px (`carte.astro:8`, `carte-390-top.png`). Utiliser U+00A0 entre nombre et « h » dans les textes courants.
+- **F3-3** « Appelez, on vous répond. » (Réservation) : promesse non issue du dossier ; préférer « appelez ».
+- **F3-4** Bande « À table, en chiffres » : quatre gros chiffres égaux (13, 88, 2, 7/7) dont « 2 couverts » et « 7/7 jours » sont des conditions, pas des chiffres de la maison ; composition générique face au reste du site.
+- **F3-5** Page La maison : hero avec ~250 px de vide entre le titre et le texte (`histoire-1440-top.png`) et 3 phrases ; acceptable faute de données (marqué Illustratif), à signaler au client.
+- **F3-6** `og:url` de la 404 pointe vers `/404/` (inexistant) ; poids de l'accueil ~1,2 Mo dont 1,1 Mo d'images (audit) : acceptable, à réduire si possible.
 
-**F2-4 · Identifiant dupliqué sur la carte** : `r-onze-15-116` x2 (`carte.astro:23`, id construit sur longueur et charCode du titre) → axe `duplicate-id-aria` et `landmark-unique` (moderate). Correction : id basé sur l'index de la rubrique.
+## Vérifications faites sans écart
+- Faits : adresse, téléphone (0494 29 44 72), horaires, prix des 3 menus, Tomahawk 88 €, 13 gin'to, Facebook et Instagram = `donnees.json` / `dossier.md`. 226/226 plats, noms et prix identiques. Aucun avis, récompense ni date inventés ; aucun tiret cadratin ; apostrophes typographiques.
+- Pages : `noindex, nofollow` (conforme au prompt), mention « Maquette KYW, certaines données sont illustratives » et un seul logo KYW sur les 5 pages, `lang="fr"`, un `h1` par page, titres et descriptions uniques, alts présents.
+- Clavier : lien « Aller au contenu » en premier arrêt, 0 focus invisible (QA) ; mouvement réduit : 0 texte caché (QA).
+- Réserves : le dist n'a pas été reconstruit par moi (dates de fichiers non fiables après clonage ; le build du QA est annoncé sans erreur et les pages lues correspondent au `src`) ; pages La maison et Réservation mesurées par moi, pas par shoot complet (hover, transitions non revus).
 
-**F2-5 · Poids des images** : `06-dessert-fondant` 474 Ko, `15-entrecote-frites` 472 Ko, `04-terrasse-canapes` 352 Ko (webp de `dist/…/_astro/`) ; accueil ~1111 Ko d'images. Seuil de revue 300 Ko. Correction : qualité 70 à 75 et largeur maximale 1600 px.
-
-**F2-6 · Page « La maison » mince et vide** : trois paragraphes courts, un vide d'environ 150 px sous le h1 (`rev1/histoire-1440-0.png`), lien « Le site actuel du restaurant » sans contexte (pointe vers ohlavache-erpent.be). Le texte d'histoire est absent (inconnu au dossier, bien marqué « Illustratif »), mais la page peut s'appuyer sur plus de matière du dossier (spécialités, treize gin'to, menu 3 services). Correction : étoffer par les faits du dossier, renommer le lien (« Voir le site actuel »).
-
-**F3-1 · Horloges décoratives ambiguës** : `11:00 / 13:00 / 19:00 / 22:30` à côté de « Accueil / La carte / La maison / Réserver » (`rev1/menu-390.png`) et pastille d'en-tête qui passe de 11:00 à 16:00 au défilement (`rev1/histoire-1440-40.png`) : se lisent comme des horaires. Correction : retirer ou légender.
-
-**F3-2 · Libellés d'heures de la carte** : « 19 h Au grill », « 21 h Vachement bon ! » suggèrent des heures de service, alors que `site.ts` les dit éditoriales. Ajouter « repères, pas des horaires de service » ou retirer les heures sur la carte.
-
-**F3-3 · Détails de texte** : « Photos : Oh la Vache !. » (point après le point d'exclamation, pied de page) ; « appelez, on vous répond » (réservation, procédure non prouvée) ; « Chaussée de Marche 581, à Erpent, sur la route de Marche » (redondant).
-
-**Vérifié, sans défaut** : faits (nom, adresse 581, téléphone 0494 29 44 72, Facebook/Instagram, 13 gin'to, 88 €, 43,50 €, 58 €, 45 €/pers.), mention KYW + logo + noindex sur 5 pages, `lang="fr"`, un h1 par page, title/description uniques, favicon, OG, alt des photos conformes aux `sujet`, 404 designée avec h1 et lien d'accueil, pas de formulaire factice, pas d'avis ni de récompense inventés, pas d'AI slop manifeste (pas d'eyebrow systématique, pas de trois cartes égales).
-
-## Ce qui est bien (ne pas casser)
-1. Hero desktop : titre géant, image découpée, appel direct (`home/d-01-hero.png`).
-2. Carte fidèle et lisible, 226 plats classés par heures, prix et descriptions exacts.
-3. Honnêteté des données : « Illustratif », « à confirmer », pas d'avis inventés ; menu mobile en dialog correct.
+## Ce qui est bien (à ne pas casser à la révision)
+1. Hero et titre « Oh la vache ! » : échelle, contraste et photo de façade détourée, très lisibles (`home/d-01-hero.png`).
+2. Carte complète et fidèle (226 plats), structurée par heures, lisible à 390 px avec prix alignés (`carte/m-03-scroll.png`).
+3. Page 404 et transition en balayage d'aiguille : idée tenue jusqu'au bout, 0 CLS, 60 FPS mobile, sans erreur console.
