@@ -1,20 +1,24 @@
-# ETAT · coulisses-de-namur · legacy · construction-1 (2026-11-30)
+# ETAT · coulisses-de-namur · legacy · construction-2 (2026-11-30)
 
-## Fait
-- Thème Spore (deal 1/3, draw 424bdc : Feature Stack, hero Counter, nav masthead, footer statement), tokens/base/page.css avec stamp, DESIGN.md, AUDIT.md, comp.md, entrée dans `.hallmark/log.json`.
-- 7 routes + 404 : accueil, carte, boissons-vins, menus, photos, take-away-noel, contact. Build OK (`dist/coulisses-de-namur/legacy/`), noindex et KywFooter sur les 8 pages, sloplint src/styles : 0 FAIL.
-- Données dans `src/data/site.ts` et `carte.json` (18 plats, prix réels).
+## Fait (phase 2)
+- Hero : sloplint `--render --stage hero` clean (0 FAIL, 0 REFLEX, 0 WARN) à 1280, 1440, 1920, 375. Revue hero faite en auto-notation `self` (pas d'outil Agent) : 3 findings (44c, 44a, 79) tous résolus par un titre à 6,5 rem au maximum, un comptoir plus grand, paddings 3xl / 2xl.
+- Nav : masthead sticky (73 px), trois liens / marque / trois liens / Réserver ; sous 78rem menu en `popover` (bouton Menu, Échap, focus rendu au bouton, `aria-expanded` posé par script, fond voilé sous la nav) ; bouton réduit à l'icône sous 26rem (320 px sans débordement). Skip link, `scroll-padding-top` selon `--nav-h`.
+- Boutons : paire pill rose / cerclée, 44 à 48 px, hover sous `(hover: hover)`, active, focus-visible, disabled (trois canaux, sans usage).
+- Carte : index d'ancres collant sous la nav (60rem et plus) avec rubrique en cours (`aria-current`, IntersectionObserver), entêtes de rubrique collantes (`align-self: start` corrigé : elles ne collaient pas en phase 1).
+- Motion (calme) : comptoir qui se dresse au chargement (filet en scaleX, heures posées), pastille « Ouvert aujourd'hui » qui veille, un seul reveal (`.js [data-reveal]`), jour courant dans Horaires. Reduced motion : tout éteint (mesuré : 0 animation, opacité 1) ; sans JS : opacité 1.
+- Mobile : aucun débordement horizontal (320, 375, 820, 1280 sur 8 pages), liens isolés à 44 px sous `(pointer: coarse)`, boutons du hero pleine largeur à 375.
+- Build OK (`dist/coulisses-de-namur/legacy/`), noindex, KywFooter et popover présents sur les 7 routes ; 0 tiret cadratin ; aucun `transition: all`, `vh`, `100vw`.
 
-## Reste (phases 2 et 3)
-- Comps c1/c2 (`.hallmark/comps/`), sloplint `--before` et `--render`, contraste et fold mesurés, capture mobile 375.
-- Nav mobile (liens en ligne qui passent à la ligne, pas de menu), jour courant dans Horaires, un reveal, états des boutons à vérifier.
-- Logo calligraphique (`photos/logo5-01.png`) non utilisé : tester rouge sur fond sombre ; visuels Noël (`noel/`) non intégrés.
-- Carte en Switcher non faite (Index de pills + sections empilées à la place).
+## Reste (phase 3 et captures)
+- Shoot complet par l'agent captures (non fait ici). Vérifier à l'œil : comptoir à 1280 (heures sur deux lignes), deux pills roses côte à côte (Réserver nav + « Réserver une table » hero, même recette et destination).
+- Sloplint `--before` et tier render complet sur les autres pages (seul le hero a été rendu).
+- Logo calligraphique `photos/logo5-01.png` non essayé (rouge sur fond sombre) ; visuels Noël (`noel/`) non intégrés ; carte des boissons et prix des formules toujours en `.fill`.
+- Passe de sweep Hallmark (phase 3) et RAPPORT.md.
 
-## Décisions et hypothèses
-- Slug « namur », restaurant à Floreffe : le site dit Floreffe (dossier.md).
-- Hero Counter sans photo : les 11 photos font 226 à 760 px ; affichées à leur taille native maximale, jamais agrandies ; aucune photo libre téléchargée.
-- Pop-up de déménagement transformé en bandeau sur l'accueil ; « Emile Lessire » (donnees.json).
-- À vérifier avec le client : « restaurant depuis 2010 » (visuel Noël), année du menu de Noël (2025 ?), carte d'octobre 2026, photos probablement de l'ancien local.
-- Slots `.fill` / placeholder : carte des boissons et vins (boissons-vins), prix des formules (menus), année Noël (take-away-noel) ; aucun avis, note ni e-mail affichés (non prouvés).
-- `sites/_test-legacy/` absent : `astro.config.mjs` et `tsconfig.json` copiés de `sites/bayti-legacy/`.
+## Décisions et pièges
+- Comps : `skipped (no key)`, trois questions de reproduction écrites dans comp.md.
+- Seuil du menu à 78rem (pas 60rem) : trois liens de chaque côté d'une marque centrée ne tiennent pas plus bas.
+- « Ouvert aujourd'hui » est calculé sur le jour de la semaine (heure de Bruxelles) seulement ; les jours fériés (soir seulement) ne sont pas connus : hypothèse acceptée, à vérifier.
+- Sloplint FAIL 50 sur un mot `{resto.adresse.ligne}` dans un h2 : la longueur d'une expression de gabarit est comptée comme un mot ; passer par une variable courte.
+- Dépôt partagé : un rebase d'un agent frère a vidé `src/` quelques secondes pendant la session ; les fichiers sont revenus (autostash). Commiter tôt.
+- Serveur de dev arrêté en fin de passe (PID noté 10487).
