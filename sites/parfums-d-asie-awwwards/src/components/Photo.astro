@@ -1,0 +1,11 @@
+---
+import { Image } from 'astro:assets';
+import { photos, type PhotoId } from '../data/site';
+interface Props { id: PhotoId; sizes?: string; widths?: number[]; priority?: boolean; class?: string; ratio?: string }
+const { id, sizes = '100vw', widths = [480, 800, 1200, 1600], priority = false, class: cls, ratio } = Astro.props;
+const all = import.meta.glob('../assets/photos/*.jpg', { eager: true, import: 'default' }) as Record<string, ImageMetadata>;
+const p = photos[id];
+const src = all[`../assets/photos/${p.file}`];
+---
+<Image src={src} alt={p.alt} widths={widths} sizes={sizes} format="avif" class={cls} style={ratio ? `aspect-ratio:${ratio};object-fit:cover;width:100%` : undefined}
+  loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} decoding="async" />

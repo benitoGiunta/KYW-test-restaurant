@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { restaurant as r, carte, menus, lunch, eur } from '../data/site';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="La carte" description="La carte de Parfums d’Asie à Namur : 116 plats numérotés, potages, vapeur, volailles, viandes, fruits de mer, nouilles, plus quatre menus et un lunch à 9 €.">
+  <header class="page-tete wrap grille">
+    <h1 class="display">La carte</h1>
+    <p class="intro">{r.nbPlats} plats numérotés. Notez le chiffre, appelez-le.</p>
+  </header>
+  <nav class="saut" aria-label="Aller à une famille de plats">
+    <ul>
+      <li><a href="#formules">Formules</a></li>
+      {carte.map((c) => <li><a href={`#${c.id}`}>{c.nom}</a></li>)}
+    </ul>
+  </nav>
+
+  <section id="formules" class="formules papier cat-formules" aria-labelledby="h-f" style="scroll-margin-top:6.5rem">
+    <div class="wrap grille">
+      <div class="formules__tete"><h2 id="h-f" class="display formules__titre">Les formules</h2><p class="etiquette">Prix par personne sauf mention</p></div>
+      {menus.map((m) => (
+        <div class="formule"><h3 class="display formule__nom">{m.nom}</h3><p class="formule__prix">{eur(m.prix)}</p><p class="formule__txt"><strong>{m.court}</strong>{m.detail}</p></div>
+      ))}
+      <div class="formule"><h3 class="display formule__nom">Lunch</h3><p class="formule__prix">{eur(lunch.surPlace)}</p>
+        <div class="formule__txt"><strong>Sur place, {eur(lunch.emporter)} à emporter</strong>{lunch.detail}
+          <ul class="lunch" aria-label="Numéros du lunch">{lunch.plats.map((n) => <li>{n}</li>)}</ul></div></div>
+    </div>
+  </section>
+
+  {carte.map((c) => (
+    <section id={c.id} class="cat wrap grille" aria-labelledby={`h-${c.id}`}>
+      <div class="cat__tete"><h2 id={`h-${c.id}`} class="display">{c.nom}</h2><p>Numéros {c.plats[0].n} à {c.plats.at(-1)!.n}, {c.plats.length} plats</p></div>
+      <ul class="cat__liste">
+        {c.plats.map((p) => (
+          <li class="plat"><span class="plat__n">{p.n}</span><span class="plat__nom">{p.nom}{p.thai && <span class="plat__thai">thaï</span>}</span><span class="plat__prix">{eur(p.prix)}</span></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>
