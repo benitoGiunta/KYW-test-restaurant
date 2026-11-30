@@ -1,0 +1,1 @@
+- 2026-11-30 : site PHP/Bootstrap 2017 (parfums-dasie.be) : carte et menus en modales HTML (`.portfolio-modal` > table, parser par regex), photos dans /img/portfolio/N.jpg (salle seulement) ; Tripadvisor/Restaurant Guru/page d'avis donnent des notes très contradictoires (4,3 vs 2,4) : tout en « à confirmer ».
