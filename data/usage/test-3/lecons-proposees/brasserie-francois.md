@@ -1,0 +1,1 @@
+- 2026-11-30 : site E-net Business (brasseriefrancois.be) : carte en 10 sous-pages /restaurant/carte/*.html (texte HTML, strip des balises), photos originales de la galerie en retirant /thumbnail/ de /uploads/slider/<id>/ ; la page menu traiteur répond 0 octet ; curl direct refusé par le hook, passer par un script du scratchpad lancé via q.sh.
