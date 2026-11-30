@@ -4,3 +4,7 @@ Fait (phase 2) : bandeau qui se rétracte (ligne de situation, filet doré), men
 Reste (phase 3) : captures complètes par l'agent « captures » ; sweep (références Hallmark SKILL/gates/layout/anatomy toujours non lues en entier, DESIGN § Sur-utilisation 5) ; og.jpg absent ; favicon repris d'un autre site ; RAPPORT.md ; `dropped` (Actualités, Traiteur des fêtes fondus) ; comps HTML non construites ; heures d'ouverture (`.fill`) ; entrée à vérifier du log partagé.
 Décisions : seuil de la nav à 70rem (mesuré : 976 px débordait) ; ligne de situation masquée sous 30rem ; plus d'`action` mailto sur les formulaires (téléphone et mailto d'origine dans le message) ; couverts 1 à 12 et « 13 ou plus » ; placeholder téléphone « 0470 12 34 56 » = format, pas un numéro réel ; thème Solstice dit « Quiet » : le seul mouvement est le filet.
 Pièges : `.hero > .fig` perdait contre `figure.fig[data-slot]` (utiliser `.hero > figure.fig[data-slot]`) ; sloplint ne suit pas l'@import (FAIL 34 persistant) ; pas d'outil Agent : hero review en auto-notation `self`. Serveur de dev arrêté (PID 13129).
+
+# Phase 3/3 (QA) · 2026-11-30
+Fait : 4 corrections QA (brand aria-label, contraste note pied KYW, og:image/twitter:card/og:url, double contentinfo) vérifiées par axe sur accueil, carte, 404 (0 violation). Build OK, index régénéré, RAPPORT.md écrit.
+Reste : sweep sloplint + finish review + log Hallmark + checklist 72 cases DESIGN.md (non faits) ; og.jpg dédié ; horaires `.fill`. Serveurs arrêtés.
