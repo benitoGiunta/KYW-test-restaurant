@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import Bento from '../components/Bento.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+import { photoDe } from '../data/site';
+import { asset } from '../lib/url';
+const tons: ('rouge' | 'jaune' | 'vert' | 'rose')[][] = [['rose', 'jaune', 'vert', 'rouge', 'rose'], ['vert', 'rose', 'jaune', 'rouge', 'vert'], ['jaune', 'rouge', 'rose', 'vert', 'jaune']];
+const ardoise = photoDe('/photos/12-ardoise-suggestions.webp');
+---
+<Base title="La carte" description={`La carte de ${site.nom} à ${site.adresse.commune} : quinze recettes en wrap, sandwich ou salade, de 5,50 € à 11 €, faites maison.`} fin="rouge">
+  <Affiche tone="jaune" plein label="titre">
+    <div class="wrap">
+      <h1 id="titre" class="display display--mega affiche__titre" data-split="chars" data-intro>La carte</h1>
+      <p class="lead">Quinze recettes, chacune en wrap, en sandwich ou en salade, en trois niveaux de prix. Le prix affiché est celui du sandwich ; wrap et salade sont indiqués dessous.</p>
+    </div>
+  </Affiche>
+
+  <Affiche tone="creme" prev="jaune" label="plats-titre">
+    <div class="wrap stack" style="--u: calc(var(--gutter) * 2)">
+      <h2 id="plats-titre" class="sr-only">Les plats</h2>
+      {site.carte.map((c, i) => (
+        <div>
+          <h3 class="display display--xl affiche__chapeau" data-split="words">{c.categorie}</h3>
+          <Bento plats={c.plats} tones={tons[i % tons.length]} />
+        </div>
+      ))}
+    </div>
+  </Affiche>
+
+  <Affiche tone="vert" prev="creme" label="formules-titre">
+    <div class="wrap">
+      <h2 id="formules-titre" class="display display--mega affiche__titre" data-split="chars">Trois niveaux</h2>
+      <div class="formules" data-claque>
+        {site.menus.map((m) => (
+          <article class="formule">
+            <div>
+              <h3>{m.nom}</h3>
+              <p style="margin-top: var(--u)">{m.description}</p>
+            </div>
+            <p class="formule__prix">{m.prix}</p>
+          </article>
+        ))}
+      </div>
+      <div class="formules" style="margin-top: var(--gutter)">
+        <article class="formule formule--jour" data-reveal="up">
+          <div>
+            <h3>{site.ardoise.titre}</h3>
+            <ul style="margin-top: var(--u)">
+              {site.ardoise.lignes.map((l) => <li>{l}</li>)}
+            </ul>
+            <p style="margin-top: var(--u)">{site.ardoise.note}</p>
+          </div>
+          <img class="cadre" src={asset(ardoise.src)} alt={ardoise.alt} width={ardoise.largeur} height={ardoise.hauteur} loading="lazy" decoding="async" style="max-width: 320px" />
+        </article>
+      </div>
+    </div>
+  </Affiche>
+
+  <Affiche tone="rouge" prev="vert" label="resa-titre">
+    <div class="wrap">
+      <h2 id="resa-titre" class="display display--mega affiche__titre" data-split="chars">On vous le prépare ?</h2>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/commander/')}>Commander son lunch</a>
+        <a class="btn" href={u('/business/')}>Business lunch</a>
+      </div>
+    </div>
+  </Affiche>
+</Base>

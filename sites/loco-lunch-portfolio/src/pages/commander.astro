@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, adresseLigne, telHref, photoDe } from '../data/site';
+import { asset } from '../lib/url';
+const salle = photoDe('/photos/06-facade-interieur.webp');
+---
+<Base title="Commander son lunch" description={`Commander son lunch chez ${site.nom} à ${site.adresse.commune} : réservation par téléphone au ${site.telephone} avant 11 h, retrait au comptoir.`} fin="vert">
+  <Affiche tone="rouge" plein label="titre">
+    <div class="wrap">
+      <h1 id="titre" class="display display--mega affiche__titre" data-split="chars" data-intro>Commander</h1>
+      <p class="hero__baseline">Réservez votre lunch par téléphone avant 11 h et retirez-le au comptoir, sans faire la file.</p>
+      <div class="actions hero__actions" data-reveal="up" data-intro data-delay="0.5">
+        <a class="btn btn--primary" href={telHref()}>{site.telephone}</a>
+        <a class="btn" href={`mailto:${site.email.valeur}`}>{site.email.valeur}</a>
+      </div>
+    </div>
+  </Affiche>
+
+  <Affiche tone="creme" prev="rouge" label="gestes-titre">
+    <div class="wrap colonnes">
+      <div>
+        <h2 id="gestes-titre" class="display display--xl affiche__titre" data-split="words">En trois gestes</h2>
+        <div class="etapes" style="display: block">
+          <ol data-cercles>
+            {site.etapes.commande.map((e) => <li><span class="cercle" aria-hidden="true"></span><div><strong>{e.titre}</strong><p>{e.texte}</p></div></li>)}
+          </ol>
+        </div>
+      </div>
+      <figure class="cadre" data-reveal="scale" style="transform: rotate(-2deg)">
+        <img src={asset(salle.src)} alt={salle.alt} width={salle.largeur} height={salle.hauteur} loading="lazy" decoding="async" />
+      </figure>
+    </div>
+  </Affiche>
+
+  <Affiche tone="jaune" prev="creme" label="horaires-titre">
+    <div class="wrap">
+      <h2 id="horaires-titre" class="display display--mega affiche__titre" data-split="chars">Horaires</h2>
+      <Horaires />
+    </div>
+  </Affiche>
+
+  <Affiche tone="vert" prev="jaune" label="visite-titre">
+    <div class="wrap visite">
+      <div>
+        <h2 id="visite-titre" class="ui affiche__chapeau">Venir</h2>
+        <address class="visite__adresse" data-split="lines">{site.adresse.rue} {site.adresse.numero},<br />{site.adresse.cp} {site.adresse.commune}</address>
+        <ul class="visite__liste" data-reveal="up">
+          <li>{site.adresse.repere}</li>
+          <li><a class="link" href={telHref()}>{site.telephone}</a></li>
+          <li><a class="link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresseLigne())}`} rel="noopener">Itinéraire</a></li>
+        </ul>
+      </div>
+    </div>
+  </Affiche>
+</Base>
