@@ -46,10 +46,10 @@ export const cat = (i: number) => carte[i];
 export const prixNum = (p: string | null) => (p ? parseFloat(p.replace(/[^\d,]/g, '').replace(',', '.')) : NaN);
 
 export const photos = {
-  facade: { src: 'photos/facade.webp', w: 1800, h: 1350, alt: 'La façade de Dumont Bouge, chaussée de Louvain, avec son parvis pavé et sa terrasse couverte' },
+  facade: { src: 'photos/facade.webp', w: 1600, h: 1200, alt: 'La façade de Dumont Bouge, chaussée de Louvain, avec son parvis pavé et sa terrasse couverte' },
   vitrine: { src: 'photos/vitrine.webp', w: 1600, h: 1200, alt: 'La vitrine des tartes et pâtisseries aux fruits rouges' },
   salade: { src: 'photos/salade-chevre.webp', w: 1100, h: 1467, alt: 'Assiette de toasts de chèvre, jambon cru et crudités' },
   plateau: { src: 'photos/plateau-mini-sandwichs.webp', w: 1400, h: 1867, alt: 'Plateau de mini-sandwichs' },
-  pains: { src: 'photos/pains-torchon.webp', w: 1400, h: 903, alt: 'Des petits pains farinés réunis dans un torchon rayé', placeholder: true, credit: ['Tomascastelazo', 'https://commons.wikimedia.org/wiki/File:Home_made_sour_dough_bread.jpg'] },
+  pains: { src: 'photos/pains-torchon.webp', w: 1200, h: 774, alt: 'Des petits pains farinés réunis dans un torchon rayé', placeholder: true, credit: ['Tomascastelazo', 'https://commons.wikimedia.org/wiki/File:Home_made_sour_dough_bread.jpg'] },
   latte: { src: 'photos/latte-matcha.webp', w: 1400, h: 787, alt: 'Un latte au matcha dans une tasse noire sur une table en bois, vu du dessus', placeholder: true, credit: ['Irvan Ary Maulana', 'https://commons.wikimedia.org/wiki/File:Matcha_tea_latte_with_rosetta_latte_art.jpg'] },
 };
