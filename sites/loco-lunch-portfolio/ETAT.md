@@ -26,3 +26,8 @@
 - 5 pages x liens de l'en-tête : 0 KO (elementFromPoint = le lien, URL changée après clic).
 - Bas de page : mention « Maquette KYW, certaines données sont illustratives » et logo « Réalisé par Know Your Website » visibles en fenêtre (capture lue).
 - Build final passé (`scripts/q.sh lp2-build node scripts/build-site.mjs sites/loco-lunch-portfolio`, exit 0), `dist/loco-lunch/portfolio/` à jour.
+
+## Phase 3 (QA) : terminée
+- QA-build.md absent (agent captures en échec) : QA ciblée refaite, 5 pages, 0 erreur console, axe 0 sérieux après correction des contrastes orange/crème (horaires, galerie, prix formules, définition).
+- RAPPORT.md réécrit pour loco-lunch. Build final passé, `dist/loco-lunch/portfolio/` à jour. Serveur 4471 arrêté.
+- Reste : sloplint, `pnpm index`, publication par la session de correction.

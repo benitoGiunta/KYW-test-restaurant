@@ -1,50 +1,33 @@
-# Rapport : gabarit « Affiche » (30/10/2026)
+# Rapport : loco-lunch, variante portfolio (gabarit Affiche), 30/11/2026
 
-**Concept en une ligne.** Un mur d'affiches de rue : chaque écran est un aplat (rouge, jaune, vert, crème) collé par-dessus
-le précédent avec un bord dentelé, un titre Archivo extra-large, des horaires traités comme le titre principal et un plat
-signature qui s'empile en cinq couches au scroll, prix qui claque à la fin.
-
-## QA mécanique (passe unique, `shoot.mjs` + `audit.mjs`, port 4403)
-
-Six pages capturées (accueil avec `--nav`, carte, histoire, reservation, a-emporter, 404). Rapports JSON dans
-`.shots-affiche.log` (passe 2) et `.shots-affiche/home/`, `.shots-affiche/histoire/` (passe 3, après corrections).
+## QA (phase 3)
+Le rapport de l'agent « captures » (QA-build.md) n'existe pas : sa session a échoué (serveur coupé, 0 page crawlée). QA refaite ici, ciblée, sur serveur propre (port 4471, arrêté).
 
 | Critère | Résultat |
 | --- | --- |
-| Erreurs console / requêtes échouées | 0 / 0 sur les 6 pages |
-| `audit.mjs` | 0 FAIL ; 4 WARN : robots.txt et sitemap cherchés à la racine de l'origine (normal sous `base`), « 404 sans h1 » = la 404 de `dist/` (celle du gabarit a un h1), description raccourcie à moins de 160 caractères |
-| Débordement horizontal | corrigé (nom du hero trop large à 1440 : `--t-mega` plafonné à 11,5 rem ; figures tournées : `overflow-x: clip` sur `.affiche`) |
-| axe | 0 violation sérieuse après corrections : contrastes (liste et prix de la pile, descriptions du bento, badges, jour des cartes horaires, prix du menu du jour), `<dl>` des horaires, nom accessible du disque |
-| Reduced motion | `hiddenText: 0`, `moving: false` sur les 6 pages |
-| Clavier | tous les arrêts visibles ; une exception : le disque CTA en fin de galerie épinglée est hors écran quand le focus l'atteint (piste translatée), voir « Points ouverts » |
-| Hover | tous les rôles réagissent (flood, soulèvement, décalage) ; `colorOnly` et `noHoverChange` vides après ajout du survol de la marque et du déplacement des `.link` |
-| Idle | `desktop.idleMotion: true` sur l'accueil (plat du hero), aucun ailleurs (décision : rien ne bouge au repos hors accueil) |
-| LCP | desktop : loader (texte « Les Potes au Feu ») à 0,2 à 0,6 s ; mobile throttlé : 5,5 à 6 s, dont 5,1 à 5,8 s de loader (plancher 1,1 s + sortie, ×4 CPU) : comportement prévu par le moteur, voir leçon socle-gabarits |
-| CLS | 0 partout |
-| FPS scroll | desktop 60 ; mobile 51 à 60 |
-| Cibles < 24 px | uniquement « Réalisé par » du pied de page KYW (composant partagé) |
+| Pages shootées (desktop + mobile + reduced motion + clavier + hover, axe) | accueil, carte, loco, business, commander : 5 sur 5 |
+| Erreurs console / requêtes échouées | 0 / 0 |
+| axe (sérieux) | 0 sur 5 pages après correction (voir ci-dessous) |
+| hiddenText / mouvement en reduced motion | 0 / aucun |
+| `audit.mjs` (crawl) | 5 pages, 2 FAIL faux positifs : « <h3> text is duplicated » = le nom réel du sandwich « T’chin T’chin » (carte, accueil) ; 2 WARN robots.txt / sitemap à la racine d'origine (normal sous `base`) |
+| Poids | accueil ~703 Ko (images 540, JS 61 gz, CSS 6 gz, polices 88) |
+| LCP desktop | 0,23 s (loader), CLS 0 |
 
-## Scores du critique
+### Corrections
+- Contraste crème sur orange (2,88:1) : cartes horaires (texte en encre), numéros de la galerie, prix des formules (encre + ombre orange), puces numérotées de la définition. Vérifié : axe 0 sérieux sur accueil, carte, loco, business, commander ; capture carte lue (prix lisibles).
+- Non corrigé : `.kyw-footer__note` 4,36:1 sur la page 404 (composant partagé `packages/kyw-footer`, hors périmètre).
 
-Non évalués ici (règle : la skill `jury` est lancée ensuite par un agent distinct).
+## Placeholders
+- Avis : Restaurant Guru 4,8/5 (56) et Nonoresto 9,4/10 (67) marqués « à confirmer » (`aConfirmer: true`).
+- Plat signature dessiné en SVG (5 couches) faute de détourages photo ; photos libres de sandwichs non ajoutées.
+- Plan de « Venir » : schéma SVG, pas une carte.
+- Mention « Maquette KYW, certaines données sont illustratives » présente dans le pied de page ; e-mail, menus et plats de la carte sont des données du restaurant (`placeholder: false`).
 
-## Placeholders (`placeholder: true` dans `site.ts`)
+## Points ouverts
+- Faux positif d'audit sur « T’chin T’chin » (nom réel) : à ignorer ou renommer le titre côté audit.
+- LCP mobile dominé par le loader du moteur (prévu).
+- `gabarits/UTILISATION.md` et défauts du gabarit Affiche (grille hero, trigger `empile`) à reporter dans `gabarits/affiche/` (mode figé : non fait).
+- Un shoot d'une page prend ~100 s : lancer en arrière-plan.
 
-E-mail de contact ; prix à la carte (le restaurant fonctionne en menu unique) et 8 plats inventés pour remplir le bento ;
-menu du jour ; service à emporter (page entière illustrative, étapes et boîtes) ; rôles de Sara et Jordan ; deux avis
-Google ; prononciation et définition humoristique du nom. À l'écran : badge « exemple », mention « illustratif », et la
-phrase « Maquette KYW, certaines données sont illustratives » dans le pied de page.
-
-## Ce qui manque ou reste ouvert
-
-- Le plat en 5 couches est dessiné en SVG (pas de détourages PNG chez le client) ; le driver lit `[data-couche]`, donc 5 `<img>` le remplacent sans code.
-- Le disque CTA de la galerie épinglée est atteignable au clavier mais hors écran à ce moment (la piste est translatée par le scrub) : solution possible, `scrollIntoView` sur `focus` qui avance le ScrollTrigger, ou un second lien « Réserver » statique après la bande.
-- Le plan de la section Visite est un schéma SVG, pas une carte.
-- LCP mobile dominé par le loader (prévu) ; si le jury le pénalise, réduire `MIN` du moteur ou retirer le rideau sur mobile.
-- Seconde passe visuelle complète (toutes les frames de toutes les pages) à faire par le relecteur : cet agent a regardé les planches accueil, histoire et 404.
-
-## Leçons structurelles (à reporter dans `agents/lecons.md`)
-
-- `shoot.mjs` écrit dans `.shots/` par défaut, dossier partagé entre agents parallèles : les rapports de deux gabarits se sont écrasés (`.shots/home` contenait quatre-mains après ma capture). Toujours passer `--out .shots-<id>/<page>` ; en mode URL unique, `--out` est le dossier de la page elle-même (pas de sous-dossier), donc un dossier par page.
-- Six pages en séquence dépassent les 600 s d'une commande de premier plan : lancer la série en arrière-plan avec un marqueur de fin dans un journal et un `Monitor` `until grep`.
-- axe compte « texte large » à partir de 24 px, ou 18,66 px en gras : sur un aplat rouge ou vert (contraste 3,8 à 4,3 avec crème ou ink), tout texte doit être ≥ 1,25 rem en 700, sinon le placer dans une puce crème.
+## Leçons structurelles
+- Gabarit Affiche : `--rouge` est un orange (#f06030) ; crème dessus fait 2,88:1 : mettre le texte en encre dès le gabarit.
