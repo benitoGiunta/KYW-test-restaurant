@@ -24,3 +24,8 @@
 ## Phase 3
 - Corrigé : h4 carte, text-indent citation. Build et audit : 0 FAIL, 5 WARN justifiés (RAPPORT.md).
 - Reste : critique jury indépendant (non disponible), vérifier og.png à l'œil.
+
+## Revue 1 (relecteur-site, 2026-11-30)
+Fait : REVUE-1.md (A_CORRIGER : F0 0, F1 1, F2 4, F3 8). Mesures maison sur 5 pages x 1440/390, serveur 4811 arrêté.
+Reste : corriger F1-1 (h2 « La pâtisserie » et « À emporter » tronqués en bureau ≥ 1024 px), puis F2-1 à F2-4, puis passe 2.
+Pièges : la « 404 » du QA est la réponse brute de serve.mjs ; le rail de rubriques mobile défile horizontalement (voulu).
