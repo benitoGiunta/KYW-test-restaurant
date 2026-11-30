@@ -29,7 +29,7 @@ export function setupMotion() {
   });
 
   onPage(({ intro }) => {
-    const cs = [heroIntro(intro), vapeur(), traces(), allumage(), rouleau(), sceaux(), horloge(), dateMinimum()];
+    const cs = [heroIntro(intro), vapeur(), traces(), allumage(), rouleau(), sceaux(), horloge(), dateMinimum(), carteNav()];
     return () => cs.forEach((c) => c());
   });
 }
@@ -198,4 +198,65 @@ function dateMinimum() {
   const d = new Date();
   input.min = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   return noop;
+}
+
+/** Carte : index collant des rubriques (la rubrique en cours est soulignée au défilement, le chip actif reste visible
+ *  dans la barre) et filtre « plats pimentés » (masque les lignes sans piment, puis les rubriques vides). */
+function carteNav() {
+  const nav = document.querySelector<HTMLElement>('[data-carte-nav]');
+  if (!nav) return noop;
+  const liste = nav.querySelector<HTMLElement>('[data-carte-liste]')!;
+  const liens = [...nav.querySelectorAll<HTMLAnchorElement>('a[data-rubrique]')];
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-rubrique-section]')];
+  const bouton = nav.querySelector<HTMLButtonElement>('[data-filtre-piment]')!;
+  const etat = document.querySelector<HTMLElement>('[data-filtre-etat]');
+
+  const actif = (i: string | null) => {
+    liens.forEach((a) => {
+      const on = a.dataset.rubrique === i;
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      if (on) {
+        const li = a.parentElement as HTMLElement;
+        const cible = li.offsetLeft - (liste.clientWidth - li.offsetWidth) / 2;
+        liste.scrollTo({ left: Math.max(0, cible), behavior: reduced() ? 'auto' : 'smooth' });
+      }
+    });
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) actif((e.target as HTMLElement).dataset.rubriqueSection || null); });
+  }, { rootMargin: '-35% 0px -60% 0px' });
+  sections.forEach((s) => io.observe(s));
+
+  const aller = (e: MouseEvent) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-rubrique]');
+    if (!a) return;
+    const cible = document.getElementById(`rubrique-${a.dataset.rubrique}`);
+    if (!cible) return;
+    e.preventDefault();
+    const y = cible.getBoundingClientRect().top + scrollState().y - nav.offsetHeight;
+    scrollToTarget(Math.max(0, y));
+    history.replaceState(null, '', `#rubrique-${a.dataset.rubrique}`);
+  };
+  nav.addEventListener('click', aller);
+
+  const filtrer = () => {
+    const on = bouton.getAttribute('aria-pressed') !== 'true';
+    bouton.setAttribute('aria-pressed', String(on));
+    document.documentElement.classList.toggle('filtre-piment', on);
+    let total = 0;
+    sections.forEach((s) => {
+      const n = s.querySelectorAll('.ligne[data-piment]').length;
+      total += n;
+      s.hidden = on && n === 0;
+      const lien = liens.find((a) => a.dataset.rubrique === s.dataset.rubriqueSection);
+      if (lien) (lien.parentElement as HTMLElement).hidden = on && n === 0;
+    });
+    if (etat) etat.textContent = on ? `${total} plats pimentés affichés.` : 'Tous les plats sont affichés.';
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  };
+  bouton.addEventListener('click', filtrer);
+  return () => {
+    io.disconnect(); nav.removeEventListener('click', aller); bouton.removeEventListener('click', filtrer);
+    document.documentElement.classList.remove('filtre-piment');
+  };
 }

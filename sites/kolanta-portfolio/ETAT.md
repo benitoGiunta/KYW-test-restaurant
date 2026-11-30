@@ -1,5 +1,9 @@
-# ETAT kolanta-portfolio (phase 1/3, construction-1)
-Fait : gabarit encre copié et adapté ; DESIGN.md ; site.ts + carte.json (56 plats) ; 16 photos WebP + 960 ; pages accueil, carte, emporter, histoire (« La maison »), réservation, 404 ; Plan redessiné ; tokens bleu nuit / bordeaux ; favicon, OG ; build OK (`dist/kolanta/portfolio/`, 6 pages) ; noindex, mention KYW et pied de page présents.
-Reste (phases 2 et 3) : motion et QA navigateur (hero, rouleau scrub avec 12 plats, TitreV, loader), contrôle des `.portraits` CSS avec 3 photos portrait sur l'accueil, vérif mobile du header à 4 liens, contrôle clics d'en-tête et bas de page (leçon portfolio), RAPPORT.md, `pnpm index`, commit de `dist/`.
-Décisions : voir DESIGN.md. `gabarits/UTILISATION.md` à mettre à jour (interdit en test) : encre + kolanta.
-Pièges : photos presque toutes en portrait (hero sur canard / soupe rouge) ; réservation téléphone seulement (pas de bouton en ligne) ; `base.css` commentaire « Portraits (chefs) » réutilisé pour la salle.
+# ETAT kolanta-portfolio (phase 2/3, construction-2)
+Fait phase 1 : voir DESIGN.md (gabarit encre adapté, 56 plats, 16 photos, 6 pages).
+Fait phase 2 :
+- Motion du gabarit vérifié sur le vrai contenu : loader, rideau horizontal, hero (photo respire, trait, lien), Rouleau épinglé au scrub (12 plats, translateX de 0 à -3504 px, plus de saut), traits de pinceau, sceau, tracés du plan, allumage des titres verticaux. 0 erreur console sur 6 pages (desktop, mobile, reduced motion).
+- Ajout (signature carte) : index collant des rubriques de la carte avec scrollspy (aria-current) + filtre « Plats pimentés » (9 plats, 4 rubriques, aria-pressed, annonce `role=status`), défilement par scrollToTarget ; code dans `src/motion/setup.ts` (`carteNav`), `carte.astro`, fin de `base.css`. Mobile : chips en défilement horizontal, bouton filtre toujours visible.
+- Contrôles : clics réels sur les 4 liens d'en-tête (ok), elementFromPoint = <a> sur 6 pages, bas de page 1440 (bande KYW + mention + logo visibles sur /, /carte/, /histoire/), scrollWidth = largeur de fenêtre en 1440 et 390 sur 6 pages, en-tête mobile 107 px (4 liens sur une ligne, pas de débordement), Rouleau mobile = défilement natif snap, reduced motion = Rouleau natif, aucun texte caché, pas d'épinglage.
+- États : survol/focus des liens, boutons, prix de plat, sceau ; hover des chips sous `@media (hover: hover)`.
+Reste (phase 3 et captures) : shoot complet par l'agent captures ; revue visuelle fine des photos portrait (« portraits » salle sur l'accueil, vue d'ensemble) ; RAPPORT.md ; `pnpm index` ; commit de `dist/` (non fait ici : phase 2, build local seulement) ; `gabarits/UTILISATION.md` (kolanta sur encre, interdit en test).
+Pièges : le script Playwright de contrôle est dans le scratchpad (kolanta-p2-*.mjs) ; l'en-tête reste en `mix-blend-mode: difference` (lisible : hero sombre voilé, `absolute` donc il défile) ; scroll à la molette obligatoire (Lenis).

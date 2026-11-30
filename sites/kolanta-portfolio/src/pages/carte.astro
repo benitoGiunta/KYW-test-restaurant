@@ -9,6 +9,7 @@ import { u } from '../lib/url';
 // inconnus au dossier, donc absents (jamais de ligne inventée).
 const piment = (n: number) => (n === 1 ? 'un piment' : n === 2 ? 'deux piments' : '');
 const chapeau = (i: number) => String(i + 2).padStart(2, '0');
+const nbPiments = site.carte.reduce((n, c) => n + c.plats.filter((p) => p.piments > 0).length, 0);
 ---
 <Base title="La carte" description={`La carte de ${site.nom} à ${site.adresse.commune} : potages, entrées, currys, sautés, canard, fruits de mer, pad thaï, menus A et B.`} preloads={[{ href: '/photos/plat-soupe-rouge-960.webp', media: '(max-width: 767px)' }, { href: '/photos/plat-soupe-rouge.webp', media: '(min-width: 768px)' }]}>
   <HeroPage photo="/photos/plat-soupe-rouge.webp" photoMobile="/photos/plat-soupe-rouge-960.webp" titre="La carte" phrase="Cinquante-six plats numérotés et deux menus. Tous les plats sont servis avec du riz blanc." />
@@ -30,8 +31,18 @@ const chapeau = (i: number) => String(i + 2).padStart(2, '0');
     </div>
   </section>
 
+  <nav class="carte-nav" aria-label="Rubriques de la carte" data-carte-nav>
+    <ul class="carte-nav__liste" data-carte-liste>
+      {site.carte.map((c, i) => <li><a href={`#rubrique-${i}`} data-rubrique={String(i)}>{c.categorie}</a></li>)}
+    </ul>
+    <button type="button" class="carte-nav__filtre" aria-pressed="false" data-filtre-piment>
+      <span class="carte-nav__piment" aria-hidden="true"></span>Plats pimentés <span class="carte-nav__n">{nbPiments}</span>
+    </button>
+  </nav>
+  <p class="sr-only" role="status" aria-live="polite" data-filtre-etat></p>
+
   {site.carte.map((c, i) => (
-    <section class="section section--serre" aria-labelledby={`cat-${i}`}>
+    <section class="section section--serre" id={`rubrique-${i}`} data-rubrique-section={String(i)} aria-labelledby={`cat-${i}`}>
       <div class="wrap">
         <div class="menu-reel">
           <div class="menu-reel__entete">
@@ -40,7 +51,7 @@ const chapeau = (i: number) => String(i + 2).padStart(2, '0');
           </div>
           <ol class="menu-reel__lignes" style="list-style: none; padding: 0" data-reveal="up">
             {c.plats.map((p) => (
-              <li class="ligne">
+              <li class="ligne" data-piment={p.piments > 0 ? String(p.piments) : undefined}>
                 <span class="ligne__num">{p.numero}</span>
                 <span class="ligne__nom">{p.nom}{(p.description || p.piments > 0) && <span class="ligne__desc">{[p.description, piment(p.piments)].filter(Boolean).join(' · ')}</span>}</span>
                 <span class="ligne__prix">{p.prix}</span>
