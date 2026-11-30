@@ -21,6 +21,9 @@ export function registerDrivers() {
   onPage(marquee);
   onPage(idle);
   onPage(disque);
+  onPage(heroPlat);
+  onPage(carteCats);
+  onPage(carteRecherche);
 }
 
 /* Pastille « ouvert jusqu'à » : calculée à l'heure du visiteur à partir des horaires (data-horaires). */
@@ -122,7 +125,8 @@ function cercles() {
   });
 }
 
-/* Signature « ça s'empile » : scène sticky, timeline scrubée. Chaque couche tombe à son tour, l'item 0n s'allume,
+/* Signature « ça s'empile » : scène sticky, timeline scrubée (le déclencheur est la section haute .empile, pas la scène
+   sticky elle-même : sa hauteur < celle du viewport rendait start > end, l'animation sautait d'un coup). Chaque couche tombe à son tour, l'item 0n s'allume,
    le prix claque en caractères au dernier état. Reduced : CSS (pile complète, liste allumée). */
 function empile() {
   const section = document.querySelector<HTMLElement>('[data-empile]');
@@ -133,7 +137,7 @@ function empile() {
   if (prefersReducedMotion() || !couches.length) { items.forEach((i) => i.classList.add('is-on')); return; }
   const split = prix ? SplitText.create(prix, { type: 'chars' }) : null;
   const tl = gsap.timeline({
-    scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
+    scrollTrigger: { trigger: section.closest<HTMLElement>('.empile') ?? section, start: 'top top+=56', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
       onUpdate: (st) => { const n = Math.floor(st.progress * (couches.length + 0.4)); items.forEach((it, i) => it.classList.toggle('is-on', i < n)); } },
   });
   couches.forEach((c, i) => {
@@ -221,4 +225,94 @@ function disque() {
     offs.push(() => { gsap.ticker.remove(tick); d.removeEventListener('pointerenter', on); d.removeEventListener('pointerleave', offh); });
   });
   return () => offs.forEach((f) => f());
+}
+
+/* Hero : les 5 couches de la pizza tombent à l'entrée (teaser de « ça s'empile »), puis suivent le pointeur
+   à des profondeurs différentes (souris seulement). Reduced : pizza posée, immobile. */
+function heroPlat({ intro }: { intro: gsap.core.Timeline }) {
+  const plat = document.querySelector<HTMLElement>('.hero__plat');
+  const couches = q<SVGGElement>('[data-couche]', plat ?? document);
+  if (!plat || !couches.length || prefersReducedMotion()) return;
+  intro.from(couches, { yPercent: -45, rotate: (i) => (i % 2 ? 6 : -6), autoAlpha: 0, transformOrigin: '50% 50%', duration: 0.5, ease: ease.spring, stagger: 0.11 }, 0.35);
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const hero = plat.closest<HTMLElement>('.hero');
+  if (!hero) return;
+  const sets = couches.map((c, i) => ({ x: gsap.quickTo(c, 'x', { duration: 0.6, ease: 'power3.out' }), y: gsap.quickTo(c, 'y', { duration: 0.6, ease: 'power3.out' }), k: (i - 2) * 5 }));
+  const move = (e: PointerEvent) => {
+    const r = plat.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2)));
+    const ny = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2)));
+    sets.forEach(({ x, y, k }) => { x(nx * k); y(ny * k * 0.6); });
+  };
+  const rest = () => sets.forEach(({ x, y }) => { x(0); y(0); });
+  hero.addEventListener('pointermove', move);
+  hero.addEventListener('pointerleave', rest);
+  return () => { hero.removeEventListener('pointermove', move); hero.removeEventListener('pointerleave', rest); };
+}
+
+/* Carte : barre de catégories collante, la catégorie à l'écran est marquée (aria-current), la barre suit en
+   défilement horizontal (mobile) sans faire défiler la page. */
+function carteCats() {
+  const nav = document.querySelector<HTMLElement>('[data-cats]');
+  if (!nav) return;
+  const liens = q<HTMLAnchorElement>('a', nav);
+  const marque = (lien: HTMLAnchorElement | null) => {
+    liens.forEach((l) => (l === lien ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+    if (!lien) return;
+    const x = lien.offsetLeft - (nav.clientWidth - lien.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, x), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  };
+  // Lenis neutralise le saut natif des ancres : les chips (hero et barre collante) défilent via le moteur, sous la barre.
+  const aller = (e: MouseEvent) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    const cible = a && document.querySelector<HTMLElement>(a.hash);
+    if (!a || !cible) return;
+    e.preventDefault();
+    const y = cible.getBoundingClientRect().top + window.scrollY - 132;
+    if (prefersReducedMotion()) jumpTo(y);
+    else { const p = { y: window.scrollY }; gsap.to(p, { y, duration: 0.9, ease: ease.inOut, overwrite: true, onUpdate: () => jumpTo(p.y) }); }
+    history.replaceState(null, '', a.hash);
+    cible.setAttribute('tabindex', '-1');
+    cible.focus({ preventScroll: true });
+  };
+  document.addEventListener('click', aller);
+  liens.forEach((lien) => {
+    const section = document.querySelector<HTMLElement>(lien.hash);
+    if (!section) return;
+    ScrollTrigger.create({ trigger: section, start: 'top 45%', end: 'bottom 45%', onToggle: (st) => { if (st.isActive) marque(lien); else if (lien.getAttribute('aria-current')) marque(null); } });
+  });
+  return () => document.removeEventListener('click', aller);
+}
+
+/* Carte : recherche instantanée (nom, description), sections vides masquées, état annoncé, bouton « Effacer ». */
+function carteRecherche() {
+  const form = document.querySelector<HTMLFormElement>('[data-recherche]');
+  const champ = form?.querySelector<HTMLInputElement>('input');
+  const etat = form?.querySelector<HTMLElement>('[data-recherche-etat]');
+  const effacer = form?.querySelector<HTMLButtonElement>('button[type="reset"]');
+  if (!form || !champ || !etat || !effacer) return;
+  const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const sections = q('[data-categorie]');
+  const lignes = sections.map((s) => ({ s, items: q('.carteliste li, .bento__carte', s).map((el) => ({ el, t: norm(el.textContent ?? '') })) }));
+  const total = lignes.reduce((n, l) => n + l.items.length, 0);
+  form.hidden = false;
+  const filtrer = () => {
+    const mots = norm(champ.value).split(/\s+/).filter(Boolean);
+    let vus = 0;
+    lignes.forEach(({ s, items }) => {
+      let n = 0;
+      items.forEach(({ el, t }) => { const ok = mots.every((m) => t.includes(m)); el.hidden = !ok; if (ok) n++; });
+      s.hidden = mots.length > 0 && n === 0;
+      vus += n;
+    });
+    effacer.hidden = !champ.value;
+    etat.textContent = !mots.length ? '' : vus === 0 ? `Aucun plat ne correspond à « ${champ.value.trim()} ». Essayez un seul mot, par exemple « jambon ».` : `${vus} sur ${total} plat${vus > 1 ? 's' : ''}.`;
+    etat.dataset.vide = String(mots.length > 0 && vus === 0);
+    ScrollTrigger.refresh();
+  };
+  const reset = () => setTimeout(() => { filtrer(); champ.focus(); }, 0);
+  champ.addEventListener('input', filtrer);
+  form.addEventListener('reset', reset);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  return () => { champ.removeEventListener('input', filtrer); form.removeEventListener('reset', reset); form.hidden = true; lignes.forEach(({ s, items }) => { s.hidden = false; items.forEach(({ el }) => (el.hidden = false)); }); };
 }
