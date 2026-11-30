@@ -1,0 +1,1 @@
+- 2026-11-30 : site Wix (loco-lunch.be) : carte en cartouches texte, colonnes mélangées dans le HTML (lire la capture pleine page pour relier nom, composition et prix) ; les pages internes se récupèrent en curl ; images Wix originales sans suffixe /v1/ (c48e2e_*), motifs de marque en PNG de 7500 px à réduire.
