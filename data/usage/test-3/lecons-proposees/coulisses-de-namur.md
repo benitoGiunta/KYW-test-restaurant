@@ -1,0 +1,1 @@
+- 2026-11-30 : site WordPress/Enfold (lescoulissesdenamur.be) : pages internes en curl (capture-site ne suit pas les liens), carte en texte HTML, page Boissons vide ; photos < 450 px ; menu de Noël en images avec dates d'une année passée ; slug « …-de-namur » mais commune Floreffe.
