@@ -80,7 +80,7 @@ export const menusAnnexes = [
 ];
 
 export const histoire = [
-  'Les Coulisses, restaurant depuis 2010 (date à confirmer).',
+  'Les Coulisses, restaurant depuis 2010.',
   'Le restaurant est installé Rue Emile Lessire, à Floreffe, où il sert aujourd’hui une cuisine française de saison : ris de veau, tartare coupé au couteau, gambas rôties, un curry de légumes pour les tables végétariennes.',
   'La maison travaille du mardi au samedi, au déjeuner comme au dîner. Le Comté des croquettes est affiné par la Maison Saint-Aubain.',
 ];
