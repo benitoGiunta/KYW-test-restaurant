@@ -23,3 +23,6 @@
 - Inchangées depuis la phase 1 (hero « Buon appetito ! », aucun avis, pas d'équipe ni de terrasse, réservation par téléphone et formulaire du site actuel).
 - Variables `--c-corail` / `--c-canard` gardent leur nom (contrat du moteur).
 - Pièges : Lenis `anchors: true` inopérant (voir ci-dessus) ; `.puces` collantes à `top: 5.4rem` desktop / `4.9rem` mobile calés sur la hauteur de l'en-tête (~83 / ~72 px) ; en desktop deux catégories partagent une ligne de grille (Viande | Desserts), d'où le verrou du scroll-spy.
+
+## Phase 3 (QA) faite
+- Mot « Livré » remonté, finale du pied recadrée (voir RAPPORT.md) ; 404 axe = artefact serve.mjs. Build OK, rien publié. Reste : `pnpm index`, UTILISATION.md (session mère).
