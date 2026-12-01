@@ -41,7 +41,7 @@ export const plat = (n: number) => {
 
 /** Numéros mis en avant (tous réels, carte 2026). `placeholder: false` : aucune donnée fictive. */
 export const maison = [
-  { n: 75, note: 'Six canards laqués à la carte, celui-ci est le spécial de Pékin.', placeholder: false },
+  { n: 75, note: 'Le canard laqué a sa propre famille à la carte, celui-ci est le spécial de Pékin.', placeholder: false },
   { n: 30, note: 'La spécialité maison, en entrée.', placeholder: false },
   { n: 24, note: 'Dim sum cuits à la vapeur.', placeholder: false },
   { n: 100, note: 'Marmite du Sichuan, aux fruits de mer.', placeholder: false },
@@ -50,7 +50,7 @@ export const maison = [
 export const histoire = [
   'La Chine est une entreprise familiale, tenue depuis plusieurs générations par la famille Chen.',
   'D’après le restaurant, tout a commencé dans les années 80 avec La Chine Jemappes. La maison de Namur a ouvert en 2000, après le succès de la première.',
-  'Aujourd’hui encore, la famille vous accueille Chaussée de Louvain, en salle, au jardin quand il fait beau, ou au comptoir pour l’emporter.',
+  'Aujourd’hui encore, la famille vous accueille Chaussée de Louvain, en salle, au jardin quand il fait beau, ou à emporter.',
 ];
 
 export const equipe = [{ nom: 'La famille Chen', role: 'Propriétaires et accueil', placeholder: false }];
