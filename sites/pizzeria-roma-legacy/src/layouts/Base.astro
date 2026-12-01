@@ -1,0 +1,56 @@
+---
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { resto } from '../data/site';
+interface Props { title: string; description: string; page: string }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ff = (fam: string, file: string, w: string) => `@font-face{font-family:'${fam}';font-style:normal;font-weight:${w};font-display:swap;src:url(${base}fonts/${file}) format('woff2');}`;
+const fontFaces = [ff('Grenze Gotisch', 'grenze-gotisch-600-latin.woff2', '600'), ff('Grenze', 'grenze-400-latin.woff2', '400'), ff('Hanken Grotesk', 'hanken-400_700-normal.woff2', '400 700')].join('');
+const ldJson = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.nom, url: new URL(base, Astro.site).href, telephone: '+3281734938',
+  address: { '@type': 'PostalAddress', streetAddress: 'Rue Général Michel 23', postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  servesCuisine: ['Italienne', 'Pizzeria'], sameAs: [resto.facebook, resto.instagram],
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '11:30', closes: '14:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '18:00', closes: '22:00' },
+  ],
+});
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#efe6d3" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <link rel="preload" href={`${base}fonts/grenze-gotisch-600-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/hanken-400_700-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <style set:html={fontFaces}></style>
+    {page !== '404' && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:site_name" content={resto.nom} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <script type="application/ld+json" set:html={ldJson} />
+    <style is:global>
+      @import "../styles/page.css";
+    </style>
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <Nav page={page} />
+    <main id="contenu"><slot /></main>
+    <Footer />
+    <script is:inline>
+      var j = new Date().getDay();
+      document.querySelectorAll('[data-jour]').forEach(function (el) { if (Number(el.getAttribute('data-jour')) === j) el.setAttribute('aria-current', 'date'); });
+    </script>
+  </body>
+</html>

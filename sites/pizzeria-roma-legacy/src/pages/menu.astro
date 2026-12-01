@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { photos, resto } from '../data/site';
+import carte from '../data/carte.json';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base page="menu" title="La carte, Pizzeria Roma Namur" description="Pizzas 33 et 50 cm, pâtes, pains, salades, ossobuco, desserts et boissons : la carte complète de la Pizzeria Roma à Namur.">
+  <section class="pagehead">
+    <div class="container pagehead__grid">
+      <div><h1>La carte</h1><p class="lead">Pizzas en 33 et en maxi 50&nbsp;cm, pâtes, salades, un ossobuco et des desserts.</p>
+      <p><a class="btn btn--primary" href={resto.telHref}>Je commande au&nbsp;{resto.tel}</a></p></div>
+      <Photo p={photos.tagliere} slot="menu" eager sizes="(min-width: 60rem) 40vw, 100vw" />
+    </div>
+  </section>
+  <section class="carte">
+    <div class="container">
+      <nav class="jump" aria-label="Rubriques de la carte"><ul>{carte.map((c) => <li><a href={`#${c.id}`}>{c.titre}</a></li>)}</ul></nav>
+      {carte.map((c) => (
+        <section class="cat" id={c.id} aria-labelledby={`h-${c.id}`}>
+          <h2 id={`h-${c.id}`}>{c.titre}</h2>
+          <table class="ledger">
+            <caption class="visually-hidden">{c.titre}</caption>
+            {c.sizes && <thead><tr><th scope="col">Pizza</th><th scope="col" class="num">33&nbsp;cm</th><th scope="col" class="num">Maxi 50&nbsp;cm</th></tr></thead>}
+            <tbody>
+              {c.plats.map((p: any) => (
+                <tr>
+                  <th scope="row">{p.nouveau && <span class="ledger__n">Nouveauté</span>} {p.nom}{p.desc && <span class="ledger__d">{p.desc}</span>}</th>
+                  {c.sizes ? <><td class="num">{p.p33 ?? ''}</td><td class="num">{p.p50 ?? ''}</td></> : <td class="num">{p.prix}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+    </div>
+  </section>
+</Base>
