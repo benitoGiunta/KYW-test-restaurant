@@ -39,7 +39,7 @@ Test de l'échange : « on compose son plat en quatre étapes, une boulette, un 
 6. [x] Palette de 6 rôles, références nommées (`src/styles/tokens.css:5-14`).
 7. [x] Aucun des défauts : pas de hero centré, pas de crème terracotta, pas d'acide sur noir, pas de dégradé violet ni de verre, pas d'eyebrow systématique (labels informatifs seulement), numéros d'étape = vraie séquence, pas d'Inter/Fraunces.
 8. [x] Test de généricité noté.
-9. [~] Détails 7 vers 8 : sélection tomate (`site.css:2`), focus tomate (`site.css:3`), favicon « 6 » (`public/favicon.svg`), pied en composition finale ; OG composée à générer en phase 2 (`og.png` absent à ce jour), 404 dans le concept [x].
+9. [x] Détails 7 vers 8 : sélection tomate (`site.css:2`), focus tomate (`site.css:3`), favicon « 6 » (`public/favicon.svg`), pied en composition finale ; OG composée `public/og.png` (phase 2), 404 dans le concept.
 10. [x] Polices : 3 fichiers woff2 dans `public/fonts`, 2 préchargées (Base.astro).
 11. [x] Échelle fluide unique `--t-*`, grands sauts (mega 16,4 vw contre body 17 px).
 12. [x] Display réglé : interlettrage par taille, interligne 0,82 à 1, `text-wrap: balance`, `padding-bottom` anti-coupe des descendantes.
@@ -49,3 +49,35 @@ Test de l'échange : « on compose son plat en quatre étapes, une boulette, un 
 16. [x] Chaque famille de section au plus une fois par page.
 17. [x] Hero en 3 s : nom, cuisine (« mini-boulettes artisanales »), action (Appeler) visibles à 1440×900 ; mesure : h1 33,119 1375×208, CTA 33,716 (sous 900 : bas 791), média 971,355 437×437.
 18. [x] Mobile 390 : h1 16,130 358×56, CTA 16,268 358×64, média 16,424 358×358 ; `scrollWidth` des pages = 390 sauf accueil (le défilement horizontal du filmstrip est interne au conteneur `scroll-snap`) ; étapes en `overflow-x` + `scroll-snap`.
+
+### Phase 2 (construction-2) : mouvement et interactions
+Décisions : verbe « composer » porté par une seule variable `ticket.fill` (0 à 1). Repos = perforation du ticket qui défile sous le hero (imprimante), pas de rotation du bol (une rotation de photo dépasse le seuil `settled`). Pas de loader, pas de GL, pas de curseur suiveur (décisions de phase 1 maintenues). Le total roule seulement pendant la dernière étape et s'arrête sur le vrai prix plancher (12,60 €) : aucun prix intermédiaire par ingrédient n'est affiché comme vrai.
+Mesures (Playwright, build du 01/12) : 1440×900 section épinglée 900 px (barre du ticket à 852), 1280×720 720 px (barre à 649), `scrollWidth` = largeur sur les 5 pages aux 3 tailles, 0 erreur console, repos détecté (captures différentes à 1,5 s) aux 3 tailles, réduit : 0 élément caché.
+19. [x] Menu mobile ≤ 40 rem : `SiteHeader.astro` (bouton `aria-expanded`, `role="dialog"` plein écran), `src/motion/menu.ts` (Tab bouclé, Échap, focus rendu) ; mesure : ouvert `aria-expanded=true`, focus sur « Fermer », 9 Tab restent dedans, Échap ferme et rend le focus au bouton.
+20. [x] Engine verbatim + `engine/astro.ts` ; `transition:animate="none"` (`Base.astro:38`), `transition:persist` sur `#curtain` (`Base.astro:70`) ; `#gl` et `#cursor` sans objet (ni GL ni suiveur).
+21. [x] Une horloge : grep `addEventListener('scroll'|requestAnimationFrame` dans `src/motion`, `src/pages`, `src/components` = 0 ; tout par `gsap.ticker` (`ticket.ts`).
+22. [x] Code de page dans `onPage()` avec nettoyage (`ticket.ts:40`, `menu.ts:5`, retours de cleanup, `mm.revert()`).
+23. [x] Aucune CSS `transform` sur élément GSAP (`.hero__bowl`, image du hero, `.step`, `.step__pic`, `.volet`, `.curtain__panel`, `.hero__six`, `.hero__tag` : clip-path, opacité, ou transform posé par GSAP seul ; barre du ticket par `scale: var(--fill) 1`).
+24. [x] Module pilote `src/motion/ticket.ts` : `ticket.fill` distribué (photos, lignes, barre, total), `startIdle()` (pointeur au bureau, vitesse de défilement au toucher), pointeur qui oriente le bol du hero.
+25. [x] Loader décidé : aucun (Concept Card), pas de `#loader` dans le HTML.
+26. [x] Transition du concept : un ticket tomate à bord dentelé monte (0,7 s) en imprimant ses quatre lignes, puis se détache vers le haut (0,8 s) (`setup.ts`, `site.css` § Transition).
+27. [x] Intro de hero (timeline `intro`) : le cadre du bol se remplit depuis le bas, le bol tourne et se pose, le « 6 » tombe ; h1, accroche et CTA peints dès le premier rendu (LCP intact).
+28. [x] Épinglage conforme : `start: 'top top'`, `pin: true`, `invalidateOnRefresh: true`, scrub 0,6, seulement ≥ 60 rem (`ticket.ts:86-100`).
+29. [x] Repli statique dessiné : sans `.motion`, bol visible, quatre lignes du ticket cochées, total 12,60 € (`site.css` fin de fichier) ; au téléphone, bande `scroll-snap` et photos qui se remplissent une fois.
+30. [x] Copies décoratives : seul le ticket du rideau (dans `#curtain` `aria-hidden`) ; aucun titre dupliqué.
+31. [x] Une famille d'easing (`ease.out/inOut/soft/spring` de l'engine, CSS en `cubic-bezier(.22,1,.36,1)`), stagger 50 à 80 ms.
+32. [x] Trois traitements dans le verbe : CTA = fond qui se remplit ; nav et liens texte = trait qui s'étire ou s'épaissit ; plats et images = photo qui se rapproche + ligne qui glisse (`site.css` § Rôle 1 à 3).
+33. [x] Tous les `:hover` sous `@media (hover: hover)` (grep `:hover` hors bloc = 0), même état sur `:focus-visible`, `:active` sur `.btn`.
+34. [x] Liens texte `.tl` soulignés au repos.
+35. [ ] À prouver en phase 3 (`hover.noHoverChange`).
+36. [~] Repos codé (perforation à 28 px/s, `--perf`) ; `idleMotion`/`idleAt` à lire en phase 3.
+37. [x] Curseur natif, rien ne dépend du hover au toucher (menu au clic, aperçus absents).
+38. [x] Pas de blur animé, pas de `box-shadow` au scroll, pas de `will-change` permanent.
+39. [~] Réduit : pas de `.motion`, Lenis et scrub non montés, transition en fondu court ; mesure maison 0 élément caché ; `reduced.*` à lire en phase 3.
+40. [x] GL sans objet (décision écrite dans la Concept Card).
+41. [x] Sans objet (pas de GL).
+44. [~] Skip link « Aller au contenu » en premier ; anneau tomate partout, ink sur le kraft et dans le menu ; à mesurer en phase 3.
+45. [ ] Contraste à mesurer en phase 3 (lignes non atteintes du ticket à 0,45 d'opacité pendant le scrub seulement).
+46. [x] Texte réel partout (SplitText sur de vrais h2).
+47. [x] Cibles : `.btn` et `.menu-btn` 44 px, liens du menu 44 px.
+Finitions : `public/og.png` composé (1200×630, nom, accroche, photo du client, quatre étapes), `favicon-32.png` et `apple-touch-icon.png` (issus du favicon « 6 »), sélection et focus tomate.
