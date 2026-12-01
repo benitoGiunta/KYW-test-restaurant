@@ -58,7 +58,7 @@ export const histoire = {
   crusco: `Le crusco IGP, poivron séché de Basilicate, croquant sous la dent, revient sur ${crusco.length} lignes de la carte, comme la truffe sur ${truffe.length}.`,
   equipe: [{ nom: 'Vincenzo Calcagno', role: 'Titulaire de l’établissement (Banque-Carrefour des Entreprises)', placeholder: false }],
   extraits: [
-    { texte: 'Un vrai restaurant sur Takeaway. Loin des fastfoods, une bonne cuisine italienne bien préparée.', source: 'Benoît, Takeaway.com, novembre 2025' },
+    { texte: 'Absolument délicieux.', source: 'Google via Restaurant Guru' },
     { texte: 'Tagliata di manzo parmesan délicieux.', source: 'Angélique, Takeaway.com, décembre 2025' },
   ],
 };
