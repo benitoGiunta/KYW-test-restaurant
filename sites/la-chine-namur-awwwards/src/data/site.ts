@@ -9,7 +9,7 @@ export const site = {
   name: 'La Chine',
   enseigne: 'Restaurant La Chine',
   url: 'https://kyw-test-restaurant.vercel.app/la-chine-namur/awwwards/',
-  description: 'La Chine, restaurant chinois familial à Namur, Chaussée de Louvain 165. Carte de 104 plats numérotés, canard laqué, dim sum vapeur, spécialités du Sichuan, salle, jardin ou emporter.',
+  description: 'La Chine, restaurant chinois familial à Namur, Chaussée de Louvain 165. Carte de 104 plats numérotés, canard laqué, dim sum, salle, jardin ou emporter.',
   telephone: `081${nbsp}41${nbsp}47${nbsp}88`,
   telephoneHref: '+3281414788',
   email: 'info@lachinenamur.be',

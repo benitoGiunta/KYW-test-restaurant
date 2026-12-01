@@ -1,1 +1,2 @@
 - 2026-12-01 : QA-build.md peut manquer (agent captures non lancé) ; un mini-script Playwright (8 pages x 2 largeurs : débordement, noindex, mention, liens, console) suffit ; le sélecteur du logo KYW est .kyw-footer__logo, pas .kyw-signature.
+- 2026-12-01 : la garde refuse `rm -rf $VAR` ; copier avec `cp -r src/. dest/` vers un chemin littéral plutôt que supprimer.
