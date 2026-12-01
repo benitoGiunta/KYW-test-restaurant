@@ -1,0 +1,48 @@
+# Revue awwwards · Phở Bo · passe 1
+Verdict : A_CORRIGER
+Lecture en une ligne de l'idée du site (avant DESIGN.md) : une « planche » de comptoir où chaque plat a un code lettre + chiffre (S1, R3, N4) à dire au comptoir ou à taper en ligne ; noir, rouge cerise, jaune, grandes capitales condensées, bol de phở détouré sur disque rouge.
+
+Scores /10
+- Design 8 : identité tenue sur 5 pages (noir/rouge/jaune, Big Shoulders, pastilles de code), hero desktop fort (`d-01-hero`), mais accents tronqués dans tous les grands titres (F1-1).
+- Usabilité 7 : CTA commander/appeler visibles dès le hero, carte lisible, ancres de famille valides (7/7 `id` présents), 0 piège clavier, 0 focus invisible ; carte non filtrable, un plat « 1,00 € » fausse la lecture (F1-2).
+- Créativité 8 : le système de codes porte hero, accueil, carte, 404 (« Ce numéro n'est pas à la carte ») ; transition rideau rouge + titre de page (`d-90-transition-b`).
+- Contenu 5 : texte brut de la source dans S2, accents des titres absents, plusieurs « procédures » non prouvées (comptoir, téléphone, sauces au choix).
+- Technique 7 : build OK, 0 erreur console, 0 requête en échec, CLS 0, LCP mobile 1120 à 2052 ms, 0 débordement, JSON-LD complet ; axe serious sur 5 pages (contraste du pied).
+
+Preuves : `QA-revue1.md` (accueil, carte, 404 brute), planches `.shots-pho-bo-awwwards-revue1/*/planche.png`, et captures ciblées de moi pour les pages non couvertes par le QA (reservation, a-propos, `404.html` réelle) : `.shots-pho-bo-awwwards-relecteur1/{reservation,a-propos,404html}/` (serveur port 4561, PID 32435, arrêté). Le QA n'avait capturé que la 404 brute de `serve.mjs` (sans design) : la vraie 404 est celle de `404.html`, vérifiée ici (title « Numéro introuvable | Phở Bo », noindex, h1, lien retour).
+
+## Findings
+
+### F1 (majeurs, bloquent PUBLIABLE)
+- **F1-1 · Accents tronqués dans tous les grands titres animés.** `engine/reveal.ts:26` (`SplitText … mask: 'lines'`) rogne le haut de la ligne alors que `.display` a un `line-height` de 0,82 à 0,95 (`styles/site.css:7-10`). Preuves : hero `d-01-hero` / `m-01-hero` : « PHƠ BO » sans le crochet du « ở » (nom de la marque mutilé) ; 404 réelle `404html/d-01-hero` : « CE NUMERO N'EST PAS A LA CARTE » (pour « numéro », « à ») ; planche accueil mobile : « MIDI, ET UN PEU APRES », « DU COMPTOIR A LA BOITE », « DITES LE NUMERO. » ; concernés : `index.astro:83,96`, `carte.astro:52`, `404.astro:9`, tout `data-split="lines"` avec accent (13 occurrences). Correction : donner de la marge intérieure aux lignes masquées (`padding-block: .2em; margin-block: -.2em` sur les lignes du split) ou `line-height` ≥ 1,05 pour les titres accentués ; re-capturer hero, 404, « Midi, et un peu après » et « Du comptoir à la boîte » pour le prouver.
+- **F1-2 · Loc-lac « 2 plats, de 1,00 € à 14,90 € ».** Le supplément œuf (M2, 1,00 €, `data/carte.json:32`) est compté comme plat et tire le minimum de la famille (`index.astro:9`, légendes `index.astro:40,68`). Visible dans `home/d-01` (légende sous le bol), planche accueil, `QA-revue1.md` l'a noté sans le corriger ; RAPPORT.md le laisse « à reformuler ». Correction : traiter M2 comme option de M1 (non numérotée comme plat, non comptée) : « 1 plat, 14,90 € » et affichage « + œuf 1,00 € » sous M1.
+- **F1-3 · Description S2 non rédigée.** `data/carte.json:15` : « Bœuf Charal, aux émincés de bœuf cru. bœuf mijoté. boulette de bœuf avec pâte de riz (légumes aromatique) » : minuscule après point, « aromatique » au singulier, « pâte de riz », contredit la description propre de S1 (`carte.json:8`). Correction : reprendre la phrase de S1 (« Émincés de bœuf cru, bœuf mijoté et boulette de bœuf sur pâtes de riz, légumes aromatiques. »).
+- **F1-4 · T-invente : procédures non prouvées.** Absentes de `donnees.json`, `dossier.md` et `site-actuel/page.html` (grep « comptoir », « téléphone », « sauce » : 0 occurrence ; le site actuel ne donne que « Tél : 081 400 628 » et le bouton de commande en ligne) : « Dites le code au comptoir » (`carte.astro:11`), « On commande par numéro, au comptoir ou en ligne » (`data/site.ts:76`), « Aux heures d'ouverture, dites votre numéro de plat » et « Choisissez vos numéros, commandez en ligne ou par téléphone » (`reservation.astro:11,24`), titre « Du comptoir à la boîte » (`index.astro:96`), « sauces au choix de la maison » (`data/site.ts:42`, famille Rice paper rolls). Aucune n'est marquée illustrative. Classé F1 et non F0 : le risque est limité à la façon de commander (le numéro de téléphone et la commande en ligne sont, eux, prouvés), mais le prompt de relecture le range en T-invente : à neutraliser ou marquer « illustratif ». Correction : « Commandez en ligne ou appelez le 081 400 628 » ; retirer « comptoir » et « sauces au choix » ; titre « De la cuisine à la boîte » ou équivalent sans lieu.
+
+### F2 (mineurs)
+- **F2-1 · Contraste axe « serious » sur les 5 pages** : « Dimanche / Fermé » du pied de page, #f7d2c5 sur #c8102e = 4,19:1 (seuil 4,5) ; source `styles/site.css:146` (`.pied … .is-ferme { color: var(--c-rouge-fg); opacity: .85 }`). Mesuré par axe sur accueil, carte, a-propos, reservation (`.shots-…-relecteur1/*/report.json`, `a11y`) ; la 404 du QA (nœuds `.kyw-footer__note`) est la page brute, hors site. Correction : retirer `opacity: .85` (ou passer le texte à #fff3e8).
+- **F2-2 · Végétarien incohérent.** 5 plats portent la feuille « végé » (R1, R2, N4, P4, E1b) mais T7 « Basilic végé », T8 « Curry végé » et E8 « Galettes de ciboulette salé vegi » ne l'ont pas (`veggie: false` dans `carte.json`) ; la légende du cliché des rolls annonce « 5 plats sont végétariens » (`index.astro:98`, calculé sur `veggies.length`), ce qui est faux (au moins 8) et hors sujet sous une photo de rolls. Correction : passer T7, T8, E8 à `veggie: true`, calculer le décompte sur la carte entière, ou retirer le chiffre de la légende.
+- **F2-3 · « 40 références, toutes numérotées » est inexact.** Les familles comptent 38 plats codés ; les 2 eaux (Boissons) n'ont pas de code et affichent un rond jaune vide (planche carte, dernière ligne). De plus T10 « Riz blanc » et D11 « Dessert » sont rangés dans la famille E, ce qui contredit la règle annoncée sur l'accueil (« une lettre pour la famille ») ; l'ordre « D11, E1a… T10 » est aussi illisible. Correction : numéroter les boissons (B1, B2) ou écrire « 38 plats numérotés + 2 boissons » ; renommer D11/T10 en E-n ou créer une famille D (dessert).
+- **F2-4 · « Bœuf Charal »** (S1/S2, `carte.json:8,15`) : marque tierce déduite de « Bœuf charale numéro 1 de France » (donnees.json:58), lecture non prouvée (RAPPORT.md le reconnaît). Correction : « bœuf » seul, ou citer le dossier tel quel.
+
+### F3 (finitions)
+- **F3-1** `rolls.DFZSDQ7U_Z2ae7NC.webp` 311 Ko (> 300 Ko) : réduire la variante utilisée en vignette de famille.
+- **F3-2** Mobile 390 px : en-tête sur deux lignes (~215 px à l'écran, `m-01-hero`) et « PHƠ  BO » nettement plus petit que sur desktop, avec un grand blanc entre les deux mots et un léger décalage à gauche ; le bol passe sous le pli. Composition correcte mais plus timide que le desktop.
+- **F3-3** Desktop : « dites-/le » coupé au trait d'union dans le chapeau du hero (`d-01-hero`) ; utiliser U+2011 ou `white-space: nowrap` sur « dites-le ».
+- **F3-4** 1 cible tactile < 24 px par page (« Ouvrir le plan » ; axe/shoot, toutes pages) : augmenter la zone cliquable.
+- **F3-5** La page s'appelle `/reservation/` alors qu'elle dit « Pas de table à réserver » (titre « Commander ») : le chemin est incohérent avec le contenu ; acceptable s'il est imposé par le gabarit.
+- Non retenus (faux positifs documentés) : WARN `audit.mjs` « no robots.txt / no sitemap » (sitemap-index.xml présent dans `dist`, noindex voulu) ; « sentence repeated 2x » (horaires dans la section et le pied) ; `contrastNeedsReview` non mesurés ici.
+
+## Vérifié sans défaut
+- Build OK ; 0 erreur console et 0 requête en échec sur accueil, carte, a-propos, reservation, 404 réelle ; 0 débordement horizontal (desktop et mobile), CLS 0, reduced-motion sans texte caché (`hiddenText: 0`), clavier sans piège, lien d'évitement présent.
+- Liens : les 5 pages, `/og.png`, `favicon.svg`, `sitemap-index.xml`, `sitemap-0.xml` répondent 200 sur mon serveur ; ancres `#pho #loc-lac #rolls #bobun #pates #thai #extras` existent ; liens externes = `https://www.phobo.be/shop/` (URL du dossier) et OpenStreetMap ; téléphone `tel:+3281400628` conforme.
+- Faits : nom, adresse (Rue du Président 9, 5000 Namur), téléphone, 7 horaires, prix de toutes les familles, paiement (espèces, Bancontact, Maestro, Mastercard, Visa), « pas de livraison », « pas de réservation », « activité depuis avril 2024 (BCE) » conformes au dossier ; JSON-LD `Restaurant` (adresse, geo, horaires, `acceptsReservations: false`) conforme ; `noindex, nofollow` (conforme au prompt § 3.3), `lang="fr"`, un seul h1 par page, title/description uniques, mention « Maquette KYW, certaines données sont illustratives » et logo KYW sur chaque page.
+- Aucun avis, métrique, récompense ou réseau social inventé.
+
+## Ce qui est bien (à ne pas casser)
+1. Le système de codes S/M/R/N/P/T/E et les pastilles jaunes : idée propre à ce restaurant, déclinée jusqu'à la 404.
+2. Le hero desktop (bol sur disque rouge, titre géant, rail de lettres) et le bloc final « Dites le numéro. » (téléphone en très grand).
+3. Le rythme de couleurs noir / rouge / carton et la carte de 38 plats lisible (code, nom, composition, prix alignés).
+
+## Suite
+Corriger F1-1 à F1-4 puis F2 ; la passe 2 vérifie par captures ciblées (hero, 404, « Midi, et un peu après », loc-lac, pied de page) et par `audit.mjs`/axe sans violation serious.
