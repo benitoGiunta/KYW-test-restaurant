@@ -24,6 +24,7 @@ function splitTween(el: HTMLElement, isIntro: boolean) {
   SplitText.create(el, {
     type: type === 'lines' ? 'lines' : type === 'chars' ? 'lines,words,chars' : 'lines,words', // chars dans des mots insécables (pas de césure au milieu d'un mot)
     mask: 'lines',
+    aria: 'none', // 'auto' pose aria-label sur un élément sans rôle (axe aria-prohibited-attr)
     autoSplit: true,
     linesClass: 'split-line',
     onSplit(self) {

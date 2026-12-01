@@ -1,0 +1,1 @@
+Recherche-client chez-rouge : fait (capture 3 pages, carte, 3 images, presse, G&M, Moustique). Reste : photos réelles, avis, GPS. Piège : Zenchef/Facebook/TripAdvisor inaccessibles ; adresse restaurants.json = siège BCE.

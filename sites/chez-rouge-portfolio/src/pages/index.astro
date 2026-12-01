@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, cahier, photoDe, horaireTexte, telHref } from '../data/site';
+import { u } from '../lib/url';
+import Polaroid from '../components/Polaroid.astro';
+import MenuDuJour from '../components/MenuDuJour.astro';
+import Sommaire from '../components/Sommaire.astro';
+import Plan from '../components/Plan.astro';
+import Tampon from '../components/Tampon.astro';
+const facade = photoDe('/photos/facade-dessin.webp');
+const logo = photoDe('/photos/logo.webp');
+---
+<Base>
+  <section class="couverture" data-couverture aria-labelledby="h1">
+    <div class="wrap couverture__inner">
+      <div>
+        <div class="etiquette" data-colle>
+          <p class="etiquette__ligne">{site.baseline}, {site.adresse.commune}</p>
+          <h1 class="etiquette__nom" id="h1">{site.nom}</h1>
+          <p class="etiquette__ligne">Carte courte, assiettes généreuses. Rue Saint-Jean 7.</p>
+        </div>
+        <p class="couverture__accroche lead">Une cuisine sans frontière, une carte courte servie du mardi au samedi, midi et soir, la cuisine ouverte sur la salle. Le bar, lui, est ouvert tous les jours.</p>
+        <div class="actions">
+          <a class="btn btn--plein" href={u('/reservation/')} data-magnetic="0.2">Réserver une table</a>
+          <a class="btn" href={u('/carte/')}>Lire la carte</a>
+        </div>
+      </div>
+      <Polaroid photo={facade} rot={-2} legende="la façade, rue Saint-Jean" class="couverture__photo polaroid--dessin" critical />
+    </div>
+  </section>
+
+  <section class="page-cahier" aria-label="Menu du moment">
+    <div class="wrap feuille">
+      <MenuDuJour />
+      <div class="feuille__marge">
+        <p class="annot annot--fleche">3 à partager, 4 entrées, 4 plats, 3 desserts</p>
+        <p class="muted" style="margin-top: var(--u); font-size: var(--t-s)">La carte courte s'appelle « menu du moment » sur le site du restaurant. Les trois lignes ci-contre en sont extraites.</p>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-sommaire">
+    <div class="wrap">
+      <div class="titre">
+        <p class="titre__sur">Sommaire</p>
+        <h2 id="h-sommaire" data-split="words">Les plats du moment</h2>
+      </div>
+      <div class="feuille">
+        <div>
+          <Sommaire cat={cahier.sommaire[2]} depart={8} />
+          <p class="actions"><a class="btn" href={u('/carte/')}>La carte complète, 14 plats</a></p>
+        </div>
+        <div class="feuille__marge stack">
+          <Tampon texte="carte courte" couleur="bille" />
+          <p class="annot annot--fleche">la croquette chorizo-parmesan et la saucisse-purée sont les plats phares</p>
+        </div>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-bar">
+    <div class="wrap">
+      <div class="titre">
+        <p class="titre__sur">Au bar</p>
+        <h2 id="h-bar" data-split="words">À boire, tous les jours</h2>
+      </div>
+      <div class="feuille">
+        <div>
+          <Sommaire cat={cahier.sommaire[4]} depart={15} />
+        </div>
+        <div class="feuille__marge">
+          <p class="annot annot--fleche">le lundi et le dimanche, le bar reste ouvert, la cuisine non</p>
+        </div>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-postale">
+    <div class="wrap postale">
+      <Polaroid photo={logo} rot={2} legende="le lettrage de la maison" />
+      <article class="postale__carte" data-postale aria-labelledby="h-postale">
+        <span class="postale__coin postale__coin--tl" aria-hidden="true"></span><span class="postale__coin postale__coin--tr" aria-hidden="true"></span>
+        <span class="postale__coin postale__coin--bl" aria-hidden="true"></span><span class="postale__coin postale__coin--br" aria-hidden="true"></span>
+        <p class="postale__lieu">Carte postale, {site.adresse.commune}</p>
+        <h2 id="h-postale" style="font-size: var(--t-m); margin-bottom: var(--u)">{cahier.postale.titre}</h2>
+        <div class="postale__texte">
+          {cahier.postale.lignes.map((l) => <p>{l}</p>)}
+        </div>
+        <p class="postale__signature main">{cahier.postale.signataire}</p>
+      </article>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-presse">
+    <div class="wrap">
+      <div class="titre">
+        <p class="titre__sur">En marge</p>
+        <h2 id="h-presse" data-split="words">Ce que la presse en écrit</h2>
+      </div>
+      <div class="marginalia">
+        {site.avis.map((a) => (
+          <blockquote class="avis" data-reveal="fade">
+            <p>{a.texte}</p>
+            <cite>{a.auteur}, {a.source}</cite>
+          </blockquote>
+        ))}
+      </div>
+      <p class="actions"><a class="btn" href={u('/presse/')}>La page presse</a></p>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-pratique">
+    <div class="wrap">
+      <div class="titre">
+        <p class="titre__sur">Pratique</p>
+        <h2 id="h-pratique" data-split="words">Venir, réserver, appeler</h2>
+      </div>
+      <div class="pratique">
+        <div>
+          <dl class="horaires horaires--grand">
+            {site.horaires.map((h) => <><dt>{h.jour}</dt><dd>{horaireTexte(h)}</dd></>)}
+          </dl>
+          <p class="annot annot--fleche" style="margin-top: var(--u)">plus de 14 personnes : par téléphone</p>
+          <div class="actions">
+            <a class="btn btn--plein" href={u('/reservation/')}>Réserver</a>
+            <a class="btn" href={telHref()}>Appeler</a>
+          </div>
+        </div>
+        <div>
+          <Plan />
+        </div>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+</Base>

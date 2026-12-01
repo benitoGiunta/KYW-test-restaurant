@@ -1,0 +1,63 @@
+---
+import Nav from '../components/Nav.astro';
+import Close from '../components/Close.astro';
+import KywFooter from '@kyw/footer';
+import { resto } from '../data/site';
+import '../styles/page.css';
+interface Props { title: string; description: string; page: string }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ld = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.nom, url: new URL(base, Astro.site).href,
+  telephone: resto.tel, email: resto.email,
+  address: { '@type': 'PostalAddress', streetAddress: 'Rue Saint-Jean 7', postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  acceptsReservations: true, sameAs: [resto.instagram],
+});
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#D5392C" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    {page !== '404' && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:site_name" content={resto.nom} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <script type="application/ld+json" set:html={ld} />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <Nav page={page} />
+    <main id="contenu"><slot /></main>
+    <Close />
+    <div class="bar" role="region" aria-label="Réservation">
+      <a class="btn" href={resto.reservation} rel="noopener">Réserver</a>
+      <a class="bar__tel num" href={resto.telHref}>{resto.tel}</a>
+    </div>
+    <KywFooter base={import.meta.env.BASE_URL} />
+    <script is:inline>
+      (function () {
+        var els = [].slice.call(document.querySelectorAll('[data-reveal]'));
+        if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('is-in'); }); return; }
+        var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+        els.forEach(function (e) { io.observe(e); });
+        var days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'], today = days[new Date().getDay()];
+        [].forEach.call(document.querySelectorAll('.sched__row'), function (r) { var dt = r.querySelector('dt'); if (dt && dt.textContent.trim() === today) { r.classList.add('is-today'); r.setAttribute('aria-current', 'date'); } });
+        var nav = document.getElementById('nav-menu');
+        if (nav) { nav.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a') && nav.hidePopover) { try { nav.hidePopover(); } catch (_) {} } }); }
+      })();
+    </script>
+  </body>
+</html>

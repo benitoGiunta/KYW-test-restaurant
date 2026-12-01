@@ -23,6 +23,7 @@ export interface Etape { titre: string; texte: string }
 export interface Restaurant {
   slug: string;
   nom: string;
+  nomPublic: string;
   nomLignes: [string, string];
   baseline: string;
   description: string;
@@ -61,6 +62,7 @@ const h = (jour: Jour, ...c: [string, string][]): Horaire => ({ jour, creneaux: 
 export const site: Restaurant = {
   slug: 'napoli-jambes',
   nom: 'Pizzeria Napoli',
+  nomPublic: 'Pizzeria Napoli Jambes',
   nomLignes: ['Pizzeria', 'Napoli'],
   baseline: `Pizzas en 30 et 50 cm, pâtes, desserts maison. Livraison et à emporter à Jambes, ${total} références à la carte.`,
   description: 'Pizzeria Napoli à Jambes (Namur) : pizzas 30 et 50 cm, pizzas spéciales, pâtes, desserts maison. Commande en ligne, livraison et à emporter.',
@@ -109,7 +111,6 @@ export const site: Restaurant = {
   maison: [
     'Pizzeria Napoli est installée avenue du Bourgmestre Jean Materne, à Jambes. On y commande des pizzas en deux tailles, 30 cm pour soi et 50 cm à partager, des pâtes, des pains, des salades et des desserts maison.',
     'Sa carte compte plus de cent quarante références : pizzas classiques, pizzas spéciales (tartiflette, parma, carpaccio, hamburger cheese), pâtes, tiramisus en trois parfums et moelleux au chocolat.',
-    'L’histoire de la maison, ses fondateurs et sa date d’ouverture ne figurent pas dans les informations disponibles : cette page sera complétée avec le restaurant.',
   ],
   avis: [
     { texte: 'Livraison au top et toujours chaud!! A recommander++++', auteur: 'Client Takeaway.com', source: 'Takeaway.com', date: '2026-11-16', placeholder: false },
@@ -117,7 +118,7 @@ export const site: Restaurant = {
     { texte: 'Livreur attentionné, pâtes très bonne.', auteur: 'Client Takeaway.com', source: 'Takeaway.com', date: '2026-11-14', placeholder: false },
   ],
   photos: [
-    photo('/photos/pizzas-four.webp', 'Pizzas napolitaines au four, vue du dessus (image générique, pas une photo du restaurant)', 1800, 1200),
+    photo('/photos/pizzas-four.webp', 'Pizzas napolitaines au four, vue du dessus (image générique, pas une photo du restaurant)', 1400, 933),
     photo('/photos/pizza-detail-1.webp', 'Détail de pizzas napolitaines vues du dessus (image générique)', 900, 900),
     photo('/photos/pizza-detail-2.webp', 'Détail de pizzas napolitaines, croûte et garnitures (image générique)', 900, 900),
     photo('/photos/pizza-detail-3.webp', 'Détail de pizzas cuites au four, vue du dessus (image générique)', 900, 900),
@@ -126,7 +127,7 @@ export const site: Restaurant = {
   galerie: ['/photos/pizza-detail-1.webp', '/photos/pizza-detail-2.webp', '/photos/pizza-detail-3.webp', '/photos/pizza-detail-4.webp'],
   valeurs: ['Pizzas en 30 et 50 cm', 'Desserts maison', 'Livraison et à emporter', 'Commande en ligne'],
   adieu: 'Bon appétit !',
-  colophon: 'Caractère Archivo (Google Fonts, licence OFL). Photos : image générique de la plateforme Takeaway.com, illustrative. Pizza dessinée par KYW.',
+  colophon: 'Caractère Archivo (Google Fonts, licence OFL). Photo : image de la plateforme Takeaway.com. Pizza dessinée par KYW.',
 };
 
 /** Photo par chemin (erreur explicite si le chemin n'existe pas : un gabarit ne doit pas pointer dans le vide). */

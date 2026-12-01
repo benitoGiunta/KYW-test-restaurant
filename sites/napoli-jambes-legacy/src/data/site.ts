@@ -5,7 +5,7 @@ export const resto = {
   rue: 'Avenue du Bourgmestre Jean Materne 55',
   cp: '5100',
   ville: 'Jambes',
-  tel: '081 30 45 51', // annuaires tiers (resto.be, Bizique), non affiché sur le site client : à confirmer
+  tel: '081 30 45 51', // annuaires tiers (resto.be, Bizique), non affiché sur le site client : à vérifier
   telHref: 'tel:+3281304551',
   commander: 'https://www.pizzeria-napoli-jambes.be', // wiring conservé : commande en ligne Takeaway.com
   denomination: 'LE NAPOLI',
@@ -21,7 +21,7 @@ export const nav = [
   { id: 'mentions', label: 'Mentions légales', href: 'colofon/' },
 ];
 
-// Horaires du site client (page /contact). Deux services par jour. Les sources tierces divergent : à confirmer.
+// Horaires du site client (page /contact). Deux services par jour. Les sources tierces divergent : à vérifier.
 export const horaires: { jour: string; services: string[] }[] = [
   { jour: 'Lundi', services: ['11:30 à 13:45', '17:45 à 21:45'] },
   { jour: 'Mardi', services: ['11:00 à 13:45', '17:45 à 21:45'] },
@@ -49,5 +49,5 @@ export const photos = {
     alt: 'Une pizza enfournée à la pelle dans un four en pierre', placeholder: true,
     credit: { nom: 'Øyvind Holmstad', url: 'https://commons.wikimedia.org/wiki/File:Pizza_baker_woman_stone_oven_2.jpg', licence: 'CC BY-SA 4.0, Wikimedia Commons' },
   },
-  hero: { src: 'photos/takeaway-generique.webp', w: 1600, h: 1067, alt: 'Pizzas napolitaines vues du dessus', placeholder: true },
+  hero: { src: 'photos/takeaway-generique-1100.webp', w: 1100, h: 734, alt: 'Pizzas napolitaines vues du dessus', placeholder: true },
 };

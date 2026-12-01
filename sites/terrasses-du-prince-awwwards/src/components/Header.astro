@@ -1,6 +1,6 @@
 ---
 import { u } from '../lib/url';
-import { site } from '../data/site';
+import { site, services } from '../data/site';
 const path = Astro.url.pathname.replace(/\/+$/, '') + '/';
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
 const courant = (p: string) => (path === u(p).replace(/\/+$/, '') + '/' ? 'page' : undefined);
@@ -9,9 +9,11 @@ const liens = [
   { href: '/histoire/', label: 'L’histoire' },
   { href: '/reservation/', label: 'Réserver' },
 ];
+// Mini-frise de l'en-tête : la journée de 11 h à 23 h, le marqueur suit l'heure du pilote (motion/service.ts).
+const pct = (h: number) => `${((h - 11) / 12) * 100}%`;
 ---
 <header class="tete">
-  <a class="tete__marque" href={base} aria-current={path === base ? 'page' : undefined} aria-label={`${site.nom}, accueil`}>
+  <a class="tete__marque" href={base} aria-label={`${site.nom}, accueil`} aria-current={path === base ? 'page' : undefined}>
     <span class="tete__sigle" aria-hidden="true"><i></i><i></i></span><span class="tete__nom">{site.nom}</span>
   </a>
   <nav class="tete__nav" aria-label="Navigation principale">
@@ -20,4 +22,25 @@ const liens = [
     </ul>
   </nav>
   <a class="cta cta--petit tete__appel" href={site.telephoneHref}>Appeler</a>
+  <button class="cta cta--petit cta--ghost tete__menu" type="button" aria-expanded="false" aria-controls="volet" data-menu-ouvrir>Menu</button>
+  <div class="tete__frise" aria-hidden="true">
+    {services.map((s) => <span class={`tete__seg tete__seg--${s.id}`} style={`left:${pct(s.h0)};width:${((s.h1 - s.h0) / 12) * 100}%`}></span>)}
+    <span class="tete__marque-h" data-heure-marque></span>
+  </div>
 </header>
+<dialog id="volet" class="volet" aria-label="Menu">
+  <div class="volet__haut">
+    <span class="volet__sigle" aria-hidden="true"><i></i><i></i></span>
+    <button class="cta cta--petit cta--ghost" type="button" data-menu-fermer>Fermer</button>
+  </div>
+  <nav aria-label="Navigation du menu">
+    <ul class="volet__liens">
+      <li><a class="volet__lien" href={base} aria-current={path === base ? 'page' : undefined}><span>Accueil</span></a></li>
+      {liens.map((l) => <li><a class="volet__lien" href={u(l.href)} aria-current={courant(l.href)}><span>{l.label}</span></a></li>)}
+    </ul>
+  </nav>
+  <div class="volet__bas">
+    <a class="cta" href={site.telephoneHref}>Appeler le {site.telephone}</a>
+    <p class="petit">{services.map((s) => `${s.nom} ${s.texte}`).join(' · ')}</p>
+  </div>
+</dialog>

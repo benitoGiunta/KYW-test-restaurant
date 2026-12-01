@@ -54,3 +54,34 @@
 16. Familles de section : poster, index, paire asymétrique, statement, mur, données, pied : chacune une fois par page (mesure en phase 3).
 17. Hero en 3 s : nom, cuisine, ville, deux CTA et heures visibles à 1440×900 (h1 `[40,180,822,635]`, CTA en en-tête et dans le hero, mesures à 4 viewports : aucun débordement, `.display` à gauche ≥ 20 px).
 18. Mobile 390 recomposé : `site.css` bloc `@media (max-width: 760px)`, mesure à 390×844 sans débordement horizontal hors la bande `overflow-x` voulue.
+
+### Phase 2 (construction-2 : mouvement et interactions)
+Variable du pilote : l'HEURE (11 h à 23 h), alimentée par le défilement, la dérive de repos et le pointeur ; distribuée aux marqueurs des frises, au libellé d'heure, à `html[data-service]` (sigle de l'en-tête) et au relais des bandes de midi.
+19. [x] Menu mobile accessible : `Header.astro` (bouton « Menu » `aria-expanded`, `aria-controls="volet"`, `<dialog id="volet">` plein écran), `motion/menu.ts` (boucle de Tab, Échap natif, focus rendu). Mesure Playwright 390×844 : `aria-expanded` true puis false, 9 Tab restent dans le volet, focus revenu au bouton.
+20. [x] Engine verbatim (`src/engine/` inchangé), `astro.ts`, `transition:persist` sur `#curtain` (`Base.astro`), `transition:animate="none"` sur `<html>` ; ni `#gl` ni `#cursor` (pas de GL, pas de follower : décision).
+21. [x] Une horloge : `gsap.ticker.add(tick)` (`motion/service.ts`) ; grep : aucun `addEventListener('scroll')` ni `requestAnimationFrame` dans `src/motion/`.
+22. [x] Code de page dans `onPage()` avec nettoyage (`service.ts` : IntersectionObserver et pointeurs déconnectés ; `menu.ts` : écouteurs retirés, volet fermé).
+23. [x] Aucune CSS `transform` sur élément GSAP : rideau, bande `[data-relais]`, frise et volet animés en `clipPath` ; survols en `translate`/`scale` individuels sur des éléments que GSAP ne touche pas (`.index__nom`, `.index__ligne::after`).
+24. [x] Module pilote `motion/service.ts` : `startIdle()` (dérive après 1,2 s sans geste, en pause hors écran par IntersectionObserver), pointeur sur la frise du hero (il montre une heure, le marqueur la suit).
+25. [x] Loader décidé : aucun (Concept Card), ni composant ni `role="status"`.
+26. [x] Transition du concept, le relais : panneau ambre puis panneau nuit de gauche à droite (`motion/setup.ts`), 0,75 s par sens (0,55 s + décalage 0,2 s).
+27. [x] Intro : h1 `data-split data-intro` sur toutes les pages, accroche, CTA et photo du hero en `data-intro`, la frise se trace de gauche à droite (clip-path) puis les légendes ; premier frame à 1440×900 : titre, CTA, photo et frise visibles (h1 207 à 488, frise 770, légende jusqu'à 851).
+28. [x] Épinglage : aucun pin ; le relais est un scrub `start: 'bottom 55%'`, `end: 'bottom top'`, `invalidateOnRefresh: true` (pas de hero sticky).
+29. [x] Repli statique : sans `.motion` rien n'est caché ni clippé, marqueur posé à 16 h 30 (entre deux services), marqueur d'en-tête masqué ; mesure en mouvement réduit : 0 texte caché sur 4 pages.
+30. [x] Pas de copie décorative de texte ; le libellé d'heure est dans la frise `aria-hidden`.
+31. [x] Une famille d'easing (`ease.inOut` relais et rideau, `ease.out` entrées, CSS `--e-relais` = courbe expo.out), durées 0,45 à 1,1 s, stagger 0,06 à 0,08 s.
+32. [x] Deux traitements : « relais » (le remplissage traverse le bouton de gauche à droite : CTA, Appeler, Menu) et « filet tracé » (nav, liens texte, lignes de la carte qui s'indentent, liens du volet).
+33. [x] `:hover` sous `@media (hover: hover)`, même état sur `:focus-visible` (`site.css`, bloc Phase 2), `:active` présent ; transitions réduites à 0,01 s en mouvement réduit (état visible).
+34. [x] Liens texte `.lien` soulignés au repos (le filet jaune remplace le soulignement au survol).
+37. [x] Curseur natif, pas de follower ; le pointeur sur la frise est un bonus, rien n'en dépend au toucher.
+38. [x] Ni blur animé, ni `box-shadow` au scroll, ni `will-change` permanent.
+39. [x] Réduit : pas de Lenis (engine), pas de ticker du pilote (`setupService` sort), pas de relais ni de loader ; classe `.motion` absente, 0 texte caché.
+40. [x] GL sans objet (décision écrite dans la Concept Card), aucune ligne `// GL`.
+44. [x] Skip link « Aller au contenu » en premier (`Base.astro`), focus dans l'accent, l'encre sur la bande de midi.
+47. [x] Cibles : CTA 48 px (44 px « Appeler » et « Menu » au téléphone), liens texte en `inline-block` + `padding-block` sous `(pointer: coarse)`.
+35, 36, 41, 45, 46 : à prouver en phase 3 par `report.json` (mesure locale : libellé de repos 11 h 20 vers 11 h 40 en 1,5 s à 1440×900, 1280×720 et 390×844 ; `scrollWidth` = largeur à 1440 et 390).
+42. [x] Sémantique : un h1 par page, axe 0 sérieux (.shots/*/report.json a11y).
+43. [x] Description unique (réservation 149 car.), canonical, OG, favicon, sitemap-index dans dist.
+49. [x] LCP mobile 1072 ms, élément texte (v2-accueil/report.json). 50. [x] CLS 0. 51. [x] JS 61 Ko gz, page 639 Ko, aucune image > 500 Ko (audit.txt).
+52. [x] settledMs 2532, FPS 60. idleMotion false : immobilité assumée, seule la dérive du libellé d'heure et du marqueur bouge au repos.
+53 à 60. [x] audit.txt 0 FAIL ; WARN de répétition justifiés (RAPPORT.md). 61 à 63. [ ] Pas de critique neuf (Self-score) : non prouvé.

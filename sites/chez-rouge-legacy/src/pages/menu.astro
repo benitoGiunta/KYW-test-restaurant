@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { carte } from '../data/site';
+---
+<Base page="menu" title="Menu du moment, Chez Rouge à Namur" description="La carte du moment de Chez Rouge : à partager, entrées, plats et desserts, avec les prix.">
+  <section class="menu container" aria-labelledby="m-t" data-reveal>
+    <h1 id="m-t">Menu du moment</h1>
+    <p class="lead">Une carte courte qui change : trois assiettes à partager, quatre entrées, quatre plats, trois desserts.</p>
+    <div class="switcher" data-switcher>
+      <div class="tabs" role="tablist" aria-label="Rubriques de la carte">
+        {carte.map((r, i) => <button role="tab" type="button" id={`tab-${r.id}`} aria-controls={`pan-${r.id}`} aria-selected={i === 0 ? 'true' : 'false'}>{r.titre}</button>)}
+      </div>
+      {carte.map((r, i) => (
+        <div class="panel" role="tabpanel" id={`pan-${r.id}`} aria-labelledby={`tab-${r.id}`} hidden={i !== 0 ? true : undefined} data-open={i === 0 ? '' : undefined}>
+          <h2>{r.titre}</h2>
+          <ol class="rows">
+            {r.plats.map((p) => <li class="row"><h3>{p.nom}</h3><p class="row__d">{p.detail}</p><p class="row__p num">{p.prix}</p></li>)}
+          </ol>
+        </div>
+      ))}
+    </div>
+    <p class="menu__note">Les prix sont en euros, service compris. La carte change : elle est donnée ici à titre indicatif.</p>
+  </section>
+  <script is:inline>
+    (function () {
+      var root = document.querySelector('[data-switcher]'); if (!root) return;
+      var tabs = [].slice.call(root.querySelectorAll('[role=tab]')), panels = [].slice.call(root.querySelectorAll('[role=tabpanel]'));
+      var ready = false; function show(i) { tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; }); panels.forEach(function (p, k) { p.hidden = k !== i; if (k === i && ready) { p.removeAttribute('data-shown'); void p.offsetWidth; p.setAttribute('data-shown', ''); } }); }
+      tabs.forEach(function (t, i) { t.addEventListener('click', function () { show(i); }); t.addEventListener('keydown', function (e) { var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null; if (e.key === 'Home') n = 0; else if (e.key === 'End') n = tabs.length - 1; if (n === null) return; e.preventDefault(); n = (n + tabs.length) % tabs.length; show(n); tabs[n].focus(); }); });
+      show(0); ready = true;
+    })();
+  </script>
+</Base>

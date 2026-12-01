@@ -9,7 +9,7 @@ const href = (l: { href: string; home?: boolean }) => (l.home ? (page === 'accue
 <header class="nav">
   <div class="container nav__inner">
     <a class="nav__logo" href={base} aria-label={`${resto.nom}, accueil`}>Napoli <span>Jambes</span></a>
-    <button class="nav__toggle" type="button" popovertarget="menu-principal">Menu</button>
+    <button class="nav__toggle" type="button" popovertarget="menu-principal" aria-controls="menu-principal" aria-expanded="false">Menu</button>
     <nav class="nav__menu" id="menu-principal" popover aria-label="Principal">
       <ul>
         {nav.map((l) => <li><a href={href(l)} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>)}
@@ -18,3 +18,16 @@ const href = (l: { href: string; home?: boolean }) => (l.home ? (page === 'accue
     <a class="btn nav__cta" href={resto.commander} rel="noopener">Commander en ligne</a>
   </div>
 </header>
+<script>
+  const menu = document.getElementById('menu-principal');
+  const bouton = document.querySelector<HTMLButtonElement>('.nav__toggle');
+  if (menu && bouton) {
+    menu.addEventListener('toggle', (e) => {
+      const ouvert = (e as ToggleEvent).newState === 'open';
+      bouton.setAttribute('aria-expanded', String(ouvert));
+      bouton.textContent = ouvert ? 'Fermer' : 'Menu';
+    });
+    // Un panneau resté ouvert ne doit pas survivre à un passage en grand écran.
+    matchMedia('(min-width: 60.0625rem)').addEventListener('change', (m) => { if (m.matches && menu.matches(':popover-open')) menu.hidePopover(); });
+  }
+</script>

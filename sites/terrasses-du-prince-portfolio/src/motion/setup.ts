@@ -87,7 +87,7 @@ function suggestion() {
   const reduced = prefersReducedMotion();
   let tl: gsap.core.Timeline | null = null;
   const ecrire = (d: (typeof data)[number], estAujourdhui: boolean) => {
-    label.textContent = `Spécialité ${data.indexOf(d) + 1} sur ${data.length}`;
+    label.textContent = `À la carte, ${data.indexOf(d) + 1} sur ${data.length}`;
     texte.innerHTML = d.texte.split(' ').map((m) => `<span class="mot">${m}</span>`).join(' ');
     prix.textContent = d.prix || '';
     marque.hidden = !d.placeholder;
@@ -176,28 +176,40 @@ function apercu() {
   const y = gsap.quickTo(box, 'y', { duration: 0.6, ease: 'power3.out' });
   const rot = gsap.quickTo(box, 'rotate', { duration: 0.8, ease: 'power3.out' });
   let lastX = 0, visible = false, src = '';
+  // Gouttière : l'aperçu se range à droite de la colonne de prix (il ne cache jamais le plat lu) ; sans place, il suit le pointeur.
+  let gouttiere = 0, droite = 0;
+  const mesurer = () => {
+    const vue = lignes.find((l) => l.offsetParent) || lignes[0];
+    droite = vue.getBoundingClientRect().right;
+    const libre = innerWidth - droite - 56;
+    gouttiere = libre >= 176 ? Math.min(libre, 320) : 0;
+    box.style.width = gouttiere ? `${gouttiere}px` : '';
+  };
+  mesurer();
+  addEventListener('resize', mesurer);
+  const cx = (px: number) => (gouttiere ? droite + 28 + gouttiere / 2 : px + 40 + box.offsetWidth / 2);
   const montrer = (s: string) => {
     if (src !== s) { src = s; img.src = s; }
     if (visible) return;
     visible = true;
-    gsap.to(box, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out', overwrite: true });
+    gsap.to(box, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out', overwrite: 'auto' });
   };
-  const cacher = () => { if (!visible) return; visible = false; gsap.to(box, { autoAlpha: 0, scale: 0.85, duration: 0.3, ease: 'expo.out', overwrite: true }); };
+  const cacher = () => { if (!visible) return; visible = false; gsap.to(box, { autoAlpha: 0, scale: 0.85, duration: 0.3, ease: 'expo.out', overwrite: 'auto' }); };
   const move = (e: PointerEvent) => {
-    x(e.clientX); y(e.clientY); rot(gsap.utils.clamp(-12, 12, (e.clientX - lastX) * 0.6)); lastX = e.clientX;
+    x(cx(e.clientX)); y(e.clientY); rot(gsap.utils.clamp(-8, 8, (e.clientX - lastX) * 0.5)); lastX = e.clientX;
     const sous = (e.target as HTMLElement | null)?.closest?.<HTMLElement>('[data-preview]');
     if (sous) montrer(sous.dataset.preview!); else cacher();
   };
   const focus = (e: Event) => {
     const el = e.currentTarget as HTMLElement; const r = el.getBoundingClientRect();
-    x(r.right - 140); y(r.top + r.height / 2); montrer(el.dataset.preview!);
+    x(cx(r.right - 140)); y(r.top + r.height / 2); montrer(el.dataset.preview!);
   };
   lignes.forEach((a) => { a.addEventListener('focus', focus); a.addEventListener('blur', cacher); });
   addEventListener('pointermove', move, { passive: true });
   addEventListener('scroll', cacher, { passive: true });
   const off = onScroll(cacher);
   lignes.slice(0, 8).forEach((a) => { const i = new Image(); i.src = a.dataset.preview!; });
-  return () => { removeEventListener('pointermove', move); removeEventListener('scroll', cacher); off(); lignes.forEach((a) => { a.removeEventListener('focus', focus); a.removeEventListener('blur', cacher); }); };
+  return () => { removeEventListener('resize', mesurer); removeEventListener('pointermove', move); removeEventListener('scroll', cacher); off(); lignes.forEach((a) => { a.removeEventListener('focus', focus); a.removeEventListener('blur', cacher); }); };
 }
 
 /** Prix géants des formules : les chiffres s'écrivent (yPercent par caractère). Texte visible sans JS. */

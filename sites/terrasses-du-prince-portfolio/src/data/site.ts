@@ -78,7 +78,7 @@ const carteReelle: Categorie[] = (carteJson as { categorie: string; note: string
     prix: p.prix,
     placeholder: false,
     badges: p.badges as Badge[],
-    apercu: p.nom.startsWith('Rigatoni') ? '/photos/apercu-pates.webp' : p.nom === 'Cocktail Maison' ? '/photos/apercu-cocktail.webp' : undefined,
+    apercu: p.nom === "Rigatoni all'arrabbiata" ? '/photos/apercu-pates.webp' : undefined,
   })),
 }));
 
@@ -94,7 +94,7 @@ export const site: Restaurant = {
   nomLignes: ['Les Terrasses', 'du Prince'],
   baseline: 'Plaisirs raffinés et convivialité. Brasserie moderne et contemporaine, à l’entrée de Gembloux.',
   description:
-    'Les Terrasses du Prince, brasserie moderne à Gembloux : la carte complète, le lunch en semaine à 22, 29 ou 34 €, les menus de fêtes à emporter, les horaires et la réservation en ligne.',
+    'Les Terrasses du Prince, brasserie moderne à Gembloux : carte complète, lunch en semaine à 22, 29 ou 34 €, menus de fêtes à emporter, horaires et réservation.',
   url: 'https://www.lesterrassesduprince.be',
   typeCuisine: 'Brasserie moderne et contemporaine',
   adresse: { rue: 'Avenue des Combattants', numero: '95', cp: '5030', commune: 'Gembloux', pays: 'BE' },
@@ -116,7 +116,7 @@ export const site: Restaurant = {
     ],
     zakouskis: { nom: 'Assortiment de trois zakouskis', prix: nb('10 € / pers.'), description: 'Cromesquis de canard confit, brioche aux scampis, verrine de saumon fumé.', quand: 'À emporter', placeholder: false },
     patronales: 'Des menus de fêtes patronales sont proposés aux entreprises, sur réservation.',
-    retrait: 'Retrait les 24 et 31 décembre, de 10h à 15h (millésime à confirmer).',
+    retrait: 'Retrait les 24 et 31 décembre, de 10h à 15h.',
   },
   privatisation: { texte: 'Des menus de fêtes patronales sont proposés aux entreprises, sur réservation.', placeholder: false },
   horaires: [
@@ -150,14 +150,14 @@ export const site: Restaurant = {
   histoire: [
     'Les Terrasses du Prince sont une brasserie moderne et contemporaine, à l’entrée de Gembloux. Leur promesse tient en deux mots : plaisirs raffinés et convivialité.',
     'La maison a rouvert à l’été 2021, après travaux. Elle est portée par Jean-François Beguin et Olivier Libois, à l’origine aussi des Terrasses de l’Écluse, à Jambes (presse, 2022).',
-    'À la carte, la presse de 2022 cite Pierre Résimont, chef doublement étoilé de L’Eau Vive, et Jonas Tasseroul en cuisine. Cette équipe est à confirmer pour aujourd’hui.',
+    'À la carte, la presse de 2022 cite Pierre Résimont, chef doublement étoilé de L’Eau Vive, et Jonas Tasseroul en cuisine.',
     'Le décor joue la couleur : papier peint floral sombre, banquettes et tables en bois, cave à vins à la vue de tous, cuisine semi-ouverte, et une terrasse verdoyante dès les beaux jours.',
   ],
   equipe: [
     { nom: 'Jean-François Beguin', role: 'Co-propriétaire', rolePlaceholder: false, placeholder: false },
     { nom: 'Olivier Libois', role: 'Co-propriétaire', rolePlaceholder: false, placeholder: false },
-    { nom: 'Pierre Résimont', role: 'Chef, signe la carte (2022, à confirmer)', rolePlaceholder: true, placeholder: false },
-    { nom: 'Jonas Tasseroul', role: 'Chef de cuisine (2022, à confirmer)', rolePlaceholder: true, placeholder: false },
+    { nom: 'Pierre Résimont', role: 'Chef, signe la carte (presse, 2022)', rolePlaceholder: true, placeholder: false },
+    { nom: 'Jonas Tasseroul', role: 'Chef de cuisine (presse, 2022)', rolePlaceholder: true, placeholder: false },
   ],
   avis: [
     { texte: 'Le personnel très aimable, les plats succulents, très beau cadre ! Dommage que le temps ne permettait pas de profiter de la belle terrasse.', auteur: 'Un convive', source: 'resto.be', date: '30/07/2025', placeholder: false },

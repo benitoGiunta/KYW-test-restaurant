@@ -25,7 +25,8 @@ Papier crème `--color-paper` oklch(94% .03 80), puits `--color-paper-2`, bande 
 - Primary : pilule vermillon, Archivo Narrow 600, 48 px de haut · Secondary : texte encre sur filet encre de 2 px, sans boîte.
 
 ## Motion
-- Caractère : still. Aucune animation en phase 1 ; la phase 2 ajoute au plus un reveal et l'état courant du jour.
+- Caractère : still. Un seul reveal (phase 2) : le filet doré sous chaque titre de catégorie de la carte se trace une fois (`transform: scaleX`, 420 ms, `--ease-out`, IntersectionObserver, sous `.js` seulement, le titre et les lignes ne bougent jamais). Panneau du menu mobile : opacité et translation de 8 px en 220 ms. Aucun rebond, aucune boucle, aucun auto-défilement, aucune chorégraphie de scroll (l'original n'en avait pas).
+- États posés par script, vides sans script : état d'ouverture (heure de Bruxelles, calculé sur les lignes du Schedule), jour courant, catégorie courante de l'index de la carte.
 
 ## Composants
 - **Carte** : Index collant (9 catégories et leur nombre) puis Rows en deux colonnes : nom col. 1, prix à droite en `tabular-nums`, description en dessous en muted ; tout est dans le HTML, aucun script ; sous 60rem l'index devient une rangée défilante. Pas de tuile, pas de carte dans carte, filets et pas de bordure plus ombre.
@@ -44,3 +45,34 @@ Papier crème `--color-paper` oklch(94% .03 80), puits `--color-paper-2`, bande 
 - [x] 7. Pied KYW, noindex et mention sur les 5 pages · preuve : grep de dist/napoli-jambes/legacy/*.html (1 / 1 / 1 par page)
 - [x] 8. Typographie française : pas de tiret cadratin, apostrophes ’, insécables avant « € » et dans les mesures · preuve : grep src/ sans — ni –, Prix.astro, carte.json
 - [ ] 9. Sloplint --render sur les routes, jugées gates.md § 5, hero review · phase 3 (waive 8 et 77 déjà déclarés au stamp)
+
+## Phase 2 (construction-2, 2026-11-30)
+- **Hero review** : `sloplint --render --stage hero` : REFLEX 44c (hero à 910 px sur 1440x900) résolu (padding du haut 64 vers 40 px) ; NOTE 58 (trois blocs avant les actions) résolue en plaçant le statut après les actions ; WARN 25 citation résolue (45ch). Pas de sous-agent frais possible (pas d'outil Agent) : relecture des quatre captures par moi-même, marquée `self`. Stamp : `hero-review: self · 3 findings · 3 resolved`.
+- **Comp** : Masse : titre en Yeseva sur 3 lignes à gauche, image 4/5 à droite, même rapport 7/5 que le comp. Intervalle : lead puis actions à 40 px, statut 16 px dessous ; le comp mettait les actions plus près du lead. Entrée : titre à y=110 au comp, y=118 construit (nav de 72 px plus haute que celle du comp). Plus grand écart : graisse du titre (le comp était en serif courant) et ligne de statut ajoutée ; gardés. Stamp : `comp: 2 built, no key · c1 chosen · reproduced (checked at 1280x800)`.
+- **Boutons** : une recette de primaire (pilule vermillon, 48 px, 44 px dans la nav) ; secondaire typographique 44 px ; huit états (défaut, hover sous `(hover: hover)`, focus-visible, active, disabled par fond + texte barré + curseur, aria-disabled) ; `transition` listée (transform, background-color), jamais `all`. Libellés verbes.
+- **Nav slab** : une ligne 72 px, `--z-sticky-nav` 300 au-dessus de l'index collant (200) et de la barre mobile (200), aucun sticky `top: 0` superposé (index à 72 px), `scroll-padding-top` 96 px, `scroll-margin-top` des catégories ajusté à 116 px au téléphone. « Réserver » sans objet : l'action de réservation de l'original est « Commander en ligne » (lien externe conservé). Sous 60rem Popover (`aria-expanded`, libellé Menu/Fermer, Échap, fermeture au passage en grand écran).
+- **Formulaire** : sans objet, l'original n'en a pas (commande externe, `tel:`) ; aucun faux envoi.
+- **Switcher de carte** : l'index à ancres reste un jeu de liens (aucune carte à onglets : 9 catégories dans une même page) ; catégorie courante marquée `aria-current="true"` ; sous 60rem l'index est une rangée défilante collante, `scroll-snap`, cibles 44 px.
+- **Signature** : filet pointillé (Rows en trois pistes nom, filet, prix) entre le nom et le prix de chaque ligne, comme un ticket de comptoir ; prix tabulaires alignés à droite.
+- **Responsive** : breakpoints 60rem et 40rem, safe-area dans la barre d'action et le corps, `(hover: hover)` et `(pointer: coarse)`, bouton principal pleine largeur au téléphone, Schedule restacké. Aucun `vh` ni `100vw`.
+- **Finitions** : `::selection` thémée (aussi sur la bande encre), `caret-color`, `scrollbar-color`, `::backdrop` du menu transparent.
+
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : grep page.css 0 ; seuls transform, opacity, background-color, color
+- [x] 6. `:focus-visible` partout, 3:1 (26a, 15) · preuve : base.css:7, page.css `.btn:focus-visible`, `.nav :focus-visible`, test clavier (anneau or sur la nav)
+- [x] 7. Fallback reduced motion et contenu visible sans script (27, 62) · preuve : page.css fin (`prefers-reduced-motion`), `.js .cat[data-reveal]:not(.is-in)` ne masque que le filet, test sans script et mouvement réduit : transform none
+- [x] 17. Hero sans `vh` (6a) · preuve : grep `[0-9]vh` src : 0 ; menu en `100dvh`
+- [x] 19. Sticky non superposés (56) · preuve : nav top 0 z 300, index top 72 z 200, barre fixe en bas
+- [x] 20. Radios-onglets gardés (53) · n/a : aucun onglet CSS
+- [x] 21. Vidéo de fond (28a, 28b) · n/a : aucune vidéo
+- [x] 22. Reveal sous `.js` seulement (62) · preuve : page.css `.js .cat[data-reveal]:not(.is-in) h3::after`
+- [x] 23. États d'input (39a) · n/a : aucun champ
+- [x] 24. Tooltip et auto-rotation (17, 18) · n/a : aucun tooltip, aucune rotation
+- [x] 29. Aucun faux envoi (70) · n/a : aucun formulaire
+- [x] 30. SVG décoratifs `aria-hidden` (33) · preuve : aucun SVG de page ; point de statut en `aria-hidden`
+- [x] 48. Hover : un signal, conteneur, pas de rebond, pas de toast (11, 12, 16) · preuve : page.css bloc `(hover: hover)` ; aucun hover sur les lignes de la carte ; accent retiré des survols
+- [x] 49. `:active`, `:disabled`, cibles 44 à 52 px (26b, 39b) · preuve : page.css `.btn:active`, `.btn:disabled`, test 375 : seules les cibles en ligne dans un texte restent sous 44 px
+- [x] 56. Un primaire rempli (F4) · preuve : même recette partout (nav 44 px, hero, lieu) ; jamais deux remplis côte à côte
+- [x] 58. Une recette de conteneur ; un seul pattern de scroll (F7, F8) · preuve : aucune chorégraphie de scroll, un reveal
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : base.css:3 à 6, page.css fin
+- [x] 72. Responsive · preuve : captures 375 et 1280 (`.hallmark/shots`), `scrollWidth - innerWidth` = 0 aux deux
+- [ ] 9. Sloplint --render sur les routes · phase 3 (hero stage fait : 0 FAIL, 0 REFLEX sur la page ; le FAIL 34 de `src/layouts/Base.astro` est un faux positif : `html, body { overflow-x: clip }` est dans base.css, importé)

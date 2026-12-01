@@ -37,4 +37,26 @@ Lus dans `src/styles/tokens.css` : papier `oklch(94% 0.03 80)`, encre `oklch(27%
 - [x] 3. deal / draw / scaffold / stamp · preuve : `src/styles/page.css:1-3`, journal `.hallmark/log.json`
 - [x] 4. Comp avant build · preuve : comp.md (capture de c1 non conservée, voir ETAT)
 - [x] 5. Build statique · preuve : `scripts/q.sh build` OK, 6 pages
-- [ ] 6. `sloplint --render` sur le site construit : phase 2 (rendu navigateur hors périmètre de la phase 1) ; passe sans rendu sur `src/` : 1 FAIL 34 faux positif (règle dans `base.css:2`), 0 FAIL autre.
+- [x] 6. `sloplint --render --stage hero` sur le serveur de dev (`--url`) · preuve : 1 FAIL 34 faux positif (`base.css:2`, `scrollWidth` = 375 / 768 / 1280 mesuré sur les 5 pages), 0 REFLEX, 1 NOTE (page des fêtes, hors accueil). `:focus-visible` partout, 2 px, instantané (`base.css:6`, `page.css` `.btn:focus-visible`), anneau vermilion, or sur fond brun ; tab : lien d'évitement, marque, six liens, Réserver (outline solid 2px mesuré).
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : grep page.css, transitions listées sur `color`, `background-color`, `border-color`, `transform`, `opacity` ; le hero ne bouge qu'en `transform` (`page.css:61`).
+- [x] 7. Fallback reduced motion sur chaque animation ; contenu visible sans script (27, 62) · preuve : `page.css:203` + l'animation `settle` sous `no-preference` seulement (`page.css:60`), `getComputedStyle` = `none` en `reducedMotion: reduce` ; script désactivé : nav en rangée, trois panneaux de carte visibles, aucun contenu caché (aucun reveal).
+- [x] 17. Hero en `dvh` (6a) · preuve : `.hero { min-height: calc(100dvh - var(--nav-h)) }`, 88dvh sous 60rem ; aucun `vh` ni `100vw` (grep).
+- [x] 19. Sticky non superposés (56) · preuve : un seul sticky (`.nav`, `--z-sticky-nav`), `scroll-padding-top` 96 px > 74 px de nav.
+- [x] 20. Radios-onglets gardés (53) · preuve : sans objet, le Switcher est un `role="tablist"` JS dont les trois panneaux sont visibles sans script (`index.astro`, `data-js-hide` posé par le script) ; flèches, Home, End, panneaux `tabindex="0"`.
+- [x] 21. Vidéo de fond (28a, 28b) · preuve : sans objet, aucune vidéo.
+- [x] 22. Reveal sous `.js` seulement (62) · preuve : aucun reveal (Solstice : motion calme, « No reveal, no counter, no loop ») ; seul mouvement de chargement : le hero se pose (échelle 1,04 à 1, 1,4 s).
+- [x] 23. États d'input (39a) · preuve : `page.css:150-166` : bordure 1 px constante, ring en `outline` inset (-3 px), `aria-invalid` (bordure, fond, message écrit), `:disabled` par trois canaux (fond, texte, bordure en tirets, curseur), aide `min-height: 1lh`.
+- [x] 24. Tooltip et auto-rotation (17, 18) · preuve : sans objet, aucun tooltip, aucune rotation ni boucle.
+- [x] 29. Aucun faux envoi (70) · preuve : `contact.astro` : `data-endpoint=""`, `novalidate`, message « Rien n’a été envoyé : ce formulaire n’est pas encore relié. » mesuré en navigateur après un envoi valide ; validation au blur puis à l'input, focus sur le premier champ en erreur.
+- [x] 30. SVG décoratifs `aria-hidden` (33) · preuve : `Nav.astro` (icône du menu, bouton `aria-label="Menu"`), `Footer.astro` (mast `aria-hidden`).
+- [x] 48. Hover : un signal, conteneur, pas sur non-interactif, pas de rebond, pas de toast (11, 12, 16) · preuve : hover sous `@media (hover: hover)` sur boutons, liens de nav, onglets, bouton du menu ; aucun hover sur les lignes de carte (le texte du thème « a row lights on hover » n'est pas suivi : lignes non interactives, règle 11 prioritaire) ; aucun rebond (`--ease-out`).
+- [x] 49. `:active`, `:disabled`, contrôles 44 à 52 px (26b, 39b) · preuve : `page.css:20-22` ; mesure en contexte tactile (`pointer: coarse`) à 375 : tous les contrôles du site >= 44 px, sauf le lien « Réalisé par » du paquet KYW (24 px, composant intouchable).
+- [x] 56. Un primaire rempli (F4) · preuve : « Réserver » de la nav et « Réserver une table » du hero sont le même verbe vers la même cible, secondaires en lien souligné ; waive : deux remplis dans le premier écran (nav + hero) = la même action, réservation.
+- [x] 58. Une recette de conteneur, pilule limitée aux contrôles (F7) ; un pattern de scroll (F8) · preuve : pilule sur `.btn` et le bouton du menu seulement ; aucune chorégraphie de scroll (waive 8 réécrit, `page.css:5`).
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : `base.css:3-5`.
+- [x] 72. Responsive (breakpoints rem, capacités, tables restackées, `dvh`, safe-area) · preuve : 60rem et 40rem (`page.css:182`, `base.css`), `hover: hover` et `pointer: coarse` (`page.css:176`), horaires restackés, `scrollWidth` = largeur de l'écran à 375, 768 et 1280 sur 5 pages, menu en popover sous 60rem (nav sur une ligne de 74 px, Réserver et Menu visibles à 375).
+
+## Phase 2 : décisions
+- Nav : forme `slab` gardée ; sous 60rem le `<nav>` est un popover (`popovertarget`, Échap, clic sur un lien ou hors du panneau), bouton icône 44 px `aria-label="Menu"`, marque sur une ligne en 16 px pour tenir avec Réserver à 375. Sans script, le bouton fonctionne encore (HTML pur).
+- Hero review : sous-agent indisponible (pas d'outil Agent en session d'agent), auto-revue marquée `self` : premier mot `ship`. Findings du lint de rendu : 4 (débordement de la photo large à 375, marque sur deux lignes, waive 8 rejeté, 10 px hors échelle), 4 resolved. Stamp : `hero-review: self ship · 4 findings · 4 resolved`.
+- Mouvement : calme, un seul mouvement de chargement (le hero se pose), l'onglet de carte change de panneau sans animation.
