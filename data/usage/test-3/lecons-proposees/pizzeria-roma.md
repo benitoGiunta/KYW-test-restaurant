@@ -1,0 +1,1 @@
+- 2026-12-01 · recherche-client : site E-net Business dont /page/menu.html est vide ; la carte est dans 4 PDF /medias/pdf/ listés dans les onclick gtag (event_label) de la page Livraison ; Rankeat page marquée « texte généré par IA ». Un curl doit passer par un script lancé via q.sh (le hook refuse « curl -s --max-time » inline).
