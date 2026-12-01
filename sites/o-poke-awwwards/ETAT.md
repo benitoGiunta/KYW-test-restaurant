@@ -1,4 +1,9 @@
-# ETAT o-poke awwwards, construction phase 2 (01/12/2026)
+# ETAT o-poke awwwards, construction phase 3 (01/12/2026)
+
+## Phase 3 (QA) faite
+- Contraste des bandes et cibles du pied corrigés, build OK, accueil revérifié (axe 0, smallTargets vide, 0 FAIL). RAPPORT.md écrit.
+- Reste : jury, OG à revoir, 404 note du pied KYW (paquet), relecture à l'oeil des contrastNeedsReview.
+
 
 ## Fait (phase 1)
 - DESIGN.md, contenu `site.ts`, 5 pages statiques, engine, tokens, polices, favicon, og.png ; voir DESIGN.md.
