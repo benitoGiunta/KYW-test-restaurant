@@ -3,9 +3,16 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import KywFooter from '@kyw/footer';
 import '../styles/page.css';
+import { resto, horaires } from '../data/site';
 interface Props { title: string; description: string; page?: string }
 const { title, description, page = '' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const origin = Astro.site ? Astro.site.origin : '';
+const ogImage = `${origin}${base}photos/hero.webp`;
+const hm = (t: string) => { const [a, b] = t.split(/\s+à\s+/).map((x) => x.replace(/(\d+)\s*h\s*(\d+)/, (_m, h, mn) => `${h.padStart(2, '0')}:${mn}`)); return [a, b]; };
+const jours: Record<string, string> = { Lundi: 'Monday', Mardi: 'Tuesday', Mercredi: 'Wednesday', Jeudi: 'Thursday', Vendredi: 'Friday', Samedi: 'Saturday', Dimanche: 'Sunday' };
+const hours = horaires.flatMap((h) => [h.midi, h.soir].filter(Boolean).map((t) => { const [o, c] = hm(t as string); return { '@type': 'OpeningHoursSpecification', dayOfWeek: jours[h.jour], opens: o, closes: c }; }));
+const ld = { '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.nom, description: resto.baseline, telephone: '+3281877008', email: resto.email, url: resto.original, address: { '@type': 'PostalAddress', streetAddress: resto.adresse.rue, postalCode: '5030', addressLocality: 'Gembloux', addressCountry: 'BE' }, openingHoursSpecification: hours };
 ---
 <!doctype html>
 <html lang="fr">
@@ -15,6 +22,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
     <link rel="icon" href="data:," />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
