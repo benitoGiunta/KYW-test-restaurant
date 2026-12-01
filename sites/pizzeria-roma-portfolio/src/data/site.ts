@@ -76,7 +76,7 @@ export const site: Restaurant = {
     'À côté des pizzas, la carte propose des pâtes fraîches farcies, des salades, un ossobuco de veau braisé au vin blanc et des desserts à 5 €. Deux nouveautés ont rejoint la carte : la Mortadella à la burrata et au pesto de pistache, et la Salsiccia.',
   ],
   equipe: [], // fondateurs, chef, équipe : inconnus au dossier, aucune section équipe
-  avis: [], // aucun avis verbatim au dossier (notes tierces à confirmer, non affichées)
+  avis: [], // aucun avis verbatim au dossier (notes tierces non affichées)
   photos: [
     photo('/photos/pizza-granit.webp', 'Une pizza sur un plan en granit, un flyer Roma en arrière-plan', 768, 1024),
     photo('/photos/camionnettes.webp', 'Trois camionnettes blanches de livraison Roma alignées dans une rue', 1800, 600),
