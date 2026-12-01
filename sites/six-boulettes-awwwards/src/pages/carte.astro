@@ -1,0 +1,115 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { photo } from '../data/photos';
+import { boulettes, legumes, feculents, sauces, supplement, bols, desserts, potage, boissons, sousVide, fmt } from '../data/site';
+const dots = true;
+const steps = [
+  { n: '1', t: 'La boulette', pic: '17-brochette-boulettes', txt: 'Six recettes maison, servies en plat complet de plus de 600 g. Le prix du plat dépend de la boulette ; le reste est inclus.', rows: boulettes, prix: true },
+  { n: '2', t: 'Le légume', pic: '22-haricots-fins', txt: 'Inclus dans le prix du plat.', rows: legumes },
+  { n: '3', t: 'Le féculent', pic: '26-riz', txt: 'Inclus dans le prix du plat.', rows: feculents },
+  { n: '4', t: 'La sauce', pic: '21-sauce-brune', txt: 'Incluse dans le prix du plat.', rows: sauces },
+];
+---
+<Base title="La carte" description="La carte de 6Boulettes à Namur : six recettes de boulettes, légumes, féculents et sauces, sept bols tout choisis dès 12,60 €, desserts maison." current="carte">
+  <div class="wrap page-head">
+    <div class="grid page-head__grid">
+      <h1 class="display display--xl">La carte</h1>
+      <p>Composez en quatre étapes, ou laissez-nous choisir avec les bols. Prix en euros, plat à emporter.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    {steps.map((s) => {
+      const p = photo(s.pic);
+      return (
+        <section class="menu-step" aria-labelledby={`etape-${s.n}`}>
+          <div class="grid menu-step__grid">
+            <div class="menu-step__side">
+              <span class="label">Étape {s.n} sur 4</span>
+              <h2 id={`etape-${s.n}`} class="display display--l">{s.t}</h2>
+              <p>{s.txt}</p>
+              <Image src={p.src} alt={p.alt} width={480} height={360} widths={[320, 480]} sizes="(min-width: 60rem) 20rem, 90vw" loading="lazy" decoding="async" />
+            </div>
+            <ul class="rows">
+              {s.rows.map((x) => (
+                <li class="row">
+                  <span class="row__name">{x.nom}{x.veggie && <span class="veg">végé</span>}</span>
+                  {x.note && <span class="row__note">{x.note}</span>}
+                  <span class="row__dots" aria-hidden="true"></span>
+                  {s.prix && x.prix != null && <span class="num">{fmt(x.prix)}</span>}
+                </li>
+              ))}
+              {s.n === '1' && <li class="row"><span class="row__name">Supplément {supplement.nom}</span><span class="row__dots" aria-hidden="true"></span><span class="num">{fmt(supplement.prix)}</span></li>}
+            </ul>
+          </div>
+        </section>
+      );
+    })}
+
+    <section class="menu-step" aria-labelledby="bols-t">
+      <div class="grid menu-step__grid">
+        <div class="menu-step__side">
+          <span class="label">Tout choisi</span>
+          <h2 id="bols-t" class="display display--l">Les sept bols</h2>
+          <p>Les classiques de la maison, déjà composés.</p>
+        </div>
+        <ul class="bowl-wall">
+          {bols.map((b) => {
+            const p = photo(b.photo);
+            return (
+              <li>
+                <Image src={p.src} alt={p.alt} width={400} height={400} widths={[240, 400]} sizes="(min-width: 60rem) 22vw, 45vw" loading="lazy" decoding="async" />
+                <span class="row__name">{b.nom}{b.veggie && <span class="veg">végé</span>}</span>
+                <span class="num">{fmt(b.prix!)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+
+    <section class="menu-step" aria-labelledby="dess-t">
+      <div class="grid menu-step__grid">
+        <div class="menu-step__side">
+          <span class="label">Après</span>
+          <h2 id="dess-t" class="display display--l">Desserts et potage</h2>
+          <p>Desserts faits maison, préparés à l’atelier en dehors des heures du comptoir.</p>
+          <Image src={photo('29-desserts-assortiment').src} alt={photo('29-desserts-assortiment').alt} width={480} height={360} widths={[320, 480]} sizes="(min-width: 60rem) 20rem, 90vw" loading="lazy" decoding="async" />
+        </div>
+        <ul class="rows">
+          {desserts.map((d) => (<li class="row"><span class="row__name">{d.nom}</span><span class="row__dots" aria-hidden="true"></span><span class="num">{fmt(d.prix!)}</span></li>))}
+          <li class="row"><span class="row__name">{potage.nom}</span><span class="row__dots" aria-hidden="true"></span><span class="num">{fmt(potage.prix)}</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="menu-step" aria-labelledby="boi-t">
+      <div class="grid menu-step__grid">
+        <div class="menu-step__side">
+          <span class="label">33 cl</span>
+          <h2 id="boi-t" class="display display--l">Boissons</h2>
+        </div>
+        <ul class="rows">
+          {boissons.map((d) => (<li class="row"><span class="row__name">{d.nom}</span><span class="row__dots" aria-hidden="true"></span><span class="num">{fmt(d.prix!)}</span></li>))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="menu-step" aria-labelledby="vide-t">
+      <div class="grid menu-step__grid">
+        <div class="menu-step__side">
+          <span class="label">À la maison</span>
+          <h2 id="vide-t" class="display display--l">Sous vide, par 200 g</h2>
+          <p>Boulettes et sauces à emporter, avec un délai sur commande. Elles se conservent au moins 8 jours au réfrigérateur.</p>
+          <Image src={photo('38-boulettes-sous-vide').src} alt={photo('38-boulettes-sous-vide').alt} width={480} height={360} widths={[320, 480]} sizes="(min-width: 60rem) 20rem, 90vw" loading="lazy" decoding="async" />
+        </div>
+        <ul class="rows">
+          {sousVide.map((d) => (<li class="row"><span class="row__name">{d.nom}</span><span class="row__dots" aria-hidden="true"></span><span class="num">{fmt(d.prix!)}</span></li>))}
+          <li class="row"><span class="row__name">Bon cadeau</span><span class="row__dots" aria-hidden="true"></span></li>
+        </ul>
+      </div>
+    </section>
+    <p class="note-box">Suggestions changeantes annoncées sur la page Facebook de la maison. Les prix et la carte sont ceux du site actuel de 6Boulettes, à confirmer avant publication.</p>
+  </div>
+</Base>
