@@ -130,6 +130,7 @@ function compte() {
   };
   const deux = (n: number) => String(n).padStart(2, '0');
   const poser = (c: Element | null, v: string) => { if (c && c.firstChild) c.firstChild.textContent = v; };
+  const lab = (c: Element | null, n: number, mot: string) => { const sm = c?.querySelector('small'); if (sm) sm.textContent = n > 1 ? `${mot}s` : mot; };
   let dernier = '';
   const tick = () => {
     const now = new Date();
@@ -150,6 +151,7 @@ function compte() {
       const j = Math.floor(diff / 86400), h = Math.floor((diff % 86400) / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
       el.classList.toggle('sans-jours', j === 0);
       poser(cases.j, deux(j)); poser(cases.h, deux(h)); poser(cases.m, deux(m)); poser(cases.s, reduit ? '' : deux(s));
+      lab(cases.j, j, 'jour'); lab(cases.h, h, 'heure'); lab(cases.m, m, 'minute'); lab(cases.s, s, 'seconde');
       const unite = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
       const parts = [j && unite(j, 'jour'), h && unite(h, 'heure'), (m || (!j && !h)) && unite(m, 'minute')].filter(Boolean);
       const t = `Prochain service ${prochain}, dans ${parts.join(' ')}. Réserver une table.`;
