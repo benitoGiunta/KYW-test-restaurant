@@ -1,2 +1,3 @@
 - 2026-12-01 : site Squarespace minimal sans photos (dessin de façade + logo + scan de presse) ; la carte est dans des onglets lisibles en texte HTML (.menu-item-title) ; l'adresse de restaurants.json (siège BCE) diffère de celle du site.
 - 2026-12-01 · chez-rouge · portfolio (phase 1) : cahier s'adapte à un restaurant sans photo en retirant fournisseurs, équipe et Commander et en ajoutant un champ `sansPrix` au Sommaire ; rendre `geo` optionnel (JSON-LD et Plan) et remplacer le bleu bille par l'encre du logo dès le scaffold.
+- 2026-12-01 · variante legacy : sloplint --render sur dist/ en file:// ne charge ni CSS ni logo (base absolue) : servir avec serve.mjs et passer --url ; capture.mjs nomme toujours screen-home-desktop.png (une seule comp par dossier --out).
