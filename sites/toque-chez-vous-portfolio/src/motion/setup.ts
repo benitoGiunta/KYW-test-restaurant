@@ -1,8 +1,8 @@
 // Motion « Collage » : tout se colle. Loader (cases qui se collent), rideau latéral, intro du hero, logo-étiquette qui
-// absorbe le nom de la section courante (ScrollTrigger onToggle), dérive idle de la tasse, menu mobile, formulaires de démo.
+// absorbe le nom de la section courante (ScrollTrigger onToggle), menu mobile, formulaires de démo.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, prefersReducedMotion, isMobile } from '../engine';
+import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, prefersReducedMotion } from '../engine';
 
 gsap.registerPlugin(ScrollTrigger);
 const COLLE = 'back.out(1.7)';
@@ -30,7 +30,7 @@ export function setupMotion() {
   });
 
   onPage(({ intro }) => {
-    const cleanups = [heroIntro(intro), logoSection(), derive(), menuMobile(), formulaires()];
+    const cleanups = [heroIntro(intro), logoSection(), menuMobile(), formulaires()];
     return () => cleanups.forEach((c) => c());
   });
 }
@@ -79,17 +79,11 @@ function logoSection() {
   );
   sections.forEach((s, i) => ((s as any)._st = triggers[i]));
   // État initial : la première section active, s'il y en a une (page d'activité ouverte à mi-hauteur).
-  const active = sections.find((s, i) => triggers[i].isActive);
+  // Page courte : un `.page-hero` plus court que la ligne à 45 % ne s'active jamais, on pose son nom d'office.
+  const active = sections.find((s, i) => triggers[i].isActive)
+    ?? sections.find((s) => s.classList.contains('page-hero') && s.getBoundingClientRect().top < window.innerHeight * 0.45);
   if (active) poser(active.dataset.activite || '', active.dataset.couleur || 'postit');
   return () => { triggers.forEach((t) => t.kill()); poser('', 'postit'); };
-}
-
-/** Idle : la tasse du brunch dérive de 4 px (motion seulement, un seul idle sur le site). */
-function derive() {
-  const tasse = document.querySelector<HTMLElement>('[data-derive]');
-  if (!tasse || prefersReducedMotion() || isMobile()) return () => {};
-  const tw = gsap.to(tasse, { y: -4, rotate: 2, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  return () => { tw.kill(); gsap.set(tasse, { clearProps: 'all' }); };
 }
 
 /** Menu mobile : overlay plein écran, focus piégé, fermeture par Escape. */

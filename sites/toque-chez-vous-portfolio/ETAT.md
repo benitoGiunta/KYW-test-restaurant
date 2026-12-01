@@ -1,4 +1,4 @@
-# ETAT — toque-chez-vous · portfolio · construction, phase 1 sur 3
+# ETAT — toque-chez-vous · portfolio · construction, phase 2 sur 3 faite (phase 1 ci-dessous)
 
 ## Fait
 - Gabarit collage copié dans `sites/toque-chez-vous-portfolio/` (sans node_modules, dist, apercu.png), package renommé, `pnpm install` ok.
@@ -21,3 +21,17 @@
 - Agenda = 3 événements réels du dossier (Atelier Future Maman 8/12 à 18h, After Work de Noël 7 au 17/12 sans horaire, menu des fêtes 24, 25, 31/12) : dates 2026 valables à la date du 01/12/2026, à retirer ensuite.
 - La photo « salle » de La Salle sur Demande est `chef-service` (salle en briques, rien ne prouve que ce soit la salle de Spontin) : alt neutre, à confirmer avec le client.
 - `gabarits/UTILISATION.md` non modifié (dossier protégé) : y ajouter « collage | toque-chez-vous ».
+
+## Phase 2 (01/12/2026) — fait
+- Nav : le bouton « Menu » s'affichait en bureau (`.nav__menu` battu par `.nav button`) : corrigé en `.nav .nav__menu` ; 6 liens + CTA mesurés sans débordement à 768, 800, 860, 900, 960 ; aucun débordement horizontal ni erreur console à 320, 360, 390, 768, 961, 1024, 1100, 1201, 1440 sur les 8 pages.
+- Logo-étiquette : sur les pages courtes elle restait vide (toque-box, agenda) ; pose d'office du nom du `.page-hero` ; ajout de `data-activite` sur chef (Le chef), devis (Devis), agenda (Agenda). Vérifié sur les 7 pages (accueil vide en haut, normal). Masquée dans l'en-tête sous 48 rem (case écrasée à « L » à 390).
+- Idle : la tasse n'existe plus, `derive()` supprimée ; un seul idle CSS (stickers du manifeste, `translate` 4 px, désactivé en reduced motion et sans survol). Tabindex retiré des stickers (non interactifs). État `:active` des boutons.
+- Agenda : les lignes de cahier (dégradé) barraient la date en mobile : remplacées par des filets `border` par événement.
+- Reduced motion + mobile 390 : aucun texte caché (h1, h2, cases du hero), scrollWidth 390.
+- Clic réel au centre de chaque lien d'en-tête en 1440 : OK une fois `is-loaded` (le loader couvre l'en-tête avant, normal). Bas de page accueil et devis en 1440 : bandeau KYW et mention maquette visibles.
+- Build OK (`scripts/q.sh tcv-build node scripts/build-site.mjs sites/toque-chez-vous-portfolio`).
+
+## Reste (phase 3 / captures)
+- Shoot et audit complets (agent captures) ; axe sur contrastes texte sur fuchsia et lilas ; recadrages `object-position` des photos portrait en 4:3 (galerie, damier) à juger sur planche ; `agenda__jour` avec « 24, 25, 31 déc » à voir.
+- `RAPPORT.md`, sloplint, `gabarits/UTILISATION.md` (collage | toque-chez-vous) par la session mère.
+- Défaut de gabarit à reporter (protégé) : `.nav__menu` et page-hero court (voir data/usage/test-3/lecons-proposees/toque-chez-vous.md).
