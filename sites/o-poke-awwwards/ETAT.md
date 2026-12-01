@@ -30,3 +30,6 @@
 
 ## Révision 1
 Fait : T-1, A-1, A-2, A-3, C-1 (voir REVISION-1.md). Reste : F3 non traités. Piège : is-loaded absent sur pages en navigation directe, attendre 6 s.
+
+## Revue 2 (relecteur-site)
+Verdict PUBLIABLE, 0 F0/F1/F2, 6 F3 restants (P-1, I-1, U-1, T-2, H-1, L-1) listés dans REVUE-2.md. QA-revue2.md absent : captures faites par le relecteur (.shots/r2/).
