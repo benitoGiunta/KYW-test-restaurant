@@ -1,4 +1,4 @@
-# ETAT · La Chine (Namur) · variante legacy · construction-2 (phase 2 sur 3)
+# ETAT · La Chine (Namur) · variante legacy · construction-3 (phase 3 sur 3, QA faite)
 
 ## Fait (phase 2)
 - Interactions : menu mobile Popover (bouton « Menu », croix, fermeture au clic sur un lien et au passage en bureau), nav avec section courante (IntersectionObserver), jour courant dans les horaires (Europe/Brussels), un reveal (script, blocs sans lien, hors reduced motion), hero qui se pose (transform), recherche de plat par nom ou numéro sur /carte/ (statut `role="status"`, état vide, bouton Effacer, Échap), rail collant des catégories avec suivi.
@@ -21,3 +21,7 @@
 ## Hypothèses
 - Pas de barre de réservation collante en plus : « Réserver » est déjà dans la nav collante, y compris au téléphone.
 - Pas de retrait de la nav au scroll (calme, et le rail collant dépend de `--nav-h`).
+
+## Phase 3 (QA)
+- Corrigé : cibles 24 px au pointeur fin, Noto Serif SC limité à 4 caractères. Build passe, RAPPORT.md écrit.
+- Reste : sloplint complet et finish review non refaits (mode test) ; polices Google non auto-hébergées.
