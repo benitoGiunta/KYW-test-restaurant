@@ -1,5 +1,5 @@
-// Drivers du concept « Cahier » : menu mobile, menu du jour tracé + tampon, photos qui se posent, timbres qui
-// s'empilent, carte postale qui se retourne, fiches d'équipe, lignes du sommaire. Tout tourne dans onPage()
+// Drivers du concept « Cahier » : menu mobile, menu du jour tracé + tampon, photos qui se posent, carte postale qui se retourne,
+// lignes du sommaire, marque-page de lecture. Tout tourne dans onPage()
 // (contexte gsap du moteur, reverti à chaque changement de page) et respecte reduced motion.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -12,13 +12,12 @@ const once = (trigger: Element, start = 'top 85%') => ({ trigger, start, once: t
 
 export function initCahier() {
   onPage(menuMobile);
+  onPage(marquePage);
   onPage(couverture);
   onPage(menuDuJour);
   onPage(tampons);
   onPage(poses);
-  onPage(timbres);
   onPage(postale);
-  onPage(fiches);
   onPage(sommaire);
 }
 
@@ -34,10 +33,28 @@ function menuMobile() {
     document.documentElement.classList.toggle('lenis-stopped', open);
   };
   const toggle = () => set(b.getAttribute('aria-expanded') !== 'true');
-  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') set(false); };
+  const ouvert = () => b.getAttribute('aria-expanded') === 'true';
+  // Escape ferme et rend le focus au bouton ; un clic sur une cellule du menu ou un élargissement de fenêtre le ferme aussi.
+  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && ouvert()) { set(false); b.focus(); } };
+  const lien = (e: Event) => { if ((e.target as HTMLElement).closest('a')) set(false); };
+  const large = matchMedia('(min-width: 901px)');
+  const resize = () => { if (large.matches && ouvert()) set(false); };
   b.addEventListener('click', toggle);
+  m.addEventListener('click', lien);
+  large.addEventListener('change', resize);
   document.addEventListener('keydown', esc);
-  return () => { b.removeEventListener('click', toggle); document.removeEventListener('keydown', esc); set(false); };
+  return () => { b.removeEventListener('click', toggle); m.removeEventListener('click', lien); large.removeEventListener('change', resize); document.removeEventListener('keydown', esc); set(false); };
+}
+
+/* Marque-page : un filet bille sous l'en-tête suit la lecture de la page (--lu, 0 → 1). Pas de mouvement en reduced motion. */
+function marquePage() {
+  const h = document.querySelector<HTMLElement>('[data-header]');
+  if (!h || prefersReducedMotion()) return;
+  const st = ScrollTrigger.create({
+    trigger: document.body, start: 'top top', end: 'bottom bottom',
+    onUpdate: (self) => h.style.setProperty('--lu', self.progress.toFixed(3)),
+  });
+  return () => { st.kill(); h.style.removeProperty('--lu'); };
 }
 
 /* Couverture : l'étiquette se colle (scale 1.05 → 1) et la photo se pose, avec l'intro de la page. */
@@ -58,12 +75,15 @@ function menuDuJour() {
     if (prefersReducedMotion()) { if (tampon) gsap.set(tampon, { autoAlpha: 1 }); return; }
     const tl = gsap.timeline({ scrollTrigger: once(bloc, 'top 75%') });
     svgs.forEach((svg) => {
+      const ligne = svg.closest<HTMLElement>('.jour__ligne');
+      const t0 = tl.duration();
+      if (ligne) tl.fromTo(ligne, { '--filet': 0 }, { '--filet': 1, duration: 0.6, ease: 'power2.out' }, t0);
       const paths = q<SVGPathElement & HTMLElement>('path', svg);
       const longueurs = paths.map((p) => p.getTotalLength());
       const total = longueurs.reduce((a, b) => a + b, 0) || 1;
       // Positions absolues : le remplissage (0,2 s) chevauche les glyphes suivants au lieu d'allonger la ligne
       // (avant : 77 glyphes × 0,2 s = 15 s d'écriture, revue 1 F3).
-      let t = tl.duration();
+      let t = t0;
       paths.forEach((p, i) => {
         const L = longueurs[i];
         const d = Math.max(0.02, (L / total) * 1.1);
@@ -73,7 +93,11 @@ function menuDuJour() {
       });
       tl.to({}, { duration: 0.15 }, t);
     });
-    if (tampon) tl.add(claque(tampon), '+=0.05');
+    if (tampon) {
+      tl.add(claque(tampon), '+=0.05');
+      // la feuille encaisse le coup de tampon
+      tl.to(bloc, { y: 3, duration: 0.06, ease: 'power1.out' }, '>-0.08').to(bloc, { y: 0, duration: 0.3, ease: 'elastic.out(1, 0.5)', clearProps: 'transform' });
+    }
   });
 }
 
@@ -118,46 +142,12 @@ function poses() {
   });
 }
 
-/* Timbres : s'empilent (y + rotation) en stagger dans chaque mur ; puis le CSS reprend la main pour le survol. */
-function timbres() {
-  const murs = q('[data-mur]');
-  if (!murs.length || prefersReducedMotion()) return;
-  murs.forEach((mur) => {
-    const ts = q('[data-timbre]', mur);
-    ts.forEach((t, i) => {
-      const rot = rotDe(t);
-      gsap.fromTo(t, { autoAlpha: 0, y: 56, rotate: rot + (i % 2 ? 6 : -6), scale: 1.06 }, {
-        autoAlpha: 1, y: 0, rotate: rot, scale: 1, duration: 0.8, ease: ease.out, delay: i * 0.09,
-        scrollTrigger: once(mur, 'top 80%'),
-        onComplete: () => gsap.set(t, { clearProps: 'transform,opacity' }),
-      });
-    });
-  });
-}
-
 /* Carte postale du chef : se retourne (rotateY 90 → 0). */
 function postale() {
   const cartes = q('[data-postale]');
   if (!cartes.length) return;
   if (prefersReducedMotion()) { gsap.set(cartes, { autoAlpha: 1 }); return; }
   cartes.forEach((c) => gsap.fromTo(c, { autoAlpha: 0, rotateY: 90, transformOrigin: 'left center' }, { autoAlpha: 1, rotateY: 0, duration: 1, ease: ease.out, scrollTrigger: once(c, 'top 80%') }));
-}
-
-/* Fiches d'équipe : posées en stagger avec rotation vers l'angle final. */
-function fiches() {
-  const grilles = q('[data-equipe]');
-  if (!grilles.length) return;
-  grilles.forEach((g) => {
-    const cartes = q('[data-fiche]', g);
-    if (prefersReducedMotion()) { gsap.set(cartes, { autoAlpha: 1 }); return; }
-    cartes.forEach((c, i) => {
-      const rot = rotDe(c);
-      gsap.fromTo(c, { autoAlpha: 0, y: 40, rotate: 0 }, {
-        autoAlpha: 1, y: 0, rotate: rot, duration: 0.7, ease: ease.out, delay: i * 0.1, scrollTrigger: once(g, 'top 80%'),
-        onComplete: () => gsap.set(c, { clearProps: 'transform,opacity' }),
-      });
-    });
-  });
 }
 
 /* Lignes du sommaire : fondu-montée 6 px, stagger 0,05. */

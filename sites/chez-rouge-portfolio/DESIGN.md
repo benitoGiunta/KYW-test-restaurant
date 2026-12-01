@@ -36,3 +36,14 @@ UTILISATION.md à faire par la session mère (cahier → chez-rouge).
 2. Données exactes (14 plats et prix, horaires, adresse, presse citée).
 3. Identité rouge reprise du logo.
 Limites : aucune photo de salle ni de plat, pas de GPS, pas d'avis clients, descriptions de plats absentes.
+
+## Motion et interactions (phase 2)
+
+- **Signature, « le menu du moment »** : les trois lignes Caveat se tracent glyphe par glyphe (stroke-dashoffset), le filet pointillé de chaque ligne se tire de gauche à droite en même temps, puis le tampon du prochain midi de service claque (scale 1,4 → 1, rotation -14° → -6°) et la feuille encaisse le coup (3 px, retour élastique). Déclenché une seule fois à 75 % de la hauteur. Date calculée au chargement (mar-sam, fin de service à 14 h), jamais en dur.
+- **Loader et transition** : étiquette « Chez Rouge » qui se colle, compteur de pages `p. n`, sortie par rideau kraft ; changement de page par panneau kraft (gabarit).
+- **Marque-page** : filet bille de 3 px sous l'en-tête, relié à la progression de lecture (`--lu`). Absent en reduced motion.
+- **Photos** : dessin de façade, logo et scan Le Vif se posent (rotation vers l'angle final) ; au survol (pointeur fin seulement) elles se redressent et se soulèvent de 3 px. Ratio réel des images respecté (plus de recadrage 4/3).
+- **États** : focus visible bille, `aria-current` sur l'en-tête, appui des boutons, validation du formulaire (`:user-invalid` en rouge, `:user-valid` en bille), message d'état `role="status"` après l'envoi de démonstration, menu mobile fermé par Escape (focus rendu au bouton), par clic sur un lien et par élargissement de la fenêtre.
+- **Mobile** : cibles de 44 px au doigt (`pointer: coarse`), tampon qui passe à la ligne sous 480 px, lignes manuscrites non rognées.
+- **Reduced motion** : aucun tracé ni claquement, tampon et carte postale posés d'emblée, polaroids droits, transitions coupées, pas de marque-page.
+- Nettoyage : CSS et drivers des timbres, fiches d'équipe, formules et cellule « Commander » (sans matière pour ce restaurant) supprimés.
