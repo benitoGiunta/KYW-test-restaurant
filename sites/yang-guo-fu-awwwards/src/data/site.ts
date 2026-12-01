@@ -1,5 +1,5 @@
 // Contenu de Yang Guo Fu. Source : data/restaurants/yang-guo-fu/{donnees.json,dossier.md} (recherche du 01/12/2026).
-// Hypothèses : (1) horaires du site actuel, dimanche non communiqué, donc affiché « à confirmer » ;
+// Hypothèses : (1) horaires du site actuel, dimanche non communiqué, donc affiché « nous appeler » ;
 // (2) aucun prix hors bol au poids : les bouillons et sauces n'affichent aucun prix ;
 // (3) aucune réservation de table connue : l'action principale est d'appeler ; la commande en ligne est le lien du client ;
 // (4) histoire, fondateurs, équipe, avis : inconnus, rien d'inventé ; la page « Le malatang » parle du plat, pas de la maison ;
