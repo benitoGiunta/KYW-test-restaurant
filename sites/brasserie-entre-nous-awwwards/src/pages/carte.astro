@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { carte, accompagnements } from '../data/site';
+import { t, euro } from '../lib/typo';
+const notes: Record<string, string> = {
+  'le-coin-du-boucher': `Les viandes se servent avec ${accompagnements.slice(0, -1).join(', ')} ou ${accompagnements.at(-1)}.`,
+};
+---
+<Base title="La carte" description="La carte de la Brasserie Entre Nous à Namur : entrées, salades, plats de brasserie, coin du boucher, poissons et pâtes, avec les prix.">
+  <section class="entete wrap grid" aria-labelledby="titre-carte">
+    <h1 id="titre-carte" class="display display--mega entete__titre">La carte</h1>
+    <p class="entete__intro">Six chapitres, de l’entrée aux pâtes. Prix en euros, relevés sur la carte actuelle du restaurant.</p>
+  </section>
+  <nav class="cats" aria-label="Chapitres de la carte">
+    {carte.map((c) => <a href={`#${c.id}`}>{c.categorie}</a>)}
+  </nav>
+  <div class="wrap">
+    {carte.map((c) => (
+      <section class="cat grid" id={c.id} aria-labelledby={`h-${c.id}`}>
+        <header class="cat__tete">
+          <h2 id={`h-${c.id}`} class="display display--l">{c.categorie.replace(/^L(es|e|a) /, '')}</h2>
+          {notes[c.id] && <p>{notes[c.id]}</p>}
+        </header>
+        <ul class="plats">
+          {c.plats.map((p) => (
+            <li class="plat">
+              <h3>{t(p.nom)}{p.portion && <span class="plat__poids">{p.portion}</span>}{p.poids && <span class="plat__poids">{p.poids}</span>}</h3>
+              <span class="plat__prix">{p.prix ? euro(p.prix) : <small>prix à confirmer</small>}</span>
+              {(p.description || p.aConfirmer) && <p class="plat__desc">{t(p.description || '')}{p.aConfirmer && p.prix ? ' Prix à confirmer.' : ''}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
