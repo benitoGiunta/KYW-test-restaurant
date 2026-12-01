@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { restaurant, gestes, bouillons, minimumEuros } from '../data/site';
+import { u } from '../lib/url';
+const photoGeste = ['crevettes', 'clair', 'os', 'pimente'] as const;
+const euro = (n: number) => n.toFixed(2).replace('.', ',') + ' €';
+---
+<Base description="Malatang à composer au poids, Rue Saint-Jacques 30 à Namur : un bol, une pince, quatre bouillons dont deux vegan, six sauces. 3,49 € les 100 g.">
+  <section class="hero">
+    <div class="wrap hero__haut">
+      <p class="hero__kicker"><span class="han" lang="zh">麻辣烫</span> Malatang à composer au poids</p>
+      <p class="hero__lieu">{restaurant.adresse.rue}, Namur</p>
+    </div>
+    <h1 class="display hero__titre" data-intro>Yang Guo Fu</h1>
+    <div class="wrap g hero__bas">
+      <div class="hero__texte">
+        <p class="hero__lead">Un bol, une pince. Vous choisissez, on pèse, le bouillon cuit le tout.</p>
+        <div class="hero__actions">
+          <a class="btn" href={restaurant.telHref}>Appeler</a>
+          <a class="btn btn--ligne" href={u('/carte/')}>Voir la carte</a>
+        </div>
+      </div>
+      <Photo k="hero" class="hero__photo" eager ratio="16 / 9" sizes="(min-width: 900px) 62vw, 100vw" width={1920} />
+    </div>
+  </section>
+
+  <section class="enonce">
+    <div class="wrap g">
+      <h2 class="display enonce__titre" data-split="lines">Un bol.<br />Une pince.<br />Vos choix.</h2>
+      <div class="enonce__texte">
+        <p>Le malatang (<span class="han" lang="zh">麻辣烫</span>) est un plat de rue chinois, né au Sichuan. On y choisit soi-même ses ingrédients, qui cuisent ensuite dans un bouillon épicé et parfumé.</p>
+        <p><a class="lien" href={u('/a-propos/')}>Comprendre le malatang</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="gestes" id="gestes">
+    <div class="wrap g">
+      <div class="gestes__tete">
+        <h2 class="display gestes__titre">Le bol en quatre gestes</h2>
+      </div>
+      <ol class="gestes__liste">
+        {gestes.map((g, i) => (
+          <li class="geste">
+            <p class="geste__n" aria-hidden="true">{g.n}</p>
+            <div class="geste__corps">
+              <h3 class="display geste__verbe">{g.verbe}</h3>
+              <p class="geste__titre">{g.titre}</p>
+              <p class="geste__texte">{g.texte}</p>
+            </div>
+            <Photo k={photoGeste[i]} class="geste__photo" ratio="4 / 3" sizes="(min-width: 900px) 34vw, 90vw" width={1200} />
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="mur">
+    <div class="wrap">
+      <div class="mur__tete">
+        <h2 class="display mur__titre">Quatre bouillons</h2>
+        <a class="lien" href={u('/carte/')}>Toute la carte</a>
+      </div>
+      <ul class="mur__grille">
+        {bouillons.map((b) => (
+          <li class="tuile">
+            <Photo k={b.photo} class="tuile__photo" ratio="1 / 1" sizes="(min-width: 900px) 25vw, 70vw" width={800} />
+            <h3 class="tuile__nom">{b.nom}</h3>
+            <p class="tuile__han han" lang="zh">{b.han}</p>
+            <p class="tuile__note">{b.note}{b.vegan ? ' ' : ''}{b.vegan && <strong class="vegan">Vegan</strong>}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="poids">
+    <div class="wrap g">
+      <p class="poids__chiffre display"><span class="tab">3,49</span><small>€ les 100 g</small></p>
+      <div class="poids__texte">
+        <p class="poids__lead">À partir de 400 g, soit {euro(minimumEuros)} le bol.</p>
+        <p>Paiement par {restaurant.paiement.toLowerCase()}. Wifi à disposition.</p>
+        <a class="btn btn--sombre" href={restaurant.commandeUrl} rel="noopener">Commande en ligne</a>
+      </div>
+    </div>
+  </section>
+</Base>
