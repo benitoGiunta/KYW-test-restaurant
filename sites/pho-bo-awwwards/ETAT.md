@@ -1,0 +1,4 @@
+# ETAT : Phở Bo awwwards, phase 1
+Fait : DESIGN.md (brief, 3 concepts, Concept Card, système, checklist 1 à 18), scaffold (engine copié de yummy-ramen-awwwards), tokens/site.css, polices, données (site.ts, carte.json), 5 pages (/, /carte/, /a-propos/, /reservation/, 404), favicon, OG, build OK, mesures hero.
+Reste : phase 2 (moment signature : lettres qui commandent la photo du bol, reveals, curseur, transition volet rouge affinée), phase 3 (QA navigateur, axe, jury, mobile réel, checklist 19 et plus). Voir aussi : ligne de fourchette « Spécialités maison » (RAPPORT.md), images lazy des familles T et E à contrôler, 1280×720 : CTA à 32 px sous la flottaison.
+Décisions : pas de loader, pas de GL, pas de burger (3 liens), page /reservation/ titrée « Commander » (à emporter), engine/astro.ts repris tel quel, setup.ts réduit au volet de transition.
