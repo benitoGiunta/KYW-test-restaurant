@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import carte from '../data/carte.json';
+import { eur } from '../data/site';
+const entete: Record<string, string> = {
+  pizzas: 'Deux diamètres : 33 cm, ou maxi 50 cm à partager.',
+  pates: 'Dont trois pâtes fraîches farcies, en bas de liste.',
+  pains: 'Six pièces.',
+  salades: '',
+  viande: '',
+  desserts: '',
+  boissons: 'Vin 75 cl.',
+};
+const photoApres: Record<string, 'tagliere' | 'carpaccio' | 'plat'> = { pizzas: 'tagliere', salades: 'carpaccio', viande: 'plat' };
+---
+<Base title="La carte" description="La carte de Pizzeria Roma à Namur : 45 pizzas en 33 et 50 cm, pâtes, salades, ossobuco et desserts, avec tous les prix.">
+  <section class="page-tete wrap">
+    <h1 class="display display--xl">La carte</h1>
+    <p class="page-tete__lede">Prix en euros, pizzas en 33 cm et en maxi 50 cm. Les plats sont ceux de la carte actuelle du restaurant.</p>
+    <nav class="carte-nav" aria-label="Rubriques de la carte">
+      {carte.map((c) => <a class="chip" href={`#${c.slug}`}>{c.titre}</a>)}
+    </nav>
+  </section>
+
+  {carte.map((c) => (
+    <section class="rubrique wrap" id={c.slug} aria-labelledby={`h-${c.slug}`}>
+      <div class="rubrique__tete">
+        <h2 id={`h-${c.slug}`} class="display display--l">{c.titre}</h2>
+        {entete[c.slug] && <p>{entete[c.slug]}</p>}
+      </div>
+      {c.slug === 'pizzas' && <div class="index-tete" aria-hidden="true"><span>Pizza</span><span class="index__col"><i class="rond rond--33"></i>33 cm</span><span class="index__col"><i class="rond rond--50"></i>50 cm</span></div>}
+      <ul class={c.slug === 'pizzas' ? 'index' : 'index index--simple'}>
+        {c.plats.map((p) => (
+          <li class="index__ligne">
+            <span class="index__nom">{p.nom}{p.nouveau && <span class="badge">Nouveau</span>}</span>
+            <span class="index__desc">{p.description}</span>
+            {'p33' in p ? (
+              <>
+                <span class="index__prix"><span class="sr-only">33 cm : </span>{eur(p.p33 as number)}</span>
+                <span class="index__prix"><span class="sr-only">maxi 50 cm : </span>{'p50' in p ? eur(p.p50 as number) : '·'}{!('p50' in p) && <span class="sr-only"> non proposé en maxi</span>}</span>
+              </>
+            ) : (
+              <span class="index__prix index__prix--seul">{eur(p.prix as number)}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {photoApres[c.slug] && <Photo cle={photoApres[c.slug]} widths={[480, 800, 1140]} sizes="(min-width: 900px) 50vw, 100vw" classe="rubrique__photo" />}
+    </section>
+  ))}
+  <p class="wrap carte-note">Carte reprise du site actuel du restaurant. Allergènes : à demander au restaurant.</p>
+</Base>

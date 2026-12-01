@@ -1,0 +1,29 @@
+---
+// Le cadran de tournée : le n° 23 au centre, un anneau de 12 quartiers (dès 2 plats), un anneau de 4 (dès 3 plats).
+// Schéma des seuils de livraison, pas un plan : la place des points est schématique. Décoratif (aria-hidden), les noms sont dans les listes.
+import Photo from './Photo.astro';
+interface Props { photo?: boolean; classe?: string }
+const { photo = true, classe = '' } = Astro.props;
+const C = 300;
+const pt = (r: number, deg: number) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return { x: +(C + r * Math.cos(a)).toFixed(2), y: +(C + r * Math.sin(a)).toFixed(2) };
+};
+const interieur = Array.from({ length: 12 }, (_, i) => pt(196, i * 30 + 15));
+const exterieur = Array.from({ length: 4 }, (_, i) => pt(268, i * 90 + 45));
+const graduations = Array.from({ length: 96 }, (_, i) => ({ a: pt(i % 8 === 0 ? 278 : 286, i * 3.75), b: pt(292, i * 3.75), fort: i % 8 === 0 }));
+const camion = pt(196, 255);
+---
+<div class={`cadran ${classe}`} aria-hidden="true">
+  <svg viewBox="0 0 600 600" focusable="false">
+    {graduations.map((g) => <line x1={g.a.x} y1={g.a.y} x2={g.b.x} y2={g.b.y} class={g.fort ? 'cadran__grad cadran__grad--fort' : 'cadran__grad'} />)}
+    <circle cx={C} cy={C} r="268" class="cadran__anneau cadran__anneau--3" />
+    <circle cx={C} cy={C} r="196" class="cadran__anneau cadran__anneau--2" />
+    <circle cx={C} cy={C} r="124" class="cadran__anneau cadran__anneau--0" />
+    <g class="cadran__points cadran__points--2">{interieur.map((p) => <circle cx={p.x} cy={p.y} r="7" />)}</g>
+    <g class="cadran__points cadran__points--3">{exterieur.map((p) => <circle cx={p.x} cy={p.y} r="7" />)}</g>
+    <g class="cadran__orbite"><circle cx={camion.x} cy={camion.y} r="15" class="cadran__camion" /></g>
+  </svg>
+  {photo && <div class="cadran__centre"><Photo cle="pizza" widths={[320, 480, 640]} sizes="(min-width: 900px) 20vw, 40vw" prioritaire decorative classe="cadran__img" /></div>}
+  <span class="cadran__numero">23</span>
+</div>
