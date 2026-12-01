@@ -1,4 +1,4 @@
-# ETAT : brasserie-entre-nous · portfolio · phase 2 sur 3 faite (reste la phase 3)
+# ETAT : brasserie-entre-nous · portfolio · phase 3 sur 3 faite (QA terminée)
 
 ## Fait
 - Gabarit guinguette copié, renommé ; DESIGN.md (matrice, décisions) ; contenu `src/data/site.ts` + `src/data/carte.ts` (carte réelle, 46 lignes).
@@ -23,3 +23,7 @@
 - Photos : une seule photo cliente, d'illustration (hero-stock), recadrée ; 10 photos libres Picsum, toutes `placeholder: true`, légendes neutres.
 - `gabarits/` non modifié ; `gabarits/UTILISATION.md` à compléter par la session mère (guinguette : brasserie-entre-nous).
 - Non lancé : shoot, audit, sloplint (hors phase 1).
+
+## Phase 3 faite (01/12/2026)
+- QA : nav mobile ne déborde plus, parasol du CTA hors du titre ; RAPPORT.md écrit ; build OK.
+- Reste : contraste du pied KYW sur la 404 (paquet), pages secondaires non capturées.
