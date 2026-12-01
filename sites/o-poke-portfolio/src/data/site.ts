@@ -102,14 +102,14 @@ export const guinguette = {
   ] as Objet[],
   /** La table : huit pièces de la carte réelle, à attraper. */
   pieces: [
-    { id: 'bol', legende: 'Poké bowl petit', detail: 'Le petit bol', prix: '15,90 €', x: 4, y: 8, r: -7 },
-    { id: 'bol', legende: 'Poké bowl grand', detail: 'Le grand bol', prix: '19,90 €', x: 24, y: 4, r: 5 },
-    { id: 'bento', legende: 'Bento', detail: 'La boîte', prix: '20,90 €', x: 44, y: 6, r: -4 },
-    { id: 'gyoza', legende: 'Gyoza', detail: 'Légumes, poulet ou porc, 6 pièces', prix: '6,50 €', x: 64, y: 3, r: 7 },
-    { id: 'takoyaki', legende: 'Takoyaki', detail: '5 pièces', prix: '6,90 €', x: 4, y: 48, r: 6 },
-    { id: 'crevette', legende: 'Tempura crevette', detail: '5 pièces', prix: '6,90 €', x: 26, y: 54, r: -8 },
-    { id: 'baguettes', legende: 'Brochettes de poulet', detail: '3 pièces', prix: '6,90 €', x: 46, y: 50, r: 4 },
-    { id: 'bouteille', legende: 'Onze sauces', detail: 'Du tériyaki au chilli', prix: '0,80 €', x: 66, y: 52, r: -6 },
+    { id: 'bol', legende: 'Poké bowl petit', detail: 'Le petit bol', prix: '15,90 €', x: 6, y: 4, r: -7 },
+    { id: 'bol', legende: 'Poké bowl grand', detail: 'Le grand bol', prix: '19,90 €', x: 28, y: 1, r: 5 },
+    { id: 'bento', legende: 'Bento', detail: 'La boîte', prix: '20,90 €', x: 50, y: 5, r: -4 },
+    { id: 'gyoza', legende: 'Gyoza', detail: 'Légumes, poulet ou porc, 6 pièces', prix: '6,50 €', x: 72, y: 2, r: 7 },
+    { id: 'takoyaki', legende: 'Takoyaki', detail: '5 pièces', prix: '6,90 €', x: 6, y: 62, r: 6 },
+    { id: 'crevette', legende: 'Tempura crevette', detail: '5 pièces', prix: '6,90 €', x: 28, y: 66, r: -8 },
+    { id: 'baguettes', legende: 'Brochettes de poulet', detail: '3 pièces', prix: '6,90 €', x: 50, y: 61, r: 4 },
+    { id: 'bouteille', legende: 'Onze sauces', detail: 'Du tériyaki au chilli', prix: '0,80 €', x: 72, y: 64, r: -6 },
   ] as Piece[],
   pictos: [
     { categorie: 'Poké bowl', picto: 'bol' },
