@@ -25,3 +25,8 @@
 ## Phase 3 (QA)
 - Corrigé : cibles 24 px au pointeur fin, Noto Serif SC limité à 4 caractères. Build passe, RAPPORT.md écrit.
 - Reste : sloplint complet et finish review non refaits (mode test) ; polices Google non auto-hébergées.
+
+## Revue 1 (relecteur-site, 01/12/2026)
+- Fait : REVUE-1.md écrit, verdict A_CORRIGER (F0 0, F1 1, F2 5, F3 6). Serveur de revue (port 4871) arrêté.
+- Reste : correction des F1/F2 listés dans REVUE-1.md ; revue 2 à lancer ensuite.
+- Pièges : fonts Google non chargées dans le bac à sable (repli Times sur toutes les captures) ; recherche par numéro non vérifiée.
