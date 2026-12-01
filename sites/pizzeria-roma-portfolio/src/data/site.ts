@@ -72,7 +72,7 @@ export const site: Restaurant = {
   histoire: [
     'La Pizzeria Roma est née début 2003, au centre de Namur. Elle a commencé par la livraison et la vente à emporter ; la salle est venue ensuite, à la demande des clients, avant une pause pendant la crise du Covid.',
     'Le nom est un hommage à Rome, la Ville éternelle, et le logo porte le Colisée. La maison est présente dans le namurois depuis plus de vingt ans, dans un quartier complètement rénové.',
-    "Margherita, Napoli, Prosciutto : les pizzas se disent en noms simples, en 33 cm ou en maxi 50 cm. L'art des pizzaïolos napolitains est inscrit à l'UNESCO depuis 2017, et la maison s'en réclame avec modestie : un juste équilibre entre professionnalisme et prix compétitifs.",
+    "Les pizzas se commandent en 33 cm ou en maxi 50 cm. L'art des pizzaïolos napolitains est inscrit à l'UNESCO depuis 2017 ; la maison vise un juste équilibre entre professionnalisme et prix compétitifs.",
     'À côté des pizzas, la carte propose des pâtes fraîches farcies, des salades, un ossobuco de veau braisé au vin blanc et des desserts à 5 €. Deux nouveautés ont rejoint la carte : la Mortadella à la burrata et au pesto de pistache, et la Salsiccia.',
   ],
   equipe: [], // fondateurs, chef, équipe : inconnus au dossier, aucune section équipe
@@ -103,8 +103,9 @@ export function photoDe(src: string): Photo {
 export const adresseLigne = (r: Restaurant = site) => `${r.adresse.rue} ${r.adresse.numero}, ${r.adresse.cp} ${r.adresse.commune}`;
 
 /** Horaires lisibles : '11:30 à 14:00, 18:00 à 22:00' ou la note. */
+const hfr = (t: string) => { const [h, m] = t.split(':'); return m === '00' ? `${+h}\u00A0h` : `${+h}\u00A0h\u00A0${m}`; };
 export const horaireTexte = (h: Horaire) =>
-  h.creneaux.length ? h.creneaux.map((c) => `${c.ouverture} à ${c.fermeture}`).join(', ') : h.note || 'fermé';
+  h.creneaux.length ? h.creneaux.map((c) => `${hfr(c.ouverture)}\u00A0à\u00A0${hfr(c.fermeture)}`).join(', ') : h.note || 'fermé';
 
 /** Téléphone pour href="tel:" (sans espaces). */
 export const telHref = (r: Restaurant = site) => `tel:${r.telephone.replace(/\s+/g, '')}`;
@@ -176,9 +177,9 @@ export const roma = {
   nouveautes: ['Mortadella', 'Salsiccia'],
   /** Manifeste : les quatre valeurs du site actuel. */
   manifeste: {
-    titre: ['Du frais, du maison', 'et livré chez vous'],
+    titre: ['Du frais, du fait maison', 'et livré chez vous'],
     motItalique: 'chez vous',
-    texte: 'Produits frais et de qualité, préparation maison, livraison à domicile gratuite dès deux plats : la Pizzeria Roma fait ça depuis plus de vingt ans.',
+    texte: 'Pizzas, pâtes fraîches farcies, salades et desserts : sur place, à emporter ou livrés chez vous.',
   },
   finale: 'Buon appetito !',
 };
