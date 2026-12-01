@@ -35,4 +35,21 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       ))}
     </div>
   </section>
+<script is:inline>
+  (function () {
+    var links = document.querySelectorAll('.jump a'), cats = document.querySelectorAll('.cat');
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var by = {}; links.forEach(function (a) { by[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) { a.removeAttribute('aria-current'); });
+        var a = by[en.target.id]; if (!a) return;
+        a.setAttribute('aria-current', 'true');
+        var ul = a.closest('ul'); if (ul && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = Math.max(0, a.offsetLeft - 24);
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    cats.forEach(function (c) { io.observe(c); });
+  })();
+</script>
 </Base>

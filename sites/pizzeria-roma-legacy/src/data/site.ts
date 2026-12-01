@@ -27,7 +27,7 @@ export const livraison = {
   trois: ['Naninne', 'Dave', 'Wépion Loyers', 'Émines'],
 };
 export const nav = [
-  { href: 'menu/', label: 'Menu', page: 'menu' },
+  { href: 'menu/', label: 'La carte', page: 'menu' },
   { href: 'pizzeria-roma/', label: 'Pizzeria Roma', page: 'histoire' },
   { href: 'sur-place/', label: 'Sur place', page: 'sur-place' },
   { href: 'livraison/', label: 'Livraison', page: 'livraison' },

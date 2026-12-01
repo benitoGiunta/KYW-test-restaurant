@@ -11,7 +11,9 @@
 - **Signature** · la Capricciosa photographiée de près, à côté d'un titre qui donne les deux façons de passer : réserver ou commander au 081 73 49 38
 - **Sections** · Hero · Rows (quatre slogans du client) · photo pleine largeur sans titre (comptoir) · Table en livre de caisse (nouveautés, prix d'appel) · Index (sur place, à emporter, livraison) · bande pigment (réservation) · pied (heures, adresse)
 - **Material** · real : tout `donnees.json`, 8 photos du client sur 11 · absent : avis, équipe, chiffres, presse · écartées : carpaccio (verre gravé d'une autre enseigne), logo (blanc sur noir), mosaïque (qualité 2)
-- **Comp** · 2 comps du premier écran (poids gauche ou droite), c1 choisie
+- **Comp** · 2 built, no key · c1 chosen · reproduced (checked at 1280x800)
+- **Hero review** · self (pas de sous-agent disponible) : ship · 1 finding (REFLEX 44c, texte à 268 px de la photo) · 1 resolved
+- **Nav** · masthead ; menu mobile en Popover (`<nav popover>` + bouton `popovertarget`), « La carte » remplace « Menu » pour ne pas doubler le bouton (même route)
 - **Sweep** · phase 3
 
 ## Approche
@@ -35,5 +37,20 @@ Source : `src/styles/tokens.css` (scaffold Vellum). Papier `oklch(94% 0.024 82)`
 - [x] 3. stamp et critique en tête de `src/styles/page.css` · preuve : page.css:1-9
 - [x] 4. sloplint `src` : 0 FAIL · preuve : `.logs/sloplint.log`
 - [x] 5. noindex, mention KYW et pied sur les 8 pages · preuve : grep de `dist/pizzeria-roma/legacy/**/index.html` et 404.html
-- [ ] 6. sloplint `--render`, captures et audit navigateur : phases 2 et 3
-- [ ] 7. états complets des contrôles, thème immobile (aucune animation) : phase 2
+- [x] 6. sloplint `--render --stage hero` : 0 FAIL, 0 REFLEX (11 WARN 49 = faux positifs : `.btn` porte `white-space: nowrap`, page.css) · preuve : `.logs/pr-l2-sloplint.log` ; audit navigateur complet : phase 3 (agent captures)
+- [x] 7. thème immobile : aucune animation ni `@keyframes`, hover et focus par `transition` de couleur seulement · preuve : page.css (grep `animation` : 0)
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : grep 0 dans `src/styles/`
+- [x] 6b. `:focus-visible` partout, instantané, 3:1 : global base.css:6, champs en ring inset page.css (`.field ... :focus-visible`), lignes de `.index--links` par `li:has(a:focus-visible)`
+- [x] 7b. Fallback reduced motion sur chaque transition (base.css:22) ; tout le contenu est visible sans script (le script ne pose que `aria-current`, l'état des champs et le surlignage de la rubrique de la carte)
+- [x] 17. Hero en `dvh` (`min(640px, calc(100dvh - 160px))`), aucun `vh`
+- [x] 19. Un seul sticky pleine largeur : nav `--z-sticky-nav` (300) top 0 ; barre d'ancres de la carte `--z-sticky` (200) à `top: calc(var(--nav-h) - 4px)` ; `scroll-padding-top` et `scroll-margin-top` calculés sur `--nav-h` et `--jump-h`
+- [x] 20, 21, 22, 24. Sans objet : aucun onglet, vidéo, reveal (Reveal none), tooltip ni auto-rotation
+- [x] 23. États d'input : repos, hover (`@media (hover: hover)`), focus (ring inset), erreur (outline + texte + `aria-invalid`), disabled (opacité, pointillé, curseur) · preuve : page.css bloc `.field`
+- [x] 29. Aucun faux envoi : « Rien n’a été envoyé : ce formulaire n’est pas encore relié. Pour réserver, appelez le 081 73 49 38. » · preuve : contactez-nous.astro (script), vérifié en navigateur
+- [x] 30. Aucun SVG ni canvas décoratif dans les pages
+- [x] 48. Hover : un signal sur le conteneur (lignes `.index--links` en lavis, lien étiré), plus aucun hover sur les lignes de la carte (non interactives), aucun rebond, aucun toast
+- [x] 49. `:active` sur `.btn`, variantes `--inv` et `--ghost-inv`, bouton Menu ; `:disabled` défini ; contrôles 44 à 52 px (mesurés à 1280 et 375, aucune cible interactive < 44 px hors pied KYW 24 px et radios 24 px entourés d'un label de 44 px)
+- [x] 56. Un seul primaire rempli (pigment) par recette ; le secondaire est outlined
+- [x] 58. Une recette de conteneur (filet), aucun pattern de scroll (thème immobile)
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (base.css:3-5) ; `accent-color` des radios
+- [x] 72. Responsive : breakpoints 60rem et 40rem en `rem`, `(hover: hover)`, `(pointer: coarse)`, carte restackée (prix à droite conservé), barre d'ancres en défilement horizontal au téléphone, gouttière 16 px, `scrollWidth` = 375 sur les 7 pages
