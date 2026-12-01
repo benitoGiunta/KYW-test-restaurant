@@ -10,3 +10,8 @@ Fait en phase 2 (build OK, audit 0 FAIL, 4 pages ; 320/390/768/1440 sans débord
 Reste (phase 3) : RAPPORT.md, passe de finitions sur captures complètes (agent captures), relire crevette et gyoza dessinés à l'estime, `pnpm index`, publication par la session de correction.
 Pièges : audit WARN « phrase répétée » (horaires) et « no sitemap/robots » = faux positifs connus ; `gabarits/UTILISATION.md` à mettre à jour par la session mère (guinguette → o-poke) ; pnpm-lock.yaml modifié par pnpm install (phase 1) ; non vérifié : transitions de page (rideau) et loader en capture.
 Leçon proposée : data/usage/test-3/lecons-proposees/o-poke.md.
+
+# Phase 3 (QA, 01/12/2026) : terminée
+Fait : correctif contraste `.sauce` (carte, section canard) ; rebuild OK ; axe contraste 0 violation sur les 4 pages ; RAPPORT.md écrit.
+Reste : `pnpm index`, commit, publication (session de correction) ; `gabarits/UTILISATION.md` (session mère).
+Pièges : un bloc blanc posé dans une section `--canard` hérite du texte clair : fixer `color` sur le bloc.
