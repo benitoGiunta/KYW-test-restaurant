@@ -7,6 +7,7 @@ import { u, asset } from '../lib/url';
 const photos = ['/photos/pizza-granit.webp', '/photos/pates-farcies.webp', '/photos/carpaccio.webp', '/photos/plat-viande.webp'].map(photoDe);
 const legendes = ['Une pizza sur le granit', 'Pâtes fraîches farcies', 'Carpaccio de bœuf', 'Viande en sauce'];
 const petite = (src: string) => asset(src.replace('/photos/', '/photos/s/'));
+const ancre = (n: string) => 'cat-' + n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const total = site.carte.reduce((n, c) => n + c.plats.length, 0);
 ---
 <Base title="La carte" description={`La carte de ${site.nom} à ${site.adresse.commune} : pizzas 33 cm et maxi 50 cm, pâtes, pains, salades, ossobuco, desserts et boissons.`}>
@@ -22,10 +23,13 @@ const total = site.carte.reduce((n, c) => n + c.plats.length, 0);
 
   <section class="section" style="padding-top:0">
     <div class="wrap">
+      <nav class="puces" aria-label="Catégories de la carte" data-puces>
+        {site.carte.map((c) => <a href={`#${ancre(c.categorie)}`} data-puce>{c.categorie}</a>)}
+      </nav>
       <div class="carte">
         <h2 class="sr-only">Toute la carte</h2>
         <div class="carte__grille">
-          {site.carte.map((c) => <CarteListe cat={c} />)}
+          {site.carte.map((c) => <CarteListe cat={c} id={ancre(c.categorie)} />)}
         </div>
         <p class="muted" style="margin-top:calc(var(--u)*3);font-size:var(--t-s)">Carte reprise de la carte PDF du site actuel. Allergènes : à demander à la maison.</p>
       </div>

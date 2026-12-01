@@ -3,7 +3,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Draggable } from 'gsap/Draggable';
-import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, prefersReducedMotion, isMobile } from '../engine';
+import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, prefersReducedMotion, isMobile, scrollToTarget } from '../engine';
 
 gsap.registerPlugin(ScrollTrigger, Draggable);
 
@@ -24,7 +24,7 @@ export function setupMotion() {
   });
 
   onPage(({ intro }) => {
-    const cleanups = [marquee(), heroObjets(intro), table(), avis()];
+    const cleanups = [marquee(), heroObjets(intro), table(), avis(), puces(), tailleCarte()];
     return () => cleanups.forEach((c) => c());
   });
 }
@@ -150,4 +150,48 @@ function avis() {
   const st = gsap.to(vars, { flou: 0, ease: 'none', onUpdate: () => mot?.style.setProperty('--flou', `${vars.flou.toFixed(1)}px`), scrollTrigger: { trigger: root, start: 'top 85%', end: 'center center', scrub: 0.6 } });
   const tw = gsap.from(cartes, { y: 120, rotation: (i) => (i % 2 ? 10 : -10), autoAlpha: 0, duration: 1, ease: ease.out, stagger: 0.1, scrollTrigger: { trigger: root, start: 'top 70%', once: true } });
   return () => { st.kill(); tw.kill(); };
+}
+
+/** Carte : la puce de la catégorie visible s'allume (IntersectionObserver), le défilement des puces suit en mobile. */
+function puces() {
+  const nav = document.querySelector<HTMLElement>('[data-puces]');
+  if (!nav) return () => {};
+  const liens = [...nav.querySelectorAll<HTMLAnchorElement>('[data-puce]')];
+  const cibles = liens.map((a) => document.getElementById(a.getAttribute('href')!.slice(1))).filter(Boolean) as HTMLElement[];
+  const allumer = (id: string) => liens.forEach((a) => {
+    const on = a.getAttribute('href') === `#${id}`;
+    a.classList.toggle('is-actif', on);
+    if (on) { a.setAttribute('aria-current', 'true'); if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - 16, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); } else a.removeAttribute('aria-current');
+  });
+  let verrou = 0; // après un clic, l'observateur se tait le temps du défilement (deux colonnes côte à côte en desktop)
+  const vus = new Map<string, number>();
+  const io = new IntersectionObserver((es) => {
+    es.forEach((e) => vus.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0));
+    if (performance.now() < verrou) return;
+    const premier = cibles.find((c) => (vus.get(c.id) || 0) > 0);
+    if (premier) allumer(premier.id);
+  }, { rootMargin: '-20% 0px -55% 0px', threshold: [0, 0.01, 0.5] });
+  cibles.forEach((c) => io.observe(c));
+  // Capture : l'ancre native de Lenis ne défile pas ici (hash posé, scrollY inchangé) ; on défile nous-mêmes en tenant compte de l'en-tête et des puces.
+  const clic = (e: Event) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-puce]');
+    const cible = a && document.getElementById(a.getAttribute('href')!.slice(1));
+    if (!a || !cible) return;
+    e.preventDefault(); e.stopPropagation();
+    allumer(cible.id);
+    verrou = performance.now() + 1800;
+    history.replaceState(null, '', a.getAttribute('href'));
+    const haut = cible.getBoundingClientRect().top + window.scrollY - (isMobile() ? 130 : 150);
+    scrollToTarget(haut);
+  };
+  nav.addEventListener('click', clic, true);
+  return () => { io.disconnect(); nav.removeEventListener('click', clic, true); };
+}
+
+/** Carte : les lignes de plat entrent en cascade courte au scroll (une fois), jamais cachées sans JS ni en reduced motion. */
+function tailleCarte() {
+  const cats = [...document.querySelectorAll<HTMLElement>('.carte .cat')];
+  if (!cats.length || prefersReducedMotion()) return () => {};
+  const tws = cats.map((c) => gsap.from(c.querySelectorAll('.plat'), { y: 16, autoAlpha: 0, duration: 0.5, ease: ease.out, stagger: 0.025, clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: c, start: 'top 88%', once: true } }));
+  return () => tws.forEach((t) => { t.scrollTrigger?.kill(); t.kill(); });
 }

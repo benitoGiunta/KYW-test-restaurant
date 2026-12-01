@@ -4,16 +4,16 @@
 import Objet from './Objet.astro';
 import { roma } from '../data/site';
 import type { Categorie } from '../data/site';
-interface Props { cat: Categorie; limite?: number }
-const { cat, limite } = Astro.props;
+interface Props { cat: Categorie; limite?: number; id?: string }
+const { cat, limite, id } = Astro.props;
 const picto = roma.pictos.find((p) => cat.categorie.startsWith(p.categorie))?.picto ?? 'fourchette';
 const deuxPrix = cat.plats.some((p) => p.prix2);
 let plats = cat.plats;
 if (limite) plats = [...plats.filter((p) => p.nouveaute), ...plats.filter((p) => !p.nouveaute)].slice(0, limite);
 ---
-<div>
+<div id={id} class="cat">
   <h3 class="cat__titre"><Objet id={picto} />{cat.categorie}</h3>
-  {deuxPrix && <p class="cat__note tailles"><span>{roma.tailles[0]}</span><span>{roma.tailles[1]}</span></p>}
+  {deuxPrix && <p class="cat__note tailles"><span>{roma.tailles[0]}</span><span>{roma.tailles[1].replace(/ (\d+) cm$/, ' $1\u00a0cm')}</span></p>}
   <ul role="list">
     {plats.map((p) => (
       <li class="plat">
