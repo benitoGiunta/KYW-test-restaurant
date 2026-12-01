@@ -17,7 +17,8 @@ const horaires = JSON.stringify(site.horaires.map((h) => h.creneaux));
 <header class="header">
   <div class="wrap header__inner">
     <a class="header__brand" href={u('/')} aria-current={courant(u('/'))}>{site.nom}</a>
-    <nav class="nav" aria-label="Navigation principale">
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav-principal" data-menu-btn>Menu</button>
+    <nav class="nav" id="nav-principal" aria-label="Navigation principale">
       {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}{l.suite && <span class="nav__suite">{l.suite}</span>}</a>)}
     </nav>
     <a class="compte" href={u('/reservation/')} data-compte data-horaires={horaires} aria-live="off">
@@ -33,3 +34,19 @@ const horaires = JSON.stringify(site.horaires.map((h) => h.creneaux));
     </a>
   </div>
 </header>
+<script>
+  // Menu replié sous 768 px : bouton « Menu » (aria-expanded), Échap et clic sur un lien referment.
+  const fermer = () => {
+    document.querySelector('.nav')?.classList.remove('is-open');
+    document.querySelector('[data-menu-btn]')?.setAttribute('aria-expanded', 'false');
+  };
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const btn = t.closest('[data-menu-btn]');
+    if (btn) {
+      const ouvert = document.querySelector('.nav')?.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(!!ouvert));
+    } else if (t.closest('.nav a')) fermer();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermer(); });
+</script>

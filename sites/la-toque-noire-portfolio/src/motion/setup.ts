@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, onScroll, prefersReducedMotion, isMobile } from '../engine';
 
 gsap.registerPlugin(ScrollTrigger);
-const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
 
 export function setupMotion() {
   // Loader : les tracés du four se dessinent avec la progression ; le compteur sr-only garde le format du moteur.
@@ -113,17 +112,26 @@ function compte() {
   const cases = { j: el.querySelector('[data-c="j"]'), h: el.querySelector('[data-c="h"]'), m: el.querySelector('[data-c="m"]'), s: el.querySelector('[data-c="s"]') };
   const reduit = prefersReducedMotion();
   const h2m = (h: string) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
-  const dateA = (base: Date, jours: number, minutes: number) => { const d = new Date(base); d.setDate(d.getDate() + jours); d.setHours(0, minutes, 0, 0); return d; };
+  // Heure murale de Namur (Europe/Brussels), quel que soit le fuseau du visiteur. Les calculs se font en secondes
+  // depuis le lundi 00:00 de Namur ; l'écart au créneau est un simple écart en secondes.
+  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const JOURS_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const JOURS_FR = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
+  const namur = (now: Date) => {
+    const p = Object.fromEntries(fmt.formatToParts(now).map((x) => [x.type, x.value]));
+    return { dow: JOURS_EN.indexOf(p.weekday), sec: Number(p.hour) * 3600 + Number(p.minute) * 60 + Number(p.second) };
+  };
+  const hms = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 
   const calcul = (now: Date) => {
+    const n = namur(now);
     for (let k = 0; k < 8; k++) {
-      const d = new Date(now); d.setDate(d.getDate() + k);
-      const idx = (d.getDay() + 6) % 7; // lundi = 0
+      const idx = (n.dow + k) % 7; // lundi = 0
       for (const c of creneaux[idx] || []) {
-        const ouv = dateA(now, k, h2m(c.ouverture));
-        const fer = dateA(now, k, h2m(c.fermeture));
-        if (now >= ouv && now < fer) return { ouvert: true, quand: fer, jour: JOURS[d.getDay()], heure: c.ouverture };
-        if (ouv > now) return { ouvert: false, quand: ouv, jour: JOURS[d.getDay()], heure: c.ouverture };
+        const ouv = k * 86400 + h2m(c.ouverture) * 60 - n.sec;
+        const fer = k * 86400 + h2m(c.fermeture) * 60 - n.sec;
+        if (ouv <= 0 && fer > 0) return { ouvert: true, delta: fer, jour: JOURS_FR[idx], heure: c.ouverture, fin: c.fermeture };
+        if (ouv > 0) return { ouvert: false, delta: ouv, jour: JOURS_FR[idx], heure: c.ouverture, fin: c.fermeture };
       }
     }
     return null;
@@ -140,14 +148,14 @@ function compte() {
     if (r.ouvert) {
       el.classList.add('is-ouvert');
       if (lib) lib.textContent = "C'est ouvert";
-      const fin = r.quand.toTimeString().slice(0, 5);
+      const fin = hms(h2m(r.fin));
       poser(cases.j, ''); poser(cases.h, `jusqu'à ${fin}`); poser(cases.m, ''); poser(cases.s, '');
       if (texte) texte.textContent = `Service en cours jusqu'à ${fin}. Réserver une table.`;
       if (hover) hover.textContent = 'Réserver une table';
     } else {
       el.classList.remove('is-ouvert');
       if (lib) lib.textContent = 'Prochain service';
-      const diff = Math.max(0, Math.floor((r.quand.getTime() - now.getTime()) / 1000));
+      const diff = Math.max(0, r.delta);
       const j = Math.floor(diff / 86400), h = Math.floor((diff % 86400) / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
       el.classList.toggle('sans-jours', j === 0);
       poser(cases.j, deux(j)); poser(cases.h, deux(h)); poser(cases.m, deux(m)); poser(cases.s, reduit ? '' : deux(s));

@@ -13,9 +13,10 @@ interface Props {
   description?: string;
   image?: string; // image OG (1200x630) dans public/, chemin sans base : '/og.jpg'
   theme?: 'four' | 'farine'; // couleur de l'en-tête au chargement (basculée ensuite par les zones data-theme-zone)
+  preloadSet?: string;
   preload?: string; // photo au-dessus de la ligne de flottaison (chemin sans base)
 }
-const { title, description = site.description, image = '/og.jpg', theme = 'farine', preload } = Astro.props;
+const { title, description = site.description, image = '/og.jpg', theme = 'farine', preload, preloadSet } = Astro.props;
 const fullTitle = title ? `${title} | ${site.nom}` : `${site.nom} | Cuisine italienne à Namur`;
 const siteUrl = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
 const canonical = new URL(Astro.url.pathname, siteUrl).href; // Astro.url.pathname contient déjà `base` au build.
@@ -79,7 +80,7 @@ const jsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <style set:html={fontCss} />
     {polices.map((p) => <link rel="preload" as="font" type="font/woff2" href={asset(p)} crossorigin />)}
-    {preload && <link rel="preload" as="image" href={asset(preload)} fetchpriority="high" />}
+    {preload && <link rel="preload" as="image" href={asset(preload)} imagesrcset={preloadSet} imagesizes={preloadSet ? '100vw' : undefined} fetchpriority="high" />}
     <slot name="head" />
     <!-- Avant le premier rendu : marque JS + motion pour que les états « caché avant reveal » ne clignotent jamais. -->
     <script is:inline>

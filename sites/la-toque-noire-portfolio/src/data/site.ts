@@ -95,7 +95,7 @@ export const site: Restaurant = {
   histoire: [
     'La Toque Noire Ristorante est née de l’amour pour la cuisine italienne traditionnelle et du respect des produits. La table se trouve Chaussée de Nivelles, à Temploux, dans la commune de Namur.',
     'La cuisine y est décrite comme authentique, soignée et généreuse. Les plats sont créés à la minute : pâtes fraîches, tagliata, scampis et gambas, avec la truffe comme fil rouge de la carte.',
-    'La carte des vins est entièrement italienne : Grillo bio de Sicile, Chianti superiore, Primitivo di Manduria, Barbera d’Alba, et du vin au verre ou en pichet.',
+    'La carte des bouteilles est entièrement italienne : Grillo bio de Sicile, Chianti superiore, Primitivo di Manduria, Barbera d’Alba, et du vin au verre ou en pichet.',
   ],
   avis: [
     { texte: 'Really nice restaurant we found by accident. Pasta’s were great!', auteur: 'Tuur S.', source: 'Google, via Wanderlog', placeholder: false },
@@ -110,6 +110,7 @@ export const site: Restaurant = {
     photo('/photos/hero-ombre-960.webp', 'Photo d’illustration : citrons, jonquilles et biscuits sur une table sombre', 960, 640, unsplash('835', 'Olenka Kotyk', 'eqsEZNCm4-c')),
     photo('/photos/produits-planche-960.webp', 'Photo d’illustration : légumes frais, persil et poivres sur une planche en bois', 960, 640, unsplash('292', 'Webvilla', 'hv1MrBzGGNY')),
     photo('/photos/produits-planche.webp', 'Photo d’illustration : légumes frais, persil et poivres sur une planche en bois', 1600, 1067, unsplash('292', 'Webvilla', 'hv1MrBzGGNY')),
+    photo('/photos/raisins-960.webp', 'Photo d’illustration : deux mains tenant une grappe de raisins noirs', 960, 640, unsplash('674', 'Maja Petric', 'vGQ49l9I4EE')),
     photo('/photos/raisins.webp', 'Photo d’illustration : deux mains tenant une grappe de raisins noirs', 1600, 1067, unsplash('674', 'Maja Petric', 'vGQ49l9I4EE')),
     photo('/photos/raisins-carre.webp', 'Photo d’illustration : une grappe de raisins noirs', 520, 520, unsplash('674', 'Maja Petric', 'vGQ49l9I4EE')),
     photo('/photos/cafe-rouge.webp', 'Photo d’illustration : une tasse de café vue de dessus sur fond rouge', 1600, 1067, unsplash('63', 'Justin Leibow', 'ZJsseAxEcqM')),
@@ -122,14 +123,14 @@ export const site: Restaurant = {
     'Des plats créés à la minute',
     'Des pâtes fraîches',
     'La truffe en fil rouge',
-    'Des vins uniquement italiens',
+    'Des bouteilles toutes italiennes',
     'Le tiramisu et la mousse au chocolat faits maison',
   ],
   manifeste: {
     avant: 'Une cuisine italienne authentique, soignée et généreuse. Des ',
     lien1: { mot: 'pâtes fraîches', href: '/pates/' },
     milieu: ', de la truffe, des plats créés à la minute, et une ',
-    lien2: { mot: 'cave toute italienne', href: '/carte/#vins-rouges-italiens' },
+    lien2: { mot: 'bouteilles toutes italiennes', href: '/carte/#vins-rouges-italiens' },
     apres: '.',
   },
   levee: {
@@ -155,7 +156,7 @@ export const site: Restaurant = {
     'Gambas alla plancia',
   ],
   vins: ['Grillo bio (sicile)', 'Chianti superiore', 'Primitivo di manduria', 'Barbera d’alba'],
-  mur: ['/photos/produits-planche.webp', '/photos/bol-legumes.webp', '/photos/fraises.webp', '/photos/framboises.webp', '/photos/grains-cafe.webp'],
+  mur: ['/photos/bol-legumes.webp', '/photos/cafe-rouge.webp', '/photos/grains-cafe.webp'],
 };
 
 /** Photo par chemin (erreur explicite si le chemin n'existe pas : un gabarit ne doit pas pointer dans le vide). */
