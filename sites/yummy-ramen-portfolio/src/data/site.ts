@@ -92,7 +92,7 @@ export const site: Restaurant = {
     titre: 'Les bols',
     note: 'Douze ramen de la carte, de 9,80 à 16,80 €. La carte complète est sur la page suivante.',
     plats: [
-      plat('Tonkotsu ramen', 'bol classique', '9,80 €'),
+      plat('Tonkotsu ramen', 'ramen tonkotsu', '9,80 €'),
       plat('Shoyu ramen', 'sauce soja', '9,80 €'),
       plat('Miso ramen', 'pâte de miso', '10,80 €'),
       plat('Tokyo shoyu', 'traditionnel, au porc', '11,80 €'),
@@ -132,7 +132,7 @@ export const horaireTexte = (h: Horaire) =>
 export const horairesGroupes = (r: Restaurant = site) => {
   const g: { jours: string; texte: string }[] = [];
   let debut = '', fin = '', texte = '', n = 0;
-  const pousser = () => { if (debut) g.push({ jours: n === 1 ? debut : `${debut} ${n === 2 ? 'et' : 'au'} ${fin}`, texte }); };
+  const pousser = () => { if (debut) g.push({ jours: n === 1 ? debut : `${debut} ${n === 2 ? 'et' : 'au'} ${fin.toLowerCase()}`, texte }); };
   for (const h of r.horaires) {
     const t = horaireTexte(h);
     if (debut && t === texte) { fin = h.jour; n++; continue; }
