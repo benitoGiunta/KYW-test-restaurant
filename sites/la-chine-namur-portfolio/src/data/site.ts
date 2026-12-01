@@ -76,7 +76,7 @@ export const site: Restaurant = {
   telephone: '+32 81 41 47 88',
   email: { valeur: 'info@lachinenamur.be', placeholder: false },
   reservation: { outil: 'téléphone', url: 'tel:+3281414788', note: 'La réservation se fait par téléphone.' },
-  emporter: { remise: '-10 %', texte: 'sur tous les plats à emporter, hors menus, sur commande par téléphone.' },
+  emporter: { remise: '−10 %', texte: 'sur tous les plats à emporter, hors menus, sur commande par téléphone.' },
   horaires: [
     ...(['lundi', 'mardi'] as Jour[]).map((jour) => ({ jour, creneaux: [{ ouverture: '12:00', fermeture: '14:30' }, { ouverture: '18:00', fermeture: '22:30' }] })),
     { jour: 'mercredi', creneaux: [], note: 'fermé, sauf jour férié' },
