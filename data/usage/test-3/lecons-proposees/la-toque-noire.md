@@ -18,3 +18,4 @@
 - 2026-12-01 : `scripts/planche.py` traite `--colonnes 4` et `--largeur 480` comme des fichiers (ignorés) ; un `footer` de citation dans un blockquote n'est pas un contentinfo : ne pas compter `footer` pour détecter un doublon de landmark, laisser axe trancher.
 - 2026-12-01 relecteur-site la-toque-noire awwwards (passe 2) : REVISION-1.md absent, corrections lues dans le diff du commit de correction ; `data-split="lines"` ignore U+00A0 et orpheline « ? » en début de ligne à 390 px (mesurer le texte des lignes éclatées, pas seulement scrollWidth).
 - 2026-12-01 publication : un merge distant (branche partagée, 13 commits locaux vs 28 distants) a conflicté sur dist/ généré lors d'un pull --rebase ; l'abandonner, merger, puis reconstruire dist/ et l'index. Le dist commité était identique au build : seul le suivi change.
+2026-12-01 : la note d'horaires sourcée par annuaires ne doit pas porter « à confirmer » ; reformuler dès la production.
