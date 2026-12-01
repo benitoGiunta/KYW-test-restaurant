@@ -1,4 +1,4 @@
-# ETAT : six-boulettes-portfolio (phase 2 sur 3, construction-2)
+# ETAT : six-boulettes-portfolio (phase 3 sur 3, QA : terminée)
 
 ## Fait (phase 1, voir DESIGN.md)
 Gabarit affiche, contenu réécrit, 40 photos, 6 pages, build OK.
@@ -24,3 +24,7 @@ Gabarit affiche, contenu réécrit, 40 photos, 6 pages, build OK.
 - Un trigger ScrollTrigger sur un élément `position: sticky` donne start = end : toujours viser le conteneur haut.
 - Un hero en `display: grid` sans `grid-template-columns` prend la largeur du marquee ; `overflow-x: clip` sur body masque le défaut (scrollWidth = clientWidth).
 - `window.scrollTo` avec Lenis donne des états de scrub trompeurs : tester à `mouse.wheel`.
+
+## Phase 3 (QA)
+- 5 pages x 1440/390 vues, 0 erreur console, 0 débordement. Corrigé : titre « COMMANDER » coupé (1440), `.affiche__titre` plafonné à 9,6vw. Rebuild OK, vérifié.
+- Reste : placeholders listés dans RAPPORT.md ; rien de bloquant.
