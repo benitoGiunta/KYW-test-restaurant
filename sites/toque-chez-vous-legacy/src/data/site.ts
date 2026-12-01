@@ -3,7 +3,7 @@ const NB = ' ';
 export const site = {
   nom: 'Toque & Chez Vous',
   titre: 'Toque & Chez Vous · Chef à domicile et traiteur à Spontin',
-  description: 'Un chef dans votre cuisine, des produits locaux et de saison, et un menu pensé pour vous : dîners à domicile, événements privés et professionnels.',
+  description: 'Un chef dans votre cuisine, des produits locaux et de saison, et un menu pensé pour vous : dîners à domicile, événements privés et professionnels.',
   tel: '+32 471 79 10 14',
   telHref: 'tel:+32471791014',
   mail: 'toquechezvous@hotmail.com',
@@ -27,7 +27,7 @@ export const site = {
   prestations: [
     { t: 'Chef à domicile', p: 'Un menu en plusieurs services, cuisiné et servi chez vous, pour un dîner entre amis ou en famille.', a: 'Réserver mon dîner' },
     { t: 'Entreprises', p: 'Séminaires, soirées d’entreprise, repas d’affaires et lancements, chez vous ou dans La Salle sur Demande.', a: 'Osez l’événement qui sort du lot' },
-    { t: 'Événements privés', p: 'Fêtes de famille, anniversaires et mariages : une cuisine soignée pour vos grands moments.', a: 'Organiser mon événement' },
+    { t: 'Événements privés', p: 'Fêtes de famille, anniversaires et mariages : une cuisine soignée pour vos grands moments.', a: 'Organiser mon événement' },
   ],
   formules: [
     { t: 'Menu assis', p: 'Un repas servi à table, de l’entrée au dessert. Pour les dîners élégants et les réceptions.', pdf: 'assis' },
