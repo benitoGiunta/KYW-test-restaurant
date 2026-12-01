@@ -27,3 +27,7 @@
 ## Phase 3 faite (01/12/2026)
 - QA : nav mobile ne déborde plus, parasol du CTA hors du titre ; RAPPORT.md écrit ; build OK.
 - Reste : contraste du pied KYW sur la 404 (paquet), pages secondaires non capturées.
+
+## Revue 1 faite (01/12/2026, relecteur-site)
+- REVUE-1.md écrite : verdict A_CORRIGER, 0 F0, 1 F1 (notes de suivi visibles au visiteur), 5 F2, 6 F3.
+- Reste : révision des F1/F2 (voir REVUE-1.md), puis revue passe 2. Le « contraste du pied KYW sur la 404 » vu par le QA vient de la 404 brute de serve.mjs : la vraie `404.html` n'a aucune violation serious.
