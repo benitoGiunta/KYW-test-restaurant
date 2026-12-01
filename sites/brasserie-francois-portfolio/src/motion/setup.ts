@@ -34,7 +34,7 @@ export function setupMotion() {
 
 /* ---------- Outils horaires (aucune date en dur : tout vient de data-horaires et de l'horloge du visiteur) ---------- */
 const minutes = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
-const hhmm = (s: string) => s.replace(':', 'h');
+const hhmm = (s: string) => s.replace(/^0/, '').replace(':00', ' h').replace(':', ' h ');
 function etatOuverture(horaires: Horaire[], now = new Date()) {
   const jourIdx = now.getDay();
   const t = now.getHours() * 60 + now.getMinutes();

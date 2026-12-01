@@ -4,11 +4,22 @@ import { site } from '../data/site';
 import { u } from '../lib/url';
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
+const base = u();
+const ogImage = new URL(u('photos/table.webp'), Astro.site).href;
+const fontFiles = ['sofia-200', 'sofia-400', 'barlow-300', 'barlow-400'];
+const ff = (fam, w, f) => `@font-face{font-family:"${fam}";font-weight:${w};font-style:normal;font-display:swap;src:url(${base}fonts/${f}.woff2) format("woff2")}`;
+const fontCss = [ff('Sofia Sans Extra Condensed', 200, 'sofia-200'), ff('Sofia Sans Extra Condensed', 400, 'sofia-400'), ff('Barlow', 300, 'barlow-300'), ff('Barlow', 400, 'barlow-400'),
+  '@font-face{font-family:"Sofia repli";src:local("Arial Narrow"),local("Arial");size-adjust:70%;ascent-override:129%;descent-override:43%;line-gap-override:0%}',
+  '@font-face{font-family:"Barlow repli";src:local("Arial");size-adjust:96%;ascent-override:104%;descent-override:21%;line-gap-override:0%}'].join('');
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'Restaurant',
   name: site.nom,
   telephone: site.tel,
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Sunday'], opens: '10:00', closes: '23:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Friday', 'Saturday'], opens: '10:00', closes: '23:30' },
+  ],
   address: { '@type': 'PostalAddress', streetAddress: 'Place Saint-Aubain 3', postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
 };
 ---
@@ -28,10 +39,10 @@ const ld = {
     <meta property="og:locale" content="fr_BE" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400&family=Sofia+Sans+Extra+Condensed:wght@200;400&display=swap" rel="stylesheet" />
+    {fontFiles.map((f) => <link rel="preload" href={`${base}fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
+    <style is:inline set:html={fontCss} />
     <script is:inline>document.documentElement.classList.add('js')</script>
   </head>
   <body>

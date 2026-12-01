@@ -27,7 +27,7 @@ export const site = {
 
 export type Horaire = { jour: string; en: string; ouverture: string; fermeture: string; texte: string; repas: string };
 const sem = { ouverture: '10:00', fermeture: '23:00', texte: `10${NB}h à 23${NB}h`, repas: `12${NB}h à 15${NB}h, 18${NB}h à 23${NB}h` };
-const fin = { ouverture: '10:00', fermeture: '23:30', texte: `10${NB}h à 23${NB}h30`, repas: `12${NB}h à 15${NB}h, 18${NB}h à 23${NB}h30` };
+const fin = { ouverture: '10:00', fermeture: '23:30', texte: `10${NB}h à 23${NB}h${NB}30`, repas: `12${NB}h à 15${NB}h, 18${NB}h à 23${NB}h30` };
 export const horaires: Horaire[] = [
   { jour: 'Lundi', en: 'Monday', ...sem },
   { jour: 'Mardi', en: 'Tuesday', ...sem },
@@ -35,7 +35,7 @@ export const horaires: Horaire[] = [
   { jour: 'Jeudi', en: 'Thursday', ...sem },
   { jour: 'Vendredi', en: 'Friday', ...fin },
   { jour: 'Samedi', en: 'Saturday', ...fin },
-  { jour: 'Dimanche', en: 'Sunday', ...sem, repas: `brunch 11${NB}h à 15${NB}h, 12${NB}h à 15${NB}h, 18${NB}h à 23${NB}h` },
+  { jour: 'Dimanche', en: 'Sunday', ...sem, repas: `brunch 11${NB}h à 15${NB}h, repas 18${NB}h à 23${NB}h` },
 ];
 
 /** Les trois niveaux de « la coupe » : la règle de mise en page du site. */
@@ -43,7 +43,7 @@ export const niveaux = [
   {
     cle: 'etage', nom: 'L’étage', photo: 'salle' as const, href: '/a-propos/', lien: 'Voir la salle',
     cote: `9${NB}m × 20${NB}m, plafond de 7${NB}m`,
-    texte: 'Une salle classée, polychromie et peintures allégoriques du 19e siècle. Le dimanche, de 11 h à 15 h, elle reçoit le brunch pour une centaine de personnes. En semaine, elle se loue pour réceptions et réunions.',
+    texte: 'Une salle classée, polychromie et peintures allégoriques du 19e siècle. Le dimanche, de 11 h à 15 h, elle reçoit le brunch pour une centaine de personnes. Elle accueille aussi réceptions et réunions.',
   },
   {
     cle: 'salle', nom: 'La salle', photo: 'table' as const, href: '/carte/', lien: 'Lire la carte',
@@ -53,16 +53,16 @@ export const niveaux = [
   {
     cle: 'terrasse', nom: 'La terrasse', photo: 'terrasse' as const, href: '/reservation/', lien: 'Réserver une table',
     cote: 'trois cabanons de plage chauffés',
-    texte: 'Un jardin de tables en bois entre un mur de pierre et des haies. Trois cabanons de plage chauffés, accès pour les personnes à mobilité réduite.',
+    texte: 'Tables en bois et parasols le long d’un mur de pierre. Trois cabanons de plage chauffés, accès pour les personnes à mobilité réduite.',
   },
 ];
 
 /** Calendrier de l'année : seulement des faits du site actuel (index 0 = janvier). */
 export const mois = ['jan.', 'fév.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 export const saisons = [
-  { nom: 'Brunch du dimanche', detail: 'de septembre à juin', actifs: [8, 9, 10, 11, 0, 1, 2, 3, 4, 5] },
-  { nom: 'Gibiers de saison', detail: 'saison automnale', actifs: [8, 9, 10] }, // hypothèse : automne = sept. à nov.
-  { nom: 'Choucroutes d’Alsace', detail: 'décembre et janvier', actifs: [11, 0] },
+  { nom: 'Brunch du dimanche', detail: 'de septembre à juin', actifs: [8, 9, 10, 11, 0, 1, 2, 3, 4, 5], mois: true },
+  { nom: 'Gibiers de saison', detail: 'saison automnale', actifs: [] }, // pas de mois dans le dossier : texte seul, hors graphique
+  { nom: 'Choucroutes d’Alsace', detail: 'décembre et janvier', actifs: [11, 0], mois: true },
 ];
 
 export const brunch = [

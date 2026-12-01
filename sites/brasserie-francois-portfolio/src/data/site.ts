@@ -140,7 +140,7 @@ export const site: Restaurant = {
       exemple: false,
       note: 'Prix pour six ou neuf huîtres.',
       plats: [
-        { nom: 'Huîtres creuses Zélande N°3', description: 'servies sur glace pilée, vinaigre à l\'échalote, citron, pain et beurre', prix: '25 € · 38 €', placeholder: false },
+        { nom: 'Huîtres creuses Zélande N°3', description: 'servies sur glace pilée, vinaigre à l\'échalote, citron, pain et beurre', prix: '6 : 25 € · 9 : 38 €', placeholder: false },
         { nom: 'Huîtres Fines de Claire Normande N°3', description: '', prix: '26 € · 39 €', placeholder: false },
         { nom: 'Huîtres Kys Marine N°3', description: '', prix: '30 € · 43 €', placeholder: false },
         { nom: 'Huîtres Gillardeau N°3', description: '', prix: '36 € · 54 €', placeholder: false },
@@ -251,12 +251,12 @@ export const site: Restaurant = {
     },  ],
   menus: [
     { nom: 'Brunch adulte', prix: '75 €', quand: 'Dimanche, de 11 h à 15 h', description: "Buffet sucré-salé, chaud et froid, à volonté. Bulles à l'accueil, vins, cafés et softs compris. 80 € dès le 1er janvier 2027.", placeholder: false },
-    { nom: 'Brunch adolescent, 12 à 16 ans', prix: '50 €', quand: 'Dimanche, de 11 h à 15 h', description: 'Le même buffet, au tarif adapté aux générations. 55 € dès le 1er janvier 2027.', placeholder: false },
-    { nom: 'Brunch enfant, 6 à 11 ans', prix: '25 €', quand: 'Dimanche, de 11 h à 15 h', description: "Le même buffet, dans la salle de l'étage ; environ une centaine de places.", placeholder: false },
+    { nom: 'Brunch adolescent, 12 à 16 ans', prix: '50 €', quand: 'Dimanche, de 11 h à 15 h', description: 'Le même buffet, 55 € dès le 1er janvier 2027.', placeholder: false },
+    { nom: 'Brunch enfant, 6 à 11 ans', prix: '25 €', quand: 'Dimanche, de 11 h à 15 h', description: "Le même buffet.", placeholder: false },
   ],
   histoire: [
     "La Brasserie François est installée Place Saint-Aubain, au cœur de Namur. Son décor a été refaçonné à la faveur des inspirations puisées dans les plus prestigieux établissements de la ville-lumière : on y vient pour l'authenticité d'une brasserie parisienne.",
-    "La carte réunit des plats de tradition, réalisés sur place par l'équipe en cuisine. Les fournisseurs sont choisis de préférence en province de Namur, auprès de producteurs locaux ; le bœuf vient de La Boucherie de la Ferme, à Pondrôme.",
+    "La carte réunit des plats de tradition, réalisés sur place par l'équipe en cuisine. Les fournisseurs sont choisis de préférence en province de Namur, auprès de producteurs locaux ; le pavé de bœuf vient de La Boucherie de la Ferme, à Pondrôme.",
     "Les moules de Zélande se dégustent en saison, de la marinière à la façon thaï. Un homarium complète l'assortiment, et en décembre et janvier les choucroutes arrivent d'Alsace en quatre versions.",
     "À l'étage, la salle de réceptions classée accueille le brunch du dimanche, les réunions et les repas de groupe. En bas, la terrasse compte trois cabanons de plage chauffés.",
   ],
@@ -301,4 +301,5 @@ export const carteDe = (service: Service) => site.carte.filter((c) => c.service 
 /** Créneau d'un service pour un jour : 'midi' = ouverture avant 15:00. */
 export const creneauService = (h: Horaire, s: Moment) => h.creneaux.find((c) => (s === 'midi' ? c.ouverture < '15:00' : c.ouverture >= '15:00')) || null;
 /** Libellé statique des services (repli sans JS de la barre d'état). */
+export const heure = (s: string) => s.replace(/^0/, '').replace(':00', ' h').replace(':', ' h ');
 export const servicesTexte = () => 'Ouvert 7 jours sur 7 : repas de 12 h à 15 h et dès 18 h, brunch le dimanche';

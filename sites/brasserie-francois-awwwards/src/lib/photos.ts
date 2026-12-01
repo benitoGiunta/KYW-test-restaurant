@@ -21,6 +21,6 @@ export const photos = {
   table: { src: table, alt: 'Une assiette de saumon mariné dressée sur une table de la salle, banquette en cuir, verres et poivrier.' },
   dressage: { src: dressage, alt: 'Une main dresse une assiette de saumon mariné avec une pince, brin d’aneth à la main.' },
   salle: { src: salle, alt: 'La salle de l’étage : plafond haut et peint, dorures, parquet, chaises rouges alignées.' },
-  terrasse: { src: terrasse, alt: 'La terrasse : tables en bois, parasols, haies et un mur de pierre.' },
+  terrasse: { src: terrasse, alt: 'La terrasse : tables en bois, parasols et un mur de pierre.' },
 } as const;
 export type CleePhoto = keyof typeof photos;

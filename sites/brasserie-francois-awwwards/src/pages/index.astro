@@ -7,7 +7,7 @@ import carte from '../data/carte.json';
 
 const categories = carte.filter((c) => !c.titre.startsWith('Boissons'));
 const depuis = (c: (typeof carte)[number]) => Math.min(...c.plats.map((p) => p.prix ?? Infinity));
-const fmt = (n: number) => `${String(n).replace('.', ',')} €`;
+const fmt = (n: number) => `${(Number.isInteger(n) ? String(n) : n.toFixed(2)).replace('.', ',')} €`;
 const ligne = categories.filter((c) => Number.isFinite(depuis(c)));
 const photosIndex = ['moules', 'boeuf'] as const;
 ---
@@ -21,7 +21,7 @@ const photosIndex = ['moules', 'boeuf'] as const;
         <a class="btn btn--ligne" href={`tel:${site.telephone.replace(/\s/g, '')}`}>Appeler le {site.telephoneAffiche}</a>
       </div>
       <figure class="hero__media" data-reveal="clip" data-intro>
-        <Photo cle="table" sizes="(min-width: 56rem) 33vw, 100vw" widths={[480, 800, 1024]} prioritaire />
+        <Photo cle="poisson" sizes="(min-width: 56rem) 33vw, 100vw" widths={[480, 800, 1024]} prioritaire />
         <figcaption class="hero__legende">{site.adresse.rue}&nbsp;{site.adresse.numero}, {site.adresse.cp}&nbsp;{site.adresse.commune}</figcaption>
       </figure>
       <ul class="coupe-index" aria-label="Les trois niveaux de la maison">
@@ -83,10 +83,10 @@ const photosIndex = ['moules', 'boeuf'] as const;
     <div class="wrap">
       <h2 id="t-cal" class="display display--l" data-split="lines" style="margin-bottom: var(--serre)">Ce que l’année met à la carte</h2>
       <p class="corps" style="margin-bottom: var(--serre)">La carte est renouvelée tous les six mois, les suggestions toutes les trois semaines. Les moules de Zélande se dégustent en saison, en cinq préparations.</p>
-      <div class="cal">
+      <div class="cal" aria-hidden="true">
         <div class="cal__tete" aria-hidden="true"><span></span>{mois.map((m) => <span>{m}</span>)}</div>
         <ul style="list-style:none;padding:0">
-          {saisons.map((s) => (
+          {saisons.filter((s) => s.mois).map((s) => (
             <li class="cal__ligne">
               <span class="cal__nom">{s.nom}<span class="cal__detail">{s.detail}</span></span>
               {mois.map((m, i) => <span class:list={['cal__case', s.actifs.includes(i) && 'is-on']} aria-hidden="true"></span>)}
@@ -94,6 +94,9 @@ const photosIndex = ['moules', 'boeuf'] as const;
           ))}
         </ul>
       </div>
+      <ul class="cal__liste">
+        {saisons.map((s) => <li><strong>{s.nom}</strong><span>{s.detail}</span></li>)}
+      </ul>
     </div>
   </section>
 
