@@ -262,7 +262,7 @@ export const site: Restaurant = {
   ],
   notes: [
     { source: 'Petit Futé', valeur: '4,5 / 5', nombre: '26 avis', aConfirmer: true },
-    { source: 'Google, via Sluurpy', valeur: '4,2 / 5', nombre: 'nombre inconnu', aConfirmer: true },
+    { source: 'Google, via Sluurpy', valeur: '4,2 / 5', nombre: '', aConfirmer: true },
   ],
   photos: [
     photo('/photos/plat-desserts.webp', 'Assiette de desserts : verrine, bille de fruits rouges et financier', 1024, 680),
