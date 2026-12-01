@@ -1,1 +1,2 @@
 - 2026-12-01 : site Squarespace minimal sans photos (dessin de façade + logo + scan de presse) ; la carte est dans des onglets lisibles en texte HTML (.menu-item-title) ; l'adresse de restaurants.json (siège BCE) diffère de celle du site.
+- 2026-12-01 · chez-rouge · portfolio (phase 1) : cahier s'adapte à un restaurant sans photo en retirant fournisseurs, équipe et Commander et en ajoutant un champ `sansPrix` au Sommaire ; rendre `geo` optionnel (JSON-LD et Plan) et remplacer le bleu bille par l'encre du logo dès le scaffold.
