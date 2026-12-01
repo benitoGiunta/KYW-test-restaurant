@@ -23,6 +23,7 @@ export interface Etape { titre: string; texte: string }
 export interface Restaurant {
   slug: string;
   nom: string;
+  nomPublic: string;
   nomLignes: [string, string];
   baseline: string;
   description: string;
@@ -61,6 +62,7 @@ const h = (jour: Jour, ...c: [string, string][]): Horaire => ({ jour, creneaux: 
 export const site: Restaurant = {
   slug: 'napoli-jambes',
   nom: 'Pizzeria Napoli',
+  nomPublic: 'Pizzeria Napoli Jambes',
   nomLignes: ['Pizzeria', 'Napoli'],
   baseline: `Pizzas en 30 et 50 cm, pâtes, desserts maison. Livraison et à emporter à Jambes, ${total} références à la carte.`,
   description: 'Pizzeria Napoli à Jambes (Namur) : pizzas 30 et 50 cm, pizzas spéciales, pâtes, desserts maison. Commande en ligne, livraison et à emporter.',
