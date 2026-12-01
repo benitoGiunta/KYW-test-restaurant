@@ -1,0 +1,26 @@
+---
+// Cadran de téléphone : l'objet du verbe « composer ». Le disque tourne par la variable --cadran
+// (pilote src/motion/composer.ts : repos, pointeur, élan du compteur) ; la butée reste fixe.
+// Décoratif (aria-hidden) : le numéro réel est dans le texte de la page.
+interface Props { classe?: string }
+const { classe = '' } = Astro.props;
+const chiffres = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+const trous = chiffres.map((c, i) => {
+  const a = ((-60 - i * 30) * Math.PI) / 180;
+  return { c, x: +(50 + 33 * Math.cos(a)).toFixed(2), y: +(50 + 33 * Math.sin(a)).toFixed(2) };
+});
+---
+<svg class={`cadran ${classe}`} viewBox="0 0 100 100" aria-hidden="true" focusable="false" data-cadran>
+  <circle class="cadran__fond" cx="50" cy="50" r="49" />
+  <g class="cadran__disque">
+    {trous.map((t) => (
+      <g>
+        <circle class="cadran__trou" cx={t.x} cy={t.y} r="7.4" />
+        <text class="cadran__chiffre" x={t.x} y={t.y} dy="0.36em" text-anchor="middle">{t.c}</text>
+      </g>
+    ))}
+    <circle class="cadran__centre" cx="50" cy="50" r="15" />
+    <text class="cadran__n" x="50" y="50" dy="0.36em" text-anchor="middle">75</text>
+  </g>
+  <path class="cadran__butee" d="M78 76 L88 86" />
+</svg>
