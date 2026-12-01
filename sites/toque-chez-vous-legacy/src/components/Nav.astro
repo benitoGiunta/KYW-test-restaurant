@@ -2,22 +2,53 @@
 import { site } from '../data/site';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
+{/* Hallmark · nav: slab (sticky, one row of 72px) · the filled primary is the hero's, so the nav's "Demander un devis" is outlined (F4: never two filled actions in one viewport) · below 60rem the links move into a Popover sheet */}
 <div class="annonce">
   <div class="container annonce-in">
-    <p>Les fêtes approchent. Découvrez notre menu traiteur et notre offre cadeau.</p>
-    <p class="annonce-links"><a href={site.pdf.fetes} rel="noopener">Menu traiteur</a> <a href={site.pdf.cadeaux} rel="noopener">Offre cadeau</a></p>
+    <div class="annonce-body">
+      <p>Les fêtes approchent. Découvrez notre menu traiteur et notre offre cadeau.</p>
+      <p class="annonce-links"><a href={site.pdf.fetes} rel="noopener">Menu traiteur</a> <a href={site.pdf.cadeaux} rel="noopener">Offre cadeau</a></p>
+    </div>
+    <button class="annonce-close" type="button" aria-label="Fermer l’annonce">×</button>
   </div>
 </div>
 <header class="nav">
   <div class="container nav-in">
-    <a class="nav-logo" href="#top" aria-label="Toque & Chez Vous, accueil"><img src={`${base}photos/15-logo-blanc.png`} width="900" height="733" alt="Toque & Chez Vous" /></a>
+    <a class="nav-logo" href="#top" aria-label="Toque & Chez Vous, accueil"><img src={`${base}photos/15-logo-blanc-300.webp`} width="300" height="244" alt="" /></a>
     <nav class="nav-links" aria-label="Principal">
       {site.nav.map(([l, h]) => <a href={h}>{l}</a>)}
     </nav>
-    <details class="nav-menu">
-      <summary>Menu</summary>
-      <nav aria-label="Principal, mobile">{site.nav.map(([l, h]) => <a href={h}>{l}</a>)}</nav>
-    </details>
-    <a class="btn" href={site.devis} rel="noopener">Demander un devis</a>
+    <a class="btn btn--line nav-cta" href={site.devis} rel="noopener">Demander un devis</a>
+    <button class="menu-btn" type="button" popovertarget="menu-sheet" aria-label="Ouvrir le menu">Menu</button>
   </div>
 </header>
+<nav id="menu-sheet" class="menu-sheet" popover aria-label="Principal, mobile">
+  <div class="menu-sheet-top">
+    <button class="menu-btn" type="button" popovertarget="menu-sheet" popovertargetaction="hide">Fermer</button>
+  </div>
+  <ul>
+    {site.nav.map(([l, h]) => <li><a href={h}>{l}</a></li>)}
+  </ul>
+  <p class="actions"><a class="btn" href={site.devis} rel="noopener">Demander un devis</a></p>
+</nav>
+<script>
+  const sheet = document.getElementById('menu-sheet');
+  sheet?.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => sheet.hidePopover?.()));
+  const ann = document.querySelector('.annonce');
+  try { if (sessionStorage.getItem('tcv-annonce') === '1') ann?.setAttribute('hidden', ''); } catch {}
+  document.querySelector('.annonce-close')?.addEventListener('click', () => {
+    ann?.setAttribute('hidden', '');
+    try { sessionStorage.setItem('tcv-annonce', '1'); } catch {}
+  });
+  const links = [...document.querySelectorAll('.nav-links a')];
+  const byId = new Map(links.map((a) => [a.getAttribute('href')?.slice(1), a]));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      const a = byId.get(e.target.id);
+      if (!a) return;
+      if (e.isIntersecting) { links.forEach((l) => l.removeAttribute('aria-current')); a.setAttribute('aria-current', 'location'); }
+      else if (a.getAttribute('aria-current')) a.removeAttribute('aria-current');
+    }), { rootMargin: '-35% 0px -60% 0px' });
+    byId.forEach((_, id) => { const s = id && document.getElementById(id); if (s) io.observe(s); });
+  }
+</script>

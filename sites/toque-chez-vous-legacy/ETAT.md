@@ -1,23 +1,19 @@
-# ETAT · toque-chez-vous · legacy · construction-1 (2026-12-01)
+# ETAT · toque-chez-vous · legacy · construction-2 (2026-12-01)
 
-## Fait
-- Audit (`AUDIT.md`, `.hallmark/before.*`), approche conservée, deal/draw/scaffold (Spore, cellar), stamp, comps c1/c2 (`comp.md`), `DESIGN.md`.
-- Contenu : `src/data/site.ts` (faits du client), `photos.json` (6 photos WebP + logos copiés dans `public/photos/`).
-- Pages : `/` (one-page, 10 sections) et `404`. Composants Nav (bandeau fêtes + slab), Hero (Poster), Prestations, Formules, ToqueBox, Parcours, EnCuisine, Salle, Chef, Devis, Pied, Photo.
-- Build OK : `pnpm build:site sites/toque-chez-vous-legacy` → `dist/toque-chez-vous/legacy/` ; noindex et KywFooter présents sur `/` et `404`.
-- sloplint rendu sur URL servie sous la base : restent WARN 58 (mots, 658 sur la page), WARN 59 (sections), REFLEX 59 (écart 60 px, probablement bloc Devis/pied).
+## Fait (phases 1 et 2)
+- Phase 1 : audit, deal/draw, Spore cellar, comps, contenu réel, 9 sections + pied, 404.
+- Phase 2 : nav slab sticky (CTA en contour, lien de section en cours `aria-current`), feuille Popover sous 60rem, bandeau fêtes avec « × » réel (script seulement, sessionStorage), états de bouton (hover sous `(hover: hover)`, active, disabled), cibles 44 px en tactile, safe-area (`viewport-fit=cover`), grain Spore sur bandes et puits (0,05), hero recadré (`70% 86%`, texte 31rem) pour garder la sauce et l'assiette dans le premier écran, légendes des photos 10 et 12, logo nav en WebP 300 px, pied avec marge basse.
+- Mouvement : aucun reveal ni chorégraphie (Spore : état seulement) ; fondu 220 ms du menu ; reduced motion couvert ; page identique sans script.
+- Contrôles : sloplint rendu 0 FAIL, 0 REFLEX, 0 WARN (4 DISMISSED notés dans le stamp : 23, 49, 59 ; 1 NOTE 58) ; scrollWidth = largeur à 320/375/768/1440 ; popover ouvert/fermé testé à 375 ; noindex, mention et kyw-signature sur `/` et `404` ; build OK.
+- Revue du hero : auto-notation `self` (pas d'outil Agent) : fix, 3 findings résolus (titre touchait la sauce, assiette coupée, deux pleins côte à côte dans la nav et le hero).
 
-## Reste (phases 2 et 3)
-- Lire en entier anatomy, imagery, craft, gates § 1 à 4, patterns, flow (lus partiellement en phase 1).
-- Nav : états, burger testé ; bouton « × » du bandeau fêtes (CSS seul) ; focus, hover, `:active` à vérifier en navigateur ; un reveal au plus.
-- Grain Spore (texture.md § 1) sur wells et bandes ; `srcset` (une seule taille WebP aujourd'hui) ; légendes et alt de la galerie.
-- Ramener à 9 sections ou waive 59 ; réduire les mots (658) ; vérifier l'écart de 60 px.
-- QA 375/768/1440/1920, contraste, captures, RAPPORT.md, entrée de log avec `fingerprint`.
-- Comp c2 jugée sur le code seulement (une capture).
+## Reste (phase 3)
+- Captures complètes (agent captures), QA 375/768/1440/1920, contraste mesuré sur le grain, axe, clavier réel.
+- Lire en entier anatomy, imagery, craft, gates § 1 à 4, flow (lus par plages).
+- RAPPORT.md, entrée de `.hallmark/log.json` avec `fingerprint`, `preflight.json`.
+- À vérifier : accent Spore contre le logo (rose d'origine introuvable) ; texte de remplacement de l'alt du logo nav (`alt=""` dans un lien à `aria-label`).
 
-## Décisions et hypothèses
-- Hero Poster gardé (draw : Index refusé). Accent Spore remplace le rose d'origine (hex non trouvé dans le CSS) : à vérifier contre le logo.
-- Adresse : celle du site (Spontin) ; adresse BCE (Namur) non reprise.
-- Aucun horaire, aucun avis, aucun prix inventé (formules « tarif sur devis »). Menu des fêtes et PDF restent des liens.
-- Reworded/dropped listés dans les commentaires `Hallmark ·` : phrase du hero (12 mots), deux phrases du chef, eyebrows des formules, « × » du bandeau, liens Mentions légales et Confidentialité (sans destination dans l'original).
-- Titre de la page : « Toque & Chez Vous · Chef privé à domicile et traiteur premium à Spontin » (le title d'origine était « WordPress »).
+## Pièges
+- sloplint : FAIL 34 sur `Base.astro` si `overflow-x: clip` n'y figure pas (ajouté en `<style is:global>`) ; waivers à trois champs seulement.
+- Barre de dev Astro : ses boutons apparaissent comme cibles de 40 px en capture et en mesure ; absente du build.
+- Serveur de dev arrêté en fin de phase (PID 8756).
