@@ -30,7 +30,12 @@ Source : `src/styles/tokens.css` (scaffold Halftone). Papier `--color-paper` cr�
 - **Horaires** : Schedule en `<dl>`, `<time>`, samedi et dimanche « Fermé » en `--color-muted`, jamais barré, pas d'icône ; dits une fois, dans la dernière section (le pied donne adresse, contacts, commande de groupe). Jour courant : phase 2.
 - **Pied** : statement (phrase en Ultra, trois colonnes adresse / commande de groupe / contacts, `data-credits`), puis `KywFooter`.
 - **Photo** : `<figure data-slot data-alt>`, `width`/`height`, hero `fetchpriority="high"`, les autres `loading="lazy"`, légende seulement quand elle dit un fait.
-- **Nav, bouton, formulaire, reveal** : phase 2 (menu mobile, barre d'appel collante, jour courant).
+- **Nav** : forme « masthead » (barre collante 75 px, marque Ultra à gauche, quatre liens, « Appeler le comptoir » en contour ; absente des trois derniers logs : edge-aligned, slab, banner over retracting bar). Sous 60rem : bouton « Menu » (contour 2 px, 48 px) qui ouvre un Popover plein largeur (`popovertarget`, fermeture par Escape ou clic dehors ; le script ferme aussi au clic sur un lien). Sous 40rem : barre d'appel fixe en bas (tel, numéro en Ultra, sans remplissage), `body` compensé, safe-area. Skip link et `scroll-padding-top: 96px`.
+- **Bouton** : un seul primaire rempli par vue (« Voir la carte », vermillon) ; l'appel est un contour (nav) ou un lien typographique (hero). 44 à 52 px, `:hover` sous `(hover: hover)`, `:active` (1 px), `:disabled`, focus-visible 2 px 3:1, `transition` listée (couleur, transform).
+- **Tuiles des classiques** : chaque tuile est un lien vers `/carte/#classiques` ; un seul signal au survol, le filet du libellé passe au vermillon pressé et le nom se souligne.
+- **Horaires** : jour courant (fuseau Europe/Brussels) marqué par `aria-current="date"`, fond papier 3, barre vermillon pressé et mention « Aujourd'hui », ajoutés par script ; sans script, rien n'est marqué.
+- **Formulaire** : aucun. L'original n'en avait pas (commande par téléphone, SMS, WhatsApp, `tel:`) ; rien d'inventé, `tel:` est la réservation.
+- **Motion** : Halftone « état seulement, l'écran ne bouge jamais » (caractère still) : pas de reveal, pas de chorégraphie, pas de boucle ni de vidéo. Seuls mouvements : couleurs de contrôles (120 ms), ouverture du menu (220 ms, opacité et 6 px). Mouvement réduit : `base.css` ramène tout à 0,01 ms.
 
 ## Sur-utilisation
 
@@ -41,3 +46,22 @@ Source : `src/styles/tokens.css` (scaffold Halftone). Papier `--color-paper` cr�
 - [x] 5. Floor 0 FAIL au sloplint (sans rendu) · preuve : `sloplint src --genre playful` : 0 FAIL, 0 WARN, 1 WAIVED (23)
 - [ ] 6. sloplint `--render` sur le build : phase 3
 - [x] 7. Aucun tiret cadratin, apostrophes typographiques, « Maquette KYW » et noindex sur les trois pages · preuve : grep sur `dist/six-boulettes/legacy/`
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : `grep -n "transition" src/styles/page.css`, couleurs, bordures et transform seulement
+- [x] 6. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : `src/styles/base.css:6`, jamais animé
+- [x] 7. Fallback reduced motion et contenu visible sans script (27, 62) · preuve : `base.css` (reduced-motion), rien de caché au repos ; capture `javaScriptEnabled: false` : titre à opacité 1
+- [x] 17. Hero en `dvh` (6a) · preuve : `page.css` `.hero`, `min-height: min(calc(100dvh - 75px), 760px)`
+- [x] 19. Sticky non superposés (56) · preuve : nav `top: 0` z 300, barre d'appel `bottom: 0` z 200, titres de carte sous la nav (`top: calc(75px + 24px)`), `scroll-padding-top: 96px` (ancre mesurée à 96 px à 375)
+- [x] 20. Radios-onglets gardés (53) · preuve : sans objet, aucun switcher
+- [x] 21. Vidéo de fond (28a, 28b) · preuve : sans objet, aucune vidéo
+- [x] 22. Reveal sous `.js` seulement (62) · preuve : sans objet, aucun reveal (motion still)
+- [x] 23. États d'input (39a) · preuve : sans objet, aucun champ
+- [x] 24. Tooltip et auto-rotation (17, 18) · preuve : sans objet
+- [x] 29. Aucun faux envoi (70) · preuve : aucun formulaire
+- [x] 30. SVG décoratifs `aria-hidden` (33) · preuve : aucun SVG dans les pages (favicon seulement)
+- [x] 48. Hover : un signal, conteneur, pas sur non-interactif, pas de rebond, pas de toast (11, 12, 16) · preuve : `page.css` blocs `@media (hover: hover)`, tuiles devenues liens
+- [x] 49. `:active`, `:disabled`, contrôles 44 à 52 px (26b, 39b) · preuve : `.btn`, `.nav__burger` 48 px, `.menu a` 56 px, `(pointer: coarse)` 48 px
+- [x] 56. Un primaire rempli (F4) · preuve : « Voir la carte » seul ; capture hero 1280 et 375, appel en contour
+- [x] 58. Une recette de conteneur, un pattern de scroll (F7, F8) · preuve : filets et aplats, aucune pilule, aucun scroll animé
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : `base.css` lignes 3 à 5
+- [x] 72. Responsive (breakpoints rem, capacités, tables restackées, `dvh`, safe-area) · preuve : 60rem et 40rem (24rem seulement pour l'affiche « 600 g » à 320), `viewport-fit=cover`, débordement 0 à 320, 375, 900, 1280
+- [x] Hero review (gates.md § 6) · preuve : sloplint `--render --stage hero` : 0 FAIL, 0 REFLEX, 0 WARN, 1 NOTE (58, 114 mots à 1440 sur la bande « trio », phase 3) ; revue en auto-notation (`self`, pas d'outil Agent) : 2 findings (deux pleins côte à côte : appel passé en contour, resolved ; REFLEX 49b libellé « Toute la carte… » sur deux lignes à 375 : « Voir toute la carte », resolved)
