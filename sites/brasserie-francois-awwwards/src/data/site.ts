@@ -3,7 +3,7 @@
 // Hypothèses (voir RAPPORT.md) :
 //  - l'ordre vertical Étage / Salle / Terrasse de « la coupe » est une convention de composition, pas un relevé d'altitudes ;
 //  - aucune équipe, aucun fondateur, aucune année d'ouverture : inconnus, donc absents (rien n'est affiché) ;
-//  - e-mail info@ : issu de restaurants.json, « à confirmer » ;
+//  - e-mail info@ : issu de restaurants.json, « à vérifier » ;
 //  - aucun avis ni note affiché (non vérifiés).
 const NB = ' ';
 
@@ -17,7 +17,7 @@ export const site = {
   telephoneAffiche: `+32${NB}81${NB}22${NB}11${NB}23`,
   telephoneBrunch: '+32 477 69 13 75',
   telephoneBrunchAffiche: `+32${NB}477${NB}69${NB}13${NB}75`,
-  email: 'info@brasseriefrancois.be', // à confirmer (restaurants.json)
+  email: 'info@brasseriefrancois.be', // source restaurants.json, à vérifier
   reservationUrl: 'https://www.brasseriefrancois.be/page/reservez-en-ligne.html',
   siteActuel: 'https://www.brasseriefrancois.be',
   planUrl: 'https://www.google.com/maps/search/?api=1&query=Brasserie+Fran%C3%A7ois+Place+Saint-Aubain+3+5000+Namur',
