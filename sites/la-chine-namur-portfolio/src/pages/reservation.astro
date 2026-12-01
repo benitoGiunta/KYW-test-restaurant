@@ -1,0 +1,45 @@
+---
+// Réserver et contact : page claire, téléphone (seul canal de réservation), horaires, adresse.
+import Base from '../layouts/Base.astro';
+import { site, adresseLigne, telHref, creneauService } from '../data/site';
+const carte = `https://www.openstreetmap.org/?mlat=${site.geo.lat}&mlon=${site.geo.lon}#map=18/${site.geo.lat}/${site.geo.lon}`;
+---
+<Base title="Réserver" theme="clair" description={`Réserver une table chez ${site.nom} à ${site.adresse.commune} par téléphone au ${site.telephone} ; horaires, adresse et accès.`}>
+  <div class="clair" style="padding-bottom: calc(var(--u) * 6)">
+    <section class="entete wrap">
+      <h1 class="cap">Réserver</h1>
+      <p class="lead muted">{site.reservation.note} Midi et soir, fermé le mercredi sauf jour férié.</p>
+    </section>
+    <section class="wrap acces">
+      <div>
+        <p><a class="tel" href={telHref()}>{site.telephone}</a></p>
+        <p class="muted" style="margin-top: var(--u)">Pas de réservation en ligne : appelez-nous, aux heures d'ouverture. {site.emporter.remise} à emporter {site.emporter.texte}</p>
+        <p style="margin-top: var(--u)"><a class="link" href={`mailto:${site.email.valeur}`}>{site.email.valeur}</a></p>
+      </div>
+      <div>
+        <p class="petite-cap">Horaires</p>
+        <table class="horaires">
+          <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+          <tbody>
+            {site.horaires.map((h) => {
+              const midi = creneauService(h, 'midi'); const soir = creneauService(h, 'soir');
+              return (
+                <tr data-jour-ligne-tab={h.jour}>
+                  <td>{h.jour}</td>
+                  {h.creneaux.length ? (<>
+                    <td class={midi ? undefined : 'ferme'}>{midi ? `${midi.ouverture} à ${midi.fermeture}` : ''}</td>
+                    <td class={soir ? undefined : 'ferme'}>{soir ? `${soir.ouverture} à ${soir.fermeture}` : ''}</td>
+                  </>) : <td class="ferme" colspan="2">{h.note || 'fermé'}</td>}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p class="petite-cap" style="margin-top: calc(var(--u) * 3)">Adresse</p>
+        <address style="font-style: normal"><strong>{site.nom}</strong><br />{adresseLigne()}</address>
+        {site.acces.filter((a) => !a.placeholder).map((a) => <p style="margin-top: var(--u)">{a.texte}</p>)}
+        <p style="margin-top: var(--u)"><a class="link" href={carte} rel="noopener">Voir sur le plan</a></p>
+      </div>
+    </section>
+  </div>
+</Base>
