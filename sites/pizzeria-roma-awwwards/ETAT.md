@@ -1,4 +1,4 @@
-# ETAT : Pizzeria Roma, awwwards, construction-2 (phase 2 sur 3) terminée
+# ETAT : Pizzeria Roma, awwwards, construction-3 (phase 3 sur 3) terminée
 
 ## Fait (phase 1)
 Concept « La tournée », DESIGN.md, scaffold, contenu, 5 pages, build. Voir DESIGN.md.
@@ -17,3 +17,6 @@ Concept « La tournée », DESIGN.md, scaffold, contenu, 5 pages, build. Voir DE
 ## Pièges
 - `background:` en raccourci sur `.btn--plein` (surtout `.tone-bitume .btn--plein`, plus spécifique) efface le `background-image` de l'aplat rayonnant : `background-color` seulement.
 - Serveur de contrôle : `exec node serve.mjs dist --port 4417` en tâche de fond, tué par son PID (ss).
+
+## Fait (phase 3)
+Cibles tactiles du pied corrigées, rebuild OK, captures ciblées OK, RAPPORT.md écrit. Reste : jury indépendant (Agent requis), OG.

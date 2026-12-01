@@ -6,3 +6,4 @@
 - 2026-12-01 · construction-2 awwwards : un aplat de survol en `background-image` (radial-gradient sur `@property --r`) est effacé par tout `background:` raccourci d'une règle plus spécifique (`.tone-bitume .btn--plein`) : écrire `background-color` dans les variantes de bouton.
 - 2026-12-01 · pizzeria-roma · legacy phase 2 : un `pattern` HTML écrit `\+` dans un .astro perd son backslash (regex invalide, formulaire muet) : écrire `[+]`/`[.]` ; le REFLEX 44c du hero se règle en alignant verticalement (`align-items: center`) et en resserrant les colonnes, pas en grossissant le titre.
 - 2026-12-01 · Un axe color-contrast sur la 404 d'un shoot vient de la 404 brute de serve.mjs : mesurer `404.html` du site (couleur calculée) avant de corriger.
+- 2026-12-01 · pizzeria-roma : la 404 vue par shoot --crawl est la 404 brute de serve.mjs ; shooter .../404.html directement évite un faux axe color-contrast.
