@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import Rows from '../components/Rows.astro';
+import Horaires from '../components/Horaires.astro';
+import { site } from '../data/site';
+import carte from '../data/carte.json';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const par = (id) => carte.find((c) => c.id === id);
+const [salle, vin] = site.photos;
+const avis = site.avis[0];
+---
+<Base title="La Toque Noire Ristorante, restaurant italien à Namur (Temploux)" description={site.description} current="carte">
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="container hero-grid">
+      <div class="hero-texte">
+        <h1 id="h-hero">Une table italienne à Temploux.</h1>
+        <p class="lead">Pâtes fraîches, truffe, gambas et vins d’Italie, Chaussée de Nivelles 338.</p>
+        <div class="actions">
+          <a class="btn" href={site.telHref}>Réserver au {site.tel}</a>
+          <a class="btn-lien" href={site.commander} rel="noopener">Commander en ligne</a>
+        </div>
+      </div>
+      <aside class="hero-comptoir well" aria-label="Réservation">
+        <p class="small">Réservation par téléphone</p>
+        <p class="hero-tel num"><a href={site.telHref}>{site.tel}</a></p>
+        <p class="hero-adresse">{site.adresse[0]}, {site.adresse[1]}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section carte" id="carte" aria-labelledby="h-carte">
+    <div class="container">
+      <div class="carte-tete">
+        <h2 id="h-carte">La carte</h2>
+        <!-- Hallmark · reworded "Tout nos plats sont créés à la minute" to "Tous nos plats sont créés à la minute" · faute d’accord, 19 -->
+        <p class="lead">Tous nos plats sont créés à la minute.</p>
+      </div>
+      <Rows cat={par('entrees')} />
+      <Rows cat={par('pates')} />
+      <Rows cat={par('viandes')} />
+      <Rows cat={par('mer')} />
+    </div>
+  </section>
+
+  <figure class="salle" data-slot="salle" data-alt={salle.alt}>
+    <img src={`${base}photos/${salle.f}`} width={salle.w} height={salle.h} alt={salle.alt} sizes="100vw" loading="lazy" decoding="async" data-placeholder="true" style="object-position: 40% 65%" />
+    <figcaption class="salle-legende">Photographie de remplacement : {salle.desc.toLowerCase()}.</figcaption>
+  </figure>
+
+  <section class="section cave" id="cave" aria-labelledby="h-cave">
+    <div class="container">
+      <h2 id="h-cave">Les vins d’Italie</h2>
+      <div class="cave-trois">
+        <Rows cat={par('blancs')} level={3} />
+        <Rows cat={par('rouges')} level={3} />
+        <Rows cat={par('pichet')} level={3} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section bande finir" aria-labelledby="h-finir">
+    <div class="container finir-grille">
+      <h2 id="h-finir">Pour finir</h2>
+      <div class="finir-listes">
+        <Rows cat={par('desserts')} />
+        <div>
+          <Rows cat={par('cafes')} />
+          <Rows cat={par('digestifs')} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="citation" aria-label="Un avis">
+    <div class="container">
+      <blockquote>
+        <p class="citation-texte">« {avis.texte} »</p>
+        <footer class="citation-source">{avis.source}, {avis.date}. <a href={`${base}avis/`}>Tous les avis</a></footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="section venir" id="reserver" aria-labelledby="h-venir">
+    <div class="container venir-grille">
+      <div class="venir-texte">
+        <h2 id="h-venir">Horaires et adresse</h2>
+        <p class="venir-adresse">{site.adresse[0]}<br />{site.adresse[1]}</p>
+        <Horaires />
+      </div>
+      <div class="venir-droite">
+        <figure class="venir-photo" data-slot="vin" data-alt={vin.alt}>
+          <img src={`${base}photos/${vin.f}`} width={vin.w} height={vin.h} alt={vin.alt} sizes="(min-width: 60rem) 40vw, 100vw" loading="lazy" decoding="async" data-placeholder="true" style="object-position: 45% 50%" />
+          <figcaption class="small">Photographie de remplacement : {vin.desc.toLowerCase()}.</figcaption>
+        </figure>
+        <div class="actions">
+          <a class="btn" href={site.telHref}>Réserver au {site.tel}</a>
+          <a class="btn-lien" href={site.commander} rel="noopener">Commander en ligne</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
