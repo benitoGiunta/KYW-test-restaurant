@@ -26,7 +26,7 @@ export const site = {
   url: 'https://toquechezvous.com',
   typeCuisine: 'Cuisine locale et de saison, traiteur',
   // Adresse du site actuel (La Salle sur Demande, Spontin). La BCE indique Chaussée de Liège 966, 5101 Namur,
-  // absente du site du client : à confirmer, donc non publiée. Le service se fait chez le client.
+  // absente du site du client, donc non publiée. Le service se fait chez le client.
   adresse: { rue: 'Chaussée de Dinant', numero: '13', cp: '5530', commune: 'Spontin', pays: 'BE' },
   adressePlaceholder: false,
   telephone: '+32 471 79 10 14',
@@ -96,7 +96,7 @@ export const site = {
   },
   evenements: [
     { titre: 'Atelier Future Maman', quand: '8 déc', heure: '18:00', activite: 'salle', photo: '/photos/mise-en-bouche.webp', detail: 'Conférence, atelier cuisine et repas en quatre services. Deuxième session fin janvier, date à annoncer.', lieu: 'La Salle sur Demande, Spontin' },
-    { titre: 'After Work de Noël', quand: '7 au 17 déc', activite: 'salle', photo: '/photos/siphon.webp', detail: 'Bar et tapas à La Salle sur Demande, du 7 au 17 décembre, avant Noël. Horaires sur le site de la salle.', lieu: 'La Salle sur Demande, Spontin' },
+    { titre: 'After Work de Noël', quand: '7 au 17 déc', activite: 'salle', photo: '/photos/siphon.webp', detail: 'Bar et tapas à La Salle sur Demande, du 7 au 17 décembre, avant Noël. Horaires à retrouver sur le site de la salle.', lieu: 'La Salle sur Demande, Spontin' },
     { titre: 'Menu des fêtes', quand: '24, 25, 31 déc', activite: 'evenements', photo: '/photos/asperges.webp', detail: 'Le menu traiteur des fêtes : thon rouge, foie gras, raviole de homard, volaille farcie, bûche. À partir de 58 €.', lieu: 'Traiteur, chez vous' },
   ] as Evenement[],
   photos: [

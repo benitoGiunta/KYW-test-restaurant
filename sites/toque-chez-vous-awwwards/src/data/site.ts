@@ -1,6 +1,6 @@
 // Hypothèses de construction (Toque & Chez Vous, 01/12/2026)
 // - Toque & Chez Vous est un chef privé à domicile et traiteur, pas un restaurant : pas de salle ni d'horaires, tout se fait sur devis.
-// - Adresse : celle du site client (13, Chaussée de Dinant, 5530 Spontin, La Salle sur Demande). La BCE donne Chaussée de Liège 966, 5101 Namur : à confirmer, non affichée.
+// - Adresse : celle du site client (13, Chaussée de Dinant, 5530 Spontin, La Salle sur Demande). La BCE donne Chaussée de Liège 966, 5101 Namur : non affichée.
 // - Aucun prix pour menu assis, walking dinner et buffet (sur devis). Seuls prix affichés : ceux du site (fêtes, atelier, paniers).
 // - Aucun avis, aucune note, aucune récompense : aucun fait dans le dossier. Rien de fictif dans ce fichier (aucun placeholder).
 import data from './donnees.json';
@@ -78,7 +78,7 @@ export const salleFaits = ['Spontin', 'Jusqu’à 40 personnes', 'Écran et Wi-F
 export const photos: Record<string, { alt: string }> = {
   '01-sauce-versee-hero.jpg': { alt: 'Une sauce versée sur une pièce de viande, assiette sombre' },
   '02-chef-fleur.jpg': { alt: 'Le chef Quentin Dupont en veste noire à liseré rose, posant une fleur comestible en extérieur' },
-  '03-chef-service.jpg': { alt: 'Le chef en veste noire portant une assiette, dans une salle en briques' },
+  '03-chef-service.jpg': { alt: 'Le chef en veste noire portant une assiette, devant un mur de briques' },
   '04-chef-dressage.jpg': { alt: 'Le chef dressant une assiette avec un long moulin en bois sur une table' },
   '05-mise-en-bouche.jpg': { alt: 'Mises en bouche dans un coffret en bois : verrine et crème brûlée, main du chef' },
   '06-rouleaux-saumon.jpg': { alt: 'Rouleaux de saumon et légumes dans un bol sombre' },
