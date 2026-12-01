@@ -1,4 +1,4 @@
-# ETAT : la-chine-namur-portfolio (construction-2, phase 2 sur 3)
+# ETAT : la-chine-namur-portfolio (construction-3, phase 3 sur 3 : TERMINÉ)
 
 ## Fait (phase 1 + phase 2)
 - Phase 1 : gabarit ardoise adapté, 7 pages, carte de 104 plats, photos WebP, KywFooter, noindex (voir DESIGN.md).
@@ -23,3 +23,6 @@
 - Une seule carte (midi = soir), horaires du dossier, histoire 2000 / années 80 « issue du site officiel », aucun avis ni presse inventés, placeholders : aucun, pas de caractères chinois affichés.
 - Les liens d'aperçu photo (canard n° 71-76, hors-d'œuvre n° 23) sont illustratifs.
 - Le dragon respire (échelle 1 → 1,04, rotation 4°) : repos du site, désactivé en reduced motion.
+
+## Phase 3 (QA) : fait
+- QA ciblée 8 pages x 2 largeurs, audit 0 FAIL. Corrigés : alignement en-têtes horaires, h3 -> h2 des rubriques. Build OK, RAPPORT.md écrit. Reste : `pnpm index` et publication par la session mère ; CSS mort optionnel.
