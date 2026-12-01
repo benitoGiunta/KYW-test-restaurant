@@ -1,0 +1,5 @@
+# Révision 1 · La Chine (legacy)
+Corrigés : F1 T-1 (jardin : « Terrasse et jardin, par beau temps. »), F2-1 (polices auto-hébergées dans public/fonts : Bodoni Moda woff2, Outfit 400/500/600 en ttf, sceau Noto Serif SC ; Google Fonts retiré, preload, replis avec size-adjust), F2-2 (`<footer class="mast">` devenu `<div>` : un seul contentinfo, comptage DOM = 1), F2-3 (padding-inline retiré de `.is-today` : x = 164 = autres jours), F2-4 (« Selon le restaurant… », « D'après le restaurant… Informations à confirmer »), F2-5 (canard.webp dans le bloc carte de l'accueil, alt du dossier ; marges de section 120/144/176 à 88/112/136 px).
+Vérifié (capture ciblée, mesure) : 5 polices chargées, 0 requête externe, 0 requête échouée, scrollWidth 1440, image canard 1200 px chargée. Axe non relancé (hors consigne, vérification par comptage de footer).
+Hypothèses : Outfit reste en ttf (pas d'outil woff2 hors ligne) ; replis locaux Arial/Georgia absents sous Linux, sans effet. F3 non traité (hors liste).
+Rebuild : fait via scripts/q.sh.
