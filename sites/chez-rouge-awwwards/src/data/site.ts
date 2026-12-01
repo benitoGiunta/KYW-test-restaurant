@@ -11,7 +11,7 @@ export const NBSP = ' ';
 export const site = {
   nom: 'Chez Rouge',
   baseline: 'Bistrot de quartier',
-  description: 'Chez Rouge, bistrot de quartier au 7 rue Saint-Jean à Namur : carte courte, assiettes généreuses, cuisine ouverte sur la salle. Cuisine du mardi au samedi, bar tous les jours.',
+  description: 'Chez Rouge, bistrot de quartier au 7 rue Saint-Jean à Namur : carte courte, assiettes généreuses, cuisine ouverte. Cuisine du mardi au samedi.',
   typeCuisine: 'Cuisine de bistrot ouverte sur le monde, carte courte',
   adresse: { rue: 'Rue Saint-Jean', numero: '7', cp: '5000', commune: 'Namur', pays: 'BE' },
   telephone: '+3281137473',

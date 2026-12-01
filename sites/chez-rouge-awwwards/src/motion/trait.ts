@@ -47,11 +47,11 @@ export function startTrait() {
     if (facade) intro.call(() => { lumPrete = true; }, [], 2.2); else lumPrete = true;
     const tick = () => {
       const r = gsap.ticker.deltaRatio();
-      x += (0.55 + Math.abs(idle.v) * 4 + Math.max(0, idle.x) * 0.6) * r; // px par frame à 60 Hz
+      x += (1.2 + Math.abs(idle.v) * 4 + Math.max(0, idle.x) * 0.6) * r; // px par frame à 60 Hz
       const pos = `${-(x % 24)}px`;
       sols.forEach((s) => s.style.setProperty('--sol-x', pos));
       if (facade && lumPrete) {
-        const souffle = 0.86 + 0.14 * Math.sin(idle.t * 1.4) + Math.max(0, idle.x) * 0.2;
+        const souffle = 0.8 + 0.2 * Math.sin(idle.t * 1.8) + Math.max(0, idle.x) * 0.2;
         facade.style.setProperty('--lum', String(gsap.utils.clamp(0.72, 1, souffle)));
       }
     };

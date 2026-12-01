@@ -72,3 +72,6 @@ Choix : n°1, parce qu'il part des deux seuls objets visuels du client et tient 
 45. [ ] Contraste AA : phase 3.
 46. [x] Texte réel partout, aucun canvas.
 47. [x] Cibles : bouton Menu 44 px, Réserver 44 px au téléphone, 48 px sous `pointer: coarse` ; liens en ligne en `inline-block` + padding sous `pointer: coarse`.
+
+## Phase 3 (preuves)
+42 à 60 : audit.txt 0 FAIL ; report.json home2/carte/histoire/reservation (failed 0, overflow false, axe serious 0, LCP 1208 ms, CLS 0,007, scrollFps 60, idleMotion true) ; robots présent partout ; 0 tiret long ; sitemap-index lié. 61 à 63 : non prouvés (pas de critique neuf, outil Agent absent).
