@@ -1,4 +1,8 @@
-# ETAT pho-bo-portfolio (phase 2 sur 3, construction-2)
+# ETAT pho-bo-portfolio (phase 3 sur 3, QA terminée)
+
+## Phase 3
+- Contraste empile corrigé (blanc), tirets parasites de la carte nettoyés, build OK, RAPPORT.md écrit. Reste : UTILISATION.md (session mère), publication.
+
 
 ## Fait (phase 1)
 - Gabarit affiche adapté, contenu réel (carte 40 articles, horaires, adresse, téléphone, paiements), 6 pages, photos WebP, og.jpg, favicon.
