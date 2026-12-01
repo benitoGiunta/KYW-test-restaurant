@@ -1,4 +1,8 @@
-# ETAT, chez-rouge-portfolio, phase 2 sur 3 (motion, interactions, finitions)
+# ETAT, chez-rouge-portfolio, phase 3 sur 3 terminée (QA)
+
+Phase 3 : QA ciblée faite (QA-build.md absent), aucun défaut, build final OK, RAPPORT.md écrit. Reste : voir « Non vérifié » de RAPPORT.md ; UTILISATION.md (session mère).
+
+## Phase 2 (historique)
 
 ## Fait (phases 1 et 2)
 - Phase 1 : gabarit cahier adapté, 6 pages, données réelles, aucun placeholder (voir DESIGN.md).
