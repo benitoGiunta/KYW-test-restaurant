@@ -1,4 +1,4 @@
-# ETAT : Brasserie Entre Nous (awwwards), fin de la phase 2 (construction-2)
+# ETAT : Brasserie Entre Nous (awwwards), fin de la phase 3 (construction-3, QA)
 
 ## Fait
 - Phase 1 : concept « Entre nous », système, contenu, 5 pages statiques, favicon, og.png (voir DESIGN.md).
@@ -23,3 +23,8 @@
 - Pas de loader, pas de GL, pas de suiveur de curseur, aucun épinglage.
 - Menu mobile ajouté (contre la décision de phase 1) : exigé par le prompt de phase 2, et il donne « Appeler » en grand.
 - Le survol du mur resserre le mot au lieu de l'élargir (verbe « se pencher »).
+
+## Phase 3 (QA)
+- Corrigé : label-content-name-mismatch du logo, cibles tactiles, hero mobile, survol du téléphone du bandeau. Détail et mesures dans RAPPORT.md.
+- Reste : critique jury indépendant non fait (pas d'outil Agent) ; menu mobile à 320 px non revérifié par capture.
+- Piège : sous /dist, le serveur QA sert une copie (.qa-root) à rafraîchir après chaque build.
