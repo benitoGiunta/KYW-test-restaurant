@@ -64,7 +64,7 @@ export const sauces = [
   { nom: 'Wasabi yuzu', detail: 'peu piquant et salé' },
   { nom: 'Soja ponzu', detail: 'soja salé citronné' },
   { nom: 'Chilli', detail: 'très très piquant' },
-  { nom: 'Aïoli', detail: 'nouveau' },
+  { nom: 'Aïoli' },
   { nom: 'Sweet chilli', detail: 'peu piquant et sucré' },
   { nom: 'Spicy mayo', detail: 'peu piquant' },
   { nom: 'Aigre-douce' },
@@ -112,7 +112,7 @@ export const avis = {
   resume: '5 étoiles sur 276 avis',
   precision: 'Tous les commentaires proviennent de clients Takeaway.com ayant commandé sur O-Poké.',
   liste: [
-    { auteur: 'Héloïse', date: '7 aoû 2026', texte: 'Incroyable' },
-    { auteur: 'Solène', date: '8 jui 2026', texte: 'Oubli de boissons' },
+    { auteur: 'Héloïse', date: '7 août 2026', texte: 'Incroyable' },
+    { auteur: 'Solène', date: '8 juin 2026 (à confirmer)', texte: 'Oubli de boissons' },
   ],
 };

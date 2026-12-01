@@ -24,3 +24,9 @@
 
 ## Phase 3 (QA, 01/12)
 - Sloplint 0 FAIL / 0 REFLEX, build 5 pages OK, RAPPORT.md écrit. Seul écart : contraste de la note du pied KYW sur 404 (paquet partagé, non modifié). Entrée log hallmark finale laissée au workflow.
+
+## Revue 1 (relecteur-site, 01/12)
+- REVUE-1.md écrit : A_CORRIGER, 0 F0, 0 F1, 3 F2 (€ orphelin mobile, double contentinfo, JSON-LD/OG absents), 7 F3. Mesures maison (QA-revue1 absent, shoot en échec) ; serveur 4821 arrêté (PID 792).
+
+## Révision 1 (reviseur-site, 01/12)
+- F2-1, F2-2, F2-3 corrigés et vérifiés ; bonus F3-1, F3-2, F3-3, F3-4. Voir REVISION-1.md. Build 5 pages OK, `pnpm index` fait. Non traités : F3-5, F3-6, F3-7.
