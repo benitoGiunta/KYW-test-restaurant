@@ -1,0 +1,1 @@
+- 2026-12-01 : site MimP (6boulettes.be) : le HTML statique des pages /fr/menu/<id> est vide, la carte n'est que dans le rendu JS (capture-site.mjs sur chaque page, puis strip des balises de page.html) ; images sur admin.mimp.app/media/uploads/items/ (liens dans page.html), rendu probablement généré ; Facebook non lisible, avis via recherche seulement.
