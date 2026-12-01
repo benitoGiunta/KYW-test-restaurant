@@ -295,7 +295,7 @@ export const site: Restaurant = {
     'Frais de livraison expliqués en toute transparence',
   ],
   adieu: 'Bon appétit !',
-  colophon: 'Caractère Archivo (Google Fonts, licence OFL). Visuels : 6Boulettes (certains au rendu retouché ou généré, à confirmer). Couches du plat dessinées par KYW.',
+  colophon: 'Caractère Archivo (Google Fonts, licence OFL). Visuels : 6Boulettes (certains retouchés). Couches du plat dessinées par KYW.',
 };
 
 /** Photo par chemin (erreur explicite si le chemin n'existe pas : un gabarit ne doit pas pointer dans le vide). */
