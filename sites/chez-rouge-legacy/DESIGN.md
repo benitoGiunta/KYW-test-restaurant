@@ -35,4 +35,26 @@ Papier `oklch(99.5% 0.003 100)`, encre `oklch(16% 0 0)`, accent `#D5392C` (4,7:1
 - [x] 4. Couleur de marque lue dans les fichiers du client · preuve : photos/05-logo.jpg (213, 57, 44), tokens.css
 - [x] 5. Photos : celles du client d'abord, une seule photo libre créditée · preuve : src/components/Close.astro (data-credits)
 - [x] 6. Typographie française, aucun tiret cadratin · preuve : contrôle python sur src/
-- [ ] 7. sloplint rendu sur le site servi · reporté en phase 2 (le rendu file:// donne des faux FAIL de CSS non chargé)
+- [x] 7. sloplint rendu sur le site servi (`--render --stage hero --url`) · preuve : .logs/cr-leg-hero.log, 1 FAIL 34 faux positif (overflow-x: clip porté par base.css via @import, mesuré : scrollWidth <= clientWidth à 320, 375, 768, 1024, 1440 sur les 4 routes), 0 REFLEX
+
+## Phase 2 (interactions, états, responsive)
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : page.css, `.btn`, `.mast__nav a::after`, `[data-reveal]` (transform et opacity seulement)
+- [x] 6. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : page.css `a:not(.btn):focus-visible`, `.btn:focus-visible` (encre, pas rouge sur rouge)
+- [x] 7. Fallback reduced motion sur chaque animation, contenu visible sans script (27, 62) · preuve : base.css `prefers-reduced-motion`, page.css `.js [data-reveal]` ; mesuré : opacité 1 en reduce et sans JS, 4 panneaux de carte visibles sans JS
+- [x] 17. Hero en `svh` (6a) · preuve : page.css `.hero { min-height: calc(100svh - 72px) }`
+- [x] 19. Sticky non superposés (56) · preuve : masthead `top: 0` à `--z-sticky-nav` (300), barre de réservation `bottom: 0` à `--z-sticky` (200), `scroll-padding-top` 72 / 64 px
+- [ ] 20. Radios-onglets (53) · sans objet : onglets `role="tablist"` en JS, panneaux tous visibles sans script
+- [ ] 21. Vidéo de fond (28) · sans objet : aucune vidéo
+- [x] 22. Reveal sous `.js` seulement (62) · preuve : page.css `.js [data-reveal]`, classe posée par le script du head
+- [ ] 23. États d'input (39a) · sans objet : pas de formulaire, la réservation est le lien Zenchef (chezrouge.be) conservé ; `.btn:disabled` / `[aria-disabled]` défini par trois canaux (fond, bordure pointillée, curseur)
+- [ ] 24. Tooltip, auto-rotation (17, 18) · sans objet : aucun tooltip ni boucle
+- [ ] 29. Aucun faux envoi (70) · sans objet : aucun formulaire
+- [x] 30. SVG décoratifs `aria-hidden` (33) · preuve : aucun svg inline (logo en `<img alt="">`)
+- [x] 48. Hover : un signal, conteneur, pas de rebond, pas de toast (11, 12, 16) · preuve : voile encre qui monte (`.btn::before`), trait rouge qui se trace (`.mast__nav a::after`), le tout sous `@media (hover: hover)` ; aucun hover sur les rangées de carte (non interactives)
+- [x] 49. `:active`, `:disabled`, contrôles 44 à 52 px (26b, 39b) · preuve : `.btn` 48, `.btn--s` 44, liens du menu 56, onglets 44, `(pointer: coarse)` ; mesuré à 375 : seul le lien « Réalisé par » du paquet footer est à 24 px (non modifiable)
+- [x] 56. Un primaire rempli (F4) · preuve : Réserver du header en contour (`.btn--s`), « Réserver une table » rempli au bureau ; au téléphone la barre sticky est le seul rempli, hero et clôture passent en contour
+- [x] 58. Une recette de conteneur, un pattern de scroll (F7, F8) · preuve : un seul reveal (fondu + 14 px), pas de chorégraphie scroll (original statique)
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : base.css:4-6
+- [x] 72. Responsive (breakpoints 60rem et 40rem, capacités, tables restackées, safe-area) · preuve : page.css fin, base.css `.container` (env(safe-area-inset-*)), aucun débordement mesuré aux 5 largeurs
+- [x] 67. Étiquettes en casse de phrase, non trackées · preuve : sloplint 0 FAIL 67 (nav, étiquettes, boutons passés de majuscules mono à la casse de phrase)
+- Nav : stamp `nav: masthead, popover sous 60rem (Menu / Fermer, Échap ferme, liens 56 px)`. Hero review : `hero-review: self · pas d'outil Agent en session · sloplint --stage hero 0 REFLEX, 4 captures lues (1440, 375) · 3 findings (nav popover visible au bureau, trois boutons remplis au téléphone, hero dépasse le pli) · 3 resolved`.

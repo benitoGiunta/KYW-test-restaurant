@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { carte } from '../data/site';
 ---
 <Base page="menu" title="Menu du moment, Chez Rouge à Namur" description="La carte du moment de Chez Rouge : à partager, entrées, plats et desserts, avec les prix.">
-  <section class="menu container" aria-labelledby="m-t">
+  <section class="menu container" aria-labelledby="m-t" data-reveal>
     <h1 id="m-t">Menu du moment</h1>
     <p class="lead">Une carte courte qui change : trois assiettes à partager, quatre entrées, quatre plats, trois desserts.</p>
     <div class="switcher" data-switcher>
@@ -25,9 +25,9 @@ import { carte } from '../data/site';
     (function () {
       var root = document.querySelector('[data-switcher]'); if (!root) return;
       var tabs = [].slice.call(root.querySelectorAll('[role=tab]')), panels = [].slice.call(root.querySelectorAll('[role=tabpanel]'));
-      function show(i) { tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; }); panels.forEach(function (p, k) { p.hidden = k !== i; }); }
-      tabs.forEach(function (t, i) { t.addEventListener('click', function () { show(i); }); t.addEventListener('keydown', function (e) { var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null; if (n === null) return; n = (n + tabs.length) % tabs.length; show(n); tabs[n].focus(); }); });
-      show(0);
+      var ready = false; function show(i) { tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; }); panels.forEach(function (p, k) { p.hidden = k !== i; if (k === i && ready) { p.removeAttribute('data-shown'); void p.offsetWidth; p.setAttribute('data-shown', ''); } }); }
+      tabs.forEach(function (t, i) { t.addEventListener('click', function () { show(i); }); t.addEventListener('keydown', function (e) { var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null; if (e.key === 'Home') n = 0; else if (e.key === 'End') n = tabs.length - 1; if (n === null) return; e.preventDefault(); n = (n + tabs.length) % tabs.length; show(n); tabs[n].focus(); }); });
+      show(0); ready = true;
     })();
   </script>
 </Base>
