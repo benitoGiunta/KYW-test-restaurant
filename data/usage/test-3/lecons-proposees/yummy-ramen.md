@@ -6,3 +6,4 @@
 - 2026-12-01 · yummy-ramen · portfolio (phase 2) : un en-tête en `mix-blend-mode: difference` rend la nav illisible sur une photo claire (gyoza sur assiette blanche, ramen jaune) ; sur les pages ouvertes par un hero photo, ivoire + dégradé sombre en pseudo-élément (`body:has(.hero) .header`), encre sinon ; vérifié sur les 5 pages en 1440 et 390.
 - 01/12/2026 · yummy-ramen · awwwards (construction-2) : `scripts/planche.py` est refusé par le hook hors enveloppe : le lancer par `scripts/q.sh <id> python3 scripts/planche.py <sortie> <captures…>` (le prompt phase 2 ne le dit pas).
 - 2026-12-01 : sans favicon, Chromium logue un 404 console sur l'accueil ; ajouter <link rel="icon" href="data:,"> au gabarit Base.
+- 2026-12-01 · QA : le finding axe « 404 » des captures est la 404 brute de serve.mjs ; contrôler d'abord /<slug>/<variante>/404.html avant de corriger.

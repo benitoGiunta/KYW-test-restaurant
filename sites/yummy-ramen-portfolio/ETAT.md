@@ -10,3 +10,6 @@ Fait en phase 2 (motion, signature, interactions, états, mobile, reduced-motion
 Reste (phase 3 / captures) : shoot complet par l'agent captures, LCP mobile mesuré (hero 1000 px agrandi, léger flou connu), contraste hero après voile, pages carte/maison/emporter au clavier, pnpm index et commit déjà faits côté dist.
 Pièges : la photo hero (1000 px) est la seule de qualité ; pas de repère local dans le plan (aucun connu) ; Uber Eats et TGTG sans lien ; UTILISATION.md non touché (gabarits/ interdit) ; e-mail `null`.
 Hypothèses : l'état ouvert/fermé s'appuie sur les horaires du site actuel (non confirmés par le restaurant).
+
+# Phase 3/3 (QA) terminée
+Fait : planches lues, 404 réelle vérifiée (0 axe), survol `.link` renforcé (épaisseur 2 px), rebuild OK, RAPPORT.md écrit. Reste : rien de bloquant ; publication par la session de correction.
