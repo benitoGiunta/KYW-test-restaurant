@@ -16,3 +16,6 @@
 - 2026-12-01 : le serveur  avec  et un mini-script Playwright (executablePath chromium) suffisent à mesurer cibles < 24 px et nombre de <footer> en quelques secondes.
 - 2026-12-01 relecteur-site yummy-ramen awwwards (passe 2) : le grep `dist/` sur les phrases retirées + un script maison (axe complet, cibles < 24 px, 404 réelle) + 2 passes LCP/CLS CDP suffisent à vérifier une révision CSS/texte en 12 réponses ; `curl -o /dev/null` est refusé par le hook hors q.sh.
 - 2026-12-01 publication : agents/publication.md étape 3 demande `git add -A`, interdit par les leçons (arbre souvent sale : data/suivi.html, dist/suivi, QA-revue*.md, dist des autres sites) ; la consigne devrait lister les chemins du site, dist/<slug>/, dist/index.html et dist/gabarits/index.html.
+2026-12-01 : le scan brouillon attrape aussi les attributs data-credits/data-alt des composants, pas seulement le texte visible.
+2026-12-01 : shoot.mjs --steps 3 sur 2 pages dépasse 120 s en foreground ; lancer en arrière-plan.
+2026-12-01 : le défilement horizontal à scroll-snap exige scroll-padding-inline égal au padding, sinon le contrôle des bords signale « colle ».

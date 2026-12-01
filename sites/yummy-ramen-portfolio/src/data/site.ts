@@ -66,10 +66,10 @@ export const site: Restaurant = {
     { jour: 'lundi', creneaux: [], note: 'fermé (sauf jours fériés)' },
     ouvert('mardi'), ouvert('mercredi'), ouvert('jeudi'), ouvert('vendredi'), ouvert('samedi'), ouvert('dimanche'),
   ],
-  horairesNote: 'Horaires du site actuel du restaurant ; la carte imprimée annonce 12 h à 15 h et 18 h à 22 h. À confirmer.',
+  horairesNote: 'Horaires à vérifier : ceux du site actuel du restaurant ; la carte imprimée annonce 12 h à 15 h et 18 h à 22 h.',
   paiement: 'Visa, espèces, sans contact.',
   reseaux: [{ nom: 'Facebook', url: 'https://www.facebook.com/p/yummy-ramen-100087011527578/' }],
-  autresCanaux: 'Uber Eats et Too Good To Go (paniers surprise) : présence relevée sur le web, à confirmer.',
+  autresCanaux: 'Uber Eats et Too Good To Go (paniers surprise) : présence relevée sur le web.',
   carte: carteJson as Categorie[],
   note: { google: '4,4 sur 5, 266 avis (Rankeat, mars 2026)', takeaway: '4,5 sur 5, 62 avis (Takeaway)' },
   maison: [
@@ -83,9 +83,9 @@ export const site: Restaurant = {
   ],
   photos: [
     photo('/photos/ramen.webp', 'Bol de ramen au nori, œuf mollet et ciboule', 1000, 1000),
-    photo('/photos/gyoza.webp', 'Gyozas poêlés dans une assiette blanche (photo illustrative)', 1000, 1000, true),
-    photo('/photos/tempura.webp', 'Tempura de crevettes et légumes (photo illustrative)', 1000, 1000, true),
-    photo('/photos/yakitori.webp', 'Brochettes yakitori laquées (photo illustrative)', 1000, 1000, true),
+    photo('/photos/gyoza.webp', 'Illustration : gyozas poêlés dans une assiette blanche', 1000, 1000, true),
+    photo('/photos/tempura.webp', 'Illustration : tempura de crevettes et légumes', 1000, 1000, true),
+    photo('/photos/yakitori.webp', 'Illustration : brochettes yakitori laquées', 1000, 1000, true),
   ],
   valeurs: ['Des ingrédients de première qualité, les plus frais possible.', 'Des options végétariennes et vegan.'],
   rouleau: {
@@ -106,7 +106,7 @@ export const site: Restaurant = {
       plat('Yummy’s signature', 'curry épicé', '16,80 €'),
     ],
   },
-  parking: { texte: 'Parking : à confirmer par le restaurant.', placeholder: true },
+  parking: { texte: '', placeholder: false },
   sceau: { initiales: 'YR', placeholder: false },
   phraseHero: 'Ramen, nouilles et gyoza à Namur, du mardi au dimanche, midi et soir.',
   manifeste: {

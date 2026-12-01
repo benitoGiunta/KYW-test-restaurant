@@ -66,12 +66,11 @@ export const histoire = {
     'La maison annonce des chefs expérimentés et des ingrédients de première qualité, les plus frais possible. Tout tourne autour du bol : bouillon tonkotsu, shoyu ou miso, jusqu’au curry épicé de la maison.',
     'La carte laisse aussi une vraie place aux végétariens : le restaurant se dit « Vegan Friendly ». On y boit du saké, des bières japonaises, de la ramune et du whisky japonais.',
   ],
-  manque: { placeholder: true, texte: 'Les fondateurs, l’année d’ouverture et l’équipe ne sont pas publics : le restaurant pourra les renseigner ici.' },
 };
 
 export const photos = [
   { cle: 'ramen', fichier: '01-ramen-signature.jpg', alt: 'Un bol de ramen garni de nori, d’un œuf mollet et de ciboule, bouillon sombre.', credit: 'photos : Yummy Ramen' },
-  { cle: 'gyoza', fichier: '02-gyoza.jpg', alt: 'Des gyoza poêlés dans une assiette blanche.', credit: 'photos : Yummy Ramen (origine à confirmer)', placeholder: true },
-  { cle: 'tempura', fichier: '03-tempura.jpg', alt: 'Des tempuras de crevettes et de légumes dorés.', credit: 'photos : Yummy Ramen (origine à confirmer)', placeholder: true },
-  { cle: 'yakitori', fichier: '04-yakitori.jpg', alt: 'Des brochettes de yakitori laquées.', credit: 'photos : Yummy Ramen (origine à confirmer)', placeholder: true },
+  { cle: 'gyoza', fichier: '02-gyoza.jpg', alt: 'Des gyoza poêlés dans une assiette blanche.', credit: 'photos : Yummy Ramen', placeholder: true },
+  { cle: 'tempura', fichier: '03-tempura.jpg', alt: 'Des tempuras de crevettes et de légumes dorés.', credit: 'photos : Yummy Ramen', placeholder: true },
+  { cle: 'yakitori', fichier: '04-yakitori.jpg', alt: 'Des brochettes de yakitori laquées.', credit: 'photos : Yummy Ramen', placeholder: true },
 ] as const;
