@@ -43,10 +43,10 @@ Polices : Google Fonts (Gabarito 800, Manrope 500 et 700), preconnect dans `Base
 - **Photo** : `<figure data-slot data-alt>` avec `width`/`height`, `srcset` pour la photo de la photothèque, bandeau `fetchpriority="high"`, autre lazy, crédit.
 
 ## Controls
-Bouton principal pêche, texte `--color-accent-ink`, 48px ; secondaire contour 2px ink ; liens ink 700, soulignement pêche au survol ; focus `--color-focus`. Nav mobile, états complets : phase 2.
+Bouton principal pêche, texte `--color-accent-ink`, 48px ; secondaire contour 2px ink ; liens ink 700, soulignement pêche au survol ; focus `--color-focus`. Nav : slab 72px, une ligne ; sous 60rem les liens passent dans un `<nav popover>` sous la barre (bouton menu 48px, `aria-expanded` suivi par `toggle`, Échap et clic dehors natifs, se ferme sur un lien) ; « Commander » reste dans la barre (« en ligne » masqué sous 40rem). Sans Popover, les liens restent en ligne défilables. Boutons : huit états (`:hover` sous `(hover: hover)`, `:active`, `:focus-visible` 3px pêche-jaune sans transition, `:disabled`/`aria-disabled` par opacité, curseur et barré). Horaires : le jour courant (heure de Namur) est marqué `aria-current="date"` et « Aujourd’hui » par script. Pas de formulaire de réservation ni de switcher : une carte, la commande est un lien externe conservé.
 
 ## Motion
-Aucune en phase 1 (appui de 1px sur les boutons).
+Caractère brisk, états seulement (Squeeze § Motion : « no reveal, no parallax, no loop »). Appui de 1px (`:active`), tuile de l'index qui monte d'un cran de vert au survol (`--dur-micro`), menu mobile en popover (`--dur-short` `--ease-out` à l'ouverture, `--dur-micro` `--ease-in` à la fermeture), arrivée par l'index : le titre de la section atteinte (`:target`) se souligne en pêche (`--dur-long`, couleur seule). Défilement doux sous `no-preference`. Aucun reveal au scroll (waive 22, voir ci-dessous), aucune boucle, aucun toast.
 
 ## Sur-utilisation
 - [x] 1. Audit lancé (`sloplint --before`) · preuve : `.hallmark/before.txt`, AUDIT.md
@@ -56,4 +56,20 @@ Aucune en phase 1 (appui de 1px sur les boutons).
 - [x] 5. Comp avant build (deux comps) · preuve : comp.md, `.hallmark/comps/`
 - [x] 6. Aucune donnée inventée, placeholders marqués · preuve : `data-placeholder` dans index.astro et review.astro
 - [x] 7. Noindex, pied KYW, mention sur chaque page · preuve : grep sur dist/o-poke/legacy (5 pages)
-- [ ] 8. Rendu mobile, motion, jury : phases 2 et 3
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : page.css, transitions listées sur `background-color`, `transform`, `opacity`, `overlay`, `display`
+- [x] 6. `:focus-visible` partout, instantané (`transition: none`), jaune `--color-focus` · preuve : page.css `.btn:focus-visible`, `.nav__burger:focus-visible`, `.index a:focus-visible`, base.css:6 ; Tab 1 sur le skip link (test Playwright)
+- [x] 7. Fallback reduced motion : base.css (`animation-duration: 0.01ms`) ; défilement doux sous `no-preference` seulement (`scroll-behavior` mesuré `auto` en reduce) ; aucun contenu caché au repos
+- [ ] 22. Reveal : waive, Squeeze § Motion interdit le reveal ; aucun contenu n'est masqué au repos
+- [x] 17. Hero sans `vh` (hauteur du contenu) · preuve : grep `vh` ne trouve que `100dvh` (menu)
+- [x] 19. Sticky non superposés : nav `top: 0` seule, `.piments` sticky à 96px sous la nav de 74px · page.css
+- [x] 20, 21. Sans objet : pas de radios-onglets, pas de vidéo
+- [x] 23, 29. Sans objet : pas de formulaire ; aucun faux envoi
+- [x] 24. Aucune auto-rotation ni tooltip
+- [x] 30. SVG du menu en `aria-hidden="true" focusable="false"` · Nav.astro
+- [x] 48. Hover : un signal par conteneur, sous `(hover: hover)`, pas de rebond, pas de toast · page.css
+- [x] 49. `:active`, `:disabled`, contrôles de 48px (burger 48, CTA 48, liens de menu 56), cibles tactiles 44px sous `(pointer: coarse)` · test à 375 (sauf lien « Réalisé par » du paquet KYW)
+- [x] 56. Un primaire rempli de recette unique (pêche) · page.css `.btn--primary`
+- [x] 58. Une recette de conteneur (carte chaude, tuile, puits), pilule limitée au lien de nav courant et à « Aujourd’hui » ; aucune chorégraphie de scroll
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` · base.css:3-5
+- [x] 72. Responsive : breakpoints 60rem et 40rem, `(hover: hover)`, `(pointer: coarse)`, safe-area dans le panneau de menu, aucun débordement horizontal à 375 sur les 4 pages (scrollWidth)
+- [ ] 8. Jury et shoot complet : phase 3 et agent captures

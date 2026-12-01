@@ -1,23 +1,23 @@
-# ETAT · O-Poké · variante legacy · phase 1 (construction-1), 01/12/2026
+# ETAT · O-Poké · variante legacy · phase 2 (construction-2), 01/12/2026
 
-## Fait
-- Audit (AUDIT.md), deal/draw/scaffold Squeeze, stamp, DESIGN.md, comp.md (2 comps HTML).
-- `src/data/site.ts` (données du client), Base, Nav (slab), Horaires, Photo, SiteFooter.
-- Pages : / (hero index, bandeau, bowls et bento, entrées, riz et sauces, boissons, horaires), /review, /contact, /colofon, 404. Routes d'origine gardées.
-- Build passe (`scripts/q.sh build pnpm build:site sites/o-poke-legacy` -> `dist/o-poke/legacy/`) ; noindex, mention et kyw-signature présents sur les 5 pages.
-- sloplint --render (serveur local, `--url`) : reste REFLEX 59 (écart de 60 px entre sections, non localisé) et REFLEX 77 sur /review ; FAIL 34 sur Base.astro = faux positif du linter (clip posé dans page.css, base.css et un `<style is:global>`).
+## Fait (phase 2)
+- Nav : popover sous 60rem (burger 48px, `aria-expanded` suivi, Échap, fermeture sur lien), CTA « Commander » dans la barre, repli sans Popover ; desktop inchangé (slab 72px).
+- Boutons huit états (`:active`, `:disabled`, focus instantané), hovers sous `(hover: hover)`, cibles 44px sous `(pointer: coarse)`.
+- Horaires : jour courant (heure de Namur) marqué par script (« Aujourd’hui », `aria-current="date"`).
+- Signature d'état : tuile d'index qui s'éclaircit au survol ; arrivée par l'index = titre de section souligné pêche (`:target`). Défilement doux sous `no-preference`, reduced-motion couvert par base.css.
+- /review : tuile « 5 étoiles sur 276 avis » en carte chaude + 2 avis en trois colonnes (REFLEX 77 levé) ; pied avec 120px de respiration (REFLEX 59 levé) ; sauces : dernière tuile pleine largeur (orphelin F20).
+- Bugs de phase 1 corrigés : (1) le bandeau n'était jamais rendu (prop `slot` de Photo lue par Astro comme nom de slot : renommée `emplacement`) ; (2) au téléphone la photo des piments (position static) couvrait la fenêtre ; (3) « Commanderen ligne » (espace perdu).
+- Hero review : auto-notation `self` (pas d'outil Agent) : `hero-review: ship (self) · 2 findings · 2 resolved` (bandeau rendu, piments mobile). Comp : écart restant = la comp n'avait pas de bandeau sous le fold, ici il entre dans le premier écran à 1280x800 (waive 44c gardé).
+- sloplint hero : 0 FAIL ; index et /review : 0 FAIL, 0 REFLEX ; reste WARN F19 (4 graisses, 400 vient du paquet KYW/pied), WARN 77 sur /review (4 sections, page courte). Build passe, 5 pages. Tests Playwright ciblés (375 : 0 débordement sur 4 pages, menu ouvre/ferme, burger 48x48 ; desktop : focus, hover, :target).
+- Reveal : non fait volontairement (Squeeze § Motion : pas de reveal), waive 22 noté dans DESIGN.md.
 
-## Reste (phases 2 et 3)
-- Nav au mobile 375, jour courant des horaires (étape de surface), reveal unique, états :disabled/:active.
-- Captures et planches desktop/mobile ; relecture des comps c1/c2 (choix fait sur mesures, pas à l'image) ; fold 1280x800.
-- Localiser REFLEX 59 ; donner de la masse à /review (REFLEX 77) ; WARN 58 (mots du fold) ; pas de `pnpm index` ni commit des dist faits ici si absent du git log.
+## Reste (phase 3 et agent captures)
+- Shoot complet desktop/mobile et lecture des planches ; jury ; vérifier fold 1280x800 (hero finit à 600px, bandeau entre dans l'écran).
+- Entrée `log` finale du journal (sections, shape) ; `pnpm index`, commit des dist et push selon le workflow (non faits ici).
 - Photos : remplacer le bandeau générique et le placeholder piments dès que le client fournit les siennes.
-- Entrée `log` finale du journal (sections, shape) en phase 3.
+- Contenu à faire confirmer : téléphone, avis, note 276 avis (inchangé).
 
-## Décisions et hypothèses
-- Marquee Hero avec hero Index (le menu ouvrait l'original) ; draw eb648d gardé ; Switcher midi/soir et réservation écartés (une carte, pas de réservation).
-- Squeeze : le vert saturé porte la fraîcheur des bowls ; Hum et Studio écartés.
-- Photothèque sans plat japonais ni bowl : un placeholder (piments sur un marché, sur les sauces), illustratif ; bandeau générique Takeaway du client repris tel quel, illustratif.
-- Téléphone +32 493 99 85 99 repris de restaurants.json (absent du site d'origine) : à faire confirmer. « Ouvrir dans Maps » par adresse, aucun GPS inventé.
-- Avis « Incroyable » (Héloïse, 7 aoû 2026) et « Oubli de boissons » (Solène, 8 jui 2026) mot pour mot ; « 5 étoiles sur 276 avis » est la mention du site d'origine (Takeaway.com) ; à vérifier avec le client.
-- Un seul slot `.fill` (composition des bowls) et une note de vérification des avis ; aucun horaire ni chiffre inventé. « Sur place / à emporter » non affirmé.
+## Pièges
+- Le premier chargement de `astro dev` recharge la page (Vite) : attendre 1,5 s avant `evaluate`.
+- Dépôt partagé : d'autres sites (awwwards) modifient `dist/` et `data/` ; ne committer que `sites/o-poke-legacy/**` et `dist/o-poke/legacy/`.
+- Un `.hallmark/shots/p2-*.png` (captures ciblées de phase 2) est gitignoré.
