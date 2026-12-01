@@ -2,15 +2,41 @@
 import { resto } from '../data/site';
 const { page } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { href: base, label: 'Accueil', page: 'accueil' },
+  { href: `${base}#bouillons`, label: 'Les bouillons' },
+  { href: `${base}#horaires`, label: 'Horaires' },
+  { href: `${base}contact/`, label: 'Contact', page: 'contact' },
+];
 ---
 <header class="site-header">
-  <div class="container site-header__in">
-    <a class="brand" href={base} aria-label="Yangguofu, accueil"><img src={`${base}photos/logo.png`} width="200" height="75" alt="Yangguofu 楊國福" /></a>
-    <nav class="site-nav" aria-label="Principale">
-      <a href={base} aria-current={page === 'accueil' ? 'page' : undefined}>Accueil</a>
-      <a href={`${base}contact/`} aria-current={page === 'contact' ? 'page' : undefined}>Contact</a>
-      <a href={resto.origineEn} hreflang="en" lang="en">EN</a>
-      <a class="btn btn--sm" href={resto.commande}>Commande en ligne</a>
+  {/* Hallmark · nav : banner over a bar. Le bandeau (adresse, téléphone) défile et disparaît ; la barre reste épinglée (sticky top négatif, aucune animation de géométrie) */}
+  <div class="banner">
+    <div class="container banner__in">
+      <span class="banner__adr">{resto.adresse[0]}, {resto.adresse[1]}</span>
+      <a class="banner__tel" href={resto.telHref}>{resto.tel}</a>
+    </div>
+  </div>
+  <div class="bar">
+    <div class="container bar__in">
+      <a class="brand" href={base} aria-label="Yangguofu, accueil"><img src={`${base}photos/logo.png`} width="200" height="75" alt="Yangguofu 楊國福" /></a>
+      <nav class="site-nav" aria-label="Principale">
+        {liens.map((l) => <a href={l.href} aria-current={l.page && l.page === page ? 'page' : undefined}>{l.label}</a>)}
+        <a href={resto.origineEn} hreflang="en" lang="en">EN</a>
+      </nav>
+      <div class="bar__act">
+        <a class="btn btn--sm" href={resto.commande}>Commande en ligne</a>
+        <button class="menu-btn" type="button" popovertarget="menu" aria-label="Ouvrir le menu"><span class="menu-btn__bars" aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </div>
+  <div id="menu" class="menu" popover>
+    <button class="menu__close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Fermer le menu"><span class="menu__x" aria-hidden="true"></span></button>
+    <nav class="menu__nav" aria-label="Menu">
+      {liens.map((l, i) => <a href={l.href} style={`--i:${i}`} aria-current={l.page && l.page === page ? 'page' : undefined}>{l.label}</a>)}
+      <a href={resto.origineEn} hreflang="en" lang="en" style="--i:4">English version</a>
+      <a class="btn" href={resto.commande} style="--i:5">Commande en ligne</a>
     </nav>
+    <p class="menu__tel"><a href={resto.telHref}>{resto.tel}</a></p>
   </div>
 </header>

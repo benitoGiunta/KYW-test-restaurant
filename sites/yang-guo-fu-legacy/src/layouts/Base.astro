@@ -30,6 +30,30 @@ const cjk = encodeURIComponent('麻辣烫经典草本骨汤酸甜番茄石磨醇
   <Pied />
   <script is:inline>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
   document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+  <script is:inline>
+  (() => {
+    // un seul reveal : IntersectionObserver, une fois, visible sans script (.js [data-reveal])
+    const els = document.querySelectorAll('[data-reveal]');
+    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+      els.forEach((el) => io.observe(el));
+    } else els.forEach((el) => el.classList.add('is-in'));
+    // jour courant dans les horaires (heure de Bruxelles)
+    const j = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Europe/Brussels' }).format(new Date());
+    const idx = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(j);
+    document.querySelectorAll('.hours__row[data-jour="' + idx + '"]').forEach((r) => r.setAttribute('aria-current', 'date'));
+    // menu mobile : un clic sur un lien referme la feuille
+    const menu = document.getElementById('menu');
+    if (menu) menu.addEventListener('click', (e) => { if (e.target.closest('a') && menu.matches(':popover-open')) menu.hidePopover(); });
+    // pesée : poids x prix au poids (3,49 € les 100 g)
+    document.querySelectorAll('[data-pesee]').forEach((box) => {
+      const r = box.querySelector('input'), g = box.querySelector('[data-pesee-g]'), p = box.querySelector('[data-pesee-p]'), f = box.querySelector('[data-pesee-fill]');
+      const fmt = new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR' }), prix = parseFloat(box.dataset.prix);
+      const maj = () => { const v = +r.value, lo = +r.min, hi = +r.max; g.textContent = v; p.textContent = fmt.format((v * prix) / 100); f.style.setProperty('--p', (v - lo) / (hi - lo)); };
+      r.addEventListener('input', maj); maj(); box.hidden = false;
+    });
+  })();
+  </script>
   <KywFooter base={import.meta.env.BASE_URL} />
 </body>
 </html>
