@@ -92,3 +92,6 @@ Test de l'échange : A ne tient pas avec un autre restaurant (les codes sont ceu
 45. À mesurer en phase 3 (états remplis : jaune sur laque, laque sur crème, rouge sur crème).
 46. [x] Texte réel partout ; légendes du bol en HTML.
 47. [x] Cibles : lettres du hero 44 × 44 au bureau, ≥ 40 × 44 à 320 px ; CTA 52 px, « Appeler » 44 px (mesures .logs/pb2-test.log).
+
+## Phase 3 (QA)
+42-43, 48-60 : preuves .shots/<page>/report.json et .shots/audit.txt (0 FAIL, 0 axe, 0 console, 0 requête échouée, overflowX faux, reduced.hiddenText 0, noHoverChange vide, LCP mobile 1128 à 2048 ms, CLS 0, page la plus lourde 972 Ko, JS 60 Ko gz). 61-63 : critique neuf impossible sans outil Agent, jury non réalisé (voir RAPPORT.md).

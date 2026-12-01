@@ -7,7 +7,7 @@ export const site = {
   nom: 'Phở Bo',
   nomSEO: 'Phở Bo (Phobo)',
   baseline: 'Vietnamese Streetfood & Drinks',
-  description: 'Phở Bo, street food vietnamienne et thaïe à emporter à Namur, Rue du Président 9. Phở, bobun, rice paper rolls, dim sum : dites le numéro, commandez en ligne ou par téléphone.',
+  description: 'Phở Bo, street food vietnamienne et thaïe à emporter à Namur, Rue du Président 9. Phở, bobun, rolls, dim sum : dites le numéro, commandez.',
   typeCuisine: ['Vietnamienne', 'Thaïe', 'Street food'],
   adresse: { rue: 'Rue du Président', numero: '9', cp: '5000', commune: 'Namur', pays: 'BE' },
   geo: { lat: 50.46346, lon: 4.8639716 },
