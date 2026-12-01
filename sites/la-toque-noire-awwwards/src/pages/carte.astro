@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+import { tempsCarte, rubriques, prix, restaurant as r } from '../data/site';
+---
+<Base title="La carte" description="La carte de La Toque Noire à Namur : entrées, pâtes fraîches, viandes, côté mer, vins italiens, desserts et digestifs, avec les prix.">
+  <section class="page-tete wrap">
+    <h1 class="display page-titre">La carte</h1>
+    <p class="page-chapeau">Cuisine italienne, plats créés à la minute. Certains produits, comme la soppressata, sont servis selon disponibilité.</p>
+  </section>
+  <div class="wrap carte">
+    <nav class="carte__rail" aria-label="Rubriques de la carte">
+      {tempsCarte.map((t) => (
+        <div>
+          <p class="carte__rail-temps">{t.nom}</p>
+          <ul>{t.rubriques.map((x) => (<li><a class="nav-lien" href={`#${x.id}`}>{x.nom}</a></li>))}</ul>
+        </div>
+      ))}
+    </nav>
+    <div class="carte__corps">
+      {tempsCarte.map((t) => (
+        <div class="carte__temps">
+          <h2 class="display carte__temps-titre">{t.nom}</h2>
+          {t.rubriques.map((x) => (
+            <section class="rubrique" id={x.id} aria-labelledby={`h-${x.id}`}>
+              <h3 id={`h-${x.id}`} class="display rubrique__titre">{x.nom}</h3>
+              <ul class="plats">
+                {x.plats.map((p) => (
+                  <li class="plat">
+                    <div class="plat__texte">
+                      <p class="plat__nom">{p.nom}</p>
+                      {p.desc && <p class="plat__desc">{p.desc}</p>}
+                    </div>
+                    <p class="plat__prix prix">{prix(p.prix)}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <section class="final final--carte wrap" aria-labelledby="cf">
+    <h2 id="cf" class="display final__titre">À table ou à emporter.</h2>
+    <p class="final__actes">
+      <a class="btn btn--plein" href={u('/reservation/')}>Réserver</a>
+      <a class="btn" href={r.reservationUrl} target="_blank" rel="noopener">Commander en ligne (nouvel onglet)</a>
+    </p>
+  </section>
+</Base>

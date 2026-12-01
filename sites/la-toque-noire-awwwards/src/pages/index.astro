@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import Toque from '../components/Toque.astro';
+import { u } from '../lib/url';
+import { restaurant as r, rubriques, truffe, crusco, nbTable, jours, prix, tel } from '../data/site';
+const table = rubriques.filter((x) => x.temps === 'Table');
+const ouverts = jours.filter((j) => j.soir || j.midi);
+---
+<Base description="La Toque Noire Ristorante à Namur (Temploux) : pâtes fraîches, tagliata, truffe et vins d’Italie. Plats créés à la minute, ouvert du lundi au samedi.">
+  <section class="hero" aria-labelledby="titre">
+    <div class="wrap hero__grille">
+      <h1 id="titre" class="display hero__titre"><span class="hero__ligne">La Toque</span> <span class="hero__ligne hero__ligne--ital">Noire</span></h1>
+      <Toque class="hero__toque" />
+      <p class="hero__meta">Ristorante italien<br />{r.adresse.rue} {r.adresse.numero}, {r.adresse.commune} ({r.adresse.quartier})</p>
+      <p class="hero__actes">
+        <a class="btn btn--plein" href={`tel:${r.telephoneHref}`}>Appeler le {tel()}</a>
+        <a class="btn" href={u('/carte/')}>Voir la carte</a>
+      </p>
+    </div>
+    <span class="lisere lisere--hero" aria-hidden="true"></span>
+  </section>
+
+  <section class="statement wrap" aria-labelledby="minute">
+    <h2 id="minute" class="display statement__texte">Les plats sont créés <em>à la minute.</em></h2>
+    <p class="statement__corps">Pâtes fraîches, tagliata, gambas à la plancha, tiramisu maison : {nbTable} lignes à table, une cave italienne, du lundi au samedi.</p>
+  </section>
+
+  <section class="index" data-tone="nappe" aria-labelledby="carte-titre">
+    <div class="wrap index__grille">
+      <h2 id="carte-titre" class="display index__titre">La carte,<br />rubrique par rubrique</h2>
+      <ul class="index__liste">
+        {rubriques.map((x) => (
+          <li>
+            <a class="index__ligne" href={u(`/carte/#${x.id}`)}>
+              <span class="index__nom">{x.nom}</span>
+              <span class="index__n">{x.plats.length} {x.plats.length > 1 ? 'lignes' : 'ligne'}</span>
+              <span class="index__prix">{x.min === x.max ? prix(x.min) : `${prix(x.min)} à ${prix(x.max)}`}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="truffe wrap" aria-labelledby="truffe-titre">
+    <p class="truffe__chiffre display" aria-hidden="true">{truffe.length}</p>
+    <div class="truffe__texte">
+      <h2 id="truffe-titre" class="display truffe__titre">plats à la truffe</h2>
+      <p>Crème de truffe, huile de truffe, pesto de truffe : elle passe des entrées aux viandes. Le crusco IGP, poivron séché de Basilicate, revient sur {crusco.length} lignes.</p>
+      <ul class="truffe__liste">
+        {truffe.map((p) => (<li><span>{p.nom}</span> <span class="prix">{prix(p.prix)}</span></li>))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="pratique" data-tone="nappe" aria-labelledby="pratique-titre">
+    <div class="wrap pratique__grille">
+      <div class="pratique__adresse">
+        <h2 id="pratique-titre" class="display pratique__titre">À table à Temploux</h2>
+        <p class="pratique__lieu">{r.adresse.rue} {r.adresse.numero}<br />{r.adresse.cp} {r.adresse.commune}</p>
+        <p><a class="lien pratique__tel" href={`tel:${r.telephoneHref}`}>{tel()}</a></p>
+      </div>
+      <div class="pratique__horaires">
+        <h3 class="pratique__sous">Horaires</h3>
+        <ul class="horaires">
+          {jours.map((j) => (
+            <li><span class="horaires__jour">{j.jour}</span><span class="horaires__h">{j.soir || j.midi ? [j.midi, j.soir].filter(Boolean).join(' · ') : 'Fermé'}</span></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="final wrap" aria-labelledby="final-titre">
+    <h2 id="final-titre" class="display final__titre">Une table&nbsp;? Appelez.</h2>
+    <a class="final__tel display" href={`tel:${r.telephoneHref}`}>{tel()}</a>
+    <p class="final__actes">
+      <a class="btn btn--plein" href={u('/reservation/')}>Réserver</a>
+      <a class="btn" href={r.reservationUrl} target="_blank" rel="noopener">Commander en ligne (nouvel onglet)</a>
+    </p>
+  </section>
+</Base>
