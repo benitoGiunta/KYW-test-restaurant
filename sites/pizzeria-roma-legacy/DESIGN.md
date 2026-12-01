@@ -54,3 +54,17 @@ Source : `src/styles/tokens.css` (scaffold Vellum). Papier `oklch(94% 0.024 82)`
 - [x] 58. Une recette de conteneur (filet), aucun pattern de scroll (thème immobile)
 - [x] 63. `::selection`, `caret-color`, `scrollbar-color` (base.css:3-5) ; `accent-color` des radios
 - [x] 72. Responsive : breakpoints 60rem et 40rem en `rem`, `(hover: hover)`, `(pointer: coarse)`, carte restackée (prix à droite conservé), barre d'ancres en défilement horizontal au téléphone, gouttière 16 px, `scrollWidth` = 375 sur les 7 pages
+
+## Checklist phase 3 (01/12/2026) : points restants, preuve chacun
+- [x] Floor 1, 18 : `grep -c "#[0-9a-f]{3,6}\|rgb("` page.css et base.css = 0 (couleurs dans tokens.css)
+- [x] 4 : `html, body { overflow-x: clip }` base.css:2 ; mesuré sans débordement à 1280 et 375 (phase 2)
+- [x] 9, 10, 28 : aucun eyebrow ni capitale trackée, aucun tiret cadratin dans les pages (grep 0), aucun « Tous droits réservés » (grep 0)
+- [x] 12, 13, 34, 42 : hero titre + phrase + deux actions ; sloplint --render 7 pages : 44c et 79 levés (waivers en tête de page.css, preuve capture 1440x900)
+- [x] 16 : sloplint --render, 7 URL : 0 FAIL, 0 REFLEX, 20 waived, 14 WARN (49 faux positifs `.btn` nowrap, F4 `.btn--inv` sur bande sombre)
+- [x] 26 : photo tagliere recadrée (bandes blanches du fichier source retirées, 722x616) ; aucune image cassée
+- [x] 35, 36 : waive 8 (forme gardée du site d'origine) ; 59 corrigé (carte : écarts `--section-gap`)
+- [x] 44 : 77 livraison corrigé en section pleine largeur (h2 au-dessus, deux listes), waive 77 pour la hauteur de liste
+- [x] 55, 57 : tabulaires sur prix et horaires ; guillemets typographiques
+- [x] 66 : `lang`, `<title>`, description sur 8 routes ; noindex, mention et kyw-signature sur 8 routes (grep)
+- [x] 68-71 : gabarits de type, OKLCH, un axe, photos du client uniquement, hero `fetchpriority`
+- Non jugé ici faute d'outil sous-agent : finish review sous-agent (auto-notation `self` en phase 2), jury.
