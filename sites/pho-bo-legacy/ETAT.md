@@ -9,3 +9,6 @@ QA-build.md absent : captures ciblées refaites ici. Corrections : index mobile 
 
 ## Reste
 Rien de bloquant. Photo manquante : le lieu (façade ou comptoir). Menu mobile : voile sur la barre, bouton Menu non inversé (accepté).
+
+## Passe 2 (relecteur-site)
+REVUE-2.md écrit : A_CORRIGER (0 F0, 0 F1, 2 F2, 6 F3). R1-1 à R1-4 confirmés ; R1-5 partiel (og:image et canonical relatifs). Nouveau F2 : logo d'en-tête écrasé sous 390 px (70 px à 360, 30 px à 320). F3 de la passe 1 non traités (fourchette de prix, nbsp, phrase de livraison répétée, crédit photo) + tirets et coquilles du client dans la carte. Serveur 4761 arrêté.
