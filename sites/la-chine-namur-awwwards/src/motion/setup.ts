@@ -1,9 +1,14 @@
-// Mouvement global de La Chine (phase 1 : transition de base ; le compteur « Composer » arrive en phase 2).
+// Mouvement global de La Chine : pilote « Composer » (cadran + compteur), menu mobile, transition.
 // Rideau cinabre qui monte, nom de la maison au centre, puis dégagement vers le haut.
 import { gsap } from 'gsap';
 import { ease, setTransition } from '../engine';
+import { startIdle, startCompteur } from './composer';
+import { startMenu } from './menu';
 
 export function setupMotion() {
+  startIdle();
+  startCompteur();
+  startMenu();
   setTransition({
     leave: (c) => {
       const panneau = c.querySelector('.curtain__panel');
