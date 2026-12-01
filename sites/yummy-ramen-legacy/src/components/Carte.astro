@@ -1,0 +1,53 @@
+---
+import { carte, carteImprimee } from '../data/site';
+---
+<section class="carte well grained" id="carte" aria-labelledby="carte-titre">
+  <div class="container">
+    <div class="carte__head">
+      <h2 id="carte-titre">La carte</h2>
+      <p class="lead">Ramen en shoyu, miso ou tonkotsu, menus, accompagnements, desserts et boissons.</p>
+    </div>
+    <div class="switcher" data-switcher>
+      <div class="switcher__tabs" role="tablist" aria-label="Rubriques de la carte">
+        {carte.map((r, i) => (
+          <button class="tab" role="tab" type="button" id={`tab-${r.id}`} aria-controls={`panel-${r.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{r.titre}</button>
+        ))}
+      </div>
+      {carte.map((r, i) => (
+        <div class="panel" role="tabpanel" id={`panel-${r.id}`} aria-labelledby={`tab-${r.id}`} data-active={i === 0 ? 'true' : 'false'}>
+          {r.blocs.map((b) => (
+            <div class="bloc">
+              {b.titre && <h3>{b.titre}</h3>}
+              <ul class="rows">
+                {b.plats.map((p) => (
+                  <li class="row">
+                    <span class="row__nom">{p.nom}{p.description && <small>{p.description}</small>}</span>
+                    <span class="row__prix num">{p.prix}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+    <p class="carte__pied"><a href={carteImprimee} rel="noopener">Voir la carte imprimée 2024</a></p>
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-switcher]').forEach((sw) => {
+    const tabs = Array.from(sw.querySelectorAll<HTMLButtonElement>('[role=tab]'));
+    const show = (t: HTMLButtonElement) => {
+      tabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; sw.querySelector<HTMLElement>('#' + x.getAttribute('aria-controls'))!.dataset.active = String(on); });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(t));
+      t.addEventListener('keydown', (e) => {
+        const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!k) return;
+        e.preventDefault();
+        const n = tabs[(i + k + tabs.length) % tabs.length]; n.focus(); show(n);
+      });
+    });
+  });
+</script>
