@@ -1,5 +1,5 @@
-// Motion « Ardoise » : s'efface et se réécrit. Loader ardoise à trait jaune, rideau qui balaie de gauche à droite,
-// lignes qui s'écrivent, suggestion du jour effacée puis réécrite, aperçu photo qui suit le pointeur, marquee d'état.
+// Motion « Ardoise » de La Chine : s'efface et se réécrit. Loader à trait doré, rideau qui balaie de gauche à droite,
+// lignes et titres de rubrique qui s'écrivent, index sticky à trait glissant (scroll-spy), aperçu photo qui suit le pointeur, marquee d'état.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, onScroll, prefersReducedMotion, isTouch } from '../engine';
@@ -27,7 +27,7 @@ export function setupMotion() {
   });
 
   onPage(() => {
-    const cleanups = [etat(), suggestion(), onglets(), lignesEcrites(), apercu(), prixEcrits(), motsGeants(), aujourdhui(), formulaire()];
+    const cleanups = [etat(), rubriques(), lignesEcrites(), apercu(), prixEcrits(), motsGeants(), aujourdhui(), dragon()];
     return () => cleanups.forEach((c) => c && c());
   });
 }
@@ -73,83 +73,6 @@ function etat() {
   return () => clearInterval(id);
 }
 
-/** Suggestion du jour : ouvre sur le jour réel ; flèches ; effacement (clip-path gauche → droite) puis réécriture mot à mot. */
-function suggestion() {
-  const root = document.querySelector<HTMLElement>('[data-jour]');
-  if (!root) return;
-  const data = JSON.parse(root.dataset.jour || '[]') as { jour: string; texte: string; prix: string | null; placeholder: boolean }[];
-  const label = root.querySelector<HTMLElement>('[data-jour-label]')!;
-  const texte = root.querySelector<HTMLElement>('[data-jour-texte]')!;
-  const prix = root.querySelector<HTMLElement>('[data-jour-prix]')!;
-  const marque = root.querySelector<HTMLElement>('[data-jour-marque]')!;
-  const ligne = root.querySelector<HTMLElement>('[data-jour-ligne]')!;
-  let i = data.findIndex((d) => d.jour === JOURS[new Date().getDay()]);
-  if (i < 0) i = 0;
-  const reduced = prefersReducedMotion();
-  let tl: gsap.core.Timeline | null = null;
-  const ecrire = (d: (typeof data)[number], estAujourdhui: boolean) => {
-    label.textContent = estAujourdhui ? `Aujourd'hui, ${d.jour}` : d.jour[0].toUpperCase() + d.jour.slice(1);
-    texte.innerHTML = d.texte.split(' ').map((m) => `<span class="mot">${m}</span>`).join(' ');
-    prix.textContent = d.prix || '';
-    marque.hidden = !d.placeholder;
-  };
-  const aller = (n: number) => {
-    i = (n + data.length) % data.length;
-    const d = data[i];
-    const estAujourdhui = d.jour === JOURS[new Date().getDay()];
-    if (reduced) { ecrire(d, estAujourdhui); return; }
-    tl?.kill();
-    tl = gsap.timeline()
-      .to(ligne, { clipPath: 'inset(0 0 0 100%)', duration: 0.5, ease: ease.inOut })
-      .add(() => ecrire(d, estAujourdhui))
-      .set(ligne, { clipPath: 'inset(0 0 0 0)' })
-      .from(ligne.querySelectorAll('.mot'), { yPercent: 60, autoAlpha: 0, duration: 0.5, ease: ease.out, stagger: 0.08 })
-      .from(prix, { autoAlpha: 0, duration: 0.4 }, '-=0.3');
-  };
-  ecrire(data[i], true);
-  const prev = root.querySelector<HTMLButtonElement>('[data-dir="prev"]');
-  const next = root.querySelector<HTMLButtonElement>('[data-dir="next"]');
-  const onPrev = () => aller(i - 1);
-  const onNext = () => aller(i + 1);
-  prev?.addEventListener('click', onPrev);
-  next?.addEventListener('click', onNext);
-  return () => { prev?.removeEventListener('click', onPrev); next?.removeEventListener('click', onNext); tl?.kill(); };
-}
-
-/** Onglets midi / soir : soulignement jaune qui glisse ; aria-selected ; panneaux. Par défaut le service en cours ou le soir. */
-function onglets() {
-  const root = document.querySelector<HTMLElement>('[data-onglets]');
-  if (!root) return;
-  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-  const trait = root.querySelector<HTMLElement>('[data-trait]');
-  const panneaux = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')!)!);
-  const poser = (tab: HTMLButtonElement, anime: boolean) => {
-    if (!trait) return;
-    const r = tab.getBoundingClientRect();
-    const rr = root.getBoundingClientRect();
-    if (!anime) gsap.set(trait, { width: r.width, x: r.left - rr.left });
-    else gsap.to(trait, { width: r.width, x: r.left - rr.left, duration: 0.5, ease: ease.out });
-  };
-  const choisir = (idx: number, anime = true) => {
-    tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === idx)); t.tabIndex = k === idx ? 0 : -1; panneaux[k].hidden = k !== idx; });
-    poser(tabs[idx], anime);
-    const lignes = panneaux[idx].querySelectorAll<HTMLElement>('[data-ecrit]');
-    lignes.forEach((l) => ScrollTrigger.refresh());
-  };
-  const h = new Date().getHours();
-  const defaut = tabs.findIndex((t) => t.dataset.service === (h < 15 ? 'midi' : 'soir'));
-  choisir(defaut < 0 ? 0 : defaut, false);
-  const handlers = tabs.map((t, k) => { const f = () => choisir(k); t.addEventListener('click', f); return f; });
-  const clavier = (e: KeyboardEvent) => {
-    const cur = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const n = (cur + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length; choisir(n); tabs[n].focus(); }
-  };
-  root.addEventListener('keydown', clavier);
-  const resize = () => { const cur = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'); if (cur >= 0) poser(tabs[cur], false); };
-  addEventListener('resize', resize);
-  return () => { tabs.forEach((t, k) => t.removeEventListener('click', handlers[k])); root.removeEventListener('keydown', clavier); removeEventListener('resize', resize); };
-}
-
 /** Les lignes s'écrivent de haut en bas (clip-path gauche → droite, stagger 0,04). CSS : .motion [data-ecrit] .ligne clip fermé. */
 function lignesEcrites() {
   if (prefersReducedMotion()) return;
@@ -160,6 +83,8 @@ function lignesEcrites() {
       trigger: l, start: 'top 92%', once: true,
       onEnter: () => {
         l.classList.add('est-ecrit');
+        const cat = l.closest<HTMLElement>('.cat');
+        if (cat) { cat.classList.add('est-ecrite'); gsap.fromTo(cat.querySelector('.cat__titre'), { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.6, ease: ease.out, clearProps: 'clipPath' }); }
         gsap.fromTo(lignes, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.7, ease: ease.out, stagger: 0.04, clearProps: 'clipPath' });
       },
     });
@@ -230,13 +155,52 @@ function aujourdhui() {
   document.querySelectorAll<HTMLElement>(`[data-jour-ligne-tab="${jour}"]`).forEach((tr) => { tr.dataset.aujourdhui = ''; });
 }
 
-/** Formulaire sans backend : la validation ouvre l'outil de réservation réel ; date minimale = aujourd'hui. */
-function formulaire() {
-  const form = document.querySelector<HTMLFormElement>('[data-reservation]');
-  if (!form) return;
-  const date = form.querySelector<HTMLInputElement>('input[type="date"]');
-  if (date) { const d = new Date(); date.min = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
-  const go = (e: SubmitEvent) => { e.preventDefault(); window.open(form.action, '_blank', 'noopener'); };
-  form.addEventListener('submit', go);
-  return () => form.removeEventListener('submit', go);
+/** Index sticky : la rubrique en cours de lecture est marquée (aria-current), un trait doré glisse sous elle,
+ *  l'index défile pour la garder visible (mobile). Un clic ou une ancre dans l'URL met à jour sans attendre le défilement. */
+function rubriques() {
+  const nav = document.querySelector<HTMLElement>('.rubriques');
+  if (!nav) return;
+  const liens = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+  const cibles = liens.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  const trait = nav.querySelector<HTMLElement>('.rubriques__trait');
+  const reduit = prefersReducedMotion();
+  let actif = -2, raf = 0;
+  const marquer = (i: number) => {
+    if (i === actif) return;
+    actif = i;
+    liens.forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (!trait) return;
+    if (i < 0) { trait.style.opacity = '0'; return; }
+    const a = liens[i];
+    trait.style.opacity = '1';
+    trait.style.setProperty('--x', `${a.offsetLeft}px`);
+    trait.style.setProperty('--w', `${a.offsetWidth}px`);
+    const vise = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
+    if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: Math.max(0, vise), behavior: reduit ? 'auto' : 'smooth' });
+  };
+  const lire = () => {
+    raf = 0;
+    const seuil = nav.getBoundingClientRect().bottom + 24;
+    let k = -1;
+    cibles.forEach((c, j) => { if (c && c.getBoundingClientRect().top <= seuil) k = j; });
+    marquer(k);
+  };
+  const demande = () => { if (!raf) raf = requestAnimationFrame(lire); };
+  const clic = (e: Event) => { const i = liens.indexOf(e.currentTarget as HTMLAnchorElement); if (i >= 0) marquer(i); };
+  liens.forEach((a) => a.addEventListener('click', clic));
+  addEventListener('scroll', demande, { passive: true });
+  addEventListener('resize', demande, { passive: true });
+  lire();
+  return () => { if (raf) cancelAnimationFrame(raf); removeEventListener('scroll', demande); removeEventListener('resize', demande); liens.forEach((a) => a.removeEventListener('click', clic)); };
+}
+
+/** Dragon du logo : respire très lentement (échelle et angle), ralentit au survol. Repos du site ; absent en reduced motion. */
+function dragon() {
+  const logo = document.querySelector<HTMLElement>('.ardoise__logo');
+  if (!logo || prefersReducedMotion()) return;
+  const t = gsap.to(logo, { rotate: 4, scale: 1.04, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  const lent = () => gsap.to(t, { timeScale: 0.25, duration: 0.6 });
+  const vif = () => gsap.to(t, { timeScale: 1, duration: 0.6 });
+  logo.addEventListener('pointerenter', lent); logo.addEventListener('pointerleave', vif);
+  return () => { t.kill(); logo.removeEventListener('pointerenter', lent); logo.removeEventListener('pointerleave', vif); };
 }
