@@ -1,6 +1,12 @@
-# ETAT yummy-ramen-portfolio, construction phase 1/3
-Fait : choix du gabarit encre (DESIGN.md), contenu (site.ts, carte.json), 5 pages + 404 (accueil, carte, maison, emporter, reservation), composants Plan et Venir réécrits, photos WebP (ramen, gyoza, tempura, yakitori + variantes 960), favicon, og.jpg, build OK (`pnpm build:site` -> dist/yummy-ramen/portfolio/).
-Reste (phases 2-3) : QA navigateur (captures desktop/mobile/reduced motion), vérifier le rouleau (12 plats, titres verticaux « Les bols »), débordements du menu à 4 liens, tester le contraste du hero (photo claire sous voile), animations, `scripts/q.sh` audit, pnpm index, commit des dist.
-Décisions : pas de photo sur les plats du rouleau (lien photo/plat non prouvé) ; alt neutres ; photos 02-04 marquées « illustratives » ; photo 05 et planches non utilisées ; horaires du site actuel avec note « à confirmer » ; réservation = téléphone (aucun outil connu) ; Uber Eats et TGTG sans lien (non vérifiés) ; UTILISATION.md non touché (gabarits/ interdit).
-Pièges : photos 1000 px agrandies en hero plein écran (léger flou possible) ; chercher des photos libres de salle si le temps le permet (`photos.mjs sheet`) ; pas de e-mail public.
-Hypothèses : le hero ramen est la photo réelle du restaurant (index.json qualité 4).
+# ETAT yummy-ramen-portfolio, construction phase 2/3
+Fait en phase 1 : gabarit encre, contenu (site.ts, carte.json), 5 pages + 404, composants Plan/Venir, photos WebP, favicon, og.jpg.
+Fait en phase 2 (motion, signature, interactions, états, mobile, reduced-motion, finitions) :
+- Signature Rouleau vérifiée : 12 plats épinglés en 1440 (pin + scrub, traits de pinceau, sceau en fin de course), snap natif en 390, défilement natif en reduced motion (traits et sceau déjà dessinés). 0 erreur console, aucun débordement (1440 et 390, 6 pages).
+- En-tête : blend `difference` retiré (nav illisible sur photos claires) ; ivoire + dégradé sombre sur les pages à hero photo, encre sur la 404. Vérifié 5 pages x 2 largeurs.
+- État « ouvert » calculé depuis les horaires (heure de Bruxelles, `etat()` dans `src/motion/setup.ts`) : en-tête (desktop) et bloc Venir ; testé par `page.clock` à 6 instants (ouvert 12-15 h 30 et 18-22 h 30, « ouvre à 18 h », « ouvre demain à 12 h », lundi fermé). Horaires du site actuel, « à confirmer » déjà affiché.
+- Interactions : survol des lignes de carte (nom décalé, prix et puce vermillon, `@media (hover: hover)`), `:active` des boutons ; focus-visible vermillon déjà global (Tab vérifié).
+- Accueil : les cinq menus passent en lignes (même style que la carte, prix à droite) au lieu d'une pile centrée ; légendes de la galerie ne sont plus coupées en mobile.
+- Clics réels sur les 4 liens de l'en-tête (1440 et 390) : URL change, elementFromPoint = lien. Bas de page en fenêtre : bande KYW et mention « Maquette KYW… » visibles. Audit (accueil) : 0 FAIL, 4 WARN connus (sitemap/robots sous base, horaires répétés Venir + pied).
+Reste (phase 3 / captures) : shoot complet par l'agent captures, LCP mobile mesuré (hero 1000 px agrandi, léger flou connu), contraste hero après voile, pages carte/maison/emporter au clavier, pnpm index et commit déjà faits côté dist.
+Pièges : la photo hero (1000 px) est la seule de qualité ; pas de repère local dans le plan (aucun connu) ; Uber Eats et TGTG sans lien ; UTILISATION.md non touché (gabarits/ interdit) ; e-mail `null`.
+Hypothèses : l'état ouvert/fermé s'appuie sur les horaires du site actuel (non confirmés par le restaurant).

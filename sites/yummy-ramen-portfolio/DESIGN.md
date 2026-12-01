@@ -23,3 +23,9 @@ Carte complète (89 lignes) importée depuis donnees.json dans `src/data/carte.j
 1. Gabarit explicitement prévu pour ramen/izakaya, carte longue sur une page dédiée.
 2. Contenu 100 % issu du dossier, aucune invention.
 3. Limite : une seule vraie photo, trois photos de stock marquées « illustratives », pas d'histoire ni d'équipe.
+
+## Phase 2 (motion, états, finitions)
+- Motion : conservée du gabarit (loader, rideau horizontal, hero peint, titres verticaux qui s'allument, Rouleau épinglé, tracés du plan, sceaux), repli statique en reduced motion.
+- En-tête : couleur par contexte (ivoire sur photo avec dégradé, encre sur ivoire) au lieu du blend `difference`.
+- Nouvel état : « Ouvert / Fermé, ouvre à… » calculé côté client depuis `site.horaires` (en-tête desktop, bloc Venir).
+- Lignes de carte : survol (décalage du nom, accent vermillon). Menus de l'accueil en lignes alignées à gauche.

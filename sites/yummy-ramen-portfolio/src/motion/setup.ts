@@ -29,7 +29,7 @@ export function setupMotion() {
   });
 
   onPage(({ intro }) => {
-    const cs = [heroIntro(intro), vapeur(), traces(), allumage(), rouleau(), sceaux(), horloge(), dateMinimum()];
+    const cs = [heroIntro(intro), vapeur(), traces(), allumage(), rouleau(), sceaux(), horloge(), etat(), dateMinimum()];
     return () => cs.forEach((c) => c());
   });
 }
@@ -188,6 +188,43 @@ function horloge() {
   const tick = () => { el.textContent = fmt.format(new Date()); };
   tick();
   const id = setInterval(tick, 20000);
+  return () => clearInterval(id);
+}
+
+/** État « ouvert » calculé depuis les horaires (heure de Bruxelles) : jamais écrit en dur. */
+function etat() {
+  const els = [...document.querySelectorAll<HTMLElement>('[data-etat]')];
+  if (!els.length) return noop;
+  const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const fmt = new Intl.DateTimeFormat('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Brussels' });
+  const min = (h: string) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+  const calc = (hor: { jour: string; creneaux: { ouverture: string; fermeture: string }[] }[]) => {
+    const parts = Object.fromEntries(fmt.formatToParts(new Date()).map((p) => [p.type, p.value]));
+    const en = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const i = en.indexOf(String(parts.weekday).toLowerCase());
+    const now = Number(parts.hour) * 60 + Number(parts.minute);
+    const du = (j: number) => hor.find((h) => h.jour === jours[(i + j) % 7])?.creneaux ?? [];
+    const jour = du(0);
+    const ouvert = jour.find((c) => now >= min(c.ouverture) && now < min(c.fermeture));
+    if (ouvert) return { ouvert: true, texte: `Ouvert, jusqu’à ${ouvert.fermeture.replace(':', ' h ').replace(/ h 00$/, ' h')}` };
+    const suite = jour.find((c) => now < min(c.ouverture));
+    if (suite) return { ouvert: false, texte: `Fermé, ouvre à ${suite.ouverture.replace(':', ' h ').replace(/ h 00$/, ' h')}` };
+    for (let j = 1; j <= 7; j++) {
+      const c = du(j)[0];
+      if (c) return { ouvert: false, texte: `Fermé, ouvre ${j === 1 ? 'demain' : jours[(i + j) % 7]} à ${c.ouverture.replace(':', ' h ').replace(/ h 00$/, ' h')}` };
+    }
+    return { ouvert: false, texte: 'Fermé' };
+  };
+  const maj = () => els.forEach((el) => {
+    try {
+      const e = calc(JSON.parse(el.dataset.horaires || '[]'));
+      el.textContent = e.texte;
+      el.dataset.ouvert = String(e.ouvert);
+      el.hidden = false;
+    } catch { el.hidden = true; }
+  });
+  maj();
+  const id = setInterval(maj, 60000);
   return () => clearInterval(id);
 }
 
