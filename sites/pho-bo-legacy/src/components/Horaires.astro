@@ -2,9 +2,10 @@
 import { site } from '../data/site';
 ---
 <section class="section" id="horaires" aria-labelledby="h-horaires">
-  <div class="container lieu">
+  <div class="container lieu" data-reveal>
     <div>
       <h2 id="h-horaires">Horaires et adresse</h2>
+      <p class="status" id="statut" aria-live="polite"></p>
       <address>{site.adresse.rue}<br />{site.adresse.ville}<br /><a class="link" href={site.telHref}>{site.telephone}</a></address>
       <div class="actions">
         <a class="btn" href={site.commande} rel="noopener">Commander à emporter</a>
@@ -12,8 +13,8 @@ import { site } from '../data/site';
       </div>
     </div>
     <dl class="schedule">
-      {site.horaires.map((j) => (
-        <div class={j.h ? undefined : 'is-closed'}>
+      {site.horaires.map((j, i) => (
+        <div class={j.h ? undefined : 'is-closed'} data-jour={i}>
           <dt>{j.jour}</dt>
           <dd>{j.h ? <time datetime={j.iso!}>{j.h}</time> : 'Fermé'}</dd>
         </div>
@@ -21,3 +22,18 @@ import { site } from '../data/site';
     </dl>
   </div>
 </section>
+<script is:inline set:html={`(function(){
+  var rows=document.querySelectorAll('.schedule [data-jour]'); if(!rows.length) return;
+  var now=new Date(); var parts=new Intl.DateTimeFormat('fr-BE',{timeZone:'Europe/Brussels',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(now);
+  var g=function(t){var x=parts.filter(function(p){return p.type===t})[0];return x?x.value:''};
+  var wd=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'].indexOf(g('weekday').toLowerCase()); if(wd<0) return;
+  var min=parseInt(g('hour'),10)*60+parseInt(g('minute'),10);
+  var row=rows[wd]; row.classList.add('is-today'); row.setAttribute('aria-current','date');
+  var dt=row.querySelector('dt'); var tag=document.createElement('span'); tag.className='today'; tag.textContent='Aujourd’hui'; dt.appendChild(tag);
+  var t=function(r){var time=r.querySelector('time'); if(!time) return null; var m=time.getAttribute('datetime').split('/'); var c=function(v){var a=v.split(':');return parseInt(a[0],10)*60+parseInt(a[1],10)}; return {o:c(m[0]),f:c(m[1]),txt:time.textContent.split(' à ')}};
+  var h=t(row); var out=document.getElementById('statut'); if(!out) return;
+  var fmt=function(n){var hh=Math.floor(n/60),mm=n%60;return hh+' h '+(mm<10?'0':'')+mm};
+  if(h&&min>=h.o&&min<h.f){out.textContent='Ouvert maintenant, jusqu’à '+fmt(h.f)+' (horaires habituels).';out.dataset.etat='ouvert';return;}
+  var noms=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+  for(var k=0;k<7;k++){var d=(wd+k)%7; var r=t(rows[d]); if(!r) continue; if(k===0&&min>=r.o) continue; out.textContent='Fermé en ce moment. Ouverture '+(k===0?'aujourd’hui':k===1?'demain':noms[d])+' à '+fmt(r.o)+' (horaires habituels).';out.dataset.etat='ferme';return;}
+})();`} />

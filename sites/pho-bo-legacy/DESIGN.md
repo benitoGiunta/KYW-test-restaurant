@@ -22,7 +22,7 @@ Papier `--color-paper` crème, encre `--color-ink` brun-noir, spot `--color-acce
 
 ## Composants
 - **Carte** : Rows (code col. 1, nom et description col. 2, prix Ultra à droite, `tabular-nums`), tag « Végétarien » en pilule de texte (jamais l'émoji d'origine), un puits photo par rayon dans la colonne latérale (réf. layout.md § 5, F6, F24, F25).
-- **Horaires** : Schedule en `<dl>`, `<time>`, dimanche en `--color-muted` sans barré, dits une fois et placés en fin de page (69). Jour courant : phase 2.
+- **Horaires** : Schedule en `<dl>`, `<time>`, dimanche en `--color-muted` sans barré, dits une fois et placés en fin de page (69). Jour courant : `is-today` posé par script (fuseau Europe/Brussels), pastille « Aujourd’hui » et ligne d’état « Ouvert maintenant, jusqu’à … » ou « Fermé en ce moment. Ouverture … » calculée depuis les horaires habituels.
 - **Pied** : colonnes d'index (carte, venir, payer), `data-credits`, KywFooter ensuite ; ni « Tous droits réservés » ni newsletter.
 - **Photo** : `<figure>` / `data-slot`, `width`/`height`, hero `fetchpriority="high"`, le reste lazy, légende = un fait.
 
@@ -33,4 +33,27 @@ Papier `--color-paper` crème, encre `--color-ink` brun-noir, spot `--color-acce
 - [x] 4. Audit avec `sloplint --before` · preuve : `.hallmark/before.txt`
 - [x] 5. Comp deux variantes avant le build · preuve : `comp.md`, `.hallmark/comps/`
 - [x] 6. sloplint rendu sur URL locale · preuve : `.logs/legacy-sloplint3.log` (1 FAIL 34, faux positif : `overflow-x: clip` est dans `base.css:2`)
-- [ ] 7. Revue visuelle, réaction aux gates Reflex ouverts : phase 2
+- [x] 7. Revue visuelle du hero (auto-notation `self` : pas d'outil sous-agent) : ship, 1 finding résolu (Commander de la nav passé en contour pour garder un seul primaire rempli au premier écran) · preuve : `.hallmark/shots/localhost-4321-pho-bo-legacy-hero-*.png`, `.logs/legacy2-sloplint3.log` (0 FAIL)
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : `page.css` (transitions listées : couleur, opacity, transform)
+- [x] 6. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : `base.css:6`, `page.css` (« contrastes des focus sur fonds sombres » : bande et pied), mesure clavier `legacy2-test2`
+- [x] 7b. Fallback reduced motion sur chaque animation, contenu visible sans script (27, 62) · preuve : `page.css` bloc `prefers-reduced-motion`, mesure : opacité des `[data-reveal]` = 1 sans JS et en mouvement réduit (`legacy2-test`)
+- [x] 17. Hero sans `vh` (6a) · preuve : `grep "vh" page.css` vide ; hero en flux, hauteur par le contenu
+- [x] 19. Sticky non superposés (56) · preuve : nav `sticky top 0` à `--z-sticky-nav` 300, `.cat__side` à `top: nav-h + 24` (mesure 115 px sous la nav de 91 px), `scroll-padding-top` 96 px (> nav) : ancre `#extras` à 96 px
+- [x] 20. Radios-onglets (53) : sans objet, aucun switcher (liste unique, ancres)
+- [x] 21. Vidéo de fond (28a, 28b) : sans objet, aucune vidéo
+- [x] 22. Reveal sous `.js` seulement, un seul recette (`data-reveal`, IntersectionObserver) · preuve : `page.css` « mouvement », `Base.astro` script
+- [x] 23. États d'input (39a) : sans objet, aucun champ (commande en ligne externe, pas de formulaire de réservation : le lien d’origine `phobo.be/shop/` EST la commande)
+- [x] 24. Tooltip et auto-rotation (17, 18) : sans objet
+- [x] 29. Aucun faux envoi (70) : sans objet, aucun formulaire
+- [x] 30. SVG décoratifs : aucun SVG ni canvas
+- [x] 48. Hover : `@media (hover: hover)`, un signal par conteneur (fond de la ligne d'index, contour/fond des boutons), aucun rebond, aucun toast
+- [x] 49. `:active` sur boutons, liens, index, jump, menu ; `:disabled` du bouton défini ; contrôles 44 à 52 px (menu 52, boutons 48, liens 44, `pointer: coarse` pour le pied)
+- [x] 56. Un seul primaire rempli par recette (`.btn`), nav en contour (`.btn--outline`), bande en `.btn--paper`
+- [x] 58. Un pattern de scroll : aucun (posture Counter) ; pilules limitées aux tags et au bouton jump
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` · preuve : `base.css:3-5`
+- [x] 72. Responsive : breakpoints 60rem et 40rem, `hover`/`pointer`, `overflow-x: clip` html et body, mesure `scrollWidth` = largeur à 375, 768 et 1440 (`legacy2-test`)
+
+## Phase 2 : interactions, mouvement, états
+- **Nav** : barre de mât sticky 91/75 px ; sous 60rem les liens passent dans un menu `popover` natif (bouton « Menu », fond voilé, fermeture au clic sur un lien) ; `Commander` en contour dans la barre. Skip link et `main tabindex="-1"`.
+- **Mouvement (calme)** : à l'arrivée la trame de points fond (900 ms) puis le bol se pose (échelle 0,96 vers 1, 700 ms) ; un seul reveal (`data-reveal` : index, panneau phở, horaires) ; reduced-motion : tout statique.
+- **Signature** : la trame vermillon du puits ; le bol sort de la trame.
