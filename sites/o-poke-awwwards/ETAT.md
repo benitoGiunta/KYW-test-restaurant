@@ -1,21 +1,24 @@
-# ETAT o-poke awwwards, construction phase 1 (01/12/2026)
+# ETAT o-poke awwwards, construction phase 2 (01/12/2026)
 
-## Fait
-- DESIGN.md : brief, 3 concepts notés (choix B « Onze sauces », verbe napper), Concept Card, palette, typo, grille, plan de composition, checklist 1 à 18 (9 en partie).
-- Contenu `src/data/site.ts` (carte complète, 11 sauces avec couleurs, horaires, avis du site actuel attribués, espace réservé marqué `placeholder`).
-- Pages : `/`, `/carte/`, `/a-propos/`, `/reservation/` (« Commander et venir »), `404`. Mise en page statique complète, desktop et 390 px, zéro débordement horizontal mesuré sur les 5 pages.
-- Engine copié de la variante atelier-de-bossime (identique à engine.md sans GL), tokens, styles, favicon (rond du logo), og.png (hero), polices Bricolage 800 + Switzer 400/500.
-- Build OK (`scripts/q.sh build pnpm build:site sites/o-poke-awwwards`), dist/o-poke/awwwards/ généré. Mesures hero 1440, 1280, 1024, 390 : h1 et CTA dans le viewport, display à gauche ≥ 12 px (optique).
+## Fait (phase 1)
+- DESIGN.md, contenu `site.ts`, 5 pages statiques, engine, tokens, polices, favicon, og.png ; voir DESIGN.md.
 
-## Reste (phases 2 et 3)
-- Nappage : fond de `<html>` qui change de sauce au scroll (clip-path, variables `--c-bg`/`--c-fg`), transition de page en rond rouge/bande, hover lignes de sauce, repos du rond (respiration), révélations `data-reveal`/`data-split`.
-- Pied : barre des 11 sauces statique pour l'instant. OG composée (le rond + mot) à refaire, carte : aperçu au survol facultatif.
-- QA navigateur complète, axe, clavier, LCP, RAPPORT.md (non écrit en phase 1), points 9 et 42 à 63 de la checklist.
+## Fait (phase 2)
+- `src/motion/nappage.ts` (pilote du nappage : bandes et lignes de sauce scrubbées, barre du pied et bande Commande nappées une fois, 404 à l'intro, gouttes au pointeur et au repos, anneau du hero qui respire, transition de page par nappe de sauce tirée au sort + nom), `idle.ts`, `menu.ts`, `setup.ts`.
+- Reveals déclaratifs sur toutes les pages (`data-split`, `data-reveal`, `data-intro`).
+- Hovers sous `(hover: hover)`, mêmes états au focus, `:active` ; lien du pied KYW souligné au survol.
+- Menu mobile sous 600 px (bouton Menu, panneau Chilli plein écran, focus piégé, Échap, retour du focus) ; hero mobile sans trou ; mot du rideau limité en taille.
+- Build OK (`scripts/q.sh build pnpm build:site sites/o-poke-awwwards`). Contrôles navigateur ciblés : 0 erreur console, débordement 390 = 0, réduit sans texte caché ni clip-path. Captures de travail dans `.shots/p2-*` (non commitées).
+- DESIGN.md : checklist 19 à 47 cochée avec preuves (35, 36, 39, 44, 45 à confirmer par report.json).
+
+## Reste (phase 3)
+- Shoot complet (agent captures), lire `hover`, `idleMotion`, `reduced`, `keyboard`, contraste, LCP (le hero n'a pas de loader ; h1 en SplitText chars).
+- OG composée (rond + mot), RAPPORT.md (données douteuses listées dans l'ETAT de phase 1 : Arizona 3,90/3,80, « moutarde sucrée », e-mail de restaurants.json, avis Takeaway.com), jury.
+- Petit défaut vu : sur la 404 (fond Chilli), le rond rouge du logo de l'en-tête se voit peu ; le bouton Commander de l'en-tête y reçoit une bordure claire (`body:has(.perdu)`).
 
 ## Décisions et pièges
-- Nom « O'Poké » (donnees.json) ; logo et site actuel : « O-Poké ». Logo non affiché (cercle blanc imposé) : seul le rond rouge est repris en CSS.
-- Pas de réservation de table : CTA « Commander » (Takeaway.com) + tel ; nav « Commander » pointe `/reservation/`. Sur place non confirmé : dit tel quel.
-- Une seule image : bandeau générique (qualité 2) marqué illustratif, en bande scrollable sur mobile ; pas de Picsum (aléatoire, hors sujet).
-- Données douteuses à noter dans RAPPORT.md : Arizona 3,90 € (boissons) et 3,80 € (asiatiques) ; « moutarde sucré » corrigé en « sucrée » ; e-mail info@opoke.be vient de restaurants.json ; avis 5/5 sur 276 = clients Takeaway.com, repris du site actuel.
-- Piège : `.format b` et `.entete h1` en `--t-mega` débordaient (mots trop larges) : tailles dédiées.
-- Serveur de test port 4417 arrêté (PID dans .logs/opoke-serve.pid).
+- Pas de loader, pas de GL, pas de follower (`#cursor` absent) : décisions de la Concept Card.
+- Le clip-path découpe la bande entière (fond et texte) : jamais de texte foncé sur le fond soja pendant le nappage.
+- Le polygone de nappe vaut `none` à n = 1 (pas de coût de rendu au repos) ; le ticker ne redessine que les nappes en mouvement.
+- `planche.py` et `curl -o` doivent passer par `scripts/q.sh` (hook).
+- Serveur de test port 4418 arrêté (PID dans `.logs/opoke-aw2-serve.pid`).

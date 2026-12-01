@@ -1,3 +1,11 @@
-// Motion globale d'O'Poké : phase 1, rien d'animé. Le nappage (transition de page et fond qui change de
-// sauce) arrive en phase 2 (DESIGN.md « Mouvement »). Pas de loader ni de WebGL.
-export function setupMotion() {}
+// Motion globale d'O'Poké, appelée une fois par le layout (start(setupMotion)).
+// Pas de loader (Concept Card : on commande en trois secondes), pas de WebGL (aplats de couleur).
+import { startIdle } from './idle';
+import { startNappage } from './nappage';
+import { startMenu } from './menu';
+
+export function setupMotion() {
+  startIdle();
+  startNappage();
+  startMenu();
+}

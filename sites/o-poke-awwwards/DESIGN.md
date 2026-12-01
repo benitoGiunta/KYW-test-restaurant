@@ -65,7 +65,7 @@ CARTE   index des catégories | lignes (nom ... prix) | sauces en lignes coloré
 COMMANDER  poster (Commander) | deux actions | adresse + plan | horaires | pied
 404       bande Chilli plein écran, h1, retour
 ```
-**Mobile 390** : mega à 22 vw, bandes empilées (nom au-dessus du goût, prix à droite), semaine en liste de 7 lignes, bandeau en bande à `overflow-x` + `scroll-snap`, nav en une ligne (Carte, À propos, Commander) sans menu caché.
+**Mobile 390** : mega à 22 vw, bandes empilées (nom au-dessus du goût, prix à droite), semaine en liste de 7 lignes, bandeau en bande à `overflow-x` + `scroll-snap`. Phase 2 : sous 600 px, « Commander » reste visible et un bouton « Menu » ouvre un panneau plein écran nappé de Chilli (le prompt phase 2 exige le menu accessible ; décision de phase 1 révisée). Hero mobile en hauteur naturelle (plus de trou entre la phrase et le mot).
 
 **Test de généricité** : « un modèle générique atterrirait-il ici ? » Oui sur trois points, changés : hero centré avec photo de bol (remplacé par un mot géant et un rond) ; liste de cartes de plats (remplacée par des bandes de sauce) ; section « avis » à étoiles (remplacée par le seul chiffre du site actuel, attribué).
 
@@ -78,7 +78,7 @@ COMMANDER  poster (Commander) | deux actions | adresse + plan | horaires | pied
 6. [x] Palette 4 à 6 rôles + onze sauces, références réelles (soja, riz, logo).
 7. [x] Défauts évités : pas de crème + terracotta, pas d'acide sur noir, pas de dégradé violet, pas de verre dépoli, pas d'eyebrow systématique, pas de 01/02/03 décoratifs, ni Inter, Fraunces, Instrument Serif, Playfair.
 8. [x] Test de généricité : voir ci-dessus.
-9. [~] 7 vers 8 : sélection (`::selection` rouge du logo), focus dans l'accent, favicon du rond du logo, 404 dans le concept faits ; OG composée et pied final en phase 2/3.
+9. [~] 7 vers 8 : sélection (`::selection` rouge du logo), focus dans l'accent, favicon du rond du logo, 404 dans le concept faits ; pied final : barre des onze sauces nappée en cascade (phase 2) ; OG composée en phase 3.
 10. [x] Polices : `public/fonts/` (3 fichiers, 2 préchargés : Bricolage 800 et Switzer 400).
 11. [x] Échelle fluide unique `tokens.css`, grand saut mega / body.
 12. [x] Display réglé : interlettrage par taille, interligne, balance (`site.css`, `.display`).
@@ -88,3 +88,34 @@ COMMANDER  poster (Commander) | deux actions | adresse + plan | horaires | pied
 16. [x] Une famille de section au plus une fois par page (plan ci-dessus).
 17. [x] Hero en 3 s : nom, cuisine, Commander et Appeler visibles au premier cadre.
 18. [x] Mobile 390 recomposé : mega 22 vw, bandes empilées, semaine en liste, bandeau en strip scroll-snap.
+
+### Phase 2 : mouvement et interactions (01/12/2026)
+**Réalisé** : module pilote `src/motion/nappage.ts` (variable unique : couverture n de 0 à 1 d'une nappe, bord en gouttes recalculé en polygone), `idle.ts` (recette motion.md), `menu.ts`, `setup.ts`. Signature : chaque bande de l'accueil et chaque ligne de sauce de la carte est nappée du haut au défilement (scrub `top 94%` à `top 38%`), les gouttes penchent vers le pointeur et tremblent tant que la nappe coule ; bande Chilli de la commande et barre du pied nappées une fois à l'entrée (cascade 40 ms) ; 404 nappée à l'intro. Transition : une sauce tirée au sort nappe l'écran avec son nom (0,75 s), puis s'écoule par le bas (0,8 s). Repos : l'anneau rouge du hero respire (échelle 1 à 1,03, période 6 s) et suit le pointeur de quelques pixels. Mesures navigateur (script maison, 1440 et 390) : 0 erreur console, transition accueil vers carte 2,5 s clic compris, menu (aria-expanded, focus sur Fermer, Tab piégé, Échap, focus rendu), débordement 390 = 0, réduit : `.motion` absente, 0 clip-path, 0 texte caché.
+
+19. [x] Menu mobile accessible : `Header.astro` (bouton `aria-expanded`, `#menu` `role="dialog"` plein écran), `menu.ts` (piège Tab, Échap, retour du focus) ; mesuré : expanded true, focus « Fermer », piégé true, après Échap focus bouton true.
+20. [x] Engine verbatim (copie phase 1), `astro.ts`, `transition:persist="curtain"` sur `#curtain` et `transition:animate="none"` sur `<html>` (`Base.astro`) ; ni `#gl` ni `#cursor` (pas de GL, pas de follower : sans objet).
+21. [x] Une horloge : `grep addEventListener('scroll')|requestAnimationFrame src/motion` = 0 ; tout sur `gsap.ticker` et ScrollTrigger (piloté par Lenis dans l'engine).
+22. [x] Code de page dans `onPage()` avec nettoyage (`nappage.ts` : ticker retiré, triggers tués ; `menu.ts` : écouteurs retirés).
+23. [x] Aucune CSS `transform` sur élément GSAP : `.hero__rond`, `.hero__anneau`, `.curtain__mot`, `.menu li`, `[data-nappe]` sans transform dans `site.css` (seuls `.nl::after` et `.skip-link`, non animés par GSAP).
+24. [x] Module pilote `nappage.ts` avec entrée de repos (`idle.t`, `startIdle()` dans `setup.ts`) et pointeur (`idle.x` penche les gouttes, déplace l'anneau).
+25. [x] Loader décidé : aucun (Concept Card) ; pas de `#loader` ni de `role="status"` dans le HTML.
+26. [x] Transition du concept : nappe 0,75 s + écoulement 0,85 s, ≤ 1 s par sens (`nappage.ts`, `setTransition`).
+27. [x] Intro `data-intro` : hero (phrase en lignes, O'Poké en caractères, rond en scale, faits et actions en up), titres des pages internes ; premier frame mesuré : h1 visible à 2,5 s.
+28. [x] Épinglages : aucun pin ; scrub avec `invalidateOnRefresh: true`.
+29. [x] Repli statique : sans `.motion`, aucun clip-path posé, bandes pleines, contenu visible (mesuré : 0 caché) ; `[data-nappe="intro"]` masqué seulement sous `.motion`.
+30. [x] Copies décoratives : le nom de sauce du rideau est dans `#curtain` `aria-hidden="true"` ; aucun titre dupliqué.
+31. [x] Une famille d'easing (`ease.out`, `ease.inOut`, `ease.soft` de l'engine), durées du tableau Timing, staggers 35 à 80 ms (SplitText), 40 ms (barre), 50 ms (menu).
+32. [x] Trois traitements : CTA aplat qui monte (clip-path), nav trait rouge posé, liens texte filet qui s'épaissit ; « Menu » s'emplit (utilitaire).
+33. [x] Hover sous `@media (hover: hover)`, mêmes états sur `:focus-visible`, `:active` présent (`.btn` scale 0,97, `.nl`, `.lien`, `.util`, `.tete__menu`) ; transitions instantanées mais visibles en réduit (engine.css).
+34. [x] Liens texte soulignés au repos (`.lien`, `.util`, `.menu__lien` courant).
+35. [ ] `hover.noHoverChange` : à lire dans report.json (phase 3).
+36. [~] Repos : anneau qui respire et gouttes (code) ; `idleMotion` à confirmer en phase 3.
+37. [x] Curseur natif visible (aucun `cursor: none`), rien ne dépend du hover au toucher (menu au clic).
+38. [x] Pas de blur, pas de box-shadow au scroll, pas de `will-change` permanent.
+39. [~] Réduit : Lenis coupé par l'engine, aucun scrub ni nappe, pas de loader ; mesuré hiddenText 0 ; `reduced.moving` à confirmer en phase 3.
+40. [x] GL : sans objet, décision écrite (Concept Card) ; engine sans lignes `// GL`.
+41. [x] Sans objet (pas de GL).
+44. [~] Skip link premier élément du `<body>` ; focus accent partout, `currentColor` sur bandes et menu ; à confirmer par `keyboard` en phase 3.
+45. [~] Contraste : texte des bandes révélé avec sa couleur (le clip-path découpe fond et texte ensemble, jamais de texte sur le mauvais fond) ; mesure en phase 3.
+46. [x] Texte réel partout, aucun canvas.
+47. [x] Cibles : « Menu » 61 × 44 px mesuré, « Commander » et « Appeler » ≥ 44 px (`min-height: 2.75rem` sous 600 px, 3,1 rem ailleurs).

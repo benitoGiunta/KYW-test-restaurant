@@ -1,6 +1,7 @@
 ---
 import { u } from '../lib/url';
-import { site } from '../data/site';
+import { site, sauces } from '../data/site';
+const chilli = sauces.find((s) => s.nom === 'Chilli')!;
 const path = Astro.url.pathname.replace(/\/+$/, '') + '/';
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
 const courant = (p: string) => (path === u(p).replace(/\/+$/, '') + '/' ? 'page' : undefined);
@@ -13,9 +14,20 @@ const courant = (p: string) => (path === u(p).replace(/\/+$/, '') + '/' ? 'page'
   </a>
   <nav class="tete__nav" aria-label="Navigation principale">
     <ul>
-      <li><a class="nl" href={u('/carte/')} aria-current={courant('/carte/')}>La carte</a></li>
-      <li><a class="nl" href={u('/a-propos/')} aria-current={courant('/a-propos/')}>À propos</a></li>
+      <li class="tete__large"><a class="nl" href={u('/carte/')} aria-current={courant('/carte/')}>La carte</a></li>
+      <li class="tete__large"><a class="nl" href={u('/a-propos/')} aria-current={courant('/a-propos/')}>À propos</a></li>
       <li><a class="btn" href={u('/reservation/')} aria-current={courant('/reservation/')}><span class="btn__aplat" aria-hidden="true"></span><span class="btn__txt">Commander</span></a></li>
+      <li class="tete__petit"><button class="tete__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-ouvrir>Menu</button></li>
     </ul>
   </nav>
+  <div id="menu" class="menu" role="dialog" aria-modal="true" aria-label="Menu" style={`--bg:${chilli.bg};--fg:${chilli.fg}`} hidden>
+    <button class="menu__fermer" type="button" data-menu-fermer>Fermer</button>
+    <ul>
+      <li><a class="menu__lien display" href={base} aria-current={path === base ? 'page' : undefined}>Accueil</a></li>
+      <li><a class="menu__lien display" href={u('/carte/')} aria-current={courant('/carte/')}>La carte</a></li>
+      <li><a class="menu__lien display" href={u('/a-propos/')} aria-current={courant('/a-propos/')}>À propos</a></li>
+      <li><a class="menu__lien display" href={u('/reservation/')} aria-current={courant('/reservation/')}>Commander et venir</a></li>
+    </ul>
+    <p class="menu__bas"><a class="btn btn--sur-bande" href={site.telephoneHref}><span class="btn__aplat" aria-hidden="true"></span><span class="btn__txt">Appeler le {site.telephoneLisible}</span></a></p>
+  </div>
 </header>
