@@ -22,3 +22,7 @@
 - Grille sans `minmax(0, …)` + `overflow: clip` : aucun scrollWidth mais h1 démesuré ; mesurer la largeur du h1.
 - Défilement de test : molette (`page.mouse.wheel`), pas `scrollTo` (Lenis).
 - Un script de clics réels sur 4 pages dépasse 120 s en avant-plan : le lancer par q.sh en fond.
+
+# Phase 3 sur 3 (QA, 01/12/2026) : terminée
+- Corrigé : contraste des légendes `small` de la liste « empile » (ink). Rebuild OK (`scripts/q.sh ygf3-build node scripts/build-site.mjs sites/yang-guo-fu-portfolio`). Prix, Œ du marquee, pages malatang et venir vérifiés par capture/mesure ciblée. RAPPORT.md écrit.
+- Reste : `pnpm index`, commit/publication par la session mère.
