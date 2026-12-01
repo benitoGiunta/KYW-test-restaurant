@@ -49,11 +49,13 @@ Couleur de marque : jaune d'or (#fcc24a environ, lu dans la capture et le CSS d'
 - **Avis** : trois extraits Takeaway repris mot pour mot, attribution et date (à faire vérifier par le client).
 
 ## Controls
+- Nav : barre flottante ; sous 60 rem, bouton « Menu » (outlined) + `<nav popover id="menu">` sous la barre, fermé par lien, Échap ou clic extérieur ; `aria-expanded` suivi par l'événement `toggle`. Liens : Carte, À propos, À table, Avis, Horaires. Pas de formulaire : la réservation d'origine est le lien de commande (conservé), donc 29 et 23 sans objet.
+- Horaires : jour courant (heure de Bruxelles) repéré par `aria-current="date"`, filet ambre et mention « Aujourd’hui » posés par script.
 - Primary: ambre plein · radius 0 · 48 px (44 px dans la barre)
 - Secondary: contour 1 px ink · radius 0 · 48 px
 
 ## Motion
-- Character: still ; phase 2 : une montée de la photo du hero au plus ; sous reduced motion tout se termine d'un coup.
+- Character: still. Un seul reveal : la photo du hero monte de 16 px et apparaît (`plate-in`, 420 ms, `--ease-out`, `transform`/`opacité`), sous `.js` seulement, `animation: none` sous reduced motion ; le menu mobile (Popover) fait un fondu de 220 ms. Aucune autre animation.
 
 ## Sur-utilisation
 - [x] 1. Audit Hallmark et sloplint --before · preuve : AUDIT.md, `.hallmark/site-actuel/.hallmark/before.txt`
@@ -62,7 +64,27 @@ Couleur de marque : jaune d'or (#fcc24a environ, lu dans la capture et le CSS d'
 - [x] 4. Comp avant build, deux comps · preuve : `comp.md`, `.hallmark/comps/c1.html`, `c2.html`
 - [x] 5. Build statique, une route et la 404 · preuve : `dist/yummy-ramen/legacy/index.html`, `.logs/yr-build.log`
 - [x] 6. sloplint --render sur le build servi · preuve : `.logs/yr-lint.log` (0 FAIL réel : le FAIL 34 vient du scan du source, voir ETAT.md)
-- [ ] 7. Revues hero et finish, motion, états (phases 2 et 3)
+- [x] 2. Pas de `transition: all` ni de géométrie animée (10a) · preuve : `page.css` (transitions listées : couleur, opacité ; keyframe `plate-in` en transform/opacité)
+- [x] 6. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : `base.css:6` (ambre 73 % sur paper 12,5 %), décalages `.btn`, `.tab`, `.nav__menu a` dans `page.css`
+- [x] 7. Fallback reduced motion et contenu visible sans script (27, 62) · preuve : test navigateur `reduced anim none opacity 1`, `nojs hero opacity 1 panels visible 5`
+- [x] 17. Hero en `dvh` (6a) · preuve : `page.css` `.hero { min-height: 100dvh }`
+- [x] 19. Sticky non superposés (56) : une seule barre fixe, `scroll-padding-top` 96 px · preuve : `base.css:3`, clic « Carte » : haut de section à y=96
+- [x] 20. Radios-onglets gardés (53) : onglets en boutons `role=tab`, panneaux visibles sans script (5 visibles sans JS) · preuve : test navigateur
+- [x] 21. Vidéo de fond (28a, 28b) : sans objet, aucune vidéo
+- [x] 22. Reveal sous `.js` seulement (62) · preuve : `page.css` `.js .hero__plate`
+- [x] 23. États d'input (39a) : aucun champ ; états `.btn` et `.tab` : repos, hover (sous `hover: hover`), focus-visible, active, disabled (trois canaux : pointillé, couleur, curseur)
+- [x] 24. Tooltip et auto-rotation (17, 18) : aucun
+- [x] 29. Aucun faux envoi (70) : aucun formulaire
+- [x] 30. SVG décoratifs : aucun `<svg>` ; grain en `data:` URI de fond
+- [x] 48. Hover : un signal (couleur), conteneur lien/bouton, pas de rebond, pas de toast · preuve : `page.css` blocs `@media (hover: hover)`
+- [x] 49. `:active`, `:disabled`, contrôles 44 à 52 px (26b, 39b) · preuve : `.btn:active`, `.btn:disabled`, `.btn--sm` 44 px, `.tab` 48 px ; liens en ligne 44 px sous `pointer: coarse`
+- [x] 56. Un primaire rempli par écran (F4) : « Commander » (nav) et « Commander en ligne » (hero) sont le même lien ; le menu mobile n'ajoute qu'un bouton outlined
+- [x] 58. Une recette de conteneur, pas de pilule (radius 0), un seul pattern de scroll : aucun (still)
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` · preuve : `base.css:3-5`
+- [x] 72. Responsive : breakpoints 60rem et 40rem, `hover`/`pointer`, `dvh`, `--gutter-safe` (safe-area), scrollWidth = clientWidth à 320, 375, 768, 1440, 1920
+- [x] hero review : `self` (pas d'outil Agent) · sloplint --render --stage hero : 0 FAIL réel (34 faux positif `@import`, 28a faux positif), note 58 · hero-review: self · 0 findings ouverts
+- [x] comp : 2 built, no key · c1 chosen · reproduced (checked at 1280x800). Masse : titre 3 lignes à ~135 px dans la comp, 2 lignes à ~115 px dans le build, passé à 10,5 vw (134 px à 1280) ; Intervalle : plaque 560 px au lieu de 420 px dans la comp, texte et plaque centrés ensemble ; Entrée : le prix passe en ambre (écart voulu : une seule couleur de signal) ; plus grand écart : le prix est une ligne au lieu de deux, parce que « 9,80 € » tient avec « dès » sur la largeur des 6 colonnes.
+- [ ] 8. Revue finish, sweep, RAPPORT.md (phase 3)
 
 ## Exports
 `tokens.css` dans ce projet.

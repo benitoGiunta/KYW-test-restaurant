@@ -1,12 +1,26 @@
 ---
 import { nom, commande } from '../data/site';
+const liens = [['#carte', 'Carte'], ['#a-propos', 'À propos'], ['#photos', 'À table'], ['#avis', 'Avis'], ['#horaires', 'Horaires']];
 ---
 <header class="nav">
   <div class="nav__bar">
     <a class="nav__brand" href="#accueil" aria-label={`${nom}, accueil`}>Yummy Ramen</a>
     <nav class="nav__links" aria-label="Sections">
-      <a href="#carte">Carte</a><a href="#a-propos">À propos</a><a href="#photos">Photos</a><a href="#horaires">Horaires</a>
+      {liens.map(([h, t]) => <a href={h}>{t}</a>)}
     </nav>
+    <button class="nav__toggle btn btn--sm" type="button" popovertarget="menu" aria-expanded="false" aria-controls="menu">Menu</button>
     <a class="btn btn--primary btn--sm" href={commande} rel="noopener">Commander</a>
   </div>
+  <nav class="nav__menu" id="menu" popover aria-label="Sections">
+    {liens.map(([h, t]) => <a href={h}>{t}</a>)}
+  </nav>
 </header>
+<script>
+  const menu = document.getElementById('menu');
+  const toggle = document.querySelector<HTMLButtonElement>('.nav__toggle');
+  if (menu && toggle) {
+    menu.addEventListener('toggle', (e) => toggle.setAttribute('aria-expanded', String((e as ToggleEvent).newState === 'open')));
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.hidePopover?.()));
+    window.matchMedia('(min-width: 60.01rem)').addEventListener('change', (m) => { if (m.matches) menu.hidePopover?.(); });
+  }
+</script>

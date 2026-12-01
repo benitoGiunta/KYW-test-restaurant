@@ -17,7 +17,7 @@ import { horaires, adresse, tel, commande, carteMaps } from '../data/site';
     </div>
     <dl class="schedule">
       {horaires.map((h) => (
-        <div class={`schedule__row${h.ferme ? ' is-closed' : ''}`}>
+        <div class={`schedule__row${h.ferme ? ' is-closed' : ''}`} data-jour={h.jour}>
           <dt>{h.jour}</dt>
           <dd>{h.ferme ? h.note : h.creneaux!.map((c, i) => (<>{i > 0 && <br />}<time>{c}</time></>))}</dd>
         </div>
@@ -25,3 +25,15 @@ import { horaires, adresse, tel, commande, carteMaps } from '../data/site';
     </dl>
   </div>
 </section>
+<script>
+  // Jour courant (heure de Bruxelles) : repère visible et aria-current, sans effet si le script manque.
+  const jour = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date());
+  const ligne = Array.from(document.querySelectorAll<HTMLElement>('.schedule__row')).find((r) => r.dataset.jour?.toLowerCase() === jour.toLowerCase());
+  if (ligne) {
+    ligne.setAttribute('aria-current', 'date');
+    const flag = document.createElement('span');
+    flag.className = 'schedule__today';
+    flag.textContent = 'Aujourd’hui';
+    ligne.querySelector('dt')?.append(flag);
+  }
+</script>

@@ -1,4 +1,4 @@
-# ETAT · Yummy Ramen legacy · construction-1 (phase 1 sur 3)
+# ETAT · Yummy Ramen legacy · construction-2 faite (phase 2 sur 3)
 
 ## Fait
 - AUDIT.md (sloplint --before : 18 FAIL, 7 REFLEX), deal/draw/scaffold Darkroom (amber), stamp en tête de `src/styles/page.css`, comp (2 comps), DESIGN.md (Picks, Approche, Composants, Sur-utilisation), comp.md.
@@ -23,3 +23,17 @@
 ## Pièges
 - `capture.mjs` nomme toujours `screen-home-desktop.png` : le second comp écrase le premier.
 - Le serveur de contrôle (python http.server, port 4873, PID dans `/tmp/claude-0/yr-legacy-server.pid`) est tué en fin de phase.
+
+## Phase 2 (construction-2) : faite
+- Nav : bouton « Menu » + `<nav popover id="menu">` sous 60 rem (lien ferme le menu, `aria-expanded` suivi), liens Carte, À propos, À table, Avis, Horaires ; piège corrigé : `.nav` est en `pointer-events: none`, le popover hérite, d'où `pointer-events: auto` sur `.nav__menu`.
+- Motion still : un seul reveal (photo du hero, `plate-in`, `.js` seulement), reduced motion `animation: none`, `scroll-behavior: smooth` sous no-preference.
+- Signature : « dès 9,80 € » en ambre, une ligne insécable, h1 relevé à 10,5 vw (comp : 3 lignes plus grandes).
+- États : `.btn` et `.tab` (repos, hover sous `hover: hover`, focus-visible, active, disabled à trois canaux), liens en ligne à 44 px sous `pointer: coarse`, Home/End dans le switcher, jour courant dans les horaires (`aria-current="date"` + « Aujourd’hui »), `--gutter-safe` + `viewport-fit=cover`, `theme-color`.
+- Pas de formulaire (réservation = lien de commande d'origine, conservé).
+- Vérifié en navigateur (script maison, port 4321, serveur arrêté) : scrollWidth = clientWidth à 320, 375, 768, 1440, 1920 ; menu ouvert et fermé au clic ; sans JS, photo opaque et 5 panneaux visibles ; reduced motion : animation none.
+- Hero review : `self` (pas d'outil Agent dans une session d'agent) ; sloplint hero : mêmes faux positifs 34 et 28a, note 58.
+- Build : `scripts/q.sh build pnpm build:site sites/yummy-ramen-legacy` passe ; noindex et pied KYW présents sur index et 404.
+
+## Reste (phase 3)
+- Sweep, revue finish, RAPPORT.md, entrée `.hallmark/log.json` (`theme.mjs log` via q.sh), captures complètes par l'agent « captures » (non faites ici : planche 375 de la carte, mur de plats à 1 colonne : trois carrés de 343 px, à juger).
+- Hypothèses à confirmer : horaires du site (12:00 à 15:30) contre la carte imprimée (12 à 15 h) ; « oeuf » sans ligature dans les noms de la carte (écriture du restaurant, non touchée).
