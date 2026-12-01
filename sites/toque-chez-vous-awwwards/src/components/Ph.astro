@@ -1,0 +1,10 @@
+---
+import { Picture } from 'astro:assets';
+import { photos } from '../data/site';
+const files = import.meta.glob('../assets/photos/*.jpg', { eager: true, import: 'default' }) as Record<string, ImageMetadata>;
+interface Props { file: string; alt?: string; sizes?: string; eager?: boolean; class?: string; ratio?: string }
+const { file, alt, sizes = '(min-width: 900px) 40vw, 100vw', eager = false, class: cls = '' } = Astro.props;
+const src = files[`../assets/photos/${file}`];
+const text = alt ?? photos[file]?.alt ?? '';
+---
+<Picture src={src} alt={text} class={cls} sizes={sizes} widths={[480, 800, 1200, 1800]} formats={['avif', 'webp']} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />

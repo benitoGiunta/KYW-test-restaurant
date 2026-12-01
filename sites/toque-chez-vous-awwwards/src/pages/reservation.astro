@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Ph from '../components/Ph.astro';
+import { restaurant as r, trajet, salleFaits } from '../data/site';
+const tel = `tel:${r.phone.replace(/\s/g, '')}`;
+---
+<Base title="Demander un devis" path="reservation/" description="Demandez un devis à Toque & Chez Vous : par le formulaire en ligne, par téléphone ou par e-mail. Le chef compose un menu sur mesure et un devis détaillé.">
+  <section class="page-head">
+    <div class="wrap g">
+      <h1 class="display" style="font-size:var(--t-mega)" data-split="lines">Votre <em>devis</em></h1>
+      <p class="lede">Dites-nous la date, le nombre d’invités et vos envies : le chef revient vers vous avec un menu sur mesure et un devis détaillé.</p>
+    </div>
+  </section>
+  <section class="devis">
+    <div class="wrap g">
+      <div class="devis__main">
+        <div class="cta-row">
+          <a class="btn btn--solid" href={r.reservationUrl} target="_blank" rel="noopener"><span>Ouvrir le formulaire de devis</span></a>
+          <a class="btn" href={tel}><span>Appeler le {r.phoneDisplay}</span></a>
+        </div>
+        <p class="small">Le formulaire s’ouvre sur le site de réservation du chef, dans un nouvel onglet.</p>
+        <form class="mailform" action={`mailto:${r.email}`} method="post" enctype="text/plain">
+          <h2 style="font-size:var(--t-l)">Ou écrivez-lui</h2>
+          <label>Votre nom<input name="nom" autocomplete="name" /></label>
+          <label>Date souhaitée<input name="date" type="date" /></label>
+          <label>Nombre d’invités<input name="invites" inputmode="numeric" /></label>
+          <label>Vos envies<textarea name="message" rows="4"></textarea></label>
+          <div><button class="btn" type="submit"><span>Ouvrir mon e-mail</span></button></div>
+        </form>
+      </div>
+      <div class="devis__side">
+        <dl>
+          <dt>Téléphone</dt><dd><a class="link" href={tel}>{r.phoneDisplay}</a></dd>
+          <dt>E-mail</dt><dd><a class="link" href={`mailto:${r.email}`}>{r.email}</a></dd>
+          <dt>Adresse</dt><dd>{r.salle.name}<br />{r.street}<br />{r.postalCode} {r.city}<br /><a class="link" href={r.mapUrl} target="_blank" rel="noopener">Voir le plan</a></dd>
+          <dt>Horaires</dt><dd>Pas d’horaires d’ouverture : le chef se déplace chez vous, sur devis.</dd>
+          <dt>La salle</dt><dd><ul class="plain">{salleFaits.map((f) => <li>{f}</li>)}</ul></dd>
+          <dt>Réseaux</dt><dd>{r.socials.map((s, i) => <><a class="link" href={s.href} target="_blank" rel="noopener">{s.label}</a>{i < r.socials.length - 1 ? ' · ' : ''}</>)}</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <section class="steps" data-tone="light">
+    <div class="wrap g">
+      <h2>Comment ça se passe</h2>
+      <ol>{trajet.map((t) => <li><strong>{t.titre}</strong><span>{t.texte}</span></li>)}</ol>
+    </div>
+  </section>
+</Base>

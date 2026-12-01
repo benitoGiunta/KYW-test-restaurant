@@ -1,0 +1,97 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import KywFooter from '@kyw/footer';
+import { restaurant as r, nav, salleFaits } from '../data/site';
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/base.css';
+
+interface Props { title: string; description?: string; path?: string; tone?: 'dark' | 'light' }
+const { title, description = r.description, path = '' } = Astro.props;
+const BASE = import.meta.env.BASE_URL;
+const fullTitle = `${title} | ${r.name}`;
+const canonical = new URL(path, new URL(BASE, Astro.site)).href;
+const ogImage = new URL(`${BASE}og.png`, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CateringService',
+  name: r.name,
+  description: r.description,
+  url: canonical,
+  image: ogImage,
+  telephone: r.phone,
+  email: r.email,
+  servesCuisine: 'Cuisine locale et de saison',
+  address: { '@type': 'PostalAddress', streetAddress: r.street, postalCode: r.postalCode, addressLocality: r.city, addressCountry: r.country },
+  sameAs: r.socials.map((s) => s.href),
+};
+const here = Astro.url.pathname.replace(/\/$/, '');
+const isCurrent = (h: string) => here.endsWith('/' + h.replace(/\/$/, ''));
+---
+<!doctype html>
+<html lang="fr" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#121013" />
+    <link rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml" />
+    <link rel="sitemap" href={`${BASE}sitemap-index.xml`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={`${BASE}fonts/boska-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${BASE}fonts/switzer-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__panel"></div></div>
+    <header class="top">
+      <a class="top__brand" href={BASE} aria-label="Toque & Chez Vous, accueil">Toque <em>&amp;</em> Chez&nbsp;Vous</a>
+      <nav class="top__nav" aria-label="Navigation principale">
+        <ul>
+          {nav.map((n) => <li><a class="link" href={BASE + n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <a class="btn btn--sm" href={r.reservationUrl} target="_blank" rel="noopener"><span>Demander un devis</span></a>
+    </header>
+    <main id="main" tabindex="-1">
+      <span class="lisere" data-lisere aria-hidden="true"></span>
+      <slot />
+    </main>
+    <footer class="foot" data-tone="light">
+      <div class="wrap foot__grid">
+        <p class="foot__sign">{r.name}</p>
+        <address class="foot__addr">
+          {r.street}<br />{r.postalCode} {r.city}<br />
+          <a class="link" href={`tel:${r.phone.replace(/\s/g, '')}`}>{r.phoneDisplay}</a><br />
+          <a class="link" href={`mailto:${r.email}`}>{r.email}</a>
+        </address>
+        <ul class="foot__links">
+          {r.socials.map((s) => <li><a class="link" href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}
+          <li><a class="link" href={r.salle.href} target="_blank" rel="noopener">{r.salle.name}</a></li>
+        </ul>
+        <p class="foot__fine">Sur devis : pas d’horaires d’ouverture. {salleFaits[0]} accueille {salleFaits[1].toLowerCase()}.</p>
+      </div>
+    </footer>
+    <KywFooter base={BASE} />
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>
