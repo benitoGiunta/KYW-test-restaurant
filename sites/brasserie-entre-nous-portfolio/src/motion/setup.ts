@@ -40,16 +40,17 @@ function marquee() {
     const d = new Date();
     const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     const auj = parJour(jours[d.getDay()]);
+    const h = (t: string) => { const [hh, mm] = t.split(':'); return mm === '00' ? `${Number(hh)}\u00a0h` : `${Number(hh)}\u00a0h\u00a0${mm}`; };
     let texte = 'Horaires du jour';
     let etat = '';
     const ouvert = auj?.c.find((c) => c.ouverture <= hhmm && hhmm < c.fermeture);
     const suivant = auj?.c.find((c) => c.ouverture > hhmm);
-    if (ouvert) { texte = `Ouvert, arrivée jusqu'à ${ouvert.fermeture}`; etat = 'is-ouvert'; }
-    else if (suivant) { texte = `Fermé en ce moment, ouverture à ${suivant.ouverture}`; etat = 'is-ferme'; }
+    if (ouvert) { texte = `Ouvert, arrivée jusqu’à ${h(ouvert.fermeture)}`; etat = 'is-ouvert'; }
+    else if (suivant) { texte = `Fermé en ce moment, ouverture à ${h(suivant.ouverture)}`; etat = 'is-ferme'; }
     else {
       for (let k = 1; k <= 7; k++) {
-        const h = parJour(jours[(d.getDay() + k) % 7]);
-        if (h && h.c.length) { texte = `Fermé aujourd'hui, prochain service ${h.j} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
+        const j = parJour(jours[(d.getDay() + k) % 7]);
+        if (j && j.c.length) { texte = `${auj?.c.length ? 'Fermé en ce moment' : 'Fermé aujourd’hui'}, prochain service ${k === 1 ? 'demain' : j.j} à ${h(j.c[0].ouverture)}`; etat = 'is-ferme'; break; }
       }
     }
     root.querySelectorAll<HTMLElement>('[data-marquee-etat]').forEach((e) => { e.textContent = texte; e.className = `marquee__etat ${etat}`; });

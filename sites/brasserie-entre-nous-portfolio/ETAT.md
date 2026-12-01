@@ -1,4 +1,4 @@
-# ETAT : brasserie-entre-nous · portfolio · phase 1 sur 3
+# ETAT : brasserie-entre-nous · portfolio · phase 2 sur 3 faite (reste la phase 3)
 
 ## Fait
 - Gabarit guinguette copié, renommé ; DESIGN.md (matrice, décisions) ; contenu `src/data/site.ts` + `src/data/carte.ts` (carte réelle, 46 lignes).
@@ -6,10 +6,17 @@
 - 12 photos WebP (`public/photos/`, `s/` en 640 carrés), crédits dans `credits.json`.
 - Build OK : `dist/brasserie-entre-nous/portfolio/`.
 
+## Phase 2 faite (01/12/2026)
+- Motion du gabarit conservé et vérifié : hero (objets qui tombent, saisissables à la souris et aux flèches, retour hors du texte par design), table de 12 tirages draggables, avis, marquee d'état. Corrigé : les boîtes du hero (`h1`, `.actions`) interceptaient le glisser des objets (`width: fit-content`) ; les tirages couvraient le titre de la table (deux rangées de 6, bande centrale libre) ; le rail de photos s'affichait aussi en desktop (`.table .table__rail`) ; badge « attrapez-moi » déplacé à droite au milieu.
+- Signature : objet `chope` (bière) ajouté (hero et table), OG image refaite (vert bouteille, chope, nom), colophon des crédits photos dans le pied de page.
+- États : marquee « Fermé en ce moment, prochain service demain à 9 h » (heures en français aussi dans les horaires, `heureFr`).
+- Mobile 320/360/390 : plus de fenêtre élargie (`overflow-x: clip` sur `.grille-photos` et `.section--canard`), cibles tactiles 44 px (`pointer: coarse`), marque d'en-tête réduite. Reduced-motion : objets visibles, aucun élément caché après défilement.
+- Contrôles passés : clics réels sur les 6 liens d'en-tête de 6 pages (1440), bas de page (mention Maquette, logo KYW visibles), 0 erreur console, 0 débordement, `width`/`height`/`alt` sur toutes les images. Build OK.
+
 ## Reste
-- Phase 2 : animations et vérifs (objets du hero, table à 12 tirages, avis, marquee d'état), mini-script de clics d'en-tête et bas de page (leçon portfolio), mobile 320/360/390.
-- OG image à refaire (celle du gabarit est conservée) ; crédits photos en colophon à afficher ; vérifier les `srcset`, `width`/`height` des tirages.
-- Phase 3 : QA, audit, RAPPORT.md.
+- Phase 3 : shoot/audit par l'agent captures, QA, RAPPORT.md, sloplint.
+- Image du bloc « La maison » : un seul fichier 1600 px, sans `srcset` (à passer en 800 w si le LCP le demande).
+- Mobile : le rail de la table et les captures complètes (planche) n'ont pas été relus visuellement.
 
 ## Décisions et hypothèses
 - Horaires du site actuel retenus (contradiction avec Rankeat signalée à l'écran) ; réservation par téléphone uniquement ; entrecôte 23,00 €.

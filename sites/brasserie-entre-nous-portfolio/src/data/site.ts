@@ -104,8 +104,10 @@ export function photoDe(src: string): Photo {
 export const adresseLigne = (r: Restaurant = site) => `${r.adresse.rue} ${r.adresse.numero}, ${r.adresse.cp} ${r.adresse.commune}`;
 
 /** Horaires lisibles : '12:00 à 14:00, 19:00 à 21:00' ou la note. */
+/** « 09:00 » devient « 9 h », « 15:30 » devient « 15 h 30 » (espaces insécables). */
+export const heureFr = (t: string) => { const [hh, mm] = t.split(':'); return mm === '00' ? `${Number(hh)}\u00a0h` : `${Number(hh)}\u00a0h\u00a0${mm}`; };
 export const horaireTexte = (h: Horaire) =>
-  h.creneaux.length ? h.creneaux.map((c) => `${c.ouverture} à ${c.fermeture}`).join(', ') : h.note || 'fermé';
+  h.creneaux.length ? h.creneaux.map((c) => `${heureFr(c.ouverture)} à ${heureFr(c.fermeture)}`).join(', ') : h.note || 'fermé';
 
 /** Téléphone pour href="tel:" (sans espaces). */
 export const telHref = (r: Restaurant = site) => `tel:${r.telephone.replace(/\s+/g, '')}`;
@@ -114,7 +116,7 @@ export const telHref = (r: Restaurant = site) => `tel:${r.telephone.replace(/\s+
 // Contenu propre au gabarit « Guinguette ». Tout ce qui n'est pas prouvé par dossier.md porte `placeholder: true`.
 // ---------------------------------------------------------------------------------------------
 
-export type ObjetId = 'frites' | 'fourchette' | 'verre' | 'parasol' | 'bouteille' | 'citron';
+export type ObjetId = 'frites' | 'fourchette' | 'verre' | 'parasol' | 'bouteille' | 'citron' | 'chope';
 export interface Objet { id: ObjetId; label: string; x: number; y: number; r: number; taille: number; mobile: boolean; mx?: number }
 export interface Tirage { src: string; alt: string; x: number; y: number; r: number; legende: string; placeholder: boolean }
 export interface AvisExemple { texte: string; note: number; r: number; placeholder: true }
@@ -131,22 +133,22 @@ export const guinguette = {
     { id: 'frites', label: 'Cornet de frites dessiné au trait', x: 10, y: 66, r: 8, taille: 130, mobile: true, mx: 40 },
     { id: 'fourchette', label: 'Fourchette dessinée au trait', x: 30, y: 78, r: -40, taille: 120, mobile: false },
     { id: 'bouteille', label: 'Bouteille dessinée au trait', x: 80, y: 60, r: 14, taille: 140, mobile: true, mx: 74 },
-    { id: 'citron', label: 'Citron coupé dessiné au trait', x: 62, y: 82, r: -6, taille: 90, mobile: false },
+    { id: 'chope', label: 'Chope de bière dessinée au trait', x: 62, y: 80, r: -6, taille: 110, mobile: false },
   ] as Objet[],
   /** La table : 12 tirages à cadre blanc. Photos libres ou d'illustration : toutes `placeholder`, légendes neutres. */
   tirages: [
-    { src: '/photos/viande-grillee.webp', alt: 'Pièce de viande grillée, poivre et romarin', x: 4, y: 6, r: -7, legende: 'Le grillé', placeholder: true },
-    { src: '/photos/terrasse-cafe.webp', alt: 'Tables et chaises de café parmi les plantes', x: 22, y: 2, r: 5, legende: 'En terrasse', placeholder: true },
-    { src: '/photos/legumes-planche.webp', alt: 'Légumes frais et épices sur une planche', x: 42, y: 4, r: -3, legende: 'Le marché', placeholder: true },
-    { src: '/photos/rue-guirlandes.webp', alt: 'Ruelle éclairée de guirlandes le soir', x: 62, y: 3, r: 8, legende: 'Le soir', placeholder: true },
-    { src: '/photos/salle-table-bois.webp', alt: 'Longue table en bois dans une salle claire', x: 80, y: 8, r: -5, legende: 'La grande table', placeholder: true },
-    { src: '/photos/cafe-latte.webp', alt: 'Café et petits papiers sur une table en bois', x: 2, y: 44, r: 6, legende: 'Le café', placeholder: true },
-    { src: '/photos/dessert-fraises.webp', alt: 'Bol de yaourt, fraises et céréales', x: 20, y: 52, r: -9, legende: 'Le dessert', placeholder: true },
-    { src: '/photos/viande-detail.webp', alt: 'Détail d’une viande grillée au poivre', x: 40, y: 48, r: 4, legende: 'Au poivre', placeholder: true },
-    { src: '/photos/salade-bol.webp', alt: 'Salade colorée dans un bol, vue de dessus', x: 58, y: 54, r: -6, legende: 'La salade', placeholder: true },
-    { src: '/photos/terrasse-rue.webp', alt: 'Façade en briques et terrasses de restaurant dans une rue', x: 78, y: 50, r: 7, legende: 'Dans la rue', placeholder: true },
-    { src: '/photos/biscuits.webp', alt: 'Biscuits, citrons verts et fleurs sur fond sombre', x: 12, y: 26, r: 3, legende: 'Une douceur', placeholder: true },
-    { src: '/photos/framboises.webp', alt: 'Tasse de framboises sur sa soucoupe', x: 68, y: 28, r: -4, legende: 'Framboises', placeholder: true },
+    { src: '/photos/viande-grillee.webp', alt: 'Pièce de viande grillée, poivre et romarin', x: 1, y: 3, r: -7, legende: 'Le grillé', placeholder: true },
+    { src: '/photos/terrasse-cafe.webp', alt: 'Tables et chaises de café parmi les plantes', x: 17.5, y: 1, r: 5, legende: 'En terrasse', placeholder: true },
+    { src: '/photos/legumes-planche.webp', alt: 'Légumes frais et épices sur une planche', x: 34, y: 4, r: -3, legende: 'Le marché', placeholder: true },
+    { src: '/photos/rue-guirlandes.webp', alt: 'Ruelle éclairée de guirlandes le soir', x: 50.5, y: 2, r: 8, legende: 'Le soir', placeholder: true },
+    { src: '/photos/salle-table-bois.webp', alt: 'Longue table en bois dans une salle claire', x: 67, y: 4, r: -5, legende: 'La grande table', placeholder: true },
+    { src: '/photos/cafe-latte.webp', alt: 'Café et petits papiers sur une table en bois', x: 83, y: 1, r: 6, legende: 'Le café', placeholder: true },
+    { src: '/photos/dessert-fraises.webp', alt: 'Bol de yaourt, fraises et céréales', x: 1, y: 66, r: -9, legende: 'Le dessert', placeholder: true },
+    { src: '/photos/viande-detail.webp', alt: 'Détail d’une viande grillée au poivre', x: 17.5, y: 68, r: 4, legende: 'Au poivre', placeholder: true },
+    { src: '/photos/salade-bol.webp', alt: 'Salade colorée dans un bol, vue de dessus', x: 34, y: 65, r: -6, legende: 'La salade', placeholder: true },
+    { src: '/photos/terrasse-rue.webp', alt: 'Façade en briques et terrasses de restaurant dans une rue', x: 50.5, y: 67, r: 7, legende: 'Dans la rue', placeholder: true },
+    { src: '/photos/biscuits.webp', alt: 'Biscuits, citrons verts et fleurs sur fond sombre', x: 67, y: 65, r: 3, legende: 'Une douceur', placeholder: true },
+    { src: '/photos/framboises.webp', alt: 'Tasse de framboises sur sa soucoupe', x: 83, y: 68, r: -4, legende: 'Framboises', placeholder: true },
   ] as Tirage[],
   /** Pictogramme au trait par catégorie de carte. */
   pictos: [

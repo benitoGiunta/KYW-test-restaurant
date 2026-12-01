@@ -32,3 +32,6 @@ Slogan du hero, 12 photos (1 d'illustration du site actuel recadrée en 2, 10 li
 2. Carte, adresse, horaires, services et paiements réels.
 3. Ton convivial et sans chichi cohérent avec la clientèle.
 Limites : aucune photo propre (les tirages sont des illustrations), pas d'histoire ni d'équipe, objets au trait génériques (frites, verre, parasol).
+
+## Phase 2
+Objet `chope` ajouté au jeu d'objets au trait (brasserie belge) ; table de tirages en deux rangées autour du titre ; OG refaite ; crédits photos en colophon ; accessibilité tactile (44 px).
