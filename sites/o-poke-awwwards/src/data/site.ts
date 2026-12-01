@@ -1,6 +1,6 @@
 // Contenu d'O'Poké. Source : data/restaurants/o-poke/{donnees.json,dossier.md,photos/index.json}.
 // Hypothèses : (1) nom « O'Poké » (donnees.json) ; le logo et le site actuel écrivent « O-Poké » ;
-// (2) e-mail info@opoke.be tiré de data/restaurants.json ; (3) aucune histoire, équipe ni composition
+// (2) e-mail absent (non prouvé, retiré) ; (3) aucune histoire, équipe ni composition
 // de bowl connues : rien d'inventé, le seul complément est l'espace réservé marqué `placeholder` ;
 // (4) « moutarde sucré » du site corrigé en « moutarde sucrée » (accord) ; (5) sur place : non confirmé.
 const nb = ' '; // espace insécable
@@ -17,7 +17,7 @@ export const site = {
   telephone: '+32493998599',
   telephoneLisible: '0493 99 85 99',
   telephoneHref: 'tel:+32493998599',
-  email: 'info@opoke.be',
+  email: null as string | null, // non prouvé (donnees.json : null) ; retiré de la maquette
   commanderUrl: 'https://www.takeaway.com/be/menu/o-poke',
   siteActuel: 'https://www.o-poke.be',
   carteUrl: 'https://www.openstreetmap.org/search?query=March%C3%A9%20Saint-R%C3%A9my%204%2C%205000%20Namur',

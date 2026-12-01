@@ -27,3 +27,6 @@
 - Le polygone de nappe vaut `none` à n = 1 (pas de coût de rendu au repos) ; le ticker ne redessine que les nappes en mouvement.
 - `planche.py` et `curl -o` doivent passer par `scripts/q.sh` (hook).
 - Serveur de test port 4418 arrêté (PID dans `.logs/opoke-aw2-serve.pid`).
+
+## Révision 1
+Fait : T-1, A-1, A-2, A-3, C-1 (voir REVISION-1.md). Reste : F3 non traités. Piège : is-loaded absent sur pages en navigation directe, attendre 6 s.
