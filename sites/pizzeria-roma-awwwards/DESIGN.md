@@ -62,3 +62,33 @@ Test de l'échange : A tient avec n'importe quelle pizzeria romaine (écarté) ;
 16. Famille de section au plus une fois par page : accueil = poster, statement, média plein cadre, paire (tournée), index (aperçu), données, pied ; carte = index par rubrique (une famille répétée par nature de contenu, justifié), histoire et réservation distinctes.
 17. Hero en 3 s : capture 1200x630 (`public/og.png`) montre nom, cuisine, bouton d'appel, cadran ; mesures h1, CTA, cadran à 4 largeurs sans chevauchement (journal `.logs/roma-mesure2.log`).
 18. Mobile 390 recomposé : planche `roma-home-390` lue (type, boutons, cadran, listes en 2 colonnes) ; `ovx` = 0 aux 4 largeurs sur les 4 pages ; `site.css` bloc `@media (max-width: 640px)`.
+
+### Phase 2 (mouvement, interactions), preuves
+Décisions : pas de loader ni de GL (inchangé, Concept Card). Repos : la camionnette orbite (18 degrés par seconde, un tour en 20 s) et allume au passage les quartiers qu'elle dessert. Mouvement réduit : cadran immobile, tout visible.
+19. [x] Menu mobile (moins de 641 px) : `Header.astro` bouton « Menu » `aria-expanded` + `<dialog id="menu-plein">` plein écran (largeur 390 mesurée), Tab bouclé (`setup.ts` `touche`, 9 sur 9 dans le dialog), Échap ferme, focus rendu au bouton, `aria-expanded` revenu à false ; fermé au clic sur un lien avant la navigation (journal `.logs/roma-aw2-check.log`, ligne « menu »).
+20. [x] Engine inchangé (copie phase 1), `engine/astro.ts`, `transition:persist="curtain"` (`Base.astro`), `transition:animate="none"` sur `<html>` ; pas de `#gl` ni `#cursor` (aucun GL, pas de suiveur).
+21. [x] Une horloge : `gsap.ticker` (`idle.ts`, `tournee.ts`), aucun `addEventListener('scroll')` ni `requestAnimationFrame` dans `src/motion/` (grep : 0).
+22. [x] Code de page dans `onPage()` avec nettoyage (`tournee.ts`, `setup.ts` menu et compteurs).
+23. [x] Aucune CSS `transform` sur élément GSAP : rideau et menu animés en `clip-path`, points et camion en `scale` GSAP, orbite en propriété `rotate` écrite par le ticker (pas de GSAP dessus), `.cadran__centre`/`.cadran__numero` en `translate` individuel.
+24. [x] Module pilote `src/motion/tournee.ts` (angle de la camionnette : horloge + vitesse de défilement + pointeur ±12 degrés) avec `startIdle()` (`idle.ts`), appelé une fois depuis `setup.ts`.
+25. [x] Loader décidé : aucun (Concept Card, LCP texte).
+26. [x] Transition du concept : disque bitume qui rayonne depuis le point de clic (0,8 s) puis se resserre sur le « 23 » de l'en-tête (0,8 s) ; au clavier, depuis le centre (`setup.ts` `transition`). Navigation mesurée 1,7 s aller-retour compris.
+27. [x] Intro `data-intro` : « Pizzeria » fondu, ROMA en `chars`, accroche en lignes, actions et horaires, puis dessin du cadran du centre vers l'extérieur (anneaux, graduations en balayage, 12 puis 4 points, camion) ; capture `roma-aw2-hero.png` (scratchpad) : premier frame stabilisé complet.
+28. [x] Aucun épinglage (décision : le cadran se dessine à l'entrée, sans scrub).
+29. [x] Repli statique : sans `.motion`, le cadran est dessiné, camion à 255 degrés, textes visibles (`reduced` : 0 élément texte caché sur 5 pages).
+30. [x] Copies décoratives : `23` géant du pied et du cadran `aria-hidden` ; aucun titre dupliqué.
+31. [x] Easing de l'engine (`ease.out` sortant, `ease.inOut` rideau et menu), staggers 60 à 120 ms (cadran), 6 ms graduations (balayage d'aiguille, 96 traits), durées du tableau Timing.
+32. [x] Trois traitements dans le verbe « rayonner » : aplat qui rayonne en disque depuis le pointeur (CTA, puces : `site.css` `@property --r`), soulignement qui se trace (nav), trait qui s'épaissit (liens texte) ; lignes de carte : point de camionnette + décalage du nom.
+33. [x] Survols sous `@media (hover: hover)`, mêmes états sur `:focus-visible` (bloc Phase 2 de `site.css`), états de couleur gardés en mouvement réduit.
+34. [x] Liens texte `.lien` soulignés au repos.
+35. [ ] Phase 3 (`report.json`).
+36. [ ] Phase 3 : `idleMotion` attendu true (orbite mesurée 50,9 puis 77,9 degrés en 1,5 s).
+37. [x] Curseur natif, aucun suiveur ; rien ne dépend du survol au toucher (les quartiers restent lisibles sans l'allumage).
+38. [x] Ni blur animé, ni `box-shadow`, ni `will-change`.
+39. [x] Réduit : Lenis coupé par l'engine, pas de GL, pas de scrub, pas de loader ; `idle` à zéro, aucune rotation (`rot=-` sur 5 pages).
+40. [x] GL sans objet, décision écrite (Concept Card).
+41. Sans objet.
+44. [x] Lien d'évitement en premier (`Base.astro`), focus `:focus-visible` dans l'accent (engine.css) et aplat plein sur boutons au focus.
+45. [ ] Phase 3 (contraste mesuré).
+46. [x] Texte réel partout, cadran décoratif `aria-hidden`.
+47. [x] En-tête mobile : appel et « Menu » à 44 px de haut (mesure « hdr » du journal) ; CTA `btn--grand` 52 px.

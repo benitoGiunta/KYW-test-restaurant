@@ -1,20 +1,19 @@
-# ETAT : Pizzeria Roma, awwwards, construction-1 (phase 1 sur 3)
+# ETAT : Pizzeria Roma, awwwards, construction-2 (phase 2 sur 3) terminée
 
-## Fait
-- Concept « La tournée » (cadran de livraison depuis le n° 23), DESIGN.md (brief, 3 concepts notés, Concept Card, système, checklist 1 à 18 prouvée).
-- Scaffold Astro 5, engine copié depuis sites/bayti-awwwards (identique à engine.md), tokens.css, site.css, Base, Header, Footer, Cadran, Photo, setup.ts minimal (rideau de transition).
-- Polices Big Shoulders 800 + Host Grotesk 400/600 (public/fonts), favicon SVG/PNG, OG (capture du hero), robots.
-- Contenu : site.ts (coordonnées, horaires, 16 quartiers, repères d'histoire), carte.json (94 références générées depuis donnees.json, `œ` et ’ normalisés, coquilles du client conservées).
-- Pages : /, /carte/, /histoire/, /reservation/, 404 ; build OK (`dist/pizzeria-roma/awwwards/`, 5 pages), noindex et pied KYW présents. Mesures hero 1440, 1280, 1024, 390 : pas de chevauchement ni de débordement.
+## Fait (phase 1)
+Concept « La tournée », DESIGN.md, scaffold, contenu, 5 pages, build. Voir DESIGN.md.
 
-## Reste (phases 2 et 3)
-- Phase 2 : animations (camionnette en orbite au repos, tracé des anneaux au scroll, compteurs 12 et 4, reveals, aperçu curseur sur les lignes de carte, rôles de hover), état ouvert/fermé facultatif, QA navigateur (captures, axe, clavier, reduced motion), LCP.
-- Phase 3 : jury, corrections, points 42 à 63 de la checklist, RAPPORT.md, `pnpm index`, commit final.
+## Fait (phase 2)
+- `src/motion/idle.ts` (entrée de repos), `src/motion/tournee.ts` (module pilote : camionnette en orbite au ticker, points allumés à son passage, survol d'un quartier allume son point, dessin du cadran du centre vers l'extérieur, compteurs 12 et 4 synchronisés aux points), `src/motion/setup.ts` (transition en disque depuis le clic, retour sur le « 23 » ; aplat rayonnant des boutons ; compteurs 16 et 45 ; menu mobile).
+- `Header.astro` : bouton « Menu » + `<dialog id="menu-plein">` sous 641 px (liens de nav masqués), logo sans aria-label (texte sr-only).
+- Reveals `data-split` / `data-reveal` / `data-intro` sur les 5 pages ; `.display .split-line` garde les accents des capitales.
+- `site.css` bloc « Phase 2 » : survols sous `(hover: hover)`, `:focus-visible`, `:active`, menu, mouvement réduit.
+- Build OK ; contrôle Playwright (`.logs/roma-aw2-check.log`) : 0 erreur console, `scrollWidth` 1440 et 390 sur 5 pages, menu (focus piégé, Échap, retour du focus), réduit sans texte caché, navigation avec rideau.
 
-## Décisions et pièges
-- Aucun contenu fictif : pas d'équipe, d'avis, d'e-mail ni de mailto (e-mail inconnu) ; réservation par tel: + formulaire de contact du client (lien externe) ; plan en lien Google Maps.
-- Pas de loader ni de GL (voir Concept Card). Pas de menu mobile : la nav (Carte, Histoire, appel) tient en 390 px.
-- Coquilles de la carte du client non corrigées (à signaler dans RAPPORT.md) : « chaire de saucisse », « copaux », « brocolis », « Pates », « Hawai », « Viennese », « Alcapone », « Mamma mia/San daniele » casse.
-- Données douteuses : nombre de quartiers 12 + 4 = 16 d'après la page Livraison du site actuel ; schéma du cadran non géographique (mentionné sur la page). Notes Google/TripAdvisor non affichées (non confirmées).
-- Le « 94 références » inclut le supplément fromage en ravier (ligne des pains).
-- Photos : pizza.jpg est en 768 px de large, utilisée en cercle de ~280 px, suffisant ; photo salle-mosaique est une mosaïque (non recadrée).
+## Reste (phase 3)
+- Shoot complet (agent captures), jury, points 35, 36, 45 et 42 à 63, RAPPORT.md, `pnpm index`.
+- À regarder : intro du hero sans voile avant le boot (le cadran est visible un instant avant d'être masqué par les `from`), premier focus du menu sur « Fermer » (choix assumé).
+
+## Pièges
+- `background:` en raccourci sur `.btn--plein` (surtout `.tone-bitume .btn--plein`, plus spécifique) efface le `background-image` de l'aplat rayonnant : `background-color` seulement.
+- Serveur de contrôle : `exec node serve.mjs dist --port 4417` en tâche de fond, tué par son PID (ss).

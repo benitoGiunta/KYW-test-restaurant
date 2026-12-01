@@ -4,7 +4,6 @@
 .accent { color: var(--c-accent); }
 .note { font-size: var(--t-s); color: var(--c-muted); }
 .lien { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-.lien:hover { color: var(--c-accent-text); }
 .tone-bitume { --c-bg: var(--bitume-bg); --c-fg: var(--bitume-fg); --c-muted: var(--bitume-muted); --c-line: var(--bitume-line); --c-accent: var(--bitume-accent); --c-accent-text: var(--bitume-accent); background: var(--c-bg); color: var(--c-fg); }
 
 /* Display : Big Shoulders 800, capitales, interlettrage réglé par taille */
@@ -18,11 +17,10 @@ section { padding-block: calc(var(--u) * 6); }
 
 /* Boutons : un traitement par rôle. CTA = aplat orange (plein) ou filet (ligne) ; nav = soulignement ; utilitaires = couleur */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.55em 1.2em; font-weight: 600; font-size: var(--t-s); letter-spacing: 0.02em; border: 1.5px solid var(--c-fg); transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
-.btn--plein { background: var(--c-accent-text); border-color: var(--c-accent-text); color: #fff; }
-.btn--plein:hover { background: var(--c-fg); border-color: var(--c-fg); color: var(--c-bg); }
-.btn--ligne:hover { background: var(--c-fg); color: var(--c-bg); }
+.nav-lien[aria-current='page'] { background-size: 100% 1.5px; }
+.btn--plein { background-color: var(--c-accent-text); border-color: var(--c-accent-text); color: #fff; }
 .btn--grand { min-height: 3.25rem; padding-inline: 1.6em; font-size: var(--t-body); }
-.tone-bitume .btn--plein { background: var(--c-accent); border-color: var(--c-accent); color: #17181b; }
+.tone-bitume .btn--plein { background-color: var(--c-accent); border-color: var(--c-accent); color: #17181b; }
 
 /* En-tête */
 .site-header { position: sticky; top: 0; z-index: var(--z-header); display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--header-h); padding: 0.5rem var(--gutter); background: var(--c-bg); border-bottom: 1px solid var(--c-line); }
@@ -30,9 +28,9 @@ section { padding-block: calc(var(--u) * 6); }
 .site-header__logo { font-family: var(--f-display); font-weight: 800; font-size: 1.9rem; line-height: 1; text-transform: uppercase; letter-spacing: 0; display: inline-flex; align-items: baseline; gap: 0.25em; }
 .site-header__n { color: var(--c-accent-text); font-size: 0.7em; }
 .nav-lien { font-size: var(--t-s); font-weight: 600; padding: 0.7rem 0; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.5rem) / 0 1.5px no-repeat; transition: background-size 0.3s; }
-.nav-lien:hover, .nav-lien[aria-current='page'] { background-size: 100% 1.5px; }
 .btn--tel { min-height: 2.5rem; white-space: nowrap; }
-@media (max-width: 640px) { .btn__long { display: none; } .nav-lien[href$='/reservation/'] { display: none; } .site-header nav { gap: 0.9rem; } }
+@media (max-width: 640px) { .btn__long { display: none; } .site-header .nav-lien { display: none; } .site-header nav { gap: 0.6rem; } .btn--tel, .btn--menu { min-height: 2.75rem; } }
+@media (min-width: 641px) { .site-header .btn--menu { display: none; } }
 
 /* Accueil : hero en poster, texte et cadran sur des colonnes disjointes */
 .hero { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; padding-block: calc(var(--u) * 3) calc(var(--u) * 4); min-height: calc(100svh - var(--header-h)); }
@@ -128,7 +126,6 @@ section { padding-block: calc(var(--u) * 6); }
 .page-tete__lede { max-width: 52ch; margin-top: calc(var(--u) * 2); font-size: var(--t-m); line-height: 1.3; }
 .carte-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: calc(var(--u) * 3); }
 .chip { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0.3em 0.9em; border: 1.5px solid var(--c-fg); font-size: var(--t-s); font-weight: 600; transition: background-color 0.3s, color 0.3s; }
-.chip:hover { background: var(--c-fg); color: var(--c-bg); }
 .rubrique { scroll-margin-top: var(--header-h); padding-block: calc(var(--u) * 4); }
 .rubrique__tete { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; margin-bottom: calc(var(--u) * 2); }
 .rubrique__tete h2 { grid-column: 1 / span 6; }
@@ -193,3 +190,64 @@ address { font-style: normal; }
 /* Curtain : habillage du rideau de transition */
 .curtain__panel { display: grid; place-items: center; background: var(--c-curtain); }
 .curtain__nom { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: var(--t-xl); color: var(--bitume-accent); }
+
+/* ===== Phase 2 : mouvement, rôles de hover, menu, finitions ===== */
+/* Trois traitements, tous dans le verbe « rayonner » :
+   1. CTA et puces : l'aplat rayonne en disque depuis le point d'entrée du pointeur (--px, --py posés par setup.ts ; au clavier, depuis le centre).
+   2. Navigation : le soulignement se trace depuis la gauche ; page courante soulignée, plus épaisse au survol.
+   3. Liens texte : soulignés au repos, le trait s'épaissit et passe à l'accent. */
+@property --r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.btn, .chip { --px: 50%; --py: 50%; --flot: var(--c-fg); --flot-txt: var(--c-bg); background-image: radial-gradient(circle at var(--px) var(--py), var(--flot) var(--r), transparent calc(var(--r) + 0.5px)); background-repeat: no-repeat; transition: --r 0.5s cubic-bezier(0.215, 0.61, 0.355, 1), color 0.3s, border-color 0.3s, scale 0.15s; }
+.btn--plein { --flot: var(--c-fg); --flot-txt: var(--c-bg); }
+.tone-bitume .btn--plein { --flot: var(--c-fg); --flot-txt: #17181b; }
+.btn:active, .chip:active { scale: 0.97; }
+.btn:focus-visible, .chip:focus-visible { --r: 32rem; color: var(--flot-txt); border-color: var(--flot); }
+.nav-lien:focus-visible { background-size: 100% 1.5px; }
+.lien { transition: text-decoration-thickness 0.25s, color 0.25s; }
+.lien:focus-visible { text-decoration-thickness: 3px; color: var(--c-accent-text); }
+.kyw-footer__link:focus-visible { text-decoration: underline; }
+@media (hover: hover) {
+  .btn:hover, .chip:hover { --r: 32rem; color: var(--flot-txt); border-color: var(--flot); }
+  .nav-lien:hover { background-size: 100% 1.5px; }
+  .nav-lien[aria-current='page']:hover { background-size: 100% 3px; }
+  .lien:hover { text-decoration-thickness: 3px; color: var(--c-accent-text); }
+  .site-header__logo:hover .site-header__n, .pied__bas a:hover { color: var(--c-fg); }
+  .site-header__logo:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
+  .index__ligne:hover .index__nom { translate: 0.6rem 0; }
+  .index__ligne:hover::before { scale: 1; }
+  .kyw-footer__link:hover { text-decoration: underline; }
+  .quartiers li:hover { color: var(--c-accent); }
+}
+.site-header__logo:focus-visible { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
+.index__ligne { position: relative; }
+.index__ligne::before { content: ''; position: absolute; left: -0.1rem; top: 1.45rem; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--c-accent); scale: 0; transition: scale 0.35s cubic-bezier(0.215, 0.61, 0.355, 1); }
+.index__nom { transition: translate 0.35s cubic-bezier(0.215, 0.61, 0.355, 1); }
+.quartiers li { transition: color 0.25s; }
+
+/* Cadran vivant : points desservis au passage de la camionnette, point visé au survol d'un quartier */
+.cadran__points--2 circle { transition: fill 0.4s; }
+.cadran__points--2 circle.is-passe, .cadran__points--2 circle.is-vise { fill: var(--c-accent); }
+.cadran__points--2 circle.is-vise { stroke: var(--c-accent); stroke-width: 6; }
+
+/* Menu mobile plein écran (dialog modal, ton bitume) */
+.menu-plein { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0.5rem var(--gutter) calc(var(--u) * 3); border: 0; display: none; flex-direction: column; overflow: auto; }
+.menu-plein[open] { display: flex; }
+.menu-plein::backdrop { background: var(--c-curtain); }
+.menu-plein__tete { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); }
+.menu-plein__liste { list-style: none; padding: 0; margin: calc(var(--u) * 3) 0 auto; border-top: 1.5px solid var(--c-fg); }
+.menu-plein__liste li { border-bottom: 1px solid var(--c-line); }
+.menu-plein__lien { display: block; overflow: clip; padding-block: 0.35rem; font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: clamp(3rem, 15vw, 5rem); line-height: 1; }
+.menu-plein__lien > span { display: block; }
+.menu-plein__lien[aria-current='page'] { color: var(--c-accent); }
+.menu-plein__pied { display: grid; gap: 1rem; margin-top: calc(var(--u) * 3); font-size: var(--t-s); color: var(--c-muted); }
+.menu-plein__pied .btn { width: 100%; }
+
+/* Rideau : disque bitume qui part du clic (clip-path animé par GSAP, aucune transform CSS) */
+.curtain__nom { display: block; }
+
+/* Mouvement réduit : tout est déjà visible (GSAP ne masque rien sans .motion) ; seuls les états de couleur restent */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .chip, .index__nom, .index__ligne::before, .lien { transition: none; }
+  .index__ligne:hover .index__nom { translate: none; }
+}
+.display .split-line { padding-top: 0.16em; margin-top: -0.16em; } /* accents des capitales dans les masques (line-height < 1) */
