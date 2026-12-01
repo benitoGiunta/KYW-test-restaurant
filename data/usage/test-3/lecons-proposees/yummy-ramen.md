@@ -7,3 +7,5 @@
 - 01/12/2026 · yummy-ramen · awwwards (construction-2) : `scripts/planche.py` est refusé par le hook hors enveloppe : le lancer par `scripts/q.sh <id> python3 scripts/planche.py <sortie> <captures…>` (le prompt phase 2 ne le dit pas).
 - 2026-12-01 : sans favicon, Chromium logue un 404 console sur l'accueil ; ajouter <link rel="icon" href="data:,"> au gabarit Base.
 - 2026-12-01 · QA : le finding axe « 404 » des captures est la 404 brute de serve.mjs ; contrôler d'abord /<slug>/<variante>/404.html avant de corriger.
+- 2026-12-01 relecteur-site yummy-ramen legacy (passe 1) : sloplint --render ouvre le dist en file:// et ne charge pas la feuille sous /<slug>/<variante>/ (alerte « fallback ») : ses FAIL de rendu sont de faux positifs, mesurer sur un serveur serve.mjs ; un script maison (axe-core de node_modules, contraste canvas, onglets, popover, 4 largeurs) en 1 réponse a suffi, 22 réponses au total.
+- 2026-12-01 · awwwards · un sélecteur de gabarit (`.page-tete p`) s'applique aux `<p>` d'un composant décoratif (afficheur) : vérifier la capture mobile de chaque page d'en-tête avant la passe QA.

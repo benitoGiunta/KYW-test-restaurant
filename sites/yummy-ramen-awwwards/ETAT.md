@@ -1,4 +1,6 @@
-# ETAT : yummy-ramen, variante awwwards, phases 1 et 2 (construction-2 faite le 01/12/2026)
+# ETAT : yummy-ramen, variante awwwards, phases 1 à 3 (QA faite le 01/12/2026)
+
+Phase 3 faite : audit 0 FAIL, 4 pages shootées, 4 corrections CSS/contenu + OG recomposée (voir RAPPORT.md). Reste : critique jury indépendant, relecture contrastes, 404.
 
 ## Fait
 - Phase 1 : concept « kenbaiki » (distributeur de tickets, verbe « appuyer », ancre menus A à E), DESIGN.md, scaffold Astro, contenu, 5 pages, build.
