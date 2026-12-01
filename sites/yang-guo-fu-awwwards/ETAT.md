@@ -15,7 +15,10 @@
 - Vérifié par Playwright (1440 et 390, réduit) : aucune erreur console ni requête échouée, scrollWidth = fenêtre sur les 5 pages, compteur « Choisir » au geste 3, 0 texte caché après défilement et en réduit, menu (aria-expanded, focus piégé, Échap, retour du focus), transition accueil vers carte OK.
 - Build passe ; DESIGN.md § Mouvement et checklist 19 à 47.
 
-## Reste (phase 3)
+## Fait en phase 3 (01/12/2026)
+- Corrections axe, cibles, crédit photos, OG ; shoot accueil bridé propre (voir RAPPORT.md). Build passe. Reste : critique jury neuf (pas d'outil Agent), recapture des pages intérieures.
+
+## Ancien reste (phase 3)
 - Shoot complet (agent captures) puis lecture de report.json : `idleMotion` (vapeur, 1 808 px en 1,5 s mesurés), `noHoverChange`, `smallTargets`, contraste, LCP, clavier ; points 35, 36, 44, 45, 47.
 - OG recomposée, RAPPORT.md, crédit « Photos : Yangguofu Namur » au colophon (toujours à ajouter).
 - Pile des sinogrammes sans police CJK ; contrôle visuel des tuiles à 390.
