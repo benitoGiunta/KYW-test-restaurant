@@ -1,4 +1,4 @@
-# ETAT · toque-chez-vous · legacy · construction-2 (2026-12-01)
+# ETAT · toque-chez-vous · legacy · construction-3 (2026-12-01)
 
 ## Fait (phases 1 et 2)
 - Phase 1 : audit, deal/draw, Spore cellar, comps, contenu réel, 9 sections + pied, 404.
@@ -17,3 +17,7 @@
 - sloplint : FAIL 34 sur `Base.astro` si `overflow-x: clip` n'y figure pas (ajouté en `<style is:global>`) ; waivers à trois champs seulement.
 - Barre de dev Astro : ses boutons apparaissent comme cibles de 40 px en capture et en mesure ; absente du build.
 - Serveur de dev arrêté en fin de phase (PID 8756).
+
+## Phase 3 (QA) terminée
+- Corrigé : lien 404 (clé `salle` dupliquée), titre trop long ; axe contraste 0 sur 404 et accueil ; build OK. Voir RAPPORT.md.
+- Reste : rien de bloquant.
