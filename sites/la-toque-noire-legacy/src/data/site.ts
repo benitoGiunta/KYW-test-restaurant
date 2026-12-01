@@ -35,7 +35,7 @@ export const site = {
   ],
   notes: { google: '4,3 sur 5, 297 avis', tripadvisor: '4,1 sur 5, 54 avis', takeaway: '5 étoiles, 54 avis' },
   photos: [
-    { f: 'salle-1920.webp', w: 1920, h: 1280, alt: 'La salle de La Toque Noire, ses voûtes et ses tables dressées', desc: 'Une serveuse allume des bougies dans un bar', credit: 'Jorge Royan', url: 'https://commons.wikimedia.org/wiki/File:Paris_-_A_waiter_lighting_candles_in_a_bar_-_3418.jpg', lic: 'CC BY-SA 3.0' },
-    { f: 'vin-1920.webp', w: 1920, h: 1285, alt: 'Une bouteille de vin italien servie à table, à la lumière du soir', desc: 'Du vin rouge versé dans une carafe', credit: 'suksim', url: 'https://commons.wikimedia.org/wiki/File:Pouring_wine_into_a_decanter.jpg', lic: 'CC BY 2.0' },
+    { f: 'salle-1920.webp', w: 1920, h: 1280, alt: 'Photographie de remplacement : une serveuse allume des bougies sur un comptoir de bar', desc: 'Une serveuse allume des bougies dans un bar', credit: 'Jorge Royan', url: 'https://commons.wikimedia.org/wiki/File:Paris_-_A_waiter_lighting_candles_in_a_bar_-_3418.jpg', lic: 'CC BY-SA 3.0' },
+    { f: 'vin-1920.webp', w: 1920, h: 1285, alt: 'Photographie de remplacement : du vin rouge versé dans une carafe', desc: 'Du vin rouge versé dans une carafe', credit: 'suksim', url: 'https://commons.wikimedia.org/wiki/File:Pouring_wine_into_a_decanter.jpg', lic: 'CC BY 2.0' },
   ],
 };
