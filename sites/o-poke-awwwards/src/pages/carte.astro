@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+import { carte, sauces, boissons, eur, site } from '../data/site';
+const rubriques = [...carte, { id: 'sauces', titre: 'Sauces' }, { id: 'boissons', titre: 'Boissons' }];
+---
+<Base title="La carte" description="La carte d’O’Poké à Namur : poké bowl petit 15,90 €, grand 19,90 €, bento 20,90 €, entrées japonaises, onze sauces à 0,80 € et boissons.">
+  <div class="entete">
+    <h1 class="display">La carte</h1>
+    <p>Prix de la page de commande. Les sauces se prennent à part.</p>
+  </div>
+  <nav aria-label="Rubriques de la carte"><ul class="sommaire">
+    {rubriques.map((r) => <li><a class="nl" href={`#${r.id}`}>{r.titre}</a></li>)}
+  </ul></nav>
+
+  {carte.map((c) => (
+    <section class="rubrique" id={c.id} aria-labelledby={`${c.id}-t`}>
+      <h2 id={`${c.id}-t`} class="display">{c.titre}</h2>
+      <ul class="lignes num">
+        {c.plats.map((pl) => (
+          <li><span class="nom">{pl.nom}{pl.detail && <span class="detail">{pl.detail}</span>}</span><span class="prix">{eur(pl.prix)}</span></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <section class="rubrique rubrique--sauces" id="sauces" aria-labelledby="sauces-t">
+    <h2 id="sauces-t" class="display">Sauces, 0,80&nbsp;€ chacune</h2>
+    <ul class="sauces-lignes num">
+      {sauces.map((s) => (
+        <li class="ligne-sauce" style={`--bg:${s.bg};--fg:${s.fg}`}>
+          <span><span class="nom">{s.nom}{s.nouveau && <span class="tag">nouveau</span>}</span>{(s.piquant || s.gout) && <span class="detail">{[s.piquant, s.gout].filter(Boolean).join(', ')}</span>}</span>
+          <span class="prix">{eur(s.prix)}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="boissons" id="boissons">
+    {boissons.map((c) => (
+      <section aria-labelledby={`${c.id}-t`}>
+        <h2 id={`${c.id}-t`} class="display">{c.titre}</h2>
+        <ul class="lignes num">
+          {c.plats.map((pl) => (
+            <li><span class="nom">{pl.nom}{pl.detail && <span class="detail">{pl.detail}</span>}</span><span class="prix">{eur(pl.prix)}</span></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <p class="note-carte">Carte relevée sur la page de commande du restaurant. Pour commander : <a class="lien" href={site.commanderUrl} rel="noopener">Takeaway.com</a> ou <a class="lien" href={site.telephoneHref}>{site.telephoneLisible}</a>. Détail des bowls sur la page de commande. <a class="lien" href={u('/reservation/')}>Horaires et adresse</a>.</p>
+</Base>
