@@ -5,7 +5,7 @@ import Horaires from '../components/Horaires.astro';
 import { u } from '../lib/url';
 import { site, familles, categorie, prix, nbArticles, veggies, platParCode } from '../data/site';
 const fam = familles.map((f) => {
-  const ps = categorie(f.cat).plats;
+  const ps = categorie(f.cat).plats.filter((p) => p.code !== 'M2'); // M2 = option de M1, non comptée
   const min = Math.min(...ps.map((p) => p.prix)), max = Math.max(...ps.map((p) => p.prix));
   return { ...f, n: ps.length, min, max };
 });
@@ -37,7 +37,7 @@ const s2 = platParCode('S2'), s1 = platParCode('S1');
           </div>
           <figcaption>
             {fam.map((f, i) => (
-              <span class="annonce__legende" data-legende hidden={i !== 0}><span class="ligne__code">{f.lettre}</span><span>{f.titre}, {f.n} {f.n > 1 ? 'plats' : 'plat'}, {f.min === f.max ? prix(f.min) : <>de {prix(f.min)} à <span class="nw">{prix(f.max)}</span></>}</span></span>
+              <span class="annonce__legende" data-legende hidden={i !== 0}><span class="ligne__code">{f.lettre}</span><span>{f.titre}, {f.n} {f.n > 1 ? 'plats' : 'plat'}, {f.min === f.max ? prix(f.min) : <>de {prix(f.min)} à <span class="nw">{prix(f.max)}</span></>}{f.lettre === 'M' && <>, + œuf {prix(1)}</>}</span></span>
             ))}
           </figcaption>
         </figure>
@@ -65,7 +65,7 @@ const s2 = platParCode('S2'), s1 = platParCode('S1');
                 <span class="famille__titre display">{f.titre}</span>
                 <span class="famille__ligne">{f.ligne}</span>
               </span>
-              <span class="famille__prix">{f.n} {f.n > 1 ? 'plats' : 'plat'}, {f.min === f.max ? prix(f.min) : `de ${prix(f.min)} à ${prix(f.max)}`}</span>
+              <span class="famille__prix">{f.n} {f.n > 1 ? 'plats' : 'plat'}, {f.min === f.max ? prix(f.min) : `de ${prix(f.min)} à ${prix(f.max)}`}{f.lettre === 'M' ? `, + œuf ${prix(1)}` : ''}</span>
               <span class="famille__photo" aria-hidden="true"><Photo cle={f.photo} decorative widths={[240, 480]} sizes="(max-width: 48rem) 28vw, 12vw" /></span>
             </a>
           </li>
@@ -93,9 +93,9 @@ const s2 = platParCode('S2'), s1 = platParCode('S1');
 
   <section class="section mur" aria-labelledby="titre-mur">
     <div class="wrap">
-      <h2 id="titre-mur" class="display display--l" data-split="lines">Du comptoir à la boîte</h2>
+      <h2 id="titre-mur" class="display display--l" data-split="lines">De la cuisine à la boîte</h2>
       <div class="mur__trame">
-        <figure class="mur__a" data-reveal="up"><Photo cle="emporter" widths={[480, 600]} sizes="(max-width: 48rem) 92vw, 34vw" /><figcaption>Rice paper rolls et sauces, en boîte à emporter. {veggies.length} plats sont végétariens.</figcaption></figure>
+        <figure class="mur__a" data-reveal="up"><Photo cle="emporter" widths={[480, 600]} sizes="(max-width: 48rem) 92vw, 34vw" /><figcaption>Rice paper rolls, en boîte à emporter.</figcaption></figure>
         <figure class="mur__b" data-reveal="up" data-delay="0.1"><Photo cle="dimsum" decorative widths={[320, 480]} sizes="(max-width: 48rem) 44vw, 22vw" /></figure>
         <figure class="mur__c" data-reveal="up" data-delay="0.2"><Photo cle="nems" decorative widths={[320, 480]} sizes="(max-width: 48rem) 44vw, 22vw" /></figure>
       </div>

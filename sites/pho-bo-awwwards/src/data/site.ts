@@ -39,7 +39,7 @@ export const categories = carte as Categorie[];
 export const familles = [
   { lettre: 'S', cat: 'Soupe phở', titre: 'Phở', photo: 'pho', ancre: 'pho', ligne: 'La soupe de bœuf, petite ou grande.' },
   { lettre: 'M', cat: 'Spécialités maison', titre: 'Loc-lac', photo: 'locLac', ancre: 'loc-lac', ligne: 'Bœuf, riz et crudités.' },
-  { lettre: 'R', cat: 'Rice paper rolls', titre: 'Rice paper rolls', photo: 'rolls', ancre: 'rolls', ligne: 'Six rouleaux frais, sauces au choix de la maison.' },
+  { lettre: 'R', cat: 'Rice paper rolls', titre: 'Rice paper rolls', photo: 'rolls', ancre: 'rolls', ligne: 'Six rouleaux frais.' },
   { lettre: 'N', cat: 'Bobun vermicelle', titre: 'Bobun', photo: 'bobun', ancre: 'bobun', ligne: 'Vermicelles froids, herbes fraîches, nem.' },
   { lettre: 'P', cat: 'Pâtes de riz', titre: 'Pâtes de riz', photo: 'pateRiz', ancre: 'pates', ligne: 'Sautées au bœuf, poulet, scampis ou légumes.' },
   { lettre: 'T', cat: 'Spécialités thaï', titre: 'Thaï', photo: 'thai', ancre: 'thai', ligne: 'Basilic thaï ou curry rouge.' },
@@ -73,6 +73,6 @@ export const photos = [
 export const histoire = [
   'Phở Bo sert de la street food vietnamienne à la Rue du Président, à Namur. La carte tourne autour du phở, ce bouillon de bœuf aux pâtes de riz, du bobun, des rice paper rolls et des dim sum.',
   'À côté du Vietnam, la maison propose des plats thaïs au basilic et au curry rouge. Tout se prend à emporter : il n’y a pas de service de livraison à domicile, et pas de réservation de table.',
-  'Plusieurs plats existent en version végétarienne, signalée sur la carte par une feuille. On commande par numéro, au comptoir ou en ligne, et on règle en espèces ou par carte (Bancontact, Maestro, Mastercard, Visa).',
+  'Plusieurs plats existent en version végétarienne, signalée sur la carte par une feuille. On commande en ligne ou par téléphone au 081 400 628, et on règle en espèces ou par carte (Bancontact, Maestro, Mastercard, Visa).',
 ];
 export const origine = 'D’après la Banque-Carrefour des Entreprises, l’activité a débuté en avril 2024.';
