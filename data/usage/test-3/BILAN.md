@@ -116,3 +116,11 @@ Coûts = `usage.cost_usd` de `get_session`. Une ligne de développement addition
   - « à confirmer » restants (parfums-d-asie, coulisses-de-namur, terrasses-du-prince) ;
   - établissements qui ne sont pas des restaurants ;
   - adresses contestées.
+
+## Suite du 01/12 : restaurants 24 et 25 (décision du porteur, « continuer progressivement »)
+- Lancés à 11:57 UTC (hebdo 0,48), seuil d'arrêt des sessions relevé à 0,56 pour qu'ils aillent au bout.
+- **toque-chez-vous** : publié par sa correction (3e03f1df). Coût : développement 21,37 $, correction 0,73 $. Ce n'est pas un restaurant : chef à domicile et traiteur (Quentin Dupont, Spontin). À trancher : « La Salle sur Demande » est gardée sur portfolio et legacy, retirée sur awwwards.
+- **six-boulettes** : publié par sa correction (e13c9ab3, purge : 1 supprimé). Coût : développement 21,22 $, correction 0,48 $. À vérifier : origine des visuels du portfolio (retouchés ou générés).
+- **Contrôle en ligne** des 6 sites : HTTP 200, footer, `noindex`, mention, 0 « à confirmer ».
+- **Hebdomadaire** : 0,48 → 0,54, soit environ 0,03 par restaurant ce jour-là (≈ 7 $ par point, contre 9,8 $ la veille).
+- **Total publié** : 25 restaurants sur 30. Restent pho-bo, yang-guo-fu, la-toque-noire, o-poke, brasserie-entre-nous.
