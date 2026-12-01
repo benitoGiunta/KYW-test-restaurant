@@ -1,4 +1,4 @@
-# ETAT : la-toque-noire awwwards, fin de phase 2 (construction-2)
+# ETAT : la-toque-noire awwwards, fin de phase 3 (QA)
 
 ## Fait
 - Phase 1 : brief, concepts, Concept Card « Sous la toque », système, pages, données (voir DESIGN.md, points 1 à 18).
@@ -19,3 +19,7 @@
 - Rideau de même noir que le fond : le levage n'était lisible que par son bord, d'où le liseré au bas du panneau (l'arrondi en dôme, invisible, a été retiré).
 - Pas de curseur suiveur, pas de loader, pas de GL (Concept Card). Menu : le premier focus va à « Fermer ».
 - Phase 1 : aucune photo ; horaires du midi « à confirmer » ; réservation par tel: et commande eatbu ; équipe : seul le titulaire BCE.
+
+## Phase 3 (01/12/2026)
+- Fait : og.png, pied KYW (cible 44 px, contraste), rail carte sans doublon ; audit 0 FAIL ; build vert ; voir RAPPORT.md.
+- Reste : score jury par critique neuf, accessoire à retirer, publication par le superviseur.

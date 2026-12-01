@@ -8,3 +8,4 @@
 - 2026-12-01 · variante legacy phase 2 : en session d'agent il n'y a pas d'outil Agent, donc le sous-agent « review-hero » est impossible : hero-review marquée `self`.
 - 2026-12-01 · la-toque-noire portfolio (QA) : un screenshot fullPage d'un site à révélations au défilement montre des sections vides ; capturer à la molette (fenêtre) avant de conclure à un défaut, puis compter les éléments opacity 0.
 - 2026-12-01 legacy phase 3 : QA-build.md peut manquer (agent captures non lancé) ; faire des captures ciblées soi-même (script Playwright via browser.mjs, planches PIL). Les lignes de carte.json contiennent des phrases en minuscule après un point (données Takeaway) : grep '\. [a-z]'.
+- 2026-12-01 : shoot.mjs calcule skipLinkFirst par regex /skip|#main|#content/ sur le libellé : « Aller au contenu » donne false à tort ; libeller le lien en anglais ou justifier.
