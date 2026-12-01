@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Objet from '../components/Objet.astro';
+import Ornements from '../components/Ornements.astro';
+import { site, photoDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const petite = (src: string) => asset(src.replace('/photos/', '/photos/s/'));
+const galerie = ['/photos/salle-entree.webp', '/photos/salle-mosaique.webp', '/photos/comptoir-pizzas.webp', '/photos/tagliere.webp', '/photos/camionnettes.webp', '/photos/pizza-garnie.webp'].map(photoDe);
+const legendes = ['Un coin de salle', 'La salle en cinq vues', 'Les pizzas avant cuisson', 'La planche de charcuteries', 'Les camionnettes Roma', 'Pizza garnie, à emporter'];
+const salle = photoDe('/photos/salle-entree.webp');
+---
+<Base title="La maison" description={`L'histoire de ${site.nom} : une pizzeria du centre de ${site.adresse.commune} née début 2003, d'abord livraison et à emporter, puis salle.`}>
+  <section class="hero hero--page wrap" data-hero>
+    <div class="hero__inner">
+      <h1>La maison</h1>
+      <p class="lead">{site.baseline}, depuis 2003.</p>
+    </div>
+    <div class="hero__zone">
+      <span class="obj obj--mobile obj--canard is-flottant" style="--x:86%;--y:0%;--r:-10deg;--taille:120px" aria-hidden="true"><Objet id="colisee" classe="obj__svg" /></span>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap maison__grille">
+      <figure class="tirage" style="--w:100%; cursor: default; --r:-3deg">
+        <img src={asset(salle.src)} alt={salle.alt} width={salle.largeur} height={salle.hauteur} loading="eager" decoding="async" />
+        <figcaption>Un coin de salle</figcaption>
+      </figure>
+      <div class="maison__texte">
+        <Ornements />
+        <h2 class="section__titre">Rome, <em>au centre de Namur</em></h2>
+        <div class="prose">{site.histoire.map((p) => <p>{p}</p>)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--blanc">
+    <div class="wrap">
+      <h2 class="section__titre">Ce qui fait <em>la maison</em></h2>
+      <div class="equipe">
+        {site.valeurs.map((v, i) => (
+          <article class="membre" data-reveal="up" data-delay={String(i * 0.08)}>
+            <div class="membre__sans" aria-hidden="true"><Objet id={(['basilic', 'part', 'verre', 'colisee'] as const)[i % 4]} /></div>
+            <h3>{v}</h3>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--canard">
+    <div class="wrap">
+      <h2 class="section__titre">La salle, <em>le comptoir</em></h2>
+      <div class="grille-photos">
+        {galerie.map((p, i) => (
+          <figure class="tirage" style={`--r:${[-3, 4, -2, 3, -5, 2][i]}deg`} data-reveal="up" data-delay={String((i % 3) * 0.08)}>
+            <img src={petite(p.src)} alt={p.alt} width="640" height="640" loading="lazy" decoding="async" />
+            <figcaption>{legendes[i]}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="actions"><a class="btn btn--lin" href={u('/reservation/')}>Venir à table</a></div>
+    </div>
+  </section>
+</Base>

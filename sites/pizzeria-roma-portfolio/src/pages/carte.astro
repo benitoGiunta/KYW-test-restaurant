@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Objet from '../components/Objet.astro';
+import CarteListe from '../components/CarteListe.astro';
+import { site, roma as g, photoDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const photos = ['/photos/pizza-granit.webp', '/photos/pates-farcies.webp', '/photos/carpaccio.webp', '/photos/plat-viande.webp'].map(photoDe);
+const legendes = ['Une pizza sur le granit', 'Pâtes fraîches farcies', 'Carpaccio de bœuf', 'Viande en sauce'];
+const petite = (src: string) => asset(src.replace('/photos/', '/photos/s/'));
+const total = site.carte.reduce((n, c) => n + c.plats.length, 0);
+---
+<Base title="La carte" description={`La carte de ${site.nom} à ${site.adresse.commune} : pizzas 33 cm et maxi 50 cm, pâtes, pains, salades, ossobuco, desserts et boissons.`}>
+  <section class="hero hero--page wrap" data-hero>
+    <div class="hero__inner">
+      <h1>La carte</h1>
+      <p class="lead">{total} plats : des pizzas en 33 cm ou en maxi 50 cm, des pâtes, des salades, un ossobuco et des desserts à 5 €. Deux nouveautés : la Mortadella et la Salsiccia.</p>
+    </div>
+    <div class="hero__zone">
+      <span class="obj obj--mobile obj--corail is-flottant" style="--x:84%;--y:4%;--r:14deg;--taille:110px" aria-hidden="true"><Objet id="part" classe="obj__svg" /></span>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="carte">
+        <h2 class="sr-only">Toute la carte</h2>
+        <div class="carte__grille">
+          {site.carte.map((c) => <CarteListe cat={c} />)}
+        </div>
+        <p class="muted" style="margin-top:calc(var(--u)*3);font-size:var(--t-s)">Carte reprise de la carte PDF du site actuel. Allergènes : à demander à la maison.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--canard">
+    <div class="wrap">
+      <h2 class="section__titre">Dans <em>l'assiette</em></h2>
+      <div class="grille-photos">
+        {photos.map((p, i) => (
+          <figure class="tirage" style={`--r:${[-4, 3, -2, 5][i]}deg`} data-reveal="up" data-delay={String(i * 0.08)}>
+            <img src={petite(p.src)} alt={p.alt} width="640" height="640" loading="lazy" decoding="async" />
+            <figcaption>{legendes[i]}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="actions"><a class="btn btn--lin" href={u('/reservation/')}>Réserver ou commander</a></div>
+    </div>
+  </section>
+</Base>

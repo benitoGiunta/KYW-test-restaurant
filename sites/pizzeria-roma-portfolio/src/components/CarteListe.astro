@@ -1,0 +1,32 @@
+---
+// Une catégorie de la carte : pictogramme, titre, légende des tailles (pizzas), lignes nom ····· prix.
+// `limite` ne garde que les premiers plats (aperçu d'accueil), les nouveautés passant devant.
+import Objet from './Objet.astro';
+import { roma } from '../data/site';
+import type { Categorie } from '../data/site';
+interface Props { cat: Categorie; limite?: number }
+const { cat, limite } = Astro.props;
+const picto = roma.pictos.find((p) => cat.categorie.startsWith(p.categorie))?.picto ?? 'fourchette';
+const deuxPrix = cat.plats.some((p) => p.prix2);
+let plats = cat.plats;
+if (limite) plats = [...plats.filter((p) => p.nouveaute), ...plats.filter((p) => !p.nouveaute)].slice(0, limite);
+---
+<div>
+  <h3 class="cat__titre"><Objet id={picto} />{cat.categorie}</h3>
+  {deuxPrix && <p class="cat__note tailles"><span>{roma.tailles[0]}</span><span>{roma.tailles[1]}</span></p>}
+  <ul role="list">
+    {plats.map((p) => (
+      <li class="plat">
+        <span class="plat__nom">{p.nom}{p.nouveaute && <span class="nouv">nouveauté</span>}{p.description && <span class="plat__desc">{p.description}</span>}</span>
+        <span class="plat__points" aria-hidden="true"></span>
+        {p.prix && (
+          <span class="plat__prixs">
+            <span class="plat__prix"><span class="sr-only">{p.prix2 ? `${roma.tailles[0]} : ` : ''}</span>{p.prix}</span>
+            {p.prix2 && <span class="plat__prix"><span class="sr-only">{roma.tailles[1]} : </span>{p.prix2}</span>}
+            {deuxPrix && !p.prix2 && <span class="plat__prix plat__prix--vide" aria-hidden="true">{p.prix}</span>}
+          </span>
+        )}
+      </li>
+    ))}
+  </ul>
+</div>
