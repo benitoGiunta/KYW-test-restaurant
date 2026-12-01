@@ -3,11 +3,27 @@ import { restaurant } from '../data/site';
 import { u } from '../lib/url';
 const { actif = '' } = Astro.props;
 const liens = [['carte', 'Carte', '/carte/'], ['a-propos', 'Le malatang', '/a-propos/'], ['reservation', 'Venir', '/reservation/']];
+const han = ['碗', '夹', '汤'];
 ---
 <header class="entete">
   <a class="entete__nom" href={u('/')} aria-label="Yang Guo Fu, accueil"><span>Yang Guo Fu</span><span class="han" lang="zh" aria-hidden="true">{restaurant.sinogrammes}</span></a>
   <nav class="entete__nav" aria-label="Navigation principale">
     {liens.map(([id, t, h]) => <a class="lien-nav" href={u(h)} aria-current={actif === id ? 'page' : undefined}>{t}</a>)}
   </nav>
-  <a class="btn btn--petit" href={restaurant.telHref}>Appeler</a>
+  <a class="btn btn--petit entete__appel" href={restaurant.telHref}>Appeler</a>
+  <button class="entete__menu" type="button" aria-expanded="false" aria-controls="tiroir" data-menu-bouton>Menu</button>
 </header>
+<div class="tiroir" id="tiroir" role="dialog" aria-modal="true" aria-label="Menu" data-menu hidden>
+  <div class="tiroir__haut">
+    <span class="tiroir__marque">Yang Guo Fu</span>
+    <button class="tiroir__fermer" type="button" data-menu-fermer>Fermer</button>
+  </div>
+  <nav class="tiroir__nav" aria-label="Menu mobile">
+    <a class="tiroir__lien" href={u('/')}><span class="han" lang="zh" aria-hidden="true">楊</span>Accueil</a>
+    {liens.map(([id, t, h], i) => <a class="tiroir__lien" href={u(h)} aria-current={actif === id ? 'page' : undefined}><span class="han" lang="zh" aria-hidden="true">{han[i]}</span>{t}</a>)}
+  </nav>
+  <div class="tiroir__bas">
+    <a class="btn" href={restaurant.telHref}>Appeler</a>
+    <a class="btn btn--ligne" href={restaurant.commandeUrl} rel="noopener">Commande en ligne</a>
+  </div>
+</div>
