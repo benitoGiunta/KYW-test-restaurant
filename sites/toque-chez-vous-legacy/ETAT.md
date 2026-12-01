@@ -21,3 +21,6 @@
 ## Phase 3 (QA) terminée
 - Corrigé : lien 404 (clé `salle` dupliquée), titre trop long ; axe contraste 0 sur 404 et accueil ; build OK. Voir RAPPORT.md.
 - Reste : rien de bloquant.
+
+## Passe 2 (relecteur-site)
+REVUE-2.md écrit : PUBLIABLE, 0 F0/F1/F2, 6 F3 (landmarks, CLS 0,056, polices, chiffres romains, adresse x2, 404/favicon non revérifiés). Serveur port 4617 arrêté.
