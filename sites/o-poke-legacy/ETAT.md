@@ -21,3 +21,6 @@
 - Le premier chargement de `astro dev` recharge la page (Vite) : attendre 1,5 s avant `evaluate`.
 - Dépôt partagé : d'autres sites (awwwards) modifient `dist/` et `data/` ; ne committer que `sites/o-poke-legacy/**` et `dist/o-poke/legacy/`.
 - Un `.hallmark/shots/p2-*.png` (captures ciblées de phase 2) est gitignoré.
+
+## Phase 3 (QA, 01/12)
+- Sloplint 0 FAIL / 0 REFLEX, build 5 pages OK, RAPPORT.md écrit. Seul écart : contraste de la note du pied KYW sur 404 (paquet partagé, non modifié). Entrée log hallmark finale laissée au workflow.
