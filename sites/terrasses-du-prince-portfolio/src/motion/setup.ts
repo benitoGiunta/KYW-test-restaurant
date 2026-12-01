@@ -87,7 +87,7 @@ function suggestion() {
   const reduced = prefersReducedMotion();
   let tl: gsap.core.Timeline | null = null;
   const ecrire = (d: (typeof data)[number], estAujourdhui: boolean) => {
-    label.textContent = `Spécialité ${data.indexOf(d) + 1} sur ${data.length}`;
+    label.textContent = `À la carte, ${data.indexOf(d) + 1} sur ${data.length}`;
     texte.innerHTML = d.texte.split(' ').map((m) => `<span class="mot">${m}</span>`).join(' ');
     prix.textContent = d.prix || '';
     marque.hidden = !d.placeholder;

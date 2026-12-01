@@ -34,8 +34,8 @@ export const jours = [
 export const equipe = [
   { nom: 'Jean-François Beguin', role: 'Co-propriétaire', source: 'DH Gourmandiz, 26 mars 2022' },
   { nom: 'Olivier Libois', role: 'Co-propriétaire', source: 'DH Gourmandiz, 26 mars 2022' },
-  { nom: 'Pierre Résimont', role: 'Chef doublement étoilé de L’Eau Vive, signe la carte depuis février 2022', source: 'Paris Match Belgique, 5 mai 2022 (à confirmer pour 2026)' },
-  { nom: 'Jonas Tasseroul', role: 'En cuisine', source: 'DH Gourmandiz, 26 mars 2022 (à confirmer pour 2026)' },
+  { nom: 'Pierre Résimont', role: 'Chef doublement étoilé de L’Eau Vive, signe la carte depuis février 2022', source: 'Paris Match Belgique, 5 mai 2022' },
+  { nom: 'Jonas Tasseroul', role: 'En cuisine', source: 'DH Gourmandiz, 26 mars 2022' },
 ];
 
 export const presse = [

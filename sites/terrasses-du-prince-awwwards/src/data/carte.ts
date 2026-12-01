@@ -520,7 +520,7 @@ export const fetes = [
  {
   "nom": "2 services plat · dessert",
   "prix": "37 €",
-  "description": "Retrait le 24 ou 31 décembre, 10h-15h ; millésime à confirmer (page du site actuel)"
+  "description": "Retrait le 24 ou 31 décembre, 10h-15h"
  },
  {
   "nom": "2 services entrée · plat",
