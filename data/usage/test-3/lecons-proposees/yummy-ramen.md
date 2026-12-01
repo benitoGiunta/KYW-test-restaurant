@@ -5,3 +5,4 @@
 - 2026-12-01 · yummy-ramen · legacy phase 2 : un `<nav popover>` enfant d'un header en `pointer-events: none` hérite de none (clics traversants, Playwright 'intercepts pointer events') : poser `pointer-events: auto` sur le popover.
 - 2026-12-01 · yummy-ramen · portfolio (phase 2) : un en-tête en `mix-blend-mode: difference` rend la nav illisible sur une photo claire (gyoza sur assiette blanche, ramen jaune) ; sur les pages ouvertes par un hero photo, ivoire + dégradé sombre en pseudo-élément (`body:has(.hero) .header`), encre sinon ; vérifié sur les 5 pages en 1440 et 390.
 - 01/12/2026 · yummy-ramen · awwwards (construction-2) : `scripts/planche.py` est refusé par le hook hors enveloppe : le lancer par `scripts/q.sh <id> python3 scripts/planche.py <sortie> <captures…>` (le prompt phase 2 ne le dit pas).
+- 2026-12-01 : sans favicon, Chromium logue un 404 console sur l'accueil ; ajouter <link rel="icon" href="data:,"> au gabarit Base.

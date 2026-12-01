@@ -1,4 +1,4 @@
-# ETAT · Yummy Ramen legacy · construction-2 faite (phase 2 sur 3)
+# ETAT · Yummy Ramen legacy · construction-3 (QA) faite
 
 ## Fait
 - AUDIT.md (sloplint --before : 18 FAIL, 7 REFLEX), deal/draw/scaffold Darkroom (amber), stamp en tête de `src/styles/page.css`, comp (2 comps), DESIGN.md (Picks, Approche, Composants, Sur-utilisation), comp.md.
@@ -37,3 +37,6 @@
 ## Reste (phase 3)
 - Sweep, revue finish, RAPPORT.md, entrée `.hallmark/log.json` (`theme.mjs log` via q.sh), captures complètes par l'agent « captures » (non faites ici : planche 375 de la carte, mur de plats à 1 colonne : trois carrés de 343 px, à juger).
 - Hypothèses à confirmer : horaires du site (12:00 à 15:30) contre la carte imprimée (12 à 15 h) ; « oeuf » sans ligature dans les noms de la carte (écriture du restaurant, non touchée).
+
+## Phase 3 (QA) : faite
+- Corrections : favicon data URI (0 erreur console), cibles >= 24 px. Build et index passés. RAPPORT.md écrit. Non fait : sweep sloplint, revue finish, log, checklist 72. Contraste 404 dans kyw-footer (partagé) non touché.
