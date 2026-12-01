@@ -1,0 +1,1 @@
+- 2026-12-01 : site WordPress provisoire (lachinenamur.be, Atomes) d'une page, carte en PDF A4 2 pages en texte (pdftotext -layout, 3 colonnes lisibles, 104 plats) ; photos en webp 1200-1536 px sous uploads/2026/11 à convertir en JPEG ; GPS via resto.be (JSON-LD) ; note Restaurant Guru 3,1 contredit Google 4,1 ; photos possiblement retouchées (à confirmer).
