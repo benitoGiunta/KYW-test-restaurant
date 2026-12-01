@@ -25,6 +25,7 @@ function splitTween(el: HTMLElement, isIntro: boolean) {
     type: type === 'lines' ? 'lines' : type === 'chars' ? 'lines,words,chars' : 'lines,words', // chars dans des mots insécables (pas de césure au milieu d'un mot)
     mask: 'lines',
     autoSplit: true,
+    aria: /^H[1-6]$/.test(el.tagName) ? 'auto' : 'none', // aria-label interdit sur p / strong / div (axe aria-prohibited-attr)
     linesClass: 'split-line',
     onSplit(self) {
       gsap.set(el, { visibility: 'visible' });

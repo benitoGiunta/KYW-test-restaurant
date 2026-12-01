@@ -10,7 +10,7 @@ export type Jour = 'lundi' | 'mardi' | 'mercredi' | 'jeudi' | 'vendredi' | 'same
 
 export interface Creneau { ouverture: string; fermeture: string } // 'HH:MM'
 export interface Horaire { jour: Jour; creneaux: Creneau[]; note?: string } // creneaux vide = fermé
-export interface Plat { code?: string; photo?: string; nom: string; description: string; prix: string | null; placeholder: boolean; badges?: ('végé' | 'épicé' | 'signature')[] }
+export interface Plat { code?: string; photo?: string; nom: string; description: string; prix: string | null; placeholder: boolean; badges?: ('végé' | 'signature')[] }
 export interface Categorie { categorie: string; plats: Plat[] }
 export interface Menu { nom: string; prix: string; description: string; placeholder: boolean }
 export interface Membre { nom: string; role: string; photo?: string; placeholder: boolean }
@@ -88,10 +88,9 @@ export const site: Restaurant = {
   reseaux: [],
   definition: {
     mot: 'phở',
-    prononciation: '[fə̌]',
+    prononciation: '',
     nature: 'n. m.',
     sens: [
-      'Soupe vietnamienne de pâtes de riz dans un bouillon parfumé, servie avec de fines tranches de bœuf et des herbes fraîches.',
       'Chez Phở Bo : le phở spécial, émincés de bœuf cru, bœuf mijoté et boulette de bœuf, en petite ou en grande portion. Voir aussi : bobun, rice paper rolls, loc-lac.',
     ],
     placeholder: false,
@@ -103,7 +102,7 @@ export const site: Restaurant = {
       { numero: '02', nom: 'Bobun', detail: 'vermicelles froids, citronnelle', photo: '/photos/bobun-boeuf.webp' },
       { numero: '03', nom: 'Loc-lac', detail: `riz, crudités, bœuf`, photo: '/photos/loc-lac-riz-oeuf.webp' },
       { numero: '04', nom: 'Curry rouge', detail: 'légumes thaï', photo: '/photos/plat-curry-riz.webp' },
-      { numero: '05', nom: 'Rice paper rolls', detail: 'frais, à tremper', photo: '/photos/categorie-rice-paper-roll.webp' },
+      { numero: '05', nom: 'Rice paper rolls', detail: 'rouleaux et sauces', photo: '/photos/categorie-rice-paper-roll.webp' },
     ],
     prix: `16,50${NB}€`,
     prixLabel: `le phở spécial en petite portion, 18,50${NB}€ en grande`,
@@ -112,7 +111,7 @@ export const site: Restaurant = {
   carte,
   etapes: {
     aEmporter: [
-      { titre: 'Commandez', texte: 'En ligne sur phobo.be, avec le panier du site. Pas de réservation de table.' },
+      { titre: 'Commandez', texte: 'En ligne sur phobo.be, avec le panier du site.' },
       { titre: 'Retirez', texte: 'Sur place, rue du Président 9. La livraison à domicile n’existe pas encore.' },
       { titre: 'Payez', texte: 'En espèces, Bancontact, Maestro, MasterCard ou Visa.' },
     ],

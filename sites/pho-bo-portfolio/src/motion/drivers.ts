@@ -132,7 +132,7 @@ function empile() {
   const items = q('[data-empile-item]', section);
   const prix = section.querySelector<HTMLElement>('[data-empile-prix]');
   if (prefersReducedMotion() || !couches.length) { items.forEach((i) => i.classList.add('is-on')); return; }
-  const split = prix ? SplitText.create(prix, { type: 'chars' }) : null;
+  const split = prix ? SplitText.create(prix, { type: 'chars', aria: 'none' }) : null;
   const tl = gsap.timeline({
     scrollTrigger: { trigger: section.closest<HTMLElement>('.empile') ?? section, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
       onUpdate: () => { const s = tl.time(); items.forEach((it, i) => it.classList.toggle('is-on', s >= i * 0.9 + 0.3)); } },
