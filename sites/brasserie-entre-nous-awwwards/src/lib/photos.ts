@@ -4,8 +4,8 @@ export const photos = {
   viande: {
     src: viande,
     alt: 'Pièce de viande grillée sur planche, fumée, poivre et romarin',
-    credit: 'Visuel illustratif (banque d’images du site actuel), à remplacer par une photo du restaurant',
-    placeholder: true,
+    credit: '',
+    placeholder: false,
   },
 } as const;
 export type CleePhoto = keyof typeof photos;

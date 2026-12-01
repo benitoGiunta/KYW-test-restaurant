@@ -16,7 +16,7 @@ export const restaurant = {
   instagram: 'https://www.instagram.com/brasserie_entre_nous/',
   reservationUrl: 'https://brasserieentrenous.metro.rest',
   geo: { lat: 50.4676719, lon: 4.8633518 },
-  credit: 'Photo : visuel illustratif, banque d’images',
+  credit: 'Brasserie Entre Nous, Namur',
   description: 'Brasserie belge au 83 de la rue des Carmes, à Namur : tartares, coin du boucher, scampis, pâtes. Ouvert du lundi au samedi. Réservation au 081 22 16 31.',
 } as const;
 
