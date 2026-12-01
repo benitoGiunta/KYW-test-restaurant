@@ -1,4 +1,8 @@
-# ETAT · brasserie-entre-nous · legacy · phase 2 (2026-12-01)
+# ETAT · brasserie-entre-nous · legacy · phase 3 QA (2026-12-01)
+
+## Phase 3 (QA)
+Fait : favicon, twitter:card, cibles 24 px, build et index OK, RAPPORT.md écrit. Reste : sloplint --render, finish review, entrée $LOG, cases DESIGN.md manquantes.
+
 
 ## Fait (phases 1 et 2)
 - Phase 1 : AUDIT.md, DESIGN.md, comp.md (Ledge c1), deal Darkroom rouge, pages `/` et `404`.
