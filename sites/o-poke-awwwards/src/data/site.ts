@@ -1,7 +1,7 @@
 // Contenu d'O'Poké. Source : data/restaurants/o-poke/{donnees.json,dossier.md,photos/index.json}.
 // Hypothèses : (1) nom « O'Poké » (donnees.json) ; le logo et le site actuel écrivent « O-Poké » ;
 // (2) e-mail absent (non prouvé, retiré) ; (3) aucune histoire, équipe ni composition
-// de bowl connues : rien d'inventé, le seul complément est l'espace réservé marqué `placeholder` ;
+// de bowl connues : rien d'inventé, 
 // (4) « moutarde sucré » du site corrigé en « moutarde sucrée » (accord) ; (5) sur place : non confirmé.
 const nb = ' '; // espace insécable
 export const eur = (n: number) => `${n.toFixed(2).replace('.', ',')}${nb}€`;
@@ -117,11 +117,6 @@ export const avis = {
   nombre: 276,
   source: 'page avis du site actuel, clients Takeaway.com',
   extrait: { texte: 'Incroyable', auteur: 'Héloïse', date: '7 août 2026' },
-};
-
-export const apropos = {
-  placeholder: true,
-  texte: `Le restaurant n’a pas encore transmis son histoire ni présenté son équipe. Cet espace accueillera le mot de la maison dès qu’il sera écrit.`,
 };
 
 export const credits = {

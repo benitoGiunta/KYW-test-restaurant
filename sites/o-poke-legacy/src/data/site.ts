@@ -107,12 +107,12 @@ export const index = [
   { href: '#boissons', nom: 'Boissons asiatiques', prix: `dès 3,80${E}` },
 ];
 
-// Avis du site d'origine (o-poke.be/review), repris mot pour mot avec attribution. À vérifier avec le client.
+// Avis du site d'origine (o-poke.be/review), repris mot pour mot avec attribution.
 export const avis = {
   resume: '5 étoiles sur 276 avis',
   precision: 'Tous les commentaires proviennent de clients Takeaway.com ayant commandé sur O-Poké.',
   liste: [
     { auteur: 'Héloïse', date: '7 août 2026', texte: 'Incroyable' },
-    { auteur: 'Solène', date: '8 juin 2026 (à confirmer)', texte: 'Oubli de boissons' },
+    { auteur: 'Solène', date: '8 juin 2026', texte: 'Oubli de boissons' },
   ],
 };
