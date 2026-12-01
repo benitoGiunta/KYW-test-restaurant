@@ -78,4 +78,3 @@ export const extraitsAvis = [
   { texte: 'Livreur attentionné, pâtes très bonne', date: '14/11/2026' },
 ];
 
-export const photosCredit = 'Image générique de la plateforme Takeaway.com, illustrative : ce n’est pas une photo du restaurant.';
