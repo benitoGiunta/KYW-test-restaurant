@@ -146,16 +146,16 @@ main { padding-top: 56px; }
 
 /* Ça s'empile : scène épinglée (sticky), 350svh */
 .empile { height: 350svh; padding: 0; }
-.empile__scene { position: sticky; top: 56px; height: calc(100svh - 56px); display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); align-items: center; padding: calc(var(--dent) + var(--gutter)) var(--gutter) var(--gutter); }
+.empile__scene { position: sticky; top: 56px; height: calc(100svh - 56px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: var(--gutter); align-items: center; padding: calc(var(--dent) + var(--gutter)) var(--gutter) var(--gutter); }
 .empile__liste { list-style: none; padding: 0; display: grid; gap: 0.2em; }
-.empile__liste li { display: grid; grid-template-columns: 2.2em 1fr; align-items: baseline; gap: 0.4em; font-family: var(--f-display); font-stretch: 125%; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; font-size: var(--t-xl); line-height: 1; opacity: 0.32; transition: opacity 0.25s; }
+.empile__liste li { display: grid; grid-template-columns: 2.2em 1fr; align-items: baseline; gap: 0.4em; font-family: var(--f-display); font-stretch: 125%; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; font-size: clamp(2rem, 1rem + 2.6vw, 3.6rem); line-height: 1; opacity: 0.32; transition: opacity 0.25s; }
 .empile__liste li.is-on, html:not(.motion) .empile__liste li { opacity: 1; }
-.empile__liste small { display: block; grid-column: 2; font-family: var(--f-body); font-stretch: 100%; font-weight: 700; text-transform: none; letter-spacing: 0; font-size: 1.25rem; line-height: 1.3; }
+.empile__liste small { display: block; grid-column: 2; font-family: var(--f-body); font-stretch: 100%; font-weight: 700; text-transform: none; letter-spacing: 0; font-size: 1.1rem; line-height: 1.3; }
 .empile__liste .num { color: var(--creme); opacity: 0.9; }
 .empile__pile { display: grid; justify-items: center; gap: var(--gutter); }
-.empile__pile .plat { width: min(100%, 30rem); }
+.empile__pile .plat { width: min(100%, 26rem); }
 .empile__prix { text-align: center; }
-.empile__prix strong { display: inline-block; padding: 0.08em 0.12em 0.02em; font-family: var(--f-display); font-stretch: 125%; font-weight: 900; letter-spacing: -0.03em; line-height: 0.88; font-size: var(--t-prix); color: var(--ink); background: var(--jaune); border: var(--filet) solid var(--ink); box-shadow: var(--ombre) var(--ombre) 0 0 var(--ink); font-variant-numeric: tabular-nums; }
+.empile__prix strong { display: inline-block; padding: 0.08em 0.12em 0.02em; font-family: var(--f-display); font-stretch: 125%; font-weight: 900; letter-spacing: -0.03em; line-height: 0.88; white-space: nowrap; font-size: clamp(3.5rem, 1rem + 6vw, 7rem); color: var(--ink); background: var(--jaune); border: var(--filet) solid var(--ink); box-shadow: var(--ombre) var(--ombre) 0 0 var(--ink); font-variant-numeric: tabular-nums; }
 .empile__prix span { display: block; margin-top: 0.5em; font-size: max(1.2rem, var(--t-m)); font-weight: 700; max-width: 26ch; margin-inline: auto; }
 @media (max-width: 767px) {
   .empile__scene { grid-template-columns: 1fr; align-content: start; gap: var(--u); }
@@ -303,3 +303,18 @@ html.motion .cercle::before { --rempli: 0; }
 .formule__unite { font-size: 0.3em; letter-spacing: 0; }
 @media (max-width: 1199px) { .etapes__quatre, .etapes--ligne { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 639px) { .etapes__quatre, .etapes--ligne { grid-template-columns: 1fr; } }
+
+/* Phase 2 : cibles tactiles, survol du bol, repli sans mouvement */
+@media (pointer: coarse) {
+  .footer a.link, .menu a, .form a { display: inline-flex; align-items: center; min-height: 44px; }
+  .footer p:has(> a.link) { margin: 0; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero__plat [data-couche='05'], .hero__plat [data-couche='02'] { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .hero__plat:hover [data-couche='05'] { transform: translateY(-10px) rotate(-3deg); }
+  .hero__plat:hover [data-couche='02'] { transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pastille, .empile__liste li { transition: none; }
+  .hero__plat, .marquee__piste { transform: none !important; }
+}

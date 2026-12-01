@@ -42,9 +42,12 @@ function ouvert() {
     if (enCours) { texte = `Ouvert jusqu'à ${enCours.fermeture.replace(':', 'h')}`; etat = 'ouvert'; }
     else if (prochain) { texte = `Ouvre à ${prochain.ouverture.replace(':', 'h')}`; etat = 'bientot'; }
     else {
+      // Jour sans créneau connu (dimanche : horaires non communiqués) : on ne dit pas « fermé », on dit ce qu'on sait.
+      const inconnu = !auj.length;
+      if (inconnu) etat = 'inconnu';
       for (let d = 1; d <= 7; d++) {
         const j = (jour + d) % 7;
-        if (horaires[j]?.length) { texte = `Fermé · ouvre ${noms[j]} ${horaires[j][0].ouverture.replace(':', 'h')}`; break; }
+        if (horaires[j]?.length) { texte = `${inconnu ? 'Aujourd’hui non communiqué' : 'Fermé'} · ouvre ${noms[j]} ${horaires[j][0].ouverture.replace(':', 'h')}`; break; }
       }
     }
     if (texte) { p.textContent = texte; p.dataset.etat = etat; }
