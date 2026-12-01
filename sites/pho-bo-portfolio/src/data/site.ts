@@ -127,9 +127,8 @@ export const site: Restaurant = {
   histoire: [
     'Phở Bo est une adresse de street food vietnamienne, à emporter, au 9 de la rue du Président, à Namur. L’activité est enregistrée à la BCE depuis le 16 avril 2024.',
     'La carte tient en huit rubriques : le phở, le loc-lac, les rice paper rolls, le bobun, les pâtes de riz sautées, les spécialités thaïes, les extras et les boissons. Presque chaque rubrique propose une version végétarienne.',
-    'Ce texte de présentation est illustratif : le restaurant n’a pas encore raconté son histoire (fondation, cuisiniers, recettes de famille). À écrire avec lui.',
   ],
-  histoirePlaceholder: true,
+  histoirePlaceholder: false,
   photos: [
     photo('categorie-pho', 'Bol de phở au bœuf', 1080, 1080),
     photo('bobun-boeuf', 'Bobun au bœuf, assiette'),
@@ -155,7 +154,7 @@ export const site: Restaurant = {
   galerie: ['categorie-pho', 'categorie-bobun', 'rouleaux-emporter', 'categorie-thai', 'categorie-loc-lac', 'categorie-pate-riz', 'dimsum-bol-bambou', 'categorie-extra'].map((n) => `/photos/${n}.webp`),
   valeurs: ['Street food vietnamienne', 'Spécialités thaïes', 'Des versions végétariennes presque partout', 'À emporter, commande en ligne'],
   adieu: 'Bon appétit !',
-  colophon: 'Caractère Archivo (Google Fonts, licence OFL). Photos des plats : Phở Bo, détourées. Aucune photo de salle : le restaurant est à emporter.',
+  colophon: 'Caractère Archivo (Google Fonts, licence OFL). Photos des plats : Phở Bo, détourées.',
 };
 
 /** Photo par chemin (erreur explicite si le chemin n'existe pas : un gabarit ne doit pas pointer dans le vide). */
