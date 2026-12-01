@@ -1,0 +1,1 @@
+- 2026-12-01 : site Takeaway.com en marque blanche (o-poke.be) : carte et horaires en texte HTML (/ et /contact, strip des balises), aucune photo propre (hero générique static.takeaway.com et logo seulement), titre absent de infos.json ; le hook sobriété refuse tout `curl` écrit en ligne : mettre les commandes dans un script du scratchpad lancé par q.sh.
