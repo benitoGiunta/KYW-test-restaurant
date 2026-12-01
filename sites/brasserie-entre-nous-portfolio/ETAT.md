@@ -35,3 +35,9 @@
 ## Revue 2 faite (01/12/2026, relecteur-site)
 - REVUE-2.md : verdict A_CORRIGER, 0 F0, 0 F1, 1 F2 (« Pour en parler, appelez le… » sur /terrasse/, procédure déduite), F3 repris (acceptsReservations, eyebrows, remplissage, fichiers photos inutilisés dans dist).
 - Les 6 corrections de REVISION-1 (F1-1, F2-1 à F2-5) sont confirmées ; axe 0 sur 35 cas, 0 erreur, LCP 2,26 s, CLS 0,010.
+
+## Publication (agent publication, 01/12/2026)
+- Build de contrôle OK (exit 0), dist/brasserie-entre-nous/portfolio/ régénéré ; noindex et pied KYW présents.
+- Gate : aucune F0/F1 restante dans la dernière revue (portfolio REVUE-2 A_CORRIGER 0 F0/0 F1 ; awwwards REVUE-1 A_CORRIGER 0 F0/0 F1 ; legacy REVUE-2 PUBLIABLE).
+- Non fait : pas de publication (publier.sh réservé à la session de correction) ; pas de critique jury indépendante (awwwards).
+- Piège : awwwards n a qu une revue (REVUE-1) ; F2 restants à traiter en correction.

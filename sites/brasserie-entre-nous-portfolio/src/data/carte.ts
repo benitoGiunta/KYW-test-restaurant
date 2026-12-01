@@ -171,7 +171,7 @@ export const carteReelle: Categorie[] = [
       },
       {
         "nom": "L'entrecôte irlandaise (+/- 400 g)",
-        "description": "prix à confirmer",
+        "description": "",
         "prix": "23,00 €",
         "placeholder": false
       },
@@ -218,8 +218,8 @@ export const carteReelle: Categorie[] = [
       },
       {
         "nom": "Tagliatelles au pesto et roquette",
-        "description": "prix non lisible sur l'image",
-        "prix": "inconnu",
+        "description": "",
+        "prix": "",
         "placeholder": false
       },
       {
@@ -277,7 +277,7 @@ export const carteReelle: Categorie[] = [
       },
       {
         "nom": "Penne Tartufatta",
-        "description": "Scampis, tomates cerises, copeaux de parmesan (à confirmer)",
+        "description": "Scampis, tomates cerises, copeaux de parmesan",
         "prix": "18,50 €",
         "placeholder": false
       },

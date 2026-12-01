@@ -28,3 +28,9 @@
 - Corrigé : label-content-name-mismatch du logo, cibles tactiles, hero mobile, survol du téléphone du bandeau. Détail et mesures dans RAPPORT.md.
 - Reste : critique jury indépendant non fait (pas d'outil Agent) ; menu mobile à 320 px non revérifié par capture.
 - Piège : sous /dist, le serveur QA sert une copie (.qa-root) à rafraîchir après chaque build.
+
+## Publication (agent publication, 01/12/2026)
+- Build de contrôle OK (exit 0), dist/brasserie-entre-nous/awwwards/ régénéré ; noindex et pied KYW présents.
+- Gate : aucune F0/F1 restante dans la dernière revue (portfolio REVUE-2 A_CORRIGER 0 F0/0 F1 ; awwwards REVUE-1 A_CORRIGER 0 F0/0 F1 ; legacy REVUE-2 PUBLIABLE).
+- Non fait : pas de publication (publier.sh réservé à la session de correction) ; pas de critique jury indépendante (awwwards).
+- Piège : awwwards n a qu une revue (REVUE-1) ; F2 restants à traiter en correction.

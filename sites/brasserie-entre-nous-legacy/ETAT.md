@@ -21,3 +21,9 @@ Fait : favicon, twitter:card, cibles 24 px, build et index OK, RAPPORT.md écrit
 - Le serveur de dev (port 4377) a été arrêté en fin de phase. La barre ronde en bas des captures de dev est l'outil de dev Astro, pas la page.
 - `sloplint src` : FAIL 34 sur Base.astro = faux positif (overflow-x: clip porté par `base.css`).
 - Décisions de phase 1 inchangées (horaires du site d'origine, photos stand-in, slot `.fill` « prix à confirmer »).
+
+## Publication (agent publication, 01/12/2026)
+- Build de contrôle OK (exit 0), dist/brasserie-entre-nous/legacy/ régénéré ; noindex et pied KYW présents.
+- Gate : aucune F0/F1 restante dans la dernière revue (portfolio REVUE-2 A_CORRIGER 0 F0/0 F1 ; awwwards REVUE-1 A_CORRIGER 0 F0/0 F1 ; legacy REVUE-2 PUBLIABLE).
+- Non fait : pas de publication (publier.sh réservé à la session de correction) ; pas de critique jury indépendante (awwwards).
+- Piège : awwwards n a qu une revue (REVUE-1) ; F2 restants à traiter en correction.

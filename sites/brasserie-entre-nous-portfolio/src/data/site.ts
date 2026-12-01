@@ -22,7 +22,6 @@ export interface Restaurant {
   url: string; // site actuel du client
   typeCuisine: string; // schema.org servesCuisine
   adresse: { rue: string; numero: string; cp: string; commune: string; pays: string };
-  geo: { lat: number; lon: number };
   telephone: string; // format international
   email: { valeur: string; placeholder: boolean };
   reservation: { outil: string; url: string };
@@ -44,13 +43,12 @@ const ph = (src: string, alt: string, largeur: number, hauteur: number): Photo =
 export const site: Restaurant = {
   slug: 'brasserie-entre-nous',
   nom: 'Brasserie Entre Nous',
-  baseline: 'Brasserie belge au centre de Namur : tartares, viandes du boucher, scampis et pâtes.',
+  baseline: 'Brasserie belge à Namur, Rue des Carmes : tartares, viandes du boucher, scampis et pâtes.',
   description:
     'Brasserie Entre Nous à Namur, Rue des Carmes : tartares, coin du boucher, scampis, salades et pâtes, terrasse, plats à emporter. Ouvert du lundi au samedi.',
   url: 'https://brasserieentrenous.metro.rest',
   typeCuisine: 'Brasserie belge traditionnelle',
   adresse: { rue: 'Rue des Carmes', numero: '83', cp: '5000', commune: 'Namur', pays: 'BE' },
-  geo: { lat: 50.4676719, lon: 4.8633518 }, // Rankeat, à confirmer
   telephone: '+32 81 22 16 31',
   email: { valeur: 'brasserie.entrenous@outlook.fr', placeholder: false },
   reservation: { outil: 'téléphone', url: 'tel:+3281221631' },
@@ -137,18 +135,16 @@ export const guinguette = {
   ] as Objet[],
   /** La table : 12 tirages à cadre blanc. Photos libres ou d'illustration : toutes `placeholder`, légendes neutres. */
   tirages: [
-    { src: '/photos/viande-grillee.webp', alt: 'Pièce de viande grillée, poivre et romarin', x: 1, y: 3, r: -7, legende: 'Le grillé', placeholder: true },
-    { src: '/photos/terrasse-cafe.webp', alt: 'Tables et chaises de café parmi les plantes', x: 17.5, y: 1, r: 5, legende: 'En terrasse', placeholder: true },
-    { src: '/photos/legumes-planche.webp', alt: 'Légumes frais et épices sur une planche', x: 34, y: 4, r: -3, legende: 'Le marché', placeholder: true },
-    { src: '/photos/rue-guirlandes.webp', alt: 'Ruelle éclairée de guirlandes le soir', x: 50.5, y: 2, r: 8, legende: 'Le soir', placeholder: true },
-    { src: '/photos/salle-table-bois.webp', alt: 'Longue table en bois dans une salle claire', x: 67, y: 4, r: -5, legende: 'La grande table', placeholder: true },
-    { src: '/photos/cafe-latte.webp', alt: 'Café et petits papiers sur une table en bois', x: 83, y: 1, r: 6, legende: 'Le café', placeholder: true },
-    { src: '/photos/dessert-fraises.webp', alt: 'Bol de yaourt, fraises et céréales', x: 1, y: 66, r: -9, legende: 'Le dessert', placeholder: true },
-    { src: '/photos/viande-detail.webp', alt: 'Détail d’une viande grillée au poivre', x: 17.5, y: 68, r: 4, legende: 'Au poivre', placeholder: true },
-    { src: '/photos/salade-bol.webp', alt: 'Salade colorée dans un bol, vue de dessus', x: 34, y: 65, r: -6, legende: 'La salade', placeholder: true },
-    { src: '/photos/terrasse-rue.webp', alt: 'Façade en briques et terrasses de restaurant dans une rue', x: 50.5, y: 67, r: 7, legende: 'Dans la rue', placeholder: true },
-    { src: '/photos/biscuits.webp', alt: 'Biscuits, citrons verts et fleurs sur fond sombre', x: 67, y: 65, r: 3, legende: 'Une douceur', placeholder: true },
-    { src: '/photos/framboises.webp', alt: 'Tasse de framboises sur sa soucoupe', x: 83, y: 68, r: -4, legende: 'Framboises', placeholder: true },
+    { src: '/photos/viande-grillee.webp', alt: 'Pièce de viande grillée, poivre et romarin', x: 1.0, y: 3, r: -7, legende: 'Le grillé', placeholder: true },
+    { src: '/photos/legumes-planche.webp', alt: 'Légumes frais et épices sur une planche', x: 21.5, y: 4, r: -3, legende: 'Le marché', placeholder: true },
+    { src: '/photos/rue-guirlandes.webp', alt: 'Ruelle éclairée de guirlandes le soir', x: 42.0, y: 2, r: 8, legende: 'Le soir', placeholder: true },
+    { src: '/photos/salle-table-bois.webp', alt: 'Longue table en bois dans une salle claire', x: 62.5, y: 4, r: -5, legende: 'La grande table', placeholder: true },
+    { src: '/photos/cafe-latte.webp', alt: 'Café et petits papiers sur une table en bois', x: 83.0, y: 1, r: 6, legende: 'Le café', placeholder: true },
+    { src: '/photos/dessert-fraises.webp', alt: 'Bol de yaourt, fraises et céréales', x: 1.0, y: 66, r: -9, legende: 'Le dessert', placeholder: true },
+    { src: '/photos/viande-detail.webp', alt: 'Détail d’une viande grillée au poivre', x: 21.5, y: 68, r: 4, legende: 'Au poivre', placeholder: true },
+    { src: '/photos/salade-bol.webp', alt: 'Salade colorée dans un bol, vue de dessus', x: 42.0, y: 65, r: -6, legende: 'La salade', placeholder: true },
+    { src: '/photos/terrasse-rue.webp', alt: 'Façade en briques et terrasses de restaurant dans une rue', x: 62.5, y: 67, r: 7, legende: 'Dans la rue', placeholder: true },
+    { src: '/photos/framboises.webp', alt: 'Tasse de framboises sur sa soucoupe', x: 83.0, y: 68, r: -4, legende: 'Framboises', placeholder: true },
   ] as Tirage[],
   /** Pictogramme au trait par catégorie de carte. */
   pictos: [
