@@ -12,10 +12,13 @@ Brief, concepts, Concept Card (le liseré rose de la veste), système, scaffold 
 - Build vert (`scripts/q.sh aw2-build pnpm build:site sites/toque-chez-vous-awwwards`).
 - Contrôle Playwright (desktop 1440, mobile 390, réduit) : 0 erreur console ni requête échouée, 0 débordement horizontal, 0 bloc caché dans le viewport après l'intro, menu conforme (ouverture, focus piégé, Échap, retour du focus, fermeture à la navigation), étapes allumées par la pointe, `--flow` qui avance au repos.
 
-## Reste (phase 3)
-- QA complète (agent captures puis shoot) : `idleMotion`, `settledMs`, `hover.noHoverChange` (lien `aria-current` de nav : soulignement plein, le survol l'épaissit à 3 px), `reduced.*`, `smallTargets`, axe, contraste, LCP (le portrait du hero est révélé en clip à 0,15 s : vérifier que le LCP reste bon).
-- OG composée avec Boska, RAPPORT.md, éventuelle réduction des polices (6 fichiers).
-- Vérifier le liseré à 1024 px (ne chevauche aucun contenu) et la pointe sur les sections claires.
+## Phase 3 (construction-3) : faite le 01/12/2026
+- Captures des 4 pages relues, mesures dans RAPPORT.md (0 erreur, 0 axe, LCP mobile < 2500, audit 0 FAIL).
+- Correction : index des occasions mobile (nom et texte accolés), vérifiée par capture ciblée.
+- RAPPORT.md écrit. Pas de score jury indépendant (pas d'outil Agent).
+
+## Reste
+- Note jury avec critique neuf, revue des 20 contrastes, LCP de l'histoire (2480 ms), liseré à 390 px, OG à recomposer si souhaité.
 
 ## Décisions et pièges
 - Pas de loader, pas de GL, pas de curseur suiveur (décisions écrites dans DESIGN.md).
