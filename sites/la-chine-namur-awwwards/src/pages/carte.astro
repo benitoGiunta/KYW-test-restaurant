@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+import { site, familles, menus, euro, nbPlats } from '../data/site';
+const nbF = (n: number) => `${n} plat${n > 1 ? 's' : ''}`;
+---
+<Base title="La carte" description={`La carte de La Chine à Namur : ${nbPlats} plats numérotés, du potage aux vermicelles, canard laqué, dim sum vapeur, spécialités du Sichuan, prix et menus à 26,50 € et 31 €.`}>
+  <section class="carte-tete">
+    <div class="wrap grid">
+      <h1 class="display display--xl carte-tete__titre" data-split="lines" data-intro>La carte</h1>
+      <div class="carte-tete__texte">
+        <p>{nbPlats} plats, du 1 au 145. Dites le numéro au service ou au téléphone. À partir du 41, la dizaine donne la famille.</p>
+        <p class="note">{site.emporter}</p>
+        <p><a class="lien" href={u(site.carteUrl)} rel="noopener" data-astro-reload>Carte 2026 en PDF</a></p>
+      </div>
+    </div>
+    <nav class="carte-nav" aria-label="Familles de la carte">
+      <ul class="carte-nav__liste">
+        {familles.map((f) => (<li><a href={`#${f.id}`}><span>{f.plage}</span> {f.nom}</a></li>))}
+      </ul>
+    </nav>
+  </section>
+
+  <section class="carte-menus tone-papier" aria-labelledby="cm-titre">
+    <div class="wrap grid">
+      <h2 id="cm-titre" class="display display--l">Les menus</h2>
+      <ul class="carte-menus__liste">
+        <li><p class="menus__prix display">{euro(menus[0].prix)}</p><div><h3>Potage, entrée, plat</h3><p>{menus[0].description}</p></div></li>
+        <li><p class="menus__prix display">{euro(menus[1].prix)}</p><div><h3>Dès 2 couverts, par personne</h3><p>{menus[1].description}</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  {familles.map((f) => (
+    <section class="famille" id={f.id} aria-labelledby={`${f.id}-t`}>
+      <div class="wrap grid">
+        <header class="famille__tete">
+          <p class="famille__plage">{f.plage}</p>
+          <h2 id={`${f.id}-t`} class="display display--l">{f.nom}</h2>
+          <p class="famille__nb">{nbF(f.plats.length)}</p>
+        </header>
+        <ul class="plats">
+          {f.plats.map((p) => (
+            <li class="plat"><span class="plat__n">{p.n}</span><span class="plat__nom">{p.nom}</span><span class="prix">{euro(p.prix)}</span></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+</Base>

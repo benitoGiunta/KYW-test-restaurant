@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { site, familles, menus, maison, plat, euro, nbPlats } from '../data/site';
+import { u } from '../lib/url';
+const canard = plat(75);
+const nbF = (n: number) => `${n}${' '}plat${n > 1 ? 's' : ''}`;
+---
+<Base>
+  <section class="hero">
+    <div class="wrap grid hero__grille">
+      <div class="hero__texte">
+        <h1 class="display display--xl hero__titre" data-split="lines" data-intro>La Chine</h1>
+        <p class="hero__sous">Restaurant chinois à Namur, tenu en famille.</p>
+        <p class="hero__lead">Canard laqué, dim sum à la vapeur, plats du Sichuan : {nbPlats} plats, tous numérotés. Dites le numéro, en salle, au jardin ou à emporter.</p>
+        <div class="hero__cta">
+          <a class="btn btn--plein" href={`tel:${site.telephoneHref}`}>Réserver au {site.telephone}</a>
+          <a class="btn btn--trait" href={u('/carte/')}>Voir la carte</a>
+        </div>
+        <p class="hero__infos">{site.adresse.rue} {site.adresse.numero}, {site.adresse.commune}. Midi et soir, fermé le mercredi sauf jour férié.</p>
+      </div>
+      <figure class="hero__media" data-reveal="clip" data-intro>
+        <Photo cle="canard" prioritaire widths={[480, 800, 1200]} sizes="(min-width: 1024px) 48vw, 100vw" />
+        <span class="hero__num" aria-hidden="true">{canard.n}</span>
+        <figcaption><b>n°&nbsp;{canard.n}</b> {canard.nom}, {euro(canard.prix)}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="dire tone-papier" aria-labelledby="dire-titre">
+    <div class="wrap grid">
+      <h2 id="dire-titre" class="display display--l dire__titre" data-split="lines">Ici, on dit le numéro.</h2>
+      <div class="dire__texte">
+        <p>La carte compte {nbPlats} plats, du 1 au 145. Le numéro suffit pour commander. À partir du 41, le chiffre des dizaines donne la famille : 4x pour le poulet, 7x pour le canard, 12x pour le riz.</p>
+      </div>
+      <ol class="dire__index" aria-label="Les familles de la carte">
+        {familles.map((f) => (
+          <li><a href={u(`/carte/#${f.id}`)}><span class="dire__plage">{f.plage}</span><span class="dire__nom">{f.nom}</span><span class="dire__nb">{nbF(f.plats.length)}</span></a></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="maison" aria-labelledby="maison-titre">
+    <div class="wrap grid">
+      <figure class="maison__photo" data-reveal="clip">
+        <Photo cle="assortiment" widths={[480, 800, 1200]} sizes="(min-width: 1024px) 44vw, 100vw" />
+        <figcaption>Une assiette compartimentée, fleur de radis au centre.</figcaption>
+      </figure>
+      <div class="maison__texte">
+        <h2 id="maison-titre" class="display display--l" data-split="lines">Quatre numéros à retenir</h2>
+        <ol class="maison__liste">
+          {maison.map((m) => {
+            const p = plat(m.n);
+            return (
+              <li>
+                <span class="maison__n">{p.n}</span>
+                <span class="maison__corps"><b>{p.nom}</b><span>{m.note}</span></span>
+                <span class="prix">{euro(p.prix)}</span>
+              </li>
+            );
+          })}
+        </ol>
+        <a class="lien" href={u('/carte/')}>Toute la carte, du 1 au 145</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="menus tone-cinabre" aria-labelledby="menus-titre">
+    <div class="wrap grid">
+      <h2 id="menus-titre" class="display display--l menus__titre" data-split="lines">Deux menus</h2>
+      <div class="menus__bloc">
+        <p class="menus__prix display">{euro(menus[0].prix)}</p>
+        <h3>Potage, entrée, plat</h3>
+        <p>{menus[0].description}</p>
+      </div>
+      <div class="menus__bloc">
+        <p class="menus__prix display">{euro(menus[1].prix)}</p>
+        <h3>Dès 2 couverts, par personne</h3>
+        <p>{menus[1].description}</p>
+      </div>
+      <p class="menus__emporter">{site.emporter}</p>
+      <div class="sceau" aria-hidden="true"><span class="sceau__centre">−10&nbsp;%</span><span class="sceau__legende">à emporter</span></div>
+    </div>
+  </section>
+
+  <section class="salle" aria-labelledby="salle-titre">
+    <Photo cle="salle" widths={[800, 1200, 1600]} sizes="100vw" classe="salle__img" />
+    <div class="salle__voile"></div>
+    <div class="wrap salle__texte">
+      <h2 id="salle-titre" class="display display--l" data-split="lines">Une grande salle, un jardin</h2>
+      <p>Salle spacieuse au décor chinois, terrasse et jardin zen quand le temps s’y prête.</p>
+      <a class="btn btn--plein" href={u('/reservation/')}>Réserver une table</a>
+    </div>
+  </section>
+</Base>
