@@ -1,0 +1,50 @@
+---
+import carte from '../data/carte.json';
+---
+<section class="carte" id="carte" aria-labelledby="h-carte">
+  <div class="container">
+    <div class="head"><h2 id="h-carte">La carte</h2><p class="lead">Six chapitres, les prix de la carte du restaurant.</p></div>
+    <div class="switcher">
+      <div class="tabs" role="tablist" aria-label="Chapitres de la carte">
+        {carte.map((c, i) => (
+          <button class="tab" role="tab" type="button" id={`tab-${c.id}`} aria-controls={`panel-${c.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{c.categorie}</button>
+        ))}
+      </div>
+      {carte.map((c, i) => (
+        <div class="panel" role="tabpanel" id={`panel-${c.id}`} aria-labelledby={`tab-${c.id}`} data-first={i === 0 ? '' : undefined}>
+          <h3 class="panel__title">{c.categorie}</h3>
+          <ul class="rows">
+            {c.plats.map((p) => (
+              <li class="row">
+                <span class="row__name">{p.nom}</span>
+                <span class="row__desc">{p.description}</span>
+                {p.prix ? <span class="row__price num">{p.prix}</span> : <span class="row__price fill" data-fill="prix">prix à confirmer</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<script is:inline>
+  (function () {
+    var tabs = [].slice.call(document.querySelectorAll('.tab'));
+    function show(t) {
+      tabs.forEach(function (x) {
+        var on = x === t;
+        x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute('aria-controls')).classList.toggle('is-on', on);
+      });
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { show(t); });
+      t.addEventListener('keydown', function (e) {
+        var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
+        if (j < 0) return; j = (j + tabs.length) % tabs.length; tabs[j].focus(); show(tabs[j]); e.preventDefault();
+      });
+    });
+    document.documentElement.classList.add('tabs-ready');
+    show(tabs[0]);
+  })();
+</script>
