@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { categories, totalPlats, prix, site } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base current="carte" title="La carte, La Chine à Namur" description="Les 104 plats numérotés de La Chine à Namur, du potage aux nouilles sautées, avec le canard laqué et les plats spécial Sichuan.">
+  <section class="page-head"><div class="container"><div class="grid">
+    <h1>La carte, {totalPlats} plats</h1>
+    <p class="lead">Potages, entrées, viandes, poissons, spécialités chinoises, riz et nouilles. Commandez par numéro.</p>
+    <div class="page-head__actions">
+      <a class="btn" href={site.telHref}>Réserver au {site.tel}</a>
+      <a class="btn btn--ghost" href={`${base}${site.pdf}`}>Carte 2026 en PDF</a>
+    </div>
+    <figure class="page-head__fig" data-slot="assiette" data-alt="Une assiette compartimentée garnie de plats chinois variés" data-credits="Photo La Chine">
+      <img src={`${base}photos/assiette.webp`} width="1200" height="900" alt="Assiette compartimentée garnie de plats chinois variés, fleur de radis au centre" decoding="async" />
+    </figure>
+  </div></div></section>
+  <nav class="catnav" aria-label="Catégories de la carte"><ul>{categories.map((c) => <li><a href={`#${c.slug}`}>{c.nom}</a></li>)}</ul></nav>
+  <div class="container">
+    {categories.map((c) => (
+      <section class="cat-block" id={c.slug} aria-labelledby={`h-${c.slug}`}><div class="grid">
+        <h2 id={`h-${c.slug}`}>{c.nom}<span class="label">n° {c.de} à {c.a}</span></h2>
+        <ul class="dishes">
+          {c.plats.map((p) => (
+            <li class="dish"><span class="dish__n">{p.numero}</span><span class="dish__name">{p.nom}</span><span class="dish__price">{prix(p.prix as number)}</span></li>
+          ))}
+        </ul>
+      </div></section>
+    ))}
+    <p class="label" style="padding-block: var(--space-xl)">Prix en euros, sur place. Le piment est signalé « Piquant » sur la carte PDF. −10 % à emporter hors menus, commande par téléphone.</p>
+  </div>
+</Base>

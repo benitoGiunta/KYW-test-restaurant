@@ -1,0 +1,46 @@
+---
+import '../styles/page.css';
+import KywFooter from '@kyw/footer';
+import Nav from '../components/Nav.astro';
+import Pied from '../components/Pied.astro';
+import { site, horaires } from '../data/site';
+interface Props { title: string; description: string; current?: 'carte' | 'accueil' }
+const { title, description, current = 'accueil' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const jourEn = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: site.nomLong, servesCuisine: 'Chinoise', telephone: '+32 81 41 47 88', email: site.email,
+  address: { '@type': 'PostalAddress', streetAddress: 'Chaussée de Louvain 165', postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  openingHoursSpecification: horaires.flatMap((h, i) => h.plages.map(([o, c]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: jourEn[i], opens: o, closes: c }))),
+};
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#161412" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href={`${base}photos/logo-sombre.png`} type="image/png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(`${base}photos/salle-soir.webp`, Astro.site)} />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Outfit:wght@400;500;600&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <Nav current={current} />
+    <main id="contenu"><slot /></main>
+    <Pied />
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </body>
+</html>
