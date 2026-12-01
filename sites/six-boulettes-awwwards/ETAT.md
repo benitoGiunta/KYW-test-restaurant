@@ -1,4 +1,9 @@
-# ETAT : 6Boulettes awwwards, phase 2 (construction-2) terminée
+# ETAT : 6Boulettes awwwards, phase 3 (QA) terminée
+
+## Fait (phase 3)
+Audit 0 FAIL ; LCP mobile corrigé (2316 ms), cibles tactiles 44 px, WARN carte corrigé ; RAPPORT.md écrit. Reste : critique jury indépendant, 13 contrastes à voir, 404 à photographier. Voir RAPPORT.md.
+
+# (historique) phase 2
 
 ## Fait (phase 1)
 - Concept « le ticket de composition », système, polices, tokens, engine verbatim (sans GL), 5 pages, contenu réel, 28 photos client. Voir DESIGN.md.

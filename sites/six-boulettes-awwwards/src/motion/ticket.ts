@@ -47,7 +47,7 @@ export const startTicket = () => onPage(({ intro }) => {
   const six = document.querySelector<HTMLElement>('[data-six]');
   const perf = document.querySelector<HTMLElement>('[data-perf]');
   if (bowl && img) {
-    intro.fromTo(bowl, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: ease.out }, 0.1);
+    if (window.matchMedia('(min-width: 60rem)').matches) intro.fromTo(bowl, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: ease.out }, 0.1);
     intro.fromTo(img, { scale: 1.25, rotation: -14 }, { scale: 1.08, rotation: 0, duration: 1.6, ease: ease.out }, 0.1);
   }
   if (six) intro.from(six, { yPercent: -30, autoAlpha: 0, duration: 0.7, ease: ease.spring }, 0.35);

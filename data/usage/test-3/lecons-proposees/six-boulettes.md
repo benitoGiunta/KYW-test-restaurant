@@ -6,3 +6,4 @@
 - 2026-12-01 · six-boulettes · legacy phase 2 : un dev server Astro lancé avec `&` dans la même commande qu'un `curl` refusé par le hook n'est pas démarré du tout ; séparer le lancement des contrôles, et lire l'ouverture d'un Popover via `matches(':popover-open')` dans un script Playwright maison.
 - 2026-12-01 construction : un h1 d'affiche en data-split chars avec police large coupe un mot long (COMM/ANDER à 1440) ; plafonner le corps en vw (min(var(--t-mega), 9,6vw)) et compter les lignes du h1 sur chaque page affiche.
 2026-12-01 : les planches de captures montrent des images lazy vides ; vérifier par défilement avant de les compter comme cassées.
+- 2026-12-01 · six-boulettes awwwards phase 3 : QA-build.md et .shots absents (agent captures non exécuté) ; l'agent QA a refait audit et captures ciblées. Un hero rogné par clip-path JS retarde le LCP mobile : ne rogner qu'au bureau.
