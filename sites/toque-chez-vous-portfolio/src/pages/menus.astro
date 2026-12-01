@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, photoDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const photos = ['/photos/assiette-sauce.webp', '/photos/rouleaux-saumon.webp', '/photos/tartare.webp'].map(photoDe);
+const fetes = site.fetes;
+---
+<Base title="Les menus" description="Les menus de Toque & Chez Vous : menu assis, walking dinner, buffet et menu des fêtes. Chaque menu est adapté sur mesure, tarif sur devis.">
+  <section class="page-hero" style="background: var(--c-vert)" data-activite="Menus" data-couleur="vert">
+    <div class="wrap page-hero__inner">
+      <h1><span class="etiquette etiquette--ink">Les <em>menus</em></span></h1>
+      <p class="lead">Trois formules, des menus d'exemple que le chef adapte à votre table, aux saisons et à vos envies. {site.tarifsDevis}</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    {site.menus.map((cat, i) => {
+      const p = photos[i];
+      return (
+        <section class="carte-cat" id={cat.id} aria-labelledby={`t-${cat.id}`}>
+          <div class="damier" class:list={[i % 2 ? 'damier--inv' : '']}>
+            <div>
+              <h2 class="titre titre--l" id={`t-${cat.id}`}><span class="etiquette">{cat.titre}</span></h2>
+              {cat.intro && <p class="lead">{cat.intro}</p>}
+              <p class="muted" style="margin-top: var(--u)">Les menus ci-dessous sont des exemples : le chef compose le vôtre.</p>
+            </div>
+            <div class="damier__photo"><img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" /></div>
+          </div>
+          <div class="formules" data-reveal="up">
+            {cat.plats.map((m) => (
+              <article class="formule">
+                <h3>{m.nom}</h3>
+                {m.note && <p class="muted">{m.note}</p>}
+                <ul class="lignes">
+                  {m.lignes.map((l) => <li><span>{l}</span></li>)}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+
+  <section class="aplat aplat--postit" id="fetes" aria-labelledby="t-fetes">
+    <div class="wrap">
+      <h2 class="titre titre--l" id="t-fetes"><span class="etiquette" data-split="lines">Le menu des <em>fêtes</em></span></h2>
+      <p class="lead">Traiteur, pour les 24, 25 et 31 décembre.</p>
+      <div class="formules" data-reveal="up" style="margin-top: calc(var(--u) * 2)">
+        <article class="formule">
+          <h3>{fetes.nom}</h3>
+          <ul class="lignes">
+            {fetes.lignes.map((l) => <li><span>{l}</span></li>)}
+          </ul>
+        </article>
+        <article class="formule">
+          <h3>Les prix</h3>
+          <ul class="lignes">
+            {fetes.prix!.map((l) => <li><span>{l}</span></li>)}
+          </ul>
+        </article>
+      </div>
+      <div class="actions">
+        <a class="btn btn--ink" href={u('/devis/')}>Demander un devis</a>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,23 @@
+# ETAT — toque-chez-vous · portfolio · construction, phase 1 sur 3
+
+## Fait
+- Gabarit collage copié dans `sites/toque-chez-vous-portfolio/` (sans node_modules, dist, apercu.png), package renommé, `pnpm install` ok.
+- Concept et matrice : `DESIGN.md`.
+- Contenu : `src/data/site.ts` et `src/data/carte.json` (script depuis donnees.json). 13 photos en WebP (1800 max, variantes 640 et 960), favicon.png, og.jpg, logos en WebP dans `public/photos/` (logo.webp et logo-blanc.webp non utilisés pour l'instant).
+- Pages statiques : accueil, menus, toque-box, salle, chef, devis, agenda, 404 (8 pages), en-tête et pied adaptés. Build ok : `dist/toque-chez-vous/portfolio/` (`scripts/q.sh build node scripts/build-site.mjs sites/toque-chez-vous-portfolio`).
+- Contrôles grep : plus de trace du gabarit (Potes, Michelin, Zenchef), aucun tiret cadratin, noindex et mention maquette présents.
+
+## Reste (phases 2 et 3)
+- QA navigateur : shoot/audit, recadrages `object-position` du hero et des photos 2:3, mobile 320 à 390, nav à 6 liens + CTA entre 960 et 1200 px (probable débordement), taille de `.agenda__jour` avec « 24, 25, 31 déc ».
+- Motion : vérifier loader, logo-étiquette (`data-logo-section`, pages courtes), `data-parallax` ; la tasse `[data-derive]` n'existe plus (idle supprimé de fait) : décider d'un autre idle ou rien.
+- Contrastes : texte sur fuchsia et lilas (calculés à la main, à mesurer par axe).
+- Mini-script Playwright de la leçon intégrée (clic réel sur chaque lien d'en-tête, bas de page en 1440 avec pied KYW visible).
+- `RAPPORT.md` (placeholders : aucun ; points ouverts ci-dessous), sloplint, `pnpm index`.
+
+## Décisions et hypothèses
+- Collage choisi (23/30 contre 19 pour cahier) ; ids d'activité `domicile`, `evenements`, `salle`.
+- Adresse affichée = La Salle sur Demande (Spontin) ; adresse BCE Namur non publiée (non confirmée). Pas de GPS, pas d'horaires, pas de `openingHoursSpecification`.
+- Aucun avis : la devise du chef (site client) occupe la bulle du manifeste. « Mises en bouche (1) » du PDF devient « Mises en bouche » (le chiffre est ambigu).
+- Agenda = 3 événements réels du dossier (Atelier Future Maman 8/12 à 18h, After Work de Noël 7 au 17/12 sans horaire, menu des fêtes 24, 25, 31/12) : dates 2026 valables à la date du 01/12/2026, à retirer ensuite.
+- La photo « salle » de La Salle sur Demande est `chef-service` (salle en briques, rien ne prouve que ce soit la salle de Spontin) : alt neutre, à confirmer avec le client.
+- `gabarits/UTILISATION.md` non modifié (dossier protégé) : y ajouter « collage | toque-chez-vous ».

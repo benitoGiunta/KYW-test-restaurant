@@ -1,0 +1,185 @@
+---
+import Base from '../layouts/Base.astro';
+import Vague from '../components/Vague.astro';
+import { site, photoDe, telHref, mailHref, adresseLigne, activiteDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const hero = photoDe('/photos/sauce-versee.webp');
+const domPhoto = photoDe('/photos/chef-service.webp');
+const sallePhoto = photoDe('/photos/croquette.webp');
+const boxPhoto = photoDe('/photos/toque-box.webp');
+const chefPhoto = photoDe('/photos/chef-fleur.webp');
+const [a, b, ...reste] = site.nom.split(' ');
+const domicile = activiteDe('domicile');
+const evenements = activiteDe('evenements');
+const salle = activiteDe('salle');
+const formules = site.menus.map((c) => ({ id: c.id, titre: c.titre, n: c.plats.length }));
+const srcset = `${asset('/photos/sauce-versee-640.webp')} 640w, ${asset('/photos/sauce-versee-960.webp')} 960w, ${asset('/photos/sauce-versee.webp')} 1800w`;
+---
+<Base>
+  <Fragment slot="head">
+    <link rel="preload" as="image" href={asset('/photos/sauce-versee-960.webp')} imagesrcset={srcset} imagesizes="100vw" fetchpriority="high" />
+  </Fragment>
+
+  <section class="hero" data-hero>
+    <div class="hero__photo">
+      <img src={asset('/photos/sauce-versee-960.webp')} srcset={srcset} sizes="100vw" alt={hero.alt} width={hero.largeur} height={hero.hauteur} fetchpriority="high" decoding="sync" />
+    </div>
+    <div class="wrap hero__inner">
+      <h1 class="hero__cases">
+        <span class="hero__case" data-hero-case>{a}</span>
+        <span class="hero__case" data-hero-case>{b}</span>
+        <span class="hero__case" data-hero-case>{reste.join(' ')}</span>
+      </h1>
+      <div class="hero__ligne">
+        <p class="etiquette" data-hero-apres>{site.sousTitre}</p>
+        <a class="btn btn--ink" href={u('/devis/')} data-hero-apres data-magnetic="0.2">Demander un devis</a>
+        <a class="btn" href={u('/menus/')} data-hero-apres>Les menus</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--ecru" aria-labelledby="manifeste">
+    <div class="wrap manifeste">
+      <div>
+        <h2 class="sr-only" id="manifeste">Manifeste</h2>
+        <p class="manifeste__phrase" data-split="lines">{site.manifeste.avant}<em>{site.manifeste.italique}</em>{site.manifeste.apres}</p>
+        <p class="lead" style="margin-top: calc(var(--u) * 2)" data-reveal="up">{site.description}</p>
+      </div>
+      <div class="bulle" data-reveal="up" data-delay="0.15">
+        <p class="sur">La devise du chef</p>
+        <p>« {site.devise} »</p>
+        <span class="bulle__qui">{site.chef.nom}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--vert" id="domicile" data-activite={domicile.nom} data-couleur={domicile.couleur} aria-labelledby="t-domicile">
+    <div class="wrap">
+      <h2 class="titre" id="t-domicile"><span class="etiquette etiquette--ink" data-split="lines">{domicile.accroche}<em>{domicile.motItalique}</em></span></h2>
+      <div class="damier" data-reveal="up">
+        <div>
+          <p class="sur">Comment ça se passe</p>
+          <ol class="lignes">
+            {site.etapes.map((e, i) => <li><span>{i + 1}. {e.titre}<span class="muted"> : {e.texte}</span></span></li>)}
+          </ol>
+          <div class="stickers">
+            {site.stickers.map((s) => <span class="sticker" tabindex="0">{s.texte}</span>)}
+          </div>
+          <div class="actions">
+            <a class="btn btn--ink" href={u('/devis/')}>Demander un devis</a>
+            <a class="btn" href={u('/menus/')}>Voir les menus</a>
+          </div>
+        </div>
+        <div class="damier__photo">
+          <img src={asset(domPhoto.src)} alt={domPhoto.alt} width={domPhoto.largeur} height={domPhoto.hauteur} loading="lazy" decoding="async" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--rose" id="evenements" data-activite={evenements.nom} data-couleur={evenements.couleur} aria-labelledby="t-evenements">
+    <div class="wrap">
+      <h2 class="titre" id="t-evenements" style="margin-bottom: calc(var(--u) * 3)"><span class="etiquette etiquette--ink" data-split="lines">{evenements.accroche}<em>{evenements.motItalique}</em></span></h2>
+      <div class="formules" data-reveal="up">
+        {site.prestations.slice(1).map((p) => (
+          <article class="formule">
+            <h3>{p.titre}</h3>
+            <p class="muted">{p.texte}</p>
+          </article>
+        ))}
+        <article class="formule">
+          <h3>Trois formules</h3>
+          <p class="muted">{formules.map((f) => f.titre).join(', ')}. {site.tarifsDevis}</p>
+        </article>
+      </div>
+      <div class="actions">
+        <a class="btn btn--ink" href={u('/menus/')}>Voir les menus</a>
+        <a class="btn" href={u('/devis/')}>Demander un devis</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--bleu" id="salle" data-activite={salle.nom} data-couleur={salle.couleur} aria-labelledby="t-salle" style="padding-top: 0; border-top: 0">
+    <Vague couleur="rose" />
+    <div class="wrap split" style="padding-top: calc(var(--u) * 4)">
+      <div>
+        <h2 class="titre" id="t-salle"><span class="etiquette" data-split="lines">{salle.accroche}<em>{salle.motItalique}</em></span></h2>
+        <p class="lead" style="margin-bottom: calc(var(--u) * 2)" data-reveal="up">{site.salle.texte}</p>
+        <div class="cadre" style="padding: calc(var(--u) * 2)" data-reveal="up" data-delay="0.1">
+          <p class="sur">{site.salle.capacite}</p>
+          <ul class="lignes">
+            {site.salle.atouts.map((l) => <li><span>{l}</span></li>)}
+          </ul>
+        </div>
+        <div class="actions">
+          <a class="btn btn--ink" href={u('/salle/')}>La salle en détail</a>
+        </div>
+      </div>
+      <div class="cadre" data-reveal="up" data-delay="0.2">
+        <img src={asset(sallePhoto.src)} alt={sallePhoto.alt} width={sallePhoto.largeur} height={sallePhoto.hauteur} loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section class="surphoto" id="toque-box" data-activite="Toque Box" data-couleur="ecru" aria-labelledby="t-box">
+    <div class="surphoto__photo">
+      <img src={asset(boxPhoto.src)} alt={boxPhoto.alt} width={boxPhoto.largeur} height={boxPhoto.hauteur} loading="lazy" decoding="async" data-parallax="0.08" />
+    </div>
+    <div class="wrap">
+      <div class="cartouche" data-reveal="scale">
+        <p class="sur">Carte cadeau</p>
+        <h2 class="titre titre--l" id="t-box">La Toque <em>Box</em></h2>
+        <p>{site.toqueBox.phrase}</p>
+        <div class="actions">
+          <a class="btn btn--ink" href={u('/toque-box/')}>Offrir un repas</a>
+          <a class="btn" href={telHref()}>{site.telephone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--ecru" aria-labelledby="t-chef">
+    <div class="wrap damier">
+      <div>
+        <h2 class="titre titre--l" id="t-chef"><span class="etiquette" data-split="lines">Le <em>chef</em></span></h2>
+        <div class="prose">
+          <p>{site.chef.histoire[0]}</p>
+          <p>{site.chef.histoire[2]}</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn--ink" href={u('/chef/')}>Faire connaissance</a>
+        </div>
+      </div>
+      <div class="damier__photo">
+        <img src={asset(chefPhoto.src)} alt={chefPhoto.alt} width={chefPhoto.largeur} height={chefPhoto.hauteur} loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--postit" aria-labelledby="t-infos">
+    <div class="wrap">
+      <h2 class="titre titre--l" id="t-infos"><span class="etiquette" data-split="lines">Nous <em>écrire</em></span></h2>
+      <div class="infos">
+        <div data-reveal="up">
+          <h3>Devis</h3>
+          <p>La demande se fait en ligne, en quelques clics.</p>
+          <p style="margin-top: var(--u)"><a class="btn btn--ink" href={u('/devis/')}>Demander un devis</a></p>
+        </div>
+        <div data-reveal="up" data-delay="0.08">
+          <h3>Téléphone</h3>
+          <p><a class="link" href={telHref()}>{site.telephone}</a></p>
+          <p class="muted" style="margin-top: var(--u)">Pas d'horaires : service sur devis.</p>
+        </div>
+        <div data-reveal="up" data-delay="0.16">
+          <h3>E-mail</h3>
+          <p><a class="link" href={mailHref()}>{site.email}</a></p>
+        </div>
+        <div data-reveal="up" data-delay="0.24">
+          <h3>La Salle sur Demande</h3>
+          <address>{adresseLigne()}</address>
+          <p class="muted" style="margin-top: var(--u)">Le service à domicile se fait chez vous.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

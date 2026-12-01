@@ -1,0 +1,28 @@
+---
+// Agenda ligné : date en Caslon géant, carte d'événement bordée. Événements réels du dossier.
+import { site, photoDe, activiteDe } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { max?: number }
+const { max = site.evenements.length } = Astro.props;
+const items = site.evenements.slice(0, max);
+---
+<ol class="agenda">
+  {items.map((e, i) => {
+    const p = photoDe(e.photo);
+    const a = activiteDe(e.activite);
+    return (
+      <li class="agenda__item" data-reveal={i === 0 ? undefined : 'up'} data-delay={i === 0 ? undefined : String(i * 0.08)}>
+        <p class="agenda__jour"><span>{e.quand}</span><small>{e.heure ? e.heure.replace(':', ' h ').replace(/ 00$/, '') : 'à confirmer'}</small></p>
+        <article class="agenda__carte">
+          <img src={asset(p.src.replace('.webp', '-640.webp'))} alt={p.alt} width="640" height={Math.round((640 * p.hauteur) / p.largeur)} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding={i === 0 ? 'sync' : 'async'} />
+          <div class="agenda__corps">
+            <p class="agenda__meta"><span class={`sticker sticker--${a.couleur === 'vert' ? 'ecru' : a.couleur}`}>{a.nom}</span></p>
+            <h3>{e.titre}</h3>
+            <p>{e.detail}</p>
+            <p class="agenda__meta"><strong>{e.lieu}</strong></p>
+          </div>
+        </article>
+      </li>
+    );
+  })}
+</ol>
