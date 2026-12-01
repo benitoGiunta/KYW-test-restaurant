@@ -17,19 +17,27 @@ export function registerDrivers() {
   onPage(claque);
   onPage(cercles);
   onPage(empile);
+  onPage(liensPile);
+  onPage(saute);
   onPage(galerie);
   onPage(marquee);
   onPage(idle);
   onPage(disque);
 }
 
-/* Pastille « ouvert jusqu'à » : calculée à l'heure du visiteur à partir des horaires (data-horaires). */
+/* Heure de Namur (Europe/Brussels), quel que soit le fuseau du visiteur : jour (0 = lundi) et minutes écoulées. */
+function maintenant() {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  const jour = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(get('weekday'));
+  return { jour: jour < 0 ? 0 : jour, minutes: parseInt(get('hour'), 10) * 60 + parseInt(get('minute'), 10) };
+}
+
+/* Pastille « ouvert jusqu'à » : calculée à l'heure de Namur à partir des horaires (data-horaires). */
 function ouvert() {
   const pastilles = q('[data-ouvert]');
   if (!pastilles.length) return;
-  const now = new Date();
-  const jour = (now.getDay() + 6) % 7; // 0 = lundi
-  const minutes = now.getHours() * 60 + now.getMinutes();
+  const { jour, minutes } = maintenant();
   const toMin = (h: string) => parseInt(h.slice(0, 2), 10) * 60 + parseInt(h.slice(3, 5), 10);
   const noms = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
   pastilles.forEach((p) => {
@@ -55,7 +63,7 @@ function ouvert() {
 function aujourdhui() {
   const cartes = q('[data-horaires-cartes] [data-jour]');
   if (!cartes.length) return;
-  const jour = (new Date().getDay() + 6) % 7;
+  const { jour } = maintenant();
   cartes.forEach((c) => {
     const ok = Number(c.dataset.jour) === jour;
     c.classList.toggle('is-aujourdhui', ok);
@@ -97,7 +105,7 @@ function menuMobile() {
   return () => { b.removeEventListener('click', toggle); document.removeEventListener('keydown', esc); set(false); };
 }
 
-/* Cartes qui claquent (bento, horaires, équipe, avis) : scale 1.06 → 1, y 24 → 0, stagger 0.06, en entrant. */
+/* Cartes qui claquent (bento, horaires) : scale 1.06 → 1, y 24 → 0, stagger 0.06, en entrant. */
 function claque() {
   if (prefersReducedMotion()) return;
   q('[data-claque]').forEach((grille) => {
@@ -133,7 +141,7 @@ function empile() {
   if (prefersReducedMotion() || !couches.length) { items.forEach((i) => i.classList.add('is-on')); return; }
   const split = prix ? SplitText.create(prix, { type: 'chars' }) : null;
   const tl = gsap.timeline({
-    scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
+    scrollTrigger: { trigger: section.closest<HTMLElement>('.empile') ?? section, start: 'top top+=56', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
       onUpdate: (st) => { const n = Math.floor(st.progress * (couches.length + 0.4)); items.forEach((it, i) => it.classList.toggle('is-on', i < n)); } },
   });
   couches.forEach((c, i) => {
@@ -142,6 +150,44 @@ function empile() {
   if (split) tl.from(split.chars, { yPercent: 110, autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: ease.spring }, couches.length * 0.9 - 0.2);
   tl.to({}, { duration: 0.4 });
   return () => { split?.revert(); items.forEach((i) => i.classList.remove('is-on')); };
+}
+
+/* Liste de la pile ↔ couche du bol : survoler (ou toucher) une ligne isole sa couche, les autres s'estompent.
+   Fonctionne aussi en reduced motion (changement d'opacité instantané, aucun mouvement). */
+function liensPile() {
+  const scene = document.querySelector<HTMLElement>('[data-empile]');
+  if (!scene) return;
+  const items = q('[data-empile-item]', scene);
+  const couches = q<SVGGElement>('[data-couche]', scene);
+  const off: (() => void)[] = [];
+  const set = (i: number | null) => {
+    scene.classList.toggle('has-focus', i !== null);
+    couches.forEach((c, k) => c.classList.toggle('is-focus', k === i));
+    items.forEach((it, k) => it.classList.toggle('is-focus', k === i));
+  };
+  items.forEach((it, i) => {
+    const on = () => set(i);
+    const out = () => set(null);
+    it.addEventListener('pointerenter', on);
+    it.addEventListener('pointerleave', out);
+    off.push(() => { it.removeEventListener('pointerenter', on); it.removeEventListener('pointerleave', out); });
+  });
+  return () => { off.forEach((f) => f()); set(null); };
+}
+
+/* Le plat du hero saute au survol ou au toucher : les boulettes et la sauce rebondissent l'une après l'autre. */
+function saute() {
+  const wrap = document.querySelector<HTMLElement>('[data-levite]');
+  if (!wrap || prefersReducedMotion()) return;
+  const haut = q<SVGGElement>('[data-couche="03"],[data-couche="04"],[data-couche="05"]', wrap);
+  let tw: gsap.core.Tween | null = null;
+  const go = () => {
+    if (tw?.isActive()) return;
+    tw = gsap.fromTo(haut, { y: 0 }, { y: -14, duration: 0.16, ease: 'power2.out', yoyo: true, repeat: 1, stagger: 0.07, clearProps: 'transform' });
+  };
+  wrap.addEventListener('pointerenter', go);
+  wrap.addEventListener('pointerdown', go);
+  return () => { wrap.removeEventListener('pointerenter', go); wrap.removeEventListener('pointerdown', go); tw?.kill(); };
 }
 
 /* Galerie inclinée : pan horizontal épinglé (desktop), scroll-snap natif (mobile, CSS). */
@@ -154,7 +200,7 @@ function galerie() {
     ease: 'none',
     scrollTrigger: { trigger: section, start: 'top top', end: () => `+=${piste.scrollWidth - window.innerWidth}`, scrub: 0.6, pin: true, invalidateOnRefresh: true, anticipatePin: 1 },
   });
-  // Clavier : un lien de la piste qui prend le focus hors écran (disque « Réserver une table ») ramène la piste
+  // Clavier : un lien de la piste qui prend le focus hors écran (disque « Commander ») ramène la piste
   // jusqu'à lui (scroll vertical équivalent, sans lissage) ; le scrub est terminé tout de suite.
   const onFocus = (e: FocusEvent) => {
     const st = tw.scrollTrigger;

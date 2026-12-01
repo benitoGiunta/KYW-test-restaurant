@@ -1,26 +1,26 @@
-# ETAT : six-boulettes-portfolio (phase 1 sur 3, construction-1)
+# ETAT : six-boulettes-portfolio (phase 2 sur 3, construction-2)
 
-## Fait
-- Gabarit **affiche** choisi (matrice et décision dans DESIGN.md), copié sans `dist/` ni `node_modules/`, `name` du package renommé.
-- `src/data/site.ts` entièrement réécrit depuis `data/restaurants/six-boulettes/` (carte complète, horaires lun-ven 11:45-14:00 / 17:45-20:00, coordonnées, 7 bols, sous vide, groupes, livraison, paiements). Pas de `geo`, pas de réservation en ligne, pas d'avis, pas d'équipe.
-- 40 photos converties (WebP, 1600 px max) dans `public/photos/`, `og.jpg` et `favicon.svg` refaits.
-- 6 pages construites en statique : `/` (hero, définition, « Ça s'empile », bento des 7 bols, horaires, comment ça marche, galerie, visite), `/carte/`, `/histoire/` (« Les frères »), `/commander/`, `/a-la-maison/`, `404`.
-- `Plat.astro` redessiné (bol en 5 couches), `Bento` (étiquette « inclus »), Header/Footer/Base adaptés.
-- Build OK : `scripts/q.sh sb-build node scripts/build-site.mjs sites/six-boulettes-portfolio` (6 pages, `dist/six-boulettes/portfolio/` 3,8 Mo). Contrôle texte : noindex, mention maquette, KywFooter et `lang="fr"` présents sur les 6 pages, aucun tiret cadratin.
+## Fait (phase 1, voir DESIGN.md)
+Gabarit affiche, contenu réécrit, 40 photos, 6 pages, build OK.
 
-## Reste (phases 2 et 3)
-- Aucune QA navigateur faite : shoot, audit, mesures de débordement (1440/1280/1024/390, scrollWidth 320/360/390), contraste, clics réels dans l'en-tête, capture du pied de page.
-- Vérifier la scène « Ça s'empile » avec le nouveau `Plat` (lisibilité des 5 couches, ordre d'apparition) et le hero (« 6 » + « Boulettes » en `data-split="chars"`).
-- Pastille « Ouvert / Ouvre à » (`motion/drivers.ts`) lit l'heure locale du navigateur, pas Europe/Brussels : à corriger et tester avec `page.clock` ; le tour de 7 jours gère déjà samedi et dimanche fermés.
-- Photos carrées : cadrage du hero et de la galerie inclinée (ratio du gabarit 4:5) à contrôler ; vérifier que les `srcset` ne dépassent pas la source (non utilisés ici : `<img>` simples, poids à auditer en LCP).
-- Animations avancées éventuelles, RAPPORT.md (placeholders, audit), commit des `dist/` et `pnpm index`.
+## Fait (phase 2)
+- **Bug bloquant corrigé : la signature « Ça s'empile » ne défilait pas.** Le ScrollTrigger visait `[data-empile]` (la scène sticky, hauteur 844 px) : start = end, le scrub sautait de 0 à 1 au premier pixel. Il vise maintenant `.empile` (section de 350 svh), `start: 'top top+=56'`. Mesuré à la molette 1440 et 390 : les 5 couches arrivent une à une (opacités 1/1/0,8/0/0 puis 1/1/1/1/1), le prix claque ensuite.
+- **Bug hero corrigé** : la grille `.hero` s'étirait à 9041 px (le marquee en `max-content`), le plat était rejeté à x = 8473 px, invisible. `.hero` en `minmax(0,1fr)` ; sur bureau le nom tient sur une ligne « 6 BOULETTES » pleine largeur, texte à gauche, plat à droite (display: contents sur la colonne de gauche).
+- Scène « s'empile » : liste en `clamp(1.8rem, 3.7vw, 3.6rem)` (débordait 844 px), `--t-prix` réduit (« 12,60 € » tenait sur 3 lignes), colonnes `minmax(0,1fr)`, espacement liste/détails (le détail se lisait comme celui de la ligne suivante).
+- Pastille « Ouvert jusqu'à » et carte « aujourd'hui » : heure **Europe/Brussels** (Intl), testées avec `page.clock` en fuseaux Los Angeles et Tokyo (lun 12:30 ouvert jusqu'à 14h00, lun 15:00 ouvre à 17h45, ven 21:00 fermé ouvre lundi 11h45). Le point de la pastille « ouvert » respire (hors reduced).
+- Interactions : survol d'une ligne de la pile isole sa couche dans le bol (les autres à 30 %, y compris en reduced) ; le plat du hero saute au survol/toucher (couches 3 à 5 en cascade, non répété tant qu'il joue) ; cibles tactiles 44 px (`pointer: coarse`) pour `.link` et liens du pied.
+- Reduced motion : pile complète, liste allumée, `.empile` en hauteur auto et scène non sticky (plus de vide de défilement de 350 svh) ; rien ne bouge (marquee, disque, lévitation, claque, saut).
+- Contrôles (journaux `.logs/sb2-*.log`, captures `.shots/sb2/`, non commitées) : 0 débordement horizontal et 0 erreur console sur 5 pages × 1440/1024/390/360/320 ; clics réels dans l'en-tête 1440 sur les 4 liens (elementFromPoint = `<a>`, URL change) ; menu mobile ouvert (planche vue) ; pied de page 1440 vu (bandeau KYW + mention maquette visibles).
+- Build : `scripts/q.sh sb2-build node scripts/build-site.mjs sites/six-boulettes-portfolio` OK (6 pages) ; `pnpm index` passé.
 
-## Décisions et hypothèses
-- Palette du gabarit gardée (rouge sauce tomate, jaune, vert, crème) ; le noir et or du site actuel est écarté.
-- Définition du mot « boulette » : texte illustratif (`placeholder: true`, mention affichée).
-- Compositions des 7 bols lues sur les photos (le site n'a pas de texte de carte) ; chapeau de carte le signale. Sauce « liégeoise » décrite « sauce brune » d'après la photo Manneken : à confirmer.
-- Visuels 03, 39, 40 (portrait, retrait, comptoir mobile) flaggés `placeholder`, légendés « visuel illustratif ».
-- Notes Uber Eats 4,9 / Bottin 5,0 / Facebook 100 % non publiées (plateformes tierces non vérifiées) : section avis retirée.
-- Téléphone : `+32 496 49 07 89` (donnees.json et dossier ; restaurants.json porte `+32496490789`, un écart à signaler à la revue).
-- `gabarits/UTILISATION.md` non mis à jour (gabarits/ interdit en phase de test) : ajouter « six-boulettes » à la ligne affiche.
-- Pas d'ajout de HTML hors de `sites/six-boulettes-portfolio/`, `dist/six-boulettes/` ; aucun serveur lancé.
+## Reste (phase 3 / agent captures)
+- Shoot + audit complets (axe, contraste, LCP, `<img>` sans srcset sur 40 photos, poids), jury `self`.
+- Vérifier visuellement bento, horaires, galerie (pan épinglé 1440 et snap mobile), visite, pages /carte /histoire /commander /a-la-maison en 1440 et 390 (non regardées en phase 2 hors débordement).
+- Marquee : vérifier le raccord de la boucle (largeur re-mesurée après chargement de la police).
+- RAPPORT.md (placeholders : définition, visuels 03/39/40, sauce « liégeoise » à confirmer, téléphone `+32 496 49 07 89` vs `+32496490789` dans restaurants.json), `gabarits/UTILISATION.md` (ajouter six-boulettes à la ligne affiche, interdit en phase de test).
+- Phase 2 non traitée : transition de page et loader non capturés (non modifiés, gabarit).
+
+## Pièges
+- Un trigger ScrollTrigger sur un élément `position: sticky` donne start = end : toujours viser le conteneur haut.
+- Un hero en `display: grid` sans `grid-template-columns` prend la largeur du marquee ; `overflow-x: clip` sur body masque le défaut (scrollWidth = clientWidth).
+- `window.scrollTo` avec Lenis donne des états de scrub trompeurs : tester à `mouse.wheel`.
