@@ -1,4 +1,4 @@
-# ETAT — toque-chez-vous · portfolio · construction, phase 2 sur 3 faite (phase 1 ci-dessous)
+# ETAT — toque-chez-vous · portfolio · construction, phase 3 sur 3 faite (QA)
 
 ## Fait
 - Gabarit collage copié dans `sites/toque-chez-vous-portfolio/` (sans node_modules, dist, apercu.png), package renommé, `pnpm install` ok.
@@ -35,3 +35,7 @@
 - Shoot et audit complets (agent captures) ; axe sur contrastes texte sur fuchsia et lilas ; recadrages `object-position` des photos portrait en 4:3 (galerie, damier) à juger sur planche ; `agenda__jour` avec « 24, 25, 31 déc » à voir.
 - `RAPPORT.md`, sloplint, `gabarits/UTILISATION.md` (collage | toque-chez-vous) par la session mère.
 - Défaut de gabarit à reporter (protégé) : `.nav__menu` et page-hero court (voir data/usage/test-3/lecons-proposees/toque-chez-vous.md).
+
+## Phase 3 (01/12/2026) : QA faite
+- 3 corrections (contraste pied, aria-label logo, phrase répétée menus), 8 pages à 0 violation axe, 0 erreur console, audit 0 FAIL. Détail : RAPPORT.md. Build final OK.
+- Reste : `gabarits/UTILISATION.md` par la session mère ; commit et `pnpm index` faits.
