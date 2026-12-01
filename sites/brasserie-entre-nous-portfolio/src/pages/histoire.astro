@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Objet from '../components/Objet.astro';
+import Ornements from '../components/Ornements.astro';
+import { site, guinguette, photoDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const g = guinguette;
+const petite = (src: string) => asset(src.replace('/photos/', '/photos/s/'));
+const galerie = ['/photos/salle-table-bois.webp', '/photos/terrasse-cafe.webp', '/photos/rue-guirlandes.webp', '/photos/cafe-latte.webp', '/photos/terrasse-rue.webp', '/photos/biscuits.webp'].map(photoDe);
+const trio = photoDe('/photos/salle-table-bois.webp');
+const histoire = site.histoire;
+---
+<Base title="La maison et l'équipe" description={`La maison ${site.nom} à ${site.adresse.commune} : une brasserie belge, ses services, ses moyens de paiement et ses horaires.`}>
+  <section class="hero hero--page wrap" data-hero>
+    <div class="hero__inner">
+      <h1>La maison</h1>
+      <p class="lead">{site.baseline}</p>
+    </div>
+    <div class="hero__zone">
+      <span class="obj obj--mobile obj--canard is-flottant" style="--x:86%;--y:0%;--r:-10deg;--taille:120px" aria-hidden="true"><Objet id="parasol" classe="obj__svg" /></span>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap maison__grille">
+      <figure class="tirage" style="--w:100%; cursor: default; --r:-3deg">
+        <img src={asset(trio.src)} alt={trio.alt} width={trio.largeur} height={trio.hauteur} loading="eager" decoding="async" />
+        <figcaption>Une grande table</figcaption>
+      </figure>
+      <div class="maison__texte">
+        <Ornements />
+        <h2 class="section__titre">Une brasserie, <em>entre nous</em></h2>
+        <div class="prose">{histoire.map((p) => <p>{p}</p>)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--blanc">
+    <div class="wrap">
+      <h2 class="section__titre">À la <em>maison</em></h2>
+      <p class="lead" style="max-width:40em">Équipe, histoire et date d'ouverture ne sont pas documentées pour ce restaurant : cette page s'en tient aux faits connus.</p>
+      <ul role="list" style="display:flex;flex-wrap:wrap;gap:0.6em;margin-top:calc(var(--u)*3)">
+        {g.services.map((t) => <li class="vege" style="font-size:var(--t-s);padding:0.4em 1em">{t}</li>)}
+      </ul>
+      <h3 style="margin-top:calc(var(--u)*5);font-family:var(--f-display);font-size:var(--t-m)">On règle avec</h3>
+      <p class="muted">{g.paiements.join(', ')}.</p>
+    </div>
+  </section>
+
+  <section class="section section--canard">
+    <div class="wrap">
+      <h2 class="section__titre">Autour de <em>la table</em></h2>
+      <div class="grille-photos">
+        {galerie.map((p, i) => (
+          <figure class="tirage" style={`--r:${[-3, 4, -2, 3, -5, 2][i]}deg`} data-reveal="up" data-delay={String((i % 3) * 0.08)}>
+            <img src={petite(p.src)} alt={p.alt} width="640" height="640" loading="lazy" decoding="async" />
+            <figcaption>{p.alt.split(',')[0]}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <p style="color:inherit;margin-top:calc(var(--u)*3)">Photos d'illustration libres de droits, en attendant celles du restaurant.</p>
+      <div class="actions"><a class="btn btn--lin" href={u('/reservation/')}>Venir à table</a></div>
+    </div>
+  </section>
+</Base>
