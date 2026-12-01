@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { u } from '../lib/url';
+import { site, menus, services, avis, categorie, bolsPhares, prix } from '../data/site';
+const bols = bolsPhares.map((n) => categorie('ramen').plats.find((p) => p.nom === n)!);
+const nomBol = (n: string) => n.replace('Spécial ramen curry épicé (Yummy’s signature ramen)', 'Yummy’s signature, curry épicé');
+---
+<Base page="home" description={site.description}>
+  <section class="hero" aria-labelledby="titre-accueil">
+    <div class="wrap grille hero__grille">
+      <h1 id="titre-accueil" class="display display--mega hero__titre" data-split><span>Yummy</span><span>Ramen</span></h1>
+      <figure class="hero__fenetre">
+        <Photo cle="ramen" widths={[480, 800, 1000]} sizes="(max-width: 48rem) 92vw, 40vw" prioritaire />
+        <figcaption><span class="lampe" aria-hidden="true"></span>Ramen, œuf mollet, nori, ciboule</figcaption>
+      </figure>
+      <div class="hero__bas">
+        <p class="hero__chapeau">Ramen japonais au centre de Namur. Un bol dès 9,80 €, des options végétariennes.</p>
+        <div class="hero__actions">
+          <a class="cta" href={site.telephoneHref}><span class="cta__txt">Appeler le <span class="nw">{site.telephoneLisible}</span></span></a>
+          <a class="cta cta--ghost" href={u('/carte/')}><span class="cta__txt">Voir la carte</span></a>
+        </div>
+        <p class="hero__adresse">{site.adresse.rue} {site.adresse.numero}, {site.adresse.cp} {site.adresse.commune}. Ouvert du mardi au dimanche.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section panneau" aria-labelledby="titre-menus">
+    <div class="wrap">
+      <div class="panneau__tete">
+        <h2 id="titre-menus" class="display display--xl">Appuyez sur votre lettre</h2>
+        <p>Cinq menus, un ramen et un accompagnement, tous à {prix(menus[0].prix)}.</p>
+      </div>
+      <ul class="panneau__touches">
+        {menus.map((m) => (
+          <li>
+            <a class="touche" href={u('/carte/') + '#menus'}>
+              <span class="touche__lettre" aria-hidden="true">{m.lettre}</span>
+              <span class="touche__nom"><span class="sr-only">Menu {m.lettre} : </span>Ramen + {m.nom.toLowerCase()}</span>
+              <span class="touche__prix">{prix(m.prix)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="petit panneau__note">Prix relevés sur la carte imprimée 2024.</p>
+    </div>
+  </section>
+
+  <section class="section papier" aria-labelledby="titre-bols">
+    <div class="wrap grille bols">
+      <div class="bols__texte">
+        <div class="ticket">
+          <p class="ticket__tete"><span>Ticket n° 01</span><span>Les bols</span></p>
+          <h2 id="titre-bols" class="display display--xl" style="margin-bottom: 1.5rem">Dès 9,80 €</h2>
+          <ol class="index index--gros">
+            {bols.map((b, i) => (
+              <li class="index__ligne"><span class="index__code">R{String(i + 1).padStart(2, '0')}</span><span class="index__nom">{nomBol(b.nom)}{b.note && <small>{b.note}</small>}</span><span class="index__prix">{prix(b.prix)}</span></li>
+            ))}
+          </ol>
+          <p style="margin-top: 1.5rem"><a class="lien" href={u('/carte/')}>Toute la carte : 19 ramen, nouilles, accompagnements, desserts</a></p>
+        </div>
+      </div>
+      <div class="bols__photos">
+        <figure class="cadre"><Photo cle="gyoza" widths={[400, 700]} sizes="(max-width: 48rem) 46vw, 28vw" /><figcaption>Gyoza, 5,90 à 6,90 €</figcaption></figure>
+        <figure class="cadre"><Photo cle="tempura" widths={[400, 700]} sizes="(max-width: 48rem) 46vw, 22vw" /><figcaption>Tempura, dès 3,90 €</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-services">
+    <div class="wrap grille services__grille">
+      <h2 id="titre-services" class="display display--xl services__titre">Deux services par jour</h2>
+      <ul class="services__liste">
+        {services.map((s) => (
+          <li class="service"><span class="lampe" aria-hidden="true"></span><span class="service__nom">{s.libelle}</span><span class="service__heures">{s.lisible}</span></li>
+        ))}
+        <li class="service"><span class="lampe lampe--ferme" aria-hidden="true"></span><span class="service__nom">Lundi</span><span class="service__heures">Fermé</span><span class="service__note">Sauf jours fériés. Horaires du site du restaurant.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section papier" aria-labelledby="titre-avis">
+    <div class="wrap grille avis__grille">
+      <p class="avis__note" id="titre-avis">{site.note.google.valeur}<small>sur 5, {site.note.google.nombre} avis Google (Rankeat, mars 2026). Takeaway : {site.note.takeaway.valeur} sur {site.note.takeaway.nombre} avis.</small></p>
+      <figure class="avis__cite">
+        <blockquote><p>« {avis.texte} »</p></blockquote>
+        <figcaption>{avis.auteur}, {avis.date} · {avis.source}</figcaption>
+      </figure>
+    </div>
+  </section>
+</Base>
