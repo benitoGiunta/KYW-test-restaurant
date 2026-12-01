@@ -28,3 +28,6 @@
 - QA ciblée 8 pages x 2 largeurs, audit 0 FAIL. Corrigés : alignement en-têtes horaires, h3 -> h2 des rubriques. Build OK, RAPPORT.md écrit. Reste : `pnpm index` et publication par la session mère ; CSS mort optionnel.
 
 ## Révision 1 (02:15) : F1-1..3 et F2-1..6 corrigés, voir REVISION-1.md. Reste : captures /salle/ et accueil, axe, passe 2.
+
+## Revue passe 2 (relecteur-site, 01/12) : TERMINÉ
+REVUE-2.md écrite : A_CORRIGER, F0 0 · F1 0 · F2 2 · F3 8. Les 9 corrections de REVISION-1 sont vérifiées OK. Reste : F2-7 (pied du site hors landmark, axe `region`, `Footer.astro`) et F2-8 (nav d'en-tête déborde à 320 px, 359 px de scrollWidth). Serveur 4857 arrêté. Planches : `.shots-la-chine-namur-portfolio-revue2/passe2/`.
