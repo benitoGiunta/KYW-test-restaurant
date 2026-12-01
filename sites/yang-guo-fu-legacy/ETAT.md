@@ -1,4 +1,4 @@
-# ETAT · Yang Guo Fu legacy · phase 2 (construction-2) · 2026-12-01
+# ETAT · Yang Guo Fu legacy · phase 3 (QA) terminée · 2026-12-01
 
 ## Fait (phase 1 + phase 2)
 - Phase 1 : audit, deal/draw, comps, DESIGN.md, pages `/` et `/contact/`, photos WebP (voir DESIGN.md).
@@ -27,3 +27,6 @@
 ## Pièges
 - `.ticket` en position absolue passe derrière `[data-slot] > img` (z-index 1) : toujours un z-index explicite.
 - Astro dev affiche sa barre d'outils en bas des captures : bruit, pas un défaut du site.
+
+## Phase 3 (QA)
+- Meta canonical/og/twitter ajoutées, build et index OK, RAPPORT.md écrit. Reste : sloplint complet, finish review, entrée de journal, si promotion.
