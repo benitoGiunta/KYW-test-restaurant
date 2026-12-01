@@ -32,7 +32,7 @@ Preuves : `dist/` (01:30) postérieur à `src/` (01:22) et à REVISION-1 ; `QA-r
 
 **F3-3 · Zones vides ocre/nuit restantes.** `hist-2.png` (bas du bloc « noms cités », ~150 px d'ocre uni sous la liste), `resa-3.png` (haut du bloc « Menus de fêtes », ~100 px), `resa-5.png` (bandeau ocre vide avant le pied). Visibles en défilement réel (non seulement états de révélation). Correction : réduire les `padding-block` de ces sections.
 
-**F3-4 · Prix à deux valeurs « 11 € | 2 pièces 17 € » coupés en mobile** : non traité, non remesuré (aucun changement dans REVISION). Correction : une valeur par ligne.
+**F3-4 · Prix à deux valeurs « 1 pièce 11 € | 2 pièces 17 € » coupés en mobile** : non traité, non remesuré (aucun changement dans REVISION). Correction : une valeur par ligne.
 
 **F3-5 · Phrases d'ambiance sans fait** (« Deux services par jour, deux lumières dans la salle. », « Midi ou soir, la table est prête ») : non traité.
 
