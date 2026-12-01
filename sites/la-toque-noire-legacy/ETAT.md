@@ -29,3 +29,6 @@ Audit, deal Solstice 3/3, scaffold, comp c1, DESIGN.md, contenu (`site.ts`, `car
 
 ## Fait (phase 3)
 QA par captures ciblées (QA-build.md absent), 4 corrections (voir RAPPORT.md), build et `pnpm index` passés, sloplint 0 FAIL. Reste : log hallmark, finish review par sous-agent, REFLEX 59/77/78 non traités (voir RAPPORT.md).
+
+## Publication (test-3)
+- Build de contrôle OK, index régénéré, vérification locale (kyw-footer présent, liens dans l'index") le 2026-12-01. Variantes publiables : portfolio, awwwards, legacy. Mise en ligne Vercel non faite (faite par la session de correction via publier.sh).

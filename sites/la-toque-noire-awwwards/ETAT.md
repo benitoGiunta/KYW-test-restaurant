@@ -23,3 +23,6 @@
 ## Phase 3 (01/12/2026)
 - Fait : og.png, pied KYW (cible 44 px, contraste), rail carte sans doublon ; audit 0 FAIL ; build vert ; voir RAPPORT.md.
 - Reste : score jury par critique neuf, accessoire à retirer, publication par le superviseur.
+
+## Publication (test-3)
+- Build de contrôle OK, index régénéré, vérification locale (kyw-footer présent, liens dans l'index") le 2026-12-01. Variantes publiables : portfolio, awwwards, legacy. Mise en ligne Vercel non faite (faite par la session de correction via publier.sh).
