@@ -33,8 +33,8 @@ function render(lines: HTMLElement[], total: HTMLElement | null, compose: HTMLEl
   const f = ticket.fill;
   compose.style.setProperty('--fill', f.toFixed(4));
   lines.forEach((l, i) => l.classList.toggle('is-on', f >= (i + 0.5) / lines.length));
-  // Le total roule pendant le dernier quart (la sauce), jusqu'au vrai prix plancher.
-  if (total) total.textContent = prix(PRIX * gsap.utils.clamp(0, 1, (f - 0.75) / 0.25));
+  // Le total cumule dès la première étape cochée (« — » avant), jusqu'au vrai prix plancher.
+  if (total) total.textContent = f < 0.125 ? '—' : prix(PRIX * gsap.utils.clamp(0, 1, f / 0.9));
 }
 
 export const startTicket = () => onPage(({ intro }) => {
@@ -94,7 +94,7 @@ export const startTicket = () => onPage(({ intro }) => {
         },
       });
       steps.forEach((s, i) => {
-        tl.fromTo(s, { opacity: 0.28 }, { opacity: 1, duration: 0.25 }, i)
+        tl.fromTo(s.querySelector('h3'), { opacity: 0.5 }, { opacity: 1, duration: 0.25 }, i)
           .fromTo(pics[i], { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9 }, i);
       });
       return () => { ticket.fill = 1; render(lines, total, compose); };

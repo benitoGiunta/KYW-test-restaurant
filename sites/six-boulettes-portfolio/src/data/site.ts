@@ -110,7 +110,7 @@ export const site: Restaurant = {
   bols: [
     plat('Sun Bowl', 'Salade colorée et boulettes claires', '12,60'),
     plat('Italian Bowl', 'Pâtes, courgettes, boulettes en sauce tomate', '12,60'),
-    plat('Manneken Bowl', 'Pommes de terre, boulettes en sauce brune', '12,60', { badges: ['signature'] }),
+    plat('Manneken Bowl', 'Pommes de terre, boulettes en sauce brune', '12,60'),
     plat('VG Bowl', 'Boulettes végétariennes, haricots fins, riz', '13,60', { badges: ['végé'] }),
     plat('Couscous Bowl', 'Semoule, légumes, boulettes en sauce tomate', '15,60'),
     plat('Fish Bowl', 'Riz, boulettes de poisson en sauce orangée', '16,60'),
@@ -140,7 +140,7 @@ export const site: Restaurant = {
         plat('Agneau', 'Boulettes d’agneau', '15,60'),
         plat('Poisson', 'Boulettes de poisson, préparées par la maison', '16,60'),
         plat('Scampis', 'Boulettes de scampis, préparées par la maison', '16,60'),
-        plat('Marcassin', 'La suggestion du moment, nouveauté', '16,60', { badges: ['signature'] }),
+        plat('Marcassin', 'La suggestion du moment, nouveauté', '16,60'),
         plat('La Ciboulette', 'Le supplément', '3,20', { prix: `+${e('3,20')}` }),
       ],
     },
@@ -151,7 +151,7 @@ export const site: Restaurant = {
         inclus('Liégeoise', 'La sauce brune de la maison'),
         inclus('Vin blanc', 'Et crustacés'),
         inclus('AEKI', 'Soja et crème'),
-        inclus('Grand Veneur', 'La suggestion du moment, nouveauté', { badges: ['signature'] }),
+        inclus('Grand Veneur', 'La suggestion du moment, nouveauté'),
       ],
     },
     {
@@ -167,9 +167,9 @@ export const site: Restaurant = {
       categorie: '4. Le légume',
       plats: [
         inclus('Courgettes', 'Rôties'),
-        inclus('Carottes jaunes', 'Du moment'),
-        inclus('Haricots fins', 'Nature'),
-        inclus('Champignons blonds', 'Poêlés'),
+        inclus('Carottes jaunes', ''),
+        inclus('Haricots fins', ''),
+        inclus('Champignons blonds', ''),
       ],
     },
     {
