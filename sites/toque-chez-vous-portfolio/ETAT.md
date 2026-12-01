@@ -39,3 +39,8 @@
 ## Phase 3 (01/12/2026) : QA faite
 - 3 corrections (contraste pied, aria-label logo, phrase répétée menus), 8 pages à 0 violation axe, 0 erreur console, audit 0 FAIL. Détail : RAPPORT.md. Build final OK.
 - Reste : `gabarits/UTILISATION.md` par la session mère ; commit et `pnpm index` faits.
+
+## Passe 2 de relecture (01/12/2026) : voir REVUE-2.md
+- Fait : 7 corrections de REVISION-1 vérifiées (toutes confirmées) ; axe complet 22 cas, LCP/CLS mobile, texte du dist, bas de `main` sur 8 pages x 3 largeurs.
+- Reste : F1 DEVIS-1 (bloc « Où » de /devis/ rogné sous le pied, `devis.astro:30-37` + `base.css:110`) ; F3 listés dans REVUE-2.md.
+- Pièges : le test « right > fenêtre » ne voit pas un débordement vers le bas ; `.surphoto__photo` de /salle/ dépasse `main` mais est clippé (voulu).
