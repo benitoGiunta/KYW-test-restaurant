@@ -23,6 +23,9 @@ Darkroom : socle noir chaud, encre blanc fibre, rouge unique pour les contrôles
 ## Composants
 Carte : Switcher en tablist (premier panneau visible sans script, les autres masqués seulement quand le script a démarré), Rows : nom en colonnes 1 à 5, description 6 à 9, prix à droite en tabular (F6), filets 1 px, nom et prix visibles à 375 (F25). Une ligne sans prix lisible (tagliatelles pesto roquette) porte le slot `.fill` « prix à confirmer ». Horaires : Schedule en `<dl>` et `<time>`, dimanche en muted sans rayure, jour courant en étape de surface (phase 2), dits une fois. Pied : letter close, 200 à 400 px, adresse, téléphone, e-mail, réseaux, `data-credits`, puis KywFooter. Photos : `<figure data-slot data-alt data-placeholder>`, width et height, hero `fetchpriority="high"`, les autres lazy.
 
+## Phase 2 : interactions
+Nav slab, bouton Menu (Popover, `popovertarget`) sous 60rem : le panneau tombe sous la barre en 220 ms (`--ease-out`), se referme en 140 ms (`--ease-in`), se ferme au clic sur un lien et au passage au bureau ; libellé Menu/Fermer. Jour courant (`Europe/Brussels`) : fond `paper-2`, filet rouge en `box-shadow` inset, mention « (aujourd’hui) ». Caractère de motion : still (Darkroom) ; un seul reveal, la photographie qui se lève de 8 px. Colonnes : deux gouttières seulement (64 et 32 px, F15).
+
 ## Sur-utilisation
 - [x] 1. Audit sloplint --before et AUDIT.md · preuve : `.hallmark/before.txt`
 - [x] 2. Approche conservée, macrostructure et dérogations · preuve : § Approche
@@ -30,4 +33,21 @@ Carte : Switcher en tablist (premier panneau visible sans script, les autres mas
 - [x] 4. Comp avant build, deux comps · preuve : `comp.md`, `.hallmark/comps/c1.png`
 - [x] 5. Pages statiques et build · preuve : `dist/brasserie-entre-nous/legacy/index.html`, `404.html`
 - [x] 6. sloplint src --render sans FAIL sauf faux positif 34 sur Base.astro (overflow-x: clip porté par base.css) · preuve : `.logs/legacy-sloplint3.log`
-- [ ] 7. Nav (menu mobile), jour courant, reveal, formulaire, états : phase 2
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) : transitions listées sur `background-color`, `color`, `border-color`, `opacity`, `transform` · preuve : `grep "transition: all" src` vide, `page.css:23-35`
+- [x] 6. `:focus-visible` partout, instantané, 3:1 (26a, 15) : anneau 2 px `--color-focus` global, en retrait (`outline-offset: -2px`) sur les champs · preuve : `base.css:6`, `page.css:151`, parcours clavier Playwright (12 arrêts, outline solide)
+- [x] 7. Mouvement réduit sur chaque animation, contenu visible sans script (27, 62) : règle globale `base.css:25`, reveal à l'état final sous `prefers-reduced-motion`, panneaux de carte tous visibles sans script · preuve : `page.css:176`, mesure `opacity=1` JS coupé et mouvement réduit
+- [x] 17. Hero en `dvh` (6a) : `min-height: calc(100dvh - var(--nav-h))` au bureau, `38dvh` pour la photo au téléphone · preuve : `page.css:67-73`
+- [x] 19. Sticky non superposés (56) : seule la nav est sticky (`--z-sticky-nav`), `scroll-padding-top` = nav + 24 px · preuve : `page.css:3,41`, ancre `#horaires` à 88 px mesurée à 375
+- [x] 20. Radios-onglets gardés (53) : onglets `role="tablist"` (boutons, pas de radios), premier panneau visible sans script, flèches, Début et Fin · preuve : `Carte.astro`, test clavier
+- [x] 21. Vidéo de fond : sans objet, aucune vidéo (28a, 28b)
+- [x] 22. Reveal sous `.js` seulement (62) : un seul reveal, la photographie de la salle et celle du comptoir se lèvent une fois (8 px, `--dur-long`) · preuve : `page.css:173-176`, `Base.astro` (IntersectionObserver)
+- [x] 23. États d'input (39a) : bordure constante 1 px, anneau en retrait, erreur `--color-error` + message + `aria-invalid`, désactivé par opacité, curseur et attribut · preuve : `page.css:146-158`, capture `.hallmark/shots/p2-m-form-erreur.png`
+- [x] 24. Tooltip et auto-rotation (17, 18) : aucun tooltip, aucune rotation ; seul chargement : barre `scaleX` du bouton (`aria-busy`) · preuve : `page.css:33-35`
+- [x] 29. Aucun faux envoi (70) : `data-endpoint=""`, `novalidate`, message « Rien n'a été envoyé : ce formulaire n'est pas encore relié. Réservez par téléphone au … » ; chemins chargement, succès et échec codés pour le jour où l'endpoint existe · preuve : `Reservation.astro`, test `status2`
+- [x] 30. SVG décoratifs : aucun `<svg>` ni `<canvas>` sur la page (33)
+- [x] 48. Hover : un signal par contrôle, jamais sur un non-interactif (lignes de carte, horaires inertes), aucun rebond, aucun toast (11, 12, 16) · preuve : `page.css:31-34,46,50,86,152`
+- [x] 49. `:active`, `:disabled`, contrôles de 44 à 52 px (26b, 39b) : boutons 48 px, nav 44 px, onglets 48 px, champs 48 px, liens en 44 px au pointeur grossier · preuve : `page.css:27-30,179`, mesure des boutons de nav à 375 (44 px)
+- [x] 56. Un primaire rempli (F4) : « Réserver au … » dans le hero, « Envoyer le message » plus bas ; « Réserver » de la nav est un contour (jamais deux remplis côte à côte)
+- [x] 58. Une recette de conteneur (filets 1 px, rayon 0), aucun scroll chorégraphié (F8) : mouvement still · preuve : `page.css:1-7`
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) : `base.css:5,7`, rail des onglets en `scrollbar-color` thémé
+- [x] 72. Responsive : deux breakpoints `60rem` et `40rem`, `(hover: hover)`, `(pointer: coarse)`, `dvh`, gouttière 16 px au téléphone avec `env(safe-area-inset-*)` (`base.css` `.container`), rail d'onglets défilant, aucune table · preuve : `scrollWidth` 375, 768 et 1440 = largeur de fenêtre

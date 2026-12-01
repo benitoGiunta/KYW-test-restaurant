@@ -1,5 +1,11 @@
 ---
 import { site } from '../data/site';
+const champs = [
+  { id: 'nom', label: 'Votre nom', name: 'nom', type: 'text', ac: 'name', ph: 'Prénom et nom', req: true },
+  { id: 'mail', label: 'Votre adresse e-mail', name: 'email', type: 'email', ac: 'email', im: 'email', ph: 'nom@exemple.be', req: true },
+  { id: 'tel', label: 'Votre numéro de téléphone (facultatif)', name: 'tel', type: 'tel', ac: 'tel', im: 'tel', ph: '0470 12 34 56' },
+  { id: 'objet', label: 'Objet (facultatif)', name: 'objet', type: 'text', ac: 'off', ph: 'Réservation, groupe, événement' },
+];
 ---
 <section class="reservation" id="contact" aria-labelledby="h-resa">
   <div class="container resa__grid">
@@ -9,13 +15,61 @@ import { site } from '../data/site';
       <p>Par téléphone, ou par écrit :</p>
       <p><a class="link" href={`mailto:${site.email}`}>{site.email}</a></p>
     </div>
-    <form class="form" data-endpoint="" method="post" action="#contact">
-      <div class="field"><label for="f-nom">Votre nom</label><input id="f-nom" name="nom" autocomplete="name" required /></div>
-      <div class="field"><label for="f-mail">Votre adresse e-mail</label><input id="f-mail" name="email" type="email" autocomplete="email" required /></div>
-      <div class="field"><label for="f-tel">Votre numéro de téléphone</label><input id="f-tel" name="tel" type="tel" autocomplete="tel" /></div>
-      <div class="field"><label for="f-objet">Objet</label><input id="f-objet" name="objet" /></div>
-      <div class="field field--wide"><label for="f-msg">Votre message</label><textarea id="f-msg" name="message" rows="4" maxlength="500" required></textarea></div>
-      <button class="btn btn--solid" type="submit">Envoyer</button>
+    <form class="form" data-endpoint="" data-tel={site.tel} method="get" action="#contact" novalidate aria-labelledby="h-resa">
+      {champs.map((c) => (
+        <div class="field">
+          <label for={`f-${c.id}`}>{c.label}</label>
+          <input id={`f-${c.id}`} name={c.name} type={c.type} autocomplete={c.ac} inputmode={c.im} placeholder={c.ph} required={c.req} aria-describedby={`f-${c.id}-aide`} autocapitalize={c.type === 'text' ? 'sentences' : 'off'} />
+          <p class="help" id={`f-${c.id}-aide`}></p>
+        </div>
+      ))}
+      <div class="field field--wide">
+        <label for="f-msg">Votre message</label>
+        <textarea id="f-msg" name="message" rows="4" maxlength="500" placeholder="Date, heure et nombre de couverts" required aria-describedby="f-msg-aide"></textarea>
+        <p class="help" id="f-msg-aide"></p>
+      </div>
+      <button class="btn btn--solid" type="submit">Envoyer le message</button>
+      <p class="status" id="f-statut" role="status" aria-live="polite"><noscript>Ce formulaire n’est pas encore relié : réservez par téléphone au {site.tel}.</noscript></p>
     </form>
   </div>
 </section>
+<script is:inline>
+  (function () {
+    var form = document.querySelector('form[data-endpoint]');
+    if (!form) return;
+    var status = form.querySelector('.status'), btn = form.querySelector('button[type="submit"]');
+    var fields = [].slice.call(form.querySelectorAll('input, textarea'));
+    var MSG = {
+      nom: { valueMissing: 'Indiquez votre nom.' },
+      email: { valueMissing: 'Indiquez votre adresse e-mail.', typeMismatch: 'Cette adresse semble incomplète. Écrivez-la sous la forme nom@exemple.be.' },
+      tel: { format: 'Écrivez le numéro avec des chiffres, par exemple 0470 12 34 56.' },
+      message: { valueMissing: 'Écrivez votre message.' }
+    };
+    function problem(f) {
+      var v = f.validity, m = MSG[f.name] || {};
+      if (f.name === 'tel' && f.value.trim() && !/^[0-9+\s().\/-]{6,20}$/.test(f.value.trim())) return m.format;
+      if (v.valueMissing) return m.valueMissing; if (v.typeMismatch) return m.typeMismatch; return '';
+    }
+    function check(f) {
+      var msg = problem(f), help = document.getElementById(f.getAttribute('aria-describedby'));
+      if (msg) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid');
+      help.textContent = msg; return !msg;
+    }
+    function say(text, state) { status.textContent = text; status.setAttribute('data-state', state || ''); }
+    fields.forEach(function (f) {
+      f.addEventListener('blur', function () { f.dataset.touched = '1'; check(f); });
+      f.addEventListener('input', function () { if (f.dataset.touched) check(f); });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bad = fields.filter(function (f) { f.dataset.touched = '1'; return !check(f); });
+      if (bad.length) { say('Corrigez ' + (bad.length > 1 ? 'les ' + bad.length + ' champs signalés' : 'le champ signalé') + ' avant d’envoyer.', 'error'); bad[0].focus(); return; }
+      if (!form.dataset.endpoint) { say('Rien n’a été envoyé : ce formulaire n’est pas encore relié. Réservez par téléphone au ' + form.dataset.tel + '.', 'info'); return; }
+      btn.disabled = true; btn.setAttribute('aria-busy', 'true'); say('Envoi en cours…', '');
+      fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); say('Votre message a bien été envoyé.', 'ok'); form.reset(); fields.forEach(function (f) { delete f.dataset.touched; f.removeAttribute('aria-invalid'); document.getElementById(f.getAttribute('aria-describedby')).textContent = ''; }); })
+        .catch(function () { say('L’envoi n’a pas abouti. Réessayez dans un instant ou appelez le ' + form.dataset.tel + '.', 'error'); })
+        .then(function () { btn.disabled = false; btn.removeAttribute('aria-busy'); });
+    });
+  })();
+</script>

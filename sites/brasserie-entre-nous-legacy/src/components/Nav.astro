@@ -5,13 +5,24 @@ import { u } from '../lib/url';
 <header class="nav">
   <div class="container nav__in">
     <a class="nav__brand" href={u()} aria-label="Brasserie Entre Nous, accueil">Brasserie Entre Nous</a>
-    <nav class="nav__links" aria-label="Principal">
+    <button class="nav__toggle" type="button" popovertarget="menu" aria-controls="menu"><span class="nav__toggle-label">Menu</span></button>
+    <nav class="nav__links" id="menu" popover="auto" aria-label="Principal">
       <a href={u('#carte')}>Carte</a>
       <a href={u('#horaires')}>Horaires</a>
       <a href={u('#acces')}>Accès</a>
       <a href={u('#services')}>Services</a>
       <a href={u('#contact')}>Contact</a>
     </nav>
-    <a class="btn btn--solid nav__cta" href={site.telHref}>Réserver</a>
+    <a class="btn btn--ghost nav__cta" href={site.telHref}>Réserver</a>
   </div>
 </header>
+<script is:inline>
+  (function () {
+    var m = document.getElementById('menu'), b = document.querySelector('.nav__toggle');
+    if (!m || !b || typeof m.hidePopover !== 'function') { if (b) b.hidden = true; return; }
+    var label = b.querySelector('.nav__toggle-label');
+    m.addEventListener('toggle', function (e) { label.textContent = e.newState === 'open' ? 'Fermer' : 'Menu'; });
+    m.addEventListener('click', function (e) { if (e.target.closest('a')) m.hidePopover(); });
+    window.matchMedia('(min-width: 60.0625rem)').addEventListener('change', function (e) { if (e.matches && m.matches(':popover-open')) m.hidePopover(); });
+  })();
+</script>
