@@ -9,8 +9,17 @@ import Horaires from '../components/Horaires.astro';
 import Services from '../components/Services.astro';
 import Reservation from '../components/Reservation.astro';
 import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+const jours = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: site.nom, telephone: site.tel.replace(/\s/g, ''), email: site.email,
+  address: { '@type': 'PostalAddress', streetAddress: site.adresse.rue, postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  servesCuisine: ['Brasserie', 'Viandes grillées'], sameAs: [site.facebook, site.instagram],
+  openingHoursSpecification: site.horaires.map((d, i) => d.h && ({ '@type': 'OpeningHoursSpecification', dayOfWeek: jours[i], opens: d.h[0], closes: d.h[1] })).filter(Boolean),
+};
 ---
 <Base title="Brasserie Entre Nous, brasserie à Namur : carte, horaires, réservation" description="Brasserie à Namur, rue des Carmes : viandes grillées, tartares, scampis et pâtes. Carte, horaires et réservation par téléphone.">
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <Nav />
   <main id="contenu">
     <Hero />
