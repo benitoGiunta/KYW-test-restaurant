@@ -101,7 +101,7 @@ export const site: Restaurant = {
       note: 'Menus hors remise à emporter.',
       plats: [
         { nom: 'Menu', description: 'Potage, entrée et plat au choix.', prix: "26,50 €", placeholder: false },
-        { nom: 'Menu pour deux, par personne', description: 'Minimum 2 couverts : potage, hors-d’œuvre cinq spécialités, plateau composé.', prix: "31,00 €", placeholder: false },
+        { nom: 'Menu, dès 2 couverts, par personne', description: 'Potage, hors-d’œuvre cinq spécialités, plateau composé.', prix: "31,00 €", placeholder: false },
       ],
     },
     {
@@ -295,12 +295,12 @@ export const site: Restaurant = {
   ],
   menus: [
     { nom: 'Le menu', prix: "26,50 €", quand: 'Par personne', description: "Potage (n° 1 à 5) et entrée (n° 12 à 15) au choix ; plat au choix : beignets de poulet ou de porc sauce aigre-douce, poulet sauté aux légumes, bœuf sauté aux légumes, riz sauté au poulet ou au bœuf, nouilles sautées au poulet ou au bœuf, ou plat végétarien.", placeholder: false },
-    { nom: 'Le menu pour deux', prix: "31,00 €", quand: 'Par personne, minimum 2 couverts', description: "Potage (n° 1 à 5) ; hors-d’œuvre cinq spécialités accompagné de salade de soja ; plateau composé : bœuf sauté aux poivrons et aux épices de saté, canard laqué aux champignons et bambou, scampis sautés aux légumes, beignets de poulet sauce aigre-douce.", placeholder: false },
+    { nom: 'Le menu, dès 2 couverts', prix: "31,00 €", quand: 'Par personne, dès 2 couverts', description: "Potage (n° 1 à 5) ; hors-d’œuvre cinq spécialités accompagné de salade de soja ; plateau composé : bœuf sauté aux poivrons et aux épices de saté, canard laqué aux champignons et bambou, scampis sautés aux légumes, beignets de poulet sauce aigre-douce.", placeholder: false },
   ],
   histoire: [
     'La Chine est une entreprise familiale, gérée depuis plusieurs générations par la famille Chen.',
     'Le restaurant de Namur a ouvert en 2000, après le succès de La Chine à Jemappes, fondé dans les années 80.',
-    'Aujourd’hui, la famille Chen vous accueille comme toujours Chaussée de Louvain, midi et soir, en salle comme à emporter.',
+    'Aujourd’hui, la famille Chen vous accueille comme toujours, Chaussée de Louvain, midi et soir, en salle comme à emporter.',
     'La carte réunit les classiques de la cuisine chinoise traditionnelle et des plats « spécial Sichuan », du canard laqué aux dim sum cuits à la vapeur, sans oublier les cuisses de grenouilles à l’ail, spécialité maison.',
   ],
   equipe: [{ nom: 'La famille Chen', role: 'Propriétaires et accueil', rolePlaceholder: false, placeholder: false }],
@@ -333,7 +333,9 @@ export const creneauService = (h: Horaire, s: Service) => h.creneaux.find((c) =>
 export const servicesTexte = () => {
   const midi = site.horaires.filter((h) => creneauService(h, 'midi')).map((h) => h.jour);
   const soir = site.horaires.filter((h) => creneauService(h, 'soir')).map((h) => h.jour);
-  return `Le soir du ${soir[0]} au ${soir[soir.length - 1]}, le midi ${midi.join(' et ')}`;
+  const fermes = site.horaires.filter((h) => !h.creneaux.length).map((h) => h.jour);
+  if (midi.length === soir.length && fermes.length) return `Midi et soir, fermé le ${fermes.join(' et le ')}`;
+  return `Le soir ${soir.join(', ')} ; le midi ${midi.join(', ')}`;
 };
 /** Ancre d'une catégorie de carte. */
 export const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

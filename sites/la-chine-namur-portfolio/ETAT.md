@@ -26,3 +26,5 @@
 
 ## Phase 3 (QA) : fait
 - QA ciblée 8 pages x 2 largeurs, audit 0 FAIL. Corrigés : alignement en-têtes horaires, h3 -> h2 des rubriques. Build OK, RAPPORT.md écrit. Reste : `pnpm index` et publication par la session mère ; CSS mort optionnel.
+
+## Révision 1 (02:15) : F1-1..3 et F2-1..6 corrigés, voir REVISION-1.md. Reste : captures /salle/ et accueil, axe, passe 2.

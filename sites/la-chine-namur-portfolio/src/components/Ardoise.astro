@@ -1,15 +1,21 @@
 ---
 // L'ardoise : index des rubriques (sticky), puis toutes les catégories de la carte, une seule carte midi et soir.
 import { site, slug } from '../data/site';
+import { u } from '../lib/url';
 import Lignes from './Lignes.astro';
+interface Props { categories?: string[] }
+const { categories } = Astro.props;
+const cartes = categories ? site.carte.filter((c) => categories.includes(c.categorie)) : site.carte;
 ---
 <nav class="rubriques" aria-label="Rubriques de la carte">
   <ul>
-    {site.carte.map((c) => <li><a href={`#${slug(c.categorie)}`}>{c.categorie}</a></li>)}
+    {cartes.map((c) => <li><a href={`#${slug(c.categorie)}`}>{c.categorie}</a></li>)}
+    {categories && <li><a href={u('/carte/')}>Toute la carte →</a></li>}
   </ul>
   <span class="rubriques__trait" aria-hidden="true"></span>
 </nav>
 <div class="panneau">
-  {site.carte.map((c) => <Lignes cat={c} />)}
+  {cartes.map((c) => <Lignes cat={c} />)}
 </div>
+{categories && <p class="cat__note"><a class="ardoise__lien" href={u('/carte/')}>Toute la carte, {site.nbPlats} plats <span aria-hidden="true">→</span></a></p>}
 <div class="apercu" data-apercu aria-hidden="true"><img alt="" width="560" height="700" /></div>

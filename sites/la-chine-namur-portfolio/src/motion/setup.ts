@@ -144,7 +144,12 @@ function motsGeants() {
   mots.forEach((m, k) => {
     // Dérive bornée vers l'intérieur du .wrap : mot 1 (aligné à gauche) 0 → +60, mot 2 (à droite) 0 → −50,
     // mot 3 (retrait 0,5em) +35 → 0. Aucun mot ne passe au-delà de son bord d'alignement.
-    const [de, a] = ([[0, 60], [0, -50], [35, 0]] as const)[k % 3];
+    const [de0, a0] = ([[0, 60], [0, -50], [35, 0]] as const)[k % 3];
+    // Marge réelle : largeur de la boîte moins largeur du texte, pour ne jamais rogner à 360-412 px.
+    const r = document.createRange(); r.selectNodeContents(m);
+    const marge = Math.max(0, m.clientWidth - r.getBoundingClientRect().width - (k % 3 === 2 ? 0 : 0));
+    const f = Math.min(1, marge / Math.max(Math.abs(de0), Math.abs(a0)));
+    const de = de0 * f, a = a0 * f;
     gsap.fromTo(m, { x: de }, { x: a, ease: 'none', scrollTrigger: { trigger: m.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 }
