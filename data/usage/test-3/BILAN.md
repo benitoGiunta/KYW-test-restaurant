@@ -124,3 +124,18 @@ Coûts = `usage.cost_usd` de `get_session`. Une ligne de développement addition
 - **Contrôle en ligne** des 6 sites : HTTP 200, footer, `noindex`, mention, 0 « à confirmer ».
 - **Hebdomadaire** : 0,48 → 0,54, soit environ 0,03 par restaurant ce jour-là (≈ 7 $ par point, contre 9,8 $ la veille).
 - **Total publié** : 25 restaurants sur 30. Restent pho-bo, yang-guo-fu, la-toque-noire, o-poke, brasserie-entre-nous.
+
+## Suite du 01/12 soir : restaurants 26 à 30 (plafond du porteur 0,70, relevé à 0,75 à 22:08)
+- 20:33 : hebdo 0,59, et non 0,54 (le compte a servi ailleurs entre-temps). pho-bo, yang-guo-fu et la-toque-noire lancés ; o-poke lancé puis annulé aussitôt (0,75 $) pour rester sous 0,70.
+- Publiés par leur correction :
+
+| Restaurant | Développement | Correction | Publication | À noter |
+| --- | --- | --- | --- | --- |
+| pho-bo | 20,19 $ | 0,55 $ | 010100e0 | Rebase manuel par l'orchestrateur après l'abandon de l'agent de publication. Vérifié sans dégât. |
+| la-toque-noire | 20,05 $ | 0,53 $ | (publié) | Horaires du midi seulement dans les annuaires ; données d'exemple de la legacy à vérifier. |
+| yang-guo-fu | ≈ 17,9 $ (relevé partiel) | 0,54 $ | 20839ef4 | Écart de téléphone et horaires du dimanche non vérifiés par la correction. |
+
+- Hebdo : 0,59 → 0,66 pour les 3, soit ≈ 0,023 par restaurant.
+- Contrôle en ligne à 22:33 : 9 sites en HTTP 200, footer, `noindex`, mention, 0 « à confirmer ».
+- Vercel : 3 publications rapprochées. Les corrections n'ont rien pu purger, car le nouveau déploiement n'était pas encore READY. La session mère a purgé à 22:33 : 3 anciens supprimés, 1 seul déploiement conservé.
+- 22:08 : plafond relevé à 0,75. o-poke et brasserie-entre-nous lancés (hebdo 0,66).
