@@ -57,3 +57,9 @@ Papier `--color-paper` crème, encre `--color-ink` brun-noir, spot `--color-acce
 - **Nav** : barre de mât sticky 91/75 px ; sous 60rem les liens passent dans un menu `popover` natif (bouton « Menu », fond voilé, fermeture au clic sur un lien) ; `Commander` en contour dans la barre. Skip link et `main tabindex="-1"`.
 - **Mouvement (calme)** : à l'arrivée la trame de points fond (900 ms) puis le bol se pose (échelle 0,96 vers 1, 700 ms) ; un seul reveal (`data-reveal` : index, panneau phở, horaires) ; reduced-motion : tout statique.
 - **Signature** : la trame vermillon du puits ; le bol sort de la trame.
+
+## Phase 3 : sweep, QA, rapport
+- **Sweep** : `sloplint --render --kept` 0 FAIL, 0 REFLEX, 1 WAIVED (44c carte), WARN 28a et `kept` levés (voir RAPPORT.md § 3).
+- **QA** : index mobile (titre contre prix) corrigé ; bande de la carte étoffée d'une photo (gate 77) ; écarts de la carte à `--space-3xl` (gate 59) · preuve : mesures 375/390, capture 1440 de la bande.
+- **Finish review** : auto-notation `self` (pas d'outil sous-agent) : ship ; écart stamp/page : aucun.
+- [x] 1 à 72 : cases cochées en phases 1 et 2 (ci-dessus) ; points Floor/Reflex/Finish restants vérifiés par sloplint (0 FAIL, 0 REFLEX) et mesures navigateur ; images sans casse, noindex et pied KYW sur les 3 routes · preuve : RAPPORT.md § 3 et § 4
