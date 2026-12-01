@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Horaires from '../components/Horaires.astro';
+import Row from '../components/Row.astro';
+import carte from '../data/carte.json';
+import { site, fmt } from '../data/site';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const pho = carte[0].items;
+const depuis = (items: { prix: number; nom: string }[]) => Math.min(...items.filter((i) => !/Supplément/.test(i.nom)).map((i) => i.prix));
+---
+<Base title="Phở Bo, street food vietnamienne à emporter à Namur" current="accueil">
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="container">
+      <div>
+        <h1 id="h-hero">Phở, bobun et wok à emporter.</h1>
+        <p class="lead">Street food vietnamienne et thaïe, rue du Président à Namur.</p>
+        <div class="actions">
+          <a class="btn" href={site.commande} rel="noopener">Commander à emporter</a>
+          <a class="link" href={`${b}carte/`}>Voir la carte</a>
+        </div>
+      </div>
+      <figure>
+        <div class="well well--hero screen" data-slot="hero" data-alt="Bol de phở au bœuf, détouré, vu de dessus">
+          <img src={`${b}photos/pho.webp`} width="900" height="900" alt="Bol de phở au bœuf" fetchpriority="high" />
+        </div>
+        <figcaption class="cap">Le phở spécial au bœuf, à partir de {fmt(pho[0].prix)}.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section rule-top" aria-labelledby="h-rayons">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="h-rayons">La carte en huit rayons</h2>
+        <p class="lead">Quarante articles, de 3,00 € à 20,00 €. Une version végétarienne existe presque partout.</p>
+      </div>
+      <ul class="index">
+        {carte.map((c) => (
+          <li>
+            <a href={`${b}carte/#${c.id}`}>
+              {c.photo ? <img src={`${b}photos/${c.photo}.webp`} width="900" height="900" alt="" loading="lazy" /> : <span class="index__ph" aria-hidden="true"></span>}
+              <span><span class="index__name">{c.nom}</span><span class="index__meta">{c.items.length} {c.items.length > 1 ? 'articles' : 'article'}</span></span>
+              <span class="index__from">dès {fmt(depuis(c.items))}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-pho">
+    <div class="container panel">
+      <div>
+        <h2 id="h-pho">Le phở spécial, en petite ou en grande portion.</h2>
+        <p class="lead" style="margin-top: var(--space-lg)">Émincés de bœuf cru, bœuf mijoté et boulette de bœuf sur pâtes de riz, légumes aromatiques.</p>
+      </div>
+      <ul class="rows">{pho.map((i) => <Row item={i} big />)}</ul>
+    </div>
+  </section>
+
+  <section class="band screen screen--up" aria-labelledby="h-order">
+    <div class="container">
+      <div>
+        <h2 id="h-order">Commandez en ligne, retirez sur place.</h2>
+        <p>{site.note}</p>
+        <ul class="band__pay" aria-label="Moyens de paiement">{site.paiements.map((p) => <li>{p}</li>)}</ul>
+        <div class="actions">
+          <a class="btn btn--paper" href={site.commande} rel="noopener">Commander à emporter</a>
+          <a class="link" href={site.telHref}>{site.telephone}</a>
+        </div>
+      </div>
+      <figure>
+        <img src={`${b}photos/emporter.webp`} width="600" height="600" alt="Rice paper rolls et sauces dans une boîte à emporter" loading="lazy" data-slot-real="true" />
+        <figcaption class="cap">Rice paper rolls et sauces, dans leur boîte à emporter.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <Horaires />
+</Base>

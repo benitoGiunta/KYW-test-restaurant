@@ -1,1 +1,2 @@
 - 2026-12-01 · construction : font.mjs ne garde que latin/latin-ext, donc « ở » (vietnamien) manque ; télécharger le sous-ensemble vietnamien à la main depuis la CSS Google et le déclarer en unicode-range.
+- 2026-12-01 · variante legacy · `sloplint src --render` ne rend rien sans `--url` (file:// perd la base) : servir dist/ par serve.mjs --port et passer l'URL ; le format d'un waiver est `waive <gate> · <preuve> · <raison>` (trois champs), sinon il est ignoré.
