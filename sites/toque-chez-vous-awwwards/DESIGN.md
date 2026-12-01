@@ -58,6 +58,17 @@ Une famille de section au plus une fois par page (la carte utilise la paire deux
 Mobile 390 : colonnes à 4, titres re-réglés par les clamp, lignes d'index en pile, strip des formules en `overflow-x` + `scroll-snap`, trajet sans collant, nav masquée (accès par le bouton « Demander un devis » et le pied ; menu mobile à ajouter en phase 2).
 **Test de généricité** : « un modèle atterrirait-il ici ? » Oui à (1) hero photo plein cadre sombre : remplacé par hero typographique 8 col + portrait ; (2) cartes à prix en grille de 3 : remplacé par index à lignes ; (3) section « Notre histoire » : remplacée par parcours en index. Le fil rose et le « Le fil s'arrête ici » ne viennent pas d'un modèle.
 
+## Mouvement (phase 2, réalisé)
+- **Pilote** `src/motion/lisere.ts` : une variable, la ligne de lecture (scroll + 62 % de la fenêtre). Elle tend le fil (`clip-path` du `.lisere__fil`), place la pointe (`y` GSAP de `.lisere__pointe`) et allume les étapes `[data-etape]` qu'elle atteint (accueil : trajet ; réservation : étapes). Pointeur (ou vitesse au toucher) : la pointe se tend de ±14 px avant tout scroll. 404 : `data-lisere-max="0.4"`, le fil s'arrête à 40 % de la fenêtre (« Le fil s'arrête ici »).
+- **Repos** : les points de couture du liseré (motif 16 px, rose et rose pâle) courent vers le bas à vitesse constante (14 px/s) par `--flow` écrit sur `gsap.ticker`, ticker retiré hors de `main` ; à zéro en mouvement réduit (entrée `startIdle`, `src/motion/idle.ts`).
+- **Intro** : le titre monte par lignes (`data-split` + `data-intro`), le portrait se découvre (`data-reveal="clip"`, 0,15 s), le fil se tend du col à la ligne de lecture en 1,6 s (`ease.inOut`) : premier frame = veste, titre et trait rose.
+- **Transition** (`setup.ts`) : un fil rose de 4 px traverse l'écran de gauche à droite et tire le noir de la veste derrière lui (clip-path du panneau), 0,75 s à l'aller, 0,85 s au retour, même geste ; repli réduit de l'engine (fondu 0,2 s).
+- **Loader** : aucun (Concept Card), ni composant ni `role="status"`.
+- **Hovers** (3 traitements, verbe « tendre le fil ») : CTA = remplissage de gauche à droite ; liens = fil fin au repos, fil rose 2 px qui se tend au survol et au focus (nav : sans fil au repos) ; lignes d'index = décalage de 1 rem. Tous sous `@media (hover: hover)`, même état sur `:focus-visible`, `:active` sur boutons et liens. Le zoom d'image prévu en phase 1 est abandonné (images non cliquables : pas d'affordance trompeuse).
+- **Menu mobile** (< 900 px) : bouton « Menu » (`aria-expanded`, `aria-controls`), `<dialog>` modal plein écran (focus piégé, Échap natif, focus rendu au bouton, fermeture au clic sur un lien avant la navigation), entrée en `clip-path` par `@starting-style`, liseré rose en bord gauche du panneau. Sous 600 px, « Demander un devis » quitte l'en-tête (présent dans le panneau et le hero).
+- **En-tête** : fond opaque (un dégradé laissait lire le contenu dessous).
+- **Mouvement réduit** : ni Lenis, ni scrub, ni loader ; reveals visibles (CSS de l'engine) ; fil cousu sur toute la hauteur, sans pointe ni couture qui court ; menu sans transition.
+
 ## Sur-utilisation de la skill
 1. [x] Trois concepts, trois territoires, notés, ancre, test de l'échange : tableau ci-dessus.
 2. [x] Aucun exemple travaillé (ni cadre, ni solde, ni braise, ni mise en place, ni phrase unique) : concept C = liseré de la veste.
@@ -67,7 +78,7 @@ Mobile 390 : colonnes à 4, titres re-réglés par les clamp, lignes d'index en 
 6. [x] Palette 6 rôles, références réelles nommées : § Système.
 7. [x] Aucun des 8 défauts (crème/terracotta, acide sur noir, dégradé violet, verre, eyebrow, 01/02/03, polices réflexes) ; le rose sur noir est la marque du client, justifié.
 8. [x] Test de généricité : § Système.
-9. [ ] Détails 7 vers 8 : sélection en rose (`base.css` ::selection) et focus en accent (`:focus-visible`) faits ; favicon du liseré (`public/favicon.svg`) fait ; OG composée (`public/og.png`, provisoire : reprise en phase 3) ; pied composition finale fait ; 404 dans le concept faite.
+9. [ ] Détails 7 vers 8 : sélection en rose (`base.css` ::selection) et focus en accent (`:focus-visible`) faits ; favicon du liseré (`public/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` en phase 2) fait ; OG composée (`public/og.png`, provisoire : reprise en phase 3) ; pied composition finale fait ; 404 dans le concept faite.
 10. [x] Polices : Boska (3 fichiers) + Switzer (3 fichiers) = 6 fichiers dont 4 de moins de 20 Ko ; 2 préchargés (Boska 400, Switzer 400). Écart : 6 fichiers au lieu de 4 (italique et graisses), à réduire en phase 3 si le poids pèse.
 11. [x] Échelle fluide unique, grands sauts : tokens.css (méga 14,5 rem contre corps 1 rem).
 12. [x] Display réglé : `h1.display`, `h2` dans base.css.
@@ -77,3 +88,32 @@ Mobile 390 : colonnes à 4, titres re-réglés par les clamp, lignes d'index en 
 16. [x] Famille de section : voir note ci-dessus.
 17. [x] Hero en 3 s : nom du chef, offre (« Le chef vient chez vous »), CTA devis et téléphone au-dessus de la flottaison à 1440×900 (mesure : h1 y 270 à 577, CTA y 761 à 809).
 18. [x] Mobile 390 recomposé : `@media (max-width: 899px)` de base.css ; mesures 390×844 sans débordement horizontal.
+
+### Phase 2
+19. [x] Menu mobile accessible : `Base.astro:72` (bouton `aria-expanded`), `src/motion/menu.ts` ; mesure Playwright 390 : ouvert = `true`, 844 px de haut, focus dans le panneau après 9 Tab, Échap ferme, `aria-expanded` = false, focus rendu au bouton ; navigation par le panneau : dialog fermé.
+20. [x] Engine verbatim (sans GL), `astro.ts` ; `transition:persist` sur `#curtain` (`Base.astro:63`) ; pas de `#gl` ni `#cursor` (aucun GL, pas de follower) ; `transition:animate="none"` sur `<html>` (`Base.astro:32`).
+21. [x] Une horloge : `grep -rn "addEventListener('scroll'|requestAnimationFrame" src/motion` = 0 ; ticker dans `idle.ts:13`, `lisere.ts:59`.
+22. [x] Code de page dans `onPage()` avec nettoyage : `lisere.ts:33-62`, `menu.ts:5-30`.
+23. [x] Aucune CSS `transform` sur élément GSAP : `.lisere`, `.lisere__pointe`, `.curtain__panel`, `.curtain__fil` sans `transform` (base.css) ; le fil passe par `clip-path`.
+24. [x] Module pilote avec `startIdle` (`setup.ts:13`) et pointeur (`idle.y` dans `lisere.ts`).
+25. [x] Loader décidé : aucun (Concept Card) ; aucun `#loader` ni `role="status"` dans les pages.
+26. [x] Transition du concept 0,75 s / 0,85 s (`setup.ts`) ; mesure : navigation accueil vers carte, rideau `hidden` ensuite, titre « Les menus ».
+27. [x] Intro `data-intro` (h1, lede, CTA, portrait) sur chaque page ; capture `.shots/aw2-desk-hero.png` à 2,6 s : titre, portrait, fil tendu.
+28. [x] Épinglages : aucun pin GSAP ; `position: sticky` CSS seulement (trajet, titre de l'index des menus).
+29. [x] Repli statique dessiné : `html:not(.motion)` garde le fil entier (`.motion .lisere__fil` seul est clippé), pastilles d'étapes pleines sans JS (`.js` requis pour l'état creux) ; mesure réduite : `clip-path: inset(0)`, 0 bloc caché.
+30. [x] Aucune copie décorative de texte.
+31. [x] Une famille d'easing (`ease.out` reveals, `ease.inOut` fil et rideau ; CSS `--ease`), stagger des formules 80 ms (`data-delay={i * 0.08}`).
+32. [x] Un traitement par rôle, 3 au total (§ Mouvement).
+33. [x] Hover sous `(hover: hover)`, aussi sur `:focus-visible` (base.css, blocs `.btn`, `.link`, `.panneau__link`).
+34. [x] Liens texte soulignés au repos (`.link`, fil fin 1 px à 45 %).
+35. [ ] `hover.noHoverChange` : phase 3 (report.json). Pied KYW : `.kyw-footer__link:hover` souligné.
+36. [ ] Repos actif (couture qui court, ~2 400 px changés en 1,5 s à 1440, sous le seuil `settled` de 1 %) : `idleMotion` à confirmer en phase 3.
+37. [x] Curseur natif visible (pas de follower) ; rien ne dépend du hover au toucher.
+38. [x] Pas de blur animé, aucune `box-shadow` (pointe sans halo), pas de `will-change`.
+39. [x] Réduit : ni Lenis (engine), ni GL, ni scrub, ni loader ; mesure : 0 bloc caché dans le viewport sur 5 pages. Champs `reduced.*` en phase 3.
+40. [x] GL sans objet (Concept Card : non) ; engine sans lignes GL actives.
+41. [x] Sans objet (pas de GL).
+44. [ ] Skip link en premier (`Base.astro`), focus en accent : à prouver en phase 3.
+45. [ ] Contraste AA : phase 3 (en-tête : texte sombre sur rose au survol et au focus corrigé, `.top .btn--solid`).
+46. [x] Texte réel, aucun canvas.
+47. [x] Cibles : `.btn` 48 px, `.btn--sm` 44 px, « Menu »/« Fermer » 44 px, liens `.link` en `inline-block` avec padding vertical ; `smallTargets` à confirmer en phase 3.

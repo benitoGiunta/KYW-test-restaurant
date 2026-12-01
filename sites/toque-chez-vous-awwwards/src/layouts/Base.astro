@@ -39,6 +39,8 @@ const isCurrent = (h: string) => here.endsWith('/' + h.replace(/\/$/, ''));
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#121013" />
     <link rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${BASE}favicon-32.png`} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${BASE}apple-touch-icon.png`} />
     <link rel="sitemap" href={`${BASE}sitemap-index.xml`} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_BE" />
@@ -58,7 +60,7 @@ const isCurrent = (h: string) => here.endsWith('/' + h.replace(/\/$/, ''));
   </head>
   <body>
     <a class="skip-link" href="#main">Aller au contenu</a>
-    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__panel"></div></div>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__panel"></div><span class="curtain__fil"></span></div>
     <header class="top">
       <a class="top__brand" href={BASE} aria-label="Toque & Chez Vous, accueil">Toque <em>&amp;</em> Chez&nbsp;Vous</a>
       <nav class="top__nav" aria-label="Navigation principale">
@@ -66,10 +68,29 @@ const isCurrent = (h: string) => here.endsWith('/' + h.replace(/\/$/, ''));
           {nav.map((n) => <li><a class="link" href={BASE + n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
         </ul>
       </nav>
-      <a class="btn btn--sm" href={r.reservationUrl} target="_blank" rel="noopener"><span>Demander un devis</span></a>
+      <a class="btn btn--sm top__devis" href={r.reservationUrl} target="_blank" rel="noopener"><span>Demander un devis</span></a>
+      <button class="top__menu" type="button" aria-expanded="false" aria-controls="panneau" data-menu-open>Menu</button>
+      <dialog class="panneau" id="panneau" aria-label="Menu">
+        <div class="panneau__in">
+          <div class="panneau__bar">
+            <span class="top__brand">Toque <em>&amp;</em> Chez&nbsp;Vous</span>
+            <button class="top__menu" type="button" data-menu-close>Fermer</button>
+          </div>
+          <nav aria-label="Navigation mobile">
+            <ul>
+              <li><a class="panneau__link" href={BASE} aria-current={here === BASE.replace(/\/$/, '') ? 'page' : undefined}>Accueil</a></li>
+              {nav.map((n) => <li><a class="panneau__link" href={BASE + n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
+            </ul>
+          </nav>
+          <div class="panneau__cta">
+            <a class="btn btn--solid" href={r.reservationUrl} target="_blank" rel="noopener"><span>Demander un devis</span></a>
+            <a class="btn" href={`tel:${r.phone.replace(/\s/g, '')}`}><span>Appeler le {r.phoneDisplay}</span></a>
+          </div>
+        </div>
+      </dialog>
     </header>
     <main id="main" tabindex="-1">
-      <span class="lisere" data-lisere aria-hidden="true"></span>
+      <span class="lisere" data-lisere aria-hidden="true"><span class="lisere__fil"></span><span class="lisere__pointe"></span></span>
       <slot />
     </main>
     <footer class="foot" data-tone="light">

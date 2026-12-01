@@ -1,21 +1,25 @@
-# ETAT : toque-chez-vous awwwards, phase 1 (construction-1)
+# ETAT : toque-chez-vous awwwards
 
-## Fait
-- DESIGN.md : brief, 3 concepts notés, Concept Card (le liseré rose de la veste), système (palette, typo, grille, mouvement planifié, plan de composition, test de généricité), checklist.
-- Scaffold Astro 5 (ClientRouter), engine verbatim (sans GL), tokens.css et base.css propres au concept, polices Boska et Switzer.
-- Contenu : `src/data/site.ts` (+ `donnees.json` : menus et carte réels). Aucun fictif.
-- Pages : `/`, `/carte/`, `/histoire/`, `/reservation/`, 404 dessinée. Images via `astro:assets` (AVIF/WebP).
-- Build OK (`pnpm build:site sites/toque-chez-vous-awwwards`). Mesures Playwright 1440, 1280, 1024, 390 : pas de débordement, display à gauche ≥ gouttière.
+## Phase 1 (construction-1) : faite
+Brief, concepts, Concept Card (le liseré rose de la veste), système, scaffold Astro 5, engine sans GL, 5 pages, contenu réel, build vert. Détail dans DESIGN.md.
 
-## Reste (phases 2 et 3)
-- Phase 2 : signature (liseré scrubbé au scroll et pastilles des étapes), révélations `data-split`/`data-reveal` (attributs déjà posés), transition de page (rideau), états de repos (le liseré respire), hover des images, curseur facultatif, menu mobile (la nav est masquée sous 900 px).
-- Phase 3 : QA navigateur complète (captures, axe, LCP, clavier), OG composée avec Boska (`og.mjs`), réduction éventuelle du nombre de polices, RAPPORT.md, vérification que le liseré ne chevauche aucun contenu à 1024 px.
-- Pas de `.motion` testé : les révélations ne sont pas validées visuellement.
+## Phase 2 (construction-2) : faite le 01/12/2026
+- Pilote `src/motion/lisere.ts` (ligne de lecture : fil tendu, pointe, étapes allumées, 404 plafonnée à 40 %), repos `src/motion/idle.ts` (couture qui court), menu `src/motion/menu.ts` (dialog), transition « fil qui tire le noir » dans `src/motion/setup.ts`.
+- Reveals ajoutés : portraits (clip, intro), lignes d'index, formules (stagger 80 ms), étapes, menus, cartes, parcours, duo ; h1 et lede des pages intérieures en intro.
+- Hovers : 3 traitements sous `(hover: hover)` + `:focus-visible` + `:active` ; liens texte soulignés au repos ; pied KYW souligné au survol.
+- En-tête opaque, bouton « Menu » < 900 px, « Demander un devis » masqué < 600 px ; `btn--sm` 44 px.
+- `favicon-32.png` et `apple-touch-icon.png` (sharp depuis `favicon.svg`).
+- Build vert (`scripts/q.sh aw2-build pnpm build:site sites/toque-chez-vous-awwwards`).
+- Contrôle Playwright (desktop 1440, mobile 390, réduit) : 0 erreur console ni requête échouée, 0 débordement horizontal, 0 bloc caché dans le viewport après l'intro, menu conforme (ouverture, focus piégé, Échap, retour du focus, fermeture à la navigation), étapes allumées par la pointe, `--flow` qui avance au repos.
+
+## Reste (phase 3)
+- QA complète (agent captures puis shoot) : `idleMotion`, `settledMs`, `hover.noHoverChange` (lien `aria-current` de nav : soulignement plein, le survol l'épaissit à 3 px), `reduced.*`, `smallTargets`, axe, contraste, LCP (le portrait du hero est révélé en clip à 0,15 s : vérifier que le LCP reste bon).
+- OG composée avec Boska, RAPPORT.md, éventuelle réduction des polices (6 fichiers).
+- Vérifier le liseré à 1024 px (ne chevauche aucun contenu) et la pointe sur les sections claires.
 
 ## Décisions et pièges
-- JSON-LD `CateringService` (et non `Restaurant`) : le client est traiteur et chef à domicile ; pas d'horaires publiés.
-- Adresse Spontin (site client) affichée ; adresse BCE Namur à confirmer, absente.
-- « Tarif sur devis » partout sauf prix du site (fêtes 58, 72, 82 €, atelier 75 €, paniers dès 25 €). Aucun avis ni presse.
-- Les 8 premiers `menus` de donnees.json sont traités comme « menu assis » (Découverte A et B, Fusion/Prestige A à E, Menu Toque) ; les 4 suivants (fêtes, atelier, paniers, Toque Box) dans « Fêtes, ateliers et cadeaux » (`carte.astro`).
-- Le lien de location de matériel (matossurdemande.be) est dans `site.ts` sous le libellé neutre « Location de matériel » : non affiché.
-- Nav mobile absente (phase 2). OG.png provisoire (police système).
+- Pas de loader, pas de GL, pas de curseur suiveur (décisions écrites dans DESIGN.md).
+- Le fil est découpé par `clip-path` (pas de `scaleY`) : le motif de couture ne se déforme pas.
+- `.lisere` signale `scrollWidth > clientWidth` (la pointe de 11 px dépasse un conteneur de 3 px) : sans effet sur la page (absolu, `scrollWidth` du document = fenêtre).
+- Le dialog du menu est dans l'en-tête : `.top .btn` y forçait un texte clair sur rose ; corrigé par `.top .btn--solid`.
+- Données : inchangées depuis la phase 1 (voir décisions de la phase 1 dans DESIGN.md § Brief).
