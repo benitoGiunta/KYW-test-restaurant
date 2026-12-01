@@ -54,7 +54,7 @@ export const site: Restaurant = {
   slug: 'yang-guo-fu',
   nom: 'Yang Guo Fu',
   nomLignes: ['Yangguofu', 'Malatang'],
-  baseline: 'Malatang à composer soi-même, au poids : 3,49 € les 100 g. Rue Saint-Jacques, Namur.',
+  baseline: 'Malatang à composer soi-même, au poids : 3,49 € les 100 g. Rue Saint-Jacques, Namur.',
   description: 'Yangguofu Malatang à Namur : composez votre bol de malatang au poids (3,49 € les 100 g), choisissez un bouillon et une sauce. Du lundi au samedi.',
   url: 'https://yangguofubelgium.be',
   typeCuisine: 'Malatang, cuisine de rue sichuanaise',

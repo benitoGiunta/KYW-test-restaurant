@@ -132,9 +132,9 @@ function empile() {
   const prix = section.querySelector<HTMLElement>('[data-empile-prix]');
   if (prefersReducedMotion() || !couches.length) { items.forEach((i) => i.classList.add('is-on')); return; }
   const split = prix ? SplitText.create(prix, { type: 'chars' }) : null;
-  const tl = gsap.timeline({
-    scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
-      onUpdate: (st) => { const n = Math.floor(st.progress * (couches.length + 0.4)); items.forEach((it, i) => it.classList.toggle('is-on', i < n)); } },
+  const tl: gsap.core.Timeline = gsap.timeline({
+    scrollTrigger: { trigger: section.closest('.empile') || section, start: 'top top+=56', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
+      onUpdate: (st) => { const t = st.progress * tl.duration(); items.forEach((it, i) => it.classList.toggle('is-on', t >= i * 0.9 + 0.2)); } },
   });
   couches.forEach((c, i) => {
     tl.fromTo(c, { yPercent: -60, rotate: i % 2 ? 8 : -8, autoAlpha: 0, transformOrigin: '50% 50%' }, { yPercent: 0, rotate: 0, autoAlpha: 1, duration: 1, ease: ease.spring }, i * 0.9);
