@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Fiche from '../components/Fiche.astro';
+import { site, ancre } from '../data/site';
+import { u } from '../lib/url';
+const nPlats = site.carte.reduce((n, c) => n + c.plats.length, 0);
+---
+<Base title="La carte" description={`La carte de ${site.nom} à Namur : entrées, pâtes fraîches, viandes, côté mer, vins italiens, desserts, cafés et digestifs. ${nPlats} lignes avec leurs prix.`}>
+  <section class="wrap page-hero">
+    <p class="eyebrow">La carte</p>
+    <h1 data-split="words">Cuisine italienne</h1>
+    <p class="lead">Pâtes fraîches, tagliata, scampis et gambas, truffe sur plusieurs plats et une cave toute italienne. Les plats sont créés à la minute.</p>
+    <nav class="puces" aria-label="Rubriques de la carte">
+      {site.carte.map((c) => <a class="puce" href={`#${ancre(c.categorie)}`}>{c.categorie.replace(/^(Nos|Notre)\s+/i, '').replace(/^./, (x) => x.toUpperCase())}</a>)}
+    </nav>
+  </section>
+
+  <section class="section" style="padding-top: 0">
+    <div class="wrap">
+      {site.carte.map((c) => (
+        <div class="cat" id={ancre(c.categorie)}>
+          <div class="cat__head">
+            <h2 data-split="words">{c.categorie}</h2>
+            <span class="cat__num">{String(c.plats.length).padStart(2, '0')}</span>
+          </div>
+          <div class="cat__grid">
+            {c.plats.map((p, i) => (
+              <Fiche nom={p.nom} description={p.description} prix={p.prix} placeholder={p.placeholder} delai={(i % 2) * 0.08} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section s-four" data-theme-zone="four">
+    <div class="wrap">
+      <div class="cat__head" style="margin-bottom: calc(var(--u) * 4); border-color: var(--farine)">
+        <h2 data-split="words">À table, ou chez vous</h2>
+      </div>
+      <p class="lead" data-reveal="up">Réservation par téléphone au {site.telephone}. La carte se commande aussi en ligne, en livraison ou à emporter, sur {site.commande.outil}.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/reservation/')}>Réserver une table</a>
+        <a class="btn" href={u('/a-emporter/')}>Livraison et emporter</a>
+      </div>
+    </div>
+  </section>
+</Base>

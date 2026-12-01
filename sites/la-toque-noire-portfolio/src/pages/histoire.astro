@@ -1,0 +1,54 @@
+---
+// La maison : seules les phrases attestées par le dossier (eatbu.com, site Takeaway). Ni fondateur, ni équipe, ni date : inconnus.
+import Base from '../layouts/Base.astro';
+import { site, photoDe, credits } from '../data/site';
+import { u, asset } from '../lib/url';
+const galerie = ['/photos/raisins.webp', '/photos/cafe-rouge.webp', '/photos/framboises.webp'].map(photoDe);
+const auteurs = credits();
+---
+<Base title="La maison" description={`La maison ${site.nom} à ${site.adresse.commune} : cuisine italienne traditionnelle, respect des produits, plats créés à la minute, cave entièrement italienne.`}>
+  <section class="wrap page-hero">
+    <p class="eyebrow">La maison</p>
+    <h1 data-split="words">L’amour du produit</h1>
+    <p class="lead">{site.baseline}</p>
+  </section>
+
+  <section class="section" style="padding-top: 0">
+    <div class="wrap g12">
+      <div class="prose" style="grid-column: 1 / 8">
+        {site.histoire.map((par) => <p>{par}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section s-four" data-theme-zone="four">
+    <div class="wrap">
+      <div class="cat__head" style="margin-bottom: calc(var(--u) * 4); border-color: var(--farine)">
+        <h2 data-split="words">Ce qui compte ici</h2>
+        <span class="cat__num">{String(site.valeurs.length).padStart(2, '0')}</span>
+      </div>
+      <div class="g12">
+        <ul class="liste stack" style="grid-column: 1 / 6" data-reveal="up">
+          {site.valeurs.map((v) => <li>{v}</li>)}
+        </ul>
+        <div class="g12" style="grid-column: 6 / 13; row-gap: var(--gutter)">
+          {galerie.map((g, i) => (
+            <figure data-reveal="clip" data-delay={String(i * 0.1)} style={`grid-column: ${i === 0 ? '1 / 8' : i === 1 ? '8 / 13' : '3 / 11'}; margin: 0`}>
+              <img src={asset(g.src)} alt={g.alt} width={g.largeur} height={g.hauteur} loading="lazy" decoding="async" style="width: 100%; height: auto; display: block" data-parallax={String(0.06 + i * 0.05)} />
+              <figcaption class="muted">Photo d’illustration<span class="illu">à remplacer</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+      <p class="muted" style="margin-top: calc(var(--u) * 3)">Photos libres de droits (Unsplash) : {auteurs.map((a) => a.auteur).join(', ')}. Aucune photo du restaurant n’était disponible.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/reservation/')}>Réserver une table</a>
+        <a class="btn" href={u('/carte/')}>La carte</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  @media (max-width: 767px) { .prose, .liste, .g12 .g12 { grid-column: 1 / 13 !important; } }
+</style>

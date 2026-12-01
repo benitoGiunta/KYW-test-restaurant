@@ -1,0 +1,38 @@
+---
+// Catalogue des pâtes : les onze pâtes de la carte réelle, regroupées par forme (le regroupement est éditorial, les prix et descriptions viennent de la carte).
+import Base from '../layouts/Base.astro';
+import Fiche from '../components/Fiche.astro';
+import { site, platDe } from '../data/site';
+import { u } from '../lib/url';
+const p = site.pates;
+let n = 0;
+---
+<Base title={p.titre} description={`Les pâtes fraîches de ${site.nom} à Namur : ${p.groupes.map((g) => g.categorie.toLowerCase()).join(', ')}. Prix et compositions de la carte.`}>
+  <section class="wrap page-hero">
+    <p class="eyebrow">Catalogue</p>
+    <h1 data-split="words">{p.titre}</h1>
+    <p class="lead">{p.intro}</p>
+  </section>
+
+  <section class="section" style="padding-top: 0">
+    <div class="wrap">
+      {p.groupes.map((g) => (
+        <div class="cat">
+          <div class="cat__head">
+            <h2 data-split="words">{g.categorie}</h2>
+            <span class="cat__num">{String(g.noms.length).padStart(2, '0')}</span>
+          </div>
+          <div class="cat__grid">
+            {g.noms.map((nom, i) => { n++; const pl = platDe(nom); return (
+              <Fiche nom={pl.nom} description={pl.description} prix={pl.prix} disque={String(n).padStart(2, '0')} delai={(i % 2) * 0.08} />
+            ); })}
+          </div>
+        </div>
+      ))}
+      <div class="actions">
+        <a class="btn" href={u('/carte/')}>La carte complète</a>
+        <a class="btn btn--primary" href={u('/reservation/')}>Réserver une table</a>
+      </div>
+    </div>
+  </section>
+</Base>
