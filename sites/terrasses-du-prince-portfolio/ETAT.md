@@ -1,4 +1,4 @@
-# ETAT : terrasses-du-prince-portfolio (phase 2 sur 3 faite, 30/11/2026)
+# ETAT : terrasses-du-prince-portfolio (phase 3 sur 3 faite (QA, terminé), 30/11/2026)
 
 ## Fait en phase 1
 - Gabarit ardoise adapté, DESIGN.md, contenu réel (`site.ts`, `carte.json`), 7 pages, 14 photos WebP, og.jpg, noindex / Maquette KYW / pied KYW.
@@ -23,3 +23,6 @@
 ## Pièges
 - Le dépôt est partagé avec les agents awwwards et legacy du même restaurant : à ma fin, un rebase / index fusionné (UU sur `data/suivi.html` et `dist/suivi/index.html`) et des `dist/terrasses-du-prince/portfolio/` partiellement indexés par un autre agent. Je n'ai touché ni à `suivi`, ni à `dist/index.html`.
 - Leçon proposée : `data/usage/test-3/lecons-proposees/terrasses-du-prince.md`.
+
+## Phase 3 (QA)
+- Meta description accueil raccourcie (158 car.), build OK, RAPPORT.md écrit. Rien d'autre à corriger. Reste : UTILISATION.md (session mère).

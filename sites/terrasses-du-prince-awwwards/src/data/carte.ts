@@ -65,21 +65,21 @@ export const carte: Categorie[] = [
   "note": "",
   "plats": [
    {
-    "nom": "Fondu au parmesan « maison »",
+    "nom": "Fondu au parmesan « maison »",
     "description": "confit de tomates, mesclun de jeunes pousses",
     "prixTexte": "1 pièce 11 € | 2 pièces 17 €",
     "prix": 1,
     "placeholder": false
    },
    {
-    "nom": "Croquette de crevettes « maison »",
+    "nom": "Croquette de crevettes « maison »",
     "description": "mesclun de jeunes pousses, persil frit",
     "prixTexte": "1 pièce 13 € | 2 pièces 22 €",
     "prix": 1,
     "placeholder": false
    },
    {
-    "nom": "Duo de croquettes « maison »",
+    "nom": "Duo de croquettes « maison »",
     "description": "confit de tomates, mesclun de jeunes pousses, persil frit",
     "prixTexte": "19 €",
     "prix": 19,
@@ -107,7 +107,7 @@ export const carte: Categorie[] = [
     "placeholder": false
    },
    {
-    "nom": "Foie gras de canard « maison »",
+    "nom": "Foie gras de canard « maison »",
     "description": "confit de figues, réduction de vin chaud, pomme Granny Smith",
     "prixTexte": "22 €",
     "prix": 22,
@@ -142,7 +142,7 @@ export const carte: Categorie[] = [
     "placeholder": false
    },
    {
-    "nom": "Burger de bœuf « En direct de mon élevage »",
+    "nom": "Burger de bœuf « En direct de mon élevage »",
     "description": "sauce maison, coleslaw à la moutarde à l’ancienne, frites fraîches",
     "prixTexte": "25 €",
     "prix": 25,
@@ -156,7 +156,7 @@ export const carte: Categorie[] = [
     "placeholder": false
    },
    {
-    "nom": "Boulets à la liégeoise « maison » à la Bertinchamps brune",
+    "nom": "Boulets à la liégeoise « maison » à la Bertinchamps brune",
     "description": "Herve et pèket, frites fraîches",
     "prixTexte": "24 €",
     "prix": 24,
@@ -230,7 +230,7 @@ export const carte: Categorie[] = [
  {
   "id": "viandes",
   "titre": "Viandes",
-  "note": "Sauces au choix : poivre noir, roquefort, béarnaise, archiduc, beurre maître d’hôtel.",
+  "note": "Sauces au choix : poivre noir, roquefort, béarnaise, archiduc, beurre maître d’hôtel.",
   "plats": [
    {
     "nom": "Entrecôte de bœuf Angus 300 g",
@@ -240,7 +240,7 @@ export const carte: Categorie[] = [
     "placeholder": false
    },
    {
-    "nom": "Filet pur de bœuf « En direct de mon élevage » 220 g",
+    "nom": "Filet pur de bœuf « En direct de mon élevage » 220 g",
     "description": "frites fraîches, légumes de saison, sauce au choix",
     "prixTexte": "42 €",
     "prix": 42,
@@ -520,7 +520,7 @@ export const fetes = [
  {
   "nom": "2 services plat · dessert",
   "prix": "37 €",
-  "description": "Retrait le 24 ou 31 décembre, 10h-15h ; millésime à confirmer (page du site actuel)"
+  "description": "Retrait le 24 ou 31 décembre, 10h-15h ; millésime à confirmer (page du site actuel)"
  },
  {
   "nom": "2 services entrée · plat",
@@ -540,7 +540,7 @@ export const fetes = [
  {
   "nom": "4 services 2 entrées · plat · dessert",
   "prix": "69 €",
-  "description": "Entrées : foie gras de canard au torchon, ravioles de homard, kadaïf au chèvre (végétarien) ; plats : saumon laqué au miel, tarte de polenta (végétarien), biche rôtie ; desserts : entremets façon Forêt-Noire, moelleux au chocolat blanc"
+  "description": "Entrées : foie gras de canard au torchon, ravioles de homard, kadaïf au chèvre (végétarien) ; plats : saumon laqué au miel, tarte de polenta (végétarien), biche rôtie ; desserts : entremets façon Forêt-Noire, moelleux au chocolat blanc"
  },
  {
   "nom": "Assortiment de 3 zakouskis (fêtes)",

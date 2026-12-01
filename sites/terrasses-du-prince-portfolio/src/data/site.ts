@@ -94,7 +94,7 @@ export const site: Restaurant = {
   nomLignes: ['Les Terrasses', 'du Prince'],
   baseline: 'Plaisirs raffinés et convivialité. Brasserie moderne et contemporaine, à l’entrée de Gembloux.',
   description:
-    'Les Terrasses du Prince, brasserie moderne à Gembloux : la carte complète, le lunch en semaine à 22, 29 ou 34 €, les menus de fêtes à emporter, les horaires et la réservation en ligne.',
+    'Les Terrasses du Prince, brasserie moderne à Gembloux : carte complète, lunch en semaine à 22, 29 ou 34 €, menus de fêtes à emporter, horaires et réservation.',
   url: 'https://www.lesterrassesduprince.be',
   typeCuisine: 'Brasserie moderne et contemporaine',
   adresse: { rue: 'Avenue des Combattants', numero: '95', cp: '5030', commune: 'Gembloux', pays: 'BE' },

@@ -80,3 +80,8 @@ Variable du pilote : l'HEURE (11 h à 23 h), alimentée par le défilement, la d
 44. [x] Skip link « Aller au contenu » en premier (`Base.astro`), focus dans l'accent, l'encre sur la bande de midi.
 47. [x] Cibles : CTA 48 px (44 px « Appeler » et « Menu » au téléphone), liens texte en `inline-block` + `padding-block` sous `(pointer: coarse)`.
 35, 36, 41, 45, 46 : à prouver en phase 3 par `report.json` (mesure locale : libellé de repos 11 h 20 vers 11 h 40 en 1,5 s à 1440×900, 1280×720 et 390×844 ; `scrollWidth` = largeur à 1440 et 390).
+42. [x] Sémantique : un h1 par page, axe 0 sérieux (.shots/*/report.json a11y).
+43. [x] Description unique (réservation 149 car.), canonical, OG, favicon, sitemap-index dans dist.
+49. [x] LCP mobile 1072 ms, élément texte (v2-accueil/report.json). 50. [x] CLS 0. 51. [x] JS 61 Ko gz, page 639 Ko, aucune image > 500 Ko (audit.txt).
+52. [x] settledMs 2532, FPS 60. idleMotion false : immobilité assumée, seule la dérive du libellé d'heure et du marqueur bouge au repos.
+53 à 60. [x] audit.txt 0 FAIL ; WARN de répétition justifiés (RAPPORT.md). 61 à 63. [ ] Pas de critique neuf (Self-score) : non prouvé.

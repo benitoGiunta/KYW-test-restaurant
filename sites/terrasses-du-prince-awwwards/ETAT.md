@@ -1,4 +1,4 @@
-# ETAT · terrasses-du-prince · awwwards · phase 2 (construction-2) terminée
+# ETAT · terrasses-du-prince · awwwards · phase 3 (QA) terminée, jury indépendant non fait
 
 ## Fait (phase 1)
 Concept « Deux services » (midi ambre, soir nuit, frise de la journée, verbe relayer), 5 pages, contenu réel, photos du client, favicon, OG. Voir DESIGN.md.
@@ -22,3 +22,8 @@ Concept « Deux services » (midi ambre, soir nuit, frise de la journée, verbe 
 - Pas de loader, pas de GL, pas de curseur suiveur (décisions écrites).
 - Le clip-path d'intro de la frise utilise des marges négatives (`inset(-3rem -4rem -1rem -4rem)`) : un `inset(0)` coupait le libellé d'heure placé au-dessus de la barre.
 - Dépôt en cours de fusion (fichiers `UU` d'autres sessions dans `data/suivi.html`, `dist/suivi/`) : ne commiter que les chemins du site.
+
+## Phase 3 (QA)
+- Fait : audit 0 FAIL, shoots 4 pages, 6 corrections (LCP accroche, cibles `.lien`, prix carte mobile, hover midi réservation, meta description, og.png 218 Ko). Détail : RAPPORT.md.
+- Reste : critique jury neuf (outil Agent absent), recapture histoire/404 après correction, vide du service du soir à l'accueil.
+- Pièges : `.qa-root` à recopier après chaque build ; `QA-build.md` n'existait pas.
