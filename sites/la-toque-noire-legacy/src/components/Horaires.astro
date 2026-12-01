@@ -4,11 +4,22 @@ import { site } from '../data/site';
 <div class="schedule">
   <dl>
     {site.horaires.map((j) => (
-      <div class={`sched-row${j.ferme ? ' is-closed' : ''}`} data-placeholder={j.midiAConfirmer ? 'true' : undefined}>
-        <dt>{j.jour}</dt>
+      <div data-jour={j.jour} class={`sched-row${j.ferme ? ' is-closed' : ''}`} data-placeholder={j.midiAConfirmer ? 'true' : undefined}>
+        <dt>{j.jour}<span class="sched-today" hidden> · aujourd’hui</span></dt>
         <dd>{j.ferme ? 'Fermé' : j.h.map((x, i) => <>{i > 0 && <span class="sep"> et </span>}<span class="num">{x}</span></>)}</dd>
       </div>
     ))}
   </dl>
   <p class="small">Horaires relevés sur des annuaires, midi à confirmer avec le restaurant.</p>
 </div>
+<script is:inline>
+(function () {
+  try {
+    var j = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date());
+    j = j.charAt(0).toUpperCase() + j.slice(1);
+    document.querySelectorAll('.sched-row').forEach(function (r) {
+      if (r.getAttribute('data-jour') === j) { r.setAttribute('data-today', 'true'); var t = r.querySelector('.sched-today'); if (t) t.hidden = false; }
+    });
+  } catch (e) {}
+})();
+</script>

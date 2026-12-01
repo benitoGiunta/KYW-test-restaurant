@@ -53,14 +53,19 @@ Solstice, dealt 3/3 (voir Picks). Le vermillon est le rouge de la toque tricolor
 - **Horaires** : Schedule en `<dl>`, jour fermé en `--color-muted` non barré, dits une fois (section Horaires et adresse, page Contact), midi marqué `data-placeholder` (annuaires, à confirmer).
 - **Pied** : mast (nom en `--text-display-s`, quatre colonnes : adresse et téléphone, réserver, le site, informations légales), `data-credits` des photos de remplacement, jamais « Tous droits réservés », puis KywFooter.
 - **Photo** : `<figure data-slot data-alt>`, `width`/`height`, lazy, `object-position`, légende = un fait ; deux seulement, sur six sections sous le hero, jamais voisines (Salle, puis Vins, Pour finir et Citation, puis le close).
-- **Boutons** : une paire, remplie vermillon en pilule et lien souligné d’encre ; huit états en phase 2 pour la nav et le reveal.
+- **Boutons** : une paire, remplie vermillon en pilule et lien souligné d’encre ; le « Réserver » de la nav est la variante outlined (`.btn-outline`, filet d’encre 2px, plein encre au survol) pour qu’il n’y ait jamais deux pleins côte à côte au premier écran. États : défaut, hover (`@media (hover: hover)`), `:focus-visible` instantané, `:active` (translateY 1px), `:disabled` ; `transition` listée (`background-color`, `transform`), aucun `all`.
+- **Nav** : edge-aligned, 72px ; sous 60rem les liens passent dans un `<nav popover>` (Popover API, light-dismiss et Échap natifs, fondu 220 ms), bouton Menu 44px (`popovertarget`, `aria-expanded` synchronisé, deux traits qui se croisent), fermeture au clic sur un lien ; sans Popover (`@supports not selector(:popover-open)`) les liens reviennent sur deux rangs. Skip link présent, `scroll-padding-top` 96px. Le nom écrit disparaît sous 380px (le logo porte « La Toque Noire », `aria-label` sur le lien).
+- **Comptoir (signature)** : le puits téléphone est un seul lien `tel:` ; l’ombre dure est un pseudo-élément fixe et la face se déplace de 5px au survol, 8px à l’appui (transform seul, la pièce « s’enfonce » sur son ombre). Mention « Appeler » en vermillon.
+- **Rail de la carte** : liens d’ancre non collants (Entrées, Pâtes, Viandes, Côté mer, Vins, Desserts et cafés) sous l’intro de la carte ; la rubrique ciblée (`:target`) est soulignée d’un filet d’or. Choisi à la place d’onglets : la carte reste lisible sans script et imprimable, rien n’est masqué.
+- **Horaires** : au chargement, un script de quelques lignes (fuseau Europe/Brussels) marque la ligne du jour (filet vermillon, « aujourd’hui ») ; sans script la liste reste complète et neutre.
+- **Formulaire de réservation** : aucun. La réservation de l’original est le numéro de téléphone (`tel:` conservé) ; un formulaire serait un faux envoi (70).
 
 ## Controls
 - Primary: vermillon plein · pilule · 48px
 - Secondary: texte d’encre sous un filet de 2px · 44px
 
 ## Motion
-- Character: still ; aucun reveal, rien de caché au repos ; phase 2 : états seulement.
+- Character: still ; aucun reveal, rien de caché au repos, aucune boucle ni animation d’entrée. Les seuls mouvements sont des réponses à un geste : appui du comptoir (transform), menu mobile (fondu), croix du bouton Menu. Reduced motion : durées ramenées à ~0 (`base.css`) et `transition: none` sur ces trois.
 
 ## Sur-utilisation
 - [x] 1. Couleurs et polices par tokens · preuve : sloplint src, 0 FAIL
@@ -68,7 +73,25 @@ Solstice, dealt 3/3 (voir Picks). Le vermillon est le rouge de la toque tricolor
 - [x] 3. noindex et mention KYW (KywFooter) · preuve : Base.astro, grep kyw-signature dans index, avis, contact, 404
 - [x] 4. Pas de tiret cadratin, apostrophes typographiques, insécables avant « € » · preuve : grep src, carte.json
 - [x] 5. Aucune donnée inventée ; midi marqué à confirmer ; avis mot pour mot · preuve : site.ts
-- [ ] 6. Rendu navigateur et sloplint --render · phase 3 (non fait ici, consigne de la phase 1)
+- [x] 6. Rendu navigateur et sloplint --render (stage hero) · preuve : 0 FAIL, 0 REFLEX, 1 WAIVED 44c (page.css:5), hero-review autonome (self) ; sloplint src clean
+- [x] 2. Pas de `transition: all` ni d’animation de géométrie (10a) · preuve : grep transition page.css, 0 `all`, uniquement transform, opacity, background-color
+- [x] 6b. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : base.css:14, page.css (.comptoir-face, .citation :focus-visible en or sur encre), Tab vérifié en navigateur
+- [x] 7. Fallback reduced motion sur chaque animation ; contenu visible sans script (27, 62) · preuve : base.css:26 + page.css fin de fichier ; aucun reveal, la liste d’horaires et la carte sont du HTML statique
+- [x] 17. Hero en `dvh`/`svh` (6a) · preuve : hero sans hauteur viewport (min-height 0) ; `.salle` 60dvh
+- [x] 19. Sticky non superposés (56) · preuve : un seul sticky (.nav, z 300), rail non collant, scroll-padding-top 96px
+- [x] 20. Radios-onglets gardés (53) · preuve : n/a, pas d’onglets (rail d’ancres)
+- [x] 21. Vidéo de fond (28a, 28b) · preuve : n/a, aucune vidéo
+- [x] 22. Reveal sous `.js` seulement (62) · preuve : n/a, aucun reveal (motion still)
+- [x] 23. États d’input (39a) · preuve : n/a, aucun champ
+- [x] 24. Tooltip et auto-rotation (17, 18) · preuve : n/a, aucun
+- [x] 29. Aucun faux envoi (70) · preuve : aucun formulaire ; réservation = `tel:` d’origine
+- [x] 30. SVG décoratifs `aria-hidden` (33) · preuve : Nav.astro (icône du bouton Menu), `.comptoir-appel` aria-hidden
+- [x] 48. Hover : un signal, conteneur, pas sur non-interactif, pas de rebond, pas de toast (11, 12, 16) · preuve : page.css bloc `@media (hover: hover)` ; lignes de carte sans hover
+- [x] 49. `:active`, `:disabled`, contrôles 44 à 52px (26b, 39b) · preuve : page.css .btn (48px), .nav-toggle 44px, pied et liens en `pointer: coarse` 44px
+- [x] 56. Un primaire rempli (F4) · preuve : nav en outlined, hero rempli
+- [x] 58. Une recette de conteneur ; un pattern de scroll (F8) · preuve : puits `.well` seul ; aucun scroll-pattern
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : base.css:6,10,11
+- [x] 72. Responsive (breakpoints rem, capacités, tables restackées, `dvh`, safe-area) · preuve : 60rem et 40rem, `hover: hover`, `pointer: coarse`, scrollWidth = clientWidth à 320, 375, 820, 1280 sur les 3 routes ; safe-area : viewport-fit=cover, gouttière 16px au téléphone
 
 ## Exports
 `tokens.css` dans ce projet.
