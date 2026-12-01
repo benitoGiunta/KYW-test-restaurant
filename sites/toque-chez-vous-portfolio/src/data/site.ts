@@ -22,7 +22,7 @@ export const site = {
   baseline: "Une expérience que l'on partage.",
   sousTitre: 'Chef privé à domicile · Traiteur premium',
   description:
-    "Toque & Chez Vous, chef privé à domicile et traiteur premium en province de Namur : dîners à domicile, entreprises, événements privés, cuisine locale et de saison.",
+    "Toque & Chez Vous, chef privé à domicile et traiteur premium : dîners à domicile, entreprises, événements privés, cuisine locale et de saison.",
   url: 'https://toquechezvous.com',
   typeCuisine: 'Cuisine locale et de saison, traiteur',
   // Adresse du site actuel (La Salle sur Demande, Spontin). La BCE indique Chaussée de Liège 966, 5101 Namur,
@@ -42,12 +42,12 @@ export const site = {
   manifeste: { avant: 'Le chef vient chez vous, cuisine devant vous, et vous restez ', italique: 'à table', apres: '.' },
   chef: {
     nom: 'Quentin Dupont',
-    role: 'Chef et fondateur',
+    role: 'Chef',
     histoire: [
       "Quentin Dupont est diplômé de l'École Hôtelière Provinciale de Namur depuis 2011, avec le prix de pâtisserie.",
-      "Il est passé par L'Atelier de Bossimé, Le Prieuré, L'Écrin Vert, le Cercle de Wallonie et Senza Nome avant de cuisiner chez vous sous son propre nom.",
+      "Il est passé par L'Atelier de Bossimé, Le Prieuré, L'Écrin Vert, le Cercle de Wallonie et Senza Nome avant de cuisiner chez vous.",
       "Sa cuisine tient en trois mots : qualité, provenance, fraîcheur. Il travaille avec des producteurs artisanaux et locaux, revisite les classiques et garde une place pour l'insolite et les saveurs d'ailleurs.",
-      "En juillet 2025, il a ouvert La Salle sur Demande à Spontin, pour recevoir jusqu'à quarante convives quand la maison ne suffit plus.",
+      "En juillet 2025, La Salle sur Demande ouvre à Spontin, jusqu'à 40 personnes.",
     ],
   },
   valeurs: ['Qualité, provenance et fraîcheur', 'Producteurs artisanaux et locaux', 'Revisiter les classiques', 'Produits locaux et de saison'],
@@ -92,11 +92,11 @@ export const site = {
     nom: 'La Salle sur Demande',
     capacite: "Jusqu'à 40 personnes",
     atouts: ['Écran', 'Wi-Fi', 'Salle modulable', 'Parking aisé'],
-    texte: "Ouverte en juillet 2025 à Spontin, la salle accueille vos repas, réunions et fêtes. Le chef y cuisine, à la demande, pour la tablée entière.",
+    texte: "Ouverte en juillet 2025 à Spontin, la salle accueille vos repas, réunions et fêtes. Le chef y cuisine à la demande.",
   },
   evenements: [
     { titre: 'Atelier Future Maman', quand: '8 déc', heure: '18:00', activite: 'salle', photo: '/photos/mise-en-bouche.webp', detail: 'Conférence, atelier cuisine et repas en quatre services. Deuxième session fin janvier, date à annoncer.', lieu: 'La Salle sur Demande, Spontin' },
-    { titre: 'After Work de Noël', quand: '7 au 17 déc', activite: 'salle', photo: '/photos/siphon.webp', detail: 'Bar et tapas à La Salle sur Demande, pendant dix jours avant Noël. Horaires sur le site de la salle.', lieu: 'La Salle sur Demande, Spontin' },
+    { titre: 'After Work de Noël', quand: '7 au 17 déc', activite: 'salle', photo: '/photos/siphon.webp', detail: 'Bar et tapas à La Salle sur Demande, du 7 au 17 décembre, avant Noël. Horaires sur le site de la salle.', lieu: 'La Salle sur Demande, Spontin' },
     { titre: 'Menu des fêtes', quand: '24, 25, 31 déc', activite: 'evenements', photo: '/photos/asperges.webp', detail: 'Le menu traiteur des fêtes : thon rouge, foie gras, raviole de homard, volaille farcie, bûche. À partir de 58 €.', lieu: 'Traiteur, chez vous' },
   ] as Evenement[],
   photos: [
