@@ -88,3 +88,6 @@ Couleur de marque : jaune d'or (#fcc24a environ, lu dans la capture et le CSS d'
 
 ## Exports
 `tokens.css` dans ce projet.
+
+## Révision 1
+- Hero : photo réelle du client en couleur (R1-F2-2) ; photos de banque d'images conservées en niveaux de gris. Le vendeur d'un bol de ramen doit montrer le bol.

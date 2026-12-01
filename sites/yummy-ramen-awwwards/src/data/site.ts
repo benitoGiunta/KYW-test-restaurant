@@ -62,8 +62,8 @@ export const avis = {
 /** Histoire : seul ce que le site du client affirme. */
 export const histoire = {
   paragraphes: [
-    'Yummy Ramen se présente comme un nouveau restaurant de ramen à Namur. Il occupe le 26 de la Rue de Bruxelles, à deux pas du centre.',
-    'La maison annonce des chefs expérimentés et des ingrédients de première qualité, les plus frais possible. Au comptoir comme à table, tout tourne autour du bol : bouillon tonkotsu, shoyu ou miso, jusqu’au curry épicé de la maison.',
+    'Yummy Ramen se présente comme un nouveau restaurant de ramen à Namur. Il occupe le 26 de la Rue de Bruxelles.',
+    'La maison annonce des chefs expérimentés et des ingrédients de première qualité, les plus frais possible. Tout tourne autour du bol : bouillon tonkotsu, shoyu ou miso, jusqu’au curry épicé de la maison.',
     'La carte laisse aussi une vraie place aux végétariens : le restaurant se dit « Vegan Friendly ». On y boit du saké, des bières japonaises, de la ramune et du whisky japonais.',
   ],
   manque: { placeholder: true, texte: 'Les fondateurs, l’année d’ouverture et l’équipe ne sont pas publics : le restaurant pourra les renseigner ici.' },

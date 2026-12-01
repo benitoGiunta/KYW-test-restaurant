@@ -21,7 +21,7 @@ export const horaires = [
   { jour: 'Dimanche', creneaux: ['12:00 à 15:30', '18:00 à 22:30'] },
 ];
 
-const typo = (s: string) => s.replace(/'/g, '’').replace(/ €/g, ' €').replace(/ ([:;!?])/g, ' $1');
+const typo = (s: string) => s.replace(/'/g, '’').replace(/oeuf/g, 'œuf').replace(/ €/g, ' €').replace(/ ([:;!?])/g, ' $1');
 type Plat = { nom: string; description: string | null; prix: string | null; placeholder: boolean };
 const cat = (n: string): { categorie: string; plats: Plat[] } => (carteBrute as any[]).find((c) => c.categorie.startsWith(n));
 const plats = (n: string) => cat(n).plats.map((p) => ({ nom: typo(p.nom), description: p.description ? typo(p.description) : null, prix: p.prix ? typo(p.prix) : null, placeholder: p.placeholder }));
