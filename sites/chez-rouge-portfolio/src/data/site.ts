@@ -88,7 +88,7 @@ export const site: Restaurant = {
   menus: [],
   histoire: [
     'Chez Rouge est un bistrot de quartier, au 7 rue Saint-Jean, à Namur. Une carte courte, des assiettes généreuses et, selon Moustique, une cuisine sans frontière où seules les saveurs de caractère ont droit de cité.',
-    "Aux fourneaux, Antoine Noel, passé par le Comptoir de l'Eau Vive (Le Vif Weekend, septembre 2026). La cuisine est ouverte sur la salle : on voit travailler la brigade depuis la table.",
+    "Aux fourneaux, Antoine Noel, passé par le Comptoir de l'Eau Vive (Le Vif Weekend, septembre 2026). La cuisine est ouverte sur la salle : on la voit depuis la table.",
     "Le décor tient en peu de choses : une longue banquette en bois, un bardage de menuisier rétroéclairé, des chaises d'écolier. Gault&Millau signale aussi une terrasse ombragée.",
     "Charcuteries et fromages viennent de chez KAAS. Au bar : vins nature et biodynamiques, bières en canette, cocktails et kombucha frais.",
   ],

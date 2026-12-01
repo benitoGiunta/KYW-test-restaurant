@@ -1,0 +1,45 @@
+# Revue portfolio · Chez Rouge · passe 1
+Verdict : A_CORRIGER
+Lecture en une ligne de l'idée du site (sans avoir lu DESIGN.md) : un cahier d'écolier quadrillé (papier kraft, mono, tampon rouge, annotations manuscrites) où chaque page est « une page du cahier » et la carte se lit comme un menu du jour écrit à la main.
+
+Base de la revue : `QA-revue1.md` absent ; `.shots-chez-rouge-portfolio-revue1/` ne couvre que l'accueil (carte et 404 en `shootFailed`). dist (02:21:50) postérieur à src, captures (02:22) postérieures au dist : accueil réutilisé tel quel. Les 5 autres pages (dont `404.html` réel) sont mesurées par script maison (serveur port 4803, axe-core de node_modules à 3 positions de défilement, console, requêtes, débordement, cibles, balises) sur 6 pages x 1440 et 390 px, avec 4 captures de fenêtre par cas (planches lues). Build non relancé (dist présent, 6 pages). Liens : 164 liens internes confrontés aux fichiers du dist, 0 mort ; 0 erreur console, 0 requête échouée, 0 HTTP >= 400 sur 12 cas.
+
+## Scores /10
+- Design 7 : identité cohérente et propre au lieu (cahier, tampon, polaroïds redressés au survol, signature « menu du moment ») ; pas de dégradé ni de glassmorphism (captures accueil, carte, presse) ; mais sur 1440 la carte et La maison tiennent dans une colonne de ~330 à 590 px et la moitié droite reste vide (carte-1440-a/b).
+- Usabilité 6 : 1 h1/page, focus visible (k-01 à k-04), cibles >= 24 px (0 sur 12 cas), menu et CTA clairs ; loader de 2,9 s au bureau et 5,5 s sous CPU x4 + 4G (report.json `loaderMs`) qui couvre l'en-tête ; corps à 16 px (mesuré), annotations manuscrites à 21 et 28 px.
+- Créativité 7 : tampon écrit selon le prochain midi de service, filet pointillé qui se tire, marque-page de lecture ; reste très proche du gabarit « cahier » (structure répétée page à page).
+- Contenu 6 : faits et prix fidèles à `donnees.json` (14 plats + 5 lignes de bar, 0 écart de prix, horaires, adresse, téléphone, e-mail, Zenchef, Instagram) ; trois inventions mineures et un doublon d'affichage (F1/F2 ci-dessous).
+- Technique 8 : 0 débordement (scrollWidth = clientWidth, 12 cas), 0 erreur, JSON-LD `Restaurant` avec adresse et 10 plages d'horaires, og.jpg 1200x630, 960 Ko pour tout le site, polices préchargées, LCP mobile 1,7 s, CLS 0 (summary.json accueil) ; axe : 1 violation modérée récurrente (`landmark-no-duplicate-contentinfo`) et du contraste « à vérifier » (une seule mesure réelle sous 4,5 : voir F3).
+
+## Findings (triés par gravité)
+Aucun F0 : build OK, 0 erreur console, 0 lien mort, 0 débordement, 0 violation axe critique ou sérieuse, mention + logo KYW + `noindex, nofollow` sur les 6 pages (noindex conforme au prompt § 3.3).
+
+### F1 majeur
+- **F1-1 · Loader trop long (accueil, toute page chargée à froid)** : `loaderMs` 2 886 ms au bureau, 5 545 ms sous CPU x4 + 4G (`.shots-chez-rouge-portfolio-revue1/home/report.json`), `heroSettledMs` 4 593 ms ; l'en-tête est recouvert pendant ce temps (RAPPORT.md le confirme). `src/engine/loader.ts:14-15` fixe MIN 1,1 s et MAX 2,6 s, que le code lui-même appelle « un problème d'usabilité » au-delà, et la sortie ajoute ~1,35 s (`:56-57`). Correction attendue : MIN <= 0,6 s, sortie <= 0,6 s, loader total <= 1,8 s au bureau ; ou ne jouer le loader qu'à la première visite de la session (sessionStorage) et pas à chaque pleine page.
+- **F1-2 · Fait non prouvé dans le texte : « la brigade »** : `src/data/site.ts:91` (page La maison) « on voit travailler la brigade depuis la table ». Le dossier dit seulement « cuisine ouverte sur la salle » ; l'existence d'une brigade n'est pas établie (T-invente). Correction : « la cuisine est ouverte sur la salle : on la voit depuis la table » ou supprimer.
+
+### F2 mineur
+- **F2-1 · Doublon « Gault&Millau Belgique, Gault&Millau Belgique »** (accueil « Ce que la presse en écrit », presse, planches d-06 et m-05) : `src/data/site.ts:113-114`, `auteur` et `source` identiques, rendus côte à côte. Correction : n'afficher que la source (« Gault&Millau Belgique, édition 2027 »).
+- **F2-2 · Titre de l'accueil avec une promesse non prouvée** : `<title>`/og:title « Bistronomie et produits locaux à Namur » (`src/layouts/Base.astro:18`). Le dossier ne dit rien de « produits locaux » (seul KAAS est cité, origine inconnue) ; « Bistronomie » n'est pas le terme du client (« bistrot de quartier »). Correction : « Chez Rouge | Bistrot de quartier à Namur ».
+- **F2-3 · Procédure déduite : réservation « par e-mail »** : `src/pages/reservation.astro:9` (meta description « ou par e-mail ») et bouton « Écrire un e-mail » (`:20`). Le dossier donne l'e-mail comme contact, pas comme canal de réservation (Zenchef ; plus de 14 personnes par téléphone). Correction : retirer « ou par e-mail » de la description et libeller le bouton « Une question : écrire » ou le retirer du bloc de réservation.
+- **F2-4 · Reste de gabarit dans la 404** : `src/pages/404.astro:7`, meta description « Retrouvez la carte, les producteurs, l'histoire et la réservation » : il n'y a pas de page « producteurs ». Correction : « la carte, la maison, la presse et la réservation » (le corps de page est juste).
+- **F2-5 · « chez Chez Rouge »** dans la meta de la réservation (`src/pages/reservation.astro:9`, `Réserver une table chez ${site.nom}`). Correction : « Réserver une table à Chez Rouge, Namur ».
+- **F2-6 · Pied de page : deux `<footer>`** (pied du site + `kyw-footer`) : axe `landmark-no-duplicate-contentinfo` (moderate) sur 12 cas sur 12, cible `.dos`. Correction : passer le pied du site en `<section aria-label="Coordonnées">` (le composant `kyw-footer` reste le contentinfo, ne pas le repeindre).
+- **F2-7 · Eyebrow au-dessus de presque chaque titre** : « SOMMAIRE », « AU BAR », « EN MARGE », « PRATIQUE », « LE CAHIER, … », « À TABLE » (accueil d-03, d-04, d-06 ; toutes les pages). La logique « page du cahier » les justifie, mais le motif est répétitif ; en plus, « À boire, tous les jours / Au bar / AU BAR » dit trois fois la même chose (d-04). Correction : supprimer l'eyebrow redondant « AU BAR » et le h3 « Au bar », garder l'eyebrow seulement quand il apporte une info (numéro de page).
+
+### F3 finition
+- **F3-0 · Colonne de carte étroite au bureau** : à 1440 px les lignes de la carte tiennent dans ~325 px (carte-1440-a/b) et la moitié droite de la page est vide hors annotations. Correction : élargir la colonne des lignes (~560 px) ou placer le polaroïd de la façade en regard.
+- **F3-1 · Contraste de l'annotation manuscrite** « un plat phare », « de chez KAAS » (`.ligne__annot`, Caveat 21 px, 117,113,106 sur 245,240,228) : 4,26:1 (seule mesure réelle sous 4,5 relevée sur accueil et carte, 1440). Correction : foncer la couleur à ~#5f5a52 (>= 4,5:1).
+- **F3-2 · Initiale « A » isolée au-dessus d'« Antoine Noel »** (histoire-1440-b, histoire-390-b) : `.fiche__initiale` (`src/pages/histoire.astro:38`) est rendu en petit corps et se lit comme une lettre perdue. Correction : agrandir en vrai monogramme dans un cadre, ou retirer. Dans la même fiche, « Aux fourneaux » est dit trois fois (eyebrow « EN CUISINE », h2 « Aux fourneaux », ligne « Aux fourneaux. Passé par… »).
+- **F3-3 · Numéros décoratifs 01 à 04** dans « Ce qu'on tient » (histoire-1440-c) : liste de quatre faits qui n'est pas un ordre. Correction : puces simples.
+- **F3-4 · Horaires mobile : « 21 h / 30 » orphelin** sur 2 lignes (presse-390 « Venir », reservation-390-c : « 12 h à 14 h 30, 18 h à 21 h » puis « 30 »). Correction : espaces insécables dans « 21 h 30 » et « 14 h 30 », ou horaires sur deux lignes (midi / soir).
+- **F3-5 · Aucun retour au survol sur le lien-logo de l'en-tête** (`noHoverChange: 1`, h-06) : ajouter un changement visible (soulignement, inversion).
+- **F3-6 · `robots.txt` « Disallow: / » et sitemap listant les pages** : cohérent avec `noindex` pour une maquette, noté pour mémoire, aucune action.
+
+## Ce qui est bien (à ne pas casser à la révision)
+1. L'identité « cahier » est tenue partout : tampon du prochain midi, lignes du menu écrites à la main, polaroïds, marque-page de lecture, mention KYW et pied de page propres (accueil d-07, 404 « Page arrachée » sur mesure).
+2. Données de carte et de pratique exactes et sobres : 14 plats et 5 lignes de bar, prix confrontés à `donnees.json` sans écart, « les prix du bar ne sont pas publiés » assumé plutôt qu'inventé, formulaire annoncé comme démonstration, aucune photo ni avis inventés.
+3. Mobile 390 pensé (menu « MENU » à droite, cibles de 44 px, titres lisibles, polaroïds sans débordement, 0 débordement sur 6 pages) et technique propre (JSON-LD complet, og.jpg, 960 Ko, LCP mobile 1,7 s, CLS 0).
+
+## Non vérifié
+Parcours clavier du menu mobile ouvert et reduced-motion (script interrompu avant ces étapes ; le shoot de l'accueil donne 0 texte caché et aucun mouvement en reduced-motion). Contraste canvas sur réservation et 404 (accueil, carte, histoire, presse mesurés). LCP/CLS mesurés sous CPU x4 + 4G en 2 passes : mobile 1,67 s / CLS 0, bureau 1,12 s ; `is-loaded` à 5,5 s en mobile (confirme F1-1).
