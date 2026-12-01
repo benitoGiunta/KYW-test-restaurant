@@ -1,51 +1,118 @@
 # Bilan de la campagne test-3 (lot 6, 30 restaurants avec site)
 
-Session mère `session_01CZvTL6uswtJDjQGPd3Wex5`. Versions : développement A7 (Opus 5.5, workflow), correction A5 (Haiku 5.5). Mode figé. `parallele_max` 4.
-Début 07:46 UTC, heure limite 10:55 UTC, clôture 12:25 UTC (la session mère a elle-même été suspendue par la limite de 5 h de ~10:30 à 12:20).
+Session mère `session_01CZvTL6uswtJDjQGPd3Wex5`. Développement A7 (Opus 5.5, workflow), correction A5 puis **A5.1** à partir du 30/11 22:35 UTC (Haiku 5.5). Mode figé, `parallele_max` 4.
+
+- **Premier passage** : 27/11 07:46 → 12:25 UTC. 4 restaurants publiés et 4 développements coupés par la limite de 5 h (voir l'historique).
+- **Reprise** décidée par le porteur le 30/11 à 16:57 UTC. Il a fixé un plafond de 0,50 de limite hebdomadaire, réduit le périmètre au 16e restaurant à 21:10, puis annulé cette réduction à 21:40 (« toute la file jusqu'à 50 % hebdo »).
+- **Clôture** : 01/12 vers 05:05 UTC.
+- **Résultat** : 23 restaurants publiés sur 30 (69 sites). Les 7 derniers ne sont pas lancés, à cause du plafond hebdomadaire.
 
 ## Restaurants
 
-| Restaurant | État | Dév. | Corr. | Total | Durée | Publication |
+| # | Restaurant | État | Dév. | Corr. | Début → fin (UTC) | Publication |
 | --- | --- | --- | --- | --- | --- | --- |
-| bienvenue-chez-vous | publié | 17,87 $ | 1,08 $ | 18,95 $ | 07:46 → 09:10 (84 min) | 86e6d42c |
-| mon-epi | publié | 19,17 $ | 0,72 $ | 19,89 $ | 07:46 → 09:23 (97 min) | 8fdc77d4 |
-| bergerie-lives | publié | 18,58 $ | 0,87 $ | 19,44 $ | 07:46 → 09:23 (97 min) | d92510d2 |
-| ne5t | publié | 19,96 $ | 0,66 $ | 20,62 $ | 07:46 → 09:34 (108 min) | de4294ad |
-| novobel | abandonné en développement (limite 5 h vers 10:25, 34 agents, revue 2 portfolio et legacy faites) | 19,20 $ | — | 19,20 $ | 09:10 → 10:25 | — (état commité à 13:17, ETAT-novobel.md, mesure) ; **pas un restaurant** : SRL de construction/rénovation (BCE 0726559494), à écarter ou garder sur décision du porteur |
-| oh-la-vache | abandonné en développement (limite 5 h, 18/25 agents, sans revue 2) | 14,92 $ | — | 14,92 $ | 09:24 → 11:25 | — (état commité à 12:27 après la réinitialisation : sites, ETAT-oh-la-vache.md, mesure ; sources de révision portfolio non reconstruites) |
-| dumont-bouge | abandonné en développement (limite 5 h à 10:22, 22 agents, revue 1 legacy seulement) | 13,62 $ | — | 13,62 $ | 09:24 → 10:22 | — (état commité à 12:28 : sites, ETAT-dumont-bouge.md, mesure c4909a4c) |
-| bayti | abandonné en développement (limite 5 h vers 10:22, 15/22 agents, revue 1 portfolio seulement) | 13,92 $ | — | 13,92 $ | 09:34 → 10:22 | — (état commité à 12:38 : sites 0de29cb0, ETAT-bayti.md, mesure ; sources de révision portfolio non reconstruites) |
-| 22 autres (loco-lunch → brasserie-entre-nous) | non lancés | | | | | |
+| 01 | bienvenue-chez-vous | publié | 17,87 $ | 1,08 $ | 11-27 07:46 → 11-27 09:10 | 86e6d42c |
+| 02 | ne5t | publié | 19,96 $ | 0,66 $ | 11-27 07:46 → 11-27 09:34 | de4294ad |
+| 03 | mon-epi | publié | 19,17 $ | 0,72 $ | 11-27 07:46 → 11-27 09:23 | 8fdc77d4 |
+| 04 | bergerie-lives | publié | 18,58 $ | 0,87 $ | 11-27 07:46 → 11-27 09:23 | d92510d2 |
+| 05 | novobel | publié | 23,60 $ | 0,75 $ | 11-27 09:10 → 11-30 17:23 | e9ab5643 |
+| 06 | oh-la-vache | publié | 23,75 $ | 0,61 $ | 11-27 09:24 → 11-30 17:53 | fcbd07cf |
+| 07 | dumont-bouge | publié | 22,22 $ | 0,65 $ | 11-27 09:24 → 11-30 17:37 | 47119afa |
+| 08 | bayti | publié | 24,03 $ | 0,65 $ | 11-27 09:34 → 11-30 18:13 | 9244a32d |
+| 09 | loco-lunch | publié | 24,04 $ | 0,68 $ | 11-30 17:23 → 11-30 20:45 | 9e53e736 |
+| 10 | cote-meuse | publié | 22,35 $ | 0,80 $ | 11-30 17:38 → 11-30 20:38 | 5cf2cd46 |
+| 11 | oh-happy-food | publié | 20,90 $ | 0,85 $ | 11-30 17:54 → 11-30 20:41 | 1c0032ac |
+| 12 | parfums-d-asie | publié | 19,38 $ | 0,51 $ | 11-30 18:13 → 11-30 20:49 | a7f0ce18 |
+| 13 | pizzeria-de-boninne | publié | 18,57 $ | 0,89 $ | 11-30 20:39 → 11-30 22:07 | 0254f101 |
+| 14 | coulisses-de-namur | publié | 18,67 $ | 0,79 $ | 11-30 20:41 → 11-30 22:12 | ff5ac5e9 (session mère) |
+| 15 | royal-snail | publié | 19,05 $ | 0,86 $ | 11-30 20:46 → 11-30 22:39 | ff5ac5e9 (session mère) |
+| 16 | kolanta | publié | 19,82 $ | 0,52 $ | 11-30 20:49 → 11-30 22:16 | ff5ac5e9 (session mère) |
+| 17 | brasserie-francois | publié | 20,10 $ | 0,93 $ | 11-30 22:08 → 12-01 01:41 | 23983400 |
+| 18 | napoli-jambes | publié | 20,81 $ | 0,82 $ | 11-30 22:12 → 12-01 02:02 | a839221e |
+| 19 | terrasses-du-prince | publié | 22,07 $ | 0,87 $ | 11-30 22:17 → 12-01 01:58 | 256d1c86 |
+| 20 | la-chine-namur | publié | 22,05 $ | 0,45 $ | 12-01 01:16 → 12-01 02:49 | 3ce8d9b9 |
+| 21 | chez-rouge | publié | 21,00 $ | 0,61 $ | 12-01 01:41 → 12-01 03:16 | e1379ea6 |
+| 22 | pizzeria-roma | publié | 20,90 $ | 0,62 $ | 12-01 01:58 → 12-01 03:42 | 488c03a5 |
+| 23 | yummy-ramen | publié | 19,33 $ | 0,88 $ | 12-01 03:29 → 12-01 04:50 | 4cd73b30 |
+| 24 | toque-chez-vous | non lancé | | | | |
+| 25 | six-boulettes | non lancé | | | | |
+| 26 | pho-bo | non lancé | | | | |
+| 27 | yang-guo-fu | non lancé | | | | |
+| 28 | la-toque-noire | non lancé | | | | |
+| 29 | o-poke | non lancé | | | | |
+| 30 | brasserie-entre-nous | non lancé | | | | |
 
-Coûts : `usage.cost_usd` de `get_session` (fichiers `*-detail.json` présents pour les 4 terminés, absents pour les 4 abandonnés).
-- 4 restaurants terminés : 78,90 $, soit **19,73 $ par restaurant, 6,58 $ par site** (développement 18,90 $, correction 0,83 $ en moyenne).
-- 4 développements abandonnés : 61,66 $ (dépensés sans site publié).
-- Session mère : 6,21 $. **Total campagne : 146,77 $.**
+
+Coûts = `usage.cost_usd` de `get_session`. Une ligne de développement additionne toutes ses sessions : pour novobel, oh-la-vache, dumont-bouge et bayti, la session coupée le 27/11 et la reprise du 30/11.
+- **23 restaurants publiés** : 495,26 $ (développement 478,19 $, correction 17,07 $), soit **21,53 $ par restaurant et 7,18 $ par site**. En moyenne, 20,79 $ de développement et 0,74 $ de correction.
+- **Session mère** : 60,24 $ pour tout le pilotage (27/11 et 30/11 → 01/12, purge comprise).
+- **Total de la campagne : 555,50 $.**
 
 ## Utilisation
-- Hebdomadaire : 0,59 au début (07:44), 0,71 à 09:47 ; réinitialisée à 11:00 UTC, valeur de fin non mesurable. 12 points pour ~100 $ dépensés à 09:47, cohérent avec l'estimation de `limite-hebdo.json` (~790 $ la semaine) : **un restaurant ≈ 2,5 % de la limite hebdomadaire** (2,1 à 2,8 %).
-- Fenêtre de 5 h : 0,07 (07:44) → 0,50 (08:55) → 0,80 (09:47) → épuisée vers 10:22 (dumont-bouge) ; c'est elle qui a arrêté la campagne, pas la limite hebdomadaire. Avec 4 sessions Opus en parallèle, une fenêtre de 5 h ≈ 140 $ ≈ 7 restaurants.
+- **Hebdomadaire** :
+  - 27/11 : 0,59 → 0,71, avant la réinitialisation du 27/11 à 11:00 ;
+  - reprise : 0,03 le 30/11 à 16:57 → **0,47 le 01/12 à 04:49**.
+  - On mesure environ 9,8 $ par point de limite. **Un restaurant ≈ 2,2 % de la limite hebdomadaire** (2 % pour le développement, moins de 0,1 % pour la correction).
+- **Règle d'arrêt appliquée** : un nouveau développement ne part que si hebdo + 0,03 < 0,50.
+  - yummy-ramen est parti à 0,45.
+  - À 0,47, aucun autre lancement n'était possible.
+  - J'ai aussi retenu des lancements à 02:02 et 02:42, en comptant ce que les développements en cours allaient encore consommer.
+- **Fenêtre de 5 h** :
+  - épuisée deux fois pendant la reprise (19:20-19:56 et ~23:15-23:20 UTC) ;
+  - 4 développements coupés la première fois, 3 la seconde (brasserie-francois, napoli-jambes, terrasses-du-prince) ;
+  - tous repris avec `resumeFromRunId` après la réinitialisation, par un message de la session mère et sans aucune perte (tâche horaire plus `send_later` à la réinitialisation, car `create_trigger` est refusé aux filles).
 
-## Interventions (`interventions.json`)
-1. mon-epi : sources de la révision legacy non commitées par le workflow → commit demandé à la session de développement (597b5e82).
-2. bergerie-lives : 2 CSS `_astro` référencés et rapports non commités → commit demandé (f86bceba).
-3. Consigne préventive (git status et commit des fichiers du restaurant en fin de workflow) envoyée aux 5 développements suivants. ne5t n'avait rien à commiter.
-4. Fin : aucune relance des 4 développements coupés (heure limite passée).
+## Changement de version pendant la campagne : correction A5.1 (30/11, décision du porteur)
+- **Constat** : mail Vercel, stockage à 75 % des 10 Go. 14 déploiements conservés, chacun une copie complète de `dist/` (environ 0,8 Go). La règle du 20/11 limitait le nombre de publications, pas leur cumul.
+- **Action** : purge de 13 déploiements via l'API Vercel (jeton injecté par le proxy). Publications suspendues de 22:10 à 22:35.
+- **A5.1** : `scripts/publier.sh` complète un clone superficiel, publie, puis lance `scripts/purger-deploiements.sh`, qui garde le déploiement en ligne et ne supprime rien tant que le nouveau déploiement n'est pas READY. Documentée dans VERSIONS.md, 3-correction.md, 5-verification.md, campagnes/README.md, CLAUDE.md et lecons/publication.md (ff5ac5e9).
+- **Permission** : le mode auto a refusé `publier.sh` à la correction de royal-snail, car le script était devenu destructeur. Le porteur a autorisé le script dans `.claude/settings.json` (d3c6305d). Toutes les corrections suivantes ont publié et purgé elles-mêmes : 7 sur 7, chacune avec « purge : 1 supprimé ».
+
+## Interventions (`interventions.json`, `etat-mere`)
+1. Consigne préventive à chaque développement : `git status` vide avant la mesure, avec commit des fichiers oubliés par le workflow.
+2. Consignes ciblées aux corrections, tirées des comptes rendus de développement :
+   - défaut F1 transmis (napoli-jambes) ;
+   - adresse au siège BCE (terrasses-du-prince, yummy-ramen) ;
+   - photos illustratives et avis non sourcés (la-chine-namur, chez-rouge, yummy-ramen) ;
+   - `grep « à confirmer »` en plus du scan.
+3. Reprise après la limite de 5 h : terrasses-du-prince (01:15), et les 4 développements de 20:16 le 30/11.
+4. Suspension des publications (22:10-22:35), puis une publication groupée par la session mère (ff5ac5e9 : coulisses-de-namur, kolanta et royal-snail).
+5. Purge Vercel des 13 anciens déploiements, et purge de fin de campagne.
 
 ## Anomalies
-- **Défaut du workflow A7** : fichiers de fin de workflow non commités (2 cas sur 4 terminés). À corriger dans le workflow (commit des sources de révision et de tout `dist/<slug>` avant la fin).
-- Sorties hors `q.sh` encore massives chez les agents (mon-epi 1,2 M caractères, ne5t 1,17 M, 52-54 refus du hook) ; le curl de la vérification prescrite (étape 3 du message de développement) est refusé par le hook même dans `q.sh bash -c`.
-- Corrections : relectures après correction partielles (bienvenue-chez-vous, bergerie-lives) ; mon-epi awwwards 0 problème trouvé (à relire) ; restent signalés : bienvenue-chez-vous date mm/dd/yyyy (awwwards) et prix Box Tapas 199 € vs 174 € ; ne5t adresse Vauban 46 vs Allée de Menton 26.
-- Restaurants qui n'en sont pas : novobel (entreprise de rénovation, à retirer de la file ?), mon-epi (boulangerie), bergerie-lives (maison d'hôtes / événements), ne5t (hôtel-spa avec restaurant).
-- « à confirmer » vu en ligne à 09:24 sur mon-epi : déploiement en file, absent au contrôle de 09:35.
+- **Fichiers laissés hors commit par le workflow A7** : défaut récurrent (napoli-jambes, chez-rouge, pizzeria-roma, brasserie-francois…), corrigé à chaque fois par l'orchestrateur grâce à la consigne préventive. Plusieurs fois, l'agent « publication » du workflow a annulé un rebase ou poussé sur une base périmée.
+  - la-chine-namur : la branche a divergé de 10 commits en avance et 47 en retard. L'orchestrateur a fusionné en gardant sa propre version (`merge -X ours`). Vérifié par la session mère : sources et `dist/` des restaurants publiés identiques à `publication`.
+  - **À corriger dans le workflow** : l'agent « publication » du développement ne devrait plus pousser.
+- **Protection des secrets GitHub** : un jeton Mapbox `pk.*` se trouvait dans les sites actuels de brasserie-francois et pizzeria-roma. Il a été remplacé dans les commits locaux non poussés (`filter-branch`), sans réécriture côté GitHub. Le scraper `site-actuel` devrait neutraliser ces jetons.
+- **Sobriété** : 1,0 à 1,3 M de caractères hors `q.sh` par développement (cat, sed). Jusqu'à 58 refus du hook chez les agents (terrasses-du-prince). Le curl de la vérification prescrite est refusé dans `q.sh bash -c`.
+- **Corrections** :
+  - captures après correction souvent partielles ;
+  - la-chine-namur trop rapide (agents de 14 à 27 s), avec un compte rendu envoyé avant la fin d'un agent ;
+  - comptes rendus qui annoncent « à confirmer » en ligne quand Vercel sert encore l'ancien déploiement (yummy-ramen, napoli-jambes, chez-rouge) ;
+  - le scan brouillon ne voit pas les formulations « (année à confirmer) » ou « photo … à confirmer ».
+- **« à confirmer » encore en ligne** : parfums-d-asie/legacy (contrôle final). La Super-orchestratrice a aussi signalé coulisses-de-namur portfolio et legacy, ainsi que le millésime du menu des fêtes de terrasses-du-prince portfolio. Pas de republication sans décision du porteur.
+- **Scan brouillon de fin** : 0 libellé partout, sauf novobel/portfolio (1) et yummy-ramen/portfolio (4 légendes « Illustration » voulues).
+- **Établissements qui ne sont pas des restaurants** : novobel (rénovation), oh-happy-food (animatrice culinaire), mon-epi (boulangerie), bergerie-lives (maison d'hôtes), ne5t (hôtel-spa), royal-snail (hôtel).
+- **Adresses et coordonnées à vérifier** : ne5t, kolanta, royal-snail, terrasses-du-prince (siège BCE ; restaurant au 95 avenue des Combattants, Gembloux), yummy-ramen (siège BCE à Dinant ; Rue de Bruxelles 26, Namur).
+- **Fichiers ETAT obsolètes** : `sites/ETAT-dumont-bouge.md` et `sites/ETAT-bayti.md`. Plusieurs sessions filles ont aussi laissé des stashes « autostash » et une branche `sauvegarde-la-chine-local` dans leur conteneur, sans effet sur le dépôt.
+
+## Contrôle final (01/12 ~05:00 UTC)
+69 sites (23 × 3) : HTTP 200, pied de page KYW, `noindex` et mention « données illustratives » partout. 0 « à confirmer », sauf parfums-d-asie/legacy (1).
 
 ## Fichiers de mesure manquants
-aucun : les 4 développements coupés ont commité leurs `dev-*` après la réinitialisation (12:27-13:17) (`dev-*`) ; seul `usage` du registre fait foi. mon-epi correction : hebdo de début non relevé.
+- Aucun `dev-*` ni `corr-*` manquant n'a été signalé par les sessions.
+- Relevés incomplets : la-chine-namur correction (hebdo non lisible) ; yummy-ramen et chez-rouge correction (hebdo de début non relevé) ; corr-phases royal-snail (1 marqueur sur 3).
+- Coûts relevés par `get_session` à la fin de chaque session ; quelques-uns quelques minutes avant la fin effective.
 
 ## Stockage
-- Début : 3 déploiements READY, dist 544 Mo / 7 887 fichiers ; tableau de bord Vercel 1,76 Go / 10 Go.
-- Fin : 7 déploiements READY, dist 637 Mo / 9 029 fichiers ; estimation du script 4,46 Go (87 % du budget de 5 Go, alerte), qui surestime (consigne du porteur : arrêt au-delà de 8 Go réels).
-- Publications de la campagne : 4 (une par restaurant terminé). Publication finale du lot non faite : l'écart restant ne contient que les sites partiels non corrigés de novobel et dumont-bouge.
+- **Début de la reprise** : 14 déploiements READY, 75 % des 10 Go (mail Vercel).
+- **Après la purge du 30/11** : 1 déploiement.
+- **Fin** : 1 déploiement READY (`dpl_DC3t3SwuJv5z1SL3uiBmDWYopMxo`, 4cd73b30). `dist/` pèse 814 Mo pour 11 639 fichiers, soit ≈ 8 % des 10 Go.
+- **Publications de la campagne** : 21 distinctes (20 par les corrections, plus une groupée par la session mère pour 3 restaurants). La publication finale du lot n'a pas eu lieu, puisque `dist/` était identique à `publication` (« rien à publier »). Purge de fin de campagne : 1 ancien déploiement supprimé.
 
 ## Reste à faire
-26 restaurants (78 sites), dont 4 entamés : estimation 26 × 19,73 ≈ 513 $, soit ≈ 65 % d'une limite hebdomadaire (57 à 73 %) et au moins 4 fenêtres de 5 h à 4 en parallèle.
+- 7 restaurants non lancés : toque-chez-vous, six-boulettes, pho-bo, yang-guo-fu, la-toque-noire, o-poke, brasserie-entre-nous. Estimation : 7 × 21,5 ≈ 150 $, soit ≈ 15 % d'une limite hebdomadaire, en 2 fenêtres de 5 h à 4 en parallèle.
+- Décisions du porteur :
+  - « à confirmer » restants (parfums-d-asie, coulisses-de-namur, terrasses-du-prince) ;
+  - établissements qui ne sont pas des restaurants ;
+  - adresses contestées.
