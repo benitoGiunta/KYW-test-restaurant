@@ -55,3 +55,40 @@ Test de l'échange : A ne tient pas avec un autre restaurant (les codes sont ceu
 16. Une famille de section au plus par page : accueil (poster, index, paire, mur, données, pied), carte (en-tête, rayons répétés = liste de données unique).
 17. Hero en 3 s : mesures 1440 CTA bas à 811 px, 1280 à 752 px (cote 720 : sous la flottaison de 32 px), 390 à 416 px (/tmp mini-script, journal .logs/pb-mesure.log).
 18. Mobile 390 : titre inline, index à 3 colonnes, strip `overflow-x` + `scroll-snap` (site.css `.carte__saut`), scrollWidth 390.
+
+## Phase 2 : mouvement et interactions (construction-2, 01/12/2026)
+- Moment signature : le tableau d'annonce du hero (src/pages/index.astro, `.hero__droite`). Sept plats empilés dans le bol, rangée de lettres S M R N P T E à côté (colonne au bureau, rangée de 7 au téléphone). Survol ou focus d'une lettre : le plat de la famille glisse dans le bol depuis le côté de la lettre, la légende annonce code, famille, nombre de plats et fourchette de prix réels ; clic : la famille sur la carte. Recette motion.md « index with preview », adaptée : l'aperçu vit dans le bol, pas sous le curseur.
+- Module pilote : src/motion/numero.ts. Variable : le numéro de famille annoncé (0 à 6), distribuée au plat posé, à la légende, à la lettre allumée et au disque rouge (rebond d'échelle). Influence du pointeur : le bol s'incline (±6°, ±18 px), le disque contre-dérive. Entrée de repos : src/motion/idle.ts (`startIdle`, gsap.ticker, pointeur retardé, vitesse de défilement au toucher).
+- État de repos : le tableau annonce seul la famille suivante toutes les 3,6 s tant que le hero est à l'écran (IntersectionObserver, pause hors écran) et que personne ne choisit ; le bol tourne lentement sur lui-même (±1,6°). Survol ou focus d'une lettre : l'annonce automatique s'arrête pour la page (mécanisme de pause, WCAG 2.2.2). Remplace la décision « repos immobile » de la phase 1 : le verbe « annoncer » est l'état de repos.
+- Transition : le volet rouge du logo monte (0,6 s), le nom de la page d'arrivée s'y annonce en mégatype jaune, puis le volet se relève (0,7 s) : src/motion/setup.ts, nom lu dans `astro:before-preparation`.
+- Rôles de survol (3 traitements) : CTA, la plaque se remplit par le bas (laque sur jaune, encre sur contour ; `--fill`/`--fill-fg` par fond) ; navigation, soulignement qui se dessine ; lettres et codes, roulement de volet (`.roll`, lettre de l'index d'accueil, lettres du hero). Liens de texte soulignés au repos, trait épaissi au survol ; utilitaires : couleur + soulignement. Lignes de famille : fond surface + décalage + photo qui s'incline.
+- Pas de loader, pas de GL, pas de curseur suiveur (décisions phase 1 maintenues). Pas de menu mobile : trois liens et « Appeler » tiennent à 320 px sur deux rangs (mesuré, scrollWidth 320), un menu caché ajouterait un geste pour trois liens.
+
+### Sur-utilisation (phase 2)
+19. Menu mobile : sans objet, décision écrite ci-dessus (navigation toujours visible, 3 liens, cibles 44 px : `.nl` padding-block 0,7rem). Non coché au sens strict.
+20. [x] Engine copié tel quel (src/engine/*), adaptateur src/engine/astro.ts, `transition:persist="curtain"` (Base.astro:73), `transition:animate="none"` (Base.astro:36). Pas de #gl ni #cursor (aucun GL ni suiveur).
+21. [x] Une horloge : grep `addEventListener('scroll')` et `requestAnimationFrame` hors engine : 0 ; idle.ts:15 et numero.ts:67 sur gsap.ticker.
+22. [x] Code de page dans `onPage()` avec nettoyage : numero.ts (retire écouteurs, ticker, IntersectionObserver).
+23. [x] Aucune CSS `transform` sur élément GSAP : `.annonce__plat`, `.annonce__plats`, `.hero__disque`, `.curtain__panel`, `.curtain__mot` sans transform (grep site.css : `transform` n'apparaît que dans `text-transform`).
+24. [x] Module pilote avec `startIdle` et pointeur : setup.ts:32-33, numero.ts `tilt`.
+25. [x] Loader décidé : non (Concept Card, « la vitesse est le service »).
+26. [x] Transition du concept : 0,6 s + 0,5 s de mot en recouvrement à la sortie, 0,7 s + 0,1 s à l'entrée (setup.ts), ≤ 1 s par sens ; volet vu en capture (.shots/pb2-h4.png, « COMMANDER »).
+27. [x] Intro `data-intro` : h1 `data-split="lines"`, bloc d'actions `data-reveal="up"`, bol `data-reveal="scale"` (index.astro).
+28. [x] Épinglages : aucun (rayons de la carte en `position: sticky` CSS, phase 1).
+29. [x] Repli statique : sans JS seul le premier plat est rendu (`html:not(.js) .annonce__plat:not(:first-child)`), en réduit les lettres changent le plat sans mouvement (test : réduit, survol R → légende 2).
+30. [x] Copies décoratives `aria-hidden` : seconde lettre des `.roll`, lettres de l'index (aria-hidden), mot du volet (#curtain aria-hidden).
+31. [x] Une famille d'easing : `ease.*` de l'engine en JS, `--e-out` (tokens.css:59, équivalent expo.out) en CSS ; durées 0,25 à 0,9 s.
+32. [x] Trois traitements, un par rôle : § Phase 2.
+33. [x] Survols sous `@media (hover: hover)` (grep : aucun `:hover` hors de cette requête dans site.css), mêmes états sur `:focus-visible`, `:active` sur CTA, lettres, lignes et sauts ; visibles en réduit (remplissage, couleur, soulignement sans transition).
+34. [x] Liens texte soulignés au repos : `.lien` (site.css).
+35. À prouver en phase 3 (`hover.noHoverChange`).
+36. À prouver en phase 3 : repos voulu (`idleMotion: true` attendu, annonce toutes les 3,6 s + rotation lente).
+37. [x] Curseur natif visible, rien ne dépend du survol au toucher (les lettres sont des liens, l'annonce automatique montre les familles au toucher).
+38. [x] Ni blur animé, ni box-shadow au scroll, ni will-change global (grep : 0).
+39. [x] Réduit : engine sans Lenis ni reveals ; numero.ts n'installe ni ticker ni rotation (`reduit`) ; contenu complet (test réduit, classe `motion` absente).
+40. [x] GL : sans objet, décision écrite (Concept Card).
+41. Sans objet.
+44. [x] Skip link premier élément du body (Base.astro:72), anneau de focus accent (engine.css:33), recoloré par fond (rouge, carton).
+45. À mesurer en phase 3 (états remplis : jaune sur laque, laque sur crème, rouge sur crème).
+46. [x] Texte réel partout ; légendes du bol en HTML.
+47. [x] Cibles : lettres du hero 44 × 44 au bureau, ≥ 40 × 44 à 320 px ; CTA 52 px, « Appeler » 44 px (mesures .logs/pb2-test.log).
