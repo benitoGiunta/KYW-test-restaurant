@@ -1,18 +1,20 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import facade from '../assets/photos/facade.png';
 import logo from '../assets/photos/logo.png';
 import { u } from '../lib/url';
 import { site, semaine, services, carte, telephoneHref } from '../data/site';
-const phares = carte.flatMap((r) => r.plats.filter((p) => p.phare).map((p) => ({ ...p, rubrique: r.titre })));
+const phares = carte.flatMap((r) => r.plats.filter((p) => p.phare).map((p) => ({ ...p, rubrique: r.titre, ancre: r.id })));
+// Copies décoratives de la façade (encre et panneau) : même fichier que l'image LCP, donc déjà en cache.
+const copie = await getImage({ src: facade, widths: [480, 720, 1000], sizes: '(max-width: 900px) 70vw, 36vw', format: 'webp' });
 ---
 <Base description="Chez Rouge, bistrot de quartier au 7 rue Saint-Jean à Namur. Carte courte, assiettes généreuses, cuisine ouverte sur la salle : cuisine du mardi au samedi, bar tous les jours.">
   <section class="affiche">
     <div class="wrap grid affiche__grid">
       <div class="affiche__texte">
         <p class="affiche__lieu"><span>Namur</span><span>{site.adresse.rue}{' '}{site.adresse.numero}</span></p>
-        <h1 class="display mega">Chez<br />Rouge</h1>
+        <h1 class="display mega" data-split="lines" data-intro>Chez<br />Rouge</h1>
         <div class="affiche__bas">
           <p class="affiche__phrase">Bistrot de quartier. Carte courte, assiettes généreuses.</p>
           <p class="petit">On boit tous les jours. On mange du mardi au samedi, midi et soir.</p>
@@ -23,7 +25,12 @@ const phares = carte.flatMap((r) => r.plats.filter((p) => p.phare).map((p) => ({
         </div>
       </div>
       <figure class="affiche__dessin">
-        <Image class="dessin" src={facade} alt="Dessin au trait de la façade de Chez Rouge, rue Saint-Jean : une maison de trois étages, un auvent rayé, des chaises et une table de terrasse. Le nom du restaurant est écrit en rouge sur la vitrine." widths={[480, 720, 1000]} sizes="(max-width: 900px) 70vw, 36vw" format="webp" loading="eager" fetchpriority="high" decoding="async" data-critical />
+        <div class="facade" data-facade>
+          <Image class="dessin" src={facade} alt="Dessin au trait de la façade de Chez Rouge, rue Saint-Jean : une maison de trois étages, un auvent rayé, des chaises et une table de terrasse. Le nom du restaurant est écrit en rouge sur la vitrine." widths={[480, 720, 1000]} sizes="(max-width: 900px) 70vw, 36vw" format="webp" loading="eager" fetchpriority="high" decoding="async" data-critical />
+          <img class="facade__encre" src={copie.src} srcset={copie.srcSet.attribute} sizes="(max-width: 900px) 70vw, 36vw" alt="" aria-hidden="true" decoding="async" />
+          <img class="facade__panneau" src={copie.src} srcset={copie.srcSet.attribute} sizes="(max-width: 900px) 70vw, 36vw" alt="" aria-hidden="true" decoding="async" />
+        </div>
+        <span class="sol" data-sol aria-hidden="true"></span>
         <figcaption><span>Façade, rue Saint-Jean</span><span>Dessin du restaurant</span></figcaption>
       </figure>
     </div>
@@ -32,7 +39,7 @@ const phares = carte.flatMap((r) => r.plats.filter((p) => p.phare).map((p) => ({
   <section class="semaine rule" aria-labelledby="t-semaine">
     <div class="wrap">
       <div class="semaine__titre">
-        <h2 id="t-semaine" class="display xl">Boire et manger</h2>
+        <h2 id="t-semaine" class="display xl" data-split="lines">Boire et manger</h2>
       </div>
       <table>
         <caption class="sr-only">Ouverture de la semaine : bar et cuisine</caption>
@@ -51,16 +58,16 @@ const phares = carte.flatMap((r) => r.plats.filter((p) => p.phare).map((p) => ({
   <section class="rule" aria-labelledby="t-carte">
     <div class="wrap">
       <div class="index__tete">
-        <h2 id="t-carte" class="display l">À la carte, ce qu’on commande</h2>
+        <h2 id="t-carte" class="display l" data-split="lines">À la carte, ce qu’on commande</h2>
         <a class="lien petit" href={u('/carte/')}>Toute la carte</a>
       </div>
       <ul style="list-style:none;padding:0">
         {phares.map((p) => (
-          <li class="ligne">
+          <li><a class="ligne" href={u(`/carte/#${p.ancre}`)}>
             <span class="ligne__nom">{p.nom}</span>
             <span class="ligne__desc">{p.desc ?? p.rubrique}</span>
             <span class="ligne__prix">{p.prix}</span>
-          </li>
+          </a></li>
         ))}
       </ul>
     </div>
@@ -68,11 +75,11 @@ const phares = carte.flatMap((r) => r.plats.filter((p) => p.phare).map((p) => ({
 
   <section class="salle rule" aria-labelledby="t-salle">
     <div class="wrap grid salle__grid">
-      <figure class="salle__logo">
+      <figure class="salle__logo"><div data-reveal="clip">
         <Image src={logo} alt="Logo de Chez Rouge : un personnage dessiné d’un seul trait rouge, un verre de vin sur le dos, une fourchette dans une main et une baguette sous le bras." widths={[400, 640]} sizes="(max-width: 800px) 70vw, 40vw" format="webp" loading="lazy" decoding="async" />
-      </figure>
+      </div></figure>
       <div class="salle__texte">
-        <h2 id="t-salle" class="display xl">La cuisine est dans la salle</h2>
+        <h2 id="t-salle" class="display xl" data-split="lines">La cuisine est dans la salle</h2>
         <div class="col-texte">
           <p>Ici, on voit les assiettes se préparer. La cuisine est ouverte sur la salle, la banquette en bois court le long du mur, les chaises sont celles de l’école.</p>
           <p>Aux fourneaux, Antoine Noel, passé par le Comptoir de l’Eau Vive.</p>
@@ -89,7 +96,7 @@ const phares = carte.flatMap((r) => r.plats.filter((p) => p.phare).map((p) => ({
 
   <section class="aplat" aria-labelledby="t-resa">
     <div class="wrap grid">
-      <h2 id="t-resa" class="display">Une table, ce soir ?</h2>
+      <h2 id="t-resa" class="display" data-split="lines">Une table, ce soir ?</h2>
       <div class="aplat__cta">
         <a class="btn btn--nuit" href={u('/reservation/')}>Réserver</a>
       </div>

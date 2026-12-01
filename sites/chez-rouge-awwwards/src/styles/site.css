@@ -19,17 +19,13 @@ section { padding-block: var(--normal); }
 
 /* Liens : soulignés au repos, le trait se redessine au survol (verbe : tracer) */
 .lien { background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 100% var(--rule); padding-bottom: 0.1em; transition: background-size 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-.lien:hover { background-position: 100% 100%; background-size: 0% var(--rule); animation: retrace 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-@keyframes retrace { 0% { background-position: 100% 100%; background-size: 0% var(--rule); } 100% { background-position: 0 100%; background-size: 100% var(--rule); } }
+@keyframes retrace { 0% { background-position: 100% 100%; background-size: 0% 3px; } 100% { background-position: 0 100%; background-size: 100% 3px; } }
 
 /* Boutons : encre qui monte dans le bouton au survol */
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0 1.6rem; font-family: var(--f-display); font-weight: 800; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1; border: var(--rule) solid var(--c-fg); background: linear-gradient(var(--c-fg), var(--c-fg)) no-repeat 0 100% / 100% 0%; transition: background-size 0.45s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s; }
-.btn:hover { background-size: 100% 100%; color: var(--c-bg); }
 .btn--rouge { background-color: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent); }
-.btn--rouge:hover { color: var(--c-on-accent); border-color: var(--c-fg); }
 .btn--nuit { border-color: var(--c-on-accent); color: var(--c-on-accent); background-image: linear-gradient(var(--c-on-accent), var(--c-on-accent)); }
-.btn--nuit:hover { color: var(--c-accent); }
-.btn:active { transform: translateY(1px); }
+.btn:active { translate: 0 1px; }
 
 /* En-tête */
 .tete { position: sticky; top: 0; z-index: var(--z-header); background: var(--c-bg); border-bottom: var(--rule) solid var(--c-line); }
@@ -82,7 +78,7 @@ section { padding-block: var(--normal); }
 /* Index de plats */
 .index__tete { display: flex; justify-content: space-between; align-items: end; gap: 1rem; padding-bottom: calc(var(--u) * 2); }
 .ligne { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: baseline; padding-block: calc(var(--u) * 1.6); border-top: var(--rule) solid var(--c-line); }
-.ligne:last-child { border-bottom: var(--rule) solid var(--c-line); }
+li:last-child > .ligne { border-bottom: var(--rule) solid var(--c-line); }
 .ligne__nom { grid-column: 1 / span 6; font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: var(--t-xl); line-height: 0.9; letter-spacing: -0.01em; }
 .ligne__desc { grid-column: 7 / span 3; color: var(--c-muted); font-size: var(--t-s); }
 .ligne__prix, .plat__prix { white-space: pre-line; }
@@ -162,7 +158,7 @@ section { padding-block: var(--normal); }
 .perdu__texte { grid-column: 1 / span 7; }
 .perdu__logo { grid-column: 9 / span 4; margin: 0; }
 .perdu__logo img { }
-.perdu__trait { display: block; height: 0; border-top: 3px dashed var(--c-accent); margin-block: 2rem; width: min(32rem, 70%); }
+.perdu__trait { margin-block: 2rem; width: min(32rem, 70%); }
 @media (max-width: 800px) { .perdu__texte, .perdu__logo { grid-column: 1 / -1; } .perdu__logo { max-width: 16rem; } }
 
 /* Pied : la ligne de sol du dessin, puis les coordonnées */
@@ -171,7 +167,107 @@ section { padding-block: var(--normal); }
 .pied__grid { row-gap: calc(var(--u) * 3); font-size: var(--t-s); }
 .pied__grid > div { grid-column: span 3; }
 .pied__grid h2 { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: var(--t-m); line-height: 1; margin-bottom: 0.6rem; }
-.pied__sol { height: 0; border-top: 2px dashed var(--c-fg); margin-top: calc(var(--u) * 4); opacity: 0.55; }
+.pied__sol { margin-top: calc(var(--u) * 4); opacity: 0.55; }
 @media (max-width: 800px) { .pied__grid > div { grid-column: span 6; } }
 @media (max-width: 520px) { .pied__grid > div { grid-column: 1 / -1; } }
 @media (max-width: 700px) { .page-tete h1 { font-size: 20vw; } .perdu h1 { font-size: 22vw; } }
+
+/* ===== Phase 2 : mouvement, signature, états ===== */
+.split-line { padding-top: 0.16em; margin-top: -0.16em; }
+
+/* Survols (verbe : tracer). Un traitement par rôle : CTA = l'encre monte ; liens = le souligné se retrace ;
+   plats = le filet s'épaissit. Même état au clavier ; :active partout. */
+@media (hover: hover) {
+  .lien:hover { animation: retrace 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .btn:hover { background-size: 100% 100%; color: var(--c-bg); }
+  .btn--rouge:hover { color: var(--c-on-accent); border-color: var(--c-fg); }
+  .btn--nuit:hover { color: var(--c-accent); }
+  .ligne:hover, .plat:hover { --ep: 5px; }
+  .ligne:hover .ligne__prix { color: var(--c-accent-ink); }
+  .tete__marque:hover { color: var(--c-accent-ink); }
+  .tete__nav a[aria-current='page']:not(.btn):hover { background-size: 100% 5px; }
+  .kyw-footer__link:hover { text-decoration: underline; }
+  .menu__liste a:hover { color: var(--c-accent); }
+}
+.lien:focus-visible { animation: retrace 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.btn:focus-visible { background-size: 100% 100%; color: var(--c-bg); }
+.btn--rouge:focus-visible { color: var(--c-on-accent); border-color: var(--c-fg); }
+.btn--nuit:focus-visible { color: var(--c-accent); }
+.ligne:focus-visible { --ep: 5px; }
+.tete__marque:focus-visible { color: var(--c-accent-ink); }
+.kyw-footer__link:focus-visible { text-decoration: underline; }
+.lien:active { background-size: 100% 3px; }
+.ligne:active { --ep: 7px; }
+.tete__marque { transition: color 0.3s; }
+
+/* Plats de l'index : lignes cliquables, le filet du haut s'épaissit au survol */
+a.ligne { color: inherit; text-decoration: none; position: relative; }
+.ligne, .plat { position: relative; }
+.ligne::after, .plat::after { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--rule) * -1); height: var(--ep, var(--rule)); background: var(--c-fg); pointer-events: none; transition: height 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.plat:first-child::after { display: none; }
+.ligne__prix { transition: color 0.3s; }
+.ligne__nom { transition: letter-spacing 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* Filets qui se tracent (classe posée par motion/trait.ts, retirée au nettoyage) */
+.trace { border-top-color: transparent !important; position: relative; }
+.trace::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--rule) * -1); height: var(--rule); background: var(--c-line); scale: var(--t, 1) 1; transform-origin: 0 50%; pointer-events: none; }
+.ligne.trace::after, .plat.trace::after { scale: var(--t, 1) 1; transform-origin: 0 50%; }
+.ligne.trace::before, .plat.trace::before { display: none; }
+.affiche__lieu.trace { border-bottom-color: transparent !important; }
+.affiche__lieu.trace::before { top: auto; bottom: calc(var(--rule) * -1); }
+.pied.trace, .rule.trace, .rubrique.trace, .boissons.trace { position: relative; }
+
+/* Signature : la façade. Copie LCP = crayon gris ; encre tracée du toit à la rue ; panneau rouge allumé. */
+.facade { position: relative; }
+@media (min-width: 901px) {
+  .facade { width: fit-content; max-width: 100%; margin-inline: auto; }
+  .facade > .dessin { width: auto; max-width: 100%; max-height: calc(100svh - 9.5rem); }
+}
+.facade__encre, .facade__panneau { display: none; }
+.motion .facade__encre, .motion .facade__panneau { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.motion .facade > .dessin { filter: grayscale(1); opacity: 0.22; }
+.motion .facade__encre { filter: grayscale(1); clip-path: inset(0 0 calc((1 - var(--trace, 1)) * 100%) 0); }
+.motion .facade__panneau { clip-path: inset(74.5% 16.5% 16% 66.5%); opacity: var(--lum, 1); }
+
+/* Ligne de rue pointillée : défile au repos (motion/trait.ts écrit --sol-x) */
+.sol { display: block; height: 2px; background: repeating-linear-gradient(90deg, var(--c-fg) 0 14px, transparent 14px 24px); background-position: var(--sol-x, 0) 0; }
+.sol--rouge { height: 3px; background-image: repeating-linear-gradient(90deg, var(--c-accent) 0 14px, transparent 14px 24px); }
+.affiche__dessin .sol { margin-block: 0.4rem 0.6rem; opacity: 0.7; }
+
+/* Jour courant du tableau */
+.semaine thead th.is-today { color: var(--c-accent-ink); box-shadow: inset 0 -4px 0 var(--c-accent); }
+.semaine tbody td.is-today.oui { background: var(--c-accent); color: var(--c-on-accent); }
+
+/* En-tête : bouton Menu (mobile) et menu plein écran */
+.tete__menu { display: none; min-height: 44px; min-width: 44px; padding: 0 0.9rem; border: var(--rule) solid var(--c-fg); font-family: var(--f-body); font-weight: 500; font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--c-fg); }
+.tete__menu[aria-expanded='true'] { background: var(--c-fg); color: var(--c-bg); }
+@media (hover: hover) { .tete__menu:hover { background: var(--c-fg); color: var(--c-bg); } }
+.tete__menu:focus-visible { background: var(--c-fg); color: var(--c-bg); }
+.menu { position: fixed; inset: 4.25rem 0 0 0; z-index: var(--z-header); background: var(--c-accent); color: var(--c-on-accent); overflow-y: auto; }
+.menu[hidden] { display: none; }
+.menu { clip-path: inset(0 0 var(--mb, 0%) 0); }
+.curtain__panel { clip-path: inset(var(--ct, 0%) var(--cr, 0%) var(--cb, 0%) 0); }
+.menu__in { min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding-block: calc(var(--u) * 3); gap: 2rem; }
+.menu__liste { list-style: none; padding: 0; }
+.menu__liste li { border-top: var(--rule) solid var(--c-on-accent); overflow: hidden; }
+.menu__ligne { display: block; }
+.menu__liste a { display: block; padding-block: 0.6rem; font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: clamp(3rem, 2rem + 8vw, 5rem); line-height: 0.95; transition: color 0.3s; }
+.menu__liste a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 0.12em; }
+.menu__pied { display: grid; gap: 0.5rem; font-size: var(--t-s); }
+.menu__pied a { display: inline-block; padding-block: 0.6rem; min-height: 44px; }
+.menu :focus-visible { outline-color: var(--c-on-accent); }
+.menu-ouvert { overflow: hidden; }
+@media (max-width: 640px) {
+  .tete__menu { display: inline-flex; align-items: center; }
+  .tete__nav li:not(:last-child) { display: none; }
+  .tete__nav .btn { min-height: 44px; }
+  .tete__in { gap: 0.6rem; }
+  .tete__nav { margin-left: auto; }
+}
+@media (min-width: 641px) { .menu { display: none !important; } }
+
+/* Cibles tactiles */
+@media (pointer: coarse) { .lien { display: inline-block; padding-block: 0.55rem; } .tete__nav .btn, .btn { min-height: 48px; } }
+
+/* Mouvement réduit et sans JS : tout est déjà dessiné (filets pleins, façade en couleur, panneau allumé). */
+@media (prefers-reduced-motion: reduce) { .lien:hover, .lien:focus-visible { animation: none; background-size: 100% 3px; } .ligne::after, .plat::after, .btn { transition-duration: 0.01s; } }
