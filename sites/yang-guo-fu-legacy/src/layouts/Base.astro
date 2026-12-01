@@ -3,11 +3,17 @@ import '../styles/page.css';
 import Nav from '../components/Nav.astro';
 import Pied from '../components/Pied.astro';
 import KywFooter from '@kyw/footer';
-interface Props { title: string; description: string; page: 'accueil' | 'contact' }
+interface Props { title: string; description: string; page: 'accueil' | 'contact' | '404' }
 const { title, description, page } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const cjk = encodeURIComponent('麻辣烫经典草本骨汤酸甜番茄石磨醇香拌冬阴功国福力荐百搭招牌味碟秘制风味吃嘛香番茄骨搭档你左右');
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const jsonld = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: 'Yangguofu Malatang Namur',
+  address: { '@type': 'PostalAddress', streetAddress: 'Rue Saint-Jacques 30', postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  telephone: '+3281600889', url: canonical, servesCuisine: 'Malatang',
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '12:00', closes: '15:00' }, { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '18:00', closes: '22:00' }],
+});
 const ogImage = new URL(`${base}photos/logo.png`, Astro.site).href;
 ---
 <!doctype html>
@@ -29,6 +35,7 @@ const ogImage = new URL(`${base}photos/logo.png`, Astro.site).href;
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Archivo:wght@400;500&family=Archivo+Narrow:wght@600&display=swap" rel="stylesheet" />
   <link href={`https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&display=swap&text=${cjk}`} rel="stylesheet" />
+  <script type="application/ld+json" set:html={jsonld} />
   <script is:inline>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -49,7 +56,7 @@ const ogImage = new URL(`${base}photos/logo.png`, Astro.site).href;
     // jour courant dans les horaires (heure de Bruxelles)
     const j = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Europe/Brussels' }).format(new Date());
     const idx = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(j);
-    document.querySelectorAll('.hours__row[data-jour="' + idx + '"]').forEach((r) => r.setAttribute('aria-current', 'date'));
+    document.querySelectorAll('.hours__row[data-jours]').forEach((r) => { if (r.dataset.jours.split(',').includes(String(idx))) r.setAttribute('aria-current', 'date'); });
     // menu mobile : un clic sur un lien referme la feuille
     const menu = document.getElementById('menu');
     if (menu) menu.addEventListener('click', (e) => { if (e.target.closest('a') && menu.matches(':popover-open')) menu.hidePopover(); });
