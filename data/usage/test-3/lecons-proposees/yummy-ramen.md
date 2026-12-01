@@ -1,1 +1,2 @@
 - 2026-12-01 : site Colorlib (yummyramen.be) : carte = JPEG recto-verso lisible à l'image (couper en 2 moitiés) ; la galerie est faite de planches illustrées, l'adresse de restaurants.json est le siège BCE (Dinant) ; yummyramennamur.be/review (Takeaway) se lit en WebFetch et donne des avis datés.
+- 2026-12-01 · construction : les pages du gabarit encre codent en dur chemins de photos et textes du restaurant d'origine (index, histoire, footer) ; grep « Potes|Meuse|Michelin » sur src/ avant le build évite les restes.

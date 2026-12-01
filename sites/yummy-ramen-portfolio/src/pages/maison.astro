@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroPage from '../components/HeroPage.astro';
+import TitreV from '../components/TitreV.astro';
+import { site, photoDe } from '../data/site';
+import { u, asset } from '../lib/url';
+
+const diptyque = ['/photos/gyoza.webp', '/photos/yakitori.webp'].map(photoDe);
+const vege = site.carte[0].plats.filter((p) => p.description === 'végétarien');
+---
+<Base title="La maison" description={`${site.nom} à ${site.adresse.commune} : un restaurant de ramen, des ingrédients frais, des options végétariennes et vegan, les avis de ses clients.`} preloads={[{ href: '/photos/yakitori-960.webp', media: '(max-width: 767px)' }, { href: '/photos/yakitori.webp', media: '(min-width: 768px)' }]}>
+  <HeroPage photo="/photos/yakitori.webp" photoMobile="/photos/yakitori-960.webp" titre="La maison" phrase="Un restaurant de ramen au centre de Namur." />
+
+  <section class="section section--v" aria-labelledby="maison-titre">
+    <div class="wrap">
+      <TitreV texte="Le restaurant" id="maison-titre" />
+      <div>
+        <p class="chapeau chapeau--gauche">01</p>
+        <div class="diptyque">
+          {diptyque.map((p, i) => (
+            <figure data-reveal="clip" data-delay={String(i * 0.15)}>
+              <img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" />
+            </figure>
+          ))}
+        </div>
+        <div class="histoire__texte" data-reveal="up">
+          {site.maison.map((t) => <p>{t}</p>)}
+          <p class="muted" style="font-size: var(--t-xs)">Source : le site actuel du restaurant. L’histoire de la maison et son équipe ne sont pas publiées : à compléter avec le restaurant.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--serre" aria-labelledby="vege-titre">
+    <div class="wrap colonne">
+      <p class="chapeau" data-reveal="fade">02</p>
+      <h2 class="titre-centre" id="vege-titre" data-split="lines">Végétarien et vegan</h2>
+      <p class="texte" data-reveal="up">La carte compte {vege.length} ramen végétariens et un menu vegan (menu D). Quelques exemples :</p>
+      <ul style="list-style: none; padding: 0" class="stack" data-reveal="up">
+        {vege.map((p) => <li>{p.nom}, {p.prix}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--serre" aria-labelledby="avis-titre">
+    <div class="wrap colonne">
+      <p class="chapeau" data-reveal="fade">03</p>
+      <h2 class="titre-centre" id="avis-titre" data-split="lines">Ce qu’en disent les clients</h2>
+      <p class="texte" data-reveal="up">Google : {site.note.google}. Takeaway : {site.note.takeaway}.</p>
+      <div class="stack" data-reveal="up">
+        {site.avis.map((a) => (
+          <blockquote class="citation">
+            <p>« {a.texte} »</p>
+            <cite>{a.auteur}, {a.source}, {a.date}</cite>
+          </blockquote>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--serre" aria-labelledby="valeurs-titre">
+    <div class="wrap colonne">
+      <p class="chapeau" data-reveal="fade">04</p>
+      <h2 class="titre-centre" id="valeurs-titre" data-split="lines">Ce que promet la maison</h2>
+      <ul style="list-style: none; padding: 0" class="stack" data-reveal="up">
+        {site.valeurs.map((v) => <li>{v}</li>)}
+      </ul>
+      <div class="actions actions--centre">
+        <a class="btn btn--plein" href={u('/reservation/')}>Réserver une table</a>
+        <a class="btn" href={u('/carte/')}>Voir la carte</a>
+      </div>
+    </div>
+  </section>
+</Base>

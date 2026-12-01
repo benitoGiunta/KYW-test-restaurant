@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import Rouleau from '../components/Rouleau.astro';
+import Venir from '../components/Venir.astro';
+import TitreV from '../components/TitreV.astro';
+import { site, photoDe } from '../data/site';
+import { u, asset } from '../lib/url';
+
+const hero = photoDe('/photos/ramen.webp');
+const heroMobile = '/photos/ramen-960.webp';
+const galerie = ['/photos/gyoza.webp', '/photos/tempura.webp', '/photos/yakitori.webp'].map(photoDe);
+const menus = site.carte.find((c) => c.categorie.startsWith('Menus'))!.plats;
+const citation = site.avis[0];
+---
+<Base preloads={[{ href: heroMobile, media: '(max-width: 767px)' }, { href: hero.src, media: '(min-width: 768px)' }]}>
+  <section class="hero" data-hero aria-label="Accueil">
+    <picture class="hero__photo">
+      <source media="(max-width: 767px)" srcset={asset(heroMobile)} width="960" height="541" />
+      <img src={asset(hero.src)} alt={hero.alt} width={hero.largeur} height={hero.hauteur} fetchpriority="high" decoding="async" data-hero-photo data-critical />
+    </picture>
+    <div class="hero__voile" data-vapeur aria-hidden="true"></div>
+    <div class="hero__contenu wrap">
+      <svg class="hero__trace" viewBox="0 0 12 200" preserveAspectRatio="none" aria-hidden="true"><path data-trace-hero d="M6 2 C 1 50, 11 120, 6 198" /></svg>
+      <h1 class="hero__nom">{site.nom}</h1>
+      <p class="hero__phrase">{site.phraseHero}</p>
+      <a class="hero__lien" href="#rouleau" data-hero-lien>Dérouler les bols</a>
+    </div>
+  </section>
+
+  <section class="section concept" aria-labelledby="concept-titre">
+    <div class="wrap colonne">
+      <p class="chapeau" data-reveal="fade">01</p>
+      <h2 class="titre-centre" id="concept-titre" data-split="lines">{site.manifeste.titre}</h2>
+      <p class="texte-l" data-reveal="up" data-delay="0.1">{site.manifeste.texte}</p>
+      <blockquote class="citation" data-reveal="up" data-delay="0.2">
+        <p>« {citation.texte} »</p>
+        <cite>{citation.auteur}, {citation.source}, {citation.date}</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <Rouleau epingle={true} id="rouleau" numero="02" />
+  <p class="rouleau__vraie"><a class="link" href={u('/carte/')}>Voir toute la carte : ramen, nouilles, menus, accompagnements, desserts, boissons</a></p>
+
+  <section class="section section--serre" aria-labelledby="menus-titre">
+    <div class="wrap colonne">
+      <p class="chapeau" data-reveal="fade">03</p>
+      <h2 class="titre-centre" id="menus-titre" data-split="lines">Cinq menus à 15,80 €</h2>
+      <p class="texte" data-reveal="up">Un ramen et son accompagnement, au choix parmi cinq combinaisons.</p>
+      <ul style="list-style: none; padding: 0" class="stack" data-reveal="up">
+        {menus.map((m) => <li>{m.nom}</li>)}
+      </ul>
+      <div class="actions actions--centre">
+        <a class="btn" href={u('/maison/')}>Découvrir la maison</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--v" aria-labelledby="images-titre">
+    <div class="wrap">
+      <TitreV texte="En images" id="images-titre" />
+      <div>
+        <p class="chapeau chapeau--gauche">04</p>
+        <div class="quinconce">
+          {galerie.map((p, i) => (
+            <figure data-reveal="fade" data-delay={String((i % 2) * 0.1)}>
+              <div class="cadre"><img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" data-parallax="0.06" /></div>
+              <figcaption>{p.alt}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--v" aria-labelledby="venir-titre">
+    <div class="wrap">
+      <TitreV texte="Venir" id="venir-titre" />
+      <div>
+        <p class="chapeau chapeau--gauche">05</p>
+        <Venir />
+      </div>
+    </div>
+  </section>
+</Base>

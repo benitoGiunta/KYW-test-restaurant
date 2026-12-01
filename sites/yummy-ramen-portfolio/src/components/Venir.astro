@@ -1,0 +1,34 @@
+---
+// Bloc « Venir » partagé (accueil, page Réserver) : plan, adresse, horaires, paiement, actions.
+import Plan from './Plan.astro';
+import { site, horairesGroupes, adresseLigne, telHref } from '../data/site';
+interface Props { actions?: boolean }
+const { actions = true } = Astro.props;
+---
+<div class="venir">
+  <Plan />
+  <div class="infos" data-reveal="up">
+    <div>
+      <h3>Adresse</h3>
+      <address>{adresseLigne()}</address>
+      <ul>
+        <li>{site.parking.texte}<span class="illu illu--ast" aria-hidden="true">*</span></li>
+        <li>Paiement : {site.paiement}</li>
+      </ul>
+      <p class="muted" style="font-size: var(--t-xs); margin-top: 0.5rem"><span class="illu illu--ast" style="margin-left: 0">*</span> à confirmer par le restaurant</p>
+    </div>
+    <div>
+      <h3>Horaires</h3>
+      <dl class="horaires">
+        {horairesGroupes().map((h) => <><dt>{h.jours}</dt><dd>{h.texte}</dd></>)}
+      </dl>
+      <p class="muted" style="font-size: var(--t-xs); margin-top: 0.5rem">{site.horairesNote}</p>
+    </div>
+    {actions && (
+      <div class="actions" style="margin-top: 0">
+        <a class="btn btn--plein" href={telHref()}>Appeler le {site.telephone.replace('+32 ', '0')}</a>
+        <a class="btn" href={`https://www.openstreetmap.org/?mlat=${site.geo.lat}&mlon=${site.geo.lon}#map=18/${site.geo.lat}/${site.geo.lon}`} rel="noopener">Itinéraire</a>
+      </div>
+    )}
+  </div>
+</div>

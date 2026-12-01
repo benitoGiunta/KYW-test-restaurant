@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroPage from '../components/HeroPage.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+
+// Carte réelle du restaurant (carte imprimée 2024 transcrite) : une section par catégorie.
+const ids = (i: number) => `cat-${i}`;
+---
+<Base title="La carte" description={`La carte de ${site.nom} à ${site.adresse.commune} : ramen dès 9,80 €, nouilles, menus à 15,80 €, accompagnements, desserts japonais et boissons.`} preloads={[{ href: '/photos/gyoza-960.webp', media: '(max-width: 767px)' }, { href: '/photos/gyoza.webp', media: '(min-width: 768px)' }]}>
+  <HeroPage photo="/photos/gyoza.webp" photoMobile="/photos/gyoza-960.webp" titre="La carte" phrase="Des ramen dès 9,80 €, des nouilles, cinq menus, des desserts japonais." />
+
+  {site.carte.map((c, i) => (
+    <section class={`section${i ? ' section--serre' : ''}`} aria-labelledby={ids(i)}>
+      <div class="wrap">
+        <div class="menu-reel">
+          <p class="chapeau" data-reveal="fade">{String(i + 1).padStart(2, '0')}</p>
+          <h2 class="titre-centre" id={ids(i)} data-split="lines" style="text-align: center">{c.categorie}</h2>
+          <ul style="list-style: none; padding: 0" data-reveal="up">
+            {c.plats.map((p) => (
+              <li class="ligne ligne--sans"><span class="ligne__num" aria-hidden="true">·</span><span class="ligne__nom">{p.nom}{p.description && <span class="ligne__desc">{p.description}</span>}</span><span class="ligne__prix">{p.prix}</span></li>
+            ))}
+          </ul>
+          {i === site.carte.length - 1 && (
+            <div class="actions actions--centre">
+              <a class="btn btn--plein" href={u('/emporter/')}>Emporter ou commander</a>
+              <a class="btn" href={u('/reservation/')}>Réserver une table</a>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>

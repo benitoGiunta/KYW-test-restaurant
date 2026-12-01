@@ -1,0 +1,6 @@
+# ETAT yummy-ramen-portfolio, construction phase 1/3
+Fait : choix du gabarit encre (DESIGN.md), contenu (site.ts, carte.json), 5 pages + 404 (accueil, carte, maison, emporter, reservation), composants Plan et Venir réécrits, photos WebP (ramen, gyoza, tempura, yakitori + variantes 960), favicon, og.jpg, build OK (`pnpm build:site` -> dist/yummy-ramen/portfolio/).
+Reste (phases 2-3) : QA navigateur (captures desktop/mobile/reduced motion), vérifier le rouleau (12 plats, titres verticaux « Les bols »), débordements du menu à 4 liens, tester le contraste du hero (photo claire sous voile), animations, `scripts/q.sh` audit, pnpm index, commit des dist.
+Décisions : pas de photo sur les plats du rouleau (lien photo/plat non prouvé) ; alt neutres ; photos 02-04 marquées « illustratives » ; photo 05 et planches non utilisées ; horaires du site actuel avec note « à confirmer » ; réservation = téléphone (aucun outil connu) ; Uber Eats et TGTG sans lien (non vérifiés) ; UTILISATION.md non touché (gabarits/ interdit).
+Pièges : photos 1000 px agrandies en hero plein écran (léger flou possible) ; chercher des photos libres de salle si le temps le permet (`photos.mjs sheet`) ; pas de e-mail public.
+Hypothèses : le hero ramen est la photo réelle du restaurant (index.json qualité 4).
