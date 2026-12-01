@@ -40,11 +40,11 @@ Voir `src/styles/tokens.css` : `--color-paper/-2/-3` (brun-noir, trois paliers),
 
 ## Controls
 
-Bouton plein, bouton fantôme, lien or, liens de navigation : états repos, survol, actif, focus-visible (anneau or), désactivé (fond, encre, curseur). Aucun champ de formulaire (réservation par téléphone).
+Bouton plein, bouton fantôme, lien or, liens de navigation : états repos, survol, actif, focus-visible (anneau or), désactivé (fond, encre, curseur). Champ de recherche de la carte : huit états (repos, survol, focus anneau or en `outline` inset, actif, désactivé, vide, résultat, aucun résultat). Bouton menu : repos, survol, actif, focus, ouvert (`aria-expanded`). Aucun formulaire de réservation : l’original réservait par `tel:`, ce lien est la réservation, conservé.
 
 ## Motion
 
-Aucune en phase 1 ; transitions de couleur courtes (220 ms) sur boutons et liens, `prefers-reduced-motion` géré par `base.css`.
+Caractère calm. Un reveal (opacité et translateY 14 px, 520 ms, `--ease-out`, posé par `src/scripts/ui.ts` sur les blocs sans lien sous le premier écran, sous `.js` et `prefers-reduced-motion: no-preference`) ; la photo du hero se pose (scale 1,05 vers 1, 1400 ms, transform seulement) ; croix du bouton menu (transform) ; panneau du menu (opacité, translateY, `@starting-style`). Aucun rebond, aucune boucle.
 
 ## Composants
 
@@ -60,5 +60,30 @@ Aucune en phase 1 ; transitions de couleur courtes (220 ms) sur boutons et liens
 - [x] 3. deal, draw, brand-spec, scaffold, stamp · preuve : `src/styles/page.css:1-6`, `.hallmark/brand-spec.md`, entrée de `.hallmark/log.json`
 - [x] 4. Comp avant build (2 comps, un choix) · preuve : `comp.md`, `.hallmark/comps/`
 - [x] 5. Build statique, pied KYW, noindex, mention · preuve : `dist/la-chine-namur/legacy/{index,carte/index,404}.html` (grep kyw-signature, robots, Maquette KYW = 1 chacun)
-- [ ] 6. sloplint `--render` sans FAIL · preuve : phase 2 (lint de `src` : FAIL 34 et 26a faux positifs sur `page.css` seul, présents dans `base.css`)
-- [ ] 7. Motion, nav active, jour courant, revue du hero · phase 2
+- [x] 6. sloplint `--render --stage hero --url` : 0 FAIL, 3 WARN (28a Jardin et Maison, images sous le pli hors LCP ; 49 libellé du bouton de nav, `nowrap` posé dans `.btn--sm`), 1 NOTE · preuve : `.logs/cons2-sloplint.log`
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : `page.css` (transitions listées, transform/opacity/couleurs)
+- [x] 6b. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : `base.css:8`, `page.css` (`.finder input:focus-visible`), test clavier Tab : outline solid 2px
+- [x] 7. Reduced motion et contenu visible sans script (27, 62) · preuve : test Playwright `reducedMotion: reduce` : 0 `data-reveal`, animation hero `none` ; JS coupé : 0 élément à opacité 0
+- [x] 17. Hero en `dvh` (6a) · preuve : `page.css` `.hero` ; à 1280 x 800 titre et actions dans le premier écran (actions bas 705 px)
+- [x] 19. Sticky non superposés (56) · preuve : nav `--z-sticky-nav` top 0, rail `--z-sticky` top `--nav-h`, titre de catégorie top `nav + rail + 16 px` ; mesuré : rail à 76 px, bas de la nav à 77 px
+- [x] 20. Radios-onglets : sans objet (aucun switcher, la carte est une page, rail de liens)
+- [x] 21. Vidéo de fond : sans objet
+- [x] 22. Reveal sous `.js` seulement (62) · preuve : `page.css` `.js [data-reveal]`, `ui.ts` ; après défilement 11 sur 11 révélés
+- [x] 23. États d’input (39a) · preuve : `.finder input` (bordure constante, ring inset, disabled par fond, encre, tirets)
+- [x] 24. Tooltip et auto-rotation : sans objet (aucun)
+- [x] 29. Aucun faux envoi (70) · preuve : aucun formulaire de réservation ; la recherche filtre en local et ne poste rien
+- [x] 30. SVG décoratifs : aucun SVG ; barres du menu en `aria-hidden`
+- [x] 48. Hover : un signal par conteneur, sous `(hover: hover)`, pas de rebond, pas de toast · preuve : `page.css` (6 règles + nav, menu, rail, champ)
+- [x] 49. `:active`, `:disabled`, cibles 44 à 52 px · preuve : `.btn` 52, `.btn--sm` 44, `.nav__menu` 44, champ 52, rail 52, `(pointer: coarse)` 44
+- [x] 56. Un primaire rempli par écran (F4) : « Réserver » seul dans la nav et le hero (même action, jamais deux remplis côte à côte dans le hero ; la nav est une barre séparée)
+- [x] 58. Un pattern de scroll : aucun (reveal seul) ; pilule limitée aux boutons
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` · preuve : `base.css:4-6`, `.finder input`, `.catnav__rail`
+- [x] 72. Responsive : breakpoints 60rem et 40rem, `(hover: hover)`, `(pointer: coarse)`, `overflow-x: clip`, mesuré `scrollWidth` = largeur à 375, 961, 1100, 1280, 1920 · preuve : `.logs/cons2-check.log`
+
+## Phase 2 : décisions
+
+- **Nav** : forme nommée « plain bar, wordmark left, one booking action » (celle de phase 1 gardée) ; sous 60rem, bouton « Menu » (Popover natif, croix animée), « Réserver » reste dans la barre (libellé court sous 40rem). Lien de section courante par IntersectionObserver (`aria-current="location"`).
+- **Signature** : la carte se cherche par numéro (`71` trouve le plat, ligne surlignée en or) ou par nom ; rail des 12 catégories collant qui suit le défilement.
+- **Jour courant** : ligne du jour des horaires marquée (« Aujourd’hui », `aria-current="date"`), heure de Bruxelles.
+- **Hero review** : `self` (pas d’outil Agent). ship · 0 finding : photo plein cadre (marge de 40 px du `figure` corrigée), titre lisible, un primaire, sceau. Stamp : `hero-review: self ship · 0 findings · 0 resolved`.
+- **Comp** : Masse : bloc texte en bas à gauche sur 8 colonnes, comme c1. Intervalle : 653 px à 705 px pour les actions, bas du bloc à 96 px du pied du hero, comme c1. Entrée : titre à gauche, le regard descend vers les actions. Écart : la photo est plus claire à droite que la comp (sceau en plus). Stamp : `comp: 2 built, no key · c1 chosen · reproduced (checked at 1280x800)`.

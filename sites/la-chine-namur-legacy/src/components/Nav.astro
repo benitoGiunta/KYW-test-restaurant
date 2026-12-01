@@ -2,18 +2,32 @@
 import { site } from '../data/site';
 const { current = 'accueil' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { href: `${base}#maison`, nom: 'La maison' },
+  { href: `${base}#menus`, nom: 'Menus' },
+  { href: `${base}carte/`, nom: 'La carte', page: 'carte' },
+  { href: `${base}#infos`, nom: 'Horaires et adresse' },
+];
 ---
-<header class="nav">
+<header class="nav" data-nav>
   <div class="container">
     <a class="nav__brand" href={base} aria-label="La Chine, accueil"><img src={`${base}photos/logo-sombre.png`} alt="Restaurant La Chine, logo au dragon" width="376" height="376" /></a>
     <nav aria-label="Navigation principale">
       <ul class="nav__links">
-        <li><a href={`${base}#maison`}>La maison</a></li>
-        <li><a href={`${base}#menus`}>Menus</a></li>
-        <li><a href={`${base}carte/`} aria-current={current === 'carte' ? 'page' : undefined}>La carte</a></li>
-        <li><a href={`${base}#infos`}>Horaires et adresse</a></li>
+        {liens.map((l) => <li><a href={l.href} aria-current={l.page && current === l.page ? 'page' : undefined}>{l.nom}</a></li>)}
       </ul>
     </nav>
-    <div class="nav__right"><a class="btn btn--sm" href={site.telHref}>Réserver au {site.tel}</a></div>
+    <div class="nav__right">
+      <a class="btn btn--sm" href={site.telHref}>Réserver<span class="nav__tel">&nbsp;au {site.tel}</span></a>
+      <button class="nav__menu" type="button" popovertarget="menu" aria-controls="menu" aria-expanded="false"><span class="nav__bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+  <div id="menu" popover class="menu-panel">
+    <nav aria-label="Menu">
+      <ul>
+        {liens.map((l) => <li><a href={l.href} aria-current={l.page && current === l.page ? 'page' : undefined}>{l.nom}</a></li>)}
+      </ul>
+    </nav>
+    <p class="label">{site.adresse.rue}, {site.adresse.ville}</p>
   </div>
 </header>

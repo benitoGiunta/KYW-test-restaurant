@@ -1,21 +1,23 @@
-# ETAT · La Chine (Namur) · variante legacy · construction-1 (phase 1 sur 3)
+# ETAT · La Chine (Namur) · variante legacy · construction-2 (phase 2 sur 3)
 
-## Fait
-- Audit (`AUDIT.md`, `.hallmark/before.txt`), approche conservée, thème `brand` (couleurs et polices lues dans le CSS du client, `.hallmark/brand-spec.md`), draw a8a2ad, scaffold, stamp, entrée dans `.hallmark/log.json`.
-- `DESIGN.md` (Picks, Approche, Thème, System, Tokens, Controls, Motion, Composants, cases 1 à 5 cochées), `comp.md` (c1 choisie).
-- Contenu : `src/data/donnees.json` (copie) et `src/data/site.ts` (104 plats, 2 menus, horaires, liens). Rien d'inventé ; aucun placeholder, aucun slot `.fill`.
-- Pages : `/` (Hero Poster, Maison, Menus, Carte index, Jardin, Horaires adresse réservation, pied mast), `/carte/` (104 plats en Rows, nav de catégories), `404`. Photos client en WebP (`public/photos/`), logo, `carte-2026.pdf` (wiring conservé).
-- Build : `pnpm build:site sites/la-chine-namur-legacy` passe, `dist/la-chine-namur/legacy/` ; `pnpm index` fait. Contrôles grep : kyw-signature, noindex, « Maquette KYW » = 1 par page, aucun tiret cadratin.
+## Fait (phase 2)
+- Interactions : menu mobile Popover (bouton « Menu », croix, fermeture au clic sur un lien et au passage en bureau), nav avec section courante (IntersectionObserver), jour courant dans les horaires (Europe/Brussels), un reveal (script, blocs sans lien, hors reduced motion), hero qui se pose (transform), recherche de plat par nom ou numéro sur /carte/ (statut `role="status"`, état vide, bouton Effacer, Échap), rail collant des catégories avec suivi.
+- Corrections de phase 1 : marge UA du `figure.hero__photo` (photo non plein cadre), h2 de l'index de la carte qui cassait la grille (lien PDF sur 4 lignes), mask du rail, adresse en `--text-lg` (ne casse plus « 165 »).
+- Hover sous `(hover: hover)`, cibles 44 px sous `(pointer: coarse)`, `--nav-h` et `--catnav-h` (sticky non superposés, `scroll-padding-top` par page).
+- Contrôles : `scrollWidth` = largeur à 375, 961, 1100, 1280, 1920 ; reduced motion : 0 reveal ; sans JS : rien de caché ; Tab : skip link, logo, liens, anneau 2 px.
+- sloplint `--render --stage hero --url` : 0 FAIL, 3 WARN (28a x2 images sous le pli, 49 libellé nav déjà en nowrap), 1 NOTE.
+- Build passe, `pnpm index` fait. DESIGN.md : cases 2, 6, 6b, 7, 17 à 72 cochées.
 
-## Reste (phases 2 et 3)
-- Phase 2 : `sloplint --render --url` sur serveur local (lint de dist en fichiers seuls donne des faux FAIL 34 et 26a : le CSS est dans `base.css`), revue du hero, QA 375 / 1280 / 1920, nav (retrait au scroll, lien actif), jour courant dans le Schedule, un reveal au plus, barre de réservation collante mobile, état `:active` à vérifier partout.
-- À vérifier au rendu : figures `data-slot` (CSS d'override pour `.fig` et `.page-head__fig`), hauteur du hero à 1280 x 800 (Floor 12), titre sticky `.cat-block h2` sous la nav collante (top 160 px à valider), contraste du texte muted sur `--color-paper-2`, nombre de mots (index ~442, plafond 450).
-- Phase 3 : `RAPPORT.md`, Sweep, finish review.
+## Reste (phase 3 et agent captures)
+- Shoot complet 375 / 1280 / 1920 par l'agent captures ; lire `QA-*.md`.
+- Phase 3 : `RAPPORT.md`, Sweep, finish review. Aucun switcher de carte (la carte est une page), aucun formulaire de réservation (le `tel:` d'origine est la réservation).
+- À regarder au shoot : `.cat-block h2` collant à top 145 px (desktop), rail sur la page carte à 375 (sticky à 116 px sous la nav), mention « 26.50 € » du menu (virgule en Bodoni tabulaire), 112 mots sur l'écran Maison/Menus à 1440 (NOTE 58).
 
-## Décisions et hypothèses
-- Thème : deal r0, r1, r2 refusés (aucun thème sombre brique et or) ; `scaffold --brand` depuis le CSS du client. Dit au DESIGN.md.
-- Une page plus /carte/ (la carte n'existait qu'en PDF). Hypothèse : le client veut la carte lisible en HTML.
-- À confirmer (auto-déclaré) : « ouvert en 2000 », « La Chine Jemappes, années 80 » (`data-verify="true"` dans `Maison.astro`).
-- Nom du second menu « Menu dès deux couverts » : reformulation du libellé du PDF.
-- `_test-legacy` absent : `astro.config.mjs` et `tsconfig.json` copiés de `sites/brasserie-edgard-legacy/`.
-- Lecture partielle des références Hallmark par sobriété : SKILL.md en entier, brand-truth.md (début), bloom.md (début) ; layout.md, anatomy.md, gates.md, craft.md, patterns.md non relus en phase 1 (règles appliquées de mémoire de SKILL.md et du prompt) : à relire en phase 2.
+## Pièges
+- `scripts/q.sh` : mes scripts Playwright écrivent relativement à la racine du dépôt (`.hallmark/shots/` de la racine, déplacé).
+- Hero review `self` : pas d'outil Agent.
+- Le script `ui.ts` est inliné par Astro dans chaque page (`<script>` sans `src`).
+
+## Hypothèses
+- Pas de barre de réservation collante en plus : « Réserver » est déjà dans la nav collante, y compris au téléphone.
+- Pas de retrait de la nav au scroll (calme, et le rail collant dépend de `--nav-h`).
