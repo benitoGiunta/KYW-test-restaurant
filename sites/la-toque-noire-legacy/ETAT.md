@@ -1,4 +1,4 @@
-# ETAT · la-toque-noire · variante legacy · construction-2 (phase 2 sur 3)
+# ETAT · la-toque-noire · variante legacy · construction-3 (phase 3 sur 3, terminée)
 
 ## Fait (phase 1)
 Audit, deal Solstice 3/3, scaffold, comp c1, DESIGN.md, contenu (`site.ts`, `carte.json`), 4 pages (/, /avis/, /contact/, 404), KywFooter partout.
@@ -26,3 +26,6 @@ Audit, deal Solstice 3/3, scaffold, comp c1, DESIGN.md, contenu (`site.ts`, `car
 ## Pièges
 - `sloplint` 44c se mesure sur le bas du contenu du hero, pas sur sa hauteur ; une section suivante qui affleure supprime la REFLEX 79.
 - Le clip Playwright d’un élément sous nav sticky est recouvert : mettre `.nav{position:static}` pour les captures de section.
+
+## Fait (phase 3)
+QA par captures ciblées (QA-build.md absent), 4 corrections (voir RAPPORT.md), build et `pnpm index` passés, sloplint 0 FAIL. Reste : log hallmark, finish review par sous-agent, REFLEX 59/77/78 non traités (voir RAPPORT.md).
