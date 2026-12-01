@@ -1,0 +1,5 @@
+# Comp · Yang Guo Fu legacy
+
+Chemins : `.hallmark/comps/c1.html` (texte à gauche, photo à droite) et `c2.html` (photo à gauche, texte à droite), tokens et base du site. Axe de variation : poids gauche/droite du hero Counter. Captures `c1.png`, `c2.png` : sans polices Google chargées (hors ligne), le comp est un contrôle de masse, pas de typographie ; les deux captures se lisent presque identiques à l'échelle de la planche.
+Choix : **c1**. Raison : le titre est lu avant la photo (le nom de l'enseigne est le premier fait), le ticket de prix entre dans le champ de lecture en bas à gauche de la photo, et le sens gauche/droite reprend celui du site d'origine (texte puis image).
+Inventaire des médiums : hero = `raster` (visuel de marque 01, 1920 x 1280) ; ticket de prix = `code` ; caractères chinois = `code` (police) ; bouillons = `raster` (quatre visuels promotionnels 645 px) ; bande = `raster` (03) ; sauces et horaires = `code` ; salle, façade, équipe = `neither` (aucune photo : région non soutenue, coupée). Trois questions de reproduction : phase 2.
