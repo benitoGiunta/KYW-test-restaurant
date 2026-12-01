@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
-import { categories, menus, prix } from '../data/site';
+import Afficheur from '../components/Afficheur.astro';
+import { categories, menus, prix, site } from '../data/site';
+const affiche = [`Menus A à E ${prix(menus[0].prix)}`, ...categories.map((c) => `${c.titre} ${c.plats.length}`), `Prix à confirmer au ${site.telephoneLisible}`];
 const notes: Record<string, string> = {
   ramen: 'Bouillon tonkotsu, shoyu ou miso, jusqu’au curry épicé de la maison.',
   nouilles: 'Nouilles de riz, katokichi et yakisoba, sautées ou en bouillon.',
@@ -16,8 +18,9 @@ const photoDe: Record<string, 'ramen' | 'gyoza' | 'tempura' | 'yakitori'> = { ra
 ---
 <Base page="carte" title="La carte" description="La carte de Yummy Ramen à Namur : ramen dès 9,80 €, nouilles, menus A à E à 15,80 €, accompagnements, desserts, saké et bières japonaises.">
   <section class="page-tete wrap">
-    <h1 class="display display--mega page-tete__h1" data-split>La carte</h1>
+    <h1 class="display display--mega page-tete__h1" data-split="lines" data-intro>La carte</h1>
     <p>Relevée sur la carte imprimée 2024. Les prix peuvent changer : confirmez-les au 081 43 50 06.</p>
+    <Afficheur messages={affiche} class="page-tete__afficheur" />
   </section>
   <nav class="carte__nav" aria-label="Catégories de la carte">
     <ul>{categories.map((c) => <li><a href={`#${c.id}`}>{c.titre}</a></li>)}</ul>
@@ -26,17 +29,17 @@ const photoDe: Record<string, 'ramen' | 'gyoza' | 'tempura' | 'yakitori'> = { ra
     <section class="cat" id={c.id} aria-labelledby={`t-${c.id}`}>
       <div class="wrap grille cat__grille">
         <div class="cat__tete">
-          <h2 id={`t-${c.id}`} class="display display--xl">{c.titre}</h2>
+          <h2 id={`t-${c.id}`} class="display display--xl" data-split="lines">{c.titre}</h2>
           <p>{notes[c.id]}</p>
-          {photoDe[c.id] && <figure class="cadre cat__photo"><Photo cle={photoDe[c.id]} widths={[400, 700]} sizes="(max-width: 48rem) 92vw, 22rem" /></figure>}
+          {photoDe[c.id] && <figure class="cadre cat__photo" data-reveal="clip"><Photo cle={photoDe[c.id]} widths={[400, 700]} sizes="(max-width: 48rem) 92vw, 22rem" /></figure>}
         </div>
         <div class="cat__liste">
           {c.id === 'menus' ? (
-            <ul class="index index--gros">
+            <ul class="index index--gros" data-reveal="up">
               {menus.map((m) => <li class="index__ligne"><span class="index__code">{m.lettre}</span><span class="index__nom">Ramen + {m.nom.toLowerCase()}</span><span class="index__prix">{prix(m.prix)}</span></li>)}
             </ul>
           ) : (
-            <ul class="index">
+            <ul class="index" data-reveal="up">
               {c.plats.map((p, i) => (
                 <li class="index__ligne"><span class="index__code">{codes[c.id]}{String(i + 1).padStart(2, '0')}</span><span class="index__nom">{p.nom}{p.note && <small>{p.note}</small>}</span><span class="index__prix">{prix(p.prix)}</span></li>
               ))}

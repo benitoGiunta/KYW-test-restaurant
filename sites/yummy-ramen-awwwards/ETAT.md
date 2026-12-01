@@ -1,22 +1,30 @@
-# ETAT : yummy-ramen, variante awwwards, phase 1 (construction-1)
+# ETAT : yummy-ramen, variante awwwards, phases 1 et 2 (construction-2 faite le 01/12/2026)
 
 ## Fait
-- Concept « kenbaiki » (distributeur de tickets, verbe « appuyer », ancre menus A à E), DESIGN.md complet (brief, 3 concepts notés, Concept Card, palette, typo, grille, composition, checklist 1 à 18).
-- Scaffold Astro (engine copié de sanga-awwwards, Base.astro, Header, Footer, Horaires, Photo), polices Dela Gothic One + IBM Plex Mono.
-- Contenu : `src/data/site.ts` + `src/data/carte.json` (89 lignes de la carte imprimée 2024, prix en nombres).
-- Pages : `/`, `/carte/`, `/a-propos/`, `/reservation/`, 404 dessinée ; mise en page statique complète, sans JS de mouvement (transition de page seulement).
-- Build OK (`pnpm build:site sites/yummy-ramen-awwwards`), 0 débordement horizontal à 1440, 1280, 1024, 390 sur les 5 pages ; favicon, apple-touch, OG (capture de l'accueil).
+- Phase 1 : concept « kenbaiki » (distributeur de tickets, verbe « appuyer », ancre menus A à E), DESIGN.md, scaffold Astro, contenu, 5 pages, build.
+- Phase 2 :
+  - Reveals déclaratifs : h1 `data-split="lines" data-intro` partout, fenêtre et actions du hero en `data-reveal` intro, h2 en `data-split="lines"`, photos en `clip`, listes en `up`, « À table. » du pied.
+  - Signature (`src/motion/kenbaiki.ts`, `panneau()`) : à l'arrivée du panneau les lampes A à E s'allument en série puis A s'enfonce ; survol, focus ou appui d'une touche : elle s'enfonce, son ticket papier (bord denté) sort en clip-path (0,6 s, `ease.out`), le précédent rentre. Téléphone et tablette : la rangée en scroll-snap appuie la touche entièrement visible (IntersectionObserver).
+  - Module pilote : variable `reveil` (pointeur et appuis) qui accélère l'afficheur et la respiration de la lampe d'en-tête ; `startIdle()` sur `gsap.ticker`, pause hors écran.
+  - Afficheur défilant (`components/Afficheur.astro`, aria-hidden) dans la fenêtre du hero et sous chaque tête de page (carte, maison, réservation, 404) : repos visible sur les 5 pages.
+  - Transition : bande papier puis bandeau rouge descendent (bord denté), puis continuent vers le bas (`motion/setup.ts`).
+  - Menu du téléphone (< 40 rem) : bouton « Menu », panneau plein écran à touches, focus piégé, Échap, retour du focus (`motion/menu.ts`) ; nav et « Appeler » d'en-tête masqués au téléphone, CTA d'appel dans le menu.
+  - Hovers : 3 traitements (s'enfoncer, filet ambre, soulignement utilitaire) sous `(hover: hover)`, mêmes états au focus, `:active` ; lien du pied KYW souligné au survol.
+  - 404 : le ticket s'imprime à l'arrivée (intro).
+  - Mobile : photo du hero en 4/3 au téléphone (CTA à 765 px sur 844).
+  - Checklist 19 à 47 dans DESIGN.md avec preuves. Build OK.
 
-## Reste (phases 2 et 3)
-- Phase 2 : signature (touche enfoncée + ticket qui sort en clip-path), hover rôles, lampe d'en-tête au repos, reveals, transition affinée, curseur facultatif.
-- Phase 3 : QA navigateur, jury, OG composée, performance, a11y (axe), RAPPORT.md, points 42 à 63 de la checklist.
-- Menu du téléphone : la nav tient sur une 2e ligne (3 liens) ; pas de menu plein écran.
+## Reste (phase 3)
+- Shoot complet (agent captures), jury, `report.json` : points 29, 35, 36, 39, 44, 45, 47 ; RAPPORT.md ; OG composée (nom, photo, sans interface) ; axe ; performance.
+- Vérifier à l'œil : repli réduit (`r-*`), hauteur du bas du panneau (6,5 rem réservés au ticket), transition sur page longue.
 
 ## Décisions et hypothèses
-- Adresse Namur (Rue de Bruxelles 26) retenue contre le siège BCE de Dinant ; horaires du site (12:00-15:30 / 18:00-22:30, lundi fermé).
-- Pas de mailto (e-mail inconnu), pas de formulaire ; CTA `tel:` + lien de commande en ligne du client + Facebook.
-- Photos : 01 réelle ; 02 à 04 d'aspect banque d'images, origine à confirmer, créditées en conséquence ; 05 (bibimbap absent de la carte), 06 (logo 70 px), 07 à 10 (planches) non utilisées.
-- Histoire : 3 paragraphes limités à ce que le site client affirme ; année, fondateurs et équipe en bloc `placeholder` (`.manque`).
-- Avis : note Google 4,4 (266, Rankeat) et Takeaway 4,5 (62) et un extrait Takeaway réel (Jean-Jacques, 19/04/2026), sourcés. Aucune distinction inventée.
-- Loader non, GL non (justifiés dans DESIGN.md).
-- Valeur à surveiller : la carte imprimée date de 2024, mention affichée sur le site.
+- Phase 1 : voir DESIGN.md (adresse Namur, horaires du site, pas de mailto, photos 02 à 04 d'origine à confirmer, avis sourcés, loader non, GL non).
+- Pas de curseur suiveur (curseur natif seul).
+- Prix plancher des ramen sur l'afficheur : hors « Ramen poulet enfant » (7,50 €), cohérent avec « dès 9,80 € » du hero.
+- Touche A appuyée dans le HTML (état sans JS et mouvement réduit = capture de la Concept Card).
+
+## Pièges
+- `.touche` a `translate` (contexte d'empilement) : le ticket en `z-index: -1` reste sous la touche mais au-dessus de son fond ; le ticket est sous la touche (`top: 100%`), pas de recouvrement.
+- `.carte__nav` collante : `top` 4,2 rem au bureau, 4,3 rem au téléphone (en-tête sur une ligne depuis le bouton Menu).
+- Serveur de test : `serve.mjs dist --port 4417` lancé en arrière-plan, tué par PID.

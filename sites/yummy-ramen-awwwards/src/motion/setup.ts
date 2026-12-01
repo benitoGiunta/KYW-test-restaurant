@@ -1,7 +1,10 @@
-// Motion globale de Yummy Ramen. Phase 1 : transition de base seulement (deux volets rouges, bandeau de ticket qui passe).
-// Phase 2 : la touche s'enfonce, le ticket s'imprime (voir DESIGN.md, Concept Card).
+// Motion globale de Yummy Ramen (concept « kenbaiki »).
+// Transition de page : le ticket sort de la fente. Une bande de papier thermique puis le bandeau rouge descendent
+// sur la page (bord denté en bas), puis continuent leur course vers le bas pour livrer la page suivante.
 import { gsap } from 'gsap';
 import { setTransition, ease } from '../engine';
+import { initKenbaiki } from './kenbaiki';
+import { initMenu } from './menu';
 
 export function setupMotion() {
   const volets = (c: HTMLElement) => c.querySelectorAll<HTMLElement>('.curtain__panel');
@@ -10,15 +13,17 @@ export function setupMotion() {
       const [a, b] = volets(c);
       return gsap.timeline()
         .set(c, { autoAlpha: 1 })
-        .fromTo(a, { xPercent: -101 }, { xPercent: 0, duration: 0.6, ease: ease.inOut }, 0)
-        .fromTo(b, { xPercent: -101 }, { xPercent: 0, duration: 0.6, ease: ease.inOut }, 0.06);
+        .fromTo(b, { yPercent: -102 }, { yPercent: 0, duration: 0.55, ease: ease.inOut }, 0)
+        .fromTo(a, { yPercent: -102 }, { yPercent: 0, duration: 0.55, ease: ease.inOut }, 0.08);
     },
     enter: (c) => {
       const [a, b] = volets(c);
       return gsap.timeline()
-        .to(b, { xPercent: 101, duration: 0.7, ease: ease.inOut }, 0.05)
-        .to(a, { xPercent: 101, duration: 0.7, ease: ease.inOut }, 0.11)
+        .to(a, { yPercent: 102, duration: 0.65, ease: ease.inOut }, 0.05)
+        .to(b, { yPercent: 102, duration: 0.65, ease: ease.inOut }, 0.12)
         .set(c, { autoAlpha: 0 });
     },
   });
+  initKenbaiki();
+  initMenu();
 }

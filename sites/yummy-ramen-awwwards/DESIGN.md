@@ -65,7 +65,7 @@ Références réelles : l'ambre et le noir du site actuel du restaurant (jaune d
 - Réservation : téléphone en display, infos en colonne 8 ; 404 : ticket non imprimé.
 - Mobile 390 : titre recalé à `(100vw - 2 gutter) / 4,9` (nom du hero) et `/ 7,1` (titres de page), fenêtre du hero sous le titre, touches en strip `overflow-x` + `scroll-snap`, nav en deuxième ligne, tableaux d'horaires en flex.
 
-**Mouvement (à planifier, phase 2)** : easing de l'engine `ease.out` pour la sortie du ticket, `ease.inOut` pour la transition. Transition de page : deux volets rouges qui balaient de gauche à droite (bandeau de ticket), 0,6 s par sens (déjà dans `motion/setup.ts`). Rôles de hover : CTA et touches = s'enfoncer (translate 2 à 4 px, ombre réduite) ; nav = filet ambre ; photos = aucun traitement de plus ; liens texte = soulignement permanent, couleur au survol ; utilitaires = couleur. État de repos : la lampe d'en-tête respire (opacité 0,7 à 1, 3 s, sur l'horloge GSAP) ; le reste est immobile, décidé : un panneau de commande ne bouge pas tant qu'on n'appuie pas.
+**Mouvement (phase 2, fait)** : une famille d'easing (`ease` de l'engine : `out` pour les sorties de ticket et reveals, `inOut` pour la transition, `soft` pour le ticket qui rentre). Transition de page : le ticket sort de la fente ; une bande de papier thermique puis le bandeau rouge descendent sur la page (bord denté), puis poursuivent vers le bas, 0,55 s à l'aller, 0,65 s + 0,12 s au retour (`motion/setup.ts`). Rôles de hover (3 traitements) : touches (CTA, touches A à E, menu, bouton Menu) = s'enfoncer (translate 2 à 4 px, ombre réduite) ; nav et liens texte = filet ambre qui se trace ou s'épaissit ; utilitaires = soulignement qui apparaît ; photos sans traitement. État de repos : l'afficheur du distributeur (bande ambre défilante, copie décorative des infos de la page) avance à 34 px/s et la lampe d'en-tête respire, sur `gsap.ticker`, en pause hors écran ; le pointeur et chaque appui « réveillent » la machine (vitesse x 4,5 au plus, retour en veille en ~2 s). Curseur : natif seul, pas de follower (décision : un distributeur n'a pas de curseur, l'appui suffit).
 
 **Test de généricité** : « un modèle générique atterrirait-il ici ? » (1) héros nom + photo + deux boutons : oui, corrigé par le nom en mega coupé sur deux lignes, la photo en fenêtre éclairée et le bouton à ombre d'appui ; (2) trois colonnes de cartes : non, remplacé par une rangée de touches lettrées ; (3) témoignage en carte : non, une note géante et une phrase en display ; (4) pied en liens : corrigé en dernière touche (« À table. » et le numéro en display).
 
@@ -74,7 +74,7 @@ Références réelles : l'ambre et le noir du site actuel du restaurant (jaune d
 1. [x] Trois concepts, trois territoires (matière, process, formel), notés, ancre, test de l'échange : tableau « Trois concepts » ci-dessus.
 2. [x] Aucun exemple travaillé : ni cadre, ni solde courant, ni braise qui refroidit, ni mise en place, ni phrase unique ; le concept vient du distributeur de tickets et des menus A à E (carte, `site.ts` ligne `menus`).
 3. [x] Concept Card au format exact, verbe « appuyer ».
-4. [~] Concept au pied (« À table. », ticket n° 26, deux lampes : `Footer.astro`), carte (index à codes R01, touche lettrée A à E), réservation (le numéro en display, l'ordre « on décroche »), 404 (ticket non imprimé : `404.astro`) ; le geste d'appui complet arrive en phase 2.
+4. [x] Concept au pied (« À table. », ticket n° 26, deux lampes : `Footer.astro`), carte (index à codes R01, touche lettrée A à E), réservation (le numéro en display, l'ordre « on décroche »), 404 (ticket non imprimé : `404.astro`) ; geste d'appui complet en phase 2 (`motion/kenbaiki.ts` `panneau()`).
 5. [x] Moment signature et recette : touche enfoncée puis ticket qui sort en clip-path (Concept Card), à construire en phase 2.
 6. [x] Palette de 6 rôles plus papier, références nommées : tableau Palette.
 7. [x] Défauts à éviter : crème/serif/terracotta (écarté, justifié), acide sur noir (justifié), dégradés violets (aucun), verre dépoli (aucun), eyebrow sur chaque titre (aucun : seuls les tickets portent une en-tête fonctionnelle), 01/02/03 décoratifs (aucun : les codes R01, A, B sont des codes de carte), Inter/Fraunces/Instrument/Playfair (aucun).
@@ -91,3 +91,35 @@ Références réelles : l'ambre et le noir du site actuel du restaurant (jaune d
 18. [x] Mobile 390 recomposé : mesures `yr-mesure` (0 débordement horizontal sur 5 pages x 4 viewports, `.logs/yr-mesure.log`), strip de touches en `scroll-snap`.
 
 Mesures (hero, `getBoundingClientRect`) : 1440x900 h1 x 33 à 821, CTA y 641 (visible), fenêtre x 854 ; 1280x720 CTA y 590 ; 1024x768 CTA y 521 ; 390x844 CTA y 801 ; tous les `.display` à `left` >= gouttière.
+
+### Phase 2 (construction-2)
+
+19. [x] Menu mobile : bouton « Menu » `aria-expanded`, `#panneau-menu` plein écran `role="dialog" aria-modal`, focus piégé (boucle Tab), Échap ferme, focus rendu au bouton (`motion/menu.ts`) ; mesure Playwright 390 : `{"a":{"exp":"true"},"inside":true,"b":{"exp":"false","foc":"tete__menu"}}` (`.logs/yr2-check2.log`).
+20. [x] Engine verbatim (`src/engine/`, `astro.ts`), `transition:animate="none"` sur `<html>` et `transition:persist` sur `#curtain` (`Base.astro` l. 35 et 72) ; ni `#gl` ni `#cursor` (pas de GL, pas de follower).
+21. [x] Une horloge : `gsap.ticker.add` (`kenbaiki.ts` l. 43) ; grep de `motion/ components/ pages/ layouts/` : aucun `addEventListener('scroll')` ni `requestAnimationFrame`.
+22. [x] Code de page dans `onPage()` avec nettoyage rendu (`kenbaiki.ts` l. 127, `menu.ts` l. 7) ; aucun code DOM au niveau module.
+23. [x] Aucune CSS `transform` sur un élément GSAP (grep `transform:` dans `site.css` et `tokens.css` : 0) ; touches en `translate` CSS (non animées par GSAP), tickets animés en `clipPath` et `y` par GSAP.
+24. [x] Module pilote `motion/kenbaiki.ts` : variable `etat.reveil`, `startIdle()` (l. 17), influence du pointeur (`bouge`, l. 44), appel unique depuis `setup.ts`.
+25. [x] Loader : non, décidé (Concept Card) ; aucun composant ni `role="status"`.
+26. [x] Transition du concept (ticket qui descend), 0,63 s à l'aller, 0,77 s au retour (`setup.ts`) ; capture `.shots/yr2/yr2-transition.png`.
+27. [x] Intro `data-intro` avec `data-split="lines"` sur chaque h1 et `data-reveal` sur la fenêtre du hero et le bloc d'actions (`index.astro`) ; grep `data-intro` sans split ni reveal : 0.
+28. [x] Épinglages : sans objet (aucun pin ni scrub ; nav de carte et titres de catégorie en `position: sticky` CSS).
+29. [~] Repli statique dessiné : `html:not(.motion)` garde la touche A appuyée, ticket sorti, afficheur fixe (`site.css` l. 295) ; mesure réduite : 0 élément caché, ticket A `inset(0%)` ; à lire à l'œil en phase 3 (`r-*`).
+30. [x] Copies décoratives `aria-hidden` : afficheur (`Afficheur.astro`), tickets des touches, en-tête du menu ; aucun titre dupliqué.
+31. [x] Une famille d'easing (`ease.*`), durées 0,3 à 1,3 s (grands objets plus lents), stagger 50 à 80 ms (menu 50 ms, lampes A à E 70 ms, lignes 80 ms).
+32. [x] Trois traitements, dans le verbe « appuyer » (paragraphe Mouvement ; `site.css` l. 227 à 245).
+33. [x] Hover sous `@media (hover: hover)` (`site.css` l. 232, 272), même état sur `:focus-visible`, `:active` présent ; signature des touches pilotée aussi par `focus` et `pointerdown`, active en mouvement réduit (classe sans tween).
+34. [x] Liens texte `.lien` soulignés au repos (l. 10).
+35. [ ] `hover.noHoverChange` : à prouver en phase 3 (`report.json`).
+36. [~] Repos : afficheur défilant mesuré en mouvement sur les 5 pages à 1440 et 390 (`affMove: true`, `.logs/yr2-check2.log`) ; `desktop.idleMotion` à prouver en phase 3.
+37. [x] Curseur natif seul ; au toucher, la rangée en scroll-snap appuie la touche entièrement visible (IntersectionObserver, `kenbaiki.ts` `brancher`), aucune copy « survolez ».
+38. [x] Aucun blur animé, aucune `box-shadow` au scroll, aucun `will-change` (grep : 0).
+39. [~] Réduit : pas de Lenis (engine), pas de GL, pas de scrub, pas de loader ; mesure Playwright `reducedMotion` : 0 élément caché, `.motion` absent ; `reduced.*` de `report.json` en phase 3.
+40. [x] GL : sans objet, décision écrite (Concept Card, « GL non »).
+41. [x] Sans objet (pas de GL).
+44. [~] Skip link « Aller au contenu » en premier (`Base.astro`), anneau ambre `:focus-visible` (engine.css), encre sur papier ; à mesurer en phase 3.
+45. [ ] Contraste AA par état : phase 3.
+46. [x] Tout le texte est du DOM (pas de canvas).
+47. [~] Cibles : CTA 48 px, « Appeler » d'en-tête 40 px (masqué au téléphone, remplacé par le CTA 48 px du menu), bouton Menu et Fermer 44 px ; `smallTargets` en phase 3.
+
+Mesures phase 2 (`.logs/yr2-check2.log`, `.logs/yr2-cta.log`) : 0 erreur console sur 5 pages x 2 largeurs ; `scrollWidth` = largeur sur les 10 vues ; bas du CTA du hero 713 px (1440x900), 659 (1280x720), 570 (1024x768), 765 (390x844) ; survol de la touche C au bureau : C seule appuyée, ticket `inset(0%)`.
