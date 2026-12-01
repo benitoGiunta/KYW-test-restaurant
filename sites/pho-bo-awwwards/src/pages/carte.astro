@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Ligne from '../components/Ligne.astro';
+import { site, familles, categorie, boissons, prix, nbArticles } from '../data/site';
+---
+<Base page="carte" title="La carte" description={`La carte de Phở Bo à Namur : ${nbArticles} références numérotées, phở, bobun, rice paper rolls, pâtes de riz, spécialités thaï, dim sum. À emporter, dès 3 €.`}>
+  <section class="entete" aria-labelledby="titre-carte">
+    <div class="wrap">
+      <h1 id="titre-carte" class="display display--xl" data-split="lines" data-intro>La planche</h1>
+      <p class="entete__chapeau" data-reveal="up" data-intro data-delay="0.2">{nbArticles} références, toutes numérotées. Commandez en ligne ou appelez le 081 400 628. La feuille « végé » signale les plats végétariens. Prix en euros, à emporter.</p>
+      <nav class="carte__saut" aria-label="Familles de la carte">
+        <ul>
+          {familles.map((f) => <li><a class="saut" href={`#${f.ancre}`}><span class="saut__l" aria-hidden="true">{f.lettre}</span><span>{f.titre}</span></a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  {familles.map((f, i) => {
+    const c = categorie(f.cat);
+    return (
+      <section class={`section rayon ${i % 2 ? 'rayon--inverse' : ''}`} id={f.ancre} aria-labelledby={`t-${f.ancre}`}>
+        <div class="wrap grille rayon__grille">
+          <div class="rayon__tete">
+            <p class="rayon__lettre" aria-hidden="true">{f.lettre}</p>
+            <h2 id={`t-${f.ancre}`} class="display display--l rayon__titre" data-split="lines">{f.titre}</h2>
+            <p class="rayon__ligne">{f.ligne}</p>
+            <figure class="rayon__photo" data-reveal="scale"><Photo cle={f.photo} decorative widths={[320, 480, 800]} sizes="(max-width: 48rem) 60vw, 26vw" /></figure>
+          </div>
+          <ul class="planche-liste" role="list">
+            {c.plats.map((p) => <Ligne plat={p} />)}
+          </ul>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="section rayon rayon--bar" id="boissons" aria-labelledby="t-boissons">
+    <div class="wrap grille rayon__grille">
+      <div class="rayon__tete">
+        <h2 id="t-boissons" class="display display--l rayon__titre" data-split="lines">Boissons</h2>
+      </div>
+      <ul class="planche-liste" role="list">
+        {boissons.plats.map((p) => <Ligne plat={p} />)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section cta-fin" aria-label="Commander">
+    <div class="wrap cta-fin__corps">
+      <p class="cta-fin__mot display display--l" data-split="lines">Votre numéro est choisi ?</p>
+      <div class="hero__actions">
+        <a class="cta" href={site.commandeUrl} rel="noopener"><span class="cta__txt">Commander en ligne</span></a>
+        <a class="cta cta--ghost" href={site.telephoneHref}><span class="cta__txt">Appeler le <span class="nw">{site.telephoneLisible}</span></span></a>
+      </div>
+    </div>
+  </section>
+</Base>

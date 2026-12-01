@@ -11,8 +11,9 @@ let exit: ((root: HTMLElement) => gsap.core.Timeline) | null = null;
 /** Replace the exit choreography (the loader → hero handoff). Return a timeline. */
 export const setLoaderExit = (fn: (root: HTMLElement) => gsap.core.Timeline) => { exit = fn; };
 
-const MIN = 0.7; // seconds: long enough to read as a designed moment
-const MAX = 2.6; // seconds: a longer loader is a usability problem
+const COURT = typeof matchMedia === 'function' && matchMedia('(max-width: 767px)').matches; // mobile : loader plus bref
+const MIN = COURT ? 0.4 : 0.7; // seconds: long enough to read as a designed moment
+const MAX = COURT ? 1.4 : 2.6; // seconds: a longer loader is a usability problem
 
 function criticalAssets(): Promise<unknown>[] {
   const imgs = [...document.querySelectorAll<HTMLImageElement>('img[data-critical], [data-intro] img, [data-gl-instant] img')];
@@ -51,6 +52,7 @@ export async function runLoader(): Promise<void> {
   });
 
   // Exit. Author per project with setLoaderExit(): it is the first handoff every visitor sees.
+  if (COURT) { await gsap.to(root, { autoAlpha: 0, duration: 0.25 }); return finish(root); }
   if (exit) { await exit(root); return finish(root); }
   await gsap.timeline()
     .to(root.querySelectorAll('[data-loader-out]'), { yPercent: -110, duration: 0.7, ease: ease.inOut, stagger: 0.05 })

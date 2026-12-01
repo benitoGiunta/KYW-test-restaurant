@@ -42,9 +42,12 @@ function ouvert() {
     if (enCours) { texte = `Ouvert jusqu'à ${enCours.fermeture.replace(':', 'h')}`; etat = 'ouvert'; }
     else if (prochain) { texte = `Ouvre à ${prochain.ouverture.replace(':', 'h')}`; etat = 'bientot'; }
     else {
+      // Jour sans créneau connu (dimanche : horaires non communiqués) : on ne dit pas « fermé », on dit ce qu'on sait.
+      const inconnu = !auj.length;
+      if (inconnu) etat = 'inconnu';
       for (let d = 1; d <= 7; d++) {
         const j = (jour + d) % 7;
-        if (horaires[j]?.length) { texte = `Fermé · ouvre ${noms[j]} ${horaires[j][0].ouverture.replace(':', 'h')}`; break; }
+        if (horaires[j]?.length) { texte = `${inconnu ? 'Aujourd’hui non communiqué' : 'Fermé'} · ouvre ${noms[j]} ${horaires[j][0].ouverture.replace(':', 'h')}`; break; }
       }
     }
     if (texte) { p.textContent = texte; p.dataset.etat = etat; }
@@ -131,7 +134,7 @@ function empile() {
   const items = q('[data-empile-item]', section);
   const prix = section.querySelector<HTMLElement>('[data-empile-prix]');
   if (prefersReducedMotion() || !couches.length) { items.forEach((i) => i.classList.add('is-on')); return; }
-  const split = prix ? SplitText.create(prix, { type: 'chars' }) : null;
+  const split = prix ? SplitText.create(prix, { type: 'chars', aria: 'none' }) : null;
   const tl: gsap.core.Timeline = gsap.timeline({
     scrollTrigger: { trigger: section.closest('.empile') || section, start: 'top top+=56', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
       onUpdate: (st) => { const t = st.progress * tl.duration(); items.forEach((it, i) => it.classList.toggle('is-on', t >= i * 0.9 + 0.2)); } },
@@ -139,7 +142,7 @@ function empile() {
   couches.forEach((c, i) => {
     tl.fromTo(c, { yPercent: -60, rotate: i % 2 ? 8 : -8, autoAlpha: 0, transformOrigin: '50% 50%' }, { yPercent: 0, rotate: 0, autoAlpha: 1, duration: 1, ease: ease.spring }, i * 0.9);
   });
-  if (split) tl.from(split.chars, { yPercent: 110, autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: ease.spring }, couches.length * 0.9 - 0.2);
+  if (split) tl.from(split.chars, { yPercent: 110, autoAlpha: 0, duration: 0.5, stagger: 0.04, ease: ease.spring }, 0.3);
   tl.to({}, { duration: 0.4 });
   return () => { split?.revert(); items.forEach((i) => i.classList.remove('is-on')); };
 }

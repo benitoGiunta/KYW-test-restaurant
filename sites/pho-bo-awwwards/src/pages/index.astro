@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Horaires from '../components/Horaires.astro';
+import { u } from '../lib/url';
+import { site, familles, categorie, prix, nbArticles, veggies, platParCode } from '../data/site';
+const fam = familles.map((f) => {
+  const ps = categorie(f.cat).plats.filter((p) => p.code !== 'M2'); // M2 = option de M1, non comptée
+  const min = Math.min(...ps.map((p) => p.prix)), max = Math.max(...ps.map((p) => p.prix));
+  return { ...f, n: ps.length, min, max };
+});
+const s2 = platParCode('S2'), s1 = platParCode('S1');
+---
+<Base page="home" description={site.description}>
+  <section class="hero" aria-labelledby="titre-accueil">
+    <div class="wrap grille hero__grille">
+      <div class="hero__gauche">
+      <h1 id="titre-accueil" class="display display--mega hero__titre" data-split="lines" data-intro><span>Phở</span><span>Bo</span></h1>
+      <div class="hero__bas" data-reveal="up" data-intro data-delay="0.35">
+        <p class="hero__chapeau">Street food vietnamienne et thaïe à emporter, au cœur de Namur. {nbArticles} références, chacune a son numéro : dites-le, on prépare.</p>
+        <div class="hero__actions">
+          <a class="cta" href={site.commandeUrl} rel="noopener"><span class="cta__txt">Commander en ligne</span></a>
+          <a class="cta cta--ghost" href={site.telephoneHref}><span class="cta__txt">Appeler le <span class="nw">{site.telephoneLisible}</span></span></a>
+        </div>
+        <p class="hero__adresse">{site.adresse.rue} {site.adresse.numero}, {site.adresse.cp} {site.adresse.commune}. Ouvert du lundi au samedi, midi et début d’après-midi.</p>
+      </div>
+      </div>
+      <div class="hero__droite">
+        <figure class="hero__bol annonce" data-annonce>
+          <div class="hero__disque" aria-hidden="true"></div>
+          <div class="annonce__plats">
+            {fam.map((f, i) => (
+              <div class={`annonce__plat${i === 0 ? ' is-on' : ''}`} data-plat={f.lettre}>
+                <Photo cle={f.photo} decorative widths={i === 0 ? [480, 800, 1080] : [480, 800]} sizes="(max-width: 48rem) 80vw, 44vw" prioritaire={i === 0} />
+              </div>
+            ))}
+          </div>
+          <figcaption>
+            {fam.map((f, i) => (
+              <span class="annonce__legende" data-legende hidden={i !== 0}><span class="ligne__code">{f.lettre}</span><span>{f.titre}, {f.n} {f.n > 1 ? 'plats' : 'plat'}, {f.min === f.max ? prix(f.min) : <>de {prix(f.min)} à <span class="nw">{prix(f.max)}</span></>}{f.lettre === 'M' && <>, + œuf {prix(1)}</>}</span></span>
+            ))}
+          </figcaption>
+        </figure>
+        <ul class="annonce__lettres" aria-label="Choisir une famille">
+          {fam.map((f, i) => (
+            <li><a class={`annonce__lettre${i === 0 ? ' is-on' : ''}`} href={`${u('/carte/')}#${f.ancre}`} data-lettre><span class="roll" aria-hidden="true"><span>{f.lettre}</span><span>{f.lettre}</span></span><span class="sr-only">{f.lettre}, {f.titre}</span></a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section planche" aria-labelledby="titre-planche">
+    <div class="wrap">
+      <div class="planche__tete">
+        <h2 id="titre-planche" class="display display--xl" data-split="lines">Sept lettres, toute la carte</h2>
+        <p class="planche__note" data-reveal="up">Chaque plat porte un code : une lettre pour la famille, un chiffre pour le plat. Le S, c’est la soupe. Le N, le bobun. Choisissez une lettre.</p>
+      </div>
+      <ol class="familles">
+        {fam.map((f) => (
+          <li class="famille">
+            <a class="famille__lien" href={`${u('/carte/')}#${f.ancre}`}>
+              <span class="famille__lettre roll" aria-hidden="true"><span>{f.lettre}</span><span>{f.lettre}</span></span>
+              <span class="famille__texte">
+                <span class="famille__titre display">{f.titre}</span>
+                <span class="famille__ligne">{f.ligne}</span>
+              </span>
+              <span class="famille__prix">{f.n} {f.n > 1 ? 'plats' : 'plat'}, {f.min === f.max ? prix(f.min) : `de ${prix(f.min)} à ${prix(f.max)}`}{f.lettre === 'M' ? `, + œuf ${prix(1)}` : ''}</span>
+              <span class="famille__photo" aria-hidden="true"><Photo cle={f.photo} decorative widths={[240, 480]} sizes="(max-width: 48rem) 28vw, 12vw" /></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section bol" aria-labelledby="titre-bol">
+    <div class="wrap grille bol__grille">
+      <figure class="bol__photo" data-reveal="clip">
+        <Photo cle="pho" decorative widths={[480, 800, 1080]} sizes="(max-width: 48rem) 92vw, 46vw" />
+      </figure>
+      <div class="bol__texte">
+        <h2 id="titre-bol" class="display display--l" data-split="lines">Le numéro S, c’est le phở</h2>
+        <p class="bol__corps" data-reveal="up">Émincés de bœuf cru, bœuf mijoté et boulette de bœuf sur pâtes de riz, avec des légumes aromatiques. Deux tailles, une seule soupe.</p>
+        <dl class="bol__prix" data-reveal="up">
+          <div><dt>S1 · Petite</dt><dd>{prix(s1.prix)}</dd></div>
+          <div><dt>S2 · Grande</dt><dd>{prix(s2.prix)}</dd></div>
+        </dl>
+        <p data-reveal="up"><a class="cta cta--ghost" href={u('/carte/')}><span class="cta__txt">Toute la carte</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section mur" aria-labelledby="titre-mur">
+    <div class="wrap">
+      <h2 id="titre-mur" class="display display--l" data-split="lines">De la cuisine à la boîte</h2>
+      <div class="mur__trame">
+        <figure class="mur__a" data-reveal="up"><Photo cle="emporter" widths={[480, 600]} sizes="(max-width: 48rem) 92vw, 34vw" /><figcaption>Rice paper rolls, en boîte à emporter.</figcaption></figure>
+        <figure class="mur__b" data-reveal="up" data-delay="0.1"><Photo cle="dimsum" decorative widths={[320, 480]} sizes="(max-width: 48rem) 44vw, 22vw" /></figure>
+        <figure class="mur__c" data-reveal="up" data-delay="0.2"><Photo cle="nems" decorative widths={[320, 480]} sizes="(max-width: 48rem) 44vw, 22vw" /></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section heures" aria-labelledby="titre-heures">
+    <div class="wrap grille heures__grille">
+      <h2 id="titre-heures" class="display display--xl heures__titre" data-split="lines">Midi, et un peu après</h2>
+      <div class="heures__col" data-reveal="up">
+        <Horaires />
+        <p class="heures__note">Paiement : {site.paiements.join(', ')}. Pas de livraison à domicile.</p>
+      </div>
+    </div>
+  </section>
+</Base>

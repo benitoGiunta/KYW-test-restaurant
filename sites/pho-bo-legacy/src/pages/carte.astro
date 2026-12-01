@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Row from '../components/Row.astro';
+import carte from '../data/carte.json';
+import { site } from '../data/site';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const n = carte.reduce((s, c) => s + c.items.length, 0);
+---
+<Base title="La carte · Phở Bo, Namur" description="La carte de Phở Bo à Namur : phở, bobun, rice paper rolls, pâtes de riz, spécialités thaïes, extras et boissons, avec les prix." current="carte">
+  <div class="container pagehead">
+    <h1>La carte</h1>
+    <p class="lead">{n} articles en huit rayons. Les numéros sont ceux de la commande en ligne. Retrait sur place, pas de livraison.</p>
+    <ul class="jump" aria-label="Aller à un rayon">{carte.map((c) => <li><a href={`#${c.id}`}>{c.nom}</a></li>)}</ul>
+  </div>
+  <div class="container rule-top">
+    {carte.map((c) => (
+      <section class="cat" id={c.id} aria-labelledby={`h-${c.id}`}>
+        <div class="cat__side">
+          <h2 id={`h-${c.id}`}>{c.nom}</h2>
+          {c.photo && <div class="well" data-slot={c.photo} data-alt={`Plat de la catégorie ${c.nom}, détouré`}><img src={`${b}photos/${c.photo}.webp`} width="900" height="900" alt="" loading="lazy" /></div>}
+        </div>
+        <ul class="rows">{c.items.map((i) => <Row item={i} />)}</ul>
+      </section>
+    ))}
+  </div>
+  <section class="band band--carte screen screen--up" aria-labelledby="h-cmd">
+    <div class="container">
+      <div>
+        <h2 id="h-cmd">Prêt à commander ?</h2>
+        <p>Commande en ligne, retrait rue du Président, du lundi au samedi dès 11 h.</p>
+        <div class="actions"><a class="btn btn--paper" href={site.commande} rel="noopener">Commander à emporter</a><a class="link" href={`${b}#horaires`}>Horaires et adresse</a></div>
+      </div>
+      <figure>
+        <img src={`${b}photos/emporter.webp`} width="600" height="600" alt="Rice paper rolls et sauces, dans leur boîte à emporter" loading="lazy" />
+      </figure>
+    </div>
+  </section>
+</Base>

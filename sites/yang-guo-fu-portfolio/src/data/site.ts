@@ -11,7 +11,7 @@ export type Jour = 'lundi' | 'mardi' | 'mercredi' | 'jeudi' | 'vendredi' | 'same
 
 export interface Creneau { ouverture: string; fermeture: string } // 'HH:MM'
 export interface Horaire { jour: Jour; creneaux: Creneau[]; note?: string } // creneaux vide = fermé ou inconnu
-export interface Plat { nom: string; zh?: string; description: string; prix: string | null; etiquette?: string; placeholder: boolean; badges?: ('végé' | 'épicé' | 'signature')[] }
+export interface Plat { nom: string; zh?: string; description: string; prix: string | null; etiquette?: string; placeholder: boolean; badges?: ('vegan' | 'épicé' | 'signature')[] }
 export interface Categorie { categorie: string; plats: Plat[] }
 export interface Menu { nom: string; prix: string; description: string; placeholder: boolean }
 export interface Photo { src: string; alt: string; largeur: number; hauteur: number; placeholder: boolean }
@@ -102,8 +102,8 @@ export const site: Restaurant = {
       categorie: 'Les bouillons',
       plats: [
         { nom: 'Os de bœuf aux herbes', zh: '经典草本骨汤', description: 'Le classique, légèrement, moyennement ou extra épicé', prix: null, etiquette: '01', placeholder: false, badges: ['épicé'] },
-        { nom: 'Tomates aigre-doux', zh: '酸甜番茄汤', description: 'Aigre-doux, sans produit animal', prix: null, etiquette: '02', placeholder: false, badges: ['végé'] },
-        { nom: 'Mélange pimenté au beurre de cacahuète', zh: '石磨醇香麻辣拌', description: 'Légèrement épicé, sans produit animal', prix: null, etiquette: '03', placeholder: false, badges: ['végé', 'épicé'] },
+        { nom: 'Tomates aigre-doux', zh: '酸甜番茄汤', description: 'Aigre-doux, sans produit animal', prix: null, etiquette: '02', placeholder: false, badges: ['vegan'] },
+        { nom: 'Mélange pimenté au beurre de cacahuète', zh: '石磨醇香麻辣拌', description: 'Légèrement épicé, sans produit animal', prix: null, etiquette: '03', placeholder: false, badges: ['vegan', 'épicé'] },
         { nom: 'Tom yum épicé et acidulé', zh: '酸辣冬阴功', description: 'Légèrement épicé', prix: null, etiquette: '04', placeholder: false, badges: ['épicé'] },
       ],
     },
