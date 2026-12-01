@@ -1,4 +1,4 @@
-# ETAT · six-boulettes · legacy · construction-2 (phase 2 sur 3)
+# ETAT · six-boulettes · legacy · construction-3 (phase 3 sur 3, QA)
 
 ## Fait (phase 2)
 - Nav « masthead » ; menu Popover sous 60rem ; barre d'appel fixe sous 40rem ; skip link ; `scroll-padding-top` 96 px ; breakpoints ramenés à 60rem / 40rem.
@@ -20,3 +20,6 @@
 - Barre d'appel : sans remplissage pour ne pas doubler le primaire du hero.
 - Le script de jour courant et la fermeture du menu sont inline dans `Base.astro` ; sans script le menu marche (Popover natif) et aucun jour n'est marqué.
 - Polices `.ttf` toujours à convertir en woff2 si le poids pose problème.
+
+## Phase 3 (QA)
+- Titre carte raccourci ; build final OK ; RAPPORT.md écrit. Restent : sweep sloplint --render, finish review, log .hallmark (non faits, phase test), contraste du pied KYW sur 404 (composant partagé).
