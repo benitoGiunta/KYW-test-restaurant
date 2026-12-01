@@ -41,7 +41,7 @@ export const accompagnements = ['frites', 'croquettes', 'pommes au four', 'pâte
 export const histoire = [
   'Entre Nous est une brasserie de Namur, au 83 de la rue des Carmes. On y entre dès 9 heures, du lundi au samedi, et le vendredi comme le samedi on y reste jusqu’à 21 heures.',
   'La carte tient en six chapitres : entrées, salades, plats de brasserie, coin du boucher, poissons, pâtes. Les viandes arrivent avec frites, croquettes, pommes au four, pâtes ou gratin dauphinois, et les sauces maison se commandent à part.',
-  'Le nom dit le reste : une table où l’on parle bas, entre nous.',
+  'Le nom dit le reste : une table à Namur, entre nous.',
 ];
 export const equipe: { nom: string; role: string; placeholder?: boolean }[] = []; // inconnue : rien n'est inventé
 
