@@ -139,3 +139,21 @@ Coûts = `usage.cost_usd` de `get_session`. Une ligne de développement addition
 - Contrôle en ligne à 22:33 : 9 sites en HTTP 200, footer, `noindex`, mention, 0 « à confirmer ».
 - Vercel : 3 publications rapprochées. Les corrections n'ont rien pu purger, car le nouveau déploiement n'était pas encore READY. La session mère a purgé à 22:33 : 3 anciens supprimés, 1 seul déploiement conservé.
 - 22:08 : plafond relevé à 0,75. o-poke et brasserie-entre-nous lancés (hebdo 0,66).
+
+## Fin du lot : 29 et 30, totaux (02/12 ~00:05 UTC)
+- **o-poke** (relancé à 22:08) :
+  - publié par sa correction (358a0685) ; développement 18,06 $, correction 1,04 $ ;
+  - bandeau Takeaway remplacé par une photo libre en portfolio et legacy ; **awwwards le garde** (crédité, libellé illustratif) : à trancher.
+- **brasserie-entre-nous** :
+  - publié par sa correction (42fed5c4) ; développement 20,29 $, correction 0,75 $ ;
+  - prix des tagliatelles retiré ; à vérifier : entrecôte 23 €, penne 18,50 €, horaires, adresse (Carmes ou Inquiétude) ;
+  - l'agent de publication du développement a écrasé le fichier de leçons proposées, restauré par l'orchestrateur.
+- **Contrôle final des 90 sites (30 × 3)** :
+  - HTTP 200, footer, `noindex` et mention partout ; 0 « à confirmer », sauf **parfums-d-asie/legacy (1)**.
+  - Scan brouillon : seuls des libellés voulus restent (légendes « Illustration », crédits photo) sur yummy-ramen, o-poke et novobel (404).
+- **Vercel** : purge finale, 1 seul déploiement (dpl_4dPs1pvg9vtkFSnZVXK1z5Pp9TtK, 358a0685) ; `dist/` ≈ 860 Mo, ≈ 8,5 % des 10 Go.
+- **Totaux du lot (30 restaurants, 90 sites)**, coûts `get_session`, avec les sessions coupées et reprises :
+  - développement 617,25 $ et correction 21,69 $, soit **638,94 $, 21,30 $ par restaurant** ;
+  - o-poke annulé à 20:33 : 0,75 $ ; session mère : 84,95 $ ;
+  - **total de la campagne ≈ 724,64 $**.
+- **Hebdomadaire** : 0,48 le 01/12 à 11:56 → 0,72 le 02/12 à 00:03 pour les 7 derniers restaurants, avec d'autres usages du compte entre 14:26 et 20:20. Réinitialisation le 04/12 à 11:00 UTC.
