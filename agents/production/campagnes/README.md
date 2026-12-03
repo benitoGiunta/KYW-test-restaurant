@@ -63,7 +63,8 @@ Produire un message de lancement : `python3 scripts/message-lancement.py <campag
 | --- | --- | --- | --- |
 | `test-1` | premier test des agents finalisés sur 10 nouveaux restaurants (+10 en réserve de file), mode figé, toute la limite hebdomadaire jusqu'au 20/11 10:30 UTC | développement A6, correction A4 | terminée (12 restaurants, `data/usage/test-1/BILAN.md`) |
 | `test-2` | suite du lot 2 : les 8 restaurants non lancés en test-1, mode figé, arrêt à tout fini ou 26 % de la limite hebdomadaire | développement A7, correction A5 | terminée (8 restaurants, `data/usage/test-2/BILAN.md`) |
-| `test-3` | lot 6 de la base KYN : 30 restaurants avec un vrai site (refonte), mode figé, arrêt à tout fini, limite hebdomadaire ou 27/11 10:55 UTC | développement A7, correction A5 | en cours |
+| `test-3` | lot 6 de la base KYN : 30 restaurants avec un vrai site (refonte), mode figé, arrêt à tout fini, limite hebdomadaire ou 27/11 10:55 UTC | développement A7, correction A5 | terminée (30/30 publiés le 01/12) |
+| `test-4` | lot 7 de la base KYN : 15 restaurants avec un site, jamais dans un lot (8 à site confirmé, 3 à site à confirmer, 4 cas douteux à décider au go), mode figé, seuil hebdo 0,75 | développement A7, correction A5.1 | préparée le 03/12/2026, non lancée (attend le go : `session-mere`, `heure-limite`) |
 
 ## Démarrer une campagne depuis une nouvelle conversation
 
