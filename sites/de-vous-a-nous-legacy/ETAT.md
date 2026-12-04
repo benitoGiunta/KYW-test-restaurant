@@ -16,3 +16,6 @@ Shoot complet (captures) et QA 375/1440 sur toute la page (non vu en détail : b
 - Barre sombre en bas des captures en dev = barre d'outils Astro dev, pas le site.
 - Heures des horaires toujours `data-placeholder` (Restaurant Guru, à confirmer) ; jour courant calculé côté client.
 - Hypothèse : `.js.reveal-on` (classe ajoutée par `site.js` une fois les observateurs posés) évite tout contenu masqué si le script échoue.
+
+## Phase 3 (QA) terminée
+Corrigé : og:image, twitter:card, cibles de lien ≥ 24 px (contact, colophon), vérifié par mesure ciblée. Build OK. RAPPORT.md écrit. Reste : sweep sloplint, finish review, 72 cases DESIGN.md, log Hallmark, photo héros plus large.
