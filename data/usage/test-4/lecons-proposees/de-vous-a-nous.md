@@ -1,0 +1,1 @@
+- 2026-12-04 : site WordPress one-page (restaurantdevousanous.be) : /contact est une 404 (ancres), toutes les photos dans page.html en uploads/ (retirer le suffixe -WxH) ; un « curl » dans un heredoc déclenche le hook (écrire le script avec Write) ; Restaurant Guru lisible par WebFetch (GPS, horaires, notes), G&M 503.
