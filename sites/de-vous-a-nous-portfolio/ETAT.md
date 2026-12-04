@@ -37,3 +37,7 @@
 ## Pièges
 - Playwright : `page.clock.install({time})` + `runFor` pour tester le statut ; `/menu/`, `/carte/` etc. n'ont pas de statut (seulement accueil et réservation).
 - Gabarit velours : le voile `.onglets::before` en z-index -1 est masqué par les photos ; même défaut dans `gabarits/velours/` (non corrigé, dossier interdit) : à reporter.
+
+## Phase 3 (QA) — faite
+- Meta description accueil raccourcie (136 car.), build OK. Mesures DOM 7 pages x 2 largeurs : 0 erreur, 0 overflow. Bas de page vérifié. RAPPORT.md écrit.
+- Reste : session mère (UTILISATION.md, publication). Serveur 4501 (PID 15665) appartient à l'agent captures, non tué.

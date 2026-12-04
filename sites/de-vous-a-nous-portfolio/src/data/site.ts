@@ -57,7 +57,7 @@ export const site: Restaurant = {
   baseline: 'Cuisine française de saison, dans une villa entourée de verdure.',
   baselinePlaceholder: true,
   description:
-    'De Vous à Nous, restaurant du chef François Duvivier à Montigny-le-Tilleul : cuisine française, produits frais de Rungis, Menu Dégustation dès 45 €, terrasse sous parasols.',
+    'De Vous à Nous, restaurant du chef François Duvivier à Montigny-le-Tilleul : cuisine française, Menu Dégustation dès 45 €, terrasse.',
   url: 'https://restaurantdevousanous.be',
   typeCuisine: 'Cuisine française',
   adresse: { rue: 'Rue de Grand Bry', numero: '42', cp: '6110', commune: 'Montigny-le-Tilleul', pays: 'BE' },

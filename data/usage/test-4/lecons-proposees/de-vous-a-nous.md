@@ -6,3 +6,4 @@
 - 2026-12-04 · velours (de-vous-a-nous, phase 2) : dans le gabarit, `.onglets::before` (voile) et `.onglets__photos` ont tous deux z-index -1 : le voile passe sous les photos, texte illisible sur photo claire ; mettre le voile en z-index 0 ; un chiffre à 4 chiffres (année) déborde à 320 px avec `--t-mega` : prévoir une classe `chiffre--annee` dès le gabarit.
 - 2026-12-04 · legacy QA : un axe « color-contrast » sur la 404 (#6b787d) était un instantané en plein fondu ; relever la couleur calculée avant de corriger (ici #55646a, conforme).
 - 2026-12-04 · awwwards phase 3 : un rideau aria-hidden présent dans le DOM compte comme texte masqué en reduced motion (shoot.mjs) ; le passer en display:none sous prefers-reduced-motion.
+- 2026-12-04 : un heredoc python placé après une commande refusée par le hook n'est jamais exécuté ; vérifier chaque remplacement par grep sur dist/ avant de conclure.
