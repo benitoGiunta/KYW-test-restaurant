@@ -16,21 +16,21 @@ const a = resto.adresse;
   </section>
 
   <section class="apropos container" id="apropos" aria-labelledby="h-apropos">
-    <h2 id="h-apropos" class="apropos__statement">François Duvivier est installé à Montigny-le-Tilleul depuis 2005.</h2>
+    <h2 id="h-apropos" class="apropos__statement" data-reveal>François Duvivier est installé à Montigny-le-Tilleul depuis 2005.</h2>
     <p class="pencil apropos__ed">Rue de Grand Bry 42, 6110 Montigny-le-Tilleul</p>
-    <div class="apropos__wall">
+    <div class="apropos__wall" data-reveal style="--i:2">
       <p class="dropcap">Il vous accueille dans un cadre chaleureux et verdoyant, pour un moment en famille, entre amis ou entre amoureux.</p>
       <p>Diplômé premier de cuisine de l’Institut Notre-Dame à Fleurus en 2000, il prépare tous les plats à base de produits frais, livrés directement de Rungis-Paris. Une carte des vins très variée les accompagne : n’hésitez pas à demander conseil.</p>
     </div>
     <!-- Hallmark · dropped "midi et soir, sauf le mardi" · contredit le bloc Info (fermé lundi, mardi, samedi midi, dimanche soir) -->
   </section>
 
-  <Photo p={photos.salle} sizes="100vw" class="band" cap="La salle : parquet, murs sombres en lattes, tables dressées." />
+  <Photo p={photos.salle} sizes="100vw" class="band" reveal cap="La salle : parquet, murs sombres en lattes, tables dressées." />
 
   <section class="menu container" id="menu" aria-labelledby="h-menu">
     <div class="menu__side">
       <h2 id="h-menu">Menu Dégustation</h2>
-      <div class="stock card">
+      <div class="stock card" data-reveal>
         <table class="prices">
           <caption class="visually-hidden">Prix du Menu Dégustation</caption>
           <thead><tr><th scope="col"><span class="visually-hidden">Formule</span></th><th scope="col">Sans vins</th><th scope="col">Avec vins</th></tr></thead>
@@ -42,8 +42,8 @@ const a = resto.adresse;
       </div>
     </div>
     <ol class="courses ruled">
-      {degustation.cours.map((c) => (
-        <li class="course">
+      {degustation.cours.map((c, n) => (
+        <li class="course" data-reveal style={`--i:${n}`}>
           <h3 class="course__name">{c.nom}</h3>
           <div class="course__choices">
             {c.choix.map((x, i) => (
@@ -69,7 +69,7 @@ const a = resto.adresse;
         {suggestions.map((s, i) => <button class="tab" role="tab" id={`tab-${s.id}`} aria-controls={`panel-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} type="button">{s.nom}</button>)}
       </div>
       {suggestions.map((s, i) => (
-        <div class="panel" role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} hidden={i !== 0 ? true : undefined} data-open={i === 0 ? '' : undefined}>
+        <div class="panel" role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} data-open={i === 0 ? '' : undefined}>
           <h3 class="visually-hidden">{s.nom}</h3>
           <ul class="rows ruled">
             {s.plats.map((p) => (
@@ -84,7 +84,7 @@ const a = resto.adresse;
 
   <section class="gal container" id="photos" aria-labelledby="h-photos">
     <h2 id="h-photos">Dans l’assiette</h2>
-    <div class="bento">
+    <div class="bento" data-reveal>
       <Photo p={photos.foie} sizes="(min-width: 60rem) 58vw, 100vw" class="b1" />
       <Photo p={photos.viande} sizes="(min-width: 60rem) 30vw, 100vw" class="b2" />
       <Photo p={photos.gibier} sizes="(min-width: 60rem) 30vw, 100vw" class="b3" />
@@ -106,7 +106,7 @@ const a = resto.adresse;
         </address>
       </div>
       <div class="contact__book">
-        <div class="stock card card--book">
+        <div class="stock card card--book" data-reveal>
           <h3>Réserver une table</h3>
           <p>Groupes jusqu’à 40 personnes.</p>
           <p class="card__act"><a class="btn" href={resto.telHref}>{resto.tel}</a></p>
@@ -134,20 +134,7 @@ const a = resto.adresse;
       <p class="small" data-credits>{credit}</p>
     </div>
   </section>
+  <div class="bookbar" data-bookbar>
+    <a class="btn" href={resto.telHref}>Réserver au {resto.tel}</a>
+  </div>
 </Base>
-<script is:inline>
-(() => {
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  const show = (t) => tabs.forEach((x) => {
-    const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
-    const p = document.getElementById(x.getAttribute('aria-controls')); if (p) p.hidden = !on;
-  });
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => show(t));
-    t.addEventListener('keydown', (e) => {
-      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
-      const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n);
-    });
-  });
-})();
-</script>
