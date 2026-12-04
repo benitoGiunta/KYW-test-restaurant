@@ -1,2 +1,3 @@
 2026-12-04 : le hook refuse curl -s -o hors q.sh ; passer tout curl/serveur de contrôle par scripts/q.sh.
 2026-12-04 · revision : chromium Playwright est dans /opt/pw-browsers/chromium-1243/chrome-linux64/chrome (pas chromium-1194) ; le chemin /opt/pw-browsers/chromium n'est pas l'exécutable.
+- 2026-12-04 relecteur-site de-vous-a-nous legacy (passe 2) : dist postérieur à src et captures QA postérieures au dist, réutilisés ; une révision texte + JSON-LD se vérifie par grep du dist et json.loads du bloc ld+json (8 plages), un script axe-core de node_modules sur index + 404.html x 3 largeurs en 1 réponse ; un h3 `visually-hidden` donne un faux « titre débordant » (Range) ; 15 réponses.
