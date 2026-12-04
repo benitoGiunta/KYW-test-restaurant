@@ -1,5 +1,6 @@
 ---
 import { u } from '../lib/url';
+import { site } from '../data/site';
 const path = Astro.url.pathname.replace(/\/+$/, '') + '/';
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
 const courant = (p: string) => (path === u(p).replace(/\/+$/, '') + '/' ? 'page' : undefined);
@@ -7,13 +8,31 @@ const liens = [
   { href: '/carte/', label: 'La carte' },
   { href: '/histoire/', label: 'Histoire' },
 ];
+// Menu mobile : les mêmes destinations, en grand, « vous » en romain et « nous » en italique (le concept).
+const menu = [
+  { href: '/', label: 'Accueil' },
+  { href: '/carte/', label: 'La carte' },
+  { href: '/histoire/', label: 'Histoire' },
+  { href: '/reservation/', label: 'Réserver' },
+];
 ---
 <header class="tete">
   <a class="tete__marque" href={base} aria-current={path === base ? 'page' : undefined} aria-label="De Vous à Nous, accueil">De Vous à <em>Nous</em></a>
   <nav class="tete__nav" aria-label="Navigation principale">
     <ul>
-      {liens.map((l) => <li><a class="nl" href={u(l.href)} aria-current={courant(l.href)}>{l.label}</a></li>)}
+      {liens.map((l) => <li class="tete__lien"><a class="nl" href={u(l.href)} aria-current={courant(l.href)}>{l.label}</a></li>)}
       <li><a class="cta cta--petit" href={u('/reservation/')} aria-current={courant('/reservation/')}><span class="cta__txt">Réserver</span></a></li>
+      <li class="tete__menu-li"><button class="tete__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn><span data-menu-label>Menu</span></button></li>
     </ul>
   </nav>
+  <div id="menu" class="menu" hidden data-menu>
+    <nav aria-label="Menu">
+      <ol class="menu__liste">
+        {menu.map((l, i) => (
+          <li class="menu__l"><a class="menu__lien" href={u(l.href)} aria-current={l.href === '/' ? (path === base ? 'page' : undefined) : courant(l.href)}><span class="menu__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span class="menu__txt">{l.label}</span></a></li>
+        ))}
+      </ol>
+      <p class="menu__appel"><a class="cta cta--grand" href={site.telephoneHref}><span class="cta__txt">Appeler le {site.telephoneLisible}</span></a></p>
+    </nav>
+  </div>
 </header>

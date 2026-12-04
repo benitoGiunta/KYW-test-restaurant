@@ -1,21 +1,22 @@
-# ETAT : de-vous-a-nous · awwwards · construction-1 (phase 1 sur 3)
+# ETAT : de-vous-a-nous · awwwards · construction-2 (phase 2 sur 3)
 
-## Fait
-- Concept « La lettre qui change » (DESIGN.md : brief, 3 concepts notés, Concept Card, système, checklist 1 à 18 prouvée).
-- Scaffold, engine verbatim (copié de le-royal-awwwards), Base.astro (head complet, JSON-LD Restaurant, noindex, KywFooter), polices Sentient et Instrument Sans.
-- `src/data/site.ts` (données réelles de donnees.json), 17 photos du client via astro:assets.
-- 5 pages : `/`, `/carte/`, `/histoire/`, `/reservation/`, 404 ; mise en page statique complète. Build OK (`pnpm build:site`), `dist/de-vous-a-nous/awwwards/` + `pnpm index`.
-- Mesures hero aux 4 viewports : CTA dans la flottaison, aucun débordement horizontal.
+## Fait (phase 1)
+- Concept « La lettre qui change », système, 5 pages statiques, données réelles, 17 photos client, build et index (voir DESIGN.md 1 à 18).
 
-## Reste (phases 2 et 3)
-- Signature : la lettre v vers n (Pile.astro, attributs `data-pile-vous` / `data-pile-nous` déjà posés), repos animé, reveals (`data-split`, `data-reveal` avec `data-intro`), transition (setup.ts minimal : un seul volet), hovers à vérifier au navigateur.
-- QA navigateur complète (shoot, audit, axe, clavier, reduced motion, LCP), tâches RAPPORT.md.
-- og.png composé depuis le hero actuel (régénérer après la phase 2) ; favicon-32 et apple-touch sont des versions PIL simples.
+## Fait (phase 2, 04/12/2026)
+- Signature : `src/components/Lettre.astro` + pilote `src/motion/lettre.ts` (intro du h1 « à vous » → « à nous », pile du pied au scroll, 404 qui hésite) ; repos `src/motion/idle.ts` (respiration ± 3 %, pointeur ± 6 %, vitesse au toucher).
+- Transition `src/motion/setup.ts` : rideau bois, « vous » qui passe à « nous », 0,8 s / 0,95 s.
+- Menu mobile `src/motion/menu.ts` + `Header.astro` (≤ 48rem : marque, Réserver, Menu) ; vérifié au clavier (Playwright).
+- Reveals `data-split`/`data-reveal`/`data-intro` sur toutes les pages ; hovers sous `(hover: hover)` + `:focus-visible` ; zoom photo non cliquable retiré ; pied KYW souligné au survol.
+- Build OK (`scripts/q.sh build pnpm build:site sites/de-vous-a-nous-awwwards`), `pnpm index`. Console : 0 erreur (bureau, mobile, réduit). Mobile 390 : `scrollWidth` = 390.
+- DESIGN.md : checklist 19 à 47 (35, 36, 45 à prouver par report.json en phase 3).
 
-## Décisions et hypothèses
-- Pas de loader, pas de GL (justifié dans la Concept Card).
-- Horaires : bloc Info du site (fermé lun, mar, sam midi, dim soir) + plages Restaurant Guru « à confirmer » ; affichés avec la mention « à confirmer ». Contradiction du dossier (« sauf le mardi » vs lundi aussi) : bloc Info retenu.
-- Menu dégustation : le dossier liste quatre couples ; le rattachement « Saint-Jacques ou ravioles = seconde entrée (menu à 52 €) » est une hypothèse ; supplément fromages 12 € repris tel quel.
-- Aucun avis, note, Michelin ou Gault&Millau affiché. Baseline `placeholder: true` (non affichée telle quelle sauf dans la donnée).
-- Pas de lien RestoBookings (URL inconnue) : tel et e-mail seulement.
-- Budget de prix : le dossier contredit (± 40 € vs 50 à 90 €), non affiché.
+## Reste (phase 3)
+- Shoot complet (agent captures), lire `report.json` : hover (`noHoverChange`, `colorOnly`), `idleMotion`/`idleAt`, `reduced.*`, axe, cibles, LCP, `settledMs`.
+- og.png à régénérer depuis le hero (le h1 est identique au repos), RAPPORT.md.
+
+## Décisions et pièges
+- Pas de loader, pas de GL, pas de follower (Concept Card).
+- La lettre : la vraie lettre est transparente (`-webkit-text-fill-color`), le rouleau `::before` calé à droite (le « v » italique est plus étroit que le « n » : calé à gauche il laissait un trou « v ous »). `--pos` en `1lh` : la hauteur suit l'interligne de chaque titre.
+- En `.motion`, la lettre démarre un cran avant (`--pos: calc(var(--rest) - 1)`) en CSS, donc aucun saut n → v au démarrage ; sans JS ou en réduit elle vaut `--rest`.
+- Le menu est dans `.tete` (contexte d'empilement) avec `z-index: -1` : la barre (marque, Réserver, Fermer) reste lisible au-dessus de l'overlay.
