@@ -1,0 +1,153 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Horaires from '../components/Horaires.astro';
+import { resto, photos, degustation, suggestions, credit, mapsHref } from '../data/site';
+const a = resto.adresse;
+---
+<Base title="De Vous à Nous, restaurant à Montigny-le-Tilleul" description="Restaurant du chef François Duvivier à Montigny-le-Tilleul : Menu Dégustation dès 45 €, suggestions de saison, terrasse et salle dans la verdure.">
+  <section class="hero" aria-labelledby="h-titre">
+    <Photo p={photos.facade} eager pos="50% 60%" sizes="100vw" class="hero__ph" />
+    <div class="container hero__txt">
+      <h1 id="h-titre">De Vous à Nous</h1>
+      <p class="lead">Chez François Duvivier, à Montigny-le-Tilleul.</p>
+      <p class="hero__act"><a class="btn btn--on-dark" href={resto.telHref}>Réserver au {resto.tel}</a><a class="link link--on-dark" href="#menu">Voir le Menu Dégustation</a></p>
+    </div>
+  </section>
+
+  <section class="apropos container" id="apropos" aria-labelledby="h-apropos">
+    <h2 id="h-apropos" class="apropos__statement">François Duvivier est installé à Montigny-le-Tilleul depuis 2005.</h2>
+    <p class="pencil apropos__ed">Rue de Grand Bry 42, 6110 Montigny-le-Tilleul</p>
+    <div class="apropos__wall">
+      <p class="dropcap">Il vous accueille dans un cadre chaleureux et verdoyant, pour un moment en famille, entre amis ou entre amoureux.</p>
+      <p>Diplômé premier de cuisine de l’Institut Notre-Dame à Fleurus en 2000, il prépare tous les plats à base de produits frais, livrés directement de Rungis-Paris. Une carte des vins très variée les accompagne : n’hésitez pas à demander conseil.</p>
+    </div>
+    <!-- Hallmark · dropped "midi et soir, sauf le mardi" · contredit le bloc Info (fermé lundi, mardi, samedi midi, dimanche soir) -->
+  </section>
+
+  <Photo p={photos.salle} sizes="100vw" class="band" cap="La salle : parquet, murs sombres en lattes, tables dressées." />
+
+  <section class="menu container" id="menu" aria-labelledby="h-menu">
+    <div class="menu__side">
+      <h2 id="h-menu">Menu Dégustation</h2>
+      <div class="stock card">
+        <table class="prices">
+          <caption class="visually-hidden">Prix du Menu Dégustation</caption>
+          <thead><tr><th scope="col"><span class="visually-hidden">Formule</span></th><th scope="col">Sans vins</th><th scope="col">Avec vins</th></tr></thead>
+          <tbody>
+            {degustation.prix.map((r) => <tr><th scope="row">{r.label}</th><td class="num">{r.sans}</td><td class="num">{r.vins}</td></tr>)}
+          </tbody>
+        </table>
+        <p class="card__note">La sélection de vins accompagne chaque entrée, le plat et le dessert.</p>
+      </div>
+    </div>
+    <ol class="courses ruled">
+      {degustation.cours.map((c) => (
+        <li class="course">
+          <h3 class="course__name">{c.nom}</h3>
+          <div class="course__choices">
+            {c.choix.map((x, i) => (
+              <>
+                {i > 0 && <span class="or" aria-hidden="true">ou</span>}
+                <div class="choice">
+                  <p class="choice__t">{x.t}{x.sup && <span class="sup"> ({x.sup})</span>}</p>
+                  <p class="choice__d">{x.d}</p>
+                </div>
+              </>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="menu__note">{resto.note}</p>
+  </section>
+
+  <section class="sugg" id="suggestions" aria-labelledby="h-sugg">
+    <div class="container">
+      <h2 id="h-sugg">Nos dernières suggestions à la carte</h2>
+      <div class="tabs" role="tablist" aria-label="Entrées ou plats">
+        {suggestions.map((s, i) => <button class="tab" role="tab" id={`tab-${s.id}`} aria-controls={`panel-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} type="button">{s.nom}</button>)}
+      </div>
+      {suggestions.map((s, i) => (
+        <div class="panel" role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} hidden={i !== 0 ? true : undefined} data-open={i === 0 ? '' : undefined}>
+          <h3 class="visually-hidden">{s.nom}</h3>
+          <ul class="rows ruled">
+            {s.plats.map((p) => (
+              <li class="row"><span class="row__t">{p.t}</span><span class="row__d">{p.d}</span><span class="row__p num">{p.p}</span></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p class="menu__note">{resto.note}</p>
+    </div>
+  </section>
+
+  <section class="gal container" id="photos" aria-labelledby="h-photos">
+    <h2 id="h-photos">Dans l’assiette</h2>
+    <div class="bento">
+      <Photo p={photos.foie} sizes="(min-width: 60rem) 58vw, 100vw" class="b1" />
+      <Photo p={photos.viande} sizes="(min-width: 60rem) 30vw, 100vw" class="b2" />
+      <Photo p={photos.gibier} sizes="(min-width: 60rem) 30vw, 100vw" class="b3" />
+      <Photo p={photos.fruits} sizes="(min-width: 60rem) 28vw, 100vw" class="b4" />
+      <Photo p={photos.dessus} sizes="(min-width: 60rem) 26vw, 100vw" class="b5" />
+    </div>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="h-contact">
+    <div class="container contact__grid">
+      <div class="contact__hours">
+        <h2 id="h-contact">Horaires et adresse</h2>
+        <Horaires />
+        <p class="small">Fermé le lundi, le mardi, le samedi midi et le dimanche soir. Les heures sont indicatives, à confirmer avec le restaurant.</p>
+        <address class="addr">
+          <p class="addr__l">{a.rue} {a.numero}<br />{a.cp} {a.ville}</p>
+          <p><a href={mapsHref} rel="noopener">Voir sur la carte</a></p>
+          <p>Paiement par Mastercard et Visa.</p>
+        </address>
+      </div>
+      <div class="contact__book">
+        <div class="stock card card--book">
+          <h3>Réserver une table</h3>
+          <p>Groupes jusqu’à 40 personnes.</p>
+          <p class="card__act"><a class="btn" href={resto.telHref}>{resto.tel}</a></p>
+          <p><a class="link" href={`mailto:${resto.email}`}>{resto.email}</a></p>
+        </div>
+        <Photo p={photos.terrasse} sizes="(min-width: 60rem) 40vw, 100vw" class="contact__ph" cap="La terrasse pavée, sous les parasols, avec l’olivier et la vigne." />
+      </div>
+    </div>
+  </section>
+
+  <section class="colophon" aria-label="Colophon">
+    <div class="container colophon__in">
+      <p class="colophon__name">{resto.nom}</p>
+      <ul class="colophon__list">
+        <li>{a.rue} {a.numero}, {a.cp} {a.ville}</li>
+        <li><a href={resto.telHref}>{resto.tel}</a></li>
+        <li><a href={`mailto:${resto.email}`}>{resto.email}</a></li>
+      </ul>
+      <ul class="colophon__list">
+        <li><a href={resto.facebook} rel="noopener">Facebook</a></li>
+        <li><a href={resto.restoBe} rel="noopener">Fiche sur resto.be</a></li>
+        <li><a href={resto.michelin} rel="noopener">Guide Michelin</a></li>
+        <li><a href={resto.gaultmillau} rel="noopener">Gault&amp;Millau</a></li>
+      </ul>
+      <p class="small" data-credits>{credit}</p>
+    </div>
+  </section>
+</Base>
+<script is:inline>
+(() => {
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const show = (t) => tabs.forEach((x) => {
+    const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
+    const p = document.getElementById(x.getAttribute('aria-controls')); if (p) p.hidden = !on;
+  });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+      const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n);
+    });
+  });
+})();
+</script>
