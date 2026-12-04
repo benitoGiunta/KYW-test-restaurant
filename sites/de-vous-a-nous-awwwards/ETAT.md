@@ -20,3 +20,7 @@
 - La lettre : la vraie lettre est transparente (`-webkit-text-fill-color`), le rouleau `::before` calé à droite (le « v » italique est plus étroit que le « n » : calé à gauche il laissait un trou « v ous »). `--pos` en `1lh` : la hauteur suit l'interligne de chaque titre.
 - En `.motion`, la lettre démarre un cran avant (`--pos: calc(var(--rest) - 1)`) en CSS, donc aucun saut n → v au démarrage ; sans JS ou en réduit elle vaut `--rest`.
 - Le menu est dans `.tete` (contexte d'empilement) avec `z-index: -1` : la barre (marque, Réserver, Fermer) reste lisible au-dessus de l'overlay.
+
+## Phase 3 (04/12/2026)
+- Fait : correctifs contraste pied, rideau en réduit, meta description ; build et audit 0 FAIL ; RAPPORT.md écrit.
+- Reste : critique jury indépendant (pas d'outil Agent), capture ciblée histoire/réservation, contraste 404 du paquet kyw-footer.
