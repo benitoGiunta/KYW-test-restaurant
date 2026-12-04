@@ -27,7 +27,7 @@ export function setupMotion() {
   });
 
   onPage(({ intro }) => {
-    const cleanups = [heroIntro(intro), rideaux(), compteurs(), citation(), onglets()];
+    const cleanups = [heroIntro(intro), rideaux(), compteurs(), citation(), onglets(), statut()];
     return () => cleanups.forEach((c) => c());
   });
 }
@@ -148,4 +148,40 @@ function onglets() {
   lance();
   if (!st.isActive) tween?.pause();
   return () => { tween?.kill(); st.kill(); handlers.forEach(([t, ev, fn]) => t.removeEventListener(ev, fn)); };
+}
+
+/** Indicateur d'état : « ouvert maintenant » ou prochaine ouverture, calculé à l'heure de Bruxelles depuis les horaires
+ *  du HTML (data-statut). Texte posé par script (rien sans JS : l'élément reste `hidden`), actualisé chaque minute. */
+function statut() {
+  const els = [...document.querySelectorAll<HTMLElement>('[data-statut]')];
+  if (!els.length) return () => {};
+  const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const calcule = (data: { jour: string; creneaux: string[][] }[]) => {
+    const f = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const get = (t: string) => f.find((x) => x.type === t)?.value ?? '';
+    const j = jours.indexOf(get('weekday').toLowerCase());
+    const hm = `${get('hour')}:${get('minute')}`;
+    const creneaux = (k: number) => data.find((d) => d.jour === jours[(j + k) % 7])?.creneaux ?? [];
+    const ouvert = creneaux(0).find(([a, b]) => hm >= a && hm < b);
+    if (ouvert) return { on: true, texte: `Ouvert, service jusqu’à ${ouvert[1].replace(':', ' h ')}` };
+    for (let k = 0; k < 8; k++) {
+      const suivant = creneaux(k).find(([a]) => k > 0 || a > hm);
+      if (!suivant) continue;
+      const quand = k === 0 ? (suivant[0] < '17:00' ? 'ce midi' : 'ce soir') : k === 1 ? 'demain' : jours[(j + k) % 7];
+      return { on: false, texte: `Fermé, prochaine ouverture ${quand} à ${suivant[0].replace(':', ' h ')}` };
+    }
+    return null;
+  };
+  const maj = () => els.forEach((el) => {
+    let etat = null;
+    try { etat = calcule(JSON.parse(el.dataset.statut || '[]')); } catch { /* données illisibles : on n'affiche rien */ }
+    const txt = el.querySelector('[data-statut-texte]');
+    if (!etat || !txt) { el.hidden = true; return; }
+    txt.textContent = etat.texte;
+    el.classList.toggle('is-on', etat.on);
+    el.hidden = false;
+  });
+  maj();
+  const id = window.setInterval(maj, 60000);
+  return () => window.clearInterval(id);
 }

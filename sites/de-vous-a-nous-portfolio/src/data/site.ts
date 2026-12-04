@@ -217,3 +217,8 @@ export function horairesResume(r: Restaurant = site): { libelle: string; valeur:
 
 /** Téléphone pour href="tel:" (sans espaces). */
 export const telHref = (r: Restaurant = site) => `tel:${r.telephone.replace(/\s+/g, '')}`;
+
+/** Phase 2 : horaires sérialisés pour l'indicateur « ouvert maintenant » (calculé dans le navigateur, heure de Bruxelles).
+ *  Même source que l'affichage (site.horaires, à confirmer) : rien d'écrit en dur côté script. */
+export const horairesJson = (r: Restaurant = site) =>
+  JSON.stringify(r.horaires.map((h) => ({ jour: h.jour, creneaux: h.creneaux.map((c) => [c.ouverture, c.fermeture]) })));
