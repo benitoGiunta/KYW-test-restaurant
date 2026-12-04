@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroPage from '../components/HeroPage.astro';
+import { site, photoDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const menu = site.menus[0];
+const degustation = site.carte[0];
+const supplements = site.carte[1];
+const suggestions = [site.carte[2], site.carte[3]];
+const lignes = degustation.plats.map((p, i) => ({ ...p, numero: i + 1 }));
+const photos = ['/photos/tri-viande.webp', '/photos/tri-vert.webp', '/photos/tri-gibier.webp'].map(photoDe);
+---
+<Base title="Le menu" description={`Le Menu Dégustation de De Vous à Nous à Montigny-le-Tilleul : entrée, plat et dessert dès ${menu.prix}, et la carte des suggestions du moment.`}>
+  <HeroPage titre="Le menu" chiffre={site.chiffres.services} sur={`${menu.nom}, ${menu.prix}`}>
+    <p>Une entrée, un plat, un dessert, ou deux entrées. La carte change selon la disponibilité des marchandises.</p>
+  </HeroPage>
+
+  <section class="section" aria-labelledby="menu-titre">
+    <div class="wrap menu__grille">
+      <h2 class="sr-only" id="menu-titre">{degustation.categorie}</h2>
+      <ol class="menu__liste" aria-labelledby="menu-titre">
+        {lignes.map((p) => (
+          <li class="menu__ligne" data-reveal="up">
+            <span class="menu__numero" aria-hidden="true">{String(p.numero).padStart(2, '0')}</span>
+            <span class="menu__nom">{p.nom}</span>
+            <span class="menu__desc">{p.description}</span>
+          </li>
+        ))}
+      </ol>
+      <aside class="menu__cote" data-reveal="fade">
+        <p class="petite-cap">{supplements.categorie}</p>
+        <ul class="menu__options">
+          {supplements.plats.map((p) => <li><span>{p.nom}{p.description ? `, ${p.description}` : ''}</span>{p.prix && <strong>{p.prix}</strong>}</li>)}
+        </ul>
+        <p><a class="btn btn--primary" href={u('/reservation/')}>Réserver</a></p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="sugg-titre">
+    <div class="wrap suggestions">
+      <h2 class="petite-cap" id="sugg-titre">Les suggestions du moment</h2>
+      <div class="suggestions__cols">
+        {suggestions.map((cat) => (
+          <div data-reveal="up">
+            <h3 class="suggestions__titre">{cat.categorie.replace(', suggestions', '')}</h3>
+            <ul class="suggestions__liste">
+              {cat.plats.map((p) => (
+                <li><span class="suggestions__nom">{p.nom}</span><strong class="suggestions__prix">{p.prix}</strong><span class="suggestions__desc">{p.description}</span></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--photos" aria-label="Assiettes">
+    <div class="wrap triptyque">
+      {photos.map((p, i) => (
+        <figure class:list={['triptyque__item', `triptyque__item--${i}`]} data-reveal="clip" data-delay={String(i * 0.1)}>
+          <img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" />
+        </figure>
+      ))}
+    </div>
+  </section>
+</Base>
