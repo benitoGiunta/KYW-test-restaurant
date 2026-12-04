@@ -36,6 +36,8 @@ restaurants (« session mère ») ne fait que créer les sessions, suivre leurs 
 
 Une campagne regroupe des restaurants produits avec les mêmes versions et paramètres : fichier
 `campagnes/<campagne>.json` (paramètres + file de restaurants), conduite décrite dans `campagnes/README.md`.
+**Avant tout lancement, la session mère crée l'artefact « Suivi des items » de la campagne** (étape 1 bis de
+`campagnes/README.md`) et note son URL dans le champ `suivi-items` de la fiche : sans lui, le script de lancement refuse.
 Les messages de lancement se produisent avec `python3 scripts/message-lancement.py <campagne> <etape> <slug>`,
 jamais à la main.
 

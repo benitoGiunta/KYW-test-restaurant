@@ -8,6 +8,7 @@ tout. Chaque campagne a un fichier `<campagne>.json` :
 | `parametres` | valeurs des `<paramètres>` des messages de lancement (voir `../parametres.md`) |
 | `parallele_max` | nombre maximal de restaurants en cours en même temps (développement ou correction) |
 | `file` | restaurants dans l'ordre de lancement (slugs présents dans `data/restaurants.json`) |
+| `suivi-items` | URL de l'artefact « Suivi des items » de la campagne (**obligatoire** : `message-lancement.py` refuse de produire un message sans lui) |
 
 Produire un message de lancement : `python3 scripts/message-lancement.py <campagne> developpement|correction <slug>`
 (le script refuse un paramètre non rempli, notamment `session-mere`).
@@ -19,6 +20,17 @@ Produire un message de lancement : `python3 scripts/message-lancement.py <campag
    `READY` du projet `kyw-test-restaurant` lu avec l'outil Vercel en lecture seule (`list_deployments`) ; sans outil Vercel,
    lancer sans `<n>` et noter « non vérifié ». Résultat dans `data/usage/<campagne>/stockage.json` (`debut`). Au-delà du seuil
    (code 2) : ne rien lancer et prévenir le porteur.
+1 bis. **Artefact « Suivi des items » (obligatoire, règle `agents/REGLE-SUIVI.md` du repo KYN-project-prospecting,
+   décision du porteur du 04/12/2026)**, avant tout lancement : dans un clone de KYN-project-prospecting (`main`),
+   `python3 scripts/suivi_kyw.py --run <R> --campagne <campagne> --kyw <chemin de ce clone>` (un item par restaurant de
+   la file, crans Développement → Correction → Publication, sous-items = les 3 variantes), puis publier
+   `artefacts/suivi-agent/runs/run<R>/index.html` avec `files: {"data.json": "artefacts/suivi-agent/runs/run<R>/data.json"}`
+   (premier publish sans `url` : nouvel artefact), commit sur `main`. Noter l'URL dans le champ `suivi-items` de la fiche
+   de campagne (commit ici) et l'envoyer à la session de reporting (`session-reporting`), qui l'enregistre comme lien
+   du run. **Sans ce champ, `scripts/message-lancement.py` refuse de produire les messages de lancement** : aucune
+   session fille ne peut partir. Le run `<R>` (base KYN, phases dev et debug) est créé par la session de reporting ;
+   le lui demander s'il n'existe pas encore. **Après chaque compte rendu reçu** (développement, correction, publication)
+   et à la fin : relancer `suivi_kyw.py` et republier sur la même URL.
 2. Étape 1 pour les restaurants de la file : `"selection": "test"` dans `data/restaurants.json` (ils sont déjà
    préparés avec `"selection": "reserve"` et `"campagne"`), commit, push.
 3. Lancer le développement des `parallele_max` premiers restaurants de la file (`create_session`, modèle
@@ -46,7 +58,7 @@ Produire un message de lancement : `python3 scripts/message-lancement.py <campag
    "fichiers_mesure": true|false}`. Une session qui meurt (limite atteinte, erreur) ne peut plus produire ses fichiers de
    mesure et son transcript disparaît avec son conteneur : `usage` de `get_session` reste alors la seule mesure de son coût.
    Commit et push du registre au moins toutes les heures (branche de travail ; ne déclenche aucune publication).
-8. Fin de campagne : `../5-verification.md` (dont la publication finale du lot `scripts/publier.sh "fin de campagne <campagne>"`,
+8. Fin de campagne : dernière mise à jour du Suivi des items (étape 1 bis), `../5-verification.md` (dont la publication finale du lot `scripts/publier.sh "fin de campagne <campagne>"`,
    sans effet si rien n'a changé, puis `scripts/purger-deploiements.sh` une fois ce dernier déploiement READY), `node scripts/suivi.mjs` ; même contrôle du stockage qu'à l'étape 1 (`stockage.json`, `fin`) ; mesure de la session mère elle-même
    (`python3 scripts/usage-detail.py <son id local> data/usage/<campagne>/mere-detail.json`, plus son `usage` de
    `get_session` dans `sessions.json`, étape `pilotage`) ; puis `data/usage/<campagne>/BILAN.md` : restaurants terminés,
