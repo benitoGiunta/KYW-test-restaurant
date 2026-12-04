@@ -2,15 +2,18 @@
 import '../styles/page.css';
 import KywFooter from '@kyw/footer';
 import Nav from '../components/Nav.astro';
-import { resto, base, u } from '../data/site';
+import { resto, base, u, horaires } from '../data/site';
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const jours = { Lundi: 'Monday', Mardi: 'Tuesday', Mercredi: 'Wednesday', Jeudi: 'Thursday', Vendredi: 'Friday', Samedi: 'Saturday', Dimanche: 'Sunday' };
+const hh = (t: string) => t.replace(/ h /g, ':').replace(/\s/g, ' ').split(' à ').map((x) => x.replace(/\D*(\d+):(\d+)\D*/, '$1:$2').padStart(5, '0'));
+const openingHoursSpecification = horaires.flatMap((h) => [h.midi, h.soir].filter(Boolean).map((t) => { const [o, c] = hh(t as string); return { '@type': 'OpeningHoursSpecification', dayOfWeek: jours[h.jour as keyof typeof jours], opens: o, closes: c }; }));
 const ld = JSON.stringify({
   '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.nom, url: resto.siteActuel, telephone: '+3271474703', email: resto.email,
   servesCuisine: 'Française',
   address: { '@type': 'PostalAddress', streetAddress: `${resto.adresse.rue} ${resto.adresse.numero}`, postalCode: resto.adresse.cp, addressLocality: resto.adresse.ville, addressCountry: 'BE' },
-  geo: { '@type': 'GeoCoordinates', latitude: resto.geo.lat, longitude: resto.geo.lon }, sameAs: [resto.facebook],
+  geo: { '@type': 'GeoCoordinates', latitude: resto.geo.lat, longitude: resto.geo.lon }, sameAs: [resto.facebook], openingHoursSpecification,
 });
 ---
 <!doctype html>
