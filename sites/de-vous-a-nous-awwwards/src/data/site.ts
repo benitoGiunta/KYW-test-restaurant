@@ -43,7 +43,7 @@ export const servicesSchema = [
   { jours: ['Sunday'], opens: '12:00', closes: '14:00' },
 ];
 
-// Menu dégustation : quatre services, deux choix à chaque fois (donnees.json > menus).
+// Menu dégustation : deux choix à chaque fois (donnees.json > menus).
 export const menu = {
   nom: 'Menu dégustation',
   prix: [
@@ -91,7 +91,7 @@ export const chef = { nom: 'François Duvivier', role: 'Chef-patron' };
 // Repères de l'histoire : uniquement ce que le site actuel affirme.
 export const reperes = [
   { annee: '2000', texte: 'Diplôme de cuisine à l’Institut Notre-Dame de Fleurus.' },
-  { annee: '2005', texte: 'Installation à Montigny-le-Tilleul, rue de Grand Bry.' },
+  { annee: '2005', texte: 'Installation à Montigny-le-Tilleul.' },
 ];
 
 export const prix = (n: number) => `${n} €`;
