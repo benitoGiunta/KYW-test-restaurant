@@ -67,7 +67,7 @@ export const site: Restaurant = {
   reservation: {
     outil: 'RestoBookings',
     url: null, // le site actuel mentionne RestoBookings sans lien exploitable : réservation par téléphone
-    note: 'Le plus simple : appelez le restaurant. Le site actuel mentionne aussi la réservation en temps réel (RestoBookings), lien à fournir par le restaurant.',
+    note: 'Le plus simple : appelez le restaurant.',
     notePlaceholder: true,
   },
   // Site actuel : fermé lundi, mardi, samedi midi et dimanche soir. Créneaux horaires : Restaurant Guru, à confirmer.
@@ -94,7 +94,7 @@ export const site: Restaurant = {
       categorie: 'Suppléments et vins',
       plats: [
         plat('Filet de biche', 'à la place du bar de ligne', '+4 €'),
-        plat('Fromages à la place du dessert', 'à préciser en début de repas ; 16 € avec la sélection de vins', '+12 €'),
+        plat('Fromages à la place du dessert', 'à préciser en début de repas ; +16 € avec la sélection de vins', '+12 €'),
         plat('Sélection de vins, une entrée', '', '22 €'),
         plat('Sélection de vins, deux entrées', '', '27 €'),
       ],
@@ -121,7 +121,7 @@ export const site: Restaurant = {
     },
   ],
   menus: [
-    { nom: 'Menu Dégustation, une entrée', prix: '45 €', etiquette: '3 services, sans les vins', description: 'Une entrée, un plat et un dessert, à choisir dans la carte du menu. Filet de biche +4 €, fromages à la place du dessert +12 €.', placeholder: false },
+    { nom: 'Menu Dégustation, une entrée', prix: '45 €', etiquette: '3 services, sans les vins', description: 'Une entrée, un plat et un dessert, à choisir dans la carte du menu.', placeholder: false },
     { nom: 'Menu Dégustation, deux entrées', prix: '52 €', etiquette: '4 services, sans les vins', description: 'Les mêmes choix, avec une seconde entrée.', placeholder: false },
     { nom: 'Sélection de vins', prix: '22 €', etiquette: "Accord vins, avec une entrée", description: 'Une sélection de vins accompagne le menu : 22 € avec une entrée, 27 € avec deux entrées.', placeholder: false },
   ],
@@ -133,15 +133,15 @@ export const site: Restaurant = {
   equipe: [{ nom: 'François Duvivier', role: 'Chef-patron', placeholder: false }],
   citation: {
     // Extrait Google relayé par Restaurant Guru (dossier.md), non confirmé à la source : marqué.
-    texte: 'Merveilleux moments de découverte culinaire au restaurant de Vous a Nous.',
-    auteur: 'Marjorie Verhaegen',
+    texte: 'Merveilleux moments de découverte culinaire au restaurant De Vous à Nous.',
+    auteur: 'Un client',
     source: 'Avis Google, relayé par Restaurant Guru',
     date: '',
     placeholder: true,
   },
   avis: [],
   chiffres: {
-    services: { valeur: 3, libelle: 'services', sousLibelle: 'entrée, plat et dessert : le Menu Dégustation, à choisir dans la carte', preuve: 'donnees.json, menus', placeholder: false },
+    services: { valeur: 3, libelle: 'services', sousLibelle: 'entrée, plat et dessert, à choisir dans la carte du Menu Dégustation', preuve: 'donnees.json, menus', placeholder: false },
     prix: { valeur: 45, libelle: 'euros', sousLibelle: 'le Menu Dégustation avec une entrée, 52 € avec deux', preuve: 'donnees.json, menus', placeholder: false },
     chefs: { valeur: 2005, libelle: "année d'installation", sousLibelle: 'François Duvivier, chef-patron, à Montigny-le-Tilleul', preuve: 'dossier.md, identité (site actuel)', placeholder: false },
     ouverture: { valeur: 40, libelle: 'personnes', sousLibelle: "La maison reçoit les groupes jusqu'à 40 personnes", preuve: 'dossier.md, pratique (site actuel)', placeholder: false },
@@ -192,9 +192,12 @@ export function photoDe(src: string): Photo {
 /** Adresse sur une ligne. */
 export const adresseLigne = (r: Restaurant = site) => `${r.adresse.rue} ${r.adresse.numero}, ${r.adresse.cp} ${r.adresse.commune}`;
 
+/** '12:00' -> '12 h', '19:30' -> '19 h 30' (typographie française). */
+export const heureFr = (t: string) => { const [h, m] = t.split(':'); return m === '00' ? `${Number(h)} h` : `${Number(h)} h ${m}`; };
+
 /** Horaires lisibles : '12:00 à 14:00, 19:00 à 21:00' ou la note. */
 export const horaireTexte = (h: Horaire) =>
-  h.creneaux.length ? h.creneaux.map((c) => `${c.ouverture} à ${c.fermeture}`).join(', ') : h.note || 'fermé';
+  h.creneaux.length ? h.creneaux.map((c) => `${heureFr(c.ouverture)} à ${heureFr(c.fermeture)}`).join(', ') : h.note || 'fermé';
 
 /** Les 3 lignes d'horaires de la carte de clôture : midis, soirs, fermetures (calculées, jamais écrites en dur). */
 export function horairesResume(r: Restaurant = site): { libelle: string; valeur: string }[] {
@@ -207,7 +210,7 @@ export function horairesResume(r: Restaurant = site): { libelle: string; valeur:
     ...r.horaires.filter((h) => h.creneaux.length && !a(h, false)).map((h) => `${h.jour} midi`),
     ...r.horaires.filter((h) => h.creneaux.length && !a(h, true)).map((h) => `${h.jour} soir`),
   ];
-  const plage = (h?: Creneau) => (h ? `${h.ouverture} à ${h.fermeture}` : '');
+  const plage = (h?: Creneau) => (h ? `${heureFr(h.ouverture)} à ${heureFr(h.fermeture)}` : '');
   return [
     { libelle: 'Le midi', valeur: `${liste(midis.map((h) => h.jour))}, ${plage(a(midis[0], false))}` },
     { libelle: 'Le soir', valeur: `${liste(soirs.map((h) => h.jour))}, ${plage(a(soirs[0], true))}` },

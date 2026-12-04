@@ -1,0 +1,54 @@
+# Revue portfolio · De Vous à Nous · passe 1
+Verdict : BLOQUANT
+Lecture en une ligne de l'idée du site (sans avoir lu DESIGN.md) : un « rideau » vert sapin et cuivre autour d'une cuisine de chef en villa, avec de grands chiffres cuivre (3, 45, 2005, 40) qui ouvrent chaque chapitre ; sobre, théâtral, cohérent.
+
+Base de la revue : dist (11:04) postérieur à src, captures de QA-revue1 (11:06-11:10) postérieures au dist, donc réutilisées. Le QA ne couvre que 3 pages (accueil, menu, 404 brute) : j'ai extrait le texte des 7 pages du dist, confronté chaque fait à `donnees.json` et `dossier.md`, lu les 3 planches (accueil, menu, 404) et lancé axe-core complet (7 pages dont le vrai `404.html` x 1440/390, après défilement par 300 px) sur mon propre serveur (port 4871, PID 25997, arrêté). Build : OK (7 pages).
+
+Scores /10
+- Design 7 : palette sapin/cuivre/ivoire tenue, Boska en capitales et chiffres monumentaux, photos réelles de la salle (hero, fresque) ; en revanche en-tête mobile trop massif et galerie d'accueil en noir et blanc qui grise les assiettes (`d-06-scroll`, `m-05-scroll`).
+- Usabilité 6 : réservation par téléphone claire et CTA présents partout, mais prix de suppléments coupés (« +4 / € ») et libellé « 16 € … +12 € » ambigu (`d-01-hero` de la page menu, `m-03-scroll`).
+- Créativité 7 : chiffres monumentaux, rideaux de chapitre, statut « ouvert maintenant » calculé ; idée du gabarit « Velours » reprise sans surprise supplémentaire.
+- Contenu 5 : faits conformes au dossier hors 404 (adresse fausse), une procédure inventée, deux notes internes visibles côté client, un peu de remplissage.
+- Technique 8 : 0 erreur console, 0 requête en échec, 0 débordement (scrollWidth = fenêtre à 1440 et 390 sur 7 pages), LCP mobile 1,34 s, CLS 0, 0 cible < 24 px, JSON-LD Restaurant complet (adresse, horaires, geo), `robots.txt` et sitemap présents dans `dist/` (le « absent » du QA est un faux positif connu), og.jpg réel.
+
+## Findings
+
+### F0 (bloquant)
+- **F0-1 · T-faux · 404 : adresse du gabarit**. `sites/de-vous-a-nous-portfolio/src/pages/404.astro:8` : « La salle, elle, est toujours avenue de la Plante. » Le restaurant est rue de Grand Bry 42, 6110 Montigny-le-Tilleul (donnees.json `adresse`). Preuve : texte extrait de `dist/de-vous-a-nous/portfolio/404.html`. La capture « 404 » du QA est la réponse brute de `serve.mjs` : elle ne montre pas cette page. Correction : remplacer par une phrase sans adresse inventée, par exemple « Cette page n'existe pas, ou plus. La salle, elle, vous attend rue de Grand Bry 42, à Montigny-le-Tilleul. »
+
+### F1 (majeur)
+- **F1-1 · T-invente · procédure de groupe**. `src/pages/privatisation.astro:32` : « Pour réunir un groupe, appelez le restaurant : la composition du repas se discute avec le chef. » Le dossier donne seulement « groupes jusqu'à 40 » et le téléphone ; « se discute avec le chef » est une procédure déduite (leçon commune : procédures inventées). Correction : « Pour réunir un groupe, appelez le restaurant au +32 71 47 47 03. » ou marquer la phrase « illustratif » comme les trois textes d'espaces.
+- **F1-2 · prix des suppléments coupés et ambigus**. Page `/menu/`, bloc « Suppléments et vins » : « +4 » puis « € » à la ligne, « +12 » puis « € » (mesure : le texte `+4 €` et `+12 €` occupe 2 rectangles de ligne à 1440 et 390 ; visible sur `d-01-hero`, `d-03-scroll`, `m-03-scroll`). La ligne « Fromages à la place du dessert, à préciser en début de repas ; 16 € avec la sélection de vins » suivie de « +12 € » se lit comme deux prix contradictoires. Correction : `white-space: nowrap` et colonne de prix élargie sur la `strong` de `menu.astro:33` ; reformuler : « Fromages à la place du dessert (+12 €, +16 € avec la sélection de vins) ».
+- **F1-3 · notes de production affichées au client**. (a) `/reservation/` : « Le site actuel mentionne aussi la réservation en temps réel (RestoBookings), lien à fournir par le restaurant. » (`site.ts:70`, champ `reservation.note`). (b) `/histoire/` : sous « François Duvivier, Chef-patron », la ligne « Photo d'ambiance de la cuisine : le cuisinier n'est pas identifié. » (classe `portrait__bio`, rendue sous le nom du chef). Ce sont des remarques d'agence, pas du texte de site. Correction : (a) « Le plus simple : appelez le restaurant. » avec la pastille « à confirmer » déjà présente ; (b) retirer la ligne (alt de la photo suffit : « Main d'un cuisinier qui dresse une assiette creuse, en noir et blanc »).
+
+### F2 (mineur)
+- **F2-1 · 404 : h1 « Rideau »** (`404.astro:7`, `titre="Rideau"`), titre de gabarit sans rapport avec la page ; `<title>` dit « Page introuvable ». Correction : `titre="Page introuvable"`.
+- **F2-2 · axe `landmark-no-duplicate-contentinfo` (moderate) sur les 7 pages x 2 largeurs** : `Footer.astro:9` ouvre un `<footer class="footer">` et `kyw-footer` en est un second (`footers: 2`). Correction : passer le pied du site en `<div>` avec `role="group"` ou `aria-label`, ou `<section aria-label="Coordonnées">` ; vérifier ensuite l'absence de `region`.
+- **F2-3 · axe `scrollable-region-focusable` (serious) accueil 390 px** : `<div class="galerie__bande">` défile horizontalement sans contenu focalisable. Correction : `tabindex="0"` + `role="region"` + `aria-label="Galerie de photos"` sur la bande, ou contenu focalisable.
+- **F2-4 · typographie française** : (a) « entrée, plat et dessert : le Menu Dégustation » (accueil, chiffre « 3 ») : le « : » démarre une ligne à 1440 (`d-02-scroll`) et à 390 (`m-02-scroll`, `m-03-scroll`) ; mettre U+00A0 avant « : » ou réécrire « Le Menu Dégustation : entrée, plat et dessert, à choisir dans la carte » ; (b) heures « 12:00 à 14:00 » sur toutes les pages et dans le pied (format anglais) : « 12 h à 14 h » (le compteur « Ouvert, service jusqu'à 14 h 00 » utilise déjà l'autre forme, à unifier).
+- **F2-5 · remplissage et maladresses de texte** : accueil `index.astro:49` « se compose à votre idée … si l'appétit y est » ; `index.astro:69` « il cuisine français » (verbe sans objet, faute de style) ; `/menu/` chapô « Une entrée, un plat, un dessert, ou deux entrées. » Correction : « Le Menu Dégustation comprend une entrée, un plat et un dessert ; une seconde entrée est possible (52 €). » et « Diplômé de cuisine de l'Institut Notre-Dame de Fleurus en 2000, il propose une cuisine française. »
+- **F2-6 · deux pages quasi redondantes** : « Le menu » (`/menu/`) et « Formules » (`/carte/`, `<title>` « Formules ») répètent les mêmes prix et les mêmes suppléments (audit : phrase « Filet de biche +4 €, fromages … +12 € » x 2) ; l'URL `/carte/` porte le nom « Formules ». Correction : garder les deux mais retirer la ligne de suppléments de `/carte/` (`carte.astro`) ou fusionner ; au minimum renommer le lien d'en-tête « Formules » en « Prix » ou « Les formules ».
+- **F2-7 · citation d'un particulier nommé** : « Merveilleux moments de découverte culinaire au restaurant de Vous a Nous. » signée « Marjorie Verhaegen », « Avis Google, relayé par Restaurant Guru », « à confirmer » (accueil `d-04-scroll`). Le dossier dit explicitement « non repris dans donnees.json (extraits de tiers, courts, à confirmer) ». L'extrait est exact et marqué, mais nomme une personne privée et reproduit « Vous a Nous » sans accent. Correction : retirer le nom (signature « Un client, avis Google ») ou supprimer la section ; conserver la pastille « à confirmer » si gardée.
+- **F2-8 · contrastes « à vérifier »** : axe laisse 23 nœuds « incomplete » `color-contrast` sur l'accueil à 1440 (15 à 390) et 2 à 4 sur les autres pages ; non tranchés (texte posé sur photo/voile, textes cuivre sur sapin ≥ 6,9:1 d'après tokens). À mesurer par échantillonnage de pixels sur le hero (`d-01-hero`) et la clôture « Les groupes » (`d-05-scroll`) à la prochaine passe.
+
+### F3 (finition)
+- **F3-1 · filigrane « 2005 »** (`.chiffre--filigrane`, `aria-hidden="true"`, opacité 0,16) : axe `color-contrast` serious (1,26:1) sur `/histoire/` aux deux largeurs ; purement décoratif, mais faire taire l'alerte (`role="presentation"` ou `color-contrast` exclu par un `data-` axe) évite un faux rouge.
+- **F3-2 · galerie d'accueil en noir et blanc** (`gal-*-nb.webp`, `d-06-scroll`) : les plats, seule preuve de la cuisine, sont grisés alors que la page `/menu/` les montre en couleur ; garder une version couleur au survol ou à l'entrée dans la vue.
+- **F3-3 · en-tête mobile massif** : cercle « DN » 44 px, « MENU » et « RÉSERVER » encadrés, ~90 px de hauteur sur 844 (`m-01-hero`) ; réduire à 64 px.
+- **F3-4 · petites capitales au-dessus de chaque titre** (« SERVICES », « EUROS », « LES GROUPES », adresse du hero, « Une table, le midi ou le soir ») : motif d'eyebrow systématique ; en retirer la moitié.
+- **F3-5 · horaires répétés trois fois** sur l'accueil (clôture + pied) et sur `/reservation/` (audit WARN) ; assumé, mais le pied peut résumer.
+- **F3-6 · `/carte/` « Trois prix, une cuisine »** : la sélection de vins (22 €) n'est pas une formule de cuisine ; « Trois formules » suffit.
+
+## Vérifié sans écart
+- Faits : nom, adresse (Rue de Grand Bry 42, 6110), téléphone +32 71 47 47 03, e-mail, Facebook, 10 plats et leurs 10 prix des suggestions, prix 45/52/22/27 €, +4 €, +12 €/16 €, groupes 40, Rungis, 2005, Fleurus 2000, paiement Mastercard/Visa, horaires et fermetures (conformes à `donnees.json`, tous marqués « à confirmer »). Michelin et Gault&Millau reprennent « à confirmer » du dossier ; baseline et 3 textes de groupes marqués « illustratif ».
+- Méta : `lang="fr"`, un seul h1 par page, `noindex, nofollow` (conforme au prompt de variante), mention « Maquette KYW, certaines données sont illustratives. » et un seul logo KYW par page, title/description uniques, JSON-LD `Restaurant` sur les 7 pages, 0 lien interne mort (tous les liens du `dist` sont sous `/de-vous-a-nous/portfolio/`), alt descriptifs (décoratifs vides pour les onglets), photos ≤ 232 Ko.
+- 404 : QA montre la page brute du serveur ; le vrai `404.html` a lang, title, h1, mention et logo.
+
+## Ce qui est bien (à ne pas casser à la révision)
+1. L'ambiance sapin/cuivre/ivoire et les chiffres monumentaux (3, 45, 2005, 40) : identité nette, hero lisible sur la photo de salle.
+2. La rigueur des données : prix, plats et horaires exacts, tous les doutes marqués (« à confirmer », « illustratif »), aucune note, métrique ou récompense inventée.
+3. La technique : 0 erreur, 0 débordement, LCP mobile 1,3 s, statut « ouvert maintenant » calculé en heure de Bruxelles, reduced-motion sans texte caché.
+
+## Hypothèses et limites
+- Le QA n'a pas capturé histoire, privatisation, réservation ni le vrai 404 : jugés par extraction du dist, axe complet et mesures DOM, sans planche visuelle propre à ces pages (limite à lever en passe 2 par une capture ciblée de `/histoire/`, `/privatisation/`, `/reservation/` et `/404.html`).
+- Le contraste du texte sur photo (accueil) reste à mesurer (F2-8).

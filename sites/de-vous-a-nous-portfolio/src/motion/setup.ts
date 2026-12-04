@@ -163,7 +163,7 @@ function statut() {
     const hm = `${get('hour')}:${get('minute')}`;
     const creneaux = (k: number) => data.find((d) => d.jour === jours[(j + k) % 7])?.creneaux ?? [];
     const ouvert = creneaux(0).find(([a, b]) => hm >= a && hm < b);
-    if (ouvert) return { on: true, texte: `Ouvert, service jusqu’à ${ouvert[1].replace(':', ' h ')}` };
+    if (ouvert) return { on: true, texte: `Ouvert, service jusqu’à ${ouvert[1].replace(':00', ' h').replace(':', ' h ')}` };
     for (let k = 0; k < 8; k++) {
       const suivant = creneaux(k).find(([a]) => k > 0 || a > hm);
       if (!suivant) continue;
