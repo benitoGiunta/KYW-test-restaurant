@@ -36,6 +36,7 @@ export const horaires = [
 export const categories = [
   { id: 'menu', titre: 'Le menu du moment', note: 'Du 7 au 20 décembre 2026', ton: 'sel' },
   { id: 'suggestions', titre: 'Suggestions du moment', note: null, ton: 'sel' },
+  { id: 'fetes', titre: 'Menu des Fêtes', note: 'Par personne, à composer', ton: 'sel' },
   { id: 'partager', titre: 'À partager (ou pas)', note: null, ton: 'poivre' },
   { id: 'entrees', titre: 'Entrées', note: null, ton: 'poivre' },
   { id: 'plats', titre: 'Plats', note: null, ton: 'poivre' },

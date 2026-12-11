@@ -83,7 +83,7 @@ export function startMoulin() {
     const mot = hero?.querySelector<HTMLElement>('h1 span + span');
     let split: SplitText | null = null;
     if (hero && mot) {
-      split = SplitText.create(mot, { type: 'chars', charsClass: 'grain-lettre' });
+      split = SplitText.create(mot, { type: 'chars', charsClass: 'grain-lettre', aria: 'none' });
       const r = gsap.utils.random;
       const tl = gsap.timeline({
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true },
