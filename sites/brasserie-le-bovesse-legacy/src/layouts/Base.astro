@@ -3,9 +3,25 @@ import KywFooter from '@kyw/footer';
 import Nav from '../components/Nav.astro';
 import Colophon from '../components/Colophon.astro';
 import '../styles/page.css';
+import { site } from '../data/site';
 interface Props { title: string; description: string; page?: 'accueil' | 'menu' | 'contact' | '404' }
 const { title, description, page } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const racine = new URL(base.replace(/\/?$/, '/'), Astro.site ?? Astro.url).href;
+const ogImage = `${racine}photos/escalope-1600.webp`;
+const jours = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const fmt = (n: string) => n.split(',').map((i) => jours[(Number(i) + 6) % 7]);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: site.nom,
+  url: racine,
+  image: ogImage,
+  telephone: '+3281307665',
+  email: site.email,
+  address: { '@type': 'PostalAddress', streetAddress: 'Avenue Gouverneur Bovesse 4F', postalCode: '5100', addressLocality: 'Namur', addressCountry: 'BE' },
+  openingHoursSpecification: site.horaires.map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: fmt(h.n), opens: h.de[0], closes: h.a[0] })),
+};
 ---
 <!doctype html>
 <html lang="fr">
@@ -18,7 +34,12 @@ const base = import.meta.env.BASE_URL;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:url" content={Astro.url.href} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:alt" content="Escalope panée sauce aux champignons, saucière et salade" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
     <link rel="icon" href={`${base.replace(/\/?$/, '/')}photos/logo.png`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
