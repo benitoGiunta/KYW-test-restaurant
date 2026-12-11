@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { photos } from '../lib/photos';
+import { categories, parCategorie, prix } from '../data/site';
+const photoApres: Record<string, any> = { partager: photos.planche, plats: photos.cocktail, emporter: photos.barquettes };
+const photoLegende: Record<string, string> = {};
+---
+<Base title="La carte" description="La carte de L’Atelier Terroirs : menu du moment, suggestions, entrées, plats, desserts et plats à emporter. Prix en euros, relevés le 11 décembre 2026.">
+  <section class="band tete" data-ton="sel">
+    <div class="wrap g">
+      <h1 class="display">La carte</h1>
+      <p class="tete__intro">Cuisine de terroir belge, relevée le 11 décembre 2026. La formule et les suggestions suivent le rythme des saisons.</p>
+      <ul class="tete__ancres">
+        {categories.map((c) => <li><a href={`#${c.id}`}>{c.titre}</a></li>)}
+      </ul>
+    </div>
+  </section>
+  {categories.map((c) => (
+    <section class="band cat" id={c.id} data-ton={c.ton} aria-labelledby={`t-${c.id}`}>
+      <div class="wrap g">
+        <div class="cat__t"><h2 id={`t-${c.id}`} class="display">{c.titre}</h2>{c.note && <p>{c.note}</p>}</div>
+        <ul class="lignes">
+          {parCategorie(c.id).map((p) => (
+            <li class="ligne">
+              <span class="ligne__nom">{p.nom}</span>
+              <span class="ligne__prix num">{prix(p.prix)}</span>
+              {p.description && <span class="ligne__desc">{p.description}</span>}
+            </li>
+          ))}
+        </ul>
+        {photoApres[c.id] && <div class="cat__photo"><div class="cadre"><Photo photo={photoApres[c.id]} width={1400} sizes="(min-width: 900px) 66vw, 100vw" /></div></div>}
+      </div>
+    </section>
+  ))}
+</Base>

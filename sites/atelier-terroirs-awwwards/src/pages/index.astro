@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { photos } from '../lib/photos';
+import { restaurant, horaires, parCategorie, prix, terroir } from '../data/site';
+import { u } from '../lib/url';
+const menu = parCategorie('menu');
+const maison = [
+  { nom: 'La carte', txt: 'Vitoulets, joue de veau, os à moelle, burger maison.', href: u('/carte/') },
+  { nom: 'Le bar et le café', txt: 'Trois cafés de spécialité, la Blanche de Namur, cocktails maison.', href: u('/a-propos/#bar') },
+  { nom: 'Les vignerons', txt: 'Quatre domaines, des bouteilles à la carte et à emporter.', href: u('/a-propos/#vins') },
+  { nom: 'À emporter', txt: 'De 7,50 € à 13,50 €, au comptoir de 10 h à 16 h.', href: u('/a-propos/#emporter') },
+  { nom: 'Les salles', txt: 'Sel, Poivre, Sel & Poivre : de 20 à 45 personnes.', href: u('/a-propos/#salles') },
+];
+const axe = [10, 12, 14, 16, 18, 20, 22];
+---
+<Base title="Cuisine de terroir belge à Floreffe" description="L’Atelier Terroirs, à Floreffe : vitoulets, sauce Sambre et Meuse, café de spécialité et vins de vignerons. Menu du moment à 24 € et 29 €.">
+  <section class="band hero" data-ton="sel">
+    <div class="wrap g">
+      <h1 class="display"><span>L’Atelier</span><span>Terroirs</span></h1>
+      <div class="hero__media"><div class="cadre"><Photo photo={photos.table} eager width={1000} sizes="(min-width: 900px) 33vw, 100vw" /></div></div>
+      <div class="hero__corps">
+        <p class="hero__lede">Cuisine de terroir belge, café de spécialité et vins de vignerons. Le sel et le poivre sont sur la table, une partie vient d’Annevoie, de Warnant et d’Upigny.</p>
+        <div class="actions">
+          <a class="btn" href={u('/reservation/')}>Réserver une table</a>
+          <a class="btn btn--o" href={`tel:${restaurant.telephone}`}>Appeler le <span class="num">{restaurant.telephoneAffiche}</span></a>
+        </div>
+      </div>
+      <p class="hero__meta"><span>{restaurant.adresse.rue}, {restaurant.adresse.cp} {restaurant.adresse.commune}</span><span>Jeudi et vendredi jusqu’à 23 h</span></p>
+    </div>
+  </section>
+
+  <section class="band menu-moment" data-ton="poivre" aria-labelledby="t-menu">
+    <div class="wrap g">
+      <div style="grid-column: 1 / 5">
+        <h2 id="t-menu" class="display t-l">Le menu du moment</h2>
+        <p class="periode">Du 7 au 20 décembre 2026</p>
+      </div>
+      {menu.map((m) => (
+        <div class="formule">
+          <p class="formule__prix num">{prix(m.prix)}</p>
+          <p class="formule__nom">{m.nom}</p>
+          <p>{m.description}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="band maison" data-ton="sel" aria-labelledby="t-maison">
+    <div class="wrap">
+      <div class="maison__tete g"><h2 id="t-maison" class="display">Une maison, cinq tables</h2></div>
+      <ul class="index">
+        {maison.map((m) => (
+          <li><a href={m.href}><span class="index__nom">{m.nom}</span><span class="index__txt">{m.txt}</span><span class="index__fl" aria-hidden="true">→</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band paire" data-ton="carrelage" aria-labelledby="t-bar">
+    <div class="wrap g">
+      <div class="paire__media"><div class="cadre"><Photo photo={photos.bar} width={1600} sizes="(min-width: 900px) 58vw, 100vw" /></div></div>
+      <div class="paire__txt">
+        <h2 id="t-bar" class="display">Au comptoir</h2>
+        <p>Carrelage vert, tireuses, banquettes rose brique. Le bar sert trois cafés de spécialité signés Maison Delahaut, la Blanche de Namur et des cocktails maison qui changent au fil des saisons.</p>
+        <ul>
+          <li>Trois cafés signés Maison Delahaut</li>
+          <li>La Blanche de Namur à la pression</li>
+          <li>Cocktails maison, de saison</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band terroir" data-ton="sel" aria-labelledby="t-terroir">
+    <div class="wrap">
+      <div class="g"><h2 id="t-terroir" class="display">Les noms du terroir</h2></div>
+      <ul class="terroir__liste">
+        {terroir.map((t) => (
+          <li><span class="terroir__p">{t.produit}</span><span class="terroir__l">{t.lieu}</span><span class="terroir__d">{t.plat}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band semaine" data-ton="poivre" aria-labelledby="t-semaine">
+    <div class="wrap">
+      <div class="g">
+        <h2 id="t-semaine" class="display">La semaine, de 10 h à 23 h</h2>
+        <p class="semaine__note">Midi du lundi au mercredi, de 10 h à 16 h. Jeudi et vendredi sans interruption, samedi le soir.</p>
+      </div>
+      <ul class="frise">
+        {horaires.map((h) => (
+          <li>
+            <span class="frise__j">{h.jour}</span>
+            <span class="frise__piste" aria-hidden="true">{h.ouvert && <span class="frise__barre" style={`left:${((h.de - 10) / 13) * 100}%;width:${((h.a - h.de) / 13) * 100}%`}></span>}</span>
+            <span class="frise__h num">{h.texte}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="frise__axe" aria-hidden="true"><span></span><span>{axe.map((a) => <span>{a} h</span>)}</span><span></span></div>
+    </div>
+  </section>
+
+  <section class="band appel" data-ton="sel" aria-labelledby="t-appel">
+    <div class="wrap g">
+      <h2 id="t-appel" class="display">Une table pour ce soir ?</h2>
+      <div class="appel__corps">
+        <a class="appel__tel num" href={`tel:${restaurant.telephone}`}>{restaurant.telephoneAffiche}</a>
+        <div class="actions"><a class="btn" href={u('/reservation/')}>Réserver une table</a><a class="btn btn--o" href={u('/carte/')}>Voir la carte</a></div>
+      </div>
+    </div>
+  </section>
+</Base>
