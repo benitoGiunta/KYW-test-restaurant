@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { resto } from '../data/site';
+const couverts = Array.from({ length: 20 }, (_, i) => i + 1);
 ---
 <Base page="reservation" title="Réserver une table · L’Atelier Terroirs" description="Réserver une table à L’Atelier Terroirs : par téléphone ou avec le module de réservation en ligne.">
   <section class="pagehead">
@@ -11,20 +12,40 @@ import { resto } from '../data/site';
       <div class="a">
         <div class="card stack">
           <p class="k">Par téléphone</p>
-          <p class="figure-s"><a href={resto.telHref} style="text-decoration:none">{resto.tel}</a></p>
-          <p><a class="btn btn--primary" href={resto.reservationEnLigne} rel="noopener">Ouvrir la réservation en ligne</a></p>
+          <p class="figure-s"><a class="figure-link" href={resto.telHref}>{resto.tel}</a></p>
+          <p><a class="btn btn--primary" href={resto.reservationEnLigne} rel="noopener">Réserver en ligne</a></p>
         </div>
       </div>
       <div class="b stack">
         <h2>Une demande rapide</h2>
-        <form class="form" data-endpoint="" method="post" action="#">
-          <label>Nom<input name="nom" autocomplete="name" required /></label>
-          <label>Téléphone<input name="tel" type="tel" autocomplete="tel" required /></label>
-          <div class="two">
-            <label>Date<input name="date" type="date" required /></label>
-            <label>Couverts<input name="couverts" type="number" min="1" max="20" required /></label>
+        <form class="form" data-endpoint="" method="post" action="#" novalidate>
+          <div class="field">
+            <label for="r-nom">Nom</label>
+            <input id="r-nom" name="nom" autocomplete="name" required aria-describedby="r-nom-help" data-nom="votre nom" />
+            <p class="field__help" id="r-nom-help"></p>
           </div>
-          <button class="btn btn--primary" type="submit">Envoyer la demande</button>
+          <div class="field">
+            <label for="r-tel">Téléphone</label>
+            <input id="r-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="0470 12 34 56" required pattern="[0-9+ .]{8,}" aria-describedby="r-tel-help" data-nom="votre numéro de téléphone" data-help="Avec l’indicatif si vous êtes à l’étranger." />
+            <p class="field__help" id="r-tel-help">Avec l’indicatif si vous êtes à l’étranger.</p>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="r-date">Date</label>
+              <input id="r-date" name="date" type="date" required aria-describedby="r-date-help" data-nom="la date" data-date-min />
+              <p class="field__help" id="r-date-help"></p>
+            </div>
+            <div class="field">
+              <label for="r-couverts">Couverts</label>
+              <select id="r-couverts" name="couverts" required aria-describedby="r-couverts-help" data-nom="le nombre de couverts">
+                <option value="" disabled selected>Choisir</option>
+                {couverts.map((n) => <option value={n}>{n}</option>)}
+              </select>
+              <p class="field__help" id="r-couverts-help"></p>
+            </div>
+          </div>
+          <button class="btn" type="submit">Envoyer la demande</button>
+          <p class="form__status" role="status" aria-live="polite"></p>
         </form>
       </div>
     </div>

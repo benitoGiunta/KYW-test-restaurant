@@ -1,17 +1,15 @@
-# ETAT · atelier-terroirs legacy · phase 1 sur 3
+# ETAT · atelier-terroirs legacy · phase 2 sur 3
 
-## Fait
-Audit (sloplint --before, AUDIT.md), deal/draw/scaffold Squeeze, comps c1/c2 (capture écrasée), DESIGN.md, données (`site.ts`, `carte.json`, `emporter.json`), 9 pages statiques (accueil, carte, événements, salles, plats à emporter, vignerons, contact, réservation, 404), photos WebP du client, pied KYW et noindex vérifiés sur chaque page, build OK (`dist/atelier-terroirs/legacy/`).
+## Fait (phase 2)
+Nav : menu popover (burger 44 px, aria-expanded, Échap), marque réduite au téléphone. Contrôles : huit états (`.btn`, chips, tuiles, champs), un seul primaire pêche (compteur, « Voir la carte » et envoi de réservation en contour). Formulaires réservation et contact : labels visibles, `novalidate`, validation au blur puis à l'input, message « Rien n’a été envoyé » (`src/scripts/site.js`), select natif des couverts. Horaires : jour courant. Tuiles cliquables, rubrique de carte choisie. Hero : bande photo dans le premier écran (`svh`), contour `--pad-x` safe-area. Contrastes mesurés : bordure de champ remontée à oklch 72 % (3,3:1). Reduced motion : règle globale `base.css` + fondu seul du menu. sloplint hero (render, 4 tailles) : 0 REFLEX, seul reste FAIL 34 (faux positif connu : `base.css` porte `overflow-x: clip`). Contrôle Playwright : 0 débordement à 320/375/768/1280/1920 sur 9 pages, 0 bouton replié, 0 cible sous 44 px à 375, 0 erreur console. Build OK (`dist/atelier-terroirs/legacy/`), noindex et pied KYW sur les 9 pages, aucun tiret cadratin.
 
-## Reste
-Phase 2 : nav aboutie (popover), états des contrôles, reveal unique, jour courant dans les horaires, formulaires (data-endpoint vide), QA navigateur desktop/375, contraste du `.sec--band`, bandeau photo du bar (source 1200 px, flou possible), `pnpm index`. Phase 3 : sweep, RAPPORT.md, entrée du journal.
+## Reste (phase 3)
+Sweep final, RAPPORT.md, entrée du journal `.hallmark/log.json`, `pnpm index`, commit de `dist/`. Captures complètes par l'agent « captures » (non faites ici). Vérifier au rendu : listes des pages `evenements`, `salles`, `plats-a-emporter` (tuiles et liens étirés non contrôlés visuellement), WARN 49 « Composer mon menu des Fêtes » (libellé long, `nowrap` posé, vérifier à 320).
 
-## Décisions et hypothèses
-- Thème Squeeze malgré l'usage par bayti-legacy : seul thème proposé qui garde le vert de la marque.
-- Fêtes, carte-cadeau et réservation en ligne gardent leurs liens externes d'origine.
-- Dropped : bandeau cookies, snippet Odoo cassé, newsletter, « Spécialité à la trancheuse » (tableau non lisible, prix null), horaires de salles garbled (« 8h-12h / 13h-17h ») reformulés en « heures adaptables ».
-- Accroche du pied « Cuisine de terroir belge, bar et café de spécialité » tirée du dossier (baseline inconnue).
-- Aucune donnée fictive ajoutée ; aucun `.fill`.
+## Pièges
+- `pattern` HTML : Astro supprime les backslashes, et le mode `v` du navigateur refuse `()` ou `-` non échappés dans une classe : motif sans caractère spécial (`[0-9+ .]{8,}`).
+- Pas d'outil Agent : revue hero faite en `self`, à confirmer par la revue.
+- Le serveur de dev est arrêté (PID 12984 tué).
 
-## À vérifier
-Adresse (Floreffe selon BCE, titre d'origine « Namur (Suarlée) ») : `data-verify="true"` ; images des vins (fournisseur) ; salle Poivre, prix identiques à Sel ; couverts max du formulaire (20) choisi sans source.
+## Hypothèses
+- Pas d'état ouvert/fermé (coupures de service inconnues) ; couverts 1 à 20 toujours sans source (à vérifier) ; reveal absent par choix du thème Squeeze.
