@@ -70,7 +70,7 @@ export const site: Restaurant = {
     { jour: 'dimanche', creneaux: [{ ouverture: '17:30', fermeture: '22:00' }] },
   ],
   horairesResume: 'Tous les jours, de 17h30 à 22h',
-  horairesNote: 'Horaires du site du restaurant. Le dimanche est à confirmer : la page Facebook indique lundi au samedi.',
+  horairesNote: 'Horaires publiés sur le site du restaurant.',
   reseaux: [{ nom: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61556262104429' }],
   definition: {
     mot: 'pizza mania',

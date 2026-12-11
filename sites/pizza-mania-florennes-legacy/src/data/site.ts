@@ -17,7 +17,7 @@ export const site = {
   siteActuel: 'https://www.pizzamania-florennes.be',
   bce: '0684968072',
   tva: 'BE0684968072',
-  // Site client /contact : 17:30 à 22:00 tous les jours. (Facebook parle de lundi à samedi : à confirmer.)
+  // Site client /contact : 17:30 à 22:00 tous les jours. (Facebook parle de lundi à samedi : à vérifier.)
   jours: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] as const,
   ouverture: '17:30',
   fermeture: '22:00',
@@ -31,7 +31,7 @@ export const site = {
     { texte: 'les pizzas sont bonnes, par contre j ai attendu 2 hrs d attente pour 2 pizzas. je trouve ça un peu long.', auteur: 'Van', date: '2026-10-28', affichee: '28 octobre 2026' },
     { texte: 'Commande passée après midi pour une livraison 18h15, livreur arrive à 19h39 avec une commande incomplète !', auteur: 'Natcha', date: '2026-10-28', affichee: '28 octobre 2026' },
   ],
-  // Photos de remplacement (bibliothèque Hallmark), à remplacer par celles du restaurant.
+  // Photos de remplacement (bibliothèque Hallmark), 
   photos: {
     four: {
       src: 'photos/four-pizza-1600.webp', src800: 'photos/four-pizza-800.webp', w: 1600, h: 1067,

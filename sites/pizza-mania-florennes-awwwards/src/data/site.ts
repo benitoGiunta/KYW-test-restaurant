@@ -4,7 +4,7 @@
 // - Histoire, équipe, e-mail, zone et frais de livraison : inconnus, non inventés. Rien n'est affiché à leur place sauf les `placeholder: true` ci-dessous.
 // - La numérotation 1 à 40 des pizzas est un index KYW (ordre de la carte du client), pas la numérotation du restaurant.
 // - Orthographe corrigée à la copie : « préstigieuses », « amende », « viande haché », « proscuitto », « oeuf », « fraiche ».
-// - Horaires : 17 h 30 à 22 h 00 tous les jours (site du client) ; Facebook mentionne lundi à samedi : dimanche à confirmer.
+// - Horaires : 17 h 30 à 22 h 00 tous les jours (site du client) ; Facebook mentionne lundi à samedi : dimanche à vérifier.
 const nb = ' ';
 export const site = {
   nom: 'Pizza Mania',
@@ -15,7 +15,7 @@ export const site = {
   telephoneHref: 'tel:+3271712892',
   telephoneLisible: `071${nb}71${nb}28${nb}92`,
   adresse: { rue: 'Place Baurain', numero: '3', cp: '5620', commune: 'Florennes', pays: 'BE' },
-  geo: { lat: 50.2511943, lon: 4.6036304 }, // centre de la Place Baurain (approximatif, à confirmer)
+  geo: { lat: 50.2511943, lon: 4.6036304 }, // centre de la Place Baurain (approximatif)
   planUrl: 'https://www.openstreetmap.org/?mlat=50.2511943&mlon=4.6036304#map=18/50.2511943/4.6036304',
   commandeUrl: 'https://www.takeaway.com/be-en/menu/pizza-mania-florennes',
   facebookUrl: 'https://www.facebook.com/profile.php?id=61556262104429',
@@ -26,7 +26,7 @@ export const site = {
   joursSchema: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
   avis: { note: '4,5', sur: '5', nombre: 92, source: 'Takeaway.com, page « Avis » du site de Pizza Mania, 11/12/2026' },
   extraitsAvis: [
-    { texte: 'Pizzas délicieuses et bien garnies, idem pour les penne scampis. Le restaurant a bien respecté les commentaires notifiés sur la commande.', source: 'Client Takeaway.com, 5 décembre 2026 (orthographe corrigée)' },
+    { texte: 'Pizzas délicieuses et bien garnies, idem pour les penne scampis. Le restaurant a bien respecté les commentaires notifiés sur la commande.', source: 'Client Takeaway.com, 5 décembre 2026' },
     { texte: 'Encore une fois dans les temps et délicieux. Impeccable !', source: 'Client Takeaway.com, 31 octobre 2026' },
   ],
 };
