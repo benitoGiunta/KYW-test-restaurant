@@ -1,4 +1,8 @@
-# ETAT · pizza-mania-florennes · legacy · fin de la phase 2 (11/12/2026)
+# ETAT · pizza-mania-florennes · legacy · TERMINÉ, phase 3 faite (11/12/2026)
+
+## Phase 3 (QA)
+- sloplint --render sur 4 routes : 0 FAIL, 0 REFLEX (3 waivers, 4 dismissed). Corrigés : CTA de /review sous le pli (44b), lien Facebook coupé à 320 (49b), ligne « aujourd'hui » à l'étroit (72). Build, `pnpm index`, noindex/KywFooter/mention sur 5 pages, log enrichi, DESIGN.md et RAPPORT.md écrits. Reste : rien de bloquant (voir RAPPORT.md § 5 pour les placeholders).
+
 
 ## Fait (phase 1, reprise)
 - Audit, approche Index-First, deal Halftone 1/3, scaffold, comps, contenu réel (75 lignes de carte, horaires, 6 avis mot pour mot), 4 pages + 404, build, pied KYW et noindex sur 5 pages.

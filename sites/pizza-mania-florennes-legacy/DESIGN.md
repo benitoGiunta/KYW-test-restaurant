@@ -12,7 +12,8 @@
 - **Sections** · Hero (Index) · Les pizzas (Rows, 5 rubriques) · Photo (Showcase, remplaçante) · Mini Mania (Band, prix en affiche) · Pâtes, desserts, boissons (Grid 2 x 2 de listes) · Horaires et adresse (Schedule + faits) · Footer (statement)
 - **Material** · real : la carte, les prix, les horaires, la note Takeaway, l'adresse, le téléphone, la TVA · pictures : le logo du client, deux photos de remplacement Wikimedia (une sous le hero, une sur /contact) · absent : e-mail, zone de livraison, histoire, équipe, note Google
 - **Comp** · 2 built, no key · c1 chosen (voir comp.md)
-- **Sweep** · phase 3
+- **Sweep** · phase 3 : `sloplint --render --kept` sur 4 routes, 0 FAIL, 0 REFLEX, 3 WAIVED (8, 83, 44c), 4 DISMISSED (49, F15, 77, 58 en NOTE), render tourné (`.logs/legacy-p3-sloplint5.log`)
+- **Finish review** · self (pas d'outil Agent) : finish-review: self · 3 findings · 3 resolved 0 unresolved · gap: la ligne « aujourd'hui » débordait de sa boîte (72), corrigée par padding
 - **Hero review** · self (pas d'outil Agent en session d'agent) : fix · 3 findings (hero au-delà du pli à 1015 px, puis trop court à 672 px, puis titre sur 4 lignes à 1280) · 3 resolved ; hero final 822 px sur 900
 
 # Design system (écrit depuis `src/styles/tokens.css`)
@@ -63,3 +64,17 @@ Halftone (stock crème et vermilion). Papier `--color-paper` crème, encre `--co
 - [x] 58. Une recette de conteneur (filets d'encre), tag « aujourd'hui » seul arrondi (3 px) ; aucun pattern de scroll · preuve : `page.css:124`
 - [x] 63. `::selection`, `caret-color`, `scrollbar-color` thémés · preuve : `base.css:3-5`
 - [x] 72. Responsive : breakpoints 60rem et 40rem, `(hover: hover)` et `(pointer: coarse)`, horaires en deux colonnes à 375, safe-area dans `.container` et `viewport-fit=cover`, aucun débordement de 320 à 1440 · preuve : `page.css:22`, `page.css:192`, test `scrollWidth`
+
+## Phase 3 (QA, 11/12/2026)
+Points restants, preuve commune : `sloplint --render` 0 FAIL 0 REFLEX (`.logs/legacy-p3-sloplint5.log`) et planches `.hallmark/shots/`.
+- [x] 10. Pas de « A · B · C », flèche collée, point de statut · preuve : capture accueil 1440, le tag « aujourd'hui » est un libellé, pas un point
+- [x] 12-14. Hero lisible à 1280x800, ~80 mots (NOTE 58 assumée), conteneur plafonné · preuve : sloplint 44b 0 FAIL ; `/review` : action remontée dans l'en-tête (`review.astro`, `.actions--tete`)
+- [x] 16. `sloplint --render` : 0 FAIL, 0 REFLEX, render tourné · preuve : `.logs/legacy-p3-sloplint5.log`
+- [x] 26. Aucune image cassée, crédits au pied · preuve : captures contact et accueil
+- [x] 28. Liste 19 : aucun tiret cadratin, pas de « Tous droits réservés » ; titres jugés (« 40 pizzas, de 10 à 15 € », « Avis des clients », « Mentions légales », « Horaires ») sans tell français · preuve : grep sur `dist/` (0)
+- [x] 34-36. Hero à deux éléments, forme non répétée (waive 8 documenté), coutures variées · preuve : planche 1440
+- [x] 40-42. Pas de mot accentué, pas de mono, titres ≥ 40 px (sub-pages 44 waive 44c : pages à en-tête sans hero) · preuve : waive en tête de `page.css`
+- [x] 44-46. Pas d'illustration, compteur ni faux produit ; clôture horaires, adresse, téléphone · preuve : planche contact 1440
+- [x] 55-67. Finish : guillemets, tabulaires (`tabular-nums` prix et horaires), `lang`, `<title>`, description, rien de caché à 375 · preuve : `scrollWidth` = largeur de 320 à 1440 (script ciblé QA 3), captures 375
+- [x] 68-71. Craft : tokens OKLCH, Ultra + Chivo, une ombre au plus, photo de remplacement créditée · preuve : `tokens.css`, `Pied.astro`
+- [x] 72. Boîte tendue : ligne « aujourd'hui » avec padding-inline (plus de box-shadow) · preuve : sloplint 72 disparu
