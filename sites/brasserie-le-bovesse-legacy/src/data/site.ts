@@ -12,9 +12,9 @@ export const site = {
   facebook: 'https://facebook.com/share/fCbo5gZumvKbTyEx/',
   instagram: 'https://www.instagram.com/brasserie_le_bovesse',
   horaires: [
-    { jours: 'Lundi à jeudi', de: ['09:00', '9 h 00'], a: ['23:00', '23 h 00'] },
-    { jours: 'Vendredi et samedi', de: ['09:00', '9 h 00'], a: ['00:00', 'minuit'] },
-    { jours: 'Dimanche et jours fériés', de: ['09:00', '9 h 00'], a: ['23:00', '23 h 00'] },
+    { jours: 'Lundi à jeudi', n: '1,2,3,4', de: ['09:00', '9 h 00'], a: ['23:00', '23 h 00'] },
+    { jours: 'Vendredi et samedi', n: '5,6', de: ['09:00', '9 h 00'], a: ['00:00', 'minuit'] },
+    { jours: 'Dimanche et jours fériés', n: '0', de: ['09:00', '9 h 00'], a: ['23:00', '23 h 00'] },
   ],
 };
 

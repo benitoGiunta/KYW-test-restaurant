@@ -1,3 +1,10 @@
 # Comp · Brasserie Le Bovesse (legacy)
 Fichiers : `.hallmark/comps/c1.html`, `c2.html` (tokens.css + base.css, capture `screen-home-desktop.png` écrasée par c2). Axe variant : type-led (c1 : texte et carte de réservation à gauche, photo à droite) contre image-led (c2 : photo plein cadre, titre en bas). Choix : **c1**, parce que la réservation doit être visible au premier écran sans masquer le plat (c2 recouvre l'escalope et pousse l'action sous le pli). Pas de clé image : aucune génération.
 Inventaire des médiums : photo d'escalope `raster` (source réelle, 1920 px) ; prix 55 € `code` (Gabarito) ; terrasse `raster` ; logo `raster` 379 px (pied seulement) ; région « à emporter » `neither` (non soutenue par la copie, slot `.fill`). Les trois questions de reproduction : phase 2.
+
+## Phase 2 : questions de reproduction (capture 1280x800, comp c1 contre site réel, `.hallmark/shots/bovesse-p2-comp-c1-1280.png` et `bovesse-p2-live-1280.png`)
+- **Masse** : texte et carte à gauche (environ 45 % de la largeur), photo à droite (environ 45 %), les deux calés en haut dans la comp ; reproduite, la photo est montée en portrait 5/6 (elle tient 80 % de la hauteur de l'écran contre 45 % dans la comp) et la colonne texte est centrée.
+- **Intervalle** : titre, phrase, carte espacés de 24 px dans la comp (carte collée à la phrase) ; réel : 24 px aussi, carte à trois niveaux (titre, deux contrôles, ligne du menu de Noël) au lieu d'une ligne de texte.
+- **Entrée** : le premier écran s'ouvre sur le titre en Gabarito 800 blanc sur le vert, puis la carte claire ; aucune animation d'entrée (Squeeze : pas de reveal), la comp non plus.
+- **Plus grand écart** : la comp est une maquette sans barre de navigation et avec une carte d'une ligne ; le site réel ajoute la nav masthead sticky de 72 px et déplie la carte (Réserver en ligne, téléphone, note des groupes, 55 €). Gardé : la carte devait porter les trois actions du dossier (Zenchef, téléphone, menu de Noël), une ligne les écrasait.
+- stamp : `comp: 2 built, no key · c1 chosen · reproduced (checked at 1280x800)`

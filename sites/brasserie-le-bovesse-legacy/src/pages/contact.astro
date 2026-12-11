@@ -36,16 +36,64 @@ import { site } from '../data/site';
         <h2 id="h-ecrire">Une question ?</h2>
         <p class="lead">Écrivez-nous.</p>
       </div>
-      <form class="form" data-endpoint="" novalidate>
-        <div class="field"><label for="f-nom">Nom</label><input id="f-nom" name="nom" type="text" autocomplete="name" required /></div>
-        <div class="field"><label for="f-mail">E-mail</label><input id="f-mail" name="email" type="email" autocomplete="email" required /></div>
-        <div class="field"><label for="f-tel">Téléphone</label><input id="f-tel" name="telephone" type="tel" autocomplete="tel" /></div>
-        <div class="field field--wide"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="5" required></textarea></div>
+      <form class="form" data-endpoint="" novalidate aria-label="Écrire à la brasserie">
+        <div class="field">
+          <label for="f-nom">Nom</label>
+          <input id="f-nom" name="nom" type="text" autocomplete="name" placeholder="Prénom et nom" required aria-describedby="f-nom-h" />
+          <p class="field__help" id="f-nom-h" data-hint="Obligatoire"></p>
+        </div>
+        <div class="field">
+          <label for="f-mail">E-mail</label>
+          <input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nom@exemple.be" required aria-describedby="f-mail-h" />
+          <p class="field__help" id="f-mail-h" data-hint="Obligatoire"></p>
+        </div>
+        <div class="field">
+          <label for="f-tel">Téléphone</label>
+          <input id="f-tel" name="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0470 12 34 56" aria-describedby="f-tel-h" />
+          <p class="field__help" id="f-tel-h" data-hint="Facultatif"></p>
+        </div>
+        <div class="field field--wide">
+          <label for="f-msg">Message</label>
+          <textarea id="f-msg" name="message" rows="5" required aria-describedby="f-msg-h"></textarea>
+          <p class="field__help" id="f-msg-h" data-hint="Obligatoire"></p>
+        </div>
         <div class="form__foot">
-          <button class="btn" type="submit">Envoyer</button>
-          <p class="card__note">Le formulaire n’envoie pas encore de message : écrivez à <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+          <button class="btn" type="submit">Envoyer le message</button>
+          <p class="form__status" role="status" aria-live="polite" data-state="idle"></p>
         </div>
       </form>
     </div>
   </section>
 </Base>
+<script>
+  // Formulaire sans destination : valide au blur puis à chaque saisie, ne poste nulle part tant que data-endpoint est vide.
+  const form = document.querySelector<HTMLFormElement>('form[data-endpoint]');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('.form__status')!;
+    const champs = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea'));
+    const aide = (c: HTMLElement) => document.getElementById(c.getAttribute('aria-describedby')!)!;
+    const dit = (c: HTMLInputElement | HTMLTextAreaElement, ko: boolean, msg: string) => {
+      const h = aide(c);
+      if (ko) { c.setAttribute('aria-invalid', 'true'); h.setAttribute('data-error', ''); h.textContent = 'Erreur\u00a0: ' + msg; }
+      else { c.removeAttribute('aria-invalid'); h.removeAttribute('data-error'); h.textContent = h.dataset.hint ?? ''; }
+    };
+    const verifie = (c: HTMLInputElement | HTMLTextAreaElement) => {
+      const v = c.value.trim();
+      if (c.required && !v) { dit(c, true, c.name === 'email' ? 'écrivez votre e-mail, par exemple nom@exemple.be.' : c.name === 'message' ? 'écrivez votre message.' : 'écrivez votre nom.'); return false; }
+      if (c.type === 'email' && v && !(c.checkValidity() && /@[^@\s]+\.[^@\s]{2,}$/.test(v))) { dit(c, true, 'adresse incomplète, écrivez-la sous la forme nom@exemple.be.'); return false; }
+      dit(c, false, ''); return true;
+    };
+    champs.forEach((c) => {
+      aide(c).textContent = aide(c).dataset.hint ?? '';
+      c.addEventListener('blur', () => { c.dataset.touched = ''; verifie(c); });
+      c.addEventListener('input', () => { if ('touched' in c.dataset) verifie(c); });
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const faux = champs.filter((c) => { c.dataset.touched = ''; return !verifie(c); });
+      if (faux.length) { status.dataset.state = 'error'; status.textContent = faux.length === 1 ? 'Un champ est à corriger.' : faux.length + ' champs sont à corriger.'; faux[0].focus(); return; }
+      status.dataset.state = 'info';
+      status.textContent = form.dataset.endpoint ? 'Envoi en cours…' : 'Rien n’a été envoyé\u00a0: ce formulaire n’est pas encore relié. Écrivez à info@lebovesse.be ou appelez le 081 30 76 65.';
+    });
+  }
+</script>

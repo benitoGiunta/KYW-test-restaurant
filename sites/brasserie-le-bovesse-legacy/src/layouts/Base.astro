@@ -11,7 +11,7 @@ const base = import.meta.env.BASE_URL;
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -25,8 +25,26 @@ const base = import.meta.env.BASE_URL;
   <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
     <Nav page={page} />
-    <main id="contenu"><slot /></main>
+    <main id="contenu" tabindex="-1"><slot /></main>
     <Colophon />
     <KywFooter base={base} />
+    <script>
+      // Menu mobile : se referme au clic sur un lien ; jour courant dans les horaires (fuseau de Bruxelles).
+      const menu = document.getElementById('menu-principal');
+      menu?.addEventListener('click', (e) => {
+        if ((e.target as Element).closest('a')) { try { menu.hidePopover(); } catch { /* déjà fermé */ } }
+      });
+      const jour = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Europe/Brussels' }).format(new Date());
+      const n = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(jour);
+      document.querySelectorAll<HTMLElement>('[data-jours]').forEach((row) => {
+        if ((row.dataset.jours ?? '').split(',').includes(String(n))) {
+          row.setAttribute('aria-current', 'date');
+          const t = document.createElement('span');
+          t.className = 'schedule__today';
+          t.textContent = 'Aujourd’hui';
+          row.querySelector('dt')?.append(t);
+        }
+      });
+    </script>
   </body>
 </html>

@@ -31,4 +31,28 @@ Papier `oklch(41% 0.100 168)`, bandes `47%` et `34%`, encre `oklch(99% 0.005 90)
 - [x] 3. Pas de tiret cadratin, apostrophes typographiques · preuve : grep src
 - [x] 4. Données réelles, `.fill` pour le à emporter (1 par page) · preuve : `Horaires.astro`
 - [x] 5. noindex et pied KYW sur les 4 pages · preuve : grep dist
-- [ ] 6. Animations, QA navigateur, revues : phase 2 et 3
+- [ ] 6. QA navigateur complète et revues : phase 3 (captures puis revue)
+
+## Phase 2 : interactions, états, hero review
+- **Stamps** · `hero-review: self · fix · 3 findings · 1 resolved, 1 partial, 1 unresolved` (pas d'outil Agent en session d'agent : auto-notation sur les quatre `--stage hero`, `review-hero.md` lu) ; `comp: 2 built, no key · c1 chosen · reproduced (checked at 1280x800)` ; nav : masthead sticky 72 px (60 px au téléphone), « Réserver » en contour (un seul primaire rempli par écran) ; sloplint src + hero : 0 FAIL, 0 REFLEX ouvert, 3 waived (44c, 49b), 1 dismissed.
+- **Motion** · caractère Squeeze, state only : pression 1 px à `--dur-micro`, pastille et ligne d'index un cran de vert plus clair au survol, menu mobile en Popover (ouverture `--dur-short` `--ease-out`, fermeture `--ease-in`). **Aucun reveal, parallax ni boucle** : la fiche du thème l'interdit et le site d'origine est statique ; rien n'est donc masqué au repos et aucun script n'est requis pour lire la page.
+- **Hero review (auto)** · (1) téléphone 375 : la photo est sous le pli, la réservation passe d'abord : `unresolved`, choix assumé (le job est « réserver ») ; (2) 1440 : 240 px de vide sous le hero : `resolved` (padding bas 64 px, photo jusqu'à `100svh - header - 6rem`) ; (3) 1920 : contenu plafonné à 1440, texte petit dans l'écran : `partial` (conteneur de la phase 1 gardé).
+- **Fait** · Nav (menu `popover` sous 60rem, Échap et clic dehors natifs, fermeture au clic d'un lien, skip link, `main tabindex=-1`) ; huit états du bouton (défaut, survol sous `(hover: hover)`, `:focus-visible`, `:active`, `:disabled`) ; formulaire de contact (`data-endpoint=""`, `novalidate`, blur puis input, aide `min-height: 1lh`, `aria-invalid`, `aria-describedby`, message « Rien n’a été envoyé : ce formulaire n’est pas encore relié », jamais « envoyé ») ; jour courant des horaires (fuseau de Bruxelles, pastille « Aujourd’hui » ajoutée par script) ; `:target` souligne le titre de la rubrique atteinte ; `color-scheme: dark` ; safe-area dans `--pad`.
+- [x] 2. Pas de `transition: all` ni de géométrie animée (10a) · preuve : grep `transition: all` vide ; transitions sur `background-color`, `border-color`, `transform`, `opacity`
+- [x] 6. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : `base.css:8`, `page.css` `.card :focus-visible`, anneau inset des champs
+- [x] 7. Reduced motion sur chaque transition ; contenu visible sans script (27, 62) · preuve : `base.css:27` ; aucun `data-reveal`
+- [x] 17. Hero en `svh`, jamais `vh` · preuve : `page.css` `.hero__media { max-height: min(720px, calc(100svh - …)) }`
+- [x] 19. Sticky non superposés (56) · preuve : header `z-sticky-nav` 300, tête de rubrique `top: calc(var(--header-h) + var(--space-lg))` à 200 ; `scroll-padding-top` = header + 16 px
+- [x] 20. Radios-onglets gardés (53) · preuve : n/a, aucun switcher (une carte unique à rubriques ancrées, chips = liens)
+- [x] 21. Vidéo de fond (28a, 28b) · preuve : n/a, aucune vidéo
+- [x] 22. Reveal sous `.js` seulement (62) · preuve : n/a, aucun reveal (thème Squeeze)
+- [x] 23. États d'input (39a) · preuve : `page.css` `.field input` (bordure constante 2 px, anneau inset, invalide, désactivé par bordure pointillée, opacité, curseur)
+- [x] 24. Tooltip et auto-rotation (17, 18) · preuve : n/a, ni l'un ni l'autre
+- [x] 29. Aucun faux envoi (70) · preuve : `contact.astro` script, message « Rien n’a été envoyé » ; test Playwright : soumission valide affiche ce message
+- [x] 30. SVG décoratifs `aria-hidden` (33) · preuve : aucun SVG hors `kyw-footer` ; `.figure-xl` est `aria-hidden`
+- [x] 48. Hover : un signal, sur le conteneur, rien sur le non-interactif, pas de rebond, pas de toast (11, 12, 16) · preuve : `page.css` blocs `@media (hover: hover)`
+- [x] 49. `:active`, `:disabled`, cibles de 44 à 52 px (26b, 39b) · preuve : mesure Playwright 320 à 1920 sur 3 pages : aucun contrôle sous 43 px
+- [x] 56. Un primaire rempli par écran (F4) · preuve : nav en contour, un `.btn` plein par section
+- [x] 58. Une recette de conteneur ; un pattern de scroll (F8) · preuve : aucune chorégraphie scroll ; pastilles limitées aux contrôles
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : `base.css:3,7`
+- [x] 72. Responsive · preuve : mesure Playwright à 320, 375, 768, 1280, 1440, 1920 sur `/`, `/menu/`, `/contact/` : `scrollWidth` = `clientWidth`, aucun prix coupé ; breakpoints 60rem et 40rem, `(hover: hover)`, `(pointer: coarse)`, gouttière 16 px au téléphone
