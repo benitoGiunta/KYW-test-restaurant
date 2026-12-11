@@ -1,0 +1,251 @@
+diff --git a/sites/atelier-terroirs-awwwards/src/components/Footer.astro b/sites/atelier-terroirs-awwwards/src/components/Footer.astro
+index f0eec111..9e1610da 100644
+--- a/sites/atelier-terroirs-awwwards/src/components/Footer.astro
++++ b/sites/atelier-terroirs-awwwards/src/components/Footer.astro
+@@ -2,7 +2,7 @@
+ import { restaurant, horaires } from '../data/site';
+ import { u } from '../lib/url';
+ ---
+-<footer class="pied" data-ton="poivre">
++<section class="pied" data-ton="poivre" aria-label="Coordonnées">
+   <div class="wrap pied__grille">
+     <p class="pied__mot" aria-hidden="true">Sel <span>&amp;</span> Poivre</p>
+     <div class="pied__col">
+@@ -29,4 +29,4 @@ import { u } from '../lib/url';
+       <p class="pied__credit">Photos : L’Atelier Terroirs</p>
+     </div>
+   </div>
+-</footer>
++</section>
+diff --git a/sites/atelier-terroirs-awwwards/src/data/plats.json b/sites/atelier-terroirs-awwwards/src/data/plats.json
+index f51e54c7..f2e5f059 100644
+--- a/sites/atelier-terroirs-awwwards/src/data/plats.json
++++ b/sites/atelier-terroirs-awwwards/src/data/plats.json
+@@ -11,6 +11,12 @@
+   "prix": 29.0,
+   "categorie": "menu"
+  },
++ {
++  "nom": "Menu des Fêtes, 3 services",
++  "description": "Une entrée, un plat et une bûche Pierret à composer. Suppléments : demi-homard +4 €, Saint-Jacques +4 €, waterzooï de homard +8 €.",
++  "prix": 46.0,
++  "categorie": "fetes"
++ },
+  {
+   "nom": "Ballottine de volaille",
+   "description": "Sauce Sambre et Meuse, croquettes, légumes de saison",
+diff --git a/sites/atelier-terroirs-awwwards/src/data/site.ts b/sites/atelier-terroirs-awwwards/src/data/site.ts
+index 5df47e85..d67d9ee4 100644
+--- a/sites/atelier-terroirs-awwwards/src/data/site.ts
++++ b/sites/atelier-terroirs-awwwards/src/data/site.ts
+@@ -36,6 +36,7 @@ export const horaires = [
+ export const categories = [
+   { id: 'menu', titre: 'Le menu du moment', note: 'Du 7 au 20 décembre 2026', ton: 'sel' },
+   { id: 'suggestions', titre: 'Suggestions du moment', note: null, ton: 'sel' },
++  { id: 'fetes', titre: 'Menu des Fêtes', note: 'Par personne, à composer', ton: 'sel' },
+   { id: 'partager', titre: 'À partager (ou pas)', note: null, ton: 'poivre' },
+   { id: 'entrees', titre: 'Entrées', note: null, ton: 'poivre' },
+   { id: 'plats', titre: 'Plats', note: null, ton: 'poivre' },
+diff --git a/sites/atelier-terroirs-awwwards/src/motion/moulin.ts b/sites/atelier-terroirs-awwwards/src/motion/moulin.ts
+index de210888..899ea767 100644
+--- a/sites/atelier-terroirs-awwwards/src/motion/moulin.ts
++++ b/sites/atelier-terroirs-awwwards/src/motion/moulin.ts
+@@ -83,7 +83,7 @@ export function startMoulin() {
+     const mot = hero?.querySelector<HTMLElement>('h1 span + span');
+     let split: SplitText | null = null;
+     if (hero && mot) {
+-      split = SplitText.create(mot, { type: 'chars', charsClass: 'grain-lettre' });
++      split = SplitText.create(mot, { type: 'chars', charsClass: 'grain-lettre', aria: 'none' });
+       const r = gsap.utils.random;
+       const tl = gsap.timeline({
+         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true },
+diff --git a/sites/atelier-terroirs-awwwards/src/pages/404.astro b/sites/atelier-terroirs-awwwards/src/pages/404.astro
+index 6b001328..a925a321 100644
+--- a/sites/atelier-terroirs-awwwards/src/pages/404.astro
++++ b/sites/atelier-terroirs-awwwards/src/pages/404.astro
+@@ -9,7 +9,7 @@ import { u } from '../lib/url';
+     <div class="wrap g">
+       <h1 class="display">Le moulin est vide.</h1>
+       <div class="perdu__c">
+-        <p class="tete__intro" style="margin-top: 0">Cette page est partie en poussière. Il reste la carte, et du poivre sur la table.</p>
++        <p class="tete__intro" style="margin-top: 0">Cette page est partie en poussière. Il reste la carte.</p>
+         <div class="actions"><a class="btn" href={u('/')}>Retour à l’accueil</a><a class="btn btn--o" href={u('/carte/')}>Voir la carte</a></div>
+       </div>
+       <div class="perdu__m"><Photo photo={photos.mascChef} width={500} sizes="(min-width: 900px) 25vw, 40vw" /></div>
+diff --git a/sites/atelier-terroirs-awwwards/src/pages/a-propos.astro b/sites/atelier-terroirs-awwwards/src/pages/a-propos.astro
+index 79522847..713d8929 100644
+--- a/sites/atelier-terroirs-awwwards/src/pages/a-propos.astro
++++ b/sites/atelier-terroirs-awwwards/src/pages/a-propos.astro
+@@ -30,7 +30,7 @@ import { u } from '../lib/url';
+         <p>Trois cafés de spécialité signés Maison Delahaut, la Blanche de Namur et des cocktails maison renouvelés au fil des saisons. Une terrasse dresse ses tables dehors.</p>
+         <ul class="liste"><li><span>Café de spécialité</span><span>3 cafés Maison Delahaut</span></li><li><span>Bière locale</span><span>Blanche de Namur</span></li><li><span>Cocktails</span><span>Maison, de saison</span></li></ul>
+       </div>
+-      <div class="chap__m"><div class="cadre" data-reveal="clip"><Photo photo={photos.cafe} width={700} sizes="(min-width: 900px) 30vw, 72vw" /></div><div class="cadre" data-reveal="clip"><Photo photo={photos.cocktail} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div><div class="cadre" data-reveal="clip"><Photo photo={photos.terrasse} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div></div>
++      <div class="chap__m" role="region" tabindex="0" aria-label="Photos du bar"><div class="cadre" data-reveal="clip"><Photo photo={photos.cafe} width={700} sizes="(min-width: 900px) 30vw, 72vw" /></div><div class="cadre" data-reveal="clip"><Photo photo={photos.cocktail} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div><div class="cadre" data-reveal="clip"><Photo photo={photos.terrasse} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div></div>
+     </div>
+   </section>
+ 
+@@ -41,7 +41,8 @@ import { u } from '../lib/url';
+         <p>L’Atelier revend les cuvées de quatre domaines partenaires. Pour les vins, le contact est Etienne Dricot.</p>
+         <ul class="liste">{vignerons.map((v) => <li><span>{v}</span></li>)}</ul>
+       </div>
+-      <div class="chap__m"><div class="cadre" data-reveal="clip"><Photo photo={photos.alsace} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div><div class="cadre" data-reveal="clip"><Photo photo={photos.bordeaux} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div></div>
++      <div class="chap__m" role="region" tabindex="0" aria-label="Photos des vins"><div class="cadre" data-reveal="clip"><Photo photo={photos.alsace} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div><div class="cadre" data-reveal="clip"><Photo photo={photos.bordeaux} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div></div>
++      <p class="muted credit-vins">Visuels des domaines, à confirmer.</p>
+     </div>
+   </section>
+ 
+@@ -52,7 +53,7 @@ import { u } from '../lib/url';
+         <p>Des plats faits maison, en barquette, au comptoir de 10 h à 16 h. De 7,50 € à 13,50 €, retrouvez la sélection de la semaine du 11 décembre sur la carte.</p>
+         <a class="lien" href={u('/carte/#emporter')}>Voir les plats à emporter</a>
+       </div>
+-      <div class="chap__m"><div class="cadre" data-reveal="clip"><Photo photo={photos.barquettes} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div><div class="cadre" data-reveal="clip"><Photo photo={photos.frigo} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div></div>
++      <div class="chap__m" role="region" tabindex="0" aria-label="Photos des plats à emporter"><div class="cadre" data-reveal="clip"><Photo photo={photos.barquettes} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div><div class="cadre" data-reveal="clip"><Photo photo={photos.frigo} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div></div>
+     </div>
+   </section>
+ 
+@@ -64,7 +65,7 @@ import { u } from '../lib/url';
+         <ul class="sallesx">{salles.map((s) => <li><strong>{s.nom}</strong><span>{s.detail}</span><span class="muted">{s.tarif}</span></li>)}</ul>
+         <a class="lien" href={`mailto:${restaurant.email}?subject=Salle de réunion`}>Écrire pour une salle</a>
+       </div>
+-      <div class="chap__m"><div class="cadre" data-reveal="clip"><Photo photo={photos.salleU} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div><div class="cadre" data-reveal="clip"><Photo photo={photos.salleGrande} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div></div>
++      <div class="chap__m" role="region" tabindex="0" aria-label="Photos des salles"><div class="cadre" data-reveal="clip"><Photo photo={photos.salleU} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div><div class="cadre" data-reveal="clip"><Photo photo={photos.salleGrande} width={900} sizes="(min-width: 900px) 30vw, 72vw" /></div></div>
+     </div>
+   </section>
+ </Base>
+diff --git a/sites/atelier-terroirs-awwwards/src/pages/carte.astro b/sites/atelier-terroirs-awwwards/src/pages/carte.astro
+index d620f73d..0c19ac1f 100644
+--- a/sites/atelier-terroirs-awwwards/src/pages/carte.astro
++++ b/sites/atelier-terroirs-awwwards/src/pages/carte.astro
+@@ -31,6 +31,7 @@ const photoLegende: Record<string, string> = {};
+             </li>
+           ))}
+         </ul>
++        {c.id === 'fetes' && <p class="cat__lien"><a class="lien" href="https://fetes.atelierterroirs.be" rel="noopener">Le Menu des Fêtes sur le site de L’Atelier</a></p>}
+         {photoApres[c.id] && <div class="cat__photo"><div class="cadre" data-reveal="clip"><Photo photo={photoApres[c.id]} width={1400} sizes="(min-width: 900px) 66vw, 100vw" /></div></div>}
+       </div>
+     </section>
+diff --git a/sites/atelier-terroirs-awwwards/src/pages/index.astro b/sites/atelier-terroirs-awwwards/src/pages/index.astro
+index 69ec168c..fd924a20 100644
+--- a/sites/atelier-terroirs-awwwards/src/pages/index.astro
++++ b/sites/atelier-terroirs-awwwards/src/pages/index.astro
+@@ -9,7 +9,7 @@ const menu = parCategorie('menu');
+ const maison = [
+   { nom: 'La carte', txt: 'Vitoulets, joue de veau, os à moelle, burger maison.', href: u('/carte/') },
+   { nom: 'Le bar et le café', txt: 'Trois cafés de spécialité, la Blanche de Namur, cocktails maison.', href: u('/a-propos/#bar') },
+-  { nom: 'Les vignerons', txt: 'Quatre domaines, des bouteilles à la carte et à emporter.', href: u('/a-propos/#vins') },
++  { nom: 'Les vignerons', txt: 'Quatre domaines partenaires, dont les cuvées sont revendues par l’Atelier.', href: u('/a-propos/#vins') },
+   { nom: 'À emporter', txt: 'De 7,50 € à 13,50 €, au comptoir de 10 h à 16 h.', href: u('/a-propos/#emporter') },
+   { nom: 'Les salles', txt: 'Sel, Poivre, Sel & Poivre : de 20 à 45 personnes.', href: u('/a-propos/#salles') },
+ ];
+@@ -22,7 +22,7 @@ const axe = [10, 12, 14, 16, 18, 20, 22];
+       <div class="hero__media"><div class="cadre"><Photo photo={photos.table} eager width={1000} sizes="(min-width: 900px) 33vw, 100vw" /></div></div>
+       <Moulin class="moulin--hero" />
+       <div class="hero__corps">
+-        <p class="hero__lede">Cuisine de terroir belge, café de spécialité et vins de vignerons. Le sel et le poivre sont sur la table, une partie vient d’Annevoie, de Warnant et d’Upigny.</p>
++        <p class="hero__lede">Cuisine de terroir belge, café de spécialité et vins de vignerons. Truite d’Annevoie, petits-gris de Warnant, foie gras d’Upigny : la carte nomme ses producteurs.</p>
+         <div class="actions">
+           <a class="btn" href={u('/reservation/')}>Réserver une table</a>
+           <a class="btn btn--o" href={`tel:${restaurant.telephone}`}>Appeler le <span class="num">{restaurant.telephoneAffiche}</span></a>
+@@ -37,6 +37,7 @@ const axe = [10, 12, 14, 16, 18, 20, 22];
+       <div style="grid-column: 1 / 5">
+         <h2 id="t-menu" class="display t-l" data-split="lines">Le menu du moment</h2>
+         <p class="periode">Du 7 au 20 décembre 2026</p>
++        <p class="fetes"><a class="lien" href={`${restaurant.siteClient.replace("www.", "fetes.")}`} rel="noopener">Menu des Fêtes à 46 € par personne</a> · <a class="lien" href={u('/carte/#fetes')}>le détail sur la carte</a></p>
+       </div>
+       {menu.map((m) => (
+         <div class="formule" data-reveal="up">
+@@ -67,7 +68,7 @@ const axe = [10, 12, 14, 16, 18, 20, 22];
+         <p>Carrelage vert, tireuses, banquettes rose brique. Le bar sert trois cafés de spécialité signés Maison Delahaut, la Blanche de Namur et des cocktails maison qui changent au fil des saisons.</p>
+         <ul>
+           <li>Trois cafés signés Maison Delahaut</li>
+-          <li>La Blanche de Namur à la pression</li>
++          <li>La Blanche de Namur</li>
+           <li>Cocktails maison, de saison</li>
+         </ul>
+       </div>
+@@ -89,7 +90,7 @@ const axe = [10, 12, 14, 16, 18, 20, 22];
+     <div class="wrap">
+       <div class="g">
+         <h2 id="t-semaine" class="display" data-split="lines">La semaine, de 10 h à 23 h</h2>
+-        <p class="semaine__note">Midi du lundi au mercredi, de 10 h à 16 h. Jeudi et vendredi sans interruption, samedi le soir.</p>
++        <p class="semaine__note">Ouvert de 10 h à 16 h du lundi au mercredi, de 10 h à 23 h le jeudi et le vendredi, de 18 h à 23 h le samedi.</p>
+       </div>
+       <ul class="frise">
+         {horaires.map((h) => (
+diff --git a/sites/atelier-terroirs-awwwards/src/pages/reservation.astro b/sites/atelier-terroirs-awwwards/src/pages/reservation.astro
+index 47de6c7e..71074b34 100644
+--- a/sites/atelier-terroirs-awwwards/src/pages/reservation.astro
++++ b/sites/atelier-terroirs-awwwards/src/pages/reservation.astro
+@@ -11,7 +11,7 @@ import { u } from '../lib/url';
+     <div class="wrap g">
+       <h1 class="display">Réserver</h1>
+       <Moulin class="moulin--tete" grains={12} />
+-      <p class="tete__intro">Le plus simple : un coup de fil. La table vous attend au bout de la ligne.</p>
++      <p class="tete__intro">Réservez par téléphone, par e-mail ou en ligne.</p>
+     </div>
+   </section>
+   <section class="band resa" data-ton="sel" style="padding-top: 0">
+@@ -23,23 +23,25 @@ import { u } from '../lib/url';
+           <a class="btn btn--o" href={restaurant.reservationUrl} rel="noopener">Réserver en ligne</a>
+           <a class="btn btn--o" href={`mailto:${restaurant.email}?subject=Réservation`}>Écrire un e-mail</a>
+         </div>
+-        <p class="muted mesure">La réservation en ligne s’ouvre sur le site de L’Atelier Terroirs. Pour une table de groupe ou une salle de réunion, appelez ou écrivez : nous ne prenons aucune réservation sur cette maquette.</p>
++        <p class="muted mesure">La réservation en ligne s’ouvre sur le site de L’Atelier Terroirs. Pour une salle de réunion, appelez ou écrivez : nous ne prenons aucune réservation sur cette maquette.</p>
+       </div>
+       <div class="resa__col">
+         <div>
+           <h2 class="display t-l" data-split="lines">Adresse</h2>
+           <address>{restaurant.adresse.rue}<br />{restaurant.adresse.cp} {restaurant.adresse.commune}</address>
+           <p><a class="lien" href={restaurant.plan} rel="noopener">Voir le plan</a></p>
++          <p class="muted mesure">Adresse relevée au registre BCE (Floreffe) ; le site actuel du restaurant indique Namur (Suarlée) : à confirmer.</p>
+         </div>
+       </div>
+       <div class="resa__ligne g" style="grid-column: 1 / -1; padding: 0">
+         <div class="resa__bloc">
+           <h2 class="display" data-split="lines">Horaires</h2>
+           <ul class="liste">{horaires.map((h) => <li><span>{h.jour}</span><span class="num">{h.texte}</span></li>)}</ul>
++          <p class="muted mesure" style="margin-top: 0.8rem">Horaires relevés sur le site de L’Atelier Terroirs le 11 décembre 2026, à confirmer.</p>
+         </div>
+         <div class="resa__bloc">
+           <h2 class="display" data-split="lines">Avant de venir</h2>
+-          <p class="mesure">Le lundi, le mardi et le mercredi, la cuisine sert le midi. Du jeudi au samedi, elle accueille le soir jusqu’à 23 h. Une terrasse dresse ses tables dehors. Les plats à emporter se retirent au comptoir de 10 h à 16 h. Pour le stationnement et l’accès en transports, appelez-nous : l’information n’est pas encore confirmée.</p>
++          <p class="mesure">Ouvert de 10 h à 16 h du lundi au mercredi, de 10 h à 23 h le jeudi et le vendredi, de 18 h à 23 h le samedi. Les plats à emporter se retirent au comptoir de 10 h à 16 h. Pour le stationnement et l’accès en transports, appelez-nous : l’information n’est pas encore confirmée.</p>
+           <p style="margin-top: 1rem"><a class="lien" href={u('/carte/')}>Consulter la carte</a></p>
+         </div>
+       </div>
+diff --git a/sites/atelier-terroirs-awwwards/src/styles/site.css b/sites/atelier-terroirs-awwwards/src/styles/site.css
+index 9d3e5a1f..f56e5ec7 100644
+--- a/sites/atelier-terroirs-awwwards/src/styles/site.css
++++ b/sites/atelier-terroirs-awwwards/src/styles/site.css
+@@ -133,6 +133,9 @@ body { font-feature-settings: 'kern', 'liga'; }
+ .chap__m .cadre:nth-child(1) { grid-column: 1 / 5; }
+ .chap__m .cadre:nth-child(2) { grid-column: 5 / 9; margin-top: var(--s-med); }
+ .chap__m .cadre:nth-child(3) { grid-column: 9 / 13; }
++.credit-vins { grid-column: 1 / -1; font-size: var(--t-xs); margin-top: calc(-1 * var(--s-tight)); }
++.cat__lien { grid-column: 1 / -1; }
++.menu-moment .fetes { grid-column: 1 / 5; margin-top: var(--s-tight); font-size: var(--t-s); }
+ .liste { list-style: none; padding: 0; border-top: 1px solid var(--c-line); }
+ .liste li { padding-block: 0.75rem; border-bottom: 1px solid var(--c-line); display: flex; justify-content: space-between; gap: 1rem; }
+ .liste li span:last-child { color: var(--c-muted); text-align: right; font-size: var(--t-s); }
+@@ -203,6 +206,8 @@ address { font-style: normal; }
+   .cat__t, .lignes, .cat__photo { grid-column: 1 / -1; position: static; }
+   .cat__t { margin-bottom: var(--s-tight); }
+   .chap__t, .chap__c { grid-column: 1 / -1; }
++  .lien { display: inline-block; padding-block: 0.3rem 0.2rem; }
++  .menu-moment .fetes { grid-column: 1 / -1; }
+   .chap__c { margin-top: var(--s-tight); }
+   .chap__m { grid-column: 1 / -1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: var(--u); padding-bottom: 0.5rem; }
+   .chap__m .cadre { flex: 0 0 72%; margin-top: 0 !important; scroll-snap-align: start; }
+diff --git a/sites/atelier-terroirs-legacy/src/styles/page.css b/sites/atelier-terroirs-legacy/src/styles/page.css
+index 61256139..6953b0db 100644
+--- a/sites/atelier-terroirs-legacy/src/styles/page.css
++++ b/sites/atelier-terroirs-legacy/src/styles/page.css
+@@ -217,5 +217,6 @@ main { padding-top: 6.5rem; }
+ @media (max-width: 40rem) { .rows--vins .d { grid-column: 1 / -1; } }
+ .pagehead { padding-bottom: var(--space-lg); }
+ .pagehead + .sec--tight { padding-top: var(--space-xl); }
+-.nav__tel, .link { display: inline-block; padding-block: var(--space-2xs); }
++.link { display: inline-block; padding-block: var(--space-2xs); }
++@media (min-width: 70.01rem) { .nav__tel { display: inline-block; padding-block: var(--space-2xs); } }
+ @media (pointer: coarse) { .link { padding-block: 0.7rem; } }
