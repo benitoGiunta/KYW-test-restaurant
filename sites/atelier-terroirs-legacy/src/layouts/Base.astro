@@ -1,0 +1,50 @@
+---
+import Nav from '../components/Nav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import KywFooter from '@kyw/footer';
+import { resto } from '../data/site';
+import '../styles/page.css';
+interface Props { title: string; description: string; page: string }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ff = (fam: string, file: string, w: string) => `@font-face{font-family:'${fam}';font-style:normal;font-weight:${w};font-display:swap;src:url(${base}fonts/${file}) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}`;
+const fontFaces = [ff('Gabarito', 'gabarito-latin.woff2', '400 900'), ff('Manrope', 'manrope-latin.woff2', '200 800')].join('');
+const ldJson = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.nom, url: new URL(base, Astro.site).href,
+  telephone: resto.tel, email: resto.email,
+  address: { '@type': 'PostalAddress', streetAddress: 'Rue des Hayettes 3', postalCode: '5150', addressLocality: 'Floreffe', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: resto.geo.lat, longitude: resto.geo.lon },
+  servesCuisine: ['Belge', 'Terroir'], acceptsReservations: true, sameAs: [resto.facebook, resto.instagram],
+});
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1f6a3e" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <link rel="preload" href={`${base}fonts/gabarito-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/manrope-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <style set:html={fontFaces}></style>
+    {page !== '404' && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:site_name" content={resto.nom} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <script type="application/ld+json" set:html={ldJson} />
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <Nav page={page} />
+    <main id="contenu"><slot /></main>
+    <SiteFooter />
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </body>
+</html>

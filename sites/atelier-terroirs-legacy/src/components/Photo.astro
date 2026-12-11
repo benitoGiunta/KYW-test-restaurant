@@ -1,0 +1,13 @@
+---
+import { photo } from '../data/site';
+interface Props { k: keyof typeof photo; lazy?: boolean; class?: string; caption?: string; sizes?: string; pos?: string }
+const { k, lazy = true, class: cls = '', caption, sizes = '(min-width: 60rem) 50vw, 100vw', pos } = Astro.props;
+const p = photo[k] as { f: string; w: number; h: number; alt: string; credit?: string };
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const credit = p.credit ? `${p.credit}` : undefined;
+---
+<figure class={`photo ${cls}`} data-credits={credit}>
+  <img src={`${base}photos/${p.f}.webp`} width={p.w} height={p.h} alt={p.alt} sizes={sizes}
+    loading={lazy ? 'lazy' : 'eager'} fetchpriority={lazy ? undefined : 'high'} decoding="async" style={pos ? `object-position:${pos}` : undefined} />
+  {(caption || credit) && <figcaption>{caption}{caption && credit ? ' · ' : ''}{credit}</figcaption>}
+</figure>

@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { formule } from '../data/site';
+import carte from '../data/carte.json';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const short = (s: string) => s.replace(/\s*\(.*\)/, '');
+---
+<Base page="carte" title="La carte · L’Atelier Terroirs" description="La carte de L’Atelier Terroirs : formule du moment, suggestions, entrées, plats, plats enfants et desserts, avec les prix.">
+  <section class="pagehead">
+    <div class="container">
+      <h1>La carte</h1>
+      <p class="lead">Une formule du moment, des suggestions au rythme des saisons et la carte habituelle. Prix en euros.</p>
+      <ul class="chips" aria-label="Aller à une rubrique">
+        {carte.map((c) => <li><a href={`#${slug(c.categorie)}`}>{short(c.categorie)}</a></li>)}
+      </ul>
+    </div>
+  </section>
+  <div class="container">
+    {carte.map((c, i) => (
+      <section class="cat" id={slug(c.categorie)}>
+        <h2>{c.categorie}</h2>
+        {i === 0 && <p class="note" style="margin-bottom:var(--space-md)">Du {formule.du} au {formule.au}.</p>}
+        <ul class="rows">
+          {c.plats.map((p) => <li><h3>{p.nom}</h3>{p.description && <p class="d">{p.description}</p>}<p class="p num">{p.prix}</p></li>)}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <section class="sec">
+    <div class="container split">
+      <div class="a stack"><h2>Une table ?</h2><p>La carte change avec les saisons : appelez ou réservez en ligne.</p></div>
+      <div class="b actions"><a class="btn btn--primary" href={`${base}reservation/`}>Réserver une table</a></div>
+    </div>
+  </section>
+</Base>

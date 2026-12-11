@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Horaires from '../components/Horaires.astro';
+import { resto, formule, vignerons } from '../data/site';
+import carte from '../data/carte.json';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const sugg = carte.find((c) => c.categorie.startsWith('Suggestions'))!.plats;
+const osm = `https://www.openstreetmap.org/?mlat=${resto.geo.lat}&mlon=${resto.geo.lon}#map=16/${resto.geo.lat}/${resto.geo.lon}`;
+---
+<Base page="accueil" title="L’Atelier Terroirs · Restaurant, bar et café de spécialité · Réservation" description="L’Atelier Terroirs, cuisine de terroir belge, bar et café de spécialité. Carte, formule du moment, horaires et réservation.">
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <h1>L’Atelier Terroirs</h1>
+        <p class="lead">Cuisine de terroir belge, bar et café de spécialité. Une carte habituelle, une formule du moment et des suggestions au rythme des saisons.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={`${base}reservation/`}>Réserver une table</a>
+          <a class="btn" href={resto.fetes} rel="noopener">Menu des Fêtes</a>
+        </div>
+      </div>
+      <aside class="counter" aria-label="Réserver">
+        <p class="counter__k">Au comptoir, par téléphone</p>
+        <a class="tel" href={resto.telHref}>{resto.tel}</a>
+        <a class="btn btn--primary" href={`${base}reservation/`}>Réserver en ligne</a>
+        <p><a class="link" href="#horaires">Voir les horaires</a></p>
+      </aside>
+    </div>
+  </section>
+
+  <Photo k="bar" class="photo--full" lazy={false} sizes="100vw" caption="Le comptoir du bar et la salle" />
+
+  <section class="sec">
+    <div class="container split">
+      <div class="a stack">
+        <h2>La formule du moment</h2>
+        <p>En plus de notre carte habituelle, une formule du moment pour combler toutes vos envies, et des suggestions qui évoluent au rythme des saisons et des meilleurs produits.</p>
+        <p class="note">Valable du {formule.du} au {formule.au}.</p>
+        <p><a class="btn btn--primary" href={`${base}carte/`}>Voir la carte</a></p>
+      </div>
+      <div class="b">
+        <div class="tiles" style="grid-template-columns:1fr 1fr">
+          <div class="tile"><span class="k">Deux services</span><p class="figure-m" style="color:var(--color-ink)">{formule.deux}</p></div>
+          <div class="tile"><span class="k">Trois services</span><p class="figure-m" style="color:var(--color-ink)">{formule.trois}</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--band">
+    <div class="container">
+      <div class="split">
+        <div class="a stack">
+          <h2>Les suggestions du moment</h2>
+          <p>Des suggestions qui évoluent au rythme des saisons et des meilleurs produits.</p>
+          <p><a class="link" href={`${base}carte/`}>Toute la carte</a></p>
+        </div>
+        <div class="b">
+          <ul class="rows rows--compact">
+            {sugg.map((p) => <li><h3>{p.nom}</h3><p class="d">{p.description}</p><p class="p num">{p.prix}</p></li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="container split split--rev">
+      <div class="a stack">
+        <h2>Notre espace bar : du café fraîchement moulu aux créations du soir</h2>
+        <p>Sur place ou à emporter : trois cafés de spécialité signés Maison Delahaut, une sélection de bières locales, dont la Blanche de Namur, et des cocktails maison renouvelés au fil des saisons.</p>
+      </div>
+      <div class="b"><Photo k="cocktail" class="photo--wide" caption="Un cocktail maison" /></div>
+    </div>
+  </section>
+
+  <section class="sec sec--deep">
+    <div class="container stack">
+      <h2>Partenaires vignerons</h2>
+      <p>Quatre vignerons dont nous revendons les cuvées, à table et à emporter.</p>
+      <ul class="tiles tiles--4" style="margin-top:var(--space-xl)">
+        {vignerons.map((v) => <li class="tile"><span class="k">{v.lieu}</span><h3>{v.nom}</h3></li>)}
+      </ul>
+      <p style="margin-top:var(--space-lg)"><a class="link" href={`${base}partenaires-vignerons/`}>Rencontrer les vignerons</a></p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="container">
+      <h2>Et aussi</h2>
+      <ul class="tiles" style="margin-top:var(--space-xl)">
+        <li class="tile"><span class="k">Salles de réunion</span><h3>Trois salles à louer</h3><p class="figure-s">dès 180 €<small> HTVA la demi-journée</small></p><a class="link" href={`${base}salles/`}>Voir les salles</a></li>
+        <li class="tile"><span class="k">Plats à emporter</span><h3>Faits maison, au comptoir</h3><p class="figure-s">7,50 à 13,50 €</p><a class="link" href={`${base}plats-a-emporter/`}>Voir la sélection</a></li>
+        <li class="tile"><span class="k">À offrir</span><h3>La carte-cadeau en ligne</h3><p>Disponible en ligne, sur le site de L’Atelier Terroirs.</p><a class="link" href={resto.carteCadeau} rel="noopener">Acheter une carte-cadeau</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec sec--band" id="horaires">
+    <div class="container split">
+      <div class="a stack">
+        <h2>Horaires et adresse</h2>
+        <p data-verify="true">{resto.adresse.rue}<br />{resto.adresse.ville}</p>
+        <p><a class="link" href={osm} rel="noopener">Voir sur la carte</a></p>
+        <div class="actions" style="margin-top:var(--space-lg)">
+          <a class="btn btn--primary" href={`${base}reservation/`}>Réserver une table</a>
+          <a class="btn" href={resto.telHref}>{resto.tel}</a>
+        </div>
+      </div>
+      <div class="b"><Horaires /></div>
+    </div>
+  </section>
+</Base>

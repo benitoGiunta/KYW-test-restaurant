@@ -1,1 +1,1 @@
-- 2026-12-11 · construction-1 : extraire engine/*.ts et CSS d'engine.md par plages de lignes (sed) donne un moteur verbatim sans copier un site livré (les engines des sites divergent) ; retirer les lignes « // GL » avec sed.
+- 2026-12-11 · atelier-terroirs legacy : `sites/_test-legacy/` n'existe plus, copier `astro.config.mjs` et `tsconfig.json` d'un autre site legacy ; `capture.mjs` écrit toujours `screen-home-desktop.png` (deux comps capturées = la seconde écrase la première, utiliser un `--out` par comp).
