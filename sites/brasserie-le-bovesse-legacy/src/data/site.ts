@@ -1,0 +1,54 @@
+import carteData from './carte.json';
+
+export const site = {
+  nom: 'Brasserie Le Bovesse',
+  sousTitre: 'Brasserie et restaurant à Namur',
+  tel: '081 30 76 65',
+  telHref: 'tel:+32 81 30 76 65',
+  email: 'info@lebovesse.be',
+  adresse: ['Avenue Gouverneur Bovesse 4F', '5100 Namur (Jambes)'],
+  itineraire: 'https://www.google.com/maps/search/?api=1&query=Avenue+Gouverneur+Bovesse+4F+5100+Namur',
+  zenchef: 'https://bookings.zenchef.com/results?rid=379188&pid=1001',
+  facebook: 'https://facebook.com/share/fCbo5gZumvKbTyEx/',
+  instagram: 'https://www.instagram.com/brasserie_le_bovesse',
+  horaires: [
+    { jours: 'Lundi à jeudi', de: ['09:00', '9 h 00'], a: ['23:00', '23 h 00'] },
+    { jours: 'Vendredi et samedi', de: ['09:00', '9 h 00'], a: ['00:00', 'minuit'] },
+    { jours: 'Dimanche et jours fériés', de: ['09:00', '9 h 00'], a: ['23:00', '23 h 00'] },
+  ],
+};
+
+export const noel = {
+  prix: '55 €',
+  etapes: [
+    'Kir ou apéritif maison',
+    'Terrine de marcassin, confiture d’oignons et toasts grillés',
+    'Brochettes de biche sauce poivre vert, légumes et gratin dauphinois',
+    'Bûche de Noël',
+    'Café ou thé offert par la maison',
+  ],
+};
+
+export type Plat = { nom: string; prix: string[]; desc: string | null };
+export type Rubrique = { slug: string; titre: string; note: string | null; plats: Plat[] };
+export const carte = carteData as Rubrique[];
+export const rubrique = (slug: string) => carte.find((r) => r.slug === slug)!;
+
+// Photos du client (lebovesse.be), converties en WebP 1600 et 800 de large.
+export const photos = {
+  escalope: { alt: 'Escalope panée sauce aux champignons, saucière et salade', data: 'une escalope sauce champignons dressée à table' },
+  terrasse: { alt: 'La terrasse et la véranda vues de la place, parasols fermés', data: 'la terrasse et la véranda vues de la place' },
+  grillades: { alt: 'Viande grillée sur des légumes, sauce servie en saucière', data: 'une grillade et sa sauce en saucière' },
+  serveur: { alt: 'Un serveur souriant porte un plateau de bières et de jus sur la terrasse', data: 'le service en terrasse' },
+  facade: { alt: 'La terrasse en plein air devant la façade vitrée', data: 'la terrasse devant la façade vitrée' },
+  salade: { alt: 'Salade grecque : feta, olives, oignon rouge', data: 'une salade grecque' },
+  americain: { alt: 'Américain préparé, salade, cornichons et œuf dur', data: 'un américain préparé et sa salade' },
+  veranda: { alt: 'La véranda, arbre fleuri et tables occupées', data: 'la véranda' },
+} as const;
+export type PhotoKey = keyof typeof photos;
+
+export const prixDes = (r: Rubrique) => {
+  const n = Math.min(...r.plats.map((p) => parseFloat(p.prix[0].replace(',', '.'))));
+  return n.toFixed(2).replace('.', ',') + ' €';
+};
+export const nbsp = (s: string) => s.replace(/ €/g, ' €').replace(/ ([:;!?»])/g, ' $1').replace(/« /g, '« ');

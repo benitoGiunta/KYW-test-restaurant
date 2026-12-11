@@ -1,0 +1,19 @@
+---
+import { nbsp, type Plat } from '../data/site';
+interface Props { plats: Plat[]; big?: boolean }
+const { plats, big = false } = Astro.props;
+const split = (s: string) => { const m = s.match(/^([\d.,]+ €)\s*(.*)$/); return m ? [nbsp(m[1]), m[2]] : [s, '']; };
+---
+<ul class:list={['rows', { 'rows--big': big }]}>
+  {plats.map((p) => (
+    <li class="row">
+      <div class="row__nom">
+        <span class="row__titre">{nbsp(p.nom)}</span>
+        {p.desc && <span class="row__desc">{nbsp(p.desc)}</span>}
+      </div>
+      <div class="row__prix num">
+        {p.prix.map((x) => { const [a, q] = split(x); return <span>{a}{q && <small>{q}</small>}</span>; })}
+      </div>
+    </li>
+  ))}
+</ul>

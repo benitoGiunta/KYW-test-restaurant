@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Rows from '../components/Rows.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, noel, carte, rubrique, prixDes } from '../data/site';
+const b = import.meta.env.BASE_URL.replace(/\/$/, '');
+const index = ['entrees', 'viandes', 'poissons', 'moules', 'salades', 'petite-restauration', 'junior', 'desserts'].map((s) => carte.find((r) => r.slug === s)!);
+const pref = rubrique('preferees').plats;
+---
+<Base title="Brasserie Le Bovesse, brasserie et restaurant à Namur" description="Brasserie et restaurant à Jambes, Namur : carte de brasserie, grande terrasse et véranda, ouvert tous les jours dès 9 h." page="accueil">
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="container grid12">
+      <div class="hero__text">
+        <h1 id="h-hero">Brasserie Le Bovesse</h1>
+        <p class="lead">Brasserie et restaurant à Namur, ouvert tous les jours dès 9 h.</p>
+        <div class="card">
+          <h2 class="card__t">Réserver une table</h2>
+          <div class="actions">
+            <a class="btn" href={site.zenchef} rel="noopener">Réserver en ligne</a>
+            <a class="btn btn--ghost" href={site.telHref}>{site.tel}</a>
+          </div>
+          <p class="card__note">Plus de 18 personnes : par téléphone ou par e-mail.</p>
+          <a class="card__noel" href="#noel"><span>Menu de Noël</span><span class="num">{noel.prix}</span></a>
+        </div>
+      </div>
+      <Photo k="escalope" class="hero__media" lazy={false} ratio="5 / 6" sizes="(min-width: 60rem) 50vw, 100vw" pos="45% 50%" />
+    </div>
+  </section>
+
+  <section class="band band--2 noel" id="noel" aria-labelledby="h-noel">
+    <div class="container grid12">
+      <p class="figure-xl num" aria-hidden="true">{noel.prix}</p>
+      <div class="noel__body">
+        <h2 id="h-noel">Le menu de Noël, {noel.prix}</h2>
+        <ol class="etapes">
+          {noel.etapes.map((e) => <li>{e}</li>)}
+        </ol>
+        <div class="actions">
+          <a class="btn" href={site.zenchef} rel="noopener">Réserver</a>
+          <a class="btn btn--ghost" href={`${b}/photos/menu-noel.jpg`}>Voir le menu des fêtes</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="terrasse" aria-labelledby="h-terrasse">
+    <h2 id="h-terrasse" class="visually-hidden">Terrasse et véranda</h2>
+    <Photo k="terrasse" class="bleed" ratio="21 / 9" sizes="100vw" pos="50% 60%" />
+    <p class="container terrasse__cap">La grande terrasse et la véranda couverte accueillent 100 couverts au total.</p>
+  </section>
+
+  <section class="band band--3 gibier" aria-labelledby="h-gibier">
+    <div class="container">
+      <h2 id="h-gibier">Suggestion du mois : le gibier</h2>
+      <Rows plats={rubrique('suggestion').plats} big />
+    </div>
+  </section>
+
+  <section class="cuisine" aria-labelledby="h-cuisine">
+    <div class="container grid12">
+      <div class="cuisine__text">
+        <h2 id="h-cuisine">Une cuisine de brasserie, faite maison</h2>
+        <p class="lead">Bolognaise, boulettes sauce tomate, tiramisu, mousse au chocolat et crêpes sont faits maison.</p>
+        <h3 class="rows__t">Nos préférées</h3>
+        <Rows plats={pref} />
+      </div>
+      <Photo k="grillades" class="cuisine__media" ratio="4 / 5" sizes="(min-width: 60rem) 40vw, 100vw" pos="55% 50%" />
+    </div>
+  </section>
+
+  <section class="band band--2 index" aria-labelledby="h-carte">
+    <div class="container grid12">
+      <div class="index__head">
+        <h2 id="h-carte">La carte</h2>
+        <p class="lead">Viandes, poissons et moules sont servis avec frites, pâtes, croquettes ou pommes au four.</p>
+        <a class="btn" href={`${b}/menu/`}>Voir toute la carte</a>
+      </div>
+      <ul class="index__list">
+        {index.map((r) => (
+          <li><a class="index__row" href={`${b}/menu/#${r.slug}`}><span class="index__nom">{r.titre.replace('Moules Jumbo, en saison', 'Moules Jumbo')}</span><span class="index__prix num">dès {prixDes(r)}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="close" aria-labelledby="h-close">
+    <div class="container grid12">
+      <div class="close__text">
+        <h2 id="h-close">Ouvert tous les jours dès 9 h</h2>
+        <Horaires emporter />
+        <address class="adresse">{site.adresse[0]}<br />{site.adresse[1]}<br /><a href={site.itineraire} rel="noopener">Itinéraire</a></address>
+        <div class="actions">
+          <a class="btn" href={site.zenchef} rel="noopener">Réserver en ligne</a>
+          <a class="btn btn--ghost" href={site.telHref}>{site.tel}</a>
+        </div>
+      </div>
+      <Photo k="serveur" class="close__media" ratio="4 / 5" sizes="(min-width: 60rem) 40vw, 100vw" pos="50% 40%" />
+    </div>
+  </section>
+</Base>

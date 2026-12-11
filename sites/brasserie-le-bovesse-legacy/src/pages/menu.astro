@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Rows from '../components/Rows.astro';
+import { site, noel, carte } from '../data/site';
+const b = import.meta.env.BASE_URL.replace(/\/$/, '');
+const photoDe: Record<string, 'salade' | 'americain'> = { salades: 'salade', 'petite-restauration': 'americain' };
+---
+<Base title="La carte de la brasserie Le Bovesse, Namur" description="La carte complète de la brasserie Le Bovesse à Namur : entrées, viandes, poissons, moules, salades, pâtes, desserts, menu de Noël à 55 €." page="menu">
+  <section class="menu-head" aria-labelledby="h-menu">
+    <div class="container">
+      <h1 id="h-menu">La carte</h1>
+      <p class="lead">Viandes, poissons et moules sont servis avec frites, pâtes, croquettes ou pommes au four.</p>
+      <div class="actions">
+        <a class="btn" href={site.zenchef} rel="noopener">Réserver</a>
+        <a class="btn btn--ghost" href={`${b}/carte-boissons.pdf`}>Carte des boissons (PDF)</a>
+      </div>
+      <nav class="chips" aria-label="Rubriques de la carte">
+        <ul>
+          <li><a href="#noel">Menu de Noël</a></li>
+          {carte.map((r) => <li><a href={`#${r.slug}`}>{r.titre}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  <section class="band band--2 noel noel--menu" id="noel" aria-labelledby="h-noel">
+    <div class="container grid12">
+      <p class="figure-xl num" aria-hidden="true">{noel.prix}</p>
+      <div class="noel__body">
+        <h2 id="h-noel">Le menu de Noël, {noel.prix}</h2>
+        <ol class="etapes">{noel.etapes.map((e) => <li>{e}</li>)}</ol>
+        <a class="btn btn--ghost" href={`${b}/photos/menu-noel.jpg`}>Voir le menu des fêtes</a>
+      </div>
+    </div>
+  </section>
+
+  {carte.map((r, i) => (
+    <section class:list={['rubrique', { 'band band--3': r.slug === 'suggestion' }]} id={r.slug} aria-labelledby={`h-${r.slug}`}>
+      <div class="container grid12">
+        <div class="rubrique__head">
+          <h2 id={`h-${r.slug}`}>{r.titre}</h2>
+          {r.note && <p class="rubrique__note">{r.note}</p>}
+          {r.slug === 'boissons' && <a class="btn btn--ghost" href={`${b}/carte-boissons.pdf`}>Carte des boissons (PDF)</a>}
+          {photoDe[r.slug] && <Photo k={photoDe[r.slug]} class="rubrique__photo" ratio="4 / 3" sizes="(min-width: 60rem) 30vw, 100vw" />}
+        </div>
+        <div class="rubrique__rows"><Rows plats={r.plats} /></div>
+      </div>
+    </section>
+  ))}
+</Base>
