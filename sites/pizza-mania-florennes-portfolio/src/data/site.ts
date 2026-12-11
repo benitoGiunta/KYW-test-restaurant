@@ -92,7 +92,7 @@ export const site: Restaurant = {
       { numero: '05', nom: 'Roquette et parmesan', detail: 'finis à la crème balsamique' },
     ],
     prix: '15 €',
-    prixLabel: 'la pizza la Mania, la signature de la maison',
+    prixLabel: 'La Mania, la signature de la maison',
     placeholder: false,
   },
   carte: [

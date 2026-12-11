@@ -1,4 +1,4 @@
-# ETAT : pizza-mania-florennes-portfolio (phase 2 sur 3 terminée, 11/12/2026)
+# ETAT : pizza-mania-florennes-portfolio (phase 3 sur 3 terminée (QA), 11/12/2026)
 
 ## Fait en phase 1
 - Gabarit affiche, `site.ts` (carte 75 lignes, horaires, 4 avis Takeaway réels), pages accueil / carte / commander / avis / 404, plat SVG, favicon, OG.
@@ -23,3 +23,7 @@
 ## Pièges
 - Serveur de test : `serve.mjs dist --port 4471` (arrêté). Un `sed -n` de plus de 80 lignes ou un `python3 scripts/…` hors `q.sh` est refusé par le hook, même dans un heredoc.
 - `DESIGN.md` mentionne encore la signature scrub sur `[data-empile]` : le trigger est maintenant `.empile`.
+
+## Phase 3 (QA, 11/12/2026)
+- QA-build.md absent : QA ciblée faite ici. Corrigé : aria-label SplitText (`aria: 'none'`), double contentinfo (Footer en div), contraste `.lead` (graisse 700), légende signature. Détail dans RAPPORT.md.
+- Reste accepté : contraste des items non allumés de « Ça s'empile » (opacité 0,32 transitoire). Build final OK. Serveur 4473 arrêté.
