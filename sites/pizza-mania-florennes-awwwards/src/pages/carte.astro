@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import { carte, site, prix, fourchette, nbPizzas } from '../data/site';
+---
+<Base title="La carte" page="carte" description="La carte de Pizza Mania à Florennes : quarante pizzas de 10 à 15 €, Mini Mania, pâtes, lasagnes, desserts et boissons. Prix relevés sur le site du restaurant.">
+  <section class="page-tete">
+    <div class="wrap grid">
+      <h1 class="display">La carte</h1>
+      <p class="page-tete__chapeau">{nbPizzas} pizzas en cinq familles, puis le menu enfant, les accompagnements, les pâtes, les desserts et les boissons.</p>
+    </div>
+  </section>
+  <nav class="rail" aria-label="Familles de la carte">
+    <ul>{carte.map((f) => <li><a href={`#${f.id}`}>{f.titre}</a></li>)}</ul>
+  </nav>
+  {carte.map((f) => {
+    const [a, b] = fourchette(f);
+    return (
+      <section class={`fam${f.pizza ? '' : ' fam--paires'}`} id={f.id} aria-labelledby={`t-${f.id}`}>
+        <div class="wrap grid">
+          <div class="fam__tete">
+            <h2 id={`t-${f.id}`} class="fam__titre display">{f.pizza ? `Pizzas ${f.titre.toLowerCase()}` : f.titre}</h2>
+            <p class="fam__meta tab">{f.plats.length} {f.plats.length > 1 ? 'lignes' : 'ligne'}{f.plats.length > 1 ? `, ${prix(a)} à ${prix(b)}` : `, ${prix(a)}`}</p>
+          </div>
+          <ul class="fam__liste">
+            {f.plats.map((p) => (
+              <li class="plat">
+                {f.pizza && <span class="plat__n tab">{p.n}</span>}
+                <div><h3 class="plat__nom">{p.nom}</h3>{p.desc && <p class="plat__desc">{p.desc}</p>}</div>
+                <span class="plat__prix tab">{prix(p.prix)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    );
+  })}
+  <div class="wrap"><p class="note-carte">Prix et compositions relevés sur le site de Pizza Mania le 11 décembre 2026. Toutes les pizzas partent d’une base sauce tomate et mozzarella, sauf mention contraire. La numérotation de 1 à 40 est un repère de cette maquette. Pour commander : <a class="lien" href={site.telephoneHref}>{site.telephoneLisible}</a> ou <a class="lien" href={site.commandeUrl} rel="noopener">Takeaway.com</a>.</p></div>
+</Base>

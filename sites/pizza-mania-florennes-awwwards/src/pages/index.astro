@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+import { site, pizzas, nbPizzas, fourchette, prix, laMania } from '../data/site';
+const ingredients = laMania.desc!.split(', ').map((s) => s.charAt(0).toUpperCase() + s.slice(1));
+const noms = (n: number) => n;
+---
+<Base page="accueil" description={site.description}>
+  <section class="hero" aria-labelledby="titre">
+    <div class="wrap">
+      <div class="grid hero__grille">
+        <h1 id="titre"><span class="hero__40" aria-hidden="true">{nbPizzas}</span><span class="hero__mot"><span class="sr-only">{nbPizzas}{' '}</span>pizzas<br />à Florennes</span></h1>
+        <div class="hero__texte">
+          <p>De la Margherita à 10 € à l’américaine, à la Mania et à la cannibale à 15 €. À emporter ou livrées.</p>
+          <div class="hero__actions">
+            <a class="cta" href={site.telephoneHref}><span class="cta__txt">Appeler le <span class="nw">{site.telephoneLisible}</span></span></a>
+            <a class="cta cta--fantome" href={u('/carte/')}><span class="cta__txt">Voir la carte</span></a>
+          </div>
+        </div>
+        <p class="hero__bas"><span>Place Baurain 3, 5620 Florennes</span><span>Tous les soirs, {site.ouverture.debutLisible} à {site.ouverture.finLisible}</span><span>Livraison et vente à emporter</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="enonce tomate" aria-label="Les prix">
+    <div class="wrap grid">
+      <p class="enonce__texte display">Dix euros la Margherita. Quinze la Mania.</p>
+      <p class="enonce__pied">Entre les deux, trente-huit autres pizzas, un menu Mini Mania à 8,90 €, des pâtes, des lasagnes et un tiramisu.</p>
+    </div>
+  </section>
+
+  <section class="familles nuit" aria-labelledby="t-familles">
+    <div class="wrap">
+      <div class="familles__tete"><h2 id="t-familles" class="display">Cinq familles</h2><a class="lien" href={u('/carte/')}>Toute la carte</a></div>
+      {pizzas.map((f, i) => {
+        const [a, b] = fourchette(f);
+        const debut = f.plats[0].n, fin = f.plats[f.plats.length - 1].n;
+        return (
+          <a class="famille" href={u(`/carte/#${f.id}`)}>
+            <span class="famille__n tab">{debut}–{fin}</span>
+            <span class="famille__titre display">{f.titre}</span>
+            <span class="famille__prix">{f.plats.length} pizzas, {prix(a)} à {prix(b)}</span>
+            <span class="famille__fleche" aria-hidden="true">→</span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="mania" aria-labelledby="t-mania">
+    <div class="wrap grid">
+      <div class="mania__gauche">
+        <p class="label">La pizza de la maison</p>
+        <h2 id="t-mania" class="mania__titre display">La Mania</h2>
+        <p class="mania__prix tab">{prix(laMania.prix)}</p>
+        <p class="mania__base">Sur sa base sauce tomate et mozzarella, comme toutes les autres.</p>
+      </div>
+      <ul class="mania__liste mania__droite" aria-label="Ingrédients de la Mania">
+        {ingredients.map((i) => <li>{i}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="avis nuit" aria-labelledby="t-avis">
+    <div class="wrap grid">
+      <div class="avis__note">
+        <h2 id="t-avis" class="sr-only">Avis des clients</h2>
+        <p class="avis__chiffre tab" aria-label={`${site.avis.note} sur ${site.avis.sur}`}>{site.avis.note}/{site.avis.sur}</p>
+        <p class="avis__legende">sur {site.avis.nombre} avis de clients Takeaway.com. Source : {site.avis.source}.</p>
+      </div>
+      <div class="avis__cites">
+        {site.extraitsAvis.map((a) => <figure><blockquote>« {a.texte} »</blockquote><figcaption><cite>{a.source}</cite></figcaption></figure>)}
+      </div>
+    </div>
+  </section>
+</Base>
