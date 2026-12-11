@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, cahier, photoDe, telHref } from '../data/site';
+import { u } from '../lib/url';
+import Polaroid from '../components/Polaroid.astro';
+import Tampon from '../components/Tampon.astro';
+const e = cahier.emporter;
+const photos = ['/photos/emporter-barquettes.webp', '/photos/emporter-detail.webp', '/photos/emporter-frigo.webp'];
+const rots = [-2.5, 2, -1.5];
+const legendes = ['les barquettes', 'l’étiquette de l’Atelier', 'le frigo du comptoir'];
+---
+<Base title="Plats à emporter" description={`Les plats faits maison à emporter de L’Atelier Terroirs à ${site.adresse.commune} : au comptoir de 10 h à 16 h, de 7,50 à 13,50 €.`}>
+  <section class="page-cahier" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="titre titre--grand">
+        <p class="titre__sur">Cahier n° {cahier.numero}, comptoir</p>
+        <h1 id="h1" data-split="words" data-intro>À emporter</h1>
+        <p class="lead" style="margin-top: var(--u)">Une sélection de plats faits maison, chauds et froids, qui varient chaque jour, et des boissons fraîches. Disponibles {e.horaire}, dans la limite des stocks.</p>
+      </div>
+      <div class="feuille">
+        <div>
+          <section class="categorie" data-reveal="fade">
+            <h2 class="categorie__titre">Au comptoir, {e.semaine}</h2>
+            <ol class="sommaire">
+              {e.plats.map((p, i) => (
+                <li class="ligne">
+                  <span class="ligne__lien">
+                    <span class="ligne__num">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="ligne__nom">{p.nom}</span>
+                    <span class="ligne__points" aria-hidden="true"></span>
+                    <span class="ligne__prix">{p.prix}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <p class="muted" style="margin-top: var(--u); font-size: var(--t-s)">Les commandes à distance ne sont pas encore possibles : le restaurant les annonce sur son site internet et par téléphone.</p>
+          <div class="actions">
+            <a class="btn btn--plein" href={telHref()}>Appeler le {site.telephone}</a>
+            <a class="btn" href={u('/reservation/')}>Réserver une table</a>
+          </div>
+        </div>
+        <div class="feuille__marge stack">
+          <Tampon texte="fait maison" couleur="bille" />
+          <p class="annot annot--fleche">le menu change chaque jour</p>
+        </div>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-label="Photos du comptoir">
+    <div class="wrap">
+      <div class="mur" data-mur>
+        {photos.map((p, i) => <Polaroid photo={photoDe(p)} rot={rots[i]} legende={legendes[i]} />)}
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+</Base>

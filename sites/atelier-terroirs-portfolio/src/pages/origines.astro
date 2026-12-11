@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, cahier, photoDe } from '../data/site';
+import { u } from '../lib/url';
+import Timbre from '../components/Timbre.astro';
+import Polaroid from '../components/Polaroid.astro';
+const rots = [-3, 2, -2, 3];
+const vc = cahier.vinsContact;
+---
+<Base title="Origines et vins" description={`Les produits nommés sur la carte de L’Atelier Terroirs à ${site.adresse.commune} : truite d’Annevoie, petits-gris de Warnant, foie gras d’Upigny, et quatre vignerons partenaires.`}>
+  <section class="page-cahier" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="titre titre--grand">
+        <p class="titre__sur">Cahier n° {cahier.numero}, origines</p>
+        <h1 id="h1" data-split="words" data-intro>D’où ça vient</h1>
+        <p class="lead" style="margin-top: var(--u)">La carte nomme ses produits : une truite, des petits-gris, un foie gras, une moutarde, un café. Voici où ils se retrouvent dans l’assiette et au bar.</p>
+      </div>
+      <div class="formules">
+        {cahier.origines.map((o, i) => (
+          <article class="formule" data-reveal="up" data-delay={String((i % 3) * 0.1)}>
+            <h2 style="font-size: var(--t-m)">{o.produit}</h2>
+            <p class="formule__prix">{o.lieu}</p>
+            <p class="muted" style="font-size: var(--t-s)">{o.plat}</p>
+          </article>
+        ))}
+      </div>
+      <p class="muted" style="margin-top: calc(var(--u) * 2); font-size: var(--t-s)">Les noms de lieux et de maisons viennent de la carte et du site du restaurant ; les producteurs eux-mêmes ne sont pas présentés.</p>
+      <div class="actions">
+        <a class="btn btn--plein" href={u('/carte/')}>La carte</a>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" id="vins" aria-labelledby="h-vins">
+    <div class="wrap">
+      <div class="titre">
+        <p class="titre__sur">La cave</p>
+        <h2 id="h-vins" data-split="words">Quatre vignerons</h2>
+        <p class="lead" style="margin-top: var(--u)">Le restaurant revend les cuvées de quatre domaines familiaux, choisis pour leur savoir-faire et leur respect du terroir. On peut repartir avec quelques bouteilles.</p>
+      </div>
+      <div class="mur" data-mur>
+        {cahier.vignerons.map((v, i) => {
+          const p = photoDe(v.photo);
+          return (
+            <div>
+              <Timbre photo={p} rot={rots[i]} legende={v.nom} detail={v.lieu} lazy={i > 1} />
+              <p class="annot annot--fleche">{v.texte}</p>
+            </div>
+          );
+        })}
+      </div>
+      <p class="illu" style="margin-top: calc(var(--u) * 2)">Photos de bouteilles à confirmer auprès des domaines ; l’illustration est la mascotte de la maison.</p>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-commande">
+    <div class="wrap feuille">
+      <div class="recit">
+        <h2 id="h-commande" data-split="words">Commander des bouteilles</h2>
+        <p>Pour plus d’informations ou pour toute commande de vin, le contact est {vc.nom}.</p>
+        <p><a class="link" href={`tel:${vc.tel.replace(/[^\d+]/g, '')}`}>{vc.tel}</a><br /><a class="link" href={`mailto:${vc.email}`}>{vc.email}</a></p>
+        <div class="actions"><a class="btn btn--plein" href={u('/reservation/')}>Réserver une table</a></div>
+      </div>
+      <div class="feuille__marge">
+        <Polaroid photo={photoDe('/photos/mascotte-vin.webp')} rot={2} legende="la mascotte, à la cave" />
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+</Base>

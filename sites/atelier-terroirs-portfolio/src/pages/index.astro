@@ -1,0 +1,159 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, cahier, photoDe, horaireTexte, telHref } from '../data/site';
+import { u, asset } from '../lib/url';
+import Polaroid from '../components/Polaroid.astro';
+import Timbre from '../components/Timbre.astro';
+import MenuDuJour from '../components/MenuDuJour.astro';
+import Sommaire from '../components/Sommaire.astro';
+import Plan from '../components/Plan.astro';
+const cover = photoDe('/photos/terrasse.webp');
+const mascotte = photoDe('/photos/mascotte-chef.webp');
+const plats = cahier.sommaire[4];
+const nbLignes = cahier.sommaire.reduce((n, c) => n + c.lignes.length, 0);
+---
+<Base>
+  <section class="couverture" data-couverture aria-labelledby="h1">
+    <div class="wrap couverture__inner">
+      <div>
+        <div class="etiquette" data-colle>
+          <p class="etiquette__ligne">Cahier n° {cahier.numero}, {cahier.saison}</p>
+          <h1 class="etiquette__nom" id="h1">{site.nom}</h1>
+          <p class="etiquette__ligne">Cuisine de terroir, {site.adresse.commune}. Bar, café, vins.</p>
+        </div>
+        <p class="couverture__accroche lead">{site.baseline} Des vitoulets à la sauce Sambre &amp; Meuse, une joue de veau à la Bertinchamps, des produits dont le nom est écrit sur la carte.</p>
+        <div class="actions">
+          <a class="btn btn--plein" href={u('/reservation/')} data-magnetic="0.2">Réserver une table</a>
+          <a class="btn" href={u('/carte/')}>Lire la carte</a>
+        </div>
+      </div>
+      <Polaroid photo={cover} rot={-2} legende="la terrasse" class="couverture__photo" critical />
+    </div>
+  </section>
+
+  <section class="page-cahier" aria-label="Menu du moment">
+    <div class="wrap feuille">
+      <MenuDuJour />
+      <div class="feuille__marge">
+        <img class="mascotte" src={asset(mascotte.src)} alt={mascotte.alt} width={mascotte.largeur} height={mascotte.hauteur} loading="lazy" decoding="async" />
+        <p class="annot annot--fleche">la mascotte de la maison</p>
+        <p class="muted" style="margin-top: var(--u); font-size: var(--t-s)">À la carte, les plats vont de 19 à 32 €, les entrées de 15 à 24 €.</p>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-sommaire">
+    <div class="wrap">
+      <div class="titre">
+        <p class="titre__sur">Sommaire</p>
+        <h2 id="h-sommaire" data-split="words">Les plats de la maison</h2>
+      </div>
+      <div class="feuille">
+        <div>
+          <Sommaire cat={plats} depart={1} />
+          <p class="actions"><a class="btn" href={u('/carte/')}>La carte complète, {nbLignes} lignes</a></p>
+        </div>
+        <div class="feuille__marge">
+          <Timbre photo={photoDe('/photos/table-dressee.webp')} rot={3} legende="La table dressée" detail="sur la banquette rose" />
+          <p class="annot annot--fleche" style="margin-top: var(--u)">frites maison avec les vitoulets</p>
+        </div>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-origines">
+    <div class="wrap">
+      <div class="titre">
+        <p class="titre__sur">Origines</p>
+        <h2 id="h-origines" data-split="words">D’où ça vient</h2>
+      </div>
+      <div class="formules">
+        {cahier.origines.slice(0, 3).map((o, i) => (
+          <article class="formule" data-reveal="up" data-delay={String(i * 0.1)}>
+            <h3>{o.produit}</h3>
+            <p class="formule__prix">{o.lieu}</p>
+            <p class="muted" style="font-size: var(--t-s)">{o.plat}</p>
+          </article>
+        ))}
+      </div>
+      <p class="actions"><a class="btn" href={u('/origines/')}>Toutes les origines, et les vins</a></p>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-bar">
+    <div class="wrap postale">
+      <Polaroid photo={photoDe('/photos/cocktail.webp')} rot={2} legende="un cocktail de la maison" />
+      <article class="postale__carte" aria-labelledby="h-bar">
+        <span class="postale__coin postale__coin--tl" aria-hidden="true"></span><span class="postale__coin postale__coin--tr" aria-hidden="true"></span>
+        <span class="postale__coin postale__coin--bl" aria-hidden="true"></span><span class="postale__coin postale__coin--br" aria-hidden="true"></span>
+        <p class="postale__lieu">Au bar, {site.adresse.commune}</p>
+        <h2 id="h-bar" style="font-size: var(--t-m); margin-bottom: var(--u)">Un café, une bière, un cocktail</h2>
+        <div class="postale__texte">
+          <p>Le bar propose trois cafés de spécialité signés Maison Delahaut, des bières locales dont la Blanche de Namur, et des cocktails maison renouvelés au fil des saisons.</p>
+        </div>
+        <p class="postale__signature main">le bar</p>
+      </article>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-autres">
+    <div class="wrap">
+      <div class="titre">
+        <p class="titre__sur">Dans le cahier</p>
+        <h2 id="h-autres" data-split="words">Emporter, réunir, trinquer</h2>
+      </div>
+      <div class="formules">
+        <article class="formule" data-reveal="up">
+          <h3>Plats à emporter</h3>
+          <p class="formule__prix">de 7,50 à 13,50{' '}€</p>
+          <p class="muted" style="font-size: var(--t-s)">Faits maison, au comptoir de 10 h à 16 h.</p>
+          <a class="btn" href={u('/emporter/')}>Voir les plats</a>
+        </article>
+        <article class="formule" data-reveal="up" data-delay="0.1">
+          <h3>Salles de réunion</h3>
+          <p class="formule__prix">de 20 à 45 personnes</p>
+          <p class="muted" style="font-size: var(--t-s)">À la demi-journée ou à la journée.</p>
+          <a class="btn" href={u('/salles/')}>Voir les salles</a>
+        </article>
+        <article class="formule" data-reveal="up" data-delay="0.2">
+          <h3>Les vins</h3>
+          <p class="formule__prix">quatre vignerons</p>
+          <p class="muted" style="font-size: var(--t-s)">Rhône, Alsace, Bordelais et Beaujolais.</p>
+          <a class="btn" href={u('/origines/#vins')}>Les vignerons</a>
+        </article>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-pratique">
+    <div class="wrap">
+      <div class="titre">
+        <p class="titre__sur">Pratique</p>
+        <h2 id="h-pratique" data-split="words">Venir, réserver, appeler</h2>
+      </div>
+      <div class="pratique">
+        <div>
+          <dl class="horaires horaires--grand">
+            {site.horaires.map((h) => <><dt>{h.jour}</dt><dd>{horaireTexte(h)}</dd></>)}
+          </dl>
+          <p class="annot annot--fleche" style="margin-top: var(--u)">le menu des Fêtes : 46 € par personne</p>
+          <div class="actions">
+            <a class="btn btn--plein" href={u('/reservation/')}>Réserver</a>
+            <a class="btn" href={telHref()}>Appeler</a>
+            <a class="btn btn--marqueur" href={u('/emporter/')}>À emporter</a>
+          </div>
+        </div>
+        <div>
+          <Plan />
+          <Polaroid photo={photoDe('/photos/bar-salle.webp')} rot={-2} legende="le bar et la salle" class="diptyque__photo" />
+        </div>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+</Base>

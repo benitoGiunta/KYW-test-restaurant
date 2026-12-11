@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, cahier, photoDe } from '../data/site';
+import { u } from '../lib/url';
+import Sommaire from '../components/Sommaire.astro';
+import Timbre from '../components/Timbre.astro';
+import Tampon from '../components/Tampon.astro';
+let depart = 1;
+const cats = cahier.sommaire.map((c) => { const d = depart; depart += c.lignes.length; return { c, d }; });
+const timbres = [
+  { photo: photoDe('/photos/planche.webp'), rot: -3, legende: 'Une planche', detail: 'à partager, ou pas' },
+  { photo: photoDe('/photos/table-dressee.webp'), rot: 2.5, legende: 'La salle', detail: 'table dressée' },
+  { photo: photoDe('/photos/cocktail.webp'), rot: -2, legende: 'Le bar', detail: 'cocktails maison' },
+];
+---
+<Base title="La carte" description={`La carte de L’Atelier Terroirs à ${site.adresse.commune} : menu du moment à 24 et 29 €, entrées, plats, desserts, menu des Fêtes à 46 €.`}>
+  <section class="page-cahier" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="titre titre--grand">
+        <p class="titre__sur">Cahier n° {cahier.numero}, sommaire</p>
+        <h1 id="h1" data-split="words" data-intro>La carte</h1>
+        <p class="lead" style="margin-top: var(--u)">Le menu du moment, les suggestions, puis la carte, avec en marge l’origine des produits quand la carte la donne. Prix en euros.</p>
+      </div>
+      <div class="feuille">
+        <div>
+          {cats.map(({ c, d }) => <Sommaire cat={c} depart={d} niveau={2} />)}
+        </div>
+        <div class="feuille__marge stack">
+          <Tampon texte="fait maison" couleur="bille" />
+          <p class="annot annot--fleche">burger : option végétarienne possible</p>
+          {timbres.map((t) => <Timbre {...t} />)}
+        </div>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+
+  <section class="page-cahier" aria-labelledby="h-formules">
+    <div class="wrap">
+      <div class="titre">
+        <p class="titre__sur">Formules</p>
+        <h2 id="h-formules" data-split="words">Les formules</h2>
+      </div>
+      <div class="formules">
+        {site.menus.map((m) => (
+          <article class="formule" data-reveal="up">
+            <h3>{m.nom}</h3>
+            <p class="formule__prix">{m.prix}</p>
+            <p class="muted" style="font-size: var(--t-s)">{m.description}</p>
+          </article>
+        ))}
+      </div>
+      <p class="muted" style="margin-top: calc(var(--u) * 2); font-size: var(--t-s)">Le menu des Fêtes se compose sur <a class="link" href="https://fetes.atelierterroirs.be" rel="noopener">fetes.atelierterroirs.be</a>.</p>
+      <div class="actions">
+        <a class="btn btn--plein" href={u('/reservation/')}>Réserver une table</a>
+        <a class="btn" href={u('/origines/')}>Les origines</a>
+      </div>
+    </div>
+    <p class="folio"></p>
+  </section>
+</Base>
