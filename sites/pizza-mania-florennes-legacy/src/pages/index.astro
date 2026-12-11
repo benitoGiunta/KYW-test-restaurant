@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Ligne from '../components/Ligne.astro';
+import Pied from '../components/Pied.astro';
+import { site, carte, pizzas, autres, miniMania, nbPizzas, prixMini, prixMaxi, prix, heure } from '../data/site';
+import { u, asset } from '../lib/url';
+const mini = site.photos.four;
+const miniCarte = carte.find((c) => c.id === 'mini-mania');
+const plage = (c) => { const p = c.plats.map((x) => x.prix); return Math.min(...p) === Math.max(...p) ? prix(p[0]) : `dès ${prix(Math.min(...p))}`; };
+const sommaire = carte.map((c) => ({ id: c.id, nom: c.nom, n: c.plats.length, prix: plage(c) }));
+---
+<Base>
+  <Nav actif="carte" />
+  <main id="contenu">
+    <section class="hero" aria-labelledby="titre">
+      <div class="container hero__grid">
+        <div>
+          <h1 id="titre">{nbPizzas} pizzas, de {prixMini} à {prixMaxi}{' '}€</h1>
+          <p class="lead">Pizzas et pâtes de Florennes, à emporter ou livrées, chaque soir.</p>
+          <div class="actions">
+            <a class="btn" href={site.commande} target="_blank" rel="noopener">Commander sur Takeaway</a>
+            <a class="btn btn--lien" href={site.telephone.href}>Appeler le {site.telephone.affiche}</a>
+          </div>
+        </div>
+        <div class="screen" aria-hidden="true"></div>
+        <nav aria-label="Les rubriques de la carte">
+          <ol class="panel">
+            {sommaire.map((s) => (
+              <li><a href={`#${s.id}`}><span class="panel__nom">{s.nom}<small>{s.n} {s.n > 1 ? 'lignes' : 'ligne'}</small></span><span class="panel__prix num">{s.prix}</span></a></li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+    </section>
+
+    <section class="section" id="carte" aria-labelledby="t-pizzas">
+      <div class="container">
+        <div class="section__tete">
+          <h2 id="t-pizzas">Les pizzas</h2>
+          <p>Base sauce tomate et mozzarella, sauf mention contraire. Prix à la pièce.</p>
+        </div>
+        {pizzas.map((c) => (
+          <section class="cat" id={c.id} aria-labelledby={`h-${c.id}`}>
+            <div class="cat__nom"><h3 id={`h-${c.id}`}>{c.nom}</h3><p>{c.plats.length} pizzas</p></div>
+            <ul class="lignes">{c.plats.map((p) => <Ligne plat={p} />)}</ul>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" aria-label="Photo d’illustration">
+      <div class="container">
+        <figure style="margin:0">
+          <div class="photo" data-slot="four" data-alt={mini.attendu} data-placeholder="true" data-credits={`${mini.credit.nom}, ${mini.credit.licence}`}>
+            <img src={asset(`/${mini.src}`)} srcset={`${asset(`/${mini.src800}`)} 800w, ${asset(`/${mini.src}`)} 1600w`} sizes="(max-width: 1440px) 100vw, 1440px" width={mini.w} height={mini.h} alt={mini.alt} loading="lazy" decoding="async" style="object-position: 50% 50%" />
+          </div>
+          <figcaption class="legende">Photo d’illustration : {mini.alt.toLowerCase()}. À remplacer par {mini.attendu}.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="offre" id="mini-mania" aria-labelledby="t-mini">
+      <div class="container offre__in">
+        <p class="offre__prix num" style="max-width:none;margin:0">{prix(miniMania.prix)}</p>
+        <div>
+          <h2 id="t-mini">{miniMania.nom}, le menu enfant</h2>
+          <p>{miniMania.description.replace(' Le menu enfant.', '')}</p>
+        </div>
+        <div class="screen" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="t-reste">
+      <div class="container">
+        <div class="section__tete"><h2 id="t-reste">Pâtes, desserts, boissons</h2></div>
+        <div class="quatre">
+          {autres.map((c) => (
+            <div class="bloc" id={c.id}>
+              <h3>{c.nom}</h3>
+              <ul class="lignes" style="grid-column:auto">{c.plats.map((p) => <Ligne plat={p} />)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="horaires" aria-labelledby="t-horaires">
+      <div class="container">
+        <div class="lieu">
+          <div class="lieu__horaires">
+            <h2 id="t-horaires" style="margin-bottom:var(--space-xl)">Horaires</h2>
+            <dl class="horaires">
+              {site.jours.map((j) => (
+                <div data-jour={j.toLowerCase()}><dt>{j}</dt><dd><time datetime={site.ouverture}>{heure(site.ouverture)}</time> à <time datetime={site.fermeture}>{heure(site.fermeture)}</time></dd></div>
+              ))}
+            </dl>
+          </div>
+          <div class="lieu__faits">
+            <h2 style="margin-bottom:var(--space-xl);font-size:var(--text-section)">Adresse</h2>
+            <dl class="faits">
+              <dt>Où</dt><dd>{site.adresse.rue}<br />{site.adresse.cp} {site.adresse.commune}</dd>
+              <dt>Téléphone</dt><dd><a href={site.telephone.href}>{site.telephone.affiche}</a></dd>
+              <dt>Commande en ligne</dt><dd><a href={site.commande} target="_blank" rel="noopener">Takeaway.com</a></dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Pied credits={[mini.credit]} />
+</Base>
