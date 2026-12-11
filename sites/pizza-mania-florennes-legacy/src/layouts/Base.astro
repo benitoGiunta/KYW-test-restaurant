@@ -6,6 +6,17 @@ import '../styles/page.css';
 interface Props { title?: string; description?: string; }
 const { title, description = 'Pizzas et pâtes de Florennes : la carte et ses prix, à emporter ou livrées par Takeaway.' } = Astro.props;
 const fullTitle = title ? `${title} | ${site.nom}` : `${site.nom} Florennes | Pizzas et pâtes, à emporter ou livrées`;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: site.nom,
+  telephone: '+3271712892',
+  servesCuisine: ['Pizza', 'Pâtes'],
+  url: site.commande,
+  address: { '@type': 'PostalAddress', streetAddress: site.adresse.rue, postalCode: site.adresse.cp, addressLocality: site.adresse.commune, addressCountry: 'BE' },
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], opens: site.ouverture, closes: site.fermeture }],
+};
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com').href;
 ---
 <!doctype html>
 <html lang="fr">
@@ -15,6 +26,13 @@ const fullTitle = title ? `${title} | ${site.nom}` : `${site.nom} Florennes | Pi
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(asset('/photos/four-pizza-1600.webp'), Astro.site ?? 'https://example.com').href} />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
     <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

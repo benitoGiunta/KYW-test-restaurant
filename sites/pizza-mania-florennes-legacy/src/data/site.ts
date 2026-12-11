@@ -35,7 +35,7 @@ export const site = {
   photos: {
     four: {
       src: 'photos/four-pizza-1600.webp', src800: 'photos/four-pizza-800.webp', w: 1600, h: 1067,
-      alt: 'Un pizzaïolo enfourne une pizza sur une longue pelle dans un four à pierre',
+      alt: 'Une pizzaïola enfourne une pizza sur une longue pelle dans un four à pierre',
       attendu: 'une photo du four, du comptoir ou d’une pizza du restaurant',
       credit: { nom: 'Øyvind Holmstad', url: 'https://commons.wikimedia.org/wiki/File:Pizza_baker_woman_stone_oven_2.jpg', licence: 'CC BY-SA 4.0' },
     },

@@ -41,7 +41,7 @@ export const carte = [
     "prix": 10
    },
    {
-    "nom": "Pizza proscuitto",
+    "nom": "Pizza prosciutto",
     "description": "Base sauce tomate et mozzarella, jambon.",
     "prix": 10.5
    }
@@ -68,7 +68,7 @@ export const carte = [
    },
    {
     "nom": "Pizza express",
-    "description": "Base sauce tomate et mozzarella, jambon, champignon, artichaut, anchois, olive, oeuf.",
+    "description": "Base sauce tomate et mozzarella, jambon, champignon, artichaut, anchois, olive, œuf.",
     "prix": 13.5
    },
    {
@@ -78,7 +78,7 @@ export const carte = [
    },
    {
     "nom": "Pizza capricciosa",
-    "description": "Base sauce tomate et mozzarella, jambon,champignon, oeuf.",
+    "description": "Base sauce tomate et mozzarella, jambon, champignon, œuf.",
     "prix": 11.5
    },
    {
@@ -129,12 +129,12 @@ export const carte = [
    },
    {
     "nom": "Pizza provençale",
-    "description": "Base sauce tomate et mozzarella, merguez, poivron, oignon, oeuf.",
+    "description": "Base sauce tomate et mozzarella, merguez, poivron, oignon, œuf.",
     "prix": 14
    },
    {
     "nom": "Pizza India",
-    "description": "Base sauce tomate et mozzarella, poulet, curry, oignon, oeuf.",
+    "description": "Base sauce tomate et mozzarella, poulet, curry, oignon, œuf.",
     "prix": 12.5
    },
    {
@@ -149,7 +149,7 @@ export const carte = [
    },
    {
     "nom": "Pizza mexicaine",
-    "description": "Base sauce tomate et mozzarella, poulet, maïs, poivron, oeuf curry.",
+    "description": "Base sauce tomate et mozzarella, poulet, maïs, poivron, œuf curry.",
     "prix": 12.5
    }
   ]
@@ -191,7 +191,7 @@ export const carte = [
    },
    {
     "nom": "Pizza calzone",
-    "description": "Base sauce tomate et mozzarella, 3 ingrédient au choix.",
+    "description": "Base sauce tomate et mozzarella, 3 ingrédients au choix.",
     "prix": 14.5
    },
    {
@@ -350,23 +350,23 @@ export const carte = [
     "prix": 2.5
    },
    {
-    "nom": "FANTA EXOTIC Lemonade SLEEKCAN 330 ML",
-    "description": "Boisson rafraîchissante avec jus de fruits, avec sucre et édulcorants.",
+    "nom": "Fanta Exotic 33 cl",
+    "description": null,
     "prix": 2.5
    },
    {
-    "nom": "FANTA LEMON Lemonade SLEEKCAN 330ML",
-    "description": "Boisson rafraîchissante avec jus de citron, avec sucre et édulcorant.",
+    "nom": "Fanta Citron 33 cl",
+    "description": null,
     "prix": 2.5
    },
    {
-    "nom": "SPRITE Lemonade SLEEKCAN 330 ML",
-    "description": "Boisson rafraîchissante aux arômes naturels de citron-citron vert, avec sucre et édulcorant.",
+    "nom": "Sprite 33 cl",
+    "description": null,
     "prix": 2.5
    },
    {
-    "nom": "Fanta Lemon Lemonade 1.5 L",
-    "description": "Boisson rafraîchissante avec jus de citron, avec sucre et édulcorant.",
+    "nom": "Fanta Citron 1,5 L",
+    "description": null,
     "prix": 5
    },
    {
@@ -390,23 +390,23 @@ export const carte = [
     "prix": 3.5
    },
    {
-    "nom": "Coca-Cola Coke Soft drink 330 ml",
-    "description": "Boisson rafraîchissante aux extraits végétaux.",
+    "nom": "Coca-Cola 33 cl",
+    "description": null,
     "prix": 2.5
    },
    {
-    "nom": "Coca-Cola Zero Sugar Coke Soft drink 330 ml",
-    "description": "Boisson rafraîchissante aux extraits végétaux, avec édulcorants.",
+    "nom": "Coca-Cola Zero 33 cl",
+    "description": null,
     "prix": 2.5
    },
    {
-    "nom": "Coca-Cola Coke Soft drink 1500 ml",
-    "description": "Boisson rafraîchissante aux extraits végétaux.",
+    "nom": "Coca-Cola 1,5 L",
+    "description": null,
     "prix": 5
    },
    {
-    "nom": "Fanta Orange Lemonade 330 ml",
-    "description": "Orange",
+    "nom": "Fanta Orange 33 cl",
+    "description": null,
     "prix": 2.5
    },
    {
@@ -430,8 +430,8 @@ export const carte = [
     "prix": 2.5
    },
    {
-    "nom": "Coca-Cola Cherry Coke Soft Drink 330 ml",
-    "description": "Boisson rafraîchissante aux extraits végétaux saveur cerise",
+    "nom": "Coca-Cola Cherry 33 cl",
+    "description": null,
     "prix": 2.5
    }
   ]
