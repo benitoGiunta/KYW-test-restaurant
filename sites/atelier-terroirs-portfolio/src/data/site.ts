@@ -51,7 +51,7 @@ export const site: Restaurant = {
   nom: 'L’Atelier Terroirs',
   baseline: 'Cuisine de terroir, bar et café de spécialité, plats à emporter et vins de vignerons.',
   description:
-    'L’Atelier Terroirs à Floreffe : cuisine de terroir belge, vitoulets et sauce Sambre & Meuse, café de spécialité, plats à emporter, salles de réunion et vins de vignerons.',
+    'L’Atelier Terroirs à Floreffe : cuisine de terroir belge, vitoulets sauce Sambre & Meuse, café de spécialité, plats à emporter et salles de réunion.',
   url: 'https://www.atelierterroirs.be',
   typeCuisine: 'Cuisine de terroir belge',
   adresse: { rue: 'Rue des Hayettes', numero: '3', cp: '5150', commune: 'Floreffe', pays: 'BE' },

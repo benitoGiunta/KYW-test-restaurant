@@ -1,4 +1,6 @@
-# ETAT : atelier-terroirs-portfolio, phase 2 sur 3 (construction-2)
+# ETAT : atelier-terroirs-portfolio, phase 3 sur 3 TERMINEE (QA) : build final OK, voir RAPPORT.md (seule correction : meta description accueil à 156 car.)
+
+# Historique phase 2
 
 ## Fait (phase 2)
 - Signets de la carte : bande d'onglets kraft collée sous l'en-tête (`.signets`, `Sommaire` reçoit un `id`), onglet courant marqué par IntersectionObserver (`aria-current`), défilante en mobile.
