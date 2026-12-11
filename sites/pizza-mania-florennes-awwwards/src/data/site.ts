@@ -26,7 +26,7 @@ export const site = {
   joursSchema: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
   avis: { note: '4,5', sur: '5', nombre: 92, source: 'Takeaway.com, page « Avis » du site de Pizza Mania, 11/12/2026' },
   extraitsAvis: [
-    { texte: 'Pizzas délicieuses et bien garnies, idem pour les penne scampis. Le restaurant a bien respecté les commentaires notifiés sur la commande.', source: 'Client Takeaway.com, 5 décembre 2026' },
+    { texte: 'Pizzas délicieuses et bien garnies, idem pour les penne scampis. Le restaurant a bien respecté les commentaires notifiés sur la commande.', source: 'Client Takeaway.com, 5 décembre 2026 (orthographe corrigée)' },
     { texte: 'Encore une fois dans les temps et délicieux. Impeccable !', source: 'Client Takeaway.com, 31 octobre 2026' },
   ],
 };
