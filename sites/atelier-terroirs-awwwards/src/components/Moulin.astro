@@ -1,0 +1,25 @@
+---
+// Le moulin vu de dessus : un bol, une manivelle, et la chute de grains en dessous.
+// Décoratif (aria-hidden). Repli sans mouvement : les grains posés en petit tas dessiné (top statique).
+interface Props { class?: string; grains?: number }
+const { class: cls = '', grains = 18 } = Astro.props;
+let s = 7;
+const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+const liste = Array.from({ length: grains }, (_, i) => {
+  const x = 50 + (rnd() - 0.5) * 34;
+  const tas = 78 + rnd() * 18 - Math.abs(x - 50) * 0.5;
+  return `--x:${x.toFixed(1)}%;--y:${tas.toFixed(1)}%;--o:${(i / grains).toFixed(3)};--v:${(0.8 + rnd() * 0.5).toFixed(2)};--s:${(3 + rnd() * 3).toFixed(1)}px;--r:${Math.round(rnd() * 180)}deg`;
+});
+---
+<div class={`moulin ${cls}`} data-moulin aria-hidden="true">
+  <svg class="moulin__svg" viewBox="0 0 100 100" focusable="false">
+    <circle class="moulin__bol" cx="50" cy="50" r="31" />
+    <circle class="moulin__bol moulin__bol--in" cx="50" cy="50" r="22" />
+    <g class="moulin__manivelle">
+      <line x1="50" y1="50" x2="50" y2="9" />
+      <circle class="moulin__pommeau" cx="50" cy="9" r="6.5" />
+      <circle class="moulin__axe" cx="50" cy="50" r="4" />
+    </g>
+  </svg>
+  {grains > 0 && <div class="moulin__chute">{liste.map((st) => <i style={st}></i>)}</div>}
+</div>

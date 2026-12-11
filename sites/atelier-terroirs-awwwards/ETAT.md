@@ -1,19 +1,22 @@
-# ETAT.md : atelier-terroirs awwwards, phase 1 (construction-1)
+# ETAT.md : atelier-terroirs awwwards, phase 2 (construction-2) faite
 
-## Fait
-- DESIGN.md (brief, 3 concepts, Concept Card, système, checklist 1 à 18).
-- Scaffold Astro, engine verbatim (sans GL), Base.astro, Header, Footer « Sel & Poivre », KywFooter, tokens, site.css.
-- Contenu : `src/data/site.ts` + `plats.json` (32 plats de donnees.json, prix numériques), `src/lib/photos.ts` (15 photos du client).
-- Pages : `/`, `/carte/`, `/a-propos/` (La maison), `/reservation/`, 404. `pnpm build:site` passe ; noindex et pied KYW présents.
-- Mesures 1440, 1280, 1024, 390 : h1 et CTA dans la flottaison à 1280×720, `.display` left ≥ gutter, aucune requête en échec, pas de défilement horizontal.
+## Fait (phase 1)
+- DESIGN.md, scaffold Astro, engine verbatim sans GL, pages `/`, `/carte/`, `/a-propos/`, `/reservation/`, 404, contenu réel (voir phase 1 dans DESIGN.md).
 
-## Reste
-- Phase 2 : tour de moulin (signature), révélations `data-split` / `data-reveal` (toujours avec `data-intro` pour le hero), hovers (CTA, nav, index, lignes de carte, aperçu curseur), repos (graine du logo), transition de page ; `motion/setup.ts` est vide.
-- Phase 3 : QA navigateur (planches, axe, clavier, reduced motion), OG composée, sélection, RAPPORT.md, points 42 à 63.
-- Index (accueil) et carte : pas d'aperçu image au survol (aucune photo de plat).
+## Fait (phase 2)
+- `src/motion/moulin.ts` (pilote, repos, signature du hero), `setup.ts` (transition en cercle depuis le clic, frise, « & » du pied), `menu.ts` (dialog mobile).
+- `src/components/Moulin.astro` (bol, manivelle, chute de grains) dans le hero et l'en-tête des pages intérieures ; Header avec bouton « Menu » et `<dialog id="menu-moulin">`.
+- Reveals `data-split="lines"` sur les h2, `data-reveal` sur formules, lignes de carte, noms du terroir, photos (clip), mascottes.
+- Hovers par rôle (3 traitements), sélection par ton, favicon PNG 32 et apple-touch 180.
+- Contrôles Playwright (1440, 1280, 390, réduit) : 0 erreur console ni requête échouée, `scrollWidth` = largeur avant et après défilement, grains en mouvement sur les 4 pages, menu conforme, 0 texte caché en réduit. Build OK.
+- Captures ciblées : `.shots/phase2/planche.png`, `planche2.png` (non commitées).
+
+## Reste (phase 3)
+- Shoot complet (agent captures), `report.json` : `idleMotion`, `settledMs`, `hover.noHoverChange`, contraste, clavier, réduit.
+- OG composée, RAPPORT.md, checklist 42 à 63 ; vérifier 35, 36, 39, 44, 45 par `report.json`.
+- À surveiller : la chute de 18 grains à 390 px paraît dense (2,6 rem) ; le survol du CTA plein croise texte et remplissage pendant ~0,3 s (voulu, à juger).
 
 ## Décisions et hypothèses
-- Pas de loader, pas de GL (voir Concept Card). Pas de page histoire : `/a-propos/` (« La maison ») car histoire, chef et équipe sont inconnus.
-- Adresse Floreffe (BCE) ; horaires du site client ; « Spécialité à la trancheuse » omise (prix et contenu illisibles) ; photos de vins possiblement fournies par les domaines (à confirmer, crédit global « Photos : L’Atelier Terroirs »).
-- Aucun contenu `placeholder: true`. Téléphone affiché 081 840 625 (+32 81 840 625). Accessibilité PMR des salles : reprise du site client.
-- Les images de public/ : `og.png` est une capture du hero.
+- Pas de loader, pas de GL, pas de curseur suiveur (la manivelle est l'objet du concept).
+- 404 sans moulin (« Le moulin est vide. » : la mascotte suffit) ; le repos y est la graine du logo.
+- Menu mobile sous 48 rem seulement ; entre 768 et 899 px la nav garde ses trois liens.

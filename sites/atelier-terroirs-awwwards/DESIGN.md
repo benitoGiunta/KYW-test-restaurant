@@ -55,3 +55,37 @@ Test de l'échange : A ne tient avec aucun autre restaurant (les salles s'appell
 16. [x] Chaque famille de section une seule fois par page (accueil : affiche, statement, index, paire, mur, données, pied).
 17. [x] Hero en 3 s : nom, cuisine, Réserver et téléphone dans la flottaison à 1280×720 (CTA bas à y = 652).
 18. [x] Mobile 390 recomposé : sw = 390 sur les 4 pages, hero 16 px de gutter.
+
+## Phase 2 : mouvement (décisions)
+- Pilote `src/motion/moulin.ts` : une variable, le tour de manivelle, distribuée aux moulins (`Moulin.astro` : hero de l'accueil, en-tête des pages intérieures), à la chute de grains et à la graine du logo. Repos : un tour en 12 s, les grains tombent en écoulement constant (`gsap.utils.wrap`) ; le défilement (vélocité Lenis via `onScroll`) et le pointeur (`movementX`) donnent de l'élan. Pause hors écran par `IntersectionObserver`.
+- Signature « tour de moulin » (accueil) : le défilement du hero (scrub 0,6, `start: 'top top'`) ajoute deux tours et moud « Terroirs » lettre par lettre (SplitText chars : chute, rotation, opacité 0,12) ; on passe ensuite du Sel au Poivre (bande « Le menu du moment »). Le titre n'est jamais caché au premier rendu (LCP).
+- Intro : la manivelle fait un tour en 1,6 s, `hero__meta` en `data-reveal="fade" data-intro` ; le premier frame est l'affiche complète.
+- Transition « une pincée » : rideau Poivre ouvert en cercle depuis le point de clic (0,7 s), refermé vers le bas où tombent les grains (0,8 s) ; `setup.ts`.
+- Détails : barres de la frise remplies de gauche (scaleX, stagger 60 ms) ; « & » du pied fait un tour au scrub.
+- Hovers (3 traitements) : CTA « tour de manivelle » (conic + `@property --tour`), liens texte et nav « filet tiré » (souligné au repos, filet accent 2 px tiré de gauche), lignes d'index « un grain tombe » (grain accent, nom qui glisse, flèche en quart de tour).
+- Menu mobile (≤ 48 rem) : `<dialog>` Poivre plein écran, `menu.ts` repris de le-servais-awwwards.
+- Pas de curseur suiveur (décision : la manivelle est l'objet, pas le pointeur), donc pas de `#cursor` ; pas de `#gl`.
+
+## Sur-utilisation, phase 2
+19. [x] Menu mobile accessible : `Header.astro` (bouton `aria-expanded`, `aria-controls`), `motion/menu.ts` (showModal, boucle Tab, Échap, focus rendu) ; mesuré à 390 : ouvert 390 px de large, Tab reste dans le menu, après Échap `aria-expanded=false` et focus sur le bouton.
+20. [x] Engine verbatim, `engine/astro.ts` ; `transition:persist="curtain"` et `transition:animate="none"` (`Base.astro:36,67`) ; `#gl` et `#cursor` sans objet (aucun GL ni curseur suiveur).
+21. [x] Une horloge : `gsap.ticker.add(tick)` (`moulin.ts`) ; grep `addEventListener('scroll'|requestAnimationFrame` dans `src/motion` et `src/components` : 0.
+22. [x] Code de page dans `onPage()` avec nettoyage (`moulin.ts`, `setup.ts`, `menu.ts`).
+23. [x] Aucune CSS `transform` sur élément GSAP : `.marque__grain` passé en `rotate`/`scale` individuels écrits par le ticker ; grep `transform:` dans site.css : seul `text-transform`.
+24. [x] Pilote avec `startIdle` et pointeur : `moulin.ts` (`startIdle`, `pointermove`).
+25. [x] Loader : aucun (décision phase 1), pas de composant ni `role="status"`.
+26. [x] Transition du concept 0,7 s et 0,8 s (`setup.ts`) ; navigation testée : `/carte/` chargée, rideau `hidden` après.
+27. [x] Intro : `data-intro` sur `hero__meta`, tour de manivelle ; rien de caché au premier frame (capture `.shots/phase2/1-accueil-1440.png`).
+28. [x] Scrub `start: 'top top'`, `invalidateOnRefresh: true` ; aucun épinglage.
+29. [x] Repli statique dessiné : sans `.motion`, grains en tas (`top: var(--y)`), mesuré `top` 223 px ; 0 élément caché en réduit (accueil, carte, maison).
+30. [x] Décor `aria-hidden` (`Moulin.astro`, `.pied__mot`) ; aucun titre dupliqué.
+31. [x] Une famille : `ease.out`/`ease.inOut` (expo), CSS `--e-out` = expo.out ; stagger 25 à 60 ms (grind 25, frise 60, menu 50).
+32. [x] Trois traitements dans le verbe (CTA, liens, index) : `site.css` § Phase 2.
+33. [x] `:hover` sous `@media (hover: hover)`, mêmes états en `:focus-visible`, `:active` ; aucune animation requise pour voir l'état.
+34. [x] Liens texte soulignés au repos (`.lien`, `.appel__tel` : filet 1 px `currentColor`).
+37. [x] Curseur natif, rien ne dépend du hover au toucher.
+38. [x] Pas de blur, pas de `box-shadow`, pas de `will-change` permanent.
+39. [~] Réduit : pas de Lenis (`html.lenis` absent), pas de ticker, pas de scrub, 0 texte caché mesuré ; `report.json` en phase 3.
+40. [x] GL sans objet (décision écrite, Concept Card).
+44. [~] Skip link « Aller au contenu » premier, focus accent (engine.css) ; à prouver phase 3.
+47. [x] Cibles : « Menu » 62 × 44, « Réserver » 74 × 44 à 390 ; boutons 52 px.
