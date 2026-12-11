@@ -32,7 +32,7 @@ Test de l'échange : A ne tient avec aucun autre restaurant (le nombre 40 est pr
 - **Palette** (références : carton ondulé de boîte à pizza, encre de tampon, tomate San Marzano du logo) : ground `#e3c99b`, ink `#1c130d`, muted `#5c4630`, line `#b8975f`, accent `#c62e1b` (petit texte `#a82414`), curtain `#1c130d`. Variante nuit : `#1c130d` / `#e3c99b` / accent `#f0553b`. Section `.tomate` : fond accent, texte kraft, grand corps seulement.
 - **Typo** : Big Shoulders Display 700 à 900 (display, condensée, affiches et prix, voix des tickets de comptoir) ; Schibsted Grotesk 400/500/700 (corps et UI). 4 fichiers, 2 préchargés. Échelle fluide `--t-mega` 38 rem max, `--t-xl`, `--t-l`, `--t-m`, `--t-body` 16 à 18 px, `--t-s`, `--t-xs` : un seul grand saut (le 40). Display : capitales, interlettrage -0,012 em, interligne 0,92, `text-wrap: balance`. Prix `tabular-nums`, insécables « 11 € », « 17 h 30 », « 33 cl ».
 - **Grille** : 12 colonnes (4 au téléphone), lignes fortes col. 1 et col. 8/9, humeurs d'espacement serre / normal / aéré / entracte. Règle de forme : angles vifs partout (carton plié), rayon 0.
-- **Mouvement (planifié, phase 2)** : easing `ease.out` / `ease.inOut` ; durées : survol 250 à 300 ms, entrées 600 à 900 ms ; verbe « choisir » : la ligne choisie se remplit de tomate, les autres reculent. Hovers : CTA = remplissage tomate (un traitement), nav = filet qui se tend, plats = teinte de ligne, liens texte = soulignés au repos, utilitaires = couleur. Repos : immobilité décidée (service du soir, page stable) ; le 40 du hero respire à peine (phase 2, échelle ≤ 1 %).
+- **Mouvement (planifié, phase 2)** : easing `ease.out` / `ease.inOut` ; durées : survol 250 à 300 ms, entrées 600 à 900 ms ; verbe « choisir » : la ligne choisie se remplit de tomate, les autres reculent. Hovers : CTA = remplissage tomate (un traitement), nav = filet qui se tend, plats = teinte de ligne, liens texte = soulignés au repos, utilitaires = couleur. Repos (phase 2, remplace l'immobilité prévue) : le tampon d'encre du 40 (copie décorative à 20 %) tourne autour de son repère, un tour en 11 s, rayon 1,8 % de la hauteur du nombre, poussé par le pointeur ; c'est la boîte mal tamponnée, pas une forme flottante.
 - **Plan de composition** : accueil = poster (40 + texte à droite) / statement tomate / données (5 familles, nuit) / paire asymétrique (La Mania, ingrédients en pile typographique) / mur de textes (avis Takeaway) / pied. Carte = index à filets (sticky titre de famille à gauche, lignes à droite) pour les pizzas, paires en 2 colonnes pour le reste, rail d'ancres. Mobile 390 : hero recomposé (40 + mot réduits, texte dessous), familles en lignes `auto`, rail en `overflow-x` + scroll-snap, tout en une colonne.
 - **Test de généricité** : « un modèle générique atterrirait-il ici ? » Oui sur : (1) hero photo plein cadre de pizza (aucune photo : remplacé par le 40) ; (2) grille de cartes de plats avec photos (remplacé par l'index numéroté) ; (3) fond crème + terracotta (écarté : kraft + tomate + noir du four, justifié par la boîte). Changés.
 
@@ -55,3 +55,41 @@ Test de l'échange : A ne tient avec aucun autre restaurant (le nombre 40 est pr
 16. [x] Une famille de section au plus une fois par page (accueil : poster, statement, données, paire, mur, pied).
 17. [x] Hero en 3 s : nombre, lieu, fourchette de prix et CTA « Appeler » dans la flottaison (mesures 1440, 1280, 1024, 390 : CTA bas < 720 hors 1280x720 y = 479 à 531, ok).
 18. [x] Mobile 390 recomposé (hero, familles, rail `overflow-x` + snap) ; `scrollWidth` = 390 sur accueil, carte, réservation.
+
+## Mouvement (phase 2)
+- **Pilote** `src/motion/quarante.ts` : une variable, le numéro choisi (1 à 40). Défilement de la carte (ligne au milieu de l'écran) et survol d'une ligne l'écrivent ; le compteur du rail (« N° 27 /40 ») et le ticket le lisent. `startIdle()` (temps lent + pointeur retardé, vitesse de défilement au toucher) fait tourner le tampon d'encre du 40 (accueil) et du 404.
+- **Signature** : sur la carte (bureau, pointeur fin), un ticket de comptoir (« Pizza Mania, Florennes / N° 27 / Mexicaine / 12,50 € ») suit le curseur à gauche, s'incline selon la vitesse, le numéro remonte à chaque changement ; la ligne survolée se remplit de tomate, les autres reculent (0,62). Au toucher : pas de ticket, la composition reste lisible en ligne (description sous chaque nom), le compteur du rail suit le défilement.
+- **Transition** : couvercle de boîte (panneau noir du four, 0,6 s montée, 0,7 s sortie vers le haut) avec le tampon « 40 » imprimé dessus.
+- **Intro** : le tampon d'encre part calé sur le 40 puis se décale (1,1 s, `ease.out`) ; titre et accroche du hero sans `data-intro` (LCP), ligne du bas en fondu.
+- **Reveals** : titres de section `data-split="chars"`, blocs sans lien `data-reveal="up"`.
+- **Traitements** (3) : remplissage qui monte (CTA, familles, lignes de la carte), filet qui se tend (nav, rail, liens utilitaires, marque, grand téléphone), soulignement qui s'épaissit (liens texte, soulignés au repos).
+- **Menu téléphone** `src/motion/menu.ts` : sous 44 rem, bouton « Menu » / « Fermer », panneau nuit plein écran qui monte (clip-path), lignes en display, téléphone en tomate.
+
+## Sur-utilisation de la skill (phase 2)
+19. [x] Menu mobile : `menu.ts` (aria-expanded, panneau `position: fixed; inset: 0`, Tab piégé, Échap, focus rendu) ; test Playwright 390 : ouvert true, focus « Accueil », 6 Tab restent dans l'en-tête, Échap : expanded false, hidden true, focus sur `.tete__menu`.
+20. [x] Engine verbatim (phase 1), `engine/astro.ts`, `transition:persist="curtain"` et `transition:animate="none"` (`Base.astro` l. 36 et 73) ; ni `#gl` (pas de GL) ni `#cursor` (pas de follower, décision).
+21. [x] Une horloge : grep `addEventListener('scroll'|requestAnimationFrame` dans `src/motion`, `pages`, `components` : 0 ; tout sur `gsap.ticker` / `onScroll`.
+22. [x] Code de page dans `onPage()` avec nettoyages (`quarante.ts` l. 39, 64, 75 ; `menu.ts` l. 7).
+23. [x] Aucune CSS `transform` sur élément GSAP : encre, ticket, panneau et tampon du rideau, lignes du menu par `translate`/`clip-path` CSS ou `gsap.set` ; les `transform` CSS restants (filets `::after`) ne sont pas animés par GSAP.
+24. [x] Pilote avec `startIdle` et pointeur (`quarante.ts`) ; test : `transform` de `[data-encre]` change en 0,8 s.
+25. [x] Loader : aucun, décidé (Concept Card) ; aucun `#loader` dans le HTML.
+26. [x] Transition du concept : 0,6 s + 0,7 s (`setup.ts`).
+27. [x] Intro : tampon qui se décale, ligne du bas `data-intro` ; premier écran sans texte caché (test : 0).
+28. [x] Épinglages : aucun pin GSAP ; titres de famille en `position: sticky` (phase 1).
+29. [x] Repli statique dessiné : `html:not(.motion)` garde le tampon décalé fixe (`translate: 0.022em -0.016em`), ticket masqué ; test réduit : `motion` false, Lenis absent, 0 texte caché sur `/`, `/carte/`, 404.
+30. [x] Copies décoratives `aria-hidden` (le 40 est déjà `aria-hidden`, h1 lisible par `sr-only`), ticket `aria-hidden`.
+31. [x] Une famille d'easing (`ease.*`, `--e-soft` = power3.out en CSS), 0,25 à 0,45 s au survol, stagger 50 ms (menu).
+32. [x] Trois traitements dans le verbe « choisir » (voir ci-dessus).
+33. [x] Survol sous `@media (hover: hover)`, même état sur `:focus-visible`, `:active` présent (site.css, bloc phase 2).
+34. [x] Liens texte `.lien` soulignés au repos.
+35. [ ] À prouver en phase 3 (`report.json` hover).
+36. [ ] `idleMotion` à lire en phase 3 (encre : ~5 px de déplacement en 1,5 s sur un 40 de 330 px).
+37. [x] Curseur natif jamais masqué ; ticket seulement `(hover: hover)` et pointeur fin ; rien d'essentiel au survol.
+38. [x] Pas de blur, ombre du ticket statique, pas de `will-change`.
+39. [x] Réduit : ni Lenis, ni scrub, ni loader (test ci-dessus).
+40. [x] GL : sans objet, décision écrite (Concept Card).
+41. [x] Sans objet (pas de GL).
+44. [~] Skip link en premier (`Base.astro` l. 72), focus accent ; à confirmer en phase 3.
+45. [ ] Contraste AA : CTA remplis en `--c-accent-texte` (kraft 5,2:1) ; familles survolées : noir sur tomate nuit (~5:1) ; à mesurer en phase 3.
+46. [x] Texte réel, aucun canvas.
+47. [x] « Appeler » 44 px et « Menu » 44 px à 390 (test) ; liens du rail et utilitaires agrandis par `padding-block`.
