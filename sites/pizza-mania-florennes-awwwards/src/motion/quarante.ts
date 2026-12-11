@@ -69,6 +69,9 @@ export function startQuarante() {
       trigger: li, start: 'top 55%', end: 'bottom 55%',
       onToggle: (s) => { if (s.isActive) choisir(+li.dataset.n!); },
     }));
+    // Polices et mise en page tardives (téléphone bridé) décalent les repères : recalcule-les une fois stable.
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
   });
 
   // 3. Ticket de comptoir qui suit le curseur sur les lignes de pizzas (bureau, pointeur fin).
