@@ -95,3 +95,13 @@ Preuves par fichier:ligne et par la mesure Playwright de l'agent (`.logs/aww2-ch
 40. [x] GL : sans objet, décision écrite (Concept Card) ; aucune ligne `// GL`.
 46. [x] Texte réel partout (SplitText sur du vrai texte), rien dans un canvas.
 47. [~] Cibles mesurées à 320 et 390 : aucun lien ni bouton sous 24 px ; « Menu », « Fermer », « Réserver » de l'en-tête 44 px ; à confirmer par `report.json` en phase 3.
+
+### Phase 3 (QA, 11/12/2026)
+35. [x] `idleMotion` true sur l'accueil (`.shots/home/report.json`, desktop.idleMotion) ; false sur carte, a-propos, reservation : ces pages n'ont pas de photo sous buée, immobilité au repos assumée (le contenu est de la lecture et du texte).
+36. [x] `settledMs` 2498 (non null), scrollFps 58 desktop (rendu logiciel) / 60 mobile bridé.
+39, 44, 45. [x] 0 erreur console, 0 requête échouée, 0 débordement, reduced.hiddenText 0 et moving false, 0 violation axe sérieuse sur accueil, carte, a-propos, reservation, 404 réelle.
+47. [x] smallTargets vide sur les 5 pages après correction (liens du pied et des infos : min-height 24 px).
+49. [x] LCP mobile accueil 1304 ms (img), carte 952, a-propos 980, réservation 980 ; CLS ≤ 0,004. 51. [x] JS 61 Ko gz, page 763 Ko, images ≤ 500 Ko, polices woff2.
+56. [x] 0 placeholder publié ; 58. [x] `grep -L 'name="robots"'` vide. 59. [x] KywFooter vu en capture mobile. 60. [x] 0 requête échouée sous la base.
+61 à 63. [ ] Pas d'outil Agent : pas de critique neuf, aucun score jury produit (voir RAPPORT.md). Accessoire retiré : aucun nommé, aucun effet décoratif ajouté en phase 3.
+Audit final : 0 FAIL, 1 WARN (« no sitemap » de la racine de QA, justifié : sitemap-index.xml présent dans dist).
