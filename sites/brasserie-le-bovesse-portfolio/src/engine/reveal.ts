@@ -26,6 +26,7 @@ function splitTween(el: HTMLElement, isIntro: boolean) {
     mask: 'lines',
     autoSplit: true,
     linesClass: 'split-line',
+    aria: 'none',
     onSplit(self) {
       gsap.set(el, { visibility: 'visible' });
       if (s.done) return;

@@ -192,7 +192,7 @@ export const guinguette = {
     connue: true,
     placeholder: false,
     texte: "Une grande terrasse et une véranda couverte prolongent la salle : cent couverts au total, de quoi s'installer à plusieurs, dehors ou à l'abri.",
-    points: ['Grande terrasse', 'Véranda couverte', '100 couverts au total', 'Ouvert dès 9 h'],
+    points: ['Grande terrasse', 'Véranda couverte', 'Ouvert dès 9 h'],
   },
   /** Vente à emporter : mentionnée sur le site actuel, modalités inconnues. */
   emporter: { connu: false, placeholder: true },
