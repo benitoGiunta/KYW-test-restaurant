@@ -1,24 +1,25 @@
-# ETAT : pizza-mania-florennes-portfolio (phase 1 sur 3, 11/12/2026)
+# ETAT : pizza-mania-florennes-portfolio (phase 2 sur 3 terminée, 11/12/2026)
 
-## Fait
-- Gabarit **affiche** choisi (matrice dans DESIGN.md), copié par tar sans photos ; package renommé.
-- `src/data/site.ts` réécrit depuis donnees.json : carte 75 lignes (10 rubriques, coquilles corrigées, prix « 12,50 € »), Mini Mania,
-  horaires 17h30-22h x 7, 4 avis Takeaway réels, note 4,5/92, logo. `placeholder: true` : seulement la définition du nom.
-- Pages : accueil (hero, définition + logo, empile, bento, horaires, étapes, tour du monde, visite), carte, commander
-  (remplace à-emporter + réservation, supprimée), avis (remplace histoire), 404. Header (La carte, Avis, Commander, Takeaway), footer, JSON-LD adaptés.
-- Plat SVG redessiné (pizza la Mania, 5 couches), favicon, og.jpg, logo WebP. CSS ajouté en fin de base.css.
-- Build OK : `scripts/q.sh pm-build node scripts/build-site.mjs sites/pizza-mania-florennes-portfolio` (5 pages) ; dist/ généré.
+## Fait en phase 1
+- Gabarit affiche, `site.ts` (carte 75 lignes, horaires, 4 avis Takeaway réels), pages accueil / carte / commander / avis / 404, plat SVG, favicon, OG.
 
-## Reste (phases 2 et 3)
-- QA navigateur (shoot, audit, clics réels d'en-tête, capture du bas de page 1440) : rien n'a été regardé visuellement.
-- Vérifier : bande « tour du monde » (cartes sans image, driver galerie, hauteur épinglée), plan SVG, contrastes (texte crème sur vert), mobile 320/360/390,
-  titre « 4,5 sur 5 » en 3.2rem, pastille d'ouverture (Intl Europe/Brussels), `data-claque` sur `.liste-prix`.
-- Animations propres au site non faites (le moteur du gabarit tourne tel quel).
-- RAPPORT.md à écrire en fin de passe ; `pnpm index` + commit + `dist/` non faits dans cette phase.
+## Fait en phase 2 (motion, signature, états, mobile, reduced-motion, finitions)
+- **Grilles bornées** (`minmax(0, 1fr)` sur toutes les `grid-template-columns` de base.css, `.hero` et `.affiche--plein`) : le marquee nowrap élargissait le hero à 34 000 px ; le plat du hero était hors écran (x = 33 905) et « La carte » débordait au téléphone. Corrigé (plat visible à 1440 et 390).
+- **Signature « Ça s'empile »** : le ScrollTrigger visait la scène sticky (plage de scrub nulle, pile complète d'emblée). Il vise maintenant `.empile` : les couches tombent une à une, les items 01 à 05 s'allument, le prix « 15 € » n'apparaît qu'au dernier état (cadre et chiffres cachés avant). Scène tenue dans l'écran (liste, pizza et prix plafonnés en `svh`).
+- **Tour du monde** : titre déplacé dans la scène épinglée (`.galerie__scene`, 100svh centrée, plus de vide sous les cartes) ; cartes en aplat à grille `minmax(0, 1fr)`, tailles de h3 et prix réduites (plus de texte rogné) ; en reduced motion sur desktop, bande en scroll natif (`overflow-x: auto`).
+- **Horaires** : cartes à 4 colonnes sans débordement (`dd` en `clamp(2rem, 3.4vw, t-xl)`).
+- **Définition** : double numérotation « 1. 1. » supprimée (`ol.definition`).
+- **Pastille d'ouverture et « aujourd'hui »** : heure lue par `Intl` Europe/Brussels (testé `page.clock` + fuseau New York : 19h = « Ouvert jusqu'à 22h00 », 16h = « Ouvre à 17h30 », 23h30 = « Fermé · ouvre samedi 17h30 », dimanche 22h30 = « ouvre lundi »).
+- Plat du hero : la lévitation porte sur le `svg`, plus sur l'hôte du reveal (décalage de 39 px). Titre `$la pizza` corrigé en « La pizza » (aria-label des deux plats). Commentaire « Réserver une table » nettoyé.
+- Contrôles passés : aucun débordement horizontal ni erreur console à 320, 360, 390, 1440 sur les 5 pages ; clics réels d'en-tête en 1440 (liens internes naviguent, lien Takeaway non couvert) ; bas de page /carte/ en fenêtre (bande, mention Maquette KYW, logo KYW visibles) ; reduced motion 1440 et 390 (aucun texte caché, pile complète, liste allumée, galerie native, `scrollWidth` = fenêtre).
+- Build OK : `scripts/q.sh pm2-build node scripts/build-site.mjs sites/pizza-mania-florennes-portfolio` (5 pages).
 
-## Décisions / hypothèses
-- « Pizza Maredsous et jambon » : le site client écrit « Maredsous Sp » (sens inconnu), nom neutralisé. « Pizza proscuitto » corrigée en prosciutto.
-- Badges végé (Margherita, parmigiana, végétarienne, 4 fromages) et épicé (texane, jalapenos x2) déduits des ingrédients.
-- Étapes livraison / emporter déduites de « commande via Takeaway, livraison et emporter » ; aucune zone ni frais inventés.
-- `gabarits/UTILISATION.md` (protégé) : à mettre à jour par la session mère : affiche : makimono, incorrect, pizza-mania-florennes.
-- Drivers `drivers.ts` contiennent encore un commentaire « Réserver une table » (sans effet).
+## Reste (phase 3 / captures)
+- Shoot et audit complets (agent « captures »), axe (contrastes : texte crème sur vert, `.horaires__jour dd`), LCP, clavier complet, `hover` des cartes.
+- Au téléphone la galerie « tour du monde » est en scroll-snap natif : vérifier la capture 390 des cartes de droite.
+- RAPPORT.md à écrire en phase 3. `gabarits/UTILISATION.md` (protégé) : affiche : makimono, incorrect, pizza-mania-florennes.
+- Défauts du gabarit affiche (marquee/grilles, ScrollTrigger de la scène sticky, `.definition ol`) : consignés en proposition dans `data/usage/test-4/lecons-proposees/pizza-mania-florennes.md` ; `gabarits/` non modifié.
+
+## Pièges
+- Serveur de test : `serve.mjs dist --port 4471` (arrêté). Un `sed -n` de plus de 80 lignes ou un `python3 scripts/…` hors `q.sh` est refusé par le hook, même dans un heredoc.
+- `DESIGN.md` mentionne encore la signature scrub sur `[data-empile]` : le trigger est maintenant `.empile`.

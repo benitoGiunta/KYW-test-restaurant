@@ -23,13 +23,19 @@ export function registerDrivers() {
   onPage(disque);
 }
 
+/* Jour (0 = lundi) et minute courante à l'heure de Bruxelles, quel que soit le fuseau du visiteur. */
+function maintenant() {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const g = (t: string) => p.find((x) => x.type === t)?.value || '';
+  const jour = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(g('weekday'));
+  return { jour, minutes: parseInt(g('hour'), 10) * 60 + parseInt(g('minute'), 10) };
+}
+
 /* Pastille « ouvert jusqu'à » : calculée à l'heure du visiteur à partir des horaires (data-horaires). */
 function ouvert() {
   const pastilles = q('[data-ouvert]');
   if (!pastilles.length) return;
-  const now = new Date();
-  const jour = (now.getDay() + 6) % 7; // 0 = lundi
-  const minutes = now.getHours() * 60 + now.getMinutes();
+  const { jour, minutes } = maintenant();
   const toMin = (h: string) => parseInt(h.slice(0, 2), 10) * 60 + parseInt(h.slice(3, 5), 10);
   const noms = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
   pastilles.forEach((p) => {
@@ -55,7 +61,7 @@ function ouvert() {
 function aujourdhui() {
   const cartes = q('[data-horaires-cartes] [data-jour]');
   if (!cartes.length) return;
-  const jour = (new Date().getDay() + 6) % 7;
+  const { jour } = maintenant();
   cartes.forEach((c) => {
     const ok = Number(c.dataset.jour) === jour;
     c.classList.toggle('is-aujourdhui', ok);
@@ -122,7 +128,8 @@ function cercles() {
   });
 }
 
-/* Signature « ça s'empile » : scène sticky, timeline scrubée. Chaque couche tombe à son tour, l'item 0n s'allume,
+/* Signature « ça s'empile » : scène sticky, timeline scrubée sur la section haute (.empile), pas sur la scène collante
+   (dont le haut ne bouge plus : la plage de scrub serait nulle). Chaque couche tombe à son tour, l'item 0n s'allume,
    le prix claque en caractères au dernier état. Reduced : CSS (pile complète, liste allumée). */
 function empile() {
   const section = document.querySelector<HTMLElement>('[data-empile]');
@@ -133,13 +140,19 @@ function empile() {
   if (prefersReducedMotion() || !couches.length) { items.forEach((i) => i.classList.add('is-on')); return; }
   const split = prix ? SplitText.create(prix, { type: 'chars' }) : null;
   const tl = gsap.timeline({
-    scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
+    scrollTrigger: { trigger: section.closest<HTMLElement>('.empile') ?? section, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
       onUpdate: (st) => { const n = Math.floor(st.progress * (couches.length + 0.4)); items.forEach((it, i) => it.classList.toggle('is-on', i < n)); } },
   });
   couches.forEach((c, i) => {
     tl.fromTo(c, { yPercent: -60, rotate: i % 2 ? 8 : -8, autoAlpha: 0, transformOrigin: '50% 50%' }, { yPercent: 0, rotate: 0, autoAlpha: 1, duration: 1, ease: ease.spring }, i * 0.9);
   });
-  if (split) tl.from(split.chars, { yPercent: 110, autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: ease.spring }, couches.length * 0.9 - 0.2);
+  if (split && prix) {
+    // le prix n'apparaît qu'au dernier état : cadre et chiffres cachés jusque-là (jamais un « 5 € » incomplet)
+    const t0 = couches.length * 0.9 - 0.2;
+    gsap.set(split.chars, { yPercent: 110, autoAlpha: 0 });
+    tl.fromTo(prix, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, t0);
+    tl.to(split.chars, { yPercent: 0, autoAlpha: 1, duration: 0.6, stagger: 0.05, ease: ease.spring }, t0);
+  }
   tl.to({}, { duration: 0.4 });
   return () => { split?.revert(); items.forEach((i) => i.classList.remove('is-on')); };
 }
@@ -154,7 +167,7 @@ function galerie() {
     ease: 'none',
     scrollTrigger: { trigger: section, start: 'top top', end: () => `+=${piste.scrollWidth - window.innerWidth}`, scrub: 0.6, pin: true, invalidateOnRefresh: true, anticipatePin: 1 },
   });
-  // Clavier : un lien de la piste qui prend le focus hors écran (disque « Réserver une table ») ramène la piste
+  // Clavier : un lien de la piste qui prend le focus hors écran (disque « Commander ») ramène la piste
   // jusqu'à lui (scroll vertical équivalent, sans lissage) ; le scrub est terminé tout de suite.
   const onFocus = (e: FocusEvent) => {
     const st = tw.scrollTrigger;
@@ -196,10 +209,11 @@ function marquee() {
 
 /* Idle : un seul objet lévite (le plat du hero, ±6 px), pause hors écran, rien en reduced. */
 function idle() {
-  const plat = document.querySelector<HTMLElement>('[data-levite]');
-  if (!plat || prefersReducedMotion()) return;
+  const hote = document.querySelector<HTMLElement>('[data-levite]');
+  const plat = hote?.querySelector<SVGElement>('svg'); // l'hôte porte le reveal (y) : on lévite le dessin, pas l'hôte
+  if (!hote || !plat || prefersReducedMotion()) return;
   const t = gsap.to(plat, { y: -6, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  ScrollTrigger.create({ trigger: plat, start: 'top bottom', end: 'bottom top', onToggle: (st) => (st.isActive ? t.play() : t.pause()) });
+  ScrollTrigger.create({ trigger: hote, start: 'top bottom', end: 'bottom top', onToggle: (st) => (st.isActive ? t.play() : t.pause()) });
 }
 
 /* Disque CTA : rotation continue sur le ticker, ×3 au survol, immobile en reduced. */
