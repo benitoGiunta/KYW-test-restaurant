@@ -1,0 +1,1 @@
+- 2026-12-11 : site gabarit Takeaway.com (pizzamania-florennes.be) : carte en texte HTML (strip des balises), aucune photo hors logo static.takeaway.com ; pages internes /review /contact /colofon récupérables en curl ; Facebook et nonoresto 403.
