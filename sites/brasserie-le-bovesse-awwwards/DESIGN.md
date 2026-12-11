@@ -71,3 +71,27 @@ Carte : index à gauche (sticky, bande défilante au téléphone), rubriques en 
 16. [x] Une famille de section au plus une fois par page (poster, données x2 : faits et horaires sont deux familles de données différentes, paire, index, mur, statement, pied).
 17. [x] Hero en 3 s : nom, « brasserie-restaurant à Namur », CTA Réserver et Appeler, vérifié aux 4 tailles (CTA à y 716/768 à 1440 x 900, 631/683 à 1280 x 720, 542/594 à 1024 x 768).
 18. [x] Mobile 390 recomposé : hero empilé, faits 2 x 2, mur en bande `scroll-snap`, carte en bande de rubriques, aucun débordement sur 5 pages x 2 largeurs (mesure Playwright).
+
+### Phase 2 (mouvement et interactions, 11/12/2026)
+Preuves par fichier:ligne et par la mesure Playwright de l'agent (`.logs/aww2-check.log`, `.logs/aww2-menu.log`). Les champs de `report.json` (35, 36, 39, 41, 44, 45, 47) restent à prouver en phase 3.
+19. [x] Menu mobile accessible sous 52 rem : bouton « Menu » `aria-expanded` (Header.astro, motion/menu.ts:17 et 26), `<dialog>` modal plein écran (site.css § Menu plein écran), focus piégé (menu.ts:33, mesuré : 8 tabulations restent dans le dialog à 320 et 390), Échap ferme et le focus revient sur « Menu » (mesuré), lien du menu : dialog fermé avant la transition (menu.ts `surLien`). Il corrige aussi le débordement de l'en-tête à 320 px (droite 359 contre 320 avant, 308 après).
+20. [x] Engine verbatim (src/engine/, copié en phase 1), `astro.ts` ; `transition:persist` sur `#curtain` (Base.astro:72), `transition:animate="none"` sur `<html>` (Base.astro:35). Ni `#gl` ni `#cursor` : pas de GL, pas de curseur suiveur (décision : le curseur natif et la plage essuyée suffisent).
+21. [x] Une horloge : `gsap.ticker` (buee.ts:58, idle.ts) ; grep `addEventListener('scroll')` et `requestAnimationFrame` dans src/motion, components, pages : aucun résultat.
+22. [x] Code de page dans `onPage()` avec nettoyage : buee.ts:67 (IO déconnecté, ScrollTriggers tués, horloge retirée), page.ts (barres horaires, index de carte), menu.ts (écouteurs retirés, dialog fermé).
+23. [x] Aucune CSS `transform` sur un élément GSAP : le pilote n'écrit que des variables (`--wx --wy --wr --ouv`) ; barres horaires `scaleX` par GSAP sans transform CSS (site.css `.jour__bar i`) ; panneau du rideau animé par `clipPath` et `--h`.
+24. [x] Module pilote `src/motion/buee.ts` : une variable (l'essuyage) distribuée à chaque `[data-verre]` ; pointeur (la plage suit, rapide à l'aller 0,84, lente au retour 0,955 par frame), défilement (la vitre s'éclaircit en montant, plus vite si l'on défile vite), `startIdle()` (idle.ts) ; appelé une fois depuis setup.ts. Mesure : `--wx` 58,50 → 61,78 → 61,77 %, `--wy` 32,01 → 31,69 → 30,57 % sans geste (repos), survol : 20,03 % / 69,98 % (la plage suit le pointeur).
+25. [x] Loader décidé : aucun (Concept Card, Théâtre). Pas de composant, pas de `role="status"`.
+26. [x] Transition du concept : la buée monte (store sapin, `clipPath`, 0,7 s), puis la page suivante est essuyée depuis le point de clic (masque radial `--h` 0 → 115 %, 0,85 s), clavier : depuis le centre (setup.ts). Capture : `bov-aww2-d-transition.png` (scratchpad), plage ouverte sur « La maison ».
+27. [x] Intro : h1 `data-split="lines" data-intro` sur chaque page ; vitre du hero `data-intro-verre` (index.astro:21) : la plage essuyée s'ouvre de 15 % à 100 % avec l'intro (buee.ts, 1,5 s, `ease.out`) ; la photo est peinte dès le premier rendu (plus de `data-reveal` sur le média du hero, leçon LCP).
+28. [x] Épinglages : sans objet (aucun pin ni scrub ; la nav de la carte est `position: sticky` CSS).
+29. [x] Repli statique dessiné : sans `.motion`, la plage essuyée placée à la main (`--wx --wy --wr` par photo) reste, `--ouv` vaut 1 ; barres horaires pleines ; mesure réduit : 0 élément caché sur 5 pages, `--ouv` jamais écrit.
+30. [x] Copies décoratives : aucune ; `plein__marque` du menu en `aria-hidden` (le nom reste dans la page).
+31. [x] Une famille d'easing : `ease.out` (révélations, vitre, barres), `ease.inOut` (rideau, menu) ; CSS des survols `cubic-bezier(0.22, 1, 0.36, 1)` (équivalent soft) ; stagger 60 ms (faits, barres), 50 ms (menu).
+32. [x] Trois traitements, dans le verbe : (a) « tracé » (nav, marque, téléphone du pied, grand numéro de la réservation, index de la carte, rubriques de la carte : site.css:34), (b) remplissage laiton qui monte (CTA, site.css:44), (c) épaisseur du soulignement (liens texte, `.lien`). Photos de clients : la buée se dégage sous le pointeur (pilote). Les photos de plats ne sont pas des liens : pas de survol.
+33. [x] Survols sous `@media (hover: hover)` (site.css:269 et 298), même état sur `:focus-visible` hors media, `:active` présent (CTA, tracé, menu) ; CSS seulement, donc visible en mouvement réduit.
+34. [x] Liens texte soulignés au repos (`.lien`, site.css:22) ; pied KYW : soulignement au survol et au focus (site.css:266).
+37. [x] Curseur natif jamais masqué ; au toucher, la plage suit la vitesse de défilement (idle.ts), rien ne dépend du survol ; aucune copy « survolez ».
+38. [x] Pas de blur animé : `backdrop-filter` fixe, seul le masque bouge ; pas de `box-shadow` ; aucun `will-change`.
+40. [x] GL : sans objet, décision écrite (Concept Card) ; aucune ligne `// GL`.
+46. [x] Texte réel partout (SplitText sur du vrai texte), rien dans un canvas.
+47. [~] Cibles mesurées à 320 et 390 : aucun lien ni bouton sous 24 px ; « Menu », « Fermer », « Réserver » de l'en-tête 44 px ; à confirmer par `report.json` en phase 3.
