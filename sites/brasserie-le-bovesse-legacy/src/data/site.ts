@@ -37,10 +37,10 @@ export const rubrique = (slug: string) => carte.find((r) => r.slug === slug)!;
 // Photos du client (lebovesse.be), converties en WebP 1600 et 800 de large.
 export const photos = {
   escalope: { alt: 'Escalope panée sauce aux champignons, saucière et salade', data: 'une escalope sauce champignons dressée à table' },
-  terrasse: { alt: 'La terrasse et la véranda vues de la place, parasols fermés', data: 'la terrasse et la véranda vues de la place' },
+  terrasse: { alt: 'Le toit de la véranda sous les arbres de la place, parasol fermé', data: 'la véranda vue de la place (haut du cadre, sans personne)', h: 290, file: 'toit' },
   grillades: { alt: 'Viande grillée sur des légumes, sauce servie en saucière', data: 'une grillade et sa sauce en saucière' },
-  serveur: { alt: 'Un plateau de bières et de jus porté en terrasse, tasses de café en bas à gauche', data: 'le service en terrasse (plateau, sans visage)', w: [460, 920], h: 600, hw: 920 },
-  facade: { alt: 'La véranda vitrée vue de la place, parasol fermé devant les baies', data: 'la véranda vitrée vue de la place', w: [490, 980], h: 300, hw: 980, file: 'veranda-ext' },
+  serveur: { alt: 'Un serveur en chemise blanche porte un plateau de bières et d’une boisson citronnée, vu sans visage', data: 'le service en terrasse (plateau, sans visage)', w: [460, 920], h: 600, hw: 920 },
+  facade: { alt: 'La véranda vitrée vue de la place, parasol fermé devant les baies', data: 'la véranda vitrée vue de la place', w: [490, 980], h: 182, hw: 980, file: 'veranda-ext' },
   salade: { alt: 'Salade grecque : feta, olives, oignon rouge', data: 'une salade grecque' },
   americain: { alt: 'Américain préparé, salade, cornichons et œuf dur', data: 'un américain préparé et sa salade' },
   veranda: { alt: 'La véranda, arbre fleuri et tables occupées', data: 'la véranda' },
