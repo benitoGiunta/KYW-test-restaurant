@@ -27,3 +27,6 @@
 ## Phase 3 (QA, 11/12/2026)
 - QA-build.md absent : QA ciblée faite ici. Corrigé : aria-label SplitText (`aria: 'none'`), double contentinfo (Footer en div), contraste `.lead` (graisse 700), légende signature. Détail dans RAPPORT.md.
 - Reste accepté : contraste des items non allumés de « Ça s'empile » (opacité 0,32 transitoire). Build final OK. Serveur 4473 arrêté.
+
+## Relecture passe 2 (11/12/2026)
+Verdict A_CORRIGER (0 F0, 0 F1, 2 F2). Reste à corriger : F2-1 contraste des ingrédients de carte à 390 px (vert 3,78:1, rouge 4,29:1), F2-2 phrase « Pour l'emporter, confirmez avec le restaurant ». Détails et F3 dans REVUE-2.md.
