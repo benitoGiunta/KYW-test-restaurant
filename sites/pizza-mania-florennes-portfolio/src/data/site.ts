@@ -85,11 +85,11 @@ export const site: Restaurant = {
   signature: {
     nom: 'Pizza la Mania',
     couches: [
-      { numero: '01', nom: 'Sauce tomate', detail: 'la base, sur la pâte' },
-      { numero: '02', nom: 'Mozzarella', detail: 'sur toute la pizza' },
-      { numero: '03', nom: 'Jambon', detail: 'étalé en tranches' },
-      { numero: '04', nom: 'Tomate fraîche', detail: 'en rondelles' },
-      { numero: '05', nom: 'Roquette et parmesan', detail: 'finis à la crème balsamique' },
+      { numero: '01', nom: 'Sauce tomate', detail: '' },
+      { numero: '02', nom: 'Mozzarella', detail: '' },
+      { numero: '03', nom: 'Jambon', detail: '' },
+      { numero: '04', nom: 'Tomate fraîche', detail: '' },
+      { numero: '05', nom: 'Roquette et parmesan', detail: '' },
     ],
     prix: '15 €',
     prixLabel: 'La Mania, la signature de la maison',
@@ -705,12 +705,12 @@ export const site: Restaurant = {
     livraison: [
       { titre: 'Choisissez', texte: 'Quarante pizzas, des pâtes, des desserts : la carte est en ligne, avec les prix.' },
       { titre: 'Commandez', texte: 'La commande se passe sur Takeaway.com, avec livraison à domicile.' },
-      { titre: 'Recevez', texte: 'La pizza arrive chez vous, entre 17h30 et 22h.' },
+      { titre: 'Recevez', texte: 'La pizza arrive chez vous. Zone et frais de livraison : à demander au restaurant.' },
     ],
     aEmporter: [
-      { titre: 'Choisissez', texte: 'Même carte, mêmes prix, pour la livraison comme pour l’emporter.' },
-      { titre: 'Commandez', texte: 'Sur Takeaway.com, en choisissant « à emporter ».' },
-      { titre: 'Passez la prendre', texte: 'Place Baurain 3, à Florennes, entre 17h30 et 22h.' },
+      { titre: 'Choisissez', texte: 'La carte est en ligne, avec les prix.' },
+      { titre: 'Commandez', texte: 'La commande se passe sur Takeaway.com. Pour l’emporter, confirmez avec le restaurant.' },
+      { titre: 'Passez la prendre', texte: 'Place Baurain 3, à Florennes, aux heures d’ouverture.' },
     ],
   },
   avis: [
@@ -720,7 +720,7 @@ export const site: Restaurant = {
     { texte: 'Rapide comme d’hab.', auteur: 'Justinien', source: 'Takeaway.com', date: '2026-10-29', placeholder: false },
   ],
   note: { valeur: '4,5', nombre: 92, source: 'Takeaway.com, page avis du restaurant, 11/12/2026' },
-  valeurs: ['40 pizzas', 'Pizzas del mondo', 'Pizzas di mare', 'Fromages belges type Maredsous', 'Penne et lasagnes', 'Tiramisu', 'Pain à l’ail', 'Mini Mania pour les enfants'],
+  valeurs: ['40 pizzas', 'Pizzas del mondo', 'Pizzas di mare', 'Pizzas au Maredsous', 'Penne et lasagnes', 'Tiramisu', 'Pain à l’ail', 'Mini Mania pour les enfants'],
   bce: 'BCE 0684968072',
   logo: { src: '/logo-pizza-mania.webp', alt: 'Logo Pizza Mania : une toque de chef et le nom en écriture manuscrite noire', largeur: 465, hauteur: 320 },
   adieu: 'À table !',
