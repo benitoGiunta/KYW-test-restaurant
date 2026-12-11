@@ -20,7 +20,7 @@ export const carte: Rubrique[] = [
     ]
    },
    {
-    "nom": "Chicon au gatin, servi avec sa purée maison",
+    "nom": "Chicon au gratin, servi avec sa purée maison",
     "desc": null,
     "prix": [
      {
@@ -134,7 +134,7 @@ export const carte: Rubrique[] = [
     ]
    },
    {
-    "nom": "Cuisses de genouilles à l’ail",
+    "nom": "Cuisses de grenouilles à l’ail",
     "desc": null,
     "prix": [
      {
@@ -144,7 +144,7 @@ export const carte: Rubrique[] = [
     ]
    },
    {
-    "nom": "Cuisses de genouilles crème à l’ail",
+    "nom": "Cuisses de grenouilles crème à l’ail",
     "desc": null,
     "prix": [
      {
@@ -174,7 +174,7 @@ export const carte: Rubrique[] = [
     ]
    },
    {
-    "nom": "Brochette de scampis gillés",
+    "nom": "Brochette de scampis grillés",
     "desc": null,
     "prix": [
      {
@@ -241,7 +241,7 @@ export const carte: Rubrique[] = [
     ]
    },
    {
-    "nom": "Mix gill spécial Bovesse",
+    "nom": "Mix grill spécial Bovesse",
     "desc": null,
     "prix": [
      {
@@ -666,7 +666,7 @@ export const carte: Rubrique[] = [
     ]
    },
    {
-    "nom": "Salade gecque",
+    "nom": "Salade grecque",
     "desc": "Tomate, concombre, olive, féta, oignons, origan",
     "prix": [
      {

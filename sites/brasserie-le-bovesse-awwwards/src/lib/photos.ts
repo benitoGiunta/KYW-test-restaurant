@@ -18,7 +18,7 @@ export const photos = {
   arbre: { src: arbre, verre: true, alt: 'La véranda couverte sous son store, un arbre en fleurs au milieu des tables occupées.' },
   facade: { src: facade, verre: true, alt: 'La terrasse en plein air devant la façade vitrée de la véranda.' },
   bieres: { src: bieres, verre: true, alt: 'La terrasse, des clients et des bières, la façade vitrée au fond.' },
-  serveur: { src: serveur, verre: false, alt: 'Un serveur souriant portant un plateau de bières et de jus sur la terrasse.' },
+  serveur: { src: serveur, verre: true, alt: 'Un serveur souriant portant un plateau de bières et de jus sur la terrasse.' },
   vue: { src: vue, verre: true, alt: 'La terrasse et la véranda vues de la place, parasols fermés.' },
   grecque: { src: grecque, verre: false, alt: 'Une salade grecque : feta, olives, oignon rouge.' },
   penne: { src: penne, verre: false, alt: 'Une salade de penne, haricots verts et thon.' },
