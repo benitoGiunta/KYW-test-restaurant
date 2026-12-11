@@ -82,7 +82,7 @@ export const site: Restaurant = {
     { categorie: 'Desserts', plats: plats('Desserts') },
   ],
   menus: [
-    { nom: 'Menu du moment, 2 services', prix: nb('24 €'), description: 'Entrée et plat, ou plat et dessert, du 7 au 20 décembre 2026.', placeholder: false },
+    { nom: 'Menu du moment, 2 services', prix: nb('24 €'), description: 'Deux services, composition à confirmer auprès du restaurant, du 7 au 20 décembre 2026.', placeholder: false },
     { nom: 'Menu du moment, 3 services', prix: nb('29 €'), description: 'Entrée, plat et dessert, du 7 au 20 décembre 2026.', placeholder: false },
     { nom: 'Menu des Fêtes, 3 services', prix: nb('46 € par personne'), description: 'Une entrée, un plat et une bûche Pierret à composer ; suppléments : demi-homard +4 €, Saint-Jacques +4 €, waterzooï de homard +8 €.', placeholder: false },
   ],
@@ -144,7 +144,7 @@ export const telHref = (r: Restaurant = site) => `tel:${r.telephone.replace(/\s+
    ------------------------------------------------------------------------------------------------ */
 
 export interface LigneSommaire { nom: string; prix: string | null; origine?: string; originePlaceholder?: boolean; placeholder: boolean }
-export interface CategorieSommaire { categorie: string; note?: string; lignes: LigneSommaire[] }
+export interface CategorieSommaire { categorie: string; note?: string; sansNum?: boolean; lignes: LigneSommaire[] }
 export interface Origine { produit: string; lieu: string; plat: string; photo?: string }
 export interface Vigneron { nom: string; lieu: string; texte: string; photo: string }
 export interface Salle { nom: string; capacite: string; demi: string; jour: string }
@@ -177,20 +177,18 @@ const cat = (cle: string, titre: string, note?: string): CategorieSommaire => {
 const menuMoment: CategorieSommaire = {
   categorie: 'Le menu du moment',
   note: `Du 7 au 20 décembre 2026 : 2 services ${nb('24 €')}, 3 services ${nb('29 €')}.`,
+  sansNum: true,
   lignes: [
-    { nom: 'Soupe à l’oignon, fromage et croûtons', prix: null, placeholder: false },
-    { nom: 'Calamars à la Romana, sauce tartare', prix: null, placeholder: false },
-    { nom: 'Hachis Parmentier', prix: null, placeholder: false },
-    { nom: 'Dos de colin, sauce blanche de Namur, petits légumes et gaufre de pomme de terre', prix: null, origine: 'sauce blanche de Namur', originePlaceholder: false, placeholder: false },
-    { nom: 'Soufflé glacé au café', prix: null, placeholder: false },
-    { nom: 'Bûche rocher vanille', prix: null, placeholder: false },
+    { nom: 'Entrée : soupe à l’oignon, fromage et croûtons, ou calamars à la Romana, sauce tartare', prix: null, placeholder: false },
+    { nom: 'Plat : hachis Parmentier, ou dos de colin, sauce blanche de Namur, petits légumes et gaufre de pomme de terre', prix: null, origine: 'sauce blanche de Namur', originePlaceholder: false, placeholder: false },
+    { nom: 'Dessert : soufflé glacé au café, ou bûche rocher vanille', prix: null, placeholder: false },
   ],
 };
 
 export const cahier = {
   /** Numéro du cahier : décor (l'activité a commencé en 2026, premier cahier). */
   numero: 1,
-  saison: 'hiver 2026',
+  saison: 'décembre 2026',
   /** Trois lignes tracées à la main : le premier choix de chaque service du menu du moment (données réelles). */
   menuDuMoment: {
     periode: 'du 7 au 20 décembre',
@@ -220,7 +218,7 @@ export const cahier = {
     { produit: 'Truite fumée', lieu: 'jardin d’Annevoie', plat: 'dans l’éclair à la mousse de truite fumée' },
     { produit: 'Petits-gris', lieu: 'Warnant', plat: 'les bouchées à l’ail, six pièces' },
     { produit: 'Foie gras', lieu: 'Upigny', plat: 'les escalopes poêlées, chutney chaud et toasts brioche' },
-    { produit: 'Moutarde Bister', lieu: 'moutarde locale', plat: 'l’avisance et le d’jot, saucisses' },
+    { produit: 'Moutarde Bister', lieu: 'moutarde Bister', plat: 'l’avisance et le d’jot, saucisses' },
     { produit: 'Café de spécialité', lieu: 'Maison Delahaut', plat: 'trois cafés signés, au bar' },
     { produit: 'Blanche de Namur', lieu: 'bière locale', plat: 'à la pression, au bar' },
   ] as Origine[],
@@ -233,7 +231,7 @@ export const cahier = {
   vinsContact: { nom: 'Etienne Dricot', tel: '0479/50.96.03', email: 'etienne@ater.be' },
   emporter: {
     horaire: 'de 10 h à 16 h, au comptoir',
-    semaine: 'la semaine du 11 décembre 2026',
+    semaine: 'cette semaine',
     plats: plats('Plats à emporter (semaine du 11/12/2026, comptoir de 10h à 16h)'),
   },
   salles: [
