@@ -12,6 +12,7 @@ const once = (trigger: Element, start = 'top 85%') => ({ trigger, start, once: t
 
 export function initCahier() {
   onPage(menuMobile);
+  onPage(ancres);
   onPage(couverture);
   onPage(menuDuJour);
   onPage(tampons);
@@ -20,6 +21,9 @@ export function initCahier() {
   onPage(postale);
   onPage(fiches);
   onPage(sommaire);
+  onPage(signets);
+  onPage(plan);
+  onPage(progression);
 }
 
 /* Menu mobile : cellules empilées sous l'en-tête, Escape ferme, défilement bloqué. */
@@ -54,7 +58,6 @@ function menuDuJour() {
   blocs.forEach((bloc) => {
     const svgs = q<SVGSVGElement & HTMLElement>('[data-manuscrit]', bloc);
     const tampon = bloc.querySelector<HTMLElement>('[data-tampon]');
-    if (tampon) { const d = prochainMidi(bloc.dataset.joursMidi); if (d) tampon.textContent = d; }
     if (prefersReducedMotion()) { if (tampon) gsap.set(tampon, { autoAlpha: 1 }); return; }
     const tl = gsap.timeline({ scrollTrigger: once(bloc, 'top 75%') });
     svgs.forEach((svg) => {
@@ -75,21 +78,6 @@ function menuDuJour() {
     });
     if (tampon) tl.add(claque(tampon), '+=0.05');
   });
-}
-
-/* Prochain midi de service (jours getDay() du client, ex. '3,5') : aujourd'hui si le service n'est pas fini (14 h),
-   sinon le suivant. Rien de daté en dur dans le HTML : le texte par défaut reste « mercredi ou vendredi midi ». */
-function prochainMidi(jours?: string) {
-  const js = (jours || '').split(',').map(Number).filter((n) => n >= 0 && n <= 6);
-  if (!js.length) return '';
-  const d = new Date();
-  for (let k = 0; k < 8; k++) {
-    const c = new Date(d.getFullYear(), d.getMonth(), d.getDate() + k);
-    if (js.includes(c.getDay()) && (k > 0 || d.getHours() < 14)) {
-      return c.toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' }) + ', midi';
-    }
-  }
-  return '';
 }
 
 /* Tampon posé avec un claquement : scale 1.4 → 1, rotation -14° → -6°, back.out, 0,25 s. */
@@ -165,4 +153,86 @@ function sommaire() {
   const listes = q('[data-sommaire]');
   if (!listes.length || prefersReducedMotion()) return;
   listes.forEach((l) => gsap.from(q('[data-ligne]', l), { autoAlpha: 0, y: 6, duration: 0.5, stagger: 0.05, ease: ease.out, scrollTrigger: once(l, 'top 88%') }));
+}
+
+/* Signets de la carte : onglets du cahier ; l'onglet de la rubrique à l'écran est marqué (aria-current), et reste visible
+   dans la bande défilante en mobile. Sans IntersectionObserver ou sous reduced motion, la bande reste un simple index. */
+function signets() {
+  const nav = document.querySelector<HTMLElement>('[data-signets]');
+  if (!nav || !('IntersectionObserver' in window)) return;
+  const liens = q<HTMLAnchorElement>('[data-signet]', nav);
+  const cibles = liens.map((a) => document.getElementById(a.getAttribute('href')!.slice(1))).filter((c): c is HTMLElement => !!c);
+  const vus = new Set<Element>();
+  const marque = () => {
+    const premier = cibles.find((c) => vus.has(c));
+    liens.forEach((a, i) => {
+      const actif = !!premier && cibles[i] === premier;
+      if (actif) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      if (actif && nav.scrollWidth > nav.clientWidth) {
+        const cible = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
+        nav.scrollTo({ left: cible, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      }
+    });
+  };
+  const io = new IntersectionObserver((es) => {
+    es.forEach((e) => (e.isIntersecting ? vus.add(e.target) : vus.delete(e.target)));
+    marque();
+  }, { rootMargin: '-130px 0px -55% 0px' });
+  cibles.forEach((c) => io.observe(c));
+  return () => io.disconnect();
+}
+
+/* Plan au trait : la rue se trace, le point « ici » se pose avec un claquement, puis le repère s'écrit. */
+function plan() {
+  const figs = q('[data-plan]');
+  if (!figs.length || prefersReducedMotion()) return;
+  figs.forEach((f) => {
+    const traits = q<SVGPathElement & HTMLElement>('.plan__rue', f);
+    const ici = f.querySelector<HTMLElement>('.plan__ici');
+    const texte = q('.plan__texte, .plan__main', f);
+    const tl = gsap.timeline({ scrollTrigger: once(f, 'top 85%') });
+    traits.forEach((p, i) => {
+      const L = p.getTotalLength();
+      gsap.set(p, { strokeDasharray: L, strokeDashoffset: L });
+      tl.to(p, { strokeDashoffset: 0, duration: i === 0 ? 1 : 0.5, ease: 'power1.inOut', onComplete: () => { p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; } }, i === 0 ? 0 : 0.5 + i * 0.1);
+    });
+    gsap.set(texte, { autoAlpha: 0 });
+    if (ici) {
+      gsap.set(ici, { scale: 0, transformOrigin: '50% 50%', transformBox: 'fill-box' });
+      tl.to(ici, { scale: 1, duration: 0.3, ease: 'back.out(3)' }, 1.0);
+    }
+    tl.to(texte, { autoAlpha: 1, duration: 0.5, stagger: 0.1 }, 1.1);
+  });
+}
+
+/* Progression : un filet bille sous l'en-tête, la hauteur du cahier lue. Statique sous reduced motion (masqué). */
+function progression() {
+  const barre = document.querySelector<HTMLElement>('[data-progression]');
+  if (!barre || prefersReducedMotion()) return;
+  const st = ScrollTrigger.create({
+    trigger: document.body, start: 'top top', end: 'bottom bottom',
+    onUpdate: (self) => { barre.style.transform = `scaleX(${self.progress})`; },
+  });
+  return () => { st.kill(); barre.style.transform = 'scaleX(0)'; };
+}
+
+/* Ancres de la page (signets de la carte, numéros de plats) : l'option `anchors` de Lenis ne défile pas ici (mesuré : scrollY
+   reste à 0), donc le clic est pris en charge par une interpolation GSAP du défilement natif, avec la marge haute (en-tête + signets) lue dans `scroll-margin-top` de la cible. */
+function ancres() {
+  const clic = (e: MouseEvent) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.getAttribute('href') === '#') return;
+    const cible = document.getElementById(decodeURIComponent(a.getAttribute('href')!.slice(1)));
+    if (!cible) return;
+    e.preventDefault();
+    const marge = parseFloat(getComputedStyle(cible).scrollMarginTop) || 0;
+    const y = Math.max(0, Math.round(cible.getBoundingClientRect().top + scrollY - marge));
+    if (prefersReducedMotion()) scrollTo(0, y);
+    else { const p = { y: scrollY }; gsap.to(p, { y, duration: 1.1, ease: ease.out, overwrite: true, onUpdate: () => scrollTo(0, p.y) }); }
+    history.replaceState(null, '', a.getAttribute('href'));
+    if (!cible.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT)$/.test(cible.tagName)) cible.setAttribute('tabindex', '-1');
+    cible.focus({ preventScroll: true });
+  };
+  document.addEventListener('click', clic);
+  return () => document.removeEventListener('click', clic);
 }

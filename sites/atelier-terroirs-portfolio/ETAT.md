@@ -1,23 +1,23 @@
-# ETAT : atelier-terroirs-portfolio, phase 1 sur 3 (construction-1)
+# ETAT : atelier-terroirs-portfolio, phase 2 sur 3 (construction-2)
 
-## Fait
-- Gabarit **cahier** copié, adapté (voir DESIGN.md) : concept, tokens (vert profond, terracotta), `site.ts` + `carte.json`, 8 pages statiques (`/`, carte, origines, emporter, salles, maison, reservation, 404), header et footer.
-- Photos : 19 WebP dans `public/photos/` (≤ 1800 px, sans agrandissement), favicon, `og.jpg` (bar, 1200×630).
-- Build OK : `node scripts/build-site.mjs sites/atelier-terroirs-portfolio` → `dist/atelier-terroirs/portfolio/`. Contrôles : noindex et mention « Maquette KYW » sur les 9 HTML, aucun tiret cadratin, aucun reste « Potes au Feu ».
+## Fait (phase 2)
+- Signets de la carte : bande d'onglets kraft collée sous l'en-tête (`.signets`, `Sommaire` reçoit un `id`), onglet courant marqué par IntersectionObserver (`aria-current`), défilante en mobile.
+- Ancres : `anchors: true` de Lenis ne défilait pas (scrollY resté à 0) ; remplacé par `ancres()` dans `motion/cahier.ts` (tween GSAP du défilement natif, marge lue dans `scroll-margin-top`, focus sur la cible). `anchors: false` dans `engine/scroll.ts`.
+- Signature : bande « menu au cahier » inchangée (tracé + tampon) mais CORRECTION : `prochainMidi` supprimé (il écrivait « dimanche 13 décembre, midi » dans le tampon alors que la maison est fermée le dimanche) ; le tampon garde « du 7 au 20 décembre ».
+- Motion ajouté : carte postale « Au bar » qui se retourne (`data-postale`), plan au trait (rue tracée, point « ici » claqué, repères écrits), filet de progression de lecture sous l'en-tête (`.progression`), polaroids qui se redressent au survol (pointeur fin), `.formule` qui se soulève.
+- États : `:active` des boutons/cellules/signets, `.btn[disabled]`, formulaire de réservation validé en ligne (messages en marge, focus sur le premier champ en défaut, état « noté au cahier » en `role=status`), `novalidate` + `aria-invalid`.
+- Mobile 390 : plus aucun débordement horizontal (7 pages, `.page-cahier { overflow-x: clip }`), cibles tactiles >= 40 px (sommaire et liens à 44 px en `pointer: coarse`), menu Escape OK.
+- Reduced motion (vérifié sur /, /carte/, /reservation/) : aucun élément caché, aucun tracé en cours, progression masquée, signets et polaroids sans transition.
+- Impression : en-tête, signets et loader masqués.
+- Contrôles navigateur (Playwright, ports 4471, serveur tué) : 16 clics réels en-tête OK sur / et /carte/ (elementFromPoint = `a`), 0 erreur console sur 7 pages x 2 viewports, bas de page 1440 : mention « Maquette KYW » et logo KYW visibles.
+- Build : `scripts/q.sh … node scripts/build-site.mjs sites/atelier-terroirs-portfolio` passe (8 pages).
 
-## Reste (phases 2 et 3)
-- QA navigateur : shoot, audit, clics réels sur l'en-tête, bas de page, mobile 390 px, reduced motion (rien lancé en phase 1).
-- Vérifier visuellement : couverture avec photo paysage, `.mur` à 4 vignerons (3 colonnes, nth-child du gabarit), mascotte en marge, tampon « du 7 au 20 décembre », mobile du sommaire de 31 lignes.
-- Animations : moteur du gabarit inchangé (menu tracé, timbres, reveal) ; rien d'ajouté.
-- `pnpm index`, commit de `dist/`, publication par la session de correction.
-- Mettre à jour `gabarits/UTILISATION.md` (non touché) ; RAPPORT.md (placeholders : aucun).
+## Reste (phase 3 / captures / correction)
+- Shoot et audit complets non lancés (agent « captures »). À regarder : tampon de la bande à 390 après le retrait de la date, hero mobile (étiquette encore en fondu sur une capture à 2,8 s), signets sur mobile (bande défilante de 1069 px dans 358 px).
+- `pnpm index` non lancé (dist/index.html modifié par d'autres agents) ; `gabarits/UTILISATION.md` non mis à jour ; RAPPORT.md à écrire (placeholders : aucun).
+- Question ouverte : adresse Floreffe (BCE) contre « Namur (Suarlée) » du site actuel.
 
-## Décisions et hypothèses
-- Adresse : Floreffe (BCE, Nominatim) ; le titre du site actuel dit « Namur (Suarlée) », à confirmer.
-- Horaires : ceux du site (lun à mer 10 h à 16 h, jeu et ven 10 h à 23 h, sam 18 h à 23 h, dim fermé). Les salles : « demi-journée 8 h à 12 h, journée 13 h à 17 h » repris tel quel du site.
-- Aucun `placeholder: true` : aucune donnée inventée. Baseline = description factuelle, pas un slogan. Numéro de cahier (1) et saison (hiver 2026) = décor.
-- Ligne « spécialité à la trancheuse » (tableau illisible, prix `null`) omise. Menu des Fêtes : lien vers fetes.atelierterroirs.be.
-- Photos de vins mises en regard des domaines d'après le sujet (Alsace, Bordeaux, Passot) ; Bastide Saint-Dominique sans photo : mascotte ; mention « à confirmer » visible.
-- Photos des salles non rattachées à un nom de salle (inconnu).
-- Réservation : formulaire de démonstration du gabarit qui ouvre le module Odoo du client.
-- `gabarits/` non modifié (consigne).
+## Pièges
+- Lenis : un `defaultPrevented` posé par son gestionnaire d'ancres masquait mon clic ; ne pas réactiver `anchors`.
+- Mobile Playwright (`isMobile`) agrandit le viewport de mise en page quand la page déborde : `scrollWidth` 406 signale un vrai débordement.
+- Leçon proposée dans `data/usage/test-4/lecons-proposees/atelier-terroirs.md` (agents/ non modifié).

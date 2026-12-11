@@ -6,7 +6,7 @@ import Sommaire from '../components/Sommaire.astro';
 import Timbre from '../components/Timbre.astro';
 import Tampon from '../components/Tampon.astro';
 let depart = 1;
-const cats = cahier.sommaire.map((c) => { const d = depart; depart += c.lignes.length; return { c, d }; });
+const cats = cahier.sommaire.map((c) => { const d = depart; depart += c.lignes.length; return { c, d, id: 'cat-' + c.categorie.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') }; });
 const timbres = [
   { photo: photoDe('/photos/planche.webp'), rot: -3, legende: 'Une planche', detail: 'à partager, ou pas' },
   { photo: photoDe('/photos/table-dressee.webp'), rot: 2.5, legende: 'La salle', detail: 'table dressée' },
@@ -21,9 +21,12 @@ const timbres = [
         <h1 id="h1" data-split="words" data-intro>La carte</h1>
         <p class="lead" style="margin-top: var(--u)">Le menu du moment, les suggestions, puis la carte, avec en marge l’origine des produits quand la carte la donne. Prix en euros.</p>
       </div>
+      <nav class="signets" aria-label="Rubriques de la carte" data-signets>
+        {cats.map(({ c, id }) => <a class="signet" href={`#${id}`} data-signet>{c.categorie}</a>)}
+      </nav>
       <div class="feuille">
         <div>
-          {cats.map(({ c, d }) => <Sommaire cat={c} depart={d} niveau={2} />)}
+          {cats.map(({ c, d, id }) => <Sommaire cat={c} depart={d} niveau={2} id={id} />)}
         </div>
         <div class="feuille__marge stack">
           <Tampon texte="fait maison" couleur="bille" />

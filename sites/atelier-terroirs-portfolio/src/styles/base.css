@@ -275,3 +275,52 @@ span.illu { margin-left: 0.5em; }
 .mascotte { display: block; width: min(10rem, 40vw); height: auto; margin-bottom: var(--u); }
 .liste-points { display: grid; gap: 0.4em; padding: 0; list-style: none; font-size: var(--t-s); }
 .liste-points li::before { content: '– '; color: var(--c-bille); }
+
+/* ---------- Phase 2 : interactions, états, finitions ---------- */
+/* Progression de lecture : filet bille sous l'en-tête (posé par cahier.ts, absent sous reduced motion). */
+.progression { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--c-bille); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .progression { display: none; } }
+
+/* Signets : onglets de cahier collés sous l'en-tête, la rubrique lue est marquée. */
+.signets { position: sticky; top: 56px; z-index: calc(var(--z-header) - 2); display: flex; gap: 0.5rem; margin: 0 0 calc(var(--u) * 3); padding: 0.6rem 0 0.5rem; overflow-x: auto; scrollbar-width: none; background: var(--c-papier); border-bottom: 1px solid var(--c-encre); }
+.signets::-webkit-scrollbar { display: none; }
+.signet { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--c-encre); background: var(--c-kraft); font-size: var(--t-s); font-weight: 700; white-space: nowrap; transition: background 0.2s, color 0.2s, transform 0.2s; transform-origin: bottom; }
+.signet:nth-child(odd) { transform: rotate(-0.8deg); }
+.signet:nth-child(even) { transform: rotate(0.6deg); }
+.signet:hover, .signet:focus-visible { background: var(--c-marqueur); transform: translateY(-2px); }
+.signet[aria-current='true'] { background: var(--c-bille); border-color: var(--c-bille); color: var(--c-papier); transform: none; }
+:target, [id] { scroll-margin-top: 4.5rem; }
+.categorie { scroll-margin-top: 9rem; }
+.ligne__lien { scroll-margin-top: 9rem; }
+.categorie:focus, [tabindex='-1']:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { .signet, .signet:nth-child(n) { transform: none; transition: none; } .signets { scroll-behavior: auto; } }
+
+/* Photos qui se redressent au survol (pointeur fin seulement), comme les timbres. */
+.polaroid { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.5s; }
+@media (hover: hover) and (pointer: fine) { .polaroid:hover { transform: rotate(0deg) translateY(-3px); box-shadow: 0 2px 0 rgb(30 28 25 / 0.12), 0 18px 28px -16px rgb(30 28 25 / 0.55); } }
+@media (prefers-reduced-motion: reduce) { .polaroid { transition: none; } }
+
+/* États pressés et désactivés */
+.btn { transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.12s; }
+.btn:active, .cell:active, .signet:active { transform: translateY(1px); }
+.btn[disabled], .btn[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; }
+.formule { transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s; }
+@media (hover: hover) and (pointer: fine) { .formule:hover { transform: translateY(-3px) rotate(-0.4deg); box-shadow: 4px 4px 0 var(--c-kraft); } }
+@media (prefers-reduced-motion: reduce) { .formule, .btn { transition: none; } .formule:hover { transform: none; } }
+
+/* Formulaire : champ invalide (après saisie ou envoi), message en marge, état « noté ». */
+.form .champ__erreur { display: none; font-family: var(--f-main); font-size: 1.25rem; line-height: 1.1; text-transform: none; letter-spacing: 0; color: #a32b1a; }
+.form .champ.is-invalide .champ__erreur { display: block; }
+.form .champ.is-invalide input, .form .champ.is-invalide select, .form .champ.is-invalide textarea { border-bottom: 2px solid #a32b1a; background: #fbeee9; }
+.form__etat { display: none; align-items: center; gap: var(--u); flex-wrap: wrap; padding: calc(var(--u) * 1.5); border: 1px dotted var(--c-bille); background: var(--c-blanc); font-size: var(--t-s); }
+.form__etat.is-visible { display: flex; }
+
+/* Cibles tactiles : liens de texte et signets à 44 px sur écran tactile */
+@media (pointer: coarse) { .link { display: inline-block; min-height: 44px; padding-block: 0.7em; box-sizing: border-box; } }
+
+/* Impression : le cahier se lit sans en-tête ni mouvement */
+@media print { .header, .menu, .signets, .progression, #loader, #curtain { display: none !important; } body { background: #fff; } .motion [data-reveal], .motion [data-split], .motion .tampon[data-tampon], .motion .postale__carte[data-postale], .motion .fiche[data-fiche] { visibility: visible !important; } }
+
+/* Débordement : les photos inclinées dépassent de quelques pixels en mobile ; la page découpe sans créer de conteneur de défilement (le sticky des signets reste actif). */
+.page-cahier { overflow-x: clip; }
+@media (pointer: coarse) { .ligne__lien { min-height: 44px; align-items: center; } }
