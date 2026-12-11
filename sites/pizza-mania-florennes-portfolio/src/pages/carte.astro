@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import Bento from '../components/Bento.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const tons: ('rouge' | 'jaune' | 'vert')[][] = [['rouge', 'jaune', 'vert'], ['vert', 'rouge', 'jaune'], ['jaune', 'vert', 'rouge']];
+const pizzas = site.carte.filter((c) => c.categorie.match(/classiques|gourmandes|mondo|mare|prestigieuses/));
+const reste = site.carte.filter((c) => !pizzas.includes(c) && c.categorie !== 'Mini Mania');
+---
+<Base title="La carte" description={`La carte de ${site.nom} à ${site.adresse.commune} : 40 pizzas de 10 à 15 €, Mini Mania, pâtes, lasagnes, desserts et boissons.`} fin="rouge">
+  <Affiche tone="jaune" plein label="titre">
+    <div class="wrap">
+      <h1 id="titre" class="display display--mega affiche__titre" data-split="chars" data-intro>La carte</h1>
+      <p class="lead">Quarante pizzas de 10 à 15 €, des pâtes, des desserts. Les prix sont ceux du site du restaurant au 11 décembre 2026.</p>
+    </div>
+  </Affiche>
+
+  <Affiche tone="creme" prev="jaune" label="pizzas-titre">
+    <div class="wrap stack" style="--u: calc(var(--gutter) * 2)">
+      <h2 id="pizzas-titre" class="sr-only">Les pizzas</h2>
+      {pizzas.map((c, i) => (
+        <div>
+          <h3 class="display display--xl affiche__chapeau" data-split="words">{c.categorie}</h3>
+          <Bento plats={c.plats} tones={tons[i % tons.length]} />
+        </div>
+      ))}
+    </div>
+  </Affiche>
+
+  <Affiche tone="vert" prev="creme" label="mini-titre">
+    <div class="wrap">
+      <h2 id="mini-titre" class="display display--mega affiche__titre" data-split="chars">Mini Mania</h2>
+      <div class="formules" data-claque>
+        {site.menus.map((m) => (
+          <article class="formule">
+            <div>
+              <h3>{m.nom}</h3>
+              <p style="margin-top: var(--u)">{m.description}</p>
+            </div>
+            <p class="formule__prix">{m.prix}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </Affiche>
+
+  <Affiche tone="creme" prev="vert" label="reste-titre">
+    <div class="wrap stack" style="--u: calc(var(--gutter) * 2)">
+      <h2 id="reste-titre" class="sr-only">Pâtes, desserts et boissons</h2>
+      {reste.map((c, i) => (
+        <div>
+          <h3 class="display display--xl affiche__chapeau" data-split="words">{c.categorie}</h3>
+          {c.liste ? (
+            <ul class="liste-prix" role="list" data-claque>
+              {c.plats.map((p) => <li><span>{p.nom}</span><strong>{p.prix}</strong></li>)}
+            </ul>
+          ) : <Bento plats={c.plats} tones={tons[(i + 1) % tons.length]} />}
+        </div>
+      ))}
+    </div>
+  </Affiche>
+
+  <Affiche tone="rouge" prev="creme" label="cmd-titre">
+    <div class="wrap">
+      <h2 id="cmd-titre" class="display display--mega affiche__titre" data-split="chars">On commande ?</h2>
+      <div class="actions">
+        <a class="btn btn--primary" href={site.commande.url} rel="noopener">Commander sur {site.commande.outil}</a>
+        <a class="btn" href={u('/commander/')}>Livraison et emporter</a>
+      </div>
+    </div>
+  </Affiche>
+</Base>

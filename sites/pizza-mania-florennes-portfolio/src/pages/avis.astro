@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const dateFr = (d: string) => new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' }).format(new Date(d));
+---
+<Base title="Avis" description={`Ce que les clients de ${site.nom} à ${site.adresse.commune} écrivent sur ${site.commande.outil} : ${site.note.valeur} sur 5 pour ${site.note.nombre} avis.`} fin="creme">
+  <Affiche tone="vert" plein label="titre">
+    <div class="wrap">
+      <h1 id="titre" class="display display--mega affiche__titre" data-split="chars" data-intro>{site.note.valeur} sur 5</h1>
+      <p class="lead">{site.note.nombre} avis de clients {site.commande.outil}, sur la page du restaurant. Source : {site.note.source}.</p>
+    </div>
+  </Affiche>
+
+  <Affiche tone="rouge" prev="vert" label="avis-titre">
+    <div class="wrap">
+      <h2 id="avis-titre" class="display display--xl affiche__titre" data-split="words">On en parle</h2>
+      <div class="avis avis--quatre" data-claque>
+        {site.avis.map((a) => (
+          <blockquote>
+            <p>« {a.texte} »</p>
+            <cite>{a.auteur}<span>{a.source}, <time datetime={a.date}>{dateFr(a.date)}</time></span></cite>
+          </blockquote>
+        ))}
+      </div>
+      <p class="lead" style="margin-top: var(--gutter)">Quatre extraits parmi les avis récents.</p>
+    </div>
+  </Affiche>
+
+  <Affiche tone="creme" prev="rouge" label="maison-titre">
+    <div class="wrap chapitres">
+      <div class="texte">
+        <h2 id="maison-titre" class="ui affiche__chapeau">La maison</h2>
+        <p data-split="lines">Pizza Mania prépare pizzas et pâtes à Florennes, Place Baurain 3, tous les jours de 17h30 à 22h.</p>
+        <p data-split="lines">La carte compte 40 pizzas, de la Margherita à 10 € à l’américaine à 15 €, des pizzas del mondo, des pizzas di mare, des pizzas aux fromages belges comme le Maredsous, des penne, des lasagnes et des desserts.</p>
+        <p data-split="lines">Pour les enfants, le Mini Mania à 8,90 € réunit une pizza, un jus Capri-Sun et une surprise.</p>
+        <p class="exemple">Histoire et équipe de la maison : non communiquées à ce jour</p>
+      </div>
+      <div class="stack" style="--u: var(--gutter)">
+        <ul class="valeurs" data-reveal="up">
+          {site.valeurs.map((v) => <li>{v}</li>)}
+        </ul>
+      </div>
+    </div>
+  </Affiche>
+
+  <Affiche tone="jaune" prev="creme" label="cmd-titre">
+    <div class="wrap">
+      <h2 id="cmd-titre" class="display display--mega affiche__titre" data-split="chars">À votre tour</h2>
+      <div class="actions">
+        <a class="btn btn--primary" href={site.commande.url} rel="noopener">Commander sur {site.commande.outil}</a>
+        <a class="btn" href={u('/carte/')}>La carte</a>
+      </div>
+    </div>
+  </Affiche>
+</Base>
