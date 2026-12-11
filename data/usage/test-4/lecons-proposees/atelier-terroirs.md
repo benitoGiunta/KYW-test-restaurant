@@ -1,0 +1,1 @@
+- 2026-12-11 : site Odoo (atelierterroirs.be) : images en /web/image/<id>-<hash>/<nom> (les .webp/-id voisins sont des déclinaisons : prendre le PNG/JPG d'origine), pages internes en curl (q.sh obligatoire, curl via un script écrit hors commande car le hook lit le texte de la commande), carte en texte HTML ; le titre du site (Namur-Suarlée) contredit la BCE (Floreffe).
