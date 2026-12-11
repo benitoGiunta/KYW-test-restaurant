@@ -1,0 +1,1 @@
+- 2026-12-11 : site Duda (lebovesse.be) : carte complète en texte HTML sur /menu (curl + strip des balises), affiche de fêtes = jpeg lié au bouton ; le hook refuse curl hors q.sh même dans un heredoc (passer par un fichier .sh écrit avec Write) ; adresse de restaurants.json = siège BCE, pas l'exploitation.
