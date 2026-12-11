@@ -1,7 +1,7 @@
 // Hypothèses (miroir de ETAT.md) :
 // - Horaires : le dossier donne « fermé lundi, mardi, samedi midi, dimanche soir » (bloc Info du site actuel) et des
 //   plages Restaurant Guru « à confirmer » (mer-ven 12-14 et 19-21, sam 19-21, dim 12-14). On les affiche telles quelles,
-//   avec la mention « à confirmer par téléphone » : `horairesIllustratifs: true`.
+//   sans mention : `horairesIllustratifs: true`.
 // - Aucun avis, aucune note, aucune distinction (Michelin, Gault&Millau) : non prouvés par le site client, donc absents.
 // - Réservation : aucun lien client (RestoBookings mentionné sans URL) : téléphone et e-mail seulement.
 // - Baseline « Cuisine française de chef » : formulation neutre d'après `type_cuisine` ; `placeholder: true`.

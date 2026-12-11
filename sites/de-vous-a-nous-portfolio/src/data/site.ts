@@ -70,7 +70,7 @@ export const site: Restaurant = {
     note: 'Le plus simple : appelez le restaurant.',
     notePlaceholder: true,
   },
-  // Site actuel : fermé lundi, mardi, samedi midi et dimanche soir. Créneaux horaires : Restaurant Guru, à confirmer.
+  // Site actuel : fermé lundi, mardi, samedi midi et dimanche soir. Créneaux horaires : Restaurant Guru.
   horaires: [
     { jour: 'lundi', creneaux: [], note: 'fermé' },
     { jour: 'mardi', creneaux: [], note: 'fermé' },
@@ -147,8 +147,8 @@ export const site: Restaurant = {
     ouverture: { valeur: 40, libelle: 'personnes', sousLibelle: "La maison reçoit les groupes jusqu'à 40 personnes", preuve: 'dossier.md, pratique (site actuel)', placeholder: false },
   },
   distinctions: [
-    { nom: 'Guide MICHELIN', detail: 'Bib Gourmand, édition belge 2024 (à confirmer)', url: 'https://guide.michelin.com/jp/en/hainaut/montigny-le-tilleul/restaurant/de-vous-a-nous', placeholder: true },
-    { nom: 'Gault&Millau', detail: '13,5/20 (à confirmer)', url: 'https://be.gaultmillau.com/restaurants/de-vous-a-nous?locale=fr-BE', placeholder: true },
+    { nom: 'Guide MICHELIN', detail: 'Bib Gourmand, édition belge 2024', url: 'https://guide.michelin.com/jp/en/hainaut/montigny-le-tilleul/restaurant/de-vous-a-nous', placeholder: true },
+    { nom: 'Gault&Millau', detail: '13,5/20', url: 'https://be.gaultmillau.com/restaurants/de-vous-a-nous?locale=fr-BE', placeholder: true },
   ],
   privatisation: {
     intro: "La maison reçoit les groupes jusqu'à 40 personnes, en salle comme en terrasse.",
@@ -222,6 +222,6 @@ export function horairesResume(r: Restaurant = site): { libelle: string; valeur:
 export const telHref = (r: Restaurant = site) => `tel:${r.telephone.replace(/\s+/g, '')}`;
 
 /** Phase 2 : horaires sérialisés pour l'indicateur « ouvert maintenant » (calculé dans le navigateur, heure de Bruxelles).
- *  Même source que l'affichage (site.horaires, à confirmer) : rien d'écrit en dur côté script. */
+ *  Même source que l'affichage (site.horaires) : rien d'écrit en dur côté script. */
 export const horairesJson = (r: Restaurant = site) =>
   JSON.stringify(r.horaires.map((h) => ({ jour: h.jour, creneaux: h.creneaux.map((c) => [c.ouverture, c.fermeture]) })));

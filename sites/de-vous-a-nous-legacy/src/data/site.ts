@@ -20,7 +20,7 @@ export const resto = {
 export const credit = 'Photos : site du restaurant (restaurantdevousanous.be).';
 export const mapsHref = `https://www.google.com/maps?q=${resto.geo.lat},${resto.geo.lon}`;
 
-// Jours fermés : lundi, mardi, samedi midi, dimanche soir (bloc Info du site). Heures : Restaurant Guru, à confirmer.
+// Jours fermés : lundi, mardi, samedi midi, dimanche soir (bloc Info du site). Heures : Restaurant Guru.
 export const horaires = [
   { jour: 'Lundi', midi: null, soir: null },
   { jour: 'Mardi', midi: null, soir: null },
