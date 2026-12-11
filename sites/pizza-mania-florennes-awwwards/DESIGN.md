@@ -82,14 +82,19 @@ Test de l'échange : A ne tient avec aucun autre restaurant (le nombre 40 est pr
 32. [x] Trois traitements dans le verbe « choisir » (voir ci-dessus).
 33. [x] Survol sous `@media (hover: hover)`, même état sur `:focus-visible`, `:active` présent (site.css, bloc phase 2).
 34. [x] Liens texte `.lien` soulignés au repos.
-35. [ ] À prouver en phase 3 (`report.json` hover).
-36. [ ] `idleMotion` à lire en phase 3 (encre : ~5 px de déplacement en 1,5 s sur un 40 de 330 px).
+35. [x] Phase 3 : accueil et 404 : noHoverChange [], colorOnly []. Carte : « La carte » (page courante, filet déjà posé au repos) justifié ; colorOnly du téléphone du pied (filet 0,1em) vu à l'œil, soulignement qui se trace.
+36. [x] `idleMotion` true sur accueil et 404 (tampon d'encre). Immobilité écrite : carte, a-propos, réservation sont des pages de lecture, rien ne bouge au repos (le ticket suit le curseur, le compteur suit le défilement).
 37. [x] Curseur natif jamais masqué ; ticket seulement `(hover: hover)` et pointeur fin ; rien d'essentiel au survol.
 38. [x] Pas de blur, ombre du ticket statique, pas de `will-change`.
 39. [x] Réduit : ni Lenis, ni scrub, ni loader (test ci-dessus).
 40. [x] GL : sans objet, décision écrite (Concept Card).
 41. [x] Sans objet (pas de GL).
-44. [~] Skip link en premier (`Base.astro` l. 72), focus accent ; à confirmer en phase 3.
+44. [x] Skip link « Aller au contenu » = premier arrêt (`report.keyboard.stops[0]`) ; `skipLinkFirst` false est un faux négatif du script (regex skip|#main sur le libellé).
 45. [ ] Contraste AA : CTA remplis en `--c-accent-texte` (kraft 5,2:1) ; familles survolées : noir sur tomate nuit (~5:1) ; à mesurer en phase 3.
 46. [x] Texte réel, aucun canvas.
 47. [x] « Appeler » 44 px et « Menu » 44 px à 390 (test) ; liens du rail et utilitaires agrandis par `padding-block`.
+
+## Phase 3 (QA, 11/12/2026)
+- Corrigé : encre du 40 en pseudo-élément `data-n` (axe color-contrast 1,48:1 disparu) ; lien de marque sans aria-label (label-content-name-mismatch) ; liens `.lien` en bloc 44 px (smallTargets) ; « Toute la carte » en filet (colorOnly) ; filet du téléphone du pied 0,1em ; titre « Accompagnements » coupé en deux (taille réduite) ; compteur du rail figé à 00 ou 18 sur téléphone après un saut de défilement (lecture unique du repère à 55 %, refresh après polices).
+- Mesures finales (accueil) : LCP mobile 1060 ms, CLS 0, settledMs 2393, FPS 60/60, axe 0, overflow aucun, 0 erreur, 0 requête échouée. audit.txt : 0 FAIL, 1 WARN (no sitemap : racine QA, `sitemap-index.xml` présent et lié dans dist). JS 61 Ko gz, page la plus lourde 263 Ko.
+- Pas de critique jury indépendant dans cette passe (aucun outil Agent) : pas de score chiffré.

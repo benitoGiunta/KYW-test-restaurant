@@ -65,10 +65,15 @@ export function startQuarante() {
     const lignes = [...document.querySelectorAll<HTMLElement>('.plat[data-n]')];
     if (!lignes.length) return;
     etat.n = -1; choisir(0);
-    lignes.forEach((li) => ScrollTrigger.create({
-      trigger: li, start: 'top 55%', end: 'bottom 55%',
-      onToggle: (s) => { if (s.isActive) choisir(+li.dataset.n!); },
-    }));
+    // Une seule lecture : dernière ligne passée sous le repère à 55 % de l'écran : sûre aussi après un saut de défilement
+    // (les repères par ligne sautent des bascules sur téléphone).
+    const lire = () => {
+      const repere = innerHeight * 0.55;
+      let n = 0;
+      for (const li of lignes) { if (li.getBoundingClientRect().top <= repere) n = +li.dataset.n!; else break; }
+      choisir(n);
+    };
+    ScrollTrigger.create({ start: 0, end: 'max', onUpdate: lire, onRefresh: lire });
     // Polices et mise en page tardives (téléphone bridé) décalent les repères : recalcule-les une fois stable.
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
     addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
