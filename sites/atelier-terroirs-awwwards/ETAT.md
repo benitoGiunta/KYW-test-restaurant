@@ -20,3 +20,8 @@
 - Pas de loader, pas de GL, pas de curseur suiveur (la manivelle est l'objet du concept).
 - 404 sans moulin (« Le moulin est vide. » : la mascotte suffit) ; le repos y est la graine du logo.
 - Menu mobile sous 48 rem seulement ; entre 768 et 899 px la nav garde ses trois liens.
+
+## Phase 3 (QA) faite
+- QA-build.md absent : audit et 4 shoots faits ici (accueil, carte, a-propos, reservation). 0 FAIL, mesures dans RAPPORT.md.
+- Correction : survol du CTA de l'en-tête sur la page courante (vérifié). Build final OK, `pnpm index` fait.
+- Reste : critique jury indépendant (`/jury`), idleMotion des pages intérieures (assumé), confirmation des horaires.
