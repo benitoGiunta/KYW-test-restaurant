@@ -1,4 +1,4 @@
-# ETAT : brasserie-le-bovesse, portfolio, construction phase 2/3 faite (motion, finitions)
+# ETAT : brasserie-le-bovesse, portfolio, construction phase 3/3 faite (QA)
 
 ## Fait
 - Gabarit guinguette copié et adapté (DESIGN.md : matrice, décisions, adéquation 82 %).
@@ -35,3 +35,8 @@
 - Émulation mobile tactile (`isMobile`) : `documentElement.scrollWidth` = 396 (carte, terrasse) et 401 (histoire) à 390, pour 390 sur accueil, à emporter, réservation : le `#gl` fixe prend 401 de large, cause non trouvée (pas l'objet de hero, pas le rail ; tout `display: none` ou retrait de nœud remet 390 : mesure instable). Aucun défilement réel (`scrollX` 0). À contrôler par la capture mobile ; piste : un enfant de `.hero--page` (h1 `nowrap` + SplitText) en mobile.
 - Contrastes réels non mesurés (axe) ; `.section--canard` pastille « fermé » ; RAPPORT.md ; `gabarits/UTILISATION.md` (interdit ici : guinguette | brasserie-le-bovesse).
 - Hero desktop : 4 objets sur 6 chevauchent la boîte du texte (voulu : ils flottent autour du titre, aucun ne couvre un bouton ; vu sur capture 1440).
+
+## Phase 3 (QA) : faite
+- scrollWidth mobile 396/401 corrigé (html overflow-x hidden ≤ 767 px, nav fixe sans translate) : 390 sur 7 pages.
+- 404 réelle : 0 violation axe (QA-build visait la 404 brute de serve.mjs). RAPPORT.md écrit. Build final OK, pnpm index OK.
+- Reste (hors périmètre) : gabarits/UTILISATION.md, revue.
