@@ -82,7 +82,7 @@ export const site: Restaurant = {
     { categorie: 'Desserts', plats: plats('Desserts') },
   ],
   menus: [
-    { nom: 'Menu du moment, 2 services', prix: nb('24 €'), description: 'Deux services, composition à confirmer auprès du restaurant, du 7 au 20 décembre 2026.', placeholder: false },
+    { nom: 'Menu du moment, 2 services', prix: nb('24 €'), description: 'Deux services, du 7 au 20 décembre 2026.', placeholder: false },
     { nom: 'Menu du moment, 3 services', prix: nb('29 €'), description: 'Entrée, plat et dessert, du 7 au 20 décembre 2026.', placeholder: false },
     { nom: 'Menu des Fêtes, 3 services', prix: nb('46 € par personne'), description: 'Une entrée, un plat et une bûche Pierret à composer ; suppléments : demi-homard +4 €, Saint-Jacques +4 €, waterzooï de homard +8 €.', placeholder: false },
   ],
