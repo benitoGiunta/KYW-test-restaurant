@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import Verre from '../components/Verre.astro';
+import Photo from '../components/Photo.astro';
+import { u } from '../lib/url';
+import { site, horaires, heure, menuNoel } from '../data/site';
+import { carte, fourchette, euro } from '../data/carte';
+const suggestion = carte.find((r) => r.id === 'suggestion-du-mois')!;
+const rubriques = carte.filter((r) => r.id !== 'suggestion-du-mois');
+---
+<Base page="accueil" description="Brasserie-restaurant au cœur de Jambes, à Namur : grande terrasse, véranda couverte, carte de brasserie complète. Ouvert dès 9 h, jusqu’à 23 h. Réservez en ligne.">
+  <section class="hero wrap" aria-labelledby="titre">
+    <h1 id="titre" class="hero__titre display display--mega" data-split="lines" data-intro>Le<br />Bovesse</h1>
+    <div class="hero__bas">
+      <p class="hero__sous">Brasserie-restaurant à Namur, au cœur de Jambes. Grande terrasse dehors, véranda couverte dedans, ouvert dès 9&nbsp;h.</p>
+      <p class="actions">
+        <a class="cta" href={u('/reservation/')}><span class="cta__txt">Réserver une table</span></a>
+        <a class="cta cta--ligne" href={site.telephoneHref}><span class="cta__txt">Appeler le {site.telephoneLisible}</span></a>
+      </p>
+    </div>
+    <div class="hero__media chassis" data-reveal="clip" data-intro>
+      <Verre cle="arbre" prioritaire sizes="(min-width: 52rem) 40vw, 100vw" widths={[600, 900, 1200]} legende="La véranda couverte" />
+    </div>
+  </section>
+  <div class="wrap">
+    <ul class="faits chassis" aria-label="L’essentiel">
+      <li><strong>{site.couverts}</strong>couverts, terrasse et véranda</li>
+      <li><strong>9&nbsp;h</strong>ouverture, tous les jours</li>
+      <li><strong>{carte.length}</strong>rubriques à la carte</li>
+      <li><strong>4F</strong>avenue Gouverneur Bovesse, Jambes</li>
+    </ul>
+  </div>
+
+  <section class="paire wrap" aria-labelledby="dehors">
+    <div class="paire__a" data-reveal="clip">
+      <Verre cle="vue" sizes="(min-width: 52rem) 58vw, 100vw" legende="La terrasse vue de la place" />
+      <h2 id="dehors" class="display display--xl">Dehors</h2>
+      <p class="corps">La grande terrasse court devant la façade vitrée de la brasserie, en plein cœur du quartier administratif de Jambes.</p>
+    </div>
+    <div class="paire__b" data-reveal="clip" data-delay="0.1">
+      <Verre cle="arbre" sizes="(min-width: 52rem) 33vw, 100vw" legende="Sous la véranda" />
+      <h2 class="display display--xl">Dedans</h2>
+      <p class="corps">La véranda est couverte et vitrée : la vue sur l’avenue, à l’abri. Cent couverts au total, dehors et dedans.</p>
+    </div>
+  </section>
+
+  <section class="nuit nuit-bloc" aria-labelledby="la-carte">
+    <div class="wrap index">
+      <div class="index__tete">
+        <h2 id="la-carte" class="display display--xl" data-split="lines">La carte, rubrique par rubrique</h2>
+        <p class="chapeau">Viandes, poissons et moules servis avec frites, pâtes, croquettes ou pommes au four, à votre choix.</p>
+        <p><a class="cta cta--nuit" href={u('/carte/')}><span class="cta__txt">Lire toute la carte</span></a></p>
+      </div>
+      <ul class="index__liste">
+        {rubriques.map((r) => (
+          <li>
+            <a class="index__ligne" href={u(`/carte/#${r.id}`)}>
+              <span class="index__nom">{r.titre}</span>
+              <span class="index__prix">{fourchette(r)}</span>
+              <span class="index__n">{r.plats.length} {r.plats.length > 1 ? 'propositions' : 'proposition'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="mur wrap" aria-labelledby="assiettes">
+    <div class="mur__tete">
+      <h2 id="assiettes" class="display display--xl">À table</h2>
+      <p class="chapeau">Cinq assiettes de la carte, telles qu’elles sortent de la cuisine.</p>
+    </div>
+    <div class="mur__grille chassis">
+      <figure><Photo cle="grillades" sizes="(min-width: 52rem) 45vw, 82vw" /><figcaption class="legende">Viande grillée, sauce en saucière</figcaption></figure>
+      <figure><Photo cle="escalope" sizes="(min-width: 52rem) 45vw, 82vw" /><figcaption class="legende">Escalope panée, sauce aux champignons</figcaption></figure>
+      <figure><Photo cle="grecque" sizes="(min-width: 52rem) 30vw, 82vw" /><figcaption class="legende">Salade grecque</figcaption></figure>
+      <figure><Photo cle="penne" sizes="(min-width: 52rem) 30vw, 82vw" /><figcaption class="legende">Salade de penne et thon</figcaption></figure>
+      <figure><Photo cle="americain" sizes="(min-width: 52rem) 30vw, 82vw" /><figcaption class="legende">Américain préparé</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="saison wrap" aria-labelledby="gibier">
+    <div class="saison__a">
+      <h2 id="gibier" class="display display--xl">La suggestion du mois</h2>
+      <p class="chapeau">Une suggestion en gibier, avec le civet de marcassin et le filet de faisan.</p>
+      <ul>
+        {suggestion.plats.map((p) => (
+          <li class="ligne"><span class="ligne__nom">{p.nom}</span><span class="ligne__pts" aria-hidden="true"></span><span class="ligne__prix">{euro(p.prix[0].m)}</span></li>
+        ))}
+      </ul>
+    </div>
+    <aside class="saison__b" aria-labelledby="noel">
+      <h2 id="noel" class="display display--l">{menuNoel.nom}</h2>
+      <p class="noel__prix">{euro(menuNoel.prix)}</p>
+      <ul class="noel__lignes">{menuNoel.lignes.map((l) => <li>{l}</li>)}</ul>
+    </aside>
+  </section>
+
+  <section class="horaires wrap" aria-labelledby="ouvert">
+    <div class="horaires__a">
+      <h2 id="ouvert" class="display display--xl">Ouvert dès 9&nbsp;h</h2>
+      <p class="chapeau">Du premier café au dernier verre, la brasserie reste ouverte toute la journée.</p>
+      <p class="petit">Dimanche et jours fériés : 9&nbsp;h à 23&nbsp;h.</p>
+    </div>
+    <div class="horaires__b">
+      <div class="jours__echelle" aria-hidden="true"><span></span><ol><li>9 h</li><li>12 h</li><li>15 h</li><li>18 h</li><li>21 h</li><li>24 h</li></ol><span></span></div>
+      <ul class="jours">
+        {horaires.map((h) => (
+          <li class="jour"><span>{h.jour}</span><span class="jour__bar" aria-hidden="true"><i style={`--o:${h.o};--f:${h.f}`}></i></span><span class="jour__h">{heure(h.o)} à {heure(h.f)}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>

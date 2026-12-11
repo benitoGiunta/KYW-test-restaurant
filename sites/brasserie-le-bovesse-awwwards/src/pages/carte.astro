@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+import { carte, euro } from '../data/carte';
+---
+<Base page="carte" title="La carte" description="La carte complète de la Brasserie Le Bovesse à Jambes : suggestion du mois, entrées, viandes, poissons, moules Jumbo, salades, pâtes, desserts maison et extrait des boissons.">
+  <section class="entete wrap">
+    <h1 class="display display--mega" data-split="lines" data-intro>La carte</h1>
+    <p class="chapeau">Viandes, poissons et moules : accompagnement au choix compris, avec frites, pâtes, croquettes ou pommes au four.</p>
+  </section>
+  <div class="carte wrap">
+    <nav class="carte__nav" aria-label="Rubriques de la carte">
+      {carte.map((r) => <a href={`#${r.id}`}>{r.titre}</a>)}
+    </nav>
+    <div class="carte__corps">
+      {carte.map((r) => (
+        <section class={`rubrique ${r.id === 'suggestion-du-mois' ? 'rubrique--suggestion' : ''}`} id={r.id} aria-labelledby={`h-${r.id}`}>
+          <h2 id={`h-${r.id}`}>{r.titre}</h2>
+          {r.note && <p class="rubrique__note">{r.note}</p>}
+          <ul>
+            {r.plats.map((p) => (
+              <li class="ligne">
+                <span class="ligne__nom">{p.nom}{p.desc && <small>{p.desc}</small>}</span>
+                <span class="ligne__pts" aria-hidden="true"></span>
+                <span class="ligne__prix">{p.prix.map((x) => <span class="v">{x.l && <small>{x.l}</small>}{euro(x.m)}</span>)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p class="petit">Carte transcrite du site de la brasserie ; la carte des boissons complète (bières et softs compris) se demande à la brasserie. <a class="lien" href={u('/reservation/')}>Réserver une table</a></p>
+    </div>
+  </div>
+</Base>
