@@ -1,20 +1,23 @@
-# ETAT · Bos Taurus legacy · construction-1 (phase 1 sur 3)
+# ETAT · Bos Taurus legacy · construction-2 (phase 2 sur 3)
 
-## Fait
-- Environnement, `AUDIT.md` (sloplint `--before` sur le HTML d'origine), deal 3 thèmes (Spore retenu), draw 25e362, scaffold `tokens.css`/`base.css`, stamp, `DESIGN.md` (Picks, Approche, Thème, Composants, Sur-utilisation), `comp.md`.
-- Contenu : `src/data/site.ts` (carte complète, suggestions, horaires mar-sam 18 h à 22 h, règles de la maison tirées de `carte-1.txt`).
-- Pages : `/` (hero Stage, énoncé, figure du kilo, carte, suggestions, salle, horaires et accès, clôture) et `404`. L'original est une one-page : /photos/ et /informations-contact/ y sont repliées.
-- Polices Young Serif et Instrument Sans auto-hébergées (`public/fonts`), photos WebP 800/1400 dans `public/photos` (15 sources converties, 5 utilisées : hero 24, carte 05, salle 22 et 14 ; les autres sont disponibles pour la phase 2).
-- Build OK : `dist/bos-taurus/legacy/` (index + 404), sloplint src : 0 FAIL, 1 WARN 23. noindex et mention KYW présents sur les deux pages.
+## Fait (phases 1 et 2)
+- Phase 1 : voir DESIGN.md (Picks, Approche, Thème, Composants), `src/data/site.ts`, one-page + 404, polices et photos locales.
+- Phase 2 :
+  - Boutons : huit états (`:active` 1 px, `:disabled`, focus décalé), `transition` listée, 48 px (nav 44), `@media (hover: hover)`.
+  - Nav pilule 60 px : sous 60rem bouton Menu + `<nav popover id="menu">` (se ferme au clic sur un lien, lien « Appeler » en plus), `Réserver` toujours visible. Skip link premier arrêt de tabulation.
+  - Reveal unique calme (opacité + 14 px, 520 ms), `.js` seulement, état final sous mouvement réduit et à l'impression ; signature : filet rose tiré sous le prix au kilo.
+  - Horaires : jour courant (`is-today`, étiquette « Aujourd'hui ») et ligne d'état (« Ouvert, jusqu'à 22 h 00 », « Fermé aujourd'hui, réouverture mardi dès 18 h 00 ») calculées depuis les horaires, fuseau Europe/Bruxelles ; sans script la liste reste complète.
+  - Corrections de rendu : puits du kilo qui débordait de 33 px à 375 (FAIL 34, grille `minmax(0,1fr)` + chiffre en 12vw), texte du hero recentré verticalement (REFLEX 44c), marge haute mobile du hero.
+  - Finitions : safe-area dans `--gutter`, `accent-color`, `.lien` 44 px en `pointer: coarse`, impression.
+- Mesures : `scrollWidth` = `clientWidth` à 320, 360, 390, 768, 1024, 1440 ; sloplint hero 0 FAIL 0 REFLEX (WARN 23 conservé, signature Spore) ; build OK ; noindex, mention KYW, 0 tiret dans `dist/bos-taurus/legacy/{index,404}.html`.
 
-## Reste (phases 2 et 3)
-- Aucune vérification visuelle faite (pas de capture) : contrôler hero 1440×900, 1280×720, 390 ; débordements `scrollWidth` à 320/360/390 ; le `padding-inline-start` calculé du hero est à mesurer.
-- Comps c1/c2 non construits (stamp et `comp.md` le disent). Une photo `cote-frites` est déclarée dans `site.ts` mais non utilisée.
-- Phase 2 : script `is-today` sur les horaires, un reveal, menu mobile (liens masqués sous 60 rem), barre de réservation fixe mobile, états hover/focus/active complets.
-- Phase 3 : sweep jury, contrastes mesurés, `RAPPORT.md`, crédits photo, `pnpm index` et publication par la session de correction.
+## Reste (phase 3)
+- Sweep jury et captures complètes (agent « captures ») ; contrastes mesurés ; `RAPPORT.md` ; crédits photo ; `pnpm index` et publication par la session de correction.
+- Comps c1/c2 jamais construits (stamp : `comp: none built`).
+- `cote-frites` toujours inutilisée ; la barre de réservation fixe mobile n'a pas été faite (la pilule porte déjà `Réserver`).
 
-## Décisions et hypothèses
-- Hero Poster du draw remplacé par Stage (sources 1400 px). Switcher midi/soir et créneaux en boutons refusés (pas de donnée).
-- Note Google omise (4,7/160 vs 4,65/213 à confirmer). Sélecteur de langues, widget flottant et bandeau cookies non repris.
-- Liens bons cadeaux, mentions légales et accessibilité pointent vers bostaurus.be. Prix non datés dans le PDF d'origine : aucune date affichée.
-- `gabarits/` et `agents/` non touchés. Aucune publication.
+## Décisions et pièges
+- Pas de formulaire : la réservation est le lien Zenchef de l'original, conservé. Pas de switcher (une seule carte), ni vidéo, ni tooltip, ni boucle.
+- Hero review faite en auto-notation (`self`) : pas d'outil Agent dans cette session.
+- Un 404 de ressource apparaît une fois en console à 320 px en dev (probablement favicon du serveur de dev), non reproduit en build ; à contrôler par l'agent captures.
+- Serveur de dev arrêté (PID 9429 et son fils). Aucune publication. `gabarits/` et `agents/` non touchés.
