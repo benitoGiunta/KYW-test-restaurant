@@ -10,7 +10,7 @@ import { onPage, onScroll, scrollState, scrollToTarget, prefersReducedMotion, is
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 type Stop = { t: number; bg: string; fg: string; muted: string; line: string; accent: string; on: string; halo: number; grain: number; voile: number };
-// Arrêts de température (voir DESIGN.md) ; l'encre bascule entre 125 et 115 °C pour que le contraste reste AA ailleurs.
+// Arrêts de température (voir DESIGN.md) ; l'encre bascule entre 125 et 122 °C (révision 2 : bascule fond et encre au même seuil de luminance) pour que le contraste reste AA ailleurs.
 const STOPS: Stop[] = [
   // Révision 1 : accent éclairci sur les bruns moyens et assombri sur l'ivoire, pour que l'accent reste ≥ 4,5:1 en
   // texte (chapeaux) à toute température hors de la bascule 125 → 115 °C ; `on` = encre posée sur l'accent (boutons).
@@ -18,7 +18,7 @@ const STOPS: Stop[] = [
   { t: 520, bg: '#2a1510', fg: '#f4ede2', muted: '#c9b5a4', line: '#6a5146', accent: '#f0875a', on: '#1a1410', halo: 0.7, grain: 0.06, voile: 0.25 },
   { t: 150, bg: '#7a4e36', fg: '#f4ede2', muted: '#f0e2d4', line: '#9c7a62', accent: '#ffc6a6', on: '#1a1410', halo: 0.25, grain: 0.04, voile: 0.15 },
   { t: 125, bg: '#7c4f36', fg: '#f4ede2', muted: '#f4e8dc', line: '#a8866c', accent: '#ffcfb4', on: '#1a1410', halo: 0.18, grain: 0.03, voile: 0.12 },
-  { t: 115, bg: '#c9ad95', fg: '#1a1410', muted: '#3e3028', line: '#a88a72', accent: '#5e230a', on: '#f7efe4', halo: 0.12, grain: 0.01, voile: 0.1 },
+  { t: 122, bg: '#c9ad95', fg: '#1a1410', muted: '#3e3028', line: '#a88a72', accent: '#5e230a', on: '#f7efe4', halo: 0.12, grain: 0.01, voile: 0.1 },
   { t: 90, bg: '#e6d5bf', fg: '#1a1410', muted: '#54422f', line: '#b9a48f', accent: '#7a300f', on: '#f7efe4', halo: 0.08, grain: 0, voile: 0.08 },
   { t: 20, bg: '#f2e8d8', fg: '#1a1410', muted: '#5e4a3c', line: '#c9b8a4', accent: '#8f3a14', on: '#f7efe4', halo: 0, grain: 0, voile: 0.05 },
 ];
@@ -28,6 +28,10 @@ const mix = (a: string, b: string, k: number) => {
   const A = hex(a), B = hex(b);
   return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(' ')})`;
 };
+const lumOf = (rgb: string) => {
+  const c = (rgb.match(/\d+/g) || []).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
 function stateAt(t: number) {
   t = Math.max(20, Math.min(900, t));
   let i = 0;
@@ -35,8 +39,16 @@ function stateAt(t: number) {
   const a = STOPS[i], b = STOPS[i + 1];
   const k = (a.t - t) / (a.t - b.t);
   const n = (x: number, y: number) => x + (y - x) * k;
+  // Révision 2 (F1-1) : fond et encre basculent au même seuil de luminance du fond (jamais d'encre à demi-teinte) ;
+  // dans la plage de demi-teintes (0,11 à 0,38) muted et accent prennent l'encre pleine pour rester ≥ 4,5:1.
+  const bgm = mix(a.bg, b.bg, k);
+  const lum = lumOf(bgm);
+  const clair = lum < 0.173;
+  const ink = clair ? '#f4ede2' : '#1a1410';
+  const mid = lum > 0.11 && lum < 0.38;
+  const sw = a.t === 125 && b.t === 122;
   return {
-    bg: mix(a.bg, b.bg, k), fg: mix(a.fg, b.fg, k), muted: mix(a.muted, b.muted, k), line: mix(a.line, b.line, k), accent: mix(a.accent, b.accent, k), on: k < 0.5 ? a.on : b.on,
+    bg: bgm, fg: sw ? ink : mix(a.fg, b.fg, k), muted: sw && mid ? ink : sw ? (clair ? a.muted : b.muted) : mix(a.muted, b.muted, k), line: mix(a.line, b.line, k), accent: sw && mid ? ink : sw ? (clair ? a.accent : b.accent) : mix(a.accent, b.accent, k), on: sw ? (clair ? '#1a1410' : '#f7efe4') : (k < 0.5 ? a.on : b.on),
     halo: n(a.halo, b.halo), grain: n(a.grain, b.grain), voile: n(a.voile, b.voile),
   };
 }
