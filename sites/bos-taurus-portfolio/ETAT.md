@@ -1,3 +1,7 @@
+# ETAT, bos-taurus-portfolio, revue 3 faite (13/12/2026)
+- REVUE-3.md : PUBLIABLE (0 F0, 0 F1, 0 F2, 3 F3 non traités : plat de la scène cuisson, fuseau de « Fermé aujourd'hui » braise.ts:187, lien d'en-tête 72x18 en mobile). REVISION-2 vérifiée : 0 nœud color-contrast sur 104 cas (4 pages x 2 largeurs x 13 positions).
+- Reste (session mère) : pnpm index, publication.
+
 # ETAT, bos-taurus-portfolio, phase 3 sur 3 faite (QA, 13/12/2026)
 
 ## Phase 3 (faite)
