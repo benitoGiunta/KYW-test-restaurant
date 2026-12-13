@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, photoDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const plat = photoDe('/photos/20-cote-plat-rouge.webp');
+const dessert = photoDe('/photos/23-table-partage.webp');
+const temps = [520, 420, 300, 240, 180, 150];
+---
+<Base title="La carte" description={`La carte de ${site.nom} à ${site.adresse.commune} : croquettes de boeuf, burger de Wagyu A5, filet de Salers, ribeyes, Wagyu de Kagoshima et côtes à l’os au kilo.`} start={900} reperes={[{ id: 'carte', label: 'Carte' }, { id: 'suggestions', label: 'Suggestions' }]}>
+  <section class="hero hero--page" data-temp="900">
+    <div class="wrap">
+      <p class="chapeau" data-reveal="fade" data-intro>Dressage</p>
+      <h1 class="hero__title" data-split="lines" data-intro data-delay="0.1">La carte du moment</h1>
+      <div class="hero__foot">
+        <p class="hero__lead">Une carte courte qui change du moment, et des suggestions de pièces maturées. Viandes cuites bleues ou saignantes.</p>
+        <div class="carte__filtres" role="group" aria-label="Filtrer la carte" data-reveal="fade" data-intro data-delay="0.7">
+          <button type="button" data-filtre="tout" aria-pressed="true">Tout</button>
+          <button type="button" data-filtre="carte" aria-pressed="false">La carte</button>
+          <button type="button" data-filtre="suggestions" aria-pressed="false">Suggestions</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-temp="520" data-temp-end="150">
+    <div class="wrap">
+      {site.carte.map((cat, k) => (
+        <div class="carte__cat" id={site.carte.findIndex((c) => c.service === cat.service) === k ? cat.service : undefined} data-service={cat.service}>
+          <div class="cols">
+            <div class="c1-8">
+              <h2>{cat.categorie}</h2>
+              {cat.note && <p class="note">{cat.note}</p>}
+            </div>
+            <p class="c9-12 t-s muted num" style="align-self: end">{temps[k] ? `${temps[k]} °C` : ''}</p>
+          </div>
+          <ol class="plats" style="margin-top: calc(var(--u) * 2)">
+            {cat.plats.map((p, i) => (
+              <li class={`plat${p.photo ? ' plat--photo' : ''}`} data-photo={p.photo ? asset(p.photo) : undefined} data-reveal="fade" data-delay={String(i * 0.05)}>
+                <span class="plat__num">0{i + 1}</span>
+                {p.photo && <img class="plat__vignette" src={asset(p.photo)} alt="" width="200" height="200" loading="lazy" decoding="async" />}
+                <span><span class="plat__nom">{p.nom}</span>{p.description && <span class="plat__desc muted">{p.description}</span>}</span>
+                <span class="plat__prix">{p.prix ?? ''}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+      <p class="note" style="margin-top: calc(var(--u) * 3)">La carte et les suggestions changent du moment. Prix relevés sur les cartes consultées, sans date : à confirmer auprès du restaurant. Aucun dessert ni boisson n’est documenté.</p>
+    </div>
+  </section>
+
+  <section class="section" data-temp="110" data-temp-end="60" aria-labelledby="t-formules">
+    <div class="wrap">
+      <div class="section__head cols">
+        <div class="c1-8">
+          <p class="chapeau">Table</p>
+          <h2 class="t-xl" id="t-formules" data-split="lines">Les règles de la maison</h2>
+        </div>
+      </div>
+      <ul class="regles">
+        {site.regles.map((r, i) => (
+          <li data-reveal="up" data-delay={String(i * 0.08)}><span class="num">0{i + 1}</span><span>{r}</span></li>
+        ))}
+      </ul>
+      <div class="salle__wall" style="margin-top: calc(var(--u) * 8)">
+        <figure class="s1"><div class="fig" data-parallax="0.1"><img src={asset(plat.src)} alt={plat.alt} width={plat.largeur} height={plat.hauteur} loading="lazy" decoding="async" /></div></figure>
+        <figure class="s2"><div class="fig" data-parallax="0.18"><img src={asset(dessert.src)} alt={dessert.alt} width={dessert.largeur} height={dessert.hauteur} loading="lazy" decoding="async" /></div><figcaption>{dessert.legende}</figcaption></figure>
+      </div>
+      <div class="actions">
+        <a class="btn btn--solid" href={u('/reservation/')}>Réserver une table</a>
+        <a class="btn" href={site.bonCadeau.url} rel="noopener">Bons cadeaux</a>
+      </div>
+    </div>
+  </section>
+</Base>

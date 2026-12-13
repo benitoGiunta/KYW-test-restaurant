@@ -1,0 +1,182 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, photoDe, horaireTexte, adresseLigne, telHref } from '../data/site';
+import { u, asset } from '../lib/url';
+const hero = photoDe('/photos/14-salle-vache.webp');
+const plats = site.carte.filter((c) => c.service === 'carte').slice(0, 2).flatMap((c) => c.plats).slice(0, 7);
+const salle = ['/photos/11-salle.webp', '/photos/21-viande-gantee.webp', '/photos/22-salle-cave.webp', '/photos/16-vache-mur-signatures.webp', '/photos/24-pieces-boeuf-planche.webp'].map(photoDe);
+const parallaxes = ['0.08', '0.2', '0.12', '0.06', '0.18'];
+const reperes = [
+  { id: 'cuisson', label: 'Cuisson' },
+  { id: 'carte', label: 'Carte' },
+  { id: 'salle', label: 'Salle' },
+  { id: 'pratique', label: 'Pratique' },
+];
+const horairesJson = JSON.stringify(site.horaires.map((h) => ({ jour: h.jour, creneaux: h.creneaux })));
+const [mot1, ...reste] = site.nom.split(' ');
+---
+<Base start={900} reperes={reperes}>
+  <section class="hero" data-temp="900" aria-labelledby="titre">
+    <div class="hero__media" aria-hidden="true">
+      <img src={asset(hero.src)} alt="" width={hero.largeur} height={hero.hauteur} fetchpriority="high" decoding="sync" data-critical />
+      <div class="hero__voile"></div>
+    </div>
+    <div class="wrap">
+      <p class="chapeau" data-reveal="fade" data-intro data-delay="0.9">Restaurant de viande de boeuf, Namur</p>
+      <h1 class="hero__title" id="titre" data-split="lines" data-intro data-delay="0.2"><span class="ligne">{mot1}</span><span class="ligne">{reste.join(' ')}</span></h1>
+      <div class="hero__foot">
+        <p class="hero__lead">Des pièces de boeuf maturées et d’exception, une carte courte qui change du moment, des viandes cuites bleues ou saignantes. Du mardi au samedi, de 18 h à 22 h.</p>
+        <div class="stack" data-reveal="fade" data-intro data-delay="1">
+          <p class="pastille" data-pastille data-horaires={horairesJson}>Service du soir dès 18 h</p>
+          <div class="actions" style="margin-top: var(--u)">
+            <a class="btn btn--solid" href={u('/reservation/')} data-magnetic="0.2">Réserver une table</a>
+            <a class="btn btn--quiet" href="#cuisson" data-ancre>Suivre la cuisson</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section manifeste" data-temp="700">
+    <div class="wrap cols">
+      <div class="c1-8">
+        <p class="chapeau">Manifeste</p>
+        <p class="manifeste__txt">{site.manifeste.avant} <span class="mot">{site.manifeste.motCle}</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cuisson" id="cuisson" data-temp="520" data-temp-end="180" aria-labelledby="t-cuisson">
+    <div class="cuisson__stage">
+      <div class="wrap cuisson__grid">
+        <div>
+          <p class="chapeau">Cuisson</p>
+          <h2 class="t-xl" id="t-cuisson">{site.cuisson.plat}</h2>
+          <p class="note" style="margin-top: var(--u)">{site.cuisson.intro}</p>
+          <ol class="cuisson__list">
+            {site.cuisson.couches.map((c, i) => (
+              <li class="cuisson__item">
+                <button type="button">
+                  <span class="num">0{i + 1}</span>
+                  <span>{c.nom}<span class="det">{c.detail}, {c.temp} °C</span></span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div class="cuisson__bar" aria-hidden="true"><i></i></div>
+        </div>
+        <div class="cuisson__scene" role="img" aria-label={`${site.cuisson.plat}, dressé en quatre couches`}>
+          {site.cuisson.couches.map((c) => (
+            <img class={`couche couche--${c.id}`} src={asset(c.src)} alt="" width="1200" height="1200" loading={c.id === 'fond' ? 'eager' : 'lazy'} decoding="async" />
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="carte" data-temp="240" aria-labelledby="t-carte">
+    <div class="wrap">
+      <div class="section__head cols">
+        <div class="c1-8">
+          <p class="chapeau">Dressage</p>
+          <h2 class="t-xl" id="t-carte" data-split="lines">Une carte courte, du moment</h2>
+        </div>
+        <p class="c9-12 note" data-reveal="fade">La carte change du moment. Prix relevés sur la carte consultée, sans date : à confirmer auprès du restaurant.</p>
+      </div>
+      <ol class="plats">
+        {plats.map((p, i) => (
+          <li class={`plat${p.photo ? ' plat--photo' : ''}`} data-photo={p.photo ? asset(p.photo) : undefined} data-reveal="fade" data-delay={String(i * 0.06)}>
+            <span class="plat__num">0{i + 1}</span>
+            {p.photo && <img class="plat__vignette" src={asset(p.photo)} alt="" width="200" height="200" loading="lazy" decoding="async" />}
+            <span><span class="plat__nom">{p.nom}</span>{p.description && <span class="plat__desc muted">{p.description}</span>}</span>
+            <span class="plat__prix">{p.prix ?? ''}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="section__link"><a class="link link--arrow" href={u('/carte/')}>Toute la carte et les suggestions</a> <span class="muted t-s">(ribeyes, Wagyu, côtes à l’os au kilo)</span></p>
+    </div>
+  </section>
+
+  <section class="section" data-temp="150" aria-labelledby="t-origines">
+    <div class="wrap">
+      <div class="section__head cols">
+        <div class="c1-8">
+          <p class="chapeau">Les pièces</p>
+          <h2 class="t-xl" id="t-origines" data-split="lines">D’où vient le boeuf</h2>
+        </div>
+        <p class="c9-12 note" data-reveal="fade">Origines telles qu’elles sont inscrites à la carte.</p>
+      </div>
+      <ul class="origines">
+        {site.origines.map((o, i) => (
+          <li data-reveal="fade" data-delay={String(i * 0.05)}><span class="origines__piece">{o.piece}</span><span class="origines__lieu">{o.origine}</span></li>
+        ))}
+      </ul>
+      <p class="section__link"><a class="link link--arrow" href={u('/maison/')}>La maison</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="salle" data-temp="150" data-temp-end="130" aria-labelledby="t-salle">
+    <div class="wrap">
+      <div class="section__head">
+        <p class="chapeau">Table</p>
+        <h2 class="t-xl" id="t-salle" data-split="lines">La salle, en longueur</h2>
+      </div>
+      <div class="salle__wall">
+        {salle.map((p, i) => (
+          <figure class={`s${i + 1}`}>
+            <div class="fig" data-parallax={parallaxes[i]}>
+              <img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" />
+            </div>
+            {p.legende && <figcaption>{p.legende}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="avis" data-temp="105" aria-label="Les pièces de la carte">
+    <div class="marquee">
+      {[0, 1].map((k) => site.origines.map((o) => (
+        <p class="marquee__item" aria-hidden={k === 1 ? 'true' : undefined}>
+          <span>{o.piece}, {o.origine}</span>
+        </p>
+      )))}
+    </div>
+  </section>
+
+  <section class="section" id="pratique" data-temp="60" data-temp-end="20" aria-labelledby="t-pratique">
+    <div class="wrap">
+      <div class="section__head">
+        <p class="chapeau">Nuit</p>
+        <h2 class="t-xl" id="t-pratique" data-split="lines">Venir, réserver, offrir</h2>
+      </div>
+      <div class="pratique__grid">
+        <div class="pratique__a stack" data-reveal="up">
+          <dl class="horaires">
+            {site.horaires.map((h) => <><dt>{h.jour}</dt><dd>{horaireTexte(h)}</dd></>)}
+          </dl>
+          <p class="note">Service du soir, du mardi au samedi. Fermé le lundi et le dimanche. Note Google : {site.google.note.toString().replace('.', ',')} sur 5 pour {site.google.nombre} avis ({site.google.source}).</p>
+          <div class="actions">
+            <a class="btn btn--solid" href={u('/reservation/')}>Réserver</a>
+            <a class="btn" href={site.bonCadeau.url} rel="noopener">Bons cadeaux</a>
+          </div>
+        </div>
+        <div class="pratique__b stack" data-reveal="up" data-delay="0.1">
+          <div class="plan" aria-label="Plan schématique : le restaurant rue du Lombard, à Namur" role="img">
+            <svg viewBox="0 0 320 200" aria-hidden="true">
+              <path d="M0 120 L 320 90" fill="none" stroke="var(--c-line)" stroke-width="16" opacity="0.5" />
+              <path d="M70 0 L 120 200" fill="none" stroke="var(--c-line)" stroke-width="1" />
+              <path d="M230 0 L 200 200" fill="none" stroke="var(--c-line)" stroke-width="1" />
+              <path d="M0 40 L 320 30" fill="none" stroke="var(--c-line)" stroke-width="1" />
+              <text x="20" y="150" font-size="10" fill="var(--c-muted)" font-family="Literata, serif" font-style="italic">rue du Lombard</text>
+            </svg>
+            <i class="plan__pin" aria-hidden="true"></i>
+            <span class="plan__lbl">Plan schématique</span>
+          </div>
+          <address>{adresseLigne()} · <a class="link" href={telHref()}>{site.telephone}</a></address>
+          <p><a class="link" href={`https://www.openstreetmap.org/?mlat=${site.geo.lat}&mlon=${site.geo.lon}#map=18/${site.geo.lat}/${site.geo.lon}`} rel="noopener">Itinéraire sur OpenStreetMap</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
