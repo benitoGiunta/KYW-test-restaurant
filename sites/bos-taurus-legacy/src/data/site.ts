@@ -33,12 +33,12 @@ export const horaires = [
 
 export type Ligne = { nom: string; second?: string; detail?: string; prix: number; unite?: string };
 
-export const carte: { titre: string; lignes: Ligne[] }[] = [
+export const carte: { titre: string; note?: string; lignes: Ligne[] }[] = [
   { titre: 'À partager ou pas', lignes: [
     { nom: 'Petites croquettes de bœuf', detail: 'Bœuf effiloché 12 h, anguille fumée, chutney de pommes', prix: 28 },
     { nom: 'Scampis en panure japonaise Panko', detail: 'Panure ultra-croustillante, salade japonaise sauce tartare maison', prix: 26 },
   ] },
-  { titre: 'Plats', lignes: [
+  { titre: 'Plats', note: 'Toutes les viandes sont accompagnées de crudités et de frites.', lignes: [
     { nom: 'Burger de Wagyu A5', detail: 'Pain brioché, cheddar affiné, Cecina de Wagyu et sauce Bos Taurus', prix: 50 },
     { nom: 'Le duo de solettes meunière', detail: 'Frites maison et salade croquante', prix: 35 },
     { nom: 'Lard braisé, cuisson basse température 24 heures', detail: 'Tomates, câpres, purée au beurre de ferme, béarnaise', prix: 30 },
@@ -66,7 +66,7 @@ export const suggestions: { titre: string; lignes: Ligne[] }[] = [
   { titre: 'Viandes d’exception', lignes: [
     { nom: 'Ribeye Aberdeen', second: 'Australie', prix: 55 },
     { nom: 'Ribeye Clandestino', second: 'Pologne', prix: 52 },
-    { nom: 'Ribeye Himmerland', second: 'Danemark', detail: 'Maturé 4 à 6 semaines', prix: 53 },
+    { nom: 'Ribeye Himmerland', second: 'Danemark', detail: 'maturé 4 à 6 semaines', prix: 53 },
   ] },
   { titre: 'Sélection du chef', lignes: [
     { nom: 'Filet pur de Wagyu', second: 'Japon, Kagoshima', detail: '200 g', prix: 90 },
