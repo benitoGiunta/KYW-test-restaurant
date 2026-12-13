@@ -26,3 +26,8 @@
 - Non utilisée : photo traiteur (qualité 2, filtre vignette).
 - `gabarits/UTILISATION.md` non mis à jour (consigne : ne pas toucher `gabarits/`) : à ajouter par la session mère, « affiche : makimono, gecko-thai ».
 - Placeholders `placeholder: true` : aucun (tout est prouvé par le dossier ou omis).
+
+## Phase 3 (QA) : fait
+- Corrigés : contraste vert (#1a7a43), orange texte sur crème (--orange-texte), cartes d'horaires en encre sur orange, retrait du bento en mobile (marges 24/24 px vérifiées à 390). Détail dans RAPPORT.md.
+- Vérifié : 0 erreur de page et pas de débordement à 390 et 1440 ; logo KYW + mention maquette visibles en bas de page ; build final passe (6 pages).
+- Reste : relevé axe après le dernier correctif (horaires) non lu en entier (shoot ciblé de /carte/ encore en cours à la fin) ; `pnpm index` et publication par la session mère ; `gabarits/UTILISATION.md`.
