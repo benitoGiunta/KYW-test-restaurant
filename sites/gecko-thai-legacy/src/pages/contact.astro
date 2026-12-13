@@ -30,15 +30,39 @@ import { href } from '../lib/typo';
   <section class="section" aria-labelledby="t-message">
     <div class="container">
       <div class="head"><h2 id="t-message">Laissez-nous un message</h2><p>Nom, e-mail et message suffisent.</p></div>
-      <form class="sheet" method="post" action="" data-endpoint="" novalidate>
-        <label>Nom<input type="text" name="nom" autocomplete="name" required /></label>
-        <label>E-mail<input type="email" name="email" autocomplete="email" required /></label>
-        <label class="wide">Message<textarea name="message" required></textarea></label>
+      <form class="sheet" method="post" action="" data-endpoint="" novalidate data-form>
+        <div class="field"><label for="f-nom">Nom</label><input id="f-nom" type="text" name="nom" autocomplete="name" placeholder="Prénom et nom" required aria-describedby="h-nom" /><p class="help" id="h-nom"></p></div>
+        <div class="field"><label for="f-email">E-mail</label><input id="f-email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="nom@exemple.be" required aria-describedby="h-email" /><p class="help" id="h-email"></p></div>
+        <div class="field wide"><label for="f-message">Message</label><textarea id="f-message" name="message" required aria-describedby="h-message"></textarea><p class="help" id="h-message"></p></div>
         <div class="foot">
-          <button class="btn btn--primary" type="submit">Envoyer</button>
-          <small role="status">Maquette : le formulaire n’envoie rien pour l’instant.</small>
+          <button class="btn btn--primary" type="submit">Envoyer le message</button>
+          <small role="status" data-status>Maquette : le formulaire n’envoie rien pour l’instant.</small>
         </div>
       </form>
+      <script is:inline>
+        (function () {
+          var f = document.querySelector('[data-form]'); if (!f) return;
+          var msgs = { nom: 'Indiquez votre nom.', email: 'Indiquez une adresse e-mail, par exemple nom@exemple.be.', message: 'Écrivez votre message.' };
+          function check(el) {
+            var h = document.getElementById(el.getAttribute('aria-describedby')), v = el.value.trim(), bad = !v || (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+            if (bad && v && el.type === 'email') h.textContent = 'Cette adresse e-mail semble incomplète.'; else h.textContent = bad ? msgs[el.name] : '';
+            if (bad) { h.setAttribute('data-error', ''); el.setAttribute('aria-invalid', 'true'); } else { h.removeAttribute('data-error'); el.removeAttribute('aria-invalid'); }
+            return !bad;
+          }
+          var fields = f.querySelectorAll('input, textarea');
+          fields.forEach(function (el) {
+            el.addEventListener('blur', function () { if (el.value || el.dataset.touched) { el.dataset.touched = '1'; check(el); } });
+            el.addEventListener('input', function () { if (el.getAttribute('aria-invalid') === 'true') check(el); });
+          });
+          f.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var first = null, st = f.querySelector('[data-status]');
+            fields.forEach(function (el) { el.dataset.touched = '1'; if (!check(el) && !first) first = el; });
+            if (first) { first.focus(); st.textContent = 'Le formulaire contient des erreurs.'; return; }
+            st.textContent = 'Rien n’a été envoyé : ce formulaire n’est pas encore relié.';
+          });
+        })();
+      </script>
     </div>
   </section>
 </Base>
