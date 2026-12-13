@@ -1,4 +1,4 @@
-# ETAT : gecko-thai, variante awwwards, phase 1 (construction-1)
+# ETAT : gecko-thai, variante awwwards, phases 1 et 2 (construction-1, construction-2)
 
 ## Fait
 - Brief, 3 concepts, Concept Card, système (palette, typo, grille, plan de composition), checklist de sur-utilisation points 1 à 18 : `DESIGN.md`.
@@ -9,13 +9,22 @@
 - Build OK (`scripts/q.sh build pnpm build:site sites/gecko-thai-awwwards`), dist/gecko-thai/awwwards/ généré. Hero mesuré aux 4 viewports : CTA dans la flottaison, `left` de h1 ≥ gutter, pas de débordement horizontal.
 - Seul script client : `src/motion/setup.ts` calcule l'heure de retrait (maintenant + 30 min) dans `[data-retrait]`, sans animation.
 
-## Reste (phases 2 et 3)
-- Phase 2 : bascule des chiffres de l'horloge (signature), transition de page (rideau portant le numéro de la page), reveals (`data-split`, `data-reveal` déjà posés avec `data-intro` sur les h1 et le média du hero), hovers (CTA, nav, plats), repos (minute qui bascule), aperçu image à la carte.
-- Phase 3 : QA navigateur complète, sélection et focus, axe, LCP mobile, `RAPPORT.md`, points 42 à 63 de la checklist.
-- Option : afficher « ouvert / fermé » par adresse avec `creneauxMin` de `site.ts` (déjà préparé, non utilisé).
+## Fait en phase 2 (13/12/2026)
+- Module pilote `src/motion/retrait.ts` (heure réelle + 30 min) appelé par `src/motion/setup.ts` : palettes à volets (`[data-retrait]`, `[data-horloge]`, `[data-secondes]`, `[data-palette]`), intro qui roule jusqu'à l'heure, secondes et deux-points au repos, tableau qui penche avec le pointeur, rideau à volet portant le numéro de la page d'arrivée, libellés qui basculent (`.roll`).
+- Titres de page en `data-bascule` (lignes en rotationX, texte peint d'emblée) ; photo du hero sans clip (scale) ; reveals `up` sur les valeurs.
+- Survols par rôle, focus, `:active`, `::selection`, favicons PNG 32 et 180, lien du pied KYW souligné au survol (`site.css`, bloc PHASE 2).
+- Mobile : en-tête tenu à 320 px (`scrollWidth` 320), photo du hero en 16:10 sous 52rem, CTA dans la flottaison à 390×844 (781) et 360×780 (745).
+- Mesures (script maison, serveur port 4437 arrêté) : 0 erreur console ni requête échouée ; repos 1 643 px changés en 1,5 s à 1440×900 ; réduit : captures identiques, heure posée ; rideau « 02 La carte » vérifié.
+- Build OK : `scripts/q.sh aw2-build pnpm build:site sites/gecko-thai-awwwards`.
+
+## Reste (phase 3)
+- Shoot complet par l'agent captures, puis QA : report.json (`idleMotion`, `hover.noHoverChange`, `reduced.*`, cibles, axe, contraste du texte orange sur le volet noir et de `.hero__horloge`), LCP mobile, `RAPPORT.md`, points 35 à 63 de la checklist.
+- Vérifier à l'œil l'intro (roulement des chiffres), la transition sur chaque page et la 404 (`/gecko-thai/awwwards/404.html`).
+- Options non faites : aperçu image au curseur sur la carte ; « ouvert / fermé » par adresse (`creneauxMin` de `site.ts`).
 
 ## Décisions et hypothèses
-- Pas de loader ni de GL (justifiés dans DESIGN.md). Pas de menu burger : 3 liens tiennent en mobile.
+- Pas de loader ni de GL (justifiés dans DESIGN.md). Pas de menu burger : 3 liens tiennent de 320 à 1440 px (point 19 « sans objet », décision écrite dans DESIGN.md).
+- Heure calculée sur l'horloge du visiteur (pas Europe/Brussels) : c'est l'heure de retrait « si vous commandez maintenant » ; à revoir si la revue l'exige.
 - Adresse du JSON-LD = Grez-Doiceau ; Namur en `department`. Pas de `Menu` JSON-LD.
 - Aucun placeholder inventé : pas d'avis, de réseaux, de distinction, de photo de salle ni de façade. Textes de liaison rédigés sans fait nouveau.
 - Plats principaux : pas de description ni de prix par plat dans les données, donc liste de numéros avec tableau de prix commun (Grez-Doiceau ; Namur cornet / boîte-assiette).
