@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Adresse from '../components/Adresse.astro';
+import { adresses, valeurs, traiteur, site, PREPARATION_MIN } from '../data/site';
+import carte from '../data/carte.json';
+import { u } from '../lib/url';
+const total = carte.reduce((n, c) => n + c.plats.length, 0);
+const choix = [
+  { n: '31', nom: 'Popia Tod', desc: 'Rouleaux de printemps frits, 4 pièces.', prix: '11,50 €', cle: 'rouleaux' as const },
+  { n: '33', nom: 'Kai Saté', desc: 'Brochettes de poulet sauce cacahuète, 4 pièces.', prix: '11,50 €', cle: 'brochettes' as const },
+  { n: '34', nom: 'Samosa', desc: 'Triangles de poulet aux petits légumes, 4 pièces.', prix: '11,50 €', cle: 'samosas' as const },
+];
+---
+<Base description={site.description} tone="jour">
+  <section class="hero tone-jour" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="grid hero__grid">
+        <h1 class="display display--xl hero__titre" id="h1" data-split="lines" data-intro>Thaï à emporter, prêt dans la demi-heure.</h1>
+        <figure class="hero__media" data-reveal="clip" data-intro>
+          <Photo cle="curryBasilic" prioritaire widths={[480, 800]} sizes="(max-width: 52rem) 100vw, 33vw" />
+          <figcaption>Photo : Gecko Thai Kitchen</figcaption>
+        </figure>
+        <div class="hero__bas">
+          <div class="retrait">
+            <p class="retrait__label">Commandé maintenant, à emporter à</p>
+            <p class="retrait__heure"><time data-retrait datetime="PT30M">{PREPARATION_MIN} min</time></p>
+            <p class="retrait__note">Préparation d'environ une demi-heure, d'après la maison. Cuisiné à la commande.</p>
+          </div>
+          <div class="hero__cta">
+            <a class="btn btn--plein" href={u('/reservation/')}>Commander</a>
+            <a class="btn btn--ligne" href={`tel:${adresses[0].telHref}`}>Appeler Namur</a>
+            <a class="btn btn--ligne" href={`tel:${adresses[1].telHref}`}>Appeler Grez-Doiceau</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec tone-wok" aria-labelledby="h-valeurs">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="display display--xl valeurs__titre" id="h-valeurs" data-split="lines">Pas de précuit. Pas de réchauffé.</h2>
+        <ul class="valeurs__liste">
+          {valeurs.map((v) => (<li><h3>{v.titre}</h3><p>{v.texte}</p></li>))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec tone-riz" aria-labelledby="h-choix">
+    <div class="wrap">
+      <div class="grid choix__tete">
+        <h2 class="display display--xl" id="h-choix" data-split="lines">Chaque plat a son numéro.</h2>
+        <p class="muted">{total} numéros à la carte, des soupes aux desserts. Trois entrées pour commencer.</p>
+      </div>
+      <ul class="choix__liste">
+        {choix.map((p) => (
+          <li class="plat-carte">
+            <div class="plat-carte__img" data-reveal="clip"><Photo cle={p.cle} widths={[480, 800]} sizes="(max-width: 52rem) 78vw, 40vw" /></div>
+            <span class="plat-carte__n" aria-hidden="true">{p.n}</span>
+            <h3>{p.nom}</h3>
+            <p>{p.desc} <span class="prix tab">{p.prix}</span></p>
+          </li>
+        ))}
+      </ul>
+      <p class="choix__pied"><a class="btn btn--plein" href={u('/carte/')}>Voir toute la carte</a><span class="muted">Prix TVA incluse.</span></p>
+    </div>
+  </section>
+
+  <section class="sec tone-jour" aria-labelledby="h-adr">
+    <div class="wrap">
+      <div class="grid adresses__tete">
+        <h2 class="display display--xl" id="h-adr" data-split="lines">Deux adresses, un même wok.</h2>
+      </div>
+      <div class="adresses__liste">
+        {adresses.map((a) => <Adresse a={a} complet />)}
+      </div>
+      <div class="grid traiteur">
+        <h3 class="display display--l">{traiteur.titre}</h3>
+        <p>{traiteur.texte} <a class="lien" href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

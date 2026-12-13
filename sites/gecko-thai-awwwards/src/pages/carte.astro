@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import carte from '../data/carte.json';
+import boissons from '../data/boissons.json';
+import { u } from '../lib/url';
+const photoCat: Record<string, 'soupeCoco' | 'brochettes' | 'sauteOeuf' | undefined> = { Soupes: 'soupeCoco', Entrées: 'brochettes', 'Plats principaux': 'sauteOeuf' };
+const total = carte.reduce((n, c) => n + c.plats.length, 0);
+type Prix = string[][] | null | undefined;
+const lignes = (p: Prix) => p ?? [];
+---
+<Base title="La carte" description={`La carte de Gecko Thai Kitchen : ${total} plats numérotés, soupes, salades, entrées, plats sautés et currys, desserts, avec les prix de Namur et de Grez-Doiceau.`} tone="jour">
+  <section class="page-tete tone-jour">
+    <div class="wrap">
+      <h1 class="display display--xl" data-split="lines" data-intro>La carte, au numéro.</h1>
+      <p class="lead">Chaque plat porte son numéro. Prix TVA incluse, différents à Namur et à Grez-Doiceau. Les plats piquants sont marqués ; demandez plus ou moins de piment.</p>
+    </div>
+  </section>
+  <div class="tone-riz">
+    <div class="wrap">
+      {carte.map((c) => {
+        const principal = c.cat === 'Plats principaux';
+        const cle = photoCat[c.cat];
+        return (
+          <section class="cat" aria-labelledby={`cat-${c.cat}`}>
+            <div class="cat__tete">
+              <h2 id={`cat-${c.cat}`}>{c.cat}</h2>
+              {cle && <figure><Photo cle={cle} widths={[480, 800]} sizes="30vw" /></figure>}
+            </div>
+            {principal && (
+              <div class="note-prix">
+                <h3>Le prix suit l'accompagnement</h3>
+                <p>Tous les plats principaux se déclinent au choix : végétarien, poulet, bœuf, canard, scampis, calamar, poisson.</p>
+                <div class="prix-groupe"><h4>Grez-Doiceau</h4>
+                  <dl><dt>végétarien</dt><dd>14,50 €</dd><dt>poulet ou porc</dt><dd>15,50 €</dd><dt>bœuf</dt><dd>16,50 €</dd><dt>scampis</dt><dd>17,00 €</dd><dt>canard</dt><dd>17,50 €</dd><dt>calamar</dt><dd>18,00 €</dd><dt>gambas ou poisson</dt><dd>18,50 €</dd></dl></div>
+                <div class="prix-groupe"><h4>Namur, cornet / boîte-assiette</h4>
+                  <dl><dt>végétarien</dt><dd>8,50 € / 14,50 €</dd><dt>poulet</dt><dd>9,00 € / 15,50 €</dd><dt>bœuf</dt><dd>9,50 € / 16,50 €</dd><dt>canard</dt><dd>9,50 € / 17,50 €</dd><dt>scampis, calamars</dt><dd>10,00 € / 17,50 €</dd></dl></div>
+              </div>
+            )}
+            {principal ? (
+              <ul class="numeros">
+                {c.plats.map((p) => (<li><span class="ligne__n">{p.n}</span><span class="ligne__nom">{p.nom}{p.piquant && <span class="ligne__piment">piquant</span>}</span></li>))}
+              </ul>
+            ) : (
+              <ul class="cat__liste">
+                {c.plats.map((p) => (
+                  <li class="ligne">
+                    <span class="ligne__n">{p.n}</span>
+                    <div>
+                      <p class="ligne__nom">{p.nom}{p.piquant && <span class="ligne__piment">piquant</span>}</p>
+                      {p.desc && <p class="ligne__desc">{p.desc}</p>}
+                    </div>
+                    <div class="ligne__prix">
+                      <div class="prix-groupe"><h4>Grez-Doiceau</h4>
+                        <dl>{lignes(p.gd as Prix).map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}</dl></div>
+                      {p.na === null
+                        ? <div class="prix-groupe prix-groupe--absent"><h4>Namur</h4>Non listé à la carte de Namur.</div>
+                        : <div class="prix-groupe"><h4>Namur</h4><dl>{lignes(p.na as Prix).map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}</dl></div>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+      <section class="cat" aria-labelledby="cat-boissons">
+        <div class="cat__tete"><h2 id="cat-boissons">Boissons</h2><p class="muted">Carte de Grez-Doiceau.</p></div>
+        <ul class="boissons">
+          {boissons.map((b) => (<li><span>{b.nom}{b.desc && <small>{b.desc}</small>}</span><span>{b.prix}</span></li>))}
+        </ul>
+      </section>
+      <p class="choix__pied" style="padding-bottom:calc(var(--u)*5)"><a class="btn btn--plein" href={u('/reservation/')}>Commander</a><span class="muted">Allergènes : demandez sur place.</span></p>
+    </div>
+  </div>
+</Base>

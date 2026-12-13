@@ -1,0 +1,22 @@
+---
+import { u } from '../lib/url';
+import type { Adresse } from '../data/site';
+interface Props { a: Adresse; complet?: boolean }
+const { a, complet = false } = Astro.props;
+---
+<article class="adresse" aria-labelledby={`adr-${a.id}`}>
+  <h3 class="adresse__ville" id={`adr-${a.id}`}>{a.ville}</h3>
+  <address style="font-style:normal">{a.rue}, {a.cp} {a.ville}</address>
+  <p class="adresse__tel"><a href={`tel:${a.telHref}`} aria-label={`Appeler Gecko ${a.ville} au ${a.tel}`}>{a.tel}</a></p>
+  <ul>{a.mode.map((m) => <li>{m}</li>)}</ul>
+  {complet && (
+    <dl class="horaires">
+      {a.horaires.map((h) => (<><dt>{h.jour}</dt><dd>{h.creneaux.length ? h.creneaux.join(' et ') : 'Fermé'}</dd></>))}
+    </dl>
+  )}
+  <div class="adresse__actions">
+    <a class="btn btn--plein" href={`tel:${a.telHref}`}>Appeler {a.ville}</a>
+    {a.commandeEnLigne && <a class="btn btn--ligne" href={a.commandeEnLigne} rel="noopener">Commander en ligne</a>}
+    <a class="btn btn--ligne" href={a.plan} rel="noopener">Plan</a>
+  </div>
+</article>
