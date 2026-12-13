@@ -4,6 +4,8 @@ import { nb } from '../lib/typo';
 interface Props { p: CartePlat; lieu?: 'n' | 'g' | 'both' }
 const { p, lieu = 'both' } = Astro.props;
 const prix = (t: CartePlat['n']) => (t ? nb(t.prix) : null);
+// Namur affiche le cornet en prix d'appel, Grez-Doiceau seulement la boîte : on nomme le format pour que la comparaison reste juste.
+const cornet = !!p.n?.detail?.startsWith('Cornet') && !!p.g;
 ---
 <li class="dish" data-num={p.num}>
   <span class="num">{p.num}</span>
@@ -13,8 +15,8 @@ const prix = (t: CartePlat['n']) => (t ? nb(t.prix) : null);
   </div>
   <span class="price">
     {lieu === 'both' ? (<>
-      {p.n && <span><small>Namur</small> {prix(p.n)}</span>}
-      {p.g && <span><small>Grez-Doiceau</small> {prix(p.g)}</span>}
+      {p.n && <span><small>Namur</small> {cornet && 'cornet '}{prix(p.n)}</span>}
+      {p.g && <span><small>Grez-Doiceau</small> {cornet && 'boîte '}{prix(p.g)}</span>}
     </>) : <span>{prix(p[lieu])}</span>}
   </span>
   {lieu !== 'both' && p[lieu]?.detail && <p class="detail">{nb(p[lieu]!.detail!)}</p>}

@@ -131,7 +131,7 @@ export const site = {
     'La promesse est la même aux deux adresses : de la cuisine thaïlandaise rapide, saine et authentique, ou en version fusion, avec des ingrédients frais et de qualité, sans précuit ni réchauffé.',
     'Les plats sont cuisinés à la commande et peuvent être préparés plus (ou moins) épicés sur demande. Les pictogrammes de la carte signalent les plats piquants ; pour les allergènes, demandez sur place.',
   ],
-  valeurs: ['Pas de précuit, pas de réchauffé', 'Ingrédients frais et de qualité', 'Plus ou moins épicé sur demande', 'Fait maison'],
+  valeurs: ['Cuisiné à la demande', 'Ingrédients frais et de qualité', 'Plus ou moins épicé sur demande', 'Fait maison'],
   adieu: 'Bon appétit !',
   colophon: 'Caractères Jost et Karla (Google Fonts, licence OFL). Photos : Gecko Thai Kitchen, shooting d’août 2021 (site officiel).',
   photos: [

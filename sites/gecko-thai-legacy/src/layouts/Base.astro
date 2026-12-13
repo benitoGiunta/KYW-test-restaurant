@@ -3,9 +3,29 @@ import KywFooter from '@kyw/footer';
 import Nav from '../components/Nav.astro';
 import Foot from '../components/Foot.astro';
 import '../styles/page.css';
-interface Props { title: string; description: string; current?: string }
-const { title, description, current = '' } = Astro.props;
+import { etablissements, site, adresseLigne } from '../data/site';
+interface Props { title: string; description: string; current?: string; lieu?: 'namur' | 'grez-doiceau' }
+const { title, description, current = '', lieu } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const origine = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
+const canonical = new URL(Astro.url.pathname, origine).href;
+const ogImage = new URL(`${base}photos/plat-curry-basilic.webp`, origine).href;
+const jours: Record<string, string> = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
+const lieux = etablissements.filter((e) => !lieu || e.id === lieu);
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@graph': lieux.map((e) => ({
+    '@type': 'Restaurant',
+    name: `${site.nom} ${e.nom}`,
+    servesCuisine: 'Thaïlandaise',
+    url: new URL(`${base}${e.id}/`, origine).href,
+    image: ogImage,
+    telephone: e.telephone,
+    address: { '@type': 'PostalAddress', streetAddress: `${e.adresse.rue} ${e.adresse.numero}`, postalCode: e.adresse.cp, addressLocality: e.adresse.commune, addressCountry: 'BE' },
+    geo: { '@type': 'GeoCoordinates', latitude: e.geo.lat, longitude: e.geo.lon },
+    openingHoursSpecification: e.horaires.flatMap((x) => x.creneaux.map((c) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: jours[x.jour], opens: c.ouverture, closes: c.fermeture }))),
+  })),
+};
 ---
 <!doctype html>
 <html lang="fr">
@@ -17,9 +37,19 @@ const base = import.meta.env.BASE_URL;
     <meta name="description" content={description} />
     <meta name="theme-color" content="#d3c8b5" />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@700&family=Karla:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:site_name" content={site.nom} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={`${base}fonts/jost-700-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/karla-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={`@font-face{font-family:"Jost";font-weight:700;font-style:normal;font-display:swap;src:url(${base}fonts/jost-700-latin.woff2) format("woff2")}@font-face{font-family:"Karla";font-weight:200 800;font-style:normal;font-display:swap;src:url(${base}fonts/karla-latin.woff2) format("woff2")}`} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
     <style is:global>html, body { overflow-x: clip; }</style>
     <script is:inline>document.documentElement.classList.add('js')</script>
   </head>
