@@ -77,7 +77,8 @@ export const site: Restaurant = {
     { nom: 'Instagram', url: 'https://www.instagram.com/bostaurusnamur/' },
     { nom: 'Facebook', url: 'https://www.facebook.com/profile.php?id=100028941476662' },
   ],
-  carte: carteJson as Categorie[],
+  // Vignettes au survol : seulement les plats dont la photo du dossier correspond sans ambiguïté (croquettes de boeuf, filet).
+  carte: (carteJson as Categorie[]).map((c) => ({ ...c, plats: c.plats.map((p) => (p.nom.startsWith('Petites croquettes de boeuf') ? { ...p, photo: '/photos/05-croquettes-boeuf.webp' } : p.nom.startsWith('Filet pur de Salers') ? { ...p, photo: '/photos/27-filet-tomates.webp' } : p)) })),
   regles: [
     'Un plat principal par personne au minimum.',
     'Un seul paiement par table (carte, sans contact et Bancontact acceptés).',
