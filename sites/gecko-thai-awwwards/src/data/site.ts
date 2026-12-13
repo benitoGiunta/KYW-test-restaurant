@@ -64,7 +64,7 @@ export const creneauxMin = {
 } as Record<string, Record<number, number[][]>>;
 
 export const valeurs = [
-  { titre: 'Pas de précuit', texte: 'Chaque commande part au wok à l\'instant où vous la passez.' },
+  { titre: 'Pas de précuit', texte: 'Les plats sont cuisinés avec des ingrédients frais, sans précuit ni réchauffé.' },
   { titre: 'Pas de réchauffé', texte: 'Ce que vous emportez est ce qui vient de sortir de la poêle.' },
   { titre: 'Plus ou moins épicé', texte: 'Les plats piquants sont marqués ; dites-le à la commande si vous voulez plus (ou moins) de piment.' },
 ];
@@ -76,7 +76,7 @@ export const equipe = [
 
 export const histoire = [
   'Gecko Namur existe depuis 2013, au cœur de la vieille ville, dans une rue piétonne. Grez-Doiceau en est le frère cadet, le long de la chaussée de Wavre.',
-  'La maison signe : « Home made by Geckos ». Soupes, salades, entrées, plats sautés et currys sont préparés à la commande, avec des ingrédients frais, sans précuit ni réchauffé.',
+  'La maison signe : « Home made by Geckos ». Soupes, salades, entrées, plats sautés et currys sont cuisinés avec des ingrédients frais, sans précuit ni réchauffé.',
   'On commande, on passe, on repart avec son repas dans la demi-heure. À Namur, on peut aussi s\'asseoir à quelques tables, et dehors en été.',
 ];
 

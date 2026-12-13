@@ -7,23 +7,53 @@ import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, onScroll, ease, prefersReducedMotion, isTouch } from '../engine';
+import { creneauxMin } from '../data/site';
 
 gsap.registerPlugin(SplitText, ScrollTrigger);
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const hhmm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-/** État du pilote, lu par tous les consommateurs. */
-export const etat = { maintenant: '', secondes: '', retrait: '' };
+/** État du pilote, lu par tous les consommateurs. `ouvert` : au moins une adresse sert à l'heure de Bruxelles. */
+export const etat = { maintenant: '', secondes: '', retrait: '', ouvert: true, libelle: '' };
 /** Entrée de repos : t en secondes, x et y du pointeur (ou de la vitesse au toucher) dans -0,5..0,5, amortis. */
 export const idle = { t: 0, x: 0, y: 0 };
 
+const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+const FMT = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+/** Jour (0 = lundi), minutes depuis minuit et secondes à Bruxelles, quel que soit le fuseau du visiteur. */
+function bruxelles(d: Date) {
+  const g = Object.fromEntries(FMT.formatToParts(d).map((x) => [x.type, x.value]));
+  const dow = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(g.weekday);
+  return { dow, min: Number(g.hour) * 60 + Number(g.minute), sec: Number(g.second) };
+}
+const hm = (min: number) => `${pad(Math.floor(min / 60) % 24)}:${pad(min % 60)}`;
+
 function calcul() {
-  const now = new Date();
   const prep = Number(document.body.dataset.prep || 30);
-  etat.maintenant = hhmm(now);
-  etat.secondes = pad(now.getSeconds());
-  etat.retrait = hhmm(new Date(now.getTime() + prep * 60000));
+  const { dow, min, sec } = bruxelles(new Date());
+  etat.maintenant = hm(min);
+  etat.secondes = pad(sec);
+  const creneaux = Object.values(creneauxMin);
+  const fin = creneaux.flatMap((a) => (a[dow] || []).filter(([d, f]) => min >= d && min < f).map(([, f]) => f));
+  etat.ouvert = fin.length > 0;
+  if (etat.ouvert) {
+    // Heure de retrait = maintenant + préparation, sans dépasser la fermeture du créneau en cours.
+    etat.retrait = hm(Math.min(min + prep, Math.max(...fin)));
+    etat.libelle = 'Commandé maintenant, à emporter à';
+    return;
+  }
+  // Fermé : prochaine ouverture parmi les deux adresses, sur les 7 jours à venir.
+  let best = Infinity, jourOuv = dow;
+  for (let k = 0; k < 8; k++) {
+    const j = (dow + k) % 7;
+    for (const a of creneaux) for (const [d] of a[j] || []) {
+      const delta = k * 1440 + d - min;
+      if (delta > 0 && delta < best) { best = delta; jourOuv = j; }
+    }
+  }
+  etat.retrait = hm((min + best) % 1440);
+  etat.libelle = `Fermé, on rouvre ${best < 1440 && jourOuv === dow ? "aujourd'hui" : JOURS[jourOuv]} à`;
 }
 
 // ---------- Palette à volets : un chiffre = un volet masqué qui bascule (yPercent) ----------
@@ -162,6 +192,14 @@ function rouleaux() {
   });
 }
 
+function majLibelles() {
+  document.querySelectorAll<HTMLElement>('[data-retrait-label]').forEach((el) => {
+    const base = el.dataset.libelleOuvert ?? (el.dataset.libelleOuvert = el.textContent || '');
+    const t = etat.ouvert ? base : etat.libelle;
+    if (el.textContent !== t) el.textContent = t;
+  });
+}
+
 export function startRetrait() {
   startIdle();
   document.addEventListener('astro:before-preparation', (e) => {
@@ -177,6 +215,7 @@ export function startRetrait() {
     if (s === derniere || !palettes.length) return;
     derniere = s;
     calcul();
+    majLibelles();
     const tic = s % 2 === 0 && !prefersReducedMotion(); // les deux-points clignotent : le tableau vit au repos
     for (const p of palettes) {
       if (p.el.dataset.role) p.el.classList.toggle('is-tic', tic && p.vu);
@@ -189,6 +228,7 @@ export function startRetrait() {
 
   onPage(({ intro }) => {
     calcul();
+    majLibelles();
     rouleaux();
     const reduit = prefersReducedMotion();
     const cleans: (() => void)[] = [];
