@@ -3,12 +3,33 @@ import { u } from '../lib/url';
 import { site } from '../data/site';
 const path = Astro.url.pathname.replace(/\/+$/, '');
 const actif = (p: string) => (path.endsWith(p) ? 'page' : undefined);
+const liens = [
+  { href: u('/carte/'), label: 'Carte', p: '/carte' },
+  { href: u('/histoire/'), label: 'La maison', p: '/histoire' },
+  { href: u('/reservation/'), label: 'Réservation', p: '/reservation' },
+];
 ---
 <header class="head" data-layer="content">
   <a class="head__mot" href={u('/')} aria-label={`${site.nom}, accueil`}>Bos Taurus</a>
   <nav class="head__nav" aria-label="Navigation principale">
-    <a href={u('/carte/')} aria-current={actif('/carte')}>Carte</a>
-    <a href={u('/histoire/')} aria-current={actif('/histoire')}>La maison</a>
+    <a class="head__lien" href={u('/carte/')} aria-current={actif('/carte')}>Carte</a>
+    <a class="head__lien" href={u('/histoire/')} aria-current={actif('/histoire')}>La maison</a>
     <a class="btn btn--sm" href={u('/reservation/')} aria-current={actif('/reservation')}>Réserver</a>
+    <button class="head__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-ouvrir>Menu</button>
   </nav>
 </header>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" data-menu hidden>
+  <div class="menu__haut">
+    <span class="menu__mot" aria-hidden="true">Bos Taurus</span>
+    <button class="head__menu" type="button" data-menu-fermer>Fermer</button>
+  </div>
+  <ul class="menu__liste">
+    <li data-menu-item><a href={u('/')} aria-current={path === '' || path.endsWith('/awwwards') ? 'page' : undefined}>Accueil</a></li>
+    {liens.map((l) => <li data-menu-item><a href={l.href} aria-current={actif(l.p)}>{l.label}</a></li>)}
+  </ul>
+  <div class="menu__bas" data-menu-item>
+    <span class="boucle" aria-hidden="true">BE</span>
+    <p>{site.adresse.rue} {site.adresse.numero}, {site.adresse.cp} {site.adresse.commune}<br />Mardi au samedi, 18&nbsp;h à 22&nbsp;h</p>
+    <a class="btn btn--ghost" href={`tel:${site.telephoneHref}`}>Appeler le {site.telephone}</a>
+  </div>
+</div>

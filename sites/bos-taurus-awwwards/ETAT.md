@@ -1,21 +1,22 @@
-# ETAT : bos-taurus-awwwards, fin de la phase 1 (construction-1)
+# ETAT : bos-taurus-awwwards, fin de la phase 2 (construction-2)
 
-## Fait
-- Brief, 3 concepts, Concept Card (le herd-book, verbe « poinçonner »), système complet dans `DESIGN.md`.
-- Scaffold Astro + engine (copie du socle sans GL), `tokens.css` (valeurs propres), `engine.css` (défaut), `site.css`, polices (Big Shoulders 900, Schibsted Grotesk variable), 17 photos du client en `src/assets/photos/`.
-- Contenu réel dans `src/data/site.ts` (carte complète, registre des provenances, horaires, règles). Aucun contenu fictif.
-- 5 pages statiques : `/`, `/carte/`, `/histoire/` (« La maison »), `/reservation/`, 404. Build OK (`pnpm build:site`), 5 pages, sortie `dist/bos-taurus/awwwards/`.
-- Mesures hero (1440×900, 1280×720, 1024×768, 390×844) : h1, CTA et photo placés, CTA dans le premier écran.
+## Fait (phase 1)
+Concept « herd-book » (verbe poinçonner), système, contenu réel, 5 pages statiques : voir DESIGN.md.
 
-## Reste (phases 2 et 3)
-- Phase 2 : `src/motion/setup.ts` est vide. À faire : poinçon des boucles du registre (signature), transition rideau sang de bœuf, reveals, aperçu photo suivant le curseur sur la carte (vignettes au toucher), hover, état de repos, menu mobile non nécessaire (3 liens).
-- `pnpm index`, commit de `dist/` et publication : non faits (hors phase 1).
-- OG : image provisoire (photo + trait) à recomposer avec le mot ; favicon à affiner.
-- QA navigateur complète, audit axe/contraste, LCP : non faits. Piège connu : `scrollWidth` dépasse de 38 px à 390 px alors qu'aucun élément ne dépasse (probablement le rideau ou un fixed) : à vérifier.
-- Cuts à vérifier visuellement : hero 1280×720 (photo 2:1), titres collants de la carte, `RAPPORT.md` (à écrire en phase 3).
+## Fait (phase 2)
+- `src/motion/` : `setup.ts` (transition « coup de poinçon » : disque sang de bœuf depuis le point de clic, puis trou percé au centre), `registre.ts` (pilote : poinçon des boucles du registre, de la 404 et du hero ; boucle pendante du hero au repos, poussée du pointeur), `idle.ts`, `menu.ts` (menu plein écran du téléphone).
+- Reveals `data-split` sur les h2 de toutes les pages, `data-reveal` sur les photos hors premier écran ; h1, accroche et photo du hero peints au premier rendu.
+- Hovers sous `(hover: hover)` + `:focus-visible` + `:active` ; en-tête opaque ; menu « Menu » sous 720 px.
+- Mobile : débordements corrigés à 320, 360, 390 (mot du pied, h1, registre, cartes d'action de la réservation) ; cibles ≥ 24 px, 44 px pour Réserver et Menu.
+- Build vert (`scripts/q.sh build pnpm build:site sites/bos-taurus-awwwards`), `pnpm index` relancé. DESIGN.md § Sur-utilisation phase 2 (19 à 47) avec preuves.
 
-## Décisions
-- Pas de loader ni de GL (restaurant du soir, la photo porte l'image).
-- Équipe non montrée (photos 12 et 17 sans identités) ; page « La maison » dit ce qui n'est pas connu au lieu d'inventer.
-- Fond sombre dérivé de la salle plutôt que crème : justifié dans DESIGN.md.
-- Note Google non affichée (source à confirmer). Règles « addition pour 23 h 30 » reprises telles qu'affichées par le client (le restaurant ferme à 22 h : donnée du client, à ne pas corriger).
+## Reste (phase 3)
+- Shoot complet (agent captures), points 26, 29, 35, 36, 39, 45 par `report.json` ; `idleMotion` à vérifier (la boucle pendante mesure ~110 px, rotation de ±4° max).
+- À 320 px, le nom de race (`.reg__race`, « HIMMERLAND ») dépasse sa colonne de ~30 px à l'intérieur de la ligne (pas de débordement de page) : passer le prix sous la pièce sous 380 px.
+- OG typographique à composer ; favicon PNG 32 et apple-touch-icon 180 absents (SVG seul).
+- `RAPPORT.md` à écrire.
+
+## Décisions (phase 2)
+- Ni loader, ni GL, ni curseur suiveur, ni aperçu au curseur sur la carte (vignettes en ligne sur tous les écrans).
+- Menu du téléphone ajouté malgré la note de phase 1 (prompt phase 2 § 7).
+- Le petit point au repos dans chaque bouton est le trou de la boucle ; il se poinçonne (plein) au survol et au focus.
