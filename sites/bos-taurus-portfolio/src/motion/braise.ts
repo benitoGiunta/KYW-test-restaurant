@@ -160,6 +160,7 @@ function initHeader() {
     const down = s.y > last + 2 && s.y > 120;
     const up = s.y < last - 2;
     if (down) h.classList.add('is-hidden'); else if (up) h.classList.remove('is-hidden');
+    h.classList.toggle('is-solid', s.y > 8);
     last = s.y;
   });
 }
@@ -227,7 +228,7 @@ function initCuisson(reduced: boolean) {
 function initManifeste(reduced: boolean) {
   const el = document.querySelector<HTMLElement>('.manifeste__txt');
   if (!el || reduced) return;
-  const split = SplitText.create(el, { type: 'words', wordsClass: 'w', autoSplit: true,
+  const split = SplitText.create(el, { type: 'words', wordsClass: 'w', autoSplit: true, aria: 'none',
     onSplit: (self) => gsap.to(self.words, { color: 'var(--c-fg)', stagger: 0.08, ease: 'none',
       scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true } }) });
   return () => split.revert();
