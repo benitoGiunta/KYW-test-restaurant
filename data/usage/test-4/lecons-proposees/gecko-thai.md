@@ -1,0 +1,1 @@
+- 2026-12-13 : site Weebly (geckothai.be) : la carte est une page par catégorie (/soupes1.html…) liée depuis /carte-<ville>.html, invisible dans la capture ; le suffixe 1 et le numéro de téléphone en tête de page distinguent les établissements (salades/salades1 inversés) ; curl vers order.* passe par q.sh.
