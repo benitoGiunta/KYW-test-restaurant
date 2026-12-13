@@ -1,4 +1,4 @@
-# ETAT : bos-taurus-awwwards, fin de la phase 2 (construction-2)
+# ETAT : bos-taurus-awwwards, fin de la phase 3 (QA)
 
 ## Fait (phase 1)
 Concept « herd-book » (verbe poinçonner), système, contenu réel, 5 pages statiques : voir DESIGN.md.
@@ -10,13 +10,9 @@ Concept « herd-book » (verbe poinçonner), système, contenu réel, 5 pages st
 - Mobile : débordements corrigés à 320, 360, 390 (mot du pied, h1, registre, cartes d'action de la réservation) ; cibles ≥ 24 px, 44 px pour Réserver et Menu.
 - Build vert (`scripts/q.sh build pnpm build:site sites/bos-taurus-awwwards`), `pnpm index` relancé. DESIGN.md § Sur-utilisation phase 2 (19 à 47) avec preuves.
 
-## Reste (phase 3)
-- Shoot complet (agent captures), points 26, 29, 35, 36, 39, 45 par `report.json` ; `idleMotion` à vérifier (la boucle pendante mesure ~110 px, rotation de ±4° max).
-- À 320 px, le nom de race (`.reg__race`, « HIMMERLAND ») dépasse sa colonne de ~30 px à l'intérieur de la ligne (pas de débordement de page) : passer le prix sous la pièce sous 380 px.
-- OG typographique à composer ; favicon PNG 32 et apple-touch-icon 180 absents (SVG seul).
-- `RAPPORT.md` à écrire.
-
-## Décisions (phase 2)
-- Ni loader, ni GL, ni curseur suiveur, ni aperçu au curseur sur la carte (vignettes en ligne sur tous les écrans).
-- Menu du téléphone ajouté malgré la note de phase 1 (prompt phase 2 § 7).
-- Le petit point au repos dans chaque bouton est le trou de la boucle ; il se poinçonne (plein) au survol et au focus.
+## Fait (phase 3)
+- QA sur preuves : 0 erreur console, 0 requête en échec, pas de débordement, audit 0 FAIL.
+- idleMotion corrigé (boucle pendante plus ample), favicon PNG 32 + apple-touch-icon, OG recomposée, `.reg__race` OK à 320 px.
+- Build vert, `pnpm index` relancé, RAPPORT.md écrit.
+## Reste
+- Passe jury avec critique neuf (outil Agent absent ici), OG plus propre, vérifier `keyboard.stuck` sur la carte.

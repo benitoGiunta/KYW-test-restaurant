@@ -46,7 +46,7 @@ export function startRegistre() {
       const setRot = gsap.quickSetter(pendant, 'rotation', 'deg');
       const tick = () => {
         // Écoulement continu (pas de point mort sur 1,5 s) : deux sinus déphasés + poussée du pointeur.
-        const a = Math.sin(idle.t * 2.1) * 2.4 + Math.sin(idle.t * 0.7) * 1.2;
+        const a = Math.sin(idle.t * 2.1) * 5 + Math.sin(idle.t * 0.7) * 2.5;
         setRot(a + idle.x * 10 + idle.y * 6);
       };
       const st = ScrollTrigger.create({
