@@ -1,4 +1,9 @@
-# ETAT, bos-taurus-portfolio, phase 2 sur 3 (construction-2 faite)
+# ETAT, bos-taurus-portfolio, phase 3 sur 3 faite (QA, 13/12/2026)
+
+## Phase 3 (faite)
+- QA lue (accueil, carte, 404, maison, reservation) : 0 erreur console, 0 débordement. Correction : note meta supprimée de /maison/. 404 axe = faux positif. Build final OK. RAPPORT.md écrit.
+- Reste (session mère) : UTILISATION.md, pnpm index, publication.
+
 
 ## Phase 2 (faite, 13/12/2026)
 - Motion du gabarit vérifié en navigateur (serveur dist, 1440 et 390, reduced-motion) : température (--thermo) qui descend de 900 à 20 °C puis footer à 80 °C (data-temp du footer, voulu par le gabarit) ; scène cuisson : 4 couches apparaissent au défilement, clic sur une étape défile jusqu'à elle (3 clics testés, `is-lit` = 4) ; filtre de carte Tout 24 / La carte 11 / Suggestions 13 plats ; vignette au survol OK ; pastille ouvert/fermé OK.

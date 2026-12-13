@@ -4,3 +4,4 @@
 - 2026-12-13 · bos-taurus · legacy phase 2 : `pnpm exec astro dev` lance un processus fils sous le PID noté (`$!`) ; `kill` du seul PID du wrapper ne suffit pas, tuer aussi `ps -o pid= --ppid <PID>`. Un grid-item avec `white-space: nowrap` sur un grand chiffre élargit sa piste : `min-width: 0` + `minmax(0, 1fr)` (sloplint FAIL 34 à 375).
 - 2026-12-13 : `idleMotion` du shoot ne détecte pas une rotation de ±3,6° sur un élément de ~110 px ; viser ±7° minimum pour un mouvement de repos mesurable.
 2026-12-13 : scripts/shoot.mjs/Playwright ne trouvent pas le chromium par défaut (headless_shell-1248 absent) ; lancer avec executablePath /opt/pw-browsers/chromium-1243/chrome-linux64/chrome.
+- 2026-12-13 · QA : une note d'agence rédigée dans le copy (« X n'est pas documenté ») se voit en production ; la mettre dans RAPPORT.md, pas dans la page.
