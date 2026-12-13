@@ -1,4 +1,7 @@
-# ETAT · Bos Taurus legacy · construction-2 (phase 2 sur 3)
+# ETAT · Bos Taurus legacy · construction-3 (phase 3 sur 3, terminée)
+
+Phase 3 : QA faite (favicon, og:image, twitter:card, hover logo), build et pnpm index OK, RAPPORT.md écrit. Reste : publication par la session de correction. Sloplint complet et finish review non relancés.
+
 
 ## Fait (phases 1 et 2)
 - Phase 1 : voir DESIGN.md (Picks, Approche, Thème, Composants), `src/data/site.ts`, one-page + 404, polices et photos locales.
