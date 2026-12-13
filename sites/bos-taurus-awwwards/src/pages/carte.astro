@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { u } from '../lib/url';
+import { carte, regles, eur, site } from '../data/site';
+---
+<Base title="La carte du moment" description="La carte de Bos Taurus : croquettes de bœuf, burger de Wagyu A5, filet de Salers, côtes à l’os maturées et suggestions du moment, avec l’origine de chaque pièce.">
+  <section class="page-tete wrap">
+    <p class="label">Carte et suggestions du moment</p>
+    <h1 class="display">La carte<br />du moment</h1>
+    <p class="lede">Une carte courte, qui change. Chaque viande indique sa race ou son pays d’origine. Les prix sont ceux de la carte en ligne, en euros.</p>
+  </section>
+
+  <div class="carte wrap">
+    {carte.map((r) => (
+      <section class="rubrique" aria-labelledby={`r-${r.id}`}>
+        <div class="rubrique__tete">
+          <h2 class="display display--l" id={`r-${r.id}`}>{r.titre}</h2>
+          {r.sous && <span class="label">{r.sous}</span>}
+        </div>
+        <ul>
+          {r.plats.map((p) => (
+            <li class={`plat${p.photo ? ' plat--photo' : ''}`}>
+              {p.photo && <Photo cle={p.photo} sizes="136px" widths={[272, 400]} />}
+              <h3>{p.nom}</h3>
+              <span class="plat__prix num">{eur(p.prix)}{p.unite && <small>{p.unite}</small>}</span>
+              {p.description && <p>{p.description}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <section class="regles" aria-labelledby="regles">
+      <h2 class="display display--l" id="regles">Les règles de la maison</h2>
+      <ul>{regles.map((r) => <li>{r}</li>)}</ul>
+    </section>
+  </div>
+
+  <section class="appel wrap" aria-labelledby="appel">
+    <h2 class="display display--xl" id="appel">On vous <span class="accent">garde une table.</span></h2>
+    <div class="appel__actions">
+      <a class="btn" href={u('/reservation/')}>Réserver</a>
+      <a class="btn btn--ghost" href={`tel:${site.telephoneHref}`}>{site.telephone}</a>
+    </div>
+  </section>
+</Base>
