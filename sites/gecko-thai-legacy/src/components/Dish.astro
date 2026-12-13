@@ -1,0 +1,21 @@
+---
+import type { CartePlat } from '../data/site';
+import { nb } from '../lib/typo';
+interface Props { p: CartePlat; lieu?: 'n' | 'g' | 'both' }
+const { p, lieu = 'both' } = Astro.props;
+const prix = (t: CartePlat['n']) => (t ? nb(t.prix) : null);
+---
+<li class="dish" data-num={p.num}>
+  <span class="num">{p.num}</span>
+  <div>
+    <h3>{p.nom}{p.piquant && <span class="pq"> {' '}Piquant</span>}</h3>
+    {p.description && <p>{nb(p.description)}</p>}
+  </div>
+  <span class="price">
+    {lieu === 'both' ? (<>
+      {p.n && <span><small>Namur</small> {prix(p.n)}</span>}
+      {p.g && <span><small>Grez-Doiceau</small> {prix(p.g)}</span>}
+    </>) : <span>{prix(p[lieu])}</span>}
+  </span>
+  {lieu !== 'both' && p[lieu]?.detail && <p class="detail">{nb(p[lieu]!.detail!)}</p>}
+</li>

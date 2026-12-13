@@ -1,0 +1,15 @@
+---
+// Photo du client dans un emplacement (data-slot) : width/height réels, légende = ce que montre la photo.
+import { photoDe } from '../data/site';
+import { href } from '../lib/typo';
+interface Props { src: string; hero?: boolean; caption?: boolean; sizes?: string; pos?: string; class?: string; alt?: string }
+const { src, hero = false, caption = true, sizes = '(max-width: 60rem) 100vw, 50vw', pos = '50% 50%', class: cls = '', alt } = Astro.props;
+const p = photoDe(src);
+const txt = alt ?? p.alt;
+---
+<figure class={`ph ${cls}`.trim()}>
+  <div class="photo" data-slot={p.src.split('/').pop()?.replace('.webp','')} data-alt={txt} style={`--ar:${p.largeur} / ${p.hauteur}`}>
+    <img src={href(p.src)} alt={txt} width={p.largeur} height={p.hauteur} sizes={sizes} style={`object-position:${pos}`} loading={hero ? 'eager' : 'lazy'} fetchpriority={hero ? 'high' : undefined} decoding="async" />
+  </div>
+  {caption && <figcaption>{txt}</figcaption>}
+</figure>

@@ -1,0 +1,36 @@
+---
+import { horaireTexte, adresseLigne, telHref, telAffiche, type Etablissement } from '../data/site';
+import { nb, href } from '../lib/typo';
+interface Props { e: Etablissement; liens?: boolean; carte?: boolean }
+const { e, liens = true, carte = true } = Astro.props;
+const color = e.id === 'namur' ? 'orange' : 'blue';
+const maps = e.id === 'namur'
+  ? 'https://www.google.com/maps/place/Gecko+-+Thai+Kitchen+%26+Take+Away/@50.4629531,4.8655261,15z/data=!4m12!1m6!3m5!1s0x0:0x32e6a552d59b6e64!2sGecko+-+Thai+Kitchen+%26+Take+Away!8m2!3d50.4629531!4d4.8655261!3m4!1s0x0:0x32e6a552d59b6e64!8m2!3d50.4629531!4d4.8655261'
+  : 'https://www.google.com/maps/place/Gecko+-+Thai+Kitchen+%26+Take+Away/@50.7370936,4.6586679,15z/data=!4m5!3m4!1s0x0:0xaeedd21eba473adc!8m2!3d50.7370936!4d4.6586679';
+const tripadvisor = e.id === 'namur'
+  ? 'https://fr.tripadvisor.be/Restaurant_Review-g188663-d6213448-Reviews-Gecko_Thai_Kitchen_Take_Away_Namur-Namur_The_Ardennes_Wallonia.html'
+  : 'https://fr.tripadvisor.be/Restaurant_Review-g1903163-d21177298-Reviews-Gecko_Thai_Kitchen_Take_Away_Grez_Doiceau-Grez_Doiceau_Walloon_Brabant_Province.html';
+---
+<section class="sched-col" aria-labelledby={`h-${e.id}`}>
+  <div class={`sched-head cell cell--${color}`}>
+    <h3 id={`h-${e.id}`}>{e.nom}</h3>
+    <address>{adresseLigne(e)}<br /><a href={telHref(e)}>{telAffiche(e)}</a></address>
+  </div>
+  <dl class="sched">
+    {e.horaires.map((x) => (
+      <div class={x.creneaux.length ? '' : 'closed'} data-jour={x.jour}>
+        <dt>{x.jour.charAt(0).toUpperCase() + x.jour.slice(1)}</dt>
+        <dd>{x.creneaux.length
+          ? x.creneaux.map((c) => <span><time datetime={c.ouverture}>{c.ouverture}</time>{' à '}<time datetime={c.fermeture}>{c.fermeture}</time></span>)
+          : <span>{nb(x.note || 'fermé')}</span>}</dd>
+      </div>
+    ))}
+  </dl>
+  {liens && (
+    <p class="sched-links">
+      {carte && <a href={href(e.id === 'namur' ? 'carte-namur/' : 'carte-grez-doiceau/')}>La carte de {e.nom}</a>}
+      <a href={maps} rel="noopener" target="_blank">Voir sur Google Maps</a>
+      <a href={tripadvisor} rel="noopener" target="_blank">Avis sur TripAdvisor</a>
+    </p>
+  )}
+</section>

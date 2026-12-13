@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from './Photo.astro';
+import Schedule from './Schedule.astro';
+import { etablissements, adresseLigne, telHref, telAffiche } from '../data/site';
+import { nb, href } from '../lib/typo';
+interface Props { id: 'namur' | 'grez-doiceau' }
+const { id } = Astro.props;
+const e = etablissements.find((x) => x.id === id)!;
+const namur = id === 'namur';
+const color = namur ? 'orange' : 'blue';
+const carte = href(namur ? 'carte-namur/' : 'carte-grez-doiceau/');
+const phrase = namur ? 'Cuisine thaïlandaise authentique à emporter ou à déguster sur place.' : 'Cuisine thaïlandaise authentique à emporter.';
+const photoHero = namur ? '/photos/plat-saute-scampis.webp' : '/photos/entree-brochettes.webp';
+const equipeAlt = namur ? 'Noï, Sirikate et Yunaing, l’équipe de Namur selon le site officiel (photo teintée sépia)' : 'Hall et Nadee, l’équipe de Grez-Doiceau selon le site officiel (photo teintée sépia)';
+const prenoms = e.equipe.length === 3 ? `${e.equipe[0]}, ${e.equipe[1]} et ${e.equipe[2]}` : `${e.equipe[0]} et ${e.equipe[1]}`;
+const eq = e.equipePhoto.replace('/photos/', '/photos/');
+---
+<Base title={`Gecko ${e.nom}, cuisine thaïlandaise à emporter`} description={`Gecko Thai Kitchen & Take Away à ${e.nom} : ${e.adresse.rue} ${e.adresse.numero}. Carte, horaires, commande.`} current={namur ? 'namur/' : 'grez-doiceau/'}>
+  <section class="hero" aria-labelledby="titre">
+    <div class="container">
+      <div class="hero-text">
+        <h1 id="titre">Gecko {e.nom}</h1>
+        <p class="lead">{phrase}</p>
+        <div class="actions">
+          {e.commande.url
+            ? <a class="btn btn--primary" href={e.commande.url} rel="noopener">Commander en ligne</a>
+            : <a class="btn btn--primary" href={telHref(e)}>Appeler le {telAffiche(e)}</a>}
+          <a class="btn" href={carte}>Voir la carte</a>
+        </div>
+      </div>
+      <div class="frame">
+        <Photo src={photoHero} hero caption={false} />
+        <div class={`cell cell--${color}`}>
+          <strong>{e.adresse.rue} {e.adresse.numero}, {e.adresse.cp} {e.adresse.commune}</strong>
+          <small>{nb(e.adresse.repere.charAt(0).toUpperCase() + e.adresse.repere.slice(1))}.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="t-qui">
+    <div class="container who">
+      <Photo src={e.equipePhoto} alt={equipeAlt} sizes="(max-width: 60rem) 100vw, 40vw" />
+      <div class="copy">
+        <h2 id="t-qui">Qui sommes-nous ?</h2>
+        {namur ? (<>
+          <p>Le Gecko Namur est votre traiteur thaïlandais au cœur de la vieille ville. Vous y trouverez une cuisine thaïlandaise rapide, authentique ou fusion, dans un cadre décontracté, au coin de la cuisine.</p>
+          <p>{prenoms} vous accueillent avec chaleur et créativité. Riches de leur expérience en cuisine fine et sans compromis, elles vous proposent des plats délicieux et sains, avec des ingrédients frais et de qualité. Pas de précuit, pas de réchauffé au micro-onde, pas de glutamate : vous sentirez la différence.</p>
+          <p>Outre la vente à emporter, à manger sur le pouce dans le piétonnier ou à déguster chez vous, nous vous accueillons sur place à nos quelques tables, et en terrasse durant la belle saison.</p>
+        </>) : (<>
+          <p>Le long de la chaussée de Wavre, en face du Colruyt, le Gecko est votre traiteur thaïlandais aux portes de Grez-Doiceau. Frère cadet du Gecko Namur, qui existe depuis 2013, il vous propose une cuisine thaïlandaise rapide, saine et authentique, dans un cadre décontracté et moderne.</p>
+          <p>{prenoms} vous accueillent avec chaleur et créativité. Riches de leur expérience en cuisine fine et sans compromis, elles vous proposent une restauration à déguster chez vous, au bureau ou sur le pouce. Tout est cuisiné pour vous à la demande : pas de précuit, pas de réchauffé, avec des ingrédients frais et de qualité.</p>
+        </>)}
+        <p><strong>Bon appétit !</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-commande">
+    <div class="container">
+      <div class="head"><h2 id="t-commande">Comment commander</h2><p>{nb(e.commande.texte)}</p></div>
+      <dl class="how">
+        {e.etapes.map((s) => <div><dt>{s.titre}</dt><dd>{nb(s.texte)}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="t-horaires">
+    <div class="container">
+      <div class="head"><h2 id="t-horaires">Horaires et adresse</h2><p>{namur ? 'Dimanche, lundi et jours fériés : fermé.' : 'Ouvert jours fériés compris, fermé le lundi.'}</p></div>
+      <div style="max-width: 640px"><Schedule e={e} /></div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from './Photo.astro';
+import Dish from './Dish.astro';
+import Schedule from './Schedule.astro';
+import { etablissements, carteCategories, boissons, telHref, telAffiche } from '../data/site';
+import { nb, href } from '../lib/typo';
+interface Props { id: 'namur' | 'grez-doiceau' }
+const { id } = Astro.props;
+const e = etablissements.find((x) => x.id === id)!;
+const k = id === 'namur' ? 'n' : 'g';
+const cats = carteCategories.map((c) => ({ ...c, plats: c.plats.filter((p) => p[k]) })).filter((c) => c.plats.length);
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, '-');
+const bois = boissons.filter((b) => b[k]);
+---
+<Base title={`La carte de Gecko ${e.nom}, cuisine thaïlandaise`} description={`La carte complète de Gecko Thai Kitchen à ${e.nom} : soupes, salades, entrées, plats, desserts et boissons, prix TVA incluse.`} current={id === 'namur' ? 'namur/' : 'grez-doiceau/'}>
+  <section class="hero" aria-labelledby="titre">
+    <div class="container">
+      <div class="hero-text">
+        <h1 id="titre">La carte de {e.nom}</h1>
+        <p class="lead">Prix TVA incluse. Plats piquants signalés, plus ou moins épicés sur demande.</p>
+        <ul class="index" aria-label="Les rubriques de la carte">
+          {cats.map((c) => <li><a href={`#${slug(c.categorie)}`}>{c.categorie}</a></li>)}
+          <li><a href="#boissons">Boissons</a></li>
+        </ul>
+      </div>
+      <Photo src={id === 'namur' ? '/photos/soupe-bol-noir.webp' : '/photos/plat-curry-basilic.webp'} hero caption={false} />
+    </div>
+  </section>
+
+  <section class="section band" aria-label="La carte">
+    <div class="container">
+      {cats.map((c) => (
+        <div class="cat" id={slug(c.categorie)}>
+          <h2>{c.categorie}</h2>
+          <ul class="rows">{c.plats.map((p) => <Dish p={p} lieu={k} />)}</ul>
+        </div>
+      ))}
+      <div class="cat" id="boissons">
+        <h2>Boissons</h2>
+        <ul class="rows">
+          {bois.map((b) => (
+            <li class="dish"><span class="num"></span><div><h3>{b.nom}</h3>{b.detail && <p>{nb(b.detail)}</p>}</div><span class="price"><span>{nb(b[k]!)}</span></span></li>
+          ))}
+        </ul>
+      </div>
+      <p class="note" style="margin-top: var(--space-xl)">Allergènes : demandez sur place. {e.commande.url ? 'Commande en ligne ou par téléphone.' : 'Commande par téléphone ou sur place.'}</p>
+      <div class="actions" style="margin-top: var(--space-lg)">
+        {e.commande.url && <a class="btn btn--primary" href={e.commande.url} rel="noopener">Commander en ligne</a>}
+        <a class={`btn${e.commande.url ? '' : ' btn--primary'}`} href={telHref(e)}>Appeler le {telAffiche(e)}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-horaires">
+    <div class="container">
+      <div class="head"><h2 id="t-horaires">Horaires et adresse</h2><p>Préparation en général dans la demi-heure.</p></div>
+      <div style="max-width: 640px"><Schedule e={e} carte={false} /></div>
+    </div>
+  </section>
+</Base>
