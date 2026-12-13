@@ -17,7 +17,7 @@
 - Mesures (script maison, serveur port 4437 arrêté) : 0 erreur console ni requête échouée ; repos 1 643 px changés en 1,5 s à 1440×900 ; réduit : captures identiques, heure posée ; rideau « 02 La carte » vérifié.
 - Build OK : `scripts/q.sh aw2-build pnpm build:site sites/gecko-thai-awwwards`.
 
-## Reste (phase 3)
+## Reste (phase 3, historique)
 - Shoot complet par l'agent captures, puis QA : report.json (`idleMotion`, `hover.noHoverChange`, `reduced.*`, cibles, axe, contraste du texte orange sur le volet noir et de `.hero__horloge`), LCP mobile, `RAPPORT.md`, points 35 à 63 de la checklist.
 - Vérifier à l'œil l'intro (roulement des chiffres), la transition sur chaque page et la 404 (`/gecko-thai/awwwards/404.html`).
 - Options non faites : aperçu image au curseur sur la carte ; « ouvert / fermé » par adresse (`creneauxMin` de `site.ts`).
@@ -30,3 +30,8 @@
 - Plats principaux : pas de description ni de prix par plat dans les données, donc liste de numéros avec tableau de prix commun (Grez-Doiceau ; Namur cornet / boîte-assiette).
 - Données douteuses laissées telles quelles, à signaler dans RAPPORT.md : 14 Guay Tiew Nam (Namur 12,50 € « avec supplément », Grez-Doiceau 10,00 € à 12,50 € selon garniture) ; 36 Kiew Krob (description Grez-Doiceau mentionne aussi 14,50 € alors que le prix est 11,50 €) ; 39 Pla Muk Tod et 42 Mu Dat Diow (descriptions avec prix résiduels, prix retenu 14,50 €) ; boissons seulement pour Grez-Doiceau ; plats absents de la carte Namur affichés « Non listé à la carte de Namur » (déduit des données).
 - Photos : 05 (scampis en bol carré) et 07, 10, 13 non utilisées en phase 1 ; 13 (traiteur, qualité 2) écartée. Portraits sépia utilisés avec la légende « d'après le site officiel ».
+
+## Phase 3 (13/12/2026) : QA faite
+- Corrigé et vérifié par capture ou mesure ciblée : hiddenText, noHoverChange (logo, téléphones), cibles tactiles, sauts de titres, CLS mobile 0,057 vers 0 (grille mobile du bloc retrait), repli de polices, 404 réelle propre. Build final OK, audit 0 FAIL / 13 WARN (justifiés dans RAPPORT.md).
+- Reste : aucun critique jury indépendant (pas d'outil Agent), 28 `contrastNeedsReview` accueil non relus, og.png non recomposée (hero de phase 1 conservé).
+- Pièges : serveur de QA arrêté (PID noté dans le scratchpad) ; `.qa-root/` et `.shots/` non commités.
