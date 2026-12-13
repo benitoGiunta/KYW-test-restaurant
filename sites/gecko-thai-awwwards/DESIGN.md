@@ -98,3 +98,32 @@ Carte : liste index par catégorie, titre sticky à gauche (photo en marge), lig
 16. [x] Une famille de section au plus une fois par page : poster, statement, paire asymétrique, données, pied (accueil).
 17. [x] Hero en 3 s : H1 + heure + CTA visibles à 1440x900, 1280x720, 1024x768 (mesure finale : CTA `bottom` 829 (1440x900), 704 (1280x720), 709 (1024x768), 826 (390x844) ; `left` de h1 33, 30, 26 px, supérieur au gutter).
 18. [x] Mobile 390 recomposé : `@media (max-width: 52rem)` dans `site.css` (type re-réglé, strip de plats en `overflow-x` + `scroll-snap`, pas de défilement horizontal : `scrollWidth` 390).
+
+### Phase 2 (construction-2, 13/12/2026) : mouvement et interactions
+
+Décisions : pas de loader ni de GL (Concept Card) ; pas de menu plein écran : trois liens (Carte, Histoire, Commander) tiennent dans l'en-tête de 320 à 1440 px (mesure `scrollWidth` 320, 360, 390 = largeur), un overlay ajouterait un geste à un take-away qui doit donner l'action en 3 s. Titres de page sans `data-split`/`data-intro` masqués (leçon LCP) : leurs lignes basculent en `rotationX` (texte peint dès le premier rendu). Photo du hero sans `clip` : elle se pose par `scale` 1,12 vers 1.
+
+19. [~] Menu mobile : sans objet, décision écrite ci-dessus (trois liens visibles, cibles ≥ 44 px pour « Commander »).
+20. [x] Engine verbatim (`src/engine/*`), adaptateur `src/engine/astro.ts`, `transition:persist="curtain"` sur `#curtain` et `transition:animate="none"` sur `<html>` (`src/layouts/Base.astro`) ; pas de `#gl` ni `#cursor` (non utilisés).
+21. [x] Une horloge : `grep -rn "addEventListener('scroll'\|requestAnimationFrame" src/motion` = 0 ; secondes, repos et pointeur sur `gsap.ticker` (`src/motion/retrait.ts`, `startRetrait`, `startIdle`).
+22. [x] Code de page dans `onPage()` avec nettoyage (`retrait.ts`, retour `cleans` : IntersectionObserver, ScrollTrigger, SplitText, ticker).
+23. [x] Aucune CSS `transform` sur élément GSAP : volets (`.palette__c > span`, yPercent), `.palette` (rotationX/Y par `quickSetter`), `.bascule-l`, `.curtain__panel` (scaleY), `.hero__media img` (scale GSAP ; le zoom de survol CSS est sur `.plat-carte__img img`, jamais animé par GSAP).
+24. [x] Module pilote `src/motion/retrait.ts` : variable = heure réelle (maintenant + `data-prep`), distribuée au hero, à l'horloge « il est », à l'étape 3 de `/reservation/`, au « 30 min » du pied, à la 404 et au rideau ; `startIdle()` (pointeur, vitesse de défilement au toucher) ; appelé une fois depuis `src/motion/setup.ts`.
+25. [x] Loader décidé : aucun (Concept Card), pas de `role="status"`.
+26. [x] Transition du concept : volet noir qui tombe (scaleY 0,7 s) portant le numéro de la page d'arrivée (« 02 La carte »), puis se replie vers le bas (0,75 s) ; ≤ 1 s par sens. Preuve : capture `.shots/aw2-rideau.png`, rideau visible avec « 02 / La carte », puis `/carte/` chargée, rideau caché.
+27. [x] Intro : l'heure de retrait roule de quelques crans par chiffre et s'arrête sur l'heure réelle (~1,3 s), titres qui basculent, photo qui se pose ; premier frame = titre, photo, heure, CTA déjà peints.
+28. [x] Épinglages : aucun (sans objet) ; titres de catégorie de la carte en `position: sticky` CSS.
+29. [x] Repli statique : mouvement réduit = palettes posées sans animation, secondes masquées (`html:not(.motion) .retrait__sec`), deux-points fixes ; sans JS = « 30 min » et `.js-seul` masqués. Mesure : deux captures à 1,5 s d'intervalle identiques en réduit.
+30. [x] Copies décoratives `aria-hidden` : `.palette` (texte lu dans `.sr-only`), seconde copie de `.roll`, `.hero__horloge`.
+31. [x] Une famille d'easing (`ease.out` volets et titres, `ease.inOut` rideau, `ease.soft`/`--e-soft` survols), stagger 50 à 85 ms.
+32. [x] Rôles : CTA = aplat qui monte + libellé qui bascule ; navigation = trait qui se trace ; liens texte = trait qui s'épaissit ; plats = photo 1,04 et numéro qui bascule. Verbe « basculer ».
+33. [x] Survols sous `@media (hover: hover)`, mêmes états sur `:focus-visible`, `:active` (`scale: 0.97`), transitions coupées mais états visibles en réduit (`site.css`, bloc PHASE 2).
+34. [x] Liens texte soulignés au repos (`.lien`, 2 px).
+36. [~] Repos : deux-points qui clignotent à la seconde, secondes qui basculent sur la photo, tableau qui penche avec le pointeur ; diff mesurée 1 643 px changés en 1,5 s à 1440×900 (seuil 648). `idleMotion` à confirmer par report.json en phase 3.
+37. [x] Curseur natif, aucun follower ; rien ne dépend du survol au toucher.
+38. [x] Pas de blur, pas de `box-shadow`, pas de `will-change`.
+39. [~] Réduit : pas de Lenis (classe `motion` absente), pas de GL, pas de scrub, pas de loader ; captures identiques à 1,5 s ; à confirmer par report.json.
+40. [x] GL : sans objet, décision écrite (Concept Card).
+44. [~] Skip link « Aller au contenu » premier élément du `body` ; anneau de focus 3 px dans l'accent (encre sur orange, orange sur wok).
+47. [~] Hero : CTA dans la flottaison à 1440×900 (829), 1280×720 (704), 1024×768 (709), 390×844 (781), 360×780 (745) ; à prouver par report.json en phase 3.
+Finitions : `::selection` encre/orange (orange/encre sur wok), `public/favicon.svg` + `favicon-32.png` + `apple-touch-icon.png` (180 px, générés par sharp depuis le SVG).

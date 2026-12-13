@@ -196,3 +196,101 @@ body { background: var(--c-bg); color: var(--c-fg); font-family: var(--f-body); 
 .retrait__heure { font-size: clamp(4.5rem, 1rem + 11vw, min(12rem, 22vh)); }
 .hero__media { max-height: none; }
 @media (max-width: 52rem) { .hero { min-height: 0; } .hero__titre { font-size: clamp(3rem, 14vw, 4.5rem); } .retrait__heure { font-size: clamp(5rem, 26vw, 8rem); } }
+
+/* ===== PHASE 2 : mouvement, palette, survols, finitions ===== */
+/* Une courbe pour les survols (ease.soft de l'engine, power3.out) */
+:root { --e-soft: cubic-bezier(0.215, 0.61, 0.355, 1); --e-out: cubic-bezier(0.16, 1, 0.3, 1); }
+html:not(.js) .js-seul { display: none; }
+
+/* Palette à volets : chaque chiffre est un volet masqué ; GSAP anime yPercent des volets, jamais une transform CSS */
+.palette { display: inline-flex; align-items: baseline; }
+.palette__c { display: inline-grid; justify-items: center; min-width: 1ch; overflow-x: visible; overflow-y: clip; padding-block: 0.08em; margin-block: -0.08em; }
+.palette__c > span { grid-area: 1 / 1; }
+.palette__sep { display: inline-block; }
+.retrait__heure { perspective: 40rem; }
+.retrait__heure .palette { transform-origin: 50% 70%; }
+.retrait__label { display: grid; gap: 0.5rem; font-size: var(--t-s); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1.2; }
+.retrait__label > p:last-child { max-width: 14ch; }
+.retrait__maintenant { display: flex; align-items: baseline; gap: 0.45em; white-space: nowrap; }
+.retrait__maintenant .num { font-size: var(--t-l); line-height: 0.85; letter-spacing: 0; }
+.retrait__sec { display: inline-flex; align-items: baseline; }
+html:not(.motion) .retrait__sec { display: none; }
+.etape__heure { margin-top: 0.6rem; font-weight: 600; }
+.etape__heure .num { font-size: var(--t-m); }
+
+/* Titres de page : lignes qui basculent (perspective sur le titre, la ligne est animée par GSAP) */
+[data-bascule] { perspective: 70rem; }
+.bascule-l { padding-top: 0.16em; margin-top: -0.16em; }
+
+/* Rideau : volet noir qui tombe, numéro de la page d'arrivée */
+.curtain__panel { display: grid; place-items: center; }
+.curtain__num { display: grid; justify-items: center; gap: 0.6rem; color: var(--jour-bg, #ef5c0f); text-align: center; }
+.curtain__n { display: block; font-family: var(--f-display); font-size: clamp(8rem, 1rem + 26vw, 22rem); line-height: 0.8; }
+.curtain__t { display: block; font-weight: 600; font-size: var(--t-s); text-transform: uppercase; letter-spacing: 0.14em; }
+
+/* Survols, rôle 1 : CTA = aplat qui monte du bas + libellé qui bascule */
+.roll { display: inline-grid; overflow-x: visible; overflow-y: clip; vertical-align: top; padding-block: 0.1em; margin-block: -0.1em; }
+.roll > span { grid-area: 1 / 1; transition: translate 0.45s var(--e-soft); }
+.roll > span + span { translate: 0 115%; }
+.btn { background-image: linear-gradient(var(--flood, currentColor) 0 0); background-size: 100% 0%; background-position: 50% 100%; background-repeat: no-repeat; transition: background-size 0.45s var(--e-soft), color 0.3s var(--e-soft), scale 0.2s var(--e-soft); }
+.btn--plein { --flood: var(--c-bg); }
+.btn--ligne { --flood: var(--c-fg); }
+.btn:active { scale: 0.97; }
+@media (hover: hover) {
+  .btn:hover { background-size: 100% 100%; }
+  .btn--plein:hover { color: var(--c-fg); }
+  .btn--ligne:hover { color: var(--c-bg); }
+  .btn:hover .roll > span:first-child, .plat-carte:hover .roll > span:first-child { translate: 0 -115%; }
+  .btn:hover .roll > span + span, .plat-carte:hover .roll > span + span { translate: 0 0; }
+}
+.btn:focus-visible { background-size: 100% 100%; }
+.btn--plein:focus-visible { color: var(--c-fg); }
+.btn--ligne:focus-visible { color: var(--c-bg); }
+.btn:focus-visible .roll > span:first-child { translate: 0 -115%; }
+.btn:focus-visible .roll > span + span { translate: 0 0; }
+
+/* Rôle 2 : navigation = soulignement qui se trace ; page courante tracée */
+.nav-lien { padding-block: 0.6em; background: linear-gradient(currentColor 0 0) left calc(100% - 0.35em) / 0% 2px no-repeat; transition: background-size 0.45s var(--e-soft); }
+.nav-lien[aria-current='page'] { text-decoration: none; background-size: 100% 2px; }
+@media (hover: hover) { .nav-lien:hover { background-size: 100% 2px; } }
+.nav-lien:focus-visible { background-size: 100% 2px; }
+.site-header__logo { display: inline-block; padding-block: 0.3rem; transition: letter-spacing 0.45s var(--e-soft); }
+
+/* Rôle 3 : liens texte soulignés au repos, le trait s'épaissit */
+.lien { text-decoration-skip-ink: none; transition: text-decoration-thickness 0.3s var(--e-soft), text-underline-offset 0.3s var(--e-soft); }
+@media (hover: hover) { .lien:hover { text-decoration-thickness: 0.3em; text-underline-offset: 0.1em; } }
+.lien:focus-visible { text-decoration-thickness: 0.3em; text-underline-offset: 0.1em; }
+.kyw-footer__link:hover, .kyw-footer__link:focus-visible { text-decoration: underline; }
+
+/* Plats : la photo s'approche, le numéro bascule */
+.plat-carte__img img { transition: scale 0.8s var(--e-out); }
+@media (hover: hover) { .plat-carte:hover .plat-carte__img img { scale: 1.04; } }
+
+/* Finitions */
+::selection { background: #17110c; color: #ef5c0f; }
+.tone-wok ::selection, .tone-wok::selection { background: #ef5c0f; color: #17110c; }
+:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; border-radius: 0; }
+.tone-jour :focus-visible { outline-color: #17110c; }
+
+/* Mouvement réduit : rien ne glisse, les états restent visibles */
+@media (prefers-reduced-motion: reduce) {
+  .roll > span, .btn, .nav-lien, .lien, .plat-carte__img img { transition: none; }
+}
+.palette__sep { transition: opacity 0.25s var(--e-soft); }
+.is-tic .palette__sep { opacity: 0.2; }
+@media (max-width: 52rem) { .retrait__maintenant .num { font-size: var(--t-m); } .retrait__label { gap: 0.25rem; } }
+.retrait__label { flex: none; }
+@media (max-width: 52rem) { .hero__media { aspect-ratio: 16 / 10; } }
+@media (max-width: 24rem) {
+  .site-header { padding-inline: 0.75rem; }
+  .site-header nav { gap: 0.55rem; letter-spacing: 0.03em; }
+  .site-header__logo { font-size: 1.35rem; }
+  .site-header .btn { padding-inline: 0.7em; }
+}
+.retrait__label { max-width: none; }
+.retrait__maintenant .num { font-size: var(--t-m); } .retrait__label { max-width: 16ch; }
+/* Horloge « il est » posée sur la photo du hero : les secondes basculent (repos), aria-hidden */
+.retrait__label { display: block; max-width: 14ch; flex: initial; gap: 0; }
+.hero__horloge { position: absolute; left: 0; top: 0; display: flex; align-items: baseline; gap: 0.5em; padding: 0.5rem 0.8rem 0.4rem; background: var(--wok-bg); color: #ef5c0f; font-size: var(--t-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; white-space: nowrap; }
+.hero__horloge .num { font-size: var(--t-l); line-height: 0.85; letter-spacing: 0; }
+@media (max-width: 52rem) { .hero__horloge .num { font-size: var(--t-m); } }
