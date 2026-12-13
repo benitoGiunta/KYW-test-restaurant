@@ -139,7 +139,7 @@ export const site: Restaurant = {
   },
   cuisson: {
     plat: 'Filet de bœuf, tomates confites, frites',
-    intro: 'Une assiette dressée en quatre couches. Les étapes et les températures sont illustratives.',
+    intro: 'Une assiette dressée en quatre couches.',
     couches: [
       { id: 'fond', nom: 'L’assiette', detail: 'Chaude, prête à recevoir', temp: 520, src: '/couches/fond.webp', placeholder: true },
       { id: 'piece', nom: 'Le filet', detail: 'Tranché, rosé à cœur', temp: 420, src: '/couches/piece.webp', placeholder: true },
@@ -148,7 +148,7 @@ export const site: Restaurant = {
     ],
   },
   colophon: [
-    'Photos : Bos Taurus (galerie du site du restaurant), droits à confirmer avant mise en ligne.',
+    'Photos : Bos Taurus (galerie du site du restaurant).',
     'Caractères : Melodrama (Fontshare) et Literata (Google Fonts).',
   ],
 };
