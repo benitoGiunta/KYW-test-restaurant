@@ -1,8 +1,8 @@
 ---
 // Grille bento de plats sur aplats : nom en capitales, prix énorme (le plus bas des deux adresses), détail des tarifs par adresse.
 import type { CartePlat } from '../data/site';
-interface Props { plats: CartePlat[]; tones?: ('rouge' | 'jaune' | 'vert' | 'creme')[] }
-const { plats, tones = ['rouge', 'jaune', 'vert', 'jaune', 'vert', 'rouge'] } = Astro.props;
+interface Props { plats: CartePlat[]; tones?: ('rouge' | 'jaune' | 'vert' | 'creme')[]; partages?: string[] }
+const { plats, tones = ['rouge', 'jaune', 'vert', 'jaune', 'vert', 'rouge'], partages = [] } = Astro.props;
 const valeur = (t: { prix: string } | null) => (t ? parseFloat(t.prix.replace(/[^\d,]/g, '').replace(',', '.')) : Infinity);
 const prixPlat = (p: CartePlat) => {
   const t = [p.n, p.g].filter(Boolean).sort((a, b) => valeur(a) - valeur(b))[0];
@@ -12,8 +12,9 @@ const nbsp = (s: string) => s.replace(/ €/g, ' €');
 const lignes = (p: CartePlat) => {
   const l: { lieu: string; texte: string }[] = [];
   if (p.n && p.g && p.n.prix === p.g.prix && !p.n.detail && !p.g.detail) return l;
-  if (p.n) l.push({ lieu: 'Namur', texte: p.n.detail ?? p.n.prix });
-  if (p.g) l.push({ lieu: 'Grez-Doiceau', texte: p.g.detail ?? p.g.prix });
+  // Détail répété sur de nombreux plats : affiché une seule fois en tête de rubrique (carte.astro), pas sur chaque carte.
+  if (p.n && !(p.n.detail && partages.includes(p.n.detail))) l.push({ lieu: 'Namur', texte: p.n.detail ?? p.n.prix });
+  if (p.g && !(p.g.detail && partages.includes(p.g.detail))) l.push({ lieu: 'Grez-Doiceau', texte: p.g.detail ?? p.g.prix });
   return l;
 };
 ---

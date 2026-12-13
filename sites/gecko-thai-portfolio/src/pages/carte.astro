@@ -4,6 +4,10 @@ import Affiche from '../components/Affiche.astro';
 import Bento from '../components/Bento.astro';
 import { site, carteCategories, boissons } from '../data/site';
 import { u } from '../lib/url';
+const tousPlats = carteCategories.flatMap((c) => c.plats);
+const compte = new Map<string, { lieu: string; n: number }>();
+for (const p of tousPlats) for (const [lieu, t] of [['Namur', p.n], ['Grez-Doiceau', p.g]] as const) if (t?.detail) { const k = lieu + '|' + t.detail; compte.set(k, { lieu, n: (compte.get(k)?.n ?? 0) + 1 }); }
+const partages = [...compte.entries()].filter(([, v]) => v.n > 3).map(([k, v]) => ({ lieu: v.lieu, texte: k.split('|').slice(1).join('|'), n: v.n }));
 const tons: ('rouge' | 'jaune' | 'vert')[][] = [['rouge', 'jaune', 'vert'], ['vert', 'rouge', 'jaune'], ['jaune', 'vert', 'rouge']];
 ---
 <Base title="La carte" description="La carte de Gecko Thai Kitchen : soupes, salades, entrées, currys et sautés thaïlandais, desserts et boissons, avec les prix de Namur et de Grez-Doiceau." fin="rouge">
@@ -18,10 +22,17 @@ const tons: ('rouge' | 'jaune' | 'vert')[][] = [['rouge', 'jaune', 'vert'], ['ve
   <Affiche tone="creme" prev="jaune" label="plats-titre">
     <div class="wrap stack" style="--u: calc(var(--gutter) * 2)">
       <h2 id="plats-titre" class="sr-only">Les plats</h2>
+      <div class="tarifs-communs">
+        <h3 class="ui">Prix selon l’accompagnement</h3>
+        <p>Pour les plats « dès … € » ci-dessous, le prix final dépend de l’accompagnement choisi.</p>
+        <ul role="list">
+          {partages.map((t) => <li><strong>{t.lieu}</strong> {t.texte.replace(/ €/g, ' €')}</li>)}
+        </ul>
+      </div>
       {carteCategories.map((c, i) => (
         <div>
           <h3 class="display display--xl affiche__chapeau" data-split="words">{c.categorie}</h3>
-          <Bento plats={c.plats} tones={tons[i % tons.length]} />
+          <Bento plats={c.plats} tones={tons[i % tons.length]} partages={partages.map((t) => t.texte)} />
         </div>
       ))}
     </div>
@@ -34,7 +45,7 @@ const tons: ('rouge' | 'jaune' | 'vert')[][] = [['rouge', 'jaune', 'vert'], ['ve
         <thead><tr><th scope="col">Boisson</th><th scope="col">Namur</th><th scope="col">Grez-Doiceau</th></tr></thead>
         <tbody>
           {boissons.map((b) => (
-            <tr><th scope="row">{b.nom}{b.detail && <small>{b.detail}</small>}</th><td>{b.n ?? '–'}</td><td>{b.g ?? '–'}</td></tr>
+            <tr><th scope="row">{b.nom}{b.detail && <small>{b.detail}</small>}</th><td>{b.n ?? 'non proposé'}</td><td>{b.g ?? 'non proposé'}</td></tr>
           ))}
         </tbody>
       </table>
