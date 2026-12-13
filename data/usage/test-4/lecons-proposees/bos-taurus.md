@@ -1,0 +1,1 @@
+- 2026-12-13 : site Zenchef (bostaurus.be) : cartes en PDF userdocs.zenchef.com (pdftotext -layout lisible), photos ugc.zenchef.com en `.clandscape_hd.jpg` 1400 px dans /photos/ ; q.sh exigé aussi pour curl et planche.py ; adresse restaurants.json = siège BCE (Yvoir), le site donne Namur.
