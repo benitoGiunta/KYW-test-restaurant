@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import Bento from '../components/Bento.astro';
+import { site, carteCategories, boissons } from '../data/site';
+import { u } from '../lib/url';
+const tons: ('rouge' | 'jaune' | 'vert')[][] = [['rouge', 'jaune', 'vert'], ['vert', 'rouge', 'jaune'], ['jaune', 'vert', 'rouge']];
+---
+<Base title="La carte" description="La carte de Gecko Thai Kitchen : soupes, salades, entrées, currys et sautés thaïlandais, desserts et boissons, avec les prix de Namur et de Grez-Doiceau." fin="rouge">
+  <Affiche tone="jaune" plein label="titre">
+    <div class="wrap">
+      <h1 id="titre" class="display display--mega affiche__titre" data-split="chars" data-intro>La carte</h1>
+      <p class="lead">Cuisinée à la commande, sans précuit ni réchauffé. Chaque plat peut être préparé plus (ou moins) épicé sur demande. Prix TVA incluse ; Namur et Grez-Doiceau n’ont pas tout à fait les mêmes tarifs, ils sont détaillés sur chaque carte.</p>
+      <p class="lead" style="margin-top: var(--u)">Allergènes : pictogrammes sur la carte papier, demandez sur place.</p>
+    </div>
+  </Affiche>
+
+  <Affiche tone="creme" prev="jaune" label="plats-titre">
+    <div class="wrap stack" style="--u: calc(var(--gutter) * 2)">
+      <h2 id="plats-titre" class="sr-only">Les plats</h2>
+      {carteCategories.map((c, i) => (
+        <div>
+          <h3 class="display display--xl affiche__chapeau" data-split="words">{c.categorie}</h3>
+          <Bento plats={c.plats} tones={tons[i % tons.length]} />
+        </div>
+      ))}
+    </div>
+  </Affiche>
+
+  <Affiche tone="vert" prev="creme" label="boissons-titre">
+    <div class="wrap">
+      <h2 id="boissons-titre" class="display display--mega affiche__titre" data-split="chars">Boissons</h2>
+      <table class="boissons">
+        <thead><tr><th scope="col">Boisson</th><th scope="col">Namur</th><th scope="col">Grez-Doiceau</th></tr></thead>
+        <tbody>
+          {boissons.map((b) => (
+            <tr><th scope="row">{b.nom}{b.detail && <small>{b.detail}</small>}</th><td>{b.n ?? '–'}</td><td>{b.g ?? '–'}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Affiche>
+
+  <Affiche tone="rouge" prev="vert" label="cta-titre">
+    <div class="wrap">
+      <h2 id="cta-titre" class="display display--mega affiche__titre" data-split="chars">On commande ?</h2>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/commander/')}>Commander</a>
+        <a class="btn" href={u('/a-emporter/')}>À emporter</a>
+      </div>
+    </div>
+  </Affiche>
+</Base>

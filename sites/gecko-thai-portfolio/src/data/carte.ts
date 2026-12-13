@@ -1,0 +1,78 @@
+// Généré depuis data/restaurants/gecko-thai/donnees.json et site-actuel/pages/cat (descriptions des plats principaux).
+// n = Namur, g = Grez-Doiceau. Prix TVA incluse. `null` : non relevé pour cet établissement.
+import type { Categorie } from './types';
+
+export const carteCategories: Categorie[] = [
+  { categorie: "Soupes", plats: [
+    { num: 11, nom: "Tom Yam", description: "Soupe épicée parfumée à la citronnelle.", piquant: true, n: {"prix": "dès 9,50 €", "detail": "végétarien 9,50 €, poulet 10 €, boeuf 10,50 €, canard/scampis 12 €"}, g: {"prix": "dès 10 €", "detail": "végétarien 10 €, poulet 11,50 €, boeuf 12 €, scampis 12,50 €"} },
+    { num: 12, nom: "Tom Ka", description: "Soupe au lait de coco parfumée à la citronnelle.", piquant: false, n: {"prix": "dès 9,50 €", "detail": "végétarien 9,50 €, poulet 10 €, boeuf 10,50 €, canard/scampis 12 €"}, g: {"prix": "dès 10 €", "detail": "végétarien 10 €, poulet 11,50 €, boeuf 12 €, scampis 12,50 €"} },
+    { num: 13, nom: "Tom Woonsen", description: "Soupes aux légumes avec des vermicelles de soja.", piquant: false, n: {"prix": "dès 9,50 €", "detail": "végétarien 9,50 €, poulet 10 €, boeuf 10,50 €, canard/scampis 12 €"}, g: {"prix": "dès 10 €", "detail": "végétarien 10 €, poulet 11,50 €, boeuf 12 €, scampis 12,50 €"} },
+    { num: 14, nom: "Guay Tiew Nam", description: "Bouillon de nouilles de riz avec des boulettes (Boat Noodles)", piquant: false, n: {"prix": "12,50 €", "detail": null}, g: {"prix": "10 €", "detail": null} },
+    { num: 15, nom: "Kiew Nam", description: "Potage de raviolis farcis aux scampis.", piquant: false, n: {"prix": "13,50 €", "detail": null}, g: {"prix": "13,50 €", "detail": null} },
+  ] },
+  { categorie: "Salades", plats: [
+    { num: 21, nom: "Yam Woonsen", description: "Salade de vermicelles de soja avec du poulet et des scampis.", piquant: true, n: {"prix": "15,50 €", "detail": null}, g: {"prix": "15,50 €", "detail": null} },
+    { num: 22, nom: "Yam", description: "Salade de légumes, de feuilles de menthe et fines herbes avec son accompagnement au choix.", piquant: true, n: null, g: {"prix": "15,50 €", "detail": null} },
+    { num: 23, nom: "Laab", description: "Salade de poulet ou canard parfumée aux fines herbes, oignons et citron.", piquant: true, n: null, g: {"prix": "15,50 €", "detail": null} },
+    { num: 24, nom: "Som Tam", description: "Salade épicée de papaye verte avec cacahuètes et crevettes séchées.", piquant: true, n: null, g: {"prix": "15,50 €", "detail": null} },
+    { num: 220, nom: "Yam Pak", description: "Salade de légumes, de feuilles de menthe et fines herbes, piment.", piquant: false, n: {"prix": "15,50 €", "detail": null}, g: null },
+    { num: 222, nom: "Yam Neua", description: "Salade de légumes, de feuilles de menthe et fines herbes, piment, avec du boeuf grillé.", piquant: false, n: {"prix": "15,50 €", "detail": null}, g: null },
+    { num: 224, nom: "Yam Kung", description: "Salade de légumes, de feuilles de menthe et fines herbes, piment, avec des scampis.", piquant: false, n: {"prix": "15,50 €", "detail": null}, g: null },
+    { num: 225, nom: "Yam Plameuk", description: "Salade de légumes, de feuilles de menthe et fines herbes, piment, avec du calamar grillé.", piquant: false, n: {"prix": "15,50 €", "detail": null}, g: null },
+  ] },
+  { categorie: "Entrées", plats: [
+    { num: 31, nom: "Popia Tod", description: "Rouleaux de printemps frits (4 pièces)", piquant: false, n: {"prix": "11,50 €", "detail": null}, g: {"prix": "11,50 €", "detail": null} },
+    { num: 32, nom: "Popia Kung", description: "Croquettes de scampis (4 pièces)", piquant: false, n: {"prix": "11,50 €", "detail": null}, g: {"prix": "11,50 €", "detail": null} },
+    { num: 33, nom: "Kai Saté", description: "Brochettes de poulet sauce cacahuète (4 pièces)", piquant: false, n: {"prix": "11,50 €", "detail": null}, g: {"prix": "11,50 €", "detail": null} },
+    { num: 34, nom: "Samosa", description: "Triangles de poulet aux petits légumes (4 pièces)", piquant: false, n: {"prix": "11,50 €", "detail": null}, g: {"prix": "11,50 €", "detail": null} },
+    { num: 35, nom: "Kanom Jiip", description: "Raviolis à la vapeur au porc, avec sauce soja caramélisée (5 pièces)", piquant: false, n: {"prix": "11,50 €", "detail": null}, g: {"prix": "11,50 €", "detail": null} },
+    { num: 36, nom: "Kiew Krob", description: "Raviolis frits farcis avec des scampis (wonton) (5 pièces)", piquant: false, n: {"prix": "11,50 €", "detail": null}, g: {"prix": "11,50 €", "detail": null} },
+    { num: 37, nom: "Luk Chin Tod", description: "Boulettes de poulet avec leur sauce nam jim (12 pièces)", piquant: false, n: {"prix": "11,50 €", "detail": null}, g: null },
+    { num: 38, nom: "Dim Sum", description: "Assortiment de trios de dim sum cuits à la vapeur avec poulet, porc, scampis (9 pièces au total)", piquant: false, n: null, g: {"prix": "14,50 €", "detail": null} },
+    { num: 39, nom: "Pla Muk Tod", description: "Calamar frit (8 pièces)", piquant: false, n: null, g: {"prix": "14,50 €", "detail": null} },
+    { num: 41, nom: "Gecko's Mix", description: "Assortiment d'entrées : Popia Tod, Popia Kung, Kai Saté, Samosa, Kanom Jiip, Kiew Krob (6 pièces)", piquant: false, n: {"prix": "14,50 €", "detail": null}, g: {"prix": "14,50 €", "detail": null} },
+    { num: 42, nom: "Mu Dat Diow", description: "Saccadés de porc séché, caramélisés et frits (10 pièces)", piquant: false, n: null, g: {"prix": "14,50 €", "detail": null} },
+  ] },
+  { categorie: "Plats principaux", plats: [
+    { num: 51, nom: "Keng Massaman", description: "Curry massaman aux épices.", piquant: false, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 52, nom: "Keng Deng", description: "Curry rouge au lait de coco.", piquant: true, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 53, nom: "Keng Kali", description: "Curry jaune au lait de coco.", piquant: false, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 54, nom: "Keng Kiew Wan", description: "Curry vert au lait de coco.", piquant: true, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 55, nom: "Tom Ka", description: "Lait de coco et citronnelle.", piquant: false, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 56, nom: "Chou Chi", description: "Curry rouge doux et onctueux au lait de coco.", piquant: false, n: null, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 61, nom: "Pad Pak", description: "Légumes sautés à la sauce d’huître.", piquant: false, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 62, nom: "Pad Thai", description: "Nouilles de riz sautées avec des pousses de soja et des cacahuètes.", piquant: false, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 63, nom: "Kao Pad", description: "Riz sauté aux légumes.", piquant: false, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 64, nom: "Pad King", description: "Légumes sautés au gingembre.", piquant: false, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 65, nom: "Pad Med Mamuang", description: "Sauté de légumes, ananas et noix de cajou.", piquant: false, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 66, nom: "Tod Katiem", description: "Sauté à base d’ail, de poivre et de coriandre.", piquant: false, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 67, nom: "Pad Mii", description: "Nouilles de blé sautées aux légumes.", piquant: false, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 68, nom: "Pad Kapow", description: "Sauté au piment et au basilic thaï, servi avec un œuf sur le plat à la thaïlandaise.", piquant: true, n: null, g: null },
+    { num: 69, nom: "Pad Pon Kari", description: "Sauté de légumes au curry indien.", piquant: false, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 70, nom: "Pad Ki Maow", description: "Sauté au piment, ail, poivre vert et basilic thaï.", piquant: true, n: null, g: null },
+    { num: 71, nom: "Pad Piowan", description: "Sauté à la sauce aigre-douce.", piquant: false, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 72, nom: "Pad Si Iew", description: "Nouilles de riz sautées au soja.", piquant: false, n: {"prix": "dès 8,50 €", "detail": "Cornet / boîte : végétarien 8,50 / 14,50 €, poulet 9 / 15,50 €, boeuf 9,50 / 16,50 €, canard 9,50 / 17,50 €, scampis et calamars 10 / 17,50 €"}, g: {"prix": "dès 14,50 €", "detail": "végétarien 14,50 €, poulet/porc 15,50 €, boeuf 16,50 €, scampis 17 €, canard 17,50 €, calamar 18 €, gambas/poisson 18,50 €"} },
+    { num: 79, nom: "Kai Jiow", description: "Omelette à la thaïlandaise, avec du riz. Au choix : nature ou poulet haché.", piquant: false, n: {"prix": "9 €", "detail": null}, g: {"prix": "10 €", "detail": null} },
+  ] },
+  { categorie: "Desserts", plats: [
+    { num: 81, nom: "Rouleaux de banane au chocolat", description: "", piquant: false, n: {"prix": "6,50 €", "detail": null}, g: {"prix": "6,50 €", "detail": null} },
+    { num: 82, nom: "Crêpe à l'indienne (Roti)", description: "Sauce caramélisée ou chocolat.", piquant: false, n: {"prix": "6,50 €", "detail": null}, g: {"prix": "6,50 €", "detail": null} },
+  ] },
+];
+
+export const boissons: { nom: string; detail: string; n: string | null; g: string | null }[] = [
+  { nom: "Soda", detail: "Coca-Cola, Fanta, Sprite ou Ice Tea, 33 cl", n: "3 €", g: "2,50 €" },
+  { nom: "Spa Reine 50cl", detail: "Eau plate", n: "3 €", g: "3 €" },
+  { nom: "Spa Intense 50 cl", detail: "Eau pétillante", n: "3,50 €", g: "3,50 €" },
+  { nom: "Oishi 50 cl", detail: "Thé vert", n: "3,50 €", g: "3,50 €" },
+  { nom: "Jus de litchi 35 cl", detail: "Foco", n: "3,50 €", g: "3,50 €" },
+  { nom: "Jus de coco 35 cl", detail: "Foco", n: "3,50 €", g: "3,50 €" },
+  { nom: "Bière Chang 33 cl", detail: "", n: "5 €", g: "4,50 €" },
+  { nom: "Bière Singha 33 cl", detail: "", n: "5 €", g: "4,50 €" },
+  { nom: "Vin rouge 25 cl", detail: "", n: "6,50 €", g: "6 €" },
+  { nom: "Vin rosé 25 cl", detail: "", n: "6,50 €", g: "6 €" },
+  { nom: "Vin blanc 25 cl", detail: "", n: "6,50 €", g: "6 €" },
+  { nom: "Vin rouge 75 cl", detail: "", n: null, g: "18 €" },
+  { nom: "Vin rosé 75 cl", detail: "", n: null, g: "18 €" },
+  { nom: "Vin blanc 75 cl", detail: "", n: null, g: "18 €" },
+];

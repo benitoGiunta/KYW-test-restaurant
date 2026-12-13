@@ -1,0 +1,157 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import Plat from '../components/Plat.astro';
+import Bento from '../components/Bento.astro';
+import Horaires from '../components/Horaires.astro';
+import Disque from '../components/Disque.astro';
+import { site, adresseLigne, telHref, telAffiche, photoDe, bentoAccueil, carteCategories } from '../data/site';
+import { u, asset } from '../lib/url';
+const marquee = ['Tom Yam', 'Pad Thai', 'Curry vert', 'Gecko’s Mix', 'Pad Kapow', 'Tom Ka', 'Kai Saté', 'Roti'];
+const galerie = site.galerie.map((src, i) => ({ ...photoDe(src), num: String(i + 1).padStart(2, '0'), r: [-4, 3, -2, 4, -3, 2, -4, 3][i % 8] }));
+const [namur, grez] = site.etablissements;
+---
+<Base fin="vert">
+  <!-- 1. HERO AFFICHE (orange) -->
+  <Affiche tone="rouge" class="hero" label="titre">
+    <div class="hero__grille">
+      <div>
+        <h1 id="titre" class="display hero__nom" data-split="chars" data-intro>
+          <span class="display--contour">{site.nomLignes[0]}</span>
+          <span>{site.nomLignes[1]}</span>
+        </h1>
+        <p class="hero__baseline">{site.baseline}</p>
+        <div class="actions hero__actions" data-reveal="up" data-intro data-delay="0.5">
+          <a class="btn btn--primary" href={u('/commander/')}>Commander</a>
+          <a class="btn" href={u('/carte/')}>La carte</a>
+        </div>
+      </div>
+      <div class="hero__plat" data-reveal="up" data-intro data-delay="0.2" data-levite>
+        <Plat title="Une boîte de Pad Thai dessinée en cinq couches" />
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__piste" data-marquee>
+        {marquee.map((m) => <span>{m}</span>)}
+        {marquee.map((m) => <span>{m}</span>)}
+      </div>
+    </div>
+  </Affiche>
+
+  <!-- 2. DÉFINITION (crème) -->
+  <Affiche tone="creme" prev="rouge" label="definition-titre">
+    <div class="wrap">
+      <h2 id="definition-titre" class="sr-only">La maison</h2>
+      <p class="definition" data-split="lines">
+        <span class="definition__mot">{site.definition.mot}</span> <span class="definition__nature">{site.definition.nature}</span>
+      </p>
+      <ol class="definition" data-reveal="up">
+        {site.definition.sens.map((s) => <li>{s}</li>)}
+      </ol>
+    </div>
+  </Affiche>
+
+  <!-- 3. ÇA S'EMPILE (vert, scène épinglée) -->
+  <Affiche tone="vert" prev="creme" class="empile" id="signature" label="empile-titre">
+    <div class="empile__scene" data-empile>
+      <div>
+        <h2 id="empile-titre" class="display display--l affiche__chapeau">Une boîte, cinq couches</h2>
+        <ol class="empile__liste">
+          {site.signature.couches.map((c) => (
+            <li data-empile-item><span class="num">{c.numero}</span><span>{c.nom}</span><small>{c.detail}</small></li>
+          ))}
+        </ol>
+      </div>
+      <div class="empile__pile">
+        <Plat title="Le Pad Thai, assemblé couche par couche" />
+        <p class="empile__prix">
+          <strong data-empile-prix>{site.signature.prix}</strong>
+          <span>{site.signature.prixLabel}</span>
+        </p>
+      </div>
+    </div>
+  </Affiche>
+
+  <!-- 4. CARTE BENTO (crème) -->
+  <Affiche tone="creme" prev="vert" label="carte-titre">
+    <div class="wrap">
+      <h2 id="carte-titre" class="display display--mega affiche__titre" data-split="chars">La carte</h2>
+      <Bento plats={bentoAccueil()} />
+      <div class="section__pied">
+        <p class="lead">Soupes, salades, entrées, currys et sautés, desserts. Prix TVA incluse, à Namur comme à Grez-Doiceau.</p>
+        <a class="btn btn--primary" href={u('/carte/')}>Toute la carte</a>
+      </div>
+    </div>
+  </Affiche>
+
+  <!-- 5. HORAIRES (jaune) -->
+  <Affiche tone="jaune" prev="creme" label="horaires-titre">
+    <div class="wrap stack" style="--u: calc(var(--gutter) * 1.5)">
+      <h2 id="horaires-titre" class="display display--mega affiche__titre" data-split="chars">Horaires</h2>
+      {site.etablissements.map((e) => (
+        <div>
+          <h3 class="display display--l" style="margin-bottom: var(--gutter)">{e.nom}</h3>
+          <Horaires horaires={e.horaires} lieu={e.nom} />
+        </div>
+      ))}
+      <div class="section__pied">
+        <p class="lead">Namur : {namur.horairesResume.toLowerCase()}. Grez-Doiceau : {grez.horairesResume.toLowerCase()}, jours fériés compris.</p>
+        <a class="btn" href={u('/commander/')}>Commander</a>
+      </div>
+    </div>
+  </Affiche>
+
+  <!-- 6. COMMENT ÇA MARCHE (orange) -->
+  <Affiche tone="rouge" prev="jaune" label="marche-titre">
+    <div class="wrap">
+      <h2 id="marche-titre" class="display display--xl affiche__titre" data-split="words">Comment ça marche</h2>
+      <div class="etapes">
+        {site.etablissements.map((e) => (
+          <div>
+            <h3 class="display display--l">{e.nom}</h3>
+            <ol data-cercles>
+              {e.etapes.map((x) => <li><span class="cercle" aria-hidden="true"></span><div><strong>{x.titre}</strong><p>{x.texte}</p></div></li>)}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </div>
+  </Affiche>
+
+  <!-- 7. GALERIE INCLINÉE (crème, bande épinglée) -->
+  <Affiche tone="creme" prev="rouge" class="galerie" label="galerie-titre">
+    <div class="wrap"><h2 id="galerie-titre" class="display display--xl" data-split="words">Dans la boîte</h2></div>
+    <div data-galerie>
+      <div class="galerie__piste" data-galerie-piste>
+        {galerie.map((g) => (
+          <figure class="galerie__carte" style={`--r: ${g.r}deg`}>
+            <img src={asset(g.src)} alt={g.alt} width={g.largeur} height={g.hauteur} loading="lazy" decoding="async" />
+            <figcaption><span class="galerie__num">{g.num}</span><span>{g.alt}</span></figcaption>
+          </figure>
+        ))}
+        <div class="galerie__fin">
+          <Disque href={u('/commander/')} texte="Commander · Commander · Commander · " coeur="→" label="Commander" />
+        </div>
+      </div>
+    </div>
+  </Affiche>
+
+  <!-- 8. VISITE (vert) -->
+  <Affiche tone="vert" prev="creme" label="visite-titre">
+    <div class="wrap">
+      <h2 id="visite-titre" class="ui affiche__chapeau">Venir</h2>
+      <div class="visite">
+        {site.etablissements.map((e) => (
+          <div>
+            <address class="visite__adresse" data-split="lines">{e.nom}<br />{e.adresse.rue} {e.adresse.numero}</address>
+            <ul class="visite__liste" data-reveal="up">
+              <li><a class="link" href={telHref(e)}>{telAffiche(e)}</a></li>
+              <li>{e.adresse.cp} {e.adresse.commune}, {e.adresse.repere}</li>
+              <li><a class="link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresseLigne(e))}`} rel="noopener">Itinéraire</a></li>
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </Affiche>
+</Base>

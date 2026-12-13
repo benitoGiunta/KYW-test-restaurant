@@ -1,0 +1,39 @@
+---
+// Grille bento de plats sur aplats : nom en capitales, prix énorme (le plus bas des deux adresses), détail des tarifs par adresse.
+import type { CartePlat } from '../data/site';
+interface Props { plats: CartePlat[]; tones?: ('rouge' | 'jaune' | 'vert' | 'creme')[] }
+const { plats, tones = ['rouge', 'jaune', 'vert', 'jaune', 'vert', 'rouge'] } = Astro.props;
+const valeur = (t: { prix: string } | null) => (t ? parseFloat(t.prix.replace(/[^\d,]/g, '').replace(',', '.')) : Infinity);
+const prixPlat = (p: CartePlat) => {
+  const t = [p.n, p.g].filter(Boolean).sort((a, b) => valeur(a) - valeur(b))[0];
+  return t ? t.prix : null;
+};
+const nbsp = (s: string) => s.replace(/ €/g, ' €');
+const lignes = (p: CartePlat) => {
+  const l: { lieu: string; texte: string }[] = [];
+  if (p.n && p.g && p.n.prix === p.g.prix && !p.n.detail && !p.g.detail) return l;
+  if (p.n) l.push({ lieu: 'Namur', texte: p.n.detail ?? p.n.prix });
+  if (p.g) l.push({ lieu: 'Grez-Doiceau', texte: p.g.detail ?? p.g.prix });
+  return l;
+};
+---
+<ul class="bento" role="list" data-claque>
+  {plats.map((p, i) => (
+    <li class="bento__carte" data-tone={tones[i % tones.length]}>
+      <div>
+        {p.num && <span class="bento__num">n°&nbsp;{p.num}</span>}
+        <h3>{p.nom}</h3>
+        <p>{p.description}</p>
+        {lignes(p).length > 0 && (
+          <ul class="bento__tarifs" role="list">
+            {lignes(p).map((l) => <li><strong>{l.lieu}</strong> {nbsp(l.texte)}</li>)}
+          </ul>
+        )}
+      </div>
+      <div class="bento__bas">
+        <span class="bento__prix">{prixPlat(p) ? nbsp(prixPlat(p)!) : `n° ${p.num}`}</span>
+        <span class="badges">{p.piquant && <span class="badge">piquant</span>}</span>
+      </div>
+    </li>
+  ))}
+</ul>

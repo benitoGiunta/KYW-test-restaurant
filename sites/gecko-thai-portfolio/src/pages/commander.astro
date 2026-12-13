@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, adresseLigne, telHref, telAffiche, photoDe } from '../data/site';
+import { asset } from '../lib/url';
+const logos = { namur: photoDe('/photos/logo-namur.webp'), 'grez-doiceau': photoDe('/photos/logo-grez.webp') };
+---
+<Base title="Commander" description="Commander chez Gecko Thai Kitchen : en ligne à Grez-Doiceau (date et heure de collecte au choix), par téléphone à Namur et à Grez-Doiceau, ou sur place à Namur." fin="vert">
+  <Affiche tone="rouge" plein label="titre">
+    <div class="wrap">
+      <h1 id="titre" class="display display--mega affiche__titre" data-split="chars" data-intro>Commander</h1>
+      <p class="hero__baseline">Par téléphone aux deux adresses, en ligne à Grez-Doiceau, sur place à Namur. Prêt normalement dans la demi-heure.</p>
+      <div class="actions hero__actions" data-reveal="up" data-intro data-delay="0.5">
+        <a class="btn btn--primary" href={site.etablissements[1].commande.url!} rel="noopener">Commander en ligne (Grez-Doiceau)</a>
+        <a class="btn" href={telHref(site.etablissements[0])}>Namur {telAffiche(site.etablissements[0])}</a>
+        <a class="btn" href={telHref(site.etablissements[1])}>Grez-Doiceau {telAffiche(site.etablissements[1])}</a>
+      </div>
+    </div>
+  </Affiche>
+
+  <Affiche tone="creme" prev="rouge" label="adresses-titre">
+    <div class="wrap">
+      <h2 id="adresses-titre" class="display display--xl affiche__titre" data-split="words">Deux adresses</h2>
+      <div class="adresses" data-claque>
+        {site.etablissements.map((e) => (
+          <article class="adresse">
+            <img src={asset(logos[e.id].src)} alt={logos[e.id].alt} width={logos[e.id].largeur} height={logos[e.id].hauteur} loading="lazy" decoding="async" />
+            <div>
+              <h3>{e.nom}</h3>
+              <p>{adresseLigne(e)}</p>
+              <p>{e.adresse.repere}</p>
+              <p><strong>{e.commande.texte}</strong></p>
+              <p><a class="link" href={telHref(e)}>{telAffiche(e)}</a> · <a class="link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresseLigne(e))}`} rel="noopener">Itinéraire</a></p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </Affiche>
+
+  <Affiche tone="jaune" prev="creme" label="horaires-titre">
+    <div class="wrap stack" style="--u: calc(var(--gutter) * 1.5)">
+      <h2 id="horaires-titre" class="display display--mega affiche__titre" data-split="chars">Horaires</h2>
+      {site.etablissements.map((e) => (
+        <div>
+          <h3 class="display display--l" style="margin-bottom: var(--gutter)">{e.nom}</h3>
+          <Horaires horaires={e.horaires} lieu={e.nom} />
+        </div>
+      ))}
+    </div>
+  </Affiche>
+
+  <Affiche tone="vert" prev="jaune" label="contact-titre">
+    <div class="wrap">
+      <h2 id="contact-titre" class="display display--xl affiche__titre" data-split="words">Une question ?</h2>
+      <p class="lead" style="margin-bottom: var(--gutter)">Allergènes, plat plus ou moins épicé, repas de traiteur : appelez ou écrivez.</p>
+      <div class="actions"><a class="btn btn--primary" href={`mailto:${site.email}`}>{site.email}</a></div>
+    </div>
+  </Affiche>
+</Base>
