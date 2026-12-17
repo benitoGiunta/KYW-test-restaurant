@@ -27,7 +27,7 @@ export function setupMotion() {
   });
 
   onPage(({ intro }) => {
-    const cleanups = [heroIntro(intro), zones(), levee(), marquee(), compte(), gens(), fiches()];
+    const cleanups = [heroIntro(intro), zones(), levee(), marquee(), compte(), gens(), fiches(), filtre()];
     return () => cleanups.forEach((c) => c());
   });
 }
@@ -204,4 +204,28 @@ function fiches() {
     onEnter: (b) => gsap.to(b, { scale: 1, autoAlpha: 1, duration: 0.9, stagger: 0.07, ease: ease.out, overwrite: true, clearProps: 'transform,opacity' }),
   });
   return () => { ts.forEach((t) => t.kill()); gsap.set(items, { clearProps: 'all' }); };
+}
+
+/** Filtre des pizzas : recherche sans accent sur le nom et la description ; l'état est annoncé (role=status). Sans script, le champ reste masqué. */
+function filtre() {
+  const root = document.querySelector<HTMLElement>('[data-filtre]');
+  if (!root) return () => {};
+  const champ = root.querySelector<HTMLInputElement>('[data-filtre-champ]');
+  const etat = root.querySelector<HTMLElement>('[data-filtre-etat]');
+  const vide = document.querySelector<HTMLElement>('[data-filtre-vide]');
+  const fiches = [...document.querySelectorAll<HTMLElement>('[data-fiche]')];
+  if (!champ) return () => {};
+  root.hidden = false;
+  const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const index = fiches.map((f) => norm(f.textContent || ''));
+  const appliquer = () => {
+    const mots = norm(champ.value).split(/\s+/).filter(Boolean);
+    let n = 0;
+    fiches.forEach((f, i) => { const ok = mots.every((m) => index[i].includes(m)); f.hidden = !ok; if (ok) n++; });
+    if (mots.length) gsap.set(fiches, { clearProps: 'all' });
+    if (etat) etat.textContent = mots.length ? `${n} pizza${n > 1 ? 's' : ''} sur ${fiches.length}` : '';
+    if (vide) vide.hidden = n > 0;
+  };
+  champ.addEventListener('input', appliquer);
+  return () => champ.removeEventListener('input', appliquer);
 }
