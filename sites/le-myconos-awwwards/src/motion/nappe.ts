@@ -17,7 +17,7 @@ const bandes = new Set<{ piste: HTMLElement; x: number; w: number }>();
 
 function souffle(t: number) {
   // Deux houles lentes et une rafale, plus le pointeur : reste entre -1 et 1 environ.
-  return Math.sin(t * 0.55) * 0.45 + Math.sin(t * 1.7 + 1.3) * 0.2 + idle.x * 0.7 + gsap.utils.clamp(-0.4, 0.4, scrollState().velocity / 60);
+  return Math.sin(t * 1.1) * 0.5 + Math.sin(t * 2.3 + 1.3) * 0.25 + idle.x * 0.7 + gsap.utils.clamp(-0.4, 0.4, scrollState().velocity / 60);
 }
 
 function tick(_time: number, deltaMs: number) {

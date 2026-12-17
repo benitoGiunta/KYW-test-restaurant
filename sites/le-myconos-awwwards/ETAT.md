@@ -1,4 +1,4 @@
-# ETAT : Le Myconos, awwwards, phase 2 (construction-2) terminée
+# ETAT : Le Myconos, awwwards, phase 3 (construction-3) terminée
 
 ## Fait (phase 1)
 - DESIGN.md (brief, trois concepts, Concept Card, système, checklist 1 à 18), scaffold Astro 5, engine verbatim sans GL, contenu réel (carte 2026, 82 lignes, aucun placeholder), 5 pages, JSON-LD, noindex, KywFooter, OG.
@@ -28,3 +28,7 @@
 ## Pièges
 - `.pli::before` lit `--vent` posé en ligne par le pilote sur chaque élément visible : ne pas déplacer le pli vers un autre élément sans le classer `.pli`.
 - Le dépli finit par `clip-path: none` en ligne ; un `ctx.revert()` à la navigation le nettoie.
+
+## Phase 3 (17/12)
+- Corrections : cibles < 24 px, idleMotion (pli du hero, vent), 404 vérifiée via 404.html (axe 0). Build, audit 0 FAIL, captures ciblées accueil, réservation, 404. RAPPORT.md écrit.
+- Reste : deux critiques jury neufs, cocher checklist 42 à 63 dans DESIGN.md, recapturer /histoire/, accessoire à retirer.
