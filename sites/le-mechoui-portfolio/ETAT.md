@@ -1,4 +1,8 @@
-# ETAT le-mechoui · portfolio · construction-2 (phase 2/3), 17/12/2026
+# ETAT le-mechoui · portfolio · construction-3 (phase 3/3, QA terminée), 17/12/2026
+
+## Phase 3 (QA)
+Contrastes cite et note pied 404 corrigés, théière manifeste mobile déplacée (base.css, fin de fichier), rebuild OK, vérifié par capture. RAPPORT.md écrit. Reste : `pnpm index` par la session mère si besoin, points non vérifiés listés dans RAPPORT.md.
+
 
 ## Fait en phase 1 (inchangé)
 Gabarit guinguette, contenu réel (59 plats, 4 avis Takeaway, notes), pages accueil / carte / histoire / commander / 404, palette terre cuite, objets au trait, cartes-plats `.motif`. Voir DESIGN.md.
