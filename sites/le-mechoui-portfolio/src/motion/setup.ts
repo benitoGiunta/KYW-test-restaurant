@@ -127,6 +127,7 @@ function table() {
   if (!scene || isMobile() || getComputedStyle(scene).display === 'none') return () => {};
   const items = [...scene.querySelectorAll<HTMLElement>('[data-tirage], [data-obj]')];
   const cleanups: (() => void)[] = [];
+  cleanups.push(outilsTable(scene, items));
   if (prefersReducedMotion()) {
     scene.querySelectorAll<HTMLElement>('[data-tirage]').forEach((t) => cleanups.push(saisissable(t, scene)));
     return () => cleanups.forEach((c) => c());
@@ -150,4 +151,36 @@ function avis() {
   const st = gsap.to(vars, { flou: 0, ease: 'none', onUpdate: () => mot?.style.setProperty('--flou', `${vars.flou.toFixed(1)}px`), scrollTrigger: { trigger: root, start: 'top 85%', end: 'center center', scrub: 0.6 } });
   const tw = gsap.from(cartes, { y: 120, rotation: (i) => (i % 2 ? 10 : -10), autoAlpha: 0, duration: 1, ease: ease.out, stagger: 0.1, scrollTrigger: { trigger: root, start: 'top 70%', once: true } });
   return () => { st.kill(); tw.kill(); };
+}
+
+/** La table : statut annoncé (« Dans la main », « Posé ») et bouton « Remettre la table » (rebond, ou saut direct en reduced motion). */
+function outilsTable(scene: HTMLElement, items: HTMLElement[]) {
+  const section = scene.closest<HTMLElement>('[data-table]');
+  const statut = section?.querySelector<HTMLElement>('[data-table-statut]');
+  const reset = section?.querySelector<HTMLButtonElement>('[data-table-reset]');
+  const nom = (el: HTMLElement) => (el.dataset.plat ? `${el.dataset.plat}, ${el.dataset.prix}` : (el.getAttribute('aria-label') || '').split(',')[0]);
+  let t = 0;
+  const dire = (texte: string, tenir = false) => {
+    if (!statut) return;
+    window.clearTimeout(t);
+    statut.textContent = texte;
+    statut.classList.add('is-visible');
+    if (!tenir) t = window.setTimeout(() => statut.classList.remove('is-visible'), 2600);
+  };
+  const ecouteurs: [HTMLElement, string, EventListener][] = [];
+  const poser = (el: HTMLElement, type: string, fn: EventListener) => { el.addEventListener(type, fn); ecouteurs.push([el, type, fn]); };
+  items.forEach((el) => {
+    poser(el, 'pointerdown', () => dire(`Dans la main : ${nom(el)}`, true));
+    poser(el, 'pointerup', () => dire(`Posé : ${nom(el)}`));
+    poser(el, 'keydown', (e) => { if ((e as KeyboardEvent).key.startsWith('Arrow')) dire(`Déplacé : ${nom(el)}`); });
+  });
+  const remettre = () => {
+    if (!reset) return;
+    reset.disabled = true;
+    const fin = () => { items.forEach((el) => { el.style.zIndex = ''; Draggable.get(el)?.update(); }); reset.disabled = false; dire('Table remise en place'); };
+    if (prefersReducedMotion()) { gsap.set(items, { x: 0, y: 0 }); fin(); return; }
+    gsap.to(items, { x: 0, y: 0, duration: 0.9, ease: 'bounce.out', stagger: { each: 0.04, from: 'random' }, onComplete: fin });
+  };
+  reset?.addEventListener('click', remettre);
+  return () => { window.clearTimeout(t); reset?.removeEventListener('click', remettre); ecouteurs.forEach(([el, ty, fn]) => el.removeEventListener(ty, fn)); };
 }
