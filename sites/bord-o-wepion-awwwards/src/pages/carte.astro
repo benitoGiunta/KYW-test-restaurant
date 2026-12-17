@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Rond from '../components/Rond.astro';
+import { u } from '../lib/url';
+import { plats, categories } from '../data/carte';
+import { plateaux, ecaillerPeriode, menuEnfants, site } from '../data/site';
+const prix = (n: number) => `${String(n).replace('.', ',')}\u00a0€`;
+const slug = (c: string) => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+const parCat = categories.map((c) => ({ nom: c, id: slug(c), plats: plats.filter((p) => p.cat === c) }));
+const photoApres: Record<string, 'service' | 'riz' | 'fourchette' | 'salade'> = { 'Entrées': 'service', 'Pâtes fraîches': 'riz', 'Terre': 'fourchette', 'Mer': 'salade' };
+---
+<Base page="carte" title="La carte" description="La carte du Bord’O à Wépion : apéro, entrées, pâtes fraîches, terre, mer et desserts, de 4 à 85 euros, avec les plateaux du Comptoir de l’Écailler.">
+  <section class="page-tete wrap">
+    <h1 class="display titre-mega" data-split="lines" data-intro>La carte</h1>
+    <p class="page-tete__chapo">Soixante plats, de l’apéro au dessert : classiques de brasserie, produits frais, influences du monde. Les prix sont en euros.</p>
+    <nav class="rubriques" aria-label="Rubriques de la carte">
+      <ul>
+        {parCat.map((c) => <li><a class="nav__lien" href={`#${c.id}`}>{c.nom}</a></li>)}
+        <li><a class="nav__lien" href="#ecailler">Écailler</a></li>
+      </ul>
+    </nav>
+  </section>
+
+  {parCat.map((c) => (
+    <>
+      <section class="rubrique wrap" id={c.id} aria-labelledby={`t-${c.id}`}>
+        <h2 id={`t-${c.id}`} class="rubrique__titre display">{c.nom}</h2>
+        <ul class="liste">
+          {c.plats.map((p) => (
+            <li class="plat">
+              <div class="plat__tete"><h3 class="plat__nom">{p.nom}</h3><span class="plat__fil" aria-hidden="true"></span><span class="prix">{prix(p.prix)}</span></div>
+              {p.note ? <p class="plat__note">{p.note}</p> : null}
+              {p.desc ? <p class="plat__desc">{p.desc}</p> : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+      {photoApres[c.nom] ? <div class="wrap bande"><Rond cle={photoApres[c.nom]} sizes="(min-width: 900px) 28vw, 70vw" widths={[480, 800]} decorative classe="rond--bande" /></div> : null}
+    </>
+  ))}
+
+  <section class="eau ecailler-page" id="ecailler" aria-labelledby="t-ecailler">
+    <div class="wrap eau__in">
+      <h2 id="t-ecailler" class="display titre-xl">Le Comptoir<br />de l’Écailler</h2>
+      <p class="ecailler__periode">{ecaillerPeriode}. Plateaux à emporter les 24, 25, 31 décembre et 1er janvier.</p>
+      <ul class="liste liste--eau">
+        {plateaux.map((p) => (
+          <li class="plat">
+            <div class="plat__tete"><h3 class="plat__nom">{p.nom}</h3><span class="plat__fil" aria-hidden="true"></span><span class="prix">{prix(p.prix)}</span></div>
+            <p class="plat__desc">{p.desc}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="eau__note">Plateaux pour deux personnes. Huîtres, coquillages et crustacés sont aussi proposés à la carte : détail sur place.</p>
+    </div>
+  </section>
+
+  <section class="rubrique wrap" aria-labelledby="t-enfants">
+    <h2 id="t-enfants" class="rubrique__titre display">Menu enfants</h2>
+    <ul class="liste">
+      {menuEnfants.map((p) => (
+        <li class="plat"><div class="plat__tete"><h3 class="plat__nom">{p.nom}</h3><span class="plat__fil" aria-hidden="true"></span><span class="prix">{prix(p.prix)}</span></div></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="cloture wrap">
+    <p class="cloture__phrase display">Les boissons (apéritifs, cocktails, bières, vins) se lisent sur la carte de la maison.</p>
+    <p><a class="cta" href={u('/reservation/')}><span class="cta__txt">Réserver une table</span></a> <a class="lien" href={`${site.siteClient}/menu`} rel="noopener">Carte des boissons sur le site actuel</a></p>
+  </section>
+</Base>
