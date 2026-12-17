@@ -1,3 +1,6 @@
+# ETAT : le-myconos, portfolio, phase 3 sur 3 (17/12/2026)
+Phase 3 faite : QA lue, nav mobile corrigée (5 liens visibles 320 à 390), build OK, RAPPORT.md écrit. Reste : UTILISATION.md (session mère), contraste footer KYW sur la 404 (paquet), retrait de l'annonce après le 01/01/2027.
+
 # ETAT : le-myconos, portfolio, phase 2 sur 3 (17/12/2026)
 
 ## Phase 2 : fait
