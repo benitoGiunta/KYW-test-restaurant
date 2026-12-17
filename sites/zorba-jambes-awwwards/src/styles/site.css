@@ -13,7 +13,7 @@ body { background: var(--c-bg); color: var(--c-fg); font-feature-settings: 'kern
 .ui { font-size: var(--t-s); letter-spacing: 0.02em; }
 .muted { color: var(--c-muted); }
 .num { font-variant-numeric: tabular-nums lining-nums; }
-.lien-texte { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: var(--c-accent); }
+.lien-texte { display: inline-block; padding-block: 0.7rem; margin-block: -0.7rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: var(--c-accent); }
 .lien-texte { transition: text-decoration-thickness 0.3s var(--ease), text-underline-offset 0.3s var(--ease); }
 .lien-texte:focus-visible { text-decoration-thickness: 3px; text-underline-offset: 0.28em; }
 @media (hover: hover) { .lien-texte:hover { text-decoration-thickness: 3px; text-underline-offset: 0.28em; } }
@@ -38,9 +38,18 @@ body { background: var(--c-bg); color: var(--c-fg); font-feature-settings: 'kern
   opacity: calc(0.28 + 0.72 * var(--allume, 1));
   clip-path: inset(0 0 calc((1 - var(--trace, 1)) * 100%) 0);
 }
+.wrap.tube::after {
+  /* Halo du courant : une lueur large qui accompagne l'éclat dans le tube (mouvement de repos lisible). */
+  content: ''; position: absolute; left: 0; top: calc(var(--u) * -9); bottom: calc(var(--u) * -8); width: 26rem; pointer-events: none;
+  background: linear-gradient(to bottom, transparent calc(var(--flux, -400px) - 12rem), rgb(94 139 255 / 0.3) var(--flux, -400px), transparent calc(var(--flux, -400px) + 12rem));
+  -webkit-mask-image: linear-gradient(to right, #000 35%, transparent); mask-image: linear-gradient(to right, #000 35%, transparent);
+  opacity: calc(0.9 * var(--allume, 1));
+  clip-path: inset(0 0 calc((1 - var(--trace, 1)) * 100%) 0);
+}
+html:not(.motion) .wrap.tube::after { display: none; }
 .motion .wrap.tube { --trace: 0; --allume: 0; }
-.panneau.large .wrap.tube::before { top: calc(var(--u) * -12); bottom: calc(var(--u) * -10); }
-.panneau.serre .wrap.tube::before { top: calc(var(--u) * -5); bottom: calc(var(--u) * -5); }
+.panneau.large .wrap.tube::before, .panneau.large .wrap.tube::after { top: calc(var(--u) * -12); bottom: calc(var(--u) * -10); }
+.panneau.serre .wrap.tube::before, .panneau.serre .wrap.tube::after { top: calc(var(--u) * -5); bottom: calc(var(--u) * -5); }
 .g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
 .coude { position: relative; }
 .coude::before { /* coude du tube : descend du tube vertical puis part vers le titre */
@@ -92,7 +101,7 @@ body { background: var(--c-bg); color: var(--c-fg); font-feature-settings: 'kern
 
 /* ---------- Accueil : hero ---------- */
 .panneau.hero { padding-block: calc(var(--u) * 3) calc(var(--u) * 5); }
-.panneau.hero .wrap.tube::before { top: calc(var(--u) * -3); bottom: calc(var(--u) * -5); }
+.panneau.hero .wrap.tube::before, .panneau.hero .wrap.tube::after { top: calc(var(--u) * -3); bottom: calc(var(--u) * -5); }
 .hero__grid { row-gap: calc(var(--u) * 2.5); align-items: end; }
 .hero__h1 { grid-column: 1 / -1; grid-row: 1; margin-left: -0.04em; }
 .hero__texte { grid-column: 1 / 6; grid-row: 2; display: grid; gap: calc(var(--u) * 2); align-content: start; }
@@ -142,7 +151,7 @@ body { background: var(--c-bg); color: var(--c-fg); font-feature-settings: 'kern
 @media (max-width: 720px) { .plein img { aspect-ratio: 4 / 3; } }
 .dates { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem calc(var(--gutter) * 2); margin-top: calc(var(--u) * 3); }
 .date { display: grid; gap: 0.25rem; }
-.date__an { font-family: var(--f-display); font-size: var(--t-xl); line-height: 0.9; color: transparent; -webkit-text-stroke: 2px var(--c-accent); text-shadow: 0 0 0.1em var(--c-glow); }
+.date__an { font-family: var(--f-display); font-size: var(--t-xl); line-height: 0.9; color: var(--c-accent); -webkit-text-stroke: 0; text-shadow: 0 0 0.1em var(--c-glow); }
 .date__txt { font-size: var(--t-s); color: var(--c-muted); max-width: 26ch; }
 .duo { row-gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 4); }
 .duo > :first-child { grid-column: 1 / 6; } .duo > :last-child { grid-column: 7 / -1; }
@@ -181,7 +190,7 @@ body { background: var(--c-bg); color: var(--c-fg); font-feature-settings: 'kern
 
 /* ---------- Pages intérieures ---------- */
 .panneau.page-tete { padding-block: calc(var(--u) * 6) calc(var(--u) * 4); }
-.panneau.page-tete .wrap.tube::before { top: calc(var(--u) * -6); bottom: calc(var(--u) * -4); }
+.panneau.page-tete .wrap.tube::before, .panneau.page-tete .wrap.tube::after { top: calc(var(--u) * -6); bottom: calc(var(--u) * -4); }
 .hor { list-style: none; padding: 0; border-top: 1px solid var(--c-line); max-width: 34rem; }
 .hor li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.8rem; border-bottom: 1px solid var(--c-line); }
 .hor li[aria-label*='fermé'] span:last-child, .hor .ferme span:last-child { color: var(--c-muted); }
