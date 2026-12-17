@@ -11,3 +11,5 @@
 - Captures ciblées histoire, réservation, 404.html ; audit 0 FAIL ; liens `.lien` agrandis (cibles 24 px) ; og.png recomposée ; rebuild vert ; RAPPORT.md écrit.
 ## Reste
 - Critique jury indépendant (non disponible ici), aération du libellé ADRESSE sur mobile réservation, photos plus grandes.
+## Revue 2 (relecteur-site, 2026-12-17)
+- REVUE-2.md écrite : PUBLIABLE, 0 F0/F1/F2, 4 F3. Les 7 corrections de REVISION-1 sont vérifiées (F2-3 mesuré : 24 px). Serveur de test (PID 4244) arrêté. Rien d'autre à faire côté revue.
