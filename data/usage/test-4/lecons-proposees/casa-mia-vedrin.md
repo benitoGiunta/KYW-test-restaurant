@@ -6,3 +6,4 @@
 - 2026-12-17 · casa-mia-vedrin · variante legacy (phase 2) : sloplint refuse une waiver sans second « · » (format « waive <n> · <quoi> · <pourquoi> ») et rejette « answered » sur un gate Reflex (38iii) : utiliser waive ; le FAIL 34 persiste même avec html/body dans page.css (il ne suit pas l'@import), à prouver par scrollWidth ; la pastille en bas des captures de dev est la barre d'outils Astro.
 - 2026-12-17 : mesurer le contraste texte/fond avec un script Playwright maison (couleur calculée, fond opaque d'ancêtre) plutôt qu'attendre « contraste à vérifier » d'axe : texte anthracite sur corail #e4452f = 4,26:1 ; #e8553f passe (4,76:1).
 - 2026-12-17 : la planche 404 de l'agent captures montre la 404 générique de serve.mjs, pas celle du site : vérifier que /404.html est bien servi avant de juger le contraste.
+- 2026-12-17 · awwwards QA : shoot.mjs --crawl ne couvre pas histoire/reservation et sa 404 est brute ; prévoir ces captures dans l'étape captures.
