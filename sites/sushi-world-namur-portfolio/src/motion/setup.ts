@@ -1,5 +1,7 @@
-// Motion « Collage » : tout se colle. Loader (cases qui se collent), rideau latéral, intro du hero, logo-étiquette qui
-// absorbe le nom de la section courante (ScrollTrigger onToggle), dérive idle de la tasse, menu mobile, formulaires de démo.
+// Motion « Collage » : tout se colle. Loader (cases qui se collent), rideau latéral, intro du hero (cases + photo qui se
+// pose), logo-étiquette qui absorbe le nom de la section courante (ScrollTrigger onToggle), stickers qui se collent au
+// défilement, compteurs, badge rond qui tourne (seul idle), outils de la carte (recherche, rubrique courante), barre
+// d'accès rapide mobile, menu mobile, formulaires de démo.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, prefersReducedMotion, isMobile } from '../engine';
@@ -30,7 +32,7 @@ export function setupMotion() {
   });
 
   onPage(({ intro }) => {
-    const cleanups = [heroIntro(intro), logoSection(), derive(), menuMobile(), formulaires()];
+    const cleanups = [heroIntro(intro), logoSection(), derive(), colles(), comptes(), carteOutils(), barreMobile(), menuMobile(), formulaires()];
     return () => cleanups.forEach((c) => c());
   });
 }
@@ -44,11 +46,19 @@ function heroIntro(intro: gsap.core.Timeline) {
   // État de départ posé tout de suite (sous le loader ou le rideau) : pas de clignotement avant l'intro.
   gsap.set(cases, { scale: 1.15, rotate: -4, autoAlpha: 0 });
   gsap.set(apres, { y: 12, autoAlpha: 0 });
+  const photo = hero.querySelector<HTMLElement>('.hero__photo img');
   const tl = gsap.timeline({ paused: true });
+  let parallaxe: gsap.core.Tween | undefined;
+  if (photo) {
+    // La photo se pose : zoom qui se calme, puis dérive lente au défilement (échelle 1,1 : les bords ne se découvrent jamais).
+    gsap.set(photo, { scale: 1.22 });
+    tl.to(photo, { scale: 1.1, duration: 1.5, ease: ease.out }, 0);
+    if (!isMobile()) parallaxe = gsap.to(photo, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  }
   tl.to(cases, { scale: 1, rotate: 0, autoAlpha: 1, duration: 0.45, ease: COLLE, stagger: 0.14 }, 0);
   if (apres.length) tl.to(apres, { y: 0, autoAlpha: 1, duration: 0.5, ease: ease.out, stagger: 0.08 }, 0.5);
   intro.add(() => tl.play(), 0);
-  return () => { tl.kill(); gsap.set([cases, apres], { clearProps: 'all' }); };
+  return () => { tl.kill(); parallaxe?.scrollTrigger?.kill(); parallaxe?.kill(); gsap.set([cases, apres, photo].filter(Boolean) as gsap.TweenTarget[], { clearProps: 'all' }); };
 }
 
 /** Logo-étiquette : à chaque section `[data-activite]`, la quatrième case se colle avec le nom de l'activité. */
@@ -84,12 +94,109 @@ function logoSection() {
   return () => { triggers.forEach((t) => t.kill()); poser('', 'postit'); };
 }
 
-/** Idle : la tasse du brunch dérive de 4 px (motion seulement, un seul idle sur le site). */
+/** Idle : le badge rond (Rolls + Plateaux + Livraison + Namur) tourne en 28 s ; un seul idle sur le site, motion seulement. */
 function derive() {
-  const tasse = document.querySelector<HTMLElement>('[data-derive]');
-  if (!tasse || prefersReducedMotion() || isMobile()) return () => {};
-  const tw = gsap.to(tasse, { y: -4, rotate: 2, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  return () => { tw.kill(); gsap.set(tasse, { clearProps: 'all' }); };
+  const texte = document.querySelector<SVGGElement>('[data-derive]');
+  if (!texte || prefersReducedMotion()) return () => {};
+  const tw = gsap.to(texte, { rotation: 360, svgOrigin: '100 100', duration: 28, ease: 'none', repeat: -1 });
+  return () => { tw.kill(); gsap.set(texte, { clearProps: 'all' }); };
+}
+
+/** Stickers : se collent au défilement (scale 1,3 → 1, rotation qui se redresse), un par un. */
+function colles() {
+  const els = [...document.querySelectorAll<HTMLElement>('[data-colle]')];
+  if (!els.length || prefersReducedMotion()) return () => {};
+  const triggers: ScrollTrigger[] = [];
+  const tweens: gsap.core.Tween[] = [];
+  els.forEach((el, i) => {
+    const r = Number(gsap.getProperty(el, 'rotation')) || 0;
+    gsap.set(el, { autoAlpha: 0 });
+    triggers.push(ScrollTrigger.create({
+      trigger: el, start: 'top 92%', once: true,
+      onEnter: () => {
+        el.style.transition = 'none';
+        tweens.push(gsap.fromTo(el, { autoAlpha: 0, scale: 1.3, rotation: r - 10 }, { autoAlpha: 1, scale: 1, rotation: r, duration: 0.4, delay: (i % 4) * 0.12, ease: COLLE, clearProps: 'transform,opacity,visibility,transition' }));
+      },
+    }));
+  });
+  return () => { triggers.forEach((t) => t.kill()); tweens.forEach((t) => t.kill()); gsap.set(els, { clearProps: 'all' }); };
+}
+
+/** Compteurs de « La maison en chiffres » : de 0 à la valeur au premier passage (le HTML porte déjà la valeur finale). */
+function comptes() {
+  const els = [...document.querySelectorAll<HTMLElement>('[data-compte]')];
+  if (!els.length || prefersReducedMotion()) return () => {};
+  const triggers: ScrollTrigger[] = [];
+  const tweens: gsap.core.Tween[] = [];
+  els.forEach((el) => {
+    const fin = Number(el.dataset.compte);
+    const o = { v: 0 };
+    el.textContent = '0';
+    triggers.push(ScrollTrigger.create({
+      trigger: el, start: 'top 92%', once: true,
+      onEnter: () => tweens.push(gsap.to(o, { v: fin, duration: 1.4, ease: ease.out, onUpdate: () => { el.textContent = String(Math.round(o.v)); }, onComplete: () => { el.textContent = String(fin); } })),
+    }));
+  });
+  return () => { triggers.forEach((t) => t.kill()); tweens.forEach((t) => t.kill()); els.forEach((el) => { el.textContent = el.dataset.compte || ''; }); };
+}
+
+/** Carte : rubrique courante surlignée dans le rail collant, recherche instantanée (sans JS : la liste complète reste là). */
+function carteOutils() {
+  const nav = document.querySelector<HTMLElement>('[data-carte-nav]');
+  if (!nav) return () => {};
+  const liste = nav.querySelector<HTMLElement>('.carte-nav__liste')!;
+  const liens = [...liste.querySelectorAll<HTMLAnchorElement>('a')];
+  const cibles = liens.map((a) => document.getElementById(a.hash.slice(1)));
+  const centrer = (a: HTMLElement) => { liste.scrollLeft = a.offsetLeft - (liste.clientWidth - a.clientWidth) / 2; };
+  const poser = (i: number) => { liens.forEach((a, j) => (j === i ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'))); centrer(liens[i]); };
+  const triggers = cibles.map((c, i) => c && ScrollTrigger.create({ trigger: c, start: 'top 45%', end: 'bottom 45%', onToggle: (self) => { if (self.isActive) poser(i); } }));
+
+  const form = document.querySelector<HTMLFormElement>('[data-carte-recherche]');
+  const vide = document.querySelector<HTMLElement>('[data-carte-vide]');
+  let off = () => {};
+  if (form && vide) {
+    form.hidden = false;
+    const input = form.querySelector('input')!;
+    const etat = form.querySelector<HTMLElement>('.carte-recherche__etat')!;
+    const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const cats = [...document.querySelectorAll<HTMLElement>('[data-carte-cat]')].map((c) => ({ c, plats: [...c.querySelectorAll<HTMLElement>('[data-plat]')].map((l) => ({ l, t: norm(l.textContent || '') })) }));
+    const filtrer = () => {
+      const q = norm(input.value.trim());
+      let n = 0;
+      cats.forEach(({ c, plats }) => {
+        let k = 0;
+        plats.forEach(({ l, t }) => { const ok = !q || t.includes(q); l.hidden = !ok; if (ok) k++; });
+        c.hidden = k === 0;
+        n += k;
+      });
+      vide.hidden = n > 0 || !q;
+      etat.textContent = q ? `${n} plat${n > 1 ? 's' : ''}` : '';
+      ScrollTrigger.refresh();
+    };
+    const submit = (e: Event) => e.preventDefault();
+    const effacer = () => { input.value = ''; filtrer(); input.focus(); };
+    const btn = vide.querySelector('[data-carte-effacer]')!;
+    input.addEventListener('input', filtrer);
+    form.addEventListener('submit', submit);
+    btn.addEventListener('click', effacer);
+    off = () => { input.removeEventListener('input', filtrer); form.removeEventListener('submit', submit); btn.removeEventListener('click', effacer); input.value = ''; filtrer(); form.hidden = true; };
+  }
+  return () => { triggers.forEach((t) => t && t.kill()); off(); };
+}
+
+/** Barre d'accès rapide (mobile) : visible après le haut de page, retirée dès que le pied de page apparaît. */
+function barreMobile() {
+  const barre = document.querySelector<HTMLElement>('[data-barre]');
+  const pied = document.querySelector<HTMLElement>('.footer');
+  if (!barre || !pied) return () => {};
+  let haut = true, bas = false;
+  const maj = () => barre.classList.toggle('is-visible', !haut && !bas);
+  const scroll = () => { haut = window.scrollY < 320; maj(); };
+  const io = new IntersectionObserver(([e]) => { bas = e.isIntersecting; maj(); });
+  io.observe(pied);
+  addEventListener('scroll', scroll, { passive: true });
+  scroll();
+  return () => { io.disconnect(); removeEventListener('scroll', scroll); barre.classList.remove('is-visible'); };
 }
 
 /** Menu mobile : overlay plein écran, focus piégé, fermeture par Escape. */

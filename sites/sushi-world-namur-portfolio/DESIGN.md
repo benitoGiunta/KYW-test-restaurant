@@ -26,6 +26,16 @@ Le mur de flyers de l'enseigne : fuchsia Sushi World, aplats francs cernés d'un
 - Photos du dossier (19 retenues, WebP ≤ 1100 px, hero 1400 px en 3 largeurs). Écartée : 07 (nom « pexels », licence à confirmer). Le hero 03 porte lui aussi un nom pexels : à confirmer.
 - Favicon : monogramme SW sur fuchsia ; OG image : recadrage du hero.
 
+## Motion, signature et interactions (phase 2)
+
+- Signature : le logo-étiquette absorbe le nom de la section (Rolls, Plateaux, Livraison, Réserver) et, sur la carte, de la rubrique courante (Burgers, Desserts...). Verbe : « se colle » (scale 1,15 → 1, rotation qui se redresse, back.out).
+- Hero : cases du h1 qui se collent, photo qui se pose (zoom 1,22 → 1,1) puis dérive de 4 % au défilement ; badge rond « Rolls + Plateaux + Livraison + Namur » dont le texte tourne en 28 s (seul idle).
+- Stickers et post-it : se collent au défilement (`data-colle`). Chiffres de la maison : compteurs 0 → valeur (286, 9, 8 ; l'année 2007 reste fixe).
+- Carte : rail collant des rubriques avec rubrique courante surlignée, recherche instantanée (286 plats, état « n plats », état vide avec bouton Effacer) ; sans JS la liste reste complète.
+- États : boutons qui se décollent au survol (`translate`) et se recollent au clic, lignes de carte en post-it au survol, zoom des photos, formulaire (focus, survol, invalide après saisie), rideau de transition fuchsia.
+- Mobile : barre Appeler / Réserver fixe, visible après le haut de page, retirée quand le pied de page apparaît ; rail de rubriques défilant ; cibles 44 px en pointeur grossier.
+- Reduced motion : aucun état caché, badge et stickers statiques, compteurs et photo sans animation (vérifié : opacités à 1, valeurs finales).
+
 ## Pages
 
 Accueil (hero, manifeste + bulle « à la carte », Rolls, Plateaux, Livraison, Réserver sur photo néon, la maison en chiffres, infos) · Carte (9 catégories, 286 articles, menus) · Livraison et à emporter · La maison · Réservation et contact · 404.

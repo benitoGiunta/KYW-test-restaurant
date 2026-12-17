@@ -19,23 +19,39 @@ const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u
     <div class="wrap page-hero__inner">
       <h1><span class="etiquette etiquette--ink">La <em>carte</em></span></h1>
       <p class="lead">Carte commune de l'enseigne Sushi World : {site.carte.reduce((n, c) => n + c.plats.length, 0)} articles en {site.carte.length} catégories. Les prix et la disponibilité à Namur sont à confirmer avec le restaurant.</p>
-      <p class="actions" style="margin-top: var(--u)">
-        {site.carte.map((c) => <a class="btn" href={`#${slug(c.categorie)}`}>{c.categorie}</a>)}
-      </p>
     </div>
   </section>
+
+  <nav class="carte-nav" aria-label="Catégories de la carte" data-carte-nav>
+    <div class="wrap carte-nav__inner">
+      <ul class="carte-nav__liste">
+        {site.carte.map((c) => <li><a href={`#${slug(c.categorie)}`}>{c.categorie}</a></li>)}
+        <li><a href="#menus">Les menus</a></li>
+      </ul>
+      <form class="carte-recherche" role="search" data-carte-recherche hidden>
+        <label>
+          <span class="sr-only">Chercher un plat</span>
+          <input type="search" name="q" placeholder="Chercher un plat" autocomplete="off" spellcheck="false" />
+        </label>
+        <p class="carte-recherche__etat" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </nav>
+  <p class="carte-vide" data-carte-vide hidden>
+    <span class="wrap">Aucun plat ne correspond à cette recherche. <button class="btn" type="button" data-carte-effacer>Effacer la recherche</button></span>
+  </p>
 
   <div class="wrap">
     {site.carte.map((cat, i) => {
       const p = photos[cat.categorie] ? photoDe(photos[cat.categorie]) : null;
       return (
-        <section class="carte-cat" id={slug(cat.categorie)}>
+        <section class="carte-cat" id={slug(cat.categorie)} data-carte-cat data-activite={cat.categorie} data-couleur={["rose", "vert", "bleu"][i % 3]}>
           <div class="damier" class:list={[i % 2 ? 'damier--inv' : '']}>
             <div>
               <h2 class="titre titre--l"><span class="etiquette">{cat.categorie}</span></h2>
               <ul class="lignes">
                 {cat.plats.map((x) => (
-                  <li>
+                  <li data-plat>
                     <span>{x.nom}{x.description && <span class="muted"> ({x.description})</span>}</span>
                     {x.prix && <span>{x.prix}</span>}
                   </li>
@@ -49,7 +65,7 @@ const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u
     })}
   </div>
 
-  <section class="aplat aplat--postit" aria-labelledby="t-formules">
+  <section class="aplat aplat--postit" id="menus" aria-labelledby="t-formules">
     <div class="wrap">
       <h2 class="titre titre--l" id="t-formules"><span class="etiquette" data-split="lines">Les <em>menus</em></span></h2>
       <div class="formules" data-reveal="up">

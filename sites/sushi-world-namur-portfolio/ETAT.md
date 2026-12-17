@@ -1,24 +1,22 @@
-# ETAT : sushi-world-namur-portfolio (phase 1 sur 3, construction-1)
+# ETAT : sushi-world-namur-portfolio (phase 2 sur 3, construction-2)
 
-## Fait
-- Gabarit choisi : **collage** (matrice dans DESIGN.md). Copié, `node_modules`/`dist` retirés, package renommé.
-- `src/data/site.ts` réécrit depuis le dossier ; carte complète (286 articles, 9 catégories) dans `src/data/carte.json` (tirée de donnees.json, descriptions nettoyées).
-- Tokens : palette fuchsia / wasabi / saumon / blanc rosé. Favicon et OG image faits.
-- 19 photos WebP dans `public/photos/` (hero en 640/960/1400).
-- Pages : accueil, carte, livraison, maison, réservation, 404 (agenda, privatisation, histoire supprimées ; équipe et avis retirés).
-- Build OK (`scripts/q.sh build node scripts/build-site.mjs sites/sushi-world-namur-portfolio`), `dist/sushi-world-namur/portfolio/` généré, liens et assets internes vérifiés, noindex et mention KYW présents, aucun tiret cadratin.
+## Fait (phase 2)
+- Titre par défaut corrigé (restait « Bistronomie à quatre mains » du gabarit) : « Sushi, rolls et livraison à Namur ».
+- Motion : intro hero (cases + photo qui se pose + dérive au défilement), badge rond tournant (`[data-derive]`, seul idle), stickers/post-it qui se collent (`data-colle`), compteurs (`data-compte`), rideau fuchsia. Tasse du brunch et son CSS supprimés.
+- Signature : logo-étiquette par section ; sur la carte il suit la rubrique (data-activite sur chaque `carte-cat`), pages maison et réservation ont aussi leur étiquette.
+- Carte : rail collant des rubriques (scrollspy `aria-current`), recherche instantanée, état vide ; liens du hero remplacés par le rail.
+- États : boutons (survol, actif, désactivé), lignes de carte, photos, formulaire (`:user-invalid`), focus.
+- Mobile : barre Appeler/Réserver (`[data-barre]` dans Base.astro), rail défilant, cibles 44 px en pointeur grossier.
+- Reduced motion vérifié (opacités 1, compteurs finaux, badge sans transform).
+- Mesures (Playwright maison, 1440 et 375) : aucun débordement horizontal sur 6 pages, 0 erreur console (hors 404 volontaire), clics réels en-tête OK (attendre ~2,5 s après chargement, le loader couvre avant), filtre « saumon » = 50 plats / 7 rubriques, clic rubrique Burgers aligné sous le rail.
+- Build OK (`scripts/q.sh build node scripts/build-site.mjs sites/sushi-world-namur-portfolio`).
 
-## Reste (phases 2 et 3)
-- QA navigateur : captures desktop/mobile, `scrollWidth`, clics réels sur l'en-tête, bas de page en 1440, reduced motion.
-- Vérifier le hero (photo paysage 1400x768 sous les 3 cases), la grille `.formules` (4 cartes dans une colonne split), la page carte (très longue, 286 lignes), les photos portrait en `damier__photo` (ratio).
-- Loader/logo : nom en 3 mots OK ; case `[data-logo-section]` à vérifier sur pages courtes (livraison, maison).
-- Commentaires de `src/motion/setup.ts` mentionnent encore tasse/brunch/privatisation (cosmétique) ; `data-derive` sans cible, sans effet.
-- Police Caslon à reconsidérer ; `pnpm index` et commit des dist pas faits (build seulement).
+## Reste (phase 3 / captures)
+- Shoot complet et audit axe par l'agent captures (non fait ici) ; vérifier contraste de `.carte-recherche__etat` et du rouge `#b3002d` des états invalides.
+- Rail de la carte sur mobile : deux rangées collantes (~100 px) ; envisager de ne garder que les rubriques collantes.
+- Police Caslon toujours à reconsidérer ; `gabarits/UTILISATION.md` (ligne `collage | sushi-world-namur`) à faire par la session mère.
+- Placeholders inchangés (histoire locale, statut franchise, prix Namur, zone de livraison, lien Zenchef, dimanche).
 
-## Décisions et hypothèses
-- Dimanche : « fermé (à confirmer) », aucun créneau publié en JSON-LD. Zenchef rid=379530 marqué « à confirmer » sur la page réservation. E-mail = adresse générale de l'enseigne, indiquée comme telle.
-- Aucun avis, aucun GPS (geo `null`, pas de lien carte), aucune équipe : rien d'inventé. « La maison en chiffres » = 286, 9, 8, 2007, tous sourcés.
-- Histoire locale : post-it « à compléter » (placeholder). Livraison : zone, frais, délais marqués à confirmer.
-- Photos : 07 écartée (licence pexels) ; le hero 03 a aussi un nom pexels : licence à confirmer.
-- `gabarits/UTILISATION.md` non modifié (protégé) : ajouter la ligne `collage | sushi-world-namur`.
-- Placeholders : histoire locale, statut franchise, prix Namur, zone de livraison, lien Zenchef, dimanche.
+## Pièges
+- `data-compte` : regex dans une expression d'attribut Astro fait échouer le build (« Syntax error p ») : calculer en frontmatter.
+- `.lignes li[hidden]` : `display:flex` écrase l'attribut hidden, règle explicite ajoutée.
