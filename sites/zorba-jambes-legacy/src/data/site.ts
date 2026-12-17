@@ -37,7 +37,7 @@ export const carteLiens = [
   { href: 'desserts', label: 'Les desserts' },
 ];
 export const photos = {
-  facade: { src: 'photos/facade', w: 1600, h: 958, alt: 'Façade du restaurant le soir, enseigne néon Le Zorba et terrasse avec parasols', credit: 'zorbajambes.be' },
+  facade: { src: 'photos/facade', w: 1600, h: 1460, alt: 'Façade du restaurant le soir, enseigne néon Le Zorba et terrasse avec parasols', credit: 'zorbajambes.be' },
   salle: { src: 'photos/salle', w: 1600, h: 961, alt: 'La salle, tables dressées avec nappes rouges et le bar en fond', credit: 'zorbajambes.be' },
   grillades: { src: 'photos/grillades', w: 1600, h: 1069, alt: 'Assiette de grillades, côtelettes et brochette, avec salade, feta et pâtes grecques', credit: 'zorbajambes.be' },
   scampis: { src: 'photos/scampis', w: 1600, h: 1069, alt: 'Scampis grillés sur une assiette, avec salade et sauce', credit: 'zorbajambes.be' },
