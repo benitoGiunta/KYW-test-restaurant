@@ -27,3 +27,6 @@ Gabarit forno adapté, données réelles (`site.ts`, `carte.json`), 7 pages, pal
 
 ## Phase 3/3 QA (17/12/2026)
 Fait : lecture QA-build + planche accueil ; contraste note du pied KYW surchargé ; capture ciblée mobile 390 de la section signatures (OK) ; rebuild OK (journal .logs/tg3-build.log) ; RAPPORT.md écrit. Serveur de test arrêté. Reste : `pnpm index`, commit/publication par la session mère.
+
+## Relecteur-site passe 1 (17/12/2026)
+Fait : REVUE-1.md écrit (verdict A_CORRIGER, 0 F0, 2 F1, 5 F2, 7 F3). Reste : révision des F1 (liens du manifeste en aria-hidden sur l'accueil ; photos 300 px agrandies en plein cadre) puis F2. Pièges : QA-revue1 ne couvrait que 3 pages et ses « pas de robots/sitemap » et contraste de la 404 sont des faux positifs.

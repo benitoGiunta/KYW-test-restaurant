@@ -101,7 +101,7 @@ export const site: Restaurant = {
   menus: [],
   histoire: [
     "Pizzeria Treviglio est un restaurant et une pizzeria italienne installé rue Georges Emmanuel, à Flawinne, aux portes de Namur. La devise inscrite sous son logo dit l'essentiel : « Pizza vera, sapore d'Italia ! ».",
-    "Au cœur de la salle, un four à bois cuit les pizzas. La pâte repose longtemps avant d'être façonnée à la main ; les produits sont frais, locaux ou importés d'Italie.",
+    "Un four à bois cuit les pizzas. La pâte repose longtemps avant d'être façonnée à la main ; les produits sont frais, locaux ou importés d'Italie.",
     "La carte suit la table italienne : salades, antipasti, primi piatti et secondi (ossobuco, tagliata, scaloppine), puis vingt-cinq pizzas, de la Margherita à la Treviglio, la pizza de la maison.",
     "Le cadre est chaleureux et élégant : on y vient en famille, entre amis ou pour un dîner romantique. En cuisine, un chef expérimenté.",
   ],
