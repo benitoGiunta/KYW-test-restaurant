@@ -1,0 +1,10 @@
+---
+interface Props { p: { src: string; w: number; h: number; alt: string; credit: string }; sizes?: string; eager?: boolean; ratio?: string; pos?: string; cap?: string; class?: string; plain?: boolean }
+const { p, sizes = '(min-width: 60rem) 60vw, 100vw', eager = false, ratio, pos, cap, class: cls = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const style = [ratio ? `aspect-ratio:${ratio}` : `aspect-ratio:${p.w} / ${p.h}`].join(';');
+---
+<figure class={`photo ${cls}`} data-slot={p.src} data-alt={p.alt} data-credits={p.credit} style={style}>
+  <img src={`${base}${p.src}-1600.webp`} srcset={`${base}${p.src}-800.webp 800w, ${base}${p.src}-1600.webp 1600w`} sizes={sizes} width={p.w} height={p.h} alt={p.alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" style={pos ? `object-position:${pos}` : undefined} />
+</figure>
+{cap && <p class="cap">{cap}</p>}
