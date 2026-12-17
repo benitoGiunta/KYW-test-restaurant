@@ -1,4 +1,7 @@
-# ETAT · la-cittadella-legacy · phase 2 sur 3
+# ETAT · la-cittadella-legacy · phase 3 sur 3 (QA faite)
+
+Phase 3 : corrections QA (nom accessible du logo, cibles .link), axe 0 violation hors 404 (pied KYW), RAPPORT.md écrit. Non fait : sweep sloplint complet, gates jugées, revue finish par sous-agent (QA seule demandée). Build final OK.
+
 
 ## Fait (phase 2)
 - Nav : menu en popover sous 60rem (bouton carré, barres CSS animées en `transform`, libellé et `aria-expanded` synchronisés, Échap et clic extérieur natifs) ; « Réserver une table » en bouton au bureau, dans le menu sous 40rem ; « Commander » dans le menu sous 22,4rem. Test 320 à 1920 : aucun débordement, aucun bouton replié.
