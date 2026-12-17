@@ -2,7 +2,7 @@
 // Hypothèses (voir RAPPORT.md) :
 //  - adresse : n° 29 (site du client) ; restaurants.json porte le n° 27. Non corrigé, signalé.
 //  - téléphone : 081/812 229 (site du client) ; restaurants.json porte +32 483 16 36 71. Non corrigé, signalé.
-//  - réservation : lien du site client (aurorarestaurant.pro), « à confirmer » dans le dossier.
+//  - réservation : lien du site client (aurorarestaurant.pro).
 //  - la page Facebook connue est celle de l’ancienne enseigne : non reprise. Instagram : inconnu.
 //  - aucune équipe, aucun avis, aucune distinction : rien d’inventé. Le jeu de mots « bord d’eau » est une lecture du nom.
 const NB = '\u00a0';

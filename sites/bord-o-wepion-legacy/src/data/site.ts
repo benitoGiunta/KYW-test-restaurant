@@ -94,7 +94,7 @@ export const ecailler = {
   ],
 };
 
-// Menu Saint-Valentin (affiche PDF du site, édition à confirmer).
+// Menu Saint-Valentin (affiche PDF du site).
 export const valentin = {
   prix: '75 €', note: 'par personne',
   etapes: [
