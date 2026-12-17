@@ -1,4 +1,4 @@
-# ETAT · Casa Mia legacy · construction-2 (phase 2 sur 3)
+# ETAT · Casa Mia legacy · construction-3 (phase 3 sur 3, QA faite)
 
 ## Fait (phase 2)
 - Hero review en auto-notation `self` (pas d'outil Agent) : `ship`, photo trop sombre corrigée (filtre propre au hero, dégradé abaissé), contraste du titre 9,2:1 au 80e centile. Comp : trois questions de reproduction écrites dans `comp.md`, capture `c2-comp-vs-build.png`.
@@ -17,3 +17,7 @@
 - sloplint : FAIL 34 reste (faux positif, `overflow-x: clip` sur html et body est dans `page.css`, prouvé par scrollWidth) ; WARN 49 « Réserver au … sans nowrap » : `.btn` porte `white-space: nowrap` en CSS, sloplint ne le voit pas ; NOTE 58 (151 mots dans « La maison », texte repris du site d'origine).
 - La pastille en bas des captures de dev est la barre d'outils Astro, pas la page.
 - Aucun formulaire : la réservation reste le lien `tel:` du site d'origine (waive 26b, points 23 et 29 sans objet). Aucune donnée ajoutée, aucun `.fill`.
+
+## Phase 3 (QA)
+- Corrigé : cibles tactiles (brand, .link 44 px), twitter:card. Rebuild OK. Détail et non-corrigés (CLS polices, ttf Google Fonts) dans RAPPORT.md.
+- Reste : photo hero haute résolution, `pnpm index` à la publication, entrée `$LOG`/Picks non faites.
