@@ -1,4 +1,4 @@
-# ETAT · le-myconos legacy · construction 2 (17/12/2026)
+# ETAT · le-myconos legacy · construction 3 (17/12/2026)
 
 ## Fait (phase 1, voir DESIGN.md) et phase 2
 - Phase 1 : audit, deal/draw, comp, données, six pages, photos.
@@ -24,3 +24,6 @@
 - `sloplint src` : FAIL 34 (overflow-x: clip) est un faux positif (règle dans `base.css:2` et `page.css:92`, `scrollWidth` = 375 prouvé). NOTE 58 (156 mots à y = 2800 à 1440 px) : horaires et pied, à regarder en phase 3.
 - Le serveur de dev doit tourner pour `--url` ; `capture.mjs` ne rend pas `index.html` sur disque.
 - Photo de façade 800 px : reste le point faible (floue à 1920) ; demander une photo plus grande au client.
+
+## Phase 3 (QA)
+- QA-build lu ; faux positif 404 écarté ; cibles tactiles du téléphone corrigées ; build et pnpm index passent ; RAPPORT.md écrit. Non refaits : finish review, sloplint render complet (voir RAPPORT.md).
