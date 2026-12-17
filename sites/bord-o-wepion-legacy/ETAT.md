@@ -11,3 +11,7 @@ Rien de bloquant. À confirmer par le client : lien seat-flex, adresse n° 29 co
 - sloplint ne suit pas `@import` ; waiver en trois champs avec un mot commun au fichier.
 - Le « 404 » des captures est la réponse brute de serve.mjs ; la vraie page est `404.html`.
 - Serveur de dev arrêté.
+
+ETAT : révision 1 terminée, rebuild OK.
+
+Revue 2 (17/12/2026) : PUBLIABLE, 0 F0, 0 F1, 0 F2, 4 F3 (notes internes, annonce sans année, sitemap sans robots, twitter:card). Serveur 4793 arrêté.
