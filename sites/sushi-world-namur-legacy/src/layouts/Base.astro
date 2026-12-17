@@ -3,9 +3,18 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import KywFooter from '@kyw/footer';
 import '../styles/page.css';
+import { resto, horaires, photo } from '../data/site';
 interface Props { title: string; description: string; page: string }
 const { title, description, page } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const jours = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const og = new URL(photo('03-plats-fond-rose-large').src, Astro.site).href;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: `${resto.nom} ${resto.ville}`,
+  telephone: '+3281614132', url: resto.site, image: og,
+  address: { '@type': 'PostalAddress', streetAddress: `${resto.adresse.rue} ${resto.adresse.numero}`, postalCode: resto.adresse.cp, addressLocality: resto.adresse.commune, addressCountry: 'BE' },
+  openingHoursSpecification: horaires.map((h, i) => h.ouvert ? { '@type': 'OpeningHoursSpecification', dayOfWeek: jours[i], opens: '11:30', closes: '21:30' } : null).filter(Boolean),
+};
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 <!doctype html>
@@ -17,6 +26,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
