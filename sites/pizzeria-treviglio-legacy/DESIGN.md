@@ -45,5 +45,36 @@ Ground `--color-paper` oklch(27% 0.09 20), bandes `--color-paper-2` 23 % et `--c
 - [x] 8. Aucune étiquette en capitales espacées, aucun eyebrow, aucun tiret cadratin · preuve : `grep` du dossier `src/` (0 occurrence), sloplint 0 FAIL
 - [x] 9. Sloplint `--render` sur les 4 pages · preuve : `.logs/legacy-lint.log` (0 FAIL, REFLEX 44c/59/77/79 waivés)
 - [x] 10. Données réelles uniquement ; avis repris mot pour mot, listés à vérifier · preuve : `src/data/site.ts`
-- [ ] 11. Les trois questions de reproduction (comp.md) · phase 2
-- [ ] 12. Revue du hero, motion, nav mobile, formulaire (états), QA navigateur · phases 2 et 3
+- [x] 11. Les trois questions de reproduction (comp.md) · preuve : `comp.md` § Phase 2, `.hallmark/shots/p2-comp-vs.png`
+- [x] 12. Revue du hero (auto-notation `self`, pas d'outil Agent en session d'agent) : `hero-review: self · ship · 0 finding bloquant`, preuve : `.hallmark/shots/p2-hero-planche.png`
+- [ ] 12b. QA navigateur complète (agent captures) et sweep · phase 3
+
+### Phase 2 : interactions, états, mouvement
+
+- **Caractère de motion** : still (Vellum). Ne bougent que : le lavis des liens-boutons (`--dur-micro`), le primaire qui s'assombrit, le panneau du menu mobile (opacity et transform, `--dur-short`, `--ease-out`), le message d'aide qui apparaît. **Aucun reveal, aucun parallax, aucune boucle** : le thème l'interdit, la page se lit entière sans script.
+- **Nav** : masthead aligné à l'arête sur 60rem et plus ; en dessous, bouton « Menu » (`popovertarget`) et `<nav popover>` en panneau plein cadre (52 px par lien, « Fermer » reçoit le focus, Échap et clic extérieur referment, `aria-expanded` suivi par le script). Repli `@supports not selector(:popover-open)` : barre en ligne. Le rouge de remplissage n'existe que sur un bouton par écran : « Commander » et la barre de réservation passent en contour (or ou encre), le primaire plein reste celui du hero, de Venez nous voir et du formulaire.
+- **Carte** : barre de chapitres collante (`.jumpbar`, seul sticky `top: 0`, au-dessus de la barre de réservation qui est collante en bas), chapitre en cours signalé par `aria-current="true"` (IntersectionObserver), défilement horizontal sur téléphone. Pas de switcher d'onglets : les 68 plats restent tous dans la page.
+- **Horaires** : le jour courant (fuseau de Namur) est marqué par le script : filet or, `aria-current="date"`, « Aujourd’hui ».
+- **Formulaire** : `novalidate`, validation au blur puis à l'input, aide `min-height: 1lh`, `aria-invalid` + `aria-describedby`, anneau de focus en outline inset, bordure constante, erreur en `--color-error` éclaircie (76 %) pour tenir 4,5:1 sur lie-de-vin, deux canaux (bordure et texte), résumé « n champs à corriger » dans `role="status"`, jamais de faux succès : « Rien n’a été envoyé : ce formulaire n’est pas encore relié. » ; placeholders = formats (`0470 00 00 00`, `nom@exemple.be`, exemple de message).
+- **Mobile** : deux breakpoints en rem (60rem, 40rem) plus 30rem pour la marque ; `@media (hover: hover)` pour tous les survols, `(pointer: coarse)` 44 px pour liens de pied et de coordonnées ; gouttière et barre de réservation avec `env(safe-area-inset-*)` (`viewport-fit=cover`) ; `theme-color`. Mesuré : aucun débordement horizontal à 320, 375, 1280 et 1920 sur les 4 pages.
+- **Finitions** : survol retiré des lignes de carte (non interactives, 11) ; états `:active` et `:disabled` (couleur, tiret, curseur) ; autofill thémé ; feuille d'impression (carte et horaires, sans barres) ; jetons `--color-scrim`, `--color-print-*`.
+
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : `page.css` (grep `transition: all` : 0 ; seuls opacity, transform, background-color, color)
+- [x] 6. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : `base.css:6`, `page.css` § formulaire (outline or sur lie-de-vin)
+- [x] 7. Fallback reduced motion sur chaque animation ; contenu visible sans script (27, 62) · preuve : `base.css:25` (durées à 0,01 ms), aucun contenu masqué au repos, menu en barre sans `popover`
+- [x] 17. Hero en `dvh` (6a) · preuve : `page.css:42`
+- [x] 19. Sticky non superposés (56) · preuve : un seul `top: 0` (`.jumpbar`), la barre de réservation est en `bottom: 0` ; mesuré : `jumpbar` à y 0 après défilement
+- [x] 20. Radios-onglets gardés (53) · non applicable : aucun onglet, la carte entière est dans la page
+- [x] 21. Vidéo de fond (28a, 28b) · non applicable : aucune vidéo (retirée en phase 1)
+- [x] 22. Reveal sous `.js` seulement (62) · non applicable : aucun reveal (thème still)
+- [x] 23. États d'input (39a) · preuve : `page.css` § formulaire (repos, focus, invalide, disabled à trois canaux, autofill)
+- [x] 24. Tooltip et auto-rotation (17, 18) · non applicable : aucun
+- [x] 29. Aucun faux envoi (70) · preuve : `src/scripts/site.ts` (message « Rien n’a été envoyé »), essai navigateur : statut lu après envoi valide
+- [x] 30. SVG décoratifs `aria-hidden` (33) · aucun `<svg>` ni `<canvas>` dans `src/`
+- [x] 48. Hover : un signal, sur le conteneur, pas sur non-interactif, pas de rebond, pas de toast (11, 12, 16) · preuve : `page.css` § phase 2 (hover réservé aux liens, boutons et lignes d'index) ; seul easing : `--ease-out`
+- [x] 49. `:active`, `:disabled`, contrôles 44 à 52 px (26b, 39b) · preuve : `page.css` § phase 2 ; boutons 48 px, menu 44 px, liens de menu 52 px
+- [x] 56. Un primaire rempli par écran (F4) · preuve : captures `p2-hero-planche.png`
+- [x] 58. Une recette de conteneur ; un seul pattern de scroll : aucun (F7, F8)
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : `base.css:5` (selection), `base.css:4` (caret), `base.css:3`
+- [x] 72. Responsive (breakpoints rem, capacités, `dvh`, safe-area) · preuve : `page.css` fin de fichier ; scrollWidth mesuré à 320, 375, 1280, 1920
+- Sloplint statique après finitions : 1 FAIL (34 sur `Base.astro`) = faux positif connu (`sloplint src` ne suit pas l'`@import` : `html, body { overflow-x: clip }` est dans `base.css:2`, `scrollWidth` mesuré sans débordement).
