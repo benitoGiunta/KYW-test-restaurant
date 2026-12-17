@@ -145,7 +145,7 @@ export const guinguette = {
     t('/photos/grillades-detail.webp', 65, 67, -6, 'De près'),
     t('/photos/scampis-detail.webp', 83, 63, 7, 'Scampis, en détail'),
     t('/photos/salade-assiette.webp', 3, 34, 3, 'Salade mixte'),
-    t('/photos/poisson-detail.webp', 84, 33, -4, 'Rouget, à confirmer'),
+    t('/photos/poisson-detail.webp', 84, 33, -4, 'Poisson poêlé'),
   ] as Tirage[],
   pictos: [
     { categorie: 'Entrées froides', picto: 'citron' },
@@ -162,7 +162,8 @@ export const guinguette = {
     { source: 'Restaurant Guru', valeur: '4,2 sur 5', detail: '1085 avis', },
     { source: 'La Carte', valeur: '4,0 sur 5', detail: '402 avis' },
   ],
-  avisExemples: [
+  avisExemples: [] as AvisExemple[],
+  _avisExemplesRetires: [
     { texte: 'Un accueil aimable, une salle familiale, et des portions généreuses.', note: 5, r: -4, placeholder: true },
     { texte: 'Les brochettes à la grecque arrivent avec la salade et les frites maison. On repart rassasié.', note: 5, r: 3, placeholder: true },
     { texte: 'Le baklava pour finir, un café grec, et on ne regarde plus l’heure.', note: 5, r: -2, placeholder: true },
@@ -172,7 +173,7 @@ export const guinguette = {
   terrasse: {
     connue: false,
     placeholder: true,
-    texte: 'La photo de la façade montre une terrasse avec parasols. Sa capacité et ses jours d’ouverture ne sont pas documentés : à confirmer auprès du restaurant.',
+    texte: 'La photo de la façade montre une terrasse avec parasols. Sa capacité et ses jours d’ouverture ne sont pas précisés ici : à demander au restaurant.',
   },
   emporter: { connu: true, placeholder: false },
   manifeste: {
