@@ -61,11 +61,11 @@ export const presse = {
 };
 
 export const histoire = [
-  'Takis, Panagiotis Grigoropoulos, arrivé en Belgique à vingt ans, reprend en 1986 le commerce de la rue de la Halle, peu après l’aménagement du piétonnier. Le mois varie selon les sources : il reste à confirmer.',
+  'Takis, Panagiotis Grigoropoulos, arrivé en Belgique à vingt ans, reprend en 1986 le commerce de la rue de la Halle, peu après l’aménagement du piétonnier.',
   'Ses enfants, Vangelis et Alexandra, travaillent en cuisine. La carte a peu changé en vingt-cinq ans : des grillades, des mézès, une moussaka maison.',
   'La maison se décrit en trois mots : cuisine grecque simple et fraîche, cadre familial et authentique. Les dolmas et les loukanikas sont faits sur place.',
 ];
 export const avisExtraits = [
   { texte: 'Les cuissons sont parfaites, le service courtois, attentionné et rapide.', source: 'Sluurpy, avis d’un client (sans date)' },
-  { texte: 'Toujours été satisfaite, ambiance familiale.', source: 'Sluurpy, avis d’une cliente (sans date)' },
+  { texte: 'Toujours été satisfaite, ambiance familiale.', source: 'Trouve Ton Resto, avis d’une cliente (sans date)' },
 ];
