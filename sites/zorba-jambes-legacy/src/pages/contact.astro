@@ -20,10 +20,23 @@ import { resto, photos } from '../data/site';
       </dl>
       <h2 id="ecrire">Écrire au restaurant</h2>
       <form class="form" data-endpoint="" aria-labelledby="ecrire" novalidate>
-        <label>Nom<input type="text" name="nom" autocomplete="name" /></label>
-        <label>Courriel<input type="email" name="email" autocomplete="email" /></label>
-        <label>Message<textarea name="message"></textarea></label>
-        <button class="btn" type="submit">Envoyer</button>
+        <div class="field">
+          <label for="f-nom">Nom</label>
+          <input id="f-nom" type="text" name="nom" autocomplete="name" required aria-describedby="f-nom-help" />
+          <p class="help" id="f-nom-help"></p>
+        </div>
+        <div class="field">
+          <label for="f-email">Courriel</label>
+          <input id="f-email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="nom@exemple.be" required aria-describedby="f-email-help" />
+          <p class="help" id="f-email-help"></p>
+        </div>
+        <div class="field">
+          <label for="f-message">Message</label>
+          <textarea id="f-message" name="message" rows="5" required aria-describedby="f-message-help"></textarea>
+          <p class="help" id="f-message-help"></p>
+        </div>
+        <button class="btn" type="submit">Envoyer le message</button>
+        <p class="form__status" role="status" aria-live="polite"></p>
         <p class="label">Dans la maquette, l’envoi n’est pas branché.</p>
       </form>
     </div>
@@ -34,3 +47,32 @@ import { resto, photos } from '../data/site';
     </aside>
   </div>
 </Base>
+<script>
+  const msg = {
+    nom: 'Indiquez votre nom.',
+    email: 'Écrivez le courriel sous la forme nom@exemple.be.',
+    message: 'Écrivez votre message.',
+  } as Record<string, string>;
+  document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('.form__status')!;
+    const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea'));
+    const help = (el: HTMLElement) => document.getElementById(el.getAttribute('aria-describedby') || '')!;
+    const check = (el: HTMLInputElement | HTMLTextAreaElement) => {
+      const ok = el.checkValidity();
+      if (ok) el.removeAttribute('aria-invalid'); else el.setAttribute('aria-invalid', 'true');
+      help(el).textContent = ok ? '' : msg[el.name];
+      return ok;
+    };
+    fields.forEach((el) => {
+      el.addEventListener('blur', () => { if (el.value || el.dataset.touched) { el.dataset.touched = '1'; check(el); } else if (el.dataset.touched) check(el); });
+      el.addEventListener('input', () => { if (el.hasAttribute('aria-invalid')) check(el); });
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      status.textContent = '';
+      const bad = fields.filter((el) => { el.dataset.touched = '1'; return !check(el); });
+      if (bad.length) { bad[0].focus(); status.textContent = bad.length === 1 ? 'Un champ est à corriger.' : `${bad.length} champs sont à corriger.`; return; }
+      if (!form.dataset.endpoint) { status.textContent = 'Rien n’a été envoyé\u00a0: ce formulaire n’est pas encore relié.'; return; }
+    });
+  });
+</script>
