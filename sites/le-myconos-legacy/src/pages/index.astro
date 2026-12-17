@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Horaires from '../components/Horaires.astro';
+import { resto, photos, carte, plat, fermetures, pdfs } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const choix = ['Le Tarama', 'Les Calamars frits, sauce tzatziki', 'La Moussaka', 'Brochette d’agneau', 'Le Plateau du chef', 'Le Gigot d’agneau flambé'].map(plat);
+const par = (n: string) => (/par personne|min\. 2/.test(n) ? 'par personne' : '');
+---
+<Base page="accueil" title="Le Myconos, restaurant grec au cœur du vieux Namur" description="Cuisine grecque simple et fraîche, mézès, grillades et agneau, dans la salle en brique et sur la terrasse piétonne de la rue de la Halle, à Namur.">
+  <section class="hero" aria-labelledby="titre">
+    <Photo {...photos.facade} slot="hero" eager pos="50% 10%" sizes="100vw" class="hero__photo" />
+    <div class="container hero__wrap">
+      <div class="hero__plate">
+        <h1 id="titre">Restaurant grec au cœur du vieux Namur</h1>
+        <p class="lead">Cuisine grecque simple et fraîche, cadre familial, rue de la Halle.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={resto.telHref}>Réserver au {resto.tel}</a>
+          <a class="btn btn--secondary" href={`${base}menu/`}>Voir la carte</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="carte-titre">
+    <div class="container carte-brief">
+      <div class="carte-brief__head">
+        <h2 id="carte-titre">Mézès, brochettes, agneau</h2>
+        <p class="lead">Dolmas et loukanikas faits maison, gigot d’agneau flambé au cognac grec.</p>
+        <a class="link" href={`${base}menu/`}>Toute la carte</a>
+      </div>
+      <ul class="rows">
+        {choix.map((p) => (
+          <li class="row">
+            <span class="row__nom">{p.nom.replace(/ \((min\. 2 couverts, )?par personne\)/, '')}</span>
+            <span class="row__prix num">{p.prix}{par(p.nom) || /^Le Gigot/.test(p.nom) ? <small> par personne</small> : null}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band band--paper2 section" aria-labelledby="salle-titre">
+    <div class="container salle">
+      <h2 id="salle-titre">Brique, nappes bleues, ruelle piétonne</h2>
+      <p>Takis, arrivé en Belgique à vingt ans, a repris le commerce de la rue de la Halle en 1986, juste après l’aménagement du piétonnier. Ses enfants Vangelis et Alexandra travaillent en cuisine.</p>
+    </div>
+    <Photo {...photos.salle} slot="salle" pos="50% 55%" sizes="100vw" class="salle__photo" caption="La salle en brique du Myconos, rue de la Halle." />
+  </section>
+
+  <section class="section" aria-labelledby="groupes-titre">
+    <div class="container">
+      <h2 id="groupes-titre">Menus de groupes, dès 15 personnes</h2>
+      <div class="wells">
+        {carte.menus.map((m, i) => (
+          <article class="well">
+            <p class="well__prix num">{m.prix.replace(',00', '').replace(' / personne', '')}<small> par personne</small></p>
+            <p>{m.description.replace(/^Pour groupes de 15 personnes ou plus\. /, '')}</p>
+            <a class="link" href={i === 0 ? pdfs.menu40 : pdfs.menu55} rel="noopener">Télécharger le menu à {i === 0 ? '40' : '55'}&nbsp;€</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--ink section" aria-labelledby="avis-titre">
+    <div class="container">
+      <h2 id="avis-titre">Ce que disent les convives</h2>
+      <ul class="avis">
+        {carte.avis.slice(0, 3).map((a) => (
+          <li><blockquote><p>«&nbsp;{a.texte.replace(/\.$/, '')}&nbsp;»</p><footer>{a.source}</footer></blockquote></li>
+        ))}
+      </ul>
+      <p class="small">Extraits d’avis publiés sur Sluurpy et Trouve Ton Resto, repris tels quels.</p>
+    </div>
+  </section>
+
+  <section class="section" id="horaires" aria-labelledby="horaires-titre">
+    <div class="container infos">
+      <div>
+        <h2 id="horaires-titre">Horaires</h2>
+        <Horaires />
+        <p class="notice">{fermetures}</p>
+      </div>
+      <div class="infos__lieu">
+        <h2>Adresse</h2>
+        <p class="lead">{resto.rue}<br />{resto.ville}</p>
+        <p>Plats à emporter possibles, d’après la vitrine.</p>
+        <a class="link" href={`${base}plan/`}>Voir le plan</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--paper2 section close" aria-labelledby="resa-titre">
+    <div class="container close__grid">
+      <div>
+        <h2 id="resa-titre">Réserver une table</h2>
+        <p class="lead">Par téléphone uniquement, pendant les heures d’ouverture.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={resto.telHref}>Appeler le {resto.tel}</a>
+        </div>
+      </div>
+      <Photo {...photos.parasol} slot="close" sizes="(min-width: 60rem) 45vw, 100vw" caption="La terrasse piétonne, rue de la Halle." />
+    </div>
+  </section>
+</Base>

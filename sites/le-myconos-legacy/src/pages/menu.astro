@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import { carte, pdfs, resto } from '../data/site';
+const id = (s: string) => 'c-' + s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');
+const court = (s: string) => s.replace(/\s*\(.*\)$/, '').replace(/ \(extraits.*$/, '');
+const dispo = [
+  ['Entrées', pdfs.entrees], ['Plats', pdfs.plats], ['Spécialités et poissons', pdfs.specialites],
+  ['Enfants', pdfs.enfants], ['Boissons', pdfs.boissons], ['Vins grecs', pdfs.vins], ['English menu', pdfs.english],
+];
+---
+<Base page="menu" title="La carte, Le Myconos, restaurant grec à Namur" description="La carte 2026 du Myconos : mézès, brochettes, rôtis d’agneau, grillades, mijotés, spécialités du chef, carte enfants et vins grecs, avec les prix.">
+  <section class="section section--first" aria-labelledby="titre">
+    <div class="container">
+      <h1 id="titre">La carte</h1>
+      <p class="lead">Carte 2026, prix en euros. Réservation par téléphone au <a href={resto.telHref}>{resto.tel}</a>.</p>
+      <nav class="index" aria-label="Rubriques de la carte">
+        <ul>
+          {carte.carte.map((c) => <li><a href={`#${id(c.categorie)}`}>{court(c.categorie)}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </section>
+  {carte.carte.map((c, i) => (
+    <section class={`section section--rows${i % 2 ? ' band band--paper2' : ''}`} id={id(c.categorie)} aria-labelledby={`${id(c.categorie)}-t`}>
+      <div class="container rows-wrap">
+        <h2 id={`${id(c.categorie)}-t`}>{court(c.categorie)}</h2>
+        <ul class="rows">
+          {c.plats.map((p) => (
+            <li class="row">
+              <span class="row__nom">{p.nom}{p.description && <small class="row__desc">{p.description}</small>}</span>
+              <span class="row__prix num">{p.prix}</span>
+            </li>
+          ))}
+        </ul>
+        {/\((min|extraits)/.test(c.categorie) && <p class="small">{c.categorie.match(/\(([^)]*)\)/)![1].replace(/^./, (x) => x.toUpperCase())}.</p>}
+      </div>
+    </section>
+  ))}
+  <section class="section" aria-labelledby="pdf-t">
+    <div class="container">
+      <h2 id="pdf-t">Les cartes complètes</h2>
+      <ul class="pdfs">
+        {dispo.map(([l, h]) => <li><a class="link" href={h} rel="noopener">{l}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
