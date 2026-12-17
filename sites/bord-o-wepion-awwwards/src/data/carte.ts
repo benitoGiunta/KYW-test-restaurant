@@ -122,7 +122,7 @@ export const plats: Plat[] = [
  },
  {
   "nom": "Effiloché de canard confit",
-  "desc": "Jus aux cèpes, parmesan et petits pois. Choix de pâtes : pennes, spaghettis, tagliatelles ou pappardelles.",
+  "desc": "Jus aux cèpes, parmesan et petits pois. Choix de pâtes : pennes, spaghettis, tagliatelles ou pappardelles.",
   "prix": 26,
   "cat": "Pâtes fraîches"
  },
@@ -350,14 +350,14 @@ export const plats: Plat[] = [
  },
  {
   "nom": "Glaces",
-  "desc": "Choix : vanille, chocolat, moka, pistache, fraise.",
+  "desc": "Choix : vanille, chocolat, moka, pistache, fraise.",
   "prix": 4,
   "note": "la boule / 8 € les deux boules",
   "cat": "Desserts"
  },
  {
   "nom": "Sorbet",
-  "desc": "Choix : citron, framboise, fruit de la passion.",
+  "desc": "Choix : citron, framboise, fruit de la passion.",
   "prix": 4,
   "note": "la boule / 8 € les deux boules",
   "cat": "Desserts"

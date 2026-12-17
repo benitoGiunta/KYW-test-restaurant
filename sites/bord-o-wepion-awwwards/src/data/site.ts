@@ -10,7 +10,7 @@ const NB = '\u00a0';
 export const site = {
   nom: 'Bord’O',
   baseline: 'Une brasserie nouvelle génération',
-  description: 'Bord’O, brasserie nouvelle génération sur les quais de Wépion, à Namur : cuisine française aux influences du monde, terrasse et vue sur la Meuse. Ouvert 7 jours sur 7.',
+  description: 'Bord’O, brasserie nouvelle génération sur les quais de Wépion, à Namur : cuisine française aux influences du monde, terrasse et vue sur la Meuse. Ouvert 7 jours sur 7.',
   adresse: { rue: 'Rue Adrien de Prémorel', numero: '29', cp: '5100', commune: 'Wépion (Namur)', pays: 'BE' },
   telephoneLisible: `081${NB}/${NB}812${NB}229`,
   telephoneHref: 'tel:+3281812229',
@@ -19,7 +19,7 @@ export const site = {
   reservationUrl: 'https://aurorarestaurant.pro/r/bord-o-1w00',
   siteClient: 'https://www.bord-o.be',
   planUrl: 'https://www.openstreetmap.org/search?query=Rue%20Adrien%20de%20Pr%C3%A9morel%2029%2C%205100%20Namur',
-  credit: 'Photos : Bord’O',
+  credit: 'Photos : Bord’O',
 } as const;
 
 /** Horaires affichés : la cuisine, du lundi au samedi puis le dimanche. */
@@ -38,10 +38,10 @@ export const ouvertureJsonLd = [
 
 export const signatures = [
   { nom: 'Tartare Signature', desc: 'Bœuf relevé, brioche dorée, crème truffée, pickles d’oignon, cheveux d’ange.', prix: 8, note: 'la pièce', photo: 'tartine' },
-  { nom: 'Os à moelle', desc: 'Pleurotes poêlés et pain toasté.', prix: 21, photo: 'apero' },
-  { nom: 'Ris de veau', desc: 'Purée de butternut fumée, légumes du moment, pickles.', prix: 39, photo: 'sombre' },
-  { nom: 'Côte à l’os limousine', desc: 'Pomme de terre rissolée et os à moelle, pour deux.', prix: 85, note: 'pour 2 personnes', photo: 'fourchette' },
-  { nom: 'La Bouillabaisse', desc: 'Pêche du jour, jus façon bouillabaisse, pain toasté.', prix: 32, photo: 'riz' },
+  { nom: 'Os à moelle', desc: 'Pleurotes poêlés et pain toasté.', prix: 21 },
+  { nom: 'Ris de veau', desc: 'Purée de butternut fumée, légumes du moment, pickles.', prix: 39 },
+  { nom: 'Côte à l’os limousine', desc: 'Pomme de terre rissolée et os à moelle, pour deux.', prix: 85, note: 'pour 2 personnes' },
+  { nom: 'La Bouillabaisse', desc: 'Pêche du jour, jus façon bouillabaisse, pain toasté.', prix: 32 },
 ] as const;
 
 export const plateaux = [
@@ -60,7 +60,7 @@ export const menuEnfants = [
 
 export const services = [
   'Terrasse sur les quais',
-  'Ponton privé : on peut venir par la Meuse',
+  'Ponton privé : on peut venir par la Meuse',
   'Parking public',
   'Plain-pied, toilettes PMR',
   'WIFI',
@@ -73,7 +73,7 @@ export const histoire = {
   titre: 'Un lieu au bord de l’eau, tenu par Semih.',
   paragraphes: [
     'Derrière Bord’O, il y a Semih, un passionné de cuisine et d’accueil qui a fait le pari d’un lieu chaleureux et raffiné sur les quais de Wépion.',
-    'La salle est lumineuse, l’architecture moderne ; depuis les tables on voit la Meuse et, plus loin, le château de Dave. La carte mêle classiques de brasserie et influences méditerranéennes, asiatiques ou orientales, avec des produits frais et des plats faits maison.',
+    'La salle est lumineuse, l’architecture moderne ; depuis les tables on voit la Meuse et, plus loin, le château de Dave. La carte mêle classiques de brasserie et influences méditerranéennes, asiatiques ou orientales, avec des produits frais et des plats faits maison.',
     'La cuisine tourne sept jours sur sept, et la maison reste ouverte toute la journée pour un verre ou un dessert.',
   ],
 } as const;
