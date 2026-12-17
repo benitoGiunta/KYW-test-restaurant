@@ -37,7 +37,7 @@ export const horaires = [
   { jour: 'Jeudi', en: 'Thursday', plage: '11\u00a0h\u00a030 à 21\u00a0h\u00a030', ouvert: true },
   { jour: 'Vendredi', en: 'Friday', plage: '11\u00a0h\u00a030 à 21\u00a0h\u00a030', ouvert: true },
   { jour: 'Samedi', en: 'Saturday', plage: '11\u00a0h\u00a030 à 21\u00a0h\u00a030', ouvert: true },
-  { jour: 'Dimanche', en: 'Sunday', plage: 'fermé (à confirmer)', ouvert: false },
+  { jour: 'Dimanche', en: 'Sunday', plage: 'fermé', ouvert: false },
 ] as const;
 export const ouverture = { ouvre: '11:30', ferme: '21:30' };
 

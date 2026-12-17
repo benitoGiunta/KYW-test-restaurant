@@ -68,7 +68,7 @@ export const site: Restaurant = {
   reservation: { outil: 'Zenchef', url: 'https://bookings.zenchef.com/results?rid=379530&pid=1001', aConfirmer: true },
   livraison: { rayon: '15 km', commande: 'https://www.sushiworld.be' },
   horaires: [jour('lundi'), jour('mardi'), jour('mercredi'), jour('jeudi'), jour('vendredi'), jour('samedi'),
-    { jour: 'dimanche', creneaux: [], note: 'fermé (à confirmer)' }],
+    { jour: 'dimanche', creneaux: [], note: 'fermé' }],
   reseaux: [{ nom: 'Instagram', url: 'https://www.instagram.com/sushiworldbe/' }],
   carte: (carteJson.carte as Categorie[]).map((c) => ({ ...c, plats: c.plats.map((p) => ({ ...p, description: nettoyerPieces(p.description) })) })),
   menus: carteJson.menus as Menu[],

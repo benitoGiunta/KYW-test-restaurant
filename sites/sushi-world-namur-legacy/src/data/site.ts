@@ -18,7 +18,7 @@ export const resto = {
   franchise: 'https://www.sushiworld.be/franchise',
 };
 
-// Horaires du dossier : lundi à samedi 11:30-21:30, dimanche fermé (à confirmer).
+// Horaires du dossier : lundi à samedi 11:30-21:30, dimanche fermé.
 export const horaires = [
   { jour: 'Lundi', ouvert: true }, { jour: 'Mardi', ouvert: true }, { jour: 'Mercredi', ouvert: true },
   { jour: 'Jeudi', ouvert: true }, { jour: 'Vendredi', ouvert: true }, { jour: 'Samedi', ouvert: true },
