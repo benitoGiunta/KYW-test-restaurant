@@ -62,6 +62,5 @@ export const pratique = {
   emporter: 'Tous les plats sont à emporter.',
   addition: 'Une table, une addition, un seul paiement par Bancontact.',
   evenement: 'Pour fêter un événement, le samedi soir, la maison accueille jusqu\u2019à 10 personnes avec un menu adapté sur demande.',
-  tableMax: 'Le soir, les tables sont limitées à 6 personnes (indication du flyer 2023).',
 };
 export const mapUrl = `https://www.openstreetmap.org/?mlat=${restaurant.geo.lat}&mlon=${restaurant.geo.lon}#map=18/${restaurant.geo.lat}/${restaurant.geo.lon}`;
