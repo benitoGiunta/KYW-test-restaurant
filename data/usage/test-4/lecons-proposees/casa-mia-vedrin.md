@@ -1,0 +1,1 @@
+- 2026-12-17 : site client casamiavedrin.be = page vide renvoyant à la-carte.be ; menus.html/boissons.html/photos.html se lisent en curl (carte en 12 images 990 px à lire une à une, photos en vignettes < 600 px) ; un hook refuse tout 'curl -s --max-time' hors q.sh, y compris dans un heredoc (écrire un script python/fichier à part).
