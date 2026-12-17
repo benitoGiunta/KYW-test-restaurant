@@ -1,0 +1,77 @@
+---
+import '../styles/page.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import KywFooter from '@kyw/footer';
+import { resto, horaires } from '../data/site';
+interface Props { title: string; description: string; page?: string }
+const { title, description, page = 'accueil' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${base}og.jpg`, Astro.site).href;
+// Données structurées : seulement des faits du dossier (adresse, téléphone, horaires).
+const ldJson = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: resto.nom,
+  image: ogImage,
+  telephone: resto.tel,
+  address: { '@type': 'PostalAddress', streetAddress: 'Rue de la Sitrée 1', postalCode: '5020', addressLocality: 'Vedrin (Namur)', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: resto.geo.lat, longitude: resto.geo.lon },
+  servesCuisine: ['Pizzeria italienne'],
+  sameAs: [resto.facebook, resto.google],
+  openingHoursSpecification: horaires.flatMap((d) => d.plages.map((p) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${d.iso}`, opens: p[0], closes: p[1] }))),
+});
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="fr_BE" />
+    <meta name="theme-color" content="#161412" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@200;400&family=Barlow:wght@300;400&display=swap" rel="stylesheet" />
+    <script>document.documentElement.classList.add('js')</script>
+    <script type="application/ld+json" set:html={ldJson} is:inline></script>
+  </head>
+  <body data-page={page}>
+    <a class="visually-hidden" href="#contenu">Aller au contenu</a>
+    <Nav />
+    <main id="contenu"><slot /></main>
+    <Footer />
+    <script>
+      // Switcher de la carte : le premier panneau est visible sans script (tous le sont, en liste).
+      const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab'));
+      const panels = Array.from(document.querySelectorAll<HTMLElement>('.panel'));
+      const show = (i: number, focus = false) => {
+        tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+        panels.forEach((p, k) => { p.hidden = k !== i; });
+        if (focus) tabs[i].focus();
+      };
+      if (tabs.length) {
+        show(0);
+        tabs.forEach((t, i) => {
+          t.addEventListener('click', () => show(i));
+          t.addEventListener('keydown', (e) => {
+            const n = tabs.length;
+            if (e.key === 'ArrowRight') { e.preventDefault(); show((i + 1) % n, true); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); show((i + n - 1) % n, true); }
+            if (e.key === 'Home') { e.preventDefault(); show(0, true); }
+            if (e.key === 'End') { e.preventDefault(); show(n - 1, true); }
+          });
+        });
+      }
+    </script>
+    <KywFooter base={base} />
+  </body>
+</html>

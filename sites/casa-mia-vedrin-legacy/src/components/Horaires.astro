@@ -1,0 +1,36 @@
+---
+import { resto, horaires, heure } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${resto.geo.lat},${resto.geo.lon}`;
+---
+<section class="section visit" id="horaires" aria-labelledby="horaires-titre">
+  <div class="container cols visit__in">
+    <h2 id="horaires-titre">Horaires et adresse</h2>
+    <dl class="schedule">
+      {horaires.map((d) => (
+        <div class={d.plages.length ? undefined : 'is-closed'}>
+          <dt>{d.jour}</dt>
+          <dd>
+            {d.plages.length === 0 && 'Fermé'}
+            {d.plages.map((p, i) => (<>{i > 0 && ' et '}<time>{heure(p[0])}</time> à <time>{heure(p[1])}</time></>))}
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <div class="place">
+      <address>
+        {resto.adresse.rue}<br />{resto.adresse.cp} {resto.adresse.commune}
+      </address>
+      <p><a class="link" href={`tel:${resto.tel}`}>{resto.telephone}</a></p>
+      <ul>
+        <li>Parking public, terrasse, wifi</li>
+        <li>Plats végétariens, plats enfants, service traiteur</li>
+        <li>Paiement : {resto.paiements.join(', ')}</li>
+      </ul>
+      <div class="actions">
+        <a class="btn btn--primary" href={`tel:${resto.tel}`}>Réserver au {resto.telephone}</a>
+        <a class="btn" href={itineraire} rel="noopener">Itinéraire</a>
+      </div>
+    </div>
+  </div>
+</section>
