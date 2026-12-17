@@ -9,6 +9,18 @@ const { title, description = site.description, page = '' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const full = title ? `${title} | ${site.nom}` : `${site.nom} | Cuisine marocaine halal à Namur`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const estAccueil = Astro.url.pathname.replace(/\/?$/, '/') === base;
+const ld = estAccueil ? JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: site.nom,
+  url: canonical,
+  telephone: '+32494488389',
+  servesCuisine: 'Marocaine',
+  address: { '@type': 'PostalAddress', streetAddress: `${site.adresse.rue} ${site.adresse.numero}`, postalCode: site.adresse.cp, addressLocality: site.adresse.commune, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lon },
+}) : null;
+const descr = description;
 ---
 <!doctype html>
 <html lang="fr">
@@ -19,6 +31,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <title>{full}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={descr} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    {ld && <script type="application/ld+json" set:html={ld} />}
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

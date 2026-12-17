@@ -46,7 +46,7 @@ export const depuis = (cat: string) => {
 export const slugCat = (c: string) => c.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 // Avis du site d'origine (Takeaway.com via le-mechoui.be/review), repris mot pour mot, à faire valider par le client.
-export const notes = { note: '5/5', nombre: 752, source: 'Takeaway.com, avis de clients ayant commandé' };
+export const notes = { note: '5/5', nombre: 752, source: 'clients Takeaway.com ayant commandé' };
 export const avis: Avis[] = [
   { texte: 'Très bon et généreusement servi. Viande d’agneau délicieuse, cuisson parfaite, belle portion. Idem pour les légumes. Je recommande vivement !', auteur: 'ROUYR', date: '16 janvier 2026', source: 'Takeaway.com' },
   { texte: 'Un délice très bonne brochettes et merci pour l’entrecôte , bravo chef . Je recommande ce restaurant que des très bonne choses', auteur: 'Vanmarsenille', date: '23 mars 2026', source: 'Takeaway.com' },
