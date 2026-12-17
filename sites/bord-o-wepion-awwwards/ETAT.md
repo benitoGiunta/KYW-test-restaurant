@@ -30,3 +30,8 @@
 - Nom de photo : 18-plat-creme-sombre et 08-table-ronde renommés sans accent dans src/assets/photos.
 - Serveur de test port 4417 (phase 1) et 4437 (phase 2) : arrêtés en fin de phase.
 - Les lignes de l’index d’accueil ne sont pas des liens : leur survol (liseré tracé, nom en bordeaux) est décoratif.
+
+## Phase 3 (17/12/2026) : QA
+- Fait : LCP mobile 3620 à 1060 (accroche plus masquée), phrases répétées supprimées, cibles .lien 24 px, OG composée, audit 0 FAIL, RAPPORT.md écrit, build OK.
+- Reste : critique jury indépendant (non fait), recapture carte et cibles .lien, relire 4 contrastes à vérifier de l'accueil, points 35, 41, 45, 48 à 63 de DESIGN.md non cochés avec preuve.
+- Serveur 4400 arrêté.
