@@ -2,17 +2,23 @@
 import Nav from '../components/Nav.astro';
 import KywFooter from '@kyw/footer';
 import SiteFooter from '../components/SiteFooter.astro';
-import { resto } from '../data/site';
+import { resto, horaires } from '../data/site';
 import '../styles/page.css';
 interface Props { title: string; description: string; page?: string }
 const { title, description, page = '' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const ff = (fam: string, file: string, w: string) => `@font-face{font-family:'${fam}';font-style:normal;font-weight:${w};font-display:swap;src:url(${base}fonts/${file}) format('woff2');}`;
 const fontFaces = [ff('Yeseva One', 'yeseva-one-400-normal.woff2', '400'), ff('Archivo', 'archivo-400-500.woff2', '400 500'), ff('Archivo Narrow', 'archivo-narrow-600-normal.woff2', '600')].join('');
+const siteUrl = new URL(base, Astro.site ?? 'https://kyw-test-restaurant.vercel.app').href;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://kyw-test-restaurant.vercel.app').href;
+const ogImage = new URL(`${base}photos/p01-full.webp`, Astro.site ?? 'https://kyw-test-restaurant.vercel.app').href;
+const dayEn: Record<string, string> = { Lundi: 'Monday', Mardi: 'Tuesday', Mercredi: 'Wednesday', Jeudi: 'Thursday', Vendredi: 'Friday', Samedi: 'Saturday', Dimanche: 'Sunday' };
 const ld = JSON.stringify({
   '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.nom, telephone: resto.tel, email: resto.email,
   address: { '@type': 'PostalAddress', streetAddress: 'Rue Adrien de Prémorel 29', postalCode: '5100', addressLocality: 'Wépion', addressCountry: 'BE' },
   servesCuisine: ['Brasserie', 'Française'], acceptsReservations: true,
+  url: siteUrl, image: ogImage,
+  openingHoursSpecification: horaires.map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: dayEn[h.jour], opens: h.plages[0][0], closes: h.plages[h.plages.length - 1][1] })).flatMap((o, i) => horaires[i].plages.map(([opens, closes]) => ({ ...o, opens, closes }))),
 });
 ---
 <!doctype html>
@@ -23,6 +29,14 @@ const ld = JSON.stringify({
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:site_name" content={resto.nom} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
     <meta name="theme-color" content="#3a2418" />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <script is:inline>document.documentElement.classList.add('js');</script>

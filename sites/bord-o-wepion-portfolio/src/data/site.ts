@@ -568,7 +568,7 @@ export interface Plateau { nom: string; prix: string; contenu: string[] }
 export interface LigneEcailler { nom: string; detail: string; prix: string }
 export interface PointPlan { numero: number; nom: string; detail: string; x: number; y: number; placeholder: boolean }
 export interface Regle { texte: string; placeholder: boolean }
-export interface Service { jour: Jour; debut: string; fin: string; nom: 'midi' | 'soir' }
+export interface Service { jour: Jour; debut: string; fin: string; nom: 'midi' | 'soir' | 'continu' }
 
 /** Trois univers sous le nom (tous prouvés par le dossier). */
 export const univers = [
@@ -621,7 +621,7 @@ export const plan: PointPlan[] = [
 
 /** Services (réels, dérivés des horaires) : alimentent la ligne de temps 08h-23h. */
 export const services: Service[] = site.horaires.flatMap((h) =>
-  h.creneaux.map((c) => ({ jour: h.jour, debut: c.ouverture, fin: c.fermeture, nom: c.ouverture < '16:00' ? 'midi' : 'soir' }) as Service),
+  h.creneaux.map((c) => ({ jour: h.jour, debut: c.ouverture, fin: c.fermeture, nom: c.ouverture < '16:00' ? (c.fermeture > '20:00' ? 'continu' : 'midi') : 'soir' }) as Service),
 );
 
 /** Citation de la terrasse : texte du site client (Dossier, Cadre). */

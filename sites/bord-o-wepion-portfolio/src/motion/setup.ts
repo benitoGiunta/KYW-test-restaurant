@@ -102,14 +102,14 @@ function ligneDeTemps() {
     root.querySelectorAll<HTMLElement>('[data-jour]').forEach((r) => r.classList.toggle('is-aujourdhui', r.dataset.jour === jour));
     const encours = services.find((s) => s.jour === jour && m >= min(s.debut) && m < min(s.fin));
     if (badge) {
-      if (encours) badge.textContent = `Ouvert, service du ${encours.nom} jusqu'à ${encours.fin.replace(':', 'h')}`;
+      if (encours) badge.textContent = `Ouvert, service ${encours.nom === 'continu' ? 'continu' : 'du ' + encours.nom} jusqu'à ${encours.fin.replace(':', 'h')}`;
       else {
         let prochain: typeof services[number] | undefined;
         let dans = '';
         for (let i = 0; i < 7 && !prochain; i++) {
           const j = jours[(now.getDay() + i) % 7];
           prochain = services.find((s) => s.jour === j && (i > 0 || m < min(s.debut)));
-          if (prochain) dans = i === 0 ? 'ce ' + prochain.nom : i === 1 ? 'demain' : j;
+          if (prochain) dans = i === 0 ? (prochain.nom === 'continu' ? 'continu' : 'ce ' + prochain.nom) : i === 1 ? 'demain' : j;
         }
         badge.textContent = prochain ? `Fermé, prochain service ${dans} à ${prochain.debut.replace(':', 'h')}` : 'Fermé';
       }
