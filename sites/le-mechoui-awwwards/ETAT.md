@@ -1,4 +1,8 @@
-# ETAT : le-mechoui-awwwards, construction-2 (phase 2 sur 3)
+# ETAT : le-mechoui-awwwards, construction-3 terminée (QA, 17/12/2026)
+## Phase 3
+Corrections et mesures : voir RAPPORT.md (og.png, cibles, hovers, LCP 2112, 0 FAIL audit). Reste : idleMotion, jury indépendant non fait, contrastNeedsReview à l'œil. Build final OK.
+
+# Historique phase 2
 ## Fait (phase 1)
 - Concept « La broche », Concept Card, système, pages `/`, `/carte/`, `/a-propos/`, `/reservation/`, 404, checklist 1 à 18.
 ## Fait (phase 2, 17/12/2026)

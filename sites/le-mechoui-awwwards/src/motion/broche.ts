@@ -1,6 +1,6 @@
 // Module pilote « La broche » (patterns.md § 1). Une variable : le tour de la broche.
 //   tour = progression du scroll de la page (un tour complet du haut au bas)
-//        + rotation de repos (15 degrés par seconde, la broche tourne sur le feu)
+//        + rotation de repos (30 degrés par seconde, la broche tourne sur le feu)
 //        + vitesse du scroll (la broche s'emballe quand on défile vite)
 //        + pointeur (±10 degrés, la broche réagit avant le premier scroll).
 // Ce tour est distribué à tout ce qui porte le concept : les nœuds en losange de chaque pièce (--rot),
@@ -34,7 +34,7 @@ function apply() {
 }
 
 function tick(_t: number, dt: number) {
-  spin += (Math.min(dt, 64) / 1000) * (15 + Math.min(Math.abs(vitesse), 60) * 4);
+  spin += (Math.min(dt, 64) / 1000) * (30 + Math.min(Math.abs(vitesse), 60) * 4);
   vitesse *= 0.92;
   apply();
 }
