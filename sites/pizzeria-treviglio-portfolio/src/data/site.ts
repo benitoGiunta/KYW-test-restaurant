@@ -142,7 +142,7 @@ export const site: Restaurant = {
   },
   pizze: { categories: ['Pizzas cuites au four à bois'], supplements: [] },
   emporter: {
-    intro: 'La maison propose ses pizzas et ses plats sur place, à emporter et en livraison. Conditions, délais et zone de livraison : à confirmer auprès du restaurant.',
+    intro: 'La maison propose ses pizzas et ses plats sur place, à emporter et en livraison. Pour les conditions, les délais et la zone de livraison, appelez le restaurant.',
     lignes: [
       { libelle: 'Téléphone fixe', valeur: '+32 81 57 07 90' },
       { libelle: 'Mobile', valeur: '+32 493 76 29 27' },

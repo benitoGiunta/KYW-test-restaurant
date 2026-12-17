@@ -54,7 +54,7 @@ export const avis = [
   'Très bon accueil. Le patron met les clients à l’aise. Plats copieux, produits de qualité. Pizza savoureuse. Avons passé un agréable moment.',
   'Super restaurant à l’ambiance familiale. Service aux petits oignons. Plats authentiques et parfaitement exécutés ! On recommande :)',
 ];
-export const sourceAvis = 'Avis affiché sur le site actuel, auteur et plateforme non indiqués (à vérifier)';
+export const sourceAvis = 'Avis tiré du site actuel du restaurant';
 
 // JSON-LD Restaurant (F1-1) : pas de note, aucune donnée inventée.
 const hr = (days: string[], closes: string) => [
