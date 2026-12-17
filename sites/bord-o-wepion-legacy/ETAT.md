@@ -1,20 +1,13 @@
-# ETAT · bord-o-wepion · variante legacy · phase 2 terminée (17/12/2026)
+# ETAT · bord-o-wepion · variante legacy · phase 3 terminée (17/12/2026)
 
-## Fait (phase 1 + 2)
-Phase 1 : audit, deal Solstice, comps, DESIGN.md, 5 pages, build.
-Phase 2 : nav mobile en popover (`<nav popover>` dans la pastille, bouton Menu/Fermer synchronisé, Escape et clic extérieur natifs, repli crossfade), boutons à huit états et `(hover: hover)`, focus or clair sur les bandes brunes, cibles 44 px (nav, pied, liens en `pointer: coarse`), jour courant des horaires (script, Europe/Brussels, phrase « Aujourd’hui, … » dans `[data-now]`), un seul reveal (six rangées de l’accueil, visible sans script et en reduced motion), scroll doux hors reduced motion, hero review (self), reproduction de la comp (comp.md), plaque alignée sur le conteneur à 1920, build OK (`dist/bord-o-wepion/legacy/`), noindex + KywFooter + mention vérifiés sur les 5 routes. Aucun débordement horizontal à 1280, 375, 320 sur 4 routes ; zéro erreur console.
+## Fait
+Phases 1 et 2 : audit, deal Solstice, 5 pages, nav popover, états, jour courant, reveal unique.
+Phase 3 : sloplint --render sur 4 URL, 0 FAIL, 0 REFLEX ouvert (waivers 8, 59, 69, 77, 78 ; answered F6, F20) ; 34 et 50 portés par Base.astro et carte.astro ; `text-wrap: balance` ; annonce et « À emporter » aérées ; finish review en auto-notation ; ecailler, reservation, 404 contrôlées à 1440 et 375 (aucun débordement, nav sans chevauchement) ; build OK, noindex + KywFooter + mention sur les 5 pages ; DESIGN.md complété ; RAPPORT.md écrit.
 
-## Reste (phase 3)
-sloplint --render sur toutes les pages (FAIL 34 et 50 statiques tenus par duplication dans page.css, à confirmer), finish review, shoot complet par l'agent captures, RAPPORT.md, leçons.
-
-## Décisions et hypothèses
-- Pas de formulaire : l’original renvoie vers aurorarestaurant.pro (primaire) et seat-flex (alternatif, à confirmer) ; ces liens sont la réservation.
-- Pas de signature animée ni de pattern de scroll (posture restrained, hero = LCP) ; écart assumé, noté dans DESIGN.md.
-- Hero review faite en auto-notation (`self`) : pas d’outil Agent en session d’agent.
-- Reste de phase 1 inchangé : boissons à relire (deux groupes ambigus), texte de Semih à vérifier, photos 24 et 25 non utilisées.
+## Reste
+Rien de bloquant. À confirmer par le client : lien seat-flex, adresse n° 29 contre 27, deux groupes de boissons, texte de Semih.
 
 ## Pièges
-- Serveur de dev arrêté en fin de phase ; en relancer un si besoin (`KYW_BASE=/bord-o-wepion/legacy/ pnpm exec astro dev --root sites/bord-o-wepion-legacy --port 4321`).
-- Seule cible sous 44 px : « Réalisé par » du paquet KywFooter (24 px), non modifiable.
-- Lien « Réserver » de la nav va vers `/reservation/` ; les boutons de page vont vers le service externe.
-- `.hallmark/shots/` et `comp-vs-build-1280x800.png` sont locaux (gitignorés).
+- sloplint ne suit pas `@import` ; waiver en trois champs avec un mot commun au fichier.
+- Le « 404 » des captures est la réponse brute de serve.mjs ; la vraie page est `404.html`.
+- Serveur de dev arrêté.
