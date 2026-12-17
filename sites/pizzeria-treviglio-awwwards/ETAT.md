@@ -1,4 +1,4 @@
-# ETAT : pizzeria-treviglio awwwards, fin de la phase 2
+# ETAT : pizzeria-treviglio awwwards, fin de la phase 3 (QA faite)
 
 ## Fait (phase 1)
 - DESIGN.md (concept A « Trois couches », Concept Card, système, plan), 5 pages, contenu réel, build.
@@ -27,3 +27,6 @@
 ## Pièges
 - Une chaîne Bash qui contient un script non enveloppé par `scripts/q.sh` (planche.py, node) est refusée en entier, heredoc compris : écrire le script avec l'outil Write.
 - `planche.py` recadre les captures mobiles : mesurer la position réelle (`getBoundingClientRect`) avant de conclure à un débordement.
+
+## Phase 3
+Fait : corrections contraste rosso, cibles pied, débordement anneau, hovers logo ; rebuild et audit 0 FAIL. Reste : critique jury indépendant (Agent absent), OG à regénérer si le hero change.
