@@ -40,7 +40,7 @@ function marquee() {
     const d = new Date();
     const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     const auj = parJour(jours[d.getDay()]);
-    let texte = 'Horaires à confirmer';
+    let texte = 'Couscous, tajines, grillades';
     let etat = '';
     const ouvert = auj?.c.find((c) => c.ouverture <= hhmm && hhmm < c.fermeture);
     const suivant = auj?.c.find((c) => c.ouverture > hhmm);
