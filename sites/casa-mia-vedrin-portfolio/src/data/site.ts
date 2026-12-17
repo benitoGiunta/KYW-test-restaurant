@@ -212,7 +212,7 @@ export const guinguette = {
     terrasse: { connue: true, detailsPlaceholder: true },
   },
   /** Carte datée : la carte du dossier date d'octobre 2023. */
-  carteDate: 'Carte du 10 octobre 2023 : prix et plats à confirmer avec le restaurant',
+  carteDate: 'Carte du 10 octobre 2023',
   manifeste: {
     titre: ['Simple, convivial', 'et généreux'],
     motItalique: 'généreux',
