@@ -127,7 +127,17 @@ html.motion .badge svg { animation: tourne 14s linear infinite; }
 .badge text { font-family: var(--f-body); font-weight: 700; font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; fill: currentColor; }
 /* La main reste petite au centre : `.badge svg` (absolu, 100 %) l'agrandissait à toute la pastille (REVISION-1, F2-6). */
 .badge .badge__main { position: relative; inset: auto; width: 2.2rem; height: 2.2rem; }
-.table__rail { display: none; }
+.table .table__rail { display: none; }
+/* Signature : état « table touchée » et bouton de remise en ordre */
+.table__ranger { position: absolute; top: calc(var(--u) * 2.5); left: 50%; translate: -50% 0; z-index: 9999; font: inherit; font-weight: 700; color: var(--c-lin); background: transparent; border: 2px solid currentColor; border-radius: 999px; padding: 0.55em 1.3em; min-height: 44px; cursor: pointer; transition: background 0.25s, color 0.25s, transform 0.25s; }
+.table__ranger[hidden] { display: none; }
+.table__ranger:hover { background: var(--c-lin); color: var(--c-canard); transform: scale(1.04); }
+.table__ranger:focus-visible { outline: 3px solid var(--c-paille); outline-offset: 3px; }
+.table__titre .table__aide-txt { font-family: var(--f-body); font-style: normal; font-size: var(--t-s); color: var(--c-lin); opacity: 0.9; margin-top: 0.8em; }
+.badge { transition: opacity 0.5s, scale 0.5s; }
+.table.is-touchee .badge { opacity: 0; scale: 0.6; }
+.table__scene .tirage.is-drag { box-shadow: 0 24px 40px rgb(0 0 0 / 0.35); }
+.table__scene .tirage:focus-visible { rotate: 0deg; z-index: 40; }
 
 /* Le menu : carte blanche */
 /* La carte part d'un scale > 1 (data-reveal="scale") : avant sa révélation elle débordait de 10 px en 390 px. */
@@ -193,7 +203,9 @@ html.motion .avis__mot { --flou: 14px; }
 .grille-photos .tirage { width: 100%; cursor: default; rotate: var(--r, 0deg); transition: rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .grille-photos .tirage:hover { rotate: 0deg; }
 /* Un tirage incliné sur toute la largeur déborde de 1 px en 390 px : la grille garde une gouttière intérieure en mobile. */
-@media (max-width: 767px) { .grille-photos { padding-inline: 0.5rem; } }
+/* Viewport élargi à 404 px en émulation mobile (REVISION lecon li-micougni) : gouttière + clip sur la grille et sur le contenu. */
+@media (max-width: 767px) { .grille-photos { padding-inline: 1.25rem; overflow-x: clip; } }
+#main { overflow-x: clip; }
 
 /* Hero de page intérieure */
 .hero--page { min-height: 0; padding-block: calc(var(--u) * 8) calc(var(--u) * 6); }
@@ -250,7 +262,9 @@ html.motion .avis__mot { --flou: 14px; }
 @media (max-width: 767px) {
   .header__inner { grid-template-columns: 1fr auto; }
   .nav { position: fixed; left: 50%; bottom: max(0.75rem, env(safe-area-inset-bottom)); translate: -50% 0; z-index: var(--z-header); max-width: calc(100vw - 1.5rem); overflow-x: auto; scrollbar-width: none; box-shadow: 0 10px 30px rgb(31 26 23 / 0.25); }
-  .nav a { white-space: nowrap; }
+  .nav { gap: 0; }
+  .nav a { white-space: nowrap; padding: 0.5em 0.62em; font-size: 0.84rem; }
+  .nav a[data-nav-accueil] { display: none; }
   body { padding-bottom: 4.5rem; }
   .hero { padding-block: calc(var(--u) * 8) calc(var(--u) * 16); min-height: 0; }
   .hero__titre { font-size: clamp(2.6rem, 14vw, 3.6rem); }
@@ -265,7 +279,8 @@ html.motion .avis__mot { --flou: 14px; }
   .table { min-height: 0; }
   .table__scene { display: none; }
   .table__titre { position: static; translate: none; margin-bottom: calc(var(--u) * 3); }
-  .table__rail { display: flex; }
+  .table .table__rail { display: flex; }
+  .table__ranger, .table__titre .table__aide-txt { display: none; }
   .table__rail .tirage { --w: 14rem; rotate: var(--r); cursor: default; }
   .badge { position: relative; right: auto; bottom: auto; width: 6.5rem; height: 6.5rem; margin: calc(var(--u) * 2) auto 0; }
   .carte { padding: calc(var(--u) * 3) calc(var(--u) * 2); }
@@ -275,6 +290,8 @@ html.motion .avis__mot { --flou: 14px; }
   .footer__finale { font-size: clamp(4rem, 30vw, 7rem); }
   .marquee__groupe { font-size: var(--t-xs); }
 }
+@media (max-width: 380px) { .nav a { padding: 0.5em 0.5em; font-size: 0.78rem; } }
+@media (max-width: 340px) { .nav a { padding: 0.5em 0.38em; font-size: 0.7rem; } .header__brand { font-size: 1rem; } }
 @media (min-width: 768px) and (max-width: 1023px) {
   .nav a { padding-inline: 0.6em; }
 }
@@ -282,6 +299,8 @@ html.motion .avis__mot { --flou: 14px; }
 html:not(.motion) .table__scene .tirage { position: static; rotate: 0deg; }
 html:not(.motion) .table__scene { height: auto; display: grid; gap: calc(var(--u) * 2); grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); padding-block: calc(var(--u) * 6); }
 html:not(.motion) .table__scene .obj { display: none; }
+html:not(.motion) .table__scene { padding-inline: var(--gutter); }
+html:not(.motion) .table__scene .tirage { --w: 100%; width: 100%; }
 html:not(.motion) .table__titre { position: static; translate: none; padding-top: calc(var(--u) * 8); }
 html:not(.motion) .carte-avis, html:not(.motion) .grille-photos .tirage { rotate: 0deg; }
 html:not(.motion) .avis__mot { opacity: 0.25; }
