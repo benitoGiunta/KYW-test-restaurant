@@ -15,7 +15,7 @@ Périmètre de la preuve : QA-revue1.md ne contient des captures que pour accuei
 
 ### F0 (bloquants)
 - **F0-1 · T-faux · horaires.** `src/components/Maree.astro:34` : « Le samedi, le restaurant se privatise ; le dimanche, la cuisine se repose. » Affiché sur l'accueil et sur /reservation/ (`home/d-02-scroll.png`, `cible/d-reservation.png`). `donnees.json` : samedi 12:00-14:30 et 18:30-22:30 (ouvert), dimanche 12:00-22:30 « cuisine en continu, dimanche et jours fériés ». La phrase contredit la frise juste au-dessus (barres du samedi et dimanche pleines) et la fiche (« Cuisine ouverte 7 jours sur 7 »). Correction : supprimer la phrase ou la remplacer par « Le dimanche et les jours fériés, la cuisine reste ouverte en continu de 12h00 à 22h30 ».
-- **F0-2 · T-invente · écailler.** `src/pages/ecailler.astro:26` : « servis avec pain, beurre demi-sel et mayonnaise maison ». Absent de `donnees.json` et du dossier (grep « beurre » : 0 occurrence), non marqué `placeholder`. Visible aussi dans la méta de la page d'accueil via le même texte (`cible/d-ecailler.png`). Correction : « Trois plateaux pour deux personnes, à déguster sur place ou à emporter. » (fait étayé : plateaux 35/62/85 €, à emporter les 24, 25, 31 décembre et 1er janvier).
+- **F0-2 · T-invente · écailler.** `src/pages/ecailler.astro:26` : « servis avec pain, beurre demi-sel et mayonnaise maison ». Absent de `donnees.json` et du dossier (grep « beurre » : 0 occurrence), non marqué `placeholder`. Visible sur `cible/d-ecailler.png`. Correction : « Trois plateaux pour deux personnes, à déguster sur place ou à emporter. » (fait étayé : plateaux 35/62/85 €, à emporter les 24, 25, 31 décembre et 1er janvier).
 
 ### F1 (majeurs)
 Aucun.
