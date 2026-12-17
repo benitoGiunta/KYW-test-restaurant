@@ -28,7 +28,7 @@ export const restaurant = {
   planUrl: 'https://www.openstreetmap.org/?mlat=50.4684191&mlon=4.8557664#map=18/50.4684191/4.8557664',
   // Horaires : inconnus. Placeholder assumé, jamais présenté comme réel.
   horaires: null as null | { jour: string; plage: string }[],
-  horairesNote: 'Horaires en cours de confirmation',
+  horairesNote: 'Pour connaître les horaires, appelez le 0494 48 83 89',
   reseaux: [] as { nom: string; href: string }[],
 };
 

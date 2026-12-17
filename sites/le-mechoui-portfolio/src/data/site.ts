@@ -43,7 +43,7 @@ import carteJson from './carte.json';
 const ordre = ['Entrées', 'Couscous', 'Tajines', 'Grillades', 'Suppléments', 'Desserts', 'Boissons'];
 const carte = (carteJson as CategorieN[]).slice().sort((a, b) => ordre.indexOf(a.categorie) - ordre.indexOf(b.categorie));
 
-const aConfirmer = 'horaires à confirmer';
+const aConfirmer = 'horaires : appelez le restaurant';
 
 export const site: Restaurant = {
   slug: 'le-mechoui',
@@ -80,7 +80,7 @@ export const adresseLigne = (r: Restaurant = site) => `${r.adresse.rue} ${r.adre
 
 /** Horaires lisibles : '12:00 à 14:00, 19:00 à 21:00' ou la note. */
 export const horaireTexte = (h: Horaire) =>
-  h.creneaux.length ? h.creneaux.map((c) => `${c.ouverture} à ${c.fermeture}`).join(', ') : h.note || 'à confirmer';
+  h.creneaux.length ? h.creneaux.map((c) => `${c.ouverture} à ${c.fermeture}`).join(', ') : h.note || 'appelez le restaurant';
 
 /** Téléphone pour href="tel:" (sans espaces). */
 export const telHref = (r: Restaurant = site) => `tel:${r.telephone.replace(/\s+/g, '')}`;
