@@ -2,11 +2,24 @@
 import { u } from '../lib/url';
 import { nav, restaurant as r } from '../data/site';
 const { page = '' } = Astro.props;
+const liensMenu = [{ href: '', label: 'Accueil', id: 'accueil' }, ...nav.map((n) => ({ ...n, id: n.href.replace('/', '') }))];
 ---
 <header class="entete">
   <a class="entete__nom" href={u('')} aria-label="Le Méchoui, accueil" aria-current={page === 'accueil' ? 'page' : undefined}>Le Méchoui</a>
   <nav aria-label="Navigation principale" class="entete__nav">
     {nav.map((n) => <a class="lien" href={u(n.href)} aria-current={page === n.href.replace('/', '') ? 'page' : undefined}>{n.label}</a>)}
     <a class="btn btn--plein btn--s" href={`tel:${r.tel}`}>Appeler</a>
+    <button class="entete__menu" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span></button>
   </nav>
+  <div id="menu" class="menu" hidden>
+    <nav aria-label="Menu" class="menu__in">
+      <ul class="menu__liste">
+        {liensMenu.map((n) => (
+          <li class="menu__ligne"><a class="menu__lien" href={u(n.href)} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+      <p class="menu__ligne menu__actions"><span><a class="btn btn--plein" href={`tel:${r.tel}`}>Appeler le {r.telAffiche}</a> <a class="btn" href={r.commanderUrl} rel="noopener">Commander en ligne</a></span></p>
+      <p class="menu__ligne menu__adresse"><span>{r.adresse.rue} {r.adresse.numero}, {r.adresse.cp} {r.adresse.commune}</span></p>
+    </nav>
+  </div>
 </header>

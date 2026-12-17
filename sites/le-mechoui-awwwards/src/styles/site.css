@@ -4,26 +4,41 @@ body { font-family: var(--f-body); line-height: 1.55; }
 .display, h1, h2 { font-family: var(--f-display); font-weight: 800; letter-spacing: -0.035em; line-height: 0.95; }
 .num { font-variant-numeric: tabular-nums lining-nums; }
 .lien { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 2px; transition: background-size .4s cubic-bezier(.16,1,.3,1); }
-.lien:hover { background-size: 0 1px; background-position: 100% 100%; }
+@media (hover: hover) { .lien:hover { background-size: 0 1px; background-position: 100% 100%; } }
+.lien:focus-visible { background-size: 0 1px; background-position: 100% 100%; }
+.lien:active { opacity: .7; }
 .lien[aria-current='page'] { color: var(--c-accent); }
 
 /* En-tête */
 .entete { position: fixed; z-index: var(--z-header); inset: 0 0 auto 0; display: flex; justify-content: space-between; align-items: center; gap: var(--gutter); padding: calc(var(--u) * 1.1) var(--gutter); background: linear-gradient(var(--c-bg) 55%, transparent); font-size: var(--t-s); }
 .entete__nom { font-family: var(--f-display); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
 .entete__nav { display: flex; align-items: center; gap: clamp(.9rem, 2.4vw, 2rem); }
-@media (max-width: 520px) { .entete__nav { gap: .8rem; } .entete__nav .lien:nth-child(2) { display: none; } }
+/* Bouton Menu : téléphone seulement */
+.entete__menu { display: none; min-height: 2.75rem; min-width: 2.75rem; padding: 0 .2rem; color: inherit; font: inherit; font-weight: 500; letter-spacing: .01em; background: linear-gradient(currentColor, currentColor) 0 calc(100% - .55rem) / 100% 1px no-repeat; transition: background-size .4s cubic-bezier(.16,1,.3,1); }
+@media (max-width: 760px) {
+  .entete__nav { gap: 1rem; }
+  .entete__nav .lien { display: none; }
+  .entete__menu { display: inline-block; }
+  .entete .btn--s { min-height: 2.75rem; }
+}
+@media (hover: hover) { .entete__menu:hover { background-size: 0 1px; background-position: 100% calc(100% - .55rem); } }
+.entete__menu:focus-visible { background-size: 0 1px; }
 
 /* Boutons : rectangles, une règle de rayon (0) */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .7em 1.4em; border: 2px solid var(--c-fg); font-weight: 500; font-size: var(--t-s); letter-spacing: .01em; transition: translate .35s cubic-bezier(.16,1,.3,1), background-color .25s, color .25s; }
-.btn:hover { translate: 0 -3px; }
+/* CTA : se lève de 3 px et s'inverse (fond crème, texte bleu) */
+@media (hover: hover) { .btn:hover { translate: 0 -3px; background: var(--c-fg); border-color: var(--c-fg); color: var(--c-bg); } }
+.btn:focus-visible { translate: 0 -3px; background: var(--c-fg); border-color: var(--c-fg); color: var(--c-bg); }
+.btn:active { translate: 0 0; background: var(--c-fg); color: var(--c-bg); transition-duration: .1s; }
+.piece--braise .btn { border-color: var(--c-bg); }
 .btn--plein { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-bg); }
 .btn--s { min-height: 2.5rem; padding: .45em 1.1em; }
 
 /* La broche */
 .broche { position: relative; }
 .piece { position: relative; padding-block: clamp(4.5rem, 10vw, 10rem); --pique-c: var(--c-accent); }
-.piece::after { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; left: var(--axis); width: var(--pique); translate: -50% 0; background: var(--pique-c); transform-origin: top; pointer-events: none; }
-.piece::before { content: ''; position: absolute; z-index: 2; left: var(--axis); top: clamp(4.5rem, 10vw, 10rem); width: 1rem; height: 1rem; translate: -50% .35em; rotate: 45deg; background: var(--c-fg); }
+.piece::after { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; left: var(--axis); width: var(--pique); translate: -50% 0; scale: 1 var(--trace, 1); background: var(--pique-c); transform-origin: top; pointer-events: none; }
+.piece::before { content: ''; position: absolute; z-index: 2; left: var(--axis); top: clamp(4.5rem, 10vw, 10rem); width: 1rem; height: 1rem; translate: -50% .35em; rotate: calc(45deg + var(--rot, 0deg)); background: var(--c-fg); }
 .piece__in { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); padding-inline: var(--gutter); }
 .cote-g > .corps { grid-column: 1 / 6; grid-row: 1; }
 .cote-g > .annexe { grid-column: 8 / 13; grid-row: 1; }
@@ -44,7 +59,7 @@ body { font-family: var(--f-body); line-height: 1.55; }
 
 /* Hero (poster) */
 .hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; padding-top: 5rem; padding-bottom: clamp(2.5rem, 6vw, 5rem); }
-.hero::after { content: ''; position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--axis); width: var(--pique); translate: -50% 0; background: var(--c-accent); pointer-events: none; }
+.hero::after { content: ''; position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--axis); width: var(--pique); translate: -50% 0; scale: 1 var(--trace, 1); transform-origin: top; background: var(--c-accent); pointer-events: none; }
 .hero__titre { align-self: center; padding-inline: var(--gutter); font-size: var(--t-mega); line-height: 0.86; letter-spacing: -0.05em; padding-bottom: .12em; }
 .hero__le { display: block; font-size: var(--t-l); letter-spacing: -0.03em; color: var(--c-muted); line-height: 1; margin-bottom: .25em; }
 .hero__bas { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); padding-inline: var(--gutter); align-items: end; }
@@ -54,6 +69,7 @@ body { font-family: var(--f-body); line-height: 1.55; }
   .hero__titre { padding-left: calc(var(--axis) + 1.4rem); }
   .hero__bas { display: block; padding-left: calc(var(--axis) + 1.4rem); }
   .hero__act { margin-top: calc(var(--u) * 2.5); }
+  .hero__titre { align-self: end; margin-bottom: calc(var(--u) * 3); }
 }
 
 /* Statement */
@@ -63,10 +79,18 @@ body { font-family: var(--f-body); line-height: 1.55; }
 /* Index des sept pièces */
 .index { list-style: none; padding: 0; margin-top: calc(var(--u) * 3); border-top: 1px solid var(--c-line); }
 .index li { border-bottom: 1px solid var(--c-line); }
-.index a { display: grid; grid-template-columns: 1fr 1fr; align-items: baseline; padding-block: calc(var(--u) * 1.2); transition: color .25s; }
+.index a { display: grid; grid-template-columns: 1fr 1fr; align-items: baseline; padding-block: calc(var(--u) * 1.2); }
+.index__nom, .index__info { transition: translate .45s cubic-bezier(.16,1,.3,1), color .25s; }
 .index__nom { font-family: var(--f-display); font-weight: 800; font-size: var(--t-l); letter-spacing: -0.03em; text-align: right; padding-right: calc(var(--gutter) + 1.2rem); }
 .index__info { padding-left: calc(var(--gutter) + 1.2rem); color: var(--c-muted); font-size: var(--t-s); }
-.index a:hover .index__nom { color: var(--c-accent); }
+/* Lignes d'index : le nom passe en harissa et glisse de 8 px vers la pique, l'info aussi */
+@media (hover: hover) {
+  .index a:hover .index__nom { color: var(--c-accent); translate: 8px 0; }
+  .index a:hover .index__info { color: var(--c-fg); translate: -8px 0; }
+}
+.index a:focus-visible .index__nom { color: var(--c-accent); translate: 8px 0; }
+.index a:focus-visible { outline-offset: -2px; }
+.index a:active .index__nom { translate: 12px 0; }
 @media (max-width: 760px) {
   .index a { display: block; }
   .index__nom { text-align: left; padding: 0; }
@@ -144,3 +168,38 @@ address { font-style: normal; }
 /* 404 */
 .erreur { min-height: 100svh; display: grid; align-items: center; padding-top: 6rem; }
 .erreur h1 { font-size: var(--t-xl); letter-spacing: -0.05em; line-height: .88; }
+
+/* Mouvement (phase 2) : états cachés seulement si le mouvement est permis et le JS actif */
+.motion .hero__titre,
+.motion :is(.piece__in > .corps, .piece__in > .annexe, .index__nom, .index__info, .chiffres > div) { visibility: hidden; }
+@media (max-width: 760px) { .index__nom, .index__info { display: block; } }
+
+/* Rideau : la pique s'élargit depuis l'axe (--ouvre 0 à 1), un nœud tourne au centre */
+.curtain__panel { --ouvre: 0; clip-path: inset(0 calc((100% - var(--axis)) * (1 - var(--ouvre)) - var(--pique) / 2) 0 calc(var(--axis) * (1 - var(--ouvre)) - var(--pique) / 2)); }
+.curtain__noeud { position: absolute; left: var(--axis); top: 50%; width: clamp(2.5rem, 6vw, 4.5rem); aspect-ratio: 1; background: var(--c-bg); }
+
+/* Menu plein écran (téléphone) : s'ouvre depuis la pique, sous la barre d'en-tête */
+.menu { --ouvre: 1; position: fixed; inset: 0; z-index: -1; display: grid; align-content: end; padding: 6rem var(--gutter) calc(var(--u) * 4) calc(var(--axis) + 1.4rem); background: var(--c-bg-2); clip-path: inset(0 calc((100% - var(--axis)) * (1 - var(--ouvre))) 0 calc(var(--axis) * (1 - var(--ouvre)))); overflow-y: auto; }
+.menu[hidden] { display: none; }
+.menu::before { content: ''; position: absolute; top: 0; bottom: 0; left: var(--axis); width: var(--pique); translate: -50% 0; background: var(--c-accent); }
+.menu__liste { list-style: none; padding: 0; margin: 0; }
+.menu__ligne { overflow: hidden; }
+.menu__ligne > * { display: inline-block; }
+.menu__lien { font-family: var(--f-display); font-weight: 800; font-size: clamp(2.6rem, 12vw, 4rem); line-height: 1.05; letter-spacing: -0.04em; padding-block: .1em; }
+.menu__lien[aria-current='page'] { color: var(--c-accent); }
+@media (hover: hover) { .menu__lien:hover { color: var(--c-accent); } }
+.menu__lien:focus-visible { color: var(--c-accent); }
+.menu__actions { margin-top: calc(var(--u) * 4); }
+.menu__actions span { display: flex; flex-wrap: wrap; gap: .8rem; }
+.menu__adresse { margin-top: calc(var(--u) * 2.5); font-size: var(--t-s); color: var(--c-muted); }
+.menu-ouvert .entete { background: transparent; }
+
+/* Focus : anneau dans l'accent, en bleu nuit sur l'aplat harissa */
+.piece--braise :focus-visible { outline-color: var(--c-bg); }
+/* Pied KYW : retour au survol sans toucher au paquet */
+.kyw-footer__link:hover, .kyw-footer__link:focus-visible { text-decoration: underline; }
+
+/* Nœud du hero : tourne au repos avec la broche, entre le texte et les actions */
+.hero::before { content: ''; position: absolute; z-index: 3; left: var(--axis); bottom: calc(clamp(2.5rem, 6vw, 5rem) + 1.1rem); width: 1rem; height: 1rem; translate: -50% 0; rotate: calc(45deg + var(--rot, 0deg)); background: var(--c-fg); }
+/* Les pièces arrivent de côté : aucun débordement horizontal pendant l'enfilage (clip ne casse pas sticky) */
+main, .pied { overflow-x: clip; }

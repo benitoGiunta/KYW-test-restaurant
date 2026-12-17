@@ -1,14 +1,23 @@
-# ETAT : le-mechoui-awwwards, construction-1 (phase 1 sur 3)
-## Fait
-- Brief, 3 concepts notés, choix « La broche » (mashwi), Concept Card, système (palette, typo, grille, plan, hover, repos), checklist 1 à 18 dans DESIGN.md.
-- Scaffold Astro, engine verbatim (sans GL), tokens.css/engine.css/site.css, Base.astro (head complet, JSON-LD Restaurant, noindex, KywFooter), Header, Pied.
-- Contenu `src/data/site.ts` + `carte.json` (59 plats). Pages : `/`, `/carte/`, `/a-propos/`, `/reservation/`, 404. Build OK (`dist/le-mechoui/awwwards/`).
-- Mesures 1440/1280/1024/390 : pas de défilement horizontal, h1 et CTA dans le cadre ; captures rapides accueil et carte relues.
-## Reste (phases 2 et 3)
-- Phase 2 : animations (pique tracée au scroll, pièces enfilées, losange au repos, rideau harissa via setTransition, hovers décrits dans DESIGN.md), reveals `data-split`/`data-reveal` sur les titres.
-- Phase 3 : QA navigateur complète (shoot/audit), OG `public/og.png` (og.mjs, référencée mais absente), vérifier le bandeau lazy, mobile 390 recomposition fine, points 42 à 63.
-- Moins de vide dans le hero mobile (grand espace entre titre et texte) ; contraste du texte `.note` à re-mesurer.
-## Décisions
-- Pas de loader, pas de GL. Pas de photo stock (bandeau Takeaway marqué placeholder). /a-propos/ plutôt que /histoire/ (aucune histoire connue).
-- Réservation : tel + commande Takeaway ; pas de mailto (aucun e-mail).
-- Nav mobile : « À propos » masqué dans l'en-tête (présent au pied).
+# ETAT : le-mechoui-awwwards, construction-2 (phase 2 sur 3)
+## Fait (phase 1)
+- Concept « La broche », Concept Card, système, pages `/`, `/carte/`, `/a-propos/`, `/reservation/`, 404, checklist 1 à 18.
+## Fait (phase 2, 17/12/2026)
+- Module pilote `src/motion/broche.ts` (tour de la broche : scroll + repos + vitesse + pointeur), `idle.ts`, `menu.ts`, appelés par `setup.ts`.
+- Signature : pique qui perce le hero puis lettres de « Méchoui » enfilées vers l'axe ; pique tracée au scroll (`--trace`) ; blocs enfilés de leur côté de l'axe ; bandeau ouvert depuis la pique ; compteur sur les chiffres entiers vrais.
+- Transition de page : rideau = la pique qui s'élargit puis se resserre (0,8 s par sens), nœud qui tourne.
+- Repos : nœuds en losange (pièces et hero) qui tournent, pause hors écran.
+- Menu mobile plein écran accessible (≤ 760 px), « Appeler » 44 px dans l'en-tête.
+- Hovers par rôle (CTA inversé et levé, soulignés qui se retirent, lignes d'index vers la pique), `:focus-visible`, `:active`, pied KYW souligné au survol.
+- Mobile : titre du hero calé en bas (plus de trou entre titre et texte), `overflow-x: clip` sur `main` et `.pied`.
+- Favicons PNG 32 px et apple-touch-icon 180 px.
+- Contrôles (script ciblé, `.logs/mechoui-aw2-test.log`) : 0 erreur console sur les 5 pages, 0 élément resté caché après scroll (bureau, 390, réduit), `scrollWidth` 390 partout, menu (aria-expanded, focus piégé, Échap, retour du focus, fermeture à la navigation). Build OK.
+- DESIGN.md § Sur-utilisation : points 19 à 47.
+## Reste (phase 3)
+- Shoot/audit complet : lire `hover.noHoverChange`, `idleMotion`, `reduced.*`, contraste (45), cibles (47), skip link.
+- OG `public/og.png` (référencée, absente).
+- Hero desktop : la pique passe entre le « o » et le « u » ; si le jury le relève, décaler le titre (padding-left) pour la faire passer dans le « o ».
+- Le chiffre « 2 à 25 € » colle (`2à` dans textContent, rendu correct avec `margin-left`) : vérifier à l'œil.
+## Décisions et hypothèses
+- Pas de loader, pas de GL, pas de follower (curseur natif seul).
+- Le menu mobile remplace les liens de l'en-tête sous 760 px ; « Appeler » reste visible.
+- Une erreur « Transition was aborted … Viewport size changed » est apparue une fois sous Playwright mobile (View Transition interrompue par la capture), non reproduite ensuite.
