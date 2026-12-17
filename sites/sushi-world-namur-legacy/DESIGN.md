@@ -43,3 +43,32 @@
 - [x] 6. Pied KYW, noindex et mention sur chaque route · preuve : grep sur `dist/sushi-world-namur/legacy/{index,carte,restaurant,404}`
 - [ ] 7. Sloplint rendu sur le site construit · reste en phase 3 (le FAIL 34 de `sloplint src` est le faux positif connu : `overflow-x: clip` est dans `base.css:2`)
 - [ ] 8. Gate F15 (un seul écart de colonnes) · WARN ouvert : 32, 64, 96 px ; à unifier en phase 2
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : grep sur `src/` vide ; transitions listées sur `opacity`, `translate`, `rotate`, `box-shadow`, `background-color` (`page.css:13`, `:144`)
+- [x] 6. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : `base.css:8` (accent 56 %), `page.css` `.nav :focus-visible` et `.sec--livraison :focus-visible` en lime sur encre
+- [x] 7. Fallback reduced motion et contenu visible sans script (27, 62) · preuve : `page.css:146` ; mesuré en navigateur : tuiles à opacité 1 en `reducedMotion: reduce` et avec JavaScript coupé, le menu s'ouvre sans script (popovertarget natif)
+- [x] 17. Hero en `dvh` (6a) · preuve : `page.css` `.hero__field { height: clamp(240px, 42dvh, 460px) }`
+- [x] 19. Sticky non superposés (56) · preuve : un seul `top: 0` (`.nav`) ; `.rows__head` en `top: calc(var(--nav-h) + var(--space-xl))`, `scroll-padding-top` 96 px
+- [x] 20. Radios-onglets gardés (53) · preuve : sans objet, le Switcher est en liens `role="tab"` ; tous les panneaux visibles sans script, `hidden` posé par le script seulement, flèches, Home et End (`carte.astro`)
+- [x] 21. Vidéo de fond (28a, 28b) · sans objet : aucune vidéo
+- [x] 22. Reveal sous `.js` seulement (62) · preuve : `page.css:144` ; un seul reveal, les quatre tuiles du bento, `translate` 28 px + `opacity` en `--dur-long` `--ease-out`, décalage 70 ms
+- [x] 23. États d'input (39a) · sans objet : aucun champ ; la réservation est le lien Zenchef d'origine, conservé tel quel (`resto.zenchef`)
+- [x] 24. Tooltip et auto-rotation (17, 18) · sans objet : aucun tooltip, aucune auto-rotation (le carrousel d'origine est déjà retiré)
+- [x] 29. Aucun faux envoi (70) · sans objet : aucun formulaire, donc aucun faux « Réservé ! »
+- [x] 30. SVG décoratifs `aria-hidden` (33) · sans objet : aucun `<svg>` inline ; le logo est une `<img alt>`
+- [x] 48. Hover : un signal, sur le conteneur, pas de rebond, pas de toast (11, 12, 16) · preuve : tout `:hover` sous `@media (hover: hover)` ; rangées : soulignement du h3 ; primaire : lève de 2 px et tourne d'un degré (physique Sticker) ; lignes de la carte et tuiles non interactives : aucun hover
+- [x] 49. `:active`, `:disabled`, contrôles 44 à 52 px (26b, 39b) · preuve : `.btn:active`, `.btn--primary:active` (pousse sur son ombre), `.chip:active`, `.row:active`, `.btn:disabled` ; boutons 52 px, nav 44 px, chips 44 px, menu 44 px
+- [x] 56. Un primaire rempli par recette (F4) · preuve : une recette `.btn--primary` ; jamais deux remplis côte à côte (le primaire est toujours à côté d'un contour)
+- [x] 58. Une recette de conteneur, pilule limitée aux contrôles (F7) ; un seul pattern de scroll (F8) · preuve : sloplint src sans F7 ni F8
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : `base.css:3-6`
+- [x] 72. Responsive (breakpoints rem, capacités, tables restackées, `dvh`, safe-area) · preuve : `60rem`, `40rem`, `24rem` ; `hover: hover` et `pointer: coarse` ; mesuré à 1280, 375 et 320 : `scrollWidth` = largeur de fenêtre sur les 3 routes, bouton Réserver dans la fenêtre. Limite : safe-area non ajoutée à `--gutter` (aucun élément fixé aux bords en dehors du popover, qui suit la gouttière)
+- [x] 8. Gate F15, un seul écart de colonnes · preuve : tout passe par `--gap-columns` (64 px, 16 px au téléphone) ; sloplint src sans WARN F15
+
+## Phase 2 : mouvement et états
+
+- **Motion character** : brisk (Sticker : un survol lève de 2 px et tourne d'un degré, un appui pousse sur l'ombre, `--dur-micro` en `--ease-out`). Un seul reveal : les tuiles du bento arrivent une fois, dans l'ordre. Aucun rebond, aucune chorégraphie de scroll.
+- **Nav** : forme slab (inchangée) ; sous 60rem un bouton « Menu » / « Fermer » ouvre un popover natif (lumière, Échap, ouverture 220 ms, fermeture à 65 % en `--ease-in`). Pas de barre de réservation basse : la nav collante porte déjà « Réserver » au téléphone et deux primaires pleins se contrediraient (F4).
+- **Horaires** : le jour courant (fuseau de Bruxelles) prend un fond lime et une étiquette « Aujourd'hui », ajoutés par script seulement.
+- **Switcher** : flèches, Home, End, `tabindex` itinérant ; un lien `/carte/#les-plateaux` ouvre le bon panneau et défile jusqu'aux onglets.
+- **Corrections trouvées en rendu** : la photo du néon s'effondrait (16 x 13 px, `justify-self: center` sans largeur) ; le survol du contour sur la bande encre rendait du blanc sur blanc ; les valeurs oklch en dur remontées dans `tokens.css`.
+- **Hero review (`self`, pas d'outil Agent)** : fix · 2 findings · 2 resolved (vide trop grand sous les actions à 1280 : le titre des plateaux monte dans le premier écran ; slot néon effondré à 375). Les quatre captures `--stage hero` relues (1280, 1440, 1920, 375).
+- **Comp** : Masse, la bande photo tient environ la moitié du premier écran dans la comp comme dans le build ; Intervalle, la comp laissait un vide sous les actions, le build y montre le début des plateaux (écart voulu) ; Entrée, l'œil va à la photo puis au titre, dans les deux. Plus grand écart : liens typographiques de la comp devenus pastilles dans le build. Stamp : `comp: 2 built, no key · c1 chosen · reproduced (checked at 1280x800)`.

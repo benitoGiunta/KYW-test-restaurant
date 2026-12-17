@@ -29,7 +29,7 @@ export const plage = '11\u00a0h\u00a030 à 21\u00a0h\u00a030';
 export const autresRestaurants = ['Gerpinnes', 'Bruxelles', 'Nivelles', 'Louvain-la-Neuve', 'Liège', 'Gosselies'];
 
 export const prix = (n: number) => `${n.toFixed(2).replace('.', ',').replace(',00', '')}\u00a0€`;
-// Hallmark · reworded "Tulipe Truffe – Parmesan 🎄" to "Tulipe Truffe, Parmesan" · 19 (demi-cadratin) et emoji hors phrase
+// Hallmark · reworded "Tulipe Truffe - Parmesan 🎄" to "Tulipe Truffe, Parmesan" · 19 (demi-cadratin) et emoji hors phrase
 const sansEmoji = (s: string) => s.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '').replace(/\s[\u2013\u2014]\s/g, ', ').replace(/\s+/g, ' ').trim();
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 

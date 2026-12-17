@@ -35,11 +35,22 @@ const nb = carte.reduce((n, c) => n + c.plats.length, 0);
       var panels = [].slice.call(sw.querySelectorAll('[data-panel]'));
       function show(id) {
         panels.forEach(function (p) { p.hidden = p.id !== id; });
-        tabs.forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('aria-controls') === id ? 'true' : 'false'); });
+        tabs.forEach(function (t) { var on = t.getAttribute('aria-controls') === id; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.setAttribute('tabindex', on ? '0' : '-1'); });
       }
+      tabs.forEach(function (t, i) {
+        t.addEventListener('keydown', function (e) {
+          var n = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+          if (n === null) return;
+          e.preventDefault();
+          var cible = tabs[(n + tabs.length) % tabs.length];
+          cible.focus(); cible.click();
+        });
+      });
       tabs.forEach(function (t) { t.addEventListener('click', function (e) { e.preventDefault(); show(t.getAttribute('aria-controls')); history.replaceState(null, '', '#' + t.getAttribute('aria-controls')); }); });
       var h = location.hash.slice(1);
-      show(panels.some(function (p) { return p.id === h; }) ? h : panels[0].id);
+      var depuisLien = panels.some(function (p) { return p.id === h; });
+      show(depuisLien ? h : panels[0].id);
+      if (depuisLien) sw.scrollIntoView();
     })();
   </script>
 </Base>

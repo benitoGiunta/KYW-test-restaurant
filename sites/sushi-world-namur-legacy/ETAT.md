@@ -1,23 +1,28 @@
-# ETAT · Sushi World Namur · variante legacy · fin de la phase 1 (17/12/2026)
+# ETAT · Sushi World Namur · variante legacy · fin de la phase 2 (17/12/2026)
 
-## Fait
-- Audit (`AUDIT.md`, `.hallmark/before.txt`, captures `before/`), approche conservée, deal 3/3, draw 7592da, scaffold Sticker (accent hue 354 lu dans les photos du client), stamp en tête de `src/styles/page.css`, `DESIGN.md`, deux comps (`comp.md`), entrée dans `.hallmark/log.json`.
-- Pages statiques : `/` (hero Ledge, plateaux en bento, lieu, carte en Rows, livraison, horaires et adresse), `/carte/` (286 articles, Switcher par catégorie, premier panneau visible sans script), `/restaurant/` (horaires, contact, autres restaurants), `404`.
-- Build : `pnpm build:site sites/sushi-world-namur-legacy` passe ; pied KYW, noindex et mention présents sur les 4 routes.
-- Sloplint statique sur `src` : 0 FAIL réel (le FAIL 34 est le faux positif de l'@import), 1 WARN F15.
+## Fait (phase 1, voir DESIGN.md)
+Audit, deal Sticker, comps, 4 routes, carte de 286 articles, build, pied KYW, noindex, mention.
 
-## Reste (phases 2 et 3)
-- Phase 2 : menu mobile (la nav masque ses liens sous 60rem), barre de réservation basse sur mobile, jour courant dans le Schedule, un reveal, états hover et active des lignes de carte, unifier les écarts de colonnes (WARN F15), recapturer c1.
-- Phase 3 : `sloplint --render` sur le build (jamais lancé en phase 1), captures 1280 x 800, 1920, 375 ; vérifier le contenu du hero à 1280 x 800 (Floor 12), la part des photos (83) et l'orphelin du bento ; `--kept` contre `before.json` ; recapturer les comps ; Sweep dans `DESIGN.md`.
+## Fait (phase 2)
+- Nav : bouton « Menu » / « Fermer » sous 60rem, popover natif (Échap, clic extérieur, animation 220 ms, fermeture 65 %), `aria-expanded` synchronisé, fonctionne sans script. Mesuré : pas de débordement à 1280, 375, 320 (le bouton Réserver reste dans la fenêtre).
+- Pas de barre de réservation basse (décision : la nav collante porte déjà Réserver, F4).
+- Jour courant dans les horaires (lime + « Aujourd'hui », script seulement, fuseau de Bruxelles).
+- Un reveal : les tuiles du bento (translate + opacity, décalage 70 ms), visible sans script et en mouvement réduit (mesuré).
+- États : hover sous `(hover: hover)`, `:active` sur boutons, chips, rangées ; primaire qui lève de 2 px et tourne d'un degré ; hover du contour sur bande encre corrigé (blanc sur blanc).
+- Switcher de la carte : flèches, Home, End, tabindex itinérant, `#les-plateaux` ouvre le panneau et défile (mesuré).
+- F15 résolu : un seul écart de colonnes (`--gap-columns`, 64 px, 16 px au téléphone). Valeurs oklch remontées dans `tokens.css`.
+- Slot néon qui s'effondrait (16 x 13 px) corrigé (`width: min(100%, 360px)`). Tailles des slots mesurées à 1280 et 375.
+- Hero review en auto-notation (`self`, pas d'outil Agent) : fix, 2 findings, 2 resolved ; comp reproduite (voir DESIGN.md § Phase 2).
+- Sloplint `src` : 1 FAIL (le faux positif 34, `overflow-x: clip` est dans `base.css:2`), 0 WARN. Sloplint `--render --stage hero` : mêmes résultats. Build : passe.
+- Formulaire : sans objet, la réservation est le lien Zenchef d'origine.
 
-## Décisions et hypothèses
-- Genre playful, thème Sticker : le rose de la marque est la matière du site, les autres thèmes dealés (Hum, Halftone) le reléguaient à un accent ou le remplaçaient.
-- Routes : one-page gardée ; `/carte/` et `/restaurant/` créées pour porter les 9 catégories et les horaires de la page « nos restaurants » d'origine. Carte cadeau, franchise, commande restent des liens externes vers sushiworld.be (`src/data/site.ts`).
-- Écarts au tirage : barre de nav épaisse à la place de la barre « search-led » ; façade en die-cut à la place de la photo plein écran (600 x 800 px, trop petite).
-- Copie : « La folie des sushis » (casse de phrase) en h1, « Croquez la vie à plein sushi ! » dans le lead ; emoji de sapin et demi-cadratin retirés des noms de la catégorie Nouveauté (`site.ts`, commentaire Hallmark).
-- Données à vérifier : prix de la carte pour Namur, dimanche fermé, rid Zenchef 379530, licence de la photo 03 (nom pexels) et de la façade 01, statut franchise. Fictif : aucun (le dimanche « à confirmer » porte `data-placeholder`). Aucun avis, aucune note, aucun chiffre inventé.
-- Photos : les 20 fichiers sont convertis en WebP dans `public/photos/` (1,9 Mo) ; seules 4 sont utilisées en phase 1 (03, 01, 20, 19). Le reste est disponible pour la phase 2 si une section photo s'ajoute.
+## Reste (phase 3)
+- Captures complètes par l'agent « captures » (1280 x 800, 1920, 375), `sloplint --render` sans `--stage hero`, `--kept` contre `before.json`, Sweep dans DESIGN.md.
+- Vérifier : part des photos (83), orphelin du bento à 1440 (F20), lignes de plateaux « 124,90 € » en Bowlby à 320, étiquette « Aujourd'hui » qui passe à la ligne à 320 (h = 76 px, voulu).
+- Safe-area : non ajoutée à `--gutter` (rien n'est fixé aux bords).
+- Données à vérifier (inchangées) : prix pour Namur, dimanche fermé, rid Zenchef 379530, licences des photos 03 et 01.
 
 ## Pièges
-- `capture.mjs` écrase `screen-home-desktop.png` : un `--out` par comp.
-- Ne pas relancer le deal sans le dire (le journal partagé fait tourner les thèmes).
+- `capture.mjs` écrase `screen-home-desktop.png` : un `--out` par comp (c1 recapturé dans `.hallmark/comps/c1shot/`).
+- Le serveur de dev de cette session est arrêté ; `.hallmark/shots/` contient les 4 captures hero de cette passe.
+- L'étiquette « Aujourd'hui » et le reveal dépendent du script : tout reste lisible sans.
