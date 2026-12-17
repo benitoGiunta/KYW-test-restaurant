@@ -1,4 +1,8 @@
-# ETAT, bord-o-wepion portfolio, construction phase 2/3 (17/12/2026)
+# ETAT, bord-o-wepion portfolio, phase 3/3 QA terminée (17/12/2026)
+
+Phase 3 : QA relue, aucun défaut réel (404 = faux positifs serve.mjs, clics en-tête et bas de page 1440 OK). Voir RAPPORT.md. Build final : OK, sources inchangées. Reste : voir « Reste » ci-dessous (points mineurs).
+
+## Phase 2 (historique)
 
 ## Fait en phase 2 (build OK, 18 captures desktop/390/768 sans erreur console ni débordement, 12 en reduced motion sans texte caché)
 - Signature : jauge « niveau de la Meuse » (`#niveau`, desktop ≥ 1024 px, pointeur fin) : monte de 0,00 m à 2,40 m avec la lecture, même échelle que le loader ; persistante entre pages (`transition:persist`), `aria-hidden`.
