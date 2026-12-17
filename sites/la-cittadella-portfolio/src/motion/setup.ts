@@ -37,19 +37,23 @@ function marquee() {
   const horaires = JSON.parse(root.dataset.horaires || '[]') as { j: string; c: { ouverture: string; fermeture: string }[] }[];
   const parJour = (j: string) => horaires.find((h) => h.j === j);
   const peindre = () => {
-    const d = new Date();
-    const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    const auj = parJour(jours[d.getDay()]);
+    // Heure de Namur, quel que soit le fuseau du visiteur.
+    const bx = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+    const hhmm = `${bx.hour}:${bx.minute}`;
+    const idx = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(String(bx.weekday).toLowerCase());
+    const h = (t: string) => t.replace(':', 'h');
+    const auj = parJour(jours[idx]);
     let texte = 'Horaires du jour';
     let etat = '';
     const ouvert = auj?.c.find((c) => c.ouverture <= hhmm && hhmm < c.fermeture);
     const suivant = auj?.c.find((c) => c.ouverture > hhmm);
-    if (ouvert) { texte = `Ouvert, arrivée jusqu'à ${ouvert.fermeture}`; etat = 'is-ouvert'; }
-    else if (suivant) { texte = `Fermé en ce moment, ouverture à ${suivant.ouverture}`; etat = 'is-ferme'; }
+    if (ouvert) { texte = `Ouvert maintenant, jusqu'à ${h(ouvert.fermeture)}`; etat = 'is-ouvert'; }
+    else if (suivant) { texte = `Fermé en ce moment, ouverture à ${h(suivant.ouverture)}`; etat = 'is-ferme'; }
     else {
+      const ceSoir = auj && auj.c.length;
       for (let k = 1; k <= 7; k++) {
-        const h = parJour(jours[(d.getDay() + k) % 7]);
-        if (h && h.c.length) { texte = `Fermé aujourd'hui, prochain service ${h.j} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
+        const n = parJour(jours[(idx + k) % 7]);
+        if (n && n.c.length) { texte = `${ceSoir ? 'Fermé pour ce soir' : 'Fermé aujourd\'hui'}, prochain service ${n.j} à ${h(n.c[0].ouverture)}`; etat = 'is-ferme'; break; }
       }
     }
     root.querySelectorAll<HTMLElement>('[data-marquee-etat]').forEach((e) => { e.textContent = texte; e.className = `marquee__etat ${etat}`; });
@@ -62,7 +66,8 @@ function marquee() {
 /** Rend un élément saisissable : Draggable x,y borné au parent, zIndex au drag, inertie maison, flèches au clavier. */
 function saisissable(el: HTMLElement, bounds: HTMLElement, opts: { exclure?: HTMLElement | null; rebond?: boolean } = {}) {
   let z = 10;
-  let vx = 0, vy = 0, lastX = 0, lastY = 0, lastT = 0;
+  let vx = 0, vy = 0, lastX = 0, lastY = 0, lastT = 0, roule = 0;
+  const roulette = el.hasAttribute('data-roule');
   const xTo = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3.out' });
   const yTo = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3.out' });
   const [drag] = Draggable.create(el, {
@@ -70,9 +75,10 @@ function saisissable(el: HTMLElement, bounds: HTMLElement, opts: { exclure?: HTM
     bounds,
     zIndexBoost: false,
     onPress() { el.classList.add('is-drag'); el.classList.remove('is-flottant'); el.style.zIndex = String(++z + 20); lastX = this.x; lastY = this.y; lastT = performance.now(); vx = vy = 0; },
-    onDrag() { const t = performance.now(); const dt = Math.max(1, t - lastT); vx = (this.x - lastX) / dt; vy = (this.y - lastY) / dt; lastX = this.x; lastY = this.y; lastT = t; },
+    onDrag() { if (roulette) { roule += (this.x - lastX) * 1.4; el.style.setProperty('--roule', `${roule.toFixed(0)}deg`); } const t = performance.now(); const dt = Math.max(1, t - lastT); vx = (this.x - lastX) / dt; vy = (this.y - lastY) / dt; lastX = this.x; lastY = this.y; lastT = t; },
     onRelease() {
       el.classList.remove('is-drag');
+      if (!roulette && el.matches('.tirage') && !prefersReducedMotion()) gsap.fromTo(el, { scale: 1.06 }, { scale: 1, duration: 0.6, ease: 'back.out(3)', overwrite: false });
       const d = this as Draggable;
       const cibleX = gsap.utils.clamp(d.minX, d.maxX, d.x + vx * 140);
       const cibleY = gsap.utils.clamp(d.minY, d.maxY, d.y + vy * 140);
@@ -91,6 +97,7 @@ function saisissable(el: HTMLElement, bounds: HTMLElement, opts: { exclure?: HTM
     if (!dx && !dy) return;
     e.preventDefault();
     el.style.zIndex = String(++z + 20);
+    if (roulette) { roule += dx * 1.4; el.style.setProperty('--roule', `${roule.toFixed(0)}deg`); }
     gsap.to(el, { x: `+=${dx}`, y: `+=${dy}`, duration: 0.25, ease: 'power2.out', onComplete: () => drag.applyBounds(bounds) });
   };
   el.addEventListener('keydown', clavier);

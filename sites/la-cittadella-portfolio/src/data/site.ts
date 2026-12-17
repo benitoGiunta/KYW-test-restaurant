@@ -94,7 +94,7 @@ export function photoDe(src: string): Photo {
 
 export const adresseLigne = (r: Restaurant = site) => `${r.adresse.rue} ${r.adresse.numero}, ${r.adresse.cp} ${r.adresse.commune}`;
 export const horaireTexte = (h: Horaire) =>
-  h.creneaux.length ? h.creneaux.map((c) => `${c.ouverture.replace(':', 'h')} à ${c.fermeture.replace(':', 'h')}`).join(', ') : h.note || 'fermé';
+  h.creneaux.length ? h.creneaux.map((c) => `${c.ouverture.replace(':', 'h')}\u00a0à\u00a0${c.fermeture.replace(':', 'h')}`).join(', ') : h.note || 'fermé';
 export const telHref = (r: Restaurant = site) => `tel:${r.telephone.replace(/\s+/g, '')}`;
 export const euros = (n: number) => `${n % 1 ? n.toFixed(2).replace('.', ',') : n} €`;
 
@@ -120,12 +120,12 @@ export const guinguette = {
   ] as Objet[],
   /** La table : 6 tirages, tous issus des visuels du site actuel (les 5 derniers sont des mises en scène : marqués). */
   tirages: [
-    { src: '/photos/pizza-viande.webp', alt: 'Pizza à la viande et au poivron vert dans une assiette blanche', x: 6, y: 8, r: -6, legende: 'Pizza viande', placeholder: false },
-    { src: '/photos/pizza-detail.webp', alt: 'Détail de la garniture : viande, poivron vert et tomate', x: 30, y: 4, r: 5, legende: 'La garniture', placeholder: false },
-    { src: '/photos/boite-ouverte.webp', alt: 'Pizza jambon et olives dans sa boîte ouverte, mise en scène', x: 56, y: 6, r: -4, legende: 'À emporter', placeholder: true },
-    { src: '/photos/boite-fermee.webp', alt: 'Boîte à pizza fermée La Cittadella avec un coupe-pizza, mise en scène', x: 80, y: 10, r: 7, legende: 'La boîte', placeholder: true },
-    { src: '/photos/boite-entrouverte.webp', alt: 'Boîte à pizza entrouverte, mise en scène', x: 16, y: 50, r: 4, legende: 'Encore chaude', placeholder: true },
-    { src: '/photos/boite-garnie.webp', alt: 'Pizza garnie dans sa boîte, mise en scène', x: 52, y: 52, r: -7, legende: 'Bien garnie', placeholder: true },
+    { src: '/photos/pizza-viande.webp', alt: 'Pizza à la viande et au poivron vert dans une assiette blanche', x: 5, y: 6, r: -6, legende: 'Pizza viande', placeholder: false },
+    { src: '/photos/pizza-detail.webp', alt: 'Détail de la garniture : viande, poivron vert et tomate', x: 29, y: 8, r: 5, legende: 'La garniture', placeholder: false },
+    { src: '/photos/boite-ouverte.webp', alt: 'Pizza jambon et olives dans sa boîte ouverte, mise en scène', x: 55, y: 6, r: -4, legende: 'À emporter', placeholder: true },
+    { src: '/photos/boite-fermee.webp', alt: 'Boîte à pizza fermée La Cittadella avec un coupe-pizza, mise en scène', x: 79, y: 6, r: 7, legende: 'La boîte', placeholder: true },
+    { src: '/photos/boite-entrouverte.webp', alt: 'Boîte à pizza entrouverte, mise en scène', x: 12, y: 64, r: 4, legende: 'Encore chaude', placeholder: true },
+    { src: '/photos/boite-garnie.webp', alt: 'Pizza garnie dans sa boîte, mise en scène', x: 66, y: 63, r: -7, legende: 'Bien garnie', placeholder: true },
   ] as Tirage[],
   pictos: [
     { categorie: 'Composez', picto: 'basilic' },

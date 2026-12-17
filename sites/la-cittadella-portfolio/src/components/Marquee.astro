@@ -1,8 +1,9 @@
 ---
 // Marquee d'état : sans JS, les jours de service ; avec JS, « Ouvert » ou « Fermé » calculé depuis site.horaires (aucune date en dur).
 import { site, adresseLigne } from '../data/site';
-const ouverts = site.horaires.filter((h) => h.creneaux.length).map((h) => h.jour);
-const base = [`Service du soir du ${ouverts[0]} au ${ouverts[ouverts.length - 1]}`, adresseLigne(), `Réservation en ligne via ${site.reservation.outil}`];
+const fermes = site.horaires.filter((h) => !h.creneaux.length).map((h) => h.jour);
+const partiels = site.horaires.filter((h) => h.creneaux.length && h.note).map((h) => `${h.jour} ${h.note}`);
+const base = [`Midi et soir${partiels.length ? `, ${partiels.join(', ')}` : ''}${fermes.length ? `, fermé le ${fermes.join(' et le ')}` : ''}`, adresseLigne(), `Réservation en ligne via ${site.reservation.outil}`];
 const horaires = JSON.stringify(site.horaires.map((h) => ({ j: h.jour, c: h.creneaux })));
 ---
 <div class="marquee" data-marquee data-horaires={horaires} aria-label="État du restaurant">

@@ -82,6 +82,7 @@ html.motion .marquee__piste { animation: marquee 38s linear infinite; }
 .obj:hover .obj__svg, .obj.is-drag .obj__svg { filter: drop-shadow(0 10px 10px rgb(31 26 23 / 0.22)); }
 html.motion .obj.is-flottant .obj__svg { animation: flotte 4.5s ease-in-out infinite; animation-delay: var(--delai, 0s); }
 @keyframes flotte { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+.obj[data-roule] .obj__svg { rotate: calc(var(--r) + var(--roule, 0deg)); }
 .obj--corail { color: var(--c-corail-ink); }
 .obj--canard { color: var(--c-canard); }
 
@@ -111,12 +112,13 @@ html.motion .obj.is-flottant .obj__svg { animation: flotte 4.5s ease-in-out infi
 .tirage.is-drag { cursor: grabbing; box-shadow: 0 30px 50px rgb(31 26 23 / 0.3); }
 
 /* La table (signature) */
-.table { position: relative; min-height: 100svh; overflow: clip; }
+.table { position: relative; min-height: 100svh; overflow: clip; padding-block: 0; }
 .table__titre { position: absolute; inset: auto 0; top: 50%; translate: 0 -50%; z-index: 1; text-align: center; pointer-events: none; }
-.table__titre h2 { font-size: var(--t-xl); color: var(--c-lin); }
+.table__titre h2 { font-size: calc(var(--t-xl) * 0.78); color: var(--c-lin); }
+.table__titre .t-mob { display: none; }
 .table__titre p { font-family: var(--f-display); font-style: italic; font-size: var(--t-m); margin-top: 0.4em; color: var(--c-lin); }
 .table__scene { position: relative; z-index: 2; height: 100svh; }
-.table__scene .tirage { position: absolute; left: var(--x); top: var(--y); rotate: var(--r); --w: clamp(11rem, 15vw, 15rem); transition: rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s; }
+.table__scene .tirage { position: absolute; left: var(--x); top: var(--y); rotate: var(--r); --w: clamp(10rem, 12.5vw, 14rem); transition: rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s; }
 .table__scene .tirage:hover { rotate: 0deg; }
 .table__scene .tirage.is-drag { rotate: 0deg; }
 .table__scene .obj { color: var(--c-paille); }
@@ -127,7 +129,7 @@ html.motion .badge svg { animation: tourne 14s linear infinite; }
 .badge text { font-family: var(--f-body); font-weight: 700; font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; fill: currentColor; }
 /* La main reste petite au centre : `.badge svg` (absolu, 100 %) l'agrandissait à toute la pastille (REVISION-1, F2-6). */
 .badge .badge__main { position: relative; inset: auto; width: 2.2rem; height: 2.2rem; }
-.table__rail { display: none; }
+.table .table__rail { display: none; }
 
 /* Le menu : carte blanche */
 /* La carte part d'un scale > 1 (data-reveal="scale") : avant sa révélation elle débordait de 10 px en 390 px. */
@@ -177,7 +179,7 @@ html.motion .avis__mot { --flou: 14px; }
 .horaires dt { text-transform: capitalize; font-weight: 700; }
 .horaires dt::after { content: ''; display: block; }
 .horaires .pts { border-bottom: 2px dotted var(--c-line); translate: 0 -0.35em; }
-.horaires dd { text-align: right; }
+.horaires dd { text-align: right; text-wrap: balance; }
 .horaires .ferme, .ferme { color: var(--c-corail-ink); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
 .horaires--petit { grid-template-columns: max-content auto; font-size: var(--t-s); }
 /* Sur canard, corail = 1,81:1 et paille = 3,97:1 : « fermé » devient une pastille paille, texte encre (REVISION-1, F1-2). */
@@ -217,6 +219,11 @@ html.motion .avis__mot { --flou: 14px; }
 .form input, .form select, .form textarea { font: inherit; padding: 0.7em 1em; border: 2px solid var(--c-ink); border-radius: 16px; background: var(--c-blanc); color: var(--c-ink); }
 .form input:focus-visible, .form textarea:focus-visible { outline: 3px solid var(--c-canard); outline-offset: 2px; }
 .form .actions { grid-column: 1 / -1; margin-top: 0; }
+.form input, .form textarea { transition: border-color 0.2s, box-shadow 0.2s; }
+.form input:hover, .form textarea:hover { box-shadow: 4px 4px 0 var(--c-paille); }
+.form input:user-invalid, .form textarea:user-invalid { border-color: var(--c-corail-ink); box-shadow: 4px 4px 0 rgb(226 61 43 / 0.25); }
+.form__etat { grid-column: 1 / -1; min-height: 1.5em; font-weight: 700; color: var(--c-canard); }
+.form__etat:empty { min-height: 0; }
 
 /* Page 404 */
 .page-404 { min-height: 60svh; display: grid; place-content: center; text-align: center; padding-block: calc(var(--u) * 8); position: relative; }
@@ -256,6 +263,9 @@ html.motion .avis__mot { --flou: 14px; }
   .hero__titre { font-size: clamp(2.6rem, 14vw, 3.6rem); }
   .hero__slogan { font-size: clamp(1.4rem, 7vw, 2rem); transform: translateX(0) rotate(-2deg); }
   .obj:not(.obj--mobile) { display: none; }
+  /* Manifeste : le dessin se pose sous les boutons, jamais dessus (mesuré à 390 et 320). */
+  .manifeste__inner { padding-bottom: calc(var(--u) * 12); }
+  .manifeste .obj { top: auto; bottom: calc(var(--u) * 1); left: auto; right: 6%; width: 4.5rem; height: 4.5rem; }
   /* En mobile, les objets se posent sous les boutons, dans la marge basse du hero : jamais sur le titre ni sur un bouton (REVISION-1, F1-3). */
   .hero__zone .obj { top: auto; bottom: calc(var(--u) * 2); left: var(--mx, var(--x)); width: calc(var(--taille) * 0.62); height: calc(var(--taille) * 0.62); }
   .btn { width: 100%; }
@@ -265,7 +275,11 @@ html.motion .avis__mot { --flou: 14px; }
   .table { min-height: 0; }
   .table__scene { display: none; }
   .table__titre { position: static; translate: none; margin-bottom: calc(var(--u) * 3); }
-  .table__rail { display: flex; }
+  .table .table__rail { display: flex; margin-inline: 0; scroll-padding-inline: var(--gutter); }
+  .table__rail > * { scroll-snap-align: start; }
+  .table .badge { display: none; }
+  .table__titre .t-desk { display: none; }
+  .table__titre .t-mob { display: inline; }
   .table__rail .tirage { --w: 14rem; rotate: var(--r); cursor: default; }
   .badge { position: relative; right: auto; bottom: auto; width: 6.5rem; height: 6.5rem; margin: calc(var(--u) * 2) auto 0; }
   .carte { padding: calc(var(--u) * 3) calc(var(--u) * 2); }
@@ -286,3 +300,12 @@ html:not(.motion) .table__titre { position: static; translate: none; padding-top
 html:not(.motion) .carte-avis, html:not(.motion) .grille-photos .tirage { rotate: 0deg; }
 html:not(.motion) .avis__mot { opacity: 0.25; }
 html:not(.motion) .section--canard .btn { transition: none; }
+
+/* Téléphones : la barre basse tient en entier (mesuré de 320 à 430 : scrollWidth = clientWidth) ; sous 380 px « Accueil » cède la place, le nom du restaurant ramène à l'accueil. */
+@media (max-width: 480px) {
+  .nav { gap: 0; }
+  .nav a { padding-inline: 0.55em; font-size: 0.8125rem; }
+}
+@media (max-width: 380px) {
+  .nav a:first-child { display: none; }
+}
