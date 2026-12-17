@@ -1,4 +1,4 @@
-# ETAT · zorba-jambes-legacy · phase 2 sur 3 (17/12/2026)
+# ETAT · zorba-jambes-legacy · phase 3 sur 3 (QA) (17/12/2026)
 
 ## Fait (phase 1 inchangée : audit, tirage Vellum, 8 routes, carte de 73 lignes, 7 photos du client)
 - Nav : edge-aligned sticky (`--z-sticky-nav`), menu mobile en `<nav popover>` sous 60rem (Échap, clic extérieur), bouton d'appel en contour (un seul primaire plein par page), « Réserver » seul sous 40rem (nom accessible complet), lien d'évitement au-dessus.
@@ -20,3 +20,7 @@
 - Les polices du hero peuvent se replier en capture (réseau) : recapturer. Le « pilule noire » en bas des captures dev est la barre Astro, absente du build.
 - Horaires à confirmer avec le restaurant (flyer 2023 : 15 h et 23 h), inchangé depuis la phase 1.
 - Leçon proposée : `data/usage/test-4/lecons-proposees/zorba-jambes.md`.
+
+## Phase 3 (QA, 17/12/2026)
+- Corrigé : mismatch du nom accessible du bouton d'appel, contentinfo en double, région. Axe 0 violation (4 vues). Build passé, RAPPORT.md écrit.
+- Non fait : sweep sloplint final, finish review, entrée du log, cases DESIGN.md restantes, jury, publication.
