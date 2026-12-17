@@ -25,6 +25,7 @@ export const horaires: { jour: string; midi?: string; soir?: string; ferme?: boo
   { jour: 'Dimanche', midi, soir: '18\u00a0h\u00a000 à 22\u00a0h\u00a000' },
 ];
 
+export const fermeturesIso = ['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-30', '2026-12-31', '2027-01-01'];
 export const fermetures = 'Fermé les 23, 24 et 25 décembre, les 30 et 31 décembre et le 1er janvier 2027.';
 
 const up = 'http://le-myconos.be/wp-content/uploads/';
