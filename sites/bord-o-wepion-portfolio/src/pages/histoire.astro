@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import Houle from '../components/Houle.astro';
+import { site, photoDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const salle = photoDe('/photos/salle-olivier.webp');
+const banq = photoDe('/photos/salle-banquettes.webp');
+const ronde = photoDe('/photos/salle-table-ronde.webp');
+const soir = photoDe('/photos/table-ambiance-soir.webp');
+const cuisine = photoDe('/photos/cuisine-siphon.webp');
+const faits = [
+  { quand: 'Le lieu', quoi: 'Les quais de Wépion, une architecture lumineuse, un design moderne, la Meuse et le château de Dave en vue.' },
+  { quand: 'La cuisine', quoi: "Classiques de brasserie et influences méditerranéennes, asiatiques ou orientales, produits frais, plats faits maison." },
+  { quand: 'Les heures', quoi: "Cuisine ouverte 7 jours sur 7 ; la brasserie reste ouverte toute la journée pour un verre ou un petit dessert." },
+  { quand: "L'arrivée", quoi: 'Par la route, avec un parking public, ou par voie navigable grâce au ponton privé.' },
+];
+---
+<Base title="La maison" description={`La maison ${site.nom} à Wépion : Semih, une brasserie nouvelle génération au bord de la Meuse, cuisine française aux saveurs du monde.`}>
+  <section class="hero hero--texte" aria-labelledby="t-histoire">
+    <div class="wrap hero__bas">
+      <span class="eyebrow mono" data-reveal="fade" data-intro>La maison</span>
+      <h1 id="t-histoire" style="font-size: var(--t-xl)" data-split="words" data-intro>Un lieu chaleureux et raffiné, au bord de l'eau</h1>
+      <p class="lead" style="margin-top: calc(var(--u) * 3)">{site.histoire[3]}</p>
+    </div>
+  </section>
+
+  <section class="sec sec--eau" aria-label="La salle">
+    <Houle fill="eau" />
+    <div class="wrap paire">
+      <figure class="media media--bord" data-reveal="clip" data-cursor="Voir">
+        <img src={asset(salle.src)} alt={salle.alt} width={salle.largeur} height={salle.hauteur} loading="lazy" decoding="async" data-parallax="0.08" />
+      </figure>
+      <div class="prose">
+        <span class="eyebrow mono">Derrière Bord'O</span>
+        <p>{site.histoire[0]}</p>
+        <p>{site.histoire[1]}</p>
+        <p>{site.histoire[2]}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--ciel" aria-labelledby="t-chrono">
+    <Houle fill="ciel" />
+    <div class="wrap grid12">
+      <div class="col-texte">
+        <span class="eyebrow mono">En quatre points</span>
+        <h2 id="t-chrono" style="font-size: var(--t-l); font-weight: 500" data-split="words">Ce qui fait la maison</h2>
+      </div>
+      <ol class="chrono col-large" data-reveal="up">
+        {faits.map((e) => <li><span class="mono muted">{e.quand}</span><span>{e.quoi}</span></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec sec--eau" aria-labelledby="t-equipe">
+    <Houle fill="eau" />
+    <div class="wrap">
+      <span class="eyebrow mono">L'équipe</span>
+      <h2 id="t-equipe" style="font-size: var(--t-l); font-weight: 500; margin-bottom: calc(var(--u) * 4)" data-split="words">Celui qui porte la maison</h2>
+      <ul class="equipe" style="list-style: none; padding: 0">
+        {site.equipe.map((m, i) => {
+          const p = m.photo ? site.photos.find((x) => x.src === m.photo) : null;
+          return (
+            <li data-reveal="up" data-delay={String(i * 0.08)}>
+              {p ? (
+                <figure class="media"><img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" /></figure>
+              ) : (
+                <div class="media media--vide" aria-hidden="true">{m.nom[0]}</div>
+              )}
+              <h3>{m.nom}</h3>
+              <p class="muted">{m.role} · nom de famille non communiqué</p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec sec--ciel" aria-labelledby="t-valeurs">
+    <Houle fill="ciel" />
+    <div class="wrap grid12">
+      <div class="col-texte">
+        <span class="eyebrow mono">Ce qui compte ici</span>
+        <h2 id="t-valeurs" style="font-size: var(--t-l); font-weight: 500" data-split="words">Frais, fait maison, venu d'ailleurs</h2>
+        <ul class="badges" style="margin-top: calc(var(--u) * 3)">{site.valeurs.map((v) => <li class="badge is-ok">{v}</li>)}</ul>
+      </div>
+      <div class="col-droite">
+        {site.avis.map((a) => (
+          <blockquote class="avis" style="margin-bottom: calc(var(--u) * 3)" data-reveal="fade">
+            <p>{a.texte}</p>
+            <cite>{a.auteur}, {a.source}{a.placeholder ? ' (avis illustratif)' : ''}</cite>
+          </blockquote>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--eau sec--fin" aria-label="En images">
+    <Houle fill="eau" />
+    <div class="wrap">
+      <div class="galerie">
+        {[banq, ronde, soir, cuisine].map((p) => (
+          <figure class="media" data-reveal="clip" data-cursor="Voir">
+            <img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" />
+          </figure>
+        ))}
+      </div>
+      <div class="actions"><a class="btn btn--plein" href={u('/reservation/')}>Réserver une table</a></div>
+    </div>
+  </section>
+</Base>
