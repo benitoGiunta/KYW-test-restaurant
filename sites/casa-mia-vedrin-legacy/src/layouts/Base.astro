@@ -27,7 +27,7 @@ const ldJson = JSON.stringify({
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -45,9 +45,9 @@ const ldJson = JSON.stringify({
     <script type="application/ld+json" set:html={ldJson} is:inline></script>
   </head>
   <body data-page={page}>
-    <a class="visually-hidden" href="#contenu">Aller au contenu</a>
+    <a class="skip" href="#contenu">Aller au contenu</a>
     <Nav />
-    <main id="contenu"><slot /></main>
+    <main id="contenu" tabindex="-1"><slot /></main>
     <Footer />
     <script>
       // Switcher de la carte : le premier panneau est visible sans script (tous le sont, en liste).
@@ -71,6 +71,33 @@ const ldJson = JSON.stringify({
           });
         });
       }
+    </script>
+    <script>
+      // Nav : se retire quand on descend, revient quand on remonte ; jamais pendant le menu ou le focus.
+      const nav = document.querySelector<HTMLElement>('[data-nav]');
+      const menu = document.querySelector<HTMLElement>('#menu-mobile');
+      if (nav) {
+        let last = scrollY;
+        addEventListener('scroll', () => {
+          const y = scrollY, d = y - last;
+          if (Math.abs(d) < 8) return;
+          const busy = nav.matches(':focus-within') || menu?.matches(':popover-open');
+          nav.classList.toggle('is-away', d > 0 && y > 160 && !busy);
+          last = y;
+        }, { passive: true });
+        nav.addEventListener('focusin', () => nav.classList.remove('is-away'));
+      }
+      menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.hidePopover?.()));
+      // Jour courant du tableau des horaires (fuseau de Namur).
+      const jour = new Date().toLocaleDateString('en-US', { weekday: 'long', timeZone: 'Europe/Brussels' });
+      const ligne = document.querySelector<HTMLElement>(`.schedule [data-iso="${jour}"]`);
+      if (ligne) { ligne.setAttribute('aria-current', 'date'); ligne.querySelector<HTMLElement>('.today')?.removeAttribute('hidden'); }
+      // Un seul reveal : les photographies de la salle montent une fois. Sans script, tout est visible.
+      const cibles = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+        cibles.forEach((el) => io.observe(el));
+      } else cibles.forEach((el) => el.classList.add('is-in'));
     </script>
     <KywFooter base={base} />
   </body>

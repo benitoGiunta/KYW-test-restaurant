@@ -1,20 +1,19 @@
-# ETAT · Casa Mia legacy · construction-1 (phase 1 sur 3)
+# ETAT · Casa Mia legacy · construction-2 (phase 2 sur 3)
 
-## Fait
-- Audit (`AUDIT.md`), deal/draw/scaffold/stamp (Darkroom, draw 85e8ca), comps c1/c2 (c1 choisie), `DESIGN.md`, `comp.md`.
-- Site statique : une page (hero Poster, carte en Switcher de 150 lignes, salle, maison, assiettes en Rail, horaires et adresse, pied statement) + 404. Build OK (`dist/casa-mia-vedrin/legacy/`).
-- Pied KYW et noindex sur les deux pages.
+## Fait (phase 2)
+- Hero review en auto-notation `self` (pas d'outil Agent) : `ship`, photo trop sombre corrigée (filtre propre au hero, dégradé abaissé), contraste du titre 9,2:1 au 80e centile. Comp : trois questions de reproduction écrites dans `comp.md`, capture `c2-comp-vs-build.png`.
+- Nav : sticky au-dessus, se retire à la descente (transform), revient à la remontée ou au focus ; menu `popover` sous 60rem ; skip link visible au focus ; logo lié à l'accueil.
+- États : hover sous `(hover: hover)`, `:active`, `:focus-visible`, `.btn:disabled` défini, onglets sélectionné/actif ; cibles 44 à 52 px (mesuré) ; liens de texte 44 px sous `(pointer: coarse)`.
+- Un reveal (les deux photos de la salle, sous `.js`, une fois), visible sans script, repli reduced-motion mesuré. Jour courant des horaires (`aria-current`, « Aujourd’hui »). Rail focusable au clavier (`tabindex="0"`).
+- Responsive vérifié à 320, 375, 768, 1280, 1920 : aucun débordement, nav tient à 320, CTA du hero dans la première vue.
+- Finitions : `::selection`, `caret-color`, `scrollbar-color`, safe-area, `viewport-fit=cover`. Build OK (`dist/casa-mia-vedrin/legacy/`), pied KYW, noindex et mention sur `index.html` et `404.html`.
 
-## Reste (phase 2 et 3)
-- Nav : retrait au défilement ; états des contrôles ; jour courant du Schedule ; un reveal de photo ; un seul mouvement.
-- QA navigateur : 375 (nav, onglets défilables, lignes de carte), contraste du titre sur la photo, hero 800 px étiré (flou possible), images du Rail en lazy.
-- Les trois questions de reproduction (`comp.md`), Picks `Sweep`, entrée de `$LOG` finale.
-- FAIL 34 de sloplint src = faux positif (base.css). Reflex 26b waivé (aucun formulaire).
+## Reste (phase 3 et agent captures)
+- Shoot complet, QA 375 sur les lignes de carte longues et le rail, axe et clavier réels.
+- Photo de salle de 800 px étirée en plein cadre (hero) : flou visible à 1920, à remplacer par le fichier du client ; Picks `Sweep` et entrée finale de `$LOG`.
+- `pnpm index` non lancé (dist/index.html partagé et touché par d'autres sessions) : à faire à la publication.
 
-## Décisions et hypothèses
-- Une seule page gardée ; la carte complète y est ajoutée (150 lignes du dossier, relevé 10/10/2023, « prix à confirmer » affiché).
-- Réservation = lien `tel:` 081 21 50 22 (dossier : téléphone supposé, à confirmer) ; aucun formulaire.
-- E-mail du dossier non affiché (adresse de société, à confirmer). Aucun avis, aucune note.
-- Photos clientes uniquement, en couleur (waive 47b) ; aucune photo de bibliothèque, aucun fait fictif, aucun `.fill`.
-- Citation « simplicité, convivialité, générosité » et « plus de douze ans » : reprises de la fiche la-carte.be, à vérifier.
-- Le type de chauffe du four n'est pas affirmé dans le texte.
+## Pièges et hypothèses
+- sloplint : FAIL 34 reste (faux positif, `overflow-x: clip` sur html et body est dans `page.css`, prouvé par scrollWidth) ; WARN 49 « Réserver au … sans nowrap » : `.btn` porte `white-space: nowrap` en CSS, sloplint ne le voit pas ; NOTE 58 (151 mots dans « La maison », texte repris du site d'origine).
+- La pastille en bas des captures de dev est la barre d'outils Astro, pas la page.
+- Aucun formulaire : la réservation reste le lien `tel:` du site d'origine (waive 26b, points 23 et 29 sans objet). Aucune donnée ajoutée, aucun `.fill`.
