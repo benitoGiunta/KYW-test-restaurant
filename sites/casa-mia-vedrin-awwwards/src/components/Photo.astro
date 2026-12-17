@@ -1,0 +1,13 @@
+---
+import { Image } from 'astro:assets';
+import { photos } from '../data/site';
+interface Props { nom: string; sizes?: string; loading?: 'lazy' | 'eager'; priority?: boolean; class?: string; alt?: string }
+const { nom, sizes = '(min-width: 900px) 40vw, 90vw', loading = 'lazy', priority = false, class: cls, alt } = Astro.props;
+const mods = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+const src = mods[`../assets/photos/${nom}.jpg`]?.default;
+const meta = photos[nom];
+---
+{src && (
+  <Image src={src} alt={alt ?? meta.alt} width={meta.w} height={meta.h} sizes={sizes} format="webp" quality={80}
+    loading={priority ? 'eager' : loading} fetchpriority={priority ? 'high' : undefined} decoding="async" class={cls} />
+)}

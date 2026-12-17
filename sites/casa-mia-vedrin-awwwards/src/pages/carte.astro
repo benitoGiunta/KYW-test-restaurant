@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { typo, prix } from '../lib/typo';
+import { site, cuisine, boissons, dateCarte, creditPhotos } from '../data/site';
+const photoDe: Record<string, { nom: string; legende: string }> = {
+  'entrees-froides': { nom: 'carpaccio', legende: 'Carpaccio de bœuf' },
+  pizzas: { nom: 'pizza-jambon', legende: 'Jambon et artichauts' },
+  pates: { nom: 'scampis', legende: 'Tagliatelles aux scampis' },
+};
+const nav = [...cuisine.map((c) => ({ id: c.id, titre: c.titre })), { id: 'boissons', titre: 'Boissons' }];
+---
+<Base title="La carte" description={`La carte de Casa Mia à Vedrin : entrées, salades, escalopes, plus de quarante pizzas, pâtes, desserts et boissons. Carte relevée en ${dateCarte}.`}>
+  <section class="page-tete">
+    <div class="wrap grid">
+      <h1 class="display d-xl page-tete__titre">La carte</h1>
+      <p class="page-tete__note">Carte relevée en {dateCarte} : les prix et les plats ont pu changer. Pour confirmer, appelez le <a class="lien" href={`tel:${site.telephoneHref}`}>{site.telephone}</a>.</p>
+    </div>
+  </section>
+  <nav class="carte__nav" aria-label="Catégories de la carte" data-layer="content">
+    <div class="wrap"><ul>{nav.map((n) => <li><a href={`#${n.id}`}>{n.titre}</a></li>)}</ul></div>
+  </nav>
+  <div class="bande" aria-hidden="true"></div>
+
+  {cuisine.map((c) => (
+    <section class={`cat cat--${c.id}`} id={c.id} aria-labelledby={`h-${c.id}`}>
+      <div class="wrap grid">
+        <div class="cat__tete">
+          <h2 id={`h-${c.id}`} class="display d-l">{c.titre}</h2>
+          {c.note && <p class="cat__note">{typo(c.note.charAt(0).toUpperCase() + c.note.slice(1))}.</p>}
+          {photoDe[c.id] && (
+            <figure class="cat__photo"><Photo nom={photoDe[c.id].nom} sizes="(min-width: 900px) 22rem, 14rem" /><figcaption>{photoDe[c.id].legende}. {creditPhotos}.</figcaption></figure>
+          )}
+        </div>
+        <ul class="cat__liste">
+          {c.plats.map((p) => (
+            <li class="plat"><span class="plat__nom">{typo(p.nom)}</span>{p.desc && <span class="plat__desc">{typo(p.desc)}</span>}<span class="plat__prix">{prix(p.prix)}</span></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <div class="bande" aria-hidden="true"></div>
+  <section class="cat" id="boissons" aria-labelledby="h-boissons">
+    <div class="wrap grid">
+      <div class="cat__tete"><h2 id="h-boissons" class="display d-l">Boissons</h2><p class="cat__note">Apéritifs, digestifs, boissons chaudes, softs et bières en bouteille.</p></div>
+    </div>
+  </section>
+  {boissons.map((c) => (
+    <section class="cat cat--boisson" id={c.id} aria-labelledby={`h-${c.id}`} style="padding-top:0">
+      <div class="wrap grid">
+        <div class="cat__tete"><h3 id={`h-${c.id}`} class="display d-m">{c.titre}</h3>{c.note && <p class="cat__note">{typo(c.note.charAt(0).toUpperCase() + c.note.slice(1))}.</p>}</div>
+        <ul class="cat__liste">
+          {c.plats.map((p) => (
+            <li class="plat"><span class="plat__nom">{typo(p.nom)}</span>{p.desc && <span class="plat__desc">{typo(p.desc)}</span>}<span class="plat__prix">{prix(p.prix)}</span></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+</Base>

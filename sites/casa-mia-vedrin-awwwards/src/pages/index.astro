@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { u } from '../lib/url';
+import { typo, prix } from '../lib/typo';
+import { site, cuisine, boissons, horaires, creneauLisible, pizzas, photos, creditPhotos } from '../data/site';
+const bornes = (c: { plats: { prix: number }[] }) => [Math.min(...c.plats.map((p) => p.prix)), Math.max(...c.plats.map((p) => p.prix))];
+const margharita = pizzas.plats.find((p) => p.nom === 'Margharita')!;
+const duChef = pizzas.plats.find((p) => p.nom === 'Du chef')!;
+const [bmin, bmax] = bornes({ plats: boissons.flatMap((b) => b.plats) });
+const nbPizzas = Math.floor(pizzas.plats.length / 10) * 10;
+---
+<Base title="Pizzeria à Vedrin, Namur">
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap grid">
+      <h1 id="h1" class="display d-mega hero__titre"><span>Casa</span> <span>Mia</span></h1>
+      <div class="hero__texte">
+        <p class="lead">Pizzeria familiale au cœur de Vedrin : pizzas au four à bois, pâtes, escalopes.</p>
+        <div class="actions">
+          <a class="btn" href={`tel:${site.telephoneHref}`}>Appeler le {site.telephone}</a>
+          <a class="btn btn--creux" href={u('/carte/')}>Voir la carte</a>
+        </div>
+        <p class="hero__meta">{site.adresse.rue}&nbsp;{site.adresse.numero}, {site.adresse.cp}&nbsp;Vedrin. Ouvert du mercredi au dimanche, dès 18&nbsp;h.</p>
+      </div>
+      <figure class="hero__media">
+        <Photo nom="salle" priority sizes="(min-width: 900px) 48vw, 90vw" />
+        <figcaption>La salle. {creditPhotos}.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="nappe decl" aria-label="La maison en trois mots">
+    <div class="wrap grid">
+      <p class="display d-xl decl__mots"><span>Simplicité,</span><span>convivialité,</span><span>générosité.</span></p>
+      <p class="decl__src">Ce que la maison dit d’elle-même sur la-carte.be, installée à Vedrin depuis plus de douze ans.</p>
+    </div>
+  </section>
+
+  <section class="index sec" aria-labelledby="h-carte">
+    <div class="wrap grid">
+      <h2 id="h-carte" class="display d-l index__titre">La carte</h2>
+      <ul class="index__liste">
+        {cuisine.map((c) => { const [a, b] = bornes(c); return (
+          <li class="index__ligne"><a href={u(`/carte/#${c.id}`)}>
+            <span class="display d-l index__nom">{c.titre}</span>
+            <span class="index__info num">{c.plats.length}&nbsp;{c.plats.length > 1 ? 'plats' : 'plat'}, de {prix(a)} à {prix(b)}</span>
+          </a></li>
+        ); })}
+        <li class="index__ligne"><a href={u('/carte/#boissons')}>
+          <span class="display d-l index__nom">Boissons</span>
+          <span class="index__info num">{boissons.reduce((n, b) => n + b.plats.length, 0)}&nbsp;références, de {prix(bmin)} à {prix(bmax)}</span>
+        </a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="four sec" aria-labelledby="h-four">
+    <div class="wrap grid">
+      <div class="four__texte">
+        <h2 id="h-four" class="display d-l">Le four à bois</h2>
+        <div class="prose" style="margin-top: calc(var(--u) * 2.5)">
+          <p>Plus de {nbPizzas}&nbsp;pizzas, de la {margharita.nom} à {prix(margharita.prix)} à la pizza « {duChef.nom} », {prix(duChef.prix)}, qui se fait « {typo(duChef.desc!.toLowerCase())} ».</p>
+          <p>Elles partagent la carte avec les pâtes, de la lasagne aux macaronis du chef, et les escalopes panées servies avec des tagliatelles ou des pommes de terre au four.</p>
+        </div>
+        <div class="actions"><a class="btn btn--creux" href={u('/carte/#pizzas')}>Les pizzas</a></div>
+      </div>
+      <figure class="four__a"><Photo nom="pizza-four" sizes="(min-width: 900px) 40vw, 90vw" /><figcaption>Une margherita à la sortie du four. {creditPhotos}.</figcaption></figure>
+      <figure class="four__b"><Photo nom="four" sizes="(min-width: 900px) 22vw, 60vw" /><figcaption>Dans le four. {creditPhotos}.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="semaine sec" aria-labelledby="h-sem">
+    <div class="wrap grid">
+      <h2 id="h-sem" class="display d-l semaine__titre">La semaine à table</h2>
+      <ol class="semaine__liste">
+        {horaires.map((j) => (
+          <li class={`jour ${j.ouvert ? '' : 'jour--ferme'}`}>
+            <span class="jour__nom">{j.nom}</span>
+            <span>
+              {j.ouvert ? j.creneaux.map((c) => <span class="jour__h">{creneauLisible(c)}</span>) : <span class="jour__h">Fermé</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="nappe mur sec" aria-labelledby="h-mur">
+    <div class="wrap grid">
+      <h2 id="h-mur" class="display d-l mur__titre">Sur la table</h2>
+      <div class="mur__grille">
+        <figure class="mur__1"><Photo nom="salle-nappes" sizes="(min-width: 900px) 38vw, 72vw" /><figcaption>La salle aux nappes à carreaux.</figcaption></figure>
+        <figure class="mur__2"><Photo nom="carpaccio" sizes="(min-width: 900px) 24vw, 72vw" /><figcaption>Carpaccio de bœuf.</figcaption></figure>
+        <figure class="mur__3"><Photo nom="scampis" sizes="(min-width: 900px) 24vw, 72vw" /><figcaption>Tagliatelles aux scampis.</figcaption></figure>
+        <figure class="mur__4"><Photo nom="planche" sizes="(min-width: 900px) 24vw, 72vw" /><figcaption>Planche de charcuteries.</figcaption></figure>
+        <figure class="mur__5"><Photo nom="salle-vins" sizes="(min-width: 900px) 30vw, 72vw" /><figcaption>Sous les bouteilles.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+</Base>
