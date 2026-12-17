@@ -1,0 +1,1 @@
+- 2026-12-17 : site Takeaway.com au domaine du client (le-mechoui.be) : carte en texte HTML (strip des balises ; filtrer les lignes « Consigne » APRÈS strip, sinon nbsp casse le parseur), bandeau = image générique de plateforme (pas une photo du client), horaires « Fermé » partout, aucune photo réelle.
