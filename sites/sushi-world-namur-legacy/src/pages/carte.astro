@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { carte, prix } from '../data/site';
+const nb = carte.reduce((n, c) => n + c.plats.length, 0);
+---
+<Base title="La carte de Sushi World Namur : rolls, bowls, plateaux, desserts" description={`${nb} articles en ${carte.length} catégories : sushi rolls, amazing rolls, burgers, bowls et sashimi, plateaux, accompagnements, desserts et boissons.`} page="carte">
+  <section class="sec sec--tete">
+    <div class="container">
+      <h1>La carte</h1>
+      <p class="lead">{nb} articles en {carte.length} catégories. Prix de l’enseigne, à confirmer pour Namur.</p>
+    </div>
+  </section>
+  <section class="sec sec--panneaux" data-switcher>
+    <div class="container">
+      <div class="chips" role="tablist" aria-label="Catégories de la carte">
+        {carte.map((c, i) => <a class="chip" role="tab" id={`t-${c.id}`} href={`#${c.id}`} aria-controls={c.id} aria-selected={i === 0 ? 'true' : 'false'}>{c.nom}</a>)}
+      </div>
+      {carte.map((c, i) => (
+        <section class="panel" id={c.id} role="tabpanel" aria-labelledby={`t-${c.id}`} data-panel>
+          <h2>{c.nom}</h2>
+          <ul class="menu">
+            {c.plats.map((p) => (
+              <li class="menu__row"><h3>{p.nom}</h3><span class="menu__d">{p.description}</span><span class="menu__p num">{prix(p.prix)}</span></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+  <script is:inline>
+    (function () {
+      var sw = document.querySelector('[data-switcher]');
+      if (!sw) return;
+      var tabs = [].slice.call(sw.querySelectorAll('[role=tab]'));
+      var panels = [].slice.call(sw.querySelectorAll('[data-panel]'));
+      function show(id) {
+        panels.forEach(function (p) { p.hidden = p.id !== id; });
+        tabs.forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('aria-controls') === id ? 'true' : 'false'); });
+      }
+      tabs.forEach(function (t) { t.addEventListener('click', function (e) { e.preventDefault(); show(t.getAttribute('aria-controls')); history.replaceState(null, '', '#' + t.getAttribute('aria-controls')); }); });
+      var h = location.hash.slice(1);
+      show(panels.some(function (p) { return p.id === h; }) ? h : panels[0].id);
+    })();
+  </script>
+</Base>

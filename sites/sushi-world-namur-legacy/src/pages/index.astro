@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import Horaires from '../components/Horaires.astro';
+import { resto, carte, menus, prix, photo } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const hero = photo('03-plats-fond-rose-large');
+const facade = photo('01-facade-namur');
+const livreur = photo('20-livreur-rose');
+const neon = photo('19-neon-enjoy-your-meal');
+const nbArticles = carte.reduce((n, c) => n + c.plats.length, 0);
+const tons = ['pink', 'lime', 'ink', 'white'];
+---
+<Base title="Sushi World Namur : rolls, poké et yakitori, rue de la Monnaie" description="Sushi World à Namur : rolls créatifs, poké, burgers de sushi et yakitori, sur place, à emporter ou en livraison. Rue de la Monnaie 12." page="accueil">
+  <section class="hero" aria-labelledby="h-accueil">
+    <figure class="hero__field" data-slot="hero" data-alt="Rolls sur assiettes de céramique, vus de dessus, sur fond rose, avec des baguettes" data-credits="Visuel d’accueil du site d’origine (source pexels, licence à confirmer)">
+      <img src={hero.src} width={hero.width} height={hero.height} alt="Rolls posés sur des assiettes de céramique crème, vus de dessus sur un fond rose, deux mains tiennent des baguettes" fetchpriority="high" />
+    </figure>
+    <div class="container hero__base">
+      {/* Hallmark · reworded "La Folie des Sushis" to "La folie des sushis" · casse de phrase */}
+      <h1 id="h-accueil">La folie des sushis</h1>
+      <div class="hero__side">
+        {/* Hallmark · reworded "Croquez la vie à plein sushi !" to a lead with the address · 58 */}
+        <p class="lead">Croquez la vie à plein sushi&nbsp;! Rue de la Monnaie, à Namur.</p>
+        <p class="actions"><a class="btn btn--primary" href={resto.zenchef} rel="noopener">Réserver une table</a> <a class="btn" href={`${base}carte/`}>Voir la carte</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--menus" aria-labelledby="h-menus">
+    <div class="container">
+      <h2 id="h-menus">Les plateaux à partager</h2>
+      <ol class="bento">
+        {menus.map((m, i) => (
+          <li class={`tile tile--${tons[i]} tile--${i + 1}`}>
+            <h3>{m.nom}</h3>
+            <p class="tile__prix num">{prix(m.prix)}</p>
+            <p class="tile__ligne">Plateau de la carte, catégorie Les plateaux</p>
+          </li>
+        ))}
+      </ol>
+      <p class="sec__more"><a class="link" href={`${base}carte/#les-plateaux`}>Tous les plateaux, de 14,90&nbsp;€ à 124,90&nbsp;€</a></p>
+    </div>
+  </section>
+
+  <section class="sec sec--place" aria-labelledby="h-lieu">
+    <div class="container split">
+      <figure class="diecut diecut--photo split__vis tilt-l" data-slot="facade" data-alt="La façade rose du restaurant, rue de la Monnaie" data-credits="Fiche Namur du site d’origine, à confirmer">
+        <img src={facade.src} width={facade.width} height={facade.height} alt="Façade du restaurant, store rose et terrasse de chaises roses" loading="lazy" sizes="(min-width: 60rem) 40vw, 90vw" />
+      </figure>
+      <div class="split__txt">
+        <h2 id="h-lieu">Rue de la Monnaie 12, à Namur</h2>
+        <p class="lead">Des rolls créatifs, des poké, des burgers de sushi et du yakitori, sur place, à emporter ou en livraison.</p>
+        <ul class="facts">
+          <li><strong>Gyozas, riz vinaigré et autres accompagnements</strong> complètent la carte.</li>
+          <li><strong>Les ingrédients et les allergènes</strong> de chaque plat sont indiqués sur la carte.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--carte" aria-labelledby="h-carte">
+    <div class="container rows">
+      <div class="rows__head">
+        <h2 id="h-carte">La carte</h2>
+        <p class="lead">{nbArticles} articles en {carte.length} catégories.</p>
+        <p><a class="btn btn--primary" href={`${base}carte/`}>Toute la carte</a></p>
+      </div>
+      <ol class="rowlist">
+        {carte.map((c) => (
+          <li>
+            <a class="row" href={`${base}carte/#${c.id}`}>
+              <h3>{c.nom}</h3>
+              <span class="row__n num">{c.plats.length} articles</span>
+              <span class="row__p num">dès {prix(c.dès)}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec sec--livraison" aria-labelledby="h-livraison">
+    <div class="container split split--rev">
+      <div class="split__txt">
+        <h2 id="h-livraison">Livré dans un rayon de 15&nbsp;km</h2>
+        <p class="lead">Commandez en ligne, ou passez rue de la Monnaie.</p>
+        <p class="actions"><a class="btn btn--primary" href={resto.commande} rel="noopener">Commander en ligne</a></p>
+      </div>
+      <figure class="diecut diecut--photo split__vis tilt-r" data-slot="livreur" data-alt="Un livreur à vélo avec un sac isotherme rose" data-credits="Site d’origine, à confirmer">
+        <img src={livreur.src} width={livreur.width} height={livreur.height} alt="Livreur à vélo portant un sac isotherme rose" loading="lazy" sizes="(min-width: 60rem) 36vw, 90vw" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec sec--horaires" aria-labelledby="h-horaires">
+    <div class="container close">
+      <div class="close__hours">
+        <h2 id="h-horaires">Horaires et adresse</h2>
+        <Horaires />
+        <address class="close__addr">{resto.adresse.rue} {resto.adresse.numero}, {resto.adresse.cp} {resto.adresse.commune}<br /><a href={resto.telHref}>{resto.tel}</a></address>
+        <p class="actions"><a class="btn btn--primary" href={resto.zenchef} rel="noopener">Réserver une table</a> <a class="btn" href={`${base}restaurant/`}>Nos restaurants</a></p>
+      </div>
+      <figure class="diecut diecut--photo close__vis tilt-l" data-slot="neon" data-alt="L’enseigne néon « Enjoy your meal ! » devant du feuillage" data-credits="Site d’origine, à confirmer">
+        <img src={neon.src} width={neon.width} height={neon.height} alt="Néon rose « Enjoy your meal ! » devant du feuillage" loading="lazy" sizes="(min-width: 60rem) 30vw, 80vw" />
+      </figure>
+    </div>
+  </section>
+</Base>
