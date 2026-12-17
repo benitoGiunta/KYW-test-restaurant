@@ -31,25 +31,34 @@ export function setupMotion() {
 
 /** État « ouvert / fermé » calculé depuis site.horaires (data-horaires), jamais une date en dur. */
 function marquee() {
+  // Annonce de fermeture exceptionnelle : masquée après sa date de fin (ISO).
+  const t = new Date();
+  const auj = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  document.querySelectorAll<HTMLElement>('[data-jusquau]').forEach((e) => { if (auj > (e.dataset.jusquau || '9999')) e.style.display = 'none'; });
   const root = document.querySelector<HTMLElement>('[data-marquee]');
   if (!root) return () => {};
   const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const horaires = JSON.parse(root.dataset.horaires || '[]') as { j: string; c: { ouverture: string; fermeture: string }[] }[];
   const parJour = (j: string) => horaires.find((h) => h.j === j);
+  const fermetures = JSON.parse(root.dataset.fermetures || '[]') as string[];
+  const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
   const peindre = () => {
     const d = new Date();
     const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    const auj = parJour(jours[d.getDay()]);
+    const fermeAuj = fermetures.includes(iso(d));
+    const auj = fermeAuj ? undefined : parJour(jours[d.getDay()]);
     let texte = 'Horaires du jour';
     let etat = '';
     const ouvert = auj?.c.find((c) => c.ouverture <= hhmm && hhmm < c.fermeture);
     const suivant = auj?.c.find((c) => c.ouverture > hhmm);
-    if (ouvert) { texte = `Ouvert, arrivée jusqu'à ${ouvert.fermeture}`; etat = 'is-ouvert'; }
+    if (ouvert) { texte = `Ouvert jusqu’à ${ouvert.fermeture}`; etat = 'is-ouvert'; }
     else if (suivant) { texte = `Fermé en ce moment, ouverture à ${suivant.ouverture}`; etat = 'is-ferme'; }
     else {
-      for (let k = 1; k <= 7; k++) {
-        const h = parJour(jours[(d.getDay() + k) % 7]);
-        if (h && h.c.length) { texte = `${auj?.c.length ? 'Fermé pour ce soir' : 'Fermé aujourd\'hui'}, prochain service ${k === 1 ? 'demain' : h.j} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
+      for (let k = 1; k <= 60; k++) {
+        const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + k);
+        if (fermetures.includes(iso(x))) continue;
+        const h = parJour(jours[x.getDay()]);
+        if (h && h.c.length) { texte = `${auj?.c.length ? 'Fermé pour ce soir' : 'Fermé aujourd’hui'}, prochain service ${k === 1 ? 'demain' : k < 7 ? h.j : `le ${x.getDate()}/${x.getMonth() + 1}`} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
       }
     }
     root.querySelectorAll<HTMLElement>('[data-marquee-etat]').forEach((e) => { e.textContent = texte; e.className = `marquee__etat ${etat}`; });

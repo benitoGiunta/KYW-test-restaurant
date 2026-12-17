@@ -15,3 +15,4 @@
 - Fermetures de fin d'année : texte à retirer après le 1er janvier 2027.
 - Données illustratives : couvertes par la mention « Maquette KYW » du pied.
 - Entrée finale du journal `.hallmark/log.json` non réécrite (mode figé, journal partagé non touché) ; nav `banner` inscrite en phase 2.
+- Photos des pages : site d’origine du restaurant (mention retirée du pied de page le 17/12, R1-03).

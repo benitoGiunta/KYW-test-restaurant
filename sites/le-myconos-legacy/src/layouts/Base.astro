@@ -3,9 +3,27 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import KywFooter from '@kyw/footer';
 import '../styles/page.css';
+import { resto, horaires } from '../data/site';
 interface Props { title: string; description: string; page: string }
 const { title, description, page } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const origin = (Astro.site ? Astro.site.origin : '');
+const canonical = origin + Astro.url.pathname;
+const image = origin + base + 'photos/01-facade-terrasse.webp';
+const jours = { Lundi: 'Monday', Mardi: 'Tuesday', Mercredi: 'Wednesday', Jeudi: 'Thursday', Vendredi: 'Friday', Samedi: 'Saturday', Dimanche: 'Sunday' };
+const hm = (t: string) => { const m = t.match(/(\d+)\D+(\d+)\D+(\d+)\D+(\d+)/); return m ? [`${m[1].padStart(2, '0')}:${m[2]}`, `${m[3].padStart(2, '0')}:${m[4]}`] : null; };
+const hours = horaires.flatMap((j) => [j.midi, j.soir].filter(Boolean).map((c) => { const [o, f] = hm(c as string)!; return { '@type': 'OpeningHoursSpecification', dayOfWeek: jours[j.jour as keyof typeof jours], opens: o, closes: f }; }));
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: resto.nom,
+  servesCuisine: 'Greek',
+  image,
+  telephone: '+3281231918',
+  address: { '@type': 'PostalAddress', streetAddress: '8 rue de la Halle', postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: 50.4628556, longitude: 4.8653821 },
+  openingHoursSpecification: hours,
+};
 ---
 <!doctype html>
 <html lang="fr">
@@ -25,6 +43,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <meta property="og:locale" content="fr_BE" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="800" />
+    <meta property="og:image:height" content="533" />
+    <link rel="canonical" href={canonical} />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   </head>
   <body data-page={page}>
     <Nav page={page} />

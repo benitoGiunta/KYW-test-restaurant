@@ -27,7 +27,7 @@ export interface Restaurant {
   email: { valeur: string; placeholder: boolean };
   reservation: { outil: string; url: string | null };
   horaires: Horaire[];
-  annonce: { texte: string; source: string } | null; // fermetures exceptionnelles annoncées par le site actuel
+  annonce: { texte: string; source: string; fermetures: string[]; jusquau: string } | null; // fermetures exceptionnelles annoncées par le site actuel
   reseaux: Reseau[];
   carte: Categorie[];
   menus: Menu[];
@@ -67,6 +67,8 @@ export const site: Restaurant = {
   annonce: {
     texte: 'Fermé les 23, 24, 25, 30 et 31 décembre et le 1er janvier 2027.',
     source: 'annonce du site actuel du restaurant, relevée le 17/12/2026',
+    fermetures: ['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-30', '2026-12-31', '2027-01-01'],
+    jusquau: '2027-01-01',
   },
   reseaux: [{ nom: 'Facebook', url: 'https://www.facebook.com/pages/Le-Myconos/199770383385499' }],
   carte: carteJson as Categorie[],
