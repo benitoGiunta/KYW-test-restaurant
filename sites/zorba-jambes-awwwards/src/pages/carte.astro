@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { carte, nbPlats } from '../data/site';
+import type { PhotoCle } from '../lib/photos';
+const photoDe: Record<string, PhotoCle | undefined> = { 'entrees-froides': 'saladeBol', 'entrees-chaudes': 'scampis', plats: 'poisson', grillades: 'grilladeGP' };
+const sousTitre: Record<string, string> = {
+  'entrees-froides': 'À partager ou pour commencer',
+  'entrees-chaudes': 'Mezze, fritures et feuilles de vigne',
+  plats: 'Servis avec salade mixte et accompagnement',
+  juniors: 'Pour les petits appétits',
+  grillades: 'Cuites au feu de bois',
+  desserts: 'Pâtisseries grecques et glaces',
+  cafes: 'Le café grec, sketos ou metrios',
+  boissons: 'Vins, bières, apéritifs',
+};
+---
+<Base title="La carte" description="La carte du Zorba à Jambes : entrées froides et chaudes, mezze, plats, grillades au feu de bois, desserts et boissons. Prix en euros, plats à emporter.">
+  <section class="panneau nappe carte-tete" aria-label="La carte">
+    <div class="wrap tube">
+      <h1 class="t-mega display" style="font-size:var(--t-xl)">La carte</h1>
+      <p class="lede" style="margin-top:calc(var(--u) * 2)">{nbPlats} lignes, huit chapitres. Chaque plat est servi avec une salade mixte et un accompagnement au choix. Tout est à emporter.</p>
+      <nav aria-label="Chapitres de la carte">
+        <ul class="chapitres">
+          {carte.map((c) => <li><a href={`#${c.id}`}>{c.categorie}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </section>
+  <div class="panneau nappe" style="padding-block:0 calc(var(--u) * 6)">
+    <div class="wrap tube">
+      {carte.map((c, i) => (
+        <section class="chap" id={c.id} aria-labelledby={`h-${c.id}`}>
+          <div class="g12 chap__grid">
+            <div class="chap__aside">
+              <p class="chap__chiffre num" aria-hidden="true">{String(c.plats.length).padStart(2, '0')}</p>
+              <h2 id={`h-${c.id}`} class="t-l display coude">{c.categorie}</h2>
+              <p class="muted">{sousTitre[c.id]}</p>
+              {c.note && <p class="chap__note">{c.note}</p>}
+              {photoDe[c.id] && <figure style="margin:0"><Photo cle={photoDe[c.id]!} sizes="(max-width: 900px) 100vw, 30vw" widths={[480, 800, 1200]} /></figure>}
+            </div>
+            <ul class="plats chap__liste">
+              {c.plats.map((p) => (
+                <li class="plat">
+                  <span>
+                    <span class="plat__nom">{p.nom}{p.vegetarien && <span class="plat__veg" title="Plat végétarien">végé</span>}</span>
+                    {p.description && <span class="plat__desc">{p.description}</span>}
+                  </span>
+                  <span class="plat__prix">{p.prixTexte}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))}
+      <p class="carte-note">Prix en euros, service compris. Doggy bag à 1&nbsp;€. Une table, une addition, un seul paiement par Bancontact. Carte transcrite depuis la carte papier du restaurant&nbsp;: les prix et les plats peuvent évoluer, confirmez par téléphone.</p>
+    </div>
+  </div>
+</Base>
