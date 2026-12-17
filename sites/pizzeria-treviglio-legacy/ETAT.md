@@ -1,4 +1,9 @@
-# ETAT pizzeria-treviglio · legacy · phase 2/3 (17/12/2026)
+# ETAT pizzeria-treviglio · legacy · phase 3/3 terminée (17/12/2026)
+
+## Phase 3 (fait)
+Sweep sloplint (0 FAIL réel, 0 REFLEX), QA lue, correction about mobile (`page.css:146`), rebuild, grep pied/noindex/mention sur 5 pages, `pnpm index`, log enrichi, DESIGN.md et RAPPORT.md écrits. Non publié (non demandé). Serveur de dev tué.
+
+---
 
 ## Fait (phase 1, inchangé)
 Audit, Vellum oxblood, 2 comps (c1), `DESIGN.md`, 5 pages statiques, contenu réel (carte 68 plats, horaires, 2 téléphones, 3 avis du site), journal `.hallmark/log.json`.

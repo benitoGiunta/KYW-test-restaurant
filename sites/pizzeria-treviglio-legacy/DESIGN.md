@@ -12,7 +12,7 @@
 - **Sections** · Hero (index) · Pâte et four (statement + tirage) · À la carte (6 plats en Rows) · Avis (3 en trois colonnes) · Venez nous voir (horaires Schedule, adresse, réservation, tirage) · Pied. Barre de réservation collante en bas de `main`.
 - **Material** · real : carte, prix, horaires, adresse, deux téléphones, avis du site, histoire du site · pictures : 8 photographies du client (300 px, agrandies à 720 px, tirages à 440 px), logo · absent : histoire datée, nom du chef, desserts et boissons, nombre d'avis, note Google
 - **Comp** · 2 construites sans clé, c1 retenue (`comp.md`)
-- **Sweep** · phase 3
+- **Sweep** · phase 3 : sloplint 0 FAIL réel (1 faux positif gate 34 : `@import`), 0 REFLEX ouvert (44c, 59, 77, 79 waivés), render tourné sur 4 routes ; finish review `self` (pas d'outil Agent) ; QA : une correction (about mobile)
 
 ## Approche conservée
 
@@ -47,7 +47,7 @@ Ground `--color-paper` oklch(27% 0.09 20), bandes `--color-paper-2` 23 % et `--c
 - [x] 10. Données réelles uniquement ; avis repris mot pour mot, listés à vérifier · preuve : `src/data/site.ts`
 - [x] 11. Les trois questions de reproduction (comp.md) · preuve : `comp.md` § Phase 2, `.hallmark/shots/p2-comp-vs.png`
 - [x] 12. Revue du hero (auto-notation `self`, pas d'outil Agent en session d'agent) : `hero-review: self · ship · 0 finding bloquant`, preuve : `.hallmark/shots/p2-hero-planche.png`
-- [ ] 12b. QA navigateur complète (agent captures) et sweep · phase 3
+- [x] 12b. QA navigateur (agent captures) et sweep · preuve : `QA-build.md`, `.logs/ptl-sloplint2.log`, `RAPPORT.md`
 
 ### Phase 2 : interactions, états, mouvement
 
@@ -78,3 +78,12 @@ Ground `--color-paper` oklch(27% 0.09 20), bandes `--color-paper-2` 23 % et `--c
 - [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : `base.css:5` (selection), `base.css:4` (caret), `base.css:3`
 - [x] 72. Responsive (breakpoints rem, capacités, `dvh`, safe-area) · preuve : `page.css` fin de fichier ; scrollWidth mesuré à 320, 375, 1280, 1920
 - Sloplint statique après finitions : 1 FAIL (34 sur `Base.astro`) = faux positif connu (`sloplint src` ne suit pas l'`@import` : `html, body { overflow-x: clip }` est dans `base.css:2`, `scrollWidth` mesuré sans débordement).
+
+### Phase 3 : QA, sweep, rapport (17/12/2026)
+
+- [x] 16. `sloplint --render` : 0 FAIL réel, 0 REFLEX ouvert, render tourné · preuve : `.logs/ptl-sloplint2.log` (34 = faux positif `@import` : `base.css:2` porte `html, body { overflow-x: clip }`)
+- [x] 26. Aucune image cassée ; 0 requête en échec · preuve : `QA-build.md` (0 erreur console, 0 requête en échec)
+- [x] 25. Contraste · preuve : axe 0 violation sur accueil et carte ; la violation de la « 404 » (4,36:1) vient de la page brute de `serve.mjs`, pas de `404.html` (leçon commune)
+- [x] 67. Rien de caché à 375 ; mise en page à propos corrigée · preuve : `.letter .body:not(.body--statement)` ajouté au bloc responsive (`page.css:146`), corps à 343 px à 375 et 720 px à 768 (mesure Playwright, capture `about` 375)
+- [x] 62. Pied KYW, noindex et mention sur les 5 pages · preuve : `grep -L` vide sur `dist/pizzeria-treviglio/legacy/`
+- Finish review : `finish-review: self · 1 finding · 1 resolved 0 unresolved · gap: aucun écart stamp/page relevé` (auto-notation, pas d'outil Agent)
