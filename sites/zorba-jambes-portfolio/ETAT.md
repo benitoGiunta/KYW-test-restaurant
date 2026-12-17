@@ -1,4 +1,4 @@
-# ETAT : zorba-jambes portfolio (phase 2 sur 3 terminée, 17/12/2026)
+# ETAT : zorba-jambes portfolio (phase 3 sur 3 terminée, 17/12/2026)
 Gabarit : guinguette (matrice dans DESIGN.md). Build OK : `scripts/q.sh build node scripts/build-site.mjs sites/zorba-jambes-portfolio` (dist/zorba-jambes/portfolio/).
 
 ## Fait en phase 1
@@ -30,3 +30,6 @@ Horaires du site officiel (mardi fermé) ; e-mail `info@zorbajambes.be` ; règle
 
 ## Placeholders
 Avis d'exemple (3 cartes), terrasse (à confirmer), horaires et règles de table (à confirmer). Aucun plat, prix, récompense ou citation inventé.
+
+## Phase 3 (QA)
+Contraste `.formule__prix` corrigé (base.css l.164), vérifié carte et 404.html (axe 0). RAPPORT.md écrit. Build final OK. Serveur PID 21639 arrêté. Reste : rien de bloquant.
