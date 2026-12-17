@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Venir from '../components/Venir.astro';
+import { resto, carteData, signatures, ecailler } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const plats = signatures.map((s) => {
+  const cat = carteData.carte.find((c) => c.categorie === s.cat);
+  const p = cat?.plats.find((x) => x.nom.startsWith(s.cle));
+  return { ...s, desc: p?.description ?? '', prix: p?.prix ?? '' };
+});
+---
+<Base title="Bord’O, brasserie à Wépion, au bord de la Meuse" description="Brasserie nouvelle génération sur les quais de Wépion : cuisine française aux saveurs du monde, terrasse face à la Meuse, ouverte 7 jours sur 7." page="accueil">
+  <section class="hero" aria-labelledby="hero-t">
+    <Photo k="facade" eager sizes="100vw" cap={false} class="hero__media" ratio="auto" pos="50% 60%" />
+    <div class="hero__plate well">
+      <h1 id="hero-t">Une brasserie nouvelle génération</h1>
+      <p class="lead">Cuisine française aux saveurs du monde, sur les quais de Wépion.</p>
+      <div class="actions">
+        <a class="btn" href={resto.reservation} rel="noopener">Réserver une table</a>
+        <a class="btn btn--ghost" href={`${base}carte/`}>Voir la carte</a>
+      </div>
+      <p class="small hero__tel">Ou par téléphone : <a href={resto.telHref}>{resto.tel}</a></p>
+    </div>
+  </section>
+
+  <section class="band band--ink annonce" aria-labelledby="annonce-t">
+    <div class="container g12">
+      <div class="annonce__head">
+        <h2 id="annonce-t">Le Comptoir de l’Écailler</h2>
+        <p class="lead">Huîtres et plateaux de fruits de mer, du {ecailler.du} au {ecailler.au} inclus.</p>
+      </div>
+      <div class="annonce__body">
+        <p>Plateaux à emporter les {ecailler.emporter.slice(0, 3).map((d) => d.replace(' décembre', '')).join(', ')} décembre et le {ecailler.au}. Commande par mail ou par téléphone.</p>
+        <div class="actions">
+          <a class="btn btn--paper" href={`${base}ecailler/`}>Voir les plateaux et les prix</a>
+          <a class="btn btn--ghost-inv" href={ecailler.mailCommande}>Commander par mail</a>
+          <a class="btn btn--ghost-inv" href={resto.telHref}>Commander par téléphone</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="apropos" aria-labelledby="apropos-t">
+    <div class="container g12">
+      <Photo k="salleOlivier" class="apropos__photo" ratio="4 / 5" sizes="(min-width: 60rem) 40vw, 100vw" />
+      <div class="apropos__text">
+        <h2 id="apropos-t">La gastronomie française rencontre le monde</h2>
+        <p class="lead">Un lieu contemporain et chaleureux, dans une architecture lumineuse, avec vue sur la Meuse et le château de Dave.</p>
+        <ul class="facts">
+          <li><strong>Produits frais, plats faits maison.</strong> Des classiques de brasserie, avec des influences méditerranéennes, asiatiques ou orientales.</li>
+          <li><strong>Une terrasse, un ponton privé.</strong> On peut venir par voie navigable.</li>
+          <li><strong>Toute la journée.</strong> La brasserie reste ouverte pour un verre ou un petit dessert.</li>
+        </ul>
+        <blockquote class="semih"><p>« Derrière Bord’O, il y a Semih. Un passionné de cuisine et d’accueil, qui a fait le pari d’un lieu chaleureux et raffiné à Namur. »</p><footer class="small">Texte du site d’origine, à vérifier</footer></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="signatures" aria-labelledby="sig-t">
+    <div class="container g12">
+      <div class="signatures__head">
+        <h2 id="sig-t">À la carte, six plats à ne pas manquer</h2>
+        <a class="btn btn--ghost" href={`${base}carte/`}>Toute la carte</a>
+      </div>
+      <ol class="rows">
+        {plats.map((p) => (
+          <li class="row">
+            <h3>{p.nom}</h3>
+            <p class="row__desc">{p.desc}</p>
+            <p class="row__prix num">{p.prix}{p.suffixe && <span class="small"> {p.suffixe}</span>}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="showcase" aria-label="La terrasse">
+    <Photo k="terrasse" ratio="21 / 9" sizes="100vw" class="showcase__photo" />
+  </section>
+
+  <Venir complet />
+
+  <section class="close" aria-labelledby="close-t">
+    <div class="container g12">
+      <Photo k="tableSoir" class="close__photo" ratio="4 / 5" sizes="(min-width: 60rem) 40vw, 100vw" cap={false} />
+      <div class="close__text well">
+        <h2 id="close-t">Réservez votre table</h2>
+        <p class="lead">En ligne, par téléphone ou par mail.</p>
+        <div class="actions">
+          <a class="btn" href={resto.reservation} rel="noopener">Réserver en ligne</a>
+          <a class="btn btn--ghost" href={resto.telHref}>{resto.tel}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

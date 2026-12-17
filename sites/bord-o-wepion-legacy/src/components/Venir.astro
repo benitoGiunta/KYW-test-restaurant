@@ -1,0 +1,34 @@
+---
+import { resto, horaires, fmtHeure, services } from '../data/site';
+interface Props { complet?: boolean }
+const { complet = false } = Astro.props;
+---
+<section class="venir band--paper2" id="venir" aria-labelledby="venir-t">
+  <div class="container g12 venir__grid">
+    <div class="venir__head">
+      <h2 id="venir-t">Rue Adrien de Prémorel, au bord de la Meuse</h2>
+      <p class="lead">{resto.adresse.rue}, {resto.adresse.ville}.</p>
+      <p class="venir__contact"><a class="figure-link" href={resto.telHref}>{resto.tel}</a><br /><a href={`mailto:${resto.email}`}>{resto.email}</a></p>
+      {complet && (
+        <ul class="venir__services">
+          {services.map((s) => <li>{s}</li>)}
+        </ul>
+      )}
+    </div>
+    <div class="venir__hours well">
+      <h3>Horaires</h3>
+      <dl class="schedule">
+        {horaires.map((h) => (
+          <div class="schedule__row" data-jour={h.jour.toLowerCase()}>
+            <dt>{h.jour}</dt>
+            <dd>
+              {h.plages.map(([a, b], i) => <><time datetime={a}>{fmtHeure(a)}</time> à <time datetime={b}>{fmtHeure(b)}</time>{i < h.plages.length - 1 && <span class="schedule__and"> et </span>}</>)}
+              {h.continu && <span class="small"> en continu, dimanche et jours fériés</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="small">La brasserie reste ouverte toute la journée, de 12 h 00 à 22 h 30, pour un verre ou un petit dessert.</p>
+    </div>
+  </div>
+</section>

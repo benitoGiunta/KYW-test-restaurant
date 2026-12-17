@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Venir from '../components/Venir.astro';
+import { carteData, boissons, valentin, resto } from '../data/site';
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const cuisine = carteData.carte.filter((c) => c.categorie !== 'Desserts');
+const desserts = carteData.carte.find((c) => c.categorie === 'Desserts');
+const cleanCat = (c: string) => c.replace('Pour l\'apéro', 'Pour l’apéro');
+const jump = [...cuisine.map((c) => [cleanCat(c.categorie), slug(c.categorie)]), ['Desserts', 'desserts'], ['Boissons', 'boissons'], ['Menus de saison', 'menus']];
+---
+<Base title="La carte, Bord’O Wépion" description="La carte du Bord’O : apéro, entrées, pâtes fraîches, terre et mer, desserts et boissons, avec les prix." page="carte">
+  <section class="pagehead" aria-labelledby="carte-t">
+    <div class="container g12">
+      <div class="pagehead__text">
+        <h1 id="carte-t">La carte</h1>
+        <p class="lead">Des classiques de brasserie, avec des influences méditerranéennes, asiatiques ou orientales.</p>
+        <nav class="jump" aria-label="Sections de la carte"><ul>{jump.map(([l, s]) => <li><a href={`#${s}`}>{l}</a></li>)}</ul></nav>
+      </div>
+      <Photo k="plateRiz" class="pagehead__photo" ratio="3 / 2" sizes="(min-width: 60rem) 45vw, 100vw" />
+    </div>
+  </section>
+
+  {cuisine.map((c) => (
+    <section class="carte-sec" id={slug(c.categorie)} aria-labelledby={`t-${slug(c.categorie)}`}>
+      <div class="container g12">
+        <h2 id={`t-${slug(c.categorie)}`}>{cleanCat(c.categorie)}</h2>
+        <ul class="rows rows--carte">
+          {c.plats.map((p) => (
+            <li class="row" data-placeholder={p.placeholder ? 'true' : undefined}>
+              <h3>{p.nom}{p.vegetarien && <span class="tag small"> végétarien</span>}</h3>
+              {p.description && <p class="row__desc">{p.description}</p>}
+              <p class="row__prix num">{p.prix}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  {desserts && (
+    <section class="carte-sec" id="desserts" aria-labelledby="t-desserts">
+      <div class="container g12">
+        <h2 id="t-desserts">Desserts</h2>
+        <ul class="rows rows--carte">
+          {desserts.plats.map((p) => (
+            <li class="row"><h3>{p.nom}</h3>{p.description && <p class="row__desc">{p.description}</p>}<p class="row__prix num">{p.prix}</p></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="carte-sec boissons" id="boissons" aria-labelledby="t-boissons">
+    <div class="container">
+      <h2 id="t-boissons">Les boissons</h2>
+      <div class="boissons__cols">
+        {boissons.map((b) => (
+          <div class="bsec">
+            <h3>{b.titre}</h3>
+            <dl class="dl-prix">
+              {b.lignes.map((l) => (
+                <div class="dl-prix__row">
+                  <dt>{l.nom}{l.detail && <span class="small"> {l.detail}</span>}</dt>
+                  <dd class="num">
+                    {'prix' in l && l.prix}
+                    {'verre' in l && <span>{l.verre}<span class="small"> le verre</span></span>}
+                    {'bouteille' in l && <span>{l.bouteille}<span class="small"> la bouteille</span></span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="carte-sec band--paper2" id="menus" aria-labelledby="t-menus">
+    <div class="container g12">
+      <h2 id="t-menus">Menus de saison</h2>
+      <div class="menus">
+        <article class="well menu">
+          <h3>Menu spécial Saint-Valentin</h3>
+          <p class="menu__prix num">{valentin.prix} <span class="small">{valentin.note}</span></p>
+          <dl class="menu__etapes">
+            {valentin.etapes.map(([t, d]) => <><dt>{t}</dt><dd>{d}</dd></>)}
+          </dl>
+          <p class="small">D’après l’affiche du site d’origine, édition à confirmer. <a href={resto.pdfSaintValentin} rel="noopener">Voir l’affiche d’origine (PDF)</a></p>
+        </article>
+        <article class="menu menu--enfants">
+          <h3>Menu enfants</h3>
+          <dl class="dl-prix">
+            <div class="dl-prix__row"><dt>Hamburger frites</dt><dd class="num">13 €</dd></div>
+            <div class="dl-prix__row"><dt>Steak frites</dt><dd class="num">14 €</dd></div>
+            <div class="dl-prix__row"><dt>Coquillettes jambon crème</dt><dd class="num">12 €</dd></div>
+            <div class="dl-prix__row"><dt>Boulettes sauce tomate</dt><dd class="num">12 €</dd></div>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <Venir />
+</Base>
