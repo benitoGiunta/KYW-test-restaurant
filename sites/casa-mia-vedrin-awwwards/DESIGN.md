@@ -73,3 +73,41 @@ Mobile 390 : titre à deux lignes `CASA / MIA` (22,5 vw), semaine en liste verti
 
 ## Mesures du hero (Playwright, getBoundingClientRect, page d'accueil)
 1440×900 : h1 [27,128,1404,316], CTA [36,476,310,533], média [738,359,1404,829]. 1280×720 : h1 [25,120,1247,287], CTA [33,438,305,494], média [656,327,1247,744]. 1024×768 : h1 [22,106,996,241], CTA [28,409,293,465]. 390×844 : h1 [17,64,373,211], CTA [17,311,263,363], média [17,515,358,756]. Aucun `.display` à moins du gutter ; aucun débordement horizontal.
+
+## Phase 2 : mouvement réalisé (décisions)
+- **Pilote** `src/motion/nappe.ts` : une variable `--nappe` (0 table nue, 1 dressée) distribuée à `.nappe` (déroulé du haut vers le bas par `::before` clippé, le texte et les plaques restent posés), `.bande` et `.pied__nappe` (de gauche à droite), carré du hero (depuis son coin haut droit), panneau du menu (du bas). À l'écran au chargement : la nappe se pose avec l'intro (0,9 s, `ease.out`) ; plus bas : scrub `clamp(top 95%)` à `clamp(top 45%)` (les fins de page atteignent 1). Pointeur : les carreaux du hero, des bandes et du pied sont tirés de ±8 px (`idle.x/y`, retardés).
+- **Repos** : `src/motion/idle.ts` (recette motion.md) ; les carreaux du hero, des bandes et du pied glissent d'un pixel par seconde (un carreau en 50 s, la nappe qu'on lisse), pause hors champ (IntersectionObserver), rien en mouvement réduit. Le « demi-carreau en 60 s » de la phase 1 était sous le seuil de détection : mesure PIL de diff 0,095 % (1440), 0,145 % (1280), 0,237 % (390) en 1,2 s, sous le 1 % de `settled`.
+- **Transition** (setup.ts) : on dresse la table. Sortie : la nappe vichy descend, le mur brique la suit (0,8 s) ; arrivée : le brique continue vers le bas, la nappe le suit (0,85 s), `ease.inOut`. Mesure : navigation Accueil vers Carte 1,68 s au total, fetch compris.
+- **Loader** : aucun (décision de la Concept Card), pas de `role="status"`. **GL** : aucun.
+- **Hovers, trois traitements** : (1) CTA, le carreau se vide (plein qui s'écoule vers le bas, le creux se remplit du haut, 0,35 s) ; (2) nav et liens, trait qui se dessine de gauche à droite, liens texte soulignés au repos qui s'épaississent ; (3) lignes d'index, décalage d'un demi-carreau et accent, avec aperçu photo au curseur (3 catégories qui ont une vraie photo, pointeur fin seulement) ; les lignes de plats prennent l'accent. Marque : le carreau tourne d'un quart.
+- **Menu mobile** sous 600 px (révise « nav toujours visible » de la phase 1, exigé par le prompt) : bouton « Menu » `aria-expanded`, `<dialog>` plein écran, nappe qui monte du bas, Tab bouclé, Échap natif, focus rendu au bouton, « Appeler » 48 px.
+- **En-tête** : reste en `position: absolute` (la nav de la carte est sticky en haut ; un en-tête sticky la doublerait).
+
+### Sur-utilisation, phase 2 (preuves)
+19. [x] Menu mobile : `src/motion/menu.ts:17,26,30,34` (aria-expanded, retour du focus, boucle Tab) ; Playwright 390 : `open true, aria-expanded true, focus Accueil`, Tab ×9 reste dans le menu, Échap ferme et rend le focus au bouton.
+20. [x] Engine verbatim (`src/engine/`, inchangé), `astro.ts` ; `transition:persist="curtain"` (Base.astro:73), `transition:animate="none"` (Base.astro:37) ; `#gl` et `#cursor` sans objet (ni GL ni suiveur : curseur natif).
+21. [x] Une horloge : `grep -rn "addEventListener('scroll'\|requestAnimationFrame" src/motion` vide ; ticker GSAP dans idle.ts et nappe.ts.
+22. [x] Code de page dans `onPage()` avec nettoyage (nappe.ts : `io.disconnect`, apercu.ts et menu.ts : retrait des écouteurs).
+23. [x] Aucune CSS `transform` dans site.css (grep : seulement `text-transform`) ; survols par `translate`/`rotate` sur des éléments que GSAP n'anime pas (`.index__nom`, `.tete__carreau`, `.btn`).
+24. [x] Pilote `nappe.ts` + `startIdle()` (idle.ts) + influence du pointeur (`tire: 8`).
+25. [x] Loader décidé : non (Concept Card, Théâtre).
+26. [x] Transition du concept : 0,8 s sortie, 0,85 s arrivée (setup.ts).
+27. [x] Intro `data-intro` : h1 en lignes, bloc texte à 0,3 s, carré de vichy du hero qui se pose depuis son coin ; la photo (LCP) n'est jamais masquée.
+28. [x] Épinglage : aucun pin ; scrub avec `invalidateOnRefresh` et bornes `clamp()`.
+29. [x] Repli statique : `--nappe` vaut 1 par défaut (`var(--nappe, 1)`), seule la classe `.motion` le met à 0 (site.css:262) ; `html:not(.motion) .apercu` caché (site.css:301). Playwright `reducedMotion: reduce` : `hiddenTop=0` sur les 5 pages, captures identiques à 1,2 s d'écart.
+30. [x] Copies décoratives : `pied__mot` `aria-hidden`, aucun titre dupliqué.
+31. [x] Une famille d'easing (`ease.out`, `ease.inOut`, `ease.soft` ; CSS en `cubic-bezier(0.16, 1, 0.3, 1)` équivalent expo.out), staggers de l'engine (35 à 80 ms).
+32. [x] Trois traitements par rôle (ci-dessus), dans le verbe « dresser ».
+33. [x] Survols sous `@media (hover: hover)`, même état en `:focus-visible`, `:active` (`.btn` translate 2 px, liens à 0,75) ; visibles en réduit (transitions CSS non coupées).
+34. [x] Liens texte soulignés au repos (`.lien`, `.resa__tel`).
+35. [ ] `hover.*` de report.json : phase 3.
+36. [~] Repos mesuré par diff de pixels (ci-dessus) ; `idleMotion` à lire en phase 3.
+37. [x] Curseur natif ; aperçu masqué au toucher (site.css:100), lien toujours cliquable.
+38. [x] Aucun blur animé, aucun `box-shadow`, pas de `will-change` ajouté.
+39. [~] Réduit : pas de Lenis (engine), pas de GL, pas de scrub (`startNappe` sort), pas de loader ; champs `reduced` en phase 3.
+40. [x] GL sans objet, décision écrite (Concept Card, Théâtre).
+41. [x] Sans objet.
+44. [~] Skip link en premier (Base.astro), focus en accent (engine.css:33) ; à vérifier en phase 3.
+45. [ ] Contraste par états : phase 3.
+46. [x] Texte réel partout (SplitText sur le vrai texte, aucun canvas).
+47. [~] Cibles : nav et pied 44 px, « Menu » et « Fermer » 44 px, boutons 48 px ; à mesurer en phase 3.
