@@ -51,6 +51,9 @@ const jour = (j: Jour): Horaire => ({ jour: j, creneaux: [{ ouverture: '11:30', 
 const nbArticles = (carteJson.carte as Categorie[]).reduce((n, c) => n + c.plats.length, 0);
 const nbCategories = carteJson.carte.length;
 
+/** Normalise « 1 pièces » → « 1 pièce » et « pce(s) » → « pièce(s) ». */
+const nettoyerPieces = (t: string) => t.replace(/\b1 pi[eè]ces\b/g, '1 pièce').replace(/\b1 pces?\b/g, '1 pièce').replace(/\b(\d+) pces\b/g, '$1 pièces').replace(/\bpces\b/g, 'pièces');
+
 export const site: Restaurant = {
   slug: 'sushi-world-namur',
   nom: 'Sushi World Namur',
@@ -67,17 +70,17 @@ export const site: Restaurant = {
   horaires: [jour('lundi'), jour('mardi'), jour('mercredi'), jour('jeudi'), jour('vendredi'), jour('samedi'),
     { jour: 'dimanche', creneaux: [], note: 'fermé (à confirmer)' }],
   reseaux: [{ nom: 'Instagram', url: 'https://www.instagram.com/sushiworldbe/' }],
-  carte: carteJson.carte as Categorie[],
+  carte: (carteJson.carte as Categorie[]).map((c) => ({ ...c, plats: c.plats.map((p) => ({ ...p, description: nettoyerPieces(p.description) })) })),
   menus: carteJson.menus as Menu[],
   histoire: [
     'Sushi World est une enseigne belge de sushis créatifs, fondée en 2007 : rolls, amazing rolls, poké, burgers de sushi et yakitori.',
     'La marque compte huit restaurants affichés en Belgique, dont celui de Namur, Rue de la Monnaie 12. Elle revendique la folie des sushis et un slogan : croquez la vie à plein sushi.',
-    "La carte, commune à l'enseigne, indique les ingrédients et les allergènes de chaque plat. On la savoure sur place, à emporter, ou on se la fait livrer.",
+    "Le détail des ingrédients et des allergènes figure sur la carte en ligne de l'enseigne (sushiworld.be) ; en cas de doute, demandez au restaurant. On la savoure sur place, à emporter, ou on se la fait livrer.",
   ],
   histoireLocale: { phrase: "L'histoire propre au restaurant de Namur (ouverture, équipe, quartier) reste à raconter avec le gérant.", placeholder: true },
   photos: [
     photo('/photos/hero-plats.webp', 'Plats de rolls sur fond rose, vue de dessus', 1400, 768),
-    photo('/photos/facade.webp', 'Façade rose du restaurant de Namur', 600, 800),
+    photo('/photos/facade.webp', 'Terrasse et auvent rose Sushi World', 600, 800),
     photo('/photos/plats-rose.webp', 'Rolls sur assiettes en céramique, fond rose, mains aux baguettes', 1080, 1920),
     photo('/photos/roll-rose.webp', 'Roll tenu aux baguettes sur une assiette, fond rose', 964, 1300),
     photo('/photos/roll-piment.webp', 'Roll garni de fils de piment sur une assiette, fond rose', 964, 1300),
@@ -96,7 +99,7 @@ export const site: Restaurant = {
     photo('/photos/neon.webp', 'Néon « Enjoy your meal ! » devant un mur végétal', 846, 1300),
     photo('/photos/livreur.webp', 'Livreur à vélo avec un sac rose, dans la rue', 1100, 1258),
   ],
-  valeurs: ['Rolls créatifs', 'Ingrédients et allergènes indiqués', 'Sur place, à emporter, livré'],
+  valeurs: ['Rolls créatifs', 'Carte de 286 articles', 'Sur place, à emporter, livré'],
   manifeste: { avant: 'Croquez la vie à plein ', italique: 'sushi', apres: ' !' },
   activites: [
     { id: 'rolls', nom: 'Rolls', motItalique: 'plein sushi', couleur: 'rose', accroche: 'Croquez à', reelle: true },
@@ -105,7 +108,7 @@ export const site: Restaurant = {
   ],
   stickers: [
     { texte: 'Rolls créatifs', placeholder: false },
-    { texte: 'Allergènes indiqués', placeholder: false },
+    { texte: 'Carte en ligne de l\'enseigne', placeholder: false },
     { texte: 'Livraison 15 km', placeholder: false },
   ],
   chiffres: [
