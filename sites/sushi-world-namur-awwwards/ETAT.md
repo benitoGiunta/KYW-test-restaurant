@@ -1,25 +1,23 @@
-# ETAT.md : Sushi World Namur, awwwards, phase 1 (construction-1)
+# ETAT.md : Sushi World Namur, awwwards, phase 2 (construction-2) terminée
 
-## Fait
-- Scaffold Astro 5 (engine copié de la variante Bossimé, sans GL ni loader), tokens, polices Clash Display et Satoshi, `src/data/site.ts` + `carte.json` (62 lignes réelles sur 286).
-- Pages : `/`, `/carte/`, `/histoire/`, `/reservation/`, 404 (« Hors rayon »). Layout statique complet, mobile 390 recomposé, aucun débordement horizontal.
-- DESIGN.md (brief, 3 concepts, Concept Card, système, checklist 1 à 18). Favicon, OG, apple-touch-icon. Build : `pnpm build:site sites/sushi-world-namur-awwwards` passe, écrit `dist/sushi-world-namur/awwwards/`.
-- Mesures hero (h1, média, CTA) aux 4 tailles faites (scripts du scratchpad), débordements corrigés.
+## Fait (phase 1)
+- Scaffold, pages `/`, `/carte/`, `/histoire/`, `/reservation/`, 404, DESIGN.md, favicon, OG. Voir DESIGN.md.
 
-## Reste (phases 2 et 3)
-- Phase 2 : animation de la signature (tranches qui s'écartent, état de repos), reveals `data-split`/`data-reveal` (attributs déjà posés sur le h1), hovers d'images, transition de page affinée, idle.
-- Phase 3 : QA navigateur (shoot, axe, clavier, LCP), jury, RAPPORT.md, favicon et OG revus, points 19+ de la checklist.
-- Ajouter une photo par catégorie de la carte ? (CSS `.cat__photo` prête, non utilisée.)
+## Fait (phase 2)
+- Pilote `src/motion/huit.ts` : les huit pièces du hero (`.tranche`) jointes au premier frame, coupées à l'intro, écartées et décalées au défilement, inclinées par le pointeur, repos = le couteau repasse dans chaque coupe (0,34 % px / 1,5 s bureau, 0,65 % au téléphone). `idle.ts` (motion.md), `menu.ts` (menu plein écran du téléphone), `setup.ts` (rideau en huit tranches, pièces posées une à une `data-pieces`).
+- Reveals : h1 `data-split data-intro` partout, titres h2 `data-split`, photos de la paire en `clip`, mur et menus en `up`.
+- Hovers par rôle sous `(hover: hover)` + `:focus-visible` + `:active` ; lien du pied KYW souligné au survol.
+- Mobile : en-tête « logo + Menu » sous 40 rem (Réserver dans le hero, le menu et le pied), débordements corrigés à 320/360/390 (`.index__nom`, `.menus__prix`, `.hors`, cercles 404).
+- Build `scripts/q.sh build pnpm build:site sites/sushi-world-namur-awwwards` : passe. 0 erreur console.
+
+## Reste (phase 3)
+- Shoot complet (agent captures), `report.json` : points 35, 45 de la checklist ; jury ; RAPPORT.md.
+- Vérifier `colorOnly`/`noHoverChange` sur les liens `aria-current` (la nav courante est déjà soulignée).
+- `skipLinkFirst` : faux négatif connu (« Aller au contenu »).
 
 ## Décisions
-- Concept « Huit pièces » (coupe de roll). Pas de loader, pas de WebGL.
-- Photos 03 et 07 non utilisées (licence « pexels » à confirmer). Façade (01) utilisée sur Histoire et Réservation (provenance « à confirmer »).
-- Aucune équipe, avis, presse, anecdote : le dossier n'en contient pas.
-- Le décompte « huit restaurants » du site contredit la liste de sept villes du dossier : formulation « son site annonce huit restaurants » ; à signaler dans RAPPORT.md.
-- Prix et Zenchef : carte commune de l'enseigne, mention « à confirmer pour Namur » sur la carte, l'accueil et la réservation.
-- « Tataki Saumon snaké » : faute d'orthographe de la source gardée telle quelle (à signaler).
+- Pas de loader, pas de GL, pas de follower. Menu en `div[hidden]` (pas `<dialog>`, pour rester sous le rideau) fermé à l'entrée de transition.
 
 ## Pièges
-- `.display` en capitales : les mots longs (« Accompagnements ») débordent à 390 px : taille dédiée `.cat__titre`.
-- Grille avec `1fr` : toujours `minmax(0, 1fr)` pour les colonnes contenant des chiffres display.
-- Les images sous la flottaison sont en lazy : captures pleine page vides tant qu'on ne défile pas.
+- Repos : une respiration de toutes les coupes à la fois dépasse le seuil « settled » (0,85 % bureau, 1,71 % à 390) ; une coupe à la fois suffit.
+- `.hors` en grille : `minmax(0, 1fr)` (sinon 333 px à 320).

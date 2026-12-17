@@ -53,3 +53,30 @@ Test de l'échange : A tombe si on remplace Sushi World par une pizzeria (la piz
 16. Une famille de section au plus une fois par page : accueil sans doublon.
 17. Hero en 3 s : mesuré à 1440×900, 1280×720, 1024×768 : h1, photo et CTA dans la fenêtre (CTA bas à 872, 782, 638 px).
 18. Mobile 390 : titre re-réglé, photo carrée sous le titre, mur en `overflow-x` + `scroll-snap`, index sur deux lignes ; aucun débordement horizontal mesuré sur les 4 pages (`scrollWidth` = 390).
+
+## Sur-utilisation de la skill (phase 2)
+19. [x] Menu mobile accessible : `src/components/Header.astro` (bouton « Menu » `aria-expanded`, `aria-controls="menu"`), `src/motion/menu.ts` (focus piégé, Échap, focus rendu, `stopScroll`). Mesure 390 : ouvert `aria-expanded=true`, focus sur « Accueil », 12 Tab sans sortie, Échap ferme et rend le focus au bouton (`.logs/aww2-check.log`).
+20. [x] Engine verbatim (copié en phase 1), `src/engine/astro.ts` ; `transition:persist="curtain"` (Base.astro), `transition:animate="none"` sur `<html>` (Base.astro:34). Pas de `#gl` ni de `#cursor` (aucun GL, curseur natif).
+21. [x] Une horloge : `grep -rn "addEventListener('scroll'\|requestAnimationFrame" src/motion` vide ; ticker GSAP dans `idle.ts` et `huit.ts`.
+22. [x] Code de page dans `onPage()` avec nettoyage : `huit.ts` (ticker retiré, triggers tués), `menu.ts` (écouteurs retirés), `setup.ts`.
+23. [x] Aucune transform CSS sur élément GSAP : pièces en `translate`/`clip-path` pilotés par variables ; rideau et menu en `yPercent` GSAP seul.
+24. [x] Module pilote `src/motion/huit.ts` : une variable (la coupe) = intro × (repos + défilement du hero), pointeur (escalier ±5 px par pièce), repos `startIdle()` (`src/motion/idle.ts`).
+25. [x] Loader : aucun (décision phase 1, le premier frame est le roll entier).
+26. [x] Transition du concept : rideau en huit tranches qui tombent puis remontent, 0,6 s + 7 × 0,035 = 0,85 s à l'aller, 0,9 s au retour (`setup.ts`).
+27. [x] Intro : h1 `data-split="lines" data-intro` sur les 5 pages ; le hero s'ouvre au couteau (intro 0 → 1 en 1,3 s, la photo jamais cachée).
+28. [x] Épinglages : aucun pin ; scrub de la coupe `start: 'top top'` sur la section hero.
+29. [x] Repli statique : sans `.motion`, `.tranches` garde `gap: var(--coupe)` (6,4 px mesurés en réduit), rien de caché.
+30. [x] Copies décoratives : `pied__mot` aria-hidden (phase 1), aucun titre dupliqué.
+31. [x] Une famille `ease` de l'engine (out, inOut, soft) ; reveals de l'engine ; stagger 35 à 70 ms.
+32. [x] Trois traitements dans le verbe : aplat qui entre en tranche (CTA), trait tranché sous le mot (nav, catégories de la carte), ligne qui glisse avec sa marque fuchsia (index) ; capture `.shots/p2-index-hover.png`.
+33. [x] Hover sous `@media (hover: hover)`, même état sur `:focus-visible`, `:active` présent (fin de `site.css`).
+34. [x] Liens texte `.lien`, `.util` soulignés au repos.
+35. [ ] À prouver en phase 3 (`report.json`).
+36. [x] Repos : le couteau repasse dans chaque coupe l'une après l'autre (`repasse()`, huit.ts). Mesure PIL/sharp : 0,34 % de pixels en 1,5 s à 1440, 0,65 % à 390 (entre 0,05 % et le seuil « settled » de 1 %).
+37. [x] Curseur natif, rien ne dépend du hover au toucher (menu au clic).
+38. [x] Pas de blur animé, pas de `box-shadow` au scroll, pas de `will-change`.
+39. [x] Réduit : pas de Lenis ni de `.motion`, aucun `[data-split]/[data-reveal]` caché sur les 5 pages, 0 pixel changé en 1,5 s.
+40. [x] GL : sans objet, décision écrite (Concept Card).
+41. [x] Sans objet.
+44. [x] Skip link en premier (Base.astro), focus dans l'accent ; en-tête fuchsia : anneau nori (`.tete { --c-accent }`).
+45. [ ] Phase 3. 46. [x] Texte réel, aucun canvas. 47. [x] Bouton « Menu » 80 × 44 px, CTA « Réserver »/« Appeler » ≥ 44 px (2,9 rem).
