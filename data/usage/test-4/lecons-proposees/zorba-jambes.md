@@ -1,0 +1,1 @@
+- 2026-12-17 : site WordPress/Restaurantz dont la carte n'est qu'en PNG A4 (pages ?page_id=) : lire les images réduites à 1300 px, 4 par réponse ; l'image d'accueil est un fond CSS (grep url() dans page.html) ; accents des noms d'uploads en NFD (reconstruire l'URL depuis page.html).
