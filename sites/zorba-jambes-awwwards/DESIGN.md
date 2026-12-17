@@ -61,3 +61,29 @@
 16. Une famille de section au plus une fois par page : accueil poster, données, paire, mur, plein cadre, statement. OK.
 17. Hero en 3 s : nom, cuisine, action (mesuré à 1440x900 : CTA à y=718 à 770). OK.
 18. Mobile 390 recomposé : hero empilé, services en lignes, mur en colonne, nav sur deuxième rang, pas de débordement horizontal (mesuré, `ovx` false). OK.
+
+## Sur-utilisation de la skill (phase 2)
+19. Menu mobile accessible : `<dialog id="menu">` modal sous 720 px (`Header.astro`, `motion/menu.ts`), bouton « Menu » `aria-expanded` mis à jour, plein écran, focus piégé (8 Tab restent dans `#menu`), Échap ferme, focus rendu au bouton (mesuré 17/12 : `menu-open`, `trap: true`, `menu-esc focus: true`), fermeture au clic d'un lien avant la navigation. OK.
+20. Engine verbatim (`src/engine/`), adaptateur `astro.ts`, `transition:persist` sur `#curtain` (`Base.astro:71`), `transition:animate="none"` sur `<html>` (`Base.astro:39`) ; ni `#gl` ni `#cursor` (pas de GL, pas de suiveur : décision). OK.
+21. Une horloge : `gsap.ticker.add(tick)` (`motion/enseigne.ts`, `startIdle`) ; grep `addEventListener('scroll'` et `requestAnimationFrame` dans `src/motion`, `src/pages`, `src/components` : aucun. OK.
+22. Code de page dans `onPage()` avec nettoyage (`pilote()` : `io.disconnect`, `tubes.clear`, retrait de l'écouteur `refresh` ; `menu()` : retrait des écouteurs, fermeture du dialog). OK.
+23. Aucune CSS `transform` sur élément GSAP : GSAP anime `etat` (objet JS), `--trace` des `.wrap.tube`, le panneau `.curtain__panel` (sans transform CSS) ; `:active` des boutons en `translate`, filets de nav en `scale`. OK.
+24. Module pilote `src/motion/enseigne.ts` : une variable `--allume` (heure réelle de Bruxelles : 1 en service, 0,5 hors service et le mardi) distribuée au tube, aux coudes, à l'enseigne en titre ; pointeur : `--py` réchauffe le tube à la hauteur du pointeur ; `startIdle()` appelé une fois depuis `setup.ts`. OK.
+25. Loader : non (décision phase 1, premier rendu = le nom en tube) ; pas de `#loader` ni de `role="status"`. OK, sans objet.
+26. Transition « nappe » : l'enseigne s'éteint (0,25 s) puis la nappe rouge et blanche est tirée depuis la gauche (0,8 s, départ à 0,15 s : 0,95 s), relevée vers la droite (0,8 s) ; la page suivante se rallume par l'intro (`setup.ts`). Mesure : clic vers carte, h1 « La carte » et rideau caché. OK.
+27. Intro : allumage en deux amorces puis tenue (`allumage()`), tube du premier écran tracé en 0,9 s (`intro.fromTo('--trace')`) ; h1 jamais caché (contour gris du tube éteint au départ, LCP intact, `data-intro` retiré du h1 qui n'avait pas de split). OK.
+28. Épinglage : aucun ; le tracé des tubes hors premier écran est scrubbé (`scrub: 0.6`, `invalidateOnRefresh: true`) ; mesure après 2 500 px : `--trace` 1,1,1,0.66,0,0. OK.
+29. Repli statique dessiné : `html:not(.motion) .wrap.tube { --trace: 1 }`, coudes allumés sans `.motion`, `html[data-service='ferme']:not(.motion)` à demi éteint ; mesure réduit : `hidden: 0`, `--trace: 1`, `--allume: 1`. OK.
+30. Copies décoratives : « Fermé » de la 404 et logo du menu en `aria-hidden="true"`, aucun titre dupliqué. OK.
+31. Une famille d'easing (`ease.out`, `ease.inOut`, `ease.soft` de l'engine ; CSS `--ease` = expo.out), durées 0,25 à 0,9 s, stagger des photos du mur 80 ms, des liens du menu 70 ms. OK.
+32. Traitements par rôle (3) : remplissage qui monte dans le bouton-tube (CTA), filet de tube qui se trace (nav, chapitres de la carte, pied, bouton Menu), lueur qui s'allume (prix des plats, téléphone géant, logo) ; liens texte : soulignement bleu qui épaissit. OK.
+33. Hover sous `@media (hover: hover)` partout dans `site.css`, même état sur `:focus-visible`, `:active` présent (boutons, filets, liens texte). OK (à confirmer par report.json en phase 3).
+34. Liens texte soulignés au repos (`.lien-texte`, souligné bleu 1 px). OK.
+36. Repos : courant de lumière qui remonte le tube à 150 px/s en continu (`--flux`, écoulement à vitesse constante, leçon le-royal) + respiration 0,91 à 1 ; en pause hors écran (IntersectionObserver), à zéro en réduit. Mesure : `--flux` 749 puis 659 px en 0,6 s. À confirmer `idleMotion` en phase 3.
+37. Curseur natif visible, aucun suiveur ; rien ne dépend du hover au toucher (menu par clic). OK.
+38. Aucun blur animé, aucun `box-shadow` animé au scroll (la lueur varie par `opacity` du pseudo-élément), pas de `will-change`. OK.
+39. Réduit : Lenis coupé par l'engine (classe `lenis` absente), pas de GL, pas de scrub (pilote : retour immédiat), pas de loader ; `hidden: 0`. OK.
+40. GL : sans objet, décision écrite (Concept Card « GL non »). OK.
+44. Skip link « Aller au contenu » en premier (`Base.astro:70`), anneau `:focus-visible` dans l'accent. OK (preuve report.json en phase 3).
+46. Texte réel partout, rien dans un canvas. OK.
+47. Cibles : bouton « Appeler » et « Menu » à 44 px de haut à 390 px (mesure `mob-head`), « Réserver » `.btn` min 2,75 rem ; numéro masqué sous 480 px dans l'en-tête (libellé « Appeler » conservé). OK.

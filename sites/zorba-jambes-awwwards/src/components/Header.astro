@@ -1,5 +1,5 @@
 ---
-import { restaurant } from '../data/site';
+import { restaurant, services } from '../data/site';
 import { u } from '../lib/url';
 const chemin = Astro.url.pathname.replace(/\/+$/, '');
 const actif = (p: string) => (chemin.endsWith(p.replace(/\/+$/, '')) && p !== '/') ? 'page' : undefined;
@@ -13,6 +13,25 @@ const liens = [{ href: '/carte/', label: 'La carte' }, { href: '/histoire/', lab
         {liens.map((l) => <li><a href={u(l.href)} aria-current={actif(l.href)}>{l.label}</a></li>)}
       </ul>
     </nav>
-    <a class="btn" href={`tel:${restaurant.telephoneHref}`} data-appel>Appeler <span class="num">{restaurant.telephone}</span></a>
+    <div class="entete__actions">
+      <a class="btn" href={`tel:${restaurant.telephoneHref}`} data-appel>Appeler <span class="num entete__num">{restaurant.telephone}</span></a>
+      <button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="menu">Menu</button>
+    </div>
   </div>
+  <dialog id="menu" class="menu" aria-label="Menu">
+    <div class="menu__in">
+      <div class="menu__haut">
+        <span class="logo" aria-hidden="true">Le Zorba</span>
+        <button class="menu-btn" type="button" data-menu-fermer>Fermer</button>
+      </div>
+      <ul class="menu__liens">
+        <li style="--i:0"><a href={u('/')} aria-current={chemin === u('/').replace(/\/+$/, '') ? 'page' : undefined}>Accueil</a></li>
+        {liens.map((l, i) => <li style={`--i:${i + 1}`}><a href={u(l.href)} aria-current={actif(l.href)}>{l.label}</a></li>)}
+      </ul>
+      <div class="menu__bas">
+        <a class="btn btn--plein" href={`tel:${restaurant.telephoneHref}`}>Appeler le <span class="num">{restaurant.telephone}</span></a>
+        <p class="ui muted">{services.map((s, i) => `${i ? s.label.toLowerCase() : s.label} ${s.texte}`).join(', ')}. Fermé le mardi.</p>
+      </div>
+    </div>
+  </dialog>
 </header>
