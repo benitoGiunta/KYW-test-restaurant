@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+import { site, zones, jours, heure, quartiers } from '../data/site';
+const tel = site.telephone.replace(/\s/g, '');
+const mob = site.mobile.replace(/\s/g, '');
+const eur = (n: number) => `${n}\u00a0€`;
+const creneau = (c: readonly string[] | null) => (c ? `${heure(c[0])} à ${heure(c[1])}` : null);
+---
+<Base page="reservation" title="Réserver, commander, venir" description="Réserver une table, commander à emporter ou en livraison, trouver La Cittadella Pizzeria avenue des Combattants 2 à Namur : téléphone, horaires et zones de livraison.">
+  <section class="page-tete" aria-labelledby="res-titre">
+    <div class="wrap">
+      <h1 id="res-titre" class="display h-xl">Réserver, commander, venir.</h1>
+      <p class="page-tete__intro">Le plus simple : un coup de téléphone. La réservation de table et la commande en ligne passent par le site de la maison.</p>
+    </div>
+  </section>
+
+  <section class="salle res" aria-label="Contacts et accès">
+    <div class="wrap res__grille">
+      <div class="res__bloc">
+        <h2 class="display h-m">Par téléphone</h2>
+        <p class="res__actions">
+          <a class="cta cta--noir" href={`tel:${tel}`}><span class="cta__txt">{site.telephoneAffiche}</span></a>
+          <a class="cta cta--ligne cta--ligne-noir" href={`tel:${mob}`}><span class="cta__txt">{site.mobileAffiche}</span></a>
+        </p>
+        <h2 class="display h-m">En ligne</h2>
+        <p class="res__actions">
+          <a class="cta cta--noir" href={site.reservationUrl} rel="noopener" target="_blank"><span class="cta__txt">Réserver une table</span></a>
+          <a class="cta cta--ligne cta--ligne-noir" href={site.commandeUrl} rel="noopener" target="_blank"><span class="cta__txt">Commander</span></a>
+        </p>
+        <p class="res__note">Les deux liens ouvrent le site de la maison dans un nouvel onglet.</p>
+      </div>
+      <div class="res__bloc">
+        <h2 class="display h-m">Venir</h2>
+        <p class="res__adresse">{site.adresse.rue}&nbsp;{site.adresse.numero}<br />{site.adresse.cp}&nbsp;{site.adresse.commune}</p>
+        <p><a class="lien" href={site.planUrl} rel="noopener" target="_blank">Ouvrir le plan</a></p>
+        <h2 class="display h-m">Horaires</h2>
+        <dl class="horaires horaires--clair">
+          {jours.map((j) => (
+            <div class="horaires__ligne"><dt>{j.jour}</dt><dd>{j.midi || j.soir ? [creneau(j.midi), creneau(j.soir)].filter(Boolean).join(' · ') : 'Fermé'}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="livraison" aria-labelledby="liv-titre">
+    <div class="wrap">
+      <h2 id="liv-titre" class="display h-l">La livraison, zone par zone</h2>
+      <ol class="zones zones--large">
+        {zones.map((z) => (
+          <li class="zone">
+            <span class="zone__n" aria-hidden="true">{z.n}</span>
+            <span class="zone__nom">{z.nom}</span>
+            <span class="zone__min">commande dès {eur(z.minimum)}</span>
+            <span class="zone__frais">{z.frais === 0 ? 'livraison gratuite' : `livraison ${eur(z.frais)}`}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="livraison__note">Quartiers cités par le site de la maison : {quartiers.join(', ')}. Code {site.codePromo.code} : {site.codePromo.libelle}.</p>
+    </div>
+  </section>
+</Base>

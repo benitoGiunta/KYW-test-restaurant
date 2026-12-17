@@ -1,0 +1,33 @@
+---
+// Pied de la maison (composition finale) : horaires, adresse, appel. Le <footer> unique est celui de KywFooter.
+import { site, jours, heure } from '../data/site';
+import { u } from '../lib/url';
+import Anneaux from './Anneaux.astro';
+const tel = site.telephone.replace(/\s/g, '');
+const creneau = (c: readonly string[] | null) => (c ? `${heure(c[0])} à ${heure(c[1])}` : null);
+---
+<section class="pied" aria-labelledby="pied-titre">
+  <div class="pied__arcs" aria-hidden="true"><Anneaux classe="disque--pied" etiquettes={false} /></div>
+  <div class="wrap pied__grille">
+    <div class="pied__texte">
+      <h2 id="pied-titre" class="display pied__titre">À table, ou<br />chez vous.</h2>
+      <p class="pied__adresse">{site.adresse.rue}&nbsp;{site.adresse.numero}<br />{site.adresse.cp}&nbsp;{site.adresse.commune}</p>
+      <p class="pied__actions">
+        <a class="cta" href={`tel:${tel}`}><span class="cta__txt">Appeler le {site.telephoneAffiche}</span></a>
+        <a class="cta cta--ligne" href={u('/reservation/')}><span class="cta__txt">Réserver ou commander</span></a>
+      </p>
+    </div>
+    <div class="pied__horaires">
+      <h3 class="pied__h3">Horaires</h3>
+      <dl class="horaires">
+        {jours.map((j) => (
+          <div class="horaires__ligne">
+            <dt>{j.jour}</dt>
+            <dd>{j.midi || j.soir ? [creneau(j.midi), creneau(j.soir)].filter(Boolean).join(' · ') : 'Fermé'}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+  <p class="wrap pied__credit">Photos : La Cittadella Pizzeria. Site de la maison : <a class="lien" href={site.siteClient} rel="noopener" target="_blank">cittadellapizzeria-srl.be</a>.</p>
+</section>

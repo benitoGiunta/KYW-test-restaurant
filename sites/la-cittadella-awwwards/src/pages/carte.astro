@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+import { site, categories, nbPizzas, prix } from '../data/site';
+---
+<Base page="carte" title="La carte" description={`La carte de La Cittadella Pizzeria à Namur : ${nbPizzas} pizzas, pâtes, lasagne maison, cannelloni gratiné, salades, desserts et boissons, avec les prix.`}>
+  <section class="page-tete" aria-labelledby="carte-titre">
+    <div class="wrap">
+      <h1 id="carte-titre" class="display h-xl">La carte</h1>
+      <p class="page-tete__intro">{nbPizzas} pizzas, des pâtes, la lasagne maison, des salades. Les prix marqués « dès » sont des prix de départ : le détail se choisit à la commande, sur <a class="lien" href={site.commandeUrl} rel="noopener" target="_blank">le site de la maison</a>.</p>
+    </div>
+  </section>
+
+  <div class="salle carte">
+    <div class="wrap carte__grille">
+      <nav class="carte__nav" aria-label="Secteurs de la carte">
+        <ul>
+          {categories.map((c) => <li><a href={`#${c.id}`}>{c.nom}</a></li>)}
+        </ul>
+      </nav>
+      <div class="carte__corps">
+        {categories.map((c) => (
+          <section class="secteur" id={c.id} aria-labelledby={`h-${c.id}`}>
+            <h2 id={`h-${c.id}`} class="display h-m secteur__titre">{c.nom} <span class="secteur__n">{c.plats.length}</span></h2>
+            <ul class="plats">
+              {c.plats.map((p) => (
+                <li class="plat">
+                  <span class="plat__nom">{p.nom}</span>
+                  {p.description && <span class="plat__desc">{p.description}</span>}
+                  <span class="plat__prix">{p.des && <span class="plat__des">dès </span>}{prix(p)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </div>
+</Base>

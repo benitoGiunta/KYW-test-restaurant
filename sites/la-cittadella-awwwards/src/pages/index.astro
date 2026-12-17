@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Anneaux from '../components/Anneaux.astro';
+import { u } from '../lib/url';
+import { site, zones, quartiers, categories, nbPizzas, prixMin } from '../data/site';
+const tel = site.telephone.replace(/\s/g, '');
+const eur = (n: number) => `${n}\u00a0€`;
+const secteurs = categories.filter((c) => !['boissons'].includes(c.id));
+---
+<Base page="accueil" description="Pizzeria à Namur, avenue des Combattants : une cinquantaine de pizzas, pâtes, lasagne maison et salades, à emporter ou livrées dans trois zones. Appelez le 081 51 27 04.">
+  <section class="hero" aria-labelledby="hero-titre">
+    <div class="wrap hero__grille">
+      <h1 id="hero-titre" class="display hero__titre"><span class="hero__la">La</span> <span class="hero__nom">Cittadella</span></h1>
+      <div class="hero__texte">
+        <p class="hero__accroche">Pizzeria à Namur, avenue des Combattants. À emporter ou livrée, du midi au soir, sauf le mercredi.</p>
+        <p class="hero__actions">
+          <a class="cta" href={`tel:${tel}`}><span class="cta__txt">Appeler le {site.telephoneAffiche}</span></a>
+          <a class="cta cta--ligne" href={u('/carte/')}><span class="cta__txt">Voir la carte</span></a>
+        </p>
+        <p class="hero__promo">Code <strong>{site.codePromo.code}</strong> : {site.codePromo.libelle}.</p>
+      </div>
+      <div class="hero__disque">
+        <Anneaux coeur>
+          <Photo cle="pizza" widths={[480, 800, 1200]} sizes="(min-width: 64rem) 30vw, 70vw" prioritaire />
+        </Anneaux>
+      </div>
+    </div>
+  </section>
+
+  <section class="statement" aria-label="La maison">
+    <div class="wrap">
+      <p class="display statement__texte">Dix ans de four en Italie, puis l’avenue des Combattants.</p>
+      <p class="statement__suite">C’est le parcours que le pizzaïolo raconte. <a class="lien" href={u('/histoire/')}>Lire l’histoire de la maison</a></p>
+    </div>
+  </section>
+
+  <section class="anneaux" aria-labelledby="anneaux-titre">
+    <div class="wrap anneaux__grille">
+      <div class="anneaux__fig"><Anneaux texte /></div>
+      <div class="anneaux__texte">
+        <h2 id="anneaux-titre" class="display h-l">Trois zones, trois anneaux autour du four.</h2>
+        <ol class="zones">
+          {zones.map((z) => (
+            <li class="zone">
+              <span class="zone__n" aria-hidden="true">{z.n}</span>
+              <span class="zone__nom">{z.nom}</span>
+              <span class="zone__min">dès {eur(z.minimum)}</span>
+              <span class="zone__frais">{z.frais === 0 ? 'livraison gratuite' : `livraison ${eur(z.frais)}`}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="anneaux__note">Le site de la maison cite {quartiers.slice(0, 5).join(', ')} et d’autres quartiers voisins. Code {site.codePromo.code} : {site.codePromo.libelle}.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="secteurs salle" aria-labelledby="secteurs-titre">
+    <div class="wrap">
+      <h2 id="secteurs-titre" class="display h-l secteurs__titre">La carte, par secteurs</h2>
+      <p class="secteurs__intro">{nbPizzas} pizzas en trois familles, des pâtes, deux plats de four, des salades, des desserts.</p>
+      <ul class="index">
+        {secteurs.map((c) => (
+          <li>
+            <a class="index__ligne" href={`${u('/carte/')}#${c.id}`}>
+              <span class="index__nom display">{c.nom}</span>
+              <span class="index__n">{c.plats.length === 1 ? '1 formule' : `${c.plats.length} ${c.id.startsWith('pizza-') ? 'recettes' : 'choix'}`}</span>
+              <span class="index__prix">dès {eur(prixMin(c))}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="compose" aria-labelledby="compose-titre">
+    <div class="wrap compose__grille">
+      <div class="compose__texte">
+        <h2 id="compose-titre" class="display h-l">Composez la vôtre.</h2>
+        <p>Crée ta pizza : trois ingrédients au choix, dès {eur(12)}. Pour le reste, la maison propose aussi une pizza du pays, la Namuroise, aux moules, à la crème, à l’ail et au persil.</p>
+        <p><a class="cta" href={site.commandeUrl} rel="noopener" target="_blank"><span class="cta__txt">Commander sur le site de la maison</span></a></p>
+      </div>
+      <figure class="compose__photo">
+        <Photo cle="boite" widths={[480, 800]} sizes="(min-width: 64rem) 40vw, 90vw" />
+        <figcaption>La boîte de la maison. Photo : La Cittadella Pizzeria.</figcaption>
+      </figure>
+    </div>
+  </section>
+</Base>
