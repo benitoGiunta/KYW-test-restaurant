@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Objet from '../components/Objet.astro';
+import CarteBloc from '../components/CarteBloc.astro';
+import { site, guinguette, photoDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const g = guinguette;
+const photos = ['pizza-jambon-artichauts', 'tagliatelles-scampis', 'carpaccio', 'dessert-piadina-chocolat'].map((n) => photoDe(`/photos/${n}.webp`));
+const petite = (src: string) => asset(src.replace('/photos/', '/photos/s/'));
+const cote = (p: { largeur: number; hauteur: number }) => Math.min(p.largeur, p.hauteur, 640);
+const mange = site.carte.filter((c) => !c.groupe);
+const boissons = site.carte.filter((c) => c.groupe);
+---
+<Base title="La carte" description={`La carte de ${site.nom} à ${site.adresse.commune} : entrées, salades, viandes, une quarantaine de pizzas, des pâtes, des desserts et les boissons.`}>
+  <section class="hero hero--page wrap" data-hero>
+    <div class="hero__inner">
+      <h1>La carte</h1>
+      <p class="lead">Un grand nombre de pizzas, des pâtes et de succulentes escalopes. Les viandes viennent de la Boucherie Originelle, en circuit court.</p>
+      <p class="bandeau-ex" style="margin-top: calc(var(--u) * 2)">{g.carteDate}</p>
+    </div>
+    <div class="hero__zone">
+      <span class="obj obj--mobile obj--corail is-flottant" style="--x:84%;--y:4%;--r:14deg;--taille:120px" aria-hidden="true"><Objet id="pizza" classe="obj__svg" /></span>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="carte">
+        <h2 class="sr-only">À manger</h2>
+        <CarteBloc cats={mange} />
+        <ul role="list" class="bonasavoir" style="display:flex;flex-wrap:wrap;gap:0.6em;margin-top:calc(var(--u)*4)">
+          {g.bonASavoir.map((t) => <li class="vege" style="font-size:var(--t-s);padding:0.4em 1em">{t}</li>)}
+        </ul>
+        <h2 class="section__titre" style="margin-top: calc(var(--u) * 5)">À <em>boire</em></h2>
+        <CarteBloc cats={boissons} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--canard">
+    <div class="wrap">
+      <h2 class="section__titre">Dans <em>l'assiette</em></h2>
+      <div class="grille-photos">
+        {photos.map((p, i) => (
+          <figure class="tirage" style={`--r:${[-4, 3, -2, 5][i]}deg`} data-reveal="up" data-delay={String(i * 0.08)}>
+            <img src={petite(p.src)} alt={p.alt} width={cote(p)} height={cote(p)} loading="lazy" decoding="async" />
+            <figcaption>{p.alt.split(',')[0]}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="actions"><a class="btn btn--lin" href={u('/reservation/')}>Réserver une table</a></div>
+    </div>
+  </section>
+</Base>

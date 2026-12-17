@@ -1,0 +1,26 @@
+---
+// Bloc de carte : catégories en colonnes, pictogramme au trait, lignes nom / pointillés / prix.
+import Objet from './Objet.astro';
+import { guinguette, type Categorie } from '../data/site';
+interface Props { cats: Categorie[]; titre?: 'categorie' | 'complet' }
+const { cats } = Astro.props;
+const picto = (cat: string) => guinguette.pictos.find((p) => cat.startsWith(p.categorie))?.picto ?? 'fourchette';
+const ancre = (c: Categorie) => `cat-${(c.categorie + (c.groupe ?? '')).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+---
+<div class="carte__grille">
+  {cats.map((c) => (
+    <div id={ancre(c)}>
+      <h3 class="cat__titre"><Objet id={picto(c.categorie)} />{c.groupe ? `${c.groupe} : ${c.categorie}` : c.categorie}</h3>
+      {c.note && <p class="cat__note">{c.note}</p>}
+      <ul role="list">
+        {c.plats.map((p) => (
+          <li class="plat">
+            <span class="plat__nom">{p.nom}{p.placeholder && <span class="illu">exemple</span>}{p.description && <span class="plat__desc">{p.description}</span>}</span>
+            <span class="plat__points" aria-hidden="true"></span>
+            {p.prix && <span class="plat__prix">{p.prix}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>
