@@ -1,1 +1,2 @@
 - 2026-12-17 : les blocs de code d'engine.md/astro.md s'extraient par script Python (regex sur « ### `chemin` » puis bloc), plus rapide que sed/Read sous le hook de lecture ; supprimer ensuite les lignes « // GL » d'index.ts.
+- 2026-12-17 · le-mechoui · legacy : q.sh refuse une variable shell dans le chemin du script (hook) et la commande photos de theme.mjs écrase le journal q.sh du même nom ; utiliser des chemins absolus et un nom de journal par appel.

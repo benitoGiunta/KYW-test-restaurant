@@ -1,0 +1,49 @@
+---
+import { carte, eur, slugCat } from '../data/site';
+---
+<div class="carte" data-carte>
+  <div class="tabs" role="tablist" aria-label="Catégories de la carte">
+    {carte.map((c, i) => (
+      <button type="button" role="tab" id={`tab-${slugCat(c.categorie)}`} aria-controls={`cat-${slugCat(c.categorie)}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{c.categorie}</button>
+    ))}
+  </div>
+  {carte.map((c) => (
+    <section class="panneau" id={`cat-${slugCat(c.categorie)}`} role="tabpanel" aria-labelledby={`tab-${slugCat(c.categorie)}`}>
+      <h3 class="panneau__titre">{c.categorie}</h3>
+      {c.note && <p class="panneau__note">{c.note}</p>}
+      <ul class="rows">
+        {c.plats.map((p) => (
+          <li class="row" data-placeholder={p.placeholder ? 'true' : undefined}>
+            <span class="row__nom">{p.nom}</span>
+            <span class="row__desc">{p.description}</span>
+            <span class="row__prix num">{eur(p.prix)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+<script>
+  const root = document.querySelector('[data-carte]');
+  if (root) {
+    const tabs = [...root.querySelectorAll('[role=tab]')] as HTMLButtonElement[];
+    const panes = [...root.querySelectorAll('[role=tabpanel]')] as HTMLElement[];
+    const show = (t: HTMLButtonElement, focus = false) => {
+      tabs.forEach((b) => { const on = b === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+      panes.forEach((p) => { p.hidden = p.id !== t.getAttribute('aria-controls'); });
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(t));
+      t.addEventListener('keydown', (e) => {
+        const k = (e as KeyboardEvent).key;
+        const n = k === 'ArrowRight' ? i + 1 : k === 'ArrowLeft' ? i - 1 : k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : -1;
+        if (n >= 0) { e.preventDefault(); show(tabs[(n + tabs.length) % tabs.length], true); }
+      });
+    });
+    const fromHash = () => { const t = tabs.find((b) => '#' + b.getAttribute('aria-controls') === location.hash); if (t) show(t); };
+    show(tabs[0]); fromHash();
+    addEventListener('hashchange', fromHash);
+    root.classList.add('is-ready');
+  }
+</script>

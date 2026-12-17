@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import Carte from '../components/Carte.astro';
+import { site, depuis, slugCat, avis, notes, photos, adresseLigne, itineraire } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const comptoir = ['Couscous', 'Tajines', 'Grillades', 'Entrées', 'Desserts'];
+const p = photos.tajines;
+---
+<Base page="carte">
+  <section class="hero">
+    <div class="container hero__in">
+      <div class="hero__tete">
+        <h1>{site.slogan}</h1>
+        <p class="lead">{site.phrase}</p>
+        <div class="actions">
+          <a class="btn btn--ink" href={site.commander} rel="noopener">Commander en ligne</a>
+          <a class="btn btn--bord" href="#carte">Voir la carte</a>
+        </div>
+      </div>
+      <div class="comptoir">
+        <p class="comptoir__t">Les prix de la carte</p>
+        <ul class="rows rows--comptoir">
+          {comptoir.map((c) => (
+            <li>
+              <a class="row row--lien" href={`#cat-${slugCat(c)}`}>
+                <span class="row__nom">{c}</span>
+                <span class="row__prix num"><span class="row__des">dès </span>{depuis(c)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="carte">
+    <div class="container">
+      <div class="tete tete--scinde">
+        <h2>La carte</h2>
+        <p class="lead">Prix en euros. La commande se fait en ligne, sur Takeaway.com.</p>
+      </div>
+      <Carte />
+    </div>
+  </section>
+
+  <section class="sec sec--enonce">
+    <div class="container enonce">
+      <div class="enonce__txt">
+        <h2 class="display-s">Marocain, 100 % halal, grillades.</h2>
+        <p>Commande et livraison passent par Takeaway.com.</p>
+      </div>
+      <figure class="enonce__photo">
+        <div data-slot="tajines" data-alt={p.voulu} data-placeholder="true" class="photo">
+          <img src={`${base}${p.src}`} width={p.largeur} height={p.hauteur} alt={p.alt} loading="lazy" decoding="async" sizes="(min-width: 60rem) 56vw, 100vw" />
+        </div>
+        <figcaption>Photo d’illustration, à remplacer par une photo du restaurant.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec sec--bande">
+    <div class="container avis">
+      <div class="tete">
+        <h2>Ce que disent les clients</h2>
+      </div>
+      <div class="avis__corps">
+        <div class="puits">
+          <p class="figure puits__n">{notes.note}</p>
+          <p class="puits__l"><span class="num">{notes.nombre}</span> avis, {notes.source}.</p>
+        </div>
+        <div class="avis__liste">
+          <ul class="rows">
+            {avis.slice(0, 2).map((a) => (
+              <li class="citation">
+                <blockquote>« {a.texte} »</blockquote>
+                <p class="citation__qui">{a.auteur}, {a.source}, {a.date}</p>
+              </li>
+            ))}
+          </ul>
+          <a class="lien" href={`${base}avis/`}>Tous les avis</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="venir">
+    <div class="container venir">
+      <div class="tete">
+        <h2>Venir au Méchoui</h2>
+      </div>
+      <dl class="faits">
+        <div><dt>Adresse</dt><dd>{adresseLigne}<br /><a href={itineraire} rel="noopener">Itinéraire</a></dd></div>
+        <div><dt>Téléphone</dt><dd><a href={site.telephone.href}>{site.telephone.affiche}</a></dd></div>
+        <div><dt>Horaires</dt><dd><span class="fill">horaires à confirmer avec le restaurant</span></dd></div>
+      </dl>
+      <div class="venir__action">
+        <a class="btn btn--ink btn--grand" href={site.commander} rel="noopener">Commander en ligne</a>
+      </div>
+    </div>
+  </section>
+  <script is:inline>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelector('img')?.remove(); s.prepend(im); } };</script>
+</Base>
