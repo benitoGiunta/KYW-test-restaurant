@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import Disc from '../components/Disc.astro';
+import { restaurant, horaires, carte, fourchette, euroEntier, nbPlats, pizzas } from '../data/site';
+import { u } from '../lib/url';
+const t = restaurant.telephone;
+const marg = pizzas[0];
+---
+<Base current="/" ground="rosso" description="Pizzeria Treviglio à Flawinne, près de Namur : 25 pizzas au four à bois dès 11 €, pâtes, ossobuco, scaloppine. Sur place, à emporter, livraison. Fermé le lundi.">
+  <section class="section ground-rosso hero" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="grid hero__grid">
+        <h1 id="h1" class="display display--mega hero__title">Pizzeria<br />Treviglio</h1>
+        <div class="hero__disc"><Disc id="01" size={340} eager alt="Pizza au ragù et à la mozzarella, une feuille de basilic au centre" /></div>
+        <p class="hero__devise">{restaurant.devise} Pizzas au feu de bois à Flawinne, près de Namur.</p>
+        <div class="hero__cta">
+          <a class="btn" href={`tel:${t.fixe.replace(/\s/g, '')}`}>Réserver <span class="num">{t.fixeAffiche}</span></a>
+          <a class="btn btn--ghost" href={u('/carte/')}>Voir la carte</a>
+        </div>
+      </div>
+      <p class="hero__bar"><span>Four à bois</span><span>Sur place, à emporter, livraison</span><span>Fermé le lundi</span></p>
+    </div>
+  </section>
+
+  <section class="section ground-bianco section--a" aria-labelledby="couches">
+    <div class="wrap grid couches">
+      <div class="couches__txt">
+        <h2 id="couches" class="display display--xl">Trois couches, trois couleurs</h2>
+        <p class="lede">La Margherita n’a que trois ingrédients, et la maison la sert à {euroEntier(marg.prix)}. Le reste de la carte part de là.</p>
+        <ul class="couches__list">
+          <li><span><i class="swatch" style="background:var(--rosso)"></i><b>Sauce tomate</b></span><span>la base</span></li>
+          <li><span><i class="swatch" style="background:var(--bianco)"></i><b>Mozzarella</b></span><span>la fonte</span></li>
+          <li><span><i class="swatch" style="background:var(--verde)"></i><b>Basilic</b></span><span>le parfum</span></li>
+        </ul>
+      </div>
+      <figure class="couches__fig" aria-label="La Margherita vue du dessus : sauce rouge, mozzarella blanche, basilic vert">
+        <div class="margherita"><div class="margherita__l2"><div class="margherita__l3"></div></div></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section ground-verde section--b" aria-labelledby="carte">
+    <div class="wrap">
+      <div class="index__head">
+        <h2 id="carte" class="display display--l">La carte, en {carte.length - 1} chapitres</h2>
+        <p class="label">{nbPlats} plats, prix en euros</p>
+      </div>
+      <ul>
+        {carte.filter((c) => c.id !== 'accompagnements').map((c) => {
+          const f = fourchette(c);
+          return (
+            <li>
+              <a class="index__row" href={`${u('/carte/')}#${c.id}`}>
+                <span class="display">{c.titre}</span>
+                <span class="index__meta num">{c.plats.length} plats<span>{euroEntier(f.min)} à {euroEntier(f.max)}</span></span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section ground-bianco section--a" aria-labelledby="four">
+    <div class="wrap grid pair">
+      <div class="pair__a"><Disc id="08" size={340} /><p class="credit">{restaurant.creditPhotos}</p></div>
+      <div class="pair__b"><Disc id="04" size={300} /></div>
+      <div class="pair__t">
+        <h2 id="four" class="display display--l">La pâte repose, le four fait le reste</h2>
+        <p class="lede">Pâte à longue pause, façonnée à la main, cuite au feu de bois. <a class="textlink" href={u('/a-propos/')}>Voir le four</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-rosso section--c appel" aria-labelledby="resa">
+    <div class="wrap grid appel__grid">
+      <div class="appel__t">
+        <h2 id="resa" class="display display--xl">À table</h2>
+        <a class="big-tel num" href={`tel:${t.fixe.replace(/\s/g, '')}`}>{t.fixeAffiche}</a>
+        <p style="margin-top:1.25rem"><a class="btn" style="background:var(--bianco);color:var(--rosso);border-color:var(--bianco)" href={u('/reservation/')}>Toutes les façons de réserver</a></p>
+      </div>
+      <div class="appel__h">
+        <table class="hours">
+          <caption class="vh">Horaires d’ouverture</caption>
+          <tbody>
+            {horaires.map((h) => <tr><th scope="row">{h.jour}</th>{h.ouvert ? <td class="num">{h.services.join(' · ')}</td> : <td class="closed">Fermé</td>}</tr>)}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Base>

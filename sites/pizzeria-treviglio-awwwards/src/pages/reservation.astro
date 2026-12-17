@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import { restaurant, horaires } from '../data/site';
+const t = restaurant.telephone;
+const a = restaurant.adresse;
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+const plan = `https://www.openstreetmap.org/?mlat=${restaurant.geo.lat}&mlon=${restaurant.geo.lon}#map=17/${restaurant.geo.lat}/${restaurant.geo.lon}`;
+---
+<Base current="/reservation/" ground="rosso" title="Réserver une table" description="Réserver à la Pizzeria Treviglio, Rue Georges Emmanuel 3 à Flawinne : par téléphone au 081 57 07 90, par e-mail ou par le formulaire du site. Fermé le lundi.">
+  <section class="section ground-rosso phead" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="grid phead__grid"><h1 id="h1" class="display display--mega phead__t">Réserver</h1><p class="phead__s lede">Un coup de téléphone suffit. Midi et soir, sauf le lundi.</p></div>
+    </div>
+  </section>
+  <section class="section ground-bianco section--a" aria-label="Coordonnées et horaires">
+    <div class="wrap grid resa">
+      <div class="resa__a">
+        <h2 class="display display--l">Par téléphone</h2>
+        <a class="big-tel num" href={tel(t.fixe)}>{t.fixeAffiche}</a>
+        <p style="margin-top:0.75rem">Mobile : <a class="textlink num" href={tel(t.mobile)}>{t.mobileAffiche}</a></p>
+        <h2 class="display display--l" style="margin-top:3rem">Par e-mail</h2>
+        <form class="form" action={`mailto:${restaurant.email}`} method="post" enctype="text/plain">
+          <label>Votre nom<input name="nom" autocomplete="name" required /></label>
+          <div class="form__row">
+            <label>Date<input name="date" type="date" /></label>
+            <label>Heure<input name="heure" type="time" /></label>
+            <label>Couverts<input name="couverts" type="number" min="1" max="30" inputmode="numeric" /></label>
+          </div>
+          <label>Un mot de plus<textarea name="message" rows="3"></textarea></label>
+          <p><button class="btn" type="submit">Ouvrir mon e-mail</button></p>
+        </form>
+        <p style="margin-top:1rem;font-size:var(--t-s)">Ce bouton ouvre votre messagerie : la demande n’est envoyée qu’une fois le message expédié. Vous pouvez aussi écrire à <a class="textlink" href={`mailto:${restaurant.email}`}>{restaurant.email}</a> ou utiliser le <a class="textlink" href={restaurant.contactUrl} rel="noopener">formulaire du site du restaurant</a>.</p>
+      </div>
+      <div class="resa__b">
+        <h2 class="display display--l">Horaires</h2>
+        <table class="hours" style="margin-top:1rem">
+          <caption class="vh">Horaires d’ouverture</caption>
+          <tbody>{horaires.map((h) => <tr><th scope="row">{h.jour}</th>{h.ouvert ? <td class="num">{h.services.join(' · ')}</td> : <td class="closed">Fermé</td>}</tr>)}</tbody>
+        </table>
+        <dl style="margin-top:2.5rem">
+          <div><dt>Adresse</dt><dd>{a.rue}, {a.cp} {a.ville} ({a.commune}). <a class="textlink" href={plan} rel="noopener">Plan</a></dd></div>
+          <div><dt>Sur place, à emporter, livraison</dt><dd>Les pizzas et la carte complète se prennent à table, à emporter ou en livraison.</dd></div>
+          <div><dt>Suivre la maison</dt><dd>{restaurant.reseaux.map((r, i) => <>{i > 0 && ' · '}<a class="textlink" href={r.href} rel="noopener">{r.nom}</a></>)}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Disc from '../components/Disc.astro';
+import { carte, fourchette, euroEntier, nbPlats, restaurant } from '../data/site';
+const star = new Set(['Margherita', 'Treviglio']);
+---
+<Base current="/carte/" ground="rosso" title="La carte" description="La carte de la Pizzeria Treviglio : 25 pizzas au four à bois de 11 à 19 €, salades, antipasti, primi piatti et secondi, de l’ossobuco aux gambas grillées.">
+  <section class="section ground-rosso phead" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="grid phead__grid">
+        <h1 id="h1" class="display display--mega phead__t">La carte</h1>
+        <p class="phead__s lede">{nbPlats} plats en {carte.length} chapitres. Pizzas au feu de bois, antipasti, pâtes, secondi.</p>
+      </div>
+      <nav class="catnav" aria-label="Chapitres de la carte">
+        {carte.map((c) => <a href={`#${c.id}`}>{c.titre}</a>)}
+      </nav>
+    </div>
+  </section>
+
+  {carte.map((c) => {
+    const f = fourchette(c);
+    return (
+      <section class={`section cat ground-${c.ground}`} id={c.id} aria-labelledby={`h-${c.id}`}>
+        <div class="wrap">
+          <div class="cat__head">
+            <div>
+              <h2 id={`h-${c.id}`} class="display display--xl">{c.titre}</h2>
+              <p class="cat__fork num">{c.italien} · {c.plats.length > 1 ? `${euroEntier(f.min)} à ${euroEntier(f.max)}` : euroEntier(f.min)}</p>
+            </div>
+            {c.photo && <Disc id={c.photo} size={208} />}
+          </div>
+          <ul class="dishes">
+            {c.plats.map((p) => (
+              <li class:list={['dish', { 'dish--star': star.has(p.nom) && c.id === 'pizzas' }]}>
+                <h3>{p.nom}</h3>
+                <span class="dish__p num">{euroEntier(p.prix)}</span>
+                <p class="dish__d">{p.description}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    );
+  })}
+  <section class="section ground-verde section--c" aria-label="Photos">
+    <div class="wrap"><p class="credit" style="color:var(--c-muted)">{restaurant.creditPhotos}. Prix en euros.</p></div>
+  </section>
+</Base>
