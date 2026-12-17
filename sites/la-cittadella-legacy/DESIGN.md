@@ -34,4 +34,25 @@ Macrostructure 03 Marquee Hero, empreinte `Serif|Sans|Rule|Button|Image|Reveal`,
 - [x] 2. deal/draw/scaffold/stamp · preuve : `src/styles/page.css:1-7`
 - [x] 3. Comp avant build · preuve : `.hallmark/comps/c1.png`, `c2.png`
 - [x] 4. Aucun tiret cadratin · preuve : grep dans `src/` : 0
-- [ ] 5. sloplint --render : phase 3
+- [ ] 5. sloplint --render complet : phase 3 (stage hero lancé en phase 2 : FAIL 34 faux positif, base.css:2 porte overflow-x: clip ; WARN 49 nowrap posé dans .btn, page.css:21)
+
+### Phase 2
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : grep `transition: all` : 0 ; transitions listées en `transform`/`opacity`/couleurs, `page.css:21`, `page.css:184`
+- [x] 6. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : `base.css:6`, `page.css:29` (`transition: none`), `page.css:85-86` (rangée), `page.css:127` (or sur la bande brune), `page.css:162` (inset sur champs)
+- [x] 7. Fallback reduced motion sur chaque animation, contenu visible sans script (27, 62) · preuve : `page.css:186`, `base.css:25` ; test navigateur JS coupé : opacité 1 sur les 10 `[data-reveal]` ; reduced : 1/none
+- [x] 17. Hero en `dvh`/`svh` (6a) · preuve : `page.css` `.hero__media` 38dvh, `32svh` sous 60rem ; grep `[0-9]vh` : 0
+- [x] 19. Un seul sticky, `scroll-padding-top` = `--nav-h` + 16 px (56) · preuve : `page.css:11-13`, menu popover en couche supérieure
+- [x] 20. Radios-onglets : sans objet, aucun switcher (carte en blocs par catégorie, ancres), voir Décisions ETAT.md
+- [x] 21. Vidéo de fond : sans objet, aucune vidéo
+- [x] 22. Reveal sous `.js` seulement (62) · preuve : `page.css:182-184` ; saut de scroll couvert (`src/scripts/page.ts`), 0 bloc masqué après saut en fin de page
+- [x] 23. États d'input (39a) · preuve : `page.css:155-168` (bordure 1 px constante, ring inset, invalide par couleur + texte + `aria-invalid`, disabled par fond, tirets, curseur)
+- [x] 24. Tooltip et auto-rotation : sans objet, ni l'un ni l'autre
+- [x] 29. Aucun faux envoi (70) · preuve : `contact.astro` `data-endpoint=""` `novalidate`, message « Rien n’a été envoyé : ce formulaire n’est pas encore relié. », test navigateur
+- [x] 30. SVG décoratifs : aucun SVG dans les pages ; les barres du menu sont du CSS `aria-hidden`
+- [x] 48. Hover : un signal, sur le conteneur (rangée de la carte, fond), sous `@media (hover: hover)`, aucun rebond, aucun toast (11, 12, 16)
+- [x] 49. `:active`, `:disabled`, contrôles 48 px, `nowrap` (26b, 39b, 49a) · preuve : `page.css:21-33` ; test 320 à 1920 sur 7 pages : aucun bouton replié, aucun débordement
+- [x] 56. Un primaire rempli par vue (F4) · bouton de nav « Commander » et primaire du hero ne sont pas côte à côte ; secondaires typographiques
+- [x] 58. Une recette de conteneur ; un reveal, aucun pattern de scroll (F8) · pilule limitée aux boutons pleins
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : `base.css:3-5`
+- [x] 72. Responsive : breakpoints 60rem et 40rem, plus 75rem et 22,4rem propres à la nav, `(hover: hover)`, `(pointer: coarse)`, tables restackées (`data-label`), `dvh`/`svh` · preuve : tests 320, 360, 375, 768, 961, 1024, 1280, 1440, 1920
+- Stamp : `hero-review: ship · 0 findings bloquants (self, aucun sous-agent disponible en session d'agent)` ; `comp: 2 built, no key · c2 chosen · reproduced (checked at 1280x800)`

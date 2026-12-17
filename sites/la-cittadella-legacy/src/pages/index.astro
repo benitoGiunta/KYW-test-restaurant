@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import Photo from '../components/Photo.astro';
 import Actions from '../components/Actions.astro';
 import Horaires from '../components/Horaires.astro';
+import Copier from '../components/Copier.astro';
 import carte from '../data/carte.json';
 import { site, zones, euro } from '../data/site';
 import { u } from '../lib/url';
@@ -14,11 +15,11 @@ const cat = (id: string) => carte.find((c) => c.id === id)!;
 const pizzas = ['vegetarienne', 'poisson', 'viande'].flatMap((id) => cat(id).plats);
 const dès = (l: { prix: number }[]) => Math.min(...l.map((p) => p.prix));
 const rangs = [
-  { titre: 'Pizzas', ligne: `${pizzas.length} recettes, dont la Namuroise aux moules, et la pizza à composer soi-même.`, prix: dès([...pizzas, ...cat('compose').plats]), des: true },
-  { titre: 'Pâtes', ligne: `${cat('pates').plats.length} recettes.`, prix: dès(cat('pates').plats), des: true },
-  { titre: 'Les classiques maison', ligne: 'Lasagne maison et cannelloni gratiné.', prix: dès(cat('maison').plats), des: false },
-  { titre: 'Salades', ligne: `${cat('salades').plats.length} salades.`, prix: dès(cat('salades').plats), des: true },
-  { titre: 'Desserts', ligne: `${cat('desserts').plats.length} desserts, dont le tiramisu spéculoos.`, prix: dès(cat('desserts').plats), des: false },
+  { id: 'vegetarienne', titre: 'Pizzas', ligne: `${pizzas.length} recettes, dont la Namuroise aux moules, et la pizza à composer soi-même.`, prix: dès([...pizzas, ...cat('compose').plats]), des: true },
+  { id: 'pates', titre: 'Pâtes', ligne: `${cat('pates').plats.length} recettes.`, prix: dès(cat('pates').plats), des: true },
+  { id: 'maison', titre: 'Les classiques maison', ligne: 'Lasagne maison et cannelloni gratiné.', prix: dès(cat('maison').plats), des: false },
+  { id: 'salades', titre: 'Salades', ligne: `${cat('salades').plats.length} salades.`, prix: dès(cat('salades').plats), des: true },
+  { id: 'desserts', titre: 'Desserts', ligne: `${cat('desserts').plats.length} desserts, dont le tiramisu spéculoos.`, prix: dès(cat('desserts').plats), des: false },
 ];
 const credits = 'Photographies : pizza, La Cittadella Pizzeria (site d’origine) ; pâte, <a href="https://commons.wikimedia.org/wiki/File:Baker_woman%27s_hands_kneading_bread_dough.jpg" rel="noopener">Shixart1985</a> (CC BY 2.0, Wikimedia Commons), photo d’illustration.';
 ---
@@ -46,9 +47,9 @@ const credits = 'Photographies : pizza, La Cittadella Pizzeria (site d’origine
           <p class="lead">Des prix affichés, de 5 € le dessert à 12 € la lasagne.</p>
         </div>
         <ul class="rows">
-          {rangs.map((r) => (
-            <li>
-              <h3>{r.titre}</h3>
+          {rangs.map((r, i) => (
+            <li data-reveal style={`--i:${i}`}>
+              <h3><a href={u(`la-carte/#${r.id}`)}>{r.titre}</a></h3>
               <p class="rows__line">{r.ligne}</p>
               <p class="rows__price">{r.des && <small>dès</small>}{euro(r.prix)}</p>
             </li>
@@ -60,11 +61,11 @@ const credits = 'Photographies : pizza, La Cittadella Pizzeria (site d’origine
 
     <section class="section" aria-labelledby="t-histoire">
       <div class="container split">
-        <figure class="photo">
+        <figure class="photo" data-reveal>
           <Photo nom="mains-pate" largeurs={[800, 1400]} w={1400} h={935} alt="Mains pétrissant une pâte sur une table farinée" emplacement="histoire" sizes="(max-width: 60rem) 100vw, 46vw" placeholder credit="Shixart1985, CC BY 2.0, Wikimedia Commons" />
           <figcaption>Photo d’illustration : à remplacer par une photo de la cuisine de La Cittadella.</figcaption>
         </figure>
-        <div class="split__text">
+        <div class="split__text" data-reveal style="--i:1">
           <h2 id="t-histoire">Des pizzas italiennes, à Namur</h2>
           <p class="quote">« Après 10 ans de carrière en Italie en tant que pizzaïolo passionné, j’ai enfin réalisé mon rêve : vous ramener de véritables pizzas italiennes. »</p>
           <p>Un goût unique grâce à un savoir-faire unique et des produits frais d’origine italienne.</p>
@@ -79,11 +80,11 @@ const credits = 'Photographies : pizza, La Cittadella Pizzeria (site d’origine
           <h2 id="t-livraison">Livraison à Namur</h2>
           <p class="lead">À emporter à l’adresse, ou livré à votre porte dans nos zones.</p>
         </div>
-        <table class="table">
+        <table class="table" data-reveal>
           <caption class="visually-hidden">Zones de livraison</caption>
           <thead><tr><th scope="col">Zone</th><th scope="col">Commande minimum</th><th scope="col">Frais de livraison</th></tr></thead>
           <tbody>
-            {zones.map((z) => <tr><th scope="row">{z.zone}</th><td class="big num">{euro(z.minimum)}</td><td class="big num">{z.frais === 0 ? 'Gratuits' : euro(z.frais)}</td></tr>)}
+            {zones.map((z) => <tr><th scope="row">{z.zone}</th><td class="big num" data-label="Commande minimum">{euro(z.minimum)}</td><td class="big num" data-label="Frais de livraison">{z.frais === 0 ? 'Gratuits' : euro(z.frais)}</td></tr>)}
           </tbody>
         </table>
         <p class="after"><a class="link" href={u('livraison/')}>Livraison et à emporter</a></p>
@@ -97,9 +98,10 @@ const credits = 'Photographies : pizza, La Cittadella Pizzeria (site d’origine
           <p class="lead">Avec le code promo, sur votre commande en ligne.</p>
           <a class="btn btn--solid" href={u('offres-speciales/')}>Les offres spéciales</a>
         </div>
-        <div class="ticket">
+        <div class="ticket" data-reveal>
           <small>Code promo</small>
           <p class="ticket__code">{site.code}</p>
+          <Copier code={site.code} />
         </div>
       </div>
     </section>
@@ -116,7 +118,7 @@ const credits = 'Photographies : pizza, La Cittadella Pizzeria (site d’origine
           </address>
           <Actions />
         </div>
-        <Horaires />
+        <div data-reveal><Horaires /></div>
       </div>
     </section>
   </main>
