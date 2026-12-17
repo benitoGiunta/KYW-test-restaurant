@@ -1,0 +1,1 @@
+- 2026-12-17 : site Wix Studio (bord-o.be) : carte dans /menu?location=Intérieur&menu=<slug> (HTML SSR, strip des balises, prix sur ligne propre) ; médias static.wixstatic.com sans suffixe /v1/ = originaux ; une enseigne reprise (Val 9) : avis tiers = ancienne enseigne, ne pas reprendre.
