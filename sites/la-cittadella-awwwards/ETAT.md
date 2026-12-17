@@ -1,25 +1,17 @@
-# ETAT : la-cittadella · awwwards · phase 1 (construction-1)
+# ETAT : la-cittadella · awwwards · phase 2 (construction-2) terminée
 
-## Fait
-- Brief, 3 concepts notés, Concept Card, système (palette, typo, grille, composition) : `DESIGN.md`.
-- Scaffold Astro (engine copié du site frère le-royal-awwwards, GL absent), `Base.astro` (head complet, JSON-LD Restaurant, `KywFooter`), `Header`, `Pied`, `Anneaux`, `Photo`.
-- Contenu : `src/data/site.ts` + `carte.json` (87 lignes réelles de donnees.json), zones, horaires, histoire.
-- 5 pages statiques : accueil, carte, histoire, réservation, 404 (« Hors zone »). `favicon.svg`, `og.png`.
-- Build OK (`pnpm build:site sites/la-cittadella-awwwards`, 5 pages) ; mesures 1440, 1280, 1024, 390, 360 : aucun débordement horizontal, aucun `.display` collé au bord.
+## Fait (phase 2)
+- Pilote `src/motion/anneaux.ts` + `idle.ts` : tracé des 3 anneaux par masque SVG (intro au hero et à la 404, scrubbé aux zones et au pied), pastilles et zones qui s'allument, repos (anneau 3 en 120 s, pizza au pointeur). Détail : DESIGN.md « Mouvement livré ».
+- Transition « disque qui rayonne » depuis le point de clic (`setup.ts`), menu mobile plein écran accessible (`menu.ts`, `Header.astro`), bouton « Appeler » de 44 px dans la barre mobile.
+- Hovers par rôle sous `(hover: hover)` + `:focus-visible` (site.css, bloc « Phase 2 »), lien du pied KYW souligné au survol.
+- Reveals : `data-split="lines"` sur les h2 `.h-l` et le statement, `data-reveal` sur la photo de la boîte et les listes de plats, promo du hero en `data-intro`.
+- Favicon PNG 32 et apple-touch-icon 180 (`public/`), liés dans Base.astro.
+- Build OK ; contrôle Playwright (1440, 390, 360, réduit) : 0 erreur console, `scrollWidth` = largeur, menu conforme, anneaux complets en fin d'intro et en fin de page.
 
-## Reste (phases 2 et 3)
-- Signature : tracé des anneaux au scroll (`.anneau--1..3`, `pathLength=1`), pastilles, rotation lente de l'anneau 3 au repos, hovers de `DESIGN.md` § Mouvement, reveals (`data-reveal`/`data-split` absents pour l'instant).
-- Rideau de transition : version minimale dans `src/motion/setup.ts`, à régler.
-- QA navigateur : shoot, axe, clavier, reduced motion, LCP ; vérifier le contraste de `.cta--ligne` sur clair, la pastille des anneaux à petite taille, les arcs du pied derrière les horaires (desktop et mobile).
-- `RAPPORT.md` final, `sloplint`, apple-touch-icon facultatif, vérifier l'image `compose` (lazy) en capture.
-
-## Décisions
-- Concept A « Les anneaux » ; pas de loader, pas de GL.
-- Aucune photo externe : 2 photos du client seulement (pizza, boîte recadrée pour retirer le « -10 % » et le faux bouton « Commander » incrustés). Pas de photo de salle ni d'équipe.
-- Pas de mailto : aucun e-mail professionnel connu. Pas de formulaire.
-- « Client » (nom de la ligne Crée ta pizza dans les données) affiché « Votre composition ».
-- Pied du site = `<section>` (un seul `<footer>`, celui de KywFooter).
+## Reste (phase 3)
+- Shoot complet et `report.json` : points 35, 36, 39, 41, 44, 45, 47 ; lire `hover.colorOnly` (CTA primaire : l'encre reste #0c2217, le fond passe de tomate à mozzarella par `::before`).
+- `RAPPORT.md`, sloplint, LCP (vérifier que le tracé n'a pas d'effet), contraste de `.cta--ligne` sur clair, arcs du pied derrière les horaires.
 
 ## Pièges
-- Les horaires du site client divergent de deux autres sources (11 h 30 à 14 h 15 / 17 h 30 à 22 h 45 ; 11 h 30 à 14 h 30 / 17 h 30 à 23 h) : on affiche ceux de /contact.
-- Une seule vraie photo de plat : ne pas multiplier les usages.
+- `vector-effect: non-scaling-stroke` + `stroke-dasharray` en `pathLength=1` sur le même cercle donne des anneaux hachés : le tracé passe par un masque par anneau.
+- Le port 4471 était pris par un autre agent : serveur de contrôle lancé sur 4587.

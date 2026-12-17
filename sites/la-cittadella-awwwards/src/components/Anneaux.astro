@@ -1,19 +1,35 @@
 ---
 // Le disque de la maison : trois anneaux de livraison autour d'un coeur (la pizza). Décoratif : le sens est dans le texte voisin.
-interface Props { coeur?: boolean; classe?: string; etiquettes?: boolean; texte?: boolean }
-const { coeur = false, classe = '', etiquettes = true, texte = false } = Astro.props;
+// rayonne : « intro » (tracé à l'arrivée de la page) ou « scroll » (tracé scrubbé) ; piloté par src/motion/anneaux.ts.
+// Sans JS ou en mouvement réduit, les anneaux sont dessinés (état statique complet).
+interface Props { coeur?: boolean; classe?: string; etiquettes?: boolean; texte?: boolean; rayonne?: 'intro' | 'scroll' }
+const { coeur = false, classe = '', etiquettes = true, texte = false, rayonne } = Astro.props;
 const rayons = [35, 42.5, 49.5];
+const uid = `m${Math.random().toString(36).slice(2, 8)}`;
+// Pastilles en escalier sur un rayon (−90°, −72°, −54°) : elles ne se chevauchent pas sur un petit disque.
+const pos = (r: number, i: number) => { const a = ((-90 + i * 18) * Math.PI) / 180; return { x: +(50 + r * Math.cos(a)).toFixed(2), y: +(50 + r * Math.sin(a)).toFixed(2) }; };
 ---
-<div class={`disque ${classe}`.trim()}>
+<div class={`disque ${classe}`.trim()} data-rayonne={rayonne}>
   <svg class="disque__anneaux" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-    {rayons.map((r, i) => <circle class={`anneau anneau--${i + 1}`} cx="50" cy="50" r={r} pathLength="1" />)}
+    <defs>
+      {rayons.map((r, i) => (
+        <mask id={`${uid}-${i + 1}`} maskUnits="userSpaceOnUse" x="-5" y="-5" width="110" height="110">
+          <circle class="anneau-trace" cx="50" cy="50" r={r} pathLength="1" transform="rotate(-90 50 50)" />
+        </mask>
+      ))}
+    </defs>
+    {rayons.map((r, i) => (
+      <g mask={`url(#${uid}-${i + 1})`}>
+        <circle class={`anneau anneau--${i + 1}`} cx="50" cy="50" r={r} transform="rotate(-90 50 50)" pathLength={i === 2 ? '1' : undefined} />
+      </g>
+    ))}
     {etiquettes && rayons.map((r, i) => (
       <g class={`pastille pastille--${i + 1}`}>
-        <circle cx="50" cy={50 - r} r="3" />
-        <text x="50" y={50 - r + 1.1} text-anchor="middle">{i + 1}</text>
+        <circle cx={pos(r, i).x} cy={pos(r, i).y} r="3" />
+        <text x={pos(r, i).x} y={pos(r, i).y + 1.1} text-anchor="middle">{i + 1}</text>
       </g>
     ))}
   </svg>
-  {coeur && <div class="disque__coeur"><slot /></div>}
+  {coeur && <div class="disque__coeur"><div class="disque__tour"><slot /></div></div>}
   {texte && <p class="disque__coeur disque__coeur--texte">Le four<small>Avenue des Combattants 2</small></p>}
 </div>
