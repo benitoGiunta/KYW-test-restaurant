@@ -35,7 +35,7 @@ Menus : Menu Love 38,90 €, Menu 3 Party 59,90 €, Menu 4 Party 99,90 €, Men
 Rankeat : 4,1/5 pour ~70 avis, origine ambiguë : non repris (avis `null`). Aucun extrait d'avis exploitable ; les avis Sushi Shop trouvés concernent un autre établissement.
 
 ## Réseaux
-Instagram https://www.instagram.com/sushiworld/ non vérifié ; lien du site : https://www.instagram.com/sushiworldbe/ (abonnés inconnus). Facebook, TikTok : inconnus.
+Instagram : lien du site : https://www.instagram.com/sushiworldbe/ (abonnés inconnus). Facebook, TikTok : inconnus.
 
 ## Presse
 Inconnu.
@@ -54,7 +54,7 @@ Avis, GPS, presse, équipe, histoire locale, statut franchise, confirmation du p
 5. Huit restaurants portent l'enseigne en Belgique.
 6. La carte indique les ingrédients et allergènes de chaque plat.
 7. Les plateaux vont du Yakitori World (5 pièces, 14,90 €) au Menu 5 Party (124,90 €).
-8. Les gyozas, edamame et accompagnements complètent la carte (voir données).
+8. Gyozas, riz vinaigré et autres accompagnements complètent la carte.
 9. On peut réserver en ligne (Zenchef) et commander en ligne.
 10. La livraison couvre un rayon de 15 km autour du restaurant.
 Trous à combler en données fictives marquées : avis, équipe, histoire locale, presse.
