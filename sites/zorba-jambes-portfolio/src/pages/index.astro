@@ -11,6 +11,8 @@ const petite = (src: string) => asset(src.replace('/photos/', '/photos/s/'));
 const picto = (cat: string) => g.pictos.find((p) => cat.startsWith(p.categorie))?.picto ?? 'fourchette';
 const [m1, m2] = g.manifeste.titre;
 const etoiles = Array.from({ length: 5 });
+/** Petit cri de table quand on touche un objet (fantaisie de marque, pas une donnée du restaurant). */
+const cris: Record<string, string> = { verre: 'Yamas !', brochette: 'Opa !', parasol: 'À l\'ombre !', bouteille: 'Santé !', fourchette: 'À table !', citron: 'Un peu de citron ?' };
 ---
 <Base>
   <!-- Hero poster : tout est peint au premier rendu ; les objets tombent puis deviennent saisissables -->
@@ -26,7 +28,7 @@ const etoiles = Array.from({ length: 5 });
     </div>
     <div class="hero__zone" data-hero-zone>
       {g.objets.map((o, i) => (
-        <button type="button" class:list={['obj', { 'obj--mobile': o.mobile, 'obj--corail': i % 3 === 0, 'obj--canard': i % 3 === 1 }]} data-obj aria-label={`${o.label}, déplaçable aux flèches`} style={`--x:${o.x}%;--y:${o.y}%;--r:${o.r}deg;--taille:${o.taille}px;${o.mx !== undefined ? `--mx:${o.mx}%;` : ''}--delai:${(i * 0.6).toFixed(1)}s`}>
+        <button type="button" class:list={['obj', { 'obj--mobile': o.mobile, 'obj--corail': i % 3 === 0, 'obj--canard': i % 3 === 1 }]} data-obj data-cri={cris[o.id]} aria-label={`${o.label}, déplaçable aux flèches, Entrée pour trinquer`} style={`--x:${o.x}%;--y:${o.y}%;--r:${o.r}deg;--taille:${o.taille}px;${o.mx !== undefined ? `--mx:${o.mx}%;` : ''}--delai:${(i * 0.6).toFixed(1)}s`}>
           <Objet id={o.id} classe="obj__svg" />
         </button>
       ))}
@@ -67,11 +69,12 @@ const etoiles = Array.from({ length: 5 });
         </figure>
       ))}
       {(['verre', 'citron', 'fourchette'] as const).map((id, i) => (
-        <button type="button" class="obj" data-obj aria-label={`${id} dessiné au trait, déplaçable aux flèches`} style={`--x:${[48, 8, 88][i]}%;--y:${[30, 80, 78][i]}%;--r:${[12, -20, 40][i]}deg;--taille:110px`}>
+        <button type="button" class="obj" data-obj data-cri={cris[id]} aria-label={`${id} dessiné au trait, déplaçable aux flèches, Entrée pour trinquer`} style={`--x:${[34, 72, 37][i]}%;--y:${[18, 17, 80][i]}%;--r:${[12, -20, 40][i]}deg;--taille:110px`}>
           <Objet id={id} classe="obj__svg" />
         </button>
       ))}
     </div>
+    <button type="button" class="btn btn--lin table__reset" data-table-reset hidden>Remettre la table</button>
     <div class="table__rail rail" role="region" tabindex="0" aria-label="Photos de la table, défilement horizontal">
       {g.tirages.slice(0, 8).map((t) => (
         <figure class="tirage" style={`--r:${t.r}deg`}>

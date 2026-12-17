@@ -26,7 +26,7 @@ h1, h2, h3, .display { font-family: var(--f-display); font-weight: 700; letter-s
 /* Marquee d'état */
 .marquee { overflow: clip; contain: layout paint; max-width: 100vw; background: var(--c-ink); color: var(--c-lin); font-size: var(--t-s); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 .marquee__piste { display: flex; width: max-content; }
-.marquee__groupe { display: flex; flex: 0 0 auto; white-space: nowrap; padding-block: 0.55em; }
+.marquee__groupe { display: flex; flex: 0 0 auto; justify-content: space-around; min-width: 100vw; white-space: nowrap; padding-block: 0.55em; }
 .marquee__groupe span { flex: 0 0 auto; white-space: nowrap; }
 .marquee__groupe span::after { content: '·'; display: inline-block; margin-inline: 1.2em; color: var(--c-paille); }
 .marquee__etat { color: var(--c-paille); }
@@ -77,10 +77,18 @@ html.motion .marquee__piste { animation: marquee 38s linear infinite; }
 
 /* Objets au trait saisissables */
 .obj { position: absolute; left: var(--x); top: var(--y); width: var(--taille); height: var(--taille); padding: 0; border: 0; background: none; color: var(--c-ink); cursor: grab; touch-action: none; z-index: 2; border-radius: 50%; }
+/* Objets décoratifs des pages intérieures : jamais coupés par le bord de l'écran */
+span.obj { left: min(var(--x), calc(100% - var(--taille))); }
 .obj:active, .obj.is-drag { cursor: grabbing; }
 .obj__svg { display: block; width: 100%; height: 100%; rotate: var(--r); filter: drop-shadow(0 0 0 transparent); transition: filter 0.3s; }
 .obj:hover .obj__svg, .obj.is-drag .obj__svg { filter: drop-shadow(0 10px 10px rgb(31 26 23 / 0.22)); }
 html.motion .obj.is-flottant .obj__svg { animation: flotte 4.5s ease-in-out infinite; animation-delay: var(--delai, 0s); }
+/* Cri de table : bulle ovale au-dessus de l'objet touché */
+.cri { position: absolute; left: 50%; bottom: 92%; translate: -50% 0; z-index: 5; padding: 0.35em 0.9em; border: 2px solid var(--c-ink); border-radius: var(--pill); background: var(--c-paille); color: var(--c-ink); font-family: var(--f-display); font-style: italic; font-weight: 600; font-size: var(--t-s); line-height: 1.1; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 14px rgb(31 26 23 / 0.18); }
+.cri::after { content: ''; position: absolute; left: 50%; top: 100%; width: 0.7em; height: 0.7em; background: inherit; border: inherit; border-top: 0; border-left: 0; translate: -50% -55%; rotate: 45deg; }
+/* Objet trop près du haut de la fenêtre : la bulle passe dessous */
+.cri--bas { bottom: auto; top: 92%; }
+.cri--bas::after { top: 0; translate: -50% -45%; rotate: 225deg; }
 @keyframes flotte { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
 .obj--corail { color: var(--c-corail-ink); }
 .obj--canard { color: var(--c-canard); }
@@ -114,9 +122,10 @@ html.motion .obj.is-flottant .obj__svg { animation: flotte 4.5s ease-in-out infi
 .table { position: relative; min-height: 100svh; overflow: clip; }
 .table__titre { position: absolute; inset: auto 0; top: 50%; translate: 0 -50%; z-index: 1; text-align: center; pointer-events: none; }
 .table__titre h2 { font-size: var(--t-xl); color: var(--c-lin); }
+@media (min-width: 768px) and (max-width: 1100px) { .table__titre h2 { font-size: clamp(2.2rem, 6vw, 3.8rem); } }
 .table__titre p { font-family: var(--f-display); font-style: italic; font-size: var(--t-m); margin-top: 0.4em; color: var(--c-lin); }
 .table__scene { position: relative; z-index: 2; height: 100svh; }
-.table__scene .tirage { position: absolute; left: var(--x); top: var(--y); rotate: var(--r); --w: clamp(11rem, 15vw, 15rem); transition: rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s; }
+.table__scene .tirage { position: absolute; left: var(--x); top: var(--y); rotate: var(--r); --w: clamp(9.5rem, 12vw, 13rem); transition: rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s; }
 .table__scene .tirage:hover { rotate: 0deg; }
 .table__scene .tirage.is-drag { rotate: 0deg; }
 .table__scene .obj { color: var(--c-paille); }
@@ -127,7 +136,10 @@ html.motion .badge svg { animation: tourne 14s linear infinite; }
 .badge text { font-family: var(--f-body); font-weight: 700; font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; fill: currentColor; }
 /* La main reste petite au centre : `.badge svg` (absolu, 100 %) l'agrandissait à toute la pastille (REVISION-1, F2-6). */
 .badge .badge__main { position: relative; inset: auto; width: 2.2rem; height: 2.2rem; }
-.table__rail { display: none; }
+.table__rail.rail { display: none; }
+.table__reset { position: absolute; left: var(--gutter); bottom: calc(var(--u) * 3); z-index: 4; }
+.table__reset[hidden] { display: none; }
+@media (max-width: 767px) { .table__reset { display: none !important; } }
 
 /* Le menu : carte blanche */
 /* La carte part d'un scale > 1 (data-reveal="scale") : avant sa révélation elle débordait de 10 px en 390 px. */
@@ -141,7 +153,10 @@ html.motion .badge svg { animation: tourne 14s linear infinite; }
 .plat__nom { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: var(--t-s); }
 .plat__desc { display: block; font-weight: 500; text-transform: none; letter-spacing: 0; font-size: var(--t-s); color: var(--c-muted); }
 .plat__points { flex: 1 1 auto; min-width: 1.5rem; border-bottom: 2px dotted var(--c-line); translate: 0 -0.35em; }
-.plat__prix { flex: 0 0 auto; min-width: 2.6rem; padding: 0.15em 0.6em; border: 2px solid var(--c-corail); border-radius: var(--pill); font-weight: 700; font-size: var(--t-s); text-align: center; }
+.plat__prix { flex: 0 0 auto; min-width: 2.6rem; padding: 0.15em 0.6em; border: 2px solid var(--c-corail); border-radius: var(--pill); font-weight: 700; font-size: var(--t-s); text-align: center; transition: background 0.25s, color 0.25s, scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.plat:hover .plat__prix { background: var(--c-corail); color: var(--c-ink); scale: 1.1; }
+.plat:hover .plat__points { border-bottom-color: var(--c-corail-ink); }
+::selection { background: var(--c-paille); color: var(--c-ink); }
 .vege { display: inline-block; margin-left: 0.5em; padding: 0.1em 0.5em; border-radius: var(--pill); background: var(--c-paille); color: var(--c-ink); font-size: var(--t-xs); letter-spacing: 0.06em; vertical-align: middle; }
 .carte__menus { display: grid; gap: calc(var(--u) * 2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); margin-top: calc(var(--u) * 4); }
 .formule { padding: calc(var(--u) * 2.5); border: 2px solid var(--c-ink); border-radius: var(--radius); }
@@ -251,6 +266,8 @@ html.motion .avis__mot { --flou: 14px; }
   .header__inner { grid-template-columns: 1fr auto; }
   .nav { position: fixed; left: 50%; bottom: max(0.75rem, env(safe-area-inset-bottom)); translate: -50% 0; z-index: var(--z-header); max-width: calc(100vw - 1.5rem); overflow-x: auto; scrollbar-width: none; box-shadow: 0 10px 30px rgb(31 26 23 / 0.25); }
   .nav a { white-space: nowrap; }
+  .nav { mask-image: linear-gradient(90deg, #000 calc(100% - 1.4rem), transparent); }
+  .nav.is-fin { mask-image: none; }
   body { padding-bottom: 4.5rem; }
   .hero { padding-block: calc(var(--u) * 8) calc(var(--u) * 16); min-height: 0; }
   .hero__titre { font-size: clamp(2.6rem, 14vw, 3.6rem); }
@@ -265,7 +282,7 @@ html.motion .avis__mot { --flou: 14px; }
   .table { min-height: 0; }
   .table__scene { display: none; }
   .table__titre { position: static; translate: none; margin-bottom: calc(var(--u) * 3); }
-  .table__rail { display: flex; }
+  .table__rail.rail { display: flex; }
   .table__rail .tirage { --w: 14rem; rotate: var(--r); cursor: default; }
   .badge { position: relative; right: auto; bottom: auto; width: 6.5rem; height: 6.5rem; margin: calc(var(--u) * 2) auto 0; }
   .carte { padding: calc(var(--u) * 3) calc(var(--u) * 2); }
@@ -286,3 +303,10 @@ html:not(.motion) .table__titre { position: static; translate: none; padding-top
 html:not(.motion) .carte-avis, html:not(.motion) .grille-photos .tirage { rotate: 0deg; }
 html:not(.motion) .avis__mot { opacity: 0.25; }
 html:not(.motion) .section--canard .btn { transition: none; }
+/* Marquee figé : un seul groupe, centré, qui passe à la ligne (rien n'est coupé au téléphone) */
+html:not(.motion) .marquee__piste { width: auto; }
+html:not(.motion) .marquee__groupe[aria-hidden] { display: none; }
+html:not(.motion) .marquee__groupe { flex-wrap: wrap; justify-content: center; min-width: 0; white-space: normal; padding-inline: var(--gutter); row-gap: 0.1em; text-align: center; }
+
+/* Petits téléphones (320 à 389 px) : la barre basse resserre ses liens pour en montrer davantage */
+@media (max-width: 389px) { .nav a { padding-inline: 0.65rem; font-size: 0.8125rem; } }
