@@ -24,3 +24,6 @@ Gabarit forno adapté, données réelles (`site.ts`, `carte.json`), 7 pages, pal
 ## Pièges
 - Fiche `.fiche__tag` (nowrap) fait déborder la grille mobile : `minmax(0, 1fr)` + tag en bloc sous 768 px.
 - `scrollIntoView` sur le filtre le place sous l'en-tête fixe : `scroll-margin-top: 9rem`.
+
+## Phase 3/3 QA (17/12/2026)
+Fait : lecture QA-build + planche accueil ; contraste note du pied KYW surchargé ; capture ciblée mobile 390 de la section signatures (OK) ; rebuild OK (journal .logs/tg3-build.log) ; RAPPORT.md écrit. Serveur de test arrêté. Reste : `pnpm index`, commit/publication par la session mère.
