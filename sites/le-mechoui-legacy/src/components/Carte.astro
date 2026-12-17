@@ -28,20 +28,34 @@ import { carte, eur, slugCat } from '../data/site';
   if (root) {
     const tabs = [...root.querySelectorAll('[role=tab]')] as HTMLButtonElement[];
     const panes = [...root.querySelectorAll('[role=tabpanel]')] as HTMLElement[];
-    const show = (t: HTMLButtonElement, focus = false) => {
+    const comptoir = [...document.querySelectorAll('.comptoir a[href^="#cat-"]')] as HTMLAnchorElement[];
+    const show = (t: HTMLButtonElement, opts: { focus?: boolean; anime?: boolean } = {}) => {
+      const cible = t.getAttribute('aria-controls');
       tabs.forEach((b) => { const on = b === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-      panes.forEach((p) => { p.hidden = p.id !== t.getAttribute('aria-controls'); });
-      if (focus) t.focus();
+      panes.forEach((p) => { p.hidden = p.id !== cible; p.classList.toggle('is-in', !p.hidden && !!opts.anime); });
+      comptoir.forEach((a) => { if (a.getAttribute('href') === '#' + cible) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      if (opts.focus) t.focus();
     };
     tabs.forEach((t, i) => {
-      t.addEventListener('click', () => show(t));
+      t.addEventListener('click', () => show(t, { anime: true }));
       t.addEventListener('keydown', (e) => {
         const k = (e as KeyboardEvent).key;
         const n = k === 'ArrowRight' ? i + 1 : k === 'ArrowLeft' ? i - 1 : k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : -1;
-        if (n >= 0) { e.preventDefault(); show(tabs[(n + tabs.length) % tabs.length], true); }
+        if (n >= 0) { e.preventDefault(); show(tabs[(n + tabs.length) % tabs.length], { focus: true, anime: true }); }
       });
     });
-    const fromHash = () => { const t = tabs.find((b) => '#' + b.getAttribute('aria-controls') === location.hash); if (t) show(t); };
+    const parHash = (h: string) => tabs.find((b) => '#' + b.getAttribute('aria-controls') === h);
+    const fromHash = () => { const t = parHash(location.hash); if (t) show(t); };
+    // Un prix du comptoir ouvre sa catégorie même si l'adresse ne change pas
+    const calme = matchMedia('(prefers-reduced-motion: reduce)');
+    comptoir.forEach((a) => a.addEventListener('click', (e) => {
+      const t = parHash(a.getAttribute('href') || '');
+      if (!t) return;
+      e.preventDefault();
+      show(t, { anime: true });
+      history.replaceState(null, '', a.getAttribute('href'));
+      document.getElementById('carte')?.scrollIntoView({ behavior: calme.matches ? 'auto' : 'smooth', block: 'start' });
+    }));
     show(tabs[0]); fromHash();
     addEventListener('hashchange', fromHash);
     root.classList.add('is-ready');
