@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { carte, plats, prix, restaurant as r } from '../data/site';
+const ordre = ['entrees', 'couscous', 'tajines', 'grillades', 'supplements', 'desserts', 'boissons'].map((id) => carte.find((c) => c.id === id)!);
+const note: Record<string, string> = {
+  grillades: 'Garniture : salade mixte, pommes en chemise.',
+  couscous: 'Quatorze façons de poser la semoule.',
+  supplements: 'Pour compléter un couscous ou une grillade.',
+};
+---
+<Base page="carte" title="La carte" description={`La carte du Méchoui à Namur : ${plats.length} plats, couscous, tajines, grillades, entrées et desserts, cuisine marocaine 100 % halal. Prix en euros.`}>
+  <div class="broche">
+    <header class="page-titre">
+      <h1 class="display">La carte</h1>
+      <p class="lede" style="margin-top:1em">{plats.length} plats, enfilés dans l’ordre du repas. Cuisine marocaine, 100&nbsp;% halal. Prix en euros.</p>
+      <ul class="carte-nav">
+        {ordre.map((c) => <li><a class="lien" href={`#${c.id}`}>{c.nom}</a></li>)}
+      </ul>
+    </header>
+    {ordre.map((c, i) => (
+      <section class={`piece ${i % 2 ? 'cote-d' : 'cote-g'}`} id={c.id} aria-labelledby={`h-${c.id}`}>
+        <div class={`piece__in ${i % 2 ? 'cote-d' : 'cote-g'}`}>
+          <div class="corps">
+            <div class="cat-titre"><h2 id={`h-${c.id}`}>{c.nom}</h2>{note[c.id] && <p>{note[c.id]}</p>}</div>
+          </div>
+          <div class="annexe">
+            <ul class="plats">{c.plats.map((p) => (<li><span class="plats__nom">{p.nom}</span><span class="plats__prix">{prix(p.prix)}</span>{p.description && <span class="plats__desc">{p.description}</span>}</li>))}</ul>
+          </div>
+        </div>
+      </section>
+    ))}
+    <section class="piece piece--plaque" aria-label="Commander">
+      <div class="piece__in cote-g">
+        <div class="corps"><p class="statement" style="font-size:var(--t-l)">Une pièce vous a piqué l’appétit ?</p></div>
+        <div class="annexe"><p class="actions" style="margin-top:0"><a class="btn btn--plein" href={r.commanderUrl} rel="noopener">Commander en ligne</a><a class="btn" href={`tel:${r.tel}`}>Appeler le {r.telAffiche}</a></p>
+          <p class="note" style="margin-top:1.2em">Carte reprise du site de commande actuel. Boissons alcoolisées : aucune sur la carte connue.</p></div>
+      </div>
+    </section>
+  </div>
+</Base>

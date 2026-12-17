@@ -1,0 +1,105 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+import { carte, plats, restaurant as r, avis, photos, prix, prixCourt, fourchette, parCat } from '../data/site';
+import bandeau from '../assets/photos/bandeau-grillades.jpg';
+const ordre = ['entrees', 'couscous', 'tajines', 'grillades', 'supplements', 'desserts', 'boissons'].map(parCat);
+const tous = plats.map((p) => p.prix);
+const maitres = [
+  { nom: 'Couscous royal', prix: 21, desc: 'Brochette, côte, merguez, ragoût, poulet.' },
+  { nom: 'Tajine d’agneau aux pruneaux et amandes', prix: 18, desc: null },
+  { nom: 'Mixed grill', prix: 25, desc: 'Brochette, côte, merguez, méchoui, kefta, poulet.' },
+];
+---
+<Base page="accueil" description={r.description}>
+  <div class="broche">
+    <section class="hero" data-layer="content" aria-labelledby="titre">
+      <h1 id="titre" class="hero__titre display" data-intro><span class="hero__le">Le</span>Méchoui</h1>
+      <div class="hero__bas">
+        <p class="lede">Cuisine marocaine, 100&nbsp;% halal. Couscous, tajines et grillades, Avenue des Combattants 17-18 à Namur.</p>
+        <p class="hero__act">
+          <a class="btn btn--plein" href={r.commanderUrl} rel="noopener">Commander en ligne</a>
+          <a class="btn" href={`tel:${r.tel}`}>Appeler le {r.telAffiche}</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="piece piece--braise" aria-labelledby="mashwi">
+      <div class="piece__in cote-g">
+        <div class="corps" style="grid-column: 1 / 13">
+          <p id="mashwi" class="statement">Méchoui vient de l’arabe <em>mashwi</em>, «&nbsp;grillé&nbsp;». Ici, tout se pique sur la même broche.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="piece" aria-labelledby="sept">
+      <div class="piece__in cote-d">
+        <div class="corps">
+          <h2 id="sept">Sept pièces, de l’entrée à la boisson</h2>
+          <p class="lede" style="margin-top:1em">La carte compte {plats.length} plats. Choisissez la pièce qui vous tente, la broche fait le reste.</p>
+        </div>
+      </div>
+      <ul class="index" style="padding-inline:0">
+        {ordre.map((c) => {
+          const [a, b] = fourchette(c);
+          return (
+            <li><a href={u(`carte/#${c.id}`)}>
+              <span class="index__nom">{c.nom}</span>
+              <span class="index__info num">{c.plats.length} {c.plats.length > 1 ? 'plats' : 'plat'}, {a === b ? prixCourt(a) : `de ${prixCourt(a)} à ${prixCourt(b)}`}</span>
+            </a></li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section class="piece piece--plaque" aria-labelledby="chiffres">
+      <div class="piece__in cote-g">
+        <div class="corps" style="grid-column: 1 / 13">
+          <h2 id="chiffres" class="sr-only">La carte en chiffres</h2>
+        </div>
+      </div>
+      <div class="chiffres" style="margin-top:0">
+        <div><p class="chiffre">{plats.length}</p><p class="muted">plats à la carte</p></div>
+        <div><p class="chiffre">{parCat('couscous').plats.length}</p><p class="muted">couscous, du légumes au mixed grill</p></div>
+        <div><p class="chiffre">{parCat('tajines').plats.length}</p><p class="muted">tajines, dont l’agneau aux pruneaux et amandes</p></div>
+        <div><p class="chiffre">{prixCourt(Math.min(...tous)).replace('\u00a0€', '')}<small>à {Math.max(...tous)}&nbsp;€</small></p><p class="muted">du supplément au mixed grill</p></div>
+      </div>
+    </section>
+
+    <figure class="bandeau">
+      <Image src={bandeau} alt={photos[0].alt} widths={[640, 1000, 1600]} sizes="100vw" loading="lazy" decoding="async" />
+      <figcaption>{photos[0].credit}. Image illustrative, à remplacer par une photo du restaurant.</figcaption>
+    </figure>
+
+    <section class="piece" aria-labelledby="maitres">
+      <div class="piece__in cote-g">
+        <div class="corps">
+          <h2 id="maitres">Trois pièces maîtresses</h2>
+          <p class="note" style="margin-top:1.2em">Sélection de la carte du restaurant. Les prix sont ceux du site de commande actuel.</p>
+        </div>
+        <div class="annexe">
+          <ul class="maitres">
+            {maitres.map((m) => (
+              <li><span class="maitres__nom">{m.nom}</span><span class="maitres__prix">{prix(m.prix)}</span>{m.desc && <span class="maitres__desc">{m.desc}</span>}</li>
+            ))}
+          </ul>
+          <p class="actions"><a class="btn" href={u('carte/')}>Voir toute la carte</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="piece piece--plaque" aria-labelledby="avis">
+      <div class="piece__in cote-d">
+        <div class="corps">
+          <h2 id="avis" class="sr-only">Ce que disent les clients</h2>
+          {avis.extraits.map((e) => (<blockquote><p>«&nbsp;{e.texte}&nbsp;»</p><footer>{e.source}</footer></blockquote>))}
+        </div>
+        <div class="annexe">
+          <p class="grand num">{avis.takeaway.note}/5</p>
+          <p class="cite">{avis.takeaway.nombre} avis sur {avis.takeaway.source}</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
