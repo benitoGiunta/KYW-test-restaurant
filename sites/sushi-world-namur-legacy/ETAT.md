@@ -1,4 +1,4 @@
-# ETAT · Sushi World Namur · variante legacy · fin de la phase 2 (17/12/2026)
+# ETAT · Sushi World Namur · variante legacy · fin de la phase 3 (terminé) (17/12/2026)
 
 ## Fait (phase 1, voir DESIGN.md)
 Audit, deal Sticker, comps, 4 routes, carte de 286 articles, build, pied KYW, noindex, mention.
@@ -26,3 +26,6 @@ Audit, deal Sticker, comps, 4 routes, carte de 286 articles, build, pied KYW, no
 - `capture.mjs` écrase `screen-home-desktop.png` : un `--out` par comp (c1 recapturé dans `.hallmark/comps/c1shot/`).
 - Le serveur de dev de cette session est arrêté ; `.hallmark/shots/` contient les 4 captures hero de cette passe.
 - L'étiquette « Aujourd'hui » et le reveal dépendent du script : tout reste lisible sans.
+
+## Phase 3 (fait)
+Sweep 0 FAIL 0 REFLEX, 3 corrections (F59, 49b, 34), log écrit, RAPPORT.md, build et index passés. Reste : rien de bloquant ; données à vérifier listées dans RAPPORT.md § 5.

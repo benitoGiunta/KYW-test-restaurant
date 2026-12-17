@@ -72,3 +72,12 @@
 - **Corrections trouvées en rendu** : la photo du néon s'effondrait (16 x 13 px, `justify-self: center` sans largeur) ; le survol du contour sur la bande encre rendait du blanc sur blanc ; les valeurs oklch en dur remontées dans `tokens.css`.
 - **Hero review (`self`, pas d'outil Agent)** : fix · 2 findings · 2 resolved (vide trop grand sous les actions à 1280 : le titre des plateaux monte dans le premier écran ; slot néon effondré à 375). Les quatre captures `--stage hero` relues (1280, 1440, 1920, 375).
 - **Comp** : Masse, la bande photo tient environ la moitié du premier écran dans la comp comme dans le build ; Intervalle, la comp laissait un vide sous les actions, le build y montre le début des plateaux (écart voulu) ; Entrée, l'œil va à la photo puis au titre, dans les deux. Plus grand écart : liens typographiques de la comp devenus pastilles dans le build. Stamp : `comp: 2 built, no key · c1 chosen · reproduced (checked at 1280x800)`.
+
+## Phase 3 · QA
+
+- **Sweep** · `sloplint src --render --kept` sur 3 routes : 0 FAIL, 0 REFLEX, 3 WARN (77 sur /carte/, 2 WARN kept sur la page d'origine non rendue). Avant : 50 FAIL, 10 REFLEX.
+- Corrections : F59 (écart hero vers plateaux 104 px passé à 120 px), 49b (lien « Commander en ligne » raccourci sur /restaurant/, ne passe plus à la ligne à 320), 34 (`overflow-x: clip` aussi dans Base.astro, était déjà dans base.css:2).
+- WARN 77 /carte/ : page-outil de 4 sections, une liste de 286 articles ; `dismissed`.
+- Finish review : auto-notation (`self`, pas d'outil Agent) : 0 finding ouvert.
+- [x] 7. Sloplint rendu sur le site construit · preuve : `.logs/sw-sloplint3.log`
+- [x] 16. 0 FAIL, 0 REFLEX, render tourné · preuve : `.logs/sw-sloplint3.log`
