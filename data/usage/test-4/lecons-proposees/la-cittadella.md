@@ -1,0 +1,1 @@
+- 2026-12-17 : site Oracle GloriaFood (cittadellapizzeria-srl.be) : carte en texte HTML dans /menu (strip des balises, catégories à lister à la main car les descriptions sont ambiguës avec les titres), images fbgcdn.com (suffixe _d3 = 870 px) mais ce sont presque toutes des visuels promo, pas de photos de plats ; curl direct bloqué par le hook hors q.sh (passer par un script).
