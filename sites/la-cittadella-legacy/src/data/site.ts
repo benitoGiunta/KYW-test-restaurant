@@ -27,7 +27,7 @@ export const nav = [
 ];
 const midi: [string, string] = [plage([10, 30], [14, 15]), 'midi'];
 const soir = plage([17, 0], [22, 45]);
-// jour, midi, soir (null = fermé). Source : page /contact du site d'origine ; trois sources divergent (à confirmer).
+// jour, midi, soir (null = fermé). Source : page /contact du site d'origine ; trois sources divergent (a_verifier).
 export const jours: { jour: string; midi: string | null; soir: string | null }[] = [
   { jour: 'lundi', midi: midi[0], soir },
   { jour: 'mardi', midi: midi[0], soir },

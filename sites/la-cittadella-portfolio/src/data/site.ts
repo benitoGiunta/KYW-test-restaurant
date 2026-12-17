@@ -52,7 +52,7 @@ export const site: Restaurant = {
   email: { valeur: '', placeholder: true }, // inconnu au dossier : jamais affiché
   reservation: { outil: 'GloriaFood', url: 'https://www.cittadellapizzeria-srl.be/reservations-de-tables' },
   commande: { outil: 'GloriaFood', url: 'https://www.cittadellapizzeria-srl.be/menu' },
-  // Source : page /contact du site actuel ; deux autres sources donnent d'autres heures (à confirmer, voir ETAT.md).
+  // Source : page /contact du site actuel ; deux autres sources donnent d'autres heures (à vérifier, voir ETAT.md).
   horaires: [
     { jour: 'lundi', creneaux: [midi, soir] },
     { jour: 'mardi', creneaux: [midi, soir] },
@@ -71,10 +71,10 @@ export const site: Restaurant = {
   ],
   photos: [
     ph('/photos/pizza-viande.webp', 'Pizza à la viande et au poivron vert, servie dans une assiette blanche', 1600, 700),
-    ph('/photos/boite-ouverte.webp', 'Pizza jambon et olives dans sa boîte ouverte, posée sur une table en bois (visuel de mise en scène)', 1160, 880, true),
-    ph('/photos/boite-fermee.webp', 'Boîte à pizza fermée aux couleurs de La Cittadella, avec un coupe-pizza (visuel de mise en scène)', 1160, 880, true),
-    ph('/photos/boite-entrouverte.webp', 'Boîte à pizza entrouverte, pizza garnie visible dessous (visuel de mise en scène)', 1160, 880, true),
-    ph('/photos/boite-garnie.webp', 'Pizza garnie dans sa boîte La Cittadella (visuel de mise en scène)', 810, 475, true),
+    ph('/photos/boite-ouverte.webp', 'Pizza jambon et olives dans sa boîte ouverte, posée sur une table en bois', 1160, 880, true),
+    ph('/photos/boite-fermee.webp', 'Boîte à pizza fermée aux couleurs de La Cittadella, avec un coupe-pizza', 1160, 880, true),
+    ph('/photos/boite-entrouverte.webp', 'Boîte à pizza entrouverte, pizza garnie visible dessous', 1160, 880, true),
+    ph('/photos/boite-garnie.webp', 'Pizza garnie dans sa boîte La Cittadella', 810, 475, true),
   ],
   valeurs: ["produits frais d'origine italienne"],
   zones: [
@@ -122,10 +122,10 @@ export const guinguette = {
   tirages: [
     { src: '/photos/pizza-viande.webp', alt: 'Pizza à la viande et au poivron vert dans une assiette blanche', x: 5, y: 6, r: -6, legende: 'Pizza viande', placeholder: false },
     { src: '/photos/pizza-detail.webp', alt: 'Détail de la garniture : viande, poivron vert et tomate', x: 29, y: 8, r: 5, legende: 'La garniture', placeholder: false },
-    { src: '/photos/boite-ouverte.webp', alt: 'Pizza jambon et olives dans sa boîte ouverte, mise en scène', x: 55, y: 6, r: -4, legende: 'À emporter', placeholder: true },
-    { src: '/photos/boite-fermee.webp', alt: 'Boîte à pizza fermée La Cittadella avec un coupe-pizza, mise en scène', x: 79, y: 6, r: 7, legende: 'La boîte', placeholder: true },
-    { src: '/photos/boite-entrouverte.webp', alt: 'Boîte à pizza entrouverte, mise en scène', x: 12, y: 64, r: 4, legende: 'Encore chaude', placeholder: true },
-    { src: '/photos/boite-garnie.webp', alt: 'Pizza garnie dans sa boîte, mise en scène', x: 66, y: 63, r: -7, legende: 'Bien garnie', placeholder: true },
+    { src: '/photos/boite-ouverte.webp', alt: 'Pizza jambon et olives dans sa boîte ouverte', x: 55, y: 6, r: -4, legende: 'À emporter', placeholder: true },
+    { src: '/photos/boite-fermee.webp', alt: 'Boîte à pizza fermée La Cittadella avec un coupe-pizza', x: 79, y: 6, r: 7, legende: 'La boîte', placeholder: true },
+    { src: '/photos/boite-entrouverte.webp', alt: 'Boîte à pizza entrouverte', x: 12, y: 64, r: 4, legende: 'Encore chaude', placeholder: true },
+    { src: '/photos/boite-garnie.webp', alt: 'Pizza garnie dans sa boîte', x: 66, y: 63, r: -7, legende: 'Bien garnie', placeholder: true },
   ] as Tirage[],
   pictos: [
     { categorie: 'Composez', picto: 'basilic' },
