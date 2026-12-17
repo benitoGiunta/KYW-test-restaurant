@@ -51,7 +51,7 @@ export const site: Restaurant = {
   slug: 'casa-mia-vedrin',
   nom: 'Casa Mia',
   baseline: 'Pizzeria familiale au cœur de Vedrin : pizzas, pâtes et escalopes.',
-  description: 'Casa Mia, pizzeria familiale à Vedrin (Namur) : une quarantaine de pizzas, des pâtes, des escalopes panées. Ouvert du mercredi au dimanche soir.',
+  description: 'Casa Mia, pizzeria familiale à Vedrin (Namur) : une quarantaine de pizzas, des pâtes, des escalopes panées. Ouvert du mercredi au dimanche soir, et le vendredi midi.',
   url: 'https://casamiavedrin.be',
   typeCuisine: 'Pizzeria, cuisine italienne',
   adresse: { rue: 'Rue de la Sitrée', numero: '1', cp: '5020', commune: 'Vedrin', pays: 'BE' },
