@@ -66,6 +66,6 @@ export const histoire = [
   'La maison se décrit en trois mots : cuisine grecque simple et fraîche, cadre familial et authentique. Les dolmas et les loukanikas sont faits sur place.',
 ];
 export const avisExtraits = [
-  { texte: 'Les cuissons sont parfaites, le service courtois, attentionné et rapide.', source: 'Sluurpy, avis d’un client (sans date)' },
-  { texte: 'Toujours été satisfaite, ambiance familiale.', source: 'Trouve Ton Resto, avis d’une cliente (sans date)' },
+  { texte: 'Les cuissons sont parfaites, le service courtois, attentionné et rapide.', source: 'Sluurpy, avis d’un client' },
+  { texte: 'Toujours été satisfaite, ambiance familiale.', source: 'Trouve Ton Resto, avis d’une cliente' },
 ];

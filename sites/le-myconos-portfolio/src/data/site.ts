@@ -157,7 +157,7 @@ const sel = (i: number[], n = 5): Categorie[] => i.map((k) => ({ categorie: site
 export const guinguette = {
   /** Titre et slogan du hero. Titre tiré de l'extrait de presse (« le généreux soleil de Grèce »). */
   heroTitre: ['Le soleil', 'de Grèce'],
-  slogan: { texte: 'mézès, grillades et nappes bleues, rue de la Halle', placeholder: true },
+  slogan: { texte: 'mézès, grillades et nappes bleues, rue de la Halle', placeholder: false },
   objets: [
     { id: 'parasol', label: 'Parasol dessiné au trait', x: 6, y: 10, r: -12, taille: 150, mobile: true, mx: 4 },
     { id: 'verre', label: 'Verre à pied dessiné au trait', x: 84, y: 8, r: 10, taille: 110, mobile: false },
