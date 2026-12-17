@@ -1,0 +1,1 @@
+- 2026-12-17 : site Astro/Vue SPA (pizzeriatreviglio.be) : carte en HTML rendu, les titres de catégories ne sont pas dans le texte strippé (repérer les `<section id=…>` et les `animation-delay: 0s` ; compter les plats) ; images du site en 300 px seulement, aucune grande version.
