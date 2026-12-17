@@ -55,3 +55,23 @@ export const avis = [
   'Super restaurant à l’ambiance familiale. Service aux petits oignons. Plats authentiques et parfaitement exécutés ! On recommande :)',
 ];
 export const sourceAvis = 'Avis affiché sur le site actuel, auteur et plateforme non indiqués (à vérifier)';
+
+// JSON-LD Restaurant (F1-1) : pas de note, aucune donnée inventée.
+const hr = (days: string[], closes: string) => [
+  { '@type': 'OpeningHoursSpecification', dayOfWeek: days, opens: '12:00', closes: '15:00' },
+  { '@type': 'OpeningHoursSpecification', dayOfWeek: days, opens: '17:30', closes },
+];
+export const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: site.nom,
+  servesCuisine: ['Italienne', 'Pizza'],
+  telephone: ['+3281570790', '+32493762927'],
+  email: site.email,
+  address: { '@type': 'PostalAddress', streetAddress: 'Rue Georges Emmanuel 3', postalCode: '5020', addressLocality: 'Flawinne (Namur)', addressCountry: 'BE' },
+  openingHoursSpecification: [
+    ...hr(['Tuesday', 'Wednesday', 'Thursday', 'Sunday'], '22:00'),
+    ...hr(['Friday', 'Saturday'], '23:00'),
+  ],
+  sameAs: [site.facebook, site.instagram],
+};
