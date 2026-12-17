@@ -3,13 +3,21 @@ import { resto, nav } from '../data/site';
 interface Props { page?: string }
 const { page = '' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = nav.filter(([, s]) => s !== 'reservation');
 ---
 <header class="nav">
   <div class="nav__pill">
     <a class="nav__brand" href={base} aria-label="Bord’O, accueil">Bord’O</a>
     <nav class="nav__links" aria-label="Navigation principale">
       <ul>
-        {nav.filter(([, s]) => s !== 'reservation').map(([l, s]) => <li><a href={`${base}${s}/`} aria-current={page === s ? 'page' : undefined}>{l}</a></li>)}
+        {liens.map(([l, s]) => <li><a href={`${base}${s}/`} aria-current={page === s ? 'page' : undefined}>{l}</a></li>)}
+      </ul>
+    </nav>
+    <button class="nav__toggle" type="button" popovertarget="menu" aria-controls="menu" aria-expanded="false"><span data-menu-label>Menu</span></button>
+    <nav class="nav__menu" id="menu" popover aria-label="Menu">
+      <ul>
+        {liens.map(([l, s]) => <li><a href={`${base}${s}/`} aria-current={page === s ? 'page' : undefined}>{l}</a></li>)}
+        <li><a href={resto.telHref}>Appeler le {resto.tel}</a></li>
       </ul>
     </nav>
     <a class="btn btn--sm" href={`${base}reservation/`}>Réserver</a>

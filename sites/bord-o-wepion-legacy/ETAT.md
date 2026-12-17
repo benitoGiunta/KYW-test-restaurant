@@ -1,19 +1,20 @@
-# ETAT · bord-o-wepion · variante legacy · phase 1 (17/12/2026)
+# ETAT · bord-o-wepion · variante legacy · phase 2 terminée (17/12/2026)
 
-## Fait
-Audit (AUDIT.md), deal Solstice 2/3, draw 97e479, scaffold, stamp, comps c1/c2 (c1 retenue), DESIGN.md, site.ts + données (carte.json de donnees.json, boissons.json lu dans site-actuel/menu.txt), 5 pages (accueil, carte, ecailler, reservation, 404), build OK (`dist/bord-o-wepion/legacy/`), KywFooter et noindex vérifiés sur les 4 routes.
+## Fait (phase 1 + 2)
+Phase 1 : audit, deal Solstice, comps, DESIGN.md, 5 pages, build.
+Phase 2 : nav mobile en popover (`<nav popover>` dans la pastille, bouton Menu/Fermer synchronisé, Escape et clic extérieur natifs, repli crossfade), boutons à huit états et `(hover: hover)`, focus or clair sur les bandes brunes, cibles 44 px (nav, pied, liens en `pointer: coarse`), jour courant des horaires (script, Europe/Brussels, phrase « Aujourd’hui, … » dans `[data-now]`), un seul reveal (six rangées de l’accueil, visible sans script et en reduced motion), scroll doux hors reduced motion, hero review (self), reproduction de la comp (comp.md), plaque alignée sur le conteneur à 1920, build OK (`dist/bord-o-wepion/legacy/`), noindex + KywFooter + mention vérifiés sur les 5 routes. Aucun débordement horizontal à 1280, 375, 320 sur 4 routes ; zéro erreur console.
 
-## Reste
-Phase 2 : nav mobile (popover), états des contrôles, jour courant dans les horaires, un reveal au plus, QA navigateur. Phase 3 : sloplint --render, finish review, RAPPORT.md, leçons.
+## Reste (phase 3)
+sloplint --render sur toutes les pages (FAIL 34 et 50 statiques tenus par duplication dans page.css, à confirmer), finish review, shoot complet par l'agent captures, RAPPORT.md, leçons.
 
 ## Décisions et hypothèses
-- Macrostructure Photographic (draw Conversational FAQ écarté). `/menu` devient `/carte/` ; `/ecailler/` remplace les PDF image (liens PDF d'origine gardés).
-- Réservation : aurorarestaurant.pro en primaire (donnees.json), seat-flex en lien alternatif « à confirmer ».
-- Pas de logo image (PNG 500x500 fond blanc) : nom en Yeseva One. Instagram et Facebook absents (page trouvée = ancienne enseigne Le Val 9).
-- Menu Saint-Valentin repris de l'affiche (édition à confirmer). La phrase du hero est raccourcie (reworded, listé dans page.css).
-- Boissons : parsing de menu.txt, deux groupes ambigus à relire (« Les bulles » contient les vins d'exception ; verre/bouteille fusionnés).
-- Photos 24 et 25 (origine à confirmer) non utilisées. Le texte de Semih est cité du site, à vérifier.
-- Pas de `.fill` nécessaire : rien d'inventé, aucun placeholder.
+- Pas de formulaire : l’original renvoie vers aurorarestaurant.pro (primaire) et seat-flex (alternatif, à confirmer) ; ces liens sont la réservation.
+- Pas de signature animée ni de pattern de scroll (posture restrained, hero = LCP) ; écart assumé, noté dans DESIGN.md.
+- Hero review faite en auto-notation (`self`) : pas d’outil Agent en session d’agent.
+- Reste de phase 1 inchangé : boissons à relire (deux groupes ambigus), texte de Semih à vérifier, photos 24 et 25 non utilisées.
 
 ## Pièges
-`scripts/q.sh` obligatoire même pour `theme.mjs` (hook). Les `.hallmark/comps/*.png` portent le même nom par défaut : renommer après chaque capture.
+- Serveur de dev arrêté en fin de phase ; en relancer un si besoin (`KYW_BASE=/bord-o-wepion/legacy/ pnpm exec astro dev --root sites/bord-o-wepion-legacy --port 4321`).
+- Seule cible sous 44 px : « Réalisé par » du paquet KywFooter (24 px), non modifiable.
+- Lien « Réserver » de la nav va vers `/reservation/` ; les boutons de page vont vers le service externe.
+- `.hallmark/shots/` et `comp-vs-build-1280x800.png` sont locaux (gitignorés).

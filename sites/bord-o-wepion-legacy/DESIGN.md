@@ -12,6 +12,9 @@
 - **Sections** · Hero · Band (Écailler) · Split (à propos, salle) · Rows (six plats) · Showcase (terrasse) · Schedule (venir) · Close (réservation) · Footer
 - **Material** · real: toute la carte, les prix, les horaires, les plateaux · pictures: 7 photos du client · absent: avis, chiffres, presse, Instagram
 - **Comp** · 2 comps, c1 retenue (voir comp.md)
+- **Hero review** · hero-review: self · fix · 4 findings · 3 resolved · 1 partial (sous-agent indisponible en session d'agent : auto-notation, voir ci-dessous)
+- **Comp** · comp: 2 built, no key · c1 chosen · reproduced (checked at 1280x800), voir comp.md
+- **Motion** · calm · un seul reveal (rangées de l'accueil), aucune boucle, aucun pattern de scroll
 - **Sweep** · phase 3
 
 ## Approche (conservée)
@@ -37,4 +40,31 @@ Lus dans `src/styles/tokens.css` : paper oklch(94% .03 80), ink oklch(27% .05 50
 - [x] 6. Photos du client en priorité, pas de stock · preuve : public/photos (p01, p02, p05, p09, p12, p14)
 - [x] 7. Pied KYW sur chaque page, noindex · preuve : grep des 4 routes dans dist/bord-o-wepion/legacy
 - [ ] 8. sloplint --render sur le build : phase 3
-- [ ] 9. Motion, états complets, nav mobile : phase 2
+- [x] 9. Motion, états complets, nav mobile · preuve : lignes ci-dessous
+- [x] 2. Pas de `transition: all`, aucune animation de géométrie (10a) · preuve : grep page.css, transitions listées (color, background-color, border-color, opacity, transform)
+- [x] 6. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : base.css:9 (accent sur papier), page.css `.band--ink :focus-visible, .sitefoot :focus-visible` (or clair sur brun) ; Tab sur 9 arrêts à 1280 et 375, outline solid 2px chaque fois (c2-bow-focus)
+- [x] 7. Fallback reduced motion sur chaque animation ; contenu visible sans script (27, 62) · preuve : page.css `@media (prefers-reduced-motion: reduce), print` sur `[data-reveal]` et `.nav__menu` ; mesure : opacité 1 sur les 6 rangées sous reduced motion et JavaScript coupé
+- [x] 17. Hero en `dvh` (6a) · preuve : page.css `.hero { min-height: 100dvh }`
+- [x] 19. Sticky non superposés (56) · preuve : nav fixed `--z-sticky-nav` (300) ; seul sticky `top: 0` absent : h2 de carte `top: var(--space-3xl)` (96 px) sous la pastille (88 px), `scroll-padding-top` 96 px
+- [x] 20. Radios-onglets gardés (53) · sans objet : aucun switcher (la carte est une page longue avec rail de liens `.jump`)
+- [x] 21. Vidéo de fond (28a, 28b) · sans objet : aucune vidéo
+- [x] 22. Reveal sous `.js` seulement (62) · preuve : page.css `.js [data-reveal]`, Base.astro script (IntersectionObserver, repli `is-in` immédiat sans IO)
+- [x] 23. États d'input (39a) · sans objet : aucun champ, la réservation est le lien externe aurorarestaurant.pro conservé
+- [x] 24. Tooltip et auto-rotation (17, 18) · sans objet : aucun tooltip, aucune boucle
+- [x] 29. Aucun faux envoi (70) · sans objet : aucun formulaire ; `mailto:` et `tel:` conservés
+- [x] 30. SVG décoratifs `aria-hidden` (33) · sans objet : aucun SVG dans les pages (favicon seul)
+- [x] 48. Hover : un signal, sur le conteneur, pas sur un non-interactif, pas de rebond, pas de toast (11, 12, 16) · preuve : `@media (hover: hover)` sur `a:hover`, `.btn*:hover`, `.nav__links a:hover`, `.nav__toggle:hover` ; lignes de carte sans hover ; easings `--ease-out` / `--ease-in` sans dépassement
+- [x] 49. `:active`, `:disabled`, contrôles 44 à 52 px (26b, 39b) · preuve : `.btn:active`, `.btn:disabled, .btn[aria-disabled]`, `.btn[aria-busy]`, `.nav__toggle:active` ; mesure à 375 et 320 : aucune cible sous 44 px hors lien « Réalisé par » du paquet KywFooter (24 px, paquet non modifiable)
+- [x] 56. Un primaire rempli (F4) · une recette (accent), jamais deux côte à côte ; Réserver de la nav (même recette, `btn--sm`) et celui de la plaque ne sont pas voisins ; `btn--paper` sur la bande brune remplace le primaire dans cette bande (waive implicite : même action, autre fond)
+- [x] 58. Une recette de conteneur (`.well`), pilule limitée aux boutons et à la nav ; aucun pattern de scroll (F8)
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : base.css:4, 7, 8
+- [x] 72. Responsive · breakpoints 60rem et 40rem (+ 26rem pour la pastille à 320), `(hover: hover)`, `(pointer: coarse)`, hero en `dvh`, aucun débordement à 1280, 375 et 320 sur les 4 routes
+
+## Phase 2 : décisions
+- **Nav** : pastille flottante conservée (forme déjà au journal). Sous 60rem : liens remplacés par un bouton « Menu » (outlined, 44 px, `popovertarget`, `aria-expanded` et libellé « Fermer » synchronisés sur l'événement `toggle`) ; le panneau est un `<nav popover>` placé dans la pastille (ordre de tabulation : Menu, liens, Réserver), ouvert en `--dur-short` ease-out, fermé en 140 ms ease-in, repli crossfade 150 ms. « Réserver » reste dans la barre à toutes les largeurs. Le téléphone est le dernier lien du menu.
+- **Boutons** : huit états sur `.btn` (défaut, hover, focus-visible, active, disabled, busy, loading sans objet, visité sans objet) ; ghost et ghost-inv ont leur `:active`.
+- **Jour courant** : script, fuseau Europe/Brussels ; la ligne du jour est teintée, marquée d'un filet accent et `aria-current="date"`, et une phrase « Aujourd'hui, jeudi : … » remplit un `<p data-now>` de hauteur réservée (pas de décalage).
+- **Reveal** : un seul, sur les six rangées de la carte d'accueil, calme (504 ms, décalage 40 ms plafonné par l'index). Pages carte, écailler, réservation : statiques (lecture de prix).
+- **Signature** : la plaque de papier sur la façade reste statique ; la posture restrained exclut une boucle ou un pattern de scroll. Écart assumé avec la consigne « signature » : le mouvement est porté par la nav (panneau) et le reveal, pas par le hero (LCP).
+- **Formulaire** : aucun. L'original renvoyait vers aurorarestaurant.pro (primaire) et seat-flex (alternatif à confirmer) : ces liens sont la réservation.
+- **Hero review (self)** : 44d (texte à 106 px du bord à 1920) résolu, plaque alignée sur le conteneur de 1440 px ; 24a résolu (`--space-lg`) ; 41 résolu (couleurs explicites) ; waivers 8 et 69 reformatés en trois champs ; 34 et 50 restent signalés par sloplint statique (il ne suit pas l'`@import` de base.css) mais sont tenus : `html, body { overflow-x: clip }` et `h1, h2, h3 { overflow-wrap: break-word; min-width: 0 }` sont aussi dans page.css, `scrollWidth` = `clientWidth` mesuré sur 4 routes x 3 largeurs : partial ; WARN 49 (libellé long) : `white-space: nowrap` sur `.btn`, mesuré sans débordement à 320.
