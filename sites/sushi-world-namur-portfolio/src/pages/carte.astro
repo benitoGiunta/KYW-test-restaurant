@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, photoDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const photos: Record<string, string> = {
+  'Nouveauté': '/photos/roll-piment.webp',
+  'Sushi Rolls': '/photos/roll-sauce.webp',
+  'Amazing Rolls': '/photos/rolls-noir.webp',
+  'Burgers': '/photos/bao.webp',
+  'Bowls et sashimi': '/photos/nigiri.webp',
+  'Les plateaux': '/photos/tour-riz.webp',
+  'Desserts': '/photos/mochis.webp',
+  'Boissons': '/photos/ramune.webp',
+};
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+---
+<Base title="La carte" description={`La carte de ${site.nom} : ${site.carte.reduce((n, c) => n + c.plats.length, 0)} articles, rolls, amazing rolls, burgers, poké, plateaux, desserts et boissons, avec ingrédients et allergènes.`}>
+  <section class="page-hero aplat--rose" style="background: var(--c-rose)" data-activite="Carte" data-couleur="rose">
+    <div class="wrap page-hero__inner">
+      <h1><span class="etiquette etiquette--ink">La <em>carte</em></span></h1>
+      <p class="lead">Carte commune de l'enseigne Sushi World : {site.carte.reduce((n, c) => n + c.plats.length, 0)} articles en {site.carte.length} catégories. Les prix et la disponibilité à Namur sont à confirmer avec le restaurant.</p>
+      <p class="actions" style="margin-top: var(--u)">
+        {site.carte.map((c) => <a class="btn" href={`#${slug(c.categorie)}`}>{c.categorie}</a>)}
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    {site.carte.map((cat, i) => {
+      const p = photos[cat.categorie] ? photoDe(photos[cat.categorie]) : null;
+      return (
+        <section class="carte-cat" id={slug(cat.categorie)}>
+          <div class="damier" class:list={[i % 2 ? 'damier--inv' : '']}>
+            <div>
+              <h2 class="titre titre--l"><span class="etiquette">{cat.categorie}</span></h2>
+              <ul class="lignes">
+                {cat.plats.map((x) => (
+                  <li>
+                    <span>{x.nom}{x.description && <span class="muted"> ({x.description})</span>}</span>
+                    {x.prix && <span>{x.prix}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {p && <div class="damier__photo"><img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" /></div>}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+
+  <section class="aplat aplat--postit" aria-labelledby="t-formules">
+    <div class="wrap">
+      <h2 class="titre titre--l" id="t-formules"><span class="etiquette" data-split="lines">Les <em>menus</em></span></h2>
+      <div class="formules" data-reveal="up">
+        {site.menus.map((m) => (
+          <article class="formule">
+            <h3>{m.nom}</h3>
+            <p class="prix">{m.prix}</p>
+            <p class="muted">{m.description}</p>
+          </article>
+        ))}
+      </div>
+      <div class="actions">
+        <a class="btn btn--ink" href={u('/reservation/')}>Réserver une table</a>
+        <a class="btn" href={u('/livraison/')}>Se faire livrer</a>
+      </div>
+    </div>
+  </section>
+</Base>

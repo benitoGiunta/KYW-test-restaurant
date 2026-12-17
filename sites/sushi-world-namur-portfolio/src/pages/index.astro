@@ -1,0 +1,177 @@
+---
+import Base from '../layouts/Base.astro';
+import Vague from '../components/Vague.astro';
+import { site, photoDe, horaireTexte, telHref, activiteDe, categorieDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const hero = photoDe('/photos/hero-plats.webp');
+const [a, b, ...reste] = site.nom.split(' ');
+const rolls = activiteDe('rolls');
+const plateaux = activiteDe('plateaux');
+const livraison = activiteDe('livraison');
+const amazing = categorieDe('Amazing Rolls').plats.slice(0, 4);
+const rollsPhoto = photoDe('/photos/roll-rose.webp');
+const platPhoto = photoDe('/photos/tour-sushi.webp');
+const livPhoto = photoDe('/photos/livreur.webp');
+const neon = photoDe('/photos/neon.webp');
+const ptit = site.stickers;
+---
+<Base>
+  <Fragment slot="head">
+    <link rel="preload" as="image" href={asset('/photos/hero-plats-960.webp')} imagesrcset={`${asset('/photos/hero-plats-640.webp')} 640w, ${asset('/photos/hero-plats-960.webp')} 960w, ${asset('/photos/hero-plats.webp')} 1400w`} imagesizes="100vw" fetchpriority="high" />
+  </Fragment>
+
+  <section class="hero" data-hero>
+    <div class="hero__photo">
+      <img src={asset('/photos/hero-plats-960.webp')} srcset={`${asset('/photos/hero-plats-640.webp')} 640w, ${asset('/photos/hero-plats-960.webp')} 960w, ${asset('/photos/hero-plats.webp')} 1400w`} sizes="100vw" alt={hero.alt} width={hero.largeur} height={hero.hauteur} fetchpriority="high" decoding="sync" />
+    </div>
+    <div class="wrap hero__inner">
+      <h1 class="hero__cases">
+        <span class="hero__case" data-hero-case>{a}</span>
+        <span class="hero__case" data-hero-case>{b}</span>
+        <span class="hero__case" data-hero-case>{reste.join(' ')}</span>
+      </h1>
+      <div class="hero__ligne">
+        <p class="etiquette" data-hero-apres>{site.baseline}</p>
+        <a class="btn btn--ink" href={u('/carte/')} data-hero-apres data-magnetic="0.2">La carte</a>
+        <a class="btn" href={u('/livraison/')} data-hero-apres>Se faire livrer</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--ecru" aria-labelledby="manifeste">
+    <div class="wrap manifeste">
+      <div>
+        <h2 class="sr-only" id="manifeste">Manifeste</h2>
+        <p class="manifeste__phrase" data-split="lines">{site.manifeste.avant}<em>{site.manifeste.italique}</em>{site.manifeste.apres}</p>
+        <p class="lead" style="margin-top: calc(var(--u) * 2)" data-reveal="up">{site.histoire[0]}</p>
+      </div>
+      <div class="bulle" data-reveal="up" data-delay="0.15">
+        <p class="sur">À la carte</p>
+        <p>{site.chiffres[0].valeur} articles en {site.chiffres[1].valeur} catégories : rolls, poké, burgers de sushi, yakitori, desserts. Ingrédients et allergènes sont indiqués pour chaque plat.</p>
+        <span class="bulle__qui">carte de l'enseigne Sushi World</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--rose" id="rolls" data-activite={rolls.nom} data-couleur={rolls.couleur} aria-labelledby="t-rolls">
+    <div class="wrap">
+      <h2 class="titre" id="t-rolls"><span class="etiquette etiquette--ink" data-split="lines">{rolls.accroche} <em>{rolls.motItalique}</em></span></h2>
+      <div class="damier" data-reveal="up">
+        <div>
+          <p class="sur">Amazing Rolls</p>
+          <p class="muted" style="margin-bottom: var(--u)">Les rolls signature de la maison, à côté de {categorieDe('Sushi Rolls').plats.length} sushi rolls.</p>
+          <ul class="lignes">
+            {amazing.map((p) => <li><span>{p.nom}{p.description && <span class="muted"> ({p.description})</span>}</span>{p.prix && <span>{p.prix}</span>}</li>)}
+          </ul>
+          <div class="stickers">
+            {ptit.map((s) => <span class="sticker" tabindex="0">{s.texte}</span>)}
+          </div>
+          <div class="actions">
+            <a class="btn btn--ink" href={u('/carte/')}>Toute la carte</a>
+            <a class="btn" href={u('/reservation/')}>Réserver</a>
+          </div>
+        </div>
+        <div class="damier__photo">
+          <img src={asset(rollsPhoto.src)} alt={rollsPhoto.alt} width={rollsPhoto.largeur} height={rollsPhoto.hauteur} loading="lazy" decoding="async" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--vert" id="plateaux" data-activite={plateaux.nom} data-couleur={plateaux.couleur} aria-labelledby="t-plateaux" style="padding-top: 0; border-top: 0">
+    <Vague couleur="rose" />
+    <div class="wrap split" style="padding-top: calc(var(--u) * 4)">
+      <div>
+        <h2 class="titre" id="t-plateaux"><span class="etiquette" data-split="lines">{plateaux.accroche} <em>{plateaux.motItalique}</em></span></h2>
+        <div class="formules" data-reveal="up" data-delay="0.1">
+          {site.menus.map((m) => (
+            <article class="formule">
+              <h3>{m.nom}</h3>
+              <p class="prix">{m.prix}</p>
+            </article>
+          ))}
+        </div>
+        <div class="actions">
+          <a class="btn btn--ink" href={u('/carte/#les-plateaux')}>Les plateaux</a>
+        </div>
+      </div>
+      <div class="cadre" data-reveal="up" data-delay="0.2">
+        <img src={asset(platPhoto.src)} alt={platPhoto.alt} width={platPhoto.largeur} height={platPhoto.hauteur} loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--bleu" id="livraison" data-activite={livraison.nom} data-couleur={livraison.couleur} aria-labelledby="t-livraison">
+    <div class="wrap split">
+      <div class="cadre" data-reveal="up">
+        <img src={asset(livPhoto.src)} alt={livPhoto.alt} width={livPhoto.largeur} height={livPhoto.hauteur} loading="lazy" decoding="async" />
+      </div>
+      <div>
+        <h2 class="titre" id="t-livraison"><span class="etiquette etiquette--ink" data-split="lines">{livraison.accroche} <em>{livraison.motItalique}</em></span></h2>
+        <p class="lead" data-reveal="up">Livraison dans un rayon de {site.livraison.rayon} autour du restaurant. Commande en ligne sur le site de l'enseigne, ou à emporter Rue de la Monnaie.</p>
+        <div class="actions">
+          <a class="btn btn--ink" href={u('/livraison/')}>Livraison et à emporter</a>
+          <a class="btn" href={telHref()}>{site.telephone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="surphoto" id="reserver" data-activite="Réserver" data-couleur="ecru" aria-labelledby="t-res">
+    <div class="surphoto__photo">
+      <img src={asset(neon.src)} alt={neon.alt} width={neon.largeur} height={neon.hauteur} loading="lazy" decoding="async" data-parallax="0.08" />
+    </div>
+    <div class="wrap">
+      <div class="cartouche" data-reveal="scale">
+        <p class="sur">Sur place</p>
+        <h2 class="titre titre--l" id="t-res">Enjoy your <em>meal</em></h2>
+        <p>Réservation en ligne via {site.reservation.outil}, ou par téléphone.</p>
+        <div class="actions">
+          <a class="btn btn--ink" href={u('/reservation/')}>Réserver une table</a>
+          <a class="btn" href={telHref()}>{site.telephone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--ecru" aria-labelledby="t-chiffres">
+    <div class="wrap">
+      <h2 class="titre titre--l" id="t-chiffres"><span class="etiquette" data-split="lines">La maison en <em>chiffres</em></span></h2>
+      <div class="avis-grille">
+        {site.chiffres.map((c, i) => (
+          <div class="avis" data-reveal="scale" data-delay={String(i * 0.12)}>
+            <p class="prix">{c.valeur}</p>
+            <p>{c.legende}</p>
+            <cite>{c.source}</cite>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--postit" aria-labelledby="t-infos">
+    <div class="wrap">
+      <h2 class="titre titre--l" id="t-infos"><span class="etiquette" data-split="lines">Pour <em>venir</em></span></h2>
+      <div class="infos">
+        <div data-reveal="up">
+          <h3>Horaires</h3>
+          <dl class="horaires">{site.horaires.map((h) => <><dt>{h.jour}</dt><dd>{horaireTexte(h)}</dd></>)}</dl>
+        </div>
+        <div data-reveal="up" data-delay="0.08">
+          <h3>Adresse</h3>
+          <address>{site.adresse.rue} {site.adresse.numero}<br />{site.adresse.cp} {site.adresse.commune}</address>
+        </div>
+        <div data-reveal="up" data-delay="0.16">
+          <h3>Contact</h3>
+          <p><a class="link" href={telHref()}>{site.telephone}</a></p>
+          <p>Réservation en ligne via {site.reservation.outil}.</p>
+          <p style="margin-top: var(--u)"><a class="btn btn--ink" href={u('/reservation/')}>Réserver</a></p>
+        </div>
+        <div data-reveal="up" data-delay="0.24">
+          <h3>Sur place ou chez vous</h3>
+          <p>Sur place, à emporter, ou livré dans un rayon de {site.livraison.rayon}.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
