@@ -65,7 +65,7 @@ function marquee() {
     else {
       for (let k = 1; k <= 7; k++) {
         const h = parJour(jours[(d.getDay() + k) % 7]);
-        if (h && h.c.length) { texte = `Fermé aujourd'hui, prochain service ${h.j} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
+        if (h && h.c.length) { texte = `${auj && auj.c.length ? 'Fermé en ce moment' : "Fermé aujourd'hui"}, prochain service ${h.j} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
       }
     }
     root.querySelectorAll<HTMLElement>('[data-marquee-etat]').forEach((e) => { e.textContent = texte; e.className = `marquee__etat ${etat}`; });
