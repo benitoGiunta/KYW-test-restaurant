@@ -24,7 +24,7 @@ export function setupMotion() {
   });
 
   onPage(({ intro }) => {
-    const cleanups = [marquee(), heroObjets(intro), table(), avis()];
+    const cleanups = [marquee(), soleil(intro), heroObjets(intro), table(), avis()];
     return () => cleanups.forEach((c) => c());
   });
 }
@@ -49,7 +49,7 @@ function marquee() {
     else {
       for (let k = 1; k <= 7; k++) {
         const h = parJour(jours[(d.getDay() + k) % 7]);
-        if (h && h.c.length) { texte = `Fermé aujourd'hui, prochain service ${h.j} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
+        if (h && h.c.length) { texte = `${auj?.c.length ? 'Fermé pour ce soir' : 'Fermé aujourd\'hui'}, prochain service ${k === 1 ? 'demain' : h.j} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
       }
     }
     root.querySelectorAll<HTMLElement>('[data-marquee-etat]').forEach((e) => { e.textContent = texte; e.className = `marquee__etat ${etat}`; });
@@ -100,6 +100,24 @@ function saisissable(el: HTMLElement, bounds: HTMLElement, opts: { exclure?: HTM
 function chevauche(a: HTMLElement, b: HTMLElement) {
   const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
   return ra.left < rb.right && ra.right > rb.left && ra.top < rb.bottom && ra.bottom > rb.top;
+}
+
+/** Le soleil se lève derrière le titre à l'intro (disque + rayons), puis tourne en CSS ; statique en reduced-motion. */
+function soleil(intro: gsap.core.Timeline) {
+  const el = document.querySelector<HTMLElement>('[data-soleil]');
+  if (!el || prefersReducedMotion()) return () => {};
+  const svg = el.querySelector('svg');
+  const disque = el.querySelector('.soleil__disque');
+  const rayons = el.querySelectorAll('.soleil__rayons');
+  gsap.set(svg, { y: 90, autoAlpha: 0 });
+  gsap.set(disque, { scale: 0.7, transformOrigin: '50% 50%' });
+  gsap.set(rayons, { opacity: 0 });
+  const tl = gsap.timeline({ paused: true })
+    .to(svg, { y: 0, autoAlpha: 1, duration: 1.6, ease: ease.out })
+    .to(disque, { scale: 1, duration: 1.6, ease: ease.out }, 0)
+    .to(rayons, { opacity: 0.38, duration: 1.2, ease: 'power2.out', stagger: 0.15 }, 0.5);
+  intro.add(() => tl.play(), 0);
+  return () => { tl.kill(); gsap.set([svg, disque, rayons], { clearProps: 'all' }); };
 }
 
 /** Hero : les objets tombent et rebondissent (bounce.out) avec l'intro, puis deviennent saisissables ; au repos ils flottent. */
