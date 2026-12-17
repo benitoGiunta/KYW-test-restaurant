@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Print from '../components/Print.astro';
+import { categories, totalPlats } from '../data/site';
+const photos: Record<string, { src: string; alt: string; legende: string }> = {
+  pizzas: { src: '01-pizza-ragu-mozzarella', alt: 'Pizza garnie de ragù et mozzarella, basilic', legende: 'Pizza au ragù et à la mozzarella, basilic.' },
+  plats: { src: '06-viande-grillee-ravioli', alt: 'Viande grillée avec parmesan et baies roses sur roquette, ravioli en sauce', legende: 'Viande grillée, parmesan et baies roses, ravioli en sauce.' },
+};
+const key = (id: string) => (id.startsWith('pizzas') ? 'pizzas' : id);
+---
+<Base title="Notre carte, Pizzeria Treviglio, Flawinne" description="La carte de la Pizzeria Treviglio : pizzas au four à bois, salades, antipasti, primi piatti, secondi et accompagnements, avec les prix." current="menu/">
+  <section class="pagehead" aria-labelledby="titre">
+    <div class="container grid">
+      <h1 id="titre">Notre carte</h1>
+      <p class="lead">{totalPlats} plats, des pizzas au four à bois aux secondi.</p>
+      <ul class="jump" aria-label="Chapitres de la carte">
+        {categories.map((c) => <li><a href={`#${c.id}`}>{c.fr}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  {categories.map((c) => {
+    const ph = photos[key(c.id)];
+    return (
+      <section class="section section--rule cat" id={c.id} aria-labelledby={`h-${c.id}`}>
+        <div class="container grid">
+          <div class="head2">
+            <h2 id={`h-${c.id}`}>{c.fr}{c.it && <span class="alt" lang="it">{c.it}</span>}</h2>
+            <p class="muted">{c.fixe ? c.min : `${c.n} plats, de ${c.min} à ${c.max}`}</p>
+            {ph && <Print slot={`carte-${c.id}`} src={ph.src} alt={ph.alt} legende={ph.legende} />}
+          </div>
+          <ul class={`rows list2${c.n === 1 ? ' rows--solo' : ''}`}>
+            {c.plats.map((p) => (
+              <li>
+                <h3>{p.nom}</h3>
+                <p class="d">{p.description}</p>
+                <span class="p">{p.prix}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    );
+  })}
+</Base>
