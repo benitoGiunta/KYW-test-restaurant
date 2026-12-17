@@ -1,7 +1,7 @@
 // Motion globale « Marée » : loader en marée montante (0,00 m → 2,40 m), rideau écume à crêtes de houle,
 // nom du hero qui se pose (letter-spacing 0.3em → -0.02em), ajustement bord à bord du nom, houle et ligne de temps.
 import { gsap } from 'gsap';
-import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, prefersReducedMotion, isMobile } from '../engine';
+import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, onScroll, scrollState, prefersReducedMotion, isMobile } from '../engine';
 import { registerHoules, houleD } from './houle';
 
 export function setupMotion() {
@@ -22,6 +22,8 @@ export function setupMotion() {
   // Crêtes statiques du loader et du rideau (elles ne sont pas pilotées par le scroll).
   document.querySelectorAll<SVGPathElement>('path[data-crete]').forEach((p) => p.setAttribute('d', houleD(10, 0)));
 
+  niveauDeLaMeuse();
+
   onPage(({ intro }) => {
     const cleanups: (() => void)[] = [];
     cleanups.push(registerHoules(document));
@@ -36,7 +38,8 @@ export function setupMotion() {
 /** Nom bord à bord : chaque ligne [data-fit] prend la largeur de son conteneur (police chargée, puis au resize). */
 function fitNom() {
   const els = [...document.querySelectorAll<HTMLElement>('[data-fit]')];
-  if (!els.length) return () => {};
+  // Phase 2 : en reduced motion la mesure JS donnait des tailles instables (105 à 196 px sur le même nom) ; on garde la taille CSS (13,6 vw bureau, 24 / 30 vw mobile), déjà calée sur le fit.
+  if (!els.length || prefersReducedMotion()) return () => {};
   const fit = () => {
     for (const el of els) {
       if (!el.offsetParent || getComputedStyle(el).display === 'inline') continue; // ligne masquée ou mot en ligne (mobile / desktop)
@@ -47,16 +50,20 @@ function fitNom() {
       if (!box) { el.style.fontSize = ''; continue; } // pas de boîte mesurable : on garde la taille CSS
       el.style.fontSize = '100px';
       el.style.width = 'max-content';
-      const w = el.getBoundingClientRect().width || 1;
+      const w = el.offsetWidth || 1; // offsetWidth : insensible aux transforms (scale du rideau, parallaxe) qui faussaient la mesure
       el.style.width = '';
       const plafond = innerWidth * (isMobile() ? 0.3 : 0.2); // un mot court ne dépasse pas 30 vw en mobile
       el.style.fontSize = `${Math.min(plafond, Math.floor((100 * box * 0.985) / w * 100) / 100)}px`;
     }
   };
   document.fonts.ready.then(fit);
+  // Phase 2 : sans loader (reduced motion, retour de navigation) la mesure partait avec la police de repli, plus large (nom 40 % trop petit) : on re-mesure à chaque police chargée et au load.
+  document.fonts.addEventListener('loadingdone', fit);
+  if (document.readyState !== 'complete') addEventListener('load', fit, { once: true });
   fit();
+  const t1 = setTimeout(fit, 350), t2 = setTimeout(fit, 1400); // filet : police servie du cache après la première mesure
   addEventListener('resize', fit);
-  return () => removeEventListener('resize', fit);
+  return () => { clearTimeout(t1); clearTimeout(t2); removeEventListener('resize', fit); document.fonts.removeEventListener('loadingdone', fit); };
 }
 
 /** Intro du hero : la houle monte et révèle la photo, le nom se pose, mots-univers et CTA en fondu décalé. */
@@ -141,4 +148,19 @@ function planTrace() {
   });
   ouvrir('1');
   return () => cleanups.forEach((c) => c());
+}
+
+/** Signature : le niveau de la Meuse monte de 0,00 m à 2,40 m avec la lecture (même échelle que le loader). Un seul abonnement, jauge persistante. */
+function niveauDeLaMeuse() {
+  const root = document.getElementById('niveau');
+  if (!root) return;
+  const val = root.querySelector<HTMLElement>('[data-niveau-val]');
+  const maj = (p: number) => {
+    const q = Math.max(0, Math.min(1, p || 0));
+    root.style.setProperty('--niveau', q.toFixed(4));
+    if (val) val.textContent = (q * 2.4).toFixed(2).replace('.', ',') + ' m';
+  };
+  onScroll((s) => maj(s.progress));
+  maj(scrollState().progress);
+  addEventListener('astro:page-load', () => maj(scrollState().progress));
 }
