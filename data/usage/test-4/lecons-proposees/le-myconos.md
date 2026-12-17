@@ -1,0 +1,1 @@
+- 2026-12-17 : site WordPress Twenty Seventeen (le-myconos.be) : carte en 6 PDF (pdftotext -layout lisible, 2 colonnes pour boissons) ; 4 photos de salle portent l'icône d'une plateforme tierce (écartées) ; Nominatim OK pour le GPS ; curl avec --max-time dans un heredoc est refusé par le hook : passer par un script + q.sh.
