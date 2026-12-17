@@ -17,7 +17,7 @@ export const plats: Plat[] = carte.flatMap((c) => c.plats.map((p) => ({ ...p, ca
 export const restaurant = {
   nom: 'Le Méchoui',
   cuisine: 'Cuisine marocaine, 100 % halal',
-  description: 'Couscous, tajines et grillades à Namur : cuisine marocaine 100 % halal, Avenue des Combattants 17-18. À table, à emporter ou livré.',
+  description: 'Couscous, tajines et grillades à Namur : cuisine marocaine 100 % halal, Avenue des Combattants 17-18. À emporter ou livré, commande en ligne.',
   adresse: { rue: 'Avenue des Combattants', numero: '17-18', cp: '5000', commune: 'Namur', pays: 'BE' },
   geo: { lat: 50.4684191, lon: 4.8557664 },
   tel: '+32494488389',
