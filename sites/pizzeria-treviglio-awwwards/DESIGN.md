@@ -85,3 +85,31 @@ Mobile 390 : titre à 4,6 rem sur deux lignes, rond de 11 rem décalé en haut �
 18. **Mobile 390 recomposé** : capture lue ; débordement horizontal 0 sur les 5 pages ; rond décalé derrière le titre, boutons empilés, listes en une colonne. Pas de strip `overflow-x` : aucune séquence en filmstrip dans ce concept. [coché]
 
 Mesure du hero (rects `left, top, right, bottom`) : 1440 x 900 h1 33,144,938,633 / disque 1023,144,1407,528 / CTA 736,723,1407,775 ; 1280 x 720 h1 30,104,833,571 / disque 904,104,1250,450 ; 1024 x 768 h1 26,161,665,540 / disque 722,161,998,438 ; 390 x 844 h1 16,293,374,455 / disque 198,141,374,317. Aucun `.display` à moins de 16 px du bord.
+
+### Phase 2 (mouvement et interactions)
+
+19. **Menu mobile accessible** : bouton « Menu » `aria-expanded` + `aria-controls="menu"` (`src/components/Header.astro:17`), couche verde plein écran nappée depuis le bouton, focus piégé dans l'en-tête, Échap ferme et rend le focus (`src/motion/menu.ts:20,39,46`) ; test Playwright 390 : `aria-expanded` true puis false, focus sur « Accueil » à l'ouverture, 8 Tab restent dans l'en-tête, focus rendu à `.menu-btn`. [coché]
+20. **Engine verbatim** (`src/engine/` inchangé), `astro.ts`, `transition:persist` sur `#curtain` (`Base.astro:69`), `transition:animate="none"` sur `<html>` (`Base.astro:37`) ; `#gl` et `#cursor` n'existent pas (ni GL ni follower, décision écrite). [coché]
+21. **Une horloge** : rotation par `gsap.ticker.add(tick)` (`margherita.ts:38`), vitesse de défilement par `onScroll` de l'engine ; grep `addEventListener('scroll'` et `requestAnimationFrame` dans `src/motion`, `src/components`, `src/pages` : 0. [coché]
+22. **Code de page dans `onPage()` avec nettoyage** : `margherita.ts` (IntersectionObserver, pointermove, pointerenter rendus) et `menu.ts` (clavier, clic, matchMedia rendus). [coché]
+23. **Aucune CSS `transform` sur élément GSAP** : grep `transform` dans `site.css` = seulement `text-transform` ; rotation et clip posés par GSAP sur `.hero__ring`, `.hero__disc .disc`, `.margherita`, `.curtain__panel`, `#menu`. [coché]
+24. **Module pilote** `src/motion/margherita.ts` : une variable `spin` (angle de la Margherita) distribuée aux `[data-spin]`, accélérée par le défilement, inclinée par le pointeur (`lean`, ligne 89), `startIdle()` (ligne 35) appelé depuis `initMargherita()` lui-même appelé une fois par `setup.ts`. [coché]
+25. **Loader décidé : non** (Concept Card) ; aucun composant ni `role="status"`. [coché]
+26. **Transition du concept** (`margherita.ts:60`) : sauce, mozzarella, basilic nappent l'écran depuis le clic (0,7 s + 2 × 0,12 s = 0,94 s), puis se retirent en anneaux concentriques vers le centre (0,62 s + 2 × 0,09 s = 0,80 s) : la Margherita vue de dessus ; captures intermédiaires lues (rideau en cours : anneau rouge, blanc, rond vert). [coché]
+27. **Intro** : `.hero__bar` en `data-intro` (`index.astro:24`), la pizza du hero se pose en rond qui grandit en tournant d'un quart (`margherita.ts:94`), l'anneau apparaît à 0,6 s ; titre et CTA jamais cachés (LCP). Capture 1440 lue à 2 s : composition complète. [coché]
+28. **Épinglages** : aucun (sans objet, pas de scène épinglée). [coché]
+29. **Repli statique** : en mouvement réduit, `initMargherita()` sort immédiatement (pas de rotation, pas de nappe, l'engine fond le rideau) ; aucun état caché en CSS hors `.motion` ; test réduit : `lenis` false, `motion` false, 0 élément caché. [coché]
+30. **Copies décoratives** : l'anneau `svg.hero__ring` en `aria-hidden="true"` (Margherita, ingrédients et prix déjà dits dans la page). [coché]
+31. **Easing** : `ease.out` (nappe), `ease.inOut` (rideau), `ease.soft` (anneau), CSS `--ease-nappe` = courbe expo.out ; staggers 90 à 160 ms sur 3 couches seulement (grands objets, assumé), SplitText de l'engine pour les titres. [coché]
+32. **Un traitement par rôle, 3 au total, dans le verbe** : CTA = la couleur inverse se nappe en rond depuis le point d'entrée du pointeur (`.btn::before`, `--x/--y`) ; nav et liens texte = trait qui se dessine (nav) ou s'épaissit (liens) ; lignes d'index = glissement de 1,6 rem + rond de sauce qui se pose. Test : `::before` à `circle(150% at 118px 26px)` au survol. [coché]
+33. **Hover sous `(hover: hover)`**, même état sur `:focus-visible`, `:active` présent (`scale: 0.97`, opacité, glissement) ; transitions CSS conservées à 0,01 ms en réduit, donc états visibles. [coché]
+34. **Liens texte soulignés au repos** : `.textlink`, `.big-tel` (trait à 45 %, plein au survol). [coché]
+36. **Repos** : l'anneau du hero et les Margherita tournent d'un tour en 120 s ; test : `transform` de l'anneau différent à 1,5 s d'écart, idem sur la 404. Mesure `idleMotion` par le shoot en phase 3. [code prêt]
+37. **Curseur natif** toujours visible (pas de follower) ; rien ne dépend du hover au toucher (pointer listeners filtrés par `isTouch()`). [coché]
+38. **Pas de blur animé**, pas de `box-shadow` au scroll, aucun `will-change`. [coché]
+39. **Réduit** : ni Lenis, ni GL, ni scrub, ni loader (test : `html` sans `lenis` ni `motion`, 0 élément caché). [coché]
+40. **GL** : sans objet, décision écrite (Concept Card) ; lignes `// GL` de l'engine sans effet (aucun `.gl-canvas`). [coché]
+44. **Skip link** premier élément du `<body>` ; anneau de focus 3 px `--c-accent` par couche (bianco sur rosso, rosso sur bianco, #ffb59f sur verde). [coché par le code, mesure phase 3]
+47. **Cibles** : en-tête 390 mesuré « Treviglio » 81 × 44, « Réserver » 89 × 44, « Menu » 81 × 44 ; `.btn` 52 px. [coché]
+
+Finitions : `::selection` suit la couche (`--c-fg` sur `--c-bg`) ; favicon SVG Margherita + `favicon-32.png` et `apple-touch-icon.png` (180 px) générés depuis le SVG ; horaires en espaces insécables (« 12 h », « 17 h 30 ») ; pied KYW souligné au survol et au focus.

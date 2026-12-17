@@ -29,12 +29,12 @@ export const restaurant = {
 /** Horaires du site client. Deux services par jour ouvert, lundi fermé. */
 export const horaires = [
   { jour: 'Lundi', ouvert: false, services: [] as string[] },
-  { jour: 'Mardi', ouvert: true, services: ['12 h à 15 h', '17 h 30 à 22 h'] },
-  { jour: 'Mercredi', ouvert: true, services: ['12 h à 15 h', '17 h 30 à 22 h'] },
-  { jour: 'Jeudi', ouvert: true, services: ['12 h à 15 h', '17 h 30 à 22 h'] },
-  { jour: 'Vendredi', ouvert: true, services: ['12 h à 15 h', '17 h 30 à 23 h'] },
-  { jour: 'Samedi', ouvert: true, services: ['12 h à 15 h', '17 h 30 à 23 h'] },
-  { jour: 'Dimanche', ouvert: true, services: ['12 h à 15 h', '17 h 30 à 22 h'] },
+  { jour: 'Mardi', ouvert: true, services: ['12 h à 15 h', '17 h 30 à 22 h'] },
+  { jour: 'Mercredi', ouvert: true, services: ['12 h à 15 h', '17 h 30 à 22 h'] },
+  { jour: 'Jeudi', ouvert: true, services: ['12 h à 15 h', '17 h 30 à 22 h'] },
+  { jour: 'Vendredi', ouvert: true, services: ['12 h à 15 h', '17 h 30 à 23 h'] },
+  { jour: 'Samedi', ouvert: true, services: ['12 h à 15 h', '17 h 30 à 23 h'] },
+  { jour: 'Dimanche', ouvert: true, services: ['12 h à 15 h', '17 h 30 à 22 h'] },
 ];
 
 export type Plat = { nom: string; description: string; prix: number; ingredients: string[]; placeholder?: boolean };
