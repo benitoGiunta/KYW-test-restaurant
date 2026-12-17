@@ -59,3 +59,33 @@
 16. Familles de section : poster, statement/paire, index, données, plein cadre, pied : une fois par page.
 17. Hero en 3 s : nom, cuisine, Meuse, CTA Réserver et Appeler au-dessus de la flottaison (CTA y=545 à 1440×900 ; mesuré).
 18. Mobile 390 : une colonne, assiette pleine largeur, CTA empilés, nav compactée ; strips à scroll-snap non utilisés (aucune séquence).
+
+### Phase 2 : mouvement et interactions (construction-2, 17/12/2026)
+**Langage de mouvement réalisé.** Pilote `src/motion/bord.ts` : la progression de la page (0 à 1) fait tourner le rang de pointillés du marli de chaque assiette `[data-bord]` (hero, cercle « Réserver une table » du pied, 404) ; le pointeur le penche (`idle.x`, avant tout défilement) ; l’horloge de repos le fait couler à vitesse constante (0,9 unité de `pathLength` par seconde, sens alterné d’une assiette à l’autre) ; le survol ou le focus de l’assiette l’accélère (×5) puis il revient au calme. Le liseré bordeaux de chaque assiette se trace (100 → 0, 1,6 s, `ease.out`) : avec l’intro au hero, à l’entrée dans l’écran ailleurs. Transition : iris d’eau sombre ouvert depuis le point de clic (0,8 s), refermé sur le centre de la nouvelle page (0,85 s). Pas de loader, pas de GL (décisions de la phase 1 maintenues).
+**Repos.** L’immobilité « décidée » de la phase 1 est remplacée : le marli du hero coule au repos (objet du concept, pas une forme flottante), en pause hors écran, à zéro en mouvement réduit.
+**Menu mobile : sans objet, décision écrite.** L’en-tête n’a que deux liens et le CTA « Réserver » ; ils tiennent sur une ligne de 320 à 1440 px (mesuré : bord droit de la nav à 304 px pour 320, 359 pour 375, 374 pour 390). Sous 24,3 rem, la marque ne garde que son O (nom porté par `aria-label`). Un bouton « Menu » cacherait trois liens pour rien.
+
+19. Menu mobile : sans objet (décision ci-dessus, mesure `nav.mjs` du scratchpad : nav ≤ largeur moins gouttière à 320, 375, 390).
+20. Engine verbatim (`src/engine/`), `astro.ts`, `transition:persist="curtain"` sur `#curtain` (Base.astro:72), `transition:animate="none"` sur `<html>` (Base.astro:35) ; ni `#gl` ni `#cursor` (pas de GL, pas de suiveur).
+21. Une horloge : `grep "addEventListener('scroll'|requestAnimationFrame"` hors `src/engine/` = 0 ; `gsap.ticker` seul (bord.ts, idle.ts).
+22. Code de page dans `onPage()` (bord.ts) avec nettoyage des écouteurs de survol et remise à zéro des anneaux ; tweens et ScrollTriggers dans le contexte GSAP de l’engine.
+23. Aucune CSS `transform` sur élément GSAP : seuls `stroke-dashoffset` des cercles SVG et les cibles de reveal sont animés ; `rotate: -90deg` est posé sur le `<svg>`, jamais animé ; seul `transform` de site.css : `.plat__fil` (statique).
+24. Module pilote `src/motion/bord.ts` avec `startIdle()` (`src/motion/idle.ts`) et influence du pointeur (`idle.x * 3` sur l’offset).
+25. Loader : aucun (décidé, Concept Card) ; ni composant ni `role="status"`.
+26. Transition du concept ≤ 1 s par sens : 0,8 s + 0,85 s (setup.ts) ; navigation mesurée sans erreur, rideau `hidden` et h1 visible à l’arrivée.
+27. Intro `data-intro` : h1 (split lignes), assiette (clip + liseré tracé à 0,3 s), bloc d’accroche et CTA (`up`, 0,45 s) ; mesure 2,6 s après chargement : 0 bloc caché au-dessus du pli.
+28. Épinglages : aucun (pas de section épinglée ni scrubbée hormis la progression du marli).
+29. Repli statique dessiné : `html:not(.motion)` garde la bordure CSS 1 px du liseré et des pointillés immobiles (mesure réduit : bordure `rgb(142, 27, 45)`, cercle SVG `display: none`, 0 texte caché).
+30. Copies décoratives : aucune copie de texte ; SVG décoratifs en `aria-hidden="true"`.
+31. Une famille d’easing (`ease.out` entrées et tracés, `ease.inOut` iris, transitions CSS en `cubic-bezier(0.33, 1, 0.68, 1)` = power3.out) ; durées du tableau Timing (survol 0,35 à 0,5 s, tracé 1,6 s, iris 0,8 s) ; stagger de l’engine (35 à 80 ms).
+32. Deux traitements dans le verbe « border » : (a) liseré qui se trace ou se double (CTA : second liseré intérieur ; vignettes de l’index : liseré de 3 px tracé ; cercle « Réserver » : remplissage et marli accéléré ; O de la marque rempli) ; (b) soulignement qui s’épaissit (liens texte, nav, téléphone du pied).
+33. Survols sous `@media (hover: hover)`, même état sur `:focus-visible` hors media query (site.css, section « micro-interactions ») ; `:active` sur CTA, liens, nav, cercle.
+34. Liens texte soulignés au repos (`.lien`, `.pied__tel` désormais souligné).
+36. Repos : marli du hero qui coule (offset mesuré 2,37 puis 3,74 en 1,5 s sans action) ; `idleMotion` à confirmer par le shoot de la phase 3.
+37. Curseur natif conservé (aucun suiveur) ; rien ne dépend du survol au toucher (index lisible sans survol, au toucher le marli suit la vitesse de défilement).
+38. Pas de blur animé, pas de `box-shadow` au scroll (seulement au survol des CTA et de la nav), pas de `will-change`.
+39. Réduit : pas de Lenis (scroll.ts), pas de reveal ni de tracé (`initReveals` et `startBord` sortent), pas de loader ; `reduced.hiddenText` mesuré 0.
+40. GL : sans objet, décision écrite (Concept Card) ; lignes `// GL` retirées de l’engine.
+44. Lien d’évitement en premier (Base.astro:71), anneau de focus bordeaux (rose clair sur l’eau et le pied).
+46. Texte réel partout ; aucun canvas.
+47. Cibles : aucune cible < 24 px à 320 et 390 sur les 5 pages (mesure check.mjs) ; « Réserver » de l’en-tête passé à 44 px (`.cta--petit { min-height: 2.75rem }`), CTA du hero 52 px.
