@@ -1,1 +1,2 @@
 - 2026-12-17 · la-cittadella · awwwards (phase 1) : une photo client avec des éléments d'interface incrustés (« -10 % », bouton « Commander ») se recadre avec PIL avant import dans src/assets/photos/ ; copier engine et engine.css d'un site frère (le-royal-awwwards) fait gagner ~10 réponses, mais retirer ses jetons (--c-salle, rideau à deux volets) du Base.astro.
+- 2026-12-17 · la-cittadella · legacy : mix-blend-mode multiply ne fond pas un fond de photo gris-blanc dans un papier crème ; regarder le fond de la photo avant de bâtir un hero sans cadre.

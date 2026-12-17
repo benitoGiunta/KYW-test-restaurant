@@ -1,0 +1,124 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Photo from '../components/Photo.astro';
+import Actions from '../components/Actions.astro';
+import Horaires from '../components/Horaires.astro';
+import carte from '../data/carte.json';
+import { site, zones, euro } from '../data/site';
+import { u } from '../lib/url';
+
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const cat = (id: string) => carte.find((c) => c.id === id)!;
+const pizzas = ['vegetarienne', 'poisson', 'viande'].flatMap((id) => cat(id).plats);
+const dès = (l: { prix: number }[]) => Math.min(...l.map((p) => p.prix));
+const rangs = [
+  { titre: 'Pizzas', ligne: `${pizzas.length} recettes, dont la Namuroise aux moules, et la pizza à composer soi-même.`, prix: dès([...pizzas, ...cat('compose').plats]), des: true },
+  { titre: 'Pâtes', ligne: `${cat('pates').plats.length} recettes.`, prix: dès(cat('pates').plats), des: true },
+  { titre: 'Les classiques maison', ligne: 'Lasagne maison et cannelloni gratiné.', prix: dès(cat('maison').plats), des: false },
+  { titre: 'Salades', ligne: `${cat('salades').plats.length} salades.`, prix: dès(cat('salades').plats), des: true },
+  { titre: 'Desserts', ligne: `${cat('desserts').plats.length} desserts, dont le tiramisu spéculoos.`, prix: dès(cat('desserts').plats), des: false },
+];
+const credits = 'Photographies : pizza, La Cittadella Pizzeria (site d’origine) ; pâte, <a href="https://commons.wikimedia.org/wiki/File:Baker_woman%27s_hands_kneading_bread_dough.jpg" rel="noopener">Shixart1985</a> (CC BY 2.0, Wikimedia Commons), photo d’illustration.';
+---
+<Base title="La Cittadella Pizzeria, pizzas à Namur, à emporter ou livrées" description="Pizzas, pâtes et lasagne maison à emporter ou livrées à Namur, avenue des Combattants. Carte, horaires, livraison et réservation.">
+  <Nav />
+  <main id="contenu">
+    <section class="hero" aria-label="Accueil">
+      <div class="container">
+        <h1>Toute la saveur des pizzas à Namur</h1>
+        {/* Hallmark, reworded "Service de plats à emporter et service de livraison" to "Pizzas, pâtes et lasagne maison, à emporter ou livrées à Namur." · 19 */}
+        <div class="hero__row">
+          <p class="lead">Pizzas, pâtes et lasagne maison, à emporter ou livrées à Namur.</p>
+          <Actions />
+        </div>
+        <div class="hero__media" data-slot="hero" data-alt="Pizza à la viande et au poivron vert dans une assiette blanche">
+          <img src={`${BASE}photos/pizza-hero-1600.webp`} srcset={`${BASE}photos/pizza-hero-800.webp 800w, ${BASE}photos/pizza-hero-1600.webp 1600w`} sizes="(max-width: 1440px) 100vw, 1312px" width="1600" height="700" alt="Pizza à la viande et au poivron vert dans une assiette blanche" fetchpriority="high" style="object-position:50% 55%" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule" id="carte" aria-labelledby="t-carte">
+      <div class="container">
+        <div class="head">
+          <h2 id="t-carte">La carte</h2>
+          <p class="lead">Des prix affichés, de 5 € le dessert à 12 € la lasagne.</p>
+        </div>
+        <ul class="rows">
+          {rangs.map((r) => (
+            <li>
+              <h3>{r.titre}</h3>
+              <p class="rows__line">{r.ligne}</p>
+              <p class="rows__price">{r.des && <small>dès</small>}{euro(r.prix)}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="after"><a class="link" href={u('la-carte/')}>Toute la carte, plat par plat</a></p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="t-histoire">
+      <div class="container split">
+        <figure class="photo">
+          <Photo nom="mains-pate" largeurs={[800, 1400]} w={1400} h={935} alt="Mains pétrissant une pâte sur une table farinée" emplacement="histoire" sizes="(max-width: 60rem) 100vw, 46vw" placeholder credit="Shixart1985, CC BY 2.0, Wikimedia Commons" />
+          <figcaption>Photo d’illustration : à remplacer par une photo de la cuisine de La Cittadella.</figcaption>
+        </figure>
+        <div class="split__text">
+          <h2 id="t-histoire">Des pizzas italiennes, à Namur</h2>
+          <p class="quote">« Après 10 ans de carrière en Italie en tant que pizzaïolo passionné, j’ai enfin réalisé mon rêve : vous ramener de véritables pizzas italiennes. »</p>
+          <p>Un goût unique grâce à un savoir-faire unique et des produits frais d’origine italienne.</p>
+          <small>Texte du site d’origine, le pizzaïolo n’y est pas nommé.</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="t-livraison">
+      <div class="container">
+        <div class="head">
+          <h2 id="t-livraison">Livraison à Namur</h2>
+          <p class="lead">À emporter à l’adresse, ou livré à votre porte dans nos zones.</p>
+        </div>
+        <table class="table">
+          <caption class="visually-hidden">Zones de livraison</caption>
+          <thead><tr><th scope="col">Zone</th><th scope="col">Commande minimum</th><th scope="col">Frais de livraison</th></tr></thead>
+          <tbody>
+            {zones.map((z) => <tr><th scope="row">{z.zone}</th><td class="big num">{euro(z.minimum)}</td><td class="big num">{z.frais === 0 ? 'Gratuits' : euro(z.frais)}</td></tr>)}
+          </tbody>
+        </table>
+        <p class="after"><a class="link" href={u('livraison/')}>Livraison et à emporter</a></p>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="t-offre">
+      <div class="container band__grid">
+        <div class="split__text">
+          <h2 id="t-offre">10 % de réduction</h2>
+          <p class="lead">Avec le code promo, sur votre commande en ligne.</p>
+          <a class="btn btn--solid" href={u('offres-speciales/')}>Les offres spéciales</a>
+        </div>
+        <div class="ticket">
+          <small>Code promo</small>
+          <p class="ticket__code">{site.code}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="t-horaires">
+      <div class="container where">
+        <div class="where__text">
+          <h2 id="t-horaires">Horaires et adresse</h2>
+          <address>
+            <span>{site.nom}</span>
+            <span>{site.adresse.rue}</span>
+            <span>{site.adresse.cp} {site.adresse.ville}</span>
+            <a class="link" href={site.telHref}>{site.tel}</a>
+          </address>
+          <Actions />
+        </div>
+        <Horaires />
+      </div>
+    </section>
+  </main>
+  <Footer credits={credits} />
+</Base>
