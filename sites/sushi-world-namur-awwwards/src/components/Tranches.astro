@@ -2,11 +2,12 @@
 // Signature : une photo coupée en huit tranches verticales (un roll fait 8 pièces). En phase 2 les tranches s'écartent.
 import { getImage } from 'astro:assets';
 import { photos, type CleePhoto } from '../lib/photos';
-interface Props { cle: CleePhoto; n?: number; largeur?: number; classe?: string; ratio?: string; focus?: string }
-const { cle, n = 8, largeur = 1000, classe = '', ratio = '4 / 5', focus = '50%' } = Astro.props;
+interface Props { cle: CleePhoto; n?: number; largeur?: number; classe?: string; ratio?: string; focus?: string; precharge?: boolean }
+const { cle, n = 8, largeur = 1000, classe = '', ratio = '4 / 5', focus = '50%', precharge = false } = Astro.props;
 const p = photos[cle];
 const img = await getImage({ src: p.src, width: Math.min(largeur, p.src.width), format: 'webp' });
 ---
+{precharge && <link rel="preload" as="image" href={img.src} fetchpriority="high" />}
 <div class={`tranches ${classe}`} role="img" aria-label={p.alt} style={`--n:${n};--ratio:${ratio};--fy:${focus};--img:url(${img.src})`} data-tranches>
   {Array.from({ length: n }, (_, i) => <span class="tranche" style={`--i:${i}`} aria-hidden="true"></span>)}
 </div>

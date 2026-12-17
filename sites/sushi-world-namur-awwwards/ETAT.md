@@ -1,4 +1,4 @@
-# ETAT.md : Sushi World Namur, awwwards, phase 2 (construction-2) terminée
+# ETAT.md : Sushi World Namur, awwwards, phase 3 (QA) terminée
 
 ## Fait (phase 1)
 - Scaffold, pages `/`, `/carte/`, `/histoire/`, `/reservation/`, 404, DESIGN.md, favicon, OG. Voir DESIGN.md.
@@ -21,3 +21,7 @@
 ## Pièges
 - Repos : une respiration de toutes les coupes à la fois dépasse le seuil « settled » (0,85 % bureau, 1,71 % à 390) ; une coupe à la fois suffit.
 - `.hors` en grille : `minmax(0, 1fr)` (sinon 333 px à 320).
+
+## Phase 3
+- Corrigé : contraste (jetons rose-ink/muted), LCP mobile 2024 ms (préchargement hero 760), cibles `.lien`. Build passe, audit 0 FAIL. RAPPORT.md écrit.
+- Reste : critique jury non lancé, 404 et carte non re-shootées, logo mobile 176x15.
