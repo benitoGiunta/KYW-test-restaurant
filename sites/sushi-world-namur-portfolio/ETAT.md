@@ -1,4 +1,4 @@
-# ETAT : sushi-world-namur-portfolio (phase 2 sur 3, construction-2)
+# ETAT : sushi-world-namur-portfolio (phase 3 sur 3, QA terminée)
 
 ## Fait (phase 2)
 - Titre par défaut corrigé (restait « Bistronomie à quatre mains » du gabarit) : « Sushi, rolls et livraison à Namur ».
@@ -20,3 +20,6 @@
 ## Pièges
 - `data-compte` : regex dans une expression d'attribut Astro fait échouer le build (« Syntax error p ») : calculer en frontmatter.
 - `.lignes li[hidden]` : `display:flex` écrase l'attribut hidden, règle explicite ajoutée.
+
+## Phase 3 (QA)
+- Corrections : contraste pied, contentinfo dupliqué, aria-label SplitText, note pied KYW. Détail dans RAPPORT.md. Build OK, axe propre. Reste : voir RAPPORT.md « Non traité ».
