@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { u } from '../lib/url';
+import { site, menus, carte, carteNote, eur } from '../data/site';
+---
+<Base title="La carte et les menus" description="La carte de L’Eau Vive à Profondeville : lunch à 100 €, menus en quatre et six services, entrées, plats, fromages et desserts de saison.">
+  <section class="entete wrap" aria-labelledby="titre-carte">
+    <h1 id="titre-carte" class="entete__titre display">La <em>carte</em></h1>
+    <p class="entete__chapeau">{carteNote}</p>
+  </section>
+
+  <section class="menus menus--carte" aria-labelledby="titre-menus-carte">
+    <div class="wrap">
+      <h2 id="titre-menus-carte" class="t-m display">Les menus</h2>
+      <ol class="index">
+        {menus.map((m) => (
+          <li class="index__ligne">
+            <span class="index__nom">{m.nom}</span>
+            <span class="index__detail">{m.detail}</span>
+            <span class="index__prix">{eur(m.prix)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="papier" aria-label="La carte, par service">
+    <div class="wrap papier__grille">
+      <aside class="papier__cote" aria-hidden="true">
+        <div class="rond"><Photo cle="platVueDessus" decorative sizes="(min-width: 48rem) 30vw, 60vw" widths={[480, 800]} /></div>
+      </aside>
+      <div class="papier__liste">
+        {carte.map((cat) => (
+          <section class="cat" aria-labelledby={`cat-${cat.id}`}>
+            <h2 id={`cat-${cat.id}`} class="cat__titre display">{cat.titre}</h2>
+            <ul class="index index--carte">
+              {cat.plats.map((p) => (
+                <li class="index__ligne">
+                  <span class="index__nom">{p.nom}</span>
+                  {p.description && <span class="index__detail">{p.description}</span>}
+                  <span class="index__prix">{eur(p.prix)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <p class="papier__note">Prix en euros, tels que publiés par la maison.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="final wrap" aria-labelledby="titre-final-carte">
+    <h2 id="titre-final-carte" class="final__titre display">À table, <em>quand vous voulez</em></h2>
+    <p class="final__actions">
+      <a class="btn" href={u('/reservation/')}>Réserver une table</a>
+      <a class="btn btn--ligne" href={site.telephoneHref}>{site.telephoneLisible}</a>
+    </p>
+  </section>
+</Base>
