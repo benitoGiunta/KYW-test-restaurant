@@ -27,7 +27,7 @@ export function setupMotion() {
   });
 
   onPage(({ intro }) => {
-    const cleanups = [heroIntro(intro), rideaux(), compteurs(), citation(), onglets()];
+    const cleanups = [heroIntro(intro), rideaux(), compteurs(), citation(), onglets(), signature()];
     return () => cleanups.forEach((c) => c());
   });
 }
@@ -148,4 +148,25 @@ function onglets() {
   lance();
   if (!st.isActive) tween?.pause();
   return () => { tween?.kill(); st.kill(); handlers.forEach(([t, ev, fn]) => t.removeEventListener(ev, fn)); };
+}
+
+/** Signature : un filet orange sous l'en-tête suit l'avancement de la lecture (--progres, écrit au scroll) et le monogramme
+ *  se remplit d'orange quand le hero est passé. Une horloge (ScrollTrigger). Reduced motion : pas de filet (CSS), le
+ *  monogramme change d'état sans transition. */
+function signature() {
+  const header = document.querySelector<HTMLElement>('.header');
+  if (!header) return () => {};
+  const hero = document.querySelector<HTMLElement>('[data-hero], .hero-page');
+  const cree = [
+    ScrollTrigger.create({
+      trigger: document.documentElement, start: 'top top', end: 'max',
+      onUpdate: (st) => header.style.setProperty('--progres', st.progress.toFixed(3)),
+    }),
+  ];
+  if (hero) cree.push(ScrollTrigger.create({
+    trigger: hero, start: 'bottom 80px',
+    onEnter: () => header.classList.add('is-rempli'),
+    onLeaveBack: () => header.classList.remove('is-rempli'),
+  }));
+  return () => { cree.forEach((st) => st.kill()); header.style.removeProperty('--progres'); header.classList.remove('is-rempli'); };
 }
