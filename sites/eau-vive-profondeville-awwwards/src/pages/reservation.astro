@@ -2,11 +2,13 @@
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import { site, horaires, services, pratique } from '../data/site';
-const groupes: { jours: string[]; texte: string }[] = [];
+const groupes: { jours: string[]; texte: string; lignes: string[] }[] = [];
 for (const h of horaires) {
-  const texte = h.midi || h.soir ? [h.midi && services.midi.lisible, h.soir && services.soir.lisible].filter(Boolean).join(' · ') : 'Fermé';
+  const lignes = h.midi || h.soir ? [h.midi && `Midi, ${services.midi.lisible}`, h.soir && `Soir, ${services.soir.lisible}`].filter(Boolean) as string[] : ['Fermé'];
+  const texte = lignes.join('|');
+  const abr = h.jour.slice(0, 3).toLowerCase() + '.';
   const g = groupes.find((x) => x.texte === texte);
-  if (g) g.jours.push(h.jour); else groupes.push({ jours: [h.jour], texte });
+  if (g) g.jours.push(abr); else groupes.push({ jours: [abr], texte, lignes });
 }
 ---
 <Base title="Réserver une table" description="Réserver une table à L’Eau Vive, Route de Floreffe 37 à Profondeville : téléphone, e-mail, horaires, accès en train et plan.">
@@ -35,7 +37,7 @@ for (const h of horaires) {
         {groupes.map((g) => (
           <div class="horaires__ligne">
             <dt>{g.jours.join(', ')}</dt>
-            <dd>{g.texte}</dd>
+            <dd>{g.lignes.map((l) => <span class="horaires__srv">{l}</span>)}</dd>
           </div>
         ))}
       </dl>

@@ -54,7 +54,7 @@ export const photos = {
   assietteVerte: { src: assietteVerte, alt: 'Une assiette creuse blanche à garniture verte, vue du dessus, sur un fond noir ridé comme de l’eau.' },
   courgetteFleur: { src: courgetteFleur, alt: 'Un plat sur assiette blanche : fleur de courgette et sauce verte.' },
   platVueDessus: { src: platVueDessus, alt: 'Un plat de cinq pièces aux herbes, vu du dessus, sur un fond noir ridé comme de l’eau.' },
-  dessertFleurs: { src: dessertFleurs, alt: 'Un dessert aux pétales de fleurs, crème versée à la table.' },
+  dessertFleurs: { src: dessertFleurs, alt: 'Un dessert aux pétales de fleurs, crème versée.' },
   dessertChocolat: { src: dessertChocolat, alt: 'Un dessert au chocolat et fruits rouges sur une assiette blanche.' },
   viande: { src: viande, alt: 'Une pièce de viande en assiette sur fond blanc, vue du dessus.' },
   dessertFraises: { src: dessertFraises, alt: 'Un dessert aux fraises et tuile croustillante.' },

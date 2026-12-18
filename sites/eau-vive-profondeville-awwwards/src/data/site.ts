@@ -67,7 +67,7 @@ export const carte: Categorie[] = [
     { nom: 'Filet de turbot', description: 'Ceviche de coquillages, yuzu, sarrasin soufflé', prix: 85 },
     { nom: 'Langoustine grillée au feu de bois', description: 'Gingembre, citron, pignons de pin', prix: 85 },
     // Le PDF du client mélange les colonnes pour ce bloc : lecture à confirmer (RAPPORT.md).
-    { nom: 'Filet pur Black Angus', description: 'Tartare, pomme soufflée, caviar Osciètre impérial ; ou grillé, frites, béarnaise ; ou la joue confite', prix: 90 },
+    { nom: 'Filet pur Black Angus', description: 'Tartare, pomme soufflée, caviar Osciètre impérial', prix: 90 },
     { nom: 'Filet de lièvre', description: 'Céleris, coing, lièvre à la royale', prix: 90 },
     { nom: 'Selle de chevreuil', description: 'Potimarron grillé, sauce poivrade, sparassis, airelles', prix: 90 },
   ] },
