@@ -1,4 +1,4 @@
-# ETAT : grains-de-folie-awwwards, construction-2 (phase 2 sur 3)
+# ETAT : grains-de-folie-awwwards, construction-3 (phase 3 sur 3, QA faite)
 
 ## Fait (phase 1)
 - Concept « Le minutage », système, 5 pages, polices, photos, favicon, OG : voir DESIGN.md.
@@ -19,3 +19,7 @@
 ## Décisions
 - Phase 1 : traiteur sans restaurant ni carte (`/carte/` = formules, `/reservation/` = devis), aucun prix ni horaire inventé ; adresse Namur et téléphone de la fiche (Ciney et +32 490 11 25 52 du site actuel non retenus, à noter dans RAPPORT.md) ; portraits à confirmer ; pas de loader, pas de GL ; en-tête `mix-blend-mode: difference`.
 - Phase 2 : la navigation reste visible au bureau ; sous 640 px elle passe dans le carnet (« Menu »). L'aiguille est un objet du concept (l'heure d'une soirée type, illustrative), pas une décoration ; elle s'arrête hors écran et en mouvement réduit. Aucun compteur animé sur 5 / 11 / 3 (chiffres trop petits pour un compteur, risque de capture à 0). Le `aria-label` de la marque a été retiré (nom visible = nom accessible).
+
+## Phase 3
+- Contraste `.aiguille__h` corrigé, rebuild OK, captures ciblées accueil et 404 vérifiées. RAPPORT.md écrit.
+- Reste : critique jury indépendant, cibles < 24 px du pied, horloge (faux positif axe), placeholders.

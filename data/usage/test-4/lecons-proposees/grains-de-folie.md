@@ -8,3 +8,4 @@
 - 2026-12-18 · legacy phase 2 · Des `style="grid-column:…"` inline hérités de la phase 1 battent les media queries et créent des colonnes implicites au téléphone (débordement de 97 px sur /salles/) : grep `style="[^"]*grid` en fin de phase 1.
 - 2026-12-18 · legacy phase 2 · Pas d'outil Agent en session d'agent : la revue du hero par sous-agent frais est impossible, elle est notée `self` au stamp.
 - 2026-12-18 · Le pied de page sombre d'un gabarit hérite de `.muted` (couleur d'encre) : toujours redéfinir `.footer .muted` ; un `aria-label` sur un lien dont le texte visible diffère déclenche `label-content-name-mismatch` (préférer un `sr-only`).
+- 2026-12-18 : axe signale un faux positif de contraste sur un en-tête en mix-blend-mode: difference ; ne pas le traiter comme un défaut, le justifier.
