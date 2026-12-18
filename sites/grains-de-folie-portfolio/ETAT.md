@@ -1,4 +1,4 @@
-# ETAT, grains-de-folie portfolio, phase 1 sur 3 (construction)
+# ETAT, grains-de-folie portfolio, phase 2 sur 3 faite (motion, états, mobile) ; phase 1 ci-dessous
 
 ## Fait
 - Gabarit choisi : collage (voir DESIGN.md, matrice). Copié sans `dist/`, `node_modules/`, photos, notes du gabarit ; package renommé `grains-de-folie-portfolio`.
@@ -7,11 +7,20 @@
 - `vert` renommé `orange` (#ff7a1a) dans CSS, types et composants.
 - Build : `node scripts/build-site.mjs sites/grains-de-folie-portfolio` passe (7 pages), `dist/grains-de-folie/portfolio/` produit. `noindex, nofollow` et mention « Maquette KYW » présents dans la page d'accueil.
 
-## Reste (phases 2 et 3)
-- QA navigateur : captures desktop/mobile/reduced motion, clic réel sur chaque lien d'en-tête, bas de page en 1440, débordements à 320/360/390 px.
-- Animations : le gabarit garde le loader, les cases qui se collent, ScrollTrigger et la case de section ; l'idle `data-derive` (tasse) n'a plus d'objet : dessiner un objet SVG (coupe de champagne ou verrine) ou supprimer `.tasse` et le code `setup.ts`. Le CSS de `.tasse` reste.
-- Vérifier : contrastes (orange + encre, bleu, rose), `.agenda` réutilisé pour les concepts (jour « 01 / hiver »), `.galerie` de la page maison (6 figures), `select` du formulaire de devis (style), `Footer` (colonne zone).
-- `pnpm index`, commit de `dist/`, RAPPORT.md (placeholders, shoot, audit).
+## Phase 2 (faite, 18/12/2026)
+- Signature de repos : composant `Coupe.astro` (SVG, 6 grains) dans la section « debout » ; `coupe()` de `src/motion/setup.ts` remplace `derive()` (tasse supprimée du CSS) : balancement, grains qui montent en boucle, bascule de -14 à +14 degrés au défilement. Bureau seulement (masquée sous 48 rem, immobile en reduced motion ; elle reste visible, statique).
+- Logo-étiquette : case de section posée d'office sur les pages dédiées (`.page-hero`) ; `data-activite` ajouté sur maison (« La maison ») et devis (« Un devis ») ; plafond de la case 6,5 rem, lien Devis du bandeau masqué sous 30 rem (le CTA reste au hero et dans le menu).
+- Interactions : cases du hero qui se décollent au survol (propriétés `rotate`/`translate`, sans conflit avec GSAP), état `:active` des boutons, parallaxe douce des photos hero et salles (photo agrandie, `scale`), focus visible sur fonds sombres (pied de page).
+- États du formulaire de devis : champs `:focus-visible`, `:user-invalid` (rose), select personnalisé, bouton désactivé après envoi, message de démonstration focalisé (`role=status`, animation « colle »).
+- Mobile : hero tient dans l'écran (bas du dernier bouton à 774 px sur 800), aucun débordement horizontal (320, 360, 390 sur 7 pages), cibles tactiles >= 24 px, menu plein écran (Échap, focus rendu).
+- Finitions : `.damier__photo` en colonne flex (le bloc « Où nous trouver » de /devis/ débordait sous le pied de page), `abbr` du chiffre d'agenda sans soulignement pointillé, jour d'agenda sur fond écru (lignes de cahier).
+- Contrôles passés : build OK (7 pages, `q.sh`), 0 erreur console, clic réel sur chaque lien d'en-tête (7 pages, bureau), case de section correcte sur chaque page, reduced motion sans texte caché (`motion` absent), idle de la coupe détecté (diff de pixels), aucun contenu sous le pied de page (5 pages), pas de recouvrement coupe/titre de 768 à 1440. Captures ciblées dans `.shots/gdf-p2/` (pas de shoot complet).
+
+## Reste (phase 3)
+- Shoot complet par l'agent « captures », puis revue : contrastes (orange + encre, bleu, rose), `.galerie` de la page maison, colonne « zone » du Footer, sloplint, audit axe.
+- À mesurer : LCP (hero, parallaxe `scale` 1,16 posée dès le rendu), CLS du loader.
+- `pnpm index` fait ; RAPPORT.md (placeholders, shoot, audit) reste à écrire ; `gabarits/UTILISATION.md` par la session mère.
+- Piège : le loader dure ~2 s sur chaque page ; tout test Playwright attend `html.is-loaded` (state: 'attached').
 
 ## Décisions et hypothèses
 - Traiteur sans carte : prix `null`, « sur devis » ; pas de réservation : page « Un devis », formulaire de démonstration (`data-demo="devis"`, aucun envoi).

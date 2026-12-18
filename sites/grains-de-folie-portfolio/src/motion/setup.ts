@@ -1,5 +1,5 @@
 // Motion « Collage » : tout se colle. Loader (cases qui se collent), rideau latéral, intro du hero, logo-étiquette qui
-// absorbe le nom de la section courante (ScrollTrigger onToggle), dérive idle de la tasse, menu mobile, formulaires de démo.
+// absorbe le nom de la section courante (ScrollTrigger onToggle), coupe de repos (grains qui montent), menu mobile, formulaires de démo.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, prefersReducedMotion, isMobile } from '../engine';
@@ -30,7 +30,7 @@ export function setupMotion() {
   });
 
   onPage(({ intro }) => {
-    const cleanups = [heroIntro(intro), logoSection(), derive(), menuMobile(), formulaires()];
+    const cleanups = [heroIntro(intro), logoSection(), coupe(), menuMobile(), formulaires()];
     return () => cleanups.forEach((c) => c());
   });
 }
@@ -80,16 +80,31 @@ function logoSection() {
   sections.forEach((s, i) => ((s as any)._st = triggers[i]));
   // État initial : la première section active, s'il y en a une (page d'activité ouverte à mi-hauteur).
   const active = sections.find((s, i) => triggers[i].isActive);
-  if (active) poser(active.dataset.activite || '', active.dataset.couleur || 'postit');
+  // Page dédiée : le `page-hero` est la section courante dès l'ouverture (la ligne à 45 % n'est pas encore mesurée).
+  const hero = sections.find((s) => s.classList.contains('page-hero'));
+  const depart = active || hero;
+  if (depart) poser(depart.dataset.activite || '', depart.dataset.couleur || 'postit');
   return () => { triggers.forEach((t) => t.kill()); poser('', 'postit'); };
 }
 
-/** Idle : la tasse du brunch dérive de 4 px (motion seulement, un seul idle sur le site). */
-function derive() {
-  const tasse = document.querySelector<HTMLElement>('[data-derive]');
-  if (!tasse || prefersReducedMotion() || isMobile()) return () => {};
-  const tw = gsap.to(tasse, { y: -4, rotate: 2, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  return () => { tw.kill(); gsap.set(tasse, { clearProps: 'all' }); };
+/** Signature de repos : la coupe se balance, ses grains montent en boucle ; en défilant, elle bascule d'un coin à l'autre. */
+function coupe() {
+  const svg = document.querySelector<SVGElement>('[data-coupe]');
+  if (!svg || prefersReducedMotion() || isMobile()) return () => {};
+  const corps = svg.querySelector('[data-coupe-corps]')!;
+  const grains = [...svg.querySelectorAll<SVGElement>('[data-coupe-grain]')];
+  const tweens: gsap.core.Animation[] = [];
+  tweens.push(gsap.to(corps, { rotate: 2.5, svgOrigin: '80 180', duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+  grains.forEach((g, i) => {
+    const cy = parseFloat(g.getAttribute('cy') || '80');
+    gsap.set(g, { opacity: 0.0 });
+    tweens.push(gsap.fromTo(g, { y: 0, opacity: 1, scale: 1 }, { y: -(cy - 52), opacity: 0, scale: 0.6, duration: 1.8 + (i % 3) * 0.4, ease: 'power1.in', repeat: -1, delay: i * 0.35, repeatDelay: 0.2 }));
+  });
+  const st = ScrollTrigger.create({
+    trigger: svg.parentElement, start: 'top bottom', end: 'bottom top',
+    onUpdate: (self) => gsap.to(svg, { rotate: -14 + self.progress * 28, duration: 0.5, ease: ease.out, overwrite: 'auto' }),
+  });
+  return () => { tweens.forEach((t) => t.kill()); st.kill(); gsap.set([svg, corps, grains], { clearProps: 'all' }); };
 }
 
 /** Menu mobile : overlay plein écran, focus piégé, fermeture par Escape. */
@@ -123,7 +138,13 @@ function formulaires() {
     const h = (e: SubmitEvent) => {
       e.preventDefault();
       if (form.dataset.demo === 'reservation') window.open(form.action, '_blank', 'noopener');
-      else form.dataset.envoye = '';
+      else {
+        form.dataset.envoye = '';
+        const ok = form.querySelector<HTMLElement>('.form__ok');
+        const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
+        if (btn) { btn.disabled = true; btn.textContent = 'Envoyé (démonstration)'; }
+        if (ok) { ok.tabIndex = -1; ok.focus({ preventScroll: true }); ok.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }
+      }
     };
     form.addEventListener('submit', h);
     return () => form.removeEventListener('submit', h);

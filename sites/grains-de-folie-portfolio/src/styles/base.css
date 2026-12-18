@@ -149,7 +149,8 @@ html[data-menu-open] { overflow: hidden; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 4); align-items: center; }
 .cadre { border: var(--filet) solid var(--c-fg); background: var(--c-bg); }
 .cadre img { display: block; width: 100%; height: auto; }
-.tasse { position: absolute; right: max(1rem, calc((100% - 84rem) / 2 - 6rem)); bottom: 2rem; width: 11rem; height: auto; z-index: 2; pointer-events: none; }
+.coupe { position: absolute; right: max(1.5rem, calc((100% - 84rem) / 2 - 2rem)); top: calc(var(--u) * 5); width: 8.5rem; height: auto; z-index: 2; pointer-events: none; transform-origin: 50% 90%; overflow: visible; }
+.coupe__grain { transform-box: fill-box; transform-origin: center; }
 
 /* Cartouche sur photo (privatiser) */
 .surphoto { position: relative; min-height: 32rem; display: grid; align-items: center; border-block: var(--filet) solid var(--c-fg); overflow: clip; }
@@ -232,7 +233,6 @@ html[data-menu-open] { overflow: hidden; }
 
 /* Reduced motion et sans JS : tout est statique et visible. */
 html:not(.motion) .sticker, html:not(.motion) .avis, html:not(.motion) .postit { transform: none; }
-html:not(.motion) .tasse { display: none; }
 
 /* 404 */
 .quatre { font-size: var(--t-mega); }
@@ -254,7 +254,7 @@ html:not(.motion) .tasse { display: none; }
   .nav { height: 2rem; flex: 0 0 auto; }
   .nav a, .nav button { padding: 0 0.55em; font-size: 0.75rem; }
   .logo { flex: 0 1 auto; min-width: 0; }
-  .logo__section { max-width: 4.5rem; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: calc(2rem - 2 * var(--filet)); font-size: 0.9rem; }
+  .logo__section { max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: calc(2rem - 2 * var(--filet)); font-size: 0.9rem; }
   .footer .logo { font-size: clamp(1.5rem, 8vw, 2.25rem); }
   .footer .logo__section { max-width: none; overflow: visible; text-overflow: clip; display: inline-flex; line-height: 1; font-size: inherit; }
   .nav a { display: none; }
@@ -272,7 +272,7 @@ html:not(.motion) .tasse { display: none; }
   .infos > * { border-left: 0; }
   .infos > :nth-child(n + 2) { border-top: var(--filet) solid var(--c-fg); }
   .galerie { grid-template-columns: 1fr; }
-  .tasse, .sticker--pose { display: none; }
+  .coupe, .sticker--pose { display: none; }
   .form__deux { grid-template-columns: 1fr; }
   .surphoto { min-height: 0; }
   .cartouche { margin-block: calc(var(--u) * 3); }
@@ -280,3 +280,52 @@ html:not(.motion) .tasse { display: none; }
   .avis { transform: none; }
   .sticker { transform: none; }
 }
+
+/* Phase 2 : états, finitions, repos. */
+/* Photo en parallaxe : agrandie pour ne jamais découvrir un bord. */
+.hero__photo img, .surphoto__photo img { scale: 1.16; }
+
+/* Cases du hero : au survol, une case se décolle par un coin (propriétés individuelles, GSAP garde `transform`). */
+.hero__case { transition: translate 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s; }
+@media (hover: hover) {
+  .hero__case:hover { rotate: -2.5deg; translate: 0 -0.05em; box-shadow: 6px 8px 0 0 var(--c-fg); }
+  .hero__case:nth-child(2):hover { rotate: 2deg; }
+  .btn:active, .nav a:active { translate: 1px 2px; }
+}
+.btn:active { scale: 0.97; }
+
+/* Focus : visible sur les fonds sombres aussi. */
+.footer :focus-visible, .overlay__liens a:focus-visible { outline-color: var(--c-postit); }
+.overlay :focus-visible { outline-color: var(--c-fg); }
+.footer a:focus-visible { outline-offset: 2px; }
+.kyw-footer :focus-visible { outline: 3px solid var(--c-fg); outline-offset: 2px; }
+
+/* Formulaire : champ actif, invalide, liste déroulante. */
+.form input, .form textarea, .form select { transition: box-shadow 0.2s, background-color 0.2s; border-radius: 0; }
+.form input:focus-visible, .form textarea:focus-visible, .form select:focus-visible { outline: 3px solid var(--c-fg); outline-offset: 2px; box-shadow: 5px 5px 0 0 var(--c-postit); }
+.form :user-invalid { background: #fde1ee; box-shadow: 4px 4px 0 0 var(--c-rose); }
+.form select { appearance: none; padding-right: 2.4em; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230b0b0b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 0.9em center; }
+.form textarea { resize: vertical; min-height: 7rem; }
+.form button[disabled] { opacity: 0.55; cursor: default; }
+.form__ok { font-weight: 700; }
+.form__ok:focus { outline: 3px solid var(--c-fg); outline-offset: 3px; }
+.motion .form[data-envoye] .form__ok { animation: colle 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes colle { from { opacity: 0; transform: scale(1.08) rotate(-2deg); } to { opacity: 1; transform: none; } }
+
+/* Sans JS ou reduced motion : la coupe reste posée, ses grains visibles. */
+@media (max-width: 47.9375rem) { .hero__photo img, .surphoto__photo img { scale: 1.08; } }
+
+/* Case photo + contenu dessous (devis) : colonne flex, l'image prend le reste (sinon le texte déborde sous la section). */
+.damier__photo { display: flex; flex-direction: column; }
+.damier__photo > img { flex: 1 1 18rem; min-height: 0; height: auto; }
+.damier__photo > div { flex: 0 0 auto; border-top: var(--filet) solid var(--c-fg); }
+.coupe { width: 9.5rem; }
+
+/* Mobile : la case de section a besoin de place (le devis reste dans le menu et dans le hero). */
+@media (max-width: 30rem) {
+  .nav a.nav__reserver { display: none; }
+  .hero { padding-block: calc(var(--u) * 3); }
+  .hero__ligne { gap: calc(var(--u) * 0.75); }
+}
+.agenda__jour { background: var(--c-bg); justify-self: start; padding-right: 0.3em; }
+.agenda__jour abbr { text-decoration: none; }
