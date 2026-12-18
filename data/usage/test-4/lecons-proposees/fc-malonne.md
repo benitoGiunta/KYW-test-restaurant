@@ -1,0 +1,1 @@
+- 2026-12-18 : club sportif ASBL (footclubs.be) sans restauration documentée : établir l'activité en 6 requêtes (site, infrastructures sur le domaine fcmalonne.be, WebSearch buvette) puis rendre un dossier à noms nuls plutôt que de forcer un site ; le domaine footclubs.be/<club> renvoie 404 sur des pages existantes sur le domaine propre du club.
