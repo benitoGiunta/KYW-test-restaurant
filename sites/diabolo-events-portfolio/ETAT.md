@@ -1,4 +1,4 @@
-# ETAT diabolo-events-portfolio, phase 2 sur 3 faite (construction-2)
+# ETAT diabolo-events-portfolio, phases 1 à 3 faites (construction-3, QA terminée)
 
 ## Fait
 - Gabarit affiche copié, contenu entièrement remplacé (`src/data/site.ts`) depuis donnees.json / dossier.md.
@@ -30,3 +30,7 @@
 - Formulaire d'inscription = démonstration sans backend, ouvre lapiste-bistro.be/#inscription.
 - Route `/reservation/` conservée pour l'inscription (libellé « La grille de départ »).
 - Placeholders : formats entreprises, plan schématique.
+
+## Phase 3 (construction-3, QA) : faite
+- axe 0 violation sur 6 pages ; corrections aria (SplitText), landmark footer, contraste la-piste. Voir RAPPORT.md.
+- Reste (hors périmètre) : photos libres complémentaires, marquee statique en reduced motion (non bloquant).

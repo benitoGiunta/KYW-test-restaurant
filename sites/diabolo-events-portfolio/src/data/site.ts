@@ -140,7 +140,7 @@ export const site: Restaurant = {
     "virage": "Virage 2, l’épreuve reine",
     "plats": [
       {
-        "nom": "La Chicane – Jura",
+        "nom": "La Chicane au Jura",
         "description": "Servie avec plateau de charcuteries et grenailles rôties à l’huile et à l’ail ; fromages de chez Maître Corbeau (Bouge)",
         "prix": "25 €",
         "placeholder": false,
@@ -149,13 +149,13 @@ export const site: Restaurant = {
         ]
       },
       {
-        "nom": "La Chicane – Morbier",
+        "nom": "La Chicane au Morbier",
         "description": "Même service que ci-dessus : plateau de charcuteries et grenailles rôties",
         "prix": "29 €",
         "placeholder": false
       },
       {
-        "nom": "La Chicane – Fumé",
+        "nom": "La Chicane au Fumé",
         "description": "Même service que ci-dessus : plateau de charcuteries et grenailles rôties",
         "prix": "33 €",
         "placeholder": false
@@ -310,6 +310,6 @@ export const jourCourt = (j: Jour) => ({ lundi: 'Lun', mardi: 'Mar', mercredi: '
 /** Les plats du bento de l'accueil : six plats, la signature d'abord. */
 export const bentoAccueil = (): Plat[] => {
   const tous = site.carte.flatMap((c) => c.plats).filter((p) => p.prix);
-  const pick = ['La Chicane – Jura', 'La Chicane – Fumé', 'L’Escargot turbo', 'L’Entrecôte Aubrac', 'La Dame blanche du pilote', 'Le Baby Kart'];
+  const pick = ['La Chicane au Jura', 'La Chicane au Fumé', 'L’Escargot turbo', 'L’Entrecôte Aubrac', 'La Dame blanche du pilote', 'Le Baby Kart'];
   return pick.map((n) => tous.find((p) => p.nom === n)!).filter(Boolean);
 };

@@ -9,6 +9,13 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 const CLAP = { duration: 0.35, ease: ease.spring } as const;
 const q = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => [...root.querySelectorAll<T>(s)];
 
+/* SplitText pose aria-label sur des éléments sans rôle (interdit par axe) : on leur donne role="group". */
+function ariaPropre() {
+  const ok = /^(A|BUTTON|H[1-6]|INPUT|SELECT|TEXTAREA|NAV|SECTION|ASIDE|FORM|FIGURE|IMG|SVG|TABLE|MAIN|HEADER|FOOTER|ADDRESS)$/;
+  const tout = Array.from(document.querySelectorAll<HTMLElement>('[aria-label]'));
+  tout.forEach((el) => { if (!ok.test(el.tagName) && !el.hasAttribute('role')) el.setAttribute('role', 'group'); });
+}
+
 export function registerDrivers() {
   onPage(ouvert);
   onPage(aujourdhui);
@@ -18,6 +25,7 @@ export function registerDrivers() {
   onPage(cercles);
   onPage(empile);
   onPage(galerie);
+  onPage(() => { requestAnimationFrame(ariaPropre); });
   onPage(marquee);
   onPage(idle);
   onPage(disque);
