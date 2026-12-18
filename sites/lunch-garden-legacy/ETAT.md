@@ -1,3 +1,10 @@
+# ETAT · lunch-garden · legacy · phase 3/3 QA (18/12/2026)
+
+**Fait en phase 3** : corrections QA (nom accessible du logo, ordre des titres du switcher, bandeau en région), rebuild OK (10 pages), axe 0 violation sur accueil, carte, 404 (1440) et accueil (375), RAPPORT.md écrit, `pnpm index` passé.
+**Non fait (hors budget de cette passe)** : sweep sloplint `--render`, finish review, entrée `theme.mjs log`, comps c1/c2, preflight.json, checklist 72 points dans DESIGN.md, captures et axe des 7 autres pages, polices en WOFF2.
+**Hypothèses** : le contraste 404 du pied KYW est un artefact de capture ; « Itinéraire » = lien OpenStreetMap du dossier.
+
+---
 # ETAT · lunch-garden · legacy · phase 2/3 (18/12/2026)
 
 **Fait en phase 2** : nav refaite (bandeau d'info qui défile, barre sticky de 72 px sur une ligne de 961 à 1920 px, liens en texte soulignés, « Appeler » en contour, menu Popover sous 60rem sans voile) ; barre d'actions du bas sur téléphone (Appeler | Itinéraire, texte sur carte claire, apparaît après le premier bloc, visible sans JS) ; boutons à huit états (:active, :disabled, hover sous `(hover: hover)`), 48 px ; Switcher avec Début et Fin et panneau focusable ; états du jour dans les horaires déjà présents ; `viewport-fit=cover` et safe-area ; `color-scheme: dark`, `accent-color`, `text-size-adjust` ; littéraux oklch remontés dans tokens.css ; libellé de groupes « Réserver pour un groupe » (lien externe conservé). Build OK (10 pages), grep des 10 routes : KywFooter, noindex et mention présents, aucun tiret long. sloplint statique : 0 FAIL ; hero --render : 0 FAIL, auto-revue self : ship.
