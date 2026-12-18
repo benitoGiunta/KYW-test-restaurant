@@ -1,20 +1,26 @@
-# ETAT sabai-sabai-portfolio (phase 1 sur 3, construction-1)
+# ETAT sabai-sabai-portfolio (phase 2 sur 3, construction-2)
 
-## Fait
-- Gabarit Ardoise (copié de le-felicien-portfolio, corrigé), contenu remplacé : site.ts + carte.json (≈ 100 lignes réelles), 18 photos WebP + 16 aperçus 4:5, favicon, OG.
-- 7 pages : accueil, carte, formules, plats, histoire (la maison), réservation, 404. Pied KYW, noindex, mention maquette, lang fr vérifiés dans dist.
-- Build OK : `scripts/q.sh sabai-build node scripts/build-site.mjs sites/sabai-sabai-portfolio` -> dist/sabai-sabai/portfolio/ (3,4 Mo).
-- DESIGN.md (matrice, décisions).
+## Fait (phase 1)
+- Gabarit Ardoise, contenu réel (site.ts, carte.json ~100 lignes), 18 photos WebP, 7 pages, pied KYW, noindex, mention maquette. DESIGN.md (matrice, décisions).
 
-## Reste (phases 2 et 3)
-- Aucune QA navigateur ni animations avancées faites : shoot/audit, mobile 320 à 390, contrastes de l'accent orange, clics réels d'en-tête, bas de page 1440.
-- Vérifier le défilement des onglets avec 13 catégories par onglet (longueur) et les aperçus au survol ; `.footer__logo` (ancien `<img>`) est maintenant un `<p>` : contrôler le style.
-- RAPPORT.md, `pnpm index`, commit de dist (non fait), `gabarits/UTILISATION.md` non mis à jour (gabarits/ protégé) : ajouter « sabai-sabai » à la ligne ardoise.
-- OG image : Pad Thai recadré, à valider. Pas de mise en page spéciale pour l'état « ouvert » : la barre d'état lit les horaires 12:00-22:30.
+## Fait (phase 2)
+- QA navigateur ciblée (Playwright maison, serveur port 4471 arrêté) : 6 pages en 1440, 320 et 375 ; aucune erreur console, aucun débordement horizontal ; clics réels des liens d'en-tête OK (elementFromPoint = `<a>`) ; bas de page 1440 : bande du site, mention maquette et logo KYW visibles ; barre fixe ne masque pas le pied.
+- Signature : photo du Pad Thai (aperçu 4:5) dans l'espace libre à droite du nom, ≥ 1200 px, révélée par clip + dérive au scroll (`data-parallax`), cadre fin intérieur ; rond de craie orange tracé autour du prix du lunch (1,2 s après l'arrivée, statique en reduced motion, CSS seul).
+- Interactions : rubriques (puces) dans chaque onglet pour sauter à une des 10 catégories de Plats (5 300 px de haut), défilement Lenis avec décalage de 168 px sous l'en-tête et les onglets collants, `scroll-margin-top` ; focus clavier visible ; onglets flèches gauche/droite vérifiés ; aperçu photo au survol vérifié (suit le pointeur, ligne en accent).
+- Mobile : zones de toucher 44 px (`pointer: coarse`) pour liens de pied, nav, puces ; liens soulignés par trait agrandis par `::before` ; puces en défilement horizontal sans débordement de page.
+- Reduced motion : pas de classe `motion`, lignes visibles, aucune opacité cachée, barre d'état statique, puces sans animation, ronds statiques.
+- Finitions : « Panang , Kio Wan » corrigé (carte.json, 2 lignes) ; apostrophes droites de la barre d'état et du widget jour passées en ’ ; réservation : libellé « le site Thaï Café » (au lieu de « Réserver sur Réservation en ligne Thaï Café »).
+- Build OK (`scripts/q.sh`), dist/sabai-sabai/portfolio/ à jour.
+
+## Reste (phase 3 / captures)
+- Shoot et audit complets par l'agent captures ; contrastes de l'accent orange sur fond clair (réservation) à confirmer par axe.
+- RAPPORT.md, `gabarits/UTILISATION.md` (ajouter sabai-sabai à la ligne ardoise, gabarits/ protégé), `pnpm index` à relancer après phase 3.
+- Aperçu au survol : l'image recouvre la description de la ligne survolée (comportement du gabarit, non modifié).
+- Le statut « Fermé, ouvre aujourd'hui à 12h00 » dépend de l'heure du visiteur (horloge du conteneur de test).
+
+## Pièges
+- Les puces interceptent le clic (stopPropagation) pour ne pas laisser Lenis `anchors: true` sauter sans décalage.
+- Photo d'accueil sans `data-intro` : le loader attend les `[data-intro] img` et l'image est masquée sous 1200 px.
 
 ## Placeholders / données non prouvées
-- Photos : toutes de l'enseigne (pas de salle). Aucun élément inventé ; téléphone = numéro central (note affichée en réservation) ; geo null (lien carte par recherche d'adresse) ; aucun avis.
-- Presse : La Libre 22/05/2025, date de fondation Ixelles 2003 reprise avec « selon la presse ».
-
-## Décisions
-Ardoise malgré 3 usages (seul gabarit à carte de 100 lignes) ; onglets Entrées/Plats/Desserts ; page salle remplacée par Les plats ; nom « Sabai Sabai ».
+Inchangés (voir phase 1) : aucune photo de salle, pas d'avis, téléphone = numéro central, geo null.

@@ -2,6 +2,7 @@
 // L'ardoise : onglets entrées / plats / desserts (sticky), panneaux de catégories. Sans JS : les deux services affichés l'un sous l'autre.
 import { carteDe } from '../data/site';
 import Lignes from './Lignes.astro';
+const idCat = (c: { categorie: string; service: string }) => `cat-${c.categorie.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${c.service}`;
 const services = [
   { id: 'entrees', label: 'Entrées', sous: 'froides, croustillantes, vapeur, soupes', cats: carteDe('entrees') },
   { id: 'plats', label: 'Plats', sous: 'currys, woks, grillés, box', cats: carteDe('plats') },
@@ -19,6 +20,9 @@ const services = [
 {services.map((s) => (
   <div class="panneau" id={`panneau-${s.id}`} role="tabpanel" aria-labelledby={`tab-${s.id}`} hidden>
     <h2 class="panneau__titre-js cap cat__titre" style="margin-top: calc(var(--u) * 4)">{s.label} <span class="muted" style="font-size: var(--t-s); font-family: var(--f-body); letter-spacing: 0.1em">{s.sous}</span></h2>
+    <nav class="rubriques" aria-label={`Aller à une rubrique : ${s.label}`}>
+      {s.cats.map((c) => <a class="rubriques__puce" href={`#${idCat(c)}`}>{c.categorie}</a>)}
+    </nav>
     {s.cats.map((c) => <Lignes cat={c} />)}
   </div>
 ))}

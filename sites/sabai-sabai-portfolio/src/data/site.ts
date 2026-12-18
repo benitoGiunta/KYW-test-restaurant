@@ -88,7 +88,7 @@ export const site: Restaurant = {
   telephone: '02 888 80 80',
   telephoneNote: "Numéro central de la chaîne Thaï Café ; Forest n'a pas de ligne propre connue.",
   email: { valeur: 'info@sabaisabai.be', placeholder: false },
-  reservation: { outil: 'Réservation en ligne Thaï Café', url: 'https://thai.cafe/fr/reserver', note: 'Réservation en ligne sur le site de l\u2019enseigne, par restaurant.' },
+  reservation: { outil: 'le site Thaï Café', url: 'https://thai.cafe/fr/reserver', note: 'Réservation en ligne sur le site de l\u2019enseigne, par restaurant.' },
   capacite: { texte: 'Sur place, à emporter ou en livraison.', placeholder: false },
   horaires: tous.map((jour) => ({ jour, creneaux: [{ ouverture: '12:00', fermeture: '22:30' }] })),
   horairesNote: 'Cuisine ouverte en continu, tous les jours.',

@@ -2,7 +2,7 @@
 // lignes qui s'écrivent, suggestion du jour effacée puis réécrite, aperçu photo qui suit le pointeur, marquee d'état.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, onScroll, prefersReducedMotion, isTouch } from '../engine';
+import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, onScroll, prefersReducedMotion, isTouch, scrollToTarget } from '../engine';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,7 +27,7 @@ export function setupMotion() {
   });
 
   onPage(() => {
-    const cleanups = [etat(), suggestion(), onglets(), lignesEcrites(), apercu(), prixEcrits(), motsGeants(), aujourdhui(), formulaire()];
+    const cleanups = [etat(), suggestion(), onglets(), rubriques(), lignesEcrites(), apercu(), prixEcrits(), motsGeants(), aujourdhui(), formulaire()];
     return () => cleanups.forEach((c) => c && c());
   });
 }
@@ -42,7 +42,7 @@ function etatOuverture(horaires: Horaire[], now = new Date()) {
   const ouvert = h?.creneaux.find((c) => t >= minutes(c.ouverture) && t < minutes(c.fermeture));
   if (ouvert) return { ouvert: true, texte: `Ouvert jusqu'à ${hhmm(ouvert.fermeture)}` };
   const plusTard = h?.creneaux.find((c) => t < minutes(c.ouverture));
-  if (plusTard) return { ouvert: false, texte: `Fermé, ouvre aujourd'hui à ${hhmm(plusTard.ouverture)}` };
+  if (plusTard) return { ouvert: false, texte: `Fermé, ouvre aujourd’hui à ${hhmm(plusTard.ouverture)}` };
   for (let i = 1; i <= 7; i++) {
     const j = horaires.find((x) => x.jour === JOURS[(jourIdx + i) % 7]);
     if (j?.creneaux.length) return { ouvert: false, texte: `Fermé, ouvre ${i === 1 ? 'demain' : j.jour} à ${hhmm(j.creneaux[0].ouverture)}` };
@@ -105,7 +105,7 @@ function suggestion() {
   const reduced = prefersReducedMotion();
   let tl: gsap.core.Timeline | null = null;
   const ecrire = (d: (typeof data)[number], estAujourdhui: boolean) => {
-    label.textContent = estAujourdhui ? `Aujourd'hui, ${d.jour}` : d.jour[0].toUpperCase() + d.jour.slice(1);
+    label.textContent = estAujourdhui ? `Aujourd’hui, ${d.jour}` : d.jour[0].toUpperCase() + d.jour.slice(1);
     texte.innerHTML = d.texte.split(' ').map((m) => `<span class="mot">${m}</span>`).join(' ');
     prix.textContent = d.prix || '';
   };
@@ -262,4 +262,21 @@ function formulaire() {
   const go = (e: SubmitEvent) => { e.preventDefault(); window.open(form.action, '_blank', 'noopener'); };
   form.addEventListener('submit', go);
   return () => form.removeEventListener('submit', go);
+}
+
+/** Rubriques : saut vers une catégorie en laissant la place de l'en-tête et des onglets collants (pas de saut sous eux). */
+function rubriques() {
+  const navs = [...document.querySelectorAll<HTMLElement>('.rubriques')];
+  if (!navs.length) return;
+  const clic = (e: Event) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+    const cible = a && document.getElementById(decodeURIComponent(a.hash.slice(1)));
+    if (!a || !cible) return;
+    e.preventDefault(); e.stopPropagation();
+    const y = cible.getBoundingClientRect().top + scrollY - 168;
+    if (prefersReducedMotion()) scrollTo(0, y); else scrollToTarget(y);
+    history.replaceState(null, '', a.hash);
+  };
+  navs.forEach((n) => n.addEventListener('click', clic));
+  return () => navs.forEach((n) => n.removeEventListener('click', clic));
 }
