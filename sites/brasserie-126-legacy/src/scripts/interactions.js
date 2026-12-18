@@ -13,7 +13,7 @@ if (menu && toggle && menu.showPopover) {
 
 // Section courante dans la nav du bureau.
 const liens = [...document.querySelectorAll('.nav__links a')];
-const cibles = liens.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const cibles = liens.map((a) => (a.hash && a.pathname === location.pathname ? document.querySelector(a.hash) : null)).filter(Boolean);
 if ('IntersectionObserver' in window && cibles.length) {
   const io = new IntersectionObserver((entrees) => {
     for (const en of entrees) {
