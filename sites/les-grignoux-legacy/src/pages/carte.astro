@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Rows from '../components/Rows.astro';
+import carte from '../data/carte.json';
+import { credits } from '../data/site';
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+---
+<Base page="carte" title="La carte, Brasserie Sauvenière à Liège" description="Plats brasserie et végétariens, pâtisseries, bières au fût et trappistes, boissons chaudes et softs : la carte de la Brasserie Sauvenière, tarifs au 13/05/2026.">
+  <header class="phead container">
+    <h1>La carte</h1>
+    <p class="lead">Tous nos plats sont faits maison. Tarifs au 13/05/2026 ; pour toute question concernant les allergènes, adressez-vous au personnel.</p>
+    <nav class="jump" aria-label="Rubriques de la carte"><ul>{carte.map((c) => <li><a href={`#${slug(c.categorie)}`}>{c.categorie}</a></li>)}</ul></nav>
+  </header>
+  <section class="container suggestions well" aria-labelledby="sugg-t">
+    <h2 id="sugg-t" class="well__t">Suggestions quotidiennes</h2>
+    <p>Plat du jour, plat végétarien, soupe du jour. En semaine, de 12 h 00 à 14 h 15 et de 18 h 00 à la fermeture de la cuisine. La suggestion du chef avec un soft ou un café : 15 €, du lundi au vendredi de 12 h 00 à 14 h 00.</p>
+  </section>
+  <div class="container carte-full">
+    {carte.map((c, i) => (
+      <section class="catblock" id={slug(c.categorie)} aria-labelledby={`h-${slug(c.categorie)}`}>
+        <h2 id={`h-${slug(c.categorie)}`}>{c.categorie}</h2>
+        <Rows plats={c.plats} />
+        {c.categorie.startsWith('À grignoter') && <Photo name="gateau-pomme" alt="Part de gâteau aux pommes avec une boule de glace vanille sur une nappe vichy bleue" caption="Image d’ambiance, pas un gâteau de la maison" ratio="3 / 2" sizes="(min-width: 60rem) 40vw, 100vw" placeholder credit={credits.gateau} />}
+      </section>
+    ))}
+  </div>
+</Base>

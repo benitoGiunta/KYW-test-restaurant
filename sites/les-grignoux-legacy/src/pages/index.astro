@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Rows from '../components/Rows.astro';
+import carte from '../data/carte.json';
+import { horaires, resto, credits } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const cat = (n: string) => carte.find((c) => c.categorie.startsWith(n))!;
+const pick = (c: any, noms: string[]) => c.plats.filter((p: any) => noms.some((n) => p.nom.startsWith(n)));
+const plats = [...pick(cat('Plats brasserie'), ['Croque-monsieur', 'Pâtes bolognaise', '1 boulet', '2 boulets'])].filter((p: any) => !p.nom.includes('enfant') && !p.nom.includes('garni'));
+const vege = pick(cat('Plats végétariens'), ['Crostinis', 'Empanadas', 'Quiche', '1 boulet']);
+---
+<Base page="index" title="Brasserie Sauvenière, Liège : plats faits maison à côté du cinéma" description="La brasserie des Grignoux, place Xavier Neujean à Liège : plats faits maison, produits bio ou régionaux, bière bio locale, service au comptoir.">
+  <section class="hero container">
+    <div class="hero__txt">
+      <h1>Brasserie Sauvenière</h1>
+      <p class="lead">À côté du cinéma, une carte qui fait la part belle aux produits bio ou régionaux. Tous nos plats sont faits maison.</p>
+      <div class="actions">
+        <a class="btn" href={`${base}carte/`}>Voir la carte</a>
+        <a class="btn btn--secondary" href="#horaires">Horaires et adresse</a>
+      </div>
+    </div>
+    <aside class="well hero__index" aria-labelledby="idx-t">
+      <h2 id="idx-t" class="well__t">Pour se repérer</h2>
+      <ul class="rows">
+        <li class="row"><div class="row__t"><span class="row__nom">La suggestion du chef, avec un soft ou un café</span><span class="row__desc">du lundi au vendredi, de 12 h 00 à 14 h 00</span></div><span class="row__prix num">15 €</span></li>
+        <li class="row"><div class="row__t"><span class="row__nom">Un boulet à la liégeoise</span><span class="row__desc">pommes de terre au four, salade de crudités</span></div><span class="row__prix num">16,00 €</span></li>
+        <li class="row"><div class="row__t"><span class="row__nom">La Grignoux dorée, 25 cl</span><span class="row__desc">bière bio et locale, 5,2 %</span></div><span class="row__prix num">4,50 €</span></li>
+        <li class="row"><div class="row__t"><span class="row__nom">Portion de gâteau, avec un café</span><span class="row__desc">pâtisseries artisanales</span></div><span class="row__prix num">8,50 €</span></li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="salle" aria-label="La salle">
+    <Photo name="salle-sauveniere" widths={[800, 1200]} dims={[1200, 675]} ext="webp" ratio="21 / 9" sizes="100vw" alt="Salle de la Brasserie Sauvenière : escalier tournant sombre, banquettes vertes, tables hautes" caption="La salle : escalier tournant, banquettes vertes, tables hautes." pos="50% 60%" eager cls="photo--wide" />
+  </section>
+
+  <section class="carte container" id="carte" aria-labelledby="carte-t">
+    <div class="carte__head">
+      <h2 id="carte-t">À la carte, du croque-monsieur au boulet</h2>
+      <p>Pour toute question concernant les allergènes, adressez-vous au personnel. Tarifs au 13/05/2026.</p>
+    </div>
+    <div class="carte__cols">
+      <div><h3 class="cat">Plats brasserie</h3><Rows plats={plats} /></div>
+      <div><h3 class="cat">Plats végétariens</h3><Rows plats={vege} /></div>
+    </div>
+    <p class="carte__more"><a class="btn btn--secondary" href={`${base}carte/`}>Toute la carte, bières et boissons comprises</a></p>
+  </section>
+
+  <section class="band band--ink biere" aria-labelledby="biere-t">
+    <div class="container biere__in">
+      <div class="biere__txt">
+        <p class="small small--gold">Brassée pour Les Grignoux</p>
+        <h2 id="biere-t">La Grignoux dorée, bière bio et locale</h2>
+        <p>Au fût, à côté de la Jupiler, de la Curtius ou de la Moinette bio, et d’une sélection de trappistes. Les produits bio ou régionaux sont aussi dans l’assiette.</p>
+        <dl class="facts">
+          <div><dt>Degré</dt><dd class="num">5,2 %</dd></div>
+          <div><dt>Verre</dt><dd class="num">25 cl</dd></div>
+          <div><dt>Prix</dt><dd class="num">4,50 €</dd></div>
+        </dl>
+      </div>
+      <Photo name="tireuses" alt="Trois tireuses à bière en céramique ornée sur un comptoir en bois" caption="Image d’ambiance, pas la brasserie" ratio="4 / 3" sizes="(min-width: 60rem) 45vw, 100vw" dims={[1600, 1103]} placeholder credit={credits.tireuses} cls="photo--dark" />
+    </div>
+  </section>
+
+  <section class="formules container" aria-labelledby="formules-t">
+    <h2 id="formules-t">Deux formules pour une journée de cinéma</h2>
+    <div class="formules__grid">
+      <article class="well formule">
+        <p class="formule__prix num">15 €</p>
+        <h3>La suggestion du chef</h3>
+        <p>Un plat du jour, un plat végétarien ou une soupe du jour, avec un soft ou un café. Du lundi au vendredi, de 12 h 00 à 14 h 00.</p>
+      </article>
+      <article class="well formule">
+        <p class="formule__prix num">30 €</p>
+        <h3>CinéMiam</h3>
+        <p>Un repas à la brasserie, un café offert et un film au Sauvenière. Film au choix le jour même, selon les places.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="venir band band--paper2" id="horaires" aria-labelledby="horaires-t">
+    <div class="container venir__in">
+      <div class="venir__txt">
+        <h2 id="horaires-t">Horaires et adresse</h2>
+        <address class="adresse">{resto.adresse[0]}<br />{resto.adresse[1]}</address>
+        <p><a href={`tel:${resto.tel.replace(/\s/g, '')}`}>{resto.telAffiche}</a><br /><a href={`mailto:${resto.email}`}>{resto.email}</a></p>
+        <div class="actions"><a class="btn" href={resto.plan} rel="noopener">Itinéraire</a><a class="btn btn--secondary" href={`${base}pratique/`}>Comment ça se passe</a></div>
+        <p class="small">Pas de réservation : le service se fait au comptoir. Les jours d’affluence au cinéma, venez au moins 1 h à l’avance.</p>
+      </div>
+      <table class="sched">
+        <caption class="small">Horaires du 1er avril au 31 décembre (à confirmer pour le reste de l’année)</caption>
+        <thead><tr><th scope="col">Jour</th><th scope="col">Bar</th><th scope="col">Cuisine</th></tr></thead>
+        <tbody>{horaires.map((h) => <tr><th scope="row">{h.jour}</th><td class="num">{h.bar}</td><td class="num">{h.cuisine}</td></tr>)}</tbody>
+        <tfoot><tr><td colspan="3" class="small">Dernier verre servi 30 min avant la fermeture. Jours fériés : bar de 12 h 00 à 23 h 00, cuisine de 12 h 00 à 21 h 00.</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+</Base>
