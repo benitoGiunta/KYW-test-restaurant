@@ -43,9 +43,9 @@ export const horairesSchema = [
 
 /** Les pièces de la maison, de la rue au fond du jardin. Faits : donnees.json (histoire, valeurs, specialites) et dossier.md. */
 export const pieces = [
-  { id: 'salle', nom: 'La salle', repere: 'Midi et soir', texte: 'Une ancienne maison de maître, rénovée par Del et Geo de leurs propres mains. Une table de famille, à Jambes.' },
+  { id: 'salle', nom: 'La salle', repere: 'Midi et soir', texte: 'Une ancienne maison de maître, rénovée par leurs soins. Une brasserie familiale, à Jambes.' },
   { id: 'cuisine', nom: 'La cuisine ouverte', repere: 'À vue', texte: 'La cuisine est ouverte : les curieux peuvent regarder. Viandes grillées, suggestions qui changent chaque semaine, poisson le vendredi.' },
-  { id: 'terrasse', nom: 'La terrasse', repere: 'À l’arrière', texte: 'Une grande terrasse privative derrière la maison, d’un calme rare. On y passe en dernier, après la salle, et on y reste.' },
+  { id: 'terrasse', nom: 'La terrasse', repere: 'À l’arrière', texte: 'Une grande terrasse privative derrière la maison, d’un calme rare.' },
   { id: 'chalet', nom: 'Le chalet', repere: 'Au fond', texte: 'Tout au fond de la terrasse : STUDIO126 le vendredi et le samedi, KARAOKE126 une à deux fois par mois, cocktails et tapas.', aconfirmer: true },
 ] as const;
 
@@ -65,7 +65,7 @@ export const plats: Plat[] = [
   { nom: 'Fondue savoyarde', description: 'Pain, charcuteries et salade, à partir de deux personnes.', prix: 24, categorie: 'hiver', placeholder: true, cite: true },
   { nom: 'Raclette', description: 'Fromage à gratter, pommes de terre et charcuteries.', prix: 24, categorie: 'hiver', placeholder: true, cite: true },
   { nom: 'Suggestion de la semaine', description: 'Un plat qui change d’une semaine à l’autre, écrit à l’ardoise.', prix: null, categorie: 'semaine', placeholder: true, cite: true },
-  { nom: 'Poisson du vendredi', description: 'Le poisson du jour, servi le vendredi seulement.', prix: null, categorie: 'semaine', placeholder: true, cite: true },
+  { nom: 'Poisson du vendredi', description: 'Le poisson du jour, le vendredi.', prix: null, categorie: 'semaine', placeholder: true, cite: true },
   { nom: 'Cocktail de la maison', description: 'Au bar ou dans le chalet, selon la soirée.', prix: 9, categorie: 'bar', placeholder: true, cite: true },
   { nom: 'Verre de vin', description: 'Rouge ou blanc, au verre.', prix: 5.5, categorie: 'bar', placeholder: true },
 ];
