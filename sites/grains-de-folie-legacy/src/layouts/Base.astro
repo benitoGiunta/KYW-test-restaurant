@@ -1,0 +1,51 @@
+---
+import KywFooter from '@kyw/footer';
+import { site } from '../data/site';
+import Nav from '../components/Nav.astro';
+import Closing from '../components/Closing.astro';
+import '../styles/page.css';
+
+interface Props { title?: string; description?: string }
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title} | ${site.nom}` : `${site.nom} | Traiteur événementiel à ${site.adresse.commune}`;
+const base = import.meta.env.BASE_URL;
+const siteUrl = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Six+Caps&family=Bevan&family=Archivo+Narrow:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <Nav />
+    <main id="contenu"><slot /></main>
+    <Closing />
+    <KywFooter base={base} />
+    <script is:inline>
+      // Lignes ajustées : chaque .fit est réglée à la largeur de son parent, une fois les polices chargées.
+      (function () {
+        function fit() {
+          document.querySelectorAll('.fit').forEach(function (el) {
+            el.style.fontSize = '100px';
+            var w = el.parentElement.clientWidth, t = el.getBoundingClientRect().width;
+            if (t > 0 && w > 0) el.style.fontSize = Math.floor((100 * w) / t) + 'px';
+          });
+        }
+        (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
+        addEventListener('resize', fit);
+      })();
+    </script>
+  </body>
+</html>
