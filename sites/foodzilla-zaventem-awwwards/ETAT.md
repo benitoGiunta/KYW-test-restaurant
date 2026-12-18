@@ -24,3 +24,13 @@
 ## Reste
 - Phase 3 et agent « captures » : sans objet tant qu'une recherche client n'établit pas un vrai restaurant.
 - Orchestrateur : arrêter le pipeline de cette variante dès qu'ETAT.md porte « site NON construit ».
+
+# construction-3 (18/12/2026)
+
+## Décision : phase 3 (QA) sans objet, site toujours NON construit
+- QA-build.md absent (l'agent « captures » n'a rien eu à photographier) ; pas de src/, de DESIGN.md ni de dist/foodzilla-zaventem/awwwards/. Aucun build, serveur, capture ni audit lancé.
+- Critères de sortie (audit, jury, OG, favicon, checklist 42 à 63) : sans objet. Aucun score produit.
+- Placeholders : aucun (rien n'a été écrit). Rien modifié dans agents/.
+
+## Reste
+- Une recherche client doit d'abord établir un vrai restaurant (voir construction-1). Sinon, clore la variante.
