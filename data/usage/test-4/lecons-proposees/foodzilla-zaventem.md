@@ -1,1 +1,1 @@
-- 2026-12-18 · foodzilla-zaventem · construction : un slug « test » dont le dossier conclut « aucune activité identifiable » arrive quand même en construction ; l'orchestrateur devrait filtrer sur la conclusion du dossier avant de lancer les trois variantes (coût inutile).
+- 2026-12-18 · foodzilla-zaventem : restaurant ajouté à la base sans activité de restauration (annuaire tiers, BCE en faillite) ; la recherche client doit trancher « développable ou non » AVANT de lancer les agents de construction, sinon 3 variantes arrivent à la même impasse.
