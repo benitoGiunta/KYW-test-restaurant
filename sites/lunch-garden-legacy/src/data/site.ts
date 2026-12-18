@@ -41,17 +41,17 @@ export const equipements = ['Parking gratuit', 'Accès PMR', 'Wifi', 'Aire de je
 // Carte : noms de plats d'origine (néerlandais conservé), descriptions traduites des données ; prix seulement quand le site en donne.
 export const moments = [
   { id: 'petit-dejeuner', titre: 'Petit-déjeuner', intro: 'La journée commence par un « Goedemorgen » : à emporter ou en prenant son temps.', plats: [
-    { nom: 'Express Deal', d: 'Ontbijtkoek et boisson chaude.' },
-    { nom: 'Breakfast Deal', d: 'Ontbijtkoek, boisson chaude, petit pain, beurre et une garniture au choix.' },
-    { nom: 'Breakfast Combo', d: 'Ontbijtkoek, boisson chaude, petit pain, beurre, deux garnitures, jus de fruit et yaourt.' },
-    { nom: 'Verwenontbijt avec bulles', d: 'Buffet à volonté le dimanche : viennoiseries, pains, crêpes, œufs, lard, salades, yaourt, café, jus et bulles.', prix: '18,99 €', note: 'enfants jusqu’à 12 ans 6,99 €' },
+    { nom: 'Express Deal', d: 'Ontbijtkoek (pain d’épices belge) et boisson chaude.' },
+    { nom: 'Breakfast Deal', d: 'Ontbijtkoek (pain d’épices belge), boisson chaude, petit pain, beurre et une garniture au choix.' },
+    { nom: 'Breakfast Combo', d: 'Ontbijtkoek (pain d’épices belge), boisson chaude, petit pain, beurre, deux garnitures, jus de fruit et yaourt.' },
+    { nom: 'Verwenontbijt avec bulles', fr: 'Petit-déjeuner gourmand, avec bulles', d: 'Buffet à volonté le dimanche : viennoiseries, pains, crêpes, œufs, lard, salades, yaourt, café, jus et bulles.', prix: '18,99 €', note: 'enfants jusqu’à 12 ans 6,99 €' },
   ] },
   { id: 'tea-time', titre: 'Tea time', intro: 'Pancakes frais, desserts et pâtisserie, avec un café pour un petit prix.', plats: [
-    { nom: 'Pannenkoeken', d: 'Pancake maison, garniture au choix : sucre, miel, chocolat, confiture, pâte de spéculoos, chantilly, ou fraises belges en saison.' },
+    { nom: 'Pannenkoeken', fr: 'Crêpes épaisses (pancakes)', d: 'Pancake maison, garniture au choix : sucre, miel, chocolat, confiture, pâte de spéculoos, chantilly, ou fraises belges en saison.' },
     { nom: 'Dessert', d: 'Le buffet de desserts, à découvrir toute la journée.' },
   ] },
   { id: 'midi-soir', titre: 'Midi et soir', intro: 'Des plats du jour préparés avec des produits de qualité.', plats: [
-    { nom: 'Suggesties', d: 'Rumsteak blanc-bleu belge, hamrolletjes met witloof, orloffgebraad au Maredsous, pâtes à la truffe (végétarien) ; et en saison saumon de Norvège, stoverij de cerf ou vol-au-vent de gibier.' },
+    { nom: 'Suggesties', fr: 'Suggestions du moment', d: 'Rumsteak blanc-bleu belge, hamrolletjes met witloof, orloffgebraad au Maredsous, pâtes à la truffe (végétarien) ; et en saison saumon de Norvège, stoverij de cerf ou vol-au-vent de gibier.' },
     { nom: 'Grill', d: 'Rumsteak ou tussenrib blanc-bleu belge, filet de poulet, steak haché, burger au Maredsous, avec la sauce de votre choix.' },
     { nom: 'Salades', d: 'Salad bar, pêches au thon, saumon fumé, salade de chèvre et pommes (végétarien).' },
     { nom: 'Pasta et wok', d: 'Spaghetti bolognaise, wok aux scampis ou au tofu (végétarien), selon l’offre locale.' },
@@ -65,10 +65,10 @@ export const moments = [
 ];
 
 export const deals = [
-  { nom: 'Dinsdag Deal', prix: '9,99 €', d: 'Scampi diabolique, chaque mardi après 17 h.' },
+  { nom: 'Dinsdag Deal', fr: 'Offre du mardi', prix: '9,99 €', d: 'Scampi diabolique, chaque mardi après 17 h.' },
   { nom: 'Student Deal', prix: '9,99 €', d: 'Un plat et une boisson pour les moins de 28 ans, sur présentation de la carte d’étudiant. Plats : boulettes, vol-au-vent, spaghetti, zeesteak ou filet de poisson croustillant, ou suggestion végétarienne. Boissons : soft de la fontaine, verre de vin, Jupiler pression, Jupiler 0.0 ou eau. Non cumulable.' },
-  { nom: 'Kids Avonden', prix: '3,50 €', d: 'Le Kids Menu à 3,50 € au lieu de 6,99 €, chaque mercredi et dimanche dès 17 h, par tranche d’achat de 15 € hors Kids Menu.' },
-  { nom: 'Voordeelmenu', prix: '+3 €', d: 'Transformez tout plat principal en menu : petit salad bar ou dessert pour 3 € de plus, les deux pour 6 € de plus.' },
+  { nom: 'Kids Avonden', fr: 'Soirées enfants', prix: '3,50 €', d: 'Le Kids Menu à 3,50 € au lieu de 6,99 €, chaque mercredi et dimanche dès 17 h, par tranche d’achat de 15 € hors Kids Menu.' },
+  { nom: 'Voordeelmenu', fr: 'Menu avantage', prix: '+3 €', d: 'Transformez tout plat principal en menu : petit salad bar ou dessert pour 3 € de plus, les deux pour 6 € de plus.' },
   { nom: 'XXL', prix: '+3 €', d: 'Une portion extra-large, pour 3 € de plus.' },
   { nom: 'Carrefour du dimanche', prix: '10 %', d: 'Vos courses du dimanche chez Carrefour donnent 10 % de remise chez Lunch Garden, sur présentation du ticket du jour. Non cumulable.' },
 ];
