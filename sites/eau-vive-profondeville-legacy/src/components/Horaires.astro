@@ -10,3 +10,14 @@ import { horaires, resto } from '../data/site';
   ))}
 </dl>
 <p class="sched__note">{resto.fermeture}</p>
+<script>
+  // Jour courant (heure de Bruxelles) : état seulement, rien ne bouge.
+  const map: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  const d = map[new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Europe/Brussels' }).format(new Date())];
+  document.querySelectorAll<HTMLElement>('.sched__row[data-jour]').forEach((row) => {
+    if (Number(row.dataset.jour) !== d) return;
+    row.setAttribute('aria-current', 'date');
+    const dt = row.querySelector('dt');
+    if (dt && !dt.querySelector('.sched__today')) { const s = document.createElement('span'); s.className = 'sched__today'; s.textContent = '(aujourd’hui)'; dt.append(s); }
+  });
+</script>

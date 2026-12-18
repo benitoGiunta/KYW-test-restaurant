@@ -31,15 +31,46 @@ import { resto } from '../data/site';
   <section class="sec" aria-labelledby="t-form">
     <div class="container form-wrap">
       <h2 id="t-form">Nous écrire</h2>
-      <form class="form" method="post" action="#" data-endpoint="" novalidate>
+      <form class="form" method="post" action="#" data-endpoint="" novalidate aria-describedby="f-statut">
         <label for="f-nom">Nom</label>
-        <input id="f-nom" name="nom" type="text" autocomplete="name" required />
+        <input id="f-nom" name="nom" type="text" autocomplete="name" placeholder="Prénom Nom" required aria-describedby="f-nom-h" />
+        <p class="form__help" id="f-nom-h"></p>
         <label for="f-mail">E-mail</label>
-        <input id="f-mail" name="email" type="email" autocomplete="email" required />
+        <input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nom@exemple.be" required aria-describedby="f-mail-h" />
+        <p class="form__help" id="f-mail-h"></p>
         <label for="f-msg">Message</label>
-        <textarea id="f-msg" name="message" rows="5" required></textarea>
-        <button class="btn" type="submit">Envoyer</button>
+        <textarea id="f-msg" name="message" rows="5" required aria-describedby="f-msg-h"></textarea>
+        <p class="form__help" id="f-msg-h"></p>
+        <button class="btn" type="submit">Envoyer le message</button>
+        <p class="form__status" id="f-statut" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
 </Base>
+<script>
+  const msgs: Record<string, string> = { nom: 'Indiquez votre nom.', email: 'Écrivez l’adresse sous la forme nom@exemple.be.', message: 'Écrivez votre message.' };
+  document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form) => {
+    const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[name], textarea[name]'));
+    const status = form.querySelector<HTMLElement>('.form__status');
+    const check = (f: HTMLInputElement | HTMLTextAreaElement) => {
+      const help = document.getElementById(f.getAttribute('aria-describedby') || '');
+      const ok = f.checkValidity();
+      if (ok) f.removeAttribute('aria-invalid'); else f.setAttribute('aria-invalid', 'true');
+      if (help) { help.textContent = ok ? '' : msgs[f.name] || 'Champ incomplet.'; help.classList.toggle('is-error', !ok); }
+      return ok;
+    };
+    fields.forEach((f) => {
+      f.addEventListener('blur', () => { if (f.value || f.hasAttribute('aria-invalid')) check(f); });
+      f.addEventListener('input', () => { if (f.hasAttribute('aria-invalid')) check(f); });
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bad = fields.filter((f) => !check(f));
+      if (bad.length) { if (status) status.textContent = ''; bad[0].focus(); return; }
+      if (!form.dataset.endpoint) { if (status) status.textContent = 'Rien n’a été envoyé : ce formulaire n’est pas encore relié.'; return; }
+      fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form) })
+        .then((r) => { if (status) status.textContent = r.ok ? 'Message envoyé.' : 'L’envoi n’a pas abouti. Réessayez dans une minute.'; })
+        .catch(() => { if (status) status.textContent = 'L’envoi n’a pas abouti. Réessayez dans une minute.'; });
+    });
+  });
+</script>
