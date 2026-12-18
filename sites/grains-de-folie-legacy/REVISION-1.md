@@ -1,0 +1,19 @@
+# REVISION-1 · grains-de-folie · legacy (révision ciblée, 18/12/2026)
+
+Corrigés 9 · refusés 0 · impossibles 0. Vérifié par mesure Playwright ciblée (CDP x4 + 4G lente pour le CLS), grep dans `dist/`, rebuild OK (`pnpm build:site`).
+
+| id | décision | changement (fichier) | preuve |
+|---|---|---|---|
+| F1-1 CLS mobile | corrigé | Chaque `h1 .fit` porte `--k` (corps / largeur du conteneur, mesuré avec Six Caps) ; `page.css` (fin) : `container-type: inline-size` sur `.hero h1`/`.page-head h1` et `font-size: min(k·100cqw, cap·vh)` dès le premier rendu, JS inchangé (même valeur) ; hero en ligne dès le CSS au-dessus de 60rem ; `.count` « 11 » reste en CSS (JS ne l'ajuste plus, `Base.astro`) ; police `display=block` (pas de flash de fallback géant) | CLS avant/après : accueil 390 0,239 → 0,006 ; à-propos 390 0,114 → 0,018 ; formules 390 0,091 → 0,036 ; accueil 1440 0,093 → 0,002 ; à-propos 1440 0,072 → 0,002 |
+| F1-2 « ENGAGEMEN/TS » | corrigé | `.atouts__head` span 5, `.atouts__rows` 7/span 6, h2 `clamp(1.75rem, 1.2vw+1.1rem, 2.75rem)`, `overflow-wrap: normal` (`page.css`) | Range du mot « engagements » = 1 rectangle à 320, 360, 390, 768, 1024, 1440, 1920 ; scrollWidth = clientWidth partout |
+| F1-3 textes inventés | corrigé | `site.ts` : histoire (phrase « saison à trois » supprimée), `Sur mesure`, descriptions buffet (dossier), dîner assis (« Menu sur mesure », « Service à table »), walking dinner (verrines retirées), garden party et food truck « Formule à confirmer avec l'équipe » (`detailAVenir: true`) | grep dans `dist/` : 0 occurrence de « rythme », « décontractée », « jamais imposé », « Verrines et », « comptoir », « Cuisine de rue » |
+| F2-1 OG + JSON-LD | corrigé | `Base.astro` : og:type/locale/site_name/title/description/url/image (URL absolue, `table-verres-assiette-960.webp`), twitter:card, JSON-LD `CateringService` (nom, adresse BCE Namur, téléphone, e-mail, areaServed, sans horaires) ; description propre à la 404 | `og:image` et `ld+json` : 1 occurrence sur les 8 pages |
+| F2-2 contraste « (facultatif) » | corrigé | `.devis .field__opt { opacity: 1 }` | rapport mesuré 5,10:1 (était 4,05) |
+| F2-3 notes internes | corrigé | Pied : « Photographies : Grains de Folie. » ; contact : ligne « adresse du site actuel » retirée, note « Adresse du siège selon la Banque-Carrefour des Entreprises », second numéro en ligne « Autre numéro » ; à-propos « Les contacts de l'équipe » ; accueil « Références citées » ; devis : renvoi vers le formulaire actuel remplacé par « appelez ou écrivez (voir Contact) » | grep `dist/` : 0 « site actuel », « à confirmer avec le client », « ancienneté » |
+| F2-4 photos / lieux | corrigé | Légende salles « Une table dressée sous verrière. » ; alt `serre-table-dressee` sans « lieu partenaire » ; concepts : `verres-lampe-table` et `menu-table-fleurs` (variantes webp générées par sharp dans `public/photos/`) ; à-propos : `buffet-invites-servent` | `repas-table-longue` n'est plus utilisée (0 emploi) ; 0 « lieu partenaire » dans `dist/` |
+| F2-5 accueil pauvre | corrigé en partie | Lead du hero supprimé (19 mots dans le hero, 2 blocs de texte avant les actions) ; photo du hero `max-height: 46svh` ; « 11 » mobile 344 → 128 px de haut | photo hero 552 × 414 px à 1440 (≈ 330 avant). Rangée de références inchangée (pas de logos fournis) ; sloplint non relancé |
+| F2-6 taille du texte | corrigé | `tokens.css` : `--text-xs` et `--text-sm` à 1rem | 0 nœud de texte < 16 px dans `main` et la bande de contact sur 8 pages à 320, 390, 1440 (hors pied KYW) ; 0 débordement horizontal |
+
+Hypothèses : les valeurs `--k` sont figées pour les titres actuels (à remesurer si un titre change) ; les mentions « à confirmer » du décompte restent dans `RAPPORT.md`. Le pied KYW (composant partagé) n'est pas touché. Palette F3-4 non traitée (hors liste).
+
+Site publiable : oui, sous réserve de la revue suivante (QA complète non refaite ici).

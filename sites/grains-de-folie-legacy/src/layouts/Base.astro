@@ -11,6 +11,19 @@ const fullTitle = title ? `${title} | ${site.nom}` : `${site.nom} | Traiteur év
 const base = import.meta.env.BASE_URL;
 const siteUrl = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const ogImage = new URL(`${base.replace(/\/?$/, '/')}photos/table-verres-assiette-960.webp`, siteUrl).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'CateringService',
+  name: site.nom,
+  description: site.description,
+  url: new URL(base, siteUrl).href,
+  image: ogImage,
+  telephone: site.telephone,
+  email: site.email,
+  address: { '@type': 'PostalAddress', streetAddress: `${site.adresse.rue} ${site.adresse.numero}`, postalCode: site.adresse.cp, addressLocality: site.adresse.commune, addressCountry: 'BE' },
+  areaServed: site.zone.map((n) => ({ '@type': 'Country', name: n })),
+};
 ---
 <!doctype html>
 <html lang="fr">
@@ -23,10 +36,19 @@ const canonical = new URL(Astro.url.pathname, siteUrl).href;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:site_name" content={site.nom} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Six+Caps&family=Bevan&family=Archivo+Narrow:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Six+Caps&family=Bevan&family=Archivo+Narrow:wght@400;500;600&display=block" rel="stylesheet" />
   </head>
   <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
@@ -43,7 +65,7 @@ const canonical = new URL(Astro.url.pathname, siteUrl).href;
           document.querySelectorAll('[data-fit-row]').forEach(function (h) { h.classList.toggle('is-row', wide); });
           document.querySelectorAll('.fit').forEach(function (el) {
             if (el.parentElement.classList.contains('is-row')) return;
-            if (wide && el.hasAttribute('data-free')) { el.style.fontSize = ''; return; }
+            if (el.hasAttribute('data-free')) { el.style.fontSize = ''; return; }
             el.style.fontSize = '100px';
             var w = el.parentElement.clientWidth, t = el.getBoundingClientRect().width;
             if (t > 0 && w > 0) el.style.fontSize = Math.min(Math.floor((100 * w) / t), capOf(el)) + 'px';

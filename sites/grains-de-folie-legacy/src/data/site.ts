@@ -25,7 +25,7 @@ export const site = {
   zone: ['Belgique', 'France', 'Luxembourg'],
   histoire: [
     'Grains de Folie est né de la rencontre de deux acteurs de l’événementiel, Vincent et Pierre, et d’un professionnel de la restauration, Bruno.',
-    'Ils se sont croisés lors du restaurant éphémère Les Serres d’Hiver, au Domaine de Béronsart. De cette saison à trois est venue l’envie de monter un traiteur qui ressemble à ce qu’ils aiment organiser : des tables généreuses, du personnel qualifié et des produits locaux de qualité.',
+    'Ils se sont rencontrés lors du restaurant éphémère Les Serres d’Hiver, au Domaine de Béronsart.',
     'Aujourd’hui, l’équipe accompagne les entreprises et les particuliers, de l’idée du menu au choix de la salle, avec location de matériel si besoin. Chaque événement est conçu sur mesure et s’adapte au budget.',
   ],
   equipe: [
@@ -35,7 +35,7 @@ export const site = {
   // Particuliers : une étiquette Bevan, un fait (dossier.md « Matière à site » et site actuel).
   particularites: [
     { label: 'Produits', fait: 'Locaux, de qualité' },
-    { label: 'Menu', fait: 'Sur mesure, jamais imposé' },
+    { label: 'Menu', fait: 'Sur mesure' },
     { label: 'Budget', fait: 'Une flexibilité selon votre budget' },
     { label: 'Service', fait: 'Du personnel qualifié' },
     { label: 'Matériel', fait: 'Location possible' },
@@ -44,45 +44,45 @@ export const site = {
   formules: [
     {
       id: 'buffet', nom: 'Buffet chaud et froid',
-      description: 'Des buffets chauds ou froids, thématiques, que chacun vient composer à son rythme.',
+      description: 'Des buffets chauds ou froids, thématiques, de la street food ou un buffet personnalisé.',
       lignes: ['Buffet chaud ou froid, à thème', 'Street food', 'Buffet personnalisé'],
       photo: 'buffet-chaud-service', detailAVenir: false,
     },
     {
       id: 'diner-assis', nom: 'Dîner assis',
       description: 'Un menu sur mesure en plusieurs services, servi à table.',
-      lignes: ['Menu écrit pour votre événement', 'Plusieurs services', 'Service à table par du personnel qualifié'],
+      lignes: ['Menu sur mesure', 'Plusieurs services', 'Service à table'],
       photo: 'table-verres-assiette', detailAVenir: false,
     },
     {
       id: 'walking-dinner', nom: 'Walking dinner',
       description: 'Un cocktail dînatoire : des buffets et des bouchées servies pendant que les invités circulent.',
-      lignes: ['Buffets', 'Bouchées servies au plateau', 'Verrines et amuse-bouche'],
+      lignes: ['Buffets', 'Bouchées servies'],
       photo: 'plateau-bouchees-cocktail', detailAVenir: false,
     },
     {
       id: 'garden-party', nom: 'Garden party',
-      description: 'La formule en plein air du traiteur, pour recevoir dehors quand la saison s’y prête.',
+      description: 'Formule à confirmer avec l’équipe.',
       lignes: ['Le détail de la formule est à confirmer avec l’équipe'],
       photo: 'table-terrasse-guirlandes', detailAVenir: true,
     },
     {
       id: 'food-truck', nom: 'Food truck',
-      description: 'Un food truck qui sert sur place, pour une soirée décontractée.',
-      lignes: ['Service au comptoir du camion', 'Cuisine de rue'],
-      photo: 'food-truck-sandwich', detailAVenir: false,
+      description: 'Formule à confirmer avec l’équipe.',
+      lignes: ['Le détail de la formule est à confirmer avec l’équipe'],
+      photo: 'food-truck-sandwich', detailAVenir: true,
     },
   ] as Formule[],
   concepts: [
     {
       nom: 'Les Serres d’Hiver', lieu: 'Domaine de Béronsart, Gesves',
       description: 'Un restaurant éphémère d’hiver. C’est là que les fondateurs de Grains de Folie se sont rencontrés.',
-      photo: 'serre-table-dressee',
+      photo: 'verres-lampe-table',
     },
     {
       nom: 'Le Cocon d’Hiver', lieu: 'Ferme de Mehaignoul, Meux',
       description: 'Un second concept éphémère d’hiver, installé dans une ferme.',
-      photo: 'repas-table-longue',
+      photo: 'menu-table-fleurs',
     },
   ] as Concept[],
   salles: [
