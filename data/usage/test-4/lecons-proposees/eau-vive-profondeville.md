@@ -1,1 +1,2 @@
 - 2026-12-18 · eau-vive-profondeville · variante awwwards : le hook de sobriété refuse tout l'appel Bash si une commande (curl) est hors q.sh : rien ne s'exécute, y compris les heredocs ; écrire les scripts avec Write et tout passer par q.sh.
+- 2026-12-18 · eau-vive-profondeville · legacy phase 1 : `sloplint src` ne suit pas l'@import de page.css (FAIL 34 sur Base.astro) ; `capture.mjs` écrit toujours screen-home-desktop.png : un --out distinct par comp ; un waiver mal formaté exige trois champs séparés par ·.

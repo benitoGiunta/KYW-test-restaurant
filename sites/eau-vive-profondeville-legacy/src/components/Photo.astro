@@ -1,0 +1,13 @@
+---
+interface Props { photo: { nom: string; alt: string; w: number; h: number }; sizes?: string; eager?: boolean; ratio?: string; pos?: string; class?: string }
+const { photo, sizes = '100vw', eager = false, ratio, pos = '50% 50%', class: cls = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const src = `${base}photos/${photo.nom}`;
+const w1 = Math.min(800, photo.w);
+const srcset = photo.w >= 1600 ? `${src}-800.webp 800w, ${src}-1600.webp 1600w` : `${src}-800.webp ${w1}w`;
+const ar = ratio ?? `${photo.w} / ${photo.h}`;
+---
+<div class:list={['ph', cls]} data-slot={photo.nom} data-alt={photo.alt} data-credits="eau-vive.be" style={`aspect-ratio:${ar}`}>
+  <img src={`${src}-${photo.w >= 1600 ? 1600 : 800}.webp`} srcset={srcset} sizes={sizes} width={photo.w} height={photo.h} alt={photo.alt}
+    loading={eager ? undefined : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding={eager ? 'sync' : 'async'} style={`object-position:${pos}`} />
+</div>
