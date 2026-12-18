@@ -261,7 +261,7 @@ export const site: Restaurant = {
     capacite: '30 à 75 personnes',
     formats: [
       { titre: 'Soirée d’équipe', texte: 'Raclette à volonté et classement par écuries entre collègues.' },
-      { titre: 'Qualifs puis table', texte: 'Un passage chez Sim-Area avant le repas, avec chrono pour tous.' },
+      { titre: 'Qualifs puis table', texte: 'Un passage chez Sim-Area avant le repas : le chrono compte pour le classement de la soirée.' },
       { titre: 'Soirée sur mesure', texte: 'Date, formule et boissons à définir ensemble sur devis.' },
     ],
     formatsPlaceholder: true,
