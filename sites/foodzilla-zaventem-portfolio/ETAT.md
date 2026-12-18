@@ -18,3 +18,9 @@ Construire ici obligerait à inventer nom, carte, histoire et photos : contraire
 
 ## Hypothèses
 - Le dossier daté du 18/12/2026 est complet et à jour ; pas de recherche complémentaire (hors rôle).
+
+# ETAT : construction-2 (phase 2, 18/12/2026) : sans objet
+- Constat : `sites/foodzilla-zaventem-portfolio/` ne contient que ETAT.md (ni `src/`, ni DESIGN.md, ni package.json). La phase 1 n'a rien construit, volontairement ; la conclusion du dossier (aucune activité de restauration identifiable, faillite ouverte, annuaire Waaks) est confirmée (`dossier.md` ligne 3).
+- Fait : rien à animer ni à finir. Aucun gabarit copié, aucun build, aucun serveur, `agents/` et `gabarits/` intacts. Pas de build à faire passer : il n'y a pas de site.
+- Reste : décision du porteur (abandonner le slug, ou fournir un vrai restaurant) avant toute relance de construction-1.
+- Hypothèse : construire sur des données inventées (nom, carte, photos) violerait la règle des données fictives (commun.md) ; l'agent captures n'a rien à shooter.
