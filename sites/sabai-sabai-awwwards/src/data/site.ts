@@ -28,7 +28,7 @@ export const site = {
 } as const;
 
 /** Horaires : 12:00 à 22:30, tous les jours (thai.cafe/en/restaurants). */
-export const horaires = { ouvre: '12 h', ferme: '22 h 30', o: '12:00', c: '22:30', jours: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as string[] };
+export const horaires = { ouvre: '12 h', ferme: '22 h 30', o: '12:00', c: '22:30', jours: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as string[] };
 export const joursFr = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 
 export const lunch = { prix: 20, texte: 'une entrée et un plat au choix', jusqua: '15 h 30' };
@@ -50,15 +50,15 @@ export const signatures = {
 
 export const histoire = [
   'Sabai Sabai SA est la société mère des groupes Thaï Café et Tenshi. Thaï Café se présente comme la première chaîne de restaurants thaïlandais de Belgique.',
-  'La presse (La Libre, mai 2025) situe le premier restaurant à Ixelles en 2003, ouvert par Michel De Bloos, rejoint en 2005 par Angel Zheng. À confirmer.',
+  'La presse (La Libre, mai 2025) situe le premier restaurant à Ixelles en 2003, ouvert par Michel De Bloos, rejoint en 2005 par Angel Zheng. À confirmer.',
   'À Forest, la maison est au 59 de la rue Marguerite Bervoets. La carte réunit currys, woks, soupes de la rue, dim sum du chef Wong et trois plats signés Yves Mattagne.',
 ];
 export const valeurs = [
-  { titre: 'Circuit court', texte: 'Le groupe s’approvisionne par l’épicerie De Croock, qu’il présente comme son partenaire depuis vingt ans.' },
-  { titre: 'KioBox', texte: 'Un emballage réutilisable : le groupe annonce plus de 5 millions de boîtes à usage unique évitées.' },
+  { titre: 'Circuit court', texte: 'Le groupe s’approvisionne par l’épicerie De Croock, qu’il présente comme son partenaire depuis vingt ans.' },
+  { titre: 'KioBox', texte: 'Un emballage réutilisable : le groupe annonce plus de 5 millions de boîtes à usage unique évitées.' },
 ];
 export const pratique = [
   { titre: 'Sur place, à emporter, en livraison', texte: 'La maison sert à table, prépare vos commandes à emporter et livre.' },
   { titre: 'Langues', texte: `On vous répond en ${'français, néerlandais ou anglais'}.` },
-  { titre: 'Bons cadeaux et allergènes', texte: 'Les bons cadeaux et les informations sur les allergènes sont proposés par l’enseigne : voir thai.cafe.' },
+  { titre: 'Bons cadeaux et allergènes', texte: 'Les bons cadeaux et les informations sur les allergènes sont proposés par l’enseigne : voir thai.cafe.' },
 ];
