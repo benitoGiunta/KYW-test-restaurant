@@ -1,0 +1,1 @@
+- 2026-12-18 : restaurants.json peut lister un traiteur événementiel (Grains de Folie) sans carte ni restaurant ouvert au public ; le contact du site (Ciney, autre téléphone) contredit la BCE ; le curl direct doit passer par un script lancé via q.sh (le hook refuse curl en ligne de commande, même dans un heredoc).
