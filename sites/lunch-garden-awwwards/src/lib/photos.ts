@@ -26,10 +26,10 @@ export const credit = 'photos : Lunch Garden';
 export const photos = {
   salle: { src: salle, alt: 'La salle d’un restaurant Lunch Garden, pleine de monde sous des ballons verts.' },
   boulettes: { src: boulettes, alt: 'Assiette de boulettes sauce tomate et de frites, sur une table en bois clair.' },
-  volauvent: { src: volauvent, alt: 'Assiette garnie sur une table en bois, avec une croustade et des croquettes (légende à confirmer).' },
+  volauvent: { src: volauvent, alt: 'Assiette garnie sur une table en bois, avec une croustade et des croquettes.' },
   moules: { src: moules, alt: 'Casserole de moules et frites.' },
   steak: { src: steak, alt: 'Steak, frites et salade dans une assiette, sur une table en bois clair.' },
-  scampi: { src: scampi, alt: 'Plat de scampis en sauce, avec une portion de riz (légende à confirmer).' },
+  scampi: { src: scampi, alt: 'Plat de scampis en sauce, avec une portion de riz.' },
   mousse: { src: mousse, alt: 'Une mousse au chocolat en verrine et une salade, sur une table en bois.' },
   buffet: { src: buffet, alt: 'Un membre de l’équipe Lunch Garden dispose des pâtisseries au buffet des desserts.' },
   cuisine: { src: cuisine, alt: 'Cuisine ouverte : une cuisinière tend une assiette au comptoir chaud.' },
@@ -44,6 +44,6 @@ export const photos = {
   amis: { src: amis, alt: 'Des amis rient autour d’une table.' },
   salade: { src: salade, alt: 'Grande assiette de salade, sur une table en bois clair.' },
   saumon: { src: saumon, alt: 'Pavé de saumon et purée dans une assiette.' },
-  stoverij: { src: stoverij, alt: 'Plat mijoté de viande avec chicon et maïs, dans une assiette (légende à confirmer).' },
+  stoverij: { src: stoverij, alt: 'Plat mijoté de viande avec chicon et maïs, dans une assiette.' },
 } as const;
 export type CleePhoto = keyof typeof photos;

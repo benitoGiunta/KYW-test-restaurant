@@ -1,8 +1,2 @@
-# ETAT lunch-garden awwwards (phase 3 sur 3, terminée)
-## Fait
-- QA sur preuves : shoots ciblés histoire, réservation, 404, accueil ; audit 0 FAIL ; 4 corrections (CLS, accent masqué, graduation 19 mobile, préchargement police), voir RAPPORT.md.
-- Build final OK, dist/ régénéré, `pnpm index` passé.
-## Reste
-- Passe jury avec critique neuf (Agent indisponible ici) ; relire les contrastNeedsReview ; boutons du hero à 1280×720.
-## Pièges
-- Le 404 des captures de crawl est celui de serve.mjs ; shooter `/404.html`.
+# ETAT révision 1
+F1-1, F2-2, F2-3, F2-4 corrigés et vérifiés ; F2-1 corrigé sur l'accueil (CLS 0), carte encore 0,09 ; F2-5 corrigé en CSS, à capturer. Voir REVISION-1.md. Build à jour dans dist/lunch-garden/awwwards/.

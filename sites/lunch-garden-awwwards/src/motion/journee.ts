@@ -6,6 +6,7 @@
 import { gsap } from 'gsap';
 import { ease, isTouch, onPage, onScroll, prefersReducedMotion } from '../engine';
 import { idle } from './idle';
+import { plageDuJour } from '../data/site';
 
 const D = 8.5, F = 21.5, SPAN = F - D;
 const ratio = (h: number) => gsap.utils.clamp(0, 1, (h - D) / SPAN);
@@ -24,6 +25,26 @@ export function heureBruxelles(d = new Date()) {
   const p = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(d);
   const v = (t: string) => Number(p.find((x) => x.type === t)?.value ?? 0);
   return v('hour') + v('minute') / 60;
+}
+
+/** Jour civil à Bruxelles (année, mois 1-12, jour). */
+function dateBruxelles(d = new Date()) {
+  const p = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(d);
+  const v = (t: string) => Number(p.find((x) => x.type === t)?.value ?? 0);
+  return { a: v('year'), m: v('month'), j: v('day') };
+}
+
+/** Prochaine ouverture strictement après maintenant : { aujourdhui, jour (texte), h }. */
+function prochaineOuverture(now: number) {
+  const { a, m, j } = dateBruxelles();
+  const aujourdhui = plageDuJour(m, j);
+  if (aujourdhui && now < aujourdhui[0]) return { demain: false, d: new Date(Date.UTC(a, m - 1, j, 12)), h: aujourdhui[0] };
+  for (let i = 1; i <= 7; i++) {
+    const d = new Date(Date.UTC(a, m - 1, j + i, 12));
+    const pl = plageDuJour(d.getUTCMonth() + 1, d.getUTCDate());
+    if (pl) return { demain: i === 1, d, h: pl[0] };
+  }
+  return { demain: false, d: new Date(Date.UTC(a, m - 1, j + 1, 12)), h: D };
 }
 
 export function formatHeure(h: number) {
@@ -61,13 +82,20 @@ export function startJournee() {
 
   onPage(({ intro }) => {
     const now = heureBruxelles();
-    const ouvert = now >= D && now < F;
+    const { m: mois, j: jourN } = dateBruxelles();
+    const plage = plageDuJour(mois, jourN);
+    const ouvert = !!plage && now >= plage[0] && now < plage[1];
 
     const etat = document.querySelector<HTMLElement>('[data-etat]');
     if (etat) {
       etat.textContent = ouvert
-        ? `Il est ${formatHeure(now)} à Jambes : c’est ouvert jusqu’à 21\u00a0h\u00a030.`
-        : `Il est ${formatHeure(now)} à Jambes : c’est fermé, réouverture à 8\u00a0h\u00a030.`;
+        ? `Il est ${formatHeure(now)} à Jambes : c’est ouvert jusqu’à ${formatHeure(plage![1])}.`
+        : (() => {
+            const n = prochaineOuverture(now);
+            const quand = n.d.getTime() === Date.UTC(dateBruxelles().a, mois - 1, jourN, 12) ? 'aujourd’hui'
+              : n.demain ? 'demain' : new Intl.DateTimeFormat('fr-BE', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(n.d).replace(/ /g, '\u00a0');
+            return `Il est ${formatHeure(now)} à Jambes : c’est fermé, réouverture ${quand} à ${formatHeure(n.h)}.`;
+          })();
       etat.hidden = false;
     }
 

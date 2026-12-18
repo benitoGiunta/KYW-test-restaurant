@@ -12,7 +12,7 @@ export const site = {
   baselineFr: 'Là où l’on se retrouve.',
   ville: 'Jambes (Namur)',
   url: 'https://kyw-test-restaurant.vercel.app',
-  description: 'Lunch Garden à Jambes : brasserie familiale belge, ouverte tous les jours de 8 h 30 à 21 h 30. Classiques belges, buffets, menu enfants, parking gratuit.',
+  description: 'Lunch Garden à Jambes : brasserie familiale belge, ouverte tous les jours de 8 h 30 à 21 h 30. Classiques belges, buffets, menu enfants, parking gratuit.',
   telephone: '0490 47 59 25',
   telephoneHref: '+32490475925',
   email: 'info@lunchgarden.be',
@@ -29,15 +29,25 @@ export const adresse = { rue: 'Avenue Prince de Liège', numero: '57', cp: '5100
 export const horaires = {
   ouverture: 8.5,
   fermeture: 21.5,
-  texte: '8 h 30 à 21 h 30',
+  texte: '8 h 30 à 21 h 30',
   jours: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'],
   feries: [
-    { jour: '24 décembre', plage: '8 h 30 à 15 h 30' },
+    { jour: '24 décembre', plage: '8 h 30 à 15 h 30' },
     { jour: '25 décembre', plage: 'Fermé' },
-    { jour: '31 décembre', plage: '8 h 30 à 15 h 30' },
-    { jour: '1er janvier', plage: '11 h à 20 h' },
+    { jour: '31 décembre', plage: '8 h 30 à 15 h 30' },
+    { jour: '1er janvier', plage: '11 h à 20 h' },
   ],
 } as const;
+
+/** Horaires exceptionnels (mois, jour) : heures décimales, ou null si fermé. Source : donnees.json, horaires_feestdagen. */
+const EXCEPTIONS: Record<string, [number, number] | null> = {
+  '12-24': [8.5, 15.5], '12-25': null, '12-31': [8.5, 15.5], '1-1': [11, 20],
+};
+/** Plage d'ouverture d'un jour civil (mois 1-12), null si fermé. */
+export function plageDuJour(mois: number, jour: number): [number, number] | null {
+  const k = `${mois}-${jour}`;
+  return k in EXCEPTIONS ? EXCEPTIONS[k] : [horaires.ouverture, horaires.fermeture];
+}
 
 export const equipements = [
   'Parking gratuit',
@@ -55,7 +65,7 @@ const enRestaurant = 'prix en restaurant';
 
 export const carte: Categorie[] = [
   {
-    id: 'ontbijt', titre: 'Petit-déjeuner', origine: 'Ontbijt', quand: 'Dès 8 h 30',
+    id: 'ontbijt', titre: 'Petit-déjeuner', origine: 'Ontbijt', quand: 'Dès 8 h 30',
     intro: 'Le « Goedemorgen » de la maison : un petit-déjeuner pour emporter, ou le temps de s’asseoir.',
     plats: [
       { nom: 'Express Deal', description: 'Ontbijtkoek et boisson chaude.', note: enRestaurant },
@@ -90,7 +100,7 @@ export const carte: Categorie[] = [
     ],
   },
   {
-    id: 'teatime', titre: 'Tea time', origine: 'Tea Time', quand: '14 h 30 à 17 h',
+    id: 'teatime', titre: 'Tea time', origine: 'Tea Time', quand: '14 h 30 à 17 h',
     intro: 'Pannenkoeken faites maison, buffet de desserts, café.',
     plats: [
       { nom: 'Pannenkoeken', description: 'Crêpe fraîche maison : sucre, miel, chocolat, confiture, pâte de spéculoos, chantilly, ou fraises belges en saison.', note: enRestaurant },
@@ -108,17 +118,17 @@ export const carte: Categorie[] = [
 
 export type Deal = { nom: string; quand: string; prix: string; precision: string };
 export const deals: Deal[] = [
-  { nom: 'Dinsdag Deal', quand: 'Chaque mardi dès 17 h', prix: '9,99 €', precision: 'Scampi diabolique.' },
+  { nom: 'Dinsdag Deal', quand: 'Chaque mardi dès 17 h', prix: '9,99 €', precision: 'Scampi diabolique.' },
   { nom: 'Student Deal', quand: 'Tous les jours', prix: '9,99 €', precision: 'Un plat et une boisson, pour les moins de 28 ans, sur présentation de la carte étudiant.' },
-  { nom: 'Kids Avonden', quand: 'Mercredi et dimanche dès 17 h', prix: '3,50 €', precision: 'Au lieu de 6,99 €, par tranche d’achat de 15 €.' },
+  { nom: 'Kids Avonden', quand: 'Mercredi et dimanche dès 17 h', prix: '3,50 €', precision: 'Au lieu de 6,99 €, par tranche d’achat de 15 €.' },
 ];
 
 /** La journée, du premier café au dernier plateau : les faits datés du site, rien d’autre. */
 export const journee = [
-  { heure: '8 h 30', titre: 'Ontbijt', texte: 'Express Deal, Breakfast Deal, Breakfast Combo. Le dimanche, buffet de petit-déjeuner à volonté à 18,99 €, 6,99 € pour les enfants.' },
+  { heure: '8 h 30', titre: 'Ontbijt', texte: 'Express Deal, Breakfast Deal, Breakfast Combo. Le dimanche, buffet de petit-déjeuner à volonté à 18,99 €, 6,99 € pour les enfants.' },
   { heure: 'Midi et soir', titre: 'Lunch et dîner', texte: 'Grill, salades, pâtes et wok, et les classiques belges : vol-au-vent, boulettes sauce tomate, hamrolletjes met witloof.' },
-  { heure: '14 h 30', titre: 'Tea time', texte: 'Pannenkoeken maison jusqu’à 17 h, buffet de desserts, café.' },
-  { heure: '17 h', titre: 'Les soirs de deal', texte: 'Le mardi, scampi diabolique à 9,99 €. Le mercredi et le dimanche, le menu enfant à 3,50 € au lieu de 6,99 €.' },
+  { heure: '14 h 30', titre: 'Tea time', texte: 'Pannenkoeken maison jusqu’à 17 h, buffet de desserts, café.' },
+  { heure: '17 h', titre: 'Les soirs de deal', texte: 'Le mardi, scampi diabolique à 9,99 €. Le mercredi et le dimanche, le menu enfant à 3,50 € au lieu de 6,99 €.' },
 ] as const;
 
 export const histoire = [
