@@ -1,0 +1,1 @@
+- 2026-12-18 : site WordPress/Divi La-Carte.be (le-darville) : cartes en texte HTML sur /menus-et-carte/ (strip des balises), curl direct interdit hors q.sh (hook), WebFetch suffit pour les pages tierces ; le BCE de restaurants.json diffère de celui du site.
