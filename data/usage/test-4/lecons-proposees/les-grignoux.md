@@ -1,0 +1,1 @@
+- 2026-12-18 : ASBL cinéma (grignoux.be, Astro) : les brasseries sont dans /fr/brasserie-sauveniere etc., carte en PDF (pdftotext -layout), peu de photos réelles (og:image 1200 px) ; choisir l'établissement le plus documenté et le dire.
