@@ -1,5 +1,5 @@
 // Tout le contenu vit ici. Source : data/restaurants/grains-de-folie/ (donnees.json, dossier.md, photos/index.json, site actuel).
-// Rien d'inventé : prix, horaires, avis, réseaux restent absents ; ce qui est à confirmer est marqué `aConfirmer`.
+// Rien d'inventé : prix, horaires, avis, réseaux restent absents ; les données absentes sont omises.
 import photosJson from './photos.json';
 
 export interface Photo { src: string; alt: string; largeur: number; hauteur: number; placeholder: boolean }
@@ -62,14 +62,14 @@ export const site = {
     },
     {
       id: 'garden-party', nom: 'Garden party',
-      description: 'Formule à confirmer avec l’équipe.',
-      lignes: ['Le détail de la formule est à confirmer avec l’équipe'],
+      description: 'Une formule sur mesure, précisée avec l’équipe lors du devis.',
+      lignes: [],
       photo: 'table-terrasse-guirlandes', detailAVenir: true,
     },
     {
       id: 'food-truck', nom: 'Food truck',
-      description: 'Formule à confirmer avec l’équipe.',
-      lignes: ['Le détail de la formule est à confirmer avec l’équipe'],
+      description: 'Une formule sur mesure, précisée avec l’équipe lors du devis.',
+      lignes: [],
       photo: 'food-truck-sandwich', detailAVenir: true,
     },
   ] as Formule[],

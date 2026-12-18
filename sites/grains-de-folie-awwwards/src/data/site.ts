@@ -59,7 +59,7 @@ export const clients = ['Steveny', 'UCM', 'ADN', 'Belfius', 'Defrancq', 'BEP', '
 
 export const histoire = [
   'Selon son site, Grains de Folie est né en 2022 de la rencontre de deux acteurs de l’événementiel, Vincent et Pierre, et d’un professionnel de la restauration, Bruno. Ils se sont croisés au restaurant éphémère Les Serres d’Hiver, au Domaine de Béronsart.',
-  'De cette rencontre est resté un métier : mettre la cuisine au service d’un événement, de la réception d’entreprise à la réception privée. Le site cite aussi des concepts éphémères d’hiver : Les Serres d’Hiver à Gesves et Le Cocon d’Hiver à la ferme de Mehaignoul, à Meux.',
+  'De cette rencontre est resté un métier : mettre la cuisine au service d’un événement, de la réception d’entreprise à la réception privée. On retrouve aussi des concepts éphémères d’hiver : Les Serres d’Hiver à Gesves et Le Cocon d’Hiver à la ferme de Mehaignoul, à Meux.',
 ];
 
 export const equipe = [

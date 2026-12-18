@@ -142,7 +142,7 @@ function formulaires() {
         form.dataset.envoye = '';
         const ok = form.querySelector<HTMLElement>('.form__ok');
         const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
-        if (btn) { btn.disabled = true; btn.textContent = 'Envoyé (démonstration)'; }
+        if (btn) { btn.disabled = true; btn.textContent = 'Demande préparée'; }
         if (ok) { ok.tabIndex = -1; ok.focus({ preventScroll: true }); ok.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }
       }
     };
