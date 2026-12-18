@@ -1,7 +1,9 @@
 ---
 import { site } from '../data/site';
 const base = import.meta.env.BASE_URL;
-const liens = [
+const { accueil = false } = Astro.props;
+const ancre = (h: string) => (accueil ? h : `${base}${h}`);
+const liens: [string, string][] = [
   ['La cuisine', '#cuisine'], ['La terrasse', '#terrasse'], ['Les soirées', '#soirees'], ['Horaires', '#horaires'],
 ];
 ---
@@ -10,9 +12,18 @@ const liens = [
     <a class="nav__brand" href={base} aria-label={`${site.nom}, accueil`}>{site.nom}</a>
     <nav class="nav__links" aria-label="Sections">
       <ul>
-        {liens.map(([l, h]) => <li><a href={h}>{l}</a></li>)}
+        {liens.map(([l, h]) => <li><a href={ancre(h)}>{l}</a></li>)}
       </ul>
     </nav>
-    <a class="btn btn--solid nav__cta" href={`tel:${site.tel}`}><span>Appeler</span></a>
+    <div class="nav__end">
+      <a class="btn btn--ghost nav__cta" href={`tel:${site.tel}`}><span>Appeler</span></a>
+      <button class="btn btn--ghost nav__toggle" type="button" popovertarget="menu" aria-controls="menu" aria-expanded="false"><span>Menu</span></button>
+    </div>
   </div>
+  <nav id="menu" class="nav__menu" popover aria-label="Menu">
+    <ul>
+      {liens.map(([l, h]) => <li><a href={ancre(h)}>{l}</a></li>)}
+    </ul>
+    <a class="btn btn--ghost" href={`tel:${site.tel}`}><span>Appeler le {site.telAffiche}</span></a>
+  </nav>
 </header>
