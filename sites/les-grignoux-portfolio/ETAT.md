@@ -1,4 +1,4 @@
-# ETAT, les-grignoux · portfolio · phase 2 sur 3 faite (construction-2, 18/12/2026) ; phase 1 en dessous
+# ETAT, les-grignoux · portfolio · PHASE 3 FAITE (QA, 18/12/2026, voir RAPPORT.md ; nav mobile corrigée, build OK) ; phase 2 sur 3 faite (construction-2, 18/12/2026) ; phase 1 en dessous
 
 ## Phase 2 (construction-2) : fait
 - Table (signature) : `.table .table__rail` (le rail s'affichait en desktop, section 1571 px) ; `.table { padding-block: 0 }` donc section = 100svh ; titre sur une ligne en desktop ; 2 rangées de 4 tirages (y 2-4 % et 62-64 %) avec bande libre au centre ; 3 objets (verre, citron, fourchette) repositionnés hors du titre.
