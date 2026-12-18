@@ -9,3 +9,4 @@
 - 2026-12-18 · legacy phase 2 · Pas d'outil Agent en session d'agent : la revue du hero par sous-agent frais est impossible, elle est notée `self` au stamp.
 - 2026-12-18 · Le pied de page sombre d'un gabarit hérite de `.muted` (couleur d'encre) : toujours redéfinir `.footer .muted` ; un `aria-label` sur un lien dont le texte visible diffère déclenche `label-content-name-mismatch` (préférer un `sr-only`).
 - 2026-12-18 : axe signale un faux positif de contraste sur un en-tête en mix-blend-mode: difference ; ne pas le traiter comme un défaut, le justifier.
+- 2026-12-18 · variante-legacy phase 3 : un titre ajusté par JS (.fit) doit réserver sa hauteur en CSS (min-height en svh), sinon CLS ~0,3 ; et une chaîne HTML avec href dans un script inline est crawlée comme lien cassé par audit.mjs.

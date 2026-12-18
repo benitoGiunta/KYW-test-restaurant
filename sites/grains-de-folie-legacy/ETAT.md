@@ -1,4 +1,4 @@
-# ETAT · grains-de-folie-legacy · construction-2 (phase 2 sur 3), 2026-12-18
+# ETAT · grains-de-folie-legacy · construction-3 (phase 3 sur 3), 2026-12-18
 
 ## Fait
 - Audit (`AUDIT.md`), approche, deal 3/3 (Broadside), draw `ded605` (forme remplacée, voir DESIGN.md), scaffold, stamp et critique en tête de `page.css`, `comp.md`, `DESIGN.md` (Picks, Approche, Thème, Composants, Sur-utilisation).
@@ -34,3 +34,7 @@
 - Comp : `capture.mjs` n'a rendu qu'un écran ; choix c1 par raisonnement.
 - sloplint sur `dist/` statique signale FAIL 26a/34 (CSS externe non lu) : faux positifs prouvés par grep dans `_astro/*.css`. Waive 8 et 23 écrits au stamp.
 - `sites/_test-legacy/` (référencé par commun.md pour `astro.config.mjs`) n'existe pas : config copiée de `sites/bayti-legacy/`.
+
+## Phase 3 faite (QA, 2026-12-18)
+- Corrigé : CLS accueil (0,297 → 0,095), faux lien 404 du devis, sloplint 6a / 26a / 44d (0 FAIL sur l'accueil). Détail : RAPPORT.md.
+- Reste : REFLEX 59, 77, 78, 44a/44c sur pages intérieures ; revue finish, gates jugées, checklist DESIGN.md (72), entrée `$LOG` non faites ; sloplint complet à relancer après le réglage 32svh ; 404 contraste footer à revérifier. Serveurs arrêtés.
