@@ -1,10 +1,12 @@
 ---
 // Marquee d'état : sans JS, les jours de service ; avec JS, « Ouvert » ou « Fermé » calculé depuis site.horaires (aucune date en dur).
 import { site, adresseLigne } from '../data/site';
-const base = ['Ouvert 7 jours sur 7, de 8h30 à 21h30', adresseLigne(), 'Parking gratuit'];
+const base = ['Ouvert tous les jours, de 8h30 à 21h30', adresseLigne(), 'Parking gratuit'];
+// Jours de fête (jour-mois, sans année), prioritaires sur le jour de semaine ; [] = fermé. Source : donnees.json > horaires_feestdagen.
+const fetes = JSON.stringify({ '24-12': [['08:30', '15:30']], '31-12': [['08:30', '15:30']], '25-12': [], '01-01': [['11:00', '20:00']] });
 const horaires = JSON.stringify(site.horaires.map((h) => ({ j: h.jour, c: h.creneaux })));
 ---
-<div class="marquee" data-marquee data-horaires={horaires} aria-label="État du restaurant">
+<div class="marquee" data-marquee data-horaires={horaires} data-fetes={fetes} role="status" aria-label="État du restaurant">
   <div class="marquee__piste">
     {[0, 1].map((k) => (
       <p class="marquee__groupe" aria-hidden={k === 1 ? 'true' : undefined}>

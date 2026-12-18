@@ -35,14 +35,16 @@ function marquee() {
   if (!root) return () => {};
   const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const horaires = JSON.parse(root.dataset.horaires || '[]') as { j: string; c: { ouverture: string; fermeture: string }[] }[];
+  const fetes = JSON.parse(root.dataset.fetes || '{}') as Record<string, string[][]>;
   const parJour = (j: string) => horaires.find((h) => h.j === j);
   const peindre = () => {
     // Heure et jour de Namur (Europe/Brussels), pas ceux du visiteur.
-    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
     const hhmm = `${p.hour}:${p.minute}`;
     const idx = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday);
     const d = { getDay: () => idx };
-    const auj = parJour(jours[d.getDay()]);
+    const fete = fetes[`${p.day}-${p.month}`];
+    const auj = fete ? { j: 'fête', c: fete.map(([o, f]) => ({ ouverture: o, fermeture: f })) } : parJour(jours[d.getDay()]);
     let texte = 'Horaires du jour';
     let etat = '';
     const ouvert = auj?.c.find((c) => c.ouverture <= hhmm && hhmm < c.fermeture);
@@ -51,7 +53,9 @@ function marquee() {
     else if (suivant) { texte = `Fermé en ce moment, ouverture à ${suivant.ouverture}`; etat = 'is-ferme'; }
     else {
       for (let k = 1; k <= 7; k++) {
-        const h = parJour(jours[(d.getDay() + k) % 7]);
+        const t = new Date(Date.UTC(2001, Number(p.month) - 1, Number(p.day) + k)); // année neutre : seul jour-mois compte
+        const fk = fetes[`${String(t.getUTCDate()).padStart(2, '0')}-${String(t.getUTCMonth() + 1).padStart(2, '0')}`];
+        const h = fk ? { j: jours[(d.getDay() + k) % 7], c: fk.map(([o, f]) => ({ ouverture: o, fermeture: f })) } : parJour(jours[(d.getDay() + k) % 7]);
         if (h && h.c.length) { texte = `Fermé en ce moment, prochain service ${h.j} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
       }
     }
