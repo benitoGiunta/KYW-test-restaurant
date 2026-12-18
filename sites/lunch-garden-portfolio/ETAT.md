@@ -34,3 +34,7 @@
 - Dates des suggestions saisonnières du site client non reprises (obsolètes) ; Verwenontbijt « le dimanche, selon restaurant » (à confirmer).
 - Pas de réservation en ligne : CTA « Nous trouver » ; groupes → formulaire du site client (`lunchgarden.be/nl/groepen`).
 - Placeholders : 3 avis d'exemple (accueil), marqués « exemples » ; aucun autre élément inventé. Photos : celles de la chaîne, pas de Jambes (à signaler au client).
+
+## Phase 3 (QA) : faite (18/12/2026)
+- QA-build.md lu ; 404 des captures = faux positif serveur (vraie 404 : 0 violation). `fetchpriority="high"` sur l'image hero (index, histoire). Build final OK, rapport dans RAPPORT.md.
+- Reste : sloplint/index/publication par la session mère ; LCP mobile ~2,6 s bridé.
