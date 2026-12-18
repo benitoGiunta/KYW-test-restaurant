@@ -1,7 +1,11 @@
-// Mouvement global (phase 1 : transition de base seulement ; signature « minutage » et repos en phase 2).
+// Mouvement global, appelé une fois par l'adaptateur (engine/astro.ts).
 // Transition « changement de service » : le rideau Tablier monte du bas (0,6 s) puis se retire vers le haut (0,7 s).
 import { gsap } from 'gsap';
 import { setTransition, ease } from '../engine';
+import { startIdle } from './idle';
+import { startMinutage } from './minutage';
+import { startMenu } from './menu';
+import { startApercu } from './apercu';
 
 export function setupMotion() {
   const panneau = (c: HTMLElement) => c.querySelector<HTMLElement>('.curtain__panel')!;
@@ -14,4 +18,8 @@ export function setupMotion() {
       .set(c, { autoAlpha: 0 })
       .set(panneau(c), { clearProps: 'clipPath' }),
   });
+  startIdle();
+  startMinutage();
+  startMenu();
+  startApercu();
 }

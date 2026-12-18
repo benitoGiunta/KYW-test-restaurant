@@ -31,17 +31,31 @@ section[data-ton], footer[data-ton] { background: var(--c-bg); color: var(--c-fg
 .site-header a { pointer-events: auto; }
 .brand { font-family: var(--f-display); font-weight: 600; font-size: 1.15rem; letter-spacing: -0.02em; }
 .nav { display: flex; gap: calc(var(--u) * 2.2); align-items: center; font-size: var(--t-s); font-weight: 500; }
-.nav a { padding-block: 0.5rem; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.3s ease; }
-.nav a:hover, .nav a[aria-current='page'] { background-size: 100% 1px; }
+/* Rôle « nav » : le trait se tire de gauche à droite (la ligne du temps) ; la page courante l'a déjà, le survol l'épaissit. */
+.nav a, .brand { padding-block: 0.75rem; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.45rem) / 0 1px no-repeat; transition: background-size 0.35s var(--ease-soft); }
+.nav a[aria-current='page'] { background-size: 100% 1px; }
+.nav a:focus-visible, .brand:focus-visible { background-size: 100% 2px; }
+@media (hover: hover) { .nav a:hover, .brand:hover { background-size: 100% 2px; } }
+.horloge { font-family: var(--f-display); font-weight: 500; font-size: var(--t-s); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.menu-btn { display: none; min-height: 2.75rem; padding-inline: 0.2rem; color: inherit; font-size: var(--t-s); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; pointer-events: auto; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.6rem) / 100% 1px no-repeat; }
+.menu-btn:active, .btn:active { scale: 0.97; }
 
 /* Boutons */
-.btn { display: inline-flex; align-items: center; gap: 0.6em; min-height: 3rem; padding: 0.8rem 1.4rem; border: 1px solid currentColor; font-weight: 500; font-size: var(--t-s); letter-spacing: 0.02em; transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease; }
-.btn--fill { background: var(--c-accent); border-color: var(--c-accent); color: var(--tablier); }
-.btn--fill:hover { background: var(--c-fg); border-color: var(--c-fg); color: var(--c-bg); }
-.btn:not(.btn--fill):hover { background: var(--c-fg); color: var(--c-bg); }
+/* Rôle « CTA » : le remplissage minuté, une barre de progression qui traverse le bouton de gauche à droite. */
+.btn { display: inline-flex; align-items: center; gap: 0.6em; min-height: 3rem; padding: 0.8rem 1.4rem; border: 1px solid currentColor; font-weight: 500; font-size: var(--t-s); letter-spacing: 0.02em;
+  background: linear-gradient(var(--c-fg), var(--c-fg)) 0 0 / 0% 100% no-repeat; transition: background-size 0.45s var(--ease-soft), color 0.3s var(--ease-soft), border-color 0.3s var(--ease-soft), scale 0.2s var(--ease-soft); }
+.btn--fill { background-color: var(--c-accent); border-color: var(--c-accent); color: var(--tablier); }
+.btn:focus-visible { background-size: 100% 100%; color: var(--c-bg); border-color: var(--c-fg); }
+@media (hover: hover) { .btn:hover { background-size: 100% 100%; color: var(--c-bg); border-color: var(--c-fg); } }
 .btns { display: flex; flex-wrap: wrap; gap: var(--s-tight); }
-.link { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size 0.3s ease, color 0.2s ease; }
-.link:hover { background-size: 0 1px; color: var(--c-accent); }
+/* Rôle « lien texte » : souligné au repos ; au survol le trait s'épaissit et passe à l'orange. */
+.link { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size 0.3s var(--ease-soft), color 0.2s var(--ease-soft); }
+.link:focus-visible { background-size: 100% 3px; color: var(--c-accent); }
+@media (hover: hover) { .link:hover { background-size: 100% 3px; color: var(--c-accent); } }
+.fin .tel.link:focus-visible { color: var(--c-fg); }
+@media (hover: hover) { .fin .tel.link:hover { color: var(--c-fg); } }
+.kyw-footer__link:focus-visible { text-decoration: underline; }
+@media (hover: hover) { .kyw-footer__link:hover { text-decoration: underline; } }
 
 /* Images */
 .ph { overflow: hidden; background: color-mix(in srgb, var(--c-fg) 12%, transparent); }
@@ -199,3 +213,66 @@ section[data-ton], footer[data-ton] { background: var(--c-bg); color: var(--c-fg
   .display--mega { font-size: clamp(3.2rem, 17.5vw, 5rem); }
 }
 @media (max-width: 800px) { .hero__txt { grid-template-columns: 1fr; } }
+
+/* ===== Phase 2 : le minutage en mouvement ===== */
+/* Rail horaire : le filet orange se tire à l'heure dite (GSAP tweene --b, jamais le transform). */
+.tc { position: relative; }
+.tc::before { content: ''; position: absolute; inset: -1px 0 auto 0; height: 2px; background: var(--c-accent); transform-origin: 0 50%; scale: var(--b, 1) 1; }
+
+/* Feuille de route du hero : l'aiguille lit la soirée type, la case en cours s'allume. */
+.feuille-zone { position: relative; }
+.feuille li { transition: background-color 0.5s var(--ease-soft); }
+.feuille li.is-now { background: color-mix(in srgb, var(--c-accent) 9%, transparent); }
+.feuille li.is-now span { color: var(--c-fg); }
+.aiguille { position: absolute; left: 0; top: 0; bottom: 0; width: 0; pointer-events: none; }
+.aiguille__trait { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--c-accent); }
+.aiguille__h { position: absolute; bottom: calc(100% + 0.35rem); left: 0; translate: -50% 0; font-family: var(--f-display); font-size: var(--t-xs); font-weight: 500; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; color: var(--c-accent); white-space: nowrap; }
+.hero__feuille { padding-top: 1.4rem; overflow-x: clip; }
+
+/* Index des formules (accueil) : la ligne entière est le lien ; au survol le nom avance d'un cran, le filet du bas se tire, la vignette part suivre le pointeur. */
+[data-index] li { position: relative; }
+[data-index] .n { background: none; }
+[data-index] .n::after { content: ''; position: absolute; inset: 0; }
+[data-index] .n > span { display: inline-block; transition: translate 0.45s var(--ease-soft), color 0.3s var(--ease-soft); }
+[data-index] li::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--c-accent); transform-origin: 0 50%; scale: 0 1; transition: scale 0.6s var(--ease-out); }
+[data-index] .t img { transition: opacity 0.35s var(--ease-soft), scale 0.6s var(--ease-out); }
+[data-index] li:has(.n:focus-visible)::after, [data-index] li.is-vu::after { scale: 1 1; }
+[data-index] li:has(.n:focus-visible) .n > span, [data-index] li.is-vu .n > span { translate: 0.35em 0; color: var(--c-accent); }
+[data-index] li.is-vu .t img { opacity: 0.25; scale: 1.06; }
+[data-index] li:has(.n:focus-visible) .t img { scale: 1.06; }
+[data-index] .n:focus-visible { outline-offset: 6px; }
+@media (hover: hover) { [data-index] li:hover::after { scale: 1 1; } [data-index] li:hover .n > span { translate: 0.35em 0; color: var(--c-accent); } }
+[data-index] li:active .n > span { scale: 0.98; }
+.apercu { position: fixed; left: 0; top: 0; width: clamp(14rem, 22vw, 24rem); aspect-ratio: 4 / 5; pointer-events: none; translate: -50% -50%; opacity: 0; visibility: hidden; z-index: 5; overflow: hidden; }
+.apercu img { width: 100%; height: 100%; object-fit: cover; }
+@media (hover: none), (pointer: coarse) { .apercu { display: none; } }
+
+/* En-tête : horloge au centre ; menu plein écran au téléphone. */
+.site-header__in > .horloge { flex: 0 0 auto; }
+.carnet { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--c-bg); color: var(--c-fg); }
+.carnet::backdrop { background: rgb(17 18 22 / 0.6); }
+.carnet__in { min-height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: var(--s-med); padding: calc(var(--u) * 1.5) var(--gutter) var(--s-med); }
+.carnet__top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--c-line); }
+.carnet__top .tc__h { font-family: var(--f-display); font-size: var(--t-m); color: var(--c-accent); }
+.carnet__liens { list-style: none; padding: 0; align-self: center; display: grid; }
+.carnet__liens a { display: flex; align-items: baseline; gap: 1rem; padding-block: 0.7rem; border-bottom: 1px solid var(--c-line); font-family: var(--f-display); font-weight: 500; font-size: clamp(2.4rem, 12vw, 4rem); letter-spacing: -0.04em; line-height: 1; }
+.carnet__h { font-size: var(--t-s); letter-spacing: 0.02em; color: var(--c-accent); font-variant-numeric: tabular-nums; min-width: 3.2rem; }
+.carnet__liens a[aria-current='page'] { color: var(--c-accent); }
+.carnet__liens a:focus-visible { color: var(--c-accent); }
+@media (hover: hover) { .carnet__liens a:hover { color: var(--c-accent); } }
+.carnet__tel { justify-content: center; min-height: 3.25rem; }
+html.menu-ouvert { overflow: hidden; }
+@media (max-width: 640px) {
+  .site-header .nav { display: none; }
+  .site-header .menu-btn { display: inline-flex; align-items: center; }
+  .hero__feuille { padding-top: 0; }
+  .aiguille { display: none; }
+}
+
+/* Mouvement réduit et sans JS : l'état dessiné reste (filets pleins, aiguille posée par le script sur le cocktail). */
+html:not(.motion) .tc::before { scale: 1 1; }
+.carnet .menu-btn { display: inline-flex; align-items: center; }
+/* Le cadre s'écarte (patterns.md § 6) : en descendant, marque et liens remontent hors champ ; l'horloge reste, la soirée continue. */
+.site-header .brand, .site-header .nav, .site-header .menu-btn { transition: translate 0.5s var(--ease-soft), opacity 0.4s var(--ease-soft), background-size 0.35s var(--ease-soft); }
+.site-header.is-ecarte .brand, .site-header.is-ecarte .nav, .site-header.is-ecarte .menu-btn { translate: 0 -160%; opacity: 0; }
+.site-header:focus-within .brand, .site-header:focus-within .nav, .site-header:focus-within .menu-btn { translate: none; opacity: 1; }
