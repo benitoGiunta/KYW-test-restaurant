@@ -1,0 +1,1 @@
+- 2026-12-18 : domaine client redirigeant vers un autre domaine/enseigne (diabolo-events.be vers lapiste-bistro.be, lieu hors Namur) : lire finalUrl dans infos.json, relier à la société par l'ancien article de presse/circuit (mêmes téléphone et e-mail), signaler l'écart de lieu.
