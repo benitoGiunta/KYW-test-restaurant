@@ -33,7 +33,7 @@ export const site = {
     { nom: 'TikTok', url: 'https://www.tiktok.com/@thaicafe_officiel' },
   ],
   groupeLiens: [
-    { nom: 'Thaï Café', url: 'https://thai.cafe', ligne: 'La première chaîne de restaurants thaïlandais de Belgique.' },
+    { nom: 'Thaï Café', url: 'https://thai.cafe', ligne: 'Selon le groupe, la première chaîne de restaurants thaïlandais de Belgique.' },
     { nom: 'Tenshi', url: 'https://tenshi.cafe', ligne: 'Chaîne de restaurants de spécialités japonaises.' },
     { nom: 'KioBox', url: 'https://kiobox.eu', ligne: 'Emballages réutilisables et recyclables, sur le principe de la consigne. Plus de 5\u00a0millions de boîtes à usage unique évitées, selon sabaisabai.be.' },
   ],

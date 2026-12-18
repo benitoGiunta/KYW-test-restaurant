@@ -4,11 +4,16 @@ import Nav from '../components/Nav.astro';
 import Foot from '../components/Foot.astro';
 import '../styles/page.css';
 import { site, adresseLigne } from '../data/site';
-interface Props { title: string; description?: string; current?: string }
-const { title, description = site.description, current = '' } = Astro.props;
+interface Props { title: string; description?: string; current?: string; erreur?: boolean }
+const { title, description = site.description, current = '', erreur = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const origine = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
 const canonical = new URL(Astro.url.pathname, origine).href;
+const fontFiles = ['sofia-200', 'sofia-400', 'barlow-400'];
+const ff = (fam: string, w: string, f: string) => `@font-face{font-family:"${fam}";font-weight:${w};font-style:normal;font-display:swap;src:url(${base}fonts/${f}.woff2) format("woff2")}`;
+const fontCss = [ff('Sofia Sans Extra Condensed', '200', 'sofia-200'), ff('Sofia Sans Extra Condensed', '400', 'sofia-400'), ff('Barlow', '400 500', 'barlow-400'),
+  '@font-face{font-family:"Sofia repli";src:local("Arial Narrow"),local("Arial");size-adjust:70%;ascent-override:129%;descent-override:43%;line-gap-override:0%}',
+  '@font-face{font-family:"Barlow repli";src:local("Arial");size-adjust:96%;ascent-override:104%;descent-override:21%;line-gap-override:0%}'].join('');
 const ogImage = new URL(`${base}photos/01-pad-thai.webp`, origine).href;
 const jsonld = {
   '@context': 'https://schema.org',
@@ -31,7 +36,7 @@ const jsonld = {
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0f0c0a" />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
-    <link rel="canonical" href={canonical} />
+    {!erreur && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_BE" />
     <meta property="og:site_name" content={site.nom} />
@@ -39,12 +44,11 @@ const jsonld = {
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@200;400&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet" />
+    {fontFiles.map((f) => <link rel="preload" href={`${base}fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
+    <style is:inline set:html={fontCss}></style>
     <style is:global>html, body { overflow-x: clip; }</style>
     <script>document.documentElement.classList.add('js')</script>
-    <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+    {!erreur && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
   </head>
   <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
@@ -67,7 +71,7 @@ const jsonld = {
       const jour = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date()).toLowerCase();
       document.querySelectorAll('.schedule-day').forEach((d) => {
         const dt = d.querySelector('dt');
-        if (dt && dt.textContent?.trim().toLowerCase() === jour) {
+        if (dt && ((d as HTMLElement).dataset.all !== undefined || dt.textContent?.trim().toLowerCase() === jour)) {
           d.setAttribute('aria-current', 'date');
           const m = document.createElement('span'); m.className = 'today'; m.textContent = 'Aujourd’hui'; dt.append(m);
         }
