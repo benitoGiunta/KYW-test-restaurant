@@ -39,3 +39,7 @@
 - Fait : REVUE-2.md écrite, 14 corrections de REVISION-1 vérifiées (toutes confirmées). Verdict A_CORRIGER : 1 F1 (méta réservation « par téléphone »), 2 F2 (CLS bureau 0,062 pastille, contraste lignes inactives de la scène), 3 F3.
 - Reste : correction de F1-A, F2-A, F2-B, F3-1 (nbsp avant « : » dans site.ts:62) par la session de correction.
 - Pièges : mesurer le LCP sans défiler ; la progression d'allumage de la scène épinglée n'a pas été rejouée pas à pas.
+
+## Relecture passe 3 (relecteur-site, 18/12/2026)
+- Fait : REVUE-3.md écrite ; REVISION-2 vérifiée (F1-A, F2-B, F3-1 corrigés ; pastille stable, CLS 0,025 à 0,029 hors 4G lente). Verdict A_CORRIGER : 0 F1, 1 F2 (F2-C bascule de police, CLS 0,21 accueil 1440 et 0,10 mobile sous CPU x4 + 4G), F3 restants.
+- Reste : fallback à métriques alignées ou `font-display: optional` ; F3-2 et F3-3.
