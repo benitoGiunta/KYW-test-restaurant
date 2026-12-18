@@ -1,0 +1,1 @@
+- 2026-12-18 : site Nuxt + Sanity (lunchgarden.be) : le contenu complet (carte, horaires, GPS, téléphone) est dans `<page>/_payload.json` (format devalue à résoudre), les images en originaux sur cdn.sanity.io/images/<projet>/production/<hash>-<L>x<H>.<ext> ; chaîne : l'adresse de restaurants.json est le siège, choisir l'établissement local.
