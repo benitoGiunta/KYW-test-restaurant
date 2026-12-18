@@ -1,4 +1,4 @@
-# ETAT — le-darville · portfolio · phase 2 sur 3 (construction-2)
+# ETAT — le-darville · portfolio · phase 3 sur 3 (QA) : TERMINE
 
 ## Fait (phase 1)
 - Gabarit velours adapté (matrice dans DESIGN.md), contenu complet, 7 pages, photos, favicon, og.jpg, build OK.
@@ -21,3 +21,6 @@
 
 ## Hypotheses
 - Horaires de services illustratifs (inchanges). Aucune donnee nouvelle ajoutee en phase 2.
+
+## Phase 3 (QA)
+- aria-label du logo retire (axe 0 violation), meta description 148 car., build OK. RAPPORT.md ecrit. Points ouverts : voir RAPPORT.md.

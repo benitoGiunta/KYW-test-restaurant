@@ -57,7 +57,7 @@ export const site: Restaurant = {
   nom: "Le D'Arville",
   baseline: 'Restaurant gastronomique dans une ferme en brique du 19e siècle, à Wierde.',
   description:
-    "Le D'Arville, restaurant gastronomique à Wierde (Namur) : cuisine moderne du chef Olivier Bourguignon dans une ferme en brique du 19e siècle, terrasse sur jardin et point d'eau.",
+    "Le D'Arville, restaurant gastronomique à Wierde (Namur) : cuisine moderne du chef Olivier Bourguignon, dans une ferme en brique, terrasse sur jardin.",
   url: 'https://www.ledarville.be',
   typeCuisine: 'Cuisine moderne, inventive, de saison',
   adresse: { rue: "Rue d'Arville", numero: '94', cp: '5100', commune: 'Wierde (Namur)', pays: 'BE' },
