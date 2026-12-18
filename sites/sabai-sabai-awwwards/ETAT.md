@@ -1,26 +1,25 @@
-# ETAT : sabai-sabai-awwwards, phase 1 sur 3 (construction-1)
+# ETAT : sabai-sabai-awwwards, phase 2 sur 3 (construction-2)
 
-## Fait
-- Brief, trois concepts notés, choix A « Sabai sabai : deux temps », Concept Card, système (palette, typo, grille, plan de composition, mobile), checklist 1 à 18 : `DESIGN.md`.
-- Scaffold Astro 5, engine copié de ferme-blanche-d-asie-awwwards, `tokens.css`, `engine.css`, `site.css`.
-- Contenu : `src/data/site.ts`, `src/data/carte.json` (100 plats tirés de donnees.json par script), `src/lib/photos.ts` (18 photos, alt d'après `sujet`).
-- Pages : `/` (poster, lunch, paire dim sum, index des currys, mur), `/carte/` (sommaire collant + 15 rubriques), `/histoire/`, `/reservation/` (CTA tel, lien en ligne, mailto, plan en lien externe, horaires), 404.
-- Head complet (titre unique, description, canonical, OG, JSON-LD Restaurant sans geo ni avis), favicon SVG, `public/og.png` composée, noindex, pied KYW.
-- Build : `pnpm build:site sites/sabai-sabai-awwwards` passe, écrit `dist/sabai-sabai/awwwards/`. `pnpm index` régénéré.
-- Mesures Playwright 1440x900, 1280x720, 1024x768, 390x844, 360, 320 : h1 et CTA du hero visibles dans l'écran, aucun `scrollWidth` excédentaire, aucun `.display` sous la gouttière. Aucun tiret cadratin.
+## Fait (phase 2)
+- Module pilote `src/motion/deuxtemps.ts` : paires `[data-paire]` (hero, en-têtes carte/maison/réservation, 404 en intro ; pied en scrub), `--ecart` enregistré par `@property`, repos `--souffle` sur `gsap.ticker` (horloge + pointeur, vitesse au toucher), pause hors écran.
+- Transition `src/motion/transition.ts` : rideau orange en deux bandes (« sabai » 800 puis 200), 0,74 s / 0,72 s.
+- Aperçu agrandi au pointeur sur la carte (`src/motion/apercu.ts`, vignettes passées à 160/320/640).
+- Menu : Tab bouclé, focus rendu au bouton.
+- Reveals déclaratifs : corps et photo du hero (intro), titres en `data-split="lines"`, photos en `clip`, index en `up` (stagger 60 ms), rubriques de la carte en `up`, chapeaux des en-têtes.
+- Hovers (3 traitements) sous `(hover: hover)` + `:focus-visible`, `:active`, réduit ; `::selection` orange ; favicon PNG 32 et `apple-touch-icon` 180 ; lien du pied KYW souligné au survol.
+- Build `scripts/q.sh build pnpm build:site sites/sabai-sabai-awwwards` : passe.
+- Contrôles Playwright (script hors dépôt) : 0 erreur console ni requête échouée ; hero posé (opacité 1, écart 0) à 2,4 s ; repos 6,8 puis 17,6 px ; CTA bas à 740 px (1440x900) ; pied posé ; transition et aperçu OK ; menu mobile OK ; aucun débordement à 320 et 390 sur les 5 pages ; réduit : 0 élément caché, pas de Lenis.
 
-## Reste (phases 2 et 3)
-- Phase 2 : signature (paire de mots qui se pose, repos qui dérive), transition de page (`setTransition`, rideau orange), reveals, hovers (aperçu des vignettes de carte), menu animé, `setupMotion` complet.
-- Phase 3 : QA navigateur, audit, sloplint, jury (auto-notation), points 42 à 63, apple-touch-icon, RAPPORT final. Vérifier `.hero__titre` (poids de la paire à 1920), cibles tactiles du sommaire, photos du mur chargées (lazy).
+## Reste (phase 3)
+- Shoot complet (agent captures), audit, sloplint, jury ; points 35, 36, 45, 47 et 42 à 63 par `report.json`.
+- Vérifier : `hover.colorOnly` (sommaire de la carte, liens utilitaires attendus), contraste du rideau (texte ground sur orange, 7:1), `idleMotion`.
+- RAPPORT final.
 
 ## Décisions
-- Concept A retenu (nom du groupe) ; pas de loader ni de GL.
-- Un seul fichier de police variable (Bricolage 200 à 800) : le contraste de graisse porte le concept.
-- Pas de page par plat ; carte en rubriques avec vignettes sur les 17 plats illustrés ; boissons renvoyées à la carte en ligne.
-- Page « /histoire/ » intitulée « La maison » (faits du dossier seulement, marqués à confirmer).
-- Pied : horaires résumés en une phrase pour éviter les phrases répétées avec la page réservation.
+- Le temps plein est visible dès le premier frame (LCP, meilleur frame) ; seul le temps doux arrive. Il sort de derrière le plein (écart -0,85 em vers 0) plutôt que d'arriver par la droite : aucun débordement horizontal au téléphone.
+- Souffle toujours négatif (l'écart se resserre, jamais au-delà de la position de repos) pour la même raison.
+- Pas de suiveur de curseur, pas de `data-magnetic` (le verbe « poser » n'attire pas).
 
 ## Pièges
-- `font.mjs google` : « 100..900 » donne 400 pour Bricolage, « 200..800 » passe.
-- `.entete h1` en `--t-mega` fait déborder « doucement » (9 lettres) : `--t-xl`.
-- Un hero en grille avec `align-items: end` pousse les CTA sous l'écran : `start`.
+- Une propriété personnalisée en `em` ne s'enregistre pas : `--ecart` est un `<number>` multiplié par `1em` dans `translate`.
+- `planche.py` ignore `--colonnes 4` (prend les valeurs pour des fichiers) : sans effet sur la planche.

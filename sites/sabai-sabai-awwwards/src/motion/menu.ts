@@ -16,7 +16,15 @@ export function menu() {
       }
     };
     const fermer = () => d.close();
-    const ferme = () => bouton.setAttribute('aria-expanded', 'false');
+    const ferme = () => { bouton.setAttribute('aria-expanded', 'false'); if (document.contains(bouton)) bouton.focus(); };
+    // Tab boucle dans le panneau (showModal laisse parfois sortir le focus vers le navigateur).
+    const piege = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const f = [...d.querySelectorAll<HTMLElement>('a[href], button')];
+      const premier = f[0], dernier = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
+      else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
+    };
     const clic = (e: MouseEvent) => {
       const t = e.target as HTMLElement;
       if (t.closest('[data-menu-fermer]') || t.closest('a')) fermer(); // un lien ferme avant la transition (couche supérieure)
@@ -24,11 +32,13 @@ export function menu() {
     bouton.addEventListener('click', ouvrir);
     d.addEventListener('close', ferme);
     d.addEventListener('click', clic);
+    d.addEventListener('keydown', piege);
     return () => {
       if (d.open) d.close();
       bouton.removeEventListener('click', ouvrir);
       d.removeEventListener('close', ferme);
       d.removeEventListener('click', clic);
+      d.removeEventListener('keydown', piege);
     };
   });
 }

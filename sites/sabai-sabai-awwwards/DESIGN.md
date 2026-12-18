@@ -35,7 +35,8 @@
 - **Palette** (rôles, contrastes mesurés par calcul WCAG) : `ground #0d0e10` (ardoise noire du fond des photos de l'enseigne), `ink #efeae0` (riz jasmin, 15,9:1), `muted #a9a69d` (vapeur, 7,9:1), `line #2b2d31` (joint d'ardoise), `accent #f0762a` (curry Panang, 7,0:1 sur ground, texte noir dessus 7,0:1), `curtain #f0762a`. Pas de crème #F4F1EA, pas d'acide sur noir (l'orange vient du curry photographié), pas de dégradé.
 - **Typo** : une famille variable, Bricolage Grotesque (Google Fonts, `bricolage-200_800-normal.woff2`, un fichier, un préchargement). Rôles par graisse : 800 display tassé (`letter-spacing` -0,045em, interligne 0,92), 200 pour le temps doux, 400 corps, 600 à 700 UI. Échelle fluide `--t-mega` (4 à 15 rem) `--t-xl` `--t-l` `--t-m` `--t-body` `--t-s` `--t-xs` ; corps 16 à 18 px, interligne 1,55 ; prix en `tabular-nums` avec insécable « 19,80 € » ; « 12 h 30 », guillemets français, vraies apostrophes.
 - **Grille** : 12 colonnes (4 au téléphone), gouttière fluide, lignes fortes à la colonne 1 (gouttière) et à la frontière 7/8 (hero, paire, mur). Rayon : 0 partout, une règle (l'ardoise est coupée net). Espacements : `--serre`, `--normal`, `--aere`, `--entracte`, quatre humeurs.
-- **Mouvement (planifié, phase 2)** : easing `ease.out` pour « poser », `ease.inOut` pour le rideau ; durées : rideau 0,6 s, reveal 0,9 s, hover 0,3 s. Hovers : CTA = le fond monte d'un cran (couleur, 0,3 s) ; nav = filet orange sous le lien ; vignettes de carte = aperçu agrandi au pointeur ; liens texte = soulignement qui passe à l'orange ; utilitaires = changement de couleur. **Repos** : le second mot de chaque paire dérive lentement (à mesurer en phase 2).
+- **Mouvement (réalisé, phase 2)** : easing `ease.out` (expo.out) pour « poser », `ease.inOut` pour le rideau, `ease.soft` pour l'aperçu ; CSS des survols en `cubic-bezier(0.16, 1, 0.3, 1)` (même courbe expo). Durées : pose de la paire 1,1 s (décalage 0,25 s), rideau 0,6 s par bande (deux bandes à 0,14 s d'écart), hovers 0,35 à 0,45 s, reveals de l'engine. Hovers, trois traitements : (1) CTA, le fond se pose depuis le bas (`scale` d'un `::before`) ; (2) le filet orange qui se trace (nav, numéros de téléphone ; liens de texte soulignés au repos dont le soulignement descend et passe à l'orange) ; (3) la marque, le temps doux qui s'écarte de 0,35 em ; carte : aperçu agrandi de l'assiette au pointeur (pointeur fin). Utilitaires : couleur et soulignement. **Repos** : le temps doux de chaque paire visible respire (écart de 0 à -0,14 em, horloge lente + pointeur, vitesse de défilement au toucher), en pause hors écran ; mesuré 6,8 px puis 17,6 px de translation à 1,5 s d'écart sur le hero 1440.
+- **Signature** : à l'arrivée de chaque page, le temps doux sort de derrière le temps plein et se pose à 0,85 em (hero, en-têtes, 404) ; le pied refait le geste au défilement (scrub) ; la transition de page pose le rideau orange en deux bandes portant « sabai » en 800 puis « sabai » en 200.
 - **Plan de composition** (accueil) : poster (paire de mots + Pad Thai) / statement (aplat orange « Lunch à 20 € ») / paire asymétrique (dim sum 7 colonnes + texte 4) / index (quatre currys, vignette, nom, prix) / mur (six assiettes, tailles inégales) / pied (paire finale + coordonnées). Carte : sommaire collant (colonnes 1 à 3) + rubriques en listes, vignettes à gauche des plats illustrés (patron « index »). Histoire : paire texte/photos puis valeurs. Réservation : numéro géant + infos. 404 : la paire « sabai, / sabai. ».
 - **Mobile 390** : titre `--t-mega` re-réglé (4 rem mini), lignes en 4 colonnes, sommaire de la carte en bande `overflow-x` + `scroll-snap`, vignettes d'index masquées, menu `<dialog>`.
 - **Test de généricité** : un modèle générique atterrirait avec un hero centré sur photo : remplacé par la paire décalée. Un trio de cartes : remplacé par l'index de quatre lignes. Un carrousel d'avis : aucun (aucun avis prouvé).
@@ -59,3 +60,32 @@
 16. [x] Une famille de section au plus une fois par page : accueil, six familles distinctes.
 17. [x] Hero en 3 s : nom, cuisine, deux actions visibles à 1440x900 (CTA bas à 741 px), 1280x720 (655), 1024x768 (605), 390x844 (491).
 18. [x] Mobile 390 recomposé : mesuré, `scrollWidth` = fenêtre à 320, 360, 390 sur les cinq pages.
+
+## Sur-utilisation de la skill (phase 2)
+19. [x] Menu mobile accessible : `<dialog>` plein écran, `aria-expanded` (`menu.ts:13,19`), Tab bouclé (`menu.ts:21`), Échap natif, focus rendu au bouton (`menu.ts:19`). Mesure Playwright 390 : ouvert `true`, 0 sortie sur 12 Tab, après Échap `false` et focus sur « Menu ».
+20. [x] Engine inchangé depuis la phase 1, `astro.ts` ; `transition:persist` sur `#curtain` (`Base.astro:71`), `transition:animate="none"` sur `<html>` (`Base.astro:35`) ; ni `#gl` ni `#cursor` (sans objet, aucun GL ni suiveur).
+21. [x] Une horloge : `gsap.ticker` seul (`deuxtemps.ts:22,47`) ; grep `addEventListener('scroll'` et `requestAnimationFrame` dans `src/motion`, `src/pages`, `src/components` : aucun.
+22. [x] Code de page dans `onPage()` avec nettoyage : `deuxtemps.ts` (triggers tués), `apercu.ts` (écouteurs retirés, aperçu supprimé), `menu.ts`.
+23. [x] Aucune CSS `transform` sur élément GSAP : la paire passe par `translate` + `--ecart` enregistré (`site.css:232`), le rideau par `yPercent` seul, `.cta:active` en `translate`.
+24. [x] Module pilote `src/motion/deuxtemps.ts` : variable `--ecart`, `startIdle()` (`deuxtemps.ts:15`), pointeur (et vitesse au toucher), pause hors écran (`onToggle`, `deuxtemps.ts:64`).
+25. [x] Loader décidé : aucun (Concept Card, LCP texte) ; pas de composant ni de `role="status"`.
+26. [x] Transition du concept : `motion/transition.ts`, 0,74 s à l'aller, 0,72 s au retour.
+27. [x] Intro `data-paire="intro"` + `data-intro` sur le corps et la photo du hero ; le temps plein est là dès le premier frame (meilleur frame : le nom sur l'ardoise).
+28. [x] Épinglages : aucun (le scrub du pied n'épingle pas) ; `invalidateOnRefresh` posé.
+29. [x] Repli statique : sans `.motion`, `--ecart` vaut 0 et tout est visible (mesure réduit : 0 élément caché, temps doux `1/0px`).
+30. [x] Copies décoratives `aria-hidden` : pied (`Footer.astro`), rideau ; titres non dupliqués.
+31. [x] Une famille d'easing (expo), durées du tableau Timing, stagger 60 ms sur l'index des currys.
+32. [x] Trois traitements dans le verbe (§ Système, Mouvement).
+33. [x] Hovers sous `@media (hover: hover)`, mêmes états sur `:focus-visible`, états visibles en réduit (`site.css:255`).
+34. [x] Liens de texte soulignés au repos (`.lien`).
+35. [ ] À prouver en phase 3 (`report.hover`).
+36. [~] `idleMotion` attendu `true` : translation mesurée en phase 2 ; preuve `report.json` en phase 3.
+37. [x] Curseur natif visible (aucun suiveur) ; l'aperçu de carte n'existe qu'au pointeur fin, rien ne dépend du survol au toucher.
+38. [x] Pas de blur animé, pas de `box-shadow`, pas de `will-change`.
+39. [x] Réduit : ni Lenis (`lenis=false`), ni scrub, ni pose (`startDeuxTemps` sort), transitions en fondu court de l'engine.
+40. [x] GL sans objet (décision écrite, Concept Card).
+41. Sans objet.
+44. [x] Skip link en premier (`Base.astro`), anneau orange (`engine.css:33`).
+45. [ ] Phase 3 (fin de page, chaque état).
+46. [x] Texte réel partout, aucun canvas.
+47. [x] « Réserver » d'en-tête porté à 44 px (`.cta--petit`, 2,75 rem), CTA 48 px ; preuve `report.json` en phase 3.

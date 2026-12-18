@@ -1,3 +1,11 @@
-// Phase 1 : seul le menu mobile est câblé. Transition, repos et signature arrivent en phase 2.
+// Mouvement global, appelé une fois par start() avant le premier boot.
 import { menu } from './menu';
-export function setupMotion() { menu(); }
+import { startDeuxTemps } from './deuxtemps';
+import { transitionDeuxTemps } from './transition';
+import { apercu } from './apercu';
+export function setupMotion() {
+  transitionDeuxTemps();
+  startDeuxTemps();
+  menu();
+  apercu();
+}
