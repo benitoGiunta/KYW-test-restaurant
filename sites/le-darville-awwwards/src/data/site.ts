@@ -75,7 +75,6 @@ export const menus = [
 export const equipe = [
   { nom: 'Olivier Bourguignon', role: 'Chef', note: null },
   { nom: 'Estelle', role: 'Co-propriétaire, accueil', note: null },
-  { nom: 'Julien Bouillé', role: 'Chef pâtissier', note: 'À confirmer, source secondaire' },
 ] as const;
 
 export const histoire = [

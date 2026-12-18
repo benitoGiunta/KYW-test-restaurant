@@ -31,3 +31,5 @@
 - Corrections : cibles >= 24 px, hover logo et lien courant, hiddenText réduit 0, repos visible (idleMotion true), virgule orpheline, LCP /histoire/ 1936 ms. Build final OK, audit 0 FAIL / 1 WARN, shoots home, carte, réservation, histoire dans `.shots/` (non commité).
 - DESIGN.md (checklist 42 à 63) et RAPPORT.md écrits. Auto-notation environ 8,0 (non indépendante).
 - Reste : critique neuf (`/jury`), éventuel aperçu photo à l'index, `pnpm index` fait ; publication par la session mère.
+
+Révision 1 faite le 2026-12-18 : voir REVISION-1.md.
