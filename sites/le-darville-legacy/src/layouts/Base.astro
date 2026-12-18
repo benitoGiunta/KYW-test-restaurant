@@ -4,6 +4,16 @@ import SiteFooter from '../components/SiteFooter.astro';
 import KywFooter from '@kyw/footer';
 interface Props { title: string; description: string; page: string }
 const { title, description, page } = Astro.props;
+const ld = (page === 'accueil' || page === 'reservation') ? {
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: 'Le D’Arville',
+  telephone: '+3281462365', email: 'info@ledarville.be',
+  address: { '@type': 'PostalAddress', streetAddress: 'Rue d’Arville 94', postalCode: '5100', addressLocality: 'Wierde (Namur)', addressCountry: 'BE' },
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Thursday', description: 'Le soir' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Friday', 'Saturday'], description: 'Midi et soir' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', description: 'Le midi' },
+  ],
+} : null;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <!doctype html>
@@ -20,6 +30,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
+    {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
     <style is:global>@import "../styles/page.css";</style>
   </head>
   <body data-page={page}>
