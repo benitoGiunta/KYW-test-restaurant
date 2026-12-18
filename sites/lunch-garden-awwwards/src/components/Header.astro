@@ -1,6 +1,6 @@
 ---
 import { u } from '../lib/url';
-import { site } from '../data/site';
+import { site, horaires } from '../data/site';
 const chemin = Astro.url.pathname.replace(/\/+$/, '');
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const courant = (p: string) => chemin === `${base}${p}`.replace(/\/+$/, '');
@@ -12,10 +12,27 @@ const liens = [
 ---
 <header class="entete">
   <div class="wrap entete__in">
-    <a class="entete__marque" href={u('/')} aria-label="Lunch Garden Jambes, accueil">Lunch Garden</a>
+    <a class="entete__marque" href={u('/')}>Lunch Garden</a>
     <nav class="entete__nav" aria-label="Navigation principale">
       {liens.map((l) => <a href={u(l.href)} aria-current={courant(l.href) ? 'page' : undefined}>{l.nom}</a>)}
     </nav>
-    <a class="bouton bouton--petit" href={`tel:${site.telephoneHref}`}>Appeler</a>
+    <a class="bouton bouton--petit entete__appel" href={`tel:${site.telephoneHref}`}>Appeler</a>
+    <button class="entete__menu" type="button" data-menu-ouvrir aria-expanded="false" aria-controls="menu-plein">Menu</button>
   </div>
+  <dialog id="menu-plein" class="menu-plein" aria-label="Menu">
+    <div class="wrap menu-plein__in">
+      <div class="menu-plein__tete">
+        <span class="entete__marque" aria-hidden="true">Lunch Garden</span>
+        <button class="entete__menu" type="button" data-menu-fermer>Fermer</button>
+      </div>
+      <nav class="menu-plein__nav" aria-label="Menu principal">
+        <a href={u('/')} aria-current={courant('/') ? 'page' : undefined}>Accueil</a>
+        {liens.map((l) => <a href={u(l.href)} aria-current={courant(l.href) ? 'page' : undefined}>{l.nom}</a>)}
+      </nav>
+      <p class="menu-plein__pied">
+        <a class="bouton" href={`tel:${site.telephoneHref}`}>Appeler le {site.telephone}</a>
+        <span>Chaque jour, {horaires.texte}</span>
+      </p>
+    </div>
+  </dialog>
 </header>

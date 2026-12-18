@@ -37,7 +37,7 @@ Test de l'échange : A ne tient qu'avec un restaurant ouvert 13 h d'affilée ave
 - Défauts écartés : pas de crème + serif + terracotta (sans-serif condensée, vert profond), pas d'acide sur noir, pas d'eyebrow systématique, pas de 01/02/03.
 - Typo : Big Shoulders 800 (display, majuscules, interligne 0,82 à 0,92, interlettrage négatif de 0,005 à 0,015 em) ; Figtree 400 et 600 (corps 16 à 18 px, interligne 1,5). Échelle `--t-mega` à `--t-xs` fluide. Prix en display, `tabular-nums` sur les montants entiers. Insécables « 8 h 30 », « 6,99 € ».
 - Grille : 12 colonnes (une seule colonne au téléphone), lignes fortes à gauche (gouttière) et à la colonne 8. Humeurs d'espacement : s-lg, s-md, s-sm. Rayon 0.
-- Mouvement (à faire en phase 2) : easing `ease.out`/`inOut` de l'engine ; hover CTA : remplissage de bas en haut (déjà en CSS) ; nav : soulignement qui s'étend ; liens texte : épaisseur du soulignement ; images : aucun. Repos : le curseur de la règle avance à l'heure réelle, sur l'horloge unique.
+- Mouvement (phase 2, fait) : easing `ease.out`/`inOut` de l'engine ; hover CTA : remplissage de bas en haut (déjà en CSS) ; nav : soulignement qui s'étend ; liens texte : épaisseur du soulignement ; images : aucun. Repos : le curseur de la règle avance à l'heure réelle, sur l'horloge unique.
 - Plan : accueil = poster (titre une ligne, texte + photo) / règle ; index (journée en 4 lignes) ; paire asymétrique (classiques) ; données (prix) ; mur (devise) ; pied (téléphone en très grand). Carte : tête collante à gauche et liste à droite par tranche. Mobile 390 : colonne unique, un graduation sur deux, titre sur deux lignes.
 - Test de généricité : un modèle générique mettrait une photo plein cadre et un titre centré ; remplacé par la règle horaire, un titre sur une ligne et des prix en display.
 
@@ -60,3 +60,40 @@ Test de l'échange : A ne tient qu'avec un restaurant ouvert 13 h d'affilée ave
 16. Famille de section au plus une fois par page : respecté sur l'accueil.
 17. Hero en 3 s : nom, horaires, appel visibles à 1440×900 (cta à y 605) et 1280×720 (y 566).
 18. Mobile 390 recomposé : colonne unique, titre sur deux lignes, graduation allégée, pas de débordement (scrollWidth 390).
+
+## Mouvement (phase 2)
+- Module pilote `src/motion/journee.ts` : une variable, l'heure de la journée. Haut de page = maintenant (heure de Bruxelles) si c'est ouvert, sinon 8 h 30 ; le défilement fait courir le reste de la journée jusqu'à 21 h 30 ; le pointeur avance ou retarde de 18 min au plus, et pointe une heure quand il survole la piste (curseur et étiquette passent à l'accent). Bande atteinte allumée (filet `is-on`), repère « maintenant », trotteuse de repos (9 s par traversée).
+- Hero : la règle passe sous « LUNCH GARDEN » (capture de la Concept Card), entière dans le premier écran à 1440×900 et 1280×720 ; intro : lettres du nom (SplitText chars), graduations posées en stagger 40 ms, curseur qui balaie de 8 h 30 jusqu'à l'heure présente (1,4 s, `ease.out`), puis ligne d'état « Il est 12 h 55 à Jambes : c'est ouvert jusqu'à 21 h 30. »
+- Transition : un pan de vert traverse l'écran de gauche à droite comme le curseur traverse la règle (0,8 s puis 0,85 s, `ease.inOut`).
+- Loader : aucun (décision de la Concept Card). GL : aucun. Curseur suiveur : aucun (le curseur du concept est celui de la règle ; curseur natif `crosshair` sur la piste).
+- Hypothèse : à moins de quelques heures de la fermeture, le défilement fait peu bouger le curseur (la journée restante est courte) ; le pointeur reste actif.
+
+## Sur-utilisation de la skill (phase 2)
+19. [x] Menu mobile : `<dialog>` modal plein écran, `aria-expanded` (`src/motion/setup.ts:30,37`), focus piégé (`setup.ts:41`), Échap ferme et focus rendu au bouton (`setup.ts:38`) ; mesuré à 390 : ouvert, focus sur « Fermer », piège après 12 Tab, fermé par Échap, `aria-expanded=false`, focus revenu.
+20. [x] Engine verbatim, `src/engine/astro.ts`, `transition:persist` sur `#curtain` (`Base.astro:64`), `transition:animate="none"` sur `<html>` ; `#gl` et `#cursor` absents (sans objet).
+21. [x] Une horloge : grep `addEventListener('scroll'` et `requestAnimationFrame` hors engine : 0 ; `gsap.ticker.add` (`journee.ts:59`, `idle.ts:15`).
+22. [x] Code de page dans `onPage()` avec nettoyage (`journee.ts:62,121` : IntersectionObserver et listeners retirés ; `setup.ts` menu).
+23. [x] Aucune CSS `transform` sur élément GSAP : `transform` CSS seulement sur `.bouton::before`, `.entete__nav a::after`, `.skip-link` (transitions CSS) ; graduations et rideau animés par GSAP sans transform CSS.
+24. [x] Module pilote avec `startIdle` et pointeur (`setup.ts:22-23`, `idle.ts:14`, `journee.ts:101-119`).
+25. [x] Loader décidé : aucun (Concept Card « Théâtre »), pas de `#loader` dans le HTML.
+26. [x] Transition du concept ≤ 1 s par sens (`setup.ts:11,14` : 0,8 s et 0,85 s) ; navigation mesurée 1,7 s aller et retour compris.
+27. [x] Intro `data-intro` (nom, ville, heures) et balayage du curseur jusqu'à l'heure présente ; mesuré à 2,5 s : `--h` = 0,341 (12 h 55), 0 texte masqué au premier écran.
+28. [x] Épinglages : aucun (pas de pin ni scrub ScrollTrigger ; la règle lit la progression de Lenis sur l'horloge unique).
+29. [x] Repli statique : mouvement réduit = curseur posé sur l'heure réelle, trotteuse masquée (`site.css:242`), contenu entier visible (mesuré : 0 élément masqué sur 5 pages).
+30. [x] Copies décoratives : étiquette d'heure, repère, trotteuse en `aria-hidden` ; la règle garde son `aria-label`.
+31. [x] Une famille d'easing (`ease.inOut`, `ease.out`, `ease.soft` de l'engine), stagger 40 ms, grands objets (rideau 0,8 s) plus lents que petits (bouton 0,45 s).
+32. [x] Trois traitements dans le verbe « pointer » : remplissage frite du bas (CTA), trait qui s'étend (nav, marque, pied), épaisseur du soulignement (liens texte) ; la règle se pointe au survol.
+33. [x] Hover sous `@media (hover: hover)`, même état sur `:focus-visible`, `:active` présent (`site.css:19-31,49-51,218-224`).
+34. [x] Liens texte soulignés au repos (`.lien`, `site.css:17`).
+35. [ ] Champs `hover.*` de `report.json` : phase 3.
+36. [x] Repos : trotteuse et pointeur sur `gsap.ticker` ; `idleMotion` à vérifier en phase 3.
+37. [x] Curseur natif visible (aucun suiveur) ; au toucher, la règle suit le défilement, rien ne dépend du survol.
+38. [x] Aucun blur, `box-shadow` ni `will-change` dans `site.css` et `motion/` (grep : 0).
+39. [x] Réduit : pas de Lenis (classe `lenis` absente), ni GL, ni scrub, ni loader ; mesuré 0 texte masqué.
+40. [x] GL : sans objet, décision écrite (Concept Card).
+41. [x] Sans objet (pas de GL).
+44. [x] Skip link en premier (`engine.css`), anneau de focus accent `engine.css:33`.
+45. [ ] Contraste par état : phase 3 (report.json).
+46. [x] Texte réel partout, aucun canvas.
+47. [x] Cibles : liens texte agrandis par remplissage vertical (`site.css:19`), mesuré à 390 : aucun lien ni bouton sous 24 px hors pied KYW ; « Menu » 68×44, « Appeler » ≥ 44 px.
+Finitions : `::selection` frite (`site.css`), favicon SVG de la règle + `favicon-32.png` + `apple-touch-icon.png` (180 px, `Base.astro:43-44`), `public/og.png` 1200×630 généré par `og.mjs`, pied KYW souligné au survol (`site.css`).
