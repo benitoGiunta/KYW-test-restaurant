@@ -1,3 +1,11 @@
+# ETAT · les-grignoux · legacy · construction-3 (phase 3, QA)
+
+## Fait
+- Corrections QA (contraste .today, aria-label brand, twitter:card, cibles tactiles), build et index OK, RAPPORT.md écrit.
+
+## Reste
+- Sweep sloplint final, finish review, DESIGN.md 72 cases, ligne $LOG, OG image, contraste kyw-footer (paquet partagé).
+
 # ETAT · les-grignoux · variante legacy · construction-2 (phase 2 sur 3)
 
 ## Fait (phase 2)
