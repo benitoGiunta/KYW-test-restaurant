@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { u } from '../lib/url';
+import { site, equipe, histoire, villa, prix } from '../data/site';
+const etapes = [
+  { borne: 'La ferme', cle: 'facade', titre: 'Une ferme en brique du 19e siècle.', texte: histoire[0] },
+  { borne: 'La Villa', cle: 'barabas', titre: 'La suite du D’Arville.', texte: histoire[1] },
+  { borne: 'La prairie', cle: 'jardin', titre: 'Plus de cinq hectares.', texte: histoire[2] },
+] as const;
+---
+<Base page="histoire" title="L’histoire de la maison" description="L’histoire du D’Arville : une ferme en brique du 19e siècle à Wierde, la Villa Barabas à 200 mètres, la prairie entre les deux et l’équipe d’Estelle et Olivier.">
+  <section class="sta sta--serre" aria-labelledby="titre">
+    <p class="borne"><span>L’histoire</span></p>
+    <h1 id="titre" class="display t-mega" data-split="lines" data-intro style="font-size: min(var(--t-mega), calc((100vw - 2 * var(--gutter) - var(--rail)) / 5.6))">La ferme, la Villa, la <span class="it">prairie</span>.</h1>
+    <p class="prose doux" style="margin-top: var(--normal)">Un couple, une vieille ferme à restaurer, puis une maison qui s’agrandit pas à pas, de la table aux chambres.</p>
+  </section>
+
+  <section class="sta" aria-label="L’histoire en trois étapes" style="padding-top: 0">
+    {etapes.map((e) => (
+      <div class="etape" id={e.cle === 'barabas' ? 'villa' : undefined}>
+        <figure class="etape__fig" data-reveal="up"><div class="fig fig--r32"><Photo cle={e.cle} sizes="(min-width: 761px) 50vw, 100vw" /></div></figure>
+        <div class="etape__txt">
+          <p class="borne"><span>{e.borne}</span></p>
+          <h2 class="display t-l" data-split="lines">{e.titre}</h2>
+          <p class="prose" style="margin-top: 1em">{e.texte}</p>
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section class="chaux" aria-labelledby="equipe">
+    <div class="sta">
+      <p class="borne"><span>L’équipe</span></p>
+      <div class="g">
+        <div class="donnees__col">
+          <h2 id="equipe" class="display t-xl" data-split="lines">Olivier en cuisine, Estelle <em>à l’accueil</em>.</h2>
+          <figure style="margin-top: var(--normal); max-width: 22rem" data-reveal="up"><div class="fig fig--r23"><Photo cle="chef" widths={[400, 640, 1000]} sizes="(min-width: 761px) 22rem, 100vw" /></div></figure>
+        </div>
+        <div class="donnees__col">
+          <ul class="equipe">
+            {equipe.map((p) => <li><span class="display t-m">{p.nom}</span><span class="doux">{p.role}{p.note ? ` (${p.note.toLowerCase()})` : ''}</span></li>)}
+          </ul>
+          <blockquote class="display t-m" style="margin-top: var(--normal)">«&nbsp;La très chic table campagnarde d’Olivier Bourguignon&nbsp;»<footer class="doux" style="font-family: var(--f-body); font-size: var(--t-s); margin-top: 0.6em">Titre d’un article de L’Avenir, 7 juin 2020</footer></blockquote>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sta" aria-labelledby="barabas">
+    <p class="borne"><b>200 m</b> <span>La Villa Barabas</span></p>
+    <div class="g">
+      <h2 id="barabas" class="display t-xl" style="grid-column: 1 / -1" data-split="lines">La Villa Barabas, rue de Barabas 81.</h2>
+      <figure class="mur__1" data-reveal="up"><div class="fig fig--r32"><Photo cle="suite" sizes="(min-width: 761px) 56vw, 100vw" /></div></figure>
+      <figure class="mur__2" data-reveal="up"><div class="fig fig--r32"><Photo cle="petitDej" sizes="(min-width: 761px) 40vw, 100vw" /></div></figure>
+      <div class="mur__txt prose">
+        <ul class="acces">
+          {villa.prestations.map((p) => <li>{p}</li>)}
+          <li>Petit déjeuner : {prix(villa.petitDej)} par personne</li>
+          <li>Room service {villa.roomService}</li>
+        </ul>
+        <div class="cta-groupe"><a class="cta" href={u('/reservation/')}><span class="cta__txt">Réserver au restaurant</span></a><a class="cta cta--ghost" href={site.reseaux[1].url} rel="noopener"><span class="cta__txt">La Villa sur Facebook</span></a></div>
+      </div>
+    </div>
+  </section>
+</Base>

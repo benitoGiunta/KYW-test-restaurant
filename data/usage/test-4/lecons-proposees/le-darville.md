@@ -1,1 +1,2 @@
 - 2026-12-18 : site WordPress/Divi La-Carte.be (le-darville) : cartes en texte HTML sur /menus-et-carte/ (strip des balises), curl direct interdit hors q.sh (hook), WebFetch suffit pour les pages tierces ; le BCE de restaurants.json diffère de celui du site.
+- 2026-12-18 · le-darville · awwwards (phase 1) : un hook refuse toute la commande Bash si un segment (ici « pnpm index >/dev/null ») n'est pas enveloppé par q.sh : le heredoc de fichiers du même appel n'est alors pas écrit ; séparer les écritures de fichiers des commandes pnpm/node.

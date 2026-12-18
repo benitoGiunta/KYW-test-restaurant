@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { u } from '../lib/url';
+import { site, carte, menus, prix } from '../data/site';
+const vignettes = { entrees: 'entree', plats: 'poele', desserts: 'dessert' } as const;
+---
+<Base page="carte" title="La carte et les menus" description="La carte du D’Arville : entrées, plats, fromages et desserts, menus Tendance de saison, Balade et Bon Plan. Cuisine moderne à Wierde, près de Namur.">
+  <section class="sta sta--serre" aria-labelledby="titre">
+    <p class="borne"><span>La carte</span></p>
+    <h1 id="titre" class="display t-mega" data-split="lines" data-intro style="font-size: min(var(--t-mega), calc((100vw - 2 * var(--gutter) - var(--rail)) / 4.4))">La carte.</h1>
+    <p class="prose doux" style="margin-top: var(--normal)">Carte relevée en décembre 2026. Les produits sont choisis «&nbsp;d’ici et d’ailleurs&nbsp;» : gibier, poissons, fromages affinés de nos régions et de France.</p>
+  </section>
+
+  <section class="chaux" aria-labelledby="menus">
+    <div class="sta">
+      <p class="borne"><span>Les menus</span></p>
+      <h2 id="menus" class="display t-xl" data-split="lines">Quatre menus, un seul parcours&nbsp;: la <em>Balade</em>.</h2>
+      <ul class="menus">
+        {menus.map((m) => (
+          <li class="menu" data-reveal="up">
+            <div class="menu__tete"><h3 class="display t-l">{m.nom === 'Menu enfant' ? m.nom : `Menu «\u00a0${m.nom}\u00a0»`}</h3><span class="menu__prix">{prix(m.prix)}</span></div>
+            <p>{m.texte}</p>
+            {m.accord && <p class="doux">{m.accord}</p>}
+            {m.note && <p class="doux">{m.note}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sta" aria-labelledby="alacarte">
+    <p class="borne"><span>À la carte</span></p>
+    <h2 id="alacarte" class="display t-xl" data-split="lines" style="margin-bottom: var(--normal)">Entrées, plats, fromages et desserts.</h2>
+    {carte.map((c) => (
+      <div class="cat" id={c.slug}>
+        <div class="cat__tete">
+          <h3 class="display t-l">{c.titre}</h3>
+          <div class="fig fig--r32" style="margin-top: var(--serre); max-width: 20rem"><Photo cle={vignettes[c.slug as keyof typeof vignettes]} widths={[400, 640]} sizes="(min-width: 761px) 20rem, 100vw" decorative /></div>
+        </div>
+        <ul class="cat__plats">
+          {c.plats.map((p) => (
+            <li class="plat">
+              <h4 class="plat__nom">{p.nom}</h4>
+              {p.prix !== null && <span class="plat__prix">{prix(p.prix)}{p.prixNote && <small>{p.prixNote}</small>}</span>}
+              <p class="plat__desc">{p.description}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <section class="sta sta--serre" aria-label="Cave et réservation" style="padding-top: 0">
+    <figure data-reveal="clip"><div class="fig fig--r21"><Photo cle="assietteNoire" sizes="(min-width: 761px) 90vw, 100vw" widths={[640, 1000, 1400, 1800]} /></div></figure>
+    <div class="g" style="margin-top: var(--normal)">
+      <p class="display t-l villa__t">Menu Bon Plan : jeudi soir, vendredi midi et samedi midi.</p>
+      <div class="villa__p prose"><p>La carte des vins est publiée sur <a class="lien" href={site.siteClient} rel="noopener">le site du restaurant</a>. Les prix des desserts ne figurent pas sur la carte relevée.</p><div class="cta-groupe"><a class="cta" href={u('/reservation/')}><span class="cta__txt">Réserver une table</span></a></div></div>
+    </div>
+  </section>
+</Base>
