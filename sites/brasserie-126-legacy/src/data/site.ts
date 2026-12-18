@@ -29,13 +29,13 @@ export const site = {
     { titre: 'Viandes grillées', texte: 'La spécialité de la maison.' },
     { titre: 'Suggestions', texte: 'Elles changent chaque semaine.' },
     { titre: 'Poisson', texte: 'Le vendredi.' },
-    { titre: 'Tapas', texte: 'À partager, en soirée comme au chalet.' },
-    { titre: 'Cocktails', texte: 'Au bar, et les soirs d’événement.' },
+    { titre: 'Tapas', texte: 'Au chalet, au fond de la terrasse.' },
+    { titre: 'Cocktails', texte: 'Au chalet, les soirs d’événement.' },
   ],
   soirees: [
     { titre: 'STUDIO126', texte: 'Le vendredi et le samedi, au chalet au fond de la terrasse.' },
     { titre: 'KARAOKE126', texte: 'Une à deux fois par mois, au même endroit.' },
-    { titre: 'Cocktails et tapas', texte: 'Pour passer une belle soirée.' },
+    { titre: 'Cocktails et tapas', texte: 'Au chalet.' },
   ],
   photos: {
     hero: {
@@ -44,6 +44,6 @@ export const site = {
       credit: 'site d’origine (851 × 315 px, à remplacer par une prise de vue plus grande)',
     },
     // Slot sans photo : à fournir par le client.
-    terrasse: { alt: 'La grande terrasse privative à l’arrière de la maison de maître', placeholder: true },
+    terrasse: { alt: 'La grande terrasse privative à l’arrière de la maison de maître', placeholder: true, label: 'Photo de la terrasse à fournir' },
   },
 };
