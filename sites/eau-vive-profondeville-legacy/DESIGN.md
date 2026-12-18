@@ -6,7 +6,7 @@
 - **Files** · create: tout le paquet · edit: aucun · delete: aucun · dropped: /dormir, /tarifs, /tourisme, /video, La Table du Tribeca (hébergement et site distinct : un lien sortant)
 - **Shape** · Photographic (08), draw 0061f2 donnait Conversational FAQ : échangé, l’original est un site immersif d’images (la macrostructure se garde). Empreinte `Heading small|Body bands+Range|Divider image edge|Button typographic link|Image full-bleed|Reveal none`
 - **Theme** · Spore, dealt 1/3, seed `restaurant-namur-fine-dining-220c·41586945·2026-12-18·r0` (cave la nuit, serif romain, grain). Écartés : Atelier (clair, cool : contredit le fond anthracite), Darkroom (condensé en capitales et noir et blanc : le site vit de couleur et de vert)
-- **Chrome** · nav : pilule flottante (draw) avec Réserver ; pied : colophon block (draw donnait statement, échangé : Statement est à laisser de côté cette fois)
+- **Chrome** · nav : slab (phase 2 : la pilule flottante du draw est dans les 3 derniers logs, règle 42), pilule flottante (draw) avec Réserver ; pied : colophon block (draw donnait statement, échangé : Statement est à laisser de côté cette fois)
 - **Hero** · Poster : la photographie aérienne du moulin plein écran, plaque sombre bas gauche, titre de six mots, une phrase, Réserver
 - **Signature** · la vue aérienne du moulin, terrasse sous voile et rivière
 - **Sections** · Hero · bande photo (salle) · Grid (3 menus, prix en grand) · Split (cuisine) · Rows (carte) · bande photo (cave) · Grid (autour de la table) · Horaires et réservation
@@ -31,4 +31,20 @@ Spore `cellar`, tokens dans `src/styles/tokens.css` (jamais depuis le thème). A
 - [x] 4. Pied KYW sur chaque route · preuve : grep dist, 6 pages
 - [x] 5. Aucun tiret cadratin, apostrophes typographiques · preuve : grep src
 - [x] 6. Hallmark audit, deal, draw, scaffold, comp tracés · preuve : AUDIT.md, comp.md, `.hallmark/`
-- [ ] 7. `overflow-x: clip` html et body : porté par base.css ; sloplint src FAIL 34 sur Base.astro (faux positif, `@import` non suivi) · à prouver par scrollWidth en phase 2
+- [x] 7. `overflow-x: clip` html et body : base.css:2 ; sloplint src FAIL 34 sur Base.astro = faux positif (`@import` non suivi) · preuve : scrollWidth = innerWidth sur les 5 routes à 1440 et 375 (script leg2-check)
+- [x] 2. Pas de `transition: all` ni de géométrie animée (10a) · preuve : page.css, transitions listées (couleur, opacity, transform)
+- [x] 6. `:focus-visible` partout, instantané (`transition: none` sur .btn), anneau 3:1 `--color-focus` · preuve : base.css:7, page.css .btn:focus-visible, .form input:focus-visible
+- [x] 7. Reduced motion sur chaque animation ; contenu visible sans script · preuve : page.css fin de fichier + base.css ; capture sans JS, h1 opacité 1, 0 `[data-reveal]`
+- [x] 17. Hero en dvh/svh moins `--nav-h` (6a) · preuve : page.css .hero
+- [x] 19. Un seul sticky `top: 0` (nav slab, `--z-sticky-nav`), `.carte-ex__head` sticky sous la nav, `scroll-padding-top` ajusté (56) · preuve : page.css, base.css
+- [x] 20 à 22. Pas de radios-onglets, pas de vidéo, pas de reveal : Spore déclare « State only » (Motion) ; le seul mouvement est l’ouverture du menu popover (220 ms, opacity/transform) · waive reveal : thème
+- [x] 23. États d’input : bordure constante, anneau en outline inset, erreur par bordure + texte + `aria-invalid`, disabled par opacité + trame + curseur (39a) · preuve : page.css bloc formulaire
+- [x] 24. Aucune auto-rotation ni tooltip · N/A
+- [x] 29. Aucun faux envoi : « Rien n’a été envoyé : ce formulaire n’est pas encore relié. » (70) · preuve : contact.astro (script), test navigateur
+- [x] 30. Aucun SVG ; logo en `<img alt="">` dans un lien `aria-label` (33)
+- [x] 48. Hover un signal, sur le conteneur interactif, derrière `@media (hover: hover)`, aucun rebond ni toast (11, 12, 16)
+- [x] 49. `:active` (translateY 1px, fond), `:disabled`, boutons 44 à 52 px (26b, 39b)
+- [x] 56. Un primaire rempli par page : Réserver de la nav est outlined (F4)
+- [x] 58. Une recette de conteneur ; un seul pattern de scroll : aucun (F7, F8)
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` · preuve : base.css:4-6
+- [x] 72. Responsive : 60rem et 40rem, `(hover: hover)`, `(pointer: coarse)`, `dvh`, `dl` horaires restackés, nav en popover sous 60rem
