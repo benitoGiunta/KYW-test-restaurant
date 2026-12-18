@@ -1,0 +1,28 @@
+---
+// La règle de la journée : 8 h 30 à 21 h 30, une graduation par heure. Signature du concept, reprise sur chaque page.
+interface Props { ferme?: boolean; classe?: string }
+const { ferme = false, classe = '' } = Astro.props;
+const D = 8.5, F = 21.5;
+const pos = (h: number) => `${(((h - D) / (F - D)) * 100).toFixed(3)}%`;
+const heures = Array.from({ length: 13 }, (_, i) => 9 + i);
+const bandes = [
+  { id: 'ontbijt', de: 8.5, a: 12, nom: 'Ontbijt' },
+  { id: 'tea', de: 14.5, a: 17, nom: 'Pannenkoeken' },
+  { id: 'soir', de: 17, a: 21.5, nom: 'Les soirs de deal' },
+];
+const label = ferme
+  ? 'La règle des horaires : cette page est hors service.'
+  : 'Ouvert chaque jour de 8 h 30 à 21 h 30. Pannenkoeken de 14 h 30 à 17 h. Offres du soir dès 17 h.';
+---
+<div class={`regle ${ferme ? 'regle--ferme' : ''} ${classe}`} role="img" aria-label={label}>
+  <div class="regle__piste">
+    {!ferme && bandes.map((b) => (
+      <span class={`regle__bande regle__bande--${b.id}`} style={`left:${pos(b.de)};width:calc(${pos(b.a)} - ${pos(b.de)})`}><span>{b.nom}</span></span>
+    ))}
+    <span class="regle__curseur" style={`left:${pos(8.5)}`}></span>
+  </div>
+  <ol class="regle__graduations" aria-hidden="true">
+    {heures.map((h) => <li style={`left:${pos(h)}`}><span>{h}</span></li>)}
+  </ol>
+  <p class="regle__bornes" aria-hidden="true"><span>8&nbsp;h&nbsp;30</span><span>21&nbsp;h&nbsp;30</span></p>
+</div>

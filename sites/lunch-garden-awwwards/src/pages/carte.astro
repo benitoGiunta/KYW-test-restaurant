@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Regle from '../components/Regle.astro';
+import { carte, deals, site } from '../data/site';
+import { credit } from '../lib/photos';
+const photoDe: Record<string, any> = { ontbijt: 'cafe', lunch: 'salade', classiques: 'volauvent', teatime: 'pannenkoek', kids: 'lunchies' };
+---
+<Base title="La carte" description="La carte de Lunch Garden Jambes : petit-déjeuner, lunch et dîner, classiques belges, tea time, menu enfant à 6,99 € et deals de la semaine.">
+  <section class="entree" aria-labelledby="titre">
+    <div class="wrap">
+      <h1 id="titre" class="display entree__titre">La carte</h1>
+      <p class="entree__texte">Classée comme la journée : du petit-déjeuner au dîner. Offre et prix varient selon le restaurant ; seuls les prix confirmés sont affichés, les autres se lisent en restaurant.</p>
+      <Regle classe="regle--page" />
+    </div>
+  </section>
+
+  {carte.map((c, i) => (
+    <section class={`carte-bloc s-md ${i % 2 === 0 ? 'papier' : ''}`} id={c.id} aria-labelledby={`t-${c.id}`}>
+      <div class="wrap grid">
+        <header class="carte-bloc__tete">
+          <p class="display carte-bloc__quand">{c.quand}</p>
+          <h2 id={`t-${c.id}`} class="display carte-bloc__titre">{c.titre}</h2>
+          <p class="carte-bloc__origine" lang="nl">{c.origine}</p>
+          <p class="carte-bloc__intro">{c.intro}</p>
+          <figure class="carte-bloc__photo">
+            <Photo cle={photoDe[c.id]} widths={[480, 800]} sizes="(min-width: 48em) 30vw, 80vw" />
+            <figcaption>{credit}</figcaption>
+          </figure>
+        </header>
+        <ul class="plats">
+          {c.plats.map((p) => (
+            <li class="plat">
+              <div><h3 class="plat__nom">{p.nom}</h3><p class="plat__desc">{p.description}</p></div>
+              <p class="plat__prix">{p.prix ? <span class="prix">{p.prix}</span> : null}{p.note ? <span class="plat__note">{p.note}</span> : null}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="s-md deals" id="deals" aria-labelledby="t-deals">
+    <div class="wrap grid">
+      <h2 id="t-deals" class="display deals__titre">Les deals</h2>
+      <ul class="deals__liste">
+        {deals.map((d) => (
+          <li class="deal">
+            <p class="deal__quand">{d.quand}</p>
+            <h3 class="deal__nom">{d.nom}</h3>
+            <p class="deal__prix display">{d.prix}</p>
+            <p class="deal__precision">{d.precision}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="deals__pied">Le menu avantage ajoute un dessert ou le salad bar pour +3&nbsp;€, les deux pour +6&nbsp;€. Les formats XXL coûtent +3&nbsp;€. <a class="lien" href={`tel:${site.telephoneHref}`}>Appeler le restaurant</a> pour l’offre du jour.</p>
+    </div>
+  </section>
+</Base>
