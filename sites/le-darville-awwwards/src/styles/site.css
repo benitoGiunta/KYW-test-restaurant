@@ -25,30 +25,62 @@ main::before { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; l
 .fig--r32 { aspect-ratio: 3 / 2; } .fig--r169 { aspect-ratio: 16 / 9; } .fig--r45 { aspect-ratio: 4 / 5; } .fig--r23 { aspect-ratio: 2 / 3; } .fig--r21 { aspect-ratio: 21 / 9; }
 .legende { margin-top: 0.6em; font-size: var(--t-xs); color: var(--c-muted); }
 
-/* liens, boutons */
-.lien { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; transition: color 0.25s; }
-.lien:hover { color: var(--c-accent); }
-.lien-util { font-size: var(--t-s); color: var(--c-muted); transition: color 0.25s; }
-.lien-util:hover { color: var(--c-fg); }
-.nl { position: relative; font-size: var(--t-s); padding-block: 0.4em; }
-.nl::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0.1em; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
-.nl:hover::after, .nl[aria-current='page']::after { transform: scaleX(1); }
-.cta { display: inline-flex; align-items: center; gap: 0.6em; padding: 0.95em 1.5em; background: var(--c-accent); color: #16201a; font-weight: 600; font-size: var(--t-s); border: 1px solid var(--c-accent); transition: background 0.3s, color 0.3s; }
-.cta:hover { background: transparent; color: var(--c-accent); }
-.chaux .cta { color: var(--c-chaux); }
-.chaux .cta:hover { color: var(--c-chaux-accent); }
+/* Interactions : trois traitements, tous dans le verbe « cheminer » (on avance à la verticale).
+   1. CTA : le remplissage monte depuis le bas. 2. Nav et liens : le trait se trace (nav) ou monte en bande (liens
+   soulignés au repos). 3. Lignes d'index : une borne s'allume à gauche et la ligne fait un pas. Utilitaires : couleur. */
+.lien, .resa__tel, .pied__tel { text-decoration: none; background: linear-gradient(var(--lien-bande), var(--lien-bande)) left bottom / 100% 1px no-repeat; padding-bottom: 0.08em; transition: background-size 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), color 0.3s; --lien-bande: var(--c-accent); }
+.resa__tel, .pied__tel { --lien-bande: var(--c-line); }
+.lien:focus-visible, .resa__tel:focus-visible, .pied__tel:focus-visible { background-size: 100% 0.42em; --lien-bande: color-mix(in srgb, var(--c-accent) 38%, transparent); }
+.lien-util { font-size: var(--t-s); color: var(--c-muted); padding-block: 0.2em; transition: color 0.25s; }
+.lien-util:focus-visible { color: var(--c-fg); }
+.nl { position: relative; font-size: var(--t-s); padding-block: 0.6em; }
+.nl::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0.3em; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.45s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.nl:focus-visible::after, .nl[aria-current='page']::after { transform: scaleX(1); }
+.cta { --cta-bg: var(--c-accent); --cta-fill: var(--c-fg); --cta-ink: #16201a; --cta-ink-h: #16201a; display: inline-flex; align-items: center; gap: 0.6em; min-height: 44px; padding: 0.95em 1.5em; background: linear-gradient(var(--cta-fill), var(--cta-fill)) left bottom / 100% 0% no-repeat, var(--cta-bg); color: var(--cta-ink); font-weight: 600; font-size: var(--t-s); border: 1px solid var(--c-accent); transition: background-size 0.45s cubic-bezier(0.165, 0.84, 0.44, 1), color 0.3s, border-color 0.3s, scale 0.2s; }
+.cta:focus-visible { background-size: 100% 100%; color: var(--cta-ink-h); }
+.cta:active { scale: 0.97; }
+.chaux .cta { --cta-bg: var(--c-chaux-accent); --cta-fill: var(--c-chaux-fg); --cta-ink: var(--c-chaux); --cta-ink-h: var(--c-chaux); border-color: var(--c-chaux-accent); }
 .cta--petit { padding: 0.55em 1.1em; }
 .cta--grand { padding: 1.2em 2.2em; font-size: var(--t-body); }
-.cta--ghost { background: transparent; color: var(--c-fg); border-color: var(--c-line); }
-.cta--ghost:hover { border-color: var(--c-fg); color: var(--c-fg); }
+.cta--ghost { --cta-bg: transparent; --cta-fill: var(--c-fg); --cta-ink: var(--c-fg); --cta-ink-h: var(--c-bg); border-color: var(--c-line); }
 .cta-groupe { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--normal); }
+.kyw-footer__link:focus-visible { text-decoration: underline; }
+@media (hover: hover) {
+  .lien:hover, .resa__tel:hover, .pied__tel:hover { background-size: 100% 0.42em; --lien-bande: color-mix(in srgb, var(--c-accent) 38%, transparent); }
+  .lien-util:hover { color: var(--c-fg); }
+  .nl:hover::after { transform: scaleX(1); }
+  .cta:hover { background-size: 100% 100%; color: var(--cta-ink-h); }
+  .cta--ghost:hover { border-color: var(--c-fg); }
+  .kyw-footer__link:hover { text-decoration: underline; }
+}
 ::selection { background: var(--c-accent); color: #16201a; }
 :focus-visible { outline-color: var(--c-accent); }
+
+/* Le sentier (module pilote src/motion/sentier.ts) : pointillés devant, trait écarlate derrière, le marcheur entre les deux.
+   Repli statique (sans JS ou mouvement réduit) : main::before trace un trait fixe et chaque borne est pleine. */
+.sentier { display: none; }
+.motion .sentier { display: block; position: absolute; z-index: 3; top: 0; bottom: 0; left: calc(var(--gutter) + 4.5px); width: 2px; pointer-events: none; }
+.motion main::before { display: none; }
+.sentier__reste { position: absolute; inset: 0; background: linear-gradient(var(--c-sentier) 50%, transparent 0) 0 0 / 2px 12px repeat-y; }
+.sentier__trace { position: absolute; inset: 0; background: var(--c-accent); transform-origin: 50% 0; }
+.sentier__pas { position: absolute; left: 1px; top: 0; width: 0; height: 0; }
+.sentier__point { position: absolute; left: 0; top: 0; width: 13px; height: 13px; translate: -50% -50%; border-radius: 50%; background: var(--c-accent); }
+.sentier__point::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid var(--c-accent); scale: var(--souffle, 1); opacity: calc(1.6 - var(--souffle, 1)); }
+.sentier__m { position: absolute; left: -0.5em; top: 1.1rem; writing-mode: vertical-rl; font-size: var(--t-xs); letter-spacing: 0.08em; font-variant-numeric: tabular-nums; color: var(--c-accent); white-space: nowrap; background: var(--c-bg); padding: 0.45em 0.2em; }
+.motion .borne::before { transition: background-color 0.4s, scale 0.45s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.borne.is-on::before, html:not(.motion) .borne::before { background: var(--c-accent); }
+.motion .borne.is-on::before { scale: 1.25; }
+
+/* Rideau : la station d'arrivée, posée sur le sentier */
+.curtain__dest { position: absolute; left: calc(var(--gutter) + var(--rail)); bottom: var(--normal); display: flex; align-items: center; gap: 0.9rem; font-family: var(--f-display); font-size: var(--t-xl); line-height: 1; color: var(--c-fg); }
+.curtain__dest::before { content: ''; position: absolute; left: calc(var(--rail) * -1 + 5px); top: -100vh; bottom: 50%; width: 1px; background: var(--c-accent); }
+.curtain__borne { position: absolute; left: calc(var(--rail) * -1); width: 11px; height: 11px; border-radius: 50%; background: var(--c-accent); }
 
 /* en-tête : fond opaque */
 .tete { position: fixed; z-index: var(--z-header); inset: 0 0 auto 0; display: flex; justify-content: space-between; align-items: center; padding: 0.9rem var(--gutter); background: var(--c-bg); border-bottom: 1px solid var(--c-line); }
 .tete__marque { display: flex; align-items: center; gap: 0.75rem; font-family: var(--f-display); font-size: 1.35rem; letter-spacing: -0.01em; }
 .tete__borne { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--c-accent); }
+.tete__menu, .tete__tel { display: none; }
 .tete__nav ul { display: flex; align-items: center; gap: clamp(0.9rem, 0.4rem + 2vw, 2.25rem); list-style: none; padding: 0; }
 
 /* accueil : poster */
@@ -68,8 +100,12 @@ main::before { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; l
 
 /* index */
 .index { list-style: none; padding: 0; border-top: 1px solid var(--c-line); }
-.index a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--gutter); padding-block: clamp(1rem, 0.6rem + 1.6vw, 2rem); border-bottom: 1px solid var(--c-line); transition: color 0.3s, padding-inline-start 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-.index a:hover { color: var(--c-accent); padding-inline-start: 0.75rem; }
+.index a { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--gutter); padding-block: clamp(1rem, 0.6rem + 1.6vw, 2rem); border-bottom: 1px solid var(--c-line); transition: color 0.3s, padding-inline-start 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.index a::before { content: ''; position: absolute; left: 0; top: 50%; width: 11px; height: 11px; translate: 0 -50%; border-radius: 50%; background: var(--c-accent); scale: 0; transition: scale 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.index a:focus-visible { color: var(--c-accent); padding-inline-start: 1.6rem; }
+.index a:focus-visible::before { scale: 1; }
+.index a:active { color: var(--c-accent); }
+@media (hover: hover) { .index a:hover { color: var(--c-accent); padding-inline-start: 1.6rem; } .index a:hover::before { scale: 1; } }
 .index__n { font-size: var(--t-s); color: var(--c-muted); font-variant-numeric: tabular-nums; }
 .menus-resume { margin-top: var(--serre); display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; font-size: var(--t-s); color: var(--c-muted); }
 .menus-resume strong { color: var(--c-fg); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -121,8 +157,7 @@ main::before { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; l
 .equipe .doux { font-size: var(--t-s); }
 
 /* réservation */
-.resa__tel { font-family: var(--f-display); font-size: var(--t-xl); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; transition: color 0.3s; }
-.resa__tel:hover { color: var(--c-accent); }
+.resa__tel { font-family: var(--f-display); font-size: var(--t-xl); line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .resa__acts { display: grid; gap: 1.25rem; justify-items: start; }
 .formulaire { display: grid; gap: 1.1rem; max-width: 34rem; margin-top: var(--serre); }
 .formulaire label { display: grid; gap: 0.35em; font-size: var(--t-s); color: var(--c-muted); }
@@ -164,10 +199,15 @@ main::before { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; l
   .menu:nth-child(even) { margin-top: 0; }
   .etape + .etape { margin-top: var(--normal); }
   .etape__txt { margin-top: var(--serre); }
-  .tete__nav ul { gap: 0.75rem; }
-  .tete .nl { font-size: var(--t-xs); }
-  .tete .cta--petit { padding: 0.5em 0.85em; font-size: var(--t-xs); }
-  .tete__marque { font-size: 1.1rem; gap: 0.5rem; }
+  .tete__marque { position: relative; z-index: 2; font-size: 1.2rem; gap: 0.5rem; min-height: 44px; }
+  .tete__menu { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 1rem; border: 1px solid var(--c-line); color: var(--c-fg); font-size: var(--t-s); }
+  .tete__menu:active { scale: 0.97; }
+  .tete__nav { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 6rem var(--gutter) var(--aere) calc(var(--gutter) + var(--rail)); background: var(--c-curtain) linear-gradient(var(--c-accent), var(--c-accent)) calc(var(--gutter) + 5px) 0 / 1px 100% no-repeat; visibility: hidden; clip-path: inset(100% 0 0 0); transition: clip-path 0.7s cubic-bezier(0.87, 0, 0.13, 1), visibility 0s 0.7s; }
+  .tete.is-open .tete__nav { visibility: visible; clip-path: inset(0 0 0 0); transition: clip-path 0.7s cubic-bezier(0.87, 0, 0.13, 1); }
+  .tete__nav ul { flex-direction: column; align-items: flex-start; gap: 1.4rem; }
+  .tete .nl { font-family: var(--f-display); font-size: var(--t-xl); line-height: 1; letter-spacing: -0.02em; }
+  .tete .cta--petit { padding: 1em 1.6em; font-size: var(--t-body); margin-top: 0.5rem; }
+  .tete__tel { display: block; }
   .sta { padding-block: var(--normal); }
   .fig--r21 { aspect-ratio: 4 / 3; }
 }
