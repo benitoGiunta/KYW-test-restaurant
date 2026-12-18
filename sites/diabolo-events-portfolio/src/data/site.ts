@@ -59,7 +59,7 @@ export const site: Restaurant = {
   slug: 'diabolo-events',
   nom: 'La Piste Mettet',
   nomLignes: ['La Piste', 'Mettet'],
-  baseline: 'Le Grand Prix de la Raclette : à table, prêts, raclez. Restaurant éphémère au 2e étage de la tour du circuit de Mettet.',
+  baseline: 'Le Grand Prix de la Raclette : à table, prêts, raclez. Restaurant éphémère au 2e étage de la tour du circuit de Mettet.',
   accroche: 'À table. Prêts. Raclez.',
   description: 'La Piste Mettet, restaurant éphémère de raclette à volonté au circuit de Mettet : chaque table devient une écurie, du 19 novembre 2026 au 7 février 2027.',
   url: 'https://lapiste-bistro.be',
