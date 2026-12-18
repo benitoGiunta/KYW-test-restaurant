@@ -1,6 +1,9 @@
-# ETAT diabolo-events-awwwards, phase 1 (construction-1)
-Fait : DESIGN.md (brief, 3 concepts, Concept Card, système), scaffold, engine verbatim (copié de parfums-d-asie), Base/Header/Pied, site.ts (données réelles), 5 pages statiques (/, carte, histoire, reservation, 404), polices Panchang + Schibsted, OG composée, favicon, build OK, hero mesuré aux 4 viewports.
-Reste (phase 2) : motion (tour de circuit au scroll, rideau damier, hovers, repos), src/styles/motion.css, setup.ts vide, révélations/split ; vérifier le rendu des images lazy en navigateur ; menu mobile inutile (nav en ligne).
-Phase 3 : QA, RAPPORT.md, points 19 et suivants de la checklist.
-Décisions : enseigne publique « La Piste Mettet » (lieu Mettet) ; pas de loader ni GL ; pas d'avis ni chef actuel ; liaison juridique Diabolo Events / La Piste à confirmer (mentionnée sur /histoire/) ; réservation en lien externe + tel + mailto ; plan en lien OSM.
-Pièges : engine.css attend #curtain .curtain__panel ; `.display` à gauche ≥ gutter vérifié ; capture pleine page montre les images lazy vides (normal).
+# ETAT diabolo-events-awwwards
+## Phase 1 (construction-1)
+Fait : DESIGN.md, scaffold, engine verbatim, Base/Header/Pied, site.ts, 5 pages, polices, OG, favicon, build. Décisions : enseigne « La Piste Mettet » (Mettet) ; pas de loader ni GL ; pas d’avis ni chef ; liaison Diabolo Events / La Piste à confirmer ; réservation en lien externe + tel + mailto.
+## Phase 2 (construction-2), 18/12/2026
+Fait : `src/components/Circuit.astro` (tracé stylisé, mini et grand) ; pilote `src/motion/tour.ts` (progression de lecture vers mini-circuit + chrono de l’en-tête, 404 « Hors piste », grand circuit de repos 26 s/tour, allure au pointeur, pause hors écran) ; `src/motion/idle.ts` (recette motion.md) ; `setup.ts` (rideau à damier gauche vers droite, « Au stand », 0,8 s par sens) ; `src/styles/motion.css` (CTA balayage à damier, nav vibreur, liens de manches, liens texte, réduit, sélection, cibles) ; reveals `data-split`/`data-reveal`/`data-intro` sur toutes les pages ; favicon PNG 32 et apple-touch-icon ; build OK (scripts/q.sh build).
+Vérifié (script Playwright ciblé, .shots/p2/) : 0 erreur console ni requête échouée, chrono Secteur 1/2/3 puis Tour bouclé, 404 Hors piste, repos en mouvement, réduit 0 texte caché, 390 sans débordement, Tab 1 = skip link.
+Reste (phase 3) : shoot complet par l’agent captures, report.json (hover.noHoverChange, idleMotion, loaderMs n/a, contraste AA, cibles), RAPPORT.md, points 35, 45 de la checklist.
+Décisions : pas de menu overlay (nav en ligne à 390 px, écrit dans DESIGN.md) ; grand circuit masqué sous 52rem ; tracé du circuit stylisé, pas le plan réel de Mettet (à dire dans RAPPORT.md).
+Pièges : la progression transmise par onScroll peut valoir NaN sur une page qui ne défile pas (404) : garde `Number.isFinite` dans tour.ts ; `getPointAtLength` sur le chemin sans `pathLength` (la trace a `pathLength=1`, la géométrie non).

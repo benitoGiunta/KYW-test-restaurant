@@ -1,0 +1,81 @@
+/* Mouvement et interactions (phase 2). Verbe : boucler. Une famille de courbe : --ease-soft (power3.out
+   de l’engine) pour les retours d’interaction, expo pour les révélations (GSAP). Trois traitements :
+   CTA = balayage à damier, navigation = vibreur qui se trace, liens de liste = décalage sur la piste. */
+:root {
+  --ease-soft: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --damier: repeating-conic-gradient(var(--c-bg) 0 25%, var(--c-fg) 0 50%);
+  --vibreur: repeating-linear-gradient(90deg, var(--c-accent) 0 0.5rem, var(--c-fg) 0.5rem 1rem);
+}
+::selection { background: var(--c-cheese); color: var(--c-bg); }
+
+/* ---------- Le circuit (signature) ---------- */
+.circuit { display: block; overflow: visible; }
+.circuit__piste { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; opacity: 0.45; }
+.circuit__trace { fill: none; stroke: var(--c-accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.circuit__depart { stroke: var(--c-fg); stroke-width: 2; stroke-dasharray: 2 2; }
+.circuit__point { fill: var(--c-accent); transition: translate 0.5s var(--ease-soft); }
+.circuit[data-hors] .circuit__point { translate: 0 22px; }
+.top__nom .circuit--mini { width: 2.4rem; height: auto; flex: none; }
+.top__chrono { font-family: var(--f-body); font-weight: 600; font-size: var(--t-xs); letter-spacing: 0.1em; color: var(--c-cheese); min-width: 7.5em; }
+@media (max-width: 30rem) { .top__nom { justify-content: flex-start; } .top__chrono { margin-left: auto; text-align: right; } }
+
+.hero .wrap { position: relative; }
+.hero__texte, .hero__media { position: relative; z-index: 1; }
+.circuit--grand { position: absolute; z-index: 0; pointer-events: none; color: var(--c-fg);
+  left: calc(var(--gutter) + 40%); bottom: -4%; width: min(26vw, 27rem); height: auto; }
+.circuit--grand .circuit__piste { opacity: 0.22; stroke-width: 2; }
+.circuit--grand .circuit__trace { stroke-width: 3; stroke-dasharray: 0.14 0.86; stroke-dashoffset: 0.14; }
+@media (max-width: 52rem) { .circuit--grand { display: none; } }
+html:not(.motion) .circuit--grand .circuit__trace { opacity: 0; }
+
+/* ---------- Rideau à damier (transition de page, GSAP déplace .curtain__panel en xPercent) ---------- */
+.curtain__panel { display: grid; place-items: center; }
+.curtain__panel::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: clamp(2rem, 4vw, 3.5rem);
+  background: var(--damier) 0 0 / clamp(1rem, 2vw, 1.75rem) clamp(1rem, 2vw, 1.75rem); }
+.curtain__mot { font-size: var(--t-xl); color: var(--c-fg); }
+
+/* ---------- CTA : balayage à damier (le fond d’encre passe, drapeau en tête) ---------- */
+.btn { isolation: isolate; transition: color 0.35s var(--ease-soft), border-color 0.35s var(--ease-soft), scale 0.2s var(--ease-soft); }
+.btn::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: inset(0 100% 0 0);
+  background: var(--damier) 100% 0 / 0.5rem 0.5rem repeat-y, var(--c-fg);
+  transition: clip-path 0.5s var(--ease-soft); }
+.btn:focus-visible { color: var(--c-bg); border-color: var(--c-fg); }
+.btn:focus-visible::before { clip-path: inset(0 0 0 0); }
+@media (hover: hover) {
+  .btn:hover { color: var(--c-bg); border-color: var(--c-fg); }
+  .btn:hover::before { clip-path: inset(0 0 0 0); }
+}
+.btn:active { scale: 0.97; color: var(--c-bg); }
+.btn:active::before { clip-path: inset(0 0 0 0); }
+
+/* ---------- Navigation : le vibreur se trace ---------- */
+.lien-nav, .carte-nav a { background: var(--vibreur) left bottom / 0% 3px no-repeat; transition: background-size 0.45s var(--ease-soft); }
+.lien-nav:focus-visible, .lien-nav[aria-current='page'], .carte-nav a:focus-visible { background-size: 100% 3px; }
+@media (hover: hover) { .lien-nav:hover, .carte-nav a:hover { background-size: 100% 3px; } }
+
+/* ---------- Liens de liste (manches) : décalage sur la piste, point rouge qui entre ---------- */
+.manches__liste a b { font-weight: inherit; display: inline-flex; align-items: center; gap: 0; transition: translate 0.45s var(--ease-soft), color 0.3s var(--ease-soft); }
+.manches__liste a b::before { content: ''; width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--c-accent); margin-right: -0.5em; scale: 0; transition: scale 0.35s var(--ease-soft), margin-right 0.45s var(--ease-soft); }
+.manches__liste a:focus-visible b { color: var(--c-cheese); }
+.manches__liste a:focus-visible b::before { scale: 1; margin-right: 0.5em; }
+@media (hover: hover) {
+  .manches__liste a:hover b { color: var(--c-cheese); }
+  .manches__liste a:hover b::before { scale: 1; margin-right: 0.5em; }
+}
+.manches__liste a:active b { translate: 0.25rem 0; }
+
+/* ---------- Liens texte : soulignés au repos, le trait s’épaissit ---------- */
+.lien { text-decoration: none; background: linear-gradient(currentColor 0 0) left 100% / 100% 1px no-repeat; padding-bottom: 0.08em; transition: background-size 0.35s var(--ease-soft), color 0.3s var(--ease-soft); }
+.lien:focus-visible { color: var(--c-cheese); background-size: 100% 2px; }
+@media (hover: hover) { .lien:hover { color: var(--c-cheese); background-size: 100% 2px; } }
+.kyw-footer__link:hover, .kyw-footer__link:focus-visible { text-decoration: underline; }
+
+/* ---------- Mouvement réduit : mêmes états, sans déplacement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn::before, .lien-nav, .carte-nav a, .lien, .manches__liste a b, .manches__liste a b::before, .circuit__point { transition: none; }
+  .btn:active { scale: none; }
+}
+
+/* Cibles ≥ 24 px (liens empilés du pied, marque de l’en-tête) */
+.top__nom { min-height: 1.75rem; }
+.pied__col .lien { display: inline-block; padding-block: 0.2rem; }
