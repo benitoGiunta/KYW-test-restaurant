@@ -37,8 +37,12 @@ function marquee() {
   const horaires = JSON.parse(root.dataset.horaires || '[]') as { j: string; c: { ouverture: string; fermeture: string }[] }[];
   const parJour = (j: string) => horaires.find((h) => h.j === j);
   const peindre = () => {
-    const d = new Date();
-    const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    // Heure de Namur, pas celle du visiteur (Intl Europe/Brussels).
+    const parts = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const get = (t: string) => parts.find((x) => x.type === t)?.value ?? '';
+    const hhmm = `${get('hour')}:${get('minute')}`;
+    const jourIdx = jours.indexOf(get('weekday').toLowerCase());
+    const d = { getDay: () => (jourIdx < 0 ? 0 : jourIdx) };
     const auj = parJour(jours[d.getDay()]);
     let texte = 'Horaires du jour';
     let etat = '';
