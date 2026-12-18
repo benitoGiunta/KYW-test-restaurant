@@ -1,6 +1,6 @@
 // Données de la Brasserie 126 (data/restaurants/brasserie-126/donnees.json + dossier.md, 18/12/2026).
 // HYPOTHÈSES (voir RAPPORT.md) :
-//  - Statut d'activité à confirmer (faillite de la SRL ouverte le 06/03/2026, site client toujours en ligne) : rien n'en est dit sur le site.
+//  - Statut d'activité à confirmer (faillite de la SRL ouverte le 06/03/2026, site client toujours en ligne) : seule la réserve « illustratif, activité à confirmer » figure dans le hero ; l'arbitrage (publier ou non) revient à la session mère.
 //  - La carte n'est pas publiée : les plats sont illustratifs (`placeholder: true`) ; seuls les noms cités par des offres ou avis tiers
 //    (planche apéritive, fondue savoyarde, raclette, tapas, cocktails) ont un ancrage (`cite: true`). Tous les prix sont illustratifs.
 //  - Une seule photo du client (851 x 315 px) : jamais agrandie ; le reste est composé en typographie.
