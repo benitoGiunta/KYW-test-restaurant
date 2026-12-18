@@ -24,3 +24,7 @@ Construire ici obligerait à inventer nom, carte, histoire et photos : contraire
 - Fait : rien à animer ni à finir. Aucun gabarit copié, aucun build, aucun serveur, `agents/` et `gabarits/` intacts. Pas de build à faire passer : il n'y a pas de site.
 - Reste : décision du porteur (abandonner le slug, ou fournir un vrai restaurant) avant toute relance de construction-1.
 - Hypothèse : construire sur des données inventées (nom, carte, photos) violerait la règle des données fictives (commun.md) ; l'agent captures n'a rien à shooter.
+
+# ETAT : construction-3 (phase 3 QA, 18/12/2026) : sans objet
+- Constat : toujours aucun site ni QA-build.md. Rien corrigé, rien rebuildé, aucun serveur. RAPPORT.md écrit (QA sans objet, placeholders : tout manque).
+- Reste : décision du porteur (abandon ou vrai restaurant) avant relance de construction-1.
