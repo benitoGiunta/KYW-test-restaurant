@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Roll from '../components/Roll.astro';
+import { site, formules, extrait, valeurs } from '../data/site';
+import { u } from '../lib/url';
+import { trouver } from '../lib/carte';
+import { prixCarte as euro } from '../lib/format';
+const lignes = extrait.map((nom) => trouver(nom));
+---
+<Base description={site.description} page="home">
+  <section class="hero wrap" aria-labelledby="titre">
+    <div class="hero__haut mono"><span>Brasserie du cinéma Sauvenière</span><span>{site.adresse.commune}, place Xavier Neujean</span></div>
+    <h1 class="hero__titre display" id="titre" data-split="lines" data-intro><span class="kicker">Brasserie</span>Sauvenière</h1>
+    <div class="hero__bas grid">
+      <div class="hero__texte">
+        <p>Plats faits maison, produits bio ou régionaux, service au comptoir.</p>
+        <div class="hero__actions">
+          <a class="cta" href={u('/reservation/')}><Roll t="Venir" /></a>
+          <a class="cta cta--contour" href={site.telephoneHref}><Roll t="Appeler" /></a>
+        </div>
+      </div>
+      <div class="hero__media" data-reveal="clip" data-intro data-delay="0.2">
+        <Photo cle="salle" sizes="(max-width: 60rem) 100vw, 64vw" widths={[640, 960, 1200]} prioritaire />
+      </div>
+      <p class="hero__legende mono">La salle de la brasserie. {site.credit}</p>
+    </div>
+  </section>
+
+  <section class="enonce wrap" aria-label="Présentation">
+    <div class="grid">
+      <p class="enonce__texte" data-split="lines">À côté du cinéma Sauvenière, une brasserie où <em>tout est fait maison</em> et où la carte fait la part belle au bio et au régional.</p>
+    </div>
+  </section>
+
+  <section class="ecran" aria-labelledby="programme">
+    <div class="wrap">
+      <div class="ecran__tete grid">
+        <h2 class="display" id="programme" data-split="lines">Au programme</h2>
+        <p class="petit">Deux formules à retenir, avant ou après la séance.</p>
+      </div>
+      <div class="billets">
+        {formules.map((f) => (
+          <article class="billet" data-reveal="up">
+            <p class="mono">{f.quand}</p>
+            <p class="billet__prix"><span class="eu">{f.prix}</span><small>€</small></p>
+            <h3>{f.nom}</h3>
+            <p>{f.detail}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="extrait wrap" aria-labelledby="generique">
+    <div class="extrait__tete grid">
+      <h2 class="display" id="generique" data-split="lines">Le générique</h2>
+    </div>
+    <dl class="credits">
+      {lignes.map(({ plat, categorie }) => (
+        <div class="credits__ligne" data-reveal="up">
+          <dt class="credits__role">{categorie}</dt>
+          <dd class="credits__nom">
+            <div class="plat"><span class="plat__nom">{plat.nom}</span><span class="plat__prix">{euro(plat.prix)}</span>{plat.description && <span class="plat__desc">{plat.description}</span>}</div>
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <p class="extrait__lien"><a class="cta cta--contour" href={u('/carte/')}><Roll t="Lire tout le générique" /></a></p>
+  </section>
+
+  <section class="comptoir wrap" aria-labelledby="comptoir">
+    <div class="grid">
+      <div class="comptoir__photo" data-reveal="clip">
+        <Photo cle="salle" decorative sizes="(max-width: 60rem) 100vw, 40vw" widths={[480, 800, 1200]} />
+      </div>
+      <div class="comptoir__texte">
+        <h2 class="display" id="comptoir" data-split="lines">Au comptoir</h2>
+        <p>Vous commandez au comptoir. Le brailleux vous prévient quand votre plat est prêt.</p>
+        <ul class="liste-faits">
+          <li><strong>Terrasse</strong><span>Une vaste terrasse ombragée, isolée des bruits de la ville.</span></li>
+          <li><strong>Sur place</strong><span>Wifi gratuit, concerts, expositions et événements.</span></li>
+          {valeurs.slice(3).map((v) => <li><strong>Bière</strong><span>{v.texte}</span></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
