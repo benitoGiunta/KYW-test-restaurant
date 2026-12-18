@@ -1,0 +1,36 @@
+---
+import { moments } from '../data/site';
+interface Props { mode?: 'switcher' | 'liste'; ids?: string }
+const { mode = 'liste' } = Astro.props;
+---
+{mode === 'switcher' ? (
+  <div class="switcher" data-switcher>
+    <div class="switcher__tabs" role="tablist" aria-label="Moments de la journée">
+      {moments.map((m, i) => <button role="tab" type="button" id={`tab-${m.id}`} aria-controls={`pan-${m.id}`} aria-selected={i === 0 ? 'true' : 'false'}>{m.titre}</button>)}
+    </div>
+    {moments.map((m) => (
+      <div role="tabpanel" id={`pan-${m.id}`} aria-labelledby={`tab-${m.id}`} class="switcher__pan">
+        <h3 class="pan__titre">{m.titre}</h3>
+        <p class="pan__intro">{m.intro}</p>
+        <ul class="rows">
+          {m.plats.map((p) => (
+            <li class="row"><h4 class="row__nom">{p.nom}</h4><p class="row__d">{p.d}</p>{p.prix && <p class="row__prix num">{p.prix}</p>}</li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+) : (
+  <div class="liste">
+    {moments.map((m) => (
+      <section class="liste__bloc" id={m.id} aria-labelledby={`t-${m.id}`}>
+        <div class="liste__tete"><h2 id={`t-${m.id}`}>{m.titre}</h2><p class="pan__intro">{m.intro}</p></div>
+        <ul class="rows">
+          {m.plats.map((p) => (
+            <li class="row"><h3 class="row__nom">{p.nom}</h3><p class="row__d">{p.d}{p.note ? ` (${p.note})` : ''}</p>{p.prix && <p class="row__prix num">{p.prix}</p>}</li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+)}
