@@ -11,7 +11,7 @@ let exit: ((root: HTMLElement) => gsap.core.Timeline) | null = null;
 /** Replace the exit choreography (the loader → hero handoff). Return a timeline. */
 export const setLoaderExit = (fn: (root: HTMLElement) => gsap.core.Timeline) => { exit = fn; };
 
-const MIN = 1.1; // seconds: long enough to read as a designed moment
+const MIN = 0.4; // seconds: long enough to read as a designed moment
 const MAX = 2.6; // seconds: a longer loader is a usability problem
 
 function criticalAssets(): Promise<unknown>[] {
@@ -27,6 +27,10 @@ export async function runLoader(): Promise<void> {
     await gsap.to(root, { autoAlpha: 0, duration: 0.3 });
     return finish(root);
   }
+  // Déjà vu pendant cette session : pas de loader sur les pages suivantes (revue F2-3).
+  let vu = false;
+  try { vu = sessionStorage.getItem('gdf-loader') === '1'; sessionStorage.setItem('gdf-loader', '1'); } catch { /* stockage indisponible */ }
+  if (vu) { await Promise.race([Promise.all(criticalAssets()), wait(0.4)]); return finish(root); }
   const count = root.querySelector<HTMLElement>('[data-loader-count]');
   const bar = root.querySelector<HTMLElement>('[data-loader-bar]');
   const tasks = criticalAssets();
