@@ -1,27 +1,97 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site } from '../data/site';
+import { site, telHref } from '../data/site';
+const champs = [
+  { id: 'nom', label: 'Nom', type: 'text', autocomplete: 'name', required: true, ph: 'Prénom et nom', aide: 'Comment vous appeler.' },
+  { id: 'email', label: 'E-mail', type: 'email', autocomplete: 'email', required: true, ph: 'prenom@exemple.be', aide: 'Au format prenom@exemple.be.' },
+  { id: 'tel', label: 'Téléphone', type: 'tel', autocomplete: 'tel', inputmode: 'tel', ph: '0470 12 34 56', aide: 'Au format 0470 12 34 56.' },
+];
 ---
-<Base title="Demander un devis" description="Demandez un devis gratuit à Grains de Folie, traiteur événementiel : buffet, dîner assis, walking dinner, garden party ou food truck.">
+<Base title="Demander un devis" description="Demandez un devis gratuit à Grains de Folie, traiteur événementiel : buffet, dîner assis, walking dinner, garden party ou food truck." hideCta>
   <section class="page-head container">
     <h1><span class="fit">Un devis</span></h1>
     <p class="lead">Décrivez votre événement : l’équipe revient vers vous. Devis gratuit.</p>
   </section>
   <section class="band--accent devis grained" style="isolation:isolate">
     <div class="container">
-      <form method="post" action="" data-endpoint="" novalidate>
-        <label>Nom<input name="nom" autocomplete="name" required /></label>
-        <label>E-mail<input name="email" type="email" autocomplete="email" required /></label>
-        <label>Téléphone<input name="tel" type="tel" autocomplete="tel" /></label>
-        <label>Formule
-          <select name="formule"><option value="">À définir ensemble</option>{site.formules.map((f) => <option value={f.id}>{f.nom}</option>)}</select>
-        </label>
-        <label>Date souhaitée<input name="date" type="date" /></label>
-        <label>Nombre d’invités<input name="invites" type="number" min="1" inputmode="numeric" /></label>
-        <label class="full">Votre événement<textarea name="message"></textarea></label>
+      <form id="devis-form" method="post" action="" data-endpoint="" novalidate aria-labelledby="devis-t">
+        <h2 id="devis-t" class="visually-hidden">Formulaire de demande de devis</h2>
+        {champs.map((c) => (
+          <div class="field">
+            <label for={`f-${c.id}`}>{c.label}{!c.required && <span class="field__opt"> (facultatif)</span>}</label>
+            <input id={`f-${c.id}`} name={c.id} type={c.type} autocomplete={c.autocomplete} inputmode={c.inputmode} placeholder={c.ph} required={c.required} aria-describedby={`f-${c.id}-h`} data-aide={c.aide} />
+            <p class="field__help" id={`f-${c.id}-h`}>{c.aide}</p>
+          </div>
+        ))}
+        <div class="field">
+          <label for="f-formule">Formule<span class="field__opt"> (facultatif)</span></label>
+          <select id="f-formule" name="formule" aria-describedby="f-formule-h" data-aide="Vous pourrez la préciser plus tard.">
+            <option value="">À définir ensemble</option>
+            {site.formules.map((f) => <option value={f.id}>{f.nom}</option>)}
+          </select>
+          <p class="field__help" id="f-formule-h">Vous pourrez la préciser plus tard.</p>
+        </div>
+        <div class="field">
+          <label for="f-date">Date souhaitée<span class="field__opt"> (facultatif)</span></label>
+          <input id="f-date" name="date" type="date" autocomplete="off" aria-describedby="f-date-h" data-aide="Une date à venir." />
+          <p class="field__help" id="f-date-h">Une date à venir.</p>
+        </div>
+        <div class="field">
+          <label for="f-invites">Nombre d’invités<span class="field__opt"> (facultatif)</span></label>
+          <input id="f-invites" name="invites" type="number" min="1" step="1" inputmode="numeric" autocomplete="off" placeholder="60" aria-describedby="f-invites-h" data-aide="Un nombre entier, au moins 1." />
+          <p class="field__help" id="f-invites-h">Un nombre entier, au moins 1.</p>
+        </div>
+        <div class="field full">
+          <label for="f-message">Votre événement<span class="field__opt"> (facultatif)</span></label>
+          <textarea id="f-message" name="message" autocomplete="off" placeholder="Type d’événement, lieu, ambiance…" aria-describedby="f-message-h" data-aide="Quelques mots suffisent."></textarea>
+          <p class="field__help" id="f-message-h">Quelques mots suffisent.</p>
+        </div>
         <p class="full"><button class="btn" type="submit">Envoyer la demande</button></p>
+        <p class="full form__status" id="devis-status" role="status" aria-live="polite"></p>
         <p class="full note small" style="color:inherit">Maquette : ce formulaire n’envoie rien pour l’instant. Le formulaire du site actuel est ici : <a href={site.devisActuel} rel="noopener">grains-de-folie.be/devis</a>.</p>
       </form>
     </div>
   </section>
+  <script is:inline define:vars={{ tel: site.telephone, telHref }}>
+    (function () {
+      var form = document.getElementById('devis-form'), status = document.getElementById('devis-status');
+      if (!form) return;
+      var today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+      var dateEl = form.elements.date; if (dateEl) dateEl.min = today.toISOString().slice(0, 10);
+      var fields = Array.prototype.slice.call(form.querySelectorAll('input, select, textarea'));
+      var MSG = {
+        nom: function () { return 'Indiquez votre nom.'; },
+        email: function (el) { return el.validity.valueMissing ? 'Indiquez votre adresse e-mail.' : 'Cette adresse semble incomplète. Écrivez-la comme prenom@exemple.be.'; },
+        tel: function () { return 'Ce numéro semble incomplet. Écrivez-le comme 0470 12 34 56.'; },
+        date: function () { return 'Choisissez une date à venir.'; },
+        invites: function () { return 'Indiquez un nombre entier d’invités, au moins 1.'; }
+      };
+      function check(el) {
+        var custom = '';
+        if (el.name === 'tel' && el.value.trim() && el.value.replace(/\D/g, '').length < 9) custom = 'x';
+        el.setCustomValidity(custom);
+        var ok = el.checkValidity(), help = document.getElementById(el.id + '-h');
+        if (ok) { el.removeAttribute('aria-invalid'); help.textContent = el.dataset.aide; help.removeAttribute('data-state'); }
+        else { el.setAttribute('aria-invalid', 'true'); help.textContent = (MSG[el.name] || function () { return 'Vérifiez ce champ.'; })(el); help.setAttribute('data-state', 'error'); }
+        return ok;
+      }
+      fields.forEach(function (el) {
+        el.addEventListener('blur', function () { el.dataset.touched = '1'; check(el); });
+        el.addEventListener('input', function () { if (el.dataset.touched) check(el); });
+        el.addEventListener('change', function () { if (el.dataset.touched) check(el); });
+      });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var bad = fields.filter(function (el) { el.dataset.touched = '1'; return !check(el); });
+        if (bad.length) {
+          status.setAttribute('data-state', 'error');
+          status.textContent = bad.length === 1 ? 'Un champ est à corriger avant de continuer.' : bad.length + ' champs sont à corriger avant de continuer.';
+          bad[0].focus();
+          return;
+        }
+        status.setAttribute('data-state', 'notsent');
+        status.innerHTML = 'Rien n’a été envoyé : ce formulaire n’est pas encore relié. Pour joindre l’équipe, appelez le <a href="' + telHref + '">' + tel + '</a>.';
+      });
+    })();
+  </script>
 </Base>

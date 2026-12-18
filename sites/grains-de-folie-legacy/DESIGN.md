@@ -42,4 +42,25 @@ paper `oklch(92% 0.028 88)` · paper-2 `88.5%` · ink `oklch(18% 0.01 50)` · mu
 - [x] 3. noindex et mention KYW sur chaque page · preuve : grep des 8 pages de `dist/` (`noindex=1 kyw=1`)
 - [x] 4. Aucun tiret cadratin, apostrophes typographiques · preuve : grep `—` et `–` sur `src/` (voir ETAT.md)
 - [x] 5. Rien d'inventé (prix, avis, horaires, réseaux absents) · preuve : `site.ts` ne contient que des faits de `dossier.md`/`donnees.json`
-- [ ] 6. sloplint rendu sur les pages construites · raison : QA en navigateur = phase 2 ; les FAIL 26a/34 du lint sur le HTML statique viennent du CSS externe non lu (base.css porte `overflow-x: clip` et `:focus-visible`, vérifié dans `_astro/*.css`)
+- [x] 6. sloplint rendu sur l'accueil (`--render --stage hero --url`) · preuve : 0 FAIL, 0 REFLEX, 1 WAIVED (23) ; `:focus-visible` global dans base.css, 3 px accent sur boutons, anneau intérieur 3 px sur champs ; le FAIL 34 statique sur Base.astro est levé par un `<style is:global>` en tête
+
+### Phase 2
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : grep `transition: all` = 0 ; transitions listées (couleur, opacity, transform, outline instantané) ; le tirage anime `clip-path`
+- [x] 7. Reduced motion sur chaque animation ; contenu visible sans script (27, 62) · preuve : `page.css` bloc « Phase 2 » : tirage et reveal sous `prefers-reduced-motion: no-preference` ; reveal sous `.js [data-reveal]` ; nav ne se rétracte pas sous mouvement réduit (Base.astro)
+- [x] 17. Hero sans `vh` (6a) · preuve : grep `100vh` = 0 ; hauteur du hero naturelle, `--fit-cap` en vh seulement pour plafonner la taille de police ; popover mobile en `100dvh`
+- [x] 19. Sticky non superposés (56) · preuve : un seul sticky (`.nav`, `--z-sticky-nav`), `scroll-padding-top` 96 px dans base.css
+- [ ] 20. Radios-onglets (53) · sans objet : aucun onglet sur ce site
+- [ ] 21. Vidéo de fond (28a, 28b) · sans objet : aucune vidéo
+- [x] 22. Reveal sous `.js` seulement (62) · preuve : `.js [data-reveal]:not(.is-in)` ; sans IntersectionObserver tout est montré ; un reveal par page (index, formules, salles, concepts)
+- [x] 23. États d'input (39a) · preuve : défaut, hover natif, focus (anneau 3 px inset instantané), rempli, invalide (`aria-invalid` + outline error + aide en pastille papier), disabled (opacité, pointillé, curseur), succès « non envoyé »
+- [ ] 24. Tooltip et auto-rotation (17, 18) · sans objet : aucune
+- [x] 29. Aucun faux envoi (70) · preuve : devis.astro, message « Rien n’a été envoyé : ce formulaire n’est pas encore relié » vérifié en navigateur ; `data-endpoint=""`, `novalidate`
+- [x] 30. SVG décoratifs (33) · preuve : seul SVG = grain en data-URI CSS, aucun `<svg>` dans le DOM
+- [x] 48. Hover : un signal, conteneur, pas de rebond, pas de toast (11, 12, 16) · preuve : hover dans `@media (hover: hover)` (7 règles), rangée d'index = un changement de couleur
+- [x] 49. `:active`, `:disabled`, contrôles 44 à 52 px (26b, 39b) · preuve : `.btn` 48 px, nav 44 px, toggle et fermer 44 px, liens de nav 44 px de haut
+- [x] 56. Un primaire rempli (F4) · preuve : recette `.btn` ink unique ; lien courant de la nav en contour ; clôture sans bouton sur /devis/ (prop `hideCta`) ; sloplint F4 = 0 après correction
+- [x] 58. Une recette de conteneur ; un pattern de scroll (F8) · preuve : filets et bandes, aucune carte ; aucune chorégraphie scroll
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : base.css lignes 7 à 9
+- [x] 72. Responsive · preuve : breakpoints 60rem et 40rem, `(hover: hover)`, `(pointer: coarse)`, `scrollWidth` = 375 sur les 7 pages à 375 (Playwright), menu popover sous 60rem, gouttière 16 px, formulaire sur une colonne
+
+Composants ajoutés : **Nav** : bandeau sticky qui se rétracte (translateY 100 %, descente > 160 px, retour à la remontée, toujours visible au focus), menu `<nav popover>` sous 60rem (feuille encre plein écran, Échap et bouton Fermer), « Demander un devis » dans la nav (verbe). **Lignes ajustées** : `--fit-cap` (vh) plafonne l'affiche ; `data-fit-row` met GRAINS / DE FOLIE et la clôture sur une rangée au-dessus de 60rem. **Compte « 11 »** : fixe (24 rem) à gauche, texte à droite au-dessus de 60rem.
