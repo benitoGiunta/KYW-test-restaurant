@@ -25,7 +25,7 @@ const jsonld = {
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -42,14 +42,36 @@ const jsonld = {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@200;400&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet" />
+    <style is:global>html, body { overflow-x: clip; }</style>
     <script>document.documentElement.classList.add('js')</script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
   </head>
   <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
     <Nav current={current} />
-    <main id="contenu"><slot /></main>
+    <main id="contenu" tabindex="-1"><slot /></main>
     <Foot />
     <KywFooter base={base} />
+    <script>
+      const menu = document.getElementById('menu');
+      const bouton = document.querySelector('.btn--menu');
+      if (menu && bouton) {
+        menu.addEventListener('toggle', (e) => bouton.setAttribute('aria-expanded', String((e as ToggleEvent).newState === 'open')));
+        menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) (menu as HTMLElement).hidePopover?.(); });
+      }
+      const cibles = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+        cibles.forEach((el) => io.observe(el));
+      } else cibles.forEach((el) => el.classList.add('is-in'));
+      const jour = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date()).toLowerCase();
+      document.querySelectorAll('.schedule-day').forEach((d) => {
+        const dt = d.querySelector('dt');
+        if (dt && dt.textContent?.trim().toLowerCase() === jour) {
+          d.setAttribute('aria-current', 'date');
+          const m = document.createElement('span'); m.className = 'today'; m.textContent = 'Aujourd’hui'; dt.append(m);
+        }
+      });
+    </script>
   </body>
 </html>
