@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Dish from '../components/Dish.astro';
+import { site, carte } from '../data/site';
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const total = carte.reduce((n, g) => n + g.sections.reduce((m, s) => m + s.plats.length, 0), 0);
+---
+<Base title={`La carte, ${site.nom}`} description={`La carte de Thaï Café Forest : entrées, plats, currys, woks et desserts, prix sur place.`} current="carte">
+  <section class="hero hero--carte" aria-labelledby="titre">
+    <div class="container carte-head">
+      <h1 id="titre">La carte</h1>
+      <p class="lead">{total} plats, prix sur place. Lunch entrée et plat à 20 €, tous les jours jusqu’à 15 h 30.</p>
+    </div>
+  </section>
+  <div class="container carte-layout">
+    <nav class="carte-index" aria-label="Parties de la carte">
+      {carte.map((g) => (
+        <div>
+          <p class="carte-index-g">{g.groupe}</p>
+          <ul>{g.sections.filter((s) => s.titre !== g.groupe).map((s) => <li><a href={`#${slug(g.groupe + '-' + s.titre)}`}>{s.titre}</a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+    <div class="carte-body">
+      {carte.map((g) => (
+        <section class="carte-groupe" aria-labelledby={`g-${slug(g.groupe)}`}>
+          <h2 id={`g-${slug(g.groupe)}`}>{g.groupe}</h2>
+          {g.sections.map((s) => (
+            <div class="carte-section" id={slug(g.groupe + '-' + s.titre)}>
+              {s.titre !== g.groupe && <h3>{s.titre}</h3>}
+              <ul class="dishes">{s.plats.map((p) => <Dish p={p} />)}</ul>
+            </div>
+          ))}
+        </section>
+      ))}
+      <p class="note">Boissons (softs, bières, cocktails, vins) : carte complète sur <a href={site.carteEnLigne} rel="noopener">menu.thai.cafe</a>. Allergènes : informations sur <a href="https://thai.cafe" rel="noopener">thai.cafe</a>.</p>
+    </div>
+  </div>
+  <section class="close" aria-labelledby="t-close">
+    <div class="container close-row">
+      <h2 id="t-close">Une table pour ce soir ?</h2>
+      <a class="btn btn--primary" href={site.reservation} rel="noopener">Réserver une table</a>
+    </div>
+  </section>
+</Base>

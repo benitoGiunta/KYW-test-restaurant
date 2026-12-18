@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Dish from '../components/Dish.astro';
+import Schedule from '../components/Schedule.astro';
+import { site, plat, carte, adresseLigne } from '../data/site';
+import { prix, heure, href } from '../lib/typo';
+
+const NB = '\u00a0';
+const onglets = [
+  { id: 'entrees', titre: 'Entrées', plats: ['Nem Koong', 'Kai Satay', 'Popia Koong', 'Luam Mit', 'Assortiment Dim Sum Wong', 'Tom Kha Kai (L)'].map(plat) },
+  { id: 'plats', titre: 'Plats', plats: ['Panang', 'Kang Karee', 'Kio Wan', 'Masaman', 'Curry Découverte', 'Pad Thai'].map(plat) },
+  { id: 'desserts', titre: 'Desserts', plats: carte.find((g) => g.groupe === 'Desserts')!.sections[0].plats.slice(0, 6) },
+];
+const rail = [
+  ['padThai', 'Pad Thai'], ['popia', 'Popia Koong'], ['dimsum', 'Assortiment dim sum'], ['masaman', 'Masaman'], ['luam', 'Luam Mit'], ['jasmin', 'Kanom Jasmin'], ['basil', 'Thai Basil Smash'],
+] as const;
+const dimsum = plat('Assortiment Dim Sum Wong');
+const lunch = site.lunch;
+---
+<Base title={`${site.nom}, cuisine thaïlandaise, lunch à 20 €`}>
+  <!-- 1. Hero : Stage, le lunch et son prix, la réservation -->
+  <section class="hero" aria-labelledby="titre">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <h1 id="titre">Le lunch thaï, {lunch.prix}{NB}€</h1>
+        <p class="lead">Entrée et plat au choix, tous les jours jusqu’à {heure(lunch.jusqua)}.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={site.reservation} rel="noopener">Réserver une table</a>
+          <a class="btn" href={href('carte/')}>Voir la carte</a>
+        </div>
+      </div>
+      <Photo class="hero-photo" src={site.photos.padThai.src} alt={site.photos.padThai.alt} ratio="3 / 2" hero sizes="(min-width: 60rem) 58vw, 100vw" caption={`Pad Thai, ${prix(plat('Pad Thai').prix)}`} />
+    </div>
+  </section>
+
+  <!-- 2. Signatures : Split, trois faits de la carte -->
+  <section class="sec" id="signatures" aria-labelledby="t-signatures">
+    <div class="container split">
+      <div class="split-text">
+        <h2 id="t-signatures">À Forest, rue Marguerite Bervoets</h2>
+        <ul class="rows">
+          <li class="row"><h3>Pad Thai</h3><p>Nouilles sautées au tamarin, œuf et cacahuètes grillées : « le Pad Thai préféré des Belges », selon la carte.</p></li>
+          <li class="row"><h3>Dim sum du chef Wong</h3><p>Huit pièces en assortiment, {prix(dimsum.prix)}, ou quatre parfums à la carte.</p></li>
+          <li class="row"><h3>Signés Yves Mattagne</h3><p>Popia Koong, Look Chin Daeng et Buu Daeng portent sa signature sur la carte.</p></li>
+        </ul>
+      </div>
+      <Photo class="split-photo" src={site.photos.quatuor.src} alt={site.photos.quatuor.alt} ratio="4 / 3" caption="Quatuor du chef" />
+    </div>
+  </section>
+
+  <!-- 3. Carte : Switcher entrées, plats, desserts -->
+  <section class="sec well grained" id="carte" aria-labelledby="t-carte">
+    <div class="container">
+      <div class="head-row">
+        <h2 id="t-carte">La carte, en extraits</h2>
+        <a class="btn" href={href('carte/')}>Toute la carte</a>
+      </div>
+      <div class="switcher" data-switcher>
+        <div class="tabs" role="tablist" aria-label="Choisir une partie de la carte">
+          {onglets.map((o, i) => <button type="button" class="tab" role="tab" id={`tab-${o.id}`} aria-controls={`panel-${o.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{o.titre}</button>)}
+        </div>
+        {onglets.map((o, i) => (
+          <div class="panel" role="tabpanel" id={`panel-${o.id}`} aria-labelledby={`tab-${o.id}`} hidden={undefined} data-first={i === 0 ? '' : undefined}>
+            <h3 class="panel-title">{o.titre}</h3>
+            <ul class="dishes">{o.plats.map((p) => <Dish p={p} />)}</ul>
+          </div>
+        ))}
+      </div>
+      <p class="note">Prix sur place. Carte complète, boissons comprises : <a href={site.carteEnLigne} rel="noopener">menu.thai.cafe</a>.</p>
+    </div>
+  </section>
+
+  <!-- 4. Plats en images : Rail -->
+  <section class="sec sec--rail" aria-labelledby="t-rail">
+    <div class="container"><h2 id="t-rail">Sur les tables</h2></div>
+    <ul class="rail" tabindex="0" aria-label="Plats en photos, à faire défiler">
+      {rail.map(([k, nom]) => (
+        <li class="rail-item"><Photo src={site.photos[k].src} alt={site.photos[k].alt} ratio="3 / 2" sizes="(min-width: 60rem) 34vw, 78vw" caption={nom} /></li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 5. Le groupe : Statement puis Rows -->
+  <section class="sec" id="groupe" aria-labelledby="t-groupe">
+    <div class="container">
+      <p class="statement">Depuis vingt ans, les produits frais, bio et sans pesticides viennent de l’épicerie <a href={site.decroock} rel="noopener">De Croock</a>.</p>
+      <div class="groupe-grid">
+        <div>
+          <h2 id="t-groupe">Le groupe Sabai Sabai</h2>
+          <p class="lead">Sabai Sabai est la société mère des groupes Thaï Café et Tenshi, 22 adresses selon son site.</p>
+        </div>
+        <ul class="rows">
+          {site.groupeLiens.map((l) => (
+            <li class="row row--link"><h3><a href={l.url} rel="noopener">{l.nom}</a></h3><p>{l.ligne}</p></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Horaires et adresse : Schedule -->
+  <section class="sec well grained" id="horaires" aria-labelledby="t-horaires">
+    <div class="container">
+      <div class="head-row">
+        <h2 id="t-horaires">Horaires et adresse</h2>
+      </div>
+      <Schedule />
+      <div class="infos">
+        <p class="info"><span class="info-k">Lunch</span><span>{prix(lunch.prix)}, jusqu’à {heure(lunch.jusqua)}</span></p>
+        <p class="info"><span class="info-k">Adresse</span><span>{adresseLigne}</span></p>
+        <p class="info"><span class="info-k">Téléphone</span><span><a href={`tel:${site.telephone.tel}`}>{site.telephone.affiche}</a> ({site.telephone.note})</span></p>
+        <p class="info"><span class="info-k">Services</span><span>Sur place, à emporter, en livraison. Français, néerlandais, anglais.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Clôture : la réservation -->
+  <section class="close" aria-labelledby="t-close">
+    <div class="container close-row">
+      <h2 id="t-close">Une table pour ce soir ?</h2>
+      <a class="btn btn--primary" href={site.reservation} rel="noopener">Réserver une table</a>
+    </div>
+  </section>
+  <script is:inline>
+    (function () {
+      var root = document.querySelector('[data-switcher]'); if (!root) return;
+      var tabs = [].slice.call(root.querySelectorAll('[role="tab"]')), panels = [].slice.call(root.querySelectorAll('[role="tabpanel"]'));
+      function show(i, focus) { tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; }); panels.forEach(function (p, k) { p.hidden = k !== i; }); if (focus) tabs[i].focus(); }
+      tabs.forEach(function (t, i) { t.addEventListener('click', function () { show(i); }); t.addEventListener('keydown', function (e) { var n = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length : -1; if (n > -1) { e.preventDefault(); show(n, true); } }); });
+      show(0);
+    })();
+  </script>
+</Base>
