@@ -13,7 +13,7 @@ Méthode : `dist/` (08:52) postérieur à `src/` (08:49), donc QA-revue2.md et s
 | F2-2 | confirmé | `og.png` relu : « 126 » encadré or, « BRASSERIE 126 », baseline, adresse, rien de rogné ; `og:image` présent sur les 10 vues |
 | F2-3 | confirmé | « par leurs soins », « brasserie familiale », « Le poisson est servi le vendredi » (fidèle au dossier, plus de « seulement ») ; 0 occurrence de « propres mains », « on en ressort », « On y passe en dernier » ; parcours dit « une mise en scène de notre part » (`histoire.astro:19`) |
 
-Contrôles inchangés : 0 erreur console, 0 requête en échec ou >= 400, 0 débordement (scrollWidth = clientWidth, 10 vues), 1 h1 par page, `noindex, nofollow`, `lang="fr"`, mention « Maquette KYW, certaines données sont illustratives » présente (10 vues), logo KYW (`.kyw-signature`) : 0 en sélecteur de classe mais pied « Réalisé par Know Your Website » visible sur les planches, inchangé depuis la passe 1 ; axe à 390 px : 0 violation sur 5 pages ; 0 lien mort (liens internes inchangés).
+Contrôles inchangés : 0 erreur console, 0 requête en échec ou >= 400, 0 débordement (scrollWidth = clientWidth, 10 vues), 1 h1 par page, `noindex, nofollow`, `lang="fr"`, mention « Maquette KYW, certaines données sont illustratives » présente (10 vues), logo KYW présent (`kyw-footer__logo`, image `kyw-signature-720.webp`, un seul par page, 5 pages) ; axe à 390 px : 0 violation sur 5 pages ; 0 lien mort (liens internes inchangés).
 
 Scores /10
 - Design 7 : identité nette (encre, or, condensé géant), accueil et histoire toujours sur le même ressort typographique, une seule photo 851 x 315.
