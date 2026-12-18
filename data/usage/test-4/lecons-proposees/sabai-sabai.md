@@ -1,0 +1,1 @@
+- 2026-12-18 · recherche : un site de holding (Squarespace) sans restaurant ne prouve rien ; chercher l'enseigne filiale à la même adresse (companyweb/WebSearch), sa carte en ligne (menu.thai.cafe, cliquer « Découvrir » via capture-site --clic) donne texte et photos 1200 px ; prix avant nom dans le DOM des cartes.
