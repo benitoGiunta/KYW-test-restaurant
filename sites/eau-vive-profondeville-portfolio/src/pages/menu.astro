@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroPage from '../components/HeroPage.astro';
+import { site, photoDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const photos = ['/photos/plat-viande.webp', '/photos/dessert-fleurs.webp', '/photos/dessert-chocolat.webp'].map(photoDe);
+---
+<Base title="La carte" description="La carte de L'Eau Vive à Arbre (Profondeville), restaurant deux étoiles Michelin : entrées, plats, fromages et desserts de la saison, du turbot à la selle de chevreuil.">
+  <HeroPage titre="La carte" chiffre={site.chiffres.etoiles} sur="Automne-hiver, indicative">
+    <p>Une carte qui évolue selon l'inspiration du chef : produits de saison, cuisson au feu de bois, sauces et associations nettes.</p>
+  </HeroPage>
+
+  <section class="section" aria-labelledby="carte-titre">
+    <div class="wrap menu__grille">
+      <h2 class="sr-only" id="carte-titre">Entrées, plats, fromages et desserts</h2>
+      <div class="menu__colonne">
+        {site.carte.map((cat) => (
+          <div class="menu__categorie">
+            <h3 class="petite-cap menu__cat-titre" data-reveal="fade">{cat.categorie}</h3>
+            <ul class="menu__liste">
+              {cat.plats.map((p) => (
+                <li class="menu__ligne menu__ligne--carte" data-reveal="up">
+                  <span class="menu__nom">{p.nom}</span>
+                  {p.prix && <strong class="menu__prix">{p.prix}</strong>}
+                  {p.description && <span class="menu__desc">{p.description}{p.descriptionPlaceholder && <span class="illu">à confirmer</span>}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <aside class="menu__cote" data-reveal="fade">
+        <p class="petite-cap">Les menus</p>
+        <ul class="menu__options">
+          {site.menus.map((m) => <li><span>{m.nom}, {m.services} services</span><strong>{m.prix}</strong></li>)}
+        </ul>
+        <p class="muted">Carte et menus indicatifs, ils évoluent selon le chef.</p>
+        <p><a class="btn" href={u('/carte/')}>Voir les menus</a></p>
+        <p><a class="btn btn--primary" href={u('/reservation/')}>Réserver</a></p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--photos" aria-label="Assiettes">
+    <div class="wrap triptyque">
+      {photos.map((p, i) => (
+        <figure class:list={['triptyque__item', `triptyque__item--${i}`]} data-reveal="clip" data-delay={String(i * 0.1)}>
+          <img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" />
+        </figure>
+      ))}
+    </div>
+  </section>
+</Base>
