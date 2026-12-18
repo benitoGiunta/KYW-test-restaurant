@@ -55,3 +55,14 @@
 ## Pièges
 - Wheel Lenis : défiler par paquets de 150 px et tester la position de la scène, `scrollTo` est ignoré.
 - Leçon proposée : data/usage/test-4/lecons-proposees/brasserie-126.md.
+
+---
+# Phase 3 (construction-3) : QA
+
+## Fait
+- Lu QA-build.md et la planche home ; défaut corrigé : pastille « attrapez-moi » (texte circulaire qui se chevauchait), `textLength` + 2 répétitions. Vérifié par capture ciblée.
+- Contrôle 5 pages en 1440 et 390 : pas de débordement, d'image cassée ni d'erreur console. Build final OK. Serveur (port 4533) arrêté.
+- RAPPORT.md écrit (placeholders, non-corrigés justifiés).
+
+## Reste
+- `gabarits/UTILISATION.md` : ajouter « guinguette | brasserie-126 » (session mère). Contraste du `kyw-footer__note` sur la 404 (paquet partagé).
