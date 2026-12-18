@@ -133,7 +133,7 @@ export const site: Restaurant = {
   ],
   histoire: [
     "Lunch Garden, c'est une chaîne belge de brasseries familiales : une quarantaine de restaurants dans le pays, ouverts sept jours sur sept, avec une promesse simple, « belge, local et accessible ».",
-    'La maison naît en 1966 sous le nom de Resto GB et prend le nom de Lunch Garden en 1993 (source : Wikipédia, à confirmer).',
+    'La maison naît en 1966 sous le nom de Resto GB et prend le nom de Lunch Garden en 1993.',
     "À Jambes, avenue Prince de Liège, le restaurant ouvre chaque jour de 8h30 à 21h30, dimanches compris (horaires réduits ou fermeture certains jours de fête, voir plus bas). Parking gratuit, wifi, accès PMR et une aire de jeux pour les petits.",
   ],
   equipe: [],

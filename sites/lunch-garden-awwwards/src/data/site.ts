@@ -71,7 +71,7 @@ export const carte: Categorie[] = [
       { nom: 'Express Deal', description: 'Ontbijtkoek et boisson chaude.', note: enRestaurant },
       { nom: 'Breakfast Deal', description: 'Ontbijtkoek, boisson chaude, petit pain, beurre et une garniture au choix.', note: enRestaurant },
       { nom: 'Breakfast Combo', description: 'Ontbijtkoek, boisson chaude, petit pain, beurre, deux garnitures, jus de fruit et yaourt.', note: enRestaurant },
-      { nom: 'Verwenontbijt', description: 'Le dimanche : buffet de petit-déjeuner à volonté, viennoiseries, pancakes, œufs, lard, salades, bulles. Disponibilité à confirmer par restaurant.', prix: '18,99 €', note: 'enfants jusqu’à 12 ans : 6,99 €' },
+      { nom: 'Verwenontbijt', description: 'Le dimanche : buffet de petit-déjeuner à volonté, viennoiseries, pancakes, œufs, lard, salades, bulles. Selon le restaurant.', prix: '18,99 €', note: 'enfants jusqu’à 12 ans : 6,99 €' },
     ],
   },
   {
@@ -134,7 +134,7 @@ export const journee = [
 export const histoire = [
   { annee: '1966', texte: 'La chaîne naît sous le nom « Resto GB », dans le groupe GIB.' },
   { annee: '1993', texte: 'Elle prend le nom de Lunch Garden.' },
-  { annee: '2025', texte: 'Après un dépôt de bilan en janvier, une reprise partielle par CIM Capital (à confirmer).' },
+  { annee: '2025', texte: 'Après un dépôt de bilan en janvier, une reprise partielle par CIM Capital.' },
 ] as const;
 
 export const valeurs = ['Respect', 'Esprit d’entreprise', 'Esprit d’équipe', 'Engagement', 'Évolution', 'Qualité'] as const;
