@@ -57,7 +57,7 @@ export const site: Restaurant = {
   nom: "L'Eau Vive",
   baseline: 'Entre confort et géométrie contemporaine.',
   description:
-    "L'Eau Vive, restaurant deux étoiles Michelin à Arbre (Profondeville) : un ancien moulin du XVIIe siècle au bord de la rivière, la cuisine de Pierre Résimont, menus en trois, quatre ou six services.",
+    "L'Eau Vive, deux étoiles Michelin à Arbre (Profondeville) : un moulin du XVIIe siècle au bord de la rivière, la cuisine de Pierre Résimont.",
   url: 'https://www.eau-vive.be',
   typeCuisine: 'Cuisine française moderne, gastronomique',
   adresse: { rue: 'Route de Floreffe', numero: '37', cp: '5170', commune: 'Profondeville', pays: 'BE' },

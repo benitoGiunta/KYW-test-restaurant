@@ -1,4 +1,4 @@
-# ETAT : eau-vive-profondeville, portfolio, construction phase 2/3
+# ETAT : eau-vive-profondeville, portfolio, construction phase 3/3 (QA faite)
 
 ## Fait
 - Gabarit velours copié (sans dist, node_modules, rapports) ; DESIGN.md (matrice, décisions) ; `src/data/site.ts` rempli depuis `data/restaurants/eau-vive-profondeville/` ; 7 pages (accueil, carte, menus, maison, salon, réservation, 404) ; 19 photos WebP, OG, favicon ; palette anthracite et brique ; build OK (`pnpm build:site`, 7 pages, `dist/eau-vive-profondeville/portfolio/`).
@@ -20,3 +20,6 @@
 - Placeholders : aucun champ entièrement fictif. Un seul marqueur « à confirmer » (composition du Black Angus, PDF en colonnes mélangées). Outil de réservation inconnu : le bouton renvoie vers eau-vive.be.
 - Photos : pas de portrait individuel, donc deux portraits de groupe N&B ; aucun nom de personne posé sur une photo. Photo 08 écartée (chambre).
 - Le bloc Comptoir (Anouck) n'apparaît que comme nom en équipe et mention dans l'histoire.
+
+## Phase 3 (faite)
+- QA : voir RAPPORT.md. Corrigé : libellés d'horaires du pied (casse), 3 meta descriptions trop longues. Build final OK. Reste : `pnpm index`, commit de dist par la session mère ; UTILISATION.md à mettre à jour.
