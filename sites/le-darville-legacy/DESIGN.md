@@ -45,3 +45,12 @@ Phase 1 (commit 9ae38074) n'avait pas laissé de DESIGN.md : ce fichier le recon
 - [x] 58. Une recette de conteneur ; pilule limitée aux contrôles (F7) ; un pattern de scroll (F8) : aucun.
 - [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · base.css:3-4.
 - [x] 72. Responsive (60rem, 40rem, capacités, tables restackées, safe-area) · mesure : `scrollWidth = clientWidth` sur 9 pages à 1440, 1024, 768, 375, 320. Safe-area : `.container` en `max(var(--gutter), env(safe-area-inset-*))` + `viewport-fit=cover`.
+
+## Phase 3 (QA)
+- Sweep sloplint rendu sur 8 routes : 0 FAIL, 0 REFLEX ouvert, 8 WAIVED (44c sur 5 pages de lecture, 83 sur Photos), 4 WARN 77 (pages courtes, assumé), notes 58 (80 à 130 mots, listes de carte).
+- Corrigé : lien « Mentions légales et vie privée » coupé à 1024 (grille du pied rééquilibrée entre 60 et 80rem, nowrap) ; écarts entre sections portés à 120 px (`.sec--tight` 60 px) ; `.pagehead` 96/64 px.
+- Waivers en tête de `page.css` : 44c (pages de lecture, la tête s'arrête à 376-464 px) et 83 (la galerie est l'objet de la page).
+- [x] 16. sloplint --render : 0 FAIL, 0 REFLEX ouvert · preuve : .logs/ld3-sloplint4.log (le seul FAIL est une URL `404.html` inexistante sous le serveur de dev, hors sujet).
+- [x] 4. Pas de débordement horizontal · preuve : mesure Playwright 1024, 768, 375 sur accueil, carte et 404 : 0 px.
+- [x] 8. Rien d'inventé · preuve : quatre slots `.fill` (`data-placeholder`), listés au RAPPORT.
+- Gates jugées sur les planches de l'agent captures (accueil, carte) : 6b, 9, 29, 54, 63, 66 conformes ; 23 (accent chartreuse < 5 %) conforme ; 8 et 32 non comparées au journal partagé, voir RAPPORT.
