@@ -49,7 +49,7 @@ export interface Restaurant {
 }
 
 const photo = (src: string, alt: string, largeur: number, hauteur: number, placeholder = false): Photo => ({ src, alt, largeur, hauteur, placeholder });
-const SOIR: Creneau = { ouverture: '19:00', fermeture: '21:00' }; // heures exactes inconnues (dossier) : illustratives, signalées sur la page Réserver
+const SOIR: Creneau = { ouverture: '19:00', fermeture: '21:00' }; // heures exactes inconnues (dossier), à vérifier
 const MIDI: Creneau = { ouverture: '12:00', fermeture: '14:00' };
 
 export const site: Restaurant = {
@@ -128,7 +128,7 @@ export const site: Restaurant = {
   equipe: [
     { nom: 'Olivier Bourguignon', role: 'Chef', photo: '/photos/chef-nb.webp', placeholder: false, bio: ["Signe une cuisine moderne, inventive et de saison. L'Avenir le disait en 2020 : « la très chic table campagnarde d'Olivier Bourguignon »."] },
     { nom: 'Estelle et Olivier', role: 'Propriétaires, accueil', photo: '/photos/estelle-olivier-nb.webp', placeholder: false, bio: ["Ils ont transformé la ferme en restaurant, puis créé la Villa Barabas."] },
-    { nom: 'Julien Bouillé', role: 'Chef pâtissier', placeholder: false, rolePlaceholder: true }, // source secondaire (enprimeurclub), à confirmer
+    { nom: 'Julien Bouillé', role: 'Chef pâtissier', placeholder: false, rolePlaceholder: true }, // source secondaire (enprimeurclub)
   ],
   citation: {
     texte: "La très chic table campagnarde d'Olivier Bourguignon",
