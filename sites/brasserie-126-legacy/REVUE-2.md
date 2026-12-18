@@ -34,7 +34,7 @@ Méthode : dist (08:54) postérieur à `src/` (08:51), QA-revue2 et planches (08
 - **F3-B (reporté F3-1)** `/privacy/` : « Retour à l'accueil » 127 x 22 px à 1440 et 390 (mesuré) ; classe `.link` (`privacy.astro`).
 - **F3-C (reporté F3-5)** Colophon : « Photographie : site d'origine (851 x 315 px, à remplacer par une prise de vue plus grande) » est une note de production visible au visiteur, et figure aussi sur `/privacy/` sans photo ; la limiter à l'accueil et retirer la mention de taille.
 - **F3-D (reportés F3-2, F3-3, F3-4)** Décalage de la ligne du jour, STUDIO126 et KARAOKE126 non expliqués, trio de colonnes égales : non traités (hors liste de révision), inchangés.
-- **F3-E (QA)** `/privacy/` n'a pas été capturée par l'agent captures (aucun lien cliquable vers elle trouvé) : le pied de page n'expose pas de lien « Confidentialité » vérifié visuellement ; contrôler que le lien existe dans le colophon (accessibilité de la page par la navigation).
+- **F3-E Page `/privacy/` orpheline** : `grep privacy dist/brasserie-126/legacy/index.html` = 0 lien ; la page existe (axe 0, noindex, mention, logo) mais aucun visiteur n'y accède, ce qui explique aussi qu'elle ne soit pas capturée par l'agent captures. Correction : lien « Confidentialité » dans le `Colophon` (accueil et privacy) ou suppression de la page.
 
 ## Écarts du QA écartés (ne pas corriger)
 - « 404 » du QA (axe `color-contrast` 2 nœuds, lien 128 x 20) : réponse brute de `serve.mjs` (page de l'index « Refontes de sites » visible dans la planche). `/404.html` réel : axe 0, h1, lang, noindex, pied KYW, aucune cible < 24 px.
