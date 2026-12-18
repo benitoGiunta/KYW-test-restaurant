@@ -8,3 +8,4 @@
 - 2026-12-18 · serve.mjs n'a pas d'option --help : il démarre un serveur (port par défaut) ; lancer `serve.mjs dist --port <n>` seulement, noter le PID.
 - 2026-12-18 · sabai-sabai awwwards : QA-build.md datait d'avant les corrections de src (FAIL h1/h2 déjà corrigés) ; comparer mtimes src/dist/captures avant de corriger ; une og.png prise pendant l'intro montre un mot coupé : vérifier à l'œil, relancer avec --wait 6000.
 - 2026-12-18 : le contraste axe du pied KYW (4,36:1 sur 404) vient du paquet kyw-footer, pas du site ; le corriger dans le paquet.
+- 2026-12-18 relecteur-site sabai-sabai awwwards (passe 1) : un montage PIL de 6 captures (2 colonnes, 800 px) lu en une réponse évite la planche 1920 x 5280 où le texte de bureau devient illisible ; confronter les prix de la page au donnees.json par script (nom → prix) prend 1 réponse.
