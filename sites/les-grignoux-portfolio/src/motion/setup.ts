@@ -36,12 +36,22 @@ function marquee() {
   const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const horaires = JSON.parse(root.dataset.horaires || '[]') as { j: string; c: { ouverture: string; fermeture: string }[] }[];
   const parJour = (j: string) => horaires.find((h) => h.j === j);
+  const ferie = JSON.parse(root.dataset.ferie || 'null') as { ouverture: string; fermeture: string } | null;
+  // Jours fériés belges (fixes + Pâques, Ascension, Pentecôte), horaire de bar des fériés.
+  const estFerie = (y: number, m: number, d: number) => {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, e = b >> 2, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - e - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * (b % 4) + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mois = Math.floor((h + l - 7 * mm + 114) / 31), jour = ((h + l - 7 * mm + 114) % 31) + 1;
+    const t = Date.UTC(y, m - 1, d), p = Date.UTC(y, mois - 1, jour), J = 86400000;
+    if ([[1, 1], [1, 5], [21, 7], [15, 8], [1, 11], [11, 11], [25, 12]].some(([dd, mo]) => dd === d && mo === m)) return true;
+    return [1, 39, 50].some((n) => t === p + n * J);
+  };
   const peindre = () => {
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value]));
     const hhmm = `${parts.hour}:${parts.minute}`;
     const jourIdx = jours.indexOf(parts.weekday);
     const d = { getDay: () => jourIdx };
-    const auj = parJour(jours[jourIdx]);
+    const auj = ferie && estFerie(+parts.year, +parts.month, +parts.day) ? { j: jours[jourIdx], c: [ferie] } : parJour(jours[jourIdx]);
     let texte = 'Horaires du jour';
     let etat = '';
     const ouvert = auj?.c.find((c) => c.ouverture <= hhmm && hhmm < c.fermeture);

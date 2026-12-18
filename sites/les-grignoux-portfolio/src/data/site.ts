@@ -28,6 +28,8 @@ export interface Restaurant {
   email: { valeur: string; placeholder: boolean };
   reservation: { outil: string; url: string } | null; // aucune réservation au dossier
   horaires: Horaire[];
+  /** Jours fériés belges : bar 12h à 23h (cuisine 12h à 21h). */
+  horaireFerie: { ouverture: '12:00', fermeture: '23:00' },
   horairesNote: string;
   reseaux: Reseau[];
   carte: Categorie[];
@@ -68,8 +70,10 @@ export const site: Restaurant = {
     j('samedi', ['12:00', '24:00'], ['12:00', '22:00']),
     j('dimanche', ['12:00', '23:00'], ['12:00', '21:00']),
   ],
+  /** Jours fériés belges : bar 12h à 23h (cuisine 12h à 21h). */
+  horaireFerie: { ouverture: '12:00', fermeture: '23:00' },
   horairesNote:
-    "Horaires du site actuel, indiqués « du 1er avril au 31 décembre » (à confirmer pour le reste de l'année). Dernier verre 30 minutes avant la fermeture. Jours fériés : bar 12h à 23h, cuisine 12h à 21h.",
+    "Horaires du 1er avril au 31 décembre. Dernier verre 30 minutes avant la fermeture. Jours fériés : bar 12h à 23h, cuisine 12h à 21h.",
   reseaux: [{ nom: 'Facebook', url: 'https://www.facebook.com/Grignoux/' }],
   carte: carteJson as Categorie[],
   menus: [
@@ -153,16 +157,13 @@ export const guinguette = {
     { id: 'bouteille', label: 'Bouteille dessinée au trait', x: 80, y: 60, r: 14, taille: 140, mobile: true, mx: 74 },
     { id: 'citron', label: 'Citron coupé dessiné au trait', x: 62, y: 82, r: -6, taille: 90, mobile: false },
   ] as Objet[],
-  /** La table : 8 tirages découpés dans les deux photos du dossier (les trois derniers viennent du Caféo, à Namur). */
+  /** La table : 5 tirages découpés dans la photo de la Sauvenière (les vues du Caféo sont sur /histoire/). */
   tirages: [
     { src: '/photos/s/escalier.webp', alt: "L'escalier tournant sombre de la Brasserie Sauvenière et sa rampe", x: 5, y: 4, r: -7, legende: "L'escalier", placeholder: false },
     { src: '/photos/s/banquettes.webp', alt: 'Banquettes vertes au premier plan, tables hautes et tabourets derrière', x: 27, y: 2, r: 5, legende: 'Les banquettes vertes', placeholder: false },
     { src: '/photos/s/bar-vert.webp', alt: 'Le comptoir vert de la brasserie, tabourets et table haute devant', x: 49, y: 4, r: -3, legende: 'Le comptoir', placeholder: false },
     { src: '/photos/s/plante.webp', alt: 'Grande plante verte près de la baie vitrée, tables hautes et tabourets', x: 71, y: 2, r: 6, legende: 'Près de la baie', placeholder: false },
-    { src: '/photos/s/projecteurs.webp', alt: 'Rails de projecteurs noirs au plafond, comme dans une salle de cinéma', x: 69, y: 64, r: -5, legende: 'Des projecteurs, comme au cinéma', placeholder: false },
-    { src: '/photos/s/cafeo-tablee.webp', alt: 'Clients attablés devant des assiettes au Caféo, à Namur', x: 8, y: 62, r: 6, legende: 'Caféo, à Namur', placeholder: false },
-    { src: '/photos/s/cafeo-comptoir.webp', alt: 'Entrée du service au comptoir du Caféo, à Namur', x: 31, y: 64, r: -7, legende: 'Au comptoir, Caféo', placeholder: false },
-    { src: '/photos/s/cafeo-salle.webp', alt: 'La salle du Caféo, tables en bois et spots au plafond', x: 54, y: 62, r: 4, legende: 'La salle du Caféo', placeholder: false },
+    { src: '/photos/s/projecteurs.webp', alt: 'Rails de projecteurs noirs au plafond, comme dans une salle de cinéma', x: 38, y: 58, r: -5, legende: 'Des projecteurs, comme au cinéma', placeholder: false },
   ] as Tirage[],
   /** Pictogramme au trait par catégorie de carte. */
   pictos: [
