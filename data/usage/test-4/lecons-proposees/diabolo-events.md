@@ -1,1 +1,2 @@
 - 2026-12-18 : domaine client redirigeant vers un autre domaine/enseigne (diabolo-events.be vers lapiste-bistro.be, lieu hors Namur) : lire finalUrl dans infos.json, relier à la société par l'ancien article de presse/circuit (mêmes téléphone et e-mail), signaler l'écart de lieu.
+- 2026-12-18 · diabolo-events · portfolio (phase 1) : le gabarit affiche suppose une heure de fermeture par créneau (driver « ouvert », Horaires, schema.org) ; pour un « dès 18 h » sans fin connue, accepter `fermeture: ''` dès le scaffold et borner la pastille à la saison.
