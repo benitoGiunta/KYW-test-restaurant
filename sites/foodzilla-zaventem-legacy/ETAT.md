@@ -17,3 +17,9 @@
 ## Reste (si le porteur confirme malgré tout)
 - Une recherche client doit d'abord établir un vrai restaurant (nom, carte, contact, photos), puis reprendre la phase 1.
 - Non produits : AUDIT.md, DESIGN.md, comp.md, site.ts, pages, build, dist/. Aucun serveur lancé, aucun deal/draw (journal .hallmark/log.json non touché), agents/ intact.
+
+## Phase 2 (construction-2, 18/12/2026) : rien à construire
+- Relu ETAT.md de la phase 1 ; il n'existe ni DESIGN.md, ni comp.md, ni src/, ni package Astro : la phase 2 (hero review, états, nav, formulaire, reveal, responsive, reduced-motion, build) n'a rien sur quoi travailler.
+- Décision confirmée : `data/restaurants/foodzilla-zaventem/dossier.md` § Matière à site = « Aucune (rien de vrai et spécifique sur un restaurant) » ; téléphone, horaires, carte, photos absents. Construire la phase 1 à la place de l'agent précédent reviendrait à inventer tout le contenu (Floor 46a, commun.md § Données réelles).
+- Aucun serveur lancé, aucun build, aucune modification de agents/, gabarits/ ou autres restaurants. `data/restaurants/foodzilla-zaventem/` reste non suivi (hors périmètre).
+- Reste : identique à la phase 1 (recherche client préalable, puis reprise de la phase 1).
