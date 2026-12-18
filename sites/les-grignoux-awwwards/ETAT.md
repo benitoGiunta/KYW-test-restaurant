@@ -1,4 +1,4 @@
-# ETAT : les-grignoux, variante awwwards, phase 1 (construction-1)
+# ETAT : les-grignoux, variante awwwards, phases 1 et 2 (construction-1, construction-2)
 
 ## Fait
 - Brief, 3 concepts, Concept Card, système, checklist 1 à 18 dans DESIGN.md.
@@ -8,10 +8,22 @@
 - Build passe (`pnpm build:site`), sortie `dist/les-grignoux/awwwards/`. Mesures hero à 1440, 1280, 1024, 390 : pas de débordement, CTA dans la flottaison, h1 à gauche = gutter.
 - Favicon SVG + PNG, og.png (instantané du hero, à refaire en phase 3).
 
-## Reste (phases 2 et 3)
-- Phase 2 : projecteur de rail (signature), roulement des lignes du générique, repos (dérive du faisceau), hover plats, data-reveal fins, QA navigateur.
-- Photos : aucune photo de plat ; la 2e photo (Caféo) n'est utilisée qu'à La maison. Le bloc « Au comptoir » de l'accueil réutilise la photo 01 recadrée (vérifier qu'elle charge : lazy). Envisager photos.mjs marquée placeholder si le jury juge l'accueil trop austère.
-- Pas encore : `pnpm index`, RAPPORT.md, shoot/axe, pnpm index, `dist/` non commité tant que phase 3 non faite (commit du site et de dist/les-grignoux seulement).
+## Fait en phase 2 (construction-2, 18/12/2026)
+- Module pilote `src/motion/projecteur.ts` (signature : projecteur de rail) + `src/motion/idle.ts` (repos), appelés depuis `setup.ts`. Élément `#projecteur` (aria-hidden) dans `Base.astro`, tache `.hero__faisceau` dans le hero de l'accueil.
+- Le faisceau suit la ligne de lecture (48 % de la hauteur) sur chaque `.credits` (extrait de l'accueil, carte, pied, 404), tire vers le pointeur, va chercher la ligne survolée ; la ligne dessous reçoit `is-lit` (prix en accent, rôle à l'encre).
+- Reveals : plats de la carte (`data-reveal="up"`), titres de rôle (`data-split`), h2 et corps de Venir et de La maison, générique de la 404 en intro.
+- Hovers : rôle 2 sans fond (la lumière vient du faisceau), liens texte (trait 2 px à l'encre) sur hover et focus, `.kyw-footer__link` souligné au survol/focus, `:active` sur les plats.
+- Build passe. Contrôle Playwright : 0 erreur, pas de débordement à 390, menu OK, réduit sans texte caché ; DESIGN.md § Sur-utilisation points 19 à 47.
+
+## Reste (phase 3)
+- Shoot complet et jury (agent captures puis phase 3) : lire `idleMotion` (tache du hero : si `false`, augmenter l'amplitude dans `projecteur.ts` ou l'opacité de `.hero__faisceau`), `hover.*`, contraste (faisceau en `screen` sur texte), cibles, skip link.
+- og.png à refaire, RAPPORT.md, `pnpm index`.
+- Hero bureau : grand vide à droite du titre (phase 1), à juger au jury.
+- Photos : aucune photo de plat ; le bloc « Au comptoir » réutilise la photo 01.
+
+## Pièges
+- `mix-blend-mode` posé sur un enfant d'un élément à `opacity` < 1 ne se fond qu'avec son groupe : le `screen` est posé sur `#projecteur` lui-même.
+- Avec Lenis, `scrollIntoView` puis molette repart de la position Lenis : tester le défilement à la molette seulement.
 
 ## Décisions
 - Concept B « générique » ; pas de loader, pas de GL.

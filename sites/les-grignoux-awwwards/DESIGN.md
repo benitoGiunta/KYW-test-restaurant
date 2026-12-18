@@ -57,3 +57,34 @@ Le concept tient au pied (la fin du générique : adresse, téléphone, horaires
 16. [x] Familles d'accueil : affiche, énoncé, écran, index, paire, pied : chacune une fois.
 17. [x] Hero en 3 s : nom, brasserie, CTA Venir et Appeler visibles à 1280×720 (CTA bas 550 px).
 18. [x] Mobile 390 recomposé (axe à gauche, hero réordonné) ; pas de strip horizontal nécessaire.
+
+### Phase 2 (mouvement et interactions, construction-2)
+Décision de repos : le concept bouge au repos par la lumière (tache du hero qui dérive sur la photo des projecteurs, tête du projecteur qui oscille de 12 px sur le rail), jamais par une forme sans sens.
+
+19. [x] Menu mobile : `src/motion/menu.ts` (aria-expanded, overlay plein écran, Tab piégé, Échap, focus rendu). Mesure Playwright 390 : ouvert `aria-expanded=true`, focus sur « Fermer » ; Échap : `false`, focus sur le bouton, `hidden`.
+20. [x] Engine copié tel quel, `src/engine/astro.ts`, `transition:persist="curtain"` sur `#curtain`, `transition:animate="none"` sur `<html>` (`Base.astro:35`). Pas de `#gl` (sans GL) ni de `#cursor` (follower facultatif, non retenu : curseur natif).
+21. [x] Une horloge : `grep addEventListener('scroll'|requestAnimationFrame` hors `src/engine/` = 0 ; `idle.ts` et `projecteur.ts` passent par `gsap.ticker`.
+22. [x] Code de page dans `onPage()` avec nettoyage (`projecteur.ts` : ticker retiré, ScrollTriggers tués, écouteurs retirés, `is-lit` éteint ; `menu.ts`).
+23. [x] Aucune CSS `transform` sur un élément GSAP : `#projecteur`, `.projecteur__*`, `.hero__faisceau`, pans du rideau sans `transform` CSS (seuls `.roll__in` et `.cta:active`, non animés par GSAP, en portent).
+24. [x] Module pilote `src/motion/projecteur.ts` : une variable (hauteur du faisceau = ligne de lecture + pointeur ±10 % + dérive), `startIdle()` (`src/motion/idle.ts`) appelé en tête, pointeur (bureau) ou vélocité (tactile), appelé une fois depuis `setup.ts`.
+25. [x] Loader : non (décision Concept Card), aucun composant ni `role="status"`.
+26. [x] Transition du concept : rideau à deux pans, 0,6 s fermeture, 0,8 s ouverture (`setup.ts:14-21`), `ease.inOut`.
+27. [x] Intro : chaque h1 `data-split="lines" data-intro`, média du hero `data-reveal="clip" data-intro data-delay="0.2"`, 404 `data-reveal="up" data-intro data-delay="0.35"` ; grep `data-intro` sans split ni reveal = 0.
+28. [x] Épinglages : aucun pin ; titres de rôle de la carte en `position: sticky` (CSS).
+29. [x] Repli statique dessiné : `html:not(.motion) #projecteur { display: none }`, l'axe central reste tracé ; tache du hero immobile sur les projecteurs du plafond.
+30. [x] Copies décoratives : `#projecteur` et `.hero__faisceau` `aria-hidden="true"`, aucun titre dupliqué (`Roll` : seconde copie en `::after`, hors arbre d'accessibilité).
+31. [x] Une famille d'easing (`ease.out`, `ease.inOut` de l'engine ; CSS `--ease-out`), durées Timing (hover 0,3 à 0,55 s, rideau 0,6/0,8 s, menu 0,55 à 0,7 s), stagger 50 ms (`menu.ts:39`).
+32. [x] Trois traitements : n° 1 texte qui défile (CTA, navigation, `Roll`) ; n° 2 le projecteur va chercher la ligne survolée et l'allume (plats, lignes du générique, photos éclaircies) ; n° 3 liens utilitaires et texte : encre et trait (2 px).
+33. [x] `:hover` sous `@media (hover: hover)` ; mêmes états sur `:focus-visible` (`.roll__in`, `.lien`, `.lien-util`) ; `:active` sur `.cta` et `.plat`.
+34. [x] Liens texte soulignés au repos (`.lien`, dont le lien « Les Grignoux » du pied passé de `lien-util` à `lien`).
+36. [ ] Repos : tache du hero mesurée en mouvement (matrice 70,17 / 32,48 puis 80,01 / 15,82 en 1,5 s) ; `idleMotion` à lire en phase 3.
+37. [x] Curseur natif, aucun contenu au survol seul (survol = lumière ; au toucher le faisceau suit la lecture).
+38. [x] Pas de blur animé, ombre fixe de la tête (non animée), aucun `will-change`.
+39. [x] Réduit (Playwright, `reducedMotion: 'reduce'`, accueil, carte, Venir) : 0 élément `data-split`/`data-reveal` caché, pas de classe `motion`, pas de Lenis, `#projecteur` en `display: none`.
+40. [x] GL : sans objet, décision écrite dans la Concept Card ; aucun canvas.
+41. [x] Sans objet (pas de GL).
+44. [ ] Skip link premier (`Base.astro`, « Aller au contenu ») ; focus dans l'accent (`engine.css:33`) : à prouver en phase 3.
+46. [x] Texte réel partout, aucun canvas.
+47. [ ] Cibles : `.nl`, `.tete__menu`, liens du pied `min-height: 44px`, CTA 48 px : à prouver par `report.json` en phase 3.
+
+Mesures phase 2 (Playwright, serveur local) : 0 erreur console ou requête échouée (bureau et 390) ; `scrollWidth` = 390 sur les 5 pages ; projecteur visible sur l'extrait (bureau : ligne « Plats végétariens » allumée, tête à x = 718, axe) et au pied (« Ailleurs ») ; survol d'un plat de la carte : la ligne survolée s'allume.

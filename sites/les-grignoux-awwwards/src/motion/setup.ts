@@ -1,8 +1,9 @@
-// Mouvement global, appelé une fois par start(setupMotion). Phase 1 : le rideau de cinéma (deux pans qui se ferment
-// puis s'ouvrent) et le menu. Le projecteur, le roulement des lignes et le repos viennent en phase 2.
+// Mouvement global, appelé une fois par start(setupMotion) : le rideau de cinéma (deux pans qui se ferment puis
+// s'ouvrent, transition de page), le menu plein écran et le module pilote du concept (projecteur de rail + repos).
 import { gsap } from 'gsap';
 import { setTransition, ease } from '../engine';
 import { startMenu } from './menu';
+import { startProjecteur } from './projecteur';
 
 export function setupMotion() {
   const pans = (c: HTMLElement) => [c.querySelector<HTMLElement>('.curtain__panel--a')!, c.querySelector<HTMLElement>('.curtain__panel--b')!];
@@ -22,4 +23,5 @@ export function setupMotion() {
     },
   });
   startMenu();
+  startProjecteur();
 }

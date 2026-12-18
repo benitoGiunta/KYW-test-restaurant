@@ -168,16 +168,41 @@ html.menu-ouvert { overflow: hidden; }
 ::selection { background: var(--c-accent); color: var(--c-bg); }
 .ecran ::selection { background: var(--c-ecran-fg); color: var(--c-ecran); }
 
-/* Survol (rôle n°2 : plats et images = le projecteur s'allume ; rôle n°3 : liens utilitaires = couleur) */
+/* Le projecteur de rail (signature, motion/projecteur.ts) : la tête glisse sur l'axe du générique, le faisceau chaud
+   éclaire la bande de lecture, la ligne dessous s'allume. Fixe, décoratif, au-dessus du texte en « screen » (la lumière
+   éclaircit fond et lettres sans jamais baisser le contraste). Absent sans .motion : l'axe dessiné reste le repli. */
+#projecteur { position: fixed; inset: 0 auto auto 0; width: 0; height: 0; z-index: 40; pointer-events: none; visibility: hidden; opacity: 0; mix-blend-mode: screen; }
+html:not(.motion) #projecteur { display: none; }
+.projecteur__faisceau { position: absolute; left: 0; top: -5.5rem; height: 11rem; width: 0; --ax: 50%;
+  background: radial-gradient(ellipse 58% 50% at var(--ax) 50%, rgb(255 214 150 / 0.13), rgb(255 214 150 / 0.04) 55%, transparent 72%); }
+.projecteur__tete { position: absolute; left: -2px; top: -1.1rem; width: 5px; height: 2.2rem; background: var(--c-accent); box-shadow: 0 0 0 3px var(--c-bg); }
+.credits .is-lit .plat__prix, .credits__ligne.is-lit .plat__prix { color: var(--c-accent-texte); }
+.credits__ligne.is-lit > .credits__role { color: var(--c-fg); }
+.plat__prix, .credits__role { transition: color 0.4s var(--ease-out); }
+
+/* La tache de lumière du hero (état de repos : elle dérive lentement sur la photo, le pointeur la tire). Repli réduit :
+   la même tache, immobile, posée sur les projecteurs du plafond. */
+.hero__media { position: relative; }
+.hero__faisceau { position: absolute; left: 18%; top: -30%; width: 64%; height: 160%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgb(255 214 150 / 0.3), rgb(255 214 150 / 0.09) 45%, transparent 70%); }
+
+/* Liens texte : soulignés au repos, le trait s'épaissit et passe à l'encre (survol et focus) */
+.lien { transition: text-decoration-color 0.3s var(--ease-out), text-decoration-thickness 0.3s var(--ease-out); }
+.lien:focus-visible, .lien-util:focus-visible { text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 2px; text-decoration-color: var(--c-fg); color: var(--c-fg); }
+.lien-util { transition: color 0.3s var(--ease-out); }
+.kyw-footer__link:hover, .kyw-footer__link:focus-visible { text-decoration: underline; }
+
+/* Survol (rôle n°2 : plats et images = le projecteur s'allume ; rôle n°3 : liens utilitaires = couleur et trait) */
 @media (hover: hover) {
-  .plat { transition: background-color 0.5s var(--ease-out), padding-left 0.5s var(--ease-out); }
-  .plats:hover .plat { opacity: 0.55; }
-  .plats:hover .plat:hover { opacity: 1; padding-left: 0.6rem; background: linear-gradient(90deg, rgb(185 204 76 / 0.12), transparent 70%); }
-  .plat { transition: opacity 0.4s var(--ease-out), padding-left 0.5s var(--ease-out), background 0.5s var(--ease-out); }
-  .lien-util:hover { color: var(--c-fg); }
-  .hero__media img, .comptoir__photo img { transition: filter 0.8s var(--ease-out); filter: brightness(0.92); }
-  .hero__media:hover img, .comptoir__photo:hover img { filter: brightness(1.08); }
+  .plat { transition: padding-left 0.5s var(--ease-out); }
+  .plats .plat:hover, .extrait .credits__ligne:hover .plat { padding-left: 0.6rem; }
+  .plats .plat:hover .plat__prix, .extrait .credits__ligne:hover .plat__prix { color: var(--c-accent-texte); }
+  .lien:hover { text-decoration-thickness: 2px; text-decoration-color: var(--c-fg); }
+  .lien-util:hover { color: var(--c-fg); text-decoration: underline; text-underline-offset: 0.22em; }
+  .hero__media img, .comptoir__photo img, .duo__photo img { transition: filter 0.8s var(--ease-out); filter: brightness(0.92); }
+  .hero__media:hover img, .comptoir__photo:hover img, .duo__photo:hover img { filter: brightness(1.08); }
 }
+.plats .plat:active { background: rgb(255 214 150 / 0.06); }
 
 /* Tablette et téléphone */
 @media (max-width: 60rem) {
@@ -207,6 +232,7 @@ html.menu-ouvert { overflow: hidden; }
   .pied__mot { text-align: left; }
   .pied__colophon { text-align: left; }
   .liste-faits li { grid-template-columns: 1fr; gap: 0.2rem; }
+  .hero__faisceau { left: 10%; width: 80%; }
 }
 @media (max-width: 30rem) {
   .hero__titre .kicker { margin-bottom: 0.4rem; }
