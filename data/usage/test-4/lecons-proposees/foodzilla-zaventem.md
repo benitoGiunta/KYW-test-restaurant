@@ -1,0 +1,1 @@
+- 2026-12-18 · foodzilla-zaventem · construction : un slug « test » dont le dossier conclut « aucune activité identifiable » arrive quand même en construction ; l'orchestrateur devrait filtrer sur la conclusion du dossier avant de lancer les trois variantes (coût inutile).
