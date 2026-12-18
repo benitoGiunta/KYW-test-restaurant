@@ -1,4 +1,9 @@
-# ETAT, grains-de-folie portfolio, phase 2 sur 3 faite (motion, états, mobile) ; phase 1 ci-dessous
+# ETAT, grains-de-folie portfolio, phase 3 sur 3 faite (QA) ; phases 1 et 2 ci-dessous
+
+## Phase 3 (18/12/2026)
+- Corrigé : contraste `.footer .muted`, nom accessible du logo (sr-only). Rebuild OK (7 pages), vérifié par capture ciblée. RAPPORT.md écrit.
+- Reste : contrastes « à vérifier » de home (3), arbitrage activité, UTILISATION.md (session mère).
+
 
 ## Fait
 - Gabarit choisi : collage (voir DESIGN.md, matrice). Copié sans `dist/`, `node_modules/`, photos, notes du gabarit ; package renommé `grains-de-folie-portfolio`.
