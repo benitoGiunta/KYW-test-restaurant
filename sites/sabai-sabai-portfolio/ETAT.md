@@ -1,4 +1,4 @@
-# ETAT sabai-sabai-portfolio (phase 2 sur 3, construction-2)
+# ETAT sabai-sabai-portfolio (phase 3 sur 3, QA terminée)
 
 ## Fait (phase 1)
 - Gabarit Ardoise, contenu réel (site.ts, carte.json ~100 lignes), 18 photos WebP, 7 pages, pied KYW, noindex, mention maquette. DESIGN.md (matrice, décisions).
@@ -24,3 +24,6 @@
 
 ## Placeholders / données non prouvées
 Inchangés (voir phase 1) : aucune photo de salle, pas d'avis, téléphone = numéro central, geo null.
+
+## Phase 3 (QA)
+- Tiret « pomme–mangue » corrigé, rebuild OK, vérifié. Reste = faux positifs documentés dans RAPPORT.md. RAPPORT.md écrit. Site terminé ; `pnpm index` lancé.
