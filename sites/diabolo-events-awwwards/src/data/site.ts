@@ -42,7 +42,7 @@ export const horaires = [
 export type Plat = { nom: string; description: string; prix: number; placeholder?: boolean };
 export type Manche = { id: string; titre: string; nature: string; plats: Plat[] };
 
-const chicane = 'Plateau de charcuteries et grenailles rôties à l’huile et à l’ail. Fromage de chez Maître Corbeau, à Bouge.';
+const chicane = (f: string) => `Plateau de charcuteries et grenailles rôties à l’huile et à l’ail. ${f}`;
 
 export const carte: Manche[] = [
   { id: 'chauffe', titre: 'Le tour de chauffe', nature: 'Entrées', plats: [
@@ -52,9 +52,9 @@ export const carte: Manche[] = [
     { nom: 'Concerto pour pilotes', description: 'Foie gras, figues et pain perdu.', prix: 19.5 },
   ] },
   { id: 'course', titre: 'La course', nature: 'Raclettes', plats: [
-    { nom: 'La Chicane, Jura', description: chicane, prix: 25 },
-    { nom: 'La Chicane, Morbier', description: chicane, prix: 29 },
-    { nom: 'La Chicane, fumé', description: chicane, prix: 33 },
+    { nom: 'La Chicane, Jura', description: chicane('Fromage jurassien de chez Maître Corbeau, à Bouge.'), prix: 25 },
+    { nom: 'La Chicane, Morbier', description: 'Charcuteries et grenailles rôties, servies avec du morbier.', prix: 29 },
+    { nom: 'La Chicane, fumé', description: 'Charcuteries et grenailles rôties, servies avec du fromage fumé.', prix: 33 },
   ] },
   { id: 'echappee', titre: 'L’échappée', nature: 'Viandes', plats: [
     { nom: 'L’Entrecôte Aubrac', description: 'Entrecôte de bœuf Aubrac grillée, grenailles et salade composée.', prix: 35 },
