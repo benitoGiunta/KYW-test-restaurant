@@ -48,3 +48,15 @@ Spore `cellar`, tokens dans `src/styles/tokens.css` (jamais depuis le thème). A
 - [x] 58. Une recette de conteneur ; un seul pattern de scroll : aucun (F7, F8)
 - [x] 63. `::selection`, `caret-color`, `scrollbar-color` · preuve : base.css:4-6
 - [x] 72. Responsive : 60rem et 40rem, `(hover: hover)`, `(pointer: coarse)`, `dvh`, `dl` horaires restackés, nav en popover sous 60rem
+
+## Phase 3 : points restants (sweep du 2026-12-18)
+- [x] 1,3,18. Tokens, pas d'italique de titre, pas de #000/#fff · preuve : grep couleurs libres page.css = 0 ; sloplint src 0 FAIL
+- [x] 4,5,14,15,16. overflow-x clip, minmax(0,1fr), conteneur plafonné, en-tête CSS, sloplint propre · preuve : base.css:2 + Base.astro ; page.css:1-8 ; sloplint 0 FAIL 0 REFLEX, render tourné (25 captures)
+- [x] 8,10,11,26,28. Rien d'inventé, pas de tell (flèche, dégradé, emoji), images ok, tells français · preuve : relecture des titres (aucun « exceptionnel/unique/incontournable/Découvrir »), grep tirets cadratins = 0, QA-build : 0 requête en échec
+- [x] 9,12,13,27. Pas d'eyebrow, hero titre/phrase/action, ~80 mots, nav qui ne replie rien · preuve : sloplint NOTE 58 (82-88 mots) ; nav popover testée en phase 2
+- [x] 25. Contraste · preuve : axe : 0 violation sur accueil et carte ; 4,36:1 du pied KYW (paquet partagé, non modifié) noté au rapport
+- [x] 31,32,33,34,35,36,37,38,39,40,41. Reflex : display Young Serif, prose, hero, empreinte, coutures, accent, glow, mots accentués, mono · preuve : sloplint 0 REFLEX ; waive 8, 23, 59 écrits en tête de page.css
+- [x] 42,43,44,45,46,47,50,51,52,53,54. Têtes aérées, pas d'illustration/compteur, clôture horaires+adresse+réservation, un fait dit une fois · preuve : sloplint 77 corrigé (Fromages fusionnés avec Desserts), waive 83 (galerie) ; captures
+- [x] 55,57,59,60,61,62,64,65,66,67. Finish : guillemets, tabulaires, pas d'avatar, invariants, sliver, orphelins, lang/title/description, 375 · preuve : base.css:11,18 ; QA-build : 0 débordement à 375, CLS ≤ 0,015
+- [x] 68,69,70,71. Craft : type, OKLCH, ombre/radius, imagery (client d'abord, hero fetchpriority) · preuve : tokens.css ; Photo.astro ; 27 photos du client
+- [ ] Gate 32 (empreinte vs 3 derniers logs) : jugée avec le deal de phase 1, non recomparée ; `finish-review: self` faute d'outil Agent.
