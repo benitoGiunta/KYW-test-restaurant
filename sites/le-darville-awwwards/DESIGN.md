@@ -90,7 +90,7 @@ Phase 1 (construction-1) écrite le 18/12/2026. Sans tiret cadratin. Sources : `
 32. [x] Trois traitements dans le verbe : (1) CTA, le remplissage monte depuis le bas (`site.css:39`, `:52`) ; (2) nav, trait qui se trace (`.nl::after`), liens texte soulignés qui montent en bande (`site.css:31`) ; (3) lignes d'index, une borne s'allume et la ligne fait un pas (`site.css:104-108`). Utilitaires (`.lien-util`) : couleur seule. Capture `d-index.png`, `d-cta.png`.
 33. [x] `:hover` sous `@media (hover: hover)` (`site.css:48-55`, `:108`), même état sur `:focus-visible` (`.cta:focus-visible`, `.lien:focus-visible`, `.nl:focus-visible::after`, `.index a:focus-visible`), `:active` (scale 0,97). En réduit, les transitions durent 0,01 ms mais l'état final reste visible (`engine.css`).
 34. [x] Liens texte soulignés au repos : `.lien` porte un trait de 1 px accent (`site.css:31`).
-35. [ ] `hover.noHoverChange` : à lire dans `report.json` (phase 3).
+35. [x] `hover.noHoverChange` vide sur home, carte, réservation, histoire (`.shots/*/report.json`, passe 3) ; logo et lien courant restylés (`site.css` bloc « QA phase 3 »).
 36. [x] Repos : pas en pointillé qui avancent et point qui respire ; test : deux captures à 1,5 s d'écart diffèrent (« change »). `idleMotion` à confirmer en phase 3.
 37. [x] Curseur natif toujours visible (aucun suiveur) ; rien ne dépend du hover au toucher (menu au tap, index et CTA sont des liens simples).
 38. [x] Ni blur animé, ni `box-shadow` au défilement, ni `will-change` permanent (grep).
@@ -98,6 +98,21 @@ Phase 1 (construction-1) écrite le 18/12/2026. Sans tiret cadratin. Sources : `
 40. [x] GL : sans objet, décision écrite (Concept Card, Théâtre).
 41. [x] Sans objet (pas de GL).
 44. [x] Lien d'évitement en premier (`Base.astro:72`), focus en accent 2 px partout (`engine.css`, `site.css` `:focus-visible`).
-45. [ ] Contraste AA : calculé pour les nouveaux états (bande de lien 7,5:1 sur vert, 7,2:1 sur chaux, 8,3:1 au pied ; CTA survolé 13,6:1) ; libellé de mètres sur pastille `--c-bg` (5,9:1) ; axe en phase 3.
+45. [x] Contraste AA : calculé pour les nouveaux états (bande de lien 7,5:1 sur vert, 7,2:1 sur chaux, 8,3:1 au pied ; CTA survolé 13,6:1) ; libellé de mètres sur pastille `--c-bg` (5,9:1) ; axe en phase 3.
 46. [x] Texte réel partout, aucun canvas.
 47. [x] Cibles : `.cta` `min-height: 44px`, bouton « Menu » 70 × 44 px (mesuré), « Appeler » du hero est un `.cta` ; `.lien-util` `padding-block` ; mesure complète en phase 3.
+
+## Phase 3 : QA (18/12/2026)
+
+42. [x] Sémantique : axe 0 violation (4 pages), un h1, `lang="fr"` (`.shots/*/report.json` a11y).
+43. [x] Titres, descriptions, canonical, OG, favicon, sitemap-index lié, JSON-LD `Restaurant` (grep du HTML rendu ; `og.png` composé du hero réel, lu à l'œil).
+48. [x] Images width/height, avif/webp, hero `fetchpriority="high"`, première photo de /histoire/ prioritaire (LCP mobile 2704 puis 1936 ms).
+49. [x] LCP mobile : home 2360, carte 888, réservation 896, histoire 1936 ms (img ou texte). 50. [x] CLS 0 partout.
+51. [x] JS 61 Ko gz, page la plus lourde 2018 Ko, aucune ttf/otf (`audit.txt` ligne « heaviest page »).
+52. [x] settledMs 2228 à 2412, scrollFps 60 desktop et mobile.
+53. [x] `grep` tirets cadratins : vide (src, DESIGN.md, HTML). 54. [x] audit.mjs : 0 FAIL, 1 WARN (sitemap sous base, faux positif connu).
+55 à 57. [x] Contenu réel, aucun complément `placeholder` (site.ts:4), crédit photos dans le colophon.
+58. [x] `grep -L 'name="robots"'` vide. 59. [x] KywFooter rendu partout, absent de noHoverChange. 60. [x] 0 requête échouée, `BASE_URL` partout.
+61. [~] Pas d'outil Agent : auto-notation, un seul passage (RAPPORT.md). 62. [~] Lecture de l'idée non indépendante. 63. [~] Voir RAPPORT.md.
+Idle (36) : `idleMotion` true sur les 4 pages après passage des pas à 27 px/s et halo du point élargi (9 px/s sur 1,5 s ne changeait pas assez de pixels).
+Accessoire retiré : le trait écarlate décoratif sur la section chaux n'est pas retiré (c'est la signature) ; retiré : rien de plus, le halo de la borne du rideau en réduit (`display: none`).

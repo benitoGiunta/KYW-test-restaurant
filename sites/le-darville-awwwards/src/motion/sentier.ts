@@ -39,8 +39,8 @@ function appliquer() {
   const len = hors ? 0 : gsap.utils.clamp(0, H, vise) * etat.trace;
   setTrace(len / H);
   setPas(len);
-  if (reste) reste.style.backgroundPositionY = `${(idle.t * 9) % 12}px`; // les pas avancent, 9 px/s
-  if (point) point.style.setProperty('--souffle', (1 + 0.45 * (0.5 + 0.5 * Math.sin(idle.t * 1.7))).toFixed(3));
+  if (reste) reste.style.backgroundPositionY = `${(idle.t * 27) % 12}px`; // les pas avancent, 27 px/s
+  if (point) point.style.setProperty('--souffle', (1 + 1.2 * (0.5 + 0.5 * Math.sin(idle.t * 1.7))).toFixed(3));
   for (const b of bornes) {
     const on = len >= b.y;
     if (on !== b.on) { b.on = on; b.el.classList.toggle('is-on', on); }

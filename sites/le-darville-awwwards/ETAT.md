@@ -1,4 +1,4 @@
-# ETAT : le-darville · awwwards · phase 2 (construction-2), 18/12/2026
+# ETAT : le-darville · awwwards · phase 3 (construction-3), 18/12/2026
 
 ## Fait (phase 1)
 - Brief, Concept Card « La Balade » (cheminer), système, plan de composition, checklist 1 à 18 : `DESIGN.md`.
@@ -26,3 +26,8 @@
 - Le trait écarlate sur la section chaux est décoratif (2,4:1) ; le compteur de mètres a une pastille `--c-bg` pour rester lisible (5,9:1).
 - Aucune heure de service, distinctions ni avis (inchangé depuis la phase 1). `agents/` non modifié (mode figé).
 - Captures ciblées de contrôle dans `.shots/phase2/` (non commitées).
+
+## Phase 3 (QA) : fait
+- Corrections : cibles >= 24 px, hover logo et lien courant, hiddenText réduit 0, repos visible (idleMotion true), virgule orpheline, LCP /histoire/ 1936 ms. Build final OK, audit 0 FAIL / 1 WARN, shoots home, carte, réservation, histoire dans `.shots/` (non commité).
+- DESIGN.md (checklist 42 à 63) et RAPPORT.md écrits. Auto-notation environ 8,0 (non indépendante).
+- Reste : critique neuf (`/jury`), éventuel aperçu photo à l'index, `pnpm index` fait ; publication par la session mère.
