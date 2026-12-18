@@ -1,4 +1,6 @@
-# ETAT · diabolo-events-legacy · construction phase 2 (18/12/2026)
+# ETAT · diabolo-events-legacy · phase 3 QA (18/12/2026)
+
+Phase 3 faite : corrections QA (h2 atouts, tirets, méta og/canonical), build OK, RAPPORT.md écrit. Reste : CLS mobile 0,33 (police), sweep sloplint complet, finish review, log theme.mjs, publication par la session mère.
 
 ## Fait (phases 1 et 2)
 - Phase 1 : audit, deal/draw, DESIGN.md, comp.md, pages `/`, `/entreprises/`, 404, pied KYW, noindex, mention.
