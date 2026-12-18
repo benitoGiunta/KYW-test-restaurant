@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { carte, services, nombrePlats, prix, slug, site, lunch } from '../data/site';
+import type { CleePhoto } from '../lib/photos';
+const groupes = services.map((s) => ({ s, cats: carte.filter((c) => c.service === s) }));
+const ancre = (c: { categorie: string }) => slug(c.categorie).replace('soupes-de-la-rue', 'soupes-de-la-rue');
+---
+<Base page="carte" title="La carte" description={`La carte de Thaï Café Forest : ${nombrePlats} plats thaïlandais, currys, woks, dim sum et desserts, avec les prix sur place.`}>
+  <div class="wrap">
+    <header class="entete">
+      <h1 class="display">La carte <span class="doux">doucement</span></h1>
+      <p class="entete__chapeau">{nombrePlats} plats, prix sur place. Lunch à {lunch.prix} € : {lunch.texte}, tous les jours jusqu’à {lunch.jusqua}.</p>
+    </header>
+    <div class="g carte">
+      <nav class="sommaire" aria-label="Rubriques de la carte">
+        <ul class="sommaire__liste">
+          {groupes.map((g) => (
+            <Fragment>
+              <li class="sommaire__groupe" aria-hidden="true">{g.s}</li>
+              {g.cats.map((c) => <li><a href={`#${ancre(c)}`}>{c.categorie}</a></li>)}
+            </Fragment>
+          ))}
+        </ul>
+      </nav>
+      {carte.map((c) => (
+        <section class="rubrique" id={ancre(c)} aria-labelledby={`t-${ancre(c)}`}>
+          <h2 class="rubrique__titre display" id={`t-${ancre(c)}`}>{c.categorie}<span class="rubrique__service">{c.service}</span></h2>
+          <ul class="plats">
+            {c.plats.map((p) => (
+              <li class={`plat${p.photo ? ' plat--photo' : ''}`}>
+                {p.photo && <div class="plat__vignette"><Photo cle={p.photo as CleePhoto} widths={[160, 320]} sizes="88px" /></div>}
+                <h3 class="plat__nom">{p.nom}</h3>
+                <span class="plat__prix prix">{prix(p.prix)}</span>
+                <p class="plat__desc">{p.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p class="carte__pied">Boissons (softs, bières, cocktails, vins) : voir la <a class="lien" href={site.carteEnLigneUrl} rel="noopener">carte en ligne</a>. Les prix peuvent varier à emporter.</p>
+    </div>
+  </div>
+</Base>
