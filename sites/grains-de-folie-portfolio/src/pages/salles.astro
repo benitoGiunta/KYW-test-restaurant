@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, photoDe, variante } from '../data/site';
+import { u, asset } from '../lib/url';
+const grande = photoDe('/photos/tables-evenement-salle.webp');
+const duo = [photoDe('/photos/salle-briques-table-ronde.webp'), photoDe('/photos/table-bord-etang.webp')];
+const dims = (p: ReturnType<typeof photoDe>) => ({ width: p.largeur > 960 ? 960 : p.largeur, height: p.largeur > 960 ? Math.round(960 * p.hauteur / p.largeur) : p.hauteur });
+---
+<Base title="Les salles" description={`${site.salles.length} lieux partenaires de ${site.nom} : châteaux, domaine, brasserie, serres. L'équipe vous aide à choisir la salle de votre événement.`}>
+  <section class="page-hero" style="background: var(--c-rose)" data-activite="Salles" data-couleur="rose">
+    <div class="wrap page-hero__inner">
+      <h1><span class="etiquette etiquette--ink">Les <em>salles</em></span></h1>
+      <p class="lead">Onze lieux partenaires, dont des châteaux de la province. Grains de Folie vous accompagne dans le choix de la salle, puis s'occupe de la table.</p>
+    </div>
+  </section>
+
+  <section class="aplat aplat--ecru" style="border-top: 0" aria-labelledby="t-liste">
+    <div class="wrap damier">
+      <div>
+        <h2 class="titre titre--l" id="t-liste"><span class="etiquette">Nos lieux <em>partenaires</em></span></h2>
+        <ul class="lignes">
+          {site.salles.map((s) => <li><span>{s.nom}</span><span>{s.lieu}</span></li>)}
+        </ul>
+        <p class="muted" style="margin-top: var(--u)">Les photos de lieux appartiennent aux salles partenaires. Vous avez une autre salle en tête ? Dites-le dans votre demande de devis.</p>
+        <div class="actions"><a class="btn btn--ink" href={u('/devis/')}>Demander un devis</a></div>
+      </div>
+      <div class="damier__photo"><img src={asset(variante(grande, 960))} alt={grande.alt} {...dims(grande)} loading="eager" decoding="async" /></div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--bleu" aria-labelledby="t-ambiances">
+    <div class="wrap">
+      <h2 class="titre titre--l" id="t-ambiances"><span class="etiquette" data-split="lines">Pour <em>quelle</em> ambiance ?</span></h2>
+      <div class="split">
+        {duo.map((p, i) => <div class="cadre" data-reveal="up" data-delay={String(i * 0.1)}><img src={asset(variante(p, 960))} alt={p.alt} {...dims(p)} loading="lazy" decoding="async" /></div>)}
+      </div>
+      <p class="postit" style="margin-top: calc(var(--u) * 2)" data-reveal="up"><strong>Photos d'ambiance</strong>Ces tables dressées illustrent le travail du traiteur : elles ne désignent pas une salle précise de la liste.</p>
+    </div>
+  </section>
+</Base>

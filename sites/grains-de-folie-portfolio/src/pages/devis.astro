@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, photoDe, variante, adresseLigne, telHref } from '../data/site';
+import { asset } from '../lib/url';
+const p = photoDe('/photos/service-champagne-table.webp');
+---
+<Base title="Demander un devis" description={`Demandez un devis gratuit à ${site.nom}, traiteur événementiel à ${site.adresse.commune} : téléphone, e-mail ou formulaire.`}>
+  <section class="page-hero" style="background: var(--c-postit)">
+    <div class="wrap page-hero__inner">
+      <h1><span class="etiquette etiquette--ink">Un <em>devis</em></span></h1>
+      <p class="lead">Le devis est gratuit, sur demande. Racontez-nous votre événement : formule, nombre d'invités, lieu, budget.</p>
+    </div>
+  </section>
+
+  <section class="aplat aplat--ecru" style="border-top: 0">
+    <div class="wrap damier">
+      <div>
+        <p class="sur">Par téléphone, par e-mail ou en ligne</p>
+        <div class="actions" style="margin-top: var(--u)">
+          <a class="btn btn--ink" href={telHref()}>{site.telephone.valeur}</a>
+          <a class="btn" href={`mailto:${site.email.valeur}`}>{site.email.valeur}</a>
+          <a class="btn" href={site.devis.url} rel="noopener">Formulaire du site actuel</a>
+        </div>
+        <p class="muted" style="margin-block: calc(var(--u) * 3) var(--u)">Formulaire de démonstration : il n'envoie rien. Pour une vraie demande, utilisez le téléphone, l'e-mail ou le formulaire du site actuel.</p>
+        <form class="form" data-demo="devis" action="#" method="get">
+          <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+          <label>Votre e-mail <input type="email" name="email" autocomplete="email" required /></label>
+          <div class="form__deux">
+            <label>Formule
+              <select name="formule">
+                {site.formules.map((f) => <option value={f.id}>{f.nom}</option>)}
+                <option value="autre">Je ne sais pas encore</option>
+              </select>
+            </label>
+            <label>Nombre d'invités <input type="number" name="invites" min="1" inputmode="numeric" /></label>
+          </div>
+          <label>Votre événement <textarea name="message" rows="4"></textarea></label>
+          <div class="actions" style="margin-top: 0"><button class="btn btn--ink" type="submit">Envoyer (démonstration)</button></div>
+          <p class="form__ok" role="status">Démonstration : en production, cette demande partirait par e-mail au traiteur.</p>
+        </form>
+      </div>
+      <div class="damier__photo">
+        <img src={asset(variante(p, 960))} alt={p.alt} width={p.largeur > 960 ? 960 : p.largeur} height={p.largeur > 960 ? Math.round(960 * p.hauteur / p.largeur) : p.hauteur} loading="eager" decoding="async" />
+        <div style="padding: calc(var(--u) * 3)">
+          <h2 class="titre titre--l" style="margin-bottom: var(--u)"><span class="etiquette">Où <em>nous trouver</em></span></h2>
+          <p><strong>Siège</strong><br />{adresseLigne()}</p>
+          <p style="margin-top: var(--u)"><strong>Adresse du site actuel</strong><br />{site.adresseSite.rue} {site.adresseSite.numero}, {site.adresseSite.cp} {site.adresseSite.commune} <span class="illu">à confirmer</span></p>
+          <p style="margin-top: var(--u)">Second numéro trouvé : {site.telephoneAlt} <span class="illu">à confirmer</span></p>
+          <p class="muted" style="margin-top: var(--u)">Zone : {site.zone.join(', ')}.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,173 @@
+---
+import Base from '../layouts/Base.astro';
+import Vague from '../components/Vague.astro';
+import { site, photoDe, variante, telHref, activiteDe, formulesDe } from '../data/site';
+import { u, asset } from '../lib/url';
+const heroSrc = '/photos/table-terrasse-guirlandes.webp';
+const hero = photoDe(heroSrc);
+const h640 = variante(hero, 640), h960 = variante(hero, 960);
+const srcset = `${asset(h640)} 640w, ${asset(h960)} 960w, ${asset(hero.src)} ${hero.largeur}w`;
+const [a, b, ...reste] = site.nom.split(' ');
+const table = activiteDe('table');
+const cocktail = activiteDe('cocktail');
+const rue = activiteDe('rue');
+const salle = photoDe('/photos/tables-evenement-salle.webp');
+const photoTable = photoDe('/photos/buffet-invites-servent.webp');
+const photoCocktail = photoDe('/photos/serveuse-plateau-verrines.webp');
+const photoRue = photoDe('/photos/plancha-burgers.webp');
+const img = (p: ReturnType<typeof photoDe>, lazy = true) => ({ src: asset(variante(p, 960)), alt: p.alt, width: p.largeur > 960 ? 960 : p.largeur, height: p.largeur > 960 ? Math.round(960 * p.hauteur / p.largeur) : p.hauteur, loading: lazy ? 'lazy' : 'eager', decoding: 'async' });
+---
+<Base>
+  <Fragment slot="head">
+    <link rel="preload" as="image" href={asset(h960)} imagesrcset={srcset} imagesizes="100vw" fetchpriority="high" />
+  </Fragment>
+
+  <section class="hero" data-hero>
+    <div class="hero__photo">
+      <img src={asset(h960)} srcset={srcset} sizes="100vw" alt={hero.alt} width={hero.largeur} height={hero.hauteur} fetchpriority="high" decoding="sync" />
+    </div>
+    <div class="wrap hero__inner">
+      <h1 class="hero__cases">
+        <span class="hero__case" data-hero-case>{a}</span>
+        <span class="hero__case" data-hero-case>{b}</span>
+        <span class="hero__case" data-hero-case>{reste.join(' ')}</span>
+      </h1>
+      <div class="hero__ligne">
+        <p class="etiquette" data-hero-apres>Traiteur événementiel à {site.adresse.commune}</p>
+        <a class="btn btn--ink" href={u('/devis/')} data-hero-apres data-magnetic="0.2">Demander un devis</a>
+        <a class="btn" href={u('/formules/')} data-hero-apres>Les formules</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--ecru" aria-labelledby="manifeste">
+    <div class="wrap manifeste">
+      <div>
+        <h2 class="sr-only" id="manifeste">Manifeste</h2>
+        <p class="manifeste__phrase" data-split="lines">{site.manifeste.avant}<em>{site.manifeste.italique}</em>{site.manifeste.apres}</p>
+        <p class="lead" style="margin-top: calc(var(--u) * 2)" data-reveal="up">{site.histoire[2]}</p>
+      </div>
+      <div class="bulle" data-reveal="up" data-delay="0.15">
+        <p class="sur">Zone d'intervention</p>
+        <p>{site.zone.join(', ')}. Entreprises et réceptions privées. Devis gratuit sur demande.</p>
+        <span class="bulle__qui">{site.nom}, {site.baseline}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--orange" id="table" data-activite={table.nom} data-couleur={table.couleur} aria-labelledby="t-table">
+    <div class="wrap">
+      <h2 class="titre" id="t-table"><span class="etiquette etiquette--ink" data-split="lines">{table.accroche} <em>{table.motItalique}</em></span></h2>
+      <div class="damier" data-reveal="up">
+        <div>
+          {formulesDe('table').map((f) => (
+            <div style="margin-bottom: calc(var(--u) * 2)">
+              <p class="sur">{f.nom}</p>
+              <p class="muted" style="margin-bottom: var(--u)">{f.description}</p>
+              <ul class="lignes">{f.lignes.map((l) => <li><span>{l}</span></li>)}</ul>
+            </div>
+          ))}
+          <div class="stickers">
+            {site.stickers.map((s) => <span class="sticker" tabindex="0">{s.texte}</span>)}
+          </div>
+          <div class="actions">
+            <a class="btn" href={u('/formules/')}>Toutes les formules</a>
+            <a class="btn btn--ink" href={u('/devis/')}>Un devis</a>
+          </div>
+        </div>
+        <div class="damier__photo"><img {...img(photoTable)} /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--rose" id="debout" data-activite={cocktail.nom} data-couleur={cocktail.couleur} aria-labelledby="t-debout">
+    <div class="wrap">
+      <h2 class="titre" id="t-debout"><span class="etiquette etiquette--ink" data-split="lines">{cocktail.accroche} <em>{cocktail.motItalique}</em></span></h2>
+      <div class="damier damier--inv" data-reveal="up">
+        <div>
+          {formulesDe('cocktail').map((f) => (
+            <div style="margin-bottom: calc(var(--u) * 2)">
+              <p class="sur">{f.nom}{f.detailAVenir && <span class="illu">détail à venir</span>}</p>
+              <p class="muted">{f.description}</p>
+              {!f.detailAVenir && <ul class="lignes" style="margin-top: var(--u)">{f.lignes.map((l) => <li><span>{l}</span></li>)}</ul>}
+            </div>
+          ))}
+          <div class="actions"><a class="btn btn--ink" href={u('/devis/')}>Parler de votre réception</a></div>
+        </div>
+        <div class="damier__photo"><img {...img(photoCocktail)} /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--bleu" id="rue" data-activite={rue.nom} data-couleur={rue.couleur} aria-labelledby="t-rue" style="padding-top: 0; border-top: 0">
+    <Vague couleur="rose" />
+    <div class="wrap split" style="padding-top: calc(var(--u) * 4)">
+      <div>
+        <h2 class="titre" id="t-rue"><span class="etiquette" data-split="lines">{rue.accroche} <em>{rue.motItalique}</em></span></h2>
+        <div class="cadre" style="padding: calc(var(--u) * 2)" data-reveal="up" data-delay="0.1">
+          <p class="sur">{formulesDe('rue')[0].nom}</p>
+          <p style="margin-bottom: var(--u)">{formulesDe('rue')[0].description}</p>
+          <ul class="lignes">{formulesDe('rue')[0].lignes.map((l) => <li><span>{l}</span></li>)}</ul>
+          <p class="muted" style="margin-top: var(--u)">Le buffet street food se compose aussi sans camion : voir les formules.</p>
+        </div>
+        <div class="actions"><a class="btn btn--ink" href={u('/devis/')}>Réserver le camion</a></div>
+      </div>
+      <div class="cadre" data-reveal="up" data-delay="0.2"><img {...img(photoRue)} /></div>
+    </div>
+  </section>
+
+  <section class="surphoto" id="salles" data-activite="Salles" data-couleur="ecru" aria-labelledby="t-salles">
+    <div class="surphoto__photo">
+      <img {...img(salle)} data-parallax="0.08" />
+    </div>
+    <div class="wrap">
+      <div class="cartouche" data-reveal="scale">
+        <p class="sur">{site.salles.length} lieux partenaires</p>
+        <h2 class="titre titre--l" id="t-salles">Le château, la ferme ou la <em>serre</em></h2>
+        <p>Vous n'avez pas encore de salle ? L'équipe vous aide à choisir parmi des lieux partenaires de la province et d'ailleurs.</p>
+        <div class="actions">
+          <a class="btn btn--ink" href={u('/salles/')}>Voir les salles</a>
+          <a class="btn" href={telHref()}>{site.telephone.valeur}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="aplat aplat--ecru" aria-labelledby="t-refs">
+    <div class="wrap">
+      <h2 class="titre titre--l" id="t-refs"><span class="etiquette" data-split="lines">Ils nous ont fait <em>confiance</em></span></h2>
+      <div class="stickers" data-reveal="up">
+        {site.references.map((r) => <span class="sticker" tabindex="0">{r}</span>)}
+      </div>
+      <p class="muted" style="margin-top: var(--u)">Clients dont les logos figurent sur le site actuel de {site.nom}.</p>
+    </div>
+  </section>
+
+  <section class="aplat aplat--postit" aria-labelledby="t-infos">
+    <div class="wrap">
+      <h2 class="titre titre--l" id="t-infos"><span class="etiquette" data-split="lines">Parlons de votre <em>événement</em></span></h2>
+      <div class="infos">
+        <div data-reveal="up">
+          <h3>Contact</h3>
+          <p><a class="link" href={telHref()}>{site.telephone.valeur}</a></p>
+          <p><a class="link" href={`mailto:${site.email.valeur}`}>{site.email.valeur}</a></p>
+        </div>
+        <div data-reveal="up" data-delay="0.08">
+          <h3>Adresse</h3>
+          <address>{site.adresse.rue} {site.adresse.numero}<br />{site.adresse.cp} {site.adresse.commune}</address>
+          <p class="muted" style="margin-top: var(--u)">Siège de l'entreprise. Le site actuel affiche une autre adresse : <span class="illu">à confirmer</span></p>
+        </div>
+        <div data-reveal="up" data-delay="0.16">
+          <h3>Devis</h3>
+          <p>Gratuit, sur demande, sur mesure et selon votre budget.</p>
+          <p style="margin-top: var(--u)"><a class="btn btn--ink" href={u('/devis/')}>Demander un devis</a></p>
+        </div>
+        <div data-reveal="up" data-delay="0.24">
+          <h3>Concepts d'hiver</h3>
+          <p>Deux restaurants éphémères portent la signature de la maison.</p>
+          <p style="margin-top: var(--u)"><a class="link" href={u('/concepts/')}>Les découvrir</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
