@@ -23,3 +23,7 @@
 - Décision confirmée : `data/restaurants/foodzilla-zaventem/dossier.md` § Matière à site = « Aucune (rien de vrai et spécifique sur un restaurant) » ; téléphone, horaires, carte, photos absents. Construire la phase 1 à la place de l'agent précédent reviendrait à inventer tout le contenu (Floor 46a, commun.md § Données réelles).
 - Aucun serveur lancé, aucun build, aucune modification de agents/, gabarits/ ou autres restaurants. `data/restaurants/foodzilla-zaventem/` reste non suivi (hors périmètre).
 - Reste : identique à la phase 1 (recherche client préalable, puis reprise de la phase 1).
+
+## Phase 3 (construction-3, 18/12/2026) : QA sans objet
+- QA-build.md inexistant, aucun site à corriger ni à capturer. RAPPORT.md écrit (QA sans objet, 0 placeholder).
+- Décision inchangée : site non développé tant qu'une recherche client n'a pas établi un vrai restaurant. Aucun serveur, aucun build, agents/ et gabarits/ intacts.
