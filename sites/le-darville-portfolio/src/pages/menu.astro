@@ -1,53 +1,35 @@
 ---
 import Base from '../layouts/Base.astro';
 import HeroPage from '../components/HeroPage.astro';
-import { site, photoDe } from '../data/site';
-import { u, asset } from '../lib/url';
-const photos = ['/photos/plat-assiette.webp', '/photos/plat-dressage.webp', '/photos/plat-dessert.webp'].map(photoDe);
+import { site } from '../data/site';
+import { u } from '../lib/url';
 ---
-<Base title="La carte" description="La carte du Restaurant Le D'Arville à Wierde : homard du vivier, gibier de saison, chariot de fromages affinés, desserts. Plats de 40 à 70 €.">
-  <HeroPage titre="La carte" sur="Cuisine moderne, inventive, de saison">
-    <p>Entrées à 30 €, plats de 40 à 70 €, chariot de fromages et desserts. {site.carteNote}</p>
+<Base title="Menus" description={`Les menus du D'Arville à Wierde : « Tendance de saison » ${site.menus[0].prix}, « Balade » ${site.menus[1].prix}, « Bon Plan » ${site.menus[2].prix}, menu enfant 28 €.`}>
+  <HeroPage titre="Les menus" sur="Trois prix, une cuisine">
+    <p>Du menu de saison au menu long, le chef compose avec les produits du moment « d'ici et d'ailleurs ».</p>
   </HeroPage>
 
-  <section class="section" aria-label="La carte">
-    <div class="wrap menu__grille">
-      <div class="menu__colonnes">
-        {site.carte.map((cat, k) => (
-          <section class="menu__cat" aria-labelledby={`cat-${k}`}>
-            <h2 class="petite-cap" id={`cat-${k}`}>{cat.categorie}</h2>
-            <ol class="menu__liste">
-              {cat.plats.map((p) => (
-                <li class="menu__ligne" data-reveal="up">
-                  <span class="menu__numero" aria-hidden="true">·</span>
-                  <span class="menu__nom">{p.nom}{p.prix && <strong class="menu__prix"> {p.prix}</strong>}</span>
-                  <span class="menu__desc">{p.description}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
+  <section class="section" aria-label="Les formules">
+    <div class="wrap">
+      <ol class="formules">
+        {site.menus.map((m, i) => (
+          <li class="formule" data-reveal="up" data-delay={String(i * 0.08)}>
+            <p class="formule__prix" aria-hidden="true">{m.prix.replace(/\s*€/, '')}<span class="formule__euro">€</span></p>
+            <div class="formule__texte">
+              <h2 class="formule__nom">{m.nom}<span class="sr-only">, {m.prix}</span></h2>
+              <p class="petite-cap">{m.detail}</p>
+              <p>{m.description}</p>
+            </div>
+          </li>
         ))}
+      </ol>
+      <div class="formules__pied" data-reveal="fade">
+        <p><strong>Menu enfant</strong> à 28 € (entrée, plat, dessert). <strong>Chèque cadeau</strong> : {site.bonCadeau.texte}</p>
+        <div class="actions">
+          <a class="btn" href={u('/carte/')}>La carte</a>
+          <a class="btn btn--primary" href={u('/reservation/')}>Réserver</a>
+        </div>
       </div>
-      <aside class="menu__cote" data-reveal="fade">
-        <p class="petite-cap">Les menus</p>
-        <ul class="menu__options">
-          {site.menus.map((m) => <li><span>{m.nom}</span><strong>{m.prix}</strong></li>)}
-          <li><span>Menu enfant : entrée, plat et dessert</span><strong>28 €</strong></li>
-        </ul>
-        <p class="muted">{site.reservation.note}</p>
-        <p><a class="btn" href={u('/carte/')}>Le détail des menus</a></p>
-        <p><a class="btn btn--primary" href={u('/reservation/')}>Réserver</a></p>
-      </aside>
-    </div>
-  </section>
-
-  <section class="section section--photos" aria-label="Assiettes">
-    <div class="wrap triptyque">
-      {photos.map((p, i) => (
-        <figure class:list={['triptyque__item', `triptyque__item--${i}`]} data-reveal="clip" data-delay={String(i * 0.1)}>
-          <img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" />
-        </figure>
-      ))}
     </div>
   </section>
 </Base>
