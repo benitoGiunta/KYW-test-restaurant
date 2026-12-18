@@ -5,3 +5,4 @@
 - 2026-12-18 · relecteur-site foodzilla-zaventem portfolio (passe 2) : l'énoncé annonçait QA-revue2.md et des planches inexistants ; vérifier `ls sites/<slug>-<variante>/QA*` avant tout, et ne pas planifier de passe 2 quand REVISION-1 conclut « impossible » (site absent).
 - 2026-12-18 · revision : quand le dossier de recherche conclut « site non développable », une passe de révision n'a rien à corriger ; l'orchestrateur devrait retirer le slug avant les passes de revue/révision (2 passes à vide ici).
 - 2026-12-18 · relecteur-site : quand ETAT.md d'une variante porte « site NON construit », l'orchestrateur doit arrêter la chaîne (captures, revue, révision) au lieu de lancer des passes à vide ; le relecteur vérifie alors seulement src/, dist/ et donnees.json (3 commandes) et conclut BLOQUANT.
+- 2026-12-18 · Le workflow relance revue/révision sur une variante marquée « site NON construit » dans ETAT.md : stopper la chaîne dès ce marqueur.
