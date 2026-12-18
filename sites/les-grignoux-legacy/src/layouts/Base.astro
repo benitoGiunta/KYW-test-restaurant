@@ -31,6 +31,7 @@ const ldJson = JSON.stringify({
     <link rel="preload" href={`${base}fonts/yeseva-one-latin.woff2`} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={`${base}fonts/archivo-latin.woff2`} as="font" type="font/woff2" crossorigin />
     <style set:html={fontFaces}></style>
+    <style is:global>html, body { overflow-x: clip; }</style>
     {page !== '404' && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_BE" />
@@ -44,5 +45,25 @@ const ldJson = JSON.stringify({
     <main id="contenu"><slot /></main>
     <Footer />
     <KywFooter base={import.meta.env.BASE_URL} />
+    <script is:inline>
+      (function () {
+        var m = document.getElementById('menu'), t = document.querySelector('.mast__toggle');
+        if (m && t) {
+          m.addEventListener('toggle', function (e) { t.setAttribute('aria-expanded', e.newState === 'open' ? 'true' : 'false'); });
+          m.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) { try { m.hidePopover(); } catch (x) {} } });
+        }
+        var rows = document.querySelectorAll('.sched tbody tr');
+        if (rows.length === 7) {
+          var d = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date());
+          for (var i = 0; i < rows.length; i++) {
+            var th = rows[i].querySelector('th');
+            if (th && th.textContent.trim().toLowerCase() === d.toLowerCase()) {
+              rows[i].classList.add('is-today'); rows[i].setAttribute('aria-current', 'date');
+              var s = document.createElement('span'); s.className = 'today'; s.textContent = ' aujourd\u2019hui'; th.appendChild(s);
+            }
+          }
+        }
+      })();
+    </script>
   </body>
 </html>

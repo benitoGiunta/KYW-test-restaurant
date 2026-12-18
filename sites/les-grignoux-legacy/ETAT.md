@@ -1,23 +1,21 @@
-# ETAT · les-grignoux · variante legacy · construction-1 (phase 1 sur 3)
+# ETAT · les-grignoux · variante legacy · construction-2 (phase 2 sur 3)
 
-## Fait
-- Audit (`AUDIT.md`, depuis les captures), approche conservée, deal (Solstice 1/3, seed `...cce1·a3cd9f2b·2026-12-18·r0`), draw `fbc83f`, scaffold, stamp dans `src/styles/page.css`.
-- `comp.md` + deux comps (`.hallmark/comps/c1.html`, `c2.html`, choix c1). `DESIGN.md` (Picks, Approche, Thème, Composants, Sur-utilisation points 1 à 8).
-- Contenu réel : `src/data/site.ts`, `src/data/carte.json` (PDF du 13/05/2026, typographie française appliquée).
-- 5 pages : accueil (hero Index, salle plein cadre, carte, bande bière, formules, horaires et adresse), `carte/`, `pratique/`, `autres-brasseries/`, `404`.
-- Build OK (`pnpm build:site sites/les-grignoux-legacy` → `dist/les-grignoux/legacy/`), 1 `kyw-signature`, noindex, mention KYW et 0 tiret long sur chaque page ; `pnpm index` relancé.
+## Fait (phase 2)
+- Nav : popover sous 60rem (bouton Menu, Fermer, Échap, fondu `@starting-style`), `aria-expanded` synchronisé, lien courant ; testé en navigateur (ouverture, Échap).
+- Boutons : huit états, un seul primaire rempli (Itinéraire passé en secondaire), filet vermillon en `scaleX` au survol, hover sous `(hover: hover)`, 44 px tactile sous `(pointer: coarse)`.
+- Motion calme (aucun reveal) : fondu entre pages en CSS (`@view-transition`), reduced motion respecté. Jour courant dans le tableau d'horaires (script additif).
+- Mobile : masthead 78 px, tableau d'horaires restacké sous 40rem, scrollWidth = 375 sur les 4 pages.
+- Hero : titre agrandi (8,2 vw, colonne 8/5, plus de `max-width: 9ch` qui coupait « Sauvenièr/e »), hero recentré (REFLEX 44a résolu). sloplint rendu stage hero : 0 FAIL, 0 WARN, 0 REFLEX. Base.astro porte `overflow-x: clip` (FAIL 34 résolu), waiver 62 retiré (non levable).
+- Comp : capture c1 1280x800 côte à côte (`.shots/lg-legacy2/comp-vs-build.png`). Masse : titre ~85 % de la comp, placé plus haut (la comp le posait bas, sans nav). Intervalle : le build est plus dense (nav, lead, boutons, index de quatre lignes). Entrée : l'œil atterrit sur le titre dans les deux. Plus grand écart : l'index à quatre lignes avec descriptions, plus lourd que les trois lignes de la comp ; gardé, car la comp sous-estimait la longueur du texte (prix du client).
+- Build OK (`dist/les-grignoux/legacy/`, 5 pages : noindex, 1 `kyw-signature`, mention KYW, 0 tiret long) ; `pnpm index` relancé.
 
-## Reste (phases 2 et 3)
-- Nav : popover mobile, état courant ; un reveal au plus ; jour courant dans le tableau d'horaires ; états hover/focus (zones tactiles 44 px des `a.link`).
-- Capture c1 séparée et les trois questions de reproduction de `comp.md`.
-- `sloplint` (rendu) sur le build, `RAPPORT.md`, point 9 de la checklist, relecture de `design-md.md` pour le format exact du bloc Picks, OG image absente (pas d'`og.jpg`), QA mobile 375 et contraste du texte sur bande brune.
-- Aucune QA navigateur faite : mise en page non vue au rendu (grilles écrites à l'aveugle, à vérifier : hero 7/5, puits d'index, tableau sur 375).
+## Reste (phase 3 et captures)
+- Shoot complet par l'agent captures ; sloplint stage final et audit ; RAPPORT.md ; OG image absente ; contraste du texte sur bande brune à mesurer ; focus clavier à vérifier par capture.
+- Ligne `$LOG` (.hallmark/log.json) : nav « masthead + popover sous 60rem », à compléter en phase 3.
+- Hero-review : pas d'outil Agent en session d'agent, donc auto-notation (`self`), `review-hero.md` non ouvert ; deux findings propres (titre coupé, hero bas) résolus.
 
-## Décisions et hypothèses
-- Entité : l'ASBL est un cinéma ; site basé sur la Brasserie Sauvenière (Liège), selon le dossier. Ville Liège, pas Namur.
-- Aucune réservation (le site n'en a pas) : CTA primaire « Voir la carte », secondaire « Horaires et adresse », lien « Itinéraire » vers une recherche Google Maps par adresse (pas de GPS connu).
-- Horaires du site « 1er avril au 31 décembre » : repris en légende, à confirmer pour janvier à mars.
-- Photos : salle Sauvenière du client (hero de bande) ; tireuses (Tournai, CC BY 4.0) et gâteau aux pommes (CC0) libres, `data-placeholder`, créditées ; salle Caféo (client, autre établissement, illustratif). Aucune photo de plat du client.
-- Fictif : aucun texte inventé ; pas d'avis (aucun affiché par le site), pas d'histoire ni d'équipe. Pas de `.fill` nécessaire.
-- Palette de marque du client (cercles de couleur du portail) non reprise : Solstice porté par la matière (papier, encre brune), un seul vermillon.
-- Tableau d'horaires en français « 11 h 00 à 23 h 00 », « à minuit » pour 00h.
+## Pièges
+- Dev server : lancer par `nohup pnpm exec astro dev` crée un enfant node, tuer le PID du pnpm ET de l'enfant. Le serveur de cette passe est arrêté.
+- Format du waiver : `/* Hallmark · waive <gate> · raison · conséquence */` (trois champs), sinon « malformed ».
+- sloplint F4 compte tout `background: var(--color-…)` sur un sélecteur `btn` : un pseudo-élément de soulignement doit utiliser `border-top`.
+- Le bandeau sombre en bas des captures dev est la barre de l'outil de dev Astro, pas le site.
