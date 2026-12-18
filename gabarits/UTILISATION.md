@@ -14,3 +14,4 @@ Un gabarit par ligne, les restaurants qui l ont reçu en variante portfolio (pou
 | affiche | makimono |
 | nocturne | pepite |
 | maree | huile-sur-le-feu, bord-o-wepion |
+| velours | le-darville |
