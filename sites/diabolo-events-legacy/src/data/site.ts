@@ -15,7 +15,7 @@ export interface Photo { src: string; alt: string; largeur: number; hauteur: num
 export interface Reseau { nom: string; url: string }
 export interface Couche { numero: string; nom: string; detail: string }
 export interface Etape { titre: string; texte: string }
-export interface Critere { numero: string; titre: string; texte: string }
+export interface Critere { titre: string; texte: string }
 export interface Fournisseur { nom: string; lieu: string; produit: string }
 
 export interface Restaurant {
@@ -85,9 +85,9 @@ export const site: Restaurant = {
     titre: 'Formez votre écurie. La raclette, c’est juste le carburant.',
     intro: 'Chez nous, chaque table devient une écurie. Les commissaires de piste passent à chaque table, un classement se construit pendant la soirée et, à la fin, une écurie monte sur la première marche du podium.',
     criteres: [
-      { numero: '01', titre: 'La façon de racler', texte: 'Le geste, la régularité, la tranche bien nappée.' },
-      { numero: '02', titre: 'La bonne humeur', texte: 'L’ambiance de la tablée compte autant que l’assiette.' },
-      { numero: '03', titre: 'Le nom d’écurie', texte: 'Le plus drôle, le plus soigné, le plus inattendu.' },
+      { titre: 'La façon de racler', texte: 'Le geste, la régularité, la tranche bien nappée.' },
+      { titre: 'La bonne humeur', texte: 'L’ambiance de la tablée compte autant que l’assiette.' },
+      { titre: 'Le nom d’écurie', texte: 'Le plus drôle, le plus soigné, le plus inattendu.' },
     ],
     podium: 'Chaque soir, une écurie monte sur la première marche.',
   },
@@ -284,7 +284,7 @@ export const site: Restaurant = {
   galerie: ['/photos/table-trinquer.webp', '/photos/raclette-table-vertical.webp', '/photos/raclette-table-charcuteries.webp'],
   valeurs: ['Raclette à volonté', 'Fromages de Maître Corbeau, à Bouge', 'Glace de Fleur de Lait, à Wépion', 'Chocolat Callebaut', 'Une carte enfants'],
   adieu: 'Raclez !',
-  colophon: 'Caractère Archivo (Google Fonts, licence OFL). Photos et logo : La Piste Mettet. Maquette réalisée pour Diabolo Events ; enseigne publique : La Piste Mettet. Pile de la raclette dessinée par KYW.',
+  colophon: 'Caractère Barlow (Google Fonts, licence OFL). Photos et logo : La Piste Mettet. Maquette réalisée pour Diabolo Events ; enseigne publique : La Piste Mettet. Pile de la raclette dessinée par KYW.',
 };
 
 /** Photo par chemin (erreur explicite si le chemin n'existe pas). */

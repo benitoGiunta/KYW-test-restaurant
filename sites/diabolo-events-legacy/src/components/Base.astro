@@ -1,4 +1,5 @@
 ---
+import { site, telHref } from '../data/site';
 import KywFooter from '@kyw/footer';
 import '../styles/page.css';
 import Nav from './Nav.astro';
@@ -6,6 +7,20 @@ import Pied from './Pied.astro';
 interface Props { titre: string; description: string; page?: 'accueil' | 'entreprises' | '404'; }
 const { titre, description, page = 'accueil' } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const abs = (u: string) => new URL(u, 'https://kyw-test-restaurant.vercel.app').href;
+const jours = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const ldJson = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: site.nom, description: site.description, servesCuisine: site.typeCuisine,
+  telephone: site.telephone, email: site.email.valeur,
+  address: { '@type': 'PostalAddress', streetAddress: `${site.adresse.rue} ${site.adresse.numero}`, postalCode: site.adresse.cp, addressLocality: site.adresse.commune, addressCountry: site.adresse.pays },
+  openingHoursSpecification: [4, 5, 6, 0].map((d) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: jours[d], opens: '18:00', validFrom: site.saison.debut, validThrough: site.saison.fin })),
+}).replace(/</g, '\\u003c');
+const f = (fam: string, w: number, file: string) => `@font-face{font-family:"${fam}";font-style:normal;font-weight:${w};font-display:swap;src:url(${base}fonts/${file}.woff2) format("woff2")}`;
+const fontCss = [
+  f('Barlow', 400, 'barlow-400'), f('Barlow', 500, 'barlow-500'), f('Barlow Condensed', 800, 'barlow-condensed-800'),
+  '@font-face{font-family:"Barlow Condensed fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Arimo Bold");font-weight:800;size-adjust:68.3%;ascent-override:146.4%;descent-override:29.3%;line-gap-override:0%}',
+  '@font-face{font-family:"Barlow fallback";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Arimo");size-adjust:96.4%;ascent-override:103.7%;descent-override:20.7%;line-gap-override:0%}',
+].join('');
 ---
 <!doctype html>
 <html lang="fr">
@@ -24,11 +39,12 @@ const base = import.meta.env.BASE_URL;
     <meta name="twitter:card" content="summary" />
     <meta name="theme-color" content="#1f4fd8" />
     <link rel="icon" type="image/png" href={`${base}photos/logo.png`} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="preload" href={`${base}fonts/barlow-condensed-800.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/barlow-400.woff2`} as="font" type="font/woff2" crossorigin />
     <script is:inline>document.documentElement.classList.add('js')</script>
     <style is:global>html, body { overflow-x: clip; }</style>
+    <style is:inline set:html={fontCss} />
+    <script type="application/ld+json" set:html={ldJson} />
   </head>
   <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
