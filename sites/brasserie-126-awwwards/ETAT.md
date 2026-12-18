@@ -1,4 +1,4 @@
-# ETAT : Brasserie 126, variante awwwards, fin de la phase 2 sur 3 (18/12/2026)
+# ETAT : Brasserie 126, variante awwwards, fin de la phase 3 sur 3 (QA faite) (18/12/2026)
 
 ## Fait
 - Brief, 3 concepts notés, Concept Card, système (palette, typo, grille, mouvement planifié, plan de composition, test de généricité) et checklist 1 à 18 prouvée : `DESIGN.md`.
@@ -26,3 +26,7 @@
 - Pas de coordonnées GPS : JSON-LD sans `geo` ; le plan est un lien Google Maps du client.
 - Le pied de page de la marque est une `<section>` (le seul `<footer>` est celui de KywFooter).
 - Pièges : `scripts/q.sh` obligatoire ; ne pas committer `dist/brasserie-126/legacy` ni `sites/brasserie-126-legacy` (autre agent).
+
+## Phase 3 (18/12/2026)
+- QA ciblée faite, 3 corrections, build final OK, audit 0 FAIL. Détail : `RAPPORT.md`.
+- Reste : critique jury indépendant (non lancé), retrait d'un accessoire, publication par le superviseur.

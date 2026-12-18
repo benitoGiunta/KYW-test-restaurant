@@ -139,3 +139,14 @@ Carte : patron **index** par catégories (filet, nom, description, prix à droit
 45. [ ] Contraste AA à prouver en phase 3 (`report.json`).
 46. [x] Texte réel partout, aucun canvas.
 47. [x] Cibles : « Réserver » d'en-tête 44 px au téléphone (`min-height: 2.75rem`), « Menu » et « Fermer » 44 px, CTA 48 px ; preuve `report.json` en phase 3.
+
+## Sur-utilisation de la skill (phase 3)
+42. [x] `lang="fr"`, un h1, landmarks : axe 0 violation sur accueil, histoire, réservation, 404 (`.shots/*/report.json`).
+43. [x] Titre, description, canonical, OG, favicon SVG, sitemap-index.xml (`dist/.../sitemap-index.xml`), JSON-LD Restaurant.
+45. [x] Contraste AA : axe 0 violation de contraste ; `contrastNeedsReview` (12/4/8/6) lus sur captures, texte clair sur fond sombre.
+48. [x] Photo unique 560 px max, aucune image > 500 Ko (`find -size +500k` vide).
+49. [x] LCP mobile 2136 ms accueil, 1040 histoire et réservation, 2388 404 (texte). 50. [x] CLS ≤ 0,007.
+51. [x] JS 61 Ko gz, page ~200 Ko, aucune ttf/otf (`audit.txt`). 52. [x] `settledMs` 2,2 à 2,4 s, `scrollFps` 60.
+53. [x] 0 tiret cadratin (grep). 54. [x] audit : plus de phrase répétée (CTA réservation devenu « Téléphoner au »).
+56. [x] Placeholders listés dans RAPPORT.md. 58. [x] Meta robots partout (grep vide). 59. [x] KywFooter partout. 60. [x] 0 requête échouée.
+61 à 63. [ ] Critique neuf non lancé (pas d'outil Agent) : voir RAPPORT.md. Immobilité au repos hors accueil : voulue (le reflet du couloir n'existe qu'à l'accueil).
