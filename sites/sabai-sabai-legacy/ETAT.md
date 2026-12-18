@@ -9,3 +9,4 @@
 
 # Phase 3 (18/12/2026) : QA
 Build final OK, `pnpm index` OK, noindex et kyw-footer sur les 3 routes. RAPPORT.md écrit. Non corrigés : contraste du pied KYW sur 404 (paquet), CLS mobile 0,113 (swap polices Google). Sweep sloplint, finish review et checklist 72 cases non refaits dans cette passe QA.
+- 2026-12-18 · publication : variante legacy construite (build:site OK, noindex et kyw-footer vérifiés en local, index régénéré). Mise en ligne non faite : publication.md pousse seulement sur la branche de travail ; la publication Vercel passe par scripts/publier.sh (session de correction).

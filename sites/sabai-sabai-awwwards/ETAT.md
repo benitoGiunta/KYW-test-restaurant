@@ -1,11 +1,9 @@
-# ETAT : sabai-sabai-awwwards, phase 3 sur 3 (QA) terminée
-
+# ETAT : sabai-sabai-awwwards, revue passe 2 terminée (REVUE-2.md écrit)
 ## Fait
-- Audit final 0 FAIL (1 WARN sitemap, faux positif) ; shoots ciblés accueil, histoire, réservation, 404 : 0 erreur, 0 violation axe, 0 débordement, FPS 60.
-- Corrections : h1/h2 dupliqués, aria-label de la marque, og.png recomposée. Build final passe. RAPPORT.md écrit.
-
-## Reste
-- Jury indépendant (outil Agent absent) ; relecture à l'œil des contrastNeedsReview ; shoot complet de la carte.
-
+- Corrections de REVISION-1 vérifiées : F1-1, F2-1 à F2-4 OK ; F2-5 partiel (reste F3-a).
+- Axe, console, débordement, liens : 0 problème sur 5 pages x 2 largeurs.
+## Reste (à corriger, texte seulement)
+- F2-1 histoire : phrase répétée (chapeau et paragraphe) ; F3-a insécables ; F3-1 oeuf/bœuf ; F3-2 « Panang , » ; F3-3 « Rue » ; F3-4 Tom Yam (L).
 ## Pièges
-- QA-build.md précédait les corrections de src. og.mjs : attendre 6000 ms pour un hero posé.
+- La « 404 » du QA est la 404 racine de serve.mjs : ouvrir /404.html.
+- 2026-12-18 · publication : variante awwwards construite (build:site OK, noindex et kyw-footer vérifiés en local, index régénéré). Mise en ligne non faite : publication.md pousse seulement sur la branche de travail ; la publication Vercel passe par scripts/publier.sh (session de correction).

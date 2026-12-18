@@ -27,3 +27,4 @@ Inchangés (voir phase 1) : aucune photo de salle, pas d'avis, téléphone = num
 
 ## Phase 3 (QA)
 - Tiret « pomme–mangue » corrigé, rebuild OK, vérifié. Reste = faux positifs documentés dans RAPPORT.md. RAPPORT.md écrit. Site terminé ; `pnpm index` lancé.
+- 2026-12-18 · publication : variante portfolio construite (build:site OK, noindex et kyw-footer vérifiés en local, index régénéré). Mise en ligne non faite : publication.md pousse seulement sur la branche de travail ; la publication Vercel passe par scripts/publier.sh (session de correction).
