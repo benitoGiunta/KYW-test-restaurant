@@ -31,7 +31,7 @@ import { resto } from '../data/site';
   <section class="sec" aria-labelledby="t-form">
     <div class="container form-wrap">
       <h2 id="t-form">Nous écrire</h2>
-      <form class="form" method="post" action="#" data-endpoint="" novalidate aria-describedby="f-statut">
+      <form class="form" method="post" action="#" data-endpoint="" data-mailto={resto.email} novalidate aria-describedby="f-statut">
         <label for="f-nom">Nom</label>
         <input id="f-nom" name="nom" type="text" autocomplete="name" placeholder="Prénom Nom" required aria-describedby="f-nom-h" />
         <p class="form__help" id="f-nom-h"></p>
@@ -67,7 +67,13 @@ import { resto } from '../data/site';
       e.preventDefault();
       const bad = fields.filter((f) => !check(f));
       if (bad.length) { if (status) status.textContent = ''; bad[0].focus(); return; }
-      if (!form.dataset.endpoint) { if (status) status.textContent = 'Rien n’a été envoyé : ce formulaire n’est pas encore relié.'; return; }
+      if (!form.dataset.endpoint) {
+        const v = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value;
+        const body = `${v('message')}\n\n${v('nom')}\n${v('email')}`;
+        if (status) status.textContent = 'Votre messagerie s’ouvre avec le message prérempli : envoyez-le depuis celle-ci.';
+        location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent('Message depuis le site')}&body=${encodeURIComponent(body)}`;
+        return;
+      }
       fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form) })
         .then((r) => { if (status) status.textContent = r.ok ? 'Message envoyé.' : 'L’envoi n’a pas abouti. Réessayez dans une minute.'; })
         .catch(() => { if (status) status.textContent = 'L’envoi n’a pas abouti. Réessayez dans une minute.'; });

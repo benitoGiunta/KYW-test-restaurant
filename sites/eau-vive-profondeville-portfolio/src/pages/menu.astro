@@ -1,53 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
 import HeroPage from '../components/HeroPage.astro';
-import { site, photoDe } from '../data/site';
-import { u, asset } from '../lib/url';
-const photos = ['/photos/plat-viande.webp', '/photos/dessert-fleurs.webp', '/photos/dessert-chocolat.webp'].map(photoDe);
+import { site } from '../data/site';
+import { u } from '../lib/url';
 ---
-<Base title="La carte" description="La carte de L'Eau Vive à Arbre (Profondeville), deux étoiles Michelin : entrées, plats, fromages et desserts de la saison.">
-  <HeroPage titre="La carte" chiffre={site.chiffres.etoiles} sur="Automne-hiver, indicative">
-    <p>Une carte qui évolue selon l'inspiration du chef : produits de saison, cuisson au feu de bois, sauces et associations nettes.</p>
+<Base title="Les menus" description={`Les trois menus de L'Eau Vive à Arbre : lunch ${site.menus[0].prix}, menu quatre services ${site.menus[1].prix}, menu six services ${site.menus[2].prix}.`}>
+  <HeroPage titre="Les menus" sur="Trois prix, une cuisine">
+    <p>Le lunch en trois services, puis les menus en quatre et six services, avec ou sans sélection de vins.</p>
   </HeroPage>
 
-  <section class="section" aria-labelledby="carte-titre">
-    <div class="wrap menu__grille">
-      <h2 class="sr-only" id="carte-titre">Entrées, plats, fromages et desserts</h2>
-      <div class="menu__colonne">
-        {site.carte.map((cat) => (
-          <div class="menu__categorie">
-            <h3 class="petite-cap menu__cat-titre" data-reveal="fade">{cat.categorie}</h3>
-            <ul class="menu__liste">
-              {cat.plats.map((p) => (
-                <li class="menu__ligne menu__ligne--carte" data-reveal="up">
-                  <span class="menu__nom">{p.nom}</span>
-                  {p.prix && <strong class="menu__prix">{p.prix}</strong>}
-                  {p.description && <span class="menu__desc">{p.description}{p.descriptionPlaceholder && <span class="illu">à confirmer</span>}</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
+  <section class="section" aria-label="Les menus">
+    <div class="wrap">
+      <ol class="formules">
+        {site.menus.map((m, i) => (
+          <li class="formule" data-reveal="up" data-delay={String(i * 0.08)}>
+            <p class="formule__prix" aria-hidden="true">{m.prix.replace(/\s*€/, '')}<span class="formule__euro">€</span></p>
+            <div class="formule__texte">
+              <h2 class="formule__nom">{m.nom}<span class="sr-only">, {m.prix}</span></h2>
+              <p class="petite-cap">{m.services} services, {m.quand}</p>
+              <p>{m.description}</p>
+            </div>
+          </li>
         ))}
+      </ol>
+      <div class="formules__pied" data-reveal="fade">
+        <p><strong>Bons cadeaux.</strong> {site.bonCadeau.texte}</p>
+        <div class="actions">
+          <a class="btn" href={u('/menu/')}>La carte</a>
+          <a class="btn" href={site.bonCadeau.url} rel="noopener">Offrir un bon</a>
+          <a class="btn btn--primary" href={u('/reservation/')}>Réserver</a>
+        </div>
       </div>
-      <aside class="menu__cote" data-reveal="fade">
-        <p class="petite-cap">Les menus</p>
-        <ul class="menu__options">
-          {site.menus.map((m) => <li><span>{/services/.test(m.nom) ? m.nom : `${m.nom}, ${m.services} services`}</span><strong>{m.prix}</strong></li>)}
-        </ul>
-        <p class="muted">Carte et menus indicatifs, ils évoluent selon le chef.</p>
-        <p><a class="btn" href={u('/carte/')}>Voir les menus</a></p>
-        <p><a class="btn btn--primary" href={u('/reservation/')}>Réserver</a></p>
-      </aside>
-    </div>
-  </section>
-
-  <section class="section section--photos" aria-label="Assiettes">
-    <div class="wrap triptyque">
-      {photos.map((p, i) => (
-        <figure class:list={['triptyque__item', `triptyque__item--${i}`]} data-reveal="clip" data-delay={String(i * 0.1)}>
-          <img src={asset(p.src)} alt={p.alt} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" />
-        </figure>
-      ))}
     </div>
   </section>
 </Base>
