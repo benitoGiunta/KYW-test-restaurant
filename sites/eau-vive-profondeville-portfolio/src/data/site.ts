@@ -119,8 +119,8 @@ export const site: Restaurant = {
   ],
   menus: [
     { nom: 'Lunch', prix: '100 €', services: 3, quand: 'le midi en semaine', description: 'Trois services, uniquement le midi en semaine.', placeholder: false },
-    { nom: 'Menu quatre services', prix: '150 €', services: 4, quand: 'midi et soir', description: 'Sélection de vins : 65 €.', placeholder: false },
-    { nom: 'Menu six services', prix: '200 €', services: 6, quand: 'midi et soir', description: 'Sélection de vins : 85 €, ou sélection Prestige : 120 €.', placeholder: false },
+    { nom: 'Menu quatre services', prix: '150 €', services: 4, description: 'Sélection de vins : 65 €.', placeholder: false },
+    { nom: 'Menu six services', prix: '200 €', services: 6, description: 'Sélection de vins : 85 €, ou sélection Prestige : 120 €.', placeholder: false },
   ],
   bonCadeau: { montants: '', texte: 'Les bons cadeaux se commandent en ligne sur eau-vive.bonkdo.com.', placeholder: false, url: 'https://eau-vive.bonkdo.com' },
   histoire: [
