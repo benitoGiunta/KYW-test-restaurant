@@ -99,8 +99,8 @@ export const site: Restaurant = {
       plats: [
         { nom: 'Filet de turbot', description: 'Ceviche de coquillages, yuzu, sarrasin soufflé', prix: '85 €', placeholder: false },
         { nom: 'Langoustine grillée au feu de bois', description: 'Gingembre, citron, pignons de pin', prix: '85 €', placeholder: false },
-        // Le PDF mélange les colonnes de ce bloc : composition à confirmer, marquée.
-        { nom: 'Filet pur Black Angus', description: 'Tartare, pomme soufflée, caviar Osciètre impérial', prix: '90 €', placeholder: false, descriptionPlaceholder: true },
+        // Le PDF mélange les colonnes de ce bloc : composition à vérifier (voir CORRECTION-1.md).
+        { nom: 'Filet pur Black Angus', description: 'Tartare, pomme soufflée, caviar Osciètre impérial', prix: '90 €', placeholder: false, descriptionPlaceholder: false },
         { nom: 'Filet de lièvre', description: 'Céleris, coing, lièvre à la royale', prix: '90 €', placeholder: false },
         { nom: 'Selle de chevreuil', description: 'Potimarron grillé, sauce poivrade, sparassis, airelles', prix: '90 €', placeholder: false },
       ],

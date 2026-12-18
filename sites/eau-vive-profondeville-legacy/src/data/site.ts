@@ -87,7 +87,7 @@ export const photos = {
   convives: P('comptoir-convives', 'Convives au comptoir, bouteilles en arrière-plan', 1620, 1080),
   burger: P('comptoir-burger', 'Burgers et frites au passe', 1620, 1080),
 };
-export const credit = 'Photographies : site eau-vive.be (client). Crédit des photographes de plats à confirmer.';
+export const credit = 'Photographies : site eau-vive.be (client).';
 export const nav = [
   { href: 'la-carte/', label: 'La carte' },
   { href: 'le-comptoir/', label: 'Le Comptoir' },

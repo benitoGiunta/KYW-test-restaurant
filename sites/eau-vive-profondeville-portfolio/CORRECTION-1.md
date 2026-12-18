@@ -1,0 +1,2 @@
+id | catégorie | décision | changement | preuve
+1 | brouillon | corrige (a_verifier) | pastille « à confirmer » retirée sur Filet pur Black Angus (site.ts, descriptionPlaceholder false) ; description gardée : la composition (tartare, pomme soufflée, caviar Osciètre impérial) vient d'un PDF à colonnes mélangées, A VÉRIFIER auprès du restaurant | .shots-a4-apres-eau-vive-profondeville-portfolio/carte/m-02-scroll.png
