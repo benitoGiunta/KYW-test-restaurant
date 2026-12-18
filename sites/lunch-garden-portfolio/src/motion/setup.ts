@@ -37,8 +37,11 @@ function marquee() {
   const horaires = JSON.parse(root.dataset.horaires || '[]') as { j: string; c: { ouverture: string; fermeture: string }[] }[];
   const parJour = (j: string) => horaires.find((h) => h.j === j);
   const peindre = () => {
-    const d = new Date();
-    const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    // Heure et jour de Namur (Europe/Brussels), pas ceux du visiteur.
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+    const hhmm = `${p.hour}:${p.minute}`;
+    const idx = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday);
+    const d = { getDay: () => idx };
     const auj = parJour(jours[d.getDay()]);
     let texte = 'Horaires du jour';
     let etat = '';
@@ -49,7 +52,7 @@ function marquee() {
     else {
       for (let k = 1; k <= 7; k++) {
         const h = parJour(jours[(d.getDay() + k) % 7]);
-        if (h && h.c.length) { texte = `Fermé aujourd'hui, prochain service ${h.j} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
+        if (h && h.c.length) { texte = `Fermé en ce moment, prochain service ${h.j} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
       }
     }
     root.querySelectorAll<HTMLElement>('[data-marquee-etat]').forEach((e) => { e.textContent = texte; e.className = `marquee__etat ${etat}`; });

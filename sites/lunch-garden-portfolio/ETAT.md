@@ -1,4 +1,4 @@
-# ETAT lunch-garden-portfolio (phase 1 sur 3, 18/12/2026)
+# ETAT lunch-garden-portfolio (phase 2 sur 3 faite, 18/12/2026)
 
 ## Fait
 - Gabarit **guinguette** copié (sans node_modules/dist), package renommé, DESIGN.md écrit (matrice, décisions, adéquation ~82 %).
@@ -8,12 +8,23 @@
 - Tokens : `--c-canard` passe au vert `#0a4a3d`.
 - Build OK (`scripts/q.sh build pnpm build:site sites/lunch-garden-portfolio`), 7 pages, noindex, mention Maquette KYW (composant kyw-footer), un seul `<footer>` (pied du gabarit passé en `<section>`).
 
-## Reste (phases 2 et 3)
-- Aucun contrôle navigateur fait : contraste du corail sur le vert (note de base.css ligne 183, calibrée sur l'ancien canard), débordements mobile 320/360/390, hero à 4 tailles, pastilles `illu` / `vege`, badge « attrapez-moi ».
-- Vérifier la page kids (photo verticale `enfant-pannenkoek` recadrée en carré par `attention`) et le texte « Sur place » de venir.
-- Animations / signature : le moteur du gabarit est inchangé ; relire `setup.ts` (rideau, loader) avec le nouveau contenu ; tester le marquee d'état (`page.clock`, Europe/Brussels).
-- RAPPORT.md, sloplint, audit, publication : phases suivantes. `pnpm index` non lancé (à faire en fin de construction).
-- `gabarits/UTILISATION.md` à compléter par la session mère (guinguette : lunch-garden), gabarits/ protégé.
+## Phase 2 (motion, signature, mobile, reduced motion) : faite
+- Moteur de motion du gabarit conservé (loader, rideau, objets qui rebondissent, table draggable, avis) : relu, aucun changement de logique, 0 erreur console sur les 6 pages.
+- Signature « grande tablée » : 12 tirages repositionnés en deux rangées (y 1-5 % et 63-68 %), titre « La grande tablée » libre à 1280, 1440 et 1920 (0 tirage sur le titre, mesuré) ; objets verre / citron / fourchette déplacés sur les bords de la bande du titre. Drag souris vérifié (dx 177, dy 71 après inertie).
+- Mobile : `.table .table__rail` (le rail ne s'affiche plus en desktop) ; viewport élargi à 394-401 px sur les sous-pages (grille de tirages inclinés) corrigé : innerWidth = 390 et 320 sur les 6 pages ; plus de débordement.
+- Lien d'évitement entièrement hors écran (dépassait de 14 px sous l'en-tête fixe).
+- Marquee d'état : heure et jour de Namur (Intl Europe/Brussels), testé avec `page.clock` + fuseau New York : 07 h UTC fermé, 11 h UTC ouvert, 20 h 45 UTC fermé (21 h 45 à Namur). Libellé « Fermé en ce moment, prochain service … ». `min-width: 100vw` sur le groupe (pas de trou à 1920).
+- Reduced motion (1440) : `html.motion` absent, aucun texte caché ni opacité nulle sur les 6 pages.
+- Clic réel sur les 7 liens de l'en-tête à 1440 : 5 changent d'URL, les 2 autres sont Accueil sur l'accueil (attendu). Tab : lien d'évitement puis marque, nav, CTA, tous avec contour visible.
+- Bas de page 1440 (capture fenêtre) : mention « Maquette KYW, certaines données sont illustratives » et logo KYW visibles.
+- Build OK (`scripts/q.sh lg-p2-build pnpm build:site sites/lunch-garden-portfolio`), dist/lunch-garden/portfolio/ à jour.
+
+## Reste (phase 3 et suite)
+- Contraste corail sur vert (section corail, badge) non mesuré (axe) : à passer à l'audit.
+- Pas de shoot complet ni de planche : agent « captures » ; vérifier kids (photo verticale `enfant-pannenkoek` recadrée) et le texte « Sur place » de venir.
+- Faux positifs de mon contrôle de largeur à ignorer : liens de la nav mobile (barre qui défile dans son cadre) et `.carte` avant révélation (scale 1.15).
+- RAPPORT.md, sloplint, audit, `pnpm index`, publication : phase 3 / session mère. `gabarits/UTILISATION.md` à compléter par la session mère.
+- Leçon structurelle : `data/usage/test-4/lecons-proposees/lunch-garden.md` (mode figé, agents/ non modifié).
 
 ## Décisions et hypothèses
 - Établissement : restaurant de Jambes (hypothèse du dossier), pas le siège de Zaventem.
