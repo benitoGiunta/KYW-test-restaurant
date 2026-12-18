@@ -1,0 +1,17 @@
+---
+// Figure photo : image réelle si fournie, sinon slot à remplir (placeholder marqué).
+interface Props { photo: any; slot: string; class?: string; eager?: boolean; legende?: string; ratio?: string; pos?: string }
+const { photo, slot, eager = false, legende, ratio, pos = '50% 50%' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const cls = Astro.props.class ?? '';
+---
+<figure class={`photo ${cls}`}>
+  <div class="photo__frame" data-slot={slot} data-alt={photo.alt} data-placeholder={photo.src ? undefined : 'true'} style={ratio ? `aspect-ratio:${ratio}` : undefined}>
+    {photo.src
+      ? <img src={`${base}${photo.src}`} width={photo.width} height={photo.height} alt={photo.alt}
+          srcset={undefined} sizes="(min-width: 1440px) 1312px, 100vw" loading={eager ? 'eager' : 'lazy'}
+          fetchpriority={eager ? 'high' : undefined} decoding={eager ? 'sync' : 'async'} style={`object-position:${pos}`} data-credits={photo.credit} />
+      : <span class="photo__fill fill" data-keep>Photo à fournir</span>}
+  </div>
+  {legende && <figcaption>{legende}</figcaption>}
+</figure>
