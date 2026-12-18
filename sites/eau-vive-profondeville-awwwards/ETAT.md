@@ -1,18 +1,23 @@
-# ETAT : L'Eau Vive, variante awwwards, construction-1 (phase 1 sur 3)
+# ETAT : L'Eau Vive, variante awwwards, construction-2 (phase 2 sur 3)
 
-## Fait
-- DESIGN.md : brief, 3 concepts notés, choix « La ride », Concept Card, système, plan de composition, checklist (points 1 à 18).
-- Scaffold Astro 5, engine copié de la variante atelier-de-bossime (identique au socle, sans GL), tokens.css et site.css propres, polices Zodiak et Switzer.
-- Contenu src/data/site.ts (aucun placeholder, tout vient du dossier), photos src/lib/photos.ts (29 photos, alt par `sujet`).
-- Pages : /, /carte/, /histoire/, /reservation/, 404 ; en-tête, pied composé + KywFooter ; JSON-LD Restaurant ; favicon SVG/PNG, apple-touch, OG composée.
-- Build passe (`scripts/q.sh build pnpm build:site sites/eau-vive-profondeville-awwwards`), 5 pages. Vérifications rapides : aucune requête échouée, pas de scroll horizontal (1440 et 390), hero mesuré à 4 viewports.
+## Fait (phase 1)
+- DESIGN.md (concepts, Concept Card « La ride », système, plan), scaffold Astro 5, engine, tokens, pages /, /carte/, /histoire/, /reservation/, 404, pied composé + KywFooter, JSON-LD, favicon, OG.
 
-## Reste (phases 2 et 3)
-- Motion : transition « goutte » (clip-path circle depuis le clic), rides émises au clic, état de repos (anneau toutes les 6 s), hovers par rôles, révélations (data-reveal / data-split), aperçu rond au survol des plats de la carte, mur de ronds animé. `src/motion/setup.ts` est un stub.
-- QA navigateur complète (shoot/audit/axe, LCP), contrôle du hero à 1280x720 (CTA à 727 px, 7 px sous la flottaison avant correctif `29svh`, à revérifier), « Details » point 9, RAPPORT.md, `pnpm index`, publication.
-- Possibles retouches : vide sous le hero sur très grand écran, 404 sans loader.
+## Fait (phase 2)
+- Module pilote `src/motion/ride.ts` (agitation de la surface ; rides de contact dans le calque `#rides` persistant ; repos des sources `[data-ride]` toutes les 6 s ; anneaux `.rings__g` penchés vers le pointeur) appelé une fois par `src/motion/setup.ts`.
+- Transition « goutte » (rideau rouge en `clip-path: circle()` depuis le point de contact, trois anneaux nappe), intro des h1 (`data-split="lines" data-intro`) et pose de l'assiette du hero avec trois rides.
+- Reveals déclaratifs (titres de section, corps sans lien, index des menus, mur de ronds, photos de lieu et d'équipe), parallaxe légère (`.lieu__petite`, `.plein__img` de l'accueil).
+- Hovers par rôle (rond qui affleure dans les CTA, trait pour nav, menu et liens, ride du rond collant à la carte), tous sous `(hover: hover)` + `:focus-visible` + `:active` ; `::selection` accent ; lien du pied KYW souligné au survol.
+- Menu mobile plein écran sous 40 rem (`src/motion/menu.ts`), ouvert en ride depuis le bouton : la nav de trois liens débordait à 320 et 360 px.
+- Build passe. Vérifications maison (scratchpad, serveur 4417) : 0 erreur console, 0 requête en échec ; repos 0,24 % de pixels en 1,2 s ; 0 texte caché après défilement (accueil, carte) ; `scrollWidth` = fenêtre à 320, 360, 390 sur 4 pages ; menu : `aria-expanded`, piège, Échap, retour du focus, navigation ; réduit : 0 caché, 0 ride, 0 % de pixels changés. Captures ciblées : `.shots/phase2/planche.png`, `planche-mobile.png`.
+
+## Reste (phase 3)
+- Shoot et audit complets (agent captures), `report.json` : `hover.noHoverChange`, `idleMotion`, `settledMs`, `reduced.*`, `smallTargets`, contraste de chaque état (points 35, 36, 39, 45, 47 du DESIGN.md).
+- RAPPORT.md, `pnpm index` (non lancé ici : `dist/index.html` partagé avec les sessions sœurs), publication par la session de correction.
+- À surveiller : LCP de l'accueil (h1 caché jusqu'au démarrage du script par `data-split`, sans loader) ; titre de la 404 et liens du menu.
 
 ## Décisions et pièges
-- Pas de loader, pas de GL (justifié dans le DESIGN.md). Header en absolu (non sticky), menu mobile remplacé par une nav de trois liens.
-- Contenus douteux non corrigés : carte du PDF (bloc Black Angus aux colonnes mélangées, lecture à confirmer), année de reprise (1992 ou 1994) non citée, parking inconnu, Gault&Millau non repris, avis non repris.
-- Les chemins `/eau-vive-profondeville/awwwards/fonts/...` sont écrits en dur dans tokens.css.
+- Pas de loader, pas de GL, pas de curseur suiveur (curseur natif). Header en absolu.
+- GSAP `fromTo` avec `attr: { cx, cy }` seulement dans « from » écrit `cx=""` (erreur console SVG) : poser `cx`/`cy` par `setAttribute` et ne tweener que `r`.
+- Contenus douteux non corrigés (carte du PDF, année de reprise, parking, Gault&Millau, avis) : voir phase 1.
+- Polices : chemins `/eau-vive-profondeville/awwwards/fonts/...` en dur dans tokens.css.

@@ -52,3 +52,41 @@
 16. [x] Une famille de section au plus une fois par page (voir plan).
 17. [x] Hero en 3 s : nom, cuisine, deux étoiles, réserver/appeler (mesuré à 1440x900 : CTA à y 781 à 833).
 18. [x] Mobile 390 recomposé : titre 24 vw, lignes `auto`, mur en `overflow-x` + `scroll-snap`.
+
+## Mouvement réalisé (phase 2)
+- **Module pilote** `src/motion/ride.ts` : une variable, l'agitation de la surface (0 au repos, 1 au contact, relevée par la vitesse de défilement, retombe d'environ 65 % par seconde), distribuée aux rides de contact (calque `#rides`), à l'émission de repos des sources `[data-ride]` et aux anneaux dessinés (`.rings__g` gonflés par l'agitation, penchés vers le pointeur). Une horloge : `gsap.ticker` ; sources et anneaux suivis par `IntersectionObserver` (pause hors écran) ; rien en mouvement réduit.
+- **Signature** : la ride. Tout contact (clic, toucher) émet trois anneaux rouges du point touché ; la transition de page « goutte » ouvre le rideau rouge en `clip-path: circle()` depuis ce point (0,8 s, `ease.inOut`), trois anneaux couleur nappe suivent son bord, puis l'eau se referme au centre (0,85 s). Clavier : la goutte part du centre du lien activé.
+- **Intro** : `data-split="lines" data-intro` sur chaque h1 ; à l'accueil l'assiette se pose (`scale` 0,9 vers 1, 1,4 s, `ease.out`) et trois rides en partent à 0,25 s. Photo et accroche du hero peintes au premier rendu (LCP).
+- **Repos** : un anneau émis du rond du hero (accueil), du rond collant (carte) et du centre des anneaux (404), période 6 s, opacité en sinus (aucun saut). Mesuré : 0,24 % de pixels changés en 1,2 s à 1440x900 (au-dessus du seuil `idleMotion` de 0,05 %, sous le seuil `settledMs` de 1 %).
+- **Hovers par rôle** (trois traitements, verbe « affleurer ») : CTA, un rond rouge brique affleure du centre et remplit le bouton (`.btn::before`, `scale`) ; nav, menu et liens texte, un trait (souligné au repos pour les liens texte, il se retire vers la droite ; trait rouge qui s'étend pour la nav) ; lignes de la carte, le rond collant émet une ride (pointeur fin seulement). Tout sous `@media (hover: hover)`, même état sur `:focus-visible`, `:active` présent.
+- **Menu mobile** (décision révisée : la nav de trois liens débordait à 320 et 360 px, `scrollWidth` 375) : sous 40 rem, « Réserver » reste visible, les deux liens passent dans un menu plein écran (`src/motion/menu.ts`, repris d'atelier-de-bossime) qui s'ouvre en ride depuis le bouton.
+- **Mouvement réduit** : ni Lenis, ni rides, ni parallaxe, ni scrub ; transition en fondu court de l'engine ; tout le texte visible (mesuré : 0 élément caché sur 4 pages, 0 % de pixels changés).
+
+## Sur-utilisation de la skill (phase 2)
+19. [x] Menu mobile accessible : `aria-expanded`, plein écran, focus piégé, Échap, retour du focus (Header.astro, src/motion/menu.ts ; mesuré à 390 : `true`, piège `true`, après Échap `false`, menu caché, focus sur le bouton).
+20. [x] Engine verbatim (`diff -rq src/engine` avec atelier-de-bossime : identique), `astro.ts`, `transition:persist` sur `#curtain` et `#rides` (Base.astro:74, 78), `transition:animate="none"` sur `<html>` (Base.astro:37) ; pas de `#gl` ni de `#cursor` (décision).
+21. [x] Une horloge : `gsap.ticker.add(tick)` (ride.ts:105) ; grep sans `addEventListener('scroll'` ni `requestAnimationFrame` dans src/motion, src/pages, src/components.
+22. [x] Code de page dans `onPage()` avec nettoyage (ride.ts:107, menu.ts).
+23. [x] Aucune CSS `transform` sur élément GSAP : cibles GSAP (`.curtain__panel`, cercles SVG par `attr`, `.hero__rond`, `.mur .rond` intérieur, `.lieu__petite`, `.plein__img`, `.menu`, `.menu__lien`) sans `transform` dans site.css ; les `.mur__item` décalés ne sont pas animés.
+24. [x] Module pilote avec repos et pointeur : `startRide()` (ride.ts:84), pointeur (ride.ts:101), repos des sources `[data-ride]`.
+25. [x] Loader décidé : aucun (Concept Card « Théâtre »).
+26. [x] Transition du concept 0,8 s et 0,85 s par sens (setup.ts) ; mesurée à mi-course : `circle(1171px at 1113px 64px)`, partie du lien cliqué.
+27. [x] Intro `data-intro` sur chaque h1 (5 pages) et pose de l'assiette (ride.ts) ; capture .shots/phase2/b-accueil.png.
+28. [x] Épinglages : aucun scrub épinglé ; seul le rond de la carte est `position: sticky` (CSS).
+29. [x] Repli statique : anneaux SVG dessinés (`.rings`), `html:not(.motion) .rides__c { display: none }`, reveals visibles sans `.motion`.
+30. [x] Copies décoratives `aria-hidden` : `.pied__mot`, `.tete__mot`, `.perdu__code`, anneaux ; aucun titre dupliqué.
+31. [x] Une famille d'easing : `ease.*` de l'engine en JS, `--ease-ride` (expo.out) en CSS ; stagger 60 à 80 ms (index 0,06 ; mur 0,07 ; maison 0,08).
+32. [x] Trois traitements dans le verbe (rond qui affleure, trait, ride) ; aucun simple changement de couleur sur un lien principal.
+33. [x] Hover sous `(hover: hover)`, même état sur `:focus-visible`, `:active` (site.css:12-14, 32-38, 60-62, 218-228).
+34. [x] Liens texte soulignés au repos (`.lien`, site.css:11).
+35. [ ] `hover.noHoverChange` : à lire dans `report.json` (phase 3).
+36. [x] Repos codé et mesuré (0,24 % en 1,2 s) ; `desktop.idleMotion` à confirmer par le shoot (phase 3).
+37. [x] Curseur natif visible (pas de follower) ; rides et menu au toucher, l'aperçu de la carte est un bonus du pointeur fin.
+38. [x] Pas de blur animé, pas de `box-shadow` au scroll, pas de `will-change` permanent.
+39. [x] Réduit : ni Lenis, ni rides, ni parallaxe, ni loader ; 0 texte caché, 0 % de pixels changés (mesure maison, 4 pages) ; `reduced.*` à confirmer en phase 3.
+40. [x] GL sans objet, décision écrite (Concept Card « Théâtre ») ; aucun `#gl`.
+41. [x] Sans objet (pas de GL).
+44. [x] Skip link en premier (Base.astro), anneau de focus accent (engine.css:33).
+45. [ ] Contraste AA de chaque état : à mesurer en phase 3 (rouge `--c-accent` sur eau noire réservé aux grands textes du menu, 3,9:1).
+46. [x] Texte réel, rien dans un canvas.
+47. [ ] Cibles : `.tete__menu` 44 px, CTA 52 px, `.btn--petit` (Réserver de l’en-tête) 44 px ; mesure `smallTargets` en phase 3.

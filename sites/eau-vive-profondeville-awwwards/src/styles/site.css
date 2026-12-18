@@ -6,21 +6,37 @@
 .display em, .hero__titre em { font-style: italic; letter-spacing: -0.02em; }
 .t-l { font-size: var(--t-l); letter-spacing: -0.025em; }
 .t-m { font-size: var(--t-m); letter-spacing: -0.015em; line-height: 1.1; }
-.lien { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 0.1em; }
-.lien:hover { background-size: 0 1px; }
+:root { --ease-ride: cubic-bezier(0.16, 1, 0.3, 1); } /* expo.out de l'engine : une seule famille d'easing */
+/* Lien texte : souligné au repos ; le trait se retire vers la droite (l'eau se retire), revient par la gauche. */
+.lien { background: linear-gradient(currentColor, currentColor) 100% 100% / 100% 1px no-repeat; padding-bottom: 0.1em; transition: background-size 0.5s var(--ease-ride), color 0.3s var(--ease-ride); }
+@media (hover: hover) { .lien:hover { background-size: 0 1px; background-position: 0 100%; } }
+.lien:focus-visible { background-size: 0 1px; }
+.lien:active { color: var(--c-accent); }
 ul, ol { list-style: none; padding: 0; }
 address { font-style: normal; }
 
 /* Boutons */
+/* CTA : la ride. Un rond rouge brique affleure du centre et remplit le bouton (anneau qui s'élargit). */
 .btn {
+  position: relative; isolation: isolate; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0.8em 1.6em;
   background: var(--c-fg); color: var(--c-bg); border: 1px solid var(--c-fg);
   font-size: var(--t-s); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+  transition: color 0.35s var(--ease-ride), border-color 0.35s var(--ease-ride), scale 0.2s var(--ease-ride);
 }
-.btn:hover { background: var(--c-paper-accent); border-color: var(--c-paper-accent); color: var(--c-fg); }
+.btn::before {
+  content: ''; position: absolute; left: 50%; top: 50%; z-index: -1; width: 125%; aspect-ratio: 1; border-radius: 50%;
+  background: var(--c-paper-accent); translate: -50% -50%; scale: 0; transition: scale 0.6s var(--ease-ride);
+}
 .btn--ligne { background: transparent; color: var(--c-fg); border-color: var(--c-line); }
-.btn--ligne:hover { background: transparent; border-color: var(--c-fg); color: var(--c-fg); }
-.btn--petit { min-height: 2.5rem; padding: 0.5em 1.1em; }
+@media (hover: hover) {
+  .btn:hover { color: var(--c-fg); border-color: var(--c-paper-accent); }
+  .btn:hover::before { scale: 1; }
+}
+.btn:focus-visible { color: var(--c-fg); border-color: var(--c-paper-accent); }
+.btn:focus-visible::before { scale: 1; }
+.btn:active { scale: 0.97; }
+.btn--petit { min-height: 2.75rem; padding: 0.5em 1.1em; }
 
 /* Anneaux (la ride) */
 .rings { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--c-accent); overflow: visible; }
@@ -39,7 +55,11 @@ address { font-style: normal; }
 .tete__trait { display: inline-block; width: 0.5em; height: 1px; margin: 0 0.12em 0.28em; background: var(--c-accent); }
 .tete__nav ul { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); }
 .nl { font-size: var(--t-s); letter-spacing: 0.04em; padding-block: 0.6em; background: linear-gradient(var(--c-accent), var(--c-accent)) 0 100% / 0 1px no-repeat; }
-.nl:hover, .nl[aria-current='page'] { background-size: 100% 1px; }
+.nl { transition: background-size 0.5s var(--ease-ride); }
+.nl[aria-current='page'] { background-size: 100% 1px; }
+@media (hover: hover) { .nl:hover { background-size: 100% 1px; } }
+.nl:focus-visible { background-size: 100% 1px; }
+.nl:active { color: var(--c-accent); }
 .tete .btn[aria-current='page'] { background: transparent; color: var(--c-fg); }
 
 /* Accueil : hero */
@@ -78,7 +98,6 @@ address { font-style: normal; }
 .index__prix { font-family: var(--f-display); font-size: var(--t-l); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.02em; text-align: right; }
 .menus__pied { margin-top: calc(var(--u) * 3); display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: baseline; }
 .menus__note { font-size: var(--t-s); color: var(--c-paper-muted); }
-.menus .lien:hover { background-size: 0 1px; }
 
 /* Mur d'assiettes : ronds de tailles différentes */
 .mur { padding-block: var(--normal); overflow: clip; }
@@ -174,10 +193,41 @@ address { font-style: normal; }
 
 /* 404 */
 .perdu { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: clip; padding-block: clamp(6rem, 12vh, 9rem) var(--normal); }
-.perdu__rings { left: auto; right: -25vw; top: 50%; width: min(130vw, 120svh); height: auto; aspect-ratio: 1; transform: translateY(-50%); }
+.perdu__rings, .perdu__source { left: auto; right: -25vw; top: 50%; width: min(130vw, 120svh); height: auto; aspect-ratio: 1; transform: translateY(-50%); }
 .perdu__texte { position: relative; display: grid; gap: calc(var(--u) * 3); justify-items: start; }
 .perdu__code { font-family: var(--f-display); font-size: var(--t-m); font-variant-numeric: tabular-nums; color: var(--c-muted); }
 .perdu__titre { font-size: var(--t-xl); max-width: 11em; }
+
+/* Phase 2 : la ride (src/motion/ride.ts), rideau « goutte », parallaxe, finitions */
+#rides { position: fixed; inset: 0; width: 100%; height: 100%; z-index: calc(var(--z-header) + 1); pointer-events: none; overflow: visible; }
+.rides__c { fill: none; stroke: var(--c-accent); stroke-width: 1; }
+.rides__c--repos { stroke: var(--c-accent); }
+.curtain__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.curtain__c { fill: none; stroke: var(--c-fg); stroke-width: 1; opacity: 0; }
+.perdu__source { position: absolute; pointer-events: none; }
+.motion .plein__img[data-parallax] { top: -8%; bottom: auto; height: 116%; }
+.tete .nl, .tete .btn { white-space: nowrap; }
+.kyw-footer__link:hover, .kyw-footer__link:focus-visible { text-decoration: underline; }
+::selection { background: var(--c-accent); color: var(--c-fg); }
+html:not(.motion) .rides__c { display: none; }
+
+/* Menu (téléphone) : bouton « Menu » et plein écran sur eau noire, ouvert en ride depuis le bouton (menu.ts) */
+.tete__menu-li { display: none; }
+.tete__menu { min-height: 2.75rem; padding: 0.5em 0.2em; font-size: var(--t-s); letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-fg);
+  background: linear-gradient(var(--c-accent), var(--c-accent)) 0 100% / 0 1px no-repeat; transition: background-size 0.5s var(--ease-ride); }
+@media (hover: hover) { .tete__menu:hover { background-size: 100% 1px; } }
+.tete__menu:focus-visible { background-size: 100% 1px; }
+.menu { position: fixed; inset: 0; z-index: calc(var(--z-curtain) - 1); display: grid; grid-template-rows: auto 1fr auto; gap: var(--normal);
+  padding: 1.1rem var(--gutter) var(--gutter); background: var(--c-bg); color: var(--c-fg); overflow-y: auto; }
+.menu[hidden] { display: none; }
+.menu__haut { display: flex; justify-content: space-between; align-items: center; }
+.menu__liste { display: grid; gap: 0.2em; align-content: center; }
+.menu__lien { display: block; padding-block: 0.12em; font-family: var(--f-display); font-weight: 300; font-size: clamp(2.6rem, 13vw, 4.5rem); line-height: 1.05; letter-spacing: -0.03em; }
+.menu__lien[aria-current='page'] { font-style: italic; color: var(--c-accent); }
+@media (hover: hover) { .menu__lien:hover { font-style: italic; } }
+.menu__lien:focus-visible { font-style: italic; }
+.menu__pied .btn { width: 100%; }
+.menu-open #rides { display: none; }
 
 /* Mobile 390 : recomposition, pas réduction */
 @media (max-width: 48rem) {
@@ -214,3 +264,7 @@ address { font-style: normal; }
   .horaires__ligne { font-size: var(--t-s); }
 }
 @media (max-width: 30rem) { .btn { width: 100%; } .hero__actions, .final__actions, .resa__actions { width: 100%; } }
+@media (max-width: 40rem) {
+  .tete__nav li:has(.nl) { display: none; }
+  .tete__menu-li { display: block; }
+}
