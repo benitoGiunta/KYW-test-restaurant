@@ -83,10 +83,21 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   </section>
   <script is:inline>
     (function () {
-      var tabs = document.querySelectorAll('.tab'), panels = document.querySelectorAll('.panel');
-      tabs.forEach(function (t, i) { t.addEventListener('click', function () {
-        tabs.forEach(function (x, j) { x.setAttribute('aria-selected', j === i ? 'true' : 'false'); panels[j].classList.toggle('is-on', j === i); });
-      }); });
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab')), panels = document.querySelectorAll('.panel');
+      function select(i, focus) {
+        tabs.forEach(function (x, j) { x.setAttribute('aria-selected', j === i ? 'true' : 'false'); x.tabIndex = j === i ? 0 : -1; panels[j].classList.toggle('is-on', j === i); });
+        if (focus) tabs[i].focus();
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener('click', function () { select(i, false); });
+        t.addEventListener('keydown', function (e) {
+          var k = e.key, n = tabs.length, j = -1;
+          if (k === 'ArrowRight' || k === 'ArrowDown') j = (i + 1) % n; else if (k === 'ArrowLeft' || k === 'ArrowUp') j = (i + n - 1) % n; else if (k === 'Home') j = 0; else if (k === 'End') j = n - 1;
+          if (j > -1) { e.preventDefault(); select(j, true); }
+        });
+      });
+      panels.forEach(function (p) { p.tabIndex = 0; });
+      if (tabs.length) select(0, false);
     })();
   </script>
 </Base>
