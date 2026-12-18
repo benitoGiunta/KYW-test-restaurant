@@ -33,6 +33,7 @@ const salle = photoDe('/photos/raclette-table-charcuteries.webp');
           </div>
           <label><input type="checkbox" name="qualifs" value="oui" /> Ajouter les Qualifs Sim-Area (15 € par pilote, dès 4)</label>
           <label>Message <textarea name="message" rows="3"></textarea></label>
+          <p class="form__etat" role="status" aria-live="polite" data-etat-form></p>
           <button class="btn btn--primary" type="submit">Continuer sur le site de La Piste</button>
         </form>
       </div>
@@ -70,12 +71,28 @@ const salle = photoDe('/photos/raclette-table-charcuteries.webp');
 
 <script>
   import { onPage } from '../engine';
-  // Formulaire sans backend : à la validation, on ouvre l'outil de réservation réel (les champs ne sont pas transmis).
+  // Formulaire sans backend : à la validation, on ouvre l'outil d'inscription réel (les champs ne sont pas transmis).
   onPage(() => {
     const form = document.querySelector<HTMLFormElement>('[data-reservation]');
-    if (!form) return;
-    const go = (e: SubmitEvent) => { e.preventDefault(); window.open(form.action, '_blank', 'noopener'); };
+    const etat = document.querySelector<HTMLElement>('[data-etat-form]');
+    if (!form || !etat) return;
+    const pilotes = form.elements.namedItem('pilotes') as HTMLInputElement;
+    const qualifs = form.elements.namedItem('qualifs') as HTMLInputElement;
+    // État en direct : prix des Qualifs (15 € par pilote, dès 4 pilotes, chiffres du site de La Piste).
+    const maj = () => {
+      const n = parseInt(pilotes.value, 10);
+      if (!qualifs.checked) { etat.textContent = ''; return; }
+      etat.textContent = n >= 4 ? `Qualifs Sim-Area : ${n} × 15 € = ${n * 15} €` : 'Les Qualifs Sim-Area démarrent à 4 pilotes.';
+    };
+    const go = (e: SubmitEvent) => {
+      e.preventDefault();
+      const w = window.open(form.action, '_blank', 'noopener');
+      if (w) w.opener = null;
+      etat.textContent = 'Le formulaire d’inscription de La Piste s’ouvre dans un nouvel onglet. Les champs saisis ici ne sont pas transmis.';
+    };
     form.addEventListener('submit', go);
-    return () => form.removeEventListener('submit', go);
+    form.addEventListener('input', maj);
+    maj();
+    return () => { form.removeEventListener('submit', go); form.removeEventListener('input', maj); };
   });
 </script>

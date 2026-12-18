@@ -160,7 +160,7 @@ function galerie() {
     ease: 'none',
     scrollTrigger: { trigger: section, start: 'top top', end: () => `+=${piste.scrollWidth - window.innerWidth}`, scrub: 0.6, pin: true, invalidateOnRefresh: true, anticipatePin: 1 },
   });
-  // Clavier : un lien de la piste qui prend le focus hors écran (disque « Réserver une table ») ramène la piste
+  // Clavier : un lien de la piste qui prend le focus hors écran (disque « Inscrire mon écurie ») ramène la piste
   // jusqu'à lui (scroll vertical équivalent, sans lissage) ; le scrub est terminé tout de suite.
   const onFocus = (e: FocusEvent) => {
     const st = tw.scrollTrigger;

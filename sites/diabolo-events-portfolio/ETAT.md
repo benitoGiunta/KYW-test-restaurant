@@ -1,4 +1,4 @@
-# ETAT diabolo-events-portfolio, phase 1 sur 3 (construction-1)
+# ETAT diabolo-events-portfolio, phase 2 sur 3 faite (construction-2)
 
 ## Fait
 - Gabarit affiche copié, contenu entièrement remplacé (`src/data/site.ts`) depuis donnees.json / dossier.md.
@@ -7,13 +7,20 @@
 - Photos : 3 photos du dossier en WebP 1800 px + logo.png (non utilisé encore), OG depuis photo 03, favicon damier.
 - Plat.astro redessiné (pile de raclette) ; driver `ouvert` adapté (fin de service inconnue, saison).
 
-## Reste (phases 2 et 3)
-- QA navigateur : shoot, audit, clics réels d'en-tête, bas de page 1440, mobile (galerie épinglée à 3 cartes : vérifier largeur de piste), débordements des titres (« LA GRILLE DE DÉPART », « TROIS FAÇONS DE COURIR », « FORMULES ÉCURIE » en mobile).
-- Animations : vérifier `data-empile` avec les nouvelles couches, galerie, loader (nom en 2 mots).
-- Logo `public/photos/logo.png` à intégrer (header ou colophon) ou à supprimer ; l'en-tête est textuel.
-- Photos libres complémentaires (3 seulement) via photos.mjs, marquées `placeholder: true` + crédit colophon.
-- RAPPORT.md (placeholders, audit) ; mise à jour de gabarits/UTILISATION.md (non touchée : gabarits/ protégé).
-- Ajouter une mention « plan illustratif » visible sous le plan de l'accueil.
+## Phase 2 (construction-2) : fait
+- Motion du gabarit conservé et vérifié sans erreur console (5 pages x 5 largeurs, normal et reduced) : rideau, empile (pile de raclette + prix), galerie épinglée desktop (le focus clavier sur le disque ramène la piste : disque visible à x 1184-1392), scroll-snap natif en mobile (1225 px de piste dans 390), marquee, lévitation du plat, disque rotatif.
+- Débordements corrigés (dernier contrôle 320 à 1440 : plus que des figures inclinées en attente de reveal, clippées) : toutes les grilles en `minmax(0, 1fr)` (hero, hero__grille, `.affiche--plein`, visite, étapes, formulaire, pied, bento, horaires, entreprises) ; `.trois` (3 formats) en 1 colonne sous 1024 px ; `.titre--long` (« Entreprises » en une ligne, 9,4 vw max) ; liste « Ça se raclette » plafonnée à 5,6 vw en mobile (320 px) ; pastille d'en-tête masquée de 768 à 1023 px (la nav débordait de 28 px à 768).
+- Cohérence du copy : « Réserver » devient « S'inscrire » (en-tête, menu), « Inscrire mon écurie » (pied, disque de la galerie).
+- Logo La Piste (`public/photos/logo.png`) intégré en carte crème inclinée sur la page La Piste (`.logo-carte`) ; mention visible « Plan schématique illustratif, sans échelle » sous le plan de l'accueil (`.plan__mention`).
+- États du formulaire : `:user-invalid` (bordure et ombre rouges), focus visible, case à cocher alignée ; ligne `role="status"` : prix des Qualifs en direct (n x 15 €, dès 4 pilotes, chiffres du dossier), message à l'ouverture du formulaire de La Piste ; `w.opener = null`.
+- Clics réels d'en-tête en 1440 sur 5 pages : tous naviguent (les « sans effet » sont les liens de la page courante). Bas de page 1440 : bande du site, mention KYW et logo KYW visibles ; `.footer, .kyw-footer` en `z-index: var(--z-content)`.
+- Reduced motion (390) : pas de classe `motion`, aucun texte caché sur 5 pages. Menu mobile : ouverture, `aria-expanded`, Échap.
+
+## Reste (phase 3 et captures)
+- Shoot complet et audit par l'agent captures ; relire `QA-<étape>.md` (contrastes rouge/vert, tailles sur rouge à contrôler par axe).
+- Photos libres complémentaires (3 seulement dans le dossier) : non faites (photos.mjs non lancé, sobriété) ; galerie de 3 cartes + disque.
+- Marquee statique en reduced motion : ligne de 15 000 px clippée par `.affiche` (aucun débordement visible, mais pas de repli en liste) ; à juger.
+- RAPPORT.md (placeholders, audit) ; `gabarits/UTILISATION.md` non touché (protégé).
 
 ## Décisions / hypothèses
 - Nom public La Piste Mettet ; lieu Mettet (hors Namur), signalé par la recherche.
