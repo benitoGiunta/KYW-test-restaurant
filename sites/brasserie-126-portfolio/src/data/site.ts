@@ -130,7 +130,7 @@ export const adresseLigne = (r: Restaurant = site) => `${r.adresse.rue} ${r.adre
 
 /** Horaires lisibles : '12:00 à 14:00, 19:00 à 21:00' ou la note. */
 export const horaireTexte = (h: Horaire) =>
-  h.creneaux.length ? h.creneaux.map((c) => `${c.ouverture} à ${c.fermeture}`).join(', ') : h.note || 'fermé';
+  h.creneaux.length ? h.creneaux.map((c) => `${c.ouverture}\u00A0à\u00A0${c.fermeture}`).join(', ') : h.note || 'fermé';
 
 /** Téléphone pour href="tel:" (sans espaces). */
 export const telHref = (r: Restaurant = site) => `tel:${r.telephone.replace(/\s+/g, '')}`;
@@ -148,7 +148,7 @@ export interface Picto { categorie: string; picto: ObjetId }
 
 export const guinguette = {
   /** Titre et slogan du hero : formules du site actuel (« Del et Geo vous accueillent », baseline réelle). */
-  heroTitre: ['Chez Del', 'et Geo'],
+  heroTitre: ['Brasserie', '126'],
   slogan: { texte: 'brasserie française et méditerranéenne', placeholder: false },
   objets: [
     { id: 'parasol', label: 'Parasol dessiné au trait', x: 6, y: 10, r: -12, taille: 150, mobile: true, mx: 4 },
@@ -160,10 +160,10 @@ export const guinguette = {
   ] as Objet[],
   /** La table : 10 tirages à cadre blanc (photos libres, illustratives, légendes neutres). */
   tirages: [
-    { src: '/photos/terrasse-jardin.webp', alt: 'Table en bois sous la verdure, chaises pliantes et fleurs, ardoise du jour', x: 3, y: 2, r: -7, legende: 'Sous la verdure', placeholder: true },
-    { src: '/photos/ruelle-guirlandes.webp', alt: 'Ruelle pavée éclairée de guirlandes lumineuses à la tombée de la nuit', x: 22, y: 4, r: 5, legende: 'Guirlandes du soir', placeholder: true },
+    { src: '/photos/terrasse-jardin.webp', alt: 'Table en bois sous la verdure, chaises pliantes et fleurs, ardoise du jour', x: 3, y: 2, r: -7, legende: 'Table sous les plantes', placeholder: true },
+    { src: '/photos/ruelle-guirlandes.webp', alt: 'Ruelle pavée éclairée de guirlandes lumineuses à la tombée de la nuit', x: 22, y: 4, r: 5, legende: 'Ruelle en guirlandes', placeholder: true },
     { src: '/photos/planche-legumes.webp', alt: 'Oignon rouge, panais, herbes et poivres sur une planche à découper', x: 41, y: 1, r: -3, legende: 'Sur la planche', placeholder: true },
-    { src: '/photos/terrasses-rouges.webp', alt: 'Angle de rue, façade en briques et terrasses aux parasols rouges', x: 60, y: 3, r: 8, legende: 'Parasols rouges', placeholder: true },
+    { src: '/photos/terrasses-rouges.webp', alt: 'Angle de rue, façade en briques et terrasses aux parasols rouges', x: 60, y: 3, r: 8, legende: 'Terrasses en ville', placeholder: true },
     { src: '/photos/table-bois.webp', alt: 'Longue table en bois, tasse de café et fenêtres sur la rue', x: 79, y: 2, r: 4, legende: 'Longue table', placeholder: true },
     { src: '/photos/bol-salade.webp', alt: 'Bol de salade colorée posé sur une planche en bois, vue de dessus', x: 2, y: 61, r: -5, legende: 'Salade du jour', placeholder: true },
     { src: '/photos/citrons-biscuits.webp', alt: 'Citrons, narcisses et biscuits dans un bol sur une table sombre', x: 21, y: 63, r: 6, legende: 'Citrons et biscuits', placeholder: true },
@@ -224,13 +224,9 @@ export const guinguette = {
     { texte: 'On voit la cuisine travailler, ça donne confiance et ça donne faim.', note: 5, r: -2, placeholder: true },
     { texte: 'Un vendredi au chalet, des cocktails et de la bonne humeur.', note: 5, r: 5, placeholder: true },
   ] as AvisExemple[],
-  /** Terrasse (réelle : grande, privative, calme) ; détails chiffrés inconnus → illustratifs. */
+  /** Terrasse (réelle : grande, privative, calme) ; aucun détail chiffré affiché (inconnus). */
   terrasse: {
     texte: 'À l’arrière de l’ancienne maison de maître, une grande terrasse privative, d’un calme rare. Au fond, le chalet.',
-    exemple: {
-      texte: 'Exemple de texte : nombre de couverts, ombrage et accès restent à confirmer avec la maison.',
-      points: ['Couverts en terrasse*', 'Parasols et plaids*', 'Enfants bienvenus*', 'Chiens admis*'],
-    },
   },
   /** Le chalet : faits du site actuel. */
   chalet: [
