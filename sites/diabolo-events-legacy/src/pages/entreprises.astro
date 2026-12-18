@@ -1,0 +1,60 @@
+---
+import Base from '../components/Base.astro';
+import Formules from '../components/Formules.astro';
+import { site, telHref } from '../data/site';
+const base = import.meta.env.BASE_URL;
+const atouts = [
+  ['30 à 75 personnes', 'L’espace rien que pour vous, au deuxième étage de la tour du circuit.'],
+  ['Trois formules', 'De La Grande Tablée au Podium, la raclette à volonté pour toute l’écurie.'],
+  ['Une vraie course', 'Commissaires de piste, classement pendant la soirée, podium à l’arrivée.'],
+];
+---
+<Base titre="Repas d’entreprise et fin d’année à Mettet · La Piste" description="Privatisation de La Piste Mettet de 30 à 75 personnes : repas d’entreprise, fin d’année, team building, sur devis." page="entreprises">
+  <section class="hero" aria-labelledby="h-ent-hero">
+    <div class="container">
+      <div class="hero__grid">
+        <div class="hero__text">
+          <h1 id="h-ent-hero"><span>Grand</span><span>Prix</span><span>privé.</span></h1>
+          <p class="lead">Votre équipe devient une écurie, de 30 à 75 personnes, y compris hors des jours d’ouverture.</p>
+          <div class="actions"><a class="btn btn--primary" href="#devis">Demander un devis</a></div>
+        </div>
+        <figure class="photo hero__photo" data-slot="hero-ent" data-alt="Une table de raclette dressée pour un groupe, charcuteries et verres" data-credits="La Piste Mettet">
+          <img src={`${base}photos/02-raclette-table-charcuteries.webp`} width="1200" height="1800" alt="Table de raclette, plateau de charcuteries, bouteille et verres" fetchpriority="high" style="object-position: 50% 50%" />
+        </figure>
+      </div>
+    </div>
+  </section>
+  <section class="band band--tight" aria-label="Ce que comprend la privatisation">
+    <div class="container">
+      <ul class="atouts">{atouts.map(([t, x]) => <li><h3>{t}</h3><p>{x}</p></li>)}</ul>
+    </div>
+  </section>
+  <Formules court />
+  <section class="band band--paper2" id="devis" aria-labelledby="h-devis">
+    <div class="container split">
+      <div class="split__head">
+        <h2 id="h-devis">Réservez votre Grand Prix privé</h2>
+        <p class="lead">Dites-nous tout : nous revenons vers vous avec une proposition claire.</p>
+        <p>Plus pressé ? <a href={telHref()}>{site.telephone.replace('+32 ', '0')}</a>, <a href={`mailto:${site.email.valeur}`}>{site.email.valeur}</a></p>
+      </div>
+      <form class="split__body devis" data-endpoint="" method="post" action="#devis">
+        <div><label for="prenom">Prénom *</label><input id="prenom" name="prenom" autocomplete="given-name" required /></div>
+        <div><label for="nom">Nom *</label><input id="nom" name="nom" autocomplete="family-name" required /></div>
+        <div><label for="societe">Société</label><input id="societe" name="societe" autocomplete="organization" /></div>
+        <div><label for="tel">Téléphone *</label><input id="tel" name="tel" type="tel" autocomplete="tel" required /></div>
+        <div><label for="email">E-mail *</label><input id="email" name="email" type="email" autocomplete="email" required /></div>
+        <div><label for="date">Date souhaitée</label><input id="date" name="date" type="date" /></div>
+        <div><label for="nb">Nombre de personnes *</label><input id="nb" name="nb" type="number" min="1" inputmode="numeric" required /></div>
+        <div><label for="type">Type d’événement</label>
+          <select id="type" name="type"><option>Fin d’année</option><option>Team building</option><option>Séminaire ou réunion</option><option>Anniversaire</option><option>Autre</option></select></div>
+        <div class="full"><label for="formule">Formule envisagée</label>
+          <select id="formule" name="formule"><option>À définir ensemble</option>{site.menus.slice().reverse().map((m) => <option>{m.nom}, {m.prix}</option>)}</select></div>
+        <fieldset class="full"><legend>Besoins</legend>
+          {['Privatisation de l’espace', 'Prise de parole ou projection', 'Sono ou DJ', 'Qualifs sur simulateur (Sim-Area)'].map((b) => <label class="check"><input type="checkbox" name="besoins" value={b} />{b}</label>)}
+        </fieldset>
+        <div class="full"><label for="msg">Message</label><textarea id="msg" name="message"></textarea></div>
+        <div class="full"><button class="btn btn--primary" type="submit">Demander un devis</button></div>
+      </form>
+    </div>
+  </section>
+</Base>

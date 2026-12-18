@@ -1,0 +1,33 @@
+---
+import { site, adresseLigne, telHref, horaireTexte } from '../data/site';
+const jours = site.horaires;
+const heure = (h: string) => h.replace(':', ' h ').replace(' h 00', ' h');
+const groupes: { libelle: string; ouvert: string }[] = [];
+for (const h of jours) {
+  const ouvert = h.creneaux.length ? heure(h.creneaux[0].ouverture) : '';
+  const nom = h.jour.charAt(0).toUpperCase() + h.jour.slice(1);
+  const dernier = groupes[groupes.length - 1];
+  if (dernier && dernier.ouvert === ouvert) dernier.libelle = dernier.libelle.split(' au ')[0] + ' au ' + h.jour;
+  else groupes.push({ libelle: nom, ouvert });
+}
+const cap = (j: string) => j.charAt(0).toUpperCase() + j.slice(1);
+---
+<section class="band" id="horaires" aria-labelledby="h-horaires">
+  <div class="container horaires">
+    <div class="horaires__sched">
+      <h2 id="h-horaires">Les horaires</h2>
+      <p class="muted" style="margin-top: var(--space-xs)">Du 19 novembre au 7 février.</p>
+      <dl class="sched">
+        {groupes.map((g) => (
+          <div class={g.ouvert ? undefined : 'ferme'}><dt>{g.libelle}</dt><dd>{g.ouvert ? `dès ${g.ouvert}` : 'Fermé'}</dd></div>
+        ))}
+      </dl>
+    </div>
+    <div class="horaires__lieu">
+      
+      <address>{site.adresse.rue} {site.adresse.numero}<br />{site.adresse.cp} {site.adresse.commune}<br /><span class="muted">{site.adresse.repere}</span></address>
+      <a class="tel" href={telHref()}>{site.telephone.replace('+32 ', '0')}</a>
+      <div class="actions"><a class="btn btn--primary" href={site.reservation.url} rel="noopener">Inscrire mon équipe</a></div>
+    </div>
+  </div>
+</section>
