@@ -99,3 +99,43 @@ Carte : patron **index** par catégories (filet, nom, description, prix à droit
 16. [x] Une famille de section par page : accueil = poster, statement, index, données, paire, pied (une fois chacune).
 17. [x] Hero en 3 s : nom, cuisine, horaires de base, CTA « Réserver une table » et « Appeler » au-dessus de la flottaison à 1440 x 900, 1280 x 720, 1024 x 768 et 390 x 844 (mesures : CTA haut 720, 664, 656, 505 px).
 18. [x] Mobile 390 recomposé : 126 à 1,5 x, couloir au bord, repères au-dessus des titres (`@media (max-width: 47.99rem)` de `site.css`) ; scrollWidth 390 sur les 4 pages ; aucune bande horizontale (donc pas de scroll-snap nécessaire).
+
+## Mouvement livré (phase 2)
+
+- **Module pilote** `src/motion/maison.ts` : une variable, la position du visiteur dans la maison. Chaque pièce (`[data-piece]`, sections et pied) reçoit `--f` (progression ScrollTrigger `top 55%` à `bottom 55%`) qui remplit son trait laiton du couloir (`.sec[data-piece]::after`, `scale: 1 calc(var(--f) * var(--intro))`) ; la plaque fixe `#piece` (bureau, colonne des repères, `aria-hidden`) nomme la pièce traversée (« Vous êtes devant la porte, dans l'enfilade, à l'horloge... ») et la réécrit par un clip de gauche à droite. Pointeur : la lueur `.hero__lueur` derrière le 126 suit le pointeur (retardé) ; au toucher, la vitesse de scroll.
+- **Signature** : intro de l'accueil, le 126 monte chiffre par chiffre (`data-split="chars"`), puis le trait du couloir se dessine depuis la porte (`--intro` 0 à 1, 1,2 s, `ease.inOut`) et se remplit au fil de la traversée ; transition de page par battants (0,7 s / 0,8 s).
+- **Repos** : un reflet laiton (`.pas__reflet`, 4 x 192 px) traverse le couloir du hero à vitesse constante (90 px/s, `gsap.utils.wrap`), sur `gsap.ticker`, en pause hors écran : « quelqu'un traverse la maison ». Mesure Playwright : 1 259 px changés en 1,5 s à 1440 x 900 (0,097 %), 1 249 à 390 x 844 (0,38 %), sous le seuil de 1 % de `settled`.
+- **Loader** : aucun (décision de phase 1 maintenue). **GL** : aucun.
+- **Menu mobile** `src/motion/volet.ts` : bouton « Menu » (`aria-expanded`, `aria-controls`), `<dialog>` modal plein écran qui glisse d'un bord à l'autre (clip-path 0,6 s) puis liens ligne à ligne ; boucle Tab, Échap ferme, focus rendu au bouton, fermeture avant navigation.
+- **Statut d'ouverture** (`[data-statut]`, accueil) : calculé depuis `semaine` à l'heure de Bruxelles (`Intl.DateTimeFormat` + `formatToParts`), « Ouvert maintenant, jusqu'à 14 h 30 » ou « Fermé pour l'instant. On ouvre à 12 h » ; caché sans JS.
+- **Mouvement réduit** : ni Lenis ni reveal (engine), aucun `--f` écrit (trait laiton masqué, couloir gris seul), reflet immobile en lampe (`translate: 0 4rem`), menu sans animation, plaque mise à jour sans clip.
+
+## Sur-utilisation de la skill (phase 2)
+
+19. [x] Menu mobile accessible : `Header.astro` (bouton `aria-expanded`, `<dialog id="volet">`), `volet.ts` (boucle Tab, `cancel` → fermeture, `btn.focus()`) ; mesure 390 x 844 : ouvert, `aria-expanded=true`, 7 Tab restés dans le dialog, Échap : fermé, focus sur `.tete__menu` ; navigation par le menu vers /histoire/ : dialog fermé.
+20. [x] Engine verbatim (copié en phase 1), `astro.ts` (`start(setupMotion)` dans `Base.astro`), `transition:persist` sur `#curtain` (`Base.astro`), `transition:animate="none"` sur `<html>` ; `#gl` et `#cursor` sans objet (pas de GL, pas de follower : décision).
+21. [x] Une horloge : `grep "addEventListener('scroll'\|requestAnimationFrame" src/motion` = 0 ; repos et lueur par `gsap.ticker` (`maison.ts`).
+22. [x] Code de page dans `onPage()` avec nettoyage : `maison.ts` (kill des ScrollTrigger, `ticker.remove`, `resize`), `volet.ts` (retrait des écouteurs, fermeture).
+23. [x] Aucune CSS `transform` sur élément GSAP : `.pas__reflet` (y GSAP) n'a que `translate` en repli réduit hors `.motion` ; trait du couloir en `scale` sur un pseudo-élément piloté par variable ; `.volet` en `clipPath` puis `clearProps`.
+24. [x] Module pilote avec `startIdle` et pointeur : `maison.ts` (`startIdle`, `idle.x/y` → lueur, `idle.t` → reflet), appelé une fois depuis `setup.ts`.
+25. [x] Loader décidé : aucun (Concept Card, § Théâtre).
+26. [x] Transition du concept ≤ 1 s par sens : battants 0,7 s + 0,04 s (sortie), 0,8 s + 0,09 s (entrée), `setup.ts`.
+27. [x] Intro `data-intro` : accueil (repère, BRASSERIE, 126 en chiffres, accroche, jours), pages (repère, h1 en lettres, chapeau), 404 (404, titre, suite) ; mesure : aucun `[data-split]/[data-reveal]` caché dans le premier écran 2,6 s après chargement (5 pages x 3 réglages).
+28. [x] Épinglages : aucun épinglage (décision : le couloir se lit en scrub sans pin).
+29. [x] Repli statique dessiné : `html:not(.motion)` (couloir gris, lampe du couloir immobile), capture `1440R` relue.
+30. [x] Copies décoratives `aria-hidden` : `.pied__num`, `.pas`, `.hero__lueur`, `#piece` ; aucun titre dupliqué.
+31. [x] Une famille d'easing (`ease.inOut`, `ease.out` de l'engine, `--ease` CSS équivalent), Timing (hover 0,4 à 0,6 s, lignes 1,2 s, battants 0,7 à 0,8 s), stagger 50 à 80 ms (menu 50, lignes 80 de l'engine).
+32. [x] Trois traitements, verbe « traverser » : remplissage de gauche à droite (CTA, plaque de marque), trait qui traverse (nav, rangées de pièces, plats), soulignement épaissi + laiton (liens texte, liens du menu en couleur).
+33. [x] Hover sous `@media (hover: hover)` (`site.css`, bloc final ; aucun `:hover` hors de ce bloc), même état sur `:focus-visible`, `:active` (`scale: .97` ou opacité) ; transitions instantanées mais présentes en réduit.
+34. [x] Liens texte soulignés au repos : `.tl` (`text-decoration: underline`).
+35. [ ] Champs `hover.*` de `report.json` : phase 3 (lien de nav courant et CTA courant dotés d'un survol pour éviter `noHoverChange`).
+36. [x] `idleMotion` : reflet du couloir, 0,097 % de pixels en 1,5 s mesurés ; `report.json` en phase 3.
+37. [x] Curseur natif visible (pas de follower), rien ne dépend du hover au toucher (menu au clic, plaque informative seulement).
+38. [x] Pas de blur, pas de `box-shadow` au scroll, aucun `will-change` posé.
+39. [x] Réduit : ni Lenis ni reveal (engine), aucun scrub écrit (`--f` vide mesuré), pas de loader ; mesure `1440R` : 0 texte caché.
+40. [x] GL sans objet, décision écrite (Concept Card).
+41. [x] Sans objet (pas de GL).
+44. [x] Skip link en premier (`Base.astro`), focus laiton (`engine.css`) ; preuve `report.json` en phase 3.
+45. [ ] Contraste AA à prouver en phase 3 (`report.json`).
+46. [x] Texte réel partout, aucun canvas.
+47. [x] Cibles : « Réserver » d'en-tête 44 px au téléphone (`min-height: 2.75rem`), « Menu » et « Fermer » 44 px, CTA 48 px ; preuve `report.json` en phase 3.

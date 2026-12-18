@@ -1,5 +1,6 @@
 ---
 import { u } from '../lib/url';
+import { site } from '../data/site';
 const path = Astro.url.pathname.replace(/\/+$/, '') + '/';
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
 const courant = (p: string) => (path === u(p).replace(/\/+$/, '') + '/' ? 'page' : undefined);
@@ -18,4 +19,19 @@ const liens = [
       <li><a class="cta cta--petit" href={u('/reservation/')} aria-current={courant('/reservation/')}><span class="cta__txt">Réserver</span></a></li>
     </ul>
   </nav>
+  <button class="tete__menu" type="button" aria-expanded="false" aria-controls="volet">Menu</button>
+  <dialog id="volet" class="volet" aria-label="Menu">
+    <div class="volet__haut">
+      <span class="tete__plaque" aria-hidden="true">126</span>
+      <button class="volet__fermer" type="button" data-fermer>Fermer</button>
+    </div>
+    <nav aria-label="Menu mobile">
+      <ul class="volet__liste">
+        <li class="volet__l"><a href={base} aria-current={path === base ? 'page' : undefined}>L’entrée</a></li>
+        {liens.map((l) => <li class="volet__l"><a href={u(l.href)} aria-current={courant(l.href)}>{l.label}</a></li>)}
+        <li class="volet__l"><a href={u('/reservation/')} aria-current={courant('/reservation/')}>Réserver</a></li>
+      </ul>
+    </nav>
+    <p class="volet__bas"><a class="cta" href={`tel:${site.telephone}`}><span class="cta__txt">Appeler le {site.telephoneAffiche}</span></a></p>
+  </dialog>
 </header>

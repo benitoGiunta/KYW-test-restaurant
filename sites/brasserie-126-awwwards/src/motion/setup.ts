@@ -1,9 +1,15 @@
-// Motion globale (phase 1 : transition seule). Deux battants de porte, un par côté, se rejoignent sur l'axe
-// puis s'écartent : on traverse la maison d'une pièce à l'autre. Les signatures de page arrivent en phase 2.
+// Motion globale. Deux battants de porte, un par côté, se rejoignent sur l'axe
+// puis s'écartent : on traverse la maison d'une pièce à l'autre (0,7 s puis 0,8 s, ease.inOut).
+// Le module pilote (maison.ts) et le menu mobile (volet.ts) sont branchés ici, une seule fois.
 import { gsap } from 'gsap';
 import { setTransition, ease } from '../engine';
+import { startIdle, startMaison } from './maison';
+import { startVolet } from './volet';
 
 export function setupMotion() {
+  startIdle();
+  startMaison();
+  startVolet();
   const battants = (c: HTMLElement) => c.querySelectorAll<HTMLElement>('.curtain__panel');
   setTransition({
     leave: (c) => {

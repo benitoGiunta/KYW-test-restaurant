@@ -1,4 +1,4 @@
-# ETAT : Brasserie 126, variante awwwards, fin de la phase 1 sur 3 (18/12/2026)
+# ETAT : Brasserie 126, variante awwwards, fin de la phase 2 sur 3 (18/12/2026)
 
 ## Fait
 - Brief, 3 concepts notés, Concept Card, système (palette, typo, grille, mouvement planifié, plan de composition, test de généricité) et checklist 1 à 18 prouvée : `DESIGN.md`.
@@ -7,10 +7,14 @@
 - Transition de page : deux battants de porte (`src/motion/setup.ts`). Pas d'autre animation.
 - Build qui passe (`pnpm build:site sites/brasserie-126-awwwards`, 5 pages), `dist/brasserie-126/awwwards/` généré, `pnpm index` lancé. Mesures Playwright : scrollWidth = largeur de fenêtre sur 4 pages x 4 tailles ; CTA du hero au-dessus de la flottaison à 1440x900, 1280x720, 1024x768, 390x844 ; `left` de chaque `.display` ≥ gouttière.
 
-## Reste (phases 2 et 3)
-- Phase 2 : couloir qui se remplit au scroll et repère de pièce courante (signature), révélations (`data-split`, `data-reveal`, sans bloc contenant un lien), badge « ouvert maintenant » calculé depuis `semaine`, repos (lueur de fenêtre) ou immobilité justifiée, aperçu des plats au survol si utile, hover mobile équivalents, `reduced motion`.
+## Fait en phase 2 (18/12/2026)
+- Module pilote `src/motion/maison.ts` (couloir rempli par pièce `--f`, plaque fixe « Vous êtes ... », statut d'ouverture Bruxelles, repos par reflet du couloir, lueur au pointeur), menu mobile `src/motion/volet.ts` (dialog plein écran), reveals `data-split`/`data-reveal`/`data-intro` sur les 5 pages (aucun bloc contenant un lien), hovers sous `(hover: hover)` + `:focus-visible` + `:active`, survol du pied KYW, `.split-line` à marge haute. Détail et checklist 19 à 47 : `DESIGN.md`.
+- Mesures (Playwright, script de scratchpad) : `scrollWidth` = largeur sur 5 pages à 1440, 390 et 1440 réduit ; 0 texte caché 2,6 s après chargement ; repos 1 259 px / 1,5 s à 1440 (0,097 %) ; menu : focus piégé, Échap, retour du focus, fermeture à la navigation ; aucune erreur console.
+- Build qui passe (`scripts/q.sh build pnpm build:site sites/brasserie-126-awwwards`), `pnpm index`.
+
+## Reste (phase 3)
 - Phase 3 : QA navigateur complète (shoot, audit, axe, clavier), sloplint/jury en auto-notation, RAPPORT.md, points 19 et suivants de la checklist, finitions du pied de page et de la 404.
-- Contrôler à la QA : tableau des services à 320 px, rendu du `<input type="date">`, texte « exemple » des plats (contraste, `--c-muted` sur ground = 7,3:1).
+- Contrôler à la QA : points 35 et 45 de la checklist (`hover.*`, contraste), `settledMs` non nul (intro + reflet), 404 à 1440 x 900 (boutons sous la flottaison, bas à 1 041 px : remonter si la revue le demande), la plaque fixe qui passe sur les repères de section en défilant (fond opaque, voulu) ; tableau des services à 320 px, rendu du `<input type="date">`, texte « exemple » des plats (contraste, `--c-muted` sur ground = 7,3:1).
 
 ## Décisions et hypothèses
 - **Statut d'activité à confirmer avec le client** : faillite de la SRL GODELFRAY ouverte le 06/03/2026 (curatrice Véronique Dancot), site Resto1Click toujours en ligne. Le site n'en dit rien ; la décision de poursuivre ce développement appartient à l'orchestrateur.
