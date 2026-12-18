@@ -91,7 +91,7 @@ export const site: Restaurant = {
   reservation: { outil: 'le site Thaï Café', url: 'https://thai.cafe/fr/reserver', note: 'Réservation en ligne sur le site de l\u2019enseigne, par restaurant.' },
   capacite: { texte: 'Sur place, à emporter ou en livraison.', placeholder: false },
   horaires: tous.map((jour) => ({ jour, creneaux: [{ ouverture: '12:00', fermeture: '22:30' }] })),
-  horairesNote: 'Cuisine ouverte en continu, tous les jours.',
+  horairesNote: '',
   reseaux: [
     { nom: 'Facebook', url: 'https://www.facebook.com/thaicafe.be' },
     { nom: 'Instagram', url: 'https://www.instagram.com/thaicafe.be' },
@@ -108,12 +108,12 @@ export const site: Restaurant = {
   menus: [
     { nom: 'Lunch', prix: '20\u00a0€', quand: 'Tous les jours jusqu’à 15h30', description: 'Entrée et plat au choix.', placeholder: false },
     { nom: 'Curry Découverte', prix: '39,60\u00a0€', quand: 'Midi et soir', description: 'Les quatre currys (Kang Karee, Masaman, Panang, Kio Wan) en assortiment, conseillé pour deux personnes.', placeholder: false },
-    { nom: 'Jusqu’à 12 ans', prix: 'dès 9,80\u00a0€', quand: 'Midi et soir', description: 'Une carte pour les enfants : bouchées, satay, Pad Thai et riz au jasmin.', placeholder: false },
+    { nom: 'Jusqu’à 12 ans', prix: 'dès\u00a09,80\u00a0€', quand: 'Midi et soir', description: 'Une carte pour les enfants : bouchées, satay, Pad Thai et riz au jasmin.', placeholder: false },
   ],
   histoire: [
     'Sabai Sabai est la société mère des groupes Thaï Café et Tenshi. Thaï Café se présente comme la première chaîne de restaurants thaïlandais de Belgique.',
     'À Forest, le restaurant se trouve au 59 de la rue Marguerite Bervoets, ouvert tous les jours de 12h00 à 22h30, sur place, à emporter ou en livraison.',
-    'Selon la presse (La Libre, mai 2025), le premier Thaï Café a ouvert à Ixelles en 2003 sous l\u2019impulsion de Michel De Bloos, rejoint en 2005 par Angel Zheng.',
+    'D\u2019après La Libre (mai 2025), le premier Thaï Café aurait ouvert à Ixelles en 2003 sous l\u2019impulsion de Michel De Bloos, rejoint en 2005 par Angel Zheng (à confirmer).',
     'À la carte : le Pad Thai « préféré des Belges », quatre currys à partager en Curry Découverte, des dim sum signés du chef Wong et trois plats signés Yves Mattagne (Popia Koong, Look Chin Daeng et Buu Daeng).',
     'Le groupe met en avant les circuits courts avec l\u2019épicerie De Croock et KioBox, un emballage réutilisable qui a évité plus de cinq millions de boîtes à usage unique.',
   ],
@@ -146,7 +146,7 @@ export const site: Restaurant = {
     photo('/photos/mai-thai.webp', 'Cocktail Mai Thai (photo de l\u2019enseigne Thaï Café)', 1200, 800),
   ],
   motsSalle: ['Currys', 'Woks', 'Dim sum'],
-  valeurs: ['Circuit court', 'Emballage réutilisable KioBox', 'Allergènes indiqués', 'Français, néerlandais, anglais'],
+  valeurs: ['Circuit court', 'Allergènes (voir la carte de l\u2019enseigne)', 'Langues : FR, NL, EN'],
 };
 
 /** Photos du restaurant : aucune crédit tiers, les photos viennent du site de l'enseigne. */
