@@ -71,5 +71,31 @@ Barlow Condensed 800 capitales pour titres, chiffres et boutons ; Barlow 400 et 
 - [x] 4. Aucun tiret cadratin ni demi-cadratin (19) · preuve : sloplint rendu, pas de FAIL 19.
 - [x] 5. Hero tient 1280×800 avec titre, une phrase, deux actions (F12) · preuve : sloplint rendu, pas de 44b.
 - [x] 6. Noindex et mention KYW sur les trois pages · preuve : grep `dist/diabolo-events/legacy/*.html`.
-- [ ] 7. 80 mots par écran (F13/58) · FAIL ouvert : 135 mots à y=8050 sur 1440 (FAQ et horaires), à réduire en phase 2 ; en attente.
+- [x] 7. 80 mots par écran (F13/58) · FAQ en accordéon exclusif (`details name="faq"`), bandes FAQ et horaires espacées (`--section-gap`) : plus de FAIL ; reste une NOTE 58 (136 mots à y=8150, 1440) = écran de fermeture horaires + pied + KywFooter, intouchable ; `answered`.
 - [ ] 8. Six à neuf sections (59) · `waive 59` : une page d'origine à 13 blocs (règlement, formules, carte, Qualifs, inscription, entreprises, FAQ, horaires).
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : page.css, `transition` listées (couleur, box-shadow, background-color) ; seule animation : `menu-in` (opacity, 120 ms).
+- [x] 6. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : base.css:7 (anneau rouge focus 2px), page.css `.band--field`, `.strip`, `.pied` (anneau papier sur fond sombre), `.devis` (anneau inset).
+- [x] 7b. Fallback reduced motion et contenu visible sans script (27, 62) · preuve : page.css dernière ligne + base.css ; contrôle navigateur JS coupé : titres, tableau, formules à `opacity: 1`, bandeau lisible en version statique ; `document.getAnimations()` = 0 sous reduced motion.
+- [x] 17. Hero en `dvh` (6a) · preuve : page.css `.hero`, `.page-head` (`100dvh - var(--bar-h) - var(--strip-h)`).
+- [x] 19. Sticky non superposés (56) · preuve : bandeau seul à `--z-sticky-nav` ; têtes de section à `--z-sticky` sous la barre (`top: calc(var(--bar-h) + var(--space-xl))`) ; le bandeau d'état part avec le défilement (`top: calc(var(--strip-h) * -1)`, aucun JS).
+- [x] 20. Radios-onglets gardés (53) · sans objet : aucun switcher (la carte est en rangées).
+- [x] 21. Vidéo de fond (28a, 28b) · sans objet : aucune vidéo.
+- [x] 22. Reveal sous `.js` seulement (62) · `answered` : Piste est « still » (thème, § Motion) et l'approche dit « Reveal aucun » ; aucun reveal, donc rien de caché au repos.
+- [x] 23. États d'input (39a) · preuve : page.css `.devis` : repos, survol (`hover: hover`), focus (anneau inset rouge), invalide (`aria-invalid`, bordure et fond teintés, message `min-height: 1lh`), désactivé (fond, texte et bordure pointillée, `cursor: not-allowed`), placeholder = format.
+- [x] 24. Tooltip et auto-rotation (17, 18) · sans objet : aucun tooltip ni rotation.
+- [x] 29. Aucun faux envoi (70) · preuve : `src/scripts/page.js` ; `data-endpoint=""` donne « Rien n’a été envoyé : ce formulaire n’est pas encore relié. » (testé au navigateur) ; validation au blur puis à l'input, focus sur le premier champ invalide.
+- [x] 30. SVG décoratifs `aria-hidden` (33) · preuve : Nav.astro (icône du menu, pastille d'état).
+- [x] 48. Hover : un signal, sur le conteneur, aucun non-interactif, aucun rebond, aucun toast (11, 12, 16) · preuve : bloc `@media (hover: hover)` unique en fin de page.css ; `ease-out` expo uniquement.
+- [x] 49. `:active`, `:disabled`, contrôles 44 à 52 px (26b, 39b) · preuve : page.css bloc `:active`, `.btn[disabled]`, `.menu__btn` 44 px, `.btn` 52 px (44 dans la barre), liens en `pointer: coarse` à 44 px de zone.
+- [x] 56. Un primaire rempli (F4) · le primaire sur champ cobalt (Qualifs) est passé en contour papier (thème : « sur le champ, le contour devient papier »), plus de seconde recette remplie.
+- [x] 58. Une recette de conteneur, pas de pilule, un pattern de scroll (F7, F8) · preuve : aucun `border-radius` ; seul le sticky CSS des têtes de section.
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : base.css:4-5.
+- [x] 72. Responsive · preuve : breakpoints 60rem et 40rem, `@media (hover: hover)` et `(pointer: coarse)`, gouttière 16 px (40rem), débordement horizontal 0 mesuré à 320, 375, 768, 1024 et 1440 sur les deux pages, menu en Popover sous 60rem, bouton d'inscription masqué sous 23rem (déjà dans le menu et le hero).
+
+## Phase 2 : décisions
+- **Nav** : forme « masthead » : bandeau d'encre (état du jour et téléphone) au-dessus d'une barre papier collante. Le bandeau se rétracte par `position: sticky; top: -32px` (sans JS, sans animation, aucun saut de mise en page) ; barre 72 px, logo lié à l'accueil, quatre liens non trackés en casse de phrase, « Inscrire mon équipe » à droite ; skip link gardé ; sous 60rem, panneau Popover (Fermer, Échap et clic extérieur natifs, se ferme au choix d'un lien). Repère de section (`aria-current="location"`) par IntersectionObserver sur l'accueil.
+- **Signature vivante** : le jour courant (fuseau Europe/Brussels, saison du 19/11/2026 au 07/02/2027) : le bandeau dit « Ouvert ce soir dès 18 h » ou « Fermé aujourd’hui, on rouvre jeudi dès 18 h », la ligne des horaires du jour porte un filet cobalt et « aujourd’hui ». Hors saison ou sans script : texte statique du dossier.
+- **Motion** : « still » (thème) : aucune entrée, aucune boucle ; états en pas de 120 ms sur la couleur ; ouverture du menu en fondu 120 ms (neutralisée en reduced motion).
+- **FAQ** : accordéon exclusif natif (`name="faq"`), signe + / moins, titre cobalt à l'ouverture.
+- **Formulaire de devis** : `novalidate`, `data-endpoint=""`, aide sous chaque champ requis (`min-height: 1lh`), `aria-invalid` + `aria-describedby`, `type`, `inputmode`, `autocomplete`, placeholders = formats, bouton « Demander un devis ». Si un point d'accès est renseigné plus tard, le script poste en `fetch` et gère succès et échec.
+- **Hero review** : `self` (pas d'outil Agent) : ship ; 0 finding bloquant (voir ETAT.md).

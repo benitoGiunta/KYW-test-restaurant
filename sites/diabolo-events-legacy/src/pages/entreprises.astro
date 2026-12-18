@@ -4,7 +4,7 @@ import Formules from '../components/Formules.astro';
 import { site, telHref } from '../data/site';
 const base = import.meta.env.BASE_URL;
 const atouts = [
-  ['30 à 75 personnes', 'L’espace rien que pour vous, au deuxième étage de la tour du circuit.'],
+  ['30 à 75 personnes', 'L’espace rien que pour vous, y compris hors des jours d’ouverture, au deuxième étage de la tour du circuit.'],
   ['Trois formules', 'De La Grande Tablée au Podium, la raclette à volonté pour toute l’écurie.'],
   ['Une vraie course', 'Commissaires de piste, classement pendant la soirée, podium à l’arrivée.'],
 ];
@@ -15,7 +15,7 @@ const atouts = [
       <div class="hero__grid">
         <div class="hero__text">
           <h1 id="h-ent-hero"><span>Grand</span><span>Prix</span><span>privé.</span></h1>
-          <p class="lead">Votre équipe devient une écurie, de 30 à 75 personnes, y compris hors des jours d’ouverture.</p>
+          <p class="lead">Votre équipe devient une écurie, de 30 à 75 personnes.</p>
           <div class="actions"><a class="btn btn--primary" href="#devis">Demander un devis</a></div>
         </div>
         <figure class="photo hero__photo" data-slot="hero-ent" data-alt="Une table de raclette dressée pour un groupe, charcuteries et verres" data-credits="La Piste Mettet">
@@ -37,23 +37,26 @@ const atouts = [
         <p class="lead">Dites-nous tout : nous revenons vers vous avec une proposition claire.</p>
         <p>Plus pressé ? <a href={telHref()}>{site.telephone.replace('+32 ', '0')}</a>, <a href={`mailto:${site.email.valeur}`}>{site.email.valeur}</a></p>
       </div>
-      <form class="split__body devis" data-endpoint="" method="post" action="#devis">
-        <div><label for="prenom">Prénom *</label><input id="prenom" name="prenom" autocomplete="given-name" required /></div>
-        <div><label for="nom">Nom *</label><input id="nom" name="nom" autocomplete="family-name" required /></div>
-        <div><label for="societe">Société</label><input id="societe" name="societe" autocomplete="organization" /></div>
-        <div><label for="tel">Téléphone *</label><input id="tel" name="tel" type="tel" autocomplete="tel" required /></div>
-        <div><label for="email">E-mail *</label><input id="email" name="email" type="email" autocomplete="email" required /></div>
-        <div><label for="date">Date souhaitée</label><input id="date" name="date" type="date" /></div>
-        <div><label for="nb">Nombre de personnes *</label><input id="nb" name="nb" type="number" min="1" inputmode="numeric" required /></div>
-        <div><label for="type">Type d’événement</label>
-          <select id="type" name="type"><option>Fin d’année</option><option>Team building</option><option>Séminaire ou réunion</option><option>Anniversaire</option><option>Autre</option></select></div>
-        <div class="full"><label for="formule">Formule envisagée</label>
+      <form class="split__body devis" data-endpoint="" method="post" action="#devis" novalidate>
+        <div class="field"><label for="prenom">Prénom *</label><input id="prenom" name="prenom" autocomplete="given-name" required /><p class="help" id="prenom-help"></p></div>
+        <div class="field"><label for="nom">Nom *</label><input id="nom" name="nom" autocomplete="family-name" required /><p class="help" id="nom-help"></p></div>
+        <div class="field"><label for="societe">Société</label><input id="societe" name="societe" autocomplete="organization" /><p class="help"></p></div>
+        <div class="field"><label for="tel">Téléphone *</label><input id="tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="0471 23 45 67" required /><p class="help" id="tel-help"></p></div>
+        <div class="field"><label for="email">E-mail *</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nom@societe.be" required /><p class="help" id="email-help"></p></div>
+        <div class="field"><label for="date">Date souhaitée</label><input id="date" name="date" type="date" /><p class="help"></p></div>
+        <div class="field"><label for="nb">Nombre de personnes *</label><input id="nb" name="nb" type="number" min="1" inputmode="numeric" placeholder="40" required /><p class="help" id="nb-help"></p></div>
+        <div class="field"><label for="type">Type d’événement</label>
+          <select id="type" name="type"><option>Fin d’année</option><option>Team building</option><option>Séminaire ou réunion</option><option>Anniversaire</option><option>Autre</option></select><p class="help"></p></div>
+        <div class="full field"><label for="formule">Formule envisagée</label>
           <select id="formule" name="formule"><option>À définir ensemble</option>{site.menus.slice().reverse().map((m) => <option>{m.nom}, {m.prix}</option>)}</select></div>
         <fieldset class="full"><legend>Besoins</legend>
           {['Privatisation de l’espace', 'Prise de parole ou projection', 'Sono ou DJ', 'Qualifs sur simulateur (Sim-Area)'].map((b) => <label class="check"><input type="checkbox" name="besoins" value={b} />{b}</label>)}
         </fieldset>
-        <div class="full"><label for="msg">Message</label><textarea id="msg" name="message"></textarea></div>
-        <div class="full"><button class="btn btn--primary" type="submit">Demander un devis</button></div>
+        <div class="full field"><label for="msg">Message</label><textarea id="msg" name="message"></textarea></div>
+        <div class="full devis__send">
+          <button class="btn btn--primary" type="submit">Demander un devis</button>
+          <p class="devis__status" data-status role="status" aria-live="polite"></p>
+        </div>
       </form>
     </div>
   </section>

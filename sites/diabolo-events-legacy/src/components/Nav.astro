@@ -1,19 +1,31 @@
 ---
+import { site, telHref } from '../data/site';
 interface Props { base: string; page: string }
 const { base, page } = Astro.props;
 const accueil = page === 'accueil' ? '' : base;
+const ouverts = site.horaires.map((h, i) => (h.creneaux.length ? (i + 1) % 7 : -1)).filter((n) => n >= 0).join(',');
+const heure = site.horaires.find((h) => h.creneaux.length)?.creneaux[0].ouverture ?? '18:00';
 ---
 <header class="banner">
-  <div class="container">
+  <p class="strip" data-debut={site.saison.debut} data-fin={site.saison.fin} data-ouverts={ouverts} data-heure={heure}>
+    <span class="strip__dot" aria-hidden="true"></span>
+    <span class="strip__txt" data-etat>{site.horairesResume}</span>
+    <a class="strip__tel" href={telHref()}>{site.telephone.replace('+32 ', '0')}</a>
+  </p>
+  <div class="container bar">
     <a class="banner__logo" href={base} aria-label="La Piste Mettet, accueil">
       <img src={`${base}photos/logo.png`} width="1844" height="752" alt="La Piste, race, food and drinks" />
     </a>
-    <nav aria-label="Principale">
+    <nav id="menu" popover aria-label="Principale">
+      <button class="menu__close btn btn--secondary" type="button" popovertarget="menu" popovertargetaction="hide">Fermer</button>
       <a href={`${accueil}#reglement`}>Règlement</a>
       <a href={`${accueil}#carte`}>La carte</a>
       <a href={`${accueil}#qualifs`}>Qualifs</a>
       <a href={`${base}entreprises/`} aria-current={page === 'entreprises' ? 'page' : undefined}>Entreprises</a>
-      <a class="btn btn--primary" href={`${accueil}#inscription`}>Inscrire mon équipe</a>
     </nav>
+    <a class="btn btn--primary banner__cta" href={`${accueil}#inscription`}>Inscrire mon équipe</a>
+    <button class="menu__btn" type="button" popovertarget="menu" aria-label="Menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2.5" /></svg>
+    </button>
   </div>
 </header>
