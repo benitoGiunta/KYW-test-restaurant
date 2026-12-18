@@ -2,6 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import { site, horaires, services, pratique } from '../data/site';
+const groupes: { jours: string[]; texte: string }[] = [];
+for (const h of horaires) {
+  const texte = h.midi || h.soir ? [h.midi && services.midi.lisible, h.soir && services.soir.lisible].filter(Boolean).join(' · ') : 'Fermé';
+  const g = groupes.find((x) => x.texte === texte);
+  if (g) g.jours.push(h.jour); else groupes.push({ jours: [h.jour], texte });
+}
 ---
 <Base title="Réserver une table" description="Réserver une table à L’Eau Vive, Route de Floreffe 37 à Profondeville : téléphone, e-mail, horaires, accès en train et plan.">
   <section class="entete wrap" aria-labelledby="titre-resa">
@@ -26,14 +32,14 @@ import { site, horaires, services, pratique } from '../data/site';
     <div class="infos__bloc">
       <h2 class="infos__titre">Horaires</h2>
       <dl class="horaires">
-        {horaires.map((h) => (
+        {groupes.map((g) => (
           <div class="horaires__ligne">
-            <dt>{h.jour}</dt>
-            <dd>{h.midi || h.soir ? [h.midi && services.midi.lisible, h.soir && services.soir.lisible].filter(Boolean).join(' · ') : 'Fermé'}</dd>
+            <dt>{g.jours.join(', ')}</dt>
+            <dd>{g.texte}</dd>
           </div>
         ))}
       </dl>
-      <p class="infos__note">{site.fermetureAnnuelle}</p>
+      <p class="infos__note">Congé annuel : de fin août à début septembre.</p>
     </div>
     <div class="infos__bloc">
       <h2 class="infos__titre">Adresse</h2>

@@ -3,3 +3,4 @@
 - 2026-12-18 · construction-2 legacy : vérifier l'identité du logo copié du dossier (`00-logo-blanc.webp` de eau-vive-profondeville était le logo de l'agence web du pied de page, « My Groom Service ») : l'ouvrir avec Read avant de le placer dans la nav ; une session sœur peut lancer `git pull --rebase --autostash` dans le même arbre et écraser des fichiers non commités : commiter la phase tôt.
 - 2026-12-18 · `text-transform: capitalize` sur un libellé d'horaires donne « Fermé Mardi Et Mercredi » : `lowercase` + `::first-letter { uppercase }` ; mesurer la meta description sur l'attribut, pas sur la ligne grep.
 - 2026-12-18 · sloplint --genre n'accepte que editorial, modern-minimal, atmospheric, playful (pas « restaurant ») ; le prompt phase-3 ne le dit pas.
+- 2026-12-18 : `rm -rf $VAR/...` est refusé par la garde du harnais ; rafraîchir la racine QA par `cp -rT dist/<slug>/<v> .qa-root/<slug>/<v>`, et lancer les shoot d'une page en arrière-plan (> 120 s).

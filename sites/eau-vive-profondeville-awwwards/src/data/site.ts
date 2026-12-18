@@ -11,7 +11,7 @@ export const eur = (n: number) => `${n}${NB}€`;
 export const site = {
   nom: 'L’Eau Vive',
   baseline: 'Restaurant deux étoiles Michelin, dans un ancien moulin au bord de la rivière',
-  description: 'L’Eau Vive, restaurant deux étoiles Michelin dans un ancien moulin du XVIIe siècle à Arbre (Profondeville) : cuisine française moderne, terrasse au bord de l’eau, menus et réservation.',
+  description: 'L’Eau Vive, restaurant deux étoiles Michelin dans un moulin du XVIIe siècle à Arbre (Profondeville) : cuisine française, terrasse sur l’eau, réservation.',
   typeCuisine: 'Française moderne, gastronomique',
   telephone: '+32 81 41 11 51',
   telephoneLisible: '081 41 11 51',
