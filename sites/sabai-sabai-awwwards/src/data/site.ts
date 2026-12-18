@@ -50,7 +50,7 @@ export const signatures = {
 
 export const histoire = [
   'Sabai Sabai SA est la société mère des groupes Thaï Café et Tenshi. Thaï Café se présente comme la première chaîne de restaurants thaïlandais de Belgique.',
-  'La presse (La Libre, mai 2025) situe le premier restaurant à Ixelles en 2003, ouvert par Michel De Bloos, rejoint en 2005 par Angel Zheng. À confirmer.',
+  'La presse (La Libre, mai 2025) situe le premier restaurant à Ixelles en 2003, ouvert par Michel De Bloos, rejoint en 2005 par Angel Zheng.',
   'À Forest, la maison est au 59 de la rue Marguerite Bervoets. La carte réunit currys, woks, soupes de la rue, dim sum du chef Wong et trois plats signés Yves Mattagne.',
 ];
 export const valeurs = [

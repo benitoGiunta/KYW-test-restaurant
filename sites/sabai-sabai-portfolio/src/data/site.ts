@@ -82,7 +82,6 @@ export const site: Restaurant = {
   typeCuisine: 'Cuisine thaïlandaise',
   adresse: { rue: 'Rue Marguerite Bervoets', numero: '59', cp: '1190', commune: 'Forest', pays: 'BE' },
   acces: [
-    { texte: 'Rue Marguerite Bervoets 59, à Forest (Bruxelles).', placeholder: false },
   ],
   geo: null,
   telephone: '02 888 80 80',
@@ -113,7 +112,7 @@ export const site: Restaurant = {
   histoire: [
     'Sabai Sabai est la société mère des groupes Thaï Café et Tenshi. Thaï Café se présente comme la première chaîne de restaurants thaïlandais de Belgique.',
     'À Forest, le restaurant se trouve au 59 de la rue Marguerite Bervoets, ouvert tous les jours de 12h00 à 22h30, sur place, à emporter ou en livraison.',
-    'D\u2019après La Libre (mai 2025), le premier Thaï Café aurait ouvert à Ixelles en 2003 sous l\u2019impulsion de Michel De Bloos, rejoint en 2005 par Angel Zheng (à confirmer).',
+    'D\u2019après La Libre (mai 2025), le premier Thaï Café aurait ouvert à Ixelles en 2003 sous l\u2019impulsion de Michel De Bloos, rejoint en 2005 par Angel Zheng.',
     'À la carte : le Pad Thai « préféré des Belges », quatre currys à partager en Curry Découverte, des dim sum signés du chef Wong et trois plats signés Yves Mattagne (Popia Koong, Look Chin Daeng et Buu Daeng).',
     'Le groupe met en avant les circuits courts avec l\u2019épicerie De Croock et KioBox, un emballage réutilisable qui a évité plus de cinq millions de boîtes à usage unique.',
   ],
