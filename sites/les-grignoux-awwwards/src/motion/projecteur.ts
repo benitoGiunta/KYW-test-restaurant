@@ -57,7 +57,7 @@ export function startProjecteur() {
       const r = gsap.ticker.deltaRatio();
       // Repos : la tache de lumière dérive sur la photo du hero (quelques % de sa largeur), le pointeur la tire.
       if (tache && heroVisible) {
-        gsap.set(tache, { xPercent: Math.sin(idle.t * 0.35) * 14 + idle.x * 18, yPercent: Math.cos(idle.t * 0.27) * 8 + idle.y * 10 });
+        gsap.set(tache, { xPercent: Math.sin(idle.t * 0.6) * 32 + idle.x * 18, yPercent: Math.cos(idle.t * 0.45) * 16 + idle.y * 10 });
       }
       if (!proj || !tete || !faisceau) return;
       // La variable : hauteur de lecture + pointeur (±10 %) + dérive lente (±12 px).

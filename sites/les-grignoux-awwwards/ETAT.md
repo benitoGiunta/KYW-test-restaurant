@@ -31,3 +31,8 @@
 - Horaires affichés tels quels avec la note « du 1er avril au 31 décembre ».
 - Prix de carte toujours à deux décimales (alignement).
 - Aucun avis ni note (non affichés par le client).
+
+## Phase 3 (construction-3, 18/12/2026) : QA faite
+- Corrections : aria-label de la marque, idleMotion (tache du hero), hover de la marque, pied sans phrase répétée, description a-propos < 160. Vérifié par shoot de l'accueil : idleMotion true, noHoverChange vide, 0 axe, 0 console, 0 échec.
+- Audit : 0 FAIL, 1 WARN faux positif (sitemap sous base). RAPPORT.md écrit. Pas de passe jury indépendante (pas d'outil Agent) : self-score non établi.
+- Reste : og.png non refait (instantané du hero de phase 1 conservé), jury indépendant, vide à droite du hero.

@@ -36,6 +36,7 @@ export const jours = [
   { jour: 'Samedi', bar: '12\u00a0h à minuit', cuisine: '12\u00a0h à 22\u00a0h', schema: 'Saturday', debut: '12:00', fin: '23:59' },
   { jour: 'Dimanche', bar: '12\u00a0h à 23\u00a0h', cuisine: '12\u00a0h à 21\u00a0h', schema: 'Sunday', debut: '12:00', fin: '23:00' },
 ] as const;
+export const horairesNoteCourte = 'Horaires annoncés du 1er avril au 31 décembre.';
 export const horairesNote = 'Horaires annoncés du 1er avril au 31 décembre. Dernier verre une demi-heure avant la fermeture. Jours fériés : bar de 12\u00a0h à 23\u00a0h, cuisine de 12\u00a0h à 21\u00a0h.';
 
 // Formules réelles (donnees.json > menus).
