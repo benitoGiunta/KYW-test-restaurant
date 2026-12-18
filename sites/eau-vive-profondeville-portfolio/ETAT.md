@@ -1,13 +1,16 @@
-# ETAT : eau-vive-profondeville, portfolio, construction phase 1/3
+# ETAT : eau-vive-profondeville, portfolio, construction phase 2/3
 
 ## Fait
 - Gabarit velours copié (sans dist, node_modules, rapports) ; DESIGN.md (matrice, décisions) ; `src/data/site.ts` rempli depuis `data/restaurants/eau-vive-profondeville/` ; 7 pages (accueil, carte, menus, maison, salon, réservation, 404) ; 19 photos WebP, OG, favicon ; palette anthracite et brique ; build OK (`pnpm build:site`, 7 pages, `dist/eau-vive-profondeville/portfolio/`).
 - Contrôles statiques : noindex et mention KYW présents, aucune trace de l'ancien restaurant dans dist, tous les assets photos existent.
 
-## Reste (phases 2 et 3)
-- Motion : vérifier le rideau, compteurs (17 puis « siècle », 35), onglets, loader ; mesurer LCP.
-- QA navigateur : shoot, audit, clics réels de l'en-tête (1440), bas de page, mobile 390, reduced motion.
-- Contrôler la hauteur du hero sur le nom « L'Eau Vive » (2 mots), le nom d'en-tête et le cercle « EV ; le titre de page « Les menus » dans la nav (5 liens) ; les 3 offres du `onglets` (texte plus long).
+## Phase 2 (faite)
+- Motion vérifié en navigateur (6 pages x 1440x900, 1280x720, 390, 390 reduced motion, 320) : 0 erreur console, 0 débordement horizontal, CTA du hero à 801 px (1440x900) et 628 px (1280x720), nom du hero sur une ligne. Loader, rideaux (tous levés après défilement), compteurs (2, 150, 17, 35 en valeur finale), onglets (clic, flèches, un seul panneau visible), menu mobile (ouverture, Échap), clics réels sur les 4 liens de l'en-tête (1440), bas de page (bandeau KYW, mention, un seul logo) : OK. Reduced motion : 0 rideau, opacité 1 partout, compteurs finaux, pas de loader, un onglet actif.
+- Corrigé : restes vert sapin et cuivre du gabarit dans `base.css` (voiles hero, onglets, formulaire, filigrane, galerie) passés à l'anthracite et à la brique ; `theme-color` ; commentaires ; voile des onglets recouvert par les photos (z-index -2 pour les photos) puis voile horizontal ajouté pour le texte sur photo claire ; encart « Les menus » de /menu/ (libellé dupliqué « Menu quatre services, 4 services » et « € » à la ligne) ; survol de la galerie sous `@media (hover: hover)`.
+- Signature conservée telle quelle : rideau (loader, transition, pans de chapitres) et chiffre monumental brique ; aucun composant ajouté.
+
+## Reste (phase 3)
+- Captures complètes (agent captures), audit axe, sloplint, LCP ; relecture des pages carte, histoire, privatisation, réservation en capture (non regardées en image, seulement mesurées).
 - `pnpm index`, commit de dist, RAPPORT.md.
 
 ## Décisions et hypothèses

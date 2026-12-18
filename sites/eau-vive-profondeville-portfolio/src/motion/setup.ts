@@ -1,5 +1,5 @@
 // Motion « Velours » : tout se dévoile comme un rideau. Loader = rideau baissé qui se lève ; transition de page = même
-// rideau ; chaque chapitre = pan vert sapin levé une fois ; chiffre cuivre qui compte ; citation dont les mots s'allument
+// rideau ; chaque chapitre = pan anthracite levé une fois ; chiffre brique qui compte ; citation dont les mots s'allument
 // au scrub ; onglets à barre (rotation 6 s, pause au survol, désactivée en reduced motion). Une horloge : GSAP.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -43,7 +43,7 @@ function heroIntro(intro: gsap.core.Timeline) {
   return () => { tl.kill(); gsap.set(mots, { clearProps: 'transform' }); };
 }
 
-/** Rideau : un pan vert sapin par section [data-rideau], levé une fois quand la section arrive au tiers de l'écran.
+/** Rideau : un pan anthracite par section [data-rideau], levé une fois quand la section arrive au tiers de l'écran.
  *  Reduced motion : le pan est `display: none` par le CSS (html:not(.motion)). */
 function rideaux() {
   if (prefersReducedMotion()) return () => {};
@@ -100,7 +100,7 @@ function citation() {
   return () => {};
 }
 
-/** Onglets à barre : la barre cuivre de l'onglet actif se remplit en 6 s puis passe au suivant ; pause au survol ou au
+/** Onglets à barre : la barre brique de l'onglet actif se remplit en 6 s puis passe au suivant ; pause au survol ou au
  *  focus ; clic ou flèches pour choisir. Reduced motion : pas de rotation, la barre de l'onglet actif est pleine (CSS). */
 function onglets() {
   const root = document.querySelector<HTMLElement>('[data-onglets]');

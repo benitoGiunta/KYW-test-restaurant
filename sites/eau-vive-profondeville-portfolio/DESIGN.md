@@ -31,4 +31,4 @@ Décision : **velours**. Fait pour une table gastronomique à nombres vrais, feu
 2. Contenu 100 % issu du dossier ; aucun avis ni chiffre inventé.
 3. Palette reprise de l'identité existante.
 
-Ce qui limite : pas de portraits individuels (chefs en groupe), outil de réservation inconnu (lien vers le site client), carte des vins inconnue, Black Angus à confirmer, animations et QA navigateur non faites (phases 2 et 3).
+Ce qui limite : pas de portraits individuels (chefs en groupe), outil de réservation inconnu (lien vers le site client), carte des vins inconnue, Black Angus à confirmer, QA navigateur complète (shoot, audit) à faire en phase 3.
