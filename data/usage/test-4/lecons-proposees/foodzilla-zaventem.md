@@ -1,1 +1,2 @@
 - 2026-12-18 · foodzilla-zaventem : restaurant ajouté à la base sans activité de restauration (annuaire tiers, BCE en faillite) ; la recherche client doit trancher « développable ou non » AVANT de lancer les agents de construction, sinon 3 variantes arrivent à la même impasse.
+- 2026-12-18 · construction-2 awwwards : la phase 2 est lancée alors que la phase 1 a conclu « site NON construit » (aucune activité de restauration) ; l'orchestrateur devrait lire la ligne « Décision » d'ETAT.md et sauter les phases 2 et 3 et les captures.
