@@ -81,7 +81,7 @@ html.motion .marquee__piste { animation: marquee 38s linear infinite; }
 .obj__svg { display: block; width: 100%; height: 100%; rotate: var(--r); filter: drop-shadow(0 0 0 transparent); transition: filter 0.3s; }
 .obj:hover .obj__svg, .obj.is-drag .obj__svg { filter: drop-shadow(0 10px 10px rgb(31 26 23 / 0.22)); }
 html.motion .obj.is-flottant .obj__svg { animation: flotte 4.5s ease-in-out infinite; animation-delay: var(--delai, 0s); }
-@keyframes flotte { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+@keyframes flotte { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
 .obj--corail { color: var(--c-corail-ink); }
 .obj--canard { color: var(--c-canard); }
 
@@ -111,7 +111,7 @@ html.motion .obj.is-flottant .obj__svg { animation: flotte 4.5s ease-in-out infi
 .tirage.is-drag { cursor: grabbing; box-shadow: 0 30px 50px rgb(31 26 23 / 0.3); }
 
 /* La table (signature) */
-.table { position: relative; min-height: 100svh; overflow: clip; }
+.table { position: relative; min-height: 100svh; overflow: clip; padding-block: 0; }
 .table__titre { position: absolute; inset: auto 0; top: 50%; translate: 0 -50%; z-index: 1; text-align: center; pointer-events: none; }
 .table__titre h2 { font-size: var(--t-xl); color: var(--c-lin); }
 .table__titre p { font-family: var(--f-display); font-style: italic; font-size: var(--t-m); margin-top: 0.4em; color: var(--c-lin); }
@@ -127,7 +127,7 @@ html.motion .badge svg { animation: tourne 14s linear infinite; }
 .badge text { font-family: var(--f-body); font-weight: 700; font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; fill: currentColor; }
 /* La main reste petite au centre : `.badge svg` (absolu, 100 %) l'agrandissait à toute la pastille (REVISION-1, F2-6). */
 .badge .badge__main { position: relative; inset: auto; width: 2.2rem; height: 2.2rem; }
-.table__rail { display: none; }
+.table .table__rail { display: none; }
 
 /* Le menu : carte blanche */
 /* La carte part d'un scale > 1 (data-reveal="scale") : avant sa révélation elle débordait de 10 px en 390 px. */
@@ -150,8 +150,9 @@ html.motion .badge svg { animation: tourne 14s linear infinite; }
 
 /* Avis : mot géant + cartes */
 .avis { overflow: clip; }
-.avis__mot { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-size: var(--t-mega); color: var(--c-corail-ink); opacity: 0.55; filter: blur(var(--flou, 0px)); pointer-events: none; white-space: nowrap; line-height: 1; }
+.avis__mot { position: absolute; left: 50%; top: 78%; translate: -50% -50%; font-size: var(--t-mega); color: var(--c-corail-ink); opacity: 0.55; filter: blur(var(--flou, 0px)); pointer-events: none; white-space: nowrap; line-height: 1; }
 html.motion .avis__mot { --flou: 14px; }
+.avis .meta { margin-bottom: calc(var(--u) * 4); }
 .avis__cartes { position: relative; z-index: 1; display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start; }
 .carte-avis { display: grid; gap: 0.8em; padding: calc(var(--u) * 2.5); background: rgb(255 253 248 / 0.86); backdrop-filter: blur(6px); border-radius: var(--radius); box-shadow: 0 16px 36px rgb(31 26 23 / 0.14); rotate: var(--r); transition: rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .carte-avis:hover { rotate: 0deg; }
@@ -265,8 +266,8 @@ html.motion .avis__mot { --flou: 14px; }
   .table { min-height: 0; }
   .table__scene { display: none; }
   .table__titre { position: static; translate: none; margin-bottom: calc(var(--u) * 3); }
-  .table__rail { display: flex; }
-  .table__rail .tirage { --w: 14rem; rotate: var(--r); cursor: default; }
+  .table .table__rail { display: flex; margin-inline: 0; }
+  .table__rail .tirage { --w: 14rem; rotate: var(--r); cursor: default; padding-bottom: 2rem; }
   .badge { position: relative; right: auto; bottom: auto; width: 6.5rem; height: 6.5rem; margin: calc(var(--u) * 2) auto 0; }
   .carte { padding: calc(var(--u) * 3) calc(var(--u) * 2); }
   .carte-avis:nth-child(even) { margin-top: 0; }
@@ -286,3 +287,22 @@ html:not(.motion) .table__titre { position: static; translate: none; padding-top
 html:not(.motion) .carte-avis, html:not(.motion) .grille-photos .tirage { rotate: 0deg; }
 html:not(.motion) .avis__mot { opacity: 0.25; }
 html:not(.motion) .section--canard .btn { transition: none; }
+
+/* Table : bouton de remise en place, badge qui s'efface après le premier tirage attrapé, pose des tirages */
+.table .table__reset { position: absolute; left: var(--gutter); bottom: calc(var(--u) * 3); z-index: 3; color: var(--c-lin); border-color: var(--c-lin); }
+.table .table__reset[hidden] { display: none; }
+.table .table__reset:hover { color: var(--c-ink); }
+@media (max-width: 767px) { .table .table__reset { display: none; } }
+html:not(.motion) .table__reset { display: none; }
+.badge { transition: opacity 0.5s, scale 0.5s; }
+.badge.is-quitte { opacity: 0; scale: 0.6; }
+.table__scene .tirage:hover { box-shadow: 0 22px 40px rgb(0 0 0 / 0.35); }
+.table__scene .tirage.is-pose { animation: pose 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes pose { 0% { scale: 1.06; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .table__scene .tirage.is-pose { animation: none; } .badge { transition: none; } }
+@media (min-width: 768px) { .table__titre h2 { font-size: clamp(2.2rem, 5.2vw, 4.75rem); white-space: nowrap; } }
+html:not(.motion) .table__scene { padding-inline: var(--gutter); }
+html:not(.motion) .table__scene .tirage { width: 100%; }
+html:not(.motion) .table { padding-bottom: calc(var(--u) * 14); }
+.pour-mobile { display: none; }
+@media (max-width: 767px) { .pour-bureau { display: none; } .pour-mobile { display: inline; } .table .badge { display: none; } }

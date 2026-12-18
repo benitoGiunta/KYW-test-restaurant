@@ -37,9 +37,11 @@ function marquee() {
   const horaires = JSON.parse(root.dataset.horaires || '[]') as { j: string; c: { ouverture: string; fermeture: string }[] }[];
   const parJour = (j: string) => horaires.find((h) => h.j === j);
   const peindre = () => {
-    const d = new Date();
-    const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    const auj = parJour(jours[d.getDay()]);
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+    const hhmm = `${parts.hour}:${parts.minute}`;
+    const jourIdx = jours.indexOf(parts.weekday);
+    const d = { getDay: () => jourIdx };
+    const auj = parJour(jours[jourIdx]);
     let texte = 'Horaires du jour';
     let etat = '';
     const ouvert = auj?.c.find((c) => c.ouverture <= hhmm && hhmm < c.fermeture);
@@ -60,7 +62,7 @@ function marquee() {
 }
 
 /** Rend un élément saisissable : Draggable x,y borné au parent, zIndex au drag, inertie maison, flèches au clavier. */
-function saisissable(el: HTMLElement, bounds: HTMLElement, opts: { exclure?: HTMLElement | null; rebond?: boolean } = {}) {
+function saisissable(el: HTMLElement, bounds: HTMLElement, opts: { exclure?: HTMLElement | null; rebond?: boolean; surPrise?: () => void } = {}) {
   let z = 10;
   let vx = 0, vy = 0, lastX = 0, lastY = 0, lastT = 0;
   const xTo = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3.out' });
@@ -69,10 +71,11 @@ function saisissable(el: HTMLElement, bounds: HTMLElement, opts: { exclure?: HTM
     type: 'x,y',
     bounds,
     zIndexBoost: false,
-    onPress() { el.classList.add('is-drag'); el.classList.remove('is-flottant'); el.style.zIndex = String(++z + 20); lastX = this.x; lastY = this.y; lastT = performance.now(); vx = vy = 0; },
+    onPress() { opts.surPrise?.(); el.classList.add('is-drag'); el.classList.remove('is-flottant'); el.style.zIndex = String(++z + 20); lastX = this.x; lastY = this.y; lastT = performance.now(); vx = vy = 0; },
     onDrag() { const t = performance.now(); const dt = Math.max(1, t - lastT); vx = (this.x - lastX) / dt; vy = (this.y - lastY) / dt; lastX = this.x; lastY = this.y; lastT = t; },
     onRelease() {
       el.classList.remove('is-drag');
+      el.classList.remove('is-pose'); void el.offsetWidth; el.classList.add('is-pose');
       const d = this as Draggable;
       const cibleX = gsap.utils.clamp(d.minX, d.maxX, d.x + vx * 140);
       const cibleY = gsap.utils.clamp(d.minY, d.maxY, d.y + vy * 140);
@@ -90,6 +93,7 @@ function saisissable(el: HTMLElement, bounds: HTMLElement, opts: { exclure?: HTM
     const dy = e.key === 'ArrowDown' ? pas : e.key === 'ArrowUp' ? -pas : 0;
     if (!dx && !dy) return;
     e.preventDefault();
+    opts.surPrise?.();
     el.style.zIndex = String(++z + 20);
     gsap.to(el, { x: `+=${dx}`, y: `+=${dy}`, duration: 0.25, ease: 'power2.out', onComplete: () => drag.applyBounds(bounds) });
   };
@@ -121,19 +125,31 @@ function heroObjets(intro: gsap.core.Timeline) {
   return () => cleanups.forEach((c) => c());
 }
 
-/** La table : tirages posés en stagger avec rotation, puis saisissables (desktop) ; rail en mobile. */
+/** La table : tirages posés en stagger avec rotation, puis saisissables (desktop) ; rail en mobile. Bouton « tout remettre en place ». */
 function table() {
   const scene = document.querySelector<HTMLElement>('[data-table-scene]');
   if (!scene || isMobile() || getComputedStyle(scene).display === 'none') return () => {};
   const items = [...scene.querySelectorAll<HTMLElement>('[data-tirage], [data-obj]')];
+  const reset = document.querySelector<HTMLButtonElement>('[data-table-reset]');
+  const badge = document.querySelector<HTMLElement>('[data-badge]');
   const cleanups: (() => void)[] = [];
+  const surPrise = () => { badge?.classList.add('is-quitte'); if (reset) reset.hidden = false; };
+  const armer = (liste: HTMLElement[]) => liste.forEach((t) => cleanups.push(saisissable(t, scene, { surPrise })));
+  const remettre = () => {
+    if (!reset) return;
+    const tl = gsap.to(items, { x: 0, y: 0, duration: prefersReducedMotion() ? 0 : 0.8, ease: 'power3.inOut', stagger: 0.04, onUpdate: () => items.forEach((t) => Draggable.get(t)?.update()), onComplete: () => items.forEach((t) => Draggable.get(t)?.update()) });
+    reset.hidden = true; badge?.classList.remove('is-quitte');
+    cleanups.push(() => tl.kill());
+  };
+  reset?.addEventListener('click', remettre);
+  cleanups.push(() => reset?.removeEventListener('click', remettre));
   if (prefersReducedMotion()) {
-    scene.querySelectorAll<HTMLElement>('[data-tirage]').forEach((t) => cleanups.push(saisissable(t, scene)));
+    armer([...scene.querySelectorAll<HTMLElement>('[data-tirage]')]);
     return () => cleanups.forEach((c) => c());
   }
   const tl = gsap.timeline({
     scrollTrigger: { trigger: scene, start: 'top 70%', once: true },
-    onComplete: () => items.forEach((t) => cleanups.push(saisissable(t, scene))),
+    onComplete: () => armer(items),
   });
   tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'back.out(1.6)', stagger: { each: 0.06, from: 'random' } });
   cleanups.push(() => tl.kill());

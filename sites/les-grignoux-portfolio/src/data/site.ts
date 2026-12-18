@@ -146,7 +146,7 @@ export const guinguette = {
   heroTitre: ['Un plat, un verre,', 'un film'],
   slogan: { texte: 'la brasserie à côté du cinéma', placeholder: false },
   objets: [
-    { id: 'parasol', label: 'Parasol dessiné au trait', x: 6, y: 10, r: -12, taille: 150, mobile: true, mx: 4 },
+    { id: 'parasol', label: 'Parasol dessiné au trait', x: 2, y: 1, r: -12, taille: 140, mobile: true, mx: 4 },
     { id: 'verre', label: 'Verre à pied dessiné au trait', x: 84, y: 8, r: 10, taille: 110, mobile: false },
     { id: 'frites', label: 'Cornet de frites dessiné au trait', x: 10, y: 66, r: 8, taille: 130, mobile: true, mx: 40 },
     { id: 'fourchette', label: 'Fourchette dessinée au trait', x: 30, y: 78, r: -40, taille: 120, mobile: false },
@@ -155,14 +155,14 @@ export const guinguette = {
   ] as Objet[],
   /** La table : 8 tirages découpés dans les deux photos du dossier (les trois derniers viennent du Caféo, à Namur). */
   tirages: [
-    { src: '/photos/s/escalier.webp', alt: "L'escalier tournant sombre de la Brasserie Sauvenière et sa rampe", x: 4, y: 6, r: -7, legende: "L'escalier", placeholder: false },
-    { src: '/photos/s/banquettes.webp', alt: 'Banquettes vertes au premier plan, tables hautes et tabourets derrière', x: 24, y: 3, r: 5, legende: 'Les banquettes vertes', placeholder: false },
-    { src: '/photos/s/bar-vert.webp', alt: 'Le comptoir vert de la brasserie, tabourets et table haute devant', x: 44, y: 5, r: -3, legende: 'Le comptoir', placeholder: false },
-    { src: '/photos/s/plante.webp', alt: 'Grande plante verte près de la baie vitrée, tables hautes et tabourets', x: 64, y: 3, r: 8, legende: 'Près de la baie', placeholder: false },
-    { src: '/photos/s/projecteurs.webp', alt: 'Rails de projecteurs noirs au plafond, comme dans une salle de cinéma', x: 82, y: 8, r: -5, legende: 'Des projecteurs, comme au cinéma', placeholder: false },
-    { src: '/photos/s/cafeo-tablee.webp', alt: 'Clients attablés devant des assiettes au Caféo, à Namur', x: 6, y: 48, r: 6, legende: 'Caféo, à Namur', placeholder: false },
-    { src: '/photos/s/cafeo-comptoir.webp', alt: 'Entrée du service au comptoir du Caféo, à Namur', x: 30, y: 52, r: -8, legende: 'Au comptoir, Caféo', placeholder: false },
-    { src: '/photos/s/cafeo-salle.webp', alt: 'La salle du Caféo, tables en bois et spots au plafond', x: 58, y: 50, r: 4, legende: 'La salle du Caféo', placeholder: false },
+    { src: '/photos/s/escalier.webp', alt: "L'escalier tournant sombre de la Brasserie Sauvenière et sa rampe", x: 5, y: 4, r: -7, legende: "L'escalier", placeholder: false },
+    { src: '/photos/s/banquettes.webp', alt: 'Banquettes vertes au premier plan, tables hautes et tabourets derrière', x: 27, y: 2, r: 5, legende: 'Les banquettes vertes', placeholder: false },
+    { src: '/photos/s/bar-vert.webp', alt: 'Le comptoir vert de la brasserie, tabourets et table haute devant', x: 49, y: 4, r: -3, legende: 'Le comptoir', placeholder: false },
+    { src: '/photos/s/plante.webp', alt: 'Grande plante verte près de la baie vitrée, tables hautes et tabourets', x: 71, y: 2, r: 6, legende: 'Près de la baie', placeholder: false },
+    { src: '/photos/s/projecteurs.webp', alt: 'Rails de projecteurs noirs au plafond, comme dans une salle de cinéma', x: 69, y: 64, r: -5, legende: 'Des projecteurs, comme au cinéma', placeholder: false },
+    { src: '/photos/s/cafeo-tablee.webp', alt: 'Clients attablés devant des assiettes au Caféo, à Namur', x: 8, y: 62, r: 6, legende: 'Caféo, à Namur', placeholder: false },
+    { src: '/photos/s/cafeo-comptoir.webp', alt: 'Entrée du service au comptoir du Caféo, à Namur', x: 31, y: 64, r: -7, legende: 'Au comptoir, Caféo', placeholder: false },
+    { src: '/photos/s/cafeo-salle.webp', alt: 'La salle du Caféo, tables en bois et spots au plafond', x: 54, y: 62, r: 4, legende: 'La salle du Caféo', placeholder: false },
   ] as Tirage[],
   /** Pictogramme au trait par catégorie de carte. */
   pictos: [
