@@ -3,7 +3,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import KywFooter from '@kyw/footer';
 import '../styles/page.css';
-import { resto } from '../data/site';
+import { resto, horaires } from '../data/site';
 interface Props { title: string; description: string; page: string }
 const { title, description, page } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -14,6 +14,7 @@ const ldJson = JSON.stringify({
   '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.nom, url: new URL(base, Astro.site).href,
   telephone: resto.tel, email: resto.email,
   address: { '@type': 'PostalAddress', streetAddress: '12 place Xavier Neujean', postalCode: '4000', addressLocality: 'Liège', addressCountry: 'BE' },
+  openingHoursSpecification: horaires.map((h, i) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i], opens: h.bar.startsWith('12') ? '12:00' : '11:00', closes: h.bar.endsWith('minuit') ? '00:00' : '23:00' })),
   servesCuisine: ['Brasserie', 'Végétarien'], acceptsReservations: false, sameAs: [resto.facebook],
 });
 ---
@@ -37,6 +38,7 @@ const ldJson = JSON.stringify({
     <meta property="og:locale" content="fr_BE" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(`${base}photos/salle-sauveniere-1200.webp`, Astro.site).href} />
     <meta name="twitter:card" content="summary" />
     {page === 'index' && <script type="application/ld+json" set:html={ldJson} />}
   </head>

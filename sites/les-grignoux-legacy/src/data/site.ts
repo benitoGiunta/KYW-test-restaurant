@@ -29,9 +29,9 @@ export const nav = [
   { href: 'autres-brasseries/', label: 'Les autres brasseries' },
 ];
 export const autres = [
-  { nom: 'Café Le Parc', lieu: 'Rue Paul-Joseph Carpay 39, 4020 Liège (Droixhe)', detail: 'Ouvert du mercredi au dimanche, du 1er octobre au 31 mars. Téléphone : +32 4 343 05 06.', url: 'https://www.grignoux.be/fr/cafe-le-parc', logo: 'cafe-le-parc' },
-  { nom: 'Caféo', lieu: 'Rue des Carmes 49, 5000 Namur', detail: 'La brasserie du cinéma Caméo. Contact : cafeo@grignoux.be.', url: 'https://www.grignoux.be/fr/cafeo', logo: 'cafeo' },
-  { nom: 'Ciné P’tit Dej', lieu: 'Liège et Namur', detail: 'Petit-déjeuner buffet à 9 h 00, puis séance à 11 h 00, le dimanche.', url: 'https://www.grignoux.be/fr/cineptitdej', logo: null },
+  { nom: 'Café Le Parc', court: 'du Café Le Parc', lieu: 'Rue Paul-Joseph Carpay 39, 4020 Liège (Droixhe)', detail: 'Ouvert du mercredi au dimanche, du 1er octobre au 31 mars. Téléphone : +32 4 343 05 06.', url: 'https://www.grignoux.be/fr/cafe-le-parc', logo: 'cafe-le-parc' },
+  { nom: 'Caféo', court: 'du Caféo', lieu: 'Rue des Carmes 49, 5000 Namur', detail: 'La brasserie du cinéma Caméo. Contact : cafeo@grignoux.be.', url: 'https://www.grignoux.be/fr/cafeo', logo: 'cafeo' },
+  { nom: 'Ciné P’tit Dej', court: 'du Ciné P’tit Dej', lieu: 'Liège et Namur', detail: 'Petit-déjeuner buffet à 9 h 00, puis séance à 11 h 00, le dimanche.', url: 'https://www.grignoux.be/fr/cineptitdej', logo: null },
 ];
 export const credits = {
   tireuses: { txt: 'Trougnouf, CC BY 4.0, Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:Tireuses_%C3%A0_bi%C3%A8re_Aux_Amis_R%C3%A9unis_%C3%A0_Tournai,_BE_(DSCF8335).jpg' },
