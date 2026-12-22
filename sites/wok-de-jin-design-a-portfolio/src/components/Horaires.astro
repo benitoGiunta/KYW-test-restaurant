@@ -1,0 +1,47 @@
+---
+import { semaine } from '../data/resto.js';
+---
+<table class="hor">
+  <caption class="lab hor__cap">Horaires d’ouverture</caption>
+  <tbody>
+    {semaine.map((x) => (
+      <tr data-d={x.d} class:list={{ 'is-ferme': !x.s }}>
+        <th scope="row">{x.j}</th>
+        {x.s ? (
+          <>
+            <td class="num">{x.s[0][0]}–{x.s[0][1]}</td>
+            <td class="num">{x.s[1][0]}–{x.s[1][1]}</td>
+          </>
+        ) : (
+          <td colspan="2">Fermé</td>
+        )}
+      </tr>
+    ))}
+  </tbody>
+</table>
+<script>
+  try {
+    const wd = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short' }).format(new Date());
+    const d = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(wd);
+    document.querySelectorAll(`.hor tr[data-d="${d}"]`).forEach((tr) => {
+      tr.classList.add('is-auj');
+      tr.querySelector('th')?.insertAdjacentHTML('beforeend', ' <span class="hor__auj">aujourd’hui</span>');
+    });
+  } catch {}
+</script>
+<style>
+  .hor { width: 100%; border-collapse: collapse; }
+  .hor__cap { text-align: left; padding-bottom: .6rem; color: var(--ink-2); }
+  .hor tr { border-top: 1px solid var(--rule-soft); }
+  .hor tr:last-child { border-bottom: 1px solid var(--rule-soft); }
+  .hor th, .hor td { padding: .7rem 0; text-align: left; font-weight: 400; }
+  .hor th { font-weight: 600; }
+  .hor td { text-align: right; padding-left: 1rem; white-space: nowrap; }
+  .hor th { white-space: nowrap; }
+  .hor .is-ferme td { color: var(--red); font-weight: 700; }
+  .hor :global(.is-auj) { background: var(--tint); }
+  .hor :global(.is-auj th) { padding-left: .5rem; }
+  .hor :global(.is-auj td:last-child) { padding-right: .5rem; }
+  .hor :global(.hor__auj) { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin-left: .35rem; }
+  @media (max-width: 480px) { .hor { font-size: .875rem; } .hor td { padding-left: .5rem; } .hor :global(.hor__auj) { display: none; } }
+</style>

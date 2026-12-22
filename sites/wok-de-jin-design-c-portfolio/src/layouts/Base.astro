@@ -1,0 +1,143 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import serifUrl from '../assets/fonts/instrument-serif-latin.woff2?url';
+import serifItUrl from '../assets/fonts/instrument-serif-italic-latin.woff2?url';
+import sansUrl from '../assets/fonts/instrument-sans-latin.woff2?url';
+import logo from '../assets/photos/16-logo.png';
+import { Image, getImage } from 'astro:assets';
+import { resto, horaires } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  page: 'accueil' | 'carte' | 'maison' | 'reveillon' | 'infos';
+  theme?: 'ink' | 'paper';
+}
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png' });
+const liens = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'carte', href: base + 'carte/', label: 'Buffet et tarifs' },
+  { id: 'maison', href: base + 'maison/', label: 'La maison' },
+  { id: 'reveillon', href: base + 'reveillon/', label: 'Réveillon' },
+  { id: 'infos', href: base + 'infos/', label: 'Infos pratiques' },
+];
+const fontFaces = `
+@font-face{font-family:"Instrument Serif";src:url(${serifUrl}) format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Serif";src:url(${serifItUrl}) format("woff2");font-weight:400;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";src:url(${sansUrl}) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#15100D" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/png" href={favicon.src} />
+    <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontFaces}></style>
+    <slot name="head" />
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href={base} aria-label="Wok de Jin, accueil">
+          <Image src={logo} alt="" width={44} height={44} class="brand__seal" loading="eager" />
+          <span class="brand__name">Wok de Jin</span>
+        </a>
+        <nav class="site-nav" aria-label="Navigation principale">
+          <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+            <span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            {liens.map((l) => (
+              <li><a href={l.href} aria-current={l.id === page ? 'page' : undefined}>{l.label}</a></li>
+            ))}
+            <li class="site-menu__call"><a class="btn btn--ghost btn--sm" href={resto.telHref}>Appeler · {resto.telAffiche}</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenu">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap site-footer__grid">
+        <div>
+          <p class="eyebrow eyebrow--ink">Wok de Jin</p>
+          <p class="site-footer__lead">Buffet asiatique à volonté à Jambes.</p>
+        </div>
+        <div>
+          <h2 class="site-footer__h">Adresse</h2>
+          <address>
+            {resto.adresse.rue}<br />{resto.adresse.ville}
+          </address>
+          <a class="link-ink" href={resto.mapsUrl} rel="noopener">Itinéraire (Google Maps)</a>
+        </div>
+        <div>
+          <h2 class="site-footer__h">Horaires</h2>
+          <p>Tous les jours sauf le mardi<br />12:00–14:00 et 18:00–22:30</p>
+        </div>
+        <div>
+          <h2 class="site-footer__h">Réserver</h2>
+          <p><a class="link-ink" href={resto.telHref}>{resto.telAffiche}</a></p>
+          <p><a class="link-ink" href={resto.reveillonUrl} rel="noopener">Réveillon : réservation en ligne</a></p>
+        </div>
+      </div>
+    </footer>
+    <KywFooter base={import.meta.env.BASE_URL} />
+
+    <script>
+      // Navigation : une seule liste, en ligne quand elle tient, en popover sinon (Modern Web Guidance › navbar).
+      const header = document.querySelector<HTMLElement>('.site-header');
+      const inner = header?.querySelector<HTMLElement>('.header-inner');
+      const menu = header?.querySelector<HTMLElement>('#site-menu');
+      const button = header?.querySelector<HTMLButtonElement>('.menu-button');
+      const hasPopover = Object.prototype.hasOwnProperty.call(HTMLElement.prototype, 'popover');
+      if (header && inner && menu && button) {
+        if (!hasPopover) {
+          // Repli sans dépendance : le bouton bascule une classe.
+          menu.removeAttribute('popover');
+          button.addEventListener('click', () => {
+            const open = menu.classList.toggle('is-open');
+            button.setAttribute('aria-expanded', String(open));
+          });
+        }
+        let lastWidth = 0;
+        const sync = () => {
+          const width = header.clientWidth;
+          const wasWide = header.classList.contains('is-wide');
+          if (!wasWide && width <= lastWidth) { lastWidth = width; return; }
+          lastWidth = width;
+          const wasOpen = hasPopover && menu.matches(':popover-open');
+          header.classList.add('is-measuring', 'is-wide');
+          if (hasPopover) menu.removeAttribute('popover');
+          const wide = inner.scrollWidth <= inner.clientWidth;
+          if (!wide) {
+            header.classList.remove('is-wide');
+            if (hasPopover) {
+              menu.setAttribute('popover', 'auto');
+              if (wasOpen) menu.showPopover();
+            }
+          }
+          requestAnimationFrame(() => header.classList.remove('is-measuring'));
+        };
+        const ro = new ResizeObserver(sync);
+        ro.observe(header);
+        ro.observe(menu);
+      }
+    </script>
+  </body>
+</html>
