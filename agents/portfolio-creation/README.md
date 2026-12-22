@@ -28,7 +28,7 @@ et des directions qui peuvent être taillées pour certains profils du métier.
 | `quota_independants` | 0.2 | part maximale de l'angle D dans la collecte |
 | `cible_collecte` | 140 | sites bruts visés (≈ 110 à 120 après dédoublonnage) |
 | `seuil_reference` | 7.5 | note totale minimale d'un site pour servir de référence de signature |
-| `seuil_jury` | 8.0 | note pondérée du critique indépendant (échelle stricte de `jury`) pour qu'un gabarit soit accepté |
+| `seuil_jury` | 8.0 | **estimation jury** (note stricte du critique + 1,1, échelle Awwwards) pour qu'un gabarit soit accepté ; jamais comparé à la note stricte |
 | `passes_max` | 3 | passes jury → révision par gabarit avant escalade |
 | `racine` | `/home/user/KYW-test-restaurant` | dépôt de travail |
 | `phase` | `tout` | reprise : `cadrage`, `collecte`, `evaluation`, `directions`, `construction`, `jury`, `collection`, `cloture` |

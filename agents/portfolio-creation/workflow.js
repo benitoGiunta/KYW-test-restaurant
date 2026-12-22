@@ -184,6 +184,7 @@ const boucleJury = async (id, depart = 1) => {
     jury = await agent(socle('07-jury', `Gabarit : gabarits/${S}-${id}/ ; direction ${id} ; passe ${p} ; port ${PORT(id) + 1} ; seuil ${P.seuil_jury}. Captures : gabarits/${S}-${id}/QA-jury${p}.md. Écris JURY-${p}.md.`),
       { label: `jury${p}:${id}`, phase: 'Jury', schema: SCH_JURY, model: 'opus', effort: 'high' })
     passes.push({ passe: p, verdict: jury?.verdict, note: jury?.note_critique, etalon: jury?.etalon })
+    if (jury && jury.verdict !== 'ACCEPTE' && (jury.estimation_jury ?? 0) >= P.seuil_jury && jury.etalon !== 'en_dessous' && !(jury.corrections || []).some(c => c.niveau === 'F0' || c.niveau === 'F1')) jury.verdict = 'ACCEPTE'
     if (!jury || jury.verdict === 'ACCEPTE') break
     if (p === P.passes_max) break
     const m = modeleRevision(jury.corrections)

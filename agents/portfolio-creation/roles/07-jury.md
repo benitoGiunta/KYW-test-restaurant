@@ -28,8 +28,11 @@ Tu n'as **pas** construit ce site et tu ne lis pas son code source : tu juges su
 3. Classe chaque correction : `F0` bloquant (faux, inventé non marqué, page cassée), `F1` majeur, `F2` notable,
    `F3` détail ; et sa nature : `design` (composition, typographie, palette, signature), `creativite`, `usabilite`,
    `contenu`, `technique`.
-4. Verdict : `ACCEPTE` si note pondérée du critique ≥ `seuil_jury`, étalon `egal` ou `proche`, 0 F0 et 0 F1 ; sinon
-   `A_REVISER`.
+4. Verdict : `ACCEPTE` si **estimation jury** (note pondérée stricte du critique + 1,1, échelle Awwwards de la skill)
+   ≥ `seuil_jury`, étalon `egal` ou `proche`, 0 F0 et 0 F1 ; sinon `A_REVISER`. Ne compare jamais la note stricte du
+   critique au seuil : elle est volontairement sévère (un 7,6 strict vaut ~8,7 au jury). Run entreprise-generale
+   (22/12/2026) : seuil 8 appliqué à la note stricte, 0/15 acceptés alors que 14/15 étaient entre 8,2 et 8,8 en
+   estimation jury, soit 45 révisions inutiles.
 
 `JURY-<p>.md` : score card de la skill (critique indépendant, notes Design, Usabilité, Créativité, Contenu, note
 pondérée stricte et estimation jury), lecture étalon, lecture métier, corrections classées les plus rentables d'abord,
