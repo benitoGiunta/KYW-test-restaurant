@@ -1,0 +1,236 @@
+---
+import Base from '../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import salle from '../assets/01-salle-des-coffres.jpg';
+import bouchons from '../assets/04-decor-bouchons.jpg';
+import friture from '../assets/02-plat-friture-poisson.jpg';
+import { d, href, tel, prix, plage, adresse, categorie } from '../lib/doria.js';
+
+const pizzas = categorie('Pizzas').plats;
+const marinara = pizzas.find((p) => p.nom === 'Marinara');
+const maradona = pizzas.find((p) => p.nom === 'Diego Armando Maradona');
+const osso = categorie('Viandes').plats.find((p) => p.nom.startsWith('Osso'));
+const pasta = categorie('Pasta').plats;
+const pMin = Math.min(...pasta.map((p) => p.prix));
+const pMax = Math.max(...pasta.map((p) => p.prix));
+const verre = categorie('Vins au verre et pichets').plats.find((p) => p.nom.includes('Luigi'));
+
+const registre = [
+  { n: '02', titre: 'Pizzas & pains', ligne: `${pizzas.length} références, de la ${marinara.nom} à ${prix(marinara.prix)} à la ${maradona.nom} à ${prix(maradona.prix)}.`, note: 'Tomate San Marzano, fior di latte ; fior di latte sans lactose sur demande.', ancre: 'pizzas' },
+  { n: '03', titre: 'Pasta', ligne: `${pasta.length} assiettes de ${prix(pMin)} à ${prix(pMax)}, de l’arrabbiata à la zozzona.`, note: 'Pâtes fraîches bio artisanales Eggusto : + 2,50 €.', ancre: 'pasta' },
+  { n: '04', titre: 'Viandes', ligne: `${osso.nom}, ${osso.description.toLowerCase()} : ${prix(osso.prix)}.`, note: 'Escalopes de veau panées milanese, pizzaiola, gorgonzola ou vesuvio.', ancre: 'viandes' },
+];
+
+const suggestions = [
+  { nom: 'Pizza aux cèpes', prix: 18, desc: 'Cèpes, fior di latte, saucisse au fenouil, speck, copeaux de parmesan' },
+  { nom: 'Risotto aux cèpes', prix: 20, desc: 'Préparé à la commande, 30 minutes' },
+  { nom: 'Panna cotta', prix: 8, desc: 'Fruits des bois, chocolat blanc, zeste de citron' },
+];
+---
+<Base page="accueil" title="Pizzeria Doria — pizzeria-trattoria dans une ancienne banque, Malonne (Namur)" description="Pizzas, pâtes fraîches et cuisine italienne chez Rocco et Luigi, dans la salle des coffres d’une ancienne banque à Malonne. Horaires, carte et réservation par téléphone.">
+  <section class="hero on-ink" aria-labelledby="titre">
+    <div class="hero__grid wrap">
+      <div class="hero__text">
+        <div class="ledger-wrap">
+          <p class="plate"><span class="keyhole" aria-hidden="true"></span>Malonne · Namur — depuis 2017</p>
+          <dl class="ledger">
+            <div><dt>Ouverture</dt><dd>octobre 2017</dd></div>
+            <div><dt>Ancienne banque, rue Fond de Malonne 66</dt><dd>mai 2023</dd></div>
+            <div><dt>Pizzas et pains à la carte</dt><dd>{pizzas.length}</dd></div>
+            <div><dt>Pâtes fraîches bio Eggusto</dt><dd>+ 2,50 €</dd></div>
+          </dl>
+        </div>
+        <div>
+        <h1 id="titre" class="hero__title"><span class="hero__name">Doria</span><span class="hero__kicker">Pizzeria-trattoria dans une ancienne banque</span></h1>
+        <p class="lead hero__lead">Rocco et Luigi servent pizzas, pâtes fraîches et classiques italiens dans la salle des coffres d’une banque restaurée, rue Fond de Malonne.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href={tel.href}>Réserver · {tel.affiche}</a>
+          <a class="btn btn--ghost" href={href('carte/')}>Ouvrir la carte</a>
+        </div>
+        </div>
+      </div>
+      <figure class="hero__photo">
+        <Picture src={salle} formats={['avif', 'webp']} widths={[400, 640]} sizes="(min-width: 64rem) 40rem, 100vw" alt="La salle des coffres : murs de casiers métalliques numérotés, plafond de bois, tables en bois et chaises noires." loading="eager" fetchpriority="high" />
+        <figcaption class="plate plate--steel"><span class="keyhole" aria-hidden="true"></span>La salle des coffres</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section registre" aria-labelledby="registre-titre">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="plate plate--muted">Le registre</p>
+        <h2 id="registre-titre">Douze coffres à la carte, trois à ouvrir d’abord</h2>
+      </header>
+      <ol class="coffres" role="list">
+        {registre.map((r) => (
+          <li class="coffre">
+            <a href={href(`carte/#${r.ancre}`)} class="coffre__link">
+              <span class="plate plate--steel coffre__num">Coffre {r.n}</span>
+              <h3>{r.titre}</h3>
+              <p>{r.ligne}</p>
+              <p class="muted small">{r.note}</p>
+              <span class="coffre__more" aria-hidden="true">Voir le coffre →</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section on-steel suggestions" aria-labelledby="sugg-titre">
+    <div class="wrap sugg__grid">
+      <header>
+        <p class="plate">Hors carte</p>
+        <h2 id="sugg-titre">Suggestions de novembre 2026</h2>
+        <p class="muted small">Affichées sur le site actuel en novembre 2026 ; les suggestions changent avec la saison, à confirmer par téléphone.</p>
+      </header>
+      <ul class="sugg" role="list">
+        {suggestions.map((s) => (
+          <li>
+            <div><h3>{s.nom}</h3><p class="muted small">{s.desc}</p></div>
+            <span class="price">{prix(s.prix)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section cave" aria-labelledby="cave-titre">
+    <div class="wrap cave__grid">
+      <figure class="cave__photo">
+        <Picture src={bouchons} formats={['avif', 'webp']} widths={[480, 800]} sizes="(min-width: 64rem) 30rem, 100vw" alt="Un cadre noir rempli de bouchons de liège, accroché en losange sur un mur terracotta." loading="lazy" />
+      </figure>
+      <div class="cave__text">
+        <p class="plate plate--muted">Coffre 11 · la cave</p>
+        <h2 id="cave-titre">Une carte des vins italienne, un verre choisi par Luigi</h2>
+        <p>Vingt-deux bouteilles, des Pouilles à la Vénétie, et une sélection au verre de Luigi à <span class="price">{prix(verre.prix)}</span> les 15 cl. Côté bières, la Philomène de Malonne et les Vulpio de Wépion voisinent avec la Moretti.</p>
+        <a class="textlink" href={href('vins/')}>Lire la carte des vins</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section midis on-ink" aria-labelledby="midis-titre">
+    <div class="wrap midis__grid">
+      <div>
+        <p class="plate">Les midis</p>
+        <h2 id="midis-titre">Cornets de pâtes à 5 €, paninis maison</h2>
+        <p class="muted">Les midis des jours scolaires, du lundi au vendredi (sauf mardi et mercredi, jours de fermeture).</p>
+      </div>
+      <dl class="midis__list">
+        <div><dt>Cornets de pâtes</dt><dd>jambon crème, tomate crème, bolognaise, arrabbiata, carbonara : <span class="price">5,00 €</span> · quatre fromages <span class="price">5,50 €</span> · saumon <span class="price">6,00 €</span></dd></div>
+        <div><dt>Paninis</dt><dd>tomate-mozzarella-pesto ou chèvre-miel <span class="price">6,00 €</span> · saumon ou parme-roquette <span class="price">7,50 €</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section pratique" aria-labelledby="pratique-titre">
+    <div class="wrap pratique__grid">
+      <div>
+        <p class="plate plate--muted">Ouvert cinq jours sur sept</p>
+        <h2 id="pratique-titre">Passer à table</h2>
+        <p>{adresse}. Réservation par téléphone ; à emporter, commande en ligne ou par téléphone.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href={tel.href}>Appeler le {tel.affiche}</a>
+          <a class="btn btn--ghost" href={d.reservation.url} rel="noopener">Commander à emporter</a>
+        </div>
+      </div>
+      <table class="horaires">
+        <caption class="visually-hidden">Horaires d’ouverture</caption>
+        <tbody>
+          <tr><th scope="row">Lundi</th><td>{plage(d.horaires.lundi)}</td></tr>
+          <tr><th scope="row">Mardi, mercredi</th><td>Fermé</td></tr>
+          <tr><th scope="row">Jeudi</th><td>{plage(d.horaires.jeudi)}</td></tr>
+          <tr><th scope="row">Vendredi, samedi</th><td>{plage(d.horaires.vendredi)}</td></tr>
+          <tr><th scope="row">Dimanche</th><td>{plage(d.horaires.dimanche)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <figure class="wrap plat-strip">
+    <Picture src={friture} formats={['avif', 'webp']} widths={[720, 1440]} sizes="(min-width: 90rem) 88rem, 100vw" alt="Assiette de friture : calamars, gambas, œufs durs et salade, posée sur le plan inox de la cuisine." loading="lazy" />
+    <figcaption class="muted small">Friture de calamars et gambas, photo du restaurant. Proposée en suggestion certaines saisons (à confirmer).</figcaption>
+  </figure>
+</Base>
+
+<style>
+  .small { font-size: var(--text-body-sm); }
+  .sec-head { display: grid; gap: var(--spacing-sm); margin-block-end: var(--spacing-xl); }
+
+  .hero { padding-block: clamp(var(--spacing-xl), 2rem + 4vw, var(--spacing-3xl)); overflow: clip; }
+  .hero__grid { display: grid; gap: var(--spacing-xl); align-items: stretch; }
+  .hero__text { display: flex; flex-direction: column; justify-content: space-between; gap: var(--spacing-xl); }
+  @media (min-width: 64rem) { .hero__grid { grid-template-columns: 1fr minmax(0, 40rem); } }
+  .ledger-wrap { display: grid; gap: var(--spacing-lg); }
+  .ledger { margin: 0; max-inline-size: 30rem; border-block-start: 1px solid #4a4f54; font-size: var(--text-body-sm); }
+  .ledger div { display: flex; justify-content: space-between; gap: var(--spacing-lg); padding-block: 0.6rem; border-block-end: 1px solid #33373b; }
+  .ledger dt { color: #B9B3A8; }
+  .ledger dd { margin: 0; font-feature-settings: 'tnum' 1, 'lnum' 1; font-weight: 600; white-space: nowrap; }
+  @media (max-width: 40rem) { .ledger { display: none; } }
+  .hero__title { display: grid; gap: var(--spacing-md); margin-block: var(--spacing-lg) var(--spacing-lg); }
+  .hero__name {
+    font-style: italic; font-weight: var(--font-weight-display);
+    font-size: clamp(var(--text-sm-display), 1rem + 9vw, var(--text-display));
+    line-height: var(--leading-display); letter-spacing: var(--tracking-display);
+    color: var(--color-on-ink);
+  }
+  .hero__kicker { font-size: clamp(1.5rem, 1rem + 1.6vw, 2.25rem); line-height: 1.1; color: var(--color-ink-accent); max-inline-size: 16ch; }
+  .hero__lead { color: #D8D1C4; max-inline-size: 38ch; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); margin-block-start: var(--spacing-lg); }
+  .hero__photo { margin: 0; position: relative; }
+  .hero__photo :global(img) { inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  @media (min-width: 64rem) { .hero { padding-block: var(--spacing-xl); } .hero__photo :global(img) { block-size: min(50rem, calc(100svh - 4.25rem - 2 * var(--spacing-xl))); min-block-size: 36rem; } }
+  @media (max-width: 63.99rem) { .hero__photo :global(img) { aspect-ratio: 4 / 3.4; object-position: 50% 60%; } }
+  .hero__photo figcaption { position: absolute; inset-block-end: var(--spacing-md); inset-inline-start: var(--spacing-md); }
+
+  .coffres { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--color-line); border: 1px solid var(--color-line); }
+  @media (min-width: 56rem) { .coffres { grid-template-columns: repeat(3, 1fr); } }
+  .coffre { background: var(--color-surface-raised); }
+  .coffre__link { display: grid; align-content: start; gap: var(--spacing-sm); block-size: 100%; padding: var(--spacing-lg); color: inherit; text-decoration: none; transition: background-color var(--motion-state); }
+  .coffre__link:hover { background: #fff; }
+  .coffre__link:hover h3 { color: var(--color-primary); }
+  .coffre__num { justify-self: start; margin-block-end: var(--spacing-md); }
+  .coffre h3 { font-size: clamp(1.625rem, 1.2rem + 1vw, 2rem); font-weight: 500; }
+  .coffre p { margin: 0; }
+  .coffre__more { margin-block-start: var(--spacing-md); color: var(--color-primary); font-weight: 600; font-size: var(--text-body-sm); }
+
+  .sugg__grid { display: grid; gap: var(--spacing-xl); }
+  @media (min-width: 56rem) { .sugg__grid { grid-template-columns: 5fr 7fr; } }
+  .sugg__grid header { display: grid; gap: var(--spacing-md); align-content: start; }
+  .sugg { list-style: none; margin: 0; padding: 0; }
+  .sugg li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-lg); padding-block: var(--spacing-lg); border-block-end: 1px solid #4a4f54; }
+  .sugg li:first-child { border-block-start: 1px solid #4a4f54; }
+  .sugg h3 { font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem); font-weight: 500; }
+  .sugg p { margin: 0.25rem 0 0; }
+
+  .cave__grid { display: grid; gap: var(--spacing-xl); align-items: center; }
+  @media (min-width: 56rem) { .cave__grid { grid-template-columns: 5fr 7fr; gap: var(--spacing-2xl); } }
+  .cave__photo { margin: 0; }
+  .cave__photo :global(img) { inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .cave__text { display: grid; gap: var(--spacing-md); justify-items: start; }
+  .cave__text p { margin: 0; }
+  .textlink { font-weight: 600; }
+
+  .midis__grid { display: grid; gap: var(--spacing-xl); }
+  @media (min-width: 56rem) { .midis__grid { grid-template-columns: 1fr 1fr; } }
+  .midis__grid > div:first-child { display: grid; gap: var(--spacing-md); align-content: start; }
+  .midis__grid p { margin: 0; }
+  .midis__list { margin: 0; display: grid; gap: var(--spacing-lg); }
+  .midis__list dt { font-family: var(--stack-serif); font-size: var(--text-title); margin-block-end: 0.35rem; }
+  .midis__list dd { margin: 0; color: #D8D1C4; }
+
+  .pratique__grid { display: grid; gap: var(--spacing-xl); }
+  @media (min-width: 56rem) { .pratique__grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .pratique__grid > div { display: grid; gap: var(--spacing-md); justify-items: start; }
+  .pratique__grid p { margin: 0; }
+  .horaires { inline-size: 100%; border-collapse: collapse; background: var(--color-surface-raised); border: 1px solid var(--color-line); }
+  .horaires th, .horaires td { padding: 0.9rem var(--spacing-lg); border-block-end: 1px solid var(--color-line); text-align: start; vertical-align: baseline; }
+  .horaires th { font-weight: 600; }
+  .horaires td { font-feature-settings: 'tnum' 1; text-align: end; }
+
+  .plat-strip { margin-block: 0 var(--spacing-3xl); }
+  .plat-strip :global(img) { inline-size: 100%; aspect-ratio: 21 / 8; object-fit: cover; object-position: 50% 45%; }
+  @media (max-width: 40rem) { .plat-strip :global(img) { aspect-ratio: 4 / 3; } }
+  .plat-strip figcaption { margin-block-start: var(--spacing-sm); }
+</style>

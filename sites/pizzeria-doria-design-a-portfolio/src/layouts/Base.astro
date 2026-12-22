@@ -1,0 +1,93 @@
+---
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import KywFooter from '@kyw/footer';
+import logo from '../assets/05-logo-doria.png';
+import { d, href, telHref, telLocal, jours, fmtH } from '../lib/doria';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'banque' | 'infos' }
+const { title, description, page } = Astro.props;
+const nav = [
+  { id: 'carte', label: 'La carte', url: href('carte/') },
+  { id: 'banque', label: 'La banque', url: href('la-banque/') },
+  { id: 'infos', label: 'Infos & accès', url: href('infos/') },
+];
+const sched = JSON.stringify(jours.map(([, h]) => h === 'fermé' ? [] : h.split(', ').map((r) => r.split('-'))));
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#E6E8E9" />
+  <link rel="icon" href={href('favicon.png')} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" />
+</head>
+<body data-page={page}>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="hd">
+    <div class="hd__in">
+      <a class="hd__logo" href={href()} aria-label="Pizzeria Doria, accueil">
+        <Image src={logo} alt="" width={96} height={91} loading="eager" />
+      </a>
+      <nav class="hd__nav" aria-label="Principal">
+        {nav.map((n) => <a href={n.url} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>)}
+      </nav>
+      <p class="hd__status" data-status data-sched={sched} aria-live="polite"><span class="dot" aria-hidden="true"></span><span data-status-txt>Horaires</span></p>
+      <a class="btn btn--red hd__call" href={telHref}><span class="hide-s">Réserver · {telLocal}</span><span class="show-s" aria-label={`Appeler le ${telLocal}`}>Appeler</span></a>
+    </div>
+    <div class="filet" aria-hidden="true"><i></i><i></i><i></i></div>
+  </header>
+  <main id="contenu"><slot /></main>
+  <footer class="ft">
+    <div class="ft__in">
+      <div class="ft__id">
+        <span class="ft__logo"><Image src={logo} alt="Pizzeria Doria" width={120} height={113} /></span>
+        <p>{d.adresse.rue} {d.adresse.numero}<br />{d.adresse.cp} {d.adresse.commune}</p>
+        <p><a href={telHref}>{d.telephone}</a><br /><a href={`mailto:${d.email}`}>{d.email}</a></p>
+      </div>
+      <dl class="ft__h">
+        {jours.map(([j, h]) => <div><dt>{j}</dt><dd>{fmtH(h)}</dd></div>)}
+        <div><dt>Fériés</dt><dd>18:00 – 21:30</dd></div>
+      </dl>
+      <ul class="ft__l">
+        <li><a href={href('carte/')}>La carte</a></li>
+        <li><a href={href('la-banque/')}>La banque</a></li>
+        <li><a href={href('infos/')}>Infos & accès</a></li>
+        <li><a href={d.reservation.url} rel="noopener">Commander à emporter (pizzy.be)</a></li>
+        <li><a href={d.reseaux.facebook} rel="noopener">Facebook</a></li>
+      </ul>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+  <script>
+    const hd = document.querySelector<HTMLElement>(".hd");
+    const setH = () => hd && document.documentElement.style.setProperty("--hd-h", hd.offsetHeight + "px");
+    setH(); addEventListener("resize", setH);
+    // Statut « ouvert / fermé » calculé à l'heure de Bruxelles (jours fériés non gérés : voir la page Infos).
+    const el = document.querySelector<HTMLElement>('[data-status]');
+    if (el) {
+      const sched: string[][][] = JSON.parse(el.dataset.sched || '[]');
+      const parts = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', weekday: 'long', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+      const wd = parts.find((p) => p.type === 'weekday')?.value ?? '';
+      const h = Number(parts.find((p) => p.type === 'hour')?.value) % 24;
+      const m = Number(parts.find((p) => p.type === 'minute')?.value);
+      const idx = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'].indexOf(wd.toLowerCase());
+      const now = h * 60 + m;
+      const toMin = (s: string) => { const [a, b] = s.split(':').map(Number); return a * 60 + b; };
+      const today = sched[idx] || [];
+      const open = today.find(([a, b]) => now >= toMin(a) && now < toMin(b));
+      const next = today.find(([a]) => toMin(a) > now);
+      const txt = el.querySelector('[data-status-txt]')!;
+      if (open) { el.classList.add('is-open'); txt.textContent = `Ouvert jusqu’à ${open[1].replace(':', 'h')}`; }
+      else if (next) { txt.textContent = `Fermé · ouvre à ${next[0].replace(':', 'h')}`; }
+      else { txt.textContent = 'Fermé pour aujourd’hui'; }
+    }
+  </script>
+</body>
+</html>

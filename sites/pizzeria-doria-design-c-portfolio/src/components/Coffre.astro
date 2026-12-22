@@ -1,0 +1,41 @@
+---
+import { prix, slug } from '../lib/doria.js';
+interface Props { cat: { categorie: string; plats: any[] }; n: string; intro?: string; titre?: string }
+const { cat, n, intro, titre } = Astro.props;
+const id = slug(cat.categorie);
+const desc = (s: string | null) => (s ? s.replace(/\s-\s/g, ', ').replace(/\s+/g, ' ').trim() : '');
+---
+<section class="coffre-sec" id={id} tabindex="-1" aria-labelledby={`${id}-t`}>
+  <header class="coffre-sec__head">
+    <span class="plate plate--steel"><span class="keyhole" aria-hidden="true"></span>Coffre {n}</span>
+    <h2 id={`${id}-t`}>{titre ?? cat.categorie}</h2>
+    {intro && <p class="muted">{intro}</p>}
+  </header>
+  <ul class="lignes" role="list">
+    {cat.plats.map((p) => (
+      <li class="ligne">
+        <div class="ligne__txt">
+          <h3 class="ligne__nom">{p.nom}{p.sans_lactose_sur_demande && <span class="sl" title="Fior di latte sans lactose sur demande"><span aria-hidden="true">SL</span><span class="visually-hidden"> (fior di latte sans lactose sur demande)</span></span>}</h3>
+          {desc(p.description) && desc(p.description) !== p.nom && <p class="ligne__desc">{desc(p.description)}</p>}
+        </div>
+        <span class="price ligne__prix">{prix(p.prix)}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .coffre-sec { padding-block: var(--spacing-2xl) var(--spacing-xl); border-block-start: 1px solid var(--color-on-surface); outline: none; }
+  .coffre-sec__head { display: grid; gap: var(--spacing-sm); justify-items: start; margin-block-end: var(--spacing-lg); }
+  .coffre-sec__head p { margin: 0; }
+  .coffre-sec h2 { font-size: clamp(2rem, 1.4rem + 2vw, var(--text-headline-lg)); line-height: var(--leading-headline-lg); }
+  .lignes { list-style: none; margin: 0; padding: 0; column-gap: var(--spacing-2xl); }
+  @media (min-width: 72rem) { .lignes { columns: 2; } }
+  .ligne { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-lg); padding-block: 0.9rem; border-block-end: 1px solid var(--color-line); break-inside: avoid; }
+  .ligne__nom { font-family: var(--stack-serif); font-size: var(--text-title); font-weight: 500; line-height: 1.25; }
+  .ligne__desc { margin: 0.2rem 0 0; font-size: var(--text-body-sm); color: var(--color-neutral); line-height: var(--leading-body-sm); }
+  .ligne__prix { font-size: var(--text-price); }
+  .sl { display: inline-block; margin-inline-start: 0.5em; padding: 0.15em 0.4em 0.1em; vertical-align: 0.25em;
+    font-family: var(--stack-sans); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; line-height: 1;
+    color: var(--color-secondary); border: 1px solid currentColor; border-radius: var(--rounded-sm); cursor: help; }
+</style>

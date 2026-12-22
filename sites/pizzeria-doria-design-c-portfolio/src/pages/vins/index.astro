@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import bouchons from '../../assets/04-decor-bouchons.jpg';
+import { d, prix, categorie } from '../../lib/doria.js';
+
+const bouteilles = categorie('Vins (bouteilles 75 cl)').plats.map((p) => {
+  const [couleur, origine = ''] = (p.description ?? '').split('·').map((s) => s.trim());
+  const verre = origine.match(/\(([^)]+) au verre\)/);
+  return { ...p, couleur, origine: origine.replace(/\s*\([^)]*\)/, '').replace(/^Italie, /, ''), verre: verre?.[1] };
+});
+const ordre = ['bulles', 'blanc', 'rosé', 'rouge', 'rouge pétillant'];
+const titres: Record<string, string> = { bulles: 'Bulles', blanc: 'Blancs', 'rosé': 'Rosés', rouge: 'Rouges', 'rouge pétillant': 'Rouge pétillant' };
+const groupes = ordre.map((c) => ({ c, vins: bouteilles.filter((b) => b.couleur === c).sort((a, b) => a.prix - b.prix) })).filter((g) => g.vins.length);
+const verres = categorie('Vins au verre et pichets').plats;
+const bieres = categorie('Bières').plats;
+---
+<Base page="vins" title="Les vins" description="La carte des vins italiens de la Pizzeria Doria : 22 bouteilles, la sélection de Luigi au verre, pichets et bières locales de Malonne et Wépion.">
+  <header class="vhead on-ink">
+    <div class="wrap vhead__grid">
+      <div class="vhead__txt">
+        <p class="plate"><span class="keyhole" aria-hidden="true"></span>Coffres 11 et 12</p>
+        <h1>Les vins</h1>
+        <p class="lead">Une cave italienne, des Pouilles à la Vénétie, et un verre de la sélection de Luigi.</p>
+      </div>
+      <figure class="vhead__photo">
+        <Picture src={bouchons} formats={['avif', 'webp']} widths={[480, 900]} sizes="(min-width: 64rem) 26rem, 100vw" alt="Cadre noir rempli de bouchons de liège, accroché en losange sur un mur terracotta du restaurant." loading="eager" fetchpriority="high" />
+      </figure>
+    </div>
+  </header>
+
+  <section class="section wrap" aria-labelledby="verre-t">
+    <div class="verre">
+      <div>
+        <p class="plate plate--steel"><span class="keyhole" aria-hidden="true"></span>Coffre 12</p>
+        <h2 id="verre-t">Au verre et en pichet</h2>
+        <p class="muted">Rouge, rosé ou blanc.</p>
+      </div>
+      <ul class="vl" role="list">
+        {verres.map((v) => <li><span>{v.nom}</span><span class="price">{prix(v.prix)}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section wrap bout" aria-labelledby="bout-t">
+    <header class="bout__head">
+      <p class="plate plate--steel"><span class="keyhole" aria-hidden="true"></span>Coffre 11</p>
+      <h2 id="bout-t">En bouteille, 75 cl</h2>
+    </header>
+    <div class="groupes">
+      {groupes.map((g) => (
+        <section class="groupe" aria-labelledby={`g-${g.c}`}>
+          <h3 id={`g-${g.c}`} class="plate plate--muted">{titres[g.c]}</h3>
+          <ul class="vl" role="list">
+            {g.vins.map((v) => (
+              <li>
+                <span><span class="vnom">{v.nom}</span>{(v.origine || v.verre) && <span class="vorig">{[v.origine, v.verre && `${v.verre} au verre`].filter(Boolean).join(' · ')}</span>}</span>
+                <span class="price">{prix(v.prix)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="section on-steel" aria-labelledby="bieres-t">
+    <div class="wrap verre">
+      <div>
+        <p class="plate">Coffre 07</p>
+        <h2 id="bieres-t">Les bières</h2>
+        <p class="muted">La Philomène vient de Malonne, les Vulpio de Wépion.</p>
+      </div>
+      <ul class="vl vl--ink" role="list">
+        {bieres.map((b) => <li><span>{b.nom}{b.description && <span class="vorig">{b.description}</span>}</span><span class="price">{prix(b.prix)}</span></li>)}
+      </ul>
+    </div>
+  </section>
+  <p class="wrap note muted">L’abus d’alcool est dangereux pour la santé. Prix relevés sur le site du restaurant le 19 novembre 2026, à confirmer sur place.</p>
+</Base>
+
+<style>
+  .vhead { padding-block: var(--spacing-2xl) 0; overflow: clip; }
+  .vhead__grid { display: grid; gap: var(--spacing-xl); align-items: end; }
+  @media (min-width: 64rem) { .vhead__grid { grid-template-columns: 1fr 26rem; } }
+  .vhead__txt { padding-block-end: var(--spacing-2xl); }
+  .vhead h1 { font-style: italic; font-size: clamp(var(--text-sm-display), 1rem + 7vw, 7rem); line-height: var(--leading-display); margin-block: var(--spacing-md); }
+  .vhead .lead { color: #D8D1C4; margin: 0; }
+  .vhead__photo { margin: 0; }
+  .vhead__photo :global(img) { inline-size: 100%; aspect-ratio: 1; object-fit: cover; }
+  @media (max-width: 63.99rem) { .vhead__photo :global(img) { aspect-ratio: 16 / 9; } }
+
+  .verre { display: grid; gap: var(--spacing-xl); }
+  @media (min-width: 56rem) { .verre { grid-template-columns: 5fr 7fr; } }
+  .verre > div { display: grid; gap: var(--spacing-sm); justify-items: start; align-content: start; }
+  .verre p { margin: 0; }
+  .vl { list-style: none; margin: 0; padding: 0; border-block-start: 1px solid var(--color-on-surface); }
+  .vl li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-lg); padding-block: 0.85rem; border-block-end: 1px solid var(--color-line); }
+  .vl--ink { border-color: var(--color-on-ink); }
+  .vl--ink li { border-color: #4a4f54; }
+  .vnom { font-family: var(--stack-serif); font-size: var(--text-title); }
+  .vorig { display: block; font-size: var(--text-body-sm); color: var(--color-neutral); }
+  .on-steel .vorig { color: #B9B3A8; }
+  .bout { padding-block-start: 0; }
+  .bout__head { display: grid; gap: var(--spacing-sm); justify-items: start; margin-block-end: var(--spacing-xl); }
+  .groupes { display: grid; gap: var(--spacing-xl) var(--spacing-2xl); }
+  @media (min-width: 56rem) { .groupes { grid-template-columns: 1fr 1fr; } }
+  .groupe h3 { margin-block-end: var(--spacing-sm); }
+  .note { font-size: var(--text-body-sm); padding-block: var(--spacing-xl); }
+</style>

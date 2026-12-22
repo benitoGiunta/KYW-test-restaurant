@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import basilic from '../assets/08-stock-pizza-basilic.jpg';
+import friture from '../assets/02-plat-friture-poisson.jpg';
+import { d, href, prix, coffres, telHref, telLocal } from '../lib/doria';
+
+const notes: Record<string, string> = {
+  pizzas: 'Fior di latte sans lactose sur demande (mention « s. lactose » ci-dessous).',
+  pasta: 'Pâtes fraîches artisanales bio Eggusto : +2,50 €.',
+  'vins-bouteilles-75-cl': 'Vins italiens en bouteille de 75 cl.',
+};
+const grand = (n: number) => n > 6;
+const norm = (x: string) => x.toLowerCase().replace(/[^a-zà-ÿ0-9]/g, '');
+const utile = (nom: string, desc: string | null) => !!desc && !norm(nom).includes(norm(desc));
+---
+<Base page="carte" title="La carte · Pizzeria Doria, Malonne" description="Toute la carte de la Pizzeria Doria avec ses prix : 45 pizzas et pains, pâtes fraîches, viandes, desserts, vins italiens et bières de la région.">
+  <section class="wrap head">
+    <p class="kick">12 coffres · prix en euros · relevés en novembre 2026</p>
+    <h1 class="disp head__t">La carte</h1>
+    <p class="head__lead">Sur place ou à emporter. Pour commander : <a href={telHref}>{telLocal}</a> ou <a href={d.reservation.url} rel="noopener">pizzy.be</a>.</p>
+  </section>
+
+  <div class="wrap layout">
+    <nav class="idx" aria-label="Rubriques de la carte">
+      <ol>
+        {coffres.map((c) => <li><a href={`#${c.id}`}><span class="num">{c.n}</span>{c.court}</a></li>)}
+      </ol>
+    </nav>
+
+    <div class="body">
+      <section class="sugg" aria-labelledby="t-sugg">
+        <div class="sugg__txt">
+          <p class="kick">Ardoise affichée en novembre 2026 · selon la saison, à confirmer</p>
+          <h2 id="t-sugg" class="disp sugg__t">Suggestions du moment</h2>
+          <ul class="rows">
+            <li class="row"><span class="row__n">Pizza aux cèpes</span><span class="row__p">{prix(18)}</span><span class="row__d">Cèpes, fior di latte, saucisse au fenouil, speck, copeaux de parmesan</span></li>
+            <li class="row"><span class="row__n">Risotto aux cèpes</span><span class="row__p">{prix(20)}</span><span class="row__d">Préparé à la commande (30 min)</span></li>
+            <li class="row"><span class="row__n">Panna cotta</span><span class="row__p">{prix(8)}</span><span class="row__d">Fruits des bois, chocolat blanc, zeste de citron</span></li>
+          </ul>
+        </div>
+        <figure class="sugg__fig">
+          <Image src={basilic} alt="Un cuisinier dépose des feuilles de basilic sur une pizza" widths={[400, 700]} sizes="(max-width: 860px) 100vw, 300px" formats={['avif', 'webp']} />
+          <figcaption class="cap">Photo d’illustration (banque d’images), pas une pizza du restaurant</figcaption>
+        </figure>
+      </section>
+
+      {coffres.map((c) => (
+        <section class="cat" id={c.id} aria-labelledby={`t-${c.id}`}>
+          <header class="cat__hd">
+            <span class="num cat__n">Coffre {c.n}</span>
+            <h2 id={`t-${c.id}`} class="disp cat__t">{c.titre}</h2>
+            <span class="cat__c">{c.plats.length} réf.</span>
+          </header>
+          {notes[c.id] && <p class="cat__note">{notes[c.id]}</p>}
+          <ul class:list={['rows', { 'rows--2': grand(c.plats.length) }]}>
+            {c.plats.map((p) => (
+              <li class="row">
+                <span class="row__n">{p.nom}{'sans_lactose_sur_demande' in p && p.sans_lactose_sur_demande && <span class="tag">s. lactose</span>}</span>
+                <span class="row__p">{prix(p.prix)}</span>
+                {utile(p.nom, p.description) && <span class="row__d">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+          {c.id === 'viandes' && (
+            <figure class="cat__fig">
+              <Image src={friture} alt="Assiette de friture : calamars, gambas, œufs durs et salade" widths={[480, 960]} sizes="(max-width: 860px) 100vw, 60vw" formats={['avif', 'webp']} />
+              <figcaption class="cap">Friture de poisson, une ancienne suggestion sur commande · photo du restaurant</figcaption>
+            </figure>
+          )}
+        </section>
+      ))}
+      <p class="foot">Carte relevée sur le site du restaurant et ses PDF (novembre 2026). Les prix peuvent évoluer : en cas de doute, appelez le <a href={telHref}>{telLocal}</a>. Paiement Payconiq et cash.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .head { padding-top: 48px; padding-bottom: 40px; border-bottom: 1px solid var(--line); }
+  .head__t { font-size: var(--t-2xl); margin: 14px 0 18px; }
+  .head__lead { font-size: var(--t-l); }
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; padding-top: 40px; }
+  .layout > * { min-width: 0; }
+  .idx { position: sticky; top: 104px; align-self: start; }
+  .idx ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .idx a { display: flex; gap: 14px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-weight: 600; font-size: var(--t-s); }
+  .idx a .num { color: var(--mute); font-size: var(--t-xs); }
+  .idx a:hover { background: var(--paper); }
+  .sugg { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; padding: 28px; background: var(--paper); border: 1px solid var(--line); margin-bottom: 72px; }
+  .sugg__t { font-size: var(--t-xl); margin: 10px 0 18px; }
+  .sugg__fig { margin: 0; }
+  .sugg__fig img { aspect-ratio: 3 / 4; object-fit: cover; width: 100%; }
+  .cat { padding-bottom: 64px; scroll-margin-top: 100px; }
+  .cat__hd { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 20px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
+  .cat__n { font-size: var(--t-xs); color: var(--mute); }
+  .cat__t { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 3rem); }
+  .cat__c { font-size: var(--t-xs); color: var(--mute); }
+  .cat__note { margin-top: 12px; font-size: var(--t-s); font-weight: 600; }
+  .rows--2 { columns: 2; column-gap: 48px; }
+  .cat > .rows:not(.rows--2) { max-width: 640px; }
+  .cat__fig { margin: 32px 0 0; max-width: 640px; }
+  .cat__fig img { aspect-ratio: 3 / 2; object-fit: cover; width: 100%; }
+  .foot { font-size: var(--t-s); color: var(--mute); max-width: 60ch; }
+  @media (max-width: 1100px) { .rows--2 { columns: 1; } }
+  @media (max-width: 860px) {
+    .head { padding-top: 28px; padding-bottom: 28px; }
+    .head__lead { font-size: var(--t-m); }
+    .layout { grid-template-columns: 1fr; gap: 0; padding-top: 0; }
+    .idx { top: calc(var(--hd-h, 112px) - 1px); z-index: 5; background: var(--steel); margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut); border-bottom: 1px solid var(--line); }
+    .idx ol { display: flex; overflow-x: auto; gap: 0; border: 0; scrollbar-width: none; }
+    .idx li { flex: none; }
+    .idx a { border: 0; padding: 12px 16px 12px 0; white-space: nowrap; gap: 6px; }
+    .sugg { grid-template-columns: 1fr; padding: 20px; margin: 28px 0 56px; }
+    .sugg__fig img { aspect-ratio: 4 / 3; }
+    .cat { scroll-margin-top: 160px; }
+    .cat__hd { grid-template-columns: 1fr auto; gap: 4px 12px; }
+    .cat__n { grid-column: 1 / -1; }
+  }
+</style>

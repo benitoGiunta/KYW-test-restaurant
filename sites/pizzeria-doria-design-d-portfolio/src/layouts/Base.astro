@@ -1,0 +1,109 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { nav, info, planning } from '../data/site';
+
+interface Props { title: string; description: string; page: string }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#E6E7E4" />
+  <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" />
+</head>
+<body data-page={page}>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="masthead">
+    <div class="masthead__in wrap">
+      <a class="plaque" href={base} aria-label="Pizzeria Doria, accueil">
+        <Image src={logo} alt="" width={132} height={125} loading="eager" />
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <ul>
+          {nav.slice(1).map((l) => (
+            <li><a href={base + l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="btn btn--signal masthead__call" href={info.telHref} aria-label={`Réserver par téléphone : ${info.telAffiche}`}>
+        <span class="btn__label">Réserver</span><span class="mono">{info.telAffiche}</span>
+      </a>
+    </div>
+    <div class="filet" aria-hidden="true"><i></i><i></i><i></i></div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied">
+    <div class="wrap pied__grid">
+      <div>
+        <p class="stamp">Pizzeria Doria · depuis 2017</p>
+        <p class="pied__adr">{info.rue}<br />{info.cp}</p>
+      </div>
+      <div>
+        <p class="stamp">Contact</p>
+        <p><a href={info.telHref}>{info.telAffiche}</a><br /><a href={`mailto:${info.email}`}>{info.email}</a></p>
+      </div>
+      <div>
+        <p class="stamp">Ailleurs</p>
+        <p><a href={info.emporter} rel="noopener">Commander à emporter (pizzy.be)</a><br /><a href={info.facebook} rel="noopener">Facebook</a></p>
+      </div>
+      <nav aria-label="Pied de page">
+        <p class="stamp">Pages</p>
+        <ul class="pied__nav">{nav.map((l) => <li><a href={base + l.href}>{l.label}</a></li>)}</ul>
+      </nav>
+    </div>
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </footer>
+
+  <script is:inline define:vars={{ planning }}>
+    // Statut « ouvert / fermé » calculé à l'heure de Bruxelles (Temporal si disponible, sinon Intl).
+    (function () {
+      var JOURS = ['', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+      function maintenant() {
+        if (typeof Temporal !== 'undefined' && Temporal.Now && Temporal.Now.zonedDateTimeISO) {
+          var z = Temporal.Now.zonedDateTimeISO('Europe/Brussels');
+          return { j: z.dayOfWeek, m: z.hour * 60 + z.minute };
+        }
+        var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+        var o = {}; p.forEach(function (x) { o[x.type] = x.value; });
+        var j = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(o.weekday) + 1;
+        return { j: j, m: Number(o.hour) * 60 + Number(o.minute) };
+      }
+      var hm = function (m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+      var n = maintenant();
+      var ouvert = null, prochain = null;
+      (planning[n.j] || []).forEach(function (p) { if (n.m >= p[0] && n.m < p[1]) ouvert = p; });
+      if (!ouvert) {
+        for (var d = 0; d < 8 && !prochain; d++) {
+          var jour = ((n.j - 1 + d) % 7) + 1;
+          (planning[jour] || []).forEach(function (p) { if (!prochain && (d > 0 || p[0] > n.m)) prochain = { d: d, jour: jour, h: p[0] }; });
+        }
+      }
+      var txt = ouvert ? 'Ouvert · jusqu’à ' + hm(ouvert[1])
+        : prochain ? 'Fermé · ouvre ' + (prochain.d === 0 ? 'à ' : prochain.d === 1 ? 'demain à ' : JOURS[prochain.jour] + ' à ') + hm(prochain.h)
+        : 'Fermé';
+      document.querySelectorAll('[data-statut]').forEach(function (el) {
+        el.dataset.etat = ouvert ? 'ouvert' : 'ferme';
+        el.querySelector('[data-statut-txt]').textContent = txt;
+      });
+      document.querySelectorAll('[data-jour="' + n.j + '"]').forEach(function (el) { el.setAttribute('aria-current', 'date'); });
+    })();
+  </script>
+</body>
+</html>
