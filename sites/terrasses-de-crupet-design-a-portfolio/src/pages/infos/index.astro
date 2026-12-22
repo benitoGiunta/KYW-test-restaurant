@@ -1,0 +1,147 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import { resto, jours } from '../../data';
+import salle from '../../assets/photos/05-salle-bar-vue.jpg';
+import chalet from '../../assets/photos/20-chalet-hiver-table.jpg';
+
+const fmt = ['avif', 'webp'] as const;
+---
+<Base
+  title="Infos pratiques et réservation · Les Terrasses de Crupet"
+  description="Horaires (12h-14h et 18h-22h, 7 jours sur 7), adresse Rue Basse 13 à Crupet, réservation en ligne ou au 083 655 111, chalet d'hiver, bons cadeaux."
+  page="infos"
+>
+  <header class="wrap page-head">
+    <p class="label">Infos pratiques</p>
+    <h1>Réserver, venir, nous joindre.</h1>
+  </header>
+
+  <section class="wrap book-panel on-wall" aria-labelledby="reserver">
+    <div>
+      <h2 id="reserver">Réserver une table</h2>
+      <p class="panel-lead">En ligne, par téléphone ou par e-mail. Précisez si vous souhaitez une table dans le restaurant ou dans le chalet d’hiver.</p>
+    </div>
+    <ul class="ways">
+      <li>
+        <span class="label">En ligne</span>
+        <a class="btn btn-book" href={resto.zenchef} target="_blank" rel="noopener">Réserver sur Zenchef</a>
+      </li>
+      <li>
+        <span class="label">Téléphone</span>
+        <a class="big" href={resto.telHref}>{resto.tel}</a>
+      </li>
+      <li>
+        <span class="label">E-mail</span>
+        <a class="mail" href={`mailto:${resto.email}`}>{resto.email}</a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="horaires">
+    <div class="wrap info-grid">
+      <div>
+        <p class="label">Horaires</p>
+        <h2 class="section-title" id="horaires">Cuisine ouverte 7 jours sur 7.</h2>
+        <table class="hours">
+          <caption class="sr-only">Heures d’ouverture de la cuisine</caption>
+          <thead>
+            <tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr>
+          </thead>
+          <tbody>
+            {jours.map((j) => (
+              <tr data-day={j}><th scope="row">{j}</th><td>12h – 14h</td><td>18h – 22h</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="small muted">Fermetures exceptionnelles et congés : à confirmer auprès de la maison.</p>
+      </div>
+      <div>
+        <p class="label">Adresse</p>
+        <h2 class="section-title" id="adresse">Rue Basse 13, 5330 Crupet.</h2>
+        <p class="lead muted addr">Au cœur du village de Crupet, commune d’Assesse.</p>
+        <a class="btn btn-line" href={resto.maps} target="_blank" rel="noopener">Ouvrir l’itinéraire</a>
+        <dl class="todo">
+          <div><dt>Parking</dt><dd><span class="tbc">à confirmer</span></dd></div>
+          <div><dt>Accès en transports</dt><dd><span class="tbc">à confirmer</span></dd></div>
+          <div><dt>Groupes et privatisation</dt><dd><span class="tbc">à confirmer</span>, appelez le {resto.tel}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section extras" aria-labelledby="plus">
+    <h2 class="sr-only" id="plus">Aussi aux Terrasses</h2>
+    <div class="wrap extras-grid">
+      <article>
+        <figure class="mirror"><Picture src={chalet} formats={fmt} widths={[320, 640]} sizes="12rem" alt="Table du chalet d'hiver, bois clair et rideau rouge" /></figure>
+        <h3>Le chalet d’hiver</h3>
+        <p>Une seconde salle où réserver sa table, à préciser lors de la réservation.</p>
+      </article>
+      <article>
+        <figure class="mirror"><Picture src={salle} formats={fmt} widths={[320, 640]} sizes="12rem" alt="Vue de la salle vers le bar, appliques rondes et chaises en velours" /></figure>
+        <h3>Bons cadeaux</h3>
+        <p>Un repas à offrir : les bons cadeaux se demandent au restaurant, au <a href={resto.telHref}>{resto.tel}</a>.</p>
+      </article>
+      <article class="noimg">
+        <h3>La maison recrute</h3>
+        <p>Profils annoncés sur le site actuel : garçon de salle, commis de cuisine, plongeur, extra. Postes ouverts et modalités de candidature <span class="tbc">à confirmer</span> : <a href={`mailto:${resto.email}`}>{resto.email}</a>.</p>
+        <h3 class="follow">Suivre la maison</h3>
+        <p><a href={resto.instagram} target="_blank" rel="noopener">Instagram @lesterrassesdecrupet</a><br /><a href={resto.facebook} target="_blank" rel="noopener">Facebook</a></p>
+      </article>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Met en évidence le jour courant (Europe/Brussels) dans le tableau des horaires.
+  const names = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  try {
+    const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Brussels' }));
+    const row = document.querySelector(`tr[data-day="${names[d.getDay()]}"]`);
+    if (row) { row.classList.add('today'); row.querySelector('th')?.insertAdjacentHTML('beforeend', ' <span class="today-tag">aujourd’hui</span>'); }
+  } catch {}
+</script>
+
+<style>
+  .page-head { padding-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .book-panel { display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem 4rem; background: var(--wall); color: var(--on-wall);
+    padding-block: clamp(2rem, 4vw, 3.5rem); max-width: calc(var(--max) - var(--gutter) * 2); }
+  .book-panel h2 { font-size: var(--t-2xl); }
+  .panel-lead { margin-top: 1rem; color: var(--on-wall-2); max-width: 28rem; }
+  .ways { list-style: none; margin: 0; padding: 0; display: grid; }
+  .ways li { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: 1rem; padding-block: 1rem; border-bottom: 1px solid rgba(238, 243, 241, 0.2); }
+  .ways li:first-child { padding-top: 0; }
+  .ways .big { font-size: var(--t-xl); font-weight: 500; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .ways .mail { overflow-wrap: anywhere; }
+  .ways .btn { justify-self: start; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 6vw, 6rem); }
+  .hours { width: 100%; border-collapse: collapse; margin-top: 2rem; font-variant-numeric: tabular-nums; }
+  .hours th, .hours td { text-align: left; padding: 0.8rem 0.5rem 0.8rem 0; border-bottom: 1px solid var(--rule); font-weight: 400; }
+  .hours thead th { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: var(--caps); color: var(--ink-2); font-weight: 500; }
+  .hours tbody th { font-weight: 500; }
+  .hours tr.today th, .hours tr.today td { font-weight: 600; }
+  :global(.today-tag) { font-size: var(--t-xs); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); margin-left: 0.4rem; }
+  .small { font-size: var(--t-sm); margin-top: 1rem; }
+  .addr { margin-block: 1rem 1.75rem; }
+  .todo { margin: 2.5rem 0 0; }
+  .todo div { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding-block: 0.8rem; border-top: 1px solid var(--rule); }
+  .todo dt { font-weight: 500; }
+  .todo dd { margin: 0; color: var(--ink-2); font-size: var(--t-sm); }
+
+  .extras { border-top: 1px solid var(--rule); }
+  .extras-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(2rem, 4vw, 4rem); }
+  .extras .mirror { width: 12rem; margin: 0 0 1.5rem; }
+  .extras h3 { font-size: var(--t-lg); }
+  .extras p { margin-top: 0.5rem; color: var(--ink-2); }
+  .extras .follow { margin-top: 2rem; }
+  .noimg { padding-top: 0; }
+
+  @media (max-width: 860px) {
+    .book-panel, .info-grid, .extras-grid { grid-template-columns: 1fr; }
+    .book-panel { max-width: none; }
+    .ways li { grid-template-columns: 1fr; gap: 0.4rem; }
+  }
+</style>

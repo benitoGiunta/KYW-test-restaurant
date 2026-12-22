@@ -1,0 +1,129 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/global.css';
+import { site } from '../data/site';
+import logo from '../assets/photos/00-logo.png';
+import { Image } from 'astro:assets';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'esprit' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'esprit', href: `${base}esprit/`, label: 'L’esprit' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos & accès' },
+];
+// Polices auto-hébergées (sous-ensemble latin, ~105 Ko) : web-typography › chargement, swap + préchargement du titre.
+const fonts = `
+@font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 400 600; font-display: swap;
+  src: url('${base}fonts/source-serif-4-display.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Source Serif 4'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url('${base}fonts/source-serif-4-display-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Commissioner'; font-style: normal; font-weight: 300 700; font-display: swap;
+  src: url('${base}fonts/commissioner.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }`;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1E4A47" />
+    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+    <link rel="preload" href={`${base}fonts/source-serif-4-display.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/commissioner.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fonts}></style>
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href={base} aria-label="Les Terrasses de Crupet, accueil">
+          <Image src={logo} alt="" width={88} height={88} loading="eager" />
+          <span>Les Terrasses<small>de Crupet</small></span>
+        </a>
+        <nav class="site-nav" aria-label="Navigation principale">
+          <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16" /></svg>
+            <span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+            <li class="menu-cta"><a href={site.reservation} rel="noopener" target="_blank">Réserver<span class="sr-only"> (Zenchef, nouvel onglet)</span></a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenu">
+      <slot />
+    </main>
+
+    <footer class="site-footer on-deep">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <p class="footer-brand">Les Terrasses de Crupet<br /><em>au cœur du village</em></p>
+          </div>
+          <div>
+            <h2>Venir</h2>
+            <p>{site.adresse.rue}<br />{site.adresse.cp} {site.adresse.commune}</p>
+            <p><a href={site.itineraire} rel="noopener" target="_blank">Itinéraire<span class="sr-only"> (nouvel onglet)</span></a></p>
+          </div>
+          <div>
+            <h2>Horaires</h2>
+            <p>7 jours sur 7<br />{site.midi.libelle} · {site.soir.libelle}</p>
+          </div>
+          <div>
+            <h2>Contact</h2>
+            <ul>
+              <li><a href={site.telHref}>{site.telephone}</a></li>
+              <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+              <li><a href={site.instagram} rel="noopener" target="_blank">Instagram</a> · <a href={site.facebook} rel="noopener" target="_blank">Facebook</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="footer-base">Carte du 15 octobre : prix indicatifs, susceptibles d’avoir changé.</p>
+      </div>
+    </footer>
+    <KywFooter base={import.meta.env.BASE_URL} />
+
+    <script>
+      // Modern Web Guidance › navbar : la même liste est un popover quand la ligne ne tient pas,
+      // une navigation en ligne sinon. Mesure par ResizeObserver, sans point de rupture codé en dur.
+      const header = document.querySelector<HTMLElement>('.site-header');
+      const inner = header?.querySelector<HTMLElement>('.header-inner');
+      const list = header?.querySelector<HTMLElement>('#site-menu');
+      if (header && inner && list) {
+        let lastWidth = 0;
+        const sync = () => {
+          const width = header.clientWidth;
+          const wasWide = header.classList.contains('is-wide');
+          if (!wasWide && width <= lastWidth) { lastWidth = width; return; }
+          lastWidth = width;
+          const wasOpen = list.matches(':popover-open');
+          header.classList.add('is-measuring', 'is-wide');
+          list.removeAttribute('popover'); // mesurer la ligne réelle, liens en ligne
+          const wide = inner.scrollWidth <= inner.clientWidth;
+          if (!wide) {
+            header.classList.remove('is-wide');
+            if (!list.hasAttribute('popover')) list.setAttribute('popover', 'auto');
+            if (wasOpen) list.showPopover();
+          }
+          requestAnimationFrame(() => header.classList.remove('is-measuring'));
+        };
+        const ro = new ResizeObserver(sync);
+        ro.observe(header);
+        ro.observe(list);
+      }
+    </script>
+  </body>
+</html>

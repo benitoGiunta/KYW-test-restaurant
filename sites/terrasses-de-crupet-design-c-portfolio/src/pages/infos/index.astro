@@ -1,0 +1,144 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import { site } from '../../data/site';
+import enseigne from '../../assets/photos/22-carte-menu-sur-table.jpg';
+---
+<Base
+  page="infos"
+  title="Infos pratiques, horaires et réservation · Les Terrasses de Crupet"
+  description="Horaires (7 j/7, 12h–14h et 18h–22h), adresse Rue Basse 13 à 5330 Crupet (Assesse), réservation en ligne Zenchef, téléphone 083 655 111 et e-mail des Terrasses de Crupet."
+>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label muted">Infos pratiques</p>
+      <h1 class="display-xl">Rue Basse 13, <em>Crupet.</em></h1>
+    </div>
+  </header>
+
+  <section class="section-tight" aria-label="Réserver et horaires">
+    <div class="wrap grid">
+      <div class="card resa">
+        <h2 class="headline-md">Réserver une table</h2>
+        <p>En ligne, par téléphone ou par e-mail. Une table dans le restaurant ou dans le chalet d’hiver&nbsp;: précisez-le en réservant.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={site.reservation} rel="noopener" target="_blank">Réserver en ligne<span class="sr-only"> (Zenchef, nouvel onglet)</span></a>
+          <a class="btn btn-ghost" href={site.telHref}>{site.telephone}</a>
+        </div>
+        <p class="muted">Ou écrivez à <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+      </div>
+
+      <div class="card horaires">
+        <h2 class="headline-md" id="t-horaires">Horaires de la cuisine</h2>
+        <table class="hours-table" aria-labelledby="t-horaires">
+          <thead>
+            <tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr>
+          </thead>
+          <tbody>
+            {site.jours.map((j) => (
+              <tr data-jour={j}>
+                <th scope="row">{j}</th>
+                <td><time datetime={site.midi.de}>12h</time> – <time datetime={site.midi.a}>14h</time></td>
+                <td><time datetime={site.soir.de}>18h</time> – <time datetime={site.soir.a}>22h</time></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="note">Jours de fermeture exceptionnelle : à confirmer auprès du restaurant.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-stone" aria-labelledby="t-acces">
+    <div class="wrap grid">
+      <div class="acces-txt">
+        <h2 id="t-acces" class="display-lg">Venir <em>jusqu’au village.</em></h2>
+        <address class="body-lg">
+          Les Terrasses de Crupet<br />
+          {site.adresse.rue}<br />
+          {site.adresse.cp} {site.adresse.commune}
+        </address>
+        <div class="actions">
+          <a class="btn btn-ghost" href={site.itineraire} rel="noopener" target="_blank">Ouvrir l’itinéraire<span class="sr-only"> (Google Maps, nouvel onglet)</span></a>
+        </div>
+        <dl class="unknown">
+          <div><dt>Stationnement</dt><dd class="tbc">à confirmer</dd></div>
+          <div><dt>Accès PMR</dt><dd class="tbc">à confirmer</dd></div>
+          <div><dt>Groupes et privatisation</dt><dd class="tbc">à confirmer</dd></div>
+        </dl>
+      </div>
+      <figure class="acces-photo reveal">
+        <div class="photo"><Picture src={enseigne} formats={['avif', 'webp']} widths={[400, 800]} sizes="(min-width: 60rem) 30vw, 100vw" alt="La carte des Terrasses de Crupet posée sur une table, à côté d’un verre." loading="lazy" /></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-plus">
+    <div class="wrap grid">
+      <h2 id="t-plus" class="headline-md plus-title">Aussi</h2>
+      <ul class="plus">
+        <li>
+          <h3 class="headline-sm">Bons cadeaux</h3>
+          <p>Un bon cadeau s’offre au restaurant. Renseignements au <a href={site.telHref}>{site.telephone}</a>.</p>
+        </li>
+        <li>
+          <h3 class="headline-sm">Menus de fêtes à emporter</h3>
+          <p>Deux, trois ou quatre services, à retirer le 24 ou le 31 décembre. <a href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}carte/#menus-de-fetes`}>Voir les menus</a>.</p>
+        </li>
+        <li>
+          <h3 class="headline-sm">Rejoindre l’équipe</h3>
+          <p>Le restaurant accueille les candidatures (salle, cuisine, plonge, extra) : CV à envoyer à <a href={`mailto:${site.email}`}>{site.email}</a> <span class="tbc">(modalités à confirmer)</span>.</p>
+        </li>
+        <li>
+          <h3 class="headline-sm">Suivre la maison</h3>
+          <p><a href={site.instagram} rel="noopener" target="_blank">Instagram</a> et <a href={site.facebook} rel="noopener" target="_blank">Facebook</a>.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Met en évidence le jour courant (heure de Bruxelles) dans le tableau des horaires.
+  const jour = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date());
+  const row = document.querySelector<HTMLElement>(`.hours-table tr[data-jour="${jour.charAt(0).toUpperCase()}${jour.slice(1)}"]`);
+  if (row) { row.classList.add('today'); row.querySelector('th')?.insertAdjacentHTML('beforeend', ' <span class="today-tag">aujourd’hui</span>'); }
+</script>
+
+<style>
+  .page-head { padding-block: var(--spacing-2xl) var(--spacing-xl); }
+  .section-tight { padding-block: 0 var(--section); }
+  .card { display: flex; flex-direction: column; gap: var(--spacing-lg); padding: var(--spacing-lg); background: var(--color-surface); border-radius: var(--radius-sm); border: 1px solid var(--color-line); }
+  @media (min-width: 48rem) { .card { padding: var(--spacing-xl); } }
+  @media (min-width: 60rem) {
+    .resa { grid-column: 1 / span 5; align-self: start; }
+    .horaires { grid-column: 6 / -1; }
+  }
+  .hours-table { inline-size: 100%; border-collapse: collapse; font-feature-settings: var(--font-feature-price); }
+  .hours-table thead th { font-size: var(--fs-label-caps); font-weight: var(--fw-label-caps); letter-spacing: var(--ls-label-caps); text-transform: uppercase; color: var(--color-ink-muted); padding-block-end: var(--spacing-xs); }
+  .hours-table th, .hours-table td { text-align: start; padding-block: var(--spacing-sm); padding-inline-end: var(--spacing-md); border-block-end: 1px solid var(--color-line); }
+  .hours-table tbody th { font-family: var(--serif); font-weight: 400; font-size: var(--fs-headline-sm); color: var(--color-ink); }
+  .hours-table td { white-space: nowrap; }
+  .hours-table tr:global(.today) th, .hours-table tr:global(.today) td { color: var(--color-primary); font-weight: 600; }
+  .hours-table :global(.today-tag) { display: inline-block; margin-inline-start: var(--spacing-xs); padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font-family: var(--sans); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; vertical-align: middle; }
+
+  .acces-txt { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+  address { font-style: normal; }
+  .unknown { margin: 0; display: grid; gap: var(--spacing-xs); }
+  .unknown div { display: flex; justify-content: space-between; gap: var(--spacing-md); padding-block: var(--spacing-xs); border-block-end: 1px solid var(--color-line); max-inline-size: 28rem; }
+  .unknown dd { margin: 0; }
+  .acces-photo .photo { aspect-ratio: 4 / 5; max-block-size: 36rem; }
+  @media (min-width: 60rem) {
+    .acces-txt { grid-column: 1 / span 6; }
+    .acces-photo { grid-column: 8 / -1; }
+  }
+
+  .plus { display: grid; gap: var(--spacing-xl); }
+  .plus li { display: flex; flex-direction: column; gap: var(--spacing-xs); border-block-start: 1px solid var(--color-line); padding-block-start: var(--spacing-md); }
+  .plus p { color: var(--color-ink-muted); }
+  @media (min-width: 48rem) { .plus { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 60rem) {
+    .plus-title { grid-column: 1 / span 3; }
+    .plus { grid-column: 4 / -1; grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
