@@ -41,7 +41,7 @@ const faire = (etape) => ORDRE.indexOf(etape) >= DEPART
 const socle = (role, extra = '') => `Tu travailles dans le dépôt ${ROOT} (cd ${ROOT} avant toute commande), en français, sans poser de question.
 Rôle : lis ${PKG}/roles/${role}.md et applique-le ; vocabulaire commun : ${PKG}/taxonomie.md (quand ton rôle le cite).
 Si ${ROOT}/agents/sobriete.md existe, ses règles s'appliquent (sorties longues via scripts/q.sh, lectures ≤ 80 lignes, aucune attente > 5 min, 40 réponses au plus puis ETAT.md).
-Ne commite pas (sauf rôle clôture). Paramètres du run : ${JSON.stringify(P)}. Données du métier : ${DATA}/.
+Le hook du dépôt refuse, sans le préfixe `scripts/q.sh <nom-court>`, toute commande node ou python3 sur un fichier de scripts/ (y compris .claude/skills/*/scripts/ et scripts/planche.py, capture-site.mjs, build-site.mjs), pnpm, npx, playwright et curl : préfixe-les toujours (exceptions sans préfixe : serve.mjs, et curl -s --retry 15 --retry-connrefused --retry-delay 1 -o /dev/null). Si WebFetch n'est pas dans tes outils, lis une page par `scripts/q.sh web-<nom> curl -sL --max-time 20 <url>` puis grep dans le journal .logs/. Ne commite pas (sauf rôle clôture). Paramètres du run : ${JSON.stringify(P)}. Données du métier : ${DATA}/.
 ${extra}`
 
 // ---------- Schémas ----------
@@ -73,7 +73,7 @@ const captures = (id, port, etape, phaseName) => agent(`Tu es un agent d'exécut
 1) scripts/q.sh ${S}-${id}-${etape}-build node scripts/build-site.mjs gabarits/${S}-${id} ; si échec, écris l'erreur (grep -m5 -i error dans le journal) dans gabarits/${S}-${id}/QA-${etape}.md et arrête (build_ok false).
 2) node .claude/skills/awwwards/scripts/serve.mjs dist --port ${port} > .logs/serve-${S}-${id}.log 2>&1 & ; note le PID ; curl -s --retry 15 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:${port}/gabarits/${S}-${id}/
 3) U=http://127.0.0.1:${port}/gabarits/${S}-${id}/ ; scripts/q.sh ${S}-${id}-${etape}-shoot node .claude/skills/awwwards/scripts/shoot.mjs $U --crawl --nav --out .shots-${S}-${id}-${etape} ; scripts/q.sh ${S}-${id}-${etape}-audit node .claude/skills/awwwards/scripts/audit.mjs $U
-4) Pour chaque dossier de page : python3 scripts/planche.py <dossier>/planche.png <dossier>/d-*.png <dossier>/m-*.png --colonnes 4 --largeur 480
+4) Pour chaque dossier de page : scripts/q.sh planche-${S}-${id} python3 scripts/planche.py <dossier>/planche.png <dossier>/d-*.png <dossier>/m-*.png --colonnes 4 --largeur 480
 5) kill <PID>. 6) Écris gabarits/${S}-${id}/QA-${etape}.md : par page, chemins des captures et de la planche, chiffres des report.json (erreurs console, requêtes en échec, violations axe, CLS, LCP mobile et desktop, débordements, éléments cachés, clavier) ; lignes FAIL et nombre de WARN de l'audit. Des faits, pas d'analyse. Ne modifie aucune source. Au plus 20 réponses.`,
   { label: `captures-${etape}:${id}`, phase: phaseName, schema: SCH_QA, model: 'haiku', effort: 'low' })
 
@@ -96,7 +96,7 @@ if (faire('collecte')) {
   const collectes = await parallel(['A', 'B', 'C', 'D'].map((x) => () => agent(socle('02-collecte', `Ton angle : ${x}. Cible : ${Math.round(P.cible_collecte * parts[x])} sites. Écris ${DATA}/collecte-${x}.json.`),
     { label: `collecte:${x}`, phase: 'Collecte', schema: SCH_COLLECTE, model: 'sonnet', effort: 'medium' })))
   bilan.collecte = collectes.filter(Boolean)
-  const fusion = await agent(`Agent mécanique dans ${ROOT} (cd ${ROOT}). Fusionne ${DATA}/collecte-{A,B,C,D}.json en ${DATA}/sites.json : dédoublonne par domaine (garde l'entrée la plus riche, angles cumulés), écarte les URL vides. Si les indépendants (angle D seul) dépassent ${Math.round(qD * 100)} % du total, retire les derniers de collecte-D.json jusqu'au quota. Ajoute un champ slug (domaine sans www ni TLD, minuscules, tirets). Découpe en lots de 15 sites, en mélangeant les angles : ${DATA}/lots/lot-<n>.json (n à partir de 1). Script Python court lancé par python3 ; n'imprime que des totaux. Au plus 10 réponses.`,
+  const fusion = await agent(`Agent mécanique dans ${ROOT} (cd ${ROOT}). Fusionne ${DATA}/collecte-{A,B,C,D}.json en ${DATA}/sites.json : dédoublonne par domaine (garde l'entrée la plus riche, angles cumulés), écarte les URL vides. Si les indépendants (angle D seul) dépassent ${Math.round(qD * 100)} % du total, retire les derniers de collecte-D.json jusqu'au quota. Ajoute un champ slug (domaine sans www ni TLD, minuscules, tirets). Découpe en lots de 15 sites, en mélangeant les angles : ${DATA}/lots/lot-<n>.json (n à partir de 1). Script Python court écrit dans /tmp puis lancé par python3 /tmp/<fichier>.py ; n'imprime que des totaux. Au plus 10 réponses.`,
     { label: 'fusion', phase: 'Collecte', schema: SCH_FUSION, model: 'haiku', effort: 'low' })
   lots = fusion?.lots || []
   log(`Collecte : ${fusion?.total ?? '?'} sites uniques, ${lots.length} lots, indépendants ${Math.round((fusion?.part_independants ?? 0) * 100)} %`)
@@ -107,7 +107,7 @@ if (faire('evaluation')) {
   phase('Évaluation')
   if (!lots || !lots.length) throw new Error('aucun lot : relancer depuis la collecte ou passer args.lots')
   bilan.evaluation = (await pipeline(lots,
-    (n) => agent(`Agent mécanique dans ${ROOT} (cd ${ROOT}). Pour chaque site de ${DATA}/lots/lot-${n}.json, si ${DATA}/captures/<slug>/desktop-haut.png n'existe pas : scripts/q.sh cap-${S}-${n} node scripts/capture-site.mjs <url> ${DATA}/captures/<slug> --frames 6 --timeout 60000 (en série, un site à la fois). Écris ${DATA}/captures/RESUME-lot-${n}.md : un site par ligne, slug, ok ou inaccessible (avec la cause en 5 mots). Au plus 25 réponses.`,
+    (n) => agent(`Agent mécanique dans ${ROOT} (cd ${ROOT}). Les commandes node, python3 et curl passent par scripts/q.sh (le hook refuse sinon). Pour chaque site de ${DATA}/lots/lot-${n}.json, si ${DATA}/captures/<slug>/desktop-haut.png n'existe pas : scripts/q.sh cap-${S}-${n} node scripts/capture-site.mjs <url> ${DATA}/captures/<slug> --frames 6 --timeout 60000 (en série, un site à la fois). Écris ${DATA}/captures/RESUME-lot-${n}.md : un site par ligne, slug, ok ou inaccessible (avec la cause en 5 mots). Au plus 25 réponses.`,
       { label: `captures-lot:${n}`, phase: 'Évaluation', model: 'haiku', effort: 'low' }),
     (_, n) => agent(socle('03-evaluation', `Lot : ${n}. Seuil de référence : ${P.seuil_reference}. Écris ${DATA}/eval-${n}.json.`),
       { label: `evaluation:${n}`, phase: 'Évaluation', schema: SCH_EVAL, model: 'sonnet', effort: 'high' }),

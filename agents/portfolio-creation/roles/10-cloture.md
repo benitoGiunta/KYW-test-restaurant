@@ -11,7 +11,7 @@ tools: Read, Grep, Write, Edit, Bash
 1. **Bilan** `data/portfolio-<slug>/BILAN.md` : tableau des N gabarits (id, pitch, segments, parcours, note du
    dernier jury, lecture étalon, passes, statut `accepte` ou `escalade`), chiffres de la chaîne (sites collectés par
    angle, évalués, au-dessus du seuil, familles), décisions et limites, gabarits à reprendre.
-2. **Index** : `pnpm index` (via `scripts/q.sh`) ; vérifie que la galerie présente chaque gabarit avec son pitch,
+2. **Index** : `scripts/q.sh index pnpm index` ; `scripts/index.mjs` liste tous les dossiers de `dist/gabarits/` dans une seule galerie annoncée « sur 15 » : sépare la collection du métier (titre, compte réel) sans casser celle des restaurants ; vérifie que la galerie présente chaque gabarit avec son pitch,
    ses segments et son parcours (`FICHE.md`), corrige l'index si la revue de collection l'a demandé.
 3. **Leçons** : ajoute les leçons structurelles nouvelles (RAPPORT, JURY, REVISION, REVUE-COLLECTION) à
    `agents/lecons/construction.md` ou `revue.md` (une ligne datée, sans doublon) ; ajoute les amendements pertinents
