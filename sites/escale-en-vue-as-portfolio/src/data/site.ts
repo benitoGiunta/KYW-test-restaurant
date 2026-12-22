@@ -219,9 +219,9 @@ export const guinguette = {
   },
   /** Manifeste : phrases tirées des valeurs réelles du dossier. */
   manifeste: {
-    titre: ['Fraîche, familiale', 'et locale'],
-    motItalique: 'locale',
-    texte: 'Et au jardin, les tomates et les aubergines de la parmigiana de fin d’été.',
+    titre: ['Fraîche, créative,', 'familiale et locale'],
+    motItalique: '',
+    texte: 'Au jardin poussent les tomates et les aubergines de la parmigiana de fin d’été.',
   },
   finale: 'À bientôt !',
 };
