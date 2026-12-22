@@ -1,0 +1,160 @@
+---
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import KywFooter from '@kyw/footer';
+import Statut from '../components/Statut.astro';
+import logo from '../assets/logo.png';
+import logoBrun from '../assets/logo-brun.png';
+import { resto, semaineAffichage } from '../data';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' }
+const { titre, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'carte', href: `${base}carte/`, label: 'la carte' },
+  { id: 'maison', href: `${base}maison/`, label: 'la maison' },
+  { id: 'infos', href: `${base}infos/`, label: 'horaires & accès' },
+];
+const resume = (s: [string, string][]) => s.length ? s.map(([a, b]) => `${a}–${b}`).join(' · ') : 'fermé';
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap" />
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <slot name="head" />
+</head>
+<body data-page={page}>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <div class="wrap entete__in">
+      <a class="entete__logo" href={base} aria-label="Épices & Nous, accueil">
+        <Image src={logo} alt="" width={168} densities={[1, 2]} loading="eager" />
+      </a>
+      <nav class="entete__nav" id="nav" aria-label="Navigation principale">
+        <ul>
+          {nav.map((n) => (
+            <li><a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+          <li class="entete__tel"><a href={resto.telLien} class="num">{resto.telephone}</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--reserver entete__cta" href={resto.reservation} rel="noopener">réserver</a>
+      <button class="entete__menu" type="button" aria-expanded="false" aria-controls="nav">
+        <span class="entete__menu-ouvrir">menu</span><span class="entete__menu-fermer">fermer</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <section class="bande" aria-labelledby="venir-titre">
+    <div class="wrap bande__in">
+      <div class="bande__marque">
+        <Image src={logoBrun} alt="Épices & Nous" width={240} densities={[1, 2]} />
+        <p class="bande__depuis">Sophie & Denis Delvigne, depuis 1999.</p>
+      </div>
+      <div class="bande__col">
+        <h2 id="venir-titre" class="bande__titre">venir</h2>
+        <address>
+          {resto.adresse.rue}<br />{resto.adresse.cp} {resto.adresse.commune}
+        </address>
+        <a class="lien-fleche" href={resto.carteUrl} rel="noopener">Itinéraire <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="bande__col">
+        <p class="bande__titre" aria-hidden="true">horaires</p>
+        <dl class="bande__heures num">
+          {semaineAffichage.map((j) => (
+            <div><dt>{j.jour}</dt><dd>{resume(j.services)}</dd></div>
+          ))}
+        </dl>
+      </div>
+      <div class="bande__col bande__action">
+        <Statut />
+        <a class="btn btn--reserver" href={resto.reservation} rel="noopener">réserver en ligne</a>
+        <a class="bande__tel num" href={resto.telLien}>{resto.telephone}</a>
+        <a class="bande__fb" href={resto.facebook} rel="noopener">Facebook</a>
+      </div>
+    </div>
+  </section>
+  <KywFooter base={import.meta.env.BASE_URL} />
+
+  <script>
+    const btn = document.querySelector<HTMLButtonElement>('.entete__menu');
+    const header = document.querySelector('.entete');
+    btn?.addEventListener('click', () => {
+      const ouvert = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!ouvert));
+      header?.toggleAttribute('data-ouvert', !ouvert);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') { btn.click(); btn.focus(); }
+    });
+    const els = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('vu'); io.unobserve(en.target); } });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      els.forEach((el) => io.observe(el));
+    } else els.forEach((el) => el.classList.add('vu'));
+  </script>
+</body>
+</html>
+
+<style>
+  .entete { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .entete__in { display: flex; align-items: center; gap: var(--s-3); min-height: 4.5rem; }
+  .entete__logo { display: block; margin-right: auto; padding-block: 0.6rem; }
+  .entete__logo img { width: 132px; height: auto; }
+  .entete__nav ul { display: flex; align-items: center; gap: var(--s-4); list-style: none; margin: 0; padding: 0; }
+  .entete__nav a { text-decoration: none; font-size: var(--t-sm); font-weight: 500; padding-block: 0.6rem; display: inline-block; }
+  .entete__nav a:hover { text-decoration: underline; }
+  .entete__nav a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.45em; }
+  .entete__tel a { color: var(--text-2); }
+  .entete__menu { display: none; }
+
+  @media (max-width: 860px) {
+    .entete__logo img { width: 112px; }
+    .entete__cta { min-height: 44px; padding: 0 1rem; }
+    .entete__menu {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 0.8rem;
+      font: 500 var(--t-sm)/1 var(--font); background: none; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; color: var(--text);
+    }
+    .entete__menu-fermer, [data-ouvert] .entete__menu-ouvrir { display: none; }
+    [data-ouvert] .entete__menu-fermer { display: inline; }
+    .entete__nav { display: none; position: absolute; inset: 100% 0 auto 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+    [data-ouvert] .entete__nav { display: block; }
+    .entete__nav ul { flex-direction: column; align-items: stretch; gap: 0; padding: var(--s-1) var(--gutter) var(--s-3); }
+    .entete__nav li + li { border-top: 1px solid var(--line); }
+    .entete__nav a { display: block; font-size: var(--t-lg); font-weight: 400; padding-block: 0.9rem; }
+  }
+
+  .bande { background: var(--brand); color: var(--on-brand); padding-block: var(--s-6); }
+  .bande__in { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr 1fr; gap: var(--s-5) var(--s-4); }
+  .bande__marque img { width: 220px; height: auto; }
+  .bande__depuis { margin-top: var(--s-3); color: var(--on-brand-2); font-size: var(--t-sm); }
+  .bande__titre { font-size: var(--t-lg); text-transform: lowercase; letter-spacing: -0.01em; margin-bottom: var(--s-2); line-height: 1.2; }
+  .bande address { font-style: normal; color: var(--on-brand-2); margin-bottom: var(--s-2); }
+  .bande__heures { margin: 0; font-size: var(--t-sm); }
+  .bande__heures div { display: flex; justify-content: space-between; gap: var(--s-2); padding-block: 0.2rem; border-bottom: 1px solid rgba(255,255,255,0.14); }
+  .bande__heures dt { color: var(--on-brand-2); }
+  .bande__heures dd { margin: 0; }
+  .bande__action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+  .bande__action :global(.statut) { color: var(--on-brand); font-size: var(--t-sm); }
+  .bande__action :global(.statut[data-etat='ouvert'] .pastille) { border-color: var(--on-brand); }
+  .bande__tel { font-size: var(--t-lg); text-decoration: none; }
+  .bande__tel:hover { text-decoration: underline; }
+  .bande__fb { font-size: var(--t-sm); color: var(--on-brand-2); }
+  @media (max-width: 1100px) { .bande__in { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .bande__in { grid-template-columns: 1fr; } .bande { padding-block: var(--s-5); } }
+</style>

@@ -1,0 +1,160 @@
+---
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import serifUrl from '../fonts/newsreader.woff2?url';
+import sansUrl from '../fonts/source-sans-3.woff2?url';
+import data from '../data.json';
+
+interface Props { title: string; description: string; current: 'accueil' | 'carte' | 'maison' | 'infos' }
+const { title, description, current } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'maison', href: `${base}maison/`, label: 'La maison' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos & réservation' },
+];
+const tel = data.telephone.replace(/\s/g, '');
+const fullTitle = current === 'accueil' ? `${data.nom} · restaurant à Erpent (Namur)` : `${title} · ${data.nom}, Erpent`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#F6F1E9" />
+  <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap site-header__row">
+      <a class="brand" href={base} aria-label={`${data.nom}, accueil`}>
+        <span class="brand__name">épices <span class="brand__amp">&amp;</span> nous</span>
+        <span class="brand__dots" aria-hidden="true"><i></i><i></i></span>
+      </a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M2 6h16M2 14h16" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto" role="list">
+          {nav.map((n) => (
+            <li><a href={n.href} aria-current={n.id === current ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+          <li class="site-menu__cta"><a class="btn btn--primary" href={data.reservation.url} rel="noopener">Réserver</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="site-footer slate">
+    <div class="wrap site-footer__grid">
+      <div class="stack">
+        <p class="site-footer__name">Épices &amp; Nous</p>
+        <p class="note">Cuisine française de saison, relevée d’épices. Denis et Sophie Delvigne, depuis 1999.</p>
+      </div>
+      <div class="stack">
+        <p class="label">Adresse</p>
+        <address>{data.adresse.rue} {data.adresse.numero}<br />{data.adresse.cp} Erpent (Namur)</address>
+      </div>
+      <div class="stack">
+        <p class="label">Réserver</p>
+        <p><a href={`tel:${tel}`}>{data.telephone}</a><br /><a href={data.reservation.url} rel="noopener">Réservation en ligne</a><br /><a href={data.reseaux.facebook} rel="noopener">Facebook</a></p>
+      </div>
+      <div class="stack">
+        <p class="label">Ouvert</p>
+        <p class="nums">Mar.–ven. midi et soir<br />Sam. soir<br />Fermé dim. et lun.</p>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+</body>
+</html>
+
+<style>
+  .site-header { border-bottom: 1px solid var(--color-rule); background: var(--color-surface); }
+  .site-header__row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-sm); min-block-size: 4.25rem; }
+  .brand { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--color-primary); min-block-size: 44px; }
+  .brand__name { font-family: var(--serif); font-size: 1.5rem; font-variation-settings: 'opsz' 36; letter-spacing: -0.01em; line-height: 1; }
+  .brand__amp { font-style: italic; color: var(--color-tertiary); }
+  .brand__dots { display: inline-flex; gap: 3px; }
+  .brand__dots i { inline-size: 0.5rem; block-size: 0.5rem; border-radius: var(--rounded-full); border: 1.5px solid var(--color-spice); }
+  .brand__dots i + i { background: var(--color-spice); }
+
+  .menu-button {
+    anchor-name: --menu-button;
+    display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 44px; padding: 0.5rem 0.75rem;
+    background: none; border: 1px solid var(--color-rule); border-radius: var(--rounded-sm);
+    font: inherit; font-size: var(--fs-label); font-weight: var(--font-weight-label-md);
+    letter-spacing: var(--tracking-label-md); text-transform: uppercase; color: var(--color-primary); cursor: pointer;
+  }
+  /* Couche étroite : la liste est un popover ancré sous le bouton (MWG › navbar). */
+  .site-menu {
+    position: fixed; inset: auto;
+    inset-block-start: 4.5rem; inset-inline-end: var(--gutter);
+    position-anchor: --menu-button;
+    inline-size: min(80dvw, 22rem);
+    margin: 0; padding: var(--spacing-sm);
+    background: var(--color-surface); color: var(--color-on-surface);
+    border: 1px solid var(--color-rule);
+    list-style: none;
+  }
+  @supports (inset-block-start: anchor(bottom)) {
+    .site-menu { inset-block-start: calc(anchor(--menu-button bottom) + 0.5rem); }
+  }
+  .site-menu:popover-open { display: grid; gap: 0.25rem; }
+  .site-menu::backdrop { background: rgb(30 27 25 / 0.35); }
+  .site-menu a:not(.btn) {
+    display: flex; align-items: center; min-block-size: 48px; padding-inline: 0.25rem;
+    color: var(--color-primary); text-decoration: none; font-weight: 600;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .site-menu a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+  .site-menu__cta { margin-block-start: var(--spacing-xs); }
+  .site-menu__cta .btn { inline-size: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-menu {
+      transition: opacity var(--motion-exit), translate var(--motion-exit), display 160ms, overlay 160ms;
+      transition-behavior: allow-discrete;
+      opacity: 0; translate: 0 -0.5rem;
+    }
+    .site-menu:popover-open { opacity: 1; translate: 0 0; transition-duration: 280ms; transition-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+    @starting-style { .site-menu:popover-open { opacity: 0; translate: 0 -0.5rem; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-menu { opacity: 1; }
+  }
+
+  /* Couche large : la même liste devient la navigation en ligne. */
+  @media (width >= 60rem) {
+    .menu-button { display: none; }
+    .site-menu, .site-menu:popover-open {
+      position: static; display: flex; align-items: center; gap: var(--spacing-md);
+      inline-size: auto; padding: 0; border: 0; background: transparent; opacity: 1; translate: none;
+    }
+    .site-menu a:not(.btn) {
+      border: 0; min-block-size: 44px; padding-inline: 0; font-weight: 600; font-size: 0.9375rem;
+      text-decoration: none; border-block-end: 2px solid transparent;
+    }
+    .site-menu a:not(.btn):hover { border-block-end-color: var(--color-rule); }
+    .site-menu a[aria-current='page'] { text-decoration: none; border-block-end-color: var(--color-primary); }
+    .site-menu__cta { margin: 0 0 0 var(--spacing-xs); }
+  }
+
+  main:focus { outline: none; }
+  .site-footer { padding-block: var(--spacing-xl); }
+  .site-footer__grid { display: grid; gap: var(--spacing-lg); grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  .site-footer__name { font-family: var(--serif); font-size: 1.75rem; font-variation-settings: 'opsz' 36; line-height: 1.1; }
+  .site-footer address { font-style: normal; }
+  .site-footer .stack > * + * { margin-block-start: var(--spacing-xs); }
+</style>

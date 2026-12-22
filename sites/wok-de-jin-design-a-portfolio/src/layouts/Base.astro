@@ -1,0 +1,136 @@
+---
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/photos/16-logo.png';
+import Statut from '../components/Statut.astro';
+import { resto } from '../data/resto.js';
+
+interface Props { title: string; description: string; page?: string }
+const { title, description, page = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { k: 'buffet', href: base + 'buffet/', t: 'Buffet & tarifs' },
+  { k: 'esprit', href: base + 'esprit/', t: 'La maison' },
+  { k: 'reveillon', href: base + 'reveillon/', t: 'Réveillon' },
+  { k: 'infos', href: base + 'infos/', t: 'Infos & accès' },
+];
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#141414" />
+  <link rel="icon" type="image/png" href={logo.src} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..800&display=swap" />
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <div class="topbar">
+    <div class="wrap topbar__in">
+      <Statut class="lab" />
+      <span class="lab topbar__adr">{resto.adresse1}, {resto.adresse2}</span>
+    </div>
+  </div>
+
+  <header class="hd">
+    <div class="wrap hd__in">
+      <a class="hd__brand" href={base} aria-label="Wok de Jin, accueil">
+        <Image src={logo} alt="" width={56} height={56} loading="eager" class="hd__logo" />
+        <span class="hd__nom">Wok de Jin</span>
+      </a>
+      <nav class="hd__nav" aria-label="Navigation principale">
+        <ul>
+          {nav.map((n) => (
+            <li><a href={n.href} aria-current={page === n.k ? 'page' : undefined}>{n.t}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="btn btn--red hd__tel" href={resto.telHref}>
+        <span class="hd__tel-l">Réserver</span><span class="num">{resto.tel}</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="ft">
+    <div class="wrap ft__in">
+      <div class="ft__brand">
+        <p class="ft__nom">Wok de Jin</p>
+        <p class="ft__base">Buffet asiatique à volonté à Jambes.</p>
+      </div>
+      <div>
+        <p class="lab ft__t">Adresse</p>
+        <p>{resto.adresse1}<br />{resto.adresse2}</p>
+        <p><a href={resto.mapsUrl} rel="noopener">Itinéraire Google Maps</a></p>
+      </div>
+      <div>
+        <p class="lab ft__t">Réservation</p>
+        <p><a class="num" href={resto.telHref}>{resto.tel}</a></p>
+        <p><a href={resto.reveillonUrl} rel="noopener">Réveillon : réserver en ligne</a></p>
+      </div>
+      <div>
+        <p class="lab ft__t">Horaires</p>
+        <p class="num">Lun., mer. à dim.<br />12:00–14:00 · 18:00–22:30<br />Fermé le mardi</p>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+</body>
+</html>
+
+<style>
+  .topbar { background: var(--ink); color: #fff; }
+  .topbar__in { display: flex; justify-content: space-between; gap: 1rem; padding-block: .55rem; }
+  .topbar__adr { color: #cfcfcf; }
+  @media (max-width: 700px) { .topbar__adr { display: none; } }
+
+  .hd { border-bottom: 2px solid var(--rule); background: var(--bg); position: sticky; top: 0; z-index: 20; }
+  .hd__in { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.5rem; min-height: 76px; }
+  .hd__brand { display: inline-flex; align-items: center; gap: .75rem; text-decoration: none; }
+  .hd__logo { width: 48px; height: 48px; border-radius: 50%; }
+  .hd__nom { font-weight: 800; font-variation-settings: var(--narrow); text-transform: uppercase; font-size: 1.75rem; line-height: 1; letter-spacing: .01em; }
+  .hd__nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(1rem, 2vw, 2rem); justify-content: center; }
+  .hd__nav a {
+    display: inline-block; padding-block: .5rem; text-decoration: none;
+    font-size: var(--t-s); font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    border-bottom: 2px solid transparent;
+  }
+  .hd__nav a:hover { border-bottom-color: var(--ink); }
+  .hd__nav a[aria-current='page'] { border-bottom-color: var(--red); }
+  .hd__tel-l::after { content: '·'; margin-left: .6rem; }
+
+  @media (max-width: 960px) {
+    .hd { position: static; }
+    .hd__in { grid-template-columns: 1fr auto; gap: .5rem 1rem; padding-top: .6rem; }
+    .hd__nav { grid-column: 1 / -1; order: 3; border-top: 1px solid var(--rule-soft); margin-inline: calc(var(--gut) * -1); padding-inline: var(--gut); }
+    .hd__nav ul { justify-content: space-between; gap: .5rem; }
+    .hd__nav a { font-size: .75rem; letter-spacing: .05em; padding-block: .8rem; }
+    .hd__nom { font-size: 1.45rem; }
+    .hd__logo { width: 40px; height: 40px; }
+    .hd__tel { min-height: 44px; padding: .5rem .85rem; font-size: .8125rem; }
+    .hd__tel-l { display: none; }
+  }
+  @media (max-width: 400px) { .hd__nav a { font-size: .6875rem; letter-spacing: .03em; } }
+
+  .ft { background: var(--ink); color: #fff; padding-block: clamp(48px, 6vw, 88px); }
+  .ft__in { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 2rem; }
+  .ft__nom { font-weight: 800; font-variation-settings: var(--narrow); text-transform: uppercase; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: .9; }
+  .ft__base { color: #cfcfcf; margin-top: .75rem; }
+  .ft__t { color: #a8a8a8; margin-bottom: .6rem; }
+  .ft p + p { margin-top: .5rem; }
+  .ft a { text-underline-offset: 3px; }
+  .ft a:hover { color: #ffb3b5; }
+  @media (max-width: 900px) { .ft__in { grid-template-columns: 1fr 1fr; } .ft__brand { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .ft__in { grid-template-columns: 1fr; } }
+</style>

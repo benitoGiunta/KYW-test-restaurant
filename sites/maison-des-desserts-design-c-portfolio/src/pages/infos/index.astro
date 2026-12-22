@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import data from '../../data/maison.json';
+import vitrine from '../../assets/01-facade-vitrine-noel.jpg';
+
+const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const;
+const h = data.horaires as Record<string, string>;
+const fmt = (v: string) => v === 'fermé' ? 'Fermé' : v.replace(/(\d{2}):(\d{2})/g, (_, a, b) => `${Number(a)} h${b === '00' ? '' : ' ' + b}`).replace('-', ' – ');
+const osm = `https://www.openstreetmap.org/?mlat=${data.geo?.lat ?? 50.4669}&mlon=${data.geo?.lon ?? 4.8675}#map=18/50.4669/4.8675`;
+const gmaps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('La Maison des Desserts, Rue Haute Marcelle 17, 5000 Namur');
+---
+<Base title="Infos pratiques" current="infos" description="Horaires, adresse et contact de la Maison des Desserts, rue Haute Marcelle 17 à Namur : ouvert du mardi au samedi de 8 h à 18 h, téléphone 081 22 74 51.">
+  <header class="wrap page-head">
+    <p class="label">Infos pratiques</p>
+    <h1>Venir, appeler, commander</h1>
+  </header>
+
+  <div class="wrap infos">
+    <section class="card-paper" aria-labelledby="horaires-titre">
+      <h2 class="h-md" id="horaires-titre">Horaires</h2>
+      <table class="hours">
+        <caption class="visually-hidden">Heures d'ouverture de la maison, par jour</caption>
+        <tbody>
+          {jours.map((j) => (
+            <tr class={h[j] === 'fermé' ? 'closed' : undefined}>
+              <th scope="row">{j[0].toUpperCase() + j.slice(1)}</th>
+              <td>{fmt(h[j])}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3 class="h-xs">Au salon</h3>
+      <ul class="plain">
+        <li>Petit déjeuner de 8 h 30 à 10 h 30</li>
+        <li>Cuisine de 12 h à 15 h ou de 11 h 30 à 17 h 30 selon le plat (voir la carte)</li>
+        <li>Desserts et boissons de 9 h à 17 h 30</li>
+        <li>Croques servis de 12 h à 17 h 30 le samedi</li>
+      </ul>
+      <h3 class="h-xs">Fêtes 2026 – 2027</h3>
+      <ul class="plain">
+        <li>Ouvert les 20, 21, 27 et 28 décembre</li>
+        <li>Fermeture à 17 h les 20 et 31 décembre</li>
+        <li>Fermé le 25 décembre et le 1<sup>er</sup> janvier</li>
+      </ul>
+    </section>
+
+    <div class="infos__side">
+      <section aria-labelledby="adresse-titre">
+        <p class="label">Adresse</p>
+        <h2 class="h-md" id="adresse-titre">Rue Haute Marcelle 17<br />5000 Namur</h2>
+        <p>Dans le vieux Namur, quartier Saint-Loup.</p>
+        <p class="links"><a href={gmaps} rel="noopener">Itinéraire (Google Maps)</a> · <a href={osm} rel="noopener">OpenStreetMap</a></p>
+        <p class="muted small">Stationnement et transports en commun : à confirmer.</p>
+      </section>
+
+      <section aria-labelledby="contact-titre">
+        <p class="label">Contact et réservation</p>
+        <h2 class="h-md" id="contact-titre">Par téléphone, tout simplement</h2>
+        <p>La maison ne propose pas de réservation en ligne. Pour les Bulles au déjeuner (sur réservation, deux personnes minimum, 20,00 € par personne), une commande ou toute question, appelez pendant les heures d’ouverture.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="tel:+3281227451">Appeler le 081 22 74 51</a>
+          <a class="btn btn--secondary" href="mailto:info@mddnam.be">info@mddnam.be</a>
+        </div>
+      </section>
+
+      <section aria-labelledby="commande-titre">
+        <p class="label">Commander à emporter</p>
+        <h2 class="h-md" id="commande-titre">La boutique en ligne</h2>
+        <p>Les produits se commandent aussi sur la boutique en ligne de la maison, avec retrait en magasin entre 8 h et 18 h ; paiement Bancontact, Visa ou Mastercard.</p>
+        <p class="links"><a href="https://shop.lamaisondesdesserts.be" rel="noopener">shop.lamaisondesdesserts.be</a> · <a href="https://lamaisondesdesserts.be" rel="noopener">site actuel de la maison</a></p>
+        <p class="links"><a href="https://www.instagram.com/lamaisondesdesserts/" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/p/La-maison-des-desserts-100089286496824/" rel="noopener">Facebook</a></p>
+      </section>
+    </div>
+  </div>
+
+  <div class="wrap infos__photo"><figure class="figure">
+    <Image src={vitrine} widths={[600, 1000, 1400]} sizes="(min-width: 80em) 1240px, 100vw" alt="La vitrine illuminée de la maison, décorée de guirlandes pour les fêtes." loading="lazy" />
+  </figure></div>
+</Base>
+
+<style>
+  .page-head { padding-block: var(--spacing-2xl) var(--spacing-xl); }
+  .h-md { font-size: var(--type-headline-md); line-height: 1.15; margin-bottom: var(--spacing-md); }
+  .h-xs { font-family: var(--font-text); font-size: var(--type-label); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-on-surface-muted); margin: var(--spacing-xl) 0 var(--spacing-xs); }
+  .plain { margin: 0; padding-left: 1.1em; }
+  .plain li { margin-bottom: var(--spacing-2xs); }
+  .small { font-size: var(--type-body-sm); }
+  .infos { display: grid; gap: var(--spacing-2xl); padding-bottom: var(--spacing-2xl); align-items: start; }
+  .infos__side { display: grid; gap: var(--spacing-2xl); }
+  .infos__side section { max-width: var(--spacing-measure); }
+  .links { font-weight: 500; }
+  @media (min-width: 60em) { .infos { grid-template-columns: 5fr 6fr; gap: var(--spacing-3xl); } }
+  .infos__photo { padding-bottom: var(--spacing-3xl); }
+  .infos__photo :global(img) { aspect-ratio: 21 / 9; object-position: 50% 45%; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

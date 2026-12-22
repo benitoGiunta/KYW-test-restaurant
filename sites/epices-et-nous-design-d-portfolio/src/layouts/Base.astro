@@ -1,0 +1,248 @@
+---
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-epices-et-nous.png';
+import logoClair from '../assets/logo-epices-et-nous-clair.png';
+import { resto, telHref, telAffiche, reservationUrl, adresseLigne, mapsUrl } from '../data/resto';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'maison', href: `${base}maison/`, label: 'La maison' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos & accès' },
+];
+const fullTitle = page === 'accueil' ? `${resto.nom} · Restaurant à Erpent (Namur)` : `${title} · ${resto.nom}, Erpent`;
+---
+<!doctype html>
+<html lang="fr-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#EFEFED" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%235C5548' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23F79C31'/%3E%3C/svg%3E" />
+    <link rel="preload" href={`${base}fonts/jost-latin-var.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/source-sans-3-latin-var.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={`
+      @font-face{font-family:'Jost';font-style:normal;font-weight:300 600;font-display:swap;src:url('${base}fonts/jost-latin-var.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+      @font-face{font-family:'Source Sans 3';font-style:normal;font-weight:400 600;font-display:swap;src:url('${base}fonts/source-sans-3-latin-var.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+      @font-face{font-family:'Jost fallback';src:local('Arial'),local('Liberation Sans'),local('Helvetica');size-adjust:95.96%;ascent-override:111.5%;descent-override:39.6%;line-gap-override:0%;}
+      @font-face{font-family:'Source Sans 3 fallback';src:local('Arial'),local('Liberation Sans'),local('Helvetica');size-adjust:92.23%;ascent-override:110.59%;descent-override:43.37%;line-gap-override:0%;}
+    `} />
+    <script is:inline>if ('IntersectionObserver' in window) document.documentElement.classList.add('js-reveal');</script>
+    <slot name="head" />
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+
+    <header class="site-header" id="site-header">
+      <div class="header-inner wrap">
+        <a class="site-logo" href={base} aria-label={`${resto.nom}, accueil`}>
+          <Image src={logo} alt="" width={120} height={63} densities={[1, 2]} loading="eager" />
+        </a>
+        <nav class="site-nav" aria-label="Principale">
+          <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+            <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
+            <span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+            <li class="menu-extra"><a href={telHref}>{telAffiche}</a></li>
+          </ul>
+        </nav>
+        <a class="btn btn--primary header-cta" href={reservationUrl} rel="noopener">Réserver</a>
+      </div>
+    </header>
+    <script is:inline>
+    (() => {
+      // Navigation adaptative (Modern Web Guidance « navbar ») : un seul arbre <nav>,
+      // popover quand la rangée ne tient pas, en ligne sinon. Sans script : popover partout.
+      const header = document.getElementById('site-header');
+      const inner = header.querySelector('.header-inner');
+      const list = header.querySelector('#site-menu');
+      let lastWidth = 0;
+      const sync = () => {
+        const w = header.clientWidth;
+        const wasWide = header.classList.contains('is-wide');
+        if (!wasWide && w <= lastWidth) { lastWidth = w; return; }
+        lastWidth = w;
+        const wasOpen = list.matches(':popover-open');
+        header.classList.add('is-measuring', 'is-wide');
+        list.removeAttribute('popover');
+        const fits = inner.scrollWidth <= inner.clientWidth;
+        if (!fits) {
+          header.classList.remove('is-wide');
+          list.setAttribute('popover', 'auto');
+          if (wasOpen) list.showPopover();
+        }
+        requestAnimationFrame(() => header.classList.remove('is-measuring'));
+      };
+      sync();
+      const ro = new ResizeObserver(sync);
+      ro.observe(header);
+      ro.observe(list);
+    })();
+    </script>
+
+    <main id="contenu">
+      <slot />
+    </main>
+
+    <footer class="resto-footer band-night">
+      <div class="wrap resto-footer__grid">
+        <div class="resto-footer__brand">
+          <Image src={logoClair} alt={resto.nom} width={150} height={78} densities={[1, 2]} />
+          <p class="muted">Cuisine française de saison, une touche d'épices. Depuis 1999.</p>
+        </div>
+        <div>
+          <p class="label">Adresse</p>
+          <p><a href={mapsUrl} rel="noopener">{adresseLigne}</a></p>
+        </div>
+        <div>
+          <p class="label">Réservation</p>
+          <p><a href={telHref}>{telAffiche}</a><br /><a href={reservationUrl} rel="noopener">Réserver en ligne</a></p>
+        </div>
+        <div>
+          <p class="label">Pages</p>
+          <ul class="resto-footer__nav">
+            {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+            <li><a href={resto.reseaux.facebook} rel="noopener">Facebook</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <KywFooter base={import.meta.env.BASE_URL} />
+
+    <script>
+      // Apparitions : une fois, délais décroissants par groupe (choreograph : vague, pas métronome).
+      // Surtitre + titre au même temps (une seule unité de lecture), puis +90, +60, +40… plafonné à 260 ms.
+      const steps = [0, 0, 90, 150, 190, 220, 240, 260];
+      const groups = new Map<Element, HTMLElement[]>();
+      document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+        const g = el.parentElement!;
+        if (!groups.has(g)) groups.set(g, []);
+        groups.get(g)!.push(el);
+      });
+      groups.forEach((els) => els.forEach((el, i) => el.style.setProperty('--d', `${steps[Math.min(i, steps.length - 1)]}ms`)));
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.setAttribute('data-visible', ''); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--color-neutral) 94%, transparent);
+    backdrop-filter: saturate(1.2) blur(10px);
+    border-bottom: 1px solid transparent;
+    container-type: scroll-state;
+    container-name: site-header;
+    view-transition-name: site-header;
+  }
+  .header-inner {
+    display: flex; align-items: center; gap: 24px;
+    min-height: var(--header-h);
+  }
+  .header-inner > * { flex-shrink: 0; white-space: nowrap; }
+  .site-logo { display: block; margin-right: auto; padding: 6px 0; }
+  .site-logo img { width: 104px; height: auto; }
+
+  .menu-button {
+    anchor-name: --menu-button;
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 0 14px 0 12px;
+    border: 1px solid var(--color-line); border-radius: var(--rounded-full);
+    background: var(--color-surface); color: var(--color-primary);
+    font: 500 var(--type-label) / 1 var(--font-display); letter-spacing: 0.12em; text-transform: uppercase;
+    cursor: pointer;
+    transition: transform var(--dur-press) var(--ease-out);
+  }
+  .menu-button:active { transform: scale(0.97); }
+  .menu-icon { display: grid; gap: 5px; width: 18px; }
+  .menu-icon i { display: block; height: 1.5px; background: currentColor; }
+
+  .site-menu {
+    position: fixed; inset: auto;
+    inset-block-start: 4.75rem;
+    inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: var(--gutter);
+    inline-size: min(84dvw, 22rem);
+    max-block-size: calc(100dvh - 6rem);
+    margin: 8px 0 0; padding: 8px;
+    overflow: auto;
+    background: var(--color-surface); color: var(--color-primary);
+    border: 1px solid var(--color-line);
+    box-shadow: 0 18px 40px -18px rgb(31 28 24 / 0.35);
+  }
+  .site-menu a {
+    display: flex; align-items: center; min-height: 52px; padding: 0 16px;
+    font-family: var(--font-display); font-size: 1.25rem; text-decoration: none;
+  }
+  .site-menu a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--color-tertiary); text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+  .site-menu .menu-extra { border-top: 1px solid var(--color-line); margin-top: 8px; padding-top: 8px; }
+  .site-menu .menu-extra a { font-size: 1rem; color: var(--color-secondary); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-menu {
+      /* menu déroulant : 180 ms ease-out, origine au bouton (haut droit), scale 0.97 + opacité, jamais scale(0) */
+      transition: opacity 180ms var(--ease-out), scale 180ms var(--ease-out), display 180ms, overlay 180ms;
+      transition-behavior: allow-discrete;
+      transform-origin: top right;
+    }
+    .site-menu:not(:popover-open) { opacity: 0; scale: 0.97; }
+    @starting-style { .site-menu:popover-open { opacity: 0; scale: 0.97; } }
+  }
+
+  .site-header.is-measuring * { transition: none !important; }
+  .site-header.is-wide .menu-button { display: none; }
+  .site-header.is-wide .site-menu {
+    position: static; display: flex; align-items: center; gap: 4px;
+    inline-size: auto; max-block-size: none; overflow: visible;
+    margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none;
+    opacity: 1; scale: none;
+  }
+  .site-header.is-wide .site-menu a { font-size: 1.0625rem; min-height: 44px; padding: 0 14px; position: relative; }
+  .site-header.is-wide .site-menu a[aria-current='page'] { text-decoration: none; }
+  .site-header.is-wide .site-menu a[aria-current='page']::after {
+    /* pastille du logo : page courante (en plus du soulignement absent, forme ≠ couleur seule) */
+    content: ''; position: absolute; left: 50%; bottom: 2px; width: 6px; height: 6px; margin-left: -3px;
+    border-radius: 50%; background: var(--color-primary);
+  }
+  .site-header.is-wide .menu-extra { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .site-menu a:hover { color: var(--color-secondary); }
+  }
+  .header-cta { min-height: 44px; padding: 0 20px; }
+  @media (max-width: 480px) {
+    .header-inner { gap: 10px; }
+    .header-cta { padding: 0 16px; }
+    .site-logo img { width: 92px; }
+  }
+  @media (max-width: 360px) { .header-cta { display: none; } }
+
+  @container site-header scroll-state(stuck: top) {
+    .header-inner { box-shadow: 0 1px 0 var(--color-line); }
+  }
+
+  .resto-footer { padding: 72px 0 56px; }
+  .resto-footer__grid { display: grid; gap: 40px; grid-template-columns: 1fr; }
+  .resto-footer__brand img { width: 150px; height: auto; margin-bottom: 16px; }
+  .resto-footer .label { margin-bottom: 10px; }
+  .resto-footer a { text-decoration-color: rgb(255 255 255 / 0.35); }
+  .resto-footer a:hover { text-decoration-color: var(--color-tertiary); }
+  .resto-footer__nav li + li { margin-top: 4px; }
+  @media (min-width: 900px) {
+    .resto-footer__grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; }
+  }
+</style>

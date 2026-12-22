@@ -1,0 +1,91 @@
+---
+import Picto from './Picto.astro';
+import { semaine, offres, type Offre } from '../data/site';
+interface Props { caption?: string }
+const { caption = 'Semaine de terrasse, horaires de la saison 2026' } = Astro.props;
+const cols: Offre[] = ['apero', 'maison', 'local'];
+---
+<div class="semaine">
+  <table>
+    <caption class="label">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Moment</th>
+        <th scope="col">Heures</th>
+        {cols.map((c) => (
+          <th scope="col" class={`offre-th offre-th--${c}`}>
+            <Picto type={c} size={22} />
+            <span>{offres[c].court}</span>
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="ferme">
+        <th scope="row">Lundi, mardi, mercredi</th>
+        <td colspan="4">Fermé</td>
+      </tr>
+      {semaine.map((l) => (
+        <tr>
+          <th scope="row">{l.jour}</th>
+          <td class="heures">{l.heures}</td>
+          {cols.map((c) => (
+            <td class={`offre offre--${c}`}>
+              {l.offres.includes(c) ? (
+                <span class="oui"><Picto type={c} size={26} /><span class="sr">{offres[c].long} : oui</span></span>
+              ) : (
+                <span class="non" aria-hidden="true">—</span><span class="sr">{offres[c].long} : non</span>
+              )}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <ul class="legende">
+    {cols.map((c) => (
+      <li class={`legende__item legende__item--${c}`}>
+        <Picto type={c} size={22} />
+        <span><strong>{offres[c].court}</strong> {offres[c].long}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .semaine { border: var(--rule) solid var(--ink); background: var(--paper); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; padding: .9rem 1rem; border-bottom: var(--rule) solid var(--ink); }
+  th, td { padding: .85rem 1rem; text-align: left; vertical-align: middle; border-bottom: 1.5px solid var(--ink); }
+  thead th { font-size: var(--t-xs); font-weight: 650; letter-spacing: .08em; text-transform: uppercase; font-stretch: 87%; }
+  tbody th { font-weight: 600; font-size: var(--t-md); }
+  tbody tr:last-child > * { border-bottom: 0; }
+  td + td, th + td, th + th { border-left: 1.5px solid var(--ink); }
+  .heures { white-space: nowrap; }
+  .offre, .offre-th { text-align: center; width: 13%; }
+  .offre-th { white-space: nowrap; }
+  .offre-th :global(svg) { display: block; margin: 0 auto .25rem; }
+  .offre--apero, .offre-th--apero { color: var(--apero); }
+  .offre--maison, .offre-th--maison { color: var(--maison); }
+  .offre--local, .offre-th--local { color: var(--local); }
+  .oui :global(svg) { display: inline-block; vertical-align: middle; }
+  .non { color: var(--ink-3); }
+  .ferme td { color: var(--ink-2); }
+  .legende { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: var(--rule) solid var(--ink); }
+  .legende__item { display: flex; gap: .6rem; align-items: flex-start; padding: .9rem 1rem; font-size: var(--t-sm); }
+  .legende__item + .legende__item { border-left: 1.5px solid var(--ink); }
+  .legende__item :global(svg) { flex: none; }
+  .legende__item--apero :global(svg), .legende__item--apero strong { color: var(--apero); }
+  .legende__item--maison :global(svg), .legende__item--maison strong { color: var(--maison); }
+  .legende__item--local :global(svg), .legende__item--local strong { color: var(--local); }
+  .legende strong { display: block; text-transform: uppercase; letter-spacing: .08em; font-size: var(--t-xs); }
+  @media (max-width: 640px) {
+    th, td { padding: .7rem .5rem; }
+    tbody th { font-size: var(--t-sm); }
+    .heures { white-space: normal; font-size: var(--t-sm); }
+    thead th { font-size: .66rem; letter-spacing: .05em; }
+    .offre-th span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .legende { grid-template-columns: 1fr; }
+    .legende__item + .legende__item { border-left: 0; border-top: 1.5px solid var(--ink); }
+  }
+</style>

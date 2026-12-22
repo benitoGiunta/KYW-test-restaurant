@@ -1,0 +1,62 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { resto, horaires } from '../data/site';
+import salle from '../assets/photos/13-salle-large.jpg';
+---
+<Base page="infos" title="Horaires, adresse et réservation · Wok de Jin, Jambes" description="Wok de Jin, avenue du Bourgmestre Jean Materne 219 à Jambes. Ouvert tous les jours sauf le mardi, 12:00–14:00 et 18:00–22:30. Réservation au 081 30 68 88.">
+  <section class="s-paper section" aria-labelledby="h1" style="padding-bottom: var(--spacing-xl)">
+    <div class="wrap">
+      <p class="eyebrow">Infos pratiques</p>
+      <h1 id="h1" class="display-xl" style="max-width: 14ch">Quand venir, <em>où nous trouver</em>.</h1>
+    </div>
+  </section>
+
+  <section class="s-paper" aria-label="Horaires, adresse et contact" style="padding-bottom: var(--section)">
+    <div class="wrap cards cards--infos">
+      <div class="card">
+        <h2 class="heading-md" style="margin-bottom: var(--spacing-md)">Horaires</h2>
+        <table class="hours">
+          <caption class="sr-only">Horaires d’ouverture par jour</caption>
+          <tbody>
+            {horaires.map((d) => (
+              <tr class={d.h.length ? '' : 'is-closed'} data-day={d.jour}>
+                <th scope="row">{d.jour}</th>
+                <td>{d.h.length ? d.h.map((r) => <span class="range">{r}</span>) : 'Fermé'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="small muted" style="margin-top: var(--spacing-sm)">Jours fériés : tarif week-end. Horaires des jours fériés à confirmer.</p>
+      </div>
+      <div class="card">
+        <h2 class="heading-md" style="margin-bottom: var(--spacing-md)">Adresse</h2>
+        <address class="lead" style="margin-bottom: var(--spacing-md)">{resto.adresse.rue}<br />{resto.adresse.ville}</address>
+        <p><a class="link" href={resto.mapsUrl} rel="noopener">Ouvrir l’itinéraire dans Google Maps</a></p>
+        <p class="small muted"><span class="note-todo">À confirmer</span> Parking et transports en commun.</p>
+      </div>
+      <div class="card">
+        <h2 class="heading-md" style="margin-bottom: var(--spacing-md)">Réserver</h2>
+        <p>Par téléphone, pour une table ou un groupe :</p>
+        <p><a class="btn btn--primary" href={resto.telHref}>Appeler le {resto.telAffiche}</a></p>
+        <p style="margin-top: var(--spacing-md)">Pour le réveillon du 31 décembre, réservation en ligne avec acompte :</p>
+        <p><a class="link" href={resto.reveillonUrl} rel="noopener">Réserver le réveillon en ligne</a></p>
+        <p class="small muted"><span class="note-todo">À confirmer</span> Adresse e-mail et réseaux sociaux.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-ink" aria-hidden="true">
+    <figure class="figure ratio-wide" style="max-height: 70svh; overflow: hidden">
+      <Picture src={salle} formats={['avif', 'webp']} widths={[640, 960, 1440, 2048]} sizes="100vw" alt="" loading="lazy" />
+    </figure>
+  </section>
+
+  <script>
+    // Marque le jour courant (heure de Bruxelles) dans le tableau des horaires.
+    const jours = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    const nom = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date());
+    const jour = jours.find((j) => j.toLowerCase() === nom.toLowerCase());
+    if (jour) document.querySelector(`tr[data-day="${jour}"]`)?.classList.add('is-today');
+  </script>
+</Base>

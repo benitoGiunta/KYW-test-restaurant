@@ -1,0 +1,131 @@
+---
+import KywFooter from '@kyw/footer';
+import Logo from '../components/Logo.astro';
+import { infos } from '../data/infos';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props { title: string; description: string; current?: 'accueil' | 'carte' | 'esprit' | 'infos' }
+const { title, description, current = 'accueil' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'esprit', href: `${base}esprit/`, label: 'Histoire et esprit' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos pratiques' },
+];
+// Polices auto-hébergées (public/fonts) : chemins préfixés par la base, donc déclarées ici.
+const fontFaces = `
+@font-face{font-family:"Newsreader";src:url("${base}fonts/newsreader-display.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";src:url("${base}fonts/newsreader-display-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3";src:url("${base}fonts/source-sans-3-roman.woff2") format("woff2");font-weight:300 700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3";src:url("${base}fonts/source-sans-3-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+`;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F4EFE6" />
+    <link rel="preload" href={`${base}fonts/source-sans-3-roman.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/newsreader-display.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontFaces}></style>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="site-logo" href={base} aria-label="Le Lodge Wépion, accueil">
+          <Logo class="site-logo__svg" />
+        </a>
+        <nav class="site-nav" aria-label="Navigation principale">
+          <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
+            <span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            {liens.map((l) => (
+              <li><a href={l.href} aria-current={l.id === current ? 'page' : undefined}>{l.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <a class="btn btn--primary btn--header" href={infos.reservation}>Réserver</a>
+      </div>
+    </header>
+
+    <aside class="notice" aria-label="Situation du restaurant">
+      <p class="notice__inner wrap">
+        <strong>Le Lodge de Wépion est fermé depuis l'incendie du 21 mai 2026.</strong>
+        <span>L'équipe vous accueille au Wine & More, à Erpent, en attendant la réouverture (à confirmer).</span>
+        <a href={`${base}infos/`}>Où nous trouver</a>
+      </p>
+    </aside>
+
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+
+    <aside class="site-footer" aria-label="Coordonnées du Lodge">
+      <div class="wrap site-footer__grid">
+        <div>
+          <Logo class="site-footer__logo" />
+          <p class="site-footer__type">{infos.type}.</p>
+        </div>
+        <div>
+          <h2 class="site-footer__title">En ce moment</h2>
+          <p>{infos.provisoire.lieu}<br />{infos.provisoire.rue}, {infos.provisoire.commune}<br />
+            <a href={infos.provisoire.telHref}>{infos.provisoire.telephone}</a> (à confirmer)</p>
+        </div>
+        <div>
+          <h2 class="site-footer__title">Le Lodge, Wépion</h2>
+          <p>{infos.wepion.rue}<br />{infos.wepion.cp} {infos.wepion.commune}<br />Fermé après l'incendie, réouverture à confirmer</p>
+        </div>
+        <div>
+          <h2 class="site-footer__title">Suivre le Lodge</h2>
+          <ul class="site-footer__links">
+            <li><a href={infos.facebook}>Facebook</a></li>
+            <li><a href={infos.instagram}>Instagram</a></li>
+            <li><a href={infos.reservation}>Réserver en ligne</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="wrap site-footer__legal">© Le Lodge · GREMAT, BE 0824.633.424</p>
+    </aside>
+    <KywFooter base={import.meta.env.BASE_URL} />
+
+    <script>
+      // Navigation adaptative (Modern Web Guidance « navbar ») : une seule liste ; popover quand la ligne
+      // ne tient pas, liens en ligne quand elle tient. Sans script : popover à toutes les tailles.
+      const header = document.querySelector<HTMLElement>('.site-header');
+      const inner = header?.querySelector<HTMLElement>('.header-inner');
+      const menu = document.getElementById('site-menu');
+      if (header && inner && menu) {
+        let lastWidth = 0;
+        const sync = () => {
+          const width = header.clientWidth;
+          const wide = header.classList.contains('is-wide');
+          if (!wide && width <= lastWidth) { lastWidth = width; return; }
+          lastWidth = width;
+          const wasOpen = menu.matches(':popover-open');
+          header.classList.add('is-measuring', 'is-wide');
+          menu.removeAttribute('popover');
+          const fits = inner.scrollWidth <= inner.clientWidth;
+          if (!fits) {
+            header.classList.remove('is-wide');
+            menu.setAttribute('popover', 'auto');
+            if (wasOpen) menu.showPopover();
+          }
+          requestAnimationFrame(() => header.classList.remove('is-measuring'));
+        };
+        const ro = new ResizeObserver(sync);
+        ro.observe(header);
+        ro.observe(menu);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Statut from '../components/Statut.astro';
+import facade from '../assets/13-facade.jpg';
+import { resto, semaineAffichage } from '../data';
+---
+<Base page="infos" titre="Horaires & accès · Épices & Nous, Erpent" description="Horaires d’Épices & Nous : mardi à vendredi midi et soir, samedi soir, fermé dimanche et lundi. Chaussée de Marche 561, 5101 Erpent. Réservation : +32 81 31 32 24.">
+  <header class="tete wrap">
+    <p class="label">infos pratiques</p>
+    <h1>horaires &amp; accès</h1>
+    <Statut classe="tete__statut" />
+  </header>
+
+  <div class="wrap grille">
+    <section class="heures" aria-labelledby="h-heures">
+      <h2 id="h-heures">horaires</h2>
+      <table class="num">
+        <caption class="sr-only">Heures d’ouverture par jour, midi et soir</caption>
+        <thead><tr><th scope="col">jour</th><th scope="col">midi</th><th scope="col">soir</th></tr></thead>
+        <tbody>
+          {semaineAffichage.map((j) => {
+            const midi = j.services.find(([o]) => o < '16:00');
+            const soir = j.services.find(([o]) => o >= '16:00');
+            return (
+              <tr data-jour={j.i}>
+                <th scope="row">{j.jour}</th>
+                <td>{midi ? `${midi[0]}–${midi[1]}` : <span class="ferme">—</span>}</td>
+                <td>{soir ? `${soir[0]}–${soir[1]}` : <span class="ferme">—</span>}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p class="note">Fermé le dimanche et le lundi. Le samedi, service du soir uniquement. Les fermetures exceptionnelles (congés) sont annoncées par le restaurant&nbsp;: en cas de doute, appelez.</p>
+    </section>
+
+    <section class="reserver" aria-labelledby="h-res">
+      <h2 id="h-res">réserver</h2>
+      <ul class="canaux">
+        <li>
+          <span class="label">en ligne</span>
+          <a class="btn btn--reserver" href={resto.reservation} rel="noopener">réserver une table</a>
+          <p>Module de réservation du restaurant (site epicesetnous.com).</p>
+        </li>
+        <li>
+          <span class="label">par téléphone</span>
+          <a class="canaux__tel num" href={resto.telLien}>{resto.telephone}</a>
+          
+        </li>
+      </ul>
+    </section>
+
+    <section class="acces" aria-labelledby="h-acces">
+      <h2 id="h-acces">venir</h2>
+      <address>
+        <strong>Épices &amp; Nous</strong><br />
+        {resto.adresse.rue}<br />
+        {resto.adresse.cp} {resto.adresse.commune}
+      </address>
+      <a class="btn btn--ligne" href={resto.carteUrl} rel="noopener">ouvrir l’itinéraire <span aria-hidden="true">↗</span></a>
+      <dl class="manques">
+        <div><dt>Parking</dt><dd>à confirmer</dd></div>
+        <div><dt>Accès personnes à mobilité réduite</dt><dd>à confirmer</dd></div>
+        <div><dt>Terrasse</dt><dd>dès que la météo le permet</dd></div>
+        <div><dt>Groupes, privatisation</dt><dd>à confirmer, par téléphone</dd></div>
+      </dl>
+    </section>
+
+    <figure class="repere">
+      <Image src={facade} alt="Façade d’Épices & Nous : maison grise, enseigne verticale « épices & nous Restaurant » au bord de la chaussée" widths={[420, 700, 1000]} sizes="(max-width: 860px) 100vw, 33vw" />
+      <figcaption>Repère&nbsp;: l’enseigne verticale au bord de la Chaussée de Marche.</figcaption>
+    </figure>
+  </div>
+</Base>
+
+<script>
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short' }).formatToParts(new Date());
+  const j = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.find((p) => p.type === 'weekday')?.value ?? '');
+  const tr = document.querySelector(`tr[data-jour="${j}"]`);
+  if (tr) { tr.classList.add('auj'); tr.querySelector('th')?.insertAdjacentHTML('beforeend', ' <span class="auj__tag">aujourd’hui</span>'); }
+</script>
+
+<style>
+  .tete { padding-block: var(--s-6) var(--s-5); }
+  .tete h1 { font-size: var(--t-hero); letter-spacing: -0.035em; line-height: 0.98; margin: var(--s-2) 0 var(--s-4); }
+  .tete :global(.tete__statut) { font-size: var(--t-lg); }
+
+  .grille { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-6); padding-bottom: var(--s-6); }
+  .grille h2 { font-size: var(--t-xl); margin-bottom: var(--s-3); padding-bottom: var(--s-2); border-bottom: 1px solid var(--text); }
+  .heures { grid-column: 1 / span 6; }
+  .reserver { grid-column: 8 / -1; }
+  .acces { grid-column: 1 / span 6; }
+  .repere { grid-column: 8 / -1; margin: 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: var(--t-base); }
+  thead th { font-size: var(--t-xs); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); text-align: left; padding-bottom: var(--s-1); }
+  tbody th { text-align: left; font-weight: 400; }
+  tbody th, tbody td { padding-block: 0.8rem; border-bottom: 1px solid var(--line); }
+  .ferme { color: var(--text-2); }
+  :global(tr.auj) th, :global(tr.auj) td { font-weight: 500; }
+  :global(tr.auj) { background: var(--surface); }
+  :global(.auj__tag) { font-size: var(--t-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); margin-left: 0.4rem; }
+  .note { margin-top: var(--s-3); color: var(--text-2); font-size: var(--t-sm); max-width: 54ch; }
+
+  .canaux { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
+  .canaux li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+  .canaux p { color: var(--text-2); font-size: var(--t-sm); }
+  .canaux__tel { font-size: var(--t-2xl); letter-spacing: -0.02em; text-decoration: none; line-height: 1.1; }
+  .canaux__tel:hover { text-decoration: underline; }
+
+  address { font-style: normal; font-size: var(--t-lg); line-height: 1.45; margin-bottom: var(--s-3); }
+  address strong { font-weight: 500; }
+  .manques { margin: var(--s-4) 0 0; }
+  .manques div { display: flex; justify-content: space-between; gap: var(--s-3); padding-block: 0.7rem; border-bottom: 1px solid var(--line); font-size: var(--t-sm); }
+  .manques dd { margin: 0; color: var(--text-2); text-align: right; }
+
+  .repere img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .repere figcaption { margin-top: var(--s-2); font-size: var(--t-sm); color: var(--text-2); }
+
+  @media (max-width: 860px) {
+    .grille { grid-template-columns: 1fr; row-gap: var(--s-5); }
+    .heures, .reserver, .acces, .repere { grid-column: 1 / -1; }
+  }
+</style>

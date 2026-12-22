@@ -1,0 +1,147 @@
+---
+// Navigation du site : un seul arbre <nav>, popover natif quand les liens ne tiennent pas (MWG « navbar »).
+import { Image } from 'astro:assets';
+import logoEncre from '../assets/logo-encre.png';
+import Icon from './Icon.astro';
+import { url, reservationUrl, telHref, tel } from '../data/site';
+
+interface Props { tone?: 'coal' | 'paper'; current?: string }
+const { tone = 'paper', current = '' } = Astro.props;
+const liens = [
+  { href: url('carte/'), label: 'La carte', key: 'carte' },
+  { href: url('histoire/'), label: 'Notre histoire', key: 'histoire' },
+  { href: url('infos/'), label: 'Infos pratiques', key: 'infos' },
+];
+---
+<header class:list={['site-header', `site-header--${tone}`]} data-header>
+  <div class="header-inner wrap" data-header-inner>
+    <a class="brand" href={url()} aria-label="Tariki, accueil">
+      <Image src={logoEncre} alt="" width={92} densities={[1, 2]} loading="eager" class="brand__logo" />
+    </a>
+
+    <nav class="site-nav" aria-label="Principale">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+        <Icon name="menu" /><span>Menu</span>
+      </button>
+      <ul id="site-menu" class="site-menu" popover="auto">
+        {liens.map((l) => (
+          <li><a href={l.href} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+        <li class="site-menu__tel"><a href={telHref}><Icon name="phone" /><span>{tel}</span></a></li>
+        <li class="site-menu__cta"><a class="btn btn--ink" href={reservationUrl} rel="noopener">Réserver</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header { position: relative; z-index: 20; }
+  .site-header--coal { position: absolute; inset: 0 0 auto 0; color: var(--color-on-coal); }
+  .site-header--paper { color: var(--ink); border-bottom: 1px solid var(--color-rule); }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-lg); padding-block: 0.75rem; }
+  .header-inner > * { flex-shrink: 0; white-space: nowrap; }
+  .brand { display: block; border-radius: 2px; }
+  .site-header--coal .brand { background: var(--color-surface); padding: 6px 8px; }
+  .brand__logo { width: 92px; height: auto; }
+  .site-header--paper .brand__logo { width: 64px; }
+
+  .menu-button {
+    anchor-name: --menu-button;
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.9rem;
+    background: transparent; color: inherit; border: 1.5px solid currentColor; border-radius: var(--radius-sm);
+    font: 600 var(--text-label-caps)/1 var(--sans); letter-spacing: var(--tracking-label-caps); text-transform: uppercase; cursor: pointer;
+    transition: transform var(--dur-state) var(--ease-out);
+  }
+  .menu-button:active { transform: scale(0.97); }
+  .menu-button :global(svg) { width: 20px; height: 20px; }
+
+  /* Disposition repliée (défaut, et sans script) : popover ancré au bouton. */
+  .site-menu {
+    position: fixed; inset: auto; margin: 0;
+    inset-block-start: 4.75rem;
+    inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: var(--gutter);
+    margin-block-start: 0.5rem;
+    inline-size: min(84dvw, 22rem); max-block-size: calc(100dvh - 6rem); overflow: auto;
+    padding: var(--spacing-sm) 0; border: 1px solid var(--ink); border-radius: var(--radius-sm);
+    background: var(--page); color: var(--ink);
+    transform-origin: top right;
+  }
+  .site-menu li a:not(.btn) {
+    display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0 var(--spacing-md);
+    font-family: var(--serif); font-size: 1.25rem; font-weight: 700; text-decoration: none;
+  }
+  .site-menu li a :global(svg) { width: 18px; height: 18px; }
+  .site-menu__tel a { font-family: var(--sans) !important; font-size: 1rem !important; font-weight: 600 !important; border-top: 1px solid var(--color-rule); }
+  .site-menu__cta { padding: var(--spacing-sm) var(--spacing-md) var(--spacing-xs); }
+  .site-menu__cta .btn { width: 100%; }
+  .site-menu [aria-current='page'] { color: var(--live); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-menu {
+      transition: opacity var(--dur-exit) var(--ease-exit), transform var(--dur-exit) var(--ease-exit), display var(--dur-exit), overlay var(--dur-exit);
+      transition-behavior: allow-discrete;
+      opacity: 0; transform: translateY(-4px) scale(0.98);
+    }
+    .site-menu:is(:popover-open, .\:popover-open) {
+      opacity: 1; transform: none;
+      transition-duration: 200ms; transition-timing-function: var(--ease-out);
+    }
+    @starting-style { .site-menu:is(:popover-open, .\:popover-open) { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+  }
+
+  /* Disposition en ligne : quand la rangée tient (mesuré par script). */
+  .site-header.is-wide .menu-button { display: none; }
+  .site-header.is-wide .site-menu {
+    position: static; display: flex; align-items: center; gap: clamp(1rem, 2vw, 2rem);
+    inline-size: auto; max-inline-size: none; max-block-size: none; overflow: visible;
+    margin: 0; padding: 0; border: 0; background: transparent; color: inherit; opacity: 1; transform: none; transition: none;
+  }
+  .site-header.is-wide .site-menu::backdrop { display: none; }
+  .site-header.is-wide .site-menu li a:not(.btn) {
+    min-height: 44px; padding: 0; font-family: var(--sans); font-size: 0.9375rem; font-weight: 600; border: 0;
+    text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 0.45em;
+    transition: text-decoration-color var(--dur-state) ease;
+  }
+  .site-header.is-wide .site-menu li a:not(.btn):hover { text-decoration-color: currentColor; }
+  .site-header.is-wide .site-menu [aria-current='page'] { color: inherit; text-decoration-color: var(--live); }
+  .site-header--coal.is-wide .site-menu [aria-current='page'] { text-decoration-color: var(--live-on-coal); }
+  .site-header--coal.is-wide .site-menu__cta .btn { background: var(--color-on-coal); color: var(--color-coal); }
+  .site-header.is-wide .site-menu__cta { padding: 0; }
+  .site-header.is-measuring * { transition: none !important; }
+
+  @supports not selector(:popover-open) { [popover]:not(.\:popover-open) { display: none; } }
+  @media (forced-colors: active) { .site-menu [aria-current='page'] { text-decoration-color: LinkText; } }
+</style>
+
+<script is:inline>
+  // Exécuté en ligne, juste après l'en-tête : la disposition est choisie avant le premier rendu (fix-layout-shift).
+  // Bascule repliée / en ligne selon que la rangée tient (MWG navbar) — pas de point de rupture codé en dur.
+  (() => {
+  const header = document.querySelector('[data-header]');
+  const inner = header && header.querySelector('[data-header-inner]');
+  const menu = header && header.querySelector('#site-menu');
+  if (header && inner && menu) {
+    let lastWidth = 0;
+    const sync = () => {
+      const w = inner.clientWidth;
+      const wasWide = header.classList.contains('is-wide');
+      if (!wasWide && w <= lastWidth && lastWidth !== 0) { lastWidth = w; return; }
+      lastWidth = w;
+      const wasOpen = menu.matches(':popover-open');
+      header.classList.add('is-measuring', 'is-wide');
+      const fits = inner.scrollWidth <= inner.clientWidth + 1;
+      header.classList.toggle('is-wide', fits);
+      if (fits) menu.removeAttribute('popover');
+      else {
+        if (!menu.hasAttribute('popover')) menu.setAttribute('popover', 'auto');
+        if (wasOpen && !menu.matches(':popover-open')) menu.showPopover();
+      }
+      requestAnimationFrame(() => header.classList.remove('is-measuring'));
+    };
+    const ro = new ResizeObserver(sync);
+    ro.observe(header); ro.observe(menu);
+    sync();
+  }
+  })();
+</script>

@@ -1,0 +1,187 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import '@kyw/footer/css';
+import { Image } from 'astro:assets';
+import logo from '../assets/05-logo-doria.png';
+import { href, base, tel, adresse, d, plage } from '../lib/doria.js';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'vins' | 'histoire' | 'infos' }
+const { title, description, page } = Astro.props;
+
+const nav = [
+  { id: 'accueil', label: 'Accueil', url: href('') },
+  { id: 'carte', label: 'La carte', url: href('carte/') },
+  { id: 'vins', label: 'Les vins', url: href('vins/') },
+  { id: 'histoire', label: 'L’histoire', url: href('histoire/') },
+  { id: 'infos', label: 'Infos & réservation', url: href('infos/') },
+];
+const fontFaces = `
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(${base}fonts/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:400 800;font-display:swap;src:url(${base}fonts/bodoni-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Bodoni Moda';font-style:italic;font-weight:400 800;font-display:swap;src:url(${base}fonts/bodoni-italic-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`;
+const fullTitle = page === 'accueil' ? title : `${title} — Pizzeria Doria, Malonne`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#17181A" />
+  <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+  <link rel="preload" href={`${base}fonts/archivo-latin.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/bodoni-italic-latin.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontFaces}></style>
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="site-header on-ink">
+    <div class="header-inner wrap">
+      <a class="brand" href={href('')} aria-label="Pizzeria Doria, accueil">
+        <span class="brand__name">Doria</span>
+        <span class="brand__sub">Pizzeria · Malonne</span>
+      </a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          {nav.map((n) => (
+            <li><a href={n.url} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+          <li class="site-menu__call"><a class="btn btn--primary" href={tel.href}>Appeler · {tel.affiche}</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="site-foot on-ink">
+    <div class="wrap site-foot__grid">
+      <div>
+        <Image src={logo} alt="Doria Pizzeria" class="site-foot__logo" width={288} loading="lazy" />
+      </div>
+      <div>
+        <h2>Nous trouver</h2>
+        <p>{adresse}</p>
+        <p><a href={tel.href}>{tel.affiche}</a><br /><a href={`mailto:${d.email}`}>{d.email}</a></p>
+      </div>
+      <div>
+        <h2>Horaires</h2>
+        <ul>
+          <li>Lun., jeu. : {plage(d.horaires.lundi)}</li>
+          <li>Ven., sam. : {plage(d.horaires.vendredi)}</li>
+          <li>Dim. et fériés : {plage(d.horaires.dimanche)}</li>
+          <li>Mar., mer. : fermé</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Pages</h2>
+        <ul>
+          {nav.map((n) => <li><a href={n.url}>{n.label}</a></li>)}
+          <li><a href={d.reseaux.facebook} rel="noopener">Facebook</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+
+  <script>
+    // Navigation adaptative (Modern Web Guidance « navbar ») : en ligne si la rangée tient, sinon popover.
+    const header = document.querySelector('.site-header');
+    const inner = header?.querySelector('.header-inner');
+    const menu = document.getElementById('site-menu');
+    if (header && inner && menu) {
+      let lastWidth = 0;
+      const sync = () => {
+        const w = header.clientWidth;
+        const wide = header.classList.contains('is-wide');
+        if (!wide && w <= lastWidth) return;
+        lastWidth = w;
+        const wasOpen = menu.matches(':popover-open');
+        header.classList.add('is-measuring', 'is-wide');
+        menu.removeAttribute('popover');
+        const fits = inner.scrollWidth <= inner.clientWidth;
+        if (!fits) {
+          header.classList.remove('is-wide');
+          menu.setAttribute('popover', 'auto');
+          if (wasOpen) menu.showPopover();
+        }
+        requestAnimationFrame(() => header.classList.remove('is-measuring'));
+      };
+      const ro = new ResizeObserver(sync);
+      ro.observe(header);
+      ro.observe(menu);
+    }
+  </script>
+</body>
+</html>
+
+<style is:global>
+  .site-header { position: sticky; inset-block-start: 0; z-index: 50; border-block-end: 1px solid #2f3336; }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-lg); min-block-size: 4.25rem; }
+  .header-inner > * { flex-shrink: 0; white-space: nowrap; }
+  .brand { display: inline-flex; align-items: baseline; gap: 0.75rem; color: var(--color-on-ink); text-decoration: none; }
+  .brand__name { font-family: var(--stack-serif); font-style: italic; font-size: 1.875rem; line-height: 1; font-weight: 500; }
+  .brand__sub { font-size: var(--text-label-plate); letter-spacing: var(--tracking-label-plate); text-transform: uppercase; font-variation-settings: 'wdth' 82; font-weight: 600; color: #B9B3A8; }
+  .site-header a.brand:hover { color: var(--color-ink-accent); }
+  .menu-button {
+    anchor-name: --menu-button;
+    display: inline-flex; align-items: center; gap: 0.6rem; min-block-size: 2.75rem; padding: 0.5rem 0.9rem;
+    background: transparent; color: var(--color-on-ink); border: 1px solid #5a6167; border-radius: var(--rounded-sm);
+    font: inherit; font-size: var(--text-label-plate); font-weight: 600; letter-spacing: var(--tracking-label-plate);
+    text-transform: uppercase; font-variation-settings: 'wdth' 82; cursor: pointer;
+  }
+  .menu-icon { display: grid; gap: 5px; inline-size: 1.1rem; }
+  .menu-icon i { display: block; block-size: 1.5px; background: currentColor; }
+  .site-menu {
+    position: fixed; inset: auto; margin: 0;
+    inset-block-start: 4.75rem;
+    inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: var(--gutter);
+    margin-block-start: 0.5rem;
+    inline-size: min(88dvw, 24rem); max-inline-size: calc(100dvw - 2rem);
+    block-size: fit-content; max-block-size: calc(100dvh - 6rem); overflow: auto;
+    list-style: none; padding: var(--spacing-md);
+    background: var(--color-ink); color: var(--color-on-ink); border: 1px solid #3a3e42; border-radius: var(--rounded-sm);
+  }
+  .site-menu li + li { border-block-start: 1px solid #2f3336; }
+  .site-menu a:not(.btn) {
+    display: block; padding: 0.85rem 0.25rem; color: var(--color-on-ink); text-decoration: none;
+    font-family: var(--stack-serif); font-size: 1.5rem; line-height: 1.2;
+  }
+  .site-menu a[aria-current="page"] { color: var(--color-ink-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+  .site-menu__call { padding-block-start: var(--spacing-md); }
+  .site-menu__call .btn { inline-size: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-menu { transition: opacity var(--motion-enter), translate var(--motion-enter), display 280ms, overlay 280ms; transition-behavior: allow-discrete; }
+    .site-menu:not(:popover-open) { opacity: 0; translate: 0 -0.5rem; }
+    @starting-style { .site-menu:popover-open { opacity: 0; translate: 0 -0.5rem; } }
+  }
+  .site-header.is-measuring * { transition: none !important; }
+  .site-header.is-wide .menu-button { display: none; }
+  .site-header.is-wide .site-menu {
+    position: static; display: flex; align-items: center; gap: 0.25rem;
+    inline-size: auto; max-inline-size: none; block-size: auto; max-block-size: none; overflow: visible;
+    margin: 0; padding: 0; border: 0; background: transparent; opacity: 1; translate: none;
+  }
+  .site-header.is-wide .site-menu li + li { border: 0; }
+  .site-header.is-wide .site-menu a:not(.btn) {
+    font-family: var(--stack-sans); font-size: 0.9375rem; padding: 0.6rem 0.7rem; color: var(--color-on-ink);
+  }
+  .site-header.is-wide .site-menu a:not(.btn):hover { color: var(--color-ink-accent); }
+  .site-header.is-wide .site-menu__call { padding: 0 0 0 0.75rem; }
+  .site-header.is-wide .site-menu__call .btn { inline-size: auto; min-block-size: 2.75rem; padding-block: 0.6rem; }
+  @supports not selector(:popover-open) { [popover] { display: none; } }
+
+</style>

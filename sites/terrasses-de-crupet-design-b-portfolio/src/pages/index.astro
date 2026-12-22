@@ -1,0 +1,255 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image, Picture } from 'astro:assets';
+import resto from '../data/resto.json';
+import facade from '../assets/photos/01-facade-ete.jpg';
+import chaletImg from '../assets/photos/20-chalet-hiver-table.jpg';
+import tartare from '../assets/photos/13-plat-tartare.jpg';
+import service from '../assets/photos/14-plat-viande-service-table.jpg';
+import fondue from '../assets/photos/16-fondue-table.jpg';
+import miroirs from '../assets/photos/11-salle-miroirs-ronds.jpg';
+import bar from '../assets/photos/10-bar-carrelage-vert.jpg';
+import orange from '../assets/photos/09-tables-fauteuils-orange.jpg';
+import banquette from '../assets/photos/07-salle-banquette-fenetres.jpg';
+import cocktails from '../assets/photos/17-cocktails-shaker.jpg';
+import vin from '../assets/photos/21-service-vin-table.jpg';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const zenchef = resto.reservation.url;
+const cat = (n: string) => resto.carte.find((c) => c.categorie === n)!;
+const pick = (n: string, noms: string[]) => cat(n).plats.filter((p) => noms.includes(p.nom));
+const extraits = [
+  { titre: 'À partager', sous: 'Convivialité au cœur du village', plats: pick('À partager', ['Os à moelle et tartare de bœuf', 'Petits gris de Warnant au beurre et à l\'ail', 'La planche des gourmands']) },
+  { titre: 'Plats', sous: 'Générosité du terroir', plats: pick('Plats', ['Carbonnade à la bière', 'Poule au riz, le vol-au-vent de Mamy et frites fraîches', 'Pavé de bœuf flambé ou classique']) },
+  { titre: 'Desserts', sous: 'La touche sucrée des gourmands', plats: pick('Desserts', ['La dame blanche maison', 'La crème brûlée', 'Le café gourmand']) },
+];
+const tel = resto.telephone.replace(/\s/g, '');
+---
+<Base
+  title="Les Terrasses de Crupet · Brasserie familiale au cœur du village"
+  description="Brasserie conviviale et familiale à Crupet (Assesse) : plats à partager, cuisine de terroir, chalet d'hiver. Cuisine ouverte 7 j/7, 12h-14h et 18h-22h. Réservation au 083 655 111."
+  current="accueil"
+>
+  <section class="hero">
+    <div class="hero__in wrap">
+      <div class="hero__text">
+        <p class="eyebrow enter-deco">Brasserie familiale <span aria-hidden="true">·</span> Crupet, Assesse</p>
+        <h1 class="hero__title hero-break enter-lead"><span>Un moment</span> <span>hors du temps</span> <em>au cœur du village.</em></h1>
+        <p class="lead enter-s1">Une brasserie au cœur du village de Crupet, où il fait bon se restaurer en famille ou entre amis : des plats à partager, une cuisine de terroir généreuse et un chalet pour l'hiver.</p>
+        <div class="hero__ctas enter-s2">
+          <a class="btn btn--copper" href={zenchef} rel="noopener" target="_blank">Réserver une table<span class="sr-only"> (Zenchef, nouvel onglet)</span></a>
+          <a class="btn" href={`${base}carte/`}>Voir la carte <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <dl class="hero__facts enter-s3">
+          <div><dt>Cuisine</dt><dd>7 j/7 · 12h–14h · 18h–22h</dd></div>
+          <div><dt>Téléphone</dt><dd><a href={`tel:+32${tel.slice(1)}`}>{resto.telephone}</a></dd></div>
+        </dl>
+      </div>
+      <figure class="hero__media">
+        <div class="photo photo--arch hero__photo">
+          <Picture src={facade} formats={["avif", "webp"]} alt="La façade en pierre des Terrasses de Crupet et sa terrasse, en été" widths={[480, 798]} sizes="(max-width: 860px) 92vw, 520px" loading="eager" fetchpriority="high" />
+        </div>
+        <div class="photo photo--round hero__inset">
+          <Image src={miroirs} alt="" widths={[220, 440]} sizes="(max-width: 860px) 32vw, 200px" loading="eager" />
+        </div>
+        <figcaption class="caption">Rue Basse 13, au cœur de Crupet</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="carte-teaser section" aria-labelledby="t-carte">
+    <div class="wrap carte-teaser__in">
+      <header class="carte-teaser__head">
+        <p class="eyebrow">La carte</p>
+        <h2 id="t-carte" class="h-section">On commence <em>par partager.</em></h2>
+        <p class="lead">Rillettes, petits gris, os à moelle : la carte s'ouvre sur des assiettes à poser au milieu de la table. Ensuite viennent les classiques de brasserie, carbonnade à la bière en tête.</p>
+        <a class="link" href={`${base}carte/`}>Toute la carte</a>
+      </header>
+      <div class="carte-teaser__cols">
+        {extraits.map((e) => (
+          <div class="excerpt">
+            <h3 class="excerpt__t">{e.titre}</h3>
+            <p class="excerpt__s">{e.sous}</p>
+            <ul class="excerpt__list">
+              {e.plats.map((p) => (
+                <li><span class="excerpt__n">{p.nom}{p.description && <span class="excerpt__d">{p.description}</span>}</span><span class="price">{p.prix}</span></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <p class="note carte-teaser__note">Extraits de la carte du 15 octobre ; les prix peuvent avoir changé depuis.</p>
+      </div>
+      <div class="carte-teaser__photos">
+        <figure class="photo t1" data-reveal><Image src={tartare} alt="Tartare de bœuf dressé sur une assiette" widths={[480, 900]} sizes="(max-width: 860px) 92vw, 42vw" /></figure>
+        <figure class="photo t2" data-reveal><Image src={service} alt="Une assiette de viande servie à table" widths={[400, 800]} sizes="(max-width: 860px) 46vw, 22vw" /></figure>
+        <figure class="photo t3" data-reveal><Image src={fondue} alt="Fondue partagée à table" widths={[400, 675]} sizes="(max-width: 860px) 46vw, 22vw" /></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chalet on-dark section" aria-labelledby="t-chalet">
+    <div class="wrap chalet__in">
+      <div class="chalet__media">
+        <figure class="photo photo--arch" data-reveal><Image src={chaletImg} alt="Table dressée dans le chalet d'hiver, panneau « Après-ski »" widths={[480, 800]} sizes="(max-width: 860px) 92vw, 40vw" /></figure>
+      </div>
+      <div class="chalet__text">
+        <p class="eyebrow">L'hiver aux Terrasses</p>
+        <h2 id="t-chalet" class="h-section">Au restaurant <em>ou au chalet.</em></h2>
+        <p class="lead">Quand il fait froid, on peut aussi réserver sa table dans le chalet d'hiver, tout de bois clair et de rideaux rouges.</p>
+        <p class="note">Réservation possible dans le restaurant ou dans le chalet d'hiver. Période d'ouverture du chalet à confirmer avec la maison.</p>
+        <div class="chalet__ctas">
+          <a class="btn btn--copper" href={zenchef} rel="noopener" target="_blank">Réserver<span class="sr-only"> (Zenchef, nouvel onglet)</span></a>
+          <a class="btn" href={`tel:+32${tel.slice(1)}`}>{resto.telephone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="salle section" aria-labelledby="t-salle">
+    <div class="wrap">
+      <div class="salle__head">
+        <p class="eyebrow">La salle</p>
+        <h2 id="t-salle" class="h-section">Vert profond, <em>cuivre et pierre.</em></h2>
+        <p class="lead">Des miroirs ronds sur un mur vert profond, des fauteuils couleur cuivre, des murs de pierre et un bar carrelé. Une brasserie de village, pensée pour s'attarder.</p>
+      </div>
+      <div class="salle__grid">
+        <figure class="photo s1" data-reveal><Image src={miroirs} alt="Salle aux miroirs ronds et fauteuils cuivre" widths={[400, 675]} sizes="(max-width: 860px) 60vw, 30vw" /></figure>
+        <figure class="photo s2" data-reveal><Image src={orange} alt="Tables dressées et fauteuils orange devant un mur de pierre" widths={[600, 1200]} sizes="(max-width: 860px) 92vw, 44vw" /></figure>
+        <figure class="photo s3" data-reveal><Image src={bar} alt="Le bar au carrelage vert" widths={[400, 675]} sizes="(max-width: 860px) 40vw, 20vw" /></figure>
+        <figure class="photo s4" data-reveal><Image src={banquette} alt="Banquette verte le long des fenêtres" widths={[600, 1200]} sizes="(max-width: 860px) 92vw, 44vw" /></figure>
+      </div>
+      <a class="link" href={`${base}esprit/`}>L'esprit de la maison</a>
+    </div>
+  </section>
+
+  <section class="bar section" aria-labelledby="t-bar">
+    <div class="wrap bar__in">
+      <figure class="photo photo--round bar__round" data-reveal><Image src={cocktails} alt="Cocktails préparés au shaker" widths={[400, 675]} sizes="(max-width: 860px) 70vw, 30vw" /></figure>
+      <div class="bar__text">
+        <p class="eyebrow">Au bar</p>
+        <h2 id="t-bar" class="h-section">Un cocktail, <em>un verre, un café.</em></h2>
+        <ul class="bar__list">
+          <li><strong>Cocktails</strong><span>Le cocktail maison, Moscow Mule, Mojito, spritz : de 10 à 12 €.</span></li>
+          <li><strong>Vins</strong><span>Une carte étoffée, de la Belgique à l'Italie en passant par la France, dont plusieurs vins bio.</span></li>
+          <li><strong>Cafés et thés</strong><span>Signés Delahaut, de l'espresso à l'Irish coffee.</span></li>
+        </ul>
+      </div>
+      <figure class="photo bar__wine" data-reveal><Image src={vin} alt="Service du vin rouge à table" widths={[400, 675]} sizes="(max-width: 860px) 40vw, 18vw" /></figure>
+    </div>
+  </section>
+
+  <section class="fetes" aria-labelledby="t-fetes">
+    <div class="wrap"><div class="fetes__in">
+      <div>
+        <p class="eyebrow">Fêtes de fin d'année</p>
+        <h2 id="t-fetes" class="fetes__t">Menus de fêtes à emporter</h2>
+        <p>De deux à quatre services, de 37 à 69 €. Retrait au restaurant le 24 ou le 31 décembre, de 10h à 15h ; commande avant le 20 décembre (retrait le 24) ou le 27 décembre (retrait le 31).</p>
+      </div>
+      <a class="btn" href={`${base}carte/#fetes`}>Voir les menus <span class="arrow" aria-hidden="true">→</span></a>
+    </div></div>
+  </section>
+
+  <section class="infos-band on-dark" aria-labelledby="t-infos">
+    <div class="wrap infos-band__in">
+      <h2 id="t-infos" class="sr-only">Infos pratiques</h2>
+      <div><p class="eyebrow">Horaires</p><p>Cuisine ouverte du lundi au dimanche<br />12h–14h · 18h–22h</p></div>
+      <div><p class="eyebrow">Adresse</p><address>{resto.adresse.rue} {resto.adresse.numero}<br />{resto.adresse.cp} {resto.adresse.commune}</address></div>
+      <div><p class="eyebrow">Réservation</p><p><a href={`tel:+32${tel.slice(1)}`}>{resto.telephone}</a><br /><a href={zenchef} rel="noopener" target="_blank">Réserver en ligne</a></p></div>
+      <a class="btn" href={`${base}infos/`}>Infos & accès <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(32px, 6vw, 88px) clamp(56px, 8vw, 120px); }
+  /* Alignement en haut : si une ligne de texte change au chargement de la police, rien au-dessus ne bouge. */
+  .hero__in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .hero__text { padding-top: clamp(0px, 3vw, 40px); }
+  .hero__title { font-size: clamp(2.9rem, 5vw + 0.5rem, 5.6rem); font-weight: 320; line-height: 0.98; letter-spacing: -0.025em; margin-bottom: 28px; }
+  .hero__title em { color: var(--copper); }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .hero__facts { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 40px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
+  .hero__facts dt { font-family: var(--sans); font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); }
+  .hero__facts dd { margin: 2px 0 0; font-family: var(--sans); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+  .hero__media { position: relative; margin: 0; }
+  .hero__photo { aspect-ratio: 798 / 1080; max-height: calc(100svh - var(--header-h) - 80px); min-height: 420px; width: 100%; }
+  .hero__photo img { object-position: 30% 50%; }
+  .hero__inset { position: absolute; width: 38%; left: -16%; bottom: 10%; border: 6px solid var(--paper); }
+  .hero__media .caption { text-align: right; }
+
+  .carte-teaser { padding-top: 0; }
+  .carte-teaser__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px clamp(24px, 3vw, 48px); }
+  .carte-teaser__head { grid-column: 1 / 6; }
+  .carte-teaser__head .lead { margin: 24px 0 28px; }
+  .carte-teaser__cols { grid-column: 7 / -1; display: grid; gap: 40px; align-content: start; }
+  .excerpt__t { font-size: 1.9rem; font-weight: 350; }
+  .excerpt__s { font-style: italic; color: var(--ink-soft); margin: 4px 0 12px; }
+  .excerpt__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .excerpt__list li { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .excerpt__n { display: flex; flex-direction: column; }
+  .excerpt__d { font-size: 0.88em; color: var(--ink-soft); font-style: italic; }
+  .price { font-family: var(--sans); font-size: 0.95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .carte-teaser__note { margin: -16px 0 0; }
+  .carte-teaser__photos { grid-column: 1 / -1; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: clamp(12px, 2vw, 24px); align-items: end; margin-top: 24px; }
+  .carte-teaser__photos figure { margin: 0; }
+  .t1 { aspect-ratio: 3 / 2; }
+  .t2, .t3 { aspect-ratio: 3 / 4; }
+  .t3 { transform: translateY(-48px); }
+
+  .chalet__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 7vw, 120px); align-items: center; }
+  .chalet__media figure { margin: 0; aspect-ratio: 4 / 5; max-width: 520px; }
+  .chalet__text .lead { margin: 24px 0 16px; }
+  .chalet__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+  .salle__head { max-width: 760px; margin-bottom: 56px; }
+  .salle__head .lead { margin-top: 24px; max-width: 46ch; }
+  .salle__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); margin-bottom: 40px; }
+  .salle__grid figure { margin: 0; }
+  .s1 { grid-column: 1 / 5; aspect-ratio: 3 / 4; }
+  .s2 { grid-column: 5 / 11; aspect-ratio: 3 / 2; align-self: end; }
+  .s3 { grid-column: 11 / -1; aspect-ratio: 9 / 16; align-self: start; border-radius: 999px 999px 0 0; }
+  .s4 { grid-column: 3 / 9; aspect-ratio: 3 / 2; }
+
+  .bar { background: var(--paper-2); }
+  .bar__in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 2fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
+  .bar__round { margin: 0; }
+  .bar__wine { margin: 0; aspect-ratio: 9 / 16; align-self: end; }
+  .bar__list { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 18px; }
+  .bar__list li { display: grid; grid-template-columns: 9.5em 1fr; gap: 16px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .bar__list strong { font-family: var(--sans); font-weight: 500; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; padding-top: 4px; }
+
+  .fetes { padding-block: clamp(56px, 7vw, 96px); }
+  .fetes__in { display: flex; justify-content: space-between; align-items: center; gap: 32px 64px; border: 1px solid var(--line); border-radius: 28px; padding: clamp(28px, 4vw, 56px); }
+  .fetes__in > div { max-width: 68ch; }
+  .fetes__t { font-size: clamp(1.9rem, 2vw + 1rem, 2.8rem); margin-bottom: 16px; }
+  .fetes__in p:last-child { margin: 0; }
+  .fetes .btn { flex: none; }
+
+  .infos-band { padding-block: 64px; }
+  .infos-band__in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 32px; align-items: end; }
+  .infos-band p, .infos-band address { margin: 0; color: var(--cream-soft); }
+  .infos-band .eyebrow { margin-bottom: 8px; }
+
+  @media (max-width: 860px) {
+    .hero__in { grid-template-columns: 1fr; }
+    .hero__media { order: -1; margin-inline: 0; }
+    .hero__photo { aspect-ratio: 16 / 11; min-height: 0; max-height: none; border-radius: 999px 999px 0 0 / 60% 60% 0 0; }
+    .hero__photo img { object-position: 30% 60%; }
+    .hero__inset { width: 30%; left: auto; right: 12px; bottom: -32px; }
+    .hero__media .caption { text-align: left; }
+    .carte-teaser__head, .carte-teaser__cols { grid-column: 1 / -1; }
+    .carte-teaser__photos { grid-template-columns: 1fr 1fr; }
+    .t1 { grid-column: 1 / -1; }
+    .t3 { transform: none; }
+    .chalet__in { grid-template-columns: 1fr; }
+    .s1 { grid-column: 1 / 8; } .s3 { grid-column: 8 / -1; } .s2, .s4 { grid-column: 1 / -1; }
+    .bar__in { grid-template-columns: 1fr 1fr; }
+    .bar__text { grid-column: 1 / -1; order: -1; }
+    .bar__list li { grid-template-columns: 1fr; gap: 4px; }
+    .fetes__in { flex-direction: column; align-items: flex-start; }
+    .infos-band__in { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    .infos-band__in { grid-template-columns: 1fr; }
+  }
+</style>

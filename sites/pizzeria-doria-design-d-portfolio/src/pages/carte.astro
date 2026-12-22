@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import { carte, info, prix, casier, slug, cuisine, coffre } from '../data/site';
+
+// Cuisine d'abord, ouverte et lisible ; boissons et vins rangés dans des tiroirs.
+const numero = coffre;
+const plats = cuisine.map((c) => carte.find((x) => x.categorie === c)!);
+const boissons = carte.filter((c) => !cuisine.includes(c.categorie));
+const titres: Record<string, string> = { 'Salades & Antipasti': 'Salades & antipasti', 'Glaces & Desserts': 'Glaces & desserts', 'Vins (bouteilles 75 cl)': 'Vins en bouteille (75 cl)' };
+const notes: Record<string, string> = {
+  Pizzas: 'Tomate San Marzano et fior di latte. SL : fior di latte sans lactose sur demande.',
+  Pasta: 'Pâtes fraîches bio artisanales Eggusto : +2,50 €.',
+  'Vins au verre et pichets': 'La sélection au verre est choisie par Luigi.',
+};
+const t = (c: string) => titres[c] ?? c;
+---
+<Base page="carte" title="La carte · Pizzeria Doria, Malonne" description="La carte complète de la Pizzeria Doria à Malonne : antipasti, 45 pizzas et pains, pâtes, viandes, desserts, boissons et vins italiens, avec les prix.">
+  <header class="page-tete wrap">
+    <p class="stamp">Carte 2026 · prix en euros</p>
+    <h1 class="display">La carte</h1>
+    <p class="prose">Chaque plat porte un numéro de casier : le premier chiffre est le coffre, le second la place du plat. Sur place ou à emporter.</p>
+    <div class="legende-carte">
+      <span><span class="sl" style="margin:0 6px 0 0">SL</span>fior di latte sans lactose sur demande</span>
+      <span>Commande à emporter : <a href={info.emporter} rel="noopener">pizzy.be</a> ou <a href={info.telHref}>{info.telAffiche}</a></span>
+    </div>
+  </header>
+
+  <nav class="index-carte" aria-label="Rubriques de la carte">
+    <ul class="wrap">
+      {[...plats, ...boissons].map((c) => (
+        <li><a href={`#${slug(c.categorie)}`}><span>{String(numero(c.categorie)).padStart(2, '0')}</span>{t(c.categorie)}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="wrap">
+    {plats.map((c) => {
+      const n = numero(c.categorie);
+      return (
+        <section class="coffre" id={slug(c.categorie)} aria-labelledby={`h-${slug(c.categorie)}`}>
+          <div class="coffre__tete">
+            <p class="stamp">Coffre {String(n).padStart(2, '0')}</p>
+            <h2 class="headline" id={`h-${slug(c.categorie)}`}>{t(c.categorie)}</h2>
+            <p class="stamp">{c.plats.length} plats</p>
+          </div>
+          {notes[c.categorie] && <p class="coffre__note">{notes[c.categorie]}</p>}
+          <ul class="lignes">
+            {c.plats.map((p, i) => (
+              <li class="ligne">
+                <span class="ligne__n">{casier(n, i)}</span>
+                <span class="ligne__nom">{p.nom}{p.sans_lactose_sur_demande && <abbr class="sl" title="Fior di latte sans lactose sur demande">SL</abbr>}</span>
+                <span class="ligne__prix">{prix(p.prix)}</span>
+                {p.description && p.description !== p.nom && <span class="ligne__desc">{p.description.replace(/ - /g, ', ')}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+
+    <section class="coffre" aria-labelledby="h-boissons">
+      <div class="coffre__tete">
+        <p class="stamp">Coffres {String(numero(boissons[0].categorie)).padStart(2, '0')} à {String(numero(boissons.at(-1)!.categorie)).padStart(2, '0')}</p>
+        <h2 class="headline" id="h-boissons">Boissons et vins</h2>
+      </div>
+      <p class="coffre__note">Rangés dans des tiroirs : ouvrez celui qui vous intéresse.</p>
+      <div class="tiroirs">
+        {boissons.map((c) => {
+          const n = numero(c.categorie);
+          return (
+            <details class="tiroir" id={slug(c.categorie)}>
+              <summary>
+                <span class="num">{String(n).padStart(2, '0')}</span>
+                <span class="title">{t(c.categorie)}</span>
+                <span class="compte">{c.plats.length}</span>
+              </summary>
+              <div class="tiroir__in">
+                {notes[c.categorie] && <p class="coffre__note">{notes[c.categorie]}</p>}
+                <ul class="lignes">
+                  {c.plats.map((p, i) => (
+                    <li class="ligne">
+                      <span class="ligne__n">{casier(n, i)}</span>
+                      <span class="ligne__nom">{p.nom}</span>
+                      <span class="ligne__prix">{prix(p.prix)}</span>
+                      {p.description && <span class="ligne__desc">{p.description.replace(/ - /g, ', ')}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="coffre" aria-labelledby="h-emporter">
+      <div class="coffre__tete"><p class="stamp">Hors coffre</p><h2 class="headline" id="h-emporter">À emporter</h2></div>
+      <p class="prose">Commande en ligne sur pizzy.be ou par téléphone au {info.telAffiche}. Pour toute commande à partir de 50 €, une bouteille est offerte (vin ou soft selon le document consulté : à confirmer au moment de commander). Paiement Payconiq ou cash.</p>
+      <div class="btn-row"><a class="btn btn--signal" href={info.telHref}>Appeler · {info.telAffiche}</a><a class="btn btn--plate" href={info.emporter} rel="noopener">Commander sur pizzy.be</a></div>
+    </section>
+  </div>
+
+  <script is:inline>
+    // Un lien d'index vers un tiroir l'ouvre (le tiroir est la cible de l'ancre).
+    function ouvrir() { var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el && el.tagName === 'DETAILS') el.open = true; }
+    addEventListener('hashchange', ouvrir); ouvrir();
+    // Décalage de l'index collant sous l'en-tête.
+    var m = document.querySelector('.masthead'); if (m) document.documentElement.style.setProperty('--masthead-h', m.offsetHeight + 'px');
+  </script>
+</Base>

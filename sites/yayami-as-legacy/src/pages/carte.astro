@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Fig from '../components/Fig.astro';
+import { base, resto, menus, categories, photoPar } from '../data/site';
+---
+<Base title="La carte de Yayami Sushi, Namur : nigiri, maki, temaki, plats chauds" description="Toute la carte de Yayami Sushi à Namur avec les prix : nigiri, maki, temaki, menus, plats chauds, salades, bières et boissons.">
+  <section class="tete" aria-labelledby="h-carte">
+    <div class="container tete__in">
+      <h1 id="h-carte">La carte</h1>
+      <p class="lead">Toute la carte, avec les prix.</p>
+    </div>
+  </section>
+
+  <nav class="sauts" aria-label="Rayons de la carte" data-sauts>
+    <div class="container sauts__in">
+      <a href="#menus">Menus</a>
+      {categories.map((c) => <a href={`#${c.slug}`}>{c.nom}</a>)}
+    </div>
+  </nav>
+
+  <section class="rayon" id="menus" aria-labelledby="h-menus">
+    <div class="container rayon__in">
+      <div class="rayon__tete">
+        <h2 id="h-menus">Menus</h2>
+        <p>Des plateaux qui réunissent plusieurs variétés de sushi.</p>
+        <Fig k="chirashi" class="rayon__fig" sizes="(min-width: 60rem) 34vw, 100vw" legende="Chirashi bowl, à 18,90 €." />
+      </div>
+      <ul class="rows">
+        {menus.map((m) => (
+          <li class="row">
+            <div class="row__t"><h3>{m.nom}</h3>{m.compo.length > 0 && <p>{m.compo.join(', ')}</p>}</div>
+            <p class="row__p num">{m.prix}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {categories.map((c) => (
+    <section class="rayon" id={c.slug} aria-labelledby={`h-${c.slug}`}>
+      <div class="container rayon__in">
+        <div class="rayon__tete">
+          <h2 id={`h-${c.slug}`}>{c.nom}</h2>
+          <p>{c.texte}</p>
+          {photoPar[c.slug] && <Fig k={photoPar[c.slug]} class="rayon__fig" sizes="(min-width: 60rem) 34vw, 100vw" />}
+          <p><a class="btn" href={`https://yayami.be/product-category/${c.slug}/`} rel="noopener">Commander : {c.nom.toLowerCase()}</a></p>
+        </div>
+        <ul class="rows">
+          {c.plats.map((p) => (
+            <li class="row">
+              <div class="row__t"><h3>{p.nom}</h3>{p.detail && <p>{p.detail}</p>}</div>
+              <p class="row__p num">{p.prix}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+  <script is:inline>
+    (() => {
+      const rail = document.querySelector('[data-sauts] .sauts__in'); if (!rail || !('IntersectionObserver' in window)) return;
+      const liens = [...rail.querySelectorAll('a')], par = new Map(liens.map((a) => [a.getAttribute('href').slice(1), a]));
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        liens.forEach((a) => a.removeAttribute('aria-current'));
+        const a = par.get(e.target.id); if (!a) return;
+        a.setAttribute('aria-current', 'location');
+        if (rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: a.offsetLeft - 24, behavior: 'auto' });
+      }), { rootMargin: '-30% 0px -60% 0px' });
+      document.querySelectorAll('.rayon').forEach((r) => io.observe(r));
+    })();
+  </script>
+</Base>

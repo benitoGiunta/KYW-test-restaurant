@@ -1,0 +1,245 @@
+---
+import Base from '../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import { site } from '../data/site';
+import data from '../data/carte.json';
+import salle from '../assets/photos/07-salle-banquette-fenetres.jpg';
+import facade from '../assets/photos/01-facade-ete.jpg';
+import enseigne from '../assets/photos/03-enseigne-entree.jpg';
+import tartare from '../assets/photos/13-plat-tartare.jpg';
+import chalet from '../assets/photos/20-chalet-hiver-table.jpg';
+import fondue from '../assets/photos/16-fondue-table.jpg';
+import cocktails from '../assets/photos/17-cocktails-shaker.jpg';
+import vin from '../assets/photos/21-service-vin-table.jpg';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const find = (cat: string, nom: string) => data.carte.find((c) => c.categorie === cat)!.plats.find((p) => p.nom.startsWith(nom))!;
+const incontournables = [
+  { ...find('Plats', 'Carbonnade'), nom: 'Carbonnade à la bière', description: 'et ses croquettes de pomme de terre' },
+  { ...find('Plats', 'Poule au riz'), nom: 'Poule au riz, le vol-au-vent de Mamy', description: 'et frites fraîches' },
+  { ...find('À partager', 'Os à moelle'), description: 'à partager' },
+  { ...find('Entrées', 'Fondus'), nom: 'Fondus au fromage d’abbaye', description: 'deux pièces' },
+];
+const fr = (p: string) => p.replace(' €', '\u00a0€');
+---
+<Base
+  page="accueil"
+  title="Les Terrasses de Crupet · Brasserie familiale au cœur du village"
+  description="Brasserie conviviale et familiale à Crupet (Assesse) : cuisine de terroir, plats à partager, chalet d’hiver. Ouvert 7 j/7, 12h–14h et 18h–22h. Réservation en ligne ou au 083 655 111."
+>
+  <section class="hero">
+    <div class="wrap grid hero-grid">
+      <div class="hero-text">
+        <p class="label muted">Brasserie familiale · Crupet (Assesse)</p>
+        <h1 class="display-xl">Un moment hors du temps, <em>au cœur du village.</em></h1>
+        <p class="body-lg hero-lede">Une brasserie conviviale où se restaurer en famille ou entre amis&nbsp;: cuisine de terroir généreuse, plats à partager, cocktails et une carte des vins étoffée.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={site.reservation} rel="noopener" target="_blank">Réserver une table<span class="sr-only"> (Zenchef, nouvel onglet)</span></a>
+          <a class="btn btn-ghost" href={`${base}carte/`}>Voir la carte</a>
+        </div>
+      </div>
+      <figure class="hero-photo">
+        <div class="photo">
+          <Picture src={salle} formats={['avif', 'webp']} widths={[600, 900, 1200]} sizes="(min-width: 60rem) 58vw, 100vw" alt="La salle des Terrasses de Crupet : banquette vert sapin, murs de pierre, miroirs ronds et tables en bois dressées." loading="eager" fetchpriority="high" />
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="hours on-deep" aria-label="Horaires et réservation">
+    <div class="wrap hours-inner">
+      <p class="hours-main"><span class="label">Cuisine ouverte 7 jours sur 7</span> <span class="hours-slots">Midi {site.midi.libelle} · Soir {site.soir.libelle}</span></p>
+      <p class="hours-contact"><a href={site.telHref}>{site.telephone}</a> <span aria-hidden="true">·</span> <a href={site.reservation} rel="noopener" target="_blank">Réservation en ligne<span class="sr-only"> (nouvel onglet)</span></a></p>
+    </div>
+  </section>
+
+  <section class="section maison">
+    <div class="wrap grid">
+      <div class="maison-text">
+        <p class="label muted">La maison</p>
+        <h2 class="display-lg">Une brasserie de village, <em>pour tous les jours.</em></h2>
+        <div class="prose body-lg">
+          <p>Les Terrasses de Crupet s’installent Rue Basse, au cœur du village. Une adresse conviviale et familiale, pensée pour une pause gourmande dans un cadre chaleureux.</p>
+          <p class="muted">Service attentionné, produits de qualité, des plats qu’on pose au milieu de la table&nbsp;: l’esprit de la maison tient en peu de mots.</p>
+        </div>
+        <a class="more" href={`${base}esprit/`}>Découvrir l’esprit de la maison <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+      </div>
+      <figure class="maison-a reveal">
+        <div class="photo"><Picture src={facade} formats={['avif', 'webp']} widths={[400, 600, 798]} sizes="(min-width: 60rem) 30vw, 70vw" alt="La façade des Terrasses de Crupet en été, avec sa terrasse vitrée." loading="lazy" /></div>
+        <figcaption>La façade, Rue Basse, en été.</figcaption>
+      </figure>
+      <figure class="maison-b reveal">
+        <div class="photo"><Picture src={enseigne} formats={['avif', 'webp']} widths={[300, 500, 675]} sizes="(min-width: 60rem) 20vw, 45vw" alt="L’enseigne « Les Terrasses de Crupet » au-dessus de la porte d’entrée." loading="lazy" /></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section on-stone carte-teaser" aria-labelledby="t-carte">
+    <div class="wrap grid">
+      <div class="teaser-head">
+        <p class="label muted">À la carte</p>
+        <h2 id="t-carte" class="display-lg">Les classiques <em>de la maison</em></h2>
+        <p class="note">Carte du 15 octobre, prix indicatifs</p>
+      </div>
+      <ul class="teaser-list">
+        {incontournables.map((p) => (
+          <li>
+            <span class="t-name">{p.nom}</span>
+            <span class="t-desc">{p.description}</span>
+            <span class="t-price">{fr(p.prix)}</span>
+          </li>
+        ))}
+      </ul>
+      <figure class="teaser-photo reveal">
+        <div class="photo"><Picture src={tartare} formats={['avif', 'webp']} widths={[500, 800, 1200]} sizes="(min-width: 60rem) 40vw, 100vw" alt="Un tartare de bœuf surmonté de roquette, servi sur une assiette bleue." loading="lazy" /></div>
+      </figure>
+      <div class="teaser-cta">
+        <a class="btn btn-ghost" href={`${base}carte/`}>Toute la carte, des entrées aux cafés</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-green chalet" aria-labelledby="t-chalet">
+    <div class="wrap grid">
+      <figure class="chalet-a reveal">
+        <div class="photo"><Picture src={chalet} formats={['avif', 'webp']} widths={[400, 700, 900]} sizes="(min-width: 60rem) 34vw, 100vw" alt="Une table dressée dans le chalet d’hiver, parois en bois et rideau rouge, panneau « Après-ski »." loading="lazy" /></div>
+        <figcaption>Le chalet d’hiver.</figcaption>
+      </figure>
+      <div class="chalet-text">
+        <p class="label">Saison froide</p>
+        <h2 id="t-chalet" class="display-lg">Dedans, ou <em>dans le chalet d’hiver.</em></h2>
+        <div class="prose body-lg">
+          <p>Quand il fait froid, on réserve sa table dans le restaurant ou dans le chalet d’hiver. Précisez-le simplement au moment de réserver.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href={site.reservation} rel="noopener" target="_blank">Réserver<span class="sr-only"> (Zenchef, nouvel onglet)</span></a>
+          <a class="btn btn-ghost" href={site.telHref}>Appeler le {site.telephone}</a>
+        </div>
+      </div>
+      <figure class="chalet-b reveal">
+        <div class="photo"><Picture src={fondue} formats={['avif', 'webp']} widths={[400, 675]} sizes="(min-width: 60rem) 22vw, 60vw" alt="Une fondue partagée à table, caquelon sur son réchaud." loading="lazy" /></div>
+        <figcaption>Fondue à table (photo de la maison ; disponibilité à confirmer).</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section bar" aria-labelledby="t-bar">
+    <div class="wrap grid">
+      <div class="bar-text">
+        <p class="label muted">Au bar</p>
+        <h2 id="t-bar" class="display-lg">Un cocktail, <em>une Orval,</em> un verre de blanc.</h2>
+        <ul class="facts">
+          <li><strong>Cocktails</strong> de la maison et spritz, de 10 à 12&nbsp;€.</li>
+          <li><strong>Bières belges</strong> : Blanche de Namur, Duvel, Orval, Chimay bleue, Triple Westmalle…</li>
+          <li><strong>Une cinquantaine de vins</strong>, de la France à l’Italie, dont plusieurs en bio.</li>
+          <li><strong>Cafés et thés</strong> signés Delahaut.</li>
+        </ul>
+      </div>
+      <figure class="bar-a reveal">
+        <div class="photo"><Picture src={cocktails} formats={['avif', 'webp']} widths={[400, 675]} sizes="(min-width: 60rem) 26vw, 50vw" alt="Trois cocktails préparés au comptoir, shaker en main." loading="lazy" /></div>
+      </figure>
+      <figure class="bar-b reveal">
+        <div class="photo"><Picture src={vin} formats={['avif', 'webp']} widths={[400, 675]} sizes="(min-width: 60rem) 22vw, 50vw" alt="Un verre de vin rouge servi à table, à côté d’un cornet de frites." loading="lazy" /></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section on-stone visit" aria-labelledby="t-visit">
+    <div class="wrap grid">
+      <h2 id="t-visit" class="display-lg visit-title">Rue Basse 13, <em>Crupet.</em></h2>
+      <dl class="visit-list">
+        <div><dt class="label muted">Horaires</dt><dd>Tous les jours<br />{site.midi.libelle} et {site.soir.libelle}</dd></div>
+        <div><dt class="label muted">Adresse</dt><dd>{site.adresse.rue}<br />{site.adresse.cp} {site.adresse.commune}</dd></div>
+        <div><dt class="label muted">Réserver</dt><dd><a href={site.telHref}>{site.telephone}</a><br /><a href={site.reservation} rel="noopener" target="_blank">En ligne (Zenchef)</a></dd></div>
+      </dl>
+      <div class="visit-cta"><a class="btn btn-ghost" href={`${base}infos/`}>Infos pratiques et accès</a></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: var(--spacing-xl) var(--spacing-2xl); }
+  .hero-text { display: flex; flex-direction: column; gap: var(--spacing-lg); align-self: center; }
+  .hero-lede { max-inline-size: 30rem; color: var(--color-ink-muted); }
+  .hero-photo .photo { aspect-ratio: 4 / 5; }
+  @media (min-width: 40rem) { .hero-photo .photo { aspect-ratio: 3 / 2; } }
+  @media (min-width: 60rem) {
+    .hero { padding-block: var(--spacing-2xl) var(--spacing-3xl); }
+    .hero-text { grid-column: 1 / span 5; padding-block: var(--spacing-xl); }
+    .hero-photo { grid-column: 6 / -1; }
+    .hero-photo .photo { aspect-ratio: auto; block-size: min(72vh, 46rem); min-block-size: 30rem; }
+  }
+
+  .hours { padding-block: var(--spacing-md); }
+  .hours-inner { display: flex; flex-wrap: wrap; gap: var(--spacing-xs) var(--spacing-xl); align-items: baseline; justify-content: space-between; }
+  .hours-main { display: flex; flex-wrap: wrap; gap: var(--spacing-xs) var(--spacing-md); align-items: baseline; }
+  .hours-main .label { color: var(--color-tertiary); }
+  .hours-slots { font-family: var(--serif); font-size: var(--fs-headline-sm); }
+  .hours-contact a { color: var(--color-on-primary); }
+
+  .maison-text { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+  .more { display: inline-flex; gap: var(--spacing-xs); align-items: center; font-weight: 500; }
+  .maison-a .photo { aspect-ratio: 2 / 3; }
+  .maison-b .photo { aspect-ratio: 2 / 3; }
+  .maison-a { max-inline-size: 26rem; }
+  .maison-b { max-inline-size: 16rem; justify-self: end; margin-block-start: calc(-1 * var(--spacing-3xl)); }
+  @media (min-width: 60rem) {
+    .maison-text { grid-column: 1 / span 5; grid-row: 1; align-self: center; }
+    .maison-a { grid-column: 7 / span 4; grid-row: 1; max-inline-size: none; }
+    .maison-b { grid-column: 10 / span 3; grid-row: 1; align-self: end; max-inline-size: none; margin-block: 0 calc(-1 * var(--spacing-3xl)); }
+  }
+
+  .teaser-head { display: flex; flex-direction: column; gap: var(--spacing-md); }
+  .teaser-list li {
+    display: grid; grid-template-columns: 1fr auto; column-gap: var(--spacing-md);
+    padding-block: var(--spacing-md); border-block-end: 1px solid var(--color-line);
+  }
+  .teaser-list li:first-child { border-block-start: 1px solid var(--color-line); }
+  .t-name { font-family: var(--serif); font-size: var(--fs-headline-sm); line-height: 1.25; color: var(--color-ink); }
+  .t-desc { grid-row: 2; color: var(--color-ink-muted); }
+  .t-price { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: var(--fs-price); font-weight: var(--fw-price); font-feature-settings: var(--font-feature-price); color: var(--color-primary); white-space: nowrap; }
+  .teaser-photo .photo { aspect-ratio: 3 / 2; }
+  @media (min-width: 60rem) {
+    .teaser-head { grid-column: 1 / span 5; }
+    .teaser-list { grid-column: 1 / span 5; grid-row: 2; }
+    .teaser-photo { grid-column: 7 / -1; grid-row: 1 / span 3; align-self: center; }
+    .teaser-photo .photo { aspect-ratio: 4 / 5; }
+    .teaser-cta { grid-column: 1 / span 5; grid-row: 3; }
+  }
+
+  .chalet-text { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+  .chalet-text .label { color: var(--color-tertiary); }
+  .chalet-a .photo { aspect-ratio: 4 / 5; }
+  .chalet-b .photo { aspect-ratio: 3 / 4; }
+  .chalet-b { max-inline-size: 20rem; }
+  @media (min-width: 60rem) {
+    .chalet-a { grid-column: 1 / span 4; }
+    .chalet-text { grid-column: 6 / span 4; align-self: center; }
+    .chalet-b { grid-column: 10 / span 3; align-self: end; max-inline-size: none; }
+  }
+
+  .bar-text { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+  .facts li { padding-block: var(--spacing-sm); border-block-end: 1px solid var(--color-line); max-inline-size: var(--spacing-measure); }
+  .facts strong { font-weight: 600; color: var(--color-primary); }
+  .bar-a .photo, .bar-b .photo { aspect-ratio: 3 / 4; }
+  .bar { overflow: clip; }
+  @media (max-width: 59.99rem) {
+    .bar .grid { grid-template-columns: 1fr 1fr; }
+    .bar-text { grid-column: 1 / -1; }
+  }
+  @media (min-width: 60rem) {
+    .bar-text { grid-column: 1 / span 5; align-self: center; }
+    .bar-a { grid-column: 7 / span 3; }
+    .bar-b { grid-column: 10 / span 3; margin-block-start: var(--spacing-4xl); }
+  }
+
+  .visit-title { margin-block-end: var(--spacing-md); }
+  .visit-list { display: grid; gap: var(--spacing-lg); margin: 0; }
+  .visit-list dd { margin: var(--spacing-xs) 0 0; font-size: var(--fs-body-lg); line-height: 1.45; }
+  @media (min-width: 48rem) { .visit-list { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 60rem) {
+    .visit-title { grid-column: 1 / span 4; }
+    .visit-list { grid-column: 5 / -1; }
+    .visit-cta { grid-column: 5 / -1; }
+  }
+</style>

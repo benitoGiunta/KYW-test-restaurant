@@ -1,0 +1,98 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import braises from '../assets/01-braises.jpg';
+import { horaires, adresse, ville, mapsUrl, tel, telHref, email, instagram, reservationUrl } from '../data/tariki';
+---
+<Base
+  title="Infos pratiques et réservation · Tariki, Namur"
+  description="Tariki, Rue de l’Ouvrage 2, 5000 Namur. Horaires : lundi-mardi 18:00-21:00, mercredi-samedi 11:30-14:00 et 18:00-21:00, fermé le dimanche. Réservation en ligne ou au +32 492 92 18 39."
+  current="infos"
+>
+  <section class="section">
+    <div class="wrap tete stack" style="--flow: 1.25rem">
+      <p class="eyebrow">Infos pratiques</p>
+      <h1 class="display">Venir chez nous.</h1>
+      <p class="hero-today lead" data-today hidden></p>
+    </div>
+  </section>
+
+  <section class="paper rule-top" aria-labelledby="horaires">
+    <div class="wrap section grille">
+      <div class="stack" style="--flow: 1.25rem">
+        <h2 id="horaires" class="h2">Horaires</h2>
+        <table class="hours" data-hours>
+          <caption class="sr-only">Heures d’ouverture, du lundi au dimanche</caption>
+          <thead class="sr-only"><tr><th scope="col">Jour</th><th scope="col">Service</th></tr></thead>
+          <tbody>
+            {horaires.map((h) => (
+              <tr data-day={h.js} data-slots={h.creneaux.map((c) => c.join('-')).join(',')}>
+                <th scope="row">{h.label}</th>
+                <td class={h.creneaux.length ? '' : 'ferme'}>{h.texte}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="small muted">Midi du mercredi au samedi, soir du lundi au samedi.</p>
+      </div>
+
+      <div class="stack" style="--flow: 1.25rem">
+        <h2 class="h2">Adresse</h2>
+        <address class="adresse">
+          <span class="title">{adresse}</span><br />
+          <span class="title">{ville}</span>
+        </address>
+        <p><a class="link-arrow" href={mapsUrl} rel="noopener">Ouvrir dans Google Maps</a></p>
+        <p class="small muted">Accès, stationnement, accessibilité&nbsp;: à confirmer auprès du restaurant.</p>
+
+        <h2 class="h2 contact-titre">Contact</h2>
+        <ul class="contact">
+          <li><span class="eyebrow">Téléphone</span><a class="tnum" href={telHref}>{tel}</a></li>
+          <li><span class="eyebrow">E-mail</span><a href={`mailto:${email}`}>{email}</a></li>
+          <li><span class="eyebrow">Instagram</span><a href={instagram} rel="noopener">@tariki.restaurant</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bande nuit : réservation -->
+  <section id="reserver" class="night reserver" aria-labelledby="reserver-titre">
+    <div class="night__bg">
+      <Picture src={braises} formats={['avif', 'webp']} widths={[640, 1280, 1920]} sizes="100vw" alt="" loading="lazy" />
+    </div>
+    <div class="wrap section reserver__inner">
+      <div class="stack" style="--flow: 1.25rem">
+        <p class="eyebrow">Réservation</p>
+        <h2 id="reserver-titre" class="h1">Réservez votre table.</h2>
+        <p class="lead measure">En ligne, avec le module de réservation du restaurant (adultes et enfants), ou par téléphone pendant les heures d’ouverture.</p>
+      </div>
+      <div class="reserver__actions">
+        <a class="btn btn--primary" href={reservationUrl} rel="noopener">Réserver en ligne <span class="sr-only">(site de Tariki)</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn--ghost tnum" href={telHref}>Appeler le {tel}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { annoterHoraires } from '../scripts/horaires';
+  annoterHoraires();
+</script>
+
+<style>
+  .tete { padding-bottom: 0; }
+  .grille { display: grid; gap: var(--spacing-xl); }
+  @media (min-width: 64rem) { .grille { grid-template-columns: 1fr 1fr; gap: calc(var(--spacing-xl) * 1.5); } }
+  .adresse { font-style: normal; }
+  .contact-titre { padding-top: var(--spacing-md); }
+  .contact { display: grid; border-top: 1px solid var(--color-rule); }
+  .contact li { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; align-items: baseline; padding: 0.9rem 0; border-bottom: 1px solid var(--color-rule); }
+  .contact a { font-weight: 500; }
+  @media (max-width: 30rem) { .contact li { grid-template-columns: 1fr; gap: 0.25rem; } }
+  .reserver__inner { display: grid; gap: var(--spacing-lg); align-items: end; }
+  @media (min-width: 64rem) { .reserver__inner { grid-template-columns: 7fr 5fr; } }
+  .reserver__actions { display: grid; gap: 0.75rem; justify-items: start; }
+  @media (min-width: 64rem) { .reserver__actions { justify-items: stretch; } }
+</style>

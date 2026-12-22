@@ -1,0 +1,104 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import TableauPrix from '../../components/TableauPrix.astro';
+import { resto, boissons } from '../../data/resto.js';
+import tapis from '../../assets/photos/07-buffet-sushis-tapis.jpg';
+import makis from '../../assets/photos/08-makis-crevette.jpg';
+import mer from '../../assets/photos/04-buffet-fruits-de-mer.jpg';
+import homards from '../../assets/photos/05-buffet-homards-huitres.jpg';
+import ingr from '../../assets/photos/09-buffet-wok-ingredients.jpg';
+import wok from '../../assets/photos/02-chef-wok-flamme.jpg';
+import teppan from '../../assets/photos/03-chef-teppanyaki.jpg';
+import desserts from '../../assets/photos/01-desserts-macarons.jpg';
+import cocktail from '../../assets/photos/18-cocktail-vert.jpg';
+
+const st = [
+  { id: 'sushis', n: '01', t: 'Sushis', d: 'Nigiris, makis et créations de la maison, au tapis du buffet.', imgs: [[tapis, 'Tapis du buffet couvert de sushis et makis'], [makis, 'Makis et rolls à la crevette sur plateau noir']] },
+  { id: 'mer', n: '02', t: 'Poissons et fruits de mer', d: 'Bacs de poissons et fruits de mer au buffet froid ; homards et huîtres y figurent sur nos photos.', note: 'Composition selon l’arrivage : à confirmer avec la maison.', imgs: [[mer, 'Bacs de poissons et fruits de mer frais au buffet'], [homards, 'Homards et huîtres présentés au buffet']] },
+  { id: 'wok', n: '03', t: 'Wok', d: 'Vous choisissez viandes, légumes et garnitures dans les bacs, le cuisinier saisit votre assiette au wok, devant vous.', imgs: [[ingr, 'Bacs de viandes crues et de légumes à composer pour le wok'], [wok, 'Cuisinier au wok, flamme vive']] },
+  { id: 'teppanyaki', n: '04', t: 'Teppanyaki', d: 'Même principe à la plaque : vos ingrédients au choix, cuits sous vos yeux.', imgs: [[teppan, 'Cuisinier à la plaque teppanyaki en cuisine ouverte']] },
+  { id: 'desserts', n: '05', t: 'Desserts', d: 'Macarons, pâtisseries et douceurs du buffet sucré.', imgs: [[desserts, 'Buffet de desserts : macarons et pâtisseries']] },
+];
+---
+<Base title="Buffet et tarifs · Wok de Jin, Jambes" description="Sushis, poissons et fruits de mer, wok et teppanyaki cuisinés devant vous, desserts. Buffet seul dès 16,80 €, formule boissons comprises dès 28 €." page="buffet">
+  <section class="ph">
+    <div class="wrap">
+      <p class="lab ph__k">Buffets chaud et froid · à volonté</p>
+      <h1 class="ph__h">Buffet & tarifs</h1>
+      <p class="ph__intro">Un prix par personne, selon le service. Vous vous servez autant que vous voulez ; au wok et au teppanyaki, on cuisine pour vous.</p>
+    </div>
+  </section>
+
+  <section class="sec sec--prix" aria-labelledby="h-px">
+    <div class="wrap">
+      <h2 id="h-px" class="visually-hidden">Tarifs</h2>
+      <TableauPrix />
+      <dl class="facts px-facts">
+        <div><dt>Boissons comprises</dt><dd>Dans la formule buffet et boissons : {boissons}</dd></div>
+        <div><dt>Enfants</dt><dd>0–3 ans gratuit, 4–11 ans demi-tarif, sur présentation de la carte d’identité.</dd></div>
+        <div><dt>Anniversaire</dt><dd>−50 % sur le buffet hors boissons, sur présentation d’une pièce d’identité, à ± 3 jours de la date.</dd></div>
+        <div><dt>À emporter</dt><dd>Proposé par la maison ; carte et prix <span class="tbc">à confirmer</span> par téléphone au <a class="num" href={resto.telHref}>{resto.tel}</a>.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <nav class="wrap idx" aria-label="Stations du buffet">
+    <p class="lab">Les stations</p>
+    <ul>{st.map((s) => <li><a href={'#' + s.id}><span class="num">{s.n}</span> {s.t}</a></li>)}</ul>
+  </nav>
+
+  {st.map((s, i) => (
+    <section class="sec stn" id={s.id} aria-labelledby={'h-' + s.id}>
+      <div class:list={['wrap split', { 'split--rev': i % 2 === 1 }]}>
+        <div class="prose stn__txt">
+          <p class="num stn__n">{s.n}</p>
+          <h2 id={'h-' + s.id} class="stn__h">{s.t}</h2>
+          <p>{s.d}</p>
+          {s.note && <p class="stn__note">{s.note}</p>}
+        </div>
+        <div class:list={['stn__imgs', { 'stn__imgs--2': s.imgs.length > 1 }]}>
+          {s.imgs.map(([img, alt]) => (
+            <Picture src={img} formats={['avif', 'webp']} widths={[400, 720, 1000]} sizes="(max-width: 860px) 100vw, 55vw" alt={alt} />
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="sec bo" aria-labelledby="h-bo">
+    <div class="wrap split">
+      <div class="prose">
+        <p class="lab">Boissons</p>
+        <h2 id="h-bo" class="stn__h">À table, ou comprises</h2>
+        <p>Avec la formule buffet et boissons, tout est compris : {boissons.charAt(0).toLowerCase() + boissons.slice(1)}</p>
+        <p class="stn__note">Carte des autres boissons et des cocktails : <span class="tbc">à confirmer</span>.</p>
+        <div class="cta-row"><a class="btn btn--red" href={resto.telHref}>Réserver · <span class="num">{resto.tel}</span></a></div>
+      </div>
+      <Picture class="bo__img" src={cocktail} formats={['avif', 'webp']} widths={[400, 765]} sizes="(max-width: 860px) 100vw, 40vw" alt="Boisson verte en verre à pied" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sec--prix { padding-top: clamp(32px, 4vw, 56px); }
+  .px-facts { margin-top: 2rem; }
+  .idx { border-top: 2px solid var(--rule); border-bottom: 2px solid var(--rule); padding-block: 1rem; display: flex; flex-wrap: wrap; gap: .75rem 2rem; align-items: center; }
+  .idx ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
+  .idx a { font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: var(--t-s); text-decoration: none; display: inline-block; padding-block: .35rem; border-bottom: 2px solid transparent; }
+  .idx a:hover { border-bottom-color: var(--ink); }
+  .idx .num { color: var(--red); margin-right: .25rem; }
+  .stn + .stn { padding-top: 0; }
+  .stn__n { font-weight: 800; font-variation-settings: var(--narrow); color: var(--red); font-size: clamp(3rem, 2rem + 3vw, 5.5rem); line-height: .9; }
+  .stn__h { font-size: var(--t-xl); }
+  .stn__note { color: var(--ink-2); font-size: var(--t-s); }
+  .stn__txt { position: sticky; top: 110px; }
+  .stn__imgs { display: grid; gap: 8px; }
+  .stn__imgs--2 { grid-template-columns: 1fr 1fr; align-items: start; }
+  .stn__imgs :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .stn__imgs--2 :global(img) { aspect-ratio: 3 / 4; }
+  .bo { background: var(--tint); }
+  .bo :global(.bo__img) { width: 100%; max-width: 420px; aspect-ratio: 3 / 4; object-fit: cover; justify-self: end; }
+  @media (max-width: 860px) { .stn__txt { position: static; } .bo :global(.bo__img) { justify-self: start; } }
+</style>

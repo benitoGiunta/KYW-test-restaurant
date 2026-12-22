@@ -1,0 +1,49 @@
+---
+// Une rubrique de la carte : vrai <table> (Modern Web Guidance › responsive-table) — en-têtes de ligne <th scope="row">,
+// en-têtes de colonne conservés pour les lecteurs d'écran, prix en chiffres tabulaires (DESIGN.md › price).
+interface Plat { nom: string; description: string | null; prix: string }
+interface Props { id: string; titre: string; plats: Plat[]; niveau?: 'h2' | 'h3'; compact?: boolean }
+const { id, titre, plats, niveau = 'h2', compact = false } = Astro.props;
+const H = niveau;
+---
+<section class:list={['menu-block', { compact }]} aria-labelledby={id}>
+  <H id={id} class="menu-title headline-md">{titre}</H>
+  <table class="menu-table" aria-labelledby={id}>
+    <thead class="sr-only">
+      <tr><th scope="col">Plat</th><th scope="col">Prix</th></tr>
+    </thead>
+    <tbody>
+      {plats.map((p) => (
+        <tr>
+          <th scope="row">
+            <span class="dish">{p.nom}</span>
+            {p.description && <span class="desc">{p.description}</span>}
+          </th>
+          <td class="price">{p.prix.replace(' €', '\u00a0€')}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</section>
+
+<style>
+  .menu-block { container-type: inline-size; }
+  .menu-title { margin-block-end: var(--spacing-md); }
+  .menu-table { inline-size: 100%; border-collapse: collapse; }
+  .menu-table tbody tr { border-block-start: 1px solid var(--color-line); }
+  .menu-table tbody tr:last-child { border-block-end: 1px solid var(--color-line); }
+  .menu-table th, .menu-table td { padding-block: var(--spacing-sm); vertical-align: baseline; text-align: start; font-weight: inherit; }
+  .menu-table tbody th { inline-size: 100%; }
+  .dish { display: block; font-family: var(--serif); font-size: var(--fs-headline-sm); line-height: 1.3; color: var(--color-ink); }
+  .desc { display: block; margin-block-start: 2px; color: var(--color-ink-muted); font-size: 0.95em; line-height: 1.45; }
+  .desc::first-letter { text-transform: uppercase; }
+  .price {
+    padding-inline-start: var(--spacing-md); text-align: end; white-space: nowrap;
+    font-size: var(--fs-price); font-weight: var(--fw-price); font-feature-settings: var(--font-feature-price);
+    font-variant-numeric: tabular-nums lining-nums; color: var(--color-primary);
+  }
+  .compact .dish { font-size: 1.125rem; }
+  @container (width < 22rem) {
+    .menu-table tr { display: grid; grid-template-columns: 1fr auto; }
+  }
+</style>

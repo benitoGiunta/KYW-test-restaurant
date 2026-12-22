@@ -1,0 +1,138 @@
+---
+import Base from '../layouts/Base.astro';
+import { tel, emporter, facebook, email, adresse, semaine, carteOsm, itineraire } from '../lib';
+---
+<Base title="Horaires, accès, réservation · Pizzeria Doria, Malonne" description="Horaires, adresse, réservation par téléphone et commande à emporter de la Pizzeria Doria, rue Fond de Malonne 66 à Malonne (Namur)." page="infos">
+  <section class="i-head wrap" aria-labelledby="titre">
+    <p class="plate"><b>Infos pratiques</b></p>
+    <h1 id="titre">Quand venir,<br /><em>comment réserver.</em></h1>
+    <p class="i-status"><span class="status" data-status>Horaires du jour</span></p>
+  </section>
+
+  <section class="i-grid wrap">
+    <article class="card card--hours" aria-labelledby="h-t">
+      <p class="card__no mono">N° 01</p>
+      <h2 id="h-t">Horaires</h2>
+      <table class="hours">
+        <caption class="sr-only">Horaires d’ouverture de la salle</caption>
+        <thead class="sr-only"><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+        <tbody>
+          {semaine.map((j) => {
+            const midi = j.plages.find((p) => p[0] < '15:00');
+            const soir = j.plages.find((p) => p[0] >= '15:00');
+            return (
+              <tr data-jour={j.idx}>
+                <th scope="row">{j.jour}</th>
+                {j.plages.length ? (
+                  <>
+                    <td class="mono">{midi ? `${midi[0]}–${midi[1]}` : '—'}</td>
+                    <td class="mono">{soir ? `${soir[0]}–${soir[1]}` : '—'}</td>
+                  </>
+                ) : (
+                  <td class="mono closed" colspan="2">fermé</td>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <ul class="fine">
+        <li>Jours fériés : 18:00–21:30 (fermé si le férié tombe un mardi ou un mercredi).</li>
+        <li>Cuisine : fermeture à 21:00, à 21:30 le vendredi et le samedi.</li>
+        <li>Midis d’école : cornets de pâtes et paninis maison, du lundi au vendredi hors mardi et mercredi.</li>
+      </ul>
+    </article>
+
+    <article class="card card--book vault" aria-labelledby="r-t">
+      <p class="card__no mono">N° 02</p>
+      <h2 id="r-t">Réserver une table</h2>
+      <p>Par téléphone, aux heures d’ouverture.</p>
+      <a class="bigtel" href={tel.href}>{tel.affiche}</a>
+      <p class="note">Depuis l’étranger : <span class="mono">{tel.intl}</span></p>
+      <p class="note" style="margin-top:14px">Réservation en ligne : outil <span class="confirm">à confirmer</span></p>
+    </article>
+
+    <article class="card" aria-labelledby="e-t">
+      <p class="card__no mono">N° 03</p>
+      <h2 id="e-t">À emporter</h2>
+      <p>Toute la carte se commande à emporter, en ligne ou par téléphone.</p>
+      <div class="row"><a class="btn btn--rust" href={emporter} rel="noopener">Commander en ligne</a><a class="btn btn--ghost" href={tel.href}>Par téléphone</a></div>
+      <p class="note">À partir de 50 € de commande, une bouteille offerte (vin ou soft) <span class="confirm">à confirmer</span>.</p>
+    </article>
+
+    <article class="card card--half" id="acces" aria-labelledby="a-t">
+      <p class="card__no mono">N° 04</p>
+      <h2 id="a-t">Adresse et accès</h2>
+      <address>{adresse.rue}<br />{adresse.ville}</address>
+      <div class="row"><a class="btn btn--ink" href={itineraire} rel="noopener">Itinéraire</a><a class="btn btn--ghost" href={carteOsm} rel="noopener">Voir sur la carte</a></div>
+      <dl class="facts">
+        <div><dt>Parking</dt><dd><span class="confirm">à confirmer</span></dd></div>
+        <div><dt>Bus</dt><dd><span class="confirm">à confirmer</span></dd></div>
+        <div><dt>Terrasse, privatisation</dt><dd><span class="confirm">à confirmer</span></dd></div>
+      </dl>
+    </article>
+
+    <article class="card card--half" aria-labelledby="c-t">
+      <p class="card__no mono">N° 05</p>
+      <h2 id="c-t">Contact</h2>
+      <ul class="links">
+        <li><a href={`mailto:${email}`}>{email}</a></li>
+        <li><a href={facebook} rel="noopener">Facebook · pizzeriadoria</a></li>
+      </ul>
+      <dl class="facts">
+        <div><dt>Paiement</dt><dd>Payconiq et cash <span class="confirm">à confirmer</span></dd></div>
+        <div><dt>Allergies</dt><dd>Fior di latte sans lactose sur demande. Pour le reste, demandez en salle.</dd></div>
+      </dl>
+    </article>
+  </section>
+</Base>
+
+<style>
+  .i-head { padding-block: clamp(48px, 8vw, 104px) 48px; }
+  .i-head h1 { font-size: clamp(3rem, 8vw, 7rem); line-height: 0.92; margin-top: 22px; letter-spacing: -0.025em; }
+  .i-head h1 em { color: var(--rust); font-weight: 400; }
+  .i-status { margin-top: 28px; color: var(--ink-muted); }
+
+  .i-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; padding-bottom: clamp(72px, 10vw, 136px); }
+  .card { grid-column: span 2; background: #f6f3ed; border: 1px solid var(--rule); padding: clamp(22px, 2.6vw, 36px); display: flex; flex-direction: column; gap: 14px; }
+  .card--hours { grid-column: span 4; grid-row: span 2; }
+  .card--half { grid-column: span 3; }
+  .card.card--book { border-color: transparent; background-color: var(--vault); color: var(--on-vault); }
+  .card__no { font-size: 0.75rem; letter-spacing: 0.12em; color: var(--ink-muted); }
+  .vault .card__no { color: var(--on-vault-muted); }
+  .card h2 { font-size: clamp(1.9rem, 2.6vw, 2.5rem); margin-bottom: 4px; }
+  .card > p:not(.card__no):not(.note) { color: var(--ink-muted); }
+  .card--book > p:not(.card__no):not(.note) { color: var(--on-vault-muted); }
+  .bigtel { white-space: nowrap; font-family: var(--serif); font-size: clamp(2.2rem, 2.9vw, 2.8rem); line-height: 1; text-decoration: none; color: var(--on-vault); font-feature-settings: 'lnum' 1; margin-block: 8px; display: inline-block; transition: transform 160ms var(--ease-out); }
+  .bigtel:active { transform: scale(0.98); }
+  @media (hover: hover) and (pointer: fine) { .bigtel:hover { color: var(--rust-light); } }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  address { font-style: normal; font-family: var(--serif); font-size: 1.5rem; line-height: 1.25; }
+
+  .hours { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
+  .hours th, .hours td { padding: 14px 0; border-bottom: 1px solid var(--rule); text-align: left; font-weight: 400; }
+  .hours th { font-family: var(--serif); font-size: 1.35rem; }
+  .hours td { text-align: right; white-space: nowrap; padding-left: 12px; }
+  .hours td.closed { color: var(--ink-muted); }
+  .hours tr[aria-current='date'] { background: linear-gradient(90deg, rgba(168, 64, 28, 0.08), transparent); }
+  .hours tr[aria-current='date'] th::after { content: ' aujourd’hui'; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--rust); vertical-align: middle; margin-left: 8px; }
+  .fine { margin: 10px 0 0; padding-left: 1.1em; color: var(--ink-muted); font-size: 0.95rem; display: grid; gap: 6px; }
+
+  .facts { margin: 8px 0 0; display: grid; gap: 0; }
+  .facts div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--rule); align-items: baseline; }
+  .facts dt { font-weight: 600; font-size: 0.95rem; }
+  .facts dd { margin: 0; text-align: right; color: var(--ink-muted); font-size: 0.95rem; }
+  .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+  @media (max-width: 1100px) {
+    .i-grid { grid-template-columns: repeat(2, 1fr); }
+    .card, .card--hours, .card--half { grid-column: span 1; grid-row: auto; }
+    .card--hours { grid-column: 1 / -1; }
+  }
+  @media (max-width: 680px) {
+    .i-grid { grid-template-columns: 1fr; }
+    .hours th { font-size: 1.05rem; }
+    .hours td { font-size: 0.82rem; padding-left: 8px; }
+    .hours tr[aria-current='date'] th::after { display: block; margin-left: 0; }
+  }
+</style>

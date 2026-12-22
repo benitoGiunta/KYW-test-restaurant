@@ -1,0 +1,39 @@
+---
+// Bouton « copier l'adresse » : retour de pression + changement de libellé masqué par un léger flou.
+interface Props { texte: string; libelle?: string; fait?: string }
+const { texte, libelle = "Copier l'adresse", fait = 'Adresse copiée' } = Astro.props;
+---
+<button class="copier bouton" type="button" data-texte={texte} data-libelle={libelle} data-fait={fait}>
+  <span class="copier-pile">
+    <span class="copier-l copier-l--repos">{libelle}</span>
+    <span class="copier-l copier-l--fait" aria-hidden="true">{fait}</span>
+  </span>
+  <span class="sr-vivant" aria-live="polite"></span>
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copier').forEach((b) => {
+    let t: number | undefined;
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.texte || ''); } catch { return; }
+      b.dataset.copie = '';
+      const vivant = b.querySelector('.sr-vivant');
+      if (vivant) vivant.textContent = b.dataset.fait || '';
+      window.clearTimeout(t);
+      t = window.setTimeout(() => { delete b.dataset.copie; if (vivant) vivant.textContent = ''; }, 2000);
+    });
+  });
+</script>
+
+<style>
+  /* Les deux libellés occupent la même cellule : la largeur ne change pas quand le texte change. */
+  .copier-pile { display: grid; }
+  .copier-l { grid-area: 1 / 1; text-align: center; transition: opacity 200ms ease, filter 200ms ease, transform 200ms var(--ease-out); }
+  .copier-l--fait { opacity: 0; filter: blur(2px); transform: translateY(4px); }
+  .copier[data-copie] .copier-l--repos { opacity: 0; filter: blur(2px); transform: translateY(-4px); }
+  .copier[data-copie] .copier-l--fait { opacity: 1; filter: blur(0); transform: none; }
+  .sr-vivant { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (prefers-reduced-motion: reduce) {
+    .copier-l, .copier-l--fait, .copier[data-copie] .copier-l--repos { transform: none; }
+  }
+</style>

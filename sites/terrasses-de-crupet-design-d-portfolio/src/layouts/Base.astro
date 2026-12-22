@@ -1,0 +1,250 @@
+---
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/photos/00-logo.png';
+import d from '../data/donnees.json';
+
+interface Props { title: string; description: string; }
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+
+const nav = [
+  { href: base, label: 'Accueil' },
+  { href: `${base}carte/`, label: 'La carte' },
+  { href: `${base}maison/`, label: 'La maison' },
+  { href: `${base}fetes/`, label: 'Fêtes à emporter' },
+  { href: `${base}infos/`, label: 'Infos & accès' },
+];
+const zenchef = d.reservation.url;
+// Polices Google Fonts auto-hébergées (sous-ensemble latin, fichiers variables) + replis aux métriques
+// calculées depuis les fichiers (fontTools) : size-adjust / ascent / descent contre Arial (Emil, fix-layout-shift).
+const latin = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+const fontCss = `
+@font-face{font-family:'Jost';font-style:normal;font-weight:400 600;font-display:swap;src:url(${base}fonts/jost-latin-var.woff2) format('woff2');unicode-range:${latin}}
+@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:400 700;font-display:swap;src:url(${base}fonts/source-sans-3-latin-var.woff2) format('woff2');unicode-range:${latin}}
+@font-face{font-family:'Jost Fallback';src:local('Arial'),local('Liberation Sans'),local('Helvetica');size-adjust:95.69%;ascent-override:111.82%;descent-override:39.19%;line-gap-override:0%}
+@font-face{font-family:'Source Sans 3 Fallback';src:local('Arial'),local('Liberation Sans'),local('Helvetica');size-adjust:90.24%;ascent-override:113.48%;descent-override:44.33%;line-gap-override:0%}`;
+const tel = d.telephone.replace(/\s/g, '');
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#17423F" />
+    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+    <link rel="preload" href={`${base}fonts/jost-latin-var.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/source-sans-3-latin-var.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontCss}></style>
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+
+    <header class="site-header">
+      <div class="header-inner wrap">
+        <a class="brand" href={base} aria-label="Les Terrasses de Crupet, accueil">
+          <Image src={logo} alt="" width={44} height={44} densities={[1, 2]} loading="eager" class="brand-logo" />
+          <span class="brand-name" aria-hidden="true">Les Terrasses <span>de Crupet</span></span>
+        </a>
+
+        <nav class="site-nav" aria-label="Navigation principale">
+          <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+            <span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto" role="list">
+            {nav.map((l) => (
+              <li><a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a></li>
+            ))}
+            <li class="menu-extra"><a href={`tel:${tel}`}>Appeler le {d.telephone}</a></li>
+          </ul>
+        </nav>
+
+        <a class="btn btn-reserve header-cta" href={zenchef} target="_blank" rel="noopener">
+          Réserver<span class="sr-only"> une table (Zenchef, nouvel onglet)</span>
+        </a>
+      </div>
+    </header>
+    <script is:inline>
+      // Navigation adaptative (Modern Web Guidance « navbar ») : une seule liste, popover quand elle ne tient pas.
+      // Script synchrone juste après l'en-tête : la disposition est fixée avant le premier rendu (pas de décalage).
+      (function () {
+        var header = document.querySelector('.site-header');
+        var inner = header && header.querySelector('.header-inner');
+        var menu = document.getElementById('site-menu');
+        if (!Object.hasOwn || !Object.hasOwn(HTMLElement.prototype, 'popover')) {
+          import('https://unpkg.com/@oddbird/popover-polyfill@0.5.2/dist/popover.min.js');
+        }
+        if (!header || !inner || !menu || !window.ResizeObserver) return;
+        var lastWidth = 0;
+        function update() {
+          var width = header.clientWidth;
+          var wide = header.classList.contains('is-wide');
+          if (!wide && width <= lastWidth) return;
+          lastWidth = width;
+          var wasOpen = menu.matches(':popover-open, .\\:popover-open');
+          header.classList.add('is-measuring', 'is-wide');
+          menu.removeAttribute('popover');
+          if (inner.scrollWidth > inner.clientWidth + 1) {
+            header.classList.remove('is-wide');
+            menu.setAttribute('popover', 'auto');
+            if (wasOpen && menu.showPopover) menu.showPopover();
+          }
+          requestAnimationFrame(function () { header.classList.remove('is-measuring'); });
+        }
+        update();
+        var ro = new ResizeObserver(update);
+        ro.observe(header);
+        ro.observe(menu);
+      })();
+    </script>
+
+    <main id="contenu">
+      <slot />
+    </main>
+
+    <footer class="site-footer band-night">
+      <div class="wrap footer-grid">
+        <div class="f-brand">
+          <p class="h-md">Les Terrasses de Crupet</p>
+          <p class="muted-night">Brasserie familiale au cœur du village.</p>
+          <a class="btn btn-reserve" href={zenchef} target="_blank" rel="noopener">Réserver une table<span class="sr-only"> (nouvel onglet)</span></a>
+        </div>
+        <div>
+          <p class="label">Adresse</p>
+          <address>{d.adresse.rue} {d.adresse.numero}<br />{d.adresse.cp} {d.adresse.commune}</address>
+        </div>
+        <div>
+          <p class="label">Cuisine ouverte</p>
+          <p>7 jours sur 7<br />12 h – 14 h<br />18 h – 22 h</p>
+        </div>
+        <div>
+          <p class="label">Contact</p>
+          <p><a href={`tel:${tel}`}>{d.telephone}</a><br /><a href={`mailto:${d.email}`}>{d.email}</a></p>
+          <p class="social"><a href={d.reseaux.instagram} rel="noopener">Instagram</a> · <a href={d.reseaux.facebook} rel="noopener">Facebook</a></p>
+        </div>
+      </div>
+    </footer>
+    <KywFooter base={import.meta.env.BASE_URL} />
+
+    <script>
+      // Révélation des photos une seule fois (Emil : « fire it once »).
+      const els = document.querySelectorAll('.reveal');
+      if (els.length && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+        }, { rootMargin: '0px 0px -12% 0px' });
+        els.forEach((el) => io.observe(el));
+      } else {
+        els.forEach((el) => el.classList.add('is-visible'));
+      }
+    </script>
+
+    <style>
+      .site-header {
+        position: sticky; top: 0; z-index: 50;
+        background: color-mix(in srgb, var(--color-neutral) 94%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--color-rule);
+        view-transition-name: site-header;
+      }
+      .header-inner {
+        display: flex; align-items: center; gap: 20px;
+        min-height: var(--header-h);
+      }
+      .header-inner > * { flex-shrink: 0; white-space: nowrap; }
+      .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-inline-end: auto; }
+      .brand-logo { width: 44px; height: 44px; border-radius: 50%; }
+      .brand-name {
+        font-family: var(--font-sans-display); font-weight: 500; text-transform: uppercase;
+        letter-spacing: 0.18em; font-size: 13px; line-height: 1.25;
+        display: flex; flex-direction: column;
+      }
+      .brand-name span { letter-spacing: 0.32em; color: var(--color-on-surface-muted); font-size: 11px; }
+
+      .site-nav { order: 3; }
+      .header-cta { order: 2; min-height: 44px; padding-inline: 20px; }
+      .menu-button {
+        display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+        background: transparent; color: inherit; border: 1.5px solid currentColor; border-radius: var(--radius-full);
+        font-family: var(--font-sans-display); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
+        anchor-name: --menu-button;
+      }
+      .menu-button svg { width: 18px; height: 18px; }
+
+      /* Repliée : popover sous l'en-tête */
+      .site-menu {
+        position: fixed; inset: auto;
+        inset-block-start: calc(var(--header-h) + 8px);
+        inset-inline-end: var(--margin);
+        inline-size: min(86dvw, 22rem);
+        max-block-size: calc(100dvh - var(--header-h) - 24px);
+        overflow: auto;
+        margin: 0; padding: 8px 0;
+        background: var(--color-primary); color: var(--color-on-primary);
+        border: 0; list-style: none;
+        transform-origin: top right;
+      }
+      .site-menu a {
+        display: block; padding: 14px 22px; text-decoration: none;
+        font-family: var(--font-sans-display); font-size: 20px;
+      }
+      .site-menu a[aria-current='page'] { color: var(--color-copper-light); }
+      .site-menu .menu-extra { border-top: 1px solid color-mix(in srgb, var(--color-on-primary) 20%, transparent); margin-top: 6px; }
+      .site-menu .menu-extra a { font-family: var(--font-sans-text); font-size: 16px; }
+      .site-menu :focus-visible { outline-color: var(--color-copper-light); outline-offset: -3px; }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .site-menu[popover] {
+          transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), display 200ms allow-discrete, overlay 200ms allow-discrete;
+          opacity: 0; transform: scale(0.96);
+        }
+        .site-menu[popover]:is(:popover-open, .\:popover-open) { opacity: 1; transform: none; }
+        @starting-style {
+          .site-menu[popover]:is(:popover-open, .\:popover-open) { opacity: 0; transform: scale(0.96); }
+        }
+      }
+      .site-menu[popover]:not(:is(:popover-open, .\:popover-open)) { display: none; }
+
+      /* Large : la même liste devient la navigation en ligne */
+      .site-header.is-wide .menu-button { display: none; }
+      .site-header.is-wide .site-nav { order: 1; }
+      .site-header.is-wide .site-menu {
+        position: static; display: flex; align-items: center; gap: 4px;
+        inline-size: auto; max-inline-size: none; max-block-size: none; overflow: visible;
+        padding: 0; background: transparent; color: inherit; opacity: 1; transform: none;
+      }
+      .site-header.is-wide .site-menu a {
+        font-size: 15px; padding: 10px 12px; position: relative;
+      }
+      .site-header.is-wide .site-menu a[aria-current='page'] { color: inherit; }
+      .site-header.is-wide .site-menu a[aria-current='page']::after {
+        content: ''; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px; background: var(--color-copper);
+      }
+      .site-header.is-wide .menu-extra { display: none; }
+      .site-header.is-wide .site-menu :focus-visible { outline-color: var(--color-tertiary); outline-offset: 0; }
+      .site-header.is-measuring * { transition: none !important; }
+
+      @media (max-width: 420px) {
+        .brand-name { display: none; }
+      }
+
+      .site-footer { padding-block: var(--spacing-xl); }
+      .footer-grid { display: grid; gap: 32px; grid-template-columns: 1fr; }
+      .footer-grid .label { color: var(--color-copper-light); margin-bottom: 10px; }
+      .footer-grid address { font-style: normal; }
+      .f-brand { display: grid; gap: 14px; justify-items: start; }
+      .muted-night { color: #b9c0c6; }
+      .social { margin-top: 10px; }
+      @media (min-width: 900px) {
+        .footer-grid { grid-template-columns: 1.6fr 1fr 1fr 1.3fr; }
+      }
+    </style>
+  </body>
+</html>

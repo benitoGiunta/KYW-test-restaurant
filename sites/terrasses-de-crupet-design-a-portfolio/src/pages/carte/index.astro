@@ -1,0 +1,125 @@
+---
+import Base from '../../layouts/Base.astro';
+import PriceList from '../../components/PriceList.astro';
+import { Picture } from 'astro:assets';
+import { resto, carte, fetes } from '../../data';
+import menu from '../../assets/photos/22-carte-menu-sur-table.jpg';
+import burger from '../../assets/photos/19-burger.jpg';
+import vin from '../../assets/photos/21-service-vin-table.jpg';
+
+const fmt = ['avif', 'webp'] as const;
+const photoApres: Record<string, { src: typeof burger; alt: string }> = {
+  plats: { src: burger, alt: 'Burger au pain brioché, fromage fondu et salade, servi sur une assiette en grès' },
+  bieres: { src: vin, alt: 'Vin rouge versé dans un verre à pied, à côté d’un plat et de frites' },
+};
+---
+<Base
+  title="La carte · Les Terrasses de Crupet"
+  description="La carte de la brasserie Les Terrasses de Crupet : à partager, entrées, carbonnade, vol-au-vent, enfants, desserts, cocktails, bières, vins et cafés Delahaut, avec les prix."
+  page="carte"
+>
+  <header class="wrap page-head carte-head">
+    <div>
+      <p class="label">La carte</p>
+      <h1>À partager, à table, au bar.</h1>
+      <p class="lead">Cuisine de brasserie, plats à partager et carte des enfants. Servie de 12h à 14h et de 18h à 22h, 7 jours sur 7.</p>
+      <p class="date">Carte du 15 octobre. Les prix peuvent avoir changé depuis, à vérifier sur place.</p>
+    </div>
+    <figure class="mirror head-mirror">
+      <Picture src={menu} formats={fmt} widths={[400, 800]} sizes="(max-width: 860px) 60vw, 24rem" alt="Carte noire au médaillon cuivré Les Terrasses de Crupet posée sur une table" loading="eager" fetchpriority="high" />
+    </figure>
+  </header>
+
+  <div class="carte-wrap">
+    <div class="wrap carte-grid">
+      <nav class="index" aria-label="Rubriques de la carte">
+        <p class="label">Rubriques</p>
+        <ul>
+          {carte.map((c) => <li><a href={`#${c.id}`}>{c.titre}</a></li>)}
+          <li><a href="#fetes">Menus de fêtes</a></li>
+        </ul>
+      </nav>
+
+      <div class="sheet">
+        {carte.map((c) => (
+          <>
+            <section class="cat" id={c.id} aria-labelledby={`h-${c.id}`}>
+              <div class="cat-head">
+                <h2 id={`h-${c.id}`}>{c.titre}</h2>
+                {c.note && <p class="cat-note">{c.note}</p>}
+              </div>
+              <PriceList plats={c.plats} />
+            </section>
+            {photoApres[c.id] && (
+              <figure class="mirror sheet-photo">
+                <Picture src={photoApres[c.id].src} formats={fmt} widths={[480, 800]} sizes="(max-width: 860px) 50vw, 17rem" alt={photoApres[c.id].alt} />
+              </figure>
+            )}
+          </>
+        ))}
+
+        <section class="cat fetes" id="fetes" aria-labelledby="h-fetes">
+          <div class="cat-head">
+            <h2 id="h-fetes">Menus de fêtes à emporter</h2>
+            <p class="cat-note">Retrait au restaurant le 24 ou le 31 décembre, de 10h à 15h. Commande avant le 20 décembre pour le 24, avant le 27 décembre pour le 31.</p>
+          </div>
+          <ul class="fetes-list">
+            {fetes.map((f) => (
+              <li>
+                <span class="f-name">{f.nom}</span>
+                <span class="f-detail">{f.detail}</span>
+                <span class="f-price">{f.prix}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="cat-note">Au choix à chaque service : ravioles de homard, foie gras au torchon, pavé de saumon laqué, biche rôtie, entremets façon Forêt-Noire. Commande au <a href={resto.telHref}>{resto.tel}</a>.</p>
+        </section>
+
+        <p class="sheet-foot">Bons cadeaux disponibles au restaurant.</p>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .carte-head { display: grid; grid-template-columns: 1fr auto; gap: 2rem 4rem; align-items: end; }
+  .date { margin-top: 1.5rem; font-size: var(--t-sm); color: var(--ink-2); padding-left: 0; }
+  .date::before { content: '* '; }
+  .head-mirror { width: clamp(12rem, 24vw, 22rem); margin: 0; box-shadow: 0 0 0 10px var(--wall); }
+
+  .carte-wrap { background: var(--surface); border-top: 1px solid var(--rule); padding-block: clamp(2.5rem, 6vw, 5rem); }
+  .carte-grid { display: grid; grid-template-columns: 13rem minmax(0, 46rem); justify-content: space-between; gap: 3rem; }
+  .index { position: sticky; top: 6rem; align-self: start; }
+  .index ul { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.15rem; }
+  .index a { display: block; padding: 0.4rem 0; text-decoration: none; font-weight: 500; color: var(--ink-2); transition: color var(--fast) var(--ease); }
+  .index a:hover { color: var(--ink); }
+
+  .cat { scroll-margin-top: 6rem; }
+  .cat + .cat, .sheet-photo + .cat { margin-top: clamp(3rem, 6vw, 4.5rem); }
+  .cat-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1.5rem; margin-bottom: 1.25rem; }
+  .cat h2 { font-size: var(--t-xl); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
+  .cat-note { font-size: var(--t-sm); color: var(--ink-2); max-width: 30rem; }
+  .sheet-photo { width: clamp(11rem, 26vw, 17rem); margin: clamp(2.5rem, 5vw, 4rem) 0 0 auto; box-shadow: 0 0 0 8px var(--wall); }
+
+  .fetes-list { list-style: none; padding: 0; margin: 0 0 1.25rem; }
+  .fetes-list li { display: grid; grid-template-columns: 11rem 1fr auto; gap: 0.5rem 1.5rem; padding-block: 1rem; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .fetes-list li:first-child { border-top: 1px solid var(--rule); }
+  .f-name { font-weight: 500; }
+  .f-detail { color: var(--ink-2); font-size: var(--t-sm); }
+  .f-price { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sheet-foot { margin-top: 3rem; font-size: var(--t-sm); color: var(--ink-2); }
+
+  @media (max-width: 860px) {
+    .carte-head { grid-template-columns: 1fr; }
+    .head-mirror { justify-self: end; width: 58vw; }
+    .carte-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .index { position: sticky; top: 4.5rem; z-index: 5; background: var(--surface); margin-inline: calc(var(--gutter) * -1); padding: 0.5rem var(--gutter); border-bottom: 1px solid var(--rule); }
+    .index .label { display: none; }
+    .index ul { margin: 0; display: flex; gap: 1.25rem; overflow-x: auto; scrollbar-width: none; }
+    .index li { flex: none; }
+    .index a { padding: 0.6rem 0; white-space: nowrap; }
+    .cat { scroll-margin-top: 8.5rem; }
+    .fetes-list li { grid-template-columns: 1fr auto; }
+    .f-detail { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>

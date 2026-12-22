@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import { R, prix, commande } from '../data/site.js';
+import rond from '../assets/08-plateau-rond.jpg';
+import barquette from '../assets/09-plateau-barquette.jpg';
+import grille from '../assets/01-maki-grille-wasabi.jpg';
+import brochette from '../assets/15-brochette-grillee.jpg';
+import scampis from '../assets/11-udon-scampis.jpg';
+import california from '../assets/18-california-roll-noir.jpg';
+
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const prixMenus = R.menus.map((m) => parseFloat(m.prix));
+const min = Math.min(...prixMenus).toFixed(2) + ' €';
+const max = Math.max(...prixMenus).toFixed(2) + ' €';
+const veg = R.menus.find((m) => m.nom === 'Vegetarian Box');
+---
+<Base
+  title="La maison · Yayami Sushi, Namur"
+  description="Yayami Sushi, restaurant japonais rue de Bruxelles à Namur : sushi, maki, temaki, plats chauds et salades, à emporter ou livrés."
+  current="maison"
+>
+  <header class="wrap page-head">
+    <p class="eyebrow">La maison</p>
+    <h1 class="display">Une adresse japonaise, rue&nbsp;de&nbsp;Bruxelles.</h1>
+    <p class="lede">Yayami Sushi se présente en quatre mots : « Japanese Sushi &amp; take away ». Sushi, maki, temaki, plats chauds et salades, à emporter ou livrés dans Namur.</p>
+  </header>
+
+  <section class="wrap mosaic" aria-label="Quelques plats de la maison">
+    <div class="reveal m1"><Picture src={rond} formats={['avif', 'webp']} widths={[640, 1080]} sizes="(max-width: 760px) 92vw, 46vw" alt="Grand plateau rond de maki, california et nigiri" /></div>
+    <div class="reveal m2"><Picture src={grille} formats={['avif', 'webp']} widths={[480, 800]} sizes="(max-width: 760px) 92vw, 26vw" alt="Maki au saumon grillé et wasabi" /></div>
+    <div class="reveal m3"><Picture src={scampis} formats={['avif', 'webp']} widths={[480, 800]} sizes="(max-width: 760px) 92vw, 26vw" alt="Nouilles udon aux scampis" /></div>
+    <div class="reveal m4"><Picture src={barquette} formats={['avif', 'webp']} widths={[480, 800]} sizes="(max-width: 760px) 92vw, 26vw" alt="Barquette de maki et california, prête à emporter" /></div>
+    <div class="reveal m5"><Picture src={brochette} formats={['avif', 'webp']} widths={[480, 800]} sizes="(max-width: 760px) 92vw, 26vw" alt="Brochette grillée sur assiette noire" /></div>
+  </section>
+
+  <section class="section" aria-labelledby="trouve-t">
+    <div class="wrap split">
+      <div class="split__head">
+        <p class="eyebrow">Ce qu’on y trouve</p>
+        <h2 id="trouve-t" class="h2">Six spécialités.</h2>
+      </div>
+      <ol class="specs">
+        {R.specialites.map((s) => <li><span class="h3">{s}</span></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section takeaway" aria-labelledby="emporter-t">
+    <div class="wrap split">
+      <div class="split__head">
+        <p class="eyebrow">Take away</p>
+        <h2 id="emporter-t" class="h2">Une carte faite pour voyager.</h2>
+      </div>
+      <div class="facts-grid">
+        <div>
+          <strong class="num">{prix(min)} à {prix(max)}</strong>
+          <p>Neuf menus et box tout composés, du Menu Miyako à la Sakana Box.</p>
+        </div>
+        <div>
+          <strong class="num">{prix(veg.prix)}</strong>
+          <p>La Vegetarian Box : maki concombre, avocat, avocat mangue, gunkan algue, california banane.</p>
+        </div>
+        <div>
+          <strong class="num">‑10&nbsp;%</strong>
+          <p>Pour qui vient chercher sa commande sur place.</p>
+        </div>
+        <div>
+          <strong class="num">0&nbsp;€</strong>
+          <p>De livraison à partir de 30&nbsp;€ de commande, à Namur et dans les communes voisines.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="suite-t">
+    <div class="wrap closing">
+      <div class="closing__img"><Picture src={california} formats={['avif', 'webp']} widths={[480, 800]} sizes="(max-width: 760px) 92vw, 36vw" alt="California roll au sésame sur fond noir" class="vignette" /></div>
+      <div class="closing__text">
+        <h2 id="suite-t" class="h2">La suite de l’histoire.</h2>
+        <p class="lede">L’histoire de la maison, l’équipe et les photos de la salle viendront ici, avec le restaurant. <span class="tbc">À confirmer</span></p>
+        <div class="closing__cta">
+          <a class="btn btn--solid" href={`${b}carte/`}>Voir la carte</a>
+          <a class="btn btn--ghost" href={commande} rel="noopener">Commander</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .mosaic {
+    display: grid; gap: clamp(.75rem, 1.5vw, 1.25rem);
+    grid-template-columns: 1.6fr 1fr 1fr; grid-template-rows: repeat(2, clamp(180px, 20vw, 300px));
+  }
+  .mosaic > div { border-radius: var(--radius); overflow: hidden; background: var(--ink-2); }
+  .mosaic :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .m1 { grid-row: span 2; }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(2rem, 6vw, 6rem); }
+  .split__head { display: grid; gap: 1rem; align-content: start; }
+  .specs { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; }
+  .specs li { counter-increment: s; display: flex; align-items: baseline; gap: 1rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
+  .specs li::before { content: '0' counter(s); color: var(--red); font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .specs .h3 { font-family: var(--serif); }
+  .takeaway { background: var(--ink-2); }
+  .facts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 3rem; }
+  .facts-grid div { border-top: 1px solid var(--line); padding-top: 1.2rem; }
+  .facts-grid strong { font-family: var(--serif); font-weight: 500; font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.1; }
+  .facts-grid p { color: var(--paper-2); margin: .6rem 0 0; max-width: 40ch; }
+
+  .closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .closing__img { aspect-ratio: 1280 / 929; }
+  .closing__img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .closing__text { display: grid; gap: 1.25rem; }
+  .closing__cta { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .tbc { display: inline-block; margin-left: .4rem; padding: .1rem .55rem; border: 1px solid #4a443d; border-radius: 999px; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); vertical-align: middle; }
+
+  @media (max-width: 860px) {
+    .mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .mosaic > div { aspect-ratio: 1; }
+    .m1 { grid-column: span 2; grid-row: auto; aspect-ratio: 4 / 3 !important; }
+    .m5 { display: none; }
+    .split, .closing { grid-template-columns: 1fr; }
+    .specs, .facts-grid { grid-template-columns: 1fr; }
+  }
+</style>

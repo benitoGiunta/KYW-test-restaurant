@@ -1,0 +1,123 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import KywFooter from '@kyw/footer';
+import logo from '../assets/photos/12-logo.png';
+import { NOM, TEL_AFFICHE, TEL_HREF, EMAIL, FACEBOOK, INSTAGRAM, ADRESSE, SAISON, CARTE_MAPS } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'esprit' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'carte', href: base + 'carte/', label: 'La carte' },
+  { id: 'esprit', href: base + 'esprit/', label: 'L’esprit' },
+  { id: 'infos', href: base + 'infos/', label: 'Infos pratiques' },
+];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#DCEEF8" />
+    <link rel="icon" type="image/png" href={logo.src} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" />
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <p class="saison" role="note">
+      <span class="saison__etat">{SAISON.libelle}</span>
+      <span class="saison__detail">({SAISON.detail}).</span>
+      <span class="saison__suite">{SAISON.suite} : suivez l’annonce sur <a href={FACEBOOK} rel="noopener">Facebook</a>.</span>
+    </p>
+    <header class="site-header">
+      <div class="header-inner wrap">
+        <a class="marque" href={base} aria-label={`${NOM}, accueil`}>
+          <Image src={logo} alt="" width={44} height={44} class="marque__logo" loading="eager" />
+          <span class="marque__nom">{NOM}</span>
+        </a>
+        <nav class="site-nav" aria-label="Navigation principale">
+          <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M2 6h16M2 14h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            <span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            {liens.map((l) => (
+              <li><a href={l.href} aria-current={l.id === page ? 'page' : undefined}>{l.label}</a></li>
+            ))}
+            <li class="site-menu__cta"><a class="btn btn--primary" href={TEL_HREF}>Appeler le {TEL_AFFICHE}</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <script is:inline>
+      // Navigation adaptative (Modern Web Guidance « navbar ») : la liste reste en ligne tant qu'elle tient,
+      // sinon elle devient un popover. Sans script : popover à toutes les largeurs.
+      const header = document.querySelector('.site-header');
+      const inner = header?.querySelector('.header-inner');
+      const menu = header?.querySelector('#site-menu');
+      if (header && inner && menu) {
+        let lastWidth = 0;
+        const sync = () => {
+          const width = header.clientWidth;
+          const wide = header.classList.contains('is-wide');
+          if (!wide && width <= lastWidth) return;
+          lastWidth = width;
+          const wasOpen = menu.matches(':popover-open');
+          header.classList.add('is-measuring', 'is-wide');
+          menu.removeAttribute('popover');
+          const fits = inner.scrollWidth <= inner.clientWidth + 1;
+          if (!fits) {
+            header.classList.remove('is-wide');
+            menu.setAttribute('popover', 'auto');
+            if (wasOpen) menu.showPopover();
+          }
+          requestAnimationFrame(() => header.classList.remove('is-measuring'));
+        };
+        sync(); // mesure immédiate, avant la première peinture du reste de la page
+        const ro = new ResizeObserver(sync);
+        ro.observe(header);
+        ro.observe(menu);
+      }
+    </script>
+
+    <main id="contenu">
+      <slot />
+    </main>
+
+    <footer class="pied">
+      <div class="wrap pied__grille">
+        <div class="pied__nom">
+          <p class="pied__titre">{NOM}</p>
+          <p>Terrasse et restaurant saisonniers.<br />Tables en extérieur uniquement.</p>
+        </div>
+        <address class="pied__bloc">
+          <p class="pied__label">Adresse</p>
+          <p><a href={CARTE_MAPS} rel="noopener">{ADRESSE.rue}<br />{ADRESSE.cp} {ADRESSE.commune}</a></p>
+        </address>
+        <div class="pied__bloc">
+          <p class="pied__label">Contact</p>
+          <p><a href={TEL_HREF}>{TEL_AFFICHE}</a><br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+        </div>
+        <div class="pied__bloc">
+          <p class="pied__label">Suivre</p>
+          <p><a href={FACEBOOK} rel="noopener">Facebook</a><br /><a href={INSTAGRAM} rel="noopener">Instagram</a></p>
+        </div>
+        <nav class="pied__nav" aria-label="Pied de page">
+          <ul>
+            {liens.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          </ul>
+        </nav>
+      </div>
+    </footer>
+    <KywFooter base={import.meta.env.BASE_URL} />
+
+  </body>
+</html>

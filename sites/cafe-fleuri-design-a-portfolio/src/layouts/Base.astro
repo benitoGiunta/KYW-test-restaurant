@@ -1,0 +1,58 @@
+---
+import KywFooter from '@kyw/footer';
+import Fleur from '../components/Fleur.astro';
+import '../styles/global.css';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'histoire' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { id: 'carte', href: base + 'carte/', label: 'La carte' },
+  { id: 'histoire', href: base + 'histoire/', label: 'Histoire' },
+  { id: 'infos', href: base + 'infos/', label: 'Infos' },
+];
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#faf9f6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" />
+  <link rel="icon" href={base + 'favicon.svg'} type="image/svg+xml" />
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="marque" href={base} aria-label="Café Fleuri, accueil">
+      <Fleur taille={30} decor />
+      <span>Café Fleuri</span>
+    </a>
+    <nav aria-label="Navigation principale">
+      <ul>
+        {liens.map((l) => (
+          <li><a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="entete__tel" href="tel:+3281658915">081 65 89 15</a>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <footer class="pied">
+    <div class="pied__grille">
+      <p class="pied__nom">Café Fleuri</p>
+      <p>Rue des Fossés Fleuris 38<br />5000 Namur</p>
+      <p><a href="tel:+3281658915">+32 81 65 89 15</a></p>
+      <p class="mono">Horaires et statut à confirmer · <a href={base + 'infos/'}>détails</a></p>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+</body>
+</html>

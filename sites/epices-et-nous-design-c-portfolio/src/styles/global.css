@@ -1,0 +1,198 @@
+/* Épices & Nous · carte de saison.
+   Toutes les valeurs de couleur, typographie, espacement et arrondi viennent de tokens.css,
+   exporté depuis DESIGN.md. Les tailles de texte des jetons sont des maximums : on les rend fluides
+   avec clamp(), max ≤ 2,5 × min (zoom 200 %, WCAG 1.4.4). */
+@import './tokens.css';
+
+/* Mouvement : DESIGN.md › motion (l'export CSS ne le couvre pas, recopié tel quel). */
+:root {
+  --motion-state: 120ms ease-out;
+  --motion-enter: 280ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-exit: 160ms cubic-bezier(0.3, 0, 1, 1);
+
+  --serif: var(--font-display), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --sans: var(--font-body-md), -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  --fs-display: clamp(2.5rem, 1.6rem + 4.4vw, var(--text-display));
+  --fs-h1: clamp(2.125rem, 1.6rem + 2.4vw, var(--text-headline-lg));
+  --fs-h2: clamp(1.625rem, 1.35rem + 1.2vw, var(--text-headline-md));
+  --fs-dish: clamp(1.1875rem, 1.1rem + 0.4vw, var(--text-dish));
+  --fs-body-lg: clamp(1.125rem, 1.07rem + 0.25vw, var(--text-body-lg));
+  --fs-body: var(--text-body-md);
+  --fs-label: var(--text-label-md);
+
+  --section: clamp(var(--spacing-xl), 2rem + 6vw, var(--spacing-xxl));
+  --gutter: max(var(--spacing-gutter), 4vw);
+  color-scheme: light;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  src: url('../fonts/newsreader.woff2') format('woff2');
+  font-weight: 380 560;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('../fonts/newsreader-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('../fonts/source-sans-3.woff2') format('woff2');
+  font-weight: 400 650;
+  font-style: normal;
+  font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--sans);
+  font-size: var(--fs-body);
+  line-height: var(--leading-body-md);
+  font-weight: var(--font-weight-body-md);
+  font-kerning: normal;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, table { margin: 0; }
+ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
+
+/* ——— Typographie ——— */
+.display, h1, h2, h3, .dish__name { font-family: var(--serif); }
+.display {
+  font-size: var(--fs-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  font-weight: var(--font-weight-display);
+  font-variation-settings: 'opsz' 72;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--fs-h1);
+  line-height: var(--leading-headline-lg);
+  letter-spacing: var(--tracking-headline-lg);
+  font-weight: var(--font-weight-headline-lg);
+  font-variation-settings: 'opsz' 60;
+  text-wrap: balance;
+}
+h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--leading-headline-md);
+  letter-spacing: var(--tracking-headline-md);
+  font-weight: var(--font-weight-headline-md);
+  font-variation-settings: 'opsz' 36;
+  text-wrap: balance;
+}
+h3 {
+  font-size: var(--fs-dish);
+  line-height: var(--leading-dish);
+  font-weight: var(--font-weight-dish);
+  font-variation-settings: 'opsz' 24;
+  text-wrap: balance;
+}
+.prose {
+  font-family: var(--serif);
+  font-size: var(--fs-body-lg);
+  line-height: var(--leading-body-lg);
+  font-variation-settings: 'opsz' 16;
+  max-width: var(--spacing-measure);
+}
+.prose > * + * { margin-block-start: 1em; }
+p, li, dd { text-wrap: pretty; }
+.label {
+  font-family: var(--sans);
+  font-size: var(--fs-label);
+  line-height: var(--leading-label-md);
+  font-weight: var(--font-weight-label-md);
+  letter-spacing: var(--tracking-label-md);
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+.note { color: var(--color-secondary); font-size: 0.9375rem; max-width: 60ch; }
+em, i { font-style: italic; }
+.nums { font-variant-numeric: tabular-nums lining-nums; }
+
+a { color: var(--color-tertiary); text-decoration-thickness: 1px; text-underline-offset: 0.18em; transition: color var(--motion-state), text-decoration-color var(--motion-state); }
+a:hover { color: var(--color-primary); }
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: var(--rounded-sm);
+}
+.slate :where(a, button):focus-visible { outline-color: var(--color-spice); }
+
+/* ——— Mise en page ——— */
+.wrap { width: min(100% - 2 * var(--gutter), var(--spacing-page)); margin-inline: auto; }
+.section { padding-block: var(--section); }
+.stack > * + * { margin-block-start: var(--spacing-md); }
+.sunk { background: var(--color-surface-sunk); }
+.slate { background: var(--color-slate); color: var(--color-on-slate); }
+.slate .label, .slate .note { color: var(--color-on-slate-muted); }
+.slate a:not(.btn) { color: var(--color-spice); }
+.slate a:not(.btn):hover { color: var(--color-on-slate); }
+.rule { border: 0; border-top: 1px solid var(--color-rule); margin: 0; }
+
+.skip {
+  position: absolute; inset-inline-start: var(--spacing-sm); inset-block-start: -10rem;
+  background: var(--color-primary); color: var(--color-on-primary); padding: 0.75rem 1rem; z-index: 10;
+}
+.skip:focus { inset-block-start: var(--spacing-sm); color: var(--color-on-primary); }
+.visually-hidden { clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; position: absolute; white-space: nowrap; }
+
+/* ——— Boutons ——— */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-block-size: 48px; padding: 0.75rem 1.25rem;
+  font-family: var(--sans); font-size: var(--fs-label); font-weight: var(--font-weight-label-md);
+  letter-spacing: var(--tracking-label-md); text-transform: uppercase; text-decoration: none;
+  border-radius: var(--rounded-sm); border: 1px solid transparent;
+  transition: background-color var(--motion-state), color var(--motion-state), border-color var(--motion-state);
+}
+.btn--primary { background: var(--color-primary); color: var(--color-on-primary); }
+.btn--primary:hover { background: var(--color-tertiary); color: var(--color-on-primary); }
+.btn--ghost { color: var(--color-primary); border-color: currentColor; }
+.btn--ghost:hover { background: var(--color-primary); color: var(--color-on-primary); }
+.btn--spice { background: var(--color-spice); color: var(--color-slate); }
+.btn--spice:hover { background: var(--color-on-slate); color: var(--color-slate); }
+.btn--chalk { color: var(--color-on-slate); border-color: currentColor; }
+.btn--chalk:hover { background: var(--color-on-slate); color: var(--color-slate); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--spacing-xs) var(--spacing-sm); }
+
+/* ——— Ligne de carte (nom … prix) ——— */
+.dishes { display: grid; gap: var(--spacing-md); }
+.dish__head { display: flex; align-items: baseline; gap: 0.5rem; }
+.dish__name { font-size: var(--fs-dish); line-height: var(--leading-dish); font-weight: var(--font-weight-dish); font-variation-settings: 'opsz' 24; }
+.dish__lead { flex: 1; min-width: 1.5rem; border-bottom: 1px dotted var(--color-rule); border-bottom-width: 2px; transform: translateY(-0.3em); }
+.dish__price {
+  font-family: var(--font-price), var(--sans);
+  font-size: var(--text-price); font-weight: var(--font-weight-price); line-height: var(--leading-price);
+  font-variant-numeric: tabular-nums lining-nums; white-space: nowrap;
+}
+.dish__desc { color: var(--color-secondary); margin-block-start: 0.25rem; max-width: 52ch; }
+.slate .dish__desc { color: var(--color-on-slate-muted); }
+.slate .dish__lead { border-color: #4a423b; }
+
+/* ——— Photos ——— */
+.photo { margin: 0; }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo figcaption { font-size: 0.875rem; color: var(--color-secondary); margin-block-start: 0.5rem; }
+.slate .photo figcaption { color: var(--color-on-slate-muted); }
+
+/* Transition de page discrète (navigation multi-pages), seulement si le mouvement est accepté. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+}
+
+@media (forced-colors: active) {
+  .btn { border-color: ButtonText; }
+  .site-nav [aria-current='page'] { text-decoration: underline; }
+}

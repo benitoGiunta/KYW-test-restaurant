@@ -1,0 +1,254 @@
+---
+import Base from '../layouts/Base.astro';
+import Services from '../components/Services.astro';
+import { Image, getImage } from 'astro:assets';
+import heroLarge from '../assets/photos/11-plat-biche-carottes.jpg';
+import heroTall from '../assets/photos/20-plat-viande-ardoise.jpg';
+import mains from '../assets/photos/08-cuisine-saumon-tranche.jpg';
+import sauce from '../assets/photos/14-plat-girolles-sauce.jpg';
+import salleAvant from '../assets/photos/05-salle-avant.jpg';
+import verriere from '../assets/photos/12-salle-verriere.jpg';
+import { resto, prix, reservationUrl, telHref, telAffiche, adresseLigne, mapsUrl } from '../data/resto';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// Image principale : direction artistique (paysage ≥ 760 px, portrait du même plat en dessous).
+const widthsL = [960, 1440, 1920];
+const widthsT = [480, 780, 1100];
+const [lAvif, lWebp, tAvif, tWebp, fallback] = await Promise.all([
+  getImage({ src: heroLarge, widths: widthsL, format: 'avif', quality: 60 }),
+  getImage({ src: heroLarge, widths: widthsL, format: 'webp', quality: 72 }),
+  getImage({ src: heroTall, widths: widthsT, format: 'avif', quality: 60 }),
+  getImage({ src: heroTall, widths: widthsT, format: 'webp', quality: 72 }),
+  getImage({ src: heroLarge, width: 1440, format: 'jpg', quality: 75 }),
+]);
+
+const carte = resto.carte;
+const pick = (cat: string, noms: string[]) =>
+  carte.find((c) => c.categorie === cat)!.plats.filter((p) => noms.includes(p.nom));
+const selection = [
+  ...pick('Entrées', ['Saint-Jacques de Dieppe']),
+  ...pick('Plats', ['Filet de biche du Pays', 'Ris de veau']),
+  ...pick('Desserts', ['Gâteau de Mamy']),
+];
+---
+<Base
+  page="accueil"
+  title="Accueil"
+  description="Épices & Nous, restaurant de Denis et Sophie Delvigne à Erpent (Namur) depuis 1999 : cuisine française de saison relevée d'épices, menu 3 services à 52 €, réservation en ligne ou au +32 81 31 32 24."
+>
+  <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={lAvif.srcSet.attribute} imagesizes="100vw" media="(min-width: 760px)" fetchpriority="high" />
+  <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={tAvif.srcSet.attribute} imagesizes="100vw" media="(max-width: 759.98px)" fetchpriority="high" />
+
+  <section class="hero" aria-labelledby="hero-titre">
+    <picture class="hero__media">
+      <source media="(min-width: 760px)" type="image/avif" srcset={lAvif.srcSet.attribute} sizes="100vw" />
+      <source media="(min-width: 760px)" type="image/webp" srcset={lWebp.srcSet.attribute} sizes="100vw" />
+      <source type="image/avif" srcset={tAvif.srcSet.attribute} sizes="100vw" />
+      <source type="image/webp" srcset={tWebp.srcSet.attribute} sizes="100vw" />
+      <img src={fallback.src} alt="Filet de biche tranché, carottes glacées et purées de couleur sur ardoise noire" width="1840" height="1225" fetchpriority="high" decoding="async" />
+    </picture>
+    <div class="hero__veil" aria-hidden="true"></div>
+    <div class="hero__content wrap">
+      <p class="label hero__kicker" data-enter style="--d:0ms;--rise:8px">Erpent, Namur · depuis 1999</p>
+      <h1 id="hero-titre" class="display" data-enter style="--d:0ms;--rise:16px">La cuisine de Denis, l'accueil de Sophie.</h1>
+      <p class="lead hero__lead" data-enter style="--d:100ms;--rise:10px">Cuisine française de saison, produits frais et locaux, relevée d'une touche d'épices.</p>
+      <div class="hero__actions" data-enter style="--d:160ms;--rise:6px">
+        <a class="btn btn--primary" href={reservationUrl} rel="noopener">Réserver une table</a>
+        <a class="btn btn--ghost-night" href={`${base}carte/`}>Voir la carte</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="En bref">
+    <ul class="wrap facts__list">
+      <li><span class="facts__big tnum">52&nbsp;€</span><span class="facts__txt">le menu 3 services, sans les boissons</span></li>
+      <li><span class="facts__big tnum">13,5/20</span><span class="facts__txt">au Gault&amp;Millau</span></li>
+      <li><span class="facts__big">Michelin</span><span class="facts__txt">restaurant recommandé à Namur (2024)</span></li>
+      <li><span class="facts__big tnum">1999</span><span class="facts__txt">l'année où Denis et Sophie ont ouvert à Erpent</span></li>
+    </ul>
+  </section>
+
+  <section class="esprit wrap" aria-labelledby="esprit-titre">
+    <div class="esprit__text">
+      <p class="label" data-reveal>La maison</p>
+      <h2 id="esprit-titre" class="h-lg" data-reveal>Un couple, une maison, plus de vingt ans de service.</h2>
+      <p class="lead" data-reveal>Formés à l'école hôtelière de la Citadelle, Denis et Sophie Delvigne ne venaient pas de la restauration. Le nom de la maison dit les deux : la passion de Denis pour les épices, et la convivialité, ce « nous » autour de la table.</p>
+      <a class="link-arrow" href={`${base}maison/`} data-reveal>Notre histoire
+        <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+    </div>
+    <figure class="esprit__photo photo" data-reveal="photo">
+      <Image src={mains} alt="Mains tranchant un saumon frais en cuisine" widths={[480, 720, 1000]} sizes="(min-width: 900px) 42vw, 100vw" quality={70} loading="lazy" />
+    </figure>
+  </section>
+
+  <section class="selection" aria-labelledby="selection-titre">
+    <div class="wrap selection__grid">
+      <figure class="selection__photo photo" data-reveal="photo">
+        <Image src={sauce} alt="Sauce versée sur des girolles et un toast" widths={[480, 720, 960]} sizes="(min-width: 900px) 36vw, 100vw" quality={70} loading="lazy" />
+      </figure>
+      <div class="selection__list">
+        <p class="label" data-reveal>À la carte en ce moment</p>
+        <h2 id="selection-titre" class="h-lg" data-reveal>La carte suit la saison et le marché.</h2>
+        <ul class="plats">
+          {selection.map((p) => (
+            <li class="plat" data-reveal>
+              <div class="plat__ligne">
+                <h3 class="h-sm">{p.nom}</h3>
+                <span class="plat__prix tnum">{prix(p.prix)}</span>
+              </div>
+              {p.description && <p class="muted">{p.description}</p>}
+            </li>
+          ))}
+        </ul>
+        <div class="menu52" data-reveal>
+          <p><span class="menu52__prix tnum">52&nbsp;€</span> <span class="h-sm">Menu 3 services</span></p>
+          <p class="muted">Entrée, plat, dessert. Sans les boissons, servi par table entière, sans changement possible.</p>
+        </div>
+        <a class="link-arrow" href={`${base}carte/`} data-reveal>Toute la carte et le menu
+          <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="salles wrap" aria-labelledby="salles-titre">
+    <div class="salles__head">
+      <p class="label" data-reveal>Deux salles, une terrasse</p>
+      <h2 id="salles-titre" class="h-lg" data-reveal>Lumineuse devant, feutrée sous la verrière.</h2>
+    </div>
+    <figure class="salles__a" data-reveal>
+      <div class="photo"><Image src={salleAvant} alt="Salle avant : tables dressées sous un luminaire" widths={[480, 720, 960]} sizes="(min-width: 900px) 40vw, 100vw" quality={70} loading="lazy" /></div>
+      <figcaption><span class="label">La salle avant</span><br /><span class="muted">Moderne, lumineuse et vivante.</span></figcaption>
+    </figure>
+    <figure class="salles__b" data-reveal>
+      <div class="photo"><Image src={verriere} alt="Table dressée sous la verrière, tableau au mur" widths={[480, 720, 960]} sizes="(min-width: 900px) 34vw, 100vw" quality={70} loading="lazy" /></div>
+      <figcaption><span class="label">La verrière</span><br /><span class="muted">Plus douce, plus feutrée. La terrasse ouvre dès que la météo le permet.</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="band-night venir" aria-labelledby="venir-titre">
+    <div class="wrap venir__grid">
+      <div>
+        <p class="label">Services</p>
+        <h2 id="venir-titre" class="h-lg">Du mardi au samedi.</h2>
+        <p class="muted venir__note">Midi du mardi au vendredi, soir du mardi au samedi. Fermé le dimanche et le lundi.</p>
+      </div>
+      <div class="venir__services">
+        <Services tone="night" />
+      </div>
+      <div class="venir__contact">
+        <p class="label">Réserver</p>
+        <p class="venir__tel"><a href={telHref}>{telAffiche}</a></p>
+        <p><a href={mapsUrl} rel="noopener">{adresseLigne}</a></p>
+        <div class="venir__actions">
+          <a class="btn btn--primary" href={reservationUrl} rel="noopener">Réserver en ligne</a>
+          <a class="btn btn--ghost-night" href={`${base}infos/`}>Infos &amp; accès</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ——— Hero : photo plein cadre, voile nuit, texte posé en bas ——— */
+  .hero {
+    position: relative; isolation: isolate;
+    min-height: min(calc(100svh - var(--header-h)), 900px);
+    display: grid; align-items: end;
+    color: var(--color-on-night);
+    background: var(--color-night);
+  }
+  .hero__media, .hero__veil { position: absolute; inset: 0; z-index: -1; }
+  .hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+  .hero__veil {
+    background:
+      linear-gradient(to top, rgb(31 28 24 / 0.92) 0%, rgb(31 28 24 / 0.55) 40%, rgb(31 28 24 / 0.05) 72%),
+      linear-gradient(to right, rgb(31 28 24 / 0.45), transparent 60%);
+  }
+  .hero__content { padding-block: 120px 56px; }
+  .hero h1 { max-width: 13ch; margin-top: 16px; }
+  .hero__kicker { color: var(--color-on-night-muted); }
+  .hero__lead { max-width: 36ch; margin-top: 20px; color: var(--color-on-night); }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  @media (max-width: 759.98px) {
+    .hero { min-height: min(calc(100svh - var(--header-h)), 760px); }
+    .hero__media img { object-position: 50% 30%; }
+    .hero__veil { background: linear-gradient(to top, rgb(31 28 24 / 0.95) 0%, rgb(31 28 24 / 0.82) 48%, rgb(31 28 24 / 0.25) 78%, rgb(31 28 24 / 0) 100%); }
+    .hero__content { padding-block: 96px 32px; }
+  }
+
+  /* ——— Faits ——— */
+  .facts { border-bottom: 1px solid var(--color-line); }
+  .facts__list { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .facts__list li { padding: 28px 0; display: grid; gap: 4px; align-content: start; }
+  .facts__list li:nth-child(odd) { padding-right: 16px; }
+  .facts__list li:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--color-line); }
+  .facts__list li:nth-child(n+3) { border-top: 1px solid var(--color-line); }
+  .facts__big { font-family: var(--font-display); font-size: var(--type-headline-md); line-height: 1.1; }
+  .facts__txt { font-size: var(--type-body-sm); color: var(--color-muted); line-height: 1.4; }
+  @media (min-width: 900px) {
+    .facts__list { grid-template-columns: repeat(4, 1fr); }
+    .facts__list li { padding: 36px 24px !important; border-top: 0 !important; }
+    .facts__list li:first-child { padding-left: 0 !important; }
+    .facts__list li + li { border-left: 1px solid var(--color-line); }
+  }
+
+  /* ——— Esprit : texte étroit décalé, photo haute ——— */
+  .esprit { display: grid; gap: 40px; padding-block: 96px; }
+  .esprit__text { display: grid; gap: 20px; align-content: center; }
+  .esprit__text .lead { color: var(--color-primary); max-width: 52ch; }
+  .esprit__photo { aspect-ratio: 1 / 1; }
+  @media (min-width: 900px) {
+    .esprit { grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); padding-block: 144px; }
+    .esprit__text { grid-column: 2 / span 5; }
+    .esprit__photo { grid-column: 8 / span 5; aspect-ratio: 4 / 5; margin-top: -40px; }
+  }
+
+  /* ——— Sélection : feuille blanche ——— */
+  .selection { background: var(--color-surface); padding-block: 96px; }
+  .selection__grid { display: grid; gap: 48px; }
+  .selection__list { display: grid; gap: 20px; align-content: start; }
+  .selection__photo { aspect-ratio: 4 / 5; }
+  .plats { margin-top: 12px; border-top: 1px solid var(--color-line); }
+  .plat { padding: 20px 0; border-bottom: 1px solid var(--color-line); }
+  .plat__ligne { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+  .plat__prix { font-weight: 600; white-space: nowrap; }
+  .plat p { margin-top: 6px; font-size: var(--type-body-sm); max-width: 56ch; }
+  .menu52 { padding: 24px 0 8px; }
+  .menu52__prix { font-family: var(--font-display); font-size: var(--type-headline-md); margin-right: 8px; }
+  .menu52 .muted { margin-top: 8px; font-size: var(--type-body-sm); max-width: 56ch; }
+  @media (min-width: 900px) {
+    .selection { padding-block: 144px; }
+    .selection__grid { grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); }
+    .selection__photo { grid-column: 1 / span 5; position: sticky; top: calc(var(--header-h) + 32px); align-self: start; }
+    .selection__list { grid-column: 7 / span 6; }
+  }
+
+  /* ——— Salles : décalage vertical, deux tailles ——— */
+  .salles { display: grid; gap: 40px; padding-block: 96px; }
+  .salles__head { display: grid; gap: 16px; }
+  .salles .photo { aspect-ratio: 2 / 3; }
+  .salles figcaption .muted { font-size: var(--type-body-sm); }
+  @media (min-width: 900px) {
+    .salles { grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); padding-block: 144px; align-items: start; }
+    .salles__head { grid-column: 1 / span 5; grid-row: 1; }
+    .salles__a { grid-column: 1 / span 5; grid-row: 2; }
+    .salles__b { grid-column: 8 / span 4; grid-row: 1 / span 2; margin-top: 120px; }
+  }
+
+  /* ——— Venir ——— */
+  .venir { padding-block: 88px; }
+  .venir__grid { display: grid; gap: 48px; }
+  .venir h2 { margin-top: 12px; }
+  .venir__note { margin-top: 16px; max-width: 34ch; font-size: var(--type-body-sm); }
+  .venir__tel { font-family: var(--font-display); font-size: var(--type-headline-md); margin: 8px 0 4px; }
+  .venir__tel a { text-decoration: none; }
+  .venir__contact a { text-decoration-color: rgb(255 255 255 / 0.35); }
+  .venir__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  @media (min-width: 1000px) {
+    .venir { padding-block: 120px; }
+    .venir__grid { grid-template-columns: 1.1fr 1fr 1fr; column-gap: var(--gutter); align-items: start; }
+  }
+</style>

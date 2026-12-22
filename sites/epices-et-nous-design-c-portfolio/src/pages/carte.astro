@@ -1,0 +1,123 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Dish from '../components/Dish.astro';
+import data from '../data.json';
+import sauce from '../assets/03-plat-sauce-versee.jpg';
+import amuse from '../assets/23-amuse-bouche-veloutes.jpg';
+
+const ids: Record<string, string> = { 'Entrées': 'entrees', 'Plats': 'plats', 'Desserts': 'desserts' };
+const boule = (nom: string) => /à la boule/.test(nom);
+
+// Composition du menu 3 services, telle que relevée sur le site du restaurant (donnees.json).
+const compo = [
+  { titre: 'Entrées', choix: [
+    "Tartare de saumon aux éclats de grenade à l’huile d’olive d’Uzès, petite salade et grissini",
+    'Salade tiède de lentilles vertes du Puy, Morteau, scampi grillé, foie gras poêlé, huile de noisette',
+  ] },
+  { titre: 'Plats', choix: [
+    'Filet de daurade royale cuit sur peau, mousseline de butternut aux épices, châtaignes, Saint-Jacques de Dieppe crue marinée, beurre blanc au miso',
+    'Noisettes de biche cuites au sautoir, garnitures automnales, poivrade adoucie au chocolat, mousseline de céleri rave',
+  ] },
+  { titre: 'Desserts', choix: [
+    'Tartelette chocolat, châtaignes, glace vanille du Mexique',
+    "Pomme caramélisée, sabayon au miel d’acacia, crumble",
+    'Ou l’assiette de fromages : 9 € à la place du dessert, 17 € en plus',
+  ] },
+];
+---
+<Base current="carte" title="La carte" description="La carte d’Épices & Nous à Erpent : entrées de 20,50 à 25,50 €, plats de 33,50 à 45,75 €, desserts, et le menu 3 services à 52 €.">
+  <header class="wrap carte-head">
+    <p class="label">La carte</p>
+    <h1>Ce que la cuisine sert cette saison</h1>
+    <p class="note">Carte et menu relevés sur le site du restaurant le 20 novembre 2026. Ils changent avec les saisons et le marché : les plats et les prix sont à confirmer au moment de réserver.</p>
+    <nav class="carte-toc" aria-label="Sections de la carte">
+      <a href="#menu">Menu 3 services</a>
+      {data.carte.map((c) => <a href={`#${ids[c.categorie]}`}>{c.categorie}</a>)}
+    </nav>
+  </header>
+
+  <section id="menu" class="sunk menu-card" aria-labelledby="menu-titre">
+    <div class="wrap menu-card__inner">
+      <div class="menu-card__head">
+        <h2 id="menu-titre">Menu trois services</h2>
+        <p class="menu-card__price nums">52&nbsp;€</p>
+      </div>
+      <p class="note">Boissons non comprises. Servi par table entière, sans changement possible.</p>
+      <div class="menu-card__courses">
+        {compo.map((c) => (
+          <div class="course">
+            <h3 class="label">{c.titre}</h3>
+            <ul role="list">
+              {c.choix.map((x, i) => <li class={i === c.choix.length - 1 && c.titre === 'Desserts' ? 'course__alt' : ''}>{x}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {data.carte.map((cat, i) => (
+    <>
+      <section id={ids[cat.categorie]} class="section carte-section" aria-labelledby={`${ids[cat.categorie]}-titre`}>
+        <div class="wrap carte-section__inner">
+          <h2 id={`${ids[cat.categorie]}-titre`}>{cat.categorie}</h2>
+          <ul class="dishes" role="list">
+            {cat.plats.map((p) => <Dish nom={p.nom} description={p.description} prix={p.prix} unite={boule(p.nom) ? 'la boule' : undefined} />)}
+          </ul>
+        </div>
+      </section>
+      {i === 0 && (
+        <div class="wrap carte-pair">
+          <figure class="photo">
+            <Image src={sauce} alt="En cuisine, une sauce au beurre blanc versée sur des scampis, des linguine et des légumes" widths={[360, 600, 900]} sizes="(min-width: 60rem) 36rem, 50vw" format="avif" quality={60} loading="lazy" />
+          </figure>
+          <figure class="photo">
+            <Image src={amuse} alt="Amuse-bouches : veloutés verts en verrines et toasts" widths={[360, 600, 900]} sizes="(min-width: 60rem) 36rem, 50vw" format="avif" quality={60} loading="lazy" />
+          </figure>
+        </div>
+      )}
+    </>
+  ))}
+
+  <section class="slate section" aria-labelledby="resa-titre">
+    <div class="wrap stack resa">
+      <h2 id="resa-titre">Une table pour ce soir ou plus tard</h2>
+      <p class="note">Réservation en ligne, ou par téléphone aux heures d’ouverture.</p>
+      <div class="actions">
+        <a class="btn btn--spice" href={data.reservation.url} rel="noopener">Réserver une table</a>
+        <a class="btn btn--chalk" href={`tel:${data.telephone.replace(/\s/g, '')}`}>Appeler le {data.telephone}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .carte-head { padding-block: var(--spacing-xl) var(--spacing-lg); display: grid; gap: var(--spacing-sm); max-width: 48rem; margin-inline: max(var(--gutter), calc((100vw - var(--spacing-page)) / 2)); }
+  .carte-toc { display: flex; flex-wrap: wrap; gap: 0 var(--spacing-md); margin-block-start: var(--spacing-xs); }
+  .carte-toc a { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 600; color: var(--color-primary); }
+  .carte-toc a:hover { color: var(--color-tertiary); }
+
+  .menu-card { padding-block: var(--spacing-xl); }
+  .menu-card__inner { display: grid; gap: var(--spacing-sm); }
+  .menu-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-sm); border-block-end: 2px solid var(--color-primary); padding-block-end: var(--spacing-xs); }
+  .menu-card__price { font-family: var(--serif); font-size: var(--fs-h1); line-height: 1; font-variation-settings: 'opsz' 60; }
+  .menu-card__courses { display: grid; gap: var(--spacing-lg); margin-block-start: var(--spacing-md); }
+  .course ul { margin-block-start: var(--spacing-xs); display: grid; gap: var(--spacing-sm); }
+  .course li { font-family: var(--serif); font-size: var(--fs-body-lg); line-height: 1.45; font-variation-settings: 'opsz' 16; max-width: 34rem; }
+  .course li + li { border-block-start: 1px solid var(--color-rule); padding-block-start: var(--spacing-sm); }
+  .course .course__alt { font-family: var(--sans); font-size: var(--fs-body); color: var(--color-secondary); }
+  @media (width >= 60rem) { .menu-card__courses { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-xl); } }
+
+  .carte-section__inner { display: grid; gap: var(--spacing-lg); }
+  @media (width >= 60rem) {
+    .carte-section__inner { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--spacing-xl); }
+    .carte-section h2 { position: sticky; inset-block-start: var(--spacing-lg); align-self: start; font-size: var(--fs-h1); line-height: var(--leading-headline-lg); font-variation-settings: 'opsz' 60; }
+  }
+  .carte-section + .carte-section { border-block-start: 1px solid var(--color-rule); }
+
+  .carte-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-sm); }
+  .carte-pair img { aspect-ratio: 4 / 5; }
+  @media (width >= 60rem) { .carte-pair { gap: var(--spacing-lg); padding-inline-start: calc(33.33% + var(--spacing-md)); } }
+  .resa { max-width: 44rem; }
+</style>

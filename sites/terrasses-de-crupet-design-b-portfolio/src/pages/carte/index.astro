@@ -1,0 +1,229 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import resto from '../../data/resto.json';
+import menuPhoto from '../../assets/photos/22-carte-menu-sur-table.jpg';
+import tartare from '../../assets/photos/13-plat-tartare.jpg';
+import burger from '../../assets/photos/19-burger.jpg';
+import cocktail from '../../assets/photos/18-cocktail-orange-table.jpg';
+
+const zenchef = resto.reservation.url;
+// Sous-titres repris tels quels de la carte imprimée (carte du 15 octobre).
+const meta: Record<string, { id: string; sous?: string; note?: string }> = {
+  'À partager': { id: 'partager', sous: 'Convivialité au cœur du village' },
+  'Entrées': { id: 'entrees', sous: "Pour ouvrir l'appétit" },
+  'Plats': { id: 'plats', sous: 'Générosité du terroir' },
+  'Enfants': { id: 'enfants', sous: 'Les petits diables à table !' },
+  'Desserts': { id: 'desserts', sous: 'La touche sucrée des gourmands' },
+  'Cocktails': { id: 'cocktails' },
+  'Bières': { id: 'bieres', note: 'Sélection ; la carte compte aussi softs, apéritifs et alcools.' },
+  'Vins (sélection)': { id: 'vins', note: 'Sélection. La carte complète réunit des vins de Belgique, de France et d\'Italie, dont plusieurs bio.' },
+  'Boissons chaudes': { id: 'chaud', sous: 'Cafés et thés Delahaut' },
+};
+const groupes = [
+  { titre: 'À table', cats: ['À partager', 'Entrées', 'Plats', 'Enfants', 'Desserts'] },
+  { titre: 'Au bar', cats: ['Cocktails', 'Bières', 'Vins (sélection)', 'Boissons chaudes'] },
+];
+const byName = Object.fromEntries(resto.carte.map((c) => [c.categorie, c]));
+const photos: Record<string, { src: any; alt: string }> = {
+  'À partager': { src: tartare, alt: 'Tartare de bœuf dressé' },
+  'Enfants': { src: burger, alt: 'Un burger servi avec sa garniture' },
+  'Cocktails': { src: cocktail, alt: 'Cocktail orangé servi en terrasse' },
+};
+const label = (c: string) => c.replace(' (sélection)', '');
+---
+<Base
+  title="La carte · Les Terrasses de Crupet"
+  description="La carte des Terrasses de Crupet : plats à partager, entrées, carbonnade à la bière, vol-au-vent de Mamy, desserts, cocktails, bières et vins. Menus de fêtes à emporter."
+  current="carte"
+>
+  <section class="carte-hero">
+    <div class="wrap carte-hero__in">
+      <div>
+        <p class="eyebrow enter-deco">La carte</p>
+        <h1 class="carte-hero__t hero-break enter-lead">À partager, <em>puis à savourer.</em></h1>
+        <p class="lead enter-s1">Plats de brasserie, assiettes au milieu de la table, une carte pour les enfants et de quoi trinquer.</p>
+        <p class="note enter-s2">Carte du 15 octobre. Les prix sont donnés à titre indicatif et peuvent avoir changé ; la carte du jour fait foi.</p>
+      </div>
+      <figure class="photo carte-hero__photo"><Image src={menuPhoto} alt="La carte des Terrasses de Crupet posée sur une table" widths={[360, 720]} sizes="(max-width: 860px) 40vw, 300px" loading="eager" fetchpriority="high" /></figure>
+    </div>
+  </section>
+
+  <nav class="cats" aria-label="Rubriques de la carte">
+    <ul class="wrap cats__in">
+      {groupes.flatMap((g) => g.cats).map((c) => (
+        <li><a href={`#${meta[c].id}`} data-cat={meta[c].id}>{label(c)}</a></li>
+      ))}
+      <li><a href="#fetes" data-cat="fetes">Fêtes à emporter</a></li>
+    </ul>
+  </nav>
+
+  <div class="wrap menu">
+    {groupes.map((g) => (
+      <section class="groupe" aria-label={g.titre}>
+        <p class="groupe__t eyebrow dots">{g.titre}</p>
+        {g.cats.map((c) => {
+          const cat = byName[c];
+          const m = meta[c];
+          const ph = photos[c];
+          return (
+            <section class="cat" id={m.id} aria-labelledby={`h-${m.id}`}>
+              <header class="cat__head">
+                <h2 id={`h-${m.id}`} class="cat__t">{label(c)}</h2>
+                {m.sous && <p class="cat__s">{m.sous}</p>}
+                {ph && <figure class="photo cat__photo"><Image src={ph.src} alt={ph.alt} widths={[320, 640]} sizes="(max-width: 860px) 36vw, 260px" /></figure>}
+              </header>
+              <div class="cat__body">
+                <ul class="items">
+                  {cat.plats.map((p) => (
+                    <li class="item">
+                      <span class="item__n">{p.nom}</span>
+                      <span class="item__dots" aria-hidden="true"></span>
+                      <span class="item__p">{p.prix}</span>
+                      {p.description && <span class="item__d">{p.description}</span>}
+                    </li>
+                  ))}
+                </ul>
+                {m.note && <p class="note cat__note">{m.note}</p>}
+              </div>
+            </section>
+          );
+        })}
+      </section>
+    ))}
+  </div>
+
+  <section class="fetes on-dark" id="fetes" aria-labelledby="h-fetes">
+    <div class="wrap fetes__in">
+      <header>
+        <p class="eyebrow">Fêtes de fin d'année</p>
+        <h2 id="h-fetes" class="h-section">Menus de fêtes <em>à emporter.</em></h2>
+        <p class="lead">Ravioles de homard, foie gras au torchon, pavé de saumon laqué, biche rôtie, entremets façon Forêt-Noire : un choix à chaque service.</p>
+      </header>
+      <ul class="fetes__list">
+        {resto.menus.map((m) => (
+          <li>
+            <h3>{m.nom.replace('Menu de fêtes à emporter, ', '').replace(/^./, (s) => s.toUpperCase())}</h3>
+            <p class="fetes__prix">{m.prix}</p>
+            <p>{m.description}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="note">Retrait au restaurant le 24 ou le 31 décembre, de 10h à 15h. Commande avant le 20 décembre pour le 24, avant le 27 décembre pour le 31, au <a href="tel:+3283655111">083 655 111</a>.</p>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap cta-band__in">
+      <p class="cta-band__t">Une table ce midi, ce soir&nbsp;?</p>
+      <div class="cta-band__btns">
+        <a class="btn btn--copper" href={zenchef} rel="noopener" target="_blank">Réserver en ligne<span class="sr-only"> (Zenchef, nouvel onglet)</span></a>
+        <a class="btn" href="tel:+3283655111">083 655 111</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .carte-hero { padding-block: clamp(32px, 6vw, 80px) clamp(32px, 4vw, 56px); }
+  .carte-hero__in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: start; }
+  .carte-hero__in > div { padding-top: clamp(0px, 6vw, 88px); }
+  .carte-hero__t { font-size: clamp(2.8rem, 5vw + 0.6rem, 5.8rem); font-weight: 320; line-height: 0.98; margin-bottom: 24px; }
+  .carte-hero__t em { color: var(--copper); }
+  .carte-hero .note { max-width: 52ch; margin-top: 8px; }
+  .carte-hero__photo { margin: 0; width: 300px; aspect-ratio: 2 / 3; border-radius: 999px 999px 0 0; }
+
+  /* Navigation des rubriques : collante, défilement horizontal sur mobile.
+     Pas d'animation de défilement : on saute directement à la rubrique. */
+  .cats { position: sticky; top: var(--header-h); z-index: 10; background: var(--paper); border-block: 1px solid var(--line); }
+  .cats__in { list-style: none; margin: 0 auto; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-block: 10px; }
+  .cats__in::-webkit-scrollbar { display: none; }
+  .cats a {
+    display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; white-space: nowrap;
+    font-family: var(--sans); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
+    color: var(--ink-soft); border: 1px solid transparent;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+  .cats a[aria-current="true"] { background: var(--teal-900); color: var(--cream); }
+  @media (hover: hover) and (pointer: fine) { .cats a:hover { border-color: var(--line); color: var(--ink); } .cats a[aria-current="true"]:hover { color: var(--cream); } }
+
+  .menu { padding-block: clamp(40px, 6vw, 88px); }
+  .groupe + .groupe { margin-top: clamp(56px, 8vw, 112px); }
+  .groupe__t { text-align: center; }
+  .cat { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 96px); padding-block: clamp(32px, 4vw, 56px); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 64px); }
+  .cat__t { font-size: clamp(2rem, 2.4vw + 1rem, 3.2rem); font-weight: 330; }
+  .cat__s { font-style: italic; color: var(--copper); margin: 6px 0 0; font-size: 1.1rem; }
+  .cat__photo { margin: 24px 0 0; width: min(260px, 100%); aspect-ratio: 4 / 5; }
+  .items { list-style: none; margin: 0; padding: 0; }
+  .item { display: grid; grid-template-columns: auto minmax(16px, 1fr) auto; align-items: baseline; column-gap: 10px; padding-block: 14px; border-bottom: 1px dashed color-mix(in srgb, var(--line) 80%, transparent); }
+  .item:first-child { padding-top: 0; }
+  .item__n { font-size: 1.12rem; line-height: 1.35; }
+  .item__dots { border-bottom: 1px dotted var(--ink-soft); opacity: 0.45; transform: translateY(-0.3em); }
+  .item__p { font-family: var(--sans); font-size: 0.98rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .item__d { grid-column: 1 / -1; font-style: italic; color: var(--ink-soft); font-size: 0.95rem; margin-top: 2px; }
+  .cat__note { margin-top: 16px; }
+
+  .fetes { padding-block: clamp(72px, 9vw, 128px); scroll-margin-top: calc(var(--header-h) + 56px); }
+  .fetes__in > header { max-width: 760px; }
+  .fetes__in .lead { margin-top: 24px; max-width: 52ch; }
+  .fetes__list { list-style: none; margin: 48px 0 32px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .fetes__list li { border: 1px solid color-mix(in srgb, var(--cream) 22%, transparent); border-radius: 24px; padding: 28px; }
+  .fetes__list h3 { font-size: 1.6rem; font-weight: 350; }
+  .fetes__prix { font-family: var(--sans); color: var(--copper-light); font-variant-numeric: tabular-nums; margin: 10px 0 12px; font-size: 0.98rem; }
+  .fetes__list p:last-child { margin: 0; color: var(--cream-soft); font-size: 0.98rem; }
+
+  .cta-band { padding-block: 64px; }
+  .cta-band__in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; }
+  .cta-band__t { font-size: clamp(1.8rem, 2vw + 1rem, 2.6rem); font-weight: 330; margin: 0; }
+  .cta-band__btns { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 860px) {
+    .carte-hero__in { grid-template-columns: 1fr 34%; gap: 20px; }
+    .carte-hero__photo { width: 100%; }
+    .cat { grid-template-columns: 1fr; }
+    .cat__head { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: end; }
+    .cat__photo { grid-column: 2; grid-row: 1 / span 2; width: 96px; margin: 0; border-radius: 50%; aspect-ratio: 1; }
+    .fetes__list { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .carte-hero__in { grid-template-columns: 1fr; }
+    .carte-hero__photo { display: none; }
+  }
+</style>
+
+<script>
+  // Rubrique courante : couleur seulement (transition 150 ms), aucune animation de position.
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.cats a'));
+  const sections = links.map((a) => document.getElementById(a.dataset.cat!)).filter(Boolean) as HTMLElement[];
+  const strip = document.querySelector<HTMLElement>('.cats__in');
+  let current = '';
+  const set = (id: string) => {
+    if (id === current) return;
+    current = id;
+    for (const a of links) {
+      const on = a.dataset.cat === id;
+      if (on) {
+        a.setAttribute('aria-current', 'true');
+        // Garde la pastille visible dans la barre horizontale, sans faire défiler la page.
+        if (strip) {
+          const l = a.offsetLeft - strip.offsetLeft, r = l + a.offsetWidth;
+          if (l < strip.scrollLeft || r > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = l - 16;
+        }
+      } else a.removeAttribute('aria-current');
+    }
+  };
+  // Rubrique courante = la dernière dont le haut a franchi 35 % de la fenêtre ; aucune avant la première.
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const line = window.innerHeight * 0.35;
+    let id = '';
+    for (const sec of sections) if (sec.getBoundingClientRect().top <= line) id = sec.id;
+    if (id !== current) {
+      if (!id) { current = ''; links.forEach((a) => a.removeAttribute('aria-current')); }
+      else set(id);
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+</script>

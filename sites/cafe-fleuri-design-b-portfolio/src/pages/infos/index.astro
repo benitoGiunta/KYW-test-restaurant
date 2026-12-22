@@ -1,0 +1,93 @@
+---
+import Base from '../../layouts/Base.astro';
+const osm = 'https://www.openstreetmap.org/?mlat=50.46254&mlon=4.86458#map=18/50.46254/4.86458';
+---
+<Base page="infos" titre="Infos pratiques — Café Fleuri, Namur"
+  description="Adresse, téléphone et horaires du Café Fleuri, rue des Fossés Fleuris 38 à Namur. Réservation par téléphone au +32 81 65 89 15.">
+
+  <section class="section" aria-labelledby="titre-infos">
+    <div class="enveloppe">
+      <div class="entete-section entete-section--duo">
+        <div>
+          <p class="etiquette">Infos pratiques</p>
+          <h1 id="titre-infos" class="titre-l" style="margin-top:1rem">Passer, <em>ou appeler d'abord</em>.</h1>
+        </div>
+        <p class="chapo">Pas de réservation en ligne : une table se demande par téléphone. Comme les horaires publiés divergent, un appel avant de venir est recommandé.</p>
+      </div>
+
+      <div class="fiche">
+        <div class="fiche__bloc">
+          <p class="etiquette">Réserver, se renseigner</p>
+          <a class="telephone" href="tel:+3281658915">+32 81 65 89 15</a>
+          <p class="mention">Numéro relevé par Restaurant Guru et Wanderlog. Aucune adresse e-mail confirmée.</p>
+          <div class="actions"><a class="bouton" href="tel:+3281658915">Appeler le café</a></div>
+        </div>
+
+        <div class="fiche__bloc">
+          <p class="etiquette">Adresse</p>
+          <address class="adresse" id="adresse">Rue des Fossés Fleuris 38<br />5000 Namur</address>
+          <p class="mention">Au centre historique de Namur. Petit lieu cocooning, avec terrasse (info-lux, Wanderlog).</p>
+          <div class="actions">
+            <a class="bouton bouton--clair" href={osm} rel="noopener">Voir sur la carte</a>
+            <button class="bouton bouton--clair copier" type="button" data-copier="Rue des Fossés Fleuris 38, 5000 Namur" hidden>
+              <span class="copier__lib" aria-hidden="true"><span>Copier l'adresse</span><span>Adresse copiée</span></span>
+              <span class="visuellement-cache">Copier l'adresse</span>
+            </button>
+            <span class="visuellement-cache" role="status" aria-live="polite" id="copie-statut"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--bord" aria-labelledby="titre-horaires">
+    <div class="enveloppe duo">
+      <div>
+        <p class="etiquette">Horaires</p>
+        <h2 id="titre-horaires" class="titre-l" style="margin-top:1rem"><em>À confirmer.</em></h2>
+        <p class="chapo" style="margin-top:1.25rem">Les sources publiques ne s'accordent pas. Voici ce qu'elles indiquent, pour mémoire : appelez avant de vous déplacer.</p>
+      </div>
+      <table class="tableau">
+        <caption class="etiquette">Horaires publiés selon les sources</caption>
+        <thead>
+          <tr><th scope="col">Horaires</th><th scope="col">Source</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>9h – 14h30</td><td>Restaurant Guru (7 jours sur 7)</td></tr>
+          <tr><td>9h – 16h</td><td>Petit Futé</td></tr>
+          <tr><td>10h30 – 14h30</td><td>Le Vif Weekend (ancien)</td></tr>
+          <tr><td>11h30 – 21h30</td><td>GAU Namur (ancien)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section section--bord" aria-labelledby="titre-statut">
+    <div class="enveloppe">
+      <div class="encart" style="max-width:52rem;display:grid;gap:.75rem">
+        <h2 id="titre-statut" class="titre-s">Activité à confirmer</h2>
+        <p>Certaines fiches en ligne (Wanderlog, Restaurant Guru) indiquent l'établissement comme fermé, et la DH signalait début 2025 la reprise du local par le Bistro Camélia ; info-lux le présente encore en activité. Avant toute visite, un appel au <a href="tel:+3281658915">+32 81 65 89 15</a> lève le doute.</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const btn = document.querySelector<HTMLButtonElement>('[data-copier]');
+    const statut = document.getElementById('copie-statut');
+    if (btn && navigator.clipboard) {
+      btn.hidden = false;
+      let minuterie: number | undefined;
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copier || '');
+          btn.dataset.etat = 'copie';
+          if (statut) statut.textContent = 'Adresse copiée dans le presse-papiers.';
+          clearTimeout(minuterie);
+          minuterie = window.setTimeout(() => { delete btn.dataset.etat; if (statut) statut.textContent = ''; }, 2000);
+        } catch {
+          if (statut) statut.textContent = 'Copie impossible : sélectionnez l\u2019adresse ci-dessus.';
+        }
+      });
+    }
+  </script>
+</Base>

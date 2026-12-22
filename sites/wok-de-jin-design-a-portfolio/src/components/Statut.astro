@@ -1,0 +1,51 @@
+---
+// État d'ouverture calculé à partir des horaires attestés (heure de Bruxelles).
+// Sans JS : affiche les horaires génériques.
+import { semaine } from '../data/resto.js';
+const data = JSON.stringify(semaine.map((x) => ({ d: x.d, j: x.j, s: x.s })));
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+---
+<p class:list={['statut', cls]} data-statut data-h={data}>
+  <span class="statut__pt" aria-hidden="true"></span>
+  <span class="statut__txt">12:00–14:00 et 18:00–22:30 · fermé le mardi</span>
+</p>
+
+<script>
+  type J = { d: number; j: string; s: [string, string][] | null };
+  const min = (h: string) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+  function maj() {
+    document.querySelectorAll<HTMLElement>('[data-statut]').forEach((el) => {
+      const sem: J[] = JSON.parse(el.dataset.h || '[]');
+      let now: Date;
+      try {
+        const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+        const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.find((x) => x.type === 'weekday')!.value);
+        const h = Number(p.find((x) => x.type === 'hour')!.value) % 24;
+        const m = Number(p.find((x) => x.type === 'minute')!.value);
+        now = new Date(2000, 0, 2 + wd, h, m); // 2 janv. 2000 = dimanche
+      } catch { now = new Date(); }
+      const d = now.getDay(); const t = now.getHours() * 60 + now.getMinutes();
+      const auj = sem.find((x) => x.d === d);
+      const txt = el.querySelector('.statut__txt')!;
+      const ouvert = auj?.s?.find(([a, b]) => t >= min(a) && t < min(b));
+      if (ouvert) { el.dataset.etat = 'ouvert'; txt.textContent = `Ouvert maintenant · jusqu’à ${ouvert[1]}`; return; }
+      el.dataset.etat = 'ferme';
+      const plus = auj?.s?.find(([a]) => min(a) > t);
+      if (plus) { txt.textContent = `Fermé · ouvre aujourd’hui à ${plus[0]}`; return; }
+      for (let i = 1; i <= 7; i++) {
+        const n = sem.find((x) => x.d === (d + i) % 7);
+        if (n?.s) { txt.textContent = `Fermé · ouvre ${i === 1 ? 'demain' : n.j.toLowerCase()} à ${n.s[0][0]}`; return; }
+      }
+    });
+  }
+  maj();
+  setInterval(maj, 60000);
+</script>
+
+<style>
+  .statut { display: inline-flex; align-items: center; gap: .55rem; margin: 0; font-weight: 600; }
+  .statut__pt { width: .6rem; height: .6rem; border-radius: 50%; background: currentColor; opacity: .5; flex: none; }
+  .statut[data-etat='ouvert'] .statut__pt { background: #2fbf63; opacity: 1; box-shadow: 0 0 0 3px rgba(47, 191, 99, .25); }
+  .statut[data-etat='ferme'] .statut__pt { background: var(--red); opacity: 1; }
+</style>

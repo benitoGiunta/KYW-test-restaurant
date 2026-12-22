@@ -1,0 +1,163 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { lodge, prix } from '../data/site';
+import data from '../data/lodge.json';
+import terrasse from '../assets/03-terrasse-meuse.jpg';
+import salle from '../assets/10-salle-voutee.jpg';
+import plat from '../assets/12-plat-feuillete-sauce.jpg';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const trouve = (cat: string, nom: string) => {
+  const c = data.carte.find((x) => x.categorie.startsWith(cat));
+  return c?.plats.find((p) => p.nom === nom);
+};
+const choix = [
+  { ...trouve('Les tartares', 'L\'Italien'), label: 'Tartare de bœuf' },
+  { ...trouve('Les viandes', 'Les boulettes maison'), label: 'Brasserie' },
+  { ...trouve('Les viandes', 'Le vol-au-vent maison'), label: 'Brasserie' },
+  { ...trouve('Les entrées', 'Croquettes de crevettes grises'), label: 'Entrée' },
+  { ...trouve('Les pâtes artisanales', 'Les spaghettis carbonara'), label: 'Pâtes Mil’pat' },
+  { ...trouve('Desserts', 'La coupe de fraises de Wépion'), label: 'Dessert de saison' },
+];
+---
+<Base
+  page="accueil"
+  title="Le Lodge Wépion — brasserie au bord de la Meuse, l’équipe accueillie à Erpent"
+  description="Brasserie, restaurant et tea-room au bord de la Meuse à Wépion. Fermé depuis l’incendie du 21 mai 2026 : l’équipe du Lodge vous accueille au Wine & More, à Erpent. Réservation 0496 92 55 13 ou en ligne."
+>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__text" data-hero-text>
+        <span class="tag">Temporairement à Erpent</span>
+        <h1>Le Lodge, la brasserie au bord de la Meuse.</h1>
+        <p class="lead">Tartares, boulettes, vol-au-vent et pâtes artisanales en salle ou en terrasse face aux rochers ; crêpes, gaufres et glaces l’après-midi. Depuis l’incendie de mai, l’équipe vous reçoit au Wine & More, à Erpent.</p>
+        <div class="actions">
+          <a class="btn" href={lodge.reservation} rel="noopener">Réserver en ligne <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn--secondary" href={`${base}carte/`}>Voir la carte</a>
+        </div>
+      </div>
+      <figure class="hero__media" style="margin:0">
+        <div class="arch" data-arch>
+          <Picture
+            src={terrasse}
+            formats={['avif', 'webp']}
+            widths={[480, 760, 1100]}
+            sizes="(min-width: 900px) 50vw, 100vw"
+            alt="La terrasse du Lodge sous son store, au bord de la Meuse, face aux rochers de Wépion"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+        <figcaption class="hero__caption">La terrasse de Wépion, au fil de la Meuse.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="status" aria-labelledby="ou-nous-trouver">
+    <div class="wrap status__grid">
+      <div>
+        <p class="label">Où nous trouver aujourd’hui</p>
+        <h2 id="ou-nous-trouver">L’équipe du Lodge est au Wine & More, à Erpent.</h2>
+        <p style="margin-top:20px">Le restaurant de Wépion est fermé depuis l’incendie qui a touché ses cuisines le 21 mai 2026. La réouverture est envisagée fin 2026, voire début 2027 <span class="tag">à confirmer</span>.</p>
+      </div>
+      <div>
+        <dl class="status__facts">
+          <div><dt>Adresse</dt><dd>{lodge.provisoire.rue}, {lodge.provisoire.commune}</dd></div>
+          <div><dt>Ouverture</dt><dd>{lodge.provisoire.jours} — horaires <span class="tag">à confirmer</span></dd></div>
+          <div><dt>Réservation</dt><dd><a href={lodge.provisoire.telHref}>{lodge.provisoire.telAffiche}</a> ou en ligne</dd></div>
+        </dl>
+        <div class="actions" style="margin-top:24px">
+          <a class="btn btn--light" href={lodge.provisoire.telHref}>Appeler le {lodge.provisoire.telAffiche}</a>
+          <a class="btn btn--ghost-light" href={lodge.reservation} rel="noopener">Réserver en ligne</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="frame">
+        <Picture src={salle} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(min-width: 900px) 45vw, 100vw" alt="La salle du Lodge à Wépion : tables rondes, chaises en tissu gris et grande fenêtre en demi-lune" loading="lazy" decoding="async" />
+      </div>
+      <div class="prose">
+        <p class="label">La maison</p>
+        <h2>Une brasserie familiale, les pieds dans l’eau.</h2>
+        <p>À Wépion, le Lodge occupe une maison blanche aux menuiseries noires posée sur la rive de la Meuse. La salle ouvre sur le fleuve par une grande fenêtre cintrée ; la terrasse, sous son store, regarde les rochers.</p>
+        <p>On y vient pour la cuisine de brasserie, faite maison jusqu’aux desserts et aux sauces, et l’après-midi pour le tea-room.</p>
+        <ul class="facts">
+          <li>Desserts, sauces et sirop de sureau de Wépion faits maison</li>
+          <li>Fromage de Chimay Poteaupré, porc qualité Ardenne, truite d’Annevoie</li>
+          <li>Une table = une addition</li>
+        </ul>
+        <p style="margin-top:28px"><a href={`${base}esprit/`}>L’histoire du Lodge →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--raised">
+    <div class="wrap">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="label">À la carte</p>
+          <h2>Les classiques de la maison.</h2>
+        </div>
+        <a class="btn btn--secondary" href={`${base}carte/`}>Toute la carte</a>
+      </div>
+      <div class="split">
+        <ul class="menu-list">
+          {choix.map((p) => (
+            <li class="menu-row">
+              <span class="menu-row__name">{p.nom}</span>
+              <span class="menu-row__price">{prix(p.prix!)}</span>
+              {p.description && <span class="menu-row__desc">{p.description}</span>}
+            </li>
+          ))}
+        </ul>
+        <div class="frame">
+          <Picture src={plat} formats={['avif', 'webp']} widths={[400, 700]} sizes="(min-width: 900px) 40vw, 100vw" alt="Un plat du Lodge servi en assiette creuse noire : feuilleté et sauce crémeuse" loading="lazy" decoding="async" style="aspect-ratio:4/5;object-fit:cover" />
+        </div>
+      </div>
+      <p class="muted" style="margin-top:24px;font-size:var(--fs-body-sm)">Prix de la dernière carte de Wépion. La carte servie au Wine & More est <span class="tag">à confirmer</span>.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="label">Ils en parlent</p>
+      <h2 style="margin-bottom:40px">Ce qu’en disent les clients.</h2>
+      <div class="quotes">
+        {data.extraits_avis.map((a) => (
+          <figure>
+            <blockquote><p style="margin:0">« {a.texte} »</p></blockquote>
+            <figcaption>{a.source.replace('Trouve Ton Resto, ', '')} — avis publié sur Trouve Ton Resto</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--raised">
+    <div class="wrap">
+      <p class="label">Infos pratiques</p>
+      <h2 style="margin-bottom:40px">Aujourd’hui à Erpent, demain de retour à Wépion.</h2>
+      <div class="places">
+        <div class="place">
+          <p class="label" style="margin:0">Maintenant</p>
+          <h3>Wine & More, Erpent</h3>
+          <address>{lodge.provisoire.rue}, {lodge.provisoire.commune}</address>
+          <p class="muted" style="margin:0">{lodge.provisoire.jours}, horaires à confirmer. Réservation au <a href={lodge.provisoire.telHref}>{lodge.provisoire.telAffiche}</a>.</p>
+          <p style="margin:0"><a href={lodge.provisoire.carte} rel="noopener">Itinéraire →</a></p>
+        </div>
+        <div class="place">
+          <p class="label" style="margin:0">À la réouverture</p>
+          <h3>Le Lodge, Wépion</h3>
+          <address>{lodge.wepion.rue}, {lodge.wepion.cp} {lodge.wepion.commune}</address>
+          <p class="muted" style="margin:0">Fermé depuis le 21 mai 2026. Réouverture envisagée fin 2026 ou début 2027, à confirmer.</p>
+          <p style="margin:0"><a href={`${base}infos/`}>Toutes les infos →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

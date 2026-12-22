@@ -1,0 +1,211 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import pizzaStock from '../assets/08-stock-pizza-basilic.jpg';
+import { data, prix, slug, tel, emporter } from '../lib';
+
+const titres: Record<string, string> = {
+  'Vins (bouteilles 75 cl)': 'Vins en bouteille',
+  'Vins au verre et pichets': 'Au verre et en pichet',
+};
+const notes: Record<string, string> = {
+  Pizzas: 'Fior di latte sans lactose sur demande, sur toutes les pizzas qui en contiennent.',
+  Pasta: 'Pâtes fraîches et artisanales bio Eggusto : supplément de 2,50 €.',
+  'Vins (bouteilles 75 cl)': 'Bouteilles de 75 cl, carte italienne.',
+};
+const cats = data.carte.map((c, i) => ({
+  ...c,
+  no: String(i + 1).padStart(2, '0'),
+  id: slug(c.categorie),
+  titre: titres[c.categorie] ?? c.categorie,
+  plats: c.plats.map((p: any) => {
+    const d = p.description && p.description.trim();
+    const desc = !d || d.toLowerCase() === p.nom.toLowerCase() || p.nom.toLowerCase().includes(d.toLowerCase()) ? null : d;
+    return { ...p, desc };
+  }),
+}));
+const total = cats.reduce((n, c) => n + c.plats.length, 0);
+---
+<Base title="La carte · Pizzeria Doria, Malonne" description="La carte complète de la Pizzeria Doria à Malonne : pizzas, pâtes, viandes, antipasti, desserts, vins italiens, avec les prix." page="carte">
+  <section class="c-head wrap" aria-labelledby="titre">
+    <p class="plate"><b>{cats.length}</b> rubriques · <b>{total}</b> lignes</p>
+    <h1 id="titre">La carte<em>.</em></h1>
+    <div class="c-head__side">
+      <p>Tous les prix sont ceux du menu en vigueur. Sur place ou à emporter : commande en ligne ou par téléphone.</p>
+      <div class="c-head__cta">
+        <a class="btn btn--rust" href={emporter} rel="noopener">Commander à emporter</a>
+        <a class="btn btn--ghost" href={tel.href}><span class="mono">{tel.affiche}</span></a>
+      </div>
+    </div>
+  </section>
+
+  <aside class="sugg wrap" aria-labelledby="sugg-t">
+    <div class="sugg__box vault">
+      <p class="plate"><b>★</b> Suggestions de novembre 2026 <span class="confirm">décembre à confirmer</span></p>
+      <h2 id="sugg-t" class="sr-only">Suggestions du moment</h2>
+      <ul>
+        <li><span>Pizza aux cèpes <small>cèpes, fior di latte, saucisse au fenouil, speck, parmesan</small></span><span class="mono">18 €</span></li>
+        <li><span>Risotto aux cèpes <small>à la commande, 30 minutes</small></span><span class="mono">20 €</span></li>
+        <li><span>Panna cotta <small>fruits des bois, chocolat blanc, citron</small></span><span class="mono">8 €</span></li>
+      </ul>
+    </div>
+  </aside>
+
+  <div class="tools" id="outils">
+    <div class="wrap tools__row">
+      <nav class="chips" aria-label="Rubriques de la carte">
+        {cats.map((c) => <a href={`#${c.id}`} data-chip={c.id}><span class="mono">{c.no}</span> {c.titre}</a>)}
+      </nav>
+      <div class="search">
+        <label for="q" class="sr-only">Chercher un plat ou un ingrédient</label>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Zm5.3-2.2L21 21"/></svg>
+        <input id="q" type="search" placeholder="Burrata, guanciale, bio…" autocomplete="off" enterkeyhint="search" />
+      </div>
+    </div>
+    <p class="wrap tools__count" aria-live="polite" id="compte"></p>
+  </div>
+
+  <div class="menu wrap">
+    {cats.map((c) => (
+      <section class="cat" id={c.id} aria-labelledby={`${c.id}-t`} data-cat>
+        <header class="cat__head">
+          <span class="cat__plate mono">N° {c.no}</span>
+          <h2 id={`${c.id}-t`}>{c.titre}</h2>
+          {notes[c.categorie] && <p class="note">{notes[c.categorie]}</p>}
+          {c.categorie === 'Pizzas' && (
+            <figure class="cat__fig reveal">
+              <Image src={pizzaStock} alt="Un cuisinier dépose du basilic sur une pizza." widths={[360, 560]} sizes="(max-width: 900px) 50vw, 22vw" format="webp" />
+              <figcaption>Photo d’illustration (banque d’images), pas une pizza de Doria.</figcaption>
+            </figure>
+          )}
+        </header>
+        <ul class="items">
+          {c.plats.map((p) => (
+            <li data-item data-text={`${p.nom} ${p.desc ?? ''}`.toLowerCase()}>
+              <div class="items__main">
+                <h3>{p.nom}</h3>
+                {p.desc && <p>{p.desc.replace(/ - /g, ' · ')}</p>}
+              </div>
+              <span class="items__price mono">{prix(p.prix)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p class="empty" id="vide" hidden>Aucun plat ne correspond. Essayez un autre ingrédient, ou appelez-nous : <a href={tel.href}>{tel.affiche}</a>.</p>
+  </div>
+</Base>
+
+<script>
+  // Filtre sans animation : action répétée, au clavier.
+  const q = document.getElementById('q') as HTMLInputElement;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-item]')];
+  const cats = [...document.querySelectorAll<HTMLElement>('[data-cat]')];
+  const compte = document.getElementById('compte')!;
+  const vide = document.getElementById('vide')!;
+  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  items.forEach((i) => (i.dataset.text = norm(i.dataset.text || '')));
+  q.addEventListener('input', () => {
+    const v = norm(q.value.trim());
+    let n = 0;
+    for (const i of items) { const ok = !v || i.dataset.text!.includes(v); i.hidden = !ok; if (ok) n++; }
+    for (const c of cats) c.hidden = !!v && !c.querySelector('[data-item]:not([hidden])');
+    compte.textContent = v ? `${n} résultat${n > 1 ? 's' : ''} pour « ${q.value.trim()} »` : '';
+    vide.hidden = n > 0;
+  });
+
+  // Rubrique active dans la barre de puces.
+  const chips = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-chip]')].map((a) => [a.dataset.chip!, a]));
+  let actif: HTMLAnchorElement | undefined;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const a = chips.get(e.target.id);
+      if (!a || a === actif) continue;
+      actif?.removeAttribute('aria-current');
+      a.setAttribute('aria-current', 'true');
+      actif = a;
+      const nav = a.parentElement!;
+      const left = a.offsetLeft - nav.clientWidth / 2 + a.clientWidth / 2;
+      nav.scrollTo({ left, behavior: 'instant' as ScrollBehavior });
+    }
+  }, { rootMargin: '-20% 0px -55% 0px' });
+  cats.forEach((c) => io.observe(c));
+  chips.forEach((a) => a.addEventListener('click', () => {
+    actif?.removeAttribute('aria-current'); a.setAttribute('aria-current', 'true'); actif = a;
+  }));
+  // Au-dessus de la première rubrique : aucune puce active.
+  let tick = false;
+  addEventListener('scroll', () => {
+    if (tick) return; tick = true;
+    requestAnimationFrame(() => {
+      tick = false;
+      if (actif && cats[0].getBoundingClientRect().top > innerHeight * 0.3) {
+        actif.removeAttribute('aria-current'); actif = undefined;
+        (chips.values().next().value as HTMLElement).parentElement!.scrollLeft = 0;
+      }
+    });
+  }, { passive: true });
+</script>
+
+<style>
+  .c-head { display: grid; grid-template-columns: auto 1fr; gap: 24px 48px; align-items: end; padding-block: clamp(48px, 8vw, 112px) 40px; }
+  .c-head .plate { grid-column: 1 / -1; }
+  .c-head h1 { white-space: nowrap; font-size: clamp(3.6rem, 10vw, 9.5rem); line-height: 0.85; letter-spacing: -0.035em; }
+  .c-head h1 em { color: var(--rust); font-style: normal; }
+  .c-head__side { justify-self: end; padding-bottom: 12px; }
+  .c-head__side p { color: var(--ink-muted); max-width: 44ch; }
+  .c-head__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+
+  .sugg__box { padding: 24px clamp(20px, 3vw, 36px); }
+  .sugg__box ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 32px; }
+  .sugg__box li { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding: 10px 0; border-top: 1px solid rgba(236, 232, 222, 0.16); font-family: var(--serif); font-size: 1.3rem; font-style: italic; }
+  .sugg__box small { display: block; font-family: var(--sans); font-style: normal; font-size: 0.875rem; color: var(--on-vault-muted); margin-top: 2px; }
+  .sugg__box .mono { font-style: normal; font-size: 1rem; }
+
+  .tools { position: sticky; top: calc(var(--header-h) + env(safe-area-inset-top)); z-index: 30; background: var(--paper); border-bottom: 1px solid var(--rule); margin-top: 40px; }
+  .tools__row { display: flex; gap: 16px; align-items: center; min-height: 64px; }
+  .tools__count { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-muted); }
+  .tools__count:empty { display: none; }
+  .chips { display: flex; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; flex: 1; padding-block: 10px; mask-image: linear-gradient(90deg, #000 92%, transparent); }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips a { flex: none; white-space: nowrap; text-decoration: none; font-size: 0.9rem; padding: 8px 12px; border: 1px solid transparent; border-radius: 2px; color: var(--ink-muted); transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease; }
+  .chips a .mono { font-size: 0.72rem; color: var(--rust); margin-right: 2px; }
+  .chips a[aria-current] { color: var(--ink); border-color: var(--ink); background: #f8f6f1; }
+  @media (hover: hover) and (pointer: fine) { .chips a:hover { color: var(--ink); } }
+  .search { position: relative; flex: 0 0 280px; }
+  .search svg { position: absolute; left: 12px; top: 50%; translate: 0 -50%; color: var(--ink-muted); pointer-events: none; }
+  .search input { width: 100%; height: 44px; padding: 0 12px 0 38px; font-size: 16px; background: #f8f6f1; border: 1px solid var(--rule); border-radius: 2px; }
+  .search input:focus-visible { outline: 2px solid var(--rust); outline-offset: 0; border-color: transparent; }
+
+  .menu { padding-block: 24px 120px; }
+  .cat { display: grid; grid-template-columns: minmax(220px, 0.32fr) 1fr; gap: 48px; padding-block: 56px; border-bottom: 1px solid var(--rule); scroll-margin-top: calc(var(--header-h) + 80px); }
+  .cat[hidden] { display: none; }
+  .cat__head { position: sticky; top: calc(var(--header-h) + 96px); align-self: start; }
+  .cat__plate { display: inline-block; font-size: 0.75rem; letter-spacing: 0.12em; padding: 4px 8px; border: 1px solid var(--rule); background: #f8f6f1; color: var(--ink-muted); }
+  .cat__head h2 { font-size: clamp(2.2rem, 3.6vw, 3.2rem); margin: 16px 0 12px; }
+  .cat__head .note { max-width: 30ch; }
+  .cat__fig { margin-top: 28px; max-width: 260px; }
+  .cat__fig :global(img) { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
+
+  .items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; align-content: start; }
+  .items li { display: flex; gap: 20px; justify-content: space-between; align-items: baseline; padding: 14px 0; border-bottom: 1px dotted var(--rule); }
+  .items li[hidden] { display: none; }
+  .items h3 { font-family: var(--sans); font-weight: 600; font-size: 1.02rem; line-height: 1.35; letter-spacing: 0; }
+  .items p { color: var(--ink-muted); font-size: 0.92rem; line-height: 1.5; margin-top: 3px; }
+  .items__price { white-space: nowrap; font-size: 0.98rem; }
+  .empty { padding: 48px 0; font-size: 1.1rem; }
+
+  @media (max-width: 1100px) { .items { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) {
+    .c-head { grid-template-columns: 1fr; }
+    .c-head__side { justify-self: start; }
+    .sugg__box ul { grid-template-columns: 1fr; }
+    .tools__row { flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 10px; }
+    .search { flex: none; order: -1; padding-top: 10px; }
+    .chips { padding-block: 8px 0; }
+    .cat { grid-template-columns: 1fr; gap: 20px; padding-block: 40px; scroll-margin-top: calc(var(--header-h) + 130px); }
+    .cat__head { position: static; }
+    .cat__fig { max-width: 200px; }
+  }
+</style>

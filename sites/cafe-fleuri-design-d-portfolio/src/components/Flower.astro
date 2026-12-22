@@ -1,0 +1,33 @@
+---
+/**
+ * Fleur-œuf : motif code-natif du système (voir DESIGN.md, composants flower-*).
+ * Pétales blancs cerclés d'encre, cœur jaune d'œuf, tige verte optionnelle. Décoratif.
+ */
+interface Props { petals?: number; stem?: boolean; leaf?: 'left' | 'right' | 'none'; class?: string; style?: string; turn?: number }
+const { petals = 6, stem = false, leaf = 'right', class: cls = '', style = '', turn = 0 } = Astro.props;
+const r = petals >= 8 ? 15 : petals === 5 ? 20 : 18;
+const d = petals >= 8 ? 27 : 24;
+const pts = Array.from({ length: petals }, (_, i) => {
+  const a = (i / petals) * Math.PI * 2 + (turn * Math.PI) / 180 - Math.PI / 2;
+  return [50 + d * Math.cos(a), 50 + d * Math.sin(a)].map((n) => +n.toFixed(2));
+});
+const h = stem ? 170 : 100;
+---
+<svg class={`flower ${cls}`} style={style} viewBox={`0 0 100 ${h}`} aria-hidden="true" focusable="false">
+  {stem && (
+    <g class="flower__stem">
+      <path class="flower__stalk" d="M50 70 C 54 100, 44 128, 50 170" pathLength="1" />
+      {leaf !== 'none' && (
+        <path class="flower__leaf" d={leaf === 'right' ? 'M51 122 C 62 104, 80 104, 88 108 C 80 122, 64 128, 51 122 Z' : 'M49 116 C 38 98, 20 98, 12 102 C 20 116, 36 122, 49 116 Z'} />
+      )}
+    </g>
+  )}
+  <g class="flower__head">
+    <g class="flower__petals">
+      {pts.map(([x, y]) => <circle cx={x} cy={y} r={r} class="flower__petal-line" />)}
+      {pts.map(([x, y]) => <circle cx={x} cy={y} r={r - 1.4} class="flower__petal" />)}
+    </g>
+    <circle class="flower__yolk" cx="50" cy="50" r="15.5" />
+    <ellipse class="flower__shine" cx="45" cy="44.5" rx="4.2" ry="2.6" transform="rotate(-30 45 44.5)" />
+  </g>
+</svg>

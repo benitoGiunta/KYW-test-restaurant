@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import { resto, tel, telHref, commande, adresse, carteOSM } from '../data/site';
+
+const jours = Object.entries(resto.horaires) as [string, string][];
+const fmt = (h: string) => h.split(',').map((x) => x.trim().replace(/(\d\d):(\d\d)-(\d\d):(\d\d)/, (_, a, b, c, d) => `${+a} h${b === '00' ? '' : ' ' + b} – ${+c} h${d === '00' ? '' : ' ' + d}`)).join(' · ');
+const zones = ['5000', '5001', '5002', '5003', '5004', '5020', '5100'];
+---
+<Base title="Infos pratiques" current="infos/" description="Yayami Sushi, rue de Bruxelles 15 à Namur : horaires (7 jours sur 7, 12 h – 14 h et 18 h – 22 h), téléphone 081 34 37 89, livraison, paiement et accès.">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="eyebrow label">Infos pratiques</p>
+      <h1>Horaires, adresse, commande.</h1>
+      <p class="lead">Ouvert tous les jours, midi et soir. Commande au <a href={telHref}>{tel}</a> ou en ligne.</p>
+    </div>
+  </header>
+
+  <div class="wrap infos section">
+    <section class="card bloc" aria-labelledby="h-t">
+      <h2 id="h-t">Horaires</h2>
+      <table class="horaires">
+        <caption class="visually-hidden">Heures d’ouverture par jour</caption>
+        <tbody>
+          {jours.map(([j, h]) => (
+            <tr><th scope="row">{j.charAt(0).toUpperCase() + j.slice(1)}</th><td>{fmt(h)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card bloc" aria-labelledby="c-t">
+      <h2 id="c-t">Commander</h2>
+      <p class="big"><a href={telHref}>{tel}</a></p>
+      <p class="muted">Par téléphone, aux heures d’ouverture.</p>
+      <div class="acts">
+        <a class="btn btn--primary" href={telHref}>Appeler</a>
+        <a class="btn" href={commande} rel="noopener">Commande en ligne <span class="visually-hidden">(site yayami.be)</span></a>
+      </div>
+      <p class="muted small">Réservation de table&nbsp;: non proposée sur le site actuel (à confirmer). E-mail&nbsp;: non communiqué.</p>
+    </section>
+
+    <section class="card bloc" aria-labelledby="a-t">
+      <h2 id="a-t">Adresse</h2>
+      <address class="big">Rue de Bruxelles 15<br />5000 Namur</address>
+      <p class="muted">Centre de Namur.</p>
+      <p><a class="btn" href={carteOSM} rel="noopener">Voir sur la carte <span class="visually-hidden">(OpenStreetMap)</span></a></p>
+    </section>
+
+    <section class="card bloc" aria-labelledby="l-t">
+      <h2 id="l-t">Emporter et livraison</h2>
+      <dl>
+        <div><dt>À emporter</dt><dd>–10 % en venant chercher sur place</dd></div>
+        <div><dt>Livraison</dt><dd>Offerte à partir de 30 € de commande</dd></div>
+        <div><dt>Zone</dt><dd><ul class="zones">{zones.map((z) => <li>{z}</li>)}</ul></dd></div>
+      </dl>
+    </section>
+
+    <section class="card bloc wide" aria-labelledby="p-t">
+      <h2 id="p-t">Paiement</h2>
+      <ul class="pay">{resto.offre_pratique.paiement.map((p) => <li>{p}</li>)}</ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .infos { display: grid; gap: var(--spacing-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+  .bloc { display: grid; gap: var(--spacing-md); align-content: start; }
+  .bloc h2 { padding-bottom: var(--spacing-sm); border-bottom: 1px solid var(--color-outline); }
+  .wide { grid-column: 1 / -1; }
+  @media (min-width: 64rem) {
+    .infos { grid-template-columns: repeat(3, 1fr); }
+    .infos > :nth-child(1) { grid-row: span 2; }
+    .infos > :nth-child(4) { grid-column: 2 / 4; }
+  }
+  .big { font: 600 var(--fs-h2)/1.2 var(--font-display); font-style: normal; }
+  .big a { text-decoration: none; }
+  .big a:hover { color: var(--color-primary); }
+  .horaires { border-collapse: collapse; inline-size: 100%; }
+  .horaires th, .horaires td { padding: 0.55rem 0; border-bottom: 1px solid var(--color-outline); text-align: start; font-variant-numeric: tabular-nums; }
+  .horaires th { font-weight: 500; }
+  .horaires td { color: var(--color-tertiary); text-align: end; }
+  .acts { display: flex; flex-wrap: wrap; gap: var(--spacing-md); }
+  dl { margin: 0; display: grid; gap: var(--spacing-md); }
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--color-on-surface-muted); }
+  .zones, .pay { list-style: none; margin: 0.35rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--spacing-sm); }
+  .zones li, .pay li { border: 1px solid var(--color-outline); padding: 0.3rem 0.7rem; border-radius: var(--rounded-full); font-variant-numeric: tabular-nums; color: var(--color-on-surface); font-size: var(--fs-small); }
+</style>

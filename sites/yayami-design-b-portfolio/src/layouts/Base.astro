@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import interUrl from '../fonts/inter.woff2?url';
+import mincho500Url from '../fonts/mincho-500.woff2?url';
+import { R, tel, telHref, commande, adresse, plage } from '../data/site.js';
+
+interface Props { title: string; description: string; current?: 'accueil' | 'carte' | 'maison' | 'infos' }
+const { title, description, current = 'accueil' } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'carte', href: `${b}carte/`, label: 'La carte' },
+  { id: 'maison', href: `${b}maison/`, label: 'La maison' },
+  { id: 'infos', href: `${b}infos/`, label: 'Infos pratiques' },
+];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0b0a09" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={mincho500Url} as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={b} aria-label="Yayami Sushi, accueil">
+          <Image src={logo} alt="" width={256} loading="eager" />
+        </a>
+        <nav class="nav" aria-label="Principale">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={current === n.id ? 'page' : undefined}>{n.label}</a>
+          ))}
+        </nav>
+        <a class="btn btn--solid" href={commande} rel="noopener">Commander</a>
+      </div>
+    </header>
+
+    <main id="contenu">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div>
+          <a class="brand" href={b} aria-label="Yayami Sushi, accueil"><Image src={logo} alt="" width={240} /></a>
+          <p>{R.baseline}</p>
+          <p>{adresse}</p>
+        </div>
+        <div>
+          <h2>Horaires</h2>
+          <p>Tous les jours</p>
+          <p class="num">{plage(R.horaires.lundi)}</p>
+        </div>
+        <div>
+          <h2>Commander</h2>
+          <p><a class="link num" href={telHref}>{tel}</a></p>
+          <p><a class="link" href={commande} rel="noopener">Commande en ligne sur yayami.be</a></p>
+        </div>
+      </div>
+    </footer>
+    <KywFooter base={import.meta.env.BASE_URL} />
+
+    <script>
+      // Révélation unique au défilement (animate › Scroll reveal). Rien n'est masqué sans JS.
+      const els = document.querySelectorAll('.reveal');
+      if (els.length && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.setAttribute('data-visible', '');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -12% 0px' },
+        );
+        els.forEach((el) => io.observe(el));
+      } else {
+        els.forEach((el) => el.setAttribute('data-visible', ''));
+      }
+    </script>
+  </body>
+</html>

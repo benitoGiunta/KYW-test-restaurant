@@ -1,0 +1,128 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import KywFooter from '@kyw/footer';
+import logo from '../assets/logo.png';
+import { url, pages, tel, telHref, commande, adresse, resto } from '../data/site';
+
+interface Props { title: string; description: string; current: string }
+const { title, description, current } = Astro.props;
+const fullTitle = current === '' ? `Yayami Sushi — sushi à emporter et livraison, Namur` : `${title} — Yayami Sushi, Namur`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#0F0D0C" />
+  <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Shippori+Mincho:wght@600&display=swap" />
+  <slot name="head" />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.nom, servesCuisine: 'Japonaise',
+    telephone: '+32 81 34 37 89', url: 'https://www.yayami.be',
+    address: { '@type': 'PostalAddress', streetAddress: 'Rue de Bruxelles 15', postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+    geo: { '@type': 'GeoCoordinates', latitude: resto.geo.lat, longitude: resto.geo.lon },
+    openingHours: 'Mo-Su 12:00-14:00 18:00-22:00',
+  })} />
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="header-inner wrap">
+      <a class="site-logo" href={url()} aria-label="Yayami Sushi, accueil">
+        <Image src={logo} alt="" widths={[320, 480]} sizes="152px" loading="eager" />
+      </a>
+      <nav class="site-nav" aria-label="Principale">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          {pages.map((p) => (
+            <li><a href={url(p.href)} aria-current={p.href === current ? 'page' : undefined}>{p.label}</a></li>
+          ))}
+          <li class="menu-call"><a href={telHref}>Appeler le {tel}</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--primary header-call" href={telHref}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+        {tel}
+      </a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="site-footer" aria-label="Yayami Sushi">
+    <div class="wrap grid">
+      <div>
+        <Image class="logo-foot" src={logo} alt="Yayami Sushi" widths={[320]} sizes="144px" loading="lazy" />
+        <p>{resto.baseline}</p>
+        <p>{adresse}</p>
+      </div>
+      <div>
+        <h2>Horaires</h2>
+        <p>7 jours sur 7<br />12 h – 14 h et 18 h – 22 h</p>
+      </div>
+      <div>
+        <h2>Commander</h2>
+        <ul>
+          <li><a href={telHref}>{tel}</a></li>
+          <li><a href={commande} rel="noopener">Commande en ligne (yayami.be)</a></li>
+          <li>Livraison offerte dès 30 € · –10 % à emporter</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Pages</h2>
+        <ul>
+          {pages.map((p) => <li><a href={url(p.href)}>{p.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+
+  <script>
+    // MWG « navbar » : une seule navigation ; repliée en popover quand la rangée ne tient pas.
+    if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+      // @ts-ignore — chargé seulement sans support natif
+      import(/* @vite-ignore */ 'https://unpkg.com/@oddbird/popover-polyfill@0.5.2/dist/popover.min.js');
+    }
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const inner = header?.querySelector<HTMLElement>('.header-inner');
+    const list = document.getElementById('site-menu');
+    if (header && inner && list) {
+      let lastWidth = 0;
+      const sync = () => {
+        const w = header.clientWidth;
+        const wasWide = header.classList.contains('is-wide');
+        if (!wasWide && w <= lastWidth) return; // replié : remesure seulement si l'en-tête s'élargit
+        lastWidth = w;
+        const wasOpen = list.matches(':popover-open');
+        header.classList.add('is-measuring', 'is-wide');
+        list.removeAttribute('popover');
+        const fits = inner.scrollWidth <= inner.clientWidth;
+        if (!fits) {
+          header.classList.remove('is-wide');
+          list.setAttribute('popover', 'auto');
+          if (wasOpen) (list as any).showPopover?.();
+        }
+        requestAnimationFrame(() => header.classList.remove('is-measuring'));
+      };
+      const ro = new ResizeObserver(sync);
+      ro.observe(header);
+      ro.observe(list);
+    }
+  </script>
+</body>
+</html>

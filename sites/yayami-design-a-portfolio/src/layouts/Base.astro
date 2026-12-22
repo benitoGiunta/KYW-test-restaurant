@@ -1,0 +1,76 @@
+---
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import KywFooter from '@kyw/footer';
+import logo from '../assets/logo.png';
+import { tel, telHref, commande, adresse, osm } from '../data/yayami.js';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'maison', href: `${base}maison/`, label: 'La maison' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos & commande' },
+];
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#000000" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" />
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-head">
+    <div class="wrap site-head__in">
+      <a class="logo" href={base} aria-label="Yayami Sushi, accueil">
+        <Image src={logo} alt="" width={300} loading="eager" />
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <ul>
+          {nav.map((n) => (
+            <li><a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="btn btn--call" href={telHref}><span class="long">Appeler&nbsp;</span><span class="num">{tel}</span></a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap site-foot__grid">
+      <div>
+        <Image class="foot-logo" src={logo} alt="Yayami Sushi" width={360} />
+        <p class="muted">Japanese sushi &amp; take away. Emporter et livraison à Namur.</p>
+      </div>
+      <div>
+        <h2>Adresse</h2>
+        <p>{adresse}</p>
+        <p><a href={osm} rel="noopener">Voir sur la carte</a></p>
+        <p style="margin-top:12px"><a class="num" href={telHref}>{tel}</a></p>
+      </div>
+      <div>
+        <h2>Ouvert 7 jours sur 7</h2>
+        <p class="num">12 h – 14 h</p>
+        <p class="num">18 h – 22 h</p>
+        <p style="margin-top:12px"><a href={commande} rel="noopener">Commander en ligne</a></p>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+</body>
+</html>

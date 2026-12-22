@@ -1,0 +1,169 @@
+---
+import { Picture, Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import braises from '../assets/01-braises.jpg';
+import logo from '../assets/04-logo-rogne.png';
+import { R, url, feuDeBois, midi, formuleMidi, presse, prix, etapes, horaires, adresse, ville, tel, telHref, reservationUrl } from '../data/tariki';
+const datePresse = new Date(presse.date).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base
+  title="Tariki · cuisine levantine au feu de bois, Namur"
+  description="Tariki, « mon chemin » : grillades au charbon et mezzés à partager, Rue de l’Ouvrage 2 à Namur. Carte, horaires et réservation."
+  current="accueil"
+>
+  <!-- Héros : la seule bande nuit de la page. Image LCP : AVIF/WebP, fetchpriority="high", jamais lazy (MWG optimize-image-priority) -->
+  <section class="hero night" aria-labelledby="titre">
+    <div class="night__bg">
+      <Picture
+        src={braises}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1280, 1920]}
+        sizes="100vw"
+        alt=""
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+    <div class="wrap hero__inner">
+      <p class="eyebrow">Cuisine levantine au feu de bois · Namur</p>
+      <h1 id="titre" class="display hero__title">De notre route… <em>jusqu’à votre table.</em></h1>
+      <p class="lead hero__lead">Grillades au charbon, flammes ouvertes, mezzés à partager. Une troisième adresse à Namur, après Bayti et Bayti le Comptoir.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={reservationUrl} rel="noopener">Réserver une table</a>
+        <a class="btn btn--ghost" href={url('carte/')}>Voir la carte</a>
+      </div>
+      <p class="hero__today small muted" data-today hidden></p>
+    </div>
+  </section>
+
+  <!-- Le nom -->
+  <section class="section" aria-labelledby="nom">
+    <div class="wrap intro">
+      <div class="intro__logo reveal">
+        <Image src={logo} alt="Logo de Tariki : flamme ocre, le nom en arabe طريقي et en lettres latines, « Cuisine levantine au feu de bois »" widths={[260, 403]} sizes="(min-width: 64rem) 22rem, 70vw" loading="lazy" />
+      </div>
+      <div class="intro__texte stack reveal" style="--flow: 1.25rem">
+        <p class="eyebrow">Le nom</p>
+        <h2 id="nom" class="h1">Tariki, <span class="ar intro__ar" lang="ar">طريقي</span>, veut dire «&nbsp;mon chemin&nbsp;».</h2>
+        <p class="lead">Un chemin commencé en Syrie, passé par le Liban, la Turquie et la Grèce, avant de trouver un foyer en Belgique. Au fil de cette route, nous avons emporté des saveurs, du feu, des traditions et l’amour du partage.</p>
+        <p><a class="link-arrow" href={url('notre-chemin/')}>Lire notre chemin</a></p>
+      </div>
+    </div>
+    <div class="wrap">
+      <ol class="route reveal" aria-label="Notre route, de la Syrie à Namur">
+        {etapes.map((e) => <li><span class="route__n" aria-hidden="true"></span><span class="route__lieu">{e}</span></li>)}
+        <li><span class="route__n" aria-hidden="true"></span><span class="route__lieu">Namur, votre table</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Le feu -->
+  <section class="section paper rule-top" aria-labelledby="feu">
+    <div class="wrap feu">
+      <div class="feu__tete stack reveal" style="--flow: 1.25rem">
+        <p class="eyebrow">Le soir · au feu de bois</p>
+        <h2 id="feu" class="h1">Le charbon, la flamme, la fumée.</h2>
+        <p class="muted">Une carte volontairement courte : quelques mezzés à partager, puis les grillades. Cuisson au charbon et à flamme ouverte, épices et âme du Levant.</p>
+        <p><a class="link-arrow" href={url('carte/')}>Toute la carte</a></p>
+      </div>
+      <ul class="plats feu__liste reveal">
+        {feuDeBois.plats.map((p) => (
+          <li class="plat">
+            <span class="plat__nom">{p.nom}</span><span class="plat__fil" aria-hidden="true"></span><span class="plat__prix">{prix(p.prix)}</span>
+            <span class="plat__desc">{p.description}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Le midi -->
+  <section class="section" aria-labelledby="midi">
+    <div class="wrap midi">
+      <div class="midi__tete stack reveal" style="--flow: 1rem">
+        <p class="eyebrow">Du mercredi au samedi, 11:30–14:00</p>
+        <h2 id="midi" class="h2">Le midi, le feu en sandwich.</h2>
+        <p class="muted">Sandwichs au feu de bois&nbsp;: {midi.plats.map((p) => p.nom).join(', ').replace(/, ([^,]*)$/, ' ou $1')}.</p>
+      </div>
+      <div class="midi__prix reveal">
+        <div class="midi__bloc">
+          <p class="midi__chiffre tnum">{prix(midi.plats[0].prix)}</p>
+          <p class="small">le sandwich</p>
+        </div>
+        <div class="midi__bloc midi__bloc--formule">
+          <p class="midi__chiffre tnum">{prix(formuleMidi.prix)}</p>
+          <p class="small">la formule midi&nbsp;: sandwich, un accompagnement et une pièce de baklava</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Presse + infos -->
+  <section class="section paper rule-top" aria-labelledby="venir">
+    <div class="wrap venir">
+      <div class="presse stack reveal" style="--flow: 1rem">
+        <p class="eyebrow">Presse</p>
+        <p class="quote">Cité par Éric Boschman parmi «&nbsp;14 bonnes adresses à Namur&nbsp;», comme troisième volet d’une trilogie après Bayti et Bayti le Comptoir.</p>
+        <p class="small muted"><a href={presse.url} rel="noopener"><cite>Moustique</cite>, {datePresse}</a></p>
+      </div>
+      <div class="venir__infos stack reveal" style="--flow: 1rem">
+        <p class="eyebrow">Nous trouver</p>
+        <h2 id="venir" class="h2">{adresse}, {ville}</h2>
+        <table class="hours" data-hours>
+          <caption class="sr-only">Heures d’ouverture</caption>
+          <tbody>
+            {horaires.map((h) => (
+              <tr data-day={h.js} data-slots={h.creneaux.map((c) => c.join("-")).join(",")}>
+                <th scope="row">{h.label}</th>
+                <td class={h.creneaux.length ? '' : 'ferme'}>{h.texte}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div class="actions">
+          <a class="btn btn--secondary" href={reservationUrl} rel="noopener">Réserver une table</a>
+          <a class="btn btn--ghost btn--ghost-ink tnum" href={telHref}>{tel}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Horaires du jour (calculés au chargement, sur l'heure de l'appareil). Sans script : tableau complet seul.
+  import { annoterHoraires } from '../scripts/horaires';
+  annoterHoraires();
+</script>
+
+<style>
+  .hero { min-block-size: min(92svh, 56rem); display: grid; align-items: end; }
+  .hero :global(.night__bg img) { object-position: 62% 50%; }
+  .hero__inner { padding-block: clamp(6rem, 18vh, 12rem) clamp(3rem, 8vh, 5.5rem); }
+  .hero__title { max-width: 14ch; margin-top: 1.25rem; }
+  .hero__title em { font-style: italic; color: var(--color-secondary); font-weight: 400; }
+  .hero__lead { max-width: 34rem; margin: 1.5rem 0 2rem; color: var(--color-on-night); }
+  .hero__today { margin-top: 1.25rem; }
+
+  .intro { display: grid; gap: var(--spacing-lg); align-items: center; margin-bottom: var(--section); }
+  @media (min-width: 64rem) { .intro { grid-template-columns: 5fr 7fr; gap: var(--spacing-xl); } }
+  .intro__logo { background: var(--color-neutral); padding: clamp(2rem, 6vw, 4.5rem) clamp(1.5rem, 5vw, 3.5rem) clamp(1.5rem, 4vw, 3rem); border-radius: 999em 999em 0 0; aspect-ratio: 5 / 6; display: grid; place-items: end center; max-width: 30rem; }
+  .intro__logo :global(img) { width: min(100%, 22rem); }
+  .intro__ar { font-size: 0.9em; color: var(--color-ochre-ink); }
+  .intro__texte { max-width: var(--spacing-measure); }
+
+  .feu { display: grid; gap: var(--spacing-lg); }
+  @media (min-width: 64rem) { .feu { grid-template-columns: 5fr 7fr; gap: var(--spacing-xl); } .feu__tete { position: sticky; top: 7rem; align-self: start; } }
+
+  .midi { display: grid; gap: var(--spacing-lg); align-items: end; }
+  @media (min-width: 64rem) { .midi { grid-template-columns: 6fr 6fr; gap: var(--spacing-xl); } }
+  .midi__prix { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--color-rule); border: 1px solid var(--color-rule); }
+  .midi__bloc { background: var(--color-surface); padding: clamp(1.25rem, 3vw, 2rem); }
+  .midi__bloc--formule { background: var(--color-primary); color: var(--color-on-primary); }
+  .midi__chiffre { font-family: var(--serif); font-size: var(--fs-h1); line-height: 1; font-variation-settings: 'opsz' 120; color: var(--color-tertiary); margin-bottom: 0.6rem; }
+  .midi__bloc--formule .midi__chiffre { color: var(--color-secondary); }
+
+  .venir { display: grid; gap: var(--spacing-xl); }
+  @media (min-width: 64rem) { .venir { grid-template-columns: 6fr 5fr; align-items: start; } }
+  .presse { padding-left: clamp(1rem, 3vw, 2rem); border-left: 2px solid var(--color-secondary); max-width: 36rem; }
+</style>

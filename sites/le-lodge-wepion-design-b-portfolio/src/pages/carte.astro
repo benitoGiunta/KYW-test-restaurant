@@ -1,0 +1,151 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import lodge from '../data/lodge.json';
+import platBol from '../assets/06-plat-bol-soupe.jpg';
+import platPane from '../assets/13-plat-viande-panee.jpg';
+
+const euro = (n: number) => n.toLocaleString('fr-BE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\(.*\)/, '').replace(/^(les|nos|pour les|la|le) /, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const cats = lodge.carte.map((c) => {
+  const paren = c.categorie.match(/^(.*?)\s*\((.*)\)\s*$/);
+  let titre = paren ? paren[1] : c.categorie;
+  let precision = paren ? paren[2] : null;
+  if (titre.startsWith('Boissons')) { titre = 'Boissons'; precision = 'Extraits de la carte'; }
+  return { id: slug(titre), titre, precision, plats: c.plats };
+});
+const boissonsNote = lodge.carte.find((c) => c.categorie.startsWith('Boissons'))?.categorie.match(/carte complète : (.*)\)/)?.[1];
+---
+<Base
+  title="La carte · Le Lodge Wépion"
+  description="La carte du Lodge Wépion avec ses prix : à partager, entrées, tartares, boulettes, vol-au-vent, burgers, poissons, pâtes Mil'pat, desserts, glaces, crêpes et gaufres."
+  current="carte"
+>
+  <header class="wrap intro">
+    <p class="eyebrow enter-fade">La carte</p>
+    <h1 class="enter">Brasserie, de l’apéritif <em class="serif">au dessert</em></h1>
+    <p class="lede enter" style="--delay:80ms;--dur:500ms;--rise:8px">Prix en euros. Une table, une addition. Carte saisonnière relevée sur le site du Lodge à Wépion, avant l’incendie.</p>
+    <p class="note enter" style="--delay:140ms;--dur:500ms;--rise:6px">La carte servie au Wine &amp; More, à Erpent, est à confirmer auprès de l’équipe : 0496 92 55 13.</p>
+  </header>
+
+  <div class="wrap layout">
+    <nav class="toc" aria-label="Rubriques de la carte">
+      <ul>
+        {cats.map((c) => <li><a href={`#${c.id}`} data-toc={c.id}>{c.titre}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="cats">
+      {cats.map((c, i) => (
+        <>
+          <section class="cat" id={c.id} aria-labelledby={`${c.id}-h`}>
+            <div class="cat__head">
+              <h2 id={`${c.id}-h`}>{c.titre}</h2>
+              {c.precision && <p class="cat__prec muted">{c.precision}</p>}
+            </div>
+            <ul class="dishes">
+              {c.plats.map((p) => (
+                <li>
+                  <span class="dish__name">{p.nom}</span>
+                  {p.description && <span class="dish__desc">{p.description}</span>}
+                  <span class="dish__price num">{euro(p.prix)}<span class="visually-hidden"> euros</span></span>
+                </li>
+              ))}
+            </ul>
+            {c.titre === 'Boissons' && boissonsNote && <p class="note">Carte complète sur place : {boissonsNote}.</p>}
+          </section>
+          {i === 3 && (
+            <figure class="interlude frame reveal">
+              <Image src={platBol} alt="Un plat servi en bol, accompagné d’herbes fraîches, sur une table dressée" widths={[600, 1000, 1400]} sizes="(min-width: 60rem) 60vw, 100vw" />
+            </figure>
+          )}
+          {i === 8 && (
+            <figure class="interlude frame reveal">
+              <Image src={platPane} alt="Une viande panée servie avec salade et sauce" widths={[600, 1000, 1400]} sizes="(min-width: 60rem) 60vw, 100vw" />
+            </figure>
+          )}
+        </>
+      ))}
+      <p class="note allerg">Allergènes : renseignez-vous auprès de l’équipe.</p>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Rubrique active : calculée au défilement, changement d'état instantané (surface parcourue souvent, pas d'animation).
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+  const sections = [...document.querySelectorAll<HTMLElement>('.cat')];
+  let current = '';
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const line = window.innerHeight * 0.35;
+    let id = sections[0]?.id ?? '';
+    for (const s of sections) if (s.getBoundingClientRect().top <= line) id = s.id;
+    if (id === current) return;
+    current = id;
+    for (const a of links) {
+      if (a.dataset.toc === id) {
+        a.setAttribute('aria-current', 'true');
+        const bar = a.closest('ul');
+        if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = a.offsetLeft - 16;
+      } else a.removeAttribute('aria-current');
+    }
+  };
+  window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+</script>
+
+<style>
+  .intro { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem); display: grid; gap: 1.2rem; }
+  .intro h1 { max-width: 13ch; }
+
+  .layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); padding-bottom: clamp(4rem, 8vw, 7rem); }
+
+  .toc { position: sticky; top: calc(var(--header-h) + 1.5rem); align-self: start; }
+  .toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; border-left: 1px solid var(--line); }
+  .toc a {
+    display: block; padding: .38rem 0 .38rem 1rem; margin-left: -1px; border-left: 2px solid transparent;
+    color: var(--ink-2); text-decoration: none; font-size: .95rem; line-height: 1.3;
+  }
+  .toc a[aria-current] { color: var(--ink); border-left-color: var(--rust); font-weight: 600; }
+  @media (hover: hover) and (pointer: fine) { .toc a:hover { color: var(--ink); } }
+
+  @media (max-width: 59.99rem) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .toc {
+      top: var(--header-h); z-index: 10; margin-inline: calc(-1 * var(--gutter));
+      background: rgb(244 241 234 / 0.86); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+    }
+    .toc ul {
+      display: flex; gap: .4rem; overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x pan-y;
+      scrollbar-width: none; border: 0; padding: .6rem var(--gutter);
+      mask-image: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+    }
+    .toc ul::-webkit-scrollbar { display: none; }
+    .toc a {
+      white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; padding: .5rem .9rem; margin: 0; font-size: .9rem;
+      min-height: 2.5rem; display: inline-flex; align-items: center;
+    }
+    .toc a[aria-current] { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 500; }
+    @media (prefers-reduced-transparency: reduce) { .toc { background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+  }
+
+  .cats { display: grid; gap: clamp(3.5rem, 6vw, 5rem); padding-top: 1rem; }
+  .cat { scroll-margin-top: calc(var(--header-h) + 5rem); }
+  .cat__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--ink); }
+  .cat__prec { font-size: .9rem; }
+  .dishes { list-style: none; margin: 0; padding: 0; }
+  .dishes li {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 2rem; row-gap: .2rem;
+    padding-block: 1rem; border-bottom: 1px solid var(--line);
+  }
+  .dish__name { font-family: var(--serif); font-size: 1.22rem; line-height: 1.3; letter-spacing: -0.004em; }
+  .dish__desc { grid-column: 1; font-size: .92rem; color: var(--ink-2); max-width: 60ch; }
+  .dish__price { grid-column: 2; grid-row: 1; font-weight: 500; font-size: 1.05rem; }
+  .cat .note { margin-top: 1.2rem; }
+
+  .interlude { aspect-ratio: 16 / 10; }
+  .allerg { margin-top: -1rem; }
+</style>

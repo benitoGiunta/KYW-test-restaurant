@@ -1,0 +1,80 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { lodge, prix } from '../data/site';
+import data from '../data/lodge.json';
+import viande from '../assets/09-plat-viande-assiette-noire.jpg';
+import dessert from '../assets/07-dessert-assiette.jpg';
+import coupelle from '../assets/04-dessert-coupelle.jpg';
+
+const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const groupes = data.carte.map((g) => {
+  const m = g.categorie.match(/^([^(]+?)\s*\((.+)\)$/);
+  const titre = m ? m[1].trim() : g.categorie;
+  let note = m ? m[2] : null;
+  if (note && note.startsWith('extraits')) note = 'Extraits. Carte complète sur place : eaux, softs, cafés Delahaut, bières, apéritifs, cocktails, mocktails, gins, whiskies, vins.';
+  else if (note) note = note === "Mil'pat" ? 'De chez Mil’pat.' : note === 'Pagotini' ? 'Glaces Pagotini.' : note;
+  return { id: slug(titre), titre, note, plats: g.plats };
+});
+---
+<Base
+  page="carte"
+  title="La carte — Le Lodge Wépion"
+  description="La carte du Lodge avec ses prix : à partager, entrées, salades, viandes, tartares, burgers, poissons, pâtes artisanales Mil’pat, desserts, glaces Pagotini, crêpes et gaufres."
+>
+  <header class="page-head">
+    <div class="wrap page-head__grid">
+      <div>
+        <p class="label">Brasserie · tea-room</p>
+        <h1>La carte</h1>
+      </div>
+      <div class="prose">
+        <p class="lead">Cuisine de brasserie faite maison, produits de la région et desserts de saison.</p>
+        <p class="muted">Voici la dernière carte servie à Wépion avant l’incendie. La carte proposée au Wine & More, à Erpent, est <span class="tag">à confirmer</span> : demandez-la au {lodge.provisoire.telAffiche}.</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="carte-nav" aria-label="Rubriques de la carte">
+    <ul>
+      {groupes.map((g) => <li><a href={`#${g.id}`}>{g.titre}</a></li>)}
+    </ul>
+  </nav>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="carte-groups">
+        {groupes.map((g) => (
+          <section class="carte-group" id={g.id} aria-labelledby={`${g.id}-titre`}>
+            <h2 id={`${g.id}-titre`}>{g.titre}</h2>
+            {g.note && <p class="carte-group__note">{g.note}</p>}
+            <ul class="menu-list">
+              {g.plats.map((p) => (
+                <li class="menu-row">
+                  <span class="menu-row__name">{p.nom}</span>
+                  <span class="menu-row__price">{prix(p.prix)}</span>
+                  {p.description && <span class="menu-row__desc">{p.description}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <p class="muted" style="margin-top:56px;font-size:var(--fs-body-sm)">Une table = une addition. Prix en euros ; carte saisonnière (asperges, fraises de Wépion).</p>
+    </div>
+  </section>
+
+  <section class="section section--raised" aria-label="Quelques assiettes">
+    <div class="wrap">
+      <div class="strip">
+        <Picture src={viande} formats={['avif', 'webp']} widths={[300, 520]} sizes="(min-width: 1100px) 400px, 33vw" alt="Plat de viande sur assiette noire, verres à vin" loading="lazy" decoding="async" />
+        <Picture src={dessert} formats={['avif', 'webp']} widths={[300, 520]} sizes="(min-width: 1100px) 400px, 33vw" alt="Dessert meringué sur assiette blanche" loading="lazy" decoding="async" />
+        <Picture src={coupelle} formats={['avif', 'webp']} widths={[300, 520]} sizes="(min-width: 1100px) 400px, 33vw" alt="Dessert en coupelle sur assiette sombre" loading="lazy" decoding="async" />
+      </div>
+      <div class="actions" style="margin-top:40px">
+        <a class="btn" href={lodge.reservation} rel="noopener">Réserver en ligne <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn--secondary" href={lodge.provisoire.telHref}>Appeler le {lodge.provisoire.telAffiche}</a>
+      </div>
+    </div>
+  </section>
+</Base>

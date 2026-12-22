@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import { resto, prix, compo, prixNum, tel, telHref, commande } from '../data/site';
+import matsu from '../assets/03-menu-matsu.jpg';
+import chirashi from '../assets/02-chirashi-bowl.jpg';
+import rond from '../assets/08-plateau-rond.jpg';
+import barquette from '../assets/09-plateau-barquette.jpg';
+
+const photos: Record<string, { img: ImageMetadata; alt: string; illus?: boolean }> = {
+  'Menu Matsu': { img: matsu, alt: 'Plateau du Menu Matsu' },
+  'Chirashi bowl': { img: chirashi, alt: 'Chirashi bowl dans sa barquette' },
+  'Mixte Box': { img: rond, alt: 'Grand plateau rond de maki, california et nigiri', illus: true },
+  'Vegetarian Box': { img: barquette, alt: 'Barquette de maki et california', illus: true },
+};
+const menus = resto.menus.filter((m) => !/box/i.test(m.nom)).sort((a, b) => prixNum(a.prix) - prixNum(b.prix));
+const box = resto.menus.filter((m) => /box/i.test(m.nom)).sort((a, b) => prixNum(a.prix) - prixNum(b.prix));
+const nom = (n: string) => n.replace(/^Menu miyako$/, 'Menu Miyako');
+---
+<Base title="Menus & box" current="menus/" description="Les menus et box de Yayami Sushi à Namur : Menu Matsu, Miko, Osaka, Sapporo, Chirashi bowl, Mixte Box, Sakana Box et Vegetarian Box, avec leur composition et leur prix.">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="eyebrow label">Menus &amp; box</p>
+      <h1>Des plateaux composés, pour un ou pour la tablée.</h1>
+      <p class="lead">Six menus de 14,90&nbsp;€ à 27,90&nbsp;€, trois box de 17,90&nbsp;€ à 42,90&nbsp;€. Composition telle qu’annoncée par la maison.</p>
+    </div>
+  </header>
+
+  {[{ titre: 'Menus', liste: menus, k: '01' }, { titre: 'Box à partager', liste: box, k: '02' }].map((g) => (
+    <section class="section" aria-labelledby={'g-' + g.k}>
+      <div class="wrap">
+        <div class="g-head">
+          <span class="seal" aria-hidden="true">{g.k}</span>
+          <h2 id={'g-' + g.k}>{g.titre}</h2>
+        </div>
+        <ul class="grid">
+          {g.liste.map((m) => {
+            const ph = photos[m.nom];
+            const items = compo(m.description);
+            return (
+              <li class={'card menu-card reveal' + (ph ? ' has-photo' : '')}>
+                {ph && (
+                  <figure class="photo">
+                    <Picture src={ph.img} formats={['avif', 'webp']} widths={[400, 720]} sizes="(min-width: 60rem) 30vw, 100vw" alt={ph.alt} loading="lazy" />
+                    {ph.illus && <figcaption>Photo d’illustration</figcaption>}
+                  </figure>
+                )}
+                <div class="mc-head">
+                  <h3>{nom(m.nom)}</h3>
+                  <span class="price">{prix(m.prix)}</span>
+                </div>
+                {items.length > 0 ? (
+                  <ul class="compo">{items.map((x) => <li>{x}</li>)}</ul>
+                ) : (
+                  <p class="muted small">Composition&nbsp;: à confirmer auprès du restaurant.</p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="paper section" aria-labelledby="cmd">
+    <div class="wrap cmd">
+      <h2 id="cmd">Un plateau pour ce soir&nbsp;?</h2>
+      <p>Commande au téléphone ou en ligne. –10 % en venant chercher, livraison offerte dès 30 €.</p>
+      <div class="acts">
+        <a class="btn btn--primary" href={telHref}>Appeler le {tel}</a>
+        <a class="btn" href={commande} rel="noopener">Commander en ligne</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .g-head { display: flex; align-items: center; gap: var(--spacing-md); margin-bottom: var(--spacing-lg); }
+  .grid { list-style: none; margin: 0; padding: 0; columns: 3 18rem; column-gap: var(--spacing-md); }
+  .grid > li { break-inside: avoid; margin-bottom: var(--spacing-md); }
+  .menu-card { display: grid; gap: var(--spacing-md); }
+  .menu-card figure { margin: calc(-1 * var(--spacing-lg)) calc(-1 * var(--spacing-lg)) 0; }
+  .menu-card figure :global(img) { aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--rounded-md) var(--rounded-md) 0 0; }
+  .menu-card figcaption { padding-inline: var(--spacing-lg); font-size: var(--fs-label); }
+  .mc-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-md); border-bottom: 1px solid var(--color-outline); padding-bottom: var(--spacing-sm); }
+  .mc-head .price { font-size: var(--fs-h3); }
+  .compo { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; color: var(--color-on-surface-muted); font-size: var(--fs-small); line-height: 1.45; }
+  .compo li { padding-inline-start: 1rem; position: relative; }
+  .compo li::before { content: ''; position: absolute; left: 0; top: 0.62em; inline-size: 0.35rem; block-size: 0.35rem; background: var(--color-primary); }
+  .cmd { display: grid; gap: var(--spacing-md); justify-items: start; }
+  .acts { display: flex; flex-wrap: wrap; gap: var(--spacing-md); margin-top: var(--spacing-sm); }
+</style>

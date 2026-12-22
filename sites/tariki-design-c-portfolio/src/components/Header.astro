@@ -1,0 +1,146 @@
+---
+// Navigation : un seul arbre <nav>, popover natif quand les liens ne tiennent pas, en ligne sinon
+// (Modern Web Guidance, guide « navbar »). Page courante : aria-current="page" + trait, pas la couleur seule.
+import { url } from '../data/tariki';
+interface Props { current: 'accueil' | 'carte' | 'histoire' | 'infos' }
+const { current } = Astro.props;
+const liens = [
+  { id: 'carte', href: url('carte/'), label: 'La carte' },
+  { id: 'histoire', href: url('notre-chemin/'), label: 'Notre chemin' },
+  { id: 'infos', href: url('infos/'), label: 'Infos pratiques' },
+] as const;
+---
+<header class="site-header" data-header>
+  <div class="wrap header-inner" data-header-inner>
+    <a class="brand" href={url()} aria-label="Tariki, accueil" aria-current={current === 'accueil' ? 'page' : undefined}>
+      <span class="ar brand__ar" lang="ar" aria-hidden="true">طريقي</span>
+      <span class="brand__lat">Tariki</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Principale">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h18M3 16h18" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+        <span>Menu</span>
+      </button>
+      <ul id="site-menu" class="site-menu" popover="auto">
+        {liens.map((l) => (
+          <li><a href={l.href} aria-current={current === l.id ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+        <li class="site-menu__cta"><a class="btn btn--secondary" href={url('infos/#reserver')}>Réserver</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .header-inner {
+    display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+    min-block-size: 4.25rem;
+  }
+  .header-inner > * { flex-shrink: 0; white-space: nowrap; }
+  .brand { display: inline-flex; align-items: baseline; gap: 0.6rem; text-decoration: none; }
+  .brand__ar { font-size: 1.65rem; color: var(--color-ochre-ink); translate: 0 0.12em; }
+  .brand__lat {
+    font-family: var(--serif); font-size: 1.45rem; font-weight: 600; letter-spacing: 0.04em;
+    text-transform: uppercase; font-variation-settings: 'opsz' 72;
+  }
+
+  .menu-button {
+    anchor-name: --menu-button;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    min-block-size: 2.75rem; padding: 0.5rem 1rem;
+    border: 1px solid var(--color-primary); border-radius: var(--radius-full);
+    background: transparent; color: var(--color-primary);
+    font: 600 var(--text-label-caps) / 1 var(--sans); letter-spacing: var(--tracking-label-caps); text-transform: uppercase;
+    cursor: pointer;
+  }
+  .menu-button svg { width: 1.2rem; height: 1.2rem; }
+
+  /* Disposition repliée (par défaut, sans script) : popover ancré au bouton */
+  .site-menu {
+    position: fixed;
+    inset: auto;
+    inset-block-start: 4.75rem;
+    inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: var(--gutter);
+    inline-size: min(86dvw, 22rem);
+    max-block-size: calc(100dvh - 6rem);
+    block-size: fit-content;
+    margin: 0.6rem 0 0;
+    padding: 0.75rem;
+    overflow: auto;
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-md);
+  }
+  .site-menu li a:not(.btn) {
+    display: flex; align-items: center; min-block-size: 3rem; padding: 0.25rem 0.75rem;
+    font-family: var(--serif); font-size: 1.35rem; text-decoration: none;
+    font-variation-settings: 'opsz' 36;
+  }
+  .site-menu li + li { border-top: 1px solid var(--color-rule); }
+  .site-menu__cta { padding-top: 0.75rem; }
+  .site-menu__cta .btn { inline-size: 100%; }
+  .site-menu li a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--color-ochre-ink); text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-menu {
+      transition: opacity 200ms ease-out, translate 200ms var(--ease-enter), display 200ms, overlay 200ms;
+      transition-behavior: allow-discrete;
+    }
+    .site-menu:not(:popover-open) { opacity: 0; translate: 0 -0.5rem; }
+    @starting-style { .site-menu:popover-open { opacity: 0; translate: 0 -0.5rem; } }
+  }
+
+  /* Disposition en ligne : quand tout tient (mesuré par le script) */
+  .site-header:global(.is-wide) .menu-button { display: none; }
+  .site-header:global(.is-wide) .site-menu {
+    position: static; display: flex; align-items: center; gap: 0.25rem;
+    inline-size: auto; max-inline-size: none; block-size: auto; max-block-size: none;
+    overflow: visible; margin: 0; padding: 0; border: 0; background: transparent;
+    opacity: 1; translate: none;
+  }
+  .site-header:global(.is-wide) .site-menu li + li { border: 0; }
+  .site-header:global(.is-wide) .site-menu li a:not(.btn) {
+    font-family: var(--sans); font-size: var(--text-label-caps); font-weight: 600;
+    letter-spacing: var(--tracking-label-caps); text-transform: uppercase; min-block-size: 2.75rem; padding: 0 0.85rem;
+  }
+  .site-header:global(.is-wide) .site-menu__cta { padding: 0 0 0 0.75rem; }
+  .site-header:global(.is-measuring) * { transition: none !important; }
+</style>
+
+<script>
+  // Mesure la rangée en ligne ; repli en popover seulement si elle déborde (pas de point de rupture figé).
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const inner = document.querySelector<HTMLElement>('[data-header-inner]');
+  const menu = document.getElementById('site-menu');
+  if (header && inner && menu) {
+    let lastWidth = 0;
+    const sync = () => {
+      const width = header.clientWidth;
+      const wide = header.classList.contains('is-wide');
+      if (!wide && width <= lastWidth) return; // replié : ne remesure que si l'en-tête s'élargit
+      lastWidth = width;
+      const wasOpen = menu.matches(':popover-open');
+      header.classList.add('is-measuring', 'is-wide');
+      menu.removeAttribute('popover');
+      const fits = inner.scrollWidth <= inner.clientWidth;
+      if (!fits) {
+        header.classList.remove('is-wide');
+        menu.setAttribute('popover', 'auto');
+        if (wasOpen) (menu as HTMLElement & { showPopover(): void }).showPopover();
+      }
+      requestAnimationFrame(() => header.classList.remove('is-measuring'));
+    };
+    const ro = new ResizeObserver(sync);
+    ro.observe(header);
+    ro.observe(menu);
+  }
+</script>

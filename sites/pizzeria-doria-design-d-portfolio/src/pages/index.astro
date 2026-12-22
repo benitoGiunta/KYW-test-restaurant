@@ -1,0 +1,151 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Statut from '../components/Statut.astro';
+import Horaires from '../components/Horaires.astro';
+import coffres from '../assets/coffres.jpg';
+import pizzaStock from '../assets/stock-pizza.jpg';
+import bouchons from '../assets/bouchons.jpg';
+import { carte, info, prix, casier, coffre } from '../data/site';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const iPizzas = carte.findIndex((c) => c.categorie === 'Pizzas');
+const pizzas = carte[iPizzas].plats;
+const nPizzas = coffre('Pizzas');
+const choix = ['Marinara', 'Margherita', 'Doria', 'Pizza Bufalina', 'Calzone (pizza fermée)', 'Burrata', 'Diego Armando Maradona', 'Carbonara'];
+const selection = choix.map((n) => { const i = pizzas.findIndex((p) => p.nom === n); return { ...pizzas[i], n: casier(nPizzas, i) }; });
+const nb = (cat: string) => carte.find((c) => c.categorie === cat)?.plats.length ?? 0;
+---
+<Base page="accueil" title="Pizzeria Doria · Malonne — pizzas dans une ancienne banque" description="Pizzeria Doria, Rue Fond de Malonne 66 à Malonne (Namur) : 45 pizzas et pains, pâtes fraîches, viandes italiennes, servis dans la salle des coffres d’une ancienne banque.">
+  <section class="hero wrap" aria-labelledby="h-hero">
+    <div class="hero__grid">
+      <div>
+        <p class="stamp entre entre--2">Rue Fond de Malonne 66 · Malonne · Namur</p>
+        <h1 id="h-hero" class="display entre entre--1">Une pizzeria dans une ancienne banque</h1>
+        <p class="hero__lead entre entre--2">Depuis 2017, Rocco et Luigi servent pizzas à la tomate San Marzano et au fior di latte, pâtes fraîches et viandes italiennes. Depuis mai 2023, on s’attable chez eux à Malonne, dans une banque restaurée, jusque dans la salle des coffres.</p>
+        <div class="btn-row entre entre--3">
+          <a class="btn btn--signal" href={info.telHref}><span>Réserver par téléphone</span><span>{info.telAffiche}</span></a>
+          <a class="btn btn--plate" href={`${base}carte/`}>Voir la carte</a>
+        </div>
+        <div class="hero__statut entre entre--3"><Statut /></div>
+      </div>
+
+      <div class="mur hero__mur" role="group" aria-label="La salle des coffres en chiffres">
+        <figure class="hero__photo" style="margin:0">
+          <Picture src={coffres} alt="La salle des coffres : murs de casiers métalliques numérotés, deux tables en bois et chaises noires, sol en carreaux de ciment." widths={[400, 640]} sizes="(max-width: 520px) 92vw, (max-width: 900px) 70vw, 420px" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
+          <figcaption>Salle des coffres · photo du restaurant</figcaption>
+        </figure>
+        <div class="casier casier--vide entre--deco" aria-hidden="true"><span class="casier__n">101</span><span class="trou"></span></div>
+        <div class="casier casier--vide entre--deco" aria-hidden="true"><span class="casier__n">102</span><span class="trou"></span></div>
+        <div class="casier casier--vide entre--deco" aria-hidden="true"><span class="casier__n">103</span><span class="trou"></span></div>
+        <div class="casier casier--vide entre--deco" aria-hidden="true"><span class="casier__n">104</span><span class="trou"></span></div>
+        <div class="casier hero__fait"><span class="casier__n">105</span><strong class="num">{nb('Pizzas')}</strong><span>pizzas et pains</span></div>
+        <div class="casier hero__fait"><span class="casier__n">106</span><strong class="num">{nb('Pasta')}</strong><span>pâtes</span></div>
+        <div class="casier hero__fait"><span class="casier__n">107</span><strong class="num">{nb('Viandes')}</strong><span>viandes</span></div>
+        <div class="casier hero__fait casier--vide"><span class="casier__n">108</span><strong class="num">2017</strong><span>ouverture</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--plate" aria-labelledby="h-pizzas">
+    <div class="wrap">
+      <div class="section__tete">
+        <div>
+          <p class="stamp">Coffre {String(nPizzas).padStart(2, '0')} · {nb('Pizzas')} références</p>
+          <h2 id="h-pizzas" class="headline">Les pizzas, de 7,50 € à 18 €</h2>
+          <p class="prose muted">Huit pizzas de la carte, de la marinara à la Maradona. Fior di latte sans lactose sur demande pour la plupart.</p>
+        </div>
+        <a class="lien-fleche" href={`${base}carte/#pizzas`}>Toute la carte →</a>
+      </div>
+      <div class="pizzas mur">
+        <figure class="pizzas__photo">
+          <Picture src={pizzaStock} alt="Une pizza découpée sur une planche (photo d’illustration)." widths={[480, 800]} sizes="(max-width: 860px) 92vw, 30vw" formats={['avif', 'webp']} loading="lazy" />
+          <figcaption class="legende">Photo d’illustration, pas une pizza Doria</figcaption>
+        </figure>
+        <ul class="mur pizzas__mur" style="border:0;border-radius:0">
+          {selection.map((p) => (
+            <li class="casier">
+              <span class="casier__n">N° {p.n}</span>
+              <span class="plat__nom">{p.nom}</span>
+              <span class="plat__prix">{prix(p.prix)}</span>
+              {p.description && <p class="plat__desc">{p.description.replace(/ - /g, ', ')}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="h-moment">
+    <div class="section__tete">
+      <div>
+        <p class="stamp">En dehors de la carte</p>
+        <h2 id="h-moment" class="headline">Suggestions et midis</h2>
+      </div>
+    </div>
+    <div class="duo">
+      <div class="duo__sombre">
+        <p class="stamp">Suggestions affichées en novembre 2026 · à confirmer</p>
+        <h3 class="title">Le moment des cèpes</h3>
+        <ul class="liste-prix">
+          <li><span>Pizza aux cèpes</span><span class="p">18 €</span><small>Cèpes, fior di latte, saucisse au fenouil, speck, copeaux de parmesan</small></li>
+          <li><span>Risotto aux cèpes</span><span class="p">20 €</span><small>Préparé à la commande, 30 minutes</small></li>
+          <li><span>Panna cotta</span><span class="p">8 €</span><small>Fruits des bois, copeaux de chocolat blanc, zeste de citron</small></li>
+        </ul>
+      </div>
+      <div class="duo__clair">
+        <p class="stamp">Midis · lundi, jeudi, vendredi · jours scolaires</p>
+        <h3 class="title">Cornets de pâtes et paninis maison</h3>
+        <ul class="liste-prix">
+          <li><span>Cornets : jambon crème, tomate crème, bolognaise, arrabbiata, carbonara</span><span class="p">5 €</span></li>
+          <li><span>Cornet quatre fromages</span><span class="p">5,50 €</span></li>
+          <li><span>Cornet saumon</span><span class="p">6 €</span></li>
+          <li><span>Paninis : tomate-mozzarella-pesto, chèvre-miel</span><span class="p">6 €</span></li>
+          <li><span>Paninis : saumon-salade, parme-roquette</span><span class="p">7,50 €</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--plate" aria-labelledby="h-maison">
+    <div class="wrap maison">
+      <figure>
+        <Picture src={bouchons} alt="Un cadre de bouchons de liège accroché de biais sur un mur orangé." widths={[400, 720]} sizes="(max-width: 860px) 92vw, 40vw" formats={['avif', 'webp']} loading="lazy" />
+        <figcaption class="legende">Décor du restaurant · photo du restaurant</figcaption>
+      </figure>
+      <div>
+        <p class="stamp">La maison</p>
+        <h2 id="h-maison" class="headline">Rocco, Luigi et une carte italienne</h2>
+        <p class="prose" style="margin-top:20px">Pâtes fraîches bio de l’artisan Eggusto, bières de Malonne et de Wépion, vins italiens et une sélection au verre choisie par Luigi. Sur place ou à emporter.</p>
+        <ul class="mur faits">
+          <li class="casier"><span class="casier__n">Bières locales</span>Philomène (Malonne) · Vulpio (Wépion)</li>
+          <li class="casier"><span class="casier__n">Pâtes fraîches</span>Eggusto, en bio : +2,50 €</li>
+        </ul>
+        <p style="margin-top:24px"><a class="lien-fleche" href={`${base}maison/`}>L’histoire de la maison →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pratique" aria-labelledby="h-pratique">
+    <div class="wrap pratique__grid">
+      <div>
+        <p class="stamp">Infos pratiques</p>
+        <h2 id="h-pratique" class="headline">Ouvert cinq jours sur sept</h2>
+        <p class="prose muted" style="margin-top:16px">Fermé le mardi et le mercredi. Réservation par téléphone ; commande à emporter en ligne ou par téléphone.</p>
+        <Horaires />
+      </div>
+      <div>
+        <Statut />
+        <p class="stamp" style="margin-top:32px">Adresse</p>
+        <p>{info.rue}<br />{info.cp}</p>
+        <p class="stamp" style="margin-top:24px">Téléphone</p>
+        <a class="gros-tel" href={info.telHref}>{info.telAffiche}</a>
+        <div class="btn-row" style="margin-top:12px">
+          <a class="btn btn--signal" href={info.telHref}>Appeler pour réserver</a>
+          <a class="btn btn--plate" href={info.emporter} rel="noopener">Commander à emporter</a>
+          <a class="btn btn--plate" href={`${base}infos/`}>Accès et contact</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

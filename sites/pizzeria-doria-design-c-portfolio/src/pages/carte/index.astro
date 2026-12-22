@@ -1,0 +1,113 @@
+---
+import Base from '../../layouts/Base.astro';
+import Coffre from '../../components/Coffre.astro';
+import { Picture } from 'astro:assets';
+import roquette from '../../assets/03-plat-carpaccio-roquette.jpg';
+import { d, href, tel, slug, coffres } from '../../lib/doria.js';
+
+const intros: Record<string, string> = {
+  'Pizzas': 'Base tomate San Marzano ou pizza blanche, fior di latte. SL : fior di latte sans lactose sur demande.',
+  'Pasta': 'Pâtes fraîches bio artisanales Eggusto sur demande : + 2,50 €.',
+  'Salades & Antipasti': 'À partager ou en entrée.',
+  'Glaces & Desserts': 'Tiramisu et mousse au chocolat faits maison.',
+};
+const vins = ['Vins (bouteilles 75 cl)', 'Vins au verre et pichets'];
+const cats = coffres.filter(({ c }) => !vins.includes(c.categorie));
+const total = d.carte.reduce((t, c) => t + c.plats.length, 0);
+---
+<Base page="carte" title="La carte" description="La carte complète de la Pizzeria Doria à Malonne : 45 pizzas et pains, pâtes, viandes, antipasti, desserts et boissons, avec les prix.">
+  <header class="page-head on-ink">
+    <div class="wrap page-head__grid">
+      <div>
+        <p class="plate"><span class="keyhole" aria-hidden="true"></span>Le registre complet · {total} lignes</p>
+        <h1>La carte</h1>
+        <p class="lead">Sur place ou à emporter. Prix en euros, tels que publiés par le restaurant (carte relevée le 19 novembre 2026, à confirmer sur place).</p>
+      </div>
+      <figure class="page-head__photo">
+        <Picture src={roquette} formats={['avif', 'webp']} widths={[460, 921]} sizes="(min-width: 64rem) 28rem, 100vw" alt="Assiette de roquette, tomates cerises, copeaux de fromage et crème de balsamique." loading="eager" fetchpriority="high" />
+      </figure>
+    </div>
+  </header>
+
+  <div class="wrap carte">
+    <nav class="index" aria-label="Coffres de la carte">
+      <p class="plate plate--muted index__t">Coffres</p>
+      <ol role="list">
+        {cats.map(({ c, n }) => (
+          <li><a href={`#${slug(c.categorie)}`}><span class="index__n">{n}</span>{c.categorie}</a></li>
+        ))}
+        <li><a href={href('vins/')}><span class="index__n">11–12</span>Vins →</a></li>
+      </ol>
+    </nav>
+    <div class="carte__body">
+      {cats.map(({ c, n }) => <Coffre cat={c} n={n} intro={intros[c.categorie]} />)}
+      <section class="fin">
+        <h2>Et pour le vin ?</h2>
+        <p>Les coffres 11 et 12, bouteilles, verres et pichets, ont leur propre page.</p>
+        <div class="fin__actions">
+          <a class="btn btn--ghost" href={href('vins/')}>Voir la carte des vins</a>
+          <a class="btn btn--primary" href={tel.href}>Réserver · {tel.affiche}</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // Scrollspy (Modern Web Guidance) : :target-current natif si disponible, sinon IntersectionObserver.
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.index a[href^="#"]')];
+    const native = CSS.supports('scroll-target-group: auto');
+    const rail = document.querySelector<HTMLElement>('.index ol');
+    const setCurrent = (el: HTMLAnchorElement | null) => {
+      links.forEach((l) => {
+        const on = l === el;
+        if (!native) l.classList.toggle('target-current', on);
+        if (on) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
+      });
+      // En mobile, garde le coffre courant visible dans la barre défilante.
+      if (el && rail && rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: el.parentElement!.offsetLeft - 16 });
+    };
+    if (native) {
+      const sync = () => setCurrent(document.querySelector('.index a:target-current'));
+      sync(); document.addEventListener('scrollend', sync);
+    } else {
+      const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) setCurrent(links.find((l) => l.hash === '#' + e.target.id) ?? null);
+      }), { rootMargin: '-45% 0px -50% 0px' });
+      document.querySelectorAll('.coffre-sec').forEach((s) => io.observe(s));
+    }
+  </script>
+</Base>
+
+<style>
+  .page-head { padding-block: var(--spacing-2xl); }
+  .page-head__grid { display: grid; gap: var(--spacing-xl); align-items: end; }
+  @media (min-width: 64rem) { .page-head__grid { grid-template-columns: 1fr 28rem; } }
+  .page-head h1 { font-style: italic; font-size: clamp(var(--text-sm-display), 1rem + 7vw, 7rem); line-height: var(--leading-display); margin-block: var(--spacing-md); }
+  .page-head .lead { color: #D8D1C4; margin: 0; }
+  .page-head__photo { margin: 0; }
+  .page-head__photo :global(img) { inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  @media (max-width: 63.99rem) { .page-head__photo { display: none; } }
+
+  .carte > * { min-inline-size: 0; }
+  .carte { display: grid; gap: var(--spacing-xl); padding-block-end: var(--spacing-3xl); }
+  @media (min-width: 64rem) { .carte { grid-template-columns: 15rem 1fr; gap: var(--spacing-2xl); } }
+  .index { scroll-target-group: auto; position: sticky; inset-block-start: 4.25rem; z-index: 5; background: var(--color-surface); align-self: start; }
+  .index ol { list-style: none; margin: 0; padding: 0; }
+  .index a { display: flex; gap: 0.75rem; align-items: baseline; padding: 0.45rem 0.5rem; color: var(--color-on-surface); text-decoration: none; border-inline-start: 2px solid transparent; font-size: var(--text-body-sm); }
+  .index a:hover { color: var(--color-primary); }
+  .index a:is(:target-current, .target-current) { border-inline-start-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
+  .index__n { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; color: var(--color-neutral); font-feature-settings: 'tnum' 1; min-inline-size: 2.6em; }
+  .index__t { margin: var(--spacing-2xl) 0 var(--spacing-sm) 0.5rem; }
+  @media (max-width: 63.99rem) {
+    .index { margin-inline: calc(-1 * var(--gutter)); padding: 0.25rem var(--gutter); border-block-end: 1px solid var(--color-line); }
+    .index__t { display: none; }
+    .index ol { display: flex; overflow-x: auto; gap: 0.25rem; scrollbar-width: thin; }
+    .index li { flex: none; }
+    .index a { border-inline-start: 0; border-block-end: 2px solid transparent; padding: 0.7rem 0.6rem; white-space: nowrap; }
+    .index a:is(:target-current, .target-current) { border-block-end-color: var(--color-primary); }
+    .index__n { min-inline-size: 0; }
+  }
+  .fin { padding-block: var(--spacing-2xl); border-block-start: 1px solid var(--color-on-surface); display: grid; gap: var(--spacing-md); justify-items: start; }
+  .fin p { margin: 0; }
+  .fin__actions { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); }
+</style>

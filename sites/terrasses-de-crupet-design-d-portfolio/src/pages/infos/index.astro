@@ -1,0 +1,108 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import d from '../../data/donnees.json';
+import drone from '../../assets/photos/02-facade-vue-drone.jpg';
+
+const jours = Object.entries(d.horaires) as [string, string][];
+const fmt = (h: string) => h.replace(/(\d{2}):(\d{2})/g, (_, a, b) => `${Number(a)} h${b === '00' ? '' : b}`).replace(/-/g, ' – ').replace(', ', ' · ');
+const adr = `${d.adresse.rue} ${d.adresse.numero}, ${d.adresse.cp} Crupet`;
+const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Les Terrasses de Crupet, ' + adr)}`;
+const tel = d.telephone.replace(/\s/g, '');
+---
+<Base
+  title="Infos pratiques et réservation · Les Terrasses de Crupet"
+  description="Horaires (12 h – 14 h et 18 h – 22 h, 7 jours sur 7), adresse Rue Basse 13 à Crupet, téléphone 083 655 111, e-mail et réservation en ligne des Terrasses de Crupet."
+>
+  <section class="i-head">
+    <div class="wrap">
+      <p class="label dotted">Infos &amp; accès</p>
+      <h1 class="display">Réserver, venir, appeler.</h1>
+    </div>
+  </section>
+
+  <section class="i-main" aria-label="Réservation et contact">
+    <div class="wrap grid">
+      <div class="i-book band-tile">
+        <p class="label">Réservation</p>
+        <h2 class="h-md">Dans le restaurant ou dans le chalet d'hiver.</h2>
+        <p class="muted">En ligne via Zenchef, ou par téléphone pendant les heures d'ouverture.</p>
+        <div class="i-cta">
+          <a class="btn btn-reserve" href={d.reservation.url} target="_blank" rel="noopener">Réserver en ligne<span class="sr-only"> (Zenchef, nouvel onglet)</span></a>
+          <a class="btn btn-quiet" href={`tel:${tel}`}>Appeler le {d.telephone}</a>
+        </div>
+        <p class="small muted">Groupes, privatisation et conditions d'annulation&nbsp;: <em class="tbc">à confirmer</em> par téléphone.</p>
+      </div>
+
+      <div class="i-hours">
+        <h2 class="h-md">Horaires de la cuisine</h2>
+        <table class="hours">
+          <caption class="sr-only">Horaires d'ouverture de la cuisine, du lundi au dimanche</caption>
+          <tbody>
+            {jours.map(([j, h]) => (
+              <tr data-day={j}>
+                <th scope="row">{j.charAt(0).toUpperCase() + j.slice(1)}</th>
+                <td>{fmt(h)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="small muted">Ouvert tous les jours, y compris pendant les congés scolaires. Jours de fermeture exceptionnelle&nbsp;: <em class="tbc">à confirmer</em>.</p>
+      </div>
+
+      <div class="i-contact">
+        <h2 class="h-md">Adresse &amp; contact</h2>
+        <dl class="contact">
+          <div><dt class="label">Adresse</dt><dd><address>{d.adresse.rue} {d.adresse.numero}<br />{d.adresse.cp} {d.adresse.commune}</address><a href={maps} target="_blank" rel="noopener">Itinéraire<span class="sr-only"> (Google Maps, nouvel onglet)</span></a></dd></div>
+          <div><dt class="label">Téléphone</dt><dd><a href={`tel:${tel}`}>{d.telephone}</a></dd></div>
+          <div><dt class="label">E-mail</dt><dd><a href={`mailto:${d.email}`}>{d.email}</a></dd></div>
+          <div><dt class="label">Réseaux</dt><dd><a href={d.reseaux.instagram} rel="noopener">Instagram @lesterrassesdecrupet</a><br /><a href={d.reseaux.facebook} rel="noopener">Facebook</a></dd></div>
+          <div><dt class="label">Parking, accès PMR</dt><dd><em class="tbc">à confirmer</em></dd></div>
+        </dl>
+      </div>
+
+      <Photo src={drone} alt="Vue aérienne : la façade blanche des Terrasses de Crupet et sa terrasse le long de la rue du village." sizes="(min-width: 960px) 50vw, 100vw" class="i-photo" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .i-head { padding-block: clamp(48px, 7vw, 96px) clamp(32px, 4vw, 56px); }
+  .i-head .wrap { display: grid; gap: 16px; }
+  .i-main { padding-bottom: var(--spacing-xxl); }
+  .i-main .grid { row-gap: 56px; }
+  .i-book { grid-column: 1 / -1; padding: clamp(24px, 4vw, 48px); display: grid; gap: 16px; align-content: start; margin-inline: calc(-1 * var(--margin)); }
+  .i-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .i-hours, .i-contact { grid-column: 1 / -1; display: grid; gap: 18px; align-content: start; }
+
+  .hours { width: 100%; border-collapse: collapse; table-layout: fixed; font-feature-settings: 'tnum' 1; }
+  .hours th { width: 46%; }
+  .hours th, .hours td { padding: 12px 0; border-bottom: 1px solid var(--color-rule); text-align: left; }
+  .hours tr:first-child > * { border-top: 1px solid var(--color-rule); }
+  .hours th { font-weight: 600; }
+  .hours td { text-align: right; }
+  .hours tr.is-today th::after { content: ' · aujourd\2019hui'; font-weight: 400; color: var(--color-copper); }
+
+  .contact { display: grid; gap: 0; margin: 0; }
+  .contact > div { display: grid; gap: 4px; padding-block: 14px; border-bottom: 1px solid var(--color-rule); }
+  .contact > div:first-child { border-top: 1px solid var(--color-rule); }
+  .contact dt { color: var(--color-copper); }
+  .contact dd { margin: 0; overflow-wrap: anywhere; }
+  .contact address { font-style: normal; }
+
+  .i-main :global(.i-photo) { grid-column: 1 / -1; aspect-ratio: 1200 / 738; }
+
+  @media (min-width: 960px) {
+    .i-book { grid-column: 1 / span 5; margin: 0; }
+    .i-hours { grid-column: 7 / span 6; }
+    .i-contact { grid-column: 7 / span 6; }
+    .i-book { grid-row: 1; align-self: start; }
+    .i-main :global(.i-photo) { grid-column: 1 / span 5; grid-row: 2; align-self: start; }
+  }
+</style>
+
+<script>
+  // Surligne le jour courant (heure belge).
+  const day = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date());
+  document.querySelector(`.hours tr[data-day="${day}"]`)?.classList.add('is-today');
+</script>

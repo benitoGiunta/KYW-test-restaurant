@@ -1,0 +1,43 @@
+---
+import { chemin } from '../data/tariki';
+interface Props { grand?: boolean }
+const { grand = false } = Astro.props;
+---
+<ol class:list={['route', { 'route--grand': grand }]} aria-label="Le chemin de Tariki, de la Syrie à Namur">
+  {chemin.map((c, i) => (
+    <li class="route__stop">
+      <span class="route__n">{String(i + 1).padStart(2, '0')}</span>
+      <span class="route__fr">{c.fr}</span>
+      <span class="route__ar" lang="ar" dir="rtl">{c.ar}</span>
+    </li>
+  ))}
+  <li class="route__stop route__stop--end">
+    <span class="route__n">06</span>
+    <span class="route__fr">Namur</span>
+    <span class="route__ar route__ar--lat">Rue de l'Ouvrage 2 · Tariki</span>
+  </li>
+</ol>
+
+<style>
+  .route { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); position: relative; padding-top: 28px; }
+  /* le trait du chemin : un filet continu, la dernière étape porte la flamme */
+  .route::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: var(--ink); }
+  .route__stop { position: relative; display: flex; flex-direction: column; gap: .35rem; padding-right: var(--s-2); }
+  .route__stop::before { content: ''; position: absolute; top: -26px; left: 0; width: 9px; height: 9px; background: var(--paper); border: 1px solid var(--ink); border-radius: 50%; }
+  .route__stop--end::before { width: 13px; height: 13px; top: -28px; background: var(--ochre); border-color: var(--ochre); }
+  .route__n { font-size: var(--t-xs); color: var(--ink-3); letter-spacing: 0.04em; }
+  .route__fr { font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
+  .route__ar { font-family: var(--font-ar); font-size: var(--t-lg); color: var(--ink-2); line-height: 1.4; text-align: left; }
+  .route__ar--lat { font-family: var(--font); font-size: var(--t-sm); color: var(--ochre-ink); font-weight: 600; }
+  .route--grand .route__fr { font-size: var(--t-2xl); }
+
+  @media (max-width: 760px) {
+    .route { grid-template-columns: 1fr; padding-top: 0; padding-left: 30px; }
+    .route::before { left: 4px; right: auto; top: 8px; bottom: 8px; width: 1px; height: auto; }
+    .route__stop { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: .8rem; padding-block: .7rem; border-bottom: 1px solid var(--rule); }
+    .route__stop::before { top: 1.15rem; left: -30px; }
+    .route__stop--end::before { left: -32px; top: 1.05rem; }
+    .route__ar { margin-left: auto; }
+    .route__ar--lat { flex-basis: 100%; margin-left: 0; }
+  }
+</style>

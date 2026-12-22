@@ -1,0 +1,104 @@
+---
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { resto } from '../data/site';
+
+interface Props { title: string; description: string; current?: 'accueil' | 'carte' | 'maison' | 'infos' }
+const { title, description, current } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const href = (p: string) => base + p;
+const fullTitle = current === 'accueil' ? `${resto.nom} · Restaurant à Erpent (Namur)` : `${title} · ${resto.nom}, Erpent`;
+const nav = [
+  { id: 'carte', label: 'La carte', url: href('carte/') },
+  { id: 'maison', label: 'La maison', url: href('maison/') },
+  { id: 'infos', label: 'Infos pratiques', url: href('infos/') },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#f6f2eb" />
+  <link rel="preload" href={href('fonts/fraunces.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={href('fonts/figtree.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+    @font-face{font-family:'Fraunces';src:url('${base}fonts/fraunces.woff2') format('woff2');font-weight:300 600;font-style:normal;font-display:swap}
+    @font-face{font-family:'Figtree';src:url('${base}fonts/figtree.woff2') format('woff2');font-weight:400 600;font-style:normal;font-display:swap}
+  `} />
+  <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+  <script is:inline>
+    (function(){var d=document.documentElement;d.classList.add('js');
+    try{var k='en-intro-'+location.pathname;if(sessionStorage.getItem(k))d.classList.add('seen');else sessionStorage.setItem(k,'1');}catch(e){}})();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-head">
+    <div class="wrap site-head__in">
+      <a class="brand" href={base} aria-label="Épices & Nous, accueil">
+        <Image src={logo} alt="" width={208} densities={[1, 2]} loading="eager" />
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        {nav.map((n) => <a href={n.url} aria-current={current === n.id ? 'page' : undefined}>{n.label}</a>)}
+      </nav>
+      <a class="btn btn--solid head-cta" href={resto.reservation} rel="noopener">Réserver</a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap site-foot__in">
+      <div>
+        <Image src={import('../assets/logo-fond-brun.png')} alt="Épices & Nous" width={360} densities={[1, 2]} loading="lazy" />
+        <p style="margin-top:1.2rem;max-width:15.6em">{resto.baseline}.</p>
+      </div>
+      <div>
+        <h2>Adresse</h2>
+        <p>{resto.adresse.rue}<br />{resto.adresse.cp} {resto.adresse.commune}</p>
+        <p><a class="link" href={resto.maps} rel="noopener">Itinéraire</a></p>
+      </div>
+      <div>
+        <h2>Horaires</h2>
+        <p>Mar – ven : midi et soir<br />Samedi : soir<br />Dimanche et lundi : fermé</p>
+        <p><a class="link" href={href('infos/')}>Détail des heures</a></p>
+      </div>
+      <div>
+        <h2>Réserver</h2>
+        <p><a class="link" href={resto.telHref}>{resto.telephone}</a></p>
+        <p><a class="link" href={resto.reservation} rel="noopener">Réservation en ligne</a></p>
+        <p><a class="link" href={resto.facebook} rel="noopener">Facebook</a></p>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+
+  <script>
+    // Révélation des grandes photos : une seule fois (jamais rejouée au défilement).
+    const els = document.querySelectorAll<HTMLElement>('.reveal');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.setAttribute('data-visible', ''); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -12% 0px' });
+      els.forEach((el) => io.observe(el));
+    } else els.forEach((el) => el.setAttribute('data-visible', ''));
+
+    // Jour courant dans les horaires (heure de Bruxelles), marqué sans changer la mise en page.
+    const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Brussels' })).getDay();
+    const idx = (d + 6) % 7;
+    document.querySelectorAll(`.hours tr[data-day="${idx}"]`).forEach((tr) => {
+      tr.setAttribute('data-today', '');
+      const th = tr.querySelector('th');
+      if (th) { const s = document.createElement('span'); s.className = 'sr-only'; s.textContent = ' (aujourd’hui)'; th.append(s); }
+    });
+  </script>
+</body>
+</html>

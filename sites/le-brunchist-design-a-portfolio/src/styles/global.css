@@ -1,0 +1,208 @@
+/*
+  Le Brunchist — site A (méthode Refero, références embarquées, sans MCP live).
+
+  REFERENCE LOCK
+  Direction principale : « ticket de commande / ardoise imprimée » — système typographique
+    utilitaire d'un comptoir de café (bon de commande, imprimante à tickets), pas un magazine.
+  À préserver : fond blanc net (pas de crème), encre quasi noire, grotesque expressive en très
+    grand corps, étiquettes en mono capitales espacées, filets et pointillés à la place des cartes.
+  Emprunts limités : (1) points de conduite « nom ……… prix » des cartes de café ;
+    (2) bord perforé de ticket, réservé au seul bloc « ticket du jour » (statut + appel).
+  Rôles : jaune jaune-d'œuf = marque (disque) + action principale (Appeler). Jamais en texte,
+    jamais en fond de section. Vert = sémantique « ouvert » uniquement. Mono = données
+    (horaires, adresses, sources, « prix à confirmer »), jamais en titre.
+  Médias : aucune photo du client → aucune image simulée. Seule primitive : le disque jaune
+    (géométrie pure, décoratif, aria-hidden). La typographie porte la page.
+  Rejeté : crème + serif + terracotta, mot en italique, grilles de cartes, mode sombre,
+    héro texte gauche / image droite, émojis, filet d'accent latéral.
+
+  REGISTRE DE DÉCISIONS
+  Palette blanc/encre/jaune     | brief (œufs, brunch) + color.md 60/30/10 | jaune = marque + CTA | identité immédiate, AA
+  Bricolage Grotesque seule     | typography.md « one font + weights »      | 400/600/800           | caractère sans serif éditorial
+  + IBM Plex Mono (données)     | typography.md « mono accent »             | données seulement     | registre ticket, chiffres tabulaires
+  Pas de cartes, filets         | anti-ai-slop #2                           | ticket = seul conteneur interactif
+  Statut ouvert/fermé en direct | copywriting.md (orientation + statut)     | info vérifiable       | détail mémorable et utile
+  Sources affichées sur la carte| brief (n'inventer aucun fait)             | mono, tertiaire       | honnêteté = crédibilité
+  Mouvement 120 ms, pas de boucle| motion.md niveau 1                       | feedback seulement    | sobriété, reduced-motion
+*/
+
+:root {
+  color-scheme: light;
+  /* Neutres */
+  --paper: #ffffff;
+  --paper-2: #f4f4f1;
+  --ink: #141414;
+  --ink-2: #474745;
+  --ink-3: #636360;
+  --rule: #141414;
+  --rule-soft: #d6d6d1;
+  /* Marque + action */
+  --yolk: #ffb703;
+  --yolk-hover: #f0a500;
+  --on-yolk: #141414;
+  /* Sémantique */
+  --open: #1d7a3e;
+
+  /* Typo */
+  --font-sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --t-label: 0.8125rem;
+  --t-body: 1.0625rem;
+  --t-lead: clamp(1.1875rem, 0.9rem + 0.8vw, 1.4375rem);
+  --t-h3: clamp(1.4375rem, 1.1rem + 1vw, 1.75rem);
+  --t-h2: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
+  --t-h1: clamp(3rem, 1.4rem + 6.4vw, 7.5rem);
+  --t-mark: clamp(4.25rem, 0.6rem + 14.4vw, 13.5rem);
+  --tracking-caps: 0.08em;
+
+  /* Espace (pas = 0,5 × interlignage 28px) */
+  --s-1: 0.5rem;
+  --s-2: 0.875rem;
+  --s-3: 1.75rem;
+  --s-4: 3.5rem;
+  --s-5: 5.25rem;
+  --s-6: 7rem;
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --max: 1320px;
+
+  /* Mouvement */
+  --duration-fast: 120ms;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-fast: 0ms; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+a, button { touch-action: manipulation; -webkit-tap-highlight-color: rgba(0, 0, 0, 0.08); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-weight: 800; line-height: 1.02; letter-spacing: -0.025em; }
+p { margin: 0; }
+.prose p, .lead { text-wrap: pretty; }
+[id] { scroll-margin-top: 6rem; }
+
+.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+.skip { position: absolute; left: -9999px; top: 0; background: var(--yolk); color: var(--on-yolk); padding: 0.75rem 1rem; z-index: 10; font-weight: 600; }
+.skip:focus { left: 1rem; top: 1rem; }
+
+/* Étiquettes de données (mono, capitales espacées) */
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.note { font-family: var(--font-mono); font-size: var(--t-label); letter-spacing: 0.015em; color: var(--ink-3); line-height: 1.5; }
+
+/* ---------- En-tête ---------- */
+.site-header { border-bottom: 1px solid var(--rule); background: var(--paper); }
+.site-header .wrap { display: flex; align-items: center; gap: var(--s-3); min-height: 4.5rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; text-decoration: none; margin-right: auto; }
+.brand-dot { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--yolk); flex: none; }
+.nav { display: flex; gap: var(--s-3); }
+.nav a { font-family: var(--font-mono); font-size: var(--t-label); font-weight: 500; text-transform: uppercase; letter-spacing: var(--tracking-caps); text-decoration: none; padding: 0.75rem 0; border-bottom: 2px solid transparent; transition: border-color var(--duration-fast) var(--ease-out); }
+.nav a:hover { border-bottom-color: var(--rule-soft); }
+.nav a[aria-current="page"] { border-bottom-color: var(--ink); }
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 3rem; padding: 0 1.25rem;
+  font-family: var(--font-sans); font-size: 1rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1;
+  text-decoration: none; border: 1.5px solid var(--ink); border-radius: 999px;
+  transition: background-color var(--duration-fast) var(--ease-out), transform 90ms var(--ease-out);
+}
+.btn:active { transform: scale(0.98); }
+.btn--primary { background: var(--yolk); color: var(--on-yolk); }
+.btn--primary:hover { background: var(--yolk-hover); }
+.btn--ghost { background: transparent; color: var(--ink); }
+.btn--ghost:hover { background: var(--paper-2); }
+.btn--sm { min-height: 2.5rem; padding: 0 1rem; font-size: 0.9375rem; }
+
+/* ---------- Ticket du jour (seul conteneur : statut + action) ---------- */
+.ticket {
+  --notch: 9px;
+  position: relative;
+  background: var(--paper-2);
+  padding: var(--s-3) var(--s-3) var(--s-3);
+  -webkit-mask: radial-gradient(circle var(--notch) at var(--notch) 0, #0000 98%, #000) 0 0 / calc(var(--notch) * 2.2) 51% repeat-x,
+                radial-gradient(circle var(--notch) at var(--notch) 100%, #0000 98%, #000) 0 100% / calc(var(--notch) * 2.2) 51% repeat-x;
+          mask: radial-gradient(circle var(--notch) at var(--notch) 0, #0000 98%, #000) 0 0 / calc(var(--notch) * 2.2) 51% repeat-x,
+                radial-gradient(circle var(--notch) at var(--notch) 100%, #0000 98%, #000) 0 100% / calc(var(--notch) * 2.2) 51% repeat-x;
+  padding-block: calc(var(--s-3) + 6px);
+}
+.ticket__head { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: var(--s-2); border-bottom: 1.5px dashed var(--ink-3); }
+.status { display: flex; align-items: center; gap: 0.6rem; margin-top: var(--s-2); font-size: var(--t-h3); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.status__dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--ink-3); flex: none; }
+[data-state="open"] .status__dot { background: var(--open); }
+.status__sub { margin-top: 0.25rem; color: var(--ink-2); }
+.ticket__rows { margin: var(--s-2) 0 var(--s-3); padding: var(--s-2) 0 0; border-top: 1.5px dashed var(--ink-3); display: grid; gap: 0.35rem; }
+.ticket__row { display: flex; justify-content: space-between; gap: 1rem; font-family: var(--font-mono); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.ticket__row dt { color: var(--ink-2); }
+.ticket__row dd { margin: 0; text-align: right; }
+.ticket__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+/* ---------- Sections ---------- */
+.section { padding-block: var(--s-5); border-top: 1px solid var(--rule); }
+.section-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); margin-bottom: var(--s-4); }
+.section-head h2 { font-size: var(--t-h2); }
+@media (min-width: 900px) {
+  .section-head { grid-template-columns: 3fr 9fr; align-items: baseline; }
+}
+
+/* Points de conduite (carte) */
+.menu-list { list-style: none; margin: 0; padding: 0; }
+.menu-item { padding: 0.9rem 0; border-bottom: 1px dotted var(--ink-3); }
+.menu-item__line { display: flex; align-items: baseline; gap: 0.75rem; }
+.menu-item__name { font-size: var(--t-h3); font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; }
+.menu-item__lead { flex: 1; min-width: 1rem; border-bottom: 2px dotted var(--rule-soft); transform: translateY(-0.3em); }
+.menu-item__price { font-family: var(--font-mono); font-size: var(--t-label); text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--ink-2); white-space: nowrap; }
+.menu-item__src { margin-top: 0.2rem; }
+
+/* Tableau d'horaires */
+.hours { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1rem; }
+.hours th, .hours td { text-align: left; padding: 0.7rem 0; border-bottom: 1px solid var(--rule-soft); font-weight: 400; }
+.hours td { text-align: right; }
+.hours tr[data-today] th, .hours tr[data-today] td { font-weight: 500; color: var(--ink); }
+.hours tr[data-today] th::after { content: " · aujourd’hui"; color: var(--ink-2); font-size: var(--t-label); }
+.hours .closed { color: var(--ink-3); }
+
+/* ---------- Pied de site ---------- */
+.site-footer { border-top: 1px solid var(--rule); padding-block: var(--s-4) var(--s-3); }
+.site-footer__grid { display: grid; gap: var(--s-3); grid-template-columns: 1fr; }
+.site-footer__mark { font-weight: 800; font-size: clamp(2.25rem, 1rem + 4vw, 4rem); letter-spacing: -0.035em; line-height: 0.95; }
+.site-footer ul { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+@media (min-width: 900px) {
+  .site-footer__grid { grid-template-columns: 5fr 3fr 2fr 2fr; }
+}
+
+/* Utilitaires de page */
+.page-head { padding-block: var(--s-5) var(--s-4); }
+.page-head h1 { font-size: var(--t-h1); letter-spacing: -0.04em; line-height: 0.95; }
+.page-head .lead { margin-top: var(--s-3); max-width: 46ch; font-size: var(--t-lead); line-height: 1.45; color: var(--ink-2); }
+.lead { font-size: var(--t-lead); line-height: 1.45; }
+
+@media (max-width: 640px) {
+  .site-header .wrap { flex-wrap: wrap; gap: 0 var(--s-2); padding-block: 0.5rem; }
+  .nav { order: 3; width: 100%; justify-content: space-between; border-top: 1px solid var(--rule-soft); }
+  .section { padding-block: var(--s-4); }
+}

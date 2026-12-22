@@ -1,0 +1,286 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image, Picture } from 'astro:assets';
+import salle from '../assets/01-salle-des-coffres.jpg';
+import roquette from '../assets/03-plat-carpaccio-roquette.jpg';
+import bouchons from '../assets/04-decor-bouchons.jpg';
+import { url, prix, tel, emporter, adresse, semaine, fourchette, data, slug, itineraire } from '../lib';
+
+const pizzas = data.carte.find((c) => c.categorie === 'Pizzas')!.plats.filter((p) => !/^(Pains|Focaccia)/.test(p.nom));
+const pz = { n: pizzas.length, min: Math.min(...pizzas.map((p) => p.prix)), max: Math.max(...pizzas.map((p) => p.prix)) };
+const pasta = fourchette('Pasta')!;
+const viandes = fourchette('Viandes')!;
+const vins = fourchette('Vins (bouteilles 75 cl)')!;
+
+const casiers = [
+  { no: '05', titre: 'Pizzas', meta: `${pz.n} pizzas · ${prix(pz.min)} à ${prix(pz.max)}`, texte: 'Tomate San Marzano, fior di latte (sans lactose sur demande). De la Marinara à la Diego Armando Maradona, croûte farcie à la ricotta truffée et burrata.', ancre: 'pizzas' },
+  { no: '06', titre: 'Pasta', meta: `${pasta.n} recettes · ${prix(pasta.min)} à ${prix(pasta.max)}`, texte: 'Carbonara italiana au guanciale, amatriciana, lasagna et cannelloni maison. Pâtes fraîches bio Eggusto : +2,50 €.', ancre: 'pasta' },
+  { no: '07', titre: 'Viandes', meta: `${viandes.n} plats · ${prix(viandes.min)} à ${prix(viandes.max)}`, texte: 'Osso buco milanese et risotto zafferano, escalope de veau panée milanese, pizzaiola, gorgonzola ou vesuvio.', ancre: 'viandes' },
+  { no: '11', titre: 'Vins', meta: `${vins.n} bouteilles · ${prix(vins.min)} à ${prix(vins.max)}`, texte: 'Une carte italienne, des Pouilles à la Vénétie, et une sélection au verre choisie par Luigi.', ancre: slug('Vins (bouteilles 75 cl)') },
+];
+
+const suggestions = [
+  { nom: 'Pizza aux cèpes', desc: 'Cèpes, fior di latte, saucisse au fenouil, speck, copeaux de parmesan', prix: 18 },
+  { nom: 'Risotto aux cèpes', desc: 'Préparé à la commande, compter 30 minutes', prix: 20 },
+  { nom: 'Panna cotta', desc: 'Fruits des bois, chocolat blanc, zeste de citron', prix: 8 },
+];
+const cornets = [
+  ['Jambon crème', 5], ['Tomate crème', 5], ['Bolognaise', 5], ['Arrabbiata', 5], ['Carbonara', 5], ['Quatre fromages', 5.5], ['Saumon', 6],
+] as const;
+const paninis = [
+  ['Tomate, mozzarella, balsamique, pesto', 6], ['Chèvre, miel, salade', 6], ['Saumon, salade, ail, oignons', 7.5], ['Parme, roquette, tomate, copeaux, balsamique', 7.5],
+] as const;
+---
+<Base title="Pizzeria Doria · pizzas et pâtes dans la salle des coffres, Malonne" description="Pizzeria-trattoria familiale de Rocco et Luigi, dans une ancienne banque restaurée de Malonne (Namur). Pizzas, pâtes fraîches, viandes italiennes, sur place ou à emporter." page="accueil">
+  <section class="hero vault" aria-labelledby="titre">
+    <div class="hero__text">
+      <p class="plate hero__kicker"><span class="tricolore" aria-hidden="true"><i></i><i></i><i></i></span> Malonne · depuis 2017</p>
+      <h1 id="titre" class="hero__title">
+        <span class="l l1">Pizza, pasta</span>
+        <span class="l l2">&amp; vino dans</span>
+        <span class="l l3"><em>la salle des coffres.</em></span>
+      </h1>
+      <p class="hero__lede">Rocco et Luigi tiennent Doria depuis 2017. Depuis mai 2023, on dîne entre les casiers d’une ancienne banque restaurée, rue Fond de Malonne.</p>
+      <div class="hero__cta">
+        <a class="btn btn--rust" href={tel.href}>Réserver une table <span class="mono">{tel.affiche}</span></a>
+        <a class="btn btn--ghost" href={url('carte/')}>Voir la carte</a>
+      </div>
+      <p class="hero__status"><span class="status" data-status>Horaires du jour</span></p>
+    </div>
+    <figure class="hero__media">
+      <Picture src={salle} formats={['avif', 'webp']} widths={[480, 640]} sizes="(max-width: 860px) 100vw, 46vw" alt="La salle des coffres : murs de casiers de banque en métal, tables en bois et chaises noires sur un sol de carreaux de ciment." loading="eager" fetchpriority="high" />
+      <figcaption>La salle des coffres · Malonne</figcaption>
+    </figure>
+  </section>
+
+  <section class="today" aria-label="Aujourd’hui">
+    <div class="wrap today__row">
+      <p class="plate"><b>Ouvert</b> lun., jeu., ven., sam. midi et soir · dim. soir · fermé mar. et mer.</p>
+      <a class="today__link" href={url('infos/')}>Tous les horaires →</a>
+    </div>
+  </section>
+
+  <section class="casiers wrap" aria-labelledby="casiers-titre">
+    <header class="sec-head">
+      <p class="plate"><b>01</b> La carte</p>
+      <h2 id="casiers-titre">Quatre casiers à ouvrir.</h2>
+      <p class="sec-head__aside">La carte complète compte douze rubriques, des apéritifs aux grappas vieillies dix ans. Tous les prix sont ceux du menu actuel.</p>
+    </header>
+    <ol class="lockers">
+      {casiers.map((c) => (
+        <li>
+          <a class="locker" href={url(`carte/#${c.ancre}`)}>
+            <span class="locker__plate mono">N° {c.no}</span>
+            <span class="locker__key" aria-hidden="true"></span>
+            <h3 class="locker__title">{c.titre}</h3>
+            <p class="locker__meta mono">{c.meta}</p>
+            <p class="locker__text">{c.texte}</p>
+            <span class="locker__go">Ouvrir <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="suggest vault" aria-labelledby="sugg-titre">
+    <div class="wrap suggest__grid">
+      <div>
+        <p class="plate"><b>02</b> Suggestions du moment</p>
+        <h2 id="sugg-titre">La saison des cèpes.</h2>
+        <p class="note" style="margin-top:16px;max-width:36ch">Affiche de novembre 2026. Suggestions de décembre <span class="confirm">à confirmer</span> par téléphone.</p>
+      </div>
+      <ul class="sugg-list">
+        {suggestions.map((s) => (
+          <li>
+            <div><h3>{s.nom}</h3><p>{s.desc}</p></div>
+            <span class="mono price">{prix(s.prix)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="midi wrap" aria-labelledby="midi-titre">
+    <header class="sec-head">
+      <p class="plate"><b>03</b> Les midis d’école</p>
+      <h2 id="midi-titre">Cornets de pâtes et paninis maison.</h2>
+      <p class="sec-head__aside">Le midi, du lundi au vendredi les jours scolaires, sauf mardi et mercredi (jours de fermeture).</p>
+    </header>
+    <div class="midi__cols">
+      <div>
+        <h3 class="midi__h">Cornets de pâtes</h3>
+        <ul class="leaders">{cornets.map(([n, p]) => <li><span>{n}</span><span class="mono">{prix(p)}</span></li>)}</ul>
+      </div>
+      <div>
+        <h3 class="midi__h">Paninis</h3>
+        <ul class="leaders">{paninis.map(([n, p]) => <li><span>{n}</span><span class="mono">{prix(p)}</span></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="story wrap" aria-labelledby="story-titre">
+    <figure class="story__a reveal">
+      <Image src={bouchons} alt="Cadre de bouchons de liège posé en losange sur un mur orangé." widths={[400, 700]} sizes="(max-width: 860px) 60vw, 28vw" format="webp" />
+    </figure>
+    <div class="story__text">
+      <p class="plate"><b>04</b> L’histoire</p>
+      <h2 id="story-titre">Une banque, deux patrons, une pizzeria de quartier.</h2>
+      <p>Ouverte en octobre 2017, Doria a déménagé en mai 2023 dans une ancienne banque de Malonne. La salle des coffres est restée : on y mange entre les casiers. En cuisine, des produits maison, parfois bio, et deux bières du coin, la Philomène de Malonne et les Vulpio de Wépion.</p>
+      <a class="btn btn--ink" href={url('histoire/')}>Lire l’histoire</a>
+    </div>
+    <figure class="story__b reveal">
+      <Image src={roquette} alt="Assiette de roquette, tomates cerises et copeaux de fromage, filet de crème de balsamique." widths={[400, 640]} sizes="(max-width: 860px) 70vw, 24vw" format="webp" />
+    </figure>
+  </section>
+
+  <section class="visit vault" aria-labelledby="visit-titre">
+    <div class="wrap visit__grid">
+      <div>
+        <p class="plate"><b>05</b> Venir</p>
+        <h2 id="visit-titre">{adresse.rue}</h2>
+        <p class="visit__city">{adresse.ville}</p>
+        <div class="visit__cta">
+          <a class="btn btn--rust" href={tel.href}>Appeler <span class="mono">{tel.affiche}</span></a>
+          <a class="btn btn--ghost" href={emporter} rel="noopener">Commander à emporter</a>
+          <a class="btn btn--ghost" href={itineraire} rel="noopener">Itinéraire</a>
+        </div>
+      </div>
+      <table class="hours">
+        <caption class="sr-only">Horaires d’ouverture</caption>
+        <tbody>
+          {semaine.map((j) => (
+            <tr data-jour={j.idx}>
+              <th scope="row">{j.jour}</th>
+              <td class="mono">{j.plages.length ? j.plages.map((p) => <span class="pl">{`${p[0]}–${p[1]}`}</span>) : 'fermé'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ——— héros ——— */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); min-height: min(calc(100svh - var(--header-h)), 860px); }
+  .hero__text { padding: clamp(40px, 7vw, 104px) var(--gutter) 48px max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); display: flex; flex-direction: column; justify-content: center; }
+  .hero__title { font-size: clamp(3rem, 7.4vw, 7.6rem); line-height: 0.94; margin: 28px 0 32px; letter-spacing: -0.025em; }
+  .hero__title .l { display: block; }
+  .hero__title em { font-style: italic; font-weight: 400; color: var(--rust-light); }
+  .hero__lede { max-width: 44ch; font-size: 1.125rem; color: var(--on-vault-muted); }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .hero__status { margin-top: 28px; color: var(--on-vault-muted); }
+  .hero__media { position: relative; overflow: hidden; background: #2a2823; }
+  .hero__media :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+  .hero__media figcaption { position: absolute; left: 16px; bottom: 14px; margin: 0; color: #f3efe6; background: rgba(20, 19, 17, 0.72); padding: 6px 10px; }
+
+  /* entrée : une seule fois au chargement — titre en tête, le reste suit, la photo ne fait que se poser */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__kicker { animation: fade 500ms ease both; }
+    .hero__title .l { animation: rise 760ms var(--ease-out) both; }
+    .hero__title .l2 { animation-delay: 90ms; }
+    .hero__title .l3 { animation-delay: 160ms; }
+    .hero__lede, .hero__cta { animation: rise-sm 620ms var(--ease-out) 280ms both; }
+    .hero__status { animation: fade 400ms ease 420ms both; }
+    .hero__media :global(img) { animation: settle 1100ms var(--ease-out) both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__title, .hero__lede, .hero__cta { animation: fade 300ms ease both; }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(0.35em); } }
+  @keyframes rise-sm { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes settle { from { transform: scale(1.06); } }
+
+  .today { border-bottom: 1px solid var(--rule); background: var(--paper-2); }
+  .today__row { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; flex-wrap: wrap; padding-block: 10px; }
+  .today__link { font-size: 0.95rem; }
+
+  /* ——— en-têtes de section ——— */
+  .sec-head { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 48px; align-items: end; margin-bottom: 48px; }
+  .sec-head .plate { grid-column: 1 / -1; }
+  .sec-head h2 { font-size: clamp(2.3rem, 4.6vw, 4.2rem); }
+  .sec-head__aside { color: var(--ink-muted); max-width: 46ch; justify-self: end; }
+
+  /* ——— casiers ——— */
+  .casiers { padding-block: clamp(72px, 10vw, 136px); }
+  .lockers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); border-left: 1px solid var(--rule); }
+  .lockers li { border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .locker { position: relative; display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 22px 22px 26px; text-decoration: none; background: linear-gradient(180deg, #f4f1ea, var(--paper)); transition: background-color 200ms ease; }
+  .locker__plate { align-self: flex-start; font-size: 0.75rem; letter-spacing: 0.12em; padding: 4px 8px; border: 1px solid var(--rule); background: #f8f6f1; color: var(--ink-muted); }
+  .locker__key { position: absolute; top: 24px; right: 22px; width: 12px; height: 18px; }
+  .locker__key::before { content: ''; position: absolute; left: 2px; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+  .locker__key::after { content: ''; position: absolute; left: 4.5px; top: 6px; width: 3px; height: 10px; background: var(--ink); }
+  .locker__title { font-size: 2.4rem; margin-top: 40px; }
+  .locker__meta { font-size: 0.8rem; color: var(--rust); }
+  .locker__text { color: var(--ink-muted); font-size: 0.975rem; flex: 1; }
+  .locker__go { font-weight: 600; font-size: 0.95rem; }
+  .locker__go span { display: inline-block; transition: transform 200ms var(--ease-out); }
+  .locker:active { background: var(--paper-2); }
+  @media (hover: hover) and (pointer: fine) {
+    .locker:hover { background: #f8f6f1; }
+    .locker:hover .locker__go span { transform: translateX(4px); }
+  }
+
+  /* ——— suggestions ——— */
+  .suggest { padding-block: clamp(72px, 9vw, 120px); }
+  .suggest__grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: start; }
+  .suggest h2 { font-size: clamp(2.3rem, 4.6vw, 4.2rem); margin-top: 20px; }
+  .sugg-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(236, 232, 222, 0.3); }
+  .sugg-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 22px 0; border-bottom: 1px solid rgba(236, 232, 222, 0.14); }
+  .sugg-list h3 { font-size: 1.7rem; font-style: italic; font-weight: 400; }
+  .sugg-list p { color: var(--on-vault-muted); margin-top: 6px; font-size: 0.975rem; }
+  .price { font-size: 1.05rem; white-space: nowrap; }
+
+  /* ——— midis ——— */
+  .midi { padding-block: clamp(72px, 10vw, 136px); }
+  .midi__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .midi__h { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; margin-bottom: 8px; color: var(--ink-muted); }
+  .leaders { list-style: none; margin: 0; padding: 0; }
+  .leaders li { display: flex; align-items: baseline; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+  .leaders li span:first-child { flex: 1; }
+
+  /* ——— histoire ——— */
+  .story { display: grid; grid-template-columns: 0.8fr 1.2fr 0.7fr; gap: clamp(24px, 4vw, 64px); align-items: center; padding-block: 24px clamp(72px, 10vw, 136px); }
+  .story__a :global(img) { aspect-ratio: 3 / 4; object-fit: cover; width: 100%; }
+  .story__b { align-self: end; }
+  .story__b :global(img) { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
+  .story__text h2 { font-size: clamp(2.1rem, 3.8vw, 3.4rem); margin: 18px 0 22px; }
+  .story__text p { color: var(--ink-muted); max-width: 52ch; margin-bottom: 28px; }
+
+  /* ——— venir ——— */
+  .visit { padding-block: clamp(72px, 9vw, 120px); }
+  .visit__grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: start; }
+  .visit h2 { font-size: clamp(2.2rem, 4.4vw, 4rem); margin-top: 20px; }
+  .visit__city { font-family: var(--serif); font-style: italic; font-size: 1.6rem; color: var(--on-vault-muted); margin-top: 6px; }
+  .visit__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  .hours { width: 100%; border-collapse: collapse; }
+  .hours th, .hours td { padding: 13px 0; border-bottom: 1px solid rgba(236, 232, 222, 0.14); text-align: left; font-weight: 400; }
+  .hours td { text-align: right; color: var(--on-vault-muted); }
+  .hours .pl { white-space: nowrap; }
+  .hours .pl + .pl::before { content: ' · '; }
+  @media (max-width: 560px) { .hours .pl { display: block; } .hours .pl + .pl::before { content: none; } }
+  .hours tr[aria-current='date'] th, .hours tr[aria-current='date'] td { color: var(--on-vault); }
+  .hours tr[aria-current='date'] th::after { content: ' · aujourd’hui'; font-family: var(--mono); font-size: 0.75rem; color: var(--rust-light); }
+
+  @media (max-width: 1080px) {
+    .lockers { grid-template-columns: repeat(2, 1fr); }
+    .story { grid-template-columns: 1fr 1fr; }
+    .story__text { grid-column: 1 / -1; grid-row: 1; }
+  }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; min-height: 0; }
+    .hero__text { padding: 44px var(--gutter) 36px; }
+    .hero__media { aspect-ratio: 4 / 4.2; }
+    .sec-head { grid-template-columns: 1fr; }
+    .sec-head__aside { justify-self: start; }
+    .suggest__grid, .visit__grid, .midi__cols { grid-template-columns: 1fr; gap: 36px; }
+  }
+  @media (max-width: 560px) {
+    .lockers { grid-template-columns: 1fr; }
+    .locker__title { margin-top: 20px; }
+    .hero__title { font-size: clamp(2.7rem, 12.4vw, 3.4rem); }
+    .hero__cta .btn, .visit__cta .btn { flex: 1 1 100%; }
+    .story { grid-template-columns: 1fr 1fr; gap: 16px; }
+  }
+</style>

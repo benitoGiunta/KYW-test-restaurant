@@ -1,0 +1,266 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import d from '../data/donnees.json';
+import salle from '../assets/photos/09-tables-fauteuils-orange.jpg';
+import miroirs from '../assets/photos/11-salle-miroirs-ronds.jpg';
+import tartare from '../assets/photos/13-plat-tartare.jpg';
+import viande from '../assets/photos/14-plat-viande-service-table.jpg';
+import bar from '../assets/photos/10-bar-carrelage-vert.jpg';
+import shaker from '../assets/photos/17-cocktails-shaker.jpg';
+import chalet from '../assets/photos/20-chalet-hiver-table.jpg';
+import fondue from '../assets/photos/16-fondue-table.jpg';
+import facade from '../assets/photos/02-facade-vue-drone.jpg';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const plats = d.carte.flatMap((c) => c.plats.map((p) => ({ ...p, cat: c.categorie })));
+const pick = (n: string) => plats.find((p) => p.nom.startsWith(n))!;
+const signatures = [
+  pick('Carbonnade'),
+  pick('Poule au riz'),
+  pick('Os à moelle'),
+  pick('Fondus au fromage'),
+  pick('Pavé de bœuf'),
+];
+const cocktails = d.carte.find((c) => c.categorie === 'Cocktails')!.plats;
+---
+<Base
+  title="Les Terrasses de Crupet · Brasserie familiale au cœur du village"
+  description="Brasserie familiale à Crupet (Assesse) : carbonnade, vol-au-vent de Mamy, plats à partager, cocktails et chalet d'hiver. Cuisine ouverte 7 jours sur 7, 12 h – 14 h et 18 h – 22 h."
+>
+  <!-- HÉROS : photo de la salle + panneau carrelage + miroir rond -->
+  <section class="hero" aria-labelledby="h1">
+    <div class="hero-photo">
+      <Photo
+        src={salle}
+        alt="La salle des Terrasses de Crupet : fauteuils de velours orange, tables de chêne dressées, mur de pierre."
+        sizes="(min-width: 960px) 60vw, 100vw"
+        widths={[480, 720, 960, 1200]}
+        eager
+      />
+    </div>
+    <div class="hero-panel band-tile">
+      <div class="hero-text">
+        <p class="label hero-k">Brasserie · Crupet</p>
+        <h1 id="h1" class="display hero-title">Les Terrasses de Crupet</h1>
+        <p class="lede hero-sub">Un moment hors du temps au cœur du village. Une brasserie familiale où l'on vient manger en famille ou entre amis.</p>
+        <div class="hero-cta">
+          <a class="btn btn-reserve" href={d.reservation.url} target="_blank" rel="noopener">Réserver une table<span class="sr-only"> (Zenchef, nouvel onglet)</span></a>
+          <a class="btn btn-quiet" href={`${base}carte/`}>Voir la carte</a>
+        </div>
+        <p class="hero-hours small">Cuisine ouverte 7 jours sur 7 · 12 h – 14 h · 18 h – 22 h</p>
+      </div>
+      <div class="mirror hero-mirror">
+        <Photo src={miroirs} alt="" sizes="(min-width: 960px) 240px, 150px" widths={[300, 480]} />
+      </div>
+    </div>
+  </section>
+
+  <!-- INTRO : le lieu en trois faits sourcés -->
+  <section class="section intro">
+    <div class="wrap grid">
+      <div class="intro-head">
+        <p class="label dotted">Convivialité au cœur du village</p>
+        <h2 class="h-lg">Une brasserie de village, une salle pour toute la tablée.</h2>
+      </div>
+      <div class="intro-body">
+        <p class="lede">Rue Basse, au centre de Crupet : une cuisine savoureuse, des plats préparés avec des produits de qualité, et une équipe attachée à un service attentionné, le midi comme le soir.</p>
+        <ul class="facts" role="list">
+          <li><span class="label">Midi et soir</span><span>12 h – 14 h et 18 h – 22 h, du lundi au dimanche</span></li>
+          <li><span class="label">À partager</span><span>Rillettes de truite, petits gris de Warnant, planche des gourmands</span></li>
+          <li><span class="label">En hiver</span><span>Réservation possible dans le restaurant ou dans le chalet d'hiver</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUR LA CARTE -->
+  <section class="section band-raised carte-teaser" aria-labelledby="h-carte">
+    <div class="wrap grid">
+      <div class="ct-photos">
+        <Photo src={viande} alt="Une assiette de viande servie à table, verres de vin et couverts." sizes="(min-width: 960px) 30vw, 60vw" class="ct-a" reveal />
+        <Photo src={tartare} alt="Tartare de bœuf dressé sur une assiette bleue." sizes="(min-width: 960px) 24vw, 50vw" class="ct-b" reveal />
+      </div>
+      <div class="ct-list">
+        <p class="label dotted">Générosité du terroir</p>
+        <h2 id="h-carte" class="h-lg">Ce qu'on commande ici.</h2>
+        <ul class="menu-list" role="list">
+          {signatures.map((p) => (
+            <li class="menu-row">
+              <div class="line"><span class="name">{p.nom}</span><span class="leader" aria-hidden="true"></span><span class="price">{p.prix.replace(' ', '\u00a0')}</span></div>
+              {p.description && <p class="desc">{p.description}</p>}
+            </li>
+          ))}
+        </ul>
+        <p class="note-date">Extraits de la carte du 15 octobre ; les prix peuvent avoir évolué.</p>
+        <a class="btn btn-quiet" href={`${base}carte/`}>Toute la carte</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LE BAR : bande carrelage -->
+  <section class="section band-tile bar" aria-labelledby="h-bar">
+    <div class="wrap grid">
+      <div class="bar-text">
+        <p class="label">Le bar</p>
+        <h2 id="h-bar" class="h-lg">Derrière le carrelage vert, les cocktails.</h2>
+        <p class="lede muted">Spritz, mojito, Moscow Mule ou le cocktail maison ; des bières belges, de la Cristal au fût à l'Orval ; et pour finir, les cafés et thés Delahaut.</p>
+        <ul class="menu-list bar-list" role="list">
+          {cocktails.map((c) => (
+            <li class="menu-row"><div class="line"><span class="name">{c.nom}</span><span class="leader" aria-hidden="true"></span><span class="price">{c.prix.replace(' ', '\u00a0')}</span></div></li>
+          ))}
+        </ul>
+      </div>
+      <Photo src={bar} alt="Le bar habillé de carrelage hexagonal vert, verres suspendus au-dessus du comptoir." sizes="(min-width: 960px) 28vw, 50vw" class="bar-a" reveal />
+      <Photo src={shaker} alt="Au comptoir, trois mojitos préparés au shaker." sizes="(min-width: 960px) 22vw, 50vw" class="bar-b" reveal />
+    </div>
+  </section>
+
+  <!-- CHALET D'HIVER -->
+  <section class="section chalet" aria-labelledby="h-chalet">
+    <div class="wrap grid">
+      <Photo src={chalet} alt="Le chalet d'hiver : murs de planches, table dressée, panneau « Après-ski »." sizes="(min-width: 960px) 34vw, 100vw" class="ch-a" reveal />
+      <div class="ch-text">
+        <p class="label">Saison froide</p>
+        <h2 id="h-chalet" class="h-lg">Le chalet d'hiver.</h2>
+        <p class="lede">Murs de planches, plaids sur les chaises : le chalet accueille les tablées de la saison froide. On peut y réserver comme dans le restaurant.</p>
+        <p class="muted">Les photos de la maison y montrent des fondues ; leur présence à la carte est <em class="tbc">à confirmer</em>.</p>
+        <a class="btn btn-reserve" href={d.reservation.url} target="_blank" rel="noopener">Réserver au chalet<span class="sr-only"> (Zenchef, nouvel onglet)</span></a>
+      </div>
+      <Photo src={fondue} alt="Une fondue au fromage partagée à table, à la lueur des bougies." sizes="(min-width: 960px) 22vw, 60vw" class="ch-b" reveal />
+    </div>
+  </section>
+
+  <!-- FÊTES (actualité) -->
+  <section class="section band-night fetes-teaser" aria-labelledby="h-fetes">
+    <div class="wrap grid">
+      <div class="ft-text">
+        <p class="label ft-label">Fin d'année</p>
+        <h2 id="h-fetes" class="h-lg">Les menus de fêtes à emporter.</h2>
+        <p class="lede">De deux à quatre services, de 37 à 69 €, à retirer au restaurant le 24 ou le 31 décembre, entre 10 h et 15 h.</p>
+      </div>
+      <div class="ft-cta">
+        <a class="btn btn-quiet" href={`${base}fetes/`}>Voir les menus de fêtes</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- VENIR -->
+  <section class="section venir" aria-labelledby="h-venir">
+    <div class="wrap grid">
+      <Photo src={facade} alt="Vue aérienne de la façade des Terrasses de Crupet et de sa terrasse, dans la rue du village." sizes="(min-width: 960px) 58vw, 100vw" class="v-photo" reveal />
+      <div class="v-text">
+        <p class="label">Venir</p>
+        <h2 id="h-venir" class="h-lg">Rue Basse 13, Crupet.</h2>
+        <p>{d.adresse.cp} {d.adresse.commune}. Réservation en ligne ou au <a href={`tel:${d.telephone.replace(/\s/g, '')}`}>{d.telephone}</a>.</p>
+        <a class="btn btn-quiet" href={`${base}infos/`}>Horaires, accès et contact</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Héros ---------- */
+  .hero { display: grid; grid-template-columns: 1fr; }
+  .hero-photo :global(.photo) { aspect-ratio: 4 / 3.4; }
+  .hero-panel { position: relative; padding: 72px var(--margin) 48px; }
+  .hero-text { display: grid; gap: 20px; max-width: 34rem; }
+  .hero-title { color: var(--color-on-primary); }
+  .hero-sub { color: var(--color-primary-soft); }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+  .hero-hours { color: var(--color-primary-soft); }
+  .hero-mirror { position: absolute; width: 132px; top: -66px; right: var(--margin); }
+
+  @media (min-width: 960px) {
+    .hero {
+      grid-template-columns: 60fr 40fr;
+      min-height: min(calc(100svh - var(--header-h)), 860px);
+    }
+    .hero-photo { position: relative; }
+    .hero-photo :global(.photo) { position: absolute; inset: 0; aspect-ratio: auto; }
+    .hero-panel {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 64px clamp(32px, 4vw, 64px) 64px clamp(104px, 10vw, 160px);
+    }
+    .hero-mirror { width: clamp(150px, 15vw, 230px); top: auto; bottom: 12%; right: auto; left: 0; translate: -50% 0; }
+  }
+
+  /* Entrée du héros (Emil « choreograph ») : titre = lead, sous-titre et CTA en appui, miroir s'ouvre ; photo LCP statique. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-k { animation: hero-fade 420ms var(--ease-out) both; }
+    .hero-title { animation: hero-rise 640ms var(--ease-out) both; --rise: 16px; }
+    .hero-sub { animation: hero-rise 560ms var(--ease-out) 90ms both; --rise: 10px; }
+    .hero-cta, .hero-hours { animation: hero-rise 520ms var(--ease-out) 160ms both; --rise: 6px; }
+    .hero-mirror :global(.photo) { animation: mirror-open 760ms var(--ease-out) 120ms both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-text > * { animation: hero-fade 300ms ease both; }
+  }
+  @keyframes hero-rise { from { opacity: 0; transform: translateY(var(--rise, 12px)); } }
+  @keyframes hero-fade { from { opacity: 0; } }
+  @keyframes mirror-open { from { clip-path: circle(12% at 50% 50%); } to { clip-path: circle(71% at 50% 50%); } }
+
+  /* ---------- Intro ---------- */
+  .intro-head, .intro-body { grid-column: 1 / -1; }
+  .intro-head { display: grid; gap: 16px; margin-bottom: 32px; }
+  .intro-body { display: grid; gap: 40px; }
+  .facts { display: grid; gap: 0; }
+  .facts li { display: grid; gap: 6px; padding-block: 18px; border-top: 1px solid var(--color-rule); }
+  .facts li:last-child { border-bottom: 1px solid var(--color-rule); }
+  .facts .label { color: var(--color-copper); }
+  @media (min-width: 960px) {
+    .intro-head { grid-column: 1 / span 5; margin: 0; align-content: start; }
+    .intro-body { grid-column: 7 / span 6; }
+    .facts li { grid-template-columns: 11rem 1fr; align-items: baseline; }
+  }
+
+  /* ---------- Carte (extrait) ---------- */
+  .ct-photos { grid-column: 1 / -1; display: grid; grid-template-columns: 3fr 2fr; gap: 16px; align-items: end; margin-bottom: 40px; }
+  .ct-photos :global(.ct-a) { aspect-ratio: 2 / 3; }
+  .ct-photos :global(.ct-b) { aspect-ratio: 1; margin-bottom: 15%; }
+  .ct-list { grid-column: 1 / -1; display: grid; gap: 20px; justify-items: start; }
+  .ct-list .menu-list { width: 100%; margin-top: 8px; }
+  @media (min-width: 960px) {
+    .ct-photos { grid-column: 1 / span 6; margin: 0; }
+    .ct-list { grid-column: 8 / span 5; align-content: center; }
+  }
+
+  /* ---------- Bar ---------- */
+  .bar-text { grid-column: 1 / -1; display: grid; gap: 20px; margin-bottom: 40px; }
+  .bar-list { margin-top: 8px; }
+  .bar :global(.bar-a) { grid-column: 1 / span 7; aspect-ratio: 9 / 14; }
+  .bar :global(.bar-b) { grid-column: 8 / span 5; aspect-ratio: 9 / 14; align-self: end; margin-bottom: -96px; }
+  @media (min-width: 960px) {
+    .bar-text { grid-column: 1 / span 5; margin: 0; align-content: center; }
+    .bar :global(.bar-a) { grid-column: 7 / span 3; grid-row: 1; }
+    .bar :global(.bar-b) { grid-column: 10 / span 3; grid-row: 1; margin: 0 0 -160px; }
+  }
+
+  /* ---------- Chalet ---------- */
+  .chalet { padding-top: clamp(140px, 14vw, 220px); }
+  .chalet :global(.ch-a) { grid-column: 1 / -1; aspect-ratio: 4 / 5; }
+  .ch-text { grid-column: 1 / -1; display: grid; gap: 18px; justify-items: start; margin-top: 32px; }
+  .chalet :global(.ch-b) { grid-column: 6 / -1; aspect-ratio: 9 / 14; margin-top: 32px; }
+  @media (min-width: 960px) {
+    .chalet :global(.ch-a) { grid-column: 1 / span 4; grid-row: 1; aspect-ratio: 2 / 3; }
+    .ch-text { grid-column: 5 / span 5; grid-row: 1; align-self: center; margin: 0; padding-inline: 24px; }
+    .chalet :global(.ch-b) { grid-column: 10 / span 3; grid-row: 1; align-self: end; margin: 0 0 -48px; }
+  }
+
+  /* ---------- Fêtes ---------- */
+  .ft-text { grid-column: 1 / -1; display: grid; gap: 16px; }
+  .ft-label { color: var(--color-copper-light); }
+  .ft-cta { grid-column: 1 / -1; margin-top: 28px; }
+  @media (min-width: 960px) {
+    .ft-text { grid-column: 1 / span 8; }
+    .ft-cta { grid-column: 10 / span 3; align-self: end; justify-self: end; margin: 0; }
+  }
+
+  /* ---------- Venir ---------- */
+  .venir :global(.v-photo) { grid-column: 1 / -1; aspect-ratio: 1200 / 738; }
+  .v-text { grid-column: 1 / -1; display: grid; gap: 16px; justify-items: start; margin-top: 32px; }
+  @media (min-width: 960px) {
+    .venir :global(.v-photo) { grid-column: 1 / span 7; }
+    .v-text { grid-column: 9 / span 4; align-self: center; margin: 0; }
+  }
+</style>

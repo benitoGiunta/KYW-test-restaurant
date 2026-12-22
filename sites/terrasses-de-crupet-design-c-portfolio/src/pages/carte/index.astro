@@ -1,0 +1,135 @@
+---
+import Base from '../../layouts/Base.astro';
+import MenuTable from '../../components/MenuTable.astro';
+import { Picture } from 'astro:assets';
+import { site } from '../../data/site';
+import data from '../../data/carte.json';
+import planche from '../../assets/photos/15-plateau-fondue.jpg';
+import plat from '../../assets/photos/14-plat-viande-service-table.jpg';
+import cocktail from '../../assets/photos/18-cocktail-orange-table.jpg';
+
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const cuisine = data.carte.filter((c) => ['À partager', 'Entrées', 'Plats', 'Enfants', 'Desserts'].includes(c.categorie));
+const boissons = data.carte.filter((c) => !cuisine.includes(c));
+---
+<Base
+  page="carte"
+  title="La carte · Les Terrasses de Crupet, brasserie à Crupet"
+  description="La carte des Terrasses de Crupet : plats à partager, carbonnade à la bière, vol-au-vent de Mamy, pavé de bœuf flambé, carte enfants, desserts, cocktails, bières belges et vins. Prix de la carte du 15 octobre."
+>
+  <header class="page-head">
+    <div class="wrap grid">
+      <div class="head-text">
+        <p class="label muted">La carte</p>
+        <h1 class="display-xl">De quoi partager, <em>et de quoi rester.</em></h1>
+        <p class="body-lg muted">Cuisine de brasserie et de terroir, plats à poser au milieu de la table, une carte pour les enfants. Les suggestions du moment se demandent en salle.</p>
+        <p class="note">Carte datée du 15 octobre (année à confirmer) : prix indicatifs, susceptibles d’avoir changé.</p>
+      </div>
+      <nav class="toc" aria-label="Rubriques de la carte">
+        <p class="label muted toc-title">Rubriques</p>
+        <ul>
+          {data.carte.map((c) => <li><a href={`#${slug(c.categorie)}`}>{c.categorie}</a></li>)}
+          <li><a href="#menus-de-fetes">Menus de fêtes</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="section-tight" aria-label="La cuisine">
+    <div class="wrap grid carte-grid">
+      <div class="col-main">
+        {cuisine.map((c) => <MenuTable id={slug(c.categorie)} titre={c.categorie} plats={c.plats} />)}
+      </div>
+      <aside class="col-side" aria-label="Photos de la maison">
+        <figure class="reveal">
+          <div class="photo"><Picture src={planche} formats={['avif', 'webp']} widths={[400, 700, 1000]} sizes="(min-width: 60rem) 34vw, 100vw" alt="Une planche de charcuteries et de fromage à partager, à côté d’un caquelon." loading="lazy" /></div>
+          <figcaption>À partager, au milieu de la table.</figcaption>
+        </figure>
+        <figure class="reveal">
+          <div class="photo tall"><Picture src={plat} formats={['avif', 'webp']} widths={[400, 800]} sizes="(min-width: 60rem) 34vw, 100vw" alt="Une assiette de viande et de pommes de terre servie à table." loading="lazy" /></div>
+          <figcaption>Le service, à l’assiette.</figcaption>
+        </figure>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-tight on-stone" aria-label="Boissons">
+    <div class="wrap grid carte-grid">
+      <div class="col-main">
+        {boissons.map((c) => <MenuTable id={slug(c.categorie)} titre={c.categorie} plats={c.plats} />)}
+        <p class="note">Extrait : la carte des vins complète compte une cinquantaine de références, de la France à l’Italie, dont plusieurs en bio.</p>
+      </div>
+      <aside class="col-side" aria-label="Photo du bar">
+        <figure class="reveal">
+          <div class="photo"><Picture src={cocktail} formats={['avif', 'webp']} widths={[400, 800, 1200]} sizes="(min-width: 60rem) 34vw, 100vw" alt="Un cocktail ambré garni de menthe, sur une table en bois." loading="lazy" /></div>
+          <figcaption>Cocktail de la maison.</figcaption>
+        </figure>
+      </aside>
+    </div>
+  </section>
+
+  <section id="menus-de-fetes" class="section on-green fetes" aria-labelledby="t-fetes">
+    <div class="wrap grid">
+      <div class="fetes-head">
+        <p class="label">À emporter</p>
+        <h2 id="t-fetes" class="display-lg">Menus de fêtes, <em>à retirer au restaurant.</em></h2>
+        <p class="prose">Retrait le 24 ou le 31 décembre, de 10h à 15h. Commande avant le 20 décembre pour le 24, avant le 27 décembre pour le 31.</p>
+        <p class="note fetes-note">Offre de fin d’année publiée par le restaurant, à confirmer.</p>
+        <a class="btn btn-primary" href={site.telHref}>Commander au {site.telephone}</a>
+      </div>
+      <ul class="fetes-list">
+        {data.menus.map((m) => (
+          <li>
+            <h3 class="headline-sm">{m.nom.replace('Menu de fêtes à emporter, ', '').replace(/^./, (x) => x.toUpperCase())}</h3>
+            <p class="fetes-price">{m.prix}</p>
+            <p class="fetes-desc">{m.description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head { padding-block: var(--spacing-2xl) var(--spacing-xl); }
+  .head-text { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+  .head-text .body-lg { max-inline-size: 36rem; }
+  .toc { align-self: end; }
+  .toc-title { margin-block-end: var(--spacing-xs); }
+  .toc ul { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); }
+  .toc a {
+    display: inline-flex; align-items: center; min-block-size: 44px; padding: 0 var(--spacing-md);
+    border: 1px solid var(--color-line); border-radius: var(--radius-full);
+    color: var(--color-ink); text-decoration: none; background: var(--color-surface);
+    transition: border-color var(--motion-quick), color var(--motion-quick);
+  }
+  .toc a:hover { border-color: var(--color-secondary); color: var(--color-secondary); }
+  @media (min-width: 60rem) {
+    .head-text { grid-column: 1 / span 7; }
+    .toc { grid-column: 9 / -1; }
+  }
+
+  .section-tight { padding-block: var(--spacing-2xl) var(--section); }
+  .col-main { display: flex; flex-direction: column; gap: var(--spacing-3xl); }
+  .col-side { display: flex; flex-direction: column; gap: var(--spacing-xl); }
+  .col-side .photo { aspect-ratio: 4 / 3; }
+  .col-side .photo.tall { aspect-ratio: 4 / 5; }
+  @media (max-width: 59.99rem) { .col-side { display: none; } }
+  @media (min-width: 60rem) {
+    .col-main { grid-column: 1 / span 7; }
+    .col-side { grid-column: 9 / -1; position: sticky; inset-block-start: 6rem; align-self: start; }
+  }
+
+  .fetes-head { display: flex; flex-direction: column; gap: var(--spacing-lg); align-items: start; }
+  .fetes-head .label { color: var(--color-tertiary); }
+  .fetes-note { color: var(--color-on-primary); }
+  .fetes-note::before { background: var(--color-tertiary); }
+  .fetes-list { display: grid; gap: var(--spacing-md); }
+  .fetes-list li { padding: var(--spacing-lg); border: 1px solid color-mix(in srgb, var(--color-on-primary) 30%, transparent); border-radius: var(--radius-sm); }
+  .fetes-price { margin-block: var(--spacing-xs); font-weight: 600; color: var(--color-tertiary); font-feature-settings: var(--font-feature-price); }
+  .fetes-desc { color: color-mix(in srgb, var(--color-on-primary) 88%, transparent); }
+  @media (min-width: 60rem) {
+    .fetes-head { grid-column: 1 / span 5; }
+    .fetes-list { grid-column: 7 / -1; }
+  }
+</style>

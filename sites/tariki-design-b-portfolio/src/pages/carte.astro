@@ -1,0 +1,222 @@
+---
+import Base from '../layouts/Base.astro';
+import { resto, carteSoir, sandwichs, formuleMidi, debutVoyage, prix } from '../data/tariki.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const tabs = [
+  { id: 'soir', label: 'Le soir', sub: 'lun–sam · 18:00–21:00' },
+  { id: 'midi', label: 'Le midi', sub: 'mer–sam · 11:30–14:00' },
+];
+---
+<Base
+  title="La carte · Tariki, Namur"
+  description="La carte de Tariki : à grignoter, mezzés à partager, grillades au feu de bois, desserts ; le midi, sandwichs à 9 € et formule à 17 €."
+  page="carte"
+>
+  <section class="carte-hero">
+    <div class="wrap enter">
+      <p class="eyebrow" style="--d:0ms">La carte</p>
+      <h1 class="h-xl" style="--d:0ms; --rise:16px">Mezzés, braises<br />et douceurs.</h1>
+      <p class="lede" style="--d:120ms; --rise:10px">Une carte volontairement courte, pensée pour être partagée. Les grillades cuisent au charbon, à flamme ouverte.</p>
+    </div>
+  </section>
+
+  <section class="wrap carte-body" data-tabs>
+    <div class="tabs-bar">
+      <div class="tabs-wrap">
+        <div role="tablist" aria-label="Services" class="tablist">
+          {tabs.map((t, i) => (
+            <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={t.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="tab">
+              <span class="tab-l">{t.label}</span><span class="tab-s num">{t.sub}</span>
+            </button>
+          ))}
+        </div>
+        <div class="tablist tablist-copy" aria-hidden="true" data-tabs-copy>
+          {tabs.map((t) => (<span class="tab"><span class="tab-l">{t.label}</span><span class="tab-s num">{t.sub}</span></span>))}
+        </div>
+      </div>
+      <p class="small muted tabs-note">Prix indicatifs, à confirmer sur place.</p>
+    </div>
+
+    <div id="soir" role="tabpanel" aria-labelledby="tab-soir" class="panel" data-panel tabindex="-1">
+      <div class="soir-grid">
+        <nav class="cat-nav" aria-label="Rubriques du soir">
+          <ul>
+            {carteSoir.map((c) => <li><a href={`#${c.id}`}>{c.titre}<span class="num">{c.plats.length}</span></a></li>)}
+          </ul>
+        </nav>
+        <div class="cats">
+          <aside class="voyage">
+            <div>
+              <p class="voyage-k">Pour commencer à deux</p>
+              <h2 class="voyage-h">{debutVoyage.nom}</h2>
+              <p>{debutVoyage.description}</p>
+            </div>
+            <p class="voyage-p"><span class="num">{debutVoyage.prix} €</span><span>{debutVoyage.conditions} · à confirmer</span></p>
+          </aside>
+          {carteSoir.map((c) => (
+            <section class="cat" id={c.id} aria-labelledby={`h-${c.id}`}>
+              <header class="cat-head">
+                <h2 id={`h-${c.id}`} class="h-m">{c.titre}</h2>
+                {c.note && <p class="muted">{c.note}</p>}
+              </header>
+              <ul class="dishes">
+                {c.plats.map(([n, d, p]) => (
+                  <li class="dish">
+                    <h3 class="dish-n">{n}</h3>
+                    <p class="dish-d">{d}</p>
+                    <p class="dish-p num"><span class="visually-hidden">Prix : </span>{prix(p)}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div id="midi" role="tabpanel" aria-labelledby="tab-midi" class="panel panel-midi" data-panel tabindex="-1">
+      <div class="midi-grid">
+        <div class="formule">
+          <p class="formule-k">Du mercredi au samedi, 11:30–14:00</p>
+          <h2 class="formule-h">{formuleMidi.nom}</h2>
+          <p class="formule-p num">{formuleMidi.prix} €</p>
+          <ol class="formule-steps">
+            {formuleMidi.etapes.map(([t, d], i) => (
+              <li><span class="num">{i + 1}</span><div><strong>{t}</strong><span>{d}</span></div></li>
+            ))}
+          </ol>
+        </div>
+        <section class="cat" aria-labelledby="h-sandwichs">
+          <header class="cat-head">
+            <h2 id="h-sandwichs" class="h-m">Sandwichs au feu de bois</h2>
+            <p class="muted">9 € pièce, ou en formule.</p>
+          </header>
+          <ul class="dishes">
+            {sandwichs.map(([n, d, p]) => (
+              <li class="dish">
+                <h3 class="dish-n">{n}</h3>
+                <p class="dish-d">{d}</p>
+                <p class="dish-p num"><span class="visually-hidden">Prix : </span>{prix(p)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <div class="allergenes">
+      <p><strong>Allergènes.</strong> Fruits à coque, lait et sésame sont présents dans plusieurs plats. Signalez-nous toute allergie en réservant ou à votre arrivée.</p>
+      <div class="allergenes-ctas">
+        <a class="btn btn-primary" href={resto.reservation} rel="noopener">Réserver une table</a>
+        <a class="btn btn-ghost num" href={resto.telHref}>{resto.telephone}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .carte-hero { padding: clamp(40px, 6vw, 88px) 0 clamp(36px, 4vw, 56px); }
+  .carte-hero .wrap { display: grid; gap: 22px; }
+  .carte-hero .eyebrow, .carte-hero .lede { margin: 0; }
+  .carte-hero .eyebrow { animation-name: fade; }
+
+  .carte-body { padding-bottom: clamp(72px, 9vw, 120px); }
+  .tabs-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 0; border-top: 1px solid var(--ink); margin-bottom: clamp(36px, 5vw, 64px); }
+  .tabs-note { margin: 0; }
+  :global(html:not(.js)) .tabs-wrap { display: none; }
+  .tabs-wrap { position: relative; display: inline-block; }
+  .tablist { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--paper-2); }
+  .tab {
+    display: inline-flex; align-items: baseline; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px;
+    border: 0; background: transparent; color: var(--ink-2); font: inherit; cursor: pointer; align-items: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tab-l { font: 400 1.25rem/1 var(--font-display); }
+  .tab-s { font-size: 0.8125rem; color: var(--ink-3); }
+  /* Copie « active » superposée, révélée par clip-path : texte et fond changent ensemble. */
+  .tablist-copy {
+    position: absolute; inset: 0; background: var(--ink); pointer-events: none;
+    clip-path: inset(0 100% 0 0 round 999px);
+    transition: clip-path var(--dur-tab) var(--ease-in-out);
+  }
+  .tablist-copy .tab { color: var(--paper); }
+  .tablist-copy .tab-s { color: #cdbfa9; }
+  .tablist-copy { padding: 5px; background: transparent; }
+  .tablist-copy .tab { background: transparent; }
+  .tablist-copy::before { content: ''; position: absolute; inset: 0; background: var(--ink); border-radius: 999px; z-index: -1; }
+  .tablist-copy { isolation: isolate; }
+  @media (prefers-reduced-motion: reduce) { .tablist-copy { transition: none; } }
+
+  .panel:focus { outline: none; }
+  :global(.js) [data-tabs]:not([data-ready]) .panel-midi { display: none; }
+  :global(html:not(.js)) .panel-midi { margin-top: 96px; }
+
+  .soir-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .cat-nav { position: sticky; top: 110px; }
+  .cat-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .cat-nav a {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; text-decoration: none; color: var(--ink-2); font-weight: 500;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  .cat-nav a span { font-size: 0.8125rem; color: var(--ink-3); }
+  @media (hover: hover) and (pointer: fine) { .cat-nav a:hover { background: var(--paper-2); color: var(--ink); } }
+
+  .cats { display: grid; gap: clamp(56px, 7vw, 88px); }
+  .voyage {
+    display: grid; grid-template-columns: 1fr auto; gap: 24px 40px; align-items: end; padding: clamp(24px, 3vw, 36px); border-radius: 20px;
+    background: var(--char); color: var(--on-char);
+  }
+  .voyage p { margin: 0; color: var(--on-char-2); max-width: 36em; }
+  .voyage-k { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--ocre) !important; margin-bottom: 10px !important; }
+  .voyage-h { font-size: clamp(1.75rem, 3vw, 2.5rem); margin-bottom: 12px; }
+  .voyage-p { display: grid; justify-items: end; text-align: right; gap: 4px; }
+  .voyage-p .num { font: 400 clamp(2.5rem, 4vw, 3.25rem)/1 var(--font-display); color: var(--ocre); }
+  .voyage-p span:last-child { font-size: 0.8125rem; max-width: 16em; }
+
+  .cat { scroll-margin-top: 100px; }
+  .cat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--ink); }
+  .cat-head p { margin: 0; }
+  .dishes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+  .dish { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'n p' 'd p'; column-gap: 20px; row-gap: 4px; padding: 20px 0; border-bottom: 1px solid var(--line); align-content: start; }
+  .dish-n { grid-area: n; font: 600 1.0625rem/1.3 var(--font-body); letter-spacing: 0; }
+  .dish-d { grid-area: d; margin: 0; color: var(--ink-3); font-size: 0.9375rem; line-height: 1.5; }
+  .dish-p { grid-area: p; margin: 0; font-weight: 600; white-space: nowrap; }
+
+  .midi-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .midi-grid .dishes { grid-template-columns: 1fr; }
+  .formule { background: var(--ocre); color: var(--char); border-radius: 20px; padding: clamp(24px, 3vw, 40px); display: grid; gap: 10px; }
+  .formule-k { margin: 0; font-size: 0.8125rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+  .formule-h { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .formule-p { margin: 0 0 10px; font: 400 clamp(3.5rem, 6vw, 5rem)/1 var(--font-display); }
+  .formule-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid rgb(21 17 13 / 25%); }
+  .formule-steps li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgb(21 17 13 / 25%); }
+  .formule-steps li > span { font-weight: 600; }
+  .formule-steps div { display: grid; }
+  .formule-steps div span { font-size: 0.9375rem; color: #3b2d1c; }
+
+  .allergenes { margin-top: clamp(56px, 7vw, 96px); padding: clamp(22px, 3vw, 32px); border-radius: 20px; background: var(--paper-2); display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .allergenes p { margin: 0; max-width: 40em; }
+  .allergenes-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  @media (max-width: 960px) {
+    .soir-grid { grid-template-columns: 1fr; }
+    .cat-nav { position: static; }
+    .cat-nav ul { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cat-nav a { background: var(--paper-2); padding: 8px 14px; border-radius: 999px; font-size: 0.9375rem; }
+    .cat-nav a span { display: none; }
+    .midi-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 700px) {
+    .dishes { grid-template-columns: 1fr; }
+    .voyage { grid-template-columns: 1fr; }
+    .voyage-p { justify-items: start; text-align: left; }
+  }
+  @media (max-width: 480px) {
+    .tabs-wrap, .tablist { display: flex; width: 100%; }
+    .tablist { width: 100%; }
+    .tab { flex: 1; flex-direction: column; justify-content: center; gap: 4px; min-height: 60px; padding: 0 10px; border-radius: 24px; }
+    .tablist-copy { clip-path: inset(0 100% 0 0 round 24px); }
+    .tablist-copy::before { border-radius: 24px; }
+    .tab-s { font-size: 0.75rem; }
+  }
+</style>

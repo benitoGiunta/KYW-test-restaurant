@@ -1,0 +1,42 @@
+---
+// État d'ouverture calculé à l'heure de Namur (Europe/Brussels) à partir des horaires relevés.
+import { semaine } from '../data';
+interface Props { classe?: string }
+const { classe = '' } = Astro.props;
+---
+<p class={`statut ${classe}`} data-statut data-semaine={JSON.stringify(semaine.map((j) => j.services))}>
+  <span class="pastille" aria-hidden="true"></span>
+  <span class="statut__texte">Midi du mardi au vendredi, soir du mardi au samedi</span>
+</p>
+
+<script>
+  const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const min = (h: string) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+  function maintenant() {
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+    const jour = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+    return { jour, m: Number(get('hour')) * 60 + Number(get('minute')) };
+  }
+  function calcul(sem: [string, string][][]) {
+    const { jour, m } = maintenant();
+    for (const [o, f] of sem[jour]) {
+      if (m >= min(o) && m < min(f)) return { etat: 'ouvert', texte: `Ouvert maintenant, jusqu’à ${f}` };
+      if (m < min(o)) return { etat: 'ferme', texte: `Fermé pour l’instant, ouvre aujourd’hui à ${o}` };
+    }
+    for (let k = 1; k <= 7; k++) {
+      const j = (jour + k) % 7;
+      if (sem[j].length) return { etat: 'ferme', texte: `Fermé, rouvre ${k === 1 ? 'demain' : jours[j]} à ${sem[j][0][0]}` };
+    }
+    return null;
+  }
+  document.querySelectorAll<HTMLElement>('[data-statut]').forEach((el) => {
+    try {
+      const r = calcul(JSON.parse(el.dataset.semaine || '[]'));
+      if (!r) return;
+      el.dataset.etat = r.etat;
+      const t = el.querySelector('.statut__texte');
+      if (t) t.textContent = r.texte;
+    } catch { /* garde le texte statique */ }
+  });
+</script>

@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, tel, telHref, shopUrl } from '../data/site';
+const jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+---
+<Base title="Infos pratiques" description="Yayami Sushi, rue de Bruxelles 15 à Namur : horaires (7 j/7, 12 h – 14 h et 18 h – 22 h), téléphone 081 34 37 89, commande en ligne, zones de livraison et paiement." current="infos">
+  <div class="wrap infos-head">
+    <p class="label">Infos pratiques</p>
+    <h1 class="display">Rue de Bruxelles&nbsp;15.</h1>
+    <p class="lead">5000 Namur. Ouvert tous les jours, midi et soir. Commande par téléphone ou sur yayami.be, à emporter ou en livraison.</p>
+    <div class="infos-cta">
+      <a class="btn btn--primary" href={telHref}>Appeler le {tel}</a>
+      <a class="btn btn--ghost" href={shopUrl} rel="noopener">Commander sur yayami.be</a>
+    </div>
+  </div>
+
+  <div class="wrap infos-grid">
+    <section aria-labelledby="h-horaires">
+      <h2 id="h-horaires" class="h2">Horaires</h2>
+      <table class="horaires">
+        <caption class="sr-only">Horaires d'ouverture, identiques tous les jours</caption>
+        <thead class="sr-only"><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+        <tbody>
+          {jours.map((j) => (
+            <tr data-jour={j}>
+              <th scope="row">{j}</th>
+              <td class="num">12 h – 14 h</td>
+              <td class="num">18 h – 22 h</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="unconfirmed note">Jours fériés et congés : à confirmer par téléphone.</p>
+    </section>
+
+    <section aria-labelledby="h-acces">
+      <h2 id="h-acces" class="h2">Adresse &amp; accès</h2>
+      <address class="adresse">Yayami Sushi<br />Rue de Bruxelles 15<br />5000 Namur</address>
+      <ul class="liens">
+        <li><a class="lien" href={site.itineraire} rel="noopener">Itinéraire (Google Maps)</a></li>
+        <li><a class="lien" href={site.osm} rel="noopener">Voir sur OpenStreetMap</a></li>
+      </ul>
+      <p class="unconfirmed note">Stationnement et accessibilité PMR : à confirmer.</p>
+    </section>
+
+    <section aria-labelledby="h-livraison">
+      <h2 id="h-livraison" class="h2">Livraison &amp; retrait</h2>
+      <dl class="faits">
+        <div><dt class="label">Livraison</dt><dd>Gratuite à partir de 30&nbsp;€ de commande.</dd></div>
+        <div><dt class="label">Codes postaux livrés</dt><dd class="codes">{site.codesLivraison.map((c) => <span class="num">{c}</span>)}</dd></div>
+        <div><dt class="label">À emporter</dt><dd>−10&nbsp;% en venant chercher sur place.</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="h-paiement">
+      <h2 id="h-paiement" class="h2">Paiement</h2>
+      <ul class="paiement">{site.paiement.map((p) => <li>{p}</li>)}</ul>
+      <h2 class="h2 resa">Réserver une table</h2>
+      <p class="muted">La maison publie la commande à emporter et la livraison ; l'accueil en salle et la réservation sont <span class="unconfirmed">à confirmer</span>. Le plus simple : appeler le <a class="lien nowrap" href={telHref}>{tel}</a>.</p>
+    </section>
+  </div>
+
+  <script slot="scripts" is:inline>
+    // Met en évidence le jour courant (heure de Bruxelles).
+    (() => {
+      const j = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date());
+      const row = document.querySelector(`.horaires tr[data-jour="${j.charAt(0).toUpperCase() + j.slice(1)}"]`);
+      if (row) { row.classList.add('today'); row.querySelector('th').insertAdjacentHTML('beforeend', ' <span class="today__tag">aujourd’hui</span>'); }
+    })();
+  </script>
+</Base>
+
+<style>
+  .infos-head { display: grid; gap: 20px; padding-block: var(--spacing-xl); }
+  .infos-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .infos-grid { display: grid; gap: var(--spacing-xl); padding-top: var(--spacing-lg); }
+  @media (min-width: 900px) { .infos-grid { grid-template-columns: 1fr 1fr; gap: var(--spacing-xl) var(--spacing-xxl); } }
+  .infos-grid > section { display: grid; gap: 16px; align-content: start; border-top: 1px solid var(--color-surface-line); padding-top: 24px; }
+  .horaires { width: 100%; border-collapse: collapse; }
+  .horaires th, .horaires td { padding: 10px 0; border-bottom: 1px solid var(--color-surface-line); text-align: left; font-weight: 400; }
+  .horaires th { font-weight: 600; }
+  .horaires td { text-align: right; color: var(--color-on-surface-muted); padding-left: 16px; white-space: nowrap; }
+  .horaires :global(tr.today) th, .horaires :global(tr.today) td { color: var(--color-on-surface); }
+  .horaires :global(.today__tag) { display: block; margin-top: 2px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-primary); }
+  .note { margin-top: 4px; }
+  .adresse { font-style: normal; font-size: var(--fs-body-lg); line-height: 1.5; }
+  .liens { display: grid; gap: 10px; }
+  .faits { display: grid; gap: 16px; }
+  .faits > div { display: grid; gap: 4px; }
+  .codes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .codes span { padding: 4px 10px; border: 1px solid var(--color-surface-line); border-radius: var(--rounded-sm); font-weight: 600; }
+  .paiement { display: flex; flex-wrap: wrap; gap: 8px; }
+  .paiement li { padding: 6px 12px; border: 1px solid var(--color-surface-line); border-radius: var(--rounded-sm); font-size: 0.95rem; }
+  .muted .unconfirmed { font-size: inherit; }
+  .resa { margin-top: var(--spacing-md); }
+</style>

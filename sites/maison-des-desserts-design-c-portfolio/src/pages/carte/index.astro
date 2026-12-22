@@ -1,0 +1,126 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import data from '../../data/maison.json';
+import millefeuille from '../../assets/06-patisserie-millefeuille.jpg';
+import mie from '../../assets/15-mie-baguette.jpg';
+
+// Titres et précisions (horaires de service) tirés tels quels des intitulés de la carte de la maison.
+const meta: Record<string, { id: string; titre: string; note?: string; groupe: string }> = {
+  "Suggestions du moment (carte d'automne, sur ardoise)": { id: 'suggestions', titre: 'Suggestions du moment', note: "Carte d'automne, à l'ardoise : elle change avec les saisons.", groupe: 'Au salon, salé' },
+  'La cuisine (servie de 12h00 à 15h00)': { id: 'cuisine-midi', titre: 'La cuisine de midi', note: 'Servie de 12 h à 15 h.', groupe: 'Au salon, salé' },
+  'La cuisine (servie de 11h30 à 17h30)': { id: 'cuisine-journee', titre: 'La cuisine de la journée', note: 'Servie de 11 h 30 à 17 h 30.', groupe: 'Au salon, salé' },
+  'Petit déjeuner (8h30 à 10h30) et sur le pouce': { id: 'petit-dejeuner', titre: 'Petit déjeuner et sur le pouce', note: 'Petit déjeuner de 8 h 30 à 10 h 30.', groupe: 'Au salon, salé' },
+  'Suggestions desserts et boissons (9h à 17h30)': { id: 'suggestions-desserts', titre: 'Suggestions desserts et boissons', note: 'De 9 h à 17 h 30.', groupe: 'Au salon, sucré' },
+  'Pâtisseries et assiettes': { id: 'patisseries', titre: 'Pâtisseries et assiettes', groupe: 'Au salon, sucré' },
+  'Crêpes': { id: 'crepes', titre: 'Crêpes', groupe: 'Au salon, sucré' },
+  'Glaces': { id: 'glaces', titre: 'Glaces', groupe: 'Au salon, sucré' },
+  'Gaufres, vacherins et milk-shakes': { id: 'gaufres', titre: 'Gaufres, vacherins et milk-shakes', groupe: 'Au salon, sucré' },
+  'Boissons chaudes': { id: 'boissons-chaudes', titre: 'Boissons chaudes', groupe: 'Boissons' },
+  'Boissons froides, bières et vins': { id: 'boissons-froides', titre: 'Boissons froides, bières et vins', groupe: 'Boissons' },
+  'Boulangerie (carte des fêtes 2026-2027)': { id: 'boulangerie', titre: 'Boulangerie', note: 'Prix de la carte des fêtes 2026-2027.', groupe: 'À emporter' },
+  "Fêtes de fin d'année 2026-2027 (commandes)": { id: 'fetes-de-fin-d-annee', titre: "Fêtes de fin d'année 2026-2027", note: "Sur commande : Noël jusqu'au 22 décembre à 18 h, Nouvel An jusqu'au 29 décembre à 18 h.", groupe: 'À emporter' },
+};
+const sections = data.carte.map((c) => ({ ...(meta[c.categorie] ?? { id: c.categorie, titre: c.categorie, groupe: 'Autres' }), plats: c.plats }));
+const groupes = [...new Set(sections.map((s) => s.groupe))].map((g) => ({ nom: g, sections: sections.filter((s) => s.groupe === g) }));
+const total = sections.reduce((n, s) => n + s.plats.length, 0);
+---
+<Base title="La carte" current="carte" description="La carte complète de la Maison des Desserts à Namur, avec les prix : petit déjeuner, cuisine de midi, pâtisseries, crêpes, glaces, gaufres, boissons, boulangerie et fêtes.">
+  <header class="wrap page-head">
+    <p class="label">La carte · {total} lignes</p>
+    <h1>La carte</h1>
+    <p class="lede">Du petit déjeuner aux commandes de fêtes, la carte de la maison, transcrite ligne à ligne avec ses prix.</p>
+    <p class="muted small">Transcription de la carte publiée par la maison, relevée le 20 novembre 2026. Les suggestions changent au fil des saisons et les prix peuvent évoluer : en cas de doute, la carte du comptoir fait foi.</p>
+  </header>
+
+  <div class="wrap carte">
+    <nav class="carte__index" aria-label="Rubriques de la carte">
+      {groupes.map((g) => (
+        <div class="carte__index-group">
+          <p class="label">{g.nom}</p>
+          <ul>
+            {g.sections.map((s) => <li><a href={`#${s.id}`}>{s.titre}</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </nav>
+
+    <div class="carte__body">
+      {groupes.map((g, gi) => (
+        <>
+          {gi === 2 && (
+            <figure class="figure carte__photo">
+              <Image src={millefeuille} widths={[480, 900]} sizes="(min-width: 60em) 50vw, 100vw" alt="Tranche de gâteau feuilleté au chocolat et à la crème, sur fond crème." loading="lazy" />
+              <figcaption>Pâtisserie de la maison.</figcaption>
+            </figure>
+          )}
+          {gi === 3 && (
+            <figure class="figure carte__photo">
+              <Image src={mie} widths={[480, 900]} sizes="(min-width: 60em) 50vw, 100vw" alt="Gros plan sur la mie alvéolée et la croûte dorée d'une baguette." loading="lazy" />
+              <figcaption>La boulangerie, sous le même toit.</figcaption>
+            </figure>
+          )}
+          {g.sections.map((s) => (
+            <section class="carte__section" id={s.id} aria-labelledby={`${s.id}-t`}>
+              <p class="label">{g.nom}</p>
+              <h2 id={`${s.id}-t`}>{s.titre}</h2>
+              {s.note && <p class="carte__note">{s.note}</p>}
+              <ul class="menu-list">
+                {s.plats.map((p) => (
+                  <li class="menu-line">
+                    <span class="menu-line__name">{p.nom}</span>
+                    {p.prix ? <span class="menu-line__price">{p.prix}</span> : <span class="menu-line__price tbc">prix à confirmer</span>}
+                    {p.description && <p class="menu-line__note">{p.description}</p>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </>
+      ))}
+      <div class="card-paper carte__cta">
+        <h2 class="h-sm">Une question sur un plat, une commande ?</h2>
+        <p>La maison ne prend pas de réservation en ligne. Pour les Bulles au déjeuner (sur réservation, deux personnes minimum) comme pour les commandes de fêtes, appelez directement.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="tel:+3281227451">Appeler le 081 22 74 51</a>
+          <a class="btn btn--secondary" href="https://shop.lamaisondesdesserts.be" rel="noopener">Boutique en ligne</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page-head { padding-block: var(--spacing-2xl) var(--spacing-xl); display: grid; gap: var(--spacing-md); }
+  .page-head .lede, .page-head p { margin: 0; }
+  .small { font-size: var(--type-body-sm); max-width: var(--spacing-measure); }
+
+  .carte { display: grid; gap: var(--spacing-xl); padding-bottom: var(--spacing-3xl); }
+  .carte__index { display: flex; gap: var(--spacing-sm); overflow-x: auto; padding-block: var(--spacing-sm); border-block: 1px solid var(--color-rule); scrollbar-width: thin; position: sticky; top: 4.4rem; z-index: 5; background: var(--color-surface); }
+  .carte__index-group { display: contents; }
+  .carte__index .label { display: none; }
+  .carte__index ul { display: contents; list-style: none; }
+  .carte__index a { display: inline-block; white-space: nowrap; padding: 0.375rem 0.875rem; border: 1px solid var(--color-rule); border-radius: var(--rounded-full); text-decoration: none; color: var(--color-on-surface); font-size: var(--type-body-sm); }
+  .carte__index a:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+  .carte__section { padding-block: var(--spacing-xl) var(--spacing-md); scroll-margin-top: 8.5rem; }
+  .carte__section > .label { margin-bottom: var(--spacing-2xs); }
+  .carte__section h2 { font-size: var(--type-headline-md); line-height: 1.15; margin-bottom: var(--spacing-xs); }
+  .carte__note { color: var(--color-on-surface-muted); font-size: var(--type-body-sm); margin-bottom: var(--spacing-md); }
+  .carte__section .menu-list { margin-top: var(--spacing-md); }
+  .carte__photo { margin-block: var(--spacing-xl); }
+  .carte__photo :global(img) { aspect-ratio: 16 / 9; }
+  .carte__cta { margin-top: var(--spacing-2xl); }
+  .h-sm { font-size: var(--type-headline-sm); margin-bottom: var(--spacing-sm); }
+
+  @media (min-width: 60em) {
+    .carte { grid-template-columns: 15rem 1fr; gap: var(--spacing-2xl); }
+    .carte__index { display: block; position: sticky; top: 6rem; align-self: start; overflow: visible; border: 0; padding: 0; max-height: calc(100svh - 7rem); overflow-y: auto; }
+    .carte__index-group { display: block; margin-bottom: var(--spacing-lg); }
+    .carte__index .label { display: block; }
+    .carte__index ul { display: block; margin: 0; padding: 0; }
+    .carte__index a { border: 0; border-radius: 0; padding: 0.25rem 0; white-space: normal; font-size: var(--type-body-md); }
+    .carte__section { scroll-margin-top: 5rem; }
+    .carte__body { max-width: 46rem; }
+  }
+</style>

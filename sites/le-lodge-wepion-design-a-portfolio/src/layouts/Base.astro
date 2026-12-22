@@ -1,0 +1,163 @@
+---
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import logo from '../assets/logo.svg?raw';
+import { lodge } from '../data/lodge';
+
+interface Props { title: string; description: string; current?: 'accueil' | 'carte' | 'lodge' | 'infos'; bandeau?: boolean }
+const { title, description, current = 'accueil', bandeau = true } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'lodge', href: `${base}le-lodge/`, label: 'Le Lodge' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos & réservation' },
+];
+const logoSvg = logo.replace('<svg', '<svg aria-hidden="true" focusable="false"').replace(/<\?xml[^>]*>/, '');
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#f1f3f0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" />
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  {bandeau && (
+    <p class="bandeau on-meuse">
+      <span class="wrap bandeau__in">
+        <span><strong>Wépion est fermé depuis l’incendie du 21 mai 2026.</strong> L’équipe vous accueille au Wine &amp; More, à Erpent.</span>
+        <a href={`${base}infos/`}>Où et comment réserver</a>
+      </span>
+    </p>
+  )}
+
+  <header class="hd">
+    <div class="wrap hd__in">
+      <a class="hd__logo" href={base} aria-label="Le Lodge Wépion, accueil" aria-current={current === 'accueil' ? 'page' : undefined}>
+        <Fragment set:html={logoSvg} />
+      </a>
+      <nav class="hd__nav" aria-label="Navigation principale">
+        <button class="hd__toggle" type="button" aria-expanded="false" aria-controls="menu">
+          <span class="hd__burger" aria-hidden="true"></span>Menu
+        </button>
+        <ul id="menu" class="hd__list">
+          {nav.map((n) => (
+            <li><a href={n.href} aria-current={current === n.id ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+          <li class="hd__cta"><a class="btn" href={lodge.barestho} rel="noopener">Réserver</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="ft">
+    <div class="wrap ft__grid">
+      <div class="ft__brand">
+        <span class="ft__logo"><Fragment set:html={logoSvg} /></span>
+        <p class="muted">Brasserie, restaurant et tea-room au bord de la Meuse.</p>
+      </div>
+      <div>
+        <p class="label">En ce moment</p>
+        <p>{lodge.provisoire.lieu}<br />{lodge.provisoire.adresse}<br />{lodge.provisoire.commune}</p>
+        <p><a href={lodge.provisoire.telHref}>{lodge.provisoire.tel}</a></p>
+      </div>
+      <div>
+        <p class="label">Wépion <span class="muted">(fermé)</span></p>
+        <p>{lodge.wepion.adresse}<br />{lodge.wepion.cp}</p>
+        <p><a href={`mailto:${lodge.wepion.email}`}>{lodge.wepion.email}</a></p>
+      </div>
+      <div>
+        <p class="label">Suivre</p>
+        <ul>
+          <li><a href={lodge.facebook} rel="noopener">Facebook</a></li>
+          <li><a href={lodge.instagram} rel="noopener">Instagram</a></li>
+          <li><a href={lodge.barestho} rel="noopener">Réserver sur Barestho</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="wrap ft__legal muted">© Le Lodge · GREMAT, BCE 0824633424 · Informations relevées le {lodge.releve}.</p>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+
+  <script>
+    const btn = document.querySelector<HTMLButtonElement>('.hd__toggle');
+    const list = document.getElementById('menu');
+    if (btn && list) {
+      const close = () => { btn.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('menu-ouvert'); };
+      btn.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open));
+        document.documentElement.classList.toggle('menu-ouvert', open);
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { close(); btn.focus(); } });
+      window.matchMedia('(min-width: 900px)').addEventListener('change', close);
+    }
+  </script>
+</body>
+</html>
+
+<style>
+  .bandeau { margin: 0; background: var(--meuse); color: var(--on-meuse); font-size: var(--t-sm); }
+  .bandeau__in { display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: space-between; padding-block: 10px; }
+  .bandeau strong { font-weight: 500; }
+  .bandeau a { color: var(--on-meuse); white-space: nowrap; }
+
+  .hd { position: sticky; top: 0; z-index: 50; background: rgba(241, 243, 240, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .hd__in { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); }
+  .hd__logo { display: block; width: 132px; color: var(--ink); padding: 8px 0; }
+  .hd__logo :global(svg) { width: 100%; height: auto; }
+  .hd__list { display: flex; align-items: center; gap: 28px; }
+  .hd__list a:not(.btn) { text-decoration: none; font-size: var(--t-sm); font-weight: 500; padding: 8px 0; border-bottom: 1px solid transparent; transition: border-color var(--fast) var(--ease-out); }
+  .hd__list a:not(.btn):hover, .hd__list a[aria-current='page'] { border-bottom-color: var(--ink); }
+  .hd__cta .btn { min-height: 42px; }
+  .hd__toggle { display: none; }
+
+  @media (max-width: 899px) {
+    .hd__toggle {
+      display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px;
+      background: transparent; border: 1px solid var(--ink); font-size: var(--t-sm); font-weight: 500; cursor: pointer;
+    }
+    .hd__burger, .hd__burger::before { display: block; width: 16px; height: 1.5px; background: currentColor; position: relative; transition: transform var(--default) var(--ease-out); }
+    .hd__burger { box-shadow: none; }
+    .hd__burger::before { content: ''; position: absolute; top: 5px; }
+    .hd__burger { transform: translateY(-2.5px); }
+    :global(.menu-ouvert) .hd__burger { transform: translateY(0) rotate(45deg); }
+    :global(.menu-ouvert) .hd__burger::before { top: 0; transform: rotate(-90deg); }
+    .hd__list {
+      position: fixed; inset: var(--header-h) 0 auto 0; flex-direction: column; align-items: stretch; gap: 0;
+      background: var(--bg); border-bottom: 1px solid var(--ink); padding: 8px var(--gutter) 24px;
+      visibility: hidden; opacity: 0; transform: translateY(-8px);
+      transition: opacity var(--default) var(--ease-out), transform var(--default) var(--ease-out), visibility 0s linear var(--default);
+    }
+    :global(.menu-ouvert) .hd__list { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+    .hd__list li { border-bottom: 1px solid var(--line); }
+    .hd__list a:not(.btn) { display: block; padding: 16px 0; font-size: var(--t-lg); border: 0; }
+    .hd__list a[aria-current='page'] { text-decoration: underline; }
+    .hd__cta { border: 0 !important; padding-top: 20px; }
+    .hd__cta .btn { width: 100%; justify-content: center; min-height: 52px; }
+    .hd { position: sticky; }
+  }
+
+  .ft { margin-top: 0; border-top: 1px solid var(--ink); padding-block: 56px 24px; font-size: var(--t-sm); }
+  .ft__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
+  .ft__grid p + p { margin-top: 10px; }
+  .ft__grid .label { margin-bottom: 12px; }
+  .ft__grid li + li { margin-top: 6px; }
+  .ft__logo { display: block; width: 168px; margin-bottom: 16px; }
+  .ft__logo :global(svg) { width: 100%; height: auto; }
+  .ft__legal { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: var(--t-xs); }
+  @media (max-width: 899px) { .ft__grid { grid-template-columns: 1fr 1fr; } .ft__brand { grid-column: 1 / -1; } }
+  @media (max-width: 480px) { .ft__grid { grid-template-columns: 1fr; } }
+</style>

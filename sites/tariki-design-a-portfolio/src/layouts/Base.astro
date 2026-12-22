@@ -1,0 +1,152 @@
+---
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import KywFooter from '@kyw/footer';
+import logo from '../assets/logo-tariki.png';
+import { lien, tel, telHref, reservationUrl, instagram, email, adresse, ville, mapsUrl, horaires, R } from '../data/tariki';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'histoire' | 'infos' }
+const { title, description, page } = Astro.props;
+const nav = [
+  { id: 'carte', label: 'La carte', href: lien('carte/') },
+  { id: 'histoire', label: 'Notre histoire', href: lien('histoire/') },
+  { id: 'infos', label: 'Infos & accès', href: lien('infos/') },
+];
+const fullTitle = page === 'accueil' ? `Tariki · ${R.type_cuisine}, Namur` : `${title} · Tariki, Namur`;
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" />
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <header class="hd">
+    <div class="wrap hd__in">
+      <a class="hd__logo" href={lien()} aria-label="Tariki, accueil">
+        <Image src={logo} alt="" width={64} densities={[1, 2]} loading="eager" />
+        <span class="hd__name">Tariki<span class="hd__sub">Cuisine levantine au feu de bois</span></span>
+      </a>
+      <button class="hd__toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav id="nav" class="hd__nav" aria-label="Navigation principale">
+        <ul>
+          {nav.map((n) => (
+            <li><a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+        </ul>
+        <a class="hd__tel" href={telHref}>{tel}</a>
+        <a class="btn hd__cta" href={reservationUrl} rel="noopener">Réserver</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="ft">
+    <div class="wrap">
+      <div class="grid ft__grid">
+        <div class="ft__brand">
+          <p class="ft__base">{R.baseline}</p>
+        </div>
+        <div class="ft__col">
+          <p class="kicker">Adresse</p>
+          <p>{adresse}<br />{ville}</p>
+          <a class="tlink" href={mapsUrl} rel="noopener">Itinéraire</a>
+        </div>
+        <div class="ft__col">
+          <p class="kicker">Contact</p>
+          <p><a href={telHref}>{tel}</a><br /><a href={`mailto:${email}`}>{email}</a></p>
+          <a class="tlink" href={instagram} rel="noopener">Instagram</a>
+        </div>
+        <div class="ft__col ft__hours">
+          <p class="kicker">Heures d'ouverture</p>
+          <dl>
+            {horaires.map((h) => (
+              <div><dt>{h.label.slice(0, 3)}.</dt><dd>{h.plages.length ? h.plages.join(' · ') : 'Fermé'}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+
+  <script>
+    const b = document.querySelector<HTMLButtonElement>('.hd__toggle');
+    const n = document.getElementById('nav');
+    if (b && n) {
+      b.addEventListener('click', () => {
+        const open = b.getAttribute('aria-expanded') === 'true';
+        b.setAttribute('aria-expanded', String(!open));
+        n.classList.toggle('is-open', !open);
+        b.textContent = open ? 'Menu' : 'Fermer';
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && b.getAttribute('aria-expanded') === 'true') { b.click(); b.focus(); }
+      });
+    }
+  </script>
+</body>
+</html>
+
+<style>
+  .hd { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid var(--rule); }
+  .hd__in { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 76px; }
+  .hd__logo { display: flex; align-items: center; gap: .8rem; text-decoration: none; }
+  .hd__logo img { width: 52px; height: auto; }
+  .hd__name { display: flex; flex-direction: column; font-weight: 800; font-size: 1.125rem; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.1; }
+  .hd__sub { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em; color: var(--ink-3); margin-top: .2rem; }
+  .hd__nav { display: flex; align-items: center; gap: var(--s-4); }
+  .hd__nav ul { display: flex; gap: var(--s-3); }
+  .hd__nav ul a { display: inline-block; padding-block: .6rem; font-size: var(--t-sm); font-weight: 500; text-decoration: none; letter-spacing: 0.01em; background: linear-gradient(var(--ink), var(--ink)) left calc(100% - 6px) / 0 1px no-repeat; transition: background-size var(--fast) var(--ease-out); }
+  .hd__nav ul a:hover, .hd__nav ul a[aria-current='page'] { background-size: 100% 1px; }
+  .hd__tel { font-size: var(--t-sm); text-decoration: none; color: var(--ink-2); }
+  .hd__tel:hover { color: var(--ink); text-decoration: underline; }
+  .hd__toggle { display: none; }
+
+  @media (max-width: 900px) {
+    .hd__sub { display: none; }
+    .hd__tel { display: none; }
+  }
+  @media (max-width: 760px) {
+    .hd__in { min-height: 64px; }
+    .hd__logo img { width: 40px; }
+    .hd__toggle { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; font: 600 var(--t-sm)/1 var(--font); letter-spacing: .02em; background: none; color: var(--ink); border: 1px solid var(--ink); border-radius: 0; cursor: pointer; }
+    .hd__nav { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: stretch; gap: 0; padding: var(--s-2) var(--gutter) var(--s-4); background: var(--paper); border-bottom: 1px solid var(--ink); }
+    .hd__nav.is-open { display: flex; }
+    .hd__nav ul { flex-direction: column; gap: 0; }
+    .hd__nav ul li { border-bottom: 1px solid var(--rule); }
+    .hd__nav ul a { display: block; padding-block: 1rem; font-size: var(--t-lg); background: none; }
+    .hd__nav ul a[aria-current='page'] { font-weight: 700; }
+    .hd__tel { display: block; padding-block: 1rem; font-size: var(--t-base); }
+    .hd__cta { width: 100%; }
+  }
+
+  .ft { border-top: 1px solid var(--ink); padding-block: var(--s-6) var(--s-5); font-size: var(--t-sm); }
+  .ft a:not(.tlink) { text-decoration: none; }
+  .ft a:not(.tlink):hover { text-decoration: underline; }
+  .ft__brand { grid-column: 1 / span 4; }
+  .ft__base { font-size: var(--t-xl); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; max-width: 16ch; }
+  .ft__col { grid-column: span 2; display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
+  .ft__hours { grid-column: span 4; }
+  .ft__hours dl div { display: grid; grid-template-columns: 3.2rem 1fr; padding-block: .15rem; }
+  .ft__hours dt { color: var(--ink-3); }
+  @media (max-width: 1000px) {
+    .ft__brand { grid-column: 1 / -1; margin-bottom: var(--s-4); }
+    .ft__col { grid-column: span 6; margin-bottom: var(--s-4); }
+    .ft__hours { grid-column: 1 / -1; }
+  }
+  @media (max-width: 480px) { .ft__col { grid-column: 1 / -1; } }
+</style>

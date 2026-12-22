@@ -1,0 +1,31 @@
+---
+// Une ligne de carte : nom … prix, description en dessous.
+interface Props { nom: string; prix?: string | null; description?: string | null; vide?: string }
+const { nom, prix, description, vide = 'à confirmer' } = Astro.props;
+const incertain = !prix || /confirmer/i.test(prix);
+const prixAffiche = prix ? prix.replace(/\s*\(à confirmer\)/i, '') : vide;
+---
+<li class="ligne">
+  <div class="ligne__haut">
+    <span class="ligne__nom">{nom}</span>
+    <span class="ligne__pts" aria-hidden="true"></span>
+    <span class={`ligne__prix num${!prix ? ' ligne__prix--vide' : ''}`}>{prixAffiche}{prix && incertain && <small> (à confirmer)</small>}</span>
+  </div>
+  {description && <p class="ligne__desc">{description}</p>}
+</li>
+<style>
+  .ligne { padding: 14px 0; border-bottom: 1px solid var(--line); list-style: none; }
+  .ligne__haut { display: flex; align-items: baseline; gap: 10px; }
+  .ligne__nom { font-weight: 500; min-width: 0; }
+  .ligne__pts { flex: 1; min-width: 16px; border-bottom: 1px dotted rgb(28 38 32 / 0.35); transform: translateY(-4px); }
+  .ligne__prix { font-weight: 600; white-space: nowrap; color: var(--green); }
+  .ligne__prix--vide { font-weight: 400; font-style: italic; color: var(--ink-2); }
+  .ligne__prix small { font-weight: 400; color: var(--ink-2); font-size: 0.8em; }
+  .ligne__desc { margin-top: 4px; font-size: 0.9rem; color: var(--ink-2); max-width: 60ch; }
+  @media (max-width: 520px) {
+    .ligne__haut { flex-wrap: wrap; row-gap: 2px; }
+    .ligne__pts { display: none; }
+    .ligne__nom { flex: 1 1 60%; }
+    .ligne__prix { margin-left: auto; white-space: normal; text-align: right; max-width: 45%; }
+  }
+</style>

@@ -1,0 +1,189 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/global.css';
+import logoRaw from '../assets/logo.svg?raw';
+import lodge from '../data/lodge.json';
+
+interface Props { title: string; description: string; current?: 'accueil' | 'carte' | 'esprit' | 'infos' }
+const { title, description, current } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const logo = logoRaw.replace(/<\?xml[^>]*\?>/, '').replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
+const nav = [
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'esprit', href: `${base}esprit/`, label: 'L’esprit du Lodge' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos & accès' },
+];
+const barestho = lodge.reservation.url;
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f1ea" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#22332f" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap" />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <div class="status on-river">
+    <p class="wrap status__in">
+      <span><span class="status__dot" aria-hidden="true"></span>Fermé à Wépion depuis l’incendie du 21 mai 2026. L’équipe vous accueille au <strong>Wine &amp; More, Erpent</strong>.</span>
+      <a class="link" href={`${base}infos/`}>Où et comment réserver</a>
+    </p>
+  </div>
+
+  <header class="hd">
+    <div class="wrap hd__in">
+      <a class="hd__logo" href={base} aria-label="Le Lodge Wépion, accueil" aria-current={current === 'accueil' ? 'page' : undefined} set:html={logo} />
+      <nav class="hd__nav" aria-label="Navigation principale">
+        <ul>
+          {nav.map((n) => <li><a href={n.href} aria-current={current === n.id ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <a class="btn btn--solid hd__cta" href={barestho} rel="noopener" target="_blank">Réserver<span class="visually-hidden"> (Barestho, nouvel onglet)</span></a>
+      <button class="hd__menu btn btn--line" type="button" aria-haspopup="dialog" aria-controls="menu" data-open-menu>Menu</button>
+    </div>
+  </header>
+
+  <dialog class="sheet" id="menu" aria-label="Menu">
+    <div class="sheet__in wrap">
+      <div class="sheet__top">
+        <span class="hd__logo" set:html={logo} />
+        <button class="btn btn--line" type="button" data-close-menu>Fermer</button>
+      </div>
+      <ul class="sheet__nav">
+        <li><a href={base} aria-current={current === 'accueil' ? 'page' : undefined}>Accueil</a></li>
+        {nav.map((n) => <li><a href={n.href} aria-current={current === n.id ? 'page' : undefined}>{n.label}</a></li>)}
+      </ul>
+      <div class="sheet__foot">
+        <a class="btn btn--solid" href={barestho} rel="noopener" target="_blank">Réserver en ligne</a>
+        <a class="btn btn--line" href="tel:+32496925513">0496 92 55 13</a>
+      </div>
+    </div>
+  </dialog>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="ft on-river">
+    <div class="wrap ft__grid">
+      <div>
+        <span class="ft__logo" set:html={logo} />
+        <p class="muted ft__base">Brasserie, restaurant et tea-room au bord de la Meuse.</p>
+      </div>
+      <div>
+        <h2 class="ft__h">Aujourd’hui</h2>
+        <p>Wine &amp; More<br />Chaussée de Marche 496, Erpent<br /><a class="link" href="tel:+32496925513">0496 92 55 13</a></p>
+      </div>
+      <div>
+        <h2 class="ft__h">Wépion <span class="tag">fermé</span></h2>
+        <p>{lodge.adresse.rue} {lodge.adresse.numero}<br />{lodge.adresse.cp} {lodge.adresse.commune}<br /><a class="link" href={`mailto:${lodge.email}`}>{lodge.email}</a></p>
+      </div>
+      <div>
+        <h2 class="ft__h">Suivre</h2>
+        <p><a class="link" href={lodge.reseaux.facebook} rel="noopener">Facebook</a><br /><a class="link" href={lodge.reseaux.instagram} rel="noopener">Instagram</a></p>
+      </div>
+    </div>
+    <p class="wrap ft__legal muted">© Le Lodge Wépion · GREMAT, BCE 0824633424</p>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+
+  <script>
+    // Menu mobile : <dialog> natif (focus piégé, Échap). Animation dans le CSS (transitions, donc interruptibles).
+    const dlg = document.getElementById('menu') as HTMLDialogElement | null;
+    document.querySelector('[data-open-menu]')?.addEventListener('click', () => dlg?.showModal());
+    dlg?.querySelector('[data-close-menu]')?.addEventListener('click', () => dlg.close());
+    dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    window.matchMedia('(min-width: 60rem)').addEventListener('change', (m) => { if (m.matches) dlg?.close(); });
+
+    // Révélations d'images : une seule fois (recette Scroll reveal).
+    const items = document.querySelectorAll<HTMLElement>('.reveal');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.setAttribute('data-visible', ''); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -100px 0px' });
+      items.forEach((el) => io.observe(el));
+    } else items.forEach((el) => el.setAttribute('data-visible', ''));
+  </script>
+</body>
+</html>
+
+<style>
+  /* Bandeau d'état : le fait majeur, sur chaque page, sans fenêtre modale. */
+  .status { font-size: .86rem; line-height: 1.4; }
+  .status__in { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; padding-block: .6rem; max-width: none; }
+  .status__dot { display: inline-block; width: .5rem; height: .5rem; margin-right: .55rem; vertical-align: .08em; border-radius: 50%; background: var(--rust-light); }
+  .status strong { font-weight: 600; color: #fff; }
+
+  /* En-tête : matière translucide (apple-design §12), bord de défilement en dégradé plutôt qu'un filet dur. */
+  .hd {
+    position: sticky; top: 0; z-index: 20;
+    background: rgb(244 241 234 / 0.78);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
+  .hd::after {
+    content: ""; position: absolute; inset: 100% 0 auto; height: 14px; pointer-events: none;
+    background: linear-gradient(rgb(27 36 34 / 0.07), rgb(27 36 34 / 0.025) 45%, transparent);
+  }
+  .hd__in { display: flex; align-items: center; gap: 1.5rem; height: var(--header-h); }
+  .hd__logo { display: inline-flex; color: var(--ink); width: 8.5rem; margin-right: auto; }
+  .hd__logo :global(svg) { width: 100%; height: auto; }
+  .hd__nav ul { display: flex; gap: 1.9rem; list-style: none; margin: 0; padding: 0; }
+  .hd__nav a, .sheet__nav a { text-decoration: none; color: var(--ink-2); font-weight: 500; transition: color 150ms ease; }
+  .hd__nav a[aria-current="page"], .sheet__nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: .4em; text-decoration-thickness: 1px; }
+  .hd__cta { min-height: 2.6rem; padding-inline: 1.15rem; }
+  .hd__menu { display: none; min-height: 2.6rem; padding-inline: 1.05rem; }
+  @media (hover: hover) and (pointer: fine) { .hd__nav a:hover { color: var(--ink); } }
+  @media (max-width: 59.99rem) {
+    .hd__nav, .hd__cta { display: none; }
+    .hd__menu { display: inline-flex; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .hd { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+
+  /* Menu : feuille venue du haut (recette Drawer : translateY(-100%) → 0, --ease-drawer). Sortie plus rapide que l'entrée. */
+  .sheet {
+    position: fixed; inset: 0 0 auto 0; width: 100%; max-width: none; margin: 0; padding: 0; border: 0;
+    max-height: 100dvh; background: var(--paper); color: var(--ink);
+    padding-top: env(safe-area-inset-top);
+    border-radius: 0 0 16px 16px;
+    transform: translateY(-100%);
+    transition: transform 250ms var(--ease-out), overlay 250ms allow-discrete, display 250ms allow-discrete;
+  }
+  .sheet[open] { transform: translateY(0); transition: transform 450ms var(--ease-drawer), overlay 450ms allow-discrete, display 450ms allow-discrete; }
+  @starting-style { .sheet[open] { transform: translateY(-100%); } }
+  .sheet::backdrop { background: rgb(18 26 24 / 0); transition: background-color 250ms ease, overlay 250ms allow-discrete, display 250ms allow-discrete; }
+  .sheet[open]::backdrop { background: rgb(18 26 24 / 0.45); }
+  @starting-style { .sheet[open]::backdrop { background: rgb(18 26 24 / 0); } }
+  .sheet__in { padding-block: .9rem 1.6rem; }
+  .sheet__top { display: flex; align-items: center; justify-content: space-between; height: calc(var(--header-h) - .9rem); }
+  .sheet__nav { list-style: none; margin: 1.2rem 0 1.6rem; padding: 0; display: grid; }
+  .sheet__nav a { display: block; padding: .7rem 0; font-family: var(--serif); font-size: 1.9rem; line-height: 1.15; letter-spacing: -0.012em; color: var(--ink); border-bottom: 1px solid var(--line); }
+  .sheet__foot { display: flex; flex-wrap: wrap; gap: .75rem; }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet, .sheet[open] { transform: none; transition: opacity 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete; opacity: 0; }
+    .sheet[open] { opacity: 1; }
+    @starting-style { .sheet[open] { opacity: 0; transform: none; } }
+  }
+
+  .ft { padding-block: clamp(3.5rem, 7vw, 5.5rem) 2rem; font-size: .95rem; }
+  .ft__grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 2.5rem 2rem; }
+  .ft__logo { display: block; width: 10rem; color: var(--river-ink); margin-bottom: 1rem; }
+  .ft__logo :global(svg) { width: 100%; height: auto; }
+  .ft__base { max-width: 28ch; }
+  .ft__h { font-family: var(--sans); font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--river-ink-2); margin-bottom: .7rem; }
+  .ft__legal { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid rgb(233 228 216 / 0.14); font-size: .8rem; max-width: none; }
+  @media (max-width: 52rem) { .ft__grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 30rem) { .ft__grid { grid-template-columns: 1fr; } }
+</style>

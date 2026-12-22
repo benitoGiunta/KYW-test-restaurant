@@ -1,0 +1,61 @@
+---
+import { SEMAINE, ROLES, type Role } from '../data';
+interface Props { id?: string; titre?: string }
+const { id = 'semainier', titre = 'Horaires de la saison 2026' } = Astro.props;
+const A = 11, B = 22; // axe de la frise
+const pct = (h: number) => `${((h - A) / (B - A)) * 100}%`;
+const graduations = [12, 14, 16, 18, 20];
+---
+<div class="semainier">
+  <div class="semainier__table" tabindex="0" role="region" aria-labelledby={`${id}-cap`}>
+    <table>
+      <caption id={`${id}-cap`}>{titre}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Jour</th>
+          <th scope="col" class="semainier__heures">Heures
+            <span class="frise frise--axe" aria-hidden="true">
+              {graduations.map((g) => <span class="frise__label" style={`--x:${pct(g)}`}>{g}&nbsp;h</span>)}
+            </span>
+          </th>
+          <th scope="col">Au programme</th>
+        </tr>
+      </thead>
+      <tbody>
+        {SEMAINE.map((j) => (
+          <tr class:list={['semainier__jour', { 'is-ferme': j.ferme }]}>
+            <th scope="row"><span class="jour-long">{j.jour}</span></th>
+            <td class="semainier__heures">
+              <span class="semainier__texte">{j.texte}</span>
+              <span class="frise" aria-hidden="true">
+                {graduations.map((g) => <span class="frise__tick" style={`--x:${pct(g)}`}></span>)}
+                {!j.ferme && j.debut !== undefined && j.fin !== undefined && (
+                  <span class="frise__barre" style={`--a:${pct(j.debut)};--b:${pct(j.fin)}`}></span>
+                )}
+              </span>
+            </td>
+            <td class="semainier__prog">
+              {j.ferme ? <span class="muted">—</span> : (
+                <ul class="services">
+                  {j.services!.map((s) => (
+                    <li>
+                      {s.moment && <span class="services__moment">{s.moment}</span>}
+                      <span class="chips">
+                        {s.roles.map((r: Role) => <span class={`chip chip--${r}`}>{ROLES[r].court}</span>)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <dl class="legende">
+    {(Object.keys(ROLES) as Role[]).map((r) => (
+      <div><dt><span class={`chip chip--${r}`}>{ROLES[r].court}</span></dt><dd>{ROLES[r].long}</dd></div>
+    ))}
+  </dl>
+</div>

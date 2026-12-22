@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import data from '../data/maison.json';
+
+const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+const cats = data.carte.map((c) => {
+  const m = c.categorie.match(/^(.*?)\s*\((.*)\)\s*$/);
+  return { id: slug(c.categorie), titre: m ? m[1] : c.categorie, precision: m ? m[2] : null, plats: c.plats };
+});
+const courts: Record<string, string> = {
+  'Suggestions du moment': 'Ardoise',
+  'La cuisine': 'Cuisine',
+  'Petit déjeuner': 'Petit déjeuner',
+  'Suggestions desserts et boissons': 'Suggestions',
+  'Pâtisseries et assiettes': 'Pâtisseries',
+  'Crêpes': 'Crêpes',
+  'Glaces': 'Glaces',
+  'Gaufres, vacherins et milk-shakes': 'Gaufres',
+  'Boissons chaudes': 'Boissons chaudes',
+  'Boissons froides, bières et vins': 'Boissons froides',
+  'Boulangerie': 'Boulangerie',
+  "Fêtes de fin d'année 2026-2027": 'Fêtes',
+};
+const prix = (p: string | null, d: string | null) => {
+  if (p) return p;
+  if (d && /comptoir/i.test(d)) return 'au comptoir';
+  return 'à confirmer';
+};
+---
+<Base title="La carte, La Maison des Desserts à Namur" description="La carte complète du salon de thé : ardoise, cuisine de midi, petit déjeuner, pâtisseries, crêpes, glaces, gaufres, boissons, boulangerie et fêtes, avec les prix." current="carte">
+  <header class="wrap page-head">
+    <p class="kicker">Salon de thé, rue Haute Marcelle 17</p>
+    <h1 class="display page-title">La carte</h1>
+    <p class="lead">Toute la carte en une page, avec les prix relevés sur la carte en cours (automne et fêtes 2026‑2027). L’ardoise change avec les saisons ; les prix peuvent évoluer.</p>
+  </header>
+
+  <nav class="cat-nav" aria-label="Rubriques de la carte">
+    <ul class="wrap">
+      {cats.map((c, i) => (
+        <li><a href={`#${c.id}`}>{Object.entries(courts).find(([k]) => c.titre.startsWith(k))?.[1] ?? c.titre}{c.titre === 'La cuisine' ? (i === 1 ? ' de midi' : ' continue') : ''}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="wrap menu">
+    {cats.map((c) => (
+      <section class="cat" id={c.id} aria-labelledby={`${c.id}-t`}>
+        <div class="cat-head">
+          <h2 class="h3" id={`${c.id}-t`}>{c.titre}</h2>
+          {c.precision && <p class="cat-prec">{c.precision.charAt(0).toUpperCase() + c.precision.slice(1)}</p>}
+        </div>
+        <ul class="items">
+          {c.plats.map((p) => (
+            <li class="item">
+              <div class="item-main">
+                <h3 class="item-name">{p.nom}</h3>
+                {p.description && <p class="item-desc">{p.description}</p>}
+              </div>
+              <p class:list={['item-price', 'num', { soft: !p.prix || /confirmer/.test(p.prix) }]}>{prix(p.prix, p.description)}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p class="note menu-note">Carte transcrite depuis le PDF publié sur lamaisondesdesserts.be. « À confirmer » : prix illisible ou absent sur le document source. Pâtisseries du comptoir majorées de la TVA et du service en salle.</p>
+  </div>
+</Base>
+
+<style>
+  .page-head { padding-block: var(--s-8) var(--s-7); }
+  .page-title { font-size: var(--t-hero); margin-bottom: var(--s-5); }
+  .cat-nav { position: sticky; top: 73px; z-index: 10; background: var(--paper); border-block: 1px solid var(--line); }
+  .cat-nav ul { list-style: none; margin: 0 auto; display: flex; gap: var(--s-5); overflow-x: auto; scrollbar-width: thin; }
+  .cat-nav a { display: block; padding: var(--s-3) 0; white-space: nowrap; font-size: var(--t-sm); font-weight: 550; text-decoration: none; }
+  .cat-nav a:hover { text-decoration: underline; }
+  .menu { padding-block: var(--s-7) var(--s-9); }
+  .cat { display: grid; grid-template-columns: 4fr 8fr; gap: var(--s-7); padding-block: var(--s-7); border-bottom: 1px solid var(--line); scroll-margin-top: 140px; }
+  .cat-head { align-self: start; position: sticky; top: 140px; }
+  .cat-prec { margin-top: var(--s-3); color: var(--ink-2); font-size: var(--t-sm); }
+  .items { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
+  .item { display: flex; justify-content: space-between; gap: var(--s-5); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+  .item-name { font-size: var(--t-base); font-weight: 650; line-height: 1.35; }
+  .item-desc { margin: var(--s-1) 0 0; font-size: var(--t-sm); color: var(--ink-2); max-width: 60ch; }
+  .item-price { margin: 0; font-weight: 650; text-align: right; max-width: 15rem; flex-shrink: 0; }
+  .item-price.soft { font-weight: 450; color: var(--ink-3); font-style: italic; }
+  .menu-note { margin-top: var(--s-6); max-width: 70ch; }
+  @media (max-width: 960px) { .cat-nav { top: 0; } }
+  @media (max-width: 760px) {
+    .cat { grid-template-columns: 1fr; gap: var(--s-4); scroll-margin-top: 64px; }
+    .cat-head { position: static; }
+    .item-price { max-width: 9rem; font-size: var(--t-sm); }
+  }
+</style>

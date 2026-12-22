@@ -1,0 +1,110 @@
+---
+// La journée du Brunchist : règle horaire 7 h → 18 h. Le repère « maintenant » est une donnée : il ne s'anime pas.
+import { site, pct, hhmm, RULER_START, RULER_END } from '../data/site';
+interface Props { mode?: 'today' | 'week' }
+const { mode = 'today' } = Astro.props;
+const ticks = [];
+for (let m = RULER_START; m <= RULER_END; m += 60) ticks.push(m);
+const openDays = site.horaires.find((h) => h) as [number, number];
+---
+<div class={`ruler ruler--${mode}`} data-ruler data-hours={JSON.stringify(site.horaires)}>
+  {mode === 'today' ? (
+    <>
+      <div class="ruler__head">
+        <p class="status" data-status aria-live="polite">
+          <span class="status__pill" data-status-pill>Du mercredi au dimanche</span>
+          <span class="status__text" data-status-text>{hhmm(openDays[0])} – {hhmm(openDays[1])}</span>
+        </p>
+        <p class="label tbc-note">Horaires à confirmer</p>
+      </div>
+      <div class="ruler__track" role="img" aria-label={`Ouvert de ${hhmm(openDays[0])} à ${hhmm(openDays[1])}, du mercredi au dimanche (à confirmer).`}>
+        <span class="ruler__open" style={`--from:${pct(openDays[0])}%;--to:${pct(openDays[1])}%`}></span>
+        <span class="ruler__now" data-now hidden></span>
+      </div>
+      <ol class="ruler__ticks" aria-hidden="true">
+        {ticks.map((t) => <li style={`--at:${pct(t)}%`}>{t / 60}h</li>)}
+      </ol>
+    </>
+  ) : (
+    <table class="week">
+      <caption class="visually-hidden">Horaires de la semaine (à confirmer)</caption>
+      <thead class="visually-hidden"><tr><th scope="col">Jour</th><th scope="col">Heures</th><th scope="col">Plage horaire</th></tr></thead>
+      <tbody>
+        {site.horaires.map((h, i) => (
+          <tr data-day={i}>
+            <th scope="row">{site.jours[i]}</th>
+            <td class="week__hours">{h ? `${hhmm(h[0])} – ${hhmm(h[1])}` : 'Fermé'}</td>
+            <td class="week__bar" aria-hidden="true">
+              <span class="ruler__track ruler__track--thin">
+                {h && <span class="ruler__open" style={`--from:${pct(h[0])}%;--to:${pct(h[1])}%`}></span>}
+                <span class="ruler__now" data-now hidden></span>
+              </span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+</div>
+
+<script>
+  type Hours = ([number, number] | null)[];
+  const START = 7 * 60, END = 18 * 60;
+  // Heure de Namur (Europe/Brussels), quel que soit le fuseau du visiteur.
+  // Modern Web Guidance › coordinate-global-events : Temporal.ZonedDateTime si disponible ; sinon Intl (pas de polyfill externe).
+  function nowInNamur(): { day: number; minutes: number } {
+    const T = (globalThis as any).Temporal;
+    if (T?.Now?.zonedDateTimeISO) {
+      const z = T.Now.zonedDateTimeISO('Europe/Brussels');
+      return { day: z.dayOfWeek - 1, minutes: z.hour * 60 + z.minute };
+    }
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+    const day = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(get('weekday'));
+    return { day, minutes: Number(get('hour')) * 60 + Number(get('minute')) };
+  }
+  const fmt = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+
+  function paint() {
+    const { day, minutes } = nowInNamur();
+    document.querySelectorAll<HTMLElement>('[data-ruler]').forEach((ruler) => {
+      const hours: Hours = JSON.parse(ruler.dataset.hours || '[]');
+      const today = hours[day];
+      const place = (el: HTMLElement | null) => {
+        if (!el) return;
+        const inRange = minutes >= START && minutes <= END;
+        el.hidden = !inRange;
+        if (inRange) el.style.setProperty('--at', `${((minutes - START) / (END - START)) * 100}%`);
+      };
+      if (ruler.classList.contains('ruler--week')) {
+        ruler.querySelectorAll<HTMLElement>('tr[data-day]').forEach((row) => {
+          const isToday = Number(row.dataset.day) === day;
+          row.classList.toggle('is-today', isToday);
+          if (isToday) row.setAttribute('aria-current', 'date'); else row.removeAttribute('aria-current');
+          place(isToday ? row.querySelector('[data-now]') : null);
+        });
+        return;
+      }
+      place(ruler.querySelector('[data-now]'));
+      const pill = ruler.querySelector<HTMLElement>('[data-status-pill]');
+      const text = ruler.querySelector<HTMLElement>('[data-status-text]');
+      if (!pill || !text) return;
+      const open = !!today && minutes >= today[0] && minutes < today[1];
+      ruler.classList.toggle('is-open', open);
+      pill.textContent = open ? 'Ouvert maintenant' : 'Fermé maintenant';
+      if (open) text.textContent = `jusqu'à ${fmt(today![1])}`;
+      else {
+        // prochaine ouverture
+        for (let k = 0; k < 8; k++) {
+          const d = (day + k) % 7, h = hours[d];
+          if (!h || (k === 0 && minutes >= h[0])) continue;
+          text.textContent = k === 0 ? `ouvre à ${fmt(h[0])}` : k === 1 ? `ouvre demain à ${fmt(h[0])}` : `ouvre ${jours[d]} à ${fmt(h[0])}`;
+          break;
+        }
+      }
+    });
+  }
+  paint();
+  setInterval(paint, 60_000);
+</script>

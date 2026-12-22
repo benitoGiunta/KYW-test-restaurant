@@ -1,0 +1,159 @@
+---
+import Base from '../layouts/Base.astro';
+import Oeuf from '../components/Oeuf.astro';
+import Horaires from '../components/Horaires.astro';
+import Copier from '../components/Copier.astro';
+import { site, carte } from '../data/site.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base
+  title="Le Brunchist — brunch maison et café de spécialité, Namur"
+  description="Le Brunchist, café-brunch du centre de Namur : cuisine locale et faite maison, café de spécialité, jus frais, terrasse. Place d'Armes."
+  page="accueil"
+>
+  <section class="une cadre">
+    <div class="une-texte">
+      <span class="etiquette entre entre--decor" style="--retard: 0ms">Café-brunch · Namur</span>
+      <h1 class="entre" style="--retard: 40ms">Brunch <em>maison</em>,<br />café de spécialité.</h1>
+      <p class="une-chapo entre entre--support" style="--retard: 170ms">
+        Un café-brunch cosy et décontracté au centre de Namur. Ici, on cuisine local et fait maison&nbsp;: eggs benedict, granola, jus pressés.
+      </p>
+      <div class="une-actions entre entre--support" style="--retard: 240ms">
+        <a class="bouton bouton--plein" href={`${base}carte/`}>Voir la carte</a>
+        <a class="bouton" href={site.telHref}>Appeler le {site.tel.replace('+32 ', '0')}</a>
+      </div>
+    </div>
+    <div class="une-visuel entre entre--decor" style="--retard: 110ms">
+      <Oeuf class="une-oeuf" />
+      <p class="une-adresse"><span>{site.adresseCourte}</span><span>mer – dim · 9:30 – 15:30</span></p>
+    </div>
+  </section>
+
+  <section class="servi cadre" aria-labelledby="servi-titre">
+    <div class="servi-tete">
+      <h2 id="servi-titre">Ce qu'on y sert</h2>
+      <p>Les plats cités par la presse et par les clients. La carte complète et les prix restent à confirmer avec la maison.</p>
+    </div>
+    <div class="servi-grille">
+      {carte.map((c) => (
+        <div class="servi-col">
+          <h3>{c.titre}</h3>
+          <ul>
+            {c.plats.map((p) => <li>{p.nom}{p.confirmer && <span class="note"> · à confirmer</span>}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <a class="lien servi-lien" href={`${base}carte/`}>Toute la carte, détaillée</a>
+  </section>
+
+  <section class="esprit-bande" aria-labelledby="esprit-titre">
+    <div class="cadre esprit-in">
+      <h2 id="esprit-titre" class="titre-affiche">Local.<br /><em>Fait maison.</em></h2>
+      <div class="esprit-texte">
+        <p>Ce sont les deux mots que la maison met en avant. Le reste, on le découvre sur place&nbsp;: une ambiance décontractée et conviviale, un lieu cosy, une terrasse quand le temps s'y prête.</p>
+        <a class="lien lien--clair" href={`${base}esprit/`}>L'histoire du Brunchist</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="pratique cadre" aria-labelledby="pratique-titre">
+    <div class="pratique-col">
+      <h2 id="pratique-titre">Passer nous voir</h2>
+      <address>
+        <p class="pratique-adresse">{site.adresseCourte}<br />5000 Namur</p>
+        <p class="note">Adresse à confirmer (le café était auparavant rue des Brasseurs).</p>
+      </address>
+      <div class="pratique-actions">
+        <a class="bouton bouton--plein" href={site.telHref}>{site.tel}</a>
+        <Copier texte={site.adresse} />
+      </div>
+      <p class="pratique-resa">Pas de réservation en ligne. Pour une table ou une question, le plus simple est d'appeler.</p>
+    </div>
+    <div class="pratique-col">
+      <h3 class="pratique-sous">Horaires</h3>
+      <Horaires />
+    </div>
+  </section>
+
+  <section class="presse cadre" aria-labelledby="presse-titre">
+    <h2 id="presse-titre" class="etiquette">On en a parlé</h2>
+    <ul>
+      {site.presse.map((p) => (
+        <li>
+          <a class="presse-lien" href={p.url} rel="noopener" target="_blank">
+            <span class="presse-media">{p.media}</span>
+            <span class="presse-titre">« {p.titre} »</span>
+            <span class="presse-date">{p.date}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .une { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(24px, 5vw, 72px); align-items: center; padding-block: clamp(40px, 7vw, 96px) clamp(56px, 8vw, 112px); }
+  .une h1 { font-size: clamp(3rem, 7.4vw, 6.5rem); font-weight: 350; margin-top: 22px; letter-spacing: -0.025em; line-height: 0.98; }
+  .une h1 em { font-style: italic; color: var(--brique); }
+  .une-chapo { margin-top: 28px; font-size: clamp(1.08rem, 1.4vw, 1.25rem); max-width: 26.4em; color: var(--encre-2); }
+  .une-actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .une-visuel { position: relative; aspect-ratio: 1 / 1; display: grid; place-items: center; }
+  .une-visuel::before { content: ''; position: absolute; inset: 4%; border-radius: 50%; background: var(--papier-2); }
+  .une-visuel :global(.une-oeuf) { position: relative; width: 82%; height: auto; transform: rotate(-8deg); }
+  .une-adresse {
+    position: absolute; bottom: 2%; right: 0; display: grid; gap: 2px; text-align: right;
+    font-size: 0.85rem; color: var(--encre-2); background: var(--carte); border: 1px solid var(--filet);
+    padding: 10px 14px; border-radius: 12px;
+  }
+  .une-adresse span:first-child { color: var(--encre); font-weight: 600; }
+
+  .servi { padding-block: clamp(48px, 7vw, 96px); border-top: 1px solid var(--filet); }
+  .servi-tete { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: end; }
+  .servi-tete h2 { font-size: clamp(2.2rem, 4.5vw, 3.6rem); }
+  .servi-tete p { color: var(--encre-2); max-width: 29.0em; justify-self: end; }
+  .servi-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 3vw, 40px); margin-top: clamp(32px, 5vw, 56px); }
+  .servi-col { background: var(--carte); border: 1px solid var(--filet); border-radius: 20px; padding: 28px; }
+  .servi-col h3 { font: 500 0.8rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--brique); margin-bottom: 18px; }
+  .servi-col li { font: 400 clamp(1.35rem, 2vw, 1.6rem)/1.25 var(--serif); padding-block: 8px; border-bottom: 1px dashed var(--filet); }
+  .servi-col li:last-child { border-bottom: 0; }
+  .servi-col .note { font-family: var(--sans); font-size: 0.8rem; }
+  .servi-lien { display: inline-block; margin-top: 28px; font-weight: 500; }
+
+  .esprit-bande { background: var(--encre); color: var(--papier); }
+  .esprit-in { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding-block: clamp(64px, 9vw, 128px); align-items: end; }
+  .esprit-bande h2 { font-size: clamp(3rem, 8vw, 7rem); font-weight: 350; letter-spacing: -0.03em; line-height: 0.95; }
+  .esprit-bande h2 em { color: var(--jaune); }
+  .esprit-texte p { font-size: 1.15rem; max-width: 27.7em; color: #e6dac6; }
+  .lien--clair { display: inline-block; margin-top: 20px; color: var(--carte); text-decoration-color: rgba(255, 250, 240, 0.4); }
+  @media (hover: hover) and (pointer: fine) { .lien--clair:hover { text-decoration-color: var(--carte); } }
+  .esprit-bande :focus-visible { outline-color: var(--jaune); }
+
+  .pratique { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); padding-block: clamp(64px, 8vw, 112px) 0; }
+  .pratique h2 { font-size: clamp(2.2rem, 4.5vw, 3.6rem); }
+  address { font-style: normal; margin-top: 28px; }
+  .pratique-adresse { font: 400 1.8rem/1.2 var(--serif); margin-bottom: 6px; }
+  .pratique-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .pratique-resa { margin-top: 20px; color: var(--encre-2); max-width: 29.0em; }
+  .pratique-sous { font: 500 0.8rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--brique); margin-bottom: 10px; padding-top: 14px; }
+
+  .presse { padding-top: clamp(64px, 8vw, 112px); }
+  .presse ul { margin-top: 18px; border-top: 1px solid var(--encre); }
+  .presse-lien {
+    display: grid; grid-template-columns: 160px 1fr auto; gap: 16px; align-items: baseline;
+    padding: 22px 0; border-bottom: 1px solid var(--filet); text-decoration: none;
+  }
+  .presse-media { font-weight: 600; }
+  .presse-titre { font: 400 clamp(1.25rem, 2.2vw, 1.75rem)/1.2 var(--serif); transition: color 200ms ease; }
+  .presse-date { color: var(--encre-2); font-size: 0.9rem; }
+  @media (hover: hover) and (pointer: fine) { .presse-lien:hover .presse-titre { color: var(--brique); } }
+
+  @media (max-width: 860px) {
+    .une { grid-template-columns: 1fr; padding-top: 32px; }
+    .une-visuel { max-width: 340px; width: 100%; justify-self: center; }
+    .servi-tete, .esprit-in, .pratique { grid-template-columns: 1fr; }
+    .servi-tete p { justify-self: start; }
+    .servi-grille { grid-template-columns: 1fr; }
+    .presse-lien { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>
