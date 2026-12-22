@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import { infos, prix } from '../data/infos';
+import carte from '../data/carte.json';
+
+const slug = (s: string) =>
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+// « Les pâtes artisanales (Mil'pat) » → titre « Les pâtes artisanales », note « Mil'pat ».
+const categories = carte.map((c) => {
+  const m = c.categorie.match(/^(.*?)\s*\((.*)\)\s*$/);
+  const titre = m ? m[1] : c.categorie;
+  let note = m ? m[2] : '';
+  if (/^extraits, /i.test(note)) note = 'Extraits. ' + note.replace(/^extraits, /i, '').replace(/^carte complète/i, 'Carte complète');
+  return { id: slug(titre), titre, note, plats: c.plats };
+});
+---
+<Base
+  title="La carte · Le Lodge Wépion"
+  description="La carte du Lodge Wépion avec ses prix : à partager, entrées, salades, viandes, tartares, burgers, poissons, pâtes Mil'pat, desserts, glaces Pagotini, crêpes et gaufres."
+  current="carte"
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="label">Brasserie · tea-room</p>
+      <h1>La carte</h1>
+      <p class="lede measure">
+        La carte du Lodge telle que publiée sur son site avant l'incendie de mai 2026, prix compris.
+        Elle est saisonnière (asperges, fraises de Wépion) ; celle servie au Wine &amp; More peut différer
+        <span class="tbc">(à confirmer)</span>.
+      </p>
+    </header>
+
+    <div class="carte">
+      <nav class="carte__nav" aria-label="Rubriques de la carte">
+        <ul>
+          {categories.map((c) => <li><a href={`#${c.id}`}>{c.titre}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="carte__body">
+        {categories.map((c) => (
+          <section class="categorie" id={c.id} aria-labelledby={`t-${c.id}`}>
+            <div class="categorie__head">
+              <h2 id={`t-${c.id}`}>{c.titre}</h2>
+              {c.note && <p class="categorie__note">{c.note}</p>}
+            </div>
+            <ul class="plats">
+              {c.plats.map((p) => (
+                <li class="plat">
+                  <div class="plat__ligne">
+                    <h3 class="plat__nom">{p.nom}</h3>
+                    <span class="plat__points" aria-hidden="true"></span>
+                    <span class="prix">{prix(p.prix)}</span>
+                  </div>
+                  {p.description && <p class="plat__desc">{p.description}</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <aside class="carte__aside" aria-label="Bon à savoir">
+        <div class="card">
+          <p class="label">Bon à savoir</p>
+          <p>Une table, une addition.</p>
+          <p class="small">Boîte à emporter : {prix(1)}.</p>
+        </div>
+        <div class="card card--dark">
+          <p class="label">Réserver</p>
+          <p>Au Wine &amp; More, Erpent : <a href={infos.provisoire.telHref}>{infos.provisoire.telephone}</a></p>
+          <p><a class="btn btn--on-dark" href={infos.reservation}>Réserver en ligne</a></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>

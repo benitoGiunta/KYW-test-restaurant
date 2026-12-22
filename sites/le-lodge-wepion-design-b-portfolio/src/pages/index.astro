@@ -1,0 +1,249 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import lodge from '../data/lodge.json';
+import terrasse from '../assets/03-terrasse-meuse.jpg';
+import salleVoutee from '../assets/10-salle-voutee.jpg';
+import salleMeuse from '../assets/05-salle-vue-meuse.jpg';
+import plat from '../assets/09-plat-viande-assiette-noire.jpg';
+import platFeuillete from '../assets/12-plat-feuillete-sauce.jpg';
+import dessert from '../assets/07-dessert-assiette.jpg';
+import coupelle from '../assets/04-dessert-coupelle.jpg';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const euro = (n: number) => n.toLocaleString('fr-BE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+
+// Quelques lignes de la carte, prix réels (donnees.json).
+const pick = (cat: string, nom: string) => {
+  const c = lodge.carte.find((x) => x.categorie.startsWith(cat));
+  const p = c?.plats.find((x) => x.nom === nom);
+  if (!p) throw new Error(`Plat introuvable : ${nom}`);
+  return p;
+};
+const signatures = [
+  pick('Les viandes', 'Les boulettes maison'),
+  pick('Les viandes', 'Le vol-au-vent maison'),
+  pick('Les tartares', "L'Italien"),
+  pick('Les entrées', 'Croquettes de crevettes grises'),
+  pick('Les poissons', "Truite d'Annevoie rôtie au beurre"),
+  pick('Les pâtes', 'Les spaghettis carbonara'),
+];
+const teaRoom = [
+  pick('Crêpes', 'Sucre ou cassonade'),
+  pick('Crêpes', 'Wépion'),
+  pick('Nos glaces', 'Dame blanche ou dame noire'),
+  pick('Desserts', 'La coupe de fraises de Wépion'),
+];
+---
+<Base
+  title="Le Lodge Wépion · Brasserie au bord de la Meuse"
+  description="Brasserie, restaurant et tea-room au bord de la Meuse à Wépion. Fermé depuis l’incendie de mai 2026 : l’équipe vous accueille au Wine & More, à Erpent."
+  current="accueil"
+>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="eyebrow enter-fade">Brasserie · restaurant · tea-room</p>
+        <h1 class="enter" style="--delay:0ms">Le Lodge, <em class="serif">au bord</em> de la Meuse.</h1>
+        <p class="lede enter" style="--delay:80ms;--dur:500ms;--rise:8px">
+          Tartares, boulettes maison, vol-au-vent, pâtes artisanales et poissons à Wépion ; crêpes, gaufres et glaces l’après-midi.
+          Depuis l’incendie de mai 2026, l’équipe cuisine pour vous à Erpent.
+        </p>
+        <div class="hero__cta enter" style="--delay:140ms;--dur:500ms;--rise:6px">
+          <a class="btn btn--solid" href={lodge.reservation.url} rel="noopener" target="_blank">Réserver une table<span class="visually-hidden"> (Barestho, nouvel onglet)</span></a>
+          <a class="btn btn--line" href="tel:+32496925513">Appeler le 0496 92 55 13</a>
+        </div>
+      </div>
+      <figure class="hero__media frame">
+        <Image src={terrasse} alt="La terrasse du Lodge sous son store, face à la Meuse et aux rochers" widths={[560, 860, 1145]} sizes="(min-width: 60rem) 46vw, 100vw" loading="eager" fetchpriority="high" format="avif" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="now on-river" aria-labelledby="now-h">
+    <div class="wrap now__grid">
+      <div>
+        <p class="eyebrow">En ce moment</p>
+        <h2 id="now-h">Où nous trouver pendant les travaux</h2>
+      </div>
+      <ol class="now__steps">
+        <li>
+          <span class="now__k">Aujourd’hui</span>
+          <h3>Wine &amp; More, Erpent</h3>
+          <p class="muted">Chaussée de Marche 496, Erpent. L’équipe du Lodge y est accueillie six jours sur sept. Horaires : à confirmer.</p>
+          <p><a class="link" href="tel:+32496925513">0496 92 55 13</a> · <a class="link" href={lodge.reservation.url} rel="noopener" target="_blank">réservation en ligne</a></p>
+        </li>
+        <li>
+          <span class="now__k">Demain</span>
+          <h3>Retour à Wépion</h3>
+          <p class="muted">Les cuisines de la Chaussée de Dinant ont brûlé le 21 mai 2026. La réouverture est envisagée fin 2026, voire début 2027 <span class="tag">à confirmer</span></p>
+          <p><a class="link" href={`${base}esprit/#incendie`}>Ce qui s’est passé</a></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="carte-h">
+    <div class="wrap split">
+      <div class="split__text">
+        <p class="eyebrow">À table</p>
+        <h2 id="carte-h">Une carte de brasserie, faite maison</h2>
+        <p class="lede">Les desserts, les sauces et le sirop de sureau de Wépion sont faits maison. Le fromage vient de Chimay, la truite d’Annevoie, le canard de la Ferme de la Sauvenière.</p>
+        <ul class="menu-lines">
+          {signatures.map((p) => (
+            <li>
+              <span class="menu-lines__name">{p.nom}</span>
+              {p.description && <span class="menu-lines__desc">{p.description}</span>}
+              <span class="menu-lines__price num">{euro(p.prix)} €</span>
+            </li>
+          ))}
+        </ul>
+        <p class="note">Carte relevée à Wépion, avant l’incendie. La carte servie au Wine &amp; More est à confirmer.</p>
+        <a class="btn btn--line" href={`${base}carte/`}>Toute la carte</a>
+      </div>
+      <div class="split__media">
+        <figure class="frame tall reveal">
+          <Image src={plat} alt="Un plat de viande dressé sur assiette noire, verres à vin" widths={[480, 760, 1000]} sizes="(min-width: 60rem) 36vw, 100vw" />
+        </figure>
+        <figure class="frame small reveal">
+          <Image src={platFeuillete} alt="Un feuilleté nappé de sauce crémeuse, en assiette creuse" widths={[360, 600]} sizes="(min-width: 60rem) 18vw, 50vw" />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="place" aria-labelledby="lieu-h">
+    <figure class="place__wide reveal">
+      <Image src={salleVoutee} alt="La salle du Lodge, ses fenêtres cintrées et ses tables rondes" widths={[800, 1400, 2048]} sizes="100vw" />
+    </figure>
+    <div class="wrap place__grid section">
+      <div>
+        <p class="eyebrow">Le lieu</p>
+        <h2 id="lieu-h">Une salle ouverte sur l’eau</h2>
+      </div>
+      <p class="lede">Fenêtres cintrées, grandes baies, et une terrasse sous toile face aux rochers de la Meuse. C’est ce lieu-là que l’équipe reconstruit, Chaussée de Dinant.</p>
+      <figure class="frame place__side reveal">
+        <Image src={salleMeuse} alt="Tables dressées près de la fenêtre, la Meuse en contrebas" widths={[600, 1000]} sizes="(min-width: 60rem) 40vw, 100vw" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="section tea" aria-labelledby="tea-h">
+    <div class="wrap split split--rev">
+      <div class="split__media tea__media">
+        <figure class="frame tall reveal">
+          <Image src={dessert} alt="Un dessert meringué sur assiette blanche" widths={[480, 760, 1000]} sizes="(min-width: 60rem) 36vw, 100vw" />
+        </figure>
+        <figure class="frame small reveal">
+          <Image src={coupelle} alt="Un dessert en coupelle sur assiette sombre" widths={[360, 600]} sizes="(min-width: 60rem) 18vw, 50vw" />
+        </figure>
+      </div>
+      <div class="split__text">
+        <p class="eyebrow">L’après-midi</p>
+        <h2 id="tea-h">Le tea-room</h2>
+        <p class="lede">Entre deux services, la brasserie devient tea-room : crêpes, gaufres, glaces Pagotini et, en saison, les fraises de Wépion.</p>
+        <ul class="menu-lines">
+          {teaRoom.map((p) => (
+            <li>
+              <span class="menu-lines__name">{p.nom === 'Wépion' ? 'Crêpe ou gaufre Wépion' : p.nom}</span>
+              {p.description && <span class="menu-lines__desc">{p.description}</span>}
+              <span class="menu-lines__price num">{euro(p.prix)} €</span>
+            </li>
+          ))}
+        </ul>
+        <a class="btn btn--line" href={`${base}carte/#desserts`}>Desserts et glaces</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-river voices" aria-labelledby="avis-h">
+    <div class="wrap">
+      <p class="eyebrow">Ils en parlent</p>
+      <h2 id="avis-h" class="voices__h">Ce que retiennent les clients</h2>
+      <ul class="voices__list">
+        {lodge.extraits_avis.map((a) => (
+          <li>
+            <blockquote><p>« {a.texte} »</p></blockquote>
+            <p class="voices__src muted">{a.source}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section end" aria-labelledby="end-h">
+    <div class="wrap end__in">
+      <h2 id="end-h">Réserver auprès de l’équipe du Lodge</h2>
+      <p class="lede">Au Wine &amp; More, Chaussée de Marche 496 à Erpent, en attendant Wépion.</p>
+      <div class="hero__cta">
+        <a class="btn btn--solid" href={lodge.reservation.url} rel="noopener" target="_blank">Réserver en ligne<span class="visually-hidden"> (Barestho, nouvel onglet)</span></a>
+        <a class="btn btn--line" href={`${base}infos/`}>Infos &amp; accès</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(2rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5rem); }
+  .hero__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .hero__text { display: grid; gap: 1.4rem; }
+  .hero h1 { max-width: 11ch; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .4rem; }
+  .hero__media { aspect-ratio: 4 / 5; width: min(100%, calc((100svh - 11.5rem) * 0.8)); justify-self: end; }
+  @media (max-width: 59.99rem) {
+    .hero__grid { grid-template-columns: 1fr; }
+    .hero__media { aspect-ratio: 4 / 3; width: 100%; }
+  }
+
+  .now { padding-block: clamp(3rem, 6vw, 4.5rem); }
+  .now__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 2.5rem clamp(2rem, 5vw, 5rem); }
+  .now h2 { margin-top: .8rem; max-width: 14ch; }
+  .now__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .now__steps li { display: grid; gap: .6rem; align-content: start; padding-top: 1.2rem; border-top: 1px solid rgb(233 228 216 / 0.22); }
+  .now__k { font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--rust-light); }
+  @media (max-width: 59.99rem) { .now__grid, .now__steps { grid-template-columns: 1fr; } }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+  .split__text { display: grid; gap: 1.4rem; justify-items: start; }
+  .split--rev .split__media { order: -1; }
+  .split__media { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); }
+  .split__media .tall { grid-column: 1 / 6; grid-row: 1; aspect-ratio: 4 / 5; }
+  .split__media .small { grid-column: 4 / 7; grid-row: 1; align-self: end; aspect-ratio: 1; margin-bottom: -2.5rem; position: relative; z-index: 1; border: 8px solid var(--paper); border-radius: 4px 4px 4px 4px; }
+  @media (max-width: 59.99rem) {
+    .split { grid-template-columns: 1fr; }
+    .split--rev .split__media { order: 0; }
+  }
+
+  .menu-lines { list-style: none; margin: .4rem 0 0; padding: 0; width: 100%; }
+  .menu-lines li {
+    display: grid; grid-template-columns: 1fr auto; column-gap: 1.5rem;
+    padding-block: .85rem; border-top: 1px solid var(--line);
+  }
+  .menu-lines li:last-child { border-bottom: 1px solid var(--line); }
+  .menu-lines__name { font-family: var(--serif); font-size: 1.2rem; line-height: 1.3; }
+  .menu-lines__desc { grid-column: 1; grid-row: 2; font-size: .9rem; color: var(--ink-2); }
+  .menu-lines__price { grid-column: 2; grid-row: 1; font-weight: 500; }
+
+  .place__wide { margin: 0; aspect-ratio: 21 / 9; overflow: hidden; }
+  .place__wide img { width: 100%; height: 100%; object-fit: cover; }
+  .place__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: start; }
+  .place__side { grid-column: 2; aspect-ratio: 3 / 2; }
+  @media (max-width: 59.99rem) {
+    .place__wide { aspect-ratio: 4 / 3; }
+    .place__grid { grid-template-columns: 1fr; }
+    .place__side { grid-column: auto; }
+  }
+  .tea { background: var(--paper-2); }
+  .tea .split__media .small { border-color: var(--paper-2); }
+
+  .voices__h { margin: .8rem 0 clamp(2.5rem, 5vw, 4rem); max-width: 18ch; }
+  .voices__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+  .voices__list li { border-top: 1px solid rgb(233 228 216 / 0.22); padding-top: 1.4rem; display: grid; gap: 1rem; align-content: start; }
+  blockquote { margin: 0; }
+  blockquote p { font-family: var(--serif); font-size: clamp(1.25rem, 1.8vw, 1.55rem); line-height: 1.35; letter-spacing: -0.006em; }
+  .voices__src { font-size: .86rem; }
+  @media (max-width: 59.99rem) { .voices__list { grid-template-columns: 1fr; } }
+
+  .end__in { display: grid; gap: 1.2rem; justify-items: center; text-align: center; }
+  .end__in h2 { max-width: 18ch; }
+</style>

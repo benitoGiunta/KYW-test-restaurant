@@ -1,0 +1,135 @@
+---
+import KywFooter from '@kyw/footer';
+import Logo from '../components/Logo.astro';
+import { lodge } from '../data/site';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'esprit' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'esprit', href: `${base}esprit/`, label: 'L’esprit du Lodge' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos & accès' },
+];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1C1E1D" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={`${base}fonts/instrument-sans-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/instrument-serif-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={`
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400 700;font-stretch:100%;font-display:swap;src:url(${base}fonts/instrument-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(${base}fonts/instrument-serif-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Instrument Sans Fallback';src:local('Arial'),local('Liberation Sans'),local('Helvetica');size-adjust:100.3%;ascent-override:96.7%;descent-override:24.9%;line-gap-override:0%}
+@font-face{font-family:'Instrument Serif Fallback';src:local('Times New Roman'),local('Liberation Serif'),local('Times');size-adjust:83%;ascent-override:119.3%;descent-override:37.3%;line-gap-override:0%}
+`} />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="site-header" data-header>
+      <div class="header-inner" data-header-inner>
+        <a class="site-logo" href={base} aria-label="Le Lodge, accueil">
+          <Logo class="site-logo__svg" title="Le Lodge" />
+        </a>
+        <nav class="site-nav" aria-label="Navigation principale">
+          <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+            <svg class="menu-button__icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M3 8h18M3 16h18" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+            <span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto" data-menu>
+            {liens.map((l) => (
+              <li><a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>
+            ))}
+            <li class="site-menu__cta"><a class="btn btn--ghost-light" href={lodge.reservation} rel="noopener">Réserver</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <script is:inline>
+      // Choix de la mise en page de l'en-tête AVANT le premier rendu (fix-layout-shift : la bascule
+      // repliée → en ligne faisait sauter la navigation à 1440 px). Le script du bas reprend la main ensuite.
+      (function () {
+        var h = document.querySelector('[data-header]'), i = document.querySelector('[data-header-inner]'), m = document.querySelector('[data-menu]');
+        if (!h || !i || !m) return;
+        h.classList.add('is-wide');
+        if (i.scrollWidth <= i.clientWidth) m.removeAttribute('popover'); else h.classList.remove('is-wide');
+      })();
+    </script>
+
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap site-footer__grid">
+        <div>
+          <Logo class="site-footer__logo" title="Le Lodge" />
+          <p class="site-footer__tag">Brasserie, restaurant et tea-room au bord de la Meuse.</p>
+        </div>
+        <div>
+          <p class="label">En ce moment</p>
+          <p>Au {lodge.provisoire.lieu}<br />{lodge.provisoire.rue}, {lodge.provisoire.commune}<br /><a href={lodge.provisoire.telHref}>{lodge.provisoire.telAffiche}</a></p>
+        </div>
+        <div>
+          <p class="label">Wépion</p>
+          <p>{lodge.wepion.rue}<br />{lodge.wepion.cp} {lodge.wepion.commune}<br />Fermé depuis l’incendie du 21 mai 2026</p>
+        </div>
+        <div>
+          <p class="label">Suivre</p>
+          <ul class="plain">
+            <li><a href={lodge.reseaux.facebook} rel="noopener">Facebook</a></li>
+            <li><a href={lodge.reseaux.instagram} rel="noopener">Instagram</a></li>
+          </ul>
+        </div>
+      </div>
+      <KywFooter base={import.meta.env.BASE_URL} />
+    </footer>
+
+    <script>
+      // Navigation adaptative (Modern Web Guidance « navbar ») : une seule liste ;
+      // popover quand la rangée ne tient pas, navigation en ligne sinon.
+      const header = document.querySelector<HTMLElement>('[data-header]');
+      const inner = document.querySelector<HTMLElement>('[data-header-inner]');
+      const menu = document.querySelector<HTMLElement>('[data-menu]');
+      if (header && inner && menu) {
+        let lastWidth = 0;
+        const sync = () => {
+          const width = header.clientWidth;
+          const wasWide = header.classList.contains('is-wide');
+          if (!wasWide && width <= lastWidth) { lastWidth = width; return; }
+          lastWidth = width;
+          const wasOpen = menu.matches(':popover-open');
+          header.classList.add('is-measuring', 'is-wide');
+          const wide = inner.scrollWidth <= inner.clientWidth;
+          header.classList.toggle('is-wide', wide);
+          if (wide) menu.removeAttribute('popover');
+          else {
+            menu.setAttribute('popover', 'auto');
+            if (wasOpen && 'showPopover' in menu) menu.showPopover();
+          }
+          requestAnimationFrame(() => header.classList.remove('is-measuring'));
+        };
+        const ro = new ResizeObserver(sync);
+        ro.observe(header);
+        ro.observe(menu);
+        // Repli manuel sans API Popover (pas de polyfill : aucune dépendance ajoutée).
+        if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+          const btn = header.querySelector<HTMLButtonElement>('.menu-button');
+          btn?.addEventListener('click', () => {
+            const open = menu.classList.toggle(':popover-open');
+            btn.setAttribute('aria-expanded', String(open));
+          });
+        }
+      }
+    </script>
+  </body>
+</html>

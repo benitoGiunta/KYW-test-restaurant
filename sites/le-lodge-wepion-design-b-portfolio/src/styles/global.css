@@ -1,0 +1,139 @@
+/* Le Lodge Wépion — site B (R&D design).
+   Motion tokens : courbes d'Emil Kowalski (emil-design-eng / animate), jamais d'ease-in, jamais de transition: all. */
+:root {
+  --paper: #f4f1ea;
+  --paper-2: #ebe6db;
+  --ink: #1b2422;
+  --ink-2: #4c5552;      /* 7.0:1 sur --paper */
+  --river: #22332f;      /* sections sombres (Meuse de nuit) */
+  --river-ink: #e9e4d8;
+  --river-ink-2: #b9b9ab;
+  --rust: #9a4724;       /* toile du store de la terrasse ; 5.6:1 sur --paper */
+  --rust-light: #e39a72; /* sur --river */
+  --line: rgb(27 36 34 / 0.14);
+
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --max: 82rem;
+  --header-h: 4rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font: 100%/1.55 var(--sans);
+  scroll-padding-top: calc(var(--header-h) + 4.5rem);
+}
+
+body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip; }
+main { flex: 1; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+button, a, [role="button"] { touch-action: manipulation; }
+button, [role="button"] { user-select: none; -webkit-user-select: none; }
+
+:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; border-radius: 2px; }
+.on-river :focus-visible { outline-color: var(--rust-light); }
+
+.skip {
+  position: absolute; left: 1rem; top: -4rem; z-index: 100;
+  background: var(--ink); color: var(--paper); padding: .6rem 1rem; border-radius: 6px;
+}
+.skip:focus { top: .75rem; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- Typographie : approche d'apple-design §15 (graisse, taille et interlignage en jeu, tracking selon la taille) ---------- */
+.display, h1, h2, h3 { font-family: var(--serif); font-weight: 400; font-optical-sizing: auto; margin: 0; text-wrap: balance; }
+h1, .display { font-size: clamp(2.6rem, 7vw, 6.2rem); line-height: 1.02; letter-spacing: -0.025em; }
+h2 { font-size: clamp(1.9rem, 3.6vw, 3.1rem); line-height: 1.08; letter-spacing: -0.018em; }
+h3 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.2; letter-spacing: -0.008em; }
+p { margin: 0; max-width: 65ch; text-wrap: pretty; }
+.lede { font-size: clamp(1.08rem, 1.4vw, 1.25rem); line-height: 1.55; color: var(--ink-2); }
+.eyebrow {
+  font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--rust);
+}
+.on-river .eyebrow { color: var(--rust-light); }
+.num { font-variant-numeric: tabular-nums; }
+em.serif { font-family: var(--serif); font-style: italic; }
+
+.wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+.section { padding-block: clamp(4rem, 10vw, 8.5rem); }
+.on-river { background: var(--river); color: var(--river-ink); }
+.on-river .lede, .on-river .muted { color: var(--river-ink-2); }
+.muted { color: var(--ink-2); }
+
+/* ---------- Boutons : retour de pression scale(0.97), 160ms ease-out (emil-design-eng) ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 3rem; padding: .75rem 1.35rem; border-radius: 999px;
+  font: 600 .98rem/1 var(--sans); text-decoration: none; cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn--solid { background: var(--ink); color: var(--paper); }
+.btn--line { border-color: currentColor; color: inherit; background: transparent; }
+.on-river .btn--solid { background: var(--river-ink); color: var(--river); }
+.btn svg { width: 1em; height: 1em; flex-shrink: 0; }
+
+.link {
+  color: inherit; text-decoration: underline; text-decoration-thickness: 1px;
+  text-underline-offset: .22em; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: text-decoration-color 150ms ease, color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn--solid:hover { background: #33403c; }
+  .on-river .btn--solid:hover { background: #fff; }
+  .btn--line:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .link:hover { text-decoration-color: currentColor; }
+}
+
+/* ---------- Révélation d'image au défilement : recette « Scroll reveal » d'animate (clip-path, 600ms ease-in-out, une seule fois) ---------- */
+.js .reveal { clip-path: inset(0 0 100% 0); transition: clip-path 600ms var(--ease-in-out); }
+.js .reveal[data-visible] { clip-path: inset(0 0 0 0); }
+
+/* ---------- Entrée du hero : chorégraphie (lead / support / décoration), une seule fois par visite de page ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(var(--rise, 12px)); } }
+@keyframes fade { from { opacity: 0; } }
+.enter { animation: rise var(--dur, 600ms) var(--ease-out) var(--delay, 0ms) both; }
+.enter-fade { animation: fade 400ms ease var(--delay, 0ms) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Moins de mouvement, pas zéro : opacité seule, ensemble, sans délai. */
+  .enter { animation: fade 200ms ease both; }
+  .enter-fade { animation: fade 200ms ease both; }
+  .js .reveal { clip-path: none; opacity: 0; transition: opacity 200ms ease; }
+  .js .reveal[data-visible] { opacity: 1; }
+  .btn:active { transform: none; }
+}
+
+/* ---------- Image cadres ---------- */
+.frame { overflow: hidden; border-radius: 4px; background: var(--paper-2); }
+.frame img { width: 100%; height: 100%; object-fit: cover; }
+figure { margin: 0; }
+figcaption { font-size: .82rem; color: var(--ink-2); margin-top: .6rem; }
+.on-river figcaption { color: var(--river-ink-2); }
+
+.note {
+  font-size: .86rem; color: var(--ink-2); border-left: 2px solid var(--rust); padding-left: .8rem;
+}
+.tag {
+  display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .04em;
+  padding: .18rem .5rem; border-radius: 999px; background: color-mix(in srgb, var(--rust) 12%, transparent); color: var(--rust);
+  vertical-align: middle; white-space: nowrap;
+}
+.on-river .tag { background: color-mix(in srgb, var(--rust-light) 18%, transparent); color: var(--rust-light); }

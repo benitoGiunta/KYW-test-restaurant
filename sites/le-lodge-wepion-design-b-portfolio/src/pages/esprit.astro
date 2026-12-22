@@ -1,0 +1,148 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import lodge from '../data/lodge.json';
+import facadeNuit from '../assets/08-facade-nuit.jpg';
+import facadeJour from '../assets/01-facade-jour.jpg';
+import salleClaire from '../assets/02-salle-claire.jpg';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const dateFr = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const producteurs = [
+  { nom: 'Fromage de Chimay Poteaupré', usage: 'croquettes, fondus, salade avocat' },
+  { nom: 'Porc qualité Ardenne', usage: 'boulettes maison, jambonneau' },
+  { nom: 'Truite d’Annevoie', usage: 'rôtie au beurre, fines herbes' },
+  { nom: 'Canard de la Ferme de la Sauvenière', usage: 'magret cuit basse température' },
+  { nom: 'Pâtes artisanales Mil’pat', usage: 'réginette, tubi floreali, spaghettis' },
+  { nom: 'Glaces Pagotini', usage: 'dames blanches, coupes, sorbets' },
+  { nom: 'Fraises de Wépion', usage: 'desserts, crêpes et glaces de saison' },
+  { nom: 'Sirop de sureau de Wépion, maison', usage: 'le Hugo crémant' },
+];
+
+const timeline = [
+  { quand: '4 janvier 2008', quoi: 'Première ouverture du Lodge, Chaussée de Dinant à Wépion.', conf: true },
+  { quand: '21 mai 2026, vers 23 h 30', quoi: 'Un incendie accidentel part des cuisines, gagne la hotte puis le toit. Les dégâts sont très lourds.' },
+  { quand: 'Juin à mi-septembre 2026', quoi: 'Une vingtaine de membres de l’équipe reprennent le service à l’Aquaplane de Profondeville.' },
+  { quand: 'Depuis le 15 septembre 2026', quoi: 'L’équipe du Lodge est accueillie au Wine & More, Chaussée de Marche 496 à Erpent, six jours sur sept.' },
+  { quand: 'Fin 2026 ou début 2027', quoi: 'Réouverture envisagée à Wépion.', conf: true },
+];
+---
+<Base
+  title="L’esprit du Lodge · Le Lodge Wépion"
+  description="L’histoire du Lodge Wépion, brasserie familiale au bord de la Meuse : le fait maison, les producteurs, l’incendie de mai 2026 et l’accueil au Wine & More."
+  current="esprit"
+>
+  <header class="wrap intro">
+    <p class="eyebrow enter-fade">L’esprit du Lodge</p>
+    <h1 class="enter">Une brasserie de bord de Meuse, <em class="serif">en reconstruction</em></h1>
+    <p class="lede enter" style="--delay:80ms;--dur:500ms;--rise:8px">Le Lodge, c’est une brasserie familiale à Wépion : une grande salle, une terrasse sur l’eau, une cuisine de brasserie faite maison et un tea-room l’après-midi. Il est dirigé par {lodge.equipe[0].nom}.</p>
+  </header>
+
+  <figure class="wrap hero-img frame">
+    <Image src={facadeNuit} alt="La façade du Lodge au crépuscule, vue depuis la berge" widths={[800, 1400, 2400]} sizes="(min-width: 82rem) 82rem, 100vw" loading="eager" fetchpriority="high" />
+  </figure>
+
+  <section class="section" aria-labelledby="maison-h">
+    <div class="wrap cols">
+      <div class="cols__lead">
+        <p class="eyebrow">Fait maison</p>
+        <h2 id="maison-h">Ce qui sort de la cuisine du Lodge</h2>
+        <p class="lede">Les desserts, les sauces et le sirop de sureau sont faits maison ; les boulettes se servent sauce tomate ou liégeoise, le vol-au-vent garde ses quenelles de volaille. Et une règle simple : une table, une addition.</p>
+      </div>
+      <ul class="prod">
+        {producteurs.map((p) => (
+          <li><span class="prod__n">{p.nom}</span><span class="prod__u muted">{p.usage}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-river" id="incendie" aria-labelledby="feu-h">
+    <div class="wrap cols">
+      <div class="cols__lead">
+        <p class="eyebrow">Mai 2026</p>
+        <h2 id="feu-h">L’incendie, et la suite</h2>
+        <p class="lede">Le restaurant de Wépion est fermé. L’équipe, elle, n’a pas arrêté : environ 17 équivalents temps plein et une trentaine d’étudiants et de flexi-jobbers travaillaient au Lodge avant l’incendie.</p>
+        <figure class="frame side reveal">
+          <Image src={facadeJour} alt="La façade du Lodge de jour, côté Meuse, avant l’incendie" widths={[600, 1000, 1280]} sizes="(min-width: 60rem) 36vw, 100vw" />
+          <figcaption>Le Lodge, Chaussée de Dinant 931, avant l’incendie.</figcaption>
+        </figure>
+      </div>
+      <div>
+        <ol class="tl">
+          {timeline.map((t) => (
+            <li>
+              <p class="tl__when">{t.quand}{t.conf && <> <span class="tag">à confirmer</span></>}</p>
+              <p class="tl__what">{t.quoi}</p>
+            </li>
+          ))}
+        </ol>
+        <h3 class="press__h">Dans la presse</h3>
+        <ul class="press">
+          {lodge.presse.map((p) => (
+            <li>
+              <a class="link" href={p.url} rel="noopener" target="_blank">{p.titre}<span class="visually-hidden"> (nouvel onglet)</span></a>
+              <span class="muted num">{p.media}, {dateFr(p.date)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="retour-h">
+    <div class="wrap cols cols--img">
+      <figure class="frame sq reveal">
+        <Image src={salleClaire} alt="La salle claire du Lodge, tables dressées devant la baie vitrée" widths={[600, 900, 1200]} sizes="(min-width: 60rem) 40vw, 100vw" />
+      </figure>
+      <div class="cols__lead">
+        <p class="eyebrow">En attendant</p>
+        <h2 id="retour-h">On se retrouve à Erpent</h2>
+        <p class="lede">L’équipe du Lodge vous reçoit au Wine &amp; More, Chaussée de Marche 496. Pour réserver, appelez le 0496 92 55 13 ou passez par la réservation en ligne.</p>
+        <div class="ctas">
+          <a class="btn btn--solid" href={lodge.reservation.url} rel="noopener" target="_blank">Réserver<span class="visually-hidden"> (Barestho, nouvel onglet)</span></a>
+          <a class="btn btn--line" href={`${base}infos/`}>Infos &amp; accès</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem); display: grid; gap: 1.2rem; }
+  .intro h1 { max-width: 16ch; }
+  .hero-img { aspect-ratio: 21 / 9; }
+  @media (max-width: 59.99rem) { .hero-img { aspect-ratio: 3 / 2; } }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 3rem clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .cols--img { align-items: center; }
+  .cols__lead { display: grid; gap: 1.3rem; justify-items: start; }
+  @media (max-width: 59.99rem) { .cols { grid-template-columns: 1fr; } }
+
+  .prod { list-style: none; margin: 0; padding: 0; }
+  .prod li { display: grid; gap: .15rem; padding-block: 1rem; border-top: 1px solid var(--line); }
+  .prod li:last-child { border-bottom: 1px solid var(--line); }
+  .prod__n { font-family: var(--serif); font-size: 1.25rem; line-height: 1.3; }
+  .prod__u { font-size: .92rem; }
+
+  .side { aspect-ratio: 16 / 9; width: 100%; margin-top: 1rem; }
+  .side img { height: auto; }
+  .side { aspect-ratio: auto; background: none; }
+
+  .tl { list-style: none; margin: 0; padding: 0; position: relative; }
+  .tl li { position: relative; padding: 0 0 2rem 1.8rem; }
+  .tl li::before { content: ""; position: absolute; left: 0; top: .45rem; width: .55rem; height: .55rem; border-radius: 50%; background: var(--rust-light); }
+  .tl li::after { content: ""; position: absolute; left: calc(.275rem - .5px); top: 1.3rem; bottom: .2rem; width: 1px; background: rgb(233 228 216 / 0.22); }
+  .tl li:last-child::after { display: none; }
+  .tl__when { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--river-ink-2); margin-bottom: .35rem; }
+  .tl__what { font-family: var(--serif); font-size: 1.28rem; line-height: 1.35; }
+
+  .press__h { font-family: var(--sans); font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--river-ink-2); margin: 1.5rem 0 .6rem; }
+  .press { list-style: none; margin: 0; padding: 0; }
+  .press li { display: grid; gap: .25rem; padding-block: .9rem; border-top: 1px solid rgb(233 228 216 / 0.22); }
+  .press span.muted { font-size: .86rem; }
+
+  .sq { aspect-ratio: 1; }
+  .ctas { display: flex; flex-wrap: wrap; gap: .75rem; }
+</style>
