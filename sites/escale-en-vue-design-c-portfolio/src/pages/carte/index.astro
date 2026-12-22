@@ -1,0 +1,176 @@
+---
+import { Picture } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import CodePill from '../../components/CodePill.astro';
+import { resto, semaine, codes, type Code } from '../../data';
+import planchette from '../../assets/photos/02-planchette-table-vue.jpg';
+import bieres from '../../assets/photos/06-bieres-trappistes.jpg';
+import assiette from '../../assets/photos/11-assiette-couvert.jpg';
+
+const ordre: Code[] = ['apero', 'maison', 'local'];
+---
+<Layout
+  title="La carte · Escale en Vue ! à Dave"
+  description="Ce qu'on sert à Escale en Vue ! : apéro planchette et douceurs, plat maison sur réservation avec variante végé, bocaux d'artisans, bières régionales et trappistes. Prix affichés sur place."
+  current="carte"
+>
+  <header class="page-head wrap">
+    <span class="caps kicker">La carte</span>
+    <h1>Ce qu’on sert sur la terrasse</h1>
+    <p class="lead">Pas de carte figée publiée en ligne&nbsp;: l’offre suit la saison, le jardin et les producteurs. Voici ce qui est annoncé par la maison.</p>
+    <p class="note"><Icon name="info" /><span><strong>Prix&nbsp;:</strong> affichés sur place, à confirmer. Aucun prix n’est communiqué en ligne.</span></p>
+  </header>
+
+  <section class="wrap offer" aria-label="Familles de l’offre">
+    <article class="offer__item card">
+      <CodePill code="apero" />
+      <h2>Apéro, planchette, douceurs</h2>
+      <p>L’apéro planchette, du jeudi soir au dimanche midi, à chaque ouverture. Des douceurs figurent aussi au programme de l’affiche.</p>
+      <p class="caption">Composition de la planchette&nbsp;: selon l’arrivage, à confirmer sur place.</p>
+    </article>
+    <article class="offer__item offer__item--feature card">
+      <CodePill code="maison" />
+      <h2>Le plat maison, sur réservation</h2>
+      <p>Un plat du jour cuisiné maison, à partir du vendredi soir, à réserver par téléphone au <a href={resto.telHref}>{resto.telAffiche}</a>.</p>
+      <div class="exemple">
+        <p class="caps">Exemple, fin de saison 2026</p>
+        <p class="exemple__plat">Parmigiana accompagnée de tagliatelles fraîches et d’un filet de poulet mariné</p>
+        <p class="exemple__vege"><Icon name="leaf" />Variante végé disponible</p>
+      </div>
+      <p class="caption">Le plat change au fil de la saison&nbsp;: celui de la prochaine saison est à confirmer.</p>
+    </article>
+    <article class="offer__item card">
+      <CodePill code="local" />
+      <h2>Bocaux d’artisans et produits locaux</h2>
+      <p>Des produits d’artisans locaux et de la coopérative Paysans-Artisans, du vendredi soir au dimanche midi.</p>
+      <p class="caption">Liste des produits&nbsp;: à confirmer.</p>
+    </article>
+  </section>
+
+  <section class="section" aria-labelledby="boire-titre">
+    <div class="wrap boire">
+      <figure class="boire__img reveal">
+        <Picture src={bieres} formats={['avif', 'webp']} widths={[512, 1024]} sizes="(min-width: 64rem) 50vw, 100vw" alt="Huit bouteilles de bières trappistes alignées sur une table, dont Chimay, Orval, Rochefort et Westmalle." loading="lazy" decoding="async" />
+      </figure>
+      <div class="boire__text">
+        <span class="caps kicker">À boire</span>
+        <h2 id="boire-titre">Bières régionales, trappistes et softs de qualité</h2>
+        <p class="prose">La carte des bières fait une place aux trappistes et aux bières de la région, avec des softs choisis. La liste exacte des références de la saison est à confirmer sur place.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--surface" aria-labelledby="quand-titre">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="caps kicker">Quand</span>
+        <h2 id="quand-titre">Quelle formule, quel jour&nbsp;?</h2>
+        <p class="muted prose">D’après l’affiche des horaires de la saison 2026.</p>
+      </div>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="table-offre-caption">
+        <table class="offre-table">
+          <caption id="table-offre-caption">Formules proposées selon le moment, saison 2026</caption>
+          <thead>
+            <tr>
+              <th scope="col">Moment</th>
+              {ordre.map((c) => <th scope="col">{codes[c].titre}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {semaine.filter((j) => j.codes.length).map((j) => (
+              <tr>
+                <th scope="row">{j.jour}{j.moment ? ` ${j.moment}` : ''}<span class="table-hours">{j.heures}</span></th>
+                {ordre.map((c) => (
+                  <td>{j.codes.includes(c) ? <CodePill code={c} /> : <span class="no">Non proposé</span>}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="vege-titre">
+    <div class="wrap vege">
+      <figure class="vege__img arch reveal">
+        <Picture src={planchette} formats={['avif', 'webp']} widths={[400, 700]} sizes="(min-width: 48rem) 22rem, 80vw" alt="Une planchette sur ardoise et un bol de crudités sur une table de terrasse ensoleillée." loading="lazy" decoding="async" />
+      </figure>
+      <div class="vege__text">
+        <span class="caps kicker">Toujours</span>
+        <h2 id="vege-titre">Une alternative végé à chaque plat</h2>
+        <p class="prose">«&nbsp;Nous prévoyons toujours une alternative végé à nos plats.&nbsp;» Une règle de la maison, comme les tables en extérieur uniquement.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={resto.telHref}><Icon name="phone" />Réserver le plat maison</a>
+        </div>
+      </div>
+      <figure class="vege__small reveal">
+        <Picture src={assiette} formats={['avif', 'webp']} widths={[360, 720]} sizes="(min-width: 48rem) 14rem, 50vw" alt="Une table dressée : nappe jaune, assiette à motifs bleus, couverts, verres et un galet décoré posé sur la serviette." loading="lazy" decoding="async" />
+      </figure>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-head { display: grid; gap: var(--spacing-md); padding-block: var(--spacing-2xl) var(--spacing-xl); }
+  .page-head > * { max-inline-size: 52rem; }
+  .page-head .kicker { margin: 0; }
+  .note { display: flex; gap: var(--spacing-xs); align-items: flex-start; background: var(--color-surface); border: 1px dashed var(--color-outline); border-radius: var(--radius-md); padding: var(--spacing-sm) var(--spacing-md); }
+  .note :global(svg) { flex: none; inline-size: 1.3rem; block-size: 1.3rem; color: var(--color-tertiary); margin-block-start: 0.15rem; }
+
+  .offer { display: grid; gap: var(--spacing-md); padding-block-end: var(--spacing-xl); }
+  .offer__item { display: grid; gap: var(--spacing-sm); align-content: start; justify-items: start; }
+  .offer__item h2 { font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.75rem); }
+  .offer__item--feature { border: 2px solid var(--color-secondary); }
+  .exemple { inline-size: 100%; background: var(--color-neutral); border-radius: var(--radius-md); padding: var(--spacing-md); display: grid; gap: var(--spacing-xs); }
+  .exemple .caps { color: var(--color-secondary); }
+  .exemple__plat { font-family: var(--font-serif); font-size: 1.3rem; line-height: 1.3; font-style: italic; font-variation-settings: "SOFT" 100; }
+  .exemple__vege { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; color: var(--color-primary); }
+  .exemple__vege :global(svg) { inline-size: 1.2rem; block-size: 1.2rem; }
+  @media (min-width: 64rem) {
+    .offer { grid-template-columns: 1fr 1.35fr 1fr; align-items: start; }
+  }
+
+  .boire { display: grid; gap: var(--spacing-xl); align-items: center; }
+  .boire__img { margin: 0; border-radius: var(--radius-md); overflow: hidden; }
+  .boire__text { display: grid; gap: var(--spacing-md); }
+  .boire__text .kicker { margin: 0; }
+  @media (min-width: 56rem) { .boire { grid-template-columns: 1.2fr 1fr; gap: var(--spacing-2xl); } }
+
+  /* Modern Web Guidance (responsive-table) : en-têtes collants, empilement par container query */
+  .table-wrapper { overflow: auto; max-inline-size: 100%; container-type: inline-size; border-radius: var(--radius-md); }
+  .offre-table { inline-size: 100%; border-collapse: separate; border-spacing: 0; background: var(--color-neutral); }
+  .offre-table caption { text-align: start; font-weight: 600; padding-block-end: var(--spacing-sm); color: var(--color-on-surface-muted); caption-side: top; }
+  .offre-table th, .offre-table td { padding: var(--spacing-sm) var(--spacing-md); border-block-end: 1px solid var(--color-outline); text-align: start; vertical-align: middle; }
+  .offre-table thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--color-surface); font-size: var(--text-label-md); text-wrap: balance; }
+  .offre-table tbody th { position: sticky; inset-inline-start: 0; background: var(--color-surface); font-family: var(--font-serif); font-weight: 600; font-size: 1.15rem; white-space: nowrap; }
+  .table-hours { display: block; font-family: var(--font-sans); font-size: var(--text-caption); font-weight: 500; color: var(--color-on-surface-muted); font-variant-numeric: tabular-nums; }
+  .no { color: var(--color-on-surface-muted); font-size: var(--text-caption); }
+  @container (width < 600px) {
+    .offre-table, .offre-table thead, .offre-table tbody, .offre-table tr, .offre-table th, .offre-table td { display: block; }
+    .offre-table thead { display: none; }
+    .offre-table caption { display: block; }
+    .offre-table tr { margin-block-end: var(--spacing-md); border: 1px solid var(--color-outline); border-radius: var(--radius-md); overflow: hidden; background: var(--color-neutral); }
+    .offre-table tbody th { position: sticky; inset-block-start: 0; z-index: 2; white-space: normal; }
+    .offre-table td { display: flex; justify-content: space-between; gap: var(--spacing-sm); align-items: center; }
+    .offre-table td:last-child { border-block-end: 0; }
+    .offre-table td:nth-of-type(1)::before { content: "Apéro, planchette, douceurs"; }
+    .offre-table td:nth-of-type(2)::before { content: "Plat maison"; }
+    .offre-table td:nth-of-type(3)::before { content: "Bocaux et produits locaux"; }
+    .offre-table td::before { font-size: var(--text-caption); color: var(--color-on-surface-muted); }
+  }
+
+  .vege { display: grid; gap: var(--spacing-xl); align-items: center; }
+  .vege figure { margin: 0; overflow: hidden; }
+  .vege figure :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .vege__img { inline-size: min(22rem, 85%); aspect-ratio: 3 / 4; }
+  .vege__small { display: none; }
+  .vege__text { display: grid; gap: var(--spacing-md); justify-items: start; }
+  .vege__text .kicker { margin: 0; }
+  @media (min-width: 56rem) {
+    .vege { grid-template-columns: 22rem 1fr 14rem; }
+    .vege__img { inline-size: 100%; }
+    .vege__small { display: block; aspect-ratio: 4 / 5; border-radius: var(--radius-md); align-self: end; }
+  }
+</style>
