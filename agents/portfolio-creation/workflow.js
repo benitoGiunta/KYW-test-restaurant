@@ -135,17 +135,33 @@ if (faire('evaluation')) {
 let ids = A.ids || null
 if (faire('directions')) {
   phase('Directions')
-  let dir = await agent(socle('04-directions', `Nombre de directions : ${P.nb_directions}.`), { label: 'directions', phase: 'Directions', schema: SCH_DIRECTIONS, model: 'opus', effort: 'xhigh' })
-  for (let tour = 1; tour <= 2; tour++) {
+  const TOURS = A.tours_directions || 2
+  const reprise = (liste, tour) => agent(socle('04-directions', `RÉVISION : reprends seulement les directions ${liste.join(', ')} selon ${DATA}/CRITIQUE-DIRECTIONS.md, puis le tableau de diversité de DIRECTIONS.md. Garde les ids des directions inchangées. Rends dans ids la liste COMPLÈTE des ${P.nb_directions} directions de directions.json, pas seulement celles reprises.`),
+    { label: `reprise-directions:${tour}`, phase: 'Directions', schema: SCH_DIRECTIONS, model: 'opus', effort: 'high' })
+  let tous
+  let tour0 = 1
+  if (A.reprendre?.length) {
+    // Reprise ciblée d'une collection de directions existante (args.ids = liste complète, args.reprendre = à retravailler).
+    if (!A.ids?.length) throw new Error('args.reprendre exige args.ids (liste complète des directions)')
+    tous = [...A.ids]
+    tour0 = A.tour_depart || 3
+    await reprise(A.reprendre, tour0 - 1)
+  } else {
+    const dir = await agent(socle('04-directions', `Nombre de directions : ${P.nb_directions}.`), { label: 'directions', phase: 'Directions', schema: SCH_DIRECTIONS, model: 'opus', effort: 'xhigh' })
+    tous = dir?.ids || []
+  }
+  for (let tour = tour0; tour < tour0 + TOURS; tour++) {
     const crit = await agent(socle('05-critique-directions', `Tour de critique ${tour}. Écris ${DATA}/CRITIQUE-DIRECTIONS.md (remplace l'éventuel tour précédent, garde son verdict en une ligne d'historique).`),
       { label: `critique-directions:${tour}`, phase: 'Directions', schema: SCH_CRITIQUE, model: 'sonnet', effort: 'high' })
     log(`Critique des directions (tour ${tour}) : ${crit?.verdict} ; à reprendre : ${(crit?.a_reprendre || []).join(', ') || 'aucune'}`)
+    bilan.critique_directions = { tour, verdict: crit?.verdict, a_reprendre: crit?.a_reprendre || [] }
     if (!crit || crit.verdict === 'OK' || !crit.a_reprendre?.length) break
-    if (tour === 2) { log(`Directions encore contestées après 2 tours : ${crit.a_reprendre.join(', ')} (voir CRITIQUE-DIRECTIONS.md)`); break }
-    dir = await agent(socle('04-directions', `RÉVISION : reprends seulement les directions ${crit.a_reprendre.join(', ')} selon ${DATA}/CRITIQUE-DIRECTIONS.md, puis le tableau de diversité de DIRECTIONS.md. Garde les ids des directions inchangées.`),
-      { label: `reprise-directions:${tour}`, phase: 'Directions', schema: SCH_DIRECTIONS, model: 'opus', effort: 'high' })
+    if (tour === tour0 + TOURS - 1) { log(`Directions encore contestées après le tour ${tour} : ${crit.a_reprendre.join(', ')} (voir CRITIQUE-DIRECTIONS.md)`); break }
+    const rep = await reprise(crit.a_reprendre, tour)
+    // Bug du 22/12 : la reprise rendait seulement les ids repris ; on garde la liste complète.
+    for (const id of rep?.ids || []) if (!tous.includes(id)) tous.push(id)
   }
-  ids = dir?.ids || []
+  ids = tous
   bilan.directions = ids
 }
 if (FIN < ORDRE.indexOf('socle')) return bilan

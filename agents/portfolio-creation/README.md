@@ -34,6 +34,8 @@ et des directions qui peuvent être taillées pour certains profils du métier.
 | `phase` | `tout` | reprise : `cadrage`, `collecte`, `evaluation`, `directions`, `construction`, `jury`, `collection`, `cloture` |
 | `categorie_id` | — | id de la table `categorie` de la base de prospection (Entreprises générales = 1, Avocats = 67), repris dans `dist/portfolio/cdm.json` |
 | `jusqua` | `cloture` | dernière étape à exécuter (ex. `directions` pour valider les 15 cahiers avant de construire) |
+| `tours_directions` | 2 | tours de critique des directions (reprise entre deux tours) |
+| `reprendre` | — | avec `phase: "directions"` et `ids` (liste complète) : reprend seulement ces directions puis relance la critique (tour `tour_depart`, 3 par défaut) |
 | `ids` | tous | sous-ensemble de directions à (re)construire |
 
 Chemins dérivés (dans le dépôt de travail) :
