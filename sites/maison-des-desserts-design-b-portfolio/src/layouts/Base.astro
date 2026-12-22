@@ -1,0 +1,150 @@
+---
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import { maison } from '../data/site.js';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'maison', href: `${base}maison/`, label: 'La maison' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos pratiques' },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f5efe3" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href={base} aria-label="La Maison des Desserts, accueil">
+          <b>La Maison des Desserts</b>
+          <span>Namur · quartier Saint-Loup</span>
+        </a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+        <nav class="nav" id="nav" aria-label="Navigation principale">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>
+          ))}
+          <a class="btn btn--solid" href={maison.telHref}>Appeler · <span class="num">{maison.tel}</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenu">
+      <slot />
+    </main>
+
+    <footer class="site-foot on-dark">
+      <div class="wrap foot-grid">
+        <div>
+          <h2>La Maison des Desserts</h2>
+          <p style="margin-top:12px">Salon de thé, pâtisserie, boulangerie et chocolaterie, dans le vieux Namur.</p>
+        </div>
+        <div>
+          <h3>Adresse</h3>
+          <p>{maison.rue}<br />{maison.ville}</p>
+          <p style="margin-top:8px"><a href={maison.carteOsm} rel="noopener">Voir sur la carte</a></p>
+        </div>
+        <div>
+          <h3>Horaires</h3>
+          <p>Mardi au samedi<br /><span class="num">8 h – 18 h</span></p>
+          <p style="margin-top:8px">Fermé dimanche et lundi</p>
+        </div>
+        <div>
+          <h3>Contact</h3>
+          <ul>
+            <li><a href={maison.telHref} class="num">{maison.tel}</a></li>
+            <li><a href={`mailto:${maison.email}`}>{maison.email}</a></li>
+            <li><a href={maison.instagram} rel="noopener">Instagram</a> · <a href={maison.facebook} rel="noopener">Facebook</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="kyw-wrap">
+        <KywFooter base={import.meta.env.BASE_URL} />
+      </div>
+    </footer>
+
+    <script>
+      // Menu mobile : bouton, Échap, clic hors du menu.
+      const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+      const nav = document.getElementById('nav');
+      if (btn && nav) {
+        const set = (open: boolean) => {
+          btn.setAttribute('aria-expanded', String(open));
+          btn.textContent = open ? 'Fermer' : 'Menu';
+          nav.dataset.open = String(open);
+        };
+        btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && nav.dataset.open === 'true') { set(false); btn.focus(); }
+        });
+        document.addEventListener('click', (e) => {
+          if (nav.dataset.open === 'true' && !nav.contains(e.target as Node) && e.target !== btn) set(false);
+        });
+      }
+
+      // Révélation des photos au défilement, une seule fois.
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        }, { rootMargin: '0px 0px -12% 0px' });
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('is-in'));
+      }
+
+      // Statut ouvert / fermé à l'heure de Namur (horaires du site + fêtes 2026 de la carte PDF).
+      const fmt = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' });
+      const parts = Object.fromEntries(fmt.formatToParts(new Date()).map((p) => [p.type, p.value]));
+      const key = `${parts.year}-${parts.month}-${parts.day}`;
+      const dayIdx = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'].indexOf(parts.weekday);
+      const hour = Number(parts.hour) + Number(parts.minute) / 60;
+      const exceptions: Record<string, [number, number] | null> = {
+        '2026-12-20': [8, 17], '2026-12-21': [8, 18], '2026-12-27': [8, 18], '2026-12-28': [8, 18],
+        '2026-12-25': null, '2026-12-31': [8, 17], '2027-01-01': null,
+      };
+      const regular: ([number, number] | null)[] = [null, null, [8, 18], [8, 18], [8, 18], [8, 18], [8, 18]];
+      const today = key in exceptions ? exceptions[key] : regular[dayIdx];
+      document.querySelectorAll<HTMLElement>('[data-status]').forEach((el) => {
+        if (today && hour >= today[0] && hour < today[1]) {
+          el.dataset.state = 'open';
+          el.textContent = `Ouvert maintenant, jusqu’à ${today[1]} h`;
+        } else if (today && hour < today[0]) {
+          el.dataset.state = 'closed';
+          el.textContent = `Fermé, ouvre aujourd’hui à ${today[0]} h`;
+        } else {
+          el.dataset.state = 'closed';
+          // Prochain jour d'ouverture, exceptions des fêtes comprises.
+          const noms = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+          let n = 1, h: [number, number] | null = null, wd = 0;
+          for (; n < 10; n++) {
+            const p = Object.fromEntries(fmt.formatToParts(new Date(Date.now() + n * 864e5)).map((x) => [x.type, x.value]));
+            const k = `${p.year}-${p.month}-${p.day}`;
+            wd = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'].indexOf(p.weekday);
+            h = k in exceptions ? exceptions[k] : regular[wd];
+            if (h) break;
+          }
+          const jour = n === 1 ? 'demain' : noms[wd];
+          el.textContent = h ? `Fermé · rouvre ${jour} à ${h[0]} h` : 'Fermé en ce moment';
+        }
+      });
+      if (dayIdx >= 0) document.querySelectorAll(`[data-day="${dayIdx}"]`).forEach((r) => r.classList.add('is-today'));
+    </script>
+  </body>
+</html>
