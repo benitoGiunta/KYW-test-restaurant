@@ -1,0 +1,241 @@
+/* Café Fleuri — styles globaux. Toutes les valeurs viennent de tokens.css (export de DESIGN.md). */
+
+/* @font-face : déclarés dans Layout.astro (chemins sous BASE_URL, préchargement). */
+
+:root {
+  --serif: var(--font-display), 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --sans: var(--font-body-md), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --margin: var(--spacing-margin-mobile);
+  /* Échelle fluide : jeton mobile (sm) -> jeton bureau, entre 390 et 1440 px */
+  --fs-display: clamp(var(--text-sm-display), 1.9rem + 5.6vw, var(--text-display));
+  --fs-h1: clamp(var(--text-sm-headline-lg), 1.5rem + 2.6vw, var(--text-headline-lg));
+  --fs-h2: clamp(1.75rem, 1.45rem + 1.1vw, var(--text-headline-md));
+  --fs-h3: clamp(1.3rem, 1.2rem + 0.4vw, var(--text-headline-sm));
+  --fs-quote: clamp(1.4rem, 1.2rem + 0.8vw, var(--text-quote));
+  color-scheme: light;
+}
+@media (min-width: 60rem) {
+  :root { --margin: var(--spacing-margin-desktop); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-family: var(--sans);
+  font-size-adjust: from-font;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-body-md);
+  font-weight: var(--font-weight-body-md);
+  font-kerning: normal;
+  overflow-wrap: break-word;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--serif);
+  font-variation-settings: 'SOFT' 100;
+  color: var(--color-primary);
+  margin: 0;
+  text-wrap: balance;
+}
+h1 { font-size: var(--fs-h1); line-height: var(--leading-headline-lg); font-weight: var(--font-weight-headline-lg); letter-spacing: var(--tracking-headline-lg); }
+h2 { font-size: var(--fs-h2); line-height: var(--leading-headline-md); font-weight: var(--font-weight-headline-md); letter-spacing: var(--tracking-headline-md); }
+h3 { font-size: var(--fs-h3); line-height: var(--leading-headline-sm); font-weight: var(--font-weight-headline-sm); }
+
+p { margin: 0; text-wrap: pretty; }
+p + p { margin-top: var(--spacing-md); }
+ul, ol { margin: 0; padding: 0; }
+
+a { color: var(--color-secondary); text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: text-decoration-thickness var(--motion-state-change), color var(--motion-state-change); }
+a:hover { text-decoration-thickness: 2px; }
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+@media (forced-colors: active) {
+  :where(a, button, [tabindex]):focus-visible { outline-color: Highlight; }
+}
+
+.visually-hidden:not(:focus-within, :active) {
+  clip-path: inset(50%);
+  height: 1px; width: 1px;
+  overflow: hidden; position: absolute; white-space: nowrap;
+}
+.skip-link {
+  position: fixed; inset-block-start: var(--spacing-sm); inset-inline-start: var(--spacing-sm); z-index: 100;
+  background: var(--color-primary); color: var(--color-on-primary);
+  padding: var(--spacing-sm) var(--spacing-md); border-radius: var(--radius-full);
+  font-weight: 600;
+}
+
+/* ---------- Structure ---------- */
+.wrap { inline-size: min(100% - 2 * var(--margin), var(--spacing-page-max)); margin-inline: auto; }
+.prose { max-inline-size: var(--spacing-prose-max); }
+.section { padding-block: var(--spacing-2xl); }
+@media (min-width: 60rem) { .section { padding-block: var(--spacing-3xl); } }
+
+.kicker {
+  font-family: var(--sans);
+  font-size: var(--text-label-md);
+  font-weight: var(--font-weight-label-md);
+  letter-spacing: var(--tracking-label-md);
+  line-height: var(--leading-label-md);
+  text-transform: uppercase;
+  color: var(--color-secondary);
+  margin-block-end: var(--spacing-md);
+}
+.lead { font-size: var(--text-body-lg); line-height: var(--leading-body-lg); }
+.muted { color: var(--color-on-surface-muted); font-size: var(--text-body-sm); line-height: var(--leading-body-sm); }
+.serif-italic { font-family: var(--serif); font-style: italic; font-weight: 400; }
+
+/* ---------- En-tête et navigation (guide MWG « navbar » : popover + mesure) ---------- */
+.site-header { border-block-end: 1px solid color-mix(in srgb, var(--color-line) 60%, transparent); background: var(--color-surface); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-lg); padding-block: var(--spacing-md); }
+.header-inner > * { flex-shrink: 0; white-space: nowrap; }
+.brand {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  font-family: var(--serif); font-style: italic; font-size: 1.6rem; line-height: 1;
+  color: var(--color-primary); text-decoration: none;
+}
+.brand svg { inline-size: 1.75rem; block-size: 1.75rem; flex: none; }
+
+.menu-button {
+  anchor-name: --menu-button;
+  font: inherit; font-size: var(--text-label-md); font-weight: 600; letter-spacing: var(--tracking-label-md); text-transform: uppercase;
+  color: var(--color-primary); background: transparent;
+  border: 1.5px solid var(--color-primary); border-radius: var(--radius-full);
+  padding: 0.55rem 1.1rem; min-block-size: 2.75rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+}
+.menu-button svg { inline-size: 1rem; block-size: 1rem; }
+
+.site-menu {
+  list-style: none;
+  position: fixed; inset: auto;
+  inset-block-start: 4.5rem;
+  inset-block-start: anchor(--menu-button bottom);
+  inset-inline-end: var(--margin);
+  inline-size: min(80dvw, 20rem);
+  max-block-size: calc(100dvh - 6rem);
+  margin: 0; margin-block-start: 0.5rem; overflow: auto;
+  padding: var(--spacing-sm);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-md);
+}
+.site-menu a {
+  display: block; padding: 0.75rem 1rem; border-radius: var(--radius-sm);
+  color: var(--color-primary); text-decoration: none; font-weight: 500;
+}
+.site-menu a:hover { background: var(--color-surface-alt); }
+.site-menu a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--color-secondary); text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+.site-menu .nav-call a { background: var(--color-primary); color: var(--color-on-primary); text-align: center; margin-block-start: var(--spacing-xs); border-radius: var(--radius-full); }
+.site-menu .nav-call a:hover { background: var(--color-secondary); color: var(--color-on-secondary); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-menu {
+    transition: opacity var(--motion-surface-enter), translate var(--motion-surface-enter), display var(--motion-surface-enter), overlay var(--motion-surface-enter);
+    transition-behavior: allow-discrete;
+  }
+  .site-menu:not(:popover-open) { opacity: 0; translate: 0 -0.5rem; }
+  @starting-style {
+    .site-menu:popover-open { opacity: 0; translate: 0 -0.5rem; }
+  }
+}
+
+.site-header.is-wide .menu-button { display: none; }
+.site-header.is-wide .site-menu {
+  position: static; display: flex; align-items: center; gap: 0.25rem;
+  inline-size: auto; max-inline-size: none; block-size: auto; max-block-size: none;
+  overflow: visible; margin: 0; padding: 0; border: 0; background: transparent;
+  opacity: 1; translate: none;
+}
+.site-header.is-wide .site-menu a { padding: 0.6rem 0.9rem; }
+.site-header.is-wide .site-menu .nav-call { margin-inline-start: var(--spacing-sm); }
+.site-header.is-wide .site-menu .nav-call a { margin: 0; padding-inline: 1.25rem; }
+.site-header.is-measuring * { transition: none !important; }
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  min-block-size: 3rem; padding: 0.8rem 1.5rem;
+  border-radius: var(--radius-full);
+  font-family: var(--sans); font-size: var(--text-label-md); font-weight: var(--font-weight-label-md);
+  letter-spacing: var(--tracking-label-md); text-transform: uppercase; line-height: 1.2;
+  text-decoration: none; text-align: center;
+  transition: background-color var(--motion-state-change), color var(--motion-state-change), border-color var(--motion-state-change);
+}
+.btn svg { inline-size: 1.1rem; block-size: 1.1rem; flex: none; }
+.btn-primary { background: var(--color-primary); color: var(--color-on-primary); border: 1.5px solid var(--color-primary); }
+.btn-primary:hover { background: var(--color-secondary); border-color: var(--color-secondary); color: var(--color-on-secondary); }
+.btn-secondary { background: transparent; color: var(--color-primary); border: 1.5px solid var(--color-primary); }
+.btn-secondary:hover { background: var(--color-surface-alt); }
+.btn-light { background: var(--color-on-primary); color: var(--color-primary); border: 1.5px solid var(--color-on-primary); }
+.btn-light:hover { background: var(--color-tertiary); border-color: var(--color-tertiary); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--spacing-md); }
+
+/* ---------- Puce « à confirmer » ---------- */
+.chip {
+  font-family: var(--sans); font-style: normal;
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  background: var(--color-tertiary); color: var(--color-on-tertiary);
+  font-size: var(--text-label-sm); font-weight: var(--font-weight-label-sm); letter-spacing: var(--tracking-label-sm);
+  line-height: var(--leading-label-sm);
+  padding: 0.3rem 0.7rem; border-radius: var(--radius-full);
+  vertical-align: middle; white-space: nowrap;
+}
+
+/* ---------- Fleur (pétales CSS, illustration abstraite) ---------- */
+.flower { position: relative; aspect-ratio: 1; inline-size: 100%; isolation: isolate; }
+.flower .petal {
+  position: absolute; inset-inline-start: 50%; inset-block-start: 50%;
+  inline-size: 46%; block-size: 50%;
+  margin-inline-start: -23%; margin-block-start: -50%;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  transform-origin: 50% 100%;
+  rotate: var(--r);
+  mix-blend-mode: multiply;
+}
+.flower .p1 { --r: 0deg;   background: var(--color-secondary); }
+.flower .p2 { --r: 72deg;  background: var(--color-petal); }
+.flower .p3 { --r: 144deg; background: var(--color-tertiary); }
+.flower .p4 { --r: 216deg; background: var(--color-petal); }
+.flower .p5 { --r: 288deg; background: var(--color-secondary); opacity: 0.85; }
+.flower .heart {
+  position: absolute; inset: 41%; border-radius: 50%;
+  background: var(--color-primary);
+}
+.flower .heart::after {
+  content: ''; position: absolute; inset: 28%; border-radius: 50%;
+  background: var(--color-tertiary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flower.bloom .petal {
+    animation: bloom var(--motion-petal-bloom-duration) var(--motion-petal-bloom-ease) both;
+    animation-delay: calc(var(--motion-petal-bloom-delay) + var(--i, 0) * 70ms);
+  }
+  .flower.bloom .heart { animation: pop 600ms var(--motion-petal-bloom-ease) both; }
+}
+@keyframes bloom { from { rotate: calc(var(--r) - 40deg); scale: 0.2; opacity: 0; } }
+@keyframes pop { from { scale: 0; } }
+
+/* ---------- Pied de page du café ---------- */
+.cafe-footer { background: var(--color-primary); color: var(--color-on-primary); padding-block: var(--spacing-2xl) var(--spacing-xl); }
+.cafe-footer a { color: var(--color-on-primary); }
+.cafe-footer .grid { display: grid; gap: var(--spacing-xl); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.cafe-footer h2 { color: var(--color-on-primary); font-size: var(--fs-h3); margin-block-end: var(--spacing-sm); }
+.cafe-footer .brand { color: var(--color-on-primary); font-size: 2rem; }
+.cafe-footer ul { list-style: none; }
+.cafe-footer li + li { margin-block-start: 0.35rem; }
+.cafe-footer .small { font-size: var(--text-body-sm); opacity: 0.9; margin-block-start: var(--spacing-md); }
+main { overflow-x: clip; }

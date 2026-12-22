@@ -1,0 +1,22 @@
+---
+/**
+ * Fleur abstraite en SVG (aucune photo n'existe : la signature visuelle est dessinée).
+ * 8 pétales autour d'un cœur. `anime` : les pétales apparaissent en fondu, une seule fois
+ * (décoration : fondu sur place, aucun déplacement — skill choreograph).
+ */
+interface Props { taille?: number; classe?: string; anime?: boolean; palette?: 'vive' | 'encre' }
+const { taille = 120, classe = '', anime = false, palette = 'vive' } = Astro.props;
+const couleurs = palette === 'vive'
+  ? ['#B3264A', '#E8A0A8', '#F2C14E', '#E8A0A8', '#B3264A', '#E8A0A8', '#F2C14E', '#E8A0A8']
+  : Array(8).fill('currentColor');
+// Délais décroissants (non uniformes) : 0, 70, 130, 180, 220, 250, 275, 295 ms.
+const delais = [0, 70, 130, 180, 220, 250, 275, 295];
+---
+<svg class:list={['fleur', classe, { 'fleur--anime': anime }]} width={taille} height={taille}
+  viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
+  {couleurs.map((c, i) => (
+    <ellipse class="fleur__petale" cx="0" cy="-52" rx="26" ry="44" fill={c}
+      transform={`rotate(${i * 45})`} style={`--delay:${delais[i]}ms`} />
+  ))}
+  <circle class="fleur__coeur" r="24" fill={palette === 'vive' ? '#1F3A2E' : 'currentColor'} style="--delay:320ms" />
+</svg>

@@ -1,0 +1,117 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+
+interface Props { title: string; description: string; current: 'accueil' | 'carte' | 'histoire' | 'infos' }
+const { title, description, current } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const tel = '+3281658915';
+const nav = [
+  { id: 'accueil', label: 'Accueil', href: base },
+  { id: 'carte', label: 'La carte', href: base + 'carte/' },
+  { id: 'histoire', label: 'Histoire', href: base + 'histoire/' },
+  { id: 'infos', label: 'Infos pratiques', href: base + 'infos/' },
+];
+const unicode = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+const fontFaces = `
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:400 650;font-display:swap;src:url('${base}fonts/fraunces-latin.woff2') format('woff2');unicode-range:${unicode}}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:400;font-display:swap;src:url('${base}fonts/fraunces-italic-latin.woff2') format('woff2');unicode-range:${unicode}}
+@font-face{font-family:'Commissioner';font-style:normal;font-weight:300 700;font-display:swap;src:url('${base}fonts/commissioner-latin.woff2') format('woff2');unicode-range:${unicode}}
+`;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F7F0E4" />
+    <link rel="icon" href={base + 'favicon.svg'} type="image/svg+xml" />
+    <link rel="preload" href={base + 'fonts/fraunces-latin.woff2'} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={base + 'fonts/commissioner-latin.woff2'} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontFaces}></style>
+  </head>
+  <body>
+    <a class="skip-link visually-hidden" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href={base} aria-label="Café Fleuri, accueil"><Logo />Café Fleuri</a>
+        <nav class="site-nav" aria-label="Navigation principale">
+          <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.5h12M2 8h12M2 11.5h12"/></svg>
+            <span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={n.id === current ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+            <li class="nav-call"><a href={`tel:${tel}`}>Appeler</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="cafe-footer">
+      <div class="wrap">
+        <div class="grid">
+          <div>
+            <p class="brand"><Logo />Café Fleuri</p>
+            <p class="small">Café-brunch ouvert en 2020 au centre de Namur. Statut d'activité et horaires à confirmer avant toute visite.</p>
+          </div>
+          <div>
+            <h2>Adresse</h2>
+            <p>Rue des Fossés Fleuris 38<br />5000 Namur</p>
+          </div>
+          <div>
+            <h2>Réserver</h2>
+            <p>Par téléphone uniquement :<br /><a href={`tel:${tel}`}>+32 81 65 89 15</a></p>
+          </div>
+          <div>
+            <h2>Le site</h2>
+            <ul>
+              {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <KywFooter base={import.meta.env.BASE_URL} />
+
+    <script>
+      // Guide MWG « navbar » : une seule liste ; popover quand la rangée ne tient pas, liste en ligne sinon.
+      const header = document.querySelector<HTMLElement>('.site-header');
+      const inner = header?.querySelector<HTMLElement>('.header-inner');
+      const menu = header?.querySelector<HTMLElement>('#site-menu');
+      if (header && inner && menu) {
+        let lastWidth = 0;
+        const sync = () => {
+          const width = inner.clientWidth;
+          const wasWide = header.classList.contains('is-wide');
+          if (!wasWide && width <= lastWidth) return;
+          lastWidth = width;
+          const wasOpen = menu.matches(':popover-open');
+          header.classList.add('is-measuring', 'is-wide');
+          menu.removeAttribute('popover');
+          const wide = inner.scrollWidth <= inner.clientWidth;
+          if (!wide) {
+            header.classList.remove('is-wide');
+            menu.setAttribute('popover', 'auto');
+            if (wasOpen) menu.showPopover();
+          }
+          requestAnimationFrame(() => header.classList.remove('is-measuring'));
+        };
+        const ro = new ResizeObserver(sync);
+        ro.observe(header);
+        ro.observe(menu);
+      }
+    </script>
+  </body>
+</html>
