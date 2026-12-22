@@ -1,0 +1,272 @@
+/* ------------------------------------------------------------------
+   Les Terrasses de Crupet · approche B (design engineering, E. Kowalski)
+   Palette tirée de la salle : carrelage vert profond, fauteuils cuivre,
+   pierre et bois clair. Motif : le cercle (miroirs ronds, médaillon T).
+   ------------------------------------------------------------------ */
+
+/* Repli aux métriques calculées depuis les fichiers (capsize/unpack) :
+   le passage repli → police web ne déplace pas la mise en page. */
+@font-face {
+  font-family: "Newsreader Fallback";
+  font-style: normal;
+  src: local("Times New Roman"), local("Liberation Serif"), local("Tinos"), local("DejaVu Serif");
+  size-adjust: 107.15%;
+  ascent-override: 68.59%;
+  descent-override: 24.73%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Newsreader Fallback";
+  font-style: italic;
+  src: local("Times New Roman Italic"), local("Liberation Serif Italic"), local("Tinos Italic"), local("DejaVu Serif Italic");
+  size-adjust: 100.52%;
+  ascent-override: 73.12%;
+  descent-override: 26.36%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Jost Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Arimo"), local("Helvetica");
+  size-adjust: 96.96%;
+  ascent-override: 110.35%;
+  descent-override: 38.67%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --paper: #f4efe6;
+  --paper-2: #ebe3d5;
+  --ink: #1b2321;
+  --ink-soft: #4a524f;
+  --line: #d6ccbb;
+  --teal-950: #0b2624;
+  --teal-900: #0e302e;
+  --teal-800: #15403d;
+  --teal-600: #2b6560;
+  --cream: #f1e8d8;
+  --cream-soft: #c9c2b4;
+  --copper: #9c4a23;        /* texte cuivre sur papier : 5,6:1 */
+  --copper-btn: #a4532c;    /* fond bouton, texte blanc : 5,1:1 */
+  --copper-light: #e8a173;  /* cuivre sur vert profond : 7:1 */
+
+  --serif: "Newsreader", "Newsreader Fallback", Georgia, serif;
+  --sans: "Jost", "Jost Fallback", system-ui, sans-serif;
+
+  /* Courbes : celles de la philosophie Emil Kowalski, aucune inventée. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --gutter: clamp(16px, 4.5vw, 56px);
+  --max: 1320px;
+  --header-h: 72px;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+html:has(dialog[open]) { overflow: hidden; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(17px, 0.35vw + 15.8px, 19px);
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+p { margin: 0 0 1em; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 350; line-height: 1.05; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+h1 em, h2 em, h3 em { font-style: italic; font-weight: 300; }
+/* Titres de héros : la partie italique a toujours sa propre ligne, quel que soit l'état
+   de chargement de la police → coupures identiques avant et après la police web. */
+.hero-break em, .hero-break > span { display: block; }
+p, li { text-wrap: pretty; }
+address { font-style: normal; }
+
+:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; border-radius: 2px; }
+.on-dark :focus-visible, .site-footer :focus-visible, .sheet :focus-visible { outline-color: var(--copper-light); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 16px; top: -60px; z-index: 100; background: var(--ink); color: var(--paper); padding: 10px 14px; font-family: var(--sans); }
+.skip:focus { top: 12px; }
+
+.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--copper);
+  margin: 0 0 1rem;
+  line-height: 1.4;
+}
+.on-dark .eyebrow { color: var(--copper-light); }
+.dots::before, .dots::after { content: "·"; margin-inline: 0.6em; }
+
+/* ---------- Boutons ---------------------------------------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6em;
+  min-height: 48px; padding: 0 1.4em;
+  font-family: var(--sans); font-size: 0.82rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+  text-decoration: none; border-radius: 999px; border: 1px solid currentColor;
+  background: transparent; color: var(--ink); cursor: pointer;
+  /* Retour de pression : 160 ms, ease-out fort. Couleurs : ease. */
+  transition: transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.97); }
+.btn--copper { background: var(--copper-btn); border-color: var(--copper-btn); color: #fff; }
+.btn--small { min-height: 40px; padding: 0 1.1em; font-size: 0.74rem; }
+.on-dark .btn:not(.btn--copper) { color: var(--cream); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .btn--copper:hover { background: var(--copper); border-color: var(--copper); color: #fff; }
+  .on-dark .btn:not(.btn--copper):hover { background: var(--cream); color: var(--teal-900); border-color: var(--cream); }
+}
+.btn .arrow { display: inline-block; transition: transform 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .btn:hover .arrow { transform: translateX(3px); } }
+
+.link {
+  font-family: var(--sans); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.45em; text-decoration-thickness: 1px;
+  transition: text-decoration-color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) { .link:hover { text-decoration-color: currentColor; } }
+
+/* ---------- En-tête ---------------------------------------------- */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  height: var(--header-h);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: saturate(1.2) blur(10px);
+  -webkit-backdrop-filter: saturate(1.2) blur(10px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+.site-header__in { height: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); display: flex; align-items: center; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: auto; }
+/* Le logo fourni (300 px) contient le médaillon + le nom : on ne garde que le médaillon. */
+.brand__mark { position: relative; flex: none; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; }
+.brand__mark img { position: absolute; width: 102px; height: 102px; max-width: none; left: -29px; top: -12px; }
+.brand__name { font-family: var(--sans); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; line-height: 1.2; }
+.brand__name span { color: var(--copper); }
+.nav ul { list-style: none; display: flex; gap: 28px; margin: 0; padding: 0; }
+.nav a {
+  font-family: var(--sans); font-size: 0.8rem; font-weight: 450; letter-spacing: 0.12em; text-transform: uppercase;
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.5em;
+  transition: text-decoration-color 200ms ease;
+}
+.nav a[aria-current="page"] { text-decoration-color: var(--copper); }
+@media (hover: hover) and (pointer: fine) { .nav a:hover { text-decoration-color: var(--line); } .nav a[aria-current="page"]:hover { text-decoration-color: var(--copper); } }
+
+.menu-toggle {
+  display: none; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px;
+  background: none; border: 0; color: var(--ink); cursor: pointer;
+  font-family: var(--sans); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+  transition: transform 160ms var(--ease-out);
+}
+.menu-toggle:active { transform: scale(0.97); }
+.menu-toggle__bars { width: 18px; height: 8px; border-block: 1.5px solid currentColor; }
+
+@media (max-width: 860px) {
+  .nav, .header-cta { display: none; }
+  .menu-toggle { display: inline-flex; }
+  .brand__name span { display: block; }
+}
+
+/* ---------- Menu mobile : feuille latérale ------------------------
+   Tiroir : 400 ms ease-drawer à l'ouverture, sortie plus rapide (240 ms).
+   Fermeture au clavier (Échap) : instantanée (data-instant). */
+.sheet {
+  position: fixed; inset: 0 0 0 auto; margin: 0;
+  width: min(420px, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh;
+  padding: 20px var(--gutter) 32px; border: 0;
+  background: var(--teal-900); color: var(--cream);
+  display: flex; flex-direction: column;
+  transform: translateX(0);
+  transition: transform 240ms var(--ease-out), overlay 240ms allow-discrete, display 240ms allow-discrete;
+}
+.sheet:not([open]) { display: none; transform: translateX(100%); }
+.sheet[open] { transition-duration: 400ms; transition-timing-function: var(--ease-drawer); }
+@starting-style { .sheet[open] { transform: translateX(100%); } }
+.sheet::backdrop { background: rgb(11 38 36 / 0.45); opacity: 1; transition: opacity 240ms ease, overlay 240ms allow-discrete, display 240ms allow-discrete; }
+.sheet:not([open])::backdrop { opacity: 0; }
+@starting-style { .sheet[open]::backdrop { opacity: 0; } }
+.sheet[data-instant], .sheet[data-instant]::backdrop { transition-duration: 0ms; }
+.sheet__head { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.sheet__head .eyebrow { margin: 0; color: var(--copper-light); }
+.sheet__close { background: none; border: 1px solid color-mix(in srgb, var(--cream) 40%, transparent); color: var(--cream); border-radius: 999px; min-height: 40px; padding: 0 16px; font-family: var(--sans); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; transition: transform 160ms var(--ease-out); }
+.sheet__close:active { transform: scale(0.97); }
+.sheet__nav { list-style: none; margin: 48px 0 auto; padding: 0; }
+.sheet__nav a { display: block; padding: 10px 0; font-size: 2.1rem; font-weight: 320; line-height: 1.15; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cream) 14%, transparent); }
+.sheet__nav a[aria-current="page"] { color: var(--copper-light); font-style: italic; }
+.sheet__foot { display: grid; gap: 14px; padding-top: 28px; }
+.sheet__foot p { margin: 0; color: var(--cream-soft); font-size: 0.95rem; }
+.sheet__tel { font-family: var(--sans); letter-spacing: 0.08em; font-size: 1.1rem; }
+
+/* ---------- Révélation au défilement (images, pages vitrines) -----
+   clip-path du bas vers le haut, 600 ms ease-in-out, une seule fois.
+   Sans JS, rien n'est masqué. */
+.js [data-reveal] { clip-path: inset(0 0 100% 0); transition: clip-path 600ms var(--ease-in-out); }
+.js [data-reveal][data-visible] { clip-path: inset(0 0 0 0); }
+
+/* ---------- Entrée du héros (vue une fois par visite) ------------
+   Animation CSS (compositeur) : reste fluide pendant le chargement.
+   Titre = rôle principal, plus long trajet ; le reste suit, moins loin ;
+   l'image ne bouge pas (LCP immédiat). Décalages non uniformes. */
+@keyframes rise-lead { from { opacity: 0; transform: translateY(18px); } }
+@keyframes rise-support { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fade { from { opacity: 0; } }
+.enter-deco { animation: fade 500ms var(--ease-out) both; }
+.enter-lead { animation: rise-lead 650ms var(--ease-out) 60ms both; }
+.enter-s1 { animation: rise-support 550ms var(--ease-out) 200ms both; }
+.enter-s2 { animation: rise-support 550ms var(--ease-out) 300ms both; }
+.enter-s3 { animation: fade 500ms var(--ease-out) 380ms both; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Moins et plus doux, pas zéro : on garde les fondus, on retire le mouvement. */
+  .enter-lead, .enter-s1, .enter-s2 { animation-name: fade; }
+  .js [data-reveal] { clip-path: none; opacity: 0; transition: opacity 400ms ease; }
+  .js [data-reveal][data-visible] { opacity: 1; }
+  .sheet, .sheet:not([open]), .sheet[open] { transform: none; transition-property: opacity, overlay, display; transition-duration: 200ms; transition-timing-function: ease; }
+  .sheet:not([open]) { opacity: 0; }
+  @starting-style { .sheet[open] { transform: none; opacity: 0; } }
+  .btn:active, .menu-toggle:active, .sheet__close:active { transform: none; }
+  .btn .arrow { transition: none; }
+}
+
+/* ---------- Sections communes ------------------------------------ */
+.section { padding-block: clamp(72px, 10vw, 140px); }
+.on-dark { background: var(--teal-900); color: var(--cream); }
+.on-dark a { color: inherit; }
+.lead { font-size: clamp(1.15rem, 0.6vw + 1rem, 1.4rem); line-height: 1.5; color: var(--ink-soft); max-width: 36ch; }
+.on-dark .lead { color: var(--cream-soft); }
+.h-section { font-size: clamp(2.2rem, 3.6vw + 1rem, 4.4rem); }
+.note { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.04em; color: var(--ink-soft); line-height: 1.5; }
+.on-dark .note { color: var(--cream-soft); }
+
+.photo { overflow: hidden; background: var(--paper-2); }
+.photo picture { display: block; width: 100%; height: 100%; }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo--arch { border-radius: 999px 999px 0 0; }
+.photo--round { border-radius: 50%; aspect-ratio: 1; }
+.caption { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--ink-soft); margin-top: 10px; }
+.on-dark .caption { color: var(--cream-soft); }
+
+/* ---------- Pied de page restaurant ------------------------------ */
+.site-footer { background: var(--teal-950); color: var(--cream); padding-block: 72px 48px; }
+.site-footer a { color: inherit; }
+.site-footer__in { max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; }
+.site-footer .eyebrow { color: var(--copper-light); }
+.site-footer p, .site-footer address { color: var(--cream-soft); font-size: 0.98rem; }
+.site-footer__title { font-size: 2rem !important; line-height: 1.05; color: var(--cream) !important; font-weight: 320; }
+.site-footer__title em { color: var(--copper-light); font-weight: 300; }
+.site-footer__social a { text-underline-offset: 0.25em; }
+@media (max-width: 860px) { .site-footer__in { grid-template-columns: 1fr 1fr; } .site-footer__brand { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .site-footer__in { grid-template-columns: 1fr; } }

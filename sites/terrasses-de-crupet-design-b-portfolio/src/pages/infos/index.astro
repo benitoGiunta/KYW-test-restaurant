@@ -1,0 +1,143 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import resto from '../../data/resto.json';
+import salle from '../../assets/photos/08-salle-claire-fauteuils.jpg';
+import facade from '../../assets/photos/02-facade-vue-drone.jpg';
+
+const jours = Object.entries(resto.horaires) as [string, string][];
+const adresse = `${resto.adresse.rue} ${resto.adresse.numero}, ${resto.adresse.cp} Crupet`;
+const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Les Terrasses de Crupet, ' + adresse)}`;
+const fmt = (s: string) => s.replace(/:00/g, 'h').replace(/-/g, '–').replace(', ', ' · ');
+---
+<Base
+  title="Infos & accès · Les Terrasses de Crupet"
+  description="Horaires, adresse et réservation des Terrasses de Crupet : Rue Basse 13, 5330 Crupet (Assesse). Cuisine ouverte 7 j/7, 12h-14h et 18h-22h. Tél. 083 655 111."
+  current="infos"
+>
+  <section class="inf-hero">
+    <div class="wrap">
+      <p class="eyebrow enter-deco">Infos & accès</p>
+      <h1 class="inf-hero__t enter-lead">Rue Basse 13, <em>Crupet.</em></h1>
+      <p class="status enter-s1" data-status aria-live="polite"><span class="status__dot" aria-hidden="true"></span><span data-status-text>Cuisine ouverte 7 j/7, midi et soir</span></p>
+    </div>
+  </section>
+
+  <section class="wrap inf-grid" aria-label="Informations pratiques">
+    <article class="card card--resa on-dark">
+      <p class="eyebrow">Réserver</p>
+      <h2 class="card__t">Une table au restaurant <em>ou au chalet d'hiver</em></h2>
+      <p>En ligne via Zenchef, par téléphone ou par e-mail.</p>
+      <div class="card__btns">
+        <a class="btn btn--copper" href={resto.reservation.url} rel="noopener" target="_blank">Réserver en ligne<span class="sr-only"> (Zenchef, nouvel onglet)</span></a>
+        <a class="btn" href="tel:+3283655111">Appeler le 083 655 111</a>
+      </div>
+      <p class="card__mail"><a href={`mailto:${resto.email}`}>{resto.email}</a></p>
+    </article>
+
+    <article class="card card--hours">
+      <p class="eyebrow">Horaires de la cuisine</p>
+      <table class="hours">
+        <caption class="sr-only">Horaires d'ouverture de la cuisine</caption>
+        <tbody>
+          {jours.map(([j, h], i) => (
+            <tr data-day={(i + 1) % 7}>
+              <th scope="row">{j.charAt(0).toUpperCase() + j.slice(1)}</th>
+              <td>{fmt(h)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="note">Tous les jours, y compris durant les congés scolaires. Jours de fermeture exceptionnelle : à vérifier auprès de la maison.</p>
+    </article>
+
+    <article class="card card--where">
+      <p class="eyebrow">Adresse</p>
+      <address class="card__addr">{resto.adresse.rue} {resto.adresse.numero}<br />{resto.adresse.cp} {resto.adresse.commune}</address>
+      <a class="link" href={maps} rel="noopener" target="_blank">Itinéraire (Google Maps)<span class="sr-only">, nouvel onglet</span></a>
+      <figure class="photo card__img"><Image src={facade} alt="La maison vue du ciel, au cœur du village" widths={[480, 900]} sizes="(max-width: 860px) 92vw, 30vw" /></figure>
+      <p class="note">Stationnement et accessibilité : à confirmer avec la maison.</p>
+    </article>
+
+    <article class="card card--more">
+      <p class="eyebrow">Aussi</p>
+      <ul class="more">
+        <li><strong>Menus de fêtes à emporter</strong><span>Retrait les 24 et 31 décembre, 10h–15h. <a href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}carte/#fetes`}>Voir les menus</a></span></li>
+        <li><strong>Bons cadeaux</strong><span>À offrir, en vente au restaurant.</span></li>
+        <li><strong>Suivre la maison</strong><span><a href={resto.reseaux.instagram} rel="noopener" target="_blank">Instagram</a> · <a href={resto.reseaux.facebook} rel="noopener" target="_blank">Facebook</a></span></li>
+      </ul>
+      <figure class="photo card__img card__img--tall"><Image src={salle} alt="Salle lumineuse aux fauteuils cuivre et murs de pierre" widths={[400, 798]} sizes="(max-width: 860px) 92vw, 30vw" /></figure>
+    </article>
+  </section>
+</Base>
+
+<style>
+  .inf-hero { padding-block: clamp(32px, 6vw, 80px) clamp(32px, 4vw, 56px); }
+  .inf-hero__t { font-size: clamp(2.8rem, 5vw + 0.6rem, 5.8rem); font-weight: 320; line-height: 0.98; }
+  .inf-hero__t em { color: var(--copper); }
+  /* Statut calculé côté client : ligne à hauteur fixe, rien ne la suit sur la même ligne → aucun décalage. */
+  .status { display: flex; align-items: center; gap: 10px; min-height: 1.6em; margin: 24px 0 0; font-family: var(--sans); font-size: 0.95rem; letter-spacing: 0.02em; color: var(--ink-soft); white-space: nowrap; }
+  .status__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; transition: background-color 200ms ease; }
+  .status[data-state="open"] .status__dot { background: #2f7d55; }
+  .status[data-state="closed"] .status__dot { background: var(--copper); }
+
+  .inf-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); padding-bottom: clamp(72px, 9vw, 128px); }
+  .card { border: 1px solid var(--line); border-radius: 28px; padding: clamp(24px, 3vw, 40px); background: var(--paper); }
+  .card.on-dark { border-color: var(--teal-900); background: var(--teal-900); }
+  .card--resa { grid-column: 1 / 8; }
+  .card--hours { grid-column: 8 / -1; }
+  .card--where { grid-column: 1 / 7; }
+  .card--more { grid-column: 7 / -1; }
+  .card__t { font-size: clamp(1.9rem, 2vw + 1rem, 3rem); margin-bottom: 16px; }
+  .card__t em { color: var(--copper-light); }
+  .card__btns { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 20px; }
+  .card__mail { margin: 0; font-family: var(--sans); font-size: 0.95rem; }
+  .hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .hours th, .hours td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+  .hours td { text-align: right; font-family: var(--sans); font-size: 0.95rem; }
+  .hours tr.today { background: var(--paper-2); }
+  /* Jour courant : fond + filet cuivre, sans changer la taille ni la graisse (aucun décalage). */
+  .hours tr { transition: background-color 200ms ease; }
+  .hours tr.today th { box-shadow: inset 3px 0 0 var(--copper); color: var(--copper); }
+  .card--hours .note { margin: 16px 0 0; }
+  .card__addr { font-size: 1.6rem; line-height: 1.25; margin-bottom: 16px; }
+  .card__img { margin: 28px 0 16px; aspect-ratio: 16 / 9; border-radius: 16px; }
+  .card__img--tall { aspect-ratio: 4 / 3; }
+  .more { list-style: none; margin: 0; padding: 0; }
+  .more li { display: grid; gap: 4px; padding-block: 14px; border-bottom: 1px solid var(--line); }
+  .more li:first-child { padding-top: 0; }
+  .more strong { font-weight: 500; }
+  .more span { color: var(--ink-soft); }
+
+  @media (max-width: 960px) {
+    .card--resa, .card--hours, .card--where, .card--more { grid-column: 1 / -1; }
+  }
+</style>
+
+<script>
+  // Statut « ouvert / fermé » selon les horaires publiés, heure de Bruxelles.
+  const parts = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  const days = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+  const d = days.indexOf(get('weekday').toLowerCase());
+  const m = Number(get('hour')) * 60 + Number(get('minute'));
+  const row = document.querySelector(`tr[data-day="${d}"]`);
+  if (row) {
+    row.classList.add('today');
+    const th = row.querySelector('th');
+    const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = " (aujourd'hui)"; th?.append(sr);
+  }
+  const el = document.querySelector<HTMLElement>('[data-status]');
+  const txt = document.querySelector<HTMLElement>('[data-status-text]');
+  if (el && txt && d >= 0) {
+    let state = 'closed', label = '';
+    if (m >= 720 && m < 840) { state = 'open'; label = "Ouvert en ce moment · jusqu'à 14h"; }
+    else if (m >= 1080 && m < 1320) { state = 'open'; label = "Ouvert en ce moment · jusqu'à 22h"; }
+    else if (m < 720) label = 'Fermé · ouverture à 12h';
+    else if (m < 1080) label = 'Fermé · réouverture à 18h';
+    else label = 'Fermé · réouverture demain à 12h';
+    el.dataset.state = state;
+    txt.textContent = label;
+    el.title = 'Selon les horaires publiés';
+  }
+</script>

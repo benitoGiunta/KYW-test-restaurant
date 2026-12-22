@@ -1,0 +1,135 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/photos/00-logo.png';
+import '../styles/global.css';
+import resto from '../data/resto.json';
+
+interface Props { title: string; description: string; current?: 'accueil' | 'carte' | 'esprit' | 'infos' }
+const { title, description, current = 'accueil' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const zenchef = resto.reservation.url;
+const nav = [
+  { id: 'carte', label: 'La carte', href: `${base}carte/` },
+  { id: 'esprit', label: "L'esprit", href: `${base}esprit/` },
+  { id: 'infos', label: 'Infos & accès', href: `${base}infos/` },
+];
+const tel = resto.telephone.replace(/\s/g, '');
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#0e302e" />
+  <link rel="icon" type="image/png" href={logo.src} />
+  <link rel="preload" href={`${base}fonts/newsreader.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/newsreader-italic.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/jost.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+    @font-face{font-family:"Newsreader";src:url(${base}fonts/newsreader.woff2) format("woff2");font-weight:300 500;font-style:normal;font-display:swap}
+    @font-face{font-family:"Newsreader";src:url(${base}fonts/newsreader-italic.woff2) format("woff2");font-weight:300 400;font-style:italic;font-display:swap}
+    @font-face{font-family:"Jost";src:url(${base}fonts/jost.woff2) format("woff2");font-weight:300 600;font-style:normal;font-display:swap}
+  `} />
+  <script is:inline>document.documentElement.classList.add('js')</script>
+</head>
+<body data-page={current}>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="site-header__in">
+      <a class="brand" href={base} aria-label="Les Terrasses de Crupet, accueil">
+        <span class="brand__mark"><Image src={logo} alt="" width={102} height={102} densities={[1, 2]} loading="eager" /></span>
+        <span class="brand__name">Les Terrasses<span> de Crupet</span></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <ul>
+          {nav.map((n) => (
+            <li><a href={n.href} aria-current={current === n.id ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="btn btn--small btn--copper header-cta" href={zenchef} rel="noopener" target="_blank">Réserver<span class="sr-only"> (Zenchef, nouvel onglet)</span></a>
+      <button class="menu-toggle" type="button" aria-haspopup="dialog" aria-controls="menu" data-open-menu>
+        <span class="menu-toggle__bars" aria-hidden="true"></span>Menu
+      </button>
+    </div>
+  </header>
+
+  <dialog class="sheet" id="menu" aria-label="Menu">
+    <div class="sheet__head">
+      <span class="eyebrow">Les Terrasses de Crupet</span>
+      <button class="sheet__close" type="button" data-close-menu>Fermer</button>
+    </div>
+    <ul class="sheet__nav">
+      <li><a href={base} aria-current={current === 'accueil' ? 'page' : undefined}>Accueil</a></li>
+      {nav.map((n) => (
+        <li><a href={n.href} aria-current={current === n.id ? 'page' : undefined}>{n.label}</a></li>
+      ))}
+    </ul>
+    <div class="sheet__foot">
+      <a class="btn btn--copper" href={zenchef} rel="noopener" target="_blank">Réserver une table</a>
+      <a class="sheet__tel" href={`tel:+32${tel.slice(1)}`}>{resto.telephone}</a>
+      <p>Cuisine ouverte 7 j/7<br />12h–14h · 18h–22h</p>
+    </div>
+  </dialog>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__in">
+      <div class="site-footer__brand">
+        <p class="site-footer__title">Les Terrasses<br /><em>de Crupet</em></p>
+        <p>{resto.baseline}</p>
+      </div>
+      <div>
+        <h2 class="eyebrow">Nous trouver</h2>
+        <address>{resto.adresse.rue} {resto.adresse.numero}<br />{resto.adresse.cp} {resto.adresse.commune}</address>
+      </div>
+      <div>
+        <h2 class="eyebrow">Réserver</h2>
+        <p><a href={`tel:+32${tel.slice(1)}`}>{resto.telephone}</a><br /><a href={`mailto:${resto.email}`}>{resto.email}</a><br /><a href={zenchef} rel="noopener" target="_blank">En ligne (Zenchef)</a></p>
+      </div>
+      <div>
+        <h2 class="eyebrow">Cuisine ouverte</h2>
+        <p>Du lundi au dimanche<br />12h–14h · 18h–22h</p>
+        <p class="site-footer__social"><a href={resto.reseaux.instagram} rel="noopener" target="_blank">Instagram</a> · <a href={resto.reseaux.facebook} rel="noopener" target="_blank">Facebook</a></p>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+
+  <script>
+    // Menu mobile : <dialog> natif (focus piégé, Échap, inert natif).
+    const dlg = document.getElementById('menu') as HTMLDialogElement | null;
+    const openBtn = document.querySelector<HTMLButtonElement>('[data-open-menu]');
+    const closeBtn = document.querySelector<HTMLButtonElement>('[data-close-menu]');
+    if (dlg && openBtn) {
+      openBtn.addEventListener('click', () => { dlg.removeAttribute('data-instant'); dlg.showModal(); openBtn.setAttribute('aria-expanded', 'true'); });
+      closeBtn?.addEventListener('click', () => dlg.close());
+      // Échap = action clavier : fermeture instantanée, sans animation.
+      dlg.addEventListener('cancel', () => dlg.setAttribute('data-instant', ''));
+      dlg.addEventListener('close', () => openBtn.setAttribute('aria-expanded', 'false'));
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+      openBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    // Révélation des images au défilement : une seule fois, pages vitrines uniquement.
+    const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (targets.length && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) { e.target.setAttribute('data-visible', ''); io.unobserve(e.target); }
+        }
+      }, { rootMargin: '0px 0px -12% 0px' });
+      targets.forEach((t) => io.observe(t));
+    } else {
+      targets.forEach((t) => t.setAttribute('data-visible', ''));
+    }
+  </script>
+</body>
+</html>

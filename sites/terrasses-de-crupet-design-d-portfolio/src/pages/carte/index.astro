@@ -1,0 +1,126 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import d from '../../data/donnees.json';
+import carteTable from '../../assets/photos/22-carte-menu-sur-table.jpg';
+import burger from '../../assets/photos/19-burger.jpg';
+
+// Sous-titres repris tels quels de la carte imprimée (carte.pdf, « Carte Crupet 15 oct »).
+const sous: Record<string, string> = {
+  'À partager': 'Convivialité au cœur du village',
+  'Entrées': "Pour ouvrir l'appétit",
+  'Plats': 'Générosité du terroir',
+  'Desserts': 'La touche sucrée des gourmands',
+};
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const cats = d.carte.map((c) => ({ ...c, id: slug(c.categorie) }));
+const nbsp = (s: string) => s.replace(' €', '\u00a0€');
+---
+<Base
+  title="La carte · Les Terrasses de Crupet"
+  description="La carte des Terrasses de Crupet avec ses prix : plats à partager, entrées, carbonnade, vol-au-vent de Mamy, menu enfants, desserts, cocktails, bières et vins."
+>
+  <section class="carte-head">
+    <div class="wrap grid">
+      <div class="ch-text">
+        <p class="label dotted">À partager · Entrées · Plats</p>
+        <h1 class="display">La carte</h1>
+        <p class="lede">Des plats de brasserie à partager ou pour soi, une carte pour les enfants, des desserts pour les gourmands et un bar bien garni.</p>
+        <p class="note-date">Carte datée du 15 octobre (année à confirmer). Les prix peuvent avoir changé depuis ; la carte du jour fait foi au restaurant.</p>
+      </div>
+      <div class="mirror ch-mirror">
+        <Photo src={carteTable} alt="La carte des Terrasses de Crupet posée sur une table, logo cuivré en couverture." sizes="(min-width: 960px) 320px, 200px" widths={[400, 640]} eager />
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap carte-layout">
+    <nav class="carte-index" aria-label="Rubriques de la carte">
+      <ul role="list">
+        {cats.map((c) => <li><a href={`#${c.id}`}>{c.categorie}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="carte-body">
+      {cats.map((c) => (
+        <section class="cat" id={c.id} aria-labelledby={`h-${c.id}`}>
+          <header class="cat-head">
+            <h2 id={`h-${c.id}`} class="h-md">{c.categorie}</h2>
+            {sous[c.categorie] && <p class="label dotted cat-sub">{sous[c.categorie]}</p>}
+          </header>
+          <ul class="menu-list" role="list">
+            {c.plats.map((p) => (
+              <li class="menu-row">
+                <div class="line"><span class="name">{p.nom}</span><span class="leader" aria-hidden="true"></span><span class="price">{nbsp(p.prix)}</span></div>
+                {p.description && <p class="desc">{p.description}</p>}
+              </li>
+            ))}
+          </ul>
+          {c.categorie === 'Enfants' && (
+            <Photo src={burger} alt="Un burger de bœuf servi sur une planche." sizes="(min-width: 960px) 260px, 45vw" class="cat-photo" />
+          )}
+          {c.categorie.startsWith('Vins') && (
+            <p class="cat-note small muted">Une sélection : la carte complète va des bulles belges du Domaine du Chant d'Éole aux vins de France et d'Italie, dont plusieurs bio.</p>
+          )}
+        </section>
+      ))}
+
+      <aside class="carte-end band-tile">
+        <p class="label">Une table pour ce soir&nbsp;?</p>
+        <p class="h-md">Cuisine ouverte de 12 h à 14 h et de 18 h à 22 h, tous les jours.</p>
+        <div class="ce-cta">
+          <a class="btn btn-reserve" href={d.reservation.url} target="_blank" rel="noopener">Réserver une table<span class="sr-only"> (Zenchef, nouvel onglet)</span></a>
+          <a class="btn btn-quiet" href={`tel:${d.telephone.replace(/\s/g, '')}`}>{d.telephone}</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .carte-head { padding-block: clamp(48px, 7vw, 96px) clamp(40px, 5vw, 72px); }
+  .ch-text { grid-column: 1 / -1; display: grid; gap: 18px; }
+  .ch-mirror { grid-column: 1 / -1; width: 180px; margin-top: 32px; justify-self: end; }
+  @media (min-width: 960px) {
+    .ch-text { grid-column: 1 / span 7; }
+    .ch-mirror { grid-column: 9 / span 4; width: clamp(220px, 22vw, 320px); margin: 0; align-self: center; justify-self: center; }
+  }
+
+  .carte-layout { display: grid; gap: 32px; padding-bottom: var(--spacing-xxl); }
+  .carte-index {
+    position: sticky; top: var(--header-h); z-index: 5;
+    background: var(--color-neutral);
+    margin-inline: calc(-1 * var(--margin)); padding-inline: var(--margin);
+    border-block: 1px solid var(--color-rule);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .carte-index ul { display: flex; gap: 4px; padding-block: 8px; }
+  .carte-index a {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px;
+    white-space: nowrap; text-decoration: none;
+    font-family: var(--font-sans-display); font-size: 14px; letter-spacing: 0.06em;
+  }
+  @media (hover: hover) and (pointer: fine) { .carte-index a:hover { text-decoration: underline; } }
+
+  .carte-body { display: grid; gap: clamp(48px, 6vw, 80px); }
+  .cat { display: grid; gap: 18px; align-content: start; }
+  .cat-head { display: grid; gap: 6px; }
+  .cat-sub { color: var(--color-copper); }
+  .cat-note { max-width: 52ch; }
+  .cat :global(.cat-photo) { width: min(260px, 60%); aspect-ratio: 9 / 14; }
+
+  .carte-end { padding: clamp(28px, 4vw, 48px); display: grid; gap: 16px; }
+  .ce-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+
+  @media (min-width: 960px) {
+    .carte-layout { grid-template-columns: 200px 1fr; gap: 64px; }
+    .carte-index {
+      align-self: start; top: calc(var(--header-h) + 32px);
+      margin: 0; padding: 0; border: 0; background: none; overflow: visible;
+    }
+    .carte-index ul { flex-direction: column; gap: 0; padding: 0; border-left: 1px solid var(--color-rule); }
+    .carte-index a { padding-inline: 16px; font-size: 15px; }
+    .carte-body { grid-template-columns: 1fr 1fr; column-gap: 64px; row-gap: 72px; }
+    .carte-end { grid-column: 1 / -1; }
+  }
+</style>
