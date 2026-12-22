@@ -146,8 +146,8 @@ export const site: Restaurant = {
   ],
   histoire: [
     'Depuis 1999, Denis et Sophie Delvigne accueillent leurs convives à Erpent.',
-    "Formés à l'école hôtelière de la Citadelle, ils n'étaient pas destinés à la restauration. Le nom de la maison reflète la passion de Denis pour les épices et la convivialité.",
-    "La cuisine est française, traditionnelle et revisitée avec créativité : produits frais et locaux, suggestions de saison. Le ris de veau façon carbonara est le plat signature de la maison.",
+    "Formés à l'école hôtelière de la Citadelle, ils n'étaient pas destinés à la restauration. Le nom de la maison vient de là : Denis aime les épices, et tous deux aiment recevoir.",
+    "La cuisine est française et traditionnelle, revisitée, avec des produits frais et locaux et des suggestions qui changent selon la saison. Le plat signature de la maison est le ris de veau façon carbonara.",
     "Ils ont un jour organisé un mariage intimiste pour la fille d'un client, et font volontiers visiter la citadelle de Namur et la parfumerie Guy Delforge à leurs hôtes.",
   ],
   equipe: [
@@ -164,7 +164,7 @@ export const site: Restaurant = {
       role: 'Accueil et salle, cofondatrice',
       photo: '/photos/histoire-salle-nb.webp',
       photoAlt: 'La salle avant, tables dressées et luminaire, en noir et blanc',
-      bio: ["L'art de recevoir : elle tient la salle, moderne et lumineuse."],
+      bio: ['Elle tient la salle et accueille les convives.'],
       placeholder: false,
     },
   ],
@@ -187,11 +187,11 @@ export const site: Restaurant = {
     { nom: 'Guide MICHELIN', detail: 'Restaurant recommandé', url: 'https://guide.michelin.com/be/fr/namur/erpent/restaurant/epices-et-nous', placeholder: false }, // pas d'année en dur
   ],
   espaces: {
-    intro: 'Une salle vive, une verrière feutrée, une terrasse aux beaux jours.',
+    intro: 'La salle avant, la verrière derrière elle, et la terrasse quand le temps le permet.',
     liste: [
-      { nom: 'La salle avant', texte: 'Moderne, lumineuse et dynamique : la salle où le service du midi et du soir bat son plein.', photo: '/photos/salle-avant.webp' },
-      { nom: 'La verrière', texte: "À l'arrière, une salle plus douce et feutrée, sous la verrière, pour un repas posé.", photo: '/photos/salle-verriere.webp' },
-      { nom: 'La terrasse', texte: 'La terrasse prolonge la salle aux beaux jours.', photo: '/photos/facade.webp' },
+      { nom: 'La salle avant', texte: "À l'avant de la maison, une salle moderne et lumineuse.", photo: '/photos/salle-avant.webp' },
+      { nom: 'La verrière', texte: "À l'arrière, sous la verrière, une salle plus calme, à la lumière tamisée.", photo: '/photos/salle-verriere.webp' },
+      { nom: 'La terrasse', texte: 'Une terrasse, dès que la météo le permet.', photo: '/photos/facade.webp' },
     ],
   },
   photos: [

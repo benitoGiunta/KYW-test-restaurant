@@ -100,9 +100,9 @@ export const menu = {
 export const actus = [
   ['4 mai', 'Plaisir de mai', '« En mai, fais ce qu’il te plaît » et viens découvrir notre carte du mois ! La carte de mai, c’est du plaisir et le plaisir de vous retrouver !'],
   ['26 mars', 'Fermeture exceptionnelle', 'Du 2 avril au 5 mai inclus, pour raison médicale. Nous serons ouverts après cette date et bien entendu avant : réservez dès maintenant.'],
-  ['14 déc. 2025', 'Traiteur réveillon de Noël', 'Vos plats traiteur Épices & Nous à la maison pour le réveillon de Noël : venez chercher vos plats chez nous.'],
-  ['3 déc. 2025', 'Carte de saison', 'À partir du 3 décembre, notre carte de saison et notre menu. Prenez le temps de les découvrir.'],
-  ['17 sept. 2025', 'Nouvelle carte pour la reprise', 'Découvrez en quelques images notre nouvelle carte. Réservez votre table dès aujourd’hui pour découvrir les merveilles de saison.'],
+  ['14 déc. 2025', 'Traiteur réveillon de Noël', 'Pour le réveillon de Noël, des plats traiteur Épices & Nous à emporter : vous venez les chercher au restaurant.'],
+  ['3 déc. 2025', 'Carte de saison', 'La carte de saison et le menu changent le 3 décembre.'],
+  ['17 sept. 2025', 'Nouvelle carte pour la reprise', 'La nouvelle carte de la rentrée, en quelques photos. Les réservations sont ouvertes.'],
   ['27 août 2025', 'Nouveau site', 'Pour le 1er septembre, nous lançons notre nouveau site avec un système de réservation revu et une présentation en ligne de notre carte.'],
 ];
 

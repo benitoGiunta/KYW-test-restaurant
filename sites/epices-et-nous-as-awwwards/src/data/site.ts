@@ -91,13 +91,13 @@ export const signature = { nom: 'Ris de veau façon carbonara', detail: 'dés cr
 
 /** Les deux voix : Denis en cuisine, Sophie en salle. Rôles issus du site actuel (page « On parle de nous »). */
 export const equipe = [
-  { prenom: 'Denis', nom: 'Delvigne', voix: 'cuisine', role: 'Cuisinier, co-fondateur', texte: 'Il cuisine des produits frais et locaux au rythme des saisons. Le nom de la maison vient de sa passion pour les épices.' },
+  { prenom: 'Denis', nom: 'Delvigne', voix: 'cuisine', role: 'Cuisinier, co-fondateur', texte: 'Il cuisine des produits frais et locaux, et la carte change avec la saison. C’est son goût pour les épices qui a donné son nom à la maison.' },
   { prenom: 'Sophie', nom: 'Delvigne', voix: 'salle', role: 'Accueil et salle, co-fondatrice', texte: 'Elle tient la salle et l’accueil : une salle avant moderne et lumineuse, une verrière feutrée, une terrasse dès que la météo le permet.' },
 ] as const;
 
 export const histoire = [
   'Depuis 1999, Denis et Sophie Delvigne accueillent leurs convives à Erpent, sur la chaussée de Marche.',
-  'Formés à l’école hôtelière de la Citadelle, ils ne venaient pas du milieu de la restauration. Le nom de la maison reflète la passion de Denis pour les épices, et leur goût commun de la convivialité.',
+  'Formés à l’école hôtelière de la Citadelle, ils ne venaient pas du milieu de la restauration. Le nom vient de Denis, qui aime les épices, et du plaisir qu’ils ont tous les deux à recevoir.',
   'La cuisine est française, traditionnelle et revisitée, faite de produits frais et locaux et de suggestions de saison : biche, Saint-Jacques de Dieppe, lentilles du Puy, daurade royale, selon le marché.',
 ];
 
@@ -108,7 +108,7 @@ export const reperes = [
 ];
 
 export const espaces = [
-  { nom: 'La salle avant', texte: 'Moderne, lumineuse et dynamique.', photo: 'salleAvant' },
-  { nom: 'La verrière', texte: 'À l’arrière, plus douce et feutrée.', photo: 'verriere' },
+  { nom: 'La salle avant', texte: 'Moderne et lumineuse, à l’avant de la maison.', photo: 'salleAvant' },
+  { nom: 'La verrière', texte: 'À l’arrière, plus calme, la lumière tamisée.', photo: 'verriere' },
   { nom: 'La terrasse', texte: 'Dès que la météo le permet.', photo: 'facade' },
 ] as const;
