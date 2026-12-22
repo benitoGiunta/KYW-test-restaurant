@@ -32,6 +32,7 @@ et des directions qui peuvent être taillées pour certains profils du métier.
 | `passes_max` | 3 | passes jury → révision par gabarit avant escalade |
 | `racine` | `/home/user/KYW-test-restaurant` | dépôt de travail |
 | `phase` | `tout` | reprise : `cadrage`, `collecte`, `evaluation`, `directions`, `construction`, `jury`, `collection`, `cloture` |
+| `categorie_id` | — | id de la table `categorie` de la base de prospection (Entreprises générales = 1, Avocats = 67), repris dans `dist/portfolio/cdm.json` |
 | `jusqua` | `cloture` | dernière étape à exécuter (ex. `directions` pour valider les 15 cahiers avant de construire) |
 | `ids` | tous | sous-ensemble de directions à (re)construire |
 
@@ -101,6 +102,15 @@ pour ne refaire qu'une partie. Chaque agent écrit son état sur disque (`ETAT.m
 
 Avant le lancement : vérifier l'utilisation du compte (un run complet ≈ 15 gabarits × 3 à 6 agents lourds) et le
 quota de recherche web (200 requêtes partagées par tour : les 4 collecteurs en prennent 45 chacun au plus).
+
+## Publication et URL
+
+Une seule publication par collection, à la clôture, par `scripts/publier.sh` (règles du 22/12/2026 dans
+`roles/10-cloture.md` : diff de `dist/` limité à la collection, purge des déploiements, vérification en ligne). URL :
+hub `/portfolio/`, page du métier `/portfolio/<slug>/`, gabarits `/gabarits/<slug>-<id>/`, manifeste
+`/portfolio/cdm.json` lu par l'artefact « Couverture des CDM ». Après la publication, la session qui a lancé le
+workflow envoie un message à la super-orchestratrice (session `session_01CZvTL71xKcEacjNkvSvueb`) pour qu'elle
+régénère cet artefact.
 
 ## Extraire le paquet ailleurs
 

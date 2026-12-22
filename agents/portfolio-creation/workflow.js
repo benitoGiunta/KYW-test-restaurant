@@ -224,7 +224,7 @@ if (faire('collection')) {
 // ---------- 8. Clôture ----------
 if (faire('cloture')) {
   phase('Clôture')
-  bilan.cloture = await agent(socle('10-cloture', `Résultats du workflow à reporter dans BILAN.md : ${JSON.stringify({ gabarits: bilan.gabarits?.map((g) => ({ id: g.id, statut: g.statut, passes: g.passes })), jury_final: bilan.jury_final, controle: bilan.controle, amendements: bilan.amendements || [] })}. Tu peux commiter et pousser sur la branche de travail.`),
+  bilan.cloture = await agent(socle('10-cloture', `Résultats du workflow à reporter dans BILAN.md : ${JSON.stringify({ gabarits: bilan.gabarits?.map((g) => ({ id: g.id, statut: g.statut, passes: g.passes })), jury_final: bilan.jury_final, controle: bilan.controle, amendements: bilan.amendements || [] })}. categorie_id du CDM (table categorie) : ${A.categorie_id ?? 'à lire dans la base de prospection'}. Tu peux commiter et pousser sur la branche de travail.`),
     { label: 'cloture', phase: 'Clôture', schema: SCH_SIMPLE, model: 'sonnet', effort: 'medium' })
 }
 
