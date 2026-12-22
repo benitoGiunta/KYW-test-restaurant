@@ -1,0 +1,68 @@
+---
+import '../styles/page.css';
+import KywFooter from '@kyw/footer';
+import Nav from '../components/Nav.astro';
+import Pied from '../components/Pied.astro';
+import { resto, u } from '../data/site';
+interface Props { title: string; description: string; current?: string }
+const { title, description, current = '' } = Astro.props;
+const SLOTS = '<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === \'string\' ? v : v.src; im.alt = (typeof v === \'object\' && v.alt) || s.dataset.alt || \'\'; s.querySelectorAll(\':scope > img\').forEach((o) => o.remove()); s.prepend(im); } };\ndocument.querySelectorAll(\'[data-slot] img\').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener(\'error\', () => i.remove(), { once: true }); });</script>';
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(u('photos/salle-rouge-800.webp'), Astro.site).href;
+const ld = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Restaurant', name: resto.nom, url: new URL(u(''), Astro.site).href,
+  telephone: '+3281306888',
+  address: { '@type': 'PostalAddress', streetAddress: `${resto.adresse.rue} ${resto.adresse.numero}`, postalCode: resto.adresse.cp, addressLocality: 'Jambes', addressCountry: 'BE' },
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday','Wednesday','Thursday','Friday','Saturday','Sunday'], opens: '12:00', closes: '14:00' }, { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday','Wednesday','Thursday','Friday','Saturday','Sunday'], opens: '18:00', closes: '22:30' }],
+});
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/webp" href={u('photos/logo.webp')} />
+    <script type="application/ld+json" set:html={ld} />
+    <script>document.documentElement.classList.add('js')</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Schibsted+Grotesk:wght@400;500;600&display=swap" />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <Nav current={current} />
+    <main id="contenu" tabindex="-1"><slot /></main>
+    <Pied />
+    <Fragment set:html={SLOTS} />
+    <script>
+      // Reveal unique : les blocs [data-reveal] se posent à l'entrée dans l'écran (le CSS les laisse visibles sans script).
+      const rev = [...document.querySelectorAll('[data-reveal]')];
+      if (!('IntersectionObserver' in window)) rev.forEach((e) => e.classList.add('is-in'));
+      else {
+        const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+        rev.forEach((e) => io.observe(e));
+        addEventListener('beforeprint', () => rev.forEach((e) => e.classList.add('is-in')));
+      }
+      // Menu mobile : aria-expanded suit le popover, un lien d'ancre le referme.
+      const menu = document.getElementById('menu'), tog = document.querySelector('.nav-toggle');
+      if (menu && tog && menu.matches('[popover]')) {
+        menu.addEventListener('toggle', (e) => tog.setAttribute('aria-expanded', String(e.newState === 'open')));
+        menu.addEventListener('click', (e) => { if (e.target.closest('a') && menu.matches(':popover-open')) menu.hidePopover(); });
+      }
+      // Jour courant dans les horaires (heure de Bruxelles).
+      const today = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Europe/Brussels' }).format(new Date());
+      const dow = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[today];
+      document.querySelector(`.sched [data-d="${dow}"]`)?.setAttribute('aria-current', 'date');
+    </script>
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </body>
+</html>
