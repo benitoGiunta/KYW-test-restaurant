@@ -31,6 +31,7 @@ et des directions qui peuvent être taillées pour certains profils du métier.
 | `passes_max` | 3 | passes jury → révision par gabarit avant escalade |
 | `racine` | `/home/user/KYW-test-restaurant` | dépôt de travail |
 | `phase` | `tout` | reprise : `cadrage`, `collecte`, `evaluation`, `directions`, `construction`, `jury`, `collection`, `cloture` |
+| `jusqua` | `cloture` | dernière étape à exécuter (ex. `directions` pour valider les 15 cahiers avant de construire) |
 | `ids` | tous | sous-ensemble de directions à (re)construire |
 
 Chemins dérivés (dans le dépôt de travail) :

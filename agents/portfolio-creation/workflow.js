@@ -35,7 +35,9 @@ const P = {
 const ORDRE = ['cadrage', 'collecte', 'evaluation', 'directions', 'socle', 'construction', 'collection', 'cloture']
 const DEPART = ORDRE.indexOf(A.phase || 'cadrage')
 if (DEPART < 0) throw new Error(`phase inconnue : ${A.phase}`)
-const faire = (etape) => ORDRE.indexOf(etape) >= DEPART
+const FIN = ORDRE.indexOf(A.jusqua || 'cloture')
+if (FIN < DEPART) throw new Error(`jusqua (${A.jusqua}) précède phase`)
+const faire = (etape) => ORDRE.indexOf(etape) >= DEPART && ORDRE.indexOf(etape) <= FIN
 
 // ---------- Socle commun des prompts ----------
 const socle = (role, extra = '') => `Tu travailles dans le dépôt ${ROOT} (cd ${ROOT} avant toute commande), en français, sans poser de question.
@@ -135,6 +137,7 @@ if (faire('directions')) {
   ids = dir?.ids || []
   bilan.directions = ids
 }
+if (FIN < ORDRE.indexOf('socle')) return bilan
 if (!ids || !ids.length) throw new Error('aucune direction : relancer depuis « directions » ou passer args.ids')
 const PORT = (id) => 4500 + 2 * Math.max(0, ids.indexOf(id))
 
