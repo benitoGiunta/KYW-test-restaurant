@@ -1,0 +1,222 @@
+---
+import '@kyw/footer/css';
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/19-logo.png';
+import bodoniUrl from '../assets/fonts/bodoni-moda-latin.woff2?url';
+
+interface Props { title: string; description: string; current: 'accueil' | 'carte' | 'maison' | 'infos' }
+const { title, description, current } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'maison', href: `${base}maison/`, label: 'La Maison' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos pratiques' },
+];
+const fullTitle = current === 'accueil' ? title : `${title} · La Maison des Desserts, Namur`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#F7F7F5" />
+  <link rel="preload" href={bodoniUrl} as="font" type="font/woff2" crossorigin />
+  <script is:inline>if ('IntersectionObserver' in window) document.documentElement.classList.add('reveal-ready');</script>
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="header-inner wrap">
+      <a class="brand" href={base} aria-label="La Maison des Desserts, accueil">
+        <Image src={logo} alt="" width={132} height={60} densities={[1, 2]} loading="eager" class="brand-logo" />
+      </a>
+      <nav class="site-nav" aria-label="Principale">
+        <button class="menu-button caps" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <svg aria-hidden="true" width="18" height="12" viewBox="0 0 18 12"><path d="M0 1h18M0 6h18M0 11h18" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          {nav.map((n) => (
+            <li><a class="caps" href={n.href} aria-current={current === n.id ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+          <li class="menu-call"><a class="btn" href="tel:+3281227451">Appeler · 081 22 74 51</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <script is:inline>
+    // Navigation (Modern Web Guidance « navbar ») : mesurée avant le premier rendu (fix-layout-shift),
+    // puis re-mesurée par ResizeObserver (chargement des polices, redimensionnement).
+    (function () {
+      var header = document.querySelector('.site-header');
+      var inner = header.querySelector('.header-inner');
+      var menu = document.getElementById('site-menu');
+      var lastWidth = 0;
+      function sync() {
+        var w = header.clientWidth;
+        var wasWide = header.classList.contains('is-wide');
+        if (!wasWide && w <= lastWidth && lastWidth) { lastWidth = w; return; }
+        lastWidth = w;
+        var wasOpen = menu.matches(':popover-open');
+        header.classList.add('is-measuring', 'is-wide');
+        var wide = inner.scrollWidth <= inner.clientWidth;
+        header.classList.toggle('is-wide', wide);
+        if (wide) menu.removeAttribute('popover');
+        else if (!menu.hasAttribute('popover')) { menu.setAttribute('popover', 'auto'); if (wasOpen) menu.showPopover(); }
+        requestAnimationFrame(function () { header.classList.remove('is-measuring'); });
+      }
+      sync();
+      if ('ResizeObserver' in window) { var ro = new ResizeObserver(sync); ro.observe(header); ro.observe(menu); }
+    })();
+  </script>
+
+  <main id="contenu" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-name">La Maison des Desserts</p>
+        <p class="muted">Salon de thé, pâtisserie, boulangerie et chocolaterie.</p>
+      </div>
+      <div>
+        <p class="caps muted">Adresse</p>
+        <p>Rue Haute Marcelle 17<br />5000 Namur</p>
+      </div>
+      <div>
+        <p class="caps muted">Contact</p>
+        <p><a class="link" href="tel:+3281227451">081 22 74 51</a><br /><a class="link" href="mailto:info@mddnam.be">info@mddnam.be</a></p>
+      </div>
+      <div>
+        <p class="caps muted">Ouvert</p>
+        <p>Du mardi au samedi<br />8 h – 18 h</p>
+      </div>
+      <div>
+        <p class="caps muted">Ailleurs</p>
+        <p>
+          <a class="link" href="https://www.instagram.com/lamaisondesdesserts/" rel="noopener">Instagram</a><br />
+          <a class="link" href="https://www.facebook.com/p/La-maison-des-desserts-100089286496824/" rel="noopener">Facebook</a><br />
+          <a class="link" href="https://shop.lamaisondesdesserts.be" rel="noopener">Boutique en ligne</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+
+  <script>
+    // Navigation (Modern Web Guidance « navbar ») : une seule liste, popover quand la rangée ne tient pas.
+    if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+      // @ts-ignore — polyfill chargé seulement sans support natif
+      import(/* @vite-ignore */ 'https://unpkg.com/@oddbird/popover-polyfill@0.5.2/dist/popover.min.js');
+    }
+
+    // Dévoilement des photos accrochées : une fois, par section (un groupe = une entrée).
+    if (document.documentElement.classList.contains('reveal-ready')) {
+      const groups = new Set([...document.querySelectorAll('[data-reveal]')].map((el) => el.closest('section, aside') ?? el));
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.querySelectorAll('[data-reveal]').forEach((el) => el.setAttribute('data-visible', ''));
+          if (e.target.matches('[data-reveal]')) e.target.setAttribute('data-visible', '');
+          io.unobserve(e.target);
+        });
+      }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+      groups.forEach((g) => io.observe(g));
+    }
+
+    // Statut « ouvert maintenant », heure de Bruxelles (IANA Europe/Brussels).
+    const HOURS: Record<number, [number, number] | null> = { 0: null, 1: null, 2: [8, 18], 3: [8, 18], 4: [8, 18], 5: [8, 18], 6: [8, 18] };
+    const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+      .formatToParts(new Date()).map((p) => [p.type, p.value]));
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday);
+    const h = Number(parts.hour) + Number(parts.minute) / 60;
+    const today = HOURS[day];
+    const open = !!today && h >= today[0] && h < today[1];
+    let label: string;
+    if (open) label = `Ouvert maintenant · jusqu'à ${today![1]} h`;
+    else {
+      let d = day, n = 0;
+      if (today && h < today[0]) label = `Fermé · ouvre aujourd'hui à ${today[0]} h`;
+      else {
+        do { d = (d + 1) % 7; n++; } while (!HOURS[d] && n < 7);
+        label = `Fermé · rouvre ${n === 1 ? 'demain' : DAYS[d]} à ${HOURS[d]![0]} h`;
+      }
+    }
+    document.querySelectorAll<HTMLElement>('[data-status]').forEach((el) => {
+      el.dataset.state = open ? 'open' : 'closed';
+      el.textContent = label;
+    });
+    document.querySelectorAll<HTMLElement>(`[data-day="${day}"]`).forEach((el) => el.setAttribute('data-today', ''));
+  </script>
+</body>
+</html>
+
+<style>
+  .site-header { border-block-end: 1px solid var(--color-rule); background: var(--color-surface); }
+  .header-inner {
+    display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+    min-block-size: 76px; padding-block: 0.5rem;
+  }
+  .header-inner > * { flex-shrink: 0; white-space: nowrap; }
+  .brand { display: block; line-height: 0; background: var(--color-wall); padding: 8px 12px; outline: 1px solid var(--color-brass); outline-offset: -4px; }
+  .brand :global(.brand-logo) { inline-size: 104px; block-size: auto; }
+  .menu-button {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    min-block-size: 44px; padding: 0 0.9rem;
+    background: transparent; color: var(--color-on-surface);
+    border: 1px solid var(--color-primary); border-radius: 0; cursor: pointer;
+    anchor-name: --menu-button;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .site-menu {
+    list-style: none; margin: 0.5rem 0 0; padding: 0.5rem 0;
+    position: fixed; inset: auto;
+    inset-block-start: 5rem;
+    inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: var(--gutter);
+    inline-size: min(86dvw, 22rem);
+    max-block-size: calc(100dvh - 6rem); overflow: auto;
+    background: var(--color-surface); color: var(--color-on-surface);
+    border: 1px solid var(--color-primary);
+  }
+  .site-menu li a:not(.btn) {
+    display: flex; align-items: center; min-block-size: 48px; padding: 0 1.25rem; text-decoration: none;
+  }
+  .site-menu [aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .menu-call { padding: 0.75rem 1.25rem 0.5rem; }
+  .menu-call .btn { inline-size: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-menu {
+      transition: opacity 160ms var(--ease-out), translate 160ms var(--ease-out), display 160ms, overlay 160ms;
+      transition-behavior: allow-discrete;
+    }
+    .site-menu:not(:popover-open) { opacity: 0; translate: 0 -6px; }
+    @starting-style { .site-menu:popover-open { opacity: 0; translate: 0 -6px; } }
+  }
+
+  .site-header:global(.is-wide) .menu-button { display: none; }
+  .site-header:global(.is-wide) .site-menu {
+    position: static; display: flex; align-items: center; gap: 0.25rem;
+    inline-size: auto; max-inline-size: none; block-size: auto; max-block-size: none;
+    overflow: visible; margin: 0; padding: 0; border: 0; background: transparent;
+    opacity: 1; translate: none;
+  }
+  .site-header:global(.is-wide) .site-menu li a:not(.btn) { padding: 0 0.9rem; }
+  .site-header:global(.is-wide) .menu-call { padding: 0 0 0 0.75rem; }
+  .site-header:global(.is-measuring) * { transition: none !important; }
+
+  .site-footer { border-block-start: 1px solid var(--color-rule); padding-block: var(--spacing-2xl) var(--spacing-xl); }
+  .footer-grid { display: grid; gap: 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+  .footer-grid p { margin: 0 0 0.4rem; font-size: var(--fs-small); }
+  .footer-name { font-family: var(--ff-display); font-size: 1.625rem !important; line-height: 1.1; margin-block-end: 0.5rem !important; }
+  main:focus { outline: none; }
+</style>

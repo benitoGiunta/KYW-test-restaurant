@@ -1,0 +1,176 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import data from '../data/maison.json';
+import croute from '../assets/11-pain-rond-croute.jpg';
+import campagne from '../assets/14-pain-campagne.jpg';
+import mie from '../assets/15-mie-baguette.jpg';
+
+// Libellés courts et notes de service pour chaque rubrique (dans l’ordre de donnees.json › carte)
+const meta = [
+  { id: 'suggestions', court: 'Suggestions', titre: 'Suggestions du moment', note: 'Carte d’automne, sur ardoise : elle change avec la saison.' },
+  { id: 'cuisine-midi', court: 'Cuisine de midi', titre: 'La cuisine de midi', note: 'Servie de 12 h à 15 h. Le samedi, croques de 12 h à 17 h 30.' },
+  { id: 'cuisine-journee', court: 'Quiches et salades', titre: 'Quiches, pâtes et salades', note: 'Servies de 11 h 30 à 17 h 30.' },
+  { id: 'petit-dejeuner', court: 'Petit déjeuner', titre: 'Petit déjeuner et sur le pouce', note: 'De 8 h 30 à 10 h 30.' },
+  { id: 'moment', court: 'Desserts du moment', titre: 'Desserts et boissons du moment', note: 'De 9 h à 17 h 30.' },
+  { id: 'patisseries', court: 'Pâtisseries', titre: 'Pâtisseries et assiettes', note: '' },
+  { id: 'crepes', court: 'Crêpes', titre: 'Crêpes', note: '' },
+  { id: 'glaces', court: 'Glaces', titre: 'Glaces', note: '' },
+  { id: 'gaufres', court: 'Gaufres', titre: 'Gaufres, vacherins et milk-shakes', note: '' },
+  { id: 'chaud', court: 'Boissons chaudes', titre: 'Boissons chaudes', note: '' },
+  { id: 'froid', court: 'Boissons froides', titre: 'Boissons froides, bières et vins', note: '' },
+  { id: 'boulangerie', court: 'Boulangerie', titre: 'Boulangerie', note: 'Carte des fêtes 2026-2027.' },
+  { id: 'fetes', court: 'Fêtes', titre: 'Fêtes de fin d’année et chocolaterie', note: 'Commandes de Noël jusqu’au 22 décembre à 18 h, du Nouvel An jusqu’au 29 décembre à 18 h : par téléphone au 081 22 74 51 ou sur la boutique en ligne.' },
+];
+type Plat = { nom: string; description?: string | null; prix?: string | null };
+const rubriques = (data.carte as { categorie: string; plats: Plat[] }[]).map((c, i) => ({ ...meta[i], plats: c.plats }));
+const prix = (p: Plat) => {
+  if (p.prix) return { txt: p.prix.replace(/ \(à confirmer\)/, ''), tbc: /à confirmer/.test(p.prix) };
+  if (/comptoir/i.test(p.nom)) return { txt: 'prix en vitrine', tbc: true };
+  return { txt: 'à confirmer', tbc: true };
+};
+const heure = (h: string, m: string) => `${Number(h)} h${m !== '00' ? ' ' + m : ''}`;
+const desc = (p: Plat) => (p.description ?? '')
+  .replace(/^Prix illisible sur la carte \(à confirmer\)$/, '')
+  .replace(/(\d{1,2})h(\d{2})-(\d{1,2})h(\d{2})/g, (_, a, b, c, d) => `${heure(a, b)} – ${heure(c, d)}`);
+---
+<Base title="La carte" description="La carte complète de la Maison des Desserts à Namur avec ses prix : petit déjeuner, cuisine de midi, crêpes, gaufres, glaces, pâtisseries, boissons, boulangerie et commandes de fêtes." current="carte">
+  <header class="page-head wrap">
+    <p class="caps muted">Salon de thé · boulangerie · fêtes</p>
+    <h1>La carte</h1>
+    <p class="lead">Treize rubriques, du petit déjeuner de 8 h 30 au chocolat chaud de fin d’après-midi. Les prix sont ceux de la carte publiée par la maison ; quand un prix est illisible sur la source, nous l’indiquons « à confirmer ».</p>
+  </header>
+
+  <nav class="carte-nav" aria-label="Rubriques de la carte">
+    <ul class="wrap">
+      {rubriques.map((r) => <li><a href={`#${r.id}`}>{r.court}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="wrap carte-body">
+    {rubriques.map((r, i) => (
+      <>
+        <section class="rubrique" id={r.id} tabindex="-1" aria-labelledby={`${r.id}-t`}>
+          <header class="rubrique-head">
+            <p class="caps muted">{String(i + 1).padStart(2, '0')}</p>
+            <h2 id={`${r.id}-t`}>{r.titre}</h2>
+            {r.note && <p class="muted rubrique-note">{r.note}</p>}
+          </header>
+          <ul class={`prices ${r.plats.length > 6 ? 'two-col' : ''}`}>
+            {r.plats.map((p) => {
+              const pr = prix(p);
+              const d = desc(p);
+              return (
+                <li>
+                  <span class="name">{p.nom}</span>
+                  <span class={`price ${pr.tbc ? 'tbc' : ''}`}>{pr.txt}{pr.tbc && p.prix && <span class="tbc-tag"> (à confirmer)</span>}</span>
+                  {d && <span class="desc">{d}</span>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        {r.id === 'froid' && (
+          <aside class="carte-wall wall on-wall" aria-label="Le pain de la maison">
+            <figure class="hung cw1" data-reveal><Image src={croute} alt="Pain rond à la croûte dorée, fariné, sur fond clair." widths={[320, 520, 760]} sizes="(min-width: 64rem) 22vw, 44vw" loading="lazy" /></figure>
+            <figure class="hung cw2" data-reveal style="--d: 90ms"><Image src={mie} alt="Gros plan sur la mie alvéolée d’une baguette." widths={[400, 700, 1000]} sizes="(min-width: 64rem) 34vw, 92vw" loading="lazy" /></figure>
+            <figure class="hung cw3" data-reveal style="--d: 160ms"><Image src={campagne} alt="Pain de campagne rond sur fond clair." widths={[320, 520, 760]} sizes="(min-width: 64rem) 22vw, 44vw" loading="lazy" /></figure>
+            <p class="cartel cw-note"><strong>Le pain de la maison</strong>Pains de 400 g à 2,50 €, au raisin et aux noix à 3,80 €.</p>
+          </aside>
+        )}
+      </>
+    ))}
+    <p class="carte-source muted">Source : carte du salon et carte des fêtes 2026-2027 publiées sur lamaisondesdesserts.be. Prix TVA comprise tels qu’affichés ; les pâtisseries du comptoir servies au salon sont majorées de la TVA et du service.</p>
+  </div>
+</Base>
+
+<style>
+  .page-head { padding-block: var(--spacing-2xl) var(--spacing-xl); }
+  .page-head h1 { font-size: var(--fs-display); line-height: var(--leading-display); letter-spacing: var(--tracking-display); margin: 1rem 0 1.5rem; }
+
+  .carte-nav {
+    position: sticky; inset-block-start: 0; z-index: 10;
+    background: var(--color-surface);
+    border-block: 1px solid var(--color-rule);
+  }
+  .carte-nav ul {
+    list-style: none; padding-block: 0; display: flex; gap: 0.25rem;
+    overflow-x: auto; scrollbar-width: thin; overscroll-behavior-x: contain;
+    scroll-target-group: auto;
+    scroll-snap-type: x proximity;
+  }
+  .carte-nav li { flex: none; scroll-snap-align: start; }
+  .carte-nav a {
+    display: flex; align-items: center; min-block-size: 48px; padding: 0 0.85rem;
+    font-size: var(--fs-small); text-decoration: none; white-space: nowrap;
+    border-block-end: 2px solid transparent;
+    transition: border-color var(--dur-state) ease, color var(--dur-state) ease;
+  }
+  .carte-nav a:target-current, .carte-nav a[aria-current="true"] { border-block-end-color: var(--color-primary); color: var(--color-on-surface); }
+  .carte-nav a { color: var(--color-on-surface-muted); }
+  @media (hover: hover) and (pointer: fine) { .carte-nav a:hover { border-block-end-color: var(--color-rule); } }
+
+  .rubrique {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--spacing-lg) var(--gutter);
+    padding-block: var(--spacing-2xl);
+    border-block-end: 1px solid var(--color-primary);
+    scroll-margin-block-start: 60px;
+  }
+  .rubrique:focus { outline: none; }
+  .rubrique-head { grid-column: 1 / span 3; }
+  .rubrique-head h2 { margin: 0.6rem 0 0.75rem; }
+  .rubrique-note { font-size: var(--fs-small); max-width: 30ch; }
+  .rubrique .prices { grid-column: 4 / -1; }
+  .prices.two-col { columns: 2; column-gap: var(--gutter); }
+  .prices.two-col li { break-inside: avoid; }
+  .tbc-tag { font-weight: 400; color: var(--color-on-surface-muted); }
+  @media (max-width: 63.99rem) {
+    .rubrique { padding-block: var(--spacing-xl); gap: var(--spacing-md); }
+    .rubrique-head, .rubrique .prices { grid-column: 1 / -1; }
+    .prices.two-col { columns: 1; }
+  }
+
+  .carte-wall {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter);
+    align-items: start;
+    margin-inline: calc(50% - 50vw); padding: var(--section) max(var(--gutter), calc(50vw - var(--spacing-max-width) / 2));
+  }
+  .cw1 { grid-column: 1 / span 3; aspect-ratio: 3 / 4; margin-block-start: 3rem; }
+  .cw2 { grid-column: 5 / span 4; aspect-ratio: 4 / 3; }
+  .cw3 { grid-column: 10 / span 3; aspect-ratio: 3 / 4; margin-block-start: 5rem; }
+  .cw-note { grid-column: 5 / span 4; }
+  @media (max-width: 63.99rem) {
+    .carte-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .cw1 { grid-column: 1 / span 3; margin-block-start: 0; }
+    .cw3 { grid-column: 4 / span 3; margin-block-start: 2.5rem; }
+    .cw2 { grid-column: 1 / -1; grid-row: 2; }
+    .cw-note { grid-column: 1 / -1; }
+  }
+  .carte-source { font-size: var(--fs-small); padding-block: var(--spacing-xl) var(--spacing-2xl); max-width: 70ch; }
+</style>
+
+<script>
+  // Scrollspy (Modern Web Guidance « scrollspy ») : aria-current synchronisé quand :target-current est pris en charge,
+  // sinon repli IntersectionObserver.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.carte-nav a')];
+  const setCurrent = (a: Element | null) => {
+    links.forEach((l) => l.setAttribute('aria-current', l === a ? 'true' : 'false'));
+    const ul = document.querySelector<HTMLElement>('.carte-nav ul');
+    if (a && ul && ul.scrollWidth > ul.clientWidth) {
+      const el = a as HTMLElement;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      ul.scrollTo({ left: el.offsetLeft - ul.clientWidth / 2 + el.clientWidth / 2, behavior: reduce ? 'auto' : 'smooth' });
+    }
+  };
+  if (CSS.supports('scroll-target-group: auto')) {
+    const sync = () => setCurrent(document.querySelector('.carte-nav a:target-current'));
+    sync();
+    document.addEventListener('scrollend', sync);
+  } else {
+    const byId = new Map(links.map((l) => [l.hash.slice(1), l]));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setCurrent(byId.get(e.target.id) ?? null); });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    document.querySelectorAll('.rubrique').forEach((s) => io.observe(s));
+  }
+</script>
