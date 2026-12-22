@@ -1,0 +1,181 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import { categories, menus, runs, definitions, tel, telHref, commande } from '../../data/yayami.js';
+import nigiri from '../../assets/23-nigiri-saumon-noir.jpg';
+import california from '../../assets/18-california-roll-noir.jpg';
+import gyoza from '../../assets/21-gyoza-noir.jpg';
+import wakame from '../../assets/17-salade-wakame.jpg';
+import asahi from '../../assets/22-biere-asahi.jpg';
+import ramune from '../../assets/20-ramune.jpg';
+import matsu from '../../assets/03-menu-matsu.jpg';
+import udon from '../../assets/10-udon-poulet.jpg';
+import scampis from '../../assets/11-udon-scampis.jpg';
+import tempura from '../../assets/14-tempura-crevettes.jpg';
+
+const photos = { nigiri, maki: california, 'plats-chauds': gyoza, salades: wakame, bieres: asahi, boissons: ramune };
+const alts = {
+  nigiri: 'Nigiri au saumon sur fond noir',
+  maki: 'Deux california rolls au sésame sur fond noir',
+  'plats-chauds': 'Raviolis grillés sur salade, fond noir',
+  salades: "Salade d'algues wakame dans un bol, fond noir",
+  bieres: 'Bouteille et verre de bière Asahi, fond noir',
+  boissons: 'Bouteille de limonade ramune, fond noir',
+};
+const jump = [{ slug: 'box', nom: 'Box' }, ...categories.map((c) => ({ slug: c.slug, nom: c.nom }))];
+---
+<Base
+  page="carte"
+  title="La carte · Yayami Sushi Namur"
+  description="La carte complète de Yayami Sushi avec ses numéros et ses prix : box, nigiri, maki, temaki, plats chauds, salades, bières et ramune."
+>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label">{categories.reduce((n, c) => n + c.plats.length, 0) + menus.length} plats et box</p>
+      <h1 class="wide">La carte</h1>
+      <p>Le numéro à gauche est celui à donner en commandant. Prix relevés sur yayami.be.</p>
+    </div>
+  </header>
+
+  <nav class="jump" aria-label="Catégories de la carte">
+    <ul class="wrap jump__in">
+      {jump.map((j) => <li><a href={`#${j.slug}`}>{j.nom}</a></li>)}
+    </ul>
+  </nav>
+
+  <section id="box" class="cat" aria-labelledby="h-box">
+    <div class="wrap">
+      <div class="cat__head">
+        <div>
+          <h2 id="h-box" class="cat__name wide">Box &amp; menus</h2>
+          <p class="cat__def">{definitions.menus}</p>
+        </div>
+        <div class="cat__photo cat__photo--frame">
+          <Image src={matsu} alt="Plateau du Menu Matsu" widths={[480, 720]} sizes="(max-width: 760px) 100vw, 420px" />
+        </div>
+      </div>
+      <ul class="boxes">
+        {menus.map((m) => (
+          <li class="boxe">
+            <div class="boxe__top">
+              <h3 class="boxe__name">{m.nom}</h3>
+              <span class="boxe__price num">{m.prix} €</span>
+            </div>
+            {m.compo.length > 0 ? (
+              <ul class="boxe__compo">
+                {m.compo.map(([q, x]) => <li><span class="num">{q}</span><span>{x}</span></li>)}
+              </ul>
+            ) : (
+              <p class="boxe__none">Composition : à confirmer.</p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {categories.map((c) => (
+    <section id={c.slug} class="cat" aria-labelledby={`h-${c.slug}`}>
+      <div class="wrap">
+        <div class="cat__head">
+          <div>
+            {c.de != null && <p class:list={['cat__range wide num', runs(c.plats).length > 1 && 'cat__range--multi']}>{runs(c.plats).join(' · ')}</p>}
+            <h2 id={`h-${c.slug}`} class="cat__name wide">{c.nom}</h2>
+            <p class="cat__def">{definitions[c.slug]}</p>
+          </div>
+          {photos[c.slug] && (
+            <div class="cat__photo">
+              <Image src={photos[c.slug]} alt={alts[c.slug]} widths={[480, 720]} sizes="(max-width: 760px) 100vw, 420px" />
+            </div>
+          )}
+        </div>
+        <ul class:list={['dishes', c.plats.length > 3 && 'dishes--two']}>
+          {c.plats.map((p) => (
+            <li class="dish">
+              <span class="dish__num num">{p.num ?? ''}</span>
+              <span class="dish__name">{p.nom}{p.detail && <span class="dish__detail">{p.detail}</span>}</span>
+              <span class="dish__price num">{p.prix} €</span>
+            </li>
+          ))}
+        </ul>
+        {c.slug === 'plats-chauds' && (
+          <div class="strip">
+            <figure><Image src={udon} alt="Nouilles udon sautées au poulet" widths={[400, 640]} sizes="(max-width: 760px) 80vw, 30vw" /><figcaption>Udon au poulet</figcaption></figure>
+            <figure><Image src={scampis} alt="Nouilles udon sautées aux scampis" widths={[400, 640]} sizes="(max-width: 760px) 80vw, 30vw" /><figcaption>Udon aux scampis</figcaption></figure>
+            <figure><Image src={tempura} alt="Crevettes en tempura et sauce" widths={[400, 640]} sizes="(max-width: 760px) 80vw, 30vw" /><figcaption>Tempura de crevettes</figcaption></figure>
+          </div>
+        )}
+      </div>
+    </section>
+  ))}
+
+  <section class="cat cat--end">
+    <div class="wrap end">
+      <p class="end__note">Allergènes et compositions détaillées : demandez au restaurant au moment de commander. Le numéro 16 figure deux fois sur la carte en ligne (maki saumon grillé, udon au poulet) : précisez le nom.</p>
+      <div class="end__cta">
+        <a class="btn btn--call" href={telHref}>Appeler <span class="num">{tel}</span></a>
+        <a class="btn btn--line" href={commande} rel="noopener">Commander en ligne</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .jump { position: sticky; top: 73px; z-index: 10; background: rgba(0,0,0,0.92); border-bottom: 1px solid var(--line); }
+  .jump__in { display: flex; gap: var(--s-6); overflow-x: auto; scrollbar-width: none; }
+  .jump__in::-webkit-scrollbar { display: none; }
+  .jump a { display: inline-block; padding: var(--s-4) 0; font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); text-decoration: none; white-space: nowrap; transition: color var(--dur-fast) var(--ease-out); }
+  .jump a:hover { color: var(--text); }
+  @media (max-width: 760px) { .jump { top: 0; position: relative; } .jump__in { gap: var(--s-5); } }
+
+  .cat { padding-top: var(--s-9); scroll-margin-top: 130px; }
+  .cat__head { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: var(--s-7); align-items: end; padding-bottom: var(--s-5); border-bottom: 1px solid var(--line-strong); }
+  .cat__range { font-size: clamp(2.5rem, 1rem + 4.6vw, 5.25rem); font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: var(--text-3); margin-bottom: var(--s-3); }
+  .cat__range--multi { font-size: clamp(1.75rem, 0.8rem + 2.6vw, 3.25rem); }
+  .cat__name { font-size: var(--t-lg); font-weight: 800; text-transform: uppercase; }
+  .cat__def { margin-top: var(--s-3); color: var(--text-2); max-width: 44ch; }
+  .cat__photo :global(img) { width: 100%; aspect-ratio: 1280 / 929; object-fit: cover; }
+  .cat__photo--frame :global(img) { aspect-ratio: 4 / 3; }
+  @media (max-width: 760px) {
+    .cat { padding-top: var(--s-8); scroll-margin-top: 16px; }
+    .cat__head { grid-template-columns: 1fr; gap: var(--s-4); }
+    .cat__photo { order: -1; margin-inline: calc(var(--gutter) * -1); }
+    .cat__range { font-size: 2.5rem; }
+    .cat__range--multi { font-size: 1.625rem; }
+  }
+
+  .dishes { margin-top: var(--s-2); }
+  .dishes--two { columns: 2; column-gap: var(--s-8); }
+  .dish { break-inside: avoid; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; gap: var(--s-4); align-items: baseline; padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+  .dish__num { color: var(--text-3); font-size: var(--t-sm); font-weight: 600; }
+  .dish__name { font-weight: 600; }
+  .dish__detail { display: block; font-weight: 400; font-size: var(--t-sm); color: var(--text-2); }
+  .dish__price { font-weight: 600; white-space: nowrap; }
+  @media (max-width: 900px) { .dishes--two { columns: 1; } }
+
+  .boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 var(--s-7); }
+  .boxe { padding: var(--s-5) 0 var(--s-6); border-bottom: 1px solid var(--line); }
+  .boxe__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); }
+  .boxe__name { font-size: var(--t-base); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .boxe__price { font-weight: 600; white-space: nowrap; }
+  .boxe__compo { margin-top: var(--s-3); font-size: var(--t-sm); color: var(--text-2); }
+  .boxe__compo li { display: grid; grid-template-columns: 1.6rem 1fr; padding: 2px 0; }
+  .boxe__compo .num { color: var(--text); font-weight: 600; }
+  .boxe__none { margin-top: var(--s-3); font-size: var(--t-sm); color: var(--text-2); }
+  @media (max-width: 1024px) { .boxes { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 760px) { .boxes { grid-template-columns: 1fr; } }
+
+  .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-4); margin-top: var(--s-6); }
+  .strip figure { margin: 0; }
+  .strip :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .strip figcaption { margin-top: var(--s-2); font-size: var(--t-xs); color: var(--text-2); letter-spacing: 0.015em; }
+  @media (max-width: 760px) {
+    .strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+    .strip figure { flex: 0 0 78%; scroll-snap-align: start; }
+  }
+
+  .end { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-6); align-items: center; padding-top: var(--s-6); border-top: 1px solid var(--line-strong); }
+  .end__note { color: var(--text-2); font-size: var(--t-sm); max-width: 60ch; }
+  .end__cta { display: flex; gap: var(--s-3); flex-wrap: wrap; }
+  @media (max-width: 760px) { .end { grid-template-columns: 1fr; } .end__cta .btn { flex: 1 1 100%; } }
+</style>

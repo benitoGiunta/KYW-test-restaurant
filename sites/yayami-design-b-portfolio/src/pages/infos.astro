@@ -1,0 +1,107 @@
+---
+import Base from '../layouts/Base.astro';
+import { R, tel, telHref, commande, adresse, itineraire, gmaps, jours, plage, zones } from '../data/site.js';
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+---
+<Base
+  title="Infos pratiques · Yayami Sushi, Namur"
+  description="Horaires, adresse, téléphone et livraison de Yayami Sushi, rue de Bruxelles 15 à Namur. Ouvert 7 jours sur 7, de 12 h à 14 h et de 18 h à 22 h."
+  current="infos"
+>
+  <header class="wrap page-head">
+    <p class="eyebrow">Infos pratiques</p>
+    <h1 class="display">Midi et soir, tous&nbsp;les&nbsp;jours.</h1>
+  </header>
+
+  <div class="wrap infos">
+    <section class="card card--hours" aria-labelledby="h-t">
+      <h2 id="h-t" class="h3">Horaires</h2>
+      <table class="hours">
+        <caption class="sr-only">Heures d’ouverture, du lundi au dimanche</caption>
+        <tbody>
+          {jours.map((j, i) => (
+            <tr data-day={(i + 1) % 7}>
+              <th scope="row">{cap(j)}<span class="today-tag" aria-hidden="true">Aujourd’hui</span></th>
+              <td class="num">{plage(R.horaires[j]).split('  ·  ').map((r) => <span class="range">{r}</span>)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card" aria-labelledby="a-t">
+      <h2 id="a-t" class="h3">Adresse</h2>
+      <address>
+        <span class="big">{R.adresse.rue} {R.adresse.numero}</span>
+        <span class="big num">{R.adresse.cp} {R.adresse.commune}</span>
+      </address>
+      <div class="links">
+        <a class="btn btn--ghost" href={gmaps} rel="noopener">Itinéraire (Google Maps)</a>
+        <a class="link" href={itineraire} rel="noopener">Voir sur OpenStreetMap</a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="c-t">
+      <h2 id="c-t" class="h3">Commander, réserver, une question</h2>
+      <a class="big link num" href={telHref}>{tel}</a>
+      <p>Par téléphone aux heures d’ouverture. Pas de réservation de table en ligne.</p>
+      <div class="links">
+        <a class="btn btn--solid" href={commande} rel="noopener">Commander en ligne</a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="l-t">
+      <h2 id="l-t" class="h3">Livraison et emporter</h2>
+      <dl class="dl">
+        <div><dt>Livraison</dt><dd>Gratuite à partir de 30&nbsp;€</dd></div>
+        <div><dt>Codes postaux</dt><dd class="num">{zones.join(' · ')}</dd></div>
+        <div><dt>À emporter</dt><dd>‑10&nbsp;% en venant chercher sur place</dd></div>
+        <div><dt>Paiement</dt><dd>{R.offre_pratique.paiement.join(', ')}</dd></div>
+      </dl>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .infos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); padding-bottom: clamp(4rem, 8vw, 7rem); }
+  .card { background: var(--ink-2); border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px); padding: clamp(1.5rem, 3vw, 2.5rem); display: grid; gap: 1.1rem; align-content: start; }
+  .card--hours { grid-row: span 2; }
+  .card p { margin: 0; color: var(--paper-2); max-width: 46ch; }
+  .big { font-family: var(--serif); font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1.2; display: block; }
+  a.big { text-decoration-color: #5a534b; width: fit-content; }
+  address { font-style: normal; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: .4rem; }
+
+  .hours { width: 100%; border-collapse: collapse; }
+  .hours th, .hours td { padding: 1rem 0; border-top: 1px solid var(--line); text-align: left; font-weight: 400; }
+  .hours td { text-align: right; color: var(--paper-2); }
+  .hours th { white-space: nowrap; }
+  .hours .range { white-space: nowrap; }
+  .hours .range + .range::before { content: '·'; margin-inline: .6rem; color: var(--muted); }
+  @media (max-width: 480px) {
+    .hours .range { display: block; }
+    .hours .range + .range::before { content: none; }
+  }
+  /* L'étiquette existe toujours (place réservée) : la mise en avant du jour ne déplace rien. */
+  .today-tag { margin-left: .75rem; vertical-align: .1em; visibility: hidden; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--red); font-weight: 600; }
+  .hours tr.is-today th, .hours tr.is-today td { color: var(--paper); }
+  .hours tr.is-today .today-tag { visibility: visible; }
+
+  .dl { margin: 0; display: grid; }
+  .dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: .85rem 0; border-top: 1px solid var(--line); }
+  .dl dt { color: var(--muted); }
+  .dl dd { margin: 0; }
+
+  @media (max-width: 860px) {
+    .infos { grid-template-columns: 1fr; }
+    .card--hours { grid-row: auto; }
+    .dl div { grid-template-columns: 1fr; gap: .2rem; }
+  }
+</style>
+
+<script>
+  // Jour courant à Namur, mis en avant sans déplacer la mise en page.
+  const d = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Brussels', weekday: 'short' }).format(new Date());
+  const idx = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(d);
+  document.querySelector(`.hours tr[data-day="${idx}"]`)?.classList.add('is-today');
+</script>

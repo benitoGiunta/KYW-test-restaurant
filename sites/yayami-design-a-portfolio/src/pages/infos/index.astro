@@ -1,0 +1,131 @@
+---
+import Base from '../../layouts/Base.astro';
+import { tel, telHref, commande, adresse, osm, itineraire, horaires, zones, paiement, geo } from '../../data/yayami.js';
+
+const jours = Object.entries(horaires).map(([j, h]) => ({
+  j: j.charAt(0).toUpperCase() + j.slice(1),
+  h: h.split(', ').map((s) => s.replace(/:00/g, ' h').replace('-', ' – ')),
+}));
+---
+<Base
+  page="infos"
+  title="Infos & commande · Yayami Sushi Namur"
+  description="Horaires, adresse, zone de livraison gratuite et moyens de paiement de Yayami Sushi, rue de Bruxelles 15 à Namur. Commande au 081 34 37 89 ou en ligne."
+>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label">Ouvert 7 jours sur 7</p>
+      <h1 class="wide">Infos &amp; commande</h1>
+      <p>Appelez, commandez en ligne, ou passez rue de Bruxelles. Tout ce qu'il faut savoir tient sur cette page.</p>
+    </div>
+  </header>
+
+  <section class="wrap" aria-labelledby="h-call"><div class="call">
+    <h2 id="h-call" class="sr-only">Commander</h2>
+    <a class="call__tel" href={telHref}>
+      <span class="label">Téléphone</span>
+      <span class="call__num wide num">{tel}</span>
+    </a>
+    <div class="call__side">
+      <p>Commande en ligne : toute la carte, panier et paiement sur la boutique Yayami.</p>
+      <a class="btn btn--line" href={commande} rel="noopener">Commander sur yayami.be</a>
+      <p class="muted">Pas de réservation de table en ligne. Pour manger sur place, appelez (formule en salle : à confirmer).</p>
+    </div>
+  </div></section>
+
+  <div class="wrap grid">
+    <section aria-labelledby="h-hours" class="block">
+      <h2 id="h-hours" class="block__t">Horaires</h2>
+      <table class="hours">
+        <caption class="sr-only">Horaires d'ouverture, midi et soir</caption>
+        <thead class="sr-only"><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+        <tbody>
+          {jours.map((d) => (
+            <tr data-day={d.j.toLowerCase()}>
+              <th scope="row">{d.j}</th>
+              <td class="num">{d.h[0]}</td>
+              <td class="num">{d.h[1]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="h-where" class="block">
+      <h2 id="h-where" class="block__t">Adresse</h2>
+      <p class="big">{adresse}</p>
+      <p class="muted num">GPS {geo.lat.toFixed(5)}, {geo.lon.toFixed(5)}</p>
+      <ul class="links">
+        <li><a href={itineraire} rel="noopener">Itinéraire <span aria-hidden="true">↗</span></a></li>
+        <li><a href={osm} rel="noopener">Voir sur OpenStreetMap <span aria-hidden="true">↗</span></a></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-deliv" class="block">
+      <h2 id="h-deliv" class="block__t">Livraison</h2>
+      <p class="big">Gratuite dès 30 €</p>
+      <p class="muted">Codes postaux livrés :</p>
+      <ul class="zones">
+        {zones.map((z) => <li class="num">{z}</li>)}
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-take" class="block">
+      <h2 id="h-take" class="block__t">À emporter</h2>
+      <p class="big">−10 % sur place</p>
+      <p class="muted">Remise accordée quand vous venez chercher votre commande.</p>
+    </section>
+
+    <section aria-labelledby="h-pay" class="block">
+      <h2 id="h-pay" class="block__t">Paiement</h2>
+      <ul class="pay">
+        {paiement.map((p) => <li>{p}</li>)}
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-more" class="block">
+      <h2 id="h-more" class="block__t">Non communiqué</h2>
+      <p class="muted">Adresse e-mail, réseaux sociaux et liste des allergènes : à confirmer avec le restaurant.</p>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      try {
+        var d = new Date().toLocaleDateString('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).toLowerCase();
+        var row = document.querySelector('.hours tr[data-day="' + d + '"]');
+        if (row) { row.classList.add('is-today'); row.querySelector('th').insertAdjacentHTML('beforeend', ' <span class="today">aujourd\u2019hui</span>'); }
+      } catch (e) {}
+    })();
+  </script>
+</Base>
+
+<style>
+  .call { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); padding-block: var(--s-8); border-bottom: 1px solid var(--line); }
+  .call__tel { display: grid; gap: var(--s-3); text-decoration: none; }
+  .call__num { font-size: var(--t-mega); font-weight: 800; line-height: 0.95; letter-spacing: -0.02em; white-space: nowrap; transition: color var(--dur-fast) var(--ease-out); }
+  .call__tel:hover .call__num { color: var(--text-2); }
+  .call__side { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--s-6); align-items: center; padding-top: var(--s-5); border-top: 1px solid var(--line); }
+  .call__side .muted { color: var(--text-2); font-size: var(--t-sm); }
+  @media (max-width: 1024px) { .call__side { grid-template-columns: 1fr; gap: var(--s-4); justify-items: start; } }
+  @media (max-width: 760px) { .call__num { font-size: clamp(2rem, 10.6vw, 3.5rem); } .call__side .btn { justify-self: stretch; } }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 var(--s-7); }
+  .block { padding-block: var(--s-6) var(--s-7); border-bottom: 1px solid var(--line); }
+  .block__t { font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-2); margin-bottom: var(--s-4); }
+  .big { font-size: var(--t-md); font-weight: 700; line-height: 1.25; margin-bottom: var(--s-3); }
+  .muted { color: var(--text-2); font-size: var(--t-sm); }
+  .links { margin-top: var(--s-4); display: grid; gap: var(--s-2); }
+  .links a { text-underline-offset: 3px; }
+  .hours { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+  .hours th { text-align: left; font-weight: 600; padding: var(--s-2) 0; }
+  .hours td { text-align: right; padding: var(--s-2) 0 var(--s-2) var(--s-4); color: var(--text-2); white-space: nowrap; }
+  .hours tr { border-bottom: 1px solid var(--line); }
+  .hours tr.is-today td { color: var(--text); }
+  .hours :global(.today) { font-size: var(--t-xs); font-weight: 400; color: var(--text-2); letter-spacing: 0.015em; }
+  .zones { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+  .zones li { border: 1px solid var(--line-strong); padding: var(--s-1) var(--s-3); font-size: var(--t-sm); font-weight: 600; }
+  .pay li { padding: var(--s-2) 0; border-bottom: 1px solid var(--line); font-size: var(--t-sm); }
+  @media (max-width: 1024px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>

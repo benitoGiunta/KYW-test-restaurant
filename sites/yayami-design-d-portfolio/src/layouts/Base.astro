@@ -1,0 +1,81 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import '../styles/global.css';
+import { site, tel, telHref, shopUrl } from '../data/site';
+
+interface Props { title: string; description: string; current: 'accueil' | 'carte' | 'maison' | 'infos'; }
+const { title, description, current } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'carte', href: `${base}carte/`, label: 'Carte' },
+  { id: 'maison', href: `${base}maison/`, label: 'La maison' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos' },
+];
+const jpText = '%E3%81%84%E3%81%8B%E3%81%8D%E3%81%BF%E3%82%8A%E3%82%B5%E3%82%BB%E3%83%80%E3%83%83%E3%83%88%E3%83%93%E3%83%A9%E3%83%AB%E3%83%BC%E5%8F%B8%E5%AF%BF%E5%B7%BB%E6%89%8B%E6%8F%A1%E6%96%99%E6%B8%A9%E7%89%A9%E7%90%86%E9%A3%B2';
+const fullTitle = current === 'accueil' ? title : `${title} · Yayami Sushi, Namur`;
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#000000" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" />
+  <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700&display=swap&text=${jpText}`} />
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap site-header__row">
+      <a class="site-header__logo" href={base} aria-label="Yayami Sushi, accueil">
+        <Image src={logo} alt="" width={160} height={26} loading="eager" />
+      </a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        {nav.map((n) => <a href={n.href} aria-current={current === n.id ? 'page' : undefined}>{n.label}</a>)}
+      </nav>
+      <a class="btn btn--primary" href={shopUrl} rel="noopener">Commander</a>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="site-footer" aria-label="Yayami Sushi">
+    <div class="wrap site-footer__grid">
+      <div>
+        <Image class="site-footer__logo" src={logo} alt="Yayami" width={150} height={25} />
+        <p>Japanese Sushi &amp; take away.<br />{site.adresse}</p>
+      </div>
+      <div>
+        <h2 class="label">Horaires</h2>
+        <p>Tous les jours<br />12 h – 14 h · 18 h – 22 h</p>
+      </div>
+      <div>
+        <h2 class="label">Commander</h2>
+        <ul>
+          <li><a href={telHref}>{tel}</a></li>
+          <li><a href={shopUrl} rel="noopener">yayami.be</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="label">Pages</h2>
+        <ul>
+          <li><a href={base}>Accueil</a></li>
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+  <slot name="scripts" />
+</body>
+</html>

@@ -1,0 +1,192 @@
+---
+import Base from '../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import { url, tel, telHref, commande, adresse, desPrix, prix, resto } from '../data/site';
+import nigiri from '../assets/23-nigiri-saumon-noir.jpg';
+import maki from '../assets/19-maki-assortiment-noir.jpg';
+import gyoza from '../assets/21-gyoza-noir.jpg';
+import wakame from '../assets/17-salade-wakame.jpg';
+import ramune from '../assets/20-ramune.jpg';
+import california from '../assets/18-california-roll-noir.jpg';
+import matsu from '../assets/03-menu-matsu.jpg';
+import chirashi from '../assets/02-chirashi-bowl.jpg';
+
+const cats = [
+  { nom: 'Nigiri', note: 'par deux pièces', img: nigiri, alt: 'Nigiri au saumon sur fond noir', cat: 'Nigiri' },
+  { nom: 'Maki', note: 'de 3 à 6 pièces', img: maki, alt: 'Assortiment de maki et california rolls', cat: 'Maki' },
+  { nom: 'Temaki', note: 'cornets d’algue', img: california, alt: 'California roll au sésame', cat: 'Temaki' },
+  { nom: 'Plats chauds', note: 'udon, riz, gyoza, yakitori', img: gyoza, alt: 'Raviolis grillés (gyoza) sur salade', cat: 'Plats chauds' },
+  { nom: 'Salades', note: 'algues, poulet, saumon', img: wakame, alt: 'Salade d’algues wakame', cat: 'Salades' },
+  { nom: 'Boissons', note: 'Ramune, bières japonaises', img: ramune, alt: 'Bouteille de limonade Ramune', cat: 'Boissons' },
+];
+const menu = (n: string) => resto.menus.find((m) => m.nom === n)!;
+---
+<Base title="Accueil" current="" description="Yayami Sushi, rue de Bruxelles 15 à Namur : nigiri, maki, temaki, plats chauds et salades à emporter ou livrés. Commande au 081 34 37 89.">
+  <section class="hero" aria-labelledby="hero-titre">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow label">Rue de Bruxelles 15 · Namur</p>
+        <h1 id="hero-titre" class="display">Sushi à emporter, <em>au cœur</em> de Namur.</h1>
+        <p class="lead">Nigiri, maki, temaki, nouilles udon et gyoza grillés&nbsp;: à commander au téléphone ou en ligne, à venir chercher ou à se faire livrer.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={telHref}>Appeler le {tel}</a>
+          <a class="btn" href={commande} rel="noopener">Commander en ligne</a>
+        </div>
+      </div>
+      <figure class="hero-photo photo photo--noir">
+        <Picture src={nigiri} formats={['avif', 'webp']} widths={[480, 800, 1280]} sizes="(min-width: 60rem) 52vw, 100vw" alt="Nigiri au saumon posé sur une ardoise noire" fetchpriority="high" loading="eager" />
+      </figure>
+    </div>
+    <ul class="wrap facts" aria-label="En bref">
+      <li><span class="label muted">Ouvert</span><strong>7 jours sur 7</strong><span>12 h – 14 h · 18 h – 22 h</span></li>
+      <li><span class="label muted">À emporter</span><strong>–10 %</strong><span>en venant chercher sur place</span></li>
+      <li><span class="label muted">Livraison</span><strong>offerte dès 30 €</strong><span>Namur et communes voisines</span></li>
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="cats-titre">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="seal" aria-hidden="true">01</span>
+        <div>
+          <h2 id="cats-titre">La carte, du froid au chaud</h2>
+          <p class="muted">Sept familles, une cinquantaine de références, des prix nets.</p>
+        </div>
+        <a class="btn section-link" href={url('carte/')}>Voir toute la carte</a>
+      </div>
+      <ul class="cats">
+        {cats.map((c) => (
+          <li class="cat photo--noir reveal">
+            <a href={url('carte/') + '#' + c.cat.toLowerCase().replace(/\s+/g, '-')}>
+              <Picture class="cat-img" src={c.img} formats={['avif', 'webp']} widths={[400, 640]} sizes="(min-width: 60rem) 30vw, (min-width: 36rem) 45vw, 100vw" alt={c.alt} loading="lazy" />
+              <span class="cat-txt">
+                <span class="cat-nom">{c.nom}</span>
+                <span class="cat-note">{c.note}</span>
+                <span class="price">dès {desPrix(c.cat)}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section menus-teaser" aria-labelledby="menus-titre">
+    <div class="wrap teaser-grid">
+      <div class="teaser-text">
+        <div class="section-head section-head--col">
+          <span class="seal" aria-hidden="true">02</span>
+          <h2 id="menus-titre">Menus et box à partager</h2>
+        </div>
+        <ul class="menu-list">
+          {['Menu Matsu', 'Chirashi bowl', 'Menu Sapporo', 'Vegetarian Box', 'Sakana Box'].map((n) => {
+            const m = menu(n);
+            return (
+              <li class="menu-row">
+                <span class="num" aria-hidden="true"></span>
+                <span class="name"><strong>{m.nom}</strong></span>
+                <span class="price">{prix(m.prix)}</span>
+                {m.description && <span class="note">{m.description.replace(/\s(?=\d+\s)/g, ' · ')}</span>}
+              </li>
+            );
+          })}
+        </ul>
+        <a class="btn" href={url('menus/')}>Les neuf menus et box</a>
+      </div>
+      <div class="teaser-photos">
+        <figure class="photo reveal">
+          <Picture src={matsu} formats={['avif', 'webp']} widths={[480, 800]} sizes="(min-width: 60rem) 40vw, 100vw" alt="Plateau du Menu Matsu : sushi saumon, thon, crevette, anguille et maki" loading="lazy" />
+          <figcaption>Menu Matsu · {prix(menu('Menu Matsu').prix)}</figcaption>
+        </figure>
+        <figure class="photo reveal">
+          <Picture src={chirashi} formats={['avif', 'webp']} widths={[400, 640]} sizes="(min-width: 60rem) 26vw, 100vw" alt="Chirashi bowl : riz garni de poisson cru, crevette et omelette" loading="lazy" />
+          <figcaption>Chirashi bowl · {prix(menu('Chirashi bowl').prix)}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper section" aria-labelledby="pratique-titre">
+    <div class="wrap pratique">
+      <div>
+        <p class="label muted">Infos pratiques</p>
+        <h2 id="pratique-titre">Commander, venir chercher, se faire livrer.</h2>
+      </div>
+      <dl class="pratique-list">
+        <div><dt class="label">Adresse</dt><dd>{adresse}</dd></div>
+        <div><dt class="label">Horaires</dt><dd>Tous les jours, 12 h – 14 h et 18 h – 22 h</dd></div>
+        <div><dt class="label">Téléphone</dt><dd><a href={telHref}>{tel}</a></dd></div>
+        <div><dt class="label">Livraison</dt><dd>Offerte dès 30 € · 5000, 5001, 5002, 5003, 5004, 5020, 5100</dd></div>
+      </dl>
+      <div class="actions">
+        <a class="btn btn--primary" href={telHref}>Appeler</a>
+        <a class="btn" href={url('infos/')}>Accès et paiement</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(2rem, 5vw, 4rem) 0; overflow: clip; }
+  .hero-grid { display: grid; gap: var(--spacing-lg); align-items: center; }
+  .hero-text { display: grid; gap: var(--spacing-lg); justify-items: start; }
+  .hero h1 em { font-style: normal; color: var(--color-primary); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--spacing-md); }
+  .hero-photo { margin: 0; aspect-ratio: 1280 / 929; }
+  @media (min-width: 60rem) {
+    .hero-grid { grid-template-columns: 5fr 7fr; min-block-size: min(72svh, 44rem); }
+    .hero-photo { margin-inline-end: calc(-1 * var(--gutter)); }
+  }
+  .facts {
+    list-style: none; padding: 0; margin-block: var(--spacing-lg) 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    border-block: 1px solid var(--color-outline);
+  }
+  .facts li { display: grid; gap: 0.15rem; padding: var(--spacing-md) 0; }
+  .facts strong { font: 600 var(--fs-h3)/1.25 var(--font-display); }
+  .facts span:last-child { color: var(--color-on-surface-muted); font-size: var(--fs-small); }
+  @media (min-width: 48rem) {
+    .facts li { padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-lg) 0; }
+    .facts li + li { padding-inline-start: var(--spacing-lg); border-inline-start: 1px solid var(--color-outline); }
+  }
+
+  .section-head { display: grid; grid-template-columns: auto 1fr; gap: var(--spacing-md) var(--spacing-lg); align-items: center; margin-bottom: var(--spacing-xl); }
+  .section-head p { margin-top: var(--spacing-xs); }
+    .section-link { grid-column: 1 / -1; justify-self: start; }
+  @media (min-width: 48rem) {
+    .section-head { grid-template-columns: auto 1fr auto; }
+    .section-link { grid-column: auto; }
+  }
+  .section-head--col { margin-bottom: var(--spacing-lg); }
+
+  .cats { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spacing-lg) var(--spacing-md); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+  @media (min-width: 60rem) { .cats { grid-template-columns: repeat(3, 1fr); } }
+  .cat a { display: grid; text-decoration: none; }
+  .cat :global(.cat-img) { aspect-ratio: 4 / 3; object-fit: cover; inline-size: 100%; transition: scale var(--dur-enter) var(--ease-out); }
+  .cat a:hover :global(.cat-img) { scale: 1.03; }
+  .cat-txt { display: grid; grid-template-columns: 1fr auto; column-gap: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid var(--color-outline); }
+  .cat-nom { font: 600 var(--fs-h3)/1.25 var(--font-display); }
+  .cat a:hover .cat-nom { color: var(--color-primary); }
+  .cat-note { grid-row: 2; color: var(--color-on-surface-muted); font-size: var(--fs-small); }
+  .cat .price { grid-row: 1 / 3; grid-column: 2; align-self: center; }
+
+  .menus-teaser { background: var(--color-surface-raised); }
+  .teaser-grid { display: grid; gap: var(--spacing-xl); }
+  .teaser-text { display: grid; gap: var(--spacing-lg); justify-items: start; }
+  .teaser-text .menu-list { inline-size: 100%; }
+  .menu-row { grid-template-columns: 0 1fr auto; column-gap: 0; }
+  .menu-row .note { grid-column: 2 / 4; }
+  .menu-row .name { padding-inline-end: var(--spacing-sm); }
+  .teaser-photos { display: grid; gap: var(--spacing-md); grid-template-columns: 3fr 2fr; align-items: end; }
+  .teaser-photos figure { margin: 0; }
+  .teaser-photos :global(img) { aspect-ratio: 4 / 3; object-fit: cover; }
+  .teaser-photos figure:last-child :global(img) { aspect-ratio: 1; }
+  @media (min-width: 60rem) { .teaser-grid { grid-template-columns: 5fr 6fr; align-items: center; } }
+
+  .pratique { display: grid; gap: var(--spacing-lg); }
+  .pratique h2 { margin-top: var(--spacing-sm); max-width: 16ch; }
+  .pratique-list { margin: 0; display: grid; gap: var(--spacing-md); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  .pratique-list div { border-top: 1px solid currentColor; padding-top: var(--spacing-sm); }
+  .pratique-list dd { margin: var(--spacing-xs) 0 0; }
+  @media (min-width: 60rem) { .pratique { grid-template-columns: 1fr 1.4fr; } .pratique .actions { grid-column: 2; } }
+</style>

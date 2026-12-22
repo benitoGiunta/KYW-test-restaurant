@@ -1,0 +1,275 @@
+---
+import Base from '../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import { R, prix, nomPlat, desc, compo, tel, telHref, commande, adresse, plage, zones } from '../data/site.js';
+import nigiri from '../assets/23-nigiri-saumon-noir.jpg';
+import california from '../assets/18-california-roll-noir.jpg';
+import gyoza from '../assets/21-gyoza-noir.jpg';
+import wakame from '../assets/17-salade-wakame.jpg';
+import matsu from '../assets/03-menu-matsu.jpg';
+import chirashi from '../assets/02-chirashi-bowl.jpg';
+import udon from '../assets/10-udon-poulet.jpg';
+import tempura from '../assets/14-tempura-crevettes.jpg';
+
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const cat = (n) => R.carte.find((c) => c.categorie === n);
+const menu = (n) => R.menus.find((m) => m.nom === n);
+const plat = (c, n) => cat(c).plats.find((p) => nomPlat(p.nom) === n);
+
+const familles = [
+  { img: nigiri, alt: 'Deux nigiri au saumon sur fond noir', titre: 'Nigiri', note: `${desc(cat('Nigiri').plats[0].description)} · ${prix(cat('Nigiri').plats[0].prix)}`, liste: 'Saumon, thon, crevette, omelette, surimi, saumon ou bœuf mi-cuit' },
+  { img: california, alt: 'California roll au sésame sur fond noir', titre: 'Maki', note: `de ${prix('5.50 €')} à ${prix('10.00 €')}`, liste: 'Avocat, concombre, saumon tobiko, dragon roll, croustillant' },
+  { img: gyoza, alt: 'Raviolis grillés posés sur une feuille de salade', titre: 'Raviolis grillés', note: `${desc(plat('Plats chauds', 'Raviolis grillés').description)} · ${prix(plat('Plats chauds', 'Raviolis grillés').prix)}`, liste: 'Gyoza ; aussi brochettes de poulet et yakitori' },
+  { img: wakame, alt: 'Salade d’algues wakame sur fond noir', titre: 'Salade d’algues', note: prix(plat('Salades', "Salade d'algues").prix), liste: 'Et salades de poulet, de saumon, de canard' },
+];
+
+const menus = ['Menu Matsu', 'Chirashi bowl', 'Vegetarian Box', 'Sakana Box'].map(menu);
+const chauds = ['Nouilles udon au poulet', 'Nouilles udon aux scampis', 'Riz japonais au bœuf', 'Tempura de crevettes', 'Karaage', 'Canard grillé légumes'].map((n) => plat('Plats chauds', n));
+---
+<Base
+  title="Yayami Sushi · Sushi japonais à emporter et livré, Namur"
+  description="Yayami Sushi, rue de Bruxelles 15 à Namur : nigiri, maki, temaki, udon et plats chauds. À emporter (‑10 %) ou livré gratuitement dès 30 €. Ouvert 7 jours sur 7."
+>
+  <!-- Héros : une entrée chorégraphiée, une seule fois (choreograph : lead / support / décor) -->
+  <section class="hero" aria-labelledby="hero-titre">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="eyebrow hero__in" style="--d:0ms">Rue de Bruxelles 15 · Namur</p>
+        <h1 id="hero-titre" class="display hero__in hero__lead" style="--d:0ms">Sushi japonais, à&nbsp;emporter ou livré chez&nbsp;vous.</h1>
+        <p class="lede hero__in" style="--d:90ms">
+          Nigiri, maki, temaki, nouilles udon et raviolis grillés. Ouvert tous les jours, de 12&nbsp;h à 14&nbsp;h et de 18&nbsp;h à 22&nbsp;h.
+        </p>
+        <div class="hero__cta hero__in" style="--d:150ms">
+          <a class="btn btn--solid" href={commande} rel="noopener">
+            Commander en ligne
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 10h10m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn--ghost num" href={telHref}>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.6 3.5H4.4a1 1 0 0 0-1 1.1c.5 6.3 5.6 11.4 11.9 11.9a1 1 0 0 0 1.1-1v-2.2a1 1 0 0 0-.8-1l-2.4-.5a1 1 0 0 0-1 .4l-.7 1a10 10 0 0 1-4.7-4.7l1-.7a1 1 0 0 0 .4-1l-.5-2.4a1 1 0 0 0-1-.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            {tel}
+          </a>
+        </div>
+      </div>
+      <figure class="hero__media">
+        <Picture
+          src={nigiri}
+          formats={['avif', 'webp']}
+          widths={[640, 960, 1280]}
+          sizes="(max-width: 760px) 100vw, 56vw"
+          alt="Deux nigiri au saumon, le poisson brillant posé sur le riz, fond noir"
+          loading="eager"
+          fetchpriority="high"
+          class="vignette"
+        />
+      </figure>
+    </div>
+
+    <ul class="wrap facts" aria-label="L'essentiel">
+      <li><strong class="num">Livraison offerte</strong><span>dès 30&nbsp;€ à Namur et alentours</span></li>
+      <li><strong class="num">‑10&nbsp;%</strong><span>en venant chercher sur place</span></li>
+      <li><strong class="num">7&nbsp;jours sur&nbsp;7</strong><span class="num">{plage(R.horaires.lundi)}</span></li>
+      <li><strong>Bancontact</strong><span>Visa, MasterCard, Maestro, cash</span></li>
+    </ul>
+  </section>
+
+  <!-- Familles -->
+  <section class="section" aria-labelledby="familles-titre">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">À la carte</p>
+          <h2 id="familles-titre" class="h2">Par deux, par trois, par six.</h2>
+        </div>
+        <a class="link" href={`${b}carte/`}>Toute la carte et les prix</a>
+      </div>
+      <ul class="families">
+        {familles.map((f) => (
+          <li class="family">
+            <a href={`${b}carte/`} class="family__link">
+              <div class="family__img">
+                <Picture src={f.img} formats={['avif', 'webp']} widths={[400, 640]} sizes="(max-width: 760px) 92vw, 25vw" alt={f.alt} class="vignette" />
+              </div>
+              <h3 class="h3">{f.titre}</h3>
+              <p class="family__note num">{f.note}</p>
+              <p class="family__list">{f.liste}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Menus -->
+  <section class="section menus" aria-labelledby="menus-titre">
+    <div class="wrap menus__grid">
+      <div class="menus__media">
+        <div class="reveal menus__img1">
+          <Picture src={matsu} formats={['avif', 'webp']} widths={[640, 960]} sizes="(max-width: 760px) 92vw, 40vw" alt="Plateau du Menu Matsu : sushi saumon, thon, crevette, anguille et maki saumon" />
+        </div>
+        <div class="reveal menus__img2">
+          <Picture src={chirashi} formats={['avif', 'webp']} widths={[400, 640]} sizes="(max-width: 760px) 60vw, 22vw" alt="Chirashi bowl : riz, saumon, thon, crevettes, avocat et omelette" />
+        </div>
+      </div>
+      <div class="menus__text">
+        <p class="eyebrow">Menus &amp; box</p>
+        <h2 id="menus-titre" class="h2">Le plateau tout composé.</h2>
+        <ul class="menu-list">
+          {menus.map((m) => (
+            <li>
+              <div class="menu-list__row">
+                <h3>{m.nom.replace('miyako', 'Miyako')}</h3>
+                <span class="dots" aria-hidden="true"></span>
+                <span class="price num">{prix(m.prix)}</span>
+              </div>
+              {m.description && <p>{compo(m.description)}</p>}
+            </li>
+          ))}
+        </ul>
+        <a class="btn btn--ghost" href={`${b}carte/#menus-box`}>Les neuf menus et box</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plats chauds -->
+  <section class="section hot" aria-labelledby="chauds-titre">
+    <div class="wrap hot__grid">
+      <div class="hot__text">
+        <p class="eyebrow">Plats chauds</p>
+        <h2 id="chauds-titre" class="h2">Udon, riz japonais, tempura.</h2>
+        <ul class="hot-list">
+          {chauds.map((p) => (
+            <li>
+              <span>{nomPlat(p.nom)}{p.description && <em> · {p.description}</em>}</span>
+              <span class="price num">{prix(p.prix)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="hot__media">
+        <div class="reveal"><Picture src={udon} formats={['avif', 'webp']} widths={[640, 960]} sizes="(max-width: 760px) 92vw, 32vw" alt="Nouilles udon sautées au poulet et sésame" /></div>
+        <div class="reveal"><Picture src={tempura} formats={['avif', 'webp']} widths={[640, 960]} sizes="(max-width: 760px) 92vw, 24vw" alt="Crevettes en tempura et leur sauce" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Commande -->
+  <section class="section order" aria-labelledby="commande-titre">
+    <div class="wrap order__grid">
+      <div>
+        <p class="eyebrow">Commander</p>
+        <h2 id="commande-titre" class="h2">En ligne ou par téléphone.</h2>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3 class="h3">En ligne</h3>
+          <p>La boutique de yayami.be prend la commande, pour la livraison ou l’emporter.</p>
+          <a class="link" href={commande} rel="noopener">Ouvrir la boutique</a>
+        </li>
+        <li>
+          <h3 class="h3">Par téléphone</h3>
+          <p>Aux heures d’ouverture, midi et soir.</p>
+          <a class="link num" href={telHref}>{tel}</a>
+        </li>
+        <li>
+          <h3 class="h3">Livré</h3>
+          <p>Gratuit à partir de 30&nbsp;€, dans les codes postaux <span class="num">{zones.join(', ')}</span>.</p>
+          <a class="link" href={`${b}infos/`}>Horaires et accès</a>
+        </li>
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Héros ---------- */
+  .hero { padding-top: clamp(2rem, 5vw, 4rem); }
+  .hero__grid {
+    display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; gap: clamp(1rem, 3vw, 3rem);
+    min-height: min(calc(100svh - 68px - 12rem), 620px);
+  }
+  .hero__text { display: grid; gap: 1.5rem; padding-block: 2rem; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; }
+  .hero__media { margin: 0; aspect-ratio: 1280 / 929; }
+  .hero__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  .facts {
+    list-style: none; padding: 1.5rem 0 0; margin-top: clamp(1.5rem, 4vw, 3rem);
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .facts li { display: grid; gap: .2rem; }
+  .facts strong { font-family: var(--serif); font-weight: 500; font-size: 1.25rem; }
+  .facts span { color: var(--muted); font-size: .92rem; }
+
+  /* choreograph : titre = lead (16px, 600 ms), lede et CTA = support (8/6px, 500 ms),
+     photo = décor (opacité seule). Décalages non uniformes 0 / 90 / 150 ms. Rien n'est bloqué. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__in { animation: rise 500ms var(--ease-out) both; animation-delay: var(--d); --rise: 8px; }
+    .hero__lead { animation-duration: 600ms; --rise: 16px; }
+    .hero__media { animation: fade 700ms var(--ease-out) both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__in, .hero__media { animation: fade 300ms ease both; }
+  }
+
+  /* ---------- Familles ---------- */
+  .families { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.75rem); }
+  .family__link { display: grid; gap: .45rem; text-decoration: none; height: 100%; }
+  .family__img { aspect-ratio: 1280 / 929; overflow: hidden; border-radius: var(--radius); background: #070605; margin-bottom: .6rem; }
+  .family__img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 250ms var(--ease-out); }
+  .family__note { color: var(--red); font-size: .92rem; margin: 0; font-weight: 500; }
+  .family__list { color: var(--muted); margin: 0; font-size: .95rem; }
+  @media (hover: hover) and (pointer: fine) {
+    .family__link:hover :global(img) { transform: scale(1.03); }
+  }
+
+  /* ---------- Menus ---------- */
+  .menus { background: var(--ink-2); }
+  .menus__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .menus__media { position: relative; padding-bottom: 18%; }
+  .menus__media :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); }
+  .menus__img1 { aspect-ratio: 4 / 3; width: 86%; }
+  .menus__img2 { position: absolute; right: 0; bottom: 0; width: 46%; aspect-ratio: 4 / 3; box-shadow: 0 0 0 10px var(--ink-2); border-radius: var(--radius); }
+  .menus__text { display: grid; gap: 1.25rem; justify-items: start; }
+  .menu-list { list-style: none; margin: .5rem 0 1rem; padding: 0; width: 100%; }
+  .menu-list li { padding: 1rem 0; border-top: 1px solid var(--line); }
+  .menu-list li:last-child { border-bottom: 1px solid var(--line); }
+  .menu-list__row { display: flex; align-items: baseline; gap: .75rem; }
+  .menu-list h3 { font-size: 1.3rem; }
+  .menu-list p { margin: .3rem 0 0; color: var(--muted); font-size: .92rem; max-width: 52ch; }
+  .dots { flex: 1; border-bottom: 1px dotted #4a443d; transform: translateY(-4px); }
+  .price { font-weight: 600; color: var(--paper); white-space: nowrap; }
+
+  /* ---------- Plats chauds ---------- */
+  .hot__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .hot__text { display: grid; gap: 1.25rem; }
+  .hot-list { list-style: none; margin: .5rem 0 0; padding: 0; }
+  .hot-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-top: 1px solid var(--line); }
+  .hot-list em { font-style: normal; color: var(--muted); }
+  .hot__media { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1rem; align-items: end; }
+  .hot__media > div { aspect-ratio: 4 / 5; border-radius: var(--radius); overflow: hidden; }
+  .hot__media > div:last-child { aspect-ratio: 1; margin-bottom: 3rem; }
+  .hot__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ---------- Commande ---------- */
+  .order { border-top: 1px solid var(--line); }
+  .order__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(2rem, 6vw, 6rem); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; counter-reset: s; }
+  .steps li { display: grid; gap: .6rem; align-content: start; padding-top: 1.25rem; border-top: 1px solid var(--line); counter-increment: s; }
+  .steps li::before { content: '0' counter(s); color: var(--red); font-size: .85rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .steps p { margin: 0; color: var(--paper-2); }
+
+  @media (max-width: 1024px) {
+    .families { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .hero__grid { grid-template-columns: 1fr; min-height: 0; }
+    .hero__text { padding-block: 0; }
+    .hero__media { order: -1; margin-inline: calc(-1 * var(--gutter)); }
+    .menus__grid, .hot__grid, .order__grid { grid-template-columns: 1fr; }
+    .menus__media { order: 1; }
+    .hot__media > div:last-child { margin-bottom: 1.5rem; }
+  }
+</style>
