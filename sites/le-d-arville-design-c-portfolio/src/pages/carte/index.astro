@@ -1,0 +1,103 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { maison, menus, carte } from '../../data/maison';
+import miseEnBouche from '../../assets/15-plat-bois-mise-en-bouche.jpg';
+---
+<Base title="La carte" current="carte" description="La carte et les menus du D'Arville à Wierde : menus « Tendance de saison » 73 € et « Balade » 90 €, entrées, plats, fromages et desserts, avec leurs prix.">
+  <header class="page-head wrap">
+    <span class="label kicker">La carte</span>
+    <h1 class="t-display">Menus et carte</h1>
+    <p class="lede" style="margin-top:var(--spacing-md)">Carte relevée le 16 novembre 2026 sur le site du restaurant. Elle change avec la saison : les plats et les prix du moment sont à confirmer à la réservation.</p>
+  </header>
+
+  <section class="section" aria-labelledby="menus-titre">
+    <div class="wrap">
+      <h2 id="menus-titre" class="t-h1">Les menus</h2>
+      <div class="menus">
+        {menus.map((m) => (
+          <article class="menu-card">
+            <div class="menu-card__head">
+              <h3 class="t-h2">« {m.nom} »</h3>
+              <span class="menu-card__price">{m.prix}</span>
+            </div>
+            <ol role="list">{m.lignes.map((l) => <li>{l}</li>)}</ol>
+            <p class="menu-card__accord">{m.accord}</p>
+          </article>
+        ))}
+      </div>
+      <div class="extra-menus">
+        <div>
+          <h3 class="t-dish">Menu enfant <span class="price-inline">28 €</span></h3>
+          <p class="small soft">Entrée : fondu au parmesan ou scampis à la crème. Plat : filet de volaille ou cabillaud. Dessert : salade de fruits ou dame blanche.</p>
+        </div>
+        <div>
+          <h3 class="t-dish">Menu « Bon Plan »</h3>
+          <p class="small soft">Le jeudi soir, le vendredi midi et le samedi midi. Contenu et prix à confirmer auprès du restaurant.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="carte-titre">
+    <div class="wrap carte">
+      <div class="carte__aside">
+        <h2 id="carte-titre" class="t-h1">À la carte</h2>
+        <figure>
+          <Picture src={miseEnBouche} formats={['avif', 'webp']} widths={[400, 700, 1000]} sizes="(min-width: 64rem) 28vw, 100vw" alt="Deux petites préparations servies sur une planche en bois." loading="lazy" decoding="async" />
+          <figcaption>Mises en bouche.</figcaption>
+        </figure>
+      </div>
+      <div class="carte__lists">
+        {carte.map((cat) => (
+          <section aria-labelledby={`cat-${cat.titre}`} class="carte__cat">
+            <h3 id={`cat-${cat.titre}`} class="label kicker">{cat.titre}</h3>
+            <ul class="dishes" role="list">
+              {cat.plats.map((p) => (
+                <li class="dish">
+                  <div class="dish__line">
+                    <span class="dish__name t-dish">{p.nom}</span>
+                    <span class="dish__dots" aria-hidden="true"></span>
+                    {p.prix
+                      ? <span class="dish__price">{p.prix}</span>
+                      : <span class="dish__price dish__price--tbc">prix à confirmer</span>}
+                  </div>
+                  <p class="dish__detail">{p.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <section aria-labelledby="cat-boissons" class="carte__cat">
+          <h3 id="cat-boissons" class="label kicker">Sans alcool</h3>
+          <ul class="dishes" role="list">
+            <li class="dish"><div class="dish__line"><span class="dish__name t-dish">Eau aromatisée, le verre</span><span class="dish__dots" aria-hidden="true"></span><span class="dish__price">4 €</span></div></li>
+            <li class="dish"><div class="dish__line"><span class="dish__name t-dish">Kombucha</span><span class="dish__dots" aria-hidden="true"></span><span class="dish__price">4,50 €</span></div></li>
+          </ul>
+        </section>
+        <p class="prose small soft" style="margin-top:var(--spacing-lg)">La carte des vins, « Le cellier du D'Arville », est publiée en PDF sur le <a href={maison.carteOfficielle} rel="noopener">site du restaurant</a>. Au-delà de six convives, réservez par téléphone au <a href={maison.telLien}>{maison.telAffiche}</a>.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head { padding-block: var(--spacing-xl) var(--spacing-lg); }
+  .menus { display: grid; gap: var(--spacing-md); margin-top: var(--spacing-lg); }
+  @media (min-width: 48rem) { .menus { grid-template-columns: 1fr 1fr; } }
+  .extra-menus { display: grid; gap: var(--spacing-md); margin-top: var(--spacing-lg); }
+  .extra-menus > div { border-top: 1px solid var(--color-ink); padding-top: 0.75rem; }
+  .extra-menus p { margin-top: 0.35rem; max-width: 34rem; }
+  @media (min-width: 48rem) { .extra-menus { grid-template-columns: 1fr 1fr; gap: var(--spacing-lg); } }
+  .price-inline { font-family: var(--sans); font-size: var(--text-price); font-weight: var(--font-weight-price); color: var(--color-brick); margin-left: 0.5rem; font-variant-numeric: lining-nums; }
+
+  .carte { display: grid; gap: var(--spacing-lg); }
+  .carte__aside figure { margin-top: var(--spacing-lg); }
+  .carte__aside :global(img) { inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  @media (min-width: 64rem) { .carte__aside :global(img) { aspect-ratio: 4 / 5; } }
+  .carte__cat + .carte__cat { margin-top: var(--spacing-xl); }
+  @media (min-width: 64rem) {
+    .carte { grid-template-columns: 4fr 7fr; gap: var(--spacing-xl); }
+    .carte__aside { position: sticky; top: var(--spacing-lg); align-self: start; }
+  }
+</style>

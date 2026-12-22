@@ -1,0 +1,110 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { resto, menus, carte } from '../../data';
+import heroImg from '../../assets/04-dessert-assiette-blanche.jpg';
+import miseEnBouche from '../../assets/15-plat-bois-mise-en-bouche.jpg';
+import sauce from '../../assets/03-plat-dressage-sauce.jpg';
+
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+---
+<Base title="Carte & menus" page="carte" description="La carte du D'Arville : menus Tendance de saison (73 €) et Balade (90 €), entrées, homard du vivier, sole meunière, lièvre, chariot de fromages et desserts.">
+  <section class="hero hero--page" aria-labelledby="h1">
+    <Picture src={heroImg} alt="Assiette blanche dressée sur un rondin de bois, couverts dorés" widths={[640, 1024, 1440, 2048]} sizes="100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" class="hero__media" />
+    <div class="wrap hero__inner">
+      <p class="hero__meta" style="margin:0 0 1rem"><span>Menus d'actualité jusqu'au 20 décembre 2026</span></p>
+      <h1 id="h1">Carte &amp; menus</h1>
+    </div>
+  </section>
+
+  <nav class="carte-nav" aria-label="Sections de la carte">
+    <ul class="wrap">
+      <li><a href="#menus">Menus</a></li>
+      {carte.map((c) => <li><a href={'#' + slug(c.categorie)}>{c.categorie}</a></li>)}
+      <li><a href="#vins">Vins</a></li>
+    </ul>
+  </nav>
+
+  <section id="menus" class="sec on-night" aria-labelledby="menus-t">
+    <div class="wrap">
+      <div class="menus__head">
+        <div>
+          <p class="label">Menus</p>
+          <h2 id="menus-t">Les menus de saison</h2>
+        </div>
+      </div>
+      <div class="menus__grid">
+        {menus.map((m) => (
+          <article class="menu">
+            <div class="menu__top">
+              <h3>{m.nom}</h3>
+              <p class="menu__prix" aria-label={`${m.prix} euros`}>{m.prix}<small>€</small></p>
+            </div>
+            <ol>{m.detail.map((d) => <li>{d}</li>)}</ol>
+            <p class="accord">{m.accord}</p>
+          </article>
+        ))}
+      </div>
+      <div class="menus__grid" style="margin-top:3rem">
+        <article class="menu">
+          <div class="menu__top"><h3>Menu enfant</h3><p class="menu__prix" style="font-size:clamp(2.5rem,1.6rem+3vw,4rem)" aria-label="28 euros">28<small>€</small></p></div>
+          <ol>
+            <li>Entrée : fondu au parmesan ou scampis à la crème</li>
+            <li>Plat : filet de volaille ou cabillaud</li>
+            <li>Dessert : salade de fruits ou dame blanche</li>
+          </ol>
+        </article>
+        <article class="menu">
+          <div class="menu__top"><h3>Menu « Bon Plan »</h3><p class="tbc" style="color:var(--night-ink-2);border-color:rgba(244,241,234,.3)">Prix à confirmer</p></div>
+          <ol>
+            <li>Jeudi soir, vendredi midi et samedi midi</li>
+            <li>Contenu à confirmer auprès du restaurant</li>
+          </ol>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    {carte.map((c) => (
+      <section class="cat" id={slug(c.categorie)} aria-labelledby={slug(c.categorie) + '-t'}>
+        <div class="cat__head">
+          <h2 id={slug(c.categorie) + '-t'}>{c.categorie}</h2>
+          {c.note && <p>{c.note}</p>}
+        </div>
+        <ul class="cat__list">
+          {c.plats.map((p) => (
+            <li class="dish">
+              <h3>{p.nom}</h3>
+              {p.prix ? <span class="dish__prix">{p.prix} €</span> : <span class="tbc">Prix à confirmer</span>}
+              <p>{p.desc}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <section class="sec" style="background:var(--paper-2)" id="vins" aria-labelledby="vins-t">
+    <div class="wrap chapter">
+      <div class="chapter__txt">
+        <p class="label">Le cellier du D'Arville</p>
+        <h2 id="vins-t" style="margin-bottom:1.5rem">Vins et boissons</h2>
+        <p>La carte des vins « Le cellier du D'Arville » se consulte sur place ; chaque menu peut être accompagné d'un accord mets, vins et café.</p>
+        <p class="muted">Eaux aromatisées 4 € le verre, kombucha 4,50 €.</p>
+        <a class="link-act" href={resto.carteSite} rel="noopener">La carte sur le site du restaurant →</a>
+      </div>
+      <div class="chapter__media duo">
+        <figure><Picture src={miseEnBouche} alt="Deux mises en bouche sur une planche en bois" widths={[480, 800]} sizes="(max-width: 900px) 50vw, 25vw" formats={['avif', 'webp']} style="aspect-ratio:4/5;object-fit:cover" /></figure>
+        <figure><Picture src={sauce} alt="Dressage d'une assiette, sauce versée à la cuillère" widths={[480, 800]} sizes="(max-width: 900px) 50vw, 25vw" formats={['avif', 'webp']} style="aspect-ratio:4/5;object-fit:cover" /></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-block:4rem" aria-label="Réservation">
+    <div class="wrap" style="display:flex;flex-wrap:wrap;gap:1rem 2.5rem;align-items:center">
+      <a class="big-contact" href={resto.telHref}>{resto.telAffiche}</a>
+      <a class="btn btn--act" href={resto.reservation} rel="noopener">Réserver une table</a>
+    </div>
+  </section>
+</Base>

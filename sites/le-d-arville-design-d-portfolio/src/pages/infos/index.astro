@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Semaine from '../../components/Semaine.astro';
+import { resto, semaine, conges2027 } from '../../data/site';
+import table from '../../assets/photos/08-terrasse-table.jpg';
+const tel = `tel:${resto.tel.replace(/\s/g, '')}`;
+const q = encodeURIComponent(`${resto.adresse.rue}, ${resto.adresse.cp} Wierde`);
+const maps = `https://www.google.com/maps/search/?api=1&query=${q}`;
+const osm = `https://www.openstreetmap.org/?mlat=${resto.geo.lat}&mlon=${resto.geo.lon}#map=16/${resto.geo.lat}/${resto.geo.lon}`;
+---
+<Base page="infos" title="Infos et accès" description="Réserver au D'Arville : 081 46 23 65, info@ledarville.be ou en ligne. Rue d'Arville 94, 5100 Wierde. Ouvert du jeudi soir au dimanche midi, parking privé.">
+  <section class="ih">
+    <div class="wrap grid">
+      <div class="ih-text">
+        <p class="label muted">Réserver, venir</p>
+        <h1 class="display ih-title">Infos &amp; accès</h1>
+        <div class="contact">
+          <a class="contact-big" href={tel}><span class="label">Téléphone</span><span class="contact-v">{resto.telAffiche}</span></a>
+          <a class="contact-big" href={`mailto:${resto.email}`}><span class="label">E-mail</span><span class="contact-v small">{resto.email}</span></a>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary" href={resto.reservation} rel="noopener">Réserver en ligne <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <p class="muted note">Réservation en ligne jusqu'à six personnes. Au-delà, par téléphone ou par e-mail.</p>
+      </div>
+      <Photo class="ih-photo" src={table} priority reveal={false} ratio="4 / 5" sizes="(min-width: 64rem) 40vw, 100vw" widths={[480, 800, 1200]} position="40% center" alt="Une table dressée sur la terrasse, sous la voile rouge" />
+    </div>
+  </section>
+
+  <section class="section on-pond" aria-labelledby="horaires-t">
+    <div class="wrap grid hor">
+      <div class="hor-text">
+        <h2 id="horaires-t" class="h1">Horaires</h2>
+        <ul class="jours">
+          {semaine.map((d) => (
+            <li><span>{d.jour}</span><span class="pond-v">{d.midi && d.soir ? 'Midi et soir' : d.midi ? 'Midi' : d.soir ? 'Soir' : 'Fermé'}</span></li>
+          ))}
+        </ul>
+      </div>
+      <div class="hor-box">
+        <Semaine />
+        <h3 class="label conges-t">Congés 2027</h3>
+        <ul class="conges">{conges2027.map((c) => <li>{c}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="acces-t">
+    <div class="wrap grid acces">
+      <div class="acces-head">
+        <h2 id="acces-t" class="h1">Venir</h2>
+      </div>
+      <dl class="acces-list">
+        <div><dt class="label">Adresse</dt><dd><address>{resto.adresse.rue}<br />{resto.adresse.cp} {resto.adresse.commune}</address></dd></div>
+        <div><dt class="label">Coordonnées GPS</dt><dd class="price">{resto.geo.lat.toFixed(5)}, {resto.geo.lon.toFixed(5)}</dd></div>
+        <div><dt class="label">Stationnement</dt><dd>Parking privé sur place.</dd></div>
+        <div><dt class="label">Dormir sur place</dt><dd>Villa Barabas, rue de Barabas 81, à 200 m.</dd></div>
+        <div><dt class="label">Itinéraire</dt><dd class="links"><a class="link" href={maps} rel="noopener">Google Maps</a><a class="link" href={osm} rel="noopener">OpenStreetMap</a></dd></div>
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ih { padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) clamp(3rem, 2rem + 3vw, 5rem); }
+  .ih .grid { row-gap: 2.5rem; }
+  .ih-text, .ih-photo { grid-column: 1 / -1; }
+  @media (width >= 64rem) { .ih-text { grid-column: 1 / span 7; align-self: end; } .ih-photo { grid-column: 9 / -1; } }
+  .ih-title { margin: 0.75rem 0 2rem -0.04em; }
+  .contact { display: grid; border-top: 1px solid var(--color-primary); margin-bottom: 2rem; }
+  .contact-big { display: grid; gap: 0.25rem; padding: 1.25rem 0; border-bottom: 1px solid var(--color-rule); text-decoration: none; }
+  .contact-big .label { color: var(--color-muted); }
+  .contact-v { font-family: var(--font-sans); font-weight: 800; font-variation-settings: 'wdth' 118; font-size: clamp(2rem, 1.5rem + 2.4vw, 3.5rem); line-height: 1.05; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .contact-v.small { font-size: clamp(1.25rem, 1rem + 1.2vw, 2rem); font-variation-settings: 'wdth' 100; }
+  @media (hover: hover) and (pointer: fine) { .contact-big:hover .contact-v { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; } }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .note { margin-top: 1rem; font-size: 0.9375rem; }
+
+  .hor { row-gap: 3rem; }
+  .hor-text, .hor-box { grid-column: 1 / -1; }
+  @media (width >= 64rem) { .hor-text { grid-column: 1 / span 5; } .hor-box { grid-column: 7 / -1; } }
+  .jours { list-style: none; margin-top: 2rem; border-top: 1px solid rgb(232 227 220 / 0.4); }
+  .jours li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid rgb(232 227 220 / 0.18); }
+  .pond-v { font-family: var(--font-sans); font-weight: 600; }
+  .conges-t { margin-top: 2.5rem; color: var(--color-pond-muted); }
+  .conges { list-style: none; margin-top: 0.75rem; display: grid; gap: 0.35rem; }
+
+  .acces { row-gap: 2rem; }
+  .acces-head, .acces-list { grid-column: 1 / -1; }
+  @media (width >= 64rem) { .acces-head { grid-column: 1 / span 4; } .acces-list { grid-column: 5 / -1; } }
+  .acces-list { margin: 0; border-top: 1px solid var(--color-primary); }
+  .acces-list > div { display: grid; gap: 0.35rem; padding: 1.25rem 0; border-bottom: 1px solid var(--color-rule); }
+  @media (width >= 48rem) { .acces-list > div { grid-template-columns: 14rem 1fr; gap: 2rem; } }
+  .acces-list dt { padding-top: 0.35em; color: var(--color-muted); }
+  .acces-list dd { margin: 0; }
+  address { font-style: normal; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+</style>

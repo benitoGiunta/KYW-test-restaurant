@@ -1,0 +1,67 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Semainier from '../../components/Semainier.astro';
+import { resto, semaine, conges } from '../../data';
+import facade from '../../assets/09-batiment-etang.jpg';
+
+const maps = `https://www.google.com/maps/search/?api=1&query=${resto.geo.lat},${resto.geo.lon}`;
+const osm = `https://www.openstreetmap.org/?mlat=${resto.geo.lat}&mlon=${resto.geo.lon}#map=16/${resto.geo.lat}/${resto.geo.lon}`;
+const label = (d: { midi: boolean; soir: boolean }) =>
+  d.midi && d.soir ? 'Midi et soir' : d.midi ? 'Midi' : d.soir ? 'Soir' : 'Fermé';
+---
+<Base title="Infos & accès" page="infos" description="Horaires, congés 2027, adresse, accès et réservation du D'Arville, Rue d'Arville 94, 5100 Wierde (Namur). Téléphone 081 46 23 65.">
+  <section class="sec" style="padding-bottom:3rem" aria-labelledby="h1">
+    <div class="wrap">
+      <p class="label">Infos &amp; accès</p>
+      <h1 id="h1" style="font-size:clamp(3rem,1.5rem + 6vw,7.5rem)">Réserver, venir</h1>
+      <div style="margin-top:2.5rem;display:flex;flex-wrap:wrap;gap:1rem 2.5rem;align-items:center">
+        <a class="big-contact" href={resto.telHref}>{resto.telAffiche}</a>
+        <a class="btn btn--act" href={resto.reservation} rel="noopener">Réserver en ligne</a>
+      </div>
+      <p class="muted" style="margin-top:1.25rem;max-width:52ch">Réservation en ligne jusqu'à 6 personnes. Au-delà, par téléphone ou par e-mail à <a href={`mailto:${resto.email}`}>{resto.email}</a>.</p>
+    </div>
+  </section>
+
+  <Semainier titre="En un coup d'œil" />
+
+  <section class="sec" aria-label="Horaires et adresse">
+    <div class="wrap infos">
+      <div class="infos__a">
+        <h2 style="font-size:var(--t-xl);margin-bottom:1rem">Jours d'ouverture</h2>
+        <table class="hours">
+          <caption class="muted" style="font-size:var(--t-sm);padding-bottom:.75rem">Heures de service à confirmer par téléphone.</caption>
+          <tbody>
+            {semaine.map((d) => (
+              <tr><th scope="row">{d.jour}</th><td class={label(d) === 'Fermé' ? 'x' : ''}>{label(d)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <h2 style="font-size:var(--t-xl);margin:3rem 0 1rem">Congés 2027</h2>
+        <ul class="ticks">{conges.map((c) => <li>{c}</li>)}</ul>
+      </div>
+      <div class="infos__b">
+        <h2 style="font-size:var(--t-xl);margin-bottom:1rem">Adresse</h2>
+        <dl class="dl">
+          <dt>Restaurant</dt>
+          <dd><address>{resto.rue}<br />{resto.cp}</address></dd>
+          <dt>Téléphone</dt>
+          <dd><a href={resto.telHref}>{resto.tel}</a></dd>
+          <dt>E-mail</dt>
+          <dd><a href={`mailto:${resto.email}`}>{resto.email}</a></dd>
+          <dt>Parking</dt>
+          <dd>Parking privé sur place</dd>
+          <dt>GPS</dt>
+          <dd class="num">50.41238, 4.95854</dd>
+          <dt>Chambres</dt>
+          <dd>Villa Barabas, Rue de Barabas 81, 5100 Wierde (200 m)</dd>
+        </dl>
+        <a class="map-link" href={maps} rel="noopener" style="margin-top:1.5rem">
+          <Picture src={facade} alt="" widths={[640, 1000]} sizes="(max-width: 900px) 100vw, 40vw" formats={['avif', 'webp']} style="aspect-ratio:16/9;object-fit:cover" />
+          <span>Itinéraire (Google Maps) →</span>
+        </a>
+        <p style="margin-top:.75rem;font-size:var(--t-sm)"><a href={osm} rel="noopener">Voir sur OpenStreetMap</a> · <a href={resto.facebook} rel="noopener">Facebook</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,51 @@
+---
+// Grille 7 jours × 2 services (DESIGN.md › week-band). Jours : site officiel ; heures : non publiées.
+import { semaine } from '../data/site';
+// Délais décroissants (non uniformes) : la vague ralentit en fin de semaine.
+const delais = [0, 40, 75, 105, 130, 150, 165];
+---
+<div class="semaine" data-reveal-group>
+  <table class="semaine-table">
+    <caption class="visually-hidden">Services ouverts par jour de la semaine</caption>
+    <thead>
+      <tr>
+        <td></td>
+        {semaine.map((d) => <th scope="col" class="label"><abbr title={d.jour}>{d.court}</abbr></th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {(['midi', 'soir'] as const).map((s) => (
+        <tr>
+          <th scope="row" class="label">{s === 'midi' ? 'Midi' : 'Soir'}</th>
+          {semaine.map((d, i) => (
+            <td style={`--d:${delais[i]}ms`} data-open={d[s] ? '' : undefined}>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="visually-hidden">{d[s] ? 'ouvert' : 'fermé'}</span>
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="semaine-note">Heures de service non publiées : <span class="tbc">à confirmer</span> par téléphone.</p>
+</div>
+<style>
+  .semaine-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .semaine-table th, .semaine-table td { padding: 0.9rem 0; text-align: center; border-bottom: 1px solid rgb(232 227 220 / 0.18); }
+  .semaine-table thead th { color: var(--color-on-pond); }
+  .semaine-table abbr { text-decoration: none; }
+  .semaine-table tbody th { text-align: start; color: var(--color-pond-muted); width: 3.75rem; }
+  .dot { display: inline-block; width: 0.5rem; height: 2px; background: var(--color-pond-muted); vertical-align: middle; opacity: 0.6; }
+  td[data-open] .dot { width: 1rem; height: 1rem; border-radius: var(--radius-full); background: var(--color-accent-on-dark); opacity: 1; }
+  .semaine-note { margin-top: 1rem; color: var(--color-pond-muted); font-size: 0.9375rem; }
+  @media (width >= 48rem) {
+    .semaine-table th, .semaine-table td { padding-block: 1.25rem; }
+    td[data-open] .dot { width: 1.25rem; height: 1.25rem; }
+    .semaine-table tbody th { width: 5rem; }
+  }
+  /* Les pastilles se posent jour après jour, une fois (emil choreograph : un seul groupe, délais courts et non uniformes) */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .semaine[data-reveal-group] td[data-open] .dot { scale: 0.4; opacity: 0; transition: scale 360ms var(--ease-out-strong), opacity 200ms ease; transition-delay: calc(var(--d) + 120ms); }
+    :global(.js) .semaine[data-reveal-group].is-in td[data-open] .dot { scale: 1; opacity: 1; }
+  }
+</style>
