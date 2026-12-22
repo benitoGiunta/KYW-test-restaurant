@@ -1,0 +1,43 @@
+---
+import { site } from '../data/site.js';
+---
+<div class="horaires">
+  <table>
+    <caption class="sr">Horaires d'ouverture (à confirmer)</caption>
+    <tbody>
+      {site.horaires.map((h) => (
+        <tr data-jour={h.j} class={h.h ? '' : 'ferme'}>
+          <th scope="row">{h.jour}<span class="auj" hidden> · aujourd'hui</span></th>
+          <td>{h.h ?? 'Fermé'}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="horaires-note">Horaires à confirmer : les sources publiques se contredisent (certaines indiquent le week-end seulement, 9:00 – 15:00). Un appel lève le doute.</p>
+</div>
+
+<script is:inline>
+  // Exécuté pendant l'analyse, avant la première peinture : le repère du jour ne décale rien.
+  // Repère le jour courant à Namur (heure de Bruxelles). Pas d'animation : c'est une information.
+  var nom = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Europe/Brussels' }).format(new Date());
+  var j = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(nom);
+  document.querySelectorAll(`.horaires tr[data-jour="${j}"]`).forEach(function (tr) {
+    tr.classList.add('est-auj');
+    var a = tr.querySelector('.auj'); if (a) a.removeAttribute('hidden');
+  });
+</script>
+
+<style>
+  .horaires table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .horaires th, .horaires td { padding: 12px 0; border-bottom: 1px solid var(--filet); text-align: left; font-weight: 400; }
+  .horaires td { text-align: right; }
+  .horaires tr.ferme { color: var(--encre-2); }
+  .horaires tr.est-auj th, .horaires tr.est-auj td { font-weight: 600; color: var(--encre); }
+  .horaires tr.est-auj th::before {
+    content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; vertical-align: 1px;
+    border-radius: 50%; background: var(--jaune); box-shadow: 0 0 0 1.5px var(--encre);
+  }
+  .auj { color: var(--brique); font-weight: 500; }
+  .horaires-note { margin-top: 14px; font-size: 0.9rem; color: var(--encre-2); max-width: 34.3em; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

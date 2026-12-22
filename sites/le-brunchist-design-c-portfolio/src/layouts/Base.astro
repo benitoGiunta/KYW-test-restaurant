@@ -1,0 +1,75 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { site } from '../data/site.js';
+
+interface Props { title: string; description: string; current?: 'accueil' | 'carte' | 'esprit' | 'infos' | null }
+const { title, description, current = null } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'esprit', href: `${base}esprit/`, label: "L'esprit" },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos' },
+];
+const fonts = 'https://fonts.googleapis.com/css2?family=Commissioner:wght@400..650&family=Fraunces:opsz,wght,SOFT,WONK@9..144,450..600,0..100,0..1&display=swap';
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F5EEDF" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={fonts} />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="header-inner wrap">
+        <a class="logo" href={base} aria-label="Le Brunchist, accueil">
+          <span class="logo__oeuf" aria-hidden="true"></span>
+          <span class="logo__nom">Le Brunchist</span>
+        </a>
+        <nav class="site-nav" aria-label="Navigation principale">
+          <ul>
+            {liens.map((l) => (
+              <li><a href={l.href} aria-current={current === l.id ? 'page' : undefined}>{l.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <a class="header-tel" href={site.telLien}><span class="visually-hidden">Appeler le café au </span>{site.telAffiche}</a>
+      </div>
+    </header>
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap site-footer__grid">
+        <div>
+          <p class="site-footer__nom">Le Brunchist</p>
+          <p>Café-brunch et café de spécialité<br />au centre de Namur.</p>
+        </div>
+        <div>
+          <p class="label">Adresse <span class="tag">à confirmer</span></p>
+          <p>{site.adresse.rue}<br />{site.adresse.cp} {site.adresse.commune}</p>
+        </div>
+        <div>
+          <p class="label">Contact</p>
+          <p><a href={site.telLien}>{site.telAffiche}</a></p>
+          <ul class="reseaux">
+            <li><a href={site.instagram} rel="noopener">Instagram</a></li>
+            <li><a href={site.facebook} rel="noopener">Facebook</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </body>
+</html>

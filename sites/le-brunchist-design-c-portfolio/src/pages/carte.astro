@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.js';
+// Plats cités par les sources (dossier.md). Aucun prix connu : « prix à confirmer ».
+const rubriques = [
+  {
+    titre: 'Assiettes salées', id: 'sale',
+    items: [
+      { nom: 'Eggs benedict', src: 'Cité par Quefaireanamur.' },
+      { nom: 'Œufs brouillés', src: 'Recherche tierce.', confirmer: true },
+      { nom: "Toast à l'avocat", src: "Cité dans des avis clients (Restaurant Guru) et par une recherche tierce." },
+      { nom: 'Tartines', src: 'Citées dans des avis clients (Restaurant Guru).', confirmer: true },
+      { nom: 'Filet américain', src: 'Cité dans des avis clients (Restaurant Guru).', confirmer: true },
+    ],
+  },
+  {
+    titre: 'Douceurs', id: 'sucre',
+    items: [
+      { nom: 'Granola maison', src: 'Cité par Quefaireanamur.' },
+      { nom: 'Granola bowls', src: 'Sources tierces.', confirmer: true },
+      { nom: 'Pancakes', src: 'Recherche tierce.', confirmer: true },
+    ],
+  },
+  {
+    titre: 'À boire', id: 'boire',
+    items: [
+      { nom: 'Cafés de spécialité', src: 'Présentés par Namur.top (2023).' },
+      { nom: 'Latte', src: 'Cité dans des avis clients (Restaurant Guru).', confirmer: true },
+      { nom: 'Matcha', src: 'Cité dans des avis clients (Restaurant Guru).', confirmer: true },
+      { nom: 'Jus frais', src: 'Cités par Quefaireanamur.' },
+    ],
+  },
+  {
+    titre: 'Régimes particuliers', id: 'regimes', sansPrix: true,
+    items: [
+      { nom: 'Options végétales', src: 'Recherche tierce.', confirmer: true },
+      { nom: 'Options sans gluten', src: 'Recherche tierce.', confirmer: true },
+    ],
+  },
+];
+---
+<Base
+  title="La carte · Le Brunchist, Namur"
+  description="Les plats et boissons cités au Brunchist, café-brunch de Namur : eggs benedict, granola maison, toast à l'avocat, jus frais, cafés de spécialité. Prix à confirmer."
+  current="carte"
+>
+  <header class="page-tete">
+    <div class="wrap page-tete__grid">
+      <div>
+        <p class="label sur-titre">La carte</p>
+        <h1 class="display">Ce qui passe <span class="ital">en cuisine</span></h1>
+      </div>
+      <div class="avis-carte">
+        <p><strong>La carte complète n'est pas encore en ligne.</strong> Voici les plats et boissons cités par la presse et par les clients, avec leur source. Les prix sont à confirmer auprès du café.</p>
+        <p class="small muted" style="margin-block-start: var(--spacing-sm)">Budget indicatif cité par Quefaireanamur : 18 à 28 € par personne.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="wrap" aria-label="Rubriques de la carte" style="padding-block-end: var(--spacing-xxl)">
+    <div class="rubriques">
+      {rubriques.map((r) => (
+        <section class="rubrique reveal" aria-labelledby={`r-${r.id}`}>
+          <h2 id={`r-${r.id}`} class="h-md">{r.titre}<span class="label">{r.items.length} cités</span></h2>
+          <ul class="items">
+            {r.items.map((it) => (
+              <li>
+                <div class="ligne-plat">
+                  <span class="nom">{it.nom}</span>
+                  {!r.sansPrix && <span class="points" aria-hidden="true"></span>}
+                  {!r.sansPrix && <span class="prix">prix à confirmer</span>}
+                </div>
+                <p class="src">{it.src} {it.confirmer && <span class="tag">à confirmer</span>}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <p class="muted small prose" style="margin-block-start: var(--spacing-xl)">Allergies, régime particulier ou question sur un plat : <a href={site.telLien}>appelez le café au {site.telAffiche}</a>.</p>
+  </section>
+</Base>

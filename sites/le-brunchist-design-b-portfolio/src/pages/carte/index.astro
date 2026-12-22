@@ -1,0 +1,150 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site, carte } from '../../data/site.js';
+const onglets = [{ id: 'tout', label: 'Tout' }, { id: 'sale', label: 'Salé' }, { id: 'sucre', label: 'Sucré' }, { id: 'boire', label: 'À boire' }];
+---
+<Base
+  title="La carte — Le Brunchist, Namur"
+  description="La carte du Brunchist à Namur : eggs benedict, toast à l'avocat, granola maison, pancakes, latte, matcha, jus frais. Prix à confirmer."
+  page="carte"
+>
+  <header class="page-tete cadre">
+    <span class="etiquette entre entre--decor">La carte</span>
+    <h1 class="entre" style="--retard: 40ms">Salé, sucré,<br /><em>et de quoi boire.</em></h1>
+    <p class="entre entre--support" style="--retard: 160ms">Les plats ci-dessous sont ceux que citent la presse et les clients. La carte complète et les prix sont à confirmer avec la maison.</p>
+  </header>
+
+  <section class="carte cadre" aria-label="Plats">
+    <div class="onglets" data-onglets>
+      <div class="onglets-liste" role="tablist" aria-label="Filtrer la carte">
+        {onglets.map((o, i) => (
+          <button type="button" role="tab" id={`onglet-${o.id}`} data-cible={o.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} aria-controls="carte-plats">{o.label}</button>
+        ))}
+      </div>
+      <!-- Copie « active » de la liste, découpée pour ne montrer que l'onglet choisi : texte et fond changent ensemble. -->
+      <div class="onglets-liste onglets-copie" aria-hidden="true">
+        {onglets.map((o) => <span>{o.label}</span>)}
+      </div>
+    </div>
+
+    <div id="carte-plats" class="carte-plats" role="tabpanel" aria-labelledby="onglet-tout">
+      {carte.map((c) => (
+        <section class="rubrique" data-rubrique={c.id} aria-labelledby={`r-${c.id}`}>
+          <div class="rubrique-tete">
+            <h2 id={`r-${c.id}`}>{c.titre}</h2>
+            <p>{c.intro}</p>
+          </div>
+          <ul class="plats">
+            {c.plats.map((p) => (
+              <li>
+                <span class="plat-nom">{p.nom}{p.confirmer && <span class="note"> à confirmer</span>}</span>
+                <span class="plat-points" aria-hidden="true"></span>
+                <span class="plat-prix">prix à confirmer</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <aside class="carte-notes">
+      <div>
+        <h2>Régimes</h2>
+        <p>Des options végétales et sans gluten seraient proposées <span class="note">(à confirmer)</span>. En cas d'allergie, demandez sur place ou appelez le <a class="lien" href={site.telHref}>{site.tel}</a>.</p>
+      </div>
+      <div>
+        <h2>Budget</h2>
+        <p>Comptez de 18 à 28&nbsp;€ par personne selon Quefaireanamur. Indication extérieure, à confirmer.</p>
+      </div>
+    </aside>
+  </section>
+</Base>
+
+<script>
+  const racine = document.querySelector<HTMLElement>('[data-onglets]');
+  if (racine) {
+    const liste = racine.querySelector<HTMLElement>('[role="tablist"]')!;
+    const copie = racine.querySelector<HTMLElement>('.onglets-copie')!;
+    const boutons = [...liste.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const rubriques = [...document.querySelectorAll<HTMLElement>('[data-rubrique]')];
+    const panneau = document.getElementById('carte-plats')!;
+
+    const decoupe = (b: HTMLButtonElement) => {
+      const l = b.offsetLeft, w = b.offsetWidth, total = liste.offsetWidth;
+      copie.style.clipPath = `inset(0 ${total - l - w}px 0 ${l}px round 999px)`;
+    };
+    const choisir = (b: HTMLButtonElement, focus = false) => {
+      boutons.forEach((x) => { const on = x === b; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
+      const cible = b.dataset.cible;
+      // Changement de contenu instantané : c'est du contenu qu'on lit, pas un spectacle.
+      rubriques.forEach((r) => { r.hidden = cible !== 'tout' && r.dataset.rubrique !== cible; });
+      panneau.setAttribute('aria-labelledby', b.id);
+      decoupe(b);
+      if (focus) b.focus();
+    };
+    boutons.forEach((b, i) => {
+      b.addEventListener('click', () => choisir(b));
+      b.addEventListener('keydown', (e) => {
+        const n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? boutons.length - 1 : null;
+        if (n === null) return;
+        e.preventDefault();
+        // Navigation clavier : on coupe la transition (jamais d'animation sur une action clavier).
+        copie.dataset.instant = '';
+        choisir(boutons[(n + boutons.length) % boutons.length], true);
+        requestAnimationFrame(() => delete copie.dataset.instant);
+      });
+    });
+    copie.dataset.instant = '';
+    decoupe(boutons[0]);
+    requestAnimationFrame(() => requestAnimationFrame(() => delete copie.dataset.instant));
+    new ResizeObserver(() => {
+      const actif = boutons.find((b) => b.getAttribute('aria-selected') === 'true');
+      if (actif) { copie.dataset.instant = ''; decoupe(actif); requestAnimationFrame(() => delete copie.dataset.instant); }
+    }).observe(liste);
+  }
+</script>
+
+<style>
+  .carte { padding-top: clamp(32px, 5vw, 56px); }
+  /* Barre visible dès la première peinture quand JS est là (classe posée dans <head>) : aucun décalage. */
+  .onglets { display: none; }
+  :global(.js) .onglets { position: relative; display: inline-block; margin-bottom: clamp(24px, 4vw, 48px); max-width: 100%; }
+  .onglets-liste { display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--papier-2); }
+  .onglets-liste button, .onglets-liste span {
+    min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: none;
+    font: 500 0.98rem/44px var(--sans); color: var(--encre-2); cursor: pointer; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .onglets-liste button:focus-visible { outline-offset: -2px; }
+  .onglets-copie { position: absolute; inset: 0; pointer-events: none; background: var(--encre); clip-path: inset(0 0 0 100%); }
+  .onglets-copie span { color: var(--carte); }
+  .onglets-copie { transition: clip-path 250ms var(--ease-in-out); }
+  .onglets-copie[data-instant] { transition: none; }
+  @media (hover: hover) and (pointer: fine) { .onglets-liste button:hover { color: var(--encre); } }
+  .onglets-liste button { transition: color 200ms ease; }
+
+  .carte-plats { display: grid; gap: clamp(40px, 6vw, 72px); }
+  .rubrique { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: clamp(16px, 4vw, 64px); }
+  .rubrique[hidden] { display: none; }
+  .rubrique-tete h2 { font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 350; }
+  .rubrique-tete p { margin-top: 10px; color: var(--encre-2); max-width: 18.5em; }
+  .plats { border-top: 1px solid var(--encre); }
+  .plats li { display: flex; align-items: baseline; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--filet); }
+  .plat-nom { font: 400 clamp(1.4rem, 2.4vw, 1.9rem)/1.2 var(--serif); }
+  .plat-nom .note { font-family: var(--sans); font-size: 0.8rem; margin-left: 6px; }
+  .plat-points { flex: 1; min-width: 16px; border-bottom: 1.5px dotted var(--filet); transform: translateY(-5px); }
+  .plat-prix { font-size: 0.85rem; color: var(--encre-2); white-space: nowrap; font-style: italic; }
+
+  .carte-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: clamp(48px, 7vw, 88px); }
+  .carte-notes > div { background: var(--carte); border: 1px solid var(--filet); border-radius: 20px; padding: 28px; }
+  .carte-notes h2 { font: 500 0.8rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--brique); margin-bottom: 12px; }
+  .carte-notes p { color: var(--encre-2); }
+
+  @media (max-width: 760px) {
+    .rubrique, .carte-notes { grid-template-columns: 1fr; }
+    .onglets-liste button, .onglets-liste span { padding: 0 13px; font-size: 0.92rem; }
+    .plats li { flex-wrap: wrap; row-gap: 2px; }
+    .plat-points { display: none; }
+    .plat-prix { flex-basis: 100%; }
+  }
+</style>

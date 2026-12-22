@@ -1,0 +1,41 @@
+---
+// Assiette de faïence vue de dessus : ornement SVG dessiné, décoratif (aria-hidden).
+interface Props { size?: 'lg' | 'sm'; texte?: string; class?: string; oeuf?: boolean }
+const { size = 'lg', texte = 'Local · fait maison · café de spécialité · Namur · ', class: cls = '', oeuf = true } = Astro.props;
+const uid = `p${Math.random().toString(36).slice(2, 7)}`;
+const C = 200;
+// Bord festonné : 40 festons
+const n = 40, R = 194, r = 6;
+let d = '';
+for (let i = 0; i <= n; i++) {
+  const a = (i / n) * Math.PI * 2;
+  const x = C + R * Math.cos(a), y = C + R * Math.sin(a);
+  if (i === 0) d += `M${x.toFixed(2)} ${y.toFixed(2)}`;
+  else d += ` A${r * 2.6} ${r * 2.6} 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`;
+}
+d += 'Z';
+// Frise : 24 feuilles alternées avec des points
+const feuilles = Array.from({ length: 24 }, (_, i) => i * 15);
+---
+<svg class={`plate plate--${size} ${cls}`} viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+  <defs>
+    <path id={`${uid}-cercle`} d="M200 200 m-136 0 a136 136 0 1 1 272 0 a136 136 0 1 1 -272 0" />
+  </defs>
+  <path d={d} class="plate__bord" />
+  <circle cx="200" cy="200" r="183" class="plate__filet" />
+  <g class="plate__frise">
+    {feuilles.map((deg, i) => i % 2 === 0
+      ? <path transform={`rotate(${deg} 200 200)`} d="M200 23 C206 29 206 38 200 45 C194 38 194 29 200 23Z" />
+      : <circle transform={`rotate(${deg} 200 200)`} cx="200" cy="34" r="3.2" />)}
+  </g>
+  <circle cx="200" cy="200" r="120" class="plate__puits" />
+  <circle cx="200" cy="200" r="114" class="plate__filet plate__filet--fin" />
+  <g class="plate__texte">
+    <text><textPath href={`#${uid}-cercle`} startOffset="0" textLength="850" lengthAdjust="spacing">{texte}</textPath></text>
+  </g>
+  {oeuf && <g class="plate__oeuf">
+    <path class="plate__blanc" d="M200 128c34-6 66 16 70 46 6 34-14 66-46 74-30 8-70 2-86-24-16-26-10-62 14-82 14-10 30-12 48-14z" />
+    <circle class="plate__jaune" cx="206" cy="190" r="34" />
+    <ellipse class="plate__reflet" cx="194" cy="178" rx="9" ry="6" transform="rotate(-30 194 178)" />
+  </g>}
+</svg>

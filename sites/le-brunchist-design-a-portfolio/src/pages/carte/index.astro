@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import { carte, resto } from '../../data';
+---
+<Base title="La carte · Le Brunchist, Namur" description="Les plats et boissons cités pour Le Brunchist à Namur : eggs benedict, granola maison, toast à l'avocat, pancakes, cafés de spécialité, jus frais. Prix à confirmer." page="carte">
+  <header class="page-head wrap">
+    <p class="label">La carte</p>
+    <h1 style="margin-top:var(--s-2)">Assiettes, bols<br />&amp; tasses.</h1>
+    <p class="lead">Carte reconstituée à partir de la presse et des avis publics. Chaque plat indique sa source ; les prix seront ajoutés une fois confirmés par le café.</p>
+  </header>
+
+  <div class="wrap carte-meta">
+    <dl>
+      <div><dt class="label">Budget cité</dt><dd class="mono">18 – 28 € / pers.</dd><dd class="note">Quefaireanamur</dd></div>
+      <div><dt class="label">Régimes</dt><dd>Options végétales et sans gluten</dd><dd class="note">à confirmer</dd></div>
+      <div><dt class="label">Une question ?</dt><dd><a href={resto.telHref} class="mono">{resto.tel}</a></dd></div>
+    </dl>
+    <nav aria-label="Rubriques de la carte" class="carte-toc">
+      {carte.map((c) => <a href={`#${c.id}`} class="label">{c.titre}</a>)}
+    </nav>
+  </div>
+
+  {carte.map((c, i) => (
+    <section class="section" aria-labelledby={c.id}>
+      <div class="wrap carte-sec">
+        <div class="carte-sec__head">
+          <p class="label">{String(i + 1).padStart(2, '0')}</p>
+          <h2 id={c.id}>{c.titre}</h2>
+        </div>
+        <ul class="menu-list">
+          {c.plats.map((p) => (
+            <li class="menu-item">
+              <div class="menu-item__line">
+                <span class="menu-item__name">{p.nom}</span>
+                <span class="menu-item__lead" aria-hidden="true"></span>
+                <span class="menu-item__price">prix à confirmer</span>
+              </div>
+              <p class="note menu-item__src">Source : {p.source}{p.aConfirmer ? ' · à confirmer' : ''}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .carte-meta { display: grid; gap: var(--s-3); padding-bottom: var(--s-4); }
+  .carte-meta dl { margin: 0; display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr); }
+  .carte-meta dd { margin: 0.35rem 0 0; }
+  .carte-meta dd.mono { font-size: 1.25rem; }
+  .carte-toc { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .carte-toc a { text-decoration: none; border: 1.5px solid var(--ink); border-radius: 999px; padding: 0.7rem 1rem; color: var(--ink); transition: background-color var(--duration-fast) var(--ease-out); }
+  .carte-toc a:hover { background: var(--paper-2); }
+  .carte-sec { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr); }
+  .carte-sec__head h2 { font-size: var(--t-h2); margin-top: 0.4rem; }
+  @media (min-width: 900px) {
+    .carte-meta dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .carte-sec { grid-template-columns: 4fr 8fr; gap: var(--s-5); }
+    .carte-sec__head { position: sticky; top: var(--s-3); align-self: start; }
+  }
+</style>

@@ -1,0 +1,94 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { site } from '../data/site';
+
+interface Props { title: string; description: string; current?: 'accueil' | 'carte' | 'esprit' | 'infos' | null }
+const { title, description, current = null } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const links = [
+  { id: 'accueil', href: b, label: 'Accueil' },
+  { id: 'carte', href: `${b}carte/`, label: 'La carte' },
+  { id: 'esprit', href: `${b}esprit/`, label: "L'esprit" },
+  { id: 'infos', href: `${b}infos/`, label: 'Infos pratiques' },
+];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Mono:wght@400;500&display=swap" />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="wordmark" href={b} aria-label="Le Brunchist, accueil">
+          <span class="wordmark__dot" aria-hidden="true"></span>Le Brunchist
+        </a>
+        <nav class="site-nav" aria-label="Principale">
+          <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">
+            <span class="menu-button__bars" aria-hidden="true"></span><span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            {links.map((l) => (
+              <li><a href={l.href} aria-current={current === l.id ? 'page' : undefined}>{l.label}</a></li>
+            ))}
+            <li class="site-menu__tel"><a class="tel" href={site.telHref}>{site.telephone}</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <section class="site-footer" aria-label="Coordonnées">
+      <div class="wrap site-footer__grid">
+        <p class="site-footer__name">Le Brunchist</p>
+        <dl class="site-footer__facts">
+          <div><dt class="label">Adresse <span class="tbc">à confirmer</span></dt><dd>{site.adresse.rue}, {site.adresse.cp} {site.adresse.commune}</dd></div>
+          <div><dt class="label">Téléphone</dt><dd><a class="tel" href={site.telHref}>{site.telephone}</a></dd></div>
+          <div><dt class="label">Réseaux</dt><dd><a href={site.facebook} rel="noopener">Facebook</a> · <a href={site.instagram} rel="noopener">Instagram</a></dd></div>
+        </dl>
+      </div>
+    </section>
+    <KywFooter base={import.meta.env.BASE_URL} />
+    <script>
+      // Navigation (Modern Web Guidance › navbar) : une seule liste ; popover si la rangée ne tient pas, en ligne sinon.
+      const header = document.querySelector<HTMLElement>('.site-header');
+      const inner = header?.querySelector<HTMLElement>('.header-inner');
+      const menu = header?.querySelector<HTMLElement>('#site-menu');
+      if (header && inner && menu) {
+        let lastWidth = 0;
+        const update = () => {
+          const width = header.clientWidth;
+          const wasWide = header.classList.contains('is-wide');
+          if (!wasWide && width <= lastWidth) return; // replié : ne remesurer que si l'en-tête grandit
+          lastWidth = width;
+          const wasOpen = menu.matches(':popover-open');
+          header.classList.add('is-measuring', 'is-wide');
+          menu.removeAttribute('popover');
+          const fits = inner.scrollWidth <= inner.clientWidth;
+          if (!fits) {
+            header.classList.remove('is-wide');
+            menu.setAttribute('popover', 'auto');
+            if (wasOpen) menu.showPopover();
+          }
+          requestAnimationFrame(() => header.classList.remove('is-measuring'));
+        };
+        const ro = new ResizeObserver(update);
+        ro.observe(header);
+        ro.observe(menu);
+      }
+    </script>
+  </body>
+</html>
