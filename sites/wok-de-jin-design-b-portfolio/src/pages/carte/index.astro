@@ -1,0 +1,156 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import { resto, services, formules, boissons } from '../../data/resto';
+import sashimi from '../../assets/photos/06-sashimi-saumon.jpg';
+import tapis from '../../assets/photos/07-buffet-sushis-tapis.jpg';
+import makis from '../../assets/photos/08-makis-crevette.jpg';
+import mer from '../../assets/photos/04-buffet-fruits-de-mer.jpg';
+import ingredients from '../../assets/photos/09-buffet-wok-ingredients.jpg';
+import desserts from '../../assets/photos/01-desserts-macarons.jpg';
+
+const fmt = ['avif', 'webp'] as const;
+const buffet = [
+  { titre: 'Sushis', texte: 'Nigiris, makis et créations de la maison.', img: makis, alt: 'Makis et rolls à la crevette sur plateau noir' },
+  { titre: 'Poissons et fruits de mer', texte: 'Homards, huîtres, poissons et fruits de mer.', img: mer, alt: 'Bacs de poissons et fruits de mer au buffet' },
+  { titre: 'Wok et teppanyaki', texte: 'Ingrédients au choix, cuisinés devant vous par les cuisiniers.', img: ingredients, alt: 'Ingrédients à composer pour le wok : viandes et légumes' },
+  { titre: 'Desserts', texte: 'Macarons et pâtisseries.', img: desserts, alt: 'Macarons, pâtisseries et chocolats du buffet de desserts' },
+];
+---
+<Base page="carte" title="Buffet et prix · Wok de Jin, Jambes" description="Les prix du buffet à volonté de Wok de Jin : midi 16,80 €, soir en semaine 23,80 €, week-end et jours fériés 27,80 €. Formule boissons comprises, tarifs enfants et anniversaire.">
+  <section class="tete">
+    <div class="wrap tete__grid">
+      <div>
+        <p class="kicker entre-fondu">Buffet & prix</p>
+        <h1 class="display entre" style="--dy:16px">Un prix, <em class="ital">tout le buffet.</em></h1>
+        <p class="lede entre" style="--delai:110ms;--dur:600ms;--dy:10px">Pas de carte à la pièce&nbsp;: le prix dépend du service et de la formule choisie. Tarifs par personne.</p>
+      </div>
+      <div class="photo pose tete__photo">
+        <Picture src={sashimi} formats={fmt} widths={[400, 720, 1080]} sizes="(max-width: 860px) 100vw, 34vw" alt="Assiette de sashimi de saumon" loading="eager" fetchpriority="high" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight" aria-labelledby="t-tarifs">
+    <div class="wrap">
+      <h2 id="t-tarifs" class="sr">Tarifs</h2>
+      <div class="table-scroll">
+        <table class="tarifs">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr">Formule</span></th>
+              {services.map((s) => <th scope="col">{s.nom}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {formules.map((f) => (
+              <tr>
+                <th scope="row">{f.nom}<small>{f.note}</small></th>
+                {services.map((s) => <td data-label={s.nom}><span>{f.prix[s.id]}<span class="eur">€</span></span></td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="annexes">
+        <div class="annexe">
+          <h3 class="h3">Boissons comprises</h3>
+          <p class="soft">Avec la formule buffet et boissons&nbsp;:</p>
+          <ul class="puces">{boissons.map((b) => <li>{b}</li>)}</ul>
+        </div>
+        <div class="annexe">
+          <h3 class="h3">Enfants</h3>
+          <dl class="lignes num">
+            <div><dt>0 à 3 ans</dt><dd>gratuit</dd></div>
+            <div><dt>4 à 11 ans</dt><dd>demi-tarif</dd></div>
+          </dl>
+          <p class="note-confirmer">Sur présentation de la carte d’identité.</p>
+        </div>
+        <div class="annexe">
+          <h3 class="h3">Anniversaire</h3>
+          <dl class="lignes num">
+            <div><dt>Buffet hors boissons</dt><dd>−50&nbsp;%</dd></div>
+          </dl>
+          <p class="note-confirmer">Sur présentation d’une pièce d’identité, à ± 3 jours de la date.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--papier2" aria-labelledby="t-buffet">
+    <div class="wrap">
+      <div class="intro-2col">
+        <div>
+          <p class="kicker">Ce qu’on trouve au buffet</p>
+          <h2 id="t-buffet" class="h2">Chaud et froid, <em class="ital">à volonté.</em></h2>
+        </div>
+        <p class="lede">La liste détaillée des plats n’est pas publiée&nbsp;: voici les grands rayons du buffet, tels que le restaurant les présente.</p>
+      </div>
+      <ul class="rayons">
+        {buffet.map((r, i) => (
+          <li class="rayon">
+            <div class="photo revele"><Picture src={r.img} formats={fmt} widths={[360, 720]} sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 25vw" alt={r.alt} /></div>
+            <p class="rayon__n num" aria-hidden="true">0{i + 1}</p>
+            <h3 class="h3">{r.titre}</h3>
+            <p class="soft">{r.texte}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-emporter">
+    <div class="wrap emporter">
+      <div class="photo revele emporter__photo"><Picture src={tapis} formats={fmt} widths={[480, 960, 1440]} sizes="(max-width: 860px) 100vw, 45vw" alt="Le tapis de sushis du buffet" /></div>
+      <div>
+        <p class="kicker">À emporter</p>
+        <h2 id="t-emporter" class="h2">Aussi <em class="ital">à emporter.</em></h2>
+        <p class="lede">Wok de Jin propose un service à emporter. La carte à emporter n’est pas reprise ici&nbsp;: demandez-la par téléphone.</p>
+        <div class="actions">
+          <a class="btn btn--plein" href={resto.telHref}><span>Appeler le <span class="num">{resto.tel}</span></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tete { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5.5rem) 1rem; }
+  .tete .display { margin-bottom: 1.4rem; max-width: 12ch; }
+  .tete__grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem clamp(2rem, 5vw, 5rem); align-items: end; }
+  .tete__photo { aspect-ratio: 5 / 4; }
+  @media (max-width: 860px) { .tete__grid { grid-template-columns: 1fr; } .tete__photo { order: -1; aspect-ratio: 16 / 10; } }
+  .tarifs thead th:not(:first-child), .tarifs td { text-align: right; }
+  .annexes { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: clamp(2rem, 4vw, 4rem); margin-top: clamp(3rem, 5vw, 4.5rem); }
+  .annexe h3 { margin-bottom: 0.8rem; }
+  .puces { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 2rem; }
+  .puces li { padding: 0.35rem 0; break-inside: avoid; border-bottom: 1px solid var(--rule); }
+  .lignes { margin: 0 0 0.8rem; }
+  .lignes div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--rule); }
+  .lignes dd { margin: 0; font-family: var(--serif); font-size: 1.3rem; }
+  .intro-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 4rem; align-items: end; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .intro-2col .lede { margin: 0; }
+  .rayons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(1.25rem, 2vw, 2rem); }
+  .rayon .photo { aspect-ratio: 3 / 4; margin-bottom: 1rem; }
+  .rayon__n { font-family: var(--serif); font-style: italic; color: var(--vermilion); margin: 0 0 0.2rem; }
+  .rayon h3 { margin-bottom: 0.4rem; }
+  .emporter { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .emporter__photo { aspect-ratio: 1; }
+  .emporter .h2 { margin-bottom: 1.2rem; }
+  .actions { margin-top: 2rem; }
+  @media (max-width: 1100px) { .rayons { grid-template-columns: repeat(2, 1fr); } .annexes { grid-template-columns: 1fr 1fr; } .annexe:first-child { grid-column: 1 / -1; } }
+  @media (max-width: 860px) { .intro-2col, .emporter { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    .annexes { grid-template-columns: 1fr; }
+    .puces { columns: 1; }
+    /* Tableau en cartes : chaque formule garde ses trois prix lisibles sans défilement horizontal. */
+    .tarifs thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .tarifs, .tarifs tbody, .tarifs tr, .tarifs th, .tarifs td { display: block; }
+    .tarifs tr { padding-bottom: 1.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--ink); }
+    .tarifs tbody th { border: 0; padding: 0 0 0.6rem; }
+    .tarifs td { display: flex; justify-content: space-between; align-items: baseline; padding: 0.7rem 0; font-size: 1.9rem; }
+    .tarifs td::before { content: attr(data-label); font: 500 0.95rem/1.3 var(--sans); color: var(--ink-soft); white-space: normal; }
+    .tarifs td:last-child { border-bottom: 0; }
+  }
+</style>

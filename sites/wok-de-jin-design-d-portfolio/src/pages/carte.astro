@@ -1,0 +1,100 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PriceBoard from '../components/PriceBoard.astro';
+import { wok } from '../data/wok';
+import sashimi from '../assets/photos/06-sashimi-saumon.jpg';
+import makis from '../assets/photos/08-makis-crevette.jpg';
+import ingredients from '../assets/photos/09-buffet-wok-ingredients.jpg';
+import mer from '../assets/photos/04-buffet-fruits-de-mer.jpg';
+import homards from '../assets/photos/05-buffet-homards-huitres.jpg';
+import desserts from '../assets/photos/01-desserts-macarons.jpg';
+import salleBuffet from '../assets/photos/17-salle-buffet.jpg';
+
+const F = ['avif', 'webp'] as const;
+const comptoirs = [
+  { n: '01', t: 'Sushis', d: 'Nigiris, makis et créations de la maison, au buffet froid.', imgs: [{ src: sashimi, alt: 'Assiette de sashimi de saumon sur lit de salade.' }, { src: makis, alt: 'Makis et rolls à la crevette sur un plateau noir.' }] },
+  { n: '02', t: 'Wok et teppanyaki', d: 'Ingrédients au choix — viandes, légumes — à composer vous-même ; les cuisiniers les préparent devant vous.', imgs: [{ src: ingredients, alt: 'Ingrédients crus à composer pour le wok : bœuf, légumes, oignons.' }] },
+  { n: '03', t: 'Poissons et fruits de mer', d: 'Poissons et fruits de mer au buffet ; homards et huîtres apparaissent sur les photos du buffet (disponibilité à confirmer).', imgs: [{ src: mer, alt: 'Bacs de poissons et fruits de mer frais au buffet.' }, { src: homards, alt: 'Homards et huîtres sur glace.' }] },
+  { n: '04', t: 'Desserts', d: 'Macarons et pâtisseries.', imgs: [{ src: desserts, alt: 'Le buffet de desserts : macarons, pâtisseries, chocolats.' }] },
+];
+---
+<Base title="Buffet et prix · Wok de Jin, Jambes" description="Le buffet à volonté du Wok de Jin : sushis, wok, teppanyaki, fruits de mer, desserts. Buffet seul dès 16,80 €, buffet et boissons dès 28 €." current="carte">
+  <section class="wrap page-top" aria-labelledby="t">
+    <p class="label"><span class="num">Buffet et prix</span></p>
+    <h1 id="t" class="display-xl">Un prix fixe.<br />Tout à volonté.</h1>
+    <p class="lead" style="margin-top:24px">Buffets chaud et froid, sushis, wok, teppanyaki et desserts. Vous payez par personne selon le service ; ensuite, on se ressert.</p>
+  </section>
+
+  <section class="section wrap" aria-labelledby="prix">
+    <header class="sec-head">
+      <p class="label"><span class="num">01</span><span>Prix par personne</span></p>
+      <h2 id="prix" class="display-lg">Midi, soir, week-end.</h2>
+    </header>
+    <PriceBoard />
+    <div class="g12 conds">
+      <div><p class="label num">Enfants</p><p>{wok.enfants}</p></div>
+      <div><p class="label num">Anniversaire</p><p>{wok.anniversaire}</p></div>
+      <div><p class="label num">À emporter</p><p>Service à emporter disponible ; carte et prix à confirmer auprès du restaurant.</p></div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="comptoirs">
+    <header class="sec-head">
+      <p class="label"><span class="num">02</span><span>Au buffet</span></p>
+      <h2 id="comptoirs" class="display-lg">Ce que vous trouverez.</h2>
+    </header>
+    <p class="small muted" style="margin-bottom:40px">Le restaurant ne publie pas de liste de plats détaillée. Voici ce qu'il présente lui-même.</p>
+    <ol class="comptoirs" role="list">
+      {comptoirs.map((c) => (
+        <li class="comptoir">
+          <div class="c-t">
+            <p class="label"><span class="num">{c.n}</span></p>
+            <h3 class="heading">{c.t}</h3>
+            <p class="muted">{c.d}</p>
+          </div>
+          <div class:list={['c-ph', c.imgs.length > 1 && 'two']}>
+            {c.imgs.map((im) => (
+              <div class="ph reveal"><Picture src={im.src} formats={F} widths={[360, 540, 720]} sizes="(min-width: 900px) 25vw, 50vw" alt={im.alt} loading="lazy" /></div>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="on-hall" aria-label="Le buffet dans la salle">
+    <div class="ph wide-ph"><Picture src={salleBuffet} formats={F} widths={[640, 1024, 1360]} sizes="100vw" alt="Les comptoirs du buffet au milieu de la salle." loading="lazy" /></div>
+    <div class="wrap" style="padding-block:40px">
+      <div class="actions">
+        <a class="btn btn-primary" href={wok.reservation} rel="noopener">Réserver une table</a>
+        <a class="btn btn-ghost inv tnum" href={wok.tel}>Appeler le {wok.telephone}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-top { padding-block: clamp(48px, 6vw, 96px) 0; }
+  .page-top h1 { margin-top: 20px; }
+  .conds { margin-top: 48px; }
+  .conds > div { display: grid; gap: 8px; align-content: start; }
+  @media (min-width: 900px) { .conds > div { grid-column: span 4; } }
+  .comptoirs { list-style: none; display: grid; gap: 0; }
+  .comptoir { display: grid; gap: 24px; padding-block: 32px; border-top: 1px solid var(--color-rule); }
+  .c-t { display: grid; gap: 10px; align-content: start; max-width: 44ch; }
+  .c-ph { display: grid; gap: 16px; }
+  .c-ph.two { grid-template-columns: 1fr 1fr; }
+  .c-ph .ph { aspect-ratio: 4 / 5; }
+  .c-ph .ph :global(img) { height: 100%; }
+  @media (min-width: 900px) {
+    .comptoir { grid-template-columns: repeat(12, 1fr); column-gap: var(--spacing-gutter-lg); padding-block: 48px; }
+    .c-t { grid-column: 1 / span 5; }
+    .c-ph { grid-column: 7 / span 6; }
+    .c-ph:not(.two) { grid-template-columns: 1fr 1fr; }
+    .c-ph:not(.two) .ph { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+  }
+  .wide-ph { aspect-ratio: 21 / 9; max-height: 640px; width: 100%; }
+  .wide-ph :global(img) { height: 100%; }
+  @media (max-width: 899px) { .wide-ph { aspect-ratio: 4 / 3; } }
+</style>

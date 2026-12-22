@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import { resto, jours } from '../../data/resto';
+import salle from '../../assets/photos/17-salle-buffet.jpg';
+
+const fmt = ['avif', 'webp'] as const;
+---
+<Base page="infos" title="Infos pratiques · Wok de Jin, Jambes" description="Wok de Jin, avenue du Bourgmestre Jean Materne 219 à Jambes : heures d’ouverture, téléphone 081 30 68 88, itinéraire et réservation.">
+  <section class="tete">
+    <div class="wrap">
+      <p class="kicker entre-fondu">Infos pratiques</p>
+      <h1 class="display entre" style="--dy:16px">Ouvert six jours <em class="ital">sur sept.</em></h1>
+      <p class="statut entre-fondu" style="--delai:160ms" data-statut data-etat="neutre"><span class="statut__point" aria-hidden="true"></span><span data-statut-texte>Ouvert tous les jours sauf le mardi</span></p>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="wrap grille">
+      <div class="bloc">
+        <h2 class="h3">Heures d’ouverture</h2>
+        <table class="horaires">
+          <caption class="sr">Heures d’ouverture par jour</caption>
+          <tbody>
+            {jours.map((j) => (
+              <tr data-jour={j.d} class={j.services.length ? '' : 'ferme'}>
+                <th scope="row">{j.nom}</th>
+                <td>{j.services.length ? j.services.map((s) => `${s[0]} – ${s[1]}`).join(' · ') : 'fermé'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="note-confirmer">Horaires des jours fériés&nbsp;: à confirmer auprès du restaurant.</p>
+      </div>
+
+      <div class="bloc">
+        <h2 class="h3">Réserver</h2>
+        <p class="lede">Par téléphone, pour une table ou un groupe.</p>
+        <a class="tel num" href={resto.telHref}>{resto.tel}</a>
+        <div class="actions">
+          <a class="btn btn--plein" href={resto.telHref}>Appeler</a>
+        </div>
+        <p class="soft petit">Réveillon du 31 décembre&nbsp;: réservation en ligne avec acompte, <a class="lien" href={resto.reserverReveillon} rel="noopener">sur le site du restaurant</a>.</p>
+      </div>
+
+      <div class="bloc">
+        <h2 class="h3">Adresse</h2>
+        <address class="lede">{resto.adresse.rue}<br />{resto.adresse.cp} {resto.adresse.commune}</address>
+        <div class="actions">
+          <a class="btn btn--ligne" href={resto.maps} rel="noopener">Itinéraire Google Maps</a>
+        </div>
+        <p class="note-confirmer">Parking et transports en commun&nbsp;: informations à confirmer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="wrap">
+      <div class="photo revele bandeau"><Picture src={salle} formats={fmt} widths={[640, 1024, 1360]} sizes="(max-width: 1320px) 100vw, 1320px" alt="La salle de Wok de Jin et l’îlot du buffet" /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tete { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5.5rem) 1rem; }
+  .tete .display { margin-bottom: 1.4rem; max-width: 12ch; }
+  .grille { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: clamp(2rem, 4vw, 4.5rem); align-items: start; border-top: 1px solid var(--rule); padding-top: 2.5rem; }
+  .bloc .h3 { margin-bottom: 1.2rem; }
+  .bloc .lede { margin-bottom: 1rem; font-style: normal; }
+  .tel { display: block; font-family: var(--serif); font-size: clamp(2.2rem, 1.6rem + 2vw, 3.2rem); line-height: 1; text-decoration: none; letter-spacing: -0.02em; margin-bottom: 1.4rem; }
+  @media (hover: hover) and (pointer: fine) { .tel { transition: color 180ms ease; } .tel:hover { color: var(--vermilion); } }
+  .actions { margin-bottom: 1.4rem; }
+  .petit { font-size: 0.95rem; }
+  .horaires { margin-bottom: 1rem; }
+  .bandeau { aspect-ratio: 16 / 7; margin-bottom: 2rem; }
+  @media (max-width: 960px) { .grille { grid-template-columns: 1fr 1fr; } .grille .bloc:first-child { grid-column: 1 / -1; } }
+  @media (max-width: 640px) { .grille { grid-template-columns: 1fr; } .bandeau { aspect-ratio: 4 / 3; } }
+</style>

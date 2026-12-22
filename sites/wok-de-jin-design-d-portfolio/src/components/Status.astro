@@ -1,0 +1,41 @@
+---
+// Pastille d'état calculée sur les horaires réels (heure de Bruxelles). Texte de repli sans JS.
+interface Props { tone?: 'light' | 'dark' }
+const { tone = 'light' } = Astro.props;
+---
+<p class:list={['status', tone]} data-status aria-live="polite">
+  <span class="dot" aria-hidden="true"></span>
+  <span data-status-text>Ouvert tous les jours sauf le mardi</span>
+</p>
+<script>
+  const SERVICES: [number, number][] = [[12, 14], [18, 22.5]];
+  const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const fmt = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${h % 1 ? '30' : '00'}`;
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+  const now = Number(get('hour')) + Number(get('minute')) / 60;
+  const open = (d: number) => d !== 2;
+  let text = ''; let isOpen = false;
+  if (open(day)) {
+    const cur = SERVICES.find(([a, b]) => now >= a && now < b);
+    if (cur) { isOpen = true; text = `Ouvert · jusqu'à ${fmt(cur[1])}`; }
+    else { const next = SERVICES.find(([a]) => now < a); if (next) text = `Fermé · ouvre à ${fmt(next[0])}`; }
+  }
+  if (!text) {
+    let d = (day + 1) % 7; while (!open(d)) d = (d + 1) % 7;
+    text = `Fermé · ouvre ${d === (day + 1) % 7 ? 'demain' : JOURS[d]} à 12:00`;
+  }
+  document.querySelectorAll<HTMLElement>('[data-status]').forEach((el) => {
+    el.classList.toggle('is-open', isOpen);
+    el.querySelector('[data-status-text]')!.textContent = text;
+  });
+</script>
+<style>
+  .status { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 14px; border-radius: var(--radius-pill); font-size: var(--text-label); font-weight: var(--font-weight-label); letter-spacing: 0.06em; text-transform: uppercase; font-variant-numeric: tabular-nums; min-inline-size: 30ch; }
+  .status.light { background: var(--color-canvas); color: var(--color-ink); border: 1px solid var(--color-rule); }
+  .status.dark { background: rgba(18, 13, 12, 0.72); color: var(--color-on-hall); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-ink-muted); flex: none; }
+  .status.dark .dot { background: var(--color-on-hall-muted); }
+  .status.is-open .dot { background: #1E9E52; }
+</style>
