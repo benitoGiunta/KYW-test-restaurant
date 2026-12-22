@@ -1,0 +1,153 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Dish from '../components/Dish.astro';
+import data from '../data.json';
+import hero from '../assets/11-plat-biche-carottes.jpg';
+import ardoise from '../assets/20-plat-viande-ardoise.jpg';
+import salle from '../assets/05-salle-avant.jpg';
+import verriere from '../assets/12-salle-verriere.jpg';
+import girolles from '../assets/10-cuisine-girolles-poele.jpg';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const tel = data.telephone.replace(/\s/g, '');
+const pick = (cat: string, nom: string) => data.carte.find((c) => c.categorie === cat)!.plats.find((p) => p.nom === nom)!;
+const extrait = [
+  pick('Entrées', 'Saint-Jacques de Dieppe'),
+  pick('Plats', 'Filet de biche du Pays'),
+  pick('Plats', 'Ris de veau'),
+  pick('Desserts', 'Gâteau de Mamy'),
+];
+const menu = data.menus[0];
+---
+<Base current="accueil" title="Accueil" description="Épices & Nous, restaurant de Denis et Sophie Delvigne à Erpent (Namur) depuis 1999 : cuisine française de saison relevée d’épices, menu 3 services à 52 €, réservation en ligne.">
+  <section class="hero" aria-labelledby="titre">
+    <div class="hero__media">
+      <Image src={hero} alt="Viande rouge tranchée, carottes glacées et purées de couleur dressées sur ardoise noire" widths={[480, 800, 1200, 1600]} sizes="(min-width: 60rem) 56vw, 100vw" fetchpriority="high" loading="eager" format="avif" quality={62} />
+    </div>
+    <div class="hero__text">
+      <p class="label">Erpent · Namur · depuis 1999</p>
+      <h1 id="titre" class="display">La passion de la cuisine, l’art de recevoir</h1>
+      <p class="hero__lede">Une cuisine française de saison, relevée d’épices, chez Denis et Sophie Delvigne. Produits frais, accueil de maison.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={data.reservation.url} rel="noopener">Réserver une table</a>
+        <a class="btn btn--ghost" href={`${base}carte/`}>Lire la carte</a>
+      </div>
+      <p class="note nums">Ou par téléphone : <a href={`tel:${tel}`}>{data.telephone}</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="carte-titre">
+    <div class="wrap split">
+      <div class="stack split__intro">
+        <p class="label">À la carte cette saison</p>
+        <h2 id="carte-titre">Biche, Saint-Jacques de Dieppe, ris de veau</h2>
+        <p class="note">La carte suit le marché et change avec les saisons. Quelques lignes, prix compris.</p>
+        <a class="btn btn--ghost" href={`${base}carte/`}>Toute la carte</a>
+      </div>
+      <ul class="dishes" role="list">
+        {extrait.map((p) => <Dish nom={p.nom} description={p.description} prix={p.prix} />)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="slate menu-band" aria-labelledby="menu-titre">
+    <div class="menu-band__media">
+      <Image src={ardoise} alt="Assiette de viande, carottes et purées sur ardoise, vue de dessus" widths={[480, 800, 1100]} sizes="(min-width: 60rem) 40vw, 100vw" format="avif" quality={60} loading="lazy" />
+    </div>
+    <div class="menu-band__text stack">
+      <p class="label">Le menu</p>
+      <h2 id="menu-titre">Trois services, <span class="nums">52&nbsp;€</span></h2>
+      <p>Entrée, plat, dessert, choisis par la cuisine selon la saison. Servi par table entière, sans changement possible, boissons non comprises.</p>
+      <p class="note">Assiette de fromages à la place du dessert : 9&nbsp;€ ; en plus du dessert : 17&nbsp;€.</p>
+      <div class="actions">
+        <a class="btn btn--spice" href={`${base}carte/#menu`}>Voir la composition</a>
+        <a class="btn btn--chalk" href={data.reservation.url} rel="noopener">Réserver</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="maison-titre">
+    <div class="wrap maison">
+      <div class="stack maison__text">
+        <p class="label">La maison</p>
+        <h2 id="maison-titre">Deux salles, une terrasse, un couple aux fourneaux et en salle</h2>
+        <div class="prose">
+          <p>Depuis 1999, Denis et Sophie Delvigne reçoivent à Erpent. À l’avant, une salle moderne et lumineuse ; à l’arrière, la verrière, plus douce et feutrée. La terrasse ouvre dès que le temps le permet.</p>
+          <p>Le nom dit l’essentiel : la passion de Denis pour les épices, et la convivialité.</p>
+        </div>
+        <a class="more" href={`${base}maison/`}>Lire l’histoire de la maison</a>
+      </div>
+      <figure class="photo maison__a">
+        <Image src={salle} alt="La salle avant : tables nappées de blanc, verres et grand luminaire" widths={[400, 700, 1000]} sizes="(min-width: 60rem) 26vw, 50vw" format="avif" quality={60} loading="lazy" />
+        <figcaption>La salle avant</figcaption>
+      </figure>
+      <figure class="photo maison__b">
+        <Image src={verriere} alt="Une table dressée sous la verrière, tableau au mur" widths={[400, 700, 1000]} sizes="(min-width: 60rem) 26vw, 50vw" format="avif" quality={60} loading="lazy" />
+        <figcaption>La verrière</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sunk section" aria-labelledby="infos-titre">
+    <div class="wrap infos-teaser">
+      <div class="stack">
+        <p class="label">Venir</p>
+        <h2 id="infos-titre">Chaussée de Marche 561, Erpent</h2>
+        <p>Du mardi au vendredi, midi et soir ; le samedi, le soir. Fermé le dimanche et le lundi.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={data.reservation.url} rel="noopener">Réserver une table</a>
+          <a class="btn btn--ghost" href={`${base}infos/`}>Horaires et accès</a>
+        </div>
+      </div>
+      <figure class="photo infos-teaser__photo">
+        <Image src={girolles} alt="Girolles qui sautent dans une poêle en inox" widths={[400, 800, 1100]} sizes="(min-width: 60rem) 40vw, 100vw" format="avif" quality={60} loading="lazy" />
+      </figure>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { display: grid; background: var(--color-surface); }
+  .hero__media { aspect-ratio: 4 / 3; overflow: hidden; background: var(--color-slate); }
+  .hero__media img { width: 100%; height: 100%; object-fit: cover; }
+  .hero__text { padding: var(--spacing-lg) var(--gutter) var(--spacing-xl); display: grid; gap: var(--spacing-md); align-content: center; }
+  .hero__lede { font-family: var(--serif); font-size: var(--fs-body-lg); line-height: var(--leading-body-lg); font-variation-settings: 'opsz' 16; max-width: 34rem; }
+  @media (width >= 60rem) {
+    .hero { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); min-block-size: min(calc(100dvh - 4.25rem), 52rem); }
+    .hero__media { order: 2; aspect-ratio: auto; }
+    .hero__text { padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-xl) max(var(--gutter), calc((100vw - var(--spacing-page)) / 2)); }
+  }
+
+  .split { display: grid; gap: var(--spacing-lg); }
+  @media (width >= 60rem) {
+    .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--spacing-xl); align-items: start; }
+    .split__intro { position: sticky; inset-block-start: var(--spacing-lg); }
+  }
+
+  .menu-band { display: grid; }
+  .menu-band__media { aspect-ratio: 3 / 2; overflow: hidden; }
+  .menu-band__media img { width: 100%; height: 100%; object-fit: cover; }
+  .menu-band__text { padding: var(--spacing-xl) var(--gutter); max-width: 40rem; }
+  .menu-band__text > p:not(.label):not(.note) { font-family: var(--serif); font-size: var(--fs-body-lg); line-height: var(--leading-body-lg); font-variation-settings: 'opsz' 16; }
+  .menu-band h2 { font-size: var(--fs-h1); line-height: var(--leading-headline-lg); font-variation-settings: 'opsz' 60; }
+  @media (width >= 60rem) {
+    .menu-band { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; }
+    .menu-band__media { aspect-ratio: auto; block-size: 100%; min-block-size: 36rem; }
+    .menu-band__text { padding: var(--spacing-xxl) var(--spacing-xl); }
+  }
+
+  .maison { display: grid; gap: var(--spacing-md); grid-template-columns: 1fr 1fr; }
+  .maison__text { grid-column: 1 / -1; }
+  .maison .photo img { aspect-ratio: 2 / 3; }
+  @media (width >= 60rem) {
+    .maison { grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: var(--spacing-lg); align-items: end; }
+    .maison__text { grid-column: 1; align-self: center; padding-inline-end: var(--spacing-lg); }
+    .maison__b { margin-block-end: var(--spacing-xl); }
+  }
+
+  .more { display: inline-block; margin-block-start: var(--spacing-sm); }
+  .infos-teaser { display: grid; gap: var(--spacing-lg); align-items: center; }
+  .infos-teaser__photo img { aspect-ratio: 3 / 2; }
+  @media (width >= 60rem) { .infos-teaser { grid-template-columns: 1fr 1fr; gap: var(--spacing-xl); } }
+</style>

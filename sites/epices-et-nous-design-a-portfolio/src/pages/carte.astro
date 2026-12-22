@@ -1,0 +1,118 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { resto, carte, menu } from '../data';
+import girolles from '../assets/06-plat-girolles-toast.jpg';
+import ardoise from '../assets/20-plat-viande-ardoise.jpg';
+const sections = [...carte.map((c) => ({ id: c.id, titre: c.titre })), { id: 'menu', titre: `menu ${menu.prix} €` }];
+---
+<Base page="carte" titre="La carte · Épices & Nous, Erpent" description="La carte d’Épices & Nous : entrées de 20,50 à 25,50 €, plats de 33,50 à 45,75 €, desserts, et le menu 3 services à 52 €.">
+  <header class="tete wrap">
+    <p class="label">carte d’automne, relevée en novembre 2026</p>
+    <h1>la carte</h1>
+    <p class="tete__intro">Elle suit les saisons et le marché&nbsp;: les plats ci-dessous peuvent changer d’une semaine à l’autre. Des suggestions de saison s’y ajoutent selon le marché.</p>
+  </header>
+
+  <nav class="sommaire" aria-label="Sections de la carte">
+    <ul class="wrap">
+      {sections.map((s) => <li><a href={`#${s.id}`}>{s.titre}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="wrap corps">
+    <div class="corps__listes">
+      {carte.map((c) => (
+        <section class="cat" id={c.id} aria-labelledby={`t-${c.id}`}>
+          <h2 id={`t-${c.id}`}>{c.titre}</h2>
+          <ul class="plats">
+            {c.plats.map((p) => (
+              <li class="plat">
+                <h3 class="plat__nom">{p.nom}</h3>
+                <p class="plat__prix num"><span class="sr-only">Prix : </span>{p.prix}&nbsp;€</p>
+                {p.description && <p class="plat__desc">{p.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <aside class="corps__photos" aria-hidden="true">
+      <Image src={girolles} alt="" widths={[360, 600]} sizes="28vw" />
+      <Image src={ardoise} alt="" widths={[360, 600]} sizes="28vw" />
+    </aside>
+  </div>
+
+  <section class="menu" id="menu" aria-labelledby="t-menu">
+    <div class="wrap menu__in">
+      <div class="menu__tete">
+        <h2 id="t-menu">menu trois services</h2>
+        <p class="menu__prix num">{menu.prix}&nbsp;€</p>
+        <p class="menu__cond">{menu.conditions}</p>
+      </div>
+      <ol class="menu__services">
+        {menu.services.map((s) => (
+          <li>
+            <h3 class="label">{s.titre}, au choix</h3>
+            <ul>{s.choix.map((c) => <li>{c}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+      <p class="menu__fromage">{menu.fromage}</p>
+    </div>
+  </section>
+
+  <section class="wrap fin" aria-label="Réserver">
+    <p>Une question sur la carte&nbsp;? <a class="num" href={resto.telLien}>{resto.telephone}</a></p>
+    <a class="btn btn--reserver" href={resto.reservation} rel="noopener">réserver une table</a>
+  </section>
+</Base>
+
+<style>
+  .tete { padding-block: var(--s-6) var(--s-4); display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); }
+  .tete .label { grid-column: 1 / -1; }
+  .tete h1 { grid-column: 1 / span 7; font-size: var(--t-hero); letter-spacing: -0.035em; margin-top: var(--s-2); }
+  .tete__intro { grid-column: 8 / -1; align-self: end; color: var(--text-2); text-wrap: pretty; padding-bottom: 0.6rem; }
+
+  .sommaire { position: sticky; top: 4.5rem; z-index: 10; background: var(--bg); border-block: 1px solid var(--line); }
+  .sommaire ul { display: flex; gap: var(--s-4); list-style: none; margin-block: 0; overflow-x: auto; scrollbar-width: none; }
+  .sommaire a { display: inline-block; padding-block: 0.85rem; text-decoration: none; font-weight: 500; font-size: var(--t-sm); white-space: nowrap; }
+  .sommaire a:hover { text-decoration: underline; }
+
+  .corps { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); padding-block: var(--s-5) var(--s-6); }
+  .corps__listes { grid-column: 1 / span 8; }
+  .corps__photos { grid-column: 10 / -1; display: flex; flex-direction: column; gap: var(--s-4); position: sticky; top: 9rem; align-self: start; }
+  .corps__photos img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+  .cat + .cat { margin-top: var(--s-6); }
+  .cat h2 { font-size: var(--t-2xl); margin-bottom: var(--s-3); }
+  .plats { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--text); }
+  .plat { display: grid; grid-template-columns: 1fr auto; column-gap: var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--line); }
+  .plat__nom { font-size: var(--t-lg); font-weight: 500; letter-spacing: -0.005em; line-height: 1.3; text-wrap: balance; }
+  .plat__prix { font-size: var(--t-lg); text-align: right; }
+  .plat__desc { grid-column: 1; color: var(--text-2); margin-top: 0.25rem; max-width: 58ch; text-wrap: pretty; }
+
+  .menu { background: var(--surface); padding-block: var(--s-6); }
+  .menu__in { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-4); }
+  .menu__tete { grid-column: 1 / span 4; }
+  .menu__tete h2 { font-size: var(--t-xl); }
+  .menu__prix { font-size: var(--t-hero); line-height: 1; letter-spacing: -0.04em; margin-block: var(--s-2); }
+  .menu__cond { color: var(--text-2); max-width: 30ch; }
+  .menu__services { grid-column: 6 / -1; list-style: none; margin: 0; padding: 0; }
+  .menu__services > li { padding-block: var(--s-3); border-top: 1px solid var(--text); }
+  .menu__services h3 { margin-bottom: var(--s-2); }
+  .menu__services ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+  .menu__services ul li { text-wrap: pretty; }
+  .menu__fromage { grid-column: 6 / -1; font-size: var(--t-sm); color: var(--text-2); }
+
+  .fin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); padding-block: var(--s-5); }
+  .fin p { font-size: var(--t-lg); }
+
+  @media (max-width: 860px) {
+    .tete, .corps, .menu__in { grid-template-columns: 1fr; }
+    .tete h1, .tete__intro, .corps__listes, .menu__tete, .menu__services, .menu__fromage { grid-column: 1 / -1; }
+    .tete__intro { margin-top: var(--s-3); }
+    .corps__photos { display: none; }
+    .menu__services ul { grid-template-columns: 1fr; gap: var(--s-2); }
+    .menu__services ul li + li { border-top: 1px solid var(--line); padding-top: var(--s-2); }
+    .sommaire { top: 4.5rem; }
+  }
+</style>
