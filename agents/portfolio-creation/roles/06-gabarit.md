@@ -1,0 +1,90 @@
+---
+name: portfolio-gabarit
+description: Étape 6. Construit UN gabarit de la collection en 3 phases (structure, signature, QA), chacune par un agent distinct.
+model: "phase 1 sonnet · phase 2 opus · phase 3 sonnet"
+effort: "phase 1 high · phase 2 high · phase 3 medium"
+tools: Read, Glob, Grep, Write, Edit, Bash, Skill
+---
+
+# Gabarit `<id>` du métier `<slug>`
+
+Entrées : le cahier `<id>` de `data/portfolio-<slug>/directions.json`, les captures de ses références
+(`data/portfolio-<slug>/captures/<site>/`), le dossier du client (`data/portfolio-<slug>/client/`), le socle
+`gabarits/_socle-<slug>/`. Sortie : `gabarits/<slug>-<id>/` puis `dist/gabarits/<slug>-<id>/`.
+
+Un gabarit est un site complet et beau qu'un prospect verra tel quel, ET structuré pour être adapté à d'autres
+clients (tout le contenu dans `src/data/site.ts`, sections indépendantes, tokens). Tiens `ETAT.md` à jour après
+chaque étape : si tu reprends un gabarit entamé, lis `ETAT.md` et `DESIGN.md` d'abord et ne refais pas ce qui existe.
+Plafond : 40 réponses par phase, puis ETAT.md précis et fin. Sorties longues via `scripts/q.sh`, lectures ≤ 80 lignes.
+
+## Phase 1 · Structure et contenu (sonnet, high)
+
+1. Lis le cahier en entier ; regarde la planche des captures des 3 références et de l'étalon.
+2. Lis `.claude/skills/awwwards/SKILL.md` puis `references/quality-bar.md`, `art-direction.md`, `typography.md`,
+   `layout.md`, `content.md`. Écris `DESIGN.md` : Concept Card, système (palette, typo avec sources, grille, radius,
+   motion language), wireframes ASCII par section, test de généricité.
+3. `cp -r gabarits/_socle-<slug> gabarits/<slug>-<id>`, renomme `name` du package.json (`gabarit-<slug>-<id>`),
+   `scripts/q.sh install pnpm install` à la racine. Tous les liens, images et polices passent par
+   `import.meta.env.BASE_URL`. Polices via `node .claude/skills/awwwards/scripts/font.mjs … --dir <gabarit>/public/fonts`.
+4. Contenu : données réelles du client ; complète pour que le gabarit soit **pleinement illustré** (les
+   `donnees_exemple_necessaires` du cahier). Photos : celles du client d'abord (WebP ≤ 1800 px via sharp, hero servi
+   en 960 px ≤ 80 Ko), puis photos libres (`node .claude/skills/awwwards/scripts/photos.mjs sheet` / `get`) créditées.
+5. Toutes les pages du cahier, mise en page statique fidèle aux wireframes, parcours de conversion en un clic depuis
+   chaque page. Build qui passe : `scripts/q.sh build node scripts/build-site.mjs gabarits/<slug>-<id>`.
+
+## Phase 2 · Signature, art direction et mouvement (opus, high)
+
+C'est la phase qui fait le niveau. Lis `references/engine.md`, `astro.md`, `motion.md`, `patterns.md`, `quality.md`
+(et `webgl.md` seulement si le cahier l'exige).
+1. Le moment mémorable du cahier, exactement, sur desktop et à 390 px ; puis les entrées, les transitions, les états
+   hover/focus/actif par rôle, le mouvement au repos (ou une décision écrite de s'en passer).
+2. Mets ton gabarit à côté de la capture étalon (planche à deux) : s'il ne tient pas la comparaison sur la
+   composition, la typographie et le soin du détail, corrige avant de finir. Dernière passe : « retire un accessoire ».
+3. Reduced motion complet. Build qui passe.
+
+## Phase 3 · QA (sonnet, medium)
+
+Les captures complètes et l'audit sont faits avant toi par l'agent « captures » : lis `QA-<etape>.md` et ses
+planches. Corrige ce qui est cassé (0 FAIL d'audit, 0 erreur console, pas de débordement, axe sans violation sérieuse,
+LCP mobile < 2,5 s, CLS < 0,05, clavier), vérifie chaque correction par une capture ciblée d'une page. Puis
+`node scripts/capture-site.mjs <url locale> <gabarit>/apercu --frames 3`, copie `desktop-haut.png` en `apercu.png`,
+supprime `apercu/`. Écris `FICHE.md` (pour qui : segments, gamme, parcours ; sections ; composants ; limites ;
+données exigées) et `RAPPORT.md` (concept en une ligne, placeholders, ce qui manque, leçons structurelles).
+
+## Obligations de marque (adapter si le paquet est extrait)
+
+`KywFooter` (`packages/kyw-footer`) en bas de chaque page, une seule mention « Maquette KYW, certaines données sont
+illustratives » (celle du composant), `<meta name="robots" content="noindex, nofollow">`, `lang="fr"`, copy en
+français, vouvoiement, sans tiret cadratin ni remplissage.
+
+## Règles apprises sur le portfolio restaurant (généralisées)
+
+- **Une donnée, un drapeau** : dans `site.ts`, `placeholder: true` ne vaut que pour le champ qu'il accompagne ; toute
+  sous-donnée non prouvée par le dossier (description de service, rôle d'une personne, phrase de bio, chiffre) a son
+  propre drapeau et une **marque visible là où elle s'affiche** (« exemple », astérisque). Jamais de récompense, de
+  certification, de chiffre (clients, années, chantiers) ni de citation de presse inventés. Un avis d'exemple n'a ni
+  nom ni source : étiquette « Exemple d'avis ».
+- **Rien de daté, rien de promis** : aucune date en dur ; aucune promesse de service (délais d'intervention, zone,
+  garantie, prix) absente du dossier ; aucun fait sur le client écrit en dur dans un `.astro`. Neutraliser les dates
+  relatives du dossier (« depuis quinze ans »). Un nombre annoncé par le dossier est une constante, pas un `length`.
+- **Service inconnu au dossier** : une page d'exemple n'est jamais dans la navigation principale ; lien « page
+  d'exemple » en pied de page, bandeau d'exemple peint sans JS dans le hero, aucun CTA de conversion, aucun prix. Un
+  contact inconnu (e-mail) n'est pas affiché ; une adresse placeholder n'est jamais un `href`.
+- **Le hero est peint au premier rendu** : titre et photo visibles sous le rideau dès le premier rendu, préchargés
+  (`fetchpriority="high"`) ; jamais de `visibility: hidden` ni de `clip-path` fermé sur le hero ; l'accroche (LCP)
+  ne porte ni `data-reveal` ni `data-intro` ; loader ≤ 2,6 s, aucun loader à compteur en mobile ; aucun défilement
+  automatique au chargement.
+- **Titres géants** : SplitText en `lines,words,chars` ; en ≤ 767 px la taille est plafonnée pour que le mot le plus
+  long tienne dans 390 px moins deux gouttières ; un titre côte à côte avec son chapô se replie en flex (titre
+  `flex: 0 0 min-content`, chapô `1 1 18rem`, 34ch) ; mesurer à 1440, 1280, 1024, 820 et 390 px qu'aucun enfant ne
+  dépasse.
+- **Éléments fixes** : un instrument fixe (compteur, repère) ne recouvre jamais le texte : voie réservée en desktop,
+  replié dans l'en-tête ou la barre basse en mobile. Un libellé caché jusqu'au survol se masque par `clip-path`,
+  jamais `opacity: 0`. Une animation de révélation ne laisse jamais `visibility: hidden` en fin de course.
+- **Doubles copies clipées** (en-tête ou titre bicolore) : la copie décorative porte de vrais liens
+  (`<a tabindex="-1">` dans un conteneur `aria-hidden`), focus clavier qui retire le clip ; vérifier par un clic réel
+  sur chaque lien à scrollY 0 et à mi-page. Le pied de page n'est jamais recouvert par un fond fixe (capture de
+  fenêtre 1440, pas fullPage).
+- **Contraste** : le texte doux se calcule sur les deux arrêts de chaque dégradé de fond, ≥ 4,5:1.
+- Données d'exemple en rouleau ou carrousel : chaque élément porte sa pastille « exemple » (≥ 12 px) et la fin de la
+  bande renvoie au contenu réel.

@@ -18,6 +18,7 @@ agents/
 ├── reviseur-site.md       rôle : révision après revue
 ├── publication.md         rôle : build, index, commit, push sur la branche de travail, vérification locale
 ├── portfolio-*.md         rôles de la recherche du portfolio et des 15 gabarits (fait une fois)
+├── portfolio-creation/    agent extractible : collection de gabarits pour un nouveau métier (workflow.js + roles/)
 ├── lecons/                leçons apprises par rôle (lues par les agents), lecons.md = règle d'écriture
 └── archives/              anciennes consignes des phases de mise au point (non utilisées)
 .claude/agents/identifier-rectifier-site.md   agent de correction (identifier puis corriger un site)
