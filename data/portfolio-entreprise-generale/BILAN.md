@@ -61,4 +61,12 @@ Entreprise Depasse (Eric Depasse), Malonne (Namur), BE 0886342250, https://www.e
 
 ## Publication
 
-@PUB@
+**Non publiée** (`publie: false`). Le 22/12/2026, le classifieur du mode auto a refusé `scripts/publier.sh "Collection
+entreprise-generale"` (motif « Destructive or Unwanted Actions »). Aucun contournement tenté ; l'autorisation de Benito
+est nécessaire. La vérification en ligne n'a donc pas été faite.
+
+État prêt à publier : `origin/publication` (39 commits des sites R&D design absents de la branche de travail) a été
+fusionnée dans la branche de travail sans conflit ; le diff `dist/` avec elle ne contient que
+`dist/gabarits/entreprise-generale-*/`, `dist/portfolio/` et `dist/index.html`. Le script, une fois la publication faite,
+supprime aussi les anciens déploiements Vercel. `dist/portfolio/cdm.json` porte déjà `statut: publie` et
+`publie_le: 2026-12-22` : valables seulement après la publication (date à corriger si elle a lieu un autre jour).
