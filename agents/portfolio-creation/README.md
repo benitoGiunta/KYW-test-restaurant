@@ -22,7 +22,8 @@ et des directions qui peuvent être taillées pour certains profils du métier.
 | --- | --- | --- |
 | `metier` | obligatoire | libellé du corps de métier (« plombier-chauffagiste », « cabinet d'architecture »…) |
 | `slug` | obligatoire | slug court du métier, sert aux chemins (`plombier`) |
-| `client` | obligatoire | `{ nom, site?, ville, dossier? }` : client de référence ; si `dossier` (chemin) manque, l'étape 1 le constitue |
+| `client` | ou `prospects` | `{ nom, site?, ville, dossier? }` : client de référence imposé ; si `dossier` (chemin) manque, l'étape 1 le constitue |
+| `prospects` | — | `{ depot: "/home/user/kyn-project-prospecting", ids: [4, 5] }` : propositions de lot de l'artefact `propositions-lot` parmi lesquelles l'étape 1a choisit le client le plus adéquat (`roles/01a-choix-client.md`) |
 | `nb_directions` | 15 | nombre de gabarits de la collection |
 | `quota_independants` | 0.2 | part maximale de l'angle D dans la collecte |
 | `cible_collecte` | 140 | sites bruts visés (≈ 110 à 120 après dédoublonnage) |
@@ -61,6 +62,7 @@ les décisions de direction et le travail visuel qui fait la qualité ; effort �
 | # | Rôle (prompt) | Modèle | Effort | Instances | Pourquoi ce choix |
 | --- | --- | --- | --- | --- | --- |
 | 0 | Cadrage métier (`roles/00-cadrage.md`) | opus | high | 1 | Comprendre un métier et ses sous-segments conditionne toute la suite |
+| 1a | Choix du client parmi les prospects (`roles/01a-choix-client.md`) | haiku low (présélection, captures) puis opus high (choix) | — | 1 + 1 | Le choix conditionne les 15 gabarits : jugement sur captures, grille pondérée |
 | 1 | Client de référence (`roles/01-client-reference.md`) | sonnet | medium | 1 | Recherche factuelle cadrée |
 | 2 | Collecte (`roles/02-collecte.md`) | sonnet | medium | 4 ║ (A, B, C, D) | Recherche web large ; 4 au plus car le quota de recherche est partagé par la session |
 | 2b | Fusion et lots | haiku | low | 1 | Dédoublonnage et découpage mécaniques |

@@ -17,13 +17,13 @@ export const meta = {
 
 // ---------- Paramètres ----------
 const A = args || {}
-if (!A.metier || !A.slug || !A.client) throw new Error('args.metier, args.slug et args.client sont obligatoires')
+if (!A.metier || !A.slug || !(A.client || A.prospects)) throw new Error('args.metier, args.slug et args.client (ou args.prospects) sont obligatoires')
 const ROOT = A.racine || '/home/user/KYW-test-restaurant'
 const PKG = `${ROOT}/agents/portfolio-creation`
 const S = A.slug
 const DATA = `data/portfolio-${S}`
 const P = {
-  metier: A.metier, slug: S, client: A.client,
+  metier: A.metier, slug: S, client: A.client || null, prospects: A.prospects || null,
   nb_directions: A.nb_directions || 15,
   quota_independants: A.quota_independants ?? 0.2,
   cible_collecte: A.cible_collecte || 140,
@@ -85,7 +85,17 @@ const bilan = { slug: S }
 if (faire('cadrage')) {
   phase('Cadrage')
   bilan.cadrage = await agent(socle('00-cadrage'), { label: 'cadrage', phase: 'Cadrage', schema: SCH_CADRAGE, model: 'opus', effort: 'high' })
-  bilan.client = await agent(socle('01-client-reference'), { label: 'client-reference', phase: 'Cadrage', schema: SCH_SIMPLE, model: 'sonnet', effort: 'medium' })
+  if (!P.client && P.prospects) {
+    await agent(socle('01a-choix-client', `Fais UNIQUEMENT la partie A (présélection et captures) de ton rôle. Prospects : ${JSON.stringify(P.prospects)}. Au plus 30 réponses.`),
+      { label: 'choix-client:captures', phase: 'Cadrage', model: 'haiku', effort: 'low' })
+    const choix = await agent(socle('01a-choix-client', `Fais UNIQUEMENT la partie B (choix) de ton rôle ; la partie A est faite (${DATA}/client/CANDIDATS.md).`),
+      { label: 'choix-client', phase: 'Cadrage', schema: OBJ({ bce: { type: 'string' }, nom: { type: 'string' }, site: { type: 'string' }, ville: { type: 'string' }, remplacants: { type: 'array', items: { type: 'object' } } }), model: 'opus', effort: 'high' })
+    P.client = choix ? { nom: choix.nom, site: choix.site, ville: choix.ville, bce: choix.bce } : null
+    bilan.choix_client = choix
+    log(`Client de référence choisi : ${choix?.nom} (${choix?.site})`)
+    if (!P.client) throw new Error('choix du client de référence impossible : voir client/CANDIDATS.md')
+  }
+  bilan.client = await agent(socle('01-client-reference', `Client de référence : ${JSON.stringify(P.client)}.`), { label: 'client-reference', phase: 'Cadrage', schema: SCH_SIMPLE, model: 'sonnet', effort: 'medium' })
   log(`Cadrage : ${bilan.cadrage?.segments?.length ?? '?'} segments ; parcours essentiels ${bilan.cadrage?.parcours_essentiels?.join(', ')}`)
 }
 
