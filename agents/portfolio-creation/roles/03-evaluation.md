@@ -18,6 +18,11 @@ Tu ne te fies pas aux descriptions de la collecte : tu regardes. Lecture par pla
 résolution seulement pour un détail douteux. `grep` dans `page.html` pour les mécaniques (gsap, ScrollTrigger, lenis,
 three, canvas, video, sticky, clip-path, mix-blend-mode, @font-face, outils de réservation ou de devis).
 
+Contrôle d'abord la couverture : chaque site du lot a son dossier de captures et sa ligne dans le résumé ; une capture
+voilée (cookies, préchargeur), vide ou en erreur (429, 403) se refait une fois (`scripts/q.sh` + `capture-site.mjs` avec
+`--clic` / `--supprimer`) ; à défaut, note sur `mobile-pleine-page.png` ou `desktop-pleine-page.png` et dis-le dans
+`preuves`. Ne note jamais un site sur une capture masquée.
+
 ## Notes (sur 10, une phrase de preuve chacune, citant la capture)
 
 design 25 % · originalité 20 % (point de vue impossible à transposer tel quel à un concurrent) · mouvement et
