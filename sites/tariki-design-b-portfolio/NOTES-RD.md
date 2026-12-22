@@ -1,0 +1,16 @@
+# Tariki, site B : notes R&D (approche : skills d'Emil Kowalski)
+
+**Skills utilisées.** Avec l'outil Skill : `emil-design-eng` (conception : courbes, durées, retour de pression, clip-path, réduction du mouvement), `choreograph` (+ `RECIPES.md` lu : délais en variable CSS, `both`, séquence de tracé), `animate` (+ `RECIPES.md` : indicateur d'onglets par copie découpée, révélation au défilement), `fix-layout-shift` (harnais Playwright écrit selon la skill : Slow 4G, cache coupé, CPU ×4 en mobile, 390 et 1440, observateur `layout-shift` installé avant tout script, vidéos, puis comparaison avant/après avec ffmpeg ; sorties dans le scratchpad, hors du dépôt). `review-animations` : **non exécutée**, l'outil Skill la refuse (`disable-model-invocation`, réservée à l'utilisateur) et indique de ne pas reproduire son déroulé par d'autres moyens.
+
+**Direction.** Un carnet de route levantin : papier crème, encre et ocre du logo, une serif à empattements (Young Serif) qui répond au « TARIKI » du logo, le feu en seul visuel, et un mouvement rare et précis.
+
+**3 apports concrets de la skill.**
+1. Un seul système de mouvement déclaré une fois (`--ease-out`, `--ease-in-out` d'Emil, 160 ms pour la pression, 200/150 ms ouverture/fermeture du menu, entrée plus lente que la sortie) ; `scale(0.97)` au `:active` de tout ce qui se presse ; survols derrière `(hover: hover) and (pointer: fine)` ; rien ne s'anime quand l'action vient du clavier (menu et onglets instantanés au clavier).
+2. Chorégraphie : une entrée par conteneur, titre en tête puis texte à +120 ms et boutons à +200 ms (écarts qui raccourcissent), pastille d'état en fondu seul ; image du hero révélée par clip-path de bas en haut (la flamme monte) ; la route Syrie → Belgique se trace et chaque escale apparaît quand la ligne l'atteint (délais calés sur le tracé). Onglets soir/midi de la carte : copie active découpée par clip-path (texte et fond changent ensemble). Bouton « Copier » du téléphone : fondu flouté de 2 px, deux libellés dans la même cellule (largeur fixe).
+3. Chasse aux décalages : CLS mobile de l'accueil ramené de 0,015 à 0,001 (et 0,17 évité en cours de route) en corrigeant la cause : polices de repli calibrées par mesure (`size-adjust` / `ascent` / `descent-override` contre Times/Arial), titre mobile en trois lignes insécables, boutons empilés en mobile, texte serveur de la pastille d'ouverture sur une ligne, colonne de grille `minmax(0, 1fr)`. Pages : toutes ≤ 0,0022 aux deux largeurs.
+
+**Pages.** Accueil, La carte (soir/midi, prix réels de /la-carte « à confirmer »), Notre chemin (texte du site actuel), Infos pratiques (horaires avec « aujourd'hui » et statut d'ouverture calculés à l'heure de Bruxelles).
+
+**Alertes.** `review-animations` non passée (voir plus haut). Statut « ouvert/fermé » calculé côté client (ne tient pas compte des congés). « Le début du voyage » (18 €/pers.) affiché avec « à confirmer » (prix présent seulement sur la version d'accueil de la carte). Image d'arcades légendée « illustration, ce n'est pas le restaurant ». Polices via le CDN Google Fonts (fonts.googleapis.com). Le titre desktop casse en 4 lignes (« De notre / route… »), choix assumé pour garder le corps.
+
+**Durée.** ≈ 70 minutes (hors pause de limite d'usage).

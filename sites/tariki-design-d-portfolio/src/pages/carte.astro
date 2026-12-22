@@ -1,0 +1,139 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { R, euro, slug, reservationUrl, telHref, tel } from '../data/site';
+
+const soir = R.carte.filter((c) => !c.categorie.startsWith('Midi'));
+const sandwichs = R.carte.find((c) => c.categorie.startsWith('Midi'))!;
+const formule = R.menus.find((m) => m.nom === 'Formule midi')!;
+const voyage = R.menus.find((m) => m.nom.startsWith('Le début du voyage'))!;
+const intro: Record<string, string> = {
+  'À grignoter': "Pour attendre la suite.",
+  'À partager': 'Les mezzés, au centre de la table.',
+  'Au feu de bois': 'Charbon et flamme ouverte.',
+  'Accompagnements': 'À côté des grillades.',
+  'Desserts': 'Pour finir.',
+};
+---
+<Base
+  title="La carte · Tariki, Namur"
+  description="La carte de Tariki : à grignoter, mezzés à partager, grillades au feu de bois, desserts, et le midi, sandwichs à 9 € et formule à 17 €."
+  current="carte"
+>
+  <header class="wrap page-head">
+    <p class="label muted">La carte</p>
+    <h1 class="display page-head__title">Volontairement courte.</h1>
+    <p class="lead page-head__lead">Des mezzés à partager, puis des grillades au charbon et à flamme ouverte. Le midi, des sandwichs au feu de bois.</p>
+    <p class="tbc">Prix de la carte publiée en ligne, à confirmer sur place.</p>
+  </header>
+
+  <nav class="carte-nav" aria-label="Sections de la carte">
+    <ul class="wrap carte-nav__list">
+      {soir.map((c) => <li><a href={'#' + slug(c.categorie)}>{c.categorie}</a></li>)}
+      <li><a href="#le-midi">Le midi</a></li>
+    </ul>
+  </nav>
+
+  <div class="wrap carte">
+    <p class="carte__service label">Le soir · lundi au samedi, 18:00–21:00</p>
+
+    {soir.map((c) => (
+      <section class="cat grid-12" id={slug(c.categorie)} aria-labelledby={slug(c.categorie) + '-t'}>
+        <div class="cat__head">
+          <h2 id={slug(c.categorie) + '-t'} class="h2">{c.categorie}</h2>
+          <p class="small muted">{intro[c.categorie]}</p>
+        </div>
+        <ul class="menu-list cat__list">
+          {c.plats.map((p) => (
+            <li class="menu-row">
+              <h3>{p.nom}</h3>
+              <p class="desc">{p.description}</p>
+              <span class="price">{euro(p.prix)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <section class="cat grid-12" aria-labelledby="voyage-t">
+      <div class="cat__head">
+        <h2 id="voyage-t" class="h2">Le début du voyage</h2>
+        <p class="small muted">Le soir, dès 2 personnes.</p>
+      </div>
+      <div class="voyage">
+        <p class="voyage__txt">Une sélection de mezzés à partager avant les grillades : houmous, rakakat, halloumi, falafel.</p>
+        <p class="voyage__prix"><span class="price">{euro(voyage.prix)}</span> <span class="small muted">par personne</span></p>
+        <p class="tbc">Formule présente sur une seule version de la carte : à confirmer.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="midi on-deep" id="le-midi" aria-labelledby="midi-t">
+    <div class="wrap">
+      <p class="carte__service label">Le midi · mercredi au samedi, 11:30–14:00</p>
+      <div class="cat grid-12">
+        <div class="cat__head">
+          <h2 id="midi-t" class="h2">Sandwichs au feu de bois</h2>
+          <p class="small muted">Avec pickles de légumes.</p>
+        </div>
+        <ul class="menu-list cat__list">
+          {sandwichs.plats.map((p) => (
+            <li class="menu-row">
+              <h3>{p.nom}</h3>
+              <p class="desc">{p.description}</p>
+              <span class="price">{euro(p.prix)}</span>
+            </li>
+          ))}
+          <li class="menu-row menu-row--formule">
+            <h3>Formule midi</h3>
+            <p class="desc">{formule.description}.</p>
+            <span class="price">{euro(formule.prix)}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap allergenes" aria-labelledby="allerg-t">
+    <h2 id="allerg-t" class="h3">Allergènes</h2>
+    <p>Certains plats contiennent des fruits à coque, des produits laitiers ou du sésame. Signalez toute allergie ou restriction alimentaire à l'équipe au moment de commander.</p>
+    <p class="allergenes__cta">
+      <a class="btn btn--ink" href={reservationUrl} rel="noopener">Réserver une table</a>
+      <a class="btn btn--line" href={telHref}><Icon name="phone" />{tel}</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .page-head { padding-block: clamp(3rem, 7vw, 6.5rem) clamp(2rem, 4vw, 3.5rem); }
+  .page-head .label { margin-bottom: var(--spacing-md); }
+  .page-head__title { margin-bottom: var(--spacing-lg); font-size: min(var(--fs-display), 9vw); }
+  .page-head__lead { margin-bottom: var(--spacing-sm); }
+
+  .carte-nav { position: sticky; top: 0; z-index: 10; background: var(--page); border-block: 1px solid var(--ink); }
+  .carte-nav__list { display: flex; gap: clamp(1rem, 2.5vw, 2.25rem); overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  .carte-nav a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; font-size: 0.9375rem; text-decoration: none; border-bottom: 2px solid transparent; transition: border-color var(--dur-state) ease; }
+  .carte-nav a:hover { border-color: currentColor; }
+
+  .carte { padding-block: var(--spacing-xl) var(--spacing-lg); }
+  .carte__service { color: var(--live); margin: 0 0 var(--spacing-lg); }
+  .cat { padding-block: var(--spacing-lg) var(--spacing-xl); row-gap: var(--spacing-md); scroll-margin-top: 4rem; }
+  .cat__head { grid-column: 1 / span 4; align-self: start; position: sticky; top: 4.5rem; }
+  .cat__head h2 { margin-bottom: var(--spacing-sm); }
+  .cat__list { grid-column: 6 / span 7; }
+  .menu-row h3 { font-family: var(--serif); font-size: var(--fs-h3); font-weight: 700; line-height: 1.2; grid-column: 1; }
+  .menu-row--formule { border-top: 2px solid var(--ink); }
+  @media (max-width: 900px) { .cat__head { position: static; } }
+
+  .voyage { grid-column: 6 / span 7; border-top: 1px solid var(--color-rule); padding-top: var(--spacing-md); }
+  .voyage__txt { font-size: var(--fs-lead); max-width: 27.5em; }
+  .voyage__prix { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: var(--spacing-sm); }
+
+  .midi { padding-block: var(--spacing-xl) var(--spacing-lg); }
+  .midi .cat__list .menu-row { border-color: var(--color-rule); }
+
+  .allergenes { padding-block: var(--spacing-xl) var(--section); }
+  .allergenes > * { max-width: 46rem; }
+  .allergenes h2 { margin-bottom: var(--spacing-sm); }
+  .allergenes__cta { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); margin-top: var(--spacing-lg); }
+</style>

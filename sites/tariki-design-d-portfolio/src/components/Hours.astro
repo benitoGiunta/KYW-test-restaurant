@@ -1,0 +1,61 @@
+---
+// Tableau des horaires (MWG responsive-table : <table> sémantique, région défilable nommée, en-têtes de ligne).
+import { jours } from '../data/site';
+interface Props { id?: string; compact?: boolean }
+const { id = 'horaires', compact = false } = Astro.props;
+const capId = `${id}-cap`;
+---
+<div class:list={['hours', { 'hours--compact': compact }]} role="region" aria-labelledby={capId} tabindex="0">
+  <table>
+    <caption id={capId} class={compact ? 'sr-only' : 'label'}>Heures d'ouverture</caption>
+    <thead class="sr-only">
+      <tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr>
+    </thead>
+    <tbody>
+      {jours.map((j) => (
+        <tr data-iso={j.iso}>
+          <th scope="row">
+            <span class="hours__day"><span class="hours__long">{j.nom}</span><abbr class="hours__short" title={j.nom}>{j.court}</abbr></span>
+            <span class="hours__tag" data-today-tag></span>
+          </th>
+          {j.fermé ? (
+            <td colspan="2" class="hours__closed">Fermé</td>
+          ) : (
+            <>
+              <td>{j.midi ?? <span class="hours__none">—<span class="sr-only">pas de service le midi</span></span>}</td>
+              <td>{j.soir}</td>
+            </>
+          )}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .hours { overflow-x: auto; max-inline-size: 100%; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; margin-bottom: var(--spacing-md); color: var(--ink-soft); }
+  tr { border-bottom: 1px solid var(--color-rule); }
+  tbody tr:first-child { border-top: 1px solid var(--color-rule); }
+  th, td { padding: 0.7rem 0.5rem; text-align: left; font-weight: 400; white-space: nowrap; }
+  th { padding-left: 0.6rem; }
+  td:last-child { text-align: right; padding-right: 0.6rem; }
+  th { font-weight: 600; }
+  .hours__day { display: inline-block; min-width: 5.5ch; }
+  .hours__tag { display: inline-block; min-width: 9ch; margin-left: 0.5rem; font-size: var(--text-label-caps); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--live); }
+  .hours__closed { text-align: right; padding-right: 0.6rem; color: var(--ink-soft); }
+  .hours__none { color: var(--ink-soft); }
+  tr.is-today { background: var(--color-surface-deep); }
+  tr.is-today th, tr.is-today td { color: var(--live); }
+  .hours--compact th, .hours--compact td { padding-block: 0.5rem; font-size: var(--text-body-sm); }
+  .hours__short { display: none; text-decoration: none; }
+  @media (max-width: 480px) {
+    .hours__long { display: none; }
+    .hours__short { display: inline; }
+    .hours__day { min-width: 3.5ch; }
+    th, td { padding-inline: 0.35rem; font-size: var(--text-body-sm); }
+    .hours__tag { min-width: 0; margin-left: 0.35rem; font-size: 0.6875rem; letter-spacing: 0.04em; }
+  }
+  @media (forced-colors: active) { tr.is-today { outline: 2px solid Highlight; } }
+</style>

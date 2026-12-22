@@ -1,0 +1,80 @@
+---
+// La route : signature du site. Les étapes du récit (Syrie → Belgique), puis Namur, puis « votre table » = réserver.
+// La ligne se trace au défilement (scroll-driven, MWG) ; sans support ou en mouvement réduit, elle est simplement pleine.
+import { route, reservationUrl } from '../data/site';
+import Icon from './Icon.astro';
+interface Props { tone?: 'paper' | 'coal' }
+const { tone = 'paper' } = Astro.props;
+---
+<div class:list={['route', `route--${tone}`]}>
+  <span class="route__track" aria-hidden="true"><span class="route__line"></span></span>
+  <ol class="route__stops">
+    {route.map((s, i) => (
+      <li class="route__stop">
+        <span class="route__dot" aria-hidden="true"></span>
+        <span class="route__n label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <span class="route__fr">{s.fr}</span>
+        <span class="route__ar ar" lang="ar" dir="rtl">{s.ar}</span>
+        <span class="route__note small">{s.note}</span>
+      </li>
+    ))}
+    <li class="route__stop route__stop--end">
+      <span class="route__dot" aria-hidden="true"></span>
+      <span class="route__n label" aria-hidden="true">06</span>
+      <span class="route__fr">Namur</span>
+      <span class="route__ar ar" lang="ar" dir="rtl">نامور</span>
+      <a class="route__note route__table small" href={reservationUrl} rel="noopener">Jusqu'à votre table <Icon name="arrow" /></a>
+    </li>
+  </ol>
+</div>
+
+<style>
+  .route { position: relative; --dot: 13px; --track-y: calc(var(--dot) / 2); }
+  .route__track { position: absolute; left: 0; right: 0; top: var(--track-y); height: 2px; translate: 0 -50%; background: var(--color-rule); }
+  .route__line { position: absolute; inset: 0; background: var(--ink); transform-origin: left center; }
+  .route--coal .route__track { background: rgb(212 169 106 / 0.3); }
+  .route--coal .route__line { background: var(--color-flame); }
+
+  .route__stops { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--spacing-md); }
+  .route__stop { display: grid; gap: 0.35rem; align-content: start; }
+  .route__dot { width: var(--dot); height: var(--dot); border-radius: var(--radius-full); background: var(--page); border: 2px solid var(--ink); margin-bottom: var(--spacing-md); }
+  .route--coal .route__dot { background: var(--color-coal); border-color: var(--color-flame); }
+  .route__stop--end .route__dot { background: var(--live); border-color: var(--live); box-shadow: 0 0 0 5px rgb(168 53 15 / 0.16); }
+  .route--coal .route__stop--end .route__dot { background: var(--live-on-coal); border-color: var(--live-on-coal); }
+  .route__n { color: var(--ink-soft); }
+  .route--coal .route__n { color: var(--color-on-coal-muted); }
+  .route__fr { font-family: var(--serif); font-size: var(--fs-h2); font-weight: 800; line-height: 1; letter-spacing: -0.01em; }
+  .route__ar { font-size: 1.375rem; line-height: 1.5; color: var(--ink-soft); justify-self: start; }
+  .route--coal .route__ar { color: var(--color-flame); }
+  .route__note { color: var(--ink-soft); }
+  .route--coal .route__note { color: var(--color-on-coal-muted); }
+  .route__table { display: inline-flex; align-items: center; gap: 0.4em; min-height: 44px; color: var(--live) !important; font-weight: 700; text-decoration: underline; }
+  .route--coal .route__table { color: var(--live-on-coal) !important; }
+  .route__table :global(svg) { width: 1em; height: 1em; transition: transform var(--dur-state) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .route__table:hover :global(svg) { transform: translateX(3px); } }
+
+  /* Mobile : la route devient verticale. */
+  @media (max-width: 760px) {
+    .route { --track-x: calc(var(--dot) / 2); }
+    .route__track { left: var(--track-x); right: auto; top: 0.4rem; bottom: 2.6rem; width: 2px; height: auto; translate: -50% 0; }
+    .route__line { transform-origin: center top; }
+    .route__stops { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-lg); }
+    .route__stop { grid-template-columns: var(--dot) auto 1fr; column-gap: var(--spacing-md); align-items: baseline; }
+    .route__dot { grid-row: 1; margin: 0; align-self: center; }
+    .route__n { display: none; }
+    .route__fr { grid-column: 2; }
+    .route__ar { grid-column: 3; justify-self: end; }
+    .route__note { grid-column: 2 / -1; }
+  }
+
+  /* Tracé au défilement : uniquement si supporté et si le mouvement est accepté (MWG scroll-entry-exit / progress). */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .route { view-timeline: --route block; }
+      .route__line { animation: route-draw linear both; animation-timeline: --route; animation-range: entry 60% cover 55%; }
+      @media (max-width: 760px) { .route__line { animation-name: route-draw-v; animation-range: entry 20% cover 60%; } }
+    }
+  }
+  @keyframes route-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes route-draw-v { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+</style>

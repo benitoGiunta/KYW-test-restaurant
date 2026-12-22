@@ -1,0 +1,271 @@
+/* Tariki — site B (R&D design). Approche : skills d'Emil Kowalski.
+   Un seul système de mouvement, déclaré ici une fois (choreograph : « set the family once »). */
+
+@font-face {
+  font-family: 'Young Serif Fallback';
+  /* Calibré (fix-layout-shift) : largeur et métriques de Young Serif mesurées contre Times New Roman / Liberation Serif. */
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif');
+  size-adjust: 123.7%;
+  ascent-override: 84.9%;
+  descent-override: 29.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Sans Fallback';
+  /* Calibré contre Arial / Liberation Sans. */
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 101.6%;
+  ascent-override: 95.5%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* Couleurs : papier crème, encre, ocre du logo (215 170 102), braise. */
+  --paper: #f3ece0;
+  --paper-2: #ebe1d1;
+  --ink: #1c1712;
+  --ink-2: #4a3f33;
+  --ink-3: #6b5d4c;
+  --line: #d6c8b2;
+  --ocre: #d7aa66;
+  --ocre-ink: #8a5a1c;
+  --ember: #b5441c;
+  --char: #15110d;
+  --char-2: #221b15;
+  --on-char: #f3ece0;
+  --on-char-2: #bfb2a0;
+
+  --font-display: 'Young Serif', 'Young Serif Fallback', serif;
+  --font-body: 'Instrument Sans', 'Instrument Sans Fallback', sans-serif;
+  --font-arabic: 'Noto Naskh Arabic', 'Geeza Pro', 'Traditional Arabic', serif;
+
+  /* Courbes : valeurs d'emil-design-eng, jamais inventées. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --dur-press: 160ms;
+  --dur-pop: 200ms;
+  --dur-pop-exit: 150ms;
+  --dur-tab: 250ms;
+  --dur-hero: 600ms;
+
+  --gutter: clamp(16px, 4vw, 48px);
+  --max: 1240px;
+  --radius: 14px;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 96px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+p { margin: 0 0 1em; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.05; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+:lang(ar), .ar { font-family: var(--font-arabic); }
+/* Arabe dans une ligne de texte : hauteur de ligne fixe, le changement de police ne bouge pas la ligne. */
+p .ar, figcaption .ar { line-height: 1; }
+
+.wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; border-radius: 4px; }
+.on-char :focus-visible, .on-char:focus-visible { outline-color: var(--ocre); }
+
+.skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--ink); color: var(--paper); padding: 10px 14px; border-radius: 8px; text-decoration: none; }
+.skip:focus { top: 12px; }
+
+/* ---------- Typographie ---------- */
+.eyebrow {
+  font-size: 0.8125rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;
+  color: var(--ocre-ink); margin: 0 0 18px; display: flex; align-items: center; gap: 10px;
+}
+.eyebrow::before { content: ''; width: 22px; height: 1px; background: currentColor; }
+.on-char .eyebrow { color: var(--ocre); }
+.h-xl { font-size: clamp(2.75rem, 7.2vw, 6.25rem); }
+.h-l { font-size: clamp(2.125rem, 4.6vw, 3.75rem); }
+.h-m { font-size: clamp(1.625rem, 2.6vw, 2.25rem); }
+.lede { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); color: var(--ink-2); max-width: 36em; line-height: 1.55; }
+.muted { color: var(--ink-3); }
+.small { font-size: 0.875rem; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+
+/* ---------- Boutons : retour de pression (emil-design-eng) ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px; border-radius: 999px;
+  font: 600 0.9875rem/1 var(--font-body); letter-spacing: 0.005em; text-decoration: none;
+  border: 1px solid transparent; cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out), background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--ink); color: var(--paper); }
+.btn-ghost { border-color: color-mix(in srgb, var(--ink) 28%, transparent); color: var(--ink); background: transparent; }
+.btn-ocre { background: var(--ocre); color: var(--char); }
+.on-char .btn-ghost { border-color: color-mix(in srgb, var(--on-char) 35%, transparent); color: var(--on-char); }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn .arrow { transition: transform 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover { background: #2e261e; }
+  .btn-ghost:hover { border-color: var(--ink); }
+  .btn-ocre:hover { background: #e2b978; }
+  .on-char .btn-ghost:hover { border-color: var(--on-char); }
+  .btn:hover .arrow { transform: translateX(3px); }
+}
+
+.link {
+  color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: text-decoration-color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) { .link:hover { text-decoration-color: currentColor; } }
+
+/* ---------- En-tête ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: saturate(1.2) blur(10px); -webkit-backdrop-filter: saturate(1.2) blur(10px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 200ms ease;
+}
+.site-header[data-scrolled] { border-bottom-color: var(--line); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 76px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; border-radius: 8px; }
+.brand img { height: 56px; width: auto; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-text strong { font: 400 1.25rem/1 var(--font-display); letter-spacing: 0.02em; }
+.brand-text span { font-size: 0.75rem; color: var(--ink-3); letter-spacing: 0.02em; }
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav a:not(.btn) {
+  position: relative; text-decoration: none; padding: 10px 14px; border-radius: 999px; font-weight: 500; font-size: 0.96875rem; color: var(--ink-2);
+  transition: color 200ms ease, background-color 200ms ease;
+}
+.nav a[aria-current='page'] { color: var(--ink); background: var(--paper-2); }
+@media (hover: hover) and (pointer: fine) { .nav a:not(.btn):hover { color: var(--ink); } }
+.nav .btn { margin-left: 10px; min-height: 42px; padding: 0 18px; }
+
+.menu-toggle { display: none; }
+.menu-panel { display: none; }
+
+@media (max-width: 860px) {
+  .header-inner { height: 64px; }
+  .brand img { height: 46px; }
+  .brand-text { display: none; }
+  .nav { display: none; }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .header-actions .btn { min-height: 42px; padding: 0 16px; font-size: 0.9375rem; }
+  .menu-toggle {
+    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); background: transparent; color: var(--ink); cursor: pointer;
+    transition: transform var(--dur-press) var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .menu-toggle:active { transform: scale(0.97); }
+  .menu-toggle svg { width: 18px; height: 18px; }
+  .menu-toggle .l1, .menu-toggle .l2 { transform-origin: center; transition: transform var(--dur-pop) var(--ease-out); }
+  .menu-toggle[aria-expanded='true'] .l1 { transform: translateY(3px) rotate(45deg); }
+  .menu-toggle[aria-expanded='true'] .l2 { transform: translateY(-3px) rotate(-45deg); }
+
+  /* Panneau : popover ancré au bouton → transform-origin en haut à droite. */
+  .menu-panel {
+    display: block; position: absolute; right: var(--gutter); top: 60px; width: min(300px, calc(100vw - 2 * var(--gutter)));
+    background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 8px;
+    box-shadow: 0 1px 2px rgb(28 23 18 / 6%), 0 16px 40px -12px rgb(28 23 18 / 28%);
+    transform-origin: calc(100% - 22px) 0;
+    opacity: 0; transform: scale(0.96); visibility: hidden; pointer-events: none;
+    transition: opacity var(--dur-pop-exit) var(--ease-out), transform var(--dur-pop-exit) var(--ease-out), visibility 0s linear var(--dur-pop-exit);
+  }
+  .menu-panel[data-open] {
+    opacity: 1; transform: none; visibility: visible; pointer-events: auto;
+    transition: opacity var(--dur-pop) var(--ease-out), transform var(--dur-pop) var(--ease-out), visibility 0s;
+  }
+  .menu-panel a {
+    display: flex; justify-content: space-between; align-items: center; padding: 14px 14px; border-radius: 12px; text-decoration: none;
+    font: 400 1.375rem/1.1 var(--font-display);
+  }
+  .menu-panel a[aria-current='page'] { background: var(--paper-2); }
+  .menu-panel .menu-meta { border-top: 1px solid var(--line); margin-top: 6px; padding: 12px 14px 8px; font-size: 0.875rem; color: var(--ink-3); }
+  .menu-panel .menu-meta a { font: 500 0.9375rem/1.4 var(--font-body); padding: 0; display: inline; color: var(--ink); }
+}
+@media (min-width: 861px) { .header-actions { display: none; } }
+
+/* ---------- Statut d'ouverture (calculé côté client, emplacement réservé) ---------- */
+.status {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 34px; padding: 6px 14px 6px 12px; border-radius: 999px;
+  background: var(--paper-2); font-size: 0.875rem; color: var(--ink-2); font-weight: 500;
+}
+.status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.status[data-state='open'] .dot { background: #2f7d4a; box-shadow: 0 0 0 4px rgb(47 125 74 / 16%); }
+.status[data-state='soon'] .dot { background: var(--ocre); box-shadow: 0 0 0 4px rgb(215 170 102 / 25%); }
+.status [data-status-text] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.status { max-width: 100%; }
+.on-char .status { background: rgb(255 255 255 / 8%); color: var(--on-char); }
+
+/* ---------- Sections ---------- */
+.section { padding-block: clamp(72px, 10vw, 140px); }
+.section-tight { padding-block: clamp(56px, 7vw, 96px); }
+.section-head { display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: clamp(36px, 5vw, 64px); max-width: 760px; }
+.dark { background: var(--char); color: var(--on-char); }
+.dark .lede, .dark .muted { color: var(--on-char-2); }
+.rule { height: 1px; background: var(--line); border: 0; margin: 0; }
+
+/* ---------- Entrées (choreograph : une entrée par conteneur) ---------- */
+.enter > * { animation: enter var(--dur-hero) var(--ease-out) both; animation-delay: var(--d, 0ms); }
+@keyframes enter { from { opacity: 0; transform: translateY(var(--rise, 12px)); } }
+@keyframes fade { from { opacity: 0; } }
+
+/* Révélation au défilement : seulement si JS est là (sinon rien n'est caché). */
+.js [data-reveal] { opacity: 0; transform: translateY(14px); }
+.js [data-reveal][data-visible] {
+  opacity: 1; transform: none;
+  transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+.js [data-reveal='fade'] { transform: none; }
+
+/* Image : révélation par clip-path (emil-design-eng, « Image reveals on scroll »). */
+.js [data-clip] { clip-path: inset(0 0 100% 0); }
+.js [data-clip][data-visible] { clip-path: inset(0 0 0 0); transition: clip-path 900ms var(--ease-in-out); transition-delay: var(--d, 0ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter > * { animation-name: fade; animation-delay: 0ms; animation-duration: 300ms; }
+  .js [data-reveal] { transform: none; }
+  .js [data-reveal][data-visible] { transition: opacity 300ms ease; transition-delay: 0ms; }
+  .js [data-clip] { clip-path: none; opacity: 0; }
+  .js [data-clip][data-visible] { opacity: 1; transition: opacity 300ms ease; transition-delay: 0ms; }
+  .btn:active, .menu-toggle:active { transform: none; }
+  .menu-panel, .menu-panel[data-open] { transform: none !important; }
+}
+
+/* ---------- Pied de page restaurant ---------- */
+.site-footer { background: var(--char); color: var(--on-char); padding-top: clamp(64px, 8vw, 110px); border-top: 1px solid rgb(255 255 255 / 10%); }
+.footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; padding-bottom: 56px; }
+.footer-grid h2 { font-size: 0.8125rem; font-family: var(--font-body); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ocre); margin-bottom: 16px; }
+.footer-grid p, .footer-grid li { color: var(--on-char-2); font-size: 0.96875rem; }
+.footer-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.footer-grid a { color: var(--on-char); }
+.footer-sign { font: 400 clamp(1.75rem, 3vw, 2.5rem)/1.1 var(--font-display); color: var(--on-char); margin-bottom: 14px; }
+.footer-sign .ar { color: var(--ocre); font-size: 0.9em; margin-left: 6px; }
+.footer-hours li { display: flex; justify-content: space-between; gap: 12px; }
+.footer-hours li span:last-child { color: var(--on-char); text-align: right; }
+.footer-bottom { border-top: 1px solid rgb(255 255 255 / 10%); padding: 22px 0; font-size: 0.8125rem; color: var(--on-char-2); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+@media (max-width: 960px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .footer-grid { grid-template-columns: 1fr; gap: 32px; } }
+
+/* Pied de page KYW : posé sur fond clair pour rester lisible. */
+.kyw-wrap { background: var(--paper); }

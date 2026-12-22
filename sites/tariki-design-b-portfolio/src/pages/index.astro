@@ -1,0 +1,325 @@
+---
+import Base from '../layouts/Base.astro';
+import { Picture, Image } from 'astro:assets';
+import braises from '../assets/01-braises.jpg';
+import feu from '../assets/02-feu-de-camp.jpg';
+import { resto, horaires, carteSoir, formuleMidi, route, presse, prix } from '../data/tariki.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const feuDeBois = carteSoir.find((c) => c.id === 'feu').plats;
+const partager = carteSoir.find((c) => c.id === 'partager').plats.slice(0, 4);
+const fmt = (s) => (s.length ? s.map(([a, b]) => `${a}–${b}`).join(' et ') : 'Fermé');
+// Délais de la route : chaque escale apparaît quand la ligne l'atteint (choreograph, étape 3).
+const LINE_MS = 1100;
+---
+<Base
+  title="Tariki · Cuisine levantine au feu de bois, Namur"
+  description="Tariki, « mon chemin » : grillades au charbon et mezzés à partager, Rue de l’Ouvrage 2 à Namur. Carte, horaires et réservation."
+  page="accueil"
+>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy enter">
+        <p class="status" data-status style="--d:0ms" data-decor>
+          <span class="dot" aria-hidden="true"></span>
+          <span data-status-text>Ouvert du lundi au samedi</span>
+        </p>
+        <h1 class="h-xl hero-title" style="--d:0ms; --rise:18px">
+          <span class="l">De notre route<span class="ell">…</span></span><br /><span class="l">jusqu’à votre</span> <span class="l">table.</span>
+        </h1>
+        <p class="lede" style="--d:120ms; --rise:10px">
+          Tariki, <span class="ar" lang="ar">{resto.arabe}</span>, veut dire « mon chemin ». Une cuisine levantine cuite au charbon et à la flamme, des mezzés à partager, rue de l’Ouvrage à Namur.
+        </p>
+        <div class="hero-ctas" style="--d:200ms; --rise:8px">
+          <a class="btn btn-primary" href={resto.reservation} rel="noopener">Réserver une table</a>
+          <a class="btn btn-ghost" href={`${base}carte/`}>Voir la carte <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <figure class="hero-media">
+        <Picture
+          src={braises}
+          formats={['avif', 'webp']}
+          widths={[640, 960, 1280, 1600]}
+          sizes="(max-width: 860px) 100vw, 50vw"
+          alt="Braises rougeoyantes et flammes sur le bois"
+          loading="eager"
+          fetchpriority="high"
+          class="hero-img"
+        />
+        <figcaption class="hero-cap"><span class="ar" lang="ar">{resto.arabe}</span><span>mon chemin</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section-tight route-band" aria-labelledby="route-titre">
+    <div class="wrap">
+      <div class="route-head" data-reveal>
+        <p class="eyebrow">Le chemin</p>
+        <h2 id="route-titre" class="h-m">Cinq pays, un même feu.</h2>
+      </div>
+      <ol class="route" data-draw style={`--line:${LINE_MS}ms`}>
+        {route.map((r, i) => (
+          <li class="route-stop" style={`--d:${Math.round((i / (route.length - 1)) * LINE_MS * 0.92)}ms`}>
+            <span class="route-dot" aria-hidden="true"></span>
+            <span class="route-lieu">{r.lieu}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="route-foot" data-reveal style="--d:120ms">
+        Après Bayti et Bayti le Comptoir, Tariki ouvre un nouveau chapitre à Namur. <a class="link" href={`${base}histoire/`}>Lire notre histoire</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section carte-bref" aria-labelledby="carte-titre">
+    <div class="wrap carte-grid">
+      <div class="carte-intro" data-reveal>
+        <p class="eyebrow">La carte du soir</p>
+        <h2 id="carte-titre" class="h-l">Volontairement courte.</h2>
+        <p class="lede">Des mezzés au centre de la table, puis les grillades au feu de bois. Le midi, sandwichs et formule.</p>
+        <a class="btn btn-ghost" href={`${base}carte/`}>Toute la carte <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="carte-lists">
+        <div class="menu-block" data-reveal>
+          <h3 class="menu-h">Au feu de bois</h3>
+          <ul class="menu-list">
+            {feuDeBois.map(([n, d, p]) => (
+              <li><div><strong>{n}</strong><span>{d}</span></div><span class="price num">{prix(p)}</span></li>
+            ))}
+          </ul>
+        </div>
+        <div class="menu-block" data-reveal style="--d:80ms">
+          <h3 class="menu-h">À partager <span class="muted small">(extrait)</span></h3>
+          <ul class="menu-list">
+            {partager.map(([n, d, p]) => (
+              <li><div><strong>{n}</strong><span>{d}</span></div><span class="price num">{prix(p)}</span></li>
+            ))}
+          </ul>
+        </div>
+        <a class="midi-card" href={`${base}carte/#midi`} data-reveal style="--d:140ms">
+          <span class="midi-k">Le midi, du mercredi au samedi</span>
+          <span class="midi-p num">{formuleMidi.prix} €</span>
+          <span class="midi-d">Formule : un sandwich au feu de bois, un accompagnement, une pièce de baklava. Sandwich seul : 9 €.</span>
+          <span class="midi-go" aria-hidden="true">→</span>
+        </a>
+        <p class="small muted note-prix">Prix de la carte en ligne, à confirmer sur place. Allergènes présents : fruits à coque, lait, sésame.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="feu-band dark on-char" aria-labelledby="feu-titre">
+    <div class="wrap feu-grid">
+      <figure class="feu-media" data-clip>
+        <Image src={feu} widths={[480, 800, 1024]} sizes="(max-width: 860px) 100vw, 40vw" formats={['avif', 'webp']} alt="Un feu de bois dans la nuit" class="feu-img" />
+      </figure>
+      <div class="feu-copy">
+        <p class="eyebrow" data-reveal>Autour du feu</p>
+        <h2 id="feu-titre" class="h-l" data-reveal>Grillades au charbon, flammes ouvertes, cuisson lente.</h2>
+        <blockquote class="feu-quote" data-reveal style="--d:100ms">
+          <p>« Plus qu’un restaurant, Tariki est un chemin raconté à travers le feu et l’hospitalité. »</p>
+        </blockquote>
+        <ul class="valeurs" data-reveal style="--d:160ms">
+          <li><strong>Le feu</strong><span>Charbon et flamme ouverte</span></li>
+          <li><strong>Le partage</strong><span>Des mezzés pour la table</span></li>
+          <li><strong>L’hospitalité</strong><span>Celle reçue, celle rendue</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section trilogie" aria-labelledby="tri-titre">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Une famille d’adresses</p>
+        <h2 id="tri-titre" class="h-l">Le troisième chapitre.</h2>
+      </div>
+      <ol class="tri" data-reveal style="--d:60ms">
+        <li><span class="tri-n num">01</span><strong>Bayti</strong><span>Le foyer trouvé en Belgique, né de la gratitude.</span></li>
+        <li><span class="tri-n num">02</span><strong>Bayti le Comptoir</strong><span>Venu compléter cette histoire.</span></li>
+        <li class="is-here"><span class="tri-n num">03</span><strong>Tariki</strong><span>« Mon chemin » : une cuisine vivante autour du feu. Bayti et le Comptoir continuent de vous accueillir.</span></li>
+      </ol>
+      <p class="presse" data-reveal style="--d:100ms">
+        <span class="presse-k">Presse</span>
+        <span>Cité par <em>{presse.media}</em> le {presse.date}, parmi les 14 adresses namuroises recommandées par Éric Boschman. <a class="link" href={presse.url} rel="noopener">Lire l’article</a></span>
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight infos-bref" aria-labelledby="venir-titre">
+    <div class="wrap infos-grid">
+      <div data-reveal>
+        <p class="eyebrow">Venir</p>
+        <h2 id="venir-titre" class="h-l">Rue de l’Ouvrage 2,<br />Namur.</h2>
+        <div class="infos-ctas">
+          <a class="btn btn-primary" href={resto.reservation} rel="noopener">Réserver une table</a>
+          <a class="btn btn-ghost num" href={resto.telHref}>{resto.telephone}</a>
+        </div>
+      </div>
+      <div class="hours-card" data-reveal style="--d:80ms">
+        <p class="status" data-status><span class="dot" aria-hidden="true"></span><span data-status-text>Horaires de la semaine</span></p>
+        <table class="hours num">
+          <caption class="visually-hidden">Horaires d’ouverture</caption>
+          <tbody>
+            {horaires.map((h, i) => (
+              <tr data-day={i}><th scope="row">{h.jour}<span class="today-tag" data-today-tag hidden>aujourd’hui</span></th><td>{h.services.length ? h.services.map(([a, b]) => <span class="svc">{a}–{b}</span>) : 'Fermé'}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <a class="link small" href={`${base}infos/`}>Toutes les infos pratiques</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero { padding-top: clamp(28px, 4vw, 56px); padding-bottom: clamp(56px, 7vw, 96px); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
+  .hero-copy { display: grid; gap: 26px; justify-items: start; }
+  .hero-copy .status { animation-name: fade; }
+  .hero-title { font-size: clamp(2.875rem, 6.2vw, 5.75rem); line-height: 0.98; letter-spacing: -0.02em; }
+  .ell { color: var(--ocre-ink); }
+  .hero-copy .lede { margin: 0; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-media { position: relative; margin: 0; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--char); }
+  .hero-media :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; }
+  .hero-media :global(picture) { display: contents; }
+  /* La flamme monte : révélation de bas en haut (clip-path, pas de mouvement de mise en page). */
+  .hero-media { animation: rise-clip 900ms var(--ease-in-out) 80ms both; }
+  @keyframes rise-clip { from { clip-path: inset(100% 0 0 0 round 22px); } to { clip-path: inset(0 0 0 0 round 22px); } }
+  .hero-cap {
+    position: absolute; left: 18px; bottom: 18px; display: flex; align-items: baseline; gap: 10px;
+    padding: 8px 14px; border-radius: 999px; background: rgb(21 17 13 / 62%); color: var(--on-char);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 0.875rem;
+    animation: fade 400ms ease 700ms both;
+  }
+  .hero-cap .ar { font-size: 1.125rem; color: var(--ocre); }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-media { animation: fade 300ms ease both; }
+    .hero-cap { animation: none; }
+  }
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .hero-media { aspect-ratio: 4 / 3; border-radius: 18px; }
+    .hero-title { font-size: clamp(2.5rem, 11.4vw, 3.5rem); }
+    /* Titre en trois lignes fixes : la coupure ne dépend plus de la police (fix-layout-shift). */
+    .hero-title .l { display: block; white-space: nowrap; }
+    .hero-title br { display: none; }
+    /* Boutons empilés : la mise en page ne dépend plus de la largeur de la police chargée. */
+    .hero-ctas { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+  }
+
+  /* ---------- Route ---------- */
+  .route-band { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .route-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
+  .route-head .eyebrow { margin: 0; }
+  .route { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .route::before { content: ''; position: absolute; top: 7px; left: 10%; right: 10%; height: 2px; background: var(--ocre); transform-origin: left center; }
+  .route-stop { position: relative; display: grid; justify-items: center; gap: 16px; text-align: center; }
+  .route-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ocre-ink); position: relative; z-index: 1; }
+  .route-stop:last-child .route-dot { background: var(--ember); border-color: var(--ember); box-shadow: 0 0 0 6px rgb(181 68 28 / 16%); }
+  .route-lieu { font: 400 clamp(1.25rem, 2.2vw, 1.75rem)/1.1 var(--font-display); }
+  .route-foot { margin: 40px 0 0; color: var(--ink-2); max-width: 46em; }
+  /* Séquence : la ligne se trace, chaque escale arrive quand la ligne l'atteint. */
+  :global(.js) .route::before { transform: scaleX(0); }
+  :global(.js) .route-stop { opacity: 0; }
+  :global(.js) .route[data-visible]::before { transform: scaleX(1); transition: transform var(--line) var(--ease-in-out); }
+  :global(.js) .route[data-visible] .route-stop { opacity: 1; transition: opacity 400ms var(--ease-out); transition-delay: var(--d); }
+  :global(.js) .route-stop .route-dot { transform: scale(0.6); }
+  :global(.js) .route[data-visible] .route-stop .route-dot { transform: none; transition: transform 400ms var(--ease-out); transition-delay: var(--d); }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .route::before, :global(.js) .route[data-visible]::before { transform: none; transition: none; }
+    :global(.js) .route-stop .route-dot { transform: none; }
+    :global(.js) .route[data-visible] .route-stop { transition: opacity 300ms ease; transition-delay: 0ms; }
+  }
+  @media (max-width: 640px) {
+    .route { grid-template-columns: 1fr; gap: 22px; padding-left: 4px; }
+    .route::before { content: ''; top: 8px; bottom: 8px; left: 11px; right: auto; width: 2px; height: auto; transform-origin: center top; }
+    :global(.js) .route::before { transform: scaleY(0); }
+    :global(.js) .route[data-visible]::before { transform: scaleY(1); }
+    .route-stop { grid-template-columns: 16px 1fr; justify-items: start; align-items: center; text-align: left; gap: 18px; }
+  }
+
+  /* ---------- Carte en bref ---------- */
+  .carte-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .carte-intro { position: sticky; top: 120px; display: grid; gap: 22px; justify-items: start; }
+  .carte-intro .eyebrow, .carte-intro .lede { margin: 0; }
+  .carte-lists { display: grid; gap: 44px; }
+  .menu-h { font-size: 1.375rem; padding-bottom: 14px; border-bottom: 1px solid var(--ink); margin-bottom: 6px; }
+  .menu-list { list-style: none; margin: 0; padding: 0; }
+  .menu-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .menu-list li div { display: grid; gap: 2px; }
+  .menu-list strong { font-weight: 600; }
+  .menu-list span { color: var(--ink-3); font-size: 0.9375rem; }
+  .menu-list .price { color: var(--ink); font-weight: 600; font-size: 1rem; white-space: nowrap; }
+  .midi-card {
+    position: relative; display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; padding: 26px 28px; border-radius: var(--radius);
+    background: var(--ocre); color: var(--char); text-decoration: none;
+    transition: transform var(--dur-press) var(--ease-out);
+  }
+  .midi-card:active { transform: scale(0.98); }
+  .midi-k { font-size: 0.8125rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+  .midi-p { grid-row: span 2; align-self: center; font: 400 clamp(2.5rem, 4vw, 3.5rem)/1 var(--font-display); }
+  .midi-d { max-width: 34em; }
+  .midi-go { position: absolute; right: 28px; bottom: 18px; transition: transform 200ms var(--ease-out); display: none; }
+  @media (hover: hover) and (pointer: fine) { .midi-card:hover { background: #dcb274; } }
+  .note-prix { margin: -20px 0 0; }
+  @media (max-width: 860px) {
+    .carte-grid { grid-template-columns: 1fr; }
+    .carte-intro { position: static; }
+    .midi-card { grid-template-columns: 1fr; padding: 22px; }
+    .midi-p { grid-row: auto; }
+  }
+
+  /* ---------- Feu ---------- */
+  .feu-band { padding-block: clamp(72px, 10vw, 140px); }
+  .feu-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+  .feu-media { margin: 0; border-radius: 18px; overflow: hidden; aspect-ratio: 1; background: #000; }
+  .feu-media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .feu-copy { display: grid; gap: 26px; }
+  .feu-copy .eyebrow { margin: 0; }
+  .feu-quote { margin: 0; padding-left: 22px; border-left: 2px solid var(--ocre); font-size: 1.1875rem; color: var(--on-char); max-width: 34em; }
+  .feu-quote p { margin: 0; }
+  .valeurs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; border-top: 1px solid rgb(255 255 255 / 12%); padding-top: 24px; }
+  .valeurs li { display: grid; gap: 4px; }
+  .valeurs strong { font: 400 1.25rem/1.15 var(--font-display); color: var(--ocre); }
+  .valeurs span { color: var(--on-char-2); font-size: 0.9375rem; }
+  @media (max-width: 860px) {
+    .feu-grid { grid-template-columns: 1fr; }
+    .feu-media { aspect-ratio: 4 / 3; }
+    .valeurs { grid-template-columns: 1fr; gap: 14px; }
+  }
+
+  /* ---------- Trilogie ---------- */
+  .tri { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); }
+  .tri li { display: grid; align-content: start; gap: 10px; padding: 28px 28px 32px 0; border-right: 1px solid var(--line); }
+  .tri li + li { padding-left: 28px; }
+  .tri li:last-child { border-right: 0; }
+  .tri-n { color: var(--ocre-ink); font-weight: 600; font-size: 0.875rem; }
+  .tri strong { font: 400 clamp(1.625rem, 2.6vw, 2.25rem)/1.05 var(--font-display); font-weight: 400; }
+  .tri span:last-child { color: var(--ink-2); }
+  .tri .is-here strong { color: var(--ember); }
+  .presse { margin: 48px 0 0; display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; padding: 20px 24px; border-radius: var(--radius); background: var(--paper-2); }
+  .presse-k { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--ocre-ink); }
+  @media (max-width: 760px) {
+    .tri { grid-template-columns: 1fr; }
+    .tri li, .tri li + li { padding: 22px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+
+  /* ---------- Infos ---------- */
+  .infos-bref { background: var(--paper-2); }
+  .infos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 96px); align-items: center; }
+  .infos-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .hours-card { background: var(--paper); border-radius: 20px; padding: clamp(22px, 3vw, 34px); display: grid; gap: 18px; justify-items: start; }
+  .hours-card .status { background: var(--paper-2); }
+  .hours { width: 100%; border-collapse: collapse; }
+  .hours th, .hours td { padding: 10px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 500; }
+  .hours td { text-align: right; color: var(--ink-2); }
+  .hours tr[data-today] th, .hours tr[data-today] td { color: var(--ink); font-weight: 600; }
+  .hours .svc { white-space: nowrap; }
+  .hours .svc + .svc::before { content: ' · '; }
+  @media (max-width: 560px) { .hours .svc { display: block; } .hours .svc + .svc::before { content: none; } }
+  .today-tag { margin-left: 10px; font-size: 0.75rem; font-weight: 600; color: var(--ember); letter-spacing: 0.04em; }
+  @media (max-width: 860px) { .infos-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 420px) { .hours th, .hours td { font-size: 0.9375rem; } }
+</style>

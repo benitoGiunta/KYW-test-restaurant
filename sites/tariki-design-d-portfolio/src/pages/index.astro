@@ -1,0 +1,247 @@
+---
+import { Picture, Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Route from '../components/Route.astro';
+import Hours from '../components/Hours.astro';
+import Icon from '../components/Icon.astro';
+import braises from '../assets/01-braises.jpg';
+import feu from '../assets/02-feu-de-camp.jpg';
+import { R, url, euro, tel, telHref, reservationUrl, adresse, ville, mapsUrl, slug } from '../data/site';
+
+const feuDeBois = R.carte.find((c) => c.categorie === 'Au feu de bois')!;
+const partager = R.carte.find((c) => c.categorie === 'À partager')!;
+const sandwichs = R.carte.find((c) => c.categorie.startsWith('Midi'))!;
+const formule = R.menus.find((m) => m.nom === 'Formule midi')!;
+const presse = R.presse[0];
+---
+<Base
+  title="Tariki · Cuisine levantine au feu de bois, Namur"
+  description="Tariki, cuisine levantine au feu de bois, rue de l'Ouvrage 2 à Namur : mezzés à partager, grillades au charbon, sandwichs du midi. Réservation au +32 492 92 18 39."
+  tone="coal"
+>
+  <!-- Héros : la braise, plein cadre (image LCP, fetchpriority high, MWG optimize-image-priority). -->
+  <section class="hero on-coal" aria-labelledby="hero-titre">
+    <Picture
+      src={braises}
+      formats={['avif', 'webp']}
+      widths={[640, 960, 1280, 1920]}
+      sizes="100vw"
+      alt=""
+      loading="eager"
+      fetchpriority="high"
+      class="hero__img"
+    />
+    <div class="hero__veil" aria-hidden="true"></div>
+    <div class="wrap hero__inner">
+      <p class="label hero__kicker muted e e1">Cuisine levantine au feu de bois · Namur</p>
+      <h1 id="hero-titre" class="display hero__title e e1">De notre route… jusqu'à votre&nbsp;table.</h1>
+      <div class="hero__foot">
+        <div class="hero__ctas e e2">
+          <a class="btn btn--cream" href={reservationUrl} rel="noopener">Réserver une table</a>
+          <a class="btn btn--line" href={url('carte/')}>Voir la carte</a>
+        </div>
+        <dl class="hero__meta e e3">
+          <div>
+            <dt class="label muted">Aujourd'hui</dt>
+            <dd><span class="hero__etat" data-etat>Lun–mar 18:00–21:00 · mer–sam aussi 11:30–14:00</span></dd>
+          </div>
+          <div>
+            <dt class="label muted">Adresse</dt>
+            <dd><a href={mapsUrl} rel="noopener">{adresse}, {ville}</a></dd>
+          </div>
+          <div>
+            <dt class="label muted">Téléphone</dt>
+            <dd><a href={telHref}>{tel}</a></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- La route : le récit du client en une ligne. -->
+  <section class="section chemin" aria-labelledby="chemin-titre">
+    <div class="wrap">
+      <div class="chemin__head">
+        <p class="chemin__ar ar" lang="ar" dir="rtl">طريقي</p>
+        <div>
+          <p class="label muted">Tariki veut dire « mon chemin »</p>
+          <h2 id="chemin-titre" class="h1">Quatre pays avant la Belgique. Puis le feu, à&nbsp;Namur.</h2>
+        </div>
+      </div>
+      <Route />
+      <div class="chemin__foot">
+        <p class="lead">« Au fil de cette route, nous avons emporté des saveurs, du feu, des traditions et l'amour du partage. » Après Bayti et Bayti le&nbsp;Comptoir, Tariki ouvre un nouveau chapitre.</p>
+        <a class="link-arrow" href={url('histoire/')}>Lire notre histoire <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Au feu de bois : la seule bande sombre après le héros. -->
+  <section class="section feu on-coal" aria-labelledby="feu-titre">
+    <div class="wrap grid-12 feu__grid">
+      <figure class="feu__fig">
+        <Image src={feu} alt="Un feu de bois vif, flammes hautes sur des bûches." widths={[480, 720, 960]} sizes="(max-width: 900px) 100vw, 42vw" loading="lazy" class="feu__img" />
+        <figcaption class="small muted">Image d'ambiance</figcaption>
+      </figure>
+      <div class="feu__body">
+        <p class="label muted">Au feu de bois</p>
+        <h2 id="feu-titre" class="h1">Charbon, flamme ouverte, cuisson&nbsp;lente.</h2>
+        <p class="lead muted">Les grillades de la carte du soir.</p>
+        <ul class="menu-list feu__list">
+          {feuDeBois.plats.map((p) => (
+            <li class="menu-row">
+              <span class="name">{p.nom}</span>
+              <p class="desc">{p.description}</p>
+              <span class="price">{euro(p.prix)}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="feu__more"><a class="link-arrow" href={url('carte/#' + slug(feuDeBois.categorie))}>Toute la carte du soir <Icon name="arrow" /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- À partager : un moment d'affiche typographique. -->
+  <section class="section partage" aria-labelledby="partage-titre">
+    <div class="wrap">
+      <div class="partage__head">
+        <p class="label muted">Mezzés à partager · de 9 à 13&nbsp;€</p>
+        <h2 id="partage-titre" class="sr-only">À partager</h2>
+      </div>
+      <p class="partage__run">
+        {partager.plats.map((p, i) => (
+          <><span class="partage__item"><a href={url('carte/#' + slug(partager.categorie))}>{p.nom.replace(' x ', ' × ')}</a>{i < partager.plats.length - 1 && <span class="partage__sep" aria-hidden="true">&nbsp;·</span>}</span>{' '}</>
+        ))}
+      </p>
+    </div>
+  </section>
+
+  <!-- Le midi -->
+  <section class="midi on-deep" aria-labelledby="midi-titre">
+    <div class="wrap grid-12 midi__grid section">
+      <div class="midi__intro">
+        <p class="label muted">Du mercredi au samedi, 11:30–14:00</p>
+        <h2 id="midi-titre" class="h1">Le midi, le sandwich au feu&nbsp;de&nbsp;bois.</h2>
+      </div>
+      <div class="midi__offre">
+        <div class="midi__prix">
+          <span class="midi__big">{euro(sandwichs.plats[0].prix)}</span>
+          <p><strong>Le sandwich.</strong> {sandwichs.plats.map((s) => s.nom).join(', ')}.</p>
+        </div>
+        <div class="midi__prix">
+          <span class="midi__big">{euro(formule.prix)}</span>
+          <p><strong>La formule.</strong> {formule.description}.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Venir -->
+  <section class="section venir" aria-labelledby="venir-titre">
+    <div class="wrap grid-12">
+      <div class="venir__head">
+        <p class="label muted">Venir</p>
+        <h2 id="venir-titre" class="h1">Rue de l'Ouvrage&nbsp;2, à&nbsp;Namur.</h2>
+        <p class="venir__actions">
+          <a class="btn btn--ink" href={reservationUrl} rel="noopener">Réserver une table</a>
+          <a class="btn btn--line" href={telHref}><Icon name="phone" />{tel}</a>
+        </p>
+        <p class="small muted">Réservation en ligne sur le module du site actuel de Tariki, ou par téléphone. <a href={url('infos/')}>Toutes les infos pratiques</a>.</p>
+      </div>
+      <div class="venir__hours">
+        <Hours id="home-horaires" />
+      </div>
+    </div>
+    <div class="wrap">
+      <p class="presse small">
+        <span class="label">Presse</span>
+        <span>Tariki figure dans la sélection d'Éric Boschman, «&nbsp;14 bonnes adresses à Namur&nbsp;», <a href={presse.url} rel="noopener"><cite>Moustique</cite>, 11 septembre 2026</a>.</span>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Héros */
+  .hero { position: relative; min-height: min(100svh, 940px); display: grid; align-items: end; overflow: clip; isolation: isolate; }
+  .hero :global(.hero__img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; z-index: -2; }
+  .hero__veil { position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(180deg, rgb(17 13 10 / 0.72) 0%, rgb(17 13 10 / 0) 22%),
+      linear-gradient(90deg, rgb(17 13 10 / 0.92) 0%, rgb(17 13 10 / 0.62) 45%, rgb(17 13 10 / 0.1) 80%),
+      linear-gradient(0deg, rgb(17 13 10 / 0.9) 0%, rgb(17 13 10 / 0) 45%); }
+  .hero__inner { padding-top: 9rem; padding-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .hero__kicker { margin-bottom: var(--spacing-md); }
+  .hero__title { max-width: 7.7em; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .hero__foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--spacing-lg); border-top: 1px solid rgb(212 169 106 / 0.35); padding-top: var(--spacing-lg); }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); }
+  .hero__meta { display: grid; grid-template-columns: repeat(3, auto); gap: var(--spacing-lg); margin: 0; }
+  .hero__meta dt { margin-bottom: 0.35rem; }
+  .hero__meta dd { margin: 0; font-size: var(--text-body-sm); }
+  .hero__meta a { text-decoration-color: rgb(243 234 214 / 0.4); }
+  .hero__etat { display: inline-block; min-height: 1.5em; }
+  .hero__etat[data-ouvert='true']::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 0.5em; border-radius: 50%; background: var(--live-on-coal); vertical-align: 0.1em; }
+  @media (max-width: 900px) { .hero__meta { grid-template-columns: 1fr; gap: var(--spacing-md); } }
+
+  /* Entrée du héros (choreograph : titre lead, CTA support, méta support ; fond statique pour ne pas retarder le LCP). */
+  @media (prefers-reduced-motion: no-preference) {
+    .e { animation: rise var(--dur-enter) var(--ease-out) both; }
+    .e1 { --y: 14px; animation-duration: 560ms; }
+    .e2 { --y: 8px; animation-delay: 110ms; }
+    .e3 { --y: 6px; animation-delay: 180ms; }
+  }
+  @media (prefers-reduced-motion: reduce) { .e { animation: fade 200ms ease both; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(var(--y, 10px)); } }
+  @keyframes fade { from { opacity: 0; } }
+
+  /* Chemin */
+  .chemin__head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--spacing-lg); align-items: end; margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+  .chemin__head .label { margin-bottom: var(--spacing-md); }
+  .chemin__head h2 { max-width: 11.8em; }
+  .chemin__ar { margin: 0; font-size: clamp(4.5rem, 3rem + 7vw, 10rem); line-height: 1; color: var(--color-flame); order: 2; justify-self: end; }
+  .chemin__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--spacing-lg); margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: var(--spacing-lg); border-top: 1px solid var(--color-rule); }
+  .chemin__foot .lead { margin: 0; max-width: 35.75em; }
+  @media (max-width: 760px) { .chemin__head { grid-template-columns: 1fr; } .chemin__ar { order: 0; justify-self: start; font-size: 4.5rem; } }
+
+  /* Feu */
+  .feu__grid { align-items: center; row-gap: var(--spacing-lg); }
+  .feu__fig { grid-column: 1 / span 5; margin: 0; }
+  .feu :global(.feu__img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 62%; }
+  .feu__fig figcaption { margin-top: var(--spacing-sm); }
+  .feu__body { grid-column: 7 / span 6; }
+  .feu__body .label { margin-bottom: var(--spacing-md); }
+  .feu__body h2 { margin-bottom: var(--spacing-md); }
+  .feu__list { margin-top: var(--spacing-lg); }
+  .feu__more { margin: var(--spacing-lg) 0 0; }
+  @media (max-width: 900px) { .feu :global(.feu__img) { aspect-ratio: 16 / 10; } }
+
+  /* Partage */
+  .partage { padding-bottom: calc(var(--section) * 0.75); }
+  .partage__head { margin-bottom: var(--spacing-lg); }
+  .partage__run { margin: 0; font-family: var(--serif); font-weight: 800; font-size: clamp(2rem, 1.2rem + 3.4vw, 4.25rem); line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; }
+  .partage__run a { text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-size: 0% 3px; background-repeat: no-repeat; background-position: 0 92%; transition: background-size 220ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .partage__run a:hover { background-size: 100% 3px; } }
+  .partage__run a:focus-visible { background-size: 100% 3px; }
+  .partage__sep { color: var(--color-flame); }
+  .partage__item { white-space: nowrap; }
+  @media (max-width: 520px) { .partage__item { white-space: normal; } }
+
+  /* Midi */
+  .midi__grid { align-items: start; row-gap: var(--spacing-lg); }
+  .midi__intro { grid-column: 1 / span 5; }
+  .midi__intro .label { margin-bottom: var(--spacing-md); }
+  .midi__offre { grid-column: 7 / span 6; display: grid; gap: var(--spacing-lg); }
+  .midi__prix { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--spacing-md); align-items: baseline; border-top: 2px solid var(--ink); padding-top: var(--spacing-md); }
+  .midi__prix p { margin: 0; }
+  @media (max-width: 520px) { .midi__prix { grid-template-columns: 1fr; gap: var(--spacing-sm); } }
+  .midi__big { font-family: var(--serif); font-weight: 850; font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem); line-height: 1; font-variant-numeric: lining-nums; }
+
+  /* Venir */
+  .venir .grid-12 { row-gap: var(--spacing-xl); align-items: start; }
+  .venir__head { grid-column: 1 / span 5; }
+  .venir__head .label { margin-bottom: var(--spacing-md); }
+  .venir__actions { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); margin: var(--spacing-lg) 0 var(--spacing-md); }
+  .venir__hours { grid-column: 7 / span 6; }
+  .presse { display: flex; flex-wrap: wrap; gap: var(--spacing-sm) var(--spacing-md); align-items: baseline; margin: var(--spacing-xl) 0 0; padding-top: var(--spacing-md); border-top: 1px solid var(--color-rule); color: var(--ink-soft); }
+  .presse .label { color: var(--ink); }
+</style>
