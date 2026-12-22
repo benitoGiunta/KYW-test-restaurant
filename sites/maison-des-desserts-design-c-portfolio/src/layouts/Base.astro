@@ -1,0 +1,144 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props { title: string; description: string; current: 'accueil' | 'carte' | 'maison' | 'infos' }
+const { title, description, current } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'maison', href: `${base}maison/`, label: 'La maison' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos pratiques' },
+];
+const fullTitle = current === 'accueil' ? `La Maison des Desserts · Salon de thé et pâtisserie à Namur` : `${title} · La Maison des Desserts, Namur`;
+---
+<!doctype html>
+<html lang="fr-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F6F1E7" />
+    <link rel="preload" href={`${base}fonts/source-sans-3-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/libre-caslon-display-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={`
+@font-face{font-family:"Libre Caslon Display";src:url("${base}fonts/libre-caslon-display-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3";src:url("${base}fonts/source-sans-3-latin.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3";src:url("${base}fonts/source-sans-3-italic-latin.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+`} />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="wordmark" href={base} aria-label="La Maison des Desserts, accueil">
+          <span class="wordmark__name">La Maison des Desserts</span>
+          <span class="wordmark__sub">E. de Hucorne · Namur</span>
+        </a>
+        <nav class="nav-desktop" aria-label="Navigation principale">
+          <ul>
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={n.id === current ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <a class="header-call" href="tel:+3281227451">081 22 74 51</a>
+        <button class="menu-btn" id="drawer-open" type="button" aria-expanded="false" aria-controls="drawer">
+          <span class="menu-btn__bars" aria-hidden="true"></span>
+          Menu
+        </button>
+      </div>
+    </header>
+
+    <dialog class="Drawer" id="drawer" aria-label="Navigation">
+      <div class="Drawer-scroller">
+        <nav class="Drawer-sheet" aria-label="Navigation principale">
+          <div class="Drawer-head">
+            <span class="wordmark__name">La Maison des Desserts</span>
+            <button id="drawer-close" type="button" autofocus>Fermer</button>
+          </div>
+          <ul>
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={n.id === current ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+          </ul>
+          <div class="Drawer-foot">
+            <p>Rue Haute Marcelle 17, 5000 Namur</p>
+            <p>Mardi au samedi, 8 h – 18 h</p>
+            <a class="btn btn--primary" href="tel:+3281227451">Appeler le 081 22 74 51</a>
+          </div>
+        </nav>
+      </div>
+    </dialog>
+
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <div>
+          <p class="site-footer__name">La Maison des Desserts</p>
+          <p>Rue Haute Marcelle 17<br />5000 Namur</p>
+        </div>
+        <div>
+          <p class="label">Ouvert</p>
+          <p>Mardi au samedi, 8 h – 18 h<br />Fermé dimanche et lundi</p>
+        </div>
+        <div>
+          <p class="label">Contact</p>
+          <p><a href="tel:+3281227451">081 22 74 51</a><br /><a href="mailto:info@mddnam.be">info@mddnam.be</a></p>
+        </div>
+        <div>
+          <p class="label">Ailleurs</p>
+          <p>
+            <a href="https://shop.lamaisondesdesserts.be" rel="noopener">Boutique en ligne</a><br />
+            <a href="https://www.instagram.com/lamaisondesdesserts/" rel="noopener">Instagram</a> ·
+            <a href="https://www.facebook.com/p/La-maison-des-desserts-100089286496824/" rel="noopener">Facebook</a>
+          </p>
+        </div>
+      </div>
+    </footer>
+    <KywFooter base={import.meta.env.BASE_URL} />
+
+    <script>
+      // Tiroir de navigation : <dialog> modal + scroll-snap (Modern Web Guidance, « navigation-drawer »).
+      const drawer = document.getElementById('drawer') as HTMLDialogElement | null;
+      const openBtn = document.getElementById('drawer-open');
+      const closeBtn = document.getElementById('drawer-close');
+      if (drawer && openBtn && closeBtn) {
+        const scroller = drawer.querySelector('.Drawer-scroller') as HTMLElement;
+        const sheet = drawer.querySelector('.Drawer-sheet') as HTMLElement;
+        const openDrawer = async () => {
+          drawer.showModal();
+          if (!CSS.supports('scroll-initial-target', 'nearest')) {
+            scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' as ScrollBehavior });
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          }
+          scroller.scrollTo({ left: 0, behavior: 'auto' });
+        };
+        const closeDrawer = () => scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
+        const threshold = 1 / window.innerWidth;
+        new IntersectionObserver((entries) => {
+          const entry = entries.at(-1);
+          if (!entry || !drawer.open) return;
+          if (entry.intersectionRatio < threshold) { drawer.close(); openBtn.setAttribute('aria-expanded', 'false'); }
+          if (entry.intersectionRatio === 1) openBtn.setAttribute('aria-expanded', 'true');
+        }, { root: drawer, threshold: [threshold, 1] }).observe(sheet);
+        openBtn.addEventListener('click', openDrawer);
+        closeBtn.addEventListener('click', closeDrawer);
+        drawer.addEventListener('click', (e) => { if (!sheet.contains(e.target as Node)) closeDrawer(); });
+        drawer.addEventListener('cancel', (e) => { if (e.cancelable) { e.preventDefault(); closeDrawer(); } });
+        if (!CSS.supports('animation-timeline: scroll()')) {
+          scroller.addEventListener('scroll', () => {
+            drawer.style.setProperty('--drawer-backdrop', String(1 - scroller.scrollLeft / sheet.offsetWidth));
+          });
+        }
+      }
+    </script>
+  </body>
+</html>
