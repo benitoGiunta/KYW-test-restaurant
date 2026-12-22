@@ -1,0 +1,129 @@
+/* Tariki, site A. Verrou de référence : la carte imprimée du restaurant (papier blanc,
+   repères de coupe, grille nom / description / prix, grotesque noire, filets fins,
+   libellés verticaux ocre). Feu = média photographique, jamais un dégradé CSS. */
+
+:root {
+  /* Couleurs (rôles fixes) */
+  --paper: #ffffff;          /* canevas : la feuille de la carte */
+  --paper-2: #f4f3f1;        /* surface secondaire neutre (pas crème) */
+  --ink: #161412;            /* texte principal, CTA, filets forts */
+  --ink-2: #4a4642;          /* texte secondaire (AA 8,9:1) */
+  --ink-3: #6e6862;          /* métadonnées (AA 5,4:1) */
+  --rule: #d9d6d2;           /* filets fins */
+  --ochre: #d8ac68;          /* flamme du logo : décoratif seulement (repères, points) */
+  --ochre-ink: #8a5a14;      /* libellés verticaux et sur-titres : texte ocre AA (5,9:1) */
+  --night: #120a04;          /* fond de la bande réservation (photo feu sur noir) */
+  --on-night: #f4f1ec;
+  --on-night-2: #b9b2aa;
+
+  /* Typo */
+  --font: 'Schibsted Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ar: 'Noto Naskh Arabic', 'Geeza Pro', serif;
+  --t-xs: 0.75rem;     /* 12 */
+  --t-sm: 0.875rem;    /* 14 */
+  --t-base: 1rem;      /* 16 */
+  --t-lg: 1.1875rem;   /* 19 */
+  --t-xl: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem);  /* 22-28 */
+  --t-2xl: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);    /* 28-44 */
+  --t-display: clamp(2.75rem, 1rem + 7.6vw, 8rem);   /* 44-128 */
+  --track-caps: 0.09em;
+
+  /* Espace, grille */
+  --gutter: clamp(16px, 3.2vw, 48px);
+  --maxw: 1360px;
+  --s-1: 0.5rem; --s-2: 1rem; --s-3: 1.5rem; --s-4: 2rem; --s-5: 3rem; --s-6: 4.5rem; --s-7: clamp(4.5rem, 3rem + 5vw, 8rem);
+
+  /* Mouvement */
+  --fast: 120ms;
+  --slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--t-base);
+  line-height: 1.55;
+  font-feature-settings: 'ss01' 0;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+h1, h2, h3 { margin: 0; font-weight: 700; line-height: 1.02; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
+[id] { scroll-margin-top: 96px; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+.on-night :focus-visible { outline-color: var(--on-night); }
+
+.skip { position: absolute; left: var(--gutter); top: -100px; z-index: 50; background: var(--ink); color: var(--paper); padding: .6rem 1rem; font-weight: 600; text-decoration: none; }
+.skip:focus { top: 12px; }
+
+.wrap { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px); }
+
+/* Sur-titre (petites capitales espacées, ocre AA) */
+.kicker { font-size: var(--t-xs); font-weight: 600; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ochre-ink); }
+.meta { font-size: var(--t-sm); color: var(--ink-3); letter-spacing: 0.01em; }
+
+/* Libellé vertical : repris de « Soir » / « Midi » sur les affiches */
+.vlabel { writing-mode: vertical-rl; font-size: var(--t-sm); font-weight: 500; color: var(--ochre-ink); letter-spacing: 0.02em; }
+
+/* Repères de coupe : signature de la carte imprimée */
+.crop { position: relative; }
+.crop::before, .crop::after, .crop > .crop-b::before, .crop > .crop-b::after {
+  content: ''; position: absolute; width: 18px; height: 18px; pointer-events: none;
+}
+.crop::before { top: -10px; left: -10px; border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+.crop::after { top: -10px; right: -10px; border-top: 1px solid var(--ink); border-right: 1px solid var(--ink); }
+.crop > .crop-b::before { bottom: -10px; left: -10px; border-bottom: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+.crop > .crop-b::after { bottom: -10px; right: -10px; border-bottom: 1px solid var(--ink); border-right: 1px solid var(--ink); }
+
+/* Liens texte */
+.tlink { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; transition: text-underline-offset var(--fast) var(--ease-out); }
+.tlink:hover { text-underline-offset: 0.4em; }
+.tlink .arr { display: inline-block; transition: transform var(--fast) var(--ease-out); }
+.tlink:hover .arr { transform: translateX(3px); }
+
+/* Boutons : noir = action principale (comme « Réserver une table » du site actuel) */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 48px; padding: 0 1.4rem; font: 600 var(--t-sm)/1 var(--font); letter-spacing: 0.02em; text-decoration: none; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 0; transition: background-color var(--fast) var(--ease-out), color var(--fast) var(--ease-out); }
+.btn:hover { background: #3a3530; border-color: #3a3530; }
+.btn--ghost { background: transparent; color: var(--ink); }
+.btn--ghost:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.on-night .btn { background: var(--on-night); color: var(--night); border-color: var(--on-night); }
+.on-night .btn:hover { background: #fff; }
+.on-night .btn--ghost { background: transparent; color: var(--on-night); }
+.on-night .btn--ghost:hover { background: var(--on-night); color: var(--night); }
+
+/* Rangée de carte : nom / description / prix (grammaire de l'affiche) */
+.menu-sec + .menu-sec { margin-top: var(--s-5); padding-top: var(--s-3); border-top: 1px solid var(--ink); }
+.menu-sec > h3 { font-size: var(--t-base); font-weight: 500; margin-bottom: var(--s-3); line-height: 1.3; }
+.menu-sec > h3 small { font-weight: 400; color: var(--ink-3); font-size: var(--t-sm); margin-left: .5rem; }
+.row { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) 3.5rem; column-gap: var(--s-4); padding-block: .55rem; align-items: baseline; }
+.row dt { font-weight: 700; line-height: 1.3; }
+.row dd.desc { color: var(--ink-2); line-height: 1.45; }
+.row dd.px { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.row dd.px .eur { font-weight: 400; color: var(--ink-3); font-size: var(--t-sm); margin-left: .15em; }
+@media (max-width: 640px) {
+  .row { grid-template-columns: minmax(0, 1fr) auto; row-gap: .15rem; padding-block: .7rem; }
+  .row dt { grid-column: 1; }
+  .row dd.px { grid-column: 2; grid-row: 1; }
+  .row dd.desc { grid-column: 1 / -1; font-size: var(--t-sm); }
+}
+
+/* Entrée de page (désactivée si mouvement réduit) */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise var(--slow) var(--ease-out) both; }
+  .rise-2 { animation-delay: 60ms; }
+  .rise-3 { animation-delay: 120ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
+}

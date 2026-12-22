@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import MenuSec from '../components/MenuSec.astro';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-tariki.png';
+import { carteSoir, carteMidi, formuleMidi, debutVoyage, prix, reservationUrl, telHref, tel } from '../data/tariki';
+---
+<Base page="carte" title="La carte" description="La carte de Tariki à Namur : mezzés à partager, grillades au feu de bois, desserts ; le midi, sandwichs à 9 € et formule à 17 €.">
+  <article class="poster wrap">
+    <header class="poster__hd">
+      <p class="kicker">La carte</p>
+      <h1 class="poster__h1">Soir &amp; midi</h1>
+      <nav class="poster__jump" aria-label="Sections de la carte">
+        <a href="#soir">Le soir</a>
+        <a href="#midi">Le midi</a>
+        <a href="#allergenes">Allergènes</a>
+      </nav>
+    </header>
+
+    <!-- Le soir : reprise fidèle de l'affiche (colonne texte + colonne carte) -->
+    <section id="soir" class="sheet crop" aria-labelledby="h-soir">
+      <span class="crop-b" aria-hidden="true"></span>
+      <div class="sheet__side">
+        <Image src={logo} alt="Tariki, cuisine levantine au feu de bois" width={180} densities={[1, 2]} class="sheet__logo" />
+        <p>Chez Tariki, chaque plat raconte un voyage, un moment de partage autour du feu.</p>
+        <p>Tariki, « mon chemin », s'inspire des saveurs qui relient la Syrie, le Liban, la Turquie et la Grèce. À travers les braises, le partage et l'hospitalité, nous mettons à l'honneur les traditions culinaires de la Méditerranée orientale avec une approche contemporaine.</p>
+        <p>Notre carte est volontairement courte, pensée pour mettre en valeur nos spécialités et l'esprit de partage qui nous anime.</p>
+        <p class="meta">Prix en euros, service du soir lun.–sam. 18:00–21:00. Prix à confirmer&nbsp;: deux versions de la carte circulent.</p>
+      </div>
+      <div class="sheet__menu">
+        <h2 id="h-soir" class="visually-hidden">Carte du soir</h2>
+        {carteSoir.map((c) => <MenuSec titre={c.categorie} plats={c.plats} />)}
+        <section class="menu-sec">
+          <h3>Formule à partager <small>soir, min. 2 personnes, à confirmer</small></h3>
+          <dl>
+            <div class="row">
+              <dt>Le début du voyage</dt>
+              <dd class="desc">Houmous, rakakat, halloumi, falafel, à partager avant les grillades (par personne)</dd>
+              <dd class="px">{prix(debutVoyage.prix)}<span class="eur" aria-label="euros">€</span></dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+      <span class="vlabel sheet__v" aria-hidden="true">Soir</span>
+    </section>
+
+    <section id="midi" class="sheet sheet--midi crop" aria-labelledby="h-midi">
+      <span class="crop-b" aria-hidden="true"></span>
+      <div class="sheet__side">
+        <h2 id="h-midi" class="sheet__h2">Le midi</h2>
+        <p>Du mercredi au samedi, de 11:30 à 14:00. Sandwichs cuits au feu de bois.</p>
+        <div class="formule">
+          <p class="formule__n">{prix(formuleMidi.prix)}<span>€</span></p>
+          <p><strong>Formule midi</strong><br />Un sandwich + un accompagnement (houmous, mutabal, salade fatoush ou batata harra) + une pièce de baklava.</p>
+        </div>
+      </div>
+      <div class="sheet__menu">
+        <MenuSec titre="Sandwichs au feu de bois" plats={carteMidi.plats} />
+      </div>
+      <span class="vlabel sheet__v" aria-hidden="true">Midi</span>
+    </section>
+
+    <section id="allergenes" class="allerg" aria-labelledby="h-all">
+      <h2 id="h-all" class="kicker">Allergènes</h2>
+      <p>Certains plats peuvent contenir des fruits à coque, des produits laitiers, du sésame ou d'autres allergènes. Merci d'informer notre équipe de toute allergie ou restriction alimentaire.</p>
+      <div class="allerg__cta">
+        <a class="btn" href={reservationUrl} rel="noopener">Réserver une table</a>
+        <a class="tlink" href={telHref}>{tel}</a>
+      </div>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .poster { padding-block: clamp(2rem, 4vw, 3.5rem) var(--s-7); }
+  .poster__hd { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: var(--s-2) var(--s-4); padding-bottom: var(--s-4); }
+  .poster__hd .kicker { grid-column: 1 / -1; }
+  .poster__h1 { font-size: var(--t-display); font-weight: 800; letter-spacing: -0.035em; line-height: .95; }
+  .poster__jump { display: flex; gap: var(--s-3); padding-bottom: .6rem; }
+  .poster__jump a { font-size: var(--t-sm); font-weight: 600; text-underline-offset: .3em; text-decoration-thickness: 1px; padding-block: .5rem; }
+
+  .sheet { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px); margin-top: var(--s-5); padding: clamp(1.5rem, 4vw, 4rem); border: 1px solid var(--rule); }
+  .sheet__side { grid-column: 1 / span 4; display: flex; flex-direction: column; gap: var(--s-2); color: var(--ink-2); max-width: 38ch; }
+  .sheet__side p:not(.meta) { line-height: 1.5; }
+  :global(.sheet__logo) { width: 180px; margin-bottom: var(--s-3); }
+  .sheet__menu { grid-column: 5 / span 7; }
+  .sheet__v { grid-column: 12; justify-self: end; align-self: start; }
+  .sheet__h2 { font-size: var(--t-2xl); letter-spacing: -0.02em; color: var(--ink); margin-bottom: var(--s-1); }
+  .formule { display: flex; gap: var(--s-3); align-items: flex-start; margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--ink); color: var(--ink); }
+  .formule__n { font-size: 4.5rem; font-weight: 800; line-height: .85; letter-spacing: -0.05em; display: flex; }
+  .formule__n span { font-size: .32em; margin: .2em 0 0 .1em; letter-spacing: 0; }
+  .sheet--midi { margin-top: var(--s-6); }
+
+  .allerg { margin-top: var(--s-6); display: grid; grid-template-columns: 10rem minmax(0, 60ch) 1fr; gap: var(--s-3); align-items: baseline; padding-top: var(--s-3); border-top: 1px solid var(--ink); }
+  .allerg__cta { display: flex; gap: var(--s-3); align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+
+  @media (max-width: 1000px) {
+    .sheet__side, .sheet__menu { grid-column: 1 / -1; max-width: none; }
+    .sheet__side { margin-bottom: var(--s-5); }
+    .sheet__v { display: none; }
+    .allerg { grid-template-columns: 1fr; }
+    .allerg__cta { justify-content: flex-start; }
+  }
+  @media (max-width: 640px) {
+    .poster__hd { grid-template-columns: 1fr; }
+    .sheet { padding: 1.25rem 1rem; border-inline: 0; margin-inline: calc(var(--gutter) * -0.25); }
+  }
+</style>

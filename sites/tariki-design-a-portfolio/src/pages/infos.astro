@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import { horaires, tel, telHref, email, reservationUrl, instagram, adresse, ville, mapsUrl } from '../data/tariki';
+---
+<Base page="infos" title="Infos & accès" description="Tariki, rue de l'Ouvrage 2, 5000 Namur. Ouvert lun.–mar. 18:00–21:00, mer.–sam. 11:30–14:00 et 18:00–21:00, fermé le dimanche. Réservation : +32 492 92 18 39.">
+  <div class="wrap inf">
+    <header class="inf__hd">
+      <p class="kicker">Infos pratiques</p>
+      <h1 class="inf__h1">Rue de l'Ouvrage&nbsp;2, Namur.</h1>
+    </header>
+
+    <div class="grid inf__grid">
+      <section class="inf__hours" aria-labelledby="h-h">
+        <h2 id="h-h" class="inf__h2">Heures d'ouverture</h2>
+        <table class="hours">
+          <caption class="visually-hidden">Heures d'ouverture, midi et soir</caption>
+          <thead>
+            <tr><th scope="col"><span class="visually-hidden">Jour</span></th><th scope="col">Midi</th><th scope="col">Soir</th></tr>
+          </thead>
+          <tbody>
+            {horaires.map((h) => {
+              const midi = h.plages.find((p) => p.startsWith('11'));
+              const soir = h.plages.find((p) => p.startsWith('18'));
+              return (
+                <tr data-day={h.idx} class:list={{ closed: !h.plages.length }}>
+                  <th scope="row">{h.label}<span class="today-tag" hidden> · aujourd'hui</span></th>
+                  {h.plages.length ? (
+                    <>
+                      <td>{midi ?? <span class="dash" aria-label="fermé le midi">—</span>}</td>
+                      <td>{soir ?? '—'}</td>
+                    </>
+                  ) : (
+                    <td colspan="2">Fermé</td>
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="inf__contact" aria-labelledby="h-c">
+        <h2 id="h-c" class="inf__h2">Réserver</h2>
+        <p class="inf__tel"><a href={telHref}>{tel}</a></p>
+        <p class="inf__p">Par téléphone, ou via le module de réservation du site du restaurant (adultes et enfants).</p>
+        <a class="btn" href={reservationUrl} rel="noopener">Réserver en ligne</a>
+
+        <dl class="inf__dl">
+          <div><dt class="kicker">Adresse</dt><dd>{adresse}<br />{ville}<br /><a class="tlink" href={mapsUrl} rel="noopener">Ouvrir dans Google Maps <span class="arr" aria-hidden="true">↗</span></a></dd></div>
+          <div><dt class="kicker">E-mail</dt><dd><a class="tlink" href={`mailto:${email}`}>{email}</a></dd></div>
+          <div><dt class="kicker">Instagram</dt><dd><a class="tlink" href={instagram} rel="noopener">@tariki.restaurant</a></dd></div>
+          <div><dt class="kicker">Allergènes</dt><dd>Fruits à coque, produits laitiers, sésame&nbsp;: prévenez l'équipe lors de la réservation.</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <p class="meta inf__note">Accès, stationnement et accessibilité&nbsp;: informations à confirmer auprès du restaurant.</p>
+  </div>
+
+  <script>
+    // Jour courant à Namur (Europe/Brussels) : marque la ligne du tableau.
+    try {
+      const wd = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'Europe/Brussels' }).format(new Date());
+      const idx = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(wd);
+      const row = document.querySelector<HTMLTableRowElement>(`.hours tr[data-day="${idx}"]`);
+      if (row) {
+        row.classList.add('is-today');
+        row.querySelector<HTMLElement>('.today-tag')?.removeAttribute('hidden');
+      }
+    } catch {}
+  </script>
+</Base>
+
+<style>
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .inf { padding-block: clamp(2rem, 4vw, 3.5rem) var(--s-7); }
+  .inf__hd { display: flex; flex-direction: column; gap: var(--s-2); padding-bottom: var(--s-5); }
+  .inf__h1 { font-size: var(--t-display); font-weight: 800; letter-spacing: -0.035em; line-height: .95; max-width: 18ch; }
+  .inf__grid { border-top: 1px solid var(--ink); padding-top: var(--s-4); row-gap: var(--s-6); }
+  .inf__h2 { font-size: var(--t-xl); letter-spacing: -0.01em; margin-bottom: var(--s-3); }
+  .inf__hours { grid-column: 1 / span 6; }
+  .inf__contact { grid-column: 8 / span 5; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+
+  .hours { width: 100%; border-collapse: collapse; }
+  .hours thead th { text-align: left; font-size: var(--t-xs); font-weight: 600; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ochre-ink); padding-bottom: .6rem; }
+  .hours tbody th, .hours td { text-align: left; padding: .85rem 0; border-top: 1px solid var(--rule); font-weight: 400; }
+  .hours tbody th { font-weight: 700; width: 42%; }
+  .hours td { font-weight: 500; }
+  .hours tr.closed th, .hours tr.closed td { color: var(--ink-3); }
+  .dash { color: var(--ink-3); }
+  /* Marqueur « aujourd'hui » : l'ocre a ici un sens (le jour courant), pas un décor */
+  .hours tr.is-today th, .hours tr.is-today td { border-top: 2px solid var(--ink); }
+  .hours tr.is-today th::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ochre); margin-right: .55rem; vertical-align: .12em; }
+  .today-tag { font-weight: 500; color: var(--ochre-ink); }
+
+  .inf__tel { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .inf__tel a { text-decoration: none; }
+  .inf__tel a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .inf__p { color: var(--ink-2); max-width: 42ch; margin-bottom: var(--s-1); }
+  .inf__dl { width: 100%; margin-top: var(--s-5); }
+  .inf__dl > div { display: grid; grid-template-columns: 8rem 1fr; gap: var(--s-2); padding-block: .9rem; border-top: 1px solid var(--rule); }
+  .inf__dl dd { line-height: 1.6; }
+  .inf__note { margin-top: var(--s-6); }
+
+  @media (max-width: 900px) {
+    .inf__hours, .inf__contact { grid-column: 1 / -1; }
+  }
+  @media (max-width: 480px) {
+    .inf__dl > div { grid-template-columns: 1fr; gap: .3rem; }
+  }
+</style>

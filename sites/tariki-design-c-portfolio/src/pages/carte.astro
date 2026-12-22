@@ -1,0 +1,170 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import braises from '../assets/01-braises.jpg';
+import { soir, midi, formuleMidi, debutVoyage, prix, slug, reservationUrl, telHref, tel } from '../data/tariki';
+const avantFeu = soir.filter((c) => ['À grignoter', 'À partager'].includes(c.categorie));
+const feu = soir.find((c) => c.categorie === 'Au feu de bois')!;
+const apres = soir.filter((c) => ['Accompagnements', 'Desserts'].includes(c.categorie));
+const sommaire = [...soir.map((c) => c.categorie), 'Le midi'];
+---
+<Base
+  title="La carte · Tariki, Namur"
+  description="La carte de Tariki : mezzés à partager, grillades au feu de bois (kefta, tawook, magret, maquereau), desserts, et le midi sandwichs à 9 € et formule à 17 €."
+  current="carte"
+>
+  <section class="section carte-tete">
+    <div class="wrap tete">
+      <div class="stack" style="--flow: 1.25rem">
+        <p class="eyebrow">Le soir, du lundi au samedi · le midi, du mercredi au samedi</p>
+        <h1 class="display">La carte</h1>
+        <p class="lead measure">Volontairement courte. On commence par grignoter, on partage les mezzés, puis viennent les grillades au charbon et à flamme ouverte.</p>
+      </div>
+      <aside class="notes small" aria-label="À savoir">
+        <p><strong>Allergènes</strong> signalés sur la carte&nbsp;: fruits à coque, lait, sésame. Signalez vos allergies en réservant.</p>
+        <p class="muted">Prix en euros, d’après la carte en ligne du restaurant (à confirmer).</p>
+      </aside>
+    </div>
+    <nav class="wrap sommaire" aria-label="Sections de la carte">
+      <ul>
+        {sommaire.map((s) => <li><a href={`#${slug(s)}`}>{s}</a></li>)}
+      </ul>
+    </nav>
+  </section>
+
+  <div class="paper rule-top">
+    <div class="wrap section groupes">
+      {avantFeu.map((c) => (
+        <section class="groupe reveal" aria-labelledby={slug(c.categorie)}>
+          <h2 id={slug(c.categorie)} class="h2 groupe__titre">{c.categorie}</h2>
+          <ul class="plats">
+            {c.plats.map((p) => (
+              <li class="plat">
+                <span class="plat__nom">{p.nom}</span><span class="plat__fil" aria-hidden="true"></span><span class="plat__prix">{prix(p.prix)}</span>
+                <span class="plat__desc">{p.description}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <aside class="voyage reveal" aria-labelledby="voyage">
+        <p class="eyebrow">Pour commencer à deux ou plus</p>
+        <h2 id="voyage" class="title">Le début du voyage</h2>
+        <p class="small">Une sélection de mezzés à partager avant les grillades&nbsp;: houmous, rakakat, halloumi, falafel.</p>
+        <p class="voyage__prix tnum">{prix(debutVoyage.prix)} <span class="small">par personne, min. 2 pers.</span></p>
+        <p class="small muted">Proposé sur une version de la carte du restaurant&nbsp;: à confirmer.</p>
+      </aside>
+    </div>
+  </div>
+
+  <!-- La bande nuit de la page : les grillades, littéralement dans les braises -->
+  <section class="night feu" aria-labelledby={slug(feu.categorie)}>
+    <div class="night__bg">
+      <Picture src={braises} formats={['avif', 'webp']} widths={[640, 1280, 1920]} sizes="100vw" alt="" loading="lazy" />
+    </div>
+    <div class="wrap section feu__inner">
+      <div class="stack reveal" style="--flow: 1rem">
+        <p class="eyebrow">Le cœur de la carte</p>
+        <h2 id={slug(feu.categorie)} class="h1">{feu.categorie}</h2>
+        <p class="muted measure">Grillades au charbon, flammes ouvertes, cuisson lente, fumée et épices.</p>
+      </div>
+      <ul class="plats reveal">
+        {feu.plats.map((p) => (
+          <li class="plat">
+            <span class="plat__nom">{p.nom}</span><span class="plat__fil" aria-hidden="true"></span><span class="plat__prix">{prix(p.prix)}</span>
+            <span class="plat__desc">{p.description}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap section groupes">
+    {apres.map((c) => (
+      <section class="groupe reveal" aria-labelledby={slug(c.categorie)}>
+        <h2 id={slug(c.categorie)} class="h2 groupe__titre">{c.categorie}</h2>
+        <ul class="plats">
+          {c.plats.map((p) => (
+            <li class="plat">
+              <span class="plat__nom">{p.nom}</span><span class="plat__fil" aria-hidden="true"></span><span class="plat__prix">{prix(p.prix)}</span>
+              <span class="plat__desc">{p.description}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <section class="paper rule-top" aria-labelledby="le-midi">
+    <div class="wrap section midi">
+      <div class="stack reveal" style="--flow: 1rem">
+        <p class="eyebrow">Du mercredi au samedi, 11:30–14:00</p>
+        <h2 id="le-midi" class="h1">Le midi</h2>
+        <p class="muted measure">{midi.categorie.replace('Midi : ', '').replace(/^./, (m) => m.toUpperCase())}.</p>
+      </div>
+      <div class="reveal">
+        <ul class="plats">
+          {midi.plats.map((p) => (
+            <li class="plat">
+              <span class="plat__nom">{p.nom}</span><span class="plat__fil" aria-hidden="true"></span><span class="plat__prix">{prix(p.prix)}</span>
+              <span class="plat__desc">{p.description}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="formule">
+          <div class="plat">
+            <span class="plat__nom">{formuleMidi.nom}</span><span class="plat__fil" aria-hidden="true"></span><span class="plat__prix">{prix(formuleMidi.prix)}</span>
+            <span class="plat__desc">{formuleMidi.description}.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap fin reveal">
+      <h2 class="h2">Une table ce soir&nbsp;?</h2>
+      <div class="actions">
+        <a class="btn btn--secondary" href={reservationUrl} rel="noopener">Réserver une table</a>
+        <a class="btn btn--ghost btn--ghost-ink tnum" href={telHref}>{tel}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .carte-tete { padding-bottom: var(--spacing-lg); }
+  .tete { display: grid; gap: var(--spacing-lg); align-items: end; }
+  @media (min-width: 64rem) { .tete { grid-template-columns: 8fr 4fr; } }
+  .notes { border-left: 2px solid var(--color-secondary); padding-left: 1.25rem; display: grid; gap: 0.75rem; max-width: 26rem; }
+  .sommaire { margin-top: var(--spacing-xl); }
+  .sommaire ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .sommaire a {
+    display: inline-flex; align-items: center; min-block-size: 2.5rem; padding: 0 1rem;
+    border: 1px solid var(--color-rule); border-radius: var(--radius-full);
+    text-decoration: none; font-size: var(--text-body-sm); font-weight: 500;
+    transition: background-color var(--t-state), border-color var(--t-state);
+  }
+  .sommaire a:hover { background: var(--color-neutral); border-color: var(--color-primary); }
+
+  .groupes { display: grid; gap: var(--spacing-xl) var(--spacing-xl); }
+  @media (min-width: 64rem) { .groupes { grid-template-columns: 1fr 1fr; } }
+  .groupe__titre { padding-bottom: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--color-primary); }
+  .voyage { background: var(--color-surface); border: 1px solid var(--color-rule); padding: clamp(1.5rem, 3vw, 2.25rem); display: grid; gap: 0.75rem; align-self: start; }
+  .voyage__prix { font-family: var(--serif); font-size: var(--fs-h2); color: var(--color-tertiary); font-variation-settings: 'opsz' 72; }
+  .voyage__prix .small { font-family: var(--sans); color: var(--color-on-surface-muted); }
+
+  .feu__inner { display: grid; gap: var(--spacing-lg); }
+  @media (min-width: 64rem) { .feu__inner { grid-template-columns: 5fr 7fr; gap: var(--spacing-xl); align-items: start; } }
+  .feu :global(.night__bg::after) { background: linear-gradient(180deg, rgb(14 17 18 / 0.92) 0%, rgb(14 17 18 / 0.8) 60%, rgb(14 17 18 / 0.55) 100%); }
+  .feu .plat__nom { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem); }
+
+  .midi { display: grid; gap: var(--spacing-lg); }
+  @media (min-width: 64rem) { .midi { grid-template-columns: 5fr 7fr; gap: var(--spacing-xl); } }
+  .formule { margin-top: 1.75rem; padding: 1.25rem 1.5rem; background: var(--color-primary); color: var(--color-on-primary); }
+  .formule .plat__prix { color: var(--color-secondary); }
+  .formule .plat__desc { color: var(--color-on-night-muted); }
+  .formule .plat__fil { border-color: rgb(244 237 225 / 0.28); }
+
+  .fin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; }
+</style>
