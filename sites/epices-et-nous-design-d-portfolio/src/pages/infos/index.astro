@@ -1,0 +1,114 @@
+---
+import Base from '../../layouts/Base.astro';
+import Services from '../../components/Services.astro';
+import { Image } from 'astro:assets';
+import facade from '../../assets/photos/13-facade.jpg';
+import { resto, services, heure, reservationUrl, telHref, telAffiche, mapsUrl } from '../../data/resto';
+---
+<Base
+  page="infos"
+  title="Infos & accès"
+  description="Horaires, adresse et réservation d'Épices & Nous : chaussée de Marche 561, 5101 Erpent (Namur). Ouvert du mardi au samedi. Réservation en ligne ou au +32 81 31 32 24."
+>
+  <header class="intro wrap">
+    <p class="label">Infos &amp; accès</p>
+    <h1 class="display">Réserver, venir, nous trouver.</h1>
+  </header>
+
+  <section class="reserver wrap" aria-labelledby="reserver-titre">
+    <div class="reserver__main">
+      <h2 id="reserver-titre" class="h-md">Réserver une table</h2>
+      <p class="lead">En ligne sur le module de réservation du restaurant, ou par téléphone.</p>
+      <div class="reserver__actions">
+        <a class="btn btn--primary" href={reservationUrl} rel="noopener">Réserver en ligne</a>
+        <a class="btn" href={telHref}>Appeler le {telAffiche}</a>
+      </div>
+      <p class="muted reserver__note">Le menu 3 services (52&nbsp;€) est servi par table entière.</p>
+    </div>
+  </section>
+
+  <section class="horaires band-night" aria-labelledby="horaires-titre">
+    <div class="wrap horaires__grid">
+      <div>
+        <p class="label">Horaires habituels</p>
+        <h2 id="horaires-titre" class="h-lg">Du mardi au samedi.</h2>
+        <p class="muted horaires__exc">Fermetures exceptionnelles et congés : annoncés par le restaurant, à vérifier avant de venir.</p>
+      </div>
+      <Services tone="night" size="lg" />
+      <dl class="horaires__liste">
+        {services.map((s) => (
+          <div class:list={['horaires__row', !s.midi && !s.soir && 'is-closed']}>
+            <dt>{s.long}</dt>
+            <dd class="tnum">
+              {!s.midi && !s.soir ? 'Fermé' : [s.midi && heure(s.midi), s.soir && heure(s.soir)].filter(Boolean).join(' · ')}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="adresse wrap" aria-labelledby="adresse-titre">
+    <figure class="adresse__photo photo">
+      <Image src={facade} alt="Façade du restaurant et son enseigne Épices & Nous Restaurant, sous un ciel bleu" widths={[400, 640, 900, 1200]} sizes="(min-width: 900px) 40vw, 100vw" quality={70} loading="lazy" />
+    </figure>
+    <div class="adresse__text">
+      <p class="label">Adresse</p>
+      <h2 id="adresse-titre" class="h-lg">
+        <span>{resto.adresse.rue} {resto.adresse.numero}</span><br />
+        <span>{resto.adresse.cp} Erpent (Namur)</span>
+      </h2>
+      <a class="link-arrow" href={mapsUrl} rel="noopener">Itinéraire dans Google Maps
+        <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+
+      <dl class="pratique">
+        <div><dt class="label">Téléphone</dt><dd><a href={telHref}>{telAffiche}</a></dd></div>
+        <div><dt class="label">Facebook</dt><dd><a href={resto.reseaux.facebook} rel="noopener">facebook.com/epices.et.nous</a></dd></div>
+        <div><dt class="label">À confirmer</dt><dd class="muted">Parking, accès pour personnes à mobilité réduite, privatisation et groupes : renseignez-vous par téléphone.</dd></div>
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { padding-block: 64px 40px; display: grid; gap: 20px; }
+  .intro h1 { max-width: 14ch; }
+  @media (min-width: 900px) { .intro { padding-block: 104px 56px; } }
+
+  .reserver { padding-bottom: 72px; }
+  .reserver__main { display: grid; gap: 16px; padding-top: 32px; border-top: 1px solid var(--color-primary); }
+  .reserver__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .reserver__note { font-size: var(--type-body-sm); }
+  @media (min-width: 900px) {
+    .reserver__main { grid-template-columns: 1fr 1.4fr; column-gap: var(--gutter); align-items: start; }
+    .reserver__main > :not(h2) { grid-column: 2; }
+    .reserver__main h2 { grid-row: 1 / span 3; }
+  }
+
+  .horaires { padding-block: 80px; }
+  .horaires__grid { display: grid; gap: 48px; }
+  .horaires h2 { margin-top: 12px; }
+  .horaires__exc { margin-top: 16px; font-size: var(--type-body-sm); max-width: 36ch; }
+  .horaires__liste { margin: 0; border-top: 1px solid rgb(255 255 255 / 0.18); }
+  .horaires__row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgb(255 255 255 / 0.18); }
+  .horaires__row dt { font-family: var(--font-display); font-weight: 500; }
+  .horaires__row dd { margin: 0; text-align: right; }
+  .horaires__row.is-closed { color: var(--color-on-night-muted); }
+  @media (min-width: 1000px) {
+    .horaires { padding-block: 112px; }
+    .horaires__grid { grid-template-columns: 1fr 1fr 1.1fr; column-gap: var(--gutter); align-items: start; }
+  }
+
+  .adresse { display: grid; gap: 40px; padding-block: 88px; }
+  .adresse__photo { aspect-ratio: 4 / 5; }
+  .adresse__text { display: grid; gap: 20px; align-content: start; }
+  .pratique { margin: 16px 0 0; display: grid; border-top: 1px solid var(--color-line); }
+  .pratique > div { padding: 16px 0; border-bottom: 1px solid var(--color-line); display: grid; gap: 4px; }
+  .pratique dd { margin: 0; }
+  @media (min-width: 900px) {
+    .adresse { grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); padding-block: 136px; }
+    .adresse__photo { grid-column: 1 / span 5; }
+    .adresse__text { grid-column: 7 / span 6; align-self: center; }
+  }
+</style>
