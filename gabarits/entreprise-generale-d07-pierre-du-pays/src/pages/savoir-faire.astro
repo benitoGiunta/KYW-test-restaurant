@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Visite from '../components/Visite.astro';
+import { matieres, textes } from '../data/site';
+import { asset, u } from '../lib/url';
+// Trois détails recadrés en grand (photos de l'entreprise : neuf-08, exterieur-04, annexe-08), un par matière.
+const alts: Record<string, string> = { brique: 'Façade en brique autour d’une baie cintrée', 'pierre-bleue': 'Marches d’entrée en pierre bleue devant une porte en bois', bois: 'Angle d’un bardage en bois vu de dessous' };
+const g = (id: string, w: number) => asset(`photos/detail/${id}-grand-${w}.webp`);
+const t = textes.savoirFaire;
+---
+<Base title="Savoir-faire : brique, pierre bleue, bois" description={t.intro}>
+  <header class="tete">
+    <h1>{t.titre}</h1>
+    <p>{t.intro}</p>
+  </header>
+  <nav class="triptyque" aria-label="Les trois matières">
+    {matieres.map((m, i) => (
+      <a class="triptyque__tuile" href={`#${m.id}`}>
+        <img src={g(m.id, 960)} srcset={`${g(m.id, 480)} 480w, ${g(m.id, 960)} 960w`} sizes="(max-width: 767px) 100vw, 33vw" alt={alts[m.id]} width="960" height="1200" decoding="async" fetchpriority={i === 0 ? 'high' : undefined} />
+        <span class="triptyque__nom">{m.nom}</span>
+        <span class="triptyque__phrase">{m.phrase}</span>
+      </a>
+    ))}
+  </nav>
+  <div class="travaux3">
+  {matieres.map((m) => (
+    <section class="matiere" id={m.id} aria-labelledby={`t-${m.id}`}>
+      <div>
+        <h2 id={`t-${m.id}`}>{m.nom}</h2>
+        <ul>{m.travaux.map((x) => <li>{x}</li>)}</ul>
+        <p class="matiere__liens">
+          <a class="btn btn--clair" href={u(`/rendez-vous/?detail=${m.id}`)}>Voir ce détail chez vous<span class="sr-only"> : {m.nom.toLowerCase()}</span></a>
+          <a class="link" href={u(`/realisations/${m.realisation}/`)}>Voir la réalisation<span class="sr-only"> en {m.nom.toLowerCase()}</span></a>
+        </p>
+      </div>
+    </section>
+  ))}
+  </div>
+  <Visite />
+</Base>

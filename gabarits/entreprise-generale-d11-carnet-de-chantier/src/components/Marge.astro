@@ -1,0 +1,20 @@
+---
+import Index from './Index.astro';
+import { site, telHref } from '../data/site';
+interface Props { actif?: string }
+const { actif } = Astro.props;
+const e = site.entreprise;
+---
+<aside class="marge" aria-label="Marge du carnet">
+  <a class="marge__tel" href={telHref()}>{e.telephone}</a>
+  {e.horaires_bureau?.map((h) => <p class="muted">Bureau : {h.jours}, {h.heures.replace('-', ' à ')}</p>)}
+  <Index actif={actif} />
+</aside>
+<script>
+  // Index déplié en desktop, replié en mobile (rejoué après chaque transition de page).
+  import { onPage } from '../engine';
+  onPage(() => {
+    const bureau = matchMedia('(min-width: 861px)').matches;
+    document.querySelectorAll<HTMLDetailsElement>('[data-index]').forEach((d) => (d.open = bureau));
+  });
+</script>

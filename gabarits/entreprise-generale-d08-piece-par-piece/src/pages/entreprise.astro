@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { site, textes, parties, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+---
+<Base theme="lin" title="Entreprise" description={`${e.nom}, entreprise générale à ${e.adresse.commune} : le fondateur, l'équipe, les engagements et la zone d'intervention.`}>
+  <header class="tete tete--ent">
+    <div class="tete--ent__texte">
+      <h1 class="titre-mega">{textes.interlocuteurTitre}</h1>
+      <p class="lead">{textes.interlocuteurTexte}</p>
+      <p><a class="btn btn--primary" href={u('/devis/')}>Demander un devis</a></p>
+    </div>
+    {/* Révision 2 : la colonne de l'enfilade, tous services allumés, et la bande des cinq parties. */}
+    <aside class="vert coordonne" aria-labelledby="coordonne-titre">
+      <h2 class="coordonne__titre" id="coordonne-titre">{textes.coordonneTitre}</h2>
+      <ul class="allumes">
+        {site.services.map((s) => <li class="allumes__li est-allume"><a href={u(`/services/#${s.id}`)}>{s.nom}</a></li>)}
+      </ul>
+      <p class="coordonne__sous">{textes.coordonneParties}</p>
+      <ul class="coordonne__parties">
+        {parties.map((p) => <li><a href={u(`/#${p.id}`)}><span class="vignette__cadre"><Photo src={p.photo} alt="" sizes="(min-width: 900px) 7vw, 18vw" /></span><span class="coordonne__nom">{p.court}</span></a></li>)}
+      </ul>
+    </aside>
+  </header>
+
+  <section class="bande">
+    <div class="grille">
+      <div class="grille__colonne stack">
+        <h2 class="titre-l">L’équipe</h2>
+        <p>{textes.equipeLigne}</p>
+        {site.experience_annees && <p>Le fondateur apporte {site.experience_annees} ans d'expérience dans le bâtiment.</p>}
+        {e.fondee && <p>Entreprise inscrite en {e.fondee}.</p>}
+      </div>
+      <ul class="equipe grille__reste">
+        {textes.equipeCellules.map((c) => <li><span class="equipe__n">{c.n}</span><strong>{c.nom}</strong>{c.role && <span>{c.role}</span>}</li>)}
+      </ul>
+    </div>
+    <figure class="pleine"><Photo src="photos/transformation-02.webp" alt="Façade d'un bâtiment en pierre en cours d'isolation, avec deux ouvriers sur le chantier" /></figure>
+  </section>
+
+  <section class="bande">
+    <div class="grille">
+      <h2 class="titre-l grille__colonne">Comment se passe un chantier</h2>
+      <ol class="filets grille__reste">
+        {site.methode.map((m) => <li><strong>{m.titre}</strong> {m.texte} {(m.placeholder || m.illustratif) && <span class="exemple">exemple</span>}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="bande">
+    <div class="grille">
+      <div class="grille__colonne stack">
+        <h2 class="titre-l">Engagements</h2>
+        <ul class="engagements">{site.engagements.map((g) => <li>{g}</li>)}</ul>
+      </div>
+      <div class="grille__reste stack">
+        <h2 class="titre-l">Vérifiable</h2>
+        <ul class="filets">{site.garanties.map((g) => <li><strong>{g.nom}</strong> {g.detail}. Source : {g.preuve}.</li>)}</ul>
+        <h2 class="titre-l">Zone</h2>
+        <p>{site.zone.communes.join(', ')}.</p>
+        <p>{adresseLigne()}. <a class="link" href={telHref()}>{e.telephone}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

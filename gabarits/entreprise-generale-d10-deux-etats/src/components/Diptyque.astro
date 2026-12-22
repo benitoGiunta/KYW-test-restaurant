@@ -1,0 +1,35 @@
+---
+// Deux photos d'un même album, côte à côte. Contrat (DESIGN.md) : les colonnes viennent de --a / --b ; les légendes-états
+// sont des boutons qui agrandissent une des deux photos (clavier, mouvement réduit).
+import { dimensions, srcsetEtat, sizesPaire, type Paire } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { paire: Paire; titre: string; critical?: boolean }
+const { paire, titre, critical = false } = Astro.props;
+---
+<div class="diptyque" data-diptyque data-format={paire.format} data-sens={paire.sens} data-actif="0">
+  <div class="diptyque__vues" role="group" aria-label={`${titre} : deux états`}>
+    {paire.etats.map((e, i) => (
+      <figure class="etat" data-n={i + 1}>
+        <div class="etat__cadre">
+          <img
+            src={asset(e.petite)}
+            srcset={srcsetEtat(e, asset)}
+            sizes={sizesPaire(paire)}
+            alt={e.alt}
+            width={dimensions[e.src].largeur}
+            height={dimensions[e.src].hauteur}
+            style={`object-position: ${e.position}`}
+            loading={critical ? undefined : 'lazy'}
+            fetchpriority={critical && i === (paire.sens === 'inverse' ? 1 : 0) ? 'high' : undefined}
+            decoding="async"
+          />
+        </div>
+        <figcaption>
+          <button type="button" class="etat__legende" data-etat={i + 1} aria-pressed="false" title="Agrandir cette photo">
+            <span class="visually-hidden">Agrandir : </span>{e.legende}
+          </button>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</div>

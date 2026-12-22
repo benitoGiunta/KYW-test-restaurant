@@ -1,0 +1,18 @@
+---
+// Case photo d'un chantier : vignette cadrée, type et nombre de photos, titre, description (marquée si d'exemple).
+import Photo from './Photo.astro';
+import Exemple from './Exemple.astro';
+import type { Realisation } from '../data/site';
+import { u } from '../lib/url';
+interface Props { r: Realisation; niveau?: 'h2' | 'h3'; critical?: boolean }
+const { r, niveau = 'h3', critical = false } = Astro.props;
+const Titre = niveau;
+const p = r.photos.find((x) => !x.avant) ?? r.photos[0];
+const types: Record<Realisation['type'], string> = { renovation: 'Rénovation', extension: 'Extension', neuf: 'Construction neuve', energetique: 'Isolation', interieur: 'Intérieur' };
+---
+<a class="case case--lien chantier" href={u(`/realisations/${r.slug}/`)} data-type={r.type} data-reveal={critical ? undefined : 'fade'}>
+  <figure><Photo src={p.src} alt={p.alt} critical={critical} /></figure>
+  <span class="etiquette">{types[r.type]} · {r.photos.length} photos</span>
+  <Titre class="chantier__titre">{r.titre}</Titre>
+  <p class="chantier__texte">{r.texte}{r.illustratif && <> <Exemple texte="description d'exemple" /></>}</p>
+</a>

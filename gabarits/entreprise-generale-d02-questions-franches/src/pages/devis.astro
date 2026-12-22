@@ -1,0 +1,87 @@
+---
+// Parcours principal : la demande de devis. Page de contact en même temps (téléphone, e-mail, adresse).
+import Base from '../layouts/Base.astro';
+import PageQuestion from '../components/PageQuestion.astro';
+import { site, adresseLigne, telHref, textes } from '../data/site';
+const e = site.entreprise;
+// Le formulaire en trois étapes titrées ; un champ absent des données n'est pas rendu, un champ inconnu va à la 3e.
+const groupes = [
+  { titre: 'Les travaux et le lieu', champs: ['type_travaux', 'commune', 'surface'] },
+  { titre: 'Le budget et l’échéance', champs: ['budget', 'echeance'] },
+  { titre: 'Votre projet et vos coordonnées', champs: [] as string[], contact: true },
+].map((g, i, tous) => ({ ...g, champs: g.contact ? site.devis.champs.filter((c) => !tous.some((x) => x.champs.includes(c))) : g.champs.filter((c) => site.devis.champs.includes(c)) }));
+const libelles: Record<string, string> = { type_travaux: 'Type de travaux', commune: 'Commune', surface: 'Surface (m²)', budget: 'Budget envisagé', echeance: 'Échéance', message: 'Votre projet', pieces_jointes: 'Photos ou plans' };
+---
+<Base title="Devis et contact" description={`Demander un devis à ${e.nom} : par téléphone au ${e.telephone}, par e-mail ou via le formulaire.`}>
+  <PageQuestion debut="Et votre question" fin="à vous ?">
+    <Fragment slot="col">
+      <p class="lead">Le devis est gratuit. Appelez, écrivez, ou décrivez votre projet en trois étapes.</p>
+      {site.devis.delai_reponse && <p class="lead">{site.devis.delai_reponse}</p>}
+      <div class="actions">
+        <a class="tel" href={telHref()}>{e.telephone}</a>
+        {e.email && <a class="btn" href={`mailto:${e.email}`}>Écrire un e-mail</a>}
+      </div>
+    </Fragment>
+    <p class="muted form__note">Formulaire de démonstration sans serveur : la validation prépare un e-mail dans votre messagerie. Les fichiers sont à joindre à cet e-mail.</p>
+    <form class="form" data-devis data-email={e.email ?? ''}>
+      {groupes.map((g, i) => (
+        <fieldset>
+          <legend><span>{i + 1}</span>{g.titre}</legend>
+          {g.champs.map((c) => c === 'pieces_jointes' ? (
+            <div class="fichier">
+              <span class="fichier__titre">{libelles[c]}</span>
+              <label class="btn fichier__btn"><input type="file" name={c} multiple data-fichier />Joindre des photos ou des plans</label>
+              <span class="fichier__etat muted" data-fichier-etat aria-live="polite">Aucun fichier joint</span>
+            </div>
+          ) : (
+            <label>{libelles[c] ?? c}
+              {c === 'type_travaux' ? <select name={c} required>{site.services.map((s) => <option>{s.nom}</option>)}</select>
+                : c === 'message' ? <textarea name={c} rows="4" required></textarea>
+                : <input type="text" name={c} required={c === 'commune'} />}
+            </label>
+          ))}
+          {g.contact && <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>}
+          {g.contact && <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>}
+        </fieldset>
+      ))}
+      <div class="actions"><button class="btn btn--plein" type="submit">Préparer l’e-mail</button></div>
+    </form>
+  </PageQuestion>
+
+  <section class="section h-mousse">
+    <div class="wrap grille espace">
+      <div class="g-titre stack">
+        <h2 class="section__titre">Coordonnées</h2>
+        <p>{adresseLigne()}</p>
+        {e.horaires_bureau && <dl class="horaires">{e.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>}
+      </div>
+      <div class="g-corps">
+        <h2 class="section__titre">Questions rapides</h2>
+        {site.faq.map((f) => <details><summary>{f.q}</summary><div class="detail"><p>{f.r}</p></div></details>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return; // tourne sur chaque page : vérifier la présence
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de devis')}&body=${encodeURIComponent(corps)}`;
+    };
+    // Le contrôle fichier natif (en anglais) est masqué : le bouton français dit ce qui est joint.
+    const fichier = form.querySelector<HTMLInputElement>('[data-fichier]');
+    const etat = form.querySelector<HTMLElement>('[data-fichier-etat]');
+    const joints = () => {
+      const n = fichier?.files?.length ?? 0;
+      if (etat) etat.textContent = n ? `${n} fichier${n > 1 ? 's' : ''} joint${n > 1 ? 's' : ''} : ${[...fichier!.files!].map((f) => f.name).join(', ')}` : 'Aucun fichier joint';
+    };
+    fichier?.addEventListener('change', joints);
+    form.addEventListener('submit', envoyer);
+    return () => { form.removeEventListener('submit', envoyer); fichier?.removeEventListener('change', joints); };
+  });
+</script>

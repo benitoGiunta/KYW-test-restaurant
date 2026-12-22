@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import Bon from '../components/Bon.astro';
+import Photo from '../components/Photo.astro';
+import { site, telHref } from '../data/site';
+import { comparables, liensOfficiels, verifications } from '../data/bon';
+import { u } from '../lib/url';
+const e = site.entreprise;
+const altDe = (src: string) => site.realisations.flatMap((r) => r.photos).find((p) => p.src === src)?.alt ?? '';
+---
+<Base>
+  <Bon />
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-split="words">Deux voies</h2>
+      <div class="souches">
+        <article class="souche souche--bon" data-reveal="up">
+          <p class="souche__code"><span class="souche__lettre" aria-hidden="true">A</span>Par écrit</p>
+          <h3>Je sais ce que je veux</h3>
+          <p>Remplissez les quatre cases et envoyez la fiche. Le devis est annoncé gratuit.</p>
+          <p class="souche__ligne"><span data-compte>0</span>/4 cases remplies</p>
+          <a class="btn btn--primary" href="#main" data-voie-bon>Remplir le bon</a>
+        </article>
+        <article class="souche souche--tel" data-reveal="up" data-delay="0.1">
+          <p class="souche__code"><span class="souche__lettre" aria-hidden="true">B</span>De vive voix</p>
+          <h3>J’ai besoin d’un avis</h3>
+          <p>Décrivez le lieu de vive voix et convenez d’une visite sur place.</p>
+          <p class="souche__ligne">Visite sur place, à convenir</p>
+          <a class="btn" href={telHref()}>Appeler le {e.telephone}</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="comparables" data-comparables>
+    <div class="wrap">
+      <h2 class="section__title" data-split="words">Projets comparables</h2>
+      <p class="muted">Des photos de chantiers de l’entreprise, choisies selon le type de travaux répondu. <span data-comp-type></span></p>
+      {Object.entries(comparables).map(([cle, photos]) => (
+        <div class="comp" data-comp={cle} hidden={cle !== ''}>
+          {photos.map((p) => <figure><Photo src={p} alt={altDe(p)} /></figure>)}
+        </div>
+      ))}
+      <p><a class="link" href={u('/realisations/')}>Voir toutes les réalisations</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-split="words">Ce qui se passe ensuite</h2>
+      <div class="talon-etapes">
+        <div class="talon-etapes__tete">
+          <p class="talon-etapes__titre">Suite du bon · six étapes</p>
+          <p class="talon-etapes__note">De la visite à la réception définitive. <span class="exemple">Durées d’exemple</span></p>
+        </div>
+        <ol class="temps">
+          {site.methode.map((m) => (
+            <li data-reveal="up">
+              <span class="temps__n" aria-hidden="true">{m.n}</span>
+              <h3>{m.titre}</h3>
+              <p>{m.texte} {m.illustratif && <span class="exemple">Étape d’exemple</span>}</p>
+              {m.duree && <p class="temps__duree">{m.duree} <span class="sr-only">(durée d’exemple)</span></p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap verif-bloc">
+      <h2 class="section__title" data-split="words">TVA et permis : ce qu’on vérifie</h2>
+      <div class="stack">
+        <p>{verifications.tva}</p>
+        <p>{verifications.permis}</p>
+        <p><a class="link" href={liensOfficiels.tva.url} rel="noopener">{liensOfficiels.tva.libelle}</a></p>
+        <p><a class="link" href={u('/tva-et-permis/')}>Lire les renvois officiels</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  import { lire, libelle } from '../lib/fiche';
+  onPage(() => {
+    const bloc = document.querySelector<HTMLElement>('[data-comparables]');
+    if (!bloc) return;
+    const voie = document.querySelector<HTMLAnchorElement>('[data-voie-bon]')!;
+    const maj = () => {
+      const type = lire().type ?? '';
+      bloc.querySelectorAll<HTMLElement>('[data-comp]').forEach((g) => (g.hidden = g.dataset.comp !== type));
+      const f = lire(); voie.textContent = ['type', 'commune', 'age', 'surface'].every((k) => f[k as keyof typeof f]) ? 'Envoyer la fiche' : 'Remplir le bon';
+      bloc.querySelector('[data-comp-type]')!.textContent = type ? `Type choisi : ${libelle('type', type)}.` : '';
+    };
+    const aller = (ev: Event) => { ev.preventDefault(); document.querySelector('[data-bon]')!.scrollIntoView({ block: 'start' }); document.querySelector<HTMLElement>('[data-question][data-actif] h2, [data-fin] button')?.focus({ preventScroll: true }); };
+    document.addEventListener('fiche:change', maj);
+    voie.addEventListener('click', aller);
+    maj();
+    return () => { document.removeEventListener('fiche:change', maj); voie.removeEventListener('click', aller); };
+  });
+</script>

@@ -1,0 +1,32 @@
+---
+// Couverture d'un numéro : photo recadrée en 4:5 (bords nets) ; la teinte du numéro est une pastille légendée,
+// à côté du numéro. Pas de transition:name : la photo et le titre suivis jusqu'à l'article sont nommés au clic
+// par motion/setup.ts (un seul élément nommé par page, sinon la View Transition échoue).
+import { dimensions, magazine, numeroDe, fmtNumero, libellesType, realisationDe, photoDe, type Numero } from '../data/site';
+import { asset, u } from '../lib/url';
+import { teinte } from '../lib/teinte';
+// `revue` : forme de couverture miniature (archive) : nom de la revue et grand numéro en tête, titre au pied, sur papier.
+interface Props { numero: Numero; lien?: boolean; legende?: boolean; critical?: boolean; courant?: boolean; revue?: boolean }
+const { numero: n, lien = true, legende = true, critical = false, courant = false, revue = false } = Astro.props;
+const no = numeroDe(n.slug);
+const src = n.couverture.src;
+const d = dimensions[src];
+const type = libellesType[realisationDe(n.slug).type];
+const Balise = lien ? 'a' : 'div';
+---
+<Balise class:list={['couverture', { 'couverture--revue': revue }]} href={lien ? u(`/numeros/${n.slug}/`) : undefined} aria-current={courant ? 'page' : undefined} style={`--teinte:${n.couverture.teinte ?? teinte(src)}`}>
+  {revue && <span class="couverture__tete" aria-hidden="true"><span class="couverture__plaque">{magazine.titre}</span><span class="couverture__no">{String(no).padStart(2, '0')}</span></span>}
+  <span class="couverture__cadre">
+    <picture>
+    {critical && n.couverture.mobile && <source media="(max-width: 767px)" srcset={asset(n.couverture.mobile)} />}
+    <img src={asset(src)} alt={photoDe(src).alt} width={d.largeur} height={d.hauteur} style={`object-position:${n.couverture.position}`}
+      loading={critical ? 'eager' : 'lazy'} fetchpriority={critical ? 'high' : undefined} data-critical={critical ? '' : undefined} decoding="async" />
+    </picture>
+  </span>
+  {legende && (
+    <span class="couverture__legende">
+      <span class="numero"><span class="couverture__teinte" aria-hidden="true"></span>{fmtNumero(no)} · {type}</span>
+      <span class="couverture__titre"><span class="trait">{n.titre}</span></span>
+    </span>
+  )}
+</Balise>

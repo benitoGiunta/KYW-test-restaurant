@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import DevisForm from '../components/DevisForm.astro';
+import Dessin from '../components/Dessin.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+const e = site.entreprise;
+---
+<Base title="Devis et contact" description={`Demander un devis à ${e.nom} : au ${e.telephone}, par e-mail ou via le formulaire.`}>
+  <section class="entete wrap">
+    <h1>Votre devis</h1>
+    <p class="lead">Gratuit. Dites-nous ce que vous voulez ajouter et où. Réponse sous deux jours ouvrables<span class="exemple">exemple</span></p>
+    <div class="actions">
+      <a class="btn" href={telHref()}>Appeler le {e.telephone}</a>
+      {e.email && <a class="btn" href={`mailto:${e.email}`}>Écrire un e-mail</a>}
+    </div>
+  </section>
+
+  <section class="section wrap devis devis--page">
+    <div class="devis__colonne">
+      <figure class="devis__maquette" data-maquette>
+        <Dessin poses={['annexe', 'garage', 'carport', 'terrasse']} />
+        <figcaption class="muted" data-maquette-legende aria-live="polite">Les quatre volumes que l'entreprise pose contre une maison</figcaption>
+      </figure>
+      <h2>Coordonnées</h2>
+      <p>{adresseLigne()}</p>
+      {e.horaires_bureau && <dl class="horaires">{e.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>}
+      {site.aides?.map((a) => (
+        <div class="aide">
+          <h3>{a.nom}{a.illustratif && <span class="exemple">exemple</span>}</h3>
+          <p>{a.texte}</p>
+          <a class="link" href={a.lien_officiel} rel="noopener">Conditions officielles (SPF Finances)</a>
+        </div>
+      ))}
+    </div>
+    <DevisForm />
+  </section>
+
+  <section class="section wrap">
+    <h2>Questions fréquentes</h2>
+    <div class="faq">{site.faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}</div>
+  </section>
+</Base>

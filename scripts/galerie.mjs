@@ -2,6 +2,9 @@
 // Génère dist/gabarits/index.html : galerie des gabarits publiés (aperçu, nom, pitch, cible) depuis directions.json et gabarits/<id>/apercu.png.
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { slugsPortfolio } from './portfolio.mjs';
+// Les gabarits des autres corps de métier ont leur galerie sous /portfolio/<slug>/.
+const autres = slugsPortfolio().map((s) => `${s}-`);
 const racine = resolve(new URL('..', import.meta.url).pathname);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let directions = [];
@@ -10,7 +13,7 @@ const parId = Object.fromEntries(directions.map((d) => [d.id, d]));
 const dg = join(racine, 'dist/gabarits');
 mkdirSync(dg, { recursive: true });
 // publié = construit ET livré (RAPPORT.md présent)
-const publies = existsSync(dg) ? readdirSync(dg).filter((g) => existsSync(join(dg, g, 'index.html')) && existsSync(join(racine, 'gabarits', g, 'RAPPORT.md'))).sort() : [];
+const publies = existsSync(dg) ? readdirSync(dg).filter((g) => !autres.some((p) => g.startsWith(p)) && existsSync(join(dg, g, 'index.html')) && existsSync(join(racine, 'gabarits', g, 'RAPPORT.md'))).sort() : [];
 const cartes = publies.map((id) => {
   const d = parId[id] || {};
   const ap = join(racine, 'gabarits', id, 'apercu.png');

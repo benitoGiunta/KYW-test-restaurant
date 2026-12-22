@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const types: Record<string, string> = { renovation: 'Rénovation', extension: 'Extension', neuf: 'Construction neuve', energetique: 'Rénovation énergétique', interieur: 'Aménagement intérieur' };
+const presents = [...new Set(site.realisations.map((r) => r.type))];
+const legende = { avant: 'Avant', pendant: 'Pendant le chantier', apres: 'Après' } as const;
+---
+<Base title="Réalisations" description={`Photos de chantiers de ${site.entreprise.nom} : extensions, constructions neuves, rénovations et abords.`}>
+  <section class="hero wrap">
+    <h1 class="hero__title">Des chantiers en photos</h1>
+    <p class="hero__baseline lead">Les photos sont celles de l’entreprise. Les titres, les textes, les communes, les années, les surfaces, les durées et les contraintes sont des exemples à confirmer.</p>
+    <div class="filtre" role="group" aria-label="Filtrer par type de travaux" data-filtre>
+      <button type="button" class="reponse" data-filtre-type="" aria-pressed="true">Tous</button>
+      {presents.map((t) => <button type="button" class="reponse" data-filtre-type={t} aria-pressed="false">{types[t]}</button>)}
+    </div>
+  </section>
+  {site.realisations.map((r) => (
+    <section class="section" id={r.slug} data-chantier={r.type}>
+      <div class="wrap chantier">
+        <div class="chantier__tete">
+          <h2 class="section__title">{r.titre}</h2>
+          <p>{r.texte}</p>
+          <dl class="mini-fiche">
+            <div><dt><span class="repere__num" aria-hidden="true">1</span>Travaux</dt><dd>{types[r.type]}</dd></div>
+            <div><dt><span class="repere__num" aria-hidden="true">2</span>Commune</dt><dd>{r.commune ?? 'à confirmer'}</dd></div>
+            <div><dt><span class="repere__num" aria-hidden="true">3</span>Année</dt><dd>{r.annee ?? 'à confirmer'}</dd></div>
+            <div><dt><span class="repere__num" aria-hidden="true">4</span>Surface</dt><dd>{r.surface_m2 ? `${r.surface_m2} m²` : 'à confirmer'}</dd></div>
+            <div><dt><span class="repere__num" aria-hidden="true">5</span>Durée</dt><dd>{r.duree_mois ? `${r.duree_mois} mois` : 'à confirmer'}</dd></div>
+            <div><dt><span class="repere__num" aria-hidden="true">6</span>Contrainte</dt><dd>{r.contrainte ?? 'à confirmer'}</dd></div>
+          </dl>
+          {r.illustratif && <p><span class="exemple">Titre, texte et données d’exemple</span></p>}
+          <p><a class="btn btn--primary" href={`${u('/')}?type=${({ extension: 'extensions', neuf: 'construction-neuve', interieur: 'interieur' } as Record<string, string>)[r.type] ?? 'renovation'}`}>Un projet comme celui-ci</a></p>
+        </div>
+        <div class="chantier__photos">
+          {r.photos.map((p) => (
+            <figure data-reveal="up">
+              <div class="cadre"><Photo src={p.src} alt={p.alt} /></div>
+              <figcaption>{legende[p.etape]}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const boutons = [...document.querySelectorAll<HTMLButtonElement>('[data-filtre-type]')];
+    const clic = (ev: Event) => {
+      const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-filtre-type]');
+      if (!b) return;
+      const t = b.dataset.filtreType;
+      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('[data-chantier]').forEach((s) => (s.hidden = !!t && s.dataset.chantier !== t));
+    };
+    document.addEventListener('click', clic);
+    return () => document.removeEventListener('click', clic);
+  });
+</script>

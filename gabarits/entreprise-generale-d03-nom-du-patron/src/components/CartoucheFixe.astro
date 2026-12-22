@@ -1,0 +1,25 @@
+---
+// Cartouche réduit, persistant d'une feuille à l'autre (élément de la signature).
+import { site, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+---
+<aside class="fixe" aria-label="Coordonnées" data-cartouche transition:persist="cartouche">
+  <a class="fixe__case fixe__tel" href={telHref()}><span class="etiquette">Téléphone</span><span class="fixe__valeur">{e.telephone}</span></a>
+  {e.email && <a class="fixe__case fixe__mail" href={`mailto:${e.email}`}><span class="etiquette">E-mail</span><span class="fixe__valeur">{e.email}</span></a>}
+  <p class="fixe__case fixe__adresse"><span class="etiquette">Adresse</span><span class="fixe__valeur">{adresseLigne()}</span></p>
+  <a class="fixe__case fixe__devis" href={u('/devis/')}>Devis</a>
+</aside>
+
+<script>
+  import { onPage } from '../engine';
+  // Sur l'accueil, le grand cartouche suffit : le réduit n'apparaît qu'une fois le grand sorti de l'écran.
+  onPage(() => {
+    const grand = document.querySelector('[data-cartouche-accueil]');
+    if (!grand) return;
+    const racine = document.documentElement;
+    const io = new IntersectionObserver(([en]) => racine.classList.toggle('grand-passe', !en.isIntersecting), { threshold: 0.15 });
+    io.observe(grand);
+    return () => { io.disconnect(); racine.classList.remove('grand-passe'); };
+  });
+</script>

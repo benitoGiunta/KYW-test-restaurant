@@ -1,0 +1,44 @@
+---
+// Contact : la fiche en cours, l'envoi, les coordonnées et la FAQ.
+import Base from '../layouts/Base.astro';
+import Fiche from '../components/Fiche.astro';
+import Envoi from '../components/Envoi.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+---
+<Base title="Devis et contact" description={`Demander un devis à ${e.nom} : par téléphone au ${e.telephone} ou en préparant votre fiche.`}>
+  <section class="hero wrap">
+    <h1 class="hero__title">Envoyer votre demande</h1>
+    <p class="hero__baseline lead">La fiche part avec votre message. <a class="link" href={u('/')}>Modifier les réponses</a></p>
+  </section>
+
+  <section class="section">
+    <div class="wrap contact">
+      <div class="contact__form"><Envoi /></div>
+      <aside class="contact__fiche" aria-label="Votre fiche"><Fiche /></aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <div class="stack">
+        <h2 class="section__title">Coordonnées</h2>
+        <p>{adresseLigne()}</p>
+        <p><a class="link" href={telHref()}>{e.telephone}</a></p>
+        {e.email && <p><a class="link" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {e.horaires_bureau && <dl class="horaires">{e.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>}
+      </div>
+      <div class="stack">
+        <h2 class="section__title">Questions fréquentes</h2>
+        {site.faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  import { peindre } from '../lib/fiche';
+  onPage(() => { if (document.querySelector('[data-envoi-form]')) peindre(); });
+</script>

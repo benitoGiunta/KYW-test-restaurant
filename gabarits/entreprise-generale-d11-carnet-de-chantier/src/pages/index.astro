@@ -1,0 +1,75 @@
+---
+// Couverture (planche 00) puis suite de planches, le patron, les services et le devis.
+import Base from '../layouts/Base.astro';
+import Marge from '../components/Marge.astro';
+import Index from '../components/Index.astro';
+import Planche from '../components/Planche.astro';
+import Patron from '../components/Patron.astro';
+import Services from '../components/Services.astro';
+import DevisForm from '../components/DevisForm.astro';
+import Cadre from '../components/Cadre.astro';
+import Methode from '../components/Methode.astro';
+import Zone from '../components/Zone.astro';
+import { site, albums, planche, couverture, selectionAccueil, etendue, telHref } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+const une = planche(couverture);
+---
+<Base>
+  <section class="wrap couverture">
+    <div class="couverture__tete">
+      <p class="mono muted">Pl. 00</p>
+      <h1 class="couverture__titre" data-repere-titre data-pose="intro">{e.nom}<Cadre /></h1>
+    </div>
+    <div class="stack">
+      <p class="lead">Construction, rénovation et extension de maisons à {e.adresse.commune}.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/devis/')}>Devis</a>
+        <a class="btn" href={telHref()}>{e.telephone}</a>
+      </div>
+      <Index />
+    </div>
+    <Planche planche={une} lien={`/albums/${une.album.slug}/#pl-${une.n}`} critical />
+  </section>
+
+  <div class="wrap page">
+    <Marge />
+    <div class="contenu">
+      {albums.map((a) => (
+        <section data-album={a.slug}>
+          <div class="intertitre">
+            <h2>{a.nom}</h2>
+            <a class="link mono" href={u(`/albums/${a.slug}/`)}>Voir l’album, {etendue(a)}</a>
+          </div>
+          {(() => {
+            const [maitresse, ...vignettes] = selectionAccueil[a.slug] ?? [];
+            return <>
+              {maitresse && <Planche planche={planche(maitresse)} lien={`/albums/${a.slug}/#pl-${maitresse}`} variante="maitresse" />}
+              {vignettes.length > 0 && <div class:list={['rangee', `rangee--${vignettes.length}`]}>
+                {vignettes.map((n, j) => <Planche planche={planche(n)} lien={`/albums/${a.slug}/#pl-${n}`} variante="vignette" sizes={vignettes.length === 3 && j === 0 ? '(max-width: 860px) 100vw, 25vw' : undefined} />)}
+              </div>}
+            </>;
+          })()}
+        </section>
+      ))}
+
+      <section class="bloc" id="patron">
+        <h2 class="bloc__titre">Le patron</h2>
+        <Patron />
+      </section>
+      <section class="bloc" id="services">
+        <h2 class="bloc__titre">Services</h2>
+        <Services />
+      </section>
+      <section class="bloc" id="methode">
+        <h2 class="bloc__titre">Méthode</h2>
+        <Methode />
+      </section>
+      <section class="bloc" id="devis">
+        <h2 class="bloc__titre">À vous : décrivez votre chantier</h2>
+        <Zone />
+        <DevisForm />
+      </section>
+    </div>
+  </div>
+</Base>

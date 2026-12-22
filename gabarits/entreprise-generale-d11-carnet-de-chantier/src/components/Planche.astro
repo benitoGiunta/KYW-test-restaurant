@@ -1,0 +1,44 @@
+---
+// Une planche : photo entière, cadre à repères (coordonnées en % stockées avec la photo), légende mono.
+// variante : « maitresse » (pleine largeur de la colonne), « vignette » (dans une rangée ou une paire), sinon courante.
+// Au survol, la photo se resserre sur la zone cadrée (origine du zoom = centre du cadre ; photo et cadre zooment ensemble).
+import { dimensions, pl, type Planche } from '../data/site';
+import { asset, u } from '../lib/url';
+import Cadre from './Cadre.astro';
+interface Props { planche: Planche; lien?: string; critical?: boolean; sizes?: string; variante?: 'maitresse' | 'vignette' }
+const { planche: p, lien, critical = false, variante, sizes = variante === 'vignette' ? '(max-width: 860px) 50vw, 25vw' : '(max-width: 860px) 100vw, 70vw' } = Astro.props;
+const d = dimensions[p.src];
+const ratio = d.largeur / d.hauteur;
+const [x, y, w, h] = p.cadre;
+const Enveloppe = lien ? 'a' : 'div';
+// Revue de collection (F2) : variante 640w pour le téléphone (vignettes, 4G lente), puis 960w et l'original.
+const srcset = [
+  d.largeur > 640 && `${asset(p.src.replace('.webp', '-640.webp'))} 640w`,
+  d.petite > 640 && d.petite < d.largeur && `${asset(p.src.replace('.webp', '-960.webp'))} ${d.petite}w`,
+  `${asset(p.src)} ${d.largeur}w`,
+].filter(Boolean).join(', ');
+// La ligne « Repère » ne s'affiche que si elle nomme autre chose que la légende.
+const norme = (t: string) => t.toLowerCase().replace(/[’']/g, "'");
+const repereUtile = !norme(p.legende).includes(norme(p.repere));
+// Révision 2 : sur les planches fortes (pas les vignettes), le repère est posé en étiquette sur le cadre ;
+// la ligne « Repère » de la légende ne reste que sur les vignettes.
+const etiquette = variante !== 'vignette' ? p.repere : undefined;
+const place = y >= 12 ? 'haut' : y + h <= 88 ? 'bas' : 'dedans';
+const droite = x > 50;
+---
+<figure class:list={['planche', variante && `planche--${variante}`, { 'planche--haute': ratio < 1 && !variante }]} style={`--ratio:${ratio.toFixed(3)}`} id={`pl-${p.n}`} data-planche data-pose={critical ? 'intro' : ''}>
+  <Enveloppe class="planche__lien" href={lien ? u(lien) : undefined} aria-label={lien ? `${pl(p.n)} : ${p.legende}` : undefined}>
+    <div class="planche__photo">
+      <div class="planche__zoom" style={`transform-origin:${x + w / 2}% ${y + h / 2}%`}>
+        <img src={asset(p.src)} srcset={srcset} sizes={sizes}
+          alt={p.legende} width={d.largeur} height={d.hauteur} decoding="async" loading={critical ? undefined : 'lazy'} fetchpriority={critical ? 'high' : undefined} data-critical={critical ? '' : undefined} />
+        <Cadre style={`left:${x}%;top:${y}%;width:${w}%;height:${h}%`} etiquette={etiquette} place={place} droite={droite} />
+      </div>
+    </div>
+  </Enveloppe>
+  <figcaption>
+    <span class="planche__num">{pl(p.n)}</span>
+    <span data-legende>{p.legende}</span>
+    {repereUtile && !etiquette && <span class="planche__repere">Repère : {p.repere}</span>}
+  </figcaption>
+</figure>

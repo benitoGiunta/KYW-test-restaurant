@@ -1,0 +1,35 @@
+---
+// Section de devis : formulaire et coordonnées. Partagée par l'accueil et la page devis.
+import FormDevis from './FormDevis.astro';
+import Coupe from './Coupe.astro';
+import Exemple from './Exemple.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+const e = site.entreprise;
+interface Props { niveau?: 'h1' | 'h2' }
+const { niveau: Titre = 'h2' } = Astro.props;
+---
+<section class="devis section" id="devis" aria-labelledby="devis-titre">
+  <div class="wrap g12">
+    <div class="devis__intro">
+      <Titre class="titre" id="devis-titre">Votre demande de devis</Titre>
+      <p class="lead">Le devis est gratuit. Eric Depasse, bachelier en construction, suit le chantier sur place chaque jour.</p>
+      <figure class="devis__coupe">
+        <Coupe class="coupe--vignette" />
+        <figcaption data-compte aria-hidden="true">Aucun poste choisi</figcaption>
+      </figure>
+      <dl class="coords">
+        <div><dt>Téléphone</dt><dd><a class="link" href={telHref()}>{e.telephone}</a></dd></div>
+        {e.email && <div><dt>E-mail</dt><dd><a class="link" href={`mailto:${e.email}`}>{e.email}</a></dd></div>}
+        <div><dt>Adresse</dt><dd>{adresseLigne()}</dd></div>
+        {e.horaires_bureau && <div><dt>Bureau</dt><dd>{e.horaires_bureau.map((h) => `${h.jours}, ${h.heures}`).join(' ; ')}</dd></div>}
+        <div><dt>Réponse</dt><dd>{site.devis.delai_reponse ?? <>Sous trois jours ouvrables <Exemple texte="délai d'exemple" /></>}</dd></div>
+        <div><dt>Zone</dt><dd>{site.zone.communes.join(', ')}</dd></div>
+      </dl>
+    </div>
+    <div class="devis__form"><FormDevis /></div>
+    <ul class="garanties" aria-label="Garanties">
+      {site.garanties.map((g) => <li><strong>{g.nom}</strong> {g.detail}.</li>)}
+      {site.experience_annees && <li><strong>{site.experience_annees} ans d'expérience</strong> d'Eric Depasse dans la construction.</li>}
+    </ul>
+  </div>
+</section>

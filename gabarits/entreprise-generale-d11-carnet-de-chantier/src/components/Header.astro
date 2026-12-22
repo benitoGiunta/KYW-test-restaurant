@@ -1,0 +1,24 @@
+---
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const liens = [
+  { href: u('/albums/'), label: 'Albums', court: '' },
+  { href: u('/le-patron/'), label: 'Le patron', court: 'Patron' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+// Nom court en mobile (dernier mot), pour tenir l'en-tête sur une ligne.
+const nom = site.entreprise.nom.trim();
+const coupe = nom.lastIndexOf(' ');
+const [avant, court] = coupe > 0 ? [nom.slice(0, coupe + 1), nom.slice(coupe + 1)] : ['', nom];
+---
+<header class="header">
+  <div class="wrap header__inner">
+    <a class="header__brand" href={u('/')} aria-label={nom}><span class="header__long">{avant}</span>{court}</a>
+    <nav class="nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.court ? <><span class="nav__long">{l.label}</span><span class="nav__court">{l.court}</span></> : l.label}</a>)}
+      <a href={u('/#services')}>Services</a>
+      <a class="btn btn--primary" href={u('/devis/')} aria-current={courant(u('/devis/'))}>Devis</a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import PageQuestion from '../components/PageQuestion.astro';
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="Réalisations" description={`Photos de chantiers de ${site.entreprise.nom} : extensions, maison en brique, transformation en pierre, abords et salle de bain.`}>
+  <PageQuestion debut="Vous avez" fin="déjà fait ça ?">
+    <Fragment slot="col">
+      <p class="lead">Des chantiers, photographiés sur place.</p>
+      <p class="muted">Les titres et les descriptions de ces fiches sont rédigés pour la maquette : à confirmer par l’entreprise.</p>
+      <ol class="colonne__index">{site.realisations.map((r, i) => <li><a href={`#${r.slug}`}>{i + 1} {r.titre}</a></li>)}</ol>
+    </Fragment>
+    {site.realisations.map((r, n) => (
+      <article class="fiche" id={r.slug}>
+        <div class="fiche__texte stack">
+          <h2>{r.titre}</h2>
+          <p>{r.texte}</p>
+          {r.illustratif && <p><span class="marque">Titre et description à confirmer</span></p>}
+          <p><a class="link" href={u('/devis/')}>Un projet du même genre ? Demander un devis<span class="sr-only"> ({r.titre})</span></a></p>
+        </div>
+        <div class="fiche__photos">{r.photos.map((p, i) => <Photo src={p.src} alt={p.alt} critical={n === 0 && i === 0} sizes={i === 0 ? '(min-width: 900px) 55vw, 100vw' : '(min-width: 900px) 27vw, 50vw'} />)}</div>
+      </article>
+    ))}
+  </PageQuestion>
+  <section class="soir h-soir">
+    <div class="wrap">
+      <h2 class="section__titre">Et chez vous ?</h2>
+      <div class="actions"><a class="tel" href={telHref()}>{site.entreprise.telephone}</a><a class="btn btn--plein" href={u('/devis/')}>Demander un devis</a></div>
+    </div>
+  </section>
+</Base>

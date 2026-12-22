@@ -1,0 +1,128 @@
+---
+// Accueil : la coupe et ses cases, une section par poste, TVA, devis.
+import Base from '../layouts/Base.astro';
+import Coupe from '../components/Coupe.astro';
+import Ajouter from '../components/Ajouter.astro';
+import BlocDevis from '../components/BlocDevis.astro';
+import Exemple from '../components/Exemple.astro';
+import Photo from '../components/Photo.astro';
+import { site, postes } from '../data/site';
+const aussi = site.services.filter((s) => s.id !== 'toiture-facade');
+const vitrine = ['maison-brique-baie-cintree', 'annexe-brique-foncee', 'salle-de-bain-sous-toiture'].map((slug) => site.realisations.find((r) => r.slug === slug)!);
+const une = (r: (typeof site.realisations)[number]) => r.photos.find((p) => !p.avant) ?? r.photos[0];
+import { u } from '../lib/url';
+const [toit, murs, sols, combles] = postes;
+const tva = site.aides[0];
+---
+<Base>
+  <section class="outil aplat" aria-labelledby="outil-titre">
+    <div class="outil__in wrap">
+      <h1 class="outil__titre" id="outil-titre">Que voulez-vous faire à votre maison&nbsp;?</h1>
+      <p class="outil__chapo">Touchez les postes sur la coupe : le trait les cerne et votre demande de devis se compose.</p>
+      <figure class="outil__coupe plan"><Coupe numeros /></figure>
+      <ul class="legende" aria-hidden="true">
+        {postes.map((p) => <li><label for={`pastille-${p.id}`} data-bulle={p.id}><span>{p.numero}</span>{p.nom}</label></li>)}
+      </ul>
+      <div class="outil__pied">
+        <p class="outil__compte" data-compte aria-live="polite">Aucun poste choisi</p>
+        <a class="btn envoyer" href="#devis"><span data-envoyer>Demander un devis</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="aussi wrap" aria-labelledby="aussi-titre">
+    <h2 class="aussi__titre" id="aussi-titre">Et aussi, de la fondation à la finition</h2>
+    <p class="aussi__chapo">{site.entreprise.nom}, entreprise générale à Malonne, construit, agrandit et rénove aussi.</p>
+    <ul class="aussi__liste">
+      {aussi.map((s, i) => (
+        <li>
+          <a class="aussi__lien" href={u(`/devis/?travaux=${s.id}`)}>
+            <span class="aussi__numero" aria-hidden="true">{String(i + 5).padStart(2, '0')}</span>
+            <span class="aussi__nom">{s.nom}</span>
+            <span class="aussi__resume">{s.resume}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="aussi__zone">Zone d'intervention : {site.zone.communes.join(', ')}.</p>
+  </section>
+
+  <div class="postes" id="postes">
+    <section class="poste section" id={toit.id} aria-labelledby={`t-${toit.id}`}>
+      <div class="wrap g12">
+        <figure class="poste__grande" data-reveal="fade"><Photo src={toit.photos[0].src} alt={toit.photos[0].alt} /></figure>
+        <div class="poste__texte poste__texte--droite">
+          <p class="poste__numero">{toit.numero}</p>
+          <h2 class="titre" data-split="lines" id={`t-${toit.id}`}>{toit.nom}</h2>
+          <p class="lead">{toit.detail}</p>
+          <ul class="inclus">{toit.inclus.map((i) => <li>{i}</li>)}</ul>
+          <Ajouter poste={toit.id} />
+        </div>
+      </div>
+    </section>
+
+    <section class="poste section" id={murs.id} aria-labelledby={`t-${murs.id}`}>
+      <div class="wrap g12">
+        <div class="poste__texte">
+          <p class="poste__numero">{murs.numero}</p>
+          <h2 class="titre" data-split="lines" id={`t-${murs.id}`}>{murs.nom}</h2>
+          <p class="lead">{murs.detail}</p>
+          <ul class="inclus">{murs.inclus.map((i) => <li>{i}</li>)}</ul>
+          <Ajouter poste={murs.id} />
+        </div>
+        <div class="poste__duo" data-reveal="fade">
+          <figure><Photo src={murs.photos[1].src} alt={murs.photos[1].alt} /><figcaption>Isolation de façade en cours</figcaption></figure>
+          <figure><Photo src={murs.photos[0].src} alt={murs.photos[0].alt} /><figcaption>Angle d'un bardage en bois</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <div class="section poste-paire">
+      <div class="wrap g12">
+        {[sols, combles].map((p) => (
+          <section class="poste poste--trait" id={p.id} aria-labelledby={`t-${p.id}`}>
+            <Coupe repere={p.id} class="coupe--vignette" />
+            {p.photos[0] && <figure class="poste__photo" data-reveal="fade"><Photo src={p.photos[0].src} alt={p.photos[0].alt} /></figure>}
+            <p class="poste__numero">{p.numero}</p>
+            <h2 class="titre" data-split="lines" id={`t-${p.id}`}>{p.nom}</h2>
+            <p class="lead">{p.detail}</p>
+            <ul class="inclus">{p.inclus.map((i) => <li>{i}</li>)}</ul>
+            <Ajouter poste={p.id} />
+          </section>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <section class="section vitrine" aria-labelledby="vitrine-titre">
+    <div class="wrap">
+      <h2 class="titre" id="vitrine-titre">Sur le chantier</h2>
+      <ul class="vitrine__liste">
+        {vitrine.map((r) => (
+          <li>
+            <a class="vitrine__lien" href={u(`/realisations/#${r.slug}`)}>
+              <figure><Photo src={une(r).src} alt={une(r).alt} /></figure>
+              <span class="poste__numero">{r.type === 'neuf' ? 'Construction neuve' : r.type === 'extension' ? 'Extension' : 'Intérieur'}</span>
+              <span class="vitrine__nom">{r.titre}</span>
+            </a>
+            {r.illustratif && <Exemple texte="titre d'exemple" />}
+          </li>
+        ))}
+      </ul>
+      <p><a class="link" href={u('/realisations/')}>Voir les {site.realisations.length} chantiers</a></p>
+    </div>
+  </section>
+
+  <section class="tva section" aria-labelledby="tva-titre">
+    <div class="wrap g12">
+      <h2 class="titre tva__titre" id="tva-titre">{tva.nom} <Exemple texte="information d'exemple" /></h2>
+      <div class="tva__texte">
+        <p class="lead">{tva.texte}</p>
+        <p><a class="link" href={tva.lien_officiel!} rel="noopener">{tva.lien_libelle}</a></p>
+        <p><a class="link" href={u('/tva-et-demarches/')}>Primes, permis et démarches</a></p>
+      </div>
+    </div>
+  </section>
+
+  <BlocDevis />
+</Base>

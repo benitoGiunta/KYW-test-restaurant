@@ -88,3 +88,13 @@ français, vouvoiement, sans tiret cadratin ni remplissage.
 - **Contraste** : le texte doux se calcule sur les deux arrêts de chaque dégradé de fond, ≥ 4,5:1.
 - Données d'exemple en rouleau ou carrousel : chaque élément porte sa pastille « exemple » (≥ 12 px) et la fin de la
   bande renvoie au contenu réel.
+
+## Leçons intégrées
+
+- (22/12/2026) Offre et contenus obligatoires : tous les services, réalisations, champs de devis, méthode et zone de `donnees.json` sont visibles sur une page (hors FAQ repliée et JSON-LD), même si la signature ne porte que sur une partie.
+- (22/12/2026) La signature se lit sur chaque page intérieure et chaque fiche (même composant ou même mécanique, avec ses données propres), pas seulement à l'accueil ; vérifier toutes les routes dans `dist/`.
+- (22/12/2026) À 390 px, une signature fondée sur une composition se recompose (côte à côte, geste au défilement), elle ne s'empile pas.
+- (22/12/2026) Préchargeur : accueil seulement, une fois par session (classe posée dans le `<head>`), moins de 1,5 s sortie comprise, sans attendre images ni JS ; aucun nœud de loader ailleurs.
+- (22/12/2026) Images : variantes (640/960, jamais plus larges que la source) et `sizes` égal à la largeur réelle de la case (100vw pour un bandeau) ; image LCP sans reveal, `eager` + `fetchpriority=high` (une seule au premier écran mobile) ; préchargement avec le même `imagesrcset`.
+- (22/12/2026) Grille de photos à nombre variable : aucune photo seule qui s'étire ou troue la grille (`min-height:0`, image en `position:absolute` dans une case à ratio).
+- (22/12/2026) Chapitre au scrub : l'état actif bascule sur le titre de la légende, pour que jauge, dessin et texte affichent le même numéro.

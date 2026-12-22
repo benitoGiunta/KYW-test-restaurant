@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import Plateau from '../components/Plateau.astro';
+import Dessin from '../components/Dessin.astro';
+import Photo from '../components/Photo.astro';
+import DevisForm from '../components/DevisForm.astro';
+import { site, volumes, volumeInitial, telHref } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+const [annexe, garage, carport, terrasse] = volumes;
+const devis = (id: string) => `${u('/devis/')}?volume=${id}`;
+---
+<Base>
+  <Plateau />
+
+  <section class="triptyque wrap" id="annexe" style="--v: var(--c-annexe)" aria-labelledby="h-annexe">
+    <div class="triptyque__texte">
+      <div class="maquette" aria-hidden="true"><Dessin poses={['annexe']} /></div>
+      <h2 id="h-annexe" class="titre-volume" data-split="lines">{annexe.nom}</h2>
+      <p class="lead">{annexe.phrase}</p>
+      <ul class="travaux">{annexe.travaux.map((t) => <li>{t}</li>)}</ul>
+      <a class="btn btn--volume" href={devis('annexe')}>Devis pour {annexe.ce}</a>
+    </div>
+    <figure class="triptyque__grande" data-reveal="fade"><Photo src={annexe.photo!} alt={annexe.alt} /></figure>
+    <div class="triptyque__vignettes">
+      {annexe.vignettes.map((p) => <figure data-reveal="fade"><Photo src={p.src} alt={p.alt} /></figure>)}
+    </div>
+  </section>
+
+  <section class="bloc" id="garage" style="--v: var(--c-garage)" aria-labelledby="h-garage">
+    <div class="bloc__aplat">
+      <div class="maquette maquette--plaque" aria-hidden="true"><Dessin poses={['garage']} /></div>
+      <h2 id="h-garage" class="titre-volume" data-split="lines">{garage.nom}</h2>
+      <p class="lead">{garage.phrase}</p>
+      <ul class="travaux">{garage.travaux.map((t) => <li>{t}</li>)}</ul>
+      <a class="btn btn--clair" href={devis('garage')}>Devis pour {garage.ce}</a>
+    </div>
+    <div class="bloc__photos">
+      <figure class="bloc__grande" data-reveal="fade"><Photo src={garage.photo!} alt={garage.alt} sizes="(max-width: 767px) 100vw, 60vw" /></figure>
+      {garage.vignettes.map((p) => <figure data-reveal="fade"><Photo src={p.src} alt={p.alt} /></figure>)}
+    </div>
+  </section>
+
+  <section class="isole wrap" id="carport" style="--v: var(--c-carport)" aria-labelledby="h-carport">
+    <div class="isole__dessin"><Dessin poses={['carport']} label="Dessin d'un carport posé contre la maison : une toiture plate sur poteaux, au-dessus d'une voiture" /></div>
+    <div class="isole__texte">
+      <h2 id="h-carport" class="titre-volume" data-split="lines">{carport.nom}</h2>
+      <p class="lead">{carport.phrase}</p>
+      <p>L'entreprise réalise des carports. Aucune photo de carport n'est publiée pour l'instant&nbsp;: demandez-en au téléphone.</p>
+      <ul class="travaux">{carport.travaux.map((t) => <li>{t}</li>)}</ul>
+      <a class="btn btn--volume" href={devis('carport')}>Devis pour {carport.ce}</a>
+    </div>
+  </section>
+
+  <section class="pano" id="terrasse" style="--v: var(--c-terrasse)" aria-labelledby="h-terrasse">
+    <figure class="pano__grande" data-reveal="fade"><Photo src={terrasse.photo!} alt={terrasse.alt} sizes="100vw" /></figure>
+    <div class="wrap pano__cols">
+      <div>
+        <div class="maquette" aria-hidden="true"><Dessin poses={['terrasse']} /></div>
+      <h2 id="h-terrasse" class="titre-volume" data-split="lines">{terrasse.nom}</h2>
+        <p class="lead">{terrasse.phrase}</p>
+        <a class="btn btn--volume" href={devis('terrasse')}>Devis pour {terrasse.ce}</a>
+      </div>
+      <ul class="travaux">{terrasse.travaux.map((t) => <li>{t}</li>)}</ul>
+      <div class="pano__vignettes">
+        {terrasse.vignettes.map((p) => <figure data-reveal="fade"><Photo src={p.src} alt={p.alt} /></figure>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section chantier wrap" aria-labelledby="h-chantier">
+    <h2 id="h-chantier" data-split="lines">Chantier chez vous</h2>
+    <p class="chantier__phrase">Le patron est présent chaque jour sur le chantier. Le devis est gratuit, et clair jusqu'à la fin des travaux.</p>
+    <div class="actions">
+      <a class="btn" href={telHref()}>Appeler le {e.telephone}</a>
+      <a class="link" href={u('/entreprise/')}>Qui construit chez vous</a>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="h-methode">
+    <h2 id="h-methode" data-split="lines">Comment ça se passe</h2>
+    <ol class="methode">
+      {site.methode.map((m) => (
+        <li data-reveal="up">
+          <span class="methode__n">{m.n}</span>
+          <h3>{m.titre}</h3>
+          <p>{m.texte}{m.illustratif && <span class="exemple">exemple</span>}{m.duree && <span class="methode__duree">Durée&nbsp;: {m.duree}<span class="exemple">exemple</span></span>}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section wrap devis" aria-labelledby="h-devis">
+    <div>
+      <h2 id="h-devis" data-split="lines">Votre devis</h2>
+      <p class="lead">Le volume posé sur le plateau est déjà choisi.</p>
+      <p class="devis__tel"><a class="link" href={telHref()}>{e.telephone}</a></p>
+      <p class="muted">Lundi au vendredi, 08:00-19:00</p>
+    </div>
+    <DevisForm court volume={volumeInitial ?? undefined} />
+  </section>
+</Base>

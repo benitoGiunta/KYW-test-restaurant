@@ -22,3 +22,12 @@ Entrées : `gabarits/<slug>-<id>/JURY-<p>.md` (ou la section du gabarit dans `RE
    la preuve. Mets `ETAT.md` à jour.
 5. Si une correction révèle une lacune de méthode, rends dans `amendements` le paragraphe exact à ajouter à un prompt
    de `agents/portfolio-creation/roles/` (sinon tableau vide).
+
+## Leçons intégrées
+
+- (22/12/2026) Toute correction de composition se mesure après la passe : hauteur des deux colonnes, y des lignes d'une rangée, hauteur totale de page à 390 (hausse > 15 % sans contenu neuf = à reprendre), `scrollWidth - innerWidth` = 0 à 360 et 390.
+- (22/12/2026) Une correction de transition ou de signature de mouvement se prouve par le geste du visiteur (clic sur la carte ou le bouton porteur), capturé en vol puis à l'arrivée.
+- (22/12/2026) `transition:name` jamais dans le balisage d'éléments répétés : le poser à la demande sur les seuls éléments cliqués.
+- (22/12/2026) Photos « sales » : balayer toutes les photos, pas seulement celles citées, puis confirmer à la vue (le vert d'un coin peut être du gazon).
+- (22/12/2026) Signature abandonnée sur une page : la recomposer avec le composant de signature et du contenu réel, pas un cadre décoratif.
+- (22/12/2026) Réviseurs en parallèle : sous-dossier scratchpad et port propres au gabarit ; confirmer un `keyboard.stuck` par un parcours d'au moins 40 Tab.

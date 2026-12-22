@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Piste from '../components/Piste.astro';
+import { site, parties, textes } from '../data/site';
+import { u } from '../lib/url';
+// Correspondance service → type de travaux du formulaire (même ordre que textes.typesTravaux).
+const type = (i: number) => encodeURIComponent(textes.typesTravaux[i] ?? textes.typesTravaux[0]);
+const combien = ['', 'Une partie', 'Deux parties', 'Trois parties', 'Quatre parties', 'Cinq parties'];
+---
+<Base theme="lin" title="Services" description={`Les services de ${site.entreprise.nom} : construction neuve, rénovation, extensions, toiture, façade et aménagements intérieurs et extérieurs.`}>
+  <header class="tete">
+    <h1 class="titre-mega">{textes.introServices}</h1>
+    <nav class="tete__ancres" aria-label="Services">
+      {site.services.map((s) => <a class="link" href={`#${s.id}`}>{s.nom}</a>)}
+    </nav>
+    <p class="exemple">{textes.noteServices}</p>
+  </header>
+
+  {site.services.map((s, i) => {
+    const ici = parties.filter((p) => p.services.includes(s.id));
+    const chantiers = site.realisations.filter((r) => r.type === s.segment);
+    return (
+      <section class:list={['bande service', { vert: i % 2 === 0 }]} id={s.id}>
+        <div class="grille">
+          <div class="grille__colonne stack">
+            <h2 class="titre-l">{s.nom}</h2>
+            <p class="lead">{s.resume}</p>
+            <ul class="filets">{s.inclus.map((x) => <li>{x}</li>)}</ul>
+            <p><a class="btn btn--primary" href={u(`/devis/?type=${type(i)}`)}>Devis : {textes.typesTravaux[i]?.toLowerCase()}</a></p>
+          </div>
+          <div class="grille__reste">
+            {ici.length > 0 ? (
+              <Fragment>
+                <h3 class="sous-titre">{combien[ici.length]} de l’enfilade</h3>
+                <Piste label={`Parties : ${s.nom}`} sizes="(min-width: 900px) 40vw, 84vw" items={ici.map((p) => ({ src: p.photo, alt: p.alt, legende: p.titre, href: u(`/#${p.id}`) }))} />
+              </Fragment>
+            ) : (
+              <Fragment>
+                <h3 class="sous-titre">Chantiers d’annexes</h3>
+                <Piste label={`Chantiers : ${s.nom}`} sizes="(min-width: 900px) 40vw, 84vw" items={chantiers.map((r) => ({ src: r.photos[0].src, alt: r.photos[0].alt, legende: r.titre, href: u(`/realisations/?service=${s.id}#${r.slug}`) }))} />
+              </Fragment>
+            )}
+            <p><a class="link" href={u(`/realisations/?service=${s.id}`)}>Les chantiers : {s.nom.toLowerCase()}</a></p>
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="bande aides">
+    <h2 class="titre-l">Primes et aides</h2>
+    {site.aides.map((a) => (
+      <p class="lead"><strong>{a.nom}.</strong> {a.texte} {(a.placeholder || a.illustratif) && <span class="exemple">à vérifier</span>} <a class="link" href={a.lien_officiel} rel="noopener">Source officielle</a></p>
+    ))}
+  </section>
+</Base>

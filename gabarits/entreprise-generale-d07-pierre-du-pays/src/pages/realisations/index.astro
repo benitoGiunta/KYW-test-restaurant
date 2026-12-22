@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Exemple from '../../components/Exemple.astro';
+import Visite from '../../components/Visite.astro';
+import { realisations, matieresVues, textes, libellesType, ficheExemple } from '../../data/site';
+import { u } from '../../lib/url';
+const liste = realisations();
+const s = '(max-width: 767px) 100vw, 67vw';
+const types = [...new Set(liste.map((r) => r.type))];
+---
+<Base title="Réalisations" description={textes.realisations.intro}>
+  <header class="tete">
+    <h1>{textes.realisations.titre}</h1>
+    <p>{textes.realisations.intro}</p>
+  </header>
+  <div class="filtre" role="group" aria-label="Filtrer par type de travaux" data-filtre hidden>
+    <button type="button" aria-pressed="true" data-type="">Toutes</button>
+    {types.map((t) => <button type="button" aria-pressed="false" data-type={t}>{libellesType[t]}</button>)}
+  </div>
+  <ul class="registre">
+    {liste.map((r, i) => {
+      const vues = r.photos.filter((p) => !p.avant);
+      const photo = vues[0] ?? r.photos[0];
+      const seconde = vues[1];
+      return (
+        <li class="registre__ligne" data-type={r.type}>
+          <a class="registre__photo" href={u(`/realisations/${r.slug}/`)} tabindex="-1" aria-hidden="true" aria-label={r.titre}><Photo src={photo.src} alt="" critical={i === 0} sizes={s} />{seconde && <Photo src={seconde.src} alt="" class="seconde" sizes={s} />}</a>
+          <div class="registre__texte">
+            <p class="registre__matiere">{matieresVues[r.slug]?.[0]}</p>
+            <h2><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h2>
+            <p class="doux">{libellesType[r.type]}{ficheExemple[r.slug] && ` · ${ficheExemple[r.slug].commune}, ${ficheExemple[r.slug].annee}`} · {matieresVues[r.slug]?.join(', ')}</p>
+            <p><Exemple texte="titre, commune et année d’exemple" /></p>
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+  <Visite />
+</Base>
+
+<script>
+  import { onPage } from '../../engine';
+  onPage(() => {
+    const filtre = document.querySelector<HTMLElement>('[data-filtre]');
+    if (!filtre) return; // tourne sur chaque page
+    filtre.hidden = false; // sans script, toute la liste reste visible
+    const lignes = [...document.querySelectorAll<HTMLElement>('.registre__ligne')];
+    const choisir = (ev: Event) => {
+      const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-type]');
+      if (!b) return;
+      const t = b.dataset.type;
+      filtre.querySelectorAll('[data-type]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      lignes.forEach((l) => { l.hidden = !!t && l.dataset.type !== t; });
+    };
+    filtre.addEventListener('click', choisir);
+    return () => filtre.removeEventListener('click', choisir);
+  });
+</script>

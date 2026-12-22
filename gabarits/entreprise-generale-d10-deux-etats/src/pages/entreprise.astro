@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Diptyque from '../components/Diptyque.astro';
+import { site, adresseLigne, paireEquipe, lignesEngagements } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+---
+<Base preload={paireEquipe} title="Entreprise" description={`${e.nom}, entreprise générale à ${e.adresse.commune} : le fondateur, l’équipe, les engagements et la zone d’intervention.`}>
+  <section class="tete wrap">
+    <h1 class="tete__titre">L’entreprise</h1>
+    <p class="lead">{e.nom}{e.fondee && `, fondée en ${e.fondee}`}, à {e.adresse.commune}.{site.experience_annees && ` Le fondateur compte ${site.experience_annees} ans d’expérience dans le métier.`}</p>
+  </section>
+  {/* Revue de collection (F2) : la signature en tête de page, avant les listes (équipe au travail / dalle coulée). */}
+  <section class="entreprise__tete"><div class="wrap"><Diptyque paire={paireEquipe} titre="L’équipe sur un chantier" critical /></div></section>
+  {site.equipe && (
+    <section class="section"><div class="wrap colonnes">
+      <h2 class="section__title" data-reveal="fade">L’équipe</h2>
+      <ul class="filets">{site.equipe.map((m) => <li><div><h3>{m.nom}</h3>{!/^(ouvriers?|apprenti)$/i.test(m.role) && <p class="muted">{m.role}</p>}</div></li>)}</ul>
+    </div></section>
+  )}
+  <section class="section"><div class="wrap colonnes">
+    <h2 class="section__title" data-reveal="fade">Engagements</h2>
+    <ul class="filets">{site.engagements.map((g) => <li><div><h3>{g}</h3>{lignesEngagements[g] && <p class="muted">{lignesEngagements[g]}</p>}</div></li>)}</ul>
+  </div></section>
+  <section class="section"><div class="wrap colonnes">
+    <h2 class="section__title" data-reveal="fade">Garanties et zone</h2>
+    <div class="stack">
+      {site.garanties.map((g) => <div><h3>{g.nom}{(g.placeholder || g.illustratif) && <span class="exemple">exemple</span>}</h3><p class="muted">{g.detail}</p></div>)}
+      <p>Zone : {site.zone.communes.join(', ')}.</p>
+      <p>{adresseLigne()}</p>
+      <div class="actions"><a class="btn btn--primary" href={u('/devis/')}>Demander un devis</a><a class="btn" href={u('/realisations/')}>Voir les réalisations</a></div>
+    </div>
+  </div></section>
+</Base>

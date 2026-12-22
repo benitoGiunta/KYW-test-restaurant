@@ -1,0 +1,37 @@
+---
+// Article : texte en colonne, grande photo, vignettes (l'unité de l'étalon) ; au-delà de trois photos, une rangée
+// de planches pleine largeur sous le triptyque, jamais dedans. Légendes = sujets.
+import Photo from './Photo.astro';
+import { photoDe, type Numero } from '../data/site';
+interface Props { numero: Numero; extrait?: boolean; titre?: string }
+const { numero: n, extrait = false, titre } = Astro.props;
+const [grande, ...reste] = n.photos.map(photoDe);
+const vignettes = reste.slice(0, 2);
+const suite = extrait ? [] : reste.slice(2);
+const paragraphes = extrait ? n.article.slice(0, 1) : n.article;
+---
+<div class="triptyque">
+  <div class="triptyque__texte">
+    {titre && <h2 class="triptyque__titre">{titre}</h2>}
+    {paragraphes.map((p) => <p>{p}</p>)}
+    <p class="exemple">Texte d’exemple rédigé d’après les photos, à confirmer par l’entreprise.</p>
+    <slot />
+  </div>
+  <figure class="triptyque__grande" data-reveal="fade">
+    <span class="cadre"><Photo src={grande.src} alt={grande.alt} /></span>
+    <figcaption>{grande.sujet}</figcaption>
+  </figure>
+  <div class="triptyque__vignettes" data-reveal="fade" data-delay="0.15">
+    {vignettes.map((p) => (
+      <figure><span class="cadre"><Photo src={p.src} alt={p.alt} /></span><figcaption>{p.sujet}</figcaption></figure>
+    ))}
+  </div>
+</div>
+{suite.length > 0 && (
+  <div class="planches" data-reveal="fade">
+    {suite.map((p) => (
+      <figure><span class="cadre"><Photo src={p.src} alt={p.alt} /></span><figcaption>{p.sujet}</figcaption></figure>
+    ))}
+  </div>
+)}
+{n.credit && <p class="credit">Photos : {n.credit}</p>}

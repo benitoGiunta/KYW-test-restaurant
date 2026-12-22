@@ -1,0 +1,29 @@
+---
+// Voie basse, partie gauche : les feuilles du plan (navigation). Desktop en ligne, mobile dans un <details>.
+import { u } from '../lib/url';
+const feuilles = [
+  { n: 1, href: u('/'), label: 'Accueil' },
+  { n: 2, href: u('/services/'), label: 'Services' },
+  { n: 3, href: u('/realisations/'), label: 'Chantiers' },
+  { n: 4, href: u('/a-propos/'), label: 'Le patron' },
+  { n: 5, href: u('/devis/'), label: 'Devis' },
+];
+const net = (s: string) => s.replace(/\/+$/, '');
+const ici = net(Astro.url.pathname);
+const courant = (href: string) => {
+  const h = net(href);
+  if (h === ici) return 'page';
+  return h !== net(u('/')) && ici.startsWith(h + '/') ? 'true' : undefined;
+};
+---
+<header class="voie">
+  <nav class="feuilles feuilles--large" aria-label="Feuilles du site">
+    {feuilles.map((f) => <a href={f.href} aria-current={courant(f.href)}><span class="feuilles__n">{f.n}</span>{f.label}</a>)}
+  </nav>
+  <details class="feuilles--mobile">
+    <summary>Feuilles</summary>
+    <nav aria-label="Feuilles du site">
+      {feuilles.map((f) => <a href={f.href} aria-current={courant(f.href)}><span class="feuilles__n">{f.n}</span>{f.label}</a>)}
+    </nav>
+  </details>
+</header>

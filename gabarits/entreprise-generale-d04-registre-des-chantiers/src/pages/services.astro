@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, numero, mentionExemple } from '../data/site';
+import { u } from '../lib/url';
+import Photo from '../components/Photo.astro';
+// Chaque service montre une photo de sa première ligne au registre, jamais deux fois la même photo sur la page.
+const vues = new Set<string>();
+const vueDe = (id: string) => {
+  for (const r of site.realisations.filter((x) => x.metiers.includes(id))) {
+    const p = [r.photos.find((x) => x.src === r.couverture), ...r.photos].find((x) => x && !vues.has(x.src));
+    if (p) { vues.add(p.src); return { src: p.src, alt: p.alt, n: site.realisations.indexOf(r) }; }
+  }
+  return null;
+};
+const vuesServices = site.services.map((s) => vueDe(s.id));
+---
+<Base title="Services" description={`Les travaux de ${site.entreprise.nom} à Malonne : gros œuvre, rénovation, annexes, toiture et façade, intérieur et aménagements extérieurs.`}>
+  <section class="tete wrap">
+    <h1 class="tete__titre">Services</h1>
+    <p class="tete__texte">Ce que l’entreprise prend en charge, et les lignes du registre qui le montrent.</p>
+  </section>
+  <ol class="metiers">
+    {site.services.map((s, i) => (
+      <li id={s.id}>
+        <div class="wrap grille">
+          <div class="col-titre">
+            <p class="cartouche__num">{numero(i)}</p>
+            <h2 class="metiers__nom">{s.nom}</h2>
+            <p>{s.resume}</p>
+            {vuesServices[i] && (
+              <figure class="metiers__vue">
+                <Photo src={vuesServices[i]!.src} alt={vuesServices[i]!.alt} sizes="(max-width: 899px) 100vw, 30vw" />
+                <figcaption class="note">Registre n° {numero(vuesServices[i]!.n)}</figcaption>
+              </figure>
+            )}
+          </div>
+          <ul class="metiers__inclus">{s.inclus.map((x) => <li>{x}</li>)}</ul>
+          <div class="metiers__liens">
+            <p class="note">Au registre</p>
+            <ul>
+              {site.realisations.filter((r) => r.metiers.includes(s.id)).map((r) => <li><a class="link" href={u(`/realisations/${r.slug}/`)}>{r.titre}*</a></li>)}
+            </ul>
+            <a class="btn" href={`${u('/devis/')}?type=${s.id}`}>Devis : {s.nom.toLowerCase()}</a>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <p class="note wrap">* {mentionExemple}</p>
+  <section class="section">
+    <div class="wrap grille">
+      <h2 class="section__title col-titre">Aides</h2>
+      <div class="col-corps">
+        {site.aides.map((a) => (
+          <div>
+            <h3>{a.nom} {a.placeholder && <span class="exemple">exemple</span>}</h3>
+            <p>{a.texte}</p>
+            <p><a class="link" href={a.lien_officiel} rel="noopener">Conditions sur le site du SPF Finances</a></p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

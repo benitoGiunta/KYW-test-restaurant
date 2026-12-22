@@ -1,0 +1,145 @@
+---
+// Signature : questions à gauche, fiche ardoise à droite. La première question est peinte sans JS ni animation.
+import Fiche from './Fiche.astro';
+import Envoi from './Envoi.astro';
+import { travaux, ages, surfaces, questions, communes } from '../data/bon';
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+const choix = { type: travaux, age: ages, surface: surfaces } as const;
+---
+<section class="bon wrap" data-bon>
+  <div class="bon__questions">
+    <p class="bon__lieu">{e.nom}, entreprise générale à {e.adresse.commune}</p>
+    <h1 class="bon__h1">Préparez votre demande de devis en quatre réponses</h1>
+    <ol class="points" aria-label="Avancement">
+      {questions.map((q, i) => <li><button type="button" data-aller={q.cle} data-case={q.cle} aria-current={i === 0 ? 'step' : undefined}><span class="sr-only">Question </span>{q.numero}</button></li>)}
+    </ol>
+    {questions.map((q, i) => (
+      <fieldset class="question" data-question={q.cle} data-actif={i === 0 ? '' : undefined}>
+        <legend class="sr-only">{q.titre}</legend>
+        <h2 class="question__titre" tabindex="-1"><span class="question__num" aria-hidden="true">{q.numero} ·</span> {q.titre}</h2>
+        <p class="muted">{q.aide}</p>
+        {q.cle === 'commune' ? (
+          <form class="question__champ" data-commune-form>
+            <label class="sr-only" for="commune">Commune</label>
+            <input id="commune" name="commune" type="text" list="communes" autocomplete="address-level2" placeholder="Par exemple Malonne" required />
+            <datalist id="communes">{communes.map((c) => <option value={c.nom} />)}</datalist>
+            <button class="btn btn--primary" type="submit">Valider</button>
+          </form>
+        ) : (
+          <div class:list={['reponses', `reponses--${q.cle}`]}>
+            {choix[q.cle].map((c) => <button type="button" class="reponse" data-reponse={q.cle} value={c.valeur} aria-pressed="false">{c.label}</button>)}
+          </div>
+        )}
+        {i > 0 && <button type="button" class="retour" data-aller={questions[i - 1].cle}>Question précédente</button>}
+      </fieldset>
+    ))}
+    <div class="bon__fin" data-fin hidden>
+      <p class="bon__fin-titre">Votre fiche est remplie.</p>
+      <button type="button" class="btn btn--primary" data-ouvrir-envoi>Envoyer cette fiche</button>
+      <div class="suite">
+        <p class="suite__titre">Après l’envoi <span class="exemple">Durées d’exemple</span></p>
+        <ol class="suite__liste">
+          {site.methode.slice(0, 3).map((m) => (
+            <li><span class="suite__n" aria-hidden="true">{m.n}</span><span class="suite__nom">{m.titre}</span><span class="suite__duree">{m.duree}</span></li>
+          ))}
+        </ol>
+        <p><a class="link" href="#comparables">Voir des projets comparables</a></p>
+      </div>
+    </div>
+    <p class="sr-only" aria-live="polite" data-annonce></p>
+    <noscript><p class="bon__sansjs">Le bon de demande a besoin de JavaScript. Appelez le <a class="link" href={telHref()}>{e.telephone}</a> ou <a class="link" href={u('/contact/')}>voyez la page contact</a>.</p></noscript>
+  </div>
+
+  <aside class="bon__fiche" aria-label="Votre fiche">
+    <Fiche modifiable />
+  </aside>
+
+  <div class="bon__envoi" id="envoi" data-envoi hidden>
+    <h2 class="section__title" tabindex="-1">Envoyer la fiche</h2>
+    <p class="muted">La fiche part telle quelle. Ajoutez de quoi vous recontacter.</p>
+    <Envoi />
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { Flip } from 'gsap/Flip';
+  import { onPage, ease, prefersReducedMotion, scrollToTarget } from '../engine';
+  import { lire, ecrire, peindre, trouverCommune, libelle, type Cle } from '../lib/fiche';
+  import { questions } from '../data/bon';
+  gsap.registerPlugin(Flip);
+  onPage(({ intro }) => {
+    const bon = document.querySelector<HTMLElement>('[data-bon]');
+    if (!bon) return;
+    const fin = bon.querySelector<HTMLElement>('[data-fin]')!;
+    const envoi = bon.querySelector<HTMLElement>('[data-envoi]')!;
+    const champ = bon.querySelector<HTMLInputElement>('#commune')!;
+    const aside = bon.querySelector<HTMLElement>('.bon__fiche')!;
+    const annonce = bon.querySelector<HTMLElement>('[data-annonce]')!;
+    // Envoi : la fiche quitte sa colonne et s'étale en pleine largeur, ses cases passent en rangée (Flip).
+    const cibles = () => [aside, ...aside.querySelectorAll('.fiche__tete, .case')];
+    let hautFiche = 0;
+    const basculer = (ouvert: boolean) => {
+      const anime = !prefersReducedMotion() && aside.getClientRects().length > 0;
+      const etat = anime ? Flip.getState(cibles()) : null;
+      envoi.hidden = !ouvert;
+      bon.toggleAttribute('data-envoi-ouvert', ouvert);
+      hautFiche = aside.getBoundingClientRect().top + scrollY; // avant que Flip ne pose ses transforms
+      if (etat) {
+        Flip.from(etat, { duration: 0.9, ease: ease.inOut, nested: true, stagger: 0.03, clearProps: 'transform' });
+        gsap.from(aside.querySelectorAll('.fiche__verifs, .fiche__talon'), { opacity: 0, y: 12, duration: 0.5, delay: 0.55, ease: ease.soft, clearProps: 'all' });
+      }
+      else if (ouvert && !prefersReducedMotion()) gsap.from(aside, { y: -24, rotation: -1, autoAlpha: 0, duration: 0.7, ease: ease.out, clearProps: 'all' });
+    };
+    const afficher = (cle: Cle | null, focus = true) => {
+      bon.querySelectorAll<HTMLElement>('[data-question]').forEach((q) => q.toggleAttribute('data-actif', q.dataset.question === cle));
+      bon.querySelectorAll<HTMLElement>('[data-aller][data-case]').forEach((b) => (b.dataset.aller === cle ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+      document.querySelectorAll<HTMLElement>('.case[data-case]').forEach((c) => c.toggleAttribute('data-active', c.dataset.case === cle));
+      fin.hidden = cle !== null;
+      if (cle && envoi.hidden === false) { basculer(false); scrollToTarget(0); }
+      if (focus) (cle ? bon.querySelector<HTMLElement>(`[data-question="${cle}"] h2`) : fin.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
+    };
+    const suivante = () => questions.find((q) => !lire()[q.cle])?.cle ?? null;
+    const repondre = (cle: Cle, valeur: string) => {
+      ecrire(cle, valeur);
+      const q = questions.find((x) => x.cle === cle)!;
+      annonce.textContent = `Case ${q.numero}, ${q.court} : ${libelle(cle, valeur)}.`;
+      afficher(suivante());
+    };
+    const ouvrir = () => {
+      basculer(true);
+      scrollToTarget(Math.max(0, hautFiche - (matchMedia('(max-width: 899px)').matches ? 16 : 96)));
+      envoi.querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
+    };
+    const clic = (ev: Event) => {
+      const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!b) return;
+      if (b.dataset.reponse) repondre(b.dataset.reponse as Cle, b.value);
+      else if (b.dataset.aller) afficher(b.dataset.aller as Cle);
+      else if (b.dataset.modifier) afficher(b.dataset.modifier as Cle);
+      else if ('ouvrirEnvoi' in b.dataset) ouvrir();
+    };
+    const commune = (ev: SubmitEvent) => {
+      if (!(ev.target as HTMLElement).matches('[data-commune-form]')) return;
+      ev.preventDefault();
+      const v = champ.value.trim();
+      if (v) repondre('commune', trouverCommune(v)?.nom ?? v);
+    };
+    bon.addEventListener('click', clic);
+    bon.addEventListener('submit', commune);
+    // Lien venu d'une page service : /?type=renovation
+    const voulu = new URLSearchParams(location.search).get('type');
+    if (voulu && bon.querySelector(`[data-reponse="type"][value="${CSS.escape(voulu)}"]`)) ecrire('type', voulu);
+    champ.value = lire().commune ?? '';
+    peindre();
+    afficher(suivante(), false);
+    // Entrée : la fiche se pose sur le comptoir, puis ses cases s'impriment. Transform seulement, jamais cachée.
+    if (!prefersReducedMotion() && aside.getClientRects().length) {
+      intro.from(aside, { y: -32, rotation: -1.6, transformOrigin: '100% 0%', duration: 1, ease: ease.out, clearProps: 'transform' }, 0)
+        .from(aside.querySelectorAll('.case, .fiche__talon'), { y: 10, opacity: 0.001, duration: 0.6, stagger: 0.07, ease: ease.soft, clearProps: 'all' }, 0.25);
+    }
+    return () => { bon.removeEventListener('click', clic); bon.removeEventListener('submit', commune); };
+  });
+</script>

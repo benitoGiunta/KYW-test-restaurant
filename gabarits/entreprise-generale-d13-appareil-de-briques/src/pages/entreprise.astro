@@ -1,0 +1,39 @@
+---
+// Révision 2 : l'entreprise posée en mur (équipe, engagements, méthode, garanties, zone), aux mêmes joints que l'accueil.
+import Base from '../layouts/Base.astro';
+import Mur from '../components/Mur.astro';
+import { site, adresseLigne, methodeMur, versFiche, type Brique, type Couleur } from '../data/site';
+const e = site.entreprise;
+const patron = site.equipe[0];
+const photo = (src: string): Brique & { href: string } => ({ genre: 'photo', photo: src, href: versFiche(src) });
+const tons: Couleur[] = ['lin', 'rouge', 'lin', 'brune', 'lin'];
+const [bce, acces] = site.garanties;
+const mur: Brique[] = [
+  { genre: 'carte', niveau: 'h1', titre: 'Entreprise', texte: `${patron.nom}, fondateur, bachelier en construction, est présent sur ses chantiers.${site.experience_annees ? ` Il compte ${site.experience_annees} ans d’expérience.` : ''} L’entreprise existe depuis ${e.fondee}.`, couleur: 'lin', double: true, doubleM: true, haute: true },
+  photo('photos/neuf-02.webp'),
+  { genre: 'carte', titre: patron.nom, texte: patron.role, couleur: 'encre' },
+  ...site.equipe.slice(1).map((m): Brique => ({ genre: 'carte', titre: m.nom, texte: m.role, couleur: 'lin' })),
+  photo('photos/annexe-03.webp'),
+  { genre: 'carte', niveau: 'h2', titre: 'Engagements', couleur: 'brune', double: true, doubleM: true },
+  // Révision finale : chaque engagement avec sa phrase, telle que sur le site du client.
+  ...site.engagements.map((x, i): Brique => ({ genre: 'carte', titre: x.titre, texte: x.texte, couleur: tons[i % tons.length] })),
+  photo('photos/garage-piscine-06.webp'),
+  { genre: 'carte', niveau: 'h2', titre: 'Méthode', texte: `${methodeMur.length} étapes, de la visite à la réception définitive. Durées typiques données à titre d’exemple.`, couleur: 'bleue', double: true, doubleM: true },
+  ...methodeMur.map((m, i): Brique => ({ genre: 'carte', titre: `${i + 1}. ${m.titre}`, donnees: m.duree, exemple: m.prouve ? 'durée d’exemple' : 'étape d’exemple', texte: m.texte, couleur: i % 3 === 1 ? 'lin' : i % 3 === 2 ? 'rouge' : 'lin' })),
+  photo('photos/exterieur-05.webp'),
+  { genre: 'carte', niveau: 'h2', titre: 'Garanties', couleur: 'encre', double: true, doubleM: true },
+  { genre: 'carte', titre: bce.nom, texte: `${bce.detail}.`, couleur: 'lin' },
+  { genre: 'carte', titre: 'TVA', texte: e.tva, couleur: 'lin' },
+  { genre: 'carte', titre: acces.nom, texte: `${acces.detail}.`, couleur: 'lin', double: true, doubleM: true },
+  photo('photos/sanitaire-05.webp'),
+  { genre: 'carte', niveau: 'h2', titre: 'Zone d’intervention', texte: `${site.zone.communes.join(', ')}. ${adresseLigne()}.`, couleur: 'lin', double: true, doubleM: true },
+  { genre: 'devis' },
+  // Révision finale : le numéro en brique maîtresse, fin du mur.
+  { genre: 'maitresse', grand: e.telephone, tel: true, titre: 'Appeler', niveau: 'h2', texte: 'Un devis, une question sur un chantier : appelez l’entreprise.', couleur: 'encre', photo: 'photos/annexe-04.webp' },
+];
+---
+<Base title="Entreprise" description={`${e.nom}, entreprise générale à ${e.adresse.commune} : équipe, méthode, garanties et zone d’intervention.`}>
+  <section class="section-mur">
+    <Mur briques={mur} texte eager={1} label="L’entreprise, posée en mur" />
+  </section>
+</Base>

@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import Fiche from '../../components/Fiche.astro';
+import Reperes from '../../components/Reperes.astro';
+import { site, textes, typesRealisation, couchesParType } from '../../data/site';
+import type { Realisation } from '../../data/site';
+// Filtres par type (JURY-1, correction 6) : seulement les types présents, chacun avec ses repères de couches.
+const presents = [...new Set(site.realisations.map((r) => r.type))] as Realisation['type'][];
+---
+<Base title="Réalisations" description={`Chantiers de ${site.entreprise.nom} : annexes, maison neuve, transformation, abords et aménagements.`}>
+  <div class="wrap tete">
+    <h1>{textes.realisations.titre}</h1>
+    <p class="lead"><span class="exemple">exemple</span> {textes.realisations.chapo}</p>
+  </div>
+  <section class="wrap section" style="padding-top: 0" aria-label="Fiches">
+    <div class="filtres" role="group" aria-label="Filtrer par type de travaux" data-filtres>
+      <button type="button" class="filtre" data-filtre="" aria-pressed="true">Tous <span class="filtre__n">{site.realisations.length}</span></button>
+      {presents.map((t) => (
+        <button type="button" class="filtre" data-filtre={t} aria-pressed="false">{typesRealisation[t]} <span class="filtre__n">{site.realisations.filter((r) => r.type === t).length}</span><Reperes ns={couchesParType[t]} /></button>
+      ))}
+      <span class="filtres__etat cote" aria-live="polite" data-filtres-etat></span>
+    </div>
+    <div class="grid12 fiches" data-fiches>{site.realisations.map((r, i) => <Fiche r={r} niveau={2} critical={i === 0} />)}</div>
+  </section>
+</Base>
+<script>
+  import { onPage } from '../../engine';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  onPage(() => {
+    const groupe = document.querySelector<HTMLElement>('[data-filtres]');
+    if (!groupe) return;
+    const boutons = [...groupe.querySelectorAll<HTMLButtonElement>('[data-filtre]')];
+    const fiches = [...document.querySelectorAll<HTMLElement>('[data-fiches] .fiche')];
+    const etat = groupe.querySelector<HTMLElement>('[data-filtres-etat]');
+    const filtrer = (t: string) => {
+      boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtre === t)));
+      let n = 0;
+      fiches.forEach((f) => { const vu = !t || f.dataset.type === t; f.hidden = !vu; if (vu) n++; });
+      document.querySelector('[data-fiches]')?.classList.toggle('is-filtre', !!t);
+      if (etat) etat.textContent = `${n} chantier${n > 1 ? 's' : ''}`;
+      ScrollTrigger.refresh();
+    };
+    boutons.forEach((b) => b.addEventListener('click', () => filtrer(b.dataset.filtre ?? '')));
+  });
+</script>

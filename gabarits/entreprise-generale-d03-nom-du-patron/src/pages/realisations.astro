@@ -1,0 +1,31 @@
+---
+// Feuille 3 : index des chantiers, filtre par type (radios + :has, sans JS), cases photo à légende.
+import Base from '../layouts/Base.astro';
+import Feuille from '../components/Feuille.astro';
+import Chantier from '../components/Chantier.astro';
+import { site, type Realisation } from '../data/site';
+const noms: Record<Realisation['type'], string> = { renovation: 'Rénovation', extension: 'Extension', neuf: 'Construction neuve', energetique: 'Isolation', interieur: 'Intérieur' };
+const presents = [...new Set(site.realisations.map((r) => r.type))];
+const filtres = [{ id: 'tous', nom: 'Tous', n: site.realisations.length }, ...presents.map((t) => ({ id: t, nom: noms[t], n: site.realisations.filter((r) => r.type === t).length }))];
+---
+<Base page="chantiers" title="Chantiers" description={`Photos de chantiers de ${site.entreprise.nom} : ouvrages regroupés en fiches, filtrables par type de travaux.`}>
+  <Feuille n={3} nom="Chantiers" titre="Chantiers" chapo="Photos de chantiers de l'entreprise, regroupées par ouvrage." />
+  <div class="index-chantiers">
+    {presents.length > 1 && (
+      <fieldset class="filtre">
+        <legend class="etiquette">Type de travaux</legend>
+        <div class="cases filtre__cases">
+          {filtres.map((f, i) => (
+            <label class="case case--lien filtre__case">
+              <input type="radio" name="type" value={f.id} checked={i === 0} />
+              <span class="valeur">{f.nom}</span><span class="filtre__n">{f.n}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    )}
+    <div class="cases chantiers">
+      {site.realisations.map((r, i) => <Chantier r={r} niveau="h2" critical={i === 0} />)}
+    </div>
+  </div>
+</Base>

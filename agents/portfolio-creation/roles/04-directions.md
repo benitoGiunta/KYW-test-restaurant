@@ -52,3 +52,7 @@ En révision (après `CRITIQUE-DIRECTIONS.md`) : reprends seulement les cahiers 
    liste des références par direction avec leurs notes ; la méthode et ses limites (familles écartées et pourquoi).
 
 Réponds par les N noms et leur pitch en une ligne.
+
+## Leçons intégrées
+
+- (22/12/2026) Champ `photo_ouverture` par direction, réparti entre les 15 (2 ouvertures au plus par photo), contrôlé par la critique et le jury.

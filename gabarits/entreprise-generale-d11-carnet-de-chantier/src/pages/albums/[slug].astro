@@ -1,0 +1,47 @@
+---
+import Cadre from '../../components/Cadre.astro';
+import Base from '../../layouts/Base.astro';
+import Marge from '../../components/Marge.astro';
+import Planche from '../../components/Planche.astro';
+import { albums, etendue, telHref, site, dimensions, type Album, type Planche as P } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return albums.map((album, i) => ({ params: { slug: album.slug }, props: { album, suivant: albums[(i + 1) % albums.length] } }));
+}
+interface Props { album: Album; suivant: Album }
+const { album, suivant } = Astro.props;
+// Rythme : une planche maîtresse (paysage, pleine colonne) puis une paire côte à côte, en alternance ;
+// une photo en hauteur ne devient jamais maîtresse, elle passe dans la paire suivante.
+const paysage = (p: P) => dimensions[p.src].largeur >= dimensions[p.src].hauteur;
+const groupes: P[][] = [];
+let tampon: P[] = [];
+let grand = true;
+for (const p of album.planches) {
+  if (grand && !tampon.length && paysage(p)) { groupes.push([p]); grand = false; continue; }
+  tampon.push(p);
+  if (tampon.length === 2) { groupes.push(tampon); tampon = []; grand = true; }
+}
+if (tampon.length) groupes.push(tampon);
+---
+<Base title={album.nom} description={`${album.nom} : ${album.intro} Planches de ${site.entreprise.nom}.`}>
+  <div class="wrap page">
+    <Marge actif={album.slug} />
+    <div class="contenu">
+      <p class="mono muted">{etendue(album)}</p>
+      <h1>{album.nom}</h1>
+      <p class="lead">{album.intro}</p>
+      {groupes.map((g, i) => g.length === 1
+        ? <Planche planche={g[0]} critical={i === 0} variante={paysage(g[0]) ? 'maitresse' : undefined} />
+        : <div class="paire">{g.map((p, j) => <Planche planche={p} critical={i === 0 && j === 0} variante="vignette" sizes="(max-width: 600px) 100vw, (max-width: 860px) 50vw, 36vw" />)}</div>)}
+      <section class="vierge" data-pose>
+        <Cadre class="cadre--vierge" />
+        <p>À vous : décrivez votre chantier</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={u('/devis/')}>Demander un devis</a>
+          <a class="btn" href={telHref()}>{site.entreprise.telephone}</a>
+        </div>
+      </section>
+      <p style="margin-top: calc(var(--u) * 4)"><a class="link mono" href={u(`/albums/${suivant.slug}/`)}>Album suivant : {suivant.nom}</a></p>
+    </div>
+  </div>
+</Base>

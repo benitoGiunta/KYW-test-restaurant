@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Dessin from '../components/Dessin.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+---
+<Base title="Entreprise" description={`${e.nom}, à ${e.adresse.commune} depuis ${e.fondee} : un fondateur présent sur chantier, deux ouvriers qualifiés et un apprenti.`}>
+  <section class="entete wrap entete--maison">
+    <div>
+      <h1>Qui construit chez vous</h1>
+      <p class="lead">{e.nom}, installée à {e.adresse.commune} depuis {e.fondee}. Son fondateur compte {site.experience_annees} ans d'expérience dans la construction.</p>
+    </div>
+    <div class="entete__maison"><Dessin poses={['annexe', 'garage', 'carport', 'terrasse']} label="Dessin de la maison avec ses quatre volumes posés : annexe, garage, carport et terrasse" /></div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="h-equipe">
+    <h2 id="h-equipe">L'équipe</h2>
+    <ul class="equipe">
+      {site.equipe?.map((p) => <li><strong>{p.nom}</strong>{!p.nom.toLowerCase().includes(p.role.toLowerCase().slice(0, 6)) && <span>{p.role}</span>}</li>)}
+    </ul>
+  </section>
+
+  <section class="section wrap deux" aria-labelledby="h-engagements">
+    <div>
+      <h2 id="h-engagements">Nos engagements</h2>
+      <ul class="travaux travaux--grands">{site.engagements?.map((g) => <li>{g}</li>)}</ul>
+    </div>
+    <div>
+      <h2>En règle</h2>
+      <dl class="garanties">
+        {site.garanties?.map((g) => <><dt>{g.nom}</dt><dd>{g.detail}</dd></>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section wrap deux" aria-labelledby="h-zone">
+    <div>
+      <h2 id="h-zone">Où nous allons</h2>
+      <p class="lead">{site.zone.communes.join(', ')}.</p>
+    </div>
+    <div>
+      <p>{adresseLigne()}</p>
+      {e.horaires_bureau && <dl class="horaires">{e.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>}
+      <div class="actions">
+        <a class="btn" href={telHref()}>Appeler le {e.telephone}</a>
+        <a class="btn btn--primary" href={u('/devis/')}>Demander un devis</a>
+      </div>
+    </div>
+  </section>
+</Base>

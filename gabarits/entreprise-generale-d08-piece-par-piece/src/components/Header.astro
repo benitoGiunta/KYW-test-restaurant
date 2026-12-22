@@ -1,0 +1,48 @@
+---
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const liens = [
+  { href: u('/services/'), label: 'Services' },
+  { href: u('/realisations/'), label: 'Réalisations' },
+  { href: u('/entreprise/'), label: 'Entreprise' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+const e = site.entreprise;
+---
+<header class="header">
+  <div class="header__inner">
+    <a class="header__brand" href={u('/')}>{e.nom}</a>
+    <nav class="nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+      <a class="nav__tel" href={telHref()}>{e.telephone}</a>
+    </nav>
+    <details class="menu" data-menu>
+      <summary>Menu</summary>
+      <nav class="menu__panel" aria-label="Menu">
+        <a href={u('/')}>Accueil</a>
+        {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+        <a href={telHref()}>Appeler le {e.telephone}</a>
+      </nav>
+    </details>
+    <a class="btn btn--primary header__devis" href={u('/devis/')} aria-current={courant(u('/devis/'))}>Devis</a>
+  </div>
+</header>
+
+<script>
+  // Menu mobile (<details>) : se ferme à Échap (focus rendu au bouton), au clic sur un lien et au changement de page.
+  import { onPage } from '../engine';
+  onPage(() => {
+    const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+    if (!menu) return;
+    menu.open = false;
+    const fermer = (rendre = false) => { if (!menu.open) return; menu.open = false; if (rendre) menu.querySelector('summary')?.focus(); };
+    const touche = (e: KeyboardEvent) => { if (e.key === 'Escape') fermer(true); };
+    const clic = (e: Event) => { if ((e.target as Element).closest('a')) fermer(); };
+    const dehors = (e: Event) => { if (!menu.contains(e.target as Node)) fermer(); };
+    document.addEventListener('keydown', touche);
+    menu.addEventListener('click', clic);
+    document.addEventListener('pointerdown', dehors);
+    return () => { document.removeEventListener('keydown', touche); menu.removeEventListener('click', clic); document.removeEventListener('pointerdown', dehors); };
+  });
+</script>

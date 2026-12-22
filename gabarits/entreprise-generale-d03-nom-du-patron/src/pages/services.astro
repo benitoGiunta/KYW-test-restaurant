@@ -1,0 +1,58 @@
+---
+// Feuille 2 : une case par métier, puis la méthode et l'aide TVA (exemples marqués).
+import Base from '../layouts/Base.astro';
+import Feuille from '../components/Feuille.astro';
+import Photo from '../components/Photo.astro';
+import Exemple from '../components/Exemple.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base page="services" title="Services" description={`Les travaux de ${site.entreprise.nom} : construction, rénovation, extension, toiture et aménagements. Devis gratuit.`}>
+  <Feuille n={2} nom="Services" titre="Ce que je fais" chapo={site.entreprise.activite} />
+
+  <div class="metiers">
+    {site.services.map((s, i) => (
+      <section class="cases metier" id={s.id}>
+        <div class="case metier__nom">
+          <h2>{s.nom}</h2>
+          <p class="chapo">{s.resume}</p>
+          <div class="metier__inclus">
+            <span class="etiquette">Comprend</span>
+            <ul class="liste">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+          </div>
+          <p><a class="lien" href={u(`/devis/?type=${s.id}`)}>Demander un devis pour ces travaux</a></p>
+        </div>
+        {s.photo && <figure class="case metier__photo"><Photo src={s.photo} alt={`Chantier : ${s.nom.toLowerCase()}`} critical={i === 0} sizes="(max-width: 899px) 100vw, 40vw" /></figure>}
+      </section>
+    ))}
+  </div>
+
+  <section class="bloc">
+    <h2 class="bloc__titre">Le déroulement</h2>
+    <ol class="tableau">
+      {site.methode.map((m) => (
+        <li>
+          <div class="ligne">
+            <h3><span class="ligne__n">{m.n}</span>{m.titre}</h3>
+            <p>{m.texte} {m.placeholder && <Exemple />}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {site.aides.length > 0 && (
+    <section class="bloc">
+      <h2 class="bloc__titre">Aides</h2>
+      <div class="cases">
+        {site.aides.map((a) => (
+          <div class="case">
+            <h3>{a.nom} {a.placeholder && <Exemple />}</h3>
+            <p>{a.texte}</p>
+            <p><a class="lien" href={a.lien_officiel} rel="noopener">Source officielle</a></p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>

@@ -1,0 +1,22 @@
+# Révision 2 : entreprise-generale-d12-maison-thermique (« Enveloppe tracée »)
+
+Entrée : `JURY-2.md` (critique 7,7, A_REVISER, 0 F0, 0 F1, 5 F2, 3 F3). Rebuild final : `scripts/q.sh d12-rev2-build3 pnpm build`,
+exit 0, 6 pages. Vérifications ciblées (serveur `dist` port 4532, arrêté) : scripts `verif.mjs`, `verif2.mjs` et captures
+dans `/tmp/claude-0/s/467410499116/scratchpad/d12-rev2/` (planches `planche1.png`, `planche2.png`) ; journaux
+`.logs/d12-rev2-verif.log`, `.logs/d12-rev2-verif2.log` : **0 erreur console**, aucun débordement à 390 px (devis, postes).
+
+| # | Correction | État | Preuve |
+|---|---|---|---|
+| 1 | F2 · design · colonne gauche vide sous le contact | **fait** | `BlocDevis` : petite coupe du choix (`.devis__coupe`, suit les postes cochés, légende « 2 postes choisis ») sous le chapô ; garanties sorties de la colonne et posées en bande de trois sous le formulaire, sur toute la largeur. Colonne gauche collante au bureau (`position: sticky`, ≥ 64rem). Mesuré à 1440 : colonne 610 px / formulaire 656 px (avant : ≈ 900 px de vide) ; `v2-devis-1440.png`. Note : avec le formulaire en pas (n° 4), les deux colonnes ont presque la même hauteur, le collant ne sert plus que sans JS. |
+| 2 | F2 · créativité · trait invisible avant le premier clic | **fait** | `Coupe.astro` : couche `.apercu` (contour pointillé minium 9/7, tiré en 0,6 s) montrée au survol ou au focus d'une case non cochée, et au survol d'une pastille (qui allume aussi le contour de sa case) ; clic sur une pastille = coche la case (`lib/postes.ts`). Mesuré : opacité 0 au repos, 1 au survol de « Murs », 1 au survol de la pastille 04, 1 au focus clavier de « Sols » ; clic pastille → case cochée `true`. `c2-survol-case.png`, `c2-survol-pastille.png`, `c2-focus.png`. Aucune démonstration automatique. |
+| 3 | F2 · design · `/postes/` répète 4 fois la même coupe | **fait** | `<Coupe cadre={poste}>` : viewBox propre à chaque poste (acrotère et toit de l'annexe ; mur gauche et baies ; dalle et fondations ; rampants et lucarne), traits affinés (`.coupe--cadre`), cadre filet, légende mono « 01 Gros plan : le toit plat et son acrotère ». `c3-crop.png` (planche2), `m-postes.png`. |
+| 4 | F2 · usabilité · formulaire d'un tenant, pas de délai | **fait** | `FormDevis` en 3 pas (postes et travaux ; lieu, surface, budget, échéance ; coordonnées et pièces), repères 1-2-3 et trait minium de progression (`--pas`), validation pas à pas (`reportValidity`), Entrée passe au pas suivant, focus sur le premier champ du pas. Sans JS : tout visible, bouton d'envoi seul. Mesuré : sans projet → reste au pas 1 ; projet saisi → pas 2, focus `commune` ; Entrée → pas 3. Délai « Sous trois jours ouvrables » marqué « délai d'exemple » (`donnees.devis.delai_reponse` = null) dans les coordonnées et au pas 3. `c4-pas1..3.png`. |
+| 5 | F2 · technique · LCP mobile `/realisations/` 2 908 ms | **fait (à mesurer au jury 3)** | 78 variantes WebP 480/800/1200 (`public/photos/v/`, liste `src/data/variantes.ts`), `Photo.astro` en `srcset`/`sizes` (grande photo 40vw, vignettes 14vw, fiches 33vw) ; première photo de `/realisations/` `loading=eager fetchpriority=high`, les autres lazy. Mesuré à 390 : `currentSrc` = `annexe-05-480.webp` (eager, high), 28 Ko d'images au premier écran ; à 1440 : `annexe-05-800.webp`. LCP non bridé 80 ms ; le LCP bridé reste à mesurer par l'agent captures. |
+| 6 | F3 · « Choose Files » en anglais | **fait** | Input natif masqué (focusable), libellé-bouton « Joindre des photos ou des plans », nom du fichier affiché (`plan-annexe.pdf` mesuré), « Facultatif, aucun fichier joint » par défaut ; focus clavier reporté sur le libellé. `c4-pas3.png`. |
+| 7 | F3 · phrase « Postes visibles » répétée | **fait** | Étiquettes `.etiquette` (numéro mono 01-04 + nom) à la place de la phrase. Mesuré : 0 occurrence de « Postes visibles : » dans `dist/realisations/index.html`, 9 étiquettes. `c7-realisations.png`. |
+| 8 | F3 · page TVA hors système | **fait** | Chaque démarche porte les étiquettes des postes qu'elle peut toucher et une petite coupe repère (lecture de page, les rubriques restent marquées « information d'exemple »). `c8-tva.png`. |
+
+## Reste pour la passe suivante
+- LCP mobile bridé de `/realisations/` et `/postes/` à mesurer (agent captures).
+- `public/og.jpg` et `apercu.png` : toujours l'ancien titre (signalé en révision 1).
+- Les captures de jury doivent montrer le formulaire pas à pas (pas 1 seul visible avec JS).

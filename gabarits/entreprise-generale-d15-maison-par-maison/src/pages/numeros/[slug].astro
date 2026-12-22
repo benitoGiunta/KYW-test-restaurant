@@ -1,0 +1,81 @@
+---
+// Un numéro : ouverture (couverture), article en triptyque, fiche (champs connus seulement), numéro suivant.
+import Base from '../../layouts/Base.astro';
+import Couverture from '../../components/Couverture.astro';
+import Triptyque from '../../components/Triptyque.astro';
+import Rencontrer from '../../components/Rencontrer.astro';
+import { site, magazine, numeros, numeroDe, fmtNumero, libellesType, realisationDe, photoDe, type Numero } from '../../data/site';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return numeros.map((n) => ({ params: { slug: n.slug }, props: { numero: n } }));
+}
+const { numero: n } = Astro.props as { numero: Numero };
+const r = realisationDe(n.slug);
+const i = numeroDe(n.slug);
+const suivant = numeros[i % numeros.length];
+const e = site.entreprise;
+const services = n.services.map((id) => site.services.find((s) => s.id === id)).filter((s) => !!s);
+// Tout champ inconnu (null) est omis de la fiche.
+const fiche = [
+  ['Type de travaux', libellesType[r.type]],
+  ['Services mobilisés', services.map((s) => s.nom).join(', ')],
+  ['Ce que montrent les photos', n.photos.map((p) => photoDe(p).sujet).join(' ; ')],
+  ['Réalisé par', `${e.nom}, ${e.adresse.commune}`],
+  ['Commune', r.commune],
+  ['Année', r.annee],
+  ['Surface', r.surface_m2 && `${r.surface_m2} m²`],
+  ['Durée', r.duree_mois && `${r.duree_mois} mois`],
+  ['Budget', r.budget_fourchette],
+  ['Architecte', r.architecte],
+  ['Contrainte', r.contrainte],
+  ['Photographe', n.credit],
+].filter(([, v]) => !!v);
+---
+<Base title={`${fmtNumero(i)}, ${n.titre}`} description={`${n.chapeau} Une réalisation de ${e.nom} à découvrir en photos.`}>
+  <article>
+    <header class="une" data-arrivee>
+      <div class="wrap une__grille">
+        <div class="une__texte">
+          <p class="une__revue">{magazine.titre}</p>
+          <p class="numero">{fmtNumero(i)} · {libellesType[r.type]}</p>
+          <h1 class="une__titre">{n.titre}</h1>
+          <p class="lead">{n.chapeau}</p>
+        </div>
+        <div class="une__photo"><Couverture numero={n} lien={false} legende={false} critical /></div>
+      </div>
+    </header>
+
+    <section class="section papier" aria-label="Article">
+      <div class="wrap"><Triptyque numero={n} /></div>
+    </section>
+
+    <section class="section" aria-labelledby="fiche">
+      <div class="wrap fiche">
+        <h2 id="fiche" class="fiche__titre">La fiche</h2>
+        <div class="fiche__corps" data-reveal="fade">
+          <dl class="filets">{fiche.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          {magazine.photosPubliees && <p class="credit">{magazine.photosPubliees}</p>}
+          <div class="actions">
+            <a class="btn btn--primary" href={u(`/contact/?projet=${n.slug}`)}>Parler d’un projet comparable</a>
+            <a class="link" href={u('/numeros/')}>Tous les numéros</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <section class="section papier suivant" aria-labelledby="suivant">
+    <div class="wrap suivant__grille" data-page-tournee>
+      <div class="suivant__texte">
+        <p class="numero">Numéro suivant · {fmtNumero(numeroDe(suivant.slug))}</p>
+        <h2 id="suivant" class="suivant__titre">{suivant.titre}</h2>
+        <p class="lead">{suivant.chapeau}</p>
+        <div class="actions"><a class="btn" href={u(`/numeros/${suivant.slug}/`)}>Tourner la page</a></div>
+      </div>
+      <div class="suivant__couverture" data-reveal="fade"><Couverture numero={suivant} legende={false} /></div>
+    </div>
+  </section>
+
+  <Rencontrer projet={n.slug} />
+</Base>

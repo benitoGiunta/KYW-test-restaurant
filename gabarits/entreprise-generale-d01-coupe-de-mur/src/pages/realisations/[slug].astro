@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Coupe from '../../components/Coupe.astro';
+import { couchesParType, typesRealisation, nomsCouches } from '../../data/site';
+import { site, textes } from '../../data/site';
+import type { Realisation } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.realisations.map((r, i) => ({ params: { slug: r.slug }, props: { r, suivante: site.realisations[(i + 1) % site.realisations.length] } }));
+}
+interface Props { r: Realisation; suivante: Realisation }
+const { r, suivante } = Astro.props;
+// Fiche étoffée par des faits tirés des données seules (JURY-2, correction 5) : groupes « Pendant le chantier »
+// (photos `avant`) et « Terminé », effectifs, couches touchées. Légende sans le préfixe « Chantier : » redondant.
+const pendant = r.photos.filter((p) => p.avant);
+const termine = r.photos.filter((p) => !p.avant);
+const groupes = [{ titre: 'Pendant le chantier', photos: pendant }, { titre: 'Terminé', photos: termine }].filter((g) => g.photos.length);
+const legende = (t: string) => t.replace(/^Chantier\s*:\s*/i, '').replace(/^./, (c) => c.toUpperCase());
+const pl = (n: number, m: string) => `${n} ${m}${n > 1 ? 's' : ''}`;
+const faits = [
+  ['Type', typesRealisation[r.type]],
+  ['Couches touchées', `${couchesParType[r.type].length} sur 7 : ${nomsCouches(couchesParType[r.type])}`],
+  ['Photos', `${pl(r.photos.length, 'photo')}${pendant.length ? ` · ${pendant.length} pendant le chantier, ${termine.length} terminé${termine.length > 1 ? 'es' : 'e'}` : ''}`],
+  ...(r.commune ? [['Commune', r.commune]] : []), ...(r.annee ? [['Année', String(r.annee)]] : []),
+  ...(r.surface_m2 ? [['Surface', `${r.surface_m2} m²`]] : []), ...(r.duree_mois ? [['Durée', `${r.duree_mois} mois`]] : []),
+  ...(r.contrainte ? [['Contrainte', r.contrainte]] : []),
+];
+let rang = 0;
+---
+<Base title={r.titre} description={`${r.titre} : un chantier de ${site.entreprise.nom}. ${r.texte}`.slice(0, 158)}>
+  <article>
+    <div class="wrap grid12 tete tete--coupe">
+      <div class="tete__texte">
+        <h1>{r.titre}</h1>
+        <p class="lead">{r.texte}</p>
+        {r.illustratif && <p style="margin-top: var(--u)"><span class="exemple">titre et texte à confirmer</span></p>}
+        <p class="cartouche"><span>{typesRealisation[r.type]}</span>{r.commune && <span>{r.commune}</span>}{r.annee && <span>{r.annee}</span>}</p>
+      </div>
+      <figure class="tete__coupe">
+        <Coupe uid={`fiche-${r.slug}`} mode="partiel" actives={couchesParType[r.type]} reperes label={`Coupe de mur, couches touchées par ce chantier : ${nomsCouches(couchesParType[r.type])}`} />
+        <figcaption class="cote">Couches touchées : {nomsCouches(couchesParType[r.type])}</figcaption>
+      </figure>
+    </div>
+    <dl class="wrap faits" aria-label="Le chantier en faits">
+      {faits.map(([k, v]) => <div><dt class="cote">{k}</dt><dd>{v}</dd></div>)}
+    </dl>
+    {groupes.map((g) => (
+      <section class="wrap planche-groupe" aria-label={g.titre}>
+        <h2 class="planche__titre"><span>{g.titre}</span><span class="cote">{pl(g.photos.length, 'photo')}</span></h2>
+        <div class="grid12 planche">
+          {g.photos.map((p, i) => {
+            const critique = rang++ === 0;
+            return <figure class={i === 0 && g.photos.length % 2 === 1 ? 'planche__une' : undefined}><Photo src={p.src} alt={p.alt} critical={critique} sizes={i === 0 && g.photos.length % 2 === 1 ? '(max-width: 767px) 100vw, 66vw' : '(max-width: 767px) 100vw, 50vw'} /><figcaption>{legende(p.sujet)}</figcaption></figure>;
+          })}
+        </div>
+      </section>
+    ))}
+    <div class="wrap section">
+      <h2>Un projet comparable ?</h2>
+      <div class="actions"><a class="btn btn--devis" href={u('/devis/')}>{textes.devisCta}</a><a class="btn" href={u(`/realisations/${suivante.slug}/`)}>Suivante : {suivante.titre}</a></div>
+    </div>
+  </article>
+</Base>

@@ -1,0 +1,55 @@
+/* La page tournée : signature de d15 (View Transitions natives, aucun transition:name).
+   <html> porte transition:animate="none", qu'Astro traduit en un nom de transition propre au layout et sans
+   animation : on rend à la page son nom « root » pour l'animer ici. Le sens vient de motion/setup.ts
+   (data-sens) : « tournee » pour le numéro suivant, « fondu » partout ailleurs. Sans View Transitions
+   (Firefox ancien) : simple remplacement, rien à régler. */
+html[data-astro-transition-scope] { view-transition-name: root; }
+
+/* Sol de la table : la page qui part s'y assombrit légèrement pendant que la suivante la recouvre. */
+::view-transition { background: var(--c-bg); }
+
+/* Fondu court (couverture -> article, menus, retour arrière, 390 px, reduced motion). */
+::view-transition-old(root) { animation: tournee-fondu-sortie 0.18s ease-in both; }
+::view-transition-new(root) { animation: tournee-fondu-entree 0.32s 0.06s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Numéro suivant : la couverture arrive du bord droit, l'ancienne page glisse de 8 % et s'efface sous elle. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  html[data-sens='tournee']::view-transition { background: var(--c-fg); }
+  html[data-sens='tournee']::view-transition-old(root) {
+    animation: tournee-sortie 0.9s cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+  html[data-sens='tournee']::view-transition-new(root) {
+    animation: tournee-entree 0.9s cubic-bezier(0.7, 0, 0.2, 1) both;
+    box-shadow: -1.5rem 0 3rem rgb(27 34 41 / 0.28);
+  }
+}
+
+/* Feuilleter : la photo de couverture cliquée s'agrandit jusqu'à l'ouverture de l'article, le titre la suit
+   (noms posés au clic par motion/setup.ts). La page autour s'efface puis revient, plus lentement qu'un fondu. */
+html[data-sens='feuillete']::view-transition-old(root) { animation: tournee-fondu-sortie 0.3s ease-in both; }
+html[data-sens='feuillete']::view-transition-new(root) { animation: tournee-fondu-entree 0.45s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+::view-transition-group(feuille-photo) { animation-duration: 0.8s; animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); z-index: 2; }
+::view-transition-group(feuille-titre) { animation-duration: 0.8s; animation-delay: 0.06s; animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); z-index: 3; }
+/* Photo : même image recadrée, on garde le ratio et on laisse le cadre grandir. */
+::view-transition-old(feuille-photo), ::view-transition-new(feuille-photo) { height: 100%; object-fit: cover; }
+/* Même photo des deux côtés (déjà en cache) : l'ancienne reste visible pendant le trajet, la nouvelle la relaie à la fin
+   (si l'image de l'article n'est pas encore décodée, on ne voit jamais un cadre vide). */
+::view-transition-old(feuille-photo) { animation: tournee-fondu-sortie 0.2s 0.75s both; }
+::view-transition-new(feuille-photo) { animation: tournee-fondu-entree 0.25s 0.55s both; }
+/* Titre : deux tailles de texte différentes, fondu enchaîné pendant le déplacement. */
+::view-transition-old(feuille-titre) { animation: tournee-fondu-sortie 0.25s ease-in both; }
+::view-transition-new(feuille-titre) { animation: tournee-fondu-entree 0.45s 0.35s ease-out both; }
+/* Page tournée + feuilleter : la couverture suit le glissement de la page, sur la même courbe (0,9 s). */
+html[data-sens='tournee']::view-transition-group(feuille-photo), html[data-sens='tournee']::view-transition-group(feuille-titre) { animation-duration: 0.9s; }
+
+@keyframes tournee-fondu-sortie { to { opacity: 0; } }
+@keyframes tournee-fondu-entree { from { opacity: 0; } }
+@keyframes tournee-sortie { to { transform: translateX(-8%); opacity: 0.55; } }
+@keyframes tournee-entree { from { transform: translateX(100%); } }
+
+/* Reduced motion : fondu court, sans glissement. Astro coupe alors toute animation de View Transition
+   (animation: none !important) : le cahier demande un fondu, on le reprend avec un sélecteur plus précis. */
+@media (prefers-reduced-motion: reduce) {
+  html::view-transition-old(root) { animation: tournee-fondu-sortie 0.14s ease-in both !important; }
+  html::view-transition-new(root) { animation: tournee-fondu-entree 0.2s ease-out both !important; }
+}

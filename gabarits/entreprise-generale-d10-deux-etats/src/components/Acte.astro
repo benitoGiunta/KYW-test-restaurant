@@ -1,0 +1,27 @@
+---
+// Un acte : titre fixe, diptyque, notes. C'est le bloc que la phase 2 épingle.
+import Diptyque from './Diptyque.astro';
+import { paireDe, site, typesTravaux } from '../data/site';
+import { u } from '../lib/url';
+// mention : la phrase complète une seule fois par page (premier acte), un badge court sur les suivants (jury 1, F3).
+interface Props { slug: string; niveau?: 'h1' | 'h2'; critical?: boolean; lien?: boolean; mention?: boolean }
+const { slug, niveau = 'h2', critical = false, lien = true, mention = false } = Astro.props;
+const r = site.realisations.find((x) => x.slug === slug)!;
+const paire = paireDe(slug)!;
+const Titre = niveau;
+---
+<section class="acte" data-format={paire.format} data-type={r.type} data-planche={niveau === 'h1' && paire.format === 'paysage' ? 'affiche' : undefined}>
+  <div class="wrap acte__inner">
+    <header class="acte__tete">
+      <p class="acte__type">{niveau === 'h1' && lien ? `${site.entreprise.nom}, ${site.entreprise.adresse.commune} · construction, rénovation, extension` : typesTravaux[r.type]}</p>
+      <Titre class="acte__titre">{r.titre}</Titre>
+    </header>
+    <Diptyque paire={paire} titre={r.titre} critical={critical} />
+    <div class="acte__notes">
+      {mention
+        ? <p class="muted">Paires à confirmer par le client{r.placeholder ? ', titres et textes d’exemple.' : '.'}</p>
+        : <p class="muted"><span class="exemple">exemple</span></p>}
+      {lien && <p class="acte__liens"><a class="link" href={u(`/realisations/${r.slug}/`)}>Voir la fiche</a><a class="link" href={Astro.url.pathname.includes('/realisations') ? u('/devis/') : u('/realisations/')}>{niveau === 'h1' ? 'Voir les réalisations' : 'Un état comparable chez vous ?'}</a></p>}
+    </div>
+  </div>
+</section>

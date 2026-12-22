@@ -24,3 +24,8 @@ Règles :
 - Si `client.dossier` est fourni et complet, vérifie et complète seulement.
 
 Réponds : faits trouvés (nombre), photos exploitables (nombre), manques.
+
+## Leçons intégrées
+
+- (22/12/2026) Photos du client : avant de les écrire dans `photos/`, rogner les bandes blanches et le logo-filigrane (garder l'original dans `photos/originaux/`, noter le rognage dans `index.json`) et contrôler toutes les photos par script jusqu'à 0 reste.
+- (22/12/2026) Engagements et textes du client : garder `{titre, texte}` avec la phrase mot pour mot ; un titre tronqué peut dire le contraire (« Transparence du devis à la fin de chantier »).

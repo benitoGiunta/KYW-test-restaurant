@@ -1,0 +1,36 @@
+---
+// Une étape du chantier. `court` (accueil) : une photo, sans « dans nos travaux », composition alternée ;
+// sinon (Les étapes) : toutes les photos, composition propre à l’étape (`compo` : plein, duo, détail, triptyque, côte,
+// inverse). La relance « Rendez-vous » occupe la colonne laissée libre sous la petite photo.
+// Révision 2 (JURY-2 F2) : sur l'accueil aussi, la colonne libre est composée : seconde photo de l'étape en haut,
+// « Dans nos travaux » et la relance dessous (la seconde photo est masquée en mobile).
+import Cordeau from './Cordeau.astro';
+import PhotoLegende from './PhotoLegende.astro';
+import type { Etape } from '../data/site';
+import { u } from '../lib/url';
+interface Props { etape: Etape; niveau?: 'h2' | 'h3'; court?: boolean; rang?: number }
+const { etape: e, niveau = 'h2', court = false, rang = 0 } = Astro.props;
+const Titre = niveau;
+const photos = court ? e.photos.slice(0, rang === 0 ? 1 : 2) : e.photos;
+const compo = court ? (rang === 0 ? 'plein' : rang % 2 ? 'gauche' : 'droite') : e.compo;
+---
+<section class={`etape aplat-${e.aplat}`} id={e.id} data-etape data-aplat={e.aplat} aria-labelledby={`t-${e.id}`}>
+  <div class="wrap g12 etape__tete">
+    <Titre class="etape__titre" id={`t-${e.id}`}><span class="etape__n">{e.n}</span> <span>{e.titre}</span></Titre>
+    <div class="etape__texte">
+      <p>{e.texte} {e.illustratif && <span class="exemple">texte d’exemple</span>}</p>
+      {!court && <p class="etape__dossier"><strong>Dans nos travaux :</strong> {e.auDossier.join(', ')}.</p>}
+    </div>
+  </div>
+  <Cordeau n={e.n} />
+  <div class="wrap">
+    <div class="g12 etape__photos" data-compo={compo}>
+      {photos.map((p, i) => <PhotoLegende photo={p} sizes={`(max-width: 767px) 300px, ${compo === 'plein' ? '100vw' : i === 0 && compo !== 'triptyque' ? '60vw' : '30vw'}`} />)}
+      <div class="etape__suite">
+        {court && rang > 0 && <p class="etape__dossier"><strong>Dans nos travaux :</strong> {e.auDossier.join(', ')}.</p>}
+        <span>{e.relance}</span>
+        <a class="btn" href={u('/rendez-vous/')}>Rendez-vous<span class="sr-only"> pour l’étape {e.titre}</span></a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,118 @@
+---
+// Signature : une ligne par réalisation réelle. La photo d'une ligne sert d'aperçu (bureau) ou de vignette (tactile).
+import { site, nomsMetiers, phasesLibelle, numero, mentionExemple } from '../data/site';
+import { u } from '../lib/url';
+import Photo from './Photo.astro';
+const rang = (p: string[]) => (p.length === 1 ? (p[0] === 'gros-oeuvre' ? 0 : 3) : p[0] === 'gros-oeuvre' ? 1 : 2);
+---
+<div class="registre" data-registre>
+  <div class="tri" role="group" aria-label="Trier le registre">
+    <span class="tri__label">Trier par</span>
+    <button type="button" data-tri="numero" aria-pressed="true">Numéro</button>
+    <button type="button" data-tri="type" aria-pressed="false">Type</button>
+    <button type="button" data-tri="phase" aria-pressed="false">Phase</button>
+    <span class="sr-only" role="status" data-tri-annonce></span>
+  </div>
+
+  <div class="entetes wrap" aria-hidden="true">
+    <span>N°</span><span>Réalisation</span><span class="entetes__infos"><span>Type</span><span>Métiers mobilisés</span><span>Phases visibles</span><span>Photos</span></span>
+  </div>
+
+  <ol class="lignes">
+    {site.realisations.map((r, i) => (
+      <li class={i === 0 ? 'est-actif' : undefined} data-numero={i} data-type={r.typeLibelle} data-phase={rang(r.phases)}>
+        <a class="ligne wrap" href={u(`/realisations/${r.slug}/`)}>
+          <span class="ligne__vue" data-vt={`photo-${r.slug}`}>
+            <Photo src={r.couverture} alt="" critical={i === 0} sizes="(max-width: 899px) 100vw, 42vw" />
+          </span>
+          <span class="ligne__num"><span data-vt={`num-${r.slug}`}>{numero(i)}</span></span>
+          <span class="ligne__nom"><span data-vt={`titre-${r.slug}`}>{r.titre}<span class="ligne__ast" aria-hidden="true">*</span></span></span>
+          <span class="ligne__infos">
+            <span class="ligne__type"><span data-vt={`type-${r.slug}`}>{r.typeLibelle}</span></span>
+            <span class="ligne__metiers"><span><span class="sr-only">Métiers : </span>{r.metiers.map((m) => nomsMetiers[m]).join(', ')}</span></span>
+            <span class="ligne__phases"><span><span class="sr-only">Phases visibles : </span>{phasesLibelle(r.phases)}</span></span>
+            <span class="ligne__photos"><span>{r.photos.length}<span class="ligne__unite"> photos</span></span></span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <p class="note wrap">* {mentionExemple}</p>
+</div>
+
+<script>
+  import { gsap } from 'gsap';
+  import { Flip } from 'gsap/Flip';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onPage, prefersReducedMotion } from '../engine';
+  import { depuis } from '../motion/setup';
+  gsap.registerPlugin(Flip, ScrollTrigger);
+
+  onPage(({ intro }) => {
+    const reg = document.querySelector<HTMLElement>('[data-registre]');
+    if (!reg) return;
+    const liste = reg.querySelector<HTMLOListElement>('.lignes')!;
+    const annonce = reg.querySelector<HTMLElement>('[data-tri-annonce]')!;
+    const boutons = [...reg.querySelectorAll<HTMLButtonElement>('[data-tri]')];
+    const bouge = !prefersReducedMotion();
+    const bureau = matchMedia('(min-width: 900px) and (hover: hover)').matches;
+    const lignes = () => [...liste.children] as HTMLElement[];
+
+    // Entrée (clearProps : un transform résiduel enfermerait les libellés, z-index 2, sous l'aperçu) : les lignes du registre se posent l'une après l'autre. Jamais le h1 ni la première vignette (LCP mobile).
+    if (bouge) {
+      const cellules = (li: HTMLElement, i: number) =>
+        [...li.querySelectorAll<HTMLElement>('.ligne > span:not(.ligne__infos), .ligne__infos > span')].filter((c) => !(c.classList.contains('ligne__vue') && (i === 0 || bureau)));
+      if (bureau) {
+        intro.from(reg.querySelectorAll('.tri, .entetes'), { opacity: 0, duration: 0.6, ease: 'power2.out' }, 0);
+        lignes().forEach((li, i) => intro.from(cellules(li, i), { opacity: 0, y: 14, duration: 0.7, stagger: 0.035, ease: 'power3.out', clearProps: 'opacity,transform' }, 0.1 + i * 0.07));
+      } else {
+        // Mobile : fondu à l'entrée dans l'écran (opacité seule, jamais visibility).
+        const suite = lignes().slice(1);
+        gsap.set(suite, { opacity: 0, y: 24 });
+        ScrollTrigger.batch(suite, { start: 'top 92%', once: true, onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out', clearProps: 'opacity,transform' }) });
+      }
+    }
+
+    // Aperçu (bureau) : la photo occupe la zone réservée à droite (CSS). Retour d'une fiche : la photo d'en-tête
+    // revient se poser dans sa ligne, puis l'aperçu rend la main à la ligne active par défaut.
+    const offs: (() => void)[] = [];
+    if (bouge && bureau) {
+      const retour = depuis && liste.querySelector<HTMLElement>(`.ligne[href="${depuis}"]`);
+      if (retour) {
+        retour.classList.add('est-retour');
+        const t = setTimeout(() => retour.classList.remove('est-retour'), 1300);
+        offs.push(() => clearTimeout(t));
+      }
+    }
+
+    // Ligne active au défilement (bureau) : sans survol, la photo suit la ligne qui passe au tiers de l'écran ; en
+    // fin de registre elle reste donc dans l'écran au lieu de rester accrochée à la ligne 01.
+    if (bouge && bureau && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entrees) => {
+        const e = entrees.filter((x) => x.isIntersecting).pop();
+        if (!e) return;
+        lignes().forEach((li) => li.classList.toggle('est-actif', li === e.target));
+      }, { rootMargin: '-33% 0px -60% 0px' });
+      lignes().forEach((li) => io.observe(li));
+      offs.push(() => io.disconnect());
+    }
+
+    // Tri : réordonne sans filtrer ; les lignes glissent à leur nouvelle place (Flip).
+    const trier = (ev: Event) => {
+      const b = ev.currentTarget as HTMLButtonElement;
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      const cle = b.dataset.tri!;
+      const num = (li: HTMLElement) => Number(li.dataset.numero);
+      const l = lignes();
+      const etat = bouge ? Flip.getState(l) : null;
+      l.sort((a, c) =>
+        (cle === 'type' ? a.dataset.type!.localeCompare(c.dataset.type!, 'fr') : cle === 'phase' ? Number(a.dataset.phase) - Number(c.dataset.phase) : 0) || num(a) - num(c));
+      liste.append(...l); // le tri réordonne, il ne filtre jamais
+      if (etat) Flip.from(etat, { duration: 0.75, ease: 'expo.inOut', stagger: 0.025, clearProps: 'transform' });
+      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      annonce.textContent = `Registre trié par ${b.textContent!.toLowerCase()}`;
+    };
+    boutons.forEach((b) => b.addEventListener('click', trier));
+    return () => { boutons.forEach((b) => b.removeEventListener('click', trier)); offs.forEach((f) => f()); };
+  });
+</script>

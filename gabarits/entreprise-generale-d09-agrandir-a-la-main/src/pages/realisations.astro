@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Dessin from '../components/Dessin.astro';
+import type { VolumeId } from '../data/site';
+// Chaque groupe de photos est rattaché au volume du plateau qu'il montre (même dessin, même couleur) ;
+// les chantiers qui ne sont pas un volume posé restent « Maison et intérieur ».
+const volumeDe = (slug: string): VolumeId | null => slug.startsWith('annexe') ? 'annexe' : slug.startsWith('garage') ? 'garage' : slug.startsWith('abords') ? 'terrasse' : null;
+const libelleVolume: Record<string, string> = { annexe: 'Annexe', garage: 'Garage', terrasse: 'Terrasse et abords', maison: 'Maison et intérieur' };
+const libelleType: Record<string, string> = { extension: 'Extension', neuf: 'Construction neuve', renovation: 'Rénovation', energetique: 'Énergie', interieur: 'Intérieur' };
+const filtres = ['annexe', 'garage', 'terrasse', 'maison'].filter((f) => site.realisations.some((r) => (volumeDe(r.slug) ?? 'maison') === f));
+import { site } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="Réalisations" description="Photos de chantiers de l'Entreprise Depasse : annexes, maisons en brique, transformations, abords et salles de bain.">
+  <section class="entete wrap">
+    <h1>Réalisations</h1>
+    <p class="lead">Des photos de chantiers de l'entreprise. Les titres sont descriptifs, à confirmer par elle<span class="exemple">exemple</span></p>
+    <div class="filtres" role="group" aria-label="Filtrer par volume">
+      <button type="button" class="filtre" data-filtre="" aria-pressed="true">Tout</button>
+      {filtres.map((f) => <button type="button" class="filtre" data-filtre={f} aria-pressed="false" style={f !== 'maison' ? `--v: var(--c-${f})` : undefined}>{libelleVolume[f]}</button>)}
+    </div>
+  </section>
+
+  {site.realisations.map((r) => (
+    <article class="chantier-photo wrap" id={r.slug} data-type={volumeDe(r.slug) ?? 'maison'} style={volumeDe(r.slug) ? `--v: var(--c-${volumeDe(r.slug)})` : undefined}>
+      <header>
+        <div class="maquette maquette--petite" aria-hidden="true"><Dessin poses={volumeDe(r.slug) ? [volumeDe(r.slug)!] : []} /></div>
+        <div class="chantier-photo__titre">
+          <h2>{r.titre}{r.illustratif && <abbr class="ast" title="Titre illustratif, à confirmer">*</abbr>}</h2>
+          <dl class="fiche-real">
+            <div><dt>Volume</dt><dd>{libelleVolume[volumeDe(r.slug) ?? 'maison']}</dd></div>
+            <div><dt>Type</dt><dd>{libelleType[r.type]}</dd></div>
+            {r.commune && <div><dt>Commune</dt><dd>{r.commune}</dd></div>}
+            {r.annee && <div><dt>Année</dt><dd>{r.annee}</dd></div>}
+            {r.surface_m2 && <div><dt>Surface</dt><dd>{r.surface_m2} m²</dd></div>}
+          </dl>
+          <p class="muted">{r.texte}</p>
+        </div>
+        {r.slug.startsWith('annexe') && <a class="link" href={`${u('/devis/')}?volume=annexe`}>Devis pour une annexe</a>}
+        {r.slug.startsWith('garage') && <a class="link" href={`${u('/devis/')}?volume=garage`}>Devis pour un garage</a>}
+      </header>
+      <div class="planche">
+        {r.photos.slice(0, 5).map((p, i) => <figure data-reveal="fade"><Photo src={p.src} alt={p.alt} sizes={i < 2 ? '(max-width: 767px) 100vw, 50vw' : '(max-width: 767px) 50vw, 33vw'} /></figure>)}
+      </div>
+    </article>
+  ))}
+
+  <section class="section wrap">
+    <p class="muted">* Titre illustratif. Commune, année et surface ne sont pas publiées.</p>
+    <div class="actions"><a class="btn btn--primary" href={u('/devis/')}>Demander un devis</a></div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const boutons = [...document.querySelectorAll<HTMLButtonElement>('[data-filtre]')];
+    if (!boutons.length) return;
+    const choisir = (b: HTMLButtonElement) => {
+      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('.chantier-photo').forEach((a) => (a.hidden = !!b.dataset.filtre && a.dataset.type !== b.dataset.filtre));
+    };
+    const clic = (ev: Event) => choisir(ev.currentTarget as HTMLButtonElement);
+    boutons.forEach((b) => b.addEventListener('click', clic));
+    return () => boutons.forEach((b) => b.removeEventListener('click', clic));
+  });
+</script>

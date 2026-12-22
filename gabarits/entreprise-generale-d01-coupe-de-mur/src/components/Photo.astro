@@ -1,0 +1,12 @@
+---
+// Image de public/photos/ avec ses dimensions ; `src` tel qu'écrit dans les données ('photos/x.webp').
+// srcset : variantes 480/800/1200 px générées à côté de l'original (`x-480.webp`…), jamais plus larges que la source
+// (JURY-2, correction 1). `sizes` décrit la largeur affichée ; `critical` = eager + fetchpriority haute (LCP).
+import { dimensions } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { src: string; alt: string; critical?: boolean; sizes?: string }
+const { src, alt, critical = false, sizes = '(max-width: 767px) 100vw, 50vw' } = Astro.props;
+const d = dimensions[src];
+const srcset = [...[480, 800, 1200].filter((w) => w < d.largeur).map((w) => `${asset(src.replace(/\.webp$/, `-${w}.webp`))} ${w}w`), `${asset(src)} ${d.largeur}w`].join(', ');
+---
+<img src={asset(src)} srcset={srcset} sizes={sizes} alt={alt} width={d.largeur} height={d.hauteur} loading={critical ? 'eager' : 'lazy'} fetchpriority={critical ? 'high' : undefined} decoding={critical ? undefined : 'async'} data-critical={critical ? '' : undefined} />

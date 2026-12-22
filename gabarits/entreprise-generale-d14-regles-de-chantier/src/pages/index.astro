@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import RegleBloc from '../components/Regle.astro';
+import Exemple from '../components/Exemple.astro';
+import { site, regles, textes, telHref, zoneLigne, deux } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+---
+<Base>
+  <section class="affiche grille">
+    <div class="wrap affiche__cadre">
+      <h1 class="affiche__titre">{textes.affiche.titre.split(' ').map((m) => <><span>{m}</span>{' '}</>)}</h1>
+      <div class="affiche__bas">
+        <nav class="sommaire" aria-label={textes.affiche.sommaire}>
+          <ol>
+            {site.engagements.map((g, i) => (
+              <li><a href={`#regle-${i + 1}`}><span class="sommaire__num">{String(i + 1).padStart(2, '0')}</span> {g}</a></li>
+            ))}
+          </ol>
+        </nav>
+        <div class="affiche__action">
+          <p class="affiche__chapo"><strong>{e.nom}</strong>, {e.adresse.commune}. {textes.affiche.chapo}</p>
+          <a class="affiche__tel" href={telHref()}>{e.telephone}</a>
+          <a class="btn btn--plein" href={u('/devis/')}>{textes.affiche.bouton}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {regles.map((r, i) => <RegleBloc regle={r} n={i + 1} />)}
+
+  <section class="bloc-devis grille" aria-labelledby="titre-devis">
+    <div class="wrap quatre">
+      <div class="col-2-4">
+        <h2 class="titre titre--grand" id="titre-devis">{textes.devisBloc.titre}</h2>
+        <p class="zone"><strong>{textes.zone.titre}</strong> : {zoneLigne()}.</p>
+        <a class="btn btn--plein" href={u('/devis/')}>{textes.devisBloc.bouton}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section grille" aria-labelledby="titre-methode">
+    <div class="wrap">
+      <h2 class="titre" id="titre-methode">{textes.methode.titre}</h2>
+      <ol class="etapes">
+        {site.methode.map((m) => (
+          <li class="etape">
+            <span class="etape__num" aria-hidden="true">{deux(m.n)}</span>
+            <h3 class="etape__titre">{m.titre}</h3>
+            <p class="etape__texte">{m.texte} {(m.illustratif || m.placeholder) && <Exemple />}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section grille" aria-labelledby="titre-services">
+    <div class="wrap">
+      <h2 class="titre" id="titre-services">{textes.services.titre}</h2>
+      <ul class="rangs">
+        {site.services.map((s) => (
+          <li><a class="rang" href={u(`/services/#${s.id}`)}><span class="rang__nom">{s.nom}</span><span class="rang__texte">{s.resume}</span></a></li>
+        ))}
+      </ul>
+      <p><a class="lien" href={u('/services/')}>{textes.services.lien}</a></p>
+    </div>
+  </section>
+
+  <section class="section grille" aria-labelledby="titre-garanties">
+    <div class="wrap">
+      <h2 class="titre" id="titre-garanties">{textes.garanties.titre}</h2>
+      {site.garanties.map((g) => (
+        <div class="bandeau">
+          <h3 class="bandeau__nom">{g.nom}</h3>
+          <p>{g.detail}. <span class="muted">{g.preuve}</span></p>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

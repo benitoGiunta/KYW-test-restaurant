@@ -1,0 +1,16 @@
+---
+import Photo from './Photo.astro';
+import Reperes from './Reperes.astro';
+import { typesRealisation as types, couchesParType } from '../data/site';
+import type { Realisation } from '../data/site';
+import { u } from '../lib/url';
+interface Props { r: Realisation; niveau?: 2 | 3; critical?: boolean }
+const { r, niveau = 3, critical = false } = Astro.props;
+const Titre = `h${niveau}` as 'h2' | 'h3';
+const photo = r.photos.find((p) => !p.avant) ?? r.photos[0];
+---
+<a class="fiche" data-type={r.type} href={u(`/realisations/${r.slug}/`)}>
+  <div data-reveal={critical ? undefined : "clip"}><Photo src={photo.src} alt={photo.alt} critical={critical} sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw" /></div>
+  <Titre class="fiche__titre">{r.titre}</Titre>
+  <p class="cartouche"><Reperes ns={couchesParType[r.type]} /><span>{types[r.type]}</span>{r.commune && <span>{r.commune}</span>}{r.annee && <span>{r.annee}</span>}<span>{r.photos.length} photos</span></p>
+</a>

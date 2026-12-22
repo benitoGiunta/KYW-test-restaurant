@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Plein from '../components/Plein.astro';
+import Matieres from '../components/Matieres.astro';
+import Exemple from '../components/Exemple.astro';
+import Visite from '../components/Visite.astro';
+import { site, matieres, matieresVues, textes, libellesType, srcsetPlein, sizesFacade } from '../data/site';
+import { asset, u } from '../lib/url';
+const projet = site.realisations.find((r) => r.slug === textes.projet.slug)!;
+const m0 = matieres[0];
+---
+<Base>
+  <link slot="head" rel="preload" as="image" href={asset(`photos/plein/${m0.facade.nom}-960.webp`)}
+    imagesrcset={srcsetPlein(m0.facade, asset)} imagesizes={sizesFacade} fetchpriority="high" />
+
+  <Matieres />
+
+  <article class="projet" aria-labelledby="projet-titre">
+    <figure class="projet__photo" data-reveal="fade"><Plein photo={textes.projet.photo} /></figure>
+    <div class="projet__fiche">
+      <h2 id="projet-titre">{projet.titre}</h2>
+      <dl class="fiche">
+        <dt>Type</dt><dd>{libellesType[projet.type]}</dd>
+        <dt>Matières</dt><dd>{matieresVues[projet.slug].join(', ')}</dd>
+        <dt>Ce qu’on voit</dt><dd>{projet.texte}</dd>
+      </dl>
+      <p><Exemple texte="titre et descriptif d’exemple" /></p>
+      <p class="projet__liens">
+        <a class="link" href={u(`/realisations/${projet.slug}/`)}>Voir les photos</a>
+        <a class="link" href={u('/realisations/')}>Toutes les réalisations</a>
+      </p>
+    </div>
+  </article>
+
+  <Visite />
+</Base>

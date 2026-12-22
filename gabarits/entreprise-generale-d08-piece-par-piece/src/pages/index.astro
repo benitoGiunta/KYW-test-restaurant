@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import Enfilade from '../components/Enfilade.astro';
+import FormDevis from '../components/FormDevis.astro';
+import Photo from '../components/Photo.astro';
+import { site, parties, textes, realisationParSlug, telHref } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+---
+<Base preload={parties[0].photo}>
+  <section class="seuil" data-seuil>
+    <h1 class="seuil__titre">{textes.heroTitre.map((l) => <Fragment><span>{l}</span>{' '}</Fragment>)}</h1>
+    <div class="seuil__cote" data-reveal="fade" data-intro>
+      <p class="lead">{textes.heroChapo}</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/devis/')}>Demander un devis</a>
+        <a class="btn" href={telHref()}>Appeler le {e.telephone}</a>
+      </div>
+    </div>
+  </section>
+
+  <Enfilade />
+
+  <section class="bande lin">
+    <div class="grille">
+      <h2 class="titre-xl grille__large" data-split="lines">{textes.interlocuteurTitre}</h2>
+      <div class="grille__colonne stack" data-reveal="fade">
+        <p class="lead">{textes.interlocuteurTexte}</p>
+        <p>{textes.equipeLigne}</p>
+        <p><a class="link" href={u('/entreprise/')}>Connaître l'entreprise</a></p>
+      </div>
+      <ul class="engagements grille__reste" data-reveal="fade">
+        {site.engagements.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bande lin">
+    <h2 class="titre-l" data-split="words">{textes.chantiersTitre}</h2>
+    <ul class="registre">
+      {parties.map((p) => {
+        const r = realisationParSlug(p.realisation);
+        return (
+          <li>
+            <a href={u(`/realisations/#${r.slug}`)}>
+              <span class="registre__vignette"><Photo src={p.photo} alt="" reduite sizes="160px" /></span>
+              <span class="registre__titre">{r.titre}</span>
+              <span class="registre__partie">{p.court}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="registre__note">{textes.descriptifExemple}.</p>
+    <p><a class="link" href={u('/realisations/')}>Toutes les réalisations</a></p>
+  </section>
+
+  <section class="bande" id="devis">
+    <div class="grille">
+      <div class="grille__colonne stack">
+        <h2 class="titre-xl">{textes.devisTitre}</h2>
+        <p class="lead">{textes.devisChapo}</p>
+        <p><a class="link" href={telHref()}>Ou appelez le {e.telephone}</a></p>
+      </div>
+      <div class="grille__reste"><FormDevis /></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Seuil : à la sortie, les deux lignes du titre montent à des vitesses différentes (la première file plus vite)
+  // et glissent en sens opposés : on « traverse » vers l'enfilade. Le titre (LCP) n'est jamais masqué ni décalé
+  // au premier rendu : seul le défilement le déplace.
+  import { gsap } from 'gsap';
+  import { onPage } from '../engine';
+  onPage(() => {
+    const seuil = document.querySelector<HTMLElement>('[data-seuil]');
+    if (!seuil) return;
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const lignes = gsap.utils.toArray<HTMLElement>('.seuil__titre > span', seuil);
+      const tl = gsap.timeline({ scrollTrigger: { trigger: seuil, start: 'top top', end: 'bottom top', scrub: 0.6 } });
+      lignes.forEach((l, i) => tl.to(l, { yPercent: -45 + i * 25, xPercent: i % 2 ? 4 : -4, ease: 'none' }, 0));
+    });
+    return () => mm.revert();
+  });
+</script>

@@ -1,0 +1,69 @@
+---
+// Petite enfilade des pages intérieures (réalisations, services) : piste horizontale native à accroche
+// (scroll-snap), boutons Précédente / Suivante, compteur. Même grammaire que le travelling de l'accueil,
+// sans épinglage (alt vide quand la légende le répète : la figcaption nomme la photo) : on traverse la piste, la page reste verticale. Mouvement réduit : défilement sans lissage.
+import Photo from './Photo.astro';
+interface Item { src: string; alt: string; legende: string; href?: string }
+interface Props { items: Item[]; label: string; sizes?: string }
+const { items, label, sizes = '(min-width: 900px) 48vw, 84vw' } = Astro.props;
+---
+<div class:list={['piste-p', { 'piste-p--seule': items.length === 1 }]} data-piste-p>
+  <ol class="piste-p__rail" tabindex="0" aria-label={label} data-rail>
+    {items.map((it) => (
+      <li class="piste-p__item">
+        {it.href ? (
+          <a href={it.href}><span class="piste-p__cadre"><Photo src={it.src} alt={it.alt} sizes={sizes} /></span><span class="piste-p__titre">{it.legende}</span></a>
+        ) : (
+          <figure><span class="piste-p__cadre"><Photo src={it.src} alt={it.legende === it.alt ? '' : it.alt} sizes={sizes} /></span><figcaption>{it.legende}</figcaption></figure>
+        )}
+      </li>
+    ))}
+  </ol>
+  {items.length > 1 && (
+    <div class="piste-p__commandes">
+      <button type="button" data-prec aria-label="Photo précédente"><span class="fleche fleche--g" aria-hidden="true">←</span></button>
+      <output data-compteur>1 / {items.length}</output>
+      <button type="button" data-suiv aria-label="Photo suivante"><span class="fleche fleche--d" aria-hidden="true">→</span></button>
+    </div>
+  )}
+</div>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const offs: (() => void)[] = [];
+    const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll<HTMLElement>('[data-piste-p]').forEach((bloc) => {
+      const rail = bloc.querySelector<HTMLElement>('[data-rail]')!;
+      const items = [...rail.children] as HTMLElement[];
+      const compteur = bloc.querySelector<HTMLOutputElement>('[data-compteur]');
+      const prec = bloc.querySelector<HTMLButtonElement>('[data-prec]');
+      const suiv = bloc.querySelector<HTMLButtonElement>('[data-suiv]');
+      if (!compteur || !prec || !suiv) return;
+      const courant = () => {
+        const x = rail.scrollLeft + 2;
+        let i = 0;
+        items.forEach((it, k) => { if (it.offsetLeft - rail.offsetLeft <= x) i = k; });
+        if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2) i = items.length - 1;
+        return i;
+      };
+      const maj = () => {
+        const i = courant();
+        compteur.value = `${i + 1} / ${items.length}`;
+        prec.disabled = rail.scrollLeft <= 2;
+        suiv.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
+      };
+      const aller = (i: number) => {
+        const cible = items[Math.max(0, Math.min(items.length - 1, i))];
+        rail.scrollTo({ left: cible.offsetLeft - rail.offsetLeft, behavior: reduit ? 'auto' : 'smooth' });
+      };
+      const p = () => aller(courant() - 1);
+      const s = () => aller(courant() + 1);
+      prec.addEventListener('click', p); suiv.addEventListener('click', s);
+      rail.addEventListener('scroll', maj, { passive: true });
+      offs.push(() => { prec.removeEventListener('click', p); suiv.removeEventListener('click', s); rail.removeEventListener('scroll', maj); });
+      maj();
+    });
+    return () => offs.forEach((f) => f());
+  });
+</script>

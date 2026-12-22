@@ -1,0 +1,115 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { site, description as descriptionSite } from '../data/site';
+import { asset } from '../lib/url';
+import Loader from '../components/Loader.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string; // image OG (1200x630) dans public/, chemin sans base : '/og.jpg'
+  theme?: string; // crochet de thème par page, ex. data-theme="dark"
+}
+const { title, description = descriptionSite, image = '/og.jpg', theme } = Astro.props;
+const e = site.entreprise;
+// Le préchargeur ne joue qu'à l'arrivée sur l'accueil (première visite de la session) : une page intérieure ouverte
+// directement s'affiche sans attendre.
+const accueil = Astro.url.pathname.replace(/\/+$/, '') === import.meta.env.BASE_URL.replace(/\/+$/, '');
+const fullTitle = title ? `${title} | ${e.nom}` : `${e.nom} | Entreprise générale à ${e.adresse.commune}`;
+const siteUrl = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
+// Astro.url.pathname contient déjà `base` au build.
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const ogImage = new URL(asset(image), siteUrl).href;
+
+// Polices : un <link rel="preload"> par woff2 utilisé au-dessus de la ligne de flottaison (fichiers dans public/fonts/).
+// Le socle n'embarque aucune police (styles neutres) ; un gabarit remplit cette liste et les @font-face de tokens.css.
+const polices: string[] = ['/fonts/bungee-400-normal.woff2', '/fonts/figtree-400-normal.woff2', '/fonts/figtree-600-normal.woff2'];
+
+// Données non prouvées (null) : omises du JSON-LD.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'GeneralContractor',
+  name: e.nom,
+  description: descriptionSite,
+  url: new URL(asset('/'), siteUrl).href,
+  telephone: e.telephone,
+  email: e.email ?? undefined,
+  vatID: e.tva,
+  foundingDate: e.fondee ? String(e.fondee) : undefined,
+  image: ogImage,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: e.adresse.rue,
+    postalCode: e.adresse.cp,
+    addressLocality: e.adresse.commune,
+    addressCountry: 'BE',
+  },
+  geo: site.zone.siege ? { '@type': 'GeoCoordinates', latitude: site.zone.siege.lat, longitude: site.zone.siege.lng } : undefined,
+  areaServed: site.zone.communes,
+  // horaires_bureau est en texte libre (« lundi au vendredi », « 08:00-19:00 ») : à adapter avec les données.
+  openingHoursSpecification: e.horaires_bureau?.filter((h) => h.jours === 'lundi au vendredi').map((h) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: h.heures.split('-')[0],
+    closes: h.heures.split('-')[1],
+  })),
+  sameAs: e.reseaux ? Object.values(e.reseaux) : undefined,
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none" data-theme={theme} data-accueil={accueil ? '' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#F1F1EF" />
+    <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={asset('/sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={e.nom} />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {polices.map((p) => <link rel="preload" as="font" type="font/woff2" href={asset(p)} crossorigin />)}
+    <slot name="head" />
+    <!-- Avant le premier rendu : marque JS + motion pour que les états « caché avant reveal » ne clignotent jamais. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // Préchargeur : première visite de la session, à l'arrivée sur l'accueil seulement.
+      try { if (sessionStorage.getItem('d09-vu') || !document.documentElement.hasAttribute('data-accueil')) document.documentElement.classList.add('deja-vu'); sessionStorage.setItem('d09-vu', '1'); } catch (e) {}
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="gl" transition:persist="gl" aria-hidden="true"></div>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__panel"></div></div>
+    <div id="cursor" transition:persist="cursor" aria-hidden="true"><span data-cursor-label></span></div>
+    <Loader />
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>

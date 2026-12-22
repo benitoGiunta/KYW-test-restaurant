@@ -1,0 +1,37 @@
+---
+// Parcours principal : la demande de devis, photos de l'état actuel d'abord. Page de contact en même temps.
+import Base from '../layouts/Base.astro';
+import FormDevis from '../components/FormDevis.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+const e = site.entreprise;
+---
+<Base title="Devis et contact" description={`Demander un devis à ${e.nom} : des photos de votre maison, par téléphone au ${e.telephone} ou par e-mail.`}>
+  <section class="tete wrap">
+    <h1 class="tete__titre">Votre état actuel</h1>
+    <p class="lead">Commencez par les photos. Ou appelez directement.</p>
+    <div class="actions">
+      <a class="btn" href={telHref()}>Appeler le {e.telephone}</a>
+      {e.email && <a class="btn" href={`mailto:${e.email}`}>Écrire un e-mail</a>}
+    </div>
+  </section>
+  <section class="section maison"><div class="wrap colonnes">
+    <!-- Revue de collection (F2) : la colonne gauche de la bande porte les coordonnées, collée sous l'en-tête
+         pendant que le formulaire défile, au lieu de rester vide sur ~900 px. -->
+    <div class="stack collant devis__coord">
+      <h2 class="section__title" data-reveal="fade">Demande de devis</h2>
+      <dl class="devis__fiche">
+        <dt>Téléphone</dt><dd><a class="link" href={telHref()}>{e.telephone}</a></dd>
+        {e.email && <><dt>E-mail</dt><dd><a class="link" href={`mailto:${e.email}`}>{e.email}</a></dd></>}
+        <dt>Adresse</dt><dd>{adresseLigne()}</dd>
+      </dl>
+      {e.horaires_bureau && <dl class="horaires">{e.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>}
+    </div>
+    <FormDevis complet />
+  </div></section>
+  <section class="section"><div class="wrap colonnes">
+    <h2 class="section__title" data-reveal="fade">Questions fréquentes</h2>
+    <div class="stack">
+      {site.faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}
+    </div>
+  </div></section>
+</Base>

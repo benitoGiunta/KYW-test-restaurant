@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Exemple from '../components/Exemple.astro';
+import Visite from '../components/Visite.astro';
+import Photo from '../components/Photo.astro';
+import { site, textes, assurances } from '../data/site';
+const t = textes.entreprise;
+---
+<Base title="L’entreprise" description={t.intro}>
+  <header class="tete">
+    <h1>{t.titre}</h1>
+    <p>{t.intro}</p>
+  </header>
+  <figure class="tete-photo">
+    <Photo src="photos/transformation-02.webp" alt="Deux ouvriers de l’entreprise au pied d’un bâtiment en pierre en cours de rénovation" critical sizes="(max-width: 767px) 100vw, 88vw" />
+    <figcaption>Sur un chantier de l’entreprise : rénovation d’un bâtiment en pierre.</figcaption>
+  </figure>
+
+  {site.equipe && (
+    <section class="rangee" aria-labelledby="equipe">
+      <h2 id="equipe">L’équipe</h2>
+      <div>
+        <ul class="lignes">{site.equipe.map((p) => <li><strong>{p.nom}</strong><span class="doux">{p.role}</span></li>)}</ul>
+        {site.experience_annees && <p>Le fondateur annonce {site.experience_annees} ans d’expérience.</p>}
+      </div>
+    </section>
+  )}
+
+  <section class="rangee" aria-labelledby="engagements">
+    <h2 id="engagements">Ce à quoi elle tient</h2>
+    <ul class="lignes">{site.engagements.map((x) => <li><strong>{x.titre}</strong><span class="doux">{x.texte}</span></li>)}</ul>
+  </section>
+
+  <section class="rangee" aria-labelledby="travaux">
+    <h2 id="travaux">Les travaux</h2>
+    <div>
+      {site.services.map((s) => (
+        <details class="pli"><summary>{s.nom}</summary><p>{s.resume}</p><ul>{s.inclus.map((x) => <li>{x}</li>)}</ul></details>
+      ))}
+    </div>
+  </section>
+
+  <section class="rangee" aria-labelledby="reperes">
+    <h2 id="reperes">Zone et repères</h2>
+    <ul class="lignes">
+      <li><strong>Zone</strong><span class="doux">{site.zone.communes.join(', ')}</span></li>
+      {site.garanties.map((g) => <li><strong>{g.nom}</strong><span class="doux">{g.detail}</span></li>)}
+      {site.aides.map((a) => (
+        <li><strong>{a.nom} {a.illustratif && <Exemple />}</strong><span class="doux">{a.texte} <a class="link" href={a.lien_officiel} rel="noopener">SPF Finances</a></span></li>
+      ))}
+    </ul>
+  </section>
+  <section class="rangee" aria-labelledby="assurances">
+    <h2 id="assurances">Garanties et assurances</h2>
+    <div>
+      <ul class="lignes">{assurances.map((a) => <li><strong>{a.nom} <Exemple texte="à confirmer" /></strong><span class="doux">{a.detail}</span></li>)}</ul>
+    </div>
+  </section>
+  <Visite />
+</Base>

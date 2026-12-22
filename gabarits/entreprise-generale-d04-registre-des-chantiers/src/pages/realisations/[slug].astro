@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { site, dimensions, nomsMetiers, phasesLibelle, numero, mentionExemple, type Realisation } from '../../data/site';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  const l = site.realisations;
+  return l.map((r, i) => ({ params: { slug: r.slug }, props: { r, i, suivante: l[(i + 1) % l.length] } }));
+}
+interface Props { r: Realisation; i: number; suivante: Realisation }
+const { r, i, suivante } = Astro.props;
+const portrait = (src: string) => dimensions[src].hauteur > dimensions[src].largeur;
+const couverture = r.photos.find((p) => p.src === r.couverture)!;
+const autres = r.photos.filter((p) => p.src !== r.couverture);
+// Rythme du registre de vues : une grande (alternée gauche/droite), puis une paire ; une vue en chantier suivie
+// d'une vue terminée forment toujours une paire avant/après ; un portrait n'est jamais en grand.
+type Vue = (typeof autres)[number] & { n: number; place: string };
+const vues: Vue[] = [];
+for (let k = 0, rang = 0, grande = 0; k < autres.length; rang++) {
+  const p = autres[k], q = autres[k + 1];
+  const avantApres = q && p.avant && !q.avant;
+  if (q && (avantApres || rang % 2 === 1 || portrait(p.src))) {
+    vues.push({ ...p, n: k + 1, place: 'vues--paire' }, { ...q, n: k + 2, place: 'vues--paire' });
+    k += 2;
+  } else {
+    vues.push({ ...p, n: k + 1, place: portrait(p.src) ? 'vues--seule' : grande++ % 2 ? 'vues--large-d' : 'vues--large-g' });
+    k += 1;
+  }
+}
+const devis = new URLSearchParams({ type: r.metiers[0], projet: r.titre, ...(r.commune ? { commune: r.commune } : {}) });
+---
+<Base title={r.titre} description={`${r.titre} : réalisation de ${site.entreprise.nom} en ${r.photos.length} photos, titre et texte à confirmer par l’entreprise.`}>
+  <article>
+    <header class="fiche wrap">
+      <figure class:list={['fiche__photo', { 'fiche__photo--portrait': portrait(couverture.src) }]} data-vt={`photo-${r.slug}`}>
+        <Photo src={couverture.src} alt={couverture.alt} critical sizes="(max-width: 899px) 100vw, 58vw" />
+      </figure>
+      <div class="cartouche">
+        <p class="cartouche__num">N° <span data-vt={`num-${r.slug}`}>{numero(i)}</span></p>
+        <p class="cartouche__type"><span data-vt={`type-${r.slug}`}>{r.typeLibelle}</span></p>
+        <h1 class="cartouche__titre"><span data-vt={`titre-${r.slug}`}>{r.titre}*</span></h1>
+        <p>{r.texte}</p>
+        <dl class="tableau">
+          <div><dt>Métiers</dt><dd>{r.metiers.map((m) => nomsMetiers[m]).join(', ')}</dd></div>
+          <div><dt>Phases visibles</dt><dd>{phasesLibelle(r.phases)}</dd></div>
+          <div><dt>Photos</dt><dd>{r.photos.length}</dd></div>
+          {r.commune && <div><dt>Commune</dt><dd>{r.commune}</dd></div>}
+          {r.annee && <div><dt>Année</dt><dd>{r.annee}</dd></div>}
+        </dl>
+        <p class="note">* {mentionExemple}</p>
+        <a class="btn btn--primary" href={`${u('/devis/')}?${devis}`}>Demander un devis pour un projet comparable</a>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="wrap">
+        <h2 class="section__title">Ce qu’on voit sur les photos</h2>
+        <ol class="vues">
+          {vues.map((p) => (
+            <li class:list={[p.place, { 'vues--portrait': portrait(p.src) }]}>
+              <figure>
+                <div class="vues__cadre" data-reveal="clip"><Photo src={p.src} alt={p.alt} sizes={p.place === 'vues--paire' ? '(max-width: 899px) 100vw, 46vw' : '(max-width: 899px) 100vw, 60rem'} /></div>
+                <figcaption><span class="vues__num">Vue {numero(p.n - 1)}</span><span class="vues__etat">{p.avant ? 'En chantier' : 'Terminé'}</span><span>{p.sujet}</span></figcaption>
+              </figure>
+            </li>
+          ))}
+        </ol>
+        <a class="btn btn--primary" href={`${u('/devis/')}?${devis}`}>Demander un devis pour un projet comparable</a>
+      </div>
+    </section>
+  </article>
+
+  <nav class="suivante" aria-label="Réalisation suivante">
+    <a class="wrap" href={u(`/realisations/${suivante.slug}/`)}>
+      <span class="suivante__label">Réalisation suivante, n° {numero((i + 1) % site.realisations.length)}</span>
+      <span class="suivante__type"><span data-vt={`type-${suivante.slug}`}>{suivante.typeLibelle}</span></span>
+      <span>{suivante.titre}*</span>
+    </a>
+  </nav>
+</Base>

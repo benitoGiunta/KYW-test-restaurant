@@ -1,0 +1,67 @@
+---
+// Parcours principal : la demande de devis. Page de contact en même temps (téléphone, e-mail, adresse).
+import Base from '../layouts/Base.astro';
+import { site, textes, adresseLigne, telHref, deux } from '../data/site';
+const e = site.entreprise;
+const t = textes.devis;
+---
+<Base title={t.titre} description={`Demander un devis à ${e.nom}, ${e.adresse.commune} : par téléphone au ${e.telephone}, par e-mail ou via le formulaire.`}>
+  <section class="tete grille">
+    <div class="wrap">
+      <h1 class="titre titre--page">{t.titre}</h1>
+      <p class="lead">{t.chapo}{site.devis.delai_reponse && ` ${site.devis.delai_reponse}`}</p>
+      <p class="actions">
+        <a class="btn btn--plein" href={telHref()}>{textes.appeler.titre} le {e.telephone}</a>
+        {e.email && <a class="btn" href={`mailto:${e.email}`}>Écrire un e-mail</a>}
+      </p>
+    </div>
+  </section>
+  <section class="section grille" aria-labelledby="titre-projet">
+    <div class="wrap quatre">
+      <div class="col-1">
+        <h2 class="titre" id="titre-projet"><span class="num-rouge" aria-hidden="true">{deux(1)}</span>{t.formulaire}</h2>
+        <p class="muted">{t.note}</p>
+      </div>
+      <form class="form col-2-4" data-devis data-email={e.email ?? ''} data-sujet={t.sujet}>
+        {site.devis.champs.filter((c) => c !== 'pieces_jointes').map((c) => (
+          <label class={c === 'message' ? 'large' : c === 'type_travaux' ? 'deux' : undefined}>{t.champs[c] ?? c}
+            {c === 'type_travaux' ? <select name={c} required>{site.services.map((s) => <option>{s.nom}</option>)}</select>
+              : c === 'message' ? <textarea name={c} rows="5" required></textarea>
+              : <input type="text" name={c} required={c === 'commune'} />}
+          </label>
+        ))}
+        <label>{t.champs.nom}<input type="text" name="nom" autocomplete="name" required /></label>
+        <label>{t.champs.telephone}<input type="tel" name="telephone" autocomplete="tel" required /></label>
+        <p class="large"><button class="btn btn--plein" type="submit">{t.envoyer}</button></p>
+      </form>
+    </div>
+  </section>
+  <section class="section grille">
+    <div class="wrap quatre">
+      <div class="col-1-2">
+        <h2 class="titre"><span class="num-rouge" aria-hidden="true">{deux(2)}</span>{t.coordonnees}</h2>
+        <p>{adresseLigne()}</p>
+        {e.horaires_bureau?.map((h) => <p>{textes.appeler.bureau} : {h.jours}, {h.heures}</p>)}
+      </div>
+      <div class="col-3-4">
+        <h2 class="titre"><span class="num-rouge" aria-hidden="true">{deux(3)}</span>{t.faq}</h2>
+        {site.faq.map((f) => <details class="question"><summary>{f.q}</summary><p>{f.r}</p></details>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return; // tourne sur chaque page : vérifier la présence
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(form.dataset.sujet ?? '')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

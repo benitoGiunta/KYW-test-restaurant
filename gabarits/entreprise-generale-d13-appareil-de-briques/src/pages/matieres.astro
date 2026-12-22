@@ -1,0 +1,32 @@
+---
+// Révision 2 : un pan de mur par matière (échantillon, services, chantiers), aux mêmes joints que l'accueil.
+import Base from '../layouts/Base.astro';
+import Mur from '../components/Mur.astro';
+import { u } from '../lib/url';
+import { site, matieres, photosMur, versFiche, type Brique, type Couleur } from '../data/site';
+const tons: Record<string, Couleur> = { brique: 'brune', 'pierre-bleue': 'bleue', bois: 'lin', pierre: 'rouge' };
+// Révision finale : la carte de la matière est la brique maîtresse du pan (double hauteur, nom en grand) ; sous elle,
+// ce qu'on fait dans cette matière (une carte par usage, liée au chantier), au lieu de la même carte de service.
+const pan = (m: (typeof matieres)[number]): Brique[] => [
+  { genre: 'carte', niveau: 'h2', titre: m.nom, texte: m.texte, couleur: tons[m.id], double: true, doubleM: true, haute: true },
+  { genre: 'photo', photo: m.photo, lien: false, focal: m.focal, legende: m.alt, double: true, doubleM: true },
+  ...m.usages.map((x): Brique => ({ genre: 'carte', titre: x.titre, texte: x.texte, lien: 'Voir le chantier', href: `/realisations/${x.chantier}/`, couleur: 'lin' })),
+  ...Object.keys(photosMur).filter((p) => p !== m.photo && photosMur[p].matieres.includes(m.id)).slice(0, 4).map((p): Brique & { href: string } => ({ genre: 'photo', photo: p, href: versFiche(p) })),
+  { genre: 'mot', mot: `Chantiers en ${m.nom.toLowerCase()}`, sous: 'Voir les réalisations', couleur: 'encre', href: `/realisations/?matiere=${m.id}` },
+];
+---
+<Base title="Matières" description={`Brique, pierre bleue, bois et pierre sur les chantiers de ${site.entreprise.nom}.`}>
+  <header class="tete cadre">
+    <h1 class="titre titre--page">Matières</h1>
+    <p class="lead">Quatre matières vues de près, photographiées sur les chantiers de l’entreprise. Un pan de mur par matière.</p>
+  </header>
+  {matieres.map((m, i) => (
+    <section class="section-mur matiere-pan" id={m.id} aria-label={m.nom}>
+      <Mur briques={pan(m)} texte eager={i ? 0 : 1} label={`${m.nom} : échantillon, services et chantiers`} />
+    </section>
+  ))}
+  <section class="section cadre fin">
+    <h2 class="titre">Même matière chez vous ?</h2>
+    <p><a class="btn" href={u('/devis/')}>Demander un devis</a></p>
+  </section>
+</Base>

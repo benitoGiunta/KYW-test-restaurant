@@ -1,0 +1,23 @@
+---
+// La maison et ses volumes. `poses` : volumes présents dans le dessin (le script du plateau les montre ou les cache
+// par la classe is-pose ; sans JS tous sont posés). `seul` : un volume isolé, sans maison.
+import { maison, volume, zone, cadre, terrain } from '../lib/axo';
+import type { VolumeId } from '../data/site';
+interface Props { poses?: VolumeId[]; actifs?: VolumeId[]; seul?: VolumeId; porte?: boolean; zones?: boolean; label?: string; class?: string }
+const { poses = [], actifs = [], seul, porte = true, zones = false, label, class: classe } = Astro.props;
+const ordre: VolumeId[] = ['garage', 'annexe', 'terrasse', 'carport'];
+const tous: VolumeId[] = seul ? [seul] : ordre.filter((v) => zones || poses.includes(v));
+const fond = seul ? [] : maison(porte);
+const sol = zones ? [terrain()] : [];
+const boite = cadre([...sol, ...fond, ...tous.flatMap((v) => volume(v))]);
+---
+<svg class:list={['dessin', classe]} viewBox={boite} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} focusable="false">
+  {sol.map((f) => <polygon class="dessin__terrain" points={f.points} fill={f.fill} />)}
+  {zones && ordre.map((v) => <polygon class="dessin__zone" data-zone={v} points={zone(v).points} fill="currentColor" />)}
+  {fond.map((f) => <polygon points={f.points} fill={f.fill} />)}
+  {tous.map((v) => (
+    <g class:list={['dessin__volume', { 'is-pose': actifs.includes(v) }]} data-volume={v}>
+      {volume(v).map((f) => <polygon points={f.points} fill={f.fill} />)}
+    </g>
+  ))}
+</svg>

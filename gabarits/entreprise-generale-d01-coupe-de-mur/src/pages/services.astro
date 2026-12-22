@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Coupe from '../components/Coupe.astro';
+import Photo from '../components/Photo.astro';
+import { site, textes, couches, couchesParService, photoInfo } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="Services" description={`Construction neuve, rénovation, extensions, toiture, façade et aménagements : les métiers de ${site.entreprise.nom} à ${site.entreprise.adresse.commune}.`}>
+  <div class="wrap tete">
+    <h1>{textes.metiers.titre}</h1>
+    <p class="lead">En couleur sur chaque coupe : les couches que le métier touche.</p>
+  </div>
+  {site.services.map((s) => {
+    const actives = couchesParService[s.id] ?? [];
+    const noms = couches.filter((c) => actives.includes(c.n)).map((c) => c.nom.toLowerCase()).join(', ');
+    return (
+      <section class="section wrap grid12 metier" id={s.id}>
+        <div class="metier__dessin"><Coupe uid={s.id} mode="partiel" actives={actives} label={`Coupe de mur, couches concernées : ${noms}`} /></div>
+        <div class="metier__texte">
+          <h2>{s.nom}</h2>
+          <p class="lead" style="margin-top: var(--u)">{s.resume}</p>
+          <ul>{s.inclus.map((i) => <li>{i}</li>)}</ul>
+          <p class="cote">Couches : {noms}</p>
+          {s.photo && <figure style="margin-top: calc(var(--u) * 2)"><Photo src={s.photo} alt={photoInfo(s.photo)?.alt ?? s.nom} /></figure>}
+          <div class="actions"><a class="btn" href={u('/devis/')} aria-label={`${textes.devisCta} pour ce métier : ${s.nom}`}>{textes.devisCta} pour ce métier</a></div>
+        </div>
+      </section>
+    );
+  })}
+  {site.aides.length > 0 && (
+    <section class="section wrap" aria-labelledby="titre-aides">
+      <h2 id="titre-aides">Aides</h2>
+      <ul class="lignes">{site.aides.map((a) => <li><strong>{a.nom}</strong> <span class="exemple">à vérifier</span><p>{a.texte}</p><a class="link" href={a.lien_officiel} rel="noopener">Source officielle (SPF Finances)</a></li>)}</ul>
+    </section>
+  )}
+</Base>

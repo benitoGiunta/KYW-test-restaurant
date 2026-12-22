@@ -1,0 +1,63 @@
+---
+// Feuille 4 : le patron, l'équipe, les engagements, les inscriptions vérifiables, la zone.
+import Base from '../layouts/Base.astro';
+import Feuille from '../components/Feuille.astro';
+import Photo from '../components/Photo.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+// Photo documentaire d'un vrai chantier du dossier (pas de portrait inventé) : ouvriers au travail.
+const terrain = site.realisations.flatMap((x) => x.photos).find((p) => p.src === 'photos/transformation-02.webp');
+const e = site.entreprise;
+const r = site.responsable;
+---
+<Base page="patron" title="Le patron" description={`${r.nom}, ${r.titre.toLowerCase()}, à la tête de ${e.nom} à ${e.adresse.commune}.`}>
+  <Feuille n={4} nom="Le patron" titre={r.nom} chapo={`${r.titre}. ${r.presence}.`} />
+
+  <div class="cases patron">
+    {terrain && (
+      <figure class="case patron__photo">
+        <div class="patron__cadre"><Photo src={terrain.src} alt={terrain.alt} critical sizes="(max-width: 899px) 100vw, 50vw" /></div>
+        <figcaption><span class="etiquette">Sur chantier</span><span class="planche__sujet">{terrain.sujet}</span></figcaption>
+      </figure>
+    )}
+    {e.fondee && <p class="case patron__fait"><span class="etiquette">Entreprise créée en</span><span class="grand">{e.fondee}</span></p>}
+    {site.experience_annees && <p class="case patron__fait"><span class="etiquette">Expérience du fondateur</span><span class="grand">{site.experience_annees} ans</span></p>}
+    <a class="case case--lien c-tel patron__tel" href={telHref()}><span class="etiquette">Parler au patron</span><span class="numero">{e.telephone}</span></a>
+  </div>
+
+  {site.equipe && (
+    <section class="bloc">
+      <h2 class="bloc__titre">L'équipe</h2>
+      <ul class="cases equipe">
+        {site.equipe.map((m, j) => (
+          <li class="case"><span class="etiquette">{String(j + 1).padStart(2, '0')}{!m.nom.toLowerCase().includes(m.role.toLowerCase().slice(0, 6)) && ` · ${m.role}`}</span><span class="grand">{m.nom}</span></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="bloc">
+    <h2 class="bloc__titre">Engagements</h2>
+    <ol class="cases engagements">{site.engagements.map((g) => <li class="case"><span class="valeur">{g}</span></li>)}</ol>
+  </section>
+
+  <section class="bloc">
+    <h2 class="bloc__titre">Vérifiable</h2>
+    <div class="cases">
+      {site.garanties.map((g) => (
+        <div class="case">
+          <h3>{g.nom}</h3>
+          <p>{g.detail}</p>
+          <p class="etiquette">Source : {g.preuve}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="bloc">
+    <h2 class="bloc__titre">Zone</h2>
+    <div class="cases">
+      <p class="case"><span class="etiquette">Siège</span><span class="valeur">{adresseLigne()}</span></p>
+      <div class="case"><span class="etiquette">Interventions</span><ul class="liste">{site.zone.communes.map((z) => <li>{z}</li>)}</ul></div>
+    </div>
+  </section>
+</Base>

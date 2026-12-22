@@ -1,0 +1,26 @@
+# Révision 2 : entreprise-generale-d04-registre-des-chantiers
+
+Corrections de `JURY-2.md` (passe 2), le 22/12/2026. Build final : `scripts/q.sh d04-rev2-build node scripts/build-site.mjs
+gabarits/entreprise-generale-d04-registre-des-chantiers`, exit 0, 12 pages. Vérification ciblée : script Playwright de
+session (`/tmp/claude-0/s/467410499116/scratchpad/verif.mjs`, 1440 × 900 et 390 × 844, serveur statique 4509 arrêté),
+journal `.logs/d04-rev2-verif.log`, captures `scratchpad/v2/*.png`, planches `scratchpad/planche1.png` et `planche2.png`.
+0 erreur console, 0 débordement à 390 (accueil, services, entreprise, devis). Pas de QA complète : la passe 3 la fera.
+
+| # | Gravité | Correction | Statut | Preuve |
+|---|---|---|---|---|
+| 1 | F1 design | Grand mot = titre propre du chantier, type en petit, interlignage serré, photo active qui chevauche la fin des lignes | **Fait** | Registre : `.ligne__nom` porte le titre (« Annexe bardée de bois et terrasse* », « Maison en brique à grande baie cintrée* »…), le type passe en 1re colonne des infos (14 px, 500) ; en-têtes « Réalisation · Type · Métiers · Phases · Photos ». Bureau : titre 59 px à 1440 (`clamp(2.25rem, 4.1vw, 5.5rem)`), interligne 0,92, `text-wrap: balance`, colonnes 2 à 10 ; hauteur de ligne 109 à 130 px, infos sur une ligne (20 px) sauf 3 lignes où les métiers passent à la ligne. **5 titres sur 7 passent sous la photo active** (colonnes 8-12) en `mix-blend-mode: difference` (encre sur papier, inversé sur la photo, groupe isolé `.registre`), muted conservé au survol (#8C8C8E → #6E6E6A). « Garage et piscine » (titre = type) renommé d'après les photos « Fondations, dalle et piscine à plage claire* » (astérisque d'exemple). Fiche alignée : titre en display (h1), type en petit au-dessus. `home-hero.png`, `home-survol6.png`, `fiche.png`, `m-home.png` (mobile : titre 1,6 rem, type dessous). |
+| 2 | F2 créativité | La ligne devient fiche, le numéro reste en place | **Fait** | Morph View Transitions étendu au **numéro** (`num-<slug>`) et au **titre** (`titre-<slug>`, ligne → h1 de la fiche) en plus de la photo et du type ; noms posés au clic seulement (`motion/setup.ts` inchangé). Mesuré au clic ligne 03 : 4 éléments nommés `photo-, num-, titre-, type-maison-brique-baie-cintree` ; `clic-150.png` (la photo quitte la ligne, l'ancienne page s'éteint), `clic-450.png` (titre et photo en place sur la fiche). |
+| 3 | F2 design | Photos sur les pages intérieures | **Fait** | Services : chaque service porte une photo de sa première ligne au registre, jamais deux fois la même (6 photos distinctes : annexe-02, transformation-03, annexe-05, annexe-01, sanitaire-06, annexe-08, 437 px de large) + légende « Registre n° 0x ». Entreprise : photo de chantier 16:9 (deux ouvriers sur les fondations, registre n° 07), colonnes 5-12, 906 px. `services.png`, `entreprise.png`. |
+| 4 | F2 usabilité | Fin de registre : photo sortie, moitié droite vide | **Fait** | Sans survol, la ligne active suit le défilement (IntersectionObserver, bande à 33-40 % de l'écran, classe `est-actif` ; ligne 01 active au chargement). Défilé jusqu'à la note de bas de liste : ligne 04 active, photo de y 190 à 630 sur 900 (`home-fin.png`). Donne aussi un mouvement au défilement (la photo change de ligne). |
+| 5 | F2 contenu | Logo vert sur la photo de la salle de bain | **Fait** | `sanitaire-06` rognée en bas (1600 × 1040) ; détection du vert dans le coin bas droit de toutes les photos : 5 autres photos portaient le logo (garage-piscine-06, -08 = couverture de la ligne 07, sanitaire-04, -05, -08), rognées à droite (paysages) ou en bas (portraits), variantes 640/960 refaites (≤ 80 Ko), `dimensions` mises à jour ; nouvelle détection : 0. En plus : bandes blanches de letterbox retirées de transformation-01, -03 (côtés) et -02 (haut et bas), visibles au registre (`home-fin.png` avant/après). Ratio portrait de la fiche corrigé (671 / 1200). |
+| 6 | F2 usabilité | Champ fichier natif en anglais | **Fait** | Input masqué (focusable) + bouton « Joindre des photos ou plans » au style `.btn` + état « Aucun fichier choisi » / « 2 fichiers : plan.pdf, facade.jpg » (`aria-live`), focus visible reporté sur le bouton. `devis.png`, `devis-fichier.png`. |
+| 7 | F3 contenu | FAQ de 3 questions | Non fait | Plus d'une ligne (3 à 5 questions à rédiger et sourcer) ; règle F3 = une ligne. |
+| 8 | F3 usabilité | Filtre par commune | Non fait (conforme) | Communes des chantiers non prouvées (`commune: null` partout) : le jury demande de ne rien ajouter. |
+| 9 | F3 design | Survol « couleur seule » sur téléphone et « Au registre » | Non fait | `.link` a déjà un trait 1 px → 2 px au survol (révision 1) ; mesure `colorOnly` probablement due à l'écart faible ; un trait qui se trace depuis 0 retirerait le soulignement de repos des liens de texte. |
+
+Fichiers touchés : `src/components/Registre.astro`, `src/components/DevisForm.astro`, `src/pages/services.astro`,
+`src/pages/entreprise.astro`, `src/pages/realisations/[slug].astro`, `src/data/site.ts` (titre 07, dimensions),
+`src/styles/base.css`, `public/photos/` (9 photos rognées et leurs variantes).
+
+À regarder en jury 3 : lisibilité des titres en différence sur les zones moyennes de la photo (gris sur gris) ; morph du
+titre (59 px → h1 60 px, deux largeurs de colonne) ; métiers sur deux lignes pour 3 lignes du registre.

@@ -1,0 +1,57 @@
+---
+// Demande de devis : les photos de l'état actuel d'abord. Sans serveur : la validation prépare un e-mail.
+import { site } from '../data/site';
+interface Props { complet?: boolean }
+const { complet = false } = Astro.props;
+const e = site.entreprise;
+---
+<form class="form" data-devis data-email={e.email ?? ''}>
+  <div class="form__photos">
+    <p class="form__photos-titre">Photos de votre état actuel</p>
+    <label class="btn form__fichier">
+      <input type="file" name="photos" accept="image/*" multiple aria-describedby="devis-photos-aide" />
+      <span class="visually-hidden">Photos de votre état actuel : </span>Choisir des photos
+    </label>
+    <span class="form__aide" id="devis-photos-aide">Quelques vues de la pièce, de la façade ou du jardin. Vous les joindrez à l’e-mail préparé.</span>
+    <span class="form__fichiers" data-fichiers aria-live="polite">Aucune photo choisie.</span>
+  </div>
+  <label>Type de travaux
+    <select name="type de travaux" required>{site.services.map((s) => <option>{s.nom}</option>)}</select>
+  </label>
+  <label>Commune <input type="text" name="commune" autocomplete="address-level2" required /></label>
+  {complet && (
+    <>
+      <label>Surface (m²), facultatif <input type="text" name="surface" inputmode="numeric" /></label>
+      <label>Budget envisagé, facultatif <input type="text" name="budget" /></label>
+      <label>Échéance, facultatif <input type="text" name="échéance" /></label>
+      <label class="form__large">Votre projet <textarea name="projet" rows="4" required></textarea></label>
+    </>
+  )}
+  <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+  <label>Téléphone <input type="tel" name="téléphone" autocomplete="tel" required /></label>
+  <div class="form__large">
+    <button class="btn btn--primary" type="submit">Préparer l’e-mail</button>
+    <p class="form__aide">Formulaire de démonstration : rien n’est envoyé depuis ce site.</p>
+  </div>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    const fichiers = form.querySelector<HTMLInputElement>('input[type="file"]');
+    const liste = form.querySelector('[data-fichiers]');
+    const noms = () => [...(fichiers?.files ?? [])].map((f) => f.name);
+    const lister = () => { if (liste) liste.textContent = noms().length ? `${noms().length} photo${noms().length > 1 ? 's' : ''} à joindre : ${noms().join(', ')}` : 'Aucune photo choisie.'; };
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const lignes = [...new FormData(form)].filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k} : ${v}`);
+      if (noms().length) lignes.push(`photos à joindre : ${noms().join(', ')}`);
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de devis')}&body=${encodeURIComponent(lignes.join('\n'))}`;
+    };
+    form.addEventListener('submit', envoyer);
+    fichiers?.addEventListener('change', lister);
+    return () => { form.removeEventListener('submit', envoyer); fichiers?.removeEventListener('change', lister); };
+  });
+</script>

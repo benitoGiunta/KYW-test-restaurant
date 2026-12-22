@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Mur from '../components/Mur.astro';
+import DevisMur from '../components/DevisMur.astro';
+import { site, murAccueil, servicesCourts, versFiche, type Brique, type Couleur } from '../data/site';
+const e = site.entreprise;
+// Chaque brique photo mène à la fiche du chantier où elle figure.
+const briques = murAccueil.map((b) => {
+  if (b.genre !== 'photo') return b;
+  return { ...b, href: versFiche(b.photo) };
+});
+// Sous le hero, le mur continue : matières, services et entreprise posés en assises, aux mêmes joints.
+const teintes: Couleur[] = ['lin', 'rouge', 'lin', 'lin', 'bleue', 'lin'];
+const services: Brique[] = site.services.map((s, i) => ({ genre: 'carte', titre: s.nom, texte: servicesCourts[s.id] ?? s.resume, couleur: teintes[i % teintes.length], href: `/devis/?type=${s.id}`, doubleM: true }));
+const [bce, acces] = site.garanties;
+const suite: Brique[] = [
+  { genre: 'carte', niveau: 'h2', titre: 'Matières', texte: 'Brique, pierre bleue, bois et pierre : les matières de nos chantiers.', lien: 'Voir les matières', href: '/matieres/', couleur: 'lin', double: true, doubleM: true },
+  { genre: 'matiere', id: 'brique' },
+  { genre: 'matiere', id: 'pierre-bleue' },
+  { genre: 'matiere', id: 'bois' },
+  { genre: 'matiere', id: 'pierre' },
+  { genre: 'carte', niveau: 'h2', titre: 'Services', texte: 'Du gros œuvre aux finitions.', couleur: 'brune', doubleM: true },
+  ...services.slice(0, 4),
+  ...services.slice(4),
+  { genre: 'mot', mot: 'Réalisations', sous: 'Voir les chantiers', couleur: 'encre', href: '/realisations/' },
+  // Révision finale : la brique maîtresse du second pan (rang entier, double hauteur), « 25 ans » en grand.
+  { genre: 'maitresse', niveau: 'h2', titre: 'Entreprise', grand: site.experience_annees ? `${site.experience_annees} ans` : `Depuis ${e.fondee}`, texte: `d’expérience pour ${site.equipe![0].nom}, bachelier en construction, présent sur ses chantiers. L’entreprise est établie à ${e.adresse.commune} depuis ${e.fondee}.`, lien: 'Équipe, méthode et zone d’intervention', href: '/entreprise/', couleur: 'brune', photo: 'photos/neuf-05.webp' },
+  { genre: 'carte', titre: bce.nom, texte: `${bce.detail}. TVA ${e.tva}.`, couleur: 'encre', doubleM: true },
+  { genre: 'carte', titre: acces.nom, texte: `${acces.detail}.`, couleur: 'lin', doubleM: true },
+];
+---
+<Base>
+  <section class="section-mur">
+    <Mur briques={briques} eager={3} label="Réalisations et accès, posés en mur" />
+  </section>
+
+  <section class="section-mur section-mur--suite" aria-label="Matières, services et entreprise">
+    <Mur briques={suite} texte label="Matières, services et entreprise, posés en mur" />
+  </section>
+
+  <section class="section section--devis">
+    <DevisMur />
+  </section>
+</Base>

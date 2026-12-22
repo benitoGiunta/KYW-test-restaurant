@@ -1,0 +1,12 @@
+---
+// Image de public/photos/ avec ses dimensions, en duotone teinté par l'heure de sa section.
+// Variante 800 px (`-800.webp`) proposée par srcset pour le mobile et les colonnes étroites.
+import { dimensions, site } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { src: string; alt?: string; critical?: boolean; class?: string; reveal?: 'clip' | 'fade' | 'up'; sizes?: string }
+const { src, alt, critical = false, class: classe = '', reveal, sizes = '(min-width: 900px) 55vw, 100vw' } = Astro.props;
+const d = dimensions[src];
+const texte = alt ?? site.realisations.flatMap((r) => r.photos).find((p) => p.src === src)?.alt ?? '';
+const srcset = d.largeur > 900 ? `${asset(src.replace(/\.webp$/, '-800.webp'))} 800w, ${asset(src)} ${d.largeur}w` : undefined;
+---
+<figure class:list={['duo', classe]} data-reveal={reveal}><img src={asset(src)} srcset={srcset} sizes={srcset ? sizes : undefined} alt={texte} width={d.largeur} height={d.hauteur} loading={critical ? undefined : 'lazy'} fetchpriority={critical ? 'high' : undefined} decoding={critical ? undefined : 'async'} data-critical={critical ? '' : undefined} /></figure>

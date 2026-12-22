@@ -1,0 +1,79 @@
+---
+// Réalisations : chaque chantier est une bande sur aplat vert, comme l'enfilade de l'accueil. À gauche, la colonne
+// des six services, ceux du chantier allumés ; à droite, la piste de ses photos. Filtre par service en tête.
+import Base from '../layouts/Base.astro';
+import Piste from '../components/Piste.astro';
+import { site, parties, textes, servicesDuChantier, devisDuType, devisExterieur } from '../data/site';
+import { u } from '../lib/url';
+const typeDevis: Record<string, string> = { neuf: textes.typesTravaux[0], renovation: textes.typesTravaux[1], extension: textes.typesTravaux[2], energetique: textes.typesTravaux[3], interieur: textes.typesTravaux[4] };
+const total = site.realisations.length;
+const deux = (n: number) => String(n).padStart(2, '0');
+---
+<Base title="Réalisations" description={`Des chantiers de ${site.entreprise.nom} : constructions neuves, rénovations, annexes, intérieurs et abords, en photos.`}>
+  <header class="tete">
+    <h1 class="titre-mega">Réalisations</h1>
+    <div class="filtre" role="group" aria-label="Filtrer les chantiers par service" data-filtre>
+      <button type="button" class="filtre__btn" aria-pressed="true" data-service="">Tous <span>{total}</span></button>
+      {site.services.map((s) => {
+        const n = site.realisations.filter((r) => servicesDuChantier(r).includes(s.id)).length;
+        return n > 0 && <button type="button" class="filtre__btn" aria-pressed="false" data-service={s.id}>{s.nom} <span>{n}</span></button>;
+      })}
+    </div>
+    <p class="filtre__etat" aria-live="polite" data-filtre-etat>{total} chantiers</p>
+    <p class="exemple">{textes.descriptifExemple}, services allumés d’après les photos</p>
+  </header>
+
+  {site.realisations.map((r, i) => {
+    const allumes = servicesDuChantier(r);
+    const partie = parties.find((p) => p.realisation === r.slug);
+    // Terrasse et abords relèvent des aménagements extérieurs, pas de la rénovation (jury 2).
+    const dehors = !!partie && partie.services.includes('exterieur') && !partie.services.includes('renovation');
+    const typeD = dehors ? textes.typesTravaux[5] : typeDevis[r.type];
+    const libelleD = dehors ? devisExterieur : devisDuType[r.type];
+    const noms = site.services.filter((s) => allumes.includes(s.id)).map((s) => s.nom.toLowerCase()).join(', ');
+    return (
+      <section class="chantier-b" id={r.slug} data-chantier data-services={allumes.join(' ')} aria-labelledby={`t-${r.slug}`}>
+        <div class="chantier-b__colonne">
+          <p class="chantier-b__num">{deux(i + 1)} / {deux(total)}{partie && <a class="link" href={u(`/#${partie.id}`)}>Partie : {partie.court}</a>}</p>
+          <h2 class="chantier-b__titre" id={`t-${r.slug}`}>{r.titre}</h2>
+          <p class="chantier-b__texte">{r.texte}</p>
+          <p class="sr-only">Services allumés : {noms}.</p>
+          <ul class="allumes" aria-label="Les six services (exemple)">
+            {site.services.map((s) => (
+              <li class:list={['allumes__li', { 'est-allume': allumes.includes(s.id) }]}>
+                <a href={u(`/services/#${s.id}`)}>{s.nom}</a>
+              </li>
+            ))}
+          </ul>
+          <p><a class="link chantier-b__devis" href={u(`/devis/?type=${encodeURIComponent(typeD)}${partie ? `&partie=${partie.id}` : ''}`)}>{libelleD}</a></p>
+        </div>
+        <Piste label={`Photos : ${r.titre}`} items={r.photos.map((p) => ({ src: p.src, alt: p.alt, legende: p.sujet }))} />
+      </section>
+    );
+  })}
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  // Filtre par service : masque les bandes sans ce service, garde l'état dans l'URL (?service=…).
+  onPage(() => {
+    const groupe = document.querySelector<HTMLElement>('[data-filtre]');
+    if (!groupe) return;
+    const boutons = [...groupe.querySelectorAll<HTMLButtonElement>('button')];
+    const bandes = [...document.querySelectorAll<HTMLElement>('[data-chantier]')];
+    const etat = document.querySelector<HTMLElement>('[data-filtre-etat]')!;
+    const appliquer = (id: string, url = true) => {
+      let n = 0;
+      bandes.forEach((b) => { const ok = !id || (b.dataset.services ?? '').split(' ').includes(id); b.hidden = !ok; if (ok) n++; });
+      boutons.forEach((x) => x.setAttribute('aria-pressed', String((x.dataset.service ?? '') === id)));
+      const nom = boutons.find((x) => x.dataset.service === id)?.firstChild?.textContent?.trim();
+      etat.textContent = id ? `${n} chantier${n > 1 ? 's' : ''} : ${nom}` : `${n} chantiers`;
+      if (url) { const q = new URL(location.href); if (id) q.searchParams.set('service', id); else q.searchParams.delete('service'); history.replaceState(history.state, '', q); }
+    };
+    const clic = (e: Event) => { const b = (e.target as HTMLElement).closest('button'); if (b) appliquer(b.dataset.service ?? ''); };
+    groupe.addEventListener('click', clic);
+    const initial = new URL(location.href).searchParams.get('service');
+    if (initial && boutons.some((b) => b.dataset.service === initial)) appliquer(initial, false);
+    return () => groupe.removeEventListener('click', clic);
+  });
+</script>
