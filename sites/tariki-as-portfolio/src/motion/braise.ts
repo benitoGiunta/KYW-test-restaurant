@@ -10,7 +10,7 @@ import { onPage, onScroll, scrollState, scrollToTarget, prefersReducedMotion, is
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 type Stop = { t: number; bg: string; fg: string; muted: string; line: string; accent: string; on: string; halo: number; grain: number; voile: number };
-// Arrêts de température (voir DESIGN.md) ; l'encre bascule entre 125 et 115 °C pour que le contraste reste AA ailleurs.
+// Arrêts de température (voir DESIGN.md) ; anti-slop : le froid finit en cendre (gris chaud) et non en crème ; l'encre bascule entre 125 et 115 °C pour que le contraste reste AA ailleurs.
 const STOPS: Stop[] = [
   // Révision 1 : accent éclairci sur les bruns moyens et assombri sur l'ivoire, pour que l'accent reste ≥ 4,5:1 en
   // texte (chapeaux) à toute température hors de la bascule 125 → 115 °C ; `on` = encre posée sur l'accent (boutons).
@@ -19,8 +19,8 @@ const STOPS: Stop[] = [
   { t: 150, bg: '#7a4e36', fg: '#f4ede2', muted: '#f0e2d4', line: '#9c7a62', accent: '#ffd9a0', on: '#1a1410', halo: 0.25, grain: 0.04, voile: 0.15 },
   { t: 125, bg: '#7c4f36', fg: '#f4ede2', muted: '#f4e8dc', line: '#a8866c', accent: '#ffe0b0', on: '#1a1410', halo: 0.18, grain: 0.03, voile: 0.12 },
   { t: 115, bg: '#c9ad95', fg: '#1a1410', muted: '#3e3028', line: '#a88a72', accent: '#4f3205', on: '#f7efe4', halo: 0.12, grain: 0.01, voile: 0.1 },
-  { t: 90, bg: '#e6d5bf', fg: '#1a1410', muted: '#54422f', line: '#b9a48f', accent: '#6b4608', on: '#f7efe4', halo: 0.08, grain: 0, voile: 0.08 },
-  { t: 20, bg: '#f2e8d8', fg: '#1a1410', muted: '#5e4a3c', line: '#c9b8a4', accent: '#7a5010', on: '#f7efe4', halo: 0, grain: 0, voile: 0.05 },
+  { t: 90, bg: '#cfccc8', fg: '#1a1410', muted: '#54422f', line: '#ada59c', accent: '#6b4608', on: '#f7efe4', halo: 0.08, grain: 0, voile: 0.08 },
+  { t: 20, bg: '#dddcda', fg: '#1a1410', muted: '#5e4a3c', line: '#bdb6ae', accent: '#7a5010', on: '#f7efe4', halo: 0, grain: 0, voile: 0.05 },
 ];
 
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

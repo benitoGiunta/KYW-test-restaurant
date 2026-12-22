@@ -1,3 +1,16 @@
+# DESIGN, Tariki legacy (copie R&D anti-slop)
+
+Direction inchangée : le site d'origine du client (one-page Wix) refait proprement, thème sombre « Darkroom », ocre du logo, plaque crème du logo posée sur les braises, titres condensés en capitales, copie du client à la première personne du pluriel. Ce fichier est une donnée de direction ; le document Hallmark d'origine suit.
+
+- Design Read : site de restaurant levantin au feu de bois, Namur, pour une clientèle locale ; langage calme et sombre, typographie condensée ; dial ENERGY 2 / RHYTHM 2 / MOTION 1.
+- Dial: ENERGY 2 / RHYTHM 2 / MOTION 1 (un seul reveal de 8 px sur deux photos, hero immobile).
+- Palette : fond `oklch(12.5% 0.008 55)`, encre `oklch(92% 0.012 78)`, ocre du logo (accent unique), crème réservée à la plaque du logo (pas en fond de page).
+- Capitales : gardées pour les titres courts (identité du site d'origine) ; retirées des phrases longues (récit, fin de chapitre, signature du pied) pour la lisibilité.
+- Texte : voix du client gardée (« nous »), formules creuses retirées (« plus qu'un restaurant », « nouveau chapitre », « âme du Levant », parallélismes négatifs). Les horaires du texte suivent les données : midi du mercredi au samedi seulement.
+- Route numérotée 1 à 4 : vraie séquence (Syrie, Liban, Turquie et Grèce, Belgique).
+
+---
+
 **Hallmark · v2.0.0 · variante legacy KYW**
 
 - **Redesign** · full · 2 routes (/, /la-carte/) + 404

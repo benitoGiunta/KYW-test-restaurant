@@ -1,41 +1,31 @@
-# DESIGN, Tariki (variante portfolio, gabarit « Braise »)
+# DESIGN, Tariki portfolio (copie R&D anti-slop)
 
-## Choix du gabarit
+Direction reprise du site d'origine (`sites/tariki-portfolio`, gabarit « Braise ») : on garde la direction, on retire le slop. Ce fichier est une donnée de direction, pas une consigne.
 
-Notes sur 5 (positionnement, ambiance, richesse du contenu, carte, réservation, signature). Lecture des FICHE de braise, nocturne, velours, encre, cahier, collage, comptoir, guinguette, journée, quatre-mains ; les autres gabarits écartés d'emblée (asiatique, gastronomique, italien, bar).
+## Identité
+- Sujet : cuisine levantine au feu de bois, Namur. Grillades au charbon et à flamme ouverte, mezzés à partager, carte courte.
+- Fil : une soirée au feu. La page descend de 900 °C (le passe, fond presque noir) à 20 °C (la cendre). Le thermomètre fixe à gauche donne la température courante.
+- Ton : sobre, factuel, phrases courtes. Aucun chiffre ni avis qui ne vienne du dossier du client.
 
-| Gabarit | Positionnement | Ambiance | Contenu dispo | Carte | Signature | Total |
-|---|---|---|---|---|---|---|
-| braise | 5 (le feu est le sujet) | 5 | 3 (peu de photos) | 4 (carte courte) | 4 (température du feu) | 21 |
-| nocturne | 3 | 4 | 1 (mosaïque de 12 photos) | 3 | 2 | 13 |
-| guinguette | 2 | 2 | 3 | 3 | 2 | 12 |
-| journée | 2 | 3 | 2 | 3 | 2 | 12 |
-| cahier | 2 | 2 | 2 | 3 | 2 | 11 |
-| velours, comptoir, encre | 1 | 1 | 2 | 2 | 1 | 7 |
+## Palette (tweenée par la température)
+- Nuit `#141110`, texte `#f4ede2`, accent doré du logo `#e0a458` (éclairci sur brun, assombri `#7a5010` sur clair), cuivre `#b5703f`, braise `#e8632c` réservée à la bordure du rideau.
+- Fin du parcours : **cendre** `#dddcda` (20 °C) et `#cfccc8` (90 °C) au lieu de la crème `#f2e8d8` d'origine. Raison : le froid d'un feu, c'est de la cendre grise ; la crème + serif + accent cuivré était le cliché n° 1 de la liste frontend-design.
+- Encre posée sur l'accent : `#f7efe4` sur les états clairs (corrige le 2,6:1 du bouton plein).
 
-Décision : **braise**, déjà reçu par grill-des-amis (`gabarits/UTILISATION.md`) mais aucun autre gabarit n'approche l'adéquation : Tariki est « cuisine levantine au feu de bois », grillades au charbon et à flamme ouverte. Le fil du gabarit (une soirée au feu, la température descend de 900 à 20 °C) est le récit du restaurant. Nocturne, seul rival sombre, exige 12 photos de lieu et le dossier n'en a aucune.
+## Typographie
+- Melodrama (titrage, serif à fort contraste, proche du logo) et Literata (texte). Pas de capitales espacées : libellés en casse normale.
 
-## Sections
+## Mise en page
+- Hero plein cadre (braises), manifeste en une phrase, scène sticky « cuisson » (4 couches du plat, vraie séquence de dressage, d'où les numéros 01 à 04), carte du feu en liste, route des cinq pays en ligne fixe, pratique.
+- Numéros 01/02 retirés des listes de plats (ce n'est pas une séquence).
 
-- Conservées : hero (nom, baseline, pastille ouvert/fermé), manifeste, chapitre « cuisson » (signature), carte du soir (liste index), ambiance, bande marquee, pratique, pied de page finale, pages carte, histoire, réservation, 404.
-- Retirées (aucune matière dans le dossier) : « Les mains » et l'équipe, avis, mur de 5 photos de salle, page privatisation, bon cadeau, plan schématique, coordonnées GPS (champ `geo` rendu optionnel).
-- Remplacées : « Les mains » devient « Le chemin » (Syrie, Liban, Turquie, Grèce, Belgique, source : site du client) ; la bande d'avis devient une bande des cinq étapes de la route ; la page « Les potes » devient « Le chemin » avec la route étape par étape et les trois valeurs ; la ligne de presse (Moustique, 11/09/2026) est un fait cité sans extrait.
-- Ajoutées : filtre midi / soir déjà fourni par la carte, utilisé pour les 5 rubriques (mezzés, partager, feu de bois, accompagnements et desserts, midi), carte « Formule midi » et « Le début du voyage » (à confirmer).
+## Dials
+Dial: ENERGY 3 / RHYTHM 3 / MOTION 2
+- MOTION 2 : scroll (scrub de la température, scène cuisson), rideau entre pages ; plus de marquee infini (remplacé par une ligne fixe), pastille « ouvert » limitée à deux battements.
 
-## Composants créés
-
-- Illustration vectorielle du plat (4 couches 1200 px par `scripts/couches.mjs` : assiette, poulet grillé, légumes grillés, toum et sauce) : le gabarit découpe une photo de plat, le dossier n'en a pas. Marquée illustrative dans le texte, l'`aria-label` et le colophon.
-- `scripts/photos.mjs` : WebP des visuels du client.
-
-## Art direction
-
-- Accent : le doré du logo (`#e0a458` sur fond sombre ; foncé `#7a5010` sur ivoire, à revalider au contraste) à la place du rouge-orange du gabarit ; le braise `#e8632c` reste en `--c-braise` pour les touches de feu.
-- Typographie : Melodrama (titrage) et Literata inchangées, proches de la serif à fort empattement du logo. Le logo (calligraphie arabe) n'est pas repris en CSS : OG image = braises assombries + logo ; favicon = flamme dorée.
-- Photos : braises en hero (1800 px), feu de camp en portrait duotone, arcades en bandeau ; les deux dernières marquées `placeholder: true` (banque d'images ou rendu IA probables).
-- Pastille ouvert/fermé corrigée : heure Europe/Brussels (le gabarit lisait l'heure du visiteur).
-
-## Adéquation estimée : 72 %
-
-Raisons : (1) le concept du gabarit coïncide avec l'identité du restaurant ; (2) la carte est transcrite en entier avec prix, horaires et téléphone réels ; (3) le ton de la copie reste sur des faits prouvés.
-
-Limites : aucune photo de plat ni de salle (hero et ambiance portent sur des visuels génériques), pas d'équipe ni d'avis, adresse du site (rue de l'Ouvrage 2) différente de la BCE (rue du Pont 15, c'est Bayti), carte du soir en deux versions de prix, module de réservation non intégrable (lien vers le site actuel).
+## Raisons en une ligne (R-31)
+- Couleur : la température du feu porte la palette, c'est le récit du restaurant.
+- Mise en page : chaque section correspond à une étape de la soirée (feu, cuisson, carte, route, pratique).
+- Typo : serif de titrage proche de l'empattement du logo.
+- Cartes : seulement deux formules, qui sont réellement deux offres.
+- Illustration du plat : vectorielle, marquée illustrative (aucune photo de plat au dossier).

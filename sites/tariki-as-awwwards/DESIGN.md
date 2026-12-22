@@ -1,4 +1,14 @@
-# DESIGN, Tariki (variante awwwards)
+# DESIGN, Tariki (variante awwwards), copie R&D anti-slop
+
+Direction inchangée (concept « La route », voir plus bas, document d'origine conservé) ; ce fichier est une donnée de direction. Ajouts anti-slop :
+
+- Design Read : site vitrine de restaurant levantin au feu de bois pour Namurois et habitués de Bayti, langage éditorial sombre et ocre, porté par un fil de route.
+- Dial: ENERGY 3 / RHYTHM 3 / MOTION 2 (tracé du fil et voyageur au défilement, rideau entre pages ; pas de pin ni de scrub).
+- Palette : charbon `#15110d`, lin `#efe5cf`, ocre `#e0a030` (accent unique, réservé au fil, aux étapes et à l'arrivée), papier `#e7dcc4` pour la seule section midi. Pas de crème en fond de page.
+- Motif d'identité : le fil et ses disques d'étape ; « Votre table. » en ocre au pied, parce que c'est le dernier disque de la route (seul mot accentué gardé).
+- Typo : Young Serif (titrage), Schibsted Grotesk (texte), Amiri pour le seul mot طريقي. Libellés en casse normale.
+- Texte : phrases courtes, factuelles ; aucun avis, chiffre ou distinction hors dossier.
+
 
 ## Brief
 Sujet : Tariki, cuisine levantine au feu de bois, Rue de l'Ouvrage 2, Namur. Publics : midi du mercredi au samedi (sandwich 9 €, formule 17 €), soir du lundi au samedi, habitués de Bayti, curieux de la carte. Métier : réserver, venir, lire la carte. Ressources : trois visuels d'ambiance du client (braises, feu, arcades illustrées), aucun plat ni salle, aucun avis. Contraintes : statique, `base` /tariki/awwwards/, noindex. Hypothèses : voir `src/data/site.ts` (tête) et ETAT.md.
