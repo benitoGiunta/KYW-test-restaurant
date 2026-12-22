@@ -1,0 +1,103 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import data from '../data/maison.json';
+import dore from '../assets/10-patisserie-entremets-dore.jpg';
+import croute from '../assets/11-pain-rond-croute.jpg';
+
+const boulangerie = data.carte.find((c) => c.categorie.startsWith('Boulangerie'))!;
+const fetes = data.carte.find((c) => c.categorie.startsWith('Fêtes'))!;
+const prix = (p: string | null) => p ?? 'à confirmer';
+---
+<Base title="Fêtes 2026-2027, La Maison des Desserts à Namur" description="Bûches, gâteaux de l’An, cougnous, galettes, macarons et pralines : la carte des fêtes 2026-2027, les dates de commande et les ouvertures exceptionnelles." current="fetes">
+  <header class="wrap page-head">
+    <div>
+      <p class="kicker">Carte des fêtes 2026-2027</p>
+      <h1 class="display page-title">Les fêtes</h1>
+      <p class="lead">Bûches de Noël, gâteaux de l’An, cougnous et galettes des rois, à commander en ligne ou par téléphone, à retirer rue Haute Marcelle.</p>
+      <div class="btn-row">
+        <a class="btn btn-cta" href="https://shop.lamaisondesdesserts.be" rel="noopener">Commander en ligne</a>
+        <a class="btn" href="tel:+3281227451">081 22 74 51</a>
+      </div>
+    </div>
+    <Picture src={dore} formats={['avif', 'webp']} widths={[500, 1013]} sizes="(max-width: 900px) 100vw, 40vw" alt="Entremets doré entouré d’un ruban, sur une plaque de marbre" class="head-img" loading="eager" fetchpriority="high" />
+  </header>
+
+  <section class="on-dark section-tight" aria-labelledby="calendrier">
+    <div class="wrap cal">
+      <h2 id="calendrier" class="display h3">Calendrier</h2>
+      <dl class="cal-list num">
+        <div><dt>Commandes de Noël</dt><dd>jusqu’au mardi 22 décembre, 18h00</dd></div>
+        <div><dt>Commandes du Nouvel An</dt><dd>jusqu’au mardi 29 décembre, 18h00</dd></div>
+        <div><dt>Ouvertures exceptionnelles</dt><dd>dimanche 20, lundi 21, dimanche 27 et lundi 28 décembre</dd></div>
+        <div><dt>Fermeture à 17h00</dt><dd>dimanche 20 et jeudi 31 décembre</dd></div>
+        <div><dt>Fermé</dt><dd>vendredi 25 décembre et vendredi 1er janvier</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="commandes">
+    <div class="wrap cat">
+      <div class="cat-head">
+        <h2 id="commandes" class="h3">Gâteaux et douceurs</h2>
+        <p class="cat-prec">Sur commande. Retrait au magasin entre 8h00 et 18h00 ; paiement Bancontact, Visa ou Mastercard pour les commandes en ligne.</p>
+      </div>
+      <ul class="items">
+        {fetes.plats.map((p) => (
+          <li class="item">
+            <div><h3 class="item-name">{p.nom}</h3>{p.description && <p class="item-desc">{p.description}</p>}</div>
+            <p class:list={['item-price', 'num', { soft: !p.prix }]}>{prix(p.prix)}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div class="stripe" aria-hidden="true"></div>
+
+  <section class="section" aria-labelledby="boulangerie">
+    <div class="wrap cat">
+      <div class="cat-head">
+        <h2 id="boulangerie" class="h3">Boulangerie</h2>
+        <p class="cat-prec">Les pains de la carte des fêtes.</p>
+        <Picture src={croute} formats={['avif', 'webp']} widths={[400, 800]} sizes="(max-width: 900px) 100vw, 30vw" alt="Pain rond à la croûte dorée et farinée" class="side-img" />
+      </div>
+      <ul class="items">
+        {boulangerie.plats.map((p) => (
+          <li class="item">
+            <div><h3 class="item-name">{p.nom}</h3>{p.description && <p class="item-desc">{p.description}</p>}</div>
+            <p class="item-price num">{prix(p.prix)}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head { padding-block: var(--s-8); display: grid; grid-template-columns: 7fr 5fr; gap: var(--s-7); align-items: end; }
+  .page-title { font-size: var(--t-hero); margin-bottom: var(--s-5); }
+  .page-head .lead { margin-bottom: var(--s-6); }
+  .page-head :global(.head-img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .cal { display: grid; grid-template-columns: 4fr 8fr; gap: var(--s-7); }
+  .cal-list { margin: 0; border-top: 1px solid var(--charcoal-2); }
+  .cal-list div { display: grid; grid-template-columns: 16rem 1fr; gap: var(--s-4); padding: var(--s-3) 0; border-bottom: 1px solid var(--charcoal-2); }
+  .cal-list dt { color: var(--on-dark-2); font-size: var(--t-sm); }
+  .cal-list dd { margin: 0; font-weight: 600; }
+  .cat { display: grid; grid-template-columns: 4fr 8fr; gap: var(--s-7); }
+  .cat-prec { margin-top: var(--s-3); color: var(--ink-2); font-size: var(--t-sm); max-width: 34ch; }
+  .cat-head :global(.side-img) { margin-top: var(--s-6); width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .items { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
+  .item { display: flex; justify-content: space-between; gap: var(--s-5); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+  .item-name { font-size: var(--t-base); font-weight: 650; line-height: 1.35; }
+  .item-desc { margin: var(--s-1) 0 0; font-size: var(--t-sm); color: var(--ink-2); max-width: 60ch; }
+  .item-price { margin: 0; font-weight: 650; text-align: right; max-width: 15rem; flex-shrink: 0; }
+  .item-price.soft { font-weight: 450; color: var(--ink-3); font-style: italic; }
+  @media (max-width: 900px) {
+    .page-head, .cal, .cat { grid-template-columns: 1fr; }
+    .page-head :global(.head-img) { aspect-ratio: 3 / 2; }
+    .cal-list div { grid-template-columns: 1fr; gap: 2px; }
+    .cat-head :global(.side-img) { display: none; }
+    .item-price { max-width: 9rem; font-size: var(--t-sm); }
+  }
+</style>
