@@ -51,7 +51,7 @@ const OBJ = (properties, required) => ({ type: 'object', properties, required: r
 const SCH_CADRAGE = OBJ({ segments: { type: 'array', items: { type: 'string' } }, parcours_essentiels: { type: 'array', items: { type: 'string' } }, resume: { type: 'string' } })
 const SCH_SIMPLE = OBJ({ ok: { type: 'boolean' }, resume: { type: 'string' } })
 const SCH_COLLECTE = OBJ({ angle: { type: 'string' }, nb_sites: { type: 'integer' }, resume: { type: 'string' } })
-const SCH_FUSION = OBJ({ total: { type: 'integer' }, lots: { type: 'array', items: { type: 'integer' } }, part_independants: { type: 'number' } })
+const SCH_FUSION = OBJ({ total: { type: 'integer' }, nb_lots: { type: 'integer', description: 'nombre de fichiers lots/lot-<n>.json écrits (numérotés de 1 à nb_lots)' }, part_independants: { type: 'number', description: 'fraction entre 0 et 1' } })
 const SCH_EVAL = OBJ({ lot: { type: 'integer' }, evalues: { type: 'integer' }, inaccessibles: { type: 'integer' }, au_dessus_seuil: { type: 'integer' } })
 const SCH_FAMILLES = OBJ({ nb_familles: { type: 'integer' }, au_dessus_seuil: { type: 'integer' }, resume: { type: 'string' } })
 const SCH_DIRECTIONS = OBJ({ ids: { type: 'array', items: { type: 'string' } }, resume: { type: 'string' } })
@@ -110,8 +110,9 @@ if (faire('collecte')) {
   bilan.collecte = collectes.filter(Boolean)
   const fusion = await agent(`Agent mécanique dans ${ROOT} (cd ${ROOT}). Fusionne ${DATA}/collecte-{A,B,C,D}.json en ${DATA}/sites.json : dédoublonne par domaine (garde l'entrée la plus riche, angles cumulés), écarte les URL vides. Si les indépendants (angle D seul) dépassent ${Math.round(qD * 100)} % du total, retire les derniers de collecte-D.json jusqu'au quota. Ajoute un champ slug (domaine sans www ni TLD, minuscules, tirets). Découpe en lots de 15 sites, en mélangeant les angles : ${DATA}/lots/lot-<n>.json (n à partir de 1). Script Python court écrit dans /tmp puis lancé par python3 /tmp/<fichier>.py ; n'imprime que des totaux. Au plus 10 réponses.`,
     { label: 'fusion', phase: 'Collecte', schema: SCH_FUSION, model: 'haiku', effort: 'low' })
-  lots = fusion?.lots || []
-  log(`Collecte : ${fusion?.total ?? '?'} sites uniques, ${lots.length} lots, indépendants ${Math.round((fusion?.part_independants ?? 0) * 100)} %`)
+  // Les lots sont numérotés 1..nb_lots (bug du 22/12 : la fusion rendait les tailles des lots au lieu de leurs numéros).
+  lots = Array.from({ length: fusion?.nb_lots || 0 }, (_, i) => i + 1)
+  log(`Collecte : ${fusion?.total ?? '?'} sites uniques, ${lots.length} lots, indépendants ${Math.round((fusion?.part_independants > 1 ? fusion.part_independants / 100 : fusion?.part_independants ?? 0) * 100)} %`)
 }
 
 // ---------- 3. Évaluation (pipeline par lot : captures puis notation, sans barrière) ----------
@@ -121,7 +122,7 @@ if (faire('evaluation')) {
   bilan.evaluation = (await pipeline(lots,
     (n) => agent(`Agent mécanique dans ${ROOT} (cd ${ROOT}). Les commandes node, python3 et curl passent par scripts/q.sh (le hook refuse sinon). Pour chaque site de ${DATA}/lots/lot-${n}.json, si ${DATA}/captures/<slug>/desktop-haut.png n'existe pas : scripts/q.sh cap-${S}-${n} node scripts/capture-site.mjs <url> ${DATA}/captures/<slug> --frames 6 --timeout 60000 (en série, un site à la fois). Écris ${DATA}/captures/RESUME-lot-${n}.md : un site par ligne, slug, ok ou inaccessible (avec la cause en 5 mots). Au plus 25 réponses.`,
       { label: `captures-lot:${n}`, phase: 'Évaluation', model: 'haiku', effort: 'low' }),
-    (_, n) => agent(socle('03-evaluation', `Lot : ${n}. Seuil de référence : ${P.seuil_reference}. Écris ${DATA}/eval-${n}.json.`),
+    (_, n) => agent(socle('03-evaluation', `Lot : ${n}. Seuil de référence : ${P.seuil_reference}. Écris ${DATA}/eval-${n}.json (s'il existe déjà et couvre tout le lot, vérifie-le et rends-le sans refaire). Si ${DATA}/lots/lot-${n}.json n'existe pas, rends evalues 0 sans rien chercher.`),
       { label: `evaluation:${n}`, phase: 'Évaluation', schema: SCH_EVAL, model: 'sonnet', effort: 'high' }),
   )).filter(Boolean)
   const familles = await agent(`Tu travailles dans ${ROOT} (cd ${ROOT}), en français. Lis ${PKG}/taxonomie.md (section « Code de famille »). Calcule par script Python (python3, n'imprime que des totaux) les familles à partir de ${DATA}/eval-*.json (sites accessibles) : deux sites sont de la même famille s'ils partagent au moins 3 des 5 codes P,T,S,M,I dont S ; une famille = composante connexe, nommée par son code majoritaire. Écris ${DATA}/familles.json : [{code, membres: [{slug, url, total, angle, segment, libelle}] triés par total, moyenne, meilleure, libelles, segments, parcours (codes V), nb_au_dessus_seuil (total ≥ ${P.seuil_reference})}] trié par meilleure note. Puis relis les 10 premières familles et vérifie à l'œil (planche des desktop-haut de 4 membres) que le regroupement tient ; fusionne ou scinde à la main si une famille est incohérente, en le notant dans ${DATA}/FAMILLES.md. Au plus 20 réponses.`,
