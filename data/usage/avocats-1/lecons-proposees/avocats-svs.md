@@ -1,1 +1,2 @@
 - 2026-12-23 recherche : l'annuaire officiel AVOCATS.BE se lit en curl (GET https://avocats.be/trouver-une-avocate?name=<nom>&bar=NAM ; blocs <article class=lawyer-card> avec spécialisations, matières préférentielles, aide juridique) ; il donne matières et titres quand le site du cabinet est vide.
+- 2026-12-23 construction : le gabarit avocats-d13 code en dur 9 matières (repeat(9) du sommaire) et lit cabinet.nom_court dans Header ; à paramétrer par --n lors d'une adaptation.

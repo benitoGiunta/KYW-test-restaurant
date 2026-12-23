@@ -1,0 +1,26 @@
+---
+import { site } from '../data/site';
+import { u } from '../lib/url';
+import { slugNom, initiales } from '../lib/cabinet';
+const personnes = site.avocats;
+// Vitrine : la figure de la ligne survolée ou focalisée remplace la première (CSS seul).
+const regles = personnes
+  .map((_, i) => `.equipe:has(li:nth-child(${i + 1}) a:is(:hover,:focus-visible)) .vitrine>figure{visibility:hidden}.equipe:has(li:nth-child(${i + 1}) a:is(:hover,:focus-visible)) .vitrine>figure:nth-child(${i + 1}){visibility:visible}`)
+  .join('');
+---
+<style is:inline set:html={regles}></style>
+<div class="equipe">
+  <ul>
+    {personnes.map((p) => (
+      <li>
+        <a href={u(`/avocats/#${slugNom(p.nom)}`)}>
+          <span class="vignette" aria-hidden="true"><span>{initiales(p.nom)}</span></span>
+          <span><span class="equipe__nom">{p.nom}</span><span class="equipe__role">Avocat{p.nom === 'Philippe Versailles' ? '' : 'e'} au barreau de {site.cabinet.barreau}</span></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="vitrine" aria-hidden="true">
+    {personnes.map((p) => <figure><span class="initiales">{initiales(p.nom)}</span></figure>)}
+  </div>
+</div>
