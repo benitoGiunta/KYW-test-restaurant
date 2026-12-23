@@ -12,12 +12,16 @@ const PLIE = 'polygon(0% 0%, 0% 0%, 0% 0%)';
 const DEPLIE = 'polygon(0% 0%, 201% 0%, 0% 201%)'; // la diagonale x + y = 201 % couvre tout le rectangle
 
 let vent = 0;
+let debut = 0;
+// Le vent de repos tombe en moins de 5 s après l'arrivée sur la page ; ensuite seuls le pointeur et le défilement soufflent.
+const REPOS = 4.5;
+const repos = () => gsap.utils.clamp(0, 1, (REPOS - (idle.t - debut)) / 1.5);
 const plis = new Set<HTMLElement>();
 const bandes = new Set<{ piste: HTMLElement; x: number; w: number }>();
 
 function souffle(t: number) {
   // Deux houles lentes et une rafale, plus le pointeur : reste entre -1 et 1 environ.
-  return Math.sin(t * 1.1) * 0.5 + Math.sin(t * 2.3 + 1.3) * 0.25 + idle.x * 0.7 + gsap.utils.clamp(-0.4, 0.4, scrollState().velocity / 60);
+  return (Math.sin(t * 1.1) * 0.5 + Math.sin(t * 2.3 + 1.3) * 0.25) * repos() + idle.x * 0.7 + gsap.utils.clamp(-0.4, 0.4, scrollState().velocity / 60);
 }
 
 function tick(_time: number, deltaMs: number) {
@@ -26,7 +30,7 @@ function tick(_time: number, deltaMs: number) {
   const v = vent.toFixed(3);
   plis.forEach((el) => el.style.setProperty('--vent', v));
   const dt = Math.min(deltaMs, 50) / 1000;
-  const vitesse = 34 + 16 * vent + Math.min(Math.abs(scrollState().velocity), 80) * 5; // px par seconde
+  const vitesse = (34 + 16 * vent) * repos() + Math.min(Math.abs(scrollState().velocity), 80) * 5; // px par seconde
   bandes.forEach((b) => {
     if (!b.w) return;
     b.x -= vitesse * dt;
@@ -48,6 +52,7 @@ export function startNappe() {
   startIdle();
   gsap.ticker.add(tick);
   onPage(({ intro }) => {
+    debut = idle.t;
     const triggers: ScrollTrigger[] = [];
     document.querySelectorAll<HTMLElement>('[data-nappe]').forEach((el) => {
       if (el.dataset.nappe === 'intro') intro.add(deplier(el), 0.12);

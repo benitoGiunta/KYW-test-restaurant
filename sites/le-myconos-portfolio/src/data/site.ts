@@ -46,8 +46,8 @@ const MIDI: [string, string] = ['12:00', '14:30'];
 export const site: Restaurant = {
   slug: 'le-myconos',
   nom: 'Le Myconos',
-  baseline: 'Restaurant grec au cœur du vieux Namur',
-  description: 'Le Myconos, restaurant grec au cœur du vieux Namur : mézès, grillades et agneau, cuisine simple et fraîche, terrasse rue de la Halle.',
+  baseline: 'Restaurant grec du vieux Namur',
+  description: 'Le Myconos, restaurant grec au 8, rue de la Halle à Namur. Mézès, grillades et agneau, avec une terrasse dans le piétonnier.',
   url: 'http://le-myconos.be/',
   typeCuisine: 'Cuisine grecque',
   adresse: { rue: 'Rue de la Halle', numero: '8', cp: '5000', commune: 'Namur', pays: 'BE' },
@@ -90,7 +90,7 @@ export const site: Restaurant = {
     'Le Myconos s’est installé au 8, rue de la Halle, en plein piétonnier du vieux Namur. Takis, de son nom complet Panagiotis Grigoropoulos, arrivé en Belgique à vingt ans, a repris le commerce en 1986, peu après l’aménagement du piétonnier.',
     'Ses enfants, Vangelis et Alexandra, travaillent en cuisine. La carte a peu changé au fil des années : grillades, mézès, moussaka maison.',
     'Les dolmas et les loukanikas, des merguez d’agneau, sont faits maison. Le gigot d’agneau est flambé au cognac grec et se partage à partir de deux couverts.',
-    'La cuisine est grecque, simple et fraîche, dans un cadre familial et authentique : une salle en brique et, dehors, les tables à nappes bleues de la terrasse.',
+    'La cuisine reste simple et fraîche, la maison familiale. La salle est en brique ; dehors, la terrasse dresse ses tables à nappes bleues.',
   ],
   presse: {
     extrait: 'On ne casse plus la vaisselle au Myconos. Mais on y retrouve toujours le généreux soleil de Grèce dans les mezzes et les grillades.',
@@ -157,7 +157,7 @@ const sel = (i: number[], n = 5): Categorie[] => i.map((k) => ({ categorie: site
 export const guinguette = {
   /** Titre et slogan du hero. Titre tiré de l'extrait de presse (« le généreux soleil de Grèce »). */
   heroTitre: ['Le soleil', 'de Grèce'],
-  slogan: { texte: 'mézès, grillades et nappes bleues, rue de la Halle', placeholder: false },
+  slogan: { texte: 'mézès et grillades, rue de la Halle', placeholder: false },
   objets: [
     { id: 'parasol', label: 'Parasol dessiné au trait', x: 6, y: 10, r: -12, taille: 150, mobile: true, mx: 4 },
     { id: 'verre', label: 'Verre à pied dessiné au trait', x: 84, y: 8, r: 10, taille: 110, mobile: false },
@@ -196,9 +196,9 @@ export const guinguette = {
   terrasse: { connue: true, placeholder: false },
   /** Manifeste : phrases tirées du dossier. */
   manifeste: {
-    titre: ['Simple, frais', 'et familial'],
-    motItalique: 'familial',
-    texte: 'Une cuisine grecque simple et fraîche, dans un cadre familial et authentique. Les dolmas et les loukanikas sont faits maison, le gigot d’agneau est flambé au cognac grec.',
+    titre: ['Cuisine fraîche,', 'en famille'],
+    motItalique: 'famille',
+    texte: 'La cuisine est grecque et simple. Les dolmas et les loukanikas sont faits maison, le gigot d’agneau est flambé au cognac grec.',
   },
   finale: 'Kalí órexi !',
 };
