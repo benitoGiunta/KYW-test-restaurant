@@ -9,7 +9,7 @@ import { onPage, ease, isTouch, prefersReducedMotion } from '../engine';
 import { idle, startIdle } from './idle';
 
 type Vitre = {
-  el: HTMLElement; bx: number; by: number; br: number; seed: number;
+  el: HTMLElement; bx: number; by: number; br: number; seed: number; age?: number;
   x: number; y: number; r: number; ouv: number; dessus: boolean;
 };
 
@@ -32,10 +32,12 @@ function tick() {
     // Défilement : 0 quand la vitre entre par le bas, 1 quand elle sort par le haut.
     const p = gsap.utils.clamp(0, 1, (h - b.top) / (h + b.height));
     const ecl = 0.86 + 0.26 * p + idle.vitesse * 0.18;
-    // Repos : deux dérives déphasées, jamais à l'arrêt ensemble.
-    let tx = v.bx + Math.sin(t * 0.55 + v.seed) * 4;
-    let ty = v.by + Math.cos(t * 0.41 + v.seed) * 3 + (touch ? idle.y * 24 : 0);
-    let tr = v.br * ecl + Math.sin(t * 0.8 + v.seed) * 1.5;
+    // Repos : dérive brève (moins de 5 s), puis la buée se fige jusqu'au prochain geste ou défilement.
+    v.age = (v.age ?? 0) + r / 60;
+    const a = Math.max(0, 1 - v.age / 4.5);
+    let tx = v.bx + Math.sin(t * 0.55 + v.seed) * 4 * a;
+    let ty = v.by + Math.cos(t * 0.41 + v.seed) * 3 * a + (touch ? idle.y * 24 : 0);
+    let tr = v.br * ecl + Math.sin(t * 0.8 + v.seed) * 1.5 * a;
     v.dessus = !touch && idle.px >= b.left && idle.px <= b.right && idle.py >= b.top && idle.py <= b.bottom;
     if (v.dessus) {
       tx = ((idle.px - b.left) / b.width) * 100;
