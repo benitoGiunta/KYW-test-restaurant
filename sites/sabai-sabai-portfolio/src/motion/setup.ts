@@ -1,5 +1,5 @@
 // Motion « Ardoise » : s'efface et se réécrit. Loader ardoise à trait jaune, rideau qui balaie de gauche à droite,
-// lignes qui s'écrivent, suggestion du jour effacée puis réécrite, aperçu photo qui suit le pointeur, marquee d'état.
+// lignes qui s'écrivent, suggestion du jour effacée puis réécrite, aperçu photo qui suit le pointeur, barre d'état.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, onScroll, prefersReducedMotion, isTouch, scrollToTarget } from '../engine';
@@ -50,45 +50,20 @@ function etatOuverture(horaires: Horaire[], now = new Date()) {
   return { ouvert: false, texte: 'Fermé' };
 }
 
-/** Barre d'état : texte calculé à l'heure du visiteur, défilement lent (idle du site), statique en reduced motion.
- *  La piste porte 2n copies du texte (n copies par moitié, n = fenêtre / largeur d'une copie) : aucun trou à droite. */
+/** Barre d'état : texte fixe calculé à l'heure du visiteur. */
 function etat() {
   const root = document.querySelector<HTMLElement>('[data-etat]');
   if (!root) return;
   const horaires = JSON.parse(root.dataset.horaires || '[]') as Horaire[];
   const texte = root.querySelector<HTMLElement>('[data-etat-texte]');
-  const piste = root.querySelector<HTMLElement>('[data-etat-piste]');
-  const statique = texte?.textContent?.split(' · ')[0] || '';
-  const reduced = prefersReducedMotion();
-  const remplir = () => {
-    if (!piste || !texte || reduced) return;
-    piste.querySelectorAll('[data-etat-clone]').forEach((c) => c.remove());
-    const l = texte.getBoundingClientRect().width;
-    if (!l) return;
-    const n = Math.max(1, Math.ceil(innerWidth / l));
-    const total = 2 * n - 1; // + la copie d'origine « data-etat-copie » = 2n paragraphes en tout
-    const copie = piste.querySelector<HTMLElement>('[data-etat-copie]');
-    for (let k = 0; k < total - 1; k++) {
-      const c = (copie || texte).cloneNode(true) as HTMLElement;
-      c.removeAttribute('data-etat-copie'); c.setAttribute('data-etat-clone', ''); c.setAttribute('aria-hidden', 'true');
-      piste.appendChild(c);
-    }
-  };
   const maj = () => {
     const s = etatOuverture(horaires);
-    const ligne = `${s.texte} · ${statique}`;
-    piste?.querySelectorAll<HTMLElement>('p').forEach((p) => { p.textContent = ligne; });
+    if (texte) texte.textContent = `${s.texte} · lunch à 20\u00a0€ jusqu’à 15h30`;
     root.dataset.ouvert = s.ouvert ? 'oui' : 'non';
   };
   maj();
-  remplir();
-  document.fonts?.ready.then(remplir);
-  const id = setInterval(() => { maj(); remplir(); }, 60_000);
-  let t = 0;
-  const resize = () => { clearTimeout(t); t = window.setTimeout(remplir, 150); };
-  addEventListener('resize', resize);
-  if (!reduced && piste) piste.dataset.anime = '';
-  return () => { clearInterval(id); clearTimeout(t); removeEventListener('resize', resize); };
+  const id = setInterval(maj, 60_000);
+  return () => clearInterval(id);
 }
 
 /** Suggestion du jour : ouvre sur le jour réel ; flèches ; effacement (clip-path gauche → droite) puis réécriture mot à mot. */
