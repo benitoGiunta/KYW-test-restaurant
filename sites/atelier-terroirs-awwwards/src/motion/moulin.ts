@@ -18,11 +18,13 @@ let moulins: Moulin[] = [];
 let grainLogo: HTMLElement | null = null;
 let scrubTour = 0; // tours ajoutés par le défilement du hero (scrub)
 let actif = false;
+let repos = 0; // secondes de dérive au repos depuis l'arrivée sur la page : bornée à 4 s, puis le moulin ne tourne plus qu'à l'élan
 
 function tick(_t: number, dt: number) {
   const s = Math.min(dt, 64) / 1000;
   tourne.elan *= Math.pow(0.04, s); // l'élan retombe en ~1 s
-  tourne.tour += s * (REPOS + tourne.elan);
+  repos += s;
+  tourne.tour += s * (REPOS * gsap.utils.clamp(0, 1, 4 - repos) + (tourne.elan > 0.01 ? tourne.elan : 0));
   const tour = tourne.tour + scrubTour;
   if (grainLogo) grainLogo.style.rotate = `${(tour * 360 - 8).toFixed(2)}deg`;
   for (const m of moulins) {
@@ -47,6 +49,7 @@ export function startMoulin() {
   onScroll((st) => { tourne.elan = Math.min(1.6, tourne.elan + Math.abs(st.velocity) * 0.004); });
 
   onPage(() => {
+    repos = 0;
     grainLogo = document.querySelector<HTMLElement>('.marque__grain');
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       const m = moulins.find((x) => x.el === e.target);
