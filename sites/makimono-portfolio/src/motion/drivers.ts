@@ -174,7 +174,7 @@ function galerie() {
   return () => section.removeEventListener('focusin', onFocus);
 }
 
-/* Marquee de la carte : un ticker, vitesse liée à la vélocité de scroll. Reduced : fixe. */
+/* Marquee de la carte : dérive 5 s à l'arrivée, puis avance seulement avec le scroll. Reduced : fixe. */
 function marquee() {
   const piste = document.querySelector<HTMLElement>('[data-marquee]');
   if (!piste || prefersReducedMotion()) return;
@@ -184,9 +184,11 @@ function marquee() {
   window.addEventListener('resize', mesure);
   let x = 0;
   let v = 0;
+  let age = 0;
   const off = onScroll((s) => { v = s.velocity; });
   const tick = (_t: number, dt: number) => {
-    x -= (0.06 + Math.min(Math.abs(v), 40) * 0.01) * dt;
+    age += dt;
+    x -= ((age < 5000 ? 0.06 : 0) + Math.min(Math.abs(v), 40) * 0.01) * dt;
     if (x <= -moitie) x += moitie;
     piste.style.transform = `translate3d(${x}px,0,0)`;
   };
@@ -198,11 +200,11 @@ function marquee() {
 function idle() {
   const plat = document.querySelector<HTMLElement>('[data-levite]');
   if (!plat || prefersReducedMotion()) return;
-  const t = gsap.to(plat, { y: -6, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  const t = gsap.to(plat, { y: -6, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: 1 });
   ScrollTrigger.create({ trigger: plat, start: 'top bottom', end: 'bottom top', onToggle: (st) => (st.isActive ? t.play() : t.pause()) });
 }
 
-/* Disque CTA : rotation continue sur le ticker, ×3 au survol, immobile en reduced. */
+/* Disque CTA : tourne 5 s, puis seulement au survol ; immobile en reduced. */
 function disque() {
   const disques = q('[data-disque]');
   if (!disques.length || prefersReducedMotion()) return;
@@ -212,7 +214,8 @@ function disque() {
     if (!svg) return;
     let a = 0;
     let vitesse = 1;
-    const tick = (_t: number, dt: number) => { a = (a + 0.018 * vitesse * dt) % 360; svg.style.transform = `rotate(${a}deg)`; };
+    let age = 0;
+    const tick = (_t: number, dt: number) => { age += dt; a = (a + 0.018 * (vitesse > 1 || age < 5000 ? vitesse : 0) * dt) % 360; svg.style.transform = `rotate(${a}deg)`; };
     const on = () => { vitesse = 3; };
     const offh = () => { vitesse = 1; };
     gsap.ticker.add(tick);
