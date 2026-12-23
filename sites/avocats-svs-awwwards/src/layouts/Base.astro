@@ -34,6 +34,8 @@ const jsonLd = {
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={u('favicon-32.png')} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={u('apple-touch-icon.png')} />
     <link rel="sitemap" href={u('sitemap-index.xml')} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={cabinet.nom} />
@@ -66,7 +68,17 @@ const jsonLd = {
           </ul>
         </nav>
         <a class="appel" href={cabinet.telHref} aria-label={`Appeler le cabinet au ${cabinet.tel}`}>{cabinet.tel}</a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
       </div>
+      <dialog id="menu" class="menu" aria-label="Menu">
+        <div class="wrap">
+          <button class="menu__fermer" type="button">Fermer</button>
+          <ul>
+            {[['', 'Accueil'], ...nav].map(([href, nom]) => <li><a href={u(href)} aria-current={chemin === u(href) ? 'page' : undefined}>{nom}</a></li>)}
+          </ul>
+          <p><a class="menu__tel" href={cabinet.telHref}>{cabinet.tel}</a><br />{cabinet.rue}, {cabinet.cp} {cabinet.commune}</p>
+        </div>
+      </dialog>
     </header>
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="pied">
@@ -88,7 +100,8 @@ const jsonLd = {
     <KywFooter base={import.meta.env.BASE_URL} />
     <script>
       import { start } from '../engine/astro';
-      start();
+      import { setup } from '../motion/setup';
+      start(setup);
     </script>
   </body>
 </html>
