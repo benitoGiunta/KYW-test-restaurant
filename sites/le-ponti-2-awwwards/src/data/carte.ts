@@ -6,7 +6,7 @@ export const groupes: Groupe[] = [
  {
   "id": "avant",
   "titre": "Avant le pont",
-  "accroche": "Entrées et salades pour se mettre en route.",
+  "accroche": "Entrées froides, entrées chaudes et grandes salades.",
   "categories": [
    {
     "id": "entrees-froides",
@@ -92,7 +92,7 @@ export const groupes: Groupe[] = [
  {
   "id": "traversee",
   "titre": "La traversée",
-  "accroche": "Pâtes, pizzas et escalopes de veau : le cœur de la maison.",
+  "accroche": "Pâtes, pizzas et escalopes de veau.",
   "categories": [
    {
     "id": "pates",
