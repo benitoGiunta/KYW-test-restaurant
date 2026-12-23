@@ -1,6 +1,6 @@
 // Module pilote « Le 126 » : UNE variable, la position du visiteur dans la maison (progression du scroll par pièce).
 // Elle remplit le trait laiton du couloir de chaque pièce (`--f` sur [data-piece]), nomme la pièce courante sur la
-// plaque fixe (#piece) et, au repos, fait passer un reflet le long du couloir du hero (quelqu'un traverse la maison).
+// plaque fixe (#piece) et, à l’arrivée, fait passer une fois un reflet le long du couloir du hero (quelqu'un traverse la maison).
 // Le pointeur (ou la vitesse de scroll au toucher) déplace la lueur derrière le 126. Une seule horloge : gsap.ticker.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -88,24 +88,21 @@ export function startMaison() {
       if (r) { st.querySelector('.statut__txt')!.textContent = r.texte; st.classList.toggle('is-ouvert', r.ouvert); st.hidden = false; }
     }
 
-    // 4. Repos : un reflet traverse le couloir du hero ; la lueur derrière le 126 suit le pointeur.
+    // 4. Un reflet traverse une fois le couloir du hero ; la lueur derrière le 126 suit le pointeur.
     const pas = document.querySelector<HTMLElement>('.pas__reflet');
     const lueur = document.querySelector<HTMLElement>('.hero__lueur');
     if (!pas || reduit) return () => triggers.forEach((t) => t.kill());
     const rail = pas.parentElement!;
-    let h = rail.offsetHeight;
-    const len = () => pas.offsetHeight;
-    const wrap = () => gsap.utils.wrap(-len(), h);
-    let w = wrap();
+    // Une seule traversée (4,4 s), puis le reflet se pose en lampe de couloir, comme en mouvement réduit.
+    const passage = gsap.timeline()
+      .fromTo(pas, { y: () => -pas.offsetHeight }, { y: () => rail.offsetHeight, duration: 3.4, ease: 'none' })
+      .fromTo(pas, { y: () => -pas.offsetHeight }, { y: 64, duration: 1, ease: ease.out, immediateRender: false });
     const lx = lueur ? gsap.quickSetter(lueur, 'x', 'px') : null;
     const ly = lueur ? gsap.quickSetter(lueur, 'y', 'px') : null;
     const tick = () => {
-      gsap.set(pas, { y: w(idle.t * 90 + idle.y * 60) }); // 90 px/s, vitesse constante : jamais de point mort
       if (lx && ly) { lx(idle.x * 70); ly(idle.y * 40); }
     };
-    const onResize = () => { h = rail.offsetHeight; w = wrap(); };
-    addEventListener('resize', onResize);
     triggers.push(ScrollTrigger.create({ trigger: rail.closest('section') ?? rail, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? gsap.ticker.add(tick) : gsap.ticker.remove(tick)) }));
-    return () => { gsap.ticker.remove(tick); removeEventListener('resize', onResize); triggers.forEach((t) => t.kill()); };
+    return () => { passage.kill(); gsap.ticker.remove(tick); triggers.forEach((t) => t.kill()); };
   });
 }

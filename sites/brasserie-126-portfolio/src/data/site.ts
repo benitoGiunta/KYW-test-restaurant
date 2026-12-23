@@ -66,10 +66,10 @@ export const site: Restaurant = {
   // Carte inconnue : aucun plat ni prix inventé dans la partie « réelle ». Les repères viennent du site actuel.
   carte: [
     {
-      categorie: 'Les repères de la maison',
+      categorie: 'Les spécialités de la maison',
       plats: [
         { nom: 'Viandes grillées', description: 'la spécialité de la maison', prix: null, placeholder: false },
-        { nom: 'Suggestions chaque semaine', description: 'à découvrir sur place', prix: null, placeholder: false },
+        { nom: 'Suggestions chaque semaine', description: 'communiquées sur place', prix: null, placeholder: false },
         { nom: 'Poisson le vendredi', description: '', prix: null, placeholder: false },
         { nom: 'Cuisine non-stop de 14 h 30 à 18 h', description: 'sauf grillades et fritures', prix: null, placeholder: false },
         { nom: 'Cocktails et tapas', description: 'au chalet, au fond de la terrasse', prix: null, placeholder: false },
@@ -79,9 +79,9 @@ export const site: Restaurant = {
   menus: [],
   histoire: [
     'Del et Geo vous accueillent dans un cadre atypique : une ancienne maison de maître, rénovée par leurs soins.',
-    'À l’arrière, une grande terrasse privative, d’un calme rare. En salle, la cuisine est ouverte : les curieux peuvent regarder.',
+    'À l’arrière, une grande terrasse privative, d’un calme rare. En salle, la cuisine est ouverte et les curieux peuvent regarder.',
     'La maison est spécialisée dans les viandes grillées. Des suggestions arrivent chaque semaine, et le vendredi, c’est poisson.',
-    'La cuisine ne s’arrête pas à 14 h 30 : elle reste non-stop jusqu’à 18 h, hors grillades et fritures. Au fond de la terrasse, le chalet accueille STUDIO126 le vendredi et le samedi, et KARAOKE126 une à deux fois par mois.',
+    'La cuisine reste non-stop de 14 h 30 à 18 h, hors grillades et fritures. Au fond de la terrasse, le chalet accueille STUDIO126 le vendredi et le samedi, et KARAOKE126 une à deux fois par mois.',
   ],
   equipe: [
     { nom: 'Del', role: 'Accueille les convives, avec Geo', placeholder: false },
@@ -172,7 +172,7 @@ export const guinguette = {
     { src: '/photos/bol-fraises.webp', alt: 'Bol de yaourt, flocons et fraises fraîches', x: 78, y: 61, r: -6, legende: 'Fraises', placeholder: true },
   ] as Tirage[],
   pictos: [
-    { categorie: 'Les repères', picto: 'fourchette' },
+    { categorie: 'Les spécialités', picto: 'fourchette' },
     { categorie: 'Pour commencer', picto: 'citron' },
     { categorie: 'Sur le grill', picto: 'frites' },
     { categorie: 'Desserts', picto: 'parasol' },
@@ -236,7 +236,7 @@ export const guinguette = {
   manifeste: {
     titre: ['Viandes grillées,', 'cuisine ouverte'],
     motItalique: 'ouverte',
-    texte: 'Une ancienne maison de maître rénovée par Del et Geo, une cuisine que l’on peut regarder travailler, des grillades, et à l’arrière une terrasse d’un calme rare.',
+    texte: 'Une ancienne maison de maître rénovée par Del et Geo, avec des grillades et une cuisine que l’on peut regarder travailler. La terrasse privative est à l’arrière.',
   },
   finale: 'À table !',
 };
