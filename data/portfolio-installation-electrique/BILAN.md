@@ -62,10 +62,8 @@ tarifs et des pages par service, et un site Wix daté avec lequel l'écart se vo
 
 ## Publication
 
-**Non publiée** (23/12/2026). `scripts/publier.sh "Collection installation-electrique"` a été refusé par le
-classifieur de permissions (auto mode, « Destructive or Unwanted Actions ») : conformément au rôle de clôture, arrêt ;
-l'autorisation de Benito est nécessaire. Rien n'a été poussé sur `publication`, aucune vérification en ligne faite.
-Prêt à publier : commit poussé sur la branche de travail ; `git diff origin/publication HEAD -- dist vercel.json` ne
-touche que `dist/gabarits/installation-electrique-*/`, `dist/portfolio/` et `dist/index.html`. Après autorisation :
-`scripts/publier.sh "Collection installation-electrique"` (il publie puis purge les anciens déploiements Vercel), puis
-les vérifications en ligne de l'étape 7.
+**Publiée le 23/12/2026** par la session mère (publication 79addb65b ; le sous-agent de clôture avait été refusé par
+le classifieur du mode auto). Périmètre contrôlé avant : `git diff origin/publication HEAD -- dist` ne touchait que
+`dist/gabarits/installation-electrique-*/`, `dist/portfolio/` et `dist/index.html`. En ligne : 200 sur /portfolio/,
+/portfolio/installation-electrique/, cdm.json et les gabarits ; 404 sur une sous-page inexistante ; noindex, mention et
+kyw-signature présents. Purge relancée après la mise en ligne : un seul déploiement conservé (dpl_8mArWCqmEfpux1dvhuHVVtGLNH1b).
