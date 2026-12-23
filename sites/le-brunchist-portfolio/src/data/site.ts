@@ -47,7 +47,7 @@ const photo = (nom: string, alt: string): Photo => ({ src: `/photos/${nom}.webp`
 export const site: Restaurant = {
   slug: 'le-brunchist',
   nom: 'Le Brunchist',
-  baseline: 'Café-brunch et cafés de spécialité, au cœur de Namur. Local, fait maison.',
+  baseline: 'Café-brunch à Namur, cafés de spécialité. Local, fait maison.',
   description: 'Le Brunchist, café-brunch à Namur : cuisine locale et maison, cafés de spécialité, jus frais, terrasse. Ouvert du mercredi au dimanche, de 9h30 à 15h30.',
   url: 'https://lebrunchist.com',
   typeCuisine: 'Brunch, café de spécialité',
@@ -89,7 +89,7 @@ export const site: Restaurant = {
   menus: [],
   histoire: [
     'Le Brunchist a ouvert en 2022. Derrière le comptoir, un couple namurois, Mélisande et Arnaud, selon la presse locale.',
-    'La promesse tient en deux mots, « local » et « fait maison » : un café-brunch décontracté et convivial, où le café est de spécialité et où les jus sont frais.',
+    'La cuisine est locale et faite maison. Le café-brunch est décontracté et convivial, avec des cafés de spécialité et des jus frais.',
     "La maison a quitté la Rue des Brasseurs pour s'installer Place d'Armes, au centre de Namur, avec une terrasse en extérieur.",
   ],
   equipe: [{ nom: 'Mélisande et Arnaud', role: 'Fondateurs', placeholder: false }],
@@ -150,7 +150,7 @@ const X = (nom: string, prix: string | null, detail = ''): Ligne => ({ nom, deta
 export const moments: Moment[] = [
   {
     id: 'm-9h30', heure: 9.5, heureTexte: '9h30', titre: 'Le café', theme: 'aube',
-    accroche: 'La porte ouvre à 9h30. Cafés de spécialité, latte, matcha : la journée commence par une tasse.',
+    accroche: 'La porte ouvre à 9h30. Au comptoir : cafés de spécialité, latte, matcha et jus frais pressé.',
     accrochePlaceholder: false, placeholder: false, photo: '/photos/latte-art.webp',
     lignes: [L('Latte', '4,50 €', 'café de spécialité'), L('Matcha', '5 €'), L('Jus frais pressé', '5 €')],
   },
@@ -162,13 +162,13 @@ export const moments: Moment[] = [
   },
   {
     id: 'm-12h30', heure: 12.5, heureTexte: '12h30', titre: 'Le salé', theme: 'ocre',
-    accroche: 'Quand la faim se précise : toast à l’avocat, tartines, filet américain.',
+    accroche: 'Côté salé : toast à l’avocat, tartines et filet américain.',
     accrochePlaceholder: false, placeholder: true, photo: '/photos/cafe-filtre.webp',
     lignes: [L('Toast à l’avocat', '13 €'), L('Filet américain', '15 €')],
   },
   {
     id: 'm-14h30', heure: 14.5, heureTexte: '14h30', titre: 'La terrasse', theme: 'corail',
-    accroche: 'Un dernier café, un jus frais, un gâteau, en terrasse sur la Place d’Armes.',
+    accroche: 'Un dernier café ou un jus frais en terrasse, sur la Place d’Armes.',
     accrochePlaceholder: false, placeholder: true, photo: '/photos/biscuits-citron.webp',
     lignes: [],
   },
