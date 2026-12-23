@@ -50,7 +50,7 @@ const carte: Categorie[] = (carteJson as any[]).map((c) => ({
 export const site: Restaurant = {
   slug: 'casa-mia-vedrin',
   nom: 'Casa Mia',
-  baseline: 'Pizzeria familiale au cœur de Vedrin : pizzas, pâtes et escalopes.',
+  baseline: 'Pizzeria familiale à Vedrin. Pizzas, pâtes et escalopes.',
   description: 'Casa Mia, pizzeria familiale à Vedrin (Namur) : une quarantaine de pizzas, des pâtes, des escalopes panées. Ouvert du mercredi au dimanche soir, et le vendredi midi.',
   url: 'https://casamiavedrin.be',
   typeCuisine: 'Pizzeria, cuisine italienne',
@@ -75,9 +75,9 @@ export const site: Restaurant = {
   carte,
   menus: [], // menus du jour et formules : inconnus au dossier
   histoire: [
-    'Casa Mia est une pizzeria familiale installée au cœur du village de Vedrin, en province de Namur, depuis plus de douze ans.',
-    'La maison se dit celle de la simplicité, de la convivialité et de la générosité. La carte est variée : un grand nombre de pizzas, des pâtes et de succulentes escalopes.',
-    'Les viandes viennent de la Boucherie Originelle, en circuit court : la carte invite à « manger local ».',
+    'Casa Mia est une pizzeria familiale installée dans le village de Vedrin, en province de Namur, depuis plus de douze ans.',
+    'La carte compte une quarantaine de pizzas, à côté des pâtes et des escalopes panées.',
+    'Les viandes viennent de la Boucherie Originelle, en circuit court : la carte dit « Mangeons local ».',
   ],
   equipe: [],
   avis: [],
@@ -216,7 +216,7 @@ export const guinguette = {
   manifeste: {
     titre: ['Simple, convivial', 'et généreux'],
     motItalique: 'généreux',
-    texte: 'L’endroit de la simplicité, de la convivialité et de la générosité, au cœur du village de Vedrin depuis plus de douze ans.',
+    texte: 'Une équipe familiale, installée dans le village de Vedrin depuis plus de douze ans.',
   },
   finale: 'À table !',
 };
