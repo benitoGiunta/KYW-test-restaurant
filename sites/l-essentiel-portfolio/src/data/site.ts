@@ -141,7 +141,7 @@ export const site: Restaurant = {
   menus: [
     { nom: 'Carte : les deux assiettes', prix: nb('90 €'), description: 'Une première et une deuxième assiette à choisir à la carte.', placeholder: false, services: 2 },
     { nom: 'Menu Affaire', prix: nb('50 €'), description: "Entrée, plat, dessert selon l'inspiration du chef, uniquement le midi en semaine, hors jours fériés. Avec les vins : 75\u00a0€.", placeholder: false, services: 3 },
-    { nom: 'Menu Plaisir', prix: nb('72 €'), description: '4 services, à table pour toute la tablée.', placeholder: false, services: 4 },
+    { nom: 'Menu Plaisir', prix: nb('72 €'), description: '4 services, pour toute la table.', placeholder: false, services: 4 },
     { nom: 'Menu Balade', prix: nb('90 €'), description: "6 services. Le chariot de fromages affinés peut remplacer le dessert : supplément de 14\u00a0€.", placeholder: false, services: 6 },
   ],
   accords: [
@@ -153,9 +153,9 @@ export const site: Restaurant = {
     { menu: 'Menu Balade', boisson: 'Vins « Français »', prix: nb('58 €') },
   ],
   histoire: [
-    "L'Essentiel occupe une ancienne tannerie du XVIIe siècle, à Temploux, dans la commune de Namur. La brique, la pierre et la poutre sont restées ; les salles, plusieurs, ont chacune leur ambiance.",
-    "À table, Bénédicte et son équipe vous accueillent. La salle claire aux rideaux blancs, la salle de brique, l'arche aux persiennes.",
-    "La cuisine est française, créative et de saison : le gibier du Pays à l'automne, les poissons nobles, le ris de veau, et un chariot de fromages affinés qui se découvre en fin de repas.",
+    "L'Essentiel occupe une ancienne tannerie du XVIIe siècle, à Temploux, dans la commune de Namur. Elle a gardé ses murs de brique et de pierre et ses poutres. Ses salles ont chacune leur ambiance.",
+    "À table, Bénédicte et son équipe vous accueillent. La salle claire a des rideaux blancs, une autre est en brique, et une arche est fermée de persiennes.",
+    "La cuisine est française, créative et de saison. La carte suit le gibier du Pays à l'automne et compte aussi des poissons nobles et du ris de veau. Un chariot de fromages affinés est proposé en fin de repas.",
   ],
   equipe: [{ nom: 'Bénédicte', role: "Accueil et salle, avec son équipe", placeholder: false }],
   chambres: [

@@ -48,7 +48,7 @@ Vellum parchment : tokens dans `src/styles/tokens.css` (papier oklch 94 % 0,024 
 - [x] 20. Radios-onglets gardés (53) · preuve : onglets ARIA et pas de radios CSS (`carte-menus.astro`)
 - [x] 21. Vidéo de fond (28a, 28b) · n/a : aucune vidéo
 - [~] 22. Reveal sous `.js` seulement (62) · n/a, `waive` : thème still, aucun reveal ; aucun contenu caché au repos
-- [x] 23. États d’input (39a) · preuve : `page.css:176-196` (repos, survol, focus, invalide, désactivé par fond hachuré, pointillé et curseur)
+- [x] 23. États d’input (39a) · preuve : `page.css:176-196` (repos, survol, focus, invalide, désactivé par fond paper-3, pointillé et curseur)
 - [x] 24. Tooltip et auto-rotation (17, 18) · n/a : ni tooltip ni rotation (slider d’origine remplacé par une photo)
 - [x] 29. Aucun faux envoi (70) · preuve : `scripts/ui.ts` (message « Rien n’a été envoyé »), contrôle Playwright : statut valide = ce message
 - [x] 30. SVG décoratifs `aria-hidden` (33) · n/a : le seul SVG est le bruit de fond en CSS
