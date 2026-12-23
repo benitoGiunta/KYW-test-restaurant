@@ -14,3 +14,5 @@
 - 2026-12-23 · repasse anti-slop : `serve.mjs --help` lance un serveur et bloque : ne pas l'appeler ; et les noms d'étapes `scripts/q.sh` (journaux .logs/) doivent aussi porter <slug>-<variante>.
 - 2026-12-23 · repasse anti-slop : gabarit « encre » : légendes `.quinconce` rognées à 390 px (grille sans minmax(0,1fr) + overflow clip) ; à vérifier sur chaque site encre.
 - 2026-12-23 · repasse anti-slop : la transition de 0,01 ms d'engine.css en mouvement réduit fausse l'ajustement du nom (fitNom) : `[data-fit]{transition:none!important}` ; à vérifier sur les autres gabarits.
+- 2026-12-23 · repasse anti-slop : le formulaire de réservation du gabarit Nocturne ne transmet aucun champ à Tablebooker (invisible au détecteur) : l'étiqueter honnêtement et le signaler.
+- 2026-12-23 · repasse anti-slop : une règle de base à deux classes écrase une remise en une colonne à une classe dans la media query mobile (photo minuscule sans débordement, scrollWidth ne la voit pas) : regarder la capture 390.
