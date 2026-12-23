@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import Para from '../../components/Para.astro';
+import Annot from '../../components/Annot.astro';
+import Tarifs from '../../components/Tarifs.astro';
+import { matieres, honoraires as h, dossier, type Matiere } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: Matiere };
+---
+<Base title={m.nom} description={`${m.nom} : situations traitées, procédure et honoraires au cabinet Jean Boudry, Namur.`} folio="§ 1 Situation">
+  <Para num="1" titre="Situation" id="situation" premier renvoi={false}>
+    <p class="muted petit">{dossier.reference} · Matière · <a class="link" href={u('/matieres/')}>toutes les matières</a></p>
+    <h1>{m.nom}</h1>
+    <p class="actions petit"><a class="link" href="#situation">§ 1 Situation</a><a class="link" href="#procedure">§ 2 Procédure</a><a class="link" href="#cout">§ 3 Coût</a></p>
+    <p class="serif" style="font-size: var(--t-m)">{m.resume}</p>
+    <h2 class="sr-only">Les situations</h2>
+    <ul class="registre situations">{m.situations.map((s) => <li><p class="situation__texte">{s}</p></li>)}</ul>
+    <p slot="marge" class="note">Votre cas n’y figure pas ? Décrivez-le brièvement sur la fiche d’ouverture.</p>
+  </Para>
+  <Para num="2" titre="Procédure" id="procedure">
+    <h2>Devant qui, <Annot>par quelle voie</Annot></h2>
+    <ul class="liste">{m.procedure.map((p) => <li>{p}</li>)}</ul>
+  </Para>
+  <Para num="3" titre="Coût" id="cout">
+    <h2>Ce que cela <Annot>coûte</Annot></h2>
+    <p class="serif" style="font-size: var(--t-l)">Première consultation : <Annot type="entoure">{h.premier}</Annot></p>
+    <p>{h.base} Taux horaire : {h.taux} hors TVA. Frais et débours en plus ; honoraire complémentaire possible en cas de succès total ou partiel.</p>
+    {m.forfaits.length > 0 && <><p>{dossier.note_forfaits}</p><Tarifs legende="Ordres de grandeur" tete={['Affaire', 'Honoraires de base']} lignes={m.forfaits} /></>}
+    <p><a class="link" href={u('/honoraires/')}>Le détail des honoraires et des frais</a></p>
+  </Para>
+</Base>

@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import Para from '../components/Para.astro';
+import Annot from '../components/Annot.astro';
+import Agrafe from '../components/Agrafe.astro';
+import Tarifs from '../components/Tarifs.astro';
+import Rdv from '../components/Rdv.astro';
+import Fiche from '../components/Fiche.astro';
+import { site, avocat, matieres, honoraires as h, dossier, telHref, adresseLigne } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base folio="§ 3 Honoraires">
+  <section class="para para--premier wrap" id="s3" data-folio="3" data-folio-titre="Honoraires">
+    <div class="para__folio">
+      <nav aria-label="Sommaire du dossier">
+        <ol class="registre petit sommaire">
+          {dossier.sommaire.map((s) => <li><a href={`#${s.ancre}`} aria-current={s.num === '3' ? 'true' : undefined}>§ {s.num} {s.titre}</a></li>)}
+        </ol>
+      </nav>
+    </div>
+    <div class="para__texte">
+      <p class="muted petit">Jean Boudry, avocat à Namur (Bouge) · immobilier, roulage, famille, droit des étrangers</p>
+      <h1>Vos honoraires, écrits avant d’aller plus loin</h1>
+      <p class="serif taux">Première consultation : <Annot type="entoure">{h.premier}</Annot></p>
+      <p>Sans obligation d’ouvrir un dossier. Ensuite : {h.taux} de l’heure hors TVA, frais et débours en plus, selon une convention d’honoraires signée avec vous. <a class="link" href="#s3b">Le détail plus bas</a>.</p>
+      <div class="actions">
+        <a class="btn btn--stylo" href={u('/ouvrir-un-dossier/')}>Ouvrir un dossier</a>
+        <a class="link" href={telHref()}>ou appeler le {site.telephone}</a>
+      </div>
+      <p class="petit muted">{adresseLigne()}. {site.horaires}</p>
+    </div>
+    <div class="para__marge"><p class="note" data-note>Le cabinet informe chaque client de la tarification à l’avance.</p></div>
+  </section>
+
+  <Para onglets num="1" titre="Qui tient le dossier" id="s1">
+    <h2>Jean Boudry, au <Annot>barreau de {site.barreau}</Annot></h2>
+    <p>{avocat.inscription}. Généraliste, le cabinet traite la plupart des matières de droit civil et commercial.</p>
+    <ul class="registre">
+      {[...avocat.formation, ...avocat.fonctions].map((l) => <li data-reveal="up"><p class="ligne"><span class="ligne__titre">{l}</span></p></li>)}
+    </ul>
+    <p><a class="link" href={u('/avocat/')}>La fiche de l’avocat</a></p>
+    <Fragment slot="marge"><Agrafe legende="Jean BOUDRY Avocats, SRL" /></Fragment>
+  </Para>
+
+  <Para onglets num="2" titre="Matières" id="s2">
+    <h2>{matieres.length} matières de <Annot>prédilection</Annot></h2>
+    <ul class="registre">
+      {matieres.map((m) => (
+        <li data-reveal="up"><a class="ligne" href={u(`/matieres/${m.id}/`)}><span class="ligne__titre">{m.nom}</span><span class="ligne__detail">{m.resume}</span><span aria-hidden="true">→</span></a></li>
+      ))}
+    </ul>
+    <p slot="marge" class="note">Pour chacune : votre situation, la procédure, le coût.</p>
+  </Para>
+
+  <Para onglets num="3" titre="Honoraires, suite" id="s3b">
+    <h2>Ordres de grandeur <Annot>publiés</Annot></h2>
+    <p>{dossier.note_forfaits}</p>
+    <Tarifs legende="Ordres de grandeur des honoraires de base" tete={['Affaire', 'Honoraires de base']} lignes={h.forfaits} />
+    <p>{h.base} En cas de succès total ou partiel, un honoraire complémentaire peut s’y ajouter.</p>
+    <p><a class="link" href={u('/honoraires/')}>Taux, complément, frais et provisions en entier</a></p>
+    <p slot="marge" class="note">{h.methode}</p>
+  </Para>
+
+  <Para onglets num="4" titre="Situations" id="s4">
+    <h2>Reconnaissez votre <Annot>situation</Annot></h2>
+    <div class="classeur">
+      {matieres.map((m) => (
+        <div class="classeur__groupe" data-reveal="up">
+          <a class="classeur__matiere link" href={u(`/matieres/${m.id}/`)}>{m.court}</a>
+          <ul class="classeur__liste">{m.situations.map((s) => <li>{s}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+    <p slot="marge" class="note">Matières et situations telles que le cabinet les publie.</p>
+  </Para>
+
+  <Para onglets num="5" titre="Premier rendez-vous" id="s5">
+    <h2>Le premier rendez-vous, <Annot>pas à pas</Annot></h2>
+    <Rdv />
+    <p slot="marge" class="note">{site.horaires}</p>
+  </Para>
+
+  <Para onglets num="6" titre="Fiche d’ouverture" id="s6" renvoi={false}>
+    <h2>Ouvrez votre <Annot>dossier</Annot></h2>
+    <Fiche />
+    <p slot="marge" class="note">Vous pouvez aussi appeler le {site.telephone}.</p>
+  </Para>
+
+  <Para onglets num="7" titre="Mentions" id="s7" renvoi={false}>
+    <h2>Mentions au dossier</h2>
+    <p>{site.nom}, {site.forme}, BCE {site.bce}. <Annot>{site.adresse.commune}</Annot>, {site.adresse.rue}.</p>
+    <p><a class="link" href={u('/mentions/')}>Toutes les mentions</a></p>
+  </Para>
+</Base>
