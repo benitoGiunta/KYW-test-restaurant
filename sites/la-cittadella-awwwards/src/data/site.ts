@@ -9,7 +9,7 @@ import carte from './carte.json';
 export const site = {
   nom: 'La Cittadella Pizzeria',
   court: 'La Cittadella',
-  description: 'Pizzeria à Namur, avenue des Combattants : pizzas, pâtes, lasagne maison et salades, à emporter ou en livraison dans trois zones autour de l’avenue des Combattants.',
+  description: 'Pizzeria à Namur, avenue des Combattants : pizzas, pâtes, lasagne maison et salades, à emporter ou en livraison dans trois zones.',
   typeCuisine: ['Pizzeria', 'Cuisine italienne'],
   adresse: { rue: 'Avenue des Combattants', numero: '2', cp: '5000', commune: 'Namur', pays: 'BE' },
   geo: { lat: 50.468138, lon: 4.85688 },
@@ -69,6 +69,6 @@ export const prixMin = (c: Categorie) => Math.min(...c.plats.map((p) => p.prix))
 
 export const histoire = [
   'Le pizzaïolo de La Cittadella compte dix ans de carrière en Italie avant d’ouvrir à Namur.',
-  'La maison est installée avenue des Combattants, au numéro 2. La société a été créée le 3 septembre 2020. Les produits frais sont d’origine italienne.',
-  'À la carte : une cinquantaine de pizzas, des pâtes, la lasagne maison et le cannelloni gratiné, des salades et trois desserts. Et une pizza du pays, la Namuroise, aux moules, à la crème, à l’ail et au persil.',
+  'La maison est installée avenue des Combattants, au numéro 2. La société a été créée le 3 septembre 2020. La maison annonce des produits frais d’origine italienne.',
+  'À la carte : une cinquantaine de pizzas, des pâtes, la lasagne maison et le cannelloni gratiné, des salades et trois desserts. La Namuroise, pizza du pays, réunit moules, crème, ail et persil.',
 ];

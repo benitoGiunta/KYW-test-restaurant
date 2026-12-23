@@ -43,12 +43,17 @@ function apply(d: Disque) {
   }
 }
 
+// Dérive de repos bornée : elle ralentit puis s'arrête après REPOS secondes ; seul le pointeur la relance.
+const REPOS = 4.5;
+
 function tick() {
-  const base = (idle.t / TOUR) * 360;
+  const t = Math.min(idle.t, REPOS);
+  const derive = t - (t * t) / (2 * REPOS);
+  const base = (derive / TOUR) * 360;
   for (const d of disques) {
     if (!d.visible) continue;
     d.r3?.setAttribute('transform', `rotate(${(-90 + base + idle.x * 18).toFixed(2)} 50 50)`);
-    if (d.tour) d.tour.style.rotate = `${(idle.x * 7 + Math.sin(idle.t * 0.35) * 2.5).toFixed(2)}deg`;
+    if (d.tour) d.tour.style.rotate = `${(idle.x * 7 + Math.sin(derive * 0.7) * 2.5).toFixed(2)}deg`;
   }
 }
 
