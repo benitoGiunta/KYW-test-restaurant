@@ -1,0 +1,8 @@
+# Leçons : anti-slop
+
+- 2026-12-22 · R&D lot 2 (36 sites) : Impeccable compte le même défaut du CSS commun sur chaque page : raisonner en défauts distincts (antipattern + snippet), pas en total brut.
+- 2026-12-22 · R&D lot 2 : faux positifs fréquents d'Impeccable : `cramped-padding` sur un mot géant volontairement rogné au pied de page ou un filet de 1 px ; `low-contrast` sur un remplissage de bouton en `::before` masqué au repos ; vérifier au navigateur avant de corriger.
+- 2026-12-22 · R&D lot 2 : la règle « crème + serif + terracotta » de frontend-design et `cream-palette` d'Impeccable poussent les 3 variantes d'un même restaurant vers le même gris froid : palette protégée, ne pas l'appliquer.
+- 2026-12-22 · R&D lot 2 : Avoid AI Writing a fait remonter une vraie erreur d'horaires (tariki legacy) : toute incohérence de fait se vérifie dans data/restaurants/<slug>/donnees.json et se cite.
+- 2026-12-22 · R&D lot 2 : chemins de polices codés en dur (`/<slug>/<variante>/fonts/`) dans tokens.css : à signaler, la base vient de KYW_BASE.
+- 2026-12-22 · R&D lot 2 : le Delivery Gate complet d'Anti-Slop (R-01 à R-40) gonfle les rapports : ANTISLOP.md tient en 30 lignes (mesures, changements, signalements gardés).

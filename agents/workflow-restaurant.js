@@ -8,6 +8,7 @@ export const meta = {
     { title: 'Captures', detail: 'shoot + audit par Haiku, résumé QA-<étape>.md' },
     { title: 'Revue', detail: 'texte + fonctionnel, par variante' },
     { title: 'Révision', detail: 'corrections ciblées puis re-revue' },
+    { title: 'Anti-slop', detail: 'retrait des tics d IA (texte, UI), DA protégée, mesure Impeccable avant/après (approche 8)' },
     { title: 'Publication', detail: 'build, index, commit, push sur la branche de travail, vérification locale (aucun déploiement)' },
     { title: 'Leçons', detail: 'auto-amélioration des prompts' },
   ],
@@ -49,6 +50,7 @@ const SCHEMA_BUILD = { type: 'object', properties: { ok: { type: 'boolean' }, bu
 const SCHEMA_QA = { type: 'object', properties: { ok: { type: 'boolean' }, fichier: { type: 'string' }, fails: { type: 'number' }, resume: { type: 'string' } }, required: ['ok', 'fichier', 'resume'] }
 const SCHEMA_REVUE = { type: 'object', properties: { verdict: { type: 'string', enum: ['BLOQUANT', 'A_CORRIGER', 'PUBLIABLE'] }, f0: { type: 'number' }, f1: { type: 'number' }, f2: { type: 'number' }, f3: { type: 'number' }, fichier: { type: 'string' }, resume: { type: 'string' } }, required: ['verdict', 'f0', 'f1', 'fichier', 'resume'] }
 const SCHEMA_REVISION = { type: 'object', properties: { corriges: { type: 'number' }, refuses: { type: 'number' }, impossibles: { type: 'number' }, publiable: { type: 'boolean' }, amendements_prompts: { type: 'array', items: { type: 'object', properties: { prompt: { type: 'string' }, paragraphe: { type: 'string' } }, required: ['prompt', 'paragraphe'] } }, resume: { type: 'string' } }, required: ['corriges', 'publiable', 'resume'] }
+const SCHEMA_ANTISLOP = { type: 'object', properties: { ok: { type: 'boolean' }, avant: { type: 'object', properties: { total: { type: 'number' }, slop: { type: 'number' }, distincts: { type: 'number' } } }, apres: { type: 'object', properties: { total: { type: 'number' }, slop: { type: 'number' }, distincts: { type: 'number' } } }, textes_reecrits: { type: 'number' }, resume: { type: 'string' } }, required: ['ok', 'resume'] }
 const SCHEMA_PUB = { type: 'object', properties: { urls: { type: 'array', items: { type: 'string' } }, etat: { type: 'string' }, non_publie: { type: 'array', items: { type: 'string' } } }, required: ['urls', 'etat'] }
 
 // Agent mécanique : build + serveur + shoot + audit, tout via scripts/q.sh ; écrit un résumé chiffré.
@@ -94,8 +96,13 @@ const resultats = await pipeline(
     }
     const derniere = revues[revues.length - 1]
     const publiable = !!derniere && derniere.f0 === 0 && derniere.verdict !== 'BLOQUANT'
+    // Approche 8 (23/12/2026) : passe anti-slop après la dernière revue, DA protégée (agents/anti-slop.md).
+    const antislop = publiable
+      ? await agent(`${socle('anti-slop', v, 'anti-slop')} Site : ${site}. Le site sort de sa dernière revue (publiable) : applique ${ROOT}/agents/anti-slop.md (skills dans ${ROOT}/agents/anti-slop/skills/), mesure Impeccable avant et après, rebuild, captures de contrôle, écris ${site}ANTISLOP.md. Ne change ni la palette, ni les polices, ni la mise en page, ni le concept. Ne commite pas : la publication s'en charge.`, { label: `antislop:${v}:${slug}`, phase: 'Anti-slop', schema: SCHEMA_ANTISLOP, effort: 'medium', model: 'sonnet' })
+      : null
+    if (antislop) log(`${v} : anti-slop ${antislop.avant?.total ?? '?'} → ${antislop.apres?.total ?? '?'} signalements Impeccable`)
     log(`${v} : ${revues.length} revue(s), verdict final ${derniere?.verdict} (F0 ${derniere?.f0}, F1 ${derniere?.f1}) → ${publiable ? 'publiable' : 'NON publiable'}`)
-    return { v, build: etat.build, revues, revisions, publiable }
+    return { v, build: etat.build, revues, revisions, publiable, antislop }
   },
 )
 
@@ -112,4 +119,4 @@ const lecons = FIGE
   ? (log(`Mode figé : étape Leçons sautée, ${amendements.length} amendement(s) proposé(s) non appliqué(s)`), { fige: true, amendements_proposes: amendements })
   : await agent(`${entete('gardien-des-lecons')}\nTu travailles dans le dépôt ${ROOT} (cd ${ROOT} avant toute commande), en français, sans poser de question. Lis ${ROOT}/agents/lecons/commun.md et les fichiers de rôle de ${ROOT}/agents/lecons/ concernés, les RAPPORT.md, REVUE-*.md et REVISION-*.md de ${ROOT}/sites/${slug}-*/ (grep ciblé si longs) et ces amendements proposés par les réviseurs : ${JSON.stringify(amendements)}. 1) Ajoute les leçons structurelles nouvelles à la fin de agents/lecons/<rôle>.md (construction, revue, revision, recherche, publication ou commun si elle vaut pour tous ; une ligne datée chacune, sans doublon, sans toucher à lecons-archive.md). 2) Pour chaque amendement pertinent et général, ajoute-le à la fin du prompt visé (agents/<prompt>.md) sous « ## Leçons intégrées », sans supprimer ni réécrire le reste. 3) git add agents && git commit -m "Intègre les leçons du restaurant ${slug}" && git pull --rebase && git push. Au plus 20 réponses. Réponds par la liste des leçons ajoutées et des prompts modifiés.`, { label: `lecons:${slug}`, phase: 'Leçons', model: 'sonnet' })
 
-return { slug, recherche, resultats: resultats.filter(Boolean).map((r) => ({ v: r.v, publiable: r.publiable, verdicts: r.revues.filter(Boolean).map((x) => `${x.verdict} F0=${x.f0} F1=${x.f1}`) })), publication: pub, lecons }
+return { slug, recherche, resultats: resultats.filter(Boolean).map((r) => ({ v: r.v, publiable: r.publiable, verdicts: r.revues.filter(Boolean).map((x) => `${x.verdict} F0=${x.f0} F1=${x.f1}`), antislop: r.antislop ? { avant: r.antislop.avant, apres: r.antislop.apres } : null })), publication: pub, lecons }
