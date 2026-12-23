@@ -98,3 +98,5 @@
 - 2026-12-23 · repasse anti-slop (zorba-jambes) : mentions annexes (service compris, e-mail de réservation, allergies, taille des tables) absentes de donnees.json : les comparer aux images de data/restaurants/<slug>/carte-img.
 - 2026-12-23 · repasse anti-slop (le-mechoui awwwards) : un h1 allongé peut être rogné à 390 px sans débordement de scrollWidth ; mesurer le texte avec un Range.
 - 2026-12-23 · repasse anti-slop (zorba-jambes legacy) : page « index » à la Hallmark, la description imbriquée dans un titre display (.index .d dans .t) hérite de line-height 1 ; fixer son interligne.
+- 2026-12-23 · repasse anti-slop (lunch-garden portfolio) : gabarit Guinguette, Impeccable signale aussi `.section--corail .btn:hover` (lin sur corail 2,7:1) : faux positif, le fond ::before est encre ; vérifier en capture de survol.
+- 2026-12-23 · repasse anti-slop (les-grignoux awwwards) : moteur awwwards, retirer l'interlettrage d'un surtitre placé dans un h1 .display le fait hériter du -0,035em (texte illisible) : poser letter-spacing:0 ; une virgule après un <em> passe à la ligne suivante avec SplitText.
