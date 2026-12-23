@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { cabinet } from '../data/site';
+import { cabinet, matieres } from '../data/site';
 ---
 <Base current="contactez-nous/" title="Contact | Jean BOUDRY Avocats, Bouge (Namur)" description="Téléphone, e-mail, adresse et formulaire du cabinet Jean Boudry.">
   <section class="entete">
@@ -23,26 +23,77 @@ import { cabinet } from '../data/site';
       </div>
       <div>
         <h2>Par écrit</h2>
-        <form class="formulaire" data-endpoint="" method="post">
-          <label>Civilité<select name="civilite" autocomplete="honorific-prefix"><option value="">Choisir</option><option>Madame</option><option>Monsieur</option></select></label>
-          <label>Nom<input name="nom" autocomplete="family-name" required /></label>
-          <label>Prénom<input name="prenom" autocomplete="given-name" required /></label>
-          <label>E-mail<input name="email" type="email" autocomplete="email" required /></label>
-          <label>Téléphone<input name="telephone" type="tel" autocomplete="tel" /></label>
-          <label class="large">Message<textarea name="message" rows="5" required></textarea></label>
-          <p class="large garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+        <form class="formulaire" data-endpoint="" method="dialog" novalidate>
+          <div class="champ">
+            <label for="civilite">Civilité <span class="champ__note">(facultatif)</span></label>
+            <select id="civilite" name="civilite" autocomplete="honorific-prefix"><option value="">Choisir</option><option>Madame</option><option>Monsieur</option></select>
+          </div>
+          <div class="champ">
+            <label for="matiere">Matière <span class="champ__note">(facultatif)</span></label>
+            <select id="matiere" name="matiere"><option value="">Choisir</option>{matieres.map((m) => <option>{m.nom}</option>)}<option>Autre matière</option></select>
+          </div>
+          <div class="champ">
+            <label for="nom">Nom</label>
+            <input id="nom" name="nom" autocomplete="family-name" required aria-describedby="nom-aide" />
+            <p class="champ__aide" id="nom-aide"></p>
+          </div>
+          <div class="champ">
+            <label for="prenom">Prénom</label>
+            <input id="prenom" name="prenom" autocomplete="given-name" required aria-describedby="prenom-aide" />
+            <p class="champ__aide" id="prenom-aide"></p>
+          </div>
+          <div class="champ">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="nom@domaine.be" required aria-describedby="email-aide" />
+            <p class="champ__aide" id="email-aide"></p>
+          </div>
+          <div class="champ">
+            <label for="telephone">Téléphone <span class="champ__note">(facultatif)</span></label>
+            <input id="telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0470 00 00 00" aria-describedby="telephone-aide" />
+            <p class="champ__aide" id="telephone-aide"></p>
+          </div>
+          <div class="champ large">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="5" required aria-describedby="message-aide"></textarea>
+            <p class="champ__aide" id="message-aide"></p>
+          </div>
+          <p class="large garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
           <p class="large"><button class="btn btn--plein" type="submit">Envoyer la demande</button></p>
           <p class="large statut" role="status"></p>
+          <noscript><p class="large statut">Ce formulaire n’est pas encore relié. Appelez le {cabinet.tel.label} ou écrivez à {cabinet.email}.</p></noscript>
         </form>
       </div>
     </div>
   </section>
   <script>
-    const f = document.querySelector('form[data-endpoint=""]');
-    f?.addEventListener('submit', (e) => {
+    const f = document.querySelector('form[data-endpoint]');
+    const champs = [...f.querySelectorAll('input, textarea')];
+    const messages = {
+      nom: 'Indiquez votre nom.',
+      prenom: 'Indiquez votre prénom.',
+      email: 'Écrivez votre adresse sous la forme nom@domaine.be.',
+      message: 'Décrivez en quelques mots l’objet de votre demande.',
+    };
+    const verifier = (c) => {
+      const ok = c.checkValidity() && (!c.required || c.value.trim() !== '');
+      if (ok) c.removeAttribute('aria-invalid'); else c.setAttribute('aria-invalid', 'true');
+      f.querySelector(`#${c.id}-aide`).textContent = ok ? '' : (messages[c.name] ?? 'Vérifiez ce champ.');
+      return ok;
+    };
+    for (const c of champs) {
+      c.addEventListener('blur', () => { if (c.value !== '') verifier(c); });
+      c.addEventListener('input', () => { if (c.hasAttribute('aria-invalid')) verifier(c); });
+    }
+    f.addEventListener('submit', (e) => {
       e.preventDefault();
-      const s = f.querySelector('.statut');
-      if (s) s.textContent = 'Cette maquette n’envoie pas de message. Appelez le 081 46 01 45 ou écrivez à j.boudry@avocat.be.';
+      const faux = champs.filter((c) => !verifier(c));
+      const statut = f.querySelector('.statut');
+      if (faux.length) {
+        statut.textContent = faux.length > 1 ? `${faux.length} champs sont à compléter.` : 'Un champ est à compléter.';
+        faux[0].focus();
+        return;
+      }
+      statut.textContent = 'Rien n’a été envoyé : ce formulaire n’est pas encore relié. Appelez le 081 46 01 45 ou écrivez à j.boudry@avocat.be.';
     });
   </script>
 </Base>

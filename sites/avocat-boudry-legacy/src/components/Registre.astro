@@ -1,16 +1,54 @@
 ---
 import { matieres } from '../data/site';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const Titre = Astro.props.niveau ?? 'h2';
+const { niveau = 'h2', filtre = false } = Astro.props;
+const Titre = niveau;
+const sujets = (m) => m.blocs.flatMap((b) => [b.titre, b.texte, ...(b.liste ?? [])]).filter(Boolean);
 ---
+{filtre && (
+  <div class="filtre" data-filtre>
+    <label for="sujet">Chercher un sujet dans les matières</label>
+    <input id="sujet" type="search" autocomplete="off" enterkeyhint="search" placeholder="bail, divorce, permis" aria-describedby="sujet-etat" />
+    <p id="sujet-etat" class="filtre__etat" role="status"></p>
+  </div>
+)}
 <ul class="registre">
   {matieres.map((m) => (
-    <li>
+    <li data-sujets={filtre ? JSON.stringify([m.nom, m.court, ...sujets(m)]) : undefined}>
       <a href={`${base}domaines-de-predilection/${m.slug}/`}>
         <Titre class="registre__nom">{m.nom}</Titre>
         <span class="registre__texte">{m.court}</span>
+        {filtre && <span class="registre__trouve" hidden></span>}
         {m.slug === 'droit-etranger' && <span class="etiquette">Toute la Belgique</span>}
       </a>
     </li>
   ))}
 </ul>
+{filtre && (
+  <script>
+    const champ = document.querySelector('#sujet');
+    const etat = document.querySelector('#sujet-etat');
+    const lignes = [...document.querySelectorAll('[data-sujets]')];
+    const plat = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, ' ').toLowerCase();
+    const filtrer = () => {
+      const brut = champ.value.trim();
+      const q = plat(brut);
+      let n = 0;
+      for (const li of lignes) {
+        const sujets = JSON.parse(li.dataset.sujets);
+        const trouves = q.length > 1 ? sujets.filter((s) => plat(s).includes(q)) : [];
+        const garde = q.length < 2 || trouves.length > 0;
+        li.hidden = !garde;
+        if (garde) n += 1;
+        const zone = li.querySelector('.registre__trouve');
+        const details = trouves.slice(2).filter((s) => s !== sujets[1]).slice(0, 2);
+        zone.textContent = details.join(' · ');
+        zone.hidden = details.length === 0;
+      }
+      if (q.length < 2) etat.textContent = '';
+      else if (n) etat.textContent = `${n} matière${n > 1 ? 's' : ''} sur ${lignes.length}.`;
+      else etat.textContent = `« ${brut} » ne figure pas dans ces listes. Le cabinet traite la plupart des matières de droit civil et commercial : appelez le 081 46 01 45.`;
+    };
+    champ?.addEventListener('input', filtrer);
+  </script>
+)}

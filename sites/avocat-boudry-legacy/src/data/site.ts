@@ -113,3 +113,11 @@ export const frais = [
   ['Hôtel, train, avion, communications internationales', 'Sur factures'],
   ['Archivage', 'Non facturé'],
 ];
+
+// Barème de l’article 2 des conditions générales (taux par tranche ; les cumuls publiés ne sont pas repris).
+export const bareme = [
+  ['Jusqu’à 3.000,00\u00a0€', '300,00\u00a0€', '20\u00a0%'],
+  ['De 3.000,00 à 30.000,00\u00a0€', '5\u00a0%', '15\u00a0%'],
+  ['De 30.000 à 300.000,00\u00a0€', '3,75\u00a0%', '12\u00a0%'],
+  ['Au-delà de 300.000,00\u00a0€', '1,5\u00a0%', '3\u00a0%'],
+];
