@@ -49,6 +49,7 @@ Figtree s'ajoute à Lato : formes rondes proches des lettres du logo, deux famil
 
 ## Interactions (phase 2)
 - Signature : le trait se trace au chargement. Barre collante avec le numéro ; sous 60rem, menu Popover (Échap, clic dehors, fermeture au choix d'une ancre).
+- Révision 1 : logo à 110 px (96 sous 60rem, 80 sous 22.5rem) ; sous 60rem le trait passe après l’adresse et fait 40 px de haut ; au bureau il occupe 55 % de la colonne.
 - Matières : le nom de l'avocat mène à sa fiche, mise en évidence par `:target`.
 - Hero review : auto-notation (`self`, pas d'outil sous-agent).
 
