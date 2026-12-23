@@ -194,7 +194,7 @@ export const cahier = {
     titre: 'Un mot du fournil',
     signataire: 'Monepi, Loyers',
     lignes: [
-      'Ici, on prend le temps : un levain bio, des farines moulues sur place, un four à bois que l’on chauffe pendant des heures.',
+      'Le levain est bio et les farines sont moulues sur place. Le four à bois chauffe pendant trois à quatre heures avant la cuisson.',
       'Dirk Longin est à la boulangerie depuis 1990 et en a repris l’atelier en 1992. À côté du pain, il y a des viennoiseries à l’épeautre, des gaufres et, selon les saisons et les évènements, des douceurs.',
     ],
     placeholder: false,
