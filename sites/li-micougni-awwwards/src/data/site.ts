@@ -53,8 +53,8 @@ export const menus = [
 ];
 
 export const histoire = [
-  'Li Micougni est né de l’amitié de deux passionnés de l’horeca. Ils ont ouvert en 2026, au centre de Namur, une maison où l’on vient pour se retrouver.',
-  'Le nom est wallon : les demi-fous y sont les bienvenus, comme tout le monde. La cuisine suit les saisons et des produits locaux, les sauces sont faites maison, les grillades passent par le charbon de bois.',
+  'Deux amis de l’horeca sont à l’origine de Li Micougni. Ils ont ouvert en 2026, au centre de Namur, une maison où l’on vient pour se retrouver.',
+  'Le nom est wallon, et les demi-fous sont les bienvenus comme tout le monde. En cuisine, les produits sont locaux et de saison. Les sauces sont faites maison et les grillades cuisent au charbon de bois.',
   'La carte change au fil des mois. Les boulettes de Mamy Max, servies avec des frites, sont l’un des plats de la maison.',
 ];
 

@@ -2,7 +2,7 @@ import photos from './photos.json';
 const N = ' ';
 export const resto = {
   nom: 'Li Micougni',
-  description: 'Restaurant au cœur de Namur : ardoises à partager, grillades au charbon de bois, produits locaux de saison et terrasse dans une cour privée.',
+  description: 'Restaurant au centre de Namur : ardoises à partager, grillades au charbon de bois, produits locaux de saison et terrasse dans une cour privée.',
   adresse: { rue: 'Rue des Brasseurs 110', ville: `5000${N}Namur` },
   itineraire: 'https://maps.google.com/maps?q=Rue%20des%20Brasseurs%20110%2C%205000%20Namur%2C%20Belgique',
   tel: { href: 'tel:+32470597596', affiche: `+32${N}470${N}59${N}75${N}96` },
@@ -24,7 +24,7 @@ export const nav = [
 export const jours = [
   { jour: 'Lundi', days: '1', val: 'Fermé', ferme: true },
   { jour: 'Mardi', days: '2', val: `À partir de 17${N}h${N}00` },
-  { jour: 'Du mercredi au vendredi', days: '3,4,5', val: 'Midi et soir' },
+  { jour: 'Du mercredi au vendredi', days: '3,4,5', val: 'Midi et soir (à confirmer)' },
   { jour: 'Samedi', days: '6', val: 'Nous contacter' },
   { jour: 'Dimanche', days: '0', val: `Jusqu’à 17${N}h${N}00` },
 ];
