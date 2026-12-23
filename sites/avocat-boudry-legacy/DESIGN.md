@@ -7,7 +7,7 @@
   - Écarté Grid : aplats bleu et rouge d'affiche, trop démonstratifs pour un cabinet.
   - Écarté Almanac : magenta de graphique et chiffres en mono, sans donnée à montrer.
 - Chrome : bandeau sombre (logo, téléphone) et barre de liens ; pied « mast ». Hero : Counter (titre, rendez-vous, registre). Signature : registre des matières sous filet d'encre.
-- Sections : hero, manière de travailler, première consultation, tribunaux, rendez-vous, pied. Material : typographie et filets. Comp : 2, c1 (`comp.md`). Sweep : phase 3.
+- Sections : hero, manière de travailler, première consultation, tribunaux, rendez-vous, pied. Material : typographie et filets. Comp : 2, c1 (`comp.md`). Sweep : fait (voir fin).
 
 ## Approche
 Macrostructure Index-First (registre) sur site multipage. Empreinte : Heading Epilogue 700 | Body Epilogue 400 | Divider filet | Button encre 10 px | Image aucune | Reveal aucun (phase 2 : un au plus).
@@ -75,3 +75,61 @@ Test miroir : un voisin aurait la même grille ; la différence tient au registr
 - Entrée : aucune animation, comme la comp.
 - Plus grand écart : titre sur trois lignes au lieu de quatre. Gardé (colonnes à 1:1, voulu en phase 1).
 - Hero review : auto-notation `self` (pas d'outil de sous-agent) : ship, 0 finding.
+
+## Checklist phase 3
+- [x] 1. Couleurs et polices via tokens (48) · preuve : grep hex/rgb dans page.css = 0
+- [x] 3. Pas d'italique dans un titre (38i) · preuve : sweep phase 3 : sloplint --render, 9 routes, 0 FAIL, 0 REFLEX
+- [x] 4. overflow-x: clip (34) · preuve : base.css, sweep phase 3 : sloplint --render, 9 routes, 0 FAIL, 0 REFLEX
+- [x] 5. minmax(0, 1fr) et overflow-wrap (50) · preuve : page.css, base.css
+- [x] 8. Rien d'inventé (46a) · preuve : grep déontologie, RAPPORT.md § 5
+- [x] 9. Ni eyebrow ni capitales trackées (54, 67) · preuve : sweep phase 3 : sloplint --render, 9 routes, 0 FAIL, 0 REFLEX
+- [x] 10. Ni points médians ni flèches collées (63) · preuve : planches .hallmark/shots
+- [x] 11. Aucun tell IA (2a, 4, 30a, 47a) · preuve : sweep phase 3 : sloplint --render, 9 routes, 0 FAIL, 0 REFLEX
+- [x] 12. Titre, phrase, action à 1280x800 (44b) · preuve : shots 1280x800
+- [x] 13. Hero = titre, phrase, actions (58) · preuve : NOTE 58 seules (adresse sous les actions, paragraphes de 13 à 17 mots), Floor non levé
+- [x] 14. Conteneur 1440 / gouttière 64 (44d) · preuve : tokens.css
+- [x] 15. Stamp, critique, waivers en tête (20) · preuve : page.css:1
+- [x] 16. 0 FAIL, 0 REFLEX, render tourné · preuve : sweep phase 3 : sloplint --render, 9 routes, 0 FAIL, 0 REFLEX
+- [x] 18. Pas de noir ni blanc purs hors tokens (7a, 22) · preuve : waive 22 (Ink)
+- [x] 25. Contraste AA (40, 41) · preuve : sweep phase 3 : sloplint --render, 9 routes, 0 FAIL, 0 REFLEX ; axe 0 violation sur accueil et fiche (QA-build.md)
+- [x] 26. Aucune image cassée (73, 76) · preuve : logo seul, QA-build.md : 0 requête en échec
+- [x] 27. Aucun bouton replié (49a) · preuve : sweep phase 3 : sloplint --render, 9 routes, 0 FAIL, 0 REFLEX
+- [x] 28. Ni tells français ni tiret cadratin (19) · preuve : contrôle Python sur dist = 0
+- [x] 31. Display du thème, Epilogue auto-hébergée (1) · preuve : public/fonts/
+- [x] 32. Mesure, familles, graisses (25, 37) · preuve : sweep phase 3 : sloplint --render, 9 routes, 0 FAIL, 0 REFLEX
+- [x] 33. Pas de carte-tell (3) · preuve : planches
+- [x] 34. Hero à deux colonnes, posture stampée (6b, 44a) · preuve : page.css:1
+- [x] 35. Forme gardée, pas de gabarit IA (8, 32) · preuve : redesign : macrostructure conservée
+- [x] 36. Coutures variées (9, 59) · preuve : planches ; waive 59 (pied KYW)
+- [x] 37. Échelle --space-* (24a) · preuve : tokens.css
+- [x] 38. Accent rare (23) · preuve : planches
+- [x] 39. Ni glow ni crème-serif (29, 65) · preuve : planches
+- [x] 40. Aucun mot accentué en titre (38iii) · preuve : planches
+- [x] 41. Pas de mono costume (64, 75) · preuve : sweep phase 3 : sloplint --render, 9 routes, 0 FAIL, 0 REFLEX
+- [x] 42. Titres de section à --text-section (78) · preuve : page.css ; waives 44c, 78, 79
+- [x] 43. Têtes et boîtes aérées (71, 72) · preuve : planches
+- [x] 44. Ni illustration ni compteur (80-83) · preuve : src/
+- [x] 45. Aucun faux produit (84) · preuve : src/
+- [x] 46. Clôture coordonnées et rendez-vous (85) · preuve : RendezVous.astro, Footer.astro
+- [x] 47. Chrome nommé (42) · preuve : DESIGN.md Picks
+- [x] 50. Aucune icône (30b) · preuve : src/
+- [x] 51. Aucun texte de décoration (66) · preuve : planches
+- [x] 52. Aucun slot vide (68, 69) · preuve : src/
+- [x] 53. Aucun cadre d'appareil (47b, 47c) · preuve : src/
+- [x] 54. Ni gradient text ni swatch (2b, 74) · preuve : tokens.css
+- [x] 55. Guillemets, balance (F1-F3) · preuve : base.css, dist
+- [x] 57. Montants tabulaires (F6) · preuve : colonnes alignées à droite, shot tarifs
+- [x] 59. Ni avatar ni Lottie (F9, F10) · preuve : src/
+- [x] 60. Soulignement fin (F11, F12) · preuve : base.css
+- [x] 61. Outlier non utilisé (F13) · preuve : tokens.css
+- [x] 62. Invariants de page (F15) · preuve : Base.astro
+- [x] 64. Ni sliver ni slot (F17, F18) · preuve : planches 375
+- [x] 65. Titres sans saut ni orphelin (F20-F22) · preuve : sweep phase 3 : sloplint --render, 9 routes, 0 FAIL, 0 REFLEX
+- [x] 66. lang, title, description (F23) · preuve : Base.astro
+- [x] 67. Rien de caché à 375 (F25) · preuve : planche 375
+- [x] 68. Type : une famille, swap, interligne · preuve : base.css
+- [x] 69. OKLCH quatre couches · preuve : tokens.css
+- [x] 70. Un axe, une ombre, huit niveaux z · preuve : tokens.css
+- [x] 71. Imagery : logo client seul, aucune photo · preuve : public/photos/
+
+Sweep : sloplint avant 421 FAIL, 231 REFLEX ; après 0 FAIL, 0 REFLEX, 6 WARN écartés, waivers 22, 44c, 59, 78, 79.
