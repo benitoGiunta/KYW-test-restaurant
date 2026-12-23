@@ -48,7 +48,7 @@ export const matieres: Matiere[] = [
   { id: 'travail', nom: 'Droit du travail', court: 'Travail', avocat: 'versailles',
     info: 'Les relations entre un travailleur et un employeur : le contrat de travail, son exécution et sa rupture. Les litiges relèvent en principe du tribunal du travail.' },
   { id: 'securite-sociale', nom: 'Droit de la sécurité sociale', court: 'Sécurité sociale', avocat: 'versailles',
-    info: 'Les cotisations et les prestations sociales, par exemple le chômage, l’assurance maladie et invalidité ou les pensions. Les litiges relèvent en principe du tribunal du travail.' },
+    info: 'Les cotisations et les prestations sociales, par exemple le chômage, l’assurance maladie et invalidité ou les pensions. Ici aussi, le juge compétent est en principe le tribunal du travail.' },
   { id: 'jeunesse', nom: 'Droit de la jeunesse', court: 'Jeunesse', avocat: 'versailles',
     info: 'Les règles propres aux mineurs, notamment l’aide et la protection de la jeunesse. Le tribunal de la famille et de la jeunesse en connaît.' },
   { id: 'urbanisme', nom: 'Droit de l’urbanisme et de l’environnement', court: 'Urbanisme et environnement', avocat: 'versailles',

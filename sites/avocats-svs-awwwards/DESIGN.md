@@ -97,3 +97,11 @@ Rendez-vous [ H1 ] / [ téléphone ] [ liste ][ aide ] / honoraires / formulaire
 46. [x] Texte réel partout, aucun canvas.
 47. [x] Cibles : liens et boutons d'en-tête 44 px (`.appel` 44 px de haut à 390, mesure), boutons d'action 52 px, lignes du menu 72 px.
 Points 35, 36, 41, 45 : à prouver par `report.json` en phase 3 (35 : `hover.noHoverChange` ; 36 : `desktop.idleMotion` attendu true, reflet du trait ; 41 : sans objet ; 45 : contraste par état).
+
+## QA phase 3 (preuves)
+
+- 42, 43, 56, 58, 59, 60 : script de contrôle sur les 6 pages à 1440, 390 et 320 px (un h1, 0 erreur ou requête échouée, 0 débordement, 0 violation axe après correction) ; grep déontologie sur le dist (RAPPORT.md).
+- 49, 50, 52 : `.shots/cabinet/report.json` et `.shots/rendez-vous/report.json` (LCP mobile 872 et 892 ms sur `p.lead`, CLS 0, 60 images/s).
+- 51, 54 : audit.mjs (116 Ko au plus, JS 61 Ko gz, 0 FAIL).
+- Immobilité au repos : le reflet du grand trait et le pouls du fil actif restent sous le seuil `idleMotion` de shoot.mjs ; choix assumé, aucune amplitude ajoutée.
+- 61 à 63 : non faits (pas d'outil Agent, pas de critique indépendant).
