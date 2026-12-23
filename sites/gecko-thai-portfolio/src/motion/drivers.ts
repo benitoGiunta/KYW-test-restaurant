@@ -23,6 +23,18 @@ export function registerDrivers() {
   onPage(disque);
 }
 
+/* Jours fériés légaux belges (fixes et liés à Pâques). */
+function estFerie(d: Date) {
+  const y = d.getFullYear(), a = y % 19, b = Math.floor(y / 100), c = y % 100;
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+  const n = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114;
+  const paques = new Date(y, Math.floor(n / 31) - 1, (n % 31) + 1);
+  const cle = (x: Date) => `${x.getMonth() + 1}-${x.getDate()}`;
+  const mobiles = [1, 39, 50].map((j) => cle(new Date(y, paques.getMonth(), paques.getDate() + j)));
+  return ['1-1', '5-1', '7-21', '8-15', '11-1', '11-11', '12-25', ...mobiles].includes(cle(d));
+}
+
 /* Pastille « ouvert jusqu'à » : calculée à l'heure du visiteur à partir des horaires (data-horaires). */
 function ouvert() {
   const pastilles = q('[data-ouvert]');
@@ -34,7 +46,9 @@ function ouvert() {
   const noms = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
   pastilles.forEach((p) => {
     const horaires: { ouverture: string; fermeture: string }[][] = JSON.parse(p.dataset.horaires || '[]');
-    const auj = horaires[jour] || [];
+    // Namur ferme les jours fériés (data-feries), Grez-Doiceau reste ouvert (dossier.md).
+    const ferie = (d: number) => p.dataset.feries === 'ferme' && estFerie(new Date(now.getFullYear(), now.getMonth(), now.getDate() + d));
+    const auj = ferie(0) ? [] : horaires[jour] || [];
     const enCours = auj.find((c) => minutes >= toMin(c.ouverture) && minutes < toMin(c.fermeture));
     const prochain = auj.find((c) => minutes < toMin(c.ouverture));
     let texte = '';
@@ -42,9 +56,9 @@ function ouvert() {
     if (enCours) { texte = `Ouvert jusqu'à ${enCours.fermeture.replace(':', 'h')}`; etat = 'ouvert'; }
     else if (prochain) { texte = `Ouvre à ${prochain.ouverture.replace(':', 'h')}`; etat = 'bientot'; }
     else {
-      for (let d = 1; d <= 7; d++) {
+      for (let d = 1; d <= 9; d++) {
         const j = (jour + d) % 7;
-        if (horaires[j]?.length) { texte = `Fermé · ouvre ${noms[j]} ${horaires[j][0].ouverture.replace(':', 'h')}`; break; }
+        if (horaires[j]?.length && !ferie(d)) { texte = `Fermé · ouvre ${d > 7 ? noms[j] + ' en huit' : noms[j]} ${horaires[j][0].ouverture.replace(':', 'h')}`; break; }
       }
     }
     if (texte) { p.textContent = (p.dataset.lieu ? `${p.dataset.lieu} · ` : '') + texte; p.dataset.etat = etat; }
@@ -174,7 +188,7 @@ function galerie() {
   return () => section.removeEventListener('focusin', onFocus);
 }
 
-/* Marquee de la carte : un ticker, vitesse liée à la vélocité de scroll. Reduced : fixe. */
+/* Marquee : avance avec le défilement seulement (aucune boucle au repos). Reduced : fixe. */
 function marquee() {
   const piste = document.querySelector<HTMLElement>('[data-marquee]');
   if (!piste || prefersReducedMotion()) return;
@@ -186,7 +200,7 @@ function marquee() {
   let v = 0;
   const off = onScroll((s) => { v = s.velocity; });
   const tick = (_t: number, dt: number) => {
-    x -= (0.06 + Math.min(Math.abs(v), 40) * 0.01) * dt;
+    x -= Math.min(Math.abs(v), 40) * 0.01 * dt;
     if (x <= -moitie) x += moitie;
     piste.style.transform = `translate3d(${x}px,0,0)`;
   };
@@ -198,11 +212,11 @@ function marquee() {
 function idle() {
   const plat = document.querySelector<HTMLElement>('[data-levite]');
   if (!plat || prefersReducedMotion()) return;
-  const t = gsap.to(plat, { y: -6, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  const t = gsap.to(plat, { y: -6, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: 1 }); // 3,6 s puis repos
   ScrollTrigger.create({ trigger: plat, start: 'top bottom', end: 'bottom top', onToggle: (st) => (st.isActive ? t.play() : t.pause()) });
 }
 
-/* Disque CTA : rotation continue sur le ticker, ×3 au survol, immobile en reduced. */
+/* Disque CTA : tourne au survol ou au focus seulement, immobile au repos et en reduced. */
 function disque() {
   const disques = q('[data-disque]');
   if (!disques.length || prefersReducedMotion()) return;
@@ -211,14 +225,16 @@ function disque() {
     const svg = d.querySelector<SVGElement>('[data-disque-texte]');
     if (!svg) return;
     let a = 0;
-    let vitesse = 1;
+    let vitesse = 0;
     const tick = (_t: number, dt: number) => { a = (a + 0.018 * vitesse * dt) % 360; svg.style.transform = `rotate(${a}deg)`; };
-    const on = () => { vitesse = 3; };
-    const offh = () => { vitesse = 1; };
+    const on = () => { vitesse = 2; };
+    const offh = () => { vitesse = 0; };
     gsap.ticker.add(tick);
     d.addEventListener('pointerenter', on);
     d.addEventListener('pointerleave', offh);
-    offs.push(() => { gsap.ticker.remove(tick); d.removeEventListener('pointerenter', on); d.removeEventListener('pointerleave', offh); });
+    d.addEventListener('focus', on);
+    d.addEventListener('blur', offh);
+    offs.push(() => { gsap.ticker.remove(tick); d.removeEventListener('pointerenter', on); d.removeEventListener('pointerleave', offh); d.removeEventListener('focus', on); d.removeEventListener('blur', offh); });
   });
   return () => offs.forEach((f) => f());
 }

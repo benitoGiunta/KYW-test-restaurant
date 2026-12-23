@@ -10,7 +10,7 @@ export const site = {
   name: 'Gecko Thai Kitchen',
   baseline: 'Thai Kitchen & Take Away',
   url: 'https://kyw-test-restaurant.vercel.app/gecko-thai/awwwards/',
-  description: 'Cuisine thaïlandaise à emporter à Namur et à Grez-Doiceau : pas de précuit, pas de réchauffé, commande prête en une demi-heure.',
+  description: 'Cuisine thaïlandaise à emporter à Namur et à Grez-Doiceau : cuisinée sans précuit ni réchauffé, commande prête en une demi-heure environ.',
   email: 'info@geckothai.be',
   siteOfficiel: 'http://www.geckothai.be',
 };
@@ -36,7 +36,7 @@ export const adresses: Adresse[] = [
       ...['Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'].map((jour) => ({ jour, creneaux: ['11 h 30 à 14 h 30', '17 h 30 à 21 h 30'] })),
       { jour: 'Dimanche', creneaux: [] },
     ],
-    mode: ['Par téléphone ou sur place', 'Quelques tables, et la terrasse en été', 'Dans la vieille ville, rue piétonne'],
+    mode: ['Par téléphone ou sur place', 'Quelques tables, et la terrasse en été', 'Dans la vieille ville, rue piétonne', 'Fermé les jours fériés'],
     plan: 'https://www.google.com/maps/search/?api=1&query=Rue+de+la+Halle+1+5000+Namur',
     geo: null,
   },
@@ -70,14 +70,14 @@ export const valeurs = [
 ];
 
 export const equipe = [
-  { nom: 'Noï, Sirikate, Yunaing', role: 'Équipe de Gecko Namur', photo: 'equipeNamur' },
-  { nom: 'Hall, Nadee', role: 'Équipe de Gecko Grez-Doiceau', photo: 'equipeGrez' },
+  { nom: 'Noï, Sirikate, Yunaing', role: 'Accueil de Gecko Namur', photo: 'equipeNamur' },
+  { nom: 'Hall, Nadee', role: 'Accueil de Gecko Grez-Doiceau', photo: 'equipeGrez' },
 ];
 
 export const histoire = [
-  'Gecko Namur existe depuis 2013, au cœur de la vieille ville, dans une rue piétonne. Grez-Doiceau en est le frère cadet, le long de la chaussée de Wavre.',
-  'La maison signe : « Home made by Geckos ». Soupes, salades, entrées, plats sautés et currys sont cuisinés avec des ingrédients frais, sans précuit ni réchauffé.',
-  'On commande, on passe, on repart avec son repas dans la demi-heure. À Namur, on peut aussi s\'asseoir à quelques tables, et dehors en été.',
+  'Gecko Namur existe depuis 2013, dans la vieille ville, rue piétonne. Grez-Doiceau en est le frère cadet, le long de la chaussée de Wavre.',
+  '« Home made by Geckos », dit la maison. Soupes, salades, entrées, plats sautés et currys sont cuisinés avec des ingrédients frais, sans précuit ni réchauffé.',
+  'Le repas commandé est normalement prêt à emporter dans la demi-heure. À Namur, on peut aussi s\'asseoir à quelques tables, et dehors en été.',
 ];
 
 export const traiteur = {
