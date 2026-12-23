@@ -41,7 +41,7 @@ export const services = [
   'Ponton privé : on peut venir par voie navigable',
   'Parking public',
   'Accès de plain-pied, toilettes PMR',
-  'WIFI',
+  'Wifi',
   'Plats végétariens et menu enfants',
   'Visa, MasterCard, Maestro, Bancontact',
 ];
@@ -50,7 +50,7 @@ export const photos: Record<string, { n: string; w: number; h: number; alt: stri
   facade: { n: '01', w: 2400, h: 1350, alt: 'Façade vitrée et terrasse de la brasserie, côté quai', cap: 'La façade vitrée, côté quai.' },
   terrasse: { n: '02', w: 1125, h: 693, alt: 'Terrasse couverte au bord de la Meuse, tables dressées et parasol', cap: 'La terrasse couverte, au bord de la Meuse.' },
   vueMeuse: { n: '03', w: 1179, h: 2058, alt: 'Terrasse vitrée, tables et chaises, vue sur la Meuse et les berges boisées' },
-  vueChateau: { n: '04', w: 1179, h: 2009, alt: 'Terrasse vue sur la Meuse et une bâtisse au loin', cap: 'Sur la terrasse, la Meuse et, au loin, le château de Dave (selon le site).' },
+  vueChateau: { n: '04', w: 1179, h: 2009, alt: 'Terrasse vue sur la Meuse et une bâtisse au loin', cap: 'Sur la terrasse, la Meuse et, au loin, le château de Dave.' },
   salleOlivier: { n: '05', w: 1536, h: 2304, alt: 'Salle intérieure lumineuse, grand arbre en pot, tables rondes', cap: 'La salle, sous l’arbre en pot.' },
   salleBanquettes: { n: '07', w: 1179, h: 2044, alt: 'Salle intérieure, banquettes et tables dressées, éclairage tamisé' },
   tableSoir: { n: '09', w: 1365, h: 2048, alt: 'Table dressée en lumière chaude, verres à pied', cap: 'Une table dressée pour le soir.' },
@@ -63,8 +63,8 @@ export const photos: Record<string, { n: string; w: number; h: number; alt: stri
 
 // Plats mis en avant (specialites de donnees.json), prix et descriptions lus dans la carte (donnees.json).
 export const signatures = [
-  { cat: "Pour l'apéro", cle: 'Tartare Signature', nom: 'Tartare signature', suffixe: 'la pièce' },
-  { cat: "Pour l'apéro", cle: 'Os à moelle', nom: 'Os à moelle aux pleurotes' },
+  { cat: "Pour l’apéro", cle: 'Tartare Signature', nom: 'Tartare signature', suffixe: 'la pièce' },
+  { cat: "Pour l’apéro", cle: 'Os à moelle', nom: 'Os à moelle aux pleurotes' },
   { cat: 'Terre', cle: 'Ris de Veau', nom: 'Ris de veau' },
   { cat: 'Terre', cle: 'Côte à l’Os', nom: 'Côte à l’os limousine', suffixe: 'pour deux' },
   { cat: 'Terre', cle: 'Pithiviers', nom: 'Pithiviers', suffixe: 'pour deux' },

@@ -128,7 +128,7 @@ export const plats: Plat[] = [
  },
  {
   "nom": "Vongole",
-  "desc": "Vongoles, Vin blanc, huile d’olive, ail, persil",
+  "desc": "Vongoles, vin blanc, huile d’olive, ail, persil",
   "prix": 24,
   "cat": "Pâtes fraîches"
  },
@@ -153,7 +153,7 @@ export const plats: Plat[] = [
  },
  {
   "nom": "Tartare Préparé",
-  "desc": "Tartare de bœuf haché, cornichons, échalottes, câpres.",
+  "desc": "Tartare de bœuf haché, cornichons, échalotes, câpres.",
   "prix": 20,
   "cat": "Terre"
  },
