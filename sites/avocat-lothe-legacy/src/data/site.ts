@@ -4,6 +4,8 @@ export const cabinet = {
   nom: 'Pierre Lothe, avocat',
   societe: 'SRL « LOTHE Pierre, avocat »',
   bce: '0770.266.706',
+  tva: 'BE 0770.266.706',
+  geo: { lat: 50.47205, lon: 4.85264 },
   rue: 'Rue Fernand Danhaive 6',
   ville: '5002 Saint-Servais (Namur)',
   email: 'p.lothe@avocat.be',

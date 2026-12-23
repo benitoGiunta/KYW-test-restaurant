@@ -5,6 +5,22 @@ import '../styles/page.css';
 interface Props { title: string; description: string; current?: string }
 const { title, description, current = '-' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const url = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site).href;
+const accueil = new URL(base, Astro.site).href;
+const image = new URL(`${base}photos/namur-1600.webp`, Astro.site).href;
+// Uniquement des données prouvées (data/site.ts) : pas de téléphone (numéros en conflit).
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  name: cabinet.nom,
+  url: accueil,
+  image,
+  email: cabinet.email,
+  vatID: cabinet.tva.replace(/[ .]/g, ''),
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: '5002', addressLocality: 'Saint-Servais (Namur)', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: cabinet.geo.lat, longitude: cabinet.geo.lon },
+  openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
+};
 ---
 <!doctype html>
 <html lang="fr">
@@ -15,9 +31,20 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   <title>{title}</title>
   <link rel="icon" type="image/png" href={`${base}photos/logo.png`} />
   <meta name="description" content={description} />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" />
+  <link rel="preload" href={`${base}fonts/bricolage-800-latin.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="canonical" href={url} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={cabinet.nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={url} />
+  <meta property="og:image" content={image} />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="507" />
+  <meta property="og:image:alt" content="Vue aérienne de Namur" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
   <script is:inline>document.documentElement.classList.add('js')</script>
 </head>
 <body>

@@ -21,7 +21,7 @@
 Multi-pages conservé, site calme, aucune animation de scroll. Dérogations : carrousel de tuiles remplacé par des lignes (18, 8), tuiles photo clichées et icônes retirées (3, 83), matières en liste. Test miroir : l'index éditorial en héros distingue d'un gabarit héros-image.
 
 ## Tokens (src/styles/tokens.css)
-Papier oklch(97% .007 86), encre oklch(16% .012 280), accent oklch(34% .08 253), filets 1px et 4px, rayon 0, Bricolage Grotesque 800 et Source Serif 4, corps 17px.
+Papier oklch(97% .007 86), encre oklch(16% .012 280), accent oklch(34% .08 253), filets 1px et 4px, rayon 0, Bricolage Grotesque 800 et Source Serif 4 auto-hébergées (public/fonts, sous-ensemble latin, aucune requête tierce), corps 17px. Héros (révision 1) : adresse, e-mail et horaires suivent le bouton ; la colonne gauche est alignée en haut, l'index porte la hauteur.
 
 ## Composants
 Matières : lignes (components/Index.astro). Parcours et mentions : dl à filets. Menu : Popover sous 68rem (marche sans script, Échap). Bouton : une recette pleine, variante discrète sur la page contact (pied). Formulaire : data-endpoint vide, validation au blur puis à la saisie, mailto composé côté navigateur, « Rien n’a été envoyé », mise en garde avant le bouton, select de matière (patterns.md § A form that posts nowhere yet). Aucun switcher (le cabinet ne sépare pas particuliers et entreprises), aucune boucle, aucun tooltip. Portrait à taille native (255px).

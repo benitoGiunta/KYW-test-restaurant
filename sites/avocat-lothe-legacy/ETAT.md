@@ -10,7 +10,7 @@
 - Sweep, auto-revue, correction des `\u00a0` visibles et du titre coupé, journal, DESIGN.md, RAPPORT.md, build final.
 
 ## Reste
-- Confirmer le téléphone ; portrait et logo en haute définition ; héberger les polices localement (RGPD).
+- Confirmer le téléphone ; portrait et logo en haute définition .
 - pnpm-lock.yaml non commité par cette variante.
 
 ## Décisions et hypothèses
@@ -22,3 +22,6 @@
 - « expertises » (liste des prestations, page Honoraires) est le mot du cabinet, pas un titre.
 - Portrait et logo en basse définition : demander des originaux.
 - Placeholders de format non posés dans le formulaire (aucun faux numéro ou faux e-mail affiché) ; le formulaire ouvre la messagerie (mailto), comme décidé en phase 1.
+
+## Révision 1 (avocat-v1)
+- F1-1 et F2-1 à F2-6 corrigés, voir REVISION-1.md. F3 non traités (hors périmètre).
