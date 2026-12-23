@@ -434,9 +434,9 @@ export const site: Restaurant = {
     { nom: 'Menu Enfants', prix: '25 €', description: 'Trois services : potage maison du jour, pâtes au choix à la carte, glace du moment au choix.', placeholder: false },
   ],
   histoire: [
-    "Giuseppe Santamaria a grandi dans les Pouilles, là où l'olivier fait partie du paysage autant que de la table. Il en a gardé une idée simple : l'huile d'olive n'est pas la touche finale d'un plat, elle en est le point de départ.",
-    "La maison ouvre rue de Marchovelette, à deux pas du centre de Namur. Chaque assiette y reçoit l'huile choisie pour elle : truffe blanche, piment, mandarine, menthe, ail ou persil.",
-    "Les huiles viennent d'Oliviers & Co et se retrouvent sur les étagères de la boutique, dans le même lieu : on goûte à table, on repart avec le flacon.",
+    "Giuseppe Santamaria a grandi dans les Pouilles, là où l'olivier fait partie du paysage autant que de la table. Pour lui, un plat commence par le choix de son huile d'olive.",
+    "La maison ouvre rue de Marchovelette, près du centre de Namur. Chaque assiette y reçoit l'huile choisie pour elle : truffe blanche, piment, mandarine, menthe, ail ou persil.",
+    "Les huiles viennent d'Oliviers & Co et se retrouvent sur les étagères de la boutique, dans le même lieu : après le repas, on peut repartir avec le flacon de l'huile goûtée à table.",
     "Les pâtes sont fraîches et faites maison : demi-lunes, lasagne, ravioles, orecchiette. La cuisine est ouverte sur la salle.",
   ],
   equipe: [{ nom: 'Giuseppe Santamaria', role: 'Fondateur', placeholder: false }],
@@ -492,9 +492,9 @@ export interface Huile { huile: string; libelle: string; plat: string | null; so
 
 /** Trois univers sous le nom (tous prouvés par le site du client). */
 export const univers = [
-  { mot: 'pâtes fraîches', placeholder: false },
-  { mot: "huiles d'olive", placeholder: false },
-  { mot: 'boutique', placeholder: false },
+  { mot: 'Pâtes fraîches', placeholder: false },
+  { mot: "Huiles d'olive", placeholder: false },
+  { mot: 'Boutique', placeholder: false },
 ];
 
 /** Huiles : plat associé quand le menu Gourmet le prouve, sinon null (jamais d'association inventée). */

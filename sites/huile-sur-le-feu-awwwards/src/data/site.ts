@@ -10,7 +10,7 @@ export const site = {
   nom: 'L’Huile sur le Feu',
   nomCourt: 'L’Huile sur le Feu',
   baseline: 'La Méditerranée dans votre assiette',
-  description: 'Cuisine méditerranéenne et pâtes fraîches à Namur : chaque plat reçoit l’huile d’olive choisie pour lui. Rue de Marchovelette 19, du mardi au samedi.',
+  description: 'Cuisine méditerranéenne et pâtes fraîches à Namur. Chaque plat reçoit l’huile d’olive choisie pour lui. Rue de Marchovelette 19, du mardi au samedi.',
   typeCuisine: 'Méditerranéenne, pâtes fraîches',
   adresse: { rue: 'Rue de Marchovelette', numero: '19', cp: '5000', commune: 'Namur', pays: 'BE' },
   geo: { lat: 50.4625484, lon: 4.8669053 },
@@ -60,10 +60,10 @@ export const menus = [
 ] as const;
 
 export const histoire = [
-  'Giuseppe Santamaria a grandi dans les Pouilles, là où l’olivier fait partie du paysage autant que de la table.',
-  'Il ouvre L’Huile sur le Feu rue de Marchovelette, à deux pas du centre de Namur (en 2005, selon le site de la maison).',
-  'Ici, l’huile d’olive n’est pas la touche finale : c’est le point de départ d’un plat.',
-  'Les huiles viennent d’Oliviers & Co et se retrouvent sur les étagères de la boutique, dans la même maison.',
+  'Giuseppe Santamaria a grandi dans les Pouilles, une région d’oliviers.',
+  'Il ouvre L’Huile sur le Feu rue de Marchovelette, à Namur (en 2005, selon le site de la maison).',
+  'Ici, un plat commence par le choix de son huile d’olive.',
+  'Les huiles viennent d’Oliviers & Co et sont en vente à la boutique, dans la même maison.',
 ] as const;
 
 export const equipe = [{ nom: 'Giuseppe Santamaria', role: 'Fondateur', note: 'Son rôle exact en cuisine n’est pas précisé par la maison.' }] as const;
