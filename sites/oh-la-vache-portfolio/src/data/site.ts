@@ -1642,9 +1642,9 @@ export const site: Restaurant = {
     }
   ],
   "histoire": [
-    "Oh la Vache ! est un restaurant grill de la Chaussée de Marche, à Erpent, aux portes de Namur. On y vient pour les viandes grillées, les burgers au bœuf Angus et les plats à partager.",
+    "Oh la Vache ! est un restaurant grill de la Chaussée de Marche, à Erpent, aux portes de Namur. La maison sert des viandes grillées, des burgers au bœuf Angus et des plats à partager.",
     "La cuisine est française et italienne : fondues, pierrades et raclettes dès deux couverts, escalopes gratinées, pâtes, salades et desserts « Vachement bon ! ».",
-    "On s’y installe sur la terrasse, entre canapés et parasols, ou dans la salle sous tente, sous le lustre. Le restaurant annonce ouvrir tous les jours.",
+    "On s’y installe sur la terrasse, entre canapés et parasols, ou dans la salle sous tente, sous le lustre. Le restaurant est ouvert tous les jours.",
     "Côté bar, la carte compte treize gin’to, dont plusieurs gins de Namur et de Belgique, et une sélection de cocktails et de bières."
   ],
   "equipe": [],
@@ -2120,7 +2120,7 @@ export const guinguette = {
       "et vachement bon"
     ],
     "motItalique": "vachement bon",
-    "texte": "Des viandes grillées, des fondues et des pierrades à partager, des burgers au bœuf Angus et un bar à gin’to. À Erpent, tous les jours selon le restaurant."
+    "texte": "Des viandes grillées, des fondues et des pierrades à partager, des burgers au bœuf Angus et un bar à gin’to. Ouvert tous les jours à Erpent."
   },
   "finale": "À table !"
 } as unknown as {

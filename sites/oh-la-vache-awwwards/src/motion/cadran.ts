@@ -3,7 +3,7 @@
 //   [data-horloge]  l'heure affichée dans l'en-tête (au quart d'heure, chiffres tabulaires) ;
 //   [data-aiguille] la tache de la marque, qui tourne comme l'aiguille des heures ;
 //   [data-cadran]   la tache du hero, qui tourne lentement sur elle-même (photo contre-tournée, toujours droite) ;
-//   [data-deux]     les deux-points du pied « 23 : 45 », qui battent la seconde quand le pied est visible.
+//   [data-deux]     les deux-points du pied « 23 : 45 », qui battent la seconde pendant 5 s quand le pied paraît.
 // Entrées : défilement (heure), pointeur (± 6° sur la tache), repos (dérive constante, idle.ts).
 // Une page peut épingler son heure : <main data-state="1"> (404 = 23:45). Rien ne bouge en mouvement réduit.
 import { gsap } from 'gsap';
@@ -65,7 +65,8 @@ export function startCadran() {
     let t0 = idle.t;
     const tickCadran = () => {
       if (!cadran || !photo) return;
-      const a = (idle.t - t0) * 3 + courant * 90 + idle.x * 6;
+      // Rotation de repos limitée à 5 s ; ensuite la tache ne suit plus que le défilement et le pointeur.
+      const a = Math.min(idle.t - t0, 5) * 3 + courant * 90 + idle.x * 6;
       cadran.style.rotate = `${a}deg`;
       photo.style.rotate = `${-a}deg`;
     };
@@ -79,12 +80,13 @@ export function startCadran() {
 
     // Les deux-points du pied battent la seconde, seulement quand le pied est visible.
     const points = document.querySelector<HTMLElement>('[data-deux]');
-    const tickDeux = () => { if (points) points.style.opacity = Math.floor(idle.t) % 2 ? '0.15' : '1'; };
+    let tDeux = 0;
+    const tickDeux = () => { if (points) points.style.opacity = idle.t - tDeux < 5 && Math.floor(idle.t - tDeux) % 2 ? '0.15' : '1'; };
     const st2 = points ? ScrollTrigger.create({
       trigger: points,
       start: 'top bottom',
       end: 'bottom top',
-      onToggle: (s) => { bascule(tickDeux, s.isActive); if (!s.isActive) points.style.opacity = '1'; },
+      onToggle: (s) => { tDeux = idle.t; bascule(tickDeux, s.isActive); if (!s.isActive) points.style.opacity = '1'; },
     }) : null;
 
     return () => {
