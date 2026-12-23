@@ -1,0 +1,1 @@
+import{g as e,S as o,o as t,p as s}from"./index.B_FeHvO4.js";e.registerPlugin(o);t(()=>{const r=document.querySelectorAll("[data-mots] > span");!r.length||s()||e.fromTo(r,{color:"#84837a"},{color:"#1b1c18",ease:"none",stagger:.5,scrollTrigger:{trigger:r[0].parentElement,start:"top 78%",end:"bottom 42%",scrub:.4}})});

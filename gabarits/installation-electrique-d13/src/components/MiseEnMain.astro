@@ -1,0 +1,38 @@
+---
+// Accordéon des fonctions : la ligne ouverte change la vue à côté (schéma, jamais une capture de l'application).
+import { fonctions } from '../data/site';
+---
+<div class="main-en-main" data-fonctions>
+  <div class="vues" aria-live="polite">
+    {fonctions.map((f, i) => (
+      <figure class="vue carte" id={`vue-${f.id}`} data-vue={f.id} data-active={i === 0 ? '' : undefined}>
+        <figcaption>{f.nom}<span class="pastille">schéma illustratif</span></figcaption>
+        <ol>{f.vue.map((v) => <li>{v}</li>)}</ol>
+        <p class="muted">{f.pour}</p>
+      </figure>
+    ))}
+  </div>
+  <div class="accordeon">
+    {fonctions.map((f, i) => (
+      <details name="fonction" data-fonction={f.id} open={i === 0}>
+        <summary>{f.nom}</summary>
+        <p>{f.texte}</p>
+      </details>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const bloc = document.querySelector<HTMLElement>('[data-fonctions]');
+    if (!bloc) return;
+    const sync = (e: Event) => {
+      const d = e.target as HTMLDetailsElement;
+      if (!d.open) return;
+      bloc.querySelectorAll<HTMLElement>('[data-vue]').forEach((v) => v.toggleAttribute('data-active', v.dataset.vue === d.dataset.fonction));
+    };
+    bloc.addEventListener('toggle', sync, true);
+    return () => bloc.removeEventListener('toggle', sync, true);
+  });
+</script>

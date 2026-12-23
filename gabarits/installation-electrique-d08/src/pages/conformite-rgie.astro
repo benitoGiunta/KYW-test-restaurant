@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Ouverture from '../components/Ouverture.astro';
+import { site, pages } from '../data/site';
+import { u } from '../lib/url';
+const c = site.conformite;
+const couleurs = ['vert', 'ardoise', 'encre'] as const;
+const modules = c.etapes.map((e, i) => ({ id: `etape-${e.n}`, u: `U${e.n}`, titre: e.titre, couleur: couleurs[i % 3], href: `#etape-${e.n}` }));
+const forfait = site.forfaits?.find((f) => f.nom.startsWith('Diagnostic'));
+---
+<Base title={pages.conformite.titre} description={pages.conformite.chapo}>
+  <Ouverture titre={pages.conformite.titre} chapo={pages.conformite.chapo} modules={modules} label="Les trois étapes" />
+  <section class="section">
+    <div class="wrap bloc">
+      <header><h2>Les étapes</h2></header>
+      <div class="corps">
+        <ol class="etapes">{c.etapes.map((e) => <li id={`etape-${e.n}`}><b>{e.n}</b><span><strong>{e.titre}</strong><br />{e.texte}</span></li>)}</ol>
+      </div>
+    </div>
+  </section>
+  <section class="section section--blanc">
+    <div class="wrap bloc">
+      <header><h2>À la vente</h2></header>
+      <div class="corps stack">
+        <p class="mod__grand">18 mois</p>
+        <p class="lead">{c.delai_legal}.</p>
+        {c.periodicite_habitation && <p>Contrôle d’une habitation : {c.periodicite_habitation}.</p>}
+        <h3>Documents utiles</h3>
+        <ul class="filets">{c.documents.map((d) => <li>{d}</li>)}</ul>
+        {forfait?.a_partir_de && <p>{forfait.nom} : à partir de {forfait.a_partir_de}.</p>}
+        <p><a class="btn btn--primary" href={`${u('/devis/')}?besoin=autre`}>{pages.cta}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,56 @@
+---
+// SIGNATURE : la feuille de tarifs. Lignes filetées, prix géant au bout, colonne à gauche (bloc dépannage ou photo
+// légendée). L'échange au survol ou au focus est purement CSS (:has), sans animation ni JS.
+import { site, telHref } from '../data/site';
+import type { Ligne } from '../lib/lignes';
+import Photo from './Photo.astro';
+
+interface Props { lignes: Ligne[]; plein?: boolean; courant?: string; niveau?: 'h2' | 'h3' }
+const { lignes, plein = false, courant, niveau: Titre = 'h2' } = Astro.props;
+const { entreprise, devis } = site;
+const seule = lignes.length === 1;
+---
+<div class:list={['feuille', 'wrap', { 'feuille--plein': plein, 'feuille--courte': seule }]}>
+  <div class="feuille__colonne">
+    {lignes.map((l, i) => (
+      <div class="vue" data-vue={i + 1}>
+        {l.photo ? (
+          <figure>
+            <Photo src={l.photo} alt={l.legende} sizes="(max-width: 767px) 100vw, 25vw" loading={seule ? 'eager' : 'lazy'} />
+            <figcaption>{l.legende}</figcaption>
+          </figure>
+        ) : (
+          <div class="bloc">
+            <p class="bloc__titre">{l.urgence ? 'Dépannage' : devis.mention}</p>
+            <p class="bloc__tel"><a href={telHref()}>{entreprise.telephone}</a></p>
+            <dl class="bloc__horaires">{entreprise.horaires_bureau?.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
+  <ul class="feuille__lignes">
+    {lignes.map((l, i) => (
+      <li class="ligne" data-n={i + 1} aria-current={courant === l.id ? 'true' : undefined}>
+        {l.photo ? (
+          <figure class="ligne__vignette"><Photo src={l.photo} alt="" sizes="64px" /><figcaption>{l.legende}</figcaption></figure>
+        ) : null}
+        <div class="ligne__texte">
+          <Titre class="ligne__nom"><a href={l.href}>{l.nom}</a></Titre>
+          <p class="ligne__compris">{l.compris.join(' · ')}</p>
+          {l.urgence && <p class="ligne__tel"><a href={telHref()}>{entreprise.telephone}</a></p>}
+          <a class="btn ligne__btn" href={l.devis}>{l.montant ? 'Demander ce forfait' : 'Demander un devis'}<span class="sr-only"> : {l.nom}</span></a>
+        </div>
+        <p class="ligne__prix">
+          {l.montant ? (
+            <>
+              <span class="ligne__avant">{l.avant} </span>
+              <span class="ligne__montant">{l.montant}</span>
+              <span class="ligne__apres"> {l.apres}</span>
+            </>
+          ) : <span class="ligne__devis">Sur devis</span>}
+        </p>
+      </li>
+    ))}
+  </ul>
+</div>

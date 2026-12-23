@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import EnTete from '../components/EnTete.astro';
+import Fil from '../components/Fil.astro';
+import { site, realisation, telHref } from '../data/site';
+import { u } from '../lib/url';
+const p = realisation('bornes-parking').photos[0];
+const { services, forfaits, methode, engagements, entreprise } = site;
+---
+<Base title="Tous les services" description={`Les services de ${entreprise.nom} : dépannage, rénovation, conformité, bornes, photovoltaïque, domotique et éclairage.`}>
+  <EnTete titre="Tous les services" chapo="De la panne au chantier neuf." photo={p.src} alt={p.alt}>
+    <div class="actions"><a class="btn" href={telHref()}>{entreprise.telephone}</a></div>
+  </EnTete>
+  <Fil de={70} vers={2} />
+  <section class="section wrap">
+    <h2 class="sr-only">Services</h2>
+    <ul class="points">
+      {services.map((s) => (
+        <li id={s.id}>
+          <p class="muted">{s.situation}</p>
+          <h3>{s.nom}</h3>
+          <p>{s.resume}</p>
+          <ul class="inclus">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+          {s.fourchette && <p class="prix">{s.fourchette}</p>}
+        </li>
+      ))}
+    </ul>
+  </section>
+  {forfaits && (
+    <section class="section wrap etroit">
+      <h2 class="titre" data-split="lines">Tarifs de départ</h2>
+      <dl class="faits">{forfaits.map((f) => <><dt>{f.nom}</dt><dd>{f.a_partir_de ? `à partir de ${f.a_partir_de}` : 'sur devis'}</dd></>)}</dl>
+    </section>
+  )}
+  <section class="section wrap etroit">
+    <h2 class="titre" data-split="lines">La méthode pour une borne</h2>
+    <ol class="etapes">{methode.map((m) => <li><span class="etapes__n">{m.n}</span><div><h3>{m.titre}</h3><p>{m.texte}</p></div></li>)}</ol>
+  </section>
+  {engagements && (
+    <section class="section wrap">
+      <h2 class="titre" data-split="lines">Engagements</h2>
+      <ul class="points">{engagements.map((e) => <li><h3>{e.titre}</h3><p>{e.texte}</p></li>)}</ul>
+      <div class="actions"><a class="btn btn--primary" href={u('/devis/')}>Demander un devis</a></div>
+    </section>
+  )}
+</Base>

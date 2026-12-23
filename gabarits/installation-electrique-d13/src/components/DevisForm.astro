@@ -1,0 +1,60 @@
+---
+import { site, lieux } from '../data/site';
+const champs = site.devis.champs;
+const libelles: Record<string, string> = {
+  type_travaux: 'Type de travaux', type_batiment: 'Type de bâtiment', annee_batiment: 'Année du bâtiment', commune: 'Commune',
+  pv_controle: 'PV de contrôle', photos_tableau: 'Photos du tableau', echeance: 'Échéance (acte ou chantier)', message: 'Message',
+};
+---
+<form class="form carte" data-devis>
+  <fieldset class="form__large">
+    <legend data-legende-lieu>Où recharger ?</legend>
+    {lieux.map((l, i) => <label class="choix"><input type="radio" name="lieu" value={l.id} checked={i === 0} /> {l.nom}</label>)}
+  </fieldset>
+  <fieldset class="form__large">
+    <legend>Raccordement</legend>
+    {['Monophasé', 'Triphasé', 'Je ne sais pas'].map((v, i) => <label class="choix"><input type="radio" name="phases" value={v} checked={i === 2} /> {v}</label>)}
+  </fieldset>
+  <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+  <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+  {champs.map((c) => (
+    <label class={c === 'message' ? 'form__large' : undefined}>{libelles[c] ?? c}
+      {c === 'type_travaux' ? <select name={c}>{[{ id: '', nom: 'À préciser' }, { id: 'bornes', nom: 'Borne de recharge' }, ...site.services.filter((s) => s.id !== 'bornes')].map((s) => <option value={s.id}>{s.nom}</option>)}</select>
+      : c === 'message' ? <textarea name={c} rows="4"></textarea>
+      : c === 'pv_controle' || c === 'photos_tableau' ? <span class="fichier"><input type="file" name={c} multiple accept="image/*,.pdf" data-fichier /><span class="btn" aria-hidden="true">{c === 'pv_controle' ? 'Joindre le PV' : 'Joindre une photo'}</span><span class="muted" data-fichier-nom>Aucun fichier</span></span>
+      : c === 'echeance' ? <input type="date" name={c} />
+      : <input type="text" name={c} />}
+    </label>
+  ))}
+  <label class="choix form__large"><input type="checkbox" name="rappel" /> Je préfère être rappelé</label>
+  <p class="form__large muted">Formulaire de démonstration : rien n’est envoyé.</p>
+  <button class="btn btn--primary" type="submit">Envoyer la demande</button>
+  <p class="form__large" role="status" data-devis-ok></p>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    const q = new URLSearchParams(location.search);
+    const lieu = form.querySelector<HTMLInputElement>(`input[name="lieu"][value="${CSS.escape(q.get('lieu') ?? '')}"]`);
+    if (lieu) lieu.checked = true;
+    const type = q.get('type') ?? '';
+    const sel = form.querySelector<HTMLSelectElement>('select[name="type_travaux"]');
+    if (sel && [...sel.options].some((o) => o.value === type)) sel.value = type;
+    const legende = () => { form.querySelector('[data-legende-lieu]')!.textContent = !sel || sel.value === 'bornes' ? 'Où recharger ?' : 'Où sont les travaux ?'; };
+    legende();
+    sel?.addEventListener('change', legende);
+    form.querySelectorAll<HTMLInputElement>('[data-fichier]').forEach((f) => f.addEventListener('change', () => {
+      f.parentElement!.querySelector('[data-fichier-nom]')!.textContent = f.files?.length ? [...f.files].map((x) => x.name).join(', ') : 'Aucun fichier';
+    }));
+    if (q.get('rappel')) form.querySelector<HTMLInputElement>('input[name="rappel"]')!.checked = true;
+    const go = (e: SubmitEvent) => {
+      e.preventDefault();
+      form.querySelector('[data-devis-ok]')!.textContent = 'Démonstration : la demande n’a pas été envoyée.';
+    };
+    form.addEventListener('submit', go);
+    return () => form.removeEventListener('submit', go);
+  });
+</script>

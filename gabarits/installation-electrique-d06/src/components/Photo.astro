@@ -1,0 +1,11 @@
+---
+import { dimensions } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { src: string; alt: string; sizes?: string; loading?: 'eager' | 'lazy' }
+const { alt, sizes = '100vw', loading = 'lazy' } = Astro.props;
+const src = Astro.props.src.replace(/\.jpg$/, '.webp');
+const d = dimensions[src];
+// Variantes 640/960 générées à côté de l'original, jamais plus larges que la source.
+const jeu = [...[640, 960].filter((l) => l < d.largeur).map((l) => `${asset(src.replace('.webp', `-${l}.webp`))} ${l}w`), `${asset(src)} ${d.largeur}w`];
+---
+<img src={asset(src)} srcset={jeu.join(', ')} sizes={sizes} alt={alt} width={d.largeur} height={d.hauteur} loading={loading} decoding="async" />

@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import Compte from '../components/Compte.astro';
+import Photo from '../components/Photo.astro';
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const { services, methode, maintenance, urgence } = site;
+---
+<Base title="Dépannage et rénovation" description="Dépannage électrique, rénovation, installation, bornes de recharge, photovoltaïque, domotique et tertiaire.">
+  <Tete titre="Dépannage et rénovation" chiffre={String(services.length)} legende="services" n={services.length} nm={7} cases={services.map((s, i) => ({ n: i + 1, href: `#${s.id}`, label: s.nom }))}>
+    <p class="lead">Une panne ? Dépannage {urgence.tarif_urgence}.</p>
+    <div class="actions"><a class="btn btn--plein" href={telHref()}>Appeler</a><a class="btn" href={u('/devis/')}>Devis</a></div>
+  </Tete>
+
+  <section class="section">
+    <div class="wrap">
+      {services.map((s, i) => (
+        <article class="grid etape" id={s.id}>
+          <p class="e-n etape__num">{i + 1}</p>
+          <div class="e-t stack">
+            <p class="small muted">{s.situation}</p>
+            <h2>{s.nom}</h2>
+            <p>{s.resume}</p>
+            <ul class="puces">{s.inclus.map((x) => <li>{x}</li>)}</ul>
+            {s.fourchette && <p><strong>{s.fourchette}</strong></p>}
+          </div>
+          {s.photo && <div class="e-d" style="width:100%;max-width:18rem"><figure class="cadre"><Photo src={s.photo} alt={s.nom} sizes="18rem" /></figure></div>}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid">
+      <h2 class="c-5">Pour une borne de recharge</h2>
+      <ol class="c-7 liste">{methode.map((m) => <li><b>{m.n}</b><div><h3>{m.titre}</h3><p>{m.texte}</p></div></li>)}</ol>
+    </div>
+  </section>
+
+  {maintenance && <section class="section">
+    <div class="wrap grid">
+      <h2 class="c-5">Entretien</h2>
+      <div class="c-7 stack">{maintenance.map((m) => <><h3>{m.nom}</h3><ul class="puces">{m.contenu.map((c) => <li>{c}</li>)}</ul></>)}</div>
+    </div>
+  </section>}
+
+  <Compte id="dep" variante="rappel" titre="PV négatif après un achat ?" />
+</Base>

@@ -1,0 +1,37 @@
+---
+/** Signature : deux vantaux (vert, clair) ouverts sur la pièce encre où la photo tient à son ratio d'origine.
+    Ouverture (base.css, « html.ouvre ») : chaque vantail porte un battant (::after) qui le prolonge jusqu'à la
+    jonction centrale et se replie vers l'extérieur en 1,2 s (mobile : vertical). Le titre, l'identité et la
+    photo ne bougent jamais : ils sont peints dès le premier rendu.
+    Variantes (révision 1) : « accueil » porte grande ouverte (30/40/30, pleine hauteur) ; « page » porte entrebâillée
+    (pièce étroite, bandeau court) ; « fiche » grande photo à gauche, vantaux empilés à droite (titre, puis fiche de
+    données) ; « index » sans photo, la liste suit directement. */
+import { dimensions } from '../data/site';
+import { asset } from '../lib/url';
+import { srcset } from '../lib/photo';
+import { motLePlusLong } from '../lib/chasse';
+type Variante = 'accueil' | 'page' | 'fiche' | 'index';
+interface Props { titre: string; photo?: string; alt?: string; court?: boolean; variante?: Variante }
+const { titre, photo, alt = '', court = true } = Astro.props;
+const variante: Variante = Astro.props.variante ?? (court ? 'page' : 'accueil');
+const d = photo ? dimensions[photo] : { largeur: 1, hauteur: 1 };
+const r = d.largeur / d.hauteur;
+const mot = motLePlusLong(titre);
+const haut = variante === 'page' ? 48 : 80;
+const sizes = `(min-width: 900px) min(${Math.round(haut * r)}vh, ${variante === 'fiche' ? 54 : r > 1 ? 50 : 38}vw), min(${Math.round(70 * r)}vh, 92vw)`;
+---
+<section class:list={['vantaux', `vantaux--${variante}`, { 'vantaux--paysage': r > 1 && variante !== 'index' }]} style={`--r:${r.toFixed(4)}`}>
+  <div class="vantail vantail--vert">
+    <h1 class="vantail__titre" style={`--mot:${mot.toFixed(2)}`}>{titre}</h1>
+  </div>
+  {photo && (
+    <div class="vantaux__piece">
+      <figure class="cadre">
+        <img src={asset(photo.replace('.webp', '-640.webp'))} srcset={srcset(photo)} sizes={sizes} alt={alt} width={d.largeur} height={d.hauteur} loading="eager" fetchpriority="high" decoding="async" />
+      </figure>
+    </div>
+  )}
+  <div class="vantail vantail--clair">
+    <slot />
+  </div>
+</section>

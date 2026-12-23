@@ -1,0 +1,25 @@
+---
+// Signature : la règle horaire. Présente à l'accueil (sous la frise) et sur chaque page intérieure.
+// Avec mouvement, motion/regle.ts fait glisser le curseur (veilleuse) d'heure en heure ; sans JS, le repère aria-current suffit.
+import { journee } from '../data/site';
+import { u } from '../lib/url';
+interface Props { actif?: number; accueil?: boolean; inconnue?: boolean; horloge?: boolean }
+const { actif, accueil = false, inconnue = false, horloge = false } = Astro.props;
+const ticks = Array.from({ length: 17 }, (_, i) => i + 7);
+---
+<nav class="regle" aria-label="Règle horaire : les lieux de la journée" data-regle>
+  {horloge && <p class="regle__horloge mono" aria-hidden="true" data-horloge>{actif}h00</p>}
+  <ol class="regle__liste">
+    {ticks.map((t) => {
+      const j = journee.find((x) => x.h === t);
+      return j ? (
+        <li class="regle__repere">
+          <a href={accueil ? `#h${t}` : `${u('/')}#h${t}`} data-h={t} aria-current={!inconnue && t === actif ? 'true' : undefined}>
+            <span class="regle__h">{t}h</span><span class="sr-only">00, {j.lieu}</span>
+          </a>
+        </li>
+      ) : <li class="regle__tick" aria-hidden="true"></li>;
+    })}
+    <li class="regle__curseur" aria-hidden="true" data-curseur></li>
+  </ol>
+</nav>

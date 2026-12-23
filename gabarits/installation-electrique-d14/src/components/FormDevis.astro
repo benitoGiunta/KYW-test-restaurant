@@ -1,0 +1,70 @@
+---
+import { site } from '../data/site';
+const { devis, services } = site;
+const libelles: Record<string, string> = {
+  type_travaux: 'Type de travaux', type_batiment: 'Type de bâtiment', annee_batiment: 'Année du bâtiment', commune: 'Commune',
+  pv_controle: 'PV de contrôle (si vous en avez un)', photos_tableau: 'Photos du tableau', echeance: 'Échéance (acte ou chantier)', message: 'Message',
+};
+const larges = ['message'];
+// Trois étapes visibles (une seule page, pas de JS requis) : vous, le chantier, le tableau.
+const etapes: { titre: string; champs: string[] }[] = [
+  { titre: 'Vous', champs: ['nom', 'telephone', 'commune'] },
+  { titre: 'Le chantier', champs: ['type_travaux', 'type_batiment', 'annee_batiment', 'echeance'] },
+  { titre: 'Le tableau', champs: ['photos_tableau', 'pv_controle', 'message'] },
+].map((e) => ({ ...e, champs: e.champs.filter((c) => c === 'nom' || c === 'telephone' || devis.champs.includes(c)) }));
+const depots: Record<string, { texte: string; aide: string; accept: string; multiple?: boolean }> = {
+  photos_tableau: { texte: 'Ajouter des photos du tableau', aide: 'Porte ouverte, de face, avec les repères lisibles. Plusieurs photos possibles.', accept: 'image/*', multiple: true },
+  pv_controle: { texte: 'Joindre le PV de contrôle', aide: 'Photo ou PDF, si vous en avez un.', accept: 'image/*,application/pdf' },
+};
+libelles.nom = 'Nom'; libelles.telephone = 'Téléphone';
+---
+<form class="form" data-devis>
+  {etapes.map((e, i) => (
+    <fieldset class="form__etape">
+      <legend><span class="form__num">{String(i + 1).padStart(2, '0')}</span> {e.titre}</legend>
+      {e.champs.map((c) => depots[c] ? (
+        <label class="depot form__large" id={c === 'photos_tableau' ? 'photos' : undefined}>
+          <span class="depot__libelle">{libelles[c]}</span>
+          <input type="file" name={c} accept={depots[c].accept} multiple={depots[c].multiple} data-depot />
+          <span class="depot__zone" aria-hidden="true"><span class="depot__plus">+</span><span class="depot__texte">{depots[c].texte}</span><span class="depot__aide">{depots[c].aide}</span></span>
+          <span class="depot__fichiers" data-depot-noms aria-live="polite"></span>
+        </label>
+      ) : (
+        <label class:list={{ 'form__large': larges.includes(c) }}>{libelles[c] ?? c}
+          {c === 'nom' ? <input type="text" name="nom" autocomplete="name" required />
+          : c === 'telephone' ? <input type="tel" name="telephone" autocomplete="tel" required />
+          : c === 'type_travaux' ? <select name={c}>{services.map((s) => <option>{s.nom}</option>)}</select>
+          : c === 'type_batiment' ? <select name={c}><option>Maison</option><option>Appartement</option><option>Commerce ou bureau</option><option>Autre</option></select>
+          : c === 'message' ? <textarea name={c} rows="4"></textarea>
+          : c === 'echeance' ? <input type="text" name={c} placeholder="jj/mm/aaaa" inputmode="numeric" pattern="[0-3][0-9]/[01][0-9]/[0-9]{4}" title="Date au format jj/mm/aaaa" maxlength="10" />
+          : <input type="text" name={c} inputmode={c === 'annee_batiment' ? 'numeric' : undefined} autocomplete={c === 'commune' ? 'address-level2' : undefined} />}
+        </label>
+      ))}
+    </fieldset>
+  ))}
+  <button class="btn btn--plein form__large" type="submit">Envoyer la demande</button>
+  <p class="form__large muted">Formulaire de démonstration : rien n’est envoyé.</p>
+  <p class="form__large" role="status" data-devis-ok></p>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    const go = (e: SubmitEvent) => {
+      e.preventDefault();
+      form.querySelector('[data-devis-ok]')!.textContent = 'Démonstration : la demande n’a pas été envoyée.';
+    };
+    form.addEventListener('submit', go);
+    // Zone de dépôt : affiche les fichiers choisis, en français.
+    const noms = (e: Event) => {
+      const i = e.target as HTMLInputElement;
+      if (!i.matches('[data-depot]')) return;
+      const n = [...(i.files ?? [])].map((f) => f.name);
+      i.closest('.depot')!.querySelector('[data-depot-noms]')!.textContent = n.length ? `${n.length} fichier${n.length > 1 ? 's' : ''} : ${n.join(', ')}` : '';
+    };
+    form.addEventListener('change', noms);
+    return () => { form.removeEventListener('submit', go); form.removeEventListener('change', noms); };
+  });
+</script>

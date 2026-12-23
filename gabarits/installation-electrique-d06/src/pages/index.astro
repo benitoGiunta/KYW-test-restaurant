@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import Feuille from '../components/Feuille.astro';
+import Zone from '../components/Zone.astro';
+import Questions from '../components/Questions.astro';
+import { site, textes } from '../data/site';
+import { lignesForfaits } from '../lib/lignes';
+import { u } from '../lib/url';
+const { engagements, conformite, devis } = site;
+const garantie = engagements!.find((e) => e.titre.includes('garantie'));
+const detail = engagements![2];
+const tarifs = engagements![0];
+---
+<Base>
+  <section class="ouverture" aria-labelledby="titre">
+    <div class="entete entete--accueil wrap">
+      <h1 class="entete__titre" id="titre">{textes.accueil.titre}</h1>
+      <p class="entete__chapo">{textes.accueil.chapo}</p>
+    </div>
+    <Feuille lignes={lignesForfaits()} plein />
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="texte">
+        <h2 class="section__title">{textes.auDela.titre}</h2>
+        <p class="lead">{detail.texte}.</p>
+        <p>{tarifs.texte}</p>
+        <p class="actions"><a class="btn btn--primary" href={u('/devis/')}>{devis.mention}</a> <a class="btn" href={u('/tarifs/')}>Voir les tarifs détaillés</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="texte">
+        <h2 class="section__title">{textes.zone.titre}</h2>
+        <Zone />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">{textes.engagements.titre}</h2>
+      <ol class="numeros">
+        {engagements!.map((e) => <li><h3>{e.titre}</h3><p>{e.texte}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">{textes.garanties.titre}</h2>
+      <div class="deux revele">
+        <div class="stack">
+          <p class="a-confirmer">{textes.garanties.certifications} <span class="exemple">illustratif</span></p>
+          {garantie && <p><strong>{garantie.titre}.</strong> {garantie.texte}</p>}
+          <p><a class="link" href={u('/certifications-garanties/')}>Certifications et garanties</a></p>
+        </div>
+        <div class="stack">
+          <ol class="etapes">{conformite!.etapes.map((e) => <li><strong>{e.titre}.</strong> {e.texte}</li>)}</ol>
+          <p>Vente avec rapport négatif : {conformite!.delai_legal}.</p>
+          <p><a class="link" href={u('/conformite-rgie/')}>Mise en conformité RGIE</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="texte">
+        <h2 class="section__title">{textes.questions.titre}</h2>
+        <Questions />
+      </div>
+    </div>
+  </section>
+</Base>

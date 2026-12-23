@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import Feuille from '../components/Feuille.astro';
+import { site, textes, telHref } from '../data/site';
+import { lignesForfaits } from '../lib/lignes';
+const { entreprise, devis, services } = site;
+const p = textes.pages.devis;
+---
+<Base title={p.titre} description={p.chapo}>
+  <Entete titre={p.titre} chapo={`${p.chapo} ${devis.mention}.`} />
+  <section class="section section--serree">
+    <div class="wrap">
+      <div class="texte">
+        <div class="actions">
+          <a class="btn btn--primary" href={telHref()}>Appeler le {entreprise.telephone}</a>
+          {entreprise.email && <a class="btn" href={`mailto:${entreprise.email}`}>Écrire un e-mail</a>}
+          {entreprise.whatsapp && <a class="btn" href={entreprise.whatsapp} rel="noopener">WhatsApp</a>}
+        </div>
+        <h2 class="section__title">Votre demande</h2>
+        <p class="muted">Formulaire de démonstration : rien n’est envoyé.</p>
+        <form class="form" data-devis>
+          <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+          <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+          {devis.champs.map((c) => (
+            <label>{textes.champs[c] ?? c}
+              {c === 'type_travaux' ? <select name={c}>{services.map((s) => <option value={s.id}>{s.nom}</option>)}</select>
+              : c === 'message' ? <textarea name={c} rows="4"></textarea>
+              : c === 'pv_controle' || c === 'photos_tableau' ? <input type="file" name={c} />
+              : c === 'echeance' ? <input type="date" name={c} />
+              : <input type="text" name={c} />}
+            </label>
+          ))}
+          <button class="btn btn--primary" type="submit">Envoyer la demande</button>
+          <p role="status" data-devis-ok></p>
+        </form>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap"><h2 class="section__title">Les forfaits de départ</h2></div>
+    <Feuille lignes={lignesForfaits()} niveau="h3" />
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-devis]');
+  if (form) {
+    const choix = new URLSearchParams(location.search).get('travaux');
+    const liste = form.querySelector<HTMLSelectElement>('select[name="type_travaux"]');
+    if (liste && choix && [...liste.options].some((o) => o.value === choix)) liste.value = choix;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      form.querySelector('[data-devis-ok]')!.textContent = 'Démonstration : la demande n’a pas été envoyée.';
+    });
+  }
+</script>

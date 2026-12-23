@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import TeteCable from '../components/TeteCable.astro';
+import Faq from '../components/Faq.astro';
+import { site, parcoursRgie } from '../data/site';
+import { u } from '../lib/url';
+const { conformite, forfaits } = site;
+const forfait = forfaits?.find((f) => f.nom.startsWith('Diagnostic'));
+---
+<Base title="Mise en conformité RGIE" description="Contrôles obligatoires, diagnostic et travaux de conformité RGIE, 18 mois après une vente si le rapport est négatif. Dyvelec, Namur.">
+  <TeteCable titre="Remettre en conformité" chapo="Avant une vente, un raccordement ou après un contrôle négatif : contrôles, diagnostic, travaux." photo="photos/tableau-electrique.webp" alt="Tableau électrique avec disjoncteurs" depart="Rapport"
+    stations={['Lecture', 'Travaux', 'Schémas', 'Visite'].map((nom) => ({ nom }))} />
+  <section class="section">
+    <div class="wrap">
+      <h2 class="titre">Du PV négatif au PV favorable</h2>
+      <p class="lead">Six étapes, et qui fait quoi : Dyvelec corrige et documente, l’organisme agréé contrôle.</p>
+      <ol class="parcours">{parcoursRgie.map((e) => (
+        <li class:list={['parcours__etape', e.qui === 'Organisme agréé' && 'parcours__etape--organisme']}>
+          <p class="parcours__qui">{e.qui}</p>
+          <h3>{e.titre}</h3>
+          <p>{e.texte}</p>
+        </li>
+      ))}</ol>
+      <p class="muted">Parcours type d’après le RGIE ; le détail dépend de votre PV. Ce que Dyvelec annonce : {conformite.etapes.map((e) => e.titre.toLowerCase()).join(', ')}.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap cote">
+      <h2 class="titre">Délais et pièces</h2>
+      <div class="stack">
+        <p class="lead">Délai légal : {conformite.delai_legal}.</p>
+        {conformite.periodicite_habitation && <p>Contrôle d’une habitation : {conformite.periodicite_habitation}.</p>}
+        <ul class="liste">{conformite.documents.map((d) => <li>{d}</li>)}</ul>
+        {forfait && <p><strong>{forfait.nom} : à partir de {forfait.a_partir_de}</strong></p>}
+        <p><a class="btn btn--primary" href={u('/devis/') + '?type=conformite'}>Demander un devis</a></p>
+        <Faq indices={[5, 2]} />
+      </div>
+    </div>
+  </section>
+</Base>

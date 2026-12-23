@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import Vantaux from '../../components/Vantaux.astro';
+import Photo from '../../components/Photo.astro';
+import Appel from '../../components/Appel.astro';
+import { site, maquette, dimensions } from '../../data/site';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return site.realisations.map((r, i) => ({ params: { slug: r.slug }, props: { r, suivante: site.realisations[(i + 1) % site.realisations.length] } }));
+}
+const { r, suivante } = Astro.props;
+const [premiere] = r.photos;
+const type = maquette.types[r.type];
+const marques = (site.marques ?? []).filter((m) => m.realisations.includes(r.slug));
+const fiche = maquette.fiches[r.slug];
+const aConfirmer = 'à confirmer';
+const ampleur = r.nb_points ? `${r.nb_points} points` : r.puissance_kwc ? `${r.puissance_kwc} kWc` : r.puissance_borne_kw ? `${r.puissance_borne_kw} kW` : null;
+const accroche = `${r.titre}. ${type}${r.commune ? `, ${r.commune}` : ''}, une réalisation de ${site.entreprise.nom}, électricien à ${site.entreprise.adresse.commune}.`;
+const description = r.texte && r.texte.length >= 50 && r.texte.length <= 160 ? r.texte : accroche;
+---
+<Base title={r.titre} description={description}>
+  <Vantaux titre={r.titre} photo={premiere.src} alt={premiere.alt} variante="fiche">
+    <dl class="donnees">
+      <dt>Type</dt><dd>{type}</dd>
+      <dt>Commune</dt><dd class:list={{ 'a-confirmer': !r.commune }}>{r.commune ?? aConfirmer}</dd>
+      <dt>Année</dt><dd class:list={{ 'a-confirmer': !r.annee }}>{r.annee ?? aConfirmer}</dd>
+      <dt>Ampleur</dt><dd class:list={{ 'a-confirmer': !ampleur }}>{ampleur ?? `${aConfirmer} (points ou puissance)`}</dd>
+      <dt>Matériel</dt><dd>{r.materiel.length > 0 ? r.materiel.join(', ') : aConfirmer}</dd>
+      {(r.contrainte || fiche) && <><dt>Contrainte</dt><dd>{r.contrainte ?? fiche.contrainte}{!r.contrainte && <> <span class="etiquette">Illustratif</span></>}</dd></>}
+    </dl>
+    <div class="actions">
+      <a class="btn btn--plein" href={u(`/projet/?ref=${r.slug}`)}>Un projet comme celui-ci</a>
+    </div>
+  </Vantaux>
+
+  <section class="section">
+    <div class="wrap duo">
+      <div class="stack">
+        <h2 class="section__title">Ce que Dyvelec a posé</h2>
+        <p class="lead">{r.texte}</p>
+        {fiche && <><p>{fiche.texte}</p><p class="note">Texte de maquette, à valider par {site.entreprise.nom}.</p></>}
+      </div>
+      <div class="stack">
+        {r.materiel.length > 0 && <><h3>Matériel</h3><ul class="mots">{r.materiel.map((m) => <li>{m}</li>)}</ul></>}
+        {marques.map((m) => <p>{m.nom} : {m.role}</p>)}
+        <p><a class="link" href={u('/realisations/')}>Toutes les réalisations</a></p>
+        <p><a class="link" href={u(`/realisations/${suivante.slug}/`)}>Suivante : {suivante.titre}</a></p>
+      </div>
+    </div>
+  </section>
+
+  {r.photos.length > 1 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="sr-only">Autres photos</h2>
+        <div class="photos">
+          {r.photos.slice(1).map((p) => (
+            <figure style={`--r:${(dimensions[p.src].largeur / dimensions[p.src].hauteur).toFixed(4)}`}>
+              <Photo src={p.src} alt={p.alt} sizes="(min-width: 900px) 60vw, 100vw" />
+              <figcaption>{p.sujet}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <Appel titre="Un projet comme celui-ci" refFiche={r.slug} />
+</Base>

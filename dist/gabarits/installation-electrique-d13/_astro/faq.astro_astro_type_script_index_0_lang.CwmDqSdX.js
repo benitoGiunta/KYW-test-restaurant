@@ -1,0 +1,1 @@
+import{o}from"./index.QjeShGkj.js";o(()=>{const e=()=>{const n=location.hash&&document.getElementById(location.hash.slice(1));n instanceof HTMLDetailsElement&&(n.open=!0)};return e(),window.addEventListener("hashchange",e),()=>window.removeEventListener("hashchange",e)});

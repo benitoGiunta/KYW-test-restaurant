@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import Planche from '../../components/Planche.astro';
+import Ligne from '../../components/Ligne.astro';
+import Photo from '../../components/Photo.astro';
+import { site, departs, reperes, telHref, conformitePage, bornesPage } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.services.map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props;
+const depart = departs.find((d) => d.service === s.id);
+const photo = depart?.photo ?? s.photo;
+const voisins = site.services.filter((x) => x.id !== s.id && x.segment === s.segment);
+const approfondir = s.id === 'bornes' ? { href: '/bornes/', nom: bornesPage.titre } : s.id === 'conformite' ? { href: '/conformite/', nom: conformitePage.titre } : null;
+---
+<Base title={s.nom} description={`${s.nom} : ${s.resume}`}>
+  <Planche titre={s.nom} num={`Circuit ${reperes[s.id]}`} niveau="h1">
+    <div class:list={['deux', { 'deux--large': photo }]}>
+      <div class="stack">
+        <Ligne symbole={depart?.symbole ?? 'recepteur'} repere={reperes[s.id]} texte={s.situation} />
+        <p class="lead">{s.resume}</p>
+        <h2 class="small">Compris</h2>
+        <ul class="puces">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+        {s.fourchette && <p class="mono">Forfait {s.fourchette}</p>}
+        <div class="actions">
+          <a class="btn btn--primary" href={`${u('/devis/')}?circuit=${s.id}`}>Faire chiffrer ce circuit</a>
+          <a class="btn" href={telHref()}>Appeler le {site.entreprise.telephone}</a>
+        </div>
+        {approfondir && <p><a class="link" href={u(approfondir.href)}>{approfondir.nom}</a></p>}
+      </div>
+      {photo && <figure class="vignette"><Photo src={photo} alt={s.nom} loading="eager" /><figcaption>Photo de chantier</figcaption></figure>}
+    </div>
+  </Planche>
+  {voisins.length > 0 && (
+    <section class="wrap planche">
+      <h2 class="small">Circuits voisins</h2>
+      <ul class="voisins">{voisins.map((v) => <li><a href={u(`/circuits/${v.id}/`)}><span class="repere">{reperes[v.id]}</span> {v.nom}</a></li>)}</ul>
+    </section>
+  )}
+  <p class="wrap"><a class="link" href={u('/')}>Revenir au plan</a></p>
+</Base>
+<style>
+  .voisins { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--u) calc(var(--u) * 2); }
+  .voisins a { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; }
+  .voisins a:hover { color: var(--c-brun); }
+</style>

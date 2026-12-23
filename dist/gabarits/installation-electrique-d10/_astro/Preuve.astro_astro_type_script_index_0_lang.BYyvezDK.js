@@ -1,0 +1,1 @@
+import{o as s,p as n,g as a}from"./index.BGe1T8dx.js";s(()=>{n()||document.querySelectorAll("[data-glisse]").forEach((e,o)=>{const r=e.querySelector("img");if(!r)return;const t=o%2?1:-1;a.fromTo(r,{scale:1.08,xPercent:-3*t},{xPercent:3*t,ease:"none",scrollTrigger:{trigger:e,start:"top bottom",end:"bottom top",scrub:!0}})})});

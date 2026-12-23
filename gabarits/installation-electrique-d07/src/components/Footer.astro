@@ -1,0 +1,30 @@
+---
+// Pied de page de l'entreprise, mot géant, puis pied de page KYW obligatoire (un seul logo).
+import KywFooter from '@kyw/footer';
+import { site, adresseLigne, telHref, telAffiche } from '../data/site';
+import { u } from '../lib/url';
+const { entreprise } = site;
+const reseaux = Object.entries(entreprise.reseaux ?? {}).filter(([, url]) => url);
+const pages = [['/parlophonie/', 'Parlophonie'], ['/conformite/', 'Conformité RGIE'], ['/garanties/', 'Certifications et garanties'], ['/zone/', 'Zone d’intervention'], ['/questions/', 'Questions']];
+---
+<footer class="footer">
+  <div class="wrap footer__cols">
+    <div class="stack">
+      <p class="footer__titre">{entreprise.nom}</p>
+      <address>{adresseLigne()}</address>
+      <p><a class="link" href={telHref()}>{telAffiche()}</a></p>
+      {entreprise.email && <p><a class="link" href={`mailto:${entreprise.email}`}>{entreprise.email}</a></p>}
+      <p>TVA {entreprise.tva}</p>
+    </div>
+    {entreprise.horaires_bureau && (
+      <div class="stack">
+        <p class="footer__titre">Horaires</p>
+        <dl class="horaires">{entreprise.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
+      </div>
+    )}
+    <ul class="footer__liens">{pages.map(([h, l]) => <li><a class="link" href={u(h)}>{l}</a></li>)}</ul>
+    <ul class="footer__liens">{reseaux.map(([nom, url]) => <li><a class="link footer__reseau" href={url!} rel="noopener">{nom}</a></li>)}</ul>
+  </div>
+  <div class="geant" aria-hidden="true" data-mot="Dépannage"></div>
+</footer>
+<KywFooter base={import.meta.env.BASE_URL} />

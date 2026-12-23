@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import Photo from '../components/Photo.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const { realisations, marques } = site;
+// La légende n'est affichée que si elle apporte au moins deux mots absents du titre (sinon elle le répète).
+const mots = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).filter((m) => m.length > 3).map((m) => m.slice(0, 6));
+const ajoute = (titre: string, texte?: string | null) => !!texte && mots(texte).filter((m) => !mots(titre).includes(m)).length >= 2;
+const noms: Record<string, string> = { renovation: 'Rénovation', domotique: 'Domotique', borne: 'Borne', photovoltaique: 'Photovoltaïque', tertiaire: 'Tertiaire' };
+const types = Object.keys(noms).filter((t) => realisations.some((r) => r.type === t));
+---
+<Base title="Réalisations" description="Chantiers : éclairage, tableaux, bornes de recharge, photovoltaïque, domotique et tertiaire.">
+  <Tete titre="Réalisations" chiffre={String(realisations.length)} legende="chantiers en photo" n={realisations.length} cases={realisations.map((r, i) => ({ n: i + 1, href: `#${r.slug}`, label: r.titre }))} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="filtres" role="group" aria-label="Filtrer par type">
+        <button class="btn" type="button" data-filtre="" aria-pressed="true">Tous</button>
+        {types.map((t) => <button class="btn" type="button" data-filtre={t} aria-pressed="false">{noms[t]}</button>)}
+      </div>
+      <p class="sr-only" role="status" data-compte-fiches></p>
+      <div class="fiches">
+        {realisations.map((r, i) => (
+          <article class="fiche" id={r.slug} data-type={r.type}>
+            <figure><Photo src={r.photos[0].src} alt={r.photos[0].alt} loading={i === 0 ? 'eager' : 'lazy'} /></figure>
+            <p class="small muted">{i + 1}. {noms[r.type] ?? r.type}{r.commune ? `, ${r.commune}` : ''}</p>
+            <h2 style="font-size:var(--t-m)">{r.titre}</h2>
+            {ajoute(r.titre, r.texte) && <p>{r.texte}</p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {marques && <section class="section">
+    <div class="wrap grid">
+      <h2 class="c-5">Marques posées</h2>
+      <ul class="c-7 liste">{marques.map((m) => <li><strong>{m.nom}</strong><span class="muted">{m.role}</span></li>)}</ul>
+    </div>
+  </section>}
+
+  <section class="section">
+    <div class="wrap actions"><a class="btn btn--plein" href={u('/devis/')}>Demander un devis</a></div>
+  </section>
+</Base>
+
+<script>
+  const boutons = document.querySelectorAll<HTMLButtonElement>('[data-filtre]');
+  const fiches = document.querySelectorAll<HTMLElement>('.fiche[data-type]');
+  const filtrer = (type: string) => {
+    let n = 0;
+    fiches.forEach((f) => { f.hidden = !!type && f.dataset.type !== type; if (!f.hidden) n++; });
+    boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtre === type)));
+    document.querySelector('[data-compte-fiches]')!.textContent = `${n} réalisations affichées`;
+  };
+  boutons.forEach((b) => b.addEventListener('click', () => filtrer(b.dataset.filtre!)));
+  // Une case de la rangée mène à sa fiche même si un filtre la masque.
+  addEventListener('hashchange', () => { const f = document.getElementById(location.hash.slice(1)); if (f?.hidden) { filtrer(''); f.scrollIntoView(); } });
+</script>

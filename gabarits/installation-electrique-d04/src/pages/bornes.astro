@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Planche from '../components/Planche.astro';
+import Photo from '../components/Photo.astro';
+import Ligne from '../components/Ligne.astro';
+import { site, bornesPage as p, telHref, reperes } from '../data/site';
+import { u } from '../lib/url';
+const marques = (site.marques ?? []).filter((m) => m.role === 'bornes de recharge').map((m) => m.nom);
+const faq = site.faq.filter((f) => /borne|compteur|phasé/i.test(f.q));
+---
+<Base title={p.titre} description={p.chapo} planche={3}>
+  <Planche titre={p.titre} num={3} niveau="h1">
+    <Ligne symbole="borne" repere={reperes.bornes} texte={site.services.find((s) => s.id === 'bornes')!.situation} />
+    <p class="lead">{p.chapo}</p>
+    <ol class="etapes">
+      {site.methode.map((m) => <li><span class="repere">{m.n}</span><h2 class="h3">{m.titre}</h2><p>{m.texte}</p></li>)}
+    </ol>
+    <div class="deux">
+      <figure class="vignette"><Photo src="photos/bornes-easee-mur-parking.webp" alt="Bornes Easee murales dans un parking" loading="eager" /><figcaption>Bornes Easee murales dans un parking</figcaption></figure>
+      <div class="stack">
+        <h2 class="h3">{p.delestageTitre}</h2>
+        <p>{p.delestageTexte}</p>
+        <h2 class="h3">{p.rfidTitre}</h2>
+        <p>{p.rfidTexte}</p>
+        <p class="muted">{p.declaration}</p>
+        {marques.length > 0 && <p class="small">Marques : {marques.join(', ')}.</p>}
+        <div class="actions">
+          <a class="btn btn--primary" href={`${u('/devis/')}?circuit=bornes`}>Faire chiffrer ce circuit</a>
+          <a class="btn" href={telHref()}>Appeler</a>
+        </div>
+      </div>
+    </div>
+  </Planche>
+  <Planche titre="Questions sur les bornes">
+    {faq.map((f) => <details class="qa"><summary>{f.q}</summary><p>{f.r}</p></details>)}
+  </Planche>
+</Base>
+<style>
+  .etapes { margin-block: calc(var(--u) * 3); }
+  .h3 { font-size: var(--t-m); }
+</style>

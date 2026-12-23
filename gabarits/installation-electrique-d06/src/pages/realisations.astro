@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import Feuille from '../components/Feuille.astro';
+import Photo from '../components/Photo.astro';
+import { site, textes } from '../data/site';
+import { ligneForfait } from '../lib/lignes';
+const p = textes.pages.realisations;
+---
+<Base title={p.titre} description={p.chapo}>
+  <Entete titre={p.titre} chapo={p.chapo} />
+  <Feuille lignes={[ligneForfait('reparation')]} />
+  <section class="section">
+    <div class="wrap chantiers">
+      {site.realisations.map((r) => (
+        <article class="chantier" data-type={r.type}>
+          <div class="chantier__photos">
+            {r.photos.map((ph) => (
+              <figure>
+                <Photo src={ph.src} alt={ph.alt} sizes="(max-width: 767px) 100vw, 33vw" />
+                {r.photos.length > 1 && ph.sujet !== r.titre && <figcaption>{ph.sujet}</figcaption>}
+              </figure>
+            ))}
+          </div>
+          <h2>{r.titre}</h2>
+          <p class="muted">{[textes.types[r.type], r.commune].filter(Boolean).join(', ')}</p>
+          <p>{r.texte}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+  {site.avis && (
+    <section class="section">
+      <div class="wrap">
+        <div class="texte">
+          <h2 class="section__title">Avis publié</h2>
+          {site.avis.map((a) => (
+            <blockquote class="avis"><p>« {a.texte} »</p><cite>{a.auteur}. Source : {a.source}.</cite></blockquote>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

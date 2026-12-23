@@ -1,0 +1,10 @@
+---
+import { dimensions } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { src: string; alt: string; sizes?: string; loading?: 'eager' | 'lazy' }
+const { src, alt, sizes = '(min-width: 800px) 33vw, 100vw', loading = 'lazy' } = Astro.props;
+const d = dimensions[src];
+const set = [640, 960].filter((l) => l < d.largeur).map((l) => `${asset(src.replace('.webp', `-${l}.webp`))} ${l}w`);
+set.push(`${asset(src)} ${d.largeur}w`);
+---
+<img src={asset(src)} srcset={set.join(', ')} sizes={sizes} alt={alt} width={d.largeur} height={d.hauteur} loading={loading} decoding="async" />

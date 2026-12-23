@@ -1,0 +1,33 @@
+---
+import { site, prixDepannage, type Symptome } from '../data/site';
+import { u } from '../lib/url';
+import Appel from './Appel.astro';
+interface Props { s: Symptome; page?: boolean }
+const { s, page = false } = Astro.props;
+const H = page ? 'h2' : 'h3';
+const service = site.services.find((x) => x.id === s.service)!;
+const prix = s.service === 'depannage' ? prixDepannage() : null;
+---
+<div class="fiche__corps">
+  <p class="exemple">Consignes d’exemple, à valider par l’électricien</p>
+  {s.urgent && <p class="urgent">{s.urgent}</p>}
+  <div class="fiche__rubrique">
+    <H>À vérifier</H>
+    <ul>{s.verifier.map((v) => <li>{v}</li>)}</ul>
+  </div>
+  <div class="fiche__rubrique">
+    <H>À ne pas faire</H>
+    <ul>{s.eviter.map((v) => <li>{v}</li>)}</ul>
+  </div>
+  <div class="fiche__rubrique">
+    <H>{s.service === 'depannage' ? 'Ce que comprend le dépannage' : 'Ce que fait Dyvelec'}</H>
+    <ul>{s.service === 'depannage' ? service.inclus.map((v) => <li>{v}</li>) : <><li>{service.resume}</li><li>Devis gratuit</li></>}</ul>
+    {prix && <p class="prix">{prix.replace(' €', '\u00a0€')}</p>}
+  </div>
+  <Appel />
+  <p class="fiche__liens">
+    <a class="link" href={u('/devis/#photo-tableau')}>{s.service === 'depannage' ? 'Envoyer une photo du tableau' : 'Demander un devis'}</a>
+    {!page && <a class="link" href={u(`/symptome/${s.slug}/`)}>Ouvrir la fiche « {s.bouton} »</a>}
+    {page && <a class="link" href={u(s.service === 'depannage' ? '/depannage/' : '/parlophonie/')}>{s.service === 'depannage' ? 'Le dépannage en détail' : 'Parlophonie et vidéophonie'}</a>}
+  </p>
+</div>

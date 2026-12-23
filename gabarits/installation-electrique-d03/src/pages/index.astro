@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Regle from '../components/Regle.astro';
+import Forfaits from '../components/Forfaits.astro';
+import Garanties from '../components/Garanties.astro';
+import Faq from '../components/Faq.astro';
+import DevisForm from '../components/DevisForm.astro';
+import { site, journee, service, dimensions } from '../data/site';
+import { u } from '../lib/url';
+const avis = site.avis?.[0];
+---
+<Base>
+  <div class="frise" data-frise style={`--heure:${journee[0].fond};--encre-frise:${journee[0].encre};--n:${journee.length}`}>
+   <div class="frise__vue">
+    <div class="frise__piste">
+    {journee.map((j, i) => {
+      const s = service(j.service);
+      const Titre = i === 0 ? 'h1' : 'h2';
+      const portrait = dimensions[j.photo].hauteur > dimensions[j.photo].largeur;
+      return (
+        <section id={`h${j.h}`} class:list={['heure', { 'heure--premiere': i === 0, 'heure--portrait': portrait, 'heure--nuit': j.encre !== '#1C1A18' }]}
+          style={`--fond:${j.fond};--texte:${j.encre}`} data-heure data-h={j.h} data-fond={j.fond} data-texte={j.encre}>
+          <div class="wrap heure__grille">
+            <figure class="heure__photo">
+              <Photo src={j.photo} alt={j.alt} priorite={i === 0} sizes="(min-width: 56em) 56vw, 100vw" />
+              <figcaption class="mono">{j.alt}</figcaption>
+            </figure>
+            <div class="heure__texte">
+              <Titre class="heure__titre"><em>{j.h}h00,</em> {j.suite}</Titre>
+              <p>{j.texte}</p>
+              {i === 0 && <p>{site.entreprise.nom}, électricien à {site.entreprise.adresse.commune} : dépannage, rénovation, conformité RGIE, bornes de recharge et photovoltaïque.</p>}
+              <div class="heure__service">
+                <a class="btn" href={u(`/devis/?service=${s.id}`)}>Je veux ça chez moi</a>
+                <a class="lien" href={u(`/services/#${s.id}`)}>{s.nom}</a>
+              </div>
+              <details class="heure__plus mono">
+                <summary>Fiche technique</summary>
+                <dl class="heure__fiche">
+                  <dt>Matériel</dt><dd>{j.materiel}</dd>
+                  <dt>Teinte</dt><dd>non communiquée*</dd>
+                  <dt>Puissance</dt><dd>non communiquée*</dd>
+                </dl>
+                <p><a class="lien" href={u(`/realisations/${j.realisation}/`)}>Voir la réalisation</a></p>
+              </details>
+            </div>
+          </div>
+        </section>
+      );
+    })}
+    </div>
+    <div class="frise__regle" data-frise-regle><div class="wrap"><Regle actif={journee[0].h} accueil horloge /></div></div>
+   </div>
+  </div>
+  <p class="wrap mono note-convention">Les heures sont un fil de lecture (exemple), pas l’heure à laquelle les photos ont été prises. * Teinte et puissance des luminaires : données non communiquées, à compléter.</p>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__titre" data-split="lines">Quatre forfaits, prix de départ affichés</h2>
+      <Forfaits />
+      <p><a class="lien" href={u('/tarifs/')}>Tous les tarifs</a></p>
+    </div>
+  </section>
+
+  {avis && (
+    <section class="section" style="background:var(--c-aube)">
+      <div class="wrap">
+        <h2 class="sr-only">Un avis</h2>
+        <blockquote class="avis" data-split="lines">« {avis.texte} »</blockquote>
+        <p class="mono">{avis.auteur}, {avis.source?.toLowerCase()}</p>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__titre" data-split="lines">Garanties et conformité</h2>
+      <Garanties />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__titre" data-split="lines">Questions</h2>
+      <Faq />
+    </div>
+  </section>
+
+  <section class="section" id="devis">
+    <div class="wrap">
+      <h2 class="section__titre" data-split="lines">Demander un devis</h2>
+      <DevisForm />
+    </div>
+  </section>
+</Base>
+<style>
+  .heure--nuit .heure__photo figcaption { color: inherit; }
+</style>
+<script>
+  // Signature : la journée se déroule. Avec mouvement, frise.ts pilote fond, encre, piste et règle au scrub ;
+  // en reduced motion, un IntersectionObserver pose seulement l'heure courante (fonds fixes, aucun fondu).
+  import { onPage, prefersReducedMotion } from '../engine';
+  import { initFrise } from '../motion/frise';
+  onPage(() => {
+    const frise = document.querySelector<HTMLElement>('[data-frise]');
+    if (!frise) return;
+    if (!prefersReducedMotion()) return initFrise(frise);
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const el = e.target as HTMLElement;
+        frise.style.setProperty('--heure', el.dataset.fond!);
+        frise.style.setProperty('--encre-frise', el.dataset.texte!);
+        frise.querySelectorAll('a[data-h]').forEach((a) => {
+          if ((a as HTMLElement).dataset.h === el.dataset.h) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-45% 0px -54% 0px' });
+    frise.querySelectorAll('[data-heure]').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  });
+</script>

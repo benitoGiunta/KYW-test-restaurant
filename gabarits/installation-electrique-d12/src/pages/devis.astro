@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import { site, telHref } from '../data/site';
+const { entreprise, devis, services } = site;
+const libelles: Record<string, string> = {
+  type_travaux: 'Type de travaux', type_batiment: 'Type de bâtiment', annee_batiment: 'Année du bâtiment', commune: 'Commune',
+  pv_controle: 'Photo du PV de contrôle', photos_tableau: 'Photo du tableau électrique', echeance: 'Date de l’acte de vente', message: 'Message',
+};
+const champs = ['nom', 'telephone', ...devis.champs];
+const conf = services.find((s) => s.id === 'conformite')!;
+const ordre = [conf, ...services.filter((s) => s.id !== 'conformite')];
+---
+<Base title="Devis conformité" description={`Envoyez votre PV de contrôle à ${entreprise.nom} pour un devis de mise en conformité.`}>
+  <Tete titre="Devis conformité, avec votre PV" chiffre={`0/${champs.length}`} legende="cases remplies" n={champs.length} nm={5} decor cases={champs.map((_, i) => ({ n: i + 1, etat: 'barre' as const }))}>
+    {devis.mention && <p class="lead">{devis.mention}.</p>}
+    <dl class="devis-infos">
+      <div><dt>Délai de réponse</dt><dd>{devis.delai_reponse ?? 'à préciser par l’entreprise'}</dd></div>
+      <div><dt>Visite technique</dt><dd>{devis.visite_technique ? `${devis.visite_technique}, sur rendez-vous` : 'gratuite ou facturée : à préciser par l’entreprise'}</dd></div>
+    </dl>
+    <div class="actions"><a class="btn" href={telHref()}>Appeler le {entreprise.telephone}</a></div>
+  </Tete>
+
+  <section class="section">
+    <div class="wrap grid">
+      <div class="c-5 stack">
+        <h2>Votre demande</h2>
+        <p class="muted">Formulaire de démonstration : rien n’est envoyé.</p>
+        {entreprise.email && <p><a href={`mailto:${entreprise.email}`}>{entreprise.email}</a></p>}
+        {entreprise.whatsapp && <p><a href={entreprise.whatsapp} rel="noopener">WhatsApp</a></p>}
+      </div>
+      <form class="c-7 form" data-devis>
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+        {devis.champs.map((c) => (
+          <label class={c === 'message' ? 'large' : undefined}>{libelles[c] ?? c}
+            {c === 'type_travaux' ? <select name={c}><option value="" disabled>Choisir</option>{ordre.map((s) => <option selected={s.id === 'conformite'}>{s.nom}</option>)}</select>
+            : c === 'type_batiment' ? <select name={c}><option value="">Choisir</option><option>Maison</option><option>Appartement</option><option>Commerce ou bureau</option><option>Autre</option></select>
+            : c === 'message' ? <textarea name={c} rows="4"></textarea>
+            : c === 'pv_controle' || c === 'photos_tableau' ? <input type="file" name={c} accept="image/*,application/pdf" />
+            : c === 'echeance' ? <input type="date" name={c} />
+            : <input type="text" name={c} inputmode={c === 'annee_batiment' ? 'numeric' : undefined} />}
+          </label>
+        ))}
+        <div class="large actions"><button class="btn btn--plein" type="submit">Envoyer la demande</button></div>
+        <p class="large" role="status" data-devis-ok></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-devis]')!;
+  const acte = new URLSearchParams(location.search).get('acte');
+  const champActe = form.querySelector<HTMLInputElement>('[name="echeance"]');
+  if (champActe && acte && /^\d{4}-\d{2}-\d{2}$/.test(acte)) champActe.value = acte;
+  const champs = [...form.querySelectorAll<HTMLInputElement>('input, select, textarea')];
+  const cases = document.querySelectorAll<HTMLElement>('.tete .case');
+  const chiffre = document.querySelector('.tete__chiffre')!.firstChild!;
+  const compter = () => {
+    let n = 0;
+    champs.forEach((c, i) => { const rempli = !!c.value.trim(); if (rempli) n++; if (cases[i]) cases[i].dataset.etat = rempli ? 'plein' : 'barre'; });
+    chiffre.textContent = `${n}/${champs.length}`;
+  };
+  form.addEventListener('input', compter);
+  form.addEventListener('change', compter);
+  compter();
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    form.querySelector('[data-devis-ok]')!.textContent = 'Démonstration : la demande n’a pas été envoyée.';
+  });
+</script>

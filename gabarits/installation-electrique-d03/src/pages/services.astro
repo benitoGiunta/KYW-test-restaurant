@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Bandeau from '../components/Bandeau.astro';
+import Photo from '../components/Photo.astro';
+import { site, heuresPages } from '../data/site';
+import { u } from '../lib/url';
+const services = site.services;
+---
+<Base title="Services" description={`Les ${services.length} services de ${site.entreprise.nom} : dépannage, rénovation, conformité RGIE, bornes, photovoltaïque, domotique et tertiaire.`}>
+  <Bandeau h={heuresPages.services} titre="Services">
+    <p class="lead">Quatorze façons d’intervenir, chacune avec son prix de départ quand il est connu.</p>
+  </Bandeau>
+  <section class="section">
+    <div class="wrap services">
+      {services.map((s) => (
+        <article class="service" id={s.id}>
+          <div>
+            <p class="mono">{s.situation}</p>
+            <h2>{s.nom}</h2>
+            {s.photo && <Photo src={s.photo.replace('.jpg', '.webp')} alt={s.nom} sizes="(min-width: 56em) 30vw, 100vw" />}
+          </div>
+          <div>
+            <p class="lead">{s.resume}</p>
+            <ul>{s.inclus.map((x) => <li>{x}</li>)}</ul>
+            {s.id === 'bornes' && (
+              <ol class="etapes">{(site.methode ?? []).map((m) => <li><strong>{m.titre}.</strong> {m.texte}</li>)}</ol>
+            )}
+            {s.id === 'tertiaire' && (site.maintenance ?? []).map((m) => <p><strong>{m.nom} :</strong> {m.contenu.join(', ')}.</p>)}
+            {s.id === 'cablage' && <p><a class="lien" href={u('/garanties/')}>Garantie sur les travaux et les équipements</a></p>}
+          </div>
+          <div>
+            {s.fourchette && <p class="mono">{s.nom} : {s.fourchette}</p>}
+            <a class="btn" href={u(`/devis/?service=${s.id}`)}>Je veux ça chez moi</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

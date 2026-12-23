@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import Titre from '../components/Titre.astro';
+import Appel from '../components/Appel.astro';
+import Fiche from '../components/Fiche.astro';
+import { site, symptomes, horairesCourts, adresseLigne } from '../data/site';
+import { u } from '../lib/url';
+const { services, conformite, faq, engagements, zone } = site;
+const depannage = services.find((s) => s.id === 'depannage')!;
+const garantie = engagements?.find((e) => e.titre.startsWith('Câblage'));
+---
+<Base>
+  <section class="outil wrap">
+    <div class="outil__tete">
+      <Titre blanc="Qu’est-ce qui ne marche plus ?" orange="On regarde ça avec vous." />
+      <Appel />
+    </div>
+    <fieldset class="symptomes">
+      <legend class="sr-only">Choisissez ce que vous constatez</legend>
+      <div class="symptomes__grille">
+        {symptomes.map((s, i) => (
+          <>
+            <input class="sx" type="radio" name="symptome" id={`s-${s.slug}`} />
+            <label class="sx__btn" for={`s-${s.slug}`} style={`--c:${i % 2 ? '4 / 7' : '1 / 4'};--r:${Math.floor(i / 2) + 1}`}>{s.bouton}</label>
+            <section class="fiche" aria-labelledby={`t-${s.slug}`}>
+              <h2 class="fiche__titre" id={`t-${s.slug}`}>{s.titre}</h2>
+              <Fiche s={s} />
+            </section>
+          </>
+        ))}
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <h2 class="section__title">Ce que fait Dyvelec</h2>
+      <div>
+        <ul class="filets">
+          <li>Recherche de panne et intervention</li>
+          {depannage.inclus.map((v) => <li>{v}</li>)}
+        </ul>
+        <p class="sous">Et aussi</p>
+        <ul class="puces">
+          {services.filter((s) => s.id !== 'depannage').map((s) => <li><a class="link" href={u(`/services/#${s.id}`)}>{s.nom}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bandeau">
+    <div class="wrap bandeau__inner">
+      <h2 class="bandeau__titre">Horaires et zone</h2>
+      <p>{horairesCourts()}.</p>
+      <p>{zone.communes.slice(0, 4).join(', ')} et l’axe E411 jusqu’au sud de Bruxelles. <a class="link" href={u('/zone/')}>Voir les communes</a></p>
+      <p>{adresseLigne()}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap moities" data-reveal="fade">
+      <div class="stack">
+        <h2 class="section__title">Garanties</h2>
+        <p class="exemple">Certifications à confirmer (illustratif)</p>
+        {garantie && <p><strong>Câblage structuré.</strong> {garantie.texte}</p>}
+        <p><a class="link" href={u('/garanties/')}>Certifications et garanties</a></p>
+      </div>
+      <div class="stack">
+        <h2 class="section__title">Conformité RGIE</h2>
+        <ol class="etapes">{conformite.etapes.map((e) => <li><strong>{e.titre}.</strong> {e.texte}</li>)}</ol>
+        <p>Après une vente, {conformite.delai_legal.replace(/^18 mois/, 'vous avez 18\u00a0mois pour la mise en conformité,')}.</p>
+        <p><a class="link" href={u('/conformite/')}>La mise en conformité</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <h2 class="section__title">Questions</h2>
+      <div class="accordeon">
+        {faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage, prefersReducedMotion } from '../engine';
+  onPage(() => {
+    const grille = document.querySelector<HTMLElement>('.symptomes__grille');
+    if (!grille) return;
+    const boutons = Array.from(grille.querySelectorAll<HTMLElement>('.sx__btn'));
+    const large = matchMedia('(min-width: 1000px)');
+    // Bureau : au premier choix, la grille passe de 3 × 2 à 2 × 3 pour faire place à la fiche.
+    // Les boutons glissent vers leur nouvelle case en 250 ms (FLIP) au lieu de sauter.
+    let avant: DOMRect[] | null = null;
+    const note = () => { avant = large.matches && !prefersReducedMotion() ? boutons.map((b) => b.getBoundingClientRect()) : null; };
+    const go = (e: Event) => {
+      if (avant) {
+        const a = avant;
+        boutons.forEach((b, i) => {
+          const r = b.getBoundingClientRect();
+          const dx = a[i].left - r.left, dy = a[i].top - r.top;
+          if (Math.abs(dx) + Math.abs(dy) > 1) {
+            b.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 250, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
+          }
+        });
+        avant = null;
+        return;
+      }
+      // Mobile : la fiche fermée au-dessus ne doit pas emporter le bouton choisi hors de l'écran.
+      (e.target as HTMLInputElement).labels?.[0]?.scrollIntoView({ block: 'nearest' });
+    };
+    grille.addEventListener('pointerdown', note, true);
+    grille.addEventListener('keydown', note, true);
+    grille.addEventListener('change', go);
+    return () => {
+      grille.removeEventListener('pointerdown', note, true);
+      grille.removeEventListener('keydown', note, true);
+      grille.removeEventListener('change', go);
+    };
+  });
+</script>

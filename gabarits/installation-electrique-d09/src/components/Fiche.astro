@@ -1,0 +1,30 @@
+---
+// Fiche de réalisation : uniquement titre, commune, texte, matériel et photos du client.
+import { site, dimensions } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { slug: string; large?: boolean }
+const { slug, large = false } = Astro.props;
+const r = site.realisations.find((x) => x.slug === slug)!;
+const n = r.photos.length;
+const sizes = `(max-width: 767px) ${Math.round(92 / n)}vw, ${Math.round((large ? 52 : 40) / n)}vw`;
+// Légende : seulement si le texte apporte au moins deux mots absents du titre (sinon il le répète).
+const mots = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((m) => m.length > 3);
+const duTitre = new Set(mots(r.titre).map((m) => m.replace(/s$/, '')));
+const legende = mots(r.texte).filter((m) => !duTitre.has(m.replace(/s$/, ''))).length >= 2;
+---
+<article class="fiche" id={r.slug} data-type={r.type}>
+  <div class="fiche__photos">
+    {r.photos.map((p) => {
+      const d = dimensions[p.src];
+      const petit = p.src.replace('.webp', '-640.webp');
+      return (
+        <figure>
+          <img src={asset(p.src)} srcset={d.largeur > 640 ? `${asset(petit)} 640w, ${asset(p.src)} ${d.largeur}w` : undefined} sizes={sizes} width={d.largeur} height={d.hauteur} alt={p.alt} loading="lazy" decoding="async" />
+        </figure>
+      );
+    })}
+  </div>
+  <h3>{r.titre}</h3>
+  {legende && <p>{r.texte}</p>}
+  {(r.commune || r.materiel?.length > 0) && <p class="muted">{[r.commune, r.materiel?.join(', ')].filter(Boolean).join(' · ')}</p>}
+</article>

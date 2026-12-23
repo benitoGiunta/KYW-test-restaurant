@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import EnTete from '../components/EnTete.astro';
+import Actions from '../components/Actions.astro';
+import Img from '../components/Img.astro';
+import { site, tirage, verbes } from '../data/site';
+const cle = (src: string) => src.replace(/^photos\/|\.webp$/g, '');
+const unes = site.realisations.map((r) => cle(r.photos[0].src));
+// Texte d'une fiche : affiché seulement s'il dit autre chose que le titre (jamais « Tableau électrique / Tableau électrique. »).
+const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').replace(/\b(eclairage|installation|dans|un|une|de|des|sur|le|la)\b/g, '').replace(/s\b/g, '').replace(/ +/g, ' ').trim();
+const redite = (r: (typeof site.realisations)[number]) => norm(r.texte) === norm(r.titre) || norm(r.titre).includes(norm(r.texte));
+const typesNoms: Record<string, string> = { renovation: 'Éclairage et rénovation', borne: 'Bornes', photovoltaique: 'Photovoltaïque', domotique: 'Domotique', tertiaire: 'Tertiaire et réseau' };
+const types = [...new Set(site.realisations.map((r) => r.type))].filter((t) => typesNoms[t]);
+const situationDe = (r: (typeof site.realisations)[number]) => tirage(cle(r.photos[0].src)).situation;
+---
+<Base title="Réalisations" description="Chantiers de Dyvelec en photos : éclairage, bornes de recharge, photovoltaïque, tableaux et réseau.">
+  <EnTete mot={verbes['realisations']} titre="Réalisations" photos={unes}>
+    <p class="chapo">Les chantiers de l'entreprise, en photos.</p>
+    <Actions />
+  </EnTete>
+  <section class="section">
+    <div class="wrap">
+      <div class="filtre filtre--fiches" role="group" aria-label="Filtrer par type de chantier">
+        {types.map((t) => <button type="button" aria-pressed="false" data-type={t}>{typesNoms[t]}</button>)}
+      </div>
+    </div>
+    <div class="wrap fiches">
+      {site.realisations.map((r) => (
+        <article class="fiche" id={r.slug} data-type={r.type}>
+          <div class="fiche__texte">
+            <h2>{r.titre}</h2>
+            {!redite(r) && <p>{r.texte}</p>}
+            {r.materiel.length > 0 && <p class="note">Matériel : {r.materiel.join(', ')}</p>}
+            {(r.commune || r.annee) && <p class="note">{[r.commune, r.annee].filter(Boolean).join(', ')}</p>}
+            <Actions situation={situationDe(r)} libelle="Un devis pour ça" />
+          </div>
+          <div class="fiche__photos">
+            {r.photos.map((p) => <figure><Img photo={cle(p.src)} alt={p.alt} sizes="(max-width: 767px) 100vw, 420px" /></figure>)}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const boutons = [...document.querySelectorAll<HTMLButtonElement>('.filtre--fiches [data-type]')];
+    if (!boutons.length) return;
+    const fiches = [...document.querySelectorAll<HTMLElement>('.fiche[data-type]')];
+    const offs = boutons.map((b) => {
+      const go = () => {
+        const actif = b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.type!;
+        boutons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.type === actif)));
+        fiches.forEach((f) => (f.hidden = !!actif && f.dataset.type !== actif));
+      };
+      b.addEventListener('click', go);
+      return () => b.removeEventListener('click', go);
+    });
+    return () => offs.forEach((f) => f());
+  });
+</script>

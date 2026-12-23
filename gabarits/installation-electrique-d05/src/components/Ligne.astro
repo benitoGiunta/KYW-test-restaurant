@@ -1,0 +1,13 @@
+---
+// Ligne de lumière posée sur une photo : SVG statique (version reduced motion et sans JS). Sous .motion, motion/ligne.ts la retrace sur un canvas.
+// Points en % de l'image ; la case doit garder le ratio de l'image.
+import type { Point } from '../data/site';
+interface Props { points: Point[]; points_allumes?: number[]; class?: string }
+const { points, points_allumes, class: cls } = Astro.props;
+const d = points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
+const allumes = points.map((pt, i) => [pt, i] as const).filter(([[x, y], i]) => (points_allumes ? points_allumes.includes(i) : x > 1 && x < 99 && y > 1 && y < 99));
+---
+<span class:list={['ligne', cls]} data-ligne data-points={points.map((p) => p.join(',')).join(' ')} aria-hidden="true">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path d={d} pathLength="1" /></svg>
+  {allumes.map(([[x, y], i]) => <span class="point" data-i={i} style={`left:${x}%;top:${y}%`}></span>)}
+</span>

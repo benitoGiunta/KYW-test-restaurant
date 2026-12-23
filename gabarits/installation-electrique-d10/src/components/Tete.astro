@@ -1,0 +1,19 @@
+---
+// Tête des pages intérieures : la maquette reste la signature, réglée sur l'appareil et l'heure de la page.
+import Maquette from './Maquette.astro';
+import { telHref, site, type IdEtat, type IdAppareil } from '../data/site';
+import { u } from '../lib/url';
+interface Props { titre: string; etat?: IdEtat; focus?: IdAppareil; devis?: string; bouton?: string; compacte?: boolean }
+const { titre, etat, focus, devis, bouton = 'Demander un devis', compacte = false } = Astro.props;
+---
+<div class:list={['wrap tete', { 'tete--compacte': compacte }]}>
+  <div class="tete__texte">
+    <h1>{titre}</h1>
+    <slot />
+    <div class="actions">
+      <a class="btn btn--primary" href={Astro.url.pathname.includes('/devis') ? '#formulaire' : u('/devis/') + (devis ? `?equipement=${devis}` : '')}>{bouton}</a>
+      <a class="btn" href={telHref()}>Appeler le {site.entreprise.telephone}</a>
+    </div>
+  </div>
+  <Maquette {etat} {focus} />
+</div>

@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import Entete from '../../components/Entete.astro';
+import Feuille from '../../components/Feuille.astro';
+import { site, textes, marquesParService } from '../../data/site';
+import { ligneService } from '../../lib/lignes';
+import { u } from '../../lib/url';
+
+export const getStaticPaths = () => site.services.map((s) => ({ params: { id: s.id } }));
+const s = site.services.find((x) => x.id === Astro.params.id)!;
+const marques = (site.marques ?? []).filter((m) => marquesParService[s.id]?.includes(m.role));
+const faqBorne = s.id === 'bornes' ? site.faq!.slice(0, 5) : [];
+---
+<Base title={s.nom} description={`${s.nom} : ${s.resume}`}>
+  <Entete titre={s.nom} chapo={s.situation} />
+  <Feuille lignes={[ligneService(s.id)]} courant={s.id} />
+  <section class="section">
+    <div class="wrap">
+      <div class="texte">
+        <p class="lead">{s.resume}</p>
+        <h2 class="section__title">Ce qui est compris</h2>
+        <ul class="liste">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+  {s.id === 'bornes' && site.methode && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="section__title">Comment se passe la pose d’une borne</h2>
+        <ol class="numeros">{site.methode.map((m) => <li><h3>{m.titre}</h3><p>{m.texte}</p></li>)}</ol>
+      </div>
+    </section>
+  )}
+  {s.id === 'tertiaire' && site.maintenance?.map((m) => (
+    <section class="section">
+      <div class="wrap">
+        <div class="texte">
+          <h2 class="section__title">{m.nom}</h2>
+          <ul class="liste">{m.contenu.map((c) => <li>{c}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+  ))}
+  {marques.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="texte">
+          <h2 class="section__title">Marques</h2>
+          <p class="communes">{marques.map((m) => m.nom).join(', ')}.</p>
+        </div>
+      </div>
+    </section>
+  )}
+  {faqBorne.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="texte">
+          <h2 class="section__title">{textes.questions.titre}</h2>
+          <div class="questions">{faqBorne.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}</div>
+        </div>
+      </div>
+    </section>
+  )}
+  <section class="section">
+    <div class="wrap"><p><a class="link" href={u('/services/')}>Tous les services</a></p></div>
+  </section>
+</Base>

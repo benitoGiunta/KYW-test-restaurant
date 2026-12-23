@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Notice from '../components/Notice.astro';
+import Appel from '../components/Appel.astro';
+import { Z, type Ligne } from '../data/notices';
+import { site } from '../data/site';
+const zones = [
+  { zone: Z.differentiel, etiquette: 'Différentiel' }, { zone: Z.disjoncteurs, etiquette: 'Disjoncteurs' },
+  { zone: Z.rail, etiquette: 'Rail libre' }, { zone: Z.borniers, etiquette: 'Borniers' },
+];
+const lignes: Ligne[] = site.forfaits!.map((f, i) => ({
+  id: `forfait-${i + 1}`, titre: f.nom, prix: `à partir de ${f.a_partir_de}`, texte: [], liste: f.inclus,
+  lien: { href: '/devis/', label: 'Demander un devis' }, ...zones[i % zones.length],
+}));
+const auto = site.services.find((s) => s.id === 'autoconstruction')!;
+---
+<Base title="Tarifs" description="Les forfaits de départ de Dyvelec, hors TVA : dépannage, rénovation, installation, diagnostic et conformité.">
+  <Notice titre="Tarifs de départ" chapo="Des prix « à partir de », hors TVA. Le devis, gratuit, fixe le montant de votre chantier." lignes={lignes} />
+  <section class="section">
+    <div class="wrap duo duo--filets">
+      <div class="stack">
+        <h2 class="section__titre">Le devis</h2>
+        {site.engagements!.filter((e) => e.titre === 'Transparence des tarifs').map((e) => <p>{e.texte}</p>)}
+      </div>
+      <div class="stack">
+        <h2 class="section__titre">{auto.nom}</h2>
+        <ul class="puces">{auto.inclus.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+  <Appel />
+</Base>

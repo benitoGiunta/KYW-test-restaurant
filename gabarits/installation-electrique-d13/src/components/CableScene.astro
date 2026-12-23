@@ -1,0 +1,133 @@
+---
+// La signature. Coordonnées 1200x750 à partir de 1200 x 790 px (la scène doit tenir dans la fenêtre) ; en dessous, câble vertical sans épingle.
+// Mouvement : à partir de 1200 x 790 px, épingle de 300vh, câble tracé en scrub, étapes et borne allumées au passage.
+// En dessous, le fil vertical se tire au défilement (sans épingle). Sans JS ou en mouvement réduit : tout est allumé.
+import { site, accueil, lieux, faqDeEtape, dimensions } from '../data/site';
+import { u, asset } from '../lib/url';
+const { methode } = site;
+---
+<section class="scene-wrap" id="cable" data-cable>
+  <div class="scene wrap">
+    <h2 class="scene__titre">Le câble</h2>
+    <figure class="scene__medaillon">
+      <img src={asset('photos/medaillon-tableau.webp')} width={dimensions['photos/medaillon-tableau.webp'].largeur} height={dimensions['photos/medaillon-tableau.webp'].hauteur} alt="Disjoncteurs et borniers d’un tableau électrique" loading="lazy" decoding="async" />
+      <figcaption>{accueil.legendeSchema}</figcaption>
+    </figure>
+    <svg class="scene__cable" viewBox="0 0 1200 750" aria-hidden="true">
+      <path data-cable-path d="M96,183 C96,330 170,420 290,420 S470,490 570,490 S760,575 880,575 C990,575 1080,500 1080,227" />
+      <circle data-station cx="290" cy="420" r="11" /><circle data-station cx="570" cy="490" r="11" /><circle data-station cx="880" cy="575" r="11" />
+    </svg>
+    <ol class="scene__etapes">
+      {methode.map((m, i) => (
+        <li class={`etape carte etape--${i + 1}`} data-etape>
+          <h3><a href={u('/faq/') + '#' + faqDeEtape[i]}>{m.titre}</a></h3>
+          <p>{m.texte}</p>
+          {lieux.map((l, j) => <p class="etape__lieu" data-l={l.id} hidden={j > 0}>{l.etapes[i]}</p>)}
+          <p><a class="link" href={u('/devis/') + '?type=bornes&lieu=domicile'} data-devis-lieu>Devis pour cette étape</a></p>
+        </li>
+      ))}
+    </ol>
+    <figure class="scene__borne">
+      <img src={asset('photos/borne-detouree.webp')} width={dimensions['photos/borne-detouree.webp'].largeur} height={dimensions['photos/borne-detouree.webp'].hauteur} alt="Borne de recharge Easee sur son poteau" loading="lazy" decoding="async" />
+      <span class="temoin" aria-hidden="true"></span>
+    </figure>
+    <div class="scene__lieux">
+      <div class="lieux" role="group" aria-label="Pour quel lieu ?">
+        {lieux.map((l, i) => <button type="button" data-lieu={l.id} aria-pressed={i === 0 ? 'true' : 'false'}>{l.nom}</button>)}
+      </div>
+      <a class="btn btn--primary" href={u('/devis/') + '?type=bornes&lieu=domicile'} data-devis-lieu>Devis borne</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onPage, prefersReducedMotion } from '../engine';
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Fraction du tracé la plus proche de chaque station (les pastilles sont posées sur le câble).
+  function fractions(path: SVGPathElement, pts: SVGCircleElement[]) {
+    const L = path.getTotalLength();
+    return pts.map((c) => {
+      const cx = c.cx.baseVal.value, cy = c.cy.baseVal.value;
+      let best = 0, d = Infinity;
+      for (let i = 0; i <= 400; i++) {
+        const p = path.getPointAtLength((L * i) / 400);
+        const dd = (p.x - cx) ** 2 + (p.y - cy) ** 2;
+        if (dd < d) { d = dd; best = i / 400; }
+      }
+      return best;
+    });
+  }
+
+  onPage(() => {
+    const scene = document.querySelector<HTMLElement>('[data-cable]');
+    if (!scene) return;
+    const click = (e: Event) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-lieu]');
+      if (!b) return;
+      const lieu = b.dataset.lieu!;
+      scene.querySelectorAll<HTMLButtonElement>('button[data-lieu]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      scene.querySelectorAll<HTMLElement>('[data-l]').forEach((p) => { p.hidden = p.dataset.l !== lieu; });
+      scene.querySelectorAll<HTMLAnchorElement>('[data-devis-lieu]').forEach((a) => {
+        a.href = a.href.split('?')[0] + `?type=bornes&lieu=${lieu}` + (lieu === 'copropriete' ? '&rappel=1' : '');
+        if (!a.classList.contains('link')) a.textContent = lieu === 'copropriete' ? 'Être rappelé' : 'Devis borne';
+      });
+      ScrollTrigger.refresh();
+    };
+    scene.addEventListener('click', click);
+    const off = () => scene.removeEventListener('click', click);
+    if (prefersReducedMotion()) return off;
+
+    const path = scene.querySelector<SVGPathElement>('[data-cable-path]')!;
+    const stations = [...scene.querySelectorAll<SVGCircleElement>('[data-station]')];
+    const etapes = [...scene.querySelectorAll<HTMLElement>('[data-etape]')];
+    const borne = scene.querySelector<HTMLElement>('.scene__borne')!;
+    const allume = (el: Element, on: boolean) => el.classList.toggle('is-on', on);
+    const mm = gsap.matchMedia();
+
+    // Bureau : la scène est épinglée, le câble part du tableau et arrive à la borne.
+    mm.add('(min-width: 1200px) and (min-height: 790px)', () => {
+      const L = path.getTotalLength();
+      const fr = fractions(path, stations);
+      scene.classList.add('is-anim');
+      gsap.set(path, { strokeDasharray: L, strokeDashoffset: L });
+      const maj = (p: number) => {
+        const c = Math.min(1, p / 0.82); // le dernier sixième du parcours allume la borne
+        fr.forEach((f, i) => { allume(stations[i], c >= f); allume(etapes[i], c >= f - 0.02); });
+        allume(borne, p >= 0.9);
+      };
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: scene, start: 'top top', end: '+=200%', pin: true, scrub: 0.6, onUpdate: (st) => maj(st.progress) },
+      });
+      tl.to(path, { strokeDashoffset: 0, duration: 0.82 })
+        .fromTo(borne, { y: 24 }, { y: 0, duration: 0.18, ease: 'power2.out' }, 0.82);
+      maj(0);
+      return () => {
+        scene.classList.remove('is-anim');
+        [...stations, ...etapes, borne].forEach((el) => el.classList.remove('is-on'));
+      };
+    });
+
+    // Colonne : le fil vertical se tire au défilement, chaque étape s'allume quand il l'atteint.
+    mm.add('not all and (min-width: 1200px) and (min-height: 790px)', () => {
+      scene.classList.add('is-anim');
+      gsap.fromTo(scene, { '--fil': 0 }, {
+        '--fil': 1, ease: 'none',
+        scrollTrigger: { trigger: scene, start: 'top 65%', end: 'bottom 75%', scrub: 0.4 },
+      });
+      [...etapes, borne].forEach((el) => ScrollTrigger.create({
+        trigger: el, start: 'top 62%',
+        onEnter: () => allume(el, true), onLeaveBack: () => allume(el, false),
+      }));
+      return () => {
+        scene.classList.remove('is-anim');
+        scene.style.removeProperty('--fil');
+        [...etapes, borne].forEach((el) => el.classList.remove('is-on'));
+      };
+    });
+    return () => { off(); mm.revert(); };
+  });
+</script>

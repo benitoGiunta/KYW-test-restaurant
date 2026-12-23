@@ -1,0 +1,1 @@
+import{o}from"./index.B_FeHvO4.js";o(()=>{const e=document.querySelector("[data-devis]");if(!e)return;const t=n=>{n.preventDefault(),e.querySelector("[data-devis-ok]").textContent="Démonstration : la demande n’a pas été envoyée."};return e.addEventListener("submit",t),()=>e.removeEventListener("submit",t)});

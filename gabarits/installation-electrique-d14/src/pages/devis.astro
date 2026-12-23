@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Notice from '../components/Notice.astro';
+import FormDevis from '../components/FormDevis.astro';
+import { photographier } from '../data/notices';
+import { site, telHref, adresseLigne } from '../data/site';
+const { entreprise, devis } = site;
+---
+<Base title="Devis et contact" description={`Demander un devis à ${entreprise.nom} : photo du tableau, formulaire ou téléphone ${entreprise.telephone}.`}>
+  <Notice titre="Devis : trois photos suffisent" chapo={`${devis.mention ?? 'Devis gratuit'}. Voici quoi photographier.`} lignes={photographier}>
+    <div slot="actions" class="actions">
+      <a class="btn btn--plein" href="#demande">Remplir la demande</a>
+      <a class="btn" href={telHref()}>Appeler</a>
+    </div>
+  </Notice>
+  <section class="section section--surface" id="demande">
+    <div class="wrap duo">
+      <div class="stack">
+        <h2 class="section__titre">Votre demande</h2>
+        <p><a class="link" href={telHref()}>{entreprise.telephone}</a></p>
+        {entreprise.email && <p><a class="link" href={`mailto:${entreprise.email}`}>{entreprise.email}</a></p>}
+        {entreprise.whatsapp && <p><a class="link" href={entreprise.whatsapp} rel="noopener">WhatsApp</a></p>}
+        <p class="muted">{adresseLigne()}</p>
+        <h3 class="devis__titre">Après l’envoi</h3>
+        <ol class="devis__suite">
+          <li>{entreprise.nom} regarde vos photos et le PV.</li>
+          <li>On vous rappelle pour préciser ce qui manque{devis.visite_technique ? `, visite technique ${devis.visite_technique}` : ''}.</li>
+          <li>{devis.mention ?? 'Devis'} et écrit, par circuit et par poste.</li>
+        </ol>
+        <p>Délai de réponse : {devis.delai_reponse ?? 'non publié, à confirmer'}.</p>
+        {!devis.visite_technique && <p>Visite technique sur place : gratuite ou facturée, à confirmer.</p>}
+        {(!devis.delai_reponse || !devis.visite_technique) && <p class="exemple">Données non publiées par l’entreprise (mention illustrative).</p>}
+      </div>
+      <FormDevis />
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Schema from '../components/Schema.astro';
+import Planche from '../components/Planche.astro';
+import { site, telHref, plan, conformitePage, bornesPage, avisPage, zonePage } from '../data/site';
+import { u } from '../lib/url';
+const { conformite, methode, avis, entreprise, zone } = site;
+---
+<Base planche={1}>
+  <section class="planche wrap cadre">
+    <header class="ouverture">
+      <h1>{plan.titre}</h1>
+      <div>
+        <p>{plan.chapo}</p>
+        <p class="small"><a class="link" href={telHref()}>Appeler le {entreprise.telephone}</a></p>
+      </div>
+    </header>
+    <Schema />
+  </section>
+
+  <Planche titre={conformitePage.titre} num={2}>
+    <ol class="etapes">
+      {conformite.etapes.map((e) => <li><span class="repere">{e.n}</span><h3>{e.titre}</h3><p>{e.texte}</p></li>)}
+    </ol>
+    <p class="lead">{conformitePage.delaiTexte}</p>
+    <div class="actions"><a class="btn" href={u('/conformite/')}>Lire la planche conformité</a></div>
+  </Planche>
+
+  <Planche titre={bornesPage.titre} num={3}>
+    <ol class="etapes">
+      {methode.map((m) => <li><span class="repere">{m.n}</span><h3>{m.titre}</h3><p>{m.texte}</p></li>)}
+    </ol>
+    <p class="lead">{bornesPage.delestageTexte}</p>
+    <div class="actions"><a class="btn" href={u('/bornes/')}>Lire la planche bornes</a></div>
+  </Planche>
+
+  {avis && avis.map((a) => (
+    <figure class="wrap planche">
+      <blockquote class="portee">« {a.texte} »</blockquote>
+      <figcaption class="small muted">{a.auteur}. {avisPage.note}</figcaption>
+    </figure>
+  ))}
+
+  <section class="wrap planche">
+    <p>{zonePage.chapo} <a class="link" href={u('/zone/')}>Voir les {zone.communes.length} communes citées</a></p>
+  </section>
+</Base>
+
+<style>
+  .ouverture { display: grid; gap: var(--u); margin-bottom: calc(var(--u) * 2); border-bottom: 1px solid var(--c-fg); padding-bottom: var(--u); }
+  @media (min-width: 900px) { .ouverture { grid-template-columns: auto minmax(0, 30rem); justify-content: space-between; align-items: end; } }
+  figure.planche { text-align: center; }
+</style>

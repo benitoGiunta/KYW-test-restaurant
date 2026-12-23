@@ -1,0 +1,24 @@
+---
+// Héros des pages intérieures : fond de l'heure, titre, lieu éclairé en photo, règle horaire avec l'heure de la page.
+import Photo from './Photo.astro';
+import Regle from './Regle.astro';
+import { heure, dimensions } from '../data/site';
+interface Props { h: number; titre: string; photo?: string; alt?: string; inconnue?: boolean; lieu?: string }
+const { h, titre, photo, alt, inconnue = false, lieu } = Astro.props;
+const j = heure(h);
+const src = photo ?? j.photo;
+const portrait = dimensions[src].hauteur > dimensions[src].largeur;
+---
+<section class:list={['bandeau', { 'bandeau--nuit': j.encre !== '#1C1A18' }]} style={`--fond:${j.fond};--texte:${j.encre}`}>
+  <div class="wrap bandeau__grille">
+    <div class="bandeau__texte">
+      <p class="mono bandeau__heure">{inconnue ? '?h' : `${j.h}h00, ${(lieu ?? j.lieu).toLowerCase()}`}</p>
+      <h1 class="bandeau__titre">{titre}</h1>
+      <slot />
+    </div>
+    <figure class:list={['bandeau__photo', { 'bandeau__photo--portrait': portrait }]}>
+      <Photo src={src} alt={alt ?? j.alt} priorite sizes="(min-width: 56em) 45vw, 100vw" />
+    </figure>
+  </div>
+  <div class="wrap"><Regle actif={j.h} inconnue={inconnue} /></div>
+</section>

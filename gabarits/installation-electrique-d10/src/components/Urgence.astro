@@ -1,0 +1,33 @@
+---
+// Bloc urgence obligatoire : appel direct, tarif, disponibilités, consignes, communes de dépannage.
+// Les champs absents des données (plages, frais de déplacement) sont marqués illustratifs.
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const { urgence, zone, entreprise } = site;
+const plages = (urgence.plages ?? entreprise.horaires_bureau?.filter((h) => h.heures !== 'Fermé') ?? []).map((h) => `${h.jours.toLowerCase()}, ${h.heures}`).join(' ; ');
+---
+<section class="section urgence" aria-labelledby="titre-urgence">
+  <div class="wrap urgence__grille">
+    <div class="stack">
+      <h2 class="section__title" id="titre-urgence">Plus de courant ?</h2>
+      <p class="lead">Appelez directement : un électricien vous répond et se déplace pour un dépannage {urgence.tarif_urgence}.</p>
+      <div class="actions"><a class="btn btn--primary" href={telHref()}>Appeler le {urgence.telephone}</a></div>
+      <dl class="urgence__infos">
+        <dt>Disponibilités</dt><dd>{plages}{!urgence.plages && <> <span class="illustratif">hors heures : à confirmer</span></>}</dd>
+        <dt>Déplacement</dt><dd>{urgence.frais_deplacement ?? 'Compris dans le tarif de départ'}{!urgence.frais_deplacement && <> <span class="illustratif">illustratif</span></>}</dd>
+        <dt>Communes</dt><dd>{zone.communes.slice(0, 8).join(', ')}… <a class="link" href={u('/zone/')}>toute la zone</a></dd>
+      </dl>
+    </div>
+    <div class="urgence__consignes">
+      <h3>En attendant l’électricien</h3>
+      <ol>
+        {(urgence.consignes ?? [
+          'Coupez le disjoncteur général au tableau.',
+          'Ne réarmez pas un différentiel qui saute aussitôt.',
+          'Débranchez l’appareil suspect ; ne touchez pas une prise qui chauffe ou sent le brûlé.',
+          'Notez quel interrupteur ou différentiel est tombé, et quand.',
+        ]).map((c: string) => <li>{c}</li>)}
+      </ol>
+    </div>
+  </div>
+</section>

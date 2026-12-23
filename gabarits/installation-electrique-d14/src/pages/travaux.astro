@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Notice from '../components/Notice.astro';
+import Appel from '../components/Appel.astro';
+import type { Ligne } from '../data/notices';
+import { Z } from '../data/notices';
+import { site } from '../data/site';
+const { services, methode, methode_portee, marques, maintenance, engagements } = site;
+// Photo et zone par service (photos du client uniquement ; sans photo du sujet, le tableau).
+const vue: Record<string, Pick<Ligne, 'image' | 'zone' | 'etiquette'>> = {
+  depannage: { zone: Z.differentiel, etiquette: 'Différentiel' },
+  renovation: { zone: Z.disjoncteurs, etiquette: 'Tableau' },
+  installation: { zone: null, etiquette: 'Tableau posé' },
+  conformite: { zone: Z.borniers, etiquette: 'Borniers' },
+  bornes: { image: 'borne-easee-poteau', zone: [0.38, 0.45, 0.4, 0.42], etiquette: 'Borne sur poteau' },
+  photovoltaique: { image: 'panneaux-toit-plat', zone: null, etiquette: 'Toit plat' },
+  batteries: { zone: Z.rail, etiquette: 'Place sur le rail' },
+  domotique: { image: 'tableau-domotique', zone: [0.4, 0.42, 0.4, 0.46], etiquette: 'Modules domotiques' },
+  tertiaire: { image: 'strip-led-mur-magasin', zone: null, etiquette: 'Magasin' },
+  cablage: { image: 'rack-informatique', zone: [0.26, 0.22, 0.42, 0.42], etiquette: 'Baie informatique' },
+  videosurveillance: { image: 'rack-informatique', zone: null, etiquette: 'Câblage' },
+  parlophonie: { image: 'cour-chateau-annevoie', zone: [0.36, 0.4, 0.28, 0.24], etiquette: 'Entrée' },
+  eclairage: { image: 'led-chapelle', zone: null, etiquette: 'Chapelle' },
+  autoconstruction: { zone: Z.disjoncteurs, etiquette: 'Repères' },
+};
+const lignes: Ligne[] = services.map((s) => ({ id: s.id, titre: s.nom, texte: [s.resume], liste: s.inclus, lien: { href: '/devis/', label: 'Demander un devis' }, ...vue[s.id] }));
+---
+<Base title="Tous les travaux" description="Dépannage, rénovation, conformité, bornes, photovoltaïque, domotique, tertiaire : les travaux de Dyvelec autour de Namur.">
+  <Notice titre="Tous les travaux" chapo={`${services.length} familles de travaux, pour la maison et le petit tertiaire.`} lignes={lignes} />
+  <section class="section section--surface">
+    <div class="wrap">
+      <h2 class="section__titre">Une borne de recharge, en trois temps</h2>
+      {methode_portee && <p class="muted">Déroulé publié pour les bornes de recharge.</p>}
+      <ol class="etapes">{methode.map((m) => <li><h3>{m.titre}</h3><p>{m.texte}</p></li>)}</ol>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap duo duo--filets">
+      <div class="stack">
+        <h2 class="section__titre">Maintenance</h2>
+        {maintenance?.map((m) => <><h3>{m.nom}</h3><ul class="puces">{m.contenu.map((c) => <li>{c}</li>)}</ul></>)}
+        {engagements!.filter((e) => e.titre.includes('personnalisée')).map((e) => <p>{e.texte}</p>)}
+      </div>
+      <div class="stack">
+        <h2 class="section__titre">Marques posées</h2>
+        <ul class="marques">{marques?.map((m) => <li><strong>{m.nom}</strong> <span class="muted">{m.role}</span></li>)}</ul>
+      </div>
+    </div>
+  </section>
+  <Appel />
+</Base>

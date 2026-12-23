@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import Appel from '../components/Appel.astro';
+import { site, textes, telHref, scenes } from '../data/site';
+import { u } from '../lib/url';
+const { services, forfaits, engagements, urgence } = site;
+const s = services.find((x) => x.id === 'depannage')!;
+const f = forfaits?.[0];
+const reactivite = engagements?.find((e) => e.titre === 'Réactivité');
+---
+<Base title="Dépannage électrique" description="Panne de courant, prise défectueuse, surchauffe : que couper, qui appeler et ce que comprend le dépannage." photo={scenes.depannage.photo}>
+  <Scene {...scenes.depannage} circuit="Circuit 01">
+    <h1 slot="titre" class="scene__h1">Dépannage&nbsp;: coupez, n’insistez pas.</h1>
+    <p class="lead">{s.resume}</p>
+    <div class="actions">
+      <a class="btn btn--primaire" href={telHref()}>Appeler le {urgence.telephone}</a>
+      <a class="btn" href={u('/devis/')}>Demander un devis</a>
+    </div>
+  </Scene>
+
+  <section class="section wrap">
+    <h2>Ce que vous voyez, ce que vous faites</h2>
+    <ul class="symptomes">
+      {textes.symptomes.valeur.map((x) => <li data-reveal="up"><h3>{x.titre}</h3><p>{x.consigne}</p></li>)}
+    </ul>
+    <p class="exemple">{textes.consigneNote.valeur}</p>
+    <p class="danger">{textes.dangers.valeur}</p>
+  </section>
+
+  <section class="section wrap deux">
+    <div class="stack">
+      <h2>Ce qui est compris</h2>
+      <ul class="liste">{s.inclus.map((x) => <li>{x}</li>)}{f?.inclus.map((x) => <li>{x}</li>)}</ul>
+      {reactivite && <p>« {reactivite.texte} »</p>}
+    </div>
+    <div class="stack">
+      <p class="prix-geant"><span>à partir de</span> <strong>{f?.a_partir_de?.replace(' HTVA', '')}</strong> <span>HTVA</span></p>
+      <p class="exemple">{textes.plages.valeur}</p>
+      <p><a class="link" href={u('/tarifs/')}>Tous les forfaits</a></p>
+    </div>
+  </section>
+
+  <Appel />
+</Base>

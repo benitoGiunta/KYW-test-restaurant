@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import TeteCable from '../components/TeteCable.astro';
+import { site, adresseLigne, coordsCommunes, traceE411 } from '../data/site';
+const { zone } = site;
+// Carte schématique : projection équirectangulaire autour de 50,65° N.
+const X = (lng: number) => (lng - 4.22) * 805;
+const Y = (lat: number) => (50.88 - lat) * 1270;
+const km = ([a, b]: [number, number], [c, d]: [number, number]) => {
+  const r = Math.PI / 180, h = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
+  return Math.round(12742 * Math.asin(Math.sqrt(h)));
+};
+const depart = coordsCommunes.Boninne;
+const communes = zone.communes.filter((c) => coordsCommunes[c]).map((nom) => ({ nom, c: coordsCommunes[nom], km: km(depart, coordsCommunes[nom]) })).sort((a, b) => a.km - b.km);
+const rayon = zone.rayon_km ?? Math.ceil(Math.max(...communes.map((c) => c.km)) / 5) * 5;
+const trace = traceE411.map(([la, lo], i) => `${i ? 'L' : 'M'}${X(lo).toFixed(1)},${Y(la).toFixed(1)}`).join(' ');
+const droite = new Set(['Ixelles', 'Wavre', 'Overijse', 'Tervuren']);
+const dessous = new Set(['Watermael-Boitsfort']);
+---
+<Base title="Zone d’intervention" description="Dyvelec part de Boninne (Namur) et intervient sur l’axe E411 jusqu’au sud de Bruxelles.">
+  <TeteCable titre="Jusqu’où va le câble" chapo="Au départ de Boninne, sur l’axe E411 et au sud de Bruxelles." variante="carte" depart="Boninne"
+    stations={['Namur', 'Gembloux', 'Wavre', 'Bruxelles'].map((nom) => ({ nom }))}>
+    <figure slot="visuel" class="carte-zone">
+      <svg viewBox="0 0 640 560" role="img" aria-label={`Carte schématique : l’E411 de Boninne à Bruxelles et les ${communes.length} communes desservies`}>
+        <path class="carte-zone__e411" d={trace} />
+        <text class="carte-zone__route" x={X(4.69) + 12} y={Y(50.62) + 6}>E411</text>
+        {communes.map((c) => <g class="carte-zone__point"><circle cx={X(c.c[1])} cy={Y(c.c[0])} r="7" /><text x={X(c.c[1]) + (dessous.has(c.nom) ? 0 : droite.has(c.nom) ? 13 : -13)} y={Y(c.c[0]) + (dessous.has(c.nom) ? 24 : 5)} text-anchor={dessous.has(c.nom) ? 'middle' : droite.has(c.nom) ? 'start' : 'end'}>{c.nom}</text></g>)}
+        <g class="carte-zone__depart"><circle cx={X(depart[1])} cy={Y(depart[0])} r="11" /><text x={X(depart[1])} y={Y(depart[0]) + 40} text-anchor="middle">Boninne</text></g>
+      </svg>
+      <figcaption class="muted">Carte schématique, positions approchées.</figcaption>
+    </figure>
+  </TeteCable>
+  <section class="section">
+    <div class="wrap cote">
+      <div class="stack"><h2 class="titre">Communes</h2><p>Au départ de {adresseLigne()}, jusqu’à {rayon} km à vol d’oiseau.</p></div>
+      <ol class="communes">{communes.map((c) => <li><span>{c.nom}</span><span class="communes__km">{c.km} km</span></li>)}</ol>
+    </div>
+  </section>
+</Base>

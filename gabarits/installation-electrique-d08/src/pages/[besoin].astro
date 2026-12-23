@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Ouverture from '../components/Ouverture.astro';
+import Grille from '../components/Grille.astro';
+import { besoins, accordeonMaintenance, garanties, pages, getService, type Besoin } from '../data/site';
+import { u } from '../lib/url';
+export function getStaticPaths() {
+  return besoins.map((b) => ({ params: { besoin: b.chemin.replaceAll('/', '') }, props: { b } }));
+}
+const { b } = Astro.props as { b: Besoin };
+const modules = besoins.map((x) => x.id === b.id
+  ? { id: x.id, u: x.u, titre: x.court, sousTitre: x.sousTitre, couleur: x.couleur, photo: x.photo, alt: x.alt, legende: x.legende, dessin: x.photo ? undefined : ('camera' as const), actif: true }
+  : { id: x.id, u: x.u, titre: x.court, couleur: x.couleur, href: u(x.chemin), mini: true });
+const devis = `${u('/devis/')}?besoin=${b.id}`;
+const cta = b.id === 'maintenance' ? { label: pages.rappel, href: `${devis}&rappel=1` } : { label: pages.cta, href: devis };
+---
+<Base title={b.titre} description={b.accroche}>
+  <Ouverture titre={b.titre} chapo={b.accroche} modules={modules} label="Les quatre besoins" cta={cta} />
+
+  {b.id === 'maintenance' && (
+    <section class="section section--blanc" id="contrat">
+      <div class="wrap bloc">
+        <header><h2>Le contrat</h2><p>Pour les locaux tertiaires.</p></header>
+        <div class="corps accordeon">
+          {accordeonMaintenance.map((a, i) => <details open={i === 0}><summary>{a.titre}</summary><p>{a.texte}</p></details>)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {b.services.map((id) => {
+    const s = getService(id);
+    return (
+      <section class="section" id={s.id}>
+        <div class="wrap bloc">
+          <header><h2>{s.nom === b.titre ? 'Ce qui est compris' : s.nom}</h2></header>
+          <div class="corps stack">
+            {s.resume !== b.accroche && <p class="lead">{s.resume}</p>}
+            <ul class="filets">{s.inclus.map((x) => <li>{x}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  {b.id === 'reseau' && (
+    <section class="section section--blanc">
+      <div class="wrap bloc">
+        <header><h2>Garantie</h2></header>
+        <div class="corps duo">
+          <div><p class="mod__grand">{garanties.cablage.travaux}</p><p>sur les travaux de câblage structuré</p></div>
+          <div><p class="mod__grand">{garanties.cablage.equipements}</p><p>sur les équipements installés ({garanties.cablage.marques})</p></div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {b.realisations.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="titre-section">Chantiers</h2>
+        <Grille slugs={b.realisations} />
+      </div>
+    </section>
+  )}
+
+  <section class={`panneau panneau--${b.couleur} panneau--fin`}>
+    <div class="wrap">
+      <h2 class="titre-section">{b.u} · {b.court}</h2>
+      <a class="btn" href={devis}>{pages.cta}</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,36 @@
+---
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const liens = [
+  { href: u('/'), label: 'Les lots' },
+  { href: u('/conformite/'), label: 'Conformité' },
+  { href: u('/autoconstruction/'), label: 'Autoconstruction' },
+  { href: u('/realisations/'), label: 'Réalisations' },
+  { href: u('/tarifs/'), label: 'Tarifs' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+const tel = site.entreprise.telephone;
+---
+<header class="header">
+  <div class="wrap header__inner">
+    <a class="header__brand" href={u('/')}>{site.entreprise.nom}</a>
+    <nav class="nav nav--large" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    <div class="header__actions">
+      <a class="header__tel" href={telHref()}>{tel}</a>
+      <a class="btn btn--ocre header__devis" href={u('/devis/')} aria-label="Devis rénovation" aria-current={courant(u('/devis/'))}>Devis<span class="header__devis-long">&nbsp;rénovation</span></a>
+      <details class="menu-mobile">
+        <summary>Menu</summary>
+        <nav aria-label="Navigation">
+          <a class="menu-mobile__devis" href={u('/devis/')} aria-current={courant(u('/devis/'))}>Devis rénovation</a>
+          {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+          <a href={u('/faq/')}>Questions</a>
+          <a href={u('/zone/')}>Zone</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,121 @@
+---
+// La scène : une photo du client, un voile noir qui se retire de gauche à droite et le levier.
+// variante « accueil » : servie coupée au premier passage (mémorisé en sessionStorage).
+// variante « page » : même mécanique sur chaque page intérieure, allumée par défaut.
+// variante « coupee » (404) : toujours servie coupée.
+// Sans JS et en reduced motion : allumée.
+import Levier from './Levier.astro';
+import Photo from './Photo.astro';
+interface Props { variante?: 'accueil' | 'page' | 'coupee'; photo: string; alt: string; circuit?: string; position?: string }
+const { variante = 'page', photo, alt, circuit, position = '50% 50%' } = Astro.props;
+---
+<section class={`scene scene--${variante === 'accueil' ? 'accueil' : 'page'}`} data-scene={variante} data-courant="1">
+  {variante !== 'page' && (
+    <script is:inline data-astro-rerun define:vars={{ variante }}>
+      (() => {
+        const s = document.querySelector('[data-scene]');
+        let releve = false;
+        try { releve = sessionStorage.getItem('courant-releve') === '1'; } catch {}
+        if (s && !matchMedia('(prefers-reduced-motion: reduce)').matches && (variante === 'coupee' || !releve)) { s.dataset.courant = '0'; s.dataset.entree = ''; }
+      })();
+    </script>
+  )}
+  <div class="scene__titre">
+    {circuit && <p class="etiquette">{circuit}</p>}
+    <slot name="titre" />
+  </div>
+  <Levier />
+  <div class="scene__suite"><slot /></div>
+  <figure class="scene__media" style={`--pos: ${position}`}>
+    <Photo src={photo} alt={alt} prioritaire sizes="(min-width: 900px) 58vw, 100vw" />
+    <span class="scene__voile" aria-hidden="true"></span>
+  </figure>
+</section>
+
+<script>
+  // Le geste : relever (ou abaisser) la poignée. Draggable sur un proxy, déclenché par le SVG du levier ;
+  // la course est mesurée en unités du viewBox pour rester juste à toute taille. Clic, Entrée, Espace et
+  // flèches basculent d'un coup ; sur l'accueil coupé, un défilement de 30 % de la scène rend aussi la lumière
+  // (observation du défilement, la molette n'est jamais captée).
+  import { gsap } from 'gsap';
+  import { Draggable } from 'gsap/Draggable';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onPage, prefersReducedMotion } from '../engine';
+  gsap.registerPlugin(Draggable, ScrollTrigger);
+
+  const COURSE = 56; // unités du viewBox (120 × 210)
+  const SEUIL = 0.6;
+
+  onPage(() => {
+    const scene = document.querySelector<HTMLElement>('[data-scene]');
+    const levier = scene?.querySelector<HTMLButtonElement>('[data-levier]');
+    const svg = levier?.querySelector<SVGSVGElement>('svg');
+    if (!scene || !levier || !svg) return;
+    let allume = scene.dataset.courant === '1';
+    let finGeste = 0;
+
+    const ecrire = (v: number) => {
+      scene.style.setProperty('--courant', String(v));
+      scene.style.setProperty('--poignee', String(v));
+      scene.dataset.courant = v >= SEUIL ? '1' : '0';
+    };
+    const poser = (on: boolean) => {
+      allume = on;
+      scene.classList.remove('is-geste');
+      scene.style.removeProperty('--courant');
+      scene.style.removeProperty('--poignee');
+      scene.dataset.courant = on ? '1' : '0';
+      if (on) {
+        try { sessionStorage.setItem('courant-releve', '1'); } catch {}
+        garde?.kill();
+        garde = null;
+      }
+    };
+
+    const clic = () => { if (performance.now() - finGeste > 350) poser(!allume); };
+    const touche = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      poser(e.key === 'ArrowUp');
+    };
+    levier.addEventListener('click', clic);
+    levier.addEventListener('keydown', touche);
+
+    let depart = 1;
+    let glisse = false;
+    const [geste] = Draggable.create(document.createElement('div'), {
+      trigger: svg,
+      type: 'y',
+      dragClickables: true,
+      minimumMovement: 3,
+      onPress() { depart = allume ? 1 : 0; glisse = false; },
+      onDragStart() { glisse = true; scene.classList.add('is-geste'); },
+      onDrag(this: Draggable) {
+        const unite = svg.getBoundingClientRect().height / 210;
+        ecrire(gsap.utils.clamp(0, 1, depart - (this.y - this.startY) / (COURSE * unite)));
+      },
+      onRelease() {
+        if (!glisse) return;
+        glisse = false;
+        finGeste = performance.now();
+        poser(parseFloat(scene.style.getPropertyValue('--courant') || '1') >= SEUIL);
+      },
+    });
+
+    let garde: ScrollTrigger | null = null;
+    if (scene.dataset.scene !== 'page' && !allume && !prefersReducedMotion()) {
+      garde = ScrollTrigger.create({
+        start: 0,
+        end: () => scene.offsetHeight * 0.3, // 30 % de la scène défilés depuis le haut de page
+        onLeave: () => { if (!allume) poser(true); },
+      });
+    }
+
+    return () => {
+      levier.removeEventListener('click', clic);
+      levier.removeEventListener('keydown', touche);
+      geste.kill();
+      garde?.kill();
+    };
+  });
+</script>

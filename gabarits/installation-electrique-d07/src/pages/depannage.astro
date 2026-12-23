@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Titre from '../components/Titre.astro';
+import Appel from '../components/Appel.astro';
+import Rail from '../components/Rail.astro';
+import Photo from '../components/Photo.astro';
+import { site, prixDepannage } from '../data/site';
+import { u } from '../lib/url';
+const d = site.services.find((s) => s.id === 'depannage')!;
+const eng = (site.engagements ?? []).filter((e) => e.titre === 'Réactivité' || e.titre === 'Transparence');
+const photo = site.realisations.find((r) => r.slug === 'tableau-electrique')!.photos[0];
+---
+<Base title="Dépannage électrique" description="Dépannage électrique Dyvelec : recherche de panne, diagnostic, devis détaillé pour les travaux plus importants, à partir de 55 € HTVA.">
+  <div class="wrap page">
+    <Titre petit blanc="Dépannage." orange="Ce qui est compris." />
+    <div class="moities">
+      <div class="stack">
+        <p class="lead">{d.resume}</p>
+        <ul class="filets">{d.inclus.map((v) => <li>{v}</li>)}</ul>
+        <p class="prix">{prixDepannage()?.replace(' €', '\u00a0€')}</p>
+        <Appel />
+        <p><a class="link" href={u('/devis/#photo-tableau')}>Envoyer une photo du tableau</a></p>
+        {eng.map((e) => <p class="muted">{e.texte}</p>)}
+      </div>
+      <figure class="cadre"><Photo src={photo.src} alt={photo.alt} sizes="(min-width: 900px) 45vw, 100vw" loading="eager" /></figure>
+    </div>
+  </div>
+  <Rail />
+</Base>

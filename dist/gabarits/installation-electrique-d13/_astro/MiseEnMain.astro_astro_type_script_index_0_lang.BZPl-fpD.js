@@ -1,0 +1,1 @@
+import{o as a}from"./index.QjeShGkj.js";a(()=>{const t=document.querySelector("[data-fonctions]");if(!t)return;const e=n=>{const o=n.target;o.open&&t.querySelectorAll("[data-vue]").forEach(r=>r.toggleAttribute("data-active",r.dataset.vue===o.dataset.fonction))};return t.addEventListener("toggle",e,!0),()=>t.removeEventListener("toggle",e,!0)});

@@ -1,0 +1,148 @@
+---
+// Signature : accordéon à gauche, photo (ou plan) à droite ; la ligne ouverte zoome sur sa zone.
+import type { Ligne } from '../data/notices';
+import { zoom, style } from '../lib/zoom';
+import { photo } from '../lib/photo';
+import { u } from '../lib/url';
+
+interface Props {
+  titre: string;
+  chapo?: string;
+  lignes: Ligne[];
+  image?: string;
+  alt?: string;
+  ouverte?: number;
+  /** 'gauche' : photo à gauche de l'accordéon (≥ 1000 px), pour varier la composition d'une page à l'autre. */
+  variante?: 'gauche';
+}
+const { titre, chapo, lignes, image = 'tableau-electrique', alt = 'Tableau électrique', ouverte = 0, variante } = Astro.props;
+const plan = Astro.slots.has('plan');
+const images = plan ? [] : [...new Set(lignes.map((l) => l.image ?? image))];
+const active = lignes[ouverte];
+const imageActive = active.image ?? image;
+const z = zoom(active.zone);
+const alts: Record<string, string> = {
+  'tableau-electrique': 'Tableau électrique : différentiel, contacteurs, disjoncteurs repérés F1 à F15 et borniers',
+  'tableau-domotique': 'Tableau domotique ouvert, rangées de modules et câbles verts',
+  'bornes-easee-mur-parking': 'Bornes Easee murales dans un parking',
+  'borne-easee-poteau': 'Borne Easee sur poteau dans un parking',
+  'rack-informatique': 'Baie de câblage informatique',
+  'cour-chateau-annevoie': "Éclairage de la cour du château d'Annevoie",
+  'applique-tekna': 'Applique TEKNA allumée',
+  'led-chapelle': 'Plafond de chapelle éclairé par un strip LED',
+  'eclairage-cuisine': 'Éclairage d’une cuisine',
+  'panneaux-toit-plat': 'Panneaux photovoltaïques sur un toit plat',
+  'spots-bureau': 'Bureau éclairé par des spots',
+  'strip-led-mur-magasin': 'Strip LED sur un mur en brique',
+  'luminaires-suspensions': 'Suspensions au-dessus d’un îlot de cuisine',
+};
+const lien = (href: string) => (href.startsWith('#') ? href : u(href));
+---
+<section class:list={['notice wrap is-large', variante && `notice--${variante}`]} data-notice>
+  <div class="notice__tete">
+    <h1 class="notice__titre">{titre}</h1>
+    {chapo && <p class="lead">{chapo}</p>}
+    <slot name="actions" />
+  </div>
+
+  <figure class="notice__vue">
+    <div class="scene">
+      {plan && <div class="calque is-actif" style={`transform:${z.transform}`}><slot name="plan" /></div>}
+      {images.map((n) => {
+        const p = photo(n);
+        const actif = n === imageActive;
+        return (
+          <div class:list={['calque', { 'is-actif': actif }]} data-image={n} style={actif ? `transform:${z.transform}` : undefined}>
+            <img src={p.src} srcset={p.srcset} sizes="(min-width: 1000px) 44vw, 100vw" width={p.width} height={p.height}
+              alt={alts[n] ?? alt} loading={actif ? 'eager' : 'lazy'} fetchpriority={actif ? 'high' : undefined} decoding="async" />
+          </div>
+        );
+      })}
+      <span class="repere" aria-hidden="true" data-repere style={z.repere ? style(z.repere) : undefined} hidden={!z.repere}></span>
+      <span class="etiquette" aria-hidden="true" data-etiquette data-libre={z.etiquette ? undefined : ''} data-droite={z.etiquette?.['--droite'] === '1' ? '' : undefined} data-haut={z.etiquette?.['--bas'] === '0' ? '' : undefined} style={z.etiquette ? style(z.etiquette) : undefined}><span>{active.etiquette}</span></span>
+    </div>
+  </figure>
+
+  <div class="notice__liste">
+    {lignes.map((l, i) => {
+      const v = zoom(l.zone);
+      return (
+        <div class:list={['organe', { 'is-open': i === ouverte }]} id={l.id}>
+          <h2 class="organe__titre">
+            <button type="button" id={`b-${l.id}`} aria-expanded={i === ouverte ? 'true' : 'false'} aria-controls={`p-${l.id}`}
+              data-vue={v.data} data-image={plan ? '' : (l.image ?? image)} data-etiquette={l.etiquette}>
+              <span>{l.titre}</span><span class="organe__signe" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <div class="organe__corps" id={`p-${l.id}`} role="region" aria-labelledby={`b-${l.id}`}>
+            {l.texte.map((t) => <p>{t}</p>)}
+            {l.liste && <ul class="puces">{l.liste.map((x) => <li>{x}</li>)}</ul>}
+            {l.prix && <p class="prix">{l.prix}</p>}
+            {l.exemple && <p class="exemple">{l.exemple}</p>}
+            {l.lien && <a class="btn" href={lien(l.lien.href)}>{l.lien.label}</a>}
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { onPage, prefersReducedMotion, scrollToTarget } from '../engine';
+  import { piloter } from '../motion/vue';
+  onPage(({ intro }) => {
+    const offs: (() => void)[] = [];
+    document.querySelectorAll<HTMLElement>('[data-notice]').forEach((notice) => {
+      const boutons = [...notice.querySelectorAll<HTMLButtonElement>('.organe__titre button')];
+      const calques = [...notice.querySelectorAll<HTMLElement>('.calque')];
+      // Haute définition seulement une fois la page chargée : le zoom agrandit la photo.
+      // sizes = largeur de la case × zoom maximal (3,2), plafonné par la plus grande variante.
+      const net = () => calques.forEach((c) => c.classList.contains('is-actif') && c.querySelector('img')?.setAttribute('sizes', '(min-width: 1000px) 140vw, 320vw'));
+      const vueEl = notice.querySelector<HTMLElement>('.notice__vue')!;
+      // Ordinateur : après chargement. Sinon au premier geste, pour ne pas recharger l'image principale (LCP mobile).
+      const attente = matchMedia('(min-width: 1000px)').matches ? window.setTimeout(net, 1800) : 0;
+      const gestes = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
+      const geste = () => { gestes.forEach((g) => removeEventListener(g, geste)); net(); };
+      gestes.forEach((g) => addEventListener(g, geste, { passive: true }));
+      const ouvert = boutons.find((b) => b.getAttribute('aria-expanded') === 'true') ?? boutons[0];
+      const etiquette = notice.querySelector<HTMLElement>('.etiquette');
+      // Entrée (mouvement permis) : la photo arrive en plan large, puis s'approche de l'organe ouvert.
+      // Le HTML la peint déjà zoomée ; la classe is-large la tient en plan large jusqu'ici, sans saut.
+      const large = !prefersReducedMotion();
+      const vue = piloter(
+        { calques, repere: notice.querySelector<HTMLElement>('.repere')!, etiquette },
+        { image: ouvert.dataset.image!, data: large ? '0 0 1' : ouvert.dataset.vue! },
+      );
+      if (large && etiquette) gsap.set(etiquette, { autoAlpha: 0 });
+      notice.classList.remove('is-large');
+      const ouvrir = (b: HTMLButtonElement) => {
+        boutons.forEach((x) => {
+          const oui = x === b;
+          x.setAttribute('aria-expanded', String(oui));
+          x.closest('.organe')!.classList.toggle('is-open', oui);
+        });
+        vue.aller(b.dataset.image!, b.dataset.vue!, b.dataset.etiquette);
+        net();
+        // Photo épinglée (< 1000 px) : la ligne ouverte vient se poser juste sous la photo, jamais dessous.
+        if (getComputedStyle(vueEl).position === 'sticky' && matchMedia('(max-width: 999px)').matches) {
+          requestAnimationFrame(() => {
+            const bas = vueEl.getBoundingClientRect().bottom + 8;
+            const haut = b.getBoundingClientRect().top;
+            if (haut < bas || haut > innerHeight * 0.75) scrollToTarget(scrollY + haut - bas);
+          });
+        }
+      };
+      boutons.forEach((b) => {
+        const go = () => ouvrir(b);
+        b.addEventListener('click', go);
+        offs.push(() => b.removeEventListener('click', go));
+      });
+      const cible = boutons.find((b) => `#${b.closest('.organe')!.id}` === location.hash);
+      if (cible && cible !== ouvert) ouvrir(cible);
+      else if (large) intro.call(() => vue.aller(ouvert.dataset.image!, ouvert.dataset.vue!, ouvert.dataset.etiquette, 1.3), undefined, 0.25);
+      offs.push(() => { window.clearTimeout(attente); gestes.forEach((g) => removeEventListener(g, geste)); vue.stop(); });
+    });
+    return () => offs.forEach((f) => f());
+  });
+</script>

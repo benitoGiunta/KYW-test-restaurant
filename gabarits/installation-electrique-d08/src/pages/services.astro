@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Ouverture from '../components/Ouverture.astro';
+import { site, pages, groupesServices, getService, methodeBornes } from '../data/site';
+const modules = groupesServices.map((g, i) => ({ id: g.id, u: `U${i + 1}`, titre: g.nom, couleur: g.couleur, href: `#${g.id}` }));
+---
+<Base title={pages.services.titre} description={pages.services.chapo}>
+  <Ouverture titre={pages.services.titre} chapo={pages.services.chapo} modules={modules} label="Familles de services" />
+
+  {groupesServices.map((g) => (
+    <section class="section" id={g.id}>
+      <div class="wrap bloc">
+        <header><h2>{g.nom}</h2></header>
+        <div class="corps">
+          {g.services.map(getService).map((s) => (
+            <article class="service" id={s.id}>
+              <div><h3>{s.nom}</h3><p>{s.resume}</p></div>
+              <ul>{s.inclus.map((x) => <li>{x}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  {site.methode.length > 0 && (
+    <section class="section section--blanc">
+      <div class="wrap bloc">
+        <header><h2>{methodeBornes}</h2></header>
+        <div class="corps"><ol class="etapes">{site.methode.map((m) => <li><b>{m.n}</b><span><strong>{m.titre}</strong><br />{m.texte}</span></li>)}</ol></div>
+      </div>
+    </section>
+  )}
+
+  {site.forfaits && (
+    <section class="section">
+      <div class="wrap bloc">
+        <header><h2>Tarifs de départ</h2></header>
+        <div class="corps">
+          <table class="tableau">
+            <thead><tr><th scope="col">Prestation</th><th scope="col">À partir de</th></tr></thead>
+            <tbody>{site.forfaits.map((f) => <tr><td>{f.nom}<br /><span class="small muted">{f.inclus.join(', ')}</span></td><td>{f.a_partir_de}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {site.marques && (
+    <section class="section">
+      <div class="wrap bloc">
+        <header><h2>Matériel posé</h2></header>
+        <div class="corps"><ul class="filets">{site.marques.map((m) => <li>{m.nom} : {m.role}</li>)}</ul></div>
+      </div>
+    </section>
+  )}
+</Base>

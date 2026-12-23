@@ -1,0 +1,27 @@
+---
+import { site, pages, besoins } from '../data/site';
+import { u } from '../lib/url';
+const liens = [
+  ...besoins.map((b) => ({ href: u(b.chemin), label: b.court })),
+  { href: u('/realisations/'), label: 'Réalisations' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+---
+<header class="header">
+  <div class="wrap header__inner">
+    <a class="header__brand" href={u('/')}>{site.entreprise.nom}</a>
+    <nav class="nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    <details class="menu">
+      <summary>Menu</summary>
+      <nav aria-label="Menu">
+        <a href={u('/')} aria-current={courant(u('/'))}>Accueil</a>
+        {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+      </nav>
+    </details>
+    <a class="btn btn--devis" href={u('/devis/')}>{pages.ctaEntete}</a>
+  </div>
+</header>

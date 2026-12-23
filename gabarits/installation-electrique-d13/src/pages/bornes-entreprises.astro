@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import TeteCable from '../components/TeteCable.astro';
+import MiseEnMain from '../components/MiseEnMain.astro';
+import { site, lieux, telHref } from '../data/site';
+import { u } from '../lib/url';
+const pros = lieux.slice(1);
+const maintenance = site.maintenance ?? [];
+---
+<Base title="Bornes pour copropriétés et entreprises" description="Bornes de recharge pour copropriétés et entreprises : accès par badge RFID, facturation, délestage dynamique. Dyvelec, Boninne (Namur).">
+  <TeteCable titre="Des bornes pour le parking" chapo="Copropriétés et entreprises : des bornes avec accès par badge RFID, facturation des recharges et délestage dynamique." photo="photos/bornes-easee-mur-parking.webp" alt="Bornes Easee murales dans un parking" lieu="entreprise" depart="Tableau de l’immeuble"
+    stations={[{ nom: 'Lignes dédiées' }, { nom: 'Bornes' }, { nom: 'Badge RFID' }, { nom: 'Facturation' }]} />
+  <section class="section">
+    <div class="wrap">
+      <h2 class="titre">Deux lieux</h2>
+      <div class="deux">
+        {pros.map((l) => (
+          <div class="carte stack">
+            <h3>{l.titre}</h3>
+            <ol class="rgie">{site.methode.map((m, i) => <li><strong>{m.titre}.</strong> {l.etapes[i]}</li>)}</ol>
+            <p><a class="btn" href={u('/devis/') + `?type=bornes&lieu=${l.id}&rappel=1`}>Être rappelé</a></p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section"><div class="wrap"><h2 class="titre">Utilisateurs et facturation</h2><MiseEnMain /></div></section>
+  <section class="section">
+    <div class="wrap cote">
+      <h2 class="titre">Côté bâtiment</h2>
+      <div class="stack">
+        {maintenance.map((m) => <><h3>{m.nom}</h3><p>{m.contenu.join('. ')}.</p></>)}
+        {site.services.filter((s) => s.id === 'tertiaire' || s.id === 'cablage').map((s) => <><h3>{s.nom}</h3><p>{s.resume}</p></>)}
+        <p><a class="link" href={telHref()}>Appeler le {site.entreprise.telephone}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

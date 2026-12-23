@@ -1,0 +1,13 @@
+---
+import { dimensions } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { src: string; alt: string; loading?: 'eager' | 'lazy'; sizes?: string; priority?: boolean }
+const { src, alt, loading = 'lazy', sizes = '100vw', priority = false } = Astro.props;
+const d = dimensions[src];
+// Variantes produites par variantes.mjs (640 et 960, jamais plus larges que la source).
+const variantes = [640, 960]
+  .filter((w) => w < d.largeur)
+  .map((w) => `${asset(src.replace('.webp', `-${w}.webp`))} ${w}w`);
+const srcset = variantes.length ? [...variantes, `${asset(src)} ${d.largeur}w`].join(', ') : undefined;
+---
+<img src={asset(src)} srcset={srcset} sizes={srcset ? sizes : undefined} alt={alt} width={d.largeur} height={d.hauteur} loading={priority ? 'eager' : loading} fetchpriority={priority ? 'high' : undefined} decoding="async" />

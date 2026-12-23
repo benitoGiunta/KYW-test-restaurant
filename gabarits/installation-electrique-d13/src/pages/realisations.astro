@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import TeteCable from '../components/TeteCable.astro';
+import Photo from '../components/Photo.astro';
+import { site, fichesRealisations } from '../data/site';
+const { realisations } = site;
+const noms: Record<string, string> = { borne: 'Borne', photovoltaique: 'Photovoltaïque', domotique: 'Domotique', tertiaire: 'Tertiaire', renovation: 'Rénovation' };
+const types = Object.keys(noms).filter((t) => realisations.some((r) => r.type === t));
+const mur = ['bornes-parking', 'chateau-annevoie', 'photovoltaique-toit-plat', 'tableau-domotique', 'eclairage-magasin'].map((s) => realisations.find((r) => r.slug === s)!).filter(Boolean);
+const tri = [...realisations].sort((a, b) => types.indexOf(a.type) - types.indexOf(b.type));
+---
+<Base title="Réalisations" description="Photos de chantiers de Dyvelec : bornes de recharge, photovoltaïque, domotique, tertiaire et rénovation.">
+  <TeteCable titre="Au bout du câble" chapo="Des photos de chantiers de Dyvelec, à filtrer par type de travaux." variante="mur" depart="Chantiers"
+    stations={types.map((t) => ({ nom: noms[t] }))}>
+    <div slot="visuel" class="mur">
+      {mur.map((r, i) => <a class:list={['mur__case', `mur__case--${i + 1}`]} href={`#${r.slug}`}><Photo src={r.photos[0].src} alt={r.photos[0].alt} sizes={i === 0 ? '(max-width: 767px) 100vw, 30vw' : '(max-width: 767px) 50vw, 15vw'} priority={i === 0} /><span>{r.titre}</span></a>)}
+    </div>
+  </TeteCable>
+  <section class="section">
+    <div class="wrap">
+      <h2 class="titre">Chantiers</h2>
+      <div class="lieux" role="group" aria-label="Filtrer par type">
+        <button type="button" data-filtre="" aria-pressed="true">Tout</button>
+        {types.map((t) => <button type="button" data-filtre={t} aria-pressed="false">{noms[t]}</button>)}
+      </div>
+      <ul class="galerie">
+        {tri.map((r) => (
+          <li data-type={r.type} id={r.slug}>
+            <figure><Photo src={r.photos[0].src} alt={r.photos[0].alt} sizes="(max-width: 767px) 100vw, 33vw" /></figure>
+            <h3>{r.titre}</h3>
+            <p class="muted">{noms[r.type]}{r.materiel.length ? ` · ${r.materiel.join(', ')}` : ''}</p>
+            {fichesRealisations[r.slug] && (() => { const f = fichesRealisations[r.slug]; return (
+              <dl class="fiche">
+                <dt>Commune</dt><dd>{r.commune ?? f.commune}</dd>
+                <dt>Année</dt><dd>{r.annee ?? f.annee}</dd>
+                <dt>Ampleur</dt><dd>{f.mesure}</dd>
+                <dt>Contrainte</dt><dd>{r.contrainte ?? f.contrainte} <span class="pastille">illustratif</span></dd>
+              </dl>); })()}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const boutons = [...document.querySelectorAll<HTMLButtonElement>('[data-filtre]')];
+    const click = (e: Event) => {
+      const b = e.currentTarget as HTMLButtonElement;
+      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('li[data-type]').forEach((li) => { li.hidden = !!b.dataset.filtre && li.dataset.type !== b.dataset.filtre; });
+    };
+    boutons.forEach((b) => b.addEventListener('click', click));
+    return () => boutons.forEach((b) => b.removeEventListener('click', click));
+  });
+</script>

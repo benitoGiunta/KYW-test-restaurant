@@ -1,0 +1,26 @@
+---
+// La signature : quatre objets posés sur un même filet, repères 01 à 04. `actif` soulève un lot
+// (pages intérieures) ; `cible` choisit la destination des repères (ancre d'accueil ou page du lot).
+// Phase 2 : accueil épinglé, le lot actif pilote [data-etabli] [data-lot] (classe is-actif).
+import { lots } from '../data/site';
+import { u } from '../lib/url';
+import Objet from './Objet.astro';
+interface Props { actif?: string; cible?: 'ancre' | 'page'; taille?: 'ouverture' | 'bande'; basse?: boolean }
+const { actif, cible = 'page', taille = 'bande', basse = false } = Astro.props;
+const href = (id: string, n: string) => (cible === 'ancre' ? `#lot-${n}` : u(`/lots/${id}/`));
+const sizes = taille === 'ouverture' ? '24vw' : '(max-width: 767px) 26vw, 14vw';
+---
+<nav class:list={['etabli', `etabli--${taille}`, { 'etabli--avec-actif': actif, 'etabli--basse': basse }]} aria-label="Les quatre lots" data-etabli>
+  <ol class="etabli__rang">
+    {lots.map((l, i) => (
+      <li class:list={['etabli__lot', { 'is-actif': l.id === actif }]} style={`--echelle:${l.objet.echelle}`} data-lot={l.n}>
+        <a href={href(l.id, l.n)} aria-current={l.id === actif ? 'true' : undefined}>
+          <span class="etabli__pose">
+            <Objet lot={l} sizes={sizes} eager priorite={i === 0 && taille === 'ouverture'} decoratif />
+          </span>
+          <span class="etabli__repere"><b>{l.n}</b> <span>{l.nom}</span></span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>

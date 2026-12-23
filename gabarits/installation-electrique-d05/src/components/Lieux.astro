@@ -1,0 +1,29 @@
+---
+import { copie, realisation, lignes } from '../data/site';
+import { u } from '../lib/url';
+import Photo from './Photo.astro';
+import Ligne from './Ligne.astro';
+import { dimensions } from '../data/site';
+---
+<ul class="lieux">
+  {copie.lieux.liste.map((l) => {
+    const r = realisation(l.fiche);
+    const p = r.photos.find((x) => x.src.includes(l.photo))!;
+    const d = dimensions[p.src];
+    // Case 3:4 commune : la ligne garde ses points en recadrant le SVG comme l'image (object-fit: cover).
+    const ri = d.largeur / d.hauteur, rc = 3 / 4;
+    const pts = lignes[l.photo].map(([x, y]) => (ri > rc ? [+(((x - 50) * ri) / rc + 50).toFixed(1), y] : [x, +(((y - 50) * rc) / ri + 50).toFixed(1)]) as [number, number]);
+    return (
+      <li class="lieu">
+        <a href={u(`/realisations/${r.slug}/`)}>
+          <span class="cadre lieu__cadre">
+            <Photo src={p.src} alt={p.alt} sizes={ri > rc ? '(max-width: 767px) 180vw, 48rem' : '(max-width: 767px) 100vw, 26rem'} />
+            <Ligne points={pts} />
+          </span>
+          <h3>{l.nom}</h3>
+          <p class="muted">{l.texte}</p>
+        </a>
+      </li>
+    );
+  })}
+</ul>

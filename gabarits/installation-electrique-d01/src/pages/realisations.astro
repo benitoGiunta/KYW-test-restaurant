@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import Photo from '../components/Photo.astro';
+import Appel from '../components/Appel.astro';
+import { site, telHref, scenes } from '../data/site';
+import { u } from '../lib/url';
+const { realisations, avis } = site;
+---
+<Base title="Réalisations" description="Photos de chantiers : éclairage LED, tableaux, bornes de recharge, photovoltaïque, domotique et réseau." photo={scenes.realisations.photo}>
+  <Scene {...scenes.realisations} circuit="Circuit 04">
+    <h1 slot="titre" class="scene__h1">Ce qui s’allume après le passage.</h1>
+    <p class="lead">Les photos publiées par {site.entreprise.nom}, chantier par chantier.</p>
+    <div class="actions">
+      <a class="btn btn--primaire" href={u('/devis/')}>Demander un devis</a>
+      <a class="btn" href={telHref()}>Appeler</a>
+    </div>
+  </Scene>
+
+  <section class="section wrap">
+    <h2 class="sr-only">Les chantiers</h2>
+    <ul class="chantiers">
+      {realisations.map((r) => (
+        <li class="chantier" data-type={r.type}>
+          <div class="chantier__photos">{r.photos.map((p) => <figure><Photo src={p.src} alt={p.alt} /></figure>)}</div>
+          <h3>{r.titre}</h3>
+          <p class="muted">{r.texte}</p>
+          {r.illustratif && <p class="exemple">Exemple illustratif</p>}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {avis && (
+    <section class="section wrap">
+      <h2>Un avis publié sur le site de {site.entreprise.nom}</h2>
+      {avis.map((a) => <blockquote class="avis"><p>« {a.texte} »</p><footer>{a.auteur}</footer></blockquote>)}
+    </section>
+  )}
+
+  <Appel />
+</Base>

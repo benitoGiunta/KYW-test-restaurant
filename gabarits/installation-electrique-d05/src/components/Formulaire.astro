@@ -1,0 +1,46 @@
+---
+// Parcours principal : devis éclairage ou domotique. Démonstration, rien n'est envoyé.
+import { site, copie } from '../data/site';
+interface Props { complet?: boolean }
+const { complet = false } = Astro.props;
+const travaux = ['Éclairage', 'Domotique', ...site.services.filter((s) => s.id !== 'eclairage' && s.id !== 'domotique').map((s) => s.nom)];
+const libelles: Record<string, string> = {
+  type_batiment: 'Type de bâtiment', annee_batiment: 'Année du bâtiment', commune: 'Commune', pv_controle: 'PV de contrôle',
+  photos_tableau: 'Photos du tableau', echeance: 'Échéance (acte ou chantier)',
+};
+const extra = site.devis.champs.filter((c) => libelles[c] && (complet || c === 'commune'));
+---
+<form class="form" data-devis>
+  <p class="muted form__note">{copie.projet.demo}</p>
+  <label>Votre projet <select name="type_travaux">{travaux.map((t) => <option>{t}</option>)}</select></label>
+  <label>Pièce ou lieu <input type="text" name="lieu" /></label>
+  {extra.map((c) => (
+    <label>{libelles[c]}
+      <input type={c === 'echeance' ? 'date' : c === 'pv_controle' || c === 'photos_tableau' ? 'file' : 'text'} name={c} />
+    </label>
+  ))}
+  <label class="form__large">Photos du lieu <input type="file" name="photos" accept="image/*" multiple /></label>
+  <label class="form__large">Message <textarea name="message" rows="4"></textarea></label>
+  <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+  <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+  <div class="form__large actions">
+    <button class="btn btn--primary" type="submit">Envoyer la demande</button>
+    <p role="status" data-devis-ok></p>
+  </div>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    const lieu = new URLSearchParams(location.search).get('lieu');
+    if (lieu) (form.elements.namedItem('lieu') as HTMLInputElement).value = lieu;
+    const go = (e: SubmitEvent) => {
+      e.preventDefault();
+      form.querySelector('[data-devis-ok]')!.textContent = 'Démonstration : la demande n’a pas été envoyée.';
+    };
+    form.addEventListener('submit', go);
+    return () => form.removeEventListener('submit', go);
+  });
+</script>

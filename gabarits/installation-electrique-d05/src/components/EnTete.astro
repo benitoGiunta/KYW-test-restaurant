@@ -1,0 +1,24 @@
+---
+// En-tête des pages intérieures : titre à gauche, photo réelle reliée par la ligne (la signature sur chaque page).
+import { lignes, nomPhoto, dimensions } from '../data/site';
+import Photo from './Photo.astro';
+import Ligne from './Ligne.astro';
+interface Props { titre: string; chapo?: string; photo: string; alt: string }
+const { titre, chapo, photo, alt } = Astro.props;
+const n = nomPhoto(photo);
+const d = dimensions[photo];
+const paysage = d.largeur >= d.hauteur;
+// Photo sans relevé : la ligne passe sous le sujet, au pied de l'image.
+const points = lignes[n] ?? [[0, 93], [30, 90], [70, 94], [100, 91]];
+---
+<section class:list={['entete', 'wrap', paysage ? 'entete--paysage' : 'entete--portrait']}>
+  <div class="entete__texte">
+    <h1 class="entete__titre">{titre}</h1>
+    {chapo && <p class="lead">{chapo}</p>}
+    <slot />
+  </div>
+  <figure class="cadre entete__cadre" style={`aspect-ratio:${d.largeur}/${d.hauteur}`}>
+    <Photo src={photo} alt={alt} priorite sizes={paysage ? '(max-width: 767px) 100vw, 45rem' : '(max-width: 767px) 100vw, 28rem'} />
+    <Ligne points={points} />
+  </figure>
+</section>

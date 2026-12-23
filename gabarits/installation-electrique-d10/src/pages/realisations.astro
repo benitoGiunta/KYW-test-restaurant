@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import Realisations from '../components/Realisations.astro';
+import { site } from '../data/site';
+const energie = (r: (typeof site.realisations)[number]) => r.type === 'borne' || r.type === 'photovoltaique' || r.slug.startsWith('tableau');
+const libelles: Record<string, string> = { borne: 'Bornes', photovoltaique: 'Photovoltaïque', renovation: 'Rénovation', domotique: 'Domotique', tertiaire: 'Tertiaire', installation: 'Neuf' };
+const types = [...new Set(site.realisations.map((r) => r.type))];
+---
+<Base title="Réalisations" description={`Chantiers de ${site.entreprise.nom} : bornes, photovoltaïque, tableaux, éclairage et réseau.`}>
+  <Tete titre="Réalisations" etat="midi">
+    <p class="lead">Des photos de chantiers de Dyvelec, l’énergie d’abord.</p>
+  </Tete>
+  <div class="wrap filtres" role="group" aria-label="Filtrer par type de chantier" data-filtres>
+    <button type="button" data-filtre="" aria-pressed="true">Tous ({site.realisations.length})</button>
+    {types.map((t) => <button type="button" data-filtre={t} aria-pressed="false">{libelles[t] ?? t} ({site.realisations.filter((r) => r.type === t).length})</button>)}
+  </div>
+  <section class="section" data-groupe><div class="wrap"><h2 class="section__title" data-reveal>Énergie</h2><Realisations liste={site.realisations.filter(energie)} /></div></section>
+  <section class="section" data-groupe><div class="wrap"><h2 class="section__title" data-reveal>Éclairage et réseau</h2><Realisations liste={site.realisations.filter((r) => !energie(r))} /></div></section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const barre = document.querySelector<HTMLElement>('[data-filtres]');
+    if (!barre) return;
+    const off = new AbortController();
+    const boutons = [...barre.querySelectorAll<HTMLButtonElement>('[data-filtre]')];
+    barre.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filtre]');
+      if (!b) return;
+      const t = b.dataset.filtre;
+      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('.grille article').forEach((a) => (a.hidden = !!t && a.dataset.type !== t));
+      document.querySelectorAll<HTMLElement>('[data-groupe]').forEach((g) => (g.hidden = !g.querySelector('article:not([hidden])')));
+    }, { signal: off.signal });
+    return () => off.abort();
+  });
+</script>

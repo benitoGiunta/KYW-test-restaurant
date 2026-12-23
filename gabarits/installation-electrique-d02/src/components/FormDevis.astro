@@ -1,0 +1,97 @@
+---
+// Devis en trois étapes (sans JS : les trois blocs restent visibles, un seul envoi). Champ fichier habillé en français.
+import { site, libellesDevis, typesBatiment, devisKyw } from '../data/site';
+const { devis, services } = site;
+const etapes: { titre: string; champs: string[] }[] = [
+  { titre: 'Vos travaux', champs: ['type_travaux', 'type_batiment', 'annee_batiment', 'commune', 'echeance'] },
+  { titre: 'Vos documents', champs: ['pv_controle', 'photos_tableau'] },
+  { titre: 'Vous joindre', champs: ['nom', 'telephone', 'message', 'visite'] },
+];
+const libelles: Record<string, string> = { ...libellesDevis, nom: 'Nom', telephone: 'Téléphone' };
+const presents = new Set([...devis.champs, 'nom', 'telephone', 'visite']);
+---
+<form class="form form--etapes" data-devis>
+  <p class="note form__large">Formulaire de démonstration : rien n'est envoyé. {devis.delai_reponse ?? devisKyw.delai} <span class="pastille">illustratif</span></p>
+  <p class="form__progres form__large" data-progres aria-live="polite" hidden></p>
+  {etapes.map((e, i) => (
+    <fieldset class="form__etape" data-etape={i}>
+      <legend>{i + 1}. {e.titre}</legend>
+      {e.champs.filter((c) => presents.has(c)).map((c) => (
+        c === 'visite' ? (
+          <label class="form__case form__large"><input type="checkbox" name="visite_technique" /> {devisKyw.visite} <span class="pastille">illustratif</span></label>
+        ) : c === 'pv_controle' || c === 'photos_tableau' ? (
+          <div class="fichier">
+            <span class="fichier__libelle">{libelles[c]}</span>
+            <label class="fichier__bouton btn">
+              Choisir {c === 'pv_controle' ? 'un fichier' : 'des photos'}
+              <input class="fichier__champ" type="file" name={c} accept={c === 'photos_tableau' ? 'image/*' : undefined} multiple={c === 'photos_tableau'} data-fichier />
+            </label>
+            <span class="fichier__nom" data-fichier-nom>Aucun fichier choisi</span>
+          </div>
+        ) : (
+          <label class:list={[c === 'message' && 'form__large']}>{libelles[c] ?? c}
+            {c === 'type_travaux' ? <select name={c}>{services.map((s) => <option value={s.id}>{s.nom}</option>)}</select>
+            : c === 'type_batiment' ? <select name={c}>{typesBatiment.map((b) => <option>{b}</option>)}</select>
+            : c === 'message' ? <textarea name={c} rows="4"></textarea>
+            : c === 'echeance' ? <input type="date" name={c} />
+            : c === 'annee_batiment' ? <input type="text" name={c} inputmode="numeric" />
+            : c === 'nom' ? <input type="text" name={c} autocomplete="name" required />
+            : c === 'telephone' ? <input type="tel" name={c} autocomplete="tel" required />
+            : <input type="text" name={c} autocomplete={c === 'commune' ? 'address-level2' : undefined} />}
+          </label>
+        )
+      ))}
+      <div class="form__nav form__large">
+        {i > 0 && <button class="btn" type="button" data-precedent>Retour</button>}
+        {i < etapes.length - 1 ? <button class="btn btn--plein" type="button" data-suivant>Suivant : {etapes[i + 1].titre.toLowerCase()}</button>
+          : <button class="btn btn--plein" type="submit">Envoyer la demande</button>}
+      </div>
+    </fieldset>
+  ))}
+  <p class="form__large" role="status" data-devis-ok></p>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    const voulu = new URLSearchParams(location.search).get('situation');
+    const select = form.querySelector<HTMLSelectElement>('[name="type_travaux"]');
+    if (select && voulu && [...select.options].some((o) => o.value === voulu)) select.value = voulu;
+    const etapes = [...form.querySelectorAll<HTMLFieldSetElement>('[data-etape]')];
+    const progres = form.querySelector<HTMLElement>('[data-progres]')!;
+    let n = 0;
+    const montre = (i: number, focus = false) => {
+      n = i;
+      etapes.forEach((e, k) => (e.hidden = k !== i));
+      progres.hidden = false;
+      progres.textContent = `Étape ${i + 1} sur ${etapes.length}`;
+      if (focus) etapes[i].querySelector<HTMLElement>('input, select, textarea')?.focus();
+    };
+    montre(0);
+    const clic = (e: Event) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      if (b.hasAttribute('data-suivant')) {
+        const champs = [...etapes[n].querySelectorAll<HTMLInputElement>('input, select, textarea')];
+        if (champs.every((c) => c.reportValidity())) montre(n + 1, true);
+      } else if (b.hasAttribute('data-precedent')) montre(n - 1, true);
+    };
+    const fichier = (e: Event) => {
+      const c = e.target as HTMLInputElement;
+      if (!c.matches('[data-fichier]')) return;
+      const nom = c.closest('.fichier')!.querySelector('[data-fichier-nom]')!;
+      const f = c.files ?? [];
+      nom.textContent = f.length === 0 ? 'Aucun fichier choisi' : f.length === 1 ? f[0].name : `${f.length} fichiers choisis`;
+    };
+    const go = (e: SubmitEvent) => {
+      e.preventDefault();
+      form.querySelector('[data-devis-ok]')!.textContent = "Démonstration : la demande n'a pas été envoyée.";
+    };
+    form.addEventListener('click', clic);
+    form.addEventListener('change', fichier);
+    form.addEventListener('submit', go);
+    return () => { form.removeEventListener('click', clic); form.removeEventListener('change', fichier); form.removeEventListener('submit', go); };
+  });
+</script>

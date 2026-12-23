@@ -1,0 +1,103 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { site, textes } from '../data/site';
+import { asset } from '../lib/url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string; // image OG (1200x630) dans public/, chemin sans base : '/og.jpg'
+  theme?: string; // crochet de thème par page, ex. data-theme="dark"
+}
+const { title, description = textes.description.valeur, image = '/og.jpg', theme } = Astro.props;
+const e = site.entreprise;
+const fullTitle = title ? `${title} | ${e.nom}` : `${e.nom} | Éclairage, domotique et électricité à ${e.adresse.commune}`;
+const siteUrl = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
+// Astro.url.pathname contient déjà `base` au build.
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const ogImage = new URL(asset(image), siteUrl).href;
+// Méta-description tenue entre 50 et 160 caractères.
+const longue = description.length < 50 ? `${description} ${e.nom}, électricien à ${e.adresse.commune} (Namur).` : description;
+const meta = longue.length > 160 ? `${longue.slice(0, 157).replace(/[\s,;:]+\S*$/, '')}…` : longue;
+
+// Polices : un <link rel="preload"> par woff2 utilisé au-dessus de la ligne de flottaison (fichiers dans public/fonts/).
+// Le socle n'embarque aucune police (styles neutres) ; un gabarit remplit cette liste et les @font-face de tokens.css.
+const polices: string[] = ['/fonts/boska-300-normal.woff2', '/fonts/satoshi-400-normal.woff2'];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Electrician',
+  name: e.nom,
+  description: textes.description.valeur,
+  url: new URL(asset('/'), siteUrl).href,
+  telephone: e.telephone,
+  email: e.email ?? undefined,
+  vatID: e.tva,
+  image: ogImage,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: e.adresse.rue,
+    postalCode: e.adresse.cp,
+    addressLocality: e.adresse.commune,
+    addressCountry: 'BE',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: site.zone.siege.lat, longitude: site.zone.siege.lng },
+  areaServed: site.zone.communes,
+  sameAs: Object.values(e.reseaux ?? {}).filter(Boolean),
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none" data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={meta} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#0B0B0A" />
+    <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={asset('/sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={e.nom} />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={meta} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={meta} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {polices.map((p) => <link rel="preload" as="font" type="font/woff2" href={asset(p)} crossorigin />)}
+    <slot name="head" />
+    <!-- Avant le premier rendu : marque JS + motion pour que les états « caché avant reveal » ne clignotent jamais. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="gl" transition:persist="gl" aria-hidden="true"></div>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__panel"></div></div>
+    <div id="cursor" transition:persist="cursor" aria-hidden="true"><span data-cursor-label></span></div>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>

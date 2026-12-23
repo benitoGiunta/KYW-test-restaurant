@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import EnTete from '../../components/EnTete.astro';
+import Actions from '../../components/Actions.astro';
+import Questions from '../../components/Questions.astro';
+import Conformite from '../../components/Conformite.astro';
+import Avis from '../../components/Avis.astro';
+import Img from '../../components/Img.astro';
+import { site, tirage, tiragesDe, photoVoisine, verbes, enAttendant, telHref } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.services.map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props;
+const siennes = tiragesDe(s.id).map((x) => x.photo);
+const voisine = photoVoisine[s.id];
+const photos = siennes.length ? siennes : [voisine];
+const legende = siennes.length ? undefined : `Autre chantier Dyvelec : ${tirage(voisine).legende.toLowerCase()}.`;
+const roles: Record<string, RegExp> = {
+  bornes: /bornes/, batteries: /batteries|stockage/, photovoltaique: /stockage/, domotique: /domotique/, renovation: /appareillage|catalogues/,
+  installation: /appareillage|catalogues|câbles/, cablage: /réseau|câbles/, videosurveillance: /vidéo|caméras/, eclairage: /luminaires/,
+};
+const marques = (site.marques ?? []).filter((m) => roles[s.id]?.test(m.role));
+const fiches = site.realisations.filter((r) => r.photos.some((p) => siennes.some((x) => p.src === `photos/${x}.webp`)));
+const autres = site.services.filter((x) => x.id !== s.id);
+---
+<Base title={s.nom} description={`${s.nom} : ${s.resume}`}>
+  <EnTete mot={verbes[s.id]} titre={s.situation} sur={s.nom} photos={photos} legende={legende}>
+    <p class="chapo">{s.resume}</p>
+    <Actions situation={s.id} libelle="Demander un devis pour ça" />
+  </EnTete>
+
+  <section class="section">
+    <div class="wrap deux">
+      <div>
+        <h2 class="titre">Compris</h2>
+        {s.inclus.length > 0 ? <ul class="filets">{s.inclus.map((i) => <li>{i}</li>)}</ul> : <p>Le détail se fixe au devis, après description de votre situation.</p>}
+      </div>
+      <div class="stack">
+        <h2 class="titre">Tarif</h2>
+        {s.fourchette ? <p class="forfait">{s.fourchette}</p> : <p class="forfait">Sur devis</p>}
+        <p>{site.devis.mention}.</p>
+        <p><a class="link" href={u('/tarifs/')}>Tous les tarifs de départ</a></p>
+        {marques.length > 0 && <p>Matériel cité par l'entreprise : {marques.map((m) => m.nom).join(', ')}.</p>}
+        {s.id === 'tertiaire' && site.maintenance?.map((m) => <div class="filet"><h3>{m.nom}</h3><p>{m.contenu.join('. ')}.</p></div>)}
+        {s.id === 'cablage' && site.engagements?.filter((e) => e.titre.includes('garantie')).map((e) => <div class="filet"><h3>{e.titre}</h3><p>{e.texte}</p></div>)}
+        {s.id === 'depannage' && site.engagements?.filter((e) => e.titre === 'Réactivité' || e.texte.startsWith('Si la panne')).map((e) => <div class="filet"><h3>{e.titre}</h3><p>{e.texte}</p></div>)}
+        {s.id === 'renovation' && <Avis />}
+      </div>
+    </div>
+  </section>
+
+  {s.id === 'depannage' && (
+    <section class="section">
+      <div class="wrap deux">
+        <div>
+          <h2 class="titre">En attendant</h2>
+          <ol class="filets">{enAttendant.map((c) => <li>{c}</li>)}</ol>
+          <p class="note">Conseils généraux de sécurité <span class="pastille">illustratif</span></p>
+        </div>
+        <div class="stack">
+          <h2 class="titre">Quand et où</h2>
+          <dl class="horaires">{site.entreprise.horaires_bureau?.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
+          <p>Plages de dépannage en dehors de ces heures : à confirmer avec l'entreprise <span class="pastille">illustratif</span></p>
+          <p>Déplacement autour de Boninne : {site.zone.communes.slice(0, 6).join(', ')}… <a class="link" href={u('/zone/')}>toute la zone</a></p>
+          <p><a class="btn btn--plein" href={telHref()}>Appeler le {site.entreprise.telephone}</a></p>
+        </div>
+      </div>
+    </section>
+  )}
+  {s.id === 'bornes' && (
+    <section class="section">
+      <div class="wrap deux">
+        <div>
+          <h2 class="titre">Comment se passe la pose</h2>
+          <ol class="etapes">{site.methode.map((m) => <li><span class="etapes__n">{m.n}</span><div><h3>{m.titre}</h3><p>{m.texte}</p></div></li>)}</ol>
+        </div>
+        <div><h2 class="titre">Questions sur les bornes</h2><Questions liste={site.faq.slice(0, 5)} /></div>
+      </div>
+    </section>
+  )}
+  {s.id === 'conformite' && (
+    <section class="section"><div class="wrap"><h2 class="titre">Trois étapes</h2><Conformite />
+      <p><a class="link" href={u('/conformite-rgie/')}>Documents et périodicité</a></p></div></section>
+  )}
+
+  {fiches.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="titre">Sur chantier</h2>
+        <ul class="bandes">
+          {fiches.map((r) => (
+            <li><a href={u('/realisations/') + `#${r.slug}`}>
+              <figure><Img photo={r.photos[0].src.replace(/^photos\/|\.webp$/g, '')} alt={r.photos[0].alt} sizes="(max-width: 767px) 100vw, 400px" /></figure>
+              <span>{r.titre}</span>
+            </a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="titre">Une autre situation</h2>
+      <ul class="renvois">{autres.map((a) => <li><a href={u(`/situations/${a.id}/`)}><span>{a.situation}</span><span>{a.nom}</span></a></li>)}</ul>
+    </div>
+  </section>
+</Base>

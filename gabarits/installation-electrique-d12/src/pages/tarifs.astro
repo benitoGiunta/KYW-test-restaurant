@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import Compte from '../components/Compte.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const forfaits = site.forfaits!;
+const auto = site.services.find((s) => s.id === 'autoconstruction');
+const transparence = site.engagements?.find((e) => e.titre === 'Transparence des tarifs');
+---
+<Base title="Tarifs" description="Tarifs de départ hors TVA : dépannage, rénovation, installation, diagnostic et mise en conformité.">
+  <Tete titre="Tarifs de départ" chiffre={String(forfaits.length)} legende="forfaits, hors TVA" nm={4} cases={forfaits.map((f, i) => ({ n: i + 1, href: `#f-${i + 1}`, label: f.nom }))}>
+    {transparence && <p class="lead">{transparence.texte}</p>}
+  </Tete>
+
+  <section class="section">
+    <div class="wrap grid">
+      {forfaits.map((f, i) => (
+        <div class="c-6 carte" id={`f-${i + 1}`}>
+          <h2 style="font-size:var(--t-m)">{f.nom}</h2>
+          {f.a_partir_de && <p class="prix">à partir de {f.a_partir_de}</p>}
+          <ul class="puces">{f.inclus.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {auto && <section class="section">
+    <div class="wrap grid">
+      <h2 class="c-5">{auto.nom}</h2>
+      <ul class="c-7 puces">{auto.inclus.map((x) => <li>{x}</li>)}</ul>
+    </div>
+  </section>}
+
+  <section class="section">
+    <div class="wrap actions"><a class="btn btn--plein" href={u('/devis/')}>Demander un devis</a></div>
+  </section>
+  <Compte id="tarifs" variante="rappel" titre="PV négatif après un achat ?" />
+</Base>

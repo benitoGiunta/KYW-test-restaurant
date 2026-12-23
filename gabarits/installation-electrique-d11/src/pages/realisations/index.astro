@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import Partage from '../../components/Partage.astro';
+import Photo from '../../components/Photo.astro';
+import { paires, d11, site } from '../../data/site';
+import { u } from '../../lib/url';
+const avis = site.avis?.[0];
+const types = [...new Set(site.realisations.map((r) => r.type))];
+---
+<Base title="Réalisations" description={d11.descriptions.realisations}>
+  <Partage paire={paires.realisations} eager><h1>Réalisations</h1><p>Une fiche par chantier. Les paires de ce site sont des rapprochements entre chantiers différents.</p></Partage>
+  <section class="section grain">
+    <div class="wrap">
+      <ul class="filtre" aria-label="Filtrer les réalisations par type" data-filtre>
+        <li><button type="button" aria-pressed="true" data-type="">{d11.filtreTous}</button></li>
+        {types.map((t) => <li><button type="button" aria-pressed="false" data-type={t}>{d11.libellesType[t]}</button></li>)}
+      </ul>
+      <p class="sr-only" role="status" data-filtre-statut></p>
+      <ul class="fiches">
+        {site.realisations.map((r) => <li data-type={r.type}><a class="fiche" href={u(`/realisations/${r.slug}/`)}><figure><Photo src={r.photos[0].src} alt={r.photos[0].alt} sizes="(max-width: 767px) 100vw, 33vw" /></figure><h2>{r.titre}</h2><p class="muted">{d11.libellesType[r.type]}{r.commune ? `, ${r.commune}` : ''}</p></a></li>)}
+      </ul>
+      {avis && <blockquote class="lead" style="margin-top:5rem"><p>« {avis.texte} »</p><p class="muted" style="font-size:.875rem;margin-top:.75rem">{avis.auteur}, {avis.source.toLowerCase()}</p></blockquote>}
+      <p class="actions"><a class="btn btn--primary" href={u('/devis/')}>{d11.cta}</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../../engine';
+  onPage(() => {
+    const barre = document.querySelector<HTMLElement>('[data-filtre]');
+    if (!barre) return;
+    const statut = document.querySelector('[data-filtre-statut]')!;
+    const go = (e: Event) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-type]');
+      if (!b) return;
+      const type = b.dataset.type;
+      barre.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      let n = 0;
+      document.querySelectorAll<HTMLElement>('.fiches > li[data-type]').forEach((li) => { li.hidden = !!type && li.dataset.type !== type; if (!li.hidden) n++; });
+      statut.textContent = `${n} réalisation${n > 1 ? 's' : ''}`;
+    };
+    barre.addEventListener('click', go);
+    return () => barre.removeEventListener('click', go);
+  });
+</script>

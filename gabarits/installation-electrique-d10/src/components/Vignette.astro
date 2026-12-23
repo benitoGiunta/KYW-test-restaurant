@@ -1,0 +1,46 @@
+---
+// Vignette de la signature : la même maison au trait, en petit, avec l'appareil d'une section allumé
+// et le flux qui y mène. Sert de fil conducteur sous le pli (étapes, familles de services, parcours RGIE).
+import { p, pts, trace, pave, type P3 } from '../lib/axo';
+import type { IdAppareil } from '../data/site';
+type Flux = 'toit' | 'maison' | 'batterie' | 'borne' | 'reseau';
+interface Props { appareils?: IdAppareil[]; flux?: Flux[]; reduit?: boolean; label?: string }
+const { appareils = [], flux = [], reduit = false, label } = Astro.props;
+const socle = pave(0.6, 13.2, 0.4, 9.6, -0.3, 0);
+const murs = pave(2, 11, 1, 8, 0, 4.5);
+const pignon = pts([[11, 1, 4.5], [11, 8, 4.5], [11, 4.5, 7.6]]);
+const panArriere = pts([[1.6, 4.5, 7.6], [11.4, 4.5, 7.6], [11.4, 0.6, 4.2], [1.6, 0.6, 4.2]]);
+const panAvant = pts([[1.6, 8.5, 4.2], [11.4, 8.5, 4.2], [11.4, 4.5, 7.6], [1.6, 4.5, 7.6]]);
+const toit = (x: number, v: number): P3 => [x, 8.5 - 4 * v, 4.2 + 3.4 * v];
+const panneaux = [0, 1].flatMap((r) => [0, 1, 2, 3, 4].map((c) => {
+  const x = 2.5 + c * 1.6, v = 0.16 + r * 0.36;
+  return pts([toit(x, v), toit(x + 1.45, v), toit(x + 1.45, v + 0.32), toit(x, v + 0.32)]);
+}));
+const boites: Record<Exclude<IdAppareil, 'pv'>, ReturnType<typeof pave>> = {
+  batterie: pave(2.7, 4.3, 8, 8.7, 0, 2.5),
+  tableau: pave(5.1, 6.2, 8, 8.25, 1.4, 2.8),
+  borne: pave(12, 12.45, 8, 8.45, 0, 1.7),
+};
+const traces: Record<Flux, string> = {
+  toit: trace([toit(5.6, 0.34), toit(5.6, 0), [5.6, 8, 4.2], [5.6, 8.25, 2.8]]),
+  maison: trace([[6.2, 8.1, 2.1], [8.2, 8.05, 2.1]]),
+  batterie: trace([[5.1, 8.15, 1.9], [4.3, 8.7, 1.9]]),
+  borne: trace([[5.9, 8.25, 1.4], [5.9, 8.25, 0], [5.9, 9.3, 0], [12.2, 9.3, 0], [12.2, 8.45, 0.9]]),
+  reseau: trace([[0.9, 9.3, 0], [5.4, 9.3, 0], [5.4, 8.25, 0], [5.4, 8.25, 1.4]]),
+};
+const allume = (a: IdAppareil) => appareils.includes(a);
+const [x0] = p(0.6, 9.6, 0), [x1] = p(13.2, 0.4, 0), [, y0] = p(1.6, 4.5, 7.6), [, y1] = p(13.2, 9.6, -0.3);
+---
+<svg class:list={['vignette', { 'vignette--reduit': reduit }]} viewBox={`${x0 - 8} ${y0 - 8} ${x1 - x0 + 16} ${y1 - y0 + 16}`} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} focusable="false">
+  <g class="vignette__trait">
+    <polygon points={socle.gauche} /><polygon points={socle.droite} /><polygon points={socle.dessus} />
+    <polygon class="ardoise" points={panArriere} />
+    <polygon points={murs.gauche} /><polygon points={murs.droite} /><polygon points={pignon} />
+    <polygon class="ardoise" points={panAvant} />
+    <g class:list={['panneaux', { allume: allume('pv') }]}>{panneaux.map((q) => <polygon points={q} />)}</g>
+    {Object.entries(boites).map(([id, b]) => (
+      <g class:list={{ allume: allume(id as IdAppareil) }}><polygon points={b.gauche} /><polygon points={b.droite} /><polygon points={b.dessus} /></g>
+    ))}
+  </g>
+  <g class="vignette__flux">{flux.map((f) => <path d={traces[f]} />)}</g>
+</svg>

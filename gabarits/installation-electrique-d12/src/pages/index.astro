@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Compte from '../components/Compte.astro';
+import Etapes from '../components/Etapes.astro';
+import Forfait from '../components/Forfait.astro';
+import Visite from '../components/Visite.astro';
+import Questions from '../components/Questions.astro';
+import Photo from '../components/Photo.astro';
+import { site, garantieCablage as g } from '../data/site';
+import { u } from '../lib/url';
+const { documents } = site.conformite;
+const avis = site.avis?.[0];
+const vues = ['tableau-electrique', 'eclairage-cuisines', 'bornes-parking'].map((s) => site.realisations.find((r) => r.slug === s)!);
+---
+<Base>
+  <Compte id="haut" />
+
+  <section class="section">
+    <div class="wrap stack">
+      <h2>Trois étapes jusqu’à la visite favorable</h2>
+      <p class="lead">C’est faisable, et cela commence par un diagnostic.</p>
+      <Etapes />
+    </div>
+  </section>
+
+
+  <section class="section">
+    <div class="wrap grid">
+      <div class="c-6 stack">
+        <h2>Les documents à préparer</h2>
+        <ul class="liste">{documents.map((d, i) => <li><b>{i + 1}</b><span>{d}</span></li>)}</ul>
+        <p><a class="lien" href={u('/avant-vente/')}>Vous vendez ? Voyez ce qu’il faut avant l’acte.</a></p>
+      </div>
+      <div class="c-6"><Forfait /></div>
+    </div>
+  </section>
+
+  <Visite />
+
+  <section class="section">
+    <div class="wrap stack">
+      <h2>Ce que {site.entreprise.nom} installe aussi</h2>
+      <div class="fiches fiches--3">
+        {vues.map((r) => (
+          <article class="fiche">
+            <figure><Photo src={r.photos[0].src} alt={r.photos[0].alt} /></figure>
+            <h3>{r.titre}</h3>
+          </article>
+        ))}
+      </div>
+      <div class="actions"><a class="btn" href={u('/realisations/')}>Toutes les réalisations</a><a class="btn" href={u('/depannage-renovation/')}>Dépannage et rénovation</a></div>
+      {avis && <blockquote class="stack" style="margin:2rem 0 0"><p class="lead">« {avis.texte} »</p><p class="small muted">{avis.auteur}, avis publié sur le site de l’entreprise</p></blockquote>}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid">
+      <h2 class="c-5">Certifications et garanties</h2>
+      <div class="c-7 stack">
+        <p>Certifications : à confirmer <span class="tag">illustratif</span></p>
+        <p>Câblage structuré : garantie {g.travaux} ans sur les travaux et {g.equipements} ans sur les équipements.</p>
+        <p><a class="lien" href={u('/certifications/')}>Le détail</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid">
+      <h2 class="c-5">Vos questions</h2>
+      <div class="c-7"><Questions /></div>
+    </div>
+  </section>
+
+  <Compte id="fin" variante="rappel" titre="Posez la date, voyez l’échéance." />
+</Base>

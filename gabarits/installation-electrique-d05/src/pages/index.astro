@@ -1,0 +1,107 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Ligne from '../components/Ligne.astro';
+import Fil from '../components/Fil.astro';
+import Fiche from '../components/Fiche.astro';
+import Lieux from '../components/Lieux.astro';
+import Conformite from '../components/Conformite.astro';
+import Garantie from '../components/Garantie.astro';
+import Questions from '../components/Questions.astro';
+import Formulaire from '../components/Formulaire.astro';
+import { site, copie, lignes, realisation } from '../data/site';
+import { asset, u } from '../lib/url';
+
+const cour = realisation('chateau-annevoie');
+const [pCour, pApplique] = cour.photos;
+const ordre = ['eclairage-salle-de-bains-wc', 'spots-bureau', 'suspensions', 'tableau-domotique', 'bornes-parking', 'photovoltaique-toit-plat', 'tableau-electrique', 'rack-informatique'];
+const autres = ordre.map(realisation);
+const mobile = `${asset('photos/cour-mobile-640.webp')} 640w, ${asset('photos/cour-mobile.webp')} 960w`;
+const large = `${asset('photos/cour-chateau-annevoie-640.webp')} 640w, ${asset('photos/cour-chateau-annevoie-960.webp')} 960w, ${asset(pCour.src)} 1600w`;
+const sizesLarge = '(max-width: 1023px) 100vw, 56rem';
+---
+<Base>
+  <Fragment slot="head">
+    <link rel="preload" as="image" media="(max-width: 767px)" imagesrcset={mobile} imagesizes="100vw" fetchpriority="high" />
+    <link rel="preload" as="image" media="(min-width: 768px)" imagesrcset={large} imagesizes={sizesLarge} fetchpriority="high" />
+  </Fragment>
+
+  <section class="ouverture wrap">
+    <figure class="cadre ouverture__cadre">
+      <picture>
+        <source media="(max-width: 767px)" srcset={mobile} sizes="100vw" width="960" height="1200" />
+        <img src={asset(pCour.src)} srcset={large} sizes={sizesLarge} alt={pCour.alt} width="1600" height="900" fetchpriority="high" />
+      </picture>
+      <Ligne class="ligne--large" points={lignes['cour-chateau-annevoie']} />
+      <Ligne class="ligne--mobile" points={lignes['cour-mobile']} />
+    </figure>
+    <h1 class="ouverture__titre">{copie.ouverture.titre[0]}<br /><em>{copie.ouverture.titre[1]}</em></h1>
+    <div class="ouverture__suite" data-reveal="fade" data-intro data-delay="0.5">
+      <p class="lead">{copie.ouverture.chapo}</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/devis/')}>Devis éclairage</a>
+        <a class="btn" href={u('/realisations/')}>Réalisations</a>
+      </div>
+    </div>
+  </section>
+
+  <Fil de={94} vers={20} />
+
+  <section class="chapitre wrap" data-chapitre>
+    <figure class="cadre chapitre__cadre" style="aspect-ratio:900/1600">
+      <Photo src={pApplique.src} alt={pApplique.alt} sizes="(max-width: 767px) 100vw, 26rem" />
+      <Ligne points={lignes['applique-tekna']} points_allumes={[1]} />
+    </figure>
+    <div class="chapitre__texte">
+      <h2 class="titre" data-split="lines">{copie.annevoie.titre}</h2>
+      <p class="lead">{copie.annevoie.texte}</p>
+      <div class="actions">
+        <a class="btn" href={u(`/realisations/${cour.slug}/`)}>Voir le projet</a>
+        <a class="link" href={u('/devis/') + `?lieu=${encodeURIComponent('Comme : ' + cour.titre)}`}>Éclairer un lieu comme celui-ci</a>
+      </div>
+    </div>
+  </section>
+
+  <Fil de={22} vers={8} />
+
+  <section class="section wrap">
+    <h2 class="titre" data-split="lines">{copie.lieux.titre}</h2>
+    <Lieux />
+  </section>
+
+  <Fil de={84} vers={60} />
+
+  <section class="section section--rangee" data-rangee-scene>
+    <div class="wrap section__tete">
+      <h2 class="titre" data-split="lines">{copie.rangee.titre}</h2>
+      <a class="link" href={u('/realisations/')}>{copie.rangee.tout}</a>
+    </div>
+    <div class="rangee" data-rangee tabindex="0" role="region" aria-label={copie.rangee.titre}>
+      {autres.map((r) => <Fiche r={r} />)}
+    </div>
+  </section>
+
+  <Fil de={50} vers={50} />
+
+  <section class="section wrap">
+    <h2 class="titre" data-split="lines">{copie.garanties.titre}</h2>
+    <div class="deux">
+      <Garantie />
+      <div><Conformite /><p><a class="link" href={u('/conformite/')}>La mise en conformité RGIE</a></p></div>
+    </div>
+  </section>
+
+  <section class="section wrap etroit">
+    <h2 class="titre" data-split="lines">{copie.questions.titre}</h2>
+    <Questions />
+  </section>
+
+  <Fil de={30} vers={70} />
+
+  <section class="section wrap etroit" id="projet">
+    <h2 class="titre" data-split="lines">{copie.projet.titre}</h2>
+    <p class="lead">{copie.projet.chapo}</p>
+    <Formulaire />
+    <p class="muted">Ou par téléphone : <a class="link" href={`tel:${site.entreprise.telephone.replace(/ /g, '')}`}>{site.entreprise.telephone}</a></p>
+  </section>
+</Base>

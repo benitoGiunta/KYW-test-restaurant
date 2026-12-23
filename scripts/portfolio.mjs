@@ -8,7 +8,8 @@ import { createRequire } from 'node:module';
 const racine = resolve(new URL('..', import.meta.url).pathname);
 // Catégorie du CDM (table « categorie ») : à compléter à chaque nouveau portfolio.
 const CATEGORIES = { 'entreprise-generale': { categorie_id: 1, categorie: 'Entreprises générales (résidentiel)' },
-  avocats: { categorie_id: 67, categorie: 'Avocats : cabinets indépendants et associés' } };
+  avocats: { categorie_id: 67, categorie: 'Avocats : cabinets indépendants et associés' },
+  'installation-electrique': { categorie_id: 41, categorie: 'Installation électrique : électriciens résidentiels et petits tertiaires' } };
 const RESTAURANTS = { categorie_id: 39, categorie: 'Restaurants', slug: 'restaurants', url: '/gabarits/' };
 const PARCOURS = { V1: 'rendez-vous', V2: 'devis', V3: 'appel', V4: 'achat', V5: 'réalisations', V6: 'visite', V7: 'inscription' };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

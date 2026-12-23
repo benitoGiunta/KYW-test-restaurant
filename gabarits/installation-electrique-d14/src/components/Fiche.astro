@@ -1,0 +1,41 @@
+---
+// Fiche de réalisation : même mécanique que la notice, les boutons de vue zooment sur la photo.
+import { zoom, type Zone } from '../lib/zoom';
+import { photo, nomPhoto } from '../lib/photo';
+import { details, types } from '../data/fiches';
+import type { site } from '../data/site';
+
+interface Props { r: (typeof site.realisations)[number]; priorite?: boolean }
+const { r, priorite = false } = Astro.props;
+const vues: { label: string; image: string; zone: Zone | null }[] = [
+  ...r.photos.map((p, i) => ({ label: i === 0 ? 'Vue entière' : p.alt, image: nomPhoto(p.src), zone: null })),
+  ...(details[r.slug] ?? []),
+];
+const images = [...new Set(vues.map((v) => v.image))];
+---
+<article class="fiche" data-fiche data-type={r.type} id={r.slug}>
+  <div class="scene">
+    {images.map((n, i) => {
+      const p = photo(n);
+      return (
+        <div class:list={['calque', { 'is-actif': i === 0 }]} data-image={n}>
+          <img src={p.src} srcset={p.srcset} sizes="(min-width: 1100px) 26vw, (min-width: 700px) 46vw, 100vw" width={p.width} height={p.height}
+            alt={r.photos.find((x) => nomPhoto(x.src) === n)?.alt ?? r.titre} loading={priorite && i === 0 ? 'eager' : 'lazy'} decoding="async" />
+        </div>
+      );
+    })}
+    <span class="repere" aria-hidden="true" hidden></span>
+  </div>
+  <p class="fiche__type">{types[r.type] ?? r.type}{r.commune ? ` · ${r.commune}` : ''}</p>
+  {(!r.commune || !r.annee) && <p class="fiche__manque">{!r.commune && !r.annee ? 'Commune et année non publiées' : !r.commune ? 'Commune non publiée' : 'Année non publiée'} sur le site de l’entreprise</p>}
+  <h2 class="fiche__titre">{r.titre}</h2>
+  <p class="muted">{r.texte}</p>
+  {vues.length > 1 && (
+    <div class="vues" role="group" aria-label={`Vues : ${r.titre}`}>
+      {vues.map((v, i) => {
+        const z = zoom(v.zone);
+        return <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-image={v.image} data-vue={z.data}>{v.label}</button>;
+      })}
+    </div>
+  )}
+</article>

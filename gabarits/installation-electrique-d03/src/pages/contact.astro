@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Bandeau from '../components/Bandeau.astro';
+import { site, heuresPages, telHref, adresseLigne } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+---
+<Base title="Contact" description={`Contacter ${e.nom} : ${e.telephone}, ${adresseLigne()}.`}>
+  <Bandeau h={heuresPages.contact} titre="Contact" photo="photos/spots-bureau.webp" alt="Bureau éclairé par des spots">
+    <div class="actions">
+      <a class="btn btn--plein" href={telHref()}>{e.telephone}</a>
+      {e.email && <a class="btn" href={`mailto:${e.email}`}>Écrire</a>}
+      {e.whatsapp && <a class="btn" href={e.whatsapp} rel="noopener">WhatsApp</a>}
+    </div>
+  </Bandeau>
+  <section class="section">
+    <div class="wrap garanties">
+      <div class="garanties__col">
+        <h2 class="section__titre">Le bureau</h2>
+        <address>{adresseLigne()}</address>
+        <dl class="horaires">{(e.horaires_bureau ?? []).map((h) => <><dt>{h.jours}</dt><dd>{h.heures.replace(' – ', ' à ')}</dd></>)}</dl>
+        {e.responsable && <p>{e.responsable}, responsable.</p>}
+      </div>
+      <div class="garanties__col">
+        <h2 class="section__titre">Une panne ?</h2>
+        <p class="lead">Dépannage {site.urgence.tarif_urgence}.</p>
+        <p>{site.engagements?.[1]?.texte}</p>
+        <p><a class="lien" href={u('/devis/?service=depannage')}>Décrire la panne</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

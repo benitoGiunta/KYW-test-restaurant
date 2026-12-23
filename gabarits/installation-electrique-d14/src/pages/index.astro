@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Notice from '../components/Notice.astro';
+import FormDevis from '../components/FormDevis.astro';
+import { organes, Z } from '../data/notices';
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const { forfaits, conformite, faq, engagements, avis } = site;
+const reno = forfaits!.find((f) => f.nom === 'Réparation & rénovation')!;
+const preload = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/photos/tableau-electrique';
+---
+<Base>
+  <link slot="head" rel="preload" as="image" href={`${preload}-960.webp`} imagesrcset={`${preload}-640.webp 640w, ${preload}-960.webp 960w, ${preload}-1800.webp 1800w, ${preload}-2800.webp 2800w`} imagesizes="(min-width: 1000px) 44vw, 100vw" fetchpriority="high" />
+  <Notice titre="Votre tableau électrique, ouvert." chapo={`Un vrai tableau posé par ${site.entreprise.nom}, électricien à ${site.entreprise.adresse.commune}. Ouvrez chaque élément : la photo vous le montre.`} lignes={organes} />
+
+  <section class="section" id="remplacer">
+    <div class="wrap duo">
+      <div class="stack" data-reveal="up">
+        <h2 class="section__titre">Remplacer son tableau</h2>
+        <p>On y pense quand les déclenchements se répètent, quand un rapport de contrôle est négatif, quand on vend, ou quand une borne ou des panneaux s’ajoutent.</p>
+        <p>Le tableau est la première pièce d’une rénovation : tout le reste de la distribution part de lui.</p>
+        <p><a class="link" href={u('/remplacement-tableau/')}>Voir le remplacement de tableau</a></p>
+      </div>
+      <div class="forfait" data-reveal="up" data-delay="0.12">
+        <h3>{reno.nom}</h3>
+        <p class="forfait__prix">à partir de {reno.a_partir_de}</p>
+        <ul class="puces">{reno.inclus.map((x) => <li>{x}</li>)}</ul>
+        <a class="btn btn--plein" href={u('/devis/#photos')}>Envoyer une photo de mon tableau</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--surface" id="conformite">
+    <div class="wrap">
+      <h2 class="section__titre">Mise en conformité RGIE</h2>
+      <ol class="etapes">
+        {conformite.etapes.map((e) => <li><h3>{e.titre}</h3><p>{e.texte}</p></li>)}
+      </ol>
+      <p class="lead">Vente : {conformite.delai_legal}. Le schéma unifilaire fait partie des documents à fournir.</p>
+      <p><a class="link" href={u('/conformite-rgie/')}>Que faire de son rapport de contrôle</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo duo--filets">
+      <div class="stack" data-reveal="fade">
+        <h2 class="section__titre">Garanties</h2>
+        <p><strong>5 ans sur les travaux, 2 ans sur le matériel</strong></p>
+        <p>Garantie publiée par l’entreprise pour ses travaux de câblage structuré et de réseau.</p>
+        <p class="exemple">Certifications et agréments : à confirmer (mention illustrative).</p>
+        <p><a class="link" href={u('/certifications/')}>Certifications et garanties</a></p>
+      </div>
+      <div class="stack" data-reveal="fade" data-delay="0.15">
+        {avis?.map((a) => (
+          <blockquote class="avis"><p>« {a.texte} »</p><cite>{a.auteur}, {a.source.toLowerCase()}</cite></blockquote>
+        ))}
+        <p>Devis gratuit, forfait global ou détail matériel et main-d’œuvre.</p>
+        <p><a class="link" href={u('/travaux/')}>Tous les travaux</a> · <a class="link" href={u('/realisations/')}>Réalisations</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <div class="stack faq__tete">
+        <h2 class="section__titre">Questions</h2>
+        <p class="lead">Avant d’appeler, une photo du tableau porte ouverte répond déjà à la moitié de ces questions.</p>
+        <p><a class="link" href={u('/faq/')}>Toutes les questions</a></p>
+      </div>
+      <div class="faq" data-reveal="clip">{faq.map((f) => <details><summary><span>{f.q}</span><span class="organe__signe" aria-hidden="true"></span></summary><p>{f.r}</p></details>)}</div>
+    </div>
+  </section>
+
+  <section class="section section--surface" id="devis">
+    <div class="wrap duo">
+      <div class="stack">
+        <h2 class="section__titre">Devis tableau</h2>
+        <p class="lead">Des photos du tableau, l’année du bâtiment, le PV de contrôle si vous en avez un.</p>
+        <p><a class="link" href={telHref()}>Ou appelez le {site.entreprise.telephone}</a></p>
+      </div>
+      <FormDevis />
+    </div>
+  </section>
+</Base>

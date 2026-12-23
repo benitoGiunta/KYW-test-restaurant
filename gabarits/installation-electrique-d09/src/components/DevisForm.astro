@@ -1,0 +1,65 @@
+---
+// Devis rénovation : les lots se cochent sur les objets eux-mêmes. Démonstration, aucun envoi.
+import { site, lots } from '../data/site';
+import Objet from './Objet.astro';
+const libelles: Record<string, string> = {
+  type_batiment: 'Type de bâtiment', annee_batiment: 'Année du bâtiment', commune: 'Commune',
+  pv_controle: 'PV de contrôle', photos_tableau: 'Photos du tableau', echeance: 'Échéance (acte ou chantier)',
+};
+const champs = site.devis.champs.filter((c) => c in libelles);
+interface Props { eager?: boolean }
+const { eager = false } = Astro.props;
+---
+<form class="form" data-devis>
+  <fieldset>
+    <legend>Les lots de votre chantier</legend>
+    <div class="choix">
+      {lots.map((l) => (
+        <label>
+          <span class="choix__pose" style={`--echelle:${l.objet.echelle}`}><Objet lot={l} sizes="(max-width: 599px) 40vw, 18vw" eager={eager} decoratif /></span>
+          <span class="choix__nom"><input type="checkbox" name="lots" value={l.id} /> Lot {l.n} {l.nom}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="form__paire">
+    {champs.map((c) => (
+      <label>{libelles[c]}
+        {c === 'type_batiment' ? <select name={c}><option>Maison</option><option>Appartement</option><option>Bureaux ou commerce</option><option>Autre</option></select>
+        : c === 'pv_controle' ? <select name={c}><option>Pas encore de contrôle</option><option>Rapport positif</option><option>Rapport négatif</option><option>Je ne sais pas</option></select>
+        : c === 'photos_tableau' ? <input type="file" name={c} accept="image/*" multiple />
+        : c === 'echeance' ? <input type="date" name={c} />
+        : c === 'annee_batiment' ? <input type="text" name={c} inputmode="numeric" />
+        : <input type="text" name={c} autocomplete="address-level2" />}
+      </label>
+    ))}
+    <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+    <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+  </div>
+  <label>Message <textarea name="message" rows="4"></textarea></label>
+  <p><button class="btn btn--plein" type="submit">Envoyer la demande</button></p>
+  <p class="petit muted">Formulaire de démonstration : rien n’est envoyé.</p>
+  <p role="status" data-devis-ok></p>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  import { lireLots, ecrireLots } from '../motion/setup';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    const cases = [...form.querySelectorAll<HTMLInputElement>('input[name="lots"]')];
+    const demande = new URLSearchParams(location.search).get('lot');
+    const choisis = new Set(lireLots());
+    if (demande) choisis.add(demande);
+    cases.forEach((c) => (c.checked = choisis.has(c.value)));
+    const memo = () => ecrireLots(cases.filter((c) => c.checked).map((c) => c.value));
+    const envoi = (e: SubmitEvent) => {
+      e.preventDefault();
+      form.querySelector('[data-devis-ok]')!.textContent = 'Démonstration : la demande n’a pas été envoyée.';
+    };
+    cases.forEach((c) => c.addEventListener('change', memo));
+    form.addEventListener('submit', envoi);
+    return () => { cases.forEach((c) => c.removeEventListener('change', memo)); form.removeEventListener('submit', envoi); };
+  });
+</script>

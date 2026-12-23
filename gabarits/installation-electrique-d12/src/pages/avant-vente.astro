@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import Compte from '../components/Compte.astro';
+import { site, telHref, DELAI_VENTE_MOIS as N } from '../data/site';
+import { u } from '../lib/url';
+const { documents, etapes, periodicite_habitation } = site.conformite;
+const prix = site.forfaits!.find((x) => x.nom.includes('conformité'))!.a_partir_de;
+---
+<Base title="Avant une vente" description="Contrôle électrique avant de vendre : documents à réunir, diagnostic et suites d’un rapport négatif.">
+  <Tete titre="Avant de vendre, le contrôle" chiffre={String(documents.length)} legende="documents à réunir" cases={documents.map((d, i) => ({ n: i + 1, href: `#doc-${i + 1}`, label: d }))} nm={4}>
+    <p class="lead">{etapes[0].texte}</p>
+  </Tete>
+
+  <section class="section">
+    <div class="wrap grid">
+      <h2 class="c-5">À réunir</h2>
+      <ul class="c-7 liste">{documents.map((d, i) => <li id={`doc-${i + 1}`}><b>{i + 1}</b><span>{d}</span></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid">
+      <h2 class="c-5">Si le rapport est négatif</h2>
+      <div class="c-7 stack">
+        <p class="lead">L’acheteur dispose de {N} mois à partir de la date de vente pour mettre l’installation en conformité.</p>
+        {periodicite_habitation && <p>En habitation, une installation conforme est ensuite recontrôlée {periodicite_habitation}.</p>}
+        <p>Un diagnostic avant la mise en vente vous dit ce que le contrôle risque de relever. Diagnostic et mise en conformité à partir de {prix}.</p>
+        <div class="actions"><a class="btn btn--plein" href={u('/devis/')}>Demander un diagnostic</a><a class="btn" href={telHref()}>Appeler</a></div>
+      </div>
+    </div>
+  </section>
+
+  <Compte id="vente" variante="rappel" titre="Vous venez d’acheter ?" />
+</Base>
