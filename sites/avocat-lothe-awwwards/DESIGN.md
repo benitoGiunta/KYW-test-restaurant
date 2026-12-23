@@ -83,8 +83,16 @@ Test de généricité : un modèle générique poserait une photo de palais et s
 30. [x] Copies `aria-hidden` dans le titre avec `.sr-only` équivalent (« À vos côtés devant le Tribunal de la famille »), pas de titre dupliqué à la lecture.
 31. [x] `ease.out` / `ease.inOut` / `ease.soft` de l'engine, 0,6 à 0,9 s, stagger 50 à 80 ms.
 32. [x] Trois traitements (voir Mouvement). 33. [x] `@media (hover: hover)` + `:focus-visible` (`base.css`). 34. [x] `.link` souligné au repos (phase 1).
-35. [ ] À prouver en phase 3 (`report.json`). 36. [ ] À prouver en phase 3 (`idleMotion`) ; le filet avance d'environ 650 px sur 1,5 s à 1440.
+35. [x] `.shots/home/report.json` : `noHoverChange` vide ; un `colorOnly` sur un `.link` (soulignement qui passe de 1 à 3 px). 36. [x] `desktop.idleMotion` true ; le filet avance d'environ 650 px sur 1,5 s à 1440.
 37. [x] Pas de suiveur, curseur natif ; rien ne dépend du survol (survol du titre = pause seulement).
-38. [x] Aucun `filter: blur()`, `box-shadow` ni `will-change` ajouté. 39. [ ] À prouver en phase 3 ; code : `prefersReducedMotion()` coupe intro, rotation, transitions (engine `reduced`).
+38. [x] Aucun `filter: blur()`, `box-shadow` ni `will-change` ajouté. 39. [x] `report.json` `reduced.moving` false ; code : `prefersReducedMotion()` coupe intro, rotation, transitions (engine `reduced`).
 40. [x] GL : sans objet, décision écrite (Concept Card). 41. [x] Sans objet.
-44. [ ] Skip link de l'engine, anneau 3 px accent (papier sur fond sombre et dans le menu) ; à prouver en phase 3. 45. [ ] Phase 3. 46. [x] Texte réel partout, aucun canvas. 47. [x] Boutons 52 px, « Menu » et « Fermer » 44 px, liens `tap` 44 px ; pas de téléphone (voir ETAT).
+44. [x] `keyboard.noVisibleFocus` vide. 45. [x] axe-core sur 7 pages x 2 largeurs : 0 violation. 46. [x] Texte réel partout, aucun canvas. 47. [x] Boutons 52 px, « Menu » et « Fermer » 44 px, liens `tap` 44 px ; pas de téléphone (voir ETAT).
+
+## Phase 3 : QA (preuves)
+
+- [x] 42, 43, 48 : un h1 par page, landmarks sans violation axe (7 pages, 1440 et 390) ; sitemap, OG et favicon présents dans `dist/`.
+- [x] 49 à 52 : accueil LCP mobile 1856 ms, CLS 0, 60 fps, `settledMs` 2250 ; page la plus lourde 381 Ko, JS 60 Ko gz (`audit.txt`).
+- [x] 53 à 56 : aucun tiret long, 0 FAIL à l'audit, aucun placeholder.
+- [x] 57 à 60 : crédit photos en pied, grep déontologie conforme, meta robots partout, pied KYW, 0 requête en échec.
+- [ ] 61 à 63 : pas d'outil Agent, aucun critique indépendant (voir RAPPORT.md).

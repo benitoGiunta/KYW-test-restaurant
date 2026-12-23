@@ -14,9 +14,11 @@
 - Build `scripts/q.sh build2 pnpm build:site sites/avocat-lothe-awwwards` : passe. Mesures Playwright (1440, 1280, 390, 390 réduit) : 0 erreur console ni requête en échec, `scrollWidth` = largeur, rotation et article OK, menu OK (aria-expanded, focus piégé, Échap, retour du focus), transition OK.
 - Grep déontologie sur `dist/` : une seule occurrence, « expertises » (activité facturable citée par le cabinet), conforme.
 
-## Reste (phase 3)
-- QA navigateur complète (agent captures), `report.json` : points 35, 36, 39, 44, 45 de DESIGN.md ; axe, jury, audit, RAPPORT.md, `pnpm index`.
-- Vérifier à l'œil le hover du registre (`.is-appele` + avance) et le repos mesuré par shoot.mjs (`idleMotion`).
+## Fait (phase 3, 23/12/2026)
+- QA : accent du titre, landmarks, corps 17 px, survols, og.png ; build, axe (0), audit (0 FAIL), RAPPORT.md.
+
+## Reste
+- Critique jury indépendant ; téléphone à trancher par le cabinet. Publication : superviseur.
 
 ## Décisions et points à confirmer
 - Aucun téléphone affiché : site 0472/43.63.43, BCE 0472 43 16 06. À trancher par le cabinet (CTA « Appeler » impossible d'ici là).
