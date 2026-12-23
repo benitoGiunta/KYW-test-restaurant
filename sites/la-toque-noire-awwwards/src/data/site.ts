@@ -53,10 +53,10 @@ export const prix = (n: number) => n.toLocaleString('fr-BE', { minimumFractionDi
 export const tel = (t = restaurant.telephone) => t.replace(/ /g, NBSP);
 
 export const histoire = {
-  propos: 'La Toque Noire Ristorante dit être née de l’amour de la cuisine italienne traditionnelle et du respect des produits.',
-  minute: 'Les plats y sont créés à la minute : la carte tient donc sur des gestes simples, des pâtes fraîches, une tagliata, des gambas à la plancha.',
-  crusco: `Le crusco IGP, poivron séché de Basilicate, croquant sous la dent, revient sur ${crusco.length} lignes de la carte, comme la truffe sur ${truffe.length}.`,
-  equipe: [{ nom: 'Vincenzo Calcagno', role: 'Titulaire de l’établissement (Banque-Carrefour des Entreprises)', placeholder: false }],
+  propos: '« La Toque Noire Ristorante est né de l’amour pour la cuisine italienne traditionnelle et du respect des produits », écrit le restaurant.',
+  minute: 'Les plats y sont créés à la minute. La carte propose des pâtes fraîches, de la tagliata et des gambas à la plancha.',
+  crusco: `Le crusco IGP, poivron séché de Basilicate, accompagne ${crusco.length} plats de la carte. La truffe en parfume ${truffe.length}.`,
+  equipe: [{ nom: 'Vincenzo Calcagno', role: 'Titulaire de l’établissement', placeholder: false }],
   extraits: [
     { texte: 'Absolument délicieux.', source: 'Google via Restaurant Guru' },
     { texte: 'Tagliata di manzo parmesan délicieux.', source: 'Angélique, Takeaway.com, décembre 2025' },
