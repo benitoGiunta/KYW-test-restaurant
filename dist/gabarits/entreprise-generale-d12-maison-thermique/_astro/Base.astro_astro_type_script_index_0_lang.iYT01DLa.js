@@ -1,4 +1,4 @@
-import{l as ye,c as _e,s as ve,b as ee,e as xe,g as k,a as Se,p as B,o as ce}from"./index.DcdgLySG.js";let Z=!1;function be(a){document.addEventListener("astro:before-preparation",t=>{Z=!0;const u=t.loader;t.loader=async()=>{await Promise.all([ye(),u()])}}),document.addEventListener("astro:before-swap",()=>_e()),document.addEventListener("astro:after-swap",()=>{ve(),document.getElementById("loader")?.remove()}),document.addEventListener("astro:page-load",()=>{if(!Z)return void ee(a);Z=!1,xe()}),ee(a)}/*!
+import{l as ye,c as _e,s as ve,b as ee,e as xe,g as k,a as Se,p as B,o as ce}from"./index.B9LRzGA_.js";let Z=!1;function be(a){document.addEventListener("astro:before-preparation",t=>{Z=!0;const u=t.loader;t.loader=async()=>{await Promise.all([ye(),u()])}}),document.addEventListener("astro:before-swap",()=>_e()),document.addEventListener("astro:after-swap",()=>{ve(),document.getElementById("loader")?.remove()}),document.addEventListener("astro:page-load",()=>{if(!Z)return void ee(a);Z=!1,xe()}),ee(a)}/*!
  * paths 3.15.0
  * https://gsap.com
  *
