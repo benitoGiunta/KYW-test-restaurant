@@ -1,0 +1,1 @@
+- 2026-12-23 recherche : l'annuaire officiel AVOCATS.BE se lit en curl (GET https://avocats.be/trouver-une-avocate?name=<nom>&bar=NAM ; blocs <article class=lawyer-card> avec spécialisations, matières préférentielles, aide juridique) ; il donne matières et titres quand le site du cabinet est vide.
