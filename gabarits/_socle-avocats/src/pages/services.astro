@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const h = site.honoraires;
+const nom = (id: string) => site.avocats.find((a) => a.id === id)?.nom;
+---
+<Base title="Services et honoraires" description={`Les domaines d'activité de ${site.cabinet.nom} et le calcul des honoraires.`}>
+  <section class="hero wrap">
+    <h1 class="hero__title" data-split="lines" data-intro>Domaines d'activité</h1>
+  </section>
+
+  {site.matieres.map((m) => (
+    <section class="section" id={m.id}>
+      <div class="wrap stack">
+        <h2 class="section__title">{m.nom}</h2>
+        <p>{m.resume}</p>
+        <ul>{m.situations.map((s) => <li>{s}</li>)}</ul>
+        {m.faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}
+        {m.avocats.length > 0 && <p class="muted">Avec {m.avocats.map(nom).join(', ')}</p>}
+      </div>
+    </section>
+  ))}
+
+  <section class="section" id="honoraires">
+    <div class="wrap stack">
+      <h2 class="section__title" data-split="words">Honoraires</h2>
+      {h.convention && <p>{h.convention}</p>}
+      {h.taux_horaire_indicatif && <p>{h.taux_horaire_indicatif}</p>}
+      <table>
+        <caption>Honoraires proportionnels</caption>
+        <tbody>{h.proportionnel.map(([tranche, taux]) => <tr><th scope="row">{tranche}</th><td>{taux}</td></tr>)}</tbody>
+      </table>
+      {h.forfaits.map((f) => <p>Forfait : {f.objet}{f.prix && ` (${f.prix})`}</p>)}
+      {h.abonnement && <p>{h.abonnement}</p>}
+      {h.frais && <p>{h.frais}</p>}
+      {h.debours && <p>{h.debours}</p>}
+      <p>TVA {h.tva}</p>
+      {h.protection_juridique_texte && <p>{h.protection_juridique_texte}</p>}
+      <p><a class="btn btn--primary" href={u('/contact/')}>Prendre rendez-vous</a></p>
+    </div>
+  </section>
+</Base>

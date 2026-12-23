@@ -1,0 +1,73 @@
+---
+// Parcours principal : la demande de rendez-vous. Page de contact en même temps (téléphone, e-mail, adresse, heures).
+import Base from '../layouts/Base.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+const c = site.cabinet;
+const r = site.rendez_vous;
+const libelles: Record<string, string> = { profil: 'Vous êtes', matiere: 'Matière', urgence: 'Urgence', date_audience: "Date d'audience (le cas échéant)", partie_adverse: 'Partie adverse (vérification des conflits d’intérêts)', assurance: 'Assurance protection juridique', message: 'Votre situation', creneaux: 'Disponibilités' };
+const choix: Record<string, string[]> = { profil: ['Particulier', 'Entreprise'], matiere: [...site.matieres.map((m) => m.nom), 'Je ne sais pas'], urgence: ['Pas d’urgence', 'Audience ou délai proche'], assurance: ['Je ne sais pas', 'Oui', 'Non'] };
+---
+<Base title="Rendez-vous et contact" description={`Prendre rendez-vous avec ${c.nom} : téléphone ${c.telephone}, e-mail ou formulaire.`}>
+  <section class="hero wrap">
+    <h1 class="hero__title" data-split="lines" data-intro>Prendre rendez-vous</h1>
+    {c.mention_horaires && <p class="hero__baseline lead">{c.mention_horaires}</p>}
+    <div class="actions" data-reveal="up" data-intro data-delay="0.3">
+      <a class="btn btn--primary" href={telHref()}>Appeler le {c.telephone}</a>
+      <a class="btn" href={`mailto:${c.email}`}>Écrire un e-mail</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-split="words">Exposer votre situation</h2>
+      <p class="muted" style="margin-bottom: calc(var(--u) * 2)">Formulaire de démonstration sans serveur : la validation prépare un e-mail dans votre messagerie. N'y joignez pas de pièces confidentielles avant la confirmation du cabinet.</p>
+      <form class="form" data-rdv data-email={c.email} data-reveal="up">
+        {r.formulaire.map((n) => (
+          <label>{libelles[n] ?? n}
+            {choix[n] ? <select name={n}>{choix[n].map((o) => <option>{o}</option>)}</select>
+              : n === 'message' ? <textarea name={n} rows="4" required></textarea>
+              : <input type={n === 'date_audience' ? 'date' : 'text'} name={n} />}
+          </label>
+        ))}
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+        <div class="actions" style="margin-top: 0">
+          <button class="btn btn--primary" type="submit">Préparer l'e-mail</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid">
+      <div class="stack">
+        <h2 class="section__title">Comment cela se passe</h2>
+        <ol>{r.etapes.map((e) => <li><strong>{e.titre}</strong> : {e.texte}</li>)}</ol>
+      </div>
+      <div class="stack">
+        <h2 class="section__title">À apporter</h2>
+        <ul>{r.documents.map((d) => <li>{d}</li>)}</ul>
+      </div>
+      <div class="stack">
+        <h2 class="section__title">Coordonnées</h2>
+        <p>{adresseLigne()}</p>
+        <dl class="horaires">{c.horaires.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return; // tourne sur chaque page : vérifier la présence
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>
