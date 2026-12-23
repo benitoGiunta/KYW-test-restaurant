@@ -13,3 +13,4 @@ Nouvelle leçon : une ligne datée à la fin de ce fichier.
 - 2026-12-22 orchestrateur : portfolio-creation a lancé l'évaluation d'un lot 15 inexistant (lots 1 à 9 ; la fusion a sans doute rendu les effectifs au lieu des numéros de lot) → vérifier que `lots` = numéros des fichiers lots/lot-<n>.json avant l'évaluation, sinon relancer avec args.lots.
 
 - 22/12/2026 (clôture entreprise-generale) : la branche de travail retardait de 39 commits sur `publication` ; fusionner `origin/publication` avant le contrôle `git diff origin/publication HEAD -- dist` (sinon des milliers d'écarts apparents). `scripts/publier.sh` a ensuite été refusé par le classifieur du mode auto : demander l'autorisation de Benito.
+- 23/12/2026 (collection avocats) : le classifieur du mode automatique refuse scripts/publier.sh lancé par le sous-agent de clôture ; prévoir l'autorisation de Benito (règle de permission ou lancement par sa session) avant le run.

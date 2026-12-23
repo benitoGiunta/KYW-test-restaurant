@@ -59,3 +59,8 @@ fonds de questions publiées sur son site, repris par la plupart des signatures.
 
 ## Publication
 
+**Non faite.** Contrôle du périmètre conforme (`git diff origin/publication HEAD -- dist` ne touche que
+`dist/gabarits/avocats-d*`, `dist/portfolio/` et `dist/index.html`), mais le classifieur du mode automatique a refusé
+`scripts/publier.sh "Collection avocats"` (motif : action destructive ou non voulue). Aucune autre voie tentée. La
+vérification en ligne reste donc à faire. Publier demande l'autorisation de Benito (le script pousse sur
+`publication`, puis supprime les anciens déploiements Vercel) ; il est conseillé de traiter d'abord « À corriger ».
