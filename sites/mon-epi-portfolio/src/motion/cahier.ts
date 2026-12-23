@@ -105,15 +105,15 @@ function prochainMidi(jours?: string) {
   return '';
 }
 
-/* Tampon posé avec un claquement : scale 1.4 → 1, rotation -14° → -6°, back.out, 0,25 s. */
+/* Tampon posé avec un claquement : scale 1.4 → 1, rotation -14° → -6°, power3.out, 0,25 s. */
 function claque(el: HTMLElement) {
-  return gsap.fromTo(el, { scale: 1.4, rotate: -14, autoAlpha: 0 }, { scale: 1, rotate: -6, autoAlpha: 1, duration: 0.25, ease: 'back.out(2.5)' });
+  return gsap.fromTo(el, { scale: 1.4, rotate: -14, autoAlpha: 0 }, { scale: 1, rotate: -6, autoAlpha: 1, duration: 0.25, ease: 'power3.out' });
 }
 function tampons() {
   const libres = q('[data-tampon]').filter((t) => !t.closest('[data-jour]'));
   if (!libres.length) return;
   if (prefersReducedMotion()) { gsap.set(libres, { autoAlpha: 1 }); return; }
-  libres.forEach((t) => gsap.fromTo(t, { scale: 1.4, rotate: -14, autoAlpha: 0 }, { scale: 1, rotate: -6, autoAlpha: 1, duration: 0.25, ease: 'back.out(2.5)', scrollTrigger: once(t) }));
+  libres.forEach((t) => gsap.fromTo(t, { scale: 1.4, rotate: -14, autoAlpha: 0 }, { scale: 1, rotate: -6, autoAlpha: 1, duration: 0.25, ease: 'power3.out', scrollTrigger: once(t) }));
 }
 
 /* Photos collées : se posent avec une légère rotation vers leur angle final. */

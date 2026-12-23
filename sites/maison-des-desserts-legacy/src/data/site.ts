@@ -2,7 +2,7 @@
 import carteJson from './carte.json';
 import photosJson from './photos.json';
 export const nom = 'La Maison des Desserts';
-export const baseline = 'Pâtisserie artisanale au cœur de Namur';
+export const baseline = 'Pâtisserie artisanale dans le vieux Namur';
 export const adresse = { rue: 'Rue Haute Marcelle 17', ville: '5000 Namur' };
 export const tel = { aff: '081 22 74 51', href: 'tel:+3281227451' };
 export const mail = 'info@mddnam.be';
@@ -17,8 +17,8 @@ export const horaires: { jour: string; h: string | null }[] = [
   { jour: 'Dimanche', h: null },
 ];
 export const histoire = [
-  'La chocolaterie naît en 1946, rue de Fer, à Namur. Pâtissier-chocolatier de métier, la famille reprend la tradition artisanale avec passion.',
-  'En 1993, la maison ouvre son salon de thé et sa pâtisserie dans le quartier Saint-Loup, au cœur du vieux Namur, dans une bâtisse du 17e siècle.',
+  'La chocolaterie naît en 1946, rue de Fer, à Namur. Pâtissier-chocolatier de métier, la famille reprend la tradition artisanale.',
+  'En 1993, la maison ouvre son salon de thé et sa pâtisserie dans le quartier Saint-Loup du vieux Namur, dans une bâtisse du 17e siècle.',
   'Aujourd’hui, la troisième génération dirige la maison : pâtisseries, chocolats, macarons et petite restauration.',
 ];
 export const metiers: { nom: string; texte: string; ancre: string; lignes?: string[] }[] = [

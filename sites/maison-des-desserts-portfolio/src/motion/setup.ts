@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, prefersReducedMotion, isMobile, scrollToTarget } from '../engine';
 
 gsap.registerPlugin(ScrollTrigger);
-const COLLE = 'back.out(1.7)';
+const COLLE = 'power3.out';
 
 export function setupMotion() {
   const cases = [...document.querySelectorAll<HTMLElement>('#loader [data-loader-case]')];
@@ -198,7 +198,7 @@ function etatOuverture() {
 function derive() {
   const tasse = document.querySelector<HTMLElement>('[data-derive]');
   if (!tasse || prefersReducedMotion() || isMobile()) return () => {};
-  const tw = gsap.to(tasse, { y: -4, rotate: 2, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  const tw = gsap.to(tasse, { y: -4, rotate: 2, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: 1 });
   return () => { tw.kill(); gsap.set(tasse, { clearProps: 'all' }); };
 }
 

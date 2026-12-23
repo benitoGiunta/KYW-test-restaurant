@@ -1,5 +1,5 @@
 // Motion « Guinguette » : loader nappe, rideau corail depuis le bas, objets qui tombent et rebondissent puis se saisissent
-// (Draggable + inertie maison par quickTo), table de tirages draggables, « Avis » qui sort du flou, marquee d'état.
+// (Draggable + inertie maison par quickTo), table de tirages draggables, « Avis » qui sort du flou, bandeau d'état fixe.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Draggable } from 'gsap/Draggable';
@@ -52,7 +52,7 @@ function marquee() {
     else {
       for (let k = 1; k <= 7; k++) {
         const h = parJour(jours[(d.getDay() + k) % 7]);
-        if (h && h.c.length) { texte = `Fermé aujourd'hui, prochain service ${h.j} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
+        if (h && h.c.length) { texte = `${auj?.c.length ? 'Fermé en ce moment' : "Fermé aujourd'hui"}, prochain service ${h.j} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
       }
     }
     root.querySelectorAll<HTMLElement>('[data-marquee-etat]').forEach((e) => { e.textContent = texte; e.className = `marquee__etat ${etat}`; });
@@ -140,7 +140,7 @@ function table() {
   const rendre = (liste: HTMLElement[]) => liste.forEach((t) => cleanups.push(saisissable(t, scene, { onMove })));
   const remettre = () => {
     gsap.to(items, {
-      x: 0, y: 0, duration: reduit ? 0 : 0.8, ease: 'back.out(1.4)', stagger: reduit ? 0 : 0.04,
+      x: 0, y: 0, duration: reduit ? 0 : 0.8, ease: 'power3.out', stagger: reduit ? 0 : 0.04,
       onComplete: () => items.forEach((t) => (Draggable.get(t) as Draggable | undefined)?.update()),
     });
     if (reset) { reset.hidden = true; }
@@ -156,7 +156,7 @@ function table() {
     scrollTrigger: { trigger: scene, start: 'top 70%', once: true },
     onComplete: () => rendre(items),
   });
-  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'back.out(1.6)', stagger: { each: 0.06, from: 'random' } });
+  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'power3.out', stagger: { each: 0.06, from: 'random' } });
   cleanups.push(() => tl.kill());
   return () => cleanups.forEach((c) => c());
 }
