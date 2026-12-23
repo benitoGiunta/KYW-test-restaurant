@@ -60,7 +60,7 @@ Mobile 390 : colonnes à 4, titres re-réglés par les clamp, lignes d'index en 
 
 ## Mouvement (phase 2, réalisé)
 - **Pilote** `src/motion/lisere.ts` : une variable, la ligne de lecture (scroll + 62 % de la fenêtre). Elle tend le fil (`clip-path` du `.lisere__fil`), place la pointe (`y` GSAP de `.lisere__pointe`) et allume les étapes `[data-etape]` qu'elle atteint (accueil : trajet ; réservation : étapes). Pointeur (ou vitesse au toucher) : la pointe se tend de ±14 px avant tout scroll. 404 : `data-lisere-max="0.4"`, le fil s'arrête à 40 % de la fenêtre (« Le fil s'arrête ici »).
-- **Repos** : les points de couture du liseré (motif 16 px, rose et rose pâle) courent vers le bas à vitesse constante (14 px/s) par `--flow` écrit sur `gsap.ticker`, ticker retiré hors de `main` ; à zéro en mouvement réduit (entrée `startIdle`, `src/motion/idle.ts`).
+- **Repos** : les points de couture du liseré (motif 16 px, rose et rose pâle) courent vers le bas à vitesse constante (14 px/s) pendant 5 s puis se fixent, par `--flow` écrit sur `gsap.ticker`, ticker retiré hors de `main` ; à zéro en mouvement réduit (entrée `startIdle`, `src/motion/idle.ts`).
 - **Intro** : le titre monte par lignes (`data-split` + `data-intro`), le portrait se découvre (`data-reveal="clip"`, 0,15 s), le fil se tend du col à la ligne de lecture en 1,6 s (`ease.inOut`) : premier frame = veste, titre et trait rose.
 - **Transition** (`setup.ts`) : un fil rose de 4 px traverse l'écran de gauche à droite et tire le noir de la veste derrière lui (clip-path du panneau), 0,75 s à l'aller, 0,85 s au retour, même geste ; repli réduit de l'engine (fondu 0,2 s).
 - **Loader** : aucun (Concept Card), ni composant ni `role="status"`.

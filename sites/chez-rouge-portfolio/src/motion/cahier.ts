@@ -101,7 +101,7 @@ function menuDuJour() {
   });
 }
 
-/* Prochain midi de service (jours getDay() du client, ex. '3,5') : aujourd'hui si le service n'est pas fini (14 h),
+/* Prochain midi de service (jours getDay() du client, ex. '3,5') : aujourd'hui si le service n'est pas fini (14 h 30),
    sinon le suivant. Rien de daté en dur dans le HTML : le texte par défaut reste « mercredi ou vendredi midi ». */
 function prochainMidi(jours?: string) {
   const js = (jours || '').split(',').map(Number).filter((n) => n >= 0 && n <= 6);
@@ -109,7 +109,7 @@ function prochainMidi(jours?: string) {
   const d = new Date();
   for (let k = 0; k < 8; k++) {
     const c = new Date(d.getFullYear(), d.getMonth(), d.getDate() + k);
-    if (js.includes(c.getDay()) && (k > 0 || d.getHours() < 14)) {
+    if (js.includes(c.getDay()) && (k > 0 || d.getHours() * 60 + d.getMinutes() < 14 * 60 + 30)) {
       return c.toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' }) + ', midi';
     }
   }

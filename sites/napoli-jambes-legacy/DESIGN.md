@@ -15,7 +15,7 @@
 - **Sweep** · phase 3
 
 ## Système (depuis tokens.css)
-Papier crème `--color-paper` oklch(94% .03 80), puits `--color-paper-2`, bande de rappel `--color-paper-3`, encre brun chaud `--color-ink` (aussi la bande sombre, une par page), accent vermillon `--color-accent` oklch(54% .20 24) sur le bouton principal, l'anneau de focus et rien d'autre, or `--color-gold` seulement en filet. Titres Yeseva One 400 (`--font-display`), lecture Archivo 400 et 500 (`--font-body`), petits textes Archivo Narrow 600 (`--font-outlier`). Carré partout sauf boutons en pilule ; ombre dure `--shadow-card` sur le puits d'adresse.
+Papier crème `--color-paper` oklch(94% .03 80), puits `--color-paper-2`, bande de rappel `--color-paper-3`, encre brun chaud `--color-ink` (aussi la bande sombre, une par page), accent vermillon `--color-accent` oklch(54% .20 24) sur le bouton principal, l'anneau de focus et rien d'autre, or `--color-gold` seulement en filet. Titres Yeseva One 400 (`--font-display`), lecture Archivo 400 et 500 (`--font-body`), petits textes Archivo Narrow 600 (`--font-outlier`). Carré partout sauf boutons en pilule ; puits d’adresse sans ombre.
 
 ## Tokens
 - Éléments : `--color-*`, `--font-*`, `--space-*`, `--text-*`, `--radius-*`, `--rule-*` de `src/styles/tokens.css` (jamais de littéral dans `page.css`).

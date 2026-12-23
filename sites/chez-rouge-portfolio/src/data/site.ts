@@ -87,9 +87,9 @@ export const site: Restaurant = {
   ],
   menus: [],
   histoire: [
-    'Chez Rouge est un bistrot de quartier, au 7 rue Saint-Jean, à Namur. Une carte courte, des assiettes généreuses et, selon Moustique, une cuisine sans frontière où seules les saveurs de caractère ont droit de cité.',
-    "Aux fourneaux, Antoine Noel, passé par le Comptoir de l'Eau Vive (Le Vif Weekend, septembre 2026). La cuisine est ouverte sur la salle : on la voit depuis la table.",
-    "Le décor tient en peu de choses : une longue banquette en bois, un bardage de menuisier rétroéclairé, des chaises d'écolier. Gault&Millau signale aussi une terrasse ombragée.",
+    'Chez Rouge est un bistrot de quartier, au 7 rue Saint-Jean, à Namur. La carte est courte et les assiettes généreuses. Moustique y décrit une cuisine sans frontière où seules les saveurs de caractère ont droit de cité.',
+    "Aux fourneaux, Antoine Noel, passé par le Comptoir de l'Eau Vive (Le Vif Weekend, septembre 2026). La cuisine est ouverte sur la salle.",
+    "Dans la salle, une longue banquette en bois, un bardage de menuisier rétroéclairé, des chaises d'écolier. Gault&Millau signale aussi une terrasse ombragée.",
     "Charcuteries et fromages viennent de chez KAAS. Au bar : vins nature et biodynamiques, bières en canette, cocktails et kombucha frais.",
   ],
   equipe: [{ nom: 'Antoine Noel', role: 'Chef', placeholder: false }],
@@ -140,7 +140,7 @@ export function photoDe(src: string): Photo {
 export const adresseLigne = (r: Restaurant = site) => `${r.adresse.rue} ${r.adresse.numero}, ${r.adresse.cp} ${r.adresse.commune}`;
 
 /** Heure à la française : '19:00' → '19 h', '12:30' → '12 h 30'. */
-export const heureFr = (hm: string) => { const [h, m] = hm.split(':'); return `${Number(h)} h${m && m !== '00' ? ` ${m}` : ''}`; };
+export const heureFr = (hm: string) => { const [h, m] = hm.split(':'); return `${Number(h)}\u00a0h${m && m !== '00' ? `\u00a0${m}` : ''}`; };
 
 /** Horaires lisibles : '12 h à 14 h, 19 h à 21 h' ou la note. */
 export const horaireTexte = (h: Horaire) =>
@@ -200,7 +200,7 @@ export const cahier = {
     { categorie: 'Desserts', lignes: [
       ligne('Cake au citron vert, chantilly mascarpone', '10 €'),
       ligne('Cacahuètes caramélisées, chocolat, glace vanille', '12 €'),
-      ligne('Affogato comme un tiramisu', '11 €', 'le dernier mot du repas'),
+      ligne('Affogato comme un tiramisu', '11 €'),
     ] },
     { categorie: 'Au bar', sansPrix: true, note: 'Boissons citées par la presse. Les prix du bar ne sont pas publiés, sauf le vin du Vif.', lignes: [
       ligne('Vins nature et biodynamiques', null),
@@ -222,6 +222,6 @@ export const cahier = {
     placeholder: false,
   },
   equipePhrases: [
-    { texte: "Aux fourneaux. Passé par le Comptoir de l'Eau Vive.", placeholder: false },
+    { texte: "Passé par le Comptoir de l'Eau Vive.", placeholder: false },
   ] as PhraseEquipe[],
 };
