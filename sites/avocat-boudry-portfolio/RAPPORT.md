@@ -22,3 +22,7 @@ Aucun contenu illustratif : seule la mention du pied KYW l'est.
 - Honoraire complémentaire et barème affichés tels que publiés par le cabinet : à confirmer par la revue déontologique.
 - Aide juridique non mentionnée (rien dans le dossier qui la propose).
 - Formulaire : prépare un e-mail, aucun envoi par le site.
+
+## Révision 1 (23/12/2026) : à confirmer auprès du cabinet
+
+- Barème de l'honoraire complémentaire : la page des conditions générales affiche un maximum cumulé de 4 050 € à 30 000 €, alors que 600 € + 15 % de 27 000 € donnent 4 650 €. Les totaux cumulés ne sont donc pas publiés sur le site ; seule la règle des tranches cumulées l'est.

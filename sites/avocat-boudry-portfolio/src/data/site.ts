@@ -146,7 +146,7 @@ export const matieres: Matiere[] = [
 export const honoraires = {
  "premier": "150 € TVAC",
  "taux": "150 € à 250 €",
- "base": "L’honoraire de base est déterminé par le temps consacré au dossier, calculé à la minute prestée, avec un éventuel correctif à la hausse selon l’importance des enjeux ou le résultat obtenu.",
+ "base": "L’honoraire de base est déterminé par le temps consacré au dossier, calculé à la minute prestée, avec un éventuel correctif à la hausse selon l’importance des enjeux ou du bon résultat obtenu.",
  "couvre": [
   "Consultation au cabinet, dans l’entreprise ou chez des tiers",
   "Entretiens téléphoniques",

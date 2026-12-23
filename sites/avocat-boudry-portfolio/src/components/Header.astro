@@ -1,6 +1,6 @@
 ---
 // Folio persistant : § courant, téléphone et « Ouvrir un dossier » sur toutes les pages.
-import { site, telHref, dossier, adresseLigne } from '../data/site';
+import { site, telHref, adresseLigne } from '../data/site';
 import { u } from '../lib/url';
 const { folio = '§ 1' } = Astro.props;
 const [num, ...reste] = folio.split(' ').slice(1);
@@ -18,8 +18,8 @@ const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'p
 </div>
 <header class="header">
   <div class="wrap header__inner">
-    <a class="header__marque" href={u('/')}><span class="mot">Dossier&nbsp;</span>{dossier.reference.replace('Dossier ', '')}</a>
-    <p class="header__folio">§ <span data-folio-num>{num}</span> <span class="titre" data-folio-label>{reste.join(' ')}</span></p>
+    <a class="header__marque" href={u('/')}>{site.nom}</a>
+    <p class="header__folio" hidden={!num}>§ <span data-folio-num>{num}</span> <span class="titre" data-folio-label>{reste.join(' ')}</span></p>
     <nav class="nav" aria-label="Navigation principale">
       {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
     </nav>
@@ -62,7 +62,9 @@ const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'p
         if (!e.isIntersecting) continue;
         const el = e.target as HTMLElement;
         const n = el.dataset.folio ?? '';
-        if (!num || num.textContent === n) continue;
+        if (!num) continue;
+        num.closest('p')!.hidden = !n;
+        if (num.textContent === n) continue;
         num.textContent = n;
         if (label) label.textContent = el.dataset.folioTitre ?? '';
         // Le folio tourne comme une page : petit glissement vertical, jamais sous reduced motion.

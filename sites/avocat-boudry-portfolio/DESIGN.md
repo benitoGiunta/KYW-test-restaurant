@@ -37,3 +37,10 @@ situations nombreuses ; ni portrait, ni photo, ni FAQ, ni publications), parcour
 ## Adéquation
 Environ 80 % : honoraires détaillés (signature justifiée), situations riches, ton sobre. Limites : aucune photo ni
 portrait, pas de FAQ, densité de texte élevée.
+
+## Révision 1 après revue (23/12/2026)
+
+- Marque de l'en-tête, rideau et fil d'Ariane : « Jean BOUDRY Avocats » (dénomination du cabinet) ; sous 640 px le nom occupe sa propre ligne.
+- Le premier écran n'a plus de numéro : les § suivent l'ordre de lecture (§ 3 « Honoraires » est la section qui suit les matières).
+- Annotations : tracé révélé par découpe (`clip-path`), sans `stroke-dasharray` (traits coupés sur les grands titres).
+- Corps de texte à 17 px minimum, repères à 14 px ; onglets § en cibles de 44 px ; transition ramenée à environ 1 s ; notes de marge redondantes retirées.

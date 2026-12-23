@@ -1,5 +1,5 @@
 // Signature « annoter » : à l'entrée de chaque section dans la vue, son annotation se trace au stylo
-// (trait SVG pathLength=1, stroke-dashoffset 1 → 0), puis la note de marge s'écrit de gauche à droite.
+// (trait SVG révélé de gauche à droite par clip-path), puis la note de marge s'écrit de gauche à droite.
 // Premier écran : le taux entouré en 0,9 s dans l'intro de la page. Reduced motion : tout est déjà tracé
 // (les états cachés de base.css n'existent que sous `.motion`). L'alignement des notes vaut dans tous les cas.
 import { gsap } from 'gsap';
@@ -34,7 +34,7 @@ export function initAnnotations() {
     if (prefersReducedMotion()) return finAlignement;
 
     // Une timeline par section : son trait (le premier, une annotation par §) puis ses notes de marge.
-    const sections = new Map<Element, { trait?: SVGPathElement; type?: string; notes: HTMLElement[] }>();
+    const sections = new Map<Element, { trait?: SVGSVGElement; type?: string; notes: HTMLElement[] }>();
     const groupe = (el: Element) => {
       const s = el.closest('section') ?? document.getElementById('main')!;
       if (!sections.has(s)) sections.set(s, { notes: [] });
@@ -43,16 +43,17 @@ export function initAnnotations() {
     document.querySelectorAll<HTMLElement>('main [data-annot]').forEach((ann) => {
       const g = groupe(ann);
       const p = ann.querySelector('path');
-      if (p && !g.trait) { g.trait = p; g.type = ann.dataset.annot; }
-      else if (p) gsap.set(p, { strokeDashoffset: 0 }); // garde-fou : jamais deux traits animés par §
+      const svg = p?.ownerSVGElement;
+      if (svg && !g.trait) { g.trait = svg; g.type = ann.dataset.annot; }
+      else if (svg) gsap.set(svg, { clipPath: 'none' }); // garde-fou : jamais deux traits animés par §
     });
     document.querySelectorAll<HTMLElement>('main .note').forEach((n) => groupe(n).notes.push(n));
 
     sections.forEach((g, section) => {
       const tl = gsap.timeline({ paused: true });
       if (g.trait) {
-        tl.fromTo(g.trait, { strokeDashoffset: 1 },
-          { strokeDashoffset: 0, duration: g.type === 'entoure' ? 0.9 : 0.6, ease: 'power2.inOut' });
+        tl.fromTo(g.trait, { clipPath: 'inset(-50% 100% -50% -5%)' },
+          { clipPath: 'inset(-50% -5% -50% -5%)', duration: g.type === 'entoure' ? 0.9 : 0.6, ease: 'power2.inOut' });
       }
       if (g.notes.length) {
         tl.fromTo(g.notes, { clipPath: ECRIRE_DE },
