@@ -7,6 +7,9 @@ import { comparables, liensOfficiels, verifications } from '../data/bon';
 import { u } from '../lib/url';
 const e = site.entreprise;
 const altDe = (src: string) => site.realisations.flatMap((r) => r.photos).find((p) => p.src === src)?.alt ?? '';
+// Révision 3 : légende type · commune (commune d'exemple, comme sur Réalisations).
+const typesR: Record<string, string> = { renovation: 'Rénovation', extension: 'Extension', neuf: 'Construction neuve', energetique: 'Rénovation énergétique', interieur: 'Aménagement intérieur' };
+const legendeDe = (src: string) => { const r = site.realisations.find((x) => x.photos.some((p) => p.src === src)); return r ? `${typesR[r.type] ?? r.type} · ${r.commune ?? 'commune à confirmer'}` : ''; };
 ---
 <Base>
   <Bon />
@@ -33,13 +36,13 @@ const altDe = (src: string) => site.realisations.flatMap((r) => r.photos).find((
     </div>
   </section>
 
-  <section class="section" id="comparables" data-comparables>
+  <section class="section section--suite" id="comparables" data-comparables>
     <div class="wrap">
       <h2 class="section__title" data-split="words">Projets comparables</h2>
-      <p class="muted">Des photos de chantiers de l’entreprise, choisies selon le type de travaux répondu. <span data-comp-type></span></p>
+      <p class="muted">Des photos de chantiers de l’entreprise, choisies selon le type de travaux répondu. Communes d’exemple. <span data-comp-type></span></p>
       {Object.entries(comparables).map(([cle, photos]) => (
         <div class="comp" data-comp={cle} hidden={cle !== ''}>
-          {photos.map((p) => <figure><Photo src={p} alt={altDe(p)} /></figure>)}
+          {photos.map((p, i) => <figure><div class="comp__cadre"><Photo src={p} alt={altDe(p)} sizes={i === 0 ? '(max-width: 899px) 100vw, 60vw' : '(max-width: 899px) 100vw, 30vw'} /></div><figcaption>{legendeDe(p)}</figcaption></figure>)}
         </div>
       ))}
       <p><a class="link" href={u('/realisations/')}>Voir toutes les réalisations</a></p>
@@ -68,7 +71,7 @@ const altDe = (src: string) => site.realisations.flatMap((r) => r.photos).find((
     </div>
   </section>
 
-  <section class="section">
+  <section class="section section--suite">
     <div class="wrap verif-bloc">
       <h2 class="section__title" data-split="words">TVA et permis : ce qu’on vérifie</h2>
       <div class="stack">

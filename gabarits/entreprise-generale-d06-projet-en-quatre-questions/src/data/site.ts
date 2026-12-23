@@ -519,11 +519,11 @@ export const site: Donnees = {
   ],
   "experience_annees": 25,
   "engagements": [
-    "Qualité du travail",
-    "Écoute",
-    "Présence sur le terrain",
-    "Des échanges clairs, du devis à la fin de chantier",
-    "Passion du métier"
+    "La qualité du travail : des finitions soignées et durables.",
+    "L’écoute : comprendre vos besoins pour mieux les réaliser.",
+    "La présence sur le terrain : un suivi constant et rigoureux.",
+    "La transparence : des échanges clairs, du devis à la fin de chantier.",
+    "La passion du métier : construire, c’est plus qu’un travail, c’est une vocation."
   ],
   "partenaires": null,
   "avis": null,

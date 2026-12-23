@@ -1,0 +1,1 @@
+import{o}from"./index.DIUKYz2r.js";import{l as r}from"./fiche.DY26ky0V.js";o(()=>{const e=()=>{const a=r().age;document.querySelectorAll("[data-si-age]").forEach(t=>t.toggleAttribute("data-choisi",t.dataset.siAge===a))};return document.addEventListener("fiche:change",e),e(),()=>document.removeEventListener("fiche:change",e)});

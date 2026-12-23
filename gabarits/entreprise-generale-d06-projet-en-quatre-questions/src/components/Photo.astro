@@ -1,9 +1,12 @@
 ---
 // Image de public/photos/ avec ses dimensions ; `src` tel qu'écrit dans les données ('photos/x.webp').
+// Révision 3 : variante 800 px (public/photos/800/, générée par sharp) pour le téléphone, si l'original est plus large.
 import { dimensions } from '../data/site';
 import { asset } from '../lib/url';
-interface Props { src: string; alt: string; critical?: boolean }
-const { src, alt, critical = false } = Astro.props;
+interface Props { src: string; alt: string; critical?: boolean; sizes?: string }
+const { src, alt, critical = false, sizes = '(max-width: 899px) 100vw, 50vw' } = Astro.props;
 const d = dimensions[src];
+const v800 = d.largeur > 800 ? asset(src.replace('photos/', 'photos/800/')) : null;
+const srcset = v800 ? `${v800} 800w, ${asset(src)} ${d.largeur}w` : undefined;
 ---
-<img src={asset(src)} alt={alt} width={d.largeur} height={d.hauteur} loading={critical ? undefined : 'lazy'} fetchpriority={critical ? 'high' : undefined} decoding="async" data-critical={critical ? '' : undefined} />
+<img src={asset(src)} srcset={srcset} sizes={srcset ? sizes : undefined} alt={alt} width={d.largeur} height={d.hauteur} loading={critical ? undefined : 'lazy'} fetchpriority={critical ? 'high' : undefined} decoding="async" data-critical={critical ? '' : undefined} />

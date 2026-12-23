@@ -40,3 +40,8 @@ Phase 3 (QA) : shoot complet et audit (agent captures) ; parcours au clavier des
 - Voir REVISION-2.md : 4 F2 faites, F3 5, 6 (survols), 7 faites, F3 8 à moitié (survol « Tous » ; filtre par commune non fait), F3 9 hors gabarit.
 - Nouveau : souches A/B et talon des étapes (base.css, bloc « Révision 2 »), libellés courts de nav sous 900 px (`nav__long` / `nav__court` dans Header.astro), `aVerifier` à une ligne par case (`src/lib/fiche.ts`, textes dans `verifications` de `src/data/bon.ts`), durée et contrainte d'exemple par chantier (`site.ts`, mini-fiche cases 5 et 6).
 - Reste : jury 3 ; vraies durées et contraintes des chantiers ; filtre par commune des réalisations ; commit par la clôture.
+
+## Révision 3 (23/12/2026) : faite
+- Voir REVISION-3.md : F1 (pages intérieures tirées du bon) et les 4 F2 faits ; F3 6 à 9 faits ; F3 10 (h1) non fait.
+- Nouveau : en-tête `.tete` + ticket ardoise (`.ticket`, base.css « Révision 3 ») sur L'entreprise, TVA et permis, Contact ; filtre par commune (réalisations) ; variantes `public/photos/800/` (sharp) et `srcset` dans `Photo.astro` ; engagements en phrases complètes du client.
+- Reste : jury 4 ; vraies données des réalisations ; durée de visite d'exemple à confirmer ; commit de clôture.

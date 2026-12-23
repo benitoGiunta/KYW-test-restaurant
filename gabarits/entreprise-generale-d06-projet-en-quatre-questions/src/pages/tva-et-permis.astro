@@ -1,35 +1,75 @@
 ---
+// TVA et permis (révision 3) : la case 3 du bon en grand, avec sa conséquence selon la réponse, et les deux renvois
+// officiels en talon de ticket ; puis deux souches (A TVA, B permis) tirées du même ticket que l'accueil.
 import Base from '../layouts/Base.astro';
 import { site, telHref } from '../data/site';
-import { liensOfficiels, verifications } from '../data/bon';
+import { liensOfficiels, verifications, ages } from '../data/bon';
 import { u } from '../lib/url';
 import Repere from '../components/Repere.astro';
+const consequence: Record<string, string> = {
+  plus10: 'taux réduit possible, sous conditions : à vérifier',
+  moins10: 'taux normal en principe ; date de première occupation à vérifier',
+  neuf: 'règles de la construction neuve : à vérifier avant le devis',
+  inconnu: 'date de première occupation à retrouver : elle fixe le taux',
+};
 ---
 <Base title="TVA et permis" description="TVA réduite et permis d’urbanisme : ce qui se vérifie avant des travaux, avec les renvois officiels.">
-  <section class="hero wrap">
-    <h1 class="hero__title">TVA et permis : ce qu’on vérifie</h1>
-    <p class="hero__baseline lead">Cette page ne conclut rien pour votre maison. Elle dit quoi vérifier et où.</p>
-  </section>
-  <section class="section">
-    <div class="wrap duo">
-      <article class="stack">
-        <Repere cle="age" />
-        <h2 class="section__title">TVA</h2>
-        <p>{verifications.tva}</p>
-        <p><a class="link" href={liensOfficiels.tva.url} rel="noopener">{liensOfficiels.tva.libelle}</a></p>
-      </article>
-      <article class="stack">
-        <Repere cle="type" />
-        <Repere cle="commune" />
-        <h2 class="section__title">Permis</h2>
-        <p>{verifications.permis}</p>
-        <p>La réponse dépend du projet et du lieu : le service urbanisme de votre commune est l’interlocuteur.</p>
-        <p><a class="link" href={liensOfficiels.territoire.url} rel="noopener">{liensOfficiels.territoire.libelle}</a></p>
-      </article>
+  <section class="tete wrap">
+    <div class="tete__texte">
+      <h1 class="hero__title">TVA et permis : ce qu’on vérifie</h1>
+      <p class="hero__baseline lead">Cette page ne conclut rien pour votre maison. Elle dit quoi vérifier et où, à partir de la case 3 du bon.</p>
+      <div class="actions"><a class="btn btn--primary" href={u('/')}>Remplir le bon</a><a class="btn" href={telHref()}>Appeler</a></div>
     </div>
-    <div class="wrap actions">
-      <a class="btn btn--primary" href={u('/')}>Remplir le bon</a>
-      <a class="btn" href={telHref()}>Appeler</a>
+    <div class="tete__ticket fiche ticket" data-reveal="up">
+      <div class="fiche__tete">
+        <p class="fiche__titre">Case 3 · Logement</p>
+        <p class="fiche__compte">TVA</p>
+      </div>
+      <div class="ticket__grande case" data-case="age">
+        <span class="case__num ticket__num" aria-hidden="true">3</span>
+        <span class="case__nom">Votre logement a-t-il plus de 10 ans ?</span>
+        <span class="case__valeur ticket__valeur" data-val="age"></span>
+      </div>
+      <ul class="ticket__si" aria-label="Ce que change la réponse">
+        {ages.map((a) => (
+          <li data-si-age={a.valeur}><span class="ticket__si-q">{a.label}</span><span class="ticket__fleche" aria-hidden="true">→</span><span>{consequence[a.valeur]}</span></li>
+        ))}
+      </ul>
+      <div class="fiche__talon ticket__talon">
+        <a href={liensOfficiels.tva.url} rel="noopener">{liensOfficiels.tva.libelle}</a>
+        <a href={liensOfficiels.territoire.url} rel="noopener">{liensOfficiels.territoire.libelle}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="souches">
+        <article class="souche souche--clair">
+          <p class="souche__code"><span class="souche__lettre" aria-hidden="true">A</span>TVA</p>
+          <Repere cle="age" />
+          <p>{verifications.tva}</p>
+          <p class="souche__ligne"><a class="link" href={liensOfficiels.tva.url} rel="noopener">{liensOfficiels.tva.libelle}</a></p>
+        </article>
+        <article class="souche souche--tel">
+          <p class="souche__code"><span class="souche__lettre" aria-hidden="true">B</span>Permis</p>
+          <Repere cle="type" />
+          <Repere cle="commune" />
+          <p>{verifications.permis} La réponse dépend du projet et du lieu : le service urbanisme de votre commune est l’interlocuteur.</p>
+          <p class="souche__ligne"><a class="link" href={liensOfficiels.territoire.url} rel="noopener">{liensOfficiels.territoire.libelle}</a></p>
+        </article>
+      </div>
     </div>
   </section>
 </Base>
+
+<script>
+  import { onPage } from '../engine';
+  import { lire } from '../lib/fiche';
+  onPage(() => {
+    const maj = () => { const a = lire().age; document.querySelectorAll<HTMLElement>('[data-si-age]').forEach((li) => li.toggleAttribute('data-choisi', li.dataset.siAge === a)); };
+    document.addEventListener('fiche:change', maj);
+    maj();
+    return () => document.removeEventListener('fiche:change', maj);
+  });
+</script>

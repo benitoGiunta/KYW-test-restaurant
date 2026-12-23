@@ -5,6 +5,7 @@ import { site } from '../data/site';
 import { u } from '../lib/url';
 const types: Record<string, string> = { renovation: 'Rénovation', extension: 'Extension', neuf: 'Construction neuve', energetique: 'Rénovation énergétique', interieur: 'Aménagement intérieur' };
 const presents = [...new Set(site.realisations.map((r) => r.type))];
+const communesR = [...new Set(site.realisations.map((r) => r.commune).filter((c): c is string => !!c))].sort((a, b) => a.localeCompare(b, 'fr'));
 const legende = { avant: 'Avant', pendant: 'Pendant le chantier', apres: 'Après' } as const;
 ---
 <Base title="Réalisations" description={`Photos de chantiers de ${site.entreprise.nom} : extensions, constructions neuves, rénovations et abords.`}>
@@ -12,12 +13,19 @@ const legende = { avant: 'Avant', pendant: 'Pendant le chantier', apres: 'Après
     <h1 class="hero__title">Des chantiers en photos</h1>
     <p class="hero__baseline lead">Les photos sont celles de l’entreprise. Les titres, les textes, les communes, les années, les surfaces, les durées et les contraintes sont des exemples à confirmer.</p>
     <div class="filtre" role="group" aria-label="Filtrer par type de travaux" data-filtre>
+      <span class="filtre__nom" aria-hidden="true"><span class="repere__num">1</span>Travaux</span>
       <button type="button" class="reponse" data-filtre-type="" aria-pressed="true">Tous</button>
       {presents.map((t) => <button type="button" class="reponse" data-filtre-type={t} aria-pressed="false">{types[t]}</button>)}
     </div>
+    <div class="filtre" role="group" aria-label="Filtrer par commune (communes d’exemple)" data-filtre>
+      <span class="filtre__nom" aria-hidden="true"><span class="repere__num">2</span>Commune <span class="exemple">exemples</span></span>
+      <button type="button" class="reponse" data-filtre-commune="" aria-pressed="true">Toutes</button>
+      {communesR.map((c) => <button type="button" class="reponse" data-filtre-commune={c} aria-pressed="false">{c}</button>)}
+    </div>
+    <p class="filtre__vide muted" data-filtre-vide hidden role="status">Aucun chantier de ce type dans cette commune. <button type="button" class="retour" data-filtre-raz>Tout afficher</button></p>
   </section>
   {site.realisations.map((r) => (
-    <section class="section" id={r.slug} data-chantier={r.type}>
+    <section class="section" id={r.slug} data-chantier={r.type} data-commune={r.commune ?? ''}>
       <div class="wrap chantier">
         <div class="chantier__tete">
           <h2 class="section__title">{r.titre}</h2>
@@ -36,7 +44,7 @@ const legende = { avant: 'Avant', pendant: 'Pendant le chantier', apres: 'Après
         <div class="chantier__photos">
           {r.photos.map((p) => (
             <figure data-reveal="up">
-              <div class="cadre"><Photo src={p.src} alt={p.alt} /></div>
+              <div class="cadre"><Photo src={p.src} alt={p.alt} sizes="(max-width: 899px) 50vw, 33vw" /></div>
               <figcaption>{legende[p.etape]}</figcaption>
             </figure>
           ))}
@@ -49,13 +57,21 @@ const legende = { avant: 'Avant', pendant: 'Pendant le chantier', apres: 'Après
 <script>
   import { onPage } from '../engine';
   onPage(() => {
-    const boutons = [...document.querySelectorAll<HTMLButtonElement>('[data-filtre-type]')];
+    const etat = { type: '', commune: '' };
+    const appliquer = () => {
+      document.querySelectorAll<HTMLButtonElement>('[data-filtre-type]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filtreType === etat.type)));
+      document.querySelectorAll<HTMLButtonElement>('[data-filtre-commune]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filtreCommune === etat.commune)));
+      let n = 0;
+      document.querySelectorAll<HTMLElement>('[data-chantier]').forEach((s) => { s.hidden = (!!etat.type && s.dataset.chantier !== etat.type) || (!!etat.commune && s.dataset.commune !== etat.commune); if (!s.hidden) n++; });
+      const vide = document.querySelector<HTMLElement>('[data-filtre-vide]'); if (vide) vide.hidden = n > 0;
+    };
     const clic = (ev: Event) => {
-      const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-filtre-type]');
+      const cible = ev.target as HTMLElement;
+      if (cible.closest('[data-filtre-raz]')) { etat.type = ''; etat.commune = ''; appliquer(); return; }
+      const b = cible.closest<HTMLButtonElement>('[data-filtre-type], [data-filtre-commune]');
       if (!b) return;
-      const t = b.dataset.filtreType;
-      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      document.querySelectorAll<HTMLElement>('[data-chantier]').forEach((s) => (s.hidden = !!t && s.dataset.chantier !== t));
+      if (b.dataset.filtreType !== undefined) etat.type = b.dataset.filtreType; else etat.commune = b.dataset.filtreCommune ?? '';
+      appliquer();
     };
     document.addEventListener('click', clic);
     return () => document.removeEventListener('click', clic);

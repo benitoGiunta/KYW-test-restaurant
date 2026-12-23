@@ -1,35 +1,73 @@
 ---
+// L'entreprise (révision 3) : en tête, la carte « Visite » tirée du bon (qui vient, ce qu'il regarde, combien de temps,
+// ce qui suit) ; dessous, les engagements en cases numérotées, les inscriptions en mini-fiche et la zone.
 import Repere from '../components/Repere.astro';
 import Base from '../layouts/Base.astro';
 import { site, telHref } from '../data/site';
 import { u } from '../lib/url';
 const e = site.entreprise;
+const patron = site.equipe?.[0];
+const autres = (site.equipe ?? []).slice(1).map((p) => p.nom.toLowerCase());
+const split = (x: string) => { const i = x.indexOf(' : '); return i < 0 ? [x, ''] : [x.slice(0, i), x.slice(i + 3)]; };
 ---
 <Base title="L’entreprise" description={`${e.nom} à ${e.adresse.commune} : qui suit le chantier, inscriptions et zone d’intervention.`}>
-  <section class="hero wrap">
-    <h1 class="hero__title">Qui vient à la visite</h1>
-    {site.experience_annees && <p class="hero__baseline lead">{site.experience_annees} ans d’expérience pour le fondateur.</p>}
-    <div class="actions"><a class="btn btn--primary" href={u('/')}>Remplir le bon</a><a class="btn" href={telHref()}>Appeler</a></div>
+  <section class="tete wrap">
+    <div class="tete__texte">
+      <h1 class="hero__title">Qui vient à la visite</h1>
+      {site.experience_annees && <p class="hero__baseline lead">{site.experience_annees} ans d’expérience pour le fondateur, qui vient lui-même voir les lieux avant le devis.</p>}
+      <div class="actions"><a class="btn btn--primary" href={u('/')}>Remplir le bon</a><a class="btn" href={telHref()}>Appeler</a></div>
+      <h2 class="tete__sous">Inscriptions</h2>
+      <dl class="mini-fiche inscriptions">
+        {site.garanties.map((g, i) => <div><dt><span class="repere__num" aria-hidden="true">{String.fromCharCode(65 + i)}</span>{g.nom}</dt><dd>{g.detail}. <span class="muted">Source : {g.preuve}.</span></dd></div>)}
+      </dl>
+    </div>
+    <div class="tete__ticket fiche ticket" data-reveal="up">
+      <div class="fiche__tete">
+        <p class="fiche__titre">Fiche de visite</p>
+        <p class="fiche__compte">Après le bon</p>
+      </div>
+      <ol class="fiche__cases">
+        {patron && (
+          <li class="case">
+            <span class="case__num" aria-hidden="true">1</span>
+            <span class="case__nom">Qui vient</span>
+            <span class="case__valeur">{patron.nom}<small class="ticket__note">{patron.role}</small></span>
+          </li>
+        )}
+        <li class="case">
+          <span class="case__num" aria-hidden="true">2</span>
+          <span class="case__nom">Ce qu’il regarde</span>
+          <span class="case__valeur">L’existant, les accès, les mesures<small class="ticket__note">et ce qui relève d’un permis ou d’un taux de TVA</small></span>
+        </li>
+        <li class="case">
+          <span class="case__num" aria-hidden="true">3</span>
+          <span class="case__nom">Combien de temps</span>
+          <span class="case__valeur">≈ 1 heure sur place <span class="exemple">Durée d’exemple</span></span>
+        </li>
+        <li class="case">
+          <span class="case__num" aria-hidden="true">4</span>
+          <span class="case__nom">Ensuite</span>
+          <span class="case__valeur">Le devis, gratuit et détaillé</span>
+        </li>
+      </ol>
+      <div class="fiche__talon">
+        {autres.length > 0 && <span>Sur chantier avec lui : {autres.join(' et ')}.</span>}
+        <a href={telHref()}>{e.telephone}</a>
+      </div>
+    </div>
   </section>
+
   <section class="section">
     <div class="wrap duo">
-      {site.equipe && (
-        <div class="stack">
-          <h2 class="section__title">Équipe</h2>
-          <ul class="lignes">{site.equipe.map((p) => <li><strong>{p.nom}</strong>{p.role && <span>{p.role}</span>}</li>)}</ul>
-        </div>
-      )}
       <div class="stack">
         <h2 class="section__title">Engagements annoncés</h2>
-        <ul class="cochees">{site.engagements.map((x) => <li>{x}</li>)}</ul>
+        <ol class="suite__liste engagements">
+          {site.engagements.map((x, i) => { const [t, d] = split(x); return <li><span class="suite__n" aria-hidden="true">{i + 1}</span><span><strong>{t}</strong>{d && <span class="engagements__texte">{d}</span>}</span></li>; })}
+        </ol>
       </div>
       <div class="stack">
-        <h2 class="section__title">Inscriptions</h2>
-        <ul class="lignes">{site.garanties.map((g) => <li><strong>{g.nom}</strong><span>{g.detail}. Source : {g.preuve}.</span></li>)}</ul>
-      </div>
-      <div class="stack">
-        <Repere cle="commune" />
         <h2 class="section__title">Zone annoncée</h2>
+        <Repere cle="commune" />
         <ul class="cochees">{site.zone.communes.map((c) => <li>{c}</li>)}</ul>
       </div>
     </div>
