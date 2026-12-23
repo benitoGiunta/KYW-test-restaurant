@@ -2,7 +2,7 @@
 // distribuée à tout ce qui porte le concept :
 //   - hero : deux battants s'écartent à l'intro, les piquets d'angle se posent (intro de page) ;
 //   - chaque cadre .enclos : ses piquets s'écartent jusqu'aux bords de la photo quand elle entre dans l'écran (scrub) ;
-//   - repos : les piquets du hero respirent (--resp, va-et-vient à vitesse constante) et penchent vers le pointeur.
+//   - repos : les piquets du hero font un va-et-vient (--resp) puis se posent, et penchent vers le pointeur.
 // Mouvement réduit : rien ne tourne, --ouv vaut 1 et --resp 0 par défaut (CSS), les battants sont masqués.
 import { gsap } from 'gsap';
 import { onPage, ease, prefersReducedMotion } from '../engine';
@@ -44,15 +44,17 @@ export function startClos() {
       });
     }
     if (!hero) return () => offs.forEach((f) => f());
-    // Repos : les piquets veillent. Va-et-vient de 0 à 12 px (5 px/s, seuil idleMotion de shoot.mjs), plus le penchant vers le pointeur.
+    // Repos : les piquets veillent. Un va-et-vient de 0 à 12 px (5 px/s), plus le penchant vers le pointeur.
     let visible = false;
+    let t0: number | null = null; // un seul va-et-vient (4,8 s), puis les piquets se posent
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting === visible) return;
       visible = e.isIntersecting;
       if (visible) gsap.ticker.add(tick); else gsap.ticker.remove(tick);
     });
     const tick = () => {
-      const resp = gsap.utils.wrapYoyo(0, 12, idle.t * 5);
+      t0 ??= idle.t;
+      const resp = gsap.utils.wrapYoyo(0, 12, Math.min((idle.t - t0) * 5, 24));
       hero.style.setProperty('--resp', `${(resp + idle.y * 6).toFixed(2)}px`);
       hero.style.setProperty('--pen', `${(idle.x * 14).toFixed(2)}px`);
     };
