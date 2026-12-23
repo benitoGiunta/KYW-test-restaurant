@@ -11,12 +11,16 @@ const tete = role[1];
 ---
 <Base title="Avocat à Namur" description="Pierre Lothe, avocat au barreau de Namur : famille, pénal, étrangers, droit civil et circulation routière. Cabinet à Saint-Servais, sur rendez-vous.">
   <section class="hero wrap">
-    <p class="hero__who"><strong>Pierre Lothe, avocat au barreau de Namur.</strong> Droit pénal, droit de la famille, droit des étrangers, droit civil, circulation routière.</p>
-    <h1 class="display mega">
-      <span class="hero__fixe">À vos côtés {tete.art}</span>
-      <span class="hero__lieu" data-lieu>{tete.lieu}</span>
+    <p class="hero__who" data-reveal="fade" data-intro><strong>Pierre Lothe, avocat au barreau de Namur.</strong> Droit pénal, droit de la famille, droit des étrangers, droit civil, circulation routière.</p>
+    <h1 class="display mega hero__titre" data-role-hero>
+      <span class="sr-only">À vos côtés {tete.art} {tete.lieu}</span>
+      <span class="hero__ligne" aria-hidden="true"><span class="hero__in">À vos côtés <span class="hero__art" data-art>{tete.art}</span></span></span>
+      <span class="hero__ligne hero__lieux" aria-hidden="true">
+        {[tete, ...role.filter((r) => r !== tete)].map((r) => <span class="hero__in hero__lieu" data-lieu data-art-de={r.art}>{r.lieu}</span>)}
+      </span>
+      <span class="hero__filet" aria-hidden="true"></span>
     </h1>
-    <div class="hero__bas">
+    <div class="hero__bas" data-reveal="up" data-intro data-delay="0.35">
       <div class="actions">
         <a class="btn" href={u('rendez-vous/')}>Prendre rendez-vous</a>
         <a class="btn btn--line" href={mailto}>Écrire au cabinet</a>
@@ -28,12 +32,12 @@ const tete = role[1];
   <section class="sec sec--paper" aria-labelledby="role-t">
     <div class="wrap">
       <div class="split" style="margin-bottom:2.5rem">
-        <h2 id="role-t" class="side display xl">Le rôle</h2>
+        <h2 id="role-t" class="side display xl" data-split="lines">Le rôle</h2>
         <p class="main lead">Au palais, le rôle est la liste des affaires appelées à l’audience. Ce rôle-ci se lit à l’envers : les lieux où vous pouvez être appelé, et la matière qui y répond.</p>
       </div>
       <ol class="role">
         {role.map((r) => (
-          <li><a href={u(`matieres/#${r.m}`)}>
+          <li data-reveal="up" data-role-ligne><a href={u(`matieres/#${r.m}`)}>
             <span class="lieu">{r.lieu}</span>
             <span class="quoi"><span class="mat">{court(r.m)}.</span> {r.objet}</span>
           </a></li>
@@ -44,7 +48,7 @@ const tete = role[1];
 
   <section class="sec" aria-labelledby="hors-t">
     <div class="wrap split">
-      <h2 id="hors-t" class="side display l">Et avant, ou sans, audience</h2>
+      <h2 id="hors-t" class="side display l" data-split="lines">Et avant, ou sans, audience</h2>
       <ul class="main hors">
         {['civil', 'etrangers', 'autres'].map((id) => {
           const m = matieres.find((x) => x.id === id)!;
@@ -77,12 +81,23 @@ const tete = role[1];
 <style>
   .hero { padding-block: clamp(2rem, 5vh, 4.5rem) clamp(2.5rem, 7vh, 5rem); }
   .hero__who { max-width: 54ch; margin-bottom: clamp(1.5rem, 5vh, 3.5rem); }
-  .hero__fixe { display: block; }
-  .hero__lieu { display: block; color: var(--c-accent); border-bottom: 0.04em solid var(--c-fg); padding-bottom: 0.08em; }
+  .hero__titre { display: grid; }
+  .hero__ligne { display: grid; overflow: clip; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+  .hero__in { display: block; grid-area: 1 / 1; translate: 0 calc(var(--lv, 0) * 108%); }
+  :global(.motion) .hero__in { --lv: 1; animation: lv-secours 0.01s 2.6s forwards; }
+  .hero__lieux { color: var(--c-accent); padding-bottom: 0.1em; font-size: 0.74em; line-height: 0.92; }
+  .hero__lieu + .hero__lieu { visibility: hidden; }
+  :global(html:not(.motion)) .hero__lieu + .hero__lieu { display: none; }
+  /* Le filet se remplit jusqu'à l'appel suivant (--p piloté par src/motion/role.ts). */
+  .hero__filet { display: block; height: 0.04em; background: var(--c-line); position: relative; }
+  .hero__filet::after { content: ''; position: absolute; inset: 0; background: var(--c-fg); scale: var(--p, 1) 1; transform-origin: 0 50%; }
+  @media (max-width: 47.99rem) { .hero__lieux { font-size: 0.6em; } }
   .hero__bas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem; margin-top: clamp(1.5rem, 4vh, 3rem); }
   .hors { list-style: none; padding: 0; border-top: 1px solid var(--c-line); }
   .hors a { display: grid; gap: 0.5rem; padding-block: 1.5rem; border-bottom: 1px solid var(--c-line); }
-  .hors a:hover .display { color: var(--c-accent); }
+  .hors .display { display: block; transition: translate 0.35s cubic-bezier(.2,.8,.2,1), color 0.2s; }
+  @media (hover: hover) { .hors a:hover .display { translate: 0.75rem 0; color: var(--c-accent); } }
+  .hors a:focus-visible .display { translate: 0.75rem 0; color: var(--c-accent); }
   .portrait img { width: min(100%, 16rem); filter: contrast(1.05); }
   .portrait figcaption { margin-top: 0.5rem; }
   .namur img { width: 100%; height: clamp(16rem, 48vw, 38rem); object-fit: cover; }

@@ -52,10 +52,39 @@ Test de généricité : un modèle générique poserait une photo de palais et s
 2. [x] Aucun exemple travaillé de concepts.md repris.
 3. [x] Concept Card avec verbe.
 4. [x] Concept au pied (`Base.astro`, « Devant qui »), matières (`matieres.astro`, `.lieux`), rendez-vous (objet du formulaire), 404 (`404.astro`).
-5. [ ] Signature animée : état statique seul (`index.astro`, `data-lieu`), recette à coder en phase 2.
+5. [x] Signature animée (phase 2) : `src/motion/role.ts`, lieux empilés dans `index.astro` (`.hero__lieux`).
 6. [x] Palette 7 valeurs, 6 rôles et blanc : `tokens.css`.
 7. [x] Aucun des défauts listés : `tokens.css`, pas d'eyebrow ni de numérotation.
 8. [x] Test de généricité ci-dessus.
 9. [ ] Sélection, focus, favicon, OG (`public/og.png`), pied, 404 faits ; à vérifier en QA.
 10. [x] Polices : `public/fonts/`. 11. [x] Échelle unique : `tokens.css`. 12. [x] Display réglé : `base.css` `.display`, `.mega`. 13. [x] Corps 17 px minimum. 14. [x] « », apostrophes courbes, aucun tiret long.
 15. [x] Grille `.split`, gouttière mesurée (left 20 à 47 px). 16. [x] Une famille de section par page. 17. [x] Hero : CTA à 640 px sur 900, 580 sur 844. 18. [x] 390 px : scrollWidth 390 sur 7 pages.
+
+## Mouvement (phase 2, 23/12/2026)
+- Pilote `src/motion/role.ts` : variable « appel en cours » (index du lieu) et `p` (0 à 1, temps avant l'appel suivant, 3,2 s). Distribuée au titre (le lieu sortant monte et disparaît, le suivant se lève depuis le bas, l'article « le » ou « la » se remplace en fondu), au filet sous le titre (`--p`, il se remplit jusqu'à l'appel) et au registre de l'accueil (`.is-appele` : barre bleue à gauche de la ligne appelée). Pointeur : survoler le titre suspend l'appel (lecture). En pause quand ni le hero ni le registre ne sont à l'écran ; si seul le registre est visible, l'appel avance sans animation du titre.
+- Intro : les deux lignes du titre se lèvent (`--lv` de 1 à 0, 0,9 s, stagger 80 ms), puis `.hero__who` (fondu) et `.hero__bas` (`data-intro`, délai 0,35 s). Secours CSS : `@keyframes lv-secours` (2,6 s) remet `--lv` à 0 si le script ne démarre pas ; le pilote le neutralise (`animation: none`) dès qu'il prend la main.
+- Transition « l'appel » (`src/motion/setup.ts`) : la pierre bleue se lève depuis le bas (0,6 s) en portant le nom de la page appelée (`.curtain__label`), puis se retire vers le haut (0,75 s).
+- Hovers, 3 traitements dans le verbe (se lever, prendre sa place) : boutons, l'encre se lève depuis le bas (`background-size`) ; lignes du rôle et « hors audience », le lieu avance de 0,75 rem et passe au bleu ; nav et liens texte, le filet se lève ou s'épaissit. Tous sous `@media (hover: hover)`, même état sur `:focus-visible`, `:active` (scale 0,97 ou avance de 1 rem).
+- Mobile : bouton « Menu » (`<dialog>` plein écran, le panneau se lève, liens en stagger 50 ms) ; lieu à 0,6 em, pile réservée sur 2 lignes (70 px) : aucun décalage de mise en page pendant la rotation.
+- Mouvement réduit : pas de Lenis (engine), pas d'intro ni de rotation, premier lieu seul (`html:not(.motion)`, les autres en `display: none`), filet plein, ligne du Tribunal de la famille marquée.
+
+## Sur-utilisation de la skill (phase 2)
+19. [x] Menu mobile : `Base.astro` (`[data-menu-open]`, `aria-expanded`, `#menu`), `src/motion/menu.ts` (boucle Tab, Échap natif, `btn.focus()` à la fermeture). Mesure Playwright 390 : ouvert, `aria-expanded=true`, focus sur « Fermer », focus dans le dialogue après 12 Tab, Échap ferme et rend le focus au bouton.
+20. [x] Engine verbatim (`src/engine/`), `astro.ts`, `transition:persist="curtain"` (pas de `#gl` ni `#cursor` : sans GL, sans suiveur), `transition:animate="none"` sur `<html>` (`Base.astro`).
+21. [x] Une horloge : grep `addEventListener('scroll'` et `requestAnimationFrame` hors engine : aucun ; `gsap.ticker.add(tick)` dans `role.ts`.
+22. [x] Code de page dans `onPage()` avec nettoyage (`role.ts`, `menu.ts` retournent une fonction).
+23. [x] Aucune CSS `transform` sur élément GSAP : grep `transform:` hors engine.css vide ; GSAP n'anime que `--lv`, `--p`, `opacity`, `clipPath` et `yPercent` d'éléments sans transform CSS.
+24. [x] Pilote avec repos et pointeur : `role.ts` (ticker, `pointerenter`/`pointerleave`). Pas de fonction nommée `startIdle` : le repos est la boucle du ticker elle-même.
+25. [x] Loader : non (décision phase 1, urgence) ; aucun `#loader` dans le HTML.
+26. [x] Transition du concept 0,6 s puis 0,75 s (`setup.ts`) ; mesure : libellé « Matières » visible à 450 ms, rideau caché à l'arrivée.
+27. [x] Intro `data-intro` + intro du pilote ; capture 1440 à 1,6 s : titre complet, CTA à 596 px (900), 541 px (720), 493 px (844).
+28. [x] Sans objet : aucun épinglage.
+29. [x] Repli statique dessiné : `html:not(.motion)` dans `index.astro` ; mesure 390 réduit : un seul lieu, aucun texte caché hors rideau.
+30. [x] Copies `aria-hidden` dans le titre avec `.sr-only` équivalent (« À vos côtés devant le Tribunal de la famille »), pas de titre dupliqué à la lecture.
+31. [x] `ease.out` / `ease.inOut` / `ease.soft` de l'engine, 0,6 à 0,9 s, stagger 50 à 80 ms.
+32. [x] Trois traitements (voir Mouvement). 33. [x] `@media (hover: hover)` + `:focus-visible` (`base.css`). 34. [x] `.link` souligné au repos (phase 1).
+35. [ ] À prouver en phase 3 (`report.json`). 36. [ ] À prouver en phase 3 (`idleMotion`) ; le filet avance d'environ 650 px sur 1,5 s à 1440.
+37. [x] Pas de suiveur, curseur natif ; rien ne dépend du survol (survol du titre = pause seulement).
+38. [x] Aucun `filter: blur()`, `box-shadow` ni `will-change` ajouté. 39. [ ] À prouver en phase 3 ; code : `prefersReducedMotion()` coupe intro, rotation, transitions (engine `reduced`).
+40. [x] GL : sans objet, décision écrite (Concept Card). 41. [x] Sans objet.
+44. [ ] Skip link de l'engine, anneau 3 px accent (papier sur fond sombre et dans le menu) ; à prouver en phase 3. 45. [ ] Phase 3. 46. [x] Texte réel partout, aucun canvas. 47. [x] Boutons 52 px, « Menu » et « Fermer » 44 px, liens `tap` 44 px ; pas de téléphone (voir ETAT).
