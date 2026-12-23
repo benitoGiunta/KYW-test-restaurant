@@ -59,8 +59,8 @@ export const carte = carteBrute as Categorie[];
 // Stations de la journée (accueil). Heures et plats : menu Cuisine et menu Bar du client.
 export const stations = [
   { heure: '9 h', titre: 'Le bar ouvre', texte: 'Tous les jours, dès 9 h. Le week-end, de 9 h 30 à 11 h 30, la carte du petit-déjeuner : pancakes, pain perdu à la pâte de croissant, granola, œufs.', photo: 'dejeuner' },
-  { heure: '11 h 30', titre: 'La cuisine part', texte: 'Boulets liégeois sauce au sirop de Liège, frites maison à double cuisson, pavé de bœuf, burgers. Puis du sharing food pour la table entière. Cuisine non stop.', photo: 'spaghetti' },
-  { heure: '18 h', titre: '3 + 1 sur les cocktails', texte: 'Tous les jours de 18 h à 20 h, 3 + 1 sur les cocktails : Spritz, Moscow Mule, Negroni, Espresso Martini.', photo: 'terrasse' },
+  { heure: '11 h 30', titre: 'La cuisine part', texte: 'Boulets liégeois sauce au sirop de Liège, frites maison à double cuisson, pavé de bœuf, burgers. La carte a aussi des plats à partager. La cuisine sert sans interruption.', photo: 'spaghetti' },
+  { heure: '18 h', titre: '3 + 1 sur les cocktails', texte: 'Tous les jours de 18 h à 20 h, sur le Spritz, le Moscow Mule, le Negroni ou l’Espresso Martini.', photo: 'terrasse' },
   { heure: '1 h', titre: 'Terminus', texte: 'La cuisine ferme à 22 h, à minuit le vendredi et le samedi. Le bar ferme à 1 h, à 2 h le vendredi et le samedi.', photo: null },
 ] as const;
 
