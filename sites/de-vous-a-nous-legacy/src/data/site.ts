@@ -15,7 +15,7 @@ export const resto = {
   restoBe: 'http://www.resto.be/restaurant/montigny-le-tilleul/6110-montigny-le-tilleul/7788-de-vous-a-nous/',
   michelin: 'https://guide.michelin.com/jp/en/hainaut/montigny-le-tilleul/restaurant/de-vous-a-nous',
   gaultmillau: 'https://be.gaultmillau.com/restaurants/de-vous-a-nous?locale=fr-BE',
-  note: 'Les produits sont frais : des changements peuvent survenir dans les préparations selon la disponibilité des marchandises.',
+  note: 'Nous travaillons des produits frais. Les préparations peuvent changer selon les arrivages.',
 };
 export const credit = 'Photos : site du restaurant (restaurantdevousanous.be).';
 export const mapsHref = `https://www.google.com/maps?q=${resto.geo.lat},${resto.geo.lon}`;

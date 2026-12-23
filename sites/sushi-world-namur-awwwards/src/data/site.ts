@@ -63,6 +63,6 @@ export const credits = {
 
 export const histoire = [
   'Sushi World est une enseigne belge de sushis créatifs fondée en 2007. Son site annonce huit restaurants, dont celui de Namur, rue de la Monnaie.',
-  'La maison part du sushi classique et le pousse vers la fantaisie : rolls frits ou nappés de sauce, bao, burgers de riz, poké, yakitori, gyozas, mochis. La carte compte 286 articles, avec ingrédients et allergènes indiqués pour chacun.',
+  'À côté des sushis classiques, on y trouve des rolls frits ou nappés de sauce, des bao, des burgers de riz, du poké, des yakitori, des gyozas et des mochis. La carte compte 286 articles.',
   'Elle se mange sur place, à emporter ou livrée dans un rayon de 15\u00a0km autour du restaurant.',
 ];
