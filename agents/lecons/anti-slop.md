@@ -18,3 +18,4 @@
 - 2026-12-23 · repasse anti-slop : une règle de base à deux classes écrase une remise en une colonne à une classe dans la media query mobile (photo minuscule sans débordement, scrollWidth ne la voit pas) : regarder la capture 390.
 - 2026-12-23 · repasse anti-slop (le-servais) : gabarit Journée, `.form input:focus { outline: none }` bat `:focus-visible` ; rétablir le contour par `.form input:focus-visible`.
 - 2026-12-23 · repasse anti-slop (le-servais) : donnees.json peut mal rattacher un encadré de carte ; vérifier la page du PDF (pdftoppm), pas seulement le .txt.
+- 2026-12-23 · repasse anti-slop (dolce-vita-wepion) : gabarit forno, le marquee de la levée tourne en boucle (gsap repeat -1) ; le piloter par le défilement (timeline en pause + progress) garde la signature sans boucle.
