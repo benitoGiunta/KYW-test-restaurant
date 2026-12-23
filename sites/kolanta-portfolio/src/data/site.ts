@@ -14,7 +14,7 @@ export interface Menu { nom: string; prix: string; lignes: string[][]; placehold
 export interface Photo { src: string; alt: string; largeur: number; hauteur: number; placeholder: boolean }
 export interface Reseau { nom: string; url: string }
 /** Plat du rouleau : nom, trois mots, prix ; `photo` optionnelle (photo réelle, légende honnête). */
-export interface PlatRouleau { nom: string; mots: string; prix: string; photo?: string; placeholder: boolean }
+export interface PlatRouleau { numero: string; nom: string; mots: string; prix: string; photo?: string; placeholder: boolean }
 export interface Repere { nom: string; placeholder: boolean }
 export interface Acces { reperes: Repere[]; parking: { texte: string; placeholder: boolean } | null }
 
@@ -93,7 +93,7 @@ export const site: Restaurant = {
     },
   ],
   histoire: [
-    'Ko Lanta est un restaurant thaïlandais Asian fusion installé chaussée de Dinant, à Wépion. La maison se présente comme un tout nouveau restaurant, ouvert aux familles, aux amis et aux occasions spéciales.',
+    'Ko Lanta est un restaurant thaïlandais Asian fusion installé chaussée de Dinant, à Wépion. La maison accueille les familles, les amis et les occasions spéciales.',
     'Au menu, des currys massaman, rouge et vert, des sautés, des raviolis, des soupes Tom Yum et Tom Kha, un pad thaï. Chaque plat arrive avec son riz blanc, et un ou deux piments signalent les currys relevés.',
     'Le restaurant se trouve derrière le centre paramédical de Wépion, en face du club nautique, côté Meuse. La salle est contemporaine : tables en bois, fauteuils en cuir, statue thaïlandaise et grande baie vitrée sur la verdure.',
     'La carte compte cinquante-six plats numérotés, des potages aux fruits de mer, et deux menus. Le homard grillé à l’ail et à l’oignon se réserve vingt-quatre heures à l’avance, pour deux personnes au minimum.',
@@ -127,24 +127,24 @@ export const site: Restaurant = {
   manifeste: {
     titre: 'Thaï, avec une touche contemporaine',
     texte:
-      'Des plats préparés avec des ingrédients frais et authentiques : currys massaman, rouge et vert, pad thaï, soupes Tom Yum et Tom Kha. Les chefs combinent les techniques classiques avec une touche contemporaine, et chaque plat arrive avec son riz blanc.',
+      'Des plats préparés avec des ingrédients frais : currys massaman, rouge et vert, pad thaï, soupes Tom Yum et Tom Kha. Les chefs combinent les techniques classiques avec une touche contemporaine, et chaque plat arrive avec son riz blanc.',
   },
   rouleau: {
     titre: 'Le rouleau',
-    note: 'Douze plats de la carte, du potage au homard. La carte complète compte cinquante-six plats.',
+    note: 'Douze plats de la carte, du potage au homard, avec leur numéro.',
     plats: [
-      { nom: 'Tom Yum', mots: 'citronnelle, coriandre, poulet, scampi', prix: '10,90 €', photo: '/photos/plat-soupe-rouge.webp', placeholder: false },
-      { nom: 'Tom Kha', mots: 'crème de coco, galanga, poulet', prix: '9,90 €', placeholder: false },
-      { nom: 'Nems', mots: 'croustillants, en entrée chaude', prix: '9,90 €', photo: '/photos/plat-rouleaux.webp', placeholder: false },
-      { nom: 'Assortiment « Ko Lanta »', mots: 'poulet, poisson, nems, samoussa, scampis', prix: '16,90 €', placeholder: false },
-      { nom: 'Salade mangue scampi', mots: 'fraîche, entrée froide', prix: '15,90 €', placeholder: false },
-      { nom: 'Massaman poulet', mots: 'curry jaune, coco, bambou', prix: '18,90 €', placeholder: false },
-      { nom: 'Kaeng Daeng bœuf', mots: 'curry rouge, basilic thaï, coco', prix: '20,90 €', placeholder: false },
-      { nom: 'Kapaow thaï', mots: 'bœuf, basilic thaï, piments', prix: '20,90 €', placeholder: false },
-      { nom: 'Piaw wan', mots: 'canard, orange, aigre douce', prix: '22,90 €', photo: '/photos/plat-canard-orange.webp', placeholder: false },
-      { nom: 'Bouillabaisse thaï', mots: 'moules, scampi, Saint-Jacques, calamar', prix: '27,90 €', placeholder: false },
-      { nom: 'Pad thaï', mots: 'nouilles, poulet, scampi, cacahuètes', prix: '19,90 €', photo: '/photos/plat-pad-thai.webp', placeholder: false },
-      { nom: 'Homard grillé', mots: 'ail, oignon, sur réservation 24 h', prix: '30,00 €', placeholder: false },
+      { numero: '1', nom: 'Tom Yum', mots: 'citronnelle, coriandre, poulet, scampi', prix: '10,90 €', photo: '/photos/plat-soupe-rouge.webp', placeholder: false },
+      { numero: '2', nom: 'Tom Kha', mots: 'crème de coco, galanga, poulet', prix: '9,90 €', placeholder: false },
+      { numero: '8', nom: 'Nems', mots: 'croustillants, en entrée chaude', prix: '9,90 €', photo: '/photos/plat-rouleaux.webp', placeholder: false },
+      { numero: '12', nom: 'Assortiment « Ko Lanta »', mots: 'poulet, poisson, nems, samoussa, scampis', prix: '16,90 €', placeholder: false },
+      { numero: '6', nom: 'Salade mangue scampi', mots: 'fraîche, entrée froide', prix: '15,90 €', placeholder: false },
+      { numero: '18', nom: 'Massaman poulet', mots: 'curry jaune, coco, bambou', prix: '18,90 €', placeholder: false },
+      { numero: '26', nom: 'Kaeng Daeng bœuf', mots: 'curry rouge, basilic thaï, coco', prix: '20,90 €', placeholder: false },
+      { numero: '31', nom: 'Kapaow thaï', mots: 'bœuf, basilic thaï, piments', prix: '20,90 €', placeholder: false },
+      { numero: '44', nom: 'Piaw wan', mots: 'canard, orange, aigre douce', prix: '22,90 €', photo: '/photos/plat-canard-orange.webp', placeholder: false },
+      { numero: '46', nom: 'Bouillabaisse thaï', mots: 'moules, scampi, Saint-Jacques, calamar', prix: '27,90 €', placeholder: false },
+      { numero: '49', nom: 'Pad thaï', mots: 'nouilles, poulet, scampi, cacahuètes', prix: '19,90 €', photo: '/photos/plat-pad-thai.webp', placeholder: false },
+      { numero: '48', nom: 'Homard grillé', mots: 'ail, oignon, sur réservation 24 h', prix: '30,00 €', placeholder: false },
     ],
   },
   acces: {
@@ -157,7 +157,7 @@ export const site: Restaurant = {
   sceau: { initiales: 'KL', placeholder: false },
   emporter: {
     titre: 'À emporter',
-    texte: 'Le restaurant propose un menu à emporter, à récupérer sur place. Le dépliant reprend la carte entière et les deux menus A et B.',
+    texte: 'Le restaurant propose un menu à emporter, à récupérer sur place. Il reprend la carte entière et les deux menus A et B.',
   },
 };
 

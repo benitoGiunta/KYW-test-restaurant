@@ -70,7 +70,7 @@ export const site: Restaurant = {
   histoire: [
     `La Dolce Vita accueille les Boninnois depuis ${anciennete} ans, dans une ambiance familiale, chaleureuse et conviviale.`,
     'Un four à bois traditionnel, des ingrédients frais, des recettes authentiques : des pizzas artisanales, mais aussi des pâtes, des gratinés maison et des viandes.',
-    'Envie de composer la vôtre ? « Crée ta pizza » : une base classique (tomate ou crème) ou spéciale (pesto, pistache ou truffe), puis vos ingrédients.',
+    'Avec « Crée ta pizza », vous choisissez une base classique (tomate ou crème) ou spéciale (pesto, pistache ou truffe), puis vos ingrédients.',
     'On mange sur place, on emporte (une canette offerte) ou on se fait livrer.',
   ],
   equipe: [],
@@ -157,7 +157,7 @@ export const guinguette = {
     connue: false,
     placeholder: true,
     exemple: {
-      texte: 'Une terrasse vous attend aux beaux jours : pour les places et les horaires, appelez la maison.',
+      texte: 'Avant de venir, appelez la maison pour savoir si la terrasse est ouverte et combien de places restent.',
       points: ['terrasse large (source tierce)*', 'nombre de places*', 'jours et horaires*', 'animaux acceptés ?*'],
     },
   },
@@ -166,7 +166,7 @@ export const guinguette = {
     faits: [
       { titre: 'Une canette offerte', texte: 'pour tout plat emporté.' },
       { titre: 'Emballage 1,50 €', texte: 'supplément emballage à emporter, selon la carte sur place.' },
-      { titre: 'Livraison', texte: 'proposée par la maison : zone et frais auprès du restaurant.' },
+      { titre: 'Livraison', texte: 'proposée par la maison. Demandez la zone et les frais au restaurant.' },
     ],
     pdf: 'http://www.pizzerialadolcevita.be/#menu',
   },
@@ -175,7 +175,7 @@ export const guinguette = {
   manifeste: {
     titre: ['Au feu de bois,', 'en famille'],
     motItalique: 'famille',
-    texte: 'Un four à bois traditionnel, des ingrédients frais, des recettes authentiques, et une ambiance familiale, chaleureuse et conviviale.',
+    texte: 'Un four à bois traditionnel, des ingrédients frais, des recettes authentiques et une ambiance familiale.',
   },
   finale: 'Buon appetito !',
 };

@@ -7,7 +7,7 @@ export const site = {
   nom: 'Les Terrasses du Prince',
   baseline: 'Plaisirs raffinés et convivialité',
   typeCuisine: 'Brasserie contemporaine',
-  description: 'Brasserie contemporaine à l’entrée de Gembloux : cuisine de brasserie soignée, terrasse, lunch en semaine et carte le soir. Réservation en ligne.',
+  description: 'Brasserie contemporaine à l’entrée de Gembloux : cuisine de brasserie, terrasse, lunch en semaine et carte le soir. Réservation en ligne.',
   adresse: { rue: 'Avenue des Combattants', numero: '95', cp: '5030', commune: 'Gembloux', pays: 'BE' },
   geo: { lat: 50.5565702, lon: 4.7031057 },
   telephone: '081 877 008',
@@ -34,8 +34,8 @@ export const jours = [
 export const equipe = [
   { nom: 'Jean-François Beguin', role: 'Co-propriétaire', source: 'DH Gourmandiz, 26 mars 2022' },
   { nom: 'Olivier Libois', role: 'Co-propriétaire', source: 'DH Gourmandiz, 26 mars 2022' },
-  { nom: 'Pierre Résimont', role: 'Chef doublement étoilé de L’Eau Vive, signe la carte depuis février 2022', source: 'Paris Match Belgique, 5 mai 2022' },
-  { nom: 'Jonas Tasseroul', role: 'En cuisine', source: 'DH Gourmandiz, 26 mars 2022' },
+  { nom: 'Pierre Résimont', role: 'Chef doublement étoilé de L’Eau Vive, à la carte à partir de février 2022', source: 'Paris Match Belgique, 5 mai 2022' },
+  { nom: 'Jonas Tasseroul', role: 'En cuisine en 2022', source: 'DH Gourmandiz, 26 mars 2022' },
 ];
 
 export const presse = [

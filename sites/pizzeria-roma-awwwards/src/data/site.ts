@@ -7,7 +7,7 @@ export const site = {
   short: 'Roma',
   baseline: 'Pizzeria dans le centre de Namur',
   url: 'https://kyw-test-restaurant.vercel.app/pizzeria-roma/awwwards/',
-  description: 'Pizzeria Roma, Rue Général Michel 23 à Namur : pizzas 33 et 50 cm, pâtes fraîches, livraison gratuite dès 2 plats dans seize quartiers.',
+  description: 'Pizzeria Roma, Rue Général Michel 23 à Namur : pizzas 33 et 50 cm, pâtes fraîches, livraison gratuite dans seize quartiers dès 2 ou 3 plats.',
   telephone: '081 73 49 38',
   telephoneHref: '+3281734938',
   facebook: 'https://www.facebook.com/pizzeriaromanamur',

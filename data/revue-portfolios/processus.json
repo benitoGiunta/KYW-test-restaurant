@@ -1,0 +1,264 @@
+{
+  "collection": "processus",
+  "date": "2026-12-23",
+  "perimetre": "agents/portfolio-creation (README, taxonomie, workflow.js, roles 00 à 10), agents/lecons/portfolio-*.md, commun.md, publication.md, revue.md ; BILAN, REVUE-COLLECTION, CRITIQUE-DIRECTIONS des collections entreprise-generale, avocats, installation-electrique ; 114 JURY*.md et les REVISION*.md (échantillon lu : EG d10, d12 ; avocats d09, d10 ; électricité d01, d05, d06). data/portfolio (restaurant) n'a ni BILAN, ni REVUE-COLLECTION, ni CRITIQUE-DIRECTIONS : la comparaison avec le premier run repose sur le README.",
+  "constats": [
+    {
+      "id": "PR-001", "gabarit": "workflow.js / roles/07-jury.md", "aspect": "indépendance du jury", "gravite": "F0",
+      "constat": "Le « jury indépendant obligatoire », qui est la correction centrale du paquet, n'a presque jamais eu lieu. 107 JURY sur 114 se déclarent eux-mêmes auto-notés : l'agent jury lancé par le workflow n'a pas l'outil Agent, donc pas de sous-agent critique aveugle. Le juge connaît aussi le pitch et le concept avant de noter.",
+      "preuve": "grep « auto-notation|auto-évaluation|self » : 107 fichiers sur 114 ; installation-electrique-d01/JURY-1.md l.3-5 ; avocats-d09/JURY-1.md l.3-5 (« la note n'est donc pas aveugle au sens strict ») ; lecons/portfolio-jury.md l.29, 36, 41, 50, 57 ; workflow.js l.184 (agent() sans outils) ; README l.12 et l.83 (« critique aveugle au code »).",
+      "consequence": "Les notes ne séparent pas les gabarits (écart de 0,7 point par collection, BILAN électricité l.52 : « elles départagent mal »). Des défauts visibles en vignette passent (titres d12 illisibles, « relevé par aucun jury », REVUE électricité l.88).",
+      "cause_probable": "Le moteur de workflow ne transmet pas l'outil Agent. Le rôle 07 suppose une capacité qu'il n'a pas, et le repli prévu par la skill jury (auto-notation) est devenu la règle.",
+      "piste": "Sortir le critique du rôle 07 : le workflow enchaîne un agent « preuves » (captures, mesures, planches, lecture métier) puis un agent() distinct « critique », qui ne reçoit que les planches, report.json et le critic brief. Il n'a ni le cahier, ni le pitch, ni le code, ni les jurys précédents. Il tourne sur un autre modèle que le constructeur de la signature (Sonnet high si la signature est faite par Opus). Le verdict refuse tout JURY dont la carte ne prouve pas l'indépendance."
+    },
+    {
+      "id": "PR-002", "gabarit": "roles/07-jury.md / workflow.js l.187", "aspect": "calibration des notes", "gravite": "F0",
+      "constat": "La barre est passée de « personne ne passe » à « tout le monde passe » sans que la qualité change. Au run 1, le seuil 8 était appliqué à la note stricte : 0/15 accepté. Après correction, il s'applique à une estimation égale à la note stricte + 1,1. Les deux runs suivants ont donné 30/30 acceptés, dont des gabarits « de justesse » à 8,02 et 8,04 (stricte 6,92 et 6,94). L'offset + 1,1 a été mesuré sur deux sites lauréats notés par un critique indépendant (« the gap on weaker sites is not measured »). Ici, il est appliqué à des auto-notes de sites à 7. Le seuil d'acceptation réel est donc une note stricte de 6,9, sous la bande Site of the Day (7,2 à 7,6) de la même calibration.",
+      "preuve": "BILAN EG l.3 et l.70-72 ; BILAN électricité l.19-20 et l.50 ; installation-electrique-d05/JURY-1.md l.16 et l.79 (« ACCEPTE (de justesse) ») ; installation-electrique-d06/JURY-1.md l.17 ; .claude/skills/jury/references/calibration.md l.36-37, l.51-53 (« never with two decimals ») ; roles/07-jury.md l.31-35.",
+      "consequence": "Des gabarits passent au premier jury avec 6 à 8 corrections F2 ouvertes (avocats d09, d10 ; électricité d04 à d08 : une seule passe). Le seuil n'agit plus comme filtre de qualité.",
+      "cause_probable": "Le seuil a été corrigé après coup pour réparer le run 1 (commit 952c83f24), sans recalibrer sur les gabarits eux-mêmes. Note stricte et estimation sont mélangées.",
+      "piste": "Juger sur la note stricte d'un critique réellement indépendant (PR-001) avec un seuil propre à KYW (par exemple 7,2 strict) ET un plafond de F2 ouverts (au plus 2 en design ou usabilité). Recalibrer en faisant noter 3 gabarits et 3 étalons par le même critique dans la même passe : un écart étalon − gabarit ≤ 0,5 vaut « proche ». Interdire de décider à deux décimales près."
+    },
+    {
+      "id": "PR-003", "gabarit": "roles/07-jury.md (lecture étalon)", "aspect": "calibration des notes", "gravite": "F1",
+      "constat": "La lecture étalon ne discrimine pas : « proche » dans 98 JURY, « egal » dans 2, « en_dessous » dans 6. Aux derniers jurys, elle est « proche » partout dans les trois collections. C'est un jugement qualitatif posé par le même juge, sans critère mesurable.",
+      "preuve": "grep sur gabarits/*/JURY*.md : proche 98, egal 2, en_dessous 6 ; BILAN avocats l.46, BILAN électricité l.51 (« aucun égal ») ; REVUE électricité l.85.",
+      "consequence": "La condition « étalon egal ou proche » du verdict est toujours vraie. La comparaison côte à côte, présentée dans le README comme la barre relevée, n'a aucun effet.",
+      "cause_probable": "Trois valeurs floues et aucune grille. Le juge a vu le pitch et ne compare que le hero.",
+      "piste": "Faire noter l'étalon et le gabarit par le critique aveugle, sur la même grille et la même planche (sans dire lequel est l'étalon). « proche » = écart ≤ 0,5 sur Design et Créativité. Comparer aussi une page intérieure à une page intérieure de l'étalon."
+    },
+    {
+      "id": "PR-004", "gabarit": "workflow.js boucleJury l.187-188 / roles/08-revision.md", "aspect": "budget de passes", "gravite": "F1",
+      "constat": "Une acceptation au premier jury ferme le gabarit : les F2 listés ne sont jamais traités. Aucune étape ne reprend les F2 des gabarits acceptés, et la revue de collection « ne vise pas plus de la moitié ».",
+      "preuve": "avocats-d09/JURY-1.md l.112-114 et avocats-d10/JURY-1.md l.92-94 (« Les F2 restent à traiter en finition », aucun REVISION) ; électricité d04 à d08 : JURY-1 seul ; REVUE électricité « Restant » : « F2 de jury de d05, d06, d08 ouverts » ; roles/09-revue-collection.md l.33.",
+      "consequence": "Les gabarits les plus faibles (électricité d05 6,92, d06 6,94, d08 7,00) sont publiés avec leurs F2 : champs natifs en anglais, hero des pages intérieures répété, phrases en double, numéro d'appel absent en mobile.",
+      "cause_probable": "La boucle s'arrête dès le verdict ACCEPTE. Il n'existe pas de passe de finition bon marché.",
+      "piste": "Ajouter après tout ACCEPTE une passe « finition F2 » obligatoire (sonnet medium, 25 réponses, F2 de nature contenu, usabilité et technique), vérifiée par le contrôle automatique de PR-008 et non par un nouveau jury."
+    },
+    {
+      "id": "PR-005", "gabarit": "workflow.js étape 7 l.228-239", "aspect": "ordre des étapes", "gravite": "F1",
+      "constat": "Le workflow s'arrête après le jury final de la revue de collection, quel que soit son verdict. Un JURY-final A_REVISER avec des F1 part à la clôture. La révision finale peut aussi faire régresser un gabarit sans que personne ne le reprenne.",
+      "preuve": "entreprise-generale-d12/JURY-final.md l.105-107 (7,30 < 7,45 au JURY-3, 3 F1 nés après la révision de collection) ; REVUE EG « Restant » l.299-311 ; BILAN EG l.55-56 et l.64-65 (corrigé à la main par la session mère) ; d10 : 6,8 / 7,1 / 6,85 (régression en passe 3).",
+      "consequence": "Des F1 d'usabilité (bouton « Demander un devis » inerte) ont atteint la clôture. La correction a reposé sur une intervention humaine hors workflow.",
+      "cause_probable": "Le pipeline final (révision, captures, jury) n'a pas de boucle ni de garde F0/F1. Le contrôle final (sonnet medium) constate sans corriger.",
+      "piste": "Après le jury final : si F0/F1 ou si la note baisse par rapport à la passe précédente, faire une révision ciblée puis rejouer le jury, au plus 1 fois. Sinon, revenir aux sources de la dernière passe acceptée (git stash/checkout du dossier du gabarit). La clôture refuse de tourner tant qu'un F0/F1 reste ouvert."
+    },
+    {
+      "id": "PR-006", "gabarit": "workflow.js captures() l.77", "aspect": "contrôles non mesurés", "gravite": "F1",
+      "constat": "L'agent captures (haiku low) lance `shoot.mjs --crawl`, qui ne prend qu'une page par premier segment d'URL. Sous la base /gabarits/<slug>-<id>/, il ne capture que l'accueil, une page et la 404 racine du dépôt (restaurants). Chaque jury refait à la main les captures des pages intérieures, du devis et de la 404 du gabarit.",
+      "preuve": "lecons/commun.md l.15 et l.51 (22/12, déjà connu) ; lecons/portfolio-jury.md l.7, 34, 36, 48, 51, 57 ; lecons/revue.md (22/12 « QA-jury ne couvre que 3 pages ») ; « 404 » cité dans les 114 JURY ; workflow.js l.77 inchangé (dernier commit 4bc50ec49).",
+      "consequence": "Les pages du parcours principal (devis, rendez-vous) n'étaient pas mesurées par la chaîne. Des débordements à 390 sur rendez-vous/ sont passés (lecons/portfolio-revision.md l.8). Une part importante des réponses Opus du jury part en recaptures, et la 404 racine est imputée à tort au gabarit (8 leçons).",
+      "cause_probable": "Défaut connu depuis le premier run, consigné 15 fois dans les leçons, jamais corrigé dans le workflow.",
+      "piste": "Remplacer --crawl par un script du dépôt (scripts/capture-gabarit.mjs) qui lit les routes dans dist/gabarits/<slug>-<id>/**/index.html et capture chaque type de page × 1440/390/360, plus <base>/404.html, en mouvement normal et réduit. L'agent captures n'a plus qu'à le lancer."
+    },
+    {
+      "id": "PR-007", "gabarit": "workflow.js socle() / tous les rôles", "aspect": "leçons non intégrées", "gravite": "F1",
+      "constat": "Aucun prompt ne demande de lire agents/lecons/portfolio-<rôle>.md avant de travailler. Les leçons s'accumulent et se répètent d'un agent à l'autre. Le rôle 07 n'en intègre que 2 sur 59.",
+      "preuve": "grep « lecons » dans workflow.js et roles/ : seulement roles/10-cloture.md l.36 et l.55 (écriture) ; lecons/portfolio-jury.md : 59 lignes, dont 12 sur Chromium 1248 et executablePath (avec revision et commun), 15 sur la 404, 7 sur l'absence d'outil Agent, 3 sur serve.mjs en arrière-plan, 4 sur les ports occupés ; roles/07-jury.md l.41-43 : 2 leçons intégrées.",
+      "consequence": "Chaque agent redécouvre les mêmes pièges d'outillage (souvent en milieu de passe, au prix de ses réponses), et la même erreur est notée six fois le même jour.",
+      "cause_probable": "Les leçons se déposent en fin de tâche, mais rien ne les relit. La clôture (sonnet medium) intègre seulement des « amendements », sans dédoublonner.",
+      "piste": "1) Le socle des prompts ajoute : « lis agents/lecons/portfolio-<rôle>.md et commun.md (section portfolio) avant de commencer ». 2) Transformer les leçons d'outillage en code : launch() exporté, scripts/serve-gabarit.sh qui choisit un port libre et écrit son PID, planche.py corrigé. Les retirer ensuite des leçons. 3) En clôture, un agent dédoublonne et compacte les fichiers de leçons (au plus 25 lignes par rôle)."
+    },
+    {
+      "id": "PR-008", "gabarit": "roles/06-gabarit.md phase 3 / scripts/", "aspect": "contrôles automatiques", "gravite": "F1",
+      "constat": "Il n'existe aucun contrôle automatique de contenu ni de mise en page au build. Les défauts récurrents sont donc confiés à l'œil du jury puis consignés en micro-leçons CSS dans le rôle 06 (23 « Leçons intégrées », l.92-113). Phrases répétées, champs date et fichier natifs en anglais, débordement des éléments de main sous overflow-x: clip, titres rognés, puces visibles, « 00A0 » littéraux, photo citée absente de dist/, photo d'ouverture en double, contraste des encres : tout cela se compte par script.",
+      "preuve": "Mentions dans les JURY : répétition ou doublon 94 fichiers, débordement 113, champs natifs « mm/dd » 35, srcset ou variante absente 38, puces 22 ; installation-electrique-d12 « 15000A0€00A0HTVA » classé F0 (lecons/portfolio-jury.md l.44) ; rôle 06 l.103-109 ; scripts/ ne contient que controle-bords.mjs et scan-brouillon.py.",
+      "consequence": "Les mêmes défauts réapparaissent dans chaque collection et coûtent des passes Opus (jury puis révision) pour des corrections mécaniques.",
+      "cause_probable": "Le processus mise sur des agents qui regardent plutôt que sur des mesures. Chaque défaut trouvé devient une phrase de prompt au lieu d'une règle de script.",
+      "piste": "Écrire scripts/controle-gabarit.mjs, lancé à la fin de chaque phase et avant chaque jury, qui rend une liste de FAIL bloquants : toutes les pages × 360/390/1024/1440 ; éléments de main hors écran ; h1-h3 avec scrollWidth > clientWidth ; li en list-item avec puce ; /\\dA0|u00A0|202F/ dans le texte ; phrases > 40 caractères répétées sur une page ; input date ou file non habillé ; images citées absentes ; srcset manquant au-dessus de 800 px ; contraste des paires d'encres ; première image de chaque index.html (unicité dans la collection) ; grep des faits contestés de client/interdits.txt. Le jury ne note qu'un gabarit à 0 FAIL. Retirer ensuite du rôle 06 les leçons couvertes."
+    },
+    {
+      "id": "PR-009", "gabarit": "workflow.js étape 5 (socle) l.174", "aspect": "socle trop pauvre", "gravite": "F1",
+      "constat": "Le socle du métier est un copier-coller du socle restaurant fait par sonnet medium en 35 réponses. Les défauts que les revues de collection imputent au socle n'y sont jamais corrigés, et ils reviennent dans la collection suivante : Photo.astro sans srcset, survol .btn--primary par opacité seule, lien d'évitement visible, pages intérieures génériques, champs natifs, pas d'en-tête mobile Appeler/Devis.",
+      "preuve": "REVUE EG §9 points 3 et 4 (pages intérieures et images : « le socle devrait fournir un composant image unique ») ; gabarits/_socle-installation-electrique/src/components/Photo.astro (img sans srcset, créé après cette revue) ; _socle-installation-electrique/src/styles/base.css l.32-34 (`.btn--primary:hover { opacity: 0.85 }`) ; REVUE électricité §9.2 (« survols faibles sur 8 gabarits, probablement le bouton du socle ») ; lecons/commun.md l.45 (skip-link « à reporter au socle »).",
+      "consequence": "Les pages intérieures sont « au niveau du socle » (Design plafonné à 7-7,5, REVUE EG l.67). La note Animations est ≤ 6,5 sur 8 gabarits d'électricité. Les pages font 2,1 à 2,7 Mo en mobile.",
+      "cause_probable": "Le prompt du socle tient en une ligne et ignore les défauts communs des revues précédentes. Aucun socle « portfolio » générique n'est enrichi entre les collections.",
+      "piste": "Créer gabarits/_socle-portfolio, maintenu entre les collections et dérivé une fois : composant Photo avec variantes 640/960/1440 et sizes, bouton avec un vrai survol (déplacement ou remplissage), lien d'évitement correct, en-tête mobile Appeler/Devis collant, champs date et fichier habillés en français, en-tête de page intérieure à variante, contrôle de build. Le rôle socle (opus high) applique les défauts communs de la dernière REVUE-COLLECTION avant de dériver le socle du métier."
+    },
+    {
+      "id": "PR-010", "gabarit": "roles/06-gabarit.md (Entrées) / roles/05-critique-directions.md", "aspect": "transmission entre étapes", "gravite": "F1",
+      "constat": "Les consignes de construction et les réserves de la critique des directions n'atteignent pas le constructeur. Le rôle 06 ne lit que le cahier de directions.json, et la reprise ne traite que les A_REPRENDRE : les « OK (réserve) » restent lettre morte.",
+      "preuve": "CRITIQUE électricité (« L'agent gabarit ne lit que le cahier, pas ce fichier ») ; CRITIQUE EG : 12 « OK (réserve) » au tour 4 ; lecons/portfolio-critique-directions.md l.3 ; lecons/commun.md l.43 (d01 « texte à 1,03:1 après deux signalements ») ; roles/06-gabarit.md l.11-13 inchangé.",
+      "consequence": "Le numéro d'appel manque dans d05, d08, d11 et d13 en électricité. Les jurys le redemandent ensuite (installation-electrique-d05/JURY-1.md correction 4).",
+      "cause_probable": "Contrat d'entrée du rôle 06 trop étroit. Leçon écrite le 23/12, jamais appliquée au rôle.",
+      "piste": "La critique écrit ses consignes et réserves dans directions.json, dans un champ `consignes_construction` par cahier. Le rôle 06 lit ce champ et la section du gabarit dans CRITIQUE-DIRECTIONS.md. Le contrôle de PR-008 vérifie les consignes mesurables (tel: sur chaque page, etc.)."
+    },
+    {
+      "id": "PR-011", "gabarit": "roles/01-client-reference.md / workflow étape 1", "aspect": "véracité des données", "gravite": "F1",
+      "constat": "Les données du client ne sont vérifiées par personne avant la construction. Une erreur dans donnees.json se propage aux 15 gabarits, et les jurys, qui jugent chaque site seul et ne lisent pas donnees.json, ne la voient pas.",
+      "preuve": "EG : « Transparence du devis à la fin de chantier » (titre tronqué, contresens) publié dans 13 gabarits (REVUE EG §9.2) ; avocats : « Pénal Finacier » dans 7 gabarits, « plus de 30 ans » / « plus de 90 années » contradictoires dans 6 gabarits malgré la leçon (REVUE avocats §9.1-2) ; lecons/revue.md 22/12 (« comparer les données au site du client avant la construction ») ; roles/07-jury.md l.13 (entrées sans client/donnees.json).",
+      "consequence": "Un contresens et une faute d'orthographe du client ont été affichés dans la majorité des gabarits, puis corrigés à la main en clôture (8 gabarits reconstruits pour EG).",
+      "cause_probable": "Le rôle 01 est en sonnet medium sans relecture, et il n'existe pas de liste de faits contestés. Le socle recopie les valeurs contestées.",
+      "piste": "Ajouter une étape 1b « vérification du dossier » (opus medium, agent distinct du 01) : chaque texte de donnees.json est comparé mot à mot à site-actuel/page.html. Elle corrige l'orthographe, signale les contradictions et produit client/interdits.txt (chiffres et formules à ne jamais afficher), que le contrôle de PR-008 cherche dans dist/. Le jury lit donnees.json pour la lecture métier."
+    },
+    {
+      "id": "PR-012", "gabarit": "roles/08-revision.md / roles/07-jury.md", "aspect": "données lacunaires comblées par invention", "gravite": "F2",
+      "constat": "Les jurys demandent des contenus absents du dossier (durée et coût du premier rendez-vous, visio, délais) et les réviseurs sont poussés à les produire. Côté construction, les données d'exemple remplacent les données réelles manquantes par des valeurs plausibles (commune, année, surface, durée), marquées « exemple ». Cela fait vite des sites truffés de mentions.",
+      "preuve": "REVUE avocats §9.3 (d08, d10, d13 : « ajouter durée, coût, visio » alors que premier_rdv, delai, documents sont vides) ; REVUE EG §5 (d06 : « Floreffe, 2021, 35 m², 3 mois » inventés mais marqués) ; BILAN avocats l.48 ; lecons/portfolio-jury.md l.35.",
+      "consequence": "Pression vers l'invention, ou bien des gabarits saturés d'étiquettes « exemple » et de « à préciser par le cabinet » qui font inachevé devant un prospect (installation-electrique-d06/JURY-1.md correction 6 : « Certifications : à confirmer » sur l'accueil).",
+      "cause_probable": "Aucune règle commune sur le traitement d'un champ null. Le jury note le contenu manquant comme un défaut du gabarit.",
+      "piste": "Une règle unique dans les rôles 06, 07 et 08 : un champ null de donnees.json ne s'affiche pas (le composant ne rend rien) et n'est jamais réclamé par le jury. Le jury classe « contenu absent car null » hors notation, dans une liste « à demander au client » du RAPPORT. Limiter les données d'exemple à ce que la signature exige, en le décidant au cahier (champ `donnees_exemple_necessaires` justifié)."
+    },
+    {
+      "id": "PR-013", "gabarit": "README / workflow (client unique)", "aspect": "dépendance au client unique", "gravite": "F2",
+      "constat": "Un seul client de référence pour 15 gabarits épuise sa matière. Les mêmes photos, chiffres et formules reviennent partout, et des segments déclarés ne peuvent pas être démontrés.",
+      "preuve": "avocats : 9 heros sur 15 vendent la question publiée (REVUE avocats §9.4) ; segment public-urbanisme déclaré par 4 gabarits et montré par aucun (§9.5, BILAN avocats l.47) ; électricité : 17 photos pour 15 gabarits, forfaits 55/55/75/150 € et étapes RGIE sur une dizaine de gabarits (BILAN électricité l.53-54) ; EG : neuf-01 ouvre 3 gabarits (REVUE EG §2).",
+      "consequence": "La galerie paraît répétitive sur le fond même quand les structures diffèrent. Les revues de collection passent l'essentiel de leurs corrections sur la répartition des photos et des portraits.",
+      "cause_probable": "Choix assumé (README l.16-17), sans garde-fou de répartition des actifs au niveau des directions.",
+      "piste": "À l'étape directions, produire un inventaire des actifs du client (photos, portraits, textes forts, chiffres) et une matrice actif × direction : au plus 1 ouverture par photo quand il y a assez de photos, au plus 4 ouvertures sur le même actif textuel. Le cadrage ne retient que les segments que le client permet de montrer, ou les marque « structure prête » dès la fiche."
+    },
+    {
+      "id": "PR-014", "gabarit": "roles/04-directions.md", "aspect": "directions trop littérales", "gravite": "F1",
+      "constat": "L'étalon dicte la composition : les cahiers reprennent l'ouverture entière de leur référence. Les contrôles de copie et de cohérence ne sont pas dans le rôle 04 mais dans les leçons. La critique doit tourner 4 fois par collection, avec 13 à 14 directions A_REPRENDRE au tour 1.",
+      "preuve": "lecons/portfolio-directions.md l.3 (« cinq cahiers sur quinze reprenaient la composition entière de leur étalon ») et l.4 (deux autres copies vues au tour 2) ; CRITIQUE EG, avocats et électricité : tour 1 = 1 OK / 14, 1 OK / 14, 2 OK / 13 ; roles/04-directions.md l.56-58 : une seule leçon intégrée (photo_ouverture) ; lecons/commun.md l.41 et l.69 (générateur par script, solveur, contrôle de contraste), jamais intégrées au rôle.",
+      "consequence": "Quatre tours opus xhigh, sonnet high et opus high par collection. Les gabarits restent « proches » de leur étalon au sens de la copie, sans le dépasser.",
+      "cause_probable": "La méthode « 3 références, la meilleure comme étalon à égaler » pousse à reproduire. Les vérifications mécaniques (règles de codes, contraste, comptes, photos) sont laissées au jugement de l'auteur.",
+      "piste": "Rôle 04 : générer directions.json par script avec assertions (5 règles, contraste des encres, unicité des photos d'ouverture, comptes lus dans donnees.json, champs cohérents entre eux), solveur de codes intégré au paquet, et un champ « ni… » obligatoire dans `retenu` (éléments de composition de l'étalon non repris). Garder la critique pour le jugement (généricité, niveau, copie) : un tour, deux au plus."
+    },
+    {
+      "id": "PR-015", "gabarit": "README l.38 / workflow.js l.138", "aspect": "budget de passes", "gravite": "F2",
+      "constat": "Le budget documenté de la critique des directions (2 tours) ne correspond pas à la pratique (4 tours dans les trois collections, obtenus par relances manuelles avec `reprendre`/`tour_depart`). Le README annonce aussi une phase `jury` que le workflow refuse.",
+      "preuve": "README l.34 (« phase : … jury … ») contre workflow.js l.35-37 (ORDRE sans 'jury' : « phase inconnue ») ; README l.37 `tours_directions` défaut 2 ; BILAN EG l.31, avocats l.34 et électricité l.37 : 4 tours ; le paramètre `publier` est lu (l.33) mais absent du tableau du README.",
+      "consequence": "Les reprises demandent une session humaine qui connaît les paramètres cachés. Il est impossible de relancer seulement les jurys d'un gabarit.",
+      "cause_probable": "Le workflow a évolué par correctifs (« bug du 22/12 ») sans que le README soit resynchronisé.",
+      "piste": "Ajouter 'jury' à ORDRE (boucleJury seule, sur `ids`). Aligner le défaut de `tours_directions` sur la réalité ou réduire le besoin de tours (PR-014). Documenter `publier`."
+    },
+    {
+      "id": "PR-016", "gabarit": "workflow.js (ordre des étapes)", "aspect": "ordre des étapes", "gravite": "F1",
+      "constat": "La diversité vue n'est contrôlée qu'à la toute fin (revue de collection), après 24 à 45 passes de jury. Les doublons de photo d'ouverture, les heros jumeaux et les palettes confondues se découvrent après le travail le plus cher. La critique des directions juge la vignette sur des premiers écrans décrits, faute de maquette.",
+      "preuve": "CRITIQUE électricité, règle 5 : « jugé sur les premiers écrans décrits : aucune maquette n'existe » ; REVUE EG §2 (neuf-01 sur d07, d10, d15 ; d01, d09, d12 jumeaux) ; REVUE électricité §9.1 (doublons malgré photo_ouverture) ; REVUE avocats « Restant » (la révision crée une nouvelle paire d02 et d13) ; BILAN EG : 7 gabarits repris après 45 jurys.",
+      "consequence": "Les gabarits sont révisés deux fois (jurys, puis collection), et les révisions de collection régressent ou créent de nouvelles paires.",
+      "cause_probable": "Le pipeline par gabarit n'a pas de barrière de collection après la phase 2.",
+      "piste": "Ajouter une barrière légère après la signature (phase 2) : planche des 15 heros bureau et mobile, plus la première image de chaque index.html, regardée par un agent opus medium qui désigne les paires à séparer avant tout jury. La revue de collection finale ne traite plus que le niveau et la cohérence."
+    },
+    {
+      "id": "PR-017", "gabarit": "workflow.js (modèles) / captures haiku low", "aspect": "choix de modèle et d'effort", "gravite": "F2",
+      "constat": "Des étapes de vérification visuelle sont confiées à haiku low. L'agent captures des références déclare « ok » des sites voilés par les cookies ou en 429, et l'agent captures des gabarits lit des champs de report.json à l'envers. Chaque évaluateur et chaque jury refait donc le travail.",
+      "preuve": "lecons/commun.md l.37-40 (7 sites sur 14 voilés au lot 1, RESUME « ok » sur des 429) ; lecons/portfolio-evaluation.md l.1, l.6 et l.8 ; lecons/portfolio-jury.md l.18 (« Mouvement réduit respecté : non » : lecture inversée de reduced.moving) ; lecons/commun.md l.68 (trois « inaccessibles » qui ne l'étaient pas).",
+      "consequence": "Des notes de références posées à travers un voile (design et mouvement faussés), des corrections de jury fondées sur de faux défauts, et des recaptures en série par sonnet high.",
+      "cause_probable": "La règle du README (« Haiku pour l'exécution mécanique ») classe « regarder une planche » comme mécanique.",
+      "piste": "Garder haiku pour lancer les scripts, mais faire produire le résumé par un script (taux de pixels uniformes, détection de calque plein écran, statut HTTP). Confier le contrôle visuel des planches à l'évaluateur (sonnet), qui recapture lui-même. Le résumé QA est généré par script à partir de report.json, sans interprétation par un modèle."
+    },
+    {
+      "id": "PR-018", "gabarit": "workflow.js captures() l.76, PORT() l.169 / outillage", "aspect": "outillage et parallélisme", "gravite": "F2",
+      "constat": "Les agents parallèles se marchent dessus : ports fixes (4500 + 2 × index) déjà pris par un frère ou un run précédent, scratchpad partagé (fichiers écrasés, kill d'un PID étranger), journaux q.sh homonymes (« build »), serveur tué à la fin de l'appel Bash.",
+      "preuve": "lecons/portfolio-jury.md l.21, 24, 39, 43, 53, 54, 58 ; lecons/commun.md l.84 (d08 : sortie d'un autre gabarit affichée) ; lecons/revue.md (ports EADDRINUSE).",
+      "consequence": "Mesures faites sur le serveur d'un autre gabarit, shoots perdus (ERR_CONNECTION_REFUSED), passes recommencées.",
+      "cause_probable": "Le workflow attribue des ressources implicites sans les réserver. Les prompts se contentent de conseils.",
+      "piste": "Écrire scripts/serve-gabarit.sh <slug-id> : il choisit un port libre, sert la racine dist/, écrit .run/<slug-id>.port et .pid, et un `stop` dédié l'arrête. Le socle des prompts impose un sous-dossier de scratchpad et des noms de journaux préfixés par <slug>-<id>-<étape>."
+    },
+    {
+      "id": "PR-019", "gabarit": "workflow.js captures() l.78, captures-lot l.123", "aspect": "outillage et parallélisme", "gravite": "F3",
+      "constat": "Le workflow passe encore `--colonnes` et `--largeur` à planche.py, alors que les leçons disent que ces options sont lues comme des images selon leur position, et que la planche produite est aux trois quarts blanche (mobile dominant).",
+      "preuve": "workflow.js l.78 et l.123 ; lecons/commun.md l.13 ; lecons/portfolio-evaluation.md l.3-5 ; lecons/portfolio-jury.md l.13 et l.28.",
+      "consequence": "Planches peu lisibles : les évaluateurs et les jurys recomposent les leurs par des scripts PIL ad hoc.",
+      "cause_probable": "Bogue d'outil documenté mais pas corrigé.",
+      "piste": "Corriger l'analyse des arguments de scripts/planche.py et ajouter un mode « bureau 2 colonnes + mobile à droite ». Mettre à jour les deux appels du workflow."
+    },
+    {
+      "id": "PR-020", "gabarit": "roles/06-gabarit.md", "aspect": "instructions trop longues", "gravite": "F2",
+      "constat": "Le rôle 06 empile 9 règles restaurant et 23 « leçons intégrées » de micro-CSS (margin-left d'un .wrap, word-spacing, :is(.composant + script)). Elles sont lues par trois agents différents (structure, signature, QA) sans indication de la phase concernée. Le prompt devient un catalogue de pièges plutôt qu'une méthode.",
+      "preuve": "roles/06-gabarit.md l.60-113 (54 lignes de règles sur 113) ; leçons quasi identiques : l.101, l.102, l.107 (marges de .wrap, trois formulations).",
+      "consequence": "Les leçons sont appliquées au hasard (le même défaut .wrap revient trois fois), alors que la phase 2 (Opus) doit faire le niveau visuel.",
+      "cause_probable": "La clôture ajoute les amendements à la fin du rôle sans les fusionner ni les ranger.",
+      "piste": "Restructurer le rôle 06 par phase : chaque phase lit sa section. Fusionner les doublons. Déplacer tout ce qui se mesure vers controle-gabarit.mjs (PR-008), et ne garder dans le prompt que les principes (hero peint, pas de donnée inventée, signature sur toutes les pages)."
+    },
+    {
+      "id": "PR-021", "gabarit": "roles/06-gabarit.md phase 2 / roles/04-directions.md", "aspect": "signature limitée à l'accueil", "gravite": "F1",
+      "constat": "La signature vit à l'accueil et les pages intérieures retombent au niveau du socle. C'est la première cause du plafond Design dans les trois collections. La règle « la signature se lit sur chaque page intérieure » n'a été ajoutée qu'après coup (leçon du 22/12), et le cahier de direction ne décrit pas les pages intérieures.",
+      "preuve": "REVUE EG §9.3 (« pages intérieures au niveau du socle », d05, d06, d10, d12, d14) ; « pages intérieures » dans 45 JURY ; installation-electrique-d05/JURY-1.md correction 6 et d06 correction 1 (même hero sur 6 pages) ; avocats-d09/JURY-1.md correction 5 ; roles/04-directions.md l.42 (`pages` : simple liste).",
+      "consequence": "Design reste entre 6,8 et 7,5 sur la plupart des gabarits, et les jurys demandent la même correction à chaque collection.",
+      "cause_probable": "Le cahier ne spécifie que le hero et la signature, et la phase 2 n'a que 40 réponses pour la signature et toutes les pages.",
+      "piste": "Dans le cahier (rôle 04), un champ `pages_interieures` : pour chaque type de page, la variante de la signature (composition, données propres) et l'en-tête de page. Le contrôle compte les pages sans élément de signature. La phase 2 se découpe en 2a « signature accueil » et 2b « déclinaison sur les pages intérieures » (opus high, budget propre)."
+    },
+    {
+      "id": "PR-022", "gabarit": "roles/09-revue-collection.md", "aspect": "contrôles non mesurés", "gravite": "F2",
+      "constat": "Le contrôle d'honnêteté de la revue porte sur un échantillon de 3 gabarits et le contrôle final est fait par la même session, sans second regard, en reprenant les « fait » des révisions sans remesurer.",
+      "preuve": "roles/09-revue-collection.md l.27-28 (« un échantillon de 3 gabarits ») ; REVUE électricité « Contrôle final » (« jugement sur planche par la même session, sans second critique ») ; REVUE EG l.295 (« confirmés par les JURY-final, non remesuré ici ») ; « 30 ans » et « Finacier » trouvés hors échantillon.",
+      "consequence": "Des inventions ou des faits contestés peuvent passer s'ils ne sont pas dans l'échantillon. Des F1 « corrigés » étaient encore ouverts (d12).",
+      "cause_probable": "Le contrôle d'honnêteté et le suivi des corrections sont faits par lecture plutôt que par script sur les 15 dist/.",
+      "piste": "Lancer honnete.py (déjà écrit par la revue EG, revue-collection/honnete.py) sur les 15 gabarits, comme outil du paquet, plus le grep de client/interdits.txt. Le contrôle final rejoue controle-gabarit.mjs sur les gabarits révisés et rend un tableau mesuré, pas déclaratif."
+    },
+    {
+      "id": "PR-023", "gabarit": "roles/10-cloture.md / scripts/portfolio.mjs", "aspect": "défaut récurrent corrigé à la main", "gravite": "F2",
+      "constat": "Trois collections sur trois : la catégorie du CDM est ajoutée à la main dans CATEGORIES de scripts/portfolio.mjs, et les apercu.png sont périmés au moment de la clôture. La leçon est écrite trois fois, mais le rôle 10 et le script n'ont pas changé.",
+      "preuve": "scripts/portfolio.mjs l.10 (table en dur) ; roles/10-cloture.md : aucune mention de CATEGORIES ni de régénération des aperçus ; lecons/revue.md (23/12 avocats, 23/12 électricité : « troisième collection où… ») ; REVUE électricité §9.4-5 ; REVUE avocats §9.6 ; lecons/portfolio-jury.md l.33.",
+      "consequence": "Galeries absentes ou vignettes fausses jusqu'à une intervention manuelle. Risque de publier des aperçus antérieurs aux révisions.",
+      "cause_probable": "Le générateur lit une table au lieu des données, et la clôture n'a pas d'étape de régénération des aperçus.",
+      "piste": "portfolio.mjs lit categorie_id et categorie dans data/portfolio-<slug>/fiche-metier.json, renseignés au cadrage depuis args.categorie_id. Le rôle 10 régénère tous les apercu.png (script Playwright après 6 s) et vérifie que chaque apercu.png est plus récent que dist/gabarits/<id>/index.html avant `pnpm index`."
+    },
+    {
+      "id": "PR-024", "gabarit": "roles/10-cloture.md (publication)", "aspect": "publication", "gravite": "F2",
+      "constat": "La clôture tente de lancer scripts/publier.sh depuis un sous-agent de workflow, et le classifieur du mode auto l'a refusé à chaque collection. La publication est finalement faite par la session mère.",
+      "preuve": "lecons/publication.md l.15-17 (22/12 EG, 23/12 avocats, 23/12 électricité) ; BILAN EG l.77-79 ; BILAN avocats l.71-76 (« non faite ») ; BILAN électricité l.65 ; roles/10-cloture.md l.47-48.",
+      "consequence": "Les BILAN contiennent des états contradictoires (cdm.json marqué « publie » alors que rien n'est en ligne, BILAN avocats l.73-74). Une réponse d'agent est dépensée à chaque fois, et la vérification en ligne n'est jamais faite par le workflow.",
+      "cause_probable": "Le paramètre `publier: true` ne vaut pas autorisation pour le classifieur. Le rôle ignore une contrainte connue.",
+      "piste": "Retirer la publication du rôle 10 : il prépare (diff limité, contrôles) et rend `pret_a_publier` avec la commande exacte. cdm.json porte `statut: en_cours` tant que la session mère n'a pas publié et vérifié en ligne. La session mère publie, avec l'accord de Benito."
+    },
+    {
+      "id": "PR-025", "gabarit": "workflow.js l.86-98 (cadrage avant choix du client)", "aspect": "ordre des étapes", "gravite": "F3",
+      "constat": "Le cadrage (opus high) tourne avant le choix du client en mode `prospects`, alors que le rôle 00 prend le client en entrée. Ses segments sont donc établis sans savoir ce que le client pourra montrer.",
+      "preuve": "workflow.js l.87 puis l.88-97 ; roles/00-cadrage.md l.11 (« Entrées : … le client de référence ») ; avocats : segment public-urbanisme sans matière chez le client (REVUE avocats §9.5).",
+      "consequence": "Des segments et des directions déclarés que la démo ne peut pas prouver, affichés « structure prête » dans la galerie.",
+      "cause_probable": "Ordre hérité du mode `client` imposé.",
+      "piste": "En mode prospects, faire une fiche courte (segments), puis le choix du client, puis le complément du cadrage, qui marque chaque segment `demontrable: true/false` selon le dossier du client. Les directions ne prennent un segment non démontrable que pour 2 gabarits au plus, signalés comme tels."
+    },
+    {
+      "id": "PR-026", "gabarit": "roles/07-jury.md (sources de vérité)", "aspect": "véracité des données", "gravite": "F2",
+      "constat": "Le jury ne lit ni client/donnees.json ni le cahier complet. Sa lecture métier vérifie la présence et le marquage des contenus, pas leur exactitude par rapport au dossier, ni la fidélité au cahier (pages, composants clés, consignes).",
+      "preuve": "roles/07-jury.md l.13-14 (« le cahier de la direction (pitch et reference_etalon seulement) », fiche-metier) ; lecons/portfolio-jury.md l.35 (le jury vérifie les mots-clés par grep, à la main) ; lecons/portfolio-jury.md l.44 (montants comparés à donnees.json seulement après coup).",
+      "consequence": "Faits tronqués et chiffres contestés invisibles aux jurys (PR-011). Les consignes de construction non suivies ne sont pas relevées.",
+      "cause_probable": "Le principe « aveugle au code » est étendu à tort aux données de vérité.",
+      "piste": "Séparer : le critique aveugle (PR-001) ne voit que les captures. L'agent « preuves » du jury reçoit donnees.json, interdits.txt et les consignes du cahier, et produit une confrontation automatique (textes du dist/ contre dossier, prix, communes, numéros) jointe au JURY."
+    },
+    {
+      "id": "PR-027", "gabarit": "workflow.js (coût)", "aspect": "coût sans gain de qualité", "gravite": "F2",
+      "constat": "La dépense se concentre sur des boucles qui bougent peu la note. EG : 45 jurys opus high, 30 révisions, puis 7 révisions et 7 jurys finaux pour un gain moyen de 0,5 à 0,8 point, la note de d10 remontant puis redescendant. Une large part des réponses de jury sert à recapturer et à contourner l'outillage. La critique des directions tourne 4 fois.",
+      "preuve": "BILAN EG l.11-25 (passes 1/2/3) ; BILAN avocats l.35 (34 passes) ; BILAN électricité l.38 (28 passes) ; PR-006 et PR-018 (outillage) ; REVUE EG §9.7 (« les points 3 et 4 (socle) pèsent plus que les corrections gabarit par gabarit »).",
+      "consequence": "Les défauts de socle, communs aux 15 gabarits, sont corrigés 15 fois par des réviseurs Opus au lieu d'une fois au socle.",
+      "cause_probable": "Pas de remontée des défauts récurrents vers le socle en cours de run. Les jurys et révisions par gabarit traitent des causes communes.",
+      "piste": "Après les jurys de passe 1 des 4 premiers gabarits, un agent « défauts communs » (sonnet medium) agrège les corrections. Si une même correction vise au moins 3 gabarits, il la fait au socle, puis la reporte par script dans les gabarits. Le contrôle automatique (PR-008) remplace les passes de jury dont le seul motif est mécanique."
+    },
+    {
+      "id": "PR-028", "gabarit": "REVUE-COLLECTION / BILAN (échelles)", "aspect": "calibration des notes", "gravite": "F3",
+      "constat": "Les documents mélangent note stricte et estimation. La REVUE électricité classe sur l'estimation (8,02 à 8,7) et le BILAN sur la stricte (6,92 à 7,58). Les notes de la REVUE avocats diffèrent de celles du BILAN pour le même gabarit (d01 7,44 contre 7,2 ; d13 6,95 contre 7,49). La règle « plus d'un point sous la médiane » est appliquée tantôt à l'une, tantôt à l'autre.",
+      "preuve": "REVUE électricité §3 l.61-90 ; BILAN électricité l.15-29 ; REVUE avocats §3 contre BILAN avocats l.12-26.",
+      "consequence": "Les classements ne sont pas comparables d'une collection à l'autre et la règle de ciblage de la revue est arbitraire.",
+      "cause_probable": "Aucun champ de schéma pour la note retenue. Chaque agent recopie celle qu'il trouve.",
+      "piste": "Le workflow écrit gabarits/<id>/notes.json (stricte, estimation, passe, date) après chaque jury. REVUE et BILAN le lisent par script. Une seule échelle (la stricte) pour toutes les règles internes."
+    },
+    {
+      "id": "PR-029", "gabarit": "roles/03-evaluation.md / taxonomie.md (familles)", "aspect": "socle méthodologique", "gravite": "F3",
+      "constat": "Le calcul des familles en composantes connexes (3 codes sur 5 dont S) enchaîne presque tout quand un S domine : une famille de 86 sur 126. Il faut alors scinder à la main, ce qui rend le « calcul vérifiable » du README dépendant du jugement.",
+      "preuve": "lecons/portfolio-cadrage.md l.5 ; workflow.js l.128 (règle de regroupement) ; README l.13.",
+      "consequence": "Le choix des familles et des références de signature repose sur des scissions ad hoc notées dans FAMILLES.md, difficiles à reproduire.",
+      "cause_probable": "La composante connexe est inadaptée à des codes déséquilibrés.",
+      "piste": "Regrouper par S × P (puis M) avec un plafond de taille (au plus 12 membres), ou par clustering hiérarchique à seuil, défini dans taxonomie.md et implémenté par un script du paquet."
+    },
+    {
+      "id": "PR-030", "gabarit": "README (premier run restaurant)", "aspect": "traçabilité", "gravite": "F3",
+      "constat": "La collection restaurant, présentée comme le point de départ que le paquet corrige, n'a ni BILAN, ni REVUE-COLLECTION, ni CRITIQUE-DIRECTIONS, ni JURY : la comparaison avant/après est invérifiable. Plus largement, aucun indicateur de qualité n'est suivi d'une collection à l'autre (notes strictes du critique, F2 ouverts, défauts communs).",
+      "preuve": "ls data/portfolio : DIRECTIONS.md, eval-*.json, recherche-*.json seulement ; README l.10-14.",
+      "consequence": "On ne peut pas dire si les modifications du processus améliorent les sites. Les seuils ont changé entre les collections sans référence fixe.",
+      "cause_probable": "Pas de tableau de bord inter-collections.",
+      "piste": "Tenir data/portfolio-indicateurs.json, alimenté par la clôture : note stricte médiane du critique indépendant, nombre de F2 ouverts par gabarit, FAIL du contrôle automatique au premier jury, défauts communs, coût (passes). Rejuger 3 gabarits restaurant avec le même critique pour fixer un point zéro."
+    }
+  ],
+  "synthese": {
+    "causes_racines": [
+      "Le juge n'est pas indépendant et la barre est mal calibrée (PR-001, PR-002, PR-003) : le jury ne filtre plus rien, il produit des listes de corrections que la boucle n'applique qu'en partie (PR-004, PR-005).",
+      "Les défauts mesurables sont confiés à des yeux et à des prompts au lieu de scripts (PR-006, PR-008, PR-017, PR-022) : ils reviennent dans chaque collection et coûtent des passes Opus (PR-027).",
+      "La mémoire du processus ne boucle pas : les leçons sont écrites mais ni relues ni intégrées au code (PR-007, PR-020, PR-023, PR-024), et les défauts communs ne remontent pas au socle (PR-009).",
+      "La matière du client est mal vérifiée et mal répartie (PR-011, PR-012, PR-013, PR-025, PR-026).",
+      "Le contrat entre les étapes est trop étroit et l'ordre est coûteux : consignes perdues (PR-010), signature qui ne descend pas dans les pages intérieures (PR-021), diversité découverte à la fin (PR-016), directions copiées de l'étalon (PR-014)."
+    ],
+    "priorites_modification": [
+      "1. Critique réellement indépendant (agent() séparé, autre modèle, captures seules), note stricte avec un seuil KYW et un plafond de F2 ouverts.",
+      "2. scripts/capture-gabarit.mjs (toutes les routes, 404 du gabarit) et scripts/controle-gabarit.mjs (lint de contenu et de mise en page), exigé à 0 FAIL avant tout jury.",
+      "3. _socle-portfolio enrichi (Photo à variantes, bouton, en-tête mobile Appeler/Devis, champs en français, en-tête de page intérieure) et remontée des défauts communs en cours de run.",
+      "4. Étape 1b de vérification du dossier client et interdits.txt ; règle « null ne s'affiche pas et ne se réclame pas ».",
+      "5. Cahier enrichi (pages_interieures, consignes_construction, matrice des actifs) généré par script avec assertions ; barrière de diversité après la phase 2.",
+      "6. Leçons lues au démarrage de chaque rôle et converties en code ; clôture sans publication, catégorie lue dans les données, aperçus régénérés."
+    ]
+  }
+}

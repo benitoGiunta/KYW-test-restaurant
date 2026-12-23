@@ -27,7 +27,7 @@ export const site = {
 
 export type Horaire = { jour: string; en: string; ouverture: string; fermeture: string; texte: string; repas: string };
 const sem = { ouverture: '10:00', fermeture: '23:00', texte: `10${NB}h à 23${NB}h`, repas: `12${NB}h à 15${NB}h, 18${NB}h à 23${NB}h` };
-const fin = { ouverture: '10:00', fermeture: '23:30', texte: `10${NB}h à 23${NB}h${NB}30`, repas: `12${NB}h à 15${NB}h, 18${NB}h à 23${NB}h30` };
+const fin = { ouverture: '10:00', fermeture: '23:30', texte: `10${NB}h à 23${NB}h${NB}30`, repas: `12${NB}h à 15${NB}h, 18${NB}h à 23${NB}h${NB}30` };
 export const horaires: Horaire[] = [
   { jour: 'Lundi', en: 'Monday', ...sem },
   { jour: 'Mardi', en: 'Tuesday', ...sem },
@@ -35,7 +35,7 @@ export const horaires: Horaire[] = [
   { jour: 'Jeudi', en: 'Thursday', ...sem },
   { jour: 'Vendredi', en: 'Friday', ...fin },
   { jour: 'Samedi', en: 'Saturday', ...fin },
-  { jour: 'Dimanche', en: 'Sunday', ...sem, repas: `brunch 11${NB}h à 15${NB}h, repas 18${NB}h à 23${NB}h` },
+  { jour: 'Dimanche', en: 'Sunday', ...sem, repas: `12${NB}h à 15${NB}h, 18${NB}h à 23${NB}h ; brunch 11${NB}h à 15${NB}h de septembre à juin` },
 ];
 
 /** Les trois niveaux de « la coupe » : la règle de mise en page du site. */
@@ -48,7 +48,7 @@ export const niveaux = [
   {
     cle: 'salle', nom: 'La salle', photo: 'table' as const, href: '/carte/', lien: 'Lire la carte',
     cote: `7${NB}jours sur${NB}7`,
-    texte: 'Banquettes, boiseries, décor refaçonné d’après les grandes brasseries de la ville-lumière. Les plats de tradition sont réalisés sur place, avec des fournisseurs choisis de préférence en province de Namur.',
+    texte: 'Banquettes, boiseries, décor refaçonné d’après les grandes brasseries de Paris. Les plats de tradition sont réalisés sur place, avec des fournisseurs choisis de préférence en province de Namur.',
   },
   {
     cle: 'terrasse', nom: 'La terrasse', photo: 'terrasse' as const, href: '/reservation/', lien: 'Réserver une table',

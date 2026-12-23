@@ -22,7 +22,7 @@ export const resto = {
     { nom: 'Lundi', ouvert: false }, { nom: 'Mardi', ouvert: true }, { nom: 'Mercredi', ouvert: true },
     { nom: 'Jeudi', ouvert: true }, { nom: 'Vendredi', ouvert: true }, { nom: 'Samedi', ouvert: true }, { nom: 'Dimanche', ouvert: false },
   ],
-  feries: 'Les jours fériés, nous ouvrons le soir seulement.',
+  feries: 'Les jours fériés, nous ouvrons le soir seulement, de 18 h 30 à 21 h 30.',
   paiement: `Espèces, Mastercard, Visa, Maestro`,
   facilites: 'Parking, terrasse et wifi sur place.',
   noel: {

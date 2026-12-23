@@ -12,6 +12,8 @@ import { idle } from './idle';
 const plats = categories.flatMap((c) => c.plats);
 const N = plats.length;
 const PAS = 1.5; // secondes entre deux numéros au repos
+const FIN = 4.9; // le feuilletage s’arrête avant 5 s après l’arrivée sur la page (pas de boucle sans fin)
+let debut = 0;
 
 let progres = 0; // dernière progression du défilement
 let note: number | null = null; // rang survolé ou focalisé
@@ -46,7 +48,7 @@ const epingle = () => {
   return i >= 0 ? i / (N - 1) : null;
 };
 
-const derive = () => (idle.actif ? Math.floor(idle.t / PAS) + Math.round(idle.x * 2) : 0);
+const derive = () => (idle.actif ? Math.floor(Math.min(gsap.ticker.time - debut, FIN) / PAS) + Math.round(idle.x * 2) : 0);
 const tick = () => apply(progres, derive());
 
 export function startChiffre() {
@@ -56,6 +58,7 @@ export function startChiffre() {
     nom = document.querySelector('[data-ticket-nom]');
     affiche = -1;
     note = null;
+    debut = gsap.ticker.time;
     progres = epingle() ?? 0;
     apply(progres, derive());
     if (idle.actif) gsap.ticker.add(tick);

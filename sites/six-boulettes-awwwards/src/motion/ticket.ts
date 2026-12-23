@@ -41,7 +41,7 @@ export const startTicket = () => onPage(({ intro }) => {
   if (prefersReducedMotion()) return;
   const cleanups: (() => void)[] = [];
 
-  // 1. Hero : le bol se remplit depuis le bas (intro), puis suit le pointeur ; la perforation défile.
+  // 1. Hero : le bol se remplit depuis le bas (intro), puis suit le pointeur ; la perforation suit le défilement.
   const bowl = document.querySelector<HTMLElement>('[data-bowl]');
   const img = bowl?.querySelector<HTMLElement>('img');
   const six = document.querySelector<HTMLElement>('[data-six]');
@@ -50,7 +50,7 @@ export const startTicket = () => onPage(({ intro }) => {
     if (window.matchMedia('(min-width: 60rem)').matches) intro.fromTo(bowl, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: ease.out }, 0.1);
     intro.fromTo(img, { scale: 1.25, rotation: -14 }, { scale: 1.08, rotation: 0, duration: 1.6, ease: ease.out }, 0.1);
   }
-  if (six) intro.from(six, { yPercent: -30, autoAlpha: 0, duration: 0.7, ease: ease.spring }, 0.35);
+  if (six) intro.from(six, { yPercent: -30, autoAlpha: 0, duration: 0.7, ease: ease.out }, 0.35);
   if (perf) intro.from(perf, { autoAlpha: 0, y: 12, duration: 0.6, ease: ease.soft }, 0.9);
 
   if (bowl && img) {
@@ -64,8 +64,8 @@ export const startTicket = () => onPage(({ intro }) => {
     const tick = () => {
       if (!visible || !intro.progress || intro.progress() < 1) return;
       rot(ticket.x * 7); tx(ticket.x * -3); ty(ticket.y * -3);
-      // Imprimante : 28 px/s au repos, plus vite quand on défile.
-      pos = (pos + (28 + Math.min(ticket.v, 40) * 6) * gsap.ticker.deltaRatio() / 60) % 12;
+      // Imprimante : la perforation avance avec le défilement, immobile au repos.
+      pos = (pos + (Math.min(ticket.v, 40) * 6) * gsap.ticker.deltaRatio() / 60) % 12;
       perf?.style.setProperty('--perf', pos.toFixed(2));
     };
     gsap.ticker.add(tick);
