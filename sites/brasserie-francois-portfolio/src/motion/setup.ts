@@ -35,41 +35,45 @@ export function setupMotion() {
 /* ---------- Outils horaires (aucune date en dur : tout vient de data-horaires et de l'horloge du visiteur) ---------- */
 const minutes = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 const hhmm = (s: string) => s.replace(/^0/, '').replace(':00', ' h').replace(':', ' h ');
+const OUVERTURE = '10:00';
 function etatOuverture(horaires: Horaire[], now = new Date()) {
   const jourIdx = now.getDay();
   const t = now.getHours() * 60 + now.getMinutes();
   const h = horaires.find((x) => x.jour === JOURS[jourIdx]);
-  const ouvert = h?.creneaux.find((c) => t >= minutes(c.ouverture) && t < minutes(c.fermeture));
-  if (ouvert) return { ouvert: true, texte: `Ouvert jusqu'à ${hhmm(ouvert.fermeture)}` };
-  const plusTard = h?.creneaux.find((c) => t < minutes(c.ouverture));
-  if (plusTard) return { ouvert: false, texte: `Fermé, ouvre aujourd'hui à ${hhmm(plusTard.ouverture)}` };
+  // La maison ouvre à 10 h (donnees.json, horaires) ; les créneaux sont ceux des repas.
+  const fin = h?.creneaux[h.creneaux.length - 1]?.fermeture;
+  if (fin && t < minutes(OUVERTURE)) return { ouvert: false, texte: `Fermé, ouvre aujourd'hui à ${hhmm(OUVERTURE)}` };
+  if (fin && t < minutes(fin)) {
+    const repas = h!.creneaux.find((c) => t >= minutes(c.ouverture) && t < minutes(c.fermeture));
+    const suivant = h!.creneaux.find((c) => t < minutes(c.ouverture));
+    return { ouvert: true, texte: repas ? `Ouvert, repas jusqu'à ${hhmm(repas.fermeture)}` : `Ouvert, repas dès ${hhmm(suivant!.ouverture)}` };
+  }
   for (let i = 1; i <= 7; i++) {
     const j = horaires.find((x) => x.jour === JOURS[(jourIdx + i) % 7]);
-    if (j?.creneaux.length) return { ouvert: false, texte: `Fermé, ouvre ${i === 1 ? 'demain' : j.jour} à ${hhmm(j.creneaux[0].ouverture)}` };
+    if (j?.creneaux.length) return { ouvert: false, texte: `Fermé, ouvre ${i === 1 ? 'demain' : j.jour} à ${hhmm(OUVERTURE)}` };
   }
   return { ouvert: false, texte: 'Fermé' };
 }
 
-/** Barre d'état : texte calculé à l'heure du visiteur, défilement lent (idle du site), statique en reduced motion. */
+/** Barre d'état : texte fixe, calculé à l'heure du visiteur. */
 function etat() {
   const root = document.querySelector<HTMLElement>('[data-etat]');
   if (!root) return;
   const horaires = JSON.parse(root.dataset.horaires || '[]') as Horaire[];
   const texte = root.querySelector<HTMLElement>('[data-etat-texte]');
-  const copie = root.querySelector<HTMLElement>('[data-etat-copie]');
-  const piste = root.querySelector<HTMLElement>('[data-etat-piste]');
+  const base = texte?.textContent || '';
   const maj = () => {
     const s = etatOuverture(horaires);
-    const base = texte?.textContent?.split(' · ')[0] || '';
-    const ligne = `${s.texte} · ${root.dataset.statique || base}`;
-    root.dataset.statique = root.dataset.statique || base;
-    if (texte) texte.textContent = ligne;
-    if (copie) copie.textContent = ligne;
+    if (texte) {
+      const suite = document.createElement('span');
+      suite.className = 'etat__suite';
+      suite.textContent = ` · ${base}`;
+      texte.replaceChildren(s.texte, suite);
+    }
     root.dataset.ouvert = s.ouvert ? 'oui' : 'non';
   };
   maj();
   const id = setInterval(maj, 60_000);
-  if (!prefersReducedMotion() && piste) piste.dataset.anime = '';
   return () => clearInterval(id);
 }
 

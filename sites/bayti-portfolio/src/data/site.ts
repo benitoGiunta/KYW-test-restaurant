@@ -408,8 +408,8 @@ export const site: Restaurant = {
   histoire: [
     'Bayti signifie « foyer » en arabe classique.',
     'La maison est née du désir de faire découvrir la cuisine traditionnelle du Moyen-Orient, en recréant « la cuisine de notre enfance » autour d’une table partagée, avec une touche personnelle.',
-    'Au cœur de Namur, un voyage culinaire célèbre le meilleur de deux mondes : l’âme du Moyen-Orient, revisitée d’une touche européenne.',
-    'Trois façons d’y goûter, toutes Rue du Pont : le restaurant le soir au numéro 15, le Comptoir de jour au numéro 6, et Bayti chez vous, le traiteur qui apporte la table à vos événements.',
+    'À Namur, la maison réunit deux mondes : l’âme du Moyen-Orient et une touche européenne.',
+    'Tout se passe Rue du Pont. Le restaurant ouvre le soir au numéro 15 et le Comptoir en journée au numéro 6. Pour vos événements, Bayti chez vous est le service traiteur.',
   ],
   avis: [
     {
@@ -513,7 +513,7 @@ const services = site.carte[0].plats;
 export const moments: Moment[] = [
   {
     id: 'm-11h', heure: 11, heureTexte: '11h', titre: 'Le Comptoir', theme: 'midi',
-    accroche: 'Rue du Pont 6, de jour : des mezzés froids et chauds, des grillades et des desserts, à l’unité ou en Menu Découverte, à emporter.',
+    accroche: 'De jour, Rue du Pont 6, le Comptoir vend à emporter des mezzés froids et chauds, des grillades et des desserts, à l’unité ou en Menu Découverte.',
     accrochePlaceholder: false, placeholder: false, photo: '/photos/bols-kraft-houmous-pois-chiches.webp',
     lignes: [
       ligneDe('Houmous bayti', 'pois chiche, tahini, citron'),
@@ -525,7 +525,7 @@ export const moments: Moment[] = [
   },
   {
     id: 'm-18h', heure: 18, heureTexte: '18h', titre: 'Le restaurant', theme: 'nuit',
-    accroche: 'Rue du Pont 15, du mardi au samedi soir : un menu unique en 8 services, servi sur place.',
+    accroche: 'Du mardi au samedi soir, Rue du Pont 15, un menu unique en 8 services est servi sur place.',
     accrochePlaceholder: false, placeholder: false, photo: '/photos/rakakat-kebbeh-fond-noir.webp',
     lignes: services.map((p) => ({ nom: p.nom, detail: p.description, prix: null, placeholder: false })),
   },

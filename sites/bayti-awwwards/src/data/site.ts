@@ -72,7 +72,7 @@ export const avis = {
 export const histoire = [
   'Bayti signifie « foyer » en arabe classique. Recréer, autour d’une table familiale, la cuisine de notre enfance.',
   'Celle du Moyen-Orient, traditionnelle, mezzés, kebbeh, falafel, rakakat, que l’on partage. Avec une touche personnelle.',
-  'Rue du Pont, à Namur, la maison a deux portes : le n° 15 pour le dîner en huit services, le n° 6 pour le comptoir et le traiteur. Et, pour vos événements, Bayti vient chez vous.',
+  'À Namur, rue du Pont, Bayti sert le dîner en huit services au n° 15 et tient le comptoir traiteur au n° 6. Pour vos événements, Bayti vient aussi chez vous.',
 ];
 
 export const valeurs = ['Cuisine « comme à la maison »', 'Moyen-Orient et touche européenne', 'Menus sur mesure pour événements'];
