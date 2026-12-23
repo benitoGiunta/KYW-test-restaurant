@@ -7,7 +7,7 @@ Mesure de début du run 17 : 23/12 21:22 UTC, part hebdo 0,71 (5 h : 0,88, reset
 - 23/12 21:25 : agents avocat v1 créés (e4cc74d9) ; data/avocats.json (19 sites, 16 cabinets, 3 retirés hors métier) ;
   runs 16 (collecte) et 17 (KYW) en base (saisies 076-077) ; Suivi des items run 17 https://claude.ai/artifact/Wf2hVCwN8hhjvwBmA1j8jX ;
   stockage : 1 déploiement READY.
-- Collecte info lot 10 déléguée : session_01CZvTL9VwsLrYJGqdsNTT6H.
+- Collecte info lot 10 FINIE (run 16 clos, saisie 078) : 21/21 contactables, 8 contacts à trancher ; la limite hebdo a été remise à zéro vers 21:35 UTC (0,03).
 - Dev lancés : avocats-svs, avocat-boudry, avocat-lothe (3 créneaux).
 
 ## Règle de conduite
