@@ -60,26 +60,25 @@ function etatOuverture(horaires: Horaire[], now = new Date()) {
   return { ouvert: false, texte: 'Fermé' };
 }
 
-/** Barre d'état : texte calculé à l'heure du visiteur, défilement lent (idle du site), statique en reduced motion. */
+/** Barre d'état : texte calculé à l'heure du visiteur, fixe (pas de défilement). */
 function etat() {
   const root = document.querySelector<HTMLElement>('[data-etat]');
   if (!root) return;
   const horaires = JSON.parse(root.dataset.horaires || '[]') as Horaire[];
   const texte = root.querySelector<HTMLElement>('[data-etat-texte]');
-  const copie = root.querySelector<HTMLElement>('[data-etat-copie]');
-  const piste = root.querySelector<HTMLElement>('[data-etat-piste]');
   const maj = () => {
     const s = etatOuverture(horaires);
-    const base = texte?.textContent?.split(' · ')[0] || '';
-    const ligne = `${s.texte} · ${root.dataset.statique || base}`;
-    root.dataset.statique = root.dataset.statique || base;
-    if (texte) texte.textContent = ligne;
-    if (copie) copie.textContent = ligne;
+    if (texte) {
+      const base = (root.dataset.statique ||= texte.textContent || '');
+      const suite = document.createElement('span');
+      suite.className = 'etat__suite';
+      suite.textContent = ` · ${base}`;
+      texte.replaceChildren(s.texte, suite);
+    }
     root.dataset.ouvert = s.ouvert ? 'oui' : 'non';
   };
   maj();
   const id = setInterval(maj, 60_000);
-  if (!prefersReducedMotion() && piste) piste.dataset.anime = '';
   return () => clearInterval(id);
 }
 
