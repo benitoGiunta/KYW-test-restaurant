@@ -101,7 +101,7 @@ export const site: Restaurant = {
       { numero: '05', nom: 'Le dernier virage', detail: 'la raclette qui coule, à volonté' },
     ],
     prix: '25 €',
-    prixLabel: 'La Chicane au Jura (Morbier 29 €, fumé 33 €)',
+    prixLabel: 'La Chicane au Jura (Morbier 29\u00a0€, fumé 33\u00a0€)',
     placeholder: false,
   },
   carte: [
@@ -269,7 +269,7 @@ export const site: Restaurant = {
   histoire: [
     'La Piste est un restaurant éphémère de raclette installé au 2e étage de la tour du circuit Jules Tacheny, à Mettet. Chaque hiver, le bistro de la tour devient le temps d’une saison le Grand Prix de la Raclette.',
     'Le principe est simple : chaque table, chaque groupe devient une écurie. Les commissaires de piste passent à chaque table, un classement se construit pendant la soirée et une écurie monte sur la première marche du podium, sous le contrôle du directeur de course.',
-    'La tour a déjà vu passer l’Espace Diabolo, un bar-restaurant géré en 2020 par Diabolo Events, dont le nom de domaine renvoie aujourd’hui vers La Piste.',
+    'En 2020, Diabolo Events gérait dans la tour un bar-restaurant, l’Espace Diabolo. Son adresse web mène aujourd’hui à La Piste.',
   ],
   fournisseurs: [
     { nom: 'Maître Corbeau', lieu: 'Bouge', produit: 'Les fromages à raclette' },
