@@ -6,11 +6,18 @@
 - Accent framboise du logo, favicon, og.jpg. Build OK (`dist/avocats-svs/portfolio/`).
 - Grep déontologie : « spécialis » (titre de Me Versailles, sourcé annuaire) et « 2032% » (encodage d'URL de la carte) seulement.
 
-## Reste
-- Phase motion : `src/motion/*` hérite de d13 (9 affiches à l'origine, portraits retirés) : vérifier lamelles, sommaire à 7, vitrine à initiales, pastille.
-- QA navigateur (captures, audit, contrastes, débordements à 390 px, noms de matière longs sur les affiches, clics de l'en-tête, pied KYW) ; vérifier le CSS devenu inutile (portraits, appui).
-- og.jpg et favicon à contrôler visuellement (police système dans l'OG).
-- RAPPORT.md, `pnpm index`.
+## Phase 2 (motion et finitions, faite, 23/12/2026)
+- Signature à lamelles vérifiée sur 7 affiches (sommaire, flèches, molette) ; guillemets retirés autour des phrases d'information.
+- Sommaire mobile centré sur l'entrée courante ; il suit aussi la lecture en mouvement réduit.
+- Menu mobile (Échap, clic dehors, choix d'un lien), page avocats en rangées à initiales (état `:target`), volets précédente/suivante.
+- Formulaire : survol, `:user-invalid`, message `role=status` après préparation de l'e-mail (aucun envoi). Sur /rendez-vous/, la pastille appelle.
+- 320 x 568 : affiches ajustées, débordement du sélecteur corrigé. CSS mort retiré. og.jpg refait avec la police du site.
+- QA : débordements OK à 1440x900, 1280x640, 390x844, 390x664, 320x568 ; clics d'en-tête, mouvement réduit, console sans erreur ; audit 0 FAIL, 8 WARN.
+- Grep déontologie : « spécialiste » (sourcé) et encodages d'URL seulement. Build OK.
+
+## Reste (phase 3)
+- Captures complètes et contrôle des contrastes ; RAPPORT.md ; `pnpm index` ; publication.
+- WARN assumés : phrases répétées (bouton et adresse des affiches), robots.txt/sitemap (racine de QA).
 
 ## Décisions et hypothèses
 - Barreau « Namur-Dinant » (filtre NAM de l'annuaire) ; BAJ de Namur d'après la déontologie § 6.
