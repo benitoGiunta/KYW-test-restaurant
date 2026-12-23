@@ -44,7 +44,7 @@ export const site: Restaurant = {
   slug: 'atelier-de-bossime',
   nom: 'L’Atelier de Bossimé',
   nomCourt: 'Bossimé',
-  baseline: 'Cuisine gastronomique issue du circuit court, servie dans l’ancien fenil de la ferme, à deux pas du potager.',
+  baseline: 'Cuisine gastronomique issue du circuit court, servie dans l’ancien fenil de la ferme, à côté du potager.',
   description:
     "L’Atelier de Bossimé, ferme gastronomique à Loyers (Namur) : légumes du potager, circuit court, menus en Moments à composer ou en carte blanche. Étoile verte MICHELIN.",
   url: 'https://www.atelier-de-bossime.be',
@@ -91,7 +91,7 @@ export const site: Restaurant = {
         { nom: 'Apéritif au verre', description: '', prix: '16 €', placeholder: false },
         { nom: 'Vin au verre', description: '', prix: '12 €', placeholder: false },
         { nom: 'Bière artisanale', description: '', prix: '6 €', placeholder: false },
-        { nom: 'Eau', description: '', prix: '12 €', placeholder: false },
+        { nom: 'Eau', description: 'volume à confirmer', prix: '12 €', placeholder: false },
         { nom: 'Café ou thé', description: '', prix: '4 €', placeholder: false },
         { nom: 'Carte des vins', description: 'bouteilles', prix: '44 à 160 €', placeholder: false },
       ],
@@ -110,10 +110,10 @@ export const site: Restaurant = {
     { nom: 'Chèques-cadeaux', prix: 'À offrir', description: 'La maison propose des chèques-cadeaux.', placeholder: false },
   ],
   histoire: [
-    'En 2011, Ludovic Vanackere a vingt ans quand il ouvre Bossimé dans un coin de la ferme familiale, à Loyers : huit tables au départ, au milieu de l’exploitation.',
+    'En 2011, Ludovic Vanackere a vingt ans quand il ouvre Bossimé dans un coin de la ferme familiale, à Loyers. Il y a alors huit tables, au milieu de l’exploitation.',
     'Le restaurant occupe l’ancien fenil, rénové en matériaux durables. La cuisine est ouverte sur la salle, et de grandes baies vitrées donnent sur les jardins.',
     'Au potager, environ 45 variétés de légumes poussent en bio, sur un sol vivant, à partir de semences anciennes. Le reste arrive en circuit court, de producteurs de la région.',
-    'Autour du restaurant, le projet Bossimé a grandi : une centaine d’hectares, une quarantaine de personnes, une brasserie à La Confluence, à Namur, des plats en bocaux (L’Avenir, janvier 2024).',
+    'Le projet Bossimé dépasse aujourd’hui le restaurant. Selon L’Avenir (janvier 2024), il occupe une centaine d’hectares et une quarantaine de personnes, avec une brasserie à La Confluence, à Namur, et des plats en bocaux.',
   ],
   equipe: [
     { nom: 'La brigade', role: 'Cuisine ouverte sur la salle', photo: '/photos/duo-cuisine.webp', placeholder: false },

@@ -91,8 +91,12 @@ export function startAccents() {
     return () => { io.disconnect(); visibles = new Set(); };
   });
   let dernier = '';
+  // Le vent autonome retombe en 5 s après l’arrivée sur la page (pas de boucle sans fin) ; le pointeur reste suivi.
+  let depart = 0;
+  onPage(() => { depart = gsap.ticker.time; });
   gsap.ticker.add(() => {
-    const v = Math.sin(idle.t * 0.9) * 1.6 + Math.sin(idle.t * 0.37 + 1.3) * 0.8 + idle.x * 8 + idle.y * 3;
+    const souffle = gsap.utils.clamp(0, 1, (depart + 5 - idle.t) / 2);
+    const v = (Math.sin(idle.t * 0.9) * 1.6 + Math.sin(idle.t * 0.37 + 1.3) * 0.8) * souffle + idle.x * 8 + idle.y * 3;
     const s = v.toFixed(2);
     if (s === dernier) return;
     dernier = s;
