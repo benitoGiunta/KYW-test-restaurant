@@ -37,7 +37,7 @@ matière réelle) ; des directions taillées pour des profils du métier.
 | `metier` | obligatoire | libellé du corps de métier |
 | `slug` | obligatoire | slug de la collection, sert aux chemins ; une seconde collection du même métier prend un slug distinct (`entreprise-generale-v2`) |
 | `client` | ou `prospects` / `source_donnees` | `{ nom, site?, ville, dossier? }` : client de référence imposé |
-| `prospects` | — | `{ depot: "/home/user/kyn-project-prospecting", ids: [16, 17, 18] }` : propositions de lot parmi lesquelles 1a choisit le client |
+| `prospects` | — | `{ depot: "/home/user/kyn-project-prospecting", ids: [34, 35, 36] }` : ids de propositions de lot (champ `id` de artefacts/propositions-lot/data.json, pas `lot_id` : L16–L18 = 34–36) parmi lesquelles 1a choisit le client |
 | `source_donnees` | — | slug d'une collection existante dont on reprend fiche, client brut, collecte, évaluations et familles (copiés sans écraser, captures en lien symbolique) ; à combiner avec `phase: "verification"` |
 | `nb_directions` | 15 | nombre de gabarits |
 | `quota_independants` | 0.2 | part maximale de l'angle D dans la collecte |
@@ -139,7 +139,7 @@ Concurrence : 8 agents à la fois au plus (moteur de workflow).
 ```
 Workflow({ scriptPath: "agents/portfolio-creation/workflow.js",
            args: { metier: "consultance de gestion", slug: "consultants-gestion",
-                   prospects: { depot: "/home/user/kyn-project-prospecting", ids: [16, 17, 18] }, categorie_id: 21 } })
+                   prospects: { depot: "/home/user/kyn-project-prospecting", ids: [34, 35, 36] }, categorie_id: 21 } })
 ```
 
 Seconde collection d'un métier déjà traité, en repartant des données vérifiées à neuf :
