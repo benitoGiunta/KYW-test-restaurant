@@ -7,3 +7,5 @@
 - 2026-12-22 · R&D lot 2 : chemins de polices codés en dur (`/<slug>/<variante>/fonts/`) dans tokens.css : à signaler, la base vient de KYW_BASE.
 - 2026-12-22 · R&D lot 2 : le Delivery Gate complet d'Anti-Slop (R-01 à R-40) gonfle les rapports : ANTISLOP.md tient en 30 lignes (mesures, changements, signalements gardés).
 - 2026-12-23 · repasse anti-slop : `npx -y impeccable@4.13.20 detect` échoue parfois (« impeccable: not found ») ; écrire `npx -y -p impeccable@4.13.20 impeccable detect …`.
+- 2026-12-23 · repasse anti-slop : Impeccable peut rendre 0 signalement sur un site qui garde des tells (capitales espacées, flèches, chutes à deux-points) : faire la passe manuelle (grep uppercase, letter-spacing, « → ») même à 0.
+- 2026-12-23 · repasse anti-slop : sous-agents en parallèle dans le même scratchpad : suffixer captures, planches et journaux par <slug>-<variante> (fichiers homonymes écrasés et relus par erreur).
