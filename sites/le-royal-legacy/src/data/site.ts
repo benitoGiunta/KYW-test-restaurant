@@ -12,7 +12,7 @@ export const euro = (n: number | string) =>
 export const resto = {
   nom: 'Le Royal Namur',
   court: 'Le Royal',
-  baseline: 'L’élégance d’une brasserie au cœur de Namur',
+  baseline: 'L’élégance d’une brasserie, Place du Théâtre à Namur',
   adresse: { rue: 'Place du Théâtre 13', cp: '5000', ville: 'Namur' },
   telAffiche: '081 22 01 33',
   tel: 'tel:+3281220133',

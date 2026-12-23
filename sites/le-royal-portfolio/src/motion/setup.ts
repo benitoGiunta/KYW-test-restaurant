@@ -77,8 +77,16 @@ function etat() {
     while (copies().length < voulu) { const c = texte.cloneNode(true) as HTMLElement; c.removeAttribute('data-etat-texte'); c.setAttribute('data-etat-copie', ''); c.setAttribute('aria-hidden', 'true'); piste.appendChild(c); }
     maj();
   };
-  if (!prefersReducedMotion() && piste) { remplir(); piste.dataset.anime = ''; }
-  return () => clearInterval(id);
+  // Défilement continu : bouton pause visible tant qu'il tourne.
+  const pause = root.querySelector<HTMLButtonElement>('[data-etat-pause]');
+  const basculer = () => {
+    const enPause = root.toggleAttribute('data-pause');
+    if (!pause) return;
+    pause.textContent = enPause ? 'Lire' : 'Pause';
+    pause.setAttribute('aria-label', enPause ? 'Relancer le défilement' : 'Mettre le défilement en pause');
+  };
+  if (!prefersReducedMotion() && piste) { remplir(); piste.dataset.anime = ''; if (pause) { pause.hidden = false; pause.addEventListener('click', basculer); } }
+  return () => { clearInterval(id); pause?.removeEventListener('click', basculer); };
 }
 
 /** Suggestion du jour : ouvre sur le jour réel ; flèches ; effacement (clip-path gauche → droite) puis réécriture mot à mot. */

@@ -13,7 +13,7 @@ export const site = {
   nomCourt: 'Brasserie du Quai',
   baseline: 'Brasserie et écailler sur la Meuse, Namur',
   description:
-    'Brasserie et banc d’écailler au pied du pont du Luxembourg, à Namur : baies vitrées et terrasse chauffée sur la Meuse, huîtres du jeudi au lundi.',
+    'Brasserie et banc d’écailler au pied du pont du Luxembourg, à Namur. Baies vitrées et terrasse chauffée sur la Meuse, huîtres du jeudi au lundi.',
   typeCuisine: ['Brasserie', 'Fruits de mer'],
   adresse: { rue: 'Rue du Quai', numero: '9', cp: '5000', commune: 'Namur', pays: 'BE' },
   adresseLisible: `9 rue du Quai, 5000${nb}Namur`,
@@ -52,7 +52,7 @@ export const euros = (n: number) =>
 
 export const faits = [
   { titre: 'Les baies vitrées', texte: 'De grandes baies vitrées ouvrent la salle sur la Meuse.' },
-  { titre: 'La terrasse', texte: 'Chauffée et à l’abri du vent, elle se prolonge tard dans la saison.' },
+  { titre: 'La terrasse', texte: 'Chauffée et à l’abri du vent, elle reste ouverte tard dans la saison.' },
   { titre: 'L’écailler', texte: 'Du jeudi au lundi inclus, huîtres et plateaux ouverts devant vous.' },
 ];
 
@@ -71,7 +71,7 @@ export const equipe = [
 ];
 
 export const histoire = [
-  'C’est au pied du pont du Luxembourg, sur les berges de la Meuse, que s’est posée la Brasserie du Quai.',
-  'Une brasserie au sens propre : une carte large, des produits frais, des suggestions de saison qui changent chaque semaine, des croquettes et des fondus faits maison, des frites cuites à la graisse de bœuf.',
+  'La Brasserie du Quai se trouve au pied du pont du Luxembourg, sur les berges de la Meuse.',
+  'La carte est large, avec des produits frais et des suggestions de saison qui changent chaque semaine. Les croquettes et les fondus sont faits maison, les frites cuites à la graisse de bœuf.',
   'Du jeudi au lundi, le banc d’écailler ouvre les Normandes, les Fines de Claire et les Gillardeaux. Depuis juillet 2026, Martin et Rémy ont repris la cuisine ; la maison garde ses classiques.',
 ];

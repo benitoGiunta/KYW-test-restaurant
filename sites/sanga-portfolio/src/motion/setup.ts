@@ -65,11 +65,11 @@ function heroParallaxe() {
   return noop;
 }
 
-/** Idle : la vapeur du hero, dérive d'opacité du voile de ±3 % sur 6 s. */
+/** Idle : la vapeur du hero, dérive d'opacité du voile, un aller-retour de 5 s (pas de boucle infinie). */
 function vapeur() {
   const voile = document.querySelector<HTMLElement>('[data-vapeur]');
   if (!voile || reduced()) return noop;
-  const t = gsap.fromTo(voile, { opacity: 0.9 }, { opacity: 1, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  const t = gsap.fromTo(voile, { opacity: 0.9 }, { opacity: 1, duration: 2.5, ease: 'sine.inOut', yoyo: true, repeat: 1 });
   return () => { t.kill(); };
 }
 

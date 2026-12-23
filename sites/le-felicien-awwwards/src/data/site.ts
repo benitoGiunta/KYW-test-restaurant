@@ -60,8 +60,8 @@ export const classiques = [
 ];
 
 export const histoire = [
-  { quand: 'Fin 2019', texte: 'Le Félicien ouvre au cœur du Business Village Ecolys, à Suarlée.' },
-  { quand: '22 janvier 2026', texte: 'La brasserie rouvre ses portes, sous la direction de Maximilien de Sauvage.' },
+  { quand: 'Fin 2019', texte: 'Le Félicien ouvre dans le Business Village Ecolys, à Suarlée.' },
+  { quand: '22 janvier 2026', texte: 'La brasserie rouvre sous la direction de Maximilien de Sauvage.' },
   { quand: 'Novembre 2026', texte: 'Première carte d’automne de cette nouvelle équipe.' },
 ];
 export const equipe = [
@@ -83,7 +83,7 @@ export function phraseBudget(budget: number) {
   const dedans = lignes.filter((p) => p.prix <= budget);
   if (!dedans.length) {
     const min = Math.min(...lignes.map((p) => p.prix));
-    return `Avec ${eur(budget)}, rien encore : la première graduation de la carte est à ${eur(min)}.`;
+    return `Avec ${eur(budget)}, la carte ne propose rien. Le premier prix est ${eur(min)}.`;
   }
   const n = dedans.length === lignes.length ? `toute la carte, ${lignes.length}${N}lignes,` : `${dedans.length}${N}lignes de la carte sur ${lignes.length}`;
   const repere = [...ancres].reverse().find((a) => a.prix <= budget);

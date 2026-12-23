@@ -46,7 +46,7 @@ Ne les recopie pas ; applique-les. Leur lecture complète coûte cher : vise les
   cibles 44 px, `prefers-reduced-motion`, débordements mobiles.
 
 ## Méthode
-1. Mesure avant : `DO_NOT_TRACK=1 scripts/q.sh imp-<slug>-<v>-avant npx -y impeccable@4.13.20 detect --json --no-config dist/<slug>/<v>/`
+1. Mesure avant : `DO_NOT_TRACK=1 scripts/q.sh imp-<slug>-<v>-avant npx -y -p impeccable@4.13.20 impeccable detect --json --no-config dist/<slug>/<v>/`
    (code 2 = signalements). Compte total, slop, quality et **défauts distincts** (paire antipattern + snippet : un défaut
    du CSS commun est compté sur chaque page).
 2. Lis `DESIGN.md` du site : liste la palette, les polices et les signatures protégées.

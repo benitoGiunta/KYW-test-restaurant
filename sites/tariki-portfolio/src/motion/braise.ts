@@ -291,7 +291,7 @@ function initCuisson(reduced: boolean) {
   const sauce = sec.querySelector<HTMLElement>('.couche--sauce');
   let fremit: gsap.core.Tween | undefined;
   if (sauce) {
-    fremit = gsap.to(sauce, { y: 2, duration: 0.9, yoyo: true, repeat: -1, ease: 'sine.inOut', paused: true });
+    fremit = gsap.to(sauce, { y: 2, duration: 0.9, yoyo: true, repeat: 3, ease: 'sine.inOut', paused: true });
     ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (st) => (st.isActive ? fremit!.play() : fremit!.pause()) });
   }
   buttons.forEach((b, i) => b.addEventListener('click', () => {
@@ -339,7 +339,8 @@ function initCarte() {
     offs.push(() => reperes.forEach((a) => a.removeEventListener('click', ouvre)));
   }
   const vignette = document.getElementById('vignette');
-  const img = vignette?.querySelector('img');
+  // L'image n'est créée que si un plat a une photo (pas de <img> sans src dans la page).
+  const img = vignette?.querySelector('img') ?? (document.querySelector('.plat[data-photo]') ? vignette?.appendChild(new Image(200, 250)) : null);
   const plats = [...document.querySelectorAll<HTMLElement>('.plat[data-photo]')];
   if (vignette && img && plats.length && !isTouch() && !prefersReducedMotion()) {
     const x = gsap.quickTo(vignette, 'x', { duration: 0.5, ease: 'power3.out' });
@@ -355,7 +356,7 @@ function initCarte() {
   return () => offs.forEach((o) => o());
 }
 
-/** Avis : marquee lent dont la vitesse suit le défilement. */
+/** Bande de la route : elle n'avance que pendant le défilement (pas de boucle autonome). */
 function initMarquee(reduced: boolean) {
   const m = document.querySelector<HTMLElement>('.marquee');
   if (!m || reduced) return;
@@ -363,7 +364,7 @@ function initMarquee(reduced: boolean) {
   let x = 0;
   const tick = (_t: number, dt: number) => {
     const v = Math.min(Math.abs(scrollState().velocity), 40);
-    x -= (0.04 + v * 0.01) * dt;
+    x -= v * 0.01 * dt;
     const half = w();
     if (half > 0 && -x >= half) x += half;
     m.style.transform = `translate3d(${x}px,0,0)`;
