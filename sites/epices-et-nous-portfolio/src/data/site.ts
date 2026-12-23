@@ -164,7 +164,7 @@ export const site: Restaurant = {
       role: 'Accueil et salle, cofondatrice',
       photo: '/photos/histoire-salle-nb.webp',
       photoAlt: 'La salle avant, tables dressées et luminaire, en noir et blanc',
-      bio: ["L'art de recevoir : elle tient la salle, moderne et lumineuse."],
+      bio: ["Elle tient la salle et reçoit les convives."],
       placeholder: false,
     },
   ],
@@ -177,9 +177,9 @@ export const site: Restaurant = {
     placeholder: false,
   },
   chiffres: {
-    services: { valeur: 3, libelle: 'services', sousLibelle: 'un menu entrée, plat, dessert, servi par table entière', preuve: 'dossier.md, carte du site client', placeholder: false },
-    prix: { valeur: 52, libelle: 'euros', sousLibelle: 'le menu 3 services, sans les boissons', preuve: 'dossier.md, carte du site client', placeholder: false },
-    salles: { valeur: 2, libelle: 'espaces', sousLibelle: 'la salle avant et la verrière, plus une terrasse aux beaux jours', preuve: 'dossier.md, identité (site client, page Home)', placeholder: false },
+    services: { valeur: 3, libelle: 'services', sousLibelle: 'Un menu entrée, plat, dessert, servi par table entière', preuve: 'dossier.md, carte du site client', placeholder: false },
+    prix: { valeur: 52, libelle: 'euros', sousLibelle: 'Le menu 3 services, sans les boissons', preuve: 'dossier.md, carte du site client', placeholder: false },
+    salles: { valeur: 2, libelle: 'espaces', sousLibelle: 'La salle avant et la verrière, plus une terrasse aux beaux jours', preuve: 'dossier.md, identité (site client, page Home)', placeholder: false },
     ouverture: { valeur: 1999, libelle: 'depuis', sousLibelle: 'Denis et Sophie Delvigne vous reçoivent à Erpent', preuve: 'dossier.md, site client « Depuis 1999 »', placeholder: false },
   },
   distinctions: [
@@ -187,9 +187,9 @@ export const site: Restaurant = {
     { nom: 'Guide MICHELIN', detail: 'Restaurant recommandé', url: 'https://guide.michelin.com/be/fr/namur/erpent/restaurant/epices-et-nous', placeholder: false }, // pas d'année en dur
   ],
   espaces: {
-    intro: 'Une salle vive, une verrière feutrée, une terrasse aux beaux jours.',
+    intro: "La salle avant, la verrière à l'arrière et, aux beaux jours, la terrasse.",
     liste: [
-      { nom: 'La salle avant', texte: 'Moderne, lumineuse et dynamique : la salle où le service du midi et du soir bat son plein.', photo: '/photos/salle-avant.webp' },
+      { nom: 'La salle avant', texte: 'Une salle moderne et lumineuse, ouverte au service du midi et du soir.', photo: '/photos/salle-avant.webp' },
       { nom: 'La verrière', texte: "À l'arrière, une salle plus douce et feutrée, sous la verrière, pour un repas posé.", photo: '/photos/salle-verriere.webp' },
       { nom: 'La terrasse', texte: 'La terrasse prolonge la salle aux beaux jours.', photo: '/photos/facade.webp' },
     ],
