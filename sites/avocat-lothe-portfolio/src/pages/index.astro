@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import Honoraires from '../components/Honoraires.astro';
+import Photo from '../components/Photo.astro';
+import { cabinet as c, presentation, generaliste, ecoute, portraits, aide, adresseLigne } from '../data/site';
+import { panneau } from '../lib/cabinet';
+import { u } from '../lib/url';
+---
+<Base ton="char">
+  <h1 class="sr">{c.avocat}, avocat au barreau de {c.barreau}</h1>
+  <div class="panneau" data-panneau style={`--n: ${panneau.length}`}>
+    <div class="panneau__vue" data-vue>
+    {panneau.map((m, i) => (
+      <Affiche id={`a-${m.numero}`} entree={i === 0} marque={m.numero} titre={m.nom} ton={m.ton} niveau={2} composition={m.composition}
+        surtitre={i === 0 ? `${c.avocat}, avocat au barreau de ${c.barreau}` : undefined} situation={m.situation} noms={i === 0 ? [adresseLigne()] : []}
+        cta={{ href: u(`/rendez-vous/?matiere=${m.id}`), label: 'Rendez-vous pour cette matière' }}
+        plus={{ href: u(`/matieres/${m.id}/`), label: 'Lire la matière' }} />
+    ))}
+    <nav class="sommaire" aria-label="Les matières" data-sommaire>
+      <ol>
+        {panneau.map((m, i) => <li><a href={`#a-${m.numero}`} aria-current={i === 0 ? 'true' : undefined}><b>{m.numero}</b>{m.court}</a></li>)}
+      </ol>
+    </nav>
+    </div>
+  </div>
+
+  <section class="chapitre ton-char" id="matieres" aria-labelledby="t-situations">
+    <h2 class="chapitre__titre" id="t-situations">Situations et juridictions</h2>
+    <div class="duo">
+      {panneau.map((m) => (
+        <div class="bloc" data-reveal>
+          <h3><a class="link" href={u(`/matieres/${m.id}/`)}>{m.nom}</a></h3>
+          <ul class="liste">{m.situations.map((s) => <li>{s}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="chapitre ton-noir" aria-labelledby="t-avocat">
+    <h2 class="chapitre__titre" id="t-avocat">L’avocat</h2>
+    <div class="duo">
+      <div class="bloc" data-reveal><figure class="portrait"><Photo src={portraits[0]} alt={`Portrait de ${c.avocat}`} /></figure></div>
+      <div class="bloc" data-reveal>
+        <p>{presentation}</p>
+        <p>{generaliste}</p>
+        <p>{ecoute}</p>
+        <p><a class="btn" href={u('/avocat/')}>Son parcours</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapitre ton-char" aria-labelledby="t-aide">
+    <h2 class="chapitre__titre" id="t-aide">Aide juridique</h2>
+    <div class="six">
+      <p class="affiche__situation">{aide.cabinet[0]}</p>
+      <p><a class="btn" href={u('/aide-juridique/')}>Comment ça fonctionne</a></p>
+    </div>
+  </section>
+
+  <section class="chapitre ton-noir" aria-labelledby="t-honoraires">
+    <h2 class="chapitre__titre" id="t-honoraires">Honoraires</h2>
+    <Honoraires />
+  </section>
+</Base>

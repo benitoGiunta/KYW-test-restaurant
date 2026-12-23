@@ -1,0 +1,43 @@
+---
+import { u } from '../lib/url';
+import { cabinet } from '../data/site';
+interface Props { ton?: 'char' | 'noir' }
+const { ton = 'char' } = Astro.props;
+const liens = [
+  { href: u('/#matieres'), label: 'Matières' },
+  { href: u('/avocat/'), label: 'L’avocat' },
+  { href: u('/aide-juridique/'), label: 'Aide juridique' },
+  { href: u('/honoraires/'), label: 'Honoraires' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+---
+<header class:list={['header', ton === 'noir' && 'header--noir']}>
+  <div class="header__inner">
+    <a class="header__brand" href={u('/')} aria-label={`${cabinet.nom}, accueil`}>{cabinet.avocat}, avocat</a>
+    <nav class="nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    <details class="menu-m">
+      <summary>Menu</summary>
+      <nav aria-label="Navigation mobile">
+        {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+      </nav>
+    </details>
+  </div>
+</header>
+<script>
+  const menu = () => document.querySelector<HTMLDetailsElement>('.menu-m[open]');
+  document.addEventListener('click', (e) => {
+    const m = menu();
+    const t = e.target as Element;
+    if (m && (!m.contains(t) || t.closest('a'))) m.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    const m = menu();
+    if (!m || e.key !== 'Escape') return;
+    m.open = false;
+    m.querySelector('summary')?.focus();
+  });
+</script>
