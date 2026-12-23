@@ -12,7 +12,7 @@ export const resto = {
   nom: 'La Ferme Blanche d’Asie',
   court: 'Ferme Blanche d’Asie',
   adresse: { rue: 'Allée de la Maison Blanche 20', cp: '5020', ville: 'Malonne (Namur)' },
-  telAffiche: '081 44 64 89',
+  telAffiche: '081\u00a044\u00a064\u00a089',
   tel: 'tel:+3281446489',
   mail: 'lafermeblanchedasie@gmail.com',
   facebook: 'https://fr-fr.facebook.com/lafermeblanchedasie/',
