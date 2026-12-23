@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const { entreprise, services, conformite, forfaits, faq } = site;
+---
+<Base title="Services" description={`Les services de ${entreprise.nom} : dépannage, installation, conformité RGIE, bornes de recharge, photovoltaïque, domotique et tertiaire.`}>
+  <section class="hero wrap">
+    <h1 class="hero__title" data-split="lines" data-intro>Services</h1>
+  </section>
+
+  {services.map((s) => (
+    <section class="section" id={s.id}>
+      <div class="wrap grid">
+        <div class="stack" data-reveal="up">
+          <p class="muted">{s.situation}</p>
+          <h2 class="section__title">{s.nom}</h2>
+          <p>{s.resume}</p>
+          <ul class="liste">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+          {s.fourchette && <p><strong>{s.fourchette}</strong></p>}
+          {s.delai && <p>Délai : {s.delai}</p>}
+          <p><a class="link" href={u('/devis/')}>Demander un devis : {s.nom}</a></p>
+        </div>
+        {s.photo && <figure class="card"><Photo src={s.photo} alt={s.nom} /></figure>}
+      </div>
+    </section>
+  ))}
+
+  <section class="section" id="rgie">
+    <div class="wrap stack">
+      <h2 class="section__title">Mise en conformité RGIE</h2>
+      <ol class="liste">{conformite.etapes.map((e) => <li><strong>{e.titre}.</strong> {e.texte}</li>)}</ol>
+      <p>Délai légal : {conformite.delai_legal}.</p>
+      <p>Documents : {conformite.documents.join(', ')}.</p>
+    </div>
+  </section>
+
+  {forfaits && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="section__title">Tarifs de départ</h2>
+        <div class="grid">
+          {forfaits.map((f) => (
+            <div class="menu stack">
+              <h3>{f.nom}</h3>
+              {f.a_partir_de && <p>à partir de {f.a_partir_de}</p>}
+              <ul class="liste">{f.inclus.map((i) => <li>{i}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap stack">
+      <h2 class="section__title">Questions fréquentes</h2>
+      {faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}
+    </div>
+  </section>
+</Base>
