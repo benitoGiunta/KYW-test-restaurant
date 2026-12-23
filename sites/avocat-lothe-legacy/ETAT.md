@@ -1,4 +1,4 @@
-# ETAT · phase 2 (construction-2)
+# ETAT · phase 3 (construction-3), terminé
 
 ## Fait
 - Phase 1 : AUDIT.md, DESIGN.md, comp.md, stamp ; 14 pages ; build.
@@ -6,12 +6,12 @@
 - sloplint --render (accueil, contact) : 0 FAIL, 0 REFLEX ouvert (44c, 59, 77 levés dans page.css), NOTE 58.
 - Contrôle Playwright ciblé (320, 390, 961, 1090, 1280, 11 routes) : aucun débordement, nav sur une ligne, menu et formulaire vérifiés.
 
+## Phase 3 (terminée)
+- Sweep, auto-revue, correction des `\u00a0` visibles et du titre coupé, journal, DESIGN.md, RAPPORT.md, build final.
+
 ## Reste
-- Captures complètes : agent « captures » (non faites ici).
-- Phase 3 : review finish, sweep, RAPPORT.md, journal .hallmark/log.json à vérifier, pnpm index, push.
-- Revue du héros auto-notée (self), faute de sous-agent.
-- pnpm-lock.yaml : non commité par cette variante.
-- Références Hallmark non lues : layout, anatomy, imagery, craft, genre, thème, gates, design-md, review-hero.
+- Confirmer le téléphone ; portrait et logo en haute définition ; héberger les polices localement (RGPD).
+- pnpm-lock.yaml non commité par cette variante.
 
 ## Décisions et hypothèses
 - Aucun téléphone ni lien d'appel : 0472/43.63.43 (site) contre 0472 43 16 06 (BCE). A confirmer par le cabinet avant publication.

@@ -7,7 +7,7 @@ export const cabinet = {
   rue: 'Rue Fernand Danhaive 6',
   ville: '5002 Saint-Servais (Namur)',
   email: 'p.lothe@avocat.be',
-  horaires: { jours: 'Du lundi au vendredi', heures: 'de 9\u00a0h\u00a000 à 18\u00a0h\u00a000' },
+  horaires: { jours: 'Du lundi au vendredi', heures: 'de 9 h 00 à 18 h 00' },
   itineraire: 'https://www.google.com/maps/search/?api=1&query=Rue+Fernand+Danhaive+6%2C+5002+Namur',
 };
 
@@ -26,16 +26,16 @@ export const matieres: Matiere[] = [
   { slug: 'droit-penal', nom: 'Droit pénal', resume: 'Défense devant les juridictions pénales, auditions, partie civile, cassation pénale.',
     texte: [
       'Le droit pénal est une matière éminemment sensible, où les enjeux sont particulièrement importants.',
-      'J’assure votre défense si vous êtes cité à comparaître devant les juridictions pénales\u00a0: Tribunal correctionnel, Tribunal de l’application des peines, Cour d’appel.',
+      'J’assure votre défense si vous êtes cité à comparaître devant les juridictions pénales : Tribunal correctionnel, Tribunal de l’application des peines, Cour d’appel.',
       'Je traite également les phases d’information et d’instruction du dossier, notamment en vous assistant lors des interrogatoires devant les services de police et les juges d’instruction (procédure Salduz) et devant les juridictions d’instruction (chambre du conseil et chambre des mises en accusation).',
       'Je vous assiste également si vous souhaitez vous constituer partie civile, car vous estimez subir un dommage du fait d’une infraction réprimée par la loi pénale (vol, violences, menaces), à tous les stades de la procédure.',
       'J’ai suivi la formation relative à la cassation en matière pénale et je dispose, depuis le 22 janvier 2016, de l’attestation requise par l’article 425 du Code d’instruction criminelle pour signer un pourvoi devant la Cour de cassation.',
     ] },
-  { slug: 'droit-de-la-famille', nom: 'Droit de la famille', resume: 'Famille et jeunesse\u00a0: divorce, garde d’enfant, succession.',
+  { slug: 'droit-de-la-famille', nom: 'Droit de la famille', resume: 'Famille et jeunesse : divorce, garde d’enfant, succession.',
     texte: [
       'Je pratique avec passion le droit de la famille et de la jeunesse.',
       'L’intervention de l’avocat en ces matières est bien souvent essentielle pour, selon les cas, dégager des accords profitables à tous, ou porter la voix d’un père, d’une mère ou de grands-parents face à une situation vécue comme injuste.',
-      'J’interviens devant les juridictions et services compétents\u00a0:',
+      'J’interviens devant les juridictions et services compétents :',
     ],
     liste: ['Tribunal de la famille, chambre contentieuse', 'Tribunal de la famille, chambre de règlement amiable', 'Tribunal de la jeunesse, section protectionnelle', 'Service de l’aide à la jeunesse (SAJ)', 'Service de la protection de la jeunesse (SPJ)'] },
   { slug: 'droit-civil-et-droit-des-biens', nom: 'Droit civil et droit des biens', resume: 'Voisinage, factures impayées, contrat de bail.',
@@ -51,13 +51,13 @@ export const matieres: Matiere[] = [
     ] },
   { slug: 'droit-de-la-circulation-routiere', nom: 'Droit de la circulation routière', resume: 'Tribunal de police, accident de la route.',
     texte: [
-      'Vous êtes cité devant le Tribunal de police pour un excès de vitesse, pour avoir conduit en état d’ivresse, pour avoir grillé un feu rouge\u00a0?',
+      'Vous êtes cité devant le Tribunal de police pour un excès de vitesse, pour avoir conduit en état d’ivresse, pour avoir grillé un feu rouge ?',
       'J’assure votre défense en prenant préalablement contact avec votre assurance, laquelle comprend souvent une protection juridique qui peut prendre en charge vos frais d’avocat.',
-      'Vous êtes victime d’un accident de la route\u00a0: je vous assiste dans la procédure relative à la réparation de votre dommage.',
+      'Vous êtes victime d’un accident de la route : je vous assiste dans la procédure relative à la réparation de votre dommage.',
     ] },
-  { slug: 'autres-matieres', nom: 'Autres matières', resume: 'À titre occasionnel\u00a0: droit social, droit commercial.',
-    texte: ['Je pratique de manière occasionnelle d’autres matières\u00a0:'],
-    liste: ['Droit social\u00a0: recours contre une décision de remise au travail de la mutuelle, accident du travail', 'Droit commercial\u00a0: récupération de créances'] },
+  { slug: 'autres-matieres', nom: 'Autres matières', resume: 'À titre occasionnel : droit social, droit commercial.',
+    texte: ['Je pratique de manière occasionnelle d’autres matières :'],
+    liste: ['Droit social : recours contre une décision de remise au travail de la mutuelle, accident du travail', 'Droit commercial : récupération de créances'] },
 ];
 
 export const parcours: [string, string][] = [
