@@ -19,6 +19,9 @@ let setTrace: ((v: number) => void) | null = null;
 let setPas: ((v: number) => void) | null = null;
 let top = 0, H = 0, m0 = -1, m1 = -1, hors = false, lastM = '';
 let bornes: Borne[] = [];
+// Repos borné à un cycle de respiration (3,7 s, sous 5 s) : pas de boucle sans fin.
+let debut: number | null = null;
+const repos = () => Math.min(idle.t - (debut ??= idle.t), (2 * Math.PI) / 1.7);
 const etat = { trace: 0 }; // 0 → 1 pendant l'intro : le sentier se dessine depuis la porte
 
 function mesurer() {
@@ -39,8 +42,8 @@ function appliquer() {
   const len = hors ? 0 : gsap.utils.clamp(0, H, vise) * etat.trace;
   setTrace(len / H);
   setPas(len);
-  if (reste) reste.style.backgroundPositionY = `${(idle.t * 27) % 12}px`; // les pas avancent, 27 px/s
-  if (point) point.style.setProperty('--souffle', (1 + 1.2 * (0.5 + 0.5 * Math.sin(idle.t * 1.7))).toFixed(3));
+  if (reste) reste.style.backgroundPositionY = `${(repos() * 27) % 12}px`; // les pas avancent, 27 px/s
+  if (point) point.style.setProperty('--souffle', (1 + 1.2 * (0.5 + 0.5 * Math.sin(repos() * 1.7))).toFixed(3));
   for (const b of bornes) {
     const on = len >= b.y;
     if (on !== b.on) { b.on = on; b.el.classList.toggle('is-on', on); }
@@ -70,6 +73,7 @@ export function startSentier() {
     etat.trace = 0;
     mesurer();
     intro.to(etat, { trace: 1, duration: 1.6, ease: ease.out }, 0.15);
+    debut = null;
     gsap.ticker.add(appliquer);
     return () => { gsap.ticker.remove(appliquer); main = reste = point = label = null; setTrace = setPas = null; bornes = []; };
   });
