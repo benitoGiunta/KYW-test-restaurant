@@ -8,3 +8,4 @@ Captures complètes (agent captures), report.json (points 35, 45), audit, jury, 
 Pas de loader, pas de GL, pas de suiveur de curseur, pas de menu mobile (4 liens visibles à 390), repos immobile. Voir DESIGN.md § Mouvement.
 ## Pièges
 Les limites et les h2 sous la ligne de flottaison n'apparaissent qu'au défilement : une capture pleine page sans défilement les montre absentes (normal). Un autre agent occupe le port 4417 : prendre un autre port.
+Commits des phases 1 et 2 en local : push refusé (branche distante en avance), non forcé ; la session mère intègre.
