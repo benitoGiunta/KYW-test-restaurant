@@ -1,0 +1,74 @@
+---
+// Parcours principal : formulaire sans serveur (e-mail préparé). Champs et déroulé sont des exemples à confirmer.
+import Base from '../layouts/Base.astro';
+import { site, telHref } from '../data/site';
+const c = site.cabinet;
+const r = site.rendez_vous;
+const libelles: Record<string, string> = { profil: 'Vous êtes', matiere: 'Matière', urgence: 'Urgence', date_audience: "Date d'audience (le cas échéant)", partie_adverse: 'Partie adverse (vérification des conflits d’intérêts)', assurance: 'Assurance protection juridique', message: 'Votre situation', creneaux: 'Disponibilités' };
+const choix: Record<string, { v: string; t: string }[]> = {
+  profil: ['Particulier', 'Entreprise'].map((t) => ({ v: t, t })),
+  matiere: [{ v: '', t: 'Je ne sais pas' }, ...site.matieres.map((m) => ({ v: m.id, t: m.nom }))],
+  urgence: ['Pas d’urgence', 'Audience ou délai proche'].map((t) => ({ v: t, t })),
+  assurance: ['Je ne sais pas', 'Oui', 'Non'].map((t) => ({ v: t, t })),
+};
+---
+<Base title="Exposer ma situation" description={`Exposer sa situation à ${c.nom} : formulaire ou téléphone ${c.telephone}.`}>
+  <div class="tete wrap">
+    <h1>Exposer ma situation</h1>
+    {c.mention_horaires && <p class="lead">{c.mention_horaires}. Par téléphone : <a class="link" href={telHref()}>{c.telephone}</a></p>}
+  </div>
+  <div class="wrap expo">
+    <div class="farde">
+      <span class="farde__onglet">Nouveau dossier <span class="exemple">formulaire d'exemple</span></span>
+      <form class="form" data-rdv data-email={c.email}>
+        <p><strong>Secret professionnel :</strong> ce formulaire de démonstration prépare un e-mail dans votre messagerie. N’y joignez aucune pièce confidentielle avant que le cabinet ait vérifié l’absence de conflit d’intérêts.</p>
+        {r.formulaire.map((n) => (
+          <label>{libelles[n] ?? n}
+            {choix[n] ? <select name={n}>{choix[n].map((o) => <option value={o.v}>{o.t}</option>)}</select>
+              : n === 'message' ? <textarea name={n} rows="5" required></textarea>
+              : <input type={n === 'date_audience' ? 'date' : 'text'} name={n} />}
+          </label>
+        ))}
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+        <p><button class="btn btn--primary" type="submit">Préparer l'e-mail</button></p>
+      </form>
+    </div>
+    <aside class="stack">
+      {r.etapes.length > 0 && <><h2>Comment cela se passe <span class="exemple">exemple</span></h2><ol>{r.etapes.map((e) => <li><strong>{e.titre}.</strong> {e.texte}</li>)}</ol></>}
+      {r.documents.length > 0 && <><h2>À apporter <span class="exemple">exemple</span></h2><ul>{r.documents.map((d) => <li>{d}</li>)}</ul></>}
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .expo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 4rem; align-items: start; padding-bottom: 6rem; }
+  aside { margin-top: 2.5rem; line-height: 1.55; }
+  h2 { font-size: var(--t-m); }
+  @media (max-width: 900px) { .expo { grid-template-columns: minmax(0, 1fr); gap: 2rem; } }
+  .expo > * { min-width: 0; }
+  .farde { max-width: 100%; box-sizing: border-box; }
+  .farde__onglet { max-width: calc(100% - 2rem); }
+</style>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    // Préremplissage depuis le dossier consulté (?matiere=&question=).
+    const q = new URLSearchParams(location.search);
+    const champ = (n: string) => form.elements.namedItem(n) as HTMLInputElement | null;
+    const matiere = champ('matiere');
+    const message = champ('message');
+    if (matiere && q.get('matiere')) matiere.value = q.get('matiere')!;
+    if (message && q.get('question')) message.value = `Ma situation ressemble à : « ${q.get('question')} »\n`;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

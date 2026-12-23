@@ -1,0 +1,27 @@
+---
+// L'affiche : unité de la signature (phase 2 : découpée en lamelles). Une marque géante, un titre, une situation, des noms.
+interface Props {
+  marque: string; titre: string; ton: 'char' | 'noir'; niveau?: 1 | 2; id?: string; surtitre?: string;
+  situation?: string; noms?: string[]; cta?: { href: string; label: string }; plus?: { href: string; label: string };
+  entree?: boolean; // lamelles « face vide » qui basculent à l'arrivée (CSS seul, html.motion)
+}
+const { marque, titre, ton, niveau = 1, id, surtitre, situation, noms = [], cta, plus, entree = niveau === 1 } = Astro.props;
+const Titre = `h${niveau}` as 'h1' | 'h2';
+---
+<section class:list={['affiche', `ton-${ton}`]} id={id} data-affiche={id?.replace('a-', '')} tabindex={id ? -1 : undefined}>
+  <p class:list={['affiche__marque', marque.length > 2 && 'affiche__marque--long']} aria-hidden="true">{marque}</p>
+  <div class="affiche__texte">
+    {surtitre && <p class="affiche__sur">{surtitre}</p>}
+    <Titre class="affiche__titre">{titre}</Titre>
+    {situation && <p class="affiche__situation">« {situation} »</p>}
+    {noms.length > 0 && <p class="affiche__noms">{noms.join(' · ')}</p>}
+    {(cta || plus) && (
+      <p class="affiche__actions">
+        {cta && <a class="btn" href={cta.href}>{cta.label}</a>}
+        {plus && <a class="link" href={plus.href}>{plus.label}</a>}
+      </p>
+    )}
+    <slot />
+  </div>
+  {entree && <div class="entree" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i style={`--i: ${i}`} />)}</div>}
+</section>

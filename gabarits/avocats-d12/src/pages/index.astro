@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import Table from '../components/Table.astro';
+import Demande from '../components/Demande.astro';
+import Badge from '../components/Badge.astro';
+import { site, adresseLigne, assistante, aPreciser, listeIllustrative, titreAvocat } from '../data/site';
+import { u } from '../lib/url';
+const h = site.honoraires;
+const r = site.rendez_vous;
+---
+<Base>
+  <Table titre="Préparez votre premier rendez-vous" surPlace />
+
+  <section class="section section--bureau" id="demande">
+    <div class="wrap deux">
+      <div class="stack">
+        <h2 class="section__title">Demande de rendez-vous</h2>
+        <p class="lead">La liste cochée sur la table part avec votre demande. Sans liste, la demande fonctionne aussi.</p>
+        {site.cabinet.mention_horaires && <p class="mono">{site.cabinet.mention_horaires}</p>}
+      </div>
+      <Demande />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">Comment se passe le premier rendez-vous</h2>
+      <div class="cartes">
+        <article class="carte">
+          <h3>Au cabinet</h3>
+          <p>{adresseLigne()}</p>
+          <p>{site.cabinet.mention_horaires}</p>
+        </article>
+        <article class="carte">
+          <h3>Durée et coût</h3>
+          <p><span class="postit">{aPreciser}</span></p>
+          <p>Demandez-les lors de la prise de rendez-vous.</p>
+        </article>
+        <article class="carte">
+          <h3>À apporter</h3>
+          <ul class="liste">{r.documents.map((d) => <li>{d}</li>)}</ul>
+          <p><span class="postit">{listeIllustrative}</span></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">Qui vous reçoit</h2>
+      <div class="badges">
+        {site.equipe_administrative.map((m) => <Badge nom={m.nom} role={m.role} photo={m.photo} tel={m.nom === assistante.nom} />)}
+        {site.avocats.map((a) => <Badge nom={a.nom} role={titreAvocat[a.id] ?? a.role} photo={a.photo} />)}
+      </div>
+      <p class="actions"><a class="btn" href={u('/equipe/')}>Parcours et matières de chacun</a></p>
+    </div>
+  </section>
+
+  <section class="section section--bureau">
+    <div class="wrap deux">
+      <div class="stack">
+        <h2 class="section__title">Honoraires</h2>
+        <p class="lead">{h.convention}</p>
+        <p><a class="btn" href={u('/honoraires/')}>Le détail du calcul</a></p>
+      </div>
+      <div class="recu">
+        <dl>
+          {h.taux_horaire_indicatif && <div><dt>Taux horaire</dt><dd>{h.taux_horaire_indicatif}</dd></div>}
+          {h.frais && <div><dt>Frais</dt><dd>{h.frais}</dd></div>}
+          {h.protection_juridique && <div><dt>Protection juridique</dt><dd>{h.protection_juridique_texte}</dd></div>}
+          <div><dt>TVA</dt><dd>{h.tva}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">Les matières du cabinet</h2>
+      <nav class="ancres" aria-label="Matières">
+        {site.matieres.map((m) => <a href={u(`/matieres/#${m.id}`)}>{m.nom}</a>)}
+      </nav>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,29 @@
+---
+import { site, telHref } from '../data/site';
+import { assistante, textes } from '../data/situations';
+import { u } from '../lib/url';
+import Photo from './Photo.astro';
+const liens = [
+  { href: u('/'), label: 'Situations' },
+  { href: u('/matieres/'), label: 'Matières' },
+  { href: u('/avocats/'), label: 'Le cabinet', court: 'Cabinet' },
+  { href: u('/honoraires/'), label: 'Honoraires et aide', court: 'Honoraires' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+---
+<header class="header">
+  <div class="wrap header__inner">
+    <a class="header__brand" href={u('/')}>{site.cabinet.nom_court}</a>
+    <nav class="nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.court ? <><span class="nav__long">{l.label}</span><span class="nav__court">{l.court}</span></> : l.label}</a>)}
+    </nav>
+    <a class="btn btn--primary header__rdv" href={u('/rendez-vous/')}>{textes.rdv}</a>
+  </div>
+</header>
+<div class="barre">
+  {assistante?.photo && <span class="barre__photo"><Photo src={assistante.photo} alt={`${assistante.nom}, ${assistante.role}`} /></span>}
+  <a class="btn" href={telHref()}>Appeler</a>
+  <a class="btn btn--primary" href={u('/rendez-vous/')}>Rendez-vous</a>
+</div>

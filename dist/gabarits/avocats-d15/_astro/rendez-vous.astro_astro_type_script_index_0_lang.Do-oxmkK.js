@@ -1,0 +1,2 @@
+import{o as m}from"./index.DYxwGQui.js";m(()=>{const e=document.querySelector("[data-rdv]");if(!e)return;const t=n=>{n.preventDefault();const r=[...new FormData(e)].filter(([,o])=>o).map(([o,a])=>`${o} : ${a}`).join(`
+`);location.href=`mailto:${e.dataset.email}?subject=${encodeURIComponent("Demande de rendez-vous")}&body=${encodeURIComponent(r)}`};return e.addEventListener("submit",t),()=>e.removeEventListener("submit",t)});

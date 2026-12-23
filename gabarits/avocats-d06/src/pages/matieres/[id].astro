@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import Para from '../../components/Para.astro';
+import Annot from '../../components/Annot.astro';
+import { site, memos, dossier, exemples, type Matiere } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: Matiere };
+const h = site.honoraires;
+const avocats = site.avocats.filter((a) => m.avocats.includes(a.id));
+const lus = memos.filter((x) => x.matiere === m.id);
+// Une ligne par situation publiée : son intitulé et son texte propre, jamais l'introduction de la matière recopiée.
+const norm = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/[.:]$/, '');
+const sous = m.sous_matieres ?? [];
+const propre = (r: string | null) => (r && norm(r) !== norm(m.resume) ? r : null);
+const lignes = [
+  ...m.situations.map((q) => { const s = sous.find((x) => norm(x.accroche_situation) === norm(q)); return { q, titre: s?.titre ?? null, texte: propre(s?.resume ?? null) }; }),
+  ...sous.filter((x) => !m.situations.some((q) => norm(q) === norm(x.accroche_situation)) && propre(x.resume)).map((x) => ({ q: null, titre: x.titre, texte: x.resume })),
+];
+// Un mémo dont le titre est déjà une question de la FAQ s'y lit (lien au bout de la réponse), pas une seconde fois dans la liste.
+const memoDe = (q: string) => lus.find((x) => norm(x.titre) === norm(q));
+const autres = lus.filter((x, i) => !m.faq.some((f) => norm(f.q) === norm(x.titre)) && lus.findIndex((y) => norm(y.titre) === norm(x.titre)) === i);
+---
+<Base title={m.nom} description={m.resume} folio="§ 1 Situation">
+  <Para num="1" titre="Situation" id="situation" premier renvoi={false}>
+    <p class="muted petit">{dossier.reference} · Matière · <a class="link" href={u('/matieres/')}>toutes les matières</a></p>
+    <h1>{m.nom}</h1>
+    <p class="actions petit"><a class="link" href="#situation">§ 1 Situation</a><a class="link" href="#procedure">§ 2 Procédure</a><a class="link" href="#cout">§ 3 Coût</a></p>
+    <p>{m.resume}</p>
+    <h2 class="sr-only">Les situations</h2>
+    <ul class="registre situations">{lignes.map((l, i) => (
+      <li>
+        {l.titre && <h3 class="situation__titre">{i === 0 ? <Annot>{l.titre}</Annot> : l.titre}</h3>}
+        {l.q && <p class="serif situation__q">{l.q}</p>}
+        {l.texte && <p class="situation__texte">{l.texte}</p>}
+      </li>
+    ))}</ul>
+    <p slot="marge" class="note">Votre cas n’y figure pas ? Décrivez-le sur la fiche d’ouverture.</p>
+  </Para>
+  <Para num="2" titre="Procédure" id="procedure">
+    <h2>Les questions qui <Annot>reviennent</Annot></h2>
+    <div>{m.faq.map((f) => { const x = memoDe(f.q); return <details><summary>{f.q}</summary><div>{f.r}{x && <> <a class="link" href={x.url} rel="noopener">Lire le mémo complet</a></>}</div></details>; })}</div>
+    {autres.length > 0 && <div><h3>Autres mémos du cabinet</h3><ul>{autres.map((x) => <li><a class="link" href={x.url} rel="noopener">{x.titre}</a></li>)}</ul></div>}
+    <p slot="marge" class="note">{lus.length} mémos publiés par le cabinet dans cette matière.</p>
+  </Para>
+  <Para num="3" titre="Coût" id="cout">
+    <h2>Ce que cela <Annot>coûte</Annot></h2>
+    <p class="serif" style="font-size: var(--t-l)"><Annot type="entoure">{dossier.taux}</Annot> de l’heure.</p>
+    <p>{h.frais}. TVA : {h.tva} en sus.</p>
+    {h.protection_juridique && <p><strong>Protection juridique.</strong> {h.protection_juridique_texte}</p>}
+    <p><a class="link" href={u('/honoraires/')}>Les trois façons de compter</a></p>
+    <h3>Qui tient ce dossier</h3>
+    {avocats.length > 0
+      ? <ul class="registre">{avocats.map((a) => <li><a class="ligne" href={u(`/avocats/${a.id}/`)}><span class="ligne__titre">{a.nom}</span><span class="ligne__detail">{a.role}</span><span aria-hidden="true">→</span></a></li>)}</ul>
+      : <p>{exemples.situation_non_attribuee} <span class="ex">exemple</span></p>}
+    <p slot="marge" class="note">{dossier.note_taux}</p>
+  </Para>
+</Base>

@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Ecran from '../components/Ecran.astro';
+import Appel from '../components/Appel.astro';
+import { site } from '../data/site';
+const h = site.honoraires;
+---
+<Base title="Honoraires" description={`Honoraires, frais et protection juridique : ${site.cabinet.nom}.`}>
+  <Ecran lignes={['Honoraires']} />
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">La convention</h2>
+      <div class="tri__2 stack">{h.convention && <p class="lead">{h.convention}</p>}{h.abonnement && <p class="texte">{h.abonnement}</p>}</div>
+    </div>
+  </section>
+  <section class="ligne ligne--claire">
+    <div class="tri">
+      <h2 class="titre titre--l">Prix et frais</h2>
+      <dl class="table tri__2">
+        {h.forfaits.map((f) => <div><dt>Forfait : {f.objet}</dt><dd>{f.prix ?? 'Prix non publié'}</dd></div>)}
+        {h.taux_horaire_indicatif && <div><dt>Taux horaire indicatif</dt><dd>{h.taux_horaire_indicatif}</dd></div>}
+        {h.provision && <div><dt>Provision</dt><dd>{h.provision}</dd></div>}
+        <div><dt>TVA</dt><dd>{h.tva}</dd></div>
+        {h.frais && <div><dt>Frais</dt><dd>{h.frais}</dd></div>}
+        {h.debours && <div><dt>Débours</dt><dd>{h.debours}</dd></div>}
+      </dl>
+    </div>
+  </section>
+  {h.proportionnel.length > 0 && (
+    <section class="ligne">
+      <div class="tri">
+        <h2 class="titre titre--l">Au pourcentage, sur l’enjeu</h2>
+        <dl class="table tri__2">{h.proportionnel.map(([tranche, taux]) => <div><dt>{tranche}</dt><dd>{taux}</dd></div>)}</dl>
+      </div>
+    </section>
+  )}
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">Premier rendez-vous et procès</h2>
+      <dl class="table tri__2">
+        <div><dt>Premier rendez-vous</dt><dd>{h.premier_rdv.cout ?? 'Coût non publié par le cabinet'}{h.premier_rdv.duree_min ? `, ${h.premier_rdv.duree_min} min` : ' ; durée et prix indiqués à la prise de rendez-vous, par téléphone'}</dd></div>
+        <div><dt>Indemnité de procédure</dt><dd>{h.indemnite_procedure ?? 'Participation forfaitaire aux frais d’avocat, fixée par la loi (article 1022 du Code judiciaire) : le juge la met à charge de la partie qui perd le procès.'}</dd></div>
+        <div><dt>Aide juridique</dt><dd>{h.aide_juridique ?? 'Selon vos revenus, l’aide juridique (pro deo) peut être totale ou partielle : la demande se fait au bureau d’aide juridique du barreau de Namur.'}</dd></div>
+      </dl>
+    </div>
+  </section>
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">Protection juridique</h2>
+      <div class="tri__2 stack">{h.protection_juridique_texte && <p class="lead">{h.protection_juridique_texte}</p>}<Appel /></div>
+    </div>
+  </section>
+</Base>

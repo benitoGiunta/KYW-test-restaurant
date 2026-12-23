@@ -7,7 +7,8 @@ import { createRequire } from 'node:module';
 
 const racine = resolve(new URL('..', import.meta.url).pathname);
 // Catégorie du CDM (table « categorie ») : à compléter à chaque nouveau portfolio.
-const CATEGORIES = { 'entreprise-generale': { categorie_id: 1, categorie: 'Entreprises générales (résidentiel)' } };
+const CATEGORIES = { 'entreprise-generale': { categorie_id: 1, categorie: 'Entreprises générales (résidentiel)' },
+  avocats: { categorie_id: 67, categorie: 'Avocats : cabinets indépendants et associés' } };
 const RESTAURANTS = { categorie_id: 39, categorie: 'Restaurants', slug: 'restaurants', url: '/gabarits/' };
 const PARCOURS = { V1: 'rendez-vous', V2: 'devis', V3: 'appel', V4: 'achat', V5: 'réalisations', V6: 'visite', V7: 'inscription' };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -56,6 +57,10 @@ export async function portfolio() {
     const d = JSON.parse(readFileSync(join(racine, 'data', `portfolio-${slug}`, 'directions.json'), 'utf8')).directions;
     const faits = d.filter((x) => publie(`${slug}-${x.id}`));
     mkdirSync(join(dp, slug), { recursive: true });
+    // Libellés des segments (fiche-metier.json) ; public-urbanisme n'est pas montré par le client de référence des avocats.
+    const fm = join(racine, 'data', `portfolio-${slug}`, 'fiche-metier.json');
+    const segments = existsSync(fm) ? JSON.parse(readFileSync(fm, 'utf8')).segments || [] : [];
+    const libelle = (id) => (segments.find((s) => s.id === id)?.nom?.split(' : ')[0] || id) + (slug === 'avocats' && id === 'public-urbanisme' ? ' (structure prête)' : '');
     const cartes = [];
     for (const x of faits) {
       const g = `${slug}-${x.id}`;
@@ -64,7 +69,7 @@ export async function portfolio() {
       if (sharp && existsSync(src)) await sharp(src).resize({ width: 720 }).webp({ quality: 72 }).toFile(webp);
       const img = existsSync(webp) ? `<img src="/portfolio/${slug}/${x.id}.webp" alt="Aperçu du gabarit ${esc(x.nom)}" loading="lazy" width="720" height="450">` : '';
       const parcours = [x.parcours_principal, ...(x.parcours_secondaires || [])].map((v) => PARCOURS[v] || v).join(', ');
-      cartes.push(`<li><a href="/gabarits/${g}/">${img}<h2>${esc(x.nom)}</h2><p>${esc(x.pitch)}</p><small>Segments : ${esc(x.segments.join(', '))}<br>Parcours : ${esc(parcours)}</small></a></li>`);
+      cartes.push(`<li><a href="/gabarits/${g}/">${img}<h2>${esc(x.nom)}</h2><p>${esc(x.pitch)}</p><small>Segments : ${esc(x.segments.map(libelle).join(' · '))}<br>Parcours : ${esc(parcours)}</small></a></li>`);
     }
     if (existsSync(join(racine, 'dist/404.html'))) writeFileSync(join(dp, slug, '404.html'), readFileSync(join(racine, 'dist/404.html')));
     writeFileSync(join(dp, slug, 'index.html'), page(`KYW · ${cat.categorie}`, `Collection de gabarits de sites : ${cat.categorie}.`,

@@ -1,0 +1,25 @@
+---
+// Un titre de mémo, une seule fois par page : question à réponse (s'ouvre sur place) ou lien vers le site du cabinet.
+// Placé dans une lettre il devient un pavé (`grid`), sinon une tuile de mosaïque.
+import type { Memo } from '../data/memos';
+import { u } from '../lib/url';
+interface Props { memo: Memo; o: number; pave?: string }
+const { memo: m, o, pave } = Astro.props;
+const commun = { 'data-memo': m.id, 'data-matiere': m.matiere, 'data-o': o, style: pave };
+const classe = pave ? 'memo pave' : 'memo tuile';
+---
+{m.reponse ? (
+  <details {...commun} class:list={[classe, 'memo--faq']} id={`q-${m.id}`}>
+    <summary><span class="memo__t">{m.titre}</span><span class="memo__plus" aria-hidden="true"></span></summary>
+    <div class="memo__r">
+      <p>{m.reponse}</p>
+      <p class="memo__cta"><a href={m.url} rel="noopener">Le mémo entier ↗</a> <a href={u('/rendez-vous/')}>Rendez-vous</a></p>
+    </div>
+  </details>
+) : (
+  <a {...commun} class:list={[classe, 'memo--lien']} id={`q-${m.id}`} href={m.url} rel="noopener">
+    <span class="memo__t">{m.titre}</span>
+    <span class="memo__ext" aria-hidden="true">avocatsheger.be ↗</span>
+    <span class="sr-only">(sur avocatsheger.be)</span>
+  </a>
+)}

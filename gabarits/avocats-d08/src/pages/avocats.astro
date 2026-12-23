@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import Portrait from '../components/Portrait.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const matieres = (id: string) => site.matieres.filter((m) => m.avocats.includes(id));
+---
+<Base title="Avocats" description={`Les avocats et l'équipe de ${c.nom}, barreau de ${c.barreau}.`}>
+  <Seuil titre="Qui vous reçoit au cabinet ?" ligne={50} niveau="h1" repere={`Barreau de ${c.barreau}`} court>
+    <p class="reponse">{c.presentation}</p>
+  </Seuil>
+  <section class="section">
+    {site.avocats.map((a) => (
+      <article class="fiche duo" id={a.id}>
+        <div><Portrait nom={a.nom} photo={a.photo} /></div>
+        <div class="stack">
+          <h2>Me {a.nom}</h2>
+          <p class="petit">{a.role}{a.inscription && `, inscription au barreau en ${a.inscription}`}</p>
+          {a.presentation && <p>{a.presentation}</p>}
+          {a.parcours && <p class="texte">{a.parcours}</p>}
+          <p class="texte">Matières préférentielles : {a.matieres_preferentielles.join(' ; ')}.</p>
+          {a.publications.length > 0 && <ul class="petit">{a.publications.map((p) => <li>{p}</li>)}</ul>}
+          <ul>{matieres(a.id).map((m) => <li><a class="lien" href={u(`/matieres/${m.id}/`)}>{m.nom}</a></li>)}</ul>
+        </div>
+      </article>
+    ))}
+  </section>
+  <section class="section">
+    <h2>Secrétariat</h2>
+    <ul class="equipe" style="margin-top:2rem">
+      {site.equipe_administrative.map((a) => <li><Portrait nom={a.nom} photo={a.photo} /><h3>{a.nom}</h3><p class="petit">{a.role}{a.depuis && `, au cabinet depuis ${a.depuis}`}</p></li>)}
+    </ul>
+  </section>
+  <section class="section duo">
+    <h2>Le cabinet</h2>
+    <div class="stack">
+      {c.valeurs.map((v) => <div><h3>{v.titre}</h3><p class="texte">{v.texte}</p></div>)}
+      {c.formation && <p class="texte">{c.formation}</p>}
+      {c.reseau && <p class="texte">{c.reseau}</p>}
+    </div>
+  </section>
+  <section class="section duo">
+    <h2>Services</h2>
+    <div>{site.services.map((s) => <details class="pli"><summary>{s.titre}</summary><div class="stack"><p class="texte">{s.texte}</p><ul class="petit">{s.questions.map((q) => <li>{q}</li>)}</ul></div></details>)}</div>
+  </section>
+  {site.publications.length > 0 && (
+    <section class="section duo">
+      <h2>Publications</h2>
+      <ul>{site.publications.map((p) => <li class="pli" style="padding:.75rem 0">{p.url ? <a href={p.url} rel="noopener">{p.titre}</a> : p.titre}<br /><span class="petit">{p.auteur}{p.annee && `, ${p.annee}`}</span></li>)}</ul>
+    </section>
+  )}
+</Base>

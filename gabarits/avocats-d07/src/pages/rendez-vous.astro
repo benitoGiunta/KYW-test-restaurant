@@ -1,0 +1,84 @@
+---
+// Parcours principal : la demande de rendez-vous. Page de contact en même temps (téléphone, e-mail, adresse, heures).
+import Base from '../layouts/Base.astro';
+import Pastille from '../components/Pastille.astro';
+import { site, telHref } from '../data/site';
+import { situations, textes } from '../data/situations';
+const c = site.cabinet;
+const r = site.rendez_vous;
+const prerempli = {
+  situation: Object.fromEntries(situations.map((x) => [x.slug, [x.matiere.nom, x.texte]])),
+  matiere: Object.fromEntries(site.matieres.map((m) => [m.id, m.nom])),
+};
+const libelles: Record<string, string> = { profil: 'Vous êtes', matiere: 'Matière', urgence: 'Urgence', date_audience: "Date d'audience (le cas échéant)", partie_adverse: 'Partie adverse (vérification des conflits d’intérêts)', assurance: 'Assurance protection juridique', message: 'Votre situation', creneaux: 'Disponibilités' };
+const choix: Record<string, string[]> = { profil: ['Particulier', 'Entreprise'], matiere: [...site.matieres.map((m) => m.nom), 'Je ne sais pas'], urgence: ['Pas d’urgence', 'Audience ou délai proche'], assurance: ['Je ne sais pas', 'Oui', 'Non'] };
+---
+<Base title="Prendre rendez-vous" description={`Prendre rendez-vous avec ${c.nom} : téléphone ${c.telephone}, e-mail ou formulaire.`}>
+  <section class="entete" data-ton="menthe">
+    <div class="wrap">
+      <h1>Prendre rendez-vous</h1>
+      {c.mention_horaires && <p class="lead">{c.mention_horaires}</p>}
+      <div class="actions">
+        <a class="btn btn--primary" href={telHref()}>Appeler le {c.telephone}</a>
+        <a class="btn" href={`mailto:${c.email}`}>Écrire un e-mail</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <div>
+        <h2 class="section__title">Exposer votre situation</h2>
+        <p style="margin-bottom: calc(var(--u) * 2)">Formulaire de démonstration sans serveur : la validation prépare un e-mail dans votre messagerie. N’y joignez pas de pièces confidentielles avant la confirmation du cabinet.</p>
+        <form class="form" data-rdv data-email={c.email} data-prerempli={JSON.stringify(prerempli)}>
+          {r.formulaire.map((n) => (
+            <label>{libelles[n] ?? n}
+              {choix[n] ? <select name={n}>{choix[n].map((o) => <option>{o}</option>)}</select>
+                : n === 'message' ? <textarea name={n} rows="4" required></textarea>
+                : <input type={n === 'date_audience' ? 'date' : 'text'} name={n} />}
+            </label>
+          ))}
+          <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+          <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+          <p class="actions"><button class="btn btn--primary" type="submit">Préparer l’e-mail</button></p>
+        </form>
+      </div>
+      <div class="stack">
+        <p class="rappel">{textes.rappel}</p>
+        {!site.honoraires.premier_rdv.cout && !site.honoraires.premier_rdv.duree_min && <p>Le cabinet ne publie ni la durée ni le coût du premier rendez-vous : demandez-les à l’appel.</p>}
+        <div class="carte">
+          <h2 class="panneau__q">À apporter <span class="exemple">exemple</span></h2>
+          <ul>{r.documents.map((d) => <li>{d}</li>)}</ul>
+        </div>
+        <div class="carte">
+          <h2 class="panneau__q">Heures</h2>
+          <dl class="horaires">{c.horaires.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
+          <Pastille />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return; // tourne sur chaque page : vérifier la présence
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    // Prérempli depuis ?situation=<slug> ou ?matiere=<id>.
+    const q = new URLSearchParams(location.search);
+    const p = JSON.parse(form.dataset.prerempli ?? '{}');
+    const sit = p.situation?.[q.get('situation') ?? ''];
+    const mat = sit?.[0] ?? p.matiere?.[q.get('matiere') ?? ''];
+    const champ = <T extends Element>(n: string) => form.querySelector<T & { value: string }>(`[name="${n}"]`);
+    if (mat && champ<HTMLSelectElement>('matiere')) champ<HTMLSelectElement>('matiere')!.value = mat;
+    if (sit && champ<HTMLTextAreaElement>('message')) champ<HTMLTextAreaElement>('message')!.value = sit[1];
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

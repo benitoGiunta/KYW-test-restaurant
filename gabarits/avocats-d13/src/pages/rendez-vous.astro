@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import { site, telHref, adresseLigne } from '../data/site';
+import { panneau } from '../lib/cabinet';
+const c = site.cabinet;
+const r = site.rendez_vous;
+---
+<Base title="Rendez-vous" ton="char">
+  <div class="page-tete">
+    <Affiche marque="RDV" titre="Prendre rendez-vous" ton="char" situation={c.accroche} surtitre={c.mention_horaires ?? undefined}
+      cta={{ href: telHref(), label: c.telephone }} plus={{ href: '#exposer', label: 'Exposer un dossier' }} />
+  </div>
+  <section class="chapitre ton-noir" id="exposer">
+    <div class="duo">
+      <div>
+        <h2 class="chapitre__titre">Exposer un dossier</h2>
+        <form class="form" data-rdv={c.email} action={`mailto:${c.email}`} method="post" enctype="text/plain">
+          <label>Nom <input name="Nom" autocomplete="name" required /></label>
+          <label>Téléphone <input name="Téléphone" type="tel" autocomplete="tel" /></label>
+          <label>E-mail <input name="E-mail" type="email" autocomplete="email" required /></label>
+          <label>Matière
+            <select name="Matière">
+              <option value="">À préciser</option>
+              {panneau.map((m) => <option value={m.nom} data-id={m.id}>{m.numero} · {m.court}</option>)}
+            </select>
+          </label>
+          <label>Votre situation <textarea name="Situation" rows="6" required></textarea></label>
+          <p><button class="btn" type="submit">Envoyer par e-mail</button></p>
+          <p>Le message s’ouvre dans votre messagerie : rien n’est enregistré sur ce site.</p>
+        </form>
+      </div>
+      <div class="bloc">
+        <h3>Au cabinet</h3>
+        <address>{adresseLigne()}</address>
+        <p><a class="link" href={`mailto:${c.email}`}>{c.email}</a></p>
+        <dl class="horaires">{c.horaires.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
+        {c.mention_horaires && <p>{c.mention_horaires}</p>}
+        {r.documents.length > 0 && (
+          <><h3>À apporter</h3><ul class="puces">{r.documents.map((d) => <li>{d}{r.documents_statut?.illustratif && ' (exemple)'}</li>)}</ul></>
+        )}
+        {r.etapes.map((e) => <><h3>{e.titre}{e.illustratif && ' (exemple)'}</h3><p>{e.texte}</p></>)}
+      </div>
+    </div>
+  </section>
+  <script>
+    document.addEventListener('astro:page-load', () => {
+      const f = document.querySelector<HTMLFormElement>('[data-rdv]');
+      if (!f) return;
+      const voulu = new URLSearchParams(location.search).get('matiere');
+      const option = voulu && f.querySelector<HTMLOptionElement>(`option[data-id="${CSS.escape(voulu)}"]`);
+      if (option) option.selected = true;
+      f.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const corps = [...new FormData(f)].map(([k, v]) => `${k} : ${v}`).join('\n');
+        location.href = `mailto:${f.dataset.rdv}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+      });
+    });
+  </script>
+</Base>

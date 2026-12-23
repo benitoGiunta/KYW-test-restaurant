@@ -1,0 +1,112 @@
+---
+// La signature : un tronc (3vw) qui se divise en deux voies (4vw) portant leurs noms. Desktop en SVG, 390 px en bandes.
+// Sans JS les deux chemins sont visibles ; choisir une voie (clic, flèches, Tab puis Entrée) passe l'autre en brume.
+import { fils, libelles } from '../data/site';
+import { matiere, noeud } from '../lib/fil';
+import Chemin from './Chemin.astro';
+interface Props { id?: string; titre?: 'h1' | 'h2' }
+const { id = 'famille', titre = 'h1' } = Astro.props;
+const fil = fils[id];
+if (fil.forme !== 'fourche') throw new Error(`Pas de fourche pour ${id}`);
+const q = noeud(id, fil.question);
+const mots = q.q.replace(/\s\?$/, ' ?').split(' ');
+const debut = mots.slice(0, 1).join(' ');
+const fin = mots.slice(1).join(' ');
+const H = titre;
+const traces = [
+  'M600 502C724 502 736 373 860 373H1440',
+  'M600 502C724 502 736 648 860 648H1440',
+];
+const y = [373, 648];
+---
+<section class="fourche" data-fourche aria-label={matiere(id).nom}>
+  <div class="fourche__scene">
+    <div class="fourche__tete">
+      <H class="fourche__titre">{titre === 'h1' && <span class="fourche__kicker">{matiere(id).nom}<span class="sr"> : </span></span>}{debut}{' '}<em>{fin}</em></H>
+    </div>
+    <svg class="fourche__route" viewBox="0 0 1440 810" role="group" aria-label="Deux voies au choix">
+      <path class="route__tronc" d="M0 502H610" pathLength="1" />
+      <path class="route__jonction" d="M500 480.5C552 480.5 562 473 598 473H614V531H598C562 531 552 523.5 500 523.5Z" />
+      {fil.voies.map((v, k) => (
+        <a class="voie" href={`#voie-${v.id}`} data-voie={v.id}>
+          <path class="voie__focus" d={traces[k]} />
+          <path class="voie__trace" d={traces[k]} pathLength="1" />
+          <g class="voie__etiquette" style={`--k:${k}`}>
+            <circle class="voie__jalon" cx="878" cy={y[k]} r="9" />
+            <text x="906" y={y[k] + 11}>{v.nom}</text>
+          </g>
+          <text class="voie__compte" x="906" y={y[k] + 62}>{v.faq.length} {v.faq.length > 1 ? 'questions publiées' : 'question publiée'} par le cabinet</text>
+        </a>
+      ))}
+    </svg>
+    <ul class="fourche__bandes">
+      {fil.voies.map((v, k) => <li style={`--k:${k}`}><a class="bande" href={`#voie-${v.id}`} data-voie={v.id}><span class="bande__nom">{v.nom}</span></a></li>)}
+    </ul>
+    <p class="fourche__note">{fil.note}<span class="fourche__consigne">{libelles.choisirVoie}</span></p>
+    {Astro.slots.has('aside') && <div class="fourche__aside"><slot name="aside" /></div>}
+  </div>
+  <div class="voies">
+    {fil.voies.map((v) => (
+      <article class="voie-detail wrap" id={`voie-${v.id}`} data-detail={v.id} tabindex="-1">
+        <h2 class="voie-detail__nom">{v.nom}</h2>
+        <Chemin matiere={id} faq={v.faq} voie={v.id} />
+      </article>
+    ))}
+    <p class="wrap voies__tout" hidden><button type="button" class="btn" data-tout>Revoir les deux voies</button></p>
+  </div>
+</section>
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onPage, prefersReducedMotion, ease, scrollToTarget } from '../engine';
+  // Choisir une voie : l'autre passe en brume, son détail se replie, et le nom de la voie choisie
+  // quitte la route pour devenir le titre de son détail (FLIP : on mesure, on bascule, on rejoue l'écart).
+  onPage(() => {
+    document.querySelectorAll<HTMLElement>('[data-fourche]').forEach((root) => {
+      const liens = [...root.querySelectorAll<HTMLElement>('[data-voie]')];
+      const details = [...root.querySelectorAll<HTMLElement>('[data-detail]')];
+      const tout = root.querySelector<HTMLElement>('.voies__tout');
+      const choisir = (id: string | null, source?: HTMLElement) => {
+        const depart = source?.querySelector('text, .bande__nom') ?? source;
+        const a = depart?.getBoundingClientRect();
+        const fsA = depart ? parseFloat(getComputedStyle(depart).fontSize) * (depart instanceof SVGElement ? (depart.ownerSVGElement!.clientWidth / 1440) : 1) : 0;
+        root.toggleAttribute('data-choisie', !!id);
+        liens.forEach((l) => {
+          const actif = l.getAttribute('data-voie') === id;
+          l.classList.toggle('is-active', actif);
+          actif ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current');
+        });
+        details.forEach((d) => { d.hidden = !!id && d.dataset.detail !== id; });
+        if (tout) tout.hidden = !id;
+        ScrollTrigger.refresh();
+        const cible = details.find((d) => d.dataset.detail === id)?.querySelector<HTMLElement>('.voie-detail__nom');
+        if (!cible || !a || !a.width || prefersReducedMotion()) return;
+        const b = cible.getBoundingClientRect();
+        const s = fsA / parseFloat(getComputedStyle(cible).fontSize);
+        gsap.fromTo(cible, { x: a.left - b.left, y: a.top - b.top, scale: s, transformOrigin: '0 0' },
+          { x: 0, y: 0, scale: 1, duration: 1.3, ease: ease.inOut, clearProps: 'transform' });
+      };
+      liens.forEach((l) => {
+        l.addEventListener('click', (e) => {
+          e.preventDefault();
+          const id = l.getAttribute('data-voie');
+          choisir(id, l);
+          const d = details.find((x) => x.dataset.detail === id);
+          if (!d) return;
+          history.replaceState(history.state, '', `#voie-${id}`);
+          scrollToTarget(d.getBoundingClientRect().top + scrollY - (document.querySelector('.header')?.clientHeight ?? 0) - 16);
+          d.focus({ preventScroll: true });
+        });
+        l.addEventListener('keydown', (e) => {
+          const k = (e as KeyboardEvent).key;
+          if (!['ArrowUp', 'ArrowDown'].includes(k)) return;
+          e.preventDefault();
+          const freres = [...l.closest('svg, ul')!.querySelectorAll<HTMLElement>('[data-voie]')];
+          const n = freres[k === 'ArrowUp' ? 0 : 1];
+          n.focus(); choisir(n.getAttribute('data-voie'));
+        });
+      });
+      tout?.querySelector('[data-tout]')?.addEventListener('click', () => choisir(null));
+    });
+  });
+</script>

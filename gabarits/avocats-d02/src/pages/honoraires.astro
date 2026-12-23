@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Phrase from '../components/Phrase.astro';
+import Exemple from '../components/Exemple.astro';
+import { site, d02, telHref } from '../data/site';
+import { u } from '../lib/url';
+const p = d02.phrases.honoraires;
+const h = site.honoraires;
+const chiffre = h.taux_horaire_indicatif?.match(/^[\d\s.,]+€/)?.[0] ?? '';
+---
+<Base title="Honoraires" description={`Honoraires de ${site.cabinet.nom} : mode de calcul, frais, débours et protection juridique.`}>
+  <Phrase texte={p.texte} pilule={p.pilule} portrait={d02.portraits.honoraires} />
+  <section class="section section--lin">
+    <div class="wrap douze">
+      <div class="texte7">
+        <h2 class="titre" data-split="lines">Le taux horaire</h2>
+        <p class="grand">{h.taux_horaire_indicatif}</p>
+        <p>{h.convention}</p>
+        <p>TVA : {h.tva}.</p>
+
+        <h2 class="titre" data-split="lines">Le proportionnel</h2>
+        <table class="bareme">
+          <thead><tr><th scope="col">Montant en jeu</th><th scope="col">Part</th></tr></thead>
+          <tbody>{h.proportionnel.map(([tranche, taux]) => <tr><td>{tranche}</td><td>{taux}</td></tr>)}</tbody>
+        </table>
+
+        <h2 class="titre" data-split="lines">Forfaits</h2>
+        <ul>{h.forfaits.map((f) => <li>{f.objet}{f.prix ? ` : ${f.prix}` : ' : montant convenu avec vous'}</li>)}</ul>
+        {h.abonnement && <p>{h.abonnement}</p>}
+
+        <h2 class="titre" data-split="lines">Frais et débours</h2>
+        {h.frais && <p>{h.frais}</p>}
+        {h.debours && <p>{h.debours}</p>}
+
+        {h.protection_juridique && <><h2 class="titre" data-split="lines">Protection juridique</h2><p>{h.protection_juridique_texte}</p></>}
+
+        <h2 class="titre" data-split="lines">Ce qu’il faut savoir aussi</h2>
+        <dl class="savoir">
+          <dt>Provision <Exemple /></dt>
+          <dd>Une provision peut vous être demandée à l’ouverture du dossier ; elle est déduite de l’état final.</dd>
+          <dt>Indemnité de procédure</dt>
+          <dd>Si vous perdez un procès, le juge peut vous condamner à verser à l’autre partie une indemnité de procédure, un forfait fixé par la loi selon le montant en jeu ; si vous gagnez, elle vous revient.</dd>
+          <dt>Aide juridique <Exemple /></dt>
+          <dd>Selon vos revenus, l’aide juridique de deuxième ligne (pro deo) peut prendre en charge tout ou partie des honoraires : renseignez-vous auprès du Bureau d’aide juridique du barreau de Namur. Le cabinet vous dira s’il intervient dans ce cadre.</dd>
+          <dt>Contestation</dt>
+          <dd>En cas de désaccord sur un état d’honoraires, vous pouvez saisir le bâtonnier de l’Ordre des avocats du barreau de Namur.</dd>
+        </dl>
+
+        <div class="actions">
+          <a class="btn btn--plein" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+          <a class="link" href={telHref()}>{site.cabinet.telephone}</a>
+        </div>
+      </div>
+      {chiffre && (
+        <aside class="cle" aria-label="L’essentiel des honoraires">
+          <p class="cle__chiffre">{chiffre}</p>
+          <p class="cle__label">HTVA de l’heure, taux de base</p>
+          <p class="cle__label">Convention d’honoraires écrite · TVA {h.tva}</p>
+          <a class="btn btn--plein" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+        </aside>
+      )}
+    </div>
+  </section>
+</Base>

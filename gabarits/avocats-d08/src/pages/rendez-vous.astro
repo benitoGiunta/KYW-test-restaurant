@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import { site, telHref } from '../data/site';
+const c = site.cabinet;
+const r = site.rendez_vous;
+---
+<Base title="Prendre rendez-vous" description={`Prendre rendez-vous avec ${c.nom} : formulaire ou téléphone.`}>
+  <Seuil titre="Par où commencer ?" ligne={50} niveau="h1" court>
+    <p class="reponse">Appelez le cabinet au <a href={telHref()}>{c.telephone}</a> ou préparez votre message ci-dessous. Le cabinet reçoit sur rendez-vous.</p>
+  </Seuil>
+  <section class="section duo">
+    <h2>Votre message</h2>
+    <form class="form" action={`mailto:${c.email}`} method="post" enctype="text/plain">
+      <label>Nom <input name="nom" autocomplete="name" required /></label>
+      <label>Téléphone <input name="telephone" type="tel" autocomplete="tel" required /></label>
+      <label>E-mail <input name="email" type="email" autocomplete="email" required /></label>
+      <label>Matière <select name="matiere" id="matiere"><option value="">Je ne sais pas</option>{site.matieres.map((m) => <option value={m.id}>{m.nom}</option>)}</select></label>
+      <label>En quelques mots <textarea name="message" rows="4"></textarea></label>
+      <p class="petit">Ce formulaire ouvre votre logiciel de courriel. N’y indiquez aucun détail confidentiel : réservez-les à l’entretien.</p>
+      <button class="btn" type="submit">Envoyer au cabinet</button>
+    </form>
+  </section>
+  <section class="section duo">
+    <h2>Avant de venir</h2>
+    <div class="stack">
+      {r.etapes.map((e) => <div><h3>{e.titre}{e.illustratif && <span class="exemple">exemple</span>}</h3><p class="texte">{e.texte}</p></div>)}
+      {r.documents.length > 0 && <div><h3>Documents à apporter{r.documents_statut?.illustratif && <span class="exemple">exemple</span>}</h3><ul class="texte">{r.documents.map((d) => <li>{d}</li>)}</ul></div>}
+    </div>
+  </section>
+  <script>
+    import { onPage } from '../engine';
+    onPage(() => {
+      const s = document.querySelector<HTMLSelectElement>('#matiere');
+      const v = new URLSearchParams(location.search).get('matiere');
+      if (s && v && [...s.options].some((o) => o.value === v)) s.value = v;
+    });
+  </script>
+</Base>

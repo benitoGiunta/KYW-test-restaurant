@@ -1,0 +1,28 @@
+---
+// Bandeau d'appel permanent (V3) : numéro et horaires du cabinet, puis navigation (V1).
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const nav = [['Matières', '/#situations'], ['Avocats', '/avocats/'], ['Honoraires', '/honoraires/'], ['Contact', '/contact/'], ['Prendre rendez-vous', '/rendez-vous/']];
+const court = (t: string) => t.replace(/\b0(\d)h/g, '$1h').replace(/h00\b/g, 'h').replace(/\s*–\s*/g, ' à ');
+const semaine = c.horaires[0];
+const ici = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<header class="bandeau">
+  <p class="bandeau__appel">
+    <span class="bandeau__long">Joindre le cabinet</span>
+    <a href={telHref()}>{c.telephone}</a>
+    {semaine && <span class="bandeau__horaires">{semaine.jours.toLowerCase()} {court(semaine.heures)}{c.mention_horaires && ` (${c.mention_horaires.toLowerCase()})`}</span>}
+  </p>
+  <nav class="bandeau__nav" aria-label="Navigation principale">
+    <a href={u('/')}>{c.nom_court}</a>
+    {nav.map(([nom, href]) => <a href={u(href)} aria-current={ici.endsWith(href) ? 'page' : undefined}>{nom}</a>)}
+  </nav>
+  <details class="bandeau__menu">
+    <summary>Menu</summary>
+    <nav class="bandeau__nav" aria-label="Menu">
+      <a href={u('/')}>Accueil</a>
+      {nav.map(([nom, href]) => <a href={u(href)}>{nom}</a>)}
+    </nav>
+  </details>
+</header>

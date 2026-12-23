@@ -1,0 +1,3 @@
+import{o as u}from"./index.BRmYOTEJ.js";u(()=>{const e=document.querySelector("[data-rdv]");if(!e)return;const t=new URLSearchParams(location.search),a=n=>e.elements.namedItem(n),r=a("matiere"),s=a("message");r&&t.get("matiere")&&(r.value=t.get("matiere")),s&&t.get("question")&&(s.value=`Ma situation ressemble à : « ${t.get("question")} »
+`);const m=n=>{n.preventDefault();const i=[...new FormData(e)].filter(([,o])=>o).map(([o,c])=>`${o} : ${c}`).join(`
+`);location.href=`mailto:${e.dataset.email}?subject=${encodeURIComponent("Demande de rendez-vous")}&body=${encodeURIComponent(i)}`};return e.addEventListener("submit",m),()=>e.removeEventListener("submit",m)});

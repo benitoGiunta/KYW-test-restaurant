@@ -1,0 +1,1 @@
+import{o as s}from"./index.DrDy2Ukb.js";s(()=>{const o=document.querySelector("[data-rdv]");if(!o)return;const n=new URLSearchParams(location.search);for(const t of["matiere","voie"]){const e=n.get(t),a=o.elements.namedItem(t);e&&[...a.options].some(r=>r.value===e)&&(a.value=e)}});

@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import Filet from '../components/Filet.astro';
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const h = site.honoraires;
+---
+<Base title="Honoraires" description={`Honoraires, frais et débours chez ${site.cabinet.nom}.`}>
+  <Entete titre="Honoraires" chapo={h.convention} tampon={{ uid: 'e-hon', haut: 'Honoraires', centre: `${h.taux_horaire_indicatif?.split(' ')[0] ?? ''} €`, sous: 'HTVA / h', bas: 'taux de base' }} />
+  <section class="aplat">
+    <div class="wrap duo">
+      <div class="stack">
+        <h2 class="section__title">Taux horaire</h2>
+        <p class="chiffre">{h.taux_horaire_indicatif}</p>
+        <p>TVA : {h.tva}</p>
+        {h.abonnement && <p>{h.abonnement}</p>}
+        {h.forfaits.map((f) => <p><strong>Forfait possible.</strong> {f.objet}{f.prix ? ` : ${f.prix}` : '. Montant non publié.'}</p>)}
+      </div>
+      {h.proportionnel && (
+        <div class="stack">
+          <h2 class="section__title">Barème proportionnel</h2>
+          <table class="bareme">
+            <thead><tr><th scope="col">Montant de l’enjeu</th><th scope="col">Taux</th></tr></thead>
+            <tbody>{h.proportionnel.map(([t, x]) => <tr><td>{t}</td><td>{x}</td></tr>)}</tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  </section>
+  <Filet />
+  <section class="section wrap colonnes">
+    <article class="stack"><h2>Frais</h2><p>{h.frais}</p></article>
+    <article class="stack"><h2>Débours</h2><p>{h.debours}</p></article>
+    {h.protection_juridique && <article class="stack"><h2>Protection juridique</h2><p>Vérifiez si votre assurance comporte une protection juridique.</p><p>{h.protection_juridique_texte}</p></article>}
+  </section>
+  <p class="wrap actions retour">
+    <a class="btn btn--primary" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+    <a class="btn" href={telHref()}>{site.cabinet.telephone}</a>
+  </p>
+</Base>

@@ -1,0 +1,39 @@
+---
+// Fin de chaque page : « Votre dossier porte sur… » en phrase, avec mini pesée liée au montant saisi.
+// Envoie vers /dossier/ (GET) qui préremplit le formulaire complet.
+import { site } from '../data/site';
+import { tranches } from '../lib/bareme';
+import { u } from '../lib/url';
+interface Props { matiere?: string }
+const { matiere = '' } = Astro.props;
+---
+<section class="section phrase" data-pesee>
+  <div class="wrap">
+    <h2 class="titre">Votre dossier porte sur…</h2>
+    <form class="phrase__form" action={u('/dossier/')} method="get">
+      <p>
+        Je suis
+        <label class="sr-only" for="ph-profil">Vous êtes</label>
+        <select id="ph-profil" name="profil"><option>un particulier</option><option>une entreprise</option></select>.
+        Mon dossier porte sur
+        <label class="sr-only" for="ph-matiere">Matière</label>
+        <select id="ph-matiere" name="matiere">
+          <option value="">une matière à préciser</option>
+          {site.matieres.map((m) => <option value={m.id} selected={m.id === matiere}>{m.nom}</option>)}
+        </select>,
+        avec un montant en jeu de
+        <label class="sr-only" for="ph-montant">Montant en jeu en euros</label>
+        <span class="phrase__montant"><input id="ph-montant" name="montant" type="text" inputmode="numeric" autocomplete="off" placeholder="18 000" data-montant />&nbsp;€</span><span class="phrase__curseur" aria-hidden="true"></span>
+      </p>
+      <ol class="mini" aria-label="Barème proportionnel">
+        {tranches.map((t, i) => (
+          <li class={`disque disque--${t.couleur}`} style={`--z: ${tranches.length - i}; --p: ${t.poids.toFixed(3)}`} data-tranche data-max={t.max ?? ''} data-texte={t.texte} data-taux={t.taux}>
+            <span class="disque__face"><span class="disque__taux">{t.taux}</span><span class="sr-only"> pour {t.texte}</span></span>
+          </li>
+        ))}
+      </ol>
+      <p class="phrase__annonce" aria-live="polite" data-annonce>Le taux dépend de la tranche du montant en jeu.</p>
+      <button class="btn btn--primary" type="submit">Continuer ma demande</button>
+    </form>
+  </div>
+</section>

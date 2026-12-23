@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import Tiroir from '../components/Tiroir.astro';
+import Portraits from '../components/Portraits.astro';
+import { site, telHref } from '../data/site';
+import { tous, avecReponse, classeurs } from '../data/dossiers';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const h = site.honoraires;
+const plat = (s: string | null) => (s ?? '').normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
+// Le cabinet en fiches de classement : un chiffre tiré des textes du cabinet par fiche (absent du texte = pas de fiche).
+const val = (t: string) => c.valeurs.find((v) => v.titre === t)?.texte ?? '';
+const nb = (t: string | null, re: RegExp) => (t ?? '').match(re)?.[1];
+const fiches = [
+  { cote: 'Expérience', n: nb(c.presentation, /plus de (\d+) ans/), u: 'ans d’expérience', t: 'Des compétences de plus en plus pointues au service des clients.' },
+  { cote: 'Exigence', n: nb(val('Exigence'), /plus de (\d+) années/), u: 'années cumulées', t: 'Associés et collaborateurs, avec rigueur et probité.' },
+  { cote: 'Expertise', n: nb(val('Expertise'), /(\d+) pôles/), u: 'pôles de compétence', t: 'Assurances et responsabilités, construction, droit médical, chasse, famille.' },
+  { cote: 'Réseau', n: nb(c.reseau, /(\d+) cabinets/), u: 'cabinets belges Eurojuris', t: 'Membre fondateur du réseau, 650 cabinets dans le monde.' },
+].filter((f) => f.n).map((f, i) => ({ ...f, couleur: classeurs[i % classeurs.length].couleur, encre: classeurs[i % classeurs.length].encre }));
+const pratique = [c.formation && 'formation permanente des avocats (colloques et conférences)', val('Performance') && 'outils de communication en ligne, modules de calcul et respect du RGPD'].filter(Boolean);
+// Le montant en grand, la condition entre parenthèses en petit.
+const taux = (h.taux_horaire_indicatif ?? '').split(/\s*(?=\()/);
+---
+<Base>
+  <div class="tete tete--accueil wrap">
+    <h1>Votre question est <span class="nw">peut-être</span> déjà au classement.</h1>
+    <p class="muted">{tous.length} questions classées par matière, {avecReponse.length} avec un extrait de réponse du cabinet. Tirez un dossier.</p>
+  </div>
+  <Tiroir />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cabinet">
+        <div class="stack">
+          <h2 class="section__title" data-split="lines">{c.accroche}</h2>
+          <p class="lead">{c.presentation}</p>
+          <p>Avocats au barreau de {c.barreau}.{pratique.length > 0 && <> Au quotidien : {pratique.join(' ; ')}.</>}</p>
+        </div>
+        <ul class="fichier" data-reveal="up">
+          {fiches.map((f, i) => (
+            <li class="fiche" style={`--farde:${f.couleur};--encre:${f.encre};--i:${i}`}>
+              <span class="fiche__cote">{f.cote}</span>
+              <p class="fiche__n">{f.n}<span>+</span></p>
+              <p class="fiche__u">{f.u}</p>
+              <p class="fiche__t">{f.t}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-split="lines">Qui répond</h2>
+      <Portraits />
+    </div>
+  </section>
+
+  <section class="section kraft">
+    <div class="wrap bande">
+      <div class="stack">
+      <h2 class="section__title" data-split="lines">Honoraires</h2>
+      {h.taux_horaire_indicatif && <p class="taux" data-split="words">{taux[0]}{taux[1] && <small>{taux[1]}</small>}</p>}
+      <p class="lead">TVA {h.tva}</p>
+      <div class="actions">
+        <a class="btn" href={u('/honoraires/')}>Voir le calcul des honoraires</a>
+        <a class="btn btn--primary" href={u('/exposer/')}>Exposer ma situation</a>
+        <a class="link" href={telHref()}>{c.telephone}</a>
+      </div>
+      </div>
+      {h.proportionnel.length > 0 && (
+        <div class="bareme">
+          <span class="bareme__onglet">Barème</span>
+          <table>
+            <caption>Honoraires proportionnels <small>selon le montant en jeu</small></caption>
+            <tbody>{h.proportionnel.map(([tranche, t]) => <tr><th scope="row">{tranche}</th><td>{t}</td></tr>)}</tbody>
+          </table>
+          {h.frais && <p class="bareme__note">{h.frais}</p>}
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cabinet { display: grid; gap: calc(var(--u) * 5); }
+  .fichier { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.75rem 0.75rem; }
+  .fiche { position: relative; margin-top: 1.6rem; padding: 1rem 1rem 1.25rem; background: var(--farde) var(--grain); color: var(--encre); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 3px 0 -1px color-mix(in srgb, var(--farde) 80%, #fff), 0 6px 0 -2px color-mix(in srgb, var(--farde) 60%, #000), 0 16px 24px -10px rgb(0 0 0 / 0.7); transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .fiche:hover { translate: 0 -8px; }
+  .fiche__cote { position: absolute; bottom: 100%; left: calc(0.5rem + var(--i) * 9%); padding: 0.3rem 0.8rem 0.15rem; background: inherit; border-radius: 2px 2px 0 0; font-size: var(--t-xs); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+  .fiche__n { font-family: var(--f-display); font-size: clamp(3rem, 6vw, 5.5rem); line-height: 0.95; letter-spacing: -0.02em; }
+  .fiche__n span { font-size: 0.45em; vertical-align: 0.9em; margin-left: 0.05em; }
+  .fiche__u { font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; font-size: var(--t-s); margin-top: 0.35rem; }
+  .fiche__t { margin-top: 0.75rem; font-size: var(--t-s); line-height: 1.4; border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); padding-top: 0.6rem; }
+  @media (min-width: 1024px) {
+    .cabinet { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: end; }
+    .fichier { gap: 2.5rem 0.6rem; }
+    .fiche:nth-child(even) { margin-top: 3.5rem; }
+  }
+  .bande { display: grid; gap: calc(var(--u) * 4); }
+  .bareme { position: relative; align-self: end; margin-top: 2rem; padding: clamp(1.25rem, 3vw, 2.25rem); background: #F1EBDD var(--grain); color: var(--c-encre); box-shadow: 0 3px 0 -1px #fffaf0, 0 6px 0 -2px #9a8a6a, 0 22px 30px -14px rgb(0 0 0 / 0.45); }
+  .bareme__onglet { position: absolute; bottom: 100%; right: 2.5rem; padding: 0.35rem 1rem 0.2rem; background: inherit; font-size: var(--t-xs); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 2px 2px 0 0; }
+  .bareme caption small { display: block; font-family: var(--f-body, inherit); font-size: var(--t-s); opacity: 0.75; margin-top: 0.2rem; }
+  .bareme th, .bareme td { padding: 0.55rem 0; border-top: 1px solid rgb(18 18 18 / 0.22); text-align: left; font-weight: 400; }
+  .bareme td { text-align: right; font-family: var(--f-display); font-size: var(--t-m); }
+  .bareme__note { margin-top: 1rem; font-size: var(--t-s); line-height: 1.45; }
+  @media (min-width: 1024px) { .bande { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: end; } }
+</style>

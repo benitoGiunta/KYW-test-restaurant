@@ -1,0 +1,1 @@
+import{o as t}from"./index.B1iRrH-Y.js";t(()=>{const e=document.querySelector("#matiere"),o=new URLSearchParams(location.search).get("matiere");e&&o&&[...e.options].some(a=>a.value===o)&&(e.value=o)});

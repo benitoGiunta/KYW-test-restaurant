@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const a = site.acces;
+const carte = `https://www.openstreetmap.org/search?query=${encodeURIComponent(adresseLigne())}`;
+---
+<Base title="Contact et accès" description={`${c.nom}, ${adresseLigne()}. Téléphone ${c.telephone}.`}>
+  <Seuil titre="Où se trouve le cabinet ?" ligne={50} niveau="h1" court>
+    <p class="reponse">{adresseLigne()}</p>
+    <p><a class="lien" href={carte} rel="noopener">Ouvrir le plan</a></p>
+  </Seuil>
+  <section class="section duo">
+    <h2>Joindre</h2>
+    <div class="stack">
+      <p class="lead"><a href={telHref()}>{c.telephone}</a></p>
+      {c.fax && <p>Fax : {c.fax}</p>}
+      <p><a class="lien" href={`mailto:${c.email}`}>{c.email}</a></p>
+      <dl>{c.horaires.map((h) => <Fragment><dt class="petit">{h.jours}</dt><dd style="margin:0 0 .75rem">{h.heures.replace(' – ', ' à ')}</dd></Fragment>)}</dl>
+      {c.mention_horaires && <p>{c.mention_horaires}</p>}
+      <p><a class="btn" href={u('/rendez-vous/')}>Prendre rendez-vous</a></p>
+    </div>
+  </section>
+  <section class="section duo">
+    <h2>Juridictions</h2>
+    <div class="stack">
+      <ul>{a.juridictions.map((j) => <li>{j}</li>)}</ul>
+      {a.etranger.length > 0 && <div><h3>À l’étranger</h3><ul class="texte">{a.etranger.map((j) => <li>{j}</li>)}</ul></div>}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,78 @@
+---
+// Parcours principal V2 : exposer son dossier. Sans serveur : la validation prépare un e-mail.
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import { site, telHref } from '../data/site';
+import { tranches } from '../lib/bareme';
+const c = site.cabinet;
+const r = site.rendez_vous;
+---
+<Base title="Exposer votre dossier" description={`Exposez votre dossier à ${c.nom} : matière, montant en jeu, situation.`}>
+  <Entete titre="Exposer votre dossier" chapo="Quelques lignes suffisent. La validation prépare un e-mail dans votre messagerie ; n'y joignez pas de pièces confidentielles avant la confirmation du cabinet." />
+  <section class="section" style="padding-top: 0" data-pesee>
+    <div class="wrap col">
+      <form class="form" data-rdv data-prerempli data-email={c.email}>
+        <div class="form__deux">
+          <label>Vous êtes <select name="profil"><option>un particulier</option><option>une entreprise</option></select></label>
+          <label>Matière <select name="matiere"><option value="">Je ne sais pas</option>{site.matieres.map((m) => <option value={m.id}>{m.nom}</option>)}</select></label>
+        </div>
+        <label>Montant en jeu, en euros (facultatif) <input name="montant" type="text" inputmode="numeric" autocomplete="off" data-montant /></label>
+        <div>
+          <ol class="mini" style="margin-block: 0 var(--u)" aria-label="Barème proportionnel">
+            {tranches.map((t, i) => (
+              <li class={`disque disque--${t.couleur}`} style={`--z: ${tranches.length - i}; --p: ${t.poids.toFixed(3)}`} data-tranche data-max={t.max ?? ''} data-texte={t.texte} data-taux={t.taux}>
+                <span class="disque__face"><span class="disque__taux">{t.taux}</span><span class="sr-only"> pour {t.texte}</span></span>
+              </li>
+            ))}
+          </ol>
+          <p aria-live="polite" data-annonce>Le taux dépend de la tranche du montant en jeu.</p>
+        </div>
+        <div class="form__deux">
+          <label>Urgence <select name="urgence"><option>Pas d’urgence</option><option>Audience ou délai proche</option></select></label>
+          <label>Date d’audience (le cas échéant) <input type="date" name="date_audience" /></label>
+          <label>Partie adverse (vérification des conflits d’intérêts) <input type="text" name="partie_adverse" /></label>
+          <label>Assurance protection juridique <select name="assurance"><option>Je ne sais pas</option><option>Oui</option><option>Non</option></select></label>
+        </div>
+        <label>Votre situation <textarea name="message" rows="5" required></textarea></label>
+        <label>Disponibilités <input type="text" name="creneaux" /></label>
+        <div class="form__deux">
+          <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+          <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+        </div>
+        <div class="actions" style="margin-top: 0">
+          <button class="btn btn--primary" type="submit">Préparer l’e-mail</button>
+          <a class="btn" href={telHref()}>Appeler le {c.telephone}</a>
+        </div>
+      </form>
+    </div>
+  </section>
+  {(r.etapes.length > 0 || r.documents.length > 0) && (
+    <section class="section lavis--rose">
+      <div class="wrap duo" style="align-items: start">
+        <div class="stack">
+          <h2 class="titre">Comment cela se passe <span class="exemple">exemple</span></h2>
+          <ol class="stack">{r.etapes.map((e) => <li><strong>{e.titre}.</strong> {e.texte}</li>)}</ol>
+        </div>
+        <div class="stack">
+          <h2 class="titre">À apporter <span class="exemple">exemple</span></h2>
+          <ul class="puces">{r.documents.map((d) => <li>{d}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Exposé de dossier')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

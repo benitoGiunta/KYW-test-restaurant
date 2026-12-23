@@ -1,0 +1,24 @@
+---
+// Deux cas de figure (pas un choix) : deux étiquettes posées sur une même route.
+import { fils, libelles } from '../data/site';
+import { noeud, rdv } from '../lib/fil';
+interface Props { id?: string }
+const { id = 'bail-voisinage' } = Astro.props;
+const fil = fils[id];
+if (fil.forme !== 'cas') throw new Error(`Pas de cas pour ${id}`);
+---
+<div class="cas">
+  <p class="cas__intro serif"><em>{fil.intro}</em></p>
+  <div class="cas__route" aria-hidden="true"></div>
+  <ul class="cas__liste">
+    {fil.cas.map((c) => { const n = noeud(id, c.faq); return (
+      <li>
+        <p class="cas__etiquette">{c.nom}</p>
+        <h3>{n.q}</h3>
+        <p>{n.r}</p>
+        {n.url && <a class="link" href={n.url} rel="noopener">Lire la réponse<span class="sr"> à « {n.q} » sur le site du cabinet</span></a>}
+      </li>
+    ); })}
+  </ul>
+  <a class="btn btn--primary" href={rdv(id)}>{libelles.parler}</a>
+</div>

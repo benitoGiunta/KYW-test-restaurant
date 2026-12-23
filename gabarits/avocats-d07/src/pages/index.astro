@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Roue from '../components/Roue.astro';
+import Photo from '../components/Photo.astro';
+import { site } from '../data/site';
+import { textes, statut } from '../data/situations';
+import { u } from '../lib/url';
+const hn = site.honoraires;
+// Trois matières principales par avocat, sans les précisions entre parenthèses.
+const principales = (a: (typeof site.avocats)[number]) =>
+  (a.matieres_preferentielles.length ? a.matieres_preferentielles : a.matieres.map((id) => site.matieres.find((m) => m.id === id)?.nom ?? id))
+    .map((t) => t.replace(/\s*\(.*?\)\s*/g, ' ').trim()).slice(0, 3);
+---
+<Base theme="accueil">
+  <Roue />
+
+  <section class="section">
+    <div class="wrap duo">
+      <div>
+        <h2 class="section__title">Trois choses à faire</h2>
+        <p class="lead">{textes.rappel}</p>
+        <p><span class="exemple">exemple de déroulé</span></p>
+      </div>
+      <ol class="etapes">
+        {site.rendez_vous.etapes.map((e, i) => <li class="carte" style={`--i:${i}`}><h3>{e.titre}</h3><p>{e.texte}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">Qui paie l’avocat ?</h2>
+      <div class="cartes cartes--2">
+        <article class="carte" data-reveal="up"><h3>{textes.aide.assurance}</h3><p>{hn.protection_juridique_texte}</p></article>
+        <article class="carte" data-reveal="up"><h3>{textes.aide.juridique}</h3><p>{textes.aide.juridiqueTexte}</p><p><span class="exemple">{textes.aide.mention}</span></p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">Qui vous répond</h2>
+      <ul class="equipe equipe--accueil" data-reveal="up">
+        {site.avocats.map((a) => (
+          <li>
+            {a.photo ? <Photo src={a.photo} alt="" /> : <span class="rond" aria-hidden="true">{a.nom.split(' ').map((m) => m[0]).join('')}</span>}
+            <h3>Me {a.nom}</h3>
+            <p class="equipe__statut">{statut(a)}</p>
+            <ul class="equipe__matieres">{principales(a).map((t) => <li>{t}</li>)}</ul>
+          </li>
+        ))}
+      </ul>
+      <div class="qui-secretariat">
+        <h3>Au secrétariat</h3>
+        <ul class="qui">
+          {site.equipe_administrative.map((m) => <li>{m.photo && <Photo src={m.photo} alt="" />}<span><strong>{m.nom}</strong>, {m.role}</span></li>)}
+        </ul>
+      </div>
+      <a class="link" href={u('/avocats/')}>Le cabinet et son équipe</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <div>
+        <h2 class="section__title">Les honoraires, simplement</h2>
+        <a class="btn" href={u('/honoraires/')}>Tous les honoraires et frais</a>
+      </div>
+      <ul class="lignes">
+        {hn.taux_horaire_indicatif && <li><strong>Taux horaire indicatif</strong> : {hn.taux_horaire_indicatif}</li>}
+        {hn.frais && <li><strong>Frais</strong> : {hn.frais}</li>}
+        <li><strong>TVA</strong> : {hn.tva}</li>
+        {hn.protection_juridique && <li><strong>{textes.aide.assurance}</strong> : le cabinet intervient avec votre assurance.</li>}
+      </ul>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import { site, adresseLigne, telHref, pageFormulaire } from '../data/site';
+import { u, asset } from '../lib/url';
+const c = site.cabinet;
+const a = site.acces;
+---
+<Base title="Contact" description={`Adresse, téléphone et horaires de ${c.nom} à ${c.adresse.commune}.`}>
+  <Seuil etiquette="Même adresse pour tous" pile>
+    <Fragment slot="gauche">
+      <h1 class="t-xl">Contact</h1>
+      <address class="lead" style="font-style: normal">{adresseLigne()}</address>
+    </Fragment>
+    <Fragment slot="droite">
+      <p class="t-l" style="font-weight: 700"><a class="link" href={telHref()}>{c.telephone}</a></p>
+      <p class="t-m"><a class="link" href={`mailto:${c.email}`}>{c.email}</a></p>
+      <a class="btn btn--plein" href={u(pageFormulaire)}>Exposer votre situation</a>
+    </Fragment>
+  </Seuil>
+  <div class="face--particulier">
+    <section class="section">
+      <div class="wrap grid12">
+        <h2 class="t-l c4">Venir au cabinet</h2>
+        <div class="c8 stack">
+          <dl class="paires">
+            {c.horaires.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}
+            {c.fax && <><dt>Fax</dt><dd>{c.fax}</dd></>}
+            <dt>Juridictions</dt><dd>{a.juridictions.join(', ')}</dd>
+            <dt>À l’étranger</dt><dd>{a.etranger.join(', ')}</dd>
+          </dl>
+          <p>{c.mention_horaires}.</p>
+          <img src={asset('/photos/secretariat.webp')} alt="Le secrétariat du cabinet" width="1280" height="410" loading="lazy" decoding="async" style="width: 100%; height: auto; border-radius: var(--radius)" />
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>

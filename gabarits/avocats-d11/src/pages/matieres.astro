@@ -1,0 +1,41 @@
+---
+// Les neuf matières : tout ce que le cabinet publie, y compris les cinq hors panneau.
+import Base from '../layouts/Base.astro';
+import Ecran from '../components/Ecran.astro';
+import Appel from '../components/Appel.astro';
+import { site, messages } from '../data/site';
+import { u } from '../lib/url';
+const horsPanneau = (id: string) => !messages.some((m) => m.matiere === id);
+const nom = (id: string) => `Me ${site.avocats.find((a) => a.id === id)!.nom}`;
+---
+<Base title="Matières" description={`Les matières traitées par ${site.cabinet.nom} à ${site.cabinet.adresse.commune}.`}>
+  <Ecran lignes={['Toutes', 'les matières']} label="Toutes les matières" />
+  <section class="ligne ligne--serree">
+    <ul class="rangs">
+      {site.matieres.map((m) => <li><a class="rang rang--geant" href={`#${m.id}`}>{m.nom}</a></li>)}
+    </ul>
+  </section>
+  {site.matieres.map((m) => (
+    <section class="ligne" id={m.id} style="scroll-margin-top: 70px">
+      <div class="tri">
+        <div class="stack">
+          <h2 class="titre titre--l">{m.nom}</h2>
+          <p class="muted">{m.avocats.length ? m.avocats.map(nom).join(', ') : 'Le cabinet'}</p>
+          {!m.resume.trim().endsWith(':') && <p class="texte">{m.resume}</p>}
+        </div>
+        <div class="stack">
+          <ul class="rangs">
+            {m.situations.map((s) => {
+              const msg = messages.find((x) => x.situation === s);
+              return <li>{msg ? <a class="rang" href={u(`/message/${msg.slug}/`)}>« {s} »</a> : <div class="rang">« {s} »</div>}</li>;
+            })}
+          </ul>
+          <Appel />
+        </div>
+        <div class="stack">
+          {(horsPanneau(m.id) ? m.faq : m.faq.slice(0, 2)).map((f) => (<><h3 class="sous">{f.q}</h3><p class="texte">{f.r}</p></>))}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>

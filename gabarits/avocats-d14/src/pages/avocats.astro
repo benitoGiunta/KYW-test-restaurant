@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Route from '../components/Route.astro';
+import Portrait from '../components/Portrait.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const nomMatiere = (id: string) => site.matieres.find((m) => m.id === id)?.nom;
+---
+<Base title="Les avocats">
+  <Route titre="Les avocats" italique="sur le chemin" jalons={site.avocats.map((a) => ({ nom: `Me ${a.nom}`, href: `#${a.id}`, detail: a.role }))}>
+    <p class="lead">{c.presentation}</p>
+  </Route>
+  <section class="section wrap">
+    {site.avocats.map((a) => (
+      <article class="fiche" id={a.id} style="scroll-margin-top:5rem">
+        <Portrait nom={a.nom} photo={a.photo} grand />
+        <div class="stack">
+          <h2 class="section__title" style="margin:0">Me {a.nom}</h2>
+          <p class="muted">{a.role}</p>
+          <p class="prose">{a.presentation}</p>
+          {a.parcours && <ul class="liste">{a.parcours.split('\n').map((l) => <li>{l}</li>)}</ul>}
+          <p><strong>Activités préférentielles</strong></p>
+          <ul class="liste">{a.matieres_preferentielles.map((x) => <li>{x}</li>)}</ul>
+          <p>{a.matieres.map((id) => <><a class="link" href={u(`/matieres/${id}/`)}>{nomMatiere(id)}</a>{' '}</>)}</p>
+          {a.publications.map((p) => <p class="muted">{p}</p>)}
+        </div>
+      </article>
+    ))}
+  </section>
+  <section class="section wrap">
+    <h2 class="section__title">L’équipe <em>administrative</em></h2>
+    <div class="gens">
+      {site.equipe_administrative.map((e) => <div class="personne"><Portrait nom={e.nom} photo={e.photo} /><p><strong>{e.nom}</strong><br /><span class="muted">{e.role}</span></p></div>)}
+    </div>
+  </section>
+  <section class="section wrap">
+    <h2 class="section__title">Publications</h2>
+    <ul class="liste">{site.publications.map((p) => <li>{p.titre}{p.resume && <span class="muted"> ({p.resume})</span>}</li>)}</ul>
+  </section>
+  <section class="section wrap">
+    <h2 class="section__title">Le <em>cabinet</em></h2>
+    <div class="cols">{c.valeurs.map((v) => <article><h3 class="serif">{v.titre}</h3><p>{v.texte}</p></article>)}</div>
+    <p class="prose">{c.formation}</p>
+    <p class="prose">{c.reseau}</p>
+  </section>
+</Base>

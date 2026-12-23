@@ -1,0 +1,91 @@
+---
+// Accueil : la pile des neuf matières, puis index, équipe et honoraires.
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import Vignette from '../components/Vignette.astro';
+import Index from '../components/Index.astro';
+import { site, telHref } from '../data/site';
+import { pile, matiere, avocatsDe, numero, total, roleDe } from '../data/pile';
+import { asset, u } from '../lib/url';
+const c = site.cabinet;
+const h = site.honoraires;
+---
+<Base>
+  <div class="pile" data-pile>
+    {pile.map((f, i) => {
+      const m = matiere(f.id);
+      const avocats = avocatsDe(f.id);
+      return (
+        <div class:list={['feuille', i === 0 && 'feuille--ouverture']} id={f.id} data-feuille>
+          <article class={`panneau panneau--${f.ton} pan`} aria-labelledby={`t-${f.id}`}>
+            <div class="pan__texte">
+              <p class="compteur"><span>{numero(i)}</span> / {total}</p>
+              {i === 0 && <h1 class="repere">Avocats à {c.adresse.commune}, neuf matières</h1>}
+              <h2 class="titre" id={`t-${f.id}`}>{f.court}</h2>
+              <blockquote class="situation">« {m.situations[0]} »</blockquote>
+              {avocats.length > 0 && (
+                <ul class="equipe-mini" aria-label="Avocats de la matière">
+                  {avocats.map((a, k) => (
+                    <li class:list={[k === 0 && 'premier']}>
+                      <Vignette id={a.id} nom={a.nom} critical={i === 0} />
+                      <span>Me {a.nom}<small>{roleDe(a.id, a.role)}</small></span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <ul class="questions">
+                {m.faq.slice(0, 2).map((q, k) => <li><a href={u(`/matieres/${f.id}/#q${k + 1}`)}>{q.q}</a></li>)}
+              </ul>
+              <div class="actions">
+                <a class="btn btn--plein" href={u(`/rendez-vous/?matiere=${f.id}`)}>Rendez-vous pour cette matière</a>
+                <a class="btn" href={u(`/matieres/${f.id}/`)}>Voir la matière<span class="sr"> : {f.court}</span></a>
+              </div>
+            </div>
+            <Scene id={f.id} alt={f.scene} trace={i === 0 ? 'load' : 'scroll'} />
+          </article>
+          {i === 0 && <div class="bords" aria-hidden="true">{pile.slice(1).map((x, k) => <i class={x.ton} style={`--k:${k}`}></i>)}</div>}
+        </div>
+      );
+    })}
+  </div>
+
+  <section class="panneau panneau--sombre bloc bloc--index" aria-labelledby="t-index">
+    <div>
+      <h2 class="titre titre--l" id="t-index" data-reveal="up">Toutes les matières</h2>
+      <p class="chapo" data-reveal="up">{c.accroche}</p>
+      <div class="actions">
+        <a class="btn btn--plein" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+        <a class="btn" href={u('/memos/')}>Lire les mémos</a>
+      </div>
+    </div>
+    <Index replie />
+  </section>
+
+  <section class="panneau panneau--brun bloc" aria-labelledby="t-equipe">
+    <h2 class="titre titre--l" id="t-equipe" data-reveal="up">L’équipe</h2>
+    <ul class="bandes bandes--mini">
+      {site.avocats.map((a) => (
+        <li data-reveal="up"><Vignette id={a.id} nom={a.nom} /><span>Me {a.nom}<small>{roleDe(a.id, a.role)}</small></span></li>
+      ))}
+      {site.equipe_administrative.map((p) => (
+        <li data-reveal="up"><Vignette id={p.photo?.includes('laloux') ? 'laloux' : 'vranckx'} nom={p.nom} /><span>{p.nom}<small>{p.role}</small></span></li>
+      ))}
+    </ul>
+    <p><a class="btn" href={u('/avocats/')}>Voir le cabinet et les avocats</a></p>
+  </section>
+
+  <section class="panneau panneau--pale bloc bloc--deux" aria-labelledby="t-honoraires">
+    <div>
+      <h2 class="titre titre--l" id="t-honoraires" data-reveal="up">Honoraires</h2>
+      <p class="chapo">{h.convention}</p>
+      <p>Taux horaire indicatif : {h.taux_horaire_indicatif}. TVA {h.tva}.</p>
+      <p><a class="btn" href={u('/honoraires/')}>Barème et frais en détail</a></p>
+      <p><a class="link" href={telHref()}>{c.telephone}</a></p>
+    </div>
+    <table class="bareme">
+      <caption>Honoraires proportionnels au montant en jeu</caption>
+      <thead><tr><th scope="col">Tranche</th><th scope="col">Taux</th></tr></thead>
+      <tbody>{h.proportionnel.map(([t, p]) => <tr><td>{t}</td><td>{p}</td></tr>)}</tbody>
+    </table>
+  </section>
+</Base>

@@ -1,0 +1,84 @@
+---
+// Fiche matière : le panneau en page (situations, sous-matières, questions, mémos, avocats).
+import Base from '../../layouts/Base.astro';
+import Tete from '../../components/Tete.astro';
+import Vignette from '../../components/Vignette.astro';
+import { site } from '../../data/site';
+import { pile, matiere, avocatsDe, memosDe, numero, total, roleDe } from '../../data/pile';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return pile.map((f, i) => ({ params: { id: f.id }, props: { i } }));
+}
+const { i } = Astro.props;
+const f = pile[i];
+const m = matiere(f.id);
+const avocats = avocatsDe(f.id);
+const memos = memosDe(f.id);
+const publications = site.publications.filter((p) => p.matiere === f.id);
+const avant = pile[(i + pile.length - 1) % pile.length];
+const apres = pile[(i + 1) % pile.length];
+---
+<Base title={f.court} description={`${f.court} : situations, questions fréquentes et avocats de ${site.cabinet.nom} à ${site.cabinet.adresse.commune}. Demande de rendez-vous en ligne.`}>
+  <Tete titre={f.court} repere={`${numero(i)} / ${total}`} ton={f.ton} scene={f.id} alt={f.scene}>
+    <p class="chapo">{m.resume}</p>
+    <div class="actions"><a class="btn btn--plein" href={u(`/rendez-vous/?matiere=${f.id}`)}>Rendez-vous pour cette matière</a></div>
+  </Tete>
+
+  <section class="panneau panneau--sombre bloc bloc--deux" aria-labelledby="t-situations">
+    <h2 class="titre titre--l" id="t-situations" data-reveal="up">Votre situation</h2>
+    <ul class="situations">
+      {(m.sous_matieres ?? []).map((s) => (
+        <li data-reveal="up">
+          <h3>{s.titre}</h3>
+          {s.accroche_situation && <p>« {s.accroche_situation} »</p>}
+        </li>
+      ))}
+      {m.situations.filter((s) => !(m.sous_matieres ?? []).some((x) => x.accroche_situation === s)).map((s) => <li><p>« {s} »</p></li>)}
+    </ul>
+  </section>
+
+  <section class="panneau panneau--pale bloc bloc--deux" aria-labelledby="t-questions">
+    <h2 class="titre titre--l" id="t-questions" data-reveal="up">Questions fréquentes</h2>
+    <div class="faq">
+      {m.faq.map((q, k) => (
+        <details><summary>{q.q}</summary><p id={`q${k + 1}`}>{q.r}</p></details>
+      ))}
+    </div>
+  </section>
+
+  {memos.length > 0 && (
+    <section class="panneau panneau--brun bloc bloc--deux" aria-labelledby="t-memos">
+      <div>
+        <h2 class="titre titre--l" id="t-memos" data-reveal="up">{memos.length} mémos</h2>
+        <p><a class="btn" href={u(`/memos/${f.id}/`)}>Tous les mémos de la matière</a></p>
+      </div>
+      <ul class="liste-memos">
+        {memos.slice(0, 5).map((x) => <li><a href={x.url} rel="noopener">{x.titre}</a></li>)}
+      </ul>
+    </section>
+  )}
+
+  <section class="panneau panneau--celadon bloc bloc--deux" aria-labelledby="t-avocats">
+    <div>
+      <h2 class="titre titre--l" id="t-avocats" data-reveal="up">{avocats.length ? 'Avocats de la matière' : 'Parler au cabinet'}</h2>
+      {publications.map((p) => <p>Publication : {p.titre}{p.annee ? ` (${p.annee})` : ''}</p>)}
+    </div>
+    <div>
+      {avocats.length > 0 && (
+        <ul class="bandes bandes--mini">
+          {avocats.map((a) => <li><Vignette id={a.id} nom={a.nom} /><span>Me {a.nom}<small>{roleDe(a.id, a.role)}</small></span></li>)}
+        </ul>
+      )}
+      <div class="actions">
+        <a class="btn btn--plein" href={u(`/rendez-vous/?matiere=${f.id}`)}>Prendre rendez-vous</a>
+        <a class="btn" href={`tel:${site.cabinet.telephone.replace(/[^+\d]/g, '')}`}>Appeler le {site.cabinet.telephone}</a>
+      </div>
+    </div>
+  </section>
+
+  <nav class="voisines" aria-label="Autres matières">
+    <a href={u(`/matieres/${avant.id}/`)}><small>Panneau précédent</small>{avant.court}</a>
+    <a href={u(`/matieres/${apres.id}/`)}><small>Panneau suivant</small>{apres.court}</a>
+  </nav>
+</Base>

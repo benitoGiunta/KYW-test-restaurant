@@ -1,0 +1,26 @@
+---
+// La mécanique de la pesée appliquée aux données d'une page : disques pleins qui se chevauchent, celui qu'on vise passe
+// devant, cerné. Un disque est un lien (href), sinon un aplat simple.
+import Photo from './Photo.astro';
+interface Item { titre: string; sous?: string; href?: string; photo?: string | null; initiales?: string }
+interface Props { items: Item[]; label: string }
+const { items, label } = Astro.props;
+const couleurs = ['minium', 'rose', 'vert', 'ink', 'blanc'];
+---
+<ul class="rang" aria-label={label}>
+  {items.map((it, i) => {
+    const Tag = it.href ? 'a' : 'span';
+    return (
+      <li class:list={['disque', `disque--${couleurs[i % couleurs.length]}`, { 'disque--personne': it.photo || it.initiales }]}>
+        <Tag class="disque__face" href={it.href}>
+          {(it.photo || it.initiales) && (
+            <span class="disque__rond" aria-hidden="true">
+              {it.photo ? <Photo src={it.photo} alt="" sizes="(max-width: 767px) 100vw, 40vw" /> : <span class="disque__initiales">{it.initiales}</span>}
+            </span>
+          )}
+          <span class="disque__texte"><span class="disque__titre">{it.titre}</span>{it.sous && <span class="disque__tranche">{it.sous}</span>}</span>
+        </Tag>
+      </li>
+    );
+  })}
+</ul>

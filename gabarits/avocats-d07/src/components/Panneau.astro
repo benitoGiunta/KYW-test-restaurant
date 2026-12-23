@@ -1,0 +1,39 @@
+---
+// Panneau d'une situation : matière, question de la FAQ (ou présentation publiée), avocats, rendez-vous.
+import { site, telHref } from '../data/site';
+import { textes, avocatsDe, phrase, type Situation } from '../data/situations';
+import { u } from '../lib/url';
+import Photo from './Photo.astro';
+import Pastille from './Pastille.astro';
+interface Props { s: Situation; titre?: 'h2' | 'h3'; cache?: boolean; id?: string }
+const { s, titre: T = 'h2', cache = false, id } = Astro.props;
+const avocats = avocatsDe(s.matiere);
+const h = site.cabinet.horaires;
+---
+<article class="panneau" id={id} data-panneau hidden={cache}>
+  <p class="panneau__matiere"><a class="link" href={u(`/matieres/${s.matiere.id}/`)}>{s.matiere.nom}</a></p>
+  {s.qr ? (
+    <>
+      <T class="panneau__q">{s.qr.q}</T>
+      <p>{s.qr.r}</p>
+      <p class="panneau__source">Extrait de la FAQ du cabinet.</p>
+    </>
+  ) : (
+    <>
+      <T class="panneau__q">{s.detail?.titre ?? s.matiere.nom}</T>
+      <p>{phrase(s.detail?.resume ?? s.matiere.resume)}</p>
+    </>
+  )}
+  <ul class="qui" aria-label="Qui traite cette matière">
+    {avocats.length === 0 && <li>{textes.cabinetSeul}</li>}
+    {avocats.map((a) => (
+      <li>{a.photo && <Photo src={a.photo} alt="" />}<span>Me {a.nom}</span></li>
+    ))}
+  </ul>
+  <div class="actions">
+    <a class="btn btn--primary" href={u(`/rendez-vous/?situation=${s.slug}`)}>{textes.rdv}</a>
+    <a class="btn" href={telHref()}>{textes.appeler}</a>
+  </div>
+  <p class="panneau__heures">{h.map((x) => `${x.jours} : ${x.heures}`).join(' · ')}</p>
+  <Pastille />
+</article>

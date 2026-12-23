@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet, a = site.acces;
+---
+<Base title="Contact et accès" description={`${c.nom}, ${adresseLigne()}. Téléphone ${c.telephone}.`}>
+  <Entete glyphe="C" titre="Contact et accès" chapeau={c.mention_horaires} sansListe />
+  <section class="bloc wrap colonnes">
+    <div>
+      <h2>Coordonnées</h2>
+      <address>{adresseLigne()}</address>
+      <p><a class="link" href={telHref()}>{c.telephone}</a></p>
+      {c.fax && <p>Fax : {c.fax}</p>}
+      <p><a class="link" href={`mailto:${c.email}`}>{c.email}</a></p>
+      <p><a class="link" href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(adresseLigne())}`} rel="noopener">Voir sur une carte</a></p>
+    </div>
+    <div>
+      <h2>Heures</h2>
+      <dl class="horaires">{c.horaires.map((x) => <><dt>{x.jours}</dt><dd>{x.heures}</dd></>)}</dl>
+      <p><a class="btn btn--citron" href={u('/rendez-vous/')}>Prendre rendez-vous</a></p>
+    </div>
+    <div>
+      <h2>Accès</h2>
+      {a.texte_client && <blockquote class="citation"><p>{a.texte_client}</p><footer class="muted">Le cabinet, sur avocatsheger.be</footer></blockquote>}
+      <p>{a.parking ?? 'Stationnement'}, {a.transports ?? 'transports en commun'}, {a.pmr === null ? 'accès en fauteuil roulant' : a.pmr ? 'accès de plain-pied' : 'accès à l’étage'} : à confirmer avec le secrétariat <span class="exemple">à convenir avec le cabinet</span></p>
+    </div>
+    <div>
+      <h2>Juridictions</h2>
+      <ul class="puces">{a.juridictions.map((j) => <li>{j}</li>)}</ul>
+      {a.etranger.length > 0 && <p>À l'étranger : {a.etranger.join(', ')}.</p>}
+    </div>
+  </section>
+</Base>
+<script src="../scripts/noms.ts"></script>

@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import Carte from '../components/Carte.astro';
+import Panneaux from '../components/Panneaux.astro';
+import Onglets from '../components/Onglets.astro';
+import Filet from '../components/Filet.astro';
+import Photo from '../components/Photo.astro';
+import Tampon from '../components/Tampon.astro';
+import { site, accueil, juridictions, distanceKm, courAppel, publicsDe, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const h = site.honoraires;
+---
+<Base>
+  <section class="ouverture wrap" id="carte">
+    <div class="ouverture__tete">
+      <h1>{accueil.titre}</h1>
+      <p>{c.nom} {accueil.intro}</p>
+    </div>
+    <div class="ouverture__carte"><Carte /></div>
+    <div class="ouverture__liste">
+      <h2 class="repere">Les douze juridictions</h2>
+      <ul class="juridictions">
+        {juridictions.map((j, i) => (
+          <li>
+            <a href={`#j-${j.id}`} data-jur={j.id}>
+              <Tampon uid={`l-${j.id}`} num={i + 1} haut={j.nom} centre={`${distanceKm(j)} km`} />
+              <span class="juridictions__nom">{j.nom}</span>
+              <span class="juridictions__info">{distanceKm(j)} km · {courAppel(j.cour)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {site.acces.etranger.length > 0 && <p class="muted petit">Le cabinet cite aussi : {site.acces.etranger.join(' et ')}.</p>}
+    </div>
+  </section>
+  <Panneaux />
+
+  <Filet />
+
+  <section class="section wrap duo cabinet">
+    <div class="stack" data-reveal="up">
+      <h2 class="section__title">Le cabinet</h2>
+      <p class="lead">{c.accroche}</p>
+      <p>{c.presentation}</p>
+      {c.reseau && <p class="muted">{c.reseau}</p>}
+      <p><a class="link" href={u('/avocats/')}>Les avocats du cabinet</a> · <a class="link" href={u('/acces/')}>Venir au cabinet</a></p>
+    </div>
+    <figure class="vignette" data-reveal="up">
+      <Photo src="photos/equipe-bibliotheque.webp" alt={`L’équipe de ${c.nom} devant une bibliothèque`} />
+      <Tampon uid="v-cab" classe="vignette__tampon" haut={c.adresse.commune} centre={c.adresse.cp} bas="Barreau" />
+    </figure>
+    <div class="stack cabinet__infos" data-reveal="up">
+      <address>{adresseLigne()}</address>
+      <dl class="horaires">{c.horaires.map((x) => <><dt>{x.jours}</dt><dd>{x.heures}</dd></>)}</dl>
+      {c.mention_horaires && <p>{c.mention_horaires}</p>}
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section__tete">
+      <h2 class="section__title">Matières</h2>
+      <Onglets />
+    </div>
+    <ul class="filets">
+      {site.matieres.map((m) => <li data-pub={publicsDe(m.public)}><a href={u(`/matieres/${m.id}/`)}><span>{m.nom}</span><span class="muted">{m.public === 'les deux' ? 'particuliers et entreprises' : m.public}</span></a></li>)}
+    </ul>
+  </section>
+
+  <section class="aplat">
+    <div class="wrap duo">
+      <div class="stack">
+        <h2 class="section__title">Honoraires</h2>
+        <p>{h.convention}</p>
+        <p><a class="link" href={u('/honoraires/')}>Barème, frais et débours</a></p>
+      </div>
+      <div class="stack">
+        <p class="chiffre">{h.taux_horaire_indicatif}</p>
+        <p>{h.frais}</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+          <a class="btn" href={telHref()}>{c.telephone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../lib/brancher-carte';
+</script>

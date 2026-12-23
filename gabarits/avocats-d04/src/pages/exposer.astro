@@ -1,0 +1,68 @@
+---
+// Parcours principal (V2, avec la demande de rendez-vous V1). Sans serveur : prépare un e-mail.
+import Base from '../layouts/Base.astro';
+import Empile from '../components/Empile.astro';
+import { site, telHref } from '../data/site';
+const c = site.cabinet;
+const r = site.rendez_vous;
+const libelles: Record<string, string> = { profil: 'Vous êtes', matiere: 'Matière', urgence: 'Urgence', date_audience: 'Date d’audience (le cas échéant)', partie_adverse: 'Partie adverse (vérification des conflits d’intérêts)', assurance: 'Assurance protection juridique', message: 'Votre situation', creneaux: 'Vos disponibilités pour un rendez-vous au cabinet' };
+const choix: Record<string, [string, string?][]> = {
+  profil: [['Particulier'], ['Entreprise']],
+  matiere: [...site.matieres.map((m) => [m.nom, m.id] as [string, string]), ['Je ne sais pas']],
+  urgence: [['Pas d’urgence'], ['Audience ou délai proche']],
+  assurance: [['Je ne sais pas'], ['Oui'], ['Non']],
+};
+---
+<Base title="Exposer votre dossier" description={`Exposez votre dossier à ${c.nom} par écrit ou demandez un rendez-vous au cabinet.`}>
+  <Empile titre="Exposer votre dossier" lignes={['Exposer', 'votre', 'dossier']} inserts={['Un conseil\u00a0?', c.mention_horaires ?? undefined]} />
+  <section class="section section--blanc">
+    <div class="grille">
+      <div class="exposer__aide">
+        <h2 class="titre">Votre situation</h2>
+        <p>La validation prépare un e-mail dans votre messagerie. N’y joignez aucune pièce confidentielle avant la confirmation du cabinet.</p>
+        <p>Une urgence ? <a class="link" href={telHref()}>Appelez le {c.telephone}</a>.</p>
+        <h3>Ensuite <span class="exemple">exemple</span></h3>
+        <ol>{r.etapes.map((e) => <li><strong>{e.titre}.</strong> {e.texte}</li>)}</ol>
+        <h3>À apporter <span class="exemple">exemple</span></h3>
+        <ul>{r.documents.map((d) => <li>{d}</li>)}</ul>
+      </div>
+      <form class="form" data-rdv data-email={c.email}>
+        {r.formulaire.map((n) => (
+          <label>{libelles[n] ?? n}
+            {choix[n] ? <select name={n}>{choix[n].map(([o, id]) => <option data-id={id}>{o}</option>)}</select>
+              : n === 'message' ? <textarea name={n} rows="6" required></textarea>
+              : <input type={n === 'date_audience' ? 'date' : 'text'} name={n} />}
+          </label>
+        ))}
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Entreprise (le cas échéant) <input type="text" name="entreprise" autocomplete="organization" /></label>
+        <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+        <label>E-mail <input type="email" name="email" autocomplete="email" required /></label>
+        <button class="bouton bouton--plein" type="submit">Préparer l’e-mail</button>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const p = new URLSearchParams(location.search);
+    const profil = form.elements.namedItem('profil') as HTMLSelectElement | null;
+    const matiere = form.elements.namedItem('matiere') as HTMLSelectElement | null;
+    const message = form.elements.namedItem('message') as HTMLTextAreaElement | null;
+    if (profil && p.get('profil')) profil.value = p.get('profil')!;
+    const option = matiere && [...matiere.options].find((o) => o.dataset.id === p.get('matiere'));
+    if (option) option.selected = true;
+    if (message && p.get('question')) message.value = `Ma question : ${p.get('question')}\n\n`;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Exposé de dossier')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

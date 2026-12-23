@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Route from '../components/Route.astro';
+import { site, libelles, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet, a = site.acces;
+const carte = `https://www.openstreetmap.org/search?query=${encodeURIComponent(adresseLigne())}`;
+---
+<Base title="Contact et accès">
+  <Route titre="Contact" italique="et accès" jalons={[{ nom: c.telephone, href: telHref() }, { nom: c.email, href: `mailto:${c.email}` }, { nom: adresseLigne(), href: carte }]}>
+    <p class="lead">{c.mention_horaires}.</p>
+  </Route>
+  <div class="section wrap cols">
+    <section>
+      <h2 class="section__title">Nous <em>trouver</em></h2>
+      <p>{adresseLigne()}</p>
+      <p><a class="link" href={carte} rel="noopener">Voir sur OpenStreetMap</a></p>
+      {c.fax && <p>Fax : {c.fax}</p>}
+      <dl class="horaires">{c.horaires.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
+      <p class="actions"><a class="btn btn--primary" href={u('/rendez-vous/')}>{libelles.rdv}</a></p>
+    </section>
+    <section>
+      <h2 class="section__title">Où nous <em>plaidons</em></h2>
+      <p class="prose">Juridictions de {a.juridictions.join(', ')}.</p>
+      <p>Également : {a.etranger.join(' et ')}.</p>
+    </section>
+    <section id="exposer" style="scroll-margin-top:5rem">
+      <h2 class="section__title">Exposer <em>ma situation</em></h2>
+      <form class="form" action={`mailto:${c.email}`} method="post" enctype="text/plain">
+        <label>Nom et prénom<input name="nom" autocomplete="name" required /></label>
+        <label>Courriel<input name="courriel" type="email" autocomplete="email" required /></label>
+        <label>Ma situation<textarea name="situation" rows="6" required></textarea></label>
+        <p class="muted">Ce formulaire ouvre votre messagerie. Évitez les détails confidentiels à ce stade. <a class="link" href={site.mentions.confidentialite} rel="noopener">Vie privée</a></p>
+        <button class="btn btn--primary" type="submit">Préparer mon message</button>
+      </form>
+    </section>
+  </div>
+</Base>

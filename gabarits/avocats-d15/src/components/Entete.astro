@@ -1,0 +1,27 @@
+---
+// En-tête d'une page intérieure : initiale en pavés (mêmes titres réels, même mécanique) + titre de page.
+import Lettre from './Lettre.astro';
+import { memos } from '../data/memos';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+import { paver, estimation } from '../lib/paves';
+import { GLYPHES } from '../lib/glyphes';
+interface Props { glyphe: string; titre: string; chapeau?: string | null; matiere?: string; sansListe?: boolean }
+const { glyphe, titre, chapeau, matiere, sansListe } = Astro.props;
+// Seuls des liens (pas les FAQ) montent dans l'initiale : les réponses restent ouvrables dans la page.
+const pool = memos.filter((m) => !m.reponse && (!matiere || m.matiere === matiere)).map((m) => ({ id: m.id, titre: m.titre, faq: false }));
+// Peu de liens dans la matière : ses « situations » (données du cabinet) complètent l'initiale et mènent au rendez-vous.
+const situations = matiere && pool.length < 8 ? site.matieres.find((m) => m.id === matiere)!.situations.map((t, i) => ({ id: `s-${i}`, titre: t, faq: false })) : [];
+pool.push(...situations);
+const paves = paver([GLYPHES[glyphe]], pool, estimation(101, 76));
+const pris = new Set(paves.map((p) => p.id));
+---
+<section class="entete wrap" data-nom data-matiere={matiere ?? ""} data-questions={u("/questions/")}>
+  <div class="entete__lettre"><Lettre glyphe={glyphe} index={0} paves={paves} situations={situations} /></div>
+  <div class="entete__texte">
+    <h1>{titre}</h1>
+    {chapeau && <p class="chapeau">{chapeau}</p>}
+    <slot />
+  </div>
+  {sansListe && <div data-reserve hidden></div>}
+</section>

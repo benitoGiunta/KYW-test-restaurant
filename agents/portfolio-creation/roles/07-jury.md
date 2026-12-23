@@ -37,3 +37,7 @@ Tu n'as **pas** construit ce site et tu ne lis pas son code source : tu juges su
 `JURY-<p>.md` : score card de la skill (critique indépendant, notes Design, Usabilité, Créativité, Contenu, note
 pondérée stricte et estimation jury), lecture étalon, lecture métier, corrections classées les plus rentables d'abord,
 verdict. Ne discute jamais une note à la hausse.
+
+## Leçons intégrées
+- (23/12/2026) `skipLinkFirst: false` dans report.json est un faux négatif sur un site français (shoot.mjs cherche `skip|#main|#content`). Lire `keyboard.stops[0]` : si c'est « Aller au contenu » ou « Passer au contenu », ne rien demander.
+- (23/12/2026) `scrollWidth - innerWidth` = 0 ne prouve pas l'absence de débordement sous `overflow-x: clip` : mesurer les éléments de `main` hors écran à 360 et 390.

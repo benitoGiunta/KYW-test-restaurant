@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import Tete from '../../components/Tete.astro';
+import { pile, memosDe, numero, total } from '../../data/pile';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return pile.map((f, i) => ({ params: { id: f.id }, props: { i } }));
+}
+const { i } = Astro.props;
+const f = pile[i];
+const memos = memosDe(f.id);
+---
+<Base title={`Mémos, ${f.court}`} description={`${memos.length} mémos sur le thème : ${f.court}.`}>
+  <Tete titre={f.court} repere={`Mémos · ${numero(i)} / ${total}`} ton={f.ton} scene={f.id} alt={f.scene}>
+    <p class="chapo">{memos.length} mémos.</p>
+    <div class="actions">
+      <a class="btn btn--plein" href={u(`/rendez-vous/?matiere=${f.id}`)}>Rendez-vous pour cette matière</a>
+      <a class="btn" href={u(`/matieres/${f.id}/`)}>Voir la matière</a>
+    </div>
+  </Tete>
+  <section class="panneau panneau--sombre bloc" aria-label="Liste des mémos">
+    <ul class="liste-memos liste-memos--deux">
+      {memos.map((x) => <li><a href={x.url} rel="noopener">{x.titre}</a></li>)}
+    </ul>
+    <p><a class="btn" href={u('/memos/')}>Toutes les matières</a></p>
+  </section>
+</Base>

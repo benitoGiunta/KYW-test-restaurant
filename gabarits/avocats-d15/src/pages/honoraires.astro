@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const h = site.honoraires;
+const blocs: [string, string | null][] = [
+  ['Convention', h.convention], ['Taux horaire indicatif', h.taux_horaire_indicatif], ['Abonnement', h.abonnement],
+  ['Provision', h.provision], ['TVA', h.tva], ['Frais', h.frais], ['Débours', h.debours], ['Indemnité de procédure', h.indemnite_procedure],
+  ['Assurance protection juridique', h.protection_juridique_texte],
+];
+---
+<Base title="Honoraires" description="Méthode de calcul des honoraires, frais, débours et protection juridique.">
+  <Entete glyphe="H" titre="Honoraires" chapeau={`Méthode ${h.methode} : au temps passé, au forfait ou en proportion de l'enjeu, selon le dossier.`} sansListe />
+  <section class="bloc wrap">
+    <h2>Comment ils se calculent</h2>
+    <div class="colonnes">{blocs.map(([t, v]) => v && <article><h3>{t}</h3><p>{v}</p></article>)}</div>
+  </section>
+  <section class="bloc wrap">
+    <h2>Calcul proportionnel à l'enjeu</h2>
+    <table class="bareme">
+      <thead><tr><th scope="col">Tranche</th><th scope="col">Taux</th></tr></thead>
+      <tbody>{h.proportionnel.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody>
+    </table>
+  </section>
+  {h.forfaits.length > 0 && (
+    <section class="bloc wrap">
+      <h2>Au forfait</h2>
+      <ul>{h.forfaits.map((f) => <li>{f.objet}{f.prix && ` : ${f.prix}`}</li>)}</ul>
+    </section>
+  )}
+  <section class="bloc wrap"><a class="btn btn--citron" href={u('/rendez-vous/')}>Prendre rendez-vous</a></section>
+</Base>
+<script src="../scripts/noms.ts"></script>

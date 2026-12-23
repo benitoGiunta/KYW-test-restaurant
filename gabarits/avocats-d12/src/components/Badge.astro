@@ -1,0 +1,32 @@
+---
+// Badge sur la table. Avec `tel` (l'accueil), le badge se retourne au survol, au focus du bouton ou au clic :
+// les horaires de l'accueil sont au dos. Le numéro reste hors de la carte, toujours cliquable.
+import { dimensions, site, telHref } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { nom: string; role: string; photo: string | null; tel?: boolean; eager?: boolean }
+const { nom, role, photo, tel = false, eager = false } = Astro.props;
+const d = photo ? dimensions[photo] : null;
+const initiales = nom.split(' ').filter((m) => m[0] === m[0].toUpperCase()).map((m) => m[0]).slice(0, 2).join('');
+const c = site.cabinet;
+const carte = tel && c.horaires.length > 0;
+---
+<div class:list={['badge', { 'badge--carte': carte }]} data-badge={carte ? '' : undefined}>
+  <div class="badge__carte">
+    <div class="badge__face">
+      <span class="badge__photo">
+        {photo && d ? <img src={asset(photo)} alt={`Portrait de ${nom}`} width={d.largeur} height={d.hauteur} loading={eager ? 'eager' : 'lazy'} decoding="async" /> : <span aria-hidden="true">{initiales}</span>}
+      </span>
+      <span class="badge__nom">{nom}</span>
+      <span class="badge__role">{role}</span>
+    </div>
+    {carte && (
+      <div class="badge__dos">
+        <p class="badge__titre-dos">Horaires de l'accueil</p>
+        <dl>{c.horaires.map((h) => <div><dt>{h.jours}</dt><dd>{h.heures}</dd></div>)}</dl>
+        {c.mention_horaires && <p class="badge__mention">{c.mention_horaires}</p>}
+      </div>
+    )}
+  </div>
+  {tel && <a class="badge__tel" href={telHref()}>{c.telephone}</a>}
+  {carte && <button class="badge__retourner" type="button" aria-pressed="false" data-badge-retourner>Voir les horaires</button>}
+</div>

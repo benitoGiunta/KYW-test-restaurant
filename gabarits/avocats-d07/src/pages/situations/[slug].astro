@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import Panneau from '../../components/Panneau.astro';
+import { situations, rappelPour, type Situation } from '../../data/situations';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return situations.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props as { s: Situation };
+const i = situations.findIndex((x) => x.slug === s.slug);
+const n = situations.length;
+// La roue reste lisible hors de l'accueil : les quatre crans voisins de celui-ci.
+const voisines = [-2, -1, 1, 2].map((d) => situations[(i + d + n) % n]);
+---
+<Base title={s.texte.length > 48 ? `${s.texte.slice(0, 48).replace(/\s+\S*$/, "")}…` : s.texte} description={`${s.texte} ${s.matiere.nom}, question fréquente et rendez-vous.`.slice(0, 157).replace(/\s+\S*$/, "") + "."}>
+  <div data-ton={s.ton}>
+    <section class="entete">
+      <div class="wrap">
+        <p>Situation {i + 1} sur {n}</p>
+        <h1>{s.texte}</h1>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap duo">
+        <div class="stack">
+          <Panneau s={s} />
+          <p class="rappel">{rappelPour(s.matiere.id)}</p>
+        </div>
+        <nav aria-label="Autres situations">
+          <h2 class="section__title">Tourner encore</h2>
+          <ul class="lignes">{voisines.map((v) => <li><a class="link" href={u(`/situations/${v.slug}/`)}>{v.texte}</a></li>)}</ul>
+          <p class="actions"><a class="btn" href={u('/')}>Revenir à la roue</a></p>
+        </nav>
+      </div>
+    </section>
+  </div>
+</Base>

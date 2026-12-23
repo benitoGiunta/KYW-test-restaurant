@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Badge from '../components/Badge.astro';
+import Bande from '../components/Bande.astro';
+import { site, assistante, titreAvocat } from '../data/site';
+const c = site.cabinet;
+---
+<Base title="Équipe" description={`Les avocats et les assistantes de ${c.nom}.`}>
+  <section class="tete-page wrap">
+    <h1>Qui vous reçoit</h1>
+    <p class="lead">{c.presentation}</p>
+  </section>
+
+  <section class="section section--bureau">
+    <div class="wrap">
+      <h2 class="section__title">À l’accueil</h2>
+      <div class="badges">
+        {site.equipe_administrative.map((m) => <Badge nom={m.nom} role={m.role} photo={m.photo} tel={m.nom === assistante.nom} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">Les avocats</h2>
+      {site.avocats.map((a) => (
+        <article class="fiche" id={a.id}>
+          <div class="deux">
+            <Badge nom={a.nom} role={titreAvocat[a.id] ?? a.role} photo={a.photo} />
+            <div class="stack">
+              <h3>{a.nom}</h3>
+              {a.inscription && <p class="mono">Au barreau depuis {a.inscription}</p>}
+              {a.presentation && <p>{a.presentation}</p>}
+              <ul class="liste">{a.matieres_preferentielles.map((m) => <li>{m}</li>)}</ul>
+              {a.parcours && <details><summary>Parcours</summary><div><p>{a.parcours}</p></div></details>}
+              {site.publications.filter((p) => p.auteur === a.id).map((p) => (
+                <p class="muted">Publication : {p.titre}{p.resume && `. ${p.resume}`}</p>
+              ))}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--bureau">
+    <div class="wrap">
+      <h2 class="section__title">La façon de travailler</h2>
+      <div class="cartes">
+        {c.valeurs.map((v) => <article class="carte"><h3>{v.titre}</h3><p>{v.texte}</p></article>)}
+      </div>
+      <div class="stack actions">
+        {c.formation && <p class="lead">{c.formation}</p>}
+        {c.reseau && <p>{c.reseau}</p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <Bande ids={['identite', 'courriers', 'police']} titre="À glisser dans la farde avant de venir" />
+    </div>
+  </section>
+</Base>

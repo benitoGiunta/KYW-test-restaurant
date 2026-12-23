@@ -1,0 +1,18 @@
+---
+// Une lettre de pavés (3 × 5 modules). Les pavés viennent de lib/paves.ts ; scripts/noms.ts les recalcule par mesure.
+import Memo from './Memo.astro';
+import { memos } from '../data/memos';
+import { u } from '../lib/url';
+import type { Pave } from '../lib/paves';
+interface Props { glyphe: string; index: number; paves: Pave[]; ordre?: Map<string, number>; situations?: { id: string; titre: string }[] }
+const { glyphe, index, paves, ordre, situations = [] } = Astro.props;
+const aire = (p: Pave) => `grid-area:${p.row + 1}/${p.col + 1}/span ${p.h}/span ${p.w}`;
+---
+<div class="lettre" data-lettre={index} data-glyphe={glyphe}>
+  {paves.filter((p) => p.lettre === index).map((p) => {
+    const i = memos.findIndex((m) => m.id === p.id);
+    const s = situations.find((x) => x.id === p.id);
+    if (s) return <a class="memo memo--situation pave" data-memo={s.id} data-matiere={Astro.url.pathname.replace(/\/+$/, '').split('/').at(-1)} data-o={memos.length + 1} style={aire(p)} href={u('/rendez-vous/')}><span class="memo__t">{s.titre}</span></a>;
+    return i < 0 ? <span class="pave pave--plein" style={aire(p)} aria-hidden="true"></span> : <Memo memo={memos[i]} o={ordre?.get(p.id!) ?? i} pave={aire(p)} />;
+  })}
+</div>

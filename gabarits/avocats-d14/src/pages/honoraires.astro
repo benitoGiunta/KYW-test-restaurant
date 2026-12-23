@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Route from '../components/Route.astro';
+import { site } from '../data/site';
+import { rdv } from '../lib/fil';
+const h = site.honoraires;
+---
+<Base title="Honoraires">
+  <Route titre="Honoraires" italique="et leur calcul" jalons={[{ nom: 'Taux horaire', href: '#taux' }, { nom: 'Selon le résultat', href: '#resultat' }, { nom: 'Frais et débours', href: '#frais' }]}>
+    <p class="lead">{h.convention}</p>
+  </Route>
+  <section class="section wrap" id="taux">
+    <h2 class="section__title">Taux <em>horaire</em></h2>
+    <p class="lead">Méthode {h.methode} : taux horaire, honoraires au résultat et frais se combinent selon le dossier.</p>
+    <p>{h.taux_horaire_indicatif}. TVA : {h.tva}.</p>
+    {h.forfaits.map((f) => <p class="prose">{f.objet} : le montant n’est pas publié par le cabinet.</p>)}
+    {h.abonnement && <p class="prose">{h.abonnement}</p>}
+  </section>
+  <section class="section wrap" id="resultat">
+    <h2 class="section__title">Selon le <em>résultat</em></h2>
+    <table>
+      <thead><tr><th scope="col">Montant obtenu</th><th scope="col">Honoraires</th></tr></thead>
+      <tbody>{h.proportionnel.map(([t, p]) => <tr><td>{t}</td><td>{p}</td></tr>)}</tbody>
+    </table>
+  </section>
+  <section class="section wrap" id="frais">
+    <h2 class="section__title">Frais <em>et débours</em></h2>
+    <p class="prose">{h.frais}</p>
+    <p class="prose">{h.debours}</p>
+    {h.protection_juridique && <><h2 class="section__title">Protection <em>juridique</em></h2><p class="prose">{h.protection_juridique_texte}</p></>}
+    <p class="actions"><a class="btn btn--primary" href={rdv()}>Prendre rendez-vous</a></p>
+  </section>
+</Base>

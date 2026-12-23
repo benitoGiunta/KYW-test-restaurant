@@ -1,0 +1,14 @@
+---
+// Portrait cadré en arche ; initiales quand la photo manque.
+import { dimensions, initiales, d02 } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { photo?: string | null; nom?: string; critical?: boolean; alt?: string; sizes?: string; class?: string }
+const { photo, nom, alt, critical = false, sizes = '(max-width: 767px) 70vw, 24vw', class: cls = '' } = Astro.props;
+const d = photo ? dimensions[photo] : null;
+---
+<span class:list={['arche', cls, { 'arche--vide': !photo }]} style={d && d.largeur < 300 ? '--arche-max: 14rem' : undefined}>
+  {photo && d
+    ? <img src={asset(photo)} alt={alt ?? (nom ? `Portrait ${/^[AEIOUÉÈÎaeiouéèî]/.test(nom) ? 'd’' : 'de '}${nom}` : '')} width={d.largeur} height={d.hauteur} sizes={sizes}
+        loading={critical ? 'eager' : 'lazy'} fetchpriority={critical ? 'high' : undefined} decoding="async" />
+    : <span class="arche__initiales" role="img" aria-label={nom ?? 'Le cabinet'}>{nom ? initiales(nom) : d02.monogramme}</span>}
+</span>

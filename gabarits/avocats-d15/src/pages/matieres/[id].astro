@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import Entete from '../../components/Entete.astro';
+import Memo from '../../components/Memo.astro';
+import Visage from '../../components/Visage.astro';
+import { memos } from '../../data/memos';
+import { site } from '../../data/site';
+import { u } from '../../lib/url';
+import { paver, estimation } from '../../lib/paves';
+import { GLYPHES } from '../../lib/glyphes';
+import { INITIALES } from '../../lib/matieres';
+export const getStaticPaths = () => site.matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+const { m } = Astro.props;
+const siens = memos.map((x, i) => ({ x, i })).filter(({ x }) => x.matiere === m.id).sort((a, b) => Number(!a.x.reponse) - Number(!b.x.reponse));
+const pris = new Set(paver([GLYPHES[INITIALES[m.id]]], siens.filter(({ x }) => !x.reponse).map(({ x }) => ({ id: x.id, titre: x.titre, faq: false })), estimation(101, 76)).map((p) => p.id));
+// Un texte déjà dit plus haut (chapeau du hero, situations) n'est pas répété dans « Dans le détail ».
+const cle = (t?: string | null) => (t ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, 80).toLowerCase();
+const dits = new Set([cle(m.resume), ...m.situations.map(cle)]);
+const neuf = (t?: string | null) => !!t && !dits.has(cle(t));
+const equipe = site.avocats.filter((a) => m.avocats.includes(a.id));
+---
+<Base title={m.nom} description={m.resume}>
+  <Entete glyphe={INITIALES[m.id]} titre={m.nom} chapeau={m.resume} matiere={m.id} />
+  {m.situations.length > 0 && (
+    <section class="bloc wrap">
+      <h2>Votre situation</h2>
+      <ul class="situations">{m.situations.map((s) => <li>{s}</li>)}</ul>
+    </section>
+  )}
+  {m.sous_matieres && m.sous_matieres.length > 0 && (
+    <section class="bloc wrap">
+      <h2>Dans le détail</h2>
+      <div class="colonnes">
+        {m.sous_matieres.map((x) => (
+          <article>
+            <h3>{x.titre}</h3>
+            {neuf(x.accroche_situation) && <p><strong>{x.accroche_situation}</strong></p>}
+            {neuf(x.resume) && <p>{x.resume}</p>}
+            {x.url && <p><a class="link" href={x.url} rel="noopener">{x.titre} sur avocatsheger.be ↗</a></p>}
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+  <h2 class="titre-mosaique wrap">Questions et mémos</h2>
+  <section class="mosaique" data-reserve>
+    {siens.map(({ x, i }) => !pris.has(x.id) && <Memo memo={x} o={i} />)}
+    <a class="tuile t-rdv" data-o={memos.length} href={u('/rendez-vous/')}><h3>Une question proche ?</h3><span>Prendre rendez-vous</span></a>
+  </section>
+  {equipe.length > 0 && (
+    <section class="bloc">
+      <h2 class="wrap">Au cabinet pour cette matière</h2>
+      <div class="mosaique">{equipe.map((a) => <Visage nom={a.nom} role={a.role === 'associé' ? 'Avocat associé' : 'Collaboration'} photo={a.photo} href={u(`/avocats/#${a.id}`)} />)}</div>
+    </section>
+  )}
+  <nav class="bloc wrap autres" aria-label="Autres matières">
+    <h2>Autres matières</h2>
+    {site.matieres.filter((x) => x.id !== m.id).map((x) => <a href={u(`/matieres/${x.id}/`)}>{x.nom}</a>)}
+  </nav>
+</Base>
+<script src="../../scripts/noms.ts"></script>

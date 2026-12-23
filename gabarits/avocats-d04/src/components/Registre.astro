@@ -1,0 +1,29 @@
+---
+// Registre étiqueté des mémos : ceux qui ont une réponse publiée s'ouvrent, les autres renvoient au site du cabinet.
+import { site, memos } from '../data/site';
+import { u } from '../lib/url';
+const norm = (t: string) => t.replace(/\s+/g, ' ').trim();
+const etiquettes: Record<string, string> = { entreprises: 'Entreprises', construction: 'Construction', assurances: 'Assurances' };
+const lignes = Object.keys(etiquettes).flatMap((id) => {
+  const faq = site.matieres.find((m) => m.id === id)!.faq;
+  return memos.filter((x) => x.matiere === id).map((x) => ({ ...x, reponse: faq.find((f) => norm(f.q) === norm(x.titre))?.r }))
+    .sort((a, b) => Number(!!b.reponse) - Number(!!a.reponse));
+});
+---
+<ul class="registre">
+  {lignes.map((l) => (
+    <li data-reveal="up">
+      {l.reponse ? (
+        <details>
+          <summary><span class="etiquette">{etiquettes[l.matiere]}</span><span class="registre__titre">{l.titre}</span><span class="registre__signe" aria-hidden="true">+</span></summary>
+          <div class="registre__reponse">
+            <p>{l.reponse}</p>
+            <p><a class="link" href={u(`/exposer/?profil=Entreprise&matiere=${l.matiere}&question=${encodeURIComponent(l.titre)}`)}>Exposer votre cas</a></p>
+          </div>
+        </details>
+      ) : (
+        <a class="registre__lien" href={l.url} rel="noopener"><span class="etiquette">{etiquettes[l.matiere]}</span><span class="registre__titre">{l.titre}<span class="sr-only"> (sur le site du cabinet)</span></span><span class="registre__signe" aria-hidden="true">↗</span></a>
+      )}
+    </li>
+  ))}
+</ul>

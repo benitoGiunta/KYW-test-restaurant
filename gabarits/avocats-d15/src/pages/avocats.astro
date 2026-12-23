@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import Photo from '../components/Photo.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const nomMatiere = (id: string) => site.matieres.find((m) => m.id === id);
+---
+<Base title="Avocats" description={`L'équipe de ${c.nom} : avocats, matières et assistantes.`}>
+  <Entete glyphe="A" titre="L'équipe" chapeau={c.presentation} sansListe />
+  <h2 class="sr-only">Les avocats</h2>
+  <div class="personnes">
+    {site.avocats.map((a) => (
+      <article class="personne" id={a.id}>
+        <div class="personne__image">{a.photo ? <Photo src={a.photo} alt={`Portrait de ${a.nom}`} /> : <span class="visage__initiale" aria-hidden="true">{a.nom.split(' ').at(-1)![0]}</span>}</div>
+        <div class="personne__texte">
+          <h3>Maître {a.nom}</h3>
+          <p class="muted">{a.role === 'associé' ? 'Avocat associé' : 'Avocate, collaboration'}{a.inscription && `, inscription au barreau en ${a.inscription}`}</p>
+          {a.presentation && <p>{a.presentation}</p>}
+          {a.parcours && <ul class="parcours">{a.parcours.split('\n').map((l) => <li>{l}</li>)}</ul>}
+          <ul class="puces">{a.matieres.map((id) => nomMatiere(id) && <li><a href={u(`/matieres/${id}/`)}>{nomMatiere(id)!.nom}</a></li>)}</ul>
+          {a.matieres_preferentielles.length > 0 && <p><strong>Matières préférentielles :</strong> {a.matieres_preferentielles.join(', ')}</p>}
+          {a.publications.length > 0 && <><p><strong>Publications</strong></p><ul>{a.publications.map((p) => <li>{p}</li>)}</ul></>}
+        </div>
+      </article>
+    ))}
+  </div>
+  <section class="bloc" id="equipe">
+    <h2 class="wrap">Secrétariat et comptabilité</h2>
+    <div class="mosaique">
+      {site.equipe_administrative.map((m) => (
+        <div class="tuile visage">{m.photo && <Photo src={m.photo} alt={`Portrait de ${m.nom}`} />}<span class="visage__nom"><strong>{m.nom}</strong><span>{m.role}{m.depuis && `, au cabinet depuis ${m.depuis}`}</span></span></div>
+      ))}
+    </div>
+  </section>
+  <section class="bloc wrap">
+    <h2>Le cabinet</h2>
+    <div class="colonnes">
+      {c.valeurs.map((v) => <article><h3>{v.titre}</h3><p>{v.texte}</p></article>)}
+      {c.formation && <article><h3>Formation</h3><p>{c.formation}</p></article>}
+      {c.reseau && <article><h3>Réseau</h3><p>{c.reseau}</p></article>}
+    </div>
+  </section>
+  {site.publications.length > 0 && (
+    <section class="bloc wrap">
+      <h2>Ouvrages et articles</h2>
+      <div class="colonnes">{site.publications.map((p) => <article><h3>{p.titre}</h3>{p.resume && <p>{p.resume}</p>}<p class="muted">{site.avocats.find((a) => a.id === p.auteur)?.nom}</p></article>)}</div>
+    </section>
+  )}
+</Base>
+<script src="../scripts/noms.ts"></script>

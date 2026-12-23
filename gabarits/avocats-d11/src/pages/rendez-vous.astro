@@ -1,0 +1,72 @@
+---
+// Parcours V3 (appeler) et V1 (demander un rendez-vous). Formulaire de démonstration : mailto, sans serveur.
+import Base from '../layouts/Base.astro';
+import Ecran from '../components/Ecran.astro';
+import { site, messages, telHref, telAffiche, horairesLigne } from '../data/site';
+const c = site.cabinet;
+const r = site.rendez_vous;
+const libelles: Record<string, string> = { profil: 'Vous êtes', matiere: 'Matière', urgence: 'Urgence', date_audience: 'Date d’audience (le cas échéant)', partie_adverse: 'Partie adverse (vérification des conflits d’intérêts)', assurance: 'Assurance protection juridique', message: 'Votre situation', creneaux: 'Disponibilités' };
+const choix: Record<string, string[]> = { profil: ['Particulier', 'Entreprise'], matiere: [...site.matieres.map((m) => m.nom), 'Je ne sais pas'], urgence: ['Pas d’urgence', 'Audience ou délai proche'], assurance: ['Je ne sais pas', 'Oui', 'Non'] };
+const prefill = Object.fromEntries(messages.map((m) => [m.slug, { matiere: site.matieres.find((x) => x.id === m.matiere)!.nom, situation: m.situation }]));
+---
+<Base title="Appeler ou prendre rendez-vous" description={`Appelez ${c.nom} au ${telAffiche()} ou demandez un rendez-vous.`}>
+  <Ecran lignes={['Appeler', telAffiche()]} label={`Appeler le ${telAffiche()}`} />
+  <section class="ligne ligne--jaune">
+    <div class="tri">
+      <h2 class="titre" style="grid-column: 1 / -1"><a href={telHref()} style="text-decoration: none">{telAffiche()}</a></h2>
+      <p class="lead">{horairesLigne()}.</p>
+      {c.mention_horaires && <p class="lead">{c.mention_horaires}.</p>}
+      <p><a class="btn btn--appel" href={telHref()}>Appeler le cabinet</a></p>
+    </div>
+  </section>
+  <section class="ligne">
+    <div class="tri">
+      <div class="stack">
+        <h2 class="titre titre--l">Demander un rendez-vous</h2>
+        <p class="muted">Formulaire de démonstration sans serveur : la validation prépare un e-mail dans votre messagerie. N’y joignez pas de pièces confidentielles avant la confirmation du cabinet.</p>
+      </div>
+      <form class="form tri__2" data-rdv data-email={c.email} data-prefill={JSON.stringify(prefill)}>
+        {r.formulaire.map((n) => (
+          <label>{libelles[n] ?? n}
+            {choix[n] ? <select name={n}>{choix[n].map((o) => <option>{o}</option>)}</select>
+              : n === 'message' ? <textarea name={n} rows="4" required></textarea>
+              : <input type={n === 'date_audience' ? 'date' : 'text'} name={n} />}
+          </label>
+        ))}
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+        <div class="actions" style="margin-top: 0"><button class="btn btn--appel" type="submit">Préparer l’e-mail</button></div>
+      </form>
+    </div>
+  </section>
+  <section class="ligne">
+    <div class="tri">
+      <div class="stack"><h2 class="titre titre--l">Comment cela se passe</h2><p class="muted">Rendez-vous {r.modes.map((m) => (m === 'cabinet' ? 'au cabinet' : m)).join(', ')}, après un premier appel.</p></div>
+      <ol class="rangs">{r.etapes.map((e) => <li><div class="rang"><strong>{e.titre}</strong> {e.illustratif && <span class="exemple">exemple</span>}<br /><span class="muted">{e.texte}</span></div></li>)}</ol>
+      <div class="stack"><h3 class="sous">À apporter {r.documents_statut?.illustratif && <span class="exemple">exemple</span>}</h3><ul class="rangs">{r.documents.map((d) => <li><div class="rang">{d}</div></li>)}</ul></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const slug = new URLSearchParams(location.search).get('message');
+    const p = slug ? JSON.parse(form.dataset.prefill!)[slug] : null;
+    if (p) {
+      const sel = form.querySelector<HTMLSelectElement>('[name=matiere]');
+      const txt = form.querySelector<HTMLTextAreaElement>('[name=message]');
+      if (sel) sel.value = p.matiere;
+      if (txt && !txt.value) txt.value = p.situation;
+    }
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

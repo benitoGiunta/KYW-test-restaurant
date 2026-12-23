@@ -1,0 +1,19 @@
+---
+// Matières d'un public (les matières « les deux » figurent dans les deux listes).
+import { site } from '../data/site';
+import { u } from '../lib/url';
+interface Props { public_: 'entreprises' | 'particuliers'; resumes?: boolean; niveau?: 'h2' | 'h3' }
+const { public_, resumes = false, niveau: N = 'h3' } = Astro.props;
+const liste = site.matieres.filter((m) => m.public === public_ || m.public === 'les deux')
+  .sort((a, b) => Number(b.public === public_) - Number(a.public === public_));
+---
+<ul class="matieres">
+  {liste.map((m) => (
+    <li>
+      <a href={u(`/matieres/${m.id}/`)}>
+        <N class="matieres__nom">{m.nom}</N>
+        {resumes && <span class="matieres__resume">{m.resume}</span>}
+      </a>
+    </li>
+  ))}
+</ul>

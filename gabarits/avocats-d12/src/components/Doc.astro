@@ -1,0 +1,45 @@
+---
+// Document vierge (aucune donnée personnelle) + case à cocher. `data-piece` synchronise toutes les copies.
+import { piece } from '../data/site';
+interface Props { id: string; slot?: number; cache?: boolean }
+const { id, slot, cache = false } = Astro.props;
+const p = piece(id);
+const lignes = (x: number, y: number, n: number, l: number, pas = 9) =>
+  Array.from({ length: n }, (_, i) => ({ x, y: y + i * pas, l: i % 3 === 2 ? l * 0.65 : l }));
+const corps = {
+  lettre: [...lignes(70, 22, 3, 36, 7), ...lignes(14, 58, 9, 92)],
+  tampon: [...lignes(14, 42, 6, 92), ...lignes(14, 100, 2, 50)],
+  constat: [...lignes(28, 40, 6, 24, 11), ...lignes(80, 40, 6, 24, 11)],
+  medical: [...lignes(14, 56, 9, 92)],
+  contrat: [...lignes(14, 36, 4, 92, 8), ...lignes(14, 76, 5, 92, 8)],
+  carte: [],
+  photo: [],
+  facture: [...lignes(14, 24, 3, 40, 7)],
+}[p.dessin];
+// En-tête imprimé de chaque pièce : on lit la nature du document avant son nom.
+const entete: Record<string, string> = {
+  constat: 'CONSTAT EUROPÉEN', 'rapport-medical': 'MÉDICAL', citation: 'CITATION', 'pro-justitia': 'PRO JUSTITIA',
+  police: 'POLICE N° 04·27', identite: 'BELGIQUE', photos: '', bail: 'BAIL', 'etat-des-lieux': 'ÉTAT DES LIEUX',
+  courriers: 'Namur, le …', devis: 'DEVIS', facture: 'FACTURE', 'mise-en-demeure': 'MISE EN DEMEURE', conditions: 'CONDITIONS',
+  jugement: 'JUGEMENT', 'etat-civil': 'EXTRAIT D’ACTE', revenus: 'FICHE DE PAIE',
+};
+const titre = entete[id] ?? '';
+---
+<label class="doc" data-doc={id} data-slot={slot} hidden={cache}>
+  <input type="checkbox" data-piece={id} data-nom={p.nom} />
+  <span class="doc__feuille">
+    <svg viewBox="0 0 120 160" aria-hidden="true" focusable="false">
+      <rect width="120" height="160" rx="4" fill="#fff" />
+      {p.dessin === 'tampon' && <><text x="14" y="22" class="doc__entete">{titre}</text><text x="88" y="125" class="doc__tampon" text-anchor="middle">REÇU</text><circle cx="88" cy="122" r="19" fill="none" stroke="#1a7a4f" stroke-width="2.5" stroke-dasharray="6 3" /><circle cx="88" cy="122" r="11" fill="none" stroke="#1a7a4f" stroke-width="1.5" /></>}
+      {p.dessin === 'constat' && <><rect x="12" y="12" width="96" height="16" fill="#e6e6e1" /><text x="14" y="23" class="doc__entete">{titre}</text><text x="24" y="36" class="doc__mini">A</text><text x="76" y="36" class="doc__mini">B</text><path d="M60 34V110" stroke="#111" opacity="0.3" />{[0, 1, 2, 3, 4, 5].map((i) => <><rect x="14" y={38 + i * 11} width="7" height="7" fill="none" stroke="#111" opacity="0.55" /><rect x="66" y={38 + i * 11} width="7" height="7" fill="none" stroke="#111" opacity="0.55" /></>)}<rect x="12" y="114" width="96" height="34" fill="none" stroke="#111" opacity="0.4" stroke-dasharray="3 3" /><rect x="28" y="124" width="22" height="12" rx="3" fill="#f7b7c5" /><rect x="72" y="128" width="22" height="12" rx="3" fill="#e6e6e1" /></>}
+      {p.dessin === 'medical' && <><rect x="14" y="14" width="28" height="28" rx="4" fill="#f7b7c5" /><path d="M24 20h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#111" transform="translate(0 -2) scale(1)" opacity="0.75" /><text x="50" y="25" class="doc__entete">{titre}</text><text x="50" y="35" class="doc__mini">CERTIFICAT</text></>}
+      {p.dessin === 'contrat' && <><text x="14" y="23" class="doc__entete">{titre}</text><path d="M30 28h60" stroke="#111" opacity="0.5" /><path d="M14 138h38M68 138h38" stroke="#111" opacity="0.5" /><path d="M18 134c6-10 9 6 14-3s8 2 13-2" fill="none" stroke="#1a7a4f" stroke-width="1.5" /></>}
+      {p.dessin === 'carte' && <><rect x="8" y="44" width="104" height="68" rx="7" fill="#e6e6e1" stroke="#111" stroke-opacity="0.35" /><rect x="16" y="56" width="30" height="40" rx="3" fill="#fff" /><circle cx="31" cy="70" r="7" fill="#b9b9b2" /><path d="M20 96c0-18 22-18 22 0z" fill="#b9b9b2" /><text x="54" y="60" class="doc__mini">{titre}</text><path d="M54 70h46M54 80h32M54 90h40" stroke="#111" stroke-width="3" opacity="0.35" /><rect x="88" y="94" width="16" height="11" rx="2" fill="#1a7a4f" opacity="0.6" /></>}
+      {p.dessin === 'photo' && <><rect x="10" y="14" width="100" height="110" fill="#6f6f69" /><path d="M10 40L110 92" stroke="#fff" stroke-width="3" stroke-dasharray="10 8" /><path d="M10 14h30L10 30z" fill="#9db8a4" /><path d="M110 124H70l40-20z" fill="#9db8a4" /><rect x="34" y="50" width="26" height="44" rx="6" fill="#e6e6e1" transform="rotate(-28 47 72)" /><rect x="38" y="56" width="18" height="10" rx="2" fill="#6f6f69" transform="rotate(-28 47 72)" /><rect x="66" y="58" width="24" height="40" rx="6" fill="#f7b7c5" transform="rotate(12 78 78)" /><path d="M58 72l6 4" stroke="#fff" stroke-width="2" /><text x="104" y="118" class="doc__date" text-anchor="end">12 03 26</text><text x="14" y="142" class="doc__mini">photo 1 / 6 · datée</text></>}
+      {p.dessin === 'facture' && <><text x="106" y="22" class="doc__entete" text-anchor="end">{titre}</text><text x="106" y="134" class="doc__mini" text-anchor="end">TOTAL</text><path d="M14 56h92M14 70h92M14 84h92M14 98h92M14 112h92M74 56v56" stroke="#111" opacity="0.3" /><rect x="14" y="48" width="92" height="8" fill="#e6e6e1" /><rect x="74" y="122" width="32" height="16" fill="#f7b7c5" /></>}
+      {p.dessin === 'lettre' && <><text x="14" y="18" class="doc__mini">{titre}</text>{id === 'mise-en-demeure' && <rect x="66" y="8" width="44" height="12" rx="2" fill="none" stroke="#1a7a4f" stroke-width="1.2" />}{id === 'mise-en-demeure' && <text x="88" y="17" class="doc__mini doc__mini--vert" text-anchor="middle">RECOMMANDÉ</text>}</>}
+      {corps.map((l) => <rect x={l.x} y={l.y} width={l.l} height="3" rx="1.5" fill="#111" opacity="0.28" />)}
+    </svg>
+  </span>
+  <span class="doc__nom">{p.nom}</span>
+</label>

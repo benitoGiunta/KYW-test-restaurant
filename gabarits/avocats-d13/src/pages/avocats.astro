@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import Photo from '../components/Photo.astro';
+import { site } from '../data/site';
+import { panneau, slugNom, initiales } from '../lib/cabinet';
+import { u } from '../lib/url';
+const c = site.cabinet;
+---
+<Base title="Avocats" ton="noir">
+  <div class="page-tete">
+    <Affiche marque={String(site.avocats.length).padStart(2, '0')} titre="Les avocats" ton="noir" surtitre={c.nom}
+      cta={{ href: u('/rendez-vous/'), label: 'Prendre rendez-vous' }} />
+  </div>
+  <section class="chapitre ton-char">
+    <div class="duo">
+      {site.avocats.map((a) => (
+        <article class="bloc" id={slugNom(a.nom)}>
+          <div class="vignette" style="display:flex;width:12rem;height:14rem;flex:none">
+            {a.photo ? <Photo src={a.photo} alt={`Portrait de Me ${a.nom}`} /> : <span aria-hidden="true">{initiales(a.nom)}</span>}
+          </div>
+          <h2>{a.nom}</h2>
+          <p><strong>{a.role}</strong></p>
+          {a.presentation && <p style="white-space:pre-line">{a.presentation}</p>}
+          {a.parcours && <p style="white-space:pre-line">{a.parcours}</p>}
+          {a.titres.length > 0 && <ul class="puces">{a.titres.map((t) => <li>{t}</li>)}</ul>}
+          {a.langues && <p>Langues : {a.langues.join(', ')}</p>}
+          <p>{panneau.filter((m) => m.avocats.includes(a.id)).map((m, i) => <>{i > 0 && ' · '}<a href={u(`/matieres/${m.id}/`)}>{m.court}</a></>)}</p>
+          {a.email && <p><a class="link" href={`mailto:${a.email}`}>{a.email}</a></p>}
+        </article>
+      ))}
+      {site.equipe_administrative.map((p) => (
+        <article class="bloc" id={slugNom(p.nom)}>
+          <div class="vignette" style="display:flex;width:12rem;height:14rem;flex:none">
+            {p.photo ? <Photo src={p.photo} alt={`Portrait de ${p.nom}`} /> : <span aria-hidden="true">{initiales(p.nom)}</span>}
+          </div>
+          <h2>{p.nom}</h2>
+          <p><strong>{p.role}</strong></p>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="chapitre ton-noir">
+    <h2 class="chapitre__titre">Comment nous intervenons</h2>
+    <div class="duo">
+      {site.services.map((s) => (
+        <div class="bloc"><h3>{s.titre}</h3><p>{s.texte}</p><ul class="puces">{s.questions.map((q) => <li>{q}</li>)}</ul></div>
+      ))}
+    </div>
+  </section>
+  <section class="chapitre ton-char">
+    <h2 class="chapitre__titre">Le cabinet</h2>
+    <div class="duo">
+      {c.valeurs.map((v) => <div class="bloc"><h3>{v.titre}</h3><p>{v.texte}</p></div>)}
+      {c.formation && <div class="bloc"><h3>Formation permanente</h3><p>{c.formation}</p></div>}
+      {c.reseau && <div class="bloc"><h3>Réseau</h3><p>{c.reseau}</p></div>}
+    </div>
+  </section>
+</Base>

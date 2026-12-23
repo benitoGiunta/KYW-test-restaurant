@@ -1,0 +1,146 @@
+---
+// La signature : deux portes, et sur leur ligne de partage les matières publiées pour les deux publics.
+// Clic, flèches et glisser (src/motion/couture.ts : Draggable + Flip) ; moitiés à 64 % au survol (CSS :has).
+import { site, portes, publics, couture, situationsDe } from '../data/site';
+import { u } from '../lib/url';
+import Pastilles from './Pastilles.astro';
+---
+<section class="portes" aria-labelledby="titre-portes">
+  <h1 class="sr-only" id="titre-portes">{site.cabinet.nom}, avocats à {site.cabinet.adresse.commune} : particulier ou entreprise ?</h1>
+  <div class="portes__tetes">
+    {publics.map((p) => (
+      <div class:list={['porte', `porte--${p}`, `face--${p}`]}>
+        <h2 class="porte__titre"><a href={u(`/${portes[p].slug}/`)}>{portes[p].titre.split(' ').slice(0, 2).join(' ')}<br />{portes[p].titre.split(' ').slice(2).join(' ')}</a></h2>
+        <p class="porte__intro">{portes[p].apercu.join(' · ')}</p>
+        <a class="btn btn--plein" href={u(`/${portes[p].slug}/`)}>Entrer {portes[p].cote}</a>
+      </div>
+    ))}
+  </div>
+  <div class="couture">
+    <p class="couture__mode">Sur la couture : passez une matière d’un côté.</p>
+    <ul class="couture__fils">
+      {couture.map((f) => (
+        <li class="fil" data-etat={f.depart ?? 'centre'} data-nom={f.etiquette} id={`fil-${f.id}`}>
+          <div class="fil__rail"><div class="fil__etiq" role="group" aria-label={f.etiquette}>
+            <button type="button" data-vers="particulier" aria-pressed={f.depart === 'particulier' ? 'true' : 'false'} aria-controls={`fil-${f.id}`}>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              <span class="fil__long"><span class="sr-only">{f.etiquette} : </span>Côté particulier</span>
+            </button>
+            <span class="fil__nom">{f.etiquette}</span>
+            <button type="button" data-vers="entreprise" aria-pressed={f.depart === 'entreprise' ? 'true' : 'false'} aria-controls={`fil-${f.id}`}>
+              <span class="fil__long"><span class="sr-only">{f.etiquette} : </span>Côté entreprise</span>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+          </div></div>
+          {publics.map((p) => (
+            <div class:list={['fil__texte', `fil__texte--${p}`, `face--${p}`]}>
+              {/* côté particulier de « assurances » : la situation RC familiale d'abord */}
+              <p>« {situationsDe(f.id, p)[0]} » <a class="link fil__suite" href={u(`/matieres/${f.id}/`)}>Voir<span class="sr-only"> la matière {f.etiquette}</span></a></p>
+              <Pastilles matiere={f.id} />
+            </div>
+          ))}
+        </li>
+      ))}
+    </ul>
+    <p class="sr-only" aria-live="polite" data-annonce></p>
+  </div>
+</section>
+
+<script>
+  import { aller, basculer, type Etat } from '../motion/couture';
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('.fil [data-vers]');
+    if (b) basculer(b.closest<HTMLElement>('.fil')!, b.dataset.vers as Etat);
+  });
+  document.addEventListener('keydown', (e) => {
+    const fil = (e.target as Element).closest?.<HTMLElement>('.fil__etiq')?.closest<HTMLElement>('.fil');
+    if (!fil || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault();
+    const cote: Etat = e.key === 'ArrowLeft' ? 'particulier' : 'entreprise';
+    if (fil.dataset.etat !== cote) aller(fil, cote);
+    fil.querySelector<HTMLButtonElement>(`[data-vers="${cote}"]`)?.focus();
+  });
+</script>
+
+<style is:global>
+  .portes { display: flex; flex-direction: column; min-height: calc(100svh - var(--h-header)); padding-bottom: calc(var(--u) * 2); background: linear-gradient(90deg, var(--craie) 50%, var(--petrole) 50%); }
+  /* Les deux battants : la ligne de partage des têtes suit --split (64 % au survol ou focus d'une porte). Les têtes
+     gardent leurs colonnes 50/50 et tiennent dans 36 % : aucune rangée ne saute. La couture, dessous, reste au milieu. */
+  @property --split { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+  .portes__tetes { --split: 50%; display: grid; grid-template-columns: 1fr 1fr; background: linear-gradient(90deg, var(--craie) var(--split), var(--petrole) var(--split)); transition: --split 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @media (min-width: 900px) {
+    .portes__tetes:has(.porte--particulier:is(:hover, :focus-within)) { --split: 64%; }
+    .portes__tetes:has(.porte--entreprise:is(:hover, :focus-within)) { --split: 36%; }
+    .porte__intro { max-width: calc(36vw - var(--gutter) - 1rem); }
+  }
+  @media (prefers-reduced-motion: reduce) { .portes__tetes { transition: none; } }
+  .porte { display: flex; flex-direction: column; align-items: flex-start; gap: var(--u); padding: clamp(1.25rem, 3svh, 2.5rem) var(--gutter) var(--u); background: transparent; }
+  .porte--entreprise { align-items: flex-end; text-align: right; }
+  .porte__titre { font-size: var(--t-porte); line-height: 0.98; }
+  .porte__titre a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
+  .porte__intro { color: var(--c-muted); }
+  .couture { display: flex; flex-direction: column; flex: 1; justify-content: center; }
+  .couture__mode { align-self: center; margin-block: var(--u); padding: 0.3em 1em; border-radius: 999px; background: var(--craie); color: var(--encre); box-shadow: 0 1px 0 rgb(21 21 21 / 0.12); font-size: var(--t-xs); font-weight: 500; }
+  .couture__fils { --etiq: clamp(13.5rem, 22vw, 18rem); position: relative; }
+  /* Le fil de la couture : un point soufre sur la ligne de partage, cousu de haut en bas à l'arrivée. */
+  .couture__fils::before { content: ''; position: absolute; top: -1rem; bottom: -1rem; left: 50%; width: 2px; translate: -1px 0; background: repeating-linear-gradient(to bottom, var(--soufre) 0 12px, transparent 12px 22px); transform-origin: 50% 0; }
+  .fil__nom { cursor: grab; touch-action: pan-y; user-select: none; }
+  .fil--tire .fil__nom { cursor: grabbing; }
+  .fil--tire .fil__etiq { box-shadow: 0 10px 24px -10px rgb(21 21 21 / 0.45); }
+  .motion .couture__fils::before { animation: coudre 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s backwards; }
+  .motion .fil__rail { animation: poser 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .motion .fil:nth-child(1) .fil__rail { animation-delay: 0.35s; }
+  .motion .fil:nth-child(2) .fil__rail { animation-delay: 0.5s; }
+  .motion .fil:nth-child(3) .fil__rail { animation-delay: 0.65s; }
+  .motion .fil:nth-child(4) .fil__rail { animation-delay: 0.8s; }
+  .motion .fil:nth-child(n + 5) .fil__rail { animation-delay: 0.95s; }
+  @keyframes coudre { from { scale: 1 0; } }
+  @keyframes poser { from { scale: 0.72; opacity: 0; } }
+  .fil { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 6.75rem; }
+  /* Le rail porte la position (propriété translate, états CSS) ; GSAP (Draggable, Flip) ne touche que l'étiquette dedans. */
+  .fil__rail { position: absolute; z-index: 1; top: 50%; left: 50%; translate: -50% -50%; width: var(--etiq); }
+  .fil__etiq { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: 52px; border-radius: 999px; background: var(--soufre); color: var(--encre); font-weight: 700; line-height: 1.15; text-align: center; }
+  .fil__etiq:hover { margin-top: -2px; }
+  .fil__etiq button { display: grid; place-items: center; width: 44px; min-height: 52px; border-radius: 999px; color: inherit; }
+  .fil__etiq button:hover, .fil__etiq button[aria-pressed='true'] { background: rgb(21 21 21 / 0.14); }
+  .fil__etiq :focus-visible { outline: 2px solid var(--encre); outline-offset: -4px; border-radius: 999px; }
+  .fil__etiq:focus-within { box-shadow: 0 0 0 2px var(--soufre), 0 0 0 4px var(--encre); }
+  .fil[data-etat='particulier'] .fil__rail { translate: calc(-100% - 0.75rem) -50%; }
+  .fil[data-etat='entreprise'] .fil__rail { translate: 0.75rem -50%; }
+  .fil__long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .fil__texte { display: grid; gap: 0.4rem; padding-block: 0.5rem; background: transparent; font-size: var(--t-s); line-height: 1.4; }
+  .fil__texte--particulier { grid-area: 1 / 1; justify-items: end; text-align: right; padding-inline: var(--gutter) calc(var(--etiq) / 2 + 1rem); }
+  .fil__texte--entreprise { grid-area: 1 / 2; justify-items: start; padding-inline: calc(var(--etiq) / 2 + 1rem) var(--gutter); }
+  .fil__texte p { max-width: 46ch; }
+  .fil[data-etat='particulier'] .fil__texte--particulier { padding-right: calc(var(--etiq) + 1.5rem); }
+  .fil[data-etat='entreprise'] .fil__texte--entreprise { padding-left: calc(var(--etiq) + 1.5rem); }
+  .js .fil[data-etat='centre'] .fil__texte,
+  .js .fil[data-etat='particulier'] .fil__texte--entreprise,
+  .js .fil[data-etat='entreprise'] .fil__texte--particulier { visibility: hidden; }
+  .fil__texte .pastille { width: 36px; height: 36px; }
+  .fil__texte > .muted { display: none; } /* « pas d'avocat désigné en ligne » : dit sur la page de la matière */
+
+  @media (max-width: 899px) {
+    .portes { background: var(--craie); min-height: 0; padding-bottom: 0; }
+    .portes__tetes { grid-template-columns: 1fr; }
+    .porte { justify-content: center; min-height: calc(50svh - var(--h-header) / 2); background: var(--c-bg); padding-block: var(--u); }
+    .porte--entreprise { align-items: flex-start; text-align: left; }
+    .couture { padding: calc(var(--u) * 2) var(--gutter) calc(var(--u) * 3); color: var(--encre); }
+    .couture__fils { display: grid; gap: calc(var(--u) * 2); }
+    .couture__fils::before { content: none; }
+    .fil__nom { cursor: auto; }
+    .fil { grid-template-columns: 1fr; min-height: 0; gap: 0.5rem; }
+    .fil__rail, .fil[data-etat] .fil__rail { position: static; translate: none; width: 100%; }
+    .fil__etiq { grid-template-columns: 1fr 1fr; gap: 0 4px; padding: 4px; border-radius: var(--radius); background: var(--soufre); }
+    .fil__nom { grid-area: 1 / 1 / 2 / -1; padding: 0.6rem; font-size: var(--t-m); }
+    .fil__etiq button { display: flex; justify-content: center; gap: 0.4em; width: 100%; min-height: 46px; border-radius: 8px; font-size: var(--t-xs); }
+    .fil__etiq button[data-vers='particulier'] { grid-area: 2 / 1; background: var(--craie); }
+    .fil__etiq button[data-vers='entreprise'] { grid-area: 2 / 2; background: var(--petrole); color: var(--craie); }
+    .fil__etiq button[aria-pressed='true'] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.25em; }
+    .fil__long { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+    .fil__texte, .fil[data-etat] .fil__texte { grid-area: auto; justify-items: start; text-align: left; padding: 0.9rem 1rem; border-radius: var(--radius); background: var(--c-bg); border: 1px solid var(--c-line); }
+    .js .fil[data-etat='centre'] .fil__texte,
+    .js .fil[data-etat='particulier'] .fil__texte--entreprise,
+    .js .fil[data-etat='entreprise'] .fil__texte--particulier { display: none; }
+  }
+</style>

@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import Lettre from '../components/Lettre.astro';
+import Memo from '../components/Memo.astro';
+import Visage from '../components/Visage.astro';
+import { memos } from '../data/memos';
+import { site, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+import { paver, estimation } from '../lib/paves';
+import { GLYPHES } from '../lib/glyphes';
+
+const c = site.cabinet, h = site.honoraires;
+const personnes = [
+  ...site.avocats.map((a) => ({ nom: a.nom, role: a.role === 'associé' ? 'Avocat associé' : 'Au barreau de Namur, collaboration', photo: a.photo, href: u(`/avocats/#${a.id}`) })),
+  ...site.equipe_administrative.map((m) => ({ nom: m.nom, role: m.role, photo: m.photo, href: u('/avocats/#equipe') })),
+];
+// Ordre de la mosaïque : un paquet par matière, entrecoupé de visages, honoraires, accès et rendez-vous.
+type Item = { t: 'matiere'; i: number } | { t: 'memo'; i: number } | { t: 'visage'; i: number } | { t: 'honoraires' | 'acces' | 'rdv' };
+const items: Item[] = [];
+let visage = 0;
+site.matieres.forEach((m, mi) => {
+  items.push({ t: 'matiere', i: mi });
+  const siens = memos.map((x, i) => ({ x, i })).filter(({ x }) => x.matiere === m.id).sort((a, b) => Number(!a.x.reponse) - Number(!b.x.reponse));
+  siens.forEach(({ i }, k) => {
+    items.push({ t: 'memo', i });
+    if (k === 2 && visage < personnes.length) items.push({ t: 'visage', i: visage++ });
+  });
+  if (mi === 1) items.push({ t: 'honoraires' });
+  if (mi === 2 || mi === 6) items.push({ t: 'rdv' });
+  if (mi === 4) items.push({ t: 'acces' });
+});
+while (visage < personnes.length) items.push({ t: 'visage', i: visage++ });
+const ordre = new Map(items.flatMap((it, o) => (it.t === 'memo' ? [[memos[it.i].id, o] as [string, number]] : [])));
+
+// Premier rendu : module de 1440 × 900 (≈ 143 × 67 px, nom sur toute la largeur) ; scripts/noms.ts recompose par mesure.
+const mot = [...'HEGER'];
+const paves = paver(mot.map((l) => GLYPHES[l]), memos.map((m) => ({ id: m.id, titre: m.titre, faq: !!m.reponse })), estimation(143, 67));
+const pris = new Set(paves.map((p) => p.id));
+---
+<Base>
+  <div data-nom data-matiere="accueil" data-questions={u('/questions/')}>
+    <section class="nom">
+      <h1 class="sr-only">{c.nom}</h1>
+      <div class="nom__paves">
+        <div class="nom__ligne">{[0, 1, 2].map((i) => <Lettre glyphe={mot[i]} index={i} paves={paves} ordre={ordre} />)}</div>
+        <div class="nom__ligne nom__ligne--2">{[3, 4].map((i) => <Lettre glyphe={mot[i]} index={i} paves={paves} ordre={ordre} />)}</div>
+        <div class="nom__accroche">
+          <p class="nom__slogan">{c.accroche}</p>
+          <p>Avocats au barreau de {c.adresse.commune}. Chaque pavé du nom est une question traitée par le cabinet.</p>
+        </div>
+      </div>
+      <div class="nom__plein" aria-hidden="true">
+        {mot.map((l) => <div class="lettre">{GLYPHES[l].flatMap((ligne, r) => [...ligne].map((v, col) => v === '1' && <span class="pave pave--plein" style={`grid-area:${r + 1}/${col + 1}`}></span>))}</div>)}
+      </div>
+      <div class="nom__mobile">
+        <p class="nom__slogan">{c.accroche}</p>
+        <p>{c.nom}, barreau de {c.adresse.commune}.</p>
+      </div>
+      <div class="nom__cles" data-cles aria-label="Une question par lettre du nom"></div>
+    </section>
+
+    <h2 class="sr-only">Matières, questions, équipe, honoraires et accès</h2>
+    <section class="mosaique" data-reserve>
+      {items.map((it, o) => {
+        if (it.t === 'memo') return pris.has(memos[it.i].id) ? null : <Memo memo={memos[it.i]} o={o} />;
+        if (it.t === 'matiere') {
+          const m = site.matieres[it.i];
+          return <a class="tuile t-matiere" data-o={o} href={u(`/matieres/${m.id}/`)}><h3>{m.nom}</h3><span>{m.faq.length} réponses</span></a>;
+        }
+        if (it.t === 'visage') return <Visage {...personnes[it.i]} o={o} />;
+        if (it.t === 'honoraires') return (
+          <a class="tuile t-info" data-o={o} href={u('/honoraires/')}><h3>Honoraires</h3><p>Taux horaire indicatif : {h.taux_horaire_indicatif}</p><span>Toute la méthode</span></a>
+        );
+        if (it.t === 'acces') return (
+          <a class="tuile t-info" data-o={o} href={u('/contact/')}><h3>Accès</h3><p>{adresseLigne()}</p><p>{c.mention_horaires}</p><span>Heures et juridictions</span></a>
+        );
+        return <a class="tuile t-rdv" data-o={o} href={u('/rendez-vous/')}><h3>Rendez-vous</h3><p>{c.mention_horaires}</p><span>Demander un rendez-vous</span></a>;
+      })}
+      <div class="tuile t-fin" data-o={items.length}>
+        <p>Une question proche de la vôtre ?</p>
+        <a class="btn btn--citron" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+        <a class="btn btn--clair" href={telHref()}>{c.telephone}</a>
+      </div>
+    </section>
+  </div>
+</Base>
+<script src="../scripts/noms.ts"></script>

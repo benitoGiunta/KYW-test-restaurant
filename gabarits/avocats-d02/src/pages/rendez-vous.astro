@@ -1,0 +1,84 @@
+---
+// Premier rendez-vous : déroulé et formulaire V1 (matière et avocat préremplis par l'URL).
+import Base from '../layouts/Base.astro';
+import Phrase from '../components/Phrase.astro';
+import Exemple from '../components/Exemple.astro';
+import { site, d02, telHref } from '../data/site';
+const p = d02.phrases.rdv;
+const r = site.rendez_vous;
+const c = site.cabinet;
+const x = d02.exemples;
+---
+<Base title="Premier rendez-vous" description={`Préparer un premier rendez-vous avec ${c.nom}.`}>
+  <Phrase texte={p.texte} pilule={p.pilule} portrait={d02.portraits.rdv} />
+
+  <section class="section section--lin">
+    <div class="wrap douze">
+      <div class="reponse__reprise">
+        <h2 class="titre" data-split="lines">Le déroulé</h2>
+        <ol class="etapes">{r.etapes.map((e) => <li><h3>{e.titre} {e.placeholder && <Exemple />}</h3><p>{e.texte}</p></li>)}</ol>
+        <p>Durée : {x.premierRdvDuree} <Exemple /></p>
+        <p>Coût : {x.premierRdvCout} <Exemple /></p>
+        <h3>À apporter {r.documents_statut?.placeholder && <Exemple />}</h3>
+        <ul>{r.documents.map((d) => <li>{d}</li>)}</ul>
+      </div>
+      <form class="reponse__suite formulaire" data-rdv data-email={c.email}>
+        <fieldset>
+          <legend><span>1/3</span> De quoi s’agit-il ?</legend>
+          <label>Matière
+            <select name="matiere">{site.matieres.map((m) => <option value={m.id}>{m.nom}</option>)}<option value="">Je ne sais pas</option></select>
+          </label>
+          <label>Avocat
+            <select name="avocat"><option value="">Peu importe</option>{site.avocats.map((a) => <option value={a.id}>{a.nom}</option>)}</select>
+          </label>
+          <label>Votre situation<textarea name="message" rows="4" required></textarea></label>
+          <label>Partie adverse (vérification des conflits d’intérêts)<input type="text" name="partie_adverse" /></label>
+          <label>Urgence<select name="urgence"><option>Pas d’urgence</option><option>Audience ou délai proche</option></select></label>
+          <label>Date d’audience, le cas échéant<input type="date" name="date_audience" /></label>
+        </fieldset>
+        <fieldset>
+          <legend><span>2/3</span> Où et quand ?</legend>
+          <label class="choix"><input type="radio" name="mode" value="Au cabinet" checked /> Au cabinet</label>
+          <label class="choix"><input type="radio" name="mode" value={x.visio} /> {x.visio} <Exemple /></label>
+          <label>Disponibilités <Exemple />
+            <select name="creneau">{x.disponibilites.map((d) => <option>{d}</option>)}</select>
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend><span>3/3</span> Qui êtes-vous ?</legend>
+          <label>Vous êtes<select name="profil"><option>Particulier</option><option>Entreprise</option></select></label>
+          <label>Protection juridique<select name="assurance"><option>Je ne sais pas</option><option>Oui</option><option>Non</option></select></label>
+          <label>Nom<input type="text" name="nom" autocomplete="name" required /></label>
+          <label>Téléphone<input type="tel" name="telephone" autocomplete="tel" required /></label>
+        </fieldset>
+        <p class="note">{d02.secret}</p>
+        <p class="note">Formulaire de démonstration sans serveur : la validation prépare un e-mail dans votre messagerie.</p>
+        <div class="actions">
+          <button class="btn btn--plein" type="submit">Préparer ma demande</button>
+          <a class="link" href={telHref()}>{c.telephone}</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const q = new URLSearchParams(location.search);
+    for (const nom of ['matiere', 'avocat']) {
+      const s = form.elements.namedItem(nom) as HTMLSelectElement | null;
+      const v = q.get(nom);
+      if (s && v && [...s.options].some((o) => o.value === v)) s.value = v;
+    }
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import Vignette from '../components/Vignette.astro';
+import { site } from '../data/site';
+import { pile, roleDe } from '../data/pile';
+import { asset, u } from '../lib/url';
+const c = site.cabinet;
+const bandes = ['bayet', 'fauconval', 'laloux', 'vranckx'];
+const court = (id: string) => pile.find((f) => f.id === id);
+---
+<Base title="Avocats" description={`Les avocats de ${c.nom} au barreau de ${c.barreau}.`}>
+  <Tete titre="Les avocats" repere={`Barreau de ${c.barreau}`} ton="brun" scene="accueil" alt="On pousse la porte du cabinet.">
+    <p class="chapo">{c.presentation}</p>
+    <div class="actions"><a class="btn btn--plein" href={u('/rendez-vous/')}>Prendre rendez-vous</a></div>
+  </Tete>
+
+  <section class="panneau panneau--sombre bloc" aria-label="Avocats">
+    {site.avocats.map((a) => (
+      <article class="bande" id={a.id} data-reveal="up">
+        {bandes.includes(a.id)
+          ? <img class="bande__photo" src={asset(`/photos/b-${a.id}-960.webp`)} srcset={`${asset(`/photos/b-${a.id}-640.webp`)} 640w, ${asset(`/photos/b-${a.id}-960.webp`)} 960w`} sizes="(min-width: 900px) 34vw, 100vw" alt={`Portrait de Me ${a.nom}`} width="960" height="416" loading="lazy" decoding="async" />
+          : <div class="bande__vignette"><Vignette id={a.id} nom={a.nom} /></div>}
+        <div>
+          <h2 class="titre titre--m">Me {a.nom}</h2>
+          <p class="bande__role">{roleDe(a.id, a.role)}{a.inscription ? `, au barreau depuis ${a.inscription}` : ''}</p>
+          {a.presentation && <p>{a.presentation.replace(/^"|"$/g, '')}</p>}
+          {a.parcours && <details><summary>Parcours</summary><ul>{a.parcours.replace(/^"|"$/g, '').split('\n').filter(Boolean).map((l) => <li>{l}</li>)}</ul></details>}
+          {a.publications.length > 0 && <details><summary>Publications</summary><ul>{a.publications.map((p) => <li>{p}</li>)}</ul></details>}
+          <ul class="etiquettes">
+            {a.matieres.map((m) => court(m) && <li><a href={u(`/matieres/${m}/`)}>{court(m)!.court}</a></li>)}
+          </ul>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="panneau panneau--pale bloc" aria-labelledby="t-admin">
+    <h2 class="titre titre--l" id="t-admin">Au secrétariat</h2>
+    <div class="deux">
+      {site.equipe_administrative.map((p) => {
+        const id = p.photo?.includes('laloux') ? 'laloux' : 'vranckx';
+        return (
+          <figure class="portrait">
+            <img src={asset(`/photos/b-${id}-640.webp`)} alt={`Portrait de ${p.nom}`} width="640" height="277" loading="lazy" decoding="async" />
+            <figcaption><strong>{p.nom}</strong>, {p.role}{p.depuis ? `, au cabinet depuis ${p.depuis}` : ''}</figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="panneau panneau--brun bloc bloc--deux" aria-labelledby="t-methode">
+    <h2 class="titre titre--l" id="t-methode">Ce que fait le cabinet</h2>
+    <div class="situations">
+      {site.services.map((s) => (
+        <details><summary>{s.titre}</summary><p>{s.texte}</p><ul>{s.questions.map((q) => <li>{q}</li>)}</ul></details>
+      ))}
+    </div>
+  </section>
+
+  <section class="panneau panneau--celadon bloc bloc--deux" aria-labelledby="t-valeurs">
+    <div>
+      <h2 class="titre titre--l" id="t-valeurs">Valeurs et réseau</h2>
+      {c.formation && <p>{c.formation}</p>}
+      {c.reseau && <p>{c.reseau}</p>}
+    </div>
+    <dl class="valeurs">{c.valeurs.map((v) => <><dt>{v.titre}</dt><dd>{v.texte}</dd></>)}</dl>
+  </section>
+</Base>

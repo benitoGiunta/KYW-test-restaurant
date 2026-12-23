@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Ecran from '../components/Ecran.astro';
+import Appel from '../components/Appel.astro';
+import Photo from '../components/Photo.astro';
+import { site } from '../data/site';
+const c = site.cabinet;
+const memeTexte = (a: string, b: string) => a.replace(/[’']/g, "'").trim() === b.replace(/[’']/g, "'").trim();
+const valeurs = c.valeurs.filter((v) => !memeTexte(v.texte, c.presentation));
+---
+<Base title="Les avocats" description={`Les avocats et l’équipe de ${c.nom} à ${c.adresse.commune}.`}>
+  <Ecran lignes={['Qui', 'vous défend']} label="Qui vous défend" />
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">{c.nom}</h2>
+      <div class="stack"><p class="lead">{c.presentation}</p>{c.formation && <p class="texte">{c.formation}</p>}{c.reseau && <p class="texte">{c.reseau}</p>}</div>
+      <ul class="rangs">{valeurs.map((v) => <li><div class="rang"><strong>{v.titre}</strong><br /><span class="muted">{v.texte}</span></div></li>)}</ul>
+    </div>
+  </section>
+  {site.avocats.map((a) => (
+    <section class="ligne" id={a.id} style="scroll-margin-top: 70px">
+      <div class="tri">
+        <div class="stack">
+          <h2 class="titre titre--l">Me {a.nom}</h2>
+          <p class="muted">{a.role}{a.inscription ? `, au barreau depuis ${a.inscription}` : ''}</p>
+          {a.presentation && <p class="texte">{a.presentation}</p>}
+        </div>
+        <div class="stack">
+          <ul class="rangs">{a.matieres_preferentielles.map((m) => <li><div class="rang">{m}</div></li>)}</ul>
+          {a.publications.map((p) => <p class="texte muted">{p}</p>)}
+        </div>
+        {a.photo && a.id !== 'van-helleputte'
+          ? <figure class="portrait" style="aspect-ratio: 1"><Photo src={a.photo} alt={`Portrait de Me ${a.nom}`} /></figure>
+          : a.photo ? <figure class="portrait" style="max-width: 172px"><Photo src={a.photo} alt={`Portrait de Me ${a.nom}`} /></figure> : <div />}
+      </div>
+    </section>
+  ))}
+  <section class="ligne ligne--claire">
+    <div class="tri">
+      <h2 class="titre titre--l">Le secrétariat</h2>
+      <ul class="rangs tri__2">{site.equipe_administrative.map((p) => <li><div class="rang rang--geant">{p.nom}<br /><span style="font: 400 var(--t-body) var(--f-body); text-transform: none">{p.role}{p.depuis ? `, depuis ${p.depuis}` : ''}</span></div></li>)}</ul>
+    </div>
+  </section>
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">Ce que fait le cabinet</h2>
+      <div class="tri__2">{site.services.map((s) => <div class="ligne ligne--serree" style="padding-inline: 0"><h3 class="sous">{s.titre}</h3><p class="texte">{s.texte}</p>{s.questions.length > 0 && <ul>{s.questions.map((q) => <li>{q}</li>)}</ul>}</div>)}</div>
+    </div>
+    <Appel />
+  </section>
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">Publications</h2>
+      <ul class="rangs tri__2">{site.publications.map((p) => <li><div class="rang"><strong>{p.titre}</strong><br /><span class="muted">{(() => { const a = site.avocats.find((x) => x.id === p.auteur); return a ? `Me ${a.nom}` : p.auteur; })()}{p.annee ? `, ${p.annee}` : ''}{p.resume ? `. ${p.resume}` : ''}</span></div></li>)}</ul>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,46 @@
+---
+// La table : sélecteur de situation, documents, farde, bouton toujours actif, badge de l'assistante.
+// Sans JS, les étiquettes mènent à la page de chaque situation ; avec JS (accueil), la table change sur place.
+import Doc from './Doc.astro';
+import Badge from './Badge.astro';
+import { pieces, situations, assistante, listeIllustrative } from '../data/site';
+import { u } from '../lib/url';
+interface Props { situation?: string; titre: string; surPlace?: boolean; referent?: { nom: string; role: string; photo?: string | null } }
+const { situation = situations[0].id, titre, surPlace = false, referent } = Astro.props;
+const active = situations.find((s) => s.id === situation)!;
+const affichees = surPlace ? pieces.map((p) => p.id) : active.pieces;
+// Ordre du DOM = ordre des pièces de la situation active (lecture et tabulation).
+const ids = [...active.pieces, ...affichees.filter((id) => !active.pieces.includes(id))];
+---
+<section class:list={['table-zone wrap', { 'table-zone--situation': !surPlace }]} data-table data-surplace={surPlace ? '' : undefined}>
+  <div class="table-zone__tete">
+    <h1>{titre}</h1>
+    <nav class="situations" aria-label="Choisir votre situation">
+      {situations.map((s) => <a href={u(`/situations/${s.id}/`)} data-situation={s.id} data-pieces={s.pieces.join(',')} data-phrase={s.phrase} aria-current={s.id === situation ? 'true' : undefined}>{s.label}</a>)}
+    </nav>
+  </div>
+  <p class="table-zone__phrase lead muted" data-phrase-cible aria-live="polite">« {active.phrase} »</p>
+  <div class="table">
+    <div class="table__docs" role="group" aria-label="Documents à cocher dans la farde">
+      {ids.map((id) => <Doc id={id} slot={active.pieces.indexOf(id) + 1 || undefined} cache={!active.pieces.includes(id)} />)}
+    </div>
+    <div class="farde" data-farde>
+      {!surPlace && <span class="farde__onglet">Dossier · {active.label}</span>}
+      <p class="farde__titre">Votre farde du premier rendez-vous</p>
+      <p class="farde__compte"><span data-farde-compte aria-live="polite">0 pièce</span> <span class="farde__sur">sur <span data-farde-attendu>{active.pieces.length}</span> utiles</span></p>
+      <div class="farde__interieur">
+        <ol class="farde__places" aria-label="Pièces utiles pour cette situation">
+          {ids.map((id) => pieces.find((x) => x.id === id)!).map((p) => <li data-emplacement={p.id} hidden={!active.pieces.includes(p.id)}><span class="farde__case" aria-hidden="true"></span>{p.nom}</li>)}
+        </ol>
+        <div class="farde__autres" hidden><p>Gardées d’une autre situation</p><ul data-farde-liste></ul></div>
+        <p class="farde__facultatif" data-farde-vide>Facultatif : le bouton marche sans farde.</p>
+      </div>
+      <p class="farde__note">{listeIllustrative}.</p>
+      <span class="farde__rabat" aria-hidden="true"><span data-farde-compte>0 pièce</span><span>pour l'accueil</span></span>
+    </div>
+    <div class="table__cote">
+      {referent ? <Badge nom={referent.nom} role={referent.role} photo={referent.photo ?? null} eager /> : <Badge nom={assistante.nom} role={assistante.role} photo={assistante.photo} tel eager />}
+      <a class="btn btn--primary" href={u('/rendez-vous/')} data-demande>Demander un rendez-vous <span class="btn__compte" data-farde-badge hidden>0</span></a>
+    </div>
+  </div>
+</section>

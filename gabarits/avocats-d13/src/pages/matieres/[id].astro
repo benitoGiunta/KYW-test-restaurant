@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import Affiche from '../../components/Affiche.astro';
+import { panneau } from '../../lib/cabinet';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return panneau.map((m, i) => ({ params: { id: m.id }, props: { m, avant: panneau[(i + 8) % panneau.length], apres: panneau[(i + 1) % panneau.length] } }));
+}
+const { m, avant, apres } = Astro.props;
+---
+<Base title={m.nom} description={`${m.nom} : ${m.situation}`} ton={m.ton}>
+  <div class="page-tete">
+    <Affiche marque={m.numero} titre={m.nom} ton={m.ton} situation={m.situation} noms={m.noms}
+      cta={{ href: u(`/rendez-vous/?matiere=${m.id}`), label: 'Rendez-vous pour cette matière' }} />
+  </div>
+  <section class={`chapitre ton-${m.ton === 'char' ? 'noir' : 'char'}`}>
+    <div class="six">
+      <p class="affiche__situation">{m.resume}</p>
+    </div>
+    <h2 class="chapitre__titre" style="margin-top:4rem">Situations</h2>
+    <ul class="liste six">{m.situations.map((s) => <li>« {s} »</li>)}</ul>
+  </section>
+  {m.sous_matieres && m.sous_matieres.length > 0 && (
+    <section class={`chapitre ton-${m.ton}`}>
+      <h2 class="chapitre__titre">Dans cette matière</h2>
+      <div class="duo">{m.sous_matieres.map((s) => <div class="bloc"><h3>{s.titre}</h3>{s.resume && <p>{s.resume}</p>}</div>)}</div>
+    </section>
+  )}
+  {m.faq.length > 0 && (
+    <section class={`chapitre ton-${m.ton === 'char' ? 'noir' : 'char'}`}>
+      <h2 class="chapitre__titre">Questions</h2>
+      <div class="duo">{m.faq.map((f) => <div class="bloc"><h3>{f.q}</h3><p>{f.r}</p></div>)}</div>
+    </section>
+  )}
+  <section class={`chapitre ton-${m.ton}`}>
+    {(m.memos.length > 0 || m.publications.length > 0) && (
+      <div class="duo">
+        {m.memos.length > 0 && (
+          <div class="bloc"><h2>Mémos</h2><ul class="liste">{m.memos.map((x) => <li><a class="link" href={x.url} rel="noopener">{x.titre}</a></li>)}</ul></div>
+        )}
+        {m.publications.length > 0 && (
+          <div class="bloc"><h2>Publications</h2><ul class="liste">{m.publications.map((p) => <li>{p.titre}{p.resume && `. ${p.resume}`}</li>)}</ul></div>
+        )}
+      </div>
+    )}
+    <div class="six" style="margin-top:4rem">
+      <h2>Votre dossier</h2>
+      <p>Décrivez votre situation au cabinet avant le rendez-vous.</p>
+      <p class="affiche__actions"><a class="btn" href={u(`/rendez-vous/?matiere=${m.id}#exposer`)}>Exposer un dossier</a></p>
+      <p class="affiche__actions">
+        <a class="link" href={u(`/matieres/${avant.id}/`)}>Précédente : {avant.numero} {avant.court}</a>
+        <a class="link" href={u(`/matieres/${apres.id}/`)}>Suivante : {apres.numero} {apres.court}</a>
+      </p>
+    </div>
+  </section>
+</Base>

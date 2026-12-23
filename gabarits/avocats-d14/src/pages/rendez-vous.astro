@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Route from '../components/Route.astro';
+import { site, fils, libelles } from '../data/site';
+import { telHref } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet, r = site.rendez_vous;
+const voies = fils.famille.forme === 'fourche' ? fils.famille.voies : [];
+---
+<Base title="Premier rendez-vous">
+  <Route titre="Premier" italique="rendez-vous" jalons={[{ nom: 'Prendre rendez-vous', href: '#demande' }, { nom: libelles.exposer, href: u('/contact/#exposer') }]}>
+    <p class="lead">{c.accroche}</p>
+    <p>{c.mention_horaires}. <a class="link" href={telHref()}>{c.telephone}</a></p>
+  </Route>
+  <div class="section wrap cols">
+    <section id="demande">
+      <h2 class="section__title">Votre <em>demande</em></h2>
+      <form class="form" data-rdv action={`mailto:${c.email}`} method="post" enctype="text/plain">
+        <label>Nom et prénom<input name="nom" autocomplete="name" required /></label>
+        <label>Téléphone<input name="telephone" type="tel" autocomplete="tel" required /></label>
+        <label>Courriel<input name="courriel" type="email" autocomplete="email" /></label>
+        <label>Vous êtes<select name="profil"><option>Un particulier</option><option>Une entreprise</option></select></label>
+        <label>Matière<select name="matiere"><option value="">Je ne sais pas encore</option>{site.matieres.map((m) => <option value={m.id}>{m.nom}</option>)}</select></label>
+        <label>Voie (divorce)<select name="voie"><option value="">Pas encore choisie</option>{voies.map((v) => <option value={v.id}>{v.nom}</option>)}</select></label>
+        <label>Partie adverse (pour vérifier l’absence de conflit d’intérêts)<input name="partie_adverse" /></label>
+        <label>Date d’audience, le cas échéant<input name="date_audience" type="date" /></label>
+        <label>Est-ce urgent ?<select name="urgence"><option>Non</option><option>Oui</option></select></label>
+        <label>Assurance protection juridique<select name="assurance"><option>Je ne sais pas</option><option>Oui</option><option>Non</option></select></label>
+        <label>Créneaux qui vous conviennent<input name="creneaux" /></label>
+        <label>En quelques mots<textarea name="message" rows="4"></textarea></label>
+        <p class="muted">Ce formulaire ouvre votre messagerie. N’y joignez aucune information confidentielle. <a class="link" href={site.mentions.confidentialite} rel="noopener">Vie privée</a></p>
+        <button class="btn btn--primary" type="submit">Préparer ma demande</button>
+      </form>
+    </section>
+    <section>
+      <h2 class="section__title">Sur ce <em>chemin</em></h2>
+      <ol class="liste">{r.etapes.map((e) => <li><strong>{e.titre}</strong> {e.illustratif && <span class="tag">exemple</span>}<br />{e.texte}</li>)}</ol>
+      <h3 class="serif" style="font-size:var(--t-m);margin-top:2rem">À apporter <span class="tag">exemple</span></h3>
+      <ul class="liste">{r.documents.map((d) => <li>{d}</li>)}</ul>
+    </section>
+  </div>
+</Base>
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const f = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!f) return;
+    const q = new URLSearchParams(location.search);
+    for (const n of ['matiere', 'voie']) {
+      const v = q.get(n), s = f.elements.namedItem(n) as HTMLSelectElement;
+      if (v && [...s.options].some((o) => o.value === v)) s.value = v;
+    }
+  });
+</script>

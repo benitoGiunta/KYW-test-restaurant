@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { site, type Matiere } from '../../data/site';
+import { situations, tons, textes, avocatsDe, phrase } from '../../data/situations';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: Matiere };
+const avocats = avocatsDe(m);
+const siennes = situations.filter((s) => s.matiere.id === m.id);
+---
+<Base title={m.nom.length > 48 ? `${m.nom.slice(0, 48).replace(/[\s,]+\S*$/, "")}…` : m.nom} description={`${m.nom} : situations, questions fréquentes et rendez-vous avec le cabinet.`}>
+  <div data-ton={tons[m.id]}>
+    <section class="entete"><div class="wrap"><h1>{m.nom}</h1><p class="lead">{phrase(m.resume)}</p></div></section>
+    <section class="section">
+      <div class="wrap duo">
+        <div>
+          <h2 class="section__title">Les situations</h2>
+          <ul class="lignes">{siennes.map((s) => <li><a class="link" href={u(`/situations/${s.slug}/`)}>{s.texte}</a></li>)}</ul>
+        </div>
+        <div class="carte">
+          <h2 class="panneau__q">Qui s’en occupe</h2>
+          <ul class="qui">
+            {avocats.length === 0 && <li>{textes.cabinetSeul}</li>}
+            {avocats.map((a) => <li>{a.photo && <Photo src={a.photo} alt="" />}<span>Me {a.nom}</span></li>)}
+          </ul>
+          <a class="btn btn--primary" href={u(`/rendez-vous/?matiere=${m.id}`)}>{textes.rdv}</a>
+        </div>
+      </div>
+    </section>
+    {m.sous_matieres?.some((x) => x.resume) && (
+      <section class="section"><div class="wrap">
+        <h2 class="section__title">Dans le détail</h2>
+        <ul class="lignes">{m.sous_matieres.map((x) => <li><h3>{x.titre.replace('Finacier', 'Financier')}</h3>{x.resume && <p>{phrase(x.resume)}</p>}</li>)}</ul>
+      </div></section>
+    )}
+    <section class="section">
+      <div class="wrap">
+        <h2 class="section__title">Questions fréquentes</h2>
+        <div class="faq">{m.faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}</div>
+        <p class="panneau__source">Extraits de la FAQ du cabinet. Votre cas peut différer : demandez un avis.</p>
+      </div>
+    </section>
+  </div>
+</Base>

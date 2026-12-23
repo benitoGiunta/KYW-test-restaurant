@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import Para from '../../components/Para.astro';
+import Annot from '../../components/Annot.astro';
+import Agrafe from '../../components/Agrafe.astro';
+import Ex from '../../components/Ex.astro';
+import { site, dossier, exemples, type Avocat } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.avocats.map((a) => ({ params: { id: a.id }, props: { a } }));
+}
+const { a } = Astro.props as { a: Avocat };
+const matieres = site.matieres.filter((m) => m.avocats.includes(a.id));
+const publications = site.publications.filter((p) => p.auteur === a.id);
+---
+<Base title={a.nom} description={a.presentation ?? undefined} folio="§ 1 Qui tient le dossier">
+  <Para num="1" titre="Qui tient le dossier" premier>
+    <p class="muted petit">{dossier.reference} · <a class="link" href={u('/avocats/')}>tous les avocats</a></p>
+    <h1>{a.nom}</h1>
+    <p>Avocat · {a.role}{a.inscription && <>, inscription au barreau de <Annot>{a.inscription}</Annot></>}</p>
+    {a.presentation && <p class="serif" style="font-size: var(--t-m)">{a.presentation}</p>}
+    <h2>Matières <Annot>préférentielles</Annot></h2>
+    <ul class="registre">{a.matieres_preferentielles.map((m) => <li><p style="padding-block: 0.6rem">{m}</p></li>)}</ul>
+    {matieres.length > 0 && <p class="actions petit">{matieres.map((m) => <a class="link" href={u(`/matieres/${m.id}/`)}>{m.nom}</a>)}</p>}
+    {a.parcours && <div><h3>Parcours</h3><ul>{a.parcours.split('\n').map((l) => <li>{l}</li>)}</ul></div>}
+    {publications.length > 0 && <div><h3>Publications</h3><ul>{publications.map((p) => <li>« {p.titre} »{p.resume && `. ${p.resume}`}</li>)}</ul></div>}
+    <p><strong>Langues :</strong> {a.langues?.join(', ') ?? <>{exemples.langues} <Ex /></>}</p>
+    <Fragment slot="marge">
+      <Agrafe portrait critical src={a.photo} alt={a.nom} legende={a.photo ? a.nom : 'Portrait à fournir'} />
+      <p class="note">Les matières sont celles que l’avocat déclare ; aucune n’est un titre de spécialiste.</p>
+    </Fragment>
+  </Para>
+</Base>
