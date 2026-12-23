@@ -32,8 +32,8 @@ export const philo = [
 ];
 
 export const agenda = [
-  { quand: '21 et 22 décembre 2026', titre: 'Stage Cuisine de fêtes et de partage', detail: 'Enfants de 6 à 12 ans, en collaboration avec Les Epicurieux.', href: 'stages-pour-enfants/' },
   { quand: 'Les mardis après l’école', titre: 'Ateliers de cuisine pour enfants', detail: 'Enfants de 6 à 12 ans, ateliers extrascolaires pour l’asbl Les Epicurieux.', href: 'ateliers-extrascolaires/' },
+  { quand: 'Pendant les congés', titre: 'Stages de cuisine pour enfants', detail: 'Le stage « Cuisine de fêtes et de partage » a eu lieu les 21 et 22 décembre 2026, avec Les Epicurieux.', href: 'stages-pour-enfants/' },
   { quand: 'Sur demande', titre: 'Ateliers culinaires', detail: 'Entre adultes ou en parent-enfant(s), en groupe privé dès 8 personnes.', href: 'ateliers/' },
   { quand: 'Sur demande', titre: 'Teambuilding culinaire', detail: 'Chez vous, à Wépion ou à La Plante.', href: 'teambuilding/' },
 ];
