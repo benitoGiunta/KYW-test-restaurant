@@ -15,9 +15,11 @@
 - QA : débordements OK à 1440x900, 1280x640, 390x844, 390x664, 320x568 ; clics d'en-tête, mouvement réduit, console sans erreur ; audit 0 FAIL, 8 WARN.
 - Grep déontologie : « spécialiste » (sourcé) et encodages d'URL seulement. Build OK.
 
-## Reste (phase 3)
-- Captures complètes et contrôle des contrastes ; RAPPORT.md ; `pnpm index` ; publication.
-- WARN assumés : phrases répétées (bouton et adresse des affiches), robots.txt/sitemap (racine de QA).
+## Phase 3 (QA, faite, 23/12/2026)
+- CLS des polices, contraste du pied KYW, survol du sigle, intertitres Mentions corrigés ; build OK, audit 0 FAIL ; RAPPORT.md écrit.
+
+## Reste
+- Publication (hors de cette phase).
 
 ## Décisions et hypothèses
 - Barreau « Namur-Dinant » (filtre NAM de l'annuaire) ; BAJ de Namur d'après la déontologie § 6.

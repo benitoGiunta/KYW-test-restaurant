@@ -1,4 +1,9 @@
 ---
+// `?url` : même fichier haché que celui des @font-face, sinon le préchargement est perdu.
+import f900 from '../../public/fonts/cabinet-grotesk-900-normal.woff2?url';
+import f800 from '../../public/fonts/cabinet-grotesk-800-normal.woff2?url';
+import f500 from '../../public/fonts/cabinet-grotesk-500-normal.woff2?url';
+import f400 from '../../public/fonts/cabinet-grotesk-400-normal.woff2?url';
 import { ClientRouter } from 'astro:transitions';
 import { site, telHref, description as descriptionSite } from '../data/site';
 import { asset } from '../lib/url';
@@ -26,7 +31,7 @@ const ogImage = new URL(asset(image), siteUrl).href;
 
 // Polices : un <link rel="preload"> par woff2 utilisé au-dessus de la ligne de flottaison (fichiers dans public/fonts/).
 // Le socle n'embarque aucune police (styles neutres) ; un gabarit remplit cette liste et les @font-face de tokens.css.
-const polices = ['/fonts/cabinet-grotesk-900-normal.woff2', '/fonts/cabinet-grotesk-500-normal.woff2'];
+const polices = [f900, f800, f500, f400];
 
 // Seules les données prouvées entrent dans le JSON-LD.
 const jsonLd = {
@@ -73,7 +78,7 @@ const jsonLd = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    {polices.map((p) => <link rel="preload" as="font" type="font/woff2" href={asset(p)} crossorigin />)}
+    {polices.map((p) => <link rel="preload" as="font" type="font/woff2" href={p} crossorigin />)}
     <slot name="head" />
     <!-- Avant le premier rendu : marque JS + motion pour que les états « caché avant reveal » ne clignotent jamais. -->
     <script is:inline>
