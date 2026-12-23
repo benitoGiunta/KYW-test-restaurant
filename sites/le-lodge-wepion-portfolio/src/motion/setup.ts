@@ -1,5 +1,5 @@
 // Motion « Guinguette » : loader nappe, rideau corail depuis le bas, objets qui tombent et rebondissent puis se saisissent
-// (Draggable + inertie maison par quickTo), table de tirages draggables, « Avis » qui sort du flou, marquee d'état.
+// (Draggable + inertie maison par quickTo), table de tirages draggables, « Avis » qui sort du flou.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Draggable } from 'gsap/Draggable';
@@ -24,31 +24,12 @@ export function setupMotion() {
   });
 
   onPage(({ intro }) => {
-    const cleanups = [marquee(), heroObjets(intro), table(), avis()];
+    const cleanups = [heroObjets(intro), table(), avis()];
     return () => cleanups.forEach((c) => c());
   });
 }
 
 /** Bandeau d'état : texte statique (fermeture), copies jusqu'à couvrir la fenêtre, pause (bouton, survol, focus), aucun horaire. */
-function marquee() {
-  const root = document.querySelector<HTMLElement>('[data-marquee]');
-  if (!root) return () => {};
-  const groupes = [...root.querySelectorAll<HTMLElement>('.marquee__groupe')];
-  const copies: HTMLElement[] = [];
-  if (!prefersReducedMotion() && groupes[0]) {
-    const l = groupes[0].getBoundingClientRect().width || 1;
-    const n = Math.max(0, Math.ceil(window.innerWidth / l) - 1);
-    groupes.forEach((g) => {
-      const base = [...g.children] as HTMLElement[];
-      for (let k = 0; k < n; k++) base.forEach((c) => { const x = c.cloneNode(true) as HTMLElement; x.setAttribute('aria-hidden', 'true'); g.appendChild(x); copies.push(x); });
-    });
-  }
-  const bouton = root.querySelector<HTMLButtonElement>('[data-marquee-pause]');
-  const basculer = () => bouton?.setAttribute('aria-pressed', String(root.classList.toggle('is-paused')));
-  bouton?.addEventListener('click', basculer);
-  return () => { bouton?.removeEventListener('click', basculer); root.classList.remove('is-paused'); copies.forEach((c) => c.remove()); };
-}
-
 /** Rend un élément saisissable : Draggable x,y borné au parent, zIndex au drag, inertie maison, flèches au clavier. */
 function saisissable(el: HTMLElement, bounds: HTMLElement, opts: { exclure?: HTMLElement | null; rebond?: boolean } = {}) {
   let z = 10;
@@ -67,7 +48,7 @@ function saisissable(el: HTMLElement, bounds: HTMLElement, opts: { exclure?: HTM
       const cibleX = gsap.utils.clamp(d.minX, d.maxX, d.x + vx * 140);
       const cibleY = gsap.utils.clamp(d.minY, d.maxY, d.y + vy * 140);
       if (opts.exclure && chevauche(el, opts.exclure)) {
-        gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: opts.rebond ? 'bounce.out' : 'power3.out', onComplete: () => { d.update(); el.classList.add('is-flottant'); } });
+        gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: 'power3.out', onComplete: () => { d.update(); el.classList.add('is-flottant'); } });
         return;
       }
       xTo(cibleX); yTo(cibleY);
@@ -130,7 +111,7 @@ function table() {
     const reduit = prefersReducedMotion();
     section?.classList.remove('is-pris');
     scene.addEventListener('pointerdown', pris, { once: true });
-    gsap.to(items, { x: 0, y: 0, duration: reduit ? 0 : 0.9, ease: 'back.out(1.4)', stagger: reduit ? 0 : { each: 0.04, from: 'random' }, overwrite: 'auto', onComplete: () => items.forEach((el) => Draggable.get(el)?.update()) });
+    gsap.to(items, { x: 0, y: 0, duration: reduit ? 0 : 0.9, ease: 'power3.out', stagger: reduit ? 0 : { each: 0.04, from: 'random' }, overwrite: 'auto', onComplete: () => items.forEach((el) => Draggable.get(el)?.update()) });
     if (etat) { etat.textContent = 'La table est rangée.'; window.setTimeout(() => { etat.textContent = ''; }, 2500); }
   };
   ranger?.addEventListener('click', ranger_);
@@ -145,7 +126,7 @@ function table() {
     scrollTrigger: { trigger: scene, start: 'top 70%', once: true },
     onComplete: () => { items.forEach((t) => cleanups.push(saisissable(t, scene))); pret_(); },
   });
-  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'back.out(1.6)', stagger: { each: 0.06, from: 'random' } });
+  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'power3.out', stagger: { each: 0.06, from: 'random' } });
   cleanups.push(() => tl.kill());
   return () => cleanups.forEach((c) => c());
 }

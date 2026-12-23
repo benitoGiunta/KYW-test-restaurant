@@ -73,7 +73,7 @@ export const site: Restaurant = {
     'Le Lodge est une brasserie, un restaurant et un tea-room au bord de la Meuse, à Wépion. La salle et la terrasse regardent le fleuve et les rochers de l’autre rive.',
     `Il a ouvert ses portes en 2008 et compte 160${NB}couverts, selon l’annuaire Trouve Ton Resto. Grégory Jorion le dirige.`,
     'À la carte : des tartares, des boulettes maison sauce tomate ou liégeoise, des pâtes artisanales de chez Mil’pat, des desserts et des glaces. L’après-midi, la brasserie devient tea-room : crêpes, gaufres et glaces.',
-    'Les produits locaux sont cités sur la carte : fromage de Chimay Poteaupré, porc qualité Ardenne, truite d’Annevoie, canard de la Ferme de la Sauvenière, sirop de sureau de Wépion. Mot d’ordre de la carte : une table, une addition.',
+    'Les produits locaux sont cités sur la carte : fromage de Chimay Poteaupré, porc qualité Ardenne, truite d’Annevoie, canard de la Ferme de la Sauvenière, sirop de sureau de Wépion. La carte demande une seule addition par table.',
   ],
   equipe: [{ nom: 'Grégory Jorion', role: 'Gérant', placeholder: false }],
   avis: [
@@ -194,7 +194,7 @@ export const guinguette = {
   manifeste: {
     titre: ['Une table,', 'une addition'],
     motItalique: 'addition',
-    texte: 'Une carte de brasserie faite maison, des produits locaux cités plat par plat, et le sirop de sureau de Wépion. À la fin du repas, une seule note par table.',
+    texte: 'La brasserie fait maison ses desserts, ses sauces et son sirop de sureau de Wépion. La carte nomme ses producteurs locaux. Prévoyez une seule addition par table.',
   },
   finale: 'À table !',
 };
