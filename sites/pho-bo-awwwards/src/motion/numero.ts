@@ -1,8 +1,8 @@
 // Module pilote « Dites le numéro » (patterns.md § 1). Une variable : le numéro de famille annoncé (0..6, S M R N P T E).
 // Elle commande tout ce qui porte le concept sur l'accueil : le plat posé dans le bol, la légende (code, famille, prix),
 // la lettre allumée de la rangée. Le tableau annonce seul une famille toutes les 3,6 s tant que personne ne choisit
-// (état de repos) ; survol ou focus d'une lettre : la famille est annoncée et l'annonce automatique s'arrête
-// (mécanisme de pause, WCAG 2.2.2). Le pointeur incline le bol de quelques degrés. Hors écran : en pause.
+// (état de repos), pour un seul tour, puis revient au S ; bouton pause, et survol ou focus d'une lettre
+// arrêtent l'annonce (WCAG 2.2.2). Le pointeur incline le bol de quelques degrés. Hors écran : en pause.
 import { gsap } from 'gsap';
 import { onPage, ease, prefersReducedMotion } from '../engine';
 import { idle } from './idle';
@@ -38,8 +38,16 @@ export function startNumero() {
       if (disque) gsap.fromTo(disque, { scale: 0.94 }, { scale: 1, duration: 0.9, ease: ease.out });
     }
 
-    const choisir = (i: number) => { choisi = true; apply(i); };
+    const pause = document.querySelector<HTMLButtonElement>('[data-pause]');
+    let enPause = false;
+    const finir = () => { choisi = true; if (pause) pause.hidden = true; };
+    const choisir = (i: number) => { finir(); apply(i); };
     const offs: (() => void)[] = [];
+    if (pause) {
+      const f = () => { enPause = !enPause; pause.textContent = enPause ? 'Reprendre' : 'Mettre en pause'; };
+      pause.addEventListener('click', f);
+      offs.push(() => pause.removeEventListener('click', f));
+    }
     lettres.forEach((a, k) => {
       const f = () => choisir(k);
       a.addEventListener('pointerenter', f); a.addEventListener('focus', f);
@@ -51,6 +59,7 @@ export function startNumero() {
 
     if (reduit || !idle.actif) return () => offs.forEach((o) => o());
 
+    if (pause) pause.hidden = false;
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     io.observe(root);
     const tilt = scene ? { r: gsap.quickSetter(scene, 'rotate', 'deg'), x: gsap.quickSetter(scene, 'x', 'px'), y: gsap.quickSetter(scene, 'y', 'px') } : null;
@@ -58,11 +67,11 @@ export function startNumero() {
     dernier = idle.t + 2; // la première annonce attend la fin de l'intro
     const tick = () => {
       if (!visible) { dernier = idle.t; return; }
-      // Dérive de repos : le bol tourne doucement sur lui-même (écoulement lent) et se penche vers le pointeur.
-      if (tilt) { tilt.r(Math.sin(idle.t * 0.55) * 1.6 + idle.x * 6); tilt.x(idle.x * 18); tilt.y(idle.y * 12); }
+      // Le bol se penche vers le pointeur.
+      if (tilt) { tilt.r(idle.x * 6); tilt.x(idle.x * 18); tilt.y(idle.y * 12); }
       if (dx) dx(idle.x * -8);
-      if (choisi || survol) { dernier = idle.t; return; }
-      if (idle.t - dernier > PAS) { dernier = idle.t; apply((n + 1) % plats.length); }
+      if (choisi || survol || enPause) { dernier = idle.t; return; }
+      if (idle.t - dernier > PAS) { dernier = idle.t; const i = (n + 1) % plats.length; apply(i); if (i === 0) finir(); }
     };
     gsap.ticker.add(tick);
     return () => { gsap.ticker.remove(tick); io.disconnect(); offs.forEach((o) => o()); };

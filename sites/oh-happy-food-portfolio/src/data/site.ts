@@ -118,10 +118,10 @@ export const cahier = {
   saison: 'saison 2026',
   /** « Au programme » : trois lignes tracées à la main (signature du gabarit). Tout vient de l'agenda du site actuel. */
   programme: {
-    tamponDefaut: 'stage 21 et 22 décembre',
+    tamponDefaut: 'dates sur demande',
     lignes: [
       { service: 'Les mardis', texte: 'Ateliers enfants après l’école' },
-      { service: 'Décembre', texte: 'Stage cuisine de fêtes, 6 à 12 ans' },
+      { service: 'Stages', texte: 'Cuisine de fêtes, 6 à 12 ans' },
       { service: 'En équipe', texte: 'Teambuilding sur devis' },
     ],
     prix: [{ libelle: 'teambuilding', prix: 'dès 75 € HTVA par personne' }],
@@ -140,7 +140,7 @@ export const cahier = {
     },
     {
       categorie: 'Teambuilding culinaire',
-      note: 'Cuisiner ensemble pour souder une équipe.',
+      note: 'Atelier de cuisine en équipe.',
       lignes: [
         l('Atelier chez vous, sur le lieu du client', 'dès 75 €', 'HTVA, par personne'),
         l('Atelier à Wépion ou à La Plante', 'dès 75 €', 'HTVA, par personne'),
@@ -150,7 +150,7 @@ export const cahier = {
       categorie: 'Pour les enfants de 6 à 12 ans',
       lignes: [
         l('Ateliers extrascolaires, les mardis après l’école', null, 'pour l’asbl Les Epicurieux'),
-        l('Stage « Cuisine de fêtes et de partage »', null, 'les 21 et 22 décembre 2026'),
+        l('Stage « Cuisine de fêtes et de partage »', null, 'annoncé les 21 et 22 décembre 2026'),
       ],
     },
     {
