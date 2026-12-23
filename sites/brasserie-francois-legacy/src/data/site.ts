@@ -34,7 +34,7 @@ export const horaires = [
   { jour: 'Jeudi', ouvert: '10 h 00 à 23 h 00', repas: '12 h 00 à 15 h 00, 18 h 00 à 23 h 00' },
   { jour: 'Vendredi', ouvert: '10 h 00 à 23 h 30', repas: '12 h 00 à 15 h 00, 18 h 00 à 23 h 30' },
   { jour: 'Samedi', ouvert: '10 h 00 à 23 h 30', repas: '12 h 00 à 15 h 00, 18 h 00 à 23 h 30' },
-  { jour: 'Dimanche', ouvert: '10 h 00 à 23 h 00', repas: 'Brunch 11 h 00 à 15 h 00, 18 h 00 à 23 h 00' },
+  { jour: 'Dimanche', ouvert: '10 h 00 à 23 h 00', repas: '12 h 00 à 15 h 00, 18 h 00 à 23 h 00. Brunch 11 h 00 à 15 h 00' },
 ] as const;
 
 export const brunch = {
