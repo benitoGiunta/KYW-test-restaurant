@@ -47,9 +47,9 @@ const service: Creneau[] = [h('12:00', '14:30'), h('18:15', '21:00')];
 export const site: Restaurant = {
   slug: 'philfa',
   nom: 'PhilFa',
-  baseline: 'Brasserie de centre-ville à Namur : cuisine revisitée, épices du monde.',
+  baseline: 'Brasserie de centre-ville à Namur, avec une cuisine revisitée et des épices du monde.',
   description:
-    'PhilFa, brasserie de centre-ville à Namur : cuisine revisitée et épices du monde, salle de 55 places et terrasse ombragée. Du mardi au samedi, midi et soir.',
+    'PhilFa est une brasserie du centre de Namur. Cuisine revisitée, salle de 55 places, 20 places en terrasse. Du mardi au samedi, midi et soir.',
   url: 'https://www.philfa.be',
   typeCuisine: 'Brasserie, cuisine française revisitée',
   adresse: { rue: 'Rue de Marchovelette', numero: '21/23', cp: '5000', commune: 'Namur', pays: 'BE' },
@@ -88,9 +88,9 @@ export const site: Restaurant = {
     },
   ],
   histoire: [
-    'PhilFa est une brasserie de centre-ville, rue de Marchovelette à Namur. La maison a ouvert ses portes en 2013.',
-    'En 2020, le lieu a été rénové et repensé avec son concept actuel : une salle au cadre feutré de 55 places, et 20 places en terrasse ombragée à l\u2019avant.',
-    'À la carte, des plats classiques de brasserie, des salades, des viandes, des poissons et des plats selon les saisons, quelques plats végétariens, avec l\u2019originalité et les épices du monde.',
+    'PhilFa est une brasserie de centre-ville, rue de Marchovelette à Namur. La maison a ouvert en 2013.',
+    'En 2020, le lieu a été rénové et le concept actuel mis en place. La salle, au cadre feutré, compte 55 places, et la terrasse ombragée à l\u2019avant en compte 20.',
+    'La carte réunit des plats classiques de brasserie relevés d\u2019épices du monde, des salades, des viandes, des poissons, des plats de saison et quelques plats végétariens.',
     'Fabian Rammeloo et Philippe Legrand tiennent la maison, avec leur équipe.',
   ],
   equipe: [
@@ -204,7 +204,7 @@ export const guinguette = {
   manifeste: {
     titre: ['Cuisine revisitée,', 'épices du monde'],
     motItalique: 'épices du monde',
-    texte: 'Des classiques de brasserie, des salades, des viandes, des poissons et des plats selon les saisons, avec l\u2019originalité et les épices du monde.',
+    texte: 'Les classiques de brasserie sont revisités avec des épices du monde, et certains plats suivent les saisons.',
   },
   finale: 'À table !',
 };
