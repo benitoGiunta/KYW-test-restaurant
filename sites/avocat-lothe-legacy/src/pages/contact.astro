@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { cabinet } from '../data/site';
+---
+<Base title="Contact · Pierre Lothe, avocat à Namur" description="Écrire à Pierre Lothe, avocat, rue Fernand Danhaive 6 à Saint-Servais (Namur)." current="contact/">
+  <PageHead titre="Contactez-moi" chapeau="Par e-mail, par ce formulaire ou au cabinet." />
+  <section class="container section split">
+    <div>
+      <h2>Le cabinet</h2>
+      <address>{cabinet.rue}<br />{cabinet.ville}</address>
+      <p><a href={cabinet.itineraire}>Voir l’itinéraire</a></p>
+      <p><a href={`mailto:${cabinet.email}`}>{cabinet.email}</a></p>
+      <p>{cabinet.horaires.jours}, {cabinet.horaires.heures}.</p>
+    </div>
+    <form class="form" action={`mailto:${cabinet.email}`} method="post" enctype="text/plain" data-mail={cabinet.email}>
+      <label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" required />
+      <label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" required />
+      <label for="tel">Téléphone</label><input id="tel" name="telephone" type="tel" autocomplete="tel" required />
+      <label for="message">Message</label><textarea id="message" name="message" rows="6" required></textarea>
+      <p class="warn">N’indiquez pas ici d’informations confidentielles&nbsp;: décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+      <button class="button" type="submit">Préparer l’e-mail</button>
+      <p>Le message s’ouvre dans votre messagerie, où vous l’envoyez vous-même.</p>
+    </form>
+  </section>
+  <script>
+    const form = document.querySelector<HTMLFormElement>('form[data-mail]');
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const corps = `${d.get('message')}\n\n${d.get('nom')}\n${d.get('email')}\n${d.get('telephone')}`;
+      location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent('Demande de contact')}&body=${encodeURIComponent(corps)}`;
+    });
+  </script>
+</Base>
