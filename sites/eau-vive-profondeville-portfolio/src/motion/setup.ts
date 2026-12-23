@@ -1,6 +1,6 @@
 // Motion « Velours » : tout se dévoile comme un rideau. Loader = rideau baissé qui se lève ; transition de page = même
 // rideau ; chaque chapitre = pan anthracite levé une fois ; chiffre brique qui compte ; citation dont les mots s'allument
-// au scrub ; onglets à barre (rotation 6 s, pause au survol, désactivée en reduced motion). Une horloge : GSAP.
+// au scrub ; onglets à barre (remplissage unique au choix). Une horloge : GSAP.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, prefersReducedMotion, isMobile } from '../engine';
@@ -100,8 +100,8 @@ function citation() {
   return () => {};
 }
 
-/** Onglets à barre : la barre brique de l'onglet actif se remplit en 6 s puis passe au suivant ; pause au survol ou au
- *  focus ; clic ou flèches pour choisir. Reduced motion : pas de rotation, la barre de l'onglet actif est pleine (CSS). */
+/** Onglets à barre : la barre brique de l'onglet choisi se remplit une fois (pas de rotation automatique) ;
+ *  clic ou flèches pour choisir. Reduced motion : barre pleine d'emblée. */
 function onglets() {
   const root = document.querySelector<HTMLElement>('[data-onglets]');
   if (!root) return () => {};
@@ -124,10 +124,9 @@ function onglets() {
   };
   const lance = () => {
     tween?.kill();
-    prog.v = 0;
+    prog.v = reduced ? 1 : 0;
     applique();
-    if (reduced) { prog.v = 1; applique(); return; }
-    tween = gsap.to(prog, { v: 1, duration: 6, ease: 'none', onUpdate: applique, onComplete: () => { i = (i + 1) % tabs.length; lance(); } });
+    if (!reduced) tween = gsap.to(prog, { v: 1, duration: 0.8, ease: 'power2.out', onUpdate: applique });
   };
   const choisis = (k: number, focus = false) => { i = (k + tabs.length) % tabs.length; lance(); if (focus) tabs[i].focus(); };
   const handlers: [EventTarget, string, EventListener][] = [];
@@ -139,13 +138,6 @@ function onglets() {
       if (e.key === 'ArrowLeft') { e.preventDefault(); choisis(k - 1, true); }
     }) as EventListener);
   });
-  on(root, 'pointerenter', () => tween?.pause());
-  on(root, 'pointerleave', () => tween?.play());
-  on(root, 'focusin', () => tween?.pause());
-  on(root, 'focusout', () => tween?.play());
-  // La rotation ne tourne que quand le bloc est à l'écran (une horloge, en pause hors champ).
-  const st = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onEnter: () => tween?.play(), onEnterBack: () => tween?.play(), onLeave: () => tween?.pause(), onLeaveBack: () => tween?.pause() });
   lance();
-  if (!st.isActive) tween?.pause();
-  return () => { tween?.kill(); st.kill(); handlers.forEach(([t, ev, fn]) => t.removeEventListener(ev, fn)); };
+  return () => { tween?.kill(); handlers.forEach(([t, ev, fn]) => t.removeEventListener(ev, fn)); };
 }

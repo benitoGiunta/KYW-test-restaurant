@@ -125,9 +125,9 @@ export const site: Restaurant = {
   bonCadeau: { montants: '', texte: 'Les bons cadeaux se commandent en ligne sur eau-vive.bonkdo.com.', placeholder: false, url: 'https://eau-vive.bonkdo.com' },
   histoire: [
     "L'Eau Vive occupe un ancien moulin du XVIIe siècle, à Arbre, sur la commune de Profondeville. La terrasse donne sur la rivière et sa petite chute d'eau.",
-    "Pierre Résimont est aux fourneaux ; Anne Résimont dirige la salle. Depuis plus de 35 ans, ils incarnent l'âme de la maison. En novembre 2021, L'Avenir racontait les trente ans de service du chef, devenu, selon le journal, le plus jeune chef étoilé de Belgique.",
-    "Leur ligne tient en peu de mots : des produits simplement, le goût, le goût et encore le goût. Dans chaque assiette, une composition, une association, une sauce.",
-    "La maison se prolonge au-delà du dîner : un salon privatisable, une table d'hôtes au cœur de la cuisine, la maison d'hôtes Medissey et le Cube pour dormir sur place, et Le Comptoir, le bistro de la maison à Erpent.",
+    "Pierre Résimont est aux fourneaux ; Anne Résimont dirige la salle. Ils tiennent la maison depuis plus de 35 ans. En novembre 2021, L'Avenir racontait les trente ans de service du chef, devenu, selon le journal, le plus jeune chef étoilé de Belgique.",
+    "Ils veulent des produits traités simplement, et le goût, le goût et encore le goût. Dans chaque assiette, une composition, une association, une sauce.",
+    "La maison compte aussi un salon privatisable, une table d'hôtes dans la cuisine, la maison d'hôtes Medissey et le Cube pour dormir sur place, et Le Comptoir, son bistro à Erpent.",
   ],
   equipe: [
     { nom: 'Pierre Résimont', role: 'Chef', placeholder: false },
@@ -150,18 +150,18 @@ export const site: Restaurant = {
     etoiles: { valeur: 2, libelle: 'étoiles', sousLibelle: 'Michelin, millésime 2025', preuve: 'guide.michelin.com ; L’Avenir 28/04/2025', placeholder: false },
     prix: { valeur: 150, libelle: 'euros', sousLibelle: 'le menu en quatre services, vins en sus', preuve: 'eau-vive.be, page restaurant', placeholder: false },
     maison: { valeur: 17, libelle: 'siècle', sousLibelle: 'Un ancien moulin du XVIIe siècle, au bord de la rivière', preuve: 'guide.michelin.com : ancien moulin du XVIIe siècle', placeholder: false },
-    anciennete: { valeur: 35, libelle: 'ans et plus', sousLibelle: 'Anne et Pierre Résimont incarnent l’âme de la maison', preuve: 'eau-vive.be : « depuis plus de 35 ans »', placeholder: false },
+    anciennete: { valeur: 35, libelle: 'ans et plus', sousLibelle: 'Anne et Pierre Résimont à la tête de la maison', preuve: 'eau-vive.be : « depuis plus de 35 ans »', placeholder: false },
   },
   distinctions: [
     { nom: 'Guide MICHELIN', detail: 'Deux étoiles, millésime 2025', url: SRC_MICHELIN, placeholder: false },
     { nom: 'Les Grandes Tables du Monde', detail: 'Membre (logo du site de la maison)', url: 'https://www.eau-vive.be', placeholder: false },
   ],
   privatisation: {
-    intro: 'Le salon se privatise, la table d’hôtes ouvre sur la cuisine, et la maison d’hôtes prolonge la soirée.',
+    intro: 'Le salon se privatise, la table d’hôtes ouvre sur la cuisine, et la maison d’hôtes permet de dormir sur place.',
     offres: [
       { nom: 'Le salon', detail: "Jusqu'à 12 personnes", texte: "Le salon se privatise jusqu'à douze personnes, pour un anniversaire ou une fête de famille.", textePlaceholder: false, photo: '/photos/onglet-salon.webp' },
-      { nom: "La table d'hôtes", detail: 'Huit convives au plus', texte: "Au cœur de la cuisine, la table d'hôtes accueille huit convives au plus, face à la table d'envoi.", textePlaceholder: false, photo: '/photos/onglet-hotes.webp' },
-      { nom: 'Dormir sur place', detail: 'Medissey et Le Cube', texte: "La maison d'hôtes Medissey et le gîte Le Cube, une maison de deux à six personnes dans le jardin, permettent de prolonger la soirée par une nuit sur place.", textePlaceholder: false, photo: '/photos/onglet-dormir.webp' },
+      { nom: "La table d'hôtes", detail: 'Huit convives au plus', texte: "Dans la cuisine, la table d'hôtes accueille huit convives au plus, face à la table d'envoi.", textePlaceholder: false, photo: '/photos/onglet-hotes.webp' },
+      { nom: 'Dormir sur place', detail: 'Medissey et Le Cube', texte: "La maison d'hôtes Medissey et le gîte Le Cube, une maison de deux à six personnes dans le jardin, permettent de dormir sur place.", textePlaceholder: false, photo: '/photos/onglet-dormir.webp' },
     ],
   },
   photos: [

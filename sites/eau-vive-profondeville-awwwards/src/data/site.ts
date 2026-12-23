@@ -101,7 +101,7 @@ export const pratique = {
     'Aéroports : Charleroi et Bruxelles-Sud.',
   ],
   salon: 'Le salon se privatise jusqu’à douze personnes, pour un anniversaire ou une fête de famille.',
-  tableHotes: 'La table d’hôtes, au cœur de la cuisine, reçoit huit convives au plus.',
+  tableHotes: 'La table d’hôtes, en cuisine, reçoit huit convives au plus.',
   nuit: 'La maison d’hôtes Medissey et le gîte Le Cube permettent de prolonger la soirée par une nuit sur place.',
   terrasse: 'Terrasse sous voile au bord de la rivière.',
 };

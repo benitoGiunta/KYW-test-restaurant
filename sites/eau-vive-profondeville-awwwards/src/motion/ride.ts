@@ -2,14 +2,14 @@
 // 0 au repos, portée à 1 par un contact (clic, toucher), relevée par la vitesse de défilement,
 // puis retombée lentement. Elle est distribuée à tout ce qui porte le concept :
 //  - les rides de contact (anneaux émis du point touché, calque #rides) ;
-//  - l'émission de repos des sources [data-ride] (un anneau toutes les 6 s, plus vite si la surface est agitée) ;
+//  - l'émission de repos des sources [data-ride] (un seul anneau de 4,5 s à l'affichage, sans boucle) ;
 //  - les anneaux dessinés (.rings) qui se gonflent avec l'agitation et penchent vers le pointeur.
 // Une seule horloge (gsap.ticker), en pause hors écran, rien en mouvement réduit.
 import { gsap } from 'gsap';
 import { onPage, onScroll, prefersReducedMotion, isTouch, ease } from '../engine';
 
 const NS = 'http://www.w3.org/2000/svg';
-const PERIODE = 6; // secondes entre deux rides de repos (DESIGN.md)
+const PERIODE = 4.5; // durée de l’unique ride de repos, jouée une fois par page
 
 let agitation = 0;
 let px = 0.5;
@@ -56,7 +56,7 @@ function tick(_t: number, dms: number) {
 
   for (const s of sources) {
     if (!s.vu) continue;
-    s.t = (s.t + dt * vitesse) % PERIODE;
+    s.t = Math.min(s.t + dt * vitesse, PERIODE); // s'arrête : pas de boucle
     const k = s.t / PERIODE;
     const r = s.el.getBoundingClientRect();
     const r0 = (r.width / 2) * s.facteur;
@@ -121,7 +121,7 @@ export function startRide() {
       c.style.opacity = '0';
       svg?.appendChild(c);
       io.observe(el);
-      return { el, c, t: (i * 2.1) % PERIODE, facteur: parseFloat(el.dataset.ride || '1'), vu: false };
+      return { el, c, t: Math.min(i * 0.3, 0.6), facteur: parseFloat(el.dataset.ride || '1'), vu: false };
     });
     anneaux = [...document.querySelectorAll<SVGGElement>('.rings__g')].map((g) => {
       if (g.ownerSVGElement) io.observe(g.ownerSVGElement);
