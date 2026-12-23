@@ -58,8 +58,8 @@ export const formuleMidi = {
 export const histoire = {
   lead: 'Tariki veut dire « mon chemin ».',
   paragraphes: [
-    'Un chemin commencé en Syrie, passé par le Liban, la Turquie et la Grèce, avant de trouver un foyer en Belgique. Ce foyer s’appelle Bayti. Il est né de cette gratitude, puis est venu Bayti le Comptoir.',
-    'Tariki ouvre un nouveau chapitre autour du feu : grillades cuites au charbon et à flamme ouverte, mezzés posés au milieu de la table, une carte volontairement courte.',
+    'Un chemin commencé en Syrie, passé par le Liban, la Turquie et la Grèce, avant de trouver un foyer en Belgique. Ce foyer s’appelle Bayti, né de la gratitude envers le pays d’accueil. Puis est venu Bayti le Comptoir.',
+    'Avec Tariki, la route passe par le feu. Les grillades cuisent au charbon et à flamme ouverte, les mezzés se posent au milieu de la table et la carte reste courte.',
   ],
   trilogie: [
     { nom: 'Bayti', note: '' },

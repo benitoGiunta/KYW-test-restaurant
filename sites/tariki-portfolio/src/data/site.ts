@@ -148,7 +148,7 @@ export const site: Restaurant = {
   histoire: [
     'Tariki veut dire « mon chemin ». Celui de la maison commence en Syrie, passe par le Liban, la Turquie et la Grèce, avant de trouver un foyer en Belgique.',
     'Bayti est né de cette gratitude, puis Bayti le Comptoir. Tariki ouvre un nouveau chapitre, autour du feu : des grillades cuites au charbon et à flamme ouverte, des mezzés posés au milieu de la table.',
-    'La carte est volontairement courte. On y partage, on y goûte, on y revient : le tawook au toum et à la sauce Tariki, la kefta d’agneau, le magret de canard à la grenade.',
+    'La carte, volontairement courte, propose notamment le tawook au toum et à la sauce Tariki, la kefta d’agneau et le magret de canard à la grenade.',
   ],
   chemin: [
     { pays: 'Syrie', texte: '' },
@@ -170,13 +170,13 @@ export const site: Restaurant = {
   ],
   valeurs: ['Cuisson au charbon et à flamme ouverte', 'Partage', 'Hospitalité'],
   manifeste: {
-    avant: 'Une route commencée en Syrie, un foyer trouvé en Belgique, et maintenant un feu. Du charbon, de la flamme ouverte, des mezzés posés au milieu de la table et une carte volontairement courte. Ici, on cuisine pour',
+    avant: 'La route a commencé en Syrie et le foyer s’est trouvé en Belgique. Ici, les grillades cuisent au charbon, les mezzés se posent au milieu de la table, et on cuisine pour',
     motCle: 'partager.',
     apres: '',
   },
   cuisson: {
     plat: 'Tawook',
-    intro: 'Le plat du feu, couche par couche.',
+    intro: 'Le plat du feu, couche par couche. Températures indicatives.',
     couches: [
       { id: 'fond', nom: 'L’assiette', detail: 'Chaude, prête à recevoir', temp: 520, src: '/couches/fond.webp', placeholder: true },
       { id: 'piece', nom: 'Le poulet', detail: 'Grillé au charbon, à flamme ouverte', temp: 420, src: '/couches/piece.webp', placeholder: true },
