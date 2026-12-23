@@ -51,7 +51,7 @@ export const boissons = [
 
 export const histoire = [
   'Pépite ouvre en 2017 au 44 rue Notre-Dame, dans les murs de Cuisinémoi, l’ancien restaurant de Catherine Mathieu. Elle y installe une cave à manger : une boutique de vins et une salle où l’on choisit des assiettes à partager.',
-  'Les vins sont des vins d’auteurs, élaborés dans le respect du vivant. La presse de l’époque l’a résumé d’une formule : ici, pas de menu, mais un tableau.',
+  'Les vins sont des vins d’auteurs, élaborés dans le respect du vivant. En septembre 2017, So Soir titrait : « Ici pas de menu, mais un tableau ».',
   'Depuis, la cave voûtée a aussi accueilli des soirées à la bougie, sans gaz ni électricité, que Le Vif a racontées en 2022.',
 ];
 export const citation = {
