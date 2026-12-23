@@ -14,6 +14,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const DEPART = 0.28;
 const PERIODE = 14; // secondes, respiration des cadres
+const REPOS = 5; // secondes : la respiration s’éteint ensuite (pas de boucle sans fin) ; le pointeur reste actif
 
 export function startAllonger() {
   startIdle();
@@ -52,17 +53,20 @@ export function startAllonger() {
     const cadres = [...document.querySelectorAll<HTMLElement>('[data-respire]')];
     const imgs = cadres.map((c) => c.querySelector<HTMLImageElement>('img'));
     const visibles = new Set<number>();
+    const vus = new Map<number, number>(); // instant de la première apparition
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       const i = cadres.indexOf(e.target as HTMLElement);
       if (e.isIntersecting) visibles.add(i); else visibles.delete(i);
     }));
     cadres.forEach((c) => io.observe(c));
-    // yPercent de l'image (110 % du cadre) entre -9 et 0 : centre -4,5, sinus ±1,8, pointeur ±0,9.
+    // yPercent de l'image (110 % du cadre) entre -9 et 0 : centre -4,5, sinus ±1,8 qui s’éteint en 5 s, pointeur ±0,9.
     const tick = () => {
       visibles.forEach((i) => {
         const img = imgs[i];
         if (!img) return;
-        gsap.set(img, { yPercent: -4.5 + 1.8 * Math.sin((idle.t / PERIODE) * Math.PI * 2 + i * 1.7) + idle.y * 1.8 });
+        if (!vus.has(i)) vus.set(i, idle.t);
+        const souffle = Math.max(0, 1 - (idle.t - vus.get(i)!) / REPOS);
+        gsap.set(img, { yPercent: -4.5 + 1.8 * souffle * Math.sin((idle.t / PERIODE) * Math.PI * 2 + i * 1.7) + idle.y * 1.8 });
       });
     };
     gsap.ticker.add(tick);
