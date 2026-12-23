@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import Plate from '../components/Plate.astro';
+const rubriques = [
+  { id: 'brunchs', titre: 'Brunchs', note: 'Servis tous les jours.', plats: [
+    { nom: 'Brunch salé', desc: 'Avocado toast, œufs Benedict sur épinards avec gravlax de saumon maison ou bacon grillé, salade.' },
+    { nom: 'Brunch sucré', desc: 'Deux pancakes au sirop d’érable, une tranche de pain perdu, granola maison.' },
+    { nom: 'Brunch mixte', desc: 'Un mélange du salé et du sucré.' },
+  ]},
+  { id: 'autres-plats', titre: 'Autres plats', plats: [
+    { nom: 'Pancakes au saumon gravlax', desc: 'Mascarpone, aneth et citron.' },
+    { nom: 'Plateau apéritif', desc: 'Charcuterie et fromage.' },
+  ]},
+  { id: 'formules', titre: 'Formules', plats: [
+    { nom: 'Brunch' },
+    { nom: 'Petit-déjeuner' },
+  ]},
+  { id: 'boissons', titre: 'Boissons maison', note: 'Le mardi, les étudiants ont une boisson offerte avec un brunch.', plats: [
+    { nom: 'Limonades maison', desc: 'Dont une à la framboise.' },
+    { nom: 'Thé glacé maison' },
+  ]},
+];
+---
+<Base title="La carte — Café Fleuri, Namur" description="La carte du Café Fleuri : brunch salé, sucré ou mixte, pancakes au saumon gravlax, plateau apéritif, limonades et thé glacé maison." current="carte">
+  <section class="band--framboise page-head" aria-labelledby="carte-titre">
+    <div class="wrap page-head__grid page-head__grid--split">
+      <h1 id="carte-titre">La carte</h1>
+      <div class="page-head__aside">
+        <p class="lede" style="max-width:30ch">Tout est fait maison, avec des produits frais. Prix affichés sur place.</p>
+        <Plate />
+      </div>
+    </div>
+  </section>
+
+  <section class="section carte" aria-label="Plats et boissons">
+    <div class="wrap carte__grid">
+      <nav class="carte__toc" aria-label="Rubriques de la carte">
+        <ul role="list">
+          {rubriques.map((r) => <li><a href={`#${r.id}`}>{r.titre}</a></li>)}
+        </ul>
+      </nav>
+      <div class="carte__body">
+        {rubriques.map((r) => (
+          <section id={r.id} class="rubrique" aria-labelledby={`${r.id}-t`}>
+            <div class="rubrique__head">
+              <h2 id={`${r.id}-t`}>{r.titre}</h2>
+              {r.note && <p class="muted">{r.note}</p>}
+            </div>
+            <ul class="plats" role="list">
+              {r.plats.map((p) => (
+                <li>
+                  <h3>{p.nom}</h3>
+                  {p.desc && <p class="muted">{p.desc}</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .carte__grid { display: grid; gap: 2.5rem; }
+  .carte__toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; scroll-target-group: auto; }
+  .carte__toc a { font-family: var(--f-display); font-weight: 600; font-size: 1.125rem; color: var(--color-ink); text-decoration: none; display: inline-block; padding-block: .3rem; border-bottom: 2px solid transparent; }
+  .carte__toc a:target-current { border-bottom-color: var(--color-action); color: var(--color-action); }
+  @media (hover: hover) and (pointer: fine) { .carte__toc a:hover { border-bottom-color: var(--color-action); } }
+  .rubrique { scroll-margin-top: 2rem; }
+  .rubrique + .rubrique { margin-top: clamp(4rem, 3rem + 3vw, 6rem); }
+  .rubrique__head { display: grid; gap: .75rem; margin-bottom: 1.75rem; }
+  .plats { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 3rem; }
+  .plats li { padding-block: 1.4rem; border-top: 1px solid var(--color-rule); display: grid; gap: .4rem; align-content: start; }
+  .plats h3 { font-size: 1.625rem; }
+  @media (max-width: 899px) {
+    .carte__toc { position: sticky; top: 0; z-index: 2; background: var(--color-canvas); padding-block: .75rem; border-bottom: 1px solid var(--color-rule); }
+  }
+  @media (min-width: 900px) {
+    .carte__grid { grid-template-columns: 14rem 1fr; column-gap: clamp(2rem, 4vw, 5rem); }
+    .carte__toc { position: sticky; top: 2rem; align-self: start; }
+    .carte__toc ul { flex-direction: column; gap: .5rem; }
+    .plats { grid-template-columns: 1fr 1fr; }
+    .rubrique__head { grid-template-columns: 1fr auto; align-items: baseline; }
+  }
+</style>
