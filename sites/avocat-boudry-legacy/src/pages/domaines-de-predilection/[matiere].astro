@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import RendezVous from '../../components/RendezVous.astro';
+import { matieres } from '../../data/site';
+export function getStaticPaths() {
+  return matieres.map((m) => ({ params: { matiere: m.slug }, props: { m } }));
+}
+const { m } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base current="domaines-de-predilection/" title={`${m.nom} | Jean BOUDRY Avocats`} description={m.court}>
+  <section class="entete">
+    <div class="wrap">
+      <p><a href={`${base}domaines-de-predilection/`}>Toutes les matières</a></p>
+      <h1>{m.nom}</h1>
+      <p class="chapo">{m.intro}</p>
+    </div>
+  </section>
+  <section class="section section--filet">
+    <div class="wrap">
+      <div class="blocs">
+        {m.blocs.map((b) => (
+          <section class="bloc">
+            <h2>{b.titre}</h2>
+            <div>
+              {b.texte && <p>{b.texte}</p>}
+              {b.liste && <ul>{b.liste.map((l) => <li>{l}</li>)}</ul>}
+            </div>
+          </section>
+        ))}
+      </div>
+      {m.note && <p class="note">{m.note}</p>}
+    </div>
+  </section>
+  <RendezVous />
+</Base>
