@@ -46,7 +46,7 @@ export const lieux = [
 ] as const;
 
 export const histoire = [
-  'Le Panorama occupe le sommet de la Citadelle de Namur, Route Merveilleuse 82. Le restaurant a été rénové et rouvert en 2022 ; les journaux locaux ne s’accordent pas entre début mai et juin, nous ne tranchons pas.',
+  'Le Panorama occupe le sommet de la Citadelle de Namur, Route Merveilleuse 82. Le restaurant a été rénové et rouvert en 2022.',
   'Il est exploité par François Delpire-Crets et Frédéric Massart. La salle compte 120 places, la terrasse sur plusieurs niveaux 400 annoncées, avec un bar en marbre, une cuisine ouverte et un four à bois.',
   'La carte est signée par le chef Yves Mattagne, doublement étoilé à La Villa Lorraine. Les tartes flambées ont été apprises aux cuisiniers par le chef alsacien Patrice Bluntzer, de l’auberge Saint-Martin à Kintzheim.',
 ] as const;

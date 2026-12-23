@@ -48,7 +48,7 @@ export const site: Restaurant = {
   nom: 'Le Panorama',
   baseline: 'Une expérience culinaire au sommet de la Citadelle',
   description:
-    'Le Panorama, brasserie au sommet de la Citadelle de Namur : carte signée Yves Mattagne, tarte flambée au four à bois, terrasse et vue sur la Meuse.',
+    'Brasserie au sommet de la Citadelle de Namur. Carte signée Yves Mattagne, tarte flambée au four à bois, terrasse avec vue sur la Meuse.',
   url: 'https://www.panoramanamur.be',
   typeCuisine: 'Brasserie, cuisine du monde et classiques revisités',
   adresse: { rue: 'Route Merveilleuse', numero: '82', cp: '5000', commune: 'Namur', pays: 'BE' },
@@ -151,9 +151,9 @@ export const site: Restaurant = {
     { nom: 'Menu des fêtes 2026', prix: '110 €', description: 'Par personne, boissons non comprises : coupe de champagne, trois mises en bouche, entrée, plat et dessert au choix, café ou infusion.', placeholder: false },
   ],
   histoire: [
-    'Le Panorama occupe un pavillon vitré tout en haut de la Citadelle de Namur, Route Merveilleuse, à une centaine de mètres du téléphérique. De la salle comme de la terrasse, le regard embrasse la ville et la vallée de la Meuse.',
+    'Le Panorama occupe un pavillon vitré tout en haut de la Citadelle de Namur, Route Merveilleuse, à une centaine de mètres du téléphérique. De la salle comme de la terrasse, on voit la ville et la vallée de la Meuse.',
     'Rénové et rouvert en 2022 par François Delpire-Crets et Frédéric Massart, le lieu a gagné une terrasse sur plusieurs niveaux, un bar en marbre, une cuisine ouverte et un four à bois. On y vient pour un petit-déjeuner, un déjeuner, un apéro ou un dîner.',
-    'La carte est signée Yves Mattagne, chef doublement étoilé de La Villa Lorraine : des classiques de brasserie revus façon bistronomie, avec des accents du monde et des produits frais et locaux.',
+    'La carte est signée Yves Mattagne, chef doublement étoilé de La Villa Lorraine : il y revoit les classiques de brasserie façon bistronomie, avec des accents du monde. Les produits sont frais et locaux.',
     'La tarte flambée cuite au four à bois a été transmise aux cuisiniers par le chef alsacien Patrice Bluntzer, de l’auberge Saint-Martin à Kintzheim. La Pano, bière blanche brassée avec La Houppe, ne se boit qu’ici.',
   ],
   equipe: [
@@ -232,7 +232,7 @@ const l = (nom: string, detail: string, prix: string | null, placeholder = false
 export const moments: Moment[] = [
   {
     id: 'm-8h', heure: 8, heureTexte: '8h', titre: 'Le petit-déjeuner', theme: 'aube',
-    accroche: 'Dès 8h, la Citadelle se réveille : une boisson chaude, un jus d’orange pressé et une viennoiserie face à la vallée.',
+    accroche: 'Dès 8h, face à la vallée, avec une boisson chaude, un jus d’orange pressé et une viennoiserie.',
     accrochePlaceholder: false, placeholder: false, photo: '/photos/facade.webp',
     lignes: [
       l('Le Pano Express', 'boisson chaude, jus d’orange pressé, viennoiserie', '12 €'),
@@ -243,17 +243,17 @@ export const moments: Moment[] = [
   },
   {
     id: 'm-10h', heure: 10, heureTexte: '10h', titre: 'La salle et la terrasse', theme: 'midi',
-    accroche: 'Une salle de pierre et de bois, un bar en marbre, une terrasse sur plusieurs niveaux : on choisit sa place selon l’heure et le ciel.',
+    accroche: 'La salle est en pierre et en bois, le bar en marbre, et la terrasse s’étage sur plusieurs niveaux.',
     accrochePlaceholder: false, placeholder: false,
     lignes: [
       l('La terrasse', 'plusieurs niveaux, 400 places annoncées, sans réservation', null),
-      l('La salle', '120 places, murs de pierre, baies vitrées sur la ville', null),
+      l('La salle', '120 places intérieures en plus depuis la rénovation, murs de pierre, baies vitrées', null),
       l('Le bar en marbre', 'tabourets verts, cave à vin vitrée à l’entrée', null),
     ],
   },
   {
     id: 'm-12h', heure: 12, heureTexte: '12h', titre: 'Le déjeuner', theme: 'ocre',
-    accroche: 'La carte de brasserie signée Yves Mattagne : tartes flambées au four à bois, entrées du moment, poissons et viandes.',
+    accroche: 'La carte de brasserie est signée Yves Mattagne. On y trouve les tartes flambées du four à bois, des entrées, des poissons et des viandes.',
     accrochePlaceholder: false, placeholder: true,
     lignes: [
       l('Œuf mimosa', 'thon, anchois, bacon, laitue', '12 €'),
@@ -263,7 +263,7 @@ export const moments: Moment[] = [
   },
   {
     id: 'm-17h', heure: 17, heureTexte: '17h', titre: 'L’apéro', theme: 'corail',
-    accroche: 'Du côté du bar : des petites assiettes à partager, une bière blanche brassée pour la maison, un verre face à la Meuse.',
+    accroche: 'Au bar, des assiettes à partager et la Pano, une bière blanche brassée pour la maison.',
     accrochePlaceholder: false, placeholder: true, photo: '/photos/biere-pano.webp',
     lignes: [
       l('Brocolinette', 'tzatziki, combava, grenade, menthe', '16,50 €'),
@@ -275,7 +275,7 @@ export const moments: Moment[] = [
   },
   {
     id: 'm-19h', heure: 19, heureTexte: '19h', titre: 'Le dîner', theme: 'nuit',
-    accroche: 'Le soir, sous les guirlandes de la terrasse ou derrière les baies vitrées : poissons, viandes, grillades et plats pour deux.',
+    accroche: 'Le soir, on dîne sous les guirlandes de la terrasse ou derrière les baies vitrées. Au menu, poissons, grillades et plats pour deux.',
     accrochePlaceholder: false, placeholder: true, photo: '/photos/terrasse-guirlandes.webp',
     lignes: [
       l('Noix de Saint-Jacques snackées', 'chou kimchi, pecorino, poire, sésame', '29 €'),
@@ -288,7 +288,7 @@ export const moments: Moment[] = [
   },
   {
     id: 'm-23h', heure: 23, heureTexte: '23h', titre: 'Le dernier verre', theme: 'nuitProfonde',
-    accroche: 'La salle se vide doucement, le bar et la vue restent : la ville s’allume sous la Citadelle.',
+    accroche: 'Au dernier verre, la ville est allumée sous la Citadelle.',
     accrochePlaceholder: false, placeholder: false,
     lignes: [
       l('La Pano', 'bière blanche, exclusive au restaurant', null),
@@ -312,7 +312,7 @@ export const fetes = {
 };
 
 /** Seconde ligne d'horaires : le site actuel annonce « brasserie 11h-23h » sur sa page contact, à confirmer. */
-export const libelleSecond = 'Brasserie';
+export const libelleSecond = 'Brasserie (à confirmer)';
 export const horairesSecond: { jour: Jour; texte: string; aConfirmer: boolean }[] =
   (['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as Jour[]).map((jour) => ({ jour, texte: '11:00 à 23:00', aConfirmer: true }));
 
