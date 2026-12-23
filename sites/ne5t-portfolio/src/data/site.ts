@@ -126,12 +126,12 @@ export const site: Restaurant = {
     },
   ],
   histoire: [
-    "Une ancienne ferme en carré surplombe la Meuse, à deux pas de la citadelle de Namur. Il a fallu près de dix ans de rénovations, pierre par pierre, certaines numérotées pour être reposées à l'identique, pour en faire un hôtel et un spa : la Maison Gersdorff.",
+    "Une ancienne ferme en carré surplombe la Meuse, à deux pas de la citadelle de Namur. Il a fallu près de dix ans de rénovations, pierre par pierre, certaines numérotées pour être reposées à l'identique. C'est aujourd'hui la Maison Gersdorff, un hôtel et un spa.",
     "Son propriétaire, Benoît Gersdorff, rêvait d'un lieu qui mêle le service des palaces et l'accueil d'une maison de famille. Son épouse Christine, épaulée par l'architecte d'intérieur Pierre Brahy, a imaginé les intérieurs.",
-    "Au cœur de la maison, Intuition est une table confidentielle : une gastronomie décomplexée, une cuisine franche, sincère et intuitive, un menu qui change chaque mois. Une seule invitation : suivre notre intuition.",
+    "Intuition est la table confidentielle de la maison. La gastronomie y est décomplexée, la cuisine franche, sincère et intuitive, et le menu change chaque mois.",
   ],
   equipe: [
-    { nom: 'Nico', role: 'Le chef', texte: "Il cuisine au fil des arrivages, une cuisine franche, sincère et intuitive. Le menu change chaque mois, au rythme des saisons.", photo: '/photos/cuisine-service.webp', placeholder: false },
+    { nom: 'Nico', role: 'Le chef', texte: "Il cuisine au fil des arrivages, avec une cuisine franche, sincère et intuitive.", photo: '/photos/cuisine-service.webp', placeholder: false },
     { nom: 'Manu', role: 'Le vin et le rhum', texte: "Il partage sa passion du vin et du rhum, et vous laisse aussi choisir votre flacon en cave.", photo: '/photos/cave-vin.webp', placeholder: false },
   ],
   maison: [
@@ -155,7 +155,7 @@ export const site: Restaurant = {
   // Aucune citation d'avis dans le dossier : la phrase citée est la devise de la maison, tirée de la page Restaurant du site client.
   citation: { texte: 'Une seule invitation : suivre notre intuition.', source: 'La devise de la maison', url: 'https://ne5t.com/restaurant-intuition/', placeholder: false },
   offres: [
-    { nom: 'Privatisation', texte: 'Le restaurant se privatise pour 45 couverts : un repas de famille, une réunion d’amis, une table d’entreprise.', textePlaceholder: true, photo: '/photos/tab-table-terrasse.webp', lien: { page: '/privatisation/', label: 'Privatiser le restaurant' } },
+    { nom: 'Privatisation', texte: 'Le restaurant se privatise pour 45 couverts, avec une proposition sur mesure.', textePlaceholder: true, photo: '/photos/tab-table-terrasse.webp', lien: { page: '/privatisation/', label: 'Privatiser le restaurant' } },
     { nom: 'Repas en suite', texte: 'Votre repas servi dans la suite, à réserver au moins 24 heures à l’avance. Supplément de 15 % sur le repas et les boissons.', textePlaceholder: false, photo: '/photos/tab-chambre.webp', lien: { page: '/privatisation/', label: 'Le repas en suite' } },
     { nom: 'Spa WellNE5T', texte: '250 m² ouverts aux clients extérieurs, sept jours sur sept de 9h30 à 20h30. Trois heures à 35 € pour les résidents, 70 € pour les autres.', textePlaceholder: false, photo: '/photos/spa-voutes.webp', lien: { page: '/sejour/', label: 'Le spa et les suites' } },
   ],
