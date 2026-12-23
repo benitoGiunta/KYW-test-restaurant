@@ -76,3 +76,7 @@
 - 2026-12-23 · repasse anti-slop (bos-taurus) : les insécables sont tantôt U+00A0, tantôt `&nbsp;` dans les sources ; grep la ligne avant de la remplacer. Un `0.8em` sur un détail déjà en text-sm donne 11,2 px, non signalé par Impeccable.
 - 2026-12-23 · repasse anti-slop (bos-taurus legacy) : en legacy, les formules creuses viennent souvent du texte du site actuel du client : retirer les tics sans changer la voix.
 - 2026-12-23 · repasse anti-slop (le-mechoui) : un h1 allongé par la réécriture peut être rogné à 390 px sans débordement de scrollWidth (overflow masqué) : regarder la capture 390 après chaque titre changé.
+- 2026-12-23 · repasse anti-slop (yang-guo-fu portfolio) : gabarit Affiche, la règle `.definition ol` ne s'applique pas à `ol.definition` (numérotation « 1. 1. » doublée) ; bandeau et disque tournent en boucle via gsap.ticker.
+- 2026-12-23 · repasse anti-slop (la-toque-noire portfolio) : gabarit Forno, porter les unités du compte à rebours à 13 px les fait se chevaucher entre 768 et 1199 px ; capturer l'en-tête à 768 et 900.
+- 2026-12-23 · repasse anti-slop (la-toque-noire legacy) : un `low-contrast :hover 1.0:1` venait d'un `a:hover` global qui recolorait le lien d'évitement `.skip` (vrai défaut).
+- 2026-12-23 · repasse anti-slop (orchestration) : `git push … | tail -1 && echo ok` affiche ok même si le push est refusé (code de sortie de tail) ; tester `git push` sans tuyau, et vérifier `git status -sb` après.
