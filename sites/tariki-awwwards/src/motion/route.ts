@@ -2,14 +2,14 @@
 // Syrie ; 1 = arrivée, votre table). Elle place le voyageur sur chaque route visible, allume les étapes
 // franchies, remplit le fil de l'en-tête (--route-p sur <html>) et le fil vertical de la carte.
 // Pointeur : le voyageur se penche vers lui (±1,5 % de la route). Repos : la route pointillée coule sous
-// le voyageur à vitesse constante et son halo s'élargit en boucle (gsap.ticker, en pause hors écran).
+// le voyageur et son halo s'élargit deux fois (moins de 5 s), puis tout se fixe (gsap.ticker).
 // Mouvement réduit : aucune animation, chaque route montre sa position statique `data-p`, fil complet.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, onScroll, ease, prefersReducedMotion } from '../engine';
 import { idle, startIdle } from './idle';
 
-type Route = { el: HTMLElement; ombre: SVGPathElement | null; voy: HTMLElement; etapes: HTMLElement[]; w: number; p: number; epingle: boolean; visible: boolean; pret: boolean };
+type Route = { el: HTMLElement; ombre: SVGPathElement | null; voy: HTMLElement; etapes: HTMLElement[]; w: number; p: number; epingle: boolean; visible: boolean; pret: boolean; debut?: number };
 let routes: Route[] = [];
 let current = 0;
 let reduit = false;
@@ -34,11 +34,13 @@ function apply(p: number, drift = 0) {
 }
 
 function tick() {
-  const t = idle.t;
   for (const r of routes) {
     if (!r.visible || !r.pret) continue;
-    if (r.ombre) r.ombre.style.strokeDashoffset = (-(t * 18) % 1100).toFixed(2);
-    r.voy.style.setProperty('--h', ((t * 0.55) % 1).toFixed(3));
+    // Repos limité : deux pulsations du halo (moins de 5 s), puis la route s'arrête.
+    r.debut ??= idle.t;
+    const t = Math.min(idle.t - r.debut, 2 / 0.55);
+    if (r.ombre) r.ombre.style.strokeDashoffset = (-t * 18).toFixed(2);
+    r.voy.style.setProperty('--h', t < 2 / 0.55 ? ((t * 0.55) % 1).toFixed(3) : '1');
     place(r, r.epingle ? r.p : current, idle.x * 0.03);
   }
 }

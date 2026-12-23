@@ -60,20 +60,18 @@ export function startDebordement() {
     const stamp = document.querySelector<HTMLElement>('.mardi__stamp');
     if (stamp) gsap.from(stamp, { scale: 0, rotate: -24, duration: 0.9, ease: ease.spring, scrollTrigger: { trigger: '.mardi', start: 'top 75%', once: true } });
 
-    // Bande de mots : boucle lente, accélérée par la vitesse de défilement, en pause hors écran.
+    // Bande de mots : glisse avec le défilement, immobile au repos (pas de boucle).
     const track = document.querySelector<HTMLElement>('[data-marquee] [data-track]');
-    let off = () => {};
     if (track) {
-      const loop = gsap.to(track, { xPercent: -50, ease: 'none', duration: 36, repeat: -1 });
-      off = onScroll(({ velocity }) => {
-        const dir = velocity < -0.5 ? -1 : 1;
-        gsap.to(loop, { timeScale: dir * (1 + Math.min(Math.abs(velocity) / 8, 4)), duration: 0.5, overwrite: true });
+      const glisse = gsap.to(track, {
+        xPercent: -35, ease: 'none',
+        scrollTrigger: { trigger: track, start: 'top bottom', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true },
       });
-      st.push(ScrollTrigger.create({ trigger: track, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? loop.play() : loop.pause()) }));
+      if (glisse.scrollTrigger) st.push(glisse.scrollTrigger);
     }
 
     return () => {
-      off(); st.forEach((s) => s.kill());
+      st.forEach((s) => s.kill());
       cibles.forEach((c) => c.el.style.removeProperty('translate'));
       cibles = [];
     };

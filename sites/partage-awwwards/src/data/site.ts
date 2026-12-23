@@ -71,9 +71,9 @@ export const lunch = {
 // Spécialités citées par la presse et la carte (aucune n'est inventée)  ; aucune photo n'y est associée (les photos du client ne montrent pas ces plats).
 export const specialites = [
   { nom: 'Croquettes de jambon ibérique', origine: 'Six pièces au milieu de la table, sur la carte de 2026.' },
-  { nom: 'Arrosticini des Abruzzes', origine: 'Brochettes fumées au thym, en salle, devant vous (La Libre, 2025).' },
+  { nom: 'Arrosticini des Abruzzes', origine: 'Brochettes fumées au thym en salle (La Libre, 2025).' },
   { nom: 'Raviole ouverte au confit d’agneau', origine: 'Citée par La Libre et Le Fooding.' },
-  { nom: 'Boulettes à la namuroise', origine: 'Le clin d’œil local de la maison (La Libre, 2025).' },
+  { nom: 'Boulettes à la namuroise', origine: 'La recette namuroise de la maison, citée par La Libre en 2025.' },
 ] as const;
 
 export const equipe = [

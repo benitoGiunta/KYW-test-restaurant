@@ -3,7 +3,7 @@
 //   1   = la coupure de repos (mise en page statique : c'est l'état du mouvement réduit et du HTML sans JS) ;
 //   > 1 = l'écart s'ouvre encore au défilement (l'assiette monte, les deux moitiés glissent vers les bords).
 // La variable est écrite sur l'élément porteur (hero, en-tête de page, pied de page), jamais sur <html>.
-// Entrée de repos : un reflet de lumière glisse lentement sur le chêne (`--reflet`), écrit sur les seules
+// Entrée de repos : un reflet de lumière passe une fois sur le chêne (`--reflet`), écrit sur les seules
 // bandes visibles (IntersectionObserver, leçon atelier-de-bossime), décalé par le pointeur.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -44,16 +44,27 @@ function reflet() {
   let px = 0, cible = 0, n = 0;
   const touch = isTouch();
   if (!touch) addEventListener('pointermove', (e) => { cible = e.clientX / innerWidth - 0.5; }, { passive: true });
-  gsap.ticker.add((t) => {
+  // Un seul passage à l’arrivée (4,5 s), puis les bandes restent immobiles : pas de boucle sans fin.
+  const debut = gsap.ticker.time;
+  const eclairees = new Set<HTMLElement>();
+  const passage = () => {
+    const p = (gsap.ticker.time - debut) / 4.5;
+    if (p >= 1) {
+      eclairees.forEach((el) => el.style.removeProperty('--reflet'));
+      gsap.ticker.remove(passage);
+      return;
+    }
     if (!visibles.size) return;
     if (touch && (n++ & 1)) return; // un frame sur deux au toucher : le reflet est lent, le CPU du téléphone non
     px += (cible - px) * (1 - Math.pow(0.94, gsap.ticker.deltaRatio()));
-    const base = ((t / 12) % 1) * 160 - 30; // un passage toutes les 12 s, de droite à gauche
+    const base = p * 160 - 30; // de droite à gauche
     visibles.forEach((el) => {
       const decal = Number(el.dataset.refletDecal || 0);
       el.style.setProperty('--reflet', (base + decal - px * 24).toFixed(2));
+      eclairees.add(el);
     });
-  });
+  };
+  gsap.ticker.add(passage);
   return visibles;
 }
 

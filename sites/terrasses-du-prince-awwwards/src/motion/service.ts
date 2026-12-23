@@ -9,6 +9,7 @@ import { onPage, scrollState, prefersReducedMotion, ease } from '../engine';
 const A = 11, B = 23; // bornes de toutes les frises
 const VITESSE = 0.25; // heures par seconde au repos (la journée en 48 s)
 const REPOS = 1.2; // secondes sans geste avant la dérive
+const DUREE = 4.5; // la dérive s'arrête d'elle-même (pas de boucle sans fin)
 
 let plage: [number, number] = [A, B];
 let derive = 0;
@@ -44,7 +45,7 @@ function tick(_time: number, deltaMs: number) {
   const { y, progress } = scrollState();
   if (Math.abs(y - dernierY) > 0.5) calme = 0; else calme += dt;
   dernierY = y;
-  if (visible && calme > REPOS && pointe === null) derive += dt * VITESSE; // startIdle : seulement à l'écran
+  if (visible && calme > REPOS && calme < REPOS + DUREE && pointe === null) derive += dt * VITESSE; // startIdle : seulement à l'écran, 4,5 s au plus
   const [p0, p1] = plage;
   const cible = pointe ?? p0 + gsap.utils.wrap(0, p1 - p0, progress * (p1 - p0) + derive);
   const ecart = cible - affiche;

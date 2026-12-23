@@ -13,7 +13,7 @@ const N = ' ';
 export const site = {
   nom: 'Le Grill des amiS',
   baseline: 'Le spécialiste viandes, maturation et grillades à Namur',
-  description: 'Restaurant de viandes à Namur : pièces achetées brutes, découpées et maturées sur place, grillades au feu de bois. Rue Saint-Joseph 10, 081 61 72 60.',
+  description: 'Restaurant de viandes à Namur. Les pièces sont achetées brutes, découpées et maturées sur place, puis grillées au feu de bois. Rue Saint-Joseph 10, 081 61 72 60.',
   typeCuisine: 'Grillades, viandes maturées',
   devise: 'Cuisine et Grillades pour le plaisir de nos clients, nos amis',
   adresse: { rue: 'Rue Saint-Joseph', numero: '10', cp: '5000', commune: 'Namur', pays: 'BE' },
@@ -34,10 +34,10 @@ export const services = [
 ] as const;
 
 export const gestes = [
-  { verbe: 'Acheter', texte: 'De grosses pièces, brutes, chez des fournisseurs choisis. L’entrecôte du moment suit l’arrivage de Rungis.', photo: null },
+  { verbe: 'Acheter', texte: 'La maison achète de grosses pièces brutes chez des fournisseurs choisis. L’entrecôte du moment suit l’arrivage de Rungis.', photo: null },
   { verbe: 'Découper', texte: 'Gaëtan découpe sur place la côte à l’os. Ce qui part au gril est taillé dans la maison.', photo: 'decoupe' },
-  { verbe: 'Maturer', texte: 'Deux chambres de maturation éclairées en bleu. La côte de porc Duroc d’Olive y reste 14 jours.', photo: 'chambre' },
-  { verbe: 'Griller', texte: 'Au feu de bois, à la pince, sur la grille. Les sauces sont préparées sur place, les frites sont maison.', photo: 'grill' },
+  { verbe: 'Maturer', texte: 'La maison a deux chambres de maturation, éclairées en bleu. La côte de porc Duroc d’Olive y reste 14 jours.', photo: 'chambre' },
+  { verbe: 'Griller', texte: 'Les pièces cuisent sur la grille, au feu de bois. Les sauces sont préparées sur place et les frites sont maison.', photo: 'grill' },
 ] as const;
 
 // Pièces mises en avant sur l'accueil : noms exacts de la carte (prix lus dans carte.json).

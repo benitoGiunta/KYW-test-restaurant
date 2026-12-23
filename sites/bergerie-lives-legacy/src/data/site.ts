@@ -46,7 +46,7 @@ export const photos = {
 export const apropos = {
   phrase: 'Depuis 2017, nous vous accueillons au sein du Domaine de la Bergerie.',
   texte:
-    'Nous vous proposons des chambres soignées avec un accès à la piscine, au sauna et au jacuzzi. Nous vous accueillons également pour l’un des plus beaux moments de votre vie, votre mariage.',
+    'Nous vous proposons des chambres soignées avec un accès à la piscine, au sauna et au jacuzzi. Nous accueillons aussi votre mariage.',
 };
 
 export const chambres = {
@@ -59,21 +59,21 @@ export const chambres = {
 export const services = [
   { nom: 'Petit déjeuner', texte: 'Un petit déjeuner varié et bio vous est servi en chambre ou dans la salle du petit déjeuner.' },
   { nom: 'Wifi gratuit', texte: 'Toutes nos chambres bénéficient du wifi gratuit ainsi que d’une télévision.' },
-  { nom: 'Mariage', texte: 'Nous vous proposons le domaine de façon exclusive pour l’un des plus beaux moments de votre vie.' },
+  { nom: 'Mariage', texte: 'Pour votre mariage, le domaine vous est réservé.' },
   // Hallmark · reworded "Weelness" to "Bien-être" · faute de frappe du site d'origine
   { nom: 'Bien-être', texte: 'Toutes nos chambres bénéficient d’un accès au jacuzzi ainsi qu’au sauna extérieur tout au long de l’année.' },
   { nom: 'Piscine', texte: 'Piscine extérieure chauffée en saison, d’avril à octobre.' },
-  { nom: 'Cuisine à disposition', texte: 'Pour plus de confort, nous vous proposons une cuisine partagée.' },
+  { nom: 'Cuisine à disposition', texte: 'Une cuisine partagée est à votre disposition.' },
 ];
 
 export const activites = [
-  { nom: 'Visite des caves à vins', texte: 'Namur est riche en découvertes culinaires : venez découvrir les caves à vins dans les souterrains de Namur.', lien: { label: 'Visite de cave à vin', href: 'https://www.grafe.be/vins-grafe/fr/10260-loenotheque-grafe-lecocq.html' } },
-  { nom: 'Sites culturels', texte: 'Venez découvrir la plus belle citadelle d’Europe, ainsi que de nombreux musées.', lien: { label: 'Citadelle de Namur', href: 'https://www.citadelle.namur.be/fr' }, lien2: [
+  { nom: 'Visite des caves à vins', texte: 'Des caves à vins se visitent dans les souterrains de Namur.', lien: { label: 'Visite de cave à vin', href: 'https://www.grafe.be/vins-grafe/fr/10260-loenotheque-grafe-lecocq.html' } },
+  { nom: 'Sites culturels', texte: 'La citadelle de Namur et de nombreux musées sont à visiter.', lien: { label: 'Citadelle de Namur', href: 'https://www.citadelle.namur.be/fr' }, lien2: [
     { label: 'Félicien Rops', href: 'https://www.museerops.be/' },
     { label: 'Tréma', href: 'https://www.museedesartsanciens.be/' },
   ] },
   { nom: 'Visite du marché', texte: 'Le marché de Namur a lieu tous les samedis.', lien: { label: 'Horaires des marchés', href: 'https://www.namur.be/fr/economie/commerce/marches' } },
-  { nom: 'Loisirs', texte: 'Namur est une ville d’eau : kayak, bateau sans permis, paddle, mais aussi escalade, bowling, cinéma.' },
+  { nom: 'Loisirs', texte: 'À Namur, ville d’eau, vous pouvez faire du kayak, du paddle ou du bateau sans permis. On y trouve aussi de l’escalade, un bowling et des cinémas.' },
   { nom: 'Brocantes', texte: 'De nombreuses brocantes et expositions ont lieu dans les environs.' },
 ];
 
@@ -81,8 +81,8 @@ export const mariage = {
   titre: 'Votre mariage tout un weekend au domaine',
   lead: 'Nous privatisons le domaine le temps d’un weekend pour vous.',
   paragraphes: [
-    'Depuis 2017, nous vous recevons chez nous pour le plus beau jour de votre vie. Et pourquoi ce beau jour ne serait-il pas un weekend complet ?',
-    'À La Bergerie, nous trouvons que ce moment passe trop vite. Nous avons donc décidé de privatiser le domaine le temps d’un weekend pour vous.',
+    'Depuis 2017, nous recevons les mariages chez nous.',
+    'Une journée de mariage passe vite. Nous privatisons donc le domaine pour vous le temps d’un weekend.',
     'Pour plus d’informations, contactez-nous via le formulaire de contact ou programmez une visite avec le bouton « Réserver une visite ». Nous vous accueillons également pour vos autres événements privés et séminaires.',
   ],
   documents: [
@@ -93,9 +93,8 @@ export const mariage = {
 };
 
 export const seminaire = {
-  titre: 'Un cadre d’exception pour vos réunions',
+  titre: 'Vos réunions au domaine',
   paragraphes: [
-    'Nous vous proposons différentes salles et formules en fonction de vos besoins.',
-    'Nous avons tout ce qu’il vous faut pour vos séminaires et nous vous proposons plusieurs formules pour que votre événement soit une réussite.',
+    'Pour vos séminaires et événements privés, nous vous proposons différentes salles et formules en fonction de vos besoins.',
   ],
 };

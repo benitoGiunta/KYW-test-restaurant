@@ -15,7 +15,7 @@ Atelier, `tokens.css` (papier oklch 94,5 %, encre brune, accent ardoise). La mar
 
 ## Composants
 - Hero : Poster, photo en haut de page (`fetchpriority="high"`), carte papier 40 rem.
-- Métiers et projets : Rows (numéro, titre, texte, nombre de logements à droite en `tabular-nums`), jamais de tuiles.
+- Métiers et projets : Rows (titre, texte, nombre de logements à droite en `tabular-nums`), jamais de tuiles.
 - Offres : tableau Timetable sous filet encre, lien mailto par ligne.
 - Horaires : sans objet (aucune donnée) ; slot `.fill` dans le mast.
 - Pied : mast (nom, phrase, adresse, tél., e-mail, Facebook, navigation, crédit photos) puis KywFooter.

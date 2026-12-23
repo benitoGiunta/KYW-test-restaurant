@@ -83,7 +83,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form)
       return;
     }
     if (!form.dataset.endpoint && statut) {
-      statut.textContent = 'Votre message n’a pas été envoyé : écrivez-nous directement par courriel ou téléphonez-nous.';
+      statut.textContent = 'Votre message n’a pas été envoyé. Écrivez-nous directement par courriel ou téléphonez-nous.';
       statut.dataset.etat = 'info';
     }
   });

@@ -71,7 +71,7 @@ export function statutTexte(horaires: { jour: string; creneaux: { ouverture: str
   const moment = (c: { ouverture: string }) => (mn(c.ouverture) >= 17 * 60 ? 'ce soir' : 'ce midi');
   const auj = horaires.find((x) => x.jour === jours[jourIdx])?.creneaux ?? [];
   const encours = auj.find((c) => m >= mn(c.ouverture) && m <= mn(c.fermeture));
-  if (encours) return { ouvert: true, texte: `Ouvert ${moment(encours)}, dernières arrivées à ${h(encours.fermeture)}` };
+  if (encours) return { ouvert: true, texte: `Ouvert ${moment(encours)} jusqu’à ${h(encours.fermeture)}` };
   const plusTard = auj.find((c) => m < mn(c.ouverture));
   if (plusTard) return { ouvert: false, texte: `Fermé pour l'instant, ouverture ${moment(plusTard)} à ${h(plusTard.ouverture)}` };
   const debut = auj.length ? 'Fermé, ' : "Fermé aujourd'hui, ";

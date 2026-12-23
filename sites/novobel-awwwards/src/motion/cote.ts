@@ -1,7 +1,7 @@
 // Module pilote « La cote » : une seule variable, la mesure, distribuée à tout ce qui porte le concept.
 // - chaque ligne de cote (.cote) se trace depuis ses deux repères vers la valeur (variable --trace, 0 à 1) ;
 // - chaque chiffre de projet (.mesure__val, .fiche__val) compte jusqu'à sa valeur réelle ;
-// - le mètre ruban du hero (.metre) défile lentement au repos ; le pointeur (ou la vitesse de défilement au toucher)
+// - le mètre ruban du hero (.metre) se déroule 5 s au repos puis s'arrête ; le pointeur (ou la vitesse de défilement au toucher)
 //   l'infléchit, comme un ruban qu'on tire. Tout passe par gsap.ticker ; rien ne bouge en mouvement réduit.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -30,6 +30,7 @@ export function startIdle() {
 
 const PAS = 100;        // période des graduations du ruban, en px (un décimètre dessiné)
 const VITESSE = 14;     // px par seconde au repos : un ruban qu'on déroule
+const DUREE = 5;        // secondes de déroulé au repos (pas de boucle sans fin)
 const TIRAGE = 90;      // px d'inflexion maximale donnée par le pointeur
 
 export function startCote() {
@@ -72,8 +73,10 @@ export function startCote() {
       const setX = gsap.quickSetter(ruban, 'x', 'px');
       const lecture = document.querySelector<HTMLElement>('.metre__lecture');
       const setL = lecture ? gsap.quickSetter(lecture, 'x', 'px') : null;
+      const t0 = gsap.ticker.time;
       const tick = () => {
-        setX(wrap(-(idle.t * VITESSE) - idle.x * TIRAGE));
+        // le ruban se déroule 5 s puis s'arrête ; seul le pointeur (ou le défilement) le bouge ensuite
+        setX(wrap(-(Math.min(idle.t - t0, DUREE) * VITESSE) - idle.x * TIRAGE));
         setL?.(idle.x * TIRAGE * 0.5);
       };
       const st = ScrollTrigger.create({

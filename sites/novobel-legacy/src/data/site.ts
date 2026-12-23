@@ -21,17 +21,17 @@ export const nav = [
 
 export const metiers = [
   { titre: 'Rénovation complète', texte: 'Transformation d’immeubles, maisons et bureaux en logements modernes et performants.' },
-  { titre: 'Gros œuvre et structure', texte: 'Travaux de structure et de gros œuvre des bâtiments.' },
+  { titre: 'Gros œuvre et structure', texte: 'Maçonnerie, démolition, renforcement et mise aux normes des bâtiments.' },
   { titre: 'Finitions et aménagements', texte: 'Plafonnage, peinture, revêtements de sol, menuiseries et équipements sur mesure.' },
   { titre: 'Installations techniques', texte: 'Électricité, plomberie, chauffage et solutions énergétiques durables.' },
   { titre: 'Gestion de projet clé en main', texte: 'Coordination des travaux, respect des délais et accompagnement personnalisé.' },
 ];
 
 export const etapes = [
-  { titre: 'Conception', sous: 'Sur mesure pour vous', texte: 'De l’étude à la définition du projet : les corps de métier de Novobel exposent les options possibles et répondent aux questions avant le premier coup de pioche.' },
-  { titre: 'Accompagnement', sous: 'Selon vos besoins', texte: 'Novobel prend en charge le projet de rénovation de fond en comble et concilie besoins et budget. Le client est tenu informé de l’avancement à chaque étape.' },
-  { titre: 'Finitions', sous: 'La meilleure qualité', texte: 'Novobel assure l’ensemble des finitions avec ses propres corps de métier : plafonnage, peinture, sols et menuiseries.' },
-  { titre: 'Livraison', sous: 'Délais respectés', texte: 'Novobel respecte les délais de chantier à l’aide d’un planning minutieux, transmis aux clients dès le début de la mission. Nous passons en revue l’état d’avancement de chaque poste et proposons des réunions régulières avec les architectes ainsi que tous les intervenants du chantier.' },
+  { titre: 'Conception', texte: 'De l’étude à la définition du projet : les corps de métier de Novobel exposent les options possibles et répondent aux questions avant le début des travaux.' },
+  { titre: 'Accompagnement', texte: 'Novobel prend en charge l’ensemble du projet de rénovation et concilie besoins et budget. Le client est tenu informé de l’avancement à chaque étape.' },
+  { titre: 'Finitions', texte: 'Novobel assure l’ensemble des finitions avec ses propres corps de métier : plafonnage, peinture, sols et menuiseries.' },
+  { titre: 'Livraison', texte: 'Novobel respecte les délais de chantier à l’aide d’un planning, transmis aux clients dès le début de la mission. Nous passons en revue l’état d’avancement de chaque poste et proposons des réunions régulières avec les architectes ainsi que tous les intervenants du chantier.' },
 ];
 
 // Titres et descriptions repris mot pour mot du site d'origine ; le nombre de logements est lu dans la description.

@@ -24,7 +24,7 @@ function apply(drift = 0) {
 
 // Repos : les points de couture courent vers le bas à vitesse constante, la pointe suit le pointeur.
 const tick = () => {
-  root?.style.setProperty('--flow', `${(idle.t * 14) % 16}px`);
+  root?.style.setProperty('--flow', `${(Math.min(idle.t, 5) * 14) % 16}px`);
   apply(idle.y * 28);
 };
 

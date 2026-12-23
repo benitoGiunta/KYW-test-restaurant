@@ -5,6 +5,7 @@
 // Hallmark · reworded "Composé de poulet frits de la viande dans une sauce" to "Poulet frit dans une sauce" · 19
 // Hallmark · reworded "servi avec du salade et de la soupe" to "servi avec salade et soupe" · 19
 // Hallmark · reworded "Boeuf grillé à la sauce soja à la japonaise" to "Bœuf grillé à la sauce soja japonaise" · 19
+// Anti-slop · reworded "Nous servons d’authentiques soupes de nouilles japonaises dans une ambiance chaleureuse." : formules creuses retirées
 // Hallmark · reworded "Biéres japonaise" to "Bières japonaises" · 19
 
 export const base: string = import.meta.env.BASE_URL;
@@ -17,7 +18,7 @@ export const resto = {
   denomination: 'Xin Sheng',
   bce: 'BE1016961856',
   baseline: 'Le premier restaurant de ramen à Namur',
-  accroche: 'Nous servons d’authentiques soupes de nouilles japonaises dans une ambiance chaleureuse.',
+  accroche: 'Nous servons des soupes de nouilles japonaises, sur place, à emporter ou en livraison.',
   accueil: `Irashaimase${nb}! Bienvenue${nb}!`,
   adresse: { rue: 'Rue Saint-Loup 8', cp: '5000', ville: 'Namur' },
   telAffiche: '081 24 10 38',

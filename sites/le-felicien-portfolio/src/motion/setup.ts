@@ -57,38 +57,16 @@ function etat() {
   if (!root) return;
   const horaires = JSON.parse(root.dataset.horaires || '[]') as Horaire[];
   const texte = root.querySelector<HTMLElement>('[data-etat-texte]');
-  const piste = root.querySelector<HTMLElement>('[data-etat-piste]');
   const statique = texte?.textContent?.split(' · ')[0] || '';
-  const reduced = prefersReducedMotion();
-  const remplir = () => {
-    if (!piste || !texte || reduced) return;
-    piste.querySelectorAll('[data-etat-clone]').forEach((c) => c.remove());
-    const l = texte.getBoundingClientRect().width;
-    if (!l) return;
-    const n = Math.max(1, Math.ceil(innerWidth / l));
-    const total = 2 * n - 1; // + la copie d'origine « data-etat-copie » = 2n paragraphes en tout
-    const copie = piste.querySelector<HTMLElement>('[data-etat-copie]');
-    for (let k = 0; k < total - 1; k++) {
-      const c = (copie || texte).cloneNode(true) as HTMLElement;
-      c.removeAttribute('data-etat-copie'); c.setAttribute('data-etat-clone', ''); c.setAttribute('aria-hidden', 'true');
-      piste.appendChild(c);
-    }
-  };
   const maj = () => {
     const s = etatOuverture(horaires);
     const ligne = `${s.texte} · ${statique}`;
-    piste?.querySelectorAll<HTMLElement>('p').forEach((p) => { p.textContent = ligne; });
+    if (texte) texte.textContent = ligne;
     root.dataset.ouvert = s.ouvert ? 'oui' : 'non';
   };
   maj();
-  remplir();
-  document.fonts?.ready.then(remplir);
-  const id = setInterval(() => { maj(); remplir(); }, 60_000);
-  let t = 0;
-  const resize = () => { clearTimeout(t); t = window.setTimeout(remplir, 150); };
-  addEventListener('resize', resize);
-  if (!reduced && piste) piste.dataset.anime = '';
-  return () => { clearInterval(id); clearTimeout(t); removeEventListener('resize', resize); };
+  const id = setInterval(maj, 60_000);
+  return () => clearInterval(id);
 }
 
 /** Suggestion du jour : ouvre sur le jour réel ; flèches ; effacement (clip-path gauche → droite) puis réécriture mot à mot. */

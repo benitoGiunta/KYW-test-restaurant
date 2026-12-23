@@ -52,12 +52,14 @@ export function startJournee() {
       gsap.set(l2, { clipPath: 'inset(-20% 100% -20% -10%)' });
       intro.add(gsap.to(l2, { clipPath: 'inset(-20% -10% -20% -10%)', duration: 0.9, ease: ease.out, clearProps: 'clipPath' }), 0.2);
       // Repos : le pinceau glisse et s'incline sous le pointeur, en pause hors écran.
+      // La dérive s'éteint en 5 s (pas de boucle sans fin) ; l'influence du pointeur reste.
       let visible = true;
+      const t0 = idle.t;
       const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
       io.observe(pinceau);
       const tick = () => {
         if (!visible) return;
-        gsap.set(pinceau, { x: Math.sin(idle.t * 0.8) * 9 + idle.x * 26, y: idle.y * 8, skewX: idle.x * -5 });
+        gsap.set(pinceau, { x: Math.sin(idle.t * 0.8) * 9 * Math.max(0, 1 - (idle.t - t0) / 5) + idle.x * 26, y: idle.y * 8, skewX: idle.x * -5 });
       };
       gsap.ticker.add(tick);
       cleanups.push(() => { gsap.ticker.remove(tick); io.disconnect(); });

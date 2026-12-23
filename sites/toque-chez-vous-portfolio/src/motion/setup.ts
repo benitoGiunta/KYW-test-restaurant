@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, prefersReducedMotion } from '../engine';
 
 gsap.registerPlugin(ScrollTrigger);
-const COLLE = 'back.out(1.7)';
+const COLLE = 'power3.out';
 
 export function setupMotion() {
   const cases = [...document.querySelectorAll<HTMLElement>('#loader [data-loader-case]')];

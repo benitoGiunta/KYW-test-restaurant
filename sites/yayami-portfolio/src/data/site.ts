@@ -85,22 +85,22 @@ export const site: Restaurant = {
   accroche: {
     titre: ['Sushi', 'à Namur'],
     sousTitre: 'Restaurant japonais rue de Bruxelles. Nigiri, maki, temaki et plats chauds, à emporter ou livrés chez vous.',
-    bande: 'Nigiri, maki, temaki, plats chauds, salades, bières et boissons : toute la carte se commande en ligne.',
+    bande: 'Toute la carte se commande en ligne, des nigiri aux plats chauds, avec les salades et les boissons.',
     carte: 'Nigiri, maki et temaki, des menus et des box à partager, des plats chauds, des salades, des bières et des boissons.',
     boissons: 'Trois bières japonaises et quatre ramune, la limonade japonaise, pour accompagner les sushi.',
-    maison: 'Un restaurant japonais au 15 rue de Bruxelles, à Namur : des sushi, des plats chauds et la commande en ligne.',
+    maison: 'Au 15 rue de Bruxelles, à Namur, on prépare des sushi et des plats chauds, à commander en ligne.',
     complementAdresse: 'Rue de Bruxelles, à Namur.',
   },
   regles: [
     { texte: 'Ouvert 7 jours sur 7, de 12h à 14h et de 18h à 22h.', placeholder: false },
     { texte: "10 % de remise si vous venez chercher votre commande sur place.", placeholder: false },
-    { texte: 'On commande en ligne : le panier ouvre le site de commande de la maison.', placeholder: false },
+    { texte: 'Le panier ouvre le site de commande du restaurant.', placeholder: false },
     { texte: 'Paiement : cash à la livraison ou à l’emporter, Bancontact, Maestro, MasterCard, Visa.', placeholder: false },
   ],
   originStory: [
     'Yayami Sushi est un restaurant japonais, au 15 rue de Bruxelles, à Namur.',
     'Des nigiri à 4,50 € les deux pièces, des maki, des temaki, un chirashi bowl.',
-    'Des plats chauds : nouilles udon, riz japonais, raviolis grillés, yakitori, karaage.',
+    'Côté chaud, des nouilles udon, du riz japonais, des raviolis grillés, des yakitori et du karaage.',
     'À emporter ou livré chez vous, sept jours sur sept.',
   ],
   boissons: [

@@ -64,7 +64,7 @@ Test de l'échange : A ne tient pas avec un autre restaurant (un restaurant sans
 - **Pilote** `src/motion/tranche.ts`, appelé une fois depuis `setup.ts` : une variable, le feu (0 = pièce crue en chambre bleue, 1 = braise), tirée de la progression dans la liste des quatre gestes (`ScrollTrigger` 65 % à 65 %), écrite en `--feu` sur la seule section `[data-feu]`. Elle règle le fil des gestes (`.gestes__fil`, coupe `clip-path` d'un dégradé bleu chambre vers braise : la pointe change de température) et allume les rangs passés (`.est-passe`). Mesure : 0,19 / 0,40 / 0,60 / 0,81 / 1,00 et 0 à 4 rangs à 1440 ; même progression à 390.
 - **Signature, la tranche** : chaque photo `[data-tranche]` s'ouvre par une coupe droite de gauche à droite (`clip-path: inset(0 calc((1 - var(--coupe)) * 100%) 0 0)`), une lame braise de 3 px tenant le bord de la coupe ; une seule variable `--coupe` tweenée par GSAP (0,9 s, `expo.inOut`). Gestes, pièces, salle, interludes de la carte, figures de la maison et de la réservation.
 - **Intro de l'accueil** (rien n'est caché, LCP intact) : photo des flammes de 1,08 à 1, lignes du titre qui se posent (14 %), lame qui tranche la photo de haut en bas, le S de « amiS » qui prend la braise (os vers braise). Pages intérieures et 404 : trait braise tiré sous le titre (`.page-tete__lame`).
-- **Repos** (`startIdle`, `idle.ts`, horloge `gsap.ticker`) : la photo du hero respire (échelle 1,05 ± 0,02) et suit le pointeur (± 3 %), la lame la parcourt à vitesse constante (7 s, revient par le haut), en pause hors écran (`IntersectionObserver`), à zéro en mouvement réduit.
+- **Repos** (`startIdle`, `idle.ts`, horloge `gsap.ticker`) : la photo du hero respire (échelle 1,05 ± 0,02) et suit le pointeur (± 3 %), la lame la parcourt une seule fois (3,5 s) puis s’efface (anti-slop : pas de boucle), en pause hors écran (`IntersectionObserver`), à zéro en mouvement réduit.
 - **Transition** : la chambre bleue est tranchée de gauche à droite, une lame braise de 6 px au bord de coupe ; à l'arrivée la coupe repart vers la droite et découvre la page (0,5 s par sens, mesuré 1,14 s accueil vers carte, chargement compris).
 - **Hovers, trois traitements** dans le verbe : (1) CTA plein tranché de gauche à droite (`.cta::before`) ; (2) trait braise tiré (nav, rubriques de la carte, liens texte épaissis en braise, téléphone de la réservation) ; (3) décalage tranché (lignes d'index, liens du menu, losange de la marque qui pivote de 45 degrés). Tout sous `@media (hover: hover)`, même état sur `:focus-visible`, `:active` présent.
 - **Rubriques de la carte** : la rubrique lue s'allume (`aria-current="location"`) et la bande défile jusqu'à elle au téléphone.
@@ -87,7 +87,7 @@ Test de l'échange : A ne tient pas avec un autre restaurant (un restaurant sans
 32. [x] Trois traitements par rôle, dans le verbe (§ Mouvement réalisé).
 33. [x] Hover sous `(hover: hover)`, aussi sur `:focus-visible` (site.css, grep `@media (hover: hover)`).
 34. [x] Liens texte soulignés au repos (`.lien`, `.rdv-tel`).
-36. [ ] À prouver en phase 3 (`idleMotion`, `idleAt`) ; repos en place (lame à vitesse constante : `--y` 0,07 vers 0,19 en 0,8 s mesuré).
+36. [ ] À prouver en phase 3 (`idleMotion`, `idleAt`) ; repos : un seul passage de lame depuis la passe anti-slop.
 37. [x] Curseur natif jamais masqué, aucun contenu au seul survol.
 38. [x] Pas de blur animé ni `box-shadow` au scroll ; pas de `will-change`.
 39. [x] Réduit (mesure Playwright `reducedMotion: reduce`) : texte caché 0 sur les 5 pages, pas de Lenis (engine), pas de scrub, pas de loader.

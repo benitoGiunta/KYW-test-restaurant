@@ -40,7 +40,7 @@ export function photo(f: string) {
 // Groupes du sélecteur : la carte du 15 octobre (année à confirmer), regroupée en six panneaux.
 const par = (n: string) => (carteData as any[]).find((c) => c.categorie === n);
 export const panneaux = [
-  { id: 'partager', titre: 'À partager', note: 'Convivialité au cœur du village', blocs: [par('À partager')] },
+  { id: 'partager', titre: 'À partager', note: 'Convivialité au village', blocs: [par('À partager')] },
   { id: 'entrees', titre: 'Entrées', note: 'Pour ouvrir l’appétit', blocs: [par('Entrées')] },
   { id: 'plats', titre: 'Plats', note: 'Générosité du terroir', blocs: [par('Plats')] },
   { id: 'enfants', titre: 'Enfants', note: 'Les petits diables à table', blocs: [par('Enfants')] },

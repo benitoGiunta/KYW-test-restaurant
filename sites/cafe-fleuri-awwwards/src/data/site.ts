@@ -61,14 +61,14 @@ export const tarifsNote = 'Tarifs relevés dans un guide, anciens.';
 
 export const histoire = [
   { quand: '2020', texte: 'Le Café Fleuri ouvre au 38, rue des Fossés Fleuris, comme second lieu du Bistro Bisou, au 44 et 46 : les brunchs du Bisou étaient trop demandés.' },
-  { quand: 'Peu après', texte: 'Le Covid ferme la porte presque aussitôt. Le café est réaménagé.' },
+  { quand: 'Peu après', texte: 'Le Covid le fait fermer presque aussitôt. Le café est réaménagé.' },
   { quand: 'Ensuite', texte: 'Il rouvre, petit lieu cocooning avec terrasse, et tourne autour du brunch.' },
 ];
 
 export const maison = [
   { mot: 'Gravlax', texte: 'Le gravlax de saumon maison est servi avec les œufs Benedict ou en pancakes, au mascarpone et à l’aneth.' },
   { mot: 'Granola', texte: 'Fait maison, il accompagne le brunch sucré.' },
-  { mot: 'Limonade', texte: 'Maison aussi, à la framboise, avec le thé glacé à la pêche.' },
+  { mot: 'Limonade', texte: 'La limonade à la framboise et le thé glacé à la pêche sont faits maison.' },
   { mot: 'Pain perdu', texte: 'Une tranche, avec les deux pancakes et le sirop d’érable.' },
 ];
 

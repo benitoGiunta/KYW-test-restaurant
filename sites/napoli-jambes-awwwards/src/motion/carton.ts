@@ -27,11 +27,11 @@ function apply() {
   if (fois && fois.textContent !== texteX) fois.textContent = texteX;
 }
 
-// Repos : les pointillés défilent comme un carton qui tourne sur le comptoir (0,5 unité/s sur 100),
+// Repos (5 s au plus, puis fixe) : les pointillés défilent comme un carton qui tourne sur le comptoir (0,5 unité/s sur 100),
 // le pointeur les pousse un peu, g y ajoute un quart de tour. Seuls les anneaux à l'écran sont écrits.
 function tick() {
   for (const c of visibles) {
-    const off = -(idle.t * 0.5) - idle.x * 3 - etat.g * 25;
+    const off = -(Math.min(idle.t, 5) * 0.5) - idle.x * 3 - etat.g * 25;
     c.style.strokeDashoffset = off.toFixed(3);
   }
 }

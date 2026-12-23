@@ -142,11 +142,11 @@ export const site: Restaurant = {
     photo('/photos/wok.webp', 'Wok de crevettes sautées, la main du cuisinier', 1919, 1000),
   ],
   valeurs: ['Service rapide', 'Salle climatisée', 'Parking privé', 'Plats à emporter à -10 %', 'Accueil en français et en chinois'],
-  phraseHero: 'Une grande table asiatique, ronde, qui tourne et se partage.',
+  phraseHero: 'Cuisine asiatique à partager autour de tables rondes à plateau tournant.',
   manifeste: {
     titre: 'La table qui tourne',
     texte:
-      'Cinquante-six plats à la carte, du dim sum au canard laqué, un menu découverte à cinq services dès deux personnes, et des tables rondes à plateau tournant. On commande sur tablette, à son rythme : on vient en famille, on partage, on prend son temps.',
+      'La carte compte cinquante-six plats, du dim sum au canard laqué, et un menu découverte de cinq services à partir de deux personnes. Les tables rondes ont un plateau tournant et la commande se passe sur tablette, à votre rythme.',
   },
   rouleau: {
     titre: 'Le rouleau',

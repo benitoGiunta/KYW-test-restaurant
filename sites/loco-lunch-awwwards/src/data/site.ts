@@ -6,7 +6,7 @@ export const site = {
   name: 'Loco',
   enseigne: 'Loco Lunch',
   url: 'https://kyw-test-restaurant.vercel.app',
-  description: 'Loco, lunch à emporter au centre de Namur : quinze recettes en wrap, sandwich ou salade, faites maison, du lundi au vendredi de 11 h à 14 h.',
+  description: 'Chez Loco, au centre de Namur, quinze recettes maison en wrap, sandwich ou salade à emporter, du lundi au vendredi de 11 h à 14 h.',
   telephone: '081/24.10.21',
   telephoneHref: '+3281241021',
   email: 'info@loco-lunch.be',
@@ -56,7 +56,7 @@ export const business = {
   titre: 'Business lunch et événements',
   texte: 'Assortiments de sandwichs, wraps et desserts pour réunions, colloques et événements, à partir de 5 personnes. Commande par e-mail au plus tard la veille à 14 h. Livraison possible.',
 };
-export const suggestions = 'Une ardoise de suggestions de saison complète la carte, et son contenu change : gorgo cuillère, pulled pork annoncés pour l’hiver.';
+export const suggestions = 'Une ardoise de suggestions de saison complète la carte et change au fil de l’année. Pour l’hiver, Loco annonce le gorgo cuillère et le pulled pork.';
 
 export const valeurs = ['Local, des produits le plus près possible', 'Fait maison, « made in Loco »', 'Convivial', 'Original', 'Un peu fou'];
 

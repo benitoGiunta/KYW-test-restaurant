@@ -78,7 +78,7 @@ export const site: Restaurant = {
   // Histoire, fondateurs et année d'ouverture : inconnus au dossier. Seuls des faits prouvés sont écrits ici.
   histoire: [
     'Le Ponti 2 est un restaurant italien et pizzeria installé avenue du Bourgmestre Jean Materne, à Jambes, dans l’agglomération de Namur.',
-    'La carte tient en grands classiques : vingt pizzas, treize sauces de pâtes, des escalopes de veau panées, gratinées ou en saltimbocca à la romana, quelques viandes et des salades repas.',
+    'À la carte : vingt pizzas, treize sauces de pâtes, des escalopes de veau panées, gratinées ou en saltimbocca à la romana, quelques viandes et des salades repas.',
     'Les desserts sont faits maison : tiramisu aux fruits rouges, mousse au chocolat, sabayon minute servi chaud sur glace vanille. Côté verre, des cocktails signature, dont le Spritz Ponti, et des digestifs italiens.',
     'La maison est ouverte du mardi au dimanche, midi et soir, et ferme le lundi. Une terrasse accueille les clients lorsque la météo le permet.',
   ],
@@ -183,7 +183,7 @@ export const guinguette = {
   manifeste: {
     titre: ['Simple', 'et familial'],
     motItalique: 'familial',
-    texte: 'Vingt pizzas, des pâtes, des escalopes de veau et des desserts faits maison : une cuisine italienne de quartier, dans un esprit familial.',
+    texte: 'Vingt pizzas, des pâtes, des escalopes de veau et des desserts faits maison.',
   },
   finale: 'Buon appetito !',
 };

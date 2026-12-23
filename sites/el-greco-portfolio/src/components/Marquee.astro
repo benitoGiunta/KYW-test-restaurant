@@ -6,6 +6,7 @@ const base = [`Service du ${ouverts[0]} au ${ouverts[ouverts.length - 1]}`, adre
 const horaires = JSON.stringify(site.horaires.map((h) => ({ j: h.jour, c: h.creneaux, i: h.inconnu ? 1 : 0 })));
 ---
 <div class="marquee" role="region" data-marquee data-horaires={horaires} aria-label="État du restaurant">
+  <div class="marquee__fenetre">
   <div class="marquee__piste">
     {[0, 1].map((k) => (
       <p class="marquee__groupe" aria-hidden={k === 1 ? 'true' : undefined}>
@@ -14,4 +15,13 @@ const horaires = JSON.stringify(site.horaires.map((h) => ({ j: h.jour, c: h.cren
       </p>
     ))}
   </div>
+  </div>
+  <button type="button" class="marquee__pause" data-marquee-pause aria-pressed="false" aria-label="Mettre le bandeau en pause"><span aria-hidden="true"></span></button>
 </div>
+<script>
+  // Bouton pause du bandeau (délégation : survit aux changements de page).
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('[data-marquee-pause]');
+    if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+  });
+</script>

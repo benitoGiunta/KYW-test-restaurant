@@ -1,6 +1,6 @@
 // Motion globale du gabarit « Affiche » (verbe : claque comme un volet).
 // Rideau d'entrée : 4 bandes qui se lèvent en stagger ; transition : une affiche rouge descend par clip-path
-// puis se décolle vers le haut ; les drivers de page (empile, galerie, marquee, horaires, idle) sont enregistrés ici.
+// puis se décolle vers le haut ; les drivers de page (empile, galerie, marquee, disque, horaires) sont enregistrés ici.
 import { gsap } from 'gsap';
 import { ease, setLoaderExit, setLoaderFormat, setTransition } from '../engine';
 import { registerDrivers } from './drivers';

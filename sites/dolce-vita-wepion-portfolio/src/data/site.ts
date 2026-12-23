@@ -106,10 +106,10 @@ export const site: Restaurant = {
   carte: CARTE,
   menus: [],
   histoire: [
-    "La Dolce Vita ouvre ses portes chaussée de Dinant, à Wépion, en 2017. Une maison de cuisine italienne et de pizzas, à table ou à emporter, avec une devise en guise de programme : Se è Dolce, la vita è più bella.",
-    "En cuisine, Armando, qui a fait ses armes dans de belles tables italiennes à Bruxelles. Les pâtes sont al dente, les desserts faits maison : tiramisu della casa, crème brûlée, mousse au chocolat, nougat glacé.",
-    "Dans la salle, Antigone imagine l'atmosphère et la décoration : bois blond, mur olive, fleurs de cerisier, un néon « la dolce vita » et, au fond, l'ardoise des suggestions du moment.",
-    "Le reste tient en peu de mots : une table familiale, des pizzas généreuses et une carte variée, du carpaccio aux scaloppine.",
+    "La Dolce Vita ouvre ses portes chaussée de Dinant, à Wépion, en 2017. On y sert une cuisine italienne et des pizzas, à table ou à emporter. La devise de la maison est « Se è Dolce, la vita è più bella ».",
+    "En cuisine, Armando, passé par de belles tables italiennes à Bruxelles. Les pâtes sont al dente, les desserts faits maison : tiramisu della casa, crème brûlée, mousse au chocolat, nougat glacé.",
+    "Antigone imagine l'atmosphère et la décoration de la salle. On y trouve du bois blond, un mur olive, des fleurs de cerisier, un néon « la dolce vita » et, au fond, l'ardoise des suggestions du moment.",
+    "La table est familiale, les pizzas sont généreuses et la carte va du carpaccio aux scaloppine.",
   ],
   equipe: [
     { nom: 'Armando', role: 'En cuisine', rolePlaceholder: false, placeholder: false },

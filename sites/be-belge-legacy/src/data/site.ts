@@ -51,7 +51,7 @@ export const carte = [
   ] },
 ];
 export const privatisation = {
-  texte: "Vous souhaitez organiser une fête privée ou professionnelle, en repas assis ou en walking dinner ? N’hésitez pas à nous contacter pour toute demande de proposition.",
+  texte: "Pour une fête privée ou professionnelle, en repas assis ou en walking dinner, demandez-nous une proposition.",
   assis: { min: 15, max: 34 }, walking: { min: 20, max: 40 },
   souple: "Les jours et les horaires sont adaptables en fonction de votre demande.",
 };

@@ -55,6 +55,7 @@ export function startHorizon() {
   startIdle();
 
   onPage(({ intro }) => {
+    const arrivee = gsap.ticker.time; // le balayage de repos s’éteint 5 s après l’arrivée sur la page
     // 1. Soleils pilotés : une heure, distribuée aux règles visibles seulement.
     const regles: Regle[] = [...document.querySelectorAll<HTMLElement>('[data-soleil]')].flatMap((el) => {
       const piste = el.querySelector<HTMLElement>('.regle__piste');
@@ -72,7 +73,7 @@ export function startHorizon() {
     const tick = () => {
       const H = DEBUT + (FIN - DEBUT) * scrollState().progress;
       horizon.heure = H;
-      const decalage = balayage(idle.t) * 2 * AMPLITUDE + idle.x * 0.8;
+      const decalage = balayage(idle.t) * 2 * AMPLITUDE * gsap.utils.clamp(0, 1, (5 - (idle.t - arrivee)) / 1.5) + idle.x * 0.8;
       for (const r of regles) {
         if (!r.vu) continue;
         const base = gsap.utils.clamp(r.debut + AMPLITUDE, r.fin - AMPLITUDE, H);

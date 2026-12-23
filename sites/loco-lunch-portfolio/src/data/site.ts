@@ -91,8 +91,8 @@ export const site: Restaurant = {
     prononciation: '[ˈlo.ko]',
     nature: 'adj. (espagnol)',
     sens: [
-      'Fou. Chez nous, la folie se mange : un wrap, un sandwich ou une salade aux noms décalés, Bollywood, Rokt Laks, Pouli Crousty, Dalocobert.',
-      'Par extension : un projet de trois amis qui ont changé de trajectoire pour se lancer dans l’Horeca, et qui préparent tout « made in Loco » : local, œuf, convivial, original.',
+      'Fou. Chez Loco, la folie est dans les noms des recettes, comme Bollywood, Rokt Laks, Pouli Crousty ou Dalocobert.',
+      'Par extension, le projet de trois amis qui ont changé de trajectoire pour se lancer dans l’Horeca et qui cuisinent « made in Loco ».',
     ],
     placeholder: false,
   },
@@ -102,8 +102,8 @@ export const site: Restaurant = {
       { numero: '01', nom: 'Le pain', detail: 'wrap, sandwich ou salade' },
       { numero: '02', nom: 'Jambon blanc et gouda', detail: 'la base du Club' },
       { numero: '03', nom: 'Sauce tartare, cornichons', detail: 'le piquant' },
-      { numero: '04', nom: 'L’œuf', detail: 'la petite folie maison' },
-      { numero: '05', nom: 'Crudités de saison, salade', detail: 'la fraîcheur du jour' },
+      { numero: '04', nom: 'L’œuf', detail: 'dans la recette du Club' },
+      { numero: '05', nom: 'Crudités de saison, salade', detail: 'selon la saison' },
     ],
     prix: '6,50 €',
     prixLabel: 'le Club en sandwich · wrap 5,50 € · salade 9,50 €',
@@ -165,8 +165,8 @@ export const site: Restaurant = {
     ],
   },
   histoire: [
-    'Loco, c’est d’abord un projet de trois amis. Ils changent de trajectoire professionnelle, en pleine période de mesures anti-COVID, pour se lancer dans l’Horeca.',
-    'Le nom dit tout : en espagnol, « loco » veut dire fou. La folie se mange, entre un houmous pimenté, un pain de viande maison et un wrap au crabe aux œufs mimosas.',
+    'Loco est le projet de trois amis qui ont changé de trajectoire professionnelle pour se lancer dans l’Horeca, en pleine période de mesures anti-COVID.',
+    'En espagnol, « loco » veut dire fou. On retrouve cette folie à la carte, avec un houmous pimenté, un pain de viande maison ou un wrap au crabe aux œufs mimosas.',
     'Tout est préparé « made in Loco » par Antoine et Clément, rue de Bruxelles. Loco reprend aussi le flambeau des recettes d’Ursule et Petula, l’ancienne enseigne de la même adresse.',
   ],
   equipe: [
@@ -204,7 +204,7 @@ export const site: Restaurant = {
     { src: '/photos/14-lettre-c-rose-brique.webp', alt: 'La lettre C de la marque, en rose sur fond brique' },
     { src: '/photos/16-motif-fleur-bleu-jaune.webp', alt: 'Le second O de la marque, motif en fleur bleu et jaune' },
   ],
-  valeurs: ['Local : les produits les plus près possible', 'Fait maison, « made in Loco »', 'Convivial', 'Original : des recettes aux noms décalés', 'Un peu fou'],
+  valeurs: ['Des produits locaux, au plus près', 'Fait maison, « made in Loco »', 'Convivial', 'Des recettes aux noms décalés', 'Un peu fou'],
   adieu: 'À table !',
   colophon: 'Caractère Archivo (Google Fonts, licence OFL). Photos et motifs : Loco. Couches du sandwich dessinées par KYW.',
 };

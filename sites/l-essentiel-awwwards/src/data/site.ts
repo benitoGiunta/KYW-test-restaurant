@@ -125,7 +125,7 @@ export const equipe = {
 };
 
 export const histoire = {
-  lieu: 'L’Essentiel s’installe dans une ancienne tannerie du XVIIe siècle, à Temploux. Maison de caractère, elle compte plusieurs salles, chacune avec son ambiance : table longue aux persiennes, mur de brique, arche et marbre noir.',
+  lieu: 'L’Essentiel occupe une ancienne tannerie du XVIIe siècle, à Temploux. La maison compte plusieurs salles : table longue aux persiennes, mur de brique, arche et marbre noir.',
   accueil: 'Bénédicte et son équipe reçoivent dans ces salles.',
   terrasse: 'La terrasse donne sur les jardins.',
   cuisine: 'La cuisine suit la saison : gibier du Pays à l’automne, poissons nobles, ris de veau, et un chariot de fromages affinés.',

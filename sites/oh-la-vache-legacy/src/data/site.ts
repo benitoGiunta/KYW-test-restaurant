@@ -4,7 +4,7 @@ const nb = ' ';
 export const site = {
   nom: 'Oh la Vache !',
   titre: `Oh la Vache${nb}!, grill à Erpent (Namur)`,
-  description: `Restaurant grill à Erpent, cuisine française et italienne : fondues, pierrades, raclettes et viandes grillées. Ouvert 7 jours sur 7, réservation par téléphone.`,
+  description: `Restaurant grill à Erpent. Cuisine française et italienne, fondues, pierrades, raclettes et viandes grillées. Ouvert 7 jours sur 7, réservation par téléphone.`,
   adresse: { rue: 'Chaussée de Marche 581', ville: '5101 Erpent (Namur)' },
   tel: { affiche: `0494${nb}29${nb}44${nb}72`, href: 'tel:+32494294472' },
   facebook: 'https://www.facebook.com/restoohlavache/', // le pied d'origine pointait vers « lepontdesanges » (autre page)

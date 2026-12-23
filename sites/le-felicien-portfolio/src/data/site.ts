@@ -76,20 +76,20 @@ export const site: Restaurant = {
   slug: 'le-felicien',
   nom: 'Le Félicien',
   nomLignes: ['Le', 'Félicien'],
-  baseline: 'Une brasserie pour tous, au cœur du Business Village Ecolys, ouverte 7 jours sur 7.',
+  baseline: 'Une brasserie pour tous au Business Village Ecolys, ouverte 7 jours sur 7.',
   description:
     "Le Félicien, brasserie à Suarlée (Namur) : croquettes, boulets à la liégeoise, vol-au-vent, carte d'automne 2026, horaires et réservation en ligne.",
   url: 'https://www.lefelicien.be',
   typeCuisine: 'Brasserie classique, cuisine belge',
   adresse: { rue: "Avenue d'Ecolys", numero: '2 bte 3', cp: '5020', commune: 'Suarlée (Namur)', pays: 'BE' },
   acces: [
-    { texte: "Au cœur du Business Village Ecolys, à Suarlée.", placeholder: false },
+    { texte: "Au Business Village Ecolys, à Suarlée.", placeholder: false },
   ],
   geo: { lat: 50.485, lon: 4.7953 },
   telephone: '081 39 53 23',
   email: { valeur: 'info@lefelicien.be', placeholder: false },
   emailEvenements: 'evenement@lefelicien.be',
-  reservation: { outil: 'Tablebooker', url: 'https://reservations.lefelicien.be/', note: 'Réservation en ligne.' },
+  reservation: { outil: 'Tablebooker', url: 'https://reservations.lefelicien.be/', note: 'Réservez en ligne ou par téléphone.' },
   evenements: { texte: 'Le premier étage accueille dîners, banquets et réceptions, combinables avec les salles du Business Village Ecolys.', prixMenu: 'dès 27 € hors boissons' },
   capacite: { texte: "Une grande brasserie, ouverte midi et soir.", placeholder: false },
   horaires: tous.map((jour) => ({ jour, creneaux: cren(jour === 'vendredi' || jour === 'samedi' ? '22:00' : '21:30') })),
@@ -106,8 +106,8 @@ export const site: Restaurant = {
     { jour: 'mercredi', texte: 'Suggestions de la semaine, entrée + plat', prix: '25\u00a0€', placeholder: false },
     { jour: 'jeudi', texte: 'Suggestions de la semaine, entrée + plat', prix: '25\u00a0€', placeholder: false },
     { jour: 'vendredi', texte: 'Suggestions de la semaine, entrée + plat', prix: '25\u00a0€', placeholder: false },
-    { jour: 'samedi', texte: "Pas de suggestions de la semaine ce jour-là : toute la carte, midi et soir.", prix: null, placeholder: false },
-    { jour: 'dimanche', texte: "Pas de suggestions de la semaine ce jour-là : toute la carte, midi et soir.", prix: null, placeholder: false },
+    { jour: 'samedi', texte: "Pas de suggestions ce jour-là. La carte est servie midi et soir.", prix: null, placeholder: false },
+    { jour: 'dimanche', texte: "Pas de suggestions ce jour-là. La carte est servie midi et soir.", prix: null, placeholder: false },
   ],
   carte: [
     {
@@ -115,7 +115,7 @@ export const site: Restaurant = {
       service: 'midi',
       exemple: false,
       prix: '25\u00a0€',
-      note: "Du mardi au vendredi midi : renouvelées chaque semaine, entrée + plat 25 €, plat seul 18 €. Le lundi midi, cuisine du marché décidée le jour même.",
+      note: "Renouvelées chaque semaine et servies du mardi au vendredi midi. Entrée + plat 25 €, plat seul 18 €. Le lundi midi, cuisine du marché décidée le jour même.",
       plats: [],
     },
     {
@@ -284,10 +284,10 @@ export const site: Restaurant = {
     { nom: 'Banquets et réceptions', prix: 'dès 27\u00a0€', quand: 'Au premier étage', description: 'Pour dîners, banquets et réceptions.', placeholder: false },
   ],
   histoire: [
-    "Lancé fin 2019 au cœur du Business Village Ecolys, Le Félicien est une brasserie pour tous : celle des employés du parc d'activités, des clients de l'hôtel voisin, des habitants de Suarlée et de Namur.",
+    "Lancé fin 2019 au Business Village Ecolys, Le Félicien se veut une brasserie pour tous. On y croise les employés du parc d'activités, les clients de l'hôtel voisin et les habitants de Suarlée et de Namur.",
     "La brasserie a rouvert le jeudi 22 janvier 2026 sous la direction de Maximilien de Sauvage, à l'initiative de la relance et du développement du projet. Elle est ouverte 7 jours sur 7, midi et soir.",
     "En cuisine, le chef Sébastien Deprost ; en salle, le maître d'hôtel Sébastien Gilles. À eux deux, plus de trente années d'expérience.",
-    "La carte reste celle des grands classiques : croquettes au fromage, aux crevettes grises ou à l'effiloché de bœuf, boulets à la liégeoise et vol-au-vent maison, et des frites fraîches cuites à la graisse de bœuf. La carte d'automne 2026 ajoute terrine de gibier, os à moelle et ris de veau aux morilles.",
+    "La carte garde les grands classiques, des croquettes (fromage, crevettes grises ou effiloché de bœuf) aux boulets à la liégeoise et au vol-au-vent maison. Les frites fraîches sont cuites à la graisse de bœuf. Pour l'automne 2026, la terrine de gibier, l'os à moelle et le ris de veau aux morilles s'ajoutent.",
   ],
   equipe: [
     { nom: 'Sébastien Deprost', role: 'Chef de cuisine', rolePlaceholder: false, placeholder: false },

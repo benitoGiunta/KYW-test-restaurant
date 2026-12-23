@@ -24,7 +24,7 @@ export const horaires = [
   { jour: 'Samedi', h: ['12 h 00 à 14 h 00', '18 h 00 à 22 h 00'] },
   { jour: 'Dimanche', h: null },
 ];
-export const feries = 'Jours fériés : fermé le midi uniquement';
+export const feries = 'Les jours fériés, fermé le midi uniquement';
 
 export const pdfs = [
   { titre: 'À emporter', texte: 'Pour tout plat emporté, une canette offerte. Emballage 1,50 €.', fichier: 'emporter.pdf' },

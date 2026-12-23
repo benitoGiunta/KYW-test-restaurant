@@ -64,14 +64,14 @@ export const comptoirs = [
   { id: 'sushis', nom: 'Sushis', texte: 'Nigiris, makis et créations de la maison, au tapis du buffet.', photo: 'sushis', placeholder: false },
   { id: 'mer', nom: 'Mer', texte: 'Poissons et fruits de mer à volonté, en bacs sur la glace.', photo: 'mer', placeholder: false },
   { id: 'wok', nom: 'Wok', texte: 'Vous choisissez viandes et légumes, le cuisinier les saute devant vous.', photo: 'wokIngredients', placeholder: false },
-  { id: 'teppanyaki', nom: 'Teppanyaki', texte: 'Même principe sur la plaque : vos ingrédients, cuits à la minute.', photo: 'teppanyaki', placeholder: false },
+  { id: 'teppanyaki', nom: 'Teppanyaki', texte: 'Sur la plaque, le cuisinier saisit à la minute les ingrédients que vous avez choisis.', photo: 'teppanyaki', placeholder: false },
   { id: 'sucre', nom: 'Sucré', texte: 'Macarons, pâtisseries et chocolats pour finir.', photo: 'desserts', placeholder: false },
 ] as const;
 
 export const famille = [
   { titre: 'Enfants', texte: 'De 0 à 3 ans, c’est gratuit. De 4 à 11 ans, demi-tarif, sur présentation de la carte d’identité.' },
   { titre: 'Anniversaire', texte: 'Moins 50 % sur le buffet, boissons exclues, sur présentation d’une pièce d’identité, à trois jours près.' },
-  { titre: 'Salle de jeux', texte: 'Une salle de jeux occupe les enfants pendant que les grands reprennent un tour.' },
+  { titre: 'Salle de jeux', texte: 'Les enfants ont une salle de jeux pendant que les adultes sont à table.' },
   { titre: 'Grandes tablées', texte: 'De grandes tables accueillent les familles, les amis et les collègues.' },
 ] as const;
 

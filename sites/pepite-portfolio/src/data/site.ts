@@ -100,9 +100,9 @@ export const site: Restaurant = {
   ],
   histoire: [
     "Pépite est une cave à manger au 44 rue Notre-Dame, à Namur : une boutique de vins et, le soir, des assiettes à partager dans une cave voûtée.",
-    "Le concept est celui de Catherine Mathieu. Il a ouvert en 2017 dans les murs de son ancien restaurant, Cuisinémoi, et la presse l'a remarqué très vite (Le Vif, Chef Magazine, Juliette & Victor).",
+    "Le concept est celui de Catherine Mathieu. Il a ouvert en 2017 dans les murs de son ancien restaurant, Cuisinémoi, et Le Vif, Chef Magazine et Juliette & Victor en ont vite parlé.",
     "« Partager et se sentir bien sont les mots qui ont résonné en moi lors de la création de ce lieu », écrit la patronne sur le site de la maison.",
-    "Les vins sont des vins d'auteurs, élaborés dans le respect du vivant. Les assiettes se choisissent à plusieurs, avec des produits de cultivateurs locaux, disent des clients.",
+    "Les vins sont des vins d'auteurs, élaborés dans le respect du vivant. Des clients racontent qu'on choisit les assiettes à plusieurs et qu'elles sont faites avec des produits de cultivateurs locaux.",
   ],
   equipe: [{ nom: 'Catherine Mathieu', role: 'Fondatrice, patronne', placeholder: false }],
   avis: [
@@ -130,11 +130,11 @@ export const site: Restaurant = {
   accroche: {
     titre: ['Cave', 'à manger'],
     sousTitre: "Rue Notre-Dame, à Namur : une boutique de vins d'auteurs et des assiettes à partager, sous une cave voûtée.",
-    bande: 'Partager et se sentir bien : les mots qui ont résonné à la création du lieu, écrit la patronne.',
+    bande: 'La patronne écrit que « partager » et « se sentir bien » sont les mots qui ont résonné à la création du lieu.',
     carte: "Le menu à 5 services se déguste tel quel ou à l'assiette. Le plat existe en version végétale.",
     bar: "Des vins d'auteurs, élaborés dans le respect du vivant, au verre de 5,50 à 12,50 €.",
-    soirees: 'Samedi midi, privatisation, soirées aux bougies : la cave se réserve sur demande.',
-    demande: 'Une date, un nombre de convives, une envie : appelez ou envoyez un SMS au +32 476 62 01 82.',
+    soirees: 'La cave se réserve sur demande, pour un samedi midi, une privatisation ou une soirée aux bougies.',
+    demande: 'Indiquez la date et le nombre de convives par téléphone ou SMS au +32 476 62 01 82.',
     complementAdresse: 'Stationnement difficile dans la rue : prévoyez le parking du Casino.',
   },
   regles: [
@@ -142,24 +142,24 @@ export const site: Restaurant = {
     { texte: 'Samedi : la boutique ouvre dès 10h30, la cave à manger dès 19h.', placeholder: false },
     { texte: "Le menu se déguste tel quel ou à l'assiette.", placeholder: false },
     { texte: 'Le plat du menu existe en version végétale.', placeholder: false },
-    { texte: 'Samedi midi et privatisation : sur demande.', placeholder: false },
+    { texte: 'Le samedi midi et la privatisation se réservent sur demande.', placeholder: false },
   ],
   originStory: [
-    "2017 : Catherine Mathieu ouvre Pépite dans les murs de son ancien restaurant, Cuisinémoi.",
-    "Une cave voûtée, une boutique de vins d'auteurs, des assiettes à partager.",
-    '« Partager » et « se sentir bien » : les mots qui ont résonné à la création du lieu.',
-    'Des soirées aux bougies, sans gaz ni électricité, relayées par Le Vif en 2022.',
+    "En 2017, Catherine Mathieu ouvre Pépite dans les murs de son ancien restaurant, Cuisinémoi.",
+    "La boutique vend des vins d'auteurs et la cave voûtée sert des assiettes à partager.",
+    '« Partager » et « se sentir bien » ont résonné à la création du lieu.',
+    'En 2022, Le Vif a relayé des soirées aux bougies, sans gaz ni électricité.',
   ],
   vins: [
-    { nom: 'Blanc', ingredients: "vins d'auteurs, élaborés dans le respect du vivant", prix: '', famille: 'blanc', placeholder: false },
-    { nom: 'Rouge', ingredients: "vins d'auteurs, élaborés dans le respect du vivant", prix: '', famille: 'rouge', placeholder: false },
-    { nom: 'Orange', ingredients: "vins d'auteurs, élaborés dans le respect du vivant", prix: '', famille: 'orange', placeholder: false },
-    { nom: 'Bulles', ingredients: "vins d'auteurs, élaborés dans le respect du vivant", prix: '', famille: 'bulles', placeholder: false }
+    { nom: 'Blanc', ingredients: '', prix: '', famille: 'blanc', placeholder: false },
+    { nom: 'Rouge', ingredients: '', prix: '', famille: 'rouge', placeholder: false },
+    { nom: 'Orange', ingredients: '', prix: '', famille: 'orange', placeholder: false },
+    { nom: 'Bulles', ingredients: '', prix: '', famille: 'bulles', placeholder: false }
   ],
   soirees: [
-    { nom: 'Samedi midi', description: 'Le samedi, la boutique ouvre dès 10h30 et la table peut s\'ouvrir à midi.', quand: 'sur demande', placeholder: false },
-    { nom: 'Privatisation', description: 'La cave voûtée se privatise.', quand: 'sur demande', placeholder: false },
-    { nom: 'Soirées aux bougies', description: 'Un menu sans gaz ni électricité, à la bougie, relayé par Le Vif en 2022.', quand: 'sur demande', placeholder: false },
+    { nom: 'Samedi midi', description: 'Le samedi, la boutique ouvre dès 10h30 et la table peut s\'ouvrir à midi, sur demande.', quand: 'sur demande', placeholder: false },
+    { nom: 'Privatisation', description: 'La cave voûtée se privatise sur demande.', quand: 'sur demande', placeholder: false },
+    { nom: 'Soirées aux bougies', description: 'Un menu sans gaz ni électricité, à la bougie, relayé par Le Vif en 2022 et proposé sur demande.', quand: 'sur demande', placeholder: false },
   ],
   mosaique: [
     'bouteilles-vins', 'cave-voutee-table', 'bougie-table', 'bouteilles-gauche', 'vitrine-logo', 'service-bouteille',

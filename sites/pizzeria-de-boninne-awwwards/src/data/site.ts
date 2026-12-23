@@ -43,8 +43,8 @@ export const photos = {
 export const formules = [
   { titre: 'Sur place', texte: 'Pizzas, pâtes, gratinés et viandes, servis du mardi au samedi, midi et soir.' },
   { titre: 'À emporter', texte: 'Une canette offerte pour tout plat emporté. Supplément emballage : 1,50 €.' },
-  { titre: 'En livraison', texte: 'Le restaurant livre ; la carte de livraison est un PDF sur son site actuel.' },
-  { titre: 'Événement privé', texte: 'Le formulaire du restaurant propose le sujet « Événement privé » : c’est la voie pour en parler.' },
+  { titre: 'En livraison', texte: 'Le restaurant livre. La carte de livraison se consulte en PDF sur son site actuel.' },
+  { titre: 'Événement privé', texte: 'Pour en parler, choisissez le sujet « Événement privé » dans le formulaire du restaurant.' },
 ];
 
 export const JOURS_LONG = 'du mardi au samedi';

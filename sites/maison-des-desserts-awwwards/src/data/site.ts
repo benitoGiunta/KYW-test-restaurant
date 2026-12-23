@@ -5,7 +5,7 @@
 export const site = {
   nom: 'La Maison des Desserts',
   baseline: 'Boulangerie, pâtisserie et chocolaterie, salon de thé à Namur',
-  description: 'Boulangerie, pâtisserie et chocolaterie sous le même toit, salon de thé au cœur du vieux Namur, rue Haute Marcelle. Ouvert du mardi au samedi de 8 h à 18 h.',
+  description: 'Boulangerie, pâtisserie et chocolaterie sous le même toit, salon de thé rue Haute Marcelle, dans le vieux Namur. Ouvert du mardi au samedi de 8 h à 18 h.',
   typeCuisine: ['Pâtisserie', 'Boulangerie', 'Chocolaterie', 'Salon de thé'],
   adresse: { rue: 'Rue Haute Marcelle', numero: '17', cp: '5000', commune: 'Namur', pays: 'BE' },
   geo: { lat: 50.4669, lon: 4.8675 },
@@ -54,7 +54,7 @@ export const fetes = {
 
 export const histoire = [
   { annee: '1946', texte: 'La chocolaterie naît rue de Fer, à Namur.' },
-  { annee: '1993', texte: 'Le salon de thé et la pâtisserie ouvrent rue Haute Marcelle, dans le quartier Saint-Loup, au cœur du vieux Namur.' },
+  { annee: '1993', texte: 'Le salon de thé et la pâtisserie ouvrent rue Haute Marcelle, dans le quartier Saint-Loup du vieux Namur.' },
   { annee: 'Aujourd’hui', texte: 'La troisième génération dirige la maison. Boulangerie, pâtisserie et chocolaterie travaillent sous le même toit, dans une bâtisse du 17e siècle.' },
 ];
 

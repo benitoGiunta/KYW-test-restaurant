@@ -8,7 +8,7 @@ export function setupMotion() {
   setLoaderExit((root) =>
     gsap.timeline()
       .to(root.querySelector('.etiquette'), { scale: 0.97, duration: 0.1, ease: 'power2.in' })
-      .to(root.querySelector('.etiquette'), { scale: 1, duration: 0.15, ease: 'back.out(2)' })
+      .to(root.querySelector('.etiquette'), { scale: 1, duration: 0.15, ease: 'power2.out' })
       .to(root, { yPercent: -100, duration: 0.5, ease: ease.inOut }, '+=0.02'),
   );
   setTransition({

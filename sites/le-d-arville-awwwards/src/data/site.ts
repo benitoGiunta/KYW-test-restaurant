@@ -15,7 +15,7 @@ export const site = {
   baseline: 'Restaurant gastronomique',
   typeCuisine: 'Gastronomique de saison',
   description:
-    'Le D’Arville, restaurant gastronomique dans une ferme du 19e siècle à Wierde, près de Namur : cuisine de saison, homard du vivier, terrasse sur l’étang.',
+    'Le D’Arville est un restaurant gastronomique installé dans une ferme du 19e siècle à Wierde, près de Namur. Cuisine de saison, homard du vivier et terrasse sur l’étang.',
   adresse: { rue: 'Rue d’Arville', numero: '94', cp: '5100', commune: 'Wierde (Namur)', pays: 'BE' },
   geo: { lat: 50.41238, lon: 4.95854 },
   telephone: '+32 81 46 23 65',
@@ -126,9 +126,9 @@ export const equipe = [
 ];
 
 export const histoire = {
-  titre: 'Une ferme, une prairie, une villa',
+  titre: 'De la ferme à la villa Barabas',
   paragraphes: [
-    'Estelle et Olivier ont fait naître le restaurant dans une ferme du 19e siècle, à Wierde, rue d’Arville. Les briques sont restées, le cadre est devenu contemporain : un salon, une table d’hôte, une cuisine ouverte, une terrasse, un jardin et un point d’eau.',
+    'Estelle et Olivier ont fait naître le restaurant dans une ferme du 19e siècle, à Wierde, rue d’Arville. Les briques sont restées et le cadre est devenu contemporain, avec un salon, une table d’hôte et une cuisine ouverte. Dehors, une terrasse, un jardin et un point d’eau.',
     'La villa Barabas est venue ensuite, à 200 mètres. Entre les deux, ils ont acquis la prairie : le domaine compte aujourd’hui plus de 5 hectares. Selon l’affiche du restaurant, le D’Arville a 20 ans.',
     'Un gîte équestre, « les filles d’à côté », est né de la même histoire, avec Nathalie Maroy.',
   ],
@@ -143,7 +143,7 @@ export const barabas = {
 export const pratique = [
   { titre: 'Y venir', texte: 'Rue d’Arville 94, à Wierde, commune de Namur. Un parking privé accueille les voitures.' },
   { titre: 'Groupes', texte: 'Au-delà de 6 personnes, le restaurant demande de l’appeler ou de lui écrire.' },
-  { titre: 'Offrir', texte: 'Chèque cadeau, traiteur de fêtes et séminaires à la villa Barabas : voir le site du restaurant, ledarville.be.' },
+  { titre: 'Offrir', texte: 'Chèque cadeau, traiteur de fêtes et séminaires à la villa Barabas sont présentés sur ledarville.be, le site du restaurant.' },
 ];
 
 export const congesIntro = 'Fermetures annoncées pour 2027 : du 1er au 6 janvier, du 26 avril au 5 mai, du 16 août au 1er septembre, du 20 au 31 décembre (service traiteur).';

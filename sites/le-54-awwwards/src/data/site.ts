@@ -53,7 +53,7 @@ export const formules = [
 // Menu du moment (site du restaurant, page « La carte »). Sans attribution aux services.
 export const menuDuMoment = [
   { nom: 'Fin tranchée de veau, sauce tonnato', description: 'Veau cuit à basse température, sauce tonnato, œufs de truite, câpres. Et/ou crevettes nobashi en raviole au curry, juste raidie, crème de dashi.' },
-  { nom: 'Bœuf wagyu A5', description: 'Véritable bœuf wagyu A5, 100 g, sel au charbon.', supplement: 40 },
+  { nom: 'Bœuf wagyu A5', description: 'Bœuf wagyu A5, 100 g, sel au charbon.', supplement: 40 },
   { nom: 'Cochon de lait ou zarzuela', description: 'Cochon de lait légèrement saumuré, garniture estivale, pimentos, pommes de terre confites à l’huile d’olive. Ou zarzuela à notre façon : poissons et coquillages selon arrivage, légumes du sud.' },
   { nom: 'Plaisir sucré', description: 'Le dessert du moment.' },
 ] as const;
@@ -66,9 +66,9 @@ export const notesCarte = ['Pour la zarzuela, minimum deux personnes.', 'Toute m
 export const histoire = {
   chapeau: 'Une maison de famille devenue table gastronomique.',
   paragraphes: [
-    'En 2010, Michel et Véronique Collignon reprennent l’établissement avec leur fils Jonathan et lui donnent une dimension plus gastronomique.',
+    'En 2010, Michel et Véronique Collignon reprennent l’établissement avec leur fils Jonathan et en font une table plus gastronomique.',
     'Jonathan Collignon est diplômé de l’École hôtelière provinciale de Namur. Il passe par Le Vivier d’Oies, chez le chef Godelet, puis fait un stage chez le chef Pauly, au Coq aux Champs. Autodidacte et créatif, il promeut les artisans locaux.',
-    'La carte suit les saisons et se renouvelle souvent. Trente-quatre couverts, au bord de la Meuse.',
+    'La salle compte trente-quatre couverts, au bord de la Meuse.',
   ],
 } as const;
 export const equipe = [

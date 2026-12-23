@@ -9,7 +9,7 @@
 export const site = {
   nom: "Carré d’herbes",
   baseline: 'Cuisine sincère et raffinée, entre Namur et Profondeville',
-  description: "Restaurant gastronomique à Wépion, au bord de la Meuse : menus en deux à cinq assiettes, cuisine de saison faite maison, terrasse et parc. Réservation au 081 34 48 19.",
+  description: "Restaurant gastronomique à Wépion, au bord de la Meuse. Menus en deux à cinq assiettes, cuisine de saison faite maison. Réservation au 081 34 48 19.",
   typeCuisine: 'Cuisine raffinée de saison',
   telephone: '+3281344819',
   telephoneAffiche: '081 34 48 19',
@@ -94,8 +94,8 @@ export const equipe = [
 ];
 
 export const histoire = {
-  chef: 'Damien Herbay a fait son apprentissage sous la direction d’Éric Briffard, puis s’est perfectionné aux Forges du Pont d’Oye, à La Table des Guilloux et à L’Air du Temps. Il a ouvert les portes de sa propre maison.',
-  nom: 'Le nom vient de trois choses : la tour carrée de la façade, le carré potager d’aromates, et le nom du chef, Herbay.',
+  chef: 'Damien Herbay a fait son apprentissage sous la direction d’Éric Briffard, puis s’est perfectionné aux Forges du Pont d’Oye, à La Table des Guilloux et à L’Air du Temps. Il a ensuite ouvert sa propre maison.',
+  nom: 'La façade a une tour carrée, les aromates poussent dans un carré potager et le chef s’appelle Herbay. Le nom vient de là.',
   lieu: 'Une maison de bord de Meuse entièrement rénovée, un parc arboré de plus de 28 ares, une terrasse au calme, un parking privé de dix voitures.',
   cuisine: 'Tout ce qui est proposé à la dégustation est fait maison, avec des produits locaux de saison.',
 };

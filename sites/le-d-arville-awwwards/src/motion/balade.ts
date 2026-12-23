@@ -38,7 +38,7 @@ function measure() {
   trackH = trace ? trace.offsetHeight : 0;
 }
 
-const tick = () => apply(current, Math.sin(idle.t * 0.9) * 0.012 + idle.y * 0.02, idle.x * 8);
+const tick = () => apply(current, Math.sin(idle.t * 0.9) * 0.012 * Math.max(0, 1 - idle.t / 5) + idle.y * 0.02, idle.x * 8);
 
 export function startBalade() {
   const sentier = document.querySelector<HTMLElement>('.sentier');

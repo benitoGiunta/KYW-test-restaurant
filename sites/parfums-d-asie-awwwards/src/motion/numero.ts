@@ -1,6 +1,6 @@
 // Module pilote « le numéro » (patterns.md § 1). Une variable : le numéro composé (index dans les vedettes).
 // Elle est distribuée à l'odomètre du hero (roues), au texte du plat (nom, prix) et au rideau (numéro de l'accueil).
-// Entrées : horloge de repos (un nouveau numéro toutes les 4 s, roues qui respirent), pointeur (les roues penchent
+// Entrées : un seul tour à l’arrivée (moins de 5 s), pointeur (les roues penchent
 // d'un dixième de chiffre vers lui), clic sur l'odomètre (numéro suivant). Pause hors écran ; rien en mouvement réduit.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -11,7 +11,8 @@ type Vedette = { n: string; nom: string; prix: string };
 const SIGNES = ['', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 const PAS = 100 / SIGNES.length; // yPercent d'un cran de roue
 const ROUES = 3;
-const REPOS = 4; // secondes entre deux numéros
+const REPOS = 1.3; // secondes entre deux numéros
+const TOUR = [1, 3, 0]; // 55, 100 puis retour au 31 : moins de 5 s, puis le numéro reste fixe
 
 export const numero = { index: 0, n: '31' };
 const crans = (n: string) => Array.from({ length: ROUES }, (_, i) => (n[i] ? SIGNES.indexOf(n[i]) : 0));
@@ -44,17 +45,18 @@ export function startNumero() {
     const pos = crans(vedettes[0].n).map((v) => ({ v }));
     const sets = pistes.map((p) => gsap.quickSetter(p, 'yPercent'));
 
-    // Les roues sont redessinées au ticker tant que le hero est à l'écran : position + respiration + pointeur.
+    // Les roues sont redessinées au ticker tant que le hero est à l'écran : position + pointeur.
     const tick = () => {
       for (let i = 0; i < ROUES; i++) {
         // Au plus 0,06 cran : le chiffre voisin ne paraît jamais (écart de 0,28 em entre deux glyphes).
-        const souffle = Math.sin(idle.t * 0.9 + i * 1.3) * 0.025 + idle.y * 0.05 * (1 - i * 0.25) + idle.x * 0.015;
+        const souffle = idle.y * 0.05 * (1 - i * 0.25) + idle.x * 0.015;
         sets[i](-(pos[i].v + souffle) * PAS);
       }
     };
     tick();
 
     let compte: gsap.core.Tween | null = null;
+    const tour = [...TOUR];
     const composer = (index: number) => {
       numero.index = (index + vedettes.length) % vedettes.length;
       const v = vedettes[numero.index];
@@ -68,9 +70,9 @@ export function startNumero() {
         .to(texte, { autoAlpha: 1, duration: 0.4, ease: ease.soft });
       planifier();
     };
-    const planifier = () => { compte?.kill(); compte = gsap.delayedCall(REPOS, () => composer(numero.index + 1)); };
+    const planifier = () => { compte?.kill(); if (tour.length) compte = gsap.delayedCall(REPOS, () => composer(tour.shift()!)); };
 
-    const clic = () => composer(numero.index + 1);
+    const clic = () => { tour.length = 0; composer(numero.index + 1); };
     cible.addEventListener('click', clic);
     const st = ScrollTrigger.create({
       trigger: bon, start: 'top bottom', end: 'bottom top',

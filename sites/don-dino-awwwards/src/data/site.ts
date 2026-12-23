@@ -8,7 +8,7 @@
 export const site = {
   nom: 'Don Dino',
   baseline: 'Brasserie, restaurant, pizzeria. Spécialités italiennes et bonne ambiance.',
-  description: 'Brasserie-pizzeria à Naninne, sur les hauteurs de Namur : spécialités italiennes et cuisine française, ouvert 7 jours sur 7, midi et soir, patron en salle.',
+  description: 'Brasserie-pizzeria à Naninne, sur les hauteurs de Namur. Spécialités italiennes et cuisine française, ouvert 7 jours sur 7, midi et soir, avec le patron en salle.',
   typeCuisine: ['Italienne', 'Pizzeria', 'Française'],
   adresse: { rue: 'Chaussée de Marche', numero: '826', cp: '5100', commune: 'Naninne (Namur)', localite: 'Namur', pays: 'BE' },
   geo: { lat: 50.424481, lon: 4.9315063 },

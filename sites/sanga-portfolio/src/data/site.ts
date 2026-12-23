@@ -148,7 +148,7 @@ export const site: Restaurant = {
   phraseHero: 'Ramen, udon et donburi, rue Saint-Loup, à Namur.',
   manifeste: {
     titre: 'Un bol, trois bouillons',
-    texte: 'Chaque ramen se choisit en bouillon miso, shio ou shoyu. Autour du bol : udon, soba, donburi et gyoza grillés, dans une ambiance chaleureuse.',
+    texte: 'Chaque ramen se choisit en bouillon miso, shio ou shoyu. La carte a aussi des udon, des soba, des donburi et des gyoza grillés.',
   },
   rouleau: {
     titre: 'Le rouleau',

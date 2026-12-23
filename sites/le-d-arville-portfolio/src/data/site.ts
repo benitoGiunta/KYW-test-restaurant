@@ -150,7 +150,7 @@ export const site: Restaurant = {
     "Estelle et Olivier accueillent dans leur ferme du 19e siècle, à Wierde. Un cadre contemporain, un salon, une table d'hôte, une cuisine ouverte sur la salle.",
     "Le D'Arville a fêté ses 20 ans en 2025. Avec le temps, la villa Barabas, la « petite sœur », est venue s'ajouter à 200 mètres du restaurant, avec ses suites et ses chambres à thèmes.",
     "Entre les deux, une prairie : la maison l'a acquise, et le domaine compte aujourd'hui plus de 5 hectares. Un gîte équestre, « les filles d'à côté », y a été créé avec Nathalie Maroy.",
-    "La terrasse, le jardin et le point d'eau font partie de la maison : on y dresse les tables, on y prolonge le repas.",
+    "Les tables sont dressées sur la terrasse et dans le jardin, près du point d'eau.",
   ],
   equipe: [
     { nom: 'Olivier Bourguignon', role: 'Chef et propriétaire', placeholder: false },
@@ -179,7 +179,7 @@ export const site: Restaurant = {
     { nom: 'Tripadvisor', detail: '4,5 sur 5, environ 545 avis', placeholder: false }, // note relevée à la recherche (20/11/2026), sans lien direct
   ],
   privatisation: {
-    intro: 'Séminaires, fêtes de fin d’année, cadeaux : la maison vous reçoit aussi en dehors du repas.',
+    intro: 'La maison accueille aussi des séminaires, propose un service traiteur pour les fêtes de fin d’année et des chèques cadeau.',
     offres: [
       { nom: 'Séminaires', texte: 'Les séminaires et les événements se tiennent à la villa Barabas, à 200 mètres du restaurant. ', textePlaceholder: true, photo: '/photos/barabas-petit-dejeuner.webp' },
       { nom: 'Traiteur de fêtes', texte: 'Un service traiteur est proposé pour les fêtes de fin d’année.', textePlaceholder: true, photo: '/photos/salle-tables.webp' },
@@ -188,7 +188,7 @@ export const site: Restaurant = {
   },
   barabas: {
     adresse: 'Rue de Barabas 81, Wierde',
-    intro: 'La villa Barabas est la petite sœur du restaurant, à 200 mètres. On y dort dans des suites et des chambres à thèmes, on s’y baigne dans une piscine chauffée, on y prend le petit-déjeuner.',
+    intro: 'La villa Barabas, petite sœur du restaurant, se trouve à 200 mètres. Elle propose des suites et des chambres à thèmes, avec piscine chauffée et petit-déjeuner.',
     petitDejeuner: 'Petit-déjeuner : 18 € par personne.',
     chambres: [
       { nom: 'Suite Orientale', texte: 'Une chambre colorée, bleu, orange et carreaux.', photo: '/photos/barabas-orientale.webp', textePlaceholder: false },

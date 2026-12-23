@@ -96,7 +96,6 @@ export const site: Restaurant = {
   typeCuisine: 'Brasserie belge contemporaine',
   adresse: { rue: 'Place du Théâtre', numero: '13', cp: '5000', commune: 'Namur', pays: 'BE' },
   acces: [
-    { texte: 'Au numéro 13 de la Place du Théâtre, à Namur.', placeholder: false },
     { texte: "La carte annonce une ouverture de 11h à 23h ; la cuisine sert de 12h à 14h30 et de 18h à 22h.", placeholder: false },
   ],
   geo: { lat: 50.4639, lon: 4.8681 },
@@ -128,8 +127,8 @@ export const site: Restaurant = {
     { nom: 'Moules jumbo', prix: '20 €', quand: "Mardi et jeudi, d'après l'ardoise de la terrasse", description: 'Moules jumbo de 1,350 kg ; les recettes et leurs prix habituels sont sur la carte.', placeholder: false },
   ],
   histoire: [
-    "Située sur la Place du Théâtre de Namur, la Brasserie Le Royal vous accueille dans un cadre élégant et chaleureux où la cuisine de brasserie se savoure avec générosité.",
-    'Façade en brique, terrasse sous parasols noirs : la brasserie tient la place.',
+    "Sur la Place du Théâtre de Namur, la Brasserie Le Royal sert une cuisine de brasserie généreuse dans un cadre élégant et chaleureux.",
+    "La façade est en brique et la terrasse s'abrite sous des parasols noirs.",
     'La cuisine est ouverte sept jours sur sept, à midi et le soir. Moules jumbo, boulettes maison, Royal Burger, vol-au-vent de poularde et pièces du boucher font la carte ; le vin du patron se sert au verre, au quart, à la demi ou à la bouteille.',
   ],
   notes: [

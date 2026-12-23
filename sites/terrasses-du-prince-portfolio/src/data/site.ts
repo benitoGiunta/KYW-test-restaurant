@@ -148,10 +148,10 @@ export const site: Restaurant = {
   ],
   menus: lunch.map((l) => ({ nom: l.nom, prix: l.prix, description: '', quand: l.note, placeholder: false })),
   histoire: [
-    'Les Terrasses du Prince sont une brasserie moderne et contemporaine, à l’entrée de Gembloux. Leur promesse tient en deux mots : plaisirs raffinés et convivialité.',
-    'La maison a rouvert à l’été 2021, après travaux. Elle est portée par Jean-François Beguin et Olivier Libois, à l’origine aussi des Terrasses de l’Écluse, à Jambes (presse, 2022).',
+    'Les Terrasses du Prince sont une brasserie moderne et contemporaine, à l’entrée de Gembloux. La maison annonce « plaisirs raffinés et convivialité ».',
+    'La maison a rouvert à l’été 2021, après travaux. Ses copropriétaires, Jean-François Beguin et Olivier Libois, ont aussi lancé les Terrasses de l’Écluse, à Jambes (presse, 2022).',
     'À la carte, la presse de 2022 cite Pierre Résimont, chef doublement étoilé de L’Eau Vive, et Jonas Tasseroul en cuisine.',
-    'Le décor joue la couleur : papier peint floral sombre, banquettes et tables en bois, cave à vins à la vue de tous, cuisine semi-ouverte, et une terrasse verdoyante dès les beaux jours.',
+    'Dans la salle, un papier peint floral sombre entoure les banquettes et les tables en bois. La cave à vins est visible et la cuisine semi-ouverte. Aux beaux jours, il y a aussi une terrasse verdoyante.',
   ],
   equipe: [
     { nom: 'Jean-François Beguin', role: 'Co-propriétaire', rolePlaceholder: false, placeholder: false },

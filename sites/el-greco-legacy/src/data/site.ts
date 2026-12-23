@@ -55,8 +55,8 @@ export const avis = [
 ];
 
 export const histoire = [
-  'Depuis 1986, le restaurant El Greco célèbre avec passion et fierté les traditions culinaires familiales de la Grèce à Namur.',
-  'Nos plats sont bien plus que des recettes ; ils sont le reflet de toute une histoire, portant en eux les saveurs authentiques héritées de nos ancêtres. Chaque préparation est réalisée avec le même dévouement et l’amour qu’une mère mettrait dans sa propre cuisine, perpétuant ainsi un héritage gastronomique riche et précieux.',
+  'Depuis 1986, le restaurant El Greco cuisine à Namur selon les traditions familiales de la Grèce.',
+  'Nos recettes nous viennent de nos ancêtres, avec leurs saveurs. Nous préparons chaque plat avec le soin et l’amour qu’une mère met dans sa propre cuisine.',
 ];
 
 export const navLiens = [
