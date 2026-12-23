@@ -10,9 +10,9 @@ export const BASE = import.meta.env.BASE_URL;
 export const restaurant = {
   name: 'Toque & Chez Vous',
   baseline: 'Une expérience que l’on partage.',
-  role: 'Chef privé à domicile et traiteur premium',
+  role: 'Chef privé à domicile et traiteur',
   description:
-    'Toque & Chez Vous : Quentin Dupont, chef privé à domicile et traiteur premium en province de Namur. Dîners à domicile, entreprises, événements privés, sur devis.',
+    'Toque & Chez Vous : Quentin Dupont, chef privé à domicile et traiteur en province de Namur. Dîners à domicile, repas d’entreprise et événements privés sur devis.',
   street: '13, Chaussée de Dinant',
   postalCode: '5530',
   city: 'Spontin',
@@ -39,7 +39,7 @@ export const nav = [
 
 export const prestations = [
   { nom: 'Chef à domicile', texte: 'Un dîner à votre table, avec un menu composé pour vos invités.' },
-  { nom: 'Entreprises', texte: 'Repas et événements professionnels, avec le même soin du produit.' },
+  { nom: 'Entreprises', texte: 'Repas et événements professionnels, sur devis.' },
   { nom: 'Événements privés', texte: 'Fêtes et réceptions privées, du menu assis au buffet.' },
 ];
 
@@ -50,11 +50,11 @@ export const formules = [
 ];
 
 export const trajet = [
-  { titre: 'Vous demandez un devis', texte: 'Quelques clics suffisent : date, nombre d’invités, envies.' },
+  { titre: 'Vous demandez un devis', texte: 'Dans le formulaire en ligne, indiquez la date, le nombre d’invités et vos envies.' },
   { titre: 'Le chef compose', texte: 'Un menu sur mesure et un devis détaillé.' },
-  { titre: 'Il arrive avec les produits', texte: 'Le jour J, tout est apporté : vous n’avez rien à préparer.' },
+  { titre: 'Il arrive avec les produits', texte: 'Le jour J, il apporte tout. Vous n’avez rien à préparer.' },
   { titre: 'Il cuisine et il sert', texte: 'Sur place, dans votre cuisine, puis à table.' },
-  { titre: 'Il laisse la cuisine propre', texte: 'Quand il repart, il ne reste que le souvenir du repas.' },
+  { titre: 'Il laisse la cuisine propre', texte: 'Il range et nettoie avant de repartir.' },
 ];
 
 export const parcours = [
