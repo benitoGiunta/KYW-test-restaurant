@@ -221,7 +221,10 @@ if (faire('collection')) {
   const revue = await agent(socle('09-revue-collection', `Écris ${DATA}/REVUE-COLLECTION.md. Gabarits : ${ids.map((i) => `gabarits/${S}-${i}/`).join(', ')}.`),
     { label: 'revue-collection', phase: 'Collection', schema: SCH_COLLECTION, model: 'opus', effort: 'xhigh' })
   bilan.revue_collection = { verdict: revue?.verdict, cibles: (revue?.cibles || []).map((c) => c.id), defauts_communs: revue?.defauts_communs }
-  const cibles = (revue?.cibles || []).filter((c) => ids.includes(c.id))
+  // La revue renvoie parfois « <slug>-d01 » ou « d01-nom » : ramener chaque cible à l'id de direction.
+  const norm = (x) => ids.find((i) => x === i || x === `${S}-${i}` || x.endsWith(`-${i}`) || x.startsWith(`${i}-`) || i.startsWith(`${x}-`))
+  const cibles = (revue?.cibles || []).map((c) => ({ ...c, id: norm(c.id) })).filter((c) => c.id)
+  if ((revue?.cibles || []).length && !cibles.length) log(`Revue de collection : cibles non reconnues (${revue.cibles.map((c) => c.id).join(', ')})`)
   if (cibles.length) {
     log(`Revue de collection : ${revue.verdict}, ${cibles.length} gabarits à réviser (${cibles.map((c) => c.id).join(', ')})`)
     const finales = (await pipeline(cibles,
