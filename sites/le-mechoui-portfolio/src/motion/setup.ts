@@ -136,7 +136,7 @@ function table() {
     scrollTrigger: { trigger: scene, start: 'top 70%', once: true },
     onComplete: () => items.forEach((t) => cleanups.push(saisissable(t, scene))),
   });
-  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'back.out(1.6)', stagger: { each: 0.06, from: 'random' } });
+  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'power3.out', stagger: { each: 0.06, from: 'random' } });
   cleanups.push(() => tl.kill());
   return () => cleanups.forEach((c) => c());
 }
@@ -153,7 +153,7 @@ function avis() {
   return () => { st.kill(); tw.kill(); };
 }
 
-/** La table : statut annoncé (« Dans la main », « Posé ») et bouton « Remettre la table » (rebond, ou saut direct en reduced motion). */
+/** La table : statut annoncé (« Dans la main », « Posé ») et bouton « Remettre la table » (retour amorti, ou saut direct en reduced motion). */
 function outilsTable(scene: HTMLElement, items: HTMLElement[]) {
   const section = scene.closest<HTMLElement>('[data-table]');
   const statut = section?.querySelector<HTMLElement>('[data-table-statut]');
@@ -179,7 +179,7 @@ function outilsTable(scene: HTMLElement, items: HTMLElement[]) {
     reset.disabled = true;
     const fin = () => { items.forEach((el) => { el.style.zIndex = ''; Draggable.get(el)?.update(); }); reset.disabled = false; dire('Table remise en place'); };
     if (prefersReducedMotion()) { gsap.set(items, { x: 0, y: 0 }); fin(); return; }
-    gsap.to(items, { x: 0, y: 0, duration: 0.9, ease: 'bounce.out', stagger: { each: 0.04, from: 'random' }, onComplete: fin });
+    gsap.to(items, { x: 0, y: 0, duration: 0.9, ease: 'power3.out', stagger: { each: 0.04, from: 'random' }, onComplete: fin });
   };
   reset?.addEventListener('click', remettre);
   return () => { window.clearTimeout(t); reset?.removeEventListener('click', remettre); ecouteurs.forEach(([el, ty, fn]) => el.removeEventListener(ty, fn)); };
