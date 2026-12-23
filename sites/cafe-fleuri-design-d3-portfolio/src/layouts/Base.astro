@@ -1,0 +1,64 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'histoire' | 'infos' }
+const { title, description, page } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { id: 'carte', href: `${b}carte/`, label: 'Carte' },
+  { id: 'histoire', href: `${b}histoire/`, label: 'Histoire' },
+  { id: 'infos', href: `${b}infos/`, label: 'Infos' },
+];
+const tel = 'tel:+3281658915';
+const plan = 'https://www.openstreetmap.org/?mlat=50.46254&mlon=4.86458#map=18/50.46254/4.86458';
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#B0174C" />
+    <link rel="icon" href="data:," />
+    <link rel="preload" href={`${b}fonts/barlow-condensed-800.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${b}fonts/barlow-400.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={`
+@font-face{font-family:"Barlow Condensed";src:url("${b}fonts/barlow-condensed-800.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url("${b}fonts/barlow-condensed-600.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Barlow";src:url("${b}fonts/barlow-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Barlow";src:url("${b}fonts/barlow-400-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Barlow";src:url("${b}fonts/barlow-600.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+`} />
+  </head>
+  <body data-page={page}>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <div class="wrap entete__in">
+        <a class="nom" href={b} aria-current={page === 'accueil' ? 'page' : undefined}>Café Fleuri</a>
+        <nav aria-label="Navigation principale">
+          <ul class="nav">
+            {liens.map((l) => (
+              <li><a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>
+            ))}
+            <li><a class="nav__tel" href={tel}>Appeler</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <footer class="pied">
+      <div class="wrap pied__in">
+        <p class="pied__nom">Café Fleuri</p>
+        <p>Rue des Fossés Fleuris 38<br />5000 Namur · <a href={plan} rel="noopener">plan</a></p>
+        <p><a href={tel}>+32 81 65 89 15</a><br />Horaires et réservations par téléphone</p>
+      </div>
+    </footer>
+    <KywFooter base={b} />
+  </body>
+</html>
