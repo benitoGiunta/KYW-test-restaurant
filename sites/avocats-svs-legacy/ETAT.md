@@ -1,4 +1,4 @@
-# ETAT · avocats-svs · legacy · phase 2/3 (construction-2), 23/12/2026
+# ETAT · avocats-svs · legacy · phase 3/3 (construction-3), 23/12/2026
 
 ## Fait
 - Phase 1 : AUDIT.md, DESIGN.md, comps, pages statiques (accueil, mentions, 404).
@@ -6,9 +6,11 @@
 - sloplint statique + rendu : 0 FAIL, 0 REFLEX, 1 waive (44c), 2 NOTE (58).
 - Vérifié par Playwright : aucun débordement (320, 390, 768, 1024, 1280), menu (ouverture, Tab, ancre, Échap), sans script, mouvement réduit, aucune erreur console ; grep déontologie : seules occurrences « spécialiste » (Me Versailles, annuaire).
 
-## Reste (phase 3)
-- QA sur captures complètes, RAPPORT.md, DESIGN.md § Sur-utilisation (compléter), og.jpg (absent), contrastes mesurés.
-- `pnpm index` non lancé (autres variantes en cours) : à faire par l'agent publication.
+## Phase 3 (faite)
+- QA, corrections, og.jpg, contrastes, DESIGN.md § Sur-utilisation, RAPPORT.md, build OK. Entrée `.hallmark/log.json` présente.
+
+## Reste
+- `pnpm index`, push, publication (agent publication).
 
 ## Pièges
 - `.btn` est déclaré après la barre : masquer le bouton Menu par `.nav .nav__btn`.

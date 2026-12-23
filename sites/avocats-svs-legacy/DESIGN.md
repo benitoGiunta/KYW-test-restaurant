@@ -51,3 +51,17 @@ Figtree s'ajoute à Lato : formes rondes proches des lettres du logo, deux famil
 - Signature : le trait se trace au chargement. Barre collante avec le numéro ; sous 60rem, menu Popover (Échap, clic dehors, fermeture au choix d'une ancre).
 - Matières : le nom de l'avocat mène à sa fiche, mise en évidence par `:target`.
 - Hero review : auto-notation (`self`, pas d'outil sous-agent).
+
+### Phase 3 (QA, 23/12/2026) · points restants de la liste
+Preuve « S » : `.logs/svs-legacy-sloplint5.log` (0 FAIL, 0 REFLEX ouvert, 0 WARN, rendu exécuté). Preuve « C » : captures, auto-notation (`self`).
+- [x] P1, P4, P5 (48, 34, 50) · grep : 0 couleur hors tokens dans `page.css` et `base.css` ; `overflow-x: clip` (`base.css:2`)
+- [x] P3, P9 à P11 (38i, 54, 67, 63, 2a, 4, 30a, 47a) · S, C : ni italique, ni eyebrow, ni dégradé visible, ni emoji
+- [x] P8 (46a) · grep déontologie : seule occurrence « spécialiste » (Me Versailles, annuaire) ; `2032%` et `205000%` = encodage de l'URL de carte
+- [x] P12, P14 (44b, 44d) · S ; accueil et mentions dans l'écran à 1440 et 1920
+- [ ] P13 (58) · NOTE S conservée : l'index des matières dépasse 80 mots par écran (contenu utile au visiteur)
+- [x] P15, P16 (20) · stamp et waivers en tête de `page.css` ; S
+- [x] P18, P25 à P27 (7a, 22, 40, 41, 76, 73, 49a) · contraste mesuré : minimum 5,49:1 (accueil, mentions, 404) ; 0 image cassée à 320, 375, 1440
+- [x] P28 (19) · 0 tiret cadratin ou demi-cadratin dans les trois HTML
+- [x] P31 à P47, P50 à P55 (gates Reflex) · S, C ; waivers 44c (hero typographique) et 77, 78 (page de mentions)
+- [x] P46 (85) · clôture : téléphone, e-mail, adresse, rendez-vous
+- [x] P57, P59 à P62, P64 à P71 (Finish et craft) · S, C ; P57 sans objet (ni prix ni horaire) ; P66 : `lang`, titre, description, canonical, Open Graph
