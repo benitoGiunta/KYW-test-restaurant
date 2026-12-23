@@ -1,0 +1,3 @@
+- 2026-12-23 recherche : coordonnées publiées en image (bandeau contact) : lire l'image, le texte et le HTML ne contiennent pas le téléphone ; la comparer à la BCE (ici les deux numéros diffèrent). curl reçoit 403, Playwright passe.
+- 2026-12-23 (portfolio, phase 1) : les gabarits avocats portent des « » autour des « situations » ; avec les seules phrases du cabinet (sans phrase « je » publiée), retirer les guillemets, sinon elles se lisent comme des citations de clients.
+- 2026-12-23 variante-legacy phase 1 : sloplint statique sur dist/ à base /<slug>/<variante>/ ne suit pas le CSS lié (faux FAIL 26a, 34) ; juger sur src/ ou en rendu servi.

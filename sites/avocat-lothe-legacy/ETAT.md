@@ -18,3 +18,4 @@ AUDIT.md, DESIGN.md, comp.md, stamp ; 14 pages statiques ; build OK (dist/avocat
 - « Conditions générales » : page d'origine réduite à une phrase, reprise sur la page Honoraires (route non gardée).
 - « expertises » (liste des prestations, page Honoraires) est le mot du cabinet, pas un titre.
 - Portrait et logo en basse définition : demander des originaux.
+- sloplint statique : FAIL 34 et 50 sur src/ (CSS non rattaché) ; sur dist/ le CSS lié sous base n'est pas suivi. A trancher avec --render en phase 2 (overflow-x clip et focus-visible sont bien dans le CSS construit).
