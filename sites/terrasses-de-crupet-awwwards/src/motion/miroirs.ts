@@ -4,7 +4,7 @@
 //   - l'iris (clip-path circulaire) du hublot ;
 //   - le reflet (l'image) qui se resserre en s'ouvrant, puis glisse contre le pointeur
 //     (un miroir montre ce qui est derrière : changer de point de vue décale le reflet) ;
-//   - l'éclat de lumière qui fait le tour du verre du grand miroir (état de repos, gsap.ticker).
+//   - l'éclat de lumière qui glisse sur le verre du grand miroir pendant moins de 5 s, puis s'arrête (gsap.ticker).
 // Mouvement réduit : rien ne tourne, les hublots sont ouverts (repli CSS, html:not(.motion)).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -62,9 +62,10 @@ export function startConcept() {
     });
     miroirs.forEach((m) => io.observe(m.el));
 
-    // Éclat : le reflet de la lampe tourne autour du verre du grand miroir et penche vers le pointeur.
+    // Éclat : le reflet de la lampe avance 4,8 s puis se fixe ; il penche ensuite vers le pointeur.
     const eclat = document.querySelector<HTMLElement>('.eclat');
     let enVue = true;
+    const depart = gsap.ticker.time;
     const ioEclat = eclat ? new IntersectionObserver(([e]) => { enVue = e.isIntersecting; }) : null;
     if (eclat) ioEclat!.observe(eclat);
 
@@ -72,7 +73,7 @@ export function startConcept() {
       visibles.forEach((m) => {
         if (m.img) gsap.set(m.img, { x: -idle.x * m.amp * 2, y: -idle.y * m.amp * 2 });
       });
-      if (eclat && enVue) gsap.set(eclat, { rotation: idle.t * 14 + idle.x * 50 });
+      if (eclat && enVue) gsap.set(eclat, { rotation: Math.min(idle.t - depart, 4.8) * 14 + idle.x * 50 });
     };
     gsap.ticker.add(tick);
     return () => { gsap.ticker.remove(tick); io.disconnect(); ioEclat?.disconnect(); };
