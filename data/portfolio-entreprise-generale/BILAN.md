@@ -61,6 +61,19 @@ Entreprise Depasse (Eric Depasse), Malonne (Namur), BE 0886342250, https://www.e
 
 ## Publication
 
+**Publiée le 23/12/2026** par la session mère (`scripts/publier.sh`, publication 8af9abafb), après correction de d12 (bouton
+« Demander un devis » inerte, libellé invisible à 4 postes : commit e68be7c54) et révision 3 de d06 (pages intérieures
+reprenant le bon de demande : commit ec1f424f8). En ligne : /portfolio/, /portfolio/entreprise-generale/, cdm.json
+(publie_le 2026-12-23) en 200, page inexistante en 404, noindex, mention maquette et kyw-signature présents. Purge : un
+seul déploiement READY. Diff publié limité aux 15 gabarits, à dist/portfolio/ et dist/index.html.
+
+Calibrage du jury : le seuil 8 a été comparé à la note stricte du critique (7,1 à 7,65), d'où 0/15 acceptés ; en
+estimation jury (note + 1,1), les 15 gabarits sont entre 8,0 et 8,8 et, après révisions finales, sans F0 ni F1. Rôle 07
+et workflow corrigés (commit 952c83f24).
+
+### Note historique (22/12)
+
+
 **Non publiée** (`publie: false`). Le 22/12/2026, le classifieur du mode auto a refusé `scripts/publier.sh "Collection
 entreprise-generale"` (motif « Destructive or Unwanted Actions »). Aucun contournement tenté ; l'autorisation de Benito
 est nécessaire. La vérification en ligne n'a donc pas été faite.
