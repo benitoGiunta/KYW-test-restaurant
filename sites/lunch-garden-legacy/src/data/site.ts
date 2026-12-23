@@ -30,17 +30,17 @@ export const jours = [
 ].map((j) => ({ ...j, heures: '8 h 30 à 21 h 30', ouvre: '08:30', ferme: '21:30' }));
 
 export const feries = [
-  { date: '24 décembre', heures: '8 h 30 à 15 h 30', ferme: false },
-  { date: '25 décembre', heures: 'fermé', ferme: true },
-  { date: '31 décembre', heures: '8 h 30 à 15 h 30', ferme: false },
-  { date: '1er janvier', heures: '11 h 00 à 20 h 00', ferme: false },
+  { md: '12-24', date: '24 décembre', heures: '8 h 30 à 15 h 30', ferme: false },
+  { md: '12-25', date: '25 décembre', heures: 'fermé', ferme: true },
+  { md: '12-31', date: '31 décembre', heures: '8 h 30 à 15 h 30', ferme: false },
+  { md: '01-01', date: '1er janvier', heures: '11 h 00 à 20 h 00', ferme: false },
 ];
 
 export const equipements = ['Parking gratuit', 'Accès PMR', 'Wifi', 'Aire de jeux', 'Vente à emporter', 'Enfants bienvenus'];
 
 // Carte : noms de plats d'origine (néerlandais conservé), descriptions traduites des données ; prix seulement quand le site en donne.
 export const moments = [
-  { id: 'petit-dejeuner', titre: 'Petit-déjeuner', intro: 'La journée commence par un « Goedemorgen » : à emporter ou en prenant son temps.', plats: [
+  { id: 'petit-dejeuner', titre: 'Petit-déjeuner', intro: 'Un « Goedemorgen » pour commencer, à emporter ou à table.', plats: [
     { nom: 'Express Deal', d: 'Ontbijtkoek (pain d’épices belge) et boisson chaude.' },
     { nom: 'Breakfast Deal', d: 'Ontbijtkoek (pain d’épices belge), boisson chaude, petit pain, beurre et une garniture au choix.' },
     { nom: 'Breakfast Combo', d: 'Ontbijtkoek (pain d’épices belge), boisson chaude, petit pain, beurre, deux garnitures, jus de fruit et yaourt.' },
@@ -48,15 +48,15 @@ export const moments = [
   ] },
   { id: 'tea-time', titre: 'Tea time', intro: 'Pancakes frais, desserts et pâtisserie, avec un café pour un petit prix.', plats: [
     { nom: 'Pannenkoeken', fr: 'Crêpes épaisses (pancakes)', d: 'Pancake maison, garniture au choix : sucre, miel, chocolat, confiture, pâte de spéculoos, chantilly, ou fraises belges en saison.' },
-    { nom: 'Dessert', d: 'Le buffet de desserts, à découvrir toute la journée.' },
+    { nom: 'Dessert', d: 'Mousses, pâtisseries et fruits au buffet, toute la journée.' },
   ] },
-  { id: 'midi-soir', titre: 'Midi et soir', intro: 'Des plats du jour préparés avec des produits de qualité.', plats: [
+  { id: 'midi-soir', titre: 'Midi et soir', intro: 'Plats du jour, grillades, salades, pâtes et wok.', plats: [
     { nom: 'Suggesties', fr: 'Suggestions du moment', d: 'Rumsteak blanc-bleu belge, hamrolletjes met witloof, orloffgebraad au Maredsous, pâtes à la truffe (végétarien) ; et en saison saumon de Norvège, stoverij de cerf ou vol-au-vent de gibier.' },
     { nom: 'Grill', d: 'Rumsteak ou tussenrib blanc-bleu belge, filet de poulet, steak haché, burger au Maredsous, avec la sauce de votre choix.' },
     { nom: 'Salades', d: 'Salad bar, pêches au thon, saumon fumé, salade de chèvre et pommes (végétarien).' },
     { nom: 'Pasta et wok', d: 'Spaghetti bolognaise, wok aux scampis ou au tofu (végétarien), selon l’offre locale.' },
   ] },
-  { id: 'classiques', titre: 'Classiques belges', intro: 'Les plats qui font saliver tout le pays, de la côte aux Ardennes.', plats: [
+  { id: 'classiques', titre: 'Classiques belges', intro: 'Les plats que l’on connaît de la côte aux Ardennes.', plats: [
     { nom: 'Hamrolletjes met witloof', d: 'Rouleaux de jambon aux chicons.' },
     { nom: 'Vol-au-vent', d: 'Le vol-au-vent, le vrai.' },
     { nom: 'Balletjes in tomatensaus', d: 'Boulettes sauce tomate.' },
