@@ -35,6 +35,7 @@ export function startProjecteur() {
     let y = -1; // position lissée du faisceau (px, repère de la fenêtre)
     let alpha = 0;
     let heroVisible = false;
+    const t0 = idle.t; // la dérive de repos s’arrête après 4,5 s (le pointeur, lui, tire toujours la lumière)
 
     for (const b of blocs) {
       triggers.push(ScrollTrigger.create({ trigger: b.el, start: 'top bottom', end: 'bottom top', onToggle: (s) => { b.actif = s.isActive; } }));
@@ -55,13 +56,14 @@ export function startProjecteur() {
 
     const tick = () => {
       const r = gsap.ticker.deltaRatio();
+      const repos = gsap.utils.clamp(0, 1, 1 - (idle.t - t0) / 4.5);
       // Repos : la tache de lumière dérive sur la photo du hero (quelques % de sa largeur), le pointeur la tire.
       if (tache && heroVisible) {
-        gsap.set(tache, { xPercent: Math.sin(idle.t * 0.6) * 32 + idle.x * 18, yPercent: Math.cos(idle.t * 0.45) * 16 + idle.y * 10 });
+        gsap.set(tache, { xPercent: Math.sin(idle.t * 0.6) * 32 * repos + idle.x * 18, yPercent: Math.cos(idle.t * 0.45) * 16 * repos + idle.y * 10 });
       }
       if (!proj || !tete || !faisceau) return;
       // La variable : hauteur de lecture + pointeur (±10 %) + dérive lente (±12 px).
-      const cible0 = innerHeight * 0.48 + (idle.touch ? 0 : idle.y * innerHeight * 0.2) + Math.sin(idle.t * 0.6) * 12;
+      const cible0 = innerHeight * 0.48 + (idle.touch ? 0 : idle.y * innerHeight * 0.2) + Math.sin(idle.t * 0.6) * 12 * repos;
       // Lectures d'abord (rectangles), écritures ensuite.
       let best: { b: Bloc; rect: DOMRect; c: number; d: number } | null = null;
       for (const b of blocs) {

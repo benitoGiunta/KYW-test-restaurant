@@ -12,9 +12,26 @@ const PRECEDENT = ['ArrowUp', 'ArrowLeft', 'PageUp'];
 onPage(() => {
   const panneau = document.querySelector<HTMLElement>('[data-panneau]');
   const vue = panneau?.querySelector<HTMLElement>('[data-vue]');
-  if (!panneau || !vue || prefersReducedMotion()) return;
+  if (!panneau || !vue) return;
   const affiches = [...vue.querySelectorAll<HTMLElement>(':scope > .affiche')];
   const liens = [...panneau.querySelectorAll<HTMLAnchorElement>('[data-sommaire] a')];
+  const ol = panneau.querySelector<HTMLElement>('[data-sommaire] ol');
+  // Sommaire : entrée courante marquée, et ramenée au milieu de la barre quand elle défile (téléphone).
+  const marquer = (i: number, doux: boolean) => {
+    liens.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    const li = liens[i]?.parentElement;
+    if (ol && li && ol.scrollWidth > ol.clientWidth)
+      ol.scrollTo({ left: li.offsetLeft - (ol.clientWidth - li.offsetWidth) / 2, behavior: doux ? 'smooth' : 'auto' });
+  };
+  if (prefersReducedMotion()) {
+    // Mouvement réduit : les affiches se suivent ; seul le sommaire suit la lecture.
+    const vu = new IntersectionObserver(
+      (entrees) => entrees.forEach((e) => e.isIntersecting && marquer(affiches.indexOf(e.target as HTMLElement), false)),
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    affiches.forEach((a) => vu.observe(a));
+    return () => vu.disconnect();
+  }
   const N = affiches.length;
   if (N < 2) return;
   const tri = creerTrivision(vue, { n: () => (isMobile() ? 8 : 24), pas: () => (isMobile() ? 0.055 : 0.025) });
@@ -30,7 +47,7 @@ onPage(() => {
 
   const montrer = (i: number) => {
     affiches.forEach((a, k) => a.classList.toggle('est-active', k === i));
-    liens.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    marquer(i, true);
     panneau.dataset.actif = String(i);
   };
 
@@ -41,7 +58,7 @@ onPage(() => {
       const de = affichee;
       const vers = voulue;
       // Téléphone : 8 lamelles larges hachent deux textes à la fois ; le texte sortant s'efface avant la bascule
-      // (la copie de départ ne garde que l'aplat, le chiffre et le portrait).
+      // (la copie de départ ne garde que l'aplat, le chiffre).
       const texte = isMobile() ? affiches[de].querySelector<HTMLElement>('.affiche__texte') : null;
       if (texte) await gsap.to(texte, { opacity: 0, duration: 0.15, ease: 'power1.in', overwrite: true });
       const tour = tri.tourner(copie(affiches[de]), copie(affiches[vers]), vers > de ? 1 : -1);

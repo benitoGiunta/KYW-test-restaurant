@@ -1,5 +1,5 @@
-// Motion « Guinguette » : loader nappe, rideau corail depuis le bas, objets qui tombent et rebondissent puis se saisissent
-// (Draggable + inertie maison par quickTo), table de tirages draggables, « Avis » qui sort du flou, marquee d'état.
+// Motion « Guinguette » : loader nappe, rideau corail depuis le bas, objets qui tombent puis se saisissent
+// (Draggable + inertie maison par quickTo), table de tirages draggables, « Avis » qui sort du flou, bandeau d'état.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Draggable } from 'gsap/Draggable';
@@ -29,6 +29,19 @@ export function setupMotion() {
   });
 }
 
+/** Jours fériés légaux belges (date AAAA-MM-JJ). Leurs horaires ne sont pas au dossier : aucun état ouvert / fermé n'est affirmé. */
+function estFerie(iso: string) {
+  const [a, m, j] = iso.split('-').map(Number);
+  if (['01-01', '05-01', '07-21', '08-15', '11-01', '11-11', '12-25'].includes(iso.slice(5))) return true;
+  // Pâques (algorithme grégorien anonyme), puis lundi de Pâques, Ascension et lundi de Pentecôte.
+  const g = a % 19, c = Math.floor(a / 100), k = a % 100;
+  const h = (19 * g + c - Math.floor(c / 4) - Math.floor((c - Math.floor((c + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (c % 4) + 2 * Math.floor(k / 4) - h - (k % 4)) % 7;
+  const n = h + l - 7 * Math.floor((g + 11 * h + 22 * l) / 451) + 114;
+  const paques = Date.UTC(a, Math.floor(n / 31) - 1, (n % 31) + 1);
+  return [1, 39, 50].includes(Math.round((Date.UTC(a, m - 1, j) - paques) / 86400000));
+}
+
 /** État « ouvert / fermé » calculé depuis site.horaires (data-horaires), jamais une date en dur. */
 function marquee() {
   const root = document.querySelector<HTMLElement>('[data-marquee]');
@@ -43,16 +56,20 @@ function marquee() {
     const idx = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(String(bx.weekday).toLowerCase());
     const h = (t: string) => t.replace(':', 'h');
     const auj = parJour(jours[idx]);
+    const tel = root.dataset.tel || '';
+    const dateBx = (k: number) => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Brussels' }).format(new Date(Date.now() + k * 86_400_000));
     let texte = 'Horaires du jour';
     let etat = '';
     const ouvert = auj?.c.find((c) => c.ouverture <= hhmm && hhmm < c.fermeture);
     const suivant = auj?.c.find((c) => c.ouverture > hhmm);
-    if (ouvert) { texte = `Ouvert maintenant, jusqu'à ${h(ouvert.fermeture)}`; etat = 'is-ouvert'; }
+    if (estFerie(dateBx(0))) { texte = `Jour férié : horaires communiqués par le restaurant au ${tel}`; }
+    else if (ouvert) { texte = `Ouvert maintenant, jusqu'à ${h(ouvert.fermeture)}`; etat = 'is-ouvert'; }
     else if (suivant) { texte = `Fermé en ce moment, ouverture à ${h(suivant.ouverture)}`; etat = 'is-ferme'; }
     else {
       const ceSoir = auj && auj.c.length;
       for (let k = 1; k <= 7; k++) {
         const n = parJour(jours[(idx + k) % 7]);
+        if (n && n.c.length && estFerie(dateBx(k))) { texte = `${ceSoir ? 'Fermé pour ce soir' : 'Fermé aujourd\'hui'}. ${n.j[0].toUpperCase()}${n.j.slice(1)} est férié : horaires au ${tel}`; etat = 'is-ferme'; break; }
         if (n && n.c.length) { texte = `${ceSoir ? 'Fermé pour ce soir' : 'Fermé aujourd\'hui'}, prochain service ${n.j} à ${h(n.c[0].ouverture)}`; etat = 'is-ferme'; break; }
       }
     }
@@ -78,12 +95,12 @@ function saisissable(el: HTMLElement, bounds: HTMLElement, opts: { exclure?: HTM
     onDrag() { if (roulette) { roule += (this.x - lastX) * 1.4; el.style.setProperty('--roule', `${roule.toFixed(0)}deg`); } const t = performance.now(); const dt = Math.max(1, t - lastT); vx = (this.x - lastX) / dt; vy = (this.y - lastY) / dt; lastX = this.x; lastY = this.y; lastT = t; },
     onRelease() {
       el.classList.remove('is-drag');
-      if (!roulette && el.matches('.tirage') && !prefersReducedMotion()) gsap.fromTo(el, { scale: 1.06 }, { scale: 1, duration: 0.6, ease: 'back.out(3)', overwrite: false });
+      if (!roulette && el.matches('.tirage') && !prefersReducedMotion()) gsap.fromTo(el, { scale: 1.06 }, { scale: 1, duration: 0.6, ease: 'power3.out', overwrite: false });
       const d = this as Draggable;
       const cibleX = gsap.utils.clamp(d.minX, d.maxX, d.x + vx * 140);
       const cibleY = gsap.utils.clamp(d.minY, d.maxY, d.y + vy * 140);
       if (opts.exclure && chevauche(el, opts.exclure)) {
-        gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: opts.rebond ? 'bounce.out' : 'power3.out', onComplete: () => { d.update(); el.classList.add('is-flottant'); } });
+        gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: 'power3.out', onComplete: () => { d.update(); el.classList.add('is-flottant'); } });
         return;
       }
       xTo(cibleX); yTo(cibleY);
@@ -109,7 +126,7 @@ function chevauche(a: HTMLElement, b: HTMLElement) {
   return ra.left < rb.right && ra.right > rb.left && ra.top < rb.bottom && ra.bottom > rb.top;
 }
 
-/** Hero : les objets tombent et rebondissent (bounce.out) avec l'intro, puis deviennent saisissables ; au repos ils flottent. */
+/** Hero : les objets tombent avec l'intro, puis deviennent saisissables ; au repos ils flottent. */
 function heroObjets(intro: gsap.core.Timeline) {
   const zone = document.querySelector<HTMLElement>('[data-hero-zone]');
   if (!zone) return () => {};
@@ -121,7 +138,7 @@ function heroObjets(intro: gsap.core.Timeline) {
   } else {
     gsap.set(objets, { y: -window.innerHeight * 0.8, autoAlpha: 0 });
     const tl = gsap.timeline({ paused: true });
-    tl.to(objets, { y: 0, autoAlpha: 1, duration: 1.3, ease: 'bounce.out', stagger: 0.09, onComplete: () => objets.forEach((o) => { o.classList.add('is-flottant'); cleanups.push(saisissable(o, zone, { exclure: texte, rebond: true })); }) });
+    tl.to(objets, { y: 0, autoAlpha: 1, duration: 1.3, ease: 'power4.out', stagger: 0.09, onComplete: () => objets.forEach((o) => { o.classList.add('is-flottant'); cleanups.push(saisissable(o, zone, { exclure: texte, rebond: true })); }) });
     intro.add(() => tl.play(), 0.1);
     cleanups.push(() => tl.kill());
   }
@@ -142,7 +159,7 @@ function table() {
     scrollTrigger: { trigger: scene, start: 'top 70%', once: true },
     onComplete: () => items.forEach((t) => cleanups.push(saisissable(t, scene))),
   });
-  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'back.out(1.6)', stagger: { each: 0.06, from: 'random' } });
+  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'power3.out', stagger: { each: 0.06, from: 'random' } });
   cleanups.push(() => tl.kill());
   return () => cleanups.forEach((c) => c());
 }

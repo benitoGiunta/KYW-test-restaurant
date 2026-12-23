@@ -33,8 +33,13 @@ function apply() {
   visibles.forEach((el) => el.style.setProperty('--rot', rot));
 }
 
+let age = 0;
+
 function tick(_t: number, dt: number) {
-  spin += (Math.min(dt, 64) / 1000) * (30 + Math.min(Math.abs(vitesse), 60) * 4);
+  const s = Math.min(dt, 64) / 1000;
+  age += s;
+  // La rotation de repos s'éteint en moins de 5 s ; ensuite seul le défilement la relance.
+  spin += s * (30 * Math.max(0, 1 - age / 4.5) + Math.min(Math.abs(vitesse), 60) * 4);
   vitesse *= 0.92;
   apply();
 }
@@ -148,6 +153,7 @@ export function startBroche() {
   onScroll(({ progress: p, velocity }) => { progress = p; vitesse = velocity; });
 
   onPage(({ intro }) => {
+    age = 0;
     heroIntro(intro);
     enfiler(document);
     tracer(document);

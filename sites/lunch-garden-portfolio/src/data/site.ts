@@ -74,7 +74,7 @@ export const site: Restaurant = {
   carte: [
     {
       categorie: 'Petit-déjeuner',
-      intro: 'Votre journée commence par un « Goedemorgen » : à emporter ou en formule complète.',
+      intro: 'Le « Goedemorgen » maison, à emporter ou en formule complète.',
       plats: [
         { nom: 'Express Deal', description: 'biscuit de petit-déjeuner et boisson chaude', prix: null, placeholder: false },
         { nom: 'Breakfast Deal', description: 'biscuit, boisson chaude, petit pain, beurre, une garniture au choix', prix: null, placeholder: false },
@@ -84,7 +84,7 @@ export const site: Restaurant = {
     },
     {
       categorie: 'Tea Time',
-      intro: 'Un moment de douceur tout l\u2019après-midi, avec un café pour un petit prix.',
+      intro: 'Crêpes et desserts l\u2019après-midi, avec un café à petit prix.',
       plats: [
         { nom: 'Pannenkoeken (crêpes)', description: 'crêpes maison : sucre, miel, chocolat, confiture, pâte de spéculoos, chantilly, fraises belges en saison', prix: null, placeholder: false, vege: true },
         { nom: 'Buffet de desserts', description: 'mousses maison, dont l\u2019emblématique mousse au chocolat, pâtisseries et tartelettes', prix: null, placeholder: false, vege: true },
@@ -107,7 +107,7 @@ export const site: Restaurant = {
     },
     {
       categorie: 'Classiques belges',
-      intro: 'Les valeurs sûres de la maison.',
+      intro: 'Vol-au-vent, boulettes, chicons et moules en saison.',
       plats: [
         { nom: 'Vol-au-vent', description: '', prix: null, placeholder: false },
         { nom: 'Boulettes sauce tomate', description: '', prix: null, placeholder: false },
@@ -127,14 +127,14 @@ export const site: Restaurant = {
   menus: [
     { nom: 'Kids Menu', prix: '6,99 €', description: 'Jusqu\u2019à 12 ans : un plat, des légumes, un accompagnement à volonté et un dessert.', placeholder: false },
     { nom: 'Dinsdag Deal (le deal du mardi)', prix: '9,99 €', description: 'Scampi diabolique, chaque mardi à partir de 17h.', placeholder: false },
-    { nom: 'Student Deal', prix: '9,99 €', description: 'Un plat et une boisson pour les moins de 28 ans, sur présentation de la carte étudiant.', placeholder: false },
+    { nom: 'Student Deal', prix: '9,99 €', description: 'Un plat et une boisson pour les 28 ans et moins, sur présentation de la carte étudiant.', placeholder: false },
     { nom: 'Voordeelmenu (formule menu)', prix: '+ 3 € ou + 6 €', description: 'Transformez tout plat principal en menu : + 3 € pour le salad bar ou le dessert, + 6 € pour les deux.', placeholder: false },
     { nom: 'Kids Avonden (soirées kids)', prix: '3,50 €', description: 'Le menu enfant à 3,50 € au lieu de 6,99 €, chaque mercredi et dimanche dès 17h, par tranche d\u2019achat de 15 €.', placeholder: false },
   ],
   histoire: [
-    "Lunch Garden, c'est une chaîne belge de brasseries familiales : une quarantaine de restaurants dans le pays, ouverts sept jours sur sept, avec une promesse simple, « belge, local et accessible ».",
+    "Lunch Garden, c'est une chaîne belge de brasseries familiales : une quarantaine de restaurants dans le pays, ouverts sept jours sur sept, dont la devise est « belge, local et accessible ».",
     'La maison naît en 1966 sous le nom de Resto GB et prend le nom de Lunch Garden en 1993.',
-    "À Jambes, avenue Prince de Liège, le restaurant ouvre chaque jour de 8h30 à 21h30, dimanches compris (horaires réduits ou fermeture certains jours de fête, voir plus bas). Parking gratuit, wifi, accès PMR et une aire de jeux pour les petits.",
+    "À Jambes, avenue Prince de Liège, le restaurant ouvre chaque jour de 8h30 à 21h30, dimanches compris (les horaires changent certains jours de fête). Parking gratuit, wifi, accès PMR et une aire de jeux pour les petits.",
   ],
   equipe: [],
   avis: [],
@@ -248,7 +248,7 @@ export const guinguette = {
   manifeste: {
     titre: ['Belge, local', 'et accessible'],
     motItalique: 'accessible',
-    texte: 'Respect, esprit d\u2019équipe, qualité : les valeurs de la maison tiennent en quelques mots, et dans l\u2019assiette, de bons classiques belges pour toute la tablée.',
+    texte: 'La maison cite le respect, le travail d\u2019équipe et la qualité. Dans l\u2019assiette, des classiques belges pour toute la tablée.',
   },
   finale: 'À table !',
 };

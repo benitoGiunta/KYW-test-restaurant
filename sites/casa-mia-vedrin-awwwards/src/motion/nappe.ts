@@ -1,7 +1,7 @@
 // Pilote du concept « la nappe » : une seule variable, --nappe (0 = table nue, 1 = nappe dressée), distribuée à tout
 // ce qui porte des carreaux. Les sections nappe se déroulent du haut vers le bas, les bandes de gauche à droite, le
 // carré du hero depuis son coin. Visible au chargement : la nappe se pose avec l'intro ; plus bas : elle suit le
-// défilement (scrub). Repos : les carreaux glissent d'un carreau en 50 s, le pointeur les tire de quelques pixels.
+// défilement (scrub). Repos : les carreaux glissent de 16 px puis s'arrêtent (4,8 s), le pointeur les tire de quelques pixels.
 // Mouvement réduit : rien ne tourne, --nappe vaut 1 par défaut en CSS (tout est dressé).
 import { gsap } from 'gsap';
 import { onPage, prefersReducedMotion, ease } from '../engine';
@@ -16,7 +16,9 @@ export function startNappe() {
   gsap.ticker.add(() => {
     for (const d of derives) {
       if (!d.vu) continue;
-      const x = idle.t * d.vitesse + idle.x * d.tire;
+      // Dérive de repos bornée : 16 px en 4,8 s puis arrêt (le pointeur continue de tirer les carreaux).
+      const u = 1 - Math.min(idle.t / 4.8, 1);
+      const x = (1 - u * u) * 16 * d.vitesse + idle.x * d.tire;
       const y = idle.y * d.tire * 0.5;
       d.el.style.setProperty('--dx', `${x.toFixed(2)}px`);
       d.el.style.setProperty('--dy', `${y.toFixed(2)}px`);

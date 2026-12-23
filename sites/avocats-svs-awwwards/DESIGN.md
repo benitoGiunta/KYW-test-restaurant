@@ -33,7 +33,9 @@ Test de l'échange : « Le trait » vient du logo et de la répartition réelle 
 - Grille : 12 colonnes, lignes fortes à la gouttière, à la colonne 5 (index et contenu) et à la colonne 7 ou 9. Espacements `serre`, `normal`, `aere`, `entracte`. Rayon 0.
 - Mouvement (phase 2) : eases de l'engine seulement. Traduction de « relier » : le trait se tire de gauche à droite.
   - Hover, rôle CTA : le tiret du bouton s'allonge. Rôle nav et liens : soulignement framboise. Rôle matières : décalage du nom et fil actif.
-  - Repos : immobilité décidée (public en stress) ; le fil actif par défaut tient la composition.
+  - Repos (révisé en phase 2) : un reflet clair parcourt lentement le grand trait du hero et l'encre coule le long du fil actif, de la matière vers l'avocat ; rien d'autre ne bouge (public en stress), pause hors écran, arrêt complet en mouvement réduit.
+  - Pilote : `src/motion/trait.ts`, variable unique `phase` sur `gsap.ticker`, ralentie pendant les gestes, relancée par `startIdle()` après 1,8 s de calme ; le pointeur penche le grand trait (± 3°) et choisit le fil actif.
+  - Transition : un panneau d'encre mené par un trait framboise se tire de gauche à droite (0,6 s), puis poursuit vers la droite (0,65 s).
 - Composition :
 ```
 Accueil     [ H1 mega.........][ grand trait ]   affiche
@@ -69,3 +71,37 @@ Rendez-vous [ H1 ] / [ téléphone ] [ liste ][ aide ] / honoraires / formulaire
 16. [x] Familles de section uniques par page : § Composition.
 17. [x] Hero en 3 s : mesuré, CTA à y=675 (1440x900), 635 (1280x720), 662 (390x844).
 18. [x] Mobile 390 recomposé, sans débordement à 320 et 390 (mesure Playwright).
+
+### Phase 2 (mouvement et interactions)
+19. [x] Menu mobile accessible : `<dialog id="menu">` modal plein écran sous 40 rem (`layouts/Base.astro`, `motion/menu.ts`) ; mesure Playwright 390 : `aria-expanded` true puis false, focus sur « Fermer » à l'ouverture, 8 tabulations restent dans le menu, Échap ferme, focus rendu à `.menu-btn` ; un lien ferme le dialog avant la navigation.
+20. [x] Engine verbatim (`src/engine/`), adaptateur `astro.ts` avec `start(setup)` ; `transition:animate="none"` sur `<html>` (Base.astro:27), `transition:persist` sur `#curtain` (Base.astro:61) ; ni `#gl` (pas de GL) ni `#cursor` (pas de suiveur, décision) dans le DOM.
+21. [x] Une horloge : `grep "addEventListener('scroll'|requestAnimationFrame" src/motion` = 0 ; tout passe par `gsap.ticker` (trait.ts).
+22. [x] Code de page dans `onPage()` avec nettoyage (ticker retiré, IntersectionObserver et ResizeObserver déconnectés, écouteurs retirés) : `motion/trait.ts`, `motion/menu.ts`.
+23. [x] Aucune CSS `transform` sur un élément GSAP : `.affiche__trait` (rotation, clip-path), `.curtain__panel` (xPercent), fils (dashoffset) n'ont pas de `transform` en CSS.
+24. [x] Module pilote `motion/trait.ts` : `phase`, `startIdle()`, influence du pointeur (penche le trait, choisit le fil actif), appelé une fois depuis `motion/setup.ts`.
+25. [x] Loader : non (décision de phase 1, personne pressée) ; aucun composant `#loader` ni `role="status"`.
+26. [x] Transition du concept : sortie 0,6 s, entrée 0,65 s (`motion/setup.ts`) ; mesure clic → rideau levé 1,29 s au total, aucune erreur.
+27. [x] Intro : `data-split="lines" data-intro` sur chaque h1, tracé du grand trait par `clip-path` de gauche à droite (1,1 s, `trait.ts`) ; h1 visible à 2,5 s (mesure).
+28. [x] Épinglage : aucun (sans objet ; le plan tient dans l'écran).
+29. [x] Repli statique : sans `.motion`, fils dessinés, fil par défaut en framboise, pouls masqué (`html:not(.motion) .relier__pouls`), aucun texte caché (mesure réduite : 0 élément caché sur 6 pages). Sans JS, `--L` vaut 2000 px par défaut et le survol tire quand même le fil.
+30. [x] Copies décoratives : aucune ; SVG décoratifs `aria-hidden="true"`.
+31. [x] Une famille d'easing (`ease.inOut`, `ease.soft` de l'engine ; CSS `--tire` = expo.out approché), durées 0,45 à 1,1 s, stagger 60 ms (fils).
+32. [x] Trois traitements dans le verbe « relier » : le trait se prolonge (boutons, téléphones), soulignement framboise tiré de gauche à droite (navigation, liens utilitaires, menu), nom décalé vers son fil (matières, avocats) ; `site.css` § Phase 2.
+33. [x] `:hover` sous `@media (hover: hover)`, même état sur `:focus-visible`, `:active` présent ; en réduit, transitions à 0,01 ms mais états visibles.
+34. [x] Liens texte soulignés au repos (`a.lien`, `.prose a`), soulignement épaissi au survol et au focus.
+37. [x] Curseur natif jamais masqué ; au toucher, rien ne dépend du survol (fils masqués sous 60 rem, avocat écrit sous chaque matière).
+38. [x] Aucun `filter: blur()`, aucune `box-shadow`, pas de `will-change`.
+39. [x] Réduit (code et mesure) : Lenis absent (`html.lenis` false), pilote non lancé, aucun loader ; captures à 1,5 s d'écart identiques ; 0 texte caché.
+40. [x] GL : sans objet, décision écrite (Concept Card : le trait est vectoriel).
+44. [x] Lien d'évitement en premier (`Base.astro`), anneau de focus framboise, blanc sur le pied et le menu.
+46. [x] Texte réel partout, aucun canvas.
+47. [x] Cibles : liens et boutons d'en-tête 44 px (`.appel` 44 px de haut à 390, mesure), boutons d'action 52 px, lignes du menu 72 px.
+Points 35, 36, 41, 45 : à prouver par `report.json` en phase 3 (35 : `hover.noHoverChange` ; 36 : `desktop.idleMotion` attendu true, reflet du trait ; 41 : sans objet ; 45 : contraste par état).
+
+## QA phase 3 (preuves)
+
+- 42, 43, 56, 58, 59, 60 : script de contrôle sur les 6 pages à 1440, 390 et 320 px (un h1, 0 erreur ou requête échouée, 0 débordement, 0 violation axe après correction) ; grep déontologie sur le dist (RAPPORT.md).
+- 49, 50, 52 : `.shots/cabinet/report.json` et `.shots/rendez-vous/report.json` (LCP mobile 872 et 892 ms sur `p.lead`, CLS 0, 60 images/s).
+- 51, 54 : audit.mjs (116 Ko au plus, JS 61 Ko gz, 0 FAIL).
+- Immobilité au repos : le reflet du grand trait et le pouls du fil actif restent sous le seuil `idleMotion` de shoot.mjs ; choix assumé, aucune amplitude ajoutée.
+- 61 à 63 : non faits (pas d'outil Agent, pas de critique indépendant).

@@ -17,7 +17,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const POINTS = 24;
 const fract = (v: number) => v - Math.floor(v);
-type Nappe = { el: HTMLElement; n: number; seed: number };
+type Nappe = { el: HTMLElement; n: number; seed: number; maj?: number };
 
 /** Profil des gouttes (0 à 1) en x, trois gouttes par nappe, penchées par `lean` (-0,5 à 0,5). */
 function goutte(x: number, seed: number, lean: number) {
@@ -43,8 +43,11 @@ function bord(n: number, seed: number, lean = 0, wob = 0, max = 38) {
   return `polygon(${pts.join(',')})`;
 }
 
+// Les gouttes ne tremblent que pendant la coulée, puis s'apaisent en 2 s (pas de boucle sans fin).
+const calme = (s: Nappe) => Math.max(0, 1 - (gsap.ticker.time - (s.maj ?? 0)) / 2);
+
 const draw = (s: Nappe) => {
-  s.el.style.clipPath = s.n >= 1 ? 'none' : bord(s.n, s.seed, idle.x, Math.sin(idle.t * 1.7 + s.seed) * 0.18);
+  s.el.style.clipPath = s.n >= 1 ? 'none' : bord(s.n, s.seed, idle.x, Math.sin(idle.t * 1.7 + s.seed) * 0.18 * calme(s));
 };
 
 export function startNappage() {
@@ -90,7 +93,7 @@ export function startNappage() {
         const tw = gsap.to(s, {
           n: 1, duration: mode === 'intro' ? 1 : 0.9, ease: ease.inOut, paused: true,
           delay: mode === 'once' ? (el.parentElement ? [...el.parentElement.children].indexOf(el) * 0.04 : 0) : 0.1,
-          onStart: () => { actives.push(s); }, onUpdate: () => draw(s),
+          onStart: () => { actives.push(s); }, onUpdate: () => { s.maj = gsap.ticker.time; draw(s); },
           onComplete: () => { actives.splice(actives.indexOf(s), 1); draw(s); },
         });
         if (mode === 'intro') intro.add(() => { tw.play(); }, 0);
@@ -98,20 +101,22 @@ export function startNappage() {
       } else {
         triggers.push(ScrollTrigger.create({
           trigger: el, start: 'top 94%', end: 'top 38%', scrub: true, invalidateOnRefresh: true,
-          onUpdate: (st) => { s.n = st.progress; draw(s); },
+          onUpdate: (st) => { s.n = st.progress; s.maj = gsap.ticker.time; draw(s); },
           onToggle: (st) => { const i = actives.indexOf(s); if (st.isActive && i < 0) actives.push(s); else if (!st.isActive && i >= 0) actives.splice(i, 1); },
           onRefresh: (st) => { s.n = st.progress; draw(s); },
         }));
       }
     });
 
-    // Repos : les gouttes des nappes en mouvement tremblent et suivent le pointeur ; le rond du hero respire.
+    // Repos : les gouttes des nappes en mouvement tremblent et suivent le pointeur ; le rond du hero respire une fois.
     const anneau = document.querySelector<HTMLElement>('[data-anneau]');
     let anneauVisible = false;
     if (anneau) triggers.push(ScrollTrigger.create({ trigger: anneau, start: 'top bottom', end: 'bottom top', onToggle: (st) => { anneauVisible = st.isActive; } }));
+    const debut = gsap.ticker.time;
     const tick = () => {
+      const souffle = Math.min(1, (gsap.ticker.time - debut) / 4.8); // une seule respiration
       for (const s of actives) draw(s);
-      if (anneau && anneauVisible) gsap.set(anneau, { scale: 1 + 0.03 * (0.5 + 0.5 * Math.sin(idle.t * (Math.PI / 3))), x: idle.x * 14, y: idle.y * 10 });
+      if (anneau && anneauVisible) gsap.set(anneau, { scale: 1 + 0.03 * Math.sin(Math.PI * souffle) ** 2, x: idle.x * 14, y: idle.y * 10 });
     };
     gsap.ticker.add(tick);
     return () => { gsap.ticker.remove(tick); triggers.forEach((t) => t.kill()); };

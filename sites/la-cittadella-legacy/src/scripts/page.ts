@@ -23,10 +23,12 @@ if (reduit || !('IntersectionObserver' in window)) {
   }, { passive: true });
 }
 
-// Jour courant des horaires (fuseau de Namur).
+// Jour courant des horaires (fuseau de Namur). Le 25/12 et le 01/01, aucun horaire n’est connu : aucun jour n’est marqué.
 const jour = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date()).toLowerCase();
+const date = new Intl.DateTimeFormat('fr-BE', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Brussels' }).format(new Date());
+const ferie = date === '25/12' || date === '01/01';
 document.querySelectorAll<HTMLElement>('[data-schedule] tr[data-day]').forEach((tr) => {
-  if (tr.dataset.day !== jour) return;
+  if (ferie || tr.dataset.day !== jour) return;
   tr.setAttribute('aria-current', 'date');
   const th = tr.querySelector('th');
   if (th) { const m = document.createElement('small'); m.className = 'schedule__today'; m.textContent = 'Aujourd’hui'; th.append(m); }

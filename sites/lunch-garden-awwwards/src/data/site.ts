@@ -66,7 +66,7 @@ const enRestaurant = 'prix en restaurant';
 export const carte: Categorie[] = [
   {
     id: 'ontbijt', titre: 'Petit-déjeuner', origine: 'Ontbijt', quand: 'Dès 8 h 30',
-    intro: 'Le « Goedemorgen » de la maison : un petit-déjeuner pour emporter, ou le temps de s’asseoir.',
+    intro: 'Le « Goedemorgen » de la maison, à emporter ou à prendre assis.',
     plats: [
       { nom: 'Express Deal', description: 'Ontbijtkoek et boisson chaude.', note: enRestaurant },
       { nom: 'Breakfast Deal', description: 'Ontbijtkoek, boisson chaude, petit pain, beurre et une garniture au choix.', note: enRestaurant },
@@ -76,7 +76,7 @@ export const carte: Categorie[] = [
   },
   {
     id: 'lunch', titre: 'Lunch et dîner', origine: 'Lunch & Diner', quand: 'Midi et soir',
-    intro: 'Des plats frais du jour, du grill aux salades, des pâtes au wok. Le menu avantage transforme tout plat en formule : +3 € avec le salad bar ou le dessert, +6 € avec les deux.',
+    intro: 'Plats du jour frais, grill, salades, pâtes et wok. Le menu avantage transforme tout plat en formule : +3 € avec le salad bar ou le dessert, +6 € avec les deux.',
     plats: [
       { nom: 'Rumsteak belge blanc-bleu', description: 'Sauce au choix.', note: enRestaurant },
       { nom: 'Filet de poulet', description: 'Sauce au choix.', note: enRestaurant },
@@ -90,7 +90,7 @@ export const carte: Categorie[] = [
   },
   {
     id: 'classiques', titre: 'Classiques belges', origine: 'Belgische klassiekers', quand: 'Midi et soir',
-    intro: 'Les plats que l’on reconnaît à la première bouchée.',
+    intro: 'Vol-au-vent, boulettes, chicons au jambon et, en saison, moules.',
     plats: [
       { nom: 'Hamrolletjes met witloof', description: 'Rouleaux de jambon et chicons.', note: enRestaurant },
       { nom: 'Vol-au-vent', description: 'Le grand classique.', note: enRestaurant },
@@ -119,7 +119,7 @@ export const carte: Categorie[] = [
 export type Deal = { nom: string; quand: string; prix: string; precision: string };
 export const deals: Deal[] = [
   { nom: 'Dinsdag Deal', quand: 'Chaque mardi dès 17 h', prix: '9,99 €', precision: 'Scampi diabolique.' },
-  { nom: 'Student Deal', quand: 'Tous les jours', prix: '9,99 €', precision: 'Un plat et une boisson, pour les moins de 28 ans, sur présentation de la carte étudiant.' },
+  { nom: 'Student Deal', quand: 'Tous les jours', prix: '9,99 €', precision: 'Un plat et une boisson, jusqu’à 28 ans, sur présentation de la carte étudiant.' },
   { nom: 'Kids Avonden', quand: 'Mercredi et dimanche dès 17 h', prix: '3,50 €', precision: 'Au lieu de 6,99 €, par tranche d’achat de 15 €.' },
 ];
 

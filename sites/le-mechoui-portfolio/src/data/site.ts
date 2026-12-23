@@ -146,9 +146,9 @@ export const guinguette = {
     plats: carte.reduce((n, c) => n + c.plats.length, 0),
   },
   manifeste: {
-    titre: ['Généreux, halal', 'et bien grillé'],
+    titre: ['Halal et', 'bien grillé'],
     motItalique: 'grillé',
-    texte: 'Des couscous aux tajines, des brochettes au mixed grill : la cuisine marocaine du Méchoui est 100 % halal, avec une carte complète et des portions que les clients disent généreuses.',
+    texte: 'Au Méchoui, la cuisine est marocaine et 100 % halal. La carte va du couscous au mixed grill, et un client écrit sur Takeaway.com que c’est « généreusement servi ».',
   },
   finale: 'Bon appétit !',
 };

@@ -1,7 +1,7 @@
 // Module pilote « deux temps ». Une variable, l'écart du second temps (--ecart, en em), portée par
 // toutes les paires du site ([data-paire] : hero, en-têtes, 404, pied, marque). Le temps plein est posé
 // d'emblée ; le temps doux sort de derrière lui et se pose à sa place (verbe : poser, ease.out, sans rebond).
-// Au repos, le temps doux respire : --souffle (≤ 0, l'écart se resserre) suit l'horloge lente et le pointeur
+// Au repos, le temps doux respire 4,5 s puis se pose (pas de boucle sans fin) : --souffle (≤ 0, l'écart se resserre) suit l'horloge lente et le pointeur
 // (la vitesse de défilement au toucher). Une seule horloge : gsap.ticker. Rien en mouvement réduit.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -29,16 +29,18 @@ export function startIdle() {
 
 // Souffle : de 0 (posé) à environ -0,14 em (le temps doux se rapproche du plein), jamais vers la droite
 // (pas de débordement à 320 px). Vitesse non nulle presque partout : la respiration ne marque pas d'arrêt long.
-const souffle = (phase: number) => {
-  const lent = 0.045 * (Math.sin(idle.t * 0.9 + phase) - 1);  // -0,09..0
+const REPOS = 4.5; // secondes de respiration après l'arrivée à l'écran
+const souffle = (phase: number, depuis: number) => {
+  const reste = Math.max(0, 1 - (idle.t - depuis) / REPOS);
+  const lent = 0.045 * (Math.sin(idle.t * 0.9 + phase) - 1) * reste;  // -0,09..0, puis 0
   const main = -0.05 * (0.5 - idle.x);                         // pointeur à gauche : la paire se resserre
   return Math.min(0, lent + main);
 };
 
-const actives = new Set<HTMLElement>();
+const actives = new Map<HTMLElement, number>(); // élément → instant d'arrivée à l'écran
 function tick() {
   let i = 0;
-  for (const el of actives) el.style.setProperty('--souffle', souffle(i++ * 1.3).toFixed(4));
+  for (const [el, depuis] of actives) el.style.setProperty('--souffle', souffle(i++ * 1.3, depuis).toFixed(4));
 }
 
 export function startDeuxTemps() {
@@ -61,7 +63,7 @@ export function startDeuxTemps() {
       }
       // Repos : seulement quand la paire est à l'écran.
       triggers.push(ScrollTrigger.create({ trigger: p, start: 'top bottom', end: 'bottom top',
-        onToggle: (s) => { if (s.isActive) actives.add(p); else { actives.delete(p); p.style.setProperty('--souffle', '0'); } } }));
+        onToggle: (s) => { if (s.isActive) actives.set(p, gsap.ticker.time); else { actives.delete(p); p.style.setProperty('--souffle', '0'); } } }));
     });
     return () => { triggers.forEach((t) => t.kill()); actives.clear(); };
   });

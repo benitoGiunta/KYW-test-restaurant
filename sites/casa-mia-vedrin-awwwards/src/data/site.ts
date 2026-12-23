@@ -17,7 +17,7 @@ export const dateCarte = 'octobre 2023';
 export const site = {
   nom: 'Casa Mia',
   baseline: 'Pizzeria familiale à Vedrin',
-  description: 'Pizzeria familiale au cœur de Vedrin, à Namur : pizzas au four à bois, pâtes et escalopes. Ouvert du mercredi au dimanche soir, le vendredi midi aussi.',
+  description: 'Pizzeria familiale à Vedrin (Namur) : pizzas au four à bois, pâtes et escalopes. Ouvert du mercredi au dimanche soir, et le vendredi midi.',
   typeCuisine: 'Pizzeria italienne',
   adresse: { rue: 'Rue de la Sitrée', numero: '1', cp: '5020', commune: 'Vedrin (Namur)', ville: 'Namur', pays: 'BE' },
   geo: { lat: 50.5031132, lon: 4.8730307 },

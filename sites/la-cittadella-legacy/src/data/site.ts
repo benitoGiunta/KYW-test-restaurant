@@ -42,5 +42,5 @@ export const zones = [
   { zone: 'Deuxième zone', minimum: 22, frais: 3 },
   { zone: 'Troisième zone', minimum: 40, frais: 5 },
 ];
-export const quartiers = ['Jambes', 'Saint-Marc', 'Vedrin', 'Bouge', 'Dave', 'Champion', 'Erpent', 'Belgrade', 'Flawinne', 'Wierde'];
+export const quartiers = ['Jambes', 'Saint-Marc', 'Vedrin', 'Bouge', 'Dave', 'Champion', 'Erpent', 'Belgrade', 'Flawinne', 'Wierde', 'Wépion', 'Malonne', 'Suarlée', 'Temploux', 'Marchovelette (Fernelmont)'];
 export const euro = (n: number) => `${String(n).replace('.', ',')}${nb}€`;

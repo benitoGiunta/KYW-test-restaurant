@@ -12,6 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 type Statut = { ouvert: boolean; texte: string };
 export const etat = { allume: 0, cible: 1, flux: 0, py: -2000 };
+const REPOS = 4.8; // secondes
 const tubes = new Map<HTMLElement, number>(); // tube visible → hauteur en px
 const h = (hh: number, mm: number) => (mm ? `${hh}\u00a0h\u00a0${String(mm).padStart(2, '0')}` : `${hh}\u00a0h`);
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -51,14 +52,16 @@ export const eteindre = () => gsap.to(etat, { allume: 0, duration: 0.25, ease: e
 
 function tick(time: number, delta: number) {
   if (!tubes.size) return;
+  // Repos borné à 4,8 s par page (WCAG 2.2.2) : ensuite le tube reste allumé, sans courant ni respiration.
   etat.flux += delta / 1000;
-  const respire = 0.955 + 0.045 * Math.sin(time * 1.4);
+  const repos = etat.flux < REPOS;
+  const respire = repos ? 0.955 + 0.045 * Math.sin(time * 1.4) : 1;
   const niveau = (etat.allume * respire).toFixed(3);
   for (const [el, hauteur] of tubes) {
     const cycle = (hauteur + 480) / 150; // le courant parcourt le tube à 150 px/s
     const pos = ((etat.flux % cycle) / cycle) * (hauteur + 480) - 240;
     el.style.setProperty('--allume', niveau);
-    el.style.setProperty('--flux', `${(hauteur - pos).toFixed(0)}px`); // remonte du bas vers le haut
+    el.style.setProperty('--flux', repos ? `${(hauteur - pos).toFixed(0)}px` : '-9999px'); // remonte du bas vers le haut
     el.style.setProperty('--py', `${etat.py.toFixed(0)}px`);
   }
 }
@@ -75,6 +78,7 @@ export function startIdle() {
 export function pilote() {
   onPage(({ intro }) => {
     const reduit = prefersReducedMotion();
+    etat.flux = 0;
     const s = statut();
     etat.cible = s.ouvert ? 1 : 0.5;
     document.documentElement.dataset.service = s.ouvert ? 'ouvert' : 'ferme';

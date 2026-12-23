@@ -74,9 +74,9 @@ export const avis = [
 export const four = {
   titre: 'Le four, la pâte, la table',
   paragraphes: [
-    'La pâte repose longtemps, puis se façonne à la main. Elle part au four à bois, dans le four à bois en briques, et ressort croustillante sur les bords.',
-    'Les produits sont frais, locaux ou importés d\u2019Italie. Un chef cuisinier expérimenté tient la carte : pizzas, mais aussi ossobuco, scaloppine, ravioli, gambas grillées et frutti di mare.',
-    'Le cadre est chaleureux et élégant : on y vient en famille, entre amis, ou à deux pour un dîner romantique. La maison propose aussi la vente à emporter et la livraison.',
+    'La pâte repose longtemps, puis se façonne à la main. Elle cuit dans le four à bois en briques et ressort croustillante sur les bords.',
+    'Les produits sont frais, locaux ou importés d\u2019Italie. Un chef cuisinier expérimenté tient la carte. À côté des pizzas, on y trouve de l\u2019ossobuco, des scaloppine, des ravioli, des gambas grillées et des frutti di mare.',
+    'On vient manger sur place en famille, entre amis ou à deux. La maison propose aussi la vente à emporter et la livraison.',
   ],
 };
 

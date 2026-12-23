@@ -35,14 +35,14 @@ export const restaurant = {
 export const avis = {
   takeaway: { note: 5, nombre: 752, source: 'Takeaway.com, via le-mechoui.be/review' },
   extraits: [
-    { texte: 'Très bon et généreusement servi. Viande d’agneau délicieuse.', source: 'Client Takeaway.com' },
-    { texte: 'Livraison respectée, livreur respectueux, et la nourriture délicieuse. Merci.', source: 'Client Takeaway.com, février 2026' },
+    { texte: 'Très bon et généreusement servi. Viande d’agneau délicieuse…', source: 'Client Takeaway.com, janvier 2026' },
+    { texte: 'Livraison respectée, livreur respectueux, et la nourriture délicieuse Merci.', source: 'Client Takeaway.com, février 2026' },
   ],
 };
 
 export const photos = [
   { fichier: 'bandeau-grillades.jpg', alt: 'Volaille et viandes grillées posées sur une planche en bois', credit: 'photos : Le Méchoui (bandeau générique Takeaway.com, illustratif)', placeholder: true },
-  { fichier: 'logo.png', alt: 'Enseigne « Restaurant Le Mechoui » en capitales espacées', credit: 'logo : Le Méchoui', placeholder: false },
+  { fichier: 'logo.png', alt: 'Logo du restaurant Le Mechoui', credit: 'logo : Le Méchoui', placeholder: false },
 ];
 
 export const prix = (n: number) => n.toFixed(2).replace('.', ',') + '\u00a0€';
@@ -55,5 +55,5 @@ export const fourchette = (c: Categorie) => {
 export const nav = [
   { href: 'carte/', label: 'La carte' },
   { href: 'a-propos/', label: 'À propos' },
-  { href: 'reservation/', label: 'Réserver' },
+  { href: 'reservation/', label: 'Commander' },
 ];

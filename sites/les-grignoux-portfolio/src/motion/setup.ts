@@ -1,4 +1,4 @@
-// Motion « Guinguette » : loader nappe, rideau corail depuis le bas, objets qui tombent et rebondissent puis se saisissent
+// Motion « Guinguette » : loader nappe, rideau corail depuis le bas, objets qui tombent puis se saisissent
 // (Draggable + inertie maison par quickTo), table de tirages draggables, « Avis » qui sort du flou, marquee d'état.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -90,7 +90,7 @@ function saisissable(el: HTMLElement, bounds: HTMLElement, opts: { exclure?: HTM
       const cibleX = gsap.utils.clamp(d.minX, d.maxX, d.x + vx * 140);
       const cibleY = gsap.utils.clamp(d.minY, d.maxY, d.y + vy * 140);
       if (opts.exclure && chevauche(el, opts.exclure)) {
-        gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: opts.rebond ? 'bounce.out' : 'power3.out', onComplete: () => { d.update(); el.classList.add('is-flottant'); } });
+        gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: 'power3.out', onComplete: () => { d.update(); el.classList.add('is-flottant'); } });
         return;
       }
       xTo(cibleX); yTo(cibleY);
@@ -116,7 +116,7 @@ function chevauche(a: HTMLElement, b: HTMLElement) {
   return ra.left < rb.right && ra.right > rb.left && ra.top < rb.bottom && ra.bottom > rb.top;
 }
 
-/** Hero : les objets tombent et rebondissent (bounce.out) avec l'intro, puis deviennent saisissables ; au repos ils flottent. */
+/** Hero : les objets tombent (power3.out) avec l'intro, puis deviennent saisissables ; au repos ils flottent. */
 function heroObjets(intro: gsap.core.Timeline) {
   const zone = document.querySelector<HTMLElement>('[data-hero-zone]');
   if (!zone) return () => {};
@@ -128,7 +128,7 @@ function heroObjets(intro: gsap.core.Timeline) {
   } else {
     gsap.set(objets, { y: -window.innerHeight * 0.8, autoAlpha: 0 });
     const tl = gsap.timeline({ paused: true });
-    tl.to(objets, { y: 0, autoAlpha: 1, duration: 1.3, ease: 'bounce.out', stagger: 0.09, onComplete: () => objets.forEach((o) => { o.classList.add('is-flottant'); cleanups.push(saisissable(o, zone, { exclure: texte, rebond: true })); }) });
+    tl.to(objets, { y: 0, autoAlpha: 1, duration: 1.3, ease: 'power3.out', stagger: 0.09, onComplete: () => objets.forEach((o) => { o.classList.add('is-flottant'); cleanups.push(saisissable(o, zone, { exclure: texte, rebond: true })); }) });
     intro.add(() => tl.play(), 0.1);
     cleanups.push(() => tl.kill());
   }
@@ -161,7 +161,7 @@ function table() {
     scrollTrigger: { trigger: scene, start: 'top 70%', once: true },
     onComplete: () => armer(items),
   });
-  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'back.out(1.6)', stagger: { each: 0.06, from: 'random' } });
+  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'power3.out', stagger: { each: 0.06, from: 'random' } });
   cleanups.push(() => tl.kill());
   return () => cleanups.forEach((c) => c());
 }
