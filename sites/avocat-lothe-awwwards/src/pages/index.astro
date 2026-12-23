@@ -1,0 +1,90 @@
+---
+import { Image, Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { cabinet, matieres, role, paroles, mailto } from '../data/site';
+import namur from '../assets/photos/namur-citadelle.png';
+import robe from '../assets/photos/lothe-audience.png';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+const court = (id: string) => matieres.find((m) => m.id === id)!.court;
+const tete = role[1];
+---
+<Base title="Avocat à Namur" description="Pierre Lothe, avocat au barreau de Namur : famille, pénal, étrangers, droit civil et circulation routière. Cabinet à Saint-Servais, sur rendez-vous.">
+  <section class="hero wrap">
+    <p class="hero__who"><strong>Pierre Lothe, avocat au barreau de Namur.</strong> Droit pénal, droit de la famille, droit des étrangers, droit civil, circulation routière.</p>
+    <h1 class="display mega">
+      <span class="hero__fixe">À vos côtés {tete.art}</span>
+      <span class="hero__lieu" data-lieu>{tete.lieu}</span>
+    </h1>
+    <div class="hero__bas">
+      <div class="actions">
+        <a class="btn" href={u('rendez-vous/')}>Prendre rendez-vous</a>
+        <a class="btn btn--line" href={mailto}>Écrire au cabinet</a>
+      </div>
+      <p class="muted">{cabinet.rue}, {cabinet.commune} (Namur)<br />{cabinet.horaires[0].jours}, de {cabinet.horaires[0].heures}</p>
+    </div>
+  </section>
+
+  <section class="sec sec--paper" aria-labelledby="role-t">
+    <div class="wrap">
+      <div class="split" style="margin-bottom:2.5rem">
+        <h2 id="role-t" class="side display xl">Le rôle</h2>
+        <p class="main lead">Au palais, le rôle est la liste des affaires appelées à l’audience. Ce rôle-ci se lit à l’envers : les lieux où vous pouvez être appelé, et la matière qui y répond.</p>
+      </div>
+      <ol class="role">
+        {role.map((r) => (
+          <li><a href={u(`matieres/#${r.m}`)}>
+            <span class="lieu">{r.lieu}</span>
+            <span class="quoi"><span class="mat">{court(r.m)}.</span> {r.objet}</span>
+          </a></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="hors-t">
+    <div class="wrap split">
+      <h2 id="hors-t" class="side display l">Et avant, ou sans, audience</h2>
+      <ul class="main hors">
+        {['civil', 'etrangers', 'autres'].map((id) => {
+          const m = matieres.find((x) => x.id === id)!;
+          return <li><a href={u(`matieres/#${id}`)}><span class="display l">{m.nom}</span><span>{m.resume}</span></a></li>;
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="ecoute sec sec--dark">
+    <div class="wrap split">
+      <figure class="side portrait">
+        <Image src={robe} alt="Pierre Lothe en robe, assis à l’audience" width={255} />
+        <figcaption class="muted small">Pierre Lothe en robe, à l’audience.</figcaption>
+      </figure>
+      <div class="main">
+        <blockquote class="display xl">« {paroles.ecoute} »</blockquote>
+        <p class="lead" style="margin-block:2rem">{paroles.suite}</p>
+        <a class="btn btn--line" href={u('cabinet/')}>Voir le cabinet et le parcours</a>
+      </div>
+    </div>
+  </section>
+
+  <figure class="namur">
+    <Picture src={namur} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[640, 1280, 2050]} sizes="100vw" alt="Vue aérienne de la citadelle de Namur, avec la ville et la rivière en contrebas" />
+    <figcaption class="wrap small">Namur, vue de la citadelle. Le cabinet est à <a class="link" href={cabinet.plan} rel="noopener" target="_blank">{cabinet.rue}, à Saint-Servais (ouvrir le plan)</a></figcaption>
+  </figure>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(2rem, 5vh, 4.5rem) clamp(2.5rem, 7vh, 5rem); }
+  .hero__who { max-width: 54ch; margin-bottom: clamp(1.5rem, 5vh, 3.5rem); }
+  .hero__fixe { display: block; }
+  .hero__lieu { display: block; color: var(--c-accent); border-bottom: 0.04em solid var(--c-fg); padding-bottom: 0.08em; }
+  .hero__bas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem; margin-top: clamp(1.5rem, 4vh, 3rem); }
+  .hors { list-style: none; padding: 0; border-top: 1px solid var(--c-line); }
+  .hors a { display: grid; gap: 0.5rem; padding-block: 1.5rem; border-bottom: 1px solid var(--c-line); }
+  .hors a:hover .display { color: var(--c-accent); }
+  .portrait img { width: min(100%, 16rem); filter: contrast(1.05); }
+  .portrait figcaption { margin-top: 0.5rem; }
+  .namur img { width: 100%; height: clamp(16rem, 48vw, 38rem); object-fit: cover; }
+  .namur figcaption { padding-block: 0.75rem; }
+</style>
