@@ -50,7 +50,7 @@ export const extrait = ['1 boulet à la liégeoise', '1 boulet végétarien', 'C
 
 export const valeurs = [
   { titre: 'Faits maison', texte: 'Tous les plats de la carte sont faits maison.' },
-  { titre: 'Bio ou régional', texte: 'La carte fait la part belle aux produits bio ou régionaux.' },
+  { titre: 'Bio ou régional', texte: 'La carte privilégie les produits bio ou régionaux.' },
   { titre: 'Végétarien', texte: 'Des suggestions végétariennes tous les jours, dont un boulet végétarien.' },
   { titre: 'La Grignoux dorée', texte: 'Une bière bio et locale à 5,2\u00a0%, brassée pour Les Grignoux, tirée au fût.' },
 ] as const;

@@ -91,8 +91,8 @@ export const site: Restaurant = {
     },
   ],
   histoire: [
-    "La Brasserie Sauvenière est la brasserie des cinémas Les Grignoux, à côté du cinéma Sauvenière, au cœur de Liège. Le cadre est architectural : un escalier tournant sombre, des banquettes vertes, des tables hautes et un comptoir.",
-    "La carte fait la part belle aux produits bio ou régionaux, avec des suggestions végétariennes tous les jours. Tous les plats sont faits maison.",
+    "La Brasserie Sauvenière est la brasserie des cinémas Les Grignoux, à côté du cinéma Sauvenière, à Liège. On s’y installe près d’un escalier tournant sombre, sur des banquettes vertes ou à des tables hautes, face au comptoir.",
+    "La carte privilégie les produits bio ou régionaux et propose des suggestions végétariennes tous les jours. Tous les plats sont faits maison.",
     "On commande au comptoir, puis un « brailleux » prévient quand le plat est prêt. Le wifi est gratuit, et la maison accueille aussi des concerts, des expositions et des événements.",
   ],
   avis: [],
@@ -190,7 +190,7 @@ export const guinguette = {
   manifeste: {
     titre: ['Bon, local', 'et accueillant'],
     motItalique: 'accueillant',
-    texte: "Des plats faits maison, des produits bio ou régionaux, des suggestions végétariennes chaque jour : la cuisine de la brasserie accompagne vos séances.",
+    texte: "La cuisine fait ses plats maison avec des produits bio ou régionaux. Il y a des suggestions végétariennes chaque jour, avant ou après votre séance.",
   },
   finale: 'À table !',
 };
