@@ -13,7 +13,7 @@ export const site = {
   gsm: '+32 474 34 29 40',
   fax: '+32 81 73 12 06',
   email: 'j.boudry@avocat.be',
-  horaires: "Sur rendez-vous, rendez-vous le samedi proposés.",
+  horaires: "Sur rendez-vous, y compris le samedi.",
 };
 
 export const avocat = {
