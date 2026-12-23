@@ -9,7 +9,7 @@
 - Material : typographie (words), aucune photo. Switcher midi/soir, heures libres et photo plein cadre du draw refusés (restaurant, sans objet). Comp : c1 (`comp.md`). Sweep : phase 3.
 
 ## Approche
-- Empreinte : Heading Figtree 800 | Body Lato 400 | Divider filet | Button rectangle 4 px | Image aucune | Reveal aucun.
+- Empreinte : Heading Figtree 800 | Body Lato 400 | Divider filet | Button rectangle 4 px | Image aucune | Reveal le tracé du trait (une fois).
 - Posture calme. Dérogations : pages Mentions et 404 ajoutées (déontologie § 7) ; matières reprises de l'annuaire AVOCATS.BE ; lien carte ajouté ; second numéro retiré.
 - Test miroir : un voisin n'obtiendrait ni le trait du logo ni le comptoir adresse + noms.
 
@@ -34,4 +34,20 @@ Figtree s'ajoute à Lato : formes rondes proches des lettres du logo, deux famil
 - [x] 3. Scaffold --brand · preuve : `src/styles/tokens.css`
 - [x] 4. Deux comps · preuve : `.hallmark/comps/c1.png`, `c2.png`
 - [x] 5. Stamp et critique · preuve : `src/styles/page.css:1`
-- [ ] 6. sloplint sans FAIL ni REFLEX (statique) · preuve : sortie ci-dessous dans ETAT.md ; rendu en phase 2
+- [x] 6. sloplint statique et rendu sans FAIL ni REFLEX (1 waive 44c, motivé) · preuve : `src/styles/page.css:5`, `.logs/legacy-sloplint.log`
+- [x] 2 (10a). Pas de `transition: all` ni de géométrie animée · preuve : `src/styles/page.css` (.btn : transform ; menu : opacity, transform)
+- [x] 7 (26a, 15). `:focus-visible` instantané · preuve : `src/styles/base.css` (outline 2 px, jamais en transition)
+- [x] 8 (27, 62). Mouvement réduit et sans script · preuve : mesure Playwright (trait `animation: none` en reduce ; animation CSS sans JS ; menu Popover natif)
+- [x] 17 (6a). Hero en `svh` · preuve : `src/styles/page.css` (.hero)
+- [x] 19 (56). Un seul sticky (barre, `--z-sticky-nav`), `scroll-padding-top` 96 px · preuve : ancre #avocats à 96 px après clic
+- [x] 20, 21, 23, 24 (53, 28, 39a, 17/18). Sans objet : ni onglets, ni vidéo, ni champ, ni tooltip ou rotation
+- [x] 22 (62). Aucun contenu caché au repos · preuve : le reveal est un `stroke-dashoffset` en `backwards`
+- [x] 29, 30 (70, 33). Aucun formulaire ; trait `aria-hidden` · preuve : `src/pages/index.astro`
+- [x] 48, 49 (11, 12, 26b, 39b). Hover sur liens et boutons seuls, sous `(hover: hover)` ; `:active`, `:disabled` ; contrôles 48 à 52 px · preuve : `src/styles/page.css`
+- [x] 56, 58, 63 (F4, F7, F16). Un primaire rempli ; rayon 4 px ; `::selection`, `caret-color`, `scrollbar-color` · preuve : `src/styles/base.css`
+- [x] 72. Responsive 60rem / 40rem / 22.5rem · preuve : mesures 320, 390, 768, 1024, 1280 sans débordement ; cibles 44 px (hors lien du pied KYW partagé, 24 px)
+
+## Interactions (phase 2)
+- Signature : le trait se trace au chargement. Barre collante avec le numéro ; sous 60rem, menu Popover (Échap, clic dehors, fermeture au choix d'une ancre).
+- Matières : le nom de l'avocat mène à sa fiche, mise en évidence par `:target`.
+- Hero review : auto-notation (`self`, pas d'outil sous-agent).
