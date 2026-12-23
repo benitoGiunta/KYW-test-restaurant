@@ -1,0 +1,1 @@
+- 2026-12-23 recherche-cabinet (avocat-boudry) : la page d'une matière (droit des étrangers) n'était liée que depuis la page catégorie, pas depuis l'accueil (collecter les liens /page/ de toutes les pages) ; le hook de sobriété refuse tout heredoc contenant curl ou node (écrire le script avec Write) ; www.barreaudenamur.be est hors des domaines autorisés.
