@@ -188,7 +188,7 @@ export const guinguette = {
   manifeste: {
     titre: ['Pour un petit creux', 'ou une grande faim'],
     motItalique: 'grande faim',
-    texte: 'Un dîner d’affaires, un repas en famille ou un moment entre amis : du carpaccio aux moules de Zélande, des brochettes géantes aux pâtes fraîches, dans un cadre contemporain.',
+    texte: 'Carpaccios, moules de Zélande, brochettes géantes et pâtes fraîches, pour un dîner d’affaires comme pour un repas en famille ou entre amis.',
   },
   finale: 'À table !',
 };

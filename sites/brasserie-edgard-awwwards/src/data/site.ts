@@ -36,6 +36,6 @@ export const ouvertureJsonLd = [{ dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 
 
 export const histoire = [
   'La brasserie est installée chaussée de Waterloo, à Saint-Servais. Son enseigne, Mr Edgard, s’allume la nuit sur la façade.',
-  'À l’intérieur, le cadre est contemporain : un bois sculpté en sillons court sur les murs et le comptoir, des banquettes en cuir caramel, de grandes baies cintrées. Côté rue, une terrasse couverte accueille la belle saison.',
-  'La carte reste celle d’une grande brasserie : carpaccios, croquettes maison, moules de Zélande en saison, pâtes fraîches. Le cassolet des suggestions est celui du chef Titi.',
+  'À l’intérieur, dans un cadre contemporain, un bois sculpté en sillons court sur les murs et le comptoir. La salle a des banquettes en cuir caramel et de grandes baies cintrées. La terrasse couverte donne sur la rue.',
+  'C’est une carte de grande brasserie, avec des carpaccios, des croquettes maison, des moules de Zélande en saison et des pâtes fraîches. Le cassolet des suggestions est celui du chef Titi.',
 ];
