@@ -1,7 +1,7 @@
 // Module pilote « Quarante ». Une variable : le numéro choisi (1 à 40), avec deux entrées de repos.
 //   - au défilement de la carte, la ligne qui passe au milieu de l'écran devient le numéro choisi (compteur du rail) ;
 //   - au survol d'une ligne (bureau), le numéro choisi s'imprime sur un ticket de comptoir qui suit le curseur ;
-//   - au repos, le tampon d'encre du grand nombre (accueil, 404) tourne lentement autour de son repère, poussé par
+//   - au repos, le tampon d'encre du grand nombre (accueil, 404) dérive quelques secondes autour de son repère, poussé par
 //     le pointeur (ou par la vitesse de défilement au toucher) : un tampon jamais tout à fait calé, comme sur la boîte.
 // Une seule horloge (gsap.ticker), rien au niveau module qui touche le DOM, tout le code de page dans onPage().
 import { gsap } from 'gsap';
@@ -35,15 +35,17 @@ function choisir(n: number) {
 }
 
 export function startQuarante() {
-  // 1. Tampon d'encre : copie décorative (aria-hidden) du grand nombre, qui tourne à vitesse constante.
+  // 1. Tampon d'encre : copie décorative (aria-hidden) du grand nombre, qui dérive 4,5 s puis suit le pointeur.
   onPage(({ intro }) => {
     if (prefersReducedMotion()) return;
     const encres = [...document.querySelectorAll<HTMLElement>('[data-encre]')];
     if (!encres.length) return;
     const amp = { v: 0 }; // 0 = calé sur le nombre, 1 = décalage complet (l'intro « tamponne »)
     const pos = encres.map((el) => ({ x: gsap.quickSetter(el, 'x', 'px'), y: gsap.quickSetter(el, 'y', 'px') }));
+    let t0 = -1;
     const tick = () => {
-      const a = idle.t * 0.55; // ~11 s par tour, sans point mort
+      if (t0 < 0) t0 = idle.t;
+      const a = Math.min(idle.t - t0, 4.5) * 0.55; // dérive de repos arrêtée après 4,5 s ; le pointeur reste suivi
       encres.forEach((el, i) => {
         const r = (el.offsetHeight || 300) * 0.018 * amp.v; // ~6 px sur un 40 de 330 px
         pos[i].x(Math.cos(a) * r + idle.x * r * 1.6);
