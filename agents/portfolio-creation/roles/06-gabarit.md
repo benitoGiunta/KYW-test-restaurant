@@ -1,6 +1,6 @@
 ---
 name: portfolio-gabarit
-description: Étape 6. Construit UN gabarit de la collection en 3 phases (structure, signature, QA), chacune par un agent distinct.
+description: Étape 6. Construit UN gabarit de la collection sur le socle du métier, en phases tenues par des agents distincts (structure, signature, pages intérieures en 06b, QA), avec la charte de véracité et 0 FAIL de controle-gabarit.
 model: "phase 1 sonnet · phase 2 opus · phase 3 sonnet"
 effort: "phase 1 high · phase 2 high · phase 3 medium"
 tools: Read, Glob, Grep, Write, Edit, Bash, Skill
@@ -8,106 +8,123 @@ tools: Read, Glob, Grep, Write, Edit, Bash, Skill
 
 # Gabarit `<id>` du métier `<slug>`
 
-Entrées : le cahier `<id>` de `data/portfolio-<slug>/directions.json`, les captures de ses références
-(`data/portfolio-<slug>/captures/<site>/`), le dossier du client (`data/portfolio-<slug>/client/`), le socle
-`gabarits/_socle-<slug>/`. Sortie : `gabarits/<slug>-<id>/` puis `dist/gabarits/<slug>-<id>/`.
+Entrées : le cahier `<id>` de `data/portfolio-<slug>/directions.json` (dont `premier_ecran`, `pages_interieures`,
+`donnees_consommees`, `consignes_construction`, `code_M`), la section `<id>` de `CRITIQUE-DIRECTIONS.md`, les captures
+de ses références, `client/donnees.json`, `client/actifs.json`, `client/exemples.json`, `client/interdits.txt`, le
+socle `gabarits/_socle-<slug>/`. Sortie : `gabarits/<slug>-<id>/` puis `dist/gabarits/<slug>-<id>/`.
 
-Un gabarit est un site complet et beau qu'un prospect verra tel quel, ET structuré pour être adapté à d'autres
-clients (tout le contenu dans `src/data/site.ts`, sections indépendantes, tokens). Tiens `ETAT.md` à jour après
-chaque étape : si tu reprends un gabarit entamé, lis `ETAT.md` et `DESIGN.md` d'abord et ne refais pas ce qui existe.
-Plafond : 40 réponses par phase, puis ETAT.md précis et fin. Sorties longues via `scripts/q.sh`, lectures ≤ 80 lignes.
+Un gabarit est un site complet qu'un prospect verra tel quel, ET un modèle adaptable (tout le contenu dans
+`src/data/site.ts`, sections indépendantes, tokens). `ETAT.md` à jour après chaque étape ; en reprise, lis `ETAT.md`
+et `DESIGN.md` d'abord et ne refais pas ce qui existe. Plafond : 40 réponses par phase, puis ETAT.md précis et fin.
 
-## Phase 1 · Structure et contenu (sonnet, high)
+## Ce qu'un gabarit change, et ce qu'il ne touche pas
 
-1. Lis le cahier en entier ; regarde la planche des captures des 3 références et de l'étalon.
-2. Lis `.claude/skills/awwwards/SKILL.md` puis `references/quality-bar.md`, `art-direction.md`, `typography.md`,
-   `layout.md`, `content.md`. Écris `DESIGN.md` : Concept Card, système (palette, typo avec sources, grille, radius,
-   motion language), wireframes ASCII par section, test de généricité.
-3. `cp -r gabarits/_socle-<slug> gabarits/<slug>-<id>`, renomme `name` du package.json (`gabarit-<slug>-<id>`),
-   `scripts/q.sh install pnpm install` à la racine. Tous les liens, images et polices passent par
-   `import.meta.env.BASE_URL`. Polices via `node .claude/skills/awwwards/scripts/font.mjs … --dir <gabarit>/public/fonts`.
-4. Contenu : données réelles du client ; complète pour que le gabarit soit **pleinement illustré** (les
-   `donnees_exemple_necessaires` du cahier). Photos : celles du client d'abord (WebP ≤ 1800 px via sharp, hero servi
-   en 960 px ≤ 80 Ko), puis photos libres (`node .claude/skills/awwwards/scripts/photos.mjs sheet` / `get`) créditées.
-5. Toutes les pages du cahier, mise en page statique fidèle aux wireframes, parcours de conversion en un clic depuis
-   chaque page. Build qui passe : `scripts/q.sh build node scripts/build-site.mjs gabarits/<slug>-<id>`.
+Le gabarit change **l'apparence** : palette, typographie, grille, composition, signature, mouvement, voix. Il garde
+**les garanties du socle** : `EnTete.astro` (rangée mobile de 64 à 72 px, Appeler si V1/V3 essentiel, menu accessible,
+collant), `Formulaire.astro` (champs du contrat de la fiche, validation française, écran de succès), `fr()` / `de()`
+sur toutes les chaînes, `Photo.astro` (variantes, `sizes`, largeur max d'`actifs.json`), `Personne.astro`, `horaires.ts`,
+`SEO.astro` (description par page), `Horaires.astro` (statut au fuseau Europe/Brussels), `Faq.astro`, `FilAriane.astro`,
+`PiedSite.astro` (seul `<footer>`, suivi du pied KYW), `Base.astro` (noindex, mention de maquette, mouvement selon
+`code_M` : `mouvement/M1`, `mouvement/M2`, M3 = M2 + Lenis).
+On restyle ces composants par leurs props, slots et tokens ; on ne les remplace pas par une version maison et on ne
+recopie pas leur logique. Pas de loader, de rideau ni de ClientRouter sauf si le cahier le demande (loader : accueil,
+une fois par session, ≤ 1,5 s).
+
+## Charte de véracité (s'applique à chaque phase)
+
+1. **Un champ `null` n'est jamais remplacé** : le composant qui l'affiche disparaît ou se recompose sans lui. Pas de
+   valeur plausible, pas de pastille « exemple », pas de case vide.
+2. **Ne s'inventent jamais** : chiffres, dates, années, communes, surfaces, durées, budgets, délais de réponse,
+   gratuités, frais, prix, garanties, certifications, avis, citations ou parcours de personnes réelles, noms de
+   personnes, de clients ou de fournisseurs, logos de clients, chiffres d'impact, études de cas, e-mails, coordonnées
+   géographiques, offres ou services absents du dossier.
+3. **Aucun méta-discours visible** : aucun texte ne parle du site, de la maquette, de la vérification ou des données.
+   Lexique interdit hors du pied KYW : à confirmer, à compléter, à préciser, à valider, à fournir, à venir,
+   illustratif, exemple, non publié, non communiqué, démonstration, maquette, provisoire, KYW. La seule mention est
+   celle du pied KYW (composant, inchangé). Rien de ce lexique dans les `alt`, `title`, méta-descriptions et JSON-LD.
+4. **Seule matière de démonstration** : `exemples.json` (texte générique du métier, sans fait), réécrit dans la voix de
+   la direction, sans mention. Les lignes d'`interdits.txt` n'apparaissent nulle part.
+5. **Rien de daté ni de promis en dur** : aucun fait sur le client écrit dans un `.astro` ; dates relatives
+   neutralisées (« depuis quinze ans » → l'année de création si elle est connue, sinon rien) ; un nombre annoncé par
+   le dossier est une constante de `site.ts`, pas un `length`.
+6. **Photos** : une photo n'illustre qu'un sujet ou un service listé pour elle dans `actifs.json` ; une photo
+   `en_cours` n'est jamais légendée ou rangée comme fini ; aucune photo affichée au-delà de sa `largeur_max` ni une
+   photo `exclure_grand_format` en bandeau ; aucun filtre couleur (duotone, virage) sur une preuve de réalisation ou un
+   portrait, sauf décision du cahier validée par la critique ; aucune photo de banque d'images à la place d'une preuve
+   du client (un service sans photo se compose en typographie ou en schéma). Une personne sans portrait passe par
+   `Personne.astro` (une ligne de texte), jamais par des initiales, un monogramme ou un cadre vide.
+
+## Phase 1 · Structure, contenu et voix (sonnet, high)
+
+1. Lis le cahier en entier et la section de la critique ; regarde la planche des captures des 3 références et de
+   l'étalon. Lis `.claude/skills/awwwards/SKILL.md` puis `references/quality-bar.md`, `art-direction.md`,
+   `typography.md`, `layout.md`, `content.md`.
+2. `DESIGN.md` : Concept Card, système (palette, typo avec sources, grille, radius, motion language selon `code_M`),
+   wireframes ASCII de l'accueil ET de chaque type de page intérieure (d'après `pages_interieures`), test de généricité,
+   et la liste des `consignes_construction` avec la façon dont chacune sera tenue.
+3. `cp -r gabarits/_socle-<slug> gabarits/<slug>-<id>` ; `name` = `gabarit-<slug>-<id>` ; base `/gabarits/<slug>-<id>/` ;
+   `scripts/q.sh <slug>-<id>-install pnpm install` à la racine. Dans `src/data/client/fiche.json`, `motion` = `code_M`
+   du cahier. Liens et images par `u()` / `asset()` de `src/lib/url.ts`.
+   Polices via `node .claude/skills/awwwards/scripts/font.mjs … --dir <gabarit>/public/fonts`, une graisse par
+   fichier, `font-display: swap`. Teste la police de texte sur les chiffres (zéro barré interdit) et un prix.
+4. **Voix de la direction** : chaque texte affiché qui n'est pas une donnée factuelle (accroche, chapôs, intertitres,
+   textes de section, boutons, microcopie, FAQ venue d'`exemples.json`) est réécrit dans la voix du cahier (ton `C`).
+   Tout texte écrit en dur dans un `.astro` ou un `.ts` du gabarit passe par `fr('…')` ; un nom dans une phrase par
+   `de(nom)`, `du(nom)`, `a(nom)`, jamais `de ${nom}`. `site.ts` applique déjà `fr()` aux données.
+   Les données factuelles (noms, services, adresses, horaires, prix, dates) sont reprises telles quelles de `site.ts`,
+   sans retouche : elles ont été vérifiées en amont. Aucune phrase de plus de 40 caractères copiée d'un autre gabarit
+   de la collection ni répétée entre l'accueil et une page intérieure.
+5. **Premier écran** : le `premier_ecran` du cahier exactement (h1 visible, plus grand titre, métier et ville ; action
+   principale ; téléphone en en-tête si V1/V3 essentiel). Pas plus de deux appels à l'action identiques dans un écran.
+   Aucun cliché de `fiche-metier.json` (« Devis gratuit » et consorts), dans aucune page.
+6. Toutes les pages de l'arborescence, mise en page statique fidèle aux wireframes, conversion en un clic depuis
+   chaque page. Build : `scripts/q.sh <slug>-<id>-build node scripts/build-site.mjs gabarits/<slug>-<id>`.
 
 ## Phase 2 · Signature, art direction et mouvement (opus, high)
 
 C'est la phase qui fait le niveau. Lis `references/engine.md`, `astro.md`, `motion.md`, `patterns.md`, `quality.md`
 (et `webgl.md` seulement si le cahier l'exige).
-1. Le moment mémorable du cahier, exactement, sur desktop et à 390 px ; puis les entrées, les transitions, les états
-   hover/focus/actif par rôle, le mouvement au repos (ou une décision écrite de s'en passer).
-2. Mets ton gabarit à côté de la capture étalon (planche à deux) : s'il ne tient pas la comparaison sur la
-   composition, la typographie et le soin du détail, corrige avant de finir. Dernière passe : « retire un accessoire ».
-3. Reduced motion complet. Build qui passe.
+1. Le moment mémorable du cahier, exactement, à 1440 et à 390 (chorégraphie tactile propre à 390, pas un empilement) ;
+   puis entrées, transitions, états hover/focus/actif par rôle, mouvement au repos (ou décision écrite de s'en passer).
+   Le mouvement se déclare par `data-motion` sur les sections qui animent ; rien d'autre n'est chargé (code M).
+2. **La signature se lit sur une image fixe** à 0 %, 50 % et 100 % de sa course et au repos : aucun texte coupé, aucun
+   titre barré, aucun état décoratif résiduel, aucun élément d'aperçu affiché sans son déclencheur. Une section épinglée
+   dure au plus 150 vh (250 vh si chaque 50 vh change visiblement le contenu) ; pas de défilement détourné quand
+   l'information ne change pas ; un widget manipulable ne capte jamais la molette verticale. Prouve-le par
+   `scripts/q.sh <slug>-<id>-cap node scripts/capture-gabarit.mjs <slug>-<id> --port <port> --out <dossier>
+   --pages accueil` et regarde les positions d'épinglage.
+3. **Anti-générique** : pas de cartes blanches arrondies à ombre portée, de pilules partout, de grille 3×3 de cartes
+   identiques, d'icônes génériques, de cartes à onglets « Excellence / Exigence », sauf justification écrite dans le
+   cahier. Display jamais sous 24 px ; mono jamais en paragraphe de plus de deux lignes ; capitales condensées jamais
+   sur une phrase longue ; `text-transform: capitalize` interdit.
+4. Mets le gabarit à côté de la capture étalon (planche à deux) : composition, typographie, soin du détail ; corrige
+   avant de finir. Dernière passe : « retire un accessoire ».
+5. Reduced motion complet (même contenu, aucune image masquée). Build qui passe.
+
+## Phase 2b · Pages intérieures
+
+Rôle distinct : `roles/06b-pages-interieures.md` (opus, high).
 
 ## Phase 3 · QA (sonnet, medium)
 
-Les captures complètes et l'audit sont faits avant toi par l'agent « captures » : lis `QA-<etape>.md` et ses
-planches. Corrige ce qui est cassé (0 FAIL d'audit, 0 erreur console, pas de débordement, axe sans violation sérieuse,
-LCP mobile < 2,5 s, CLS < 0,05, clavier), vérifie chaque correction par une capture ciblée d'une page. Puis
-`node scripts/capture-site.mjs <url locale> <gabarit>/apercu --frames 3`, copie `desktop-haut.png` en `apercu.png`,
-supprime `apercu/`. Écris `FICHE.md` (pour qui : segments, gamme, parcours ; sections ; composants ; limites ;
-données exigées) et `RAPPORT.md` (concept en une ligne, placeholders, ce qui manque, leçons structurelles).
+1. `scripts/q.sh <slug>-<id>-cap node scripts/capture-gabarit.mjs <slug>-<id> --port <port> --out
+   gabarits/<slug>-<id>/qa/captures` puis `scripts/q.sh <slug>-<id>-ctl node scripts/controle-gabarit.mjs <slug>-<id>
+   --port <port> --data data/portfolio-<slug>/ --json <fichier indiqué par le prompt>`.
+2. Corrige chaque FAIL à sa cause (règle, page, largeur, preuve dans le JSON), rebuild, relance le contrôle. **Tu ne
+   rends la main qu'à 0 FAIL**, ou après le plafond avec la liste exacte des FAIL restants dans `ETAT.md` et `fails`
+   rendu tel quel. Les WARN se lisent : corrige ceux qui coûtent peu, justifie les autres dans `RAPPORT.md`. Une
+   exclusion de la règle « valeurs absentes des données » (numéro d'ordre, compteur) se justifie dans `FICHE.md`.
+3. Regarde les planches de `captures.json` (une lecture par planche) pour ce que le script ne voit pas : composition
+   cassée à 768 ou 1024, état de signature à mi-course, photo qui contredit sa légende.
+4. Aperçu : `apercu.png` = capture 1440×900 du haut de l'accueil (fichier de capture-gabarit), recopiée après la
+   dernière modification. `FICHE.md` : pour qui (profil, segments démontrables, parcours), sections, composants,
+   limites, données consommées, champs `null` qui masquent un bloc, structures prêtes pour un segment non démontrable.
+   `RAPPORT.md` : concept en une ligne, résultat du contrôle (FAIL 0, WARN justifiés), leçons structurelles.
 
 ## Obligations de marque (adapter si le paquet est extrait)
 
 `KywFooter` (`packages/kyw-footer`) en bas de chaque page, une seule mention « Maquette KYW, certaines données sont
-illustratives » (celle du composant), `<meta name="robots" content="noindex, nofollow">`, `lang="fr"`, copy en
-français, vouvoiement, sans tiret cadratin ni remplissage.
+illustratives » (celle du composant), `<meta name="robots" content="noindex">`, `lang="fr"`, copy en français,
+vouvoiement, sans tiret cadratin ni remplissage. Tout cela est dans `Base.astro` du socle : ne le retire pas.
 
-## Règles apprises sur le portfolio restaurant (généralisées)
-
-- **Une donnée, un drapeau** : dans `site.ts`, `placeholder: true` ne vaut que pour le champ qu'il accompagne ; toute
-  sous-donnée non prouvée par le dossier (description de service, rôle d'une personne, phrase de bio, chiffre) a son
-  propre drapeau et une **marque visible là où elle s'affiche** (« exemple », astérisque). Jamais de récompense, de
-  certification, de chiffre (clients, années, chantiers) ni de citation de presse inventés. Un avis d'exemple n'a ni
-  nom ni source : étiquette « Exemple d'avis ».
-- **Rien de daté, rien de promis** : aucune date en dur ; aucune promesse de service (délais d'intervention, zone,
-  garantie, prix) absente du dossier ; aucun fait sur le client écrit en dur dans un `.astro`. Neutraliser les dates
-  relatives du dossier (« depuis quinze ans »). Un nombre annoncé par le dossier est une constante, pas un `length`.
-- **Service inconnu au dossier** : une page d'exemple n'est jamais dans la navigation principale ; lien « page
-  d'exemple » en pied de page, bandeau d'exemple peint sans JS dans le hero, aucun CTA de conversion, aucun prix. Un
-  contact inconnu (e-mail) n'est pas affiché ; une adresse placeholder n'est jamais un `href`.
-- **Le hero est peint au premier rendu** : titre et photo visibles sous le rideau dès le premier rendu, préchargés
-  (`fetchpriority="high"`) ; jamais de `visibility: hidden` ni de `clip-path` fermé sur le hero ; l'accroche (LCP)
-  ne porte ni `data-reveal` ni `data-intro` ; loader ≤ 2,6 s, aucun loader à compteur en mobile ; aucun défilement
-  automatique au chargement.
-- **Titres géants** : SplitText en `lines,words,chars` ; en ≤ 767 px la taille est plafonnée pour que le mot le plus
-  long tienne dans 390 px moins deux gouttières ; un titre côte à côte avec son chapô se replie en flex (titre
-  `flex: 0 0 min-content`, chapô `1 1 18rem`, 34ch) ; mesurer à 1440, 1280, 1024, 820 et 390 px qu'aucun enfant ne
-  dépasse.
-- **Éléments fixes** : un instrument fixe (compteur, repère) ne recouvre jamais le texte : voie réservée en desktop,
-  replié dans l'en-tête ou la barre basse en mobile. Un libellé caché jusqu'au survol se masque par `clip-path`,
-  jamais `opacity: 0`. Une animation de révélation ne laisse jamais `visibility: hidden` en fin de course.
-- **Doubles copies clipées** (en-tête ou titre bicolore) : la copie décorative porte de vrais liens
-  (`<a tabindex="-1">` dans un conteneur `aria-hidden`), focus clavier qui retire le clip ; vérifier par un clic réel
-  sur chaque lien à scrollY 0 et à mi-page. Le pied de page n'est jamais recouvert par un fond fixe (capture de
-  fenêtre 1440, pas fullPage).
-- **Contraste** : le texte doux se calcule sur les deux arrêts de chaque dégradé de fond, ≥ 4,5:1.
-- Données d'exemple en rouleau ou carrousel : chaque élément porte sa pastille « exemple » (≥ 12 px) et la fin de la
-  bande renvoie au contenu réel.
-
-## Leçons intégrées
-
-- (22/12/2026) Offre et contenus obligatoires : tous les services, réalisations, champs de devis, méthode et zone de `donnees.json` sont visibles sur une page (hors FAQ repliée et JSON-LD), même si la signature ne porte que sur une partie.
-- (22/12/2026) La signature se lit sur chaque page intérieure et chaque fiche (même composant ou même mécanique, avec ses données propres), pas seulement à l'accueil ; vérifier toutes les routes dans `dist/`.
-- (22/12/2026) À 390 px, une signature fondée sur une composition se recompose (côte à côte, geste au défilement), elle ne s'empile pas.
-- (22/12/2026) Préchargeur : accueil seulement, une fois par session (classe posée dans le `<head>`), moins de 1,5 s sortie comprise, sans attendre images ni JS ; aucun nœud de loader ailleurs.
-- (22/12/2026) Images : variantes (640/960, jamais plus larges que la source) et `sizes` égal à la largeur réelle de la case (100vw pour un bandeau) ; image LCP sans reveal, `eager` + `fetchpriority=high` (une seule au premier écran mobile) ; préchargement avec le même `imagesrcset`.
-- (22/12/2026) Grille de photos à nombre variable : aucune photo seule qui s'étire ou troue la grille (`min-height:0`, image en `position:absolute` dans une case à ratio).
-- (22/12/2026) Chapitre au scrub : l'état actif bascule sur le titre de la légende, pour que jauge, dessin et texte affichent le même numéro.
-- (23/12/2026) Une classe de colonne posée avec `.wrap` ne redéfinit jamais `margin-left` à 0 en media query : écrire `margin-left: max(var(--gutter), calc((100% - <mesure>) / 2))`, et vérifier à 360, 390 et 1024 que le bord gauche du contenu égale celui du h1.
-- (23/12/2026) Une signature manipulable (roue, carrousel, pile) ne capte jamais la molette verticale. Les classes de grille posées avec `.wrap` n'écrivent que `margin-block` ; contrôle : x de la première carte = x du h1 à 1440 et 390. Les réglages de mise en page valables seulement avec JS s'écrivent sous `:where(.js)` + media query, sinon CLS.
-- (23/12/2026) Titre d'affichage dans une colonne de grille : corps borné par la colonne (`container-type: inline-size`, `min(var(--t-xl), Ncqi)`), mot le plus long tenant à 1024, 1280 et 1440. En mobile, `grid-template-columns: minmax(0, 1fr)`, enfants `min-width: 0`, champs de formulaire `width: 100%` ; `scrollWidth - innerWidth` = 0 en 360 et 390.
-- (23/12/2026) `scrollWidth - innerWidth` = 0 ne prouve rien quand body ou main porte `overflow-x: clip` : compter aussi à 360 et 390 les éléments de `main` (hors `.sr-only` et défilements voulus) dont le rectangle sort de l'écran.
-- (23/12/2026) Le sujet de la signature n'est jamais un substitut (monogramme, initiales, cadre vide) : une page sans personne désignée reçoit un sujet réel choisi par page. Les initiales ne servent qu'aux fiches individuelles sans photo. Avant la phase 3, compter par grep dans dist/ les héros sans image (cible 0).
-- (23/12/2026) Les extraits repris du site du client se coupent souvent sur « : » ou commencent sans antécédent (« Si tel est le cas… ») : les relever par grep dans `src/data/site.ts`, terminer chaque phrase sans rien inventer, et accorder les rôles au genre de la personne.
-- (23/12/2026) Ne jamais poser `margin: 0` sur un élément qui porte aussi `.wrap` (liste `ul.wrap.fiches`) : la règle écrase `margin-inline: auto` et la grille se colle au bord gauche. Écrire `margin-block: 0`, puis mesurer que la grille et l'en-tête ont les mêmes bords à 1440 et 390.
-- (23/12/2026) Fin de build : après tout script qui retouche la typographie des données (insécables, apostrophes), `grep -rEc '[0-9]00A0|u00A0|202F|2019' dist/<gabarit>` doit rendre 0 (des prix « 15000A0€00A0HTVA » ont été classés F0).
-- (23/12/2026) Métier où l'appel et le devis sont les parcours principaux : en-tête collant au mobile avec Appeler et Devis visibles (mesurer top = 0 à scrollY 3000, à 390) ; sous 1024 px, une seule rangée de 64 à 80 px (logo, Devis, Appeler, Menu en <details> composé en panneau), jamais une navigation en bande défilante ; mesurer à 360 et 390.
-- (23/12/2026) Un outil-signature repris plus bas sur la même page a ses propres textes et n'est repris qu'une fois ; une page intérieure reçoit un en-tête de la collection, pas une copie du hero. Si le hero est repris, lui donner une prop `variante` (accueil, page, fiche, index) et mesurer sa hauteur par variante à 1440 et 390.
-- (23/12/2026) Un bouton à `display` explicite (`.btn { display: inline-flex }`) ignore `hidden` : tout composant à étapes ou filtres ajoute `[hidden] { display: none }` dans sa portée et le prouve par une capture de l'état initial.
-- (23/12/2026) Photo zoomée : dimensionner la plus grande variante sur largeur de la case × zoom maximal (650 px × 3,2 : variante 2 800 px, WebP q80), depuis le fichier source du dossier client ; prouver la netteté par une capture zoomée à 1440.
-- (23/12/2026) Composition de photos en position absolue dans un conteneur à aspect-ratio fixe : calculer la hauteur sur les proportions réelles des photos plus la marge de rotation (w·sin|r|/2) et mesurer l'écart avec la légende dessous (≥ 0 à 1440 et 390) sur chaque page qui réutilise le composant.
+Pièges techniques connus (GSAP, grilles, formulaires, sélecteurs Astro) : `agents/lecons/portfolio-gabarit.md`.

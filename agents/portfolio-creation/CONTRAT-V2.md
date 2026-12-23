@@ -70,3 +70,44 @@ Dans `directions.json`, par direction : `donnees_consommees` (remplace `donnees_
 - Phases : `cadrage, client, verification, imagerie, collecte, evaluation, directions, socle, construction, interieures, heros, jury, collection, cloture` (une reprise `phase: 'verification'` réutilise fiche, collecte et évaluation présentes dans le dossier).
 - Ports : dérivés du slug (hash) pour que deux collections tournent en même temps sans collision.
 - La clôture rend `pret_a_publier` et ne lance jamais `scripts/publier.sh` : la session mère publie.
+
+## Précisions et ajouts du chantier C (23/12/2026)
+
+Compatibles avec ce qui précède (ajouts de champs, aucun renommage) :
+- `client/actifs.json` est un **tableau JSON** d'objets ; aux champs ci-dessus s'ajoutent `id`, `type`
+  (`realisation|chantier|personne|lieu|objet|document`), `original` (si recadré), `hauteur_source`, `personne` (nom,
+  pour un portrait). Pour un métier sans chantier (conseil), `chantier` et `phase` valent `null`. `nettete` vaut la
+  variance du laplacien (nombre) ou `"floue"`.
+- `client/donnees-brut.json` : copie intacte du dossier avant la vérification 1b. `client/exemples.json` :
+  `[{id, usage, matiere, interdit_d_ajouter}]`, sans aucun chiffre.
+- `fiche-metier.json` reçoit aussi : `arborescence: [{type, route, obligatoire, mots_min, regroupe_dans?}]` (seuil
+  de mots par type de page pour la règle G10 de `controle-gabarit.mjs`, arborescence du socle), `schema_org`,
+  `horaires_publics`, `cliches_visuels`, et à la clôture `categorie_id` / `categorie`. `segments[].demontrable` =
+  `{valeur, champs, photos, manque}`. `parcours[].formulaire` = `{obligatoires, facultatifs, apres_envoi}` ou `null`
+  avec `outil_externe`.
+- `directions.json` : en tête `blocs_pauvres: []` ; par direction en plus de la liste ci-dessus `premier_ecran: {h1,
+  sous_titre, action_principale, telephone_en_tete}`, `centre_personne`, `actifs_contenu`, `photo_ouverture`. Les
+  valeurs de la matrice sont fermées (voir `roles/04-directions.md`) et contrôlées par
+  `agents/portfolio-creation/outils/matrice-diversite.py <slug>` (écrit `matrice-diversite.json`, code 1 si FAIL).
+- Dossiers produits par le jury : `gabarits/<slug>-<id>/jury/<passe>/` (`captures/` de capture-gabarit,
+  `controle.json`, `planches/` + `INDEX.md` pour le critique, `aveugle/site-1|site-2/`, `PREUVES.md`, `CRITIQUE.md`).
+  QA : `gabarits/<slug>-<id>/qa/controle-<étape>.json`.
+- `controle-gabarit.mjs` et `capture-gabarit.mjs` sont aussi appelés sur `_socle-<slug>` (id de gabarit = nom du
+  dossier sous `dist/gabarits/`).
+- Paramètres du workflow en plus : `source_donnees`, `f2_max` (2), `modele_critique` (`sonnet`), `port_base`,
+  `tours_directions` (3 par défaut). Ports : `4600 + (hash(slug) mod 60) × 40`, 2 par gabarit, +36 à +39 pour la
+  collection.
+- `data/portfolio-indicateurs.json` : `{collections: [{slug, date, version_agent, nb_gabarits, acceptes, escalades,
+  note_stricte_moyenne, note_stricte_min, note_stricte_max, f0_ouverts, f1_ouverts, f2_ouverts, fails_cloture,
+  poids_moyen_accueil_mobile_ko, passes_jury_total, cout: {agents, jetons_sortie}}]}` (une entrée par slug, remplacée).
+- Socle (info du chantier B, 23/12) : l'étape socle copie `_socle-portfolio` en `_socle-<slug>` et dépose dans
+  `src/data/client/` `donnees.json`, `actifs.json` (indexé par `fichier`, chemin relatif à `client/` :
+  `photos/x.webp`, photos copiées dans `src/photos/` au même chemin) et `fiche.json` = `{schemaType, metier, motion,
+  parcours, options_champs}` produit depuis `fiche-metier.json` ; `site.ts` les charge (sinon `demo.ts`) et applique
+  `fr()` en profondeur. `parcours[].formulaire` : `{obligatoires: [...], facultatifs: [...]}` (ou liste de champs) ;
+  un champ = nom du dictionnaire `CHAMPS_CONNUS` de `charger.ts` ou `{nom, libelle, type}` (texte, email, tel, commune,
+  nombre, date, select, radio, cases, message) ; options des listes dans `fiche-metier.json` → `options_champs`.
+  Les textes en dur d'un gabarit passent par `fr()`. Composants en plus : `Horaires`, `Faq`, `FilAriane`, `PiedSite`,
+  `mouvement/M1`, `mouvement/M2`. `code_M` d'une direction ∈ `M0` (aucun JS), `M1` (CSS + IntersectionObserver), `M2`
+  (GSAP à la demande), `M3` (M2 + Lenis, si demandé et V3 non essentiel) : moteur chargé, distinct de `codes.M` de la
+  taxonomie ; il va dans `fiche.json` → `motion` du gabarit. `dist/gabarits/_socle-*` est supprimé après chaque build.

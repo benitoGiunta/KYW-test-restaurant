@@ -42,15 +42,31 @@ pour la lecture humaine, mais le regroupement en familles se fait sur les codes.
 
 ## Code de famille
 
-`famille = P·T·S·M·I` (ex. `P3·T2·S1·M2·I3`). Deux sites sont de la même famille s'ils partagent au moins 3 des 5 codes
-dont S. L'agent « familles » calcule ces regroupements (`familles.json` : code, membres triés par note, note moyenne,
-meilleure note, libellés proposés, segments et parcours couverts) ; l'agent « directions » part de ce calcul.
+`famille = P·T·S·M·I` (ex. `P3·T2·S1·M2·I3`). Deux sites sont liés s'ils partagent **au moins 3 des 4 codes P, T,
+M, I** : S décrit la structure et, quand une valeur domine (S2 multi-pages), il enchaînait presque tout (une famille de
+86 sites sur 126 en v1). Une famille = composante connexe de ces liens ; toute composante qui dépasse 25 % des sites
+est scindée par le script (par P, puis par I) et la scission est notée dans `FAMILLES.md`. L'agent « familles »
+calcule ces regroupements (`familles.json` : code majoritaire, membres triés par note, note moyenne, meilleure note,
+libellés proposés, segments et parcours couverts) ; l'agent « directions » part de ce calcul.
 
 ## Règles de diversité de la collection
 
+Codes formels (contrôlés par `agents/portfolio-creation/outils/matrice-diversite.py`, seuils donnés pour 15 et
+proportionnels à N) :
 1. Deux directions ne partagent jamais plus d'**un** code parmi P, T, S, M et le verbe de mouvement.
 2. Au moins 8 valeurs de S différentes sur 15 directions ; au moins 4 directions claires (P1, P2) et 4 sombres ou
    évolutives (P3, P4).
 3. Chaque parcours V marqué « essentiel » dans `fiche-metier.json` est le parcours principal d'au moins 2 directions.
-4. Chaque segment du métier listé dans la fiche a au moins 2 directions plausibles ; les 3 gammes sont couvertes.
-5. Test de la capture : deux directions dont les heros se confondraient en vignette de 320 px sont une seule direction.
+4. Chaque segment **démontrable** de la fiche a au moins 2 directions ; un segment non démontrable n'est le segment
+   principal d'aucune direction.
+
+Diversité vue (matrice de chaque cahier, même script ; ce que le prospect voit en vignette, que les codes ne disent
+pas) :
+5. `chantier_ouverture` : 2 directions au plus par chantier (ou par sujet pour un métier sans chantier) d'`actifs.json`.
+6. `fond_percu` : `clair_neutre` pour un tiers des directions au plus.
+7. `accent_hue` : 3 directions au plus dans une même plage de ±20° de teinte.
+8. `type_heros` et `sujet_premier_ecran` : 3 directions au plus par valeur.
+9. Blocs pauvres du dossier (un avis, une FAQ d'un seul segment) : mis en avant par 3 directions au plus, jamais en
+   sujet de premier écran.
+10. Test de la capture : après la construction, la planche des heros (`scripts/planche-heros.mjs`) est regardée avant
+    tout jury ; deux heros qui se confondent en vignette de 320 px sont corrigés avant d'être jugés.

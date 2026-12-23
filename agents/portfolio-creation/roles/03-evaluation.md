@@ -14,13 +14,16 @@ Entrées : `data/portfolio-<slug>/lots/lot-<n>.json`, les captures faites par l'
 `fiche-metier.json`. Sortie : `data/portfolio-<slug>/eval-<n>.json`.
 
 Tu ne te fies pas aux descriptions de la collecte : tu regardes. Lecture par planche-contact
-(`python3 scripts/planche.py <sortie> <images…> --colonnes 4 --largeur 480`), une planche par site ; pleine
-résolution seulement pour un détail douteux. `grep` dans `page.html` pour les mécaniques (gsap, ScrollTrigger, lenis,
+(`scripts/q.sh planche-<slug>-<n> python3 scripts/planche.py <sortie> <images…>`, sans option : `--colonnes` et
+`--largeur` sont lus comme des fichiers), une planche bureau (haut + frames) et la vue mobile à part, une planche par
+site ; pleine résolution seulement pour un détail douteux. Le résumé des captures signale les vues vides ou voilées
+mesurées par script : ne les note pas. `grep` dans `page.html` pour les mécaniques (gsap, ScrollTrigger, lenis,
 three, canvas, video, sticky, clip-path, mix-blend-mode, @font-face, outils de réservation ou de devis).
 
 Contrôle d'abord la couverture : chaque site du lot a son dossier de captures et sa ligne dans le résumé ; une capture
 voilée (cookies, préchargeur), vide ou en erreur (429, 403) se refait une fois (`scripts/q.sh` + `capture-site.mjs` avec
-`--clic` / `--supprimer`) ; à défaut, note sur `mobile-pleine-page.png` ou `desktop-pleine-page.png` et dis-le dans
+`--clic` / `--supprimer`, sélecteur du bouton lu dans `page.html` ; `--timeout 90000` pour un 403 ou une page blanche ; un
+site figé par Lenis se lit par défilement à la molette) ; à défaut, note sur `mobile-pleine-page.png` ou `desktop-pleine-page.png` et dis-le dans
 `preuves`. Ne note jamais un site sur une capture masquée.
 
 ## Notes (sur 10, une phrase de preuve chacune, citant la capture)

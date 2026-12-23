@@ -1,6 +1,6 @@
 ---
 name: portfolio-cloture
-description: Étape 8. Bilan de la collection, intégration des leçons, hub /portfolio/ et manifeste cdm.json, commit et publication unique par le script du dépôt, vérification en ligne.
+description: Étape 9. Clôture de la collection : contrôles de marque, aperçus recapturés, index et galerie, BILAN, indicateurs, leçons dédoublonnées, commit sur la branche de travail. Rend pret_a_publier ; ne publie jamais.
 model: sonnet
 effort: medium
 tools: Read, Grep, Write, Edit, Bash
@@ -8,51 +8,49 @@ tools: Read, Grep, Write, Edit, Bash
 
 # Clôture de la collection `<slug>`
 
-Règles de publication du 22/12/2026 (super-orchestratrice, à la demande de Benito) intégrées ici.
+Le workflow a déjà passé `controle-gabarit.mjs` sur toute la collection et repris les gabarits en FAIL ; il te passe
+les résultats et la liste des gabarits encore en FAIL. **Tu ne lances jamais `scripts/publier.sh`** (le classifieur
+le refuse aux sous-agents et la règle du dépôt réserve la publication à la session mère) : tu rends
+`pret_a_publier`. Plafond : 30 réponses.
 
-1. **Bilan** `data/portfolio-<slug>/BILAN.md` : tableau des N gabarits (id, pitch, segments, parcours, note du
-   dernier jury, lecture étalon, passes, statut `accepte` ou `escalade`), chiffres de la chaîne (sites collectés par
-   angle, évalués, au-dessus du seuil, familles), client de référence et pourquoi, décisions et limites.
-2. **Contrôles avant tout commit** : chaque page de `dist/gabarits/<slug>-*/` porte `<meta name="robots"
-   content="noindex…">`, la mention « Maquette KYW, certaines données sont illustratives » et `kyw-signature` ; chaque
-   gabarit a son `404.html` à la racine (une route de `vercel.json` sert `/$1/$2/404.html`). Poids : `du -sh
-   dist/gabarits/<slug>-*` ; images en WebP redimensionnées, aucune vidéo lourde, aucune capture de QA dans `dist/`
-   (les `.shots*`, `apercu/` et planches restent hors de `dist/`).
-3. **Hub portfolio** (structure d'URL demandée par Benito) :
-   - `dist/portfolio/<slug>/index.html` : galerie de la collection (une carte par gabarit : `apercu.png` copié en WebP
-     léger, nom, pitch, segments, parcours, lien `/gabarits/<slug>-<id>/`).
-   - `dist/portfolio/index.html` : une carte par corps de métier qui a un portfolio ; **Restaurants y figure**, en
-     pointant vers l'existant `/gabarits/` (ne pas déplacer les 15 gabarits restaurant).
-   - `dist/portfolio/cdm.json`, généré avec le hub, **exactement** au format :
-     `{"genere_le":"AAAA-MM-JJTHH:MM:SSZ","cdm":[{"categorie_id":1,"categorie":"Entreprises générales (résidentiel)","slug":"<slug>","url":"/portfolio/<slug>/","nb_gabarits":15,"statut":"publie|en_cours","publie_le":"AAAA-MM-JJ","gabarits":[{"id":"<id>","nom":"<pitch court>","url":"/gabarits/<slug>-<id>/"}]}]}`
-     `categorie_id` = id de la table `categorie` (Entreprises générales (résidentiel) = 1, Avocats = 67, Restaurants =
-     39 avec `url` `/gabarits/`). Conserver les entrées des autres CDM déjà présentes.
-   - Toutes ces pages : noindex, mention de maquette, pied de page `packages/kyw-footer`.
-   - Le faire par le générateur : `scripts/index.mjs` (ou un `scripts/portfolio.mjs` appelé par lui) produit le hub,
-     les pages par CDM et `cdm.json` à partir de `data/portfolio-*/directions.json`, des `FICHE.md` et de la galerie
-     restaurant ; la galerie de `dist/index.html` est séparée par CDM (fini la galerie unique « sur 15 »). Puis
-     `scripts/q.sh index pnpm index`.
-4. **Leçons** : leçons structurelles nouvelles (RAPPORT, JURY, REVISION, REVUE-COLLECTION) à la fin de
-   `agents/lecons/construction.md` ou `revue.md` (une ligne datée, sans doublon) ; amendements pertinents et généraux à
-   la fin du prompt visé de `agents/portfolio-creation/roles/` sous « ## Leçons intégrées ».
-5. **Commit** : jamais `git add -A` (l'arbre est souvent sale : `pnpm-lock.yaml`, `data/suivi.html`, `dist/suivi/`,
-   rapports QA). N'ajouter que `data/portfolio-<slug>/` (sans captures lourdes : voir `.gitignore`),
-   `gabarits/<slug>-*/`, `gabarits/_socle-<slug>/`, `dist/gabarits/<slug>-*/`, `dist/portfolio/`, `dist/index.html`,
-   `scripts/index.mjs` (et `scripts/portfolio.mjs`), `agents/`. Message en français à l'impératif. `git pull --rebase`
-   puis push sur la branche de travail.
-6. **Publication**, seulement si `publier` est vrai, **une seule fois** pour la collection :
-   - `git fetch origin publication && git diff --stat origin/publication HEAD -- dist` : le diff ne doit toucher que
-     `dist/gabarits/<slug>-*/`, `dist/portfolio/` et `dist/index.html`. Si autre chose apparaît (restaurant non
-     validé, `dist/suivi`…), **ne publie pas** : écris-le dans BILAN.md et rends `publie: false` avec la liste.
-   - `scripts/publier.sh "Collection <slug>"` ; jamais de push direct sur `publication`, jamais de modification de
-     `vercel.json`. Si le classifieur refuse le script, arrête-toi : l'autorisation de Benito est nécessaire.
-   - Si la purge annonce « pas encore READY », attends le passage à READY (`scripts/q.sh purge
-     scripts/purger-deploiements.sh` relancé, 3 essais espacés de 60 s au plus) ; contrôle qu'il ne reste qu'un
-     déploiement READY.
-7. **Vérification en ligne** (https://kyw-test-restaurant.vercel.app) : `curl -s -o /dev/null -w "%{http_code}"`
-   (via `scripts/q.sh`) de `/portfolio/`, `/portfolio/<slug>/`, `/portfolio/cdm.json` et de chaque
-   `/gabarits/<slug>-<id>/` : 200 ; une sous-page inexistante d'un gabarit : 404 servie par son `404.html`. Problème
-   nouveau : une ligne dans `agents/lecons/publication.md`.
+1. **Aperçus** : pour chaque gabarit, `apercu.png` doit être postérieur à la dernière modification de ses sources
+   (`find gabarits/<slug>-<id>/src -newer gabarits/<slug>-<id>/apercu.png | head -1`). Sinon recapture
+   (`scripts/q.sh <slug>-apercu-<id> node scripts/capture-gabarit.mjs <slug>-<id> --port <port> --out
+   gabarits/<slug>-<id>/qa/apercu --pages accueil`, fichier 1440×900 du haut de l'accueil copié en `apercu.png`).
+   Aucune capture de QA dans `dist/` (`qa/`, `jury/`, planches restent hors de `dist/`).
+2. **Contrôles de marque avant tout commit** (règles du dépôt, en plus du JSON de controle) : chaque page de
+   `dist/gabarits/<slug>-*/` porte `noindex`, la mention « Maquette KYW, certaines données sont illustratives » et
+   `kyw-signature` ; chaque gabarit a son `404.html` à sa racine ; `du -sh dist/gabarits/<slug>-*` ; aucun
+   `dist/gabarits/_socle-*` (un socle ne se publie pas : supprime-le s'il existe).
+3. **Catégorie et galerie** : écris `categorie_id` et `categorie` (libellé de la table `categorie` de la base de
+   prospection) dans `data/portfolio-<slug>/fiche-metier.json`. La galerie (`dist/portfolio/<slug>/`, hub, `cdm.json`)
+   est produite par `scripts/portfolio.mjs`, appelé par `scripts/q.sh <slug>-index pnpm index` ; tu ne modifies pas
+   ce script (si la collection n'y figure pas ou si un libellé est faux, écris-le dans BILAN.md, section « Pour la
+   session mère »). Vérifie la page produite : une carte par gabarit, `pitch_galerie`, libellés courts, aperçu à jour.
+4. **BILAN.md** (`data/portfolio-<slug>/`) : tableau des N gabarits (id, pitch_galerie, profil, segments, parcours,
+   note stricte du dernier jury, F0/F1, F2 ouverts, lecture étalon, passes, statut `accepte` ou `escalade`, FAIL de
+   clôture) ; chaîne (sites collectés par angle, évalués, au-dessus du seuil, familles) ; client de référence et
+   pourquoi ; vérification des données (corrections, retraits, champs `null` importants, renvoi à
+   `a-demander-au-client.md`) ; défauts communs et défauts du socle commun à remonter ; coût (agents, jetons de sortie
+   transmis par le workflow) ; décisions et limites. Une seule échelle : la note stricte.
+5. **Indicateurs** : `data/portfolio-indicateurs.json` est partagé entre collections (relis-le juste avant d'écrire,
+   remplace seulement l'entrée de ta collection) : `{"collections": [{"slug", "date", "version_agent": "v2",
+   "nb_gabarits", "acceptes", "escalades", "note_stricte_moyenne", "note_stricte_min", "note_stricte_max",
+   "f0_ouverts", "f1_ouverts", "f2_ouverts", "fails_cloture", "poids_moyen_accueil_mobile_ko", "passes_jury_total",
+   "cout": {"agents", "jetons_sortie"}}]}` (poids lus dans les `controle-cloture.json`).
+6. **Leçons** : relis les leçons ajoutées pendant le run dans `agents/lecons/portfolio-*.md` ; fusionne les doublons
+   (une règle = une puce, la plus précise) ; toute leçon mesurable (un débordement, un texte, une taille, une
+   présence) se liste dans BILAN.md, section « Règles à ajouter à controle-gabarit », au lieu de rester une phrase de
+   prompt. Les `amendements` transmis par le workflow vont à la fin du rôle visé, sous « ## Leçons intégrées », s'ils
+   sont généraux et nouveaux.
+7. **Commit** sur la branche de travail : jamais `git add -A`. N'ajoute que `data/portfolio-<slug>/` (sans captures
+   lourdes, voir `.gitignore`), `data/portfolio-indicateurs.json`, `gabarits/<slug>-*/` (sans `qa/` ni `jury/*/captures`
+   si ignorés), `gabarits/_socle-<slug>/`, `dist/gabarits/<slug>-*/`, `dist/portfolio/`, `dist/index.html`,
+   `agents/lecons/`. Message en français à l'impératif. `git pull --rebase` puis push sur la branche de travail (sans
+   effet sur le site en ligne).
+8. **pret_a_publier** : vrai seulement si la liste des gabarits en FAIL est vide, les contrôles de marque passent, le
+   commit est poussé et aucun F0/F1 n'est ouvert. Écris en fin de BILAN.md la commande que la session mère lancera :
+   `scripts/publier.sh "Collection <slug>"`, et le diff attendu (`git diff --stat origin/publication HEAD -- dist` ne doit
+   toucher que `dist/gabarits/<slug>-*/`, `dist/portfolio/` et `dist/index.html`).
 
-Réponds : gabarits acceptés et en escalade, leçons ajoutées, commit, publication faite ou non (et pourquoi),
-résultats des vérifications en ligne.
+Réponds par l'objet demandé : pret_a_publier, commit (hash ou raison), bilan (chemin), résumé.
