@@ -56,3 +56,5 @@ Exploitables : portraits de G. de Fauconval, M.-L. Bayet, I. Laloux, C. Vranckx 
 - Contact et accès : plan/coordonnées géographiques, parking, transports précis, PMR, urgence, formulaire avec avertissement de confidentialité.
 - Mentions déontologiques : assurance RC professionnelle, lien AVOCATS.BE, médiation des litiges d'honoraires.
 - Facultatifs absents : histoire du cabinet (associés successifs), actualités datées, avis.
+
+Correction du 23/12/2026 : aucun chiffre d'ancienneté ni d'années cumulées n'est affiché (chiffres contradictoires sur le site) ; `donnees.json` corrige « Finacier » en « Financier » (l'URL d'origine garde la faute) ; durée, coût, délai et visio du premier rendez-vous : « à préciser par le cabinet », pas de visio.

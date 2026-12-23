@@ -1234,12 +1234,12 @@ export const exemples = {
  rc_pro: "Assurance de responsabilité civile professionnelle : assureur et numéro de police à indiquer par le cabinet.",
  langues: 'Français',
  situation_non_attribuee: 'Avocat à désigner lors de la prise en charge',
- // Révision 1 (lecture métier V1, V2) : rien de cela n'est publié par le cabinet, affiché avec la pastille « exemple ».
+ // Révision 1 (lecture métier V1, V2) : durée, coût et délai ne sont pas publiés par le cabinet, jamais de valeur inventée.
  premier_rdv: [
-  { titre: 'Durée', texte: 'Une heure environ.' },
-  { titre: 'Coût', texte: 'Une heure au taux de base : 125 € HTVA.' },
-  { titre: 'Réponse', texte: 'Le secrétariat vous rappelle sous deux jours ouvrables.' },
-  { titre: 'Lieu', texte: 'Au cabinet, à Namur, ou en visioconférence.' },
+  { titre: 'Durée', texte: 'À préciser par le cabinet.' },
+  { titre: 'Coût', texte: 'À préciser par le cabinet.' },
+  { titre: 'Délai de réponse', texte: 'À préciser par le cabinet.' },
+  { titre: 'Lieu', texte: 'Au cabinet, à Namur.' },
  ],
  provision: "Une provision peut être demandée à l’ouverture du dossier, puis au fil des devoirs accomplis ; chaque provision est déduite de l’état d’honoraires final.",
 };

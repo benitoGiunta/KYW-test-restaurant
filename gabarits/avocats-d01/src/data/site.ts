@@ -56,15 +56,15 @@ export const site: Donnees = {
   "fondation": null,
   "bce_date_debut": "1998-07-17",
   "accroche": "Un conseil ? Prenons le temps d’en parler…",
-  "presentation": "Fort d’une expérience acquise depuis plus de 30 ans, l’association HEGER a développé des compétences et une expertise de plus en plus pointues au service de ses clients.",
+  "presentation": "L’association HEGER a développé des compétences et une expertise de plus en plus pointues au service de ses clients.",
   "valeurs": [
    {
     "titre": "Excellence",
-    "texte": "Fort d’une expérience acquise depuis plus de 30 ans, l’association HEGER a développé des compétences et une expertise de plus en plus pointues au service de ses clients."
+    "texte": "L’association HEGER a développé des compétences et une expertise de plus en plus pointues au service de ses clients."
    },
    {
     "titre": "Exigence",
-    "texte": "Les associés et collaborateurs de l’association HEGER cumulent ensemble plus de 90 années d’expérience pour défendre avec rigueur et probité les causes qui leur sont soumises."
+    "texte": "Les associés et collaborateurs de l’association HEGER mettent leur expérience en commun pour défendre avec rigueur et probité les causes qui leur sont soumises."
    },
    {
     "titre": "Expertise",
@@ -700,7 +700,7 @@ export const site: Donnees = {
      "url": "https://www.avocatsheger.be/cour-dassises/"
     },
     {
-     "titre": "Droit Pénal Finacier",
+     "titre": "Droit Pénal Financier",
      "accroche_situation": "Je dirige une société et il m’est reproché des infractions financières : blanchiment, détournement, abus de confiance, etc.",
      "resume": null,
      "url": "https://www.avocatsheger.be/droit-penal-finacier/"

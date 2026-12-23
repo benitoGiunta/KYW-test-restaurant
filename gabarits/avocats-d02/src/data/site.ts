@@ -56,11 +56,11 @@ export const site: Donnees = {
   "fondation": null,
   "bce_date_debut": "1998-07-17",
   "accroche": "Un conseil ? Prenons le temps d'en parler...",
-  "presentation": "Fort d'une expérience acquise au fil des années, l'association HEGER a développé des compétences et une expertise de plus en plus pointues au service de ses clients.",
+  "presentation": "L'association HEGER a développé des compétences et une expertise de plus en plus pointues au service de ses clients.",
   "valeurs": [
    {
     "titre": "Excellence",
-    "texte": "Fort d’une expérience acquise au fil des années, l’association HEGER a développé des compétences et une expertise de plus en plus pointues au service de ses clients."
+    "texte": "L’association HEGER a développé des compétences et une expertise de plus en plus pointues au service de ses clients."
    },
    {
     "titre": "Exigence",
@@ -700,7 +700,7 @@ export const site: Donnees = {
      "url": "https://www.avocatsheger.be/cour-dassises/"
     },
     {
-     "titre": "Droit Pénal Finacier",
+     "titre": "Droit Pénal Financier",
      "accroche_situation": "Je dirige une société et il m'est reproché des infractions financières : blanchiment, détournement, abus de confiance, etc.",
      "resume": null,
      "url": "https://www.avocatsheger.be/droit-penal-finacier/"
@@ -1801,7 +1801,6 @@ export const d02 = {
   exemples: {
     premierRdvDuree: 'Environ 45 minutes',
     premierRdvCout: 'Calculé au taux horaire du cabinet',
-    visio: 'Visioconférence',
     disponibilites: ['Matin', 'Après-midi', 'Fin de journée'],
     assuranceRc: 'Assurance RC professionnelle souscrite via le barreau',
   },

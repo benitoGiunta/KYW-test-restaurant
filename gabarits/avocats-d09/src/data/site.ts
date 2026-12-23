@@ -700,7 +700,7 @@ export const site: Donnees = {
      "url": "https://www.avocatsheger.be/cour-dassises/"
     },
     {
-     "titre": "Droit Pénal Finacier",
+     "titre": "Droit Pénal Financier",
      "accroche_situation": "Je dirige une société et il m'est reproché des infractions financières : blanchiment, détournement, abus de confiance, etc.",
      "resume": null,
      "url": "https://www.avocatsheger.be/droit-penal-finacier/"
@@ -1244,7 +1244,7 @@ export const avocatsDe = (id: string) => matiere(id).avocats.map((a) => site.avo
 export const exemples = {
   abonnement: { texte: 'Un volume d’heures ou de dossiers convenu à l’avance, avec un point régulier sur les dossiers en cours.', placeholder: true },
   langues: { texte: 'Français', placeholder: true },
-  visio: { texte: 'Non proposée : les rendez-vous se tiennent au cabinet.', placeholder: true },
+  visio: { texte: 'À préciser par le cabinet.', placeholder: true },
   assurance_rc: { texte: 'Compagnie et numéro de police à indiquer par le cabinet.', placeholder: true },
 };
 

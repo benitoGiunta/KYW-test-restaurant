@@ -8,12 +8,12 @@ import { u } from '../lib/url';
 const c = site.cabinet;
 const h = site.honoraires;
 const plat = (s: string | null) => (s ?? '').normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
-// Le cabinet en fiches de classement : un chiffre tiré des textes du cabinet par fiche (absent du texte = pas de fiche).
+// Le cabinet en fiches de classement : un fait compté dans les données ou tiré des textes du cabinet (absent = pas de fiche), sans chiffre d'ancienneté.
 const val = (t: string) => c.valeurs.find((v) => v.titre === t)?.texte ?? '';
 const nb = (t: string | null, re: RegExp) => (t ?? '').match(re)?.[1];
 const fiches = [
-  { cote: 'Expérience', n: nb(c.presentation, /plus de (\d+) ans/), u: 'ans d’expérience', t: 'Des compétences de plus en plus pointues au service des clients.' },
-  { cote: 'Exigence', n: nb(val('Exigence'), /plus de (\d+) années/), u: 'années cumulées', t: 'Associés et collaborateurs, avec rigueur et probité.' },
+  { cote: 'Équipe', n: String(site.avocats.length), u: 'avocats', t: 'Au barreau de Namur, chacun avec ses matières.' },
+  { cote: 'Mémos', n: String(avecReponse.length), u: 'mémos à lire', t: 'Des extraits de réponses publiées par le cabinet.' },
   { cote: 'Expertise', n: nb(val('Expertise'), /(\d+) pôles/), u: 'pôles de compétence', t: 'Assurances et responsabilités, construction, droit médical, chasse, famille.' },
   { cote: 'Réseau', n: nb(c.reseau, /(\d+) cabinets/), u: 'cabinets belges Eurojuris', t: 'Membre fondateur du réseau, 650 cabinets dans le monde.' },
 ].filter((f) => f.n).map((f, i) => ({ ...f, couleur: classeurs[i % classeurs.length].couleur, encre: classeurs[i % classeurs.length].encre }));
@@ -40,7 +40,7 @@ const taux = (h.taux_horaire_indicatif ?? '').split(/\s*(?=\()/);
           {fiches.map((f, i) => (
             <li class="fiche" style={`--farde:${f.couleur};--encre:${f.encre};--i:${i}`}>
               <span class="fiche__cote">{f.cote}</span>
-              <p class="fiche__n">{f.n}<span>+</span></p>
+              <p class="fiche__n">{f.n}</p>
               <p class="fiche__u">{f.u}</p>
               <p class="fiche__t">{f.t}</p>
             </li>

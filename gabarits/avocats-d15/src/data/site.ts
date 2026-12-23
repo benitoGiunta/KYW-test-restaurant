@@ -700,7 +700,7 @@ export const site: Donnees = {
      "url": "https://www.avocatsheger.be/cour-dassises/"
     },
     {
-     "titre": "Droit Pénal Finacier",
+     "titre": "Droit Pénal Financier",
      "accroche_situation": "Je dirige une société et il m'est reproché des infractions financières : blanchiment, détournement, abus de confiance, etc.",
      "resume": null,
      "url": "https://www.avocatsheger.be/droit-penal-finacier/"
