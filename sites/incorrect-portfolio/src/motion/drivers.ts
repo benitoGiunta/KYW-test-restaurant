@@ -19,7 +19,6 @@ export function registerDrivers() {
   onPage(empile);
   onPage(galerie);
   onPage(marquee);
-  onPage(idle);
   onPage(disque);
 }
 
@@ -193,7 +192,7 @@ function galerie() {
   return () => section.removeEventListener('focusin', onFocus);
 }
 
-/* Marquee de la carte : un ticker, vitesse liée à la vélocité de scroll. Reduced : fixe. */
+/* Marquee de la carte : avance seulement pendant le défilement (vitesse liée à la vélocité). Reduced : fixe. */
 function marquee() {
   const piste = document.querySelector<HTMLElement>('[data-marquee]');
   if (!piste || prefersReducedMotion()) return;
@@ -205,7 +204,7 @@ function marquee() {
   let v = 0;
   const off = onScroll((s) => { v = s.velocity; });
   const tick = (_t: number, dt: number) => {
-    x -= (0.06 + Math.min(Math.abs(v), 40) * 0.01) * dt;
+    x -= Math.min(Math.abs(v), 40) * 0.01 * dt;
     if (x <= -moitie) x += moitie;
     piste.style.transform = `translate3d(${x}px,0,0)`;
   };
@@ -213,15 +212,7 @@ function marquee() {
   return () => { gsap.ticker.remove(tick); off(); window.removeEventListener('resize', mesure); };
 }
 
-/* Idle : un seul objet lévite (le plat du hero, ±6 px), pause hors écran, rien en reduced. */
-function idle() {
-  const plat = document.querySelector<HTMLElement>('[data-levite]');
-  if (!plat || prefersReducedMotion()) return;
-  const t = gsap.to(plat, { y: -6, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  ScrollTrigger.create({ trigger: plat, start: 'top bottom', end: 'bottom top', onToggle: (st) => (st.isActive ? t.play() : t.pause()) });
-}
-
-/* Disque CTA : rotation continue sur le ticker, ×3 au survol, immobile en reduced. */
+/* Disque CTA : tourne au survol seulement, immobile en reduced. */
 function disque() {
   const disques = q('[data-disque]');
   if (!disques.length || prefersReducedMotion()) return;
@@ -230,10 +221,10 @@ function disque() {
     const svg = d.querySelector<SVGElement>('[data-disque-texte]');
     if (!svg) return;
     let a = 0;
-    let vitesse = 1;
+    let vitesse = 0;
     const tick = (_t: number, dt: number) => { a = (a + 0.018 * vitesse * dt) % 360; svg.style.transform = `rotate(${a}deg)`; };
-    const on = () => { vitesse = 3; };
-    const offh = () => { vitesse = 1; };
+    const on = () => { vitesse = 2; };
+    const offh = () => { vitesse = 0; };
     gsap.ticker.add(tick);
     d.addEventListener('pointerenter', on);
     d.addEventListener('pointerleave', offh);
