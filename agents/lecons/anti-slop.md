@@ -21,3 +21,4 @@
 - 2026-12-23 · repasse anti-slop (dolce-vita-wepion) : gabarit forno, le marquee de la levée tourne en boucle (gsap repeat -1) ; le piloter par le défilement (timeline en pause + progress) garde la signature sans boucle.
 - 2026-12-23 · repasse anti-slop (l-essentiel) : une lettre en inline-block peut couper un mot sans SplitText ; contrôler la capture 390 des titres animés lettre à lettre.
 - 2026-12-23 · repasse anti-slop (l-essentiel) : les sources contiennent des espaces insécables avant « : » ; les regex de réécriture doivent les accepter (`\s|\u00a0|\u202f`).
+- 2026-12-23 · repasse anti-slop (l-essentiel) : le scratchpad est partagé entre sous-agents parallèles ; travailler dans un sous-dossier `mktemp -d` et sur un port libre (`listen(0)`), sinon des captures d'une autre variante sont lues par erreur. Capturer aussi en `reducedMotion` (lettres inline-block sans SplitText : envelopper le mot en `nowrap`).
