@@ -42,12 +42,12 @@ function ouvert() {
     if (enCours) { texte = `Ouvert jusqu'à ${enCours.fermeture.replace(':', 'h')}`; etat = 'ouvert'; }
     else if (prochain) { texte = `Ouvre à ${prochain.ouverture.replace(':', 'h')}`; etat = 'bientot'; }
     else {
-      // Jour sans créneau connu (dimanche : horaires non communiqués) : on ne dit pas « fermé », on dit ce qu'on sait.
+      // Jour sans créneau connu (dimanche : horaires à demander par téléphone) : on ne dit pas « fermé », on dit ce qu'on sait.
       const inconnu = !auj.length;
       if (inconnu) etat = 'inconnu';
       for (let d = 1; d <= 7; d++) {
         const j = (jour + d) % 7;
-        if (horaires[j]?.length) { texte = `${inconnu ? 'Aujourd’hui non communiqué' : 'Fermé'} · ouvre ${noms[j]} ${horaires[j][0].ouverture.replace(':', 'h')}`; break; }
+        if (horaires[j]?.length) { texte = `${inconnu ? 'Dimanche : appelez' : 'Fermé'} · ouvre ${noms[j]} ${horaires[j][0].ouverture.replace(':', 'h')}`; break; }
       }
     }
     if (texte) { p.textContent = texte; p.dataset.etat = etat; }
@@ -177,51 +177,29 @@ function galerie() {
   return () => section.removeEventListener('focusin', onFocus);
 }
 
-/* Marquee de la carte : un ticker, vitesse liée à la vélocité de scroll. Reduced : fixe. */
+/* Marquee de la carte : avance avec le défilement de la page, sans boucle autonome. Reduced : fixe. */
 function marquee() {
   const piste = document.querySelector<HTMLElement>('[data-marquee]');
   if (!piste || prefersReducedMotion()) return;
-  let moitie = piste.scrollWidth / 2;
-  const mesure = () => { moitie = piste.scrollWidth / 2; };
-  document.fonts.ready.then(mesure); // la police change la largeur : sans re-mesure, le raccord de la boucle saute
-  window.addEventListener('resize', mesure);
-  let x = 0;
-  let v = 0;
-  const off = onScroll((s) => { v = s.velocity; });
-  const tick = (_t: number, dt: number) => {
-    x -= (0.06 + Math.min(Math.abs(v), 40) * 0.01) * dt;
-    if (x <= -moitie) x += moitie;
-    piste.style.transform = `translate3d(${x}px,0,0)`;
-  };
-  gsap.ticker.add(tick);
-  return () => { gsap.ticker.remove(tick); off(); window.removeEventListener('resize', mesure); };
+  const glisse = () => { piste.style.transform = `translate3d(${-((window.scrollY * 0.5) % (piste.scrollWidth / 2))}px,0,0)`; };
+  window.addEventListener('scroll', glisse, { passive: true });
+  glisse();
+  return () => window.removeEventListener('scroll', glisse);
 }
 
 /* Idle : un seul objet lévite (le plat du hero, ±6 px), pause hors écran, rien en reduced. */
 function idle() {
   const plat = document.querySelector<HTMLElement>('[data-levite]');
   if (!plat || prefersReducedMotion()) return;
-  const t = gsap.to(plat, { y: -6, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  const t = gsap.to(plat, { y: -6, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: 1 }); // 3,6 s puis repos
   ScrollTrigger.create({ trigger: plat, start: 'top bottom', end: 'bottom top', onToggle: (st) => (st.isActive ? t.play() : t.pause()) });
 }
 
-/* Disque CTA : rotation continue sur le ticker, ×3 au survol, immobile en reduced. */
+/* Disque CTA : le texte tourne avec le défilement de la page, immobile au repos et en reduced. */
 function disque() {
-  const disques = q('[data-disque]');
-  if (!disques.length || prefersReducedMotion()) return;
-  const offs: (() => void)[] = [];
-  disques.forEach((d) => {
-    const svg = d.querySelector<SVGElement>('[data-disque-texte]');
-    if (!svg) return;
-    let a = 0;
-    let vitesse = 1;
-    const tick = (_t: number, dt: number) => { a = (a + 0.018 * vitesse * dt) % 360; svg.style.transform = `rotate(${a}deg)`; };
-    const on = () => { vitesse = 3; };
-    const offh = () => { vitesse = 1; };
-    gsap.ticker.add(tick);
-    d.addEventListener('pointerenter', on);
-    d.addEventListener('pointerleave', offh);
-    offs.push(() => { gsap.ticker.remove(tick); d.removeEventListener('pointerenter', on); d.removeEventListener('pointerleave', offh); });
-  });
-  return () => offs.forEach((f) => f());
+  const textes = q('[data-disque-texte]');
+  if (!textes.length || prefersReducedMotion()) return;
+  const tourne = () => textes.forEach((s) => { s.style.transform = `rotate(${(window.scrollY * 0.15) % 360}deg)`; });
+  window.addEventListener('scroll', tourne, { passive: true });
+  return () => window.removeEventListener('scroll', tourne);
 }

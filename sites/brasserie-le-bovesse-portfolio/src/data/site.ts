@@ -74,9 +74,9 @@ export const site: Restaurant = {
     },
   ],
   histoire: [
-    "Brasserie et restaurant au cœur du quartier administratif de Jambes, à Namur, la maison réunit une salle, une véranda couverte et une grande terrasse : cent couverts au total.",
+    "Brasserie et restaurant du quartier administratif de Jambes, à Namur. La maison réunit une salle, une véranda couverte et une grande terrasse, pour cent couverts au total.",
     "Elle ouvre dès 9 h tous les jours et ferme à 23 h, à minuit le vendredi et le samedi.",
-    "La carte est celle d'une brasserie traditionnelle : viandes, poissons, moules Jumbo en saison, salades, pâtes et desserts. Le mix grill spécial Bovesse se partage à deux ou à quatre.",
+    "La carte propose viandes, poissons, moules Jumbo en saison, salades, pâtes et desserts. Le mix grill spécial Bovesse se partage à deux ou à quatre.",
     "La bolognaise, les boulettes sauce tomate, le tiramisu, la mousse au chocolat et les crêpes sont faits maison. Une suggestion du mois complète la carte.",
   ],
   equipe: [], // aucune équipe connue au dossier : pas de section équipe
@@ -191,7 +191,7 @@ export const guinguette = {
   terrasse: {
     connue: true,
     placeholder: false,
-    texte: "Une grande terrasse et une véranda couverte prolongent la salle : cent couverts au total, de quoi s'installer à plusieurs, dehors ou à l'abri.",
+    texte: "Une grande terrasse et une véranda couverte prolongent la salle. La maison compte cent couverts au total.",
     points: ['Grande terrasse', 'Véranda couverte', 'Ouvert dès 9 h'],
   },
   /** Vente à emporter : mentionnée sur le site actuel, modalités inconnues. */

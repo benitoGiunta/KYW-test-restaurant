@@ -74,8 +74,8 @@ export const site: Restaurant = {
   menus: carteJson.menus as Menu[],
   histoire: [
     'Sushi World est une enseigne belge de sushis créatifs, fondée en 2007 : rolls, amazing rolls, poké, burgers de sushi et yakitori.',
-    'La marque compte huit restaurants affichés en Belgique, dont celui de Namur, Rue de la Monnaie 12. Elle revendique la folie des sushis et un slogan : croquez la vie à plein sushi.',
-    "Le détail des ingrédients et des allergènes figure sur la carte en ligne de l'enseigne (sushiworld.be) ; en cas de doute, demandez au restaurant. On la savoure sur place, à emporter, ou on se la fait livrer.",
+    'Le site de l’enseigne affiche huit restaurants en Belgique, dont celui de Namur, Rue de la Monnaie 12. Son slogan est « Croquez la vie à plein sushi ! ».',
+    "Le détail des ingrédients et des allergènes figure sur la carte en ligne de l'enseigne (sushiworld.be) ; en cas de doute, demandez au restaurant. À Namur, vous pouvez manger sur place, emporter ou vous faire livrer.",
   ],
   histoireLocale: { phrase: "L'histoire propre au restaurant de Namur (ouverture, équipe, quartier) reste à raconter avec le gérant.", placeholder: true },
   photos: [

@@ -1,7 +1,7 @@
 // Module pilote « Le minutage » (patterns.md § 1). Une variable : l'heure de la soirée, en minutes depuis 16:00.
 // - Le défilement fait avancer l'horloge de l'en-tête de 16:00 à 00:00 (compteur scrubbé, la signature).
-// - Au repos, l'aiguille de la feuille de route du hero parcourt la soirée type à vitesse constante
-//   (48 s pour 16:00 à 00:00, puis la soirée recommence) ; le pointeur la pousse de quelques minutes.
+// - À l'arrivée, l'aiguille de la feuille de route du hero avance une fois jusqu'au cocktail (4,5 s)
+//   puis s'arrête ; le pointeur la pousse de quelques minutes.
 // - Chaque rail horaire (.tc) tire son filet orange à son arrivée, à l'heure dite.
 // Une page peut épingler l'heure : data-state="--:--" (404, hors minutage).
 import { gsap } from 'gsap';
@@ -11,7 +11,7 @@ import { idle } from './idle';
 
 const DEBUT = 16 * 60;
 const SOIREE = 8 * 60;
-const BOUCLE = 48; // secondes par soirée, au repos
+const PASSE = 4.5; // secondes : l'aiguille va jusqu'au cocktail puis s'arrête
 const deux = (n: number) => String(n).padStart(2, '0');
 export const hhmm = (m: number) => { const t = ((Math.floor(m) % 1440) + 1440) % 1440; return `${deux(Math.floor(t / 60))}:${deux(t % 60)}`; };
 const enMinutes = (s: string) => { const [h, m] = s.split(':').map(Number); const v = h * 60 + m; return v < DEBUT ? v + 1440 : v; };
@@ -50,11 +50,13 @@ function feuille() {
   const mesure = () => { large = ol.clientWidth; };
   addEventListener('resize', mesure);
   if (!idle.on) { poser(0.3); return () => removeEventListener('resize', mesure); } // réduit : l'aiguille posée sur le cocktail
-  let ecoule = 0.05 * BOUCLE; // départ juste après 16:00
+  // Une seule passe de 16:00 vers le cocktail (4,5 s), puis l'aiguille s'arrête ; seul le pointeur la pousse ensuite.
+  let ecoule = 0;
   let avant = idle.t;
+  const lire = () => 0.02 + 0.28 * gsap.parseEase('power2.out')(Math.min(1, ecoule / PASSE));
   const tick = () => {
     ecoule += Math.min(0.1, idle.t - avant); avant = idle.t; // pas de saut au retour à l'écran
-    poser(ecoule / BOUCLE + idle.x * 0.04);
+    poser(lire() + idle.x * 0.04);
   };
   let tourne = false;
   const marche = (on: boolean) => {
@@ -62,7 +64,7 @@ function feuille() {
     tourne = on; avant = idle.t;
     on ? gsap.ticker.add(tick) : gsap.ticker.remove(tick);
   };
-  poser(ecoule / BOUCLE);
+  poser(lire());
   gsap.from(aiguille.querySelector('.aiguille__trait'), { scaleY: 0, transformOrigin: '50% 0%', duration: 1.1, ease: ease.out, delay: 0.5 });
   const st = ScrollTrigger.create({ trigger: zone, start: 'top bottom', end: 'bottom top', onToggle: (s) => marche(s.isActive) });
   marche(st.isActive);

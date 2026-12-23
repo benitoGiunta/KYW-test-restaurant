@@ -1,5 +1,5 @@
 // Motion « Guinguette » : loader nappe, rideau corail depuis le bas, objets qui tombent et rebondissent puis se saisissent
-// (Draggable + inertie maison par quickTo), table de tirages draggables, « Avis » qui sort du flou, marquee d'état.
+// (Draggable + inertie maison par quickTo), table de tirages draggables, « Avis » qui sort du flou, bandeau d'état.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Draggable } from 'gsap/Draggable';
@@ -111,7 +111,7 @@ function chevauche(a: HTMLElement, b: HTMLElement) {
   return ra.left < rb.right && ra.right > rb.left && ra.top < rb.bottom && ra.bottom > rb.top;
 }
 
-/** Le soleil se lève derrière le titre à l'intro (disque + rayons), puis tourne en CSS ; statique en reduced-motion. */
+/** Le soleil se lève derrière le titre à l'intro (disque + rayons), puis reste fixe ; statique en reduced-motion. */
 function soleil(intro: gsap.core.Timeline) {
   const el = document.querySelector<HTMLElement>('[data-soleil]');
   if (!el || prefersReducedMotion()) return () => {};
@@ -162,7 +162,7 @@ function table() {
     scrollTrigger: { trigger: scene, start: 'top 70%', once: true },
     onComplete: () => items.forEach((t) => cleanups.push(saisissable(t, scene))),
   });
-  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'back.out(1.6)', stagger: { each: 0.06, from: 'random' } });
+  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: ease.out, stagger: { each: 0.06, from: 'random' } });
   cleanups.push(() => tl.kill());
   return () => cleanups.forEach((c) => c());
 }

@@ -1,16 +1,24 @@
-# État de l'orchestratrice avocats (session_01CZvTLAByR43rpcX5yRTBB6)
+# État de l'orchestratrice avocats (session_01CZvTLAByR43rpcX5yRTBB6), lot 10 / campagne avocats-1
 
-Fichier de reprise : relu à chaque réveil (tâche planifiée horaire) pour reprendre l'étape suivante non faite.
+Fichier de reprise, relu à chaque réveil (tâche planifiée horaire trig_01E4zc9UH4n1gDoxyT4JNgA5).
+Mesure de début du run 17 : 23/12 21:22 UTC, part hebdo 0,71 (5 h : 0,88, reset 24/12 00:50 UTC ; hebdo reset 25/12 11:00 UTC).
 
 ## Fait
-- 23/12 21:25 UTC : agents avocat v1 créés et poussés (e4cc74d9) ; data/avocats.json (lot 10 : 19 sites, 16 cabinets, 3 retirés hors métier).
+- 23/12 21:25 : agents avocat v1 créés (e4cc74d9) ; data/avocats.json (19 sites, 16 cabinets, 3 retirés hors métier) ;
+  runs 16 (collecte) et 17 (KYW) en base (saisies 076-077) ; Suivi des items run 17 https://claude.ai/artifact/Wf2hVCwN8hhjvwBmA1j8jX ;
+  stockage : 1 déploiement READY.
+- Collecte info lot 10 déléguée : session_01CZvTL9VwsLrYJGqdsNTT6H.
+- Dev lancés : avocats-svs, avocat-boudry, avocat-lothe (3 créneaux).
 
-## À faire (dans l'ordre)
-1. Saisie KYN : runs lot 10 (collecte info, reprend 14 ; KYW dev+debug, reprend 15), mesures de début.
-2. Artefacts Suivi des items (run collecte, run KYW), fiche de campagne avocats-1.json, compte rendu (a) à la super-orchestratrice.
-3. Collecte info v2.5 lot 10 (en parallèle du dev).
-4. Dev + correction des 16 cabinets, 3 en parallèle.
-5. Fin de lot 1 : publication finale, BILAN, saisies, revue indépendante → v2, lot 11…
+## Règle de conduite
+À chaque compte rendu de dev : lancer la correction du cabinet (session Haiku, message-lancement.py avocats-1 correction <slug>),
+puis le dev suivant de la file si créneau (≤ 3 cabinets en cours, dev ou correction). Après chaque compte rendu : suivi_kyw.py
+--run 17 et republier l'artefact (slug f02854b2-d6ed-4c80-8189-8c1aff350ece), registre sessions.json.
 
-## Sessions filles
-(aucune)
+## File restante
+paermentier-avocate, humblet-avocats, citalex-avocat, avocats-heger, themis-ambre, avocat-brion, avocat-buy, bds-avocats,
+englebert-law, rive-avocats, evrard-avocat, caroline-pire, yves-printz
+
+## Fin de lot (à faire)
+publication finale, purge, stockage fin, BILAN.md, saisies de mesure (run 17 dev/debug, run 16 clos par sa session),
+Pilotage + Couverture, compte rendu (b), revue indépendante → v2, compte rendu (c), lot 11.

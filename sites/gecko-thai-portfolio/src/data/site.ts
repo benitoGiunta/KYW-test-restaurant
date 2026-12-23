@@ -34,7 +34,7 @@ const ferme = (jour: Jour, note = 'fermé'): Horaire => ({ jour, creneaux: [], n
 const namur: Etablissement = {
   id: 'namur',
   nom: 'Namur',
-  adresse: { rue: 'Rue de la Halle', numero: '1', cp: '5000', commune: 'Namur', repere: 'au cœur de la vieille ville, rue piétonne' },
+  adresse: { rue: 'Rue de la Halle', numero: '1', cp: '5000', commune: 'Namur', repere: 'dans la vieille ville, rue piétonne' },
   geo: { lat: 50.4629531, lon: 4.8655261 },
   telephone: '+32 81 41 48 88',
   horaires: [
@@ -46,7 +46,7 @@ const namur: Etablissement = {
     h('samedi', ['11:30', '14:30'], ['17:30', '21:30']),
     ferme('dimanche'),
   ],
-  horairesResume: 'Mardi au samedi, midi et soir',
+  horairesResume: 'Mardi au samedi, midi et soir, fermé les jours fériés',
   commande: { texte: 'Par téléphone ou sur place.', url: null },
   etapes: [
     { titre: 'Choisissez', texte: 'Cornet, boîte ou assiette sur place : le prix suit le format et l’accompagnement.' },
@@ -123,12 +123,12 @@ export const site = {
   formats: [
     { nom: 'Le cornet', texte: 'Un plat à la main, à Namur uniquement.', prix: 'dès 8,50 €', lieu: 'Namur' },
     { nom: 'La boîte', texte: 'Le plat choisi avec son accompagnement et du riz, à emporter.', prix: 'dès 14,50 €', lieu: 'Namur et Grez-Doiceau' },
-    { nom: 'L’assiette', texte: 'La même chose, servie sur place à Namur, à l’une des quelques tables ou en terrasse en été.', prix: 'dès 14,50 €', lieu: 'Namur' },
+    { nom: 'L’assiette', texte: 'Le plat avec son accompagnement et du riz, servi sur place à Namur, à l’une des quelques tables ou en terrasse en été.', prix: 'dès 14,50 €', lieu: 'Namur' },
   ],
   traiteur: 'Des repas festifs sur mesure, à Namur et dans le Brabant wallon. Pour en parler, appelez l’un des deux Gecko ou écrivez-nous.',
   histoire: [
-    'Gecko Namur existe depuis 2013, dans la rue de la Halle, au cœur de la vieille ville. Grez-Doiceau en est le « frère cadet », chaussée de Wavre, en face du Colruyt.',
-    'La promesse est la même aux deux adresses : de la cuisine thaïlandaise rapide, saine et authentique, ou en version fusion, avec des ingrédients frais et de qualité, sans précuit ni réchauffé.',
+    'Gecko Namur existe depuis 2013, rue de la Halle, dans la vieille ville. Grez-Doiceau en est le « frère cadet », chaussée de Wavre, en face du Colruyt.',
+    'Aux deux adresses, la cuisine est thaïlandaise, parfois en version fusion, préparée avec des ingrédients frais, sans précuit ni réchauffé.',
     'Les plats sont cuisinés à la commande et peuvent être préparés plus (ou moins) épicés sur demande. Les pictogrammes de la carte signalent les plats piquants ; pour les allergènes, demandez sur place.',
   ],
   valeurs: ['Pas de précuit, pas de réchauffé', 'Ingrédients frais et de qualité', 'Plus ou moins épicé sur demande', 'Fait maison'],

@@ -43,10 +43,14 @@ export function startRegistre() {
     // 2. Boucle pendante du hero : repos + pointeur, piloté par l'horloge unique, en pause hors écran.
     const pendant = document.querySelector<HTMLElement>('[data-pendant]');
     if (pendant) {
+      let debut = -1;
       const setRot = gsap.quickSetter(pendant, 'rotation', 'deg');
       const tick = () => {
         // Écoulement continu (pas de point mort sur 1,5 s) : deux sinus déphasés + poussée du pointeur.
-        const a = Math.sin(idle.t * 2.1) * 5 + Math.sin(idle.t * 0.7) * 2.5;
+        if (debut < 0) debut = idle.t;
+        // Oscillation de repos amortie en 4,5 s (pas de boucle sans fin) ; le pointeur continue de la pousser.
+        const amorti = Math.max(0, 1 - (idle.t - debut) / 4.5);
+        const a = (Math.sin(idle.t * 2.1) * 5 + Math.sin(idle.t * 0.7) * 2.5) * amorti;
         setRot(a + idle.x * 10 + idle.y * 6);
       };
       const st = ScrollTrigger.create({

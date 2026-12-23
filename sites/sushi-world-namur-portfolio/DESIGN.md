@@ -28,8 +28,8 @@ Le mur de flyers de l'enseigne : fuchsia Sushi World, aplats francs cernés d'un
 
 ## Motion, signature et interactions (phase 2)
 
-- Signature : le logo-étiquette absorbe le nom de la section (Rolls, Plateaux, Livraison, Réserver) et, sur la carte, de la rubrique courante (Burgers, Desserts...). Verbe : « se colle » (scale 1,15 → 1, rotation qui se redresse, back.out).
-- Hero : cases du h1 qui se collent, photo qui se pose (zoom 1,22 → 1,1) puis dérive de 4 % au défilement ; badge rond « Rolls + Plateaux + Livraison + Namur » dont le texte tourne en 28 s (seul idle).
+- Signature : le logo-étiquette absorbe le nom de la section (Rolls, Plateaux, Livraison, Réserver) et, sur la carte, de la rubrique courante (Burgers, Desserts...). Verbe : « se colle » (scale 1,15 → 1, rotation qui se redresse, sans rebond).
+- Hero : cases du h1 qui se collent, photo qui se pose (zoom 1,22 → 1,1) puis dérive de 4 % au défilement ; badge rond « Rolls + Plateaux + Livraison + Namur » dont le texte tourne avec le défilement (aucune boucle).
 - Stickers et post-it : se collent au défilement (`data-colle`). Chiffres de la maison : compteurs 0 → valeur (286, 9, 8 ; l'année 2007 reste fixe).
 - Carte : rail collant des rubriques avec rubrique courante surlignée, recherche instantanée (286 plats, état « n plats », état vide avec bouton Effacer) ; sans JS la liste reste complète.
 - États : boutons qui se décollent au survol (`translate`) et se recollent au clic, lignes de carte en post-it au survol, zoom des photos, formulaire (focus, survol, invalide après saisie), rideau de transition fuchsia.

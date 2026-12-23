@@ -1,0 +1,33 @@
+---
+// L'affiche : unité de la signature (découpée en lamelles). Une marque géante, un titre, une phrase, des noms.
+// Sur l'accueil, trois compositions en cycle (chiffre à gauche, à droite, écran partagé dans l'aplat opposé) et 
+interface Props {
+  marque: string; titre: string; ton: 'char' | 'noir'; niveau?: 1 | 2; id?: string; surtitre?: string;
+  situation?: string; noms?: string[]; cta?: { href: string; label: string }; plus?: { href: string; label: string };
+  entree?: boolean; // lamelles « face vide » qui basculent à l'arrivée (CSS seul, html.motion)
+  composition?: 'gauche' | 'droite' | 'partage';
+}
+const { marque, titre, ton, niveau = 1, id, surtitre, situation, noms = [], cta, plus, entree = niveau === 1,
+  composition = 'gauche' } = Astro.props;
+const Titre = `h${niveau}` as 'h1' | 'h2';
+const oppose = ton === 'char' ? 'noir' : 'char';
+---
+<section class:list={['affiche', `ton-${ton}`, `affiche--${composition}`]} id={id} data-affiche={id?.replace('a-', '')} tabindex={id ? -1 : undefined}>
+  <div class:list={['affiche__visuel', composition === 'partage' && `ton-${oppose}`]} aria-hidden="true">
+    <p class:list={['affiche__marque', marque.length > 2 && 'affiche__marque--long']}>{marque}</p>
+  </div>
+  <div class="affiche__texte">
+    {surtitre && <p class="affiche__sur">{surtitre}</p>}
+    <Titre class="affiche__titre">{titre}</Titre>
+    {situation && <p class="affiche__situation">« {situation} »</p>}
+    {noms.length > 0 && <p class="affiche__noms">{noms.join(' · ')}</p>}
+    {(cta || plus) && (
+      <p class="affiche__actions">
+        {cta && <a class="btn" href={cta.href}>{cta.label}</a>}
+        {plus && <a class="link" href={plus.href}>{plus.label}</a>}
+      </p>
+    )}
+    <slot />
+  </div>
+  {entree && <div class="entree" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i style={`--i: ${i}`} />)}</div>}
+</section>

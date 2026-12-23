@@ -28,10 +28,10 @@ export const salles = [
 ];
 export const equipements = ['Télévision et câble HDMI', 'Wifi', 'Tables et chaises', 'Tableau blanc', 'Bornes de recharge', 'Repas lunch, petit déjeuner et autres extras sur demande'];
 export const vignerons = [
-  { nom: 'La Bastide Saint-Dominique', lieu: 'Vallée du Rhône', texte: 'Domaine familial en viticulture biologique : depuis plus de 40 ans, la famille Bonnet élabore des cuvées authentiques.' },
+  { nom: 'La Bastide Saint-Dominique', lieu: 'Vallée du Rhône', texte: 'Domaine familial en viticulture biologique : depuis plus de 40 ans, la famille Bonnet élabore leurs cuvées.' },
   { nom: 'Meyer Jean-Luc & Bruno', lieu: 'Alsace', texte: 'Un savoir-faire familial en agriculture biologique depuis plusieurs générations : vins et crémants respectueux du terroir.' },
   { nom: 'Château La Prise', lieu: 'Donnezac, Bordelais', texte: 'Domaine familial : depuis 1982, la famille Chassin élabore des vins dans le respect de la tradition, du terroir et de l’environnement.' },
-  { nom: 'Domaine Passot', lieu: 'Chiroubles, Beaujolais', texte: 'Domaine familial certifié Haute Valeur Environnementale : des vins authentiques, élaborés depuis plusieurs générations.' },
+  { nom: 'Domaine Passot', lieu: 'Chiroubles, Beaujolais', texte: 'Domaine familial certifié Haute Valeur Environnementale : des vins élaborés depuis plusieurs générations.' },
 ];
 export const photo = {
   bar: { f: '01-bar-salle', w: 1200, h: 630, alt: 'Comptoir du bar et salle, carrelage vert, tireuses et suspensions' },
