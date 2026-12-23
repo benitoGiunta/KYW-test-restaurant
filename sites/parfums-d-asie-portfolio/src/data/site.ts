@@ -97,7 +97,7 @@ export const site: Restaurant = {
   nomLignes: ['Parfums', "d'Asie"],
   baseline: 'Cuisine traditionnelle chinoise et thaïlandaise, rue Patenier à Namur.',
   description:
-    "Parfums d'Asie, restaurant chinois et thaïlandais à Namur-Salzinnes : la carte de 116 plats, les menus, le lunch à 9 €, les horaires et la réservation, lus en un coup d'œil.",
+    "Parfums d'Asie, restaurant chinois et thaïlandais à Namur-Salzinnes : la carte de 116 plats, les menus, le lunch à 9 €, les horaires et la réservation.",
   url: 'https://www.parfums-dasie.be',
   typeCuisine: 'Cuisine chinoise et thaïlandaise',
   adresse: { rue: 'Rue Patenier', numero: '11', cp: '5000', commune: 'Namur', pays: 'BE' },
@@ -107,7 +107,7 @@ export const site: Restaurant = {
   geo: { lat: 50.46412, lon: 4.845711 },
   telephone: '+32 81 73 88 22',
   email: { valeur: 'parfums.dasie.namur@gmail.com', placeholder: false },
-  reservation: { outil: 'Téléphone ou e-mail', url: 'mailto:parfums.dasie.namur@gmail.com', note: 'Réservation par téléphone au 081 73 88 22 ou par message à la maison.' },
+  reservation: { outil: 'Téléphone ou e-mail', url: 'mailto:parfums.dasie.namur@gmail.com', note: 'Réservation par téléphone au 081 73 88 22 ou par e-mail.' },
   cadeau: { montants: '', note: '', url: '' },
   privatisation: { texte: "Anniversaire, dîner d'affaires : la salle accueille vos tablées.", placeholder: false },
   horaires: [
@@ -132,7 +132,7 @@ export const site: Restaurant = {
   histoire: [
     "Parfums d'Asie est un restaurant de quartier à Namur-Salzinnes, rue Patenier. La cuisine y est traditionnelle, chinoise et thaïlandaise.",
     "Sur la carte, 116 plats numérotés, des potages aux légumes sautés. Le site de la maison met en avant le canard laqué pékinois et le bœuf sauté à la sauce teppan, les spécialités à la vapeur et quelques plats thaïs.",
-    "La salle sert pour un anniversaire comme pour un dîner d'affaires. On s'y installe à midi ou le soir, tous les jours de la semaine, et la carte se prend aussi à emporter.",
+    "La salle sert pour un anniversaire comme pour un dîner d'affaires. Elle est ouverte tous les jours, sauf le mardi midi hors jour férié. La carte se commande aussi à emporter.",
   ],
   equipe: [],
   avis: [],
