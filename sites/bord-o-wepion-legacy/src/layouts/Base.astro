@@ -63,15 +63,26 @@ const ld = JSON.stringify({
         toggle?.setAttribute('aria-expanded', String(open));
         if (label) label.textContent = open ? 'Fermer' : 'Menu';
       });
-      // jour courant dans les horaires (fuseau de la brasserie)
-      const jour = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date()).toLowerCase();
+      // jour courant dans les horaires (fuseau de la brasserie) ; un jour férié suit l’horaire du dimanche
+      const tz = 'Europe/Brussels';
+      const jour = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: tz }).format(new Date()).toLowerCase();
+      const [an, mois, date] = new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date()).split('-').map(Number);
+      // Pâques (calendrier grégorien), puis les dix jours fériés belges
+      const g = an % 19, c = Math.floor(an / 100);
+      const h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30;
+      const i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11));
+      const l = i - ((an + Math.floor(an / 4) + i + 2 - c + Math.floor(c / 4)) % 7);
+      const paques = Date.UTC(an, 2, 28 + l);
+      const auj = Date.UTC(an, mois - 1, date);
+      const ferie = [1, 39, 50].some((n) => auj === paques + n * 864e5) || ['1-1', '5-1', '7-21', '8-15', '11-1', '11-11', '12-25'].includes(`${mois}-${date}`);
+      const cle = ferie ? 'dimanche' : jour;
       document.querySelectorAll<HTMLElement>('.schedule__row').forEach((row) => {
-        if (row.dataset.jour !== jour) return;
+        if (row.dataset.jour !== cle) return;
         row.classList.add('is-today');
         row.setAttribute('aria-current', 'date');
-        const now = document.querySelector('[data-now]');
+        const now = row.closest('.venir__hours')?.querySelector('[data-now]');
         const dd = row.querySelector('dd');
-        if (now && dd) now.textContent = `Aujourd’hui, ${jour}\u00a0: ${dd.textContent?.replace(/\s+/g, ' ').trim()}.`;
+        if (now && dd) now.textContent = `Aujourd’hui, ${jour}${ferie ? ' férié' : ''}\u00a0: ${dd.textContent?.replace(/\s+/g, ' ').trim()}.`;
       });
       // un seul reveal : les rangées de la carte d'accueil, visibles sans script
       const items = document.querySelectorAll('[data-reveal]');

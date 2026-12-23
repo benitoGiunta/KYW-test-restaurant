@@ -80,15 +80,15 @@ function menuDuJour() {
   });
 }
 
-/* Tampon posé avec un claquement : scale 1.4 → 1, rotation -14° → -6°, back.out, 0,25 s. */
+/* Tampon posé avec un claquement : scale 1.4 → 1, rotation -14° → -6°, power3.out, 0,25 s. */
 function claque(el: HTMLElement) {
-  return gsap.fromTo(el, { scale: 1.4, rotate: -14, autoAlpha: 0 }, { scale: 1, rotate: -6, autoAlpha: 1, duration: 0.25, ease: 'back.out(2.5)' });
+  return gsap.fromTo(el, { scale: 1.4, rotate: -14, autoAlpha: 0 }, { scale: 1, rotate: -6, autoAlpha: 1, duration: 0.25, ease: 'power3.out' });
 }
 function tampons() {
   const libres = q('[data-tampon]').filter((t) => !t.closest('[data-jour]'));
   if (!libres.length) return;
   if (prefersReducedMotion()) { gsap.set(libres, { autoAlpha: 1 }); return; }
-  libres.forEach((t) => gsap.fromTo(t, { scale: 1.4, rotate: -14, autoAlpha: 0 }, { scale: 1, rotate: -6, autoAlpha: 1, duration: 0.25, ease: 'back.out(2.5)', scrollTrigger: once(t) }));
+  libres.forEach((t) => gsap.fromTo(t, { scale: 1.4, rotate: -14, autoAlpha: 0 }, { scale: 1, rotate: -6, autoAlpha: 1, duration: 0.25, ease: 'power3.out', scrollTrigger: once(t) }));
 }
 
 /* Photos collées : se posent avec une légère rotation vers leur angle final. */
@@ -199,7 +199,7 @@ function plan() {
     gsap.set(texte, { autoAlpha: 0 });
     if (ici) {
       gsap.set(ici, { scale: 0, transformOrigin: '50% 50%', transformBox: 'fill-box' });
-      tl.to(ici, { scale: 1, duration: 0.3, ease: 'back.out(3)' }, 1.0);
+      tl.to(ici, { scale: 1, duration: 0.3, ease: 'power3.out' }, 1.0);
     }
     tl.to(texte, { autoAlpha: 1, duration: 0.5, stagger: 0.1 }, 1.1);
   });

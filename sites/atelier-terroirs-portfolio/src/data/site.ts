@@ -231,7 +231,7 @@ export const cahier = {
   vinsContact: { nom: 'Etienne Dricot', tel: '0479/50.96.03', email: 'etienne@ater.be' },
   emporter: {
     horaire: 'de 10 h à 16 h, au comptoir',
-    semaine: 'cette semaine',
+    semaine: 'semaine du 11 décembre',
     plats: plats('Plats à emporter (semaine du 11/12/2026, comptoir de 10h à 16h)'),
   },
   salles: [

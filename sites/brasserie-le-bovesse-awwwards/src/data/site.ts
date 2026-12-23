@@ -7,7 +7,7 @@ export const site = {
   nom: 'Brasserie Le Bovesse',
   court: 'Le Bovesse',
   sousTitre: 'Brasserie-restaurant à Namur',
-  description: 'Brasserie-restaurant au cœur de Jambes, à Namur : grande terrasse, véranda couverte et carte de brasserie complète, ouverts dès 9 h et jusqu’à 23 h.',
+  description: 'Brasserie-restaurant à Jambes (Namur) : grande terrasse, véranda couverte et carte de brasserie complète, ouverts dès 9 h et jusqu’à 23 h.',
   adresse: { rue: 'Avenue Gouverneur Bovesse', numero: '4F', cp: '5100', commune: 'Namur (Jambes)', pays: 'BE' },
   geo: { lat: 50.4601, lon: 4.8761 }, // centre de l'avenue (Nominatim), numéro 4F non localisé : à confirmer
   telephoneHref: 'tel:+3281307665',

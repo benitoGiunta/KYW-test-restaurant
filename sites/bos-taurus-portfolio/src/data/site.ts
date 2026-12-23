@@ -53,7 +53,7 @@ const L = 1400, H = 840;
 export const site: Restaurant = {
   slug: 'bos-taurus',
   nom: 'Bos Taurus',
-  baseline: 'Restaurant de viande de bœuf, au cœur de Namur. Des pièces maturées, une carte courte du moment.',
+  baseline: 'Restaurant de viande de bœuf, à Namur. Des pièces maturées, une carte courte du moment.',
   description:
     'Bos Taurus, restaurant de viande de bœuf rue du Lombard à Namur : pièces maturées, Wagyu, côtes à l’os, carte courte du moment, du mardi au samedi dès 18 h.',
   url: 'https://www.bostaurus.be',
@@ -97,9 +97,9 @@ export const site: Restaurant = {
   ],
   maison: [
     'Bos Taurus est un restaurant de viande de bœuf, rue du Lombard, à Namur. La salle est en longueur : boiseries orange, banquettes de cuir, suspensions chaudes, et au fond une cave à vin devant un mur de mosaïque cuivrée.',
-    'Au mur, un tableau de vache highland et un mur de carreaux couvert de signatures. Un taureau stylisé revient sur les tabliers et sur le beurre servi à table : la maison joue son nom jusque dans les détails.',
-    'La carte tient sur une page et change « du moment ». On y trouve de petites croquettes de bœuf, un burger de Wagyu A5, une tagliata de Black Angus, le filet pur de Salers, et en suggestions des ribeyes, du Wagyu de Kagoshima et des côtes à l’os maturées, vendues au kilo.',
-    'Les règles sont simples et affichées : un plat principal par personne, un seul paiement par table, l’addition déposée pour 23 h 30, des viandes cuites bleues ou saignantes.',
+    'Au mur, un tableau de vache highland et un mur de carreaux couvert de signatures. Un taureau stylisé revient sur les tabliers et sur le beurre servi à table.',
+    'La carte change « du moment ». On y trouve de petites croquettes de bœuf, un burger de Wagyu A5, une tagliata de Black Angus, le filet pur de Salers, et en suggestions des ribeyes, du Wagyu de Kagoshima et des côtes à l’os maturées, vendues au kilo.',
+    'Le restaurant affiche ses règles. Il demande au minimum un plat principal par personne et un seul paiement par table. L’addition est déposée pour 23 h 30 et les viandes sont cuites bleues ou saignantes.',
   ],
   photos: [
     photo(P('11-salle'), 'Salle en longueur, boiseries orange et banquette de cuir', L, H, 'La salle, en longueur'),
@@ -133,7 +133,7 @@ export const site: Restaurant = {
   ],
   google: { note: 4.7, nombre: 160, source: 'Rankeat, août 2025' },
   manifeste: {
-    avant: 'Une salle en bois chaud, une carte courte qui change du moment, des pièces de bœuf maturées venues du Danemark, d’Espagne, d’Auvergne ou du Japon, cuites bleues ou saignantes. Ici, tout commence par',
+    avant: 'Dans une salle en bois chaud, la carte du moment propose des pièces de bœuf venues du Danemark, d’Espagne, d’Auvergne ou du Japon, cuites bleues ou saignantes. Tout tourne autour de',
     motCle: 'la viande.',
     apres: '',
   },
@@ -141,8 +141,8 @@ export const site: Restaurant = {
     plat: 'Filet de bœuf, tomates confites, frites',
     intro: 'Une assiette dressée en quatre couches.',
     couches: [
-      { id: 'fond', nom: 'L’assiette', detail: 'Chaude, prête à recevoir', temp: 520, src: '/couches/fond.webp', placeholder: true },
-      { id: 'piece', nom: 'Le filet', detail: 'Tranché, rosé à cœur', temp: 420, src: '/couches/piece.webp', placeholder: true },
+      { id: 'fond', nom: 'L’assiette', detail: 'Noire, en fond', temp: 520, src: '/couches/fond.webp', placeholder: true },
+      { id: 'piece', nom: 'Le filet', detail: 'Tranché, saignant à cœur', temp: 420, src: '/couches/piece.webp', placeholder: true },
       { id: 'garniture', nom: 'Les tomates confites', detail: 'Roquette, poivre concassé', temp: 300, src: '/couches/garniture.webp', placeholder: true },
       { id: 'sauce', nom: 'Les frites', detail: 'Servies à part, dans le bol de cuivre', temp: 180, src: '/couches/sauce.webp', placeholder: true },
     ],

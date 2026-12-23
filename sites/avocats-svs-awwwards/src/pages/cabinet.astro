@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { cabinet, avocats, matieresDe } from '../data/site';
+import { u } from '../data/url';
+---
+<Base titre="Le cabinet et ses avocats" description="Me Philippe Versailles, Me Aurélie Caruso et Me Manon Willems, avocats au barreau de Namur-Dinant, rue Saint-Jacques 32 à Namur.">
+  <div class="wrap tete">
+    <h1 class="display mega">Trois avocats, une adresse.</h1>
+    <p class="lead">{cabinet.denomination}, {cabinet.rue} à {cabinet.commune}, {cabinet.acces}.</p>
+  </div>
+  <ul class="wrap equipe">
+    {avocats.map((a) => (
+      <li class="grid fiche" id={a.id}>
+        <p class="display fiche__init" aria-hidden="true">{a.initiales}</p>
+        <div class="fiche__id">
+          <h2 class="display l">Me {a.prenom} {a.nom}</h2>
+          <p>Avocat au barreau de {cabinet.barreau}<br />Langue&nbsp;: français<br />Accepte l’aide juridique</p>
+          {a.specialiste.length > 0 && <p><strong>Spécialiste en droit du travail et en droit de la sécurité sociale</strong> (titre renseigné à l’annuaire AVOCATS.BE).</p>}
+        </div>
+        {matieresDe(a.id).length > 0 ? (
+          <ul class="fiche__mat" aria-label={`Matières de Me ${a.nom}`}>
+            {matieresDe(a.id).map((m) => <li><a href={u(`matieres/#${m.id}`)}>{m.nom}</a></li>)}
+          </ul>
+        ) : (
+          <p class="fiche__mat muted">Aucune matière déclarée à l’annuaire AVOCATS.BE.</p>
+        )}
+      </li>
+    ))}
+  </ul>
+  <section class="bloc bloc--teinte">
+    <div class="wrap grid">
+      <h2 class="display l">Vérifier à la source</h2>
+      <div>
+        <p class="prose">Les inscriptions au barreau, les matières et les titres repris ici proviennent de l’<a class="lien" href={cabinet.annuaire} rel="noopener">annuaire officiel AVOCATS.BE</a>.</p>
+        <p class="actions"><a class="btn" href={u('rendez-vous/')}>Prendre rendez-vous</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

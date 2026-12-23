@@ -4,7 +4,7 @@ export { carte };
 
 export const resto = {
   nom: 'Le Myconos',
-  baseline: 'Restaurant grec au cœur du vieux Namur',
+  baseline: 'Restaurant grec dans le vieux Namur',
   rue: '8, rue de la Halle',
   ville: '5000 Namur',
   tel: '081\u00a023\u00a019\u00a018',

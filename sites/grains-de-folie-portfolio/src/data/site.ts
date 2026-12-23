@@ -58,7 +58,7 @@ export const site: Traiteur = {
   histoire: [
     "Grains de Folie est né de la rencontre de deux acteurs de l'événementiel, Vincent et Pierre, et d'un professionnel de la restauration, Bruno.",
     "Ils se sont croisés lors du restaurant éphémère Les Serres d'Hiver, au Domaine de Béronsart. Le traiteur propose du personnel qualifié et des produits locaux de qualité.",
-    "Aujourd'hui, l'équipe accompagne les entreprises et les particuliers, de l'idée du menu au choix de la salle, avec location de matériel si besoin. Chaque événement est conçu sur mesure et s'adapte au budget.",
+    "L'équipe travaille pour les entreprises et les particuliers. Elle écrit le menu avec vous, aide à choisir la salle et loue le matériel si besoin. Chaque événement se compose sur mesure, selon votre budget.",
   ],
   equipe: [
     { nom: 'Frédérique Knapen', role: 'Event manager, commerciale entreprises', source: 'page contact du site actuel' },
@@ -66,11 +66,11 @@ export const site: Traiteur = {
   ],
   valeurs: ['Produits locaux de qualité', 'Du sur mesure, pas de menu imposé', 'Une flexibilité selon votre budget', 'Du personnel qualifié au service'],
   photos: photosJson as Photo[],
-  manifeste: { avant: "Buffets, tablées, cocktails ou food truck : on met la même envie dans chaque événement, celle de créer des ", italique: 'émotions', apres: ' culinaires.' },
+  manifeste: { avant: "Buffet, dîner assis, cocktail ou food truck, nous cuisinons pour créer des ", italique: 'émotions', apres: ' culinaires.' },
   activites: [
     { id: 'table', nom: 'À table', motItalique: 'table', couleur: 'orange', accroche: 'Buffet ou dîner assis, tout le monde à', reelle: true },
-    { id: 'cocktail', nom: 'Debout', motItalique: 'verre en main', couleur: 'rose', accroche: 'Walking dinner, garden party : on circule,', reelle: true },
-    { id: 'rue', nom: 'En route', motItalique: 'à vous', couleur: 'bleu', accroche: 'Food truck : la cuisine vient', reelle: true },
+    { id: 'cocktail', nom: 'Debout', motItalique: 'verre en main', couleur: 'rose', accroche: 'En walking dinner ou en garden party, on circule,', reelle: true },
+    { id: 'rue', nom: 'En route', motItalique: 'à vous', couleur: 'bleu', accroche: 'Avec le food truck, la cuisine vient', reelle: true },
   ],
   formules: [
     {

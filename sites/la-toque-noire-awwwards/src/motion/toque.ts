@@ -1,8 +1,8 @@
 // Module pilote « Sous la toque ». Une variable, `lever` (0 à 1) : la part du hero déjà défilée,
 // c'est-à-dire de combien la toque s'est levée pour saluer. Elle est distribuée à tout ce qui porte
 // le concept : la toque du hero (monte et s'incline), le liseré tricolore (s'écoule), et le pointeur
-// ajoute son influence (la toque se tourne vers lui, le liseré le suit). Repos : le liseré s'écoule à
-// vitesse constante et la toque oscille d'un degré, pilotés par gsap.ticker, en pause hors écran,
+// ajoute son influence (la toque se tourne vers lui, le liseré le suit). Repos : à l'arrivée le liseré s'écoule et la toque
+// oscille d'un degré, puis tout se fige après 4,5 s ; gsap.ticker, en pause hors écran,
 // à zéro en mouvement réduit (rien ne démarre). Le dessin au trait de chaque toque joue avec l'intro.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -31,7 +31,8 @@ export function startIdle() {
 
 // État dérivé de la seule variable `lever` (plus le repos et le pointeur, en petits termes).
 const map = (lever: number) => ({ y: -lever * 22, rot: -lever * 9 });
-const FLUX = 26; // px par seconde : écoulement constant du liseré (revient par l'autre bout)
+const FLUX = 26; // px par seconde : écoulement du liseré à l'arrivée
+const REPOS = 4500; // ms : le mouvement de repos s'éteint ensuite (pas de boucle sans fin)
 
 export function startToque() {
   if (prefersReducedMotion()) return; // repli statique : toque droite, liseré fixe
@@ -54,13 +55,16 @@ export function startToque() {
     const setY = gsap.quickSetter(porte, 'y', 'px') as (v: number) => void;
     const setRot = gsap.quickSetter(porte, 'rotation', 'deg') as (v: number) => void;
     let flux = 0;
+    let age = 0;
     const tick = (_t: number, dt: number) => {
       const lever = gsap.utils.clamp(0, 1, scrollState().y / Math.max(1, hero.offsetHeight));
       const s = map(lever);
+      age += dt;
+      const repos = Math.max(0, 1 - age / REPOS);
       setY(s.y * (porte.offsetHeight / 100) + idle.y * 6);
-      setRot(s.rot + idle.x * 7 + Math.sin(idle.t * 0.7) * 1.2);
+      setRot(s.rot + idle.x * 7 + Math.sin((age / 1000) * 1.4) * 1.2 * repos);
       if (lisere) {
-        flux = (flux + (FLUX * dt) / 1000) % Math.max(1, lisere.offsetWidth);
+        flux = (flux + (FLUX * dt * repos) / 1000) % Math.max(1, lisere.offsetWidth);
         lisere.style.setProperty('--flux', `${(flux + idle.x * 60).toFixed(1)}px`);
       }
     };

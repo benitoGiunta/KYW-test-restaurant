@@ -508,7 +508,7 @@ export const site: Restaurant = {
     "« Derrière Bord'O, il y a Semih. Un passionné de cuisine et d'accueil, qui a fait le pari d'un lieu chaleureux et raffiné. »",
     'La maison occupe les quais de Wépion, avec une architecture lumineuse, un design moderne et, depuis la salle comme depuis la terrasse, une vue sur la Meuse et le château de Dave.',
     'La carte mêle les classiques de la brasserie à des influences méditerranéennes, asiatiques ou orientales : produits frais, plats faits maison.',
-    "Un lieu où la gastronomie française rencontre le monde, dans une ambiance contemporaine et chaleureuse.",
+    "Une cuisine française ouverte aux saveurs du monde, dans un cadre contemporain et chaleureux.",
   ],
   equipe: [{ nom: 'Semih', role: 'Porteur du projet', placeholder: false }],
   avis: [],
@@ -572,9 +572,9 @@ export interface Service { jour: Jour; debut: string; fin: string; nom: 'midi' |
 
 /** Trois univers sous le nom (tous prouvés par le dossier). */
 export const univers = [
-  { mot: 'brasserie', placeholder: false },
-  { mot: 'terrasse', placeholder: false },
-  { mot: 'ponton', placeholder: false },
+  { mot: 'Brasserie', placeholder: false },
+  { mot: 'Terrasse', placeholder: false },
+  { mot: 'Ponton', placeholder: false },
 ];
 
 /** Le Comptoir de l'Écailler (5 décembre au 1er janvier) : plateaux de l'affiche du site actuel (carte2.pdf), pour 2 personnes. */

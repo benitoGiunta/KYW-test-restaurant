@@ -188,51 +188,28 @@ function galerie() {
   return () => section.removeEventListener('focusin', onFocus);
 }
 
-/* Marquee de la carte : un ticker, vitesse liée à la vélocité de scroll. Reduced : fixe. */
+/* Marquee de la carte : avance avec le défilement de la page, immobile au repos. Reduced : fixe. */
 function marquee() {
   const piste = document.querySelector<HTMLElement>('[data-marquee]');
   if (!piste || prefersReducedMotion()) return;
-  let moitie = piste.scrollWidth / 2;
-  const mesure = () => { moitie = piste.scrollWidth / 2; };
-  document.fonts.ready.then(mesure); // la police change la largeur : sans re-mesure, le raccord de la boucle saute
-  window.addEventListener('resize', mesure);
-  let x = 0;
-  let v = 0;
-  const off = onScroll((s) => { v = s.velocity; });
-  const tick = (_t: number, dt: number) => {
-    x -= (0.06 + Math.min(Math.abs(v), 40) * 0.01) * dt;
-    if (x <= -moitie) x += moitie;
-    piste.style.transform = `translate3d(${x}px,0,0)`;
-  };
-  gsap.ticker.add(tick);
-  return () => { gsap.ticker.remove(tick); off(); window.removeEventListener('resize', mesure); };
+  const off = onScroll(() => {
+    const moitie = piste.scrollWidth / 2;
+    if (moitie) piste.style.transform = `translate3d(${-((window.scrollY * 0.6) % moitie)}px,0,0)`;
+  });
+  return () => off();
 }
 
-/* Idle : un seul objet lévite (le plat du hero, ±6 px), pause hors écran, rien en reduced. */
+/* Idle : le plat du hero lévite deux fois (±6 px, moins de 5 s) puis se pose. */
 function idle() {
   const plat = document.querySelector<HTMLElement>('[data-levite]');
   if (!plat || prefersReducedMotion()) return;
-  const t = gsap.to(plat, { y: -6, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  ScrollTrigger.create({ trigger: plat, start: 'top bottom', end: 'bottom top', onToggle: (st) => (st.isActive ? t.play() : t.pause()) });
+  gsap.to(plat, { y: -6, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: 3 });
 }
 
-/* Disque CTA : rotation continue sur le ticker, ×3 au survol, immobile en reduced. */
+/* Disque CTA : tourne avec le défilement, immobile au repos et en reduced. */
 function disque() {
-  const disques = q('[data-disque]');
-  if (!disques.length || prefersReducedMotion()) return;
-  const offs: (() => void)[] = [];
-  disques.forEach((d) => {
-    const svg = d.querySelector<SVGElement>('[data-disque-texte]');
-    if (!svg) return;
-    let a = 0;
-    let vitesse = 1;
-    const tick = (_t: number, dt: number) => { a = (a + 0.018 * vitesse * dt) % 360; svg.style.transform = `rotate(${a}deg)`; };
-    const on = () => { vitesse = 3; };
-    const offh = () => { vitesse = 1; };
-    gsap.ticker.add(tick);
-    d.addEventListener('pointerenter', on);
-    d.addEventListener('pointerleave', offh);
-    offs.push(() => { gsap.ticker.remove(tick); d.removeEventListener('pointerenter', on); d.removeEventListener('pointerleave', offh); });
-  });
-  return () => offs.forEach((f) => f());
+  const svgs = q('[data-disque-texte]');
+  if (!svgs.length || prefersReducedMotion()) return;
+  const off = onScroll(() => { svgs.forEach((svg) => { svg.style.transform = `rotate(${(window.scrollY * 0.15) % 360}deg)`; }); });
+  return () => off();
 }

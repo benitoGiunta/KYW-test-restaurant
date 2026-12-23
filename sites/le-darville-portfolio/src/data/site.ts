@@ -85,27 +85,27 @@ export const site: Restaurant = {
     {
       categorie: 'Les entrées',
       plats: [
-        { nom: 'Noix de Saint-Jacques rôties', description: 'feuilleté, duxelles de champignons, émulsion de cèpes', prix: '30 €', placeholder: false },
-        { nom: 'Quenelles de brochet', description: 'crabe royal, sauce Nantua', prix: '30 €', placeholder: false },
-        { nom: 'Carpaccio de biche', description: 'texture de foie gras de canard, vinaigrette au jus de plume', prix: '30 €', placeholder: false },
-        { nom: 'Noix de ris de veau croustillantes', description: 'wok de légumes, jus corsé au saté de Chine', prix: '30 €', placeholder: false },
-        { nom: 'Escalope de foie gras de canard rôtie', description: "cerise Amarena, pain d'épices, jus corsé", prix: '30 €', placeholder: false },
+        { nom: 'Noix de Saint-Jacques rôties', description: 'feuilleté, duxelles de champignons, émulsion de cèpes', prix: '30 €', placeholder: false },
+        { nom: 'Quenelles de brochet', description: 'crabe royal, sauce Nantua', prix: '30 €', placeholder: false },
+        { nom: 'Carpaccio de biche', description: 'texture de foie gras de canard, vinaigrette au jus de plume', prix: '30 €', placeholder: false },
+        { nom: 'Noix de ris de veau croustillantes', description: 'wok de légumes, jus corsé au saté de Chine', prix: '30 €', placeholder: false },
+        { nom: 'Escalope de foie gras de canard rôtie', description: "cerise Amarena, pain d'épices, jus corsé", prix: '30 €', placeholder: false },
       ],
     },
     {
       categorie: 'Les plats',
       plats: [
-        { nom: 'Le homard en direct de notre vivier', description: 'servi en deux assiettes', prix: '70 €', placeholder: false },
-        { nom: 'Maigre cuit sur la peau', description: 'blanc de poireau, sauce crème à la truffe, mousseline de pommes de terre au mascarpone', prix: '40 €', placeholder: false },
-        { nom: 'Sole meunière', description: 'servie en filets, pommes de terre tournées, beurre citron et herbes fraîches', prix: '55 €', placeholder: false },
-        { nom: 'Filet de bœuf au poivre concassé', description: 'crème à l\'armagnac, frites, salade gourmande', prix: '40 €', placeholder: false },
-        { nom: 'Le lièvre en deux préparations', description: 'filet, purée de marrons, airelles, gratin de céleri rave ; cuisses à la royal, sauce arlequin', prix: '40 €', placeholder: false },
+        { nom: 'Le homard en direct de notre vivier', description: 'servi en deux assiettes', prix: '70 €', placeholder: false },
+        { nom: 'Maigre cuit sur la peau', description: 'blanc de poireau, sauce crème à la truffe, mousseline de pommes de terre au mascarpone', prix: '40 €', placeholder: false },
+        { nom: 'Sole meunière', description: 'servie en filets, pommes de terre tournées, beurre citron et herbes fraîches', prix: '55 €', placeholder: false },
+        { nom: 'Filet de bœuf au poivre concassé', description: 'crème à l\'armagnac, frites, salade gourmande', prix: '40 €', placeholder: false },
+        { nom: 'Le lièvre en deux préparations', description: 'filet, purée de marrons, airelles, gratin de céleri rave ; cuisses à la royal, sauce arlequin', prix: '40 €', placeholder: false },
       ],
     },
     {
       categorie: 'Fromages et desserts',
       plats: [
-        { nom: 'Le chariot de fromages affinés', description: 'fromages de nos régions, de France et d\'ailleurs, accord mets-vins, salade et petit pain', prix: '22 €', placeholder: false },
+        { nom: 'Le chariot de fromages affinés', description: 'fromages de nos régions, de France et d\'ailleurs, accord mets-vins, salade et petit pain', prix: '22 €', placeholder: false },
         { nom: 'Moelleux au chocolat des Caraïbes', description: "autour de l'ananas et du fruit de la passion", prix: null, placeholder: false },
         { nom: 'La dame blanche', description: 'tournée à la minute et chocolat croquant', prix: null, placeholder: false },
         { nom: 'Trompe l\'œil « By Noa »', description: 'le citron, glace au chocolat blanc Yvoir', prix: null, placeholder: false },
@@ -114,11 +114,11 @@ export const site: Restaurant = {
     },
   ],
   menus: [
-    { nom: 'Menu « Tendance de saison »', prix: '73 €', description: 'Mises en bouche, entrée au choix, plat au choix, dessert. Accord mets, vins et café : 40 € par personne en plus.', detail: "Menu d'actualité, décembre 2026", placeholder: false },
-    { nom: 'Menu « Balade »', prix: '90 €', description: 'Mises en bouche, carpaccio de biche, Saint-Jacques, ris de veau, lièvre en deux préparations, dessert. Accord mets, vins et café : 50 € par personne en plus.', detail: 'Le menu long de la maison', placeholder: false },
-    { nom: 'Menu « Bon Plan »', prix: '45 €', description: 'Décembre 2026, « le bon plan de fêtes » en 4 services : mises en bouche, homard, filet pur de marcassin, Paris-Brest.', detail: 'Jeudi soir, vendredi midi et samedi midi', placeholder: false },
+    { nom: 'Menu « Tendance de saison »', prix: '73 €', description: 'Mises en bouche, entrée au choix, plat au choix, dessert. Accord mets, vins et café : 40 € par personne en plus.', detail: "Menu d'actualité, décembre 2026", placeholder: false },
+    { nom: 'Menu « Balade »', prix: '90 €', description: 'Mises en bouche, carpaccio de biche, Saint-Jacques, ris de veau, lièvre en deux préparations, dessert. Accord mets, vins et café : 50 € par personne en plus.', detail: 'Le menu long de la maison', placeholder: false },
+    { nom: 'Menu « Bon Plan »', prix: '45 €', description: 'Décembre 2026, « le bon plan de fêtes » en 4 services : mises en bouche, homard, filet pur de marcassin, Paris-Brest.', detail: 'Jeudi soir, vendredi midi et samedi midi', placeholder: false },
   ],
-  bonCadeau: { montants: '', texte: 'Un chèque cadeau est proposé par la maison ; renseignez-vous auprès du restaurant.', placeholder: false },
+  bonCadeau: { montants: '', texte: 'renseignements auprès du restaurant.', placeholder: false },
   histoire: [
     "Estelle et Olivier vous accueillent dans leur ferme en brique du 19e siècle, à Wierde, dans la commune de Namur : cadre contemporain, cuisine ouverte, terrasse sur jardin et point d'eau, parking privé.",
     "Après le restaurant est née la Villa Barabas, « la suite du D'Arville », à 200 mètres : chambres à thèmes, piscine chauffée, séminaires et cours de cuisine.",
@@ -126,7 +126,7 @@ export const site: Restaurant = {
     "« Aujourd'hui, le D'Arville a 20 ans ! » annonçait l'affiche de la maison en février 2025.",
   ],
   equipe: [
-    { nom: 'Olivier Bourguignon', role: 'Chef', photo: '/photos/chef-nb.webp', placeholder: false, bio: ["Signe une cuisine moderne, inventive et de saison. L'Avenir le disait en 2020 : « la très chic table campagnarde d'Olivier Bourguignon »."] },
+    { nom: 'Olivier Bourguignon', role: 'Chef', photo: '/photos/chef-nb.webp', placeholder: false, bio: ["Signe une cuisine moderne, inventive et de saison. En 2020, L'Avenir parlait de « la très chic table campagnarde d'Olivier Bourguignon »."] },
     { nom: 'Estelle et Olivier', role: 'Propriétaires, accueil', photo: '/photos/estelle-olivier-nb.webp', placeholder: false, bio: ["Ils ont transformé la ferme en restaurant, puis créé la Villa Barabas."] },
     { nom: 'Julien Bouillé', role: 'Chef pâtissier', placeholder: false, rolePlaceholder: true }, // source secondaire (enprimeurclub)
   ],
@@ -152,7 +152,7 @@ export const site: Restaurant = {
     intro: "À 200 mètres du restaurant, la Villa Barabas prolonge la maison : chambres à thèmes, piscine chauffée, séminaires et cours de cuisine.",
     offres: [
       { nom: 'Séminaires et cours de cuisine', texte: 'La Villa Barabas accueille séminaires et cours de cuisine, avec sa grande table en bois et sa cuisine ouverte.', textePlaceholder: false, photo: '/photos/offre-seminaires.webp' },
-      { nom: 'Chambres et suites', texte: 'Des suites à thèmes, une piscine chauffée, un petit déjeuner à 18 € par personne et un room service jusqu\'à 23 h.', textePlaceholder: false, photo: '/photos/offre-chambres.webp' },
+      { nom: 'Chambres et suites', texte: 'Des suites à thèmes, une piscine chauffée, un petit déjeuner à 18 € par personne et un room service jusqu\'à 23 h.', textePlaceholder: false, photo: '/photos/offre-chambres.webp' },
       { nom: 'Traiteur de fêtes', texte: 'À Noël et au Nouvel An, la maison propose ses menus de fêtes à emporter ; les menus d\'actualité sont présentés sur le site actuel.', textePlaceholder: true, photo: '/photos/offre-traiteur.webp' },
     ],
   },

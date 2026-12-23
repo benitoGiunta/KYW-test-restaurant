@@ -1,0 +1,109 @@
+# `_socle-portfolio` : socle commun des gabarits portfolio (v2)
+
+Paquet Astro indépendant du métier, qui build tel quel avec des données neutres (« Atelier Socle »). Il remplace
+`_socle`, `_socle-avocats`, `_socle-entreprise-generale` et `_socle-installation-electrique` pour les nouvelles
+collections. Contrat : `agents/portfolio-creation/CONTRAT-V2.md` §B. Problèmes traités : G02, G05, G11, G12, G13, G14,
+G17, G18, G21, G22, G23 (`data/revue-portfolios/RAPPORT.md`).
+
+Un socle **ne se publie pas** : après un build, supprimer `dist/gabarits/_socle-*` (ne jamais le commiter).
+
+```bash
+scripts/q.sh build-socle node scripts/build-site.mjs gabarits/_socle-portfolio   # → dist/gabarits/_socle-portfolio/
+rm -rf dist/gabarits/_socle-portfolio
+```
+
+## Arborescence
+
+```
+src/lib/fr.ts            typographie française : fr(), frProfond(), de(), du(), a(), telAffiche(), telHref(), liste(), euros()
+src/lib/horaires.ts      statut d'ouverture Europe/Brussels, jours fériés belges, regroupement, lecture d'horaires en clair
+src/lib/url.ts           u() et asset() : liens sous la base du site
+src/data/types.ts        modèle de données générique (Site) ; inconnu = null
+src/data/charger.ts      donnees.json + actifs.json + fiche.json → Site ; contrat de champs des formulaires
+src/data/demo.ts         données neutres (plusieurs champs null exprès)
+src/data/site.ts         point d'entrée : choisit client/ ou demo, applique frProfond, aides (tel, parcoursPrincipal…)
+src/data/navigation.ts   liens de l'en-tête et du pied, action principale
+src/data/client/         reçoit donnees.json, actifs.json, fiche.json à l'étape « socle » (vide ici)
+src/photos/              photos du site (traitées par sharp au build)
+src/components/          Photo, EnTete, Formulaire, Personne, SEO, Horaires, Faq, FilAriane, PiedSite, mouvement/M1, mouvement/M2
+src/layouts/Base.astro   layout unique
+src/motion/gsap.ts       moteur M2/M3, importé dynamiquement
+src/styles/              tokens.css (valeurs neutres, noms contractuels), base.css (styles neutres + garanties)
+src/pages/               index, services (page intérieure type), contact (formulaire), 404
+```
+
+## Comment l'étape « socle » le copie et le remplit
+
+1. `cp -r gabarits/_socle-portfolio gabarits/_socle-<slug>` ; dans `package.json`, `name` → `gabarit-socle-<slug>` et
+   une `description` propre (G22) ; `scripts/q.sh install pnpm install`.
+2. Copier dans `src/data/client/` :
+   - `donnees.json` ← `data/portfolio-<slug>/client/donnees.json` (normalisé par 01b) ;
+   - `actifs.json` ← `data/portfolio-<slug>/client/actifs.json` (01c) ;
+   - `fiche.json` = `{ "schemaType": "GeneralContractor", "metier": "entreprise générale", "motion": "M1",
+     "parcours": <fiche-metier.json → parcours>, "options_champs": { "type_travaux": [...] } }`.
+3. Copier les photos retenues dans `src/photos/` en gardant le chemin de `fichier` (`photos/x.webp` → `src/photos/x.webp`,
+   recadrages dans `src/photos/recadrages/`). Une photo référencée mais absente n'est pas rendue (avertissement au build).
+4. `site.ts` détecte `client/donnees.json` et appelle `charger()`. Champs reconnus : `entreprise|cabinet|etablissement|restaurant`,
+   `zone`, `horaires_bureau|horaires`, `services`, `realisations` (photos en chaînes ou en objets `{src, alt, avant}`),
+   `equipe|avocats|equipe_administrative`, `avis` (liste ou note globale), `faq`, `forfaits`, `certifications|garanties`,
+   `methode`, `engagements`, `aides`. Tout le reste va dans `site.extras` (urgence, honoraires, conformité…), lu par
+   le gabarit. Si un nom diffère, compléter le chargeur ; ne jamais inventer de valeur.
+5. Adapter `src/data/navigation.ts` aux pages du gabarit, `public/og.jpg` (repli), puis build : toutes les pages
+   doivent passer ; une section dont la donnée est null disparaît, c'est attendu.
+
+Testé : le chargeur build sans erreur avec les `donnees.json` réels d'entreprise générale, d'installation électrique
+et d'avocats (horaires « lundi au vendredi / 08:00-19:00 » et « lundi, mardi, jeudi… 8h30-17h30 » lus en semaine
+structurée ; champ `pieces_jointes` retiré du formulaire).
+
+## Données : règle du null
+
+- Inconnu = `null` (jamais `""`, `[]`, « à confirmer », « non communiqué » : `charger.nul()` les convertit en null).
+- Un composant dont la donnée est null **ne rend rien** ou se recompose (Personne sans photo → ligne de texte ;
+  Horaires sans semaine lisible → lignes publiées sans statut). Aucun placeholder, aucune initiale, aucun badge.
+- `Realisation.illustratif` est porté par les données mais n'est jamais affiché comme badge (G02). La seule mention
+  de maquette est celle du pied KYW.
+- `fr()` est appliquée une fois à toutes les chaînes de `site` (sauf clés techniques : id, slug, url, email,
+  telephone, photo, fichier…). Les textes en dur d'un gabarit passent par `fr('…')` ; les noms dans une phrase par
+  `de(nom)` / `du(nom)` / `a(nom)`, jamais `de ${nom}`.
+
+## Contrat des composants
+
+| Composant | Props | Garanties (non modifiables) |
+|---|---|---|
+| `Photo` | `src` (chemin ou null), `sizes` **obligatoire**, `alt?` (défaut : `sujet` d'actifs.json), `prioritaire?`, `position?`, `class?` | variantes 480/800/1200/1600 en WebP, jamais au-delà de la source ni de `largeur_max` ; `exclure_grand_format` plafonné à 480 ; `loading=lazy` sauf `prioritaire` (eager + fetchpriority high) ; width/height posés ; rien si absente |
+| `EnTete` | `liens`, `action?` `{href, libelle, court?}`, `appeler?`, `fond?` ; slot `logo` | une rangée 64–72 px sous 1024 px (logo, Appeler si V1/V3 essentiel, action, Menu) ; collant ; panneau aria-expanded/aria-controls, Échap ferme, focus piégé puis rendu au bouton, clic dehors ferme ; ≥ 1024 px liens en ligne |
+| `Formulaire` | `champs: Champ[]` **obligatoire**, `envoyer?`, `photosEnReponse?`, `delaiReponse?`, `titreSucces?`, `id?` | `novalidate` + messages français sous chaque champ (aria-invalid, aria-describedby), focus sur la 1re erreur ; select avec « Choisir… » vide ; radio ≥ 2 options (sinon erreur de build) ; aucun champ fichier ; date : pas de passé ni de jour fermé (horaires + fériés) ; succès : résumé, « Appeler le … », « Modifier ma demande » qui garde la saisie ; événement `formulaire:succes` |
+| `Personne` | `personne`, `sizes?`, `as?` (`div`/`li`) | portrait seulement si la photo existe ; sinon une ligne « Nom, rôle. détail » ; jamais d'initiales, d'icône ni de cadre |
+| `SEO` | `description` **obligatoire**, `title?`, `type?`, `image?`, `ariane?`, `faq?`, `service?` | build en échec sans description, avertissement hors 70–160 caractères ; noindex ; canonical et JSON-LD sauf 404 ; og:image 1200×630 par page depuis `image` ; JSON-LD : entreprise (schemaType, horaires, priceRange, note…) + WebSite (accueil) + BreadcrumbList + FAQPage + Service |
+| `Base` | props de SEO + `motion?` (défaut `site.motion`), `lenis?`, `fond?`, `liens?`, `action?` ; slot `head` | SEO, EnTete, `<main id="main">`, lien d'évitement, PiedSite + pied KYW ; M0 : aucun JS d'animation ; M1 : IntersectionObserver inline (< 1 Ko) ; M2 : GSAP importé à la demande si `[data-motion]` et pas de mouvement réduit ; M3 : + Lenis si `lenis` et V3 non essentiel ; pas de loader, rideau, ClientRouter ni curseur |
+| `PiedSite` | `liens`, `fond?` | bloc entreprise en `<section>` (chaque ligne disparaît si null), suivi du pied KYW `@kyw/footer` : seul `<footer>` de la page, un logo, mention de maquette |
+| `Horaires` | `statut?`, `titre?` | statut calculé dans le navigateur au fuseau Europe/Brussels (identique quel que soit le fuseau du visiteur), fériés belges, exceptions ; disparaît sans horaires |
+| `Faq` | `items`, `titre?`, `niveau?` | `<details>` sans marqueur natif ; disparaît si null |
+| `FilAriane` | `etapes` | nav étiquetée, `aria-current` sur la page |
+
+Mouvement : marquer `data-motion` (`monte`, `fondu`, `rideau`, `parallaxe` en M2+) sur les blocs qui s'animent ;
+jamais sur le héros ni l'image LCP. Sans JS ou sous mouvement réduit, tout est visible ; filet : tout s'affiche
+après 2,5 s (M1) ou 3 s (M2).
+
+## Ce qu'un gabarit peut changer, et ce qu'il ne peut pas changer
+
+**Peut** : `tokens.css` (couleurs, polices, échelle, espaces ; `--rayon`/`--ombre` si le cahier le justifie),
+`base.css` hors règles marquées GARANTIE, apparence de l'en-tête (logo, couleurs, typographie), composition des
+pages, nouveaux composants, code M de sa direction, polices préchargées dans le slot `head` (une graisse par fichier,
+`font-display: swap`).
+
+**Ne peut pas** : retirer ou contourner SEO, EnTete (une rangée, collant, panneau accessible), PiedSite/pied KYW,
+la mention de maquette, noindex ; afficher un substitut pour une donnée null ; réintroduire `Exemple.astro`, un badge
+« exemple » ou un lexique de vérification (à confirmer, illustratif, démonstration…) ; servir une image sans `sizes` ;
+charger GSAP/Lenis hors code M2/M3 ; ajouter loader, rideau ou ClientRouter sans que le cahier le demande ;
+utiliser `text-transform: capitalize` ; descendre sous 12 px de texte ou 24 px de cible ; ajouter un champ fichier.
+
+## Limites connues
+
+- Le contrat `parcours[].formulaire` de la fiche métier n'est pas encore produit par l'étape 00 : `charger.champ()`
+  accepte `{obligatoires, facultatifs}` ou une liste de champs, et complète libellés et types par `CHAMPS_CONNUS` ;
+  les options des listes (`type_travaux`, `matiere`…) viennent de `fiche.json → options_champs`.
+- Le champ date suit la langue du navigateur pour son gabarit de saisie (jj/mm/aaaa en français).
+- Les originaux des photos sont aussi copiés dans `_astro/` par Astro (non chargés par les pages).
+- `fr()` traite le texte courant ; il ne réécrit pas le HTML ni les textes saisis dans le JSX sans appel explicite.
+- Une capture pleine page sans défilement voit les blocs `data-motion` encore masqués (M1/M2) tant que le filet n'a pas joué.

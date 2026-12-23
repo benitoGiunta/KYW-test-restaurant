@@ -71,7 +71,9 @@ const jsonld = {
         }
         var jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], today;
         try { today = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date()).toLowerCase(); } catch (e) { today = jours[new Date().getDay()]; }
-        document.querySelectorAll('.sched > [data-jour]').forEach(function (r) { if (r.getAttribute('data-jour').toLowerCase() === today) { r.setAttribute('data-today', ''); r.setAttribute('aria-current', 'date'); } });
+        var date = ''; try { date = new Intl.DateTimeFormat('en-CA', { month: '2-digit', day: '2-digit', timeZone: 'Europe/Brussels' }).format(new Date()).slice(-5); } catch (e) {}
+        var ferie = date === '12-25' || date === '01-01'; // Namur fermé les jours fériés : pas de jour courant ces deux dates
+        document.querySelectorAll('.sched > [data-jour]').forEach(function (r) { if (ferie && r.closest('[aria-labelledby="h-namur"]')) return; if (r.getAttribute('data-jour').toLowerCase() === today) { r.setAttribute('data-today', ''); r.setAttribute('aria-current', 'date'); } });
         if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var vh = window.innerHeight, els = [];
         document.querySelectorAll('main .section > .container > *').forEach(function (el) { if (el.getBoundingClientRect().top > vh) { el.setAttribute('data-reveal', ''); els.push(el); } });

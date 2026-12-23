@@ -69,7 +69,7 @@ export const site: Restaurant = {
   slug: 'la-toque-noire',
   nom: 'La Toque Noire Ristorante',
   nomLignes: ['La Toque', 'Noire'],
-  baseline: 'Cuisine italienne à Namur : pâtes fraîches, truffe, tagliata et vins d’Italie, des plats créés à la minute.',
+  baseline: 'Cuisine italienne à Namur : pâtes fraîches, truffe, tagliata et vins d’Italie, plats créés à la minute.',
   description:
     'La Toque Noire Ristorante, cuisine italienne à Namur (Temploux) : pâtes fraîches, truffe, tagliata, gambas et vins d’Italie. Carte complète et commande en ligne.',
   url: 'https://www.latoquenoireristorantenamur.be',
@@ -94,8 +94,8 @@ export const site: Restaurant = {
   carte,
   histoire: [
     'La Toque Noire Ristorante est née de l’amour pour la cuisine italienne traditionnelle et du respect des produits. La table se trouve Chaussée de Nivelles, à Temploux, dans la commune de Namur.',
-    'La cuisine y est décrite comme authentique, soignée et généreuse. Les plats sont créés à la minute : pâtes fraîches, tagliata, scampis et gambas, avec la truffe comme fil rouge de la carte.',
-    'La carte des bouteilles est entièrement italienne : Grillo bio de Sicile, Chianti superiore, Primitivo di Manduria, Barbera d’Alba, et du vin au verre ou en pichet.',
+    'Le restaurant présente sa cuisine comme authentique, soignée et généreuse. Pâtes fraîches, tagliata, scampis et gambas sont créés à la minute, et la truffe revient dans plusieurs plats.',
+    'Toutes les bouteilles sont italiennes, par exemple le Grillo bio de Sicile, le Chianti superiore, le Primitivo di Manduria ou la Barbera d’Alba. Le vin se sert aussi au verre ou en pichet.',
   ],
   avis: [
     { texte: 'Really nice restaurant we found by accident. Pasta’s were great!', auteur: 'Tuur S.', source: 'Google, via Wanderlog', placeholder: false },
@@ -122,14 +122,14 @@ export const site: Restaurant = {
   valeurs: [
     'Des plats créés à la minute',
     'Des pâtes fraîches',
-    'La truffe en fil rouge',
+    'De la truffe sur plusieurs plats',
     'Des bouteilles toutes italiennes',
     'Le tiramisu et la mousse au chocolat faits maison',
   ],
   manifeste: {
     avant: 'Une cuisine italienne authentique, soignée et généreuse. Des ',
     lien1: { mot: 'pâtes fraîches', href: '/pates/' },
-    milieu: ', de la truffe, des plats créés à la minute, et une ',
+    milieu: ', de la truffe, des plats créés à la minute et des ',
     lien2: { mot: 'bouteilles toutes italiennes', href: '/carte/#vins-rouges-italiens' },
     apres: '.',
   },
