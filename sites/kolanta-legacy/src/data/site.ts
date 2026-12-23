@@ -18,7 +18,7 @@ export const resto = {
   instagram: 'https://www.instagram.com/restaurant.kolantanamur/',
   tiktok: 'https://www.tiktok.com/@restaurantkolanta',
   tva: 'BE0476431534',
-  cuisine: 'Thaïlandaise, asiatique, options végétariennes',
+  cuisine: 'Thaïlandaise, asiatique, « vegan friendly »',
   services: 'Climatisation',
   paiement: 'Visa, Mastercard, Bancontact, espèces',
 };
