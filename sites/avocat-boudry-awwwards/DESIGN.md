@@ -85,7 +85,7 @@ Points 19 à 47 (phase 2) :
 32. [x] Trois traitements, dans le verbe (remplir depuis la borne, tracer la limite, épaissir le trait).
 33. [x] Survols sous `@media (hover: hover)`, mêmes états sur `:focus-visible` et `:active` ; en mouvement réduit, états instantanés (transitions à `none`).
 34. [x] Liens texte soulignés au repos (`.lien`, `.pied a`).
-35. [ ] Phase 3 (`report.json`).
+35. [x] `report.json` de l’accueil (phase 3) : 0 violation axe sérieuse, CLS 0.001 bureau et 0 mobile, 60 i/s, aucun débordement.
 36. [x] Immobilité écrite (ci-dessus).
 37. [x] Curseur natif, aucun suiveur ; rien ne dépend du survol au toucher (pointeur ignoré si `isTouch()`).
 38. [x] Ni blur, ni `box-shadow`, ni `will-change`.
@@ -93,6 +93,16 @@ Points 19 à 47 (phase 2) :
 40. [x] GL sans objet (Concept Card) ; `#gl` absent.
 41. [x] Sans objet.
 44. [x] Lien d'évitement premier arrêt de tabulation, anneau orange 3 px partout ; parcelles au clavier : remplissage pierre bleue et texte blanc (contrôle Playwright).
-45. [ ] Phase 3 (contrastes mesurés) ; boutons sur fond sombre au survol : texte blanc sur orange.
+45. [x] 0 violation axe sérieuse ou critique sur les 7 pages (axe, bureau et mobile) ; 20 « contrastNeedsReview » relus sur planche (encre sur pierre pâle, blanc sur ardoise) ; boutons sur fond sombre au survol : blanc sur orange.
 46. [x] Texte réel partout, aucun canvas.
 47. [x] Boutons 52 px (« Appeler », « Prendre rendez-vous »), liens de navigation 48 px.
+
+## QA (phase 3, 23/12/2026)
+42. [x] `lang="fr"`, un h1 par page (contrôle sur 7 pages), landmarks ; pied du cabinet placé dans une section nommée pour ne garder qu’un `contentinfo` (celui de KYW).
+43. [x] Canonical, OG, `twitter:card`, sitemap lié (`sitemap-index.xml`), JSON-LD `LegalService` (grep sur `dist/`).
+48-52. [x] Aucune image de contenu ; LCP mobile bridé 920 ms (accueil) et 852 ms (matières), texte (QA-build.md) ; CLS 0 ; page la plus lourde 135 Ko, JS 60 Ko gz (`audit.mjs`) ; 60 i/s.
+53-55. [x] Aucun tiret cadratin (grep) ; audit : 0 phrase répétée ; « Appeler » ou numéro et « Prendre rendez-vous » sur les pages.
+56-57. [x] Aucun placeholder ; aucune photo, donc aucun crédit photo.
+58. [x] Grep du § 9 : « garanti » (garantie locative, garantie décennale), « gagn » (phrase du cabinet, « peuvent faire gagner du temps et de l’argent »), « expert » (expertise), « succès » (honoraire complémentaire publié, base due) : aucun manquement retenu ; tarif de première session accompagné de ce qu’il couvre et d’un lien vers la méthode ; formulaire `mailto:` avec mise en garde ; page Mentions.
+58bis-60. [x] Meta robots sur chaque page (grep vide) ; `KywFooter` partout ; 0 requête en échec sur les 7 pages.
+61-63. [ ] Pas d’outil Agent : auto-notation, non indépendante (RAPPORT.md). Aucun accessoire retiré de plus : le repos est déjà immobile et il n’y a ni loader, ni GL, ni curseur.
