@@ -30,18 +30,23 @@ const sujets = (m) => m.blocs.flatMap((b) => [b.titre, b.texte, ...(b.liste ?? [
     const etat = document.querySelector('#sujet-etat');
     const lignes = [...document.querySelectorAll('[data-sujets]')];
     const plat = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, ' ').toLowerCase();
+    // Mots d'usage renvoyant à un terme des listes publiées.
+    const synonymes = { garde: 'hebergement', heritage: 'succession' };
+    const vides = ['de', 'des', 'du', 'la', 'le', 'les', 'un', 'une', 'en', 'et'];
+    const debut = (texte, mot) => new RegExp(`(^|[^a-z0-9])${mot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(texte);
     const filtrer = () => {
       const brut = champ.value.trim();
       const q = plat(brut);
       let n = 0;
       for (const li of lignes) {
         const sujets = JSON.parse(li.dataset.sujets);
-        const trouves = q.length > 1 ? sujets.filter((s) => plat(s).includes(q)) : [];
-        const garde = q.length < 2 || trouves.length > 0;
+        const mots = q.split(/\s+/).filter((m) => m.length > 1 && !vides.includes(m)).map((m) => synonymes[m] ?? m);
+        const trouves = sujets.filter((s) => mots.some((m) => debut(plat(s), m)));
+        const garde = mots.length === 0 || mots.every((m) => trouves.some((s) => debut(plat(s), m)));
         li.hidden = !garde;
         if (garde) n += 1;
         const zone = li.querySelector('.registre__trouve');
-        const details = trouves.slice(2).filter((s) => s !== sujets[1]).slice(0, 2);
+        const details = (garde ? trouves : []).filter((s) => s !== sujets[0] && s !== sujets[1]).slice(0, 2);
         zone.textContent = details.join(' · ');
         zone.hidden = details.length === 0;
       }

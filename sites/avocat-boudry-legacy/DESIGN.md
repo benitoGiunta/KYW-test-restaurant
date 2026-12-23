@@ -14,6 +14,7 @@ Macrostructure Index-First (registre) sur site multipage. Empreinte : Heading Ep
 Draw 7f1391 (Marquee Hero, Counter, bannière, mast) : gardé Counter et mast ; échanges : pas de barre rétractable (menu d'origine conservé, 5 liens), pas de Switcher midi/soir ni de créneaux (sans objet, rien d'inventé), pas d'horaires (non publiés), prix hors du hero (déontologie § 2.7).
 Dérogations : carrousel retiré (18) ; images de banque et clichés retirés (83) ; envoi `data-endpoint=""` (70) ; carte devenue lien.
 Test miroir : un voisin aurait la même grille ; la différence tient au registre des quatre matières du cabinet et à l'étiquette « Toute la Belgique » liée au droit des étrangers.
+Révision 1 : le nom de chaque matière est souligné en permanence (accent, 2 px) pour se lire comme un lien au toucher ; survol et focus passent à 4 px. Le titre de la consultation reprend le corps des autres h2.
 
 ## Thème et jetons (depuis tokens.css)
 - `--color-error` : oklch(52% 0.19 27)
