@@ -88,9 +88,9 @@ export const site: Restaurant = {
   ],
   histoire: [
     'Escale en Vue ! est une terrasse et un restaurant saisonniers à Dave, section de Namur, au-dessus de la vallée.',
-    'Toutes les tables sont dehors. On y vient du jeudi soir au dimanche après-midi, le temps d’une saison : en 2026, du 19 juin au 6 septembre.',
-    'La cuisine se veut fraîcheur, créative, familiale et locale, avec toujours une alternative végé. Les produits viennent d’artisans locaux et d’une coopérative de paysans-artisans.',
-    'Le jardin donne les tomates et les aubergines de la parmigiana de fin d’été. La carte des bières fait une place aux trappistes et aux bières régionales.',
+    'Toutes les tables sont dehors. On y vient en saison, du jeudi soir au dimanche après-midi. En 2026, c’était du 19 juin au 6 septembre.',
+    'La cuisine est fraîcheur, créative, familiale et locale, avec toujours une alternative végé. Les produits viennent d’artisans locaux et d’une coopérative de paysans-artisans.',
+    'Le jardin donne les tomates et les aubergines de la parmigiana de fin d’été. La carte des bières compte des trappistes et des bières régionales.',
   ],
   photos: [
     photo('/photos/terrasse-parasol.webp', 'Terrasse en gravier avec un parasol rouge et la vue sur la vallée', 1024, 768),

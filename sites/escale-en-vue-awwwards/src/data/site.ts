@@ -46,27 +46,27 @@ export interface Categorie { id: string; titre: string; note?: string; plats: Pl
 export const carte: Categorie[] = [
   { id: 'table', titre: 'À poser sur la table', plats: [
     { nom: 'Apéro planchette', description: 'Du jeudi soir au dimanche midi.', prix: null, photo: 'planchette' },
-    { nom: 'Plat du jour maison', description: 'Sur réservation à partir du vendredi soir. Parmigiana, tagliatelles fraîches, filet de poulet mariné, selon les posts de la saison 2026.', prix: null, },
+    { nom: 'Plat du jour maison', description: 'Sur réservation à partir du vendredi soir. Par exemple, en 2026 : parmigiana, tagliatelles fraîches ou filet de poulet mariné.', prix: null, },
     { nom: 'Variante végé', description: 'Une alternative végétarienne accompagne toujours les plats.', prix: null },
   ] },
   { id: 'verre', titre: 'À boire', plats: [
-    { nom: 'Bières trappistes', description: 'Achel, Chimay, Gregorius, La Trappe, Orval, Rochefort, Westmalle.', prix: null, photo: 'trappistes' },
-    { nom: 'Bières régionales', description: 'Une place faite aux brasseurs de la région.', prix: null },
-    { nom: 'Softs de qualité', description: 'Mentionnés par la maison, sans détail.', prix: null },
+    { nom: 'Bières trappistes', description: 'Sur la photo de la maison : Achel, Chimay, Gregorius, La Trappe, Orval, Rochefort et Westmalle, entre autres.', prix: null, photo: 'trappistes' },
+    { nom: 'Bières régionales', description: 'Des bières de brasseurs de la région.', prix: null },
+    { nom: 'Softs de qualité', description: 'Le détail n’est pas publié.', prix: null },
   ] },
 ];
 
 export const equipe = [{ nom: 'Olivier Evrard', role: 'Titulaire de l’établissement' }];
 
 export const histoire = [
-  'Escale en Vue ! est une terrasse et un restaurant saisonniers posés à Dave, au-dessus de la vallée.',
-  'Toutes les tables sont dehors. On y vient du jeudi soir au dimanche après-midi, le temps d’une saison courte.',
-  'La cuisine se veut fraîche, créative, familiale et locale, avec des produits d’artisans et d’une coopérative de paysans-artisans, et des tomates et aubergines du jardin pour la parmigiana de fin d’été.',
+  'Escale en Vue ! est une terrasse et un restaurant saisonniers à Dave, au-dessus de la vallée.',
+  'Toutes les tables sont dehors. En saison, elle ouvre du jeudi soir au dimanche après-midi.',
+  'La cuisine est fraîche, créative, familiale et locale, avec des produits d’artisans et d’une coopérative de paysans-artisans, et des tomates et aubergines du jardin pour la parmigiana de fin d’été.',
 ];
 
 export const pratique = [
   { titre: 'Tables', texte: 'Tables en extérieur uniquement.' },
   { titre: 'Paiement', texte: 'Carte bancaire acceptée.' },
-  { titre: 'Parking', texte: 'Parking gratuit.' },
+  { titre: 'Parking', texte: 'Parking gratuit (à confirmer).' },
   { titre: 'Végétarien', texte: 'Une alternative végé est prévue à chaque plat.' },
 ];
