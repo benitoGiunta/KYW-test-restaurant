@@ -75,3 +75,4 @@
 - 2026-12-23 · repasse anti-slop (bos-taurus) : gabarit Braise, les états statiques `html[data-start='90'|'20']` de tokens.css n'ont pas `--c-on-accent` (bouton 2,9:1 avant JS) ; ses boucles (marquee, halo, frémissement `.couche--sauce` repeat -1) sont invisibles à Impeccable.
 - 2026-12-23 · repasse anti-slop (bos-taurus) : les insécables sont tantôt U+00A0, tantôt `&nbsp;` dans les sources ; grep la ligne avant de la remplacer. Un `0.8em` sur un détail déjà en text-sm donne 11,2 px, non signalé par Impeccable.
 - 2026-12-23 · repasse anti-slop (bos-taurus legacy) : en legacy, les formules creuses viennent souvent du texte du site actuel du client : retirer les tics sans changer la voix.
+- 2026-12-23 · repasse anti-slop (le-mechoui) : un h1 allongé par la réécriture peut être rogné à 390 px sans débordement de scrollWidth (overflow masqué) : regarder la capture 390 après chaque titre changé.
