@@ -94,7 +94,7 @@ export const evenementsPrives = ['Team buildings avec des activités sur mesure'
 export const faq: { theme: string; items: [string, string][] }[] = [
   { theme: 'Horaires et localisation', items: [
     ['Quels sont les horaires d’ouverture de Chez Guillaume ?', 'Du lundi au samedi : 18 h 00 à minuit. Dimanche : 10 h 00 à 18 h 00. Pour les spectacles du soir, une table vous est automatiquement attribuée pour le repas une fois votre ticket acheté sur notre site.'],
-    ['Où se trouve Chez Guillaume ?', 'Rue Lelièvre 4, 5000 Namur, juste en face de la place Saint-Aubain. Facile à trouver, difficile à oublier.'],
+    ['Où se trouve Chez Guillaume ?', 'Rue Lelièvre 4, 5000 Namur, juste en face de la place Saint-Aubain.'],
     ['À quelle heure arriver pour le repas du soir ?', 'Pour un timing optimal, nous vous conseillons d’arriver entre 18 h 00 et 19 h 00.'],
     ['À quelle heure arriver pour le buffet brunch ?', 'Le brunch est servi entre 11 h 30 et 14 h 00. Nous vous conseillons d’arriver entre 11 h 30 et 13 h 00, pour profiter du buffet tranquillement avant sa fermeture à 14 h 00. Le spectacle commence à 15 h 00.'],
   ] },

@@ -61,7 +61,7 @@ const photo = (src: string, alt: string, largeur: number, hauteur: number): Phot
 export const site: Restaurant = {
   slug: 'chez-guillaume',
   nom: 'Chez Guillaume',
-  baseline: 'Restaurant et comedy club au cœur de Namur. On y rit, on y mange, on y vit !',
+  baseline: 'Restaurant et comedy club à Namur. On y rit, on y mange, on y vit !',
   description:
     'Chez Guillaume, restaurant et comedy club à Namur : repas avant le spectacle du mercredi au samedi, brunch et stand-up le dimanche.',
   url: 'https://chezguillaume.be',
@@ -128,7 +128,7 @@ export const site: Restaurant = {
   ],
   histoire: [
     "Chez Guillaume ouvre ses portes en janvier 2025, rue Lelièvre, en face de la place Saint-Aubain. Derrière le nom, l'humoriste namurois Guillaume Wattecamps, alias GuiHome.",
-    "L'idée tient en une phrase : un restaurant et un comedy club sous le même toit. Du mercredi au samedi, le repas est servi entre 18h30 et 20h30, juste avant le spectacle ; le dimanche, le brunch précède la scène.",
+    "Le restaurant et le comedy club sont sous le même toit. Du mercredi au samedi, le repas est servi entre 18h30 et 20h30, juste avant le spectacle ; le dimanche, le brunch précède la scène.",
     "À l'ouverture, la cuisine est confiée à Tamara Truyts, ancienne sous-cheffe de Julien Malaisse (ELLE.be, janvier 2025). Chaque mois, trois menus : Bonne Maman, Cheffe et végétarien, en 2 ou 3 services.",
     "Les plats et les cocktails sont préparés dans la cuisine et au bar de la maison, avec des produits locaux et des recettes de saison.",
   ],
@@ -200,7 +200,7 @@ export const site: Restaurant = {
     { texte: 'Vins bio', placeholder: false },
   ],
   privatisation: { phrase: "Le lieu se privatise pour vos team buildings, vos anniversaires et vos soirées d'entreprise, stand-up privé compris si vous le souhaitez.", placeholder: false },
-  quartier: { phrase: 'Rue Lelièvre, en face de la place Saint-Aubain, au cœur de Namur.', placeholder: false },
+  quartier: { phrase: 'Rue Lelièvre, en face de la place Saint-Aubain, à Namur.', placeholder: false },
   bonCadeau: { phrase: "Le bon cadeau s'offre par virement, avec la preuve envoyée par e-mail, ou en version papier sur place.", url: 'https://chezguillaume.be/bon-cadeau/' },
   programmation: { phrase: "Les artistes, les dates et les tickets de chaque soirée sont publiés sur l'agenda de la billetterie.", url: 'https://chezguillaume.be/#agenda' },
   faq: [
