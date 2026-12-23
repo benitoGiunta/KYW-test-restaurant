@@ -790,8 +790,8 @@ export const site: Restaurant = {
   histoire: [
     "La brasserie a ouvert le 13 juillet 1984, avenue Albert Ier, à l'emplacement de l'ancien café Le Sportman, près de l'hôpital Saint-Camille. Maurice Druart, que tout le monde appelle Momo, l'a lancée.",
     "Teresa, originaire de Tropea en Calabre, l'a rejoint quelques mois plus tard. Aujourd'hui associés, ils dirigent la maison ensemble : environ 120 couverts et une équipe de neuf personnes.",
-    "Le chef Philippe Huens a tenu les fourneaux pendant vingt-huit ans. La carte reste celle d'une vraie brasserie : croquettes artisanales, boulettes, vol-au-vent maison, cordon bleu maison, avec la viande de Famenne et le fromage de Maredsous.",
-    "Dedans, des banquettes bleu-vert, des lampes suspendues, un mur de briques sombres. Dehors, une terrasse sur l'avenue. On y vient en famille, entre amis, pour un repas qui se partage."
+    "Le chef Philippe Huens a tenu les fourneaux pendant vingt-huit ans. À la carte, des croquettes artisanales, des boulettes, le vol-au-vent et le cordon bleu maison, avec la viande de Famenne et le fromage de Maredsous.",
+    "Dedans, des banquettes bleu-vert, des lampes suspendues, un mur de briques sombres. Dehors, une terrasse sur l'avenue. On y vient en famille ou entre amis, et on partage les plats."
   ],
   equipe: [
     {
@@ -932,7 +932,7 @@ export const guinguette = {
   manifeste: {
     titre: ['Produits frais,', 'tradition et nouveauté'],
     motItalique: 'nouveauté',
-    texte: "Une brasserie moderne et contemporaine, inspirée des bistrots parisiens, familiale et conviviale. Bœuf de Famenne, fromage de Maredsous, Gin et Houppe de Namur : la région est dans l'assiette.",
+    texte: "Une brasserie familiale inspirée des bistrots parisiens. Le bœuf vient de Famenne et le fromage de Maredsous. Au verre, le Gin et la Houppe de Namur.",
   },
   finale: 'À table !',
 };
