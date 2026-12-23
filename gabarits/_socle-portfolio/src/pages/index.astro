@@ -1,0 +1,100 @@
+---
+// Accueil de démonstration : utilise chaque composant. Les sections dont la donnée est null (avis, forfaits,
+// certifications…) ne sont pas rendues : c'est la preuve que rien ne s'affiche à la place.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Personne from '../components/Personne.astro';
+import Faq from '../components/Faq.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { fr, liste } from '../lib/fr';
+import { u } from '../lib/url';
+const principal = parcoursPrincipal();
+const photoHeros = site.realisations?.[0]?.photos?.[0] ?? null;
+---
+<Base type="accueil" image={photoHeros}
+  description={fr(`${e.nom} rénove maisons et appartements à ${e.adresse?.commune ?? 'Namur'} : visite sur place, devis poste par poste, un seul responsable de chantier.`)}>
+  <section class="section heros">
+    <div class="enveloppe pile">
+      <h1>{fr(`Rénovation à ${e.adresse?.commune ?? 'Namur'}`)}</h1>
+      {e.slogan && <p class="chapeau">{e.slogan}</p>}
+      <div class="actions">
+        {principal && <a class="bouton bouton--principal" href={u('/contact/')}>{principal.libelle_court}</a>}
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+    {photoHeros && (
+      <div class="enveloppe cadre" style="--ratio: 16 / 9; margin-top: 2rem">
+        <Photo src={photoHeros} sizes="(min-width: 1200px) 1152px, calc(100vw - 2rem)" prioritaire />
+      </div>
+    )}
+  </section>
+
+  {site.services && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre" data-motion>Ce que nous faisons</h2>
+        <ul class="grille">
+          {site.services.map((s) => (
+            <li class="pile" data-motion>
+              {s.photo && <div class="cadre"><Photo src={s.photo} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" /></div>}
+              <h3><a href={u(`/services/#${s.id}`)}>{s.nom}</a></h3>
+              {s.resume && <p>{s.resume}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {site.realisations && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Chantiers</h2>
+        <ul class="grille">
+          {site.realisations.map((r) => (
+            <li class="pile" data-motion>
+              {r.photos?.[0] && <div class="cadre"><Photo src={r.photos[0]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" /></div>}
+              <h3>{r.titre}</h3>
+              {(r.commune || r.annee) && <p class="chapeau">{[r.commune, r.annee].filter(Boolean).join(', ')}</p>}
+              {r.texte && <p>{r.texte}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {site.avis && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Ils nous ont confié leur maison</h2>
+        <ul class="grille">{site.avis.map((a) => <li><blockquote><p>{a.texte}</p>{a.auteur && <footer>{a.auteur}</footer>}</blockquote></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {site.equipe && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">L’équipe</h2>
+        <ul class="grille">{site.equipe.map((p) => <Personne personne={p} as="li" sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw" />)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section" data-fond="sombre">
+    <div class="enveloppe grille">
+      <div class="pile">
+        <h2 class="section__titre">Nous joindre</h2>
+        {site.zone?.communes && <p>{fr(`Nous intervenons à ${liste(site.zone.communes)}.`)}</p>}
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+      </div>
+      <Horaires />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe"><Faq items={site.faq} /></div>
+  </section>
+</Base>

@@ -1,0 +1,60 @@
+---
+// Page intérieure type : fil d'Ariane, sections par service (ancres), méthode, FAQ ; JSON-LD BreadcrumbList,
+// FAQPage et Service produits par SEO.astro.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Faq from '../components/Faq.astro';
+import { site, e, parcoursPrincipal } from '../data/site';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const principal = parcoursPrincipal();
+const ariane = [{ libelle: 'Services', href: u('/services/') }];
+const premier = site.services?.[0] ?? null;
+---
+<Base title="Services" type="service" ariane={ariane} faq={site.faq} image={premier?.photo}
+  service={premier ? { nom: premier.nom, description: premier.resume } : null}
+  description={fr(`Rénovation intérieure, extension et isolation par ${e.nom} : ce qui est compris dans chaque service et comment se déroule le chantier.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Services</h1>
+      <p class="chapeau">{fr('Chaque service est décrit avec ce qu\'il comprend. Le devis reprend les mêmes postes.')}</p>
+    </div>
+  </section>
+
+  {site.services?.map((s) => (
+    <section class="section" id={s.id}>
+      <div class="enveloppe grille">
+        <div class="pile">
+          <h2 class="section__titre">{s.nom}</h2>
+          {s.resume && <p>{s.resume}</p>}
+          {s.inclus && (
+            <>
+              <h3>Compris</h3>
+              <ul class="pile">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+            </>
+          )}
+          {s.prix && <p><strong>{s.prix}</strong></p>}
+          {principal && <p><a class="bouton bouton--principal" href={u('/contact/')}>{principal.libelle_court}</a></p>}
+        </div>
+        {s.photo && <div class="cadre" data-motion="fondu"><Photo src={s.photo} sizes="(min-width: 1024px) 560px, 100vw" /></div>}
+      </div>
+    </section>
+  ))}
+
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Comment se passe un chantier</h2>
+        <ol class="grille">
+          {site.methode.map((m, i) => (
+            <li class="pile"><p class="chapeau">{String(i + 1).padStart(2, '0')}</p><h3>{m.titre}</h3>{m.texte && <p>{m.texte}</p>}{m.duree && <p>{m.duree}</p>}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section"><div class="enveloppe"><Faq items={site.faq} /></div></section>
+</Base>
