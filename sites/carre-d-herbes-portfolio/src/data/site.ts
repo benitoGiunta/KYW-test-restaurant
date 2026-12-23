@@ -65,7 +65,7 @@ export const site: Restaurant = {
   reservation: {
     outil: 'téléphone',
     url: 'https://carredherbes.be/reservations/',
-    note: "La réservation se fait par téléphone, du mercredi au dimanche à partir de 10h. Pour les jours de fermeture, le formulaire de contact du restaurant prend le relais.",
+    note: "La réservation se fait par téléphone, du mercredi au dimanche à partir de 10h. Les jours de fermeture, utilisez le formulaire de contact du restaurant.",
   },
   horaires: [
     { jour: 'lundi', creneaux: [], note: 'fermé' },
@@ -119,8 +119,8 @@ export const site: Restaurant = {
   ],
   bonCadeau: { montants: 'de la valeur de votre choix, ou deux menus au choix', texte: 'Valable 6 mois, sauf le samedi soir. Retrait au restaurant.', placeholder: false },
   histoire: [
-    "Le chef Damien Herbay a fait son apprentissage sous la direction d'Éric Briffard, puis s'est perfectionné aux Forges du Pont d'Oye, à La Table des Guilloux et à L'Air du Temps. Un jour, il réalise son rêve : ouvrir les portes de sa maison.",
-    "Le nom du lieu a trois sources : la tour carrée de la façade, le carré potager d'aromates du jardin, et un clin d'œil au nom du chef, Herbay.",
+    "Le chef Damien Herbay a fait son apprentissage sous la direction d'Éric Briffard, puis s'est perfectionné aux Forges du Pont d'Oye, à La Table des Guilloux et à L'Air du Temps. Il réalise ensuite son rêve en ouvrant sa propre maison.",
+    "Le nom vient de la tour carrée de la façade et du carré potager d'aromates du jardin. C'est aussi un clin d'œil au nom du chef, Herbay.",
     "Une maison de bord de Meuse entièrement rénovée, un parc arboré de plus de 28 ares, une terrasse au calme. Tout ce qui est proposé à la dégustation est fait maison, avec des produits locaux de saison.",
     "Damien Herbay est au fourneau, Anne-Sophie Gevaert-Herbay vous accueille en salle.",
   ],

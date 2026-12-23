@@ -1,6 +1,6 @@
 // Module pilote « Un carré, des assiettes ». Une variable : la mise en place (le carré cherche l'assiette).
-// - Repos (startIdle) : le carré du hero tourne lentement autour de l'assiette, à vitesse constante, comme une
-//   main qui ajuste le dressage ; il se met en pause hors écran.
+// - Repos (startIdle) : le carré du hero fait un seul tour (moins de 5 s) autour de l'assiette, comme une
+//   main qui ajuste le dressage, puis se pose ; il se met en pause hors écran.
 // - Pointeur : le carré se décale vers le pointeur (on recentre l'assiette dans son cadre).
 // - Défilement : chaque assiette marquée [data-tournette] tourne avec la distance parcourue (la tournette du chef).
 // - Signature « Compter les assiettes » : les ronds de chaque menu se posent un par un (stagger 60 ms) à l'entrée.
@@ -10,7 +10,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, onScroll, ease, prefersReducedMotion, isTouch } from '../engine';
 
 const RAYON = 0.022; // orbite du carré, en fraction de sa largeur
-const PERIODE = 9; // secondes par tour (vitesse constante : pas de point mort, visible par idleMotion)
+const PERIODE = 4.5; // durée du tour unique, en secondes (pas de boucle infinie)
 
 function startIdle(carre: HTMLElement) {
   const setX = gsap.quickSetter(carre, 'x', 'px');
@@ -28,7 +28,7 @@ function startIdle(carre: HTMLElement) {
   const tick = (_t: number, dt: number) => {
     if (!visible) return;
     const w = carre.offsetWidth;
-    angle += (dt / 1000) * ((Math.PI * 2) / PERIODE);
+    angle = Math.min(Math.PI * 2, angle + (dt / 1000) * ((Math.PI * 2) / PERIODE));
     ptr.x += (ptr.tx - ptr.x) * 0.06;
     ptr.y += (ptr.ty - ptr.y) * 0.06;
     setX(Math.cos(angle) * w * RAYON + ptr.x * w * 0.03);
