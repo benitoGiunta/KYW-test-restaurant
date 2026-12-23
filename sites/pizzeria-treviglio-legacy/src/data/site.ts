@@ -9,7 +9,7 @@ export const site = {
   email: 'info@pizzeriatreviglio.be',
   tva: 'TVA BE 0781.581.854',
   societe: 'TREVIGLIO SRL',
-  itineraire: 'https://www.google.com/maps/search/?api=1&query=50.45969,4.84142',
+  itineraire: 'https://www.google.com/maps/search/?api=1&query=Pizzeria+Treviglio%2C+Rue+Georges+Emmanuel+3%2C+5020+Flawinne',
   facebook: 'https://www.facebook.com/profile.php?id=100088617854588',
   instagram: 'https://www.instagram.com/trevigliopizzeria/',
   vitrine: 'https://pizzeriatreviglio.be',
