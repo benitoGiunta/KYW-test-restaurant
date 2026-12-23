@@ -1,54 +1,37 @@
-// Module pilote du concept « kenbaiki » (distributeur de tickets) : une variable, la VEILLE de la machine
-// (vitesse de l'afficheur, respiration des lampes), réveillée par le pointeur et par chaque appui de touche.
-// Elle est distribuée à : l'afficheur défilant (hero et têtes de page), la lampe d'en-tête, le panneau des touches A à E
-// (la touche s'enfonce, son ticket sort en clip-path) et le ticket de la 404 qui s'imprime.
+// Module pilote du concept « kenbaiki » (distributeur de tickets) : l'afficheur (hero et têtes de page) avance au défilement
+// et aux appuis, le panneau des touches A à E (la touche s'enfonce, son ticket sort en clip-path) et le ticket de la 404 qui s'imprime.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, ease, prefersReducedMotion } from '../engine';
 
-const VEILLE = 34; // px/s de l'afficheur au repos
-const etat = { reveil: 0 }; // 0 = veille, monte avec le pointeur et les appuis, retombe seul
+const VEILLE = 34; // px/s de base de l'afficheur après un appui
+const etat = { reveil: 0 }; // 0 = à l'arrêt, monte avec les appuis, retombe seul
 const reveiller = (n: number) => { etat.reveil = Math.min(1, etat.reveil + n); };
 
 const CACHE = 'inset(0% 0% 100% 0%)';
 const PLEIN = 'inset(0% 0% 0% 0%)';
 
-/** Repos : l'afficheur défile à vitesse constante (revient par l'autre bout), la lampe d'en-tête respire. */
-function startIdle(): () => void {
+/** L'afficheur avance avec le défilement de la page et après un appui de touche, puis s'arrête : aucune boucle au repos. */
+function startAfficheur(): () => void {
   const bandes = [...document.querySelectorAll<HTMLElement>('.afficheur__bande')];
-  const lampe = document.querySelector<HTMLElement>('.lampe--tete');
-  const visibles = new Map<HTMLElement, boolean>();
-  const largeurs = new Map<HTMLElement, number>();
   const pos = new Map<HTMLElement, number>();
-  const mesurer = () => bandes.forEach((b) => largeurs.set(b, (b.firstElementChild as HTMLElement | null)?.offsetWidth || 0));
-  mesurer();
-  const io = new IntersectionObserver((es) => es.forEach((e) => visibles.set(e.target as HTMLElement, e.isIntersecting)));
-  const ro = new ResizeObserver(mesurer);
-  bandes.forEach((b) => { io.observe(b); ro.observe(b); pos.set(b, 0); });
-  let t = 0;
+  let dernierY = scrollY;
   const tick = (_time: number, dt: number) => {
     const s = Math.min(dt, 64) / 1000;
-    etat.reveil *= Math.pow(0.25, s); // retombe en veille en ~2 s
-    t += s * (1 + etat.reveil * 2);
-    const vitesse = VEILLE * (1 + etat.reveil * 3.5);
+    etat.reveil = etat.reveil < 0.02 ? 0 : etat.reveil * Math.pow(0.25, s);
+    const pas = Math.abs(scrollY - dernierY) * 0.5 + etat.reveil * VEILLE * 3 * s;
+    dernierY = scrollY;
+    if (!pas) return;
     bandes.forEach((b) => {
-      const w = largeurs.get(b) || 0;
-      if (!w || !visibles.get(b)) return;
-      const x = gsap.utils.wrap(-w, 0, (pos.get(b) || 0) - vitesse * s);
+      const w = (b.firstElementChild as HTMLElement | null)?.offsetWidth || 0;
+      if (!w) return;
+      const x = gsap.utils.wrap(-w, 0, (pos.get(b) || 0) - pas);
       pos.set(b, x);
       gsap.set(b, { x });
     });
-    if (lampe) gsap.set(lampe, { opacity: 0.62 + 0.38 * (0.5 + 0.5 * Math.sin((t * Math.PI * 2) / 3)) });
   };
   gsap.ticker.add(tick);
-  const bouge = (e: PointerEvent) => reveiller(Math.min(40, Math.abs(e.movementX) + Math.abs(e.movementY)) / 600);
-  addEventListener('pointermove', bouge, { passive: true });
-  return () => {
-    gsap.ticker.remove(tick);
-    removeEventListener('pointermove', bouge);
-    io.disconnect();
-    ro.disconnect();
-  };
+  return () => gsap.ticker.remove(tick);
 }
 
 /** Signature : panneau des touches A à E. Une touche appuyée à la fois, son ticket sort du bas. */
@@ -130,7 +113,7 @@ export function initKenbaiki() {
     const root = document.querySelector<HTMLElement>('[data-panneau]');
     if (root) off.push(panneau(root, reduit));
     if (!reduit) {
-      off.push(startIdle());
+      off.push(startAfficheur());
       const t = document.querySelector<HTMLElement>('[data-imprime]');
       if (t) imprimer(t, intro);
     }
