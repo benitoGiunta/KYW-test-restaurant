@@ -10,6 +10,8 @@ import { ease, isTouch, onPage, onScroll, prefersReducedMotion } from '../engine
 gsap.registerPlugin(ScrollTrigger);
 
 const VITESSE = 5; // degrés par seconde au repos (mesuré pour idleMotion, voir DESIGN.md)
+const REPOS_MS = 4800; // le disque tourne au repos puis s’arrête (pas de boucle de plus de 5 s)
+let repos = 0;
 const etat = { angle: 0, elan: 0, x: 0, vise: 0 };
 let cibles: HTMLElement[] = [];
 const visibles = new Set<HTMLElement>();
@@ -22,7 +24,10 @@ function appliquer() {
 
 function tic(_t: number, dt: number) {
   const r = gsap.ticker.deltaRatio();
-  etat.angle = (etat.angle + (VITESSE * dt) / 1000) % 360;
+  if (repos < REPOS_MS) {
+    etat.angle = (etat.angle + (VITESSE * dt) / 1000) % 360;
+    repos += dt;
+  }
   if (isTouch()) etat.vise *= Math.pow(0.9, r);
   etat.x += (etat.vise - etat.x) * (1 - Math.pow(0.94, r));
   appliquer();
@@ -49,6 +54,7 @@ export function startIdle() {
 
   onPage(() => {
     cibles = [...document.querySelectorAll<HTMLElement>('[data-cadran]')];
+    repos = 0;
     if (!cibles.length) return;
     const io = new IntersectionObserver((entrees) => {
       entrees.forEach((e) => (e.isIntersecting ? visibles.add(e.target as HTMLElement) : visibles.delete(e.target as HTMLElement)));

@@ -66,12 +66,12 @@ export const site: Restaurant = {
   nomLignes: ['Les', 'Coulisses'],
   baseline: 'Cuisine française de saison, à Floreffe. Midi et soir, du mardi au samedi.',
   description:
-    'Les Coulisses, restaurant à Floreffe : la carte de saison, les formules du midi, les horaires et la réservation, lus en un coup d\'œil.',
+    'Les Coulisses, restaurant à Floreffe : la carte de saison, les formules du midi, les horaires et la réservation.',
   url: 'https://lescoulissesdenamur.be',
   typeCuisine: 'Cuisine française et belge de saison',
   adresse: { rue: 'Rue Emile Lessire', numero: '1', cp: '5150', commune: 'Floreffe', pays: 'BE' },
   acces: [
-    { texte: 'Le restaurant a déménagé : il vous accueille Rue Emile Lessire 1, à Floreffe.', placeholder: false },
+    { texte: 'Le restaurant a déménagé. Il vous accueille Rue Emile Lessire 1, à Floreffe.', placeholder: false },
     { texte: 'Parking, terrasse et wifi sur place.', placeholder: false },
     { texte: 'Paiement par espèces, Mastercard, Visa ou Maestro.', placeholder: false },
     { texte: 'Les jours fériés, le restaurant ouvre le soir seulement.', placeholder: false },
@@ -156,8 +156,8 @@ export const site: Restaurant = {
     { nom: 'Menu enfant de Noël', prix: '25 €', quand: 'À emporter, mêmes dates', description: 'Scampis tomate-crème ou croquette de fromage ; volaille jaune ou poisson du jour, légumes, purée ; moelleux au chocolat Callebaut.', placeholder: false },
   ],
   histoire: [
-    'Ouvertes depuis 2010, Les Coulisses ont déménagé : la maison vous accueille aujourd\'hui Rue Emile Lessire 1, à Floreffe, avec sa terrasse et son parking.',
-    'Sa carte suit les saisons : cœur de ris de veau, tartare de bœuf « au couteau », gambas rôties et risotto, croquettes au Comté affiné Maison Saint-Aubain. Les plats végétariens et végan, dont un curry jaune de légumes, y ont leur place.',
+    'Ouvertes depuis 2010, Les Coulisses ont déménagé. La maison vous accueille aujourd\'hui Rue Emile Lessire 1, à Floreffe, avec sa terrasse et son parking.',
+    'Sa carte suit les saisons : cœur de ris de veau, tartare de bœuf « au couteau », gambas rôties et risotto, croquettes au Comté affiné Maison Saint-Aubain. Elle propose aussi des plats végétariens et végan, dont un curry jaune de légumes.',
     'Le midi, une carte à part avec une formule lunch en deux ou trois services. Le soir, la cuisine est ouverte de 18h30 à 21h30. Le wifi est à disposition.',
   ],
   notes: [

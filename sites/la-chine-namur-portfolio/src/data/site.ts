@@ -300,8 +300,8 @@ export const site: Restaurant = {
   histoire: [
     'La Chine est une entreprise familiale, gérée depuis plusieurs générations par la famille Chen.',
     'Le restaurant de Namur a ouvert en 2000, après le succès de La Chine à Jemappes, fondé dans les années 80.',
-    'Aujourd’hui, la famille Chen vous accueille comme toujours, Chaussée de Louvain, midi et soir, en salle comme à emporter.',
-    'La carte réunit les classiques de la cuisine chinoise traditionnelle et des plats « spécial Sichuan », du canard laqué aux dim sum cuits à la vapeur, sans oublier les cuisses de grenouilles à l’ail, spécialité maison.',
+    'La famille Chen vous accueille comme toujours Chaussée de Louvain, midi et soir, en salle ou à emporter.',
+    'La carte réunit des classiques de la cuisine chinoise traditionnelle et des plats « spécial Sichuan ». On y trouve du canard laqué, des dim sum cuits à la vapeur et les cuisses de grenouilles à l’ail, spécialité maison.',
   ],
   equipe: [{ nom: 'La famille Chen', role: 'Propriétaires et accueil', rolePlaceholder: false, placeholder: false }],
   avis: [],

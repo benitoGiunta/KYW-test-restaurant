@@ -66,7 +66,7 @@ export const site: Restaurant = {
     { jour: 'lundi', creneaux: [], note: 'fermé (sauf jours fériés)' },
     ouvert('mardi'), ouvert('mercredi'), ouvert('jeudi'), ouvert('vendredi'), ouvert('samedi'), ouvert('dimanche'),
   ],
-  horairesNote: 'Horaires à vérifier : ceux du site actuel du restaurant ; la carte imprimée annonce 12 h à 15 h et 18 h à 22 h.',
+  horairesNote: 'Horaires communiqués par le restaurant. Un coup de fil les confirme avant de venir.',
   paiement: 'Visa, espèces, sans contact.',
   reseaux: [{ nom: 'Facebook', url: 'https://www.facebook.com/p/yummy-ramen-100087011527578/' }],
   autresCanaux: 'Uber Eats et Too Good To Go (paniers surprise) : présence relevée sur le web.',
@@ -90,7 +90,7 @@ export const site: Restaurant = {
   valeurs: ['Des ingrédients de première qualité, les plus frais possible.', 'Des options végétariennes et vegan.'],
   rouleau: {
     titre: 'Les bols',
-    note: 'Douze ramen de la carte, de 9,80 à 16,80 €. La carte complète est sur la page suivante.',
+    note: 'Douze ramen de la carte, de 9,80 à 16,80 €.',
     plats: [
       plat('Tonkotsu ramen', 'ramen tonkotsu', '9,80 €'),
       plat('Shoyu ramen', 'sauce soja', '9,80 €'),
@@ -111,7 +111,7 @@ export const site: Restaurant = {
   phraseHero: 'Ramen, nouilles et gyoza à Namur, du mardi au dimanche, midi et soir.',
   manifeste: {
     titre: 'Un bol chaud, de 9,80 à 16,80 €',
-    texte: 'Tonkotsu, shoyu, miso : la carte aligne dix-neuf bols de ramen, des nouilles sautées, cinq menus à 15,80 € avec gyoza, kara-age, teriyaki, tempura ou version vegan, et des desserts japonais.',
+    texte: 'Tonkotsu, shoyu, miso : la carte compte dix-neuf bols de ramen, des nouilles sautées, cinq menus à 15,80 € avec gyoza, kara-age, teriyaki, tempura ou version vegan, et des desserts japonais.',
   },
 };
 
