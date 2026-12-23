@@ -1,6 +1,6 @@
 ---
 // Folio persistant : § courant, téléphone et « Ouvrir un dossier » sur toutes les pages.
-import { site, telHref, dossier } from '../data/site';
+import { site, telHref, dossier, adresseLigne } from '../data/site';
 import { u } from '../lib/url';
 const { folio = '§ 1' } = Astro.props;
 const [num, ...reste] = folio.split(' ').slice(1);
@@ -13,6 +13,9 @@ const liens = [
 const ici = Astro.url.pathname.replace(/\/+$/, '');
 const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'page' : undefined);
 ---
+<div class="coordonnees">
+  <p class="wrap"><a href={telHref()}>Appeler le {site.telephone}</a><span>{adresseLigne()}</span></p>
+</div>
 <header class="header">
   <div class="wrap header__inner">
     <a class="header__marque" href={u('/')}><span class="mot">Dossier&nbsp;</span>{dossier.reference.replace('Dossier ', '')}</a>
@@ -36,6 +39,19 @@ const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'p
 <script>
   import { gsap } from 'gsap';
   import { prefersReducedMotion } from '../engine';
+  // Sommaire mobile : Échap, toucher hors du volet ou un lien le referment ; le focus revient au bouton.
+  const fermer = (rendreFocus = false) => {
+    const menu = document.querySelector<HTMLDetailsElement>('.menu-mobile[open]');
+    if (!menu) return;
+    menu.open = false;
+    if (rendreFocus) menu.querySelector('summary')?.focus();
+  };
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fermer(true); });
+  document.addEventListener('click', (ev) => {
+    const cible = ev.target as Element;
+    if (!cible.closest?.('.menu-mobile') || cible.closest('.menu-mobile a')) fermer();
+  });
+
   let observateur: IntersectionObserver | null = null;
   document.addEventListener('astro:page-load', () => {
     observateur?.disconnect();

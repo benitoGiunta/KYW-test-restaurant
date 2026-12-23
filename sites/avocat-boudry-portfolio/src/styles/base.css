@@ -110,7 +110,9 @@ details > div { padding-bottom: 1rem; max-width: 62ch; }
 @media (max-width: 900px) {
   .para { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 2); }
   .para__marge:empty { display: none; }
-  .para--premier .para__folio { order: 3; }
+  .para--premier .para__folio:has(nav) { order: 3; }
+  .para__folio > .para__colle { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; align-items: baseline; }
+  .para__folio > .para__colle small { margin-top: 0; }
   .para--premier .para__texte { order: 1; }
   .para--premier .para__marge { order: 2; }
 }
@@ -254,3 +256,37 @@ body { font-size: max(1.0625rem, var(--t-body)); }
 .liste li + li { margin-top: 0.4rem; }
 .tableau th, .tableau td { vertical-align: top; }
 .tableau td { padding-left: 1rem; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Phase 2 · coordonnées dès le premier écran (sous 1100 px, le numéro quitte le folio) ; la bande défile avec la page. */
+.coordonnees { display: none; }
+@media (max-width: 1100px) {
+  .coordonnees { display: block; border-bottom: 1px solid var(--c-line); font-size: var(--t-s); line-height: 1.4; }
+  .coordonnees p { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 1.2rem; padding-block: 0 0.35rem; color: var(--c-muted); }
+  .coordonnees a { display: inline-flex; align-items: center; min-height: 44px; color: var(--c-fg); font-weight: 500; text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 0.3em; white-space: nowrap; }
+}
+.menu-mobile summary { min-height: 44px; }
+.menu-mobile summary::-webkit-details-marker { display: none; }
+.menu-mobile[open] summary { color: var(--c-accent); text-decoration-thickness: 2px; }
+.menu-mobile nav a[aria-current='page'] { color: var(--c-accent); }
+.motion .menu-mobile[open] nav { animation: feuillet 0.35s cubic-bezier(0.165, 0.84, 0.44, 1) both; }
+@keyframes feuillet { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -10% 0); } }
+
+/* Volets (premier rendez-vous) : le signe + se referme en trait ; la réponse s'écrit de haut en bas. */
+details[name='rdv'] summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+details[name='rdv'] summary::-webkit-details-marker { display: none; }
+details[name='rdv'] summary::after { content: '+'; color: var(--c-accent); font-size: var(--t-m); line-height: 1; }
+details[name='rdv'][open] summary::after { content: '−'; }
+.motion details[name='rdv'][open] > div { animation: feuillet 0.5s cubic-bezier(0.165, 0.84, 0.44, 1) both; }
+
+/* Fiche : état de la préparation, survol des champs */
+.fiche .etat:empty { display: none; }
+.fiche .etat { color: var(--c-accent); font-style: italic; }
+@media (hover: hover) { .champ input:not([type='radio']):not([type='checkbox']):hover, .champ select:hover, .champ textarea:hover { border-bottom-style: solid; } .cases label:hover { color: var(--c-accent); } }
+
+/* Cibles de 44 px : sommaires, renvois et liens isolés */
+.sommaire a { min-height: 44px; }
+.link.seul, .footer .link, a.classeur__matiere { min-height: 44px; display: inline-flex; align-items: center; }
+.para__texte .actions > .link { min-height: 44px; display: inline-flex; align-items: center; }
+.footer .link { justify-self: start; }
+.link.seul, .footer .link, .para__texte .actions > .link { background-position: left bottom 0.55rem, left bottom 0.55rem; }
+@media (max-width: 520px) { .coordonnees p { flex-direction: column; align-items: flex-start; } .coordonnees a + span { margin-top: -0.5rem; } }

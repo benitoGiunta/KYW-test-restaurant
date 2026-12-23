@@ -3,7 +3,7 @@
 import { site, matieres, dossier } from '../data/site';
 const choix = [...matieres.map((m) => m.nom), 'Autre ou je ne sais pas'];
 ---
-<form class="fiche" data-fiche data-email={site.email} data-endpoint="" novalidate>
+<form class="fiche" data-fiche data-email={site.email} data-tel={site.telephone} data-endpoint="" novalidate>
   <fieldset class="champ champ--large">
     <legend>Vous êtes</legend>
     <div class="cases">
@@ -21,12 +21,13 @@ const choix = [...matieres.map((m) => m.nom), 'Autre ou je ne sais pas'];
       <label><input type="checkbox" name="samedi" value="oui" /> Plutôt un samedi</label>
     </div>
   </fieldset>
-  <div class="champ"><label for="f-nom">Nom</label><input id="f-nom" name="nom" autocomplete="name" required /><span class="erreur">à compléter</span></div>
-  <div class="champ"><label for="f-tel">Téléphone</label><input id="f-tel" type="tel" name="telephone" autocomplete="tel" required /><span class="erreur">à compléter</span></div>
-  <div class="champ champ--large"><label for="f-sit">Objet de votre demande, en quelques mots</label><textarea id="f-sit" name="objet" rows="3" required></textarea><span class="erreur">à compléter</span></div>
+  <div class="champ"><label for="f-nom">Nom</label><input id="f-nom" name="nom" autocomplete="name" aria-describedby="e-nom" required /><span class="erreur" id="e-nom">à compléter</span></div>
+  <div class="champ"><label for="f-tel">Téléphone</label><input id="f-tel" type="tel" name="telephone" autocomplete="tel" aria-describedby="e-tel" required /><span class="erreur" id="e-tel">à compléter</span></div>
+  <div class="champ champ--large"><label for="f-sit">Objet de votre demande, en quelques mots</label><textarea id="f-sit" name="objet" rows="3" aria-describedby="e-sit" required></textarea><span class="erreur" id="e-sit">à compléter</span></div>
   <p class="champ champ--large mise-en-garde">{dossier.mise_en_garde}</p>
   <p class="champ champ--large petit muted">La validation prépare un e-mail dans votre messagerie : rien n’est envoyé par ce site.</p>
   <div class="champ champ--large actions"><button class="btn btn--stylo" type="submit">Préparer la fiche par e-mail</button></div>
+  <p class="champ champ--large petit etat" data-etat role="status"></p>
 </form>
 
 <script>
@@ -43,11 +44,25 @@ const choix = [...matieres.map((m) => m.nom), 'Autre ou je ne sais pas'];
         champ.setAttribute('aria-invalid', String(vide));
         if (vide) premier ??= champ;
       });
-      if (premier) return (premier as HTMLElement).focus();
+      const etat = form.querySelector<HTMLElement>('[data-etat]')!;
+      if (premier) {
+        etat.textContent = 'La fiche n’est pas complète : voyez les champs annotés.';
+        return (premier as HTMLElement).focus();
+      }
       const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k.replace('_', ' ')} : ${v}`).join('\n');
+      etat.textContent = `Votre messagerie s’ouvre avec la fiche préremplie : il vous reste à l’envoyer. Si rien ne s’ouvre, écrivez à ${form.dataset.email} ou appelez le ${form.dataset.tel}.`;
       location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Ouverture d’un dossier')}&body=${encodeURIComponent(corps)}`;
     };
+    // L'annotation rouge s'efface dès que le champ est rempli.
+    const corriger = (ev: Event) => {
+      const champ = ev.target as HTMLInputElement;
+      if (!champ.required || !champ.value.trim()) return;
+      champ.closest('.champ')!.classList.remove('is-erreur');
+      champ.removeAttribute('aria-invalid');
+      if (!form.querySelector('.is-erreur')) form.querySelector('[data-etat]')!.textContent = '';
+    };
     form.addEventListener('submit', envoyer);
-    return () => form.removeEventListener('submit', envoyer);
+    form.addEventListener('input', corriger);
+    return () => { form.removeEventListener('submit', envoyer); form.removeEventListener('input', corriger); };
   });
 </script>
