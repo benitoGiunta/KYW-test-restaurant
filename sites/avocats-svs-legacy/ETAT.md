@@ -8,7 +8,7 @@
 ## Reste
 - Phase 2 : nav mobile et bouton (états), reveal éventuel du trait, revues hero et finition, `sloplint --render`, captures 390 / 1280×800 (44b non vérifié en navigateur).
 - Phase 3 : QA, RAPPORT.md, DESIGN.md § Sur-utilisation, og.jpg (absent), contraste et cibles mesurés.
-- sloplint statique : voir `.logs/svs-sloplint.log` (NOTE 58 : phrase d'accroche de 14 mots ; WARN 49 : `.btn` porte déjà nowrap).
+- sloplint statique : 1 FAIL 50 restant (h2 « Règles professionnelles » de mentions, probable faux positif : overflow-wrap déjà posé, à vérifier au rendu à 390 px), 0 REFLEX (NOTE 58 : phrase d'accroche de 14 mots ; WARN 49 : `.btn` porte déjà nowrap).
 - Hors de ce site : `pnpm-lock.yaml` modifié par l'installation (à commiter par l'orchestrateur), `pnpm index` non lancé.
 
 ## Décisions et hypothèses
