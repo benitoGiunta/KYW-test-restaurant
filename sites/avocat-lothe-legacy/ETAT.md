@@ -1,14 +1,17 @@
-# ETAT · phase 1 (construction-1)
+# ETAT · phase 2 (construction-2)
 
 ## Fait
-AUDIT.md, DESIGN.md, comp.md, stamp ; 14 pages statiques ; build OK (dist/avocat-lothe/legacy/) ; sloplint statique.
+- Phase 1 : AUDIT.md, DESIGN.md, comp.md, stamp ; 14 pages ; build.
+- Phase 2 : menu Popover sous 68rem (sans script, Échap) ; signature motion (filets de l’index tracés une fois, filet d’accent au survol et au focus, coupé en mouvement réduit) ; états des boutons, liens, lignes ; formulaire (validation, « Rien n’a été envoyé », select matière, mise en garde) ; héros bureau qui remplit l’écran ; double gouttière mobile corrigée ; espacements des textes ; page matière : texte avant la liste au téléphone ; favicon ; build OK.
+- sloplint --render (accueil, contact) : 0 FAIL, 0 REFLEX ouvert (44c, 59, 77 levés dans page.css), NOTE 58.
+- Contrôle Playwright ciblé (320, 390, 961, 1090, 1280, 11 routes) : aucun débordement, nav sur une ligne, menu et formulaire vérifiés.
 
 ## Reste
-- Phase 2 : nav mobile, états des contrôles, reveal éventuel, formulaire, reviews hero et finish, sloplint --render.
-- Phase 3 : sweep, RAPPORT.md, journal .hallmark/log.json à vérifier.
-- QA navigateur non faite (mise en page non vue ; vérifier héros à 1280x800, mobile 375).
-- pnpm-lock.yaml : installation hors ligne en échec (métadonnées absentes), build OK sans ; non commité par cette phase.
-- Références Hallmark non lues : layout, anatomy, imagery, craft, genre, thème, gates, design-md.
+- Captures complètes : agent « captures » (non faites ici).
+- Phase 3 : review finish, sweep, RAPPORT.md, journal .hallmark/log.json à vérifier, pnpm index, push.
+- Revue du héros auto-notée (self), faute de sous-agent.
+- pnpm-lock.yaml : non commité par cette variante.
+- Références Hallmark non lues : layout, anatomy, imagery, craft, genre, thème, gates, design-md, review-hero.
 
 ## Décisions et hypothèses
 - Aucun téléphone ni lien d'appel : 0472/43.63.43 (site) contre 0472 43 16 06 (BCE). A confirmer par le cabinet avant publication.
@@ -18,4 +21,4 @@ AUDIT.md, DESIGN.md, comp.md, stamp ; 14 pages statiques ; build OK (dist/avocat
 - « Conditions générales » : page d'origine réduite à une phrase, reprise sur la page Honoraires (route non gardée).
 - « expertises » (liste des prestations, page Honoraires) est le mot du cabinet, pas un titre.
 - Portrait et logo en basse définition : demander des originaux.
-- sloplint statique : FAIL 34 et 50 sur src/ (CSS non rattaché) ; sur dist/ le CSS lié sous base n'est pas suivi. A trancher avec --render en phase 2 (overflow-x clip et focus-visible sont bien dans le CSS construit).
+- Placeholders de format non posés dans le formulaire (aucun faux numéro ou faux e-mail affiché) ; le formulaire ouvre la messagerie (mailto), comme décidé en phase 1.

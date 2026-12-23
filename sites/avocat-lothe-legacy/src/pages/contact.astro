@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { cabinet } from '../data/site';
+import { cabinet, matieres } from '../data/site';
 ---
 <Base title="Contact · Pierre Lothe, avocat à Namur" description="Écrire à Pierre Lothe, avocat, rue Fernand Danhaive 6 à Saint-Servais (Namur)." current="contact/">
   <PageHead titre="Contactez-moi" chapeau="Par e-mail, par ce formulaire ou au cabinet." />
@@ -9,27 +9,63 @@ import { cabinet } from '../data/site';
     <div>
       <h2>Le cabinet</h2>
       <address>{cabinet.rue}<br />{cabinet.ville}</address>
-      <p><a href={cabinet.itineraire}>Voir l’itinéraire</a></p>
-      <p><a href={`mailto:${cabinet.email}`}>{cabinet.email}</a></p>
+      <p><a class="more" href={cabinet.itineraire}>Voir l’itinéraire</a></p>
+      <p><a class="more" href={`mailto:${cabinet.email}`}>{cabinet.email}</a></p>
       <p>{cabinet.horaires.jours}, {cabinet.horaires.heures}.</p>
     </div>
-    <form class="form" action={`mailto:${cabinet.email}`} method="post" enctype="text/plain" data-mail={cabinet.email}>
-      <label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" required />
-      <label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" required />
-      <label for="tel">Téléphone</label><input id="tel" name="telephone" type="tel" autocomplete="tel" required />
-      <label for="message">Message</label><textarea id="message" name="message" rows="6" required></textarea>
+    <form class="form" action={`mailto:${cabinet.email}`} method="post" enctype="text/plain" data-endpoint="" data-mail={cabinet.email}>
+      <p>Tous les champs sont obligatoires, sauf la matière.</p>
+      <label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" required data-vide="Indiquez votre nom pour que le cabinet sache à qui répondre." />
+      <p class="help" id="nom-aide" aria-live="polite"></p>
+      <label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" required data-vide="Indiquez votre adresse e-mail pour recevoir la réponse." data-format="Cette adresse semble incomplète\u00a0: vérifiez le signe @ et le nom de domaine." />
+      <p class="help" id="email-aide" aria-live="polite"></p>
+      <label for="tel">Téléphone</label><input id="tel" name="telephone" type="tel" autocomplete="tel" required data-vide="Indiquez un numéro pour que le cabinet puisse vous recontacter." />
+      <p class="help" id="tel-aide" aria-live="polite"></p>
+      <label for="matiere">Matière (facultatif)</label>
+      <select id="matiere" name="matiere">
+        <option value="">Je ne sais pas encore</option>
+        {matieres.map((m) => <option>{m.nom}</option>)}
+      </select>
+      <p class="help"></p>
+      <label for="message">Message</label><textarea id="message" name="message" rows="6" required data-vide="Décrivez en quelques mots l’objet de votre demande."></textarea>
+      <p class="help" id="message-aide" aria-live="polite"></p>
       <p class="warn">N’indiquez pas ici d’informations confidentielles&nbsp;: décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
       <button class="button" type="submit">Préparer l’e-mail</button>
       <p>Le message s’ouvre dans votre messagerie, où vous l’envoyez vous-même.</p>
+      <p class="status" role="status"></p>
     </form>
   </section>
   <script>
     const form = document.querySelector<HTMLFormElement>('form[data-mail]');
-    form?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const d = new FormData(form);
-      const corps = `${d.get('message')}\n\n${d.get('nom')}\n${d.get('email')}\n${d.get('telephone')}`;
-      location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent('Demande de contact')}&body=${encodeURIComponent(corps)}`;
-    });
+    if (form) {
+      form.noValidate = true;
+      const champs = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[required], textarea[required]')];
+      const statut = form.querySelector('[role="status"]')!;
+      const verifier = (c: HTMLInputElement | HTMLTextAreaElement) => {
+        const aide = document.getElementById(`${c.id}-aide`)!;
+        const vide = c.value.trim() === '';
+        const erreur = vide ? c.dataset.vide! : c.validity.typeMismatch ? c.dataset.format! : '';
+        aide.textContent = erreur;
+        if (erreur) { c.setAttribute('aria-invalid', 'true'); c.setAttribute('aria-describedby', aide.id); }
+        else { c.removeAttribute('aria-invalid'); c.removeAttribute('aria-describedby'); }
+        return !erreur;
+      };
+      // Validation à la sortie d'un champ rempli ou déjà signalé, puis à chaque saisie.
+      champs.forEach((c) => {
+        let touche = false;
+        c.addEventListener('blur', () => { if (c.value !== '' || touche) { touche = true; verifier(c); } });
+        c.addEventListener('input', () => { if (touche || c.hasAttribute('aria-invalid')) verifier(c); statut.textContent = ''; });
+      });
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const faux = champs.filter((c) => !verifier(c));
+        if (faux.length) { statut.textContent = 'Rien n’a été envoyé\u00a0: complétez les champs signalés.'; faux[0].focus(); return; }
+        const d = new FormData(form);
+        const matiere = d.get('matiere') ? `Matière\u00a0: ${d.get('matiere')}\n\n` : '';
+        const corps = `${matiere}${d.get('message')}\n\n${d.get('nom')}\n${d.get('email')}\n${d.get('telephone')}`;
+        location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent('Demande de contact')}&body=${encodeURIComponent(corps)}`;
+        statut.textContent = `Rien n’a été envoyé par ce site. Envoyez le message depuis votre messagerie\u00a0; si elle ne s’est pas ouverte, écrivez à ${form.dataset.mail}.`;
+      });
+    }
   </script>
 </Base>

@@ -14,6 +14,7 @@
 - **Sections** · héros, présentation (portrait), vue de Namur, aide / honoraires / contact, clôture.
 - **Material** · réel : textes, parcours, tarif publié, portrait, vue aérienne. Absent : téléphone (conflit), langues, accès.
 - **Comp** · 2, c1 (comp.md).
+- **Motion** · still : les filets de l’index se tracent une fois au chargement (CSS, texte jamais caché) ; au survol ou au focus un filet d’accent de 4px sous la ligne.
 - **Sweep** · phase 3.
 
 ## Approche
@@ -23,7 +24,7 @@ Multi-pages conservé, site calme, aucune animation de scroll. Dérogations : ca
 Papier oklch(97% .007 86), encre oklch(16% .012 280), accent oklch(34% .08 253), filets 1px et 4px, rayon 0, Bricolage Grotesque 800 et Source Serif 4, corps 17px.
 
 ## Composants
-Matières : lignes (components/Index.astro). Parcours et mentions : dl à filets. Formulaire : mailto composé côté navigateur, mise en garde avant le bouton. Portrait à taille native (255px).
+Matières : lignes (components/Index.astro). Parcours et mentions : dl à filets. Menu : Popover sous 68rem (marche sans script, Échap). Bouton : une recette pleine, variante discrète sur la page contact (pied). Formulaire : data-endpoint vide, validation au blur puis à la saisie, mailto composé côté navigateur, « Rien n’a été envoyé », mise en garde avant le bouton, select de matière (patterns.md § A form that posts nowhere yet). Aucun switcher (le cabinet ne sépare pas particuliers et entreprises), aucune boucle, aucun tooltip. Portrait à taille native (255px).
 
 ## Sur-utilisation
 - [x] 1. Audit avant refonte · preuve : AUDIT.md, .hallmark/before.txt
@@ -31,3 +32,26 @@ Matières : lignes (components/Index.astro). Parcours et mentions : dl à filets
 - [x] 3. Scaffold du thème · preuve : src/styles/tokens.css, base.css
 - [x] 4. Deux comps, une choisie · preuve : comp.md
 - [x] 5. sloplint statique · preuve : phase 1, les FAIL 34 et 50 sur src/ sont revus sur dist/ ; rendu en phase 2
+- [x] 2. Ni transition: all ni géométrie animée (10a) · preuve : src/styles/page.css (.button, .rows li::after : transform seul)
+- [x] 6. :focus-visible partout, instantané (26a, 15) · preuve : page.css:25, sloplint --render 0 FAIL
+- [x] 7. Mouvement réduit et contenu visible sans script (27, 62) · preuve : contrôle Playwright (animationName none ; menu et lignes sans script)
+- [x] 17. Héros en svh, jamais vh (6a) · preuve : page.css .hero min-height min(100svh - 77px, 52rem)
+- [x] 19. Aucun élément sticky (56) · preuve : page.css
+- [x] 20. Aucun radio-onglet (53), 21. aucune vidéo (28a, 28b) · sans objet
+- [x] 22. Reveal : animation CSS des filets seulement, rien de caché sans script (62)
+- [x] 23. États d’input, bordure constante, ring inset, aria-invalid (39a) · preuve : page.css .form
+- [x] 24. Ni tooltip ni auto-rotation (17, 18) · sans objet
+- [x] 29. Aucun faux envoi (70) · preuve : pages/contact.astro, statut « Rien n’a été envoyé »
+- [x] 30. Aucun SVG ni canvas (33) · sans objet
+- [x] 48. Un signal au survol, sur le conteneur, sans rebond ni toast (11, 12, 16)
+- [x] 49. :active, :disabled, contrôles 44 à 52px (26b, 39b) · preuve : contrôle 320 et 390, 0 cible sous 44px hors liens en texte et pied KYW
+- [x] 56. Une recette de primaire rempli (F4) · preuve : page.css .button
+- [x] 58. Une recette de conteneur, ni pilule ni pattern de scroll (F7, F8)
+- [x] 63. ::selection, caret-color, scrollbar-color (F16) · preuve : src/styles/base.css
+- [x] 72. Responsive : 60rem et 40rem, plus 68rem pour la nav (elle passait à 108px à 961) ; 320, 390, 961, 1090, 1280 sans débordement. Safe-area : sans viewport-fit=cover, le navigateur la gère.
+
+## Revue du héros et comp (self, pas de sous-agent)
+- Héros : fix, 3 constats, 3 résolus (héros arrêté à 478px sur 900 ; titre, bouton et adresse collés ; nav sur deux lignes à 961).
+- Masse : titre à gauche (5/12), index à droite (7/12), comme c1. Intervalle : les six lignes remplissent l’écran, l’adresse s’aligne sur la dernière. Entrée : le titre, puis l’index dont les filets se tracent.
+- Plus grand écart avec c1 (1280x800) : résumés, bouton et adresse ajoutés ; lignes étirées à la hauteur de l’écran. Gardé : ils servent les parcours contacter et trouver la matière.
+- sloplint --render (accueil, contact) : 0 FAIL ; 44c, 59, 77 (contact) levés avec raison dans page.css ; NOTE 58 (97 mots au premier écran) acceptée.
