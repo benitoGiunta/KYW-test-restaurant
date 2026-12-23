@@ -45,11 +45,11 @@ Généricité : un modèle générique poserait une grille de quatre cartes à i
 2. [x] Aucun exemple travaillé de concepts.md.
 3. [x] Concept Card au format, verbe « borner ».
 4. [x] Concept au pied (`components/Footer.astro`), matières (`pages/matieres.astro`, mini-plan), 404 (`pages/404.astro`) ; rendez-vous : limites seulement.
-5. [ ] Moment signature : plan posé (`components/Plan.astro`), tracé à faire en phase 2.
+5. [x] Moment signature : le plan se trace avec l'intro (bornes, puis limites depuis chaque borne, puis cadre) : `motion/plan.ts` `tracerPlan`, `motion/setup.ts` (intro.add) ; contrôle Playwright du 23/12 : `est-trace` posé, `--cadre` = 1 à 3 s (accueil, 404, retour par navigation).
 6. [x] Palette à 6 rôles (`styles/tokens.css`).
 7. [x] Aucun des « defaults to avoid ».
 8. [x] Test de généricité noté.
-9. [ ] Partiel : sélection et focus accent (`site.css`), favicon, OG composée (`public/og.png`), pied, 404 faits ; vérification en phase 3.
+9. [x] Sélection et focus accent (`site.css` l. 2-3), favicon SVG du plan + `favicon-32.png` + `apple-touch-icon.png` (180 px) liés dans `layouts/Base.astro`, OG composée (`public/og.png`), pied, 404 ; vérification visuelle en phase 3.
 10. [x] Polices par font.mjs, 3 fichiers, 2 préchargés (`layouts/Base.astro`).
 11. [x] Échelle fluide unique (`tokens.css`).
 12. [x] Display : interlettrage négatif, interligne 0,9 à 0,98, balance.
@@ -59,3 +59,40 @@ Généricité : un modèle générique poserait une grille de quatre cartes à i
 16. [x] Familles de section non répétées sur l'accueil.
 17. [x] Hero : nom, matières, téléphone visibles sans défiler à 1440, 1280, 1024 ; à 390 le plan suit les CTA.
 18. [x] Mobile 390 recomposé, aucun débordement à 320 et 390 (mesure du 23/12).
+
+## Mouvement (phase 2, 23/12/2026)
+- Pilote `src/motion/plan.ts` : une variable de tracé par objet (`--b` borne, `--k` limite, `--cadre` cadre), valeur 1 par défaut (sans JS, mouvement réduit), 0 sous `html.motion` jusqu'à la classe `est-trace`. Toujours la borne d'abord, puis la limite qui part d'elle.
+- Signature : plan du hero tracé dans l'intro (accueil, 404) ; plans réduits de la page matières tracés à leur entrée ; chaque `.limite` de section se trace au défilement depuis sa borne. Pointeur : la borne la plus proche grandit (jusqu'à 1,8) ; aucun effet au toucher.
+- Transition « borner » (`setup.ts`) : borne posée à gauche, limite orange qui traverse l'écran, pierre bleue qui s'ouvre depuis la limite (0,85 s) ; à l'arrivée, repli vers le haut (0,7 s).
+- Survols, trois traitements : (1) remplissage pierre bleue ou orange depuis la borne (parcelles depuis le coin bas droit, boutons depuis la gauche) ; (2) limite tracée sous le lien (navigation, marque, téléphone d'en-tête, téléphone géant) ; (3) liens texte soulignés au repos, trait épaissi à 3 px en orange. Courbe unique `--ease` = expo.out de l'engine.
+- Repos : immobile (décision de la phase 1 maintenue : public sous stress, site sobre) ; `startIdle()` existe comme point d'entrée, vide.
+- Menu mobile : sans objet, décision maintenue. Les quatre liens restent visibles à 390 px (une ligne sous la marque, cibles de 48 px, `scrollWidth` = 390 sur les 6 pages) : un bouton « Menu » ajouterait une étape pour un public pressé.
+
+Points 19 à 47 (phase 2) :
+19. [x] Sans objet, décision écrite ci-dessus (navigation visible à 390, aucun menu repliable, pas d'overlay à piéger).
+20. [x] Engine verbatim (`src/engine/`), `astro.ts` via `start(setupMotion)` (`layouts/Base.astro`), `transition:persist="curtain"` sur `#curtain`, `transition:animate="none"` sur `<html>` ; ni `#gl` ni `#cursor` (pas de GL, pas de suiveur).
+21. [x] Une horloge : `grep -rn "addEventListener('scroll'\|requestAnimationFrame" src/motion src/components src/pages src/layouts` ne rend rien.
+22. [x] Code de page dans `onPage()` (`setup.ts`), ScrollTriggers et tweens dans le contexte de l'engine, nettoyage du pointeur rendu.
+23. [x] Aucune CSS `transform` sur un élément animé par GSAP : GSAP n'anime que des variables (`--b`, `--k`, `--cadre`) et les enfants de `#curtain` ; les pseudo-éléments lisent `scale: var(--k)`.
+24. [x] Module pilote `motion/plan.ts` avec `pointeur()` et `startIdle()` (immobilité décidée).
+25. [x] Loader : non (décision de la Concept Card) ; aucun composant ni `role="status"`.
+26. [x] Transition du concept : sortie 0,85 s, entrée 0,7 s (`setup.ts`).
+27. [x] Intro : le tracé du plan est l'intro ; titre et accroche peints au premier rendu (LCP), sans `data-intro`. Capture à 450 ms : nom, texte et parcelles lisibles, bornes posées.
+28. [x] Aucun épinglage.
+29. [x] Repli statique : variables à 1 par défaut, plan et limites dessinés complets sans JS et en mouvement réduit (contrôle : `--cadre` = 1, `--k` = 1, 0 texte caché).
+30. [x] Copies décoratives : aucune ; rideau `aria-hidden`.
+31. [x] Une famille d'easing (`ease.*` en JS, `--ease` = expo.out en CSS), stagger 70 et 80 ms.
+32. [x] Trois traitements, dans le verbe (remplir depuis la borne, tracer la limite, épaissir le trait).
+33. [x] Survols sous `@media (hover: hover)`, mêmes états sur `:focus-visible` et `:active` ; en mouvement réduit, états instantanés (transitions à `none`).
+34. [x] Liens texte soulignés au repos (`.lien`, `.pied a`).
+35. [ ] Phase 3 (`report.json`).
+36. [x] Immobilité écrite (ci-dessus).
+37. [x] Curseur natif, aucun suiveur ; rien ne dépend du survol au toucher (pointeur ignoré si `isTouch()`).
+38. [x] Ni blur, ni `box-shadow`, ni `will-change`.
+39. [x] Réduit : ni Lenis (classe `lenis` absente), ni GL, ni scrub, ni loader ; 0 texte caché (contrôle Playwright).
+40. [x] GL sans objet (Concept Card) ; `#gl` absent.
+41. [x] Sans objet.
+44. [x] Lien d'évitement premier arrêt de tabulation, anneau orange 3 px partout ; parcelles au clavier : remplissage pierre bleue et texte blanc (contrôle Playwright).
+45. [ ] Phase 3 (contrastes mesurés) ; boutons sur fond sombre au survol : texte blanc sur orange.
+46. [x] Texte réel partout, aucun canvas.
+47. [x] Boutons 52 px (« Appeler », « Prendre rendez-vous »), liens de navigation 48 px.
