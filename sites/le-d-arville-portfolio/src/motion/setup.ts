@@ -112,8 +112,8 @@ function citation() {
   return () => {};
 }
 
-/** Onglets à barre : la barre cuivre de l'onglet actif se remplit en 6 s puis passe au suivant ; pause au survol ou au
- *  focus ; clic ou flèches pour choisir. Reduced motion : pas de rotation, la barre de l'onglet actif est pleine (CSS). */
+/** Onglets à barre : la barre cuivre de l'onglet choisi se remplit une fois ; clic ou flèches pour choisir. Pas de rotation
+ *  automatique. Reduced motion : la barre est pleine d'emblée. */
 function onglets() {
   const root = document.querySelector<HTMLElement>('[data-onglets]');
   if (!root) return () => {};
@@ -139,7 +139,7 @@ function onglets() {
     prog.v = 0;
     applique();
     if (reduced) { prog.v = 1; applique(); return; }
-    tween = gsap.to(prog, { v: 1, duration: 6, ease: 'none', onUpdate: applique, onComplete: () => { i = (i + 1) % tabs.length; lance(); } });
+    tween = gsap.to(prog, { v: 1, duration: 0.6, ease: 'none', onUpdate: applique });
   };
   const choisis = (k: number, focus = false) => { i = (k + tabs.length) % tabs.length; lance(); if (focus) tabs[i].focus(); };
   const handlers: [EventTarget, string, EventListener][] = [];
@@ -151,13 +151,6 @@ function onglets() {
       if (e.key === 'ArrowLeft') { e.preventDefault(); choisis(k - 1, true); }
     }) as EventListener);
   });
-  on(root, 'pointerenter', () => tween?.pause());
-  on(root, 'pointerleave', () => tween?.play());
-  on(root, 'focusin', () => tween?.pause());
-  on(root, 'focusout', () => tween?.play());
-  // La rotation ne tourne que quand le bloc est à l'écran (une horloge, en pause hors champ).
-  const st = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onEnter: () => tween?.play(), onEnterBack: () => tween?.play(), onLeave: () => tween?.pause(), onLeaveBack: () => tween?.pause() });
   lance();
-  if (!st.isActive) tween?.pause();
-  return () => { tween?.kill(); st.kill(); handlers.forEach(([t, ev, fn]) => t.removeEventListener(ev, fn)); };
+  return () => { tween?.kill(); handlers.forEach(([t, ev, fn]) => t.removeEventListener(ev, fn)); };
 }

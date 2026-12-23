@@ -36,7 +36,7 @@ export const conges = [
 ];
 
 export const menus = [
-  { nom: 'Tendance de saison', prix: 73, accord: 40, texte: 'Quatre mises en bouche, une entrée au choix (Saint-Jacques ou carpaccio de biche), une seconde entrée au choix (quenelles de brochet ou ris de veau), un plat au choix, un dessert.' },
+  { nom: 'Tendance de saison', prix: 73, accord: 40, texte: 'Quatre mises en bouche, une entrée au choix (Saint-Jacques ou carpaccio de biche), une seconde entrée au choix (quenelles de brochet ou ris de veau), un plat au choix (maigre ou lièvre), un dessert de la carte.' },
   { nom: 'Balade', prix: 90, accord: 50, texte: 'Quatre mises en bouche, Saint-Jacques, carpaccio de biche, ris de veau, le lièvre en deux préparations, un dessert de la carte.' },
   { nom: 'Menu enfant', prix: 28, accord: null, texte: 'Entrée (fondu au parmesan ou scampis à la crème), plat (filet de volaille ou cabillaud), dessert (salade de fruits ou dame blanche).' },
 ];
