@@ -1,26 +1,18 @@
 // Module pilote du concept « Escales » : une variable (la progression sur la route, lue au défilement)
 // distribuée à tout ce qui porte le concept : le fil rouge du rail, les escales qui s'allument,
-// les assiettes qui s'ouvrent, la vitesse de l'escale qui tourne autour de l'assiette du hero.
-// Le pointeur penche l'assiette ; startIdle() fait tourner l'escale au repos. Une horloge : gsap.ticker.
+// les assiettes qui s'ouvrent, l’escale qui tourne avec le défilement autour de l'assiette du hero.
+// Le pointeur penche l'assiette ; startIdle() lie l’escale au défilement.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { onPage, onScroll, ease, prefersReducedMotion, isTouch } from '../engine';
+import { onPage, ease, prefersReducedMotion, isTouch } from '../engine';
 
-let vitesse = 0; // vitesse de défilement lissée, partagée par la page courante
 
-/** Repos : l'escale fait le tour de l'assiette (10 degrés par seconde, plus vite quand on défile). */
-function startIdle(bague: SVGElement, plate: HTMLElement) {
-  let angle = 0;
-  let visible = true;
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
-  io.observe(plate);
-  const tick = (_t: number, dt: number) => {
-    if (!visible) return;
-    angle = (angle + (dt / 1000) * (10 + Math.min(Math.abs(vitesse) * 0.02, 40))) % 360;
-    gsap.set(bague, { rotation: angle, svgOrigin: '100 100' });
-  };
-  gsap.ticker.add(tick);
-  return () => { gsap.ticker.remove(tick); io.disconnect(); };
+/** L'escale tourne autour de l'assiette avec le défilement, immobile au repos. */
+function startIdle(bague: SVGElement) {
+  const maj = () => gsap.set(bague, { rotation: window.scrollY * 0.15, svgOrigin: '100 100' });
+  maj();
+  window.addEventListener('scroll', maj, { passive: true });
+  return () => window.removeEventListener('scroll', maj);
 }
 
 /** Pointeur : l'assiette du hero se penche de quelques pixels vers la main. */
@@ -37,8 +29,6 @@ function pointeur(plate: HTMLElement) {
 }
 
 export function startEscales() {
-  onScroll((s) => { vitesse = s?.velocity ?? 0; });
-
   onPage(({ intro }) => {
     if (prefersReducedMotion()) return; // repli statique dessiné : rail, escales et assiettes visibles
     const nettoyages: (() => void)[] = [];
@@ -88,7 +78,7 @@ export function startEscales() {
       nettoyages.push(pointeur(plate));
       if (bague) {
         intro.from(bague, { opacity: 0, duration: 0.8, ease: ease.soft }, 0.6);
-        nettoyages.push(startIdle(bague, plate));
+        nettoyages.push(startIdle(bague));
       }
     }
 

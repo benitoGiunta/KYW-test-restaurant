@@ -57,7 +57,7 @@ export const site: Restaurant = {
   sigle: 'B',
   baseline: 'Fine cuisine et créativité',
   description:
-    'Bienvenue chez vous, restaurant de Cédric Delsaut à Namur : un voyage en escales, une cuisine française créative servie à quelques tables, sur réservation.',
+    'Restaurant de Cédric Delsaut, rue Pépin à Namur. Cuisine française créative, repas en escales servi à quelques tables, sur réservation.',
   url: 'https://www.restobienvenuechezvous.com',
   typeCuisine: 'Cuisine française créative',
   adresse: { rue: 'Rue Pépin', numero: '33', cp: '5000', commune: 'Namur', pays: 'BE' },
@@ -76,7 +76,7 @@ export const site: Restaurant = {
     { jour: 'samedi', creneaux: [{ ouverture: '12:00', fermeture: '13:30' }, { ouverture: '19:30', fermeture: '21:00' }] },
     { jour: 'dimanche', creneaux: [], note: 'fermé' },
   ],
-  horairesNote: 'Horaires relevés dans les guides (Gault&Millau, Restaurant Guru).',
+  horairesNote: 'Horaires relevés dans les guides (Gault&Millau, Restaurant Guru), à confirmer auprès du restaurant.',
   reseaux: [
     { nom: 'Facebook', url: 'https://www.facebook.com/profile.php?id=100036275366364' },
     { nom: 'Instagram', url: 'https://instagram.com/resto_bienvenuechezvous_namur' },
@@ -91,7 +91,7 @@ export const site: Restaurant = {
         { nom: "L'œuf parfait", description: 'Bœuf Angus séché, potiron et noisettes', prix: null, placeholder: false },
         { nom: 'Filet pur de veau', description: 'Légèrement saumuré, coques et végétaux marins', prix: null, placeholder: false },
         { nom: 'Dessert du moment', description: 'En finesse, léger, frais, peu sucré', prix: null, placeholder: false },
-        { nom: 'Biscuit, chocolat, fantaisie', description: 'Nos incontournables douceurs', prix: null, placeholder: false },
+        { nom: 'Biscuit, chocolat, fantaisie', description: 'Nos douceurs', prix: null, placeholder: false },
       ],
     },
     {
@@ -116,15 +116,15 @@ export const site: Restaurant = {
     { nom: 'Le Repas, formule midi', prix: '49 €', detail: '3 escales, le midi', services: 3, description: 'Grignotages, trois escales et douceurs, le midi hors jours fériés. Accords : B +30 €, C +40 €.', placeholder: false },
     { nom: 'Le Repas', prix: '69 €', detail: '4 escales, midi et soir', services: 4, description: 'Quatre escales, sur réservation. Accords : A +29 €, B +44 €, C +54 €.', placeholder: false },
     { nom: 'Le Repas', prix: '79 €', detail: '5 escales, le soir', services: 5, description: 'Cinq escales, sur réservation. Accords : A +35 €, B +49 €, C +59 €.', placeholder: false },
-    { nom: 'Voyage Signature', prix: '94 €', detail: 'Midi et soir', description: 'Le grand voyage du chef, sur réservation. Accords : A +40 €, B +54 €, C +64 €.', placeholder: false },
+    { nom: 'Voyage Signature', prix: '94 €', detail: 'Midi et soir', description: 'Le Voyage Signature du chef, sur réservation. Accords : A +40 €, B +54 €, C +64 €.', placeholder: false },
   ],
   mercredi: "Chaque mercredi soir, hors jours fériés, un repas à prix réduit en quatre escales, uniquement sur réservation.",
   bonCadeau: { texte: "Chèques cadeaux proposés par le restaurant.", placeholder: false },
   histoire: [
     "Bienvenue chez vous est né en 2002, d'abord à Bruxelles. Le restaurant s'est installé à Namur, rue Pépin, en 2020, au premier étage d'une maison de maître.",
-    "Ici, quelques tables seulement, à la lueur des bougies, et aux beaux jours une terrasse calme. Cédric Delsaut est seul : il cuisine, il sert, il choisit les vins.",
-    "Sa cuisine est française, à base classique, avec une vision contemporaine : gourmande, raffinée, créative, en mouvement permanent, au rythme de la nature et des artisans, souvent locaux, qui fournissent les produits.",
-    "Le repas se vit en escales : des grignotages, des escales entre intemporels et créations de saison, puis des douceurs. Le menu n'est pas dévoilé : on se laisse conduire.",
+    "La salle compte quelques tables, éclairées à la bougie, et une terrasse calme ouvre aux beaux jours. Cédric Delsaut y travaille seul, de la cuisine au service et au choix des vins.",
+    "Sa cuisine française part de bases classiques et les traite de façon contemporaine. Elle change au rythme de la nature et des artisans, souvent locaux, qui fournissent les produits.",
+    "Le repas commence par des grignotages, se poursuit en escales, entre intemporels et créations de saison, et finit par des douceurs. Le menu n'est pas dévoilé à l'avance.",
   ],
   equipe: [
     { nom: 'Cédric Delsaut', role: 'Chef et propriétaire, en cuisine, en salle et à la cave', placeholder: false, bio: ['Jeune Chef de l\'année 2016 pour Gault&Millau.'] },
@@ -149,11 +149,11 @@ export const site: Restaurant = {
     { nom: 'Gault&Millau', detail: "Jeune Chef de l'année 2016", url: 'https://www.gaultmillau.be/en/restaurants/bienvenue-chez-vous-namur', placeholder: false },
   ],
   emporter: {
-    intro: "Le voyage continue à la maison : un repas gourmand chaque semaine à emporter, des box, des buffets, et la boutique des artisans de la maison.",
+    intro: "À emporter chez vous : un repas gourmand chaque semaine, des box, des buffets et la boutique des artisans de la maison.",
     materiel: 'Prix et disponibilités auprès du restaurant.',
     offres: [
       { nom: 'Repas gourmand', texte: "Chaque semaine, un repas à emporter à commander 24 heures à l'avance. Deux box pour deux personnes : la Box Tapas à 199 € (174 € sans boissons) et la Box Bienvenue chez vous à 109 €.", textePlaceholder: false, photo: '/photos/onglet-traiteur.webp' },
-      { nom: 'Fêtes et buffets', texte: "Menus de Noël et du Nouvel An, buffets, walking dinner, brunch et pièces montées : le traiteur prépare aussi vos réceptions.", textePlaceholder: false, photo: '/photos/onglet-fetes.webp' },
+      { nom: 'Fêtes et buffets', texte: "Le traiteur prépare aussi vos réceptions, avec menus de Noël et du Nouvel An, buffets, walking dinner, brunch et pièces montées.", textePlaceholder: false, photo: '/photos/onglet-fetes.webp' },
       { nom: 'Boutique et cadeaux', texte: "Une boutique de produits d'artisans, souvent locaux, et des chèques cadeaux pour offrir une table.", textePlaceholder: false, photo: '/photos/onglet-boutique.webp' },
     ],
   },
