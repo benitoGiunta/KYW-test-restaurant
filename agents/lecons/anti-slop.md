@@ -48,3 +48,4 @@
 - 2026-12-23 · repasse anti-slop (champs-elysees legacy) : une capture pleine page peut montrer des images lazy ou révélées au défilement comme des blocs vides ; vérifier en faisant défiler jusqu'au bloc avant de conclure à un bug.
 - 2026-12-23 · repasse anti-slop (brasserie-edgard) : prix longs à espaces insécables (`.plat__prix--long`, max-width 58 %) débordent de leur pastille à 390 px ; ajouter `min-width: min-content`.
 - 2026-12-23 · repasse anti-slop (loco-lunch) : SplitText + `tl.from` avec stagger dans une timeline scrubée laisse un texte partiel en cours de défilement (prix « ,50 € ») ; capturer à mi-scène, pas seulement au repos.
+- 2026-12-23 · repasse anti-slop (kolanta) : gabarit Encre, voile du héros en boucle yoyo (motion/setup.ts) et plan SVG en 9-12 px, tous deux invisibles à Impeccable.
