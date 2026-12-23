@@ -170,3 +170,36 @@ nécessaire avant de présenter la collection : un F1 d'honnêteté (compteurs d
 six gabarits (défaut commun 1, socle), la faute client propagée (défaut commun 2), deux signatures que la galerie ne
 montre pas (P6 de d07, nom de d15) et quatre gabarits du bas du classement avec un défaut visible (d13, d02, d08, d04).
 La clôture déclare la catégorie `avocats`, régénère les aperçus et lance `pnpm index`.
+
+## Contrôle final (23/12/2026, après révisions et jurys finaux)
+
+Méthode : les 15 accueils recapturés à 1440 x 900 par `scripts/capture-site.mjs` (serveur `dist/` port 4590, journal
+`.logs/controle-final-avocats.log`, 0 erreur sur 15). `apercu.png` remplacé pour les 7 révisés (d01, d02, d04, d07,
+d08, d13, d15). Planche : `revue-collection/p-controle-final.jpg` (vignettes de 320 px). Aucune source `src/` ou
+`public/` n'est plus récente que son `dist/`.
+
+### Vérifié
+
+| Point | État | Preuve |
+|---|---|---|
+| Trio jaune d02 / d07 / d13 | **résolu** (couleur) | d07 ouvre en ciel `rgb(156,201,232)` (58,5 % des pixels changés contre l'ancien aperçu paille) ; d02 kraft `rgb(203,179,132)` et d13 lime `rgb(195,219,60)` se distinguent. Rotation ciel, paille, menthe mesurée par `avocats-d07/JURY-final.md`. |
+| d15, nom illisible en vignette | **résolu avec réserve** | Cinq lettres sur une rangée, cases hors lettres grises. À 320 px, HEGER se déchiffre mais G et R restent les plus faibles (texte dans les pavés, grille 3 x 5). |
+| d08 / d14 ; d05 / d06 / d14 ; d01 / d10 / d11 | toujours distincts | Planche : moitié noire contre fourche verte ; carte, dossier annoté et fourche ; tiroir, cadre menthe et panneau LED. |
+| Défaut commun 1 (« 30 ans », « 90 années ») | résolu | `grep -rlE` sur `dist/gabarits/avocats-d*` : 0 fichier. |
+| Défaut commun 2 (« Finacier ») | résolu | Même périmètre : 0 fichier contenant `Finacier`. |
+| Réserve F3 de d12 (visioconférence) | résolu | « visioconf » absent de `dist/gabarits/avocats-d12`. |
+| Galerie du métier | présente | `dist/portfolio/avocats/index.html` et `d01.webp` à `d15.webp`. |
+| Aperçus non révisés | à jour | d03, d05, d06, d09, d10, d14 : 0,0 % de pixels différents ; d12 : 0,5 % ; d11 : 9,5 %, panneau animé (même composition). |
+
+### Restant
+
+1. **Nouveau rapprochement d02 / d13** : la révision a mis le portrait détouré de Me Bayet au centre du hero de d13,
+   comme dans l'arche de d02. Couleurs et structures restent différentes (aucune confusion), mais la règle de
+   répartition des portraits (§ 1) n'est plus tenue pour cette paire. Correction possible : ouvrir d13 sur un autre
+   avocat référent, à condition qu'il soit référent de la matière 01.
+2. **Vignettes de la galerie périmées** : `dist/portfolio/avocats/*.webp` datent d'avant cette recapture. Lancer
+   `pnpm index`, puis committer (révisions et `dist/` encore non commités) et publier.
+3. Non revérifié ici : les points de jury internes à chaque gabarit (voir chaque `JURY-final.md`) et
+   `public-urbanisme`, toujours non démontrable avec ce client.
+
+**Verdict : diversité tenue, collection présentable après le point 2 ; le point 1 est une amélioration facultative.**

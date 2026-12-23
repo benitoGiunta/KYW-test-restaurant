@@ -4,11 +4,15 @@ import Memo from './Memo.astro';
 import { memos } from '../data/memos';
 import { u } from '../lib/url';
 import type { Pave } from '../lib/paves';
-interface Props { glyphe: string; index: number; paves: Pave[]; ordre?: Map<string, number>; situations?: { id: string; titre: string }[] }
-const { glyphe, index, paves, ordre, situations = [] } = Astro.props;
+import { GLYPHES } from '../lib/glyphes';
+interface Props { glyphe: string; index: number; paves: Pave[]; ordre?: Map<string, number>; situations?: { id: string; titre: string }[]; creux?: boolean }
+const { glyphe, index, paves, ordre, situations = [], creux = false } = Astro.props;
+// Cases hors lettre (accueil) : tuiles grises, pour que la silhouette noire de la lettre se lise de loin.
+const vides = creux ? GLYPHES[glyphe].flatMap((ligne, r) => [...ligne].flatMap((v, col) => (v === '0' ? [`grid-area:${r + 1}/${col + 1}`] : []))) : [];
 const aire = (p: Pave) => `grid-area:${p.row + 1}/${p.col + 1}/span ${p.h}/span ${p.w}`;
 ---
 <div class="lettre" data-lettre={index} data-glyphe={glyphe}>
+  {vides.map((a) => <span class="creux" style={a} aria-hidden="true"></span>)}
   {paves.filter((p) => p.lettre === index).map((p) => {
     const i = memos.findIndex((m) => m.id === p.id);
     const s = situations.find((x) => x.id === p.id);

@@ -38,13 +38,18 @@ export function setupMotion() {
     intro.fromTo(lignes, { '--chute': '-0.45em' }, { '--chute': '0em', duration: 1.1, stagger: 0.09, ease: ease.out }, 0);
 
     // Signature : la phrase s'ouvre, l'arche monte entre les mots.
-    gsap.timeline({
-      scrollTrigger: mobile
-        ? { trigger: phrase, start: 'top top', end: 'bottom 35%', scrub: 0.4 }
-        : { trigger: phrase, start: 'top top', end: 'bottom bottom', scrub: 0.6 },
-    })
-      .fromTo(phrase, { '--ouvre': 0 }, { '--ouvre': 1, duration: 0.82, ease: 'power2.inOut' })
-      .to({}, { duration: 0.18 });
+    if (mobile) {
+      // Mobile : la phrase s'ouvre pendant qu'elle quitte l'écran (pas d'épinglage).
+      gsap.timeline({ scrollTrigger: { trigger: phrase, start: 'top top', end: 'bottom 35%', scrub: 0.4 } })
+        .fromTo(phrase, { '--ouvre': 0 }, { '--ouvre': 1, duration: 0.82, ease: 'power2.inOut' })
+        .to({}, { duration: 0.18 });
+    } else {
+      // Bureau : le premier écran est la composition entière (mots de bord à bord, sujet en pleine hauteur, revue de
+      // collection F2) ; l'ouverture se joue à l'arrivée, puis le défilement descend le long du sujet.
+      intro.fromTo(phrase, { '--ouvre': 0 }, { '--ouvre': 1, duration: 0.9, ease: 'expo.out' }, 0.35);
+      gsap.timeline({ scrollTrigger: { trigger: phrase, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
+        .fromTo(phrase, { '--ouvre': 1 }, { '--ouvre': 1.12, ease: 'none', immediateRender: false });
+    }
 
     // Repos : l'arche respire.
     const portrait = phrase.querySelector<HTMLElement>('[data-arche] img');

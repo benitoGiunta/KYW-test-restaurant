@@ -31,6 +31,12 @@ Build OK, audit 0 FAIL, 404 sans violation axe. Reste : voir RAPPORT.md « Manqu
 - Honoraires : provision (exemple), indemnité de procédure, aide juridique (exemple), contestation.
 - Reste : portraits limités à 390 px de large par la source (netteté en 390) ; fiches Colot et Pierard en initiales ; lien FAQ en double (F3).
 
+## Révision finale (revue de collection) : faite, build OK (voir REVISION-collection.md)
+- Bureau : ouverture de la phrase jouée à l'arrivée, défilement qui la prolonge (`--ouvre` 1 → 1,12), scène collante +50vh / +30vh ; arche du hero 30vw (entière, 576 px de haut à 1440) ; taille de la phrase ajustée à la mesure (script de `Phrase.astro`) : couverture 80 à 93 %.
+- `lib/phrase.ts` : plus de demi-ligne orpheline ni vide (0 sur 30 phrases).
+- Barre « Rendez-vous » mobile : s'efface à la descente et quand un autre accès au rendez-vous ou le pied est visible.
+- `apercu.png` régénéré.
+
 ## Pièges et points à vérifier
 - Phrases longues (construction, 6 lignes) : demi-lignes d'un seul mot court (« DE », « OU DE ») ; lisible mais moins tenu que l'accueil. Une césure à la main par matière (`accroches`) serait mieux.
 - Tablette portrait 820x1180 : phrase à 60 px, beaucoup de blé sous le texte ; à regarder en phase 3.

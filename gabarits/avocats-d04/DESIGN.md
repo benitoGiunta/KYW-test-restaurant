@@ -30,6 +30,12 @@ Cahier : `data/portfolio-avocats/directions.json` (d04). Client : HEGER Associat
   1,25rem, 62ch au plus.
 - **Grille** : 12 colonnes, marges 5vw ; mots en colonnes 1 à 9, phrases en colonnes 6 à 11 ; double colonne 6/6 ;
   questions 7/5. Mobile : une colonne, marges 5vw.
+- **Révision de collection (23/12)** : accueil, phrases et aparté en colonnes 8 à 12 (TEMPS en 1 à 7) ; l'aparté
+  (présentation 18 à 22 px) est posé sur la ligne de base de TEMPS, « Un conseil ? » en italique devant le bouton
+  « Exposer votre dossier ». Aplats d'ouverture variés par la prop `fond` d'`Empile` : garance (accueil, avocats,
+  contact, exposer, mémos), garance clair à texte encre (Entreprises, matières « entreprises » et « les deux »), blanc à
+  mots garance (Particuliers, matières « particuliers »), rose à mots garance et filet (Honoraires). Sous 900 px : les
+  mots restent groupés (vides repliés, `order`), phrases de marge sous le bloc titre.
 - **Rayon** : 0 ; 2 px pour les boutons de l'en-tête. Filets 1 px.
 - **Imagerie** : photos du cabinet cuites en trois tons (encre, garance, rose) par `scripts/prep-photos.mjs`, trame de
   points à 8 %. Jamais de couleurs naturelles, jamais de plein écran.

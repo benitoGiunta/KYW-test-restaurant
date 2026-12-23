@@ -63,3 +63,10 @@ Build : `scripts/q.sh d15-build node scripts/build-site.mjs gabarits/avocats-d15
 ### Pièges (ajouts)
 - Tout nœud monté hors de la mosaïque (lettre, `[data-cles]`) doit porter `data-pose` : sinon l'entrée en stagger le reprend.
 - Les pavés `.pave--cle` sont des `details` ; la lettre est dans `summary[data-l]`, effacée par `rendre`.
+
+## Révision collection (REVUE-COLLECTION § 7) : faite, non commitée. Build OK (18 pages).
+- HEGER sur une rangée dès 1200 px (`.nom__ligne` en `display: contents`), cases hors lettre en tuile `#DCDCD6`
+  (`span.creux`, prop `creux` de `Lettre.astro`, effacées au détachement). Texte des pavés resserré 1200-1365 px.
+  `apercu.png` refait (1440 × 900). Détail et mesures : REVISION-collection.md.
+- Piège : `.nom__paves` en ligne doit avoir une largeur explicite (`100cqw − 2 gouttières`), sinon l'accroche le
+  porte à toute la largeur et le nom colle au bord gauche.

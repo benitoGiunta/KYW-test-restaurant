@@ -42,11 +42,13 @@ export interface Situation {
   slug: string; texte: string; ton: Ton; matiere: Matiere; qr: QR | null;
   detail: { titre: string; resume: string | null } | null;
 }
-export const situations: Situation[] = table.map(([slug, id, rang, faq, sous]) => {
+// Un aplat par situation, en rotation (ciel, paille, menthe) : chaque cran tourné change la couleur (revue de collection).
+const rotation: Ton[] = ['ciel', 'paille', 'menthe'];
+export const situations: Situation[] = table.map(([slug, id, rang, faq, sous], i) => {
   const matiere = site.matieres.find((m) => m.id === id)!;
   const sm = sous === null ? null : matiere.sous_matieres?.[sous] ?? null;
   return {
-    slug, texte: typo(matiere.situations[rang]), ton: tons[id], matiere,
+    slug, texte: typo(matiere.situations[rang]), ton: rotation[i % 3], matiere,
     qr: faq === null ? null : { q: typo(matiere.faq[faq].q), r: matiere.faq[faq].r },
     detail: sm ? { titre: sm.titre, resume: sm.resume } : null,
   };

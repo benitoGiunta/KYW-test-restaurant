@@ -59,11 +59,17 @@ a.mot.pilule:hover { background: var(--c-accent); color: var(--c-craie); }
 a.mot.pilule:focus-visible { outline: 2px solid var(--c-accent); }
 .phrase__arche { position: absolute; left: 50%; bottom: 0; translate: -50% calc((1 - var(--ouvre)) * 40%); scale: calc(0.9 + 0.1 * var(--ouvre)); transform-origin: 50% 100%; width: var(--arche); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
 .phrase__arche figcaption { font: italic 400 var(--t-s)/1.4 var(--f-body); text-align: center; padding: 0.5rem 0; opacity: clamp(0, (var(--ouvre) - 0.6) * 2.5, 1); }
-/* Mouvement : la scène tient l'écran 120vh (60vh sans portrait) pendant que la phrase s'ouvre. */
+/* Bureau : l'arche porte le sujet sur presque toute la hauteur de l'écran, la phrase va de bord à bord (revue de
+   collection, F2) ; la colonne centrale suit l'arche, donc la phrase s'élargit avec elle. */
+@media (min-width: 768px) {
+  .phrase { --arche: min(30vw, 30rem, (100svh - var(--h-entete) - 5rem) * 0.75); }
+}
+/* Mouvement : la phrase s'ouvre à l'arrivée (0,9 s, expo.out) ; bureau : la scène tient l'écran 50vh (30vh sans
+   portrait) pendant que les mots s'écartent encore et que l'arche monte (--ouvre 1 → 1,12). */
 html.motion .phrase { --ouvre: 0; --chute: -0.45em; }
 @media (min-width: 768px) {
-  html.motion .phrase { height: calc(100svh + 60vh); }
-  html.motion .phrase--long { height: calc(100svh + 120vh); }
+  html.motion .phrase { height: calc(100svh + 30vh); }
+  html.motion .phrase--long { height: calc(100svh + 50vh); }
   html.motion .phrase__stage { position: sticky; top: 0; height: 100svh; }
 }
 .reponse__tag { display: inline-block; border: 1.5px solid currentColor; border-radius: 999px; padding: 0.2em 0.9em; color: var(--c-accent); transform-origin: 0 0; transition: background 0.25s, color 0.25s; }
@@ -177,6 +183,8 @@ address { font-style: normal; }
   .entete nav { width: 100%; }
   .entete__rdv { display: none; }
   .barre-rdv { display: flex; position: fixed; left: var(--gutter); right: var(--gutter); bottom: 0.75rem; z-index: var(--z-header); }
+  .barre-rdv { transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s; }
+  .barre-rdv--cachee { translate: 0 calc(100% + 1rem); opacity: 0; pointer-events: none; visibility: hidden; transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s, visibility 0s 0.35s; }
   body { padding-bottom: 4.5rem; }
   .phrase__stage { min-height: calc(100svh - 4.5rem); }
   .phrase__scene { padding: 1.5rem 0 0; justify-content: space-between; gap: 1.5rem; }

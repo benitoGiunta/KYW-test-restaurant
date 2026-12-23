@@ -88,7 +88,7 @@ onPage(() => {
     fins = new Map(volants.map((n) => [n, (retard(n) + 0.92) / total]));
     vol = gsap.timeline({ paused: true });
     vol.add(Flip.from(state, { scale: true, duration: 1, ease: EASE, stagger: (_i: number, el: HTMLElement) => retard(el) }), 0);
-    const restes = racine.querySelectorAll('.nom__paves .pave--plein, .nom__accroche');
+    const restes = racine.querySelectorAll('.nom__paves .pave--plein, .nom__paves .creux, .nom__accroche');
     vol.to(restes, { autoAlpha: 0, y: -24, duration: 0.3, ease: 'power2.in', stagger: { amount: 0.15 } }, 0);
   };
   const revenir = () => {

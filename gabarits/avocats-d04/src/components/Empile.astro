@@ -1,16 +1,20 @@
 ---
 // La phrase empilée, signature du gabarit : un mot par ligne, une phrase réelle du cabinet dans chaque vide.
 // Le HTML statique est l'état « interligne ouvert » (mobile, sans JS, mouvement réduit). Phase 2 : scrub des vides.
-interface Props { titre: string; lignes: string[]; inserts?: (string | undefined)[]; coda?: string; variante?: 'accueil' | 'page' }
-const { titre, lignes, inserts = [], coda, variante = 'page' } = Astro.props;
+// `fond` varie l'aplat d'ouverture dans la palette (garance, rose pâle, garance clair, blanc) pour rythmer les pages.
+// Slot `aparte` : texte posé à droite du dernier mot, sur sa ligne de base (accueil). Mobile : mots groupés, puis phrases.
+interface Props { titre: string; lignes: string[]; inserts?: (string | undefined)[]; coda?: string; variante?: 'accueil' | 'page'; fond?: 'garance' | 'rose' | 'clair' | 'blanc' }
+const { titre, lignes, inserts = [], coda, variante = 'page', fond = 'garance' } = Astro.props;
+const aparte = Astro.slots.has('aparte');
 const lettres = Math.max(5, ...lignes.map((l) => l.length));
 const dernier = lignes.length - 1;
 ---
-<section class={`empile empile--${variante}`} style={`--lettres:${lettres}`} data-empile>
+<section class={`empile empile--${variante} empile--${fond}${aparte ? ' empile--aparte' : ''}`} style={`--lettres:${lettres}`} data-empile>
   <h1 class="sr-only">{titre}</h1>
   {lignes.map((ligne, i) => (
     <>
       <span class="empile__mot" aria-hidden="true" data-mot>{ligne}</span>
+      {i === dernier && aparte && <div class="empile__aparte"><slot name="aparte" /></div>}
       {i < dernier && <div class="empile__vide" data-vide>{inserts[i] && <p class="empile__phrase">{inserts[i]}</p>}</div>}
     </>
   ))}

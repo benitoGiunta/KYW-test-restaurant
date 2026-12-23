@@ -24,7 +24,14 @@
 - Titres dédoublés, rideau / curseur, bandeau 1280, tirets, titres de page, contraste pied KYW corrigés ; audit 0 FAIL.
 - apercu.png, FICHE.md, RAPPORT.md écrits. Gabarit terminé (non commité).
 
+## Fait (révision de collection, 23/12)
+- Voir `REVISION-collection.md` : ligne d'encre à 60 % sous 900 px (`--l` dans Seuil, `--ligne` calculée en CSS), amorce de la réponse
+  pendant l'entrée des chapitres épinglés, bandeau avec wordmark HEGER et bouton « Prendre rendez-vous », bloc « Le premier
+  rendez-vous » (à préciser par le cabinet), débordement 390 de rendez-vous corrigé, mention « l'équipe en … ».
+- Reste : apercu.png à régénérer par la clôture.
+
 ## Pièges
+- `--ligne` n'est plus posée en ligne : Seuil pose `--l` (nombre) ; le JS lit `data-seuil` et multiplie le cran par 0,6 sous 900 px.
 - `build-site.mjs` exige le chemin relatif depuis la racine.
 - La copie `.q__bas` est aria-hidden ; la coupe suit `--delta` (ne pas animer `--ligne`, qui déplace la question).
 - Les sections épinglées sont dans un pin-spacer : `main > .seuil` ne les trouve plus après init (mesurer avec `main .seuil`).

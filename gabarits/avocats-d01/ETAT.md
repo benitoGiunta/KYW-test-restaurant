@@ -41,3 +41,6 @@ Corrections de JURY-1 (3 F1, 7 F2, 2 F3) toutes traitées : voir REVISION-1.md. 
 
 ## Révision 2 faite, 23/12/2026
 JURY-2 : C1 (F1) et C2-C5 (F2) faits, C7, C8, C10 faits, C6 non fait, C9 partiel : voir REVISION-2.md. Build OK (65 pages), dist/ non commité. Reste : passe de jury 3 ; pages Avocats / Contact / Mentions encore plates (C6).
+
+## Révision de collection faite, 23/12/2026
+F1 de REVUE-COLLECTION (compteurs de la section valeurs) fait : quatre fardes = les quatre valeurs du cabinet en mots, « 15 pôles » dans le texte, Eurojuris sans nombre. Défauts communs 1-3 vérifiés absents. Build OK (65 pages), dist/ non commité. Voir REVISION-collection.md. Reste : apercu.png à régénérer par la clôture.

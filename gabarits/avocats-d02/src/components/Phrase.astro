@@ -38,3 +38,28 @@ const { lignes, demi, n } = composer(texte, pilule);
   </div>
   </div>
 </section>
+<script>
+  // Bureau : la taille de la phrase est ajustée à la mesure réelle des demi-lignes (le CSS l'estime à 0,41 em par
+  // lettre) pour que la plus longue remplisse sa colonne : phrase de bord à bord (revue de collection, F2).
+  const ajuster = () => {
+    const t = document.querySelector<HTMLElement>('[data-phrase] .phrase__texte');
+    if (!t) return;
+    t.style.fontSize = '';
+    if (innerWidth < 768) return;
+    const fs = parseFloat(getComputedStyle(t).fontSize);
+    let ratio = Infinity;
+    t.querySelectorAll<HTMLElement>('.ligne .g, .ligne .d').forEach((m) => {
+      const mots = m.querySelectorAll('.mot');
+      if (!mots.length) return;
+      const large = mots[mots.length - 1].getBoundingClientRect().right - mots[0].getBoundingClientRect().left;
+      if (large > 0) ratio = Math.min(ratio, m.clientWidth / large);
+    });
+    if (!isFinite(ratio)) return;
+    const lignes = t.querySelectorAll('.ligne').length;
+    const haut = (innerHeight - 15 * 16) / lignes;
+    t.style.fontSize = `${Math.max(40, Math.min(fs * ratio * 0.985, haut, innerWidth * 0.13))}px`;
+  };
+  document.addEventListener('astro:page-load', () => { ajuster(); document.fonts?.ready.then(ajuster); });
+  let minuterie = 0;
+  addEventListener('resize', () => { clearTimeout(minuterie); minuterie = window.setTimeout(ajuster, 120); });
+</script>

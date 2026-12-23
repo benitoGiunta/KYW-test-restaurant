@@ -1,9 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import Seuil from '../components/Seuil.astro';
-import { site, telHref } from '../data/site';
+import { site, telHref, adresseLigne } from '../data/site';
 const c = site.cabinet;
 const r = site.rendez_vous;
+// Premier rendez-vous : seules les valeurs publiées par le cabinet s'affichent ; le reste est « à préciser par le cabinet ».
+const p = site.honoraires.premier_rdv;
+const aPreciser = 'à préciser par le cabinet';
+const premier = [
+  ['Lieu', r.modes.includes('cabinet') ? `au cabinet, ${adresseLigne()}` : aPreciser],
+  ['Durée', p.duree_min ? `${p.duree_min} minutes` : aPreciser],
+  ['Coût', p.cout ?? aPreciser],
+  ['En visioconférence', r.modes.includes('visio') ? 'possible' : aPreciser],
+];
 ---
 <Base title="Prendre rendez-vous" description={`Prendre rendez-vous avec ${c.nom} : formulaire ou téléphone.`}>
   <Seuil titre="Par où commencer ?" ligne={50} niveau="h1" court>
@@ -24,6 +33,7 @@ const r = site.rendez_vous;
   <section class="section duo">
     <h2>Avant de venir</h2>
     <div class="stack">
+      <div><h3>Le premier rendez-vous</h3><dl class="texte premier">{premier.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl></div>
       {r.etapes.map((e) => <div><h3>{e.titre}{e.illustratif && <span class="exemple">exemple</span>}</h3><p class="texte">{e.texte}</p></div>)}
       {r.documents.length > 0 && <div><h3>Documents à apporter{r.documents_statut?.illustratif && <span class="exemple">exemple</span>}</h3><ul class="texte">{r.documents.map((d) => <li>{d}</li>)}</ul></div>}
     </div>

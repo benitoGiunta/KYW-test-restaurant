@@ -5,6 +5,16 @@ import { site, telHref, adresseLigne } from '../data/site';
 import { panneau } from '../lib/cabinet';
 const c = site.cabinet;
 const r = site.rendez_vous;
+// Premier rendez-vous : seules les valeurs publiées par le cabinet sont affichées, sinon « à préciser par le cabinet ».
+const p1 = site.honoraires.premier_rdv;
+const aPreciser = 'à préciser par le cabinet';
+const premier: [string, string][] = [
+  ['Lieu', site.rendez_vous.modes.includes('cabinet') ? 'au cabinet' : aPreciser],
+  ['Durée', p1.duree_min ? `${p1.duree_min} min` : aPreciser],
+  ['Coût', p1.cout ?? aPreciser],
+  ['Visioconférence', site.rendez_vous.modes.includes('visio') ? 'possible' : aPreciser],
+  ['Délai', site.rendez_vous.delai ?? aPreciser],
+];
 ---
 <Base title="Rendez-vous" ton="char">
   <div class="page-tete">
@@ -36,6 +46,8 @@ const r = site.rendez_vous;
         <p><a class="link" href={`mailto:${c.email}`}>{c.email}</a></p>
         <dl class="horaires">{c.horaires.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
         {c.mention_horaires && <p>{c.mention_horaires}</p>}
+        <h3>Premier rendez-vous</h3>
+        <dl class="horaires">{premier.map(([t, v]) => <><dt>{t}</dt><dd>{v}</dd></>)}</dl>
         {r.documents.length > 0 && (
           <><h3>À apporter</h3><ul class="puces">{r.documents.map((d) => <li>{d}{r.documents_statut?.illustratif && ' (exemple)'}</li>)}</ul></>
         )}

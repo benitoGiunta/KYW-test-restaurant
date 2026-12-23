@@ -52,3 +52,9 @@ mouvement réduit. Détail du langage dans `DESIGN.md` (Motion language).
 
 ## Phase 3 (QA) terminée le 23/12/2026
 Contraste corrigé (garance #B02E27), og.jpg, apercu.png, FICHE.md, RAPPORT.md, build refait. Rien n'est commité.
+
+## Révision de collection terminée le 23/12/2026
+Voir `REVISION-collection.md` : mobile à titre groupé, aparté sur la ligne de base de TEMPS et « Un conseil ? » rattaché
+au bouton, preuve du hero = convention d'honoraires, aplats d'ouverture variés (`fond` d'`Empile`), FICHE corrigée
+(urbanisme : structure prête). `apercu.png` refait (1440 x 900 au repos). Build OK (19 pages). Rien n'est commité.
+Reste facultatif : JURY-1 n° 3, 4, 6 à 9.

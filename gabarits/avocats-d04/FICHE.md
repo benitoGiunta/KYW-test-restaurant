@@ -2,7 +2,7 @@
 
 ## Pour qui
 - Cabinet qui a une accroche à lui, courte et jouable, et qui publie des réponses aux questions de ses clients. Gamme G1.
-- Segments : entreprise et PME, urbanisme et secteur public, patrimoine immobilier.
+- Segments : entreprise et PME, patrimoine immobilier ; urbanisme et secteur public : structure prête, non démontrée (absent chez le client de référence).
 - Ambiance : posée, affirmée, lettrée.
 - Parcours principal V2 (exposer son dossier par écrit) ; secondaires V1 (rendez-vous) et V3 (appel). « Exposer votre dossier » et « Appeler » sur toutes les pages.
 

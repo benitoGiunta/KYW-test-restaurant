@@ -1,0 +1,20 @@
+# Révision de collection · avocats-d04 « Prenons le temps »
+
+Date : 23/12/2026. Source : `data/portfolio-avocats/REVUE-COLLECTION.md` § 7 (d04) et § 9 (défauts communs 1, 2, 3, 5).
+Build final : `scripts/q.sh rev-d04-build node scripts/build-site.mjs gabarits/avocats-d04` → 19 pages, OK.
+Mesures : script `mesure.mjs` (scratchpad, Playwright, serveur statique port 4514), journal `.logs/rev-d04-mesure.log`.
+
+| # | Correction | État | Preuve |
+|---|---|---|---|
+| 1 | F2 design · mobile : titre d'un bloc à 390, phrases de marge après le titre (JURY-1 n° 1) | **fait** | `Empile` sous 900 px : `.empile__fin { display: contents }`, vides repliés et passés en `order: 1`, aparté et suite en `order: 2`. Écart vertical entre mots consécutifs = **0 px** à 390 et 360 (accueil), 390 (particuliers, famille, exposer) ; avant : « Un conseil ? » et un paragraphe entre les mots (`m-01-hero`). `scrollWidth - innerWidth` = 0 à 360 et 390. Hauteur de page accueil à 390 : 9196 px (le hero perd ses trois vides de 2,5 rem, pas de hausse). Captures `accueil-390.png`, `planche-mobile.png`. |
+| 2 | F2 contenu · preuve du hero = convention d'honoraires ou « avocats au barreau de Namur… », jamais « 90 années » | **fait** | `src/data/site.ts` : `textes.accueil.phrases = [convention, expérience sans chiffre]` ; la convention est la phrase visible au chargement (premier vide entrouvert), la présentation « … avocats au barreau de Namur, pour les entreprises et les particuliers » est l'aparté. `grep -E "90 ann|30 ans"` sur `dist/gabarits/avocats-d04` : 0 fichier. |
+| 3a | F2 design · hero bureau : moitié droite vide, « Un conseil ? » orphelin (JURY-1 n° 2) | **fait** | Nouveau slot `aparte` d'`Empile`, sur la rangée de TEMPS (colonnes 8 à 12, `align-self: end`) ; présentation en 20,9 px à 1440 (19 px à 1024) ; « Un conseil ? » en italique serif devant le bouton « Exposer votre dossier ». Mesure 1440 x 900 : bas de la dernière ligne de l'aparté 765 px, boîte de TEMPS 776 px (ligne de base ≈ 760) ; gauche de l'aparté 840 > droite de TEMPS 820 (aucun chevauchement ; 600 > 580 à 1024, 564 > 544 à 960, 840 > 820 à 1440 x 1080). Signature vérifiée en vol (pin à 840 px de défilement : la pile garde son pied, écart minimal entre textes de droite 17 px, 0 erreur). Captures `accueil-1440x900.png`, `scrub-720.png` ; `apercu.png` remplacé par la capture 1440 x 900 au repos. |
+| 3b | F2 design · 11 heroes de pages identiques : varier Particuliers, Entreprises, matières (JURY-1 n° 5) | **fait** | Prop `fond` d'`Empile` (même composant, palette du cahier) : Entreprises garance clair à texte encre ; Particuliers blanc à mots garance ; matières selon le public (particuliers → blanc, entreprises et « les deux » → garance clair) ; Honoraires rose à mots garance et filet bas (suggestion du jury). Couleurs calculées vérifiées : `rgb(255,249,247)`/`rgb(176,46,39)`, `rgb(217,120,111)`/`rgb(59,14,11)`, `rgb(244,217,211)`/`rgb(176,46,39)`. Captures `planche-pages.png`. |
+| C1 | Défaut commun 1 (« plus de 30 ans / 90 années ») | **fait** (pour d04) | Voir n° 2 ; le grep au contrôle de build du socle relève de la session mère. |
+| C2 | Défaut commun 2 (« Droit Pénal Finacier ») | **déjà fait** | `src/data/site.ts` l. 703 « Droit Pénal Financier » ; `grep Finacier` sur `src` et `dist/gabarits/avocats-d04` : 0. |
+| C3 | Défaut commun 3 (valeurs nues du premier rendez-vous) | **sans objet** | Seule mention : étape « Premier rendez-vous au cabinet » marquée « exemple » (page exposer) ; aucune durée, aucun coût, aucune visio. |
+| C5 | Défaut commun 5 (`public-urbanisme` non démontré) | **fait** | `FICHE.md` : « urbanisme et secteur public : structure prête, non démontrée (absent chez le client de référence) ». La carte de galerie relève de la clôture. |
+
+Non traité (hors liste de la revue de collection, F2/F3 du JURY-1 restés facultatifs) : n° 3 (descriptions de matières
+finissant par « : »), n° 4 (situation répétée sur Famille), n° 6 à 9. Apostrophes droites dans les textes du client
+(« d'une convention d'honoraires ») : donnée source, non retouchée.

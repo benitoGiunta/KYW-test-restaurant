@@ -1314,12 +1314,14 @@ export const mots: Record<string, string[]> = {
   famille: ['La', 'famille'], penal: ['Droit', 'pénal'], entreprises: ['Créances', 'et contrats'],
 };
 
-const annees = site.cabinet.valeurs[1].texte.split(' pour défendre')[0] + '…';
+// Révision de collection : la preuve du hero est la convention d'honoraires (aucun chiffre d'ancienneté, dossier.md l. 34).
+const experience = site.cabinet.valeurs[1].texte.split(' pour défendre')[0] + '…';
 /** Texte d'interface du gabarit. Les phrases du cabinet viennent de `site`. */
 export const textes = {
   accueil: {
     titre: 'Prenons le temps d’en parler', lignes: ['Prenons', 'le', 'temps'], coda: 'd’en parler…',
-    phrases: ['Un conseil\u00a0?', annees, site.honoraires.convention ?? ''],
+    phrases: [site.honoraires.convention ?? undefined, experience],
+    appel: 'Un conseil\u00a0?',
   },
   questions: {
     titre: 'Trois questions d’entreprise',

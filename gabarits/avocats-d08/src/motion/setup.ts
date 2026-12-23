@@ -18,18 +18,22 @@ function chapitre(sec: HTMLElement, cran: number, premier: boolean, mobile: bool
   const rep = sec.querySelector<HTMLElement>('[data-reponse]')!;
   const suite: HTMLElement[] = [];
   for (let n = rep.nextElementSibling; n; n = n.nextElementSibling) suite.push(n as HTMLElement);
-  const st = { p: 0, ecrit: false };
+  const st = { p: 0, pre: 0, amorce: false, ecrit: false };
   let lignes: HTMLElement[] = [];
 
   const render = () => {
     const p = st.ecrit ? 1 : st.p;
     if (cran) sec.style.setProperty('--delta', `${(cran * (1 - clamp(p / 0.3))).toFixed(2)}svh`);
-    const a = clamp((p - 0.12) / 0.68) * lignes.length;
+    // Amorce (bureau épinglé) : pendant que le chapitre monte dans l'écran, le premier tiers de la réponse
+    // s'écrit déjà ; le pin écrit le reste. La question n'arrive jamais seule sur le noir.
+    const e = st.amorce ? (st.ecrit ? 1 : 0.45 * st.pre + 0.55 * clamp((p - 0.05) / 0.7)) : clamp((p - 0.12) / 0.68);
+    const a = e * lignes.length;
     lignes.forEach((l, i) => {
       const v = clamp(a - i);
       l.style.clipPath = v >= 1 ? 'none' : `inset(-0.3em ${((1 - v) * 101).toFixed(1)}% -0.3em -0.1em)`;
     });
-    const f = clamp((p - 0.8) / 0.16);
+    // Avec l'amorce, l'avocat du sujet et le lien paraissent avec la question (colonne de droite déjà occupée).
+    const f = st.amorce ? clamp((e - 0.25) / 0.35) : clamp((p - 0.8) / 0.16);
     suite.forEach((e) => { e.style.opacity = String(f); e.style.translate = `0 ${((1 - f) * 0.6).toFixed(2)}rem`; });
   };
 
@@ -49,6 +53,9 @@ function chapitre(sec: HTMLElement, cran: number, premier: boolean, mobile: bool
     gsap.to(st, { p: 1, duration: 1.1, ease: 'power2.out', onUpdate: render,
       scrollTrigger: { trigger: sec, start: 'top 70%', once: true } });
   } else {
+    st.amorce = true;
+    gsap.to(st, { pre: 1, ease: 'none', onUpdate: render,
+      scrollTrigger: { trigger: sec, start: 'top 85%', end: 'top 15%', scrub: 0.4 } });
     gsap.to(st, { p: 1, ease: 'none', onUpdate: render,
       scrollTrigger: { trigger: sec, start: 'top top', end: '+=100%', pin: true, scrub: 0.6, anticipatePin: 1 } });
   }
@@ -77,7 +84,9 @@ export function setupMotion() {
         if (!sec.querySelector('[data-reponse]')) return;
         const prev = i > 0 ? Number(secs[i - 1].dataset.seuil) : null;
         const premier = i === 0;
-        const cran = premier || prev == null ? 0 : Math.max(0, prev - Number(sec.dataset.seuil));
+        // Sous 900 px, les lignes sont à 60 % (base.css) : le cran aussi.
+        const k = c.conditions?.mobile ? 0.6 : 1;
+        const cran = premier || prev == null ? 0 : k * Math.max(0, prev - Number(sec.dataset.seuil));
         fins.push(chapitre(sec, cran, premier, Boolean(c.conditions?.mobile)));
       });
       document.fonts?.ready.then(() => ScrollTrigger.refresh());

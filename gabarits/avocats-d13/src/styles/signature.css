@@ -76,3 +76,45 @@
 
 /* Voie réservée à droite pour la pastille fixe (bureau). */
 @media (min-width: 768px) { main > .chapitre { padding-right: calc(var(--gutter) + 11rem); } }
+
+/* --- Compositions de l'affiche (revue de collection) : chiffre à gauche, chiffre à droite, écran partagé.
+   Le visuel (chiffre + portrait détouré en couche) est décoratif ; l'ordre de lecture reste titre, situation, noms. --- */
+.affiche { grid-template-areas: 'visuel texte'; }
+.affiche__visuel { grid-area: visuel; position: relative; align-self: stretch; display: grid; align-content: center; min-width: 0; }
+.affiche__texte { grid-area: texte; }
+.affiche__portrait { position: absolute; right: 0; bottom: 0; height: min(40vh, 25vw); pointer-events: none; }
+.affiche__portrait img { display: block; height: 100%; width: auto; max-width: none; }
+.affiche--droite { grid-template-areas: 'texte visuel'; }
+.affiche--droite .affiche__marque { text-align: right; }
+.affiche--droite .affiche__portrait { right: auto; left: 0; }
+.affiche--partage { grid-template-columns: minmax(0, 1fr) calc(42% - var(--gutter)); grid-template-areas: 'texte .'; }
+.affiche--partage .affiche__visuel { grid-area: auto; position: absolute; top: 0; right: 0; bottom: 0; width: 42%; align-content: start; padding: 5rem var(--gutter) 0; }
+.affiche--partage .affiche__marque { font-size: min(46vh, 26vw); }
+.affiche--partage .affiche__portrait { right: auto; left: var(--gutter); bottom: calc(var(--h-sommaire) + 6rem); height: min(44vh, 24vw); }
+.affiche--partage .affiche__titre { font-size: clamp(2.6rem, 5.4vw, 6rem); }
+.affiche__visuel.ton-char .affiche__marque { color: var(--c-noir); }
+.affiche__appui { display: flex; flex-wrap: wrap; margin: 0; border-top: 2px solid currentColor; }
+.affiche__appui div { padding: 0.5rem 1.75rem 0 0; }
+.affiche__appui div + div { padding-left: 1.25rem; border-left: 2px solid currentColor; }
+.affiche__appui dt { font-size: var(--t-xs); font-weight: 500; }
+.affiche__appui dd { margin: 0; font: 900 clamp(1.6rem, 2.4vw, 2.4rem)/1 var(--f-display); }
+.ton-noir .affiche__appui dd { color: var(--c-char); }
+
+@media (max-width: 767px) {
+  .affiche, .affiche--droite, .affiche--partage { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'visuel' 'texte'; }
+  .affiche__visuel { display: block; align-self: end; }
+  .affiche__portrait { height: 100%; }
+  .affiche--partage .affiche__visuel { position: relative; inset: auto; width: auto; margin: 0 calc(-1 * var(--gutter)); padding: 0.75rem var(--gutter) 0; }
+  .affiche--partage .affiche__marque { font-size: min(44vw, 22vh); }
+  .affiche--partage .affiche__portrait { left: auto; right: var(--gutter); bottom: 0; height: calc(100% - 0.75rem); }
+  .affiche--partage .affiche__titre { font-size: clamp(1.9rem, 8.6vw, 2.6rem); }
+  .affiche__appui div { padding-right: 1rem; }
+  .affiche__appui div + div { padding-left: 0.75rem; }
+}
+@media (min-width: 768px) { .affiche--partage:not(.affiche--portrait) .affiche__visuel { align-content: center; padding-bottom: calc(var(--h-sommaire) + 6rem); } }
+/* Téléphones courts : l'affiche doit tenir entre l'en-tête et le sommaire. */
+@media (max-width: 767px) and (max-height: 720px) {
+  .affiche__appui { display: none; }
+  .affiche__marque, .affiche--partage .affiche__marque { font-size: min(40vw, 17vh); }
+  .affiche__texte { gap: 0.6rem; }
+}

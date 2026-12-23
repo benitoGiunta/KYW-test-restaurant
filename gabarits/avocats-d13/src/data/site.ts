@@ -650,7 +650,7 @@ export const site: Donnees = {
    "nom": "Droit pénal",
    "nomenclature": null,
    "public": "les deux",
-   "resume": "Au terme d’une information répressive menée par le Parquet du Procureur du Roi ou d’une instruction qui s’est clôturée par une ordonnance de renvoi, le Tribunal correctionnel est compétent pour juger :",
+   "resume": "Quatre rubriques publiées par le cabinet : Tribunal correctionnel, détention préventive, Cour d’assises et droit pénal financier.",
    "situations": [
     "Je suis cité à comparaître ou renvoyé devant le Tribunal Correctionnel.",
     "Je suis en détention préventive et comparais régulièrement devant la Chambre du Conseil.",
@@ -1170,6 +1170,8 @@ export const placeholders: Record<string, Statut> = {
 };
 
 export const dimensions: Record<string, { largeur: number; hauteur: number }> = {
+  "photos/contour-marie-luce-bayet.webp": { largeur: 487, hauteur: 471 },
+  "photos/contour-gregory-de-fauconval.webp": { largeur: 588, hauteur: 482 },
   "photos/detoure-gregory-de-fauconval.webp": { largeur: 588, hauteur: 482 },
   "photos/detoure-marie-luce-bayet.webp": { largeur: 487, hauteur: 471 },
   "photos/detoure-emmanuelle-van-helleputte.webp": { largeur: 125, hauteur: 162 },

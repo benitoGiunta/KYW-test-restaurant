@@ -3,6 +3,7 @@
 // glisser vertical du doigt fait le même travail que la molette). Aimant au repos vers le cran visé ;
 // sommaire, Tab et flèches sautent d'une affiche à l'autre en une seule bascule.
 import { onPage, onScroll, scrollToTarget, isMobile, prefersReducedMotion } from '../engine';
+import { gsap } from 'gsap';
 import { creerTrivision, copie } from './trivision';
 
 const SUIVANT = ['ArrowDown', 'ArrowRight', 'PageDown'];
@@ -39,9 +40,14 @@ onPage(() => {
     while (vivant && voulue !== affichee) {
       const de = affichee;
       const vers = voulue;
+      // Téléphone : 8 lamelles larges hachent deux textes à la fois ; le texte sortant s'efface avant la bascule
+      // (la copie de départ ne garde que l'aplat, le chiffre et le portrait).
+      const texte = isMobile() ? affiches[de].querySelector<HTMLElement>('.affiche__texte') : null;
+      if (texte) await gsap.to(texte, { opacity: 0, duration: 0.15, ease: 'power1.in', overwrite: true });
       const tour = tri.tourner(copie(affiches[de]), copie(affiches[vers]), vers > de ? 1 : -1);
       montrer(vers);
       affichee = vers;
+      if (texte) gsap.set(texte, { clearProps: 'opacity' });
       await tour;
     }
     tri.cacher();

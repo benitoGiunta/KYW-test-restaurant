@@ -8,16 +8,21 @@ import { u } from '../lib/url';
 const c = site.cabinet;
 const h = site.honoraires;
 const plat = (s: string | null) => (s ?? '').normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
-// Le cabinet en fiches de classement : un fait compté dans les données ou tiré des textes du cabinet (absent = pas de fiche), sans chiffre d'ancienneté.
+// Le cabinet en fiches de classement : les valeurs publiées par le cabinet, en mots, sans chiffre en vedette
+// (aucun compteur : l'ancienneté et les chiffres de réseau ne sont pas vérifiés, voir dossier.md).
 const val = (t: string) => c.valeurs.find((v) => v.titre === t)?.texte ?? '';
 const nb = (t: string | null, re: RegExp) => (t ?? '').match(re)?.[1];
-const fiches = [
-  { cote: 'Équipe', n: String(site.avocats.length), u: 'avocats', t: 'Au barreau de Namur, chacun avec ses matières.' },
-  { cote: 'Mémos', n: String(avecReponse.length), u: 'mémos à lire', t: 'Des extraits de réponses publiées par le cabinet.' },
-  { cote: 'Expertise', n: nb(val('Expertise'), /(\d+) pôles/), u: 'pôles de compétence', t: 'Assurances et responsabilités, construction, droit médical, chasse, famille.' },
-  { cote: 'Réseau', n: nb(c.reseau, /(\d+) cabinets/), u: 'cabinets belges Eurojuris', t: 'Membre fondateur du réseau, 650 cabinets dans le monde.' },
-].filter((f) => f.n).map((f, i) => ({ ...f, couleur: classeurs[i % classeurs.length].couleur, encre: classeurs[i % classeurs.length].encre }));
-const pratique = [c.formation && 'formation permanente des avocats (colloques et conférences)', val('Performance') && 'outils de communication en ligne, modules de calcul et respect du RGPD'].filter(Boolean);
+const poles = nb(val('Expertise'), /(\d+) pôles/);
+// Résumé court par valeur (le texte intégral de la première reprend la présentation : pas de phrase répétée).
+const resume: Record<string, string> = {
+  Excellence: 'Des compétences de plus en plus pointues, au service de chaque client.',
+  Exigence: 'Associés et collaborateurs mettent leur expérience en commun, avec rigueur et probité.',
+  Expertise: `${poles ? `${poles} pôles de compétence, dont ` : 'En particulier : '}assurances et responsabilités, construction, droit médical, chasse, famille.`,
+  Performance: 'Outils en ligne, modules de calcul, données numérisées et respect du RGPD.',
+};
+const fiches = c.valeurs.map((v, i) => ({ cote: `Cab. ${String(i + 1).padStart(2, '0')}`, n: v.titre, t: resume[v.titre] ?? v.texte, couleur: classeurs[i % classeurs.length].couleur, encre: classeurs[i % classeurs.length].encre }));
+const reseau = nb(c.reseau, /fondateur d['’]\s*([A-ZÀ-Ý][\wÀ-ÿ-]+)/);
+const pratique = [c.formation && 'formation permanente des avocats (colloques et conférences)'].filter(Boolean);
 // Le montant en grand, la condition entre parenthèses en petit.
 const taux = (h.taux_horaire_indicatif ?? '').split(/\s*(?=\()/);
 ---
@@ -34,14 +39,13 @@ const taux = (h.taux_horaire_indicatif ?? '').split(/\s*(?=\()/);
         <div class="stack">
           <h2 class="section__title" data-split="lines">{c.accroche}</h2>
           <p class="lead">{c.presentation}</p>
-          <p>Avocats au barreau de {c.barreau}.{pratique.length > 0 && <> Au quotidien : {pratique.join(' ; ')}.</>}</p>
+          <p>Avocats au barreau de {c.barreau}.{reseau && <> Membre fondateur du réseau {reseau}.</>}{pratique.length > 0 && <> Au quotidien : {pratique.join(' ; ')}.</>}</p>
         </div>
         <ul class="fichier" data-reveal="up">
           {fiches.map((f, i) => (
             <li class="fiche" style={`--farde:${f.couleur};--encre:${f.encre};--i:${i}`}>
               <span class="fiche__cote">{f.cote}</span>
               <p class="fiche__n">{f.n}</p>
-              <p class="fiche__u">{f.u}</p>
               <p class="fiche__t">{f.t}</p>
             </li>
           ))}
@@ -89,9 +93,8 @@ const taux = (h.taux_horaire_indicatif ?? '').split(/\s*(?=\()/);
   .fiche { position: relative; margin-top: 1.6rem; padding: 1rem 1rem 1.25rem; background: var(--farde) var(--grain); color: var(--encre); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 3px 0 -1px color-mix(in srgb, var(--farde) 80%, #fff), 0 6px 0 -2px color-mix(in srgb, var(--farde) 60%, #000), 0 16px 24px -10px rgb(0 0 0 / 0.7); transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .fiche:hover { translate: 0 -8px; }
   .fiche__cote { position: absolute; bottom: 100%; left: calc(0.5rem + var(--i) * 9%); padding: 0.3rem 0.8rem 0.15rem; background: inherit; border-radius: 2px 2px 0 0; font-size: var(--t-xs); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
-  .fiche__n { font-family: var(--f-display); font-size: clamp(3rem, 6vw, 5.5rem); line-height: 0.95; letter-spacing: -0.02em; }
-  .fiche__n span { font-size: 0.45em; vertical-align: 0.9em; margin-left: 0.05em; }
-  .fiche__u { font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; font-size: var(--t-s); margin-top: 0.35rem; }
+  .fiche__n { font-family: var(--f-display); font-size: clamp(1.25rem, 3vw + 0.2rem, 2.75rem); line-height: 1; letter-spacing: -0.01em; }
+  @media (max-width: 380px) { .fiche__n { font-size: 1.1rem; } }
   .fiche__t { margin-top: 0.75rem; font-size: var(--t-s); line-height: 1.4; border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); padding-top: 0.6rem; }
   @media (min-width: 1024px) {
     .cabinet { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: end; }

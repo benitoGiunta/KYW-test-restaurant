@@ -43,3 +43,7 @@
 - Roue : angle non linéaire (`angle()`, PAS 13°, PAS_LOIN 4°), rayon 40,5 rem (origine -40.5rem, crans à left 4.5rem, arc et axe 76.5rem centrés à -36rem) ; voisins sur une ligne (classe `.est-centre` posée par rendre(), largeur inline compensée) ; molette verticale rendue à la page.
 - Piège : tout réglage qui ne vaut qu'avec JS se met sous `:where(.js)` + media query (CLS), pas sur `.est-tournante`.
 - Build OK, non commité.
+
+## Révision de collection (23/12/2026) : faite
+- P6 rendu visible : aplat par situation en rotation ciel/paille/menthe (1re = ciel), sections « Trois choses à faire » et « Qui paie l'avocat ? » qui suivent (`[data-ton-suit]`, `teinter()` dans Roue.astro), pastilles d'aplat sur l'arc (bureau), cartes voisines colorées (mobile). og.jpg refait (ciel). Chiffres d'ancienneté : 0 dans dist. Détail : REVISION-collection.md.
+- apercu.png non régénéré (clôture). Build OK, non commité.

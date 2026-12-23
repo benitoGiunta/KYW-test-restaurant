@@ -6,14 +6,15 @@
 - Signature: la roue des 23 situations publiées par le cabinet ; cran central agrandi, aplat de fond par famille, panneau (matière, question de la FAQ, avocats, rendez-vous). Phase 2 : Draggable + Inertia, snap par cran (recette « drag avec inertie » de patterns.md).
 - Emotion: ne plus avoir peur d'appeler.
 - Motion verb: tourner (crans, rotation sur un centre situé à gauche ; l'entrée tourne de 90°).
-- Screenshot: aplat paille, roue en slab noir, « J'ai commis une infraction de roulage... » au cran central, panneau blanc à droite.
+- Screenshot: aplat ciel (1re situation), pastilles paille et menthe des crans voisins sur l'arc, roue en slab noir, « J'ai commis une infraction de roulage... » au cran central, panneau blanc à droite.
 - Étalon: https://d.law/ (outil en ouverture, couleur franche, bouton visible). Plus vivant que lui : la couleur suit la situation.
 
 Territoires écartés : (b) le formulaire du tribunal à cocher (froid) ; (c) la porte de cabinet qui s'ouvre par matière (portable, sans ancrage).
 
 ## Système
 - Palette : ciel #9CC9E8, paille #F3D46B, menthe #9FD8B5, encre #1C1C1C, blanc #FFFFFF. Un seul aplat à la fois (ouverture et pages de situation). Texte toujours encre (≥ 9:1 sur les trois aplats).
-  - paille : circulation, pénal, créances et contrats ; ciel : dommage corporel, responsabilité médicale, assurances ; menthe : construction, bail et voisinage, famille.
+  - Accueil et pages de situation (revue de collection, 23/12) : un aplat par situation en rotation ciel, paille, menthe (1re = ciel), chaque cran tourné change la couleur ; pastille de l'aplat de chaque cran sur l'arc (bureau), carte voisine à son aplat (mobile) ; « Trois choses à faire » et « Qui paie l'avocat ? » reprennent l'aplat choisi.
+  - Matières (index, pages) : aplat par famille, paille : circulation, pénal, créances et contrats ; ciel : dommage corporel, responsabilité médicale, assurances ; menthe : construction, bail et voisinage, famille.
 - Typo : Bespoke Slab 500/700 (Fontshare) titres et roue, -0.01em ; General Sans 400/500 (Fontshare) texte, 17 px, interligne 1.55.
 - Grille : ouverture 5/7 (roue / panneau), puis 12 colonnes, cartes 4/4/4 ; gouttière clamp(16px, 4vw, 48px).
 - Radius : 16 px panneaux et cartes, 999 px boutons et pastilles. Filets encre 2 px. Aucune texture, aucun pictogramme.

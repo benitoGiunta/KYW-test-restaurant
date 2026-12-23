@@ -16,7 +16,7 @@ const ecart = (i: number) => (i === 0 ? '0' : i === 1 ? '1' : 'loin');
         <div class="roue__axe" data-roue-axe aria-hidden="true"></div>
         <ul class="roue__liste" data-roue-liste aria-label="Situations">
           {situations.map((s, i) => (
-            <li class="roue__cran" data-ecart={ecart(i)}>
+            <li class="roue__cran" data-ecart={ecart(i)} data-ton={s.ton}>
               <a id={`cran-${s.slug}`} href={u(`/situations/${s.slug}/`)} data-cran data-ton={s.ton} data-long={s.texte.length > 95 ? '' : undefined}>{s.texte}</a>
             </li>
           ))}
@@ -58,6 +58,9 @@ const ecart = (i: number) => (i === 0 ? '0' : i === 1 ? '1' : 'loin');
     const tourne = () => !etroit.matches && !calme.matches;
     const dernierCran = crans.length - 1;
     const etat = { pos: 0 };
+    // L'aplat de la situation choisie colore l'ouverture et les sections qui la suivent ([data-ton-suit]).
+    const suivantes = [...document.querySelectorAll<HTMLElement>('[data-ton-suit]')];
+    const teinter = (ton?: string) => { if (!ton) return; scene.dataset.ton = ton; suivantes.forEach((x) => { x.dataset.ton = ton; }); };
     let actif = 0;
     let vu = 0;
     let touche = false;
@@ -81,7 +84,7 @@ const ecart = (i: number) => (i === 0 ? '0' : i === 1 ? '1' : 'loin');
       });
       axe.style.transform = `rotate(${(-p * PAS).toFixed(2)}deg)`;
       const c = Math.max(0, Math.min(dernierCran, Math.round(p)));
-      if (c !== vu) { vu = c; scene.dataset.ton = crans[c].dataset.ton; }
+      if (c !== vu) { vu = c; teinter(crans[c].dataset.ton); }
     };
 
     // Mobile : l'écart au centre de la liste incline chaque carte, comme des crans sur un tambour.
@@ -112,7 +115,7 @@ const ecart = (i: number) => (i === 0 ? '0' : i === 1 ? '1' : 'loin');
         c.tabIndex = d === 0 ? 0 : -1;
       });
       if (avant !== actif || !anime) montrer(actif, anime && avant !== actif);
-      scene.dataset.ton = crans[actif].dataset.ton;
+      teinter(crans[actif].dataset.ton);
       vu = actif;
       compteur.textContent = String(actif + 1);
       if (focus) crans[actif].focus({ preventScroll: true });

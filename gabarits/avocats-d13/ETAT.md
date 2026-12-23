@@ -54,3 +54,11 @@
 
 ## Fait (phase 3, 23/12/2026)
 - QA : 0 FAIL, accueil recapturé (axe, console, LCP ok), voie pastille, portrait Bayet retouché, og.jpg, apercu.png, FICHE.md, RAPPORT.md. Gabarit terminé (non commité).
+
+## Fait (révision de collection, 23/12/2026, opus)
+- Voir `REVISION-collection.md` : trois compositions en cycle (gauche, droite, écran partagé) + portraits détourés en
+  couche (contour chartreuse sur noir, `public/photos/contour-*.webp`), effacement du texte sortant en mobile, contenu
+  pénal et mémos dédoublonnés (75 → 6 phrases répétées), « Me » sur `avocats/`, premier rendez-vous « à préciser par le
+  cabinet ». Build OK, non commité. Reste : `apercu.png` à régénérer (clôture).
+- Piège : la composition `partage` place `.affiche__visuel` en absolu (grid-area: auto) ; ses règles de centrage sans
+  portrait sont réservées au bureau (sinon débordement en haut à 360×640).
