@@ -6,7 +6,9 @@ import { join, resolve } from 'node:path';
 import { portfolio, slugsPortfolio } from './portfolio.mjs';
 const autres = slugsPortfolio().map((s) => `${s}-`);
 const racine = resolve(new URL('..', import.meta.url).pathname);
-const tous = existsSync(join(racine, 'data/restaurants.json')) ? JSON.parse(readFileSync(join(racine, 'data/restaurants.json'), 'utf8')) : [];
+const lireJson = (f) => existsSync(join(racine, f)) ? JSON.parse(readFileSync(join(racine, f), 'utf8')) : [];
+// Cabinets d'avocats (23/12/2026) : data/avocats.json, mêmes champs utiles (slug, nom, site_actuel, campagne, sous_titre).
+const tous = [...lireJson('data/restaurants.json'), ...lireJson('data/avocats.json')];
 const restos = tous.filter((r) => r.selection !== 'reserve');
 // Lots affichés en onglets : lot 1 = restaurants de la phase de conception des agents (selection « retenu », sans campagne) ;
 // puis un onglet par campagne (agents/production/campagnes/<campagne>.json : champs lot, run, file).
@@ -26,7 +28,7 @@ const ligne = (r, i) => {
   const liens = r.selection === 'reserve' ? '<span class="v v-attente" title="Dans la file de la campagne, pas encore lancé">à venir</span>' : variantes.map(([v, label]) => existsSync(join(racine, 'dist', r.slug, v, 'index.html'))
     ? `<a class="v v-${v}" href="/${r.slug}/${v}/">${label}</a>`
     : `<span class="v v-attente" title="En cours">${label}</span>`).join('');
-  return `<tr><td class="n">${i + 1}</td><td class="nom"><strong>${esc(r.nom)}</strong><br><small>${esc(r.type_cuisine || '')}${r.commune ? ' · ' + esc(r.commune) : ''}</small></td><td><a class="actuel" href="${esc(r.site_actuel)}" target="_blank" rel="noopener">${esc(r.site_actuel.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></td><td class="vs">${liens}</td></tr>`;
+  return `<tr><td class="n">${i + 1}</td><td class="nom"><strong>${esc(r.nom)}</strong><br><small>${esc(r.type_cuisine || r.sous_titre || '')}${r.commune ? ' · ' + esc(r.commune) : ''}</small></td><td><a class="actuel" href="${esc(r.site_actuel)}" target="_blank" rel="noopener">${esc(r.site_actuel.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></td><td class="vs">${liens}</td></tr>`;
 };
 const complet = (r) => variantes.every(([v]) => existsSync(join(racine, 'dist', r.slug, v, 'index.html')));
 const faits = restos.filter((r) => variantes.every(([v]) => existsSync(join(racine, 'dist', r.slug, v, 'index.html')))).length;
