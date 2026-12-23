@@ -1,7 +1,7 @@
 // Module pilote « le bol » : une seule variable, le geste en cours (0 à 3, chapitre de la narration),
 // distribuée à tout ce qui porte le concept : compteur collant, barre des quatre gestes, geste actif,
 // vapeur du bol (plus dense au geste « Composer »). Entrée de repos : la vapeur monte en continu
-// au-dessus du bol du hero (gsap.ticker, en pause hors écran, immobile en mouvement réduit) et se
+// au-dessus du bol du hero pendant 4,8 s (gsap.ticker, en pause hors écran, immobile en mouvement réduit) et se
 // penche vers le pointeur (au toucher : vitesse de défilement).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -24,7 +24,7 @@ export function startIdle() {
   });
 }
 
-// Vapeur : chaque volute monte à vitesse constante et revient par le bas (wrap), jamais de point mort.
+// Vapeur : chaque volute monte à vitesse constante et revient par le bas (wrap), puis s’arrête à 4,8 s.
 function vapeur(root: HTMLElement) {
   const volutes = [...root.querySelectorAll<HTMLElement>('[data-volute]')];
   if (!volutes.length || prefersReducedMotion()) return () => {};
@@ -32,8 +32,11 @@ function vapeur(root: HTMLElement) {
   const sets = volutes.map((v) => ({ y: gsap.quickSetter(v, 'yPercent'), x: gsap.quickSetter(v, 'xPercent'), o: gsap.quickSetter(v, 'opacity') }));
   let visible = true;
   const st = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onToggle: (s) => { visible = s.isActive; } });
+  let debut = -1; // la montée dure moins de 5 s, puis les volutes restent posées
   const tick = () => {
     if (!visible) return;
+    if (debut < 0) debut = idle.t;
+    if (idle.t - debut > 4.8) { gsap.ticker.remove(tick); return; }
     const dense = 0.75 + geste * 0.08;
     sets.forEach((s, i) => {
       const p = wrap(idle.t * 0.09 + i / sets.length); // 0 en bas, 1 en haut

@@ -7,7 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, prefersReducedMotion, isMobile } from '../engine';
 
 gsap.registerPlugin(ScrollTrigger);
-const COLLE = 'back.out(1.7)';
+const COLLE = 'power3.out';
 
 export function setupMotion() {
   const cases = [...document.querySelectorAll<HTMLElement>('#loader [data-loader-case]')];
@@ -94,12 +94,12 @@ function logoSection() {
   return () => { triggers.forEach((t) => t.kill()); poser('', 'postit'); };
 }
 
-/** Idle : le badge rond (Rolls + Plateaux + Livraison + Namur) tourne en 28 s ; un seul idle sur le site, motion seulement. */
+/** Le badge rond (Rolls + Plateaux + Livraison + Namur) tourne avec le défilement : pas de boucle sans fin. */
 function derive() {
   const texte = document.querySelector<SVGGElement>('[data-derive]');
   if (!texte || prefersReducedMotion()) return () => {};
-  const tw = gsap.to(texte, { rotation: 360, svgOrigin: '100 100', duration: 28, ease: 'none', repeat: -1 });
-  return () => { tw.kill(); gsap.set(texte, { clearProps: 'all' }); };
+  const tw = gsap.to(texte, { rotation: 120, svgOrigin: '100 100', ease: 'none', scrollTrigger: { start: 0, end: () => window.innerHeight, scrub: true } });
+  return () => { tw.scrollTrigger?.kill(); tw.kill(); gsap.set(texte, { clearProps: 'all' }); };
 }
 
 /** Stickers : se collent au défilement (scale 1,3 → 1, rotation qui se redresse), un par un. */

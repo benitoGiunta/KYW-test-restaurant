@@ -13,7 +13,7 @@ export function startMenu() {
     const menu = document.querySelector<HTMLElement>('[data-menu]');
     if (!btn || !menu) return;
     const label = btn.querySelector<HTMLElement>('[data-menu-label]')!;
-    const lignes = menu.querySelectorAll<HTMLElement>('.menu__txt, .menu__num, .menu__appel');
+    const lignes = menu.querySelectorAll<HTMLElement>('.menu__txt, .menu__appel');
     let ouvert = false;
     let tl: gsap.core.Timeline | null = null;
     const focusables = () => [btn, ...menu.querySelectorAll<HTMLElement>('a[href]')];
