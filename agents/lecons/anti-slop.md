@@ -9,3 +9,5 @@
 - 2026-12-23 · repasse anti-slop : `npx -y impeccable@4.13.20 detect` échoue parfois (« impeccable: not found ») ; écrire `npx -y -p impeccable@4.13.20 impeccable detect …`.
 - 2026-12-23 · repasse anti-slop : Impeccable peut rendre 0 signalement sur un site qui garde des tells (capitales espacées, flèches, chutes à deux-points) : faire la passe manuelle (grep uppercase, letter-spacing, « → ») même à 0.
 - 2026-12-23 · repasse anti-slop : sous-agents en parallèle dans le même scratchpad : suffixer captures, planches et journaux par <slug>-<variante> (fichiers homonymes écrasés et relus par erreur).
+- 2026-12-23 · repasse anti-slop : `undersized-ui-text` d'Impeccable calcule mal les tailles en em sous clamp() : mesurer au navigateur avant de corriger.
+- 2026-12-23 · repasse anti-slop : `data/restaurants/<slug>/site-actuel/pages/*/page.html` n'est pas toujours dans le dépôt : un fait invérifiable se garde « à confirmer », jamais supprimé ni inventé.
