@@ -41,7 +41,7 @@ function heroIntro(intro: gsap.core.Timeline) {
   const tl = gsap.timeline({ paused: true }).to(mots, { yPercent: 0, duration: 1.1, ease: ease.out, stagger: 0.08 });
   // La photo de salle retombe de 1,12 à 1 pendant que le rideau du loader se lève ; l'accroche et les boutons suivent.
   const photo = document.querySelector<HTMLElement>('.hero__photo img');
-  const suite = document.querySelectorAll<HTMLElement>('.hero__sur, .hero__accroche, .hero .actions');
+  const suite = document.querySelectorAll<HTMLElement>('.hero__accroche, .hero__adresse, .hero .actions');
   if (photo) gsap.set(photo, { scale: 1.12 });
   gsap.set(suite, { autoAlpha: 0, y: 18 });
   if (photo) tl.to(photo, { scale: 1, duration: 2.2, ease: ease.out }, 0);
@@ -109,8 +109,7 @@ function citation() {
   return () => {};
 }
 
-/** Onglets à barre : la barre or de l'onglet actif se remplit en 6 s puis passe au suivant ; pause au survol ou au
- *  focus ; clic ou flèches pour choisir. Reduced motion : pas de rotation, la barre de l'onglet actif est pleine (CSS). */
+/** Onglets à barre : clic ou flèches pour choisir, la barre or de l'onglet choisi se remplit. Pas de rotation automatique. */
 function onglets() {
   const root = document.querySelector<HTMLElement>('[data-onglets]');
   if (!root) return () => {};
@@ -133,10 +132,9 @@ function onglets() {
   };
   const lance = () => {
     tween?.kill();
-    prog.v = 0;
+    prog.v = reduced ? 1 : 0;
     applique();
-    if (reduced) { prog.v = 1; applique(); return; }
-    tween = gsap.to(prog, { v: 1, duration: 6, ease: 'none', onUpdate: applique, onComplete: () => { i = (i + 1) % tabs.length; lance(); } });
+    if (!reduced) tween = gsap.to(prog, { v: 1, duration: 0.6, ease: ease.out, onUpdate: applique });
   };
   const choisis = (k: number, focus = false) => { i = (k + tabs.length) % tabs.length; lance(); if (focus) tabs[i].focus(); };
   const handlers: [EventTarget, string, EventListener][] = [];
@@ -148,15 +146,9 @@ function onglets() {
       if (e.key === 'ArrowLeft') { e.preventDefault(); choisis(k - 1, true); }
     }) as EventListener);
   });
-  on(root, 'pointerenter', () => tween?.pause());
-  on(root, 'pointerleave', () => tween?.play());
-  on(root, 'focusin', () => tween?.pause());
-  on(root, 'focusout', () => tween?.play());
-  // La rotation ne tourne que quand le bloc est à l'écran (une horloge, en pause hors champ).
-  const st = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onEnter: () => tween?.play(), onEnterBack: () => tween?.play(), onLeave: () => tween?.pause(), onLeaveBack: () => tween?.pause() });
-  lance();
-  if (!st.isActive) tween?.pause();
-  return () => { tween?.kill(); st.kill(); handlers.forEach(([t, ev, fn]) => t.removeEventListener(ev, fn)); };
+  prog.v = 1;
+  applique();
+  return () => { tween?.kill(); handlers.forEach(([t, ev, fn]) => t.removeEventListener(ev, fn)); };
 }
 
 /** Signature « rideau » : filet or sous l'en-tête qui se tend avec le défilement (scrub), et monogramme du cercle rempli

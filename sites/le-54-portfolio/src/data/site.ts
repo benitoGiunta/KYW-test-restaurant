@@ -89,7 +89,7 @@ export const site: Restaurant = {
       categorie: 'Menu du moment',
       plats: [
         { nom: 'Fin tranchée de veau, sauce tonnato', description: "Veau cuit en basse température, sauce tonnato, œufs de truite, câpres. Et/ou crevettes nobashi en raviole au curry et juste raidie, crème de dashi.", prix: null, placeholder: false },
-        { nom: 'Bœuf wagyu A5', description: `Véritable bœuf wagyu A5 (100${nb}g), sel au charbon. Supplément de 40${nb}€.`, prix: null, placeholder: false },
+        { nom: 'Bœuf wagyu A5', description: `Bœuf wagyu A5 (100${nb}g), sel au charbon. Supplément de 40${nb}€.`, prix: null, placeholder: false },
         { nom: 'Cochon de lait ou zarzuela', description: `Cochon de lait légèrement saumuré, garniture estivale, pimentos, pommes de terre confites à l'huile d'olive. Ou zarzuela à notre façon, poissons et coquillages selon arrivage, légumes du sud.`, prix: null, placeholder: false },
         { nom: 'Plaisir sucré', description: '', prix: null, placeholder: false },
       ],
@@ -111,10 +111,10 @@ export const site: Restaurant = {
     { nom: 'Menu 2 services', prix: `30${nb}€`, services: 2, quand: 'indiqué par Gault&Millau', description: 'Formule courte relevée par le guide, absente du site de la maison.', placeholder: false },
   ],
   histoire: [
-    "Michel et Véronique Collignon reprennent l'établissement avec leur fils Jonathan en 2010 et lui donnent une dimension plus gastronomique.",
+    "Michel et Véronique Collignon reprennent l'établissement avec leur fils Jonathan en 2010 et la rendent plus gastronomique.",
     "Jonathan Collignon est diplômé de l'École hôtelière provinciale de Namur. Il est passé par Le Vivier d'Oies, chez le chef Godelet, puis a fait un stage chez le chef Pauly, au Coq aux Champs.",
-    "Autodidacte et créatif, il promeut les artisans locaux avec une carte de saison fréquemment renouvelée : une cuisine raffinée, savoureuse, qui va à l'essentiel.",
-    "La salle, chaleureuse et confortable, est au bord de la Meuse, à deux pas de Namur. Trente-quatre couverts au plus.",
+    "Autodidacte, il travaille avec les artisans locaux et renouvelle souvent sa carte de saison.",
+    "La salle, chaleureuse et confortable, est au bord de la Meuse, près de Namur. Trente-quatre couverts au plus.",
   ],
   equipe: [
     { nom: 'Jonathan Collignon', role: 'Chef', placeholder: false },
@@ -147,7 +147,7 @@ export const site: Restaurant = {
     intro: 'Une salle chaleureuse au bord de la Meuse, une terrasse, un parking en face.',
     offres: [
       { nom: 'La salle', texte: `Trente-quatre couverts au plus, une salle chaleureuse et confortable au bord de la Meuse. Une terrasse est aussi à votre disposition.`, textePlaceholder: false, photo: '/photos/salle-sombre.webp' },
-      { nom: 'La cuisine', texte: `Une carte de saison et de marché, poissons et fruits de mer, produits des artisans locaux, renouvelée fréquemment.`, textePlaceholder: false, photo: '/photos/geste-dressage.webp' },
+      { nom: 'La cuisine', texte: `Une carte de saison et de marché, poissons et fruits de mer, produits des artisans locaux, renouvelée souvent.`, textePlaceholder: false, photo: '/photos/geste-dressage.webp' },
       { nom: 'Venir', texte: `Rue de Longeau 54, à Dave. Parking aisé en face du restaurant, accès pour les personnes à mobilité réduite, chiens admis.`, textePlaceholder: false, photo: '/photos/salle-nb-1800.webp' },
     ],
   },
@@ -178,7 +178,7 @@ export const site: Restaurant = {
     photo('/photos/gal-bol-bleu-nb.webp', 'Plat dans un bol en salle, en noir et blanc', 900, 1064),
     photo('/photos/gal-bols-nb.webp', 'Bols, purée et copeaux, en noir et blanc', 800, 1200),
   ],
-  valeurs: ['Artisans et produits locaux', 'Carte de saison fréquemment renouvelée', 'Allergies adaptées sur demande'],
+  valeurs: ['Artisans et produits locaux', 'Carte de saison souvent renouvelée', 'Allergies adaptées sur demande'],
 };
 
 /** Photo par chemin (erreur explicite si le chemin n'existe pas : un gabarit ne doit pas pointer dans le vide). */
