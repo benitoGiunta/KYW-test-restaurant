@@ -127,9 +127,9 @@ export function startJournee() {
     if (!heroActif) appliquer();
   };
 
-  // Repos : l'aiguille et la lumière avancent d'elles-mêmes (écoulement lent en aller-retour, sans point mort),
+  // Repos : l'aiguille et la lumière avancent d'elles-mêmes (écoulement lent pendant environ 5 s, puis repos),
   // le pointeur les pousse de plus ou moins un quart d'heure.
-  const repos = () => appliquer(gsap.utils.wrapYoyo(0, 0.75, idle.t * 0.13) + idle.x * 0.5);
+  const repos = () => appliquer(Math.min(idle.t * 0.13, 0.65) + idle.x * 0.5);
 
   onScroll(() => surDefilement());
 
