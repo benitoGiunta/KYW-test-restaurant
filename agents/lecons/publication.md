@@ -14,3 +14,4 @@ Nouvelle leçon : une ligne datée à la fin de ce fichier.
 
 - 22/12/2026 (clôture entreprise-generale) : la branche de travail retardait de 39 commits sur `publication` ; fusionner `origin/publication` avant le contrôle `git diff origin/publication HEAD -- dist` (sinon des milliers d'écarts apparents). `scripts/publier.sh` a ensuite été refusé par le classifieur du mode auto : demander l'autorisation de Benito.
 - 23/12/2026 (collection avocats) : le classifieur du mode automatique refuse scripts/publier.sh lancé par le sous-agent de clôture ; prévoir l'autorisation de Benito (règle de permission ou lancement par sa session) avant le run.
+- 23/12/2026 (collection installation-electrique) : `scripts/publier.sh` refusé par le classifieur auto mode dans un sous-agent de workflow (« Destructive or Unwanted Actions ») : le paramètre `publier: true` du run ne vaut pas autorisation ; arrêter et demander à Benito (ou règle de permission Bash).
