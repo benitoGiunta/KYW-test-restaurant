@@ -91,7 +91,7 @@ export const site: Restaurant = {
   ],
   histoire: [
     "Le Café Fleuri ouvre en 2020 comme second lieu du Bistro Bisou : les brunchs de la maison mère étaient trop demandés pour une seule salle.",
-    "Le lieu ferme peu après son ouverture à cause du Covid, est réaménagé, puis rouvre. Une adresse de poche, cocooning, au cœur du centre historique de Namur, rue des Fossés Fleuris.",
+    "Le lieu ferme peu après son ouverture à cause du Covid, est réaménagé, puis rouvre. C’est une petite adresse cocooning de la rue des Fossés Fleuris, dans le centre historique de Namur.",
     "On y vient pour un brunch salé, sucré ou mixte : avocado toast, œufs Benedict avec gravlax de saumon préparé maison, pancakes au sirop d’érable, pain perdu, granola maison. Les limonades et le thé glacé sont maison aussi.",
     "Le mardi, les étudiants se voient offrir une boisson avec un brunch.",
   ],
@@ -157,7 +157,7 @@ export const FRISE = { debut: 9, fin: 17 };
 export const moments: Moment[] = [
   {
     id: 'm-9h', heure: 9, heureTexte: '9h', titre: 'Le café', theme: 'aube',
-    accroche: 'La salle ouvre : un café, une boisson chaude, le petit-déjeuner sur une table en bois.',
+    accroche: 'La salle ouvre. Café, boissons chaudes et petit-déjeuner sur les tables en bois.',
     accrochePlaceholder: true, placeholder: true, photo: '/photos/cafe-latte.webp',
     lignes: [
       { nom: 'Café et boissons chaudes', detail: '', prix: null, placeholder: true },
@@ -167,7 +167,7 @@ export const moments: Moment[] = [
   },
   {
     id: 'm-10h30', heure: 10.5, heureTexte: '10h30', titre: 'Le brunch', theme: 'midi',
-    accroche: 'Le moment de la maison : salé, sucré ou mixte, avec du gravlax maison et un granola maison.',
+    accroche: 'Le brunch se prend salé, sucré ou mixte. Le gravlax et le granola sont faits maison.',
     accrochePlaceholder: false, placeholder: false, photo: '/photos/yaourt-fraises.webp',
     lignes: [
       { nom: 'Brunch salé', detail: 'avocado toast, œufs Benedict, gravlax maison ou bacon grillé, salade', prix: null, placeholder: false },
@@ -186,7 +186,7 @@ export const moments: Moment[] = [
   },
   {
     id: 'm-14h', heure: 14, heureTexte: '14h', titre: 'Le goûter', theme: 'corail',
-    accroche: 'Une limonade à la framboise, un thé glacé à la pêche, un granola maison : la pause de l’après-midi, en terrasse si le ciel le veut.',
+    accroche: 'L’après-midi, une limonade à la framboise ou un thé glacé à la pêche, en terrasse quand le temps le permet.',
     accrochePlaceholder: true, placeholder: true, photo: '/photos/framboises.webp',
     lignes: [
       { nom: 'Limonade maison', detail: 'framboise', prix: null, placeholder: true },
@@ -197,10 +197,10 @@ export const moments: Moment[] = [
   },
   {
     id: 'm-16h', heure: 16, heureTexte: '16h', titre: 'La fermeture', theme: 'nuit',
-    accroche: 'Dernière heure de la journée : la fermeture, à 16h.',
+    accroche: 'Le café ferme à 16h.',
     accrochePlaceholder: true, placeholder: true,
     lignes: [
-      { nom: 'Terrasse', detail: 'mentionnée par les sites d’avis', prix: null, placeholder: false },
+      { nom: 'Terrasse', detail: 'en saison', prix: null, placeholder: false },
       { nom: 'Mardi étudiants', detail: 'une boisson offerte avec un brunch', prix: null, placeholder: false },
     ],
   },
