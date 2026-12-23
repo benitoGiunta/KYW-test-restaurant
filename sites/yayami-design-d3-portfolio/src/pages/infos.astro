@@ -1,0 +1,137 @@
+---
+import Base from '../layouts/Base.astro';
+import { adresse, adresseLigne, tel, telHref, commande, itineraire, offre, horaires, jours, creneaux } from '../data';
+
+const H0 = 11, H1 = 23; // axe du diagramme
+const pos = (h: number) => ((h - H0) / (H1 - H0)) * 100;
+const ticks = [12, 14, 18, 22];
+const fmt = (s: string) => s.replace(':00', ' h').replace(/^0/, '');
+const codes = offre.livraison.split('codes postaux ')[1].split(',').map((c) => c.trim());
+const tousPareils = jours.every((j) => horaires[j] === horaires.lundi);
+---
+<Base title="Infos pratiques · Yayami Sushi, Namur" description={`Horaires, adresse, livraison et commande : Yayami Sushi, ${adresseLigne}, ${tel}.`} page="infos">
+  <!-- Substitut typographique : le numéro 15 et la barre -->
+  <section data-motif="Substitut typographique" class="hero i-hero" aria-labelledby="h1">
+    <div class="wrap i-hero__grid">
+      <p class="i-hero__num" aria-hidden="true">{adresse.numero}<i></i></p>
+      <div class="i-hero__txt">
+        <p class="mark label">Infos pratiques</p>
+        <h1 id="h1" class="title">{adresse.rue} {adresse.numero}<br />{adresse.cp} {adresse.commune}</h1>
+        <div class="actions">
+          <a class="btn btn--plein" href={commande} rel="noopener">Commander en ligne</a>
+          <a class="btn btn--filet" href={telHref}>Appeler le {tel}</a>
+        </div>
+        <p><a class="link" href={itineraire} rel="noopener">Itinéraire sur OpenStreetMap</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Diagramme de créneaux -->
+  <section data-motif="Diagramme de créneaux" class="sec horaires" aria-labelledby="h-hor">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="mark label">Horaires</p>
+        <h2 id="h-hor" class="title">{tousPareils ? 'Sept jours sur sept' : 'Horaires'}</h2>
+        {tousPareils && <p class="lead muted tnum">Midi : {creneaux(horaires.lundi).map((c) => `${fmt(c.de)}–${fmt(c.a)}`).join(' · soir : ')}</p>}
+      </div>
+      <div class="diag">
+        <div class="diag__axe" aria-hidden="true">
+          {ticks.map((t) => <span style={`left:${pos(t)}%`}>{t} h</span>)}
+        </div>
+        <ul class="diag__jours">
+          {jours.map((j) => (
+            <li>
+              <span class="diag__j">{j}</span>
+              <span class="diag__piste" aria-hidden="true">
+                {creneaux(horaires[j]).map((c) => <i style={`left:${pos(c.h0)}%;width:${pos(c.h1) - pos(c.h0)}%`}></i>)}
+              </span>
+              <span class="diag__txt tnum">{creneaux(horaires[j]).map((c) => `${c.de}–${c.a}`).join(', ')}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Registre partagé : livraison / emporter -->
+  <section data-motif="Registre partagé" class="sec split" aria-labelledby="h-split">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="mark label">Recevoir sa commande</p>
+        <h2 id="h-split" class="title">Livré ou à emporter</h2>
+      </div>
+      <div class="split__grid">
+        <div class="split__col">
+          <h3 class="label split__t">Livraison</h3>
+          <dl class="split__dl">
+            <div><dt>Prix</dt><dd>Gratuite à partir de 30&nbsp;€</dd></div>
+            <div><dt>Zone</dt><dd><ul class="codes tnum">{codes.map((c) => <li>{c}</li>)}</ul></dd></div>
+            <div><dt>Paiement</dt><dd>Espèces à la livraison acceptées</dd></div>
+          </dl>
+        </div>
+        <div class="split__col">
+          <h3 class="label split__t">À emporter</h3>
+          <dl class="split__dl">
+            <div><dt>Prix</dt><dd>−10&nbsp;% en venant chercher sur place</dd></div>
+            <div><dt>Adresse</dt><dd>{adresseLigne}</dd></div>
+            <div><dt>Paiement</dt><dd>Espèces à l’emporter acceptées</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Liste courante : moyens de paiement -->
+  <section data-motif="Liste courante" class="sec pay" aria-labelledby="h-pay">
+    <div class="wrap pay__grid">
+      <div>
+        <p class="mark label">Paiement</p>
+        <h2 id="h-pay" class="sr">Moyens de paiement acceptés</h2>
+      </div>
+      <ul class="pay__list">{offre.paiement.map((p) => <li>{p}</li>)}</ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .i-hero { padding-block: clamp(2rem, 1rem + 4vw, 5rem) clamp(2rem, 1rem + 3vw, 4rem); overflow: hidden; }
+  .i-hero__grid { display: grid; gap: 1rem; align-items: end; }
+  .i-hero__num {
+    font-family: var(--f-display); font-weight: 300; font-size: clamp(11rem, 6rem + 26vw, 26rem); line-height: .82; letter-spacing: -.02em;
+    position: relative; margin: 0; width: max-content;
+  }
+  .i-hero__num i { position: absolute; left: 6%; width: 34%; bottom: -.14em; height: clamp(10px, .4rem + .6vw, 18px); background: var(--color-bar); border-radius: 4px; }
+  .i-hero__txt { display: grid; gap: 1.5rem; }
+  @media (min-width: 64rem) { .i-hero__grid { grid-template-columns: auto 1fr; gap: 4rem; } .i-hero__txt { padding-bottom: 1.5rem; } }
+
+  .diag { border-top: 1px solid var(--color-rule); padding-top: .5rem; }
+  .diag__axe { position: relative; height: 1.75rem; margin-left: var(--jcol); margin-right: var(--tcol); color: var(--color-faint); font-size: .8125rem; }
+  .diag__axe span { position: absolute; transform: translateX(-50%); top: .25rem; white-space: nowrap; }
+  .diag { --jcol: 7rem; --tcol: 0rem; }
+  .diag__jours li { display: grid; grid-template-columns: var(--jcol) 1fr; align-items: center; min-height: 3rem; border-bottom: 1px solid var(--color-rule); column-gap: 0; }
+  .diag__j { text-transform: capitalize; }
+  .diag__piste { position: relative; height: 100%; min-height: 3rem;
+    background: repeating-linear-gradient(to right, transparent 0 calc(100% / 12 - 1px), var(--color-rule) calc(100% / 12 - 1px) calc(100% / 12)); }
+  .diag__piste i { position: absolute; top: 50%; height: 6px; margin-top: -3px; background: var(--color-bar); border-radius: 3px; }
+  .diag__txt { grid-column: 2; color: var(--color-muted); font-size: .875rem; padding-bottom: .6rem; }
+  @media (max-width: 40rem) { .diag { --jcol: 5.5rem; } .diag__axe span { font-size: .75rem; } }
+  @media (min-width: 64rem) {
+    .diag { --tcol: 12rem; }
+    .diag__jours li { grid-template-columns: var(--jcol) 1fr var(--tcol); }
+    .diag__txt { grid-column: 3; padding: 0 0 0 1.5rem; text-align: right; }
+  }
+
+  .split__grid { display: grid; border-top: 1px solid var(--color-rule); }
+  @media (min-width: 48rem) { .split__grid { grid-template-columns: 1fr 1fr; } .split__col + .split__col { border-left: 1px solid var(--color-rule); padding-left: 2.5rem; } .split__col:first-child { padding-right: 2.5rem; } }
+  .split__t { padding-block: 1.5rem 1rem; color: var(--color-paper); }
+  .split__dl { margin: 0; }
+  .split__dl > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--color-rule); }
+  .split__dl dt { color: var(--color-faint); font-size: .9375rem; }
+  .split__dl dd { margin: 0; }
+  .codes { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+
+  .pay__grid { display: grid; gap: 1.5rem; }
+  @media (min-width: 64rem) { .pay__grid { grid-template-columns: 4fr 8fr; gap: 4rem; } }
+  .pay__list { display: flex; flex-wrap: wrap; font-family: var(--f-display); text-transform: uppercase; letter-spacing: .05em; font-size: clamp(1.125rem, 1rem + .8vw, 1.75rem); line-height: 1.5; }
+  .pay__list li:not(:last-child)::after { content: ''; display: inline-block; width: .8em; height: 3px; margin: 0 .55em; background: var(--color-bar); border-radius: 2px; transform: translateY(-.3em); }
+</style>

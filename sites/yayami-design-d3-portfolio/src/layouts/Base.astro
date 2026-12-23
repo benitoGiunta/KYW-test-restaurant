@@ -1,0 +1,72 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { nom, adresseLigne, tel, telHref, commande, horaires } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'maison', href: `${base}maison/`, label: 'La maison' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos' },
+];
+const h = horaires.lundi.replace(/:00/g, ' h').replace(/-/g, '–').replace(', ', ' · ');
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href={base} aria-label={`${nom}, accueil`} aria-current={page === 'accueil' ? 'page' : undefined}>
+          <Image src={logo} alt="" widths={[170, 340]} sizes="136px" loading="eager" />
+        </a>
+        <nav class="site-nav" aria-label="Navigation principale">
+          <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">
+            <span aria-hidden="true"><i></i><i></i></span>Menu
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            {nav.map((n) => (
+              <li><a class="nav-link" href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+            <li><a class="btn btn--plein" href={commande} rel="noopener">Commander</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <div>
+          <p class="label">{nom}</p>
+          <p>{adresseLigne}</p>
+        </div>
+        <div>
+          <p class="label">Tous les jours</p>
+          <p class="tnum">{h}</p>
+        </div>
+        <div>
+          <p class="label">Commander</p>
+          <p><a class="link" href={telHref}>{tel}</a></p>
+          <p><a class="link" href={commande} rel="noopener">Commande en ligne</a></p>
+        </div>
+      </div>
+      <KywFooter base={import.meta.env.BASE_URL} />
+    </footer>
+  </body>
+</html>
