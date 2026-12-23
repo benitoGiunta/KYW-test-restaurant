@@ -82,7 +82,7 @@ const brut: Restaurant = {
   slug: 'les-potes-au-feu',
   nom: 'Les Potes au Feu',
   nomCoupe: ['Les Potes', 'au Feu'],
-  baseline: "Bistronomie à Namur. L'histoire d'une rencontre, celle de deux potes passionnés.",
+  baseline: "Bistronomie à Namur, par deux amis d'adolescence.",
   description:
     'Les Potes au Feu, restaurant bistronomique à Namur : cuisine à quatre mains, menu unique de saison, produits locaux et fait maison, servi par les chefs.',
   url: 'https://www.lespotesaufeu.be',
@@ -141,7 +141,7 @@ const brut: Restaurant = {
       ],
       // REVISION-1 F2-03 : « États-Unis et Montréal » sans ordre prouvé ; F1-02 : plus de « premier service, à deux » (non prouvé).
       parcours: [
-        { annee: 'Débuts', lieu: "La Plage d'Amée, Jambes", texte: "Même cuisine, même époque : une amitié d'adolescence commence.", placeholder: false },
+        { annee: 'Débuts', lieu: "La Plage d'Amée, Jambes", texte: "Dans la même cuisine que Damien, à la même époque.", placeholder: false },
         { annee: 'Parcours', lieu: 'États-Unis et Montréal', texte: 'Ses classes continuent outre-Atlantique.', placeholder: false },
         { annee: '2019', lieu: 'Avenue de la Plante, Namur', texte: "La même table. Ils ne savent pas encore qu'ils ouvriront ici.", placeholder: false },
         { annee: '2020', lieu: 'Les Potes au Feu', texte: 'Le restaurant ouvre, la cuisine se fait à quatre mains.', placeholder: false },
@@ -149,7 +149,7 @@ const brut: Restaurant = {
     },
   ],
   rencontre: [
-    "Adolescents, François et Damien aiguisent leurs premiers couteaux ensemble à la Plage d'Amée, à Jambes. À chaque retrouvaille, autour d'un verre, le rêve d'ouvrir un restaurant se dessine.",
+    "Adolescents, François et Damien aiguisent leurs premiers couteaux ensemble à la Plage d'Amée, à Jambes. À chaque retrouvaille, autour d'un verre, ils parlent d’ouvrir un restaurant.",
     "Début de l'hiver 2019, installés par hasard à une table de ce lieu, ils ne savent pas encore qu'ils y ouvriront leur premier restaurant. Trois mois plus tard, ils en ont les clés.",
   ],
   concept: { texte: "Une cuisine bistronomique à quatre mains, de qualité, avec un ancrage local. Et un mot d'ordre : le plaisir.", source: 'Le concept, sur le site du restaurant' },
@@ -166,7 +166,7 @@ const brut: Restaurant = {
     {
       categorie: 'Le soir : menu dégustation unique, 4 services',
       moment: 'soir',
-      intro: 'Du lundi au vendredi soir, 67 € par personne. Un seul menu, écrit à quatre mains, qui change au fil des saisons.',
+      intro: 'Du lundi au vendredi soir, 67 € par personne. Un seul menu, écrit à quatre mains, qui change avec les saisons.',
       plats: [
         { nom: 'Mises en bouche', description: '', prix: null, placeholder: false },
         { nom: 'Légumes racines, champignons, noix', description: '', prix: null, placeholder: false },
@@ -223,10 +223,10 @@ const brut: Restaurant = {
     placeholder: false,
   },
   histoire: [
-    "Les Potes au Feu, c'est d'abord l'histoire d'une rencontre. Encore adolescents, François Schepens et Damien Gorjanec aiguisent leurs premiers couteaux au restaurant la Plage d'Amée, à Jambes : deux gamins pleins d'envie, le début d'une amitié.",
-    "François continue ses classes aux États-Unis et à Montréal, Damien se fait une place en Belgique et cumule des expériences à l'étranger, notamment à Shanghai. À chaque retrouvaille, autour d'un verre, le rêve d'ouvrir un restaurant se dessine.",
+    "Encore adolescents, François Schepens et Damien Gorjanec aiguisent leurs premiers couteaux au restaurant la Plage d'Amée, à Jambes. Une amitié commence là.",
+    "François continue ses classes aux États-Unis et à Montréal, Damien se fait une place en Belgique et cumule des expériences à l'étranger, notamment à Shanghai. À chaque retrouvaille, autour d'un verre, ils parlent d’ouvrir un restaurant.",
     "Début de l'hiver 2019, installés par hasard à une table de ce lieu, ils ne savent pas encore qu'ils y ouvriront leur premier restaurant. Trois mois plus tard, ils en ont les clés.",
-    "Le concept : une cuisine bistronomique à quatre mains, de qualité, avec un ancrage local, et un mot d'ordre, le plaisir. Ils servent eux-mêmes leurs plats et expliquent leur démarche à table, dans une atmosphère décontractée qui ne se la raconte pas.",
+    "Leur cuisine bistronomique à quatre mains s'appuie sur les produits locaux, et leur mot d'ordre est le plaisir. Ils servent eux-mêmes leurs plats et expliquent leur démarche à table, dans une atmosphère décontractée qui ne se la raconte pas.",
   ],
   equipe: [
     { nom: 'Damien Gorjanec', role: 'Chef et co-propriétaire', photo: '/photos/chef-damien.webp', placeholder: false, voix: 'D' },

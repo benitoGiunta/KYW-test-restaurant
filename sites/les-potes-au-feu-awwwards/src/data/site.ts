@@ -66,7 +66,7 @@ export const services: Service[] = [
   },
   {
     n: 4, titre: 'Soufflé au caramel', plats: 'Chaï, poire, puis mignardise', photo: 'dessert',
-    note: 'Allergies et intolérances : dites-le nous à la réservation, le menu s’adapte.',
+    note: 'Allergies et intolérances : dites-le-nous à la réservation, le menu s’adapte.',
     legende: 'Sur la photo : la rosace de pommes, glace et tuile, un dessert d’une carte précédente.',
   },
 ];
@@ -88,15 +88,15 @@ export const formules: Formule[] = [
   },
   {
     id: 'midi', nom: 'Le midi', prix: '40 ou 52 €', quand: 'Mercredi et vendredi, de 12 h à 14 h.',
-    note: 'Deux façons de déjeuner : la formule à choix multiples, ou le lunch servi à l’ensemble de la table. Composition du jour par téléphone.',
+    note: 'Le midi, choisissez la formule à choix multiples ou le lunch servi à toute la table. Composition du jour par téléphone.',
     lignes: [
       { nom: 'Formule trois services', description: 'à choix multiples, inspirée des produits du moment', prix: '52 €' },
       { nom: 'Lunch entrée et plat, ou plat et dessert', description: 'selon les envies des chefs, servi à l’ensemble de la table', prix: '40 €' },
     ],
   },
   {
-    id: 'bar', nom: 'Au bar', quand: 'Avant, pendant, après.',
-    note: 'Quelques verres, pour patienter ou prolonger ; la carte complète des vins et cocktails se demande à table.',
+    id: 'bar', nom: 'Au bar', quand: 'À l’apéritif et pendant le repas.',
+    note: 'Quelques verres du bar. La carte complète des vins et cocktails se demande à table.',
     lignes: [
       { nom: 'Amaretto sour maison', description: 'le verre', prix: '13 €' },
       { nom: 'Anjou, domaine Olivier', description: 'le verre', prix: '9 €' },
@@ -116,7 +116,7 @@ export const histoire: string[] = [
   'Les Potes au Feu, c’est d’abord l’histoire d’une rencontre. François Schepens et Damien Gorjanec aiguisent leurs premiers couteaux ensemble au restaurant la Plage d’Amée, à Namur : deux gamins pleins d’envie, le début d’une amitié.',
   'François continue ses classes aux États-Unis et à Montréal. Damien se fait une place en Belgique et cumule des expériences à l’étranger, jusqu’à Shanghai. À chaque retrouvaille, autour d’un verre, le rêve d’un restaurant se dessine.',
   'Début de l’hiver 2019, installés par hasard à une table de ce lieu, avenue de la Plante, ils ne savent pas encore qu’ils y ouvriront leur premier restaurant. Trois mois plus tard, ils en ont les clés.',
-  'Le concept tient en une phrase : une cuisine bistronomique à quatre mains, de qualité, avec un ancrage local, et un mot d’ordre, le plaisir. Ils apportent eux-mêmes leurs plats et expliquent leur démarche à table, dans une atmosphère décontractée qui ne se la raconte pas.',
+  'Leur cuisine bistronomique à quatre mains est de qualité, ancrée dans la région, et leur mot d’ordre est le plaisir. Ils apportent eux-mêmes leurs plats et expliquent leur démarche à table, dans une atmosphère décontractée qui ne se la raconte pas.',
 ];
 
 export const equipe: Membre[] = [
@@ -128,7 +128,7 @@ export const equipe: Membre[] = [
 
 export const faits: { chiffre: string; unite: string; label: string; aConfirmer?: boolean }[] = [
   { chiffre: '4', unite: 'services', label: 'Un menu unique, de saison, le soir du lundi au vendredi.' },
-  { chiffre: '67', unite: '€', label: 'Le menu dégustation du soir. Le midi : lunch à 40 €, ou formule à 52 €' },
+  { chiffre: '67', unite: '€', label: 'Le menu dégustation du soir. Le midi : lunch à 40 €, ou formule à 52 €.' },
   { chiffre: '2', unite: 'chefs', label: 'Damien et François cuisinent et servent eux-mêmes.' },
   { chiffre: '2020', unite: '', label: 'Les clés de l’avenue de la Plante, début 2020, au bord de la Meuse.' },
 ];
