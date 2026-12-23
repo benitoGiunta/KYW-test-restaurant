@@ -44,7 +44,7 @@ function marquee() {
     let etat = '';
     const ouvert = auj?.c.find((c) => c.ouverture <= hhmm && hhmm < c.fermeture);
     const suivant = auj?.c.find((c) => c.ouverture > hhmm);
-    if (ouvert) { texte = `Ouvert, arrivée jusqu'à ${ouvert.fermeture}`; etat = 'is-ouvert'; }
+    if (ouvert) { texte = `Ouvert jusqu’à ${ouvert.fermeture.replace(':00', '\u00a0h').replace(':', '\u00a0h\u00a0')}`; etat = 'is-ouvert'; }
     else if (suivant) { texte = `Fermé en ce moment, ouverture à ${suivant.ouverture}`; etat = 'is-ferme'; }
     else {
       for (let k = 1; k <= 7; k++) {
@@ -135,7 +135,7 @@ function table() {
     scrollTrigger: { trigger: scene, start: 'top 70%', once: true },
     onComplete: () => items.forEach((t) => cleanups.push(saisissable(t, scene))),
   });
-  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'back.out(1.6)', stagger: { each: 0.06, from: 'random' } });
+  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'power3.out', stagger: { each: 0.06, from: 'random' } });
   cleanups.push(() => tl.kill());
   return () => cleanups.forEach((c) => c());
 }
