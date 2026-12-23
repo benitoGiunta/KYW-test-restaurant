@@ -19,7 +19,10 @@ for v in $vars; do
   mkdir -p .logs && touch ".logs/identification-$slug-$v"
   # pages : accueil, puis pages cibles par mot-clé, puis complément jusqu'à 6
   mapfile -t toutes < <(find "$base" -mindepth 2 -maxdepth 3 -name index.html | sed "s#^$base/##; s#/index.html##" | grep -vE '^(kyw|_astro|fonts|photos|images|node_modules)(/|$)' | sort)
-  cibles=("."); for p in "${toutes[@]}"; do echo "$p" | grep -qiE 'carte|menu|reserv|contact|horaire|prix|info|tarif' && cibles+=("$p"); done
+  # mots-clés des pages cibles : restaurants par défaut ; cabinets d'avocats si data/avocats/<slug>/ existe (23/12/2026)
+  motifs='carte|menu|reserv|contact|horaire|prix|info|tarif'
+  [ -d "data/avocats/$slug" ] && motifs='matiere|domaine|rendez|contact|honorair|cabinet|equipe|avocat|mention'
+  cibles=("."); for p in "${toutes[@]}"; do echo "$p" | grep -qiE "$motifs" && cibles+=("$p"); done
   for p in "${toutes[@]}"; do [ ${#cibles[@]} -ge 6 ] && break; printf '%s\n' "${cibles[@]}" | grep -qx "$p" || cibles+=("$p"); done
   cibles=("${cibles[@]:0:6}")
   out=".shots-a4-$slug-$v"; rm -rf "$out"; vus_d=(); vus_m=(); ratees=()
