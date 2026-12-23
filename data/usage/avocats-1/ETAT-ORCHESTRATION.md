@@ -10,9 +10,12 @@ Mesure de début du run 17 : 23/12 21:22 UTC, part hebdo 0,71 (5 h : 0,88, reset
 - Collecte info lot 10 FINIE (run 16 clos, saisie 078) : 21/21 contactables, 8 contacts à trancher ; la limite hebdo a été remise à zéro vers 21:35 UTC (0,03).
 - Dev lancés : avocats-svs, avocat-boudry, avocat-lothe (3 créneaux).
 
-## Règle de conduite
-À chaque compte rendu de dev : lancer la correction du cabinet (session Haiku, message-lancement.py avocats-1 correction <slug>),
-puis le dev suivant de la file si créneau (≤ 3 cabinets en cours, dev ou correction). Après chaque compte rendu : suivi_kyw.py
+## Règle de conduite (révisée le 23/12 21:53 : moins d'approbations demandées à Benito)
+Plus aucune session enfant (sauf indispensable) : les 3 dev déjà lancés finissent ; ensuite, dev = outil Workflow dans MA session
+(agents/avocat/v1/workflow-avocat.js, args slug/phase avocats/campagne avocats-1) ; correction = je déroule moi-même
+v1/production/3-correction.md (captures, 3 agents identifier-rectifier-site-avocat-v1, contrôle, commit, publier.sh, mesures).
+Une seule tâche planifiée (trig_01E4zc9UH4n1gDoxyT4JNgA5, update_trigger si besoin). Suivi des items republié par étape, pas par cabinet.
+À chaque compte rendu de dev : correction du cabinet, puis dev suivant de la file si créneau (≤ 3 cabinets en cours, dev ou correction). Après chaque compte rendu : suivi_kyw.py
 --run 17 et republier l'artefact (slug f02854b2-d6ed-4c80-8189-8c1aff350ece), registre sessions.json.
 
 ## File restante
