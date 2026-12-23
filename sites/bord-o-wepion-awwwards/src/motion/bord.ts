@@ -8,19 +8,21 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, onScroll, ease, prefersReducedMotion } from '../engine';
 import { idle, startIdle } from './idle';
 
-type Ring = { dots: SVGCircleElement; on: boolean; hot: boolean; v: number; off: number; dir: number };
+type Ring = { dots: SVGCircleElement; on: boolean; hot: boolean; age: number; v: number; off: number; dir: number };
 let rings: Ring[] = [];
 let p = 0;
 // Une page courte (404, réservation) peut épingler son état : data-state sur un élément.
 const pinned = () => { const v = document.querySelector<HTMLElement>('[data-state]')?.dataset.state; return v ? +v : null; };
 
 const SPEED = 0.9; // unités de pathLength (sur 100) par seconde, au repos
+const REPOS = 4.5; // secondes de dérive à l’écran, puis le marli se pose (pas de boucle sans fin)
 
 function tick(_t: number, dt: number) {
   const s = Math.min(dt, 64) / 1000;
   for (const r of rings) {
     if (!r.on) continue;
-    r.v += ((r.hot ? 5 : 1) - r.v) * Math.min(1, s * 4); // le survol accélère le bord, puis il revient au calme
+    r.age += s;
+    r.v += ((r.hot ? 5 : r.age < REPOS ? 1 : 0) - r.v) * Math.min(1, s * 4); // le survol accélère le bord, puis il revient au calme
     r.off += r.v * SPEED * s * r.dir;
     r.dots.style.strokeDashoffset = (r.off - p * 30 * r.dir + idle.x * 3).toFixed(3);
   }
@@ -50,7 +52,7 @@ export function startBord() {
     rings = [...document.querySelectorAll<HTMLElement>('[data-bord]')].flatMap((host, i) => {
       const dots = host.querySelector<SVGCircleElement>('.rond__pointille');
       if (!dots) return [];
-      const r: Ring = { dots, on: ScrollTrigger.isInViewport(host), hot: false, v: 1, off: 0, dir: i % 2 ? -1 : 1 };
+      const r: Ring = { dots, on: ScrollTrigger.isInViewport(host), hot: false, age: 0, v: 1, off: 0, dir: i % 2 ? -1 : 1 };
       ScrollTrigger.create({ trigger: host, start: 'top bottom', end: 'bottom top', onToggle: (st) => { r.on = st.isActive; } });
       const enterH = () => { r.hot = true; };
       const leaveH = () => { r.hot = false; };

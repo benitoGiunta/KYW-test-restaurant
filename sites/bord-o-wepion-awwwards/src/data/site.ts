@@ -33,7 +33,7 @@ export const horaireNote = 'La brasserie reste ouverte toute la journée pour un
 export const ouvertureJsonLd = [
   { dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '12:00', closes: '14:30' },
   { dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '18:30', closes: '22:30' },
-  { dayOfWeek: ['Sunday'], opens: '12:00', closes: '22:30' },
+  { dayOfWeek: ['Sunday', 'PublicHolidays'], opens: '12:00', closes: '22:30' },
 ];
 
 export const signatures = [
