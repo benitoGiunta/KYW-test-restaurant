@@ -11,3 +11,4 @@
 - 2026-12-23 · repasse anti-slop : sous-agents en parallèle dans le même scratchpad : suffixer captures, planches et journaux par <slug>-<variante> (fichiers homonymes écrasés et relus par erreur).
 - 2026-12-23 · repasse anti-slop : `undersized-ui-text` d'Impeccable calcule mal les tailles en em sous clamp() : mesurer au navigateur avant de corriger.
 - 2026-12-23 · repasse anti-slop : `data/restaurants/<slug>/site-actuel/pages/*/page.html` n'est pas toujours dans le dépôt : un fait invérifiable se garde « à confirmer », jamais supprimé ni inventé.
+- 2026-12-23 · repasse anti-slop : `serve.mjs --help` lance un serveur et bloque : ne pas l'appeler ; et les noms d'étapes `scripts/q.sh` (journaux .logs/) doivent aussi porter <slug>-<variante>.
