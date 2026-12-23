@@ -103,7 +103,7 @@ export const site: Restaurant = {
   histoire: [
     "La Table du Royal Snail est le restaurant de l'hôtel The Royal Snail, avenue de la Plante, à Namur. La carte est signée Carl Gillain.",
     "La table a porté le nom de L'Agathopède avant de devenir La Table du Royal Snail.",
-    "La cuisine est française et contemporaine : Mont d'Or gratiné, tartare de bœuf, filet de biche rôti, homard Bellevue ou sole meunière. Les fromages viennent de la fromagerie Kaas, et une sélection de vins au verre complète une carte de vins étendue.",
+    "La carte, française et contemporaine, comprend le Mont d'Or gratiné, le tartare de bœuf, le filet de biche rôti, le homard Bellevue et la sole meunière. Les fromages viennent de la fromagerie Kaas. La carte des vins est étendue, avec une sélection au verre.",
     "La terrasse en bois donne sur la piscine de l'hôtel, qui compte aussi un wellness et une salle de séminaire.",
   ],
   equipe: [
@@ -114,7 +114,7 @@ export const site: Restaurant = {
     services: { valeur: 4, libelle: 'services', sousLibelle: 'un menu pour la table entière', preuve: 'dossier.md, carte du site client (menu 4 services)', placeholder: false },
     prix: { valeur: 62, libelle: 'euros', sousLibelle: 'le prix du menu 4 services, par personne', preuve: 'dossier.md, carte du site client', placeholder: false },
     lunch: { valeur: 30, libelle: 'euros', sousLibelle: 'le menu lunch, du mercredi au vendredi', preuve: 'dossier.md, carte du site client', placeholder: false },
-    heure: { valeur: 1, libelle: 'heure', sousLibelle: 'le temps possible pour un lunch complet', preuve: 'dossier.md : « service possible en 1 h »', placeholder: false },
+    heure: { valeur: 1, libelle: 'heure', sousLibelle: 'le lunch peut être servi dans ce délai', preuve: 'dossier.md : « service possible en 1 h »', placeholder: false },
   },
   distinctions: [
     { nom: 'Guide MICHELIN', detail: 'Fiche du restaurant', url: 'https://guide.michelin.com/us/en/namur/namur/restaurant/la-table-du-royal-snail', placeholder: false }, // fiche listée, distinction inconnue : jamais présentée comme une récompense
@@ -123,17 +123,17 @@ export const site: Restaurant = {
   // Aucune citation d'avis n'est récupérable (dossier) : un énoncé tiré de la carte remplace la citation, jamais un témoignage inventé.
   declaration: {
     source: 'La carte',
-    texte: "Mont d'Or gratiné, tartare de bœuf, filet de biche rôti : une cuisine française contemporaine.",
+    texte: "Une cuisine française contemporaine, avec le Mont d'Or gratiné, le tartare de bœuf et le filet de biche rôti.",
     note: '4,4 sur 5, 16 avis',
     noteSource: 'Trouve Ton Resto', // 4,375 / 16 avis (dossier) ; notion de plats à partager retirée (avis paraphrasé, non prouvé)
     noteUrl: 'https://theroyalsnail.com/la-table-du-royal-snail/',
   },
   hotel: {
-    intro: "Le restaurant occupe une page d'un hôtel de Namur : chambres, wellness et salle de séminaire sont à quelques pas de la table.",
+    intro: "La Table du Royal Snail est installée dans l'hôtel du même nom, qui propose aussi des chambres, un wellness et une salle de séminaire.",
     offres: [
       { nom: 'Chambres', texte: "Sept catégories de chambre, de la Single à la Royal Package, avec vue sur la piscine, la rivière ou le jardin.", textePlaceholder: false, photo: '/photos/hotel-chambre.webp' },
-      { nom: 'Wellness', texte: "Un jacuzzi et un sauna pour prolonger la soirée. Forfaits sur demande.", textePlaceholder: false, photo: '/photos/hotel-wellness.webp' },
-      { nom: 'Séminaire', texte: "Une salle de séminaire équipée de sièges blancs. Forfaits sur demande, avec la table de l'hôtel pour les repas.", textePlaceholder: true, photo: '/photos/hotel-seminaire.webp' },
+      { nom: 'Wellness', texte: "L'hôtel dispose d'un jacuzzi et d'un sauna. Forfaits sur demande.", textePlaceholder: false, photo: '/photos/hotel-wellness.webp' },
+      { nom: 'Séminaire', texte: "Une salle de séminaire équipée de sièges blancs. Forfaits communiqués par l'hôtel, repas possibles à sa table.", textePlaceholder: true, photo: '/photos/hotel-seminaire.webp' },
     ],
     chambres: [
       { nom: 'Single', prix: '120 €' },
