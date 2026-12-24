@@ -73,3 +73,5 @@ Preuves de contrôle : script Playwright ciblé (journal `.logs/rive-aw2-check.l
 47. [x] Cibles : nav et menu 44 px, boutons d'appel 52 px ; 390 px : premier bouton « Appeler » visible à 396 à 456 px du haut.
 Finitions : `::selection` eau et encre (site.css:2), favicon SVG + `favicon-32.png` + `apple-touch-icon.png` (180 px, sharp), lien du pied KYW souligné au survol et au focus.
 À prouver en phase 3 par `report.json` : 35, 36 (repos mesuré ici : la dérive avance d'environ 26 px/s à 1440, ligne d'eau à 739 px du haut, donc dans le premier écran 1440x900), 39, 41, 45.
+### Phase 3 (construction-3, 24/12/2026)
+Preuves : `.shots/home/report.json`, `.shots/audit.txt`, RAPPORT.md. Audit 0 FAIL ; LCP 2156, CLS 0, 60 FPS ; meta robots et tirets : grep vide. Jury : auto-notation seulement (points 61 à 63 non cochés). Accessoire retiré : influence du pointeur sur le courant.

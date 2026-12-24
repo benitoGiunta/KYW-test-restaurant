@@ -1,6 +1,5 @@
 // Module pilote « D'une rive à l'autre ». Une variable : le courant (vitesse de l'eau).
-// Il vient du repos (dérive constante), du défilement (la vitesse de Lenis gonfle le courant)
-// et du pointeur (sa position horizontale incline le courant vers la droite ou la gauche).
+// Il vient du repos (dérive constante) et du défilement (la vitesse de Lenis gonfle le courant).
 // Tout ce qui porte le concept le lit : lignes d'eau [data-eau], pont des arches, rideau.
 // Une seule horloge : gsap.ticker. Aucun code DOM au niveau module.
 import { gsap } from 'gsap';
@@ -10,15 +9,15 @@ import { onPage, onScroll, ease, isTouch, prefersReducedMotion, setTransition } 
 gsap.registerPlugin(ScrollTrigger);
 
 const BASE = 0.018; // part d'une période par seconde au repos (une vague traverse en ~55 s)
-const courant = { cible: BASE, v: BASE, houle: 0.82, pointeur: 0 };
+const courant = { cible: BASE, v: BASE, houle: 0.82 };
 type Ligne = { svg: SVGSVGElement; phase: number; visible: boolean };
 let lignes: Ligne[] = [];
 let tourne = false;
 
 function tick(_t: number, dt: number) {
   const s = Math.min(dt, 64) / 1000;
-  // Le courant revient vers la dérive de repos, penché par le pointeur.
-  const repos = BASE * (1 + courant.pointeur * 0.6);
+  // Le courant revient vers la dérive de repos.
+  const repos = BASE;
   courant.cible += (repos - courant.cible) * Math.min(1, s * 1.6);
   courant.v += (courant.cible - courant.v) * Math.min(1, s * 4);
   courant.houle += (0.82 - courant.houle) * Math.min(1, s * 1.2);
@@ -86,7 +85,6 @@ export function initRive() {
     courant.houle = Math.max(courant.houle, 0.82 + Math.min(Math.abs(v) / 60, 1) * 0.18);
   });
   if (!isTouch()) {
-    addEventListener('pointermove', (e) => { courant.pointeur = (e.clientX / innerWidth) * 2 - 1; }, { passive: true });
   }
   onPage(() => {
     const io = new IntersectionObserver((entrees) => {
