@@ -57,7 +57,7 @@ export const situations: Situation[] = table.map(([slug, id, prestation, texte],
 });
 
 export const textes = {
-  question: 'Qu’est-ce qui vous arrive ?',
+  question: 'Trouver votre situation',
   consigne: 'Tournez la roue jusqu’à votre situation.',
   rdv: 'Prendre rendez-vous',
   appeler: 'Appeler le cabinet',
