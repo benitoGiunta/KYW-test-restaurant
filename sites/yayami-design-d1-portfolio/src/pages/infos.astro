@@ -1,0 +1,82 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import plateauMixte from '../assets/07-plateau-mixte.jpg';
+import { donnees, adresse, tel, telHref, commande, itineraire, plages } from '../lib/donnees';
+
+const jours = Object.entries(donnees.horaires);
+const o = donnees.offre_pratique;
+const codes = (o.livraison.match(/\d{4}/g) || []).sort();
+const seuil = (o.livraison.match(/(\d+)\s*€/) || [])[1];
+const cartes = o.paiement.filter((p) => !/cash/i.test(p));
+---
+<Base page="infos" title="Infos et commande — Yayami Sushi, Namur" description="Yayami Sushi, 15 rue de Bruxelles, 5000 Namur. Téléphone 081 34 37 89. Ouvert tous les jours midi et soir. Commande en ligne, livraison gratuite dès 30 €.">
+  <section class="tete tete--infos" aria-labelledby="tete-titre">
+    <div class="enveloppe infos__grille">
+      <div class="infos__contact">
+        <h1 id="tete-titre">Infos et commande</h1>
+        <dl class="coord">
+          <div>
+            <dt>Adresse</dt>
+            <dd><address>{adresse}</address><a class="lien" href={itineraire} rel="noopener">Itinéraire sur OpenStreetMap</a></dd>
+          </div>
+          <div>
+            <dt>Téléphone</dt>
+            <dd><a class="coord__tel nombre" href={telHref}>{tel}</a></dd>
+          </div>
+        </dl>
+        <p><a class="bouton" href={commande} rel="noopener">Commander en ligne</a></p>
+      </div>
+      <div class="infos__horaires">
+        <h2 id="horaires">Horaires</h2>
+        <table class="horaires" aria-labelledby="horaires">
+          <thead class="visuellement-cache"><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+          <tbody>
+            {jours.map(([j, h]) => {
+              const p = plages(h);
+              return (
+                <tr data-jour={j}>
+                  <th scope="row">{j.charAt(0).toUpperCase() + j.slice(1)}</th>
+                  <td class="nombre">{p[0]}</td>
+                  <td class="nombre">{p[1]}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="bande-riz livraison" aria-labelledby="livraison-titre">
+    <div class="enveloppe livraison__grille">
+      <div class="livraison__texte">
+        <h2 id="livraison-titre">Livraison et emporter</h2>
+        <h3>Livraison gratuite dès <span class="nombre">{seuil}&nbsp;€</span></h3>
+        <p>Dans les codes postaux <span class="nombre">{codes.slice(0, -1).join(', ')}</span> et <span class="nombre">{codes.at(-1)}</span>.</p>
+        <h3>−10&nbsp;% à l’emporter</h3>
+        <p>En venant chercher votre commande au restaurant.</p>
+      </div>
+      <figure class="livraison__photo cadre cadre--43">
+        <Picture src={plateauMixte} formats={['avif', 'webp']} widths={[400, 677]} sizes="(min-width: 900px) 38vw, 100vw" alt="Assortiment de california, nigiri et crevette" />
+        <figcaption>California, nigiri et crevette</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="paiement" aria-labelledby="paiement-titre">
+    <div class="enveloppe paiement__grille">
+      <h2 id="paiement-titre">Paiement</h2>
+      <p class="paiement__phrase">{cartes.join(', ')}. Cash à l’emporter et à la livraison.</p>
+    </div>
+  </section>
+
+  <CtaFinal titre="Commander chez Yayami" numero={false} />
+</Base>
+
+<script>
+  // Souligne le jour courant (état). Sans JS, le tableau reste complet et lisible.
+  const j = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date());
+  document.querySelector(`.horaires tr[data-jour="${j}"]`)?.classList.add('aujourdhui');
+</script>
