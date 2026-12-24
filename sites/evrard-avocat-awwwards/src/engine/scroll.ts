@@ -52,6 +52,13 @@ export function resetScroll() {
   state.y = 0;
   state.velocity = 0;
 }
+/** Immediate jump after a page swap: Lenis must re-measure the new page first. */
+export function jumpTo(y: number) {
+  if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); }
+  else scrollTo({ top: y, behavior: 'instant' });
+  state.y = y;
+  state.velocity = 0;
+}
 export function scrollToTarget(target: string | HTMLElement | number) {
   if (lenis) lenis.scrollTo(target, { duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 4) });
   else if (typeof target === 'number') scrollTo({ top: target });

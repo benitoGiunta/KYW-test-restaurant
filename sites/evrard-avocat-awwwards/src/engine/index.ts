@@ -8,7 +8,7 @@
 // No WebGL? Delete the five lines marked `// GL`.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { initScroll, resetScroll, startScroll, stopScroll } from './scroll';
+import { initScroll, jumpTo, resetScroll, startScroll, stopScroll } from './scroll';
 import { initReveals } from './reveal';
 import { initCursor, initMagnetic } from './interactions';
 import { runLoader } from './loader';
@@ -94,12 +94,21 @@ export function cleanup() {
 }
 
 /** Init the new page. `transition: false` for back/forward, where no leave ran. */
-export async function enter({ transition = true, scrollTop = true } = {}) {
+export async function enter({ transition = true, restoreY = null as number | null } = {}) {
   if (!booted) return;
   cleanup(); // no-op if the adapter already cleaned up
-  if (scrollTop) resetScroll();
+  resetScroll();
   initPage();
-  if (transition) await playEnter();
+  // Back/forward keeps its position; a link with #anchor lands on its target.
+  const cible = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (restoreY !== null) jumpTo(restoreY);
+  else if (cible) {
+    const tete = document.querySelector<HTMLElement>('.entete');
+    const colle = tete && /sticky|fixed/.test(getComputedStyle(tete).position) ? tete.offsetHeight : 0;
+    jumpTo(Math.max(0, cible.getBoundingClientRect().top + scrollY - colle));
+  }
+  const rideau = transition ? playEnter() : null;
+  intro?.play(); // the new title appears while the curtain leaves
+  await rideau;
   startScroll();
-  intro?.play();
 }
