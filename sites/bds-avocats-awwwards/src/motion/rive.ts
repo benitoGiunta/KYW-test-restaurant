@@ -47,8 +47,20 @@ export function initRive() {
     let sale = true;
 
     const coche = () => champ.querySelector<HTMLInputElement>('input[name="matiere"]:checked');
+    // Un segment de filet par personne retenue : la ligne ne passe pas sous les avocats grisés.
+    let segments: HTMLLIElement[] = [];
+    const masque = (l: number) => {
+      if (!segments.length) return 'none';
+      const stops = segments.map((li) => {
+        const g = (li.offsetLeft - l).toFixed(1);
+        const d = (li.offsetLeft + li.offsetWidth - l).toFixed(1);
+        return `transparent ${g}px, #000 ${g}px, #000 ${d}px, transparent ${d}px`;
+      });
+      return `linear-gradient(90deg, ${stops.join(', ')})`;
+    };
     const ecrire = () => {
       const l = etat.l + etat.p * 0.06 * etat.w;
+      ligne.style.maskImage = masque(l);
       ligne.style.setProperty('--l', `${l.toFixed(1)}px`);
       ligne.style.setProperty('--w', `${etat.w.toFixed(1)}px`);
     };
@@ -72,6 +84,8 @@ export function initRive() {
     const placer = (choix: string, anime: boolean, suivre = false) => {
       const t = cible(scroll, choix);
       gsap.killTweensOf(etat, 'l,w');
+      segments = choix === '*' ? [] : [...scroll.querySelectorAll<HTMLLIElement>('.bande > li')].filter((li) => li.matches(choix));
+      sale = true;
       reunir(choix, anime);
       // Au téléphone, la bande défile : on amène la première personne concernée à l'écran.
       if (suivre && t.premier && scroll.scrollWidth > scroll.clientWidth + 1) {
