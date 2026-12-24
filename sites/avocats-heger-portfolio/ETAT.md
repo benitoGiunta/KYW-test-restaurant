@@ -1,4 +1,4 @@
-# État, phase 2 sur 3 (24/12/2026)
+# État, phase 3 sur 3 (24/12/2026)
 
 ## Fait
 - Gabarit avocats-d03 copié et adapté ; contenu réécrit dans src/data/site.ts depuis data/avocats/avocats-heger/.
@@ -12,9 +12,9 @@
 - Mise en garde de la phrase en texte courant, virgule solidaire du sélecteur, mini pesée tenant à 320 px, fiches en portrait carré, façons de compter en quatre colonnes, colonnes de lecture alignées.
 - Build OK ; aucun débordement ni erreur JS à 320, 360, 390, 768, 1024, 1440 ; liens internes, clics d’en-tête et pied KYW OK ; grep déontologique : seuls « expertise(s) » (terme juridique).
 
-## Reste (phase 3)
-- Captures complètes et audit (agent « captures »), RAPPORT.md, pnpm index, push.
-- Après un clic d’en-tête, l’URL change en 850 ms environ (rideau du gabarit) : un test doit attendre au moins 1,5 s.
+## Phase 3 (QA) : terminée
+- Corrections et résultats dans RAPPORT.md ; build OK. Aucun reste.
+- Après un clic d’en-tête, l’URL change en 850 ms environ (rideau du gabarit).
 
 ## Décisions et hypothèses
 - Nom affiché : Heger Association (logo écrit « Héger », le texte du cabinet « Heger »).

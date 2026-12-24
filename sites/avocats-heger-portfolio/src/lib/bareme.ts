@@ -25,7 +25,5 @@ export const tranches: Tranche[] = brut.map((t, i) => ({
   couleur: couleurs[i % couleurs.length],
 }));
 
-export const noteConventions =
-  'Taille des disques : racine de la largeur de tranche. La première a une taille minimale, la dernière, sans borne, prend celle de la précédente.';
 export const noteCalcul =
   'Honoraire proportionnel : sommes récupérées ou paiement évité, avec un minimum au taux horaire convenu. TVA 21 % en sus. Le calcul relève de la convention d’honoraires.';
