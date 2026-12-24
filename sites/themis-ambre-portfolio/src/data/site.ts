@@ -129,7 +129,7 @@ export const honoraires = {
     ['Frais de bureau, téléphone, fax', '10 % des frais de dactylographie'],
     ['Déplacement, par kilomètre', '0,50 €'],
   ],
-  debours: 'Les débours (droits de greffe, frais d’huissier, documents administratifs, traducteur juré, expert, avocat extérieur au cabinet, etc.) sont refacturés à prix coûtant. Si vous êtes assujetti à la TVA, le fournisseur vous les facture directement.',
+  debours: 'Les débours (droits de greffe, frais d’huissier, documents administratifs, traducteur juré, expert, avocat extérieur au cabinet, etc.) sont refacturés à prix coûtant. Si vous êtes assujetti à la TVA, le fournisseur est invité à vous les facturer directement.',
   devis: 'À votre demande, un devis estimatif écrit des frais et honoraires peut être établi. Il n’engage le cabinet que dans les limites des prestations qu’il décrit.',
   provisions: 'Des provisions sont demandées au début puis au fil de l’intervention. Sur demande, des états intermédiaires avec le relevé des prestations peuvent être émis. À la fin de la mission, un état de clôture détaille les devoirs accomplis, le résultat, les montants et les provisions reçues.',
   tiers: 'Avant le début de la prestation, vérifiez si vous pouvez bénéficier de l’aide juridique, ou de l’intervention d’un tiers payant : assureur de protection juridique, syndicat, association, assistance judiciaire. La partie non couverte reste à votre charge.',
