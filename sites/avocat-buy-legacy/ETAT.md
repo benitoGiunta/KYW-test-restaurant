@@ -1,19 +1,15 @@
-# ETAT · phase 2 sur 3 (24/12/2026)
+# ETAT · phase 3 sur 3 terminée (24/12/2026)
 
 ## Fait
-Phase 1 : AUDIT.md, DESIGN.md, comp.md ; 10 pages ; photos WebP.
-Phase 2 : menu Popover sous 60rem, formulaire validé (mailto), états, entrée du cartouche, mouvement réduit, mobile, favicon, correction de la hauteur du hero ; build OK ; sloplint --render 0 FAIL (59 et 77 waivés) ; contrôle Playwright ciblé (10 pages à 320, 390, 768, 1280 : aucun débordement ; menu, clavier, formulaire, sans script) ; grep déontologie sans occurrence ; noindex et mention sur toutes les pages.
+Phases 1 à 3 : 10 pages, QA des 9 routes à 1440 et 390, corrections, sloplint --render 9 URL 0 FAIL 0 REFLEX, build, pnpm index, RAPPORT.md, preflight.json, entrée du journal.
 
 ## Reste
-- Phase 3 : captures et QA des pages intérieures (seul l'accueil et le formulaire ont été vus), RAPPORT.md, .hallmark/preflight.json, entrée .hallmark/log.json (theme.mjs log --log partagé), pnpm index, push.
+Rien côté construction. Options : polices auto-hébergées ; vérifier l'URL du code de déontologie.
 
 ## Pièges
-- Toute règle de taille sur la photo du hero doit être en `.affiche .affiche__photo img` (sinon `.photo img` l'emporte).
-- Servir dist/ (jury/scripts/serve.mjs) pour sloplint --url.
+- `.rangs li > a` : ne pas revenir à `.rangs a` (casse les mentions).
+- Lancer sloplint sur toutes les routes, pas seulement l'accueil.
 
 ## Décisions et hypothèses
 - Thème Editorial ; hero c1 ; draw 72df14.
-- SRL BUY AVOCATS non citée (absente du site) ; seul le BCE 0823.877.319.
-- Séminaires : liste partielle (6, passés), lien vers la liste complète. Actualités : titres et dates, trois titres polémiques retirés.
-- Aide juridique, langues, assurance RC, accès : absents, non publiés.
-- Profil AVOCATS.BE non consulté. Lien « code de déontologie » : accueil d'avocats.be (URL exacte non vérifiée).
+- SRL BUY AVOCATS non citée ; séminaires partiels ; aide juridique, langues, assurance, accès non publiés.

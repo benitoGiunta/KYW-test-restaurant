@@ -58,4 +58,22 @@ Consigne du thème « jamais un visage face à l'objectif » : écartée, les ph
 - [x] 56. Un seul primaire rempli par écran (F4) · [x] 58. Aucun conteneur en pilule, aucun pattern de scroll (F7, F8)
 - [x] 63. ::selection, caret-color, scrollbar-color (F16) · preuve : base.css:3-5
 - [x] 72. Responsive 60rem et 40rem, pointer coarse, safe-area · preuve : page.css:127-160
-- [x] sloplint --render : 0 FAIL, 0 WARN, 59 et 77 waivés · preuve : src/styles/page.css (stamp)
+- [x] sloplint --render sur 9 routes (phase 3) : 0 FAIL, 0 REFLEX ; 59, 77, 44c, 78 waivés ; 2 WARN « kept » dismissed (rendu avant non rejoué) · preuve : .logs/sloplint.log, stamp de page.css
+
+## Checklist phase 3 (auto-jugée, aucun outil de sous-agent ; captures des 9 pages à 1440 et 390)
+- [x] 1. Couleurs via tokens, 0 couleur en dur dans page.css · preuve : grep = 0
+- [x] 3. Aucun italique dans un titre · [x] 4. overflow-x: clip · [x] 5. minmax(0,1fr), overflow-wrap · preuve : base.css:2, page.css:85, sloplint
+- [x] 8. Rien d'inventé · preuve : grep déontologie sur dist = 0 occurrence
+- [x] 9. Aucun eyebrow · [x] 10. Aucun « A · B · C » · [x] 11. Ni dégradé ni carte dans carte · preuve : captures
+- [x] 12. Hero à 1280x800 · [x] 13. Hero sobre ; NOTE 58 sur les pages listes (liste complète voulue) · [x] 14. Conteneur 1440/64 · [x] 15. Stamp en tête · preuve : page.css:1, captures home
+- [x] 16. sloplint --render propre · [x] 18. Pas de #000/#fff hors tokens · [x] 25. Contraste (bord des champs passé en --color-muted) · preuve : sloplint 40 résolu
+- [x] 26. Images chargées, aucune cassée · preuve : contrôle Playwright · [x] 27. Liens raccourcis à 320px · preuve : sloplint 49b résolu · [x] 28. Ni tiret cadratin ni slogan · preuve : sloplint
+- [x] 31. Bricolage Grotesque + Source Serif 4 · [x] 32. Deux familles, mesure ≤ 75ch · preuve : tokens.css
+- [x] 33. à 47. (cartes, hero, gabarit, coutures, espacements, accent, glow, mot accentué, mono, titres, boîtes, illustrations, faux produit, clôture coordonnées, chrome) · preuve : sloplint 0 REFLEX ouvert, captures
+- [x] 50. Aucune icône · [x] 51. Aucun texte de décoration · [x] 52. Aucun slot vide · [x] 53. Aucune frame d'appareil · [x] 54. Aucun gradient text · preuve : captures
+- [x] 55. Typographie (guillemets, balance, pretty) · [x] 57. Chiffres tabulaires (.chiffres) · [x] 59. Aucun avatar · [x] 60. Soulignement 1px · [x] 61. Accent à un rôle · [x] 62. Invariants de page · preuve : base.css, captures
+- [x] 64. Cibles ≥ 44px · [x] 65. Hiérarchie de titres · [x] 66. lang, title, description · [x] 67. Rien de caché à 375 · preuve : Base.astro, captures 390
+- [x] 68. à 71. (type, OKLCH, profondeur, imagery client) · preuve : tokens.css, Photo.astro
+
+## House style à surveiller
+Waivers 59, 77, 44c, 78 (NOTE sloplint) : propres aux pages de consultation de ce site (listes courtes sous un titre), documentés au stamp.
