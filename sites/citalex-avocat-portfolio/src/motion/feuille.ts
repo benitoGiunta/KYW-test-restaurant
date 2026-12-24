@@ -26,12 +26,12 @@ export function initFeuille() {
         .set(trait, { opacity: 0 })
         .set(textes, { autoAlpha: 0, y: 12 })
         .fromTo(panel, { yPercent: 104, rotation: 4, transformOrigin: '0% 100%' },
-          { yPercent: 0, rotation: 0, duration: 0.7, ease: ease.inOut })
-        .to(textes, { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.06, ease: 'power2.out' }, '-=0.2')
-        .add(tracer(trait, 0.45), '-=0.15');
+          { yPercent: 0, rotation: 0, duration: 0.32, ease: ease.inOut })
+        .to(textes, { autoAlpha: 1, y: 0, duration: 0.18, stagger: 0.03, ease: 'power2.out' }, '-=0.12')
+        .add(tracer(trait, 0.2), '-=0.12');
     },
     enter: (c) => gsap.timeline()
-      .to(c.querySelector('.curtain__panel'), { yPercent: -104, rotation: -3, transformOrigin: '100% 0%', duration: 0.8, ease: ease.inOut }, 0.1)
+      .to(c.querySelector('.curtain__panel'), { yPercent: -104, rotation: -3, transformOrigin: '100% 0%', duration: 0.32, ease: ease.inOut }, 0)
       .set(c, { autoAlpha: 0 }),
   });
 }
