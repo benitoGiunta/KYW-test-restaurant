@@ -109,7 +109,8 @@ export const matieres: Matiere[] = [
   {
     id: 'droit-immobilier', nom: 'Droit réel immobilier', court: 'Propriété, servitudes, voisinage', fond: 'terre',
     texte: [
-      'Habitats groupés, copropriétés, droits d’emphytéose et de superficie : la multiplication des habitats rend plus fréquents les troubles de voisinage et les questions de mitoyenneté, de bornage ou de servitude.',
+      'Les habitats groupés et les copropriétés se multiplient, et des solutions sont cherchées à travers les droits d’emphytéose et de superficie.',
+      'Avec la multiplication des habitats, les troubles de voisinage sont plus nombreux, de même que les problèmes de mitoyenneté, de bornage ou de servitude.',
       'Intervenant très souvent dans le domaine rural, le cabinet traite les différentes matières du droit réel immobilier.',
     ],
     liste: ['Propriété', 'Copropriété', 'Usufruit', 'Servitude', 'Superficie et emphytéose', 'Hypothèque', 'Bornage', 'Mitoyenneté', 'Trouble de voisinage', 'Action possessoire', 'Action en revendication de propriété'],
