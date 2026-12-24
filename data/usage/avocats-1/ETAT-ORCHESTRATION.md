@@ -32,3 +32,6 @@ Pilotage + Couverture, compte rendu (b), revue indépendante → v2, compte rend
 - 24/12 03:06 : avocat-lothe corrigé dans ma session (46ce6d06, mesures db114222) ; publication publier.sh refusée par le classifieur
   (« destructif », purge) → à refaire quand Benito l'autorise (dernier appel du tour pour qu'il soit sollicité).
 - 24/12 03:07 : dev paermentier-avocate lancé en Workflow dans ma session (run wf_c20228cd-e3e, tâche w48ijpgjn).
+- 24/12 03:25 : avocat-boudry corrigé dans ma session (0cdac17d) ; publication en attente (comme lothe). Dev humblet-avocats lancé
+  en Workflow (wf_e07a12fc-cff). En cours : svs (session enfant), paermentier (wf_c20228cd-e3e), humblet. Ne jamais utiliser git stash
+  pendant qu'un workflow tourne (arbre partagé).
