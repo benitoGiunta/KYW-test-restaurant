@@ -4,7 +4,7 @@
 - Gabarit avocats-d06 copié et adapté ; contenu dans `src/data/site.ts` (+ publications.json, dimensions.json).
 - 19 pages : accueil, matières (+10), avocat, honoraires, publications, contact, ouvrir-un-dossier, mentions, 404.
 - Build OK : `scripts/q.sh buy-build node scripts/build-site.mjs sites/avocat-buy-portfolio`.
-- Contrôles statiques : aucun lien ni ancre cassés ; grep « HEGER/exemple » vide ; grep déontologie : seuls des % (TVA 21 % sourcée, le reste en CSS à confirmer par le relecteur).
+- Contrôles statiques : aucun lien ni ancre cassés ; grep « HEGER/exemple » vide ; grep déontologie : seuls des % (TVA 21 % sourcée, le reste vient des URL encodées des liens de plan, vérifié).
 
 ## Reste
 - Phase 2 : animations (annotations, feuille.ts : vérifier les libellés pour /avocat/ et /publications/).
