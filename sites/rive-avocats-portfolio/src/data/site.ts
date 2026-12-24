@@ -2,7 +2,7 @@
 // Les phrases « je » sont des formulations d'interface des situations listées par le cabinet, pas des faits.
 
 export interface Avocat {
-  id: string; nom: string; role: string; fiche: boolean; matieres: string[]; langues: string[]; parcours: string[];
+  id: string; nom: string; role: string; fiche: boolean; matieres: string[]; langues: string[]; parcours: string[]; bio?: string;
   photo: string | null; email: string | null; telephone: string | null;
 }
 export interface Membre { nom: string; role: string; texte: string | null; langues: string[]; photo: string | null }
@@ -30,12 +30,14 @@ export const site = {
       id: 'juliette-richir', nom: 'Juliette Richir', role: 'Avocate associée, cofondatrice', fiche: true,
       matieres: ['etrangers', 'jeunesse', 'famille'], langues: ['français', 'anglais', 'néerlandais'],
       parcours: ['Avocate depuis 2016', 'Licence en droit, Université de Namur et UCLouvain', 'LLM en droit international, Université de Cape Town'],
+      bio: 'Elle donne des formations en droit des étrangers et en droit de la famille (assistants sociaux, tuteurs, éducateurs ; masters et formations continues) et intervient dans les écoles sur les réalités de la migration. Avocate volontaire à plusieurs reprises au camp de Moria, à Lesbos, auprès de European Lawyers in Lesvos, elle rédige aussi des articles et des cartes blanches. Cofondatrice de l’ASBL Parents and Co’M, elle a été assistante en droit de la famille à l’Université de Namur.',
       photo: 'photos/juliette-richir.webp', email: 'j.richir@avocat.be', telephone: '0473/30.31.12',
     },
     {
       id: 'violaine-velle', nom: 'Violaine Velle', role: 'Avocate associée', fiche: true,
       matieres: ['penal', 'jeunesse', 'famille', 'etrangers'], langues: [],
       parcours: ['Master en droit (justice civile et pénale), UCLouvain, 2017', 'Certificat d’aptitude à la profession d’avocat (CAPA), 2018', 'Certificat universitaire en droits de l’enfant, 2018'],
+      bio: 'Elle plaide régulièrement devant les juridictions et a enseigné le droit des étrangers en haute école.',
       photo: 'photos/violaine-velle.webp', email: 'violaine.velle@avocat.be', telephone: '0472/33.09.58',
     },
     { id: 'helene-gribomont', nom: 'Hélène Gribomont', role: 'Avocate collaboratrice', fiche: false, matieres: [], langues: [], parcours: [], photo: null, email: 'helene.gribomont@avocat.be', telephone: null },
@@ -45,7 +47,7 @@ export const site = {
   equipe: [
     {
       nom: 'Margaux Gilloteaux', role: 'Juriste',
-      texte: 'Droit administratif et droit des étrangers : recours contre les décisions administratives, séjour, séjour lié au travail, regroupement familial.',
+      texte: 'Droit administratif et droit des étrangers\u00a0: recours contre les décisions administratives, séjour, séjour lié au travail, regroupement familial.',
       langues: ['français', 'anglais', 'espagnol'], photo: 'photos/margaux-gilloteaux.webp',
     },
     { nom: 'Marie-Frédérique Biernaux', role: 'Assistante sociale et sociologue', texte: null, langues: [], photo: null },
@@ -87,13 +89,13 @@ export const site = {
   valeurs: [
     { titre: 'Écouter, comprendre, agir', texte: 'Prendre le temps de vous écouter pour identifier vos besoins et proposer des solutions juridiques adaptées à votre situation.' },
     { titre: 'Une formation continue', texte: 'Des conseils précis et adaptés, nourris par une formation continue.' },
-    { titre: 'Un réseau psycho-social à vos côtés', texte: 'Assistants sociaux, psychologues, médiateurs : le cabinet collabore avec eux, dans ses bureaux ou à l’extérieur.' },
+    { titre: 'Un réseau psycho-social', texte: 'Assistants sociaux, psychologues, médiateurs : le cabinet collabore avec eux, dans ses bureaux ou à l’extérieur.' },
     { titre: 'Engagées pour les plus vulnérables', texte: 'Un engagement sur le terrain : hotspots pour réfugiés, création d’ASBL pour protéger l’intérêt des enfants de familles séparées, actions bénévoles.' },
   ],
   etapes: [
     { titre: 'Vous prenez contact', texte: 'Par téléphone ou par e-mail. Nous fixons un premier rendez-vous pour discuter en détail de votre situation.' },
     { titre: 'Le premier rendez-vous', texte: 'Vous exposez votre problème juridique et nous répondons à vos questions. Ce rendez-vous ne vous engage à rien.' },
-    { titre: 'La suite, ensemble', texte: 'Nous définissons la manière de travailler. Avant toute action, vous recevez une convention d’honoraires qui reprend les tarifs.' },
+    { titre: 'La suite', texte: 'Nous définissons la manière de travailler. Avant toute action, vous recevez une convention d’honoraires qui reprend les tarifs.' },
   ],
   honoraires: {
     convention: 'Avant toute action, le cabinet vous fournit une convention d’honoraires reprenant les tarifs.',

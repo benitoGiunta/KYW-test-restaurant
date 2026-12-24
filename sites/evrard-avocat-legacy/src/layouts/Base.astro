@@ -2,7 +2,22 @@
 import Nav from '../components/Nav.astro';
 import Pied from '../components/Pied.astro';
 import KywFooter from '@kyw/footer';
+import { tel, email, lieux } from '../data/site';
 const { title, description } = Astro.props;
+const racine = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const polices = [['Overpass', '700 800', 'overpass'], ['PT Sans', '400', 'pt-sans-400'], ['PT Sans', '700', 'pt-sans-700']]
+  .map(([f, w, n]) => `@font-face{font-family:"${f}";font-weight:${w};font-style:normal;font-display:optional;src:url(${racine}fonts/${n}.woff2) format("woff2")}`).join('');
+const cabinet = {
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  name: 'Avocats Evrard',
+  url: new URL(racine, Astro.site).href,
+  image: new URL(`${racine}og.jpg`, Astro.site).href,
+  telephone: tel.href.replace('tel:', ''),
+  email,
+  address: lieux.map((l) => ({ '@type': 'PostalAddress', streetAddress: l.rue, postalCode: l.ville.split(' ')[0], addressLocality: l.ville.split(' ').slice(1).join(' '), addressCountry: 'BE' })),
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:30', closes: '18:30' }],
+};
 ---
 <!doctype html>
 <html lang="fr">
@@ -15,9 +30,20 @@ const { title, description } = Astro.props;
   <meta name="theme-color" content="#0d539b" />
   <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}favicon.svg`} />
   <script is:inline>document.documentElement.classList.add('js')</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@700;800&family=PT+Sans:wght@400;700&display=swap" />
+  <link rel="preload" as="font" type="font/woff2" href={`${racine}fonts/overpass.woff2`} crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href={`${racine}fonts/pt-sans-400.woff2`} crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href={`${racine}fonts/pt-sans-700.woff2`} crossorigin />
+  <style is:inline set:html={polices}></style>
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content="Avocats Evrard" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
+  <meta property="og:image" content={new URL(`${racine}og.jpg`, Astro.site).href} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(cabinet)}></script>
 </head>
 <body>
   <Nav />

@@ -31,7 +31,7 @@ Mouvement (phase 2) : `ease.inOut` pour la traversée, `ease.out` pour les rév�
 ## Composition
 ```
 Accueil   [ RIVE AVOCATS plein cadre ] [texte+appels | duo] ~~eau~~ [fond eau : écoute, 2 colonnes]
-          [traversée : matière | situations] [3 arches] [histoire + 3 engagements 5/4/3] [vue Namur] ~~eau~~ [pied : Parlons-en]
+          [traversée : matière | situations] [3 arches] [histoire + lien équipe (engagements sur Cabinet seul, révision 1)] [vue Namur] ~~eau~~ [pied : Parlons-en]
 Matières  [titre] [traversée détaillée + avocates] [appel]
 Cabinet   [titre] [portrait A ........ / ........ portrait B] [autour d'elles : vignettes en arche] [fond eau]
 RDV       [titre] [2 lignes appeler/écrire] [arches] [coût, adresse, heures] [vue]

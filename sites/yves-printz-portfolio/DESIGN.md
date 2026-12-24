@@ -34,3 +34,7 @@ Retenu : **avocats-d07**.
 Environ 75 % : beaucoup de situations publiées, parole « visage humain » cohérente avec le ton du gabarit, honoraires
 publiés. Limites : un avocat seul, pas de FAQ (le panneau répète la présentation de la matière), aucune réponse par
 situation.
+
+## Révision 1
+- Panneaux de situation : seules les phrases du cabinet qui concernent la situation ; sinon les autres prestations de la matière.
+- Mobile : seule la navigation de l'en-tête reste collée au défilement (hauteur des barres fixes réduite).

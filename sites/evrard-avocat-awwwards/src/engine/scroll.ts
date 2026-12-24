@@ -19,7 +19,14 @@ export function initScroll() {
     if (!lenis) addEventListener('scroll', nativeTick, { passive: true });
     return;
   }
-  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, touchMultiplier: 1.2, anchors: true });
+  // No Lenis `anchors`: with Astro's ClientRouter both handle the same click and the page stays put.
+  // The router's native jump does the work; we only drop any wheel inertia that would undo it.
+  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, touchMultiplier: 1.2 });
+  addEventListener('click', (e) => {
+    if (!(e.target as Element).closest?.('a[href^="#"]') || lenis!.isStopped) return;
+    lenis!.stop();
+    lenis!.start();
+  }, true);
   lenis.on('scroll', (l: Lenis) => {
     state.y = l.scroll;
     state.velocity = l.velocity;
@@ -50,6 +57,13 @@ export function resetScroll() {
   if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
   else scrollTo(0, 0);
   state.y = 0;
+  state.velocity = 0;
+}
+/** Immediate jump after a page swap: Lenis must re-measure the new page first. */
+export function jumpTo(y: number) {
+  if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); }
+  else scrollTo({ top: y, behavior: 'instant' });
+  state.y = y;
   state.velocity = 0;
 }
 export function scrollToTarget(target: string | HTMLElement | number) {

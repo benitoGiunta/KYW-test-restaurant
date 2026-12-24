@@ -1,6 +1,6 @@
 // Transition de page dérivée du verbe « feuilleter » : un intercalaire vert monte sur la page, son
 // onglet porte le nom de la page demandée (décalé comme dans la farde), puis il passe au-dessus et
-// découvre la nouvelle page. 0,75 s à l'aller, 0,8 s au retour (Timing : 0,8 à 1,1 s).
+// découvre la nouvelle page. 0,35 s à l'aller, 0,4 s au retour (0,75 s au total, revue 1).
 import { gsap } from 'gsap';
 import { ease, setTransition } from '../engine';
 
@@ -34,11 +34,11 @@ export function startTransition() {
       if (titre) titre.textContent = cible[0];
       return gsap.timeline()
         .set(c, { autoAlpha: 1 })
-        .fromTo(panneau, { yPercent: 106 }, { yPercent: 0, duration: 0.75, ease: ease.inOut }, 0)
-        .fromTo(titre, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.6, ease: ease.out }, 0.3);
+        .fromTo(panneau, { yPercent: 106 }, { yPercent: 0, duration: 0.35, ease: ease.inOut }, 0)
+        .fromTo(titre, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.25, ease: ease.out }, 0.1);
     },
     enter: (c) => gsap.timeline()
-      .to(c.querySelector('.curtain__panel'), { yPercent: -106, duration: 0.8, ease: ease.inOut })
+      .to(c.querySelector('.curtain__panel'), { yPercent: -106, duration: 0.4, ease: ease.inOut })
       .set(c, { autoAlpha: 0 }),
   });
 }

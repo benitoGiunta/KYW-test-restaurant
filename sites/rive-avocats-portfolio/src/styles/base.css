@@ -27,13 +27,14 @@ p + p, p + ul, ul + p { margin-top: var(--u); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 1.5) calc(var(--u) * 2); margin-top: calc(var(--u) * 2.5); }
 
 /* En-tête : posé sur l'aplat de la phrase, bouton Rendez-vous fixe en haut à droite. */
-.entete { position: fixed; inset: 0 0 auto; transition: top 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s; z-index: var(--z-header); display: flex; flex-wrap: wrap; align-items: center; gap: 0 calc(var(--u) * 3); min-height: var(--h-entete); padding: 0.5rem var(--gutter); }
+.entete { position: fixed; inset: 0 0 auto; transition: translate 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s; z-index: var(--z-header); display: flex; flex-wrap: wrap; align-items: center; gap: 0 calc(var(--u) * 3); min-height: var(--h-entete); padding: 0.5rem var(--gutter); }
 .entete__marque { font-family: var(--f-display); font-weight: 800; font-size: 1.6rem; text-transform: uppercase; padding-block: 0.25rem; }
 .entete nav { display: flex; flex-wrap: wrap; gap: 0 calc(var(--u) * 2); font-size: var(--t-s); }
 .entete nav a { padding-block: 0.5rem; border-bottom: 1.5px solid transparent; }
 .entete nav a:hover, .entete nav a[aria-current='page'] { border-color: currentColor; }
 .entete--fond { background: var(--c-lin, #ECE3D1); box-shadow: 0 1px 0 var(--c-line); min-height: 0; padding-block: 0.25rem; }
-.entete--cache:not(:focus-within) { top: calc(-1 * var(--h-entete) - 1rem); }
+/* Caché par sa hauteur réelle ; le translate en fait aussi le bloc conteneur du bouton Rendez-vous, qui part avec lui. */
+.entete--cache:not(:focus-within) { translate: 0 calc(-100% - 1rem); }
 @media (prefers-reduced-motion: reduce) { .entete { transition: none; } }
 .entete__rdv { position: fixed; top: 0.75rem; right: var(--gutter); z-index: var(--z-header); }
 .barre-rdv { display: none; }
@@ -63,6 +64,11 @@ a.mot.pilule:focus-visible { outline: 2px solid var(--c-accent); }
    collection, F2) ; la colonne centrale suit l'arche, donc la phrase s'élargit avec elle. */
 @media (min-width: 768px) {
   .phrase { --arche: min(30vw, 30rem, (100svh - var(--h-entete) - 5rem) * 0.75); }
+  /* Adresse et lignes directes au premier écran, dans le coin laissé libre à gauche de l'arche. */
+  .phrase__joindre { display: block; position: absolute; left: 0; bottom: 1.5rem; z-index: 3; max-width: calc(50% - var(--arche) / 2 - 1rem); font-size: var(--t-s); line-height: 1.4; }
+  .phrase__joindre ul { list-style: none; padding: 0; margin-top: 0.25rem; }
+  .phrase__joindre a { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+  .phrase__joindre span { font-weight: 400; color: var(--c-muted); }
 }
 /* Mouvement : la phrase s'ouvre à l'arrivée (0,9 s, expo.out) ; bureau : la scène tient l'écran 50vh (30vh sans
    portrait) pendant que les mots s'écartent encore et que l'arche monte (--ouvre 1 → 1,12). */
@@ -104,8 +110,6 @@ html.motion .phrase { --ouvre: 0; --chute: -0.45em; }
 .liste-phrases__texte { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; font-size: clamp(2rem, 4.6vw, 4.5rem); line-height: 0.98; max-width: 30ch; text-wrap: balance; }
 .liste-phrases__matiere { font-size: var(--t-s); }
 .liste-phrases a:hover, .liste-phrases a:focus-visible { color: var(--c-accent); }
-.liste-phrases__matiere span { display: inline-block; transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
-.liste-phrases a:hover .liste-phrases__matiere span, .liste-phrases a:focus-visible .liste-phrases__matiere span { translate: 0.5em 0; }
 .liste-phrases a:active .liste-phrases__texte { text-decoration: line-through 2px; }
 .liste-phrases a:hover .liste-phrases__texte, .liste-phrases a:focus-visible .liste-phrases__texte { text-decoration: underline 2px; text-underline-offset: 0.12em; }
 
@@ -180,7 +184,7 @@ address { font-style: normal; }
 @media (max-width: 767px) {
   :root { --arche: min(60vw, 34svh); --h-entete: 6rem; }
   .entete { justify-content: flex-start; }
-  .entete nav { width: 100%; }
+  .entete nav { width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 0 0.5rem; font-size: min(var(--t-s), 4.4vw); white-space: nowrap; }
   .entete__rdv { display: none; }
   .barre-rdv { display: flex; position: fixed; left: var(--gutter); right: var(--gutter); bottom: 0.75rem; z-index: var(--z-header); }
   .barre-rdv { transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s; }
@@ -218,7 +222,6 @@ address { font-style: normal; }
 .cle__qui:hover .rangee__nom, .cle__qui:focus-visible .rangee__nom { color: var(--c-accent); text-decoration: underline; }
 .cle .arche { transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
 .cle__qui:hover .arche, .cle__qui:focus-visible .arche { translate: 0 -0.5rem; }
-@media (prefers-reduced-motion: reduce) { .rangee .arche, .cle .arche, .liste-phrases__matiere span, .btn, .reponse__tag { transition: none; } }
 /* Les deux avocates d'une matière côte à côte sous les situations. */
 @media (max-width: 900px) { .cle { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: stretch; } .cle .arche { width: 100%; } }
 .equipe__autres { margin-top: calc(var(--u) * 4); }

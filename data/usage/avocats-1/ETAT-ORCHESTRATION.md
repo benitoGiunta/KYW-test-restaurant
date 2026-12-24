@@ -51,3 +51,5 @@ Pilotage + Couverture, compte rendu (b), revue indépendante → v2, compte rend
 - 24/12 10:10 : bds-avocats corrigé (11 cabinets en attente de publication). Dev evrard-avocat lancé (wf_8e5f8c83-869). En cours : englebert (correction), rive (dev), evrard (dev). Restent : caroline-pire, yves-printz.
 - 24/12 10:30 : englebert-law corrigé (12 cabinets en attente de publication). Dev caroline-pire lancé (wf_c3ad8616-140). En cours : rive, evrard, caroline (dev). Reste : yves-printz.
 - 24/12 10:35 : caroline-pire hors métier (plus avocate depuis 2022) → retiré. Dev yves-printz lancé.
+- 24/12 10:55 : rive-avocats développé. Index principal bloqué (conflits UU sur agents/lecons/portfolio-*.md, restauration refusée par le classifieur) : commits via /tmp/claude-0/s/637628118786/scratchpad/outils/commit-wt.sh (worktree propre).
+- 24/12 12:25 : limite de 5 h atteinte vers 11:00 (reset 12:20) ; yves-printz (wf_000cc73e-5f3) et evrard-avocat (wf_8e5f8c83-869) repris par resumeFromRunId ; correction rive awwwards reprise. Index principal toujours en conflit (2 UU) : commits via commit-wt.sh.

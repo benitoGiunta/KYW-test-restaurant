@@ -20,6 +20,7 @@ export interface Membre {
   email?: string;
   tel?: string;
   photo?: { src: string; w: number; h: number };
+  vignette?: { src: string; w: number; h: number };
   matieres?: string[];
   langues?: string[];
 }
@@ -29,6 +30,7 @@ export const avocates: Membre[] = [
     slug: 'juliette-richir', nom: 'Juliette Richir', titre: 'Avocate associée, cofondatrice',
     email: 'j.richir@avocat.be', tel: '0473/30.31.12',
     photo: { src: 'photos/richir.webp', w: 800, h: 800 },
+    vignette: { src: 'photos/richir-tete.webp', w: 400, h: 500 },
     matieres: ['Droit des étrangers', 'Droit des MENA', 'Droit de la jeunesse', 'Droit de la famille'],
     langues: ['Français', 'Anglais', 'Néerlandais'],
   },
@@ -36,22 +38,21 @@ export const avocates: Membre[] = [
     slug: 'violaine-velle', nom: 'Violaine Velle', titre: 'Avocate associée',
     email: 'violaine.velle@avocat.be', tel: '0472/33.09.58',
     photo: { src: 'photos/velle.webp', w: 500, h: 500 },
-    matieres: ['Droit pénal', 'Droit de la circulation routière', 'Droit de la jeunesse', 'Droit de la famille'],
+    matieres: ['Droit pénal', 'Droit des étrangers', 'Droit de la circulation routière', 'Droit de la jeunesse', 'Droit de la famille'],
   },
   {
-    slug: 'helene-gribomont', nom: 'Hélène Gribomont', titre: 'Avocate collaboratrice',
+    nom: 'Hélène Gribomont', titre: 'Avocate collaboratrice',
     email: 'helene.gribomont@avocat.be',
-    photo: { src: 'photos/gribomont.webp', w: 267, h: 360 },
   },
   {
     nom: 'Rosalie Dognies', titre: 'Avocate collaboratrice',
     email: 'rosalie.dognies@avocat.be', tel: '0492/02.14.54',
   },
-  { nom: 'Lisa Signore', titre: 'Avocate, collaboratrice' },
+  { nom: 'Lisa Signore', titre: 'Avocate collaboratrice' },
 ];
 
 export const equipe = [
-  { nom: 'Margaux Gilloteaux', titre: 'Collaboratrice, juriste (droit administratif et droit des étrangers)', texte: 'Recours contre les décisions administratives, séjour, séjour lié au travail, regroupement familial. Elle parle français, anglais et espagnol.' },
+  { nom: 'Margaux Gilloteaux', titre: 'Collaboratrice, juriste (droit administratif et droit des étrangers)', texte: 'Elle intervient dans les recours contre les décisions administratives, les dossiers de séjour (dont le séjour lié au travail) et le regroupement familial. Elle parle français, anglais et espagnol.' },
   { nom: 'Marie-Frédérique Biernaux', titre: 'Collaboratrice, assistante sociale et sociologue', texte: '' },
 ];
 
@@ -68,27 +69,28 @@ export const matieres = [
 
 export const convictions = [
   { titre: 'Une formation continue', texte: 'Les connaissances juridiques de l’équipe sont entretenues par la formation continue, pour des conseils précis et adaptés à votre situation.' },
-  { titre: 'Un réseau psycho-social à vos côtés', texte: 'Assistants sociaux, psychologues, médiateurs et d’autres professionnels avec qui le cabinet collabore, dans ses bureaux ou à l’extérieur.' },
-  { titre: 'Engagées auprès des plus vulnérables', texte: 'Un engagement mené sur le terrain : hotspots pour réfugiés, création d’ASBL pour protéger l’intérêt des enfants de familles séparées, actions bénévoles.' },
-  { titre: 'Écouter, comprendre, agir', texte: 'Prendre le temps de vous écouter pour identifier vos besoins et proposer des solutions juridiques sur mesure.' },
+  { titre: 'Un réseau psycho-social', texte: 'Assistants sociaux, psychologues, médiateurs et d’autres professionnels avec qui le cabinet collabore, dans ses bureaux ou à l’extérieur.' },
+  { titre: 'Engagées auprès des plus vulnérables', texte: 'Un engagement mené sur le terrain : hotspots pour réfugiés, création d’ASBL pour protéger l’intérêt des enfants de familles séparées, actions bénévoles.' },
+  { titre: 'L’écoute d’abord', texte: 'Prendre le temps de vous écouter pour identifier vos besoins et proposer des solutions juridiques adaptées à ces besoins.' },
 ];
 
 export const etapes = [
   { titre: 'Prise de contact', texte: 'Vous nous joignez par téléphone ou par e-mail. Nous fixons un premier rendez-vous pour parler en détail de votre situation.' },
-  { titre: 'Premier rendez-vous', texte: 'Vous exposez votre problème juridique et nous répondons à vos questions. Ce rendez-vous ne vous engage à rien. Le tarif de cet entretien et la convention d’honoraires vous sont communiqués au préalable.' },
-  { titre: 'Méthode de collaboration', texte: 'Nous définissons ensemble la manière de travailler et vous êtes informé des prochaines étapes. Avant toute action, vous recevez une convention d’honoraires reprenant les tarifs.' },
+  { titre: 'Premier rendez-vous', texte: 'Le premier rendez-vous peut être gratuit si vous remplissez les conditions de l’aide juridique totalement gratuite. Dans ce cas, envoyez l’ensemble des documents par e-mail avant le rendez-vous. Sinon, le tarif de cet entretien et la convention d’honoraires vous sont communiqués au préalable. Vous exposez votre problème juridique et nous répondons à vos questions. Ce rendez-vous ne vous engage à rien.' },
+  { titre: 'Méthode de collaboration', texte: 'Si vous décidez de continuer avec nous, nous définissons ensemble la manière de travailler et vous êtes informé des prochaines étapes. Avant toute action, vous recevez une convention d’honoraires reprenant les tarifs.' },
 ];
 
-export const aideJuridique = 'Le premier rendez-vous peut être gratuit si vous remplissez les conditions de l’aide juridique totalement gratuite. Dans ce cas, envoyez l’ensemble des documents par e-mail avant le rendez-vous.';
 
 export const liens = [
   { titre: 'Informations générales', items: [
     ['Maison de justice de Namur', 'https://www.maisonsdejustice.be/index.php?id=maison-justice-namur'],
     ['Barreau de Namur', 'http://www.barreaudenamur.be/'],
     ['Droits quotidiens, informations claires sur vos droits', 'https://www.droitsquotidiens.be/fr'],
-    ['Centre de prise en charge des victimes de violences sexuelles', 'https://cpvs.belgium.be/fr'],
     ['ASBL Phénix, aide et soins en matière d’assuétudes', 'https://www.asblphenix.be/'],
-    ['Écoute violences conjugales', 'https://www.ecouteviolencesconjugales.be/'],
+  ] },
+  { titre: 'Famille', items: [
+    ['ASBL Parents and Co’M, communication entre parents séparés', 'https://parentsandcom.be/'],
+    ['Médiateurs agréés', 'https://search-fbcfm.just.fgov.be/cgi-bemed/liste-mediateur.pl?lg=fr'],
   ] },
   { titre: 'Migration', items: [
     ['Office des étrangers', 'https://dofi.ibz.be/fr'],
@@ -108,9 +110,9 @@ export const liens = [
     ['La Mado, Namur', 'https://www.province.namur.be/mado'],
   ] },
   { titre: 'Pénal et violences', items: [
-    ['Écoute violences conjugales, 0800 30 030', 'https://www.ecouteviolencesconjugales.be/'],
+    ['Écoute violences conjugales, 0800 30 030', 'tel:080030030', 'Page namuroise d’Écoute violences conjugales', 'https://www.ecouteviolencesconjugales.be/services/juridique/ca-vaut-pas-lcoup-chr-de-namur/'],
     ['Portail de la justice en Belgique', 'https://justice.belgium.be/'],
     ['SOS Viol, 0800 98 100', 'tel:080098100'],
-    ['Centres de prise en charge des violences sexuelles', 'https://www.violencessexuelles.be/'],
+    ['Centres de prise en charge des violences sexuelles', 'https://cpvs.belgium.be/fr'],
   ] },
 ];

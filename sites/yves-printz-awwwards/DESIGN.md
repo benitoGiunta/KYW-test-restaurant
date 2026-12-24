@@ -41,7 +41,7 @@ Verbe « feuilleter ». Une famille d'easing : ease.out (expo.out) pour les entr
 Pilote : src/motion/farde.ts. Variable : la position de lecture dans la farde, calculée sur le flux. Au bureau, chaque feuille recouverte se range (--range 0 à 1 : réduction de 4 % et voile vert de 22 %) ; l'onglet de chaque feuille se déplie à son entrée (clip-path, bureau et téléphone) ; la matière courante porte un filet rouge sous son onglet.
 Repos : l'onglet de la matière courante respire (soulèvement de 1 à 4 px, gsap.ticker, farde à l'écran seulement), le pointeur l'incline (idle.x) et au toucher la vitesse de défilement ; la feuille survolée ou focalisée se lève de 4 px de plus. Le papier s'étire sous l'onglet soulevé. Le hero reste immobile, décision : une personne pressée y cherche le numéro, la vie est portée par la farde et les survols.
 Rôles de survol (3) : boutons, une feuille d'encre glisse depuis le bas (::before scale 1 0 → 1 1), :active à 0,97 ; navigation, un onglet rouge tiré sous le lien (aussi page courante) ; liens texte soulignés au repos, le soulignement remonte et s'épaissit. Tous sous (hover: hover) et répétés sur :focus-visible.
-Transition : un intercalaire vert monte (0,75 s), son onglet porte le nom de la page demandée, décalé selon son rang ; il passe au-dessus et découvre la page (0,8 s). src/motion/transition.ts.
+Transition : un intercalaire vert monte (0,35 s), son onglet porte le nom de la page demandée, décalé selon son rang ; il passe au-dessus et découvre la page (0,4 s). src/motion/transition.ts.
 Menu mobile (sous 1024 px) : bouton « Menu », panneau vert plein écran, liens en onglets décalés qui se déplient. Sans JS : bande défilante.
 Intro : titres data-split lines (data-intro), chapeau en data-reveal up ; révélations au défilement sur titres de section, photo du porte-manteau (clip), valeurs, parcours, listes, bandeau. Aucun bloc à lien révélé. Pas de loader ni de GL (Concept Card).
 
@@ -71,12 +71,12 @@ Intro : titres data-split lines (data-intro), chapeau en data-reveal up ; révé
 - [x] 23 Aucune CSS transform sur élément GSAP : curtain__panel, titres split et blocs révélés sans transform CSS ; onglets et feuilles bougent par translate/scale CSS pilotés par variables, jamais par GSAP.
 - [x] 24 Module pilote avec startIdle et pointeur : motion/farde.ts (idle.t, idle.x), motion/idle.ts.
 - [x] 25 Loader décidé : non (Concept Card, Théâtre), aucun composant ni role="status".
-- [x] 26 Transition du concept 0,75 s / 0,8 s : motion/transition.ts.
+- [x] 26 Transition du concept 0,35 s / 0,4 s : motion/transition.ts.
 - [x] 27 Intro data-intro sur les h1 et chapeaux ; photo du hero peinte au premier rendu.
 - [x] 28 Épinglages : aucun pin ScrollTrigger ; pile en CSS sticky, positions calculées sur le flux.
 - [x] 29 Repli statique dessiné : sans .motion, onglets visibles, feuilles à plat (--range 0), menu en bande sans JS.
 - [x] 30 Copies décoratives : aucune ; l'onglet de la farde est aria-hidden (le h3 porte le nom).
-- [x] 31 Une famille d'easing, Timing (survols 0,3 à 0,45 s, lignes 1,2 s, rideau 0,75 à 0,8 s), stagger 0,06 (menu) et 0,08 (lignes).
+- [x] 31 Une famille d'easing, Timing (survols 0,3 à 0,45 s, lignes 1,2 s, rideau 0,35 à 0,4 s), stagger 0,06 (menu) et 0,08 (lignes).
 - [x] 32 Trois traitements : bouton (feuille d'encre), nav (onglet tiré), lien texte (soulignement) ; styles/site.css.
 - [x] 33 Hover sous (hover: hover), répété sur :focus-visible ; en réduit l'état reste visible (transitions à 0,01 ms).
 - [x] 34 Liens texte soulignés au repos (.lien).
@@ -102,3 +102,8 @@ Intro : titres data-split lines (data-intro), chapeau en data-reveal up ; révé
 - Audit : 0 FAIL, 1 WARN (sitemap non vu depuis la racine sous base).
 - Accessoire retiré : aucun retrait en phase 3 (pas de loader, GL ni follower à couper).
 
+
+
+## Révision 1
+
+Rideau raccourci à 0,75 s au total ; réduction d'échelle (4 %) des feuilles rangées supprimée pour garder les onglets au pas fixe (feuilles de même hauteur, texte sous la bande d'onglet) ; l'accueil ne recopie plus les valeurs ni le parcours (détail sur Le cabinet) ; libellés sans métaphore.

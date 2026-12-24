@@ -6,8 +6,8 @@ import { ClientRouter } from 'astro:transitions';
 import KywFooter from '@kyw/footer';
 import { cabinet, plan } from '../data/site';
 
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+interface Props { title: string; description: string; piedCompact?: boolean }
+const { title, description, piedCompact = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p = '') => base + p;
 const url = new URL(Astro.url.pathname, Astro.site).href;
@@ -71,9 +71,11 @@ const ld = {
     </div>
   </header>
   <main id="main" tabindex="-1"><slot /></main>
-  <footer class="pied">
+  <section class:list={['pied', { 'pied--compact': piedCompact }]} aria-label="Contact et adresses">
     <div class="wrap">
-      <p class="pied__titre display">Deux cabinets,<br />une même route.</p>
+      {!piedCompact && (
+        <Fragment>
+      <p class="pied__titre display">Les deux<br />cabinets</p>
       <ul class="panneaux">
         {cabinet.adresses.map((a) => (
           <li>
@@ -85,14 +87,15 @@ const ld = {
           </li>
         ))}
       </ul>
+        </Fragment>
+      )}
       <div class="pied__bas">
         <p><a class="lien" href={cabinet.tel.href}>{cabinet.tel.affiche}</a></p>
         <p><a class="lien" href={`mailto:${cabinet.email}`}>{cabinet.email}</a></p>
         <p><a class="lien" href={u('mentions/')}>Mentions légales</a></p>
-        <p>Photos : Avocats Evrard</p>
       </div>
     </div>
-  </footer>
+  </section>
   <KywFooter base={import.meta.env.BASE_URL} />
   <script>
     import { start } from '../engine/astro';

@@ -3,10 +3,14 @@
 import { boot, cleanup, enter, leave, syncFlags } from './index';
 
 let navigating = false;
+let restoreY: number | null = null;
 
 export function start(setup?: () => void) {
   document.addEventListener('astro:before-preparation', (e) => {
     navigating = true;
+    restoreY = null;
+    const retour = e.navigationType === 'traverse';
+    document.addEventListener('astro:after-swap', () => { if (retour) restoreY = history.state?.scrollY ?? null; }, { once: true });
     const load = e.loader;
     e.loader = async () => { await Promise.all([leave(), load()]); };
   });
@@ -18,7 +22,7 @@ export function start(setup?: () => void) {
   document.addEventListener('astro:page-load', () => {
     if (!navigating) return void boot(setup); // first load (boot is idempotent)
     navigating = false;
-    enter();
+    enter({ restoreY });
   });
   // Module scripts run after parsing: boot now instead of waiting for the first astro:page-load.
   boot(setup);

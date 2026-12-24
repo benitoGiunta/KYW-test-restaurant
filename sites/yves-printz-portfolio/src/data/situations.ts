@@ -36,12 +36,25 @@ const table: [string, string, string, string][] = [
   ['charges-professionnelles', 'social-fiscal', 'Charges professionnelles', 'Le fisc discute mes charges professionnelles.'],
 ];
 
-export interface Situation { slug: string; texte: string; prestation: string; ton: Ton; matiere: Matiere }
+// Sous chaque situation : seules les phrases du paragraphe de la matière qui la concernent (numéros à partir de 0),
+// reprises mot pour mot. Sans phrase pertinente, le panneau montre les autres prestations de la matière.
+const phrases: Record<string, number[]> = {
+  divorce: [0, 3], separation: [0, 3], succession: [1, 3],
+  'bail-et-location': [1], 'troubles-du-voisinage': [1], 'rupture-de-contrats': [1], 'redaction-de-contrat': [1],
+  'defense-penale': [0], contravention: [0], 'prejudice-corporel': [1],
+  recouvrement: [0], 'liquidation-faillite': [0], actionnaires: [0], 'droit-des-societes': [1],
+  'conflit-administration': [1],
+  licenciement: [1], 'contrat-de-travail': [0, 1], impots: [2], 'charges-professionnelles': [2],
+};
+
+export interface Situation { slug: string; texte: string; prestation: string; ton: Ton; matiere: Matiere; extrait: string }
 // Un aplat par situation, en rotation : chaque cran tourné change la couleur.
 const rotation: Ton[] = ['ciel', 'paille', 'menthe'];
-export const situations: Situation[] = table.map(([slug, id, prestation, texte], i) => ({
-  slug, texte, prestation, ton: rotation[i % 3], matiere: site.matieres.find((m) => m.id === id)!,
-}));
+export const situations: Situation[] = table.map(([slug, id, prestation, texte], i) => {
+  const matiere = site.matieres.find((m) => m.id === id)!;
+  const parts = matiere.resume.split(/(?<=\.)\s+/);
+  return { slug, texte, prestation, ton: rotation[i % 3], matiere, extrait: (phrases[slug] ?? []).map((n) => parts[n]).join(' ') };
+});
 
 export const textes = {
   question: 'Qu’est-ce qui vous arrive ?',

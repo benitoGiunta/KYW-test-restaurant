@@ -13,14 +13,18 @@ const courant = { cible: BASE, v: BASE, houle: 0.82 };
 type Ligne = { svg: SVGSVGElement; phase: number; visible: boolean };
 let lignes: Ligne[] = [];
 let tourne = false;
+// La dérive de repos s’arrête après quelques secondes (WCAG 2.2.2) ; le défilement la relance.
+const REPOS_MS = 3000;
+let reveil = 0;
 
 function tick(_t: number, dt: number) {
   const s = Math.min(dt, 64) / 1000;
   // Le courant revient vers la dérive de repos.
-  const repos = BASE;
+  const repos = performance.now() - reveil < REPOS_MS ? BASE : 0;
   courant.cible += (repos - courant.cible) * Math.min(1, s * 1.6);
   courant.v += (courant.cible - courant.v) * Math.min(1, s * 4);
   courant.houle += (0.82 - courant.houle) * Math.min(1, s * 1.2);
+  if (!repos && Math.abs(courant.v) < 0.001) courant.v = 0;
   for (const l of lignes) {
     if (!l.visible) continue;
     l.phase = gsap.utils.wrap(0, 1, l.phase + courant.v * s);
@@ -56,7 +60,7 @@ function pont(root: ParentNode) {
   // Bureau : le pont se construit pendant la traversée (tablier puis arches, scrubbés).
   mm.add('(min-width: 801px)', () => {
     const tl = gsap.timeline({
-      scrollTrigger: { trigger: arches, start: 'top 85%', end: 'bottom 55%', scrub: 0.6, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: arches, start: 'top 95%', end: 'bottom 92%', scrub: 0.6, invalidateOnRefresh: true },
     });
     if (tablier) tl.fromTo(tablier, { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, ease: 'none', duration: 1 }, 0);
     piles.forEach((li, i) => {
@@ -81,12 +85,14 @@ export function initRive() {
   // Le défilement gonfle le courant et la houle (même sens que la lecture).
   onScroll((st) => {
     const v = Math.max(-60, Math.min(60, st.velocity || 0));
+    if (v) reveil = performance.now();
     courant.cible = BASE + v * 0.004;
     courant.houle = Math.max(courant.houle, 0.82 + Math.min(Math.abs(v) / 60, 1) * 0.18);
   });
   if (!isTouch()) {
   }
   onPage(() => {
+    reveil = performance.now();
     const io = new IntersectionObserver((entrees) => {
       entrees.forEach((e) => {
         const l = lignes.find((x) => x.svg.parentElement === e.target);

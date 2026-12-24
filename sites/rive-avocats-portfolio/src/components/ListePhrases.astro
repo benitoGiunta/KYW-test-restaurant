@@ -2,14 +2,14 @@
 // Toutes les situations, une par ligne, chacune vers sa matière.
 import { site } from '../data/site';
 import { u } from '../lib/url';
-interface Props { titre?: string; sauf?: string; voisines?: number }
-const { titre = 'Ou bien une autre phrase', sauf, voisines } = Astro.props;
+interface Props { titre?: string; sauf?: string; voisines?: number; sansPhrase?: string }
+const { titre = 'Ou bien une autre phrase', sauf, voisines, sansPhrase } = Astro.props;
 // Sur une page Matière : une situation des matières suivantes (voisines), puis un lien vers la liste complète.
 const i = site.matieres.findIndex((m) => m.id === sauf);
 const ordre = i < 0 ? site.matieres : [...site.matieres.slice(i + 1), ...site.matieres.slice(0, i)];
 const lignes = voisines
   ? ordre.slice(0, voisines).map((m) => ({ texte: m.situations[0].phrase, m }))
-  : ordre.filter((m) => m.id !== sauf).flatMap((m) => m.situations.map((s) => ({ texte: s.phrase, m })));
+  : ordre.filter((m) => m.id !== sauf).flatMap((m) => m.situations.filter((s) => s.phrase !== sansPhrase).map((s) => ({ texte: s.phrase, m })));
 ---
 <section class="section liste-phrases">
   <div class="wrap">
@@ -19,7 +19,7 @@ const lignes = voisines
         <li data-reveal="up">
           <a href={u(`/matieres/${l.m.id}/`)}>
             <span class="liste-phrases__texte">{l.texte.replace(/\.$/, '')}</span>
-            <span class="liste-phrases__matiere">{l.m.nom} <span aria-hidden="true">→</span></span>
+            <span class="liste-phrases__matiere">{l.m.nom}</span>
           </a>
         </li>
       ))}

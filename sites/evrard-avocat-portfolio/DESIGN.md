@@ -36,3 +36,8 @@ Ajoutées : parcours victime en cinq étapes, deux adresses, liens vers trois ar
 ## Adéquation estimée : 85 %
 1. Le panneau dit les situations de roulage mieux qu'un texte. 2. Appel visible partout. 3. Deux parcours (infraction, victime) nets.
 Limite : matière mince (ni portrait, ni photos du cabinet, ni questions publiées) ; photos de banque reprises du site.
+
+## Révision 1 (avocat v1)
+- Panneau, H1 et listes en intitulés nominaux (déontologie § 2.6 : aucune question adressée à une victime ou à un proche) ; 2 ou 3 lignes par message.
+- Ligne d'identité visible sous le panneau (métier, Assesse, Namur) ; le H1 reste en sr-only.
+- Texte courant ≥ 17 px (navigation, pied, aide, mise en garde) ; liens isolés à 44 px.

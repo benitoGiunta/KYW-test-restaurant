@@ -2,8 +2,11 @@
 // Premier rendez-vous : déroulé et formulaire sans envoi (mailto), matière et avocate préremplies par l'URL.
 import Base from '../layouts/Base.astro';
 import Phrase from '../components/Phrase.astro';
-import { site, d02, maitre, tel } from '../data/site';
+import { site, d02, maitre, tel, avocatParId } from '../data/site';
 const p = d02.phrases.rdv;
+// Sans choix d'avocate, l'e-mail part vers une associée qui pratique la matière (pénal : Me Velle seule).
+const repli = (id: string) => avocatParId(site.matieres.find((m) => m.id === id)!.accroche.avocat)!;
+const defaut = repli(site.matieres[0].id);
 ---
 <Base title="Premier rendez-vous" description={`Préparer un premier rendez-vous avec ${site.cabinet.nom}, à Namur.`}>
   <Phrase texte={p.texte} pilule={p.pilule} portrait={d02.portraits.rdv} />
@@ -16,14 +19,14 @@ const p = d02.phrases.rdv;
         <p>{site.honoraires.premierRdv}</p>
         {site.lignes.map((l) => <p><a class="link" href={tel(l.numero)}>{l.numero}</a> · {l.nom}</p>)}
       </div>
-      <form class="reponse__suite formulaire" data-rdv data-email={site.lignes[0].email}>
+      <form class="reponse__suite formulaire" data-rdv>
         <fieldset>
           <legend>De quoi s’agit-il ?</legend>
           <label>Matière
-            <select name="matiere">{site.matieres.map((m) => <option value={m.id}>{m.nom}</option>)}<option value="">Je ne sais pas</option></select>
+            <select name="matiere">{site.matieres.map((m) => <option value={m.id} data-email={repli(m.id).email} data-qui={maitre(repli(m.id))}>{m.nom}</option>)}<option value="" data-email={site.lignes[0].email} data-qui={site.lignes[0].nom}>Je ne sais pas</option></select>
           </label>
           <label>Avocate
-            <select name="avocat"><option value="">Peu importe</option>{site.avocats.filter((a) => a.email).map((a) => <option value={a.id} data-email={a.email}>{maitre(a)} ({a.nom})</option>)}</select>
+            <select name="avocat"><option value="">Peu importe</option>{site.avocats.filter((a) => a.email).map((a) => <option value={a.id} data-email={a.email} data-qui={maitre(a)}>{maitre(a)} ({a.nom})</option>)}</select>
           </label>
           <label>L’objet de votre demande, en quelques mots<textarea name="message" rows="4" required></textarea></label>
         </fieldset>
@@ -34,6 +37,7 @@ const p = d02.phrases.rdv;
         </fieldset>
         <p class="note">{d02.secret}</p>
         <p class="note">Aucun envoi depuis ce site : le bouton prépare un e-mail dans votre messagerie.</p>
+        <p class="note" data-destinataire aria-live="polite">Votre e-mail sera adressé à {maitre(defaut)} ({defaut.email}).</p>
         <div class="actions">
           <button class="btn btn--plein" type="submit">Préparer mon e-mail</button>
         </div>
@@ -54,6 +58,16 @@ const p = d02.phrases.rdv;
       const v = q.get(nom);
       if (s && v && [...s.options].some((o) => o.value === v)) s.value = v;
     }
+    const destinataire = () => {
+      const choisi = (nom: string) => (form.elements.namedItem(nom) as HTMLSelectElement).selectedOptions[0];
+      const o = choisi('avocat').dataset.email ? choisi('avocat') : choisi('matiere');
+      return { adresse: o.dataset.email!, qui: o.dataset.qui! };
+    };
+    const annoncer = () => {
+      const { adresse, qui } = destinataire();
+      form.querySelector('[data-destinataire]')!.textContent = `Votre e-mail sera adressé à ${qui} (${adresse}).`;
+    };
+    annoncer();
     const envoyer = (ev: SubmitEvent) => {
       ev.preventDefault();
       const libelles: Record<string, string> = { matiere: 'Matière', avocat: 'Avocate', message: 'Objet', nom: 'Nom', telephone: 'Téléphone' };
@@ -61,13 +75,13 @@ const p = d02.phrases.rdv;
         const champ = form.elements.namedItem(k);
         return `${libelles[k] ?? k} : ${champ instanceof HTMLSelectElement ? champ.selectedOptions[0].text : v}`;
       }).join('\n');
-      const choix = (form.elements.namedItem('avocat') as HTMLSelectElement).selectedOptions[0];
-      location.href = `mailto:${choix?.dataset.email || form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+      const { adresse } = destinataire();
+      location.href = `mailto:${adresse}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
       const etat = form.querySelector('[data-etat]');
-      const adresse = choix?.dataset.email || form.dataset.email;
       if (etat) etat.textContent = `E-mail préparé pour ${adresse} : relisez-le et envoyez-le depuis votre messagerie. Si elle ne s’ouvre pas, écrivez à cette adresse ou appelez le cabinet.`;
     };
     form.addEventListener('submit', envoyer);
-    return () => form.removeEventListener('submit', envoyer);
+    form.addEventListener('change', annoncer);
+    return () => { form.removeEventListener('submit', envoyer); form.removeEventListener('change', annoncer); };
   });
 </script>

@@ -63,9 +63,9 @@ Easing de l'engine seulement (`ease.out` entrées, `ease.inOut` rideau et menu) 
 - Module pilote `src/motion/ligne.ts` : une variable, la distance parcourue (px), nourrie par la lecture (`onScroll`, 0,45 px par px) et par le repos ; distribuée par `--avance` à tout marquage `[data-avance]` (ligne médiane des voies, trait de la marque, ligne du menu, ligne coupée de la 404). Pointeur : la voie du côté du visiteur reçoit son marquage jaune (`.voies[data-cote]`, même état au clavier par `:focus-within`).
 - Repos (révisé en phase 2) : le marquage s'écoule lentement à vitesse constante (14 px/s), en pause hors écran (IntersectionObserver), nul en mouvement réduit. Mouvement calme et continu, pas une alerte : compatible avec un public sous tension.
 - Signature : la ligne médiane se trace (`data-reveal="clip"`) puis avance avec la lecture ; au téléphone elle est horizontale et avance de gauche à droite.
-- Transition : changement de voie, la chaussée (rideau asphalte, marquage au centre) glisse de gauche à droite, 0,8 s puis 0,85 s. Pas de loader (le téléphone d'abord).
+- Transition : changement de voie, la chaussée (rideau asphalte, marquage au centre) glisse de gauche à droite, 0,35 s puis 0,45 s (0,8 s au total, révision 1). Pas de loader (le téléphone d'abord).
 - Intro : titres `data-split="lines"` + `data-intro`, bloc d'actions ensuite (0,35 s).
-- Survols, trois rôles : CTA (la couleur entre par la gauche, la flèche avance), liens de nav et liens isolés (soulignement en tirets qui se peint), lignes de matières (tiret jaune qui s'allonge). Liens dans le texte soulignés au repos, trait épaissi au survol.
+- Survols, trois rôles : CTA (la couleur entre par la gauche ; flèche retirée à la passe anti-slop), liens de nav et liens isolés (soulignement en tirets qui se peint), lignes de matières (tiret jaune qui s'allonge). Liens dans le texte soulignés au repos, trait épaissi au survol.
 - Menu mobile (sous 60 rem) : bouton « Menu », panneau asphalte plein écran avec ligne médiane, liens en grand, appel en jaune.
 
 ## Test de généricité
@@ -126,9 +126,17 @@ Un modèle générique mettrait bleu marine, or et balance : remplacé par aspha
 - [x] 43 Titres uniques, canonical, OG, twitter:card, favicon, sitemap lié, JSON-LD (`Base.astro`).
 - [x] 48 Images : `Picture` AVIF/WebP, `alt`, lazy sous la ligne de flottaison ; héros typographique.
 - [x] 49 LCP mobile 1980 ms (`p.chapo`). [x] 50 CLS 0,002 mobile, 0,004 bureau. [x] 51 page la plus lourde 204 Ko, JS 60 Ko gz (`audit.log`). [x] 52 settledMs 2343, 60 fps.
-- [x] 53 0 tiret long dans `dist`. [x] 54 0 « survolez ». [x] 55 « Appeler » en en-tête de chaque page, chiffres réels. [x] 56 0 placeholder (grep). [x] 57 « Photos : Avocats Evrard » au pied.
+- [x] 53 0 tiret long dans `dist`. [x] 54 0 « survolez ». [x] 55 « Appeler » en en-tête de chaque page, chiffres réels. [x] 56 0 placeholder (grep). [x] 57 pas de crédit photo (retiré en révision 1 : images de banque).
 - [x] 58 Déontologie : grep § 9, occurrences lues : « spécialiste » (titre affirmé par le cabinet), « Expertise médicale », « expérimentés » (cabinets flamands, texte du cabinet) ; le reste est de l'encodage d'URL.
 - [x] 58 bis meta robots sur toutes les pages (build-site). [x] 59 pied KYW partout. [x] 60 0 requête échouée.
 - [ ] 61 à 63 Critique indépendant non disponible : auto-notation dans RAPPORT.md (« Self-score, non indépendant »).
 - Immobilité : `/matieres/` ne bouge pas au repos (`idleMotion` false), voulu : page de lecture ; l'écoulement du marquage vit sur l'accueil (`idleMotion` true).
 - Accessoire retiré : aucun nouvel effet de décor ajouté ; loader, GL et suiveur de curseur avaient déjà été écartés.
+
+## Révision 1 (REVUE-1)
+Ces points remplacent les mentions antérieures.
+- Accueil : plus de bande photo de route (rue britannique) ; les deux voies s'enchaînent avec le titre de spécialiste. Bloc « convocation » informatif, sans relance.
+- Matières : « Droit de la famille » tient en une ligne.
+- Pied compact (sans titre ni panneaux) sur l'accueil, Le cabinet et Rendez-vous, qui portent déjà les adresses ; `footer.pied` devient une `section`.
+- Engine modifié : après une transition, ancre et retour arrière conservent leur position (`index.ts`, `astro.ts`, `scroll.ts`).
+- Sous 48 rem, les bandes photo gardent le ratio de l'image.
