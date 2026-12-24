@@ -38,3 +38,4 @@ Pilotage + Couverture, compte rendu (b), revue indépendante → v2, compte rend
 - 24/12 03:22 : avocats-svs dev fini (session enfant, 05c3aedb) ; correction lancée dans ma session. Plus aucune session enfant active.
 - 24/12 03:45 : avocats-svs corrigé (a6f801fd) ; publication en attente (lothe, boudry, svs). Dev citalex-avocat lancé (wf_2363b73f-6ae). En cours : paermentier, humblet, citalex (Workflow).
 - 24/12 04:40 : humblet-avocats développé (wf_e07a12fc-cff) puis corrigé (06c071b9) ; publication en attente (lothe, boudry, svs, humblet). Dev avocats-heger lancé (wf_9b3866f0-2af). En cours : paermentier, citalex, heger.
+- 24/12 05:00 : paermentier-avocate corrigé ; publication en attente (lothe, boudry, svs, humblet, paermentier). Dev themis-ambre lancé (wf_2531ac5f-d37). En cours : citalex, heger, themis. Si push refusé : worktree séparée + cherry-pick, puis reset --mixed (jamais stash).
