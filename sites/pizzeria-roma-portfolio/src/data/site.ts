@@ -71,8 +71,8 @@ export const site: Restaurant = {
   menus: [], // aucune formule ni menu du jour trouvé au dossier
   histoire: [
     'La Pizzeria Roma est née début 2003, au centre de Namur. Elle a commencé par la livraison et la vente à emporter ; la salle est venue ensuite, à la demande des clients, avant une pause pendant la crise du Covid.',
-    'Le nom est un hommage à Rome, la Ville éternelle, et le logo porte le Colisée. La maison est présente dans le namurois depuis plus de vingt ans, dans un quartier complètement rénové.',
-    "Les pizzas se commandent en 33 cm ou en maxi 50 cm. L’art des pizzaïolos napolitains est inscrit à l’UNESCO depuis 2017 ; la maison vise un juste équilibre entre professionnalisme et prix compétitifs.",
+    'Le nom rend hommage à Rome, et le logo porte le Colisée. La maison est présente dans le namurois depuis plus de vingt ans, dans un quartier complètement rénové.',
+    "Les pizzas se commandent en 33 cm ou en maxi 50 cm. L’art des pizzaïolos napolitains est inscrit à l’UNESCO depuis 2017 ; la maison veut rester professionnelle à des prix compétitifs.",
     'À côté des pizzas, la carte propose des pâtes fraîches farcies, des salades, un ossobuco de veau braisé au vin blanc et des desserts à 5 €. Deux nouveautés ont rejoint la carte : la Mortadella à la burrata et au pesto de pistache, et la Salsiccia.',
   ],
   equipe: [], // fondateurs, chef, équipe : inconnus au dossier, aucune section équipe
@@ -179,7 +179,7 @@ export const roma = {
   manifeste: {
     titre: ['Du frais, du fait maison', 'et livré chez vous'],
     motItalique: 'chez vous',
-    texte: 'Pizzas, pâtes fraîches farcies, salades et desserts : sur place, à emporter ou livrés chez vous.',
+    texte: 'Les pizzas, pâtes fraîches farcies, salades et desserts se mangent sur place, s’emportent ou vous sont livrés.',
   },
   finale: 'Buon appetito !',
 };

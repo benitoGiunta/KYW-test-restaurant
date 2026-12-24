@@ -1,0 +1,31 @@
+---
+import { site, assistante, telHref, dimensions } from '../data/site';
+import { u, asset } from '../lib/url';
+const liens = [
+  { href: u('/'), label: 'La table' },
+  { href: u('/matieres/'), label: 'Matières' },
+  { href: u('/equipe/'), label: 'Équipe' },
+  { href: u('/honoraires/'), label: 'Honoraires' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+const photo = assistante.photo!;
+const d = dimensions[photo];
+---
+<header class="header">
+  <div class="wrap header__inner">
+    <a class="header__brand" href={u('/')}>{site.cabinet.nom_court}</a>
+    <nav class="nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    <a class="btn btn--primary header__cta" href={u('/rendez-vous/')}>Demander un rendez-vous <span class="btn__compte" data-farde-badge hidden>0</span></a>
+  </div>
+</header>
+<div class="barre">
+  <span class="barre__jauge" data-farde-jauge aria-hidden="true"></span>
+  <a class="barre__tel" href={telHref()} aria-label={`Appeler le cabinet, ${assistante.nom}, ${assistante.role} : ${site.cabinet.telephone}`}>
+    <img src={asset(photo)} alt="" width={d.largeur} height={d.hauteur} decoding="async" />
+  </a>
+  <a class="btn btn--primary" href={u('/rendez-vous/')}>Demander un rendez-vous <span class="btn__compte" data-farde-badge hidden>0</span></a>
+</div>

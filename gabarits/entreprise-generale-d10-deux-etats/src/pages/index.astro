@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Acte from '../components/Acte.astro';
+import FormDevis from '../components/FormDevis.astro';
+import { site, paires } from '../data/site';
+import { u } from '../lib/url';
+const [premier, ...suivants] = paires;
+const patron = site.equipe?.[0];
+---
+<Base preload={premier}>
+  <Acte slug={premier.slug} niveau="h1" critical mention />
+
+  <div class="bande"><p class="wrap" data-reveal="fade">Deux photos du même album, deux moments du chantier. Poussez l’une pour regarder l’autre.</p></div>
+  <Acte slug={suivants[0].slug} />
+  <div class="bande"><p class="wrap" data-reveal="fade">Chaque photo est nommée par ce qu’elle montre.</p></div>
+  <Acte slug={suivants[1].slug} />
+
+  <section class="section">
+    <div class="wrap colonnes">
+      <div class="collant">
+        <h2 class="section__title" data-reveal="fade">Ce qui se passe entre les deux</h2>
+        {patron && <p class="lead">{patron.nom}, le patron, est présent chaque jour sur le chantier.</p>}
+      </div>
+      <ol class="filets">
+        {site.methode.map((m) => (
+          <li data-reveal="fade">
+            <span class="filets__n">{String(m.n).padStart(2, '0')}</span>
+            <div><h3>{m.titre}{m.illustratif && <span class="exemple">exemple</span>}</h3><p class="muted">{m.texte}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-reveal="fade">Services</h2>
+      <ul class="services-liste">
+        {site.services.map((s) => (
+          <li><a href={u(`/services/#${s.id}`)}><h3>{s.nom}</h3><p class="muted">{s.resume}</p></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section maison" id="votre-maison">
+    <div class="wrap colonnes">
+      <div>
+        <h2 class="section__title" data-reveal="fade">Votre maison</h2>
+        <p class="lead">Montrez-nous son premier état : quelques photos, le type de travaux, votre commune.</p>
+      </div>
+      <FormDevis />
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,24 @@
+# Révision 1 : entreprise-generale-d12-maison-thermique (« Enveloppe tracée »)
+
+Entrée : `JURY-1.md` (critique 7,2, A_REVISER, 2 F1, 5 F2, 3 F3). Rebuild final : `scripts/q.sh d12-rev1-build pnpm build`,
+exit 0, 6 pages. Captures ciblées (serveur `dist` port 4531, PID tué) :
+`/tmp/claude-0/s/467410499116/scratchpad/d12-rev1/` ; journaux `.logs/d12-rev1-shots.log`, `.logs/d12-rev1-shots2.log`
+(0 erreur console, aucun débordement à 320 et 390 px sur accueil, réalisations, devis, postes).
+
+| # | Correction | État | Preuve |
+|---|---|---|---|
+| 1 | F1 · offre d'entreprise générale | **fait** | H1 « Que voulez-vous faire à votre maison ? », chapô qui dit « construit, agrandit et rénove aussi ». Sous l'ouverture, bande « Et aussi, de la fondation à la finition » : les 5 autres services de `donnees.services` (construction neuve et gros œuvre, rénovation et transformations, extensions et annexes, aménagements intérieurs et extérieurs), numérotés 05 à 09 à la suite des 4 postes, chacun lié à `/devis/?travaux=<id>`, qui préremplit le type de travaux (`select: extensions` mesuré). Capture `aussi-d.png`, `aussi-m320.png`. Meta description élargie. |
+| 2 | F1 · 7 réalisations réelles | **fait** | `/realisations/` : 7 chantiers (`chantiers: 7`), titres de `donnees.realisations`, 4 photos au plus (une grande, puis 3 vignettes, « En cours » sur les photos d'avant), coupe « postes visibles » (les abords disent « Hors de la maison »), filtre par type (Tous 7, Extension 2, Construction neuve 2, Rénovation 2, Intérieur 1 ; `visibles neuf: 2`). 3 chantiers sur l'accueil (section « Sur le chantier », `vitrine-d.png`). **Écart assumé** : la marque « titre d'exemple » reste, car `donnees.json` porte `illustratif: true` sur les 7 réalisations (titres déduits des photos) ; la règle des données prime sur la demande du jury. |
+| 3 | F2 · tracé signature franc | **fait** | `Coupe.astro` : chaque poste a maintenant un **contour fermé** décalé de 7 unités hors de l'élément (toit plat avec son acrotère, les trois murs, la dalle, les rampants), au lieu d'un trait médian. Trait net 3,6 unités au bureau (environ 4 px à 1440), 6 sous 64rem, 8 sur les vignettes ; bande lumineuse 11 / 16 / 20 à 20 %. `sig-3-d.png` (3 rectangles rouges fermés autour des éléments) et `sig-3-m320.png` (lisible à 320 px). L'aplat repère des vignettes est désormais la forme de l'élément (tiré en scaleX, `motion/coupe.ts`). |
+| 4 | F2 · zone et garanties visibles | **fait** | Accueil : ligne « Zone d'intervention : Malonne, province de Namur, province de Hainaut, Brabant wallon » sous « Et aussi ». `BlocDevis` (accueil et `/devis/`) : ligne « Zone » dans les coordonnées, liste de garanties tirée de `donnees.garanties` (BCE 0886.342.250 active, accès à la profession depuis 2010 avec ses capacités) plus « 25 ans d'expérience » (`experience_annees`). `devis-d.png`. |
+| 5 | F2 · libellé du bouton | **fait** | `lib/postes.ts` : « Continuer avec 1 poste » / « Continuer avec n postes » (mesuré : `bouton: Continuer avec 3 postes`). |
+| 6 | F2 · formulaire complet | **fait** | `FormDevis.astro` : type de travaux (select prérempli par `?travaux=`), surface, budget (4 fourchettes), échéance, photos ou plans (`input type=file`, multiple), tous facultatifs ; l'e-mail préparé reprend chaque champ. `devis-d.png`. |
+| 7 | F2 · photo « Façade en cours d'isolation » | **fait** | `transformation-02` recadrée (y 125 à 1045 : cadre blanc et logo vert retirés), dimensions mises à jour. Le même défaut existait sur 9 autres photos importées (garage-piscine, sanitaire, transformation-01/03) : détection du logo vert dans le coin bas droit et recadrage au-dessus, bandes blanches latérales retirées (script `d12rev1-photos.py` du scratchpad). Dimensions de `site.ts` régénérées. |
+| 8 | F3 · répétition de `/postes/` | **fait** | Fiches paires inversées (coupe à droite) et photo réelle sous la coupe quand elle existe ; Sols (sanitaire-04, carrelage) et Combles (sanitaire-06, salle de bain sous toiture) ont une photo sur `/postes/` et sur l'accueil. `postes-d.png`, `sols-d.png`. |
+| 9 | F3 · lien TVA en couleur seule | **fait** | `.link` : trait minium tiré sous le lien au survol et au focus (background-size 0 → 100 %, mesuré `0px 2px -> 100% 2px`). |
+| 10 | F3 · « travail contrôlé étape après étape » | **non nécessaire** | Prouvé : `donnees.methode[3]` (« Présence quotidienne du patron, travail contrôlé étape après étape ») porte `illustratif: false`. |
+
+## Reste pour la passe suivante
+- `public/og.jpg` montre encore l'ancien titre (« Que voulez-vous isoler ? ») : à reprendre avec `apercu.png` lors de la QA.
+- Poids : 26 photos (2,3 Mo au total, lazy), page réalisations plus lourde qu'avant ; à mesurer (LCP mobile) au jury 2.
+- Les entrées `data-split` des titres de poste n'ont été vues qu'en cours d'animation sur `sols-d.png`.

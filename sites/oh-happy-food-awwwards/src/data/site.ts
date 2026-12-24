@@ -36,28 +36,28 @@ export const offres: Offre[] = [
     texte: 'Gwen propose des ateliers à thème ou un menu en trois services accompagné de vins et d’eaux. Tablier et matériel sont fournis : il suffit de venir avec l’envie de cuisiner.',
     details: ['Ateliers à thème ou menu 3 services avec vins et eaux', 'Tablier et matériel fournis', 'Groupe privé dès 8 personnes'], photo: 'ustensiles' },
   { id: 'teambuilding', nom: 'Teambuilding culinaire', repere: 'Dès 75 € HTVA par personne',
-    accroche: 'Une équipe, un plan de travail, un repas à finir ensemble.',
-    texte: 'Un atelier de cuisine en équipe, chez vous ou à Wépion, voire à La Plante. Les formules démarrent à 75 € HTVA par personne.',
+    accroche: 'En équipe, vous préparez un repas et vous le finissez ensemble.',
+    texte: 'Un atelier de cuisine en équipe, chez vous, à Wépion ou à La Plante. Les formules démarrent à 75 € HTVA par personne.',
     details: ['Sur votre lieu de travail, à Wépion ou à La Plante', 'Dès 8 personnes', 'Formules à partir de 75 € HTVA par personne'], photo: 'tajine' },
   { id: 'enfants', nom: 'Ateliers enfants', repere: '6 à 12 ans, mardis après l’école',
-    accroche: 'Les mains dans la pâte, pour de vrai.',
+    accroche: 'Les enfants mettent la main à la pâte.',
     texte: 'Des ateliers extrascolaires organisés pour l’asbl Les Epicurieux, pour les enfants de 6 à 12 ans, les mardis après l’école.',
     details: ['Pour l’asbl Les Epicurieux', 'Enfants de 6 à 12 ans', 'Les mardis après l’école'], photo: 'enfants' },
-  { id: 'stages', nom: 'Stages pour enfants', repere: '21 et 22 décembre 2026',
+  { id: 'stages', nom: 'Stages pour enfants', repere: 'Stage des 21 et 22 décembre 2026',
     accroche: 'Cuisine de fêtes et de partage.',
-    texte: 'Le prochain stage, « Cuisine de fêtes et de partage », se tient les 21 et 22 décembre 2026 pour les enfants de 6 à 12 ans.',
-    details: ['21 et 22 décembre 2026', 'Pour les 6 à 12 ans', 'Renseignements auprès de Gwen'], photo: 'tartinesEtoile' },
+    texte: 'Le stage « Cuisine de fêtes et de partage » était annoncé les 21 et 22 décembre 2026, pour les enfants de 6 à 12 ans. Demandez à Gwen les prochaines dates.',
+    details: ['21 et 22 décembre 2026', 'Pour les 6 à 12 ans', 'Prochaines dates à demander à Gwen'], photo: 'tartinesEtoile' },
   { id: 'traiteur', nom: 'Service traiteur', repere: 'Formules famille et lunchs',
-    accroche: 'La même cuisine, livrée à votre table.',
-    texte: 'Des formules pour la famille et des lunchs d’entreprise, avec la même cuisine de saison, saine et gourmande.',
+    accroche: 'La cuisine de Gwen en service traiteur.',
+    texte: 'Des formules pour la famille et des lunchs d’entreprise, en cuisine de saison.',
     details: ['Formules famille', 'Lunchs d’entreprise'], photo: 'saladeComposee' },
 ];
 
 export const themes = ['Collations saines', 'Zéro déchet', 'Petit déjeuner équilibré', 'Menu en trois services avec vins'];
 
 export const engagements = [
-  { titre: 'De saison', texte: 'Des légumes de saison et des super-aliments, au rythme de ce qui pousse.' },
-  { titre: 'Sans gaspillage', texte: 'Cuisiner pour ne rien jeter : l’anti-gaspillage fait partie de chaque atelier.' },
+  { titre: 'De saison', texte: 'Des légumes de saison et des super-aliments.' },
+  { titre: 'Sans gaspillage', texte: 'L’anti-gaspillage fait partie de chaque atelier.' },
   { titre: 'Local et raisonné', texte: 'Une production locale et raisonnée, chaque fois que c’est possible.' },
   { titre: 'Doux pour tous', texte: 'Cuisine principalement à index glycémique bas, sans gluten et sans lactose de vache, avec des alternatives végétariennes et vegan.' },
 ];
@@ -66,8 +66,8 @@ export const gwen = {
   nom: 'Gwen (Gwenaëlle Evrard)',
   role: 'Fondatrice, animatrice culinaire et traiteur',
   paragraphes: [
-    'Gwen est namuroise et maman de deux enfants. Elle est formée et certifiée traiteur-restaurateur, et animatrice en centre de vacances : deux métiers qui se rejoignent dans ses ateliers.',
-    'Sa philosophie tient en une phrase : parce que manger, c’est la santé. Une fête, un moment de partage, le respect de soi, des autres et de la planète.',
+    'Gwen est namuroise et maman de deux enfants. Elle est formée et certifiée traiteur-restaurateur, et animatrice en centre de vacances. Ces deux métiers servent dans ses ateliers.',
+    'Sa devise est « Parce que manger, c’est la santé ! ». Elle voit un repas comme une fête et un moment de partage, dans le respect de soi, des autres et de la planète.',
   ],
 };
 

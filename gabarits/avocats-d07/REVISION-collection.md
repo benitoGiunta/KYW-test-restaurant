@@ -1,0 +1,14 @@
+# avocats-d07 · Révision de collection (23/12/2026)
+
+Entrée : `data/portfolio-avocats/REVUE-COLLECTION.md`, section « avocats-d07 Roue des situations » (deux F2) et défauts
+communs 1 et 3 (seuls à concerner d07 ; d07 n'affichait pas « Finacier »). Captures ciblées :
+`/tmp/claude-0/s/467410499116/scratchpad/d07/rev/` (script `cap.mjs`, planches `planche-d.png`, `planche-m.png`).
+
+| # | Correction | État | Ce qui a été fait | Preuve |
+|---|---|---|---|---|
+| 1 | F2 · design · P6 jamais vu (un aplat par situation, le fond change quand on tourne, « Trois choses à faire » et « Qui paie l'avocat ? » reprennent l'aplat, se séparer de d02 et d13 en vignette) | **fait** | Dans le système (mêmes trois aplats, même roue) : `src/data/situations.ts` donne à chaque situation un aplat en rotation ciel, paille, menthe (1re situation = ciel : l'ouverture n'est plus jaune) ; `Roue.astro` : `teinter()` colore la scène et toutes les sections `[data-ton-suit]` au choix et pendant le glisser (cran le plus proche) ; `index.astro` : les deux sections portent `section--aplat` + `data-ton-suit` ; `base.css` : transition de fond 0,6 s (hors mouvement réduit), pastille ronde de l'aplat de chaque cran entre l'arc et la phrase (bureau, roue tournante : 3 couleurs visibles au repos), cartes voisines de la liste mobile à leur aplat (la carte choisie reste blanche). Pages de situation : même rotation (8 ciel, 8 paille, 7 menthe) ; matières : aplat par famille inchangé. `DESIGN.md` et `og.jpg` mis à jour. | Mesures (fond calculé) : repos scène et 2 sections `rgb(156,201,232)` ciel, pastilles visibles ciel + paille + menthe ; « Suivante » ×1 : scène et sections `rgb(243,212,107)` paille ; ×2 : `rgb(159,216,181)` menthe ; mobile 390 : ciel puis paille après « Suivante ». Captures `d-repos`, `d-vol` (250 ms après le clic, aplat en transition), `d-suivante1/2`, `d-sections`, `m390-hero`, `m390-suivante`, `m360-hero`, `d-reduit`. 0 erreur console. `scrollWidth - innerWidth` = 0 à 1440, 390, 360. Aucun contenu ajouté : hauteur de page inchangée par construction (fonds seulement ; 3866 px à 1440). |
+| 2 | F2 · contenu · retirer « plus de 30 ans » et « plus de 90 années » de l'accueil (défaut commun 1) | **fait** (par le commit commun `0074f5486`, vérifié ici) | `site.ts` de d07 neutralisé à la source par la session mère (présentation et valeurs Excellence / Exigence sans chiffre). | `grep -rlE '30 ans|90 années|30&nbsp;ans|90&nbsp;années|Finacier' dist/gabarits/avocats-d07` : 0 fichier après le rebuild. |
+| 3 | Défaut commun 3 · premier rendez-vous sans valeur nue | **sans objet** | d07 n'affiche ni durée, ni coût, ni visio du premier rendez-vous (décision DESIGN.md) ; étapes et documents déjà marqués « exemple ». | Revue de collection : d07 hors de la liste d08, d10, d13. |
+
+Rebuild final : `scripts/q.sh d07rev-build2 node scripts/build-site.mjs gabarits/avocats-d07` → 40 pages, OK.
+Non fait : `apercu.png` (régénéré par la clôture, § 6 de la revue).

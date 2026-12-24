@@ -1,0 +1,12 @@
+---
+// Image de public/photos/ : dimensions, variante 800 px (srcset) et teinte moyenne en fond pendant le chargement
+// (src/data/images.json, produit par sharp). `src` tel qu'écrit dans les données ('photos/x.webp').
+// `sizes` : en mobile, 300px force la variante 800 (même choix que le hero) ; desktop selon la largeur de la photo.
+import images from '../data/images.json';
+import { asset } from '../lib/url';
+interface Props { src: string; alt: string; critical?: boolean; sizes?: string }
+const { src, alt, critical = false, sizes = '(max-width: 767px) 300px, 50vw' } = Astro.props;
+const d = (images as Record<string, { largeur: number; hauteur: number; teinte: string; petite?: number }>)[src];
+const srcset = d.petite ? `${asset(src.replace('.webp', '-800.webp'))} 800w, ${asset(src)} ${d.largeur}w` : undefined;
+---
+<img src={asset(src)} srcset={srcset} sizes={srcset ? sizes : undefined} alt={alt} width={d.largeur} height={d.hauteur} loading={critical ? undefined : 'lazy'} decoding="async" data-critical={critical ? '' : undefined} style={`background-color: ${d.teinte}`} />

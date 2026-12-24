@@ -88,12 +88,12 @@ export const chiffres = [
 
 export const histoire = [
   { texte: 'Oh la Vache ! est un restaurant grill de la Chaussée de Marche, à Erpent. L’enseigne noire aux taches blanches se repère de la route.', placeholder: false },
-  { texte: 'La cuisine est française et italienne : viandes grillées, escalopes gratinées, pâtes, burgers de bœuf Angus, et les fondues, pierrades et raclettes qui se commandent à deux.', placeholder: false },
-  { texte: 'On s’installe sur la terrasse, canapés et parasols, ou sous la tente et son lustre. Le restaurant annonce ouvrir tous les jours.', placeholder: false },
+  { texte: 'La cuisine est française et italienne, avec des viandes grillées, des escalopes gratinées, des pâtes et des burgers de bœuf Angus. Les fondues, pierrades et raclettes se commandent à deux.', placeholder: false },
+  { texte: 'La terrasse a des canapés et des parasols, la salle sous tente a son lustre. Le restaurant annonce ouvrir tous les jours.', placeholder: false },
 ];
 export const acces = [
   'Chaussée de Marche 581, à Erpent, sur la route de Marche.',
-  'Aucun bus ni train à proximité, d’après le site du restaurant : venez en voiture.',
-  'Paiement : un seul paiement par table. Doggy bag : supplément de 0,90 €.',
+  'D’après le site du restaurant, aucun bus ni train ne passe à proximité. Prévoyez la voiture.',
+  'Un seul paiement par table. Le doggy bag coûte 0,90 € de plus.',
   'Terrasse avec canapés et parasols, salle sous tente.',
 ];

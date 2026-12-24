@@ -41,17 +41,20 @@ export function startTrait() {
         .to(facade, { keyframes: { '--lum': [0, 0.7, 0.15, 1, 0.55, 1] }, duration: 0.7, ease: 'none' }, 1.45);
     }
 
-    // 3. Repos : la ligne de rue défile (passants), le panneau respire ; pointeur et défilement s'y ajoutent.
+    // 3. Repos : la ligne de rue défile (passants) et le panneau respire quelques secondes, puis tout se fixe.
     const sols = gsap.utils.toArray<HTMLElement>('[data-sol]');
-    let x = 0; let actifs = 0; let lumPrete = false;
+    let x = 0; let actifs = 0; let lumPrete = false; let debut = -1;
     if (facade) intro.call(() => { lumPrete = true; }, [], 2.2); else lumPrete = true;
     const tick = () => {
       const r = gsap.ticker.deltaRatio();
-      x += (1.2 + Math.abs(idle.v) * 4 + Math.max(0, idle.x) * 0.6) * r; // px par frame à 60 Hz
+      // Repos limité à 2,5 s après l’intro (moins de 5 s en tout) ; ensuite seul le défilement fait avancer la rue.
+      if (lumPrete && debut < 0) debut = idle.t;
+      const repos = debut < 0 || idle.t - debut < 2.5;
+      x += ((repos ? 1.2 : 0) + Math.abs(idle.v) * 4) * r; // px par frame à 60 Hz
       const pos = `${-(x % 24)}px`;
       sols.forEach((s) => s.style.setProperty('--sol-x', pos));
       if (facade && lumPrete) {
-        const souffle = 0.8 + 0.2 * Math.sin(idle.t * 1.8) + Math.max(0, idle.x) * 0.2;
+        const souffle = repos ? 0.8 + 0.2 * Math.sin(idle.t * 1.8) : 1;
         facade.style.setProperty('--lum', String(gsap.utils.clamp(0.72, 1, souffle)));
       }
     };

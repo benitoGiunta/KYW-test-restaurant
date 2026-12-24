@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import Tiroir from '../../components/Tiroir.astro';
+import { site, type Matiere } from '../../data/site';
+import { classeur } from '../../data/dossiers';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: Matiere };
+const c = classeur(m.id);
+const avocats = site.avocats.filter((a) => m.avocats.includes(a.id));
+// FAQ : seulement les questions qui ne sont pas déjà un dossier du tiroir (une seule liste de titres par page).
+const plat = (s: string) => s.normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase();
+const auTiroir = new Set(c.dossiers.map((d) => plat(d.titre)));
+const faq = m.faq.filter((f) => !auTiroir.has(plat(f.q)));
+// « Dans cette matière » : sous-domaines sans redire les phrases déjà dans « Situations ».
+const dejaDit = new Set([...m.situations, m.resume].map(plat));
+const sous = (m.sous_matieres ?? []).map((s) => ({ ...s, accroche_situation: s.accroche_situation && !dejaDit.has(plat(s.accroche_situation)) ? s.accroche_situation : null, resume: s.resume && !dejaDit.has(plat(s.resume)) ? s.resume : null }));
+---
+<Base title={m.nom} description={m.resume.slice(0, 155)}>
+  <div class="tete wrap">
+    <h1>{m.nom}</h1>
+    <p class="lead">{m.resume}</p>
+  </div>
+  <Tiroir ouverte={m.id} />
+
+  {m.situations.length > 0 && (
+    <section class="section"><div class="wrap">
+      <h2 class="section__title" data-split="lines">Situations</h2>
+      <div class="colonnes">
+        {m.situations.map((s) => <div><p class="lead">{s}</p><p><a class="link" href={u(`/exposer/?matiere=${m.id}&question=${encodeURIComponent(s)}`)}>C’est mon cas</a></p></div>)}
+      </div>
+    </div></section>
+  )}
+
+  {faq.length > 0 && (
+    <section class="section"><div class="wrap colonne">
+      <h2 class="section__title" data-split="lines">Autres questions fréquentes</h2>
+      {faq.map((f) => <details><summary>{f.q}</summary><div><p>{f.r}</p></div></details>)}
+    </div></section>
+  )}
+
+  {sous.length > 0 && (
+    <section class="section"><div class="wrap">
+      <h2 class="section__title" data-split="lines">Dans cette matière</h2>
+      <div class="colonnes">
+        {sous.map((s) => <div><h3>{s.titre}</h3>{s.accroche_situation && <p>{s.accroche_situation}</p>}{s.resume && <p class="muted">{s.resume}</p>}{s.url && <p><a class="link" href={s.url} target="_blank" rel="noopener">Page du cabinet ↗<span class="sr-only"> : {s.titre} (nouvel onglet)</span></a></p>}</div>)}
+      </div>
+    </div></section>
+  )}
+
+  {avocats.length > 0 && (
+    <section class="section"><div class="wrap">
+      <h2 class="section__title" data-split="lines">Avocats de la matière</h2>
+      <ul class="registre">
+        {avocats.map((a) => <li><a href={u(`/avocats/${a.id}/`)}><span class="registre__cote">{c.prefixe}</span><span class="registre__titre">{a.nom}</span><span class="registre__ou">{a.role === 'associé' ? 'Avocat associé' : 'Collaboration'}</span></a></li>)}
+      </ul>
+    </div></section>
+  )}
+
+</Base>

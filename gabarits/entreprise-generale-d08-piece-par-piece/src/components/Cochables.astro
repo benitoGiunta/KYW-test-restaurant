@@ -1,0 +1,44 @@
+---
+// Révision 2 : les cinq parties de l'enfilade en vignettes cochables (panneau final de l'accueil, page devis).
+// Cocher une partie allume, dans la zone `[data-zone-services]` qui l'entoure, les services qu'elle a demandés.
+// L'enfilade de l'accueil gère son allumage elle-même (colonne fixe) : pas de data-zone-services autour.
+import Photo from './Photo.astro';
+import { parties } from '../data/site';
+interface Props { name: string; valeur: 'id' | 'court'; legende: string; autre?: boolean; sizes?: string }
+const { name, valeur, legende, autre = false, sizes = '(min-width: 900px) 14vw, 45vw' } = Astro.props;
+---
+<fieldset class="cochables" data-cochables>
+  <legend class="cochables__legende">{legende}</legend>
+  <div class="cochables__grille">
+    {parties.map((p) => (
+      <label class="vignette">
+        <span class="vignette__cadre"><Photo src={p.photo} alt="" sizes={sizes} /></span>
+        <span class="vignette__nom"><input type="checkbox" name={name} value={valeur === 'id' ? p.id : p.court} data-partie={p.id} data-services={p.services.join(' ')} /> {p.court}</span>
+      </label>
+    ))}
+    {autre && (
+      <label class="vignette vignette--autre">
+        <span class="vignette__cadre"><span class="vignette__vide" aria-hidden="true">?</span></span>
+        <span class="vignette__nom"><input type="checkbox" name={name} value="Autre" data-partie="autre" data-services="" /> Autre</span>
+      </label>
+    )}
+  </div>
+</fieldset>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const zones = [...document.querySelectorAll<HTMLElement>('[data-zone-services]')];
+    const offs: (() => void)[] = [];
+    zones.forEach((zone) => {
+      const sync = () => {
+        const ids = new Set([...zone.querySelectorAll<HTMLInputElement>('[data-cochables] input:checked')].flatMap((c) => (c.dataset.services ?? '').split(' ').filter(Boolean)));
+        zone.querySelectorAll<HTMLElement>('[data-service]').forEach((m) => m.classList.toggle('est-allume', ids.has(m.dataset.service!)));
+      };
+      sync();
+      zone.addEventListener('change', sync);
+      offs.push(() => zone.removeEventListener('change', sync));
+    });
+    return () => offs.forEach((f) => f());
+  });
+</script>

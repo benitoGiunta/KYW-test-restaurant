@@ -36,8 +36,8 @@ export const site = {
   particularites: [
     { label: 'Produits', fait: 'Locaux, de qualité' },
     { label: 'Menu', fait: 'Sur mesure' },
-    { label: 'Budget', fait: 'Une flexibilité selon votre budget' },
-    { label: 'Service', fait: 'Du personnel qualifié' },
+    { label: 'Budget', fait: 'Adapté à votre budget' },
+    { label: 'Service', fait: 'Personnel qualifié' },
     { label: 'Matériel', fait: 'Location possible' },
     { label: 'Salles', fait: 'Onze lieux partenaires, conseil au choix' },
   ],

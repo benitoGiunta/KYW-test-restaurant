@@ -1,0 +1,34 @@
+---
+// Bandeau : marque du cabinet (wordmark HEGER), numéro et horaires (V3), navigation et bouton de rendez-vous (V1).
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const nav = [['Matières', '/#situations'], ['Avocats', '/avocats/'], ['Honoraires', '/honoraires/'], ['Contact', '/contact/']];
+const rdv = '/rendez-vous/';
+const [marque, ...reste] = c.nom.split(' ');
+const court = (t: string) => t.replace(/\b0(\d)h/g, '$1h').replace(/h00\b/g, 'h').replace(/\s*–\s*/g, ' à ');
+const semaine = c.horaires[0];
+const ici = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<header class="bandeau">
+  <div class="bandeau__gauche">
+  <a class="bandeau__marque" href={u('/')} aria-label={`${c.nom}, accueil`}><b>{marque}</b><span>{reste.join(' ')}</span></a>
+  <p class="bandeau__appel">
+    <span class="bandeau__long">Joindre le cabinet</span>
+    <a href={telHref()}>{c.telephone}</a>
+    {semaine && <span class="bandeau__horaires">{semaine.jours.toLowerCase()} {court(semaine.heures)}{c.mention_horaires && ` (${c.mention_horaires.toLowerCase()})`}</span>}
+  </p>
+  </div>
+  <nav class="bandeau__nav" aria-label="Navigation principale">
+    {nav.map(([nom, href]) => <a href={u(href)} aria-current={ici.endsWith(href) ? 'page' : undefined}>{nom}</a>)}
+    <a class="bandeau__rdv" href={u(rdv)} aria-current={ici.endsWith(rdv) ? 'page' : undefined}>Prendre rendez-vous</a>
+  </nav>
+  <details class="bandeau__menu">
+    <summary>Menu</summary>
+    <nav class="bandeau__nav" aria-label="Menu">
+      <a href={u('/')}>Accueil</a>
+      {nav.map(([nom, href]) => <a href={u(href)}>{nom}</a>)}
+      <a href={u(rdv)}>Prendre rendez-vous</a>
+    </nav>
+  </details>
+</header>

@@ -1,0 +1,94 @@
+---
+// Parcours principal : rendez-vous ou devis (et contact : téléphone, e-mail, adresse, FAQ).
+import Base from '../layouts/Base.astro';
+import { site, adresseLigne, telHref, numeros, numeroDe, fmtNumero } from '../data/site';
+const e = site.entreprise;
+const libelles: Record<string, string> = { type_travaux: 'Type de travaux', commune: 'Commune du chantier', surface: 'Surface en m² (facultatif)', budget: 'Budget envisagé (facultatif)', echeance: 'Échéance souhaitée (facultatif)', message: 'Votre projet', pieces_jointes: 'Photos ou plans' };
+const champs = site.devis.champs.filter((c) => c !== 'pieces_jointes'); // un e-mail préparé ne joint pas de fichier
+---
+<Base title="Rendez-vous et devis" description={`Demander un rendez-vous ou un devis à ${e.nom} : au ${e.telephone}, par e-mail ou par le formulaire.`}>
+  <header class="tete wrap">
+    <h1 class="tete__titre">Parler de votre maison</h1>
+    <dl class="coordonnees">
+      <div><dt>Téléphone</dt><dd><a class="tel-geant" href={telHref()}>{e.telephone}</a></dd></div>
+      {e.email && <div><dt>E-mail</dt><dd><a class="link" href={`mailto:${e.email}`}>{e.email}</a></dd></div>}
+    </dl>
+  </header>
+
+  <section class="section papier">
+    <div class="wrap double">
+      <div class="double__gauche">
+        <div class="couverture couverture--vide">
+          <span class="couverture__cadre">
+            <span class="numero">{fmtNumero(numeros.length + 1)} · à écrire</span>
+            <span class="couverture__vide-titre">Votre maison</span>
+            <span class="muted">Le prochain numéro de la revue</span>
+          </span>
+        </div>
+        <h2 class="section__title">Rendez-vous ou devis</h2>
+        <p class="muted">Formulaire de démonstration sans serveur : il prépare un e-mail dans votre messagerie. Joignez-y vos photos ou plans.</p>
+      </div>
+      <form class="form form--double" data-devis data-email={e.email ?? ''}>
+        <fieldset>
+          <legend>Votre demande</legend>
+          <label><input type="radio" name="demande" value="rendez-vous" checked /> Un rendez-vous sur place</label>
+          <label><input type="radio" name="demande" value="devis" /> Un devis</label>
+        </fieldset>
+        <label class="form__plein">Un numéro qui ressemble à votre projet (facultatif)
+          <select name="projet">
+            <option value="">Aucun en particulier</option>
+            {numeros.map((n) => <option value={n.slug}>{fmtNumero(numeroDe(n.slug))}, {n.titre}</option>)}
+          </select>
+        </label>
+        {champs.map((c) => (
+          <label class:list={[(c === 'type_travaux' || c === 'message') && 'form__plein']}>{libelles[c] ?? c}
+            {c === 'type_travaux' ? <select name={c} required>{site.services.map((s) => <option>{s.nom}</option>)}</select>
+              : c === 'message' ? <textarea name={c} rows="4" required></textarea>
+              : <input type="text" name={c} required={c === 'commune'} />}
+          </label>
+        ))}
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+        <div class="form__plein"><button class="btn btn--primary" type="submit">Préparer l’e-mail</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <div class="stack">
+        <h2 class="section__title">Coordonnées</h2>
+        <p>{adresseLigne()}</p>
+        {e.horaires_bureau && <dl class="horaires">{e.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>}
+      </div>
+      <div>
+        <h2 class="section__title">Questions fréquentes</h2>
+        {site.faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return; // tourne sur chaque page : vérifier la présence
+    // Préremplissage depuis les liens des numéros : ?demande=devis&projet=<slug>
+    const q = new URLSearchParams(location.search);
+    for (const cle of ['demande', 'projet']) {
+      const champ = form.elements.namedItem(cle) as RadioNodeList | HTMLSelectElement;
+      const v = q.get(cle);
+      if (v) champ.value = v;
+    }
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const d = new FormData(form);
+      const corps = [...d].filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      const objet = d.get('demande') === 'devis' ? 'Demande de devis' : 'Demande de rendez-vous';
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

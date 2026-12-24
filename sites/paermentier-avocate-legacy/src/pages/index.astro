@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import { cabinet, avocates, matieres } from '../data/site';
+---
+<Base title="Christine Paermentier & Aline Comps, avocates à Malonne" description="Christine Paermentier et Aline Comps, avocates, place du Malpas 21 à Malonne. Consultation uniquement sur rendez-vous.">
+  <section class="hero">
+    <div class="hero__bande">
+    <h1 class="duo">
+      <span class="duo__p duo__p--turquoise"><span class="duo__nom">{avocates[0].prenom}{' '}<br />{avocates[0].nom}</span>{' '}<span class="duo__an">Avocate depuis {avocates[0].depuis}</span></span>
+      <span class="duo__et"><span class="visually-hidden"> &amp; </span></span>
+      <span class="duo__p duo__p--prune"><span class="duo__nom">{avocates[1].prenom}{' '}<br />{avocates[1].nom}</span>{' '}<span class="duo__an">Avocate depuis {avocates[1].depuis}</span></span>
+    </h1>
+    </div>
+    <div class="container hero__pied">
+      <p class="lead">Avocates à Malonne, sur rendez-vous.</p>
+      <div class="actions">
+        <a class="btn" href={cabinet.telHref}>Appeler le {cabinet.tel}</a>
+        <a class="lien" href="#contact">Écrire au cabinet</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="matieres container" id="matieres" aria-labelledby="h-matieres">
+    <h2 id="h-matieres">Matières</h2>
+    <ul class="rangs">
+      {matieres.map((m) => (
+        <li class={`rang rang--${m.ton}`}><h3>{m.nom}</h3><p>{m.avocate}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="rdv" id="rendez-vous" aria-labelledby="h-rdv">
+    <div class="container rdv__in">
+      <h2 id="h-rdv">Consultation uniquement sur rendez-vous</h2>
+      <div>
+        <p class="rdv__tel"><a href={cabinet.telHref}>{cabinet.tel}</a></p>
+        <p>Dès le premier rendez-vous, l’avocate vous informe de la méthode de calcul de ses honoraires, frais et débours. Si vous avez une assurance de protection juridique, signalez-le.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact container" id="contact" aria-labelledby="h-contact">
+    <div class="contact__lieu">
+      <h2 id="h-contact">Contact</h2>
+      <address>{cabinet.rue}<br />{cabinet.cp} {cabinet.localite}</address>
+      <p><a class="lien" href={cabinet.carte} rel="noopener">Voir sur la carte</a></p>
+    </div>
+    <form class="form" method="dialog" data-endpoint="" data-tel={cabinet.tel} data-tel-href={cabinet.telHref} novalidate>
+      <div class="champ">
+        <label for="f-nom">Nom (obligatoire)</label>
+        <input id="f-nom" name="nom" type="text" autocomplete="name" required aria-describedby="e-nom" />
+        <p class="champ__aide" id="e-nom" data-erreur="Indiquez votre nom."></p>
+      </div>
+      <div class="champ">
+        <label for="f-email">E-mail (obligatoire)</label>
+        <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nom@domaine.be" required aria-describedby="e-email" />
+        <p class="champ__aide" id="e-email" data-erreur="Indiquez une adresse e-mail complète, avec le signe @."></p>
+      </div>
+      <div class="champ">
+        <label for="f-objet">Objet</label>
+        <input id="f-objet" name="objet" type="text" />
+      </div>
+      <div class="champ">
+        <label for="f-message">Message</label>
+        <textarea id="f-message" name="message" rows="5"></textarea>
+      </div>
+      <p class="form__garde" id="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+      <button class="btn" type="submit" aria-describedby="garde">Envoyer</button>
+      <p class="form__etat" role="status"></p>
+      <noscript><p>Ce formulaire n’envoie pas encore de message. Pour joindre le cabinet, appelez le {cabinet.tel}.</p></noscript>
+    </form>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.form');
+  if (form) {
+    const requis = [...form.querySelectorAll<HTMLInputElement>('input[required]')];
+    const etat = form.querySelector<HTMLElement>('.form__etat');
+    const verifier = (champ: HTMLInputElement) => {
+      const ok = champ.value.trim() !== '' && champ.validity.valid;
+      const aide = document.getElementById(champ.getAttribute('aria-describedby') ?? '');
+      if (aide) aide.textContent = ok ? '' : aide.dataset.erreur ?? '';
+      if (ok) champ.removeAttribute('aria-invalid');
+      else champ.setAttribute('aria-invalid', 'true');
+      return ok;
+    };
+    for (const champ of requis) {
+      champ.addEventListener('blur', () => {
+        if (champ.value !== '') { champ.dataset.vu = '1'; verifier(champ); }
+      });
+      champ.addEventListener('input', () => { if (champ.dataset.vu) verifier(champ); });
+    }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (etat) etat.textContent = '';
+      const faux = requis.filter((champ) => { champ.dataset.vu = '1'; return !verifier(champ); });
+      if (faux.length) { faux[0].focus(); return; }
+      if (!etat) return;
+      const lien = document.createElement('a');
+      lien.href = form.dataset.telHref ?? '';
+      lien.textContent = form.dataset.tel ?? '';
+      etat.append('Rien n’a été envoyé : ce formulaire n’est pas encore relié. Pour joindre le cabinet, appelez le ', lien, '.');
+    });
+  }
+</script>

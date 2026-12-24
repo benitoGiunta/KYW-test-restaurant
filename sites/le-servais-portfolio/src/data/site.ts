@@ -39,7 +39,7 @@ const ouvert = (ouverture: string, fermeture: string): Creneau[] => [{ ouverture
 export const site: Restaurant = {
   slug: 'le-servais',
   nom: 'Le Servais',
-  baseline: 'Le bar-brasserie de Namur, ouvert tous les jours dès 9h, au départ du téléphérique.',
+  baseline: 'Bar-brasserie à Namur, au départ du téléphérique, ouvert tous les jours dès 9h.',
   description:
     'Le Servais, bar-brasserie à Namur au départ du téléphérique : petits-déjeuners, boulets liégeois, plats à partager et cocktails, ouvert 7 jours sur 7 dès 9h.',
   url: 'https://www.leservais.be',

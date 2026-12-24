@@ -75,7 +75,7 @@ export const site: Restaurant = {
   slug: 'sabai-sabai',
   nom: 'Sabai Sabai',
   nomLignes: ['Sabai', 'Sabai'],
-  baseline: 'Thaï Café à Forest : currys, woks, dim sum du chef Wong et le Pad Thai préféré des Belges, sur place, à emporter ou en livraison.',
+  baseline: 'Thaï Café à Forest : currys, woks, dim sum du chef Wong et le Pad Thai «\u00a0préféré des Belges\u00a0», sur place, à emporter ou en livraison.',
   description:
     "Sabai Sabai, Thaï Café à Forest (Bruxelles) : carte complète de cuisine thaïlandaise, lunch à 20 € jusqu'à 15h30, ouvert 7 jours sur 7 de 12h00 à 22h30.",
   url: 'https://thai.cafe',
@@ -113,8 +113,8 @@ export const site: Restaurant = {
     'Sabai Sabai est la société mère des groupes Thaï Café et Tenshi. Thaï Café se présente comme la première chaîne de restaurants thaïlandais de Belgique.',
     'À Forest, le restaurant se trouve au 59 de la rue Marguerite Bervoets, ouvert tous les jours de 12h00 à 22h30, sur place, à emporter ou en livraison.',
     'D\u2019après La Libre (mai 2025), le premier Thaï Café aurait ouvert à Ixelles en 2003 sous l\u2019impulsion de Michel De Bloos, rejoint en 2005 par Angel Zheng.',
-    'À la carte : le Pad Thai « préféré des Belges », quatre currys à partager en Curry Découverte, des dim sum signés du chef Wong et trois plats signés Yves Mattagne (Popia Koong, Look Chin Daeng et Buu Daeng).',
-    'Le groupe met en avant les circuits courts avec l\u2019épicerie De Croock et KioBox, un emballage réutilisable qui a évité plus de cinq millions de boîtes à usage unique.',
+    'À la carte : le Pad Thai «\u00a0préféré des Belges\u00a0», quatre currys à partager en Curry Découverte, des dim sum signés du chef Wong et trois plats signés Yves Mattagne (Popia Koong, Look Chin Daeng et Buu Daeng).',
+    'Le groupe met en avant les circuits courts avec l\u2019épicerie De Croock et KioBox, un emballage réutilisable qui aurait évité plus de cinq millions de boîtes à usage unique, selon le groupe.',
   ],
   equipe: [
     { nom: 'Wong', role: 'Chef des dim sum', rolePlaceholder: false, placeholder: false },

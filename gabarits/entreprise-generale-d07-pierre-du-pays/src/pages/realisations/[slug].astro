@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Exemple from '../../components/Exemple.astro';
+import Visite from '../../components/Visite.astro';
+import { realisations, matieres, matieresVues, libellesType, ficheExemple, dimensions, type Realisation } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  const liste = realisations();
+  return liste.map((r, i) => ({ params: { slug: r.slug }, props: { r, suivante: liste[(i + 1) % liste.length] } }));
+}
+interface Props { r: Realisation; suivante: Realisation }
+const { r, suivante } = Astro.props;
+const autres = r.photos.filter((p) => p.autre_chantier);
+const finies = r.photos.filter((p) => !p.avant && !p.autre_chantier);
+const tete = finies[0] ?? r.photos[0];
+const vues = finies.filter((p) => p !== tete);
+const chantier = r.photos.filter((p) => p.avant && !p.autre_chantier && p !== tete);
+const detail = matieres.find((m) => m.realisation === r.slug)?.id;
+const fx = ficheExemple[r.slug];
+---
+<Base title={r.titre} description={`${r.titre}. ${libellesType[r.type]} : ${r.texte}`}>
+  <article class="chantier">
+    <figure class="chantier__tete">
+      <Photo src={tete.src} alt={tete.alt} critical />
+    </figure>
+    <div class="chantier__fiche">
+      <h1>{r.titre}</h1>
+      <dl class="fiche">
+        {fx && <><dt>Où, quand</dt><dd>{fx.commune}, {fx.annee}</dd></>}
+        <dt>Type</dt><dd>{libellesType[r.type]}</dd>
+        {fx && <><dt>Contrainte résolue</dt><dd>{fx.contrainte}</dd></>}
+        <dt>Matières</dt><dd>{matieresVues[r.slug]?.join(', ')}</dd>
+        <dt>Ce qu’on voit</dt><dd>{r.texte}</dd>
+        {fx && <><dt>Surface</dt><dd>{fx.surface}</dd><dt>Durée</dt><dd>{fx.duree}</dd></>}
+      </dl>
+      <p><Exemple texte="titre, descriptif, commune, année, contrainte et chiffres : données d’exemple" /></p>
+    </div>
+    {[{ titre: 'Autres vues', photos: vues }, { titre: 'Pendant le chantier', photos: chantier }, { titre: 'Sur d’autres chantiers du même type', photos: autres }].map((g) => g.photos.length > 0 && (
+      <section class="serie">
+        <h2>{g.titre}</h2>
+        <div class="serie__photos">
+          {g.photos.map((p) => (
+            <figure style={`--r:${(dimensions[p.src].largeur / dimensions[p.src].hauteur).toFixed(3)}`}><Photo src={p.src} alt={p.alt} sizes="(max-width: 767px) 100vw, 50vw" /><figcaption>{p.sujet}</figcaption></figure>
+          ))}
+        </div>
+      </section>
+    ))}
+    <nav class="suite" aria-label="Autres réalisations">
+      <a class="link" href={u('/realisations/')}>Toutes les réalisations</a>
+      <a class="link" href={u(`/realisations/${suivante.slug}/`)}>Suivante : {suivante.titre}</a>
+    </nav>
+  </article>
+  <Visite titre="Voir ce détail chez vous." detail={detail} />
+</Base>

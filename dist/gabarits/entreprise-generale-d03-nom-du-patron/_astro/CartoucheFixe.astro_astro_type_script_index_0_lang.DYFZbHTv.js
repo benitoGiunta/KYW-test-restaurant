@@ -1,0 +1,1 @@
+import{o as r}from"./index.DcdgLySG.js";r(()=>{const e=document.querySelector("[data-cartouche-accueil]");if(!e)return;const t=document.documentElement,n=new IntersectionObserver(([s])=>t.classList.toggle("grand-passe",!s.isIntersecting),{threshold:.15});return n.observe(e),()=>{n.disconnect(),t.classList.remove("grand-passe")}});

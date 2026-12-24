@@ -1,0 +1,190 @@
+---
+// Le schéma unifilaire : tableau général, sept départs (liens réels), fiche du départ actif.
+import { site, departs, departActif, reperes, plan } from '../data/site';
+import { u } from '../lib/url';
+import Symbole from './Symbole.astro';
+import Photo from './Photo.astro';
+const service = (id: string) => site.services.find((s) => s.id === id)!;
+const autres = site.services.filter((s) => !departs.some((d) => d.service === s.id));
+---
+<div class="schema" data-schema>
+  <div class="schema__plan">
+    <p class="schema__mode"><span class="schema__mode--survol">{plan.modeSurvol}</span><span class="schema__mode--toucher">{plan.modeToucher}</span></p>
+    <div class="schema__corps">
+      <div class="tableau">
+        <p class="tableau__nom">{plan.tableau}</p>
+        <a class="tableau__diff" href={u('/circuits/depannage/')}>
+          <Symbole type="disjoncteur" />
+          <span>{service('depannage').nom}</span>
+        </a>
+        <a class="tableau__diff" href={u('/conformite/')}>
+          <span class="tableau__tampon" aria-hidden="true">RGIE</span>
+          <span>{service('conformite').nom}</span>
+        </a>
+      </div>
+      <ol class="departs">
+        {departs.map((d, i) => (
+          <li style={`--i:${i}`}>
+            <a class:list={['depart', { 'est-actif': d.service === departActif }]} href={u(`/circuits/${d.service}/`)} data-depart={d.service}>
+              <Symbole type="disjoncteur" />
+              <svg class="depart__fil" viewBox="0 0 100 48" preserveAspectRatio="none" height="48" aria-hidden="true">
+                <path class="fil__base" d="M0 24H100" pathLength="1" />
+                <path class="fil__trace" d="M0 24H100" pathLength="1" />
+              </svg>
+              <Symbole type={d.symbole} />
+              <span class="depart__nom"><span class="depart__repere">{d.repere}</span> {d.libelle}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <ul class="conducteurs">
+      {plan.conducteurs.map((c) => <li><span class="conducteurs__trait" style={`background:${c.couleur}`} /><strong>{c.code} {c.nom}.</strong> {c.texte}</li>)}
+    </ul>
+    <p class="small muted">{plan.mention}</p>
+  </div>
+
+  <div class="schema__fiches">
+    {departs.map((d) => {
+      const s = service(d.service);
+      return (
+        <article class="fiche" data-fiche={d.service} hidden={d.service !== departActif}>
+          <p class="fiche__tete"><span class="repere">{d.repere}</span><span>{d.situation}</span></p>
+          <h2>{s.nom}</h2>
+          <ul class="puces small">{s.inclus.slice(0, 4).map((i) => <li>{i}</li>)}</ul>
+          {d.photo && <figure class="vignette"><Photo src={d.photo} alt={d.libelle} /><figcaption>Photo de chantier, {d.libelle}</figcaption></figure>}
+          {s.fourchette && <p class="mono">Forfait {s.fourchette}</p>}
+          <div class="actions">
+            <a class="btn btn--primary" href={`${u('/devis/')}?circuit=${s.id}`}>Faire chiffrer ce circuit</a>
+            <a class="link" href={u(`/circuits/${s.id}/`)}>Voir le circuit {d.repere}</a>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <div class="schema__autres">
+    <h2 class="small">{plan.autres}</h2>
+    <ul>
+      {autres.map((s) => <li><a href={u(`/circuits/${s.id}/`)}><span class="repere">{reperes[s.id]}</span><span>{s.nom}</span></a></li>)}
+    </ul>
+  </div>
+</div>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const racine = document.querySelector<HTMLElement>('[data-schema]');
+    if (!racine) return;
+    const liens = racine.querySelectorAll<HTMLAnchorElement>('[data-depart]');
+    const fiches = racine.querySelectorAll<HTMLElement>('[data-fiche]');
+    const activer = (e: Event) => choisir((e.currentTarget as HTMLElement).dataset.depart);
+    const choisir = (id: string | undefined) => {
+      liens.forEach((l) => l.classList.toggle('est-actif', l.dataset.depart === id));
+      fiches.forEach((f) => (f.hidden = f.dataset.fiche !== id));
+    };
+    liens.forEach((l) => { l.addEventListener('pointerenter', activer); l.addEventListener('focus', activer); });
+    // Sans fiche (< 1024 px ou écran tactile) : le départ qui passe au centre de l'écran trace son fil.
+    const sansFiche = matchMedia('(max-width: 1023px), (hover: none)');
+    let io: IntersectionObserver | null = null;
+    const brancher = () => {
+      io?.disconnect(); io = null;
+      if (!sansFiche.matches) return;
+      io = new IntersectionObserver((entrees) => {
+        const vu = entrees.filter((e) => e.isIntersecting).pop();
+        if (vu) choisir((vu.target as HTMLElement).dataset.depart);
+      }, { rootMargin: '-45% 0px -45% 0px' });
+      liens.forEach((l) => io!.observe(l));
+    };
+    brancher();
+    sansFiche.addEventListener('change', brancher);
+    // Tracé initial : une fois par session ; la classe retire les animations une fois finies (état final = état statique).
+    const h = document.documentElement;
+    const fin = window.setTimeout(() => { h.classList.add('trace-vu'); try { sessionStorage.setItem('d04-trace', '1'); } catch {} }, 1700);
+    return () => {
+      window.clearTimeout(fin);
+      io?.disconnect();
+      sansFiche.removeEventListener('change', brancher);
+      liens.forEach((l) => { l.removeEventListener('pointerenter', activer); l.removeEventListener('focus', activer); });
+    };
+  });
+</script>
+
+<style is:global>
+  .schema { display: grid; gap: calc(var(--u) * 2.5); }
+  @media (min-width: 1024px) {
+    .schema { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: start; }
+    .schema__autres { grid-column: 1 / -1; }
+  }
+  .symbole { flex: none; }
+  .schema__corps { display: grid; }
+  .schema__mode { font-family: var(--f-display); font-size: var(--t-xs); color: var(--c-muted); margin-bottom: var(--u); max-width: 60ch; }
+  .schema__mode--toucher { display: none; }
+  @media (max-width: 1023px), (hover: none) { .schema__mode--survol { display: none; } .schema__mode--toucher { display: inline; } }
+  .tableau { border: 1px solid var(--c-fg); background: var(--c-papier); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .tableau__nom { font-family: var(--f-display); font-weight: 600; font-size: var(--t-s); }
+  .tableau__diff { display: flex; align-items: center; gap: 0.6rem; min-height: 48px; font-size: var(--t-s); line-height: 1.3; border-top: 1px solid var(--c-line); padding-top: 0.5rem; }
+  .tableau__diff:hover { color: var(--c-brun); }
+  .tableau__tampon { font-family: var(--f-display); font-size: var(--t-xs); border: 1px solid; padding: 0.3rem 0.2rem; width: 48px; text-align: center; flex: none; }
+  .departs { list-style: none; padding: 0.5rem 0 0 0; margin-left: 1.5rem; position: relative; }
+  /* Le bus : barre verticale du tableau, et un point de jonction par départ. */
+  .departs::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--c-fg); transform-origin: top; }
+  .departs li { position: relative; }
+  .departs li::before { content: ''; position: absolute; left: -2.5px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--c-fg); z-index: 1; }
+  .departs li:has(.est-actif)::before { background: var(--c-brun); box-shadow: 0 0 0 3px rgb(122 74 42 / 0.18); }
+  .depart { display: flex; align-items: center; min-height: 3.5rem; padding-left: 2px; }
+  .depart__fil { flex: 1; min-width: 1rem; overflow: visible; }
+  .fil__base { stroke: var(--c-fg); stroke-width: 1; fill: none; }
+  .fil__trace { stroke: var(--c-brun); stroke-width: 2.5; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.45s cubic-bezier(0.65, 0, 0.35, 1); }
+  .depart__nom { flex: none; width: 9.5rem; padding-left: 0.75rem; font-family: var(--f-display); font-size: var(--t-s); line-height: 1.25; }
+  .depart__repere { display: block; font-weight: 600; }
+  .depart:hover .fil__trace, .depart:focus-visible .fil__trace, .depart.est-actif .fil__trace { stroke-dashoffset: 0; }
+  .depart:hover, .depart.est-actif { color: var(--c-brun); }
+  .depart.est-actif .symbole { stroke-width: 2; }
+  @media (prefers-reduced-motion: reduce) { .fil__trace { transition: none; } }
+  /* Tracé initial (1,2 s, une fois par session) : bus, puis chaque départ, protection, fil, récepteur, repère. */
+  @keyframes d04-tracer { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes d04-bus { from { transform: scaleY(0); } }
+  @keyframes d04-point { from { transform: scale(0); } }
+  @keyframes d04-nom { from { opacity: 0; transform: translateX(-6px); } }
+  .motion:not(.trace-vu) .departs::before { animation: d04-bus 0.35s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+  .motion:not(.trace-vu) .departs li::before { animation: d04-point 0.2s calc(0.1s + var(--i) * 0.07s) ease-out backwards; }
+  .motion:not(.trace-vu) .depart .symbole :is(path, circle),
+  .motion:not(.trace-vu) .depart .fil__base { stroke-dasharray: 1; }
+  .motion:not(.trace-vu) .depart > .symbole:first-child :is(path, circle) { animation: d04-tracer 0.25s calc(0.12s + var(--i) * 0.07s) ease-out backwards; }
+  .motion:not(.trace-vu) .depart .fil__base { animation: d04-tracer 0.4s calc(0.3s + var(--i) * 0.07s) cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+  .motion:not(.trace-vu) .depart > .symbole:nth-child(3) :is(path, circle) { animation: d04-tracer 0.3s calc(0.62s + var(--i) * 0.07s) ease-out backwards; }
+  .motion:not(.trace-vu) .depart__nom { animation: d04-nom 0.25s calc(0.75s + var(--i) * 0.07s) ease-out backwards; }
+  .motion:not(.trace-vu) .depart.est-actif .fil__trace { animation: d04-tracer 0.45s 1.15s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+  @media (min-width: 768px) {
+    .schema__corps { grid-template-columns: 11rem minmax(0, 1fr); }
+    .departs { margin-left: 0; padding: 0; }
+    .tableau { justify-content: space-between; border-right-width: 0; }
+    .depart__nom { width: 13rem; }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .schema { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .schema__corps { grid-template-columns: 9.5rem minmax(0, 1fr); }
+    .depart__nom { width: 11rem; }
+  }
+  .conducteurs { list-style: none; padding: 0; margin-block: calc(var(--u) * 1.5) var(--u); display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: var(--t-s); }
+  .conducteurs__trait { display: inline-block; width: 2rem; height: 3px; vertical-align: middle; margin-right: 0.5rem; }
+  .schema__fiches { display: none; }
+  /* La fiche colle dans sa seule case (rangée du schéma) : elle ne descend jamais sur « Autres départs ». */
+  @media (min-width: 1024px) { .schema__fiches { display: block; align-self: stretch; } .fiche { position: sticky; top: 5rem; } }
+  .fiche { border: 1px solid var(--c-fg); background: var(--c-papier); padding: 1.25rem; display: grid; gap: 0.75rem; }
+  /* Fiche : ouverture latérale 250 ms, depuis le bord qui fait face au schéma. */
+  @keyframes d04-fiche { from { clip-path: inset(0 100% 0 0); transform: translateX(-8px); } }
+  .motion .fiche:not([hidden]) { animation: d04-fiche 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .motion:not(.trace-vu) .fiche:not([hidden]) { animation-delay: 1.15s; animation-fill-mode: backwards; }
+  .fiche[hidden] { display: none; }
+  .fiche h2 { font-size: var(--t-m); }
+  .fiche__tete { display: flex; align-items: center; gap: 0.75rem; font-size: var(--t-s); }
+  .fiche .vignette img { aspect-ratio: 16 / 9; }
+  .fiche .actions { margin-top: 0; }
+  .schema__autres { border-top: 1px solid var(--c-fg); padding-top: var(--u); }
+  .schema__autres ul { list-style: none; padding: 0; display: grid; gap: 0 var(--u); grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+  .schema__autres a { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; border-bottom: 1px solid var(--c-line); font-size: var(--t-s); }
+  .schema__autres a:hover { color: var(--c-brun); }
+  .schema__autres a:hover .repere { border-style: solid; }
+</style>

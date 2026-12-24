@@ -1,7 +1,7 @@
 // Contenu de Côté Meuse (sources : data/restaurants/cote-meuse/donnees.json + dossier.md, recherche du 30/11/2026).
 // Hypothèses de la variante awwwards :
-// - Heures d'ouverture inconnues : jeudi au samedi soir et dimanche midi (site actuel). Les plages horaires affichées
-//   (18 h à 22 h, 12 h à 15 h) sont ILLUSTRATIVES (placeholder: true), à confirmer par le client.
+// - Heures d'ouverture inconnues : jeudi au samedi soir et dimanche midi (site actuel). Des plages précises
+//   ne sont pas affichées : seuls les jours et le service (soir, midi) le sont (placeholder: true).
 // - Le menu du midi du jeudi au samedi évoqué par Paris Match (2024) n'est pas repris (à confirmer).
 // - Aucun prix à l'unité n'est publié par le client : seuls le menu 3 services (48 €) et le réveillon (68 €) sont affichés.
 // - Aucun avis, note, distinction inventés ; notes TripAdvisor / Tablebooker du dossier non reprises (non vérifiées).
@@ -30,11 +30,11 @@ export const adresse = { rue: 'Quai des Chasseurs Ardennais', numero: '3', cp: '
 export const planUrl =
   'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Quai des Chasseurs Ardennais 3, 5000 Namur');
 
-/** Horaires : jours réels (site actuel), plages horaires illustratives. */
+/** Horaires : jours et services réels (site actuel). Heures précises inconnues, non affichées. */
 export const horaires = [
   { jours: 'Lundi, mardi, mercredi', detail: 'Fermé', placeholder: false },
-  { jours: 'Jeudi, vendredi, samedi', detail: `Le soir, de 18${NB}h à 22${NB}h`, placeholder: true },
-  { jours: 'Dimanche', detail: `Le midi, de 12${NB}h à 15${NB}h`, placeholder: true },
+  { jours: 'Jeudi, vendredi, samedi', detail: 'Le soir', placeholder: true },
+  { jours: 'Dimanche', detail: 'Le midi', placeholder: true },
 ] as const;
 
 export const menu = {

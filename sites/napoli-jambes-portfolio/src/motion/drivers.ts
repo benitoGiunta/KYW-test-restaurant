@@ -190,7 +190,7 @@ function marquee() {
   let v = 0;
   const off = onScroll((s) => { v = s.velocity; });
   const tick = (_t: number, dt: number) => {
-    x -= (0.06 + Math.min(Math.abs(v), 40) * 0.01) * dt;
+    x -= Math.min(Math.abs(v), 40) * 0.01 * dt; // immobile sans défilement
     if (x <= -moitie) x += moitie;
     piste.style.transform = `translate3d(${x}px,0,0)`;
   };
@@ -202,29 +202,15 @@ function marquee() {
 function idle() {
   const plat = document.querySelector<HTMLElement>('[data-levite]');
   if (!plat || prefersReducedMotion()) return;
-  const t = gsap.to(plat, { y: -6, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  const t = gsap.to(plat, { y: -6, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: 1 });
   ScrollTrigger.create({ trigger: plat, start: 'top bottom', end: 'bottom top', onToggle: (st) => (st.isActive ? t.play() : t.pause()) });
 }
 
-/* Disque CTA : rotation continue sur le ticker, ×3 au survol, immobile en reduced. */
+/* Disque CTA : le texte circulaire tourne avec le défilement (pas de boucle), immobile en reduced. */
 function disque() {
-  const disques = q('[data-disque]');
-  if (!disques.length || prefersReducedMotion()) return;
-  const offs: (() => void)[] = [];
-  disques.forEach((d) => {
-    const svg = d.querySelector<SVGElement>('[data-disque-texte]');
-    if (!svg) return;
-    let a = 0;
-    let vitesse = 1;
-    const tick = (_t: number, dt: number) => { a = (a + 0.018 * vitesse * dt) % 360; svg.style.transform = `rotate(${a}deg)`; };
-    const on = () => { vitesse = 3; };
-    const offh = () => { vitesse = 1; };
-    gsap.ticker.add(tick);
-    d.addEventListener('pointerenter', on);
-    d.addEventListener('pointerleave', offh);
-    offs.push(() => { gsap.ticker.remove(tick); d.removeEventListener('pointerenter', on); d.removeEventListener('pointerleave', offh); });
-  });
-  return () => offs.forEach((f) => f());
+  const svgs = q<SVGElement>('[data-disque-texte]');
+  if (!svgs.length || prefersReducedMotion()) return;
+  return onScroll(() => { svgs.forEach((s) => { s.style.transform = `rotate(${(window.scrollY * 0.15) % 360}deg)`; }); });
 }
 
 /* Hero : les 5 couches de la pizza tombent à l'entrée (teaser de « ça s'empile »), puis suivent le pointeur

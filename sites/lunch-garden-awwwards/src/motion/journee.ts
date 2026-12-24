@@ -1,6 +1,6 @@
 // Module pilote « La journée continue » (patterns.md § 1). Une variable : l'heure de la journée, 8 h 30 à 21 h 30.
 // Sources : le défilement de la page (la page est la journée), le pointeur (on pointe une heure sur la règle,
-// et une légère avance ou un léger retard selon la position du pointeur), le repos (la trotteuse court).
+// et une légère avance ou un léger retard selon la position du pointeur), le repos (un passage de la trotteuse).
 // Consommateurs : chaque règle de la page (curseur, étiquette d'heure, bande allumée, trotteuse, repère « maintenant »).
 // Mouvement réduit : ni défilement ni trotteuse ; le curseur se pose sur l'heure réelle de Bruxelles.
 import { gsap } from 'gsap';
@@ -19,6 +19,7 @@ type Regle = {
 let regles: Regle[] = [];
 let debut = D; // heure du haut de page : maintenant si c'est ouvert, sinon 8 h 30
 let cible = D; // heure issue du défilement : le reste de la journée, de debut à 21 h 30
+let passage = -1; // instant de départ du passage unique de la trotteuse (remis à -1 à chaque page)
 
 /** Heure décimale à Bruxelles, quel que soit le fuseau du visiteur. */
 export function heureBruxelles(d = new Date()) {
@@ -64,7 +65,9 @@ function poser(r: Regle, h: number, trot: number) {
 
 function tick() {
   const k = 1 - Math.pow(0.88, gsap.ticker.deltaRatio());
-  const trot = (idle.t / 9) % 1; // la trotteuse traverse la règle en 9 s, à vitesse constante
+  // la trotteuse traverse la règle une seule fois à l’arrivée sur la page (4,5 s), sans boucle
+    if (passage < 0) passage = idle.t;
+    const trot = Math.min(1, (idle.t - passage) / 4.5);
   for (const r of regles) {
     if (!r.vu) continue;
     const but = r.pointe ?? gsap.utils.clamp(D, F, cible + idle.x * 0.6); // ± 18 min selon le pointeur
@@ -118,6 +121,7 @@ export function startJournee() {
     debut = ouvert ? now : D;
     cible = debut;
     for (const r of regles) r.cur = debut;
+    passage = -1;
     const premiers = regles.filter((r) => r.el.getBoundingClientRect().top < innerHeight);
     for (const r of premiers) {
       r.intro.k = 0;

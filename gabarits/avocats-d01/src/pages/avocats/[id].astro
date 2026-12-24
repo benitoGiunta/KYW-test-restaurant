@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { site, type Avocat } from '../../data/site';
+import { classeur } from '../../data/dossiers';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.avocats.map((a) => ({ params: { id: a.id }, props: { a } }));
+}
+const { a } = Astro.props as { a: Avocat };
+const pubs = site.publications.filter((p) => p.auteur === a.id);
+// La vignette de faible définition reste petite.
+---
+<Base title={a.nom} description={`${a.nom}, avocat au barreau de ${site.cabinet.barreau}.`}>
+  <div class="wrap fiche">
+    <figure class="fiche__photo">
+      {a.photo ? <Photo src={a.photo} alt={`Portrait de ${a.nom}`} critical /> : <span class="portraits__initiales">Portrait non publié</span>}
+    </figure>
+    <div class="farde">
+      <span class="farde__onglet">{a.role === 'associé' ? 'Avocat associé' : 'Collaboration'}</span>
+      <div class="stack">
+        <h1>{a.nom}</h1>
+        {a.inscription && <p>Inscription au barreau : {a.inscription}</p>}
+        {a.presentation && <p class="lead">{a.presentation}</p>}
+        {a.parcours && <><h2>Parcours</h2><ul class="registre">{a.parcours.split('\n').filter(Boolean).map((l) => <li><span class="registre__ligne"><span class="registre__cote">{l.match(/\b(19|20)\d{2}\b/)?.[0] ?? ''}</span><span class="registre__titre">{l}</span></span></li>)}</ul></>}
+        {a.langues && <p>Langues : {a.langues.join(', ')}</p>}
+        {a.publications.length > 0 && <><h2>Publications</h2><ul>{a.publications.map((p) => <li>{p}</li>)}</ul></>}
+        {a.publications.length === 0 && pubs.length > 0 && <><h2>Publications</h2><ul>{pubs.map((p) => <li>{p.titre}{p.resume && `. ${p.resume}`}</li>)}</ul></>}
+        {a.email && <p><a class="link" href={`mailto:${a.email}`}>{a.email}</a></p>}
+        <div class="actions"><a class="btn btn--primary" href={u('/exposer/')}>Exposer ma situation</a></div>
+      </div>
+    </div>
+  </div>
+  <section class="section"><div class="wrap">
+    <h2 class="section__title" data-split="lines">Matières préférentielles</h2>
+    <ul class="registre">
+      {a.matieres.map((id) => classeur(id)).filter(Boolean).map((c) => <li><a href={u(`/matieres/${c.id}/`)}><span class="registre__cote">{c.prefixe}</span><span class="registre__titre">{c.nom}</span><span class="registre__ou">{c.dossiers.filter((d) => d.reponse).length} extraits</span></a></li>)}
+    </ul>
+  </div></section>
+</Base>
+
+<style>
+  .fiche { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gutter); align-items: start; padding-block: 3rem 5rem; }
+  .fiche__photo { margin: 2.5rem 0 0; aspect-ratio: 4 / 5; background: var(--c-caisse); display: grid; place-items: center; overflow: clip; }
+  .fiche__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 42% 0; filter: grayscale(1); }
+  .fiche__photo :global(img[width='172']) { width: 172px; height: 172px; }
+  h1 { font-size: var(--t-xl); }
+  h2 { font-size: var(--t-m); }
+  @media (max-width: 767px) { .fiche { grid-template-columns: 1fr; } }
+</style>

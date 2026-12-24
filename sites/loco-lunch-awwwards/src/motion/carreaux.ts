@@ -38,7 +38,8 @@ function mosaique(root: HTMLElement, intro: gsap.core.Timeline) {
   let prochain = 0;
   let visible = true;
   let pret = false;
-  intro.add(() => { pret = true; prochain = idle.t + 2; });
+  intro.add(() => { pret = true; prochain = idle.t + 1.2; });
+  let restants = 2; // deux échanges puis repos : le mouvement s'arrête avant 5 s
   const st = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onToggle: (s) => { visible = s.isActive; } });
   const penche = gsap.quickTo(root, 'rotationY', { duration: 0.8, ease: ease.soft });
   const penche2 = gsap.quickTo(root, 'rotationX', { duration: 0.8, ease: ease.soft });
@@ -48,8 +49,9 @@ function mosaique(root: HTMLElement, intro: gsap.core.Timeline) {
     if (!visible) return;
     penche(idle.x * 10 + bascule.v * 4);
     penche2(-idle.y * 8);
-    if (!pret || idle.t < prochain) return;
-    prochain = idle.t + 2.2;
+    if (!pret || restants <= 0 || idle.t < prochain) return;
+    restants -= 1;
+    prochain = idle.t + 1.8;
     let i = Math.floor(Math.random() * faces.length);
     if (i === dernier) i = (i + 1) % faces.length;
     dernier = i;

@@ -1,0 +1,21 @@
+---
+// Un objet réel de l'établi (détourage ou recadrage d'une photo du client).
+import type { Lot } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { lot: Lot; sizes?: string; eager?: boolean; priorite?: boolean; decoratif?: boolean }
+const { lot, sizes = '(max-width: 767px) 60vw, 24vw', eager = false, priorite = false, decoratif = false } = Astro.props;
+const o = lot.objet;
+const petit = o.src.replace('.webp', '-600.webp');
+---
+<img
+  class:list={['objet', `objet--${lot.id}`, { 'objet--detoure': o.detoure }]}
+  src={asset(o.src)}
+  srcset={`${asset(petit)} ${o.petit}w, ${asset(o.src)} ${o.largeur}w`}
+  sizes={sizes}
+  width={o.largeur}
+  height={o.hauteur}
+  alt={decoratif ? '' : o.alt}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={priorite ? 'high' : undefined}
+  decoding="async"
+/>

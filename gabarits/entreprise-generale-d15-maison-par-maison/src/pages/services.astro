@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Rencontrer from '../components/Rencontrer.astro';
+import { site, magazine, numeros, numeroDe, fmtNumero } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+---
+<Base title="Services" description={`Construction neuve, rénovation, extensions, toiture, aménagements intérieurs et extérieurs : les services de ${e.nom} à ${e.adresse.commune}.`}>
+  <header class="tete wrap rubrique-tete">
+    <div>
+      <p class="numero">{magazine.titre} · Rubrique services</p>
+      <h1 class="tete__titre">Ce que l’entreprise construit et transforme</h1>
+      <p class="lead">{e.nom}, {e.adresse.commune}. Chaque métier renvoie aux numéros où on le voit à l’œuvre.</p>
+    </div>
+    <nav class="dans-rubrique" aria-label="Dans cette rubrique">
+      <p class="numero">Dans cette rubrique</p>
+      <ol>{site.services.map((s, i) => <li><a href={`#${s.id}`}><span class="numero">{String(i + 1).padStart(2, '0')}</span> {s.nom}</a></li>)}</ol>
+    </nav>
+  </header>
+
+  <div class="wrap" style="padding-bottom: calc(var(--u) * 5)">
+    {site.services.map((s, i) => (
+      <section class:list={['rubrique', i % 2 === 1 && 'rubrique--droite', i % 3 === 0 && 'rubrique--grande']} id={s.id}>
+        <div class="rubrique__photo">{s.photo && <span class="cadre"><Photo src={s.photo} alt="" critical={i === 0} mobile={s.photoMobile} /></span>}</div>
+        <div class="rubrique__texte stack">
+          <p class="numero">{String(i + 1).padStart(2, '0')} / {String(site.services.length).padStart(2, '0')}</p>
+          <h2>{s.nom}</h2>
+          <p class="lead">{s.resume}</p>
+          <ul class="liste">{s.inclus.map((x) => <li>{x}</li>)}</ul>
+          <p>
+            {numeros.filter((n) => n.services.includes(s.id)).map((n) => (
+              <><a class="link" href={u(`/numeros/${n.slug}/`)}>{fmtNumero(numeroDe(n.slug))}, {n.titre}</a><br /></>
+            ))}
+          </p>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <section class="section papier">
+    <div class="wrap duo">
+      <h2 class="section__title">Aides</h2>
+      <div class="stack">
+        {site.aides.map((a) => (
+          <div class="stack">
+            <h3>{a.nom}{(a.illustratif || a.placeholder) && <span class="pastille">exemple</span>}</h3>
+            <p>{a.texte}</p>
+            <p><a class="link" href={a.lien_officiel} rel="noopener">Conditions sur le site officiel du SPF Finances</a></p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Rencontrer />
+</Base>

@@ -1,0 +1,268 @@
+---
+// Signature : le plateau. On glisse un volume de la réserve contre la maison (Draggable + inertie, hitTest sur le
+// polygone de sa zone au sol) ; il s'emboîte avec un petit rebond et sa fiche passe du dessin à la photo.
+// Clavier et toucher : boutons « Poser » et zones au sol cliquables. Pas de glisser en 767 px et moins.
+import Dessin from './Dessin.astro';
+import Photo from './Photo.astro';
+import { site, volumes, volumeInitial, telHref } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+const initial = volumeInitial ? [volumeInitial] : [];
+---
+<section class="plateau wrap" data-plateau aria-labelledby="titre-plateau">
+  <div class="plateau__scene">
+    <div class="plateau__titre">
+      <h1 id="titre-plateau">Agrandir, <span>à la main</span></h1>
+      <p>Posez un volume contre la maison et voyez ce que {e.nom} réalise, à {e.adresse.commune} et alentour.</p>
+      <p class="plateau__tel"><a class="link" href={telHref()}>{e.telephone}</a> · devis gratuit</p>
+    </div>
+    <Dessin class="plateau__dessin" poses={volumes.map((v) => v.id)} actifs={initial} zones label="Maison dessinée en axonométrie, avec les volumes posés contre elle" />
+  </div>
+
+  <div class="reserve">
+    <h2 class="reserve__titre">Les volumes</h2>
+    <ul class="reserve__liste">
+      {volumes.map((v) => {
+        const pose = initial.includes(v.id);
+        return (
+          <li class:list={['reserve__item', { 'is-pose': pose }]} data-reserve={v.id} style={`--v: var(--c-${v.id})`}>
+            <span class="reserve__poignee" data-poignee={v.id} aria-hidden="true"><Dessin seul={v.id} class="reserve__dessin" /></span>
+            <button type="button" class="reserve__poser" data-poser={v.id} aria-pressed={String(pose)}>
+              <span data-verbe>{pose ? 'Retirer' : 'Poser'}</span> <span class="reserve__nom">{v.nom.toLowerCase()}</span>
+            </button>
+            <a class="reserve__nojs link" href={`#${v.id}`}>{v.nom}</a>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="reserve__aide">Ou glissez un bloc contre la maison.</p>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-annonce></p>
+
+  <div class="fiches">
+    <p class="fiches__vide" data-vide hidden={initial.length > 0}>Aucun volume posé pour l'instant. Choisissez-en un&nbsp;: sa fiche s'affiche ici.</p>
+    {volumes.map((v) => (
+      <article class="fiche" data-fiche={v.id} style={`--v: var(--c-${v.id})`} hidden={!initial.includes(v.id)}>
+        <figure class="fiche__media">
+          {v.photo ? (
+            <>
+              <Photo src={v.photo} alt={v.alt} />
+              <div class="fiche__calque" data-calque aria-hidden="true"><Dessin seul={v.id} /></div>
+            </>
+          ) : (
+            <div class="fiche__sansphoto"><Dessin seul={v.id} /><p>Pas encore de photo publiée.</p></div>
+          )}
+        </figure>
+        <div class="fiche__texte">
+          <h2>{v.nom}</h2>
+          <p>{v.phrase}</p>
+          <ul>{v.travaux.slice(0, 4).map((t) => <li>{t}</li>)}</ul>
+          <div class="actions">
+            <a class="btn btn--volume" href={`${u('/devis/')}?volume=${v.id}`}>Demander un devis pour {v.ce}</a>
+            <a class="link" href={`#${v.id}`}>Voir le détail</a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { Draggable } from 'gsap/Draggable';
+  import { InertiaPlugin } from 'gsap/InertiaPlugin';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onPage, isTouch, prefersReducedMotion } from '../engine';
+  gsap.registerPlugin(Draggable, InertiaPlugin, ScrollTrigger);
+
+  const EMBOITER = { duration: 0.45, ease: 'back.out(1.6)' };
+
+  onPage(({ intro }) => {
+    const plateau = document.querySelector<HTMLElement>('[data-plateau]');
+    if (!plateau) return;
+    const dessin = plateau.querySelector<SVGSVGElement>('.plateau__dessin')!;
+    const anime = !prefersReducedMotion();
+    const glisser = anime && !isTouch() && matchMedia('(min-width: 768px)').matches;
+    const groupe = (id: string) => dessin.querySelector<SVGGElement>(`[data-volume="${id}"]`)!;
+    const zone = (id: string) => dessin.querySelector<SVGPolygonElement>(`[data-zone="${id}"]`)!;
+    const item = (id: string) => plateau.querySelector<HTMLElement>(`[data-reserve="${id}"]`)!;
+    const nom = (id: string) => item(id).querySelector('.reserve__nom')!.textContent!.trim();
+    const poses: string[] = [...dessin.querySelectorAll<SVGGElement>('.dessin__volume.is-pose')].map((g) => g.dataset.volume!);
+    const drags = new Map<string, Draggable>();
+    let actif = poses.at(-1) ?? '';
+
+    // État des boutons, zones, réserve et fiches.
+    const etat = () => {
+      plateau.querySelectorAll<SVGElement>('[data-zone]').forEach((z) => z.classList.toggle('is-occupee', poses.includes(z.dataset.zone!)));
+      plateau.querySelectorAll<HTMLButtonElement>('[data-poser]').forEach((b) => {
+        const pose = poses.includes(b.dataset.poser!);
+        b.setAttribute('aria-pressed', String(pose));
+        b.querySelector('[data-verbe]')!.textContent = pose ? 'Retirer' : 'Poser';
+        item(b.dataset.poser!).classList.toggle('is-pose', pose);
+        const d = drags.get(b.dataset.poser!);
+        if (d) pose ? d.disable() : d.enable();
+      });
+    };
+
+    // La fiche du volume actif : le dessin cède la place à la photo.
+    const fiche = (id: string) => {
+      if (id === actif) return;
+      actif = id;
+      plateau.querySelector<HTMLElement>('[data-vide]')!.hidden = !!id;
+      plateau.querySelectorAll<HTMLElement>('[data-fiche]').forEach((f) => (f.hidden = f.dataset.fiche !== id));
+      document.dispatchEvent(new CustomEvent('plateau:actif', { detail: id }));
+      const f = plateau.querySelector<HTMLElement>(`[data-fiche="${id}"]`);
+      if (!f || !anime) return;
+      const calque = f.querySelector('[data-calque]');
+      const tl = gsap.timeline();
+      if (calque) {
+        tl.fromTo(calque, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.6, ease: 'power2.inOut' }, 0.35);
+        tl.fromTo(f.querySelector('.fiche__media img'), { scale: 1.04 }, { scale: 1, duration: 1, ease: 'power3.out' }, 0.35);
+      }
+      tl.fromTo(f.querySelectorAll('.fiche__texte > *'), { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, stagger: 0.05, ease: 'power3.out' }, 0.1);
+    };
+
+    // Emboîter : le volume arrive (du bloc glissé, ou d'en haut) et s'accroche avec un petit rebond.
+    const emboiter = (id: string, depart?: gsap.TweenVars) => {
+      const g = groupe(id);
+      g.classList.add('is-pose');
+      if (!anime) return;
+      gsap.killTweensOf(g);
+      gsap.fromTo(g, { transformOrigin: '50% 100%', ...(depart ?? { y: -70, autoAlpha: 0 }) }, { x: 0, y: 0, scale: 1, autoAlpha: 1, ...EMBOITER });
+    };
+    const retirer = (id: string) => {
+      const g = groupe(id);
+      const fin = () => { g.classList.remove('is-pose'); gsap.set(g, { clearProps: 'transform,opacity,visibility' }); };
+      if (!anime) return fin();
+      gsap.killTweensOf(g);
+      gsap.to(g, { y: -50, autoAlpha: 0, duration: 0.28, ease: 'power2.in', onComplete: fin });
+    };
+
+    const poser = (id: string, depart?: gsap.TweenVars) => {
+      if (!poses.includes(id)) {
+        poses.push(id);
+        emboiter(id, depart);
+        plateau.querySelector('[data-annonce]')!.textContent = `${nom(id)} posé contre la maison. Sa fiche est affichée sous le plateau.`;
+      }
+      etat();
+      fiche(id);
+    };
+    const basculer = (id: string) => {
+      const i = poses.indexOf(id);
+      if (i < 0) return poser(id);
+      poses.splice(i, 1);
+      retirer(id);
+      plateau.querySelector('[data-annonce]')!.textContent = `${nom(id)} retiré.`;
+      etat();
+      fiche(poses.at(-1) ?? '');
+    };
+
+    const clic = (ev: Event) => {
+      const cible = (ev.target as Element).closest<HTMLElement | SVGElement>('[data-poser], [data-zone], [data-volume]');
+      if (!cible || !plateau.contains(cible)) return;
+      if (cible.dataset.poser) basculer(cible.dataset.poser);
+      else if (cible.dataset.zone) poser(cible.dataset.zone);
+      else if (cible.closest('.plateau__dessin')) fiche(cible.dataset.volume!); // un volume posé : sa fiche
+    };
+    plateau.addEventListener('click', clic);
+
+    // Le glisser (pointeur fin, 768 px et plus, mouvement permis).
+    const oscillations: gsap.core.Tween[] = [];
+    if (glisser) {
+      const ctm = () => dessin.getScreenCTM();
+      const dedans = (poly: SVGPolygonElement, x: number, y: number) => {
+        const m = ctm();
+        if (!m) return false;
+        return poly.isPointInFill(new DOMPoint(x, y).matrixTransform(m.inverse()));
+      };
+      plateau.querySelectorAll<HTMLElement>('[data-poignee]').forEach((p, i) => {
+        const id = p.dataset.poignee!;
+        const svg = p.querySelector('svg')!;
+        const z = zone(id);
+        const osc = gsap.to(svg, { y: -2, duration: 1.4 + i * 0.17, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * 0.3 });
+        oscillations.push(osc);
+        let survol = false;
+        let bouge = false;
+        // À la prise, le bloc grandit à l'échelle du plateau pour qu'on voie ce qu'on pose.
+        const echelle = () => (dessin.getScreenCTM()?.a || 1) / (svg.getScreenCTM()?.a || 1);
+        InertiaPlugin.track(p, 'x,y');
+        const [d] = Draggable.create(p, {
+          type: 'x,y',
+          zIndexBoost: true,
+          minimumMovement: 4,
+          onPress() {
+            osc.pause();
+            gsap.to(svg, { y: -6, duration: 0.15, ease: 'power2.out' });
+            p.classList.add('is-souleve');
+          },
+          onDragStart() {
+            bouge = true;
+            gsap.to(svg, { scale: echelle(), transformOrigin: '50% 60%', duration: 0.3, ease: 'power3.out' });
+            plateau.classList.add('is-glisse');
+            z.classList.add('is-cible');
+          },
+          onDrag(this: Draggable) {
+            const ev = this.pointerEvent as PointerEvent;
+            survol = dedans(z, ev.clientX, ev.clientY) || this.hitTest(z, '45%');
+            z.classList.toggle('is-survol', survol);
+          },
+          onRelease(this: Draggable) {
+            p.classList.remove('is-souleve');
+            plateau.classList.remove('is-glisse');
+            z.classList.remove('is-cible', 'is-survol');
+            const lache = bouge;
+            bouge = false;
+            if (!lache) { gsap.to(svg, { y: 0, duration: 0.2, onComplete: () => { osc.restart(true); } }); return; }
+            if (survol) {
+              survol = false;
+              const g = groupe(id);
+              g.classList.add('is-pose');
+              gsap.set(g, { clearProps: 'transform' });
+              const a = svg.getBoundingClientRect();
+              const b = g.getBoundingClientRect();
+              const k = 1 / (ctm()?.a || 1);
+              const depart = {
+                x: (a.left + a.width / 2 - (b.left + b.width / 2)) * k,
+                y: (a.bottom - b.bottom) * k,
+                scale: a.width / b.width,
+                autoAlpha: 1,
+              };
+              gsap.set(p, { x: 0, y: 0 });
+              gsap.set(svg, { y: 0, scale: 1 });
+              osc.restart(true);
+              poser(id, depart);
+            } else {
+              gsap.to(svg, { y: 0, scale: 1, duration: 0.4, ease: 'power3.out', onComplete: () => { osc.restart(true); } });
+              gsap.to(p, { inertia: { x: { velocity: 'auto', end: 0 }, y: { velocity: 'auto', end: 0 }, duration: { min: 0.35, max: 0.9 } } });
+            }
+          },
+        });
+        drags.set(id, d);
+      });
+      // Pas d'oscillation hors écran.
+      ScrollTrigger.create({ trigger: plateau, start: 'top bottom', end: 'bottom top', onToggle: (st) => oscillations.forEach((t) => (st.isActive ? t.resume() : t.pause())) });
+      plateau.classList.add('peut-glisser');
+    }
+
+    etat();
+
+    // Entrée : les volumes glissent en réserve, puis le volume initial s'emboîte.
+    if (anime) {
+      const items = plateau.querySelectorAll('.reserve__item');
+      gsap.set(items, { x: 36, autoAlpha: 0 });
+      const initiaux = [...poses];
+      initiaux.forEach((id) => gsap.set(groupe(id), { y: -70, autoAlpha: 0 }));
+      intro.add(() => {
+        gsap.to(items, { x: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08, ease: 'power3.out' });
+        initiaux.forEach((id, n) => gsap.to(groupe(id), { y: 0, autoAlpha: 1, delay: 0.35 + n * 0.1, ...EMBOITER }));
+      }, 0);
+    }
+
+    return () => {
+      plateau.removeEventListener('click', clic);
+      plateau.classList.remove('peut-glisser', 'is-glisse');
+      drags.forEach((d) => d.kill());
+    };
+  });
+</script>

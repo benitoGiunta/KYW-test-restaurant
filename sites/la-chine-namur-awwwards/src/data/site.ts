@@ -9,7 +9,7 @@ export const site = {
   name: 'La Chine',
   enseigne: 'Restaurant La Chine',
   url: 'https://kyw-test-restaurant.vercel.app/la-chine-namur/awwwards/',
-  description: 'La Chine, restaurant chinois familial à Namur, Chaussée de Louvain 165. Carte de 104 plats numérotés, canard laqué, dim sum, salle, jardin ou emporter.',
+  description: 'La Chine, restaurant chinois familial à Namur, Chaussée de Louvain 165. Carte de 104 plats numérotés, canard laqué et dim sum, en salle, au jardin ou à emporter.',
   telephone: `081${nbsp}41${nbsp}47${nbsp}88`,
   telephoneHref: '+3281414788',
   email: 'info@lachinenamur.be',
@@ -41,16 +41,16 @@ export const plat = (n: number) => {
 
 /** Numéros mis en avant (tous réels, carte 2026). `placeholder: false` : aucune donnée fictive. */
 export const maison = [
-  { n: 75, note: 'Le canard laqué a sa propre famille à la carte, celui-ci est le spécial de Pékin.', placeholder: false },
-  { n: 30, note: 'La spécialité maison, en entrée.', placeholder: false },
-  { n: 24, note: 'Dim sum cuits à la vapeur.', placeholder: false },
-  { n: 100, note: 'Marmite du Sichuan, aux fruits de mer.', placeholder: false },
+  { n: 75, note: 'Le spécial de Pékin, dans la famille des canards.', placeholder: false },
+  { n: 30, note: 'À choisir parmi les entrées.', placeholder: false },
+  { n: 24, note: 'Se commande aussi parmi les entrées.', placeholder: false },
+  { n: 100, note: 'Dans la famille des spécialités chinoises.', placeholder: false },
 ];
 
 export const histoire = [
   'La Chine est une entreprise familiale, tenue depuis plusieurs générations par la famille Chen.',
   'D’après le restaurant, tout a commencé dans les années 80 avec La Chine Jemappes. La maison de Namur a ouvert en 2000, après le succès de la première.',
-  'Aujourd’hui encore, la famille vous accueille Chaussée de Louvain, en salle, au jardin quand il fait beau, ou à emporter.',
+  'La famille vous reçoit Chaussée de Louvain, en salle ou au jardin quand il fait beau. Les plats se commandent aussi à emporter.',
 ];
 
 export const equipe = [{ nom: 'La famille Chen', role: 'Propriétaires et accueil', placeholder: false }];

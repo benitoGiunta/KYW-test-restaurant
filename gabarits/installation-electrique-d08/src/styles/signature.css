@@ -1,0 +1,84 @@
+/* d08 phase 2 : signature (insertion des modules, cran), module devenu panneau, états par rôle.
+   Règle : GSAP n'anime ici que des variables CSS (--in, --cran, --plein) ; aucune transform posée par GSAP
+   sur ces éléments, donc les translate CSS (survol, repli) ne se battent jamais avec lui. */
+@property --sort { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+/* ---------- Ouverture de l'accueil : titre en haut, chapô et actions calés sur le bas du rack ---------- */
+.ouverture--accueil .ouverture__grille { align-items: stretch; }
+.ouverture--accueil .ouverture__texte { grid-column: 1 / span 6; display: flex; flex-direction: column; justify-content: space-between; gap: calc(var(--u) * 3); padding-top: 0; }
+.ouverture--accueil .ouverture__titre { font-size: min(6.5rem, 15.5cqi); line-height: 0.98; margin: 0; }
+.ouverture--accueil .actions { margin-top: calc(var(--u) * 2); }
+@media (max-width: 899px) { .ouverture--accueil .ouverture__texte { grid-column: 1 / -1; } }
+
+/* ---------- Le rack dessiné : emplacements U vides, vis, cran ---------- */
+.rack { position: relative; }
+.rack__slot { position: relative; }
+/* Emplacement vide (visible avant l'insertion) : cadre fin et deux trous de fixation par côté. */
+.rack__slot::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  border: 1px dashed var(--c-line);
+  background:
+    radial-gradient(circle, var(--c-fg) 0 1.5px, transparent 2px) 6px 8px / 8px 8px no-repeat,
+    radial-gradient(circle, var(--c-fg) 0 1.5px, transparent 2px) 6px calc(100% - 8px) / 8px 8px no-repeat,
+    radial-gradient(circle, var(--c-fg) 0 1.5px, transparent 2px) calc(100% - 6px) 8px / 8px 8px no-repeat,
+    radial-gradient(circle, var(--c-fg) 0 1.5px, transparent 2px) calc(100% - 6px) calc(100% - 8px) / 8px 8px no-repeat;
+  opacity: 0.55;
+}
+/* Les modules entrent par la droite et sont coupés au bord droit de la baie (comme glissés derrière le montant). */
+.rack__baie { clip-path: inset(-14px -4px -14px -14px); overflow: clip; overflow-clip-margin: 14px; }
+/* Vis : croix gravée dans les deux têtes déjà dessinées (::before / ::after du module). */
+.mod::before, .mod::after { background: linear-gradient(currentColor, currentColor) center / 1px 5px no-repeat, linear-gradient(currentColor, currentColor) center / 5px 1px no-repeat; }
+/* Position : insertion (--in 0 → 1), cran (--cran), sortie au survol (--sort, transitionnée). */
+.mod {
+  translate: calc((1 - var(--in, 1)) * 110% + var(--cran, 0px) + var(--sort)) 0;
+  transition: --sort 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* État de départ posé avant le premier rendu (html.motion vient du script en tête) : rien ne saute. */
+.motion .rack .mod { --in: 0; }
+/* Survol et focus : le module sort de 8 px (vers la droite, l'axe par lequel il est entré). */
+@media (hover: hover) { a.mod:hover { --sort: 8px; } }
+a.mod:focus-visible { --sort: 8px; }
+a.mod:active { --sort: 3px; transition-duration: 0.1s; }
+/* Le module de la page courante : sorti et marqué par un filet, pas par un contour bleu. */
+.mod[aria-current='true'] { outline: 0; box-shadow: inset 0 0 0 1px currentColor; }
+
+/* ---------- Le module devient le panneau (accueil, au défilement) ---------- */
+/* Géométrie de départ : un module dans la colonne du rack (desktop), une bande en mobile. */
+.panneau[data-panel] { --cl: calc(50% + var(--gutter) / 2); --cr: max(var(--gutter), (100% - 82rem) / 2); --cb: calc(100% - 13rem); }
+@media (max-width: 899px) { .panneau[data-panel] { --cl: var(--gutter); --cr: var(--gutter); --cb: calc(100% - 9rem); } }
+.motion.js .panneau[data-panel] {
+  clip-path: inset(0 calc((1 - var(--plein, 0)) * var(--cr)) calc((1 - var(--plein, 0)) * var(--cb)) calc((1 - var(--plein, 0)) * var(--cl)));
+}
+
+/* ---------- États par rôle ---------- */
+/* Boutons : l'aplat entre par la droite (le verbe insérer), le texte change avec lui. */
+.btn {
+  --fill: var(--c-fg);
+  background-image: linear-gradient(var(--fill), var(--fill));
+  background-size: 0% 100%; background-position: 100% 0; background-repeat: no-repeat;
+  transition: background-size 0.45s cubic-bezier(0.7, 0, 0.2, 1), color 0.3s, border-color 0.3s;
+}
+@media (hover: hover) { .btn:hover { background-size: 100% 100%; } }
+.btn:focus-visible { background-size: 100% 100%; }
+.btn:active { background-size: 100% 100%; }
+.panneau .btn { --fill: var(--c-blanc); }
+.panneau--ocre .btn { --fill: var(--c-encre); }
+.panneau--ocre .btn:hover, .panneau--ocre .btn:focus-visible { color: var(--c-blanc); }
+/* Navigation : le filet glisse depuis la droite. */
+.nav a { border-bottom: 0; background: linear-gradient(currentColor, currentColor) 100% 100% / 0% 1px no-repeat; transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.nav a:hover, .nav a:focus-visible, .nav a[aria-current='page'] { background-size: 100% 1px; }
+/* Types de locaux : le repère vert glisse à la ligne survolée. */
+.locaux__liste a { transition: padding-left 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s; }
+
+/* ---------- Bouton devis fixe (mobile) : s'efface tant que l'ouverture et son propre bouton sont à l'écran ---------- */
+@media (max-width: 599px) {
+  .btn--devis { transition: translate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), background-size 0.45s, color 0.3s; }
+  .devis-repli .btn--devis:not(:focus-visible) { translate: 0 calc(100% + var(--gutter) + 8px); }
+}
+
+/* ---------- Reduced motion : modules en place, panneaux pleins, aucun glissement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .mod, .btn, .nav a, .locaux__liste a { transition: none; }
+  .mod { translate: none; }
+  .panneau[data-panel] { clip-path: none; }
+}

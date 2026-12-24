@@ -1,0 +1,60 @@
+---
+// Formulaire court (accueil) ou complet (page devis). Sans serveur : composition d'un mailto.
+import Cochables from './Cochables.astro';
+import { site, parties, textes } from '../data/site';
+interface Props { complet?: boolean }
+const { complet = false } = Astro.props;
+const e = site.entreprise;
+---
+<form class="form" data-devis data-email={e.email} action={`mailto:${e.email}`} method="post" enctype="text/plain">
+  <label>Type de travaux
+    <select name="Type de travaux">
+      {textes.typesTravaux.map((t) => <option value={t}>{t}</option>)}
+    </select>
+  </label>
+  {complet ? (
+    <Cochables name="Partie" valeur="court" legende="Parties concernées" autre sizes="(min-width: 900px) 11vw, 45vw" />
+  ) : (
+    <fieldset>
+      <legend>Parties concernées</legend>
+      <div class="coches">
+        {parties.map((p) => <label class="coche"><input type="checkbox" name="Partie" value={p.court} data-partie={p.id} /> <span>{p.court}</span></label>)}
+        <label class="coche"><input type="checkbox" name="Partie" value="Autre" data-partie="autre" /> <span>Autre</span></label>
+      </div>
+    </fieldset>
+  )}
+  <label>Commune<input name="Commune" autocomplete="address-level2" /></label>
+  {complet && (
+    <Fragment>
+      <label>Surface approximative (m²)<input name="Surface en m²" inputmode="numeric" /></label>
+      <label>Budget envisagé<input name="Budget envisagé" /></label>
+      <label>Échéance souhaitée<input name="Échéance" /></label>
+    </Fragment>
+  )}
+  <label class="form__large">Votre projet<textarea name="Message" rows="5" required></textarea></label>
+  <div class="form__large actions"><button class="btn btn--primary" type="submit">Préparer l'e-mail</button></div>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    // Préremplissage depuis le panneau final de l'enfilade et les pages service (?partie=…&type=…).
+    const q = new URLSearchParams(location.search);
+    for (const id of q.getAll('partie')) {
+      const c = form.querySelector<HTMLInputElement>(`[data-partie="${CSS.escape(id)}"]`);
+      if (c) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+    const type = q.get('type');
+    const select = form.querySelector('select');
+    if (type && select && [...select.options].some((o) => o.value === type)) select.value = type;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de devis')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

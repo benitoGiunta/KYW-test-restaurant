@@ -71,8 +71,8 @@ export const site: Restaurant = {
   carte: carteJson as Categorie[],
   menus: [],
   histoire: [
-    'Depuis 1986, El Greco célèbre avec passion et fierté les traditions culinaires familiales de la Grèce, à Namur.',
-    'À Bouge, rue de Sardanson, la carte suit ces traditions : un mezze à partager, l’agneau du giouvetsi mijoté plusieurs heures avec des pâtes grecques et de la feta, le poulpe grillé à l’huile d’olive de Crète et à la purée de fèves de Santorin, des grillades d’Angus et d’agneau.',
+    'Depuis 1986, El Greco cuisine à Namur selon les traditions familiales de la Grèce.',
+    'À Bouge, rue de Sardanson, la carte suit ces traditions avec un mezze à partager, l’agneau du giouvetsi mijoté plusieurs heures avec des pâtes grecques et de la feta, le poulpe grillé à l’huile d’olive de Crète et à la purée de fèves de Santorin, des grillades d’Angus et d’agneau.',
     'Côté boissons, la maison fait la place aux vins grecs (Limniona, Malagousia, Retsina) et à des cocktails comme le Santorini Sunset. Des clients citent aussi l’accueil de la patronne et la terrasse, calme aux beaux jours.',
   ],
   equipe: [],
@@ -169,7 +169,7 @@ export const guinguette = {
   manifeste: {
     titre: ['Une table grecque,', 'simple et généreuse'],
     motItalique: 'généreuse',
-    texte: 'Mezze à partager, agneau mijoté, poulpe grillé, grillades au feu, vins et cocktails grecs : la maison vous reçoit à Bouge, comme en famille.',
+    texte: 'La maison vous reçoit à Bouge comme en famille, avec des mezze à partager, de l’agneau mijoté, du poulpe grillé, des grillades, des vins et des cocktails grecs.',
   },
   finale: 'Kalí órexi !',
 };

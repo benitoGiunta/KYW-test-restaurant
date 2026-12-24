@@ -91,7 +91,7 @@ export interface Picto { categorie: string; picto: ObjetId }
 
 export const guinguette = {
   heroTitre: ['Poké bowls,', 'bento & gyoza'],
-  slogan: { texte: 'un bol, des baguettes, et le Marché Saint-Rémy', placeholder: true },
+  slogan: { texte: 'midi et soir, à commander en ligne', placeholder: true },
   objets: [
     { id: 'bol', label: 'Bol dessiné au trait', x: 6, y: 10, r: -10, taille: 160, mobile: true, mx: 4 },
     { id: 'baguettes', label: 'Baguettes dessinées au trait', x: 84, y: 8, r: 18, taille: 120, mobile: false },
@@ -121,8 +121,8 @@ export const guinguette = {
     { categorie: 'Mangajo', picto: 'citron' },
   ] as Picto[],
   manifeste: {
-    titre: ['Un bol, des baguettes,', 'et vous'],
-    motItalique: 'vous',
+    titre: ['Prenez vos', 'baguettes'],
+    motItalique: 'baguettes',
     texte: 'Du mercredi au dimanche, midi et soir. La commande se fait en ligne, sur Takeaway.com.',
   },
   finale: 'À table !',

@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import Titre from '../components/Titre.astro';
+import Appel from '../components/Appel.astro';
+import Rail from '../components/Rail.astro';
+import { site, adresseLigne } from '../data/site';
+const { entreprise, devis, services } = site;
+const libelles: Record<string, string> = {
+  type_travaux: 'Type de travaux', type_batiment: 'Type de bâtiment', annee_batiment: 'Année du bâtiment', commune: 'Commune',
+  pv_controle: 'PV de contrôle', photos_tableau: 'Photo du tableau', echeance: 'Échéance (acte ou chantier)', message: 'Message',
+};
+const batiments = ['Maison', 'Appartement', 'Commerce', 'Bureaux', 'Autre'];
+---
+<Base title="Devis et contact" description={`Contacter ${entreprise.nom} à ${entreprise.adresse.commune} : téléphone, e-mail, WhatsApp ou demande de devis avec une photo du tableau.`}>
+  <div class="wrap page">
+    <Titre petit blanc="Appelez." orange="Ou montrez-nous." />
+    <div class="contact">
+      <Appel />
+      <p>{entreprise.email && <a class="link" href={`mailto:${entreprise.email}`}>{entreprise.email}</a>}</p>
+      <p>{entreprise.whatsapp && <a class="link" href={entreprise.whatsapp} rel="noopener">WhatsApp</a>}</p>
+      <p>{adresseLigne()}</p>
+    </div>
+  </div>
+  <section class="clair">
+    <div class="wrap">
+      <h2 class="section__title">Demande de devis</h2>
+      <p>{devis.mention ?? 'Devis'}. Formulaire de démonstration : rien n’est envoyé.</p>
+      <form class="form" data-devis>
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+        {devis.champs.map((c) => (
+          <label class={c === 'message' ? 'large' : undefined} id={c === 'photos_tableau' ? 'photo-tableau' : undefined}>{libelles[c] ?? c}
+            {c === 'type_travaux' ? <select name={c}>{services.map((s) => <option>{s.nom}</option>)}</select>
+            : c === 'type_batiment' ? <select name={c}>{batiments.map((b) => <option>{b}</option>)}</select>
+            : c === 'message' ? <textarea name={c} rows="4"></textarea>
+            : c === 'photos_tableau' ? <input type="file" name={c} accept="image/*" />
+            : c === 'pv_controle' ? <input type="file" name={c} />
+            : c === 'echeance' ? <input type="date" name={c} />
+            : <input type="text" name={c} inputmode={c === 'annee_batiment' ? 'numeric' : undefined} />}
+          </label>
+        ))}
+        <button class="btn btn--signal" type="submit">Envoyer la demande</button>
+        <p role="status" data-devis-ok></p>
+      </form>
+    </div>
+  </section>
+  <Rail />
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    const go = (e: SubmitEvent) => {
+      e.preventDefault();
+      form.querySelector('[data-devis-ok]')!.textContent = 'Démonstration : la demande n’a pas été envoyée.';
+    };
+    form.addEventListener('submit', go);
+    return () => form.removeEventListener('submit', go);
+  });
+</script>

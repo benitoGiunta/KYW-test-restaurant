@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Notice from '../components/Notice.astro';
+import Appel from '../components/Appel.astro';
+import { controle } from '../data/notices';
+import { site } from '../data/site';
+const { conformite, forfaits } = site;
+const f = forfaits!.find((x) => x.nom.startsWith('Diagnostic'))!;
+---
+<Base title="Mise en conformité RGIE" description="PV de contrôle négatif, vente, nouveau raccordement : les étapes d’une mise en conformité électrique avec Dyvelec.">
+  <Notice titre="Rapport négatif : on commence par quoi ?" chapo="Les points qu’une mise en conformité touche le plus souvent, montrés sur la photo." lignes={controle} />
+  <section class="section section--surface">
+    <div class="wrap">
+      <h2 class="section__titre">Trois étapes</h2>
+      <ol class="etapes">{conformite.etapes.map((e) => <li><h3>{e.titre}</h3><p>{e.texte}</p></li>)}</ol>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap duo">
+      <div class="stack">
+        <h2 class="section__titre">Délais et documents</h2>
+        <p class="lead">Vente : {conformite.delai_legal}.</p>
+        {conformite.periodicite_habitation && <p>Dans une habitation, le contrôle a lieu {conformite.periodicite_habitation}.</p>}
+        <p class="muted">Documents à fournir selon le cas :</p>
+        <ul class="puces">{conformite.documents.map((d) => <li>{d}</li>)}</ul>
+      </div>
+      <div class="forfait">
+        <h3>{f.nom}</h3>
+        <p class="forfait__prix">à partir de {f.a_partir_de}</p>
+        <ul class="puces">{f.inclus.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+  <Appel titre="Vous avez le rapport ?" texte="Joignez le PV de contrôle et une photo du tableau à votre demande." />
+</Base>

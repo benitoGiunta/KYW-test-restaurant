@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import { panneau, memos } from '../lib/cabinet';
+import { u } from '../lib/url';
+---
+<Base title="Mémos" ton="noir">
+  <div class="page-tete">
+    <Affiche marque={String(memos.length)} titre="Mémos du cabinet" ton="noir" situation="Des réponses publiées par le cabinet, classées par matière."
+      cta={{ href: u('/rendez-vous/'), label: 'Prendre rendez-vous' }} />
+  </div>
+  {panneau.filter((m) => m.memos.length || m.publications.length).map((m) => (
+    <section class={`chapitre ton-${m.ton}`}>
+      <h2 class="chapitre__titre">{m.court}</h2>
+      <div class="duo">
+        <ul class="liste">{m.memos.map((x) => <li><a class="link" href={x.url} rel="noopener">{x.titre}</a></li>)}</ul>
+        {m.publications.length > 0 && (
+          <div class="bloc"><h3>Publications</h3>{m.publications.map((p) => <p>{p.titre}{p.resume && `. ${p.resume}`}</p>)}</div>
+        )}
+      </div>
+    </section>
+  ))}
+</Base>

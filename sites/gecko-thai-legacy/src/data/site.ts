@@ -34,7 +34,7 @@ const ferme = (jour: Jour, note = 'fermé'): Horaire => ({ jour, creneaux: [], n
 const namur: Etablissement = {
   id: 'namur',
   nom: 'Namur',
-  adresse: { rue: 'Rue de la Halle', numero: '1', cp: '5000', commune: 'Namur', repere: 'au cœur de la vieille ville, rue piétonne' },
+  adresse: { rue: 'Rue de la Halle', numero: '1', cp: '5000', commune: 'Namur', repere: 'dans la vieille ville, rue piétonne' },
   geo: { lat: 50.4629531, lon: 4.8655261 },
   telephone: '+32 81 41 48 88',
   horaires: [
@@ -116,7 +116,7 @@ export const site = {
     mot: 'Home made by Geckos',
     nature: 'depuis 2013 à Namur',
     sens: [
-      'Une cuisine thaïlandaise rapide, saine et authentique, ou en version fusion, préparée avec des ingrédients frais et de qualité.',
+      'Une cuisine thaïlandaise rapide et saine, classique ou en version fusion, préparée avec des ingrédients frais et de qualité.',
       'Pas de précuit, pas de réchauffé : chaque plat est cuisiné pour votre commande, plus ou moins épicé sur demande.',
     ],
   },
@@ -127,8 +127,8 @@ export const site = {
   ],
   traiteur: 'Des repas festifs sur mesure, à Namur et dans le Brabant wallon. Pour en parler, appelez l’un des deux Gecko ou écrivez-nous.',
   histoire: [
-    'Gecko Namur existe depuis 2013, dans la rue de la Halle, au cœur de la vieille ville. Grez-Doiceau en est le « frère cadet », chaussée de Wavre, en face du Colruyt.',
-    'La promesse est la même aux deux adresses : de la cuisine thaïlandaise rapide, saine et authentique, ou en version fusion, avec des ingrédients frais et de qualité, sans précuit ni réchauffé.',
+    'Gecko Namur existe depuis 2013, dans la rue de la Halle, dans la vieille ville. Grez-Doiceau en est le « frère cadet », chaussée de Wavre, en face du Colruyt.',
+    'La promesse est la même aux deux adresses : une cuisine thaïlandaise rapide et saine, classique ou en version fusion, avec des ingrédients frais et de qualité, sans précuit ni réchauffé.',
     'Les plats sont cuisinés à la commande et peuvent être préparés plus (ou moins) épicés sur demande. Les pictogrammes de la carte signalent les plats piquants ; pour les allergènes, demandez sur place.',
   ],
   valeurs: ['Cuisiné à la demande', 'Ingrédients frais et de qualité', 'Plus ou moins épicé sur demande', 'Fait maison'],
@@ -145,8 +145,8 @@ export const site = {
     photo('/photos/plat-curry-basilic.webp', 'Curry au lait de coco, basilic thaï et piments rouges', 800, 640),
     photo('/photos/plat-saute-oeuf.webp', 'Sauté haché au piment avec un œuf sur le plat', 640, 800),
     photo('/photos/soupe-raviolis.webp', 'Raviolis dans un bouillon, bol en métal', 800, 533),
-    photo('/photos/equipe-namur.webp', 'Trois femmes souriantes, l’équipe de Namur selon le site officiel (teinte sépia)', 869, 533),
-    photo('/photos/equipe-grez.webp', 'Deux portraits en cuisine, en tenue Gecko, l’équipe de Grez-Doiceau selon le site officiel (teinte sépia)', 917, 614),
+    photo('/photos/equipe-namur.webp', 'Trois femmes souriantes, l’équipe de Namur (teinte sépia)', 869, 533),
+    photo('/photos/equipe-grez.webp', 'Deux portraits en cuisine, en tenue Gecko, l’équipe de Grez-Doiceau (teinte sépia)', 917, 614),
     photo('/photos/logo-namur.webp', 'Logo Gecko Thai Kitchen & Take Away, version Namur', 500, 500),
     photo('/photos/logo-grez.webp', 'Logo Gecko Thai Kitchen & Take Away, version Grez-Doiceau', 494, 494),
   ],

@@ -54,17 +54,9 @@ function marquee() {
     }
     root.querySelectorAll<HTMLElement>('[data-marquee-etat]').forEach((e) => { e.textContent = texte; e.className = `marquee__etat ${etat}`; });
   };
-  // La piste translate de 50 % : chaque moitié doit couvrir la fenêtre (sinon un trou apparaît à droite en fin de cycle).
-  const piste = root.querySelector<HTMLElement>('.marquee__piste');
-  const modele = piste?.querySelector<HTMLElement>('.marquee__groupe');
-  const clones: HTMLElement[] = [];
-  if (piste && modele && modele.offsetWidth > 0) {
-    const n = Math.ceil(Math.max(window.innerWidth, window.screen?.width || 0) / modele.offsetWidth);
-    for (let k = 0; k < n * 2 - 2; k++) { const c = modele.cloneNode(true) as HTMLElement; c.setAttribute('aria-hidden', 'true'); piste.appendChild(c); clones.push(c); }
-  }
   peindre();
   const id = window.setInterval(peindre, 60_000);
-  return () => { window.clearInterval(id); clones.forEach((c) => c.remove()); };
+  return () => { window.clearInterval(id); };
 }
 
 /** Barre de navigation mobile défilante : le lien de la page courante reste visible, sans faire défiler la page. */
@@ -152,7 +144,7 @@ function table() {
     scrollTrigger: { trigger: scene, start: 'top 70%', once: true },
     onComplete: () => items.forEach((t) => cleanups.push(saisissable(t, scene))),
   });
-  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'back.out(1.6)', stagger: { each: 0.06, from: 'random' } });
+  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'power3.out', stagger: { each: 0.06, from: 'random' } });
   cleanups.push(() => tl.kill());
   return () => cleanups.forEach((c) => c());
 }

@@ -129,7 +129,7 @@ export const groupe = {
     'Tranches de filet de porcelet croustillant, cuit à basse température, sauce « laque du feu de dieu », pommes frites maison',
     'Souris d’agneau confite au miel et abricots, jeunes carottes, mange-tout, grenailles au romarin',
   ],
-  desserts: ['Le baba arrosé au rhum de Martinique, crème chantilly', 'Mi-cuit maison au chocolat et sa boule de glace vanille', 'L’incontournable dame blanche'],
+  desserts: ['Le baba arrosé au rhum de Martinique, crème chantilly', 'Mi-cuit maison au chocolat et sa boule de glace vanille', 'La dame blanche'],
   conditions: [
     'Tout supplément le jour même sera facturé au prix de la carte. La note est payable en fin de repas.',
     'Merci de confirmer votre réservation dès que possible afin de la bloquer.',

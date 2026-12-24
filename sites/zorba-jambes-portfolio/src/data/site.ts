@@ -73,7 +73,7 @@ export const site: Restaurant = {
     'Le Zorba est une maison de Jambes qui existe depuis 1972.',
     'Depuis 1982, Monsieur et Madame Sopa Ekrem et leurs fils vous y souhaitent la bienvenue : une entreprise familiale.',
     'La cuisine est grecque et traditionnelle. La spécialité de la maison, ce sont les brochettes à la grecque, et les grillades cuisent au feu de bois.',
-    'Chaque plat est servi avec une salade mixte et un accompagnement au choix : pâtes grecques, frites maison ou pomme de terre au four beurre à l’ail.',
+    'Les plats sont servis avec une salade mixte et un accompagnement au choix : pâtes grecques, frites maison ou pomme de terre au four beurre à l’ail.',
     'Au dessert, on choisit parmi des pâtisseries grecques, baklava et kadaïfi, et le café grec se commande sketos ou metrios.',
   ],
   equipe: [{ nom: 'Famille Sopa Ekrem et fils', role: 'Propriétaires et exploitants depuis 1982', placeholder: false }],
@@ -173,7 +173,7 @@ export const guinguette = {
   terrasse: {
     connue: false,
     placeholder: true,
-    texte: 'La photo de la façade montre une terrasse avec parasols. Sa capacité et ses jours d’ouverture ne sont pas précisés ici : à demander au restaurant.',
+    texte: 'La photo de la façade montre une terrasse avec parasols. Pour le nombre de places et les jours où elle est ouverte, appelez le restaurant.',
   },
   emporter: { connu: true, placeholder: false },
   manifeste: {

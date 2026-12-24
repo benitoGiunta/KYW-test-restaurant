@@ -42,9 +42,9 @@ export const horairesTexte = `9${nb}h${nb}30 à 15${nb}h${nb}30`;
 export const joursOuverts = jours.filter((j) => j.ouvre !== null);
 
 export const moments = [
-  { id: 'matin', heure: `9${nb}h${nb}30`, titre: 'Le premier café', texte: 'On s’installe, on commande une tasse. Cafés de spécialité, matcha, jus frais.' },
-  { id: 'brunch', heure: `11${nb}h`, titre: 'Le vrai brunch', texte: 'Œufs, pancakes, granola : le milieu de la matinée, celui qui s’étire.' },
-  { id: 'midi', heure: `13${nb}h`, titre: 'Le déjeuner', texte: 'Tartines et toasts pour ceux qui arrivent quand le soleil est haut.' },
+  { id: 'matin', heure: `9${nb}h${nb}30`, titre: 'Le premier café', texte: 'Cafés de spécialité, matcha et jus frais.' },
+  { id: 'brunch', heure: `11${nb}h`, titre: 'Le brunch', texte: 'Œufs, pancakes et granola au milieu de la matinée.' },
+  { id: 'midi', heure: `13${nb}h`, titre: 'Le déjeuner', texte: 'Tartines et toasts pour les arrivées de début d’après-midi.' },
 ] as const;
 
 // Noms cités par la presse ou les avis (namur.top, Quefaireanamur, Restaurant Guru) ; prix, descriptions et moment : illustratifs.
@@ -66,8 +66,8 @@ export const plats: Plat[] = [
 export const histoire = {
   titre: 'Un mot-valise, une adresse',
   paragraphes: [
-    'Le Brunchist ouvre en 2022, à Namur, à l’initiative de Mélisande et Arnaud, un couple namurois. L’idée tient dans le nom : un café où le petit-déjeuner et le déjeuner se rejoignent, sans se presser, avec du local et du fait maison.',
-    'La presse locale l’a d’abord situé rue des Brasseurs. Il a depuis pris ses quartiers place d’Armes, au cœur de la ville, avec une terrasse en extérieur.',
+    'Le Brunchist ouvre en 2022, à Namur, à l’initiative de Mélisande et Arnaud, un couple namurois. Le nom réunit « breakfast » et « lunch ». La cuisine y est locale et faite maison.',
+    'En 2023, namur.top le situait rue des Brasseurs. Il est aujourd’hui place d’Armes, dans le centre de Namur, avec une terrasse.',
   ],
   source: 'Sources : ELLE.be (26 janvier 2025) et namur.top (19 mars 2023).',
   etapes: [

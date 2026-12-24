@@ -67,7 +67,7 @@ export const site: Restaurant = {
   reservation: {
     outil: 'RestoBookings',
     url: null, // le site actuel mentionne RestoBookings sans lien exploitable : réservation par téléphone
-    note: 'Le plus simple : appelez le restaurant.',
+    note: 'Les réservations se prennent par téléphone.',
     notePlaceholder: true,
   },
   // Site actuel : fermé lundi, mardi, samedi midi et dimanche soir. Créneaux horaires : Restaurant Guru.

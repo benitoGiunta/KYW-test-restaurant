@@ -1,0 +1,54 @@
+---
+// Parcours V1 : la demande de rendez-vous (formulaire mailto: sans serveur).
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import { site, telHref } from '../data/site';
+const c = site.cabinet;
+const r = site.rendez_vous;
+const libelles: Record<string, string> = { profil: 'Vous êtes', matiere: 'Matière', urgence: 'Urgence', date_audience: "Date d'audience (le cas échéant)", partie_adverse: 'Partie adverse (vérification des conflits d’intérêts)', assurance: 'Assurance protection juridique', message: 'Votre situation', creneaux: 'Disponibilités' };
+const choix: Record<string, string[]> = { profil: ['Particulier', 'Entreprise'], matiere: [...site.matieres.map((m) => m.nom), 'Je ne sais pas'], urgence: ['Pas d’urgence', 'Audience ou délai proche'], assurance: ['Je ne sais pas', 'Oui', 'Non'] };
+---
+<Base title="Rendez-vous" description={`Prendre rendez-vous avec ${c.nom} : téléphone ${c.telephone}, e-mail ou formulaire.`}>
+  <Entete glyphe="R" titre="Prendre rendez-vous" chapeau={c.mention_horaires} sansListe>
+    <div class="actions">
+      <a class="btn btn--citron" href={telHref()}>Appeler le {c.telephone}</a>
+      <a class="btn" href={`mailto:${c.email}`}>Écrire un e-mail</a>
+    </div>
+  </Entete>
+  <section class="bloc wrap">
+    <h2>Exposer votre situation</h2>
+    <p class="muted">Formulaire de démonstration sans serveur : la validation prépare un e-mail dans votre messagerie. N'y joignez pas de pièces confidentielles avant la confirmation du cabinet.</p>
+    <form class="form" data-rdv data-email={c.email}>
+      {r.formulaire.map((n) => (
+        <label>{libelles[n] ?? n}
+          {choix[n] ? <select name={n}>{choix[n].map((o) => <option>{o}</option>)}</select>
+            : n === 'message' ? <textarea name={n} rows="4" required></textarea>
+            : <input type={n === 'date_audience' ? 'date' : 'text'} name={n} />}
+        </label>
+      ))}
+      <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+      <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+      <button class="btn btn--citron" type="submit">Préparer l'e-mail</button>
+    </form>
+  </section>
+  <section class="bloc wrap colonnes">
+    <div><h2>Comment cela se passe</h2><ol>{r.etapes.map((e) => <li><strong>{e.titre}</strong> : {e.texte} {e.illustratif && <span class="exemple">exemple</span>}</li>)}</ol></div>
+    <div><h2>Le premier rendez-vous</h2><p>Au cabinet, {site.cabinet.adresse.rue}, {site.cabinet.adresse.commune}.</p><p>Durée et coût de la première consultation : à préciser par le cabinet.</p></div>
+    <div><h2>À apporter {r.documents_statut?.illustratif !== false && <span class="exemple">exemple</span>}</h2><ul>{r.documents.map((d) => <li>{d}</li>)}</ul></div>
+  </section>
+</Base>
+<script src="../scripts/noms.ts"></script>
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

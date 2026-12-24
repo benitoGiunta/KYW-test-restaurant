@@ -410,10 +410,10 @@ export const site: Restaurant = {
 ],
   menus: [],
   histoire: [
-    'C’est au pied du pont du Luxembourg, sur les berges de la Meuse, que s’est posée la Brasserie du Quai.',
-    'De grandes baies vitrées offrent une vue imprenable sur la Meuse. La grande terrasse au bord de l’eau est chauffée et à l’abri du vent : elle permet de profiter de l’endroit jusque tard dans la saison.',
-    'Une cuisine de brasserie authentique et variée, travaillée avec des produits frais. Chaque semaine, une sélection de suggestions de saison complète la carte ; les croquettes de crevettes grises et les fondus au parmesan sont faits maison, et les frites sont cuites à la graisse de bœuf.',
-    'Depuis juillet 2026, Martin et Rémy mènent la cuisine, après le départ à la retraite du chef de longue date. Pierre-Alexandre et son équipe font vivre la maison.',
+    'La Brasserie du Quai est au pied du pont du Luxembourg, sur les berges de la Meuse.',
+    'De grandes baies vitrées donnent sur la Meuse. La grande terrasse au bord de l’eau est chauffée et à l’abri du vent : elle permet de profiter de l’endroit jusque tard dans la saison.',
+    'Une cuisine de brasserie variée, travaillée avec des produits frais. Chaque semaine, une sélection de suggestions de saison complète la carte ; les croquettes de crevettes grises et les fondus au parmesan sont faits maison, et les frites sont cuites à la graisse de bœuf.',
+    'Depuis juillet 2026, Martin et Rémy mènent la cuisine, après le départ à la retraite du chef de longue date. Pierre-Alexandre travaille avec son équipe.',
   ],
   equipe: [
     { nom: 'Martin et Rémy', role: 'En cuisine depuis juillet 2026', photo: '/photos/equipe-cuisine-martin-remy.webp', placeholder: false },
@@ -554,7 +554,7 @@ export const services: Service[] = site.horaires.flatMap((h) =>
 );
 
 /** Citation de la terrasse (accueil, page terrasse). */
-export const citationTerrasse = { texte: 'De grandes baies vitrées offrent une vue imprenable sur la Meuse.', placeholder: false }; // phrase du site actuel
+export const citationTerrasse = { texte: 'De grandes baies vitrées donnent sur la Meuse.', placeholder: false }; // phrase du site actuel, sans le superlatif
 
 /** Photos libres : aucune (le restaurant fournit ses photos d'eau et de terrasse). */
 export interface PhotoLibre extends Photo { credit: string; source: string }

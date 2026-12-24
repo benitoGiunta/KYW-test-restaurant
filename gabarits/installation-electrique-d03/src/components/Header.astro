@@ -1,0 +1,30 @@
+---
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const liens = [
+  { href: u('/services/'), label: 'Services' },
+  { href: u('/realisations/'), label: 'Réalisations' },
+  { href: u('/tarifs/'), label: 'Tarifs' },
+  { href: u('/conformite/'), label: 'Conformité' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'page' : undefined);
+---
+<header class="entete">
+  <div class="wrap entete__in">
+    <a class="entete__marque" href={u('/')}>{site.entreprise.nom}</a>
+    <nav class="entete__nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    <details class="entete__menu">
+      <summary>Menu</summary>
+      <nav aria-label="Navigation mobile">
+        <a href={u('/')}>Accueil</a>
+        {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+      </nav>
+    </details>
+    <a class="btn entete__tel" href={telHref()} aria-label={`Appeler le ${site.entreprise.telephone}`}><span class="entete__tel-court">Appeler</span><span class="entete__tel-long">{site.entreprise.telephone}</span></a>
+    <a class="btn btn--plein entete__devis" href={u('/devis/')}>Devis</a>
+  </div>
+</header>

@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import Acte from '../../components/Acte.astro';
+import Photo from '../../components/Photo.astro';
+import { site, paires, typesTravaux } from '../../data/site';
+import { u } from '../../lib/url';
+const autres = site.realisations.filter((r) => !paires.some((p) => p.slug === r.slug));
+const types = [...new Set(site.realisations.map((r) => r.type))];
+---
+<Base preload={paires[0]} title="Réalisations" description={`Les chantiers de ${site.entreprise.nom} : extensions, rénovations et constructions, montrés état après état.`}>
+  <section class="tete wrap">
+    <h1 class="tete__titre">Réalisations</h1>
+    <p class="lead">Des photos des albums de l’entreprise. Trois chantiers se lisent en deux états.</p>
+    <div class="filtres" role="group" aria-label="Filtrer par type de travaux">
+      <button type="button" data-filtre="tout" aria-pressed="true">Tout</button>
+      {types.map((t) => <button type="button" data-filtre={t} aria-pressed="false">{typesTravaux[t]}</button>)}
+    </div>
+  </section>
+
+  {paires.map((p, i) => <Acte slug={p.slug} mention={i === 0} critical={i === 0} />)}
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-reveal="fade">Autres albums</h2>
+      <ul class="albums">
+        {autres.map((r) => (
+          <li data-type={r.type}>
+            <a href={u(`/realisations/${r.slug}/`)}>
+              <figure><Photo src={r.photos[0].src} alt={r.photos[0].alt} /></figure>
+              <p class="acte__type">{typesTravaux[r.type]}</p>
+              <h3>{r.titre}{r.placeholder && <span class="exemple">titre d’exemple</span>}</h3>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../../engine';
+  onPage(() => {
+    const boutons = [...document.querySelectorAll<HTMLButtonElement>('[data-filtre]')];
+    if (!boutons.length) return;
+    const filtrer = (ev: Event) => {
+      const t = (ev.currentTarget as HTMLButtonElement).dataset.filtre!;
+      boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtre === t)));
+      document.querySelectorAll<HTMLElement>('[data-type]').forEach((el) => { el.hidden = t !== 'tout' && el.dataset.type !== t; });
+      window.dispatchEvent(new Event('resize'));
+    };
+    boutons.forEach((b) => b.addEventListener('click', filtrer));
+    return () => boutons.forEach((b) => b.removeEventListener('click', filtrer));
+  });
+</script>

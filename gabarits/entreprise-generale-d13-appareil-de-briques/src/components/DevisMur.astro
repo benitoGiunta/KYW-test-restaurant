@@ -1,0 +1,157 @@
+---
+// Mur de la demande de devis (révision 2) : les flancs sont des briques porteuses (chantiers, garanties, équipe,
+// téléphone), plus des aplats muets ; le formulaire se remplit en cinq étapes, progression en briques.
+// Formulaire sans serveur : la validation prépare un e-mail dans la messagerie du visiteur.
+import { site, telHref, photosMur, murAccueil, dimensions, versFiche, libellesChamps as lib } from '../data/site';
+import { u, asset } from '../lib/url';
+const e = site.entreprise;
+interface Props { titre?: 'h1' | 'h2' }
+const { titre: Titre = 'h2' } = Astro.props;
+const requis = new Set(['type_travaux', 'commune', 'message', 'nom', 'telephone']);
+const courts = new Set(['commune', 'surface', 'budget', 'echeance', 'nom', 'telephone']);
+const etapes = [
+  { titre: 'Travaux', champs: ['type_travaux', 'message'] },
+  { titre: 'Lieu', champs: ['commune', 'surface'] },
+  { titre: 'Budget et échéance', champs: ['budget', 'echeance'] },
+  { titre: 'Photos ou plans', champs: ['pieces_jointes'] },
+  { titre: 'Coordonnées', champs: ['nom', 'telephone'] },
+].map((x) => ({ ...x, champs: x.champs.filter((c) => c === 'nom' || c === 'telephone' || site.devis.champs.includes(c)) })).filter((x) => x.champs.length);
+// Photos des flancs : celles que le mur d'accueil n'utilise pas (pas de doublon sur l'accueil).
+const libres = Object.keys(photosMur).filter((p) => !murAccueil.some((b) => b.genre === 'photo' && b.photo === p));
+const ph = (n: number) => libres[(n * 3 + 1) % libres.length];
+type F = { taille: 'f-brique' | 'f-demi'; photo?: string; mot?: string; sous?: string; couleur?: string; href?: string; exemple?: boolean };
+const equipe = site.equipe?.length ?? 0;
+const gauche: F[] = [
+  { taille: 'f-brique', photo: ph(0) },
+  { taille: 'f-demi', mot: `${site.experience_annees} ans`, sous: 'd’expérience', couleur: 'brune' },
+  { taille: 'f-demi', mot: 'Depuis 2010', sous: 'à Malonne', couleur: 'lin' },
+  { taille: 'f-brique', mot: 'Visite du chantier offerte', sous: 'avant le devis', couleur: 'bleue', exemple: site.devis.visite_gratuite == null },
+  { taille: 'f-demi', photo: ph(1) },
+  { taille: 'f-demi', photo: ph(2) },
+  { taille: 'f-brique', photo: ph(3) },
+];
+const droite: F[] = [
+  { taille: 'f-brique', mot: e.telephone, sous: 'Appeler', couleur: 'lin', href: telHref() },
+  { taille: 'f-demi', mot: 'BCE', sous: '0886.342.250', couleur: 'encre', href: '/entreprise/' },
+  { taille: 'f-demi', mot: `${equipe + 1} sur chantier`, sous: 'le patron, deux ouvriers, un apprenti', couleur: 'rouge' },
+  { taille: 'f-brique', photo: ph(4) },
+  { taille: 'f-demi', photo: ph(5) },
+  { taille: 'f-demi', mot: 'Devis gratuit', sous: 'clair et détaillé', couleur: 'lin' },
+  { taille: 'f-brique', mot: 'Zone', sous: 'Namur, Hainaut, Brabant wallon', couleur: 'brune', href: '/entreprise/' },
+];
+const lienDe = (f: F) => (f.photo ? u(versFiche(f.photo)) : f.href?.startsWith('/') ? u(f.href) : f.href);
+---
+<div class="devis-mur">
+  {[gauche, droite].map((cote, c) => (
+    <div class:list={['flanc', { 'flanc--droit': c === 1 }]} role="group" aria-label={c ? 'Contact et garanties' : 'Chantiers et entreprise'}>
+      <div class="flanc__rangs">
+        {cote.map((f) => {
+          const Tag = lienDe(f) ? 'a' : 'div';
+          return f.photo ? (
+            <a class:list={[f.taille, 'f-photo']} href={lienDe(f)}>
+              <img src={asset(f.photo.replace('photos/', 'photos/m/'))} alt="" width={dimensions[f.photo].largeur} height={dimensions[f.photo].hauteur} style={`object-position: ${photosMur[f.photo].focal}`} loading="lazy" decoding="async" />
+              <span class="legende">{photosMur[f.photo].legende}</span>
+            </a>
+          ) : (
+            <Tag class:list={[f.taille, 'f-mot', `c-${f.couleur}`]} href={lienDe(f)}>
+              <span class="f-mot__mot">{f.mot}</span>
+              <span class="f-mot__sous">{f.sous}{f.exemple && <span class="exemple">exemple</span>}</span>
+            </Tag>
+          );
+        })}
+      </div>
+    </div>
+  ))}
+  <div class="devis-bloc" id="devis">
+    <Titre class="titre">Demander un devis</Titre>
+    <p class="devis-bloc__chapo">Devis gratuit. Vous pouvez aussi appeler le <a class="link" href={telHref()}>{e.telephone}</a>.</p>
+    <p class="devis-bloc__delai">{site.devis.delai_reponse ?? 'Réponse sous cinq jours ouvrables, visite du chantier offerte.'}{!site.devis.delai_reponse && <span class="exemple">exemple</span>}</p>
+    <ol class="progression" aria-label="Étapes de la demande">
+      {etapes.map((x, i) => <li class="progression__brique" aria-current={i === 0 ? 'step' : undefined}><span>{i + 1}</span> {x.titre}</li>)}
+    </ol>
+    <form class="form" data-devis data-email={e.email ?? ''}>
+      {etapes.map((x, n) => (
+        <fieldset class="etape" data-etape={n}>
+          <legend class="etape__titre">Étape {n + 1} sur {etapes.length} · {x.titre}</legend>
+          <div class="etape__champs">
+            {x.champs.map((c) => (
+              c === 'pieces_jointes' ? (
+                <div class="form__large fichier">
+                  <span class="fichier__titre" id="t-pj">{lib[c]}<span class="facultatif"> (facultatif)</span></span>
+                  <label class="fichier__bouton">
+                    <input class="fichier__input" type="file" name={c} multiple accept="image/*,.pdf" aria-describedby="t-pj l-pj" />
+                    <span>Joindre des photos ou des plans</span>
+                  </label>
+                  <p class="fichier__liste" id="l-pj" data-fichiers aria-live="polite">Aucun fichier choisi</p>
+                </div>
+              ) :
+              <label class:list={[{ 'form__large': !courts.has(c) }]}>{c === 'nom' ? 'Nom' : c === 'telephone' ? 'Téléphone' : lib[c] ?? c}{!requis.has(c) && <span class="facultatif"> (facultatif)</span>}
+                {c === 'type_travaux' ? <select name={c} required>{site.services.map((s) => <option value={s.nom} data-id={s.id}>{s.nom}</option>)}</select>
+                  : c === 'message' ? <textarea name={c} rows="3" required />
+                  : <input type={c === 'telephone' ? 'tel' : 'text'} name={c} required={requis.has(c)} autocomplete={c === 'nom' ? 'name' : c === 'telephone' ? 'tel' : undefined} />}
+              </label>
+            ))}
+          </div>
+          <div class="etape__nav">
+            {n > 0 && <button class="btn btn--clair" type="button" data-pas="-1">Retour</button>}
+            {n < etapes.length - 1 && <button class="btn" type="button" data-pas="1">Suivant : {etapes[n + 1].titre.toLowerCase()}</button>}
+          </div>
+          {n === etapes.length - 1 && (
+            <div class="form__large">
+              <button class="btn" type="submit">Préparer l’e-mail</button>
+              <p class="form__note">Formulaire de démonstration : il ouvre votre messagerie. Joignez-y vos photos ou plans.</p>
+            </div>
+          )}
+        </fieldset>
+      ))}
+    </form>
+  </div>
+</div>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return; // tourne sur chaque page : vérifier la présence
+    const voulu = new URLSearchParams(location.search).get('type');
+    const option = voulu ? form.querySelector<HTMLOptionElement>(`option[data-id="${CSS.escape(voulu)}"]`) : null;
+    if (option) option.selected = true;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de devis')}&body=${encodeURIComponent(corps)}`;
+    };
+    // Fichiers joints : la liste en français remplace le libellé natif du navigateur.
+    const fichiers = form.querySelector<HTMLInputElement>('input[type="file"]');
+    const liste = form.querySelector('[data-fichiers]');
+    const lister = () => {
+      if (!fichiers || !liste) return;
+      const noms = [...(fichiers.files ?? [])].map((f) => f.name);
+      liste.textContent = noms.length ? `${noms.length} fichier${noms.length > 1 ? 's' : ''} : ${noms.join(', ')}` : 'Aucun fichier choisi';
+    };
+    fichiers?.addEventListener('change', lister);
+    // Étapes : une à la fois avec JavaScript (sans lui, tout le formulaire reste visible).
+    const etapes = [...form.querySelectorAll<HTMLFieldSetElement>('.etape')];
+    const puces = [...document.querySelectorAll<HTMLElement>('.progression__brique')];
+    let i = 0;
+    const montrer = (n: number, focus: boolean) => {
+      i = Math.max(0, Math.min(etapes.length - 1, n));
+      etapes.forEach((x, k) => { x.hidden = k !== i; });
+      puces.forEach((p, k) => { p.classList.toggle('faite', k < i); if (k === i) p.setAttribute('aria-current', 'step'); else p.removeAttribute('aria-current'); });
+      if (focus) etapes[i].querySelector<HTMLElement>('input, select, textarea')?.focus();
+    };
+    const pas = (ev: Event) => {
+      const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-pas]');
+      if (!b) return;
+      const sens = Number(b.dataset.pas);
+      if (sens > 0) {
+        const faux = [...etapes[i].querySelectorAll<HTMLInputElement>('input, select, textarea')].find((c) => !c.checkValidity());
+        if (faux) { faux.reportValidity(); return; }
+      }
+      montrer(i + sens, true);
+    };
+    if (etapes.length > 1) { form.classList.add('form--etapes'); montrer(0, false); form.addEventListener('click', pas); }
+    form.addEventListener('submit', envoyer);
+    return () => { form.removeEventListener('click', pas); form.removeEventListener('submit', envoyer); fichiers?.removeEventListener('change', lister); };
+  });
+</script>

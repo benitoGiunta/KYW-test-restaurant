@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import Appel from '../../components/Appel.astro';
+import { u, personnes, juriste } from '../../data/site';
+export function getStaticPaths() {
+  return [...personnes, juriste].map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as any;
+---
+<Base path="equipe/" title={`${p.appel} | Cabinet d’avocats Humblet`} description={`${p.appel}, ${p.titre.toLowerCase().replace('namur', 'Namur')}.`}>
+  <section class="ouverture">
+    <div class="container fiche">
+      <img class="fiche__portrait" src={u(`photos/${p.portrait}`)} width="417" height="417" alt={`Portrait de ${p.appel.replace('Me ', '')}`} />
+      <div class="prose">
+        <h1>{p.appel}</h1>
+        <p class="lead">{p.titre}</p>
+        {p.serment && <p>Prestation de serment le <time datetime={p.serment.iso}>{p.serment.texte}</time>.</p>}
+      </div>
+    </div>
+  </section>
+  <section class="bande">
+    <div class="container duo">
+      <h2>Parcours</h2>
+      <div class="prose">{p.parcours.map((t: string) => <p>{t}</p>)}</div>
+    </div>
+  </section>
+  {p.matieres && (
+    <section class="bande bande--grise">
+      <div class="container duo">
+        <h2>Matières pratiquées</h2>
+        <ul class="filets">{p.matieres.map((m: string) => <li>{m}</li>)}</ul>
+      </div>
+    </section>
+  )}
+  {p.formation && (
+    <section class="bande">
+      <div class="container duo">
+        <h2>Formation</h2>
+        <ul class="filets">{p.formation.map((m: string) => <li>{m}</li>)}</ul>
+      </div>
+      {p.activites.length > 0 && (
+        <div class="container duo suite">
+          <h2>Fonctions et activités</h2>
+          <ul class="filets">{p.activites.map((m: string) => <li>{m}</li>)}</ul>
+        </div>
+      )}
+      {p.publications.length > 0 && (
+        <div class="container duo suite">
+          <h2>Publications</h2>
+          <ul class="filets">{p.publications.map((m: string) => <li>{m}</li>)}</ul>
+        </div>
+      )}
+    </section>
+  )}
+  {p.bureau && (
+    <figure class="container bureau"><img src={u(`photos/${p.bureau.src}`)} width={p.bureau.w} height={p.bureau.h} alt={p.bureau.alt} loading="lazy" /></figure>
+  )}
+  <Appel />
+</Base>

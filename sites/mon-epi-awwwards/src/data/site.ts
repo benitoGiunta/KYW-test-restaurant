@@ -33,10 +33,10 @@ export const horaires = [
 export type Farine = { id: string; nom: string; taux: number; note: string };
 // Taux d'extraction : part du grain conservée dans la farine (about-us de monepi.be, « environ »).
 export const farines: Farine[] = [
-  { id: 'ble-blanc', nom: 'Blé blanc', taux: 65, note: 'La plus claire des quatre : le pain « Blé blanc », 800 g, à la levure.' },
+  { id: 'ble-blanc', nom: 'Blé blanc', taux: 65, note: 'La plus claire des quatre. Elle donne le pain « Blé blanc » de 800 g, à la levure.' },
   { id: 'ble-demi-gris', nom: 'Blé demi-gris', taux: 75, note: 'Le pain de tous les jours, au levain ou à la levure.' },
   { id: 'epeautre-demi-gris', nom: 'Épeautre demi-gris', taux: 75, note: 'Le pur épeautre, au levain ou à la levure, et le pain d’épeautre et de seigle.' },
-  { id: 'petit-epeautre', nom: 'Petit épeautre', taux: 80, note: 'La plus riche en grain : un pain dense, au levain.' },
+  { id: 'petit-epeautre', nom: 'Petit épeautre', taux: 80, note: 'La plus riche en grain, pour un pain dense au levain.' },
 ];
 
 export type Plat = { nom: string; poids?: string; prix: number; prixMax?: number; composition: string; farine?: string; placeholder?: boolean };
@@ -71,7 +71,7 @@ export const rayons: Rayon[] = [
     { nom: 'Gosette aux pommes', prix: 2.5, composition: 'Farine d’épeautre blanche, beurre, sucre, pomme, sel marin, eau' },
     { nom: 'Boule aux raisins', prix: 1.3, composition: 'Farine d’épeautre blanche, beurre, sucre, raisins, sel marin, eau, levure' },
   ] },
-  { id: 'petite', titre: 'Petite boulangerie', intro: 'Le quotidien du comptoir.', photo: 'baguette', plats: [
+  { id: 'petite', titre: 'Petite boulangerie', intro: 'Baguettes, pistolets, sandwichs et autres petites pièces.', photo: 'baguette', plats: [
     { nom: 'Baguette et tresse', prix: 1.9, composition: 'Farine d’épeautre blanche, eau, sel marin, levain ou levure ; les tresses portent des graines' },
     { nom: 'Pistolet', prix: 0.65, composition: 'Farine d’épeautre blanche, eau, sel marin, levure' },
     { nom: 'Ficelle', prix: 1.25, composition: 'Farine d’épeautre blanche, eau, sel marin, levure, graines' },
@@ -88,12 +88,12 @@ export const histoire = [
   { annee: '1980', texte: 'Dirk Longin se forme comme boulanger-pâtissier, chocolatier et glacier.' },
   { annee: '1990', texte: 'Il est engagé à la boulangerie Monepi, à Loyers.' },
   { annee: '1992', texte: 'Il reprend l’atelier.' },
-  { annee: '1996', texte: 'La meunerie à meules de granit est installée : la farine est moulue sur place.' },
+  { annee: '1996', texte: 'La meunerie à meules de granit est installée et la farine est désormais moulue sur place.' },
   { annee: 'Début des années 2000', texte: 'Le four à bois breton est construit.' },
 ];
 
 export const four = [
-  { v: '75 cm', t: 'de hauteur sous la voûte, ovale : un « four à arômes »' },
+  { v: '75 cm', t: 'de hauteur sous la voûte ovale d’un « four à arômes »' },
   { v: '3 à 4 h', t: 'de chauffe avec des fagots séchés deux ans au plus' },
   { v: '4', t: 'farines, toutes moulues sur meules de granit' },
 ];

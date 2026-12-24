@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Titre from '../components/Titre.astro';
+import Rail from '../components/Rail.astro';
+import Photo from '../components/Photo.astro';
+import { site } from '../data/site';
+const { realisations, avis } = site;
+const types = [['renovation', 'Rénovation'], ['domotique', 'Domotique'], ['borne', 'Borne'], ['photovoltaique', 'Photovoltaïque'], ['tertiaire', 'Tertiaire']].filter(([t]) => realisations.some((r) => r.type === t));
+const nom = Object.fromEntries(types);
+---
+<Base title="Réalisations" description="Chantiers de Dyvelec en photos : éclairage, tableaux électriques, domotique, bornes de recharge, photovoltaïque et réseau informatique.">
+  <div class="wrap page realisations">
+    <Titre petit blanc="Les chantiers." orange="En photos." />
+    <fieldset class="filtres">
+      <legend class="sr-only">Filtrer les réalisations par type</legend>
+      <label><input type="radio" name="type" value="tout" checked /> Tout</label>
+      {types.map(([t, l]) => <label><input type="radio" name="type" value={t} /> {l}</label>)}
+    </fieldset>
+    <ul class="chantiers">
+      {realisations.map((r) => (
+        <li class="chantier" data-type={r.type}>
+          <div class:list={['chantier__photos', r.photos.length > 1 && 'chantier__photos--2']}>
+            {r.photos.map((p) => <figure class="cadre"><Photo src={p.src} alt={p.alt} sizes="(min-width: 1000px) 30vw, (min-width: 640px) 45vw, 100vw" /></figure>)}
+          </div>
+          <h2>{r.titre}</h2>
+          <p class="muted">{nom[r.type]}{r.commune && `, ${r.commune}`}{r.illustratif && <span class="exemple">exemple</span>}</p>
+          {r.texte && r.texte !== r.titre && <p>{r.texte}</p>}
+        </li>
+      ))}
+    </ul>
+    {avis?.map((a) => (
+      <figure class="avis">
+        <blockquote>« {a.texte} »</blockquote>
+        <figcaption>{a.auteur}. {a.source}.</figcaption>
+      </figure>
+    ))}
+  </div>
+  <Rail />
+</Base>

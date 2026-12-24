@@ -34,8 +34,8 @@ export const minimumEuros = (restaurant.prix.par100g * restaurant.prix.minimumG)
 
 export const gestes = [
   { n: 1, titre: 'Un bol', verbe: 'Prendre', texte: 'Vous prenez un bol et une pince.' },
-  { n: 2, titre: 'Des ingrédients', verbe: 'Piocher', texte: 'Vous choisissez ingrédients et boissons, à la pince, à votre rythme. Le bol est pesé : 3,49 € les 100 g.' },
-  { n: 3, titre: 'Une saveur', verbe: 'Choisir', texte: 'Vous choisissez le bouillon qui cuira votre bol, et son niveau d’épices quand il se règle.' },
+  { n: 2, titre: 'Des ingrédients', verbe: 'Piocher', texte: 'Vous choisissez vos ingrédients à la pince, puis vos boissons. Le bol est pesé : 3,49 € les 100 g.' },
+  { n: 3, titre: 'Une saveur', verbe: 'Choisir', texte: 'Vous choisissez le bouillon qui cuira votre bol, avec son niveau d’épices pour le bouillon d’os de bœuf.' },
   { n: 4, titre: 'Une sauce', verbe: 'Composer', texte: 'Vous préparez votre sauce, parmi six compositions.' },
 ] as const;
 

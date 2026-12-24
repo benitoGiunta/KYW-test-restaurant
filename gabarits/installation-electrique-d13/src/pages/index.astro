@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import CableScene from '../components/CableScene.astro';
+import MiseEnMain from '../components/MiseEnMain.astro';
+import Faq from '../components/Faq.astro';
+import Garanties from '../components/Garanties.astro';
+import DevisForm from '../components/DevisForm.astro';
+import { site, accueil, lieux, telHref } from '../data/site';
+import { u, asset } from '../lib/url';
+const set = [640, 960, 1600].map((w) => `${asset(`photos/parking-${w}.webp`)} ${w}w`).join(', ');
+// La photo est recadrée en hauteur : sa largeur peinte dépasse 100vw sur un écran étroit.
+const sizes = '(max-width: 767px) 110vw, 100vw';
+const { forfaits, zone, avis, entreprise, urgence } = site;
+const liensLieu = { domicile: '/bornes-particuliers/', copropriete: '/bornes-entreprises/', entreprise: '/bornes-entreprises/' };
+---
+<Base>
+  <link slot="head" rel="preload" as="image" href={asset('photos/parking-960.webp')} imagesrcset={set} imagesizes={sizes} fetchpriority="high" />
+  <section class="parking">
+    <img class="parking__photo" src={asset('photos/parking-960.webp')} srcset={set} sizes={sizes} width="1600" height="1200" alt="Trois bornes Easee fixées au mur d’un parking souterrain" fetchpriority="high" decoding="async" />
+    <p class="parking__repere">{accueil.repere}</p>
+    <div class="parking__bas wrap">
+      <h1 class="parking__titre">{accueil.titre}</h1>
+      <div class="parking__suite">
+        <p>{accueil.chapo}</p>
+        <div class="actions">
+          <a class="btn btn--primary" href={u('/devis/') + '?type=bornes'}>Devis borne</a>
+          <a class="btn" href={telHref()}>Appeler</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CableScene />
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="titre">La mise en main</h2>
+      <p class="lead">L’application, le badge et la facturation, expliqués avant de vous laisser la borne.</p>
+      <MiseEnMain />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="titre">Pour qui</h2>
+      <ol class="trois cable-cartes">
+        {lieux.map((l) => (
+          <li class="carte stack">
+            <h3>{l.titre}</h3>
+            <p>{l.etapes[1]}</p>
+            <p><a class="link" href={u(liensLieu[l.id])}>Les bornes : {l.nom.toLowerCase()}</a></p>
+            <p><a class="btn" href={u('/devis/') + `?type=bornes&lieu=${l.id}` + (l.id === 'copropriete' ? '&rappel=1' : '')}>{l.id === 'copropriete' ? 'Être rappelé' : 'Devis borne'}</a></p>
+          </li>
+        ))}
+      </ol>
+      <p class="cable-cartes__fin"><a class="link link-cable" href="#devis">Au bout du câble : le devis</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap cote">
+      <div class="stack">
+        <h2 class="titre">Questions</h2>
+        <p><a class="link" href={u('/faq/')}>Toutes les réponses</a></p>
+      </div>
+      <Faq indices={[0, 1, 4, 3]} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="titre">Garanties et conformité</h2>
+      <Garanties />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap cote">
+      <div class="stack">
+        <h2 class="titre">Et le reste de l’installation</h2>
+        {urgence.disponible && <p>Une panne ? <a class="link" href={telHref()}>Appelez le {urgence.telephone}</a>, dépannage {urgence.tarif_urgence}.</p>}
+        <p><a class="link" href={u('/services/')}>Tous les travaux</a></p>
+        <p><a class="link" href={u('/zone/')}>Zone : {zone.communes.slice(0, 4).join(', ')} et la suite</a></p>
+      </div>
+      <div class="stack">
+        {forfaits && <ul class="tarifs">{forfaits.map((f) => <li><span>{f.nom}</span><strong>à partir de {f.a_partir_de}</strong></li>)}</ul>}
+        {avis?.map((a) => <blockquote class="avis"><p>« {a.texte} »</p><cite>{a.auteur}, {a.source.toLowerCase()}</cite></blockquote>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="devis">
+    <div class="wrap cote">
+      <div class="stack">
+        <h2 class="titre">Devis borne</h2>
+        <p>{site.devis.mention}. Joignez une photo de votre tableau : c’est le début du câble.</p>
+        <p><a class="link" href={telHref()}>{entreprise.telephone}</a></p>
+      </div>
+      <DevisForm />
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Ouverture : la photo se pose (léger recul) sans jamais masquer le titre ; en bureau, elle glisse sous le texte au défilement.
+  import { gsap } from 'gsap';
+  import { onPage, prefersReducedMotion } from '../engine';
+  onPage(() => {
+    const img = document.querySelector<HTMLElement>('.parking__photo');
+    if (!img || prefersReducedMotion()) return;
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 768px)', () => {
+      gsap.fromTo(img, { scale: 1.06 }, { scale: 1, duration: 2.2, ease: 'expo.out' });
+      gsap.to(img, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '.parking', start: 'top top', end: 'bottom top', scrub: true } });
+    });
+    return () => mm.revert();
+  });
+</script>
+

@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import Entete from '../../components/Entete.astro';
+import Disques from '../../components/Disques.astro';
+import Phrase from '../../components/Phrase.astro';
+import { site, type Matiere } from '../../data/site';
+import { u } from '../../lib/url';
+import { initiales } from '../../lib/texte';
+export function getStaticPaths() {
+  return site.matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+interface Props { m: Matiere }
+const { m } = Astro.props;
+const avocats = site.avocats.filter((a) => m.avocats.includes(a.id));
+const sous = m.sous_matieres ?? [];
+// Le dossier répète parfois le résumé de la matière dans un volet, et les accroches des volets parmi les situations.
+const norme = (t?: string) => (t ?? '').replace(/[.!?…\s]+$/, '').trim().toLowerCase();
+const deja = new Set(sous.map((s) => norme(s.accroche_situation)));
+const situations = m.situations.filter((s) => !deja.has(norme(s)));
+---
+<Base title={m.nom} description={`${m.nom} : ${site.cabinet.nom}, avocats à ${site.cabinet.adresse.commune}.`}>
+  <Entete titre={m.nom} chapo={m.resume} lavis="vert">
+    {sous.length > 1 && (
+      <div style="margin-top: calc(var(--u) * 4)">
+        <Disques label={`Volets : ${m.nom}`} items={sous.map((s, i) => ({ titre: s.titre, href: `#volet-${i + 1}` }))} />
+      </div>
+    )}
+  </Entete>
+  {sous.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <ul class="filets">
+          {sous.map((s, i) => (
+            <li id={`volet-${i + 1}`}><h2 style="font-size: var(--t-m)">{s.titre}</h2><div class="stack">{s.accroche_situation && <p class="citation" style="font-size: var(--t-m)">{s.accroche_situation}</p>}{norme(s.resume) !== norme(m.resume) && <p>{s.resume}</p>}</div></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+  <section class="section">
+    <div class="wrap col">
+      {situations.length > 0 && <h2 class="titre">Vous êtes dans cette situation ?</h2>}
+      {situations.length > 0 && <ul class="stack">{situations.map((s) => <li class="lead">{s}</li>)}</ul>}
+      {m.faq.length > 0 && (
+        <div class="faq" style="margin-top: calc(var(--u) * 6)">
+          <h2 class="titre">Questions posées au cabinet</h2>
+          {m.faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}
+        </div>
+      )}
+    </div>
+  </section>
+  {avocats.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="titre">Les avocats qui la déclarent parmi leurs matières</h2>
+        <Disques label="Avocats" items={avocats.map((a) => ({ titre: a.nom, sous: a.role, photo: a.photo, initiales: initiales(a.nom), href: u(`/avocats/${a.id}/`) }))} />
+      </div>
+    </section>
+  )}
+  <Phrase matiere={m.id} />
+</Base>

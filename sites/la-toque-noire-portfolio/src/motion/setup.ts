@@ -2,7 +2,7 @@
 // vélocité, compte à rebours calculé depuis les horaires réels, zones de thème pour l'en-tête, carrousel des gens.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, onScroll, prefersReducedMotion, isMobile } from '../engine';
+import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, prefersReducedMotion, isMobile } from '../engine';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -76,27 +76,17 @@ function levee() {
   return () => { tween.scrollTrigger?.kill(); tween.kill(); root.style.removeProperty('--p'); };
 }
 
-/** Marquee : deux pistes en sens inverse, vitesse liée à la vélocité Lenis, pause au survol, idle lent. */
+/** Marquee : deux pistes en sens inverse, pilotées par le défilement (aucune boucle). */
 function marquee() {
   const root = document.querySelector<HTMLElement>('[data-marquee]');
-  if (!root || prefersReducedMotion()) return () => {};
+  const scene = document.querySelector<HTMLElement>('[data-levee]');
+  if (!root || !scene || prefersReducedMotion()) return () => {};
   const t1 = root.querySelector<HTMLElement>('[data-marquee-track="1"]');
   const t2 = root.querySelector<HTMLElement>('[data-marquee-track="2"]');
-  const tl = gsap.timeline({ repeat: -1 });
-  if (t1) tl.fromTo(t1, { xPercent: 0 }, { xPercent: -50, duration: 40, ease: 'none' }, 0);
-  if (t2 && !isMobile()) tl.fromTo(t2, { xPercent: -50 }, { xPercent: 0, duration: 40, ease: 'none' }, 0);
-  let hover = false;
-  const vitesse = { v: 1 };
-  const off = onScroll((s) => {
-    if (hover) return;
-    const cible = 1 + Math.min(Math.abs(s.velocity) / 6, 5);
-    gsap.to(vitesse, { v: cible, duration: 0.4, overwrite: true, onUpdate: () => tl.timeScale(vitesse.v) });
-  });
-  const enter = () => { hover = true; gsap.to(vitesse, { v: 0, duration: 0.4, overwrite: true, onUpdate: () => tl.timeScale(vitesse.v) }); };
-  const leave = () => { hover = false; gsap.to(vitesse, { v: 1, duration: 0.6, overwrite: true, onUpdate: () => tl.timeScale(vitesse.v) }); };
-  root.addEventListener('pointerenter', enter);
-  root.addEventListener('pointerleave', leave);
-  return () => { off(); tl.kill(); root.removeEventListener('pointerenter', enter); root.removeEventListener('pointerleave', leave); };
+  const tl = gsap.timeline({ scrollTrigger: { trigger: scene, start: 'top bottom', end: 'bottom top', scrub: true } });
+  if (t1) tl.fromTo(t1, { xPercent: 0 }, { xPercent: -50, ease: 'none' }, 0);
+  if (t2 && !isMobile()) tl.fromTo(t2, { xPercent: -50 }, { xPercent: 0, ease: 'none' }, 0);
+  return () => { tl.scrollTrigger?.kill(); tl.kill(); };
 }
 
 /** Compte à rebours : prochain service calculé depuis site.horaires (data-horaires = créneaux par jour, lundi en premier).

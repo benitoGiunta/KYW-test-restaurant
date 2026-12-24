@@ -1,0 +1,45 @@
+---
+// Le compte : rangée de 18 cases + champ « date de l'acte ». Toutes les instances d'une page sont synchronisées (scripts/compte.ts).
+import { site, telHref, DELAI_VENTE_MOIS as N } from '../data/site';
+import { u } from '../lib/url';
+interface Props { variante?: 'ouverture' | 'rappel'; titre?: string; id: string }
+const { variante = 'ouverture', titre = 'PV négatif après un achat ?', id } = Astro.props;
+const ouverture = variante === 'ouverture';
+const Titre = ouverture ? 'h1' : 'h2';
+const tel = site.entreprise.telephone;
+---
+<section id={id} class:list={ouverture ? ['compte'] : ['compte', 'rappel']} data-compte data-mois={N} aria-labelledby={`t-${id}`}>
+  <div class="wrap">
+    <div class:list={['cases', { 'cases--mini': !ouverture }]} style={`--n:${N};--nm:6`} data-cases aria-hidden="true">
+      {Array.from({ length: N }, (_, i) => <span class="case" data-etat="plein" style={`--i:${i}`}>{i + 1}</span>)}
+    </div>
+    {ouverture && (
+      <div class="compte__tete" data-tete aria-hidden="true">
+        <p class="compte__nombre" data-nombre>{N} mois</p>
+        <p class="compte__legende" data-legende>à compter de l’acte de vente</p>
+      </div>
+    )}
+    <div class="grid">
+      <div class="c-titre stack">
+        <Titre id={`t-${id}`}>{titre}</Titre>
+        {ouverture && <p><a class="lien" href={u('/conformite/#hors-vente')}>Hors vente, le délai est différent : voir votre rapport.</a></p>}
+        {!ouverture && <p class="compte__nombre-mini prix" data-nombre aria-hidden="true">{N} mois</p>}
+      </div>
+      <div class="c-outil">
+        <div class="champ">
+          <label for={`acte-${id}`}>Date de l’acte de vente</label>
+          <input type="date" id={`acte-${id}`} data-acte aria-describedby={`aide-${id} err-${id}`} />
+          <p class="champ__erreur" id={`err-${id}`} data-erreur role="alert" hidden>{ouverture ? 'Date à venir : entrez la date de l’acte signé.' : 'Date à venir.'}</p>
+        </div>
+        <div class="resultat" data-resultat>
+          <p data-texte>{ouverture ? `Vous avez ${N} mois à partir de la date de vente. Entrez-la pour voir ce qu’il reste.` : 'Entrez la date de l’acte : l’échéance s’affiche ici.'}</p>
+          <p data-alerte class="resultat__alerte" hidden>Délai dépassé : appelez le <a href={telHref()}>{tel}</a></p>
+          <div class="actions" data-actions-ok hidden><a class="btn btn--plein" data-devis-lien href={u('/devis/')}>Envoyer mon PV pour un devis</a></div>
+          <div class="actions" data-actions-depasse hidden><a class="btn btn--alerte" href={telHref()}>Appeler</a></div>
+        </div>
+        <p class="small muted" id={`aide-${id}`}>{ouverture ? 'Calcul indicatif, fait dans votre navigateur : rien n’est envoyé.' : 'Même calcul indicatif que plus haut, rien n’est envoyé.'}</p>
+        <noscript><p class="small">Ajoutez {N} mois à la date de l’acte pour connaître votre échéance.</p></noscript>
+      </div>
+    </div>
+  </div>
+</section>

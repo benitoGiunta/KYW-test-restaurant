@@ -1,0 +1,44 @@
+---
+import { avantChantier } from '../data/site';
+const titres = (n: number, t: string) => (n === 2 ? 'Devis gratuit' : t);
+---
+<section class="section aplat-beton" aria-labelledby="t-avant">
+  <div class="wrap" data-reveal="fade">
+    <h2 class="section__title" id="t-avant">Avant de commencer</h2>
+    <div class="g12" data-onglets>
+      <p class="avant__n" data-onglets-n aria-hidden="true">01</p>
+      <div class="avant__onglets">
+        {avantChantier.map((m, i) => (
+          <>
+            <button type="button" class="avant__bouton" id={`b-${m.n}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`p-${m.n}`} data-n={String(i + 1).padStart(2, '0')}>{titres(m.n, m.titre)}</button>
+            <div class="avant__panneau" id={`p-${m.n}`} role="region" aria-labelledby={`b-${m.n}`}>
+              <p>{m.texte} {m.illustratif && <span class="exemple">exemple</span>}</p>
+            </div>
+          </>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const racine = document.querySelector<HTMLElement>('[data-onglets]');
+    if (!racine) return;
+    const boutons = [...racine.querySelectorAll<HTMLButtonElement>('button')];
+    const numero = racine.querySelector<HTMLElement>('[data-onglets-n]');
+    const montrer = (actif: HTMLButtonElement) => {
+      for (const b of boutons) {
+        const ouvert = b === actif;
+        b.setAttribute('aria-expanded', String(ouvert));
+        document.getElementById(b.getAttribute('aria-controls')!)!.hidden = !ouvert;
+      }
+      if (numero) numero.textContent = actif.dataset.n!;
+    };
+    const clic = (ev: Event) => montrer(ev.currentTarget as HTMLButtonElement);
+    boutons.forEach((b) => b.addEventListener('click', clic));
+    montrer(boutons[0]);
+    return () => boutons.forEach((b) => b.removeEventListener('click', clic));
+  });
+</script>

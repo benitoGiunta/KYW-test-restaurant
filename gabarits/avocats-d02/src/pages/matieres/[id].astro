@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+import Phrase from '../../components/Phrase.astro';
+import Reponse from '../../components/Reponse.astro';
+import ListePhrases from '../../components/ListePhrases.astro';
+import Arche from '../../components/Arche.astro';
+import { site, d02, memos, accroches, avocatParId, phraseMatiere, maitre, telHref } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props;
+const p = phraseMatiere(m.id);
+const a = avocatParId(p.avocat);
+const autres = m.avocats.map((id) => avocatParId(id)!).filter((x) => x && x.id !== a?.id);
+const lus = memos.filter((x) => x.matiere === m.id);
+---
+<Base title={m.nom} description={`${m.nom} : ${p.texte}`}>
+  <Phrase texte={p.texte} pilule={accroches[m.id].pilule} avocat={a} portrait={a ? undefined : d02.portraits.mentions} surtitre={m.nom} legende={a ? `${maitre(a)} vous répond` : 'Le cabinet vous répond'} />
+  <Reponse phrase={p.texte} matiere={m} avocat={a} />
+
+  {m.situations.length > 1 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="titre" data-split="lines">Dites-le avec vos mots</h2>
+        <ul class="situations">{m.situations.map((s) => <li data-reveal="up">« {s.replace(/\.$/, '')} »</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--ble">
+    <div class="wrap douze">
+      <div class="texte7">
+        <h2 class="titre" data-split="lines">Les questions qu’on nous pose</h2>
+        {m.faq.map((f) => <details class="faq"><summary>{f.q}</summary><p>{f.r}</p></details>)}
+      </div>
+      <aside class="cle" aria-label="Qui répond">
+        {a && <a href={u(`/avocats/${a.id}/`)}><Arche photo={a.photo} nom={a.nom} sizes="14rem" /></a>}
+        <p class="cle__label">{a ? <>{maitre(a)} répond à ces questions lors du premier rendez-vous.</> : 'Le cabinet répond à ces questions lors du premier rendez-vous.'}</p>
+        <a class="link" href={telHref()}>{site.cabinet.telephone}</a>
+      </aside>
+    </div>
+  </section>
+
+  {lus.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="titre" data-split="lines">À lire sur le site du cabinet</h2>
+        <ul class="memos">{lus.map((x) => <li><a class="link" href={x.url} rel="noopener">{x.titre}</a></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {autres.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="titre" data-split="lines">Aussi à votre écoute</h2>
+        <ul class="rangee">
+          {autres.map((x) => (
+            <li data-reveal="up"><a href={u(`/avocats/${x.id}/`)}><Arche photo={x.photo} nom={x.nom} sizes="(max-width: 767px) 45vw, 18vw" /><span class="rangee__nom">{x.nom}</span></a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <ListePhrases sauf={m.id} voisines={4} />
+</Base>

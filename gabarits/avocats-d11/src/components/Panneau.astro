@@ -1,0 +1,186 @@
+---
+// La signature : le panneau à messages. Texte HTML tramé en points, 9 messages, voyants, volet.
+import { messages, questionDe, defenseurs } from '../data/site';
+import { u } from '../lib/url';
+import Appel from './Appel.astro';
+---
+<section class="ligne panneau" data-panneau aria-roledescription="carrousel" aria-label="Situations publiées par le cabinet">
+  <h1 class="sr-only">Roulage, pénal, dommage corporel et assurances : HEGER Association d’avocats à Namur</h1>
+  <div class="panneau__zone" data-zone>
+    <button type="button" class="ecran panneau__ecran" data-ecran aria-expanded="false" aria-controls="volet">
+      {messages.map((m, i) => (
+        <span class="points panneau__msg" data-msg={i} hidden={i !== 0}>
+          {m.lignes.map((l) => <span>{l} </span>)}
+        </span>
+      ))}
+      <span class="sr-only">Arrêter le panneau et lire la réponse</span>
+    </button>
+    <div class="panneau__commandes">
+      <div class="voyants">
+        {messages.map((m, i) => <button type="button" class="voyant" data-voyant={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={m.lignes.join(' ')}></button>)}
+      </div>
+      <p class="panneau__aide muted">Cliquez ou touchez le panneau pour lire la question et la réponse publiées.</p>
+      <div class="fleches">
+        <button type="button" class="btn" data-prec aria-label="Message précédent">&larr;</button>
+        <button type="button" class="btn" data-pause aria-pressed="false">Pause</button>
+        <button type="button" class="btn" data-suiv aria-label="Message suivant">&rarr;</button>
+      </div>
+    </div>
+  </div>
+  <Appel />
+  <ul class="rangs panneau__liste" aria-label="Les neuf situations">
+    {messages.map((m) => <li><a class="rang rang--geant" href={u(`/message/${m.slug}/`)}>{m.lignes.join(' ')}</a></li>)}
+  </ul>
+</section>
+
+<section class="ligne volet" id="volet" data-volets aria-label="La situation et la réponse publiées" tabindex="-1" hidden>
+  {messages.map((m, i) => {
+    const q = questionDe(m);
+    return (
+      <div data-volet={i} hidden>
+        <div class="tri">
+          <div class="stack">
+            <h2 class="titre--l">La situation</h2>
+            <p class="citation">« {m.situation} »</p>
+            <p class="muted">{m.sous}. Qui vous défend : {defenseurs(m)}.</p>
+          </div>
+          <div class="tri__2 stack">
+            {q ? (<><h3 class="sous">{q.q}</h3><p class="texte">{q.r}</p></>) : <h3 class="sous">{m.sous}</h3>}
+            <p><a class="link" href={u(`/message/${m.slug}/`)}>Ouvrir la page de ce message</a></p>
+            <Appel message={m.slug} />
+          </div>
+        </div>
+      </div>
+    );
+  })}
+  <p><button type="button" class="btn" data-fermer>Fermer et reprendre le panneau</button></p>
+</section>
+
+<style>
+  .panneau { border-top: 0; padding: var(--u) var(--gutter) calc(var(--u) * 3); }
+  .panneau__ecran { display: grid; place-items: center; width: 100%; max-width: 94vw; height: min(34vw, 58svh); margin: 0 auto; cursor: pointer; padding: 1vw; color: inherit; overflow: hidden; }
+  .panneau__msg { grid-area: 1 / 1; font-size: min(9.6vw, 16svh); display: block; }
+  .panneau__msg[hidden] { display: none; }
+  .panneau__commandes { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--u); margin-top: var(--u); }
+  .voyants { display: flex; flex-wrap: wrap; }
+  .voyant { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .voyant::before { content: ''; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--c-jaune); transition: background 0.15s; }
+  .voyant:hover::before { background: rgb(255 210 0 / 0.6); }
+  .voyant[aria-pressed='true']::before { background: var(--c-jaune); }
+  .voyant:focus-visible { outline: 3px solid var(--c-fg); outline-offset: 0; }
+  .fleches { display: flex; gap: 0.5rem; }
+  .fleches .btn { min-height: 44px; padding: 0.3em 1.1em; }
+  .panneau__aide { flex: 1 1 16rem; margin: 0; font-size: var(--t-s); text-align: center; }
+  .panneau .actions { margin-top: var(--u); }
+  .panneau__liste { margin-top: calc(var(--u) * 3); }
+  /* Animé : la liste disparaît, le panneau suffit. Sans JS : la liste, sans commandes. */
+  :global(html.js.motion) .panneau__liste { display: none; }
+  :global(html:not(.js)) .panneau__commandes, :global(html:not(.js)) .panneau__aide { display: none; }
+  :global(html:not(.motion)) [data-pause] { display: none; }
+  .volet { background: #0d0d0d; scroll-margin-top: 70px; }
+  .volet[hidden] { display: none; }
+  /* Le cadre s'arme au survol et au focus : gris, puis jaune signal. */
+  .panneau__ecran { transition: border-color 0.15s; }
+  .panneau__ecran:hover { border-color: var(--c-jaune); }
+  .panneau__ecran:focus-visible { outline: 3px solid var(--c-fg); outline-offset: 4px; border-color: var(--c-jaune); }
+  .panneau__ecran:active { box-shadow: none; transform: translate(2px, 2px); }
+  /* Le volet se déroule sous le panneau par rangées, comme l'allumage. */
+  @keyframes deroule { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  :global(html.motion) .volet:not([hidden]) [data-volet]:not([hidden]) { animation: deroule 0.6s steps(10, end) both; }
+  @media (max-width: 767px) {
+    .panneau { padding-inline: 4vw; }
+    .panneau__ecran { max-width: 92vw; height: 60vw; border-width: 4px; }
+    .panneau__msg { font-size: 11.4vw; line-height: 1.12; }
+    .voyant { width: calc(92vw / 9); max-width: 44px; }
+    .voyant::before { width: 12px; height: 12px; }
+    .panneau__aide { order: 3; flex-basis: 100%; text-align: start; }
+  }
+</style>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const racine = document.querySelector<HTMLElement>('[data-panneau]');
+    if (!racine) return;
+    const volet = document.querySelector<HTMLElement>('[data-volets]')!;
+    const zone = racine.querySelector<HTMLElement>('[data-zone]')!;
+    const ecran = racine.querySelector<HTMLButtonElement>('[data-ecran]')!;
+    const pause = racine.querySelector<HTMLButtonElement>('[data-pause]')!;
+    const msgs = [...racine.querySelectorAll<HTMLElement>('[data-msg]')];
+    const voyants = [...racine.querySelectorAll<HTMLButtonElement>('[data-voyant]')];
+    const volets = [...volet.querySelectorAll<HTMLElement>('[data-volet]')];
+    const anime = document.documentElement.classList.contains('motion');
+    let i = 0, survol = false, focus = false, arret = false, visible = true, minuterie = 0, coupe = 0, x0: number | null = null, glisse = false;
+
+    const montrer = (n: number, coupure = anime) => {
+      const avant = i;
+      i = (n + msgs.length) % msgs.length;
+      clearTimeout(coupe);
+      if (coupure && avant !== i) {
+        // Coupe franche : le panneau s'éteint 0,12 s, puis le message suivant balaie les rangées de haut en bas.
+        ecran.classList.add('balaye');
+        msgs.forEach((m) => (m.hidden = true));
+        coupe = window.setTimeout(() => msgs.forEach((m, k) => (m.hidden = k !== i)), 120);
+      } else msgs.forEach((m, k) => (m.hidden = k !== i));
+      voyants.forEach((v, k) => v.setAttribute('aria-pressed', String(k === i)));
+      volets.forEach((v, k) => (v.hidden = k !== i));
+    };
+    const relancer = () => {
+      clearInterval(minuterie);
+      if (anime && visible && !survol && !focus && !arret) minuterie = window.setInterval(() => montrer(i + 1), 5000);
+    };
+    const arreter = (etat: boolean) => {
+      arret = etat;
+      pause.setAttribute('aria-pressed', String(etat));
+      pause.textContent = etat ? 'Reprendre' : 'Pause';
+      relancer();
+    };
+    const ouvrir = () => {
+      arreter(true);
+      volet.hidden = false;
+      ecran.setAttribute('aria-expanded', 'true');
+      montrer(i);
+    };
+    const fermer = () => {
+      volet.hidden = true;
+      ecran.setAttribute('aria-expanded', 'false');
+      arreter(false);
+      ecran.focus();
+    };
+    const aller = (n: number) => { montrer(n); arreter(true); };
+
+    const ac = new AbortController();
+    const on = (el: Element, type: string, f: (e: any) => void) => el.addEventListener(type, f, { signal: ac.signal });
+    on(ecran, 'click', () => {
+      if (glisse) { glisse = false; return; }
+      ouvrir();
+      volet.focus({ preventScroll: true });
+      volet.scrollIntoView({ block: 'nearest', behavior: anime ? 'smooth' : 'auto' });
+    });
+    voyants.forEach((v, k) => on(v, 'click', () => { montrer(k); ouvrir(); }));
+    on(racine.querySelector('[data-prec]')!, 'click', () => aller(i - 1));
+    on(racine.querySelector('[data-suiv]')!, 'click', () => aller(i + 1));
+    on(pause, 'click', () => arreter(!arret));
+    on(volet.querySelector('[data-fermer]')!, 'click', fermer);
+    on(zone, 'mouseenter', () => { survol = true; relancer(); });
+    on(zone, 'mouseleave', () => { survol = false; relancer(); });
+    on(zone, 'focusin', () => { focus = true; relancer(); });
+    on(zone, 'focusout', () => { focus = false; relancer(); });
+    on(zone, 'keydown', (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); aller(i - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); aller(i + 1); }
+    });
+    on(ecran, 'pointerdown', (e: PointerEvent) => { x0 = e.clientX; glisse = false; });
+    on(ecran, 'pointerup', (e: PointerEvent) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { glisse = true; aller(i + (dx < 0 ? 1 : -1)); }
+    });
+    // Hors écran, le panneau ne tourne pas.
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; relancer(); });
+    io.observe(ecran);
+    montrer(0, false);
+    relancer();
+    return () => { clearInterval(minuterie); clearTimeout(coupe); io.disconnect(); ac.abort(); };
+  });
+</script>

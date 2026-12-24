@@ -1,0 +1,33 @@
+---
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const liens = [
+  { href: u('/matieres/'), label: 'Matières' },
+  { href: u('/avocats/'), label: 'Avocats' },
+  { href: u('/honoraires/'), label: 'Honoraires' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '') + '/';
+const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '') + '/') ? 'page' : undefined);
+---
+<header class="entete">
+  <a class="entete__marque" href={u('/')}>{site.cabinet.nom_court}</a>
+  <nav aria-label="Navigation principale">
+    {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+  </nav>
+  <a class="btn btn--plein entete__rdv" href={u('/rendez-vous/')}>Rendez-vous</a>
+</header>
+<script>
+  // L'en-tête se cache à la descente et revient, sur fond lin, dès qu'on remonte (jury 1, F2).
+  let y0 = 0;
+  const maj = () => {
+    const e = document.querySelector('.entete');
+    if (!e) return;
+    const y = window.scrollY;
+    e.classList.toggle('entete--fond', y > 8);
+    if (Math.abs(y - y0) > 4) e.classList.toggle('entete--cache', y > y0 && y > 240);
+    y0 = y;
+  };
+  addEventListener('scroll', maj, { passive: true });
+  document.addEventListener('astro:page-load', () => { y0 = window.scrollY; maj(); });
+</script>

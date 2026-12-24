@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Notice from '../components/Notice.astro';
+import Appel from '../components/Appel.astro';
+import { Z, type Ligne } from '../data/notices';
+import { site } from '../data/site';
+const { engagements, avis, entreprise } = site;
+const garantie = engagements!.find((e) => e.titre.startsWith('Câblage'))!;
+const lignes: Ligne[] = [
+  { id: 'cablage', titre: 'Garantie câblage structuré', etiquette: 'Baie informatique', image: 'rack-informatique', zone: [0.26, 0.22, 0.42, 0.42], texte: [garantie.texte] },
+  { id: 'certifications', titre: 'Certifications et agréments', etiquette: 'À confirmer', zone: Z.disjoncteurs, texte: ['Organisme, numéro et lien de vérification à compléter avec l’entreprise.'], exemple: 'À confirmer : aucune certification n’est affichée dans cette maquette (mention illustrative).' },
+  { id: 'entreprise', titre: 'L’entreprise', etiquette: 'Numéro BCE', zone: null, texte: [`${entreprise.nom}, TVA ${entreprise.tva}, active depuis ${entreprise.fondee}. Responsable : ${entreprise.responsable}.`] },
+];
+---
+<Base title="Certifications et garanties" description="Garanties publiées, numéro d’entreprise et engagements de Dyvelec.">
+  <Notice titre="Certifications et garanties" chapo="Ce qui est publié, et ce qui reste à confirmer." lignes={lignes} />
+  <section class="section">
+    <div class="wrap duo">
+      <h2 class="section__titre">Engagements</h2>
+      <div class="stack">
+        {engagements!.filter((e) => !e.titre.startsWith('Câblage')).map((e) => <div><h3>{e.titre}</h3><p>{e.texte}</p></div>)}
+        {avis?.map((a) => <blockquote class="avis"><p>« {a.texte} »</p><cite>{a.auteur}, {a.source.toLowerCase()}</cite></blockquote>)}
+      </div>
+    </div>
+  </section>
+  <Appel />
+</Base>

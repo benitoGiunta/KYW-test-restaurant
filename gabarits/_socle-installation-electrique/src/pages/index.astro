@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { site, textes, telHref } from '../data/site';
+import { u } from '../lib/url';
+const { entreprise, urgence, services, realisations, zone, avis } = site;
+---
+<Base>
+  <section class="hero wrap">
+    <h1 class="hero__title" data-split="lines" data-intro>{entreprise.nom}, électricien à {entreprise.adresse.commune}</h1>
+    <p class="hero__baseline lead" data-reveal="fade" data-intro data-delay="0.3">{textes.description.valeur}</p>
+    <div class="actions" data-reveal="up" data-intro data-delay="0.5">
+      <a class="btn btn--primary" href={u('/devis/')}>Demander un devis</a>
+      <a class="btn" href={telHref()}>Appeler le {entreprise.telephone}</a>
+    </div>
+  </section>
+
+  {urgence.disponible && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="section__title" data-split="words">Une panne ?</h2>
+        <p class="lead">Appelez le <a class="link" href={telHref()}>{urgence.telephone ?? entreprise.telephone}</a>.{urgence.tarif_urgence && ` Intervention ${urgence.tarif_urgence}.`}</p>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-split="words">De quoi avez-vous besoin ?</h2>
+      <ul class="liste">
+        {services.map((s) => <li><a class="link" href={u(`/services/#${s.id}`)}>{s.situation} : {s.nom}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-split="words">Réalisations</h2>
+      <div class="grid">
+        {realisations.slice(0, 3).map((r) => (
+          <article class="card" data-reveal="up">
+            <figure><Photo src={r.photos[0].src} alt={r.photos[0].alt} /></figure>
+            <h3>{r.titre}</h3>
+          </article>
+        ))}
+      </div>
+      <div class="actions"><a class="btn" href={u('/realisations/')}>Toutes les réalisations</a></div>
+    </div>
+  </section>
+
+  {avis && (
+    <section class="section">
+      <div class="wrap stack">
+        {avis.map((a) => <blockquote class="avis"><p>{a.texte}</p><cite>{a.auteur}, {a.source}</cite></blockquote>)}
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-split="words">Zone d'intervention</h2>
+      <p class="lead">{zone.communes.join(', ')}.</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Coupe from '../components/Coupe.astro';
+import Reperes from '../components/Reperes.astro';
+import { site, textes, adresseLigne, telHref, couches } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+// JURY-2, correction 2 : la page reçoit la signature. La coupe entière en tête ; « Ce qui est vérifiable » passe en
+// display : le numéro BCE en grand, les capacités enregistrées avec les repères des couches qu'elles couvrent.
+// Correspondance capacité → couches : lecture graphique (comme couchesParService), pas une donnée client.
+const parCapacite: Record<string, number[]> = { 'gros œuvre': [1, 2, 3, 4, 5], plafonnage: [6], toiture: [7] };
+const bce = site.garanties.find((g) => /BCE/i.test(g.nom));
+const acces = site.garanties.find((g) => /profession/i.test(g.nom));
+const [bceNum, ...bceReste] = (bce?.detail ?? '').split(', ');
+const [accesTitre, accesListe = ''] = (acces?.detail ?? '').split(' : ');
+const capacites = accesListe.split(', ').filter(Boolean);
+const autres = site.garanties.filter((g) => g !== bce && g !== acces);
+const maj = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+---
+<Base title="Entreprise" description={`${e.nom} à ${e.adresse.commune} : le fondateur, l'équipe, les engagements et la zone d'intervention.`}>
+  <div class="wrap grid12 tete tete--coupe">
+    <div class="tete__texte">
+      <h1>Le patron est sur le chantier</h1>
+      <p class="lead">{e.nom} travaille à {e.adresse.commune} depuis {e.fondee}.{site.experience_annees && ` Son fondateur compte ${site.experience_annees} ans d'expérience dans le bâtiment.`}</p>
+    </div>
+    <figure class="tete__coupe">
+      <Coupe uid="entreprise" reperes label="Coupe de mur complète, de la semelle à la toiture : les couches que l'entreprise pose elle-même" />
+      <figcaption class="cote">De la semelle à la toiture : {couches.length} couches, une seule équipe.</figcaption>
+    </figure>
+  </div>
+
+  {(bce || acces) && (
+    <section class="section wrap verif" aria-labelledby="titre-verif">
+      <div class="verif__tete">
+        <h2 id="titre-verif">Ce qui est vérifiable</h2>
+        <p class="cote">Source : {bce?.preuve ?? acces?.preuve}</p>
+      </div>
+      <div class="grid12 verif__corps">
+        {bce && (
+          <div class="verif__bce">
+            <p class="cote">{bce.nom}</p>
+            <p class="verif__chiffre">{bceNum}</p>
+            {bceReste.length > 0 && <p class="lead">{maj(bceReste.join(', '))}.</p>}
+          </div>
+        )}
+        {acces && (
+          <div class="verif__acces">
+            <p class="cote">{acces.nom} · {accesTitre}</p>
+            <ul class="capacites">
+              {capacites.map((c) => (
+                <li class={parCapacite[c] ? 'a-couches' : undefined}>
+                  <span class="serif">{maj(c)}</span>
+                  {parCapacite[c] && <Reperes ns={parCapacite[c]} />}
+                </li>
+              ))}
+            </ul>
+            <p class="muted" style="margin-top: var(--u)">Les repères renvoient aux couches de la coupe ci-dessus.</p>
+          </div>
+        )}
+      </div>
+      {autres.length > 0 && <ul class="lignes" style="margin-top: calc(var(--u) * 3)">{autres.map((g) => <li><strong>{g.nom}</strong><p class="muted">{g.detail}. Source : {g.preuve}.</p></li>)}</ul>}
+    </section>
+  )}
+
+  <section class="section wrap grid12 duo" aria-label="Équipe et engagements">
+    {site.equipe && (
+      <div><h2>L'équipe</h2><ul class="lignes" style="margin-top: calc(var(--u) * 2)">{site.equipe.map((m) => <li><strong>{m.nom}</strong><p class="muted">{m.role}</p></li>)}</ul></div>
+    )}
+    <div><h2>Engagements</h2><ul class="lignes" style="margin-top: calc(var(--u) * 2)">{site.engagements.map((g) => <li class="serif" style="font-size: var(--t-m)">{g}</li>)}</ul></div>
+  </section>
+  <section class="section wrap" aria-labelledby="titre-zone">
+    <h2 id="titre-zone">La zone</h2>
+    <ul class="zone">{site.zone.communes.map((c) => <li class="serif">{maj(c)}</li>)}</ul>
+    <p style="margin-top: calc(var(--u) * 3)">{adresseLigne()} · TVA {e.tva}</p>
+    <div class="actions"><a class="btn btn--devis" href={u('/devis/')}>{textes.devisCta}</a><a class="btn" href={telHref()}>Appeler le {e.telephone}</a></div>
+  </section>
+</Base>

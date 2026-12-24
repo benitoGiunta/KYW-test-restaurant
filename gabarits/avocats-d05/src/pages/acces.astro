@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import Photo from '../components/Photo.astro';
+import Tampon from '../components/Tampon.astro';
+import { site, adresseLigne, telHref, juridictions, distanceKm, cabinetPoint } from '../data/site';
+import { provinces, meuse, projeter } from '../data/carte';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const [x, y] = projeter(cabinetPoint.lat, cabinetPoint.lon);
+const namur = juridictions.find((j) => j.id === 'namur')!;
+const osm = `https://www.openstreetmap.org/search?query=${encodeURIComponent(adresseLigne())}`;
+---
+<Base title="Venir au cabinet" description={`${c.nom}, ${adresseLigne()}.`}>
+  <Entete titre="Venir au cabinet" chapo={adresseLigne()} tampon={{ uid: 'e-acc', haut: 'Ici', centre: c.adresse.cp, bas: 'le cabinet' }} />
+  <section class="wrap duo">
+    <figure class="zoom">
+      <svg viewBox={`${x - 120} ${y - 90} 240 180`} role="img" aria-label={`Position approximative du cabinet, près de Namur`}>
+        <g class="carte__provinces">{Object.entries(provinces).map(([n, d]) => <path class={`province province--${n}`} d={d} />)}</g>
+        <g class="carte__meuse">{meuse.map((d) => <path d={d} />)}</g>
+        <circle class="carte__cabinet" cx={x} cy={y} r="5" />
+        <text x={x - 8} y={y - 10} text-anchor="end">Le cabinet</text>
+      </svg>
+      <figcaption>Position approximative, à confirmer. Juridiction de Namur à {distanceKm(namur)} km à vol d’oiseau.</figcaption>
+    </figure>
+    <div class="stack">
+      <h2 class="section__title">Adresse et horaires</h2>
+      <address>{adresseLigne()}</address>
+      <dl class="horaires">{c.horaires.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
+      {c.mention_horaires && <p>{c.mention_horaires}</p>}
+      <dl class="fiche">
+        <dt>Parking</dt><dd>{site.acces.parking ?? 'à confirmer par le cabinet'}</dd>
+        <dt>Transports en commun</dt><dd>{site.acces.transports ?? 'à confirmer par le cabinet'}</dd>
+        <dt>Accès aux personnes à mobilité réduite</dt><dd>{site.acces.pmr === null ? 'à confirmer par le cabinet' : site.acces.pmr ? 'oui' : 'non'}</dd>
+      </dl>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+        <a class="btn" href={telHref()}>{c.telephone}</a>
+        <a class="btn" href={osm} rel="noopener">Ouvrir l’itinéraire</a>
+      </div>
+    </div>
+  </section>
+  <section class="section wrap">
+    <figure class="vignette vignette--large">
+      <Photo src="photos/bureau-secretariat.webp" alt="Le secrétariat du cabinet" />
+      <Tampon uid="v-acc" classe="vignette__tampon" haut="Ici" centre={c.adresse.cp} bas="le cabinet" />
+    </figure>
+  </section>
+</Base>

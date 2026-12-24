@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Pastille from '../components/Pastille.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+import { textes } from '../data/situations';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const a = site.acces;
+---
+<Base title="Contact et accès" description={`${c.nom}, ${adresseLigne()}. Téléphone, e-mail et horaires.`}>
+  <section class="entete" data-ton="ciel"><div class="wrap"><h1>Contact et accès</h1></div></section>
+  <section class="section">
+    <div class="wrap cartes">
+      <div class="carte">
+        <h2 class="panneau__q">Nous joindre</h2>
+        <p><a class="link" href={telHref()}>{c.telephone}</a></p>
+        <p><a class="link" href={`mailto:${c.email}`}>{c.email}</a></p>
+        {c.fax && <p>Fax : {c.fax}</p>}
+        <Pastille />
+        <a class="btn btn--primary" href={u('/rendez-vous/')}>{textes.rdv}</a>
+      </div>
+      <div class="carte">
+        <h2 class="panneau__q">Adresse</h2>
+        <p>{adresseLigne()}</p>
+        <p><a class="link" href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(adresseLigne())}`} rel="noopener">Voir sur une carte</a></p>
+        {a.parking && <p>{a.parking}</p>}
+        {a.transports && <p>{a.transports}</p>}
+      </div>
+      <div class="carte">
+        <h2 class="panneau__q">Heures</h2>
+        <dl class="horaires">{c.horaires.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
+        {c.mention_horaires && <p>{c.mention_horaires}</p>}
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap duo">
+      <div><h2 class="section__title">Devant quelles juridictions</h2><ul class="lignes">{a.juridictions.map((j) => <li>{j}</li>)}</ul></div>
+      {a.etranger.length > 0 && <div><h2 class="section__title">À l’étranger</h2><ul class="lignes">{a.etranger.map((j) => <li>{j}</li>)}</ul></div>}
+    </div>
+  </section>
+</Base>

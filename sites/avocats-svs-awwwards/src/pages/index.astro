@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import { cabinet, avocats, matieres, avocatDe } from '../data/site';
+import { u } from '../data/url';
+
+// Géométrie des fils : grille de 8 rangées de 100 unités ; chaque fil va de la matière à son avocat.
+const cible: Record<string, number> = { versailles: 250, caruso: 600 };
+const fils = matieres.map((m, i) => ({ id: m.id, d: `M0 ${i * 100 + 50}C55 ${i * 100 + 50} 45 ${cible[m.avocat]} 100 ${cible[m.avocat]}` }));
+// Survol ou focus d'une matière (ou d'un avocat) : son fil se tire en framboise, sans JavaScript.
+const on = 'stroke-dashoffset: 0;';
+const regles = (etat: string) => [
+  ...matieres.map((m) => `.relier__plan:has([data-m="${m.id}"] a:${etat}) .fil--actif[data-fil="${m.id}"] { ${on} }`),
+  ...matieres.map((m) => `.relier__plan:has([data-m="${m.id}"] a:${etat}) [data-a="${m.avocat}"] a { color: var(--c-accent); background-size: 100% 2px; }`),
+  ...avocats.map((a) => `.relier__plan:has([data-a="${a.id}"] a:${etat}) .fil--actif[data-qui="${a.id}"] { ${on} }`),
+].join('\n');
+const css = [
+  `.relier__plan:not(:has(a:hover, a:focus-visible)) .fil--actif[data-fil="${matieres[0].id}"] { ${on} }`,
+  `@media (hover: hover) { ${regles('hover')} }`,
+  regles('focus-visible'),
+].join('\n');
+---
+<Base titre="Avocats à Namur" description="SVS Avocats, rue Saint-Jacques 32 à Namur : droit du travail, sécurité sociale, famille, étrangers, jeunesse, urbanisme et baux. 081 22 33 26.">
+  <style is:inline set:html={css}></style>
+  <section class="affiche">
+    <div class="wrap grid">
+      <h1 class="display mega" data-split="lines" data-intro>Quel avocat pour votre question&nbsp;?</h1>
+      <svg class="affiche__trait" viewBox="0 0 400 300" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="reflet" gradientUnits="userSpaceOnUse" x1="20" y1="300" x2="396" y2="4">
+            <stop offset="0" stop-color="currentColor" />
+            <stop data-reflet offset="0" stop-color="currentColor" />
+            <stop data-reflet offset="0" stop-color="#e0336f" />
+            <stop data-reflet offset="0" stop-color="currentColor" />
+            <stop offset="1" stop-color="currentColor" />
+          </linearGradient>
+        </defs>
+        <path d="M22 292C96 170 220 70 396 4C250 92 144 186 46 296C30 312 10 308 22 292Z" fill="url(#reflet)" />
+      </svg>
+      <div class="affiche__bas">
+        <p class="lead">SVS Avocats, à Namur : travail et sécurité sociale, famille et étrangers, jeunesse, urbanisme et environnement, baux.</p>
+        <p class="affiche__adresse"><a class="lien" href={cabinet.carte} rel="noopener">{cabinet.rue}, {cabinet.cp} {cabinet.commune}</a></p>
+        <div class="actions">
+          <a class="btn" href={cabinet.telHref}>Appeler le {cabinet.tel}</a>
+          <a class="btn btn--creux" href={u('rendez-vous/')}>Prendre rendez-vous</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="relier" aria-labelledby="t-relier">
+    <div class="wrap">
+      <div class="relier__tete">
+        <h2 id="t-relier" class="display xl" data-split="lines">Trouvez l’avocat selon la matière.</h2>
+        <p class="lead" data-reveal="up" data-delay="0.1">Suivez le trait d’une matière jusqu’à l’avocat qui la pratique.</p>
+      </div>
+      <div class="relier__plan">
+        <ul>
+          {matieres.map((m, i) => (
+            <li class="relier__m" data-m={m.id} style={`grid-row:${i + 1}`}>
+              <a href={u(`matieres/#${m.id}`)}>
+                <b>{m.nom}</b>
+                <small>Me {avocatDe(m.avocat).prenom} {avocatDe(m.avocat).nom}</small>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="relier__autre"><span>Pour une autre question, <a class="lien" href={cabinet.telHref}>appelez le cabinet</a></span></p>
+        <svg class="relier__fils" viewBox="0 0 100 800" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {fils.map((f, i) => <path class="fil" d={f.d} data-fil={f.id} data-qui={matieres[i].avocat} />)}
+          {fils.map((f, i) => <path class="fil--actif" d={f.d} data-fil={f.id} data-qui={matieres[i].avocat} />)}
+          <path class="relier__pouls" d={fils[0].d} />
+        </svg>
+        {avocats.map((a) => (
+          <div class={`relier__a relier__a--${a.id}`} data-a={a.id}>
+            <a class="m" href={u(`cabinet/#${a.id}`)}>Me {a.prenom} {a.nom}</a>
+            {a.specialiste.length > 0 && <span>Spécialiste en droit du travail et en droit de la sécurité sociale</span>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="distance" aria-labelledby="t-acces">
+    <div class="wrap grid">
+      <h2 id="t-acces" class="display xl" data-split="lines">À 500&nbsp;m du Palais de Justice de Namur.</h2>
+      <p class="distance__regle" data-reveal="clip"><span>Le cabinet<br />{cabinet.rue}</span><span>Palais de Justice<br />de Namur</span></p>
+      <div class="distance__suite">
+        <p>Le cabinet intervient dans le cadre de l’aide juridique.</p>
+        <p class="actions"><a class="btn btn--creux" href={u('rendez-vous/')}>Venir au cabinet</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

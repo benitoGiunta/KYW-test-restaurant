@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import Etabli from '../components/Etabli.astro';
+import Objet from '../components/Objet.astro';
+import Postes from '../components/Postes.astro';
+import CaseLot from '../components/CaseLot.astro';
+import Conformite from '../components/Conformite.astro';
+import Avis from '../components/Avis.astro';
+import Faq from '../components/Faq.astro';
+import DevisForm from '../components/DevisForm.astro';
+import { site, lots, textesD09, autoconstruction, telHref } from '../data/site';
+import { u } from '../lib/url';
+const tel = site.entreprise.telephone;
+---
+<Base>
+  <!-- Signature : sur bureau (motion), la scène reste collée et les lots défilent par-dessus ; le lot actif se soulève (setup.ts). -->
+  <div data-sequence>
+    <section class="pierre" data-scene>
+      <div class="wrap ouverture">
+        <div class="ouverture__tete">
+          <h1>{textesD09.titre.valeur}</h1>
+          <div>
+            <p class="lead">{textesD09.chapo.valeur}</p>
+            <p class="petit muted">{textesD09.convention.valeur}</p>
+          </div>
+        </div>
+        <Etabli cible="ancre" taille="ouverture" />
+      </div>
+    </section>
+
+    <div class="pierre sequence__lots">
+      <nav class="rail" aria-label="Aller à un lot">
+        {lots.map((l) => <a href={`#lot-${l.n}`}>{l.n} {l.nom}</a>)}
+      </nav>
+      {lots.map((l) => (
+        <section class="lot" id={`lot-${l.n}`} data-lot-panneau={l.n} style={`--echelle:${l.objet.echelle}`}>
+          <div class="wrap lot__grille">
+            <div class="lot__pose"><Objet lot={l} sizes="(max-width: 767px) 60vw, 34vw" /></div>
+            <div>
+              <p class="lot__num"><span>Lot</span> <b class="lot__chiffre">{l.n}</b></p>
+              <h2 class="lot__slogan" data-split="lines"><span>{l.slogan[0]}</span> <span>{l.slogan[1]}</span></h2>
+              <Postes postes={l.postes} lot={l.n} />
+              <div class="lot__actions">
+                <CaseLot lot={l} />
+                <a class="link" href={u(`/lots/${l.id}/`)}>Voir le lot {l.n} en détail</a>
+                <a class="link" href={telHref()}>Appeler le {tel}</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <Conformite lien />
+  <Avis />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="encart deux">
+        <div>
+          <h2 class="titre-section">Vous tirez les câbles vous-même ?</h2>
+          <p>{autoconstruction.resume}</p>
+          <p>Visite conseil : {autoconstruction.visite}. Plans et schémas : {autoconstruction.plans}.</p>
+          <p class="actions"><a class="btn" href={u('/autoconstruction/')}>L’accompagnement en 5 étapes</a></p>
+        </div>
+        <ol class="etapes">{autoconstruction.etapes.map((e) => <li><div><p>{e}</p></div></li>)}</ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--filet">
+    <div class="wrap deux">
+      <h2 class="titre-section">Six questions avant de commencer.</h2>
+      <Faq />
+    </div>
+  </section>
+
+  <section class="section section--filet" id="devis">
+    <div class="wrap">
+      <h2 class="titre-section">Devis rénovation : cochez vos lots.</h2>
+      {site.devis.mention && <p class="lead">{site.devis.mention}.</p>}
+      <DevisForm />
+    </div>
+  </section>
+</Base>

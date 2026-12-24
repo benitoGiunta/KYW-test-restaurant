@@ -1,0 +1,25 @@
+---
+import { site, textes, telHref } from '../data/site';
+import { u } from '../lib/url';
+const liens = [
+  { href: u('/services/'), label: 'Services' },
+  { href: u('/realisations/'), label: 'Réalisations' },
+  { href: u('/entreprise/'), label: 'Entreprise' },
+];
+const net = (s: string) => s.replace(/\/+$/, '');
+const ici = net(Astro.url.pathname);
+const accueil = ici === net(u('/'));
+const courant = (href: string) => (ici.startsWith(net(href)) ? 'page' : undefined);
+---
+<header class="header" data-sol={accueil ? 'terre' : undefined}>
+  <div class="wrap header__inner">
+    <a class="header__brand" href={u('/')}>{site.entreprise.nom}</a>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="nav-principale" data-menu>Menu</button>
+    <nav class="nav" id="nav-principale" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    <a class="btn btn--devis" href={u('/devis/')} data-magnetic="0.2">{textes.devisCta}</a>
+  </div>
+</header>
+{/* JURY-2, correction 8 : sur /devis/, la barre mobile propose d'appeler au lieu de renvoyer à la page même. */}
+<div class="barre-devis">{/\/devis\/?$/.test(Astro.url.pathname) ? <a class="btn btn--devis" href={telHref()}>Appeler le {site.entreprise.telephone}</a> : <a class="btn btn--devis" href={u('/devis/')}>{textes.devisCta}</a>}</div>

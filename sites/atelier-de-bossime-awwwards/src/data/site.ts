@@ -98,7 +98,7 @@ export const carte: Rubrique[] = [
     titre: 'Le lunch',
     intro: 'Du lundi au vendredi, à midi. Servi en une heure si vous le demandez en arrivant.',
     lignes: [
-      { nom: 'Lunch en 2 services', detail: 'Accueil, puis deux plats au choix sur le livret ou en surprise.', prix: 42, moments: 2, photo: 'platConcombre' },
+      { nom: 'Lunch en 2 services', detail: 'Accueil, puis des plats au choix sur le livret ou en surprise.', prix: 42, moments: 2, photo: 'platConcombre' },
       { nom: 'Lunch en 3 services', detail: 'Accueil, puis trois plats au choix sur le livret ou en surprise.', prix: 52, moments: 3, photo: 'platVolaille' },
       { nom: "L’option verre de vin", detail: 'Ou sa version sans alcool, à 10\u00a0€.', prix: 12 },
       { nom: 'Le chariot de fromages belges', detail: 'Fromages affinés, confits, fruits secs et pain maison.', prix: 16 },
@@ -107,7 +107,7 @@ export const carte: Rubrique[] = [
   {
     cle: 'moments',
     titre: 'Les menus en Moments',
-    intro: 'Midi et soir. Vous composez vos Moments sur le livret, ou vous laissez la cuisine choisir : la carte blanche.',
+    intro: 'Midi et soir. Vous composez vos Moments sur le livret, ou vous laissez la cuisine choisir en carte blanche.',
     lignes: [
       { nom: '3 Moments', detail: 'Au choix sur le livret ou en carte blanche.', prix: 68, moments: 3, photo: 'platTarte' },
       { nom: '4 Moments', detail: 'Au choix sur le livret ou en carte blanche.', prix: 80, moments: 4, photo: 'platPoireau' },

@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Ecran from '../components/Ecran.astro';
+import Appel from '../components/Appel.astro';
+import { site, adresseLigne, telHref, telAffiche } from '../data/site';
+const c = site.cabinet;
+const carte = `https://www.openstreetmap.org/search?query=${encodeURIComponent(adresseLigne())}`;
+---
+<Base title="Contact et accès" description={`${c.nom}, ${adresseLigne()}.`}>
+  <Ecran lignes={['Nous', 'trouver']} label="Nous trouver" />
+  <section class="ligne">
+    <div class="tri">
+      <div class="stack"><h2 class="titre titre--l">Adresse</h2><p class="lead">{adresseLigne()}</p><p><a class="link" href={carte} rel="noopener">Voir sur la carte</a></p>
+        <dl class="table">
+          <div><dt>Parking</dt><dd>{site.acces.parking ?? 'Non précisé par le cabinet : demandez au téléphone en prenant rendez-vous.'}</dd></div>
+          <div><dt>Accès PMR</dt><dd>{site.acces.pmr === null ? 'Non précisé par le cabinet : signalez-le à la prise de rendez-vous.' : site.acces.pmr ? 'Oui' : 'Non'}</dd></div>
+        </dl>
+      </div>
+      <div class="stack">
+        <h2 class="titre titre--l">Joindre</h2>
+        <dl class="table">
+          <div><dt>Téléphone</dt><dd><a class="link" href={telHref()}>{telAffiche()}</a></dd></div>
+          {c.fax && <div><dt>Fax</dt><dd>{c.fax}</dd></div>}
+          <div><dt>E-mail</dt><dd><a class="link" href={`mailto:${c.email}`}>{c.email}</a></dd></div>
+        </dl>
+      </div>
+      <div class="stack">
+        <h2 class="titre titre--l">Heures</h2>
+        <dl class="table">{c.horaires.map((h) => <div><dt>{h.jours}</dt><dd>{h.heures}</dd></div>)}</dl>
+        {c.mention_horaires && <p>{c.mention_horaires}.</p>}
+      </div>
+    </div>
+    <Appel />
+  </section>
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">Juridictions</h2>
+      <ul class="rangs tri__2">{site.acces.juridictions.map((j) => <li><div class="rang">{j}</div></li>)}{site.acces.etranger.map((j) => <li><div class="rang">{j}</div></li>)}</ul>
+    </div>
+  </section>
+</Base>

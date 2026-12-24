@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import Phrase from '../../components/Phrase.astro';
+import Reponse from '../../components/Reponse.astro';
+import Equipe from '../../components/Equipe.astro';
+import { site, accroches, matiereParId, phraseMatiere, maitre } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.avocats.map((a) => ({ params: { id: a.id }, props: { a } }));
+}
+const { a } = Astro.props;
+// La phrase de la fiche : d'abord une matière dont il porte l'accroche, sinon la première de ses matières.
+const idM = Object.entries(accroches).find(([, x]) => x.avocat === a.id)?.[0] ?? a.matieres[0];
+const m = matiereParId(idM)!;
+const p = phraseMatiere(idM);
+const publications = site.publications.filter((x) => x.auteur === a.id);
+---
+<Base title={a.nom} description={`${a.nom}, ${a.role} au barreau de ${site.cabinet.barreau}, chez ${site.cabinet.nom}.`}>
+  <Phrase texte={p.texte} pilule={p.pilule} pilulHref={u(`/matieres/${m.id}/`)} avocat={a} surtitre={`${a.nom}, ${a.role} · ${maitre(a)} répond à :`} legende={`${maitre(a)} vous répond`} />
+
+  <section class="section">
+    <div class="wrap douze">
+      <div class="reponse__reprise">
+        <h2 class="titre" data-split="lines">{a.nom}</h2>
+        {a.inscription && <p>Barreau de {site.cabinet.barreau}, depuis {a.inscription}</p>}
+        {!a.photo && <p class="note">Portrait à venir</p>}
+      </div>
+      <div class="reponse__suite">
+        {a.presentation && <p class="grand">{a.presentation}</p>}
+        {a.parcours && <ul class="parcours">{a.parcours.split('\n').map((l) => <li>{l}</li>)}</ul>}
+        <h3>Matières préférentielles</h3>
+        <ul class="pilules">{a.matieres_preferentielles.map((x) => <li>{x}</li>)}</ul>
+        <h3>Ses réponses à</h3>
+        <ul class="pilules">{a.matieres.map((id) => <li><a href={u(`/matieres/${id}/`)}>{matiereParId(id)?.nom}</a></li>)}</ul>
+        {publications.length > 0 && <><h3>Publications</h3><ul class="publications">{publications.map((x) => <li><strong>{x.titre}</strong>{x.resume && <span>{x.resume}</span>}</li>)}</ul></>}
+      </div>
+    </div>
+  </section>
+
+  <Reponse phrase={p.texte} matiere={m} avocat={a} />
+  <Equipe titre="Les autres visages du cabinet" sauf={a.id} />
+</Base>

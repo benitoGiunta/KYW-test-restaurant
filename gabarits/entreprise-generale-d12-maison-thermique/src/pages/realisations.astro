@@ -1,0 +1,86 @@
+---
+// Chaque chantier par ce qu'on y voit traité : ses photos, sa petite coupe, sans chiffre. Filtre par type de travaux.
+import Base from '../layouts/Base.astro';
+import Coupe from '../components/Coupe.astro';
+import Photo from '../components/Photo.astro';
+import Exemple from '../components/Exemple.astro';
+import { site, postes, type PosteId } from '../data/site';
+import { u } from '../lib/url';
+const poste = (id: PosteId) => postes.find((p) => p.id === id)!;
+const types: Record<string, string> = { neuf: 'Construction neuve', extension: 'Extension', renovation: 'Rénovation', interieur: 'Intérieur', energetique: 'Énergie' };
+const presents = [...new Set(site.realisations.map((r) => r.type))];
+const compte = (t: string) => site.realisations.filter((r) => r.type === t).length;
+---
+<Base title="Réalisations" description={`Annexes, maisons neuves, transformations, abords et salle de bain : ${site.realisations.length} chantiers de ${site.entreprise.nom} en photos, avec les postes visibles sur chacun.`}>
+  <div class="aplat tete-aplat">
+  <header class="tete wrap">
+    <h1 class="titre titre--page">Sur le chantier</h1>
+    <p class="lead">Des photos des chantiers de l'entreprise, du gros œuvre à la finition, avec les postes qu'on y voit. Les titres et les regroupements sont donnés à titre d'exemple.</p>
+    <fieldset class="filtre" data-filtre>
+      <legend class="sr-only">Filtrer par type de travaux</legend>
+      <label class="filtre__choix"><input type="radio" name="type" value="" checked /> Tous <span>{site.realisations.length}</span></label>
+      {presents.map((t) => (
+        <label class="filtre__choix"><input type="radio" name="type" value={t} /> {types[t]} <span>{compte(t)}</span></label>
+      ))}
+    </fieldset>
+    <Coupe class="coupe--tete" fixe={['enveloppe']} />
+  </header>
+  </div>
+
+  <div class="wrap chantiers">
+    {site.realisations.map((r, i) => {
+      const [une, ...autres] = [...r.photos.filter((p) => !p.avant), ...r.photos.filter((p) => p.avant)];
+      return (
+        <article class:list={['chantier g8', i % 3 === 2 && 'chantier--large']} aria-labelledby={r.slug} data-type={r.type}>
+          <div class="chantier__photos">
+            <figure class="chantier__photo"><Photo src={une.src} alt={une.alt} critical={i === 0} sizes="(max-width: 64rem) 100vw, 40vw" /></figure>
+            {autres.length > 0 && (
+              <ul class="chantier__suite">
+                {autres.slice(0, 3).map((p) => (
+                  <li><figure><Photo src={p.src} alt={p.alt} sizes="(max-width: 64rem) 33vw, 14vw" />{p.avant && <figcaption>En cours</figcaption>}</figure></li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div class="chantier__texte">
+            <p class="poste__numero">{types[r.type]}</p>
+            <h2 class="titre titre--m" id={r.slug}>{r.titre}</h2>
+            {r.illustratif && <p><Exemple texte="titre d'exemple" /></p>}
+            <p>{r.texte}</p>
+            {r.postes.length > 0 ? (
+              <>
+                <ul class="etiquettes" aria-label="Postes visibles sur les photos">
+                  {r.postes.map((id) => <li class="etiquette"><span class="etiquette__num" aria-hidden="true">{poste(id).numero}</span>{poste(id).nom}</li>)}
+                </ul>
+                <Coupe class="coupe--vignette" fixe={r.postes} />
+              </>
+            ) : (
+              <p class="chantier__postes">Hors de la maison : les abords.</p>
+            )}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <section class="section suite">
+    <div class="wrap">
+      <p class="lead">Un projet proche ? Indiquez les postes qui vous concernent.</p>
+      <a class="btn btn--plein" href={u('/devis/')}><span data-envoyer>Demander un devis</span></a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const filtre = document.querySelector<HTMLFieldSetElement>('[data-filtre]');
+    if (!filtre) return;
+    const appliquer = () => {
+      const t = (filtre.querySelector<HTMLInputElement>('input:checked')?.value) ?? '';
+      document.querySelectorAll<HTMLElement>('.chantier').forEach((a) => { a.hidden = !!t && a.dataset.type !== t; });
+    };
+    filtre.addEventListener('change', appliquer);
+    return () => filtre.removeEventListener('change', appliquer);
+  });
+</script>

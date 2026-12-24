@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Rencontrer from '../components/Rencontrer.astro';
+import { magazine, site, photoDe } from '../data/site';
+const e = site.entreprise;
+const ouverture = photoDe('photos/annexe-06.webp'); // chantier : le patron est sur place
+const photo = photoDe('photos/neuf-02.webp'); // l'arche (neuf-04) reste au N° 01, à la une
+---
+<Base title="L’entreprise" description={`${e.nom}, entreprise générale à ${e.adresse.commune} : le fondateur, l’équipe, la méthode et la zone d’intervention.`}>
+  <header class="une">
+    <div class="wrap une__grille">
+      <div class="une__texte">
+        <p class="une__revue">{magazine.titre} · Rubrique entreprise</p>
+        <h1 class="une__titre">{magazine.entrepriseTitre}</h1>
+        <p class="lead">{e.nom} est installée à {e.adresse.commune}{e.fondee && `, depuis ${e.fondee}`}.</p>
+      </div>
+      <figure class="une__photo">
+        <span class="cadre ouverture"><Photo src={ouverture.src} alt={ouverture.alt} critical /></span>
+        <figcaption>{ouverture.sujet}</figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <section class="section papier">
+    <div class="wrap triptyque">
+      <div class="triptyque__texte">
+        <h2 class="triptyque__titre">{site.equipe?.[0].nom}</h2>
+        <p>{site.equipe?.[0].role}.{site.experience_annees && ` ${site.experience_annees} ans d’expérience dans le métier.`}</p>
+        {magazine.presence && <p>{magazine.presence}</p>}
+      </div>
+      <figure class="triptyque__grande"><span class="cadre"><Photo src={photo.src} alt={photo.alt} /></span><figcaption>{photo.sujet}</figcaption></figure>
+      <div class="triptyque__vignettes">
+        {site.equipe && (
+          <div>
+            <h3>L’équipe</h3>
+            <ul class="liste">{site.equipe.map((m) => <li>{m.nom}</li>)}</ul>
+          </div>
+        )}
+        <div>
+          <h3>Engagements</h3>
+          <ul class="liste">{site.engagements.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <h2 class="section__title">La méthode</h2>
+      <ol class="filets" style="list-style: none; padding: 0">
+        {site.methode.map((m) => (
+          <li style="padding-block: var(--u); border-bottom: 1px solid var(--c-line)">
+            <h3>{m.n}. {m.titre}{(m.illustratif || m.placeholder) && <span class="pastille">exemple</span>}</h3>
+            <p>{m.texte}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section papier">
+    <div class="wrap duo">
+      <h2 class="section__title">Vérifiable</h2>
+      <dl class="filets">
+        {site.garanties.map((g) => <div><dt>{g.nom}</dt><dd>{g.detail}<br /><span class="muted">Source : {g.preuve}</span></dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <h2 class="section__title">Où nous travaillons</h2>
+      <div class="stack">
+        <p class="lead">{site.zone.communes.join(', ')}.</p>
+      </div>
+    </div>
+  </section>
+
+  <Rencontrer />
+</Base>

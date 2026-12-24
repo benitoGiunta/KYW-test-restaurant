@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Ecran from '../components/Ecran.astro';
+import Appel from '../components/Appel.astro';
+import { site, matiereDe } from '../data/site';
+import { u } from '../lib/url';
+const d = matiereDe('dommage-corporel');
+const med = matiereDe('responsabilite-medicale');
+const partieCivile = matiereDe('penal').faq[1];
+const situations = [matiereDe('circulation').situations[1], ...d.situations];
+---
+<Base title="Victimes et indemnisation" description={`Accident, dommage corporel, erreur médicale : ${site.cabinet.nom} à ${site.cabinet.adresse.commune}.`}>
+  <Ecran lignes={['Victime', 'd’un accident ?']} label="Victime d’un accident ?" />
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">Les situations</h2>
+      <ul class="rangs tri__2">{situations.map((s) => <li><div class="rang citation">« {s} »</div></li>)}</ul>
+    </div>
+    <Appel message="obtenir-reparation" />
+  </section>
+  <section class="ligne ligne--jaune">
+    <div class="tri">
+      <h2 class="titre">Partie civile</h2>
+      <div class="tri__2 stack"><h3 class="sous">{partieCivile.q}</h3><p class="texte">{partieCivile.r}</p></div>
+    </div>
+  </section>
+  <section class="ligne">
+    <div class="tri">
+      <div class="stack"><h2 class="titre titre--l">Indemnisation du dommage corporel</h2><p class="texte">{d.resume}</p></div>
+      <div class="tri__2">{d.faq.map((f) => <div class="ligne ligne--serree" style="padding-inline: 0"><h3 class="sous">{f.q}</h3><p class="texte">{f.r}</p></div>)}</div>
+    </div>
+  </section>
+  <section class="ligne">
+    <div class="tri">
+      <div class="stack"><h2 class="titre titre--l">{med.nom}</h2><p class="texte">{med.resume}</p><p><a class="link" href={u('/matieres/#responsabilite-medicale')}>Situations et questions</a></p></div>
+      <ul class="rangs tri__2">
+        {d.avocats.map((id) => <li><a class="rang rang--geant" href={u(`/avocats/#${id}`)}>Me {site.avocats.find((a) => a.id === id)!.nom}</a></li>)}
+      </ul>
+    </div>
+    <Appel message="dommages-corporels" />
+  </section>
+</Base>

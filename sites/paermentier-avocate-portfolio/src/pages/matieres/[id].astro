@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import Affiche from '../../components/Affiche.astro';
+import { site, telHref, adresseLigne } from '../../data/site';
+import { panneau } from '../../lib/cabinet';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  const n = panneau.length;
+  return panneau.map((m, i) => ({ params: { id: m.id }, props: { m, avant: panneau[(i + n - 1) % n], apres: panneau[(i + 1) % n] } }));
+}
+const { m, avant, apres } = Astro.props;
+const c = site.cabinet;
+const autre = m.ton === 'char' ? 'noir' : 'char';
+const voisines = panneau.filter((x) => x.avocate === m.avocate && x.id !== m.id);
+---
+<Base title={m.nom.replace('Règlement collectif de dettes', 'Règlement de dettes')} description={`${m.nom} : ${m.qui.nom}, avocate à ${c.adresse.commune}. Consultation sur rendez-vous.`} ton={m.ton}>
+  <div class="page-tete">
+    <Affiche marque={m.numero} titre={m.nom} ton={m.ton} noms={`${m.qui.nom}, avocate depuis ${m.qui.depuis}`}
+      cta={{ href: u(`/rendez-vous/?matiere=${m.id}`), label: 'Prendre rendez-vous' }} plus={{ href: telHref(), label: c.telephone }} />
+  </div>
+  <section class={`chapitre ton-${autre}`}>
+    <h2 class="chapitre__titre">En bref</h2>
+    <div class="six">
+      <p class="affiche__situation">{m.info}</p>
+      <p>Information générale : chaque situation est différente, parlez-en en consultation.</p>
+    </div>
+  </section>
+  <section class={`chapitre ton-${m.ton}`}>
+    <div class="duo">
+      <div class="bloc">
+        <h2>Votre rendez-vous</h2>
+        <p>{c.rendez_vous}</p>
+        <p class="numero numero--petit"><a href={telHref()}>{c.telephone}</a></p>
+        <p>{adresseLigne()}</p>
+      </div>
+      <div class="bloc">
+        <h2>Avec {m.qui.nom}</h2>
+        {voisines.length > 0
+          ? <ul class="liste">{voisines.map((x) => <li><a class="link" href={u(`/matieres/${x.id}/`)}>{x.nom}</a></li>)}</ul>
+          : <p><a class="link" href={u(`/avocats/#${m.qui.id}`)}>Voir sa fiche</a></p>}
+      </div>
+    </div>
+    <p class="affiche__actions voisins">
+      <a class="link" href={u(`/matieres/${avant.id}/`)}>Précédente : {avant.nom}</a>
+      <a class="link" href={u(`/matieres/${apres.id}/`)}>Suivante : {apres.nom}</a>
+    </p>
+  </section>
+</Base>

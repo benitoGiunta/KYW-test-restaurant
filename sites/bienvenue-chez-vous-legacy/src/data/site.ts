@@ -95,5 +95,5 @@ export const exemple = [
   { nom: 'L’œuf parfait', detail: 'Bœuf Angus séché, potiron et noisettes.' },
   { nom: 'Filet pur de veau', detail: 'Légèrement saumuré, coques et végétaux marins.' },
   { nom: 'Dessert du moment', detail: 'En finesse, léger, frais, peu sucré.' },
-  { nom: 'Biscuit, chocolat, fantaisie', detail: 'Nos incontournables douceurs.' },
+  { nom: 'Biscuit, chocolat, fantaisie', detail: 'Nos douceurs.' },
 ];

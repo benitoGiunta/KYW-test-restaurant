@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import Diptyque from '../../components/Diptyque.astro';
+import Photo from '../../components/Photo.astro';
+import { site, paireFiche, mentionPaire, typesTravaux } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.realisations.map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props;
+const paire = paireFiche(r.slug);
+---
+<Base title={r.titre} description={`${r.titre} : les photos de l’album, par ${site.entreprise.nom}.`} preload={paire}>
+  <section class="acte" data-format={paire?.format} data-planche={paire?.format === 'paysage' ? 'affiche' : undefined}>
+    <div class="wrap acte__inner">
+      <header class="acte__tete">
+        <p class="acte__type acte__faits">
+          <span>{typesTravaux[r.type]}</span>
+          {r.commune && r.annee
+            ? <span>{r.commune}, {r.annee}</span>
+            : <span class="exemple">commune, année : données d’exemple</span>}
+        </p>
+        <h1 class="acte__titre">{r.titre}</h1>
+      </header>
+      {paire && <Diptyque paire={paire} titre={r.titre} critical />}
+      <div class="acte__notes">
+        <p>{r.texte}{r.placeholder && <span class="exemple">texte d’exemple</span>}</p>
+        {paire && <p class="muted">{mentionPaire}</p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-reveal="fade">Toutes les photos de l’album</h2>
+      <ul class="albums">
+        {r.photos.map((p, i) => (
+          <li><figure><Photo src={p.src} alt={p.alt} critical={!paire && i === 0} /><figcaption class="muted">{p.sujet}</figcaption></figure></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap colonnes">
+      <h2 class="section__title" data-reveal="fade">Un état comparable chez vous ?</h2>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/devis/')}>Envoyer des photos</a>
+        <a class="btn" href={u('/realisations/')}>Voir les réalisations</a>
+      </div>
+    </div>
+  </section>
+</Base>

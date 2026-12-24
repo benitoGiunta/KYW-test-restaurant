@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import Seuil from '../../components/Seuil.astro';
+import { site, publics, portes, matiere, situationsDe, deuxPublics, avocatsDe, pastille, initiales, pageFormulaire } from '../../data/site';
+import { u, asset } from '../../lib/url';
+export function getStaticPaths() {
+  return site.matieres.map((m) => ({ params: { id: m.id } }));
+}
+const m = matiere(Astro.params.id!);
+const deux = deuxPublics(m.id);
+const seul = publics.find((p) => situationsDe(m.id, p).length > 0)!;
+const gaucheMoi = seul === 'particulier';
+const lien = (p: string) => `${u(pageFormulaire)}?public=${p}&matiere=${m.id}`;
+const liste = avocatsDe(m.id);
+---
+<Base title={m.nom} description={m.resume.slice(0, 155)} parcours={deux ? undefined : seul}>
+  {deux ? (
+    <Seuil etiquette={m.nom} pile>
+      <Fragment slot="gauche">
+        <h1 class="t-l">{m.nom}</h1>
+        <p class="muted">{portes.particulier.titre}</p>
+        <ul class="seuil__situations">{situationsDe(m.id, 'particulier').map((s) => <li>« {s} »</li>)}</ul>
+        <a class="btn btn--plein" href={lien('particulier')}>Exposer ma situation {portes.particulier.cote}</a>
+      </Fragment>
+      <Fragment slot="droite">
+        <p class="muted">{portes.entreprise.titre}</p>
+        <ul class="seuil__situations">{situationsDe(m.id, 'entreprise').map((s) => <li>« {s} »</li>)}</ul>
+        <a class="btn btn--plein" href={lien('entreprise')}>Exposer ma situation {portes.entreprise.cote}</a>
+      </Fragment>
+    </Seuil>
+  ) : (
+    <Seuil etiquette={m.nom} part={gaucheMoi ? 72 : 28} secondaire={gaucheMoi ? 'droite' : 'gauche'} pile>
+      <Fragment slot={gaucheMoi ? 'gauche' : 'droite'}>
+        <h1 class="t-l">{m.nom}</h1>
+        <ul class="seuil__situations">{situationsDe(m.id, seul).map((s) => <li>« {s} »</li>)}</ul>
+        <a class="btn btn--plein" href={lien(seul)}>Exposer votre situation</a>
+      </Fragment>
+      <Fragment slot={gaucheMoi ? 'droite' : 'gauche'}>
+        <p>Matière présentée {portes[seul].cote}.</p>
+        <a class="seuil__porte" href={u(`/${portes[gaucheMoi ? 'entreprise' : 'particulier'].slug}/`)}>Voir le {portes[gaucheMoi ? 'entreprise' : 'particulier'].cote}</a>
+      </Fragment>
+    </Seuil>
+  )}
+
+  <div class={`face--${deux ? 'particulier' : seul}`}>
+    <section class="section">
+      <div class="wrap grid12">
+        <h2 class="t-l c4">En bref</h2>
+        <p class="c8 lead" style="max-width: 46ch">{m.resume.replace(/\s*:\s*$/, '.')}</p>
+      </div>
+    </section>
+    {m.sous_matieres && m.sous_matieres.some((s) => s.resume) && (
+      <section class="section" style="padding-top: 0">
+        <div class="wrap cartes">
+          {m.sous_matieres.map((s) => (
+            <article class="carte" data-reveal="up">
+              <h3 class="t-m">{s.titre}</h3>
+              {s.accroche_situation && <p>« {s.accroche_situation} »</p>}
+              {s.resume && <p class="muted">{s.resume.replace(/\s*:\s*$/, '.')}</p>}
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+    <section class="section">
+      <div class="wrap grid12">
+        <h2 class="t-l c4">Questions fréquentes</h2>
+        <div class="c8 faq">
+          {m.faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap grid12">
+        <h2 class="t-l c4">Qui s’en occupe</h2>
+        <div class="c8">
+          {liste.length ? (
+            <ul class="cartes">
+              {liste.map((a) => (
+                <li class="carte" style="grid-template-columns: auto 1fr; align-items: center">
+                  <span class="pastille" style="width: 64px; height: 64px">{pastille(a) ? <img src={asset(pastille(a)!)} alt="" width="160" height="160" loading="lazy" decoding="async" /> : <span aria-hidden="true">{initiales(a.nom)}</span>}</span>
+                  <a class="link" href={u(`/avocats/#${a.id}`)}>{a.nom}</a>
+                </li>
+              ))}
+            </ul>
+          ) : <p>Le cabinet ne désigne pas d’avocat en ligne pour cette matière. <a class="link" href={u(pageFormulaire) + `?matiere=${m.id}`}>Exposez votre situation</a> ou appelez le {site.cabinet.telephone}.</p>}
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>

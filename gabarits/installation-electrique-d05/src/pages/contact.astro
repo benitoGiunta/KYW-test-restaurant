@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import EnTete from '../components/EnTete.astro';
+import Fil from '../components/Fil.astro';
+import { site, realisation, telHref, adresseLigne } from '../data/site';
+import { u } from '../lib/url';
+const p = realisation('suspensions').photos[0];
+const { entreprise, urgence } = site;
+---
+<Base title="Contact" description={`Contacter ${entreprise.nom} à ${entreprise.adresse.commune} : téléphone, e-mail, WhatsApp et horaires.`}>
+  <EnTete titre="Contact" chapo={entreprise.responsable ? `${entreprise.responsable}, ${entreprise.nom}.` : undefined} photo={p.src} alt={p.alt}>
+    <div class="actions">
+      <a class="btn btn--primary" href={telHref()}>{entreprise.telephone}</a>
+      {entreprise.email && <a class="btn" href={`mailto:${entreprise.email}`}>Écrire un e-mail</a>}
+      {entreprise.whatsapp && <a class="btn" href={entreprise.whatsapp} rel="noopener">WhatsApp</a>}
+    </div>
+  </EnTete>
+  <Fil de={74} vers={14} />
+  <section class="section wrap deux">
+    <div class="stack">
+      <h2 class="titre" data-split="lines">Nous trouver</h2>
+      <p>{adresseLigne()}</p>
+      {entreprise.horaires_bureau && <dl class="horaires">{entreprise.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures.replace(' – ', ' à ')}</dd></>)}</dl>}
+    </div>
+    <div class="stack">
+      <h2 class="titre" data-split="lines">Une panne ?</h2>
+      <p>Recherche de panne et dépannage{urgence.tarif_urgence && `, ${urgence.tarif_urgence}`}.</p>
+      <p><a class="link" href={u('/services/') + '#depannage'}>Le dépannage électrique</a></p>
+    </div>
+  </section>
+</Base>

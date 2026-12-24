@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Coupe from '../components/Coupe.astro';
+import Ajouter from '../components/Ajouter.astro';
+import { site, postes } from '../data/site';
+import { u } from '../lib/url';
+const legendes: Record<string, string> = { 'toiture-plate': 'Gros plan : le toit plat et son acrotère', murs: 'Gros plan : le mur et ses baies', sols: 'Gros plan : la dalle sur ses fondations', combles: 'Gros plan : les rampants sous la couverture' };
+---
+<Base title="Les postes" description={`Toiture plate EPDM, murs et bardage, sols, combles : ce que ${site.entreprise.nom} isole et pose, poste par poste, à Malonne et alentour.`}>
+  <div class="aplat tete-aplat">
+  <header class="tete wrap">
+    <h1 class="titre titre--page">Quatre postes, une enveloppe</h1>
+    <p class="lead">Une maison se traite en une fois ou poste par poste. Ajoutez ceux qui vous concernent : ils suivent votre demande de devis.</p>
+    <Coupe class="coupe--tete" fixe={['enveloppe']} />
+  </header>
+  </div>
+
+  <div class="wrap fiches">
+    {postes.map((p) => (
+      <section class="fiche g8" id={p.id} aria-labelledby={`t-${p.id}`}>
+        <div class="fiche__coupe"><figure class="fiche__cadre"><Coupe repere={p.id} cadre={p.id} /><figcaption><span aria-hidden="true">{p.numero}</span> {legendes[p.id]}</figcaption></figure>{p.photos[0] && <figure class="fiche__photo"><Photo src={p.photos[0].src} alt={p.photos[0].alt} sizes="(max-width: 64rem) 100vw, 33vw" /></figure>}</div>
+        <div class="fiche__texte">
+          <p class="poste__numero">{p.numero}</p>
+          <h2 class="titre" id={`t-${p.id}`}>{p.nom}</h2>
+          <p class="lead">{p.resume}</p>
+          <p>{p.detail}</p>
+          <ul class="inclus">{p.inclus.map((i) => <li>{i}</li>)}</ul>
+          <Ajouter poste={p.id} />
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <section class="section suite">
+    <div class="wrap">
+      <p class="lead" data-compte aria-live="polite">Aucun poste choisi</p>
+      <a class="btn btn--plein" href={u('/devis/')}><span data-envoyer>Demander un devis</span></a>
+    </div>
+  </section>
+</Base>

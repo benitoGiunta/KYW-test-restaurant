@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import { site, telHref, adresseLigne } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const a = site.acces;
+const carte = `https://www.openstreetmap.org/search?query=${encodeURIComponent(adresseLigne())}`;
+---
+<Base title="Contact et accès" ton="noir">
+  <div class="page-tete">
+    <Affiche marque={c.adresse.cp} titre={`Contact et accès à ${c.adresse.commune}`} ton="noir" situation={adresseLigne()}
+      cta={{ href: u('/rendez-vous/'), label: 'Prendre rendez-vous' }} plus={{ href: carte, label: 'Voir sur la carte' }} />
+  </div>
+  <section class="chapitre ton-char">
+    <div class="duo">
+      <div class="bloc">
+        <h2>Nous joindre</h2>
+        <p><a class="link" href={telHref()}>{c.telephone}</a></p>
+        {c.fax && <p>Fax : {c.fax}</p>}
+        <p><a class="link" href={`mailto:${c.email}`}>{c.email}</a></p>
+        <dl class="horaires">{c.horaires.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
+        {c.mention_horaires && <p>{c.mention_horaires}</p>}
+      </div>
+      <div class="bloc">
+        <h2>Venir et plaider</h2>
+        {a.texte_client && <p>{a.texte_client}</p>}
+        {a.juridictions.length > 0 && <p>Juridictions : {a.juridictions.join(', ')}.</p>}
+        {a.etranger.length > 0 && <p>À l’étranger : {a.etranger.join(', ')}.</p>}
+      </div>
+    </div>
+  </section>
+</Base>

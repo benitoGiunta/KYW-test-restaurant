@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import Bande from '../components/Bande.astro';
+import { site, aPreciser } from '../data/site';
+const h = site.honoraires;
+---
+<Base title="Honoraires" description={`Comment ${site.cabinet.nom} calcule ses honoraires et ses frais.`}>
+  <section class="tete-page wrap">
+    <h1>Honoraires et frais</h1>
+    <p class="lead">{h.convention}</p>
+  </section>
+
+  <section class="section section--bureau">
+    <div class="wrap honoraires">
+      <div class="recu recu--pose">
+        <p class="recu__entete"><span>NOTE D’HONORAIRES · BARÈME</span><span class="recu__trombone" aria-hidden="true"></span></p>
+        <dl>
+          {h.taux_horaire_indicatif && <div><dt>Taux horaire</dt><dd>{h.taux_horaire_indicatif}</dd></div>}
+          {h.proportionnel.length > 0 && (
+            <div>
+              <dt>Au pourcentage, selon l’enjeu</dt>
+              <dd><table><tbody>{h.proportionnel.map(([tranche, taux]) => <tr><td>{tranche}</td><td>{taux}</td></tr>)}</tbody></table></dd>
+            </div>
+          )}
+          {h.forfaits.map((f) => <div><dt>Forfait</dt><dd>{f.objet}<br /><span class="postit">Montant : {f.prix ?? aPreciser.toLowerCase()}</span></dd></div>)}
+          {h.abonnement && <div><dt>Volume de dossiers</dt><dd>{h.abonnement}</dd></div>}
+          {h.frais && <div><dt>Frais</dt><dd>{h.frais}</dd></div>}
+          {h.debours && <div><dt>Débours</dt><dd>{h.debours}</dd></div>}
+          <div><dt>TVA</dt><dd>{h.tva}</dd></div>
+          <div><dt>Premier rendez-vous</dt><dd><span class="postit">Coût : {aPreciser.toLowerCase()}</span></dd></div>
+          {h.protection_juridique && <div><dt>Protection juridique</dt><dd>{h.protection_juridique_texte}</dd></div>}
+        </dl>
+      </div>
+      <div class="honoraires__lecture stack">
+        <h2 class="section__title">Comment se lit la note</h2>
+        <p>Le cabinet travaille à l’heure ou au pourcentage de l’enjeu, selon le dossier ; la convention d’honoraires signée au début fixe la méthode. Les frais de bureau et les débours (huissier, greffe, expertise) s’ajoutent, puis la TVA.</p>
+        <div class="exemple">
+          <p class="mono"><strong>Exemple de calcul</strong> <span class="postit">Exemple, à confirmer par le cabinet (calcul par tranches supposé)</span></p>
+          <table>
+            <tbody>
+              <tr><td>Enjeu du dossier</td><td>20 000 €</td></tr>
+              <tr><td>6 500 € × 15 %</td><td>975 €</td></tr>
+              <tr><td>13 500 € × 12 %</td><td>1 620 €</td></tr>
+              <tr><td>Ouverture du dossier</td><td>50 €</td></tr>
+              <tr class="exemple__total"><td>Total HTVA</td><td>2 645 €</td></tr>
+              <tr><td>TVA 21 %</td><td>555,45 €</td></tr>
+              <tr class="exemple__total"><td>Total TVAC, hors débours</td><td>3 200,45 €</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">Ce que la note peut aussi contenir</h2>
+      <div class="cartes cartes--quatre">
+        <article class="carte"><h3>Provision</h3><p>À l’ouverture du dossier, l’avocat peut demander une avance sur honoraires et frais, déduite de l’état final.</p><p><span class="postit">Montant : {aPreciser.toLowerCase()}</span></p></article>
+        <article class="carte"><h3>Indemnité de procédure</h3><p>La partie qui perd un procès paie à l’autre une indemnité forfaitaire fixée par la loi. Elle ne remplace pas les honoraires de votre avocat.</p></article>
+        <article class="carte"><h3>Aide juridique</h3><p>Selon vos revenus, l’aide juridique peut couvrir tout ou partie des honoraires, par le bureau d’aide juridique du barreau de Namur.</p><p><span class="postit">Acceptée par le cabinet : à confirmer</span></p></article>
+        <article class="carte"><h3>Contester une note</h3><p>Un désaccord sur une note peut être soumis au bâtonnier de l’Ordre des avocats du barreau de Namur, qui tente une conciliation, ou à une médiation.</p><p><span class="postit">À confirmer par le cabinet</span></p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <Bande ids={['police', 'identite', 'courriers']} titre="Protection juridique : votre police dans la farde" />
+    </div>
+  </section>
+</Base>

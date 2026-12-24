@@ -88,7 +88,7 @@ export const phares = carte.flatMap((c) => c.plats.filter((p) => p.phare).map((p
 /** Histoire : seulement ce que le dossier prouve (aucune date, aucune citation). */
 export const histoire = [
   'La Table du Royal Snail est le restaurant de l’hôtel The Royal Snail, avenue de la Plante, à Namur. Avant ce nom, la table s’appelait L’Agathopède.',
-  'En cuisine, le chef Carl Gillain signe une carte française qui suit la saison : biche et truffe d’hiver à l’automne, poissons et crustacés, fromages affinés de la fromagerie Kaas.',
+  'En cuisine, le chef Carl Gillain propose une carte française qui suit la saison, avec de la biche et de la truffe d’hiver à l’automne, des poissons, des crustacés et des fromages affinés de la fromagerie Kaas.',
   'La maison abrite aussi un wellness et une salle de séminaire. La terrasse en bois ouvre sur la piscine.',
 ];
 export const equipe = [{ nom: 'Carl Gillain', role: 'Chef de cuisine', placeholder: false }];

@@ -1,0 +1,44 @@
+---
+// Fin de chaque page : numéro géant, coordonnées de l'entreprise, puis le pied de page KYW obligatoire (un seul logo).
+// La barre basse (mobile) garde l'appel et le devis à portée de pouce.
+import KywFooter from '@kyw/footer';
+import { site, textes, adresseLigne, telHref, zoneLigne } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+const [debut, ...reste] = e.telephone.split(' ');
+---
+<section class="appeler grille" aria-labelledby="titre-appeler">
+  <div class="wrap appeler__cadre">
+    <h2 class="appeler__titre" id="titre-appeler">{textes.appeler.titre}</h2>
+    <a class="numero" href={telHref()} data-ajuste="--corps"><span>{debut}</span>{' '}<span>{reste.join(' ')}</span></a>
+  </div>
+</section>
+<section class="footer grille" aria-label="Coordonnées">
+  <div class="wrap footer__cols">
+    <div>
+      <p><strong>{e.nom}</strong></p>
+      <address>{adresseLigne()}</address>
+      {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+    </div>
+    {e.horaires_bureau && (
+      <div>
+        <p><strong>{textes.appeler.bureau}</strong></p>
+        {e.horaires_bureau.map((h) => <p>{h.jours} : {h.heures}</p>)}
+      </div>
+    )}
+    <div>
+      <p><strong>TVA</strong></p>
+      <p>{e.tva}</p>
+      <p><a class="lien" href={u('/devis/')}>{textes.affiche.bouton}</a></p>
+    </div>
+    <div>
+      <p><strong>{textes.zone.titre}</strong></p>
+      <p>{zoneLigne()}</p>
+    </div>
+  </div>
+</section>
+<KywFooter base={import.meta.env.BASE_URL} />
+<nav class="barre" aria-label="Contact rapide">
+  <a class="barre__tel" href={telHref()}>{textes.appeler.barre} {e.telephone}</a>
+  <a class="barre__devis" href={u('/devis/')}>{textes.nav.devis}</a>
+</nav>

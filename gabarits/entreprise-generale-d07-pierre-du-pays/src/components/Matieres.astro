@@ -1,0 +1,83 @@
+---
+// Signature : la bande des trois matières pilote la façade en fondu. Accueil (titre H1 sur la façade) et
+// savoir-faire (variante `page` : la bande renvoie aux sections de la page, la façade reste muette).
+import Plein from './Plein.astro';
+import Exemple from './Exemple.astro';
+import { site, matieres, textes, sizesFacade } from '../data/site';
+import { asset, u } from '../lib/url';
+interface Props { page?: boolean }
+const { page = false } = Astro.props;
+const titreDe = (slug: string) => site.realisations.find((r) => r.slug === slug)!.titre;
+---
+<div class:list={['scene', { 'scene--page': page }]} data-matieres>
+  <section class="facade" aria-labelledby={page ? undefined : 'titre'} aria-label={page ? 'Façades des trois matières' : undefined}>
+    <div class="facade__calques">
+      {matieres.map((m, i) => <Plein photo={m.facade} sizes={page ? undefined : sizesFacade} critical={!page && i === 0} basse={i > 0} class={`facade__calque${i === 0 ? ' est-active' : ''}`} />)}
+    </div>
+    {!page && (
+      <div class="facade__titre">
+        <div>
+          <h1 id="titre">{textes.titre}</h1>
+          <p>{textes.sousTitre}</p>
+        </div>
+      </div>
+    )}
+  </section>
+
+  <section class="calcaire bande" aria-label="Choisir une matière">
+    {matieres.map((m, i) => (
+      <div class="case" data-case={m.id} data-active={i === 0 ? '' : undefined}>
+        <h2 class="case__onglet">
+          <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-choix={m.id}>{m.nom}</button>
+        </h2>
+        <figure class="case__vignette">
+          <img src={asset(m.detail.src)} alt={m.detail.alt} width="640" height="800" decoding="async" />
+        </figure>
+        <div class="case__texte">
+          <p>{m.phrase}</p>
+          {page ? (
+            <p class="case__liens">
+              <a class="link" href={`#${m.id}`}>Les travaux en {m.nom.toLowerCase()}</a>
+            </p>
+          ) : (
+            <p class="case__liens">
+              <a class="link" href={u(`/rendez-vous/?detail=${m.id}`)}>Voir ce détail chez vous<span class="sr-only"> : {m.nom.toLowerCase()}</span></a>
+              <a class="link doux" href={u(`/realisations/${m.realisation}/`)}>{titreDe(m.realisation)}</a>
+            </p>
+          )}
+        </div>
+      </div>
+    ))}
+    {!page && <p class="bande__note"><Exemple texte="titres de réalisation d’exemple" /></p>}
+  </section>
+</div>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const scene = document.querySelector<HTMLElement>('[data-matieres]');
+    if (!scene) return; // tourne sur chaque page
+    const cases = [...scene.querySelectorAll<HTMLElement>('[data-case]')];
+    const calques = [...scene.querySelectorAll<HTMLImageElement>('.facade__calque')];
+    let tour = 0; // un choix plus récent annule le fondu d'un choix précédent encore en décodage
+    const choisir = (ev: Event) => {
+      const bouton = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-choix]');
+      if (!bouton || bouton.getAttribute('aria-pressed') === 'true') return;
+      const n = ++tour;
+      const idx = cases.findIndex((c) => c.dataset.case === bouton.dataset.choix);
+      scene.classList.add('a-choisi'); // le fondu des vignettes (390 px) ne joue qu'après un choix
+      cases.forEach((c, i) => {
+        c.toggleAttribute('data-active', i === idx);
+        c.querySelector('[data-choix]')?.setAttribute('aria-pressed', String(i === idx));
+      });
+      // La façade ne fond qu'une fois l'image décodée : jamais de fondu vers un calque vide.
+      const cible = calques[idx];
+      Promise.resolve(cible.decode?.()).catch(() => {}).then(() => {
+        if (n !== tour) return;
+        calques.forEach((cq, i) => cq.classList.toggle('est-active', i === idx));
+      });
+    };
+    scene.addEventListener('click', choisir);
+    return () => scene.removeEventListener('click', choisir);
+  });
+</script>

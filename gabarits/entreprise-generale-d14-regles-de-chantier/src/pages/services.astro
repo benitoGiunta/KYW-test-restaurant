@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Exemple from '../components/Exemple.astro';
+import { site, textes, deux } from '../data/site';
+import { u } from '../lib/url';
+// Titre composé comme une règle : « A et B » → A / et / B ; sinon premier mot en grand corps, le reste en liaison.
+const compo = (nom: string) => {
+  const m = nom.match(/^(.+?)\s+et\s+(.+)$/);
+  if (m) return [{ mots: m[1], corps: 'xl' }, { mots: 'et', corps: 'm' }, { mots: m[2], corps: 'xl' }];
+  const [a, ...r] = nom.split(' ');
+  return r.length ? [{ mots: a, corps: 'xl' }, { mots: r.join(' '), corps: 'm' }] : [{ mots: nom, corps: 'xl' }];
+};
+const signes = (l: { mots: string; corps: string }[]) => Math.max(6, ...l.filter((x) => x.corps === 'xl').map((x) => x.mots.length));
+---
+<Base title={textes.nav.services} description={`${site.entreprise.nom} : construction neuve, rénovation, extensions, toiture et aménagements. Devis sur demande.`}>
+  <section class="tete grille">
+    <div class="wrap">
+      <h1 class="titre titre--page">{textes.services.titre}</h1>
+      <a class="btn btn--plein" href={u('/devis/')}>{textes.affiche.bouton}</a>
+    </div>
+  </section>
+  {site.services.map((s, i) => (
+    <section class="service grille" id={s.id} aria-labelledby={`titre-${s.id}`}>
+      <div class="wrap quatre">
+        <h2 class="service__nom compo" id={`titre-${s.id}`} style={`--signes:${signes(compo(s.nom))}`}><span class="num-rouge" aria-hidden="true">{deux(i + 1)}</span>{compo(s.nom).map((l) => <><span class={`compo__${l.corps}`}>{l.mots}</span>{' '}</>)}</h2>
+        <div class="col-3-4">
+          <p class="lead">{s.resume}</p>
+          <ul class="traits">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+  ))}
+  <section class="section grille" aria-labelledby="titre-aides">
+    <div class="wrap">
+      <h2 class="titre" id="titre-aides">{textes.devis.aides}</h2>
+      {site.aides.map((a) => (
+        <div class="bandeau">
+          <h3 class="bandeau__nom">{a.nom} {(a.illustratif || a.placeholder) && <Exemple />}</h3>
+          <p>{a.texte} <a class="lien" href={a.lien_officiel} rel="noopener">{textes.devis.source}</a></p>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

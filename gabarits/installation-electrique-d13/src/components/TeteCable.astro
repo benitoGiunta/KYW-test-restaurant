@@ -1,0 +1,55 @@
+---
+// Tête des pages intérieures : la signature. Un câble relie les stations propres à la page puis monte vers sa photo.
+import Photo from './Photo.astro';
+import { telHref, site, ctaDevis } from '../data/site';
+import { u } from '../lib/url';
+interface Props { titre: string; chapo: string; photo?: string; alt?: string; variante?: string; depart?: string; stations: { nom: string; href?: string }[]; lieu?: string }
+const { titre, chapo, photo, alt = '', variante, depart = 'Tableau', stations, lieu } = Astro.props;
+const cta = ctaDevis(Astro.url.pathname);
+const q = [cta.type && `type=${cta.type}`, lieu && `lieu=${lieu}`].filter(Boolean).join('&');
+const visuel = Astro.slots.has('visuel');
+---
+<section class:list={['tete', variante && `tete--${variante}`]}>
+  <div class="wrap tete__haut">
+    <div class="tete__texte">
+      <h1 class="tete__titre">{titre}</h1>
+      <p class="lead">{chapo}</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/devis/') + (q ? `?${q}` : '')}>{cta.label}</a>
+        <a class="btn" href={telHref()}>Appeler le {site.entreprise.telephone}</a>
+      </div>
+    </div>
+    {visuel ? <div class="tete__visuel"><slot name="visuel" /></div> : photo && <figure class="tete__photo"><Photo src={photo} alt={alt} priority /></figure>}
+  </div>
+  <div class="wrap fil">
+    <svg class="fil__cable" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true">
+      <path data-cable-path d="M0,40 C120,40 140,62 260,62 S420,22 540,30 S700,66 800,52 C900,40 940,44 940,0" />
+    </svg>
+    <ol class="fil__stations">
+      <li class="fil__depart">{depart}</li>
+      {stations.map((s) => <li data-etape>{s.href ? <a class="link" href={s.href}>{s.nom}</a> : s.nom}</li>)}
+    </ol>
+  </div>
+</section>
+
+<script>
+  // Le câble de la tête se tire du tableau à la photo à l'arrivée sur la page ; les stations s'allument à son passage.
+  import { gsap } from 'gsap';
+  import { onPage, prefersReducedMotion } from '../engine';
+  onPage(() => {
+    const fil = document.querySelector<HTMLElement>('.fil');
+    if (!fil || prefersReducedMotion()) return;
+    const svg = fil.querySelector<SVGElement>('.fil__cable');
+    const st = [...fil.querySelectorAll<HTMLElement>('.fil__stations li')];
+    fil.classList.add('is-anim');
+    const tl = gsap.timeline({ delay: 0.3 });
+    const d = 1.5;
+    if (svg && getComputedStyle(svg).display !== 'none') {
+      tl.fromTo(svg, { clipPath: 'inset(-60% 100% -60% -2%)' }, { clipPath: 'inset(-60% 0% -60% -2%)', duration: d, ease: 'power2.inOut' }, 0);
+    } else {
+      tl.fromTo(fil, { '--fil': 0 }, { '--fil': 1, duration: d, ease: 'power2.inOut' }, 0);
+    }
+    st.forEach((li, i) => tl.call(() => li.classList.add('is-on'), [], (d * i) / Math.max(1, st.length - 1) * 0.92));
+    return () => { tl.kill(); fil.classList.remove('is-anim'); st.forEach((li) => li.classList.remove('is-on')); };
+  });
+</script>

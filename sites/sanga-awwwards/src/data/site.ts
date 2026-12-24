@@ -65,7 +65,7 @@ export const carte: Categorie[] = [
     { nom: 'Udon tempura scampi', description: 'Sauce bouillon de poisson, 3 pièces.', prix: 15.8, photo: 'udon' },
     { nom: 'Udon au canard', description: 'Grand bol de soupe aux nouilles udon, canard rosé, algues et oignons verts.', prix: 17.8 },
   ] },
-  { cle: 'donburi', titre: 'Donburi', note: 'Bol de riz garni, servi avec une salade et une soupe (miso pour le chashu-don).', plats: [
+  { cle: 'donburi', titre: 'Donburi', note: 'Bol de riz garni, servi avec une salade et une soupe (miso pour le chashu-don, le karaage-don, le katsudon et le teriyaki-don).', plats: [
     { nom: 'Chashu-don', description: 'Chashu dans une sauce.', prix: 16.5 },
     { nom: 'Karaage-don', description: 'Poulet frit dans une sauce.', prix: 16.8 },
     { nom: 'Katsudon', description: 'Porc pané aux œufs.', prix: 16.8 },

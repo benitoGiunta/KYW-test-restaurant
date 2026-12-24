@@ -1,0 +1,91 @@
+---
+// Réponses détaillées par thème : ce qui est sûr, ce qui dépend de la visite.
+import Base from '../layouts/Base.astro';
+import PageQuestion from '../components/PageQuestion.astro';
+import { site, questions, themes, textes, telHref } from '../data/site';
+import { u } from '../lib/url';
+const aide = site.aides[0];
+---
+<Base title="Vos questions" description={`Prix, délais, permis, TVA et chantier : les réponses de ${site.entreprise.nom} à ${site.entreprise.adresse.commune}, et ce qui dépend de la visite.`}>
+  <PageQuestion debut="Ce qui est sûr," fin="et ce qui dépend de la visite." tag="p" roule>
+    <nav slot="col" class="colonne__index pq__themes" aria-label="Thèmes">{themes.map((t) => <a href={`#${t.id}`}>{t.titre}</a>)}</nav>
+    <h1 class="sr-only">Vos questions : ce qui est sûr, et ce qui dépend de la visite.</h1>
+    {themes.map((t) => (
+      <section class="theme" id={t.id}>
+        <h2>{t.titre}</h2>
+        <div>
+          {questions.filter((q) => q.theme === t.id).map((q) => (
+            <details id={`q-${q.id}`} data-debut={q.debut} data-fin={q.fin}>
+              <summary>{q.debut} {q.fin}</summary>
+              <div class="detail">
+                <p>{q.reponse}</p>
+                {q.aValider && <p><span class="marque">Réponse d’exemple, à valider par l’entreprise</span></p>}
+                <div class="detail__deux">
+                  <div><h3>Ce qui est sûr</h3><ul>{q.sur.map((x) => <li>{x}</li>)}</ul></div>
+                  <div><h3>Ce qui dépend de la visite</h3><ul>{q.aPreciser.map((x) => <li>{x}</li>)}</ul></div>
+                </div>
+                <p>{q.geste.phrase} <a class="link" href={q.geste.href === 'tel' ? telHref() : u('/devis/')}>{q.geste.label}</a></p>
+              </div>
+            </details>
+          ))}
+          {t.id === 'tva' && aide && (
+            <details id="q-tva" data-debut="Puis-je bénéficier" data-fin="de la TVA à 6 % ?">
+              <summary>{textes.tva.q}</summary>
+              <div class="detail">
+                <p>{aide.texte}</p>
+                {aide.illustratif && <p><span class="marque">Information d’exemple, à vérifier</span></p>}
+                <div><h3>Ce qui dépend de la visite</h3><p>{textes.tva.depend}</p></div>
+                <p><a class="link" href={aide.lien_officiel} rel="noopener">Les conditions officielles (SPF Finances)</a></p>
+              </div>
+            </details>
+          )}
+        </div>
+      </section>
+    ))}
+  </PageQuestion>
+  <section class="soir h-soir">
+    <div class="wrap">
+      <h2 class="section__titre">{textes.autreQuestion}</h2>
+      <div class="actions">
+        <a class="tel" href={telHref()}>{site.entreprise.telephone}</a>
+        <a class="btn btn--plein" href={u('/devis/')}>Demander un devis</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  import { rouler } from '../motion/refrain';
+  // Ouvre la réponse visée par l'ancre (#q-…). Sur bureau, la colonne fixe prend la question qui passe le milieu de
+  // l'écran, ou celle qu'on vient d'ouvrir : le refrain de l'accueil, porté sur la page qui porte son nom.
+  onPage(() => {
+    const debut = document.querySelector<HTMLElement>('[data-pq-debut]');
+    const fin = document.querySelector<HTMLElement>('[data-pq-fin]');
+    const colonne = matchMedia('(min-width: 900px)');
+    const liste = Array.from(document.querySelectorAll<HTMLDetailsElement>('details[data-debut]'));
+    let affiche = -1;
+    const montrer = (d: HTMLDetailsElement) => {
+      const i = liste.indexOf(d);
+      if (!debut || !fin || !colonne.matches || i === affiche) return;
+      const sens = i >= affiche ? 1 : -1;
+      const roule = rouler(debut, d.dataset.debut!, { sens });
+      rouler(fin, d.dataset.fin!, { sens, delay: roule ? 0.08 : 0 });
+      affiche = i;
+    };
+    const vus = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && montrer(e.target as HTMLDetailsElement)), { rootMargin: '-45% 0px -45% 0px' });
+    const ouvert = (e: Event) => (e.target as HTMLDetailsElement).open && montrer(e.target as HTMLDetailsElement);
+    liste.forEach((d) => { vus.observe(d); d.addEventListener('toggle', ouvert); });
+    const ouvrir = () => {
+      const cible = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+      if (cible instanceof HTMLDetailsElement) { cible.open = true; cible.scrollIntoView(); }
+    };
+    ouvrir();
+    window.addEventListener('hashchange', ouvrir);
+    return () => {
+      vus.disconnect();
+      liste.forEach((d) => d.removeEventListener('toggle', ouvert));
+      window.removeEventListener('hashchange', ouvrir);
+    };
+  });
+</script>

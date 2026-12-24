@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Notice from '../components/Notice.astro';
+import Appel from '../components/Appel.astro';
+import { panne } from '../data/notices';
+import { site, telHref } from '../data/site';
+const { urgence, engagements, services } = site;
+const s = services.find((x) => x.id === 'depannage')!;
+---
+<Base title="Dépannage électrique" description={`Panne électrique autour de Namur : appelez ${site.entreprise.nom}. Dépannage ${urgence.tarif_urgence}.`}>
+  <Notice titre="Une panne ? Dites-nous ce que vous voyez." chapo={`Dépannage ${urgence.tarif_urgence}. ${s.resume}`} lignes={panne} ouverte={1} variante="gauche">
+    <a slot="actions" class="btn btn--plein notice__appel" href={telHref()}>Appeler le {urgence.telephone}</a>
+  </Notice>
+  <section class="section section--surface">
+    <div class="wrap duo duo--filets">
+      <div class="stack">
+        <h2 class="section__titre">En attendant l’électricien</h2>
+        <ul class="puces">
+          <li>Un différentiel qui redéclenche aussitôt : ne le réarmez pas en boucle, laissez-le coupé.</li>
+          <li>Débranchez les appareils du circuit en panne avant de remettre son disjoncteur.</li>
+          <li>Une prise ou un câble qui chauffe ou sent le brûlé : coupez son circuit au tableau et n’y touchez plus.</li>
+          <li>Notez le repère du disjoncteur ou du différentiel coupé (Q1, F1 à F15) : il guide le dépannage.</li>
+        </ul>
+        <p class="exemple">Consignes générales de prudence, à valider par {site.entreprise.nom} (mention illustrative).</p>
+      </div>
+      <div class="stack">
+        <h2 class="section__titre">Ce que coûte la venue</h2>
+        <p>Dépannage {urgence.tarif_urgence}, d’après les forfaits publiés.</p>
+        <p>{urgence.frais_deplacement ? `Frais de déplacement : ${urgence.frais_deplacement}.` : 'Frais de déplacement : non publiés, précisés au téléphone.'}</p>
+        {!urgence.frais_deplacement && <p class="exemple">Donnée à confirmer par l’entreprise.</p>}
+        <p><a class="btn btn--plein" href={telHref()}>Appeler le {urgence.telephone}</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap duo duo--filets">
+      <div class="stack">
+        <h2 class="section__titre">Comment ça se passe</h2>
+        {engagements!.filter((e) => e.titre === 'Réactivité' || e.titre === 'Transparence').map((e) => <p>{e.texte}</p>)}
+      </div>
+      <div class="stack">
+        <h2 class="section__titre">Ce qui est compris</h2>
+        <ul class="puces">{s.inclus.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+  <Appel titre="Des travaux plus importants ?" texte="Après la panne, envoyez une photo du tableau pour le devis." />
+</Base>

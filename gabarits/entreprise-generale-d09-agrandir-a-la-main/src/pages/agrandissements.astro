@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Dessin from '../components/Dessin.astro';
+import Photo from '../components/Photo.astro';
+import { volumes, autresServices } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="Agrandissements" description="Annexe, garage, carport et terrasse : ce que l'Entreprise Depasse réalise pour agrandir votre maison, autour de Malonne.">
+  <section class="entete wrap">
+    <h1>Agrandir la maison</h1>
+    <p class="lead">Quatre volumes, chacun avec les travaux que l'entreprise réalise.</p>
+    <nav class="sommaire" aria-label="Les quatre volumes">
+      {volumes.map((v) => <a href={`#${v.id}`} style={`--v: var(--c-${v.id})`}><Dessin seul={v.id} /><span>{v.nom}</span></a>)}
+    </nav>
+  </section>
+
+  {volumes.map((v) => (
+    <section class="rangee wrap" id={v.id} style={`--v: var(--c-${v.id})`} aria-labelledby={`h-${v.id}`}>
+      <div class="rangee__dessin">{v.photo ? <Dessin poses={[v.id]} label={`La maison avec ${v.nom.toLowerCase()} posé contre elle`} /> : <Dessin seul={v.id} />}</div>
+      <div class="rangee__texte">
+        <h2 id={`h-${v.id}`} class="titre-volume" data-split="lines">{v.pluriel}</h2>
+        <p class="lead">{v.phrase}</p>
+        <ul class="travaux">{v.travaux.map((t) => <li>{t}</li>)}</ul>
+        <a class="btn btn--volume" href={`${u('/devis/')}?volume=${v.id}`}>Devis pour {v.ce}</a>
+      </div>
+      {v.photo ? <figure class="rangee__photo"><Photo src={v.photo} alt={v.alt} sizes="(max-width: 767px) 100vw, 30vw" /></figure> : (
+        <figure class="rangee__photo rangee__photo--dessin">
+          <Dessin poses={[v.id]} label={`La maison avec ${v.nom.toLowerCase()} posé contre elle`} />
+          <figcaption class="muted">Pas encore de photo de {v.nom.toLowerCase()} publiée&nbsp;: dessin de principe.</figcaption>
+        </figure>
+      )}
+    </section>
+  ))}
+
+  <section class="section wrap" aria-labelledby="h-autres">
+    <h2 id="h-autres" data-split="lines">Aussi chez nous</h2>
+    <dl class="autres">
+      {autresServices().map((s) => (
+        <div id={s.id}>
+          <dt>{s.nom}</dt>
+          <dd><p>{s.resume}</p><p class="muted">{s.inclus.join(', ')}.</p></dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</Base>

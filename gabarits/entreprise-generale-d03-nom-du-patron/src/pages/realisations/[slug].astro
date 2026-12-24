@@ -1,0 +1,80 @@
+---
+// Fiche d'un chantier : cartouche des faits connus, puis les planches photo.
+import Base from '../../layouts/Base.astro';
+import Feuille from '../../components/Feuille.astro';
+import Photo from '../../components/Photo.astro';
+import Exemple from '../../components/Exemple.astro';
+import { site, type Realisation } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.realisations.map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+const { r } = Astro.props as { r: Realisation };
+const suivant = site.realisations[(site.realisations.findIndex((x) => x.slug === r.slug) + 1) % site.realisations.length];
+// Mini-cartouche du chantier : 5 cases fixes ; une donnée absente du dossier affiche « à confirmer » (marqué).
+const types: Record<Realisation['type'], string> = { renovation: 'Rénovation', extension: 'Extension', neuf: 'Construction neuve', energetique: 'Isolation', interieur: 'Intérieur' };
+const cartouche: [string, string | number | null][] = [
+  ['Type', types[r.type]], ['Commune', r.commune], ['Année', r.annee],
+  ['Surface', r.surface_m2 ? `${r.surface_m2} m²` : null], ['Durée', r.duree_mois ? `${r.duree_mois} mois` : null],
+];
+const faits = [['Budget', r.budget_fourchette], ['Architecte', r.architecte], ['Contrainte', r.contrainte]].filter(([, v]) => v);
+const paire = r.photos.some((p) => p.avant) && r.photos.some((p) => !p.avant);
+// Vis-à-vis : premier « en cours » face au premier « après » ; le reste en planche légendée.
+const vis = paire ? [r.photos.find((p) => p.avant)!, r.photos.find((p) => !p.avant)!] : [];
+const reste = r.photos.filter((p) => !vis.includes(p));
+const seule = reste.length === 1; // une vue seule : demi-largeur, à côté de la suite (pas d'agrandissement à 1 400 px)
+const tailles = seule || reste.length === 2 ? '(max-width: 899px) 100vw, 50vw' : '(max-width: 899px) 100vw, 33vw';
+const etat = (p: { avant: boolean }) => (p.avant ? 'En cours de chantier' : paire ? 'Après' : 'Photo');
+---
+<Base page="chantiers" title={r.titre} description={`${r.titre} : photos d'un chantier de ${site.entreprise.nom}.`}>
+  <Feuille n={3} nom="Chantiers" titre={r.titre} />
+  <dl class="cases mini-cartouche" aria-label="Cartouche du chantier">
+    {cartouche.map(([k, v]) => (
+      <div class="case"><dt class="etiquette">{k}</dt><dd class="valeur">{v ?? <Exemple texte="à confirmer" />}</dd></div>
+    ))}
+  </dl>
+  <div class="cases fiche">
+    <div class="case">
+      <p class="chapo">{r.texte}</p>
+      {r.illustratif && <p><Exemple texte="titre et description d'exemple, à confirmer" /></p>}
+    </div>
+    {faits.map(([k, v]) => <p class="case"><span class="etiquette">{k}</span><span class="valeur">{v}</span></p>)}
+    <p class="case"><a class="lien" href={u('/devis/')}>Demander un devis pour un projet proche <span class="fleche" aria-hidden="true">→</span></a></p>
+  </div>
+  {vis.length > 0 && (
+    <section class="bloc">
+      <h2 class="bloc__titre">En cours, après</h2>
+      <div class="cases vis-a-vis">
+        {vis.map((p, j) => (
+          <figure class="case planche__case">
+            <div class="planche__photo"><Photo src={p.src} alt={p.alt} critical={j === 0} /></div>
+            <figcaption><span class="etiquette">{String(j + 1).padStart(2, '0')} · {etat(p)}</span><span class="planche__sujet">{p.sujet}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+  {reste.length > 0 && (
+    <section class="bloc">
+      <h2 class="bloc__titre">{vis.length ? 'Autres vues' : 'Photos'}</h2>
+      <div class={`cases planche${seule ? ' planche--seule' : ''}`}>
+        {reste.map((p, j) => (
+          <figure class="case planche__case">
+            <div class="planche__photo"><Photo src={p.src} alt={p.alt} critical={!vis.length && j === 0} sizes={tailles} /></div>
+            <figcaption><span class="etiquette">{String(vis.length + j + 1).padStart(2, '0')} · {etat(p)}</span><span class="planche__sujet">{p.sujet}</span></figcaption>
+          </figure>
+        ))}
+        {seule && (
+          <nav class="planche__suite" aria-label="Autres chantiers">
+            <a class="case case--lien" href={u('/realisations/')}><span class="etiquette">Retour</span><span class="valeur">Tous les chantiers</span></a>
+            <a class="case case--lien" href={u(`/realisations/${suivant.slug}/`)}><span class="etiquette">Chantier suivant</span><span class="valeur">{suivant.titre}</span></a>
+          </nav>
+        )}
+      </div>
+    </section>
+  )}
+  {!seule && <nav class="cases suite" aria-label="Autres chantiers">
+    <a class="case case--lien" href={u('/realisations/')}><span class="etiquette">Retour</span><span class="valeur">Tous les chantiers</span></a>
+    <a class="case case--lien" href={u(`/realisations/${suivant.slug}/`)}><span class="etiquette">Chantier suivant</span><span class="valeur">{suivant.titre}</span></a>
+  </nav>}
+</Base>

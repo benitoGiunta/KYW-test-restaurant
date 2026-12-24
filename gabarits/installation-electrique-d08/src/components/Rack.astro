@@ -1,0 +1,54 @@
+---
+// Le rack : deux montants perforés (SVG), des emplacements U, des modules. La signature de toutes les pages.
+// Crochets pour la phase 2 : [data-rack], [data-slot], [data-module].
+import Photo from './Photo.astro';
+import Camera from './Camera.astro';
+import type { Couleur } from '../data/site';
+export interface Module {
+  id: string; u: string; titre: string; couleur: Couleur; sousTitre?: string; href?: string;
+  photo?: string | null; alt?: string; legende?: string; dessin?: 'camera';
+  texte?: string; grand?: string; mini?: boolean; actif?: boolean;
+}
+interface Props { modules: Module[]; id?: string; label: string; priorite?: boolean; class?: string }
+const { modules, id = 'rack', label, priorite = false, class: extra } = Astro.props;
+---
+<nav class:list={['rack', extra]} data-rack aria-label={label}>
+  {['g', 'd'].map((cote) => (
+    <svg class={`rack__montant rack__montant--${cote}`} aria-hidden="true" width="100%" height="100%">
+      <defs>
+        <pattern id={`${id}-trous-${cote}`} width="22" height="30" patternUnits="userSpaceOnUse">
+          <rect x="7" y="6" width="8" height="8" fill="none" stroke="currentColor" />
+          <path d="M9 24h4" stroke="currentColor" />
+        </pattern>
+      </defs>
+      <rect x="0.5" y="0.5" width="21" height="100%" fill={`url(#${id}-trous-${cote})`} stroke="currentColor" />
+    </svg>
+  ))}
+  <ol class="rack__baie">
+    {modules.map((m, i) => {
+      const Tag = m.href ? 'a' : 'div';
+      return (
+        <li class:list={['rack__slot', m.mini && 'rack__slot--mini']} data-slot={m.u}>
+          <Tag class:list={['mod', `mod--${m.couleur}`, m.mini && 'mod--mini', (m.photo || m.dessin) && 'mod--media']} href={m.href} data-module={m.id} aria-current={m.actif ? 'true' : undefined}>
+            <span class="mod__face">
+              <span class="mod__u">{m.u}</span>
+              {m.grand && <span class="mod__grand">{m.grand}</span>}
+              <span class="mod__titre">{m.titre}</span>
+              {m.sousTitre && <span class="mod__sous">{m.sousTitre}</span>}
+              {m.texte && <span class="mod__texte">{m.texte}</span>}
+            </span>
+            {!m.mini && m.photo && (
+              <span class="mod__media">
+                <Photo src={m.photo} alt={m.alt ?? ''} sizes="(max-width: 899px) 45vw, 26vw" priority={priorite && i === 0} loading={priorite ? 'eager' : 'lazy'} />
+                {m.legende && <span class="mod__legende">{m.legende}</span>}
+              </span>
+            )}
+            {!m.mini && m.dessin === 'camera' && (
+              <span class="mod__media mod__media--dessin"><Camera alt={m.alt ?? 'Caméra, dessin au trait'} /></span>
+            )}
+          </Tag>
+        </li>
+      );
+    })}
+  </ol>
+</nav>

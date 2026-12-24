@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Exemple from '../components/Exemple.astro';
+import Coupe from '../components/Coupe.astro';
+import { site, postes, type PosteId } from '../data/site';
+// Postes de l'enveloppe qu'une démarche peut toucher (lecture de la page, pas une règle) : rattache la page à la coupe.
+const concerne: Record<string, PosteId[]> = {
+  'TVA à taux réduit': ['toiture-plate', 'murs', 'sols', 'combles'],
+  'Primes en Wallonie': ['toiture-plate', 'murs', 'combles'],
+  "Permis d'urbanisme": ['toiture-plate', 'murs'],
+};
+import { u } from '../lib/url';
+---
+<Base title="TVA et démarches" description={`TVA à taux réduit, primes en Wallonie et permis d'urbanisme : les renvois vers les sources officielles avant de demander un devis à ${site.entreprise.nom}.`}>
+  <div class="aplat tete-aplat">
+  <header class="tete wrap">
+    <h1 class="titre titre--page">TVA et démarches</h1>
+    <p class="lead">Les règles dépendent de votre logement et changent avec le temps. Cette page renvoie aux sources officielles, sans montant ni promesse.</p>
+    <Coupe class="coupe--tete" fixe={['enveloppe']} />
+  </header>
+  </div>
+
+  <div class="wrap demarches">
+    {site.aides.map((a) => (
+      <section class="demarche g8">
+        <div class="demarche__tete">
+          <h2 class="titre">{a.nom} {a.illustratif && <Exemple texte="information d'exemple" />}</h2>
+          {concerne[a.nom] && (
+            <>
+              <ul class="etiquettes" aria-label="Postes qui peuvent être concernés">
+                {postes.filter((p) => concerne[a.nom].includes(p.id)).map((p) => <li class="etiquette"><span class="etiquette__num" aria-hidden="true">{p.numero}</span>{p.nom}</li>)}
+              </ul>
+              <Coupe class="coupe--vignette coupe--demarche" fixe={concerne[a.nom]} />
+            </>
+          )}
+        </div>
+        <div class="demarche__texte">
+          <p class="lead">{a.texte}</p>
+          {a.lien_officiel && <p><a class="link" href={a.lien_officiel} rel="noopener">{a.lien_libelle}</a></p>}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <section class="section suite">
+    <div class="wrap">
+      <p class="lead">Une question sur votre projet ? Décrivez-le, avec les postes qui vous intéressent.</p>
+      <a class="btn btn--plein" href={u('/devis/')}><span data-envoyer>Demander un devis</span></a>
+    </div>
+  </section>
+</Base>

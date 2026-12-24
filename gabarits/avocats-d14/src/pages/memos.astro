@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Route from '../components/Route.astro';
+import { site, memos } from '../data/site';
+const parMatiere = site.matieres.map((m) => ({ ...m, liste: memos.filter((x) => x.matiere === m.id) })).filter((m) => m.liste.length);
+---
+<Base title="Mémos juridiques">
+  <Route titre="Les mémos" italique="du cabinet" jalons={parMatiere.map((m) => ({ nom: m.nom, href: `#${m.id}`, detail: `${m.liste.length} mémos` }))}>
+    <p class="lead">Les questions auxquelles le cabinet a répondu, matière par matière. Chaque titre ouvre l’article sur son site.</p>
+  </Route>
+  {parMatiere.map((m) => (
+    <section class="section wrap" id={m.id} style="scroll-margin-top:5rem">
+      <h2 class="section__title">{m.nom}</h2>
+      <ul class="memos">{m.liste.map((x) => <li><a class="link" href={x.url} rel="noopener">{x.titre}</a></li>)}</ul>
+    </section>
+  ))}
+</Base>

@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Titre from '../components/Titre.astro';
+import Rail from '../components/Rail.astro';
+import Photo from '../components/Photo.astro';
+import { site, dimensions } from '../data/site';
+import { u } from '../lib/url';
+const { services, methode, maintenance, marques, realisations } = site;
+const alts = Object.fromEntries(realisations.flatMap((r) => r.photos.map((p) => [p.src, p.alt])));
+const chemin = (p: string) => p.replace(/\.jpe?g$/, '.webp');
+---
+<Base title="Services" description="Les services de Dyvelec à Boninne : dépannage, rénovation, conformité RGIE, bornes, photovoltaïque, batteries, domotique, réseau et sécurité.">
+  <div class="wrap page">
+    <Titre petit blanc="Tout le reste." orange="Une situation, un service." />
+    <ul class="puces">{services.map((s) => <li><a class="link" href={`#${s.id}`}>{s.nom}</a></li>)}</ul>
+    {services.map((s) => (
+      <section class="service" id={s.id}>
+        <div class="stack">
+          <p class="service__situation">{s.situation}</p>
+          <h2 class="section__title">{s.nom}</h2>
+          <p class="lead">{s.resume}</p>
+          {s.fourchette && <p class="prix prix--petit">{s.fourchette.replace(' €', '\u00a0€')}</p>}
+          {s.id === 'parlophonie' && <p><a class="link" href={u('/parlophonie/')}>Parlophonie et vidéophonie en détail</a></p>}
+          {s.id === 'conformite' && <p><a class="link" href={u('/conformite/')}>La mise en conformité pas à pas</a></p>}
+          {s.id === 'depannage' && <p><a class="link" href={u('/depannage/')}>Le dépannage en détail</a></p>}
+        </div>
+        <div class="stack">
+          <ul class="filets">{s.inclus.map((v) => <li>{v}</li>)}</ul>
+          {s.photo && dimensions[chemin(s.photo)] && <figure class="cadre"><Photo src={chemin(s.photo)} alt={alts[chemin(s.photo)] ?? s.nom} sizes="(min-width: 900px) 45vw, 100vw" /></figure>}
+          {s.id === 'bornes' && <><h3>Pour une borne, en trois temps</h3><ol class="etapes">{methode.map((m) => <li><strong>{m.titre}.</strong> {m.texte}</li>)}</ol></>}
+          {s.id === 'tertiaire' && maintenance?.map((m) => <><h3>{m.nom}</h3><ul class="filets">{m.contenu.map((c) => <li>{c}</li>)}</ul></>)}
+        </div>
+      </section>
+    ))}
+    {marques && (
+      <section class="service" id="marques">
+        <h2 class="section__title">Marques posées ou proposées</h2>
+        <ul class="puces">{marques.map((m) => <li>{m.nom} <span class="muted">({m.role})</span></li>)}</ul>
+      </section>
+    )}
+  </div>
+  <Rail />
+</Base>

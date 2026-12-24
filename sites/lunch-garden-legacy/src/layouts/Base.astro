@@ -55,8 +55,10 @@ const ldJson = JSON.stringify({
     <script is:inline>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelector('img')?.remove(); s.prepend(im); } };
 document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
       // Jour courant dans les horaires (étape de surface).
-      const j = new Date().getDay();
-      document.querySelectorAll('[data-jour]').forEach((el) => { if (Number(el.getAttribute('data-jour')) === j) { el.classList.add('is-today'); el.setAttribute('aria-current', 'date'); } });</script>
+      const d = new Date(), j = d.getDay(), md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const ferie = document.querySelectorAll(`[data-ferie="${md}"]`);
+      ferie.forEach((el) => { el.classList.add('is-today'); el.setAttribute('aria-current', 'date'); });
+      document.querySelectorAll('[data-jour]').forEach((el) => { if (!ferie.length && Number(el.getAttribute('data-jour')) === j) { el.classList.add('is-today'); el.setAttribute('aria-current', 'date'); } });</script>
     <script is:inline>
       // Interface : menu du téléphone et interrupteur de la carte (Switcher). Sans ce script tout reste visible (.js seulement).
       try {

@@ -1,0 +1,66 @@
+---
+// Le rangement : les quatorze situations en lignes filetées, chacune avec ses tirages.
+import { site, publics, publicsDe, tiragesDe, photoVoisine, tirage } from '../data/site';
+import { u } from '../lib/url';
+import Img from './Img.astro';
+import Actions from './Actions.astro';
+---
+<section class="rangement section" id="situations">
+  <div class="wrap">
+    <div class="rangement__tete">
+      <h2 class="titre">Trouvez votre situation</h2>
+      <div class="filtre" role="group" aria-label="Filtrer par public">
+        {publics.map((p) => <button type="button" aria-pressed="false" data-public={p.id}>{p.nom}</button>)}
+      </div>
+      <p class="note">Classement par public indicatif.</p>
+    </div>
+    <ul class="liste-situations">
+      {site.services.map((s) => (
+        <li class="situation" data-publics={publicsDe[s.id].join(' ')} id={s.id}>
+          <details name="situation">
+            <summary>
+              <span class="situation__cas">{s.situation}</span>
+              <span class="situation__nom">{s.nom}</span>
+              <span class="situation__vignettes" data-slot={s.id}>
+                {tiragesDe(s.id).map((x) => <span class="vignette" data-vignette={x.photo}><Img photo={x.photo} alt={x.legende} sizes="96px" /></span>)}
+                {!tiragesDe(s.id).length && photoVoisine[s.id] && <span class="vignette vignette--voisine"><Img photo={photoVoisine[s.id]} alt={`Autre chantier Dyvelec : ${tirage(photoVoisine[s.id]).legende.toLowerCase()}`} sizes="96px" /></span>}
+              </span>
+              <span class="situation__signe" aria-hidden="true"></span>
+            </summary>
+            <div class="situation__corps">
+              <p class="situation__resume">{s.resume}</p>
+              <div>
+                <h3 class="sur">Compris</h3>
+                {s.inclus.length > 0 ? <ul class="puces">{s.inclus.map((i) => <li>{i}</li>)}</ul> : <p>Le détail se fixe au devis.</p>}
+              </div>
+              <div>
+                {s.fourchette && <p class="forfait">{s.fourchette}</p>}
+                <Actions situation={s.id} libelle="Demander un devis pour ça" />
+                <p><a class="link" href={u(`/situations/${s.id}/`)}>Voir la page : {s.nom}</a></p>
+              </div>
+            </div>
+          </details>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const boutons = [...document.querySelectorAll<HTMLButtonElement>('.filtre [data-public]')];
+    if (!boutons.length) return;
+    const lignes = [...document.querySelectorAll<HTMLElement>('.situation')];
+    const offs = boutons.map((b) => {
+      const go = () => {
+        const actif = b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.public!;
+        boutons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.public === actif)));
+        lignes.forEach((l) => l.classList.toggle('hors', !!actif && !l.dataset.publics!.split(' ').includes(actif)));
+      };
+      b.addEventListener('click', go);
+      return () => b.removeEventListener('click', go);
+    });
+    return () => offs.forEach((f) => f());
+  });
+</script>

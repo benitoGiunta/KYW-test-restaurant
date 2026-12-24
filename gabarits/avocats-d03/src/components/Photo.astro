@@ -1,0 +1,10 @@
+---
+// Image de public/photos/ avec ses dimensions et sa variante 640 ; `src` tel qu'écrit dans les données.
+import { dimensions, cadrages } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { src: string; alt: string; critical?: boolean; sizes?: string }
+const { src, alt, critical = false, sizes = '(max-width: 767px) 100vw, 55vw' } = Astro.props;
+const d = dimensions[src];
+const petit = d.largeur > 640 ? `${asset(src.replace('.webp', '-640.webp'))} 640w, ${asset(src)} ${d.largeur}w` : undefined;
+---
+<img style={cadrages[src] && `object-position: ${cadrages[src]}`} src={asset(src)} srcset={petit} sizes={petit ? sizes : undefined} alt={alt} width={d.largeur} height={d.hauteur} loading={critical ? undefined : 'lazy'} decoding="async" data-critical={critical ? '' : undefined} />

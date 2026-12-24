@@ -95,7 +95,7 @@ export const equipe = [
 export const histoire = [
   'La Pizzeria Doria ouvre en octobre 2017. Elle est tenue par Rocco et Luigi.',
   'En mai 2023, elle change d’adresse : une ancienne banque restaurée, au Fond de Malonne. On y mange dans la salle des coffres, entre les casiers de métal.',
-  'À table : de la pizza au fior di latte et à la tomate San Marzano (le fior di latte existe sans lactose, sur demande), des pâtes fraîches bio Eggusto, des viandes. Au comptoir : la Philomène de Malonne et la Vulpio de Wépion, et des vins d’Italie.',
+  'À table, il y a de la pizza au fior di latte et à la tomate San Marzano (le fior di latte existe sans lactose, sur demande), des pâtes fraîches bio Eggusto, des viandes. Au comptoir, on trouve la Philomène de Malonne, la Vulpio de Wépion et des vins d’Italie.',
 ];
 
 export const pratique = [

@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import PageQuestion from '../components/PageQuestion.astro';
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+// Révision 2 : l'équipe tient en une carte, le fondateur puis « avec deux ouvriers qualifiés et un apprenti ».
+const [chef, ...autres] = site.equipe ?? [];
+const liste = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} et ${xs.at(-1)}`;
+---
+<Base title="Services" description={`Construction, rénovation, extensions, toiture, intérieur et extérieur : les travaux de ${site.entreprise.nom} à ${site.entreprise.adresse.commune}.`}>
+  <PageQuestion debut="Que faites-vous," fin="exactement ?">
+    <Fragment slot="col">
+      <p class="lead">Du terrassement à la salle de bain : les travaux que nous faisons.</p>
+      <p class="actions"><a class="btn btn--plein" href={u('/devis/')}>Demander un devis gratuit</a><a class="link" href={telHref()}>Appeler le {site.entreprise.telephone}</a></p>
+    </Fragment>
+    <div class="services">
+      {site.services.map((s, i) => (
+        <div class="service" id={s.id}>
+          {s.photo && <Photo src={s.photo} critical={i === 0} sizes="(min-width: 900px) 28vw, (min-width: 700px) 50vw, 100vw" />}
+          <h2>{s.nom}</h2>
+          <p>{s.resume}</p>
+          <ul>{s.inclus.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </PageQuestion>
+  <section class="h-mousse">
+    <PageQuestion debut="Qui vient" fin="sur le chantier ?" tag="h2">
+      <div class="services">
+        {chef && (
+          <div class="service">
+            <h3>{chef.nom}</h3>
+            <p>{chef.role}</p>
+            {autres.length > 0 && <p class="service__avec">Avec {liste(autres.map((p) => p.nom.charAt(0).toLowerCase() + p.nom.slice(1)))}.</p>}
+          </div>
+        )}
+        <div class="service">
+          <h3>Nos engagements</h3>
+          <ul>{site.engagements.map((x) => <li>{x}</li>)}</ul>
+        </div>
+        <div class="service">
+          <h3>Zone d’intervention</h3>
+          <ul>{site.zone.communes.map((x) => <li>{x}</li>)}</ul>
+        </div>
+        {site.garanties.map((g) => <div class="service"><h3>{g.nom}</h3><p>{g.detail}</p></div>)}
+      </div>
+    </PageQuestion>
+  </section>
+</Base>

@@ -59,7 +59,7 @@ export const site: Restaurant = {
   reservation: {
     outil: 'Zenchef',
     url: 'https://bookings.zenchef.com/results?rid=382492',
-    note: 'Vous préférez le téléphone ? Le numéro du restaurant est ci-dessous.',
+    note: 'Vous pouvez aussi réserver par téléphone.',
   },
   horaires: [
     { jour: 'lundi', creneaux: [], note: 'fermé' },
@@ -109,8 +109,8 @@ export const site: Restaurant = {
     { nom: 'Menu du Chef, 4 services', prix: '72 €', description: 'Deux entrées, un plat et un dessert. Sélection de vins en accord, en option : 35 €.', placeholder: false, services: 4, quand: 'composition de l\u2019été 2026, proposée du 13 août au 6 septembre', vins: '35 €' },
   ],
   histoire: [
-    "« Bonjour les Gourmets ! Nous avons le plaisir de vous accueillir dans notre nouveau petit nid ! » Le mot d'accueil du restaurant dit l'essentiel : une maison, un jardin, et l'envie de recevoir à table.",
-    "Be Belge… et d'ailleurs sert une cuisine belge et de saison, avec quelques escapades : Saint-Jacques en deux préparations, langoustines aux épices, canette à la Kriek Boon.",
+    "« Bonjour les Gourmets ! Nous avons le plaisir de vous accueillir dans notre nouveau petit nid ! » C'est par ces mots que le restaurant accueille ses clients.",
+    "Be Belge… et d'ailleurs sert une cuisine belge et de saison, avec un peu d'ailleurs. La carte de l'été 2026 propose par exemple des Saint-Jacques en deux préparations, des langoustines aux épices et une canette à la Kriek Boon.",
   ],
   photos: [
     photo('/photos/hero-salle-1800.webp', 'Salle à manger au mur de pierre, avec sa cheminée', 1800, 1350),
@@ -132,7 +132,7 @@ export const site: Restaurant = {
   ],
   valeurs: ['Cuisine belge', 'Produits de saison', 'Un peu d\u2019ailleurs'],
   chiffres: {
-    services: { valeur: 3, libelle: 'services', sousLibelle: 'Ou quatre, avec le Menu du Chef', preuve: 'dossier.md, carte du site client (/carte/)', placeholder: false },
+    services: { valeur: 3, libelle: 'services', sousLibelle: 'Ou quatre, avec une entrée de plus', preuve: 'dossier.md, carte du site client (/carte/)', placeholder: false },
     prix: { valeur: 57, libelle: 'euros', sousLibelle: 'Le Menu du Chef en trois services ; 72 € en quatre', preuve: 'dossier.md, carte du site client (/carte/)', placeholder: false },
     convives: { valeur: 34, libelle: 'convives', sousLibelle: 'Jusqu\u2019à 34 personnes assises, 40 en walking dinner', preuve: 'dossier.md, site client /banquets-et-receptions/', placeholder: false },
     jours: { valeur: 5, libelle: 'jours', sousLibelle: 'Ouvert du mercredi au dimanche, fermé le lundi et le mardi', preuve: 'dossier.md, horaires du site client', placeholder: false },
@@ -149,8 +149,8 @@ export const site: Restaurant = {
     intro: 'Le restaurant se privatise pour vos repas de groupe et réceptions. Jours et horaires adaptables.',
     offres: [
       { nom: 'Repas assis', texte: 'De 15 à 34 personnes, un repas assis dans la salle.', textePlaceholder: false, photo: '/photos/salle-banquette-1140.webp' },
-      { nom: 'Walking dinner', texte: 'De 20 à 40 personnes, un dîner debout, de plat en plat.', textePlaceholder: false, photo: '/photos/brasero-1140.webp' },
-      { nom: 'Sur mesure', texte: 'Les jours et les horaires s\u2019adaptent à votre réception : parlons-en avec la maison.', textePlaceholder: false, photo: '/photos/jardin-1140.webp' },
+      { nom: 'Walking dinner', texte: 'De 20 à 40 personnes, un dîner debout, servi en plusieurs plats.', textePlaceholder: false, photo: '/photos/brasero-1140.webp' },
+      { nom: 'Sur mesure', texte: 'Les jours et les horaires s\u2019adaptent à votre réception. Parlez-en au restaurant.', textePlaceholder: false, photo: '/photos/jardin-1140.webp' },
     ],
   },
 };

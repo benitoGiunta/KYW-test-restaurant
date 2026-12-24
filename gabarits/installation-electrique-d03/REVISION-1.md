@@ -1,0 +1,22 @@
+# REVISION 1 : installation-electrique-d03 « Journée allumée » (23/12/2026)
+
+Entrée : `JURY-1.md` (11 corrections). Toutes traitées dans le système du gabarit (tokens, Newsreader + Geist Mono,
+gestes « dérouler »). Build final : `scripts/q.sh d03-rev1-build node scripts/build-site.mjs gabarits/installation-electrique-d03`
+→ exit 0, 23 pages. Mesures : `.logs/d03-rev1-mesure.log` (Playwright, serveur local port 4533), captures dans le
+scratchpad de la session (`d03/shots/`).
+
+| # | Correction | État | Preuve |
+|---|---|---|---|
+| 1 | F1 grille des réalisations décalée | **fait** | Cause : `.fiches { margin: 0 }` écrasait le `margin-inline: auto` de `.wrap`. Passé à `margin-block: 0`. Mesure : grille 80 à 1360 = en-tête 80 à 1360 (1440), 16 à 374 (390), 16 à 344 (360). `scrollWidth - innerWidth` = 0 aux trois largeurs. |
+| 2 | F1 fiches de réalisation vides, heure et lieu incohérents | **fait** | `fichesD03` (site.ts) : pour les 12 fiches, heure et lieu cohérents avec la photo (« 7h00, local technique » pour le tableau, « 10h00, parking » pour les bornes, « 21h00, chapelle »…), texte décrivant la photo (ne répète plus le titre), commune, année, type, matériel, contrainte. Données non prouvées marquées « † Exemple illustratif, à confirmer par le client » (commune réelle conservée pour Annevoie). Bandeau : nouveau prop `lieu`. Liste des réalisations : « 7h00, local technique · Namur† » + note. Capture fiche 1440 vérifiée. Avant/après : aucune photo « avant » dans les données, non fait. |
+| 3 | F1 appel absent du premier écran mobile | **fait** | En-tête : lien `tel:` « Appeler » (bouton fileté) entre Menu et Devis sous 56em, numéro complet « +32 468 23 09 94 » au bureau. Mesure : visible au premier écran à 360, 390 et 1440 ; dernier élément de l'en-tête à 344 (360) et 374 (390), pas de débordement. |
+| 4 | F2 alléger la colonne de chaque heure | **fait** | Retiré la liste « Aussi à cette heure » (3 liens) ; restent « Je veux ça chez moi » + un service ; fiche technique et « Voir la réalisation » repliées dans un `<details>` « Fiche technique + ». État extrême (fiche ouverte) mesuré : texte 112 à 647 px contre règle à 678 (1024 × 768), 144 à 746 contre 807 (1440 × 900) : aucune collision. |
+| 5 | F2 titre de l'accueil sous la flottaison mobile | **fait** | Sous 56em, `.heure__texte { display: contents }` et titre `order: -1` : la phrase passe au-dessus de la photo (photo ≤ 42svh). Mesure : titre fini à 251 px, bouton « Je veux ça chez moi » fini à 817 (390 × 844) et 793 (360 × 740) : titre et offre au premier écran. |
+| 6 | F2 formulaire de devis : champs natifs, un seul bloc | **fait** | Trois étapes visibles (`fieldset` 1/3 Les travaux, 2/3 Pièces jointes, 3/3 Vos coordonnées), champ fichier maison (bouton « Choisir un fichier », nom du fichier affiché en mono, focus visible reporté sur la zone), date native remplacée par un choix d'échéance en français. Mesure : 0 champ fichier/date natif visible ; capture 1440 vérifiée. Pas d'assistant pas à pas (une seule page, les étapes sont des groupes). |
+| 7 | F2 délai de réponse et visite technique | **fait** | Sous le titre Devis : étapes « 1 · Vous décrivez… 2 · rappel sous 2 jours ouvrables† 3 · visite technique gratuite† 4 · devis détaillé » ; même phrase en tête du formulaire (`devisDelai`). Données client à null : marqué « exemple, à confirmer ». grep dist : présent. |
+| 8 | F2 photo de 23h floue | **fait** | Journée recomposée : 18h cour d'Annevoie (crépuscule, fenêtres allumées), 21h chapelle (voûte en stuc éclairée par un ruban caché), 23h lanterne TEKNA sur la façade. Le ruban flou du WC sort de la frise (reste dans sa fiche). Capture 23h à 390 vérifiée. Pages à 18h (Zone, Devis), 21h (FAQ), 404 (23h) héritent des nouvelles photos. |
+| 9 | F3 même photo de bureau sur Services et Tertiaire | **fait** | Service tertiaire : photo du mur de magasin (« éclairage de magasin et de bureaux »). grep dist services : `strip-led-mur-magasin.webp`. |
+| 10 | F3 logo sans survol | **fait** | Souligné terre cuite qui se déroule (même geste que la nav). Mesure : `background-size` 0px 2px → 100% 2px au survol. |
+| 11 | F3 « à partir de 55 € HTVA » deux fois | **fait** | Pas une erreur (deux forfaits à 55 € sur le site du client) ; la ligne porte désormais le service : « Dépannage électrique : à partir de… », « Réparation et rénovation : à partir de… ». |
+
+Non vérifié ici (passe de jury suivante) : axe sur le nouveau formulaire et l'en-tête, captures complètes, LCP.

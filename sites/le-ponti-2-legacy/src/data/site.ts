@@ -23,10 +23,10 @@ export const rubriques: Rubrique[] = [
   { id: 'salades', nom: 'Salades', lead: 'grandes salades', cats: ['Grandes salades'] },
   { id: 'pizzas', nom: 'Pizzas', lead: 'la Margherita à la Maison', cats: ['Pizzas', 'Suppléments pizzas'], photo: 'pizza' },
   { id: 'escalopes', nom: 'Escalopes de veau', lead: 'panées ou non panées', cats: ['Escalopes de veau panées (crudités et penne ou frites)', 'Escalopes de veau non panées (crudités et penne ou frites)'], photo: 'escalope' },
-  { id: 'viandes', nom: 'Viandes', lead: 'à la carte', cats: ['Viandes'] },
+  { id: 'viandes', nom: 'Viandes', lead: 'bœuf et volaille', cats: ['Viandes'] },
   { id: 'desserts', nom: 'Desserts', lead: 'douceurs maison, coupes et glaces', cats: ['Douceurs maison', 'Coupes & glaces'] },
   { id: 'cocktails', nom: 'Cocktails', lead: 'signatures, classiques, sans alcool', cats: ['Cocktails signatures', 'Cocktails classiques', 'Cocktails sans alcool'] },
-  { id: 'digestifs', nom: 'Digestifs', lead: 'à l’italienne', cats: ['Digestifs'] },
+  { id: 'digestifs', nom: 'Digestifs', lead: 'du limoncello au calvados', cats: ['Digestifs'] },
 ];
 export const platsDe = (r: Rubrique) => r.cats.map((n) => carte.find((c) => c.categorie === n)!).filter(Boolean);
 export function stats(r: Rubrique) {

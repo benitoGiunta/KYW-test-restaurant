@@ -32,6 +32,7 @@ export function demiTour() {
   }
 
   onPage(({ intro }) => {
+    dernierGeste = performance.now();
     const etats: Etat[] = [];
     let els: HTMLElement[] = [];
     const visibles = new Set<HTMLElement>();
@@ -94,7 +95,9 @@ export function demiTour() {
       pointeur.lisse += (pointeur.x - pointeur.lisse) * 0.06;
       if (repos.amp === 0 && performance.now() - dernierGeste > 1400) startIdle();
       const v = gsap.utils.clamp(-50, 50, vitesse * 1.4);
-      const balance = repos.amp * 26 * Math.sin((t / 3.4) * Math.PI * 2);
+      // Balancement limité : il s’éteint moins de 5 s après son départ, jusqu’au geste suivant.
+      const fin = gsap.utils.clamp(0, 1, 4.8 - (performance.now() - dernierGeste - 1400) / 1000);
+      const balance = repos.amp * fin * 26 * Math.sin((t / 3.4) * Math.PI * 2);
       visibles.forEach((el) => {
         const e = etats[els.indexOf(el)];
         if (!e) return;

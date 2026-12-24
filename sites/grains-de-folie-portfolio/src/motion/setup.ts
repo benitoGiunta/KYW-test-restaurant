@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setLoaderFormat, setLoaderExit, setTransition, ease, onPage, prefersReducedMotion, isMobile } from '../engine';
 
 gsap.registerPlugin(ScrollTrigger);
-const COLLE = 'back.out(1.7)';
+const COLLE = 'power3.out';
 
 export function setupMotion() {
   const cases = [...document.querySelectorAll<HTMLElement>('#loader [data-loader-case]')];
@@ -87,21 +87,21 @@ function logoSection() {
   return () => { triggers.forEach((t) => t.kill()); poser('', 'postit'); };
 }
 
-/** Signature de repos : la coupe se balance, ses grains montent en boucle ; en défilant, elle bascule d'un coin à l'autre. */
+/** Signature de repos : à son entrée à l'écran, la coupe se balance et ses grains montent une fois (moins de 5 s) ; en défilant, elle bascule d'un coin à l'autre. */
 function coupe() {
   const svg = document.querySelector<SVGElement>('[data-coupe]');
   if (!svg || prefersReducedMotion() || isMobile()) return () => {};
   const corps = svg.querySelector('[data-coupe-corps]')!;
   const grains = [...svg.querySelectorAll<SVGElement>('[data-coupe-grain]')];
   const tweens: gsap.core.Animation[] = [];
-  tweens.push(gsap.to(corps, { rotate: 2.5, svgOrigin: '80 180', duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+  tweens.push(gsap.to(corps, { rotate: 2.5, svgOrigin: '80 180', duration: 2.2, ease: 'sine.inOut', yoyo: true, repeat: 1, paused: true }));
   grains.forEach((g, i) => {
     const cy = parseFloat(g.getAttribute('cy') || '80');
-    gsap.set(g, { opacity: 0.0 });
-    tweens.push(gsap.fromTo(g, { y: 0, opacity: 1, scale: 1 }, { y: -(cy - 52), opacity: 0, scale: 0.6, duration: 1.8 + (i % 3) * 0.4, ease: 'power1.in', repeat: -1, delay: i * 0.35, repeatDelay: 0.2 }));
+    tweens.push(gsap.fromTo(g, { y: 0, opacity: 1, scale: 1 }, { y: -(cy - 52), opacity: 0, scale: 0.6, duration: 1.3 + (i % 3) * 0.2, ease: 'power1.in', repeat: 1, delay: i * 0.2, repeatDelay: 0.2, paused: true, immediateRender: false, onComplete: () => { gsap.set(g, { y: 0, opacity: 1, scale: 1 }); } }));
   });
   const st = ScrollTrigger.create({
     trigger: svg.parentElement, start: 'top bottom', end: 'bottom top',
+    onEnter: () => tweens.forEach((t) => t.play()),
     onUpdate: (self) => gsap.to(svg, { rotate: -14 + self.progress * 28, duration: 0.5, ease: ease.out, overwrite: 'auto' }),
   });
   return () => { tweens.forEach((t) => t.kill()); st.kill(); gsap.set([svg, corps, grains], { clearProps: 'all' }); };
@@ -142,7 +142,7 @@ function formulaires() {
         form.dataset.envoye = '';
         const ok = form.querySelector<HTMLElement>('.form__ok');
         const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
-        if (btn) { btn.disabled = true; btn.textContent = 'Demande préparée'; }
+        if (btn) { btn.disabled = true; btn.textContent = 'Rien n’a été envoyé'; }
         if (ok) { ok.tabIndex = -1; ok.focus({ preventScroll: true }); ok.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }
       }
     };

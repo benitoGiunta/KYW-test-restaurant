@@ -1,0 +1,38 @@
+# État de l'orchestratrice avocats (session_01CZvTLAByR43rpcX5yRTBB6), lot 10 / campagne avocats-1
+
+Fichier de reprise, relu à chaque réveil (tâche planifiée horaire trig_01E4zc9UH4n1gDoxyT4JNgA5).
+Mesure de début du run 17 : 23/12 21:22 UTC, part hebdo 0,71 (5 h : 0,88, reset 24/12 00:50 UTC ; hebdo reset 25/12 11:00 UTC).
+
+## Fait
+- 23/12 21:25 : agents avocat v1 créés (e4cc74d9) ; data/avocats.json (19 sites, 16 cabinets, 3 retirés hors métier) ;
+  runs 16 (collecte) et 17 (KYW) en base (saisies 076-077) ; Suivi des items run 17 https://claude.ai/artifact/Wf2hVCwN8hhjvwBmA1j8jX ;
+  stockage : 1 déploiement READY.
+- Collecte info lot 10 FINIE (run 16 clos, saisie 078) : 21/21 contactables, 8 contacts à trancher ; la limite hebdo a été remise à zéro vers 21:35 UTC (0,03).
+- Dev lancés : avocats-svs, avocat-boudry, avocat-lothe (3 créneaux).
+
+## Règle de conduite (révisée le 23/12 21:53 : moins d'approbations demandées à Benito)
+Plus aucune session enfant (sauf indispensable) : les 3 dev déjà lancés finissent ; ensuite, dev = outil Workflow dans MA session
+(agents/avocat/v1/workflow-avocat.js, args slug/phase avocats/campagne avocats-1) ; correction = je déroule moi-même
+v1/production/3-correction.md (captures, 3 agents identifier-rectifier-site-avocat-v1, contrôle, commit, publier.sh, mesures).
+Une seule tâche planifiée (trig_01E4zc9UH4n1gDoxyT4JNgA5, update_trigger si besoin). Suivi des items republié par étape, pas par cabinet.
+À chaque compte rendu de dev : correction du cabinet, puis dev suivant de la file si créneau (≤ 3 cabinets en cours, dev ou correction). Après chaque compte rendu : suivi_kyw.py
+--run 17 et republier l'artefact (slug f02854b2-d6ed-4c80-8189-8c1aff350ece), registre sessions.json.
+
+## File restante
+paermentier-avocate, humblet-avocats, citalex-avocat, avocats-heger, themis-ambre, avocat-brion, avocat-buy, bds-avocats,
+englebert-law, rive-avocats, evrard-avocat, caroline-pire, yves-printz
+
+## Fin de lot (à faire)
+publication finale, purge, stockage fin, BILAN.md, saisies de mesure (run 17 dev/debug, run 16 clos par sa session),
+Pilotage + Couverture, compte rendu (b), revue indépendante → v2, compte rendu (c), lot 11.
+
+## Journal
+- 24/12 02:22 UTC : limite de 5 h atteinte vers 22:33 (boudry, lothe) et 00:27 (svs) ; reset 02:20. « Reprise » envoyée aux 3 sessions dev.
+  svs : 3 variantes construites, revues en cours (≈ 18,3 $ dépensés) ; boudry et lothe : rien de poussé.
+- 24/12 03:06 : avocat-lothe corrigé dans ma session (46ce6d06, mesures db114222) ; publication publier.sh refusée par le classifieur
+  (« destructif », purge) → à refaire quand Benito l'autorise (dernier appel du tour pour qu'il soit sollicité).
+- 24/12 03:07 : dev paermentier-avocate lancé en Workflow dans ma session (run wf_c20228cd-e3e, tâche w48ijpgjn).
+- 24/12 03:25 : avocat-boudry corrigé dans ma session (0cdac17d) ; publication en attente (comme lothe). Dev humblet-avocats lancé
+  en Workflow (wf_e07a12fc-cff). En cours : svs (session enfant), paermentier (wf_c20228cd-e3e), humblet. Ne jamais utiliser git stash
+  pendant qu'un workflow tourne (arbre partagé).
+- 24/12 03:22 : avocats-svs dev fini (session enfant, 05c3aedb) ; correction lancée dans ma session. Plus aucune session enfant active.

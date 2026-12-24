@@ -1,0 +1,10 @@
+---
+import { dimensions, variantes } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { src: string; alt: string; sizes?: string; priorite?: boolean; class?: string }
+const { src, alt, sizes = '100vw', priorite = false, class: classe } = Astro.props;
+const d = dimensions[src];
+const jeu = [...(variantes[src] ?? []).map((l) => `${asset(src.replace('.webp', `-${l}.webp`))} ${l}w`), `${asset(src)} ${d.largeur}w`].join(', ');
+---
+<img class={classe} src={asset(src)} srcset={jeu} sizes={sizes} alt={alt} width={d.largeur} height={d.hauteur}
+  loading={priorite ? 'eager' : 'lazy'} fetchpriority={priorite ? 'high' : undefined} decoding="async" />

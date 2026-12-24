@@ -1,0 +1,49 @@
+---
+// Tableau brut des chantiers : type, chantier, photo. Commune et année inconnues : pas de colonne vide.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Exemple from '../components/Exemple.astro';
+import { site, textes, deux } from '../data/site';
+const t = textes.chantiers;
+---
+<Base title={t.titre} description={t.description}>
+  <section class="tete grille">
+    <div class="wrap">
+      <h1 class="titre titre--page">{t.titre}</h1>
+      <p class="muted">{t.note}</p>
+    </div>
+  </section>
+  <section class="section grille">
+    <div class="wrap">
+      <table class="tableau" role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">{t.colonnes.type}</th>
+            <th role="columnheader" scope="col">{t.colonnes.chantier}</th>
+            <th role="columnheader" scope="col">{t.colonnes.photo}</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {site.realisations.map((r, i) => (
+            <tr role="row" id={r.slug}>
+              <td role="cell" class="tableau__type"><span class="num-rouge" aria-hidden="true">{deux(i + 1)}</span>{t.types[r.type] ?? r.type}</td>
+              <td role="cell">
+                <h2 class="tableau__nom">{r.titre}</h2>
+                {r.illustratif && <Exemple />}
+                {r.photos.length > 1 && (
+                  <details class="autres">
+                    <summary>{t.autres} ({r.photos.length - 1})</summary>
+                    <ul>
+                      {r.photos.slice(1).map((p) => <li><Photo src={p.src} alt={p.alt} /></li>)}
+                    </ul>
+                  </details>
+                )}
+              </td>
+              <td role="cell" class="tableau__photo"><Photo src={r.photos[0].src} alt={r.photos[0].alt} critical={i === 0} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>

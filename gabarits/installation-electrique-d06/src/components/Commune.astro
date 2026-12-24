@@ -1,0 +1,32 @@
+---
+// Champ « Votre commune » : liste fermée des communes du dossier. Seul script du site avec le devis.
+import { site, textes, telHref } from '../data/site';
+import { u } from '../lib/url';
+const { communes } = site.zone;
+---
+<form class="commune" data-commune data-debut={textes.zone.debut} data-hors={textes.zone.hors}>
+  <label for="commune">Votre commune</label>
+  <div class="commune__ligne">
+    <input id="commune" name="commune" type="text" list="communes" autocomplete="off" />
+    <button class="btn btn--primary" type="submit">Vérifier</button>
+  </div>
+  <datalist id="communes">{communes.map((c) => <option value={c}></option>)}</datalist>
+  <p class="commune__reponse" role="status"></p>
+  <p class="commune__suite"><a class="link" href={u('/devis/')}>Demander un devis</a> <a class="link" href={telHref()}>Appeler</a></p>
+</form>
+<script>
+  const norme = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z]/g, '');
+  document.querySelectorAll<HTMLFormElement>('[data-commune]').forEach((form) => {
+    const champ = form.querySelector('input')!;
+    const reponse = form.querySelector<HTMLElement>('[role="status"]')!;
+    const liste = [...form.querySelectorAll('option')].map((o) => o.value);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const saisie = norme(champ.value);
+      if (!saisie) { reponse.textContent = ''; return; }
+      const trouve = liste.find((c) => norme(c) === saisie);
+      reponse.textContent = trouve ? `${form.dataset.debut} ${trouve}.` : form.dataset.hors!;
+      reponse.classList.toggle('commune__reponse--hors', !trouve);
+    });
+  });
+</script>

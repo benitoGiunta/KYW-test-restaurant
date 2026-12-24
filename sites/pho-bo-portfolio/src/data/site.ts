@@ -69,7 +69,7 @@ export const site: Restaurant = {
   description: 'Phở Bo, street food vietnamienne à emporter à Namur : phở, bobun, rice paper rolls et spécialités thaïes. Commande en ligne, retrait rue du Président.',
   url: 'https://www.phobo.be',
   typeCuisine: 'Cuisine vietnamienne et thaïe, street food',
-  adresse: { rue: 'Rue du Président', numero: '9', cp: '5000', commune: 'Namur', pays: 'BE', repere: 'à emporter, commande en ligne' },
+  adresse: { rue: 'Rue du Président', numero: '9', cp: '5000', commune: 'Namur', pays: 'BE', repere: 'À emporter, commande en ligne' },
   geo: { lat: 50.46346, lon: 4.86397 },
   telephone: '+32 81 40 06 28',
   email: null,
@@ -126,7 +126,7 @@ export const site: Restaurant = {
   ],
   histoire: [
     'Phở Bo est une adresse de street food vietnamienne, à emporter, au 9 de la rue du Président, à Namur. L’activité est enregistrée à la BCE depuis le 16 avril 2024.',
-    'La carte tient en huit rubriques : le phở, le loc-lac, les rice paper rolls, le bobun, les pâtes de riz sautées, les spécialités thaïes, les extras et les boissons. Presque chaque rubrique propose une version végétarienne.',
+    'La carte tient en huit rubriques : le phở, le loc-lac, les rice paper rolls, le bobun, les pâtes de riz sautées, les spécialités thaïes, les extras et les boissons. Cinq de ces rubriques proposent des versions végétariennes.',
   ],
   histoirePlaceholder: false,
   photos: [
@@ -152,7 +152,7 @@ export const site: Restaurant = {
     photo('rouleaux-emporter', 'Rice paper rolls et sauces en boîte à emporter'),
   ],
   galerie: ['categorie-pho', 'categorie-bobun', 'rouleaux-emporter', 'categorie-thai', 'categorie-loc-lac', 'categorie-pate-riz', 'dimsum-bol-bambou', 'categorie-extra'].map((n) => `/photos/${n}.webp`),
-  valeurs: ['Street food vietnamienne', 'Spécialités thaïes', 'Des versions végétariennes presque partout', 'À emporter, commande en ligne'],
+  valeurs: ['Street food vietnamienne', 'Spécialités thaïes', 'Versions végétariennes dans cinq rubriques', 'À emporter, commande en ligne'],
   adieu: 'Bon appétit !',
   colophon: 'Caractère Archivo (Google Fonts, licence OFL). Photos des plats : Phở Bo, détourées.',
 };

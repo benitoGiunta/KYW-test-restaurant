@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import Mention from '../components/Mention.astro';
+import Portrait from '../components/Portrait.astro';
+import { site, chapitresAccueil } from '../data/site';
+import { u } from '../lib/url';
+const chapitres = chapitresAccueil.map(({ matiere, q, court }) => {
+  const m = site.matieres.find((x) => x.id === matiere)!;
+  return { m, court, ...m.faq.find((f) => f.q === q)! };
+});
+const lignes = [50, 43, 36, 29, 22, 15];
+const h = site.honoraires;
+---
+<Base>
+  {chapitres.map((ch, i) => (
+    <Seuil titre={ch.q} ligne={lignes[i]} niveau={i === 0 ? 'h1' : 'h2'} id={`chapitre-${i + 1}`} repere={`${ch.m.nom} · ${ch.m.faq.length} questions publiées`}>
+      <p class="reponse" data-reponse>{ch.r}</p>
+      <Mention matiere={ch.m.id} />
+      <p><a class="lien" href={u(`/rendez-vous/?matiere=${ch.m.id}`)}>En parler au cabinet</a></p>
+      {i === 0 && (
+        <nav class="sommaire" slot="pied" aria-label="Sommaire des chapitres">
+          <ol class="sommaire__grille">{chapitres.map((c, n) => <li><a href={`#chapitre-${n + 1}`}>{n + 1}. {c.court}</a></li>)}</ol>
+          <details>
+            <summary>Les {chapitres.length} chapitres</summary>
+            <ol>{chapitres.map((c, n) => <li><a href={`#chapitre-${n + 1}`}>{n + 1}. {c.court}</a></li>)}</ol>
+          </details>
+        </nav>
+      )}
+    </Seuil>
+  ))}
+
+  <section class="section duo" id="situations">
+    <h2>Les situations que nous traitons</h2>
+    <div>
+      {site.matieres.map((m) => (
+        <details class="pli" name="situations">
+          <summary>{m.nom}</summary>
+          <div class="stack">
+            <p class="texte">{m.resume}</p>
+            <ul class="stack">{m.situations.map((s) => <li class="reponse">{s}</li>)}</ul>
+            {m.sous_matieres && <p class="petit">{m.sous_matieres.map((s) => s.titre).join(' · ')}</p>}
+            <p><a class="lien" href={u(`/matieres/${m.id}/`)}>Lire les questions : {m.nom.toLowerCase()}</a></p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>L’équipe</h2>
+    <ul class="equipe" style="margin-top:2rem">
+      {site.avocats.map((a) => (
+        <li><Portrait nom={a.nom} photo={a.photo} /><h3><a href={u(`/avocats/#${a.id}`)}>Me {a.nom}</a></h3><p class="petit">{a.role}</p></li>
+      ))}
+      {site.equipe_administrative.map((a) => (
+        <li><Portrait nom={a.nom} photo={a.photo} /><h3>{a.nom}</h3><p class="petit">{a.role}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section duo">
+    <h2>Honoraires</h2>
+    <div class="stack">
+      {h.convention && <p class="lead">{h.convention}</p>}
+      {h.taux_horaire_indicatif && <p>Taux horaire indicatif : {h.taux_horaire_indicatif}.</p>}
+      {h.frais && <p class="texte">{h.frais}.</p>}
+      {h.protection_juridique_texte && <p class="texte">Protection juridique : {h.protection_juridique_texte}</p>}
+      <p><a class="lien" href={u('/honoraires/')}>Le détail des honoraires</a></p>
+    </div>
+  </section>
+</Base>

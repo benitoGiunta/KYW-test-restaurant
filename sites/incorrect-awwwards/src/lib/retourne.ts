@@ -3,7 +3,7 @@
 export const retourne = (s: string) =>
   s.replace(/[^\s]+/g, (mot) => {
     const i = Math.max(mot.lastIndexOf('r'), mot.lastIndexOf('R'));
-    return i < 0 ? mot : `${mot.slice(0, i)}<span class="r">${mot[i]}</span>${mot.slice(i + 1)}`;
+    return i < 0 ? mot : `<span class="nowrap">${mot.slice(0, i)}<span class="r">${mot[i]}</span>${mot.slice(i + 1)}</span>`;
   });
 /** Prix : 14,5 → « 14,50 € » (espace insécable). */
 export const euro = (n: number) => `${n.toFixed(2).replace('.', ',')} €`;

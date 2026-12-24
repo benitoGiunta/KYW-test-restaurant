@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Bande from '../components/Bande.astro';
+import { site, piecesMatiere } from '../data/site';
+import { u } from '../lib/url';
+const nomAvocat = (id: string) => site.avocats.find((a) => a.id === id)!.nom;
+// Un résumé coupé avant une énumération se termine par « : » dans le dossier.
+const propre = (t: string) => t.replace(/\s*:\s*$/, '.');
+---
+<Base title="Matières" description={`Les matières traitées par ${site.cabinet.nom} et les documents utiles pour chacune.`}>
+  <section class="tete-page wrap">
+    <h1>Les matières et leurs pièces</h1>
+    <p class="lead">Chaque matière a sa petite pile. Cochez ce que vous avez : la farde suit de page en page.</p>
+  </section>
+  <nav class="ancres ancres--collant" aria-label="Aller à une matière">
+    <div class="wrap ancres__rail">{site.matieres.map((m) => <a href={`#${m.id}`}>{m.nom}</a>)}</div>
+  </nav>
+
+  {site.matieres.map((m) => (
+    <section class="fiche wrap" id={m.id} aria-labelledby={`t-${m.id}`}>
+      <div class="fiche__grille">
+        <div class="stack">
+          <h2 class="section__title" id={`t-${m.id}`}>{m.nom}</h2>
+          <p class="lead">{propre(m.resume)}</p>
+          <ul class="liste">{m.situations.map((s) => <li>{s}</li>)}</ul>
+          {m.sous_matieres && <p class="muted">{m.sous_matieres.map((x) => x.titre).join(' · ')}</p>}
+          {m.avocats.length > 0 && <p><strong>Avocats :</strong> {m.avocats.map(nomAvocat).join(', ')}</p>}
+          {m.faq.length > 0 && <details class="fiche__faq"><summary>{m.faq.length} question{m.faq.length > 1 ? 's' : ''} fréquente{m.faq.length > 1 ? 's' : ''}</summary><div>{m.faq.map((q) => <details><summary>{q.q}</summary><div><p>{q.r}</p></div></details>)}</div></details>}
+        </div>
+        <Bande ids={piecesMatiere[m.id]} titre="Pièces utiles" compact />
+      </div>
+    </section>
+  ))}
+
+  <section class="section section--bureau">
+    <div class="wrap">
+      <h2 class="section__title">Ce que fait le cabinet dans un dossier</h2>
+      <div class="cartes">
+        {site.services.map((s) => (
+          <article class="carte">
+            <h3>{s.titre}</h3>
+            <p>{s.texte}</p>
+            <ul class="liste">{s.questions.map((q) => <li>{q}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+      <p class="actions"><a class="btn btn--primary" href={u('/rendez-vous/')}>Demander un rendez-vous</a></p>
+    </div>
+  </section>
+</Base>

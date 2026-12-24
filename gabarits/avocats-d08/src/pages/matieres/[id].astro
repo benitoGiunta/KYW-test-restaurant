@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import Seuil from '../../components/Seuil.astro';
+import Mention from '../../components/Mention.astro';
+import Portrait from '../../components/Portrait.astro';
+import { site } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() { return site.matieres.map((m) => ({ params: { id: m.id }, props: { m } })); }
+const { m } = Astro.props;
+const lignes = [50, 36, 22];
+const avocats = m.avocats.map((id) => site.avocats.find((a) => a.id === id)!);
+---
+<Base title={m.nom} description={m.resume.slice(0, 155)}>
+  {m.faq.slice(0, 3).map((f, i) => (
+    <Seuil titre={f.q} ligne={lignes[i]} niveau={i === 0 ? 'h1' : 'h2'} id={`chapitre-${i + 1}`} repere={`${m.nom} · ${i + 1} sur 3`}>
+      <p class="reponse" data-reponse>{f.r}</p>
+      <Mention matiere={m.id} />
+      <p><a class="lien" href={u(`/rendez-vous/?matiere=${m.id}`)}>En parler au cabinet</a></p>
+    </Seuil>
+  ))}
+  <section class="section duo">
+    <h2>{m.nom}</h2>
+    <div class="stack">
+      <p class="lead">{m.resume}</p>
+      <ul class="stack">{m.situations.map((s) => <li class="texte">{s}</li>)}</ul>
+      {m.sous_matieres?.map((s) => (
+        <div><h3>{s.titre}</h3>{s.accroche_situation && <p class="texte">{s.accroche_situation}</p>}{s.resume && <p class="texte">{s.resume}</p>}</div>
+      ))}
+    </div>
+  </section>
+  {m.faq.length > 3 && (
+    <section class="section duo">
+      <h2>Autres questions publiées</h2>
+      <div>{m.faq.slice(3).map((f) => <details class="pli"><summary>{f.q}</summary><div><p class="texte">{f.r}</p></div></details>)}</div>
+    </section>
+  )}
+  {avocats.length > 0 && (
+    <section class="section">
+      <h2>Au cabinet, pour ce sujet</h2>
+      <ul class="equipe" style="margin-top:2rem">
+        {avocats.map((a) => <li><Portrait nom={a.nom} photo={a.photo} /><h3><a href={u(`/avocats/#${a.id}`)}>Me {a.nom}</a></h3></li>)}
+      </ul>
+    </section>
+  )}
+  <nav class="section" aria-label="Autres matières">
+    <ul>{site.matieres.filter((x) => x.id !== m.id).map((x) => <li><a class="lien" href={u(`/matieres/${x.id}/`)}>{x.nom}</a></li>)}</ul>
+  </nav>
+</Base>

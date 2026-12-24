@@ -1,0 +1,31 @@
+---
+// Rangée d'arches : avocats puis assistantes.
+import Arche from './Arche.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+interface Props { titre?: string; assistantes?: boolean; sauf?: string }
+const { titre = 'Qui vous répond', assistantes = true, sauf } = Astro.props;
+---
+<section class="section equipe">
+  <div class="wrap">
+    <h2 class="titre" data-split="lines">{titre}</h2>
+    <ul class="rangee">
+      {site.avocats.filter((a) => a.id !== sauf).map((a) => (
+        <li data-reveal="up">
+          <a href={u(`/avocats/${a.id}/`)}>
+            <Arche photo={a.photo} nom={a.nom} sizes="(max-width: 767px) 45vw, 18vw" />
+            <span class="rangee__nom">{a.nom}</span>
+          </a>
+          <p>{a.matieres_preferentielles.slice(0, 2).join(' · ')}</p>
+        </li>
+      ))}
+      {assistantes && site.equipe_administrative.map((p) => (
+        <li data-reveal="up">
+          <Arche photo={p.photo} nom={p.nom} sizes="(max-width: 767px) 45vw, 18vw" />
+          <span class="rangee__nom">{p.nom}</span>
+          <p>{p.role}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

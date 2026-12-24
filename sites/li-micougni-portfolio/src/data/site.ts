@@ -181,7 +181,7 @@ export const site: Restaurant = {
     },
   ],
   histoire: [
-    'Li Micougni est né de l’amitié de deux passionnés de l’horeca : l’envie de bien recevoir et le plaisir de se retrouver autour d’une table.',
+    'Li Micougni est né de l’amitié de deux personnes de l’horeca qui aiment bien recevoir et se retrouver autour d’une table.',
     'Le nom vient de la culture wallonne. Chez nous, vous êtes tous les bienvenus, même les demi-fous.',
     'La carte privilégie les produits locaux et de saison, le fait maison, et elle évolue régulièrement. Les grillades sont cuites au charbon de bois, les sauces sont faites maison.',
     'Les ardoises se commandent pour deux : charcuteries, fromages ou produits de la mer. Et derrière la salle, une cour privée accueille 30 couverts toute l’année.',
@@ -278,8 +278,8 @@ export const guinguette = {
   ] as Picto[],
   /** Cartes posées sous le mot géant : uniquement des faits du dossier (aucun avis n'est publié). */
   faits: [
-    { etiquette: 'Au charbon de bois', texte: 'Onglet, entrecôte, spareribs, brochettes : les grillades sont cuites au charbon de bois, avec des sauces maison.', r: -4 },
-    { etiquette: 'Pour deux', texte: 'Charcuteries, fromages, camembert rôti ou produits de la mer : trois ardoises à partager.', r: 3 },
+    { etiquette: 'Au charbon de bois', texte: 'L’onglet, l’entrecôte, les spareribs et les brochettes passent sur le charbon de bois. Les sauces sont faites maison.', r: -4 },
+    { etiquette: 'Pour deux', texte: 'Trois ardoises à partager, avec charcuteries et fromages, camembert rôti ou produits de la mer.', r: 3 },
     { etiquette: 'Mamy Max', texte: 'Les boulettes sauce tomate, porc et veau, servies avec des frites.', r: -2 },
     { etiquette: 'De Namur', texte: 'Les escargots arrivent au beurre persil ail, et la carte suit les saisons.', r: 5 },
   ] as Fait[],
@@ -288,13 +288,13 @@ export const guinguette = {
   terrasse: {
     texte: 'Derrière la salle, une cour privée accueille 30 couverts, toute l’année. Le grill au charbon de bois y est installé.',
     points: ['30 couverts', 'cour privée', 'ouverte toute l’année', 'grill au charbon'],
-    privatisation: 'Anniversaires, réunions, évènements : le lieu se privatise, avec un menu adapté à votre budget.',
+    privatisation: 'Le lieu se privatise pour un anniversaire, une réunion ou un évènement, avec un menu adapté à votre budget.',
   },
   /** Manifeste : phrases tirées des valeurs réelles du dossier. */
   manifeste: {
     titre: ['Local, de saison', 'et à partager'],
     motItalique: 'partager',
-    texte: 'Des produits locaux et de saison, du fait maison, une carte qui évolue, et des ardoises que l’on pose au milieu de la table.',
+    texte: 'La cuisine est faite maison avec des produits locaux et de saison, et la carte change avec eux. Les ardoises se posent au milieu de la table.',
   },
   finale: 'À table !',
 };

@@ -255,7 +255,7 @@ export const site: Restaurant = {
     { nom: 'Brunch enfant, 6 à 11 ans', prix: '25 €', quand: 'Dimanche, de 11 h à 15 h', description: "Le même buffet.", placeholder: false },
   ],
   histoire: [
-    "La Brasserie François est installée Place Saint-Aubain, au cœur de Namur. Son décor a été refaçonné à la faveur des inspirations puisées dans les plus prestigieux établissements de la ville-lumière : on y vient pour l'authenticité d'une brasserie parisienne.",
+    "La Brasserie François est installée Place Saint-Aubain, à Namur. Son décor a été refait en s'inspirant de grandes brasseries parisiennes.",
     "La carte réunit des plats de tradition, réalisés sur place par l'équipe en cuisine. Les fournisseurs sont choisis de préférence en province de Namur, auprès de producteurs locaux ; le pavé de bœuf vient de La Boucherie de la Ferme, à Pondrôme.",
     "Les moules de Zélande se dégustent en saison, de la marinière à la façon thaï. Un homarium complète l'assortiment, et en décembre et janvier les choucroutes arrivent d'Alsace en quatre versions.",
     "À l'étage, la salle de réceptions classée accueille le brunch du dimanche, les réunions et les repas de groupe. En bas, la terrasse compte trois cabanons de plage chauffés.",

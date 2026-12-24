@@ -43,7 +43,7 @@ export const site: Restaurant = {
   slug: 'terrasses-de-crupet',
   nom: 'Les Terrasses de Crupet',
   baseline: 'Un moment hors du temps au cœur du village.',
-  description: 'Les Terrasses de Crupet, brasserie conviviale et familiale au cœur du village de Crupet (Assesse) : carte de brasserie, fondues, cocktails, terrasse et chalet d’hiver.',
+  description: 'Les Terrasses de Crupet, brasserie conviviale et familiale à Crupet (Assesse) : carte de brasserie, fondues, cocktails, terrasse et chalet d’hiver.',
   url: 'https://www.lesterrassesdecrupet.be',
   typeCuisine: 'Brasserie familiale, cuisine de terroir',
   adresse: { rue: 'Rue Basse', numero: '13', cp: '5330', commune: 'Crupet (Assesse)', pays: 'BE' },
@@ -381,9 +381,9 @@ export const site: Restaurant = {
     }
   ],
   histoire: [
-    'Les Terrasses de Crupet est une brasserie au cœur du village de Crupet, dans la commune d’Assesse.',
-    'La salle aux miroirs ronds, le bar carrelé de vert, la terrasse en été et le chalet d’hiver : on peut réserver dans le restaurant ou dans le chalet.',
-    'La carte fait la part belle aux plats de brasserie : carbonnade à la bière et ses croquettes, vol-au-vent de Mamy et frites fraîches, os à moelle et tartare de bœuf, fondus au fromage d’abbaye. Les enfants ont leur carte.',
+    'Les Terrasses de Crupet est une brasserie du village de Crupet, dans la commune d’Assesse.',
+    'La salle a des miroirs ronds et un bar carrelé de vert. On peut réserver dans le restaurant ou dans le chalet d’hiver, et la terrasse est dressée en été.',
+    'En cuisine, des plats de brasserie comme la carbonnade à la bière et ses croquettes, le vol-au-vent de Mamy avec des frites fraîches, l’os à moelle et tartare de bœuf ou les fondus au fromage d’abbaye. Les enfants ont leur carte.',
     'Une carte des vins étoffée, des cocktails, et des cafés et thés signés Delahaut.',
   ],
   avis: [],

@@ -1,0 +1,32 @@
+---
+import { site, libelles } from '../data/site';
+import { u } from '../lib/url';
+const liens = [
+  { href: u('/matieres/famille/'), label: 'Matières' },
+  { href: u('/memos/'), label: 'Mémos' },
+  { href: u('/avocats/'), label: 'Avocats' },
+  { href: u('/honoraires/'), label: 'Honoraires' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici || (href.includes('/matieres/') && ici.includes('/matieres/')) ? 'page' : undefined);
+---
+<header class="header">
+  <div class="wrap header__inner">
+    <a class="header__brand" href={u('/')}>{site.cabinet.nom_court}</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+      <a class="btn btn--primary" href={u('/rendez-vous/')}>{libelles.rdv}</a>
+    </nav>
+  </div>
+</header>
+<a class="btn btn--primary rdv-bar" href={u('/rendez-vous/')}>{libelles.rdv}</a>
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const b = document.querySelector<HTMLButtonElement>('.menu-btn'), n = document.getElementById('nav');
+    if (!b || !n) return;
+    b.addEventListener('click', () => b.setAttribute('aria-expanded', String(n.classList.toggle('is-open'))));
+  });
+</script>

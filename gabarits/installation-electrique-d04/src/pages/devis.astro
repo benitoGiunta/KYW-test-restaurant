@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import Planche from '../components/Planche.astro';
+import { site, devisPage as p, telHref, reperes } from '../data/site';
+const { entreprise, devis, services } = site;
+const libelles: Record<string, string> = {
+  type_travaux: 'Circuit (type de travaux)', type_batiment: 'Type de bâtiment', annee_batiment: 'Année du bâtiment', commune: 'Commune',
+  pv_controle: 'PV de contrôle (si vous en avez un)', photos_tableau: 'Photo du tableau', echeance: 'Échéance (acte ou chantier)', message: 'Message',
+};
+---
+<Base title={p.titre} description={`${p.chapo} ${entreprise.nom}, ${entreprise.telephone}.`} planche={5}>
+  <Planche titre={p.titre} num={5} niveau="h1">
+    <div class="deux deux--large">
+      <div class="stack">
+        <p class="lead">{p.chapo}</p>
+        <p class="muted small">{p.demo}</p>
+        <form class="form" data-devis>
+          <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+          <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+          {devis.champs.map((c) => (
+            <label>{libelles[c] ?? c}
+              {c === 'type_travaux' ? <select name={c}>{services.map((s) => <option value={s.id}>{reperes[s.id]} {s.nom}</option>)}</select>
+              : c === 'message' ? <textarea name={c} rows="4"></textarea>
+              : c === 'pv_controle' || c === 'photos_tableau' ? <input type="file" name={c} />
+              : c === 'echeance' ? <input type="date" name={c} />
+              : <input type="text" name={c} />}
+            </label>
+          ))}
+          <button class="btn btn--primary" type="submit">Envoyer la demande</button>
+          <p role="status" data-devis-ok></p>
+        </form>
+      </div>
+      <div class="stack">
+        <h2 class="h3">Ou directement</h2>
+        <p><a class="btn" href={telHref()}>{entreprise.telephone}</a></p>
+        {entreprise.email && <p><a class="link" href={`mailto:${entreprise.email}`}>{entreprise.email}</a></p>}
+        {entreprise.whatsapp && <p><a class="link" href={entreprise.whatsapp} rel="noopener">WhatsApp</a></p>}
+      </div>
+    </div>
+  </Planche>
+</Base>
+<style>.h3 { font-size: var(--t-m); }</style>
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    const circuit = new URLSearchParams(location.search).get('circuit');
+    const select = form.querySelector('select');
+    if (select && circuit && [...select.options].some((o) => o.value === circuit)) select.value = circuit;
+    const envoyer = (e: SubmitEvent) => {
+      e.preventDefault();
+      form.querySelector('[data-devis-ok]')!.textContent = 'Démonstration : la demande n’a pas été envoyée.';
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

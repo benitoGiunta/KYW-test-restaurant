@@ -5,7 +5,7 @@
 const NB = '\u00a0';
 export const site = {
   nom: 'Le Myconos',
-  baseline: 'Restaurant grec au cœur du vieux Namur',
+  baseline: 'Restaurant grec dans le vieux Namur',
   description: 'Le Myconos, restaurant grec familial rue de la Halle à Namur : mézès, brochettes, agneau, moussaka et terrasse bleue dans le piétonnier. Réservation au 081 23 19 18.',
   typeCuisine: 'Cuisine grecque',
   adresse: { rue: 'Rue de la Halle', numero: '8', cp: '5000', commune: 'Namur', pays: 'BE' },
@@ -57,13 +57,13 @@ export const menus = [
 
 export const presse = {
   texte: 'On ne casse plus la vaisselle au Myconos. Mais on y retrouve toujours le généreux soleil de Grèce dans les mezzes et les grillades.',
-  source: 'Presse locale, extrait reproduit sur le site du restaurant (média et date non précisés)',
+  source: 'Presse locale, extrait reproduit sur le site du restaurant',
 };
 
 export const histoire = [
   'Takis, Panagiotis Grigoropoulos, arrivé en Belgique à vingt ans, reprend en 1986 le commerce de la rue de la Halle, peu après l’aménagement du piétonnier.',
-  'Ses enfants, Vangelis et Alexandra, travaillent en cuisine. La carte a peu changé en vingt-cinq ans : des grillades, des mézès, une moussaka maison.',
-  'La maison se décrit en trois mots : cuisine grecque simple et fraîche, cadre familial et authentique. Les dolmas et les loukanikas sont faits sur place.',
+  'Ses enfants, Vangelis et Alexandra, travaillent en cuisine. La carte, avec ses grillades, ses mézès et sa moussaka maison, a peu changé en vingt-cinq ans.',
+  'La cuisine est grecque, simple et fraîche, et le cadre familial. Les dolmas et les loukanikas sont faits sur place.',
 ];
 export const avisExtraits = [
   { texte: 'Les cuissons sont parfaites, le service courtois, attentionné et rapide.', source: 'Sluurpy, avis d’un client' },

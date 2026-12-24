@@ -1,0 +1,2 @@
+import{o as s}from"./index.DfOeQlFV.js";s(()=>{const e=document.querySelector("[data-rdv]");if(!e)return;const o=new URLSearchParams(location.search).get("matiere"),n=o&&e.querySelector(`option[data-id="${CSS.escape(o)}"]`);n&&(n.selected=!0);const r=a=>{a.preventDefault();const c=[...new FormData(e)].filter(([,t])=>t).map(([t,i])=>`${t} : ${i}`).join(`
+`);location.href=`mailto:${e.dataset.email}?subject=${encodeURIComponent("Demande de rendez-vous")}&body=${encodeURIComponent(c)}`};return e.addEventListener("submit",r),()=>e.removeEventListener("submit",r)});

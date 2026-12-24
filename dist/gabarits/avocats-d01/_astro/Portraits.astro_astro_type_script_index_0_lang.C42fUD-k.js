@@ -1,0 +1,1 @@
+import{o as e,p as o,g as t,e as a}from"./index.BRmYOTEJ.js";e(()=>{o()||document.querySelectorAll(".portraits").forEach(r=>{t.from(r.children,{x:80,autoAlpha:0,duration:.9,ease:a.out,stagger:.07,clearProps:"transform,opacity,visibility",scrollTrigger:{trigger:r,start:"top 85%",once:!0}})})});

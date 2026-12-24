@@ -30,6 +30,8 @@ export function setupMotion() {
 }
 
 /** État « ouvert / fermé » calculé depuis site.horaires (data-horaires), jamais une date en dur. */
+const fh = (t: string) => t.replace(/^0/, '').replace(':', 'h');
+
 function marquee() {
   const root = document.querySelector<HTMLElement>('[data-marquee]');
   if (!root) return () => {};
@@ -49,14 +51,14 @@ function marquee() {
     let etat = '';
     const ouvert = auj?.c.find((c) => c.ouverture <= hhmm && hhmm < c.fermeture);
     const suivant = auj?.c.find((c) => c.ouverture > hhmm);
-    if (ouvert) { texte = `Ouvert, arrivée jusqu'à ${ouvert.fermeture}`; etat = 'is-ouvert'; }
-    else if (suivant) { texte = `Fermé en ce moment, ouverture à ${suivant.ouverture}`; etat = 'is-ferme'; }
+    if (ouvert) { texte = `Ouvert jusqu'à ${fh(ouvert.fermeture)}`; etat = 'is-ouvert'; }
+    else if (suivant) { texte = `Fermé en ce moment, ouverture à ${fh(suivant.ouverture)}`; etat = 'is-ferme'; }
     else {
       for (let k = 1; k <= 7; k++) {
         const t = new Date(Date.UTC(2001, Number(p.month) - 1, Number(p.day) + k)); // année neutre : seul jour-mois compte
         const fk = fetes[`${String(t.getUTCDate()).padStart(2, '0')}-${String(t.getUTCMonth() + 1).padStart(2, '0')}`];
         const h = fk ? { j: jours[(d.getDay() + k) % 7], c: fk.map(([o, f]) => ({ ouverture: o, fermeture: f })) } : parJour(jours[(d.getDay() + k) % 7]);
-        if (h && h.c.length) { texte = `Fermé en ce moment, prochain service ${h.j} à ${h.c[0].ouverture}`; etat = 'is-ferme'; break; }
+        if (h && h.c.length) { texte = `Fermé en ce moment, prochain service ${h.j} à ${fh(h.c[0].ouverture)}`; etat = 'is-ferme'; break; }
       }
     }
     root.querySelectorAll<HTMLElement>('[data-marquee-etat]').forEach((e) => { e.textContent = texte; e.className = `marquee__etat ${etat}`; });
@@ -142,7 +144,7 @@ function table() {
     scrollTrigger: { trigger: scene, start: 'top 70%', once: true },
     onComplete: () => items.forEach((t) => cleanups.push(saisissable(t, scene))),
   });
-  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'back.out(1.6)', stagger: { each: 0.06, from: 'random' } });
+  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'power3.out', stagger: { each: 0.06, from: 'random' } });
   cleanups.push(() => tl.kill());
   return () => cleanups.forEach((c) => c());
 }

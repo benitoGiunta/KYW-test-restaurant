@@ -1,0 +1,32 @@
+# Révision 1 : entreprise-generale-d01-coupe-de-mur (corrections de JURY-1)
+
+Révision faite le 22/12/2026, dans le système de `DESIGN.md` (tokens, Gloock et Schibsted, tracer puis teinter, repères
+ronds de la coupe). Rebuild : `scripts/q.sh d01rev-build2 node scripts/build-site.mjs gabarits/entreprise-generale-d01-coupe-de-mur`,
+OK (13 pages). Les vérifications ont été faites sur le serveur du port 4517 (arrêté ensuite) avec deux scripts Playwright
+ciblés (`.logs/d01rev-verif.log`, `.logs/d01rev-verif2.log`). Les captures sont dans le scratchpad de la session
+(`d01rev-shots/`). Je n'ai pas fait de QA complète : elle revient à la passe de jury suivante.
+
+Bilan : 10 corrections faites, 1 non faite (n° 9, une F3).
+
+| # | Niveau | Correction | État | Preuve |
+|---|---|---|---|---|
+| 1 | F1 usabilité | Préchargeur de 4,9 s | **fait** | Le préchargeur n'existe plus que sur l'accueil (`<Base loader>`), une fois par session (`sessionStorage` `d01-vu`, classe `deja-vu` posée dans le `<head>`, avant le premier rendu). Il est raccourci : MIN 0,3 s, MAX 0,8 s, sortie en 0,55 s. Mesures : accueil en 1re visite, `is-loaded` à **1341 ms** et **1384 ms** (deux contextes neufs, contre 4934 ms au jury) ; accueil rechargé, 187 ms avec `#loader` en `display: none` ; services, 137 ms, sans `#loader` dans le DOM. |
+| 2 | F2 design | Vignette photo coupée dans les chapitres | **fait** | La vignette et le paragraphe « travail » sont retirés des légendes. La colonne droite garde le numéro, le titre, le chiffre, « épaisseur d'exemple », la phrase et le métier (en `cote`), comme le demandait le jury. `document.querySelectorAll('.legende figure, .legende img').length` = 0. Capture `home-d-chap3.png` : un seul objet à gauche, trois lignes à droite. |
+| 3 | F2 design | Photos à cadre blanc et filigrane | **fait** | Une planche des coins bas-droits des 29 photos a repéré 10 photos à filigrane (logo « DE », téléphone « 0479 25 26 16 ») : garage-piscine-05, 06, 08, sanitaire-04, 05, 06, 08, transformation-01, 02, 03. Pour chacune : rognage des bandes blanches (équivalent de `trim`), puis recadrage sous le logo vert, détecté par seuil de couleur. Les dimensions sont recalculées dans `site.ts` (`dimensions`). Une planche après traitement ne montre plus ni cadre ni filigrane. Les originaux restent dans `data/portfolio-entreprise-generale/client/photos/`. |
+| 4 | F2 usabilité | Jauge décalée par rapport au texte | **fait** | L'IntersectionObserver (bande 65-70 %) est remplacé par un ScrollTrigger posé sur le titre `h3` de chaque légende. La bascule se fait à `top 50%` en bureau et à `top 62%` en mobile, à l'endroit même où finit la pose au scrub (qui est passée de `top 92%` à `top 50%`). Mesure : avec chaque titre placé à 45 % puis à 40 % de la hauteur, la jauge affiche la bonne couche dans les 10 cas (« 2/7 · Élévation » … « 6/7 · Enduit »). |
+| 5 | F2 créativité | La signature disparaît des pages secondaires | **fait** | Nouveau composant `Reperes.astro` : les numéros des couches touchées, dans des cercles comme les repères de la coupe. Ils figurent sur chaque carte de réalisation et sur chaque filtre. `couchesParType` dérive de `couchesParService`, sans rien ajouter aux données. Fiche projet : une mini-coupe partielle en tête, couches touchées teintées, repères des seules couches posées, avec la légende « Couches touchées : élévation, enduit » (`fiche-d2.png`, `fiche-m2.png`). Devis : une coupe au trait « Couche 0/7 : la coupe de votre projet reste à tracer » (`devis-d2.png`). La page Entreprise n'a pas été touchée : le jury ne proposait rien pour elle. |
+| 6 | F2 contenu | Pas de filtre sur les réalisations | **fait** | Une rangée de filtres « Tous », Extension, Construction neuve, Rénovation, Intérieur (types présents seulement), avec leurs effectifs et leurs repères, `aria-pressed` et un état annoncé (`aria-live`). Mesure : le filtre Extension affiche 2 fiches sur 7, « 2 chantiers » (`real-d-filtre.png`). |
+| 7 | F2 contenu | Formulaire sans budget ni message ; champ de fichiers inerte | **fait** | `site.devis.champs` reprend la liste de `donnees.json` (budget et message ajoutés). Le formulaire a maintenant « Budget (fourchette, facultatif) » (texte libre, aucune fourchette inventée) et « Votre message (facultatif) » (textarea). Le champ de fichiers est remplacé par une consigne : joindre les photos ou les plans à l'e-mail préparé. Mesure : 8 étapes, 0 `input[type=file]`. Le mailto n'envoie que les champs remplis. |
+| 8 | F2 design | En-tête mobile de 210 px, vide sous une photo | **fait** | En mobile, l'en-tête tient sur une ligne : la marque et un bouton « Menu » (`aria-expanded`, Échap ferme). La navigation s'ouvre dans un panneau sous l'en-tête. `--entete` passe de 6,5 rem à 3,75 rem. Mesure : en-tête à **61 px** (contre 210) ; menu ouvert, 3 liens visibles (`home-m-01.png`, `home-m-menu.png`). Le vide de `m-03` venait de la vignette des légendes, qui a été retirée (correction 2). |
+| 9 | F3 contenu | « Extensions et annexes » et « Aides » trop maigres | **non fait** | Les données n'ont que « Annexes » et « Garages », et une seule aide. Il faudrait étoffer le contenu en reliant des fiches de réalisations aux métiers, ce qui coûte plus d'une ligne. C'est laissé à la passe suivante. |
+| 10 | F3 technique | Liens de devis au même nom, survols en couleur seule | **fait** | Chaque bouton de devis de la page services porte un `aria-label` qui reprend son texte visible suivi du nom du métier : on compte 6 noms distincts. Survols : les boutons de la jauge non actifs changent de bordure et de fond, les lignes des métiers prennent un fond teinté, les cartes inversent leurs repères. |
+| 11 | F3 design | Bouton de fichier natif en anglais | **fait** | Il disparaît avec la correction 7 (0 `input[type=file]`). |
+
+Fichiers touchés (tous dans `src/`) : `layouts/Base.astro`, `engine/loader.ts`, `styles/engine.css`, `styles/base.css`,
+`pages/index.astro`, `pages/services.astro`, `pages/devis.astro`, `pages/realisations/index.astro`,
+`pages/realisations/[slug].astro`, `components/Header.astro`, `components/Fiche.astro`, `components/FormDevis.astro`,
+`components/Reperes.astro` (nouveau), `motion/coupe.ts`, `motion/entete.ts`, `motion/devis.ts`, `data/site.ts`. Les
+10 photos de `public/photos/` ont été retraitées.
+
+Ce qui reste à regarder à la passe suivante : en mobile, les repères de la mini-coupe de fiche sont petits (cercles
+d'environ 10 px). `apercu.png` date d'avant la révision.

@@ -1,0 +1,111 @@
+---
+// Formulaire sans serveur (mailto). ?volume=<id> préremplit le choix. `court` : version de l'accueil.
+import { site, volumes, autresServices } from '../data/site';
+interface Props { court?: boolean; volume?: string }
+const { court = false, volume = '' } = Astro.props;
+const e = site.entreprise;
+---
+<form class:list={['form', { 'form--etapes': !court }]} data-devis data-email={e.email ?? ''}>
+  {court ? (
+    <>
+      <label>Votre projet porte sur
+        <select name="volume" required>
+          <option value="" selected={!volume}>Choisir</option>
+          <optgroup label="Volumes">{volumes.map((v) => <option value={v.id} selected={v.id === volume}>{v.nom}</option>)}</optgroup>
+          <optgroup label="Autres travaux">{autresServices().map((s) => <option value={s.id}>{s.nom}</option>)}</optgroup>
+        </select>
+      </label>
+      <label>Commune <input type="text" name="commune" autocomplete="address-level2" required /></label>
+      <label class="form__large">Message <textarea name="message" rows="4" required></textarea></label>
+      <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+      <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+    </>
+  ) : (
+    <>
+      <p class="form__large form__etat muted" data-etat aria-live="polite">Trois étapes&nbsp;: vos travaux, le lieu et le budget, vos coordonnées.</p>
+      <fieldset class="form__etape" data-etape>
+        <legend>1. Vos travaux</legend>
+        <label>Votre projet porte sur
+          <select name="volume" required>
+            <option value="" selected={!volume}>Choisir</option>
+            <optgroup label="Volumes">{volumes.map((v) => <option value={v.id} selected={v.id === volume}>{v.nom}</option>)}</optgroup>
+            <optgroup label="Autres travaux">{autresServices().map((s) => <option value={s.id}>{s.nom}</option>)}</optgroup>
+          </select>
+        </label>
+        <label>Surface approximative (m²) <input type="text" name="surface" inputmode="numeric" /></label>
+        <label class="form__large">Votre projet en quelques mots <textarea name="message" rows="4" required></textarea></label>
+      </fieldset>
+      <fieldset class="form__etape" data-etape>
+        <legend>2. Lieu et budget</legend>
+        <label>Commune <input type="text" name="commune" autocomplete="address-level2" required /></label>
+        <label>Budget envisagé <input type="text" name="budget" /></label>
+        <label>Échéance souhaitée <input type="text" name="echeance" /></label>
+      </fieldset>
+      <fieldset class="form__etape" data-etape>
+        <legend>3. Vos coordonnées</legend>
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+      </fieldset>
+      <div class="form__large form__nav">
+        <button class="btn" type="button" data-retour>Retour</button>
+        <button class="btn btn--primary" type="button" data-suivant>Suivant</button>
+      </div>
+    </>
+  )}
+  <div class="form__large" data-envoi>
+    <button class="btn btn--primary" type="submit">Préparer l'e-mail</button>
+    <p class="muted form__note">Formulaire de démonstration&nbsp;: la validation prépare un e-mail dans votre messagerie. Vous pouvez y joindre photos et plans.</p>
+  </div>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    const choix = form.querySelector<HTMLSelectElement>('[name="volume"]')!;
+    // Page devis : la maquette montre le volume choisi contre la maison.
+    const maquette = () => {
+      const estVolume = !!choix.value && choix.selectedOptions[0].parentElement?.getAttribute('label') === 'Volumes';
+      document.querySelectorAll<SVGGElement>('[data-maquette] [data-volume]').forEach((g) => g.classList.toggle('is-pose', !estVolume || g.dataset.volume === choix.value));
+      const legende = document.querySelector('[data-maquette-legende]');
+      if (legende) legende.textContent = estVolume ? `${choix.selectedOptions[0].text} posé contre la maison` : 'Les quatre volumes que l\'entreprise pose. Choisissez le vôtre : il reste seul contre la maison.';
+    };
+    const voulu = new URLSearchParams(location.search).get('volume');
+    if (voulu && choix.querySelector(`option[value="${CSS.escape(voulu)}"]`)) choix.value = voulu;
+    maquette();
+    // Page devis : le formulaire en trois étapes (sans JS, tout reste visible d'un tenant).
+    const etapes = [...form.querySelectorAll<HTMLFieldSetElement>('[data-etape]')];
+    const suivant = form.querySelector<HTMLButtonElement>('[data-suivant]');
+    const retour = form.querySelector<HTMLButtonElement>('[data-retour]');
+    const envoi = form.querySelector<HTMLElement>('[data-envoi]')!;
+    const etat = form.querySelector<HTMLElement>('[data-etat]');
+    let n = 0;
+    const montrer = (i: number, focus = true) => {
+      n = i;
+      etapes.forEach((f, k) => f.classList.toggle('is-active', k === i));
+      if (retour) retour.hidden = i === 0;
+      if (suivant) suivant.hidden = i === etapes.length - 1;
+      envoi.hidden = i !== etapes.length - 1;
+      if (etat) etat.textContent = `Étape ${i + 1} sur ${etapes.length} : ${etapes[i].querySelector('legend')?.textContent?.replace(/^\d+\.\s*/, '')}`;
+      if (focus) etapes[i].querySelector<HTMLElement>('select, input, textarea')?.focus();
+    };
+    const avancer = () => {
+      const champs = [...etapes[n].querySelectorAll<HTMLInputElement>('select, input, textarea')];
+      if (champs.every((c) => c.reportValidity())) montrer(n + 1);
+    };
+    const reculer = () => montrer(n - 1);
+    if (etapes.length) { montrer(0, false); suivant?.addEventListener('click', avancer); retour?.addEventListener('click', reculer); }
+    // Accueil : le dernier volume posé sur le plateau préremplit le formulaire.
+    const poser = (ev: Event) => { choix.value = (ev as CustomEvent<string>).detail; };
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k === 'volume' ? 'projet' : k} : ${k === 'volume' ? choix.selectedOptions[0].text : v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de devis')}&body=${encodeURIComponent(corps)}`;
+    };
+    document.addEventListener('plateau:actif', poser);
+    form.addEventListener('submit', envoyer);
+    choix.addEventListener('change', maquette);
+    return () => { suivant?.removeEventListener('click', avancer); retour?.removeEventListener('click', reculer); document.removeEventListener('plateau:actif', poser); form.removeEventListener('submit', envoyer); choix.removeEventListener('change', maquette); };
+  });
+</script>

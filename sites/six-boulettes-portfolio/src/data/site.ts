@@ -90,7 +90,7 @@ export const site: Restaurant = {
     nature: 'n. f.',
     sens: [
       'Petite boule de viande, de poisson ou de légumes, hachée, assaisonnée et cuite. Chez 6Boulettes : six recettes maison, bœuf-veau-porc, poulet, agneau, poisson, scampis ou végétarienne.',
-      'Par extension : un plat complet de plus de 600 g, composé en quatre étapes (la boulette, le légume, le féculent, la sauce), rapide au service, jamais dans l’assiette.',
+      'Par extension : un plat complet de plus de 600 g, composé en quatre étapes (la boulette, le légume, le féculent, la sauce), servi rapidement dans son contenant.',
     ],
     placeholder: true,
   },
@@ -119,7 +119,7 @@ export const site: Restaurant = {
   carte: [
     {
       categorie: 'Les sept bols',
-      chapeau: 'Pour ne pas avoir à choisir : les classiques de la maison, déjà composés. Compositions d’après les photos du restaurant.',
+      chapeau: 'Les classiques de la maison, déjà composés. Compositions d’après les photos du restaurant.',
       plats: [
         plat('Sun Bowl', 'Salade colorée et boulettes claires', '12,60'),
         plat('Italian Bowl', 'Pâtes, courgettes, boulettes en sauce tomate', '12,60'),
@@ -230,7 +230,7 @@ export const site: Restaurant = {
     ],
   },
   histoire: [
-    'Le concept 6Boulettes a été imaginé par les frères Marteleur : un fast-food artisanal où la rapidité concerne le service, pas la préparation.',
+    'Les frères Marteleur ont imaginé 6Boulettes, un fast-food artisanal où le service est rapide et où la préparation prend son temps.',
     'Les viandes sont travaillées et hachées sur place ; les poissons et les scampis sont préparés par la maison. Les cuissons se font à l’huile d’olive, à la poêle ou au four.',
     'Le principe tient en quatre étapes : une boulette parmi six recettes, un légume, un féculent, une sauce. Des centaines de combinaisons, pour un plat complet de plus de 600 g que l’on réchauffe dans son contenant.',
     'Les desserts sont faits maison, dans l’atelier, en dehors des heures d’ouverture du comptoir.',
@@ -292,7 +292,7 @@ export const site: Restaurant = {
     'Boulettes, sauces, légumes et desserts faits maison',
     'Cuissons à l’huile d’olive, à la poêle ou au four',
     'Plat réchauffable dans son contenant d’origine',
-    'Frais de livraison expliqués en toute transparence',
+    'Tarifs de livraison adaptés aux commissions des plateformes',
   ],
   adieu: 'Bon appétit !',
   colophon: 'Caractère Archivo (Google Fonts, licence OFL). Visuels : 6Boulettes (certains retouchés). Couches du plat dessinées par KYW.',

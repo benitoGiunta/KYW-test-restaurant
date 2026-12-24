@@ -53,7 +53,7 @@ function jauge() {
   return () => { off(); st.kill(); };
 }
 
-/** État de repos : le courant de la Meuse passe sous la ligne de flottaison, à vitesse constante. */
+/** Le courant de la Meuse passe sous la flottaison 5 s à l'arrivée, puis seulement quand le pointeur bouge (pas de boucle sans fin). */
 function startIdle(chemin: SVGPathElement, cadre: Element) {
   if (prefersReducedMotion()) return;
   const periode = 120; // unités du viewBox, la vague du chemin se répète tous les 120
@@ -62,16 +62,18 @@ function startIdle(chemin: SVGPathElement, cadre: Element) {
   let presse = 1; // influence du pointeur : 0,6 à gauche, 2 à droite du hero
   let cible = 1;
   let visible = true;
+  let reste = 5000; // ms de courant avant l'arrêt
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
   io.observe(cadre);
   const tick = (_t: number, dt: number) => {
-    if (!visible) return;
+    if (!visible || reste <= 0) return;
+    reste -= dt;
     presse += (cible - presse) * 0.05;
-    x = boucle(x - (dt / 1000) * 34 * presse);
+    x = boucle(x - (dt / 1000) * 34 * presse * Math.max(0, Math.min(1, reste / 1000)));
     gsap.set(chemin, { x });
   };
   gsap.ticker.add(tick);
-  const pointeur = (e: PointerEvent) => { cible = 0.6 + (e.clientX / innerWidth) * 1.4; };
+  const pointeur = (e: PointerEvent) => { cible = 0.6 + (e.clientX / innerWidth) * 1.4; reste = Math.max(reste, 1200); };
   if (!isTouch()) addEventListener('pointermove', pointeur, { passive: true });
   return () => { gsap.ticker.remove(tick); io.disconnect(); removeEventListener('pointermove', pointeur); };
 }

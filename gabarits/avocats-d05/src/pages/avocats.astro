@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import Filet from '../components/Filet.astro';
+import Photo from '../components/Photo.astro';
+import Tampon from '../components/Tampon.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const mat = (id: string) => site.matieres.find((m) => m.id === id);
+// Accord du rôle : la donnée client écrit « collaborateur » pour tous ; la présentation ou le parcours dit le genre.
+const femme = (a: (typeof site.avocats)[number]) => /\bavocate\b|Collaboratrice/.test(`${a.presentation ?? ''} ${a.parcours ?? ''}`);
+const accorder = (t: string, f: boolean) => (f ? t.replace(/\bcollaborateur\b/i, (m) => (m[0] === 'C' ? 'Collaboratrice' : 'collaboratrice')).replace(/\bassocié\b/i, (m) => m + 'e') : t);
+// Parcours : une ligne par étape, l'année en marge (« … en 2011 » / « … depuis 2013 » ramenés à l'année).
+const etapes = (t: string, f: boolean) => t.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+  const an = l.match(/\b(19|20)\d{2}\b/)?.[0] ?? '';
+  const texte = accorder(l.replace(/\s+(en|depuis)\s+(19|20)\d{2}$/, ''), f);
+  return { an, texte };
+});
+const initiales = (nom: string) => nom.split(/[\s-]+/).filter((m) => /^[A-ZÉ]/.test(m)).map((m) => m[0]).join('');
+---
+<Base title="Avocats" description={`Les avocats de ${site.cabinet.nom}, au barreau de ${site.cabinet.barreau}.`}>
+  <Entete titre="Les avocats" chapo={`Inscrits au barreau de ${site.cabinet.barreau}.`} tampon={{ uid: 'e-av', haut: 'Barreau', centre: site.cabinet.barreau, bas: `${site.avocats.length} avocats` }} />
+  <section class="wrap personnes">
+    {site.avocats.map((a) => (
+      <article class="personne" id={a.id}>
+        <div class={`personne__image${a.photo ? '' : ' personne__image--initiales'}`}>
+          {a.photo ? <Photo src={a.photo} alt={`Portrait de Me ${a.nom}`} /> : <span class="personne__initiales" aria-hidden="true">{initiales(a.nom)}</span>}
+          {a.inscription && <Tampon uid={`a-${a.id}`} classe="personne__tampon" haut="Inscrit" centre={String(a.inscription)} bas="au barreau" />}
+        </div>
+        <div class="stack">
+          <h2>Me {a.nom}</h2>
+          <p class="repere">{accorder(a.role, femme(a))}</p>
+          <ul class="puces">{a.matieres.map((id) => mat(id) && <li><a href={u(`/matieres/${id}/`)}>{mat(id)!.nom}</a></li>)}</ul>
+          {a.presentation && <p>{a.presentation}</p>}
+          {a.parcours && <ol class="parcours">{etapes(a.parcours, femme(a)).map((e) => <li><span class="parcours__an">{e.an}</span><span>{e.texte}</span></li>)}</ol>}
+          {a.matieres_preferentielles.length > 0 && <p class="muted petit">Matières préférentielles : {a.matieres_preferentielles.join(' ; ')}.</p>}
+          {site.publications.filter((p) => p.auteur === a.id).map((p) => <p class="publication"><em>{p.titre}</em>{p.resume && `. ${p.resume}`}</p>)}
+        </div>
+      </article>
+    ))}
+  </section>
+  <Filet />
+  <section class="section wrap">
+    <h2 class="section__title">Ce que le cabinet défend</h2>
+    <div class="colonnes">
+      {site.cabinet.valeurs.map((v) => <article class="stack"><h3>{v.titre}</h3><p>{v.texte}</p></article>)}
+    </div>
+    {site.cabinet.formation && <p class="lead">{site.cabinet.formation}</p>}
+  </section>
+  <section class="section wrap">
+    <h2 class="section__title">Le secrétariat</h2>
+    <div class="colonnes">
+      {site.equipe_administrative.map((p) => (
+        <figure class="secretariat">
+          {p.photo && <Photo src={p.photo} alt={`Portrait de ${p.nom}`} />}
+          <figcaption><strong>{p.nom}</strong>, {p.role}{p.depuis && `, au cabinet depuis ${p.depuis}`}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <p class="actions"><a class="btn btn--primary" href={u('/rendez-vous/')}>Prendre rendez-vous</a></p>
+  </section>
+</Base>

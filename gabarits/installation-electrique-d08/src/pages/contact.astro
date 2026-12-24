@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Ouverture from '../components/Ouverture.astro';
+import { site, pages, telHref, adresseLigne } from '../data/site';
+const { entreprise: e, urgence, avis } = site;
+const h = e.horaires_bureau ?? [];
+const modules = [
+  { id: 'telephone', u: 'U1', titre: e.telephone, sousTitre: 'Téléphone', couleur: 'vert' as const, href: telHref() },
+  ...(e.email ? [{ id: 'email', u: 'U2', titre: e.email, sousTitre: 'E-mail', couleur: 'ardoise' as const, href: `mailto:${e.email}` }] : []),
+  ...(e.whatsapp ? [{ id: 'whatsapp', u: 'U3', titre: 'WhatsApp', sousTitre: 'Écrire un message', couleur: 'encre' as const, href: e.whatsapp }] : []),
+  ...(h.length ? [{ id: 'horaires', u: 'U4', titre: h[0].heures, sousTitre: h[0].jours, couleur: 'ocre' as const, href: '#horaires' }] : []),
+];
+---
+<Base title={pages.contact.titre} description={pages.contact.chapo}>
+  <Ouverture titre={pages.contact.titre} chapo={pages.contact.chapo} modules={modules} label="Moyens de contact" />
+
+  <section class="section" id="horaires">
+    <div class="wrap bloc">
+      <header><h2>Bureau</h2></header>
+      <div class="corps duo">
+        <div class="stack">
+          <p>{e.nom}<br />{adresseLigne()}</p>
+          {e.responsable && <p>Responsable : {e.responsable}</p>}
+          {e.fondee && <p>Fondée en {e.fondee}</p>}
+          <p>BCE {e.bce}<br />TVA {e.tva}</p>
+        </div>
+        <dl class="horaires">{h.map((x) => <><dt>{x.jours}</dt><dd>{x.heures}</dd></>)}</dl>
+      </div>
+    </div>
+  </section>
+
+  {urgence.disponible && (
+    <section class="section section--blanc">
+      <div class="wrap bloc">
+        <header><h2>Panne ou dépannage</h2></header>
+        <div class="corps stack">
+          <p class="lead">Appelez le <a class="link" href={telHref()}>{urgence.telephone ?? e.telephone}</a>.</p>
+          {urgence.tarif_urgence && <p>Dépannage {urgence.tarif_urgence}.</p>}
+          {urgence.consignes && <ul class="filets">{urgence.consignes.map((c) => <li>{c}</li>)}</ul>}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {avis && (
+    <section class="section">
+      <div class="wrap bloc">
+        <header><h2>Avis publiés</h2></header>
+        <div class="corps stack">
+          {avis.map((a) => <blockquote><p class="lead">« {a.texte} »</p><cite>{a.auteur} · {a.source}</cite></blockquote>)}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

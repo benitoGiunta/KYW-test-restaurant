@@ -1,16 +1,14 @@
 // Pilote du concept « Tableau des temps » (patterns.md § 1). Une variable : le tour, c’est-à-dire la
 // progression de lecture de la page (0 = ligne de départ, 1 = la boucle se ferme sur la ligne).
 // Elle est distribuée au mini-circuit de l’en-tête (trace rouge + point) et au chrono qui annonce
-// le secteur. Le grand circuit du hero est l’état de repos : son point tourne seul (un tour en
-// 26 s) et le pointeur règle l’allure (à droite il accélère, à gauche il lève le pied).
+// le secteur. Sur le grand circuit du hero, le point boucle un seul tour à l’arrivée sur la page
+// puis s’arrête sur la ligne (mouvement fini en moins de 5 s).
 // Une page peut épingler son état : data-state="hors" (404) sort le point de la piste.
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, onScroll, prefersReducedMotion, ease } from '../engine';
-import { idle } from './idle';
 
 type Piste = { svg: SVGSVGElement; piste: SVGPathElement; trace: SVGPathElement; point: SVGCircleElement; len: number };
-const TOUR_S = 26;
+const TOUR_S = 3.4;
 const TRAINEE = 0.14;
 let minis: Piste[] = [];
 let chrono: HTMLElement | null = null;
@@ -46,25 +44,18 @@ function apply(q: number) {
   if (chrono && chrono.textContent !== t) chrono.textContent = t;
 }
 
-// Grand circuit du hero : tour de repos piloté par gsap.ticker, en pause hors écran.
+// Grand circuit du hero : un seul tour, qui se termine sur la ligne de départ.
 function grandTour(svg: SVGSVGElement, intro: gsap.core.Timeline) {
   const p = lire(svg);
   if (!p) return;
   if (prefersReducedMotion()) { placer(p, 0); return; }
   intro.fromTo(p.piste, { strokeDasharray: p.len, strokeDashoffset: p.len }, { strokeDashoffset: 0, duration: 1.6, ease: ease.out, clearProps: 'strokeDasharray,strokeDashoffset' }, 0.2);
   intro.from(p.point, { opacity: 0, duration: 0.4, ease: ease.soft }, 1.2);
-  let q = 0;
-  const tick = (_t: number, dt: number) => {
-    q = (q + (Math.min(dt, 64) / 1000 / TOUR_S) * (1 + idle.x * 1.4)) % 1;
-    p.trace.style.strokeDashoffset = String(TRAINEE - q);
-    placer(p, q);
-  };
-  const st = ScrollTrigger.create({
-    trigger: svg, start: 'top bottom', end: 'bottom top',
-    onToggle: (s) => (s.isActive ? gsap.ticker.add(tick) : gsap.ticker.remove(tick)),
-  });
-  if (st.isActive) gsap.ticker.add(tick);
-  return () => { gsap.ticker.remove(tick); st.kill(); };
+  const tour = { q: 0 };
+  intro.to(tour, {
+    q: 1, duration: TOUR_S, ease: ease.inOut,
+    onUpdate: () => { p.trace.style.strokeDashoffset = String(TRAINEE - tour.q); placer(p, tour.q); },
+  }, 1.4);
 }
 
 export function startTour() {
@@ -73,7 +64,7 @@ export function startTour() {
     minis = [...document.querySelectorAll<SVGSVGElement>('[data-tour="mini"]')].map(lire).filter((m): m is Piste => !!m);
     chrono = document.querySelector<HTMLElement>('[data-chrono]');
     apply((current = 0));
-    const offs = [...document.querySelectorAll<SVGSVGElement>('[data-tour="grand"]')].map((svg) => grandTour(svg, intro));
-    return () => { offs.forEach((f) => f?.()); minis = []; chrono = null; };
+    document.querySelectorAll<SVGSVGElement>('[data-tour="grand"]').forEach((svg) => grandTour(svg, intro));
+    return () => { minis = []; chrono = null; };
   });
 }

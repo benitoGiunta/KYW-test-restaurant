@@ -21,10 +21,10 @@ export const planUrl = 'https://www.openstreetmap.org/search?query=' + encodeURI
 
 export type Offre = { id: string; nom: string; accroche: string; texte: string; photo: string; liste: string[] };
 export const offres: Offre[] = [
-  { id: 'chambres', nom: 'Chambres', accroche: 'Dormir dans la pierre, nager le matin.', photo: 'chambre',
+  { id: 'chambres', nom: 'Chambres', accroche: 'Une nuit au domaine, avec la piscine.', photo: 'chambre',
     texte: 'Toutes les chambres donnent accès à la piscine, au sauna et au jacuzzi. Le petit déjeuner, varié et bio, est servi en chambre ou en salle.',
     liste: ['Wifi gratuit dans toutes les chambres', 'Cuisine partagée à disposition des hôtes'] },
-  { id: 'mariages', nom: 'Mariages', accroche: 'Le domaine entier, rien que pour vous.', photo: 'ceremonieJardin',
+  { id: 'mariages', nom: 'Mariages', accroche: 'Tout le domaine pour un weekend.', photo: 'ceremonieJardin',
     texte: 'Depuis 2017, le domaine reçoit des mariages. Il est privatisé le temps d’un weekend complet : cérémonie au jardin, réception sous la véranda vitrée.',
     liste: ['Domaine privatisé un weekend complet', 'Cérémonie laïque dans le jardin', 'Réception sous la véranda vitrée', 'Visite du domaine d’environ 30 minutes avant de choisir'] },
   { id: 'seminaires', nom: 'Séminaires', accroche: 'Des salles au vert, près de Namur.', photo: 'verandaSalon',
@@ -38,10 +38,10 @@ export const services = [
   { nom: 'Cuisine partagée', detail: 'À disposition des hôtes' },
   { nom: 'Wifi gratuit', detail: 'Dans toutes les chambres' },
 ];
-export const journeePiscine = { prix: 20, unite: 'par personne', note: 'Journée piscine, au 0493 86 10 29.' };
+export const journeePiscine = { prix: 20, unite: 'par personne', note: 'Journée piscine : appelez le 0493 86 10 29.' };
 export const activites = ['Les caves à vin', 'La citadelle de Namur', 'Les musées Rops et Trema', 'Le marché du samedi', 'Les brocantes', 'Les loisirs de la vallée de la Meuse'];
 export const histoire = [
-  'La Bergerie de Lives est un domaine de pierre et de tuiles à Lives-sur-Meuse, dans la commune de Namur. Le lieu fut un restaurant étoilé : la presse régionale en parlait déjà en 2013.',
+  'La Bergerie de Lives est un domaine de pierre et de tuiles à Lives-sur-Meuse, dans la commune de Namur. Le lieu a été un restaurant étoilé. La presse régionale en parlait déjà en 2013.',
   'Depuis 2017, de nouveaux propriétaires y ont installé des chambres d’hôtes et accueillent des mariages et des séminaires. Le domaine n’a pas de restaurant aujourd’hui.',
   'Le domaine se visite avant de choisir une date : la visite dure environ 30 minutes.',
 ];

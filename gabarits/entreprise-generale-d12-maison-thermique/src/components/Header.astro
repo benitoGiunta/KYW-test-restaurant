@@ -1,0 +1,29 @@
+---
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const liens = [
+  { href: u('/postes/'), label: 'Les postes' },
+  { href: u('/tva-et-demarches/'), label: 'TVA et démarches' },
+  { href: u('/realisations/'), label: 'Réalisations' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+---
+<header class="header">
+  <div class="wrap header__inner">
+    <a class="header__brand" href={u('/')} aria-current={courant(u('/'))}>{site.entreprise.nom}</a>
+    <nav class="nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    <a class="header__tel" href={telHref()}>{site.entreprise.telephone}</a>
+    <details class="menu">
+      <summary>Menu</summary>
+      <nav aria-label="Menu">
+        <a href={u('/')}>Accueil</a>
+        {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+        <a href={telHref()}>Appeler le {site.entreprise.telephone}</a>
+      </nav>
+    </details>
+    <a class="btn btn--plein header__devis" href={u('/devis/')} aria-current={courant(u('/devis/'))}>Devis <span class="pastille" data-pastille hidden></span></a>
+  </div>
+</header>

@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import Mur from '../../components/Mur.astro';
+import Photo from '../../components/Photo.astro';
+import { site, photosMur, matieres, libellesType, fichesExemple, fichesPlus, type Brique, type Couleur } from '../../data/site';
+import { u } from '../../lib/url';
+export const getStaticPaths = () => site.realisations.map((r, i) => ({ params: { slug: r.slug }, props: { r, suivante: site.realisations[(i + 1) % site.realisations.length] } }));
+const { r, suivante } = Astro.props;
+const presentes = matieres.filter((m) => m.chantiers.includes(r.slug));
+const service = { neuf: 'construction-neuve', extension: 'extensions', renovation: 'renovation', interieur: 'interieur' }[r.type as string] ?? '';
+// Données de la fiche : celles du dossier si elles existent, sinon des valeurs d'exemple marquées comme telles.
+const x = fichesExemple[r.slug];
+const prouve = r.commune && r.annee;
+const donnees = [libellesType[r.type] ?? r.type, r.commune ?? x?.commune, r.annee ?? x?.annee, r.surface_m2 ? `${r.surface_m2} m²` : x?.surface, r.duree_mois ? `${r.duree_mois} mois` : x?.duree].filter(Boolean).map((v) => String(v).replace(/ /g, '\u00a0')).join(' · ');
+const exemple = r.illustratif ? (prouve ? 'Titre et texte d’exemple' : 'Titre, texte et données d’exemple') : prouve ? undefined : 'données d’exemple';
+// Le mur de la fiche (grand module) : le titre posé dans une brique, la photo maîtresse en boutisse double,
+// puis les autres photos en paysage. Les portraits restent hors du mur, non recadrés.
+const paysages = r.photos.filter((p) => photosMur[p.src]);
+const portraits = r.photos.filter((p) => !photosMur[p.src]);
+const plus = fichesPlus[r.slug];
+const tons: Record<string, Couleur> = { brique: 'brune', 'pierre-bleue': 'bleue', bois: 'lin', pierre: 'rouge' };
+// Révision 2 : le mur se prolonge avec les données du chantier (contrainte, architecte, budget, matières) et la suite.
+const mur: Brique[] = [
+  { genre: 'carte', niveau: 'h1', titre: r.titre, donnees, exemple, texte: r.texte, couleur: 'lin', doubleM: true },
+  ...paysages.map((p, i): Brique & { alt: string } => ({ genre: 'photo', photo: p.src, alt: p.alt, lien: false, double: i === 0, doubleM: i === 0, legende: `${p.avant ? 'Pendant le chantier' : 'Terminé'} · ${photosMur[p.src].legende}` })),
+  { genre: 'carte', titre: 'Contrainte résolue', texte: r.contrainte ?? plus?.contrainte, exemple: r.contrainte ? undefined : 'exemple', couleur: 'brune' },
+  { genre: 'carte', titre: 'Architecte', texte: r.architecte ?? plus?.architecte, exemple: r.architecte ? undefined : 'exemple', couleur: 'lin' },
+  { genre: 'carte', titre: 'Budget', donnees: r.budget_fourchette ?? plus?.budget, exemple: r.budget_fourchette ? undefined : 'fourchette d’exemple', couleur: 'lin' },
+  ...presentes.map((m): Brique => ({ genre: 'mot', mot: m.nom, sous: 'Voir la matière', couleur: tons[m.id], href: `/matieres/#${m.id}` })),
+  { genre: 'carte', niveau: 'h2', titre: presentes.length ? 'Même matière chez vous ?' : 'Un projet semblable chez vous ?', lien: 'Demander un devis', href: `/devis/${service ? `?type=${service}` : ''}`, couleur: 'encre', double: true, doubleM: true },
+  { genre: 'mot', mot: 'Chantier suivant', sous: suivante.titre, couleur: 'rouge', href: `/realisations/${suivante.slug}/` },
+  { genre: 'mot', mot: 'Toutes les réalisations', sous: 'Le mur des chantiers', couleur: 'lin', href: '/realisations/' },
+];
+---
+<Base title={r.titre} description={`${r.titre} : ${r.texte}`}>
+  <article>
+    <p class="cadre fil"><a class="link" href={u('/realisations/')}>Toutes les réalisations</a></p>
+    <div class="section-mur">
+      <Mur briques={mur} plein={3} texte eager={1} label={`Photos du chantier : ${r.titre}`} />
+    </div>
+    {portraits.length > 0 && (
+      <div class="cadre planches planches--portraits">
+        {portraits.map((p) => (
+          <figure>
+            <Photo src={p.src} alt={p.alt} />
+            <figcaption><strong>{p.avant ? 'Pendant le chantier' : 'Terminé'} · </strong>{p.sujet}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+  </article>
+</Base>

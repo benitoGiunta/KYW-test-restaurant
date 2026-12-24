@@ -1,0 +1,25 @@
+---
+// En-tête des pages intérieures : la rangée de cases avec les données propres à la page.
+// En bureau, la case garde la taille d'un mois de l'accueil (grille d'au moins 18 colonnes) : 4 documents = 4 cases, pas 4 barres.
+interface Case { n: string | number; etat?: 'plein' | 'barre'; href?: string; label?: string }
+interface Props { titre: string; chiffre: string; legende: string; cases: Case[]; n?: number; nm?: number; decor?: boolean }
+const { titre, chiffre, legende, cases, n = cases.length, nm = 6, decor = false } = Astro.props;
+---
+<section class="tete">
+  <div class="wrap">
+    <ul class="cases" style={`--n:${Math.max(n, 18)};--nm:${nm}`} aria-hidden={decor ? 'true' : undefined}>
+      {cases.map((c) => (
+        <li>{c.href
+          ? <a class="case" href={c.href} data-etat={c.etat ?? 'plein'}>{c.n}{c.label && <span class="sr-only">. {c.label}</span>}</a>
+          : <span class="case" data-etat={c.etat ?? 'plein'}>{c.n}{c.label && <span class="sr-only"> {c.label}</span>}</span>}</li>
+      ))}
+    </ul>
+    <div class="grid tete__bas">
+      <div class="c-titre stack">
+        <h1>{titre}</h1>
+        <slot />
+      </div>
+      <p class="c-outil tete__chiffre">{chiffre}<small>{legende}</small></p>
+    </div>
+  </div>
+</section>

@@ -91,7 +91,7 @@ export function initCadran() {
     const valise = document.querySelector<HTMLElement>('.valise');
     if (valise) {
       gsap.fromTo(valise.querySelectorAll('.gomme'), { color: '#21140d' }, {
-        color: '#6b4a08', ease: 'none', stagger: 0.04,
+        color: '#644506', ease: 'none', stagger: 0.04,
         scrollTrigger: { trigger: valise, start: 'top 75%', end: 'center 45%', scrub: true },
       });
     }

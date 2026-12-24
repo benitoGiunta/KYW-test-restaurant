@@ -1,0 +1,59 @@
+---
+// Formulaire de démonstration (rien n'est envoyé) rangé en trois modules : locaux, besoin, coordonnées.
+import { site, besoins, typesLocaux, pages } from '../data/site';
+const { entreprise } = site;
+---
+<form class="form-rack" data-devis>
+  <p class="muted">Formulaire de démonstration : rien n’est envoyé.</p>
+  <fieldset class="module module--vert">
+    <legend><span class="mod__u">U1</span> Vos locaux</legend>
+    <label>Type de locaux <select name="type_batiment" required>{typesLocaux.map((t) => <option>{t}</option>)}</select></label>
+    <label>Surface (m²) <input type="number" name="surface" min="1" inputmode="numeric" /></label>
+    <label>Année du bâtiment <input type="text" name="annee_batiment" inputmode="numeric" /></label>
+    <label>Commune <input type="text" name="commune" autocomplete="address-level2" required /></label>
+  </fieldset>
+  <fieldset class="module module--ardoise">
+    <legend><span class="mod__u">U2</span> Votre besoin</legend>
+    <label>Type de travaux
+      <select name="type_travaux">
+        {besoins.map((b) => <option value={b.id}>{b.titre}</option>)}
+        <option value="autre">Autre travaux électriques</option>
+      </select>
+    </label>
+    <label>Échéance souhaitée (acte ou chantier) <input type="date" name="echeance" /></label>
+    <label>PV de contrôle (si disponible) <input type="file" name="pv_controle" /></label>
+    <label>Photos des locaux et du tableau <input type="file" name="photos_tableau" multiple accept="image/*" /></label>
+    <label class="large">Message <textarea name="message" rows="4"></textarea></label>
+  </fieldset>
+  <fieldset class="module module--encre">
+    <legend><span class="mod__u">U3</span> Vos coordonnées</legend>
+    <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+    <label>Société <input type="text" name="societe" autocomplete="organization" /></label>
+    <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+    <label>E-mail <input type="email" name="email" autocomplete="email" /></label>
+    <label class="large coche"><input type="checkbox" name="rappel" /> {pages.rappel}</label>
+  </fieldset>
+  <div class="actions">
+    <button class="btn btn--primary" type="submit">Envoyer la demande</button>
+    {entreprise.email && <a class="link" href={`mailto:${entreprise.email}`}>{entreprise.email}</a>}
+  </div>
+  <p role="status" data-devis-ok></p>
+</form>
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    const q = new URLSearchParams(location.search);
+    const besoin = q.get('besoin');
+    const select = form.elements.namedItem('type_travaux') as HTMLSelectElement;
+    if (besoin && [...select.options].some((o) => o.value === besoin)) select.value = besoin;
+    if (q.get('rappel')) (form.elements.namedItem('rappel') as HTMLInputElement).checked = true;
+    const go = (e: SubmitEvent) => {
+      e.preventDefault();
+      form.querySelector('[data-devis-ok]')!.textContent = 'Démonstration : la demande n’a pas été envoyée.';
+    };
+    form.addEventListener('submit', go);
+    return () => form.removeEventListener('submit', go);
+  });
+</script>

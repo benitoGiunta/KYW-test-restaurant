@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import Vignette from '../components/Vignette.astro';
+import Urgence from '../components/Urgence.astro';
+import { site, service, type IdAppareil } from '../data/site';
+// Les services regroupés par l'endroit de la maison où ils se passent : la vignette allume cet endroit.
+type Flux = 'toit' | 'maison' | 'batterie' | 'borne' | 'reseau';
+const familles: { titre: string; texte: string; appareils: IdAppareil[]; flux: Flux[]; reduit?: boolean; ids: string[] }[] = [
+  { titre: 'Produire, stocker, recharger', texte: 'Du toit à la batterie et à la borne.', appareils: ['pv', 'batterie', 'borne'], flux: ['toit', 'batterie', 'borne'], ids: ['photovoltaique', 'batteries', 'bornes'] },
+  { titre: 'Le tableau et les circuits', texte: 'La panne, la rénovation, le neuf et le contrôle RGIE partent du tableau.', appareils: ['tableau'], flux: ['reseau', 'maison'], ids: ['depannage', 'renovation', 'installation', 'conformite', 'autoconstruction'] },
+  { titre: 'Courants faibles et éclairage', texte: 'Réseau, domotique, sécurité et lumière, du logement au commerce.', appareils: ['tableau'], flux: ['maison'], reduit: true, ids: ['domotique', 'cablage', 'videosurveillance', 'parlophonie', 'eclairage', 'tertiaire'] },
+];
+const classes = new Set(familles.flatMap((f) => f.ids));
+const reste = site.services.filter((s) => !classes.has(s.id)).map((s) => s.id);
+if (reste.length) familles[1].ids.push(...reste);
+---
+<Base title="Tous les services" description="Dépannage, rénovation, neuf, conformité, bornes, photovoltaïque, batteries, domotique, tertiaire et sécurité.">
+  <Tete titre="Tous les services" etat="matin" focus="tableau">
+    <p class="lead">{site.services.length} services, de la panne à la borne.</p>
+  </Tete>
+  <Urgence />
+  {familles.map((f) => (
+    <section class="section"><div class="wrap famille">
+      <div class="famille__tete">
+        <Vignette appareils={f.appareils} flux={f.flux} reduit={f.reduit} />
+        <h2 class="section__title" data-reveal>{f.titre}</h2>
+        <p class="muted">{f.texte}</p>
+      </div>
+      <ul class="lignes">
+        {f.ids.map(service).map((s) => (
+          <li id={s.id}>
+            <div><h3>{s.nom}</h3><p class="muted">{s.situation}</p></div>
+            <div><p>{s.resume}</p><ul class="detail">{s.inclus.map((i) => <li>{i}</li>)}</ul>{s.fourchette && <p>{s.fourchette}</p>}</div>
+          </li>
+        ))}
+      </ul>
+    </div></section>
+  ))}
+  {site.forfaits && <section class="section"><div class="wrap"><h2 class="section__title" data-reveal>Tarifs de départ</h2>
+    <ul class="lignes">{site.forfaits.map((f) => <li><h3>{f.nom}</h3><p>à partir de {f.a_partir_de}</p></li>)}</ul>
+  </div></section>}
+  {site.marques && <section class="section"><div class="wrap"><h2 class="section__title" data-reveal>Marques</h2>
+    <ul class="etiquettes">{site.marques.map((m) => <li>{m.nom}</li>)}</ul>
+  </div></section>}
+</Base>

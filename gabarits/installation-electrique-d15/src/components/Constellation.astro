@@ -1,0 +1,35 @@
+---
+import { site, maquette, dimensions } from '../data/site';
+import { u } from '../lib/url';
+import Photo from './Photo.astro';
+interface Props { slugs?: string[]; rangees?: boolean }
+const { slugs, rangees = false } = Astro.props;
+const liste = slugs ? slugs.map((s) => site.realisations.find((r) => r.slug === s)!).filter(Boolean) : site.realisations;
+// [colonne de départ, largeur en colonnes, décalage vertical] : une nouvelle rangée commence quand la colonne recule.
+const places: [number, number, string][] = [
+  [1, 5, '0rem'], [7, 3, '5rem'], [10, 3, '1rem'],
+  [2, 3, '1rem'], [6, 3, '6rem'], [10, 3, '0rem'],
+  [1, 4, '2rem'], [7, 5, '0rem'],
+  [3, 3, '0rem'], [8, 3, '4rem'],
+  [1, 3, '2rem'], [6, 6, '0rem'],
+];
+---
+<ul class:list={['constellation', { 'constellation--rangees': rangees }]} data-constellation>
+  {liste.map((r, i) => {
+    const [col, span, dy] = places[i % places.length];
+    const ronde = r.slug === maquette.ronde;
+    const p = r.photos[0];
+    const portrait = dimensions[p.src].hauteur > dimensions[p.src].largeur;
+    return (
+      <li class:list={['vignette', { 'vignette--ronde': ronde && !rangees }]} data-type={r.type} style={`--col:${col};--span:${portrait && span > 3 ? 3 : span};--dy:${dy}`} {...(rangees ? {} : { 'data-reveal': '' })}>
+        <a href={u(`/realisations/${r.slug}/`)}>
+          <div class="vignette__image"><Photo src={p.src} alt={p.alt} sizes={`(min-width: 768px) ${span * 8}vw, 46vw`} /></div>
+          <p class="vignette__legende">
+            <span class="vignette__titre">{r.titre}</span>
+            <span class="vignette__meta">{maquette.types[r.type]}{r.commune ? `, ${r.commune}` : ''}</span>
+          </p>
+        </a>
+      </li>
+    );
+  })}
+</ul>

@@ -1,0 +1,34 @@
+---
+// Envoi de la fiche : formulaire statique, sans serveur (prépare un e-mail). Champs ajoutés à l'envoi.
+import { site, telHref } from '../data/site';
+const e = site.entreprise;
+---
+<form class="form" data-envoi-form data-email={e.email ?? ''}>
+  <label>Nom <input type="text" name="Nom" autocomplete="name" required /></label>
+  <label>Téléphone <input type="tel" name="Téléphone" autocomplete="tel" required /></label>
+  <label>Échéance souhaitée <input type="text" name="Échéance" /></label>
+  <label class="form__large">Votre projet en quelques mots <textarea name="Projet" rows="4"></textarea></label>
+  <p class="form__large muted">Photos ou plans : joignez-les à l’e-mail qui s’ouvre dans votre messagerie.</p>
+  <div class="actions form__large">
+    <button class="btn btn--primary" type="submit">Préparer l’e-mail</button>
+    <a class="btn" href={telHref()}>Appeler le {e.telephone}</a>
+  </div>
+  <p class="form__large muted" data-envoi-etat role="status"></p>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  import { texteFiche } from '../lib/fiche';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-envoi-form]');
+    if (!form) return;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const saisie = [...new FormData(form)].filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      form.querySelector('[data-envoi-etat]')!.textContent = 'Votre messagerie s’ouvre avec la fiche. Envoyez l’e-mail pour transmettre la demande.';
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de devis')}&body=${encodeURIComponent(`${texteFiche()}\n\n${saisie}`)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

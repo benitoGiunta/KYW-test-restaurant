@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Coupe from '../components/Coupe.astro';
+import Fiche from '../components/Fiche.astro';
+import BandeDevis from '../components/BandeDevis.astro';
+import { site, textes, couches, photoInfo, telHref } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+const vitrine = ['annexe-bois-terrasse', 'maison-brique-baie-cintree', 'batiment-en-pierre'].map((s) => site.realisations.find((r) => r.slug === s)!);
+const fr = (n: number) => n.toLocaleString('fr-BE');
+---
+<Base loader>
+  <div class="ouverture-sol" data-sol="terre">
+    <section class="wrap grid12 ouverture">
+      <div class="ouverture__coupe">
+        <Coupe uid="hero" mode="trait" curseur label="Coupe d'un mur, au trait, avant la pose des couches" />
+      </div>
+      <div class="ouverture__texte">
+        <h1>{textes.hero.titre[0]} {textes.hero.titre[1]}</h1>
+        <p class="lead">{textes.hero.chapo}</p>
+        <div class="actions">
+          <a class="btn btn--devis" href="#devis">{textes.devisCta}</a>
+          <a class="btn" href={telHref()}>Appeler le {e.telephone}</a>
+        </div>
+        <p class="zero cote">Couche 0/{couches.length}</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="section" id="coupe" data-chapitre aria-labelledby="titre-coupe">
+    <div class="wrap chapitre__titre">
+      <h2 id="titre-coupe">{textes.coupe.titre}</h2>
+      <p class="lead" style="margin-top: var(--u)">{textes.coupe.chapo}</p>
+      <p class="muted" style="margin-top: var(--u)"><span class="exemple">exemple</span> {textes.coupe.note}</p>
+    </div>
+    <div class="wrap grid12">
+      <div class="chapitre__dessin">
+        <Coupe uid="chapitre" reperes />
+        <div class="jauge" role="group" aria-label="Couches de la coupe">
+          {couches.map((c) => <button type="button" title={c.nom} aria-label={`Couche ${c.n} : ${c.nom}`}>{c.n}</button>)}
+          <span class="jauge__nom cote" aria-live="polite"></span>
+        </div>
+      </div>
+      <ol class="chapitre__legendes">
+        {couches.map((c) => (
+          <li class="legende" id={c.id} data-legende={c.n} data-nom={c.nom}>
+            <h3><span class="legende__num">{String(c.n).padStart(2, '0')}</span>{c.nom}</h3>
+            <p class="legende__chiffre" data-reveal="up">{fr(c.epaisseur_cm)}<small>cm</small></p>
+            {c.placeholder && <p><span class="exemple">épaisseur d'exemple</span></p>}
+            <p class="lead" data-split="lines" style="margin-top: calc(var(--u) * 2)">{c.phrase[0]} {c.phrase[1]}</p>
+            <p class="legende__metier cote"><a class="link" href={u(`/services/#${c.service}`)} aria-label={`Métier : ${site.services.find((s) => s.id === c.service)!.nom}`}>{site.services.find((s) => s.id === c.service)!.nom}</a></p>
+            {c.n === couches.length && (
+              <div>
+                <p class="lead serif" style="margin-top: calc(var(--u) * 4)">{textes.coupe.fin}</p>
+                <div class="actions"><a class="btn btn--devis" href="#devis">{textes.devisCta}</a></div>
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="titre-metiers">
+    <h2 id="titre-metiers">{textes.metiers.titre}</h2>
+    <ul class="metiers">
+      {site.services.map((s) => (
+        <li data-reveal="up"><a class="grid12" href={u(`/services/#${s.id}`)}><span class="serif">{s.nom}</span><span class="muted">{s.inclus.join(', ')}.</span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="titre-real">
+    <h2 id="titre-real">{textes.realisations.titre}</h2>
+    <p class="muted" style="margin-top: var(--u)"><span class="exemple">exemple</span> {textes.realisations.chapo}</p>
+    <div class="grid12 fiches">{vitrine.map((r) => <Fiche r={r} />)}</div>
+    <div class="actions"><a class="btn" href={u('/realisations/')}>Toutes les réalisations</a></div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="titre-methode">
+    <h2 id="titre-methode">{textes.methode.titre}</h2>
+    <ol class="frise">
+      {site.methode.map((m) => (
+        <li data-reveal="up"><h3>{m.n}. {m.titre}</h3><p>{m.texte}</p>{m.duree && <p class="muted">{m.duree}</p>}{m.illustratif && <p><span class="exemple">étape d'exemple</span></p>}</li>
+      ))}
+    </ol>
+  </section>
+
+  <BandeDevis />
+</Base>

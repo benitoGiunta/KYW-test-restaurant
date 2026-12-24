@@ -1,0 +1,22 @@
+---
+// Formulaire qualifiant (champs de donnees.devis, nom, téléphone ; photos jointes à l'e-mail). Sans serveur : il prépare un e-mail.
+import { site, libelles } from '../data/site';
+interface Props { uid?: string }
+const { uid = 'f' } = Astro.props;
+const e = site.entreprise;
+---
+<form class="form" data-devis data-email={e.email ?? ''} id={uid} novalidate>
+  {site.devis.champs.filter((c) => c !== 'pieces_jointes').map((c) => (
+    <label data-etape>{libelles[c] ?? c}
+      {c === 'type_travaux' ? <select name={c} required>{site.services.map((s) => <option>{s.nom}</option>)}</select>
+        : c === 'message' ? <textarea name={c} rows="4"></textarea>
+        : <input type="text" name={c} inputmode={c === 'surface' ? 'numeric' : undefined} autocomplete={c === 'commune' ? 'address-level2' : 'off'} required={c === 'commune'} />}
+    </label>
+  ))}
+  <label data-etape>Votre nom <input type="text" name="nom" autocomplete="name" required /></label>
+  <label data-etape>Votre téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+  {site.devis.champs.includes('pieces_jointes') && <p class="form__note muted">{libelles.pieces_jointes} : le formulaire prépare un e-mail dans votre messagerie, joignez-y vos photos ou vos plans avant l'envoi.</p>}
+  <p class="form__erreur" role="alert" hidden></p>
+  <div class="form__suite"><button type="button" class="btn btn--devis" data-suivant>Suivant</button><span class="muted" data-progres></span></div>
+  <div><button class="btn btn--devis" type="submit">Préparer l'e-mail</button></div>
+</form>

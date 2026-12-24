@@ -1,0 +1,14 @@
+---
+// Image de public/photos/ avec ses dimensions ; `src` tel qu'écrit dans les données ('photos/x.webp').
+// srcset : largeurs réduites de public/photos/v/ (480, 800, 1200) ; `sizes` donné par l'emplacement.
+import { dimensions } from '../data/site';
+import { variantes } from '../data/variantes';
+import { asset } from '../lib/url';
+interface Props { src: string; alt: string; critical?: boolean; sizes?: string }
+const { src, alt, critical = false, sizes = '(max-width: 64rem) 100vw, 50vw' } = Astro.props;
+const d = dimensions[src];
+const nom = src.replace(/^photos\//, '').replace(/\.webp$/, '');
+const ws = variantes[src] ?? [];
+const srcset = ws.length ? [...ws.map((w) => `${asset(`photos/v/${nom}-${w}.webp`)} ${w}w`), `${asset(src)} ${d.largeur}w`].join(', ') : undefined;
+---
+<img src={asset(src)} srcset={srcset} sizes={srcset ? sizes : undefined} alt={alt} width={d.largeur} height={d.hauteur} loading={critical ? 'eager' : 'lazy'} fetchpriority={critical ? 'high' : undefined} decoding="async" data-critical={critical ? '' : undefined} />

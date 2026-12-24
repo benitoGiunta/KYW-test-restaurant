@@ -1,6 +1,6 @@
 # Étape 2 — Développer les 3 sites d'un restaurant
 
-Version : **développement, approche 7** (`VERSIONS.md`). Une session par restaurant, créée par la session mère avec
+Version : **développement, approche 8** (`VERSIONS.md`). Une session par restaurant, créée par la session mère avec
 `create_session` : modèle `claude-opus-5-5` explicite, dépôt et branche de `parametres.md`, tag `kyw-<campagne>`.
 Remplacer dans le message ci-dessous `<slug>`, `<phase>`, `<campagne>`, `<lecons>`, `<seuil-hebdo>`, `<heure-limite>`,
 `<session-mere>`, `<session-reporting>` (valeurs de `parametres.md`). Ne rien changer d'autre : c'est ce message qui fixe la version.
@@ -30,4 +30,4 @@ Fais l'étape 4 AVANT le compte rendu, et aussi en cas d'arrêt (condition d'arr
 
 Recherche client (Sonnet) → pour chaque variante en parallèle : construction en 3 agents (structure, motion, QA) →
 captures et audit (Haiku) → revue (Sonnet) → révision ciblée (Sonnet) → revue 2 (et une révision 2 si un F0/F1
-reste) → publication sur la branche de travail (Haiku : build, index, commit, push, vérification locale ; aucun déploiement) → leçons. Détail des rôles : `agents/README.md`.
+reste) → anti-slop (Sonnet, `agents/anti-slop.md` : tics d'IA retirés, DA protégée, mesure Impeccable avant/après) → publication sur la branche de travail (Haiku : build, index, commit, push, vérification locale ; aucun déploiement) → leçons. Détail des rôles : `agents/README.md`.

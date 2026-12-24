@@ -1,0 +1,5 @@
+# Leçons · portfolio-cadrage
+
+- 23/12/2026 (avocats) : `artefacts/propositions-lot/data.json` du dépôt de prospection tient sur une seule ligne (~1 Mo) : un `grep -n` renvoie tout le fichier ; filtrer par `jq '.propositions[]|select(.id==N)'` (champs utiles : entreprises[].nom, site_url, structure, qualite.nb_mots/formulaire/reservation_en_ligne).
+- 23/12/2026 (avocats) : le résumé de WebSearch peut reprendre une source datée comme vérité (« honoraires d'avocat hors TVA en Belgique », faux depuis 2014) ; recouper toute règle fiscale ou légale avec sa date et une source officielle avant de l'écrire dans la fiche.
+- 23/12/2026 (installation électrique) : pour un métier d'artisan, Awwwards ne liste presque aucun acteur primé ; chercher par secteur (energy, solar, EV charging, appareillage), vérifier le métier réel de chaque fiche par WebFetch de la page awwwards.com/sites/<nom>, et noter que l'angle A s'étend aux équipements. Les montants de primes des blogs de plateformes se contredisent : ne retenir que la source officielle (wallonie.be).

@@ -68,7 +68,7 @@ export const site: Restaurant = {
   carte: carteReelle,
   menus: [],
   histoire: [
-    'La Brasserie Entre Nous est une brasserie de Namur, Rue des Carmes, ouverte du lundi au samedi. Une carte de brasserie belge, lisible et généreuse : entrées à partager, salades, plats de brasserie, pâtes et poissons.',
+    'La Brasserie Entre Nous est une brasserie de Namur, Rue des Carmes, ouverte du lundi au samedi. La carte réunit entrées à partager, salades, plats de brasserie, pâtes et poissons.',
     'Au coin du boucher, le pavé de bœuf belge, l’entrecôte irlandaise, le filet pur Forêt-Noire et les brochettes. Les viandes sont accompagnées de frites, croquettes, pommes au four, pâtes ou gratin dauphinois, avec des sauces maison à 3 €.',
     'Les tartares se déclinent à l’italienne, Tartufatta, aux trois saveurs, à la française, ou à préparer soi-même. Les scampis se servent à l’ail ou façon thaï, en entrée comme en plat.',
   ],
@@ -123,7 +123,7 @@ export interface Picto { categorie: string; picto: ObjetId }
 export const guinguette = {
   /** Titre et slogan du hero. Le slogan est une proposition de copy (fictif, marqué). */
   heroTitre: ['À table,', 'entre nous'],
-  slogan: { texte: 'la brasserie du centre de Namur, sans chichi', placeholder: true },
+  slogan: { texte: 'brasserie belge au centre de Namur', placeholder: true },
   /** Objets au trait du hero : position en % de la section, rotation en degrés. `mobile` = reste visible en 390 px. */
   objets: [
     { id: 'parasol', label: 'Parasol dessiné au trait', x: 6, y: 10, r: -12, taille: 150, mobile: true, mx: 4 },
@@ -171,9 +171,9 @@ export const guinguette = {
   emporter: { connu: true, placeholder: false },
   /** Manifeste : phrases tirées du dossier (matière à site). */
   manifeste: {
-    titre: ['Généreux, belge', 'et entre nous'],
+    titre: ['Belge,', 'et entre nous'],
     motItalique: 'entre nous',
-    texte: 'Une carte de brasserie belge : tartares, viandes du boucher, scampis, salades et pâtes maison, avec des sauces maison. On vient pour le plat, on reste pour la terrasse.',
+    texte: 'À la carte : tartares, viandes du boucher, scampis, salades et pâtes maison. Les sauces sont faites maison.',
   },
   finale: 'À table !',
 };

@@ -16,7 +16,7 @@ export const site = {
   nomLignes: ['Novo', 'bel'] as [string, string],
   baseline: 'Rénovation et construction à Namur',
   metier: 'Construction & Rénovation',
-  description: 'Novobel, entreprise de construction et de rénovation à Namur : conception, accompagnement, finitions et livraison de votre chantier, de l\'étude à la remise des clés.',
+  description: 'Novobel, entreprise de construction et de rénovation à Namur : conception, accompagnement, finitions et livraison de votre chantier.',
   url: 'https://www.novobel.com',
   adresse: { rue: 'Rue Emile Cuvelier', numero: '14 boîte 1', cp: '5000', commune: 'Namur', pays: 'BE' },
   telephone: '+32 488 466 413',
@@ -24,10 +24,10 @@ export const site = {
   reseaux: [{ nom: 'Facebook', url: 'https://www.facebook.com/profile.php?id=100064109591379' }],
   devis: { delai: 'sous 24 h', gratuit: true }, // « Devis gratuit sous 24h ! » : affirmé par le site actuel
   introduction: [
-    'Vous avez besoin de travaux de rénovation pour votre maison ou vos locaux ? Novobel accompagne ses clients dans la transformation et l\'embellissement de leurs espaces, de l\'aménagement d\'un espace à la conversion d\'un bâtiment en logements.',
-    'Notre équipe garde une approche familiale et une vraie proximité avec ses clients : gestion complète du projet, de l\'étude initiale à la remise des clés, suivi rigoureux et coordination de chaque chantier.',
+    'Novobel rénove et transforme des maisons et des locaux, depuis l\'aménagement d\'une pièce jusqu\'à la conversion d\'un bâtiment en logements.',
+    'Notre équipe familiale reste proche de ses clients. Elle gère le projet de l\'étude initiale à la remise des clés et coordonne le chantier.',
   ],
-  introMaison: 'Novobel réunit six corps de métier sous une seule direction : quatre projets présentés ici, 28 logements au total, et un même fil du début à la fin du chantier.',
+  introMaison: 'Novobel réunit six corps de métier sous une seule direction : le même interlocuteur suit le chantier du début à la fin. Les quatre projets présentés ici totalisent 28 logements.',
   valeurs: ['Approche familiale', 'Proximité client', 'Respect des délais'],
   etapes: [
     { n: '01', titre: 'Conception', accroche: 'Étude et conseils', texte: 'Vous êtes propriétaire d\'un terrain ou d\'un bien à transformer : avec ses corps de métier spécialisés, Novobel vous aide à réaliser votre projet personnalisé. Un interlocuteur vous présente les options possibles et répond à vos questions.' },

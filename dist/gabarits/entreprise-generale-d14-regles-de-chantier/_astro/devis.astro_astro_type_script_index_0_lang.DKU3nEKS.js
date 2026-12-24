@@ -1,0 +1,2 @@
+import{o as s}from"./index.CEgPeDIP.js";s(()=>{const e=document.querySelector("[data-devis]");if(!e)return;const o=n=>{n.preventDefault();const r=[...new FormData(e)].filter(([,t])=>typeof t=="string"&&t).map(([t,a])=>`${t} : ${a}`).join(`
+`);location.href=`mailto:${e.dataset.email}?subject=${encodeURIComponent(e.dataset.sujet??"")}&body=${encodeURIComponent(r)}`};return e.addEventListener("submit",o),()=>e.removeEventListener("submit",o)});

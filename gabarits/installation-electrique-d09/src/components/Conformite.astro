@@ -1,0 +1,27 @@
+---
+// Clôture du parcours : étapes réelles, délai après vente, documents, périodicité, garantie publiée.
+import { site, textesD09 } from '../data/site';
+import { u } from '../lib/url';
+interface Props { lien?: boolean; titre?: boolean }
+const { lien = false, titre = true } = Astro.props;
+const c = site.conformite;
+const garantie = site.entreprise && 'Câblage structuré uniquement : 5 ans sur les travaux, 2 ans sur les équipements installés.';
+---
+<section class="section" id="conformite">
+  <div class="wrap">
+    {titre ? <h2 class="titre-section" data-reveal>{textesD09.conformiteTitre.valeur}</h2> : <h2 class="sr-only">Les étapes du contrôle</h2>}
+    <div class="deux">
+      <ol class="etapes">
+        {c.etapes.map((e) => <li data-reveal><div><h3>{e.titre}</h3><p>{e.texte}</p></div></li>)}
+      </ol>
+      <ul class="faits">
+        <li data-reveal><strong>18 mois après une vente</strong><p>Si le rapport de contrôle est négatif, le délai pour mettre l’installation en conformité est de {c.delai_legal}.</p></li>
+        <li data-reveal><strong>Les documents à fournir</strong><ul>{c.documents.map((d) => <li class="petit">{d}</li>)}</ul></li>
+        {c.periodicite_habitation && <li data-reveal><strong>Habitation : {c.periodicite_habitation}</strong><p>Périodicité du contrôle.</p></li>}
+        <li data-reveal><strong>Garantie publiée</strong><p>{garantie}</p></li>
+        <li data-reveal><strong>Certifications <span class="exemple">à confirmer</span></strong><p>Information illustrative : aucune certification n’est publiée à ce jour.</p></li>
+      </ul>
+    </div>
+    {lien && <p class="actions"><a class="btn" href={u('/conformite/')}>Préparer mon contrôle RGIE</a></p>}
+  </div>
+</section>

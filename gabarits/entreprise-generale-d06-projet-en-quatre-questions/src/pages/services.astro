@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Repere from '../components/Repere.astro';
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="Services" description={`Les six types de travaux de ${site.entreprise.nom} à ${site.entreprise.adresse.commune} : construction, rénovation, extension, toiture, intérieur, extérieur.`}>
+  <section class="hero wrap">
+    <h1 class="hero__title">Les travaux du bon, un par un</h1>
+    <Repere cle="type" />
+    <p class="hero__baseline lead">Choisissez un type : la case 1 de votre fiche se remplit.</p>
+  </section>
+  {site.services.map((s, i) => (
+    <section class="section" id={s.id}>
+      <div class="wrap service">
+        {s.photo && <figure class="service__photo" data-reveal={i ? 'up' : undefined}><Photo src={s.photo} critical={i === 0} alt={site.realisations.flatMap((r) => r.photos).find((p) => p.src === s.photo)?.alt ?? s.nom} /></figure>}
+        <div class="service__texte stack">
+          <p class="repere-type"><span class="repere__num" aria-hidden="true">1</span>Case 1 · Travaux, réponse {i + 1} sur {site.services.length}</p>
+          <h2 class="section__title">{s.nom}</h2>
+          <p class="lead">{s.resume}</p>
+          <ul class="cochees">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+          <div class="actions">
+            <a class="btn btn--primary btn--case" href={`${u('/')}?type=${s.id}`} data-type-lien={s.id}><span class="btn__case" aria-hidden="true"></span>Remplir le bon avec ce type<span class="sr-only" data-deja hidden> (déjà dans votre fiche)</span></a>
+            <a class="btn" href={telHref()}>Appeler</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  import { lire } from '../lib/fiche';
+  // La case du bouton est cochée si ce type est déjà dans la fiche ; elle se coche au clic, avant le changement de page.
+  onPage(() => {
+    const liens = [...document.querySelectorAll<HTMLAnchorElement>('[data-type-lien]')];
+    const cocher = (id?: string) => liens.forEach((a) => { const oui = a.dataset.typeLien === id; a.toggleAttribute('data-coche', oui); a.querySelector<HTMLElement>('[data-deja]')!.hidden = !oui; });
+    cocher(lire().type);
+    const clic = (ev: Event) => { const a = (ev.target as HTMLElement).closest<HTMLAnchorElement>('[data-type-lien]'); if (a) cocher(a.dataset.typeLien); };
+    document.addEventListener('click', clic);
+    return () => document.removeEventListener('click', clic);
+  });
+</script>

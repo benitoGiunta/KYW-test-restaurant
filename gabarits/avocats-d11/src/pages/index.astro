@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import Panneau from '../components/Panneau.astro';
+import Appel from '../components/Appel.astro';
+import Photo from '../components/Photo.astro';
+import { site, messages, matiereDe, telHref, telAffiche, horairesLigne } from '../data/site';
+import { u } from '../lib/url';
+const fauconval = site.avocats.find((a) => a.id === 'fauconval')!;
+const penal = messages.filter((m) => m.matiere === 'penal');
+const partieCivile = matiereDe('penal').faq[1];
+const dommage = matiereDe('dommage-corporel');
+const lienSituation = (s: string) => {
+  const m = messages.find((x) => x.situation === s);
+  return m ? u(`/message/${m.slug}/`) : null;
+};
+const autres = ['famille', 'construction', 'bail-voisinage', 'responsabilite-medicale', 'entreprises'].map(matiereDe);
+const h = site.honoraires;
+const r = site.rendez_vous;
+const memeTexte = (a: string, b: string) => a.replace(/[’']/g, "'").trim() === b.replace(/[’']/g, "'").trim();
+const valeurs = site.cabinet.valeurs.filter((v) => !memeTexte(v.texte, site.cabinet.presentation));
+---
+<Base>
+  <Panneau />
+
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre" data-split="words">Roulage : qui vous défend</h2>
+      <div class="stack" data-reveal="up">
+        <p class="citation">Me {fauconval.nom}, {fauconval.role} au barreau de {site.cabinet.barreau} depuis {fauconval.inscription}.</p>
+        <p class="texte">{fauconval.matieres_preferentielles.find((m) => m.startsWith('Droit de la circulation'))}.</p>
+        <p class="texte muted">{fauconval.presentation}</p>
+        <Appel message="tribunal-de-police" />
+      </div>
+      <figure class="portrait" data-reveal="up">
+        <Photo src={'photos/fauconval-cadre.webp'} alt={`Portrait de Me ${fauconval.nom}`} />
+      </figure>
+    </div>
+  </section>
+
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre" data-split="words">Pénal</h2>
+      <ul class="rangs tri__2">
+        {penal.map((m) => <li><a class="rang" href={u(`/message/${m.slug}/`)}><span class="citation">« {m.situation} »</span></a></li>)}
+        <li><a class="rang" href={u('/matieres/#penal')}><span class="citation">« {matiereDe('penal').situations[3]} »</span></a></li>
+      </ul>
+    </div>
+    <p class="lead" style="margin-top: calc(var(--u) * 3)">Qui vous défend : le cabinet.</p>
+    <Appel />
+  </section>
+
+  <section class="ligne ligne--jaune">
+    <div class="tri">
+      <h2 class="titre" data-split="words">Victime ?</h2>
+      <div class="stack">
+        <p class="citation">« {matiereDe('circulation').situations[1]} »</p>
+        <h3 class="sous">{partieCivile.q}</h3>
+        <p class="texte">{partieCivile.r}</p>
+      </div>
+      <div class="stack">
+        <h3 class="sous">Indemnisation du dommage corporel</h3>
+        <p class="texte">{dommage.resume}</p>
+        <p><a class="link" href={u('/victimes/')}>Victimes et indemnisation</a></p>
+      </div>
+    </div>
+    <Appel message="obtenir-reparation" />
+  </section>
+
+  <section class="ligne ligne--serree">
+    <div class="tri">
+      <h2 class="titre titre--l">L’indemnisation, avec qui</h2>
+      <ul class="rangs tri__2">
+        {dommage.avocats.map((id) => <li><a class="rang rang--geant" href={u(`/avocats/#${id}`)}>Me {site.avocats.find((a) => a.id === id)!.nom}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre" data-split="words">Assurances</h2>
+      <ul class="rangs tri__2">
+        {matiereDe('assurances').situations.map((s) => <li><a class="rang" href={lienSituation(s) ?? u('/matieres/#assurances')}><span class="citation">« {s} »</span></a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="ligne">
+    <h2 class="titre" data-split="words">Et aussi</h2>
+    <ul class="rangs" style="margin-top: calc(var(--u) * 2)">
+      {autres.map((m) => <li><a class="rang rang--geant" href={u(`/matieres/#${m.id}`)}>{m.nom}</a></li>)}
+    </ul>
+  </section>
+
+  <section class="ligne ligne--claire">
+    <div class="tri">
+      <h2 class="titre" data-split="words">Honoraires</h2>
+      <dl class="table tri__2">
+        {h.forfaits.map((f) => <div><dt>Forfait : {f.objet}</dt><dd>{f.prix ?? 'Prix non publié'}</dd></div>)}
+        {h.taux_horaire_indicatif && <div><dt>Taux horaire indicatif</dt><dd>{h.taux_horaire_indicatif}</dd></div>}
+        {h.frais && <div><dt>Frais</dt><dd>{h.frais}</dd></div>}
+      </dl>
+    </div>
+    <p style="margin-top: var(--u)"><a class="link" href={u('/honoraires/')}>Le détail des honoraires</a></p>
+  </section>
+
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">{site.cabinet.accroche}</h2>
+      <div class="stack">
+        <p class="lead">{site.cabinet.presentation}</p>
+        <p><a class="link" href={u('/avocats/')}>Les avocats du cabinet</a></p>
+      </div>
+      <ul class="rangs">
+        {valeurs.map((v) => <li><div class="rang"><strong>{v.titre}</strong><br /><span class="muted">{v.texte}</span></div></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre" data-split="words">Le premier rendez-vous</h2>
+      <ol class="rangs tri__2">
+        {r.etapes.map((e) => <li><div class="rang"><strong>{e.titre}</strong> {e.illustratif && <span class="exemple">exemple</span>}<br /><span class="muted">{e.texte}</span></div></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="ligne ligne--jaune">
+    <h2 class="titre" style="font-size: var(--t-mega)"><a href={telHref()} style="text-decoration: none">{telAffiche()}</a></h2>
+    <p class="lead">{horairesLigne()}. {site.cabinet.mention_horaires}.</p>
+    <Appel />
+  </section>
+</Base>

@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import { site, service } from '../data/site';
+const { conformite } = site;
+const s = service('conformite');
+const [controle, diagnostic, travaux] = conformite.etapes;
+const parcours = [
+  { qui: 'organisme', titre: 'Visite de contrôle', texte: `${controle?.texte ?? ''} L’organisme agréé remet un procès-verbal, positif ou négatif.` },
+  { qui: 'electricien', titre: 'Lecture du PV', texte: `On relit chaque infraction notée avec vous sur place. ${diagnostic?.texte ?? ''}` },
+  { qui: 'electricien', titre: 'Devis', texte: 'Un devis poste par poste : ce qui est exigé par le PV, et ce qui est seulement conseillé.' },
+  { qui: 'electricien', titre: 'Travaux', texte: travaux?.texte ?? 'Remplacement de câbles, mise à la terre, différentiels.' },
+  { qui: 'electricien', titre: 'Schémas', texte: 'Schéma unifilaire et plan de position mis à jour, à garder avec le dossier de l’installation.' },
+  { qui: 'organisme', titre: 'Nouvelle visite', texte: 'L’organisme agréé revient contrôler les points relevés et délivre un PV positif.' },
+];
+---
+<Base title="Mise en conformité RGIE" description={s.resume}>
+  <Tete titre="Mise en conformité RGIE" etat="matin" focus="tableau" devis="tableau" bouton="Demander un diagnostic">
+    <p class="lead">{s.situation} : {s.resume.toLowerCase()}</p>
+    <p>{s.fourchette}</p>
+  </Tete>
+  <section class="section"><div class="wrap">
+    <h2 class="section__title" data-reveal>Le parcours, qui fait quoi</h2>
+    <p class="lead">Le contrôle est fait par un organisme agréé, indépendant ; l’électricien lit le procès-verbal, chiffre et réalise les travaux, puis prépare les schémas pour la visite suivante.</p>
+    <ol class="etapes etapes--parcours">{parcours.map((e) => <li data-qui={e.qui}><p class="qui">{e.qui === 'organisme' ? 'Organisme agréé' : 'Électricien'}</p><h3>{e.titre}</h3><p>{e.texte}</p></li>)}</ol>
+  </div></section>
+  <section class="section"><div class="wrap deux">
+    <div class="stack">
+      <h2 class="section__title" data-reveal>Après une vente</h2>
+      <p class="lead">Si le rapport est négatif, l’acheteur dispose de 18 mois à partir de la date de vente pour mettre l’installation en conformité.</p>
+      {conformite.periodicite_habitation && <p>Habitation : contrôle {conformite.periodicite_habitation}.</p>}
+    </div>
+    <div><h2 class="section__title" data-reveal>Documents</h2><ul>{conformite.documents.map((d) => <li>{d}</li>)}</ul></div>
+  </div></section>
+</Base>

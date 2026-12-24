@@ -1,0 +1,67 @@
+---
+// Accueil = le numéro à la une : couverture, début de l'article, tous les numéros, rencontrer l'entreprise.
+import Base from '../layouts/Base.astro';
+import Couverture from '../components/Couverture.astro';
+import CouvertureVide from '../components/CouvertureVide.astro';
+import Triptyque from '../components/Triptyque.astro';
+import Rencontrer from '../components/Rencontrer.astro';
+import { magazine, numeros, numeroDe, fmtNumero, libellesType, realisationDe } from '../data/site';
+import { u } from '../lib/url';
+const une = numeros.find((n) => n.slug === magazine.aLaUne) ?? numeros[0];
+const lien = u(`/numeros/${une.slug}/`);
+---
+<Base>
+  <section class="une une--couverture" aria-labelledby="une-titre">
+    <div class="wrap plaque">
+      <p class="plaque__titre">{magazine.titre}</p>
+      <p class="plaque__ligne"><span>{fmtNumero(numeroDe(une.slug))} · À la une</span><span>{magazine.sousTitre}</span></p>
+    </div>
+    <!-- Couverture de revue : sommaire en colonne étroite à gauche, photo 4:5 au centre (plus de la moitié de la
+         largeur), numéro, titre et appel en colonne étroite à droite. Le feuilleter ne suit que la photo et le titre. -->
+    <div class="wrap couv">
+      <nav class="couv__sommaire" aria-label="Au sommaire">
+        <p class="couv__etiquette">Au sommaire</p>
+        <ol>{numeros.map((n) => (
+          <li><a href={u(`/numeros/${n.slug}/`)} aria-current={n.slug === une.slug ? 'true' : undefined}><span class="couv__no">{String(numeroDe(n.slug)).padStart(2, '0')}</span><span class="trait">{n.titre}</span></a></li>
+        ))}</ol>
+      </nav>
+      <div class="couv__une" data-feuilleter>
+        <div class="couv__photo"><Couverture numero={une} legende={false} critical /></div>
+        <div class="couv__appel">
+          <p class="couv__grand-no" aria-hidden="true">{String(numeroDe(une.slug)).padStart(2, '0')}</p>
+          <p class="numero">{fmtNumero(numeroDe(une.slug))} · {libellesType[realisationDe(une.slug).type]}{realisationDe(une.slug).annee && ` · ${realisationDe(une.slug).annee}`}</p>
+          <h1 id="une-titre" class="une__titre couv__titre">{une.titre}</h1>
+          <p class="couv__chapeau">{une.chapeau}</p>
+          <div class="couv__actions">
+            <a class="btn btn--primary" href={lien}>Lire le numéro</a>
+            <a class="link" href={u('/contact/')}>Parler de votre maison</a>
+          </div>
+          <p class="exemple">Titre et chapeau : exemples rédigés d’après les photos, à confirmer par l’entreprise.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section papier">
+    <div class="wrap">
+      <Triptyque numero={une} extrait titre="Dans ce numéro">
+        <p><a class="link" href={lien}>Lire le numéro en entier</a></p>
+      </Triptyque>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tous">
+    <div class="wrap">
+      <div class="section__entete">
+        <h2 id="tous" class="section__title">Tous les numéros</h2>
+        <a class="link" href={u('/numeros/')}>Voir toutes les réalisations</a>
+      </div>
+      <ul class="rangee">
+        {numeros.map((n, k) => <li data-reveal="fade" data-delay={(k * 0.06).toFixed(2)}><Couverture numero={n} revue /></li>)}
+        <li data-reveal="fade" data-delay={(numeros.length * 0.06).toFixed(2)}><CouvertureVide /></li>
+      </ul>
+    </div>
+  </section>
+
+  <Rencontrer />
+</Base>

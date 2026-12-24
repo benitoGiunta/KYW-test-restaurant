@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import Ouverture from '../components/Ouverture.astro';
+import Cordeau from '../components/Cordeau.astro';
+import Photo from '../components/Photo.astro';
+import RendezVous from '../components/RendezVous.astro';
+import { site, etapes, telHref } from '../data/site';
+import images from '../data/images.json';
+import { u, asset } from '../lib/url';
+// Révision finale (revue de collection F1) : l'accueil est une page courte, distincte de /les-etapes/ (qui garde le
+// récit complet) : le métier en une phrase, 3 étapes en aperçu, 3 réalisations, les services en une ligne, la zone et
+// le rendez-vous. Ouverture (F2) : `exterieur-08`, la photo nette du dossier (la façade `neuf-03`, floue en grand, sort).
+// Les aperçus restent en vignette de 410 px au plus : les photos de chantier ne tiennent pas un grand format.
+const hero = { src: 'photos/exterieur-08.webp', sujet: 'Volume neuf en brique claire et cour, un ouvrier', album: 'Aménagement extérieur' };
+const d = (images as Record<string, { largeur: number }>)[hero.src];
+const srcset = `${asset(hero.src.replace('.webp', '-800.webp'))} 800w, ${asset(hero.src)} ${d.largeur}w`;
+const metiers = [
+  { id: 'construction-neuve', nom: 'Construction neuve' },
+  { id: 'renovation', nom: 'Rénovation' },
+  { id: 'extensions', nom: 'Extension' },
+];
+const apercu = ['terrassement', 'elevation', 'facade'].map((id) => etapes.find((e) => e.id === id)!);
+const types: Record<string, string> = { renovation: 'Rénovation', extension: 'Extension', neuf: 'Construction neuve', energetique: 'Énergie', interieur: 'Intérieur' };
+const choix = ['annexe-bois-terrasse', 'maison-brique-baie-cintree', 'batiment-en-pierre'].map((s) => site.realisations.find((r) => r.slug === s)!);
+const vignette = '(max-width: 767px) 300px, 410px';
+---
+<Base>
+  <link slot="head" rel="preload" as="image" imagesrcset={srcset} imagesizes="(max-width: 767px) 320px, 60vw" fetchpriority="high" />
+  <Ouverture photo={hero}>
+    <h1>Construire, rénover, agrandir</h1>
+    <div class="ouverture__texte">
+      <p class="lead">{site.entreprise.nom}, entreprise générale à Malonne : maisons neuves, rénovations et extensions, de la parcelle aux clés.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/rendez-vous/')}>Rendez-vous</a>
+        <a class="link" href={telHref()}>{site.entreprise.telephone}</a>
+      </div>
+    </div>
+    <nav slot="aside" class="sommaire" aria-label="Nos trois métiers">
+      <ol>
+        {metiers.map((m, i) => <li><a href={u(`/services/#${m.id}`)}><span>{String(i + 1).padStart(2, '0')}</span> {m.nom}</a></li>)}
+      </ol>
+    </nav>
+  </Ouverture>
+
+  <section class="section accueil-bloc aplat-terre" data-etape data-sans-pin data-aplat="terre" aria-labelledby="t-parcours">
+    <div class="wrap g12 accueil-bloc__tete">
+      <h2 class="accueil-bloc__titre" id="t-parcours">De la parcelle aux clés</h2>
+      <p class="accueil-bloc__texte">Six étapes de gros œuvre, chacune en photos de nos chantiers. Trois d’entre elles en aperçu.</p>
+    </div>
+    <Cordeau n="01 · 04 · 06" />
+    <div class="wrap">
+      <ol class="cartes liste-nue">
+        {apercu.map((e) => (
+          <li class="carte">
+            <figure class="photo"><Photo src={e.photos[0].src} alt={e.photos[0].sujet} sizes={vignette} /></figure>
+            <h3 class="carte__titre"><span class="etape__n">{e.n}</span> {e.titre}</h3>
+            <p>{e.texte}</p>
+            <a class="link" href={u(`/les-etapes/#${e.id}`)}>L’étape en détail<span class="sr-only"> : {e.titre}</span></a>
+          </li>
+        ))}
+      </ol>
+      <div class="actions"><a class="btn" href={u('/les-etapes/')}>Les six étapes</a></div>
+    </div>
+  </section>
+
+  <section class="section accueil-bloc aplat-brique-2" data-etape data-sans-pin data-aplat="brique-2" aria-labelledby="t-realisations">
+    <div class="wrap g12 accueil-bloc__tete">
+      <h2 class="accueil-bloc__titre" id="t-realisations">Trois réalisations</h2>
+      <p class="accueil-bloc__texte">Une extension, une maison neuve, une transformation : des photos de l’entreprise.</p>
+    </div>
+    <Cordeau />
+    <div class="wrap">
+      <ul class="cartes liste-nue">
+        {choix.map((r) => (
+          <li class="carte">
+            <figure class="photo"><a href={u(`/realisations/#${r.slug}`)}><Photo src={r.photos[0].src} alt={r.photos[0].alt} sizes={vignette} /></a></figure>
+            <p class="carte__type">{types[r.type]}</p>
+            <h3 class="carte__titre"><a href={u(`/realisations/#${r.slug}`)}>{r.titre}</a></h3>
+            <p>{r.texte} {(r.illustratif || r.placeholder) && <span class="exemple">exemple</span>}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="actions"><a class="btn" href={u('/realisations/')}>Toutes les réalisations</a></div>
+    </div>
+  </section>
+
+  <section class="section accueil-services aplat-beton" aria-labelledby="t-services">
+    <div class="wrap g12">
+      <h2 class="bloc__titre" id="t-services">Services et zone</h2>
+      <div class="bloc__corps stack">
+        <p class="accueil-services__ligne">{site.services.map((s, i) => <>{i > 0 && ' · '}<a class="link" href={u(`/services/#${s.id}`)}>{s.nom}</a></>)}</p>
+        <p>Interventions : {site.zone.communes.join(', ')}.</p>
+      </div>
+    </div>
+  </section>
+
+  <RendezVous />
+</Base>

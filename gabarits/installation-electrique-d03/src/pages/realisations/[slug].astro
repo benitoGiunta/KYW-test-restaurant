@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import Bandeau from '../../components/Bandeau.astro';
+import Photo from '../../components/Photo.astro';
+import { site, heureDe, ficheDe, service } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  const l = site.realisations ?? [];
+  return l.map((r, i) => ({ params: { slug: r.slug }, props: { r, suivant: l[(i + 1) % l.length] } }));
+}
+const { r, suivant } = Astro.props;
+const src = (s: string) => s.replace('.jpg', '.webp');
+const j = heureDe(r.slug);
+const f = ficheDe(r.slug);
+const types: Record<string, string> = { renovation: 'Éclairage et rénovation', borne: 'Borne de recharge', photovoltaique: 'Photovoltaïque', domotique: 'Domotique', tertiaire: 'Tertiaire' };
+const texte = f.texte || r.texte;
+const idService = ({ borne: 'bornes', photovoltaique: 'photovoltaique', domotique: 'domotique', tertiaire: 'tertiaire' } as Record<string, string>)[r.type ?? ''] ?? (r.slug === 'tableau-electrique' ? 'renovation' : 'eclairage');
+---
+<Base title={r.titre} description={`${texte} Une réalisation de ${site.entreprise.nom}, électricien à ${site.entreprise.adresse.commune}.`}>
+  <Bandeau h={j.h} lieu={f.lieu} titre={r.titre} photo={src(r.photos[0].src)} alt={r.photos[0].alt}>
+    <p class="lead">{texte}</p>
+    <dl class="heure__fiche mono">
+      <dt>Commune</dt><dd>{r.commune ?? `${f.commune}†`}</dd>
+      <dt>Année</dt><dd>{r.annee ?? `${f.annee}†`}</dd>
+      <dt>Type</dt><dd>{types[r.type ?? ''] ?? 'Électricité'}</dd>
+      <dt>Matériel</dt><dd>{r.materiel?.length ? r.materiel.join(', ') : 'non communiqué*'}</dd>
+      <dt>Contrainte</dt><dd>{r.contrainte ?? `${f.contrainte}†`}</dd>
+    </dl>
+    <div class="actions">
+      <a class="btn btn--plein" href={u(`/devis/?service=${idService}`)}>Je veux ça chez moi</a>
+      <a class="lien" href={u(`/services/#${idService}`)}>{service(idService).nom}</a>
+    </div>
+  </Bandeau>
+  <section class="section">
+    <div class="wrap">
+      {r.photos.length > 1 && (
+        <div class="galerie">
+          {r.photos.slice(1).map((p) => <figure><Photo src={src(p.src)} alt={p.alt} sizes="(min-width: 56em) 48vw, 100vw" /><figcaption class="mono">{p.sujet}</figcaption></figure>)}
+        </div>
+      )}
+      <p class="mono">† Exemple illustratif, à confirmer par le client. * Donnée non communiquée, à compléter. L’heure de ce lieu est un fil de lecture (exemple).</p>
+      <p><a class="lien" href={u(`/realisations/${suivant.slug}/`)}>Lieu suivant : {suivant.titre}</a></p>
+    </div>
+  </section>
+</Base>

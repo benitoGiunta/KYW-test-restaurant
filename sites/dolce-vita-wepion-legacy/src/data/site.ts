@@ -71,8 +71,7 @@ export const ph = (id: string): P => (photos as Record<string, P>)[id];
 
 const TAGLINES: Record<string, string | null> = {
   Antipasti: 'Pour commencer à plusieurs.',
-  Pasta: 'Cuites al dente, comme il se doit.',
-  Pizze: 'Une pâte travaillée avec soin, des ingrédients choisis pour leur qualité.',
+  Pasta: 'Cuites al dente.',
   'Le preferite': 'Les pizzas qui ont leurs habitués.',
   Scaloppine: 'L’escalope à l’italienne, généreuse et gratinée.',
 };

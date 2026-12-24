@@ -1,0 +1,254 @@
+---
+// Accueil : la colonne de questions (refrain) et les réponses, deux bandes de réalisation, services, 19:00.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { site, questions, textes, bandes, suite, telHref } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+const tel = telHref();
+const q1 = questions[0];
+// Ordre des blocs : hero, Q1, Q2, bande, Q3, Q4, bande, Q5, Q6, puis la méthode (rang = ligne de grille).
+const refrain = [...questions, suite];
+const blocs = [
+  { q: questions[0] }, { q: questions[1] }, { bande: bandes[0] },
+  { q: questions[2] }, { q: questions[3] }, { bande: bandes[1] },
+  { q: questions[4] }, { q: questions[5] }, { q: suite, methode: true },
+].map((b, i, tous) => ({ ...b, rang: i + 2, avant: tous.slice(0, i).reverse().find((x) => x.q)?.q?.heure ?? 'aube' }));
+const realisation = (slug: string) => site.realisations.find((r) => r.slug === slug)!;
+---
+<Base>
+  <div class="conversation">
+    <div class="colonne" aria-hidden="true">
+      <div class="colonne__fixe">
+        <p class="question" data-refrain>
+          <span class="roule" data-refrain-debut><span>{q1.debut}</span></span>
+          <span class="roule question__fin" data-refrain-fin><em>{q1.fin}</em></span>
+        </p>
+        <div>
+          <div class="actions">
+            <a class="tel" href={tel} tabindex="-1">{e.telephone}</a>
+            <a class="btn" href={u('/devis/')} tabindex="-1">Demander un devis</a>
+          </div>
+          <ol class="colonne__index">
+            {refrain.map((q, i) => <li><a href={`#${q.id}`} data-vers={q.id} aria-current={i === 0 ? 'true' : undefined} tabindex="-1">{i + 1} {q.court}</a></li>)}
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- Repère mobile : sous l'en-tête, la question en cours reste lisible pendant sa réponse (refrain court). -->
+    <p class="repere" aria-hidden="true" data-repere><span></span> <em></em></p>
+
+    <section class="hero h-aube" style="--r: 1" data-moment="aube" data-debut={q1.debut} data-fin={q1.fin} data-id={q1.id}>
+      <div class="wrap">
+        <h1>{textes.accroche}</h1>
+        <p class="lead">{textes.chapo}</p>
+        <ol class="index" aria-label="Les six questions">
+          {questions.map((q, i) => <li><a href={`#${q.id}`}><span>{i + 1}</span><span>{q.debut} {q.fin}</span></a></li>)}
+        </ol>
+        <div class="actions">
+          <a class="btn btn--plein" href={u('/devis/')}>Demander un devis</a>
+          <a class="link" href={tel}>Appeler le {e.telephone}</a>
+        </div>
+      </div>
+    </section>
+
+    {blocs.map((b) => b.methode ? (
+      <article class={`reponse h-${suite.heure}`} id={suite.id} style={`--r: ${b.rang}`} data-moment={suite.heure} data-debut={suite.debut} data-fin={suite.fin} data-id={suite.id}>
+        <div>
+          <h2><span>{suite.debut} </span><span class="roule"><em>{suite.fin}</em></span></h2>
+          <p class="reponse__texte">{suite.reponse}</p>
+          <ol class="methode">
+            {site.methode.map((m) => (
+              <li>
+                <span class="methode__n">{m.n}</span>
+                <div><h3>{m.titre}</h3><p>{m.texte}</p>{m.illustratif && <span class="marque">Étape illustrative, à confirmer</span>}</div>
+              </li>
+            ))}
+          </ol>
+          <p class="reponse__geste">
+            <span>Tout commence par votre demande :</span>
+            <a class="btn" href={u('/devis/')}>Demander un devis</a>
+          </p>
+        </div>
+      </article>
+    ) : b.q && 'reponse' in b.q && 'depend' in b.q ? (
+      <article class={`reponse h-${b.q.heure}`} id={b.q.id} style={`--r: ${b.rang}`} data-moment={b.q.heure} data-debut={b.q.debut} data-fin={b.q.fin} data-id={b.q.id}>
+        <div>
+          <h2><span>{b.q.debut} </span><span class="roule"><em>{b.q.fin}</em></span></h2>
+          <p class="reponse__texte">{b.q.reponse}</p>
+          {b.q.aValider && <p><span class="marque">Réponse d’exemple, à valider par l’entreprise</span></p>}
+          <p class="reponse__depend"><strong>Ce qui dépend de la visite</strong>{b.q.depend}</p>
+          <p class="reponse__liens"><a class="link" href={u(`/questions/#q-${b.q.id}`)}>Lire la réponse détaillée<span class="sr-only"> : {b.q.debut} {b.q.fin}</span></a></p>
+          <Photo src={b.q.photo} />
+          <p class="reponse__geste">
+            <span>{b.q.geste.phrase}</span>
+            <a class="btn" href={b.q.geste.href === 'tel' ? tel : u('/devis/')}>{b.q.geste.label}</a>
+          </p>
+        </div>
+      </article>
+    ) : (
+      <section class={`bande grille h-${b.avant}`} style={`--r: ${b.rang}`}>
+        <Photo src={b.bande!.photo} reveal="clip" />
+        <div class="bande__texte" data-reveal="fade">
+          <h2>{realisation(b.bande!.slug).titre}</h2>
+          {realisation(b.bande!.slug).illustratif && <p><span class="marque">Titre et description à confirmer</span></p>}
+          <p><a class="link" href={u(`/realisations/#${b.bande!.slug}`)}>Voir la réalisation</a></p>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <section class="section h-mousse" data-moment="mousse">
+    <div class="wrap grille">
+      <h2 class="section__titre g-titre">Ce que nous faisons</h2>
+      <div class="services g-corps" data-reveal="fade">
+        {site.services.map((s) => (
+          <div class="service">
+            <h3>{s.nom}</h3>
+            <ul>{s.inclus.map((x) => <li>{x}</li>)}</ul>
+          </div>
+        ))}
+        <p><a class="link" href={u('/services/')}>Tous les services et l’équipe</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="soir h-soir" data-moment="soir">
+    <div class="wrap">
+      <h2 data-reveal="up">{textes.soir}</h2>
+      <div class="actions">
+        <a class="tel" href={tel}>{e.telephone}</a>
+        <a class="btn btn--plein" href={u('/devis/')}>Demander un devis</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { gsap } from 'gsap';
+  import { onPage, prefersReducedMotion } from '../engine';
+  import { rouler, entrer, ROULE } from '../motion/refrain';
+  // Le refrain : la colonne garde le début de la question et roule sa fin quand une réponse passe le milieu de
+  // l'écran ; la lumière (--ground / --ink, interpolées en CSS) suit le moment de la journée.
+  onPage(() => {
+    const html = document.documentElement;
+    const debut = document.querySelector<HTMLElement>('[data-refrain-debut]');
+    const fin = document.querySelector<HTMLElement>('[data-refrain-fin]');
+    if (!debut || !fin) return;
+    const blocs = Array.from(document.querySelectorAll<HTMLElement>('[data-moment][data-id]'));
+    const rang = (id?: string) => blocs.findIndex((b) => b.dataset.id === id);
+    const colonne = matchMedia('(min-width: 900px)');
+    let courant = blocs[0]?.dataset.id;
+    let affiche = courant;
+    let bascule = 0;
+
+    const montrer = (id?: string) => {
+      const d = blocs.find((b) => b.dataset.id === id)?.dataset;
+      if (!d || id === affiche) return;
+      const sens = rang(id) >= rang(affiche) ? 1 : -1;
+      const debutRoule = rouler(debut, d.debut!, { sens });
+      rouler(fin, d.fin!, { sens, delay: debutRoule ? 0.08 : 0 });
+      affiche = id;
+      document.querySelectorAll<HTMLElement>('[data-vers]').forEach((a) => {
+        if (a.dataset.vers === id) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+
+    const heure = (h?: string) => {
+      const avant = html.dataset.heure ?? 'aube';
+      if (!h || h === avant) return;
+      // Fond clair vers soir (ou l'inverse) : fond court, encre basculée à mi-course, jamais de paire illisible.
+      if ((avant === 'soir') !== (h === 'soir')) {
+        html.dataset.bascule = '';
+        clearTimeout(bascule);
+        bascule = window.setTimeout(() => delete html.dataset.bascule, 500);
+      }
+      html.dataset.heure = h;
+    };
+
+    const vus = new IntersectionObserver((entrees) => {
+      for (const { isIntersecting, target } of entrees) {
+        if (!isIntersecting) continue;
+        const d = (target as HTMLElement).dataset;
+        heure(d.moment);
+        if (!d.id) continue;
+        courant = d.id;
+        montrer(courant);
+      }
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    document.querySelectorAll('[data-moment]').forEach((el) => vus.observe(el));
+
+    // L'index annonce la question visée : survol ou focus la fait rouler aussitôt, la sortie rend la courante.
+    const viser = (e: Event) => {
+      if (!colonne.matches) return;
+      const a = e.currentTarget as HTMLAnchorElement;
+      montrer(a.dataset.vers ?? a.hash.slice(1));
+    };
+    const rendre = () => colonne.matches && montrer(courant);
+    const cibles = document.querySelectorAll<HTMLAnchorElement>('.hero .index a, [data-vers]');
+    cibles.forEach((a) => {
+      a.addEventListener('pointerenter', viser);
+      a.addEventListener('focus', viser);
+      a.addEventListener('pointerleave', rendre);
+      a.addEventListener('blur', rendre);
+    });
+
+    // Au chargement, la fin de la première question roule une fois ; en mobile, chaque fin roule en entrant.
+    const mm = gsap.matchMedia();
+    if (!prefersReducedMotion()) {
+      mm.add('(min-width: 900px)', () => { entrer(debut.lastElementChild, 0.15); entrer(fin.lastElementChild, 0.25); });
+      mm.add('(max-width: 899px)', () => {
+        document.querySelectorAll('.reponse h2 .roule > em').forEach((em) => {
+          gsap.from(em, { ...ROULE, ease: 'power3.out', yPercent: 110, scrollTrigger: { trigger: em, start: 'top bottom', once: true } });
+        });
+      });
+    }
+
+    // Sous 900 px, la colonne n'existe pas : un repère fixe sous l'en-tête garde la question dont on lit la réponse.
+    const repere = document.querySelector<HTMLElement>('[data-repere]');
+    const entete = document.querySelector<HTMLElement>('.header');
+    const reponses = Array.from(document.querySelectorAll<HTMLElement>('.reponse[data-id]'));
+    let image = 0;
+    let repereId = '';
+    const suivre = () => {
+      image = 0;
+      if (!repere || !entete) return;
+      const haut = Math.max(0, entete.getBoundingClientRect().bottom);
+      const r = colonne.matches ? undefined : reponses.find((el) => {
+        const b = el.getBoundingClientRect();
+        return b.top < haut + 1 && b.bottom > haut + (innerHeight - haut) * 0.4;
+      });
+      const voir = !!r && (r.querySelector('h2')?.getBoundingClientRect().bottom ?? 0) < haut;
+      if (voir && r!.dataset.id !== repereId) {
+        repereId = r!.dataset.id!;
+        repere.firstElementChild!.textContent = r!.dataset.debut!;
+        repere.lastElementChild!.textContent = r!.dataset.fin!;
+      }
+      repere.style.setProperty('--repere-top', `${haut}px`);
+      repere.classList.toggle('est-visible', voir);
+    };
+    const auDefilement = () => { if (!image) image = requestAnimationFrame(suivre); };
+    addEventListener('scroll', auDefilement, { passive: true });
+    addEventListener('resize', auDefilement);
+    suivre();
+
+    return () => {
+      vus.disconnect();
+      mm.revert();
+      removeEventListener('scroll', auDefilement);
+      removeEventListener('resize', auDefilement);
+      cancelAnimationFrame(image);
+      clearTimeout(bascule);
+      cibles.forEach((a) => {
+        a.removeEventListener('pointerenter', viser);
+        a.removeEventListener('focus', viser);
+        a.removeEventListener('pointerleave', rendre);
+        a.removeEventListener('blur', rendre);
+      });
+      delete html.dataset.heure;
+      delete html.dataset.bascule;
+    };
+  });
+</script>

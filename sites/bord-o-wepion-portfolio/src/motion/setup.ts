@@ -85,6 +85,19 @@ function heroIntro(intro: gsap.core.Timeline) {
   return () => { tl.kill(); };
 }
 
+/** Jours fériés légaux belges (dates fixes et mobiles, calculées depuis Pâques). */
+function estFerie(d: Date) {
+  const y = d.getFullYear();
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100;
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+  const n = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114;
+  const paques = new Date(y, Math.floor(n / 31) - 1, (n % 31) + 1);
+  const cle = (x: Date) => `${x.getDate()}/${x.getMonth() + 1}`;
+  const mobiles = [1, 39, 50].map((j) => cle(new Date(y, paques.getMonth(), paques.getDate() + j)));
+  return ['1/1', '1/5', '21/7', '15/8', '1/11', '11/11', '25/12', ...mobiles].includes(cle(d));
+}
+
 /** Ligne de temps des services : curseur « maintenant » et badge ouvert / prochain service (heure de Bruxelles). */
 function ligneDeTemps() {
   const root = document.querySelector<HTMLElement>('[data-maree]');
@@ -99,19 +112,37 @@ function ligneDeTemps() {
     const m = now.getHours() * 60 + now.getMinutes();
     const pct = Math.max(0, Math.min(100, ((m - 8 * 60) / (15 * 60)) * 100));
     root.style.setProperty('--maintenant', pct.toFixed(2) + '%');
+    root.classList.toggle('is-tard', pct > 80); // libellé « Maintenant » à gauche du curseur en soirée
     root.querySelectorAll<HTMLElement>('[data-jour]').forEach((r) => r.classList.toggle('is-aujourdhui', r.dataset.jour === jour));
-    const encours = services.find((s) => s.jour === jour && m >= min(s.debut) && m < min(s.fin));
+    // Un jour férié suit l'horaire du dimanche (cuisine en continu).
+    const duJour = (d: Date) => services.filter((s) => s.jour === (estFerie(d) ? 'dimanche' : jours[d.getDay()]));
+    const ferie = estFerie(now);
+    if (ferie) {
+      const segs = root.querySelectorAll<HTMLElement>(`[data-jour="${jour}"] .maree__seg`);
+      const s = duJour(now)[0];
+      segs.forEach((el, i) => { el.hidden = i > 0; });
+      if (s && segs[0]) {
+        const pos = (t: string) => ((min(t) - 8 * 60) / (15 * 60)) * 100;
+        segs[0].style.left = `${pos(s.debut)}%`;
+        segs[0].style.width = `${pos(s.fin) - pos(s.debut)}%`;
+        segs[0].setAttribute('aria-label', `Jour férié, service continu de ${s.debut} à ${s.fin}`);
+        const tip = segs[0].querySelector('.tip');
+        if (tip) tip.textContent = `Jour férié ${s.debut.replace(':', 'h')} à ${s.fin.replace(':', 'h')}`;
+      }
+    }
+    const encours = duJour(now).find((s) => m >= min(s.debut) && m < min(s.fin));
     if (badge) {
-      if (encours) badge.textContent = `Ouvert, service ${encours.nom === 'continu' ? 'continu' : 'du ' + encours.nom} jusqu'à ${encours.fin.replace(':', 'h')}`;
+      if (encours) badge.textContent = `${ferie ? 'Jour férié. ' : ''}Ouvert, service ${encours.nom === 'continu' ? 'continu' : 'du ' + encours.nom} jusqu'à ${encours.fin.replace(':', 'h')}`;
       else {
         let prochain: typeof services[number] | undefined;
         let dans = '';
         for (let i = 0; i < 7 && !prochain; i++) {
-          const j = jours[(now.getDay() + i) % 7];
-          prochain = services.find((s) => s.jour === j && (i > 0 || m < min(s.debut)));
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+          const j = jours[d.getDay()];
+          prochain = duJour(d).find((s) => i > 0 || m < min(s.debut));
           if (prochain) dans = i === 0 ? (prochain.nom === 'continu' ? 'continu' : 'ce ' + prochain.nom) : i === 1 ? 'demain' : j;
         }
-        badge.textContent = prochain ? `Fermé, prochain service ${dans} à ${prochain.debut.replace(':', 'h')}` : 'Fermé';
+        badge.textContent = prochain ? `Cuisine fermée, prochain service ${dans} à ${prochain.debut.replace(':', 'h')}` : 'Cuisine fermée';
       }
       badge.classList.toggle('is-ouvert', !!encours);
     }

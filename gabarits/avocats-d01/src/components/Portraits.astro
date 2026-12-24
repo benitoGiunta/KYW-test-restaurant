@@ -1,0 +1,37 @@
+---
+import { site } from '../data/site';
+import { u } from '../lib/url';
+import Photo from './Photo.astro';
+import { classeurs } from '../data/dossiers';
+const matieres = (ids: string[]) => ids.map((id) => classeurs.find((c) => c.id === id)?.court).filter(Boolean).join(', ');
+const gens = [
+  ...site.avocats.map((a) => ({ nom: a.nom, photo: a.photo, href: u(`/avocats/${a.id}/`), detail: (a.role === 'associé' ? 'Avocat associé' : 'Collaboration') + (a.inscription ? ` depuis ${a.inscription}` : ''), matieres: matieres(a.matieres) })),
+  ...site.equipe_administrative.map((p) => ({ nom: p.nom, photo: p.photo, href: null, detail: p.role, matieres: '' })),
+];
+const initiales = (n: string) => n.split(' ').map((m) => m[0]).join('').slice(0, 3);
+---
+<ul class="portraits">
+  {gens.map((g) => {
+    const Boite = g.href ? 'a' : 'div';
+    return (
+      <li>
+        <Boite class="portrait" href={g.href ?? undefined}>
+          <figure>{g.photo ? <Photo src={g.photo} alt={`Portrait de ${g.nom}`} /> : <span class="portraits__initiales" aria-hidden="true">{initiales(g.nom)}</span>}</figure>
+          <span class="portraits__onglet"><strong>{g.nom}</strong><small>{g.detail}</small>{g.matieres && <small class="portraits__matieres">{g.matieres}</small>}</span>
+        </Boite>
+      </li>
+    );
+  })}
+</ul>
+
+<script>
+  // Entrée latérale des portraits : les onglets glissent de la droite, en file, une fois au défilement.
+  import { gsap } from 'gsap';
+  import { onPage, ease, prefersReducedMotion } from '../engine';
+  onPage(() => {
+    if (prefersReducedMotion()) return;
+    document.querySelectorAll('.portraits').forEach((ul) => {
+      gsap.from(ul.children, { x: 80, autoAlpha: 0, duration: 0.9, ease: ease.out, stagger: 0.07, clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: ul, start: 'top 85%', once: true } });
+    });
+  });
+</script>

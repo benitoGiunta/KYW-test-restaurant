@@ -1,0 +1,28 @@
+---
+// Pied de page de l'entreprise, suivi du pied de page KYW obligatoire (un seul logo, kyw-signature).
+import KywFooter from '@kyw/footer';
+import { site, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const { entreprise } = site;
+const reseaux = Object.entries(entreprise.reseaux ?? {}).filter(([, url]) => url);
+const pages = [['/services/', 'Services'], ['/realisations/', 'Réalisations'], ['/tarifs/', 'Tarifs'], ['/conformite/', 'Conformité RGIE'],
+  ['/garanties/', 'Certifications et garanties'], ['/zone/', 'Zone d’intervention'], ['/faq/', 'Questions'], ['/devis/', 'Demander un devis']];
+---
+<footer class="pied">
+  <div class="wrap pied__cols">
+    <div>
+      <p class="pied__nom">{entreprise.nom}</p>
+      <address>{adresseLigne()}</address>
+      <p><a class="lien pied__tel" href={telHref()}>{entreprise.telephone}</a></p>
+      {entreprise.email && <p><a class="lien" href={`mailto:${entreprise.email}`}>{entreprise.email}</a></p>}
+      <p class="mono">TVA {entreprise.tva}</p>
+    </div>
+    <div>
+      <p class="mono">Horaires du bureau</p>
+      <dl class="horaires">{(entreprise.horaires_bureau ?? []).map((h) => <><dt>{h.jours}</dt><dd>{h.heures.replace(' – ', ' à ')}</dd></>)}</dl>
+    </div>
+    <ul class="pied__pages">{pages.map(([h, l]) => <li><a class="lien" href={u(h)}>{l}</a></li>)}</ul>
+    <ul>{reseaux.map(([nom, url]) => <li><a class="lien" href={url!} rel="noopener">{nom.charAt(0).toUpperCase() + nom.slice(1)}</a></li>)}</ul>
+  </div>
+</footer>
+<KywFooter base={import.meta.env.BASE_URL} />

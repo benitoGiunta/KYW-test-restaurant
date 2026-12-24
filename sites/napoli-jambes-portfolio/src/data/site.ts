@@ -104,8 +104,8 @@ export const site: Restaurant = {
   },
   carte,
   etapes: [
-    { titre: 'Choisissez', texte: `Pizzas, pâtes, pains, salades, desserts maison, boissons : ${total} références, prix affichés.` },
-    { titre: 'Commandez', texte: 'En ligne sur le module Takeaway.com, ou par téléphone au 081 30 45 51.' },
+    { titre: 'Choisissez', texte: `La carte compte ${total} références avec leur prix, des pizzas aux boissons.` },
+    { titre: 'Commandez', texte: 'En ligne via Takeaway.com, ou par téléphone au 081 30 45 51.' },
     { titre: 'Recevez ou retirez', texte: 'Livraison ou à emporter, avenue du Bourgmestre Jean Materne 55 à Jambes.' },
   ],
   maison: [

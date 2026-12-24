@@ -1,6 +1,6 @@
 // Driver « Braise » : une température (900 → 20 °C) calculée depuis les sections [data-temp] pilote les six couleurs,
 // le halo, le grain, le voile et le thermomètre. Tout passe par des variables CSS sur <html> (une seule horloge : le
-// ticker GSAP). Les modules de page (cuisson, manifeste, carte, marquee, en-tête) vivent ici aussi, chacun derrière
+// ticker GSAP). Les modules de page (cuisson, manifeste, carte, en-tête) vivent ici aussi, chacun derrière
 // onPage() avec test de présence.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -47,7 +47,7 @@ let shown = 900;
 let target = 900;
 let pointer = { x: 0.6, y: 0.4 };
 let keys: { y: number; t: number }[] = [];
-/** Révision 1 : une seule horloge ; les modules de page (marquee) s'y inscrivent au lieu d'ajouter leur ticker. */
+/** Révision 1 : une seule horloge ; les modules de page s'y inscrivent au lieu d'ajouter leur ticker. */
 const taches = new Set<(t: number, dt: number) => void>();
 
 /** Clés (position de défilement → température) relevées sur les sections [data-temp] (+ data-temp-end). */
@@ -137,7 +137,7 @@ export function initBraise() {
     if (!reduced) target = tempAt(scrollState().y);
     apply(shown);
     requestAnimationFrame(() => { buildKeys(); target = tempAt(reduced ? scrollY : scrollState().y); });
-    const offs = [initHeader(), initPastille(), initEtincelles(reduced), initCuisson(reduced), initManifeste(reduced), initCarte(), initMarquee(reduced), initThermoAnchors(), initButtons()];
+    const offs = [initHeader(), initPastille(), initEtincelles(reduced), initCuisson(reduced), initManifeste(reduced), initCarte(), initThermoAnchors(), initButtons()];
     return () => offs.forEach((o) => o && o());
   });
 }
@@ -326,31 +326,6 @@ function initCarte() {
     offs.push(() => { removeEventListener('pointermove', move); vignette.classList.remove('is-on'); });
   }
   return () => offs.forEach((o) => o());
-}
-
-/** Avis : marquee lent dont la vitesse suit le défilement. */
-function initMarquee(reduced: boolean) {
-  const m = document.querySelector<HTMLElement>('.marquee');
-  if (!m || reduced) return;
-  // Le texte doit couvrir au moins une fenêtre par moitié, sinon un trou apparaît à droite.
-  const clones: HTMLElement[] = [];
-  const moitie = m.scrollWidth / 2;
-  if (moitie > 0 && moitie < innerWidth) {
-    const base = [...m.children].slice(0, m.children.length / 2) as HTMLElement[];
-    const copies = Math.ceil(innerWidth / moitie);
-    for (let k = 0; k < 2 * copies - 2; k++) base.forEach((b) => { const c = b.cloneNode(true) as HTMLElement; c.setAttribute('aria-hidden', 'true'); m.appendChild(c); clones.push(c); });
-  }
-  const w = () => m.scrollWidth / 2;
-  let x = 0;
-  const tick = (_t: number, dt: number) => {
-    const v = Math.min(Math.abs(scrollState().velocity), 40);
-    x -= (0.04 + v * 0.01) * dt;
-    const half = w();
-    if (half > 0 && -x >= half) x += half;
-    m.style.transform = `translate3d(${x}px,0,0)`;
-  };
-  taches.add(tick);
-  return () => { taches.delete(tick); clones.forEach((c) => c.remove()); };
 }
 
 /** Repères du thermomètre : ancres vers les chapitres (défilement doux). */

@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import Fourche from '../../components/Fourche.astro';
+import Route from '../../components/Route.astro';
+import Chemin from '../../components/Chemin.astro';
+import Cas from '../../components/Cas.astro';
+import Portrait from '../../components/Portrait.astro';
+import { site, fils, memos, libelles } from '../../data/site';
+import { rdv } from '../../lib/fil';
+import { u } from '../../lib/url';
+export const getStaticPaths = () => site.matieres.map((m) => ({ params: { id: m.id } }));
+const m = site.matieres.find((x) => x.id === Astro.params.id)!;
+const fil = fils[m.id];
+const equipe = site.avocats.filter((a) => m.avocats.includes(a.id));
+const jalons = !fil ? m.faq.map((f, i) => ({ nom: f.q, href: `#q-${i}` })) : [];
+const nbMemos = memos.filter((x) => x.matiere === m.id).length;
+---
+<Base title={m.nom} description={m.resume.slice(0, 155)}>
+  <nav class="wrap ariane" aria-label="Fil d’Ariane">
+    <a href={u('/#matieres')}>Matières</a><span aria-hidden="true">/</span>
+    <details class="ariane__choix">
+      <summary>{m.nom}<span class="sr"> : changer de matière</span></summary>
+      <ul>{site.matieres.map((x) => <li><a href={u(`/matieres/${x.id}/`)} aria-current={x.id === m.id ? 'page' : undefined}>{x.nom}</a></li>)}</ul>
+    </details>
+  </nav>
+
+  {fil?.forme === 'fourche' ? (
+    <Fourche id={m.id} titre="h1" />
+  ) : (
+    <Route titre={m.nom} jalons={jalons}>
+      {jalons.length > 0 && <p class="muted">Les questions traitées, dans l’ordre de la page : ce n’est pas une procédure.</p>}
+    </Route>
+  )}
+
+  {fil?.forme === 'suite' && (
+    <section class="section wrap"><h2 class="section__title">{fil.titre} : <em>une suite</em></h2>
+      <Chemin matiere={m.id} faq={fil.etapes.map((e) => e.faq)} noms={fil.etapes.map((e) => e.nom)} /></section>
+  )}
+  {fil?.forme === 'cas' && (
+    <section class="section wrap"><h2 class="section__title">{fil.titre} : <em>deux cas de figure</em></h2><Cas id={m.id} /></section>
+  )}
+
+  <section class="section wrap">
+    <p class="lead">{m.resume}</p>
+    <h2 class="section__title" style="margin-top:2.5rem">Votre <em>situation</em></h2>
+    <ul class="liste prose">{m.situations.map((s) => <li>{s}</li>)}</ul>
+    <p class="actions"><a class="btn btn--primary" href={rdv(m.id)}>{libelles.parler}</a><a class="btn" href={u('/contact/#exposer')}>{libelles.exposer}</a></p>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="section__title">Questions <em>et réponses</em></h2>
+    {m.faq.map((f, i) => {
+      const url = memos.find((x) => x.titre.trim() === f.q.trim())?.url;
+      return (
+        <article class="qr" id={`q-${i}`}><h3>{f.q}</h3><p>{f.r}</p>{url && <a class="link" href={url} rel="noopener">Lire la réponse complète sur le site du cabinet</a>}</article>
+      );
+    })}
+    <p><a class="link" href={u(`/memos/#${m.id}`)}>Les {nbMemos} mémos de cette matière</a></p>
+  </section>
+
+  {equipe.length > 0 && (
+    <section class="section wrap">
+      <h2 class="section__title">Votre avocat <em>sur ce chemin</em></h2>
+      <div class="gens">{equipe.map((a) => <div class="personne"><Portrait nom={a.nom} photo={a.photo} /><a href={u(`/avocats/#${a.id}`)}>Me {a.nom}</a></div>)}</div>
+    </section>
+  )}
+</Base>

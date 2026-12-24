@@ -1,0 +1,1 @@
+import{o as s}from"./index.D0OtTNZa.js";s(()=>{const e=document.querySelector("[data-marquee-pause]");if(!e)return;const t=()=>{const r=e.closest("[data-marquee]").classList.toggle("is-pause");e.setAttribute("aria-pressed",String(r)),e.textContent=r?"Reprendre":"Pause"};return e.addEventListener("click",t),()=>e.removeEventListener("click",t)});

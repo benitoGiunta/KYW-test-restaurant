@@ -1,0 +1,29 @@
+---
+import { site, telHref, ctaDevis } from '../data/site';
+import { u } from '../lib/url';
+const liens = [
+  { href: u('/bornes-particuliers/'), label: 'Particuliers' },
+  { href: u('/bornes-entreprises/'), label: 'Copropriétés et entreprises' },
+  { href: u('/photovoltaique/'), label: 'Solaire' },
+  { href: u('/realisations/'), label: 'Réalisations' },
+  { href: u('/faq/'), label: 'Questions' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const cta = ctaDevis(Astro.url.pathname);
+const hrefDevis = u('/devis/') + (cta.type ? `?type=${cta.type}` : '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+---
+<header class="header">
+  <div class="wrap header__inner">
+    <a class="header__brand link-cable" href={u('/')}>{site.entreprise.nom}</a>
+    <nav class="nav" aria-label="Navigation principale">
+      {liens.map((l) => <a class="link-cable" href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    <a class="header__tel" href={telHref()}>{site.entreprise.telephone}</a>
+    <a class="btn btn--primary header__devis" href={hrefDevis}>{cta.label}</a>
+  </div>
+</header>
+<div class="barre">
+  <a class="btn" href={telHref()}>Appeler</a>
+  <a class="btn btn--primary" href={hrefDevis}>{cta.label}</a>
+</div>

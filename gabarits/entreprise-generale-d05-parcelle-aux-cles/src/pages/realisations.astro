@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Cordeau from '../components/Cordeau.astro';
+import { site } from '../data/site';
+import { u } from '../lib/url';
+const types = { renovation: 'Rénovation', extension: 'Extension', neuf: 'Construction neuve', energetique: 'Énergie', interieur: 'Intérieur' };
+const aplats = ['beton', 'terre', 'brique-2'];
+const presents = (Object.keys(types) as (keyof typeof types)[]).filter((t) => site.realisations.some((r) => r.type === t));
+---
+<Base title="Réalisations" description={`Photos de chantiers et de travaux de ${site.entreprise.nom} : annexes, maisons, rénovations, abords, salles de bain.`}>
+  <section class="aplat-terre-2" data-etape data-sans-pin data-aplat="terre-2">
+  <div class="tete wrap">
+    <h1>Réalisations</h1>
+    <p class="lead">Des photos de l’entreprise regroupées par ressemblance. Les titres et les descriptions sont des exemples, à confirmer.</p>
+    <div class="filtres" role="group" aria-label="Filtrer par type de travaux" data-filtres>
+      <button type="button" class="btn" aria-pressed="true" data-filtre="">Tout</button>
+      {presents.map((t) => <button type="button" class="btn" aria-pressed="false" data-filtre={t}>{types[t]}</button>)}
+    </div>
+  </div>
+  <Cordeau />
+  </section>
+  {site.realisations.map((r, i) => (
+    <section class={`section projet aplat-${aplats[i % aplats.length]}`} id={r.slug} data-type={r.type} data-etape data-sans-pin data-aplat={aplats[i % aplats.length]} style="scroll-margin-top: 4rem">
+      <div class="wrap">
+        <div class="g12">
+          <div class="bloc__titre"><h2 class="fiche__titre">{r.titre}</h2></div>
+          <div class="bloc__corps">
+            <p class="fiche__texte">{r.texte} {(r.illustratif || r.placeholder) && <span class="exemple">texte d’exemple</span>}</p>
+            <p class="small muted" style="margin-top: var(--u)"><span class="sr-only">Type de travaux : {types[r.type]}{r.commune && ', '}</span>{r.commune}</p>
+          </div>
+        </div>
+      </div>
+      <Cordeau n={types[r.type]} />
+      <div class="wrap">
+        <div class="galerie">
+          {r.photos.map((p, j) => (
+            <figure class="photo"><Photo src={p.src} alt={p.alt} sizes={`(max-width: 767px) 300px, ${j === 0 ? '60vw' : '30vw'}`} /><figcaption>{p.sujet}</figcaption></figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+  <section class="section aplat-jardin">
+    <div class="wrap">
+      <h2 class="section__title">Votre terrain en est là ?</h2>
+      <a class="btn btn--primary" href={u('/rendez-vous/')}>Rendez-vous</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  // Filtre par type : masque les réalisations des autres types (sans JS : tout est affiché, boutons inactifs).
+  // Les fiches claquent sur leur cordeau (data-etape, sans pin) : positions recalculées après filtrage.
+  onPage(() => {
+    const boutons = [...document.querySelectorAll<HTMLButtonElement>('[data-filtre]')];
+    const clic = (ev: Event) => {
+      const t = (ev.currentTarget as HTMLButtonElement).dataset.filtre;
+      boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtre === t)));
+      document.querySelectorAll<HTMLElement>('[data-type]').forEach((s) => { s.hidden = !!t && s.dataset.type !== t; });
+      ScrollTrigger.refresh();
+    };
+    boutons.forEach((b) => b.addEventListener('click', clic));
+    return () => boutons.forEach((b) => b.removeEventListener('click', clic));
+  });
+</script>

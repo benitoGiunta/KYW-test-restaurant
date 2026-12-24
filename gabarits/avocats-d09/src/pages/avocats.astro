@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import { site, portes, publics, matiere, initiales, exemples } from '../data/site';
+import { u, asset } from '../lib/url';
+const c = site.cabinet;
+const matieresDe = (id: string) => site.matieres.filter((m) => m.avocats.includes(id));
+const cotes = (id: string) => publics.filter((p) => matieresDe(id).some((m) => portes[p].matieres.includes(m.id)));
+---
+<Base title="Les avocats" description={`Les avocats et l'équipe de ${c.nom}, à ${c.adresse.commune}, et les matières de chacun.`}>
+  <Seuil etiquette="Une seule équipe">
+    <Fragment slot="gauche"><h1 class="t-xl">Les mêmes avocats</h1><p class="lead">derrière la porte des particuliers</p></Fragment>
+    <Fragment slot="droite"><p class="t-xl" style="font-weight: 700; line-height: 1.02">et les mêmes noms</p><p class="lead">derrière la porte des entreprises</p></Fragment>
+  </Seuil>
+
+  <div class="face--particulier">
+    <section class="section" aria-label="Avocats">
+      <div class="wrap">
+        {site.avocats.map((a) => (
+          <article class="grid12 fiche" id={a.id} data-reveal="up">
+            <div class="fiche__photo">
+              {a.photo ? <img src={asset(a.photo)} alt={`Portrait de ${a.nom}`} width="400" height="500" loading="lazy" decoding="async" /> : <span class="sans-photo" role="img" aria-label={`${a.nom}, pas de portrait publié`}>{initiales(a.nom)}</span>}
+            </div>
+            <div class="fiche__texte stack">
+              <h2 class="t-l">{a.nom}</h2>
+              <p class="muted">Avocat, {a.role}{a.inscription && `, au barreau depuis ${a.inscription}`}</p>
+              <p>{a.presentation}</p>
+              {a.parcours && <ul class="liste">{a.parcours.split('\n').filter(Boolean).map((l) => <li>{l}</li>)}</ul>}
+              <p><strong>Matières</strong> : {matieresDe(a.id).map((m, i) => <>{i > 0 && ', '}<a class="link" href={u(`/matieres/${m.id}/`)}>{m.nom}</a></>)}</p>
+              <p class="muted">Présent {cotes(a.id).map((p) => portes[p].cote).join(' et ')}. Langues : {exemples.langues.texte}<span class="exemple">exemple</span></p>
+              {a.publications.length > 0 && <><p><strong>Publications</strong></p><ul class="liste">{a.publications.map((x) => <li>{x}</li>)}</ul></>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" id="assistance" aria-labelledby="t-assistance">
+      <div class="wrap grid12">
+        <h2 class="t-l c4" id="t-assistance">L’équipe administrative</h2>
+        <ul class="c8 cartes">
+          {site.equipe_administrative.map((m) => (
+            <li class="carte">
+              {m.photo && <img src={asset(m.photo)} alt={`Portrait de ${m.nom}`} width="400" height="500" loading="lazy" decoding="async" style="width: 100%; max-width: 14rem; height: auto; border-radius: var(--radius)" />}
+              <h3 class="t-m">{m.nom}</h3>
+              <p class="muted">{m.role[0].toUpperCase() + m.role.slice(1)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="face--entreprise">
+    <section class="section" aria-labelledby="t-cabinet">
+      <div class="wrap grid12">
+        <h2 class="t-l c4" id="t-cabinet">Le cabinet</h2>
+        <div class="c8 stack">
+          <p class="lead">{c.accroche}</p>
+          <p>{c.presentation}</p>
+          {c.formation && <p>{c.formation}</p>}
+          {c.reseau && <p>{c.reseau}</p>}
+        </div>
+      </div>
+      <ul class="wrap cartes" style="margin-top: calc(var(--u) * 4)">
+        {c.valeurs.map((v) => <li class="carte" data-reveal="up"><h3 class="t-m">{v.titre}</h3><p>{v.texte}</p></li>)}
+      </ul>
+    </section>
+    {site.publications.length > 0 && (
+      <section class="section" style="padding-top: 0" aria-labelledby="t-publications">
+        <div class="wrap grid12">
+          <h2 class="t-l c4" id="t-publications">Publications</h2>
+          <ul class="c8 rangees">
+            {site.publications.map((p) => (
+              <li class="rangee" style="grid-template-columns: minmax(0, 1fr)">
+                <h3 class="t-m">{p.url ? <a href={p.url} rel="noopener">{p.titre}</a> : p.titre}</h3>
+                <p class="muted">{site.avocats.find((a) => a.id === p.auteur)?.nom ?? p.auteur}, {matiere(p.matiere)?.nom}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+  </div>
+</Base>
+<style>
+  .fiche { padding-block: calc(var(--u) * 4); border-bottom: 1px solid var(--c-line); scroll-margin-top: var(--h-header); }
+  .fiche__photo { grid-column: 1 / span 3; }
+  .fiche__photo img, .fiche__photo .sans-photo { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
+  .fiche__texte { grid-column: 5 / -1; }
+  @media (max-width: 899px) { .fiche__photo { grid-column: 1 / span 6; } .fiche__texte { grid-column: 1 / -1; } }
+</style>

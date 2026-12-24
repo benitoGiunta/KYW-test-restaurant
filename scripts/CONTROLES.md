@@ -1,0 +1,85 @@
+# Contrôles automatiques des gabarits du portfolio (v2, 23/12/2026)
+
+Chantier A de la v2 de `portfolio-creation` (contrat : `agents/portfolio-creation/CONTRAT-V2.md`, problèmes G01 à G23 : `data/revue-portfolios/RAPPORT.md`).
+Tout `node`/`python3` sur `scripts/` passe par `scripts/q.sh <nom> <commande>` (hook de sobriété). Navigateur : `launch()` de `.claude/skills/awwwards/scripts/browser.mjs` (jamais `playwright install`).
+Les gabarits doivent être construits dans `dist/gabarits/<id>/`. Les pages sont toujours défilées de haut en bas avant une mesure ou une capture (révélations au défilement, blocs `[data-motion]` du socle v2).
+
+## Scripts
+
+| Script | Usage | Sortie |
+|---|---|---|
+| `scripts/serve-gabarit.sh` | `scripts/serve-gabarit.sh <port>` / `scripts/serve-gabarit.sh stop <port>` | sert `dist/` à la racine (serve.mjs de la skill awwwards), PID dans `.serve-<port>.pid` (gitignoré), journal `.logs/serve-<port>.log` ; idempotent |
+| `scripts/capture-gabarit.mjs` | `scripts/q.sh cap-<id> node scripts/capture-gabarit.mjs <id> --port <p> --out <dossier> [--pages toutes\|accueil] [--positions 3] [--largeurs 1440,1024,768,390,360] [--etats normal,reduit] [--paralleles 4]` | captures JPEG par page (`<page>/<largeur>-<état>-p<pct>.jpg`, `-pleine.jpg`, `-pin<n>-<pct>.jpg`), planches PNG (`planche-<page>-<état>.png`, `-epingles.png`, `-pleine.png`), `captures.json` |
+| `scripts/controle-gabarit.mjs` | `scripts/q.sh ctl-<id> node scripts/controle-gabarit.mjs <id> --port <p> --data data/portfolio-<slug>/ --json <fichier.json> [--pages toutes\|accueil\|/a/,/b/] [--paralleles 3]` | JSON ci-dessous ; code 1 s'il y a un FAIL ; imprime les totaux par règle et les 10 premiers FAIL |
+| `scripts/planche-heros.mjs` | `scripts/q.sh heros-<slug> node scripts/planche-heros.mjs <slug> --port <p> --out <dossier> [--attente 2500]` | `planche-heros-bureau.png` (1440×900), `planche-heros-mobile.png` (390×844), `heros.json` |
+| `scripts/scan-brouillon.py` | `python3 scripts/scan-brouillon.py --gabarit <id> [--json f.json]` (mode ajouté ; l'ancien `scan-brouillon.py <sortie.json> <slug>…` est inchangé) | `{gabarit, fichiers, hits: [{texte, motif, severite, pages}]}` |
+
+Les scripts servent eux-mêmes `dist/` (dans le processus) si rien n'écoute sur le port. Restaurants : `--data data/portfolio/` (pas de `donnees.json` ni de fiche : règles de données sautées) ; `planche-heros.mjs restaurants`.
+Durées mesurées : contrôle 45 à 110 s (6 à 17 pages) ; capture complète 90 s pour 6 pages (260 captures) ; planche des heros 85 s pour 15 gabarits.
+
+### Sortie de controle-gabarit.mjs
+
+```json
+{ "gabarit": "…", "date": "…",
+  "fail": [{ "regle": "contraste", "page": "/", "largeur": 1440, "detail": "3 textes sous le seuil AA…", "preuve": ["4.19:1 (seuil 4.5) 18.9px « … »"] }],
+  "warn": [ … même forme … ],
+  "mesures": { "data", "slug", "direction", "code_M", "parcours_essentiels", "regles_sautees": [{regle, raison}],
+               "pages": [{route, mots, poids_390_ko, poids_390_brut_ko, js_ko, gsap, formulaire}], "poids", "js", "epingles": [{page, largeur, sel, course_vh}],
+               "contrastes_mesures", "formulaires": [{page, etapes, succes, externe, nouveau_texte}], "duree_s", "nb_pages" } }
+```
+`largeur` vaut `null` pour une règle de texte ou de HTML (toutes largeurs confondues). Une entrée = une règle × une page × une largeur ; `detail` donne le nombre d'occurrences, `preuve` au plus 4 à 6 exemples.
+
+### Données lues (tolérant)
+
+`--data` donne le dossier ; le slug s'en déduit (`portfolio-<slug>`), la direction = id du gabarit sans le préfixe `<slug>-`.
+`client/donnees.json` (G01, villes), `client/exemples.json` (liste blanche G01), `client/interdits.txt` (G04), `client/actifs.json` (présence seulement), `fiche-metier.json` (`metier`, `parcours[].code/essentiel`, `cliches`), `directions.json` (`code_M` ou `codes.M`). Fichier absent : la règle est sautée et listée dans `mesures.regles_sautees`.
+
+## Règles
+
+Principe : FAIL = défaut visible et certain (bloque) ; WARN = à juger (affiché au jury, ne bloque pas).
+
+| Règle | G | Largeurs | Seuil et sévérité |
+|---|---|---|---|
+| `lexique-interdit` | G02 | 1440+390 | libellé de `scan-brouillon.py --gabarit` : FAIL si motif sévère (à confirmer/compléter/préciser/valider/fournir/communiquer, illustratif, non publié/communiqué/renseigné, formulaire de démonstration, texte de maquette, KYW hors pied, placeholder/lorem/todo, badge « exemple », « d'exemple ») **et** visible ; WARN si seulement dans le HTML ou motif ambigu (« exemple » hors badge, provisoire, à vérifier, fictif, maquette, démonstration). « par exemple », options de `<select>` et « Autre, à préciser » ignorés |
+| `substitut-visible` | G23 | 1440, 390 | FAIL : case ≥ 64×64 (fond ou bordure, sans image) contenant 1 à 3 lettres seules ; libellé « photo/portrait à venir/fournir » ; WARN : lettre isolée ≥ 96 px |
+| `phrase-interdite` | G04 | texte | FAIL : une ligne de `client/interdits.txt` visible (comparaison sans casse, apostrophes et espaces normalisées) |
+| `deux-points-sans-suite` | G04 | 1440 | FAIL : bloc visible (≥ 12 car.) terminé par « : » sans aucun contenu après dans sa section ; WARN : suivi d'un titre. Labels, dt, th, formulaires, en-tête exclus |
+| `valeur-absente-des-donnees` | G01 | texte | FAIL : année 1950–2039 (hors année courante et ©), prix en €, quantité + unité (m², km, ans, mois, semaines, jours, heures, kWc, kWh, kVA), durée en toutes lettres (« trois jours »), e-mail, commune connue, absents de donnees.json et exemples.json. Un nombre < 10 doit figurer avec son unité dans les données. WARN : pourcentages, « un jour ». Libellés et options de formulaire exclus |
+| `cliche-metier` | G16 | texte | expressions entre « » de `fiche-metier.cliches` (découpées sur · et +, ≥ 2 mots) : FAIL ; WARN si le fait figure dans les données du client (ex. « 25 ans d'expérience ») |
+| `debordement-horizontal` | G07 | 768, 390, 360 | FAIL : scrollWidth > largeur + 1 (fautifs hors zones défilantes) |
+| `texte-hors-ecran` | G07 | 768, 390, 360 | texte partiellement hors de la fenêtre, même rogné par un overflow clip/hidden (bandeaux défilants, pistes épinglées, carrousels, aria-hidden, sr-only exclus) : FAIL sous 64 px, WARN au-delà (titre géant coupé volontairement ?) |
+| `navigation-hors-ecran` | G14 | 768, 390, 360 | FAIL : lien d'en-tête/nav visible coupé ou dépassant la fenêtre |
+| `chevauchement-texte` | G07 | 1440, 1024, 390 | lignes de texte de deux éléments distincts qui se recouvrent (≥ 30 % de la plus petite, ≥ 35 % de la hauteur) : FAIL si les deux sont opaques (≥ 0,9) et < 40 px ; WARN sinon. Colonnes `sticky` testées à plusieurs positions de défilement : FAIL |
+| `pied-kyw-masque` | G07 | 1440, 390 | FAIL : logo ou mention du pied KYW hors fenêtre en bas de page, couvert (elementFromPoint), opacité < 0,5, ou recouvert par un calque sans pointer-events (différence moyenne > 6 entre la capture et la capture avec le pied au premier plan) |
+| `pied-kyw-absent`, `pied-kyw-double`, `mention-maquette`, `meta-noindex` | CLAUDE.md | HTML | FAIL |
+| `contraste` | G17 | 1440 | rapport calculé sur les pixels de la capture (fond = couleur dominante sous la ligne hors couleur du texte, opacité et alpha appliqués) ; seuil 4,5 (3 si ≥ 24 px ou ≥ 18,66 px gras) : FAIL si fond uni (couleur dominante ≥ 50 %), WARN sur photo ou dégradé |
+| `cible-trop-petite` | G17 | 1440, 390 | FAIL : cible < 24 × 24 (liens dans une phrase et cases à cocher avec label ≥ 24 exclus) ; WARN : une seule dimension < 24 |
+| `texte-trop-petit` / `texte-petit-13` | G18 | 1440, 1024, 390 | FAIL : texte < 12 px rendu (transformations et SVG mis à l'échelle compris) ; WARN : plus de 10 textes entre 12 et 13 px |
+| `interlettrage-negatif` | G18 | 1440, 1024, 390 | FAIL : letter-spacing < −0,02 em sous 24 px ; WARN pour un logo-mot (en-tête, mot seul hors contenu) |
+| `h1-accueil` / `h1-metier-ville` / `h1-page` | G16 | 1440, 390 | FAIL : accueil sans h1 visible (masqué, rogné), ou h1 < 28 px ; WARN : h1 < 80 % du plus grand texte du premier écran, h1 sans métier ni ville, page intérieure sans h1 ou avec plusieurs |
+| `tel-en-tete` | G16 | 1440, 390 | si V1 ou V3 est essentiel dans la fiche : FAIL sans lien `tel:` visible et non couvert dans les 160 premiers px de l'écran, sur chaque page |
+| `typo-apostrophe-droite`, `typo-espace-ponctuation`, `typo-elision`, `typo-capitalize` | G05 | texte | FAIL dès 1 : apostrophe droite entre deux lettres, espace ordinaire avant `: ; ? !`, « de » + nom propre à voyelle, « des Les », « de Le », `text-transform: capitalize`, « Et » capitalisé entre deux jours |
+| `image-surdimensionnee` | G12 | 1440, 390 (DPR 1) | ratio pixels servis / affichés (object-fit pris en compte) : FAIL si > 3 et > 80 Ko ; WARN si > 2 |
+| `poids-accueil-mobile` / `poids-page-mobile` | G12 | 390 | poids estimé après défilement complet (images, polices brutes ; HTML, CSS, JS × 0,35 pour la compression) : FAIL accueil > 900 Ko ; WARN autre page > 1 200 Ko |
+| `js-code-m`, `gsap-double`, `police-doublee` | G11 | 1440 | M0/M1 : FAIL si GSAP ou Lenis chargé, WARN si JS > 30 Ko gzip estimé ; M2+ : FAIL si GSAP sur une page sans `[data-motion]` alors que le gabarit en utilise ; toutes : FAIL GSAP chargé deux fois, même police téléchargée sous deux noms ; WARN Lenis quand V3 est essentiel |
+| `epinglage-trop-long` | G15 | 1440, 390 | course d'une section épinglée (pin-spacer GSAP ou sticky ≥ 80 % de l'écran) : FAIL > 250 vh, WARN > 150 vh |
+| `page-pauvre`, `phrases-copiees-accueil` | G10 | texte | mots du `main` : FAIL < 100 sur une page de contenu ; WARN sous le seuil du type (contenu 250, index 150, formulaire 80, 404 8) ; mentions exclues. WARN : ≥ 3 phrases de 40 car. identiques à l'accueil |
+| `meta-*`, `canonical-404`, `page-404-absente` | G22 | HTML | FAIL : 404.html absente, title ou description absents ; WARN : description hors 70–160 car., dupliquée (404 comprise), lieu répété, élision manquante, title dupliqué, title d'accueil sans métier ni ville, canonical sur la 404 |
+| `formulaire-envoi-vide`, `formulaire-envoi-rempli`, `formulaire-champ-fichier` | G13 | 1440 | formulaire le plus complet de la page. Envoi vide : FAIL si accepté ou sans message, WARN si seule la validation native répond. Envoi rempli (remplissage type, jusqu'à 4 étapes) : FAIL sans écran de succès (« merci », « demande bien envoyée »…) ou si mailto: sans écran ; WARN si outil externe, champs encore invalides ; WARN champ fichier |
+| `menu-mobile` | G14 | 390 (accueil) | bouton menu (aria-expanded, aria-controls ou « menu ») : FAIL s'il n'ouvre aucun panneau, si Échap ne le ferme pas ; WARN sans aria-expanded |
+| `elements-fixes` | G14 | 390 | part de la hauteur couverte par les éléments fixes/collants à 40 % de la page : FAIL > 20 %, WARN > 15 % |
+| `mouvement-reduit-invisible` | G17 | 1440 réduit (accueil) | WARN : images ou textes du main d'opacité < 0,1 en mouvement réduit |
+
+### Non couvert ou approximé
+
+- G15 : l'opacité moyenne des textes aux positions d'un épinglage n'est pas mesurée (les états intermédiaires sont dans les planches `-epingles.png` de capture-gabarit, à juger).
+- G16 : « CTA identiques ≤ 2 par écran » et « premier écran lisible en 5 s » non mesurés (jugement).
+- G17 : anneau de focus et contraste des états (survol, focus) non mesurés ; contraste à 1440 seulement.
+- G21 (statut d'ouverture selon le fuseau) non couvert.
+- G01 : les communes sont reconnues par une liste fermée (province de Namur et villes belges usuelles) ; une adresse ou un nom de personne inventés ne sont pas détectés.
+- G04 : phrase identique dans 3 gabarits de la collection : contrôle de collection, pas de gabarit (non implémenté ici).
+- Poids : estimation (pas de compression réelle sur le serveur local).
+
+## planche-heros : heros.json
+
+Par gabarit et par format (`bureau`, `mobile`) : `capture`, `fond_moyen` (#hex), `accent` (`teinte` en degrés, `couleur`, `part` des pixels saturés ; null si < 1 %), `photo` (photos visibles ≥ 12 % du premier écran), `photo_ouverture` (nom de fichier sans empreinte ni suffixe de taille), `photos` (5 plus grandes). `paires_proches` : même photo d'ouverture, ou fond moyen proche (< 18) et accent à ±15°.

@@ -1,0 +1,140 @@
+/* Phase 2 : signature (lamelles), états par rôle. Chargé après base.css. Tout le mouvement est sous html.motion :
+   en reduced motion (ou sans JS au premier rendu), les affiches se suivent en aplats pleins. */
+
+/* --- Panneau de l'accueil : vue collante, affiches empilées, piste de N écrans --- */
+.motion .panneau { height: calc(var(--n, 9) * 100vh); height: calc(var(--n, 9) * 100svh); }
+.motion .panneau__vue { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.motion .panneau__vue > .affiche { position: absolute; inset: 0; min-height: 0; opacity: 0; pointer-events: none; }
+.motion .panneau:not([data-actif]) .panneau__vue > .affiche:first-child,
+.motion .panneau__vue > .affiche.est-active { opacity: 1; pointer-events: auto; z-index: 1; }
+.motion .panneau .sommaire { position: absolute; left: 0; right: 0; margin-top: 0; }
+
+/* Voie réservée : la pastille (bureau) se pose au-dessus du sommaire, à droite ; le texte de l'affiche finit plus haut. */
+.panneau .affiche { padding-bottom: calc(var(--h-sommaire) + 6rem); }
+
+/* --- Calque de lamelles (trivision.ts) --- */
+.lamelles { position: absolute; inset: 0; z-index: 10; overflow: hidden; perspective: 2400px; background: var(--c-noir); visibility: hidden; pointer-events: none; }
+.lamelles.est-visible { visibility: visible; }
+.lamelle { position: absolute; top: 0; height: 100%; transform-style: preserve-3d; will-change: transform; }
+.lamelle__face { position: absolute; inset: 0 -1px 0 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.lamelle__contenu { position: absolute; top: 0; width: var(--W); height: var(--H); }
+.lamelle__contenu > * { width: 100%; height: 100%; min-height: 0; margin: 0; }
+
+/* --- Entrée : la face vide (aplat de l'affiche) bascule et découvre l'affiche, lamelle après lamelle.
+   Le texte est peint dessous dès le premier rendu (LCP), sans JS. --- */
+.entree { display: none; }
+.motion .entree { position: absolute; inset: 0; z-index: 3; display: flex; overflow: hidden; perspective: 2400px; pointer-events: none; }
+.ton-char .entree i { background: var(--c-char); }
+.ton-noir .entree i { background: var(--c-noir); }
+.motion .entree i { flex: 1 1 0; animation: entree-lamelle 0.7s cubic-bezier(0.65, 0, 0.35, 1) calc(120ms + var(--i) * 25ms) both; }
+@keyframes entree-lamelle {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-90deg); visibility: hidden; }
+}
+.motion .entree { animation: entree-fin 0s linear calc(120ms + 24 * 25ms + 0.7s) both; }
+@keyframes entree-fin { to { visibility: hidden; } }
+
+/* --- Rideau de transition : lamelles noires --- */
+.curtain__panel { display: flex; background: none; }
+.curtain__panel i { flex: 1 1 0; background: var(--c-noir); }
+
+/* --- Pastille Rendez-vous : noire sur turquoise, turquoise sur noir (pastille.ts) --- */
+.pastille { border: 0; background: var(--c-noir); color: var(--c-char); transition: background-color 0.25s, color 0.25s; }
+.pastille[data-sur='noir'] { background: var(--c-char); color: var(--c-noir); }
+.pastille:hover, .pastille:focus-visible { background: var(--c-char); color: var(--c-noir); }
+.pastille[data-sur='noir']:hover, .pastille[data-sur='noir']:focus-visible { background: var(--c-os); color: var(--c-noir); }
+.pastille:focus-visible { outline: 2px solid var(--c-noir); outline-offset: 3px; }
+.pastille[data-cachee] { opacity: 0; visibility: hidden; pointer-events: none; }
+.btn:active, .link:active, .pastille:active, .sommaire a:active { translate: 0 1px; }
+.pastille[data-sur='noir']:focus-visible { outline-color: var(--c-char); }
+
+/* --- Bouton : l'aplat opposé entre de gauche à droite, par lamelles (paliers) --- */
+.btn { position: relative; isolation: isolate; overflow: hidden; transition: color 0s 0.15s; }
+.btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: currentColor; clip-path: inset(0 100% 0 0); transition: clip-path 0.36s steps(6, end); }
+.ton-char .btn::before { background: var(--c-noir); }
+.ton-noir .btn::before { background: var(--c-char); }
+.ton-char .btn:hover, .ton-char .btn:focus-visible, .ton-noir .btn:hover, .ton-noir .btn:focus-visible { background: transparent; }
+.btn:hover::before, .btn:focus-visible::before { clip-path: inset(0); }
+
+/* --- Navigation : filet tiré de gauche à droite --- */
+.nav a { border-bottom: 0; background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat; transition: background-size 0.3s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); }
+.nav a:hover, .nav a:focus-visible, .nav a[aria-current='page'] { background-size: 100% 2px; }
+
+/* --- Sommaire : actif en aplat, survol souligné, focus en contour de la couleur opposée --- */
+.sommaire a { transition: background-color 0.2s, color 0.2s; }
+.sommaire a:focus-visible { outline: 2px solid var(--c-char); outline-offset: -4px; }
+.sommaire a[aria-current='true']:focus-visible { outline-color: var(--c-noir); }
+
+@media (max-width: 767px) {
+  .panneau .affiche { padding-bottom: calc(var(--h-sommaire) + var(--h-barre) + 1rem); }
+  .motion .entree i { animation-delay: calc(120ms + var(--i) * 55ms); }
+  .motion .entree i:nth-child(n + 9) { display: none; }
+  .motion .entree { animation-delay: calc(120ms + 8 * 55ms + 0.7s); }
+  .curtain__panel i:nth-child(n + 9) { display: none; }
+}
+
+/* Voie réservée à droite pour la pastille fixe (bureau). */
+@media (min-width: 768px) { main > .chapitre { padding-right: var(--gutter); } }
+
+/* --- Compositions de l'affiche (revue de collection) : chiffre à gauche, chiffre à droite, écran partagé.
+   Le visuel (chiffre + portrait détouré en couche) est décoratif ; l'ordre de lecture reste titre, situation, noms. --- */
+.affiche { grid-template-areas: 'visuel texte'; }
+.affiche__visuel { grid-area: visuel; position: relative; align-self: stretch; display: grid; align-content: center; min-width: 0; }
+.affiche__texte { grid-area: texte; }
+.affiche--droite { grid-template-areas: 'texte visuel'; }
+.affiche--droite .affiche__marque { text-align: right; }
+.affiche--partage { grid-template-columns: minmax(0, 1fr) calc(42% - var(--gutter)); grid-template-areas: 'texte .'; }
+.affiche--partage .affiche__visuel { grid-area: auto; position: absolute; top: 0; right: 0; bottom: 0; width: 42%; align-content: start; padding: 5rem var(--gutter) 0; }
+.affiche--partage .affiche__marque { font-size: min(46vh, 26vw); }
+.affiche--partage .affiche__titre { font-size: clamp(2.6rem, 5.4vw, 6rem); }
+.affiche__visuel.ton-char .affiche__marque { color: var(--c-noir); }
+
+@media (max-width: 767px) {
+  .affiche, .affiche--droite, .affiche--partage { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'visuel' 'texte'; }
+  .affiche__visuel { display: block; align-self: end; }
+  .affiche--partage .affiche__visuel { position: relative; inset: auto; width: auto; margin: 0 calc(-1 * var(--gutter)); padding: 0.75rem var(--gutter) 0; }
+  .affiche--partage .affiche__marque { font-size: min(44vw, 22vh); }
+  .affiche--partage .affiche__titre { font-size: clamp(1.9rem, 8.6vw, 2.6rem); }
+}
+/* Téléphones courts : l'affiche doit tenir entre l'en-tête et le sommaire. */
+@media (max-width: 767px) and (max-height: 720px) {
+  .affiche__marque, .affiche--partage .affiche__marque { font-size: min(40vw, 17vh); }
+  .affiche__texte { gap: 0.6rem; }
+}
+
+/* --- Adaptation Paermentier & Comps --- */
+.header__brand { flex-wrap: wrap; column-gap: 0.3em; line-height: 1.1; }
+.header__brand b { font-size: 1.5em; line-height: 0.8; }
+.header__second { white-space: nowrap; }
+.affiche__noms { font-style: normal; font-weight: 800; }
+/* Les fiches gardent leur propre encre, même posées sur le chapitre noir. */
+.deux .fiche :is(p, li) { color: inherit; }
+.menu-m summary::after { content: '+'; margin-left: 0.4em; font-size: 1.25em; line-height: 1; }
+.menu-m[open] summary::after { content: '\2212'; }
+.menu-m summary::-webkit-details-marker { display: none; }
+.menu-m a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); }
+.fiche { padding: clamp(1.25rem, 3vw, 3rem); }
+.fiche--turquoise { background: var(--c-char); color: var(--c-noir); }
+.fiche--prune { background: #544a59; color: #fff; }
+.ton-char .fiche--turquoise { background: var(--c-noir); color: var(--c-char); } /* sur turquoise, l'aplat s'inverse pour rester une fiche */
+.fiche h2, .fiche h3 { font-size: var(--t-l); margin: 0 0 0.5rem; }
+.fiche__initiales { margin: 0 0 1rem; font: 900 clamp(5rem, 14vw, 13rem)/0.8 var(--f-display); letter-spacing: -0.06em; }
+.fiche__matieres { list-style: none; margin: 1.5rem 0 0; padding: 0; }
+.fiche__matieres a { display: flex; align-items: center; min-height: 48px; border-top: 2px solid currentColor; font-weight: 800; text-decoration: none; }
+.fiche__matieres a:hover, .fiche__matieres a:focus-visible { text-decoration: underline; }
+.numero { margin: 0 0 2rem; font: 900 clamp(2.6rem, 9vw, 9rem)/1 var(--f-display); letter-spacing: -0.04em; }
+.numero a { text-decoration: none; }
+.numero a:hover { text-decoration: underline; }
+.numero--petit { font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 1rem; }
+.voisins { margin-top: 4rem; }
+.pastille span { white-space: pre; }
+@media (max-width: 767px) {
+  /* La barre d'appel porte déjà ce numéro : pas de second bouton identique au-dessus. */
+  .affiche__actions .btn[href^='tel:'] { display: none; }
+  .deux { grid-template-columns: minmax(0, 1fr); }
+  .header__brand { font-size: 1.05rem; max-width: 14rem; }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .header__brand { font-size: 1rem; max-width: 15rem; }
+}

@@ -1,0 +1,122 @@
+---
+// Coupe d'une maison et de son annexe, au trait. Un chemin par tronçon d'enveloppe (stroke-dashoffset), groupé par poste.
+// Décorative pour les lecteurs d'écran : l'état est porté par les cases.
+// `repere` : aplat discret sur la couche d'un poste (localisation) ; le trait rouge, lui, suit seulement le choix du visiteur.
+import type { PosteId } from '../data/site';
+import { postes } from '../data/site';
+// `cadre` : gros plan sur la couche d'un poste (fiches de /postes/), au lieu de la maison entière.
+// `fixe` : couches tracées une fois pour toutes (pages intérieures), hors du choix du visiteur ; 'enveloppe' = le contour unique.
+// `numeros` : pastilles de l'ouverture (le parent `.plan` les place), en HTML sur le dessin (cases à cocher, chacune à son endroit).
+type Fixe = PosteId | 'enveloppe';
+interface Props { repere?: PosteId | PosteId[]; numeros?: boolean; class?: string; cadre?: PosteId; fixe?: Fixe[] }
+const { repere, numeros = false, class: classe, cadre, fixe = [] } = Astro.props;
+const cadres: Record<PosteId, string> = {
+  'toiture-plate': '386 246 292 220', // l'acrotère et le toit de l'annexe
+  murs: '30 196 330 300', // le mur gauche, ses fenêtres et les planchers
+  sols: '60 352 360 196', // la dalle, ses fondations, le bas de l'escalier
+  combles: '56 52 408 222', // les rampants et la lucarne
+};
+const reperes = repere ? [repere].flat() : [];
+
+// Contour fermé de chaque élément (décalé de 7 unités hors de la maçonnerie) : le trait minium l'entoure.
+const couches: Record<PosteId, string[]> = {
+  'toiture-plate': ['M423 347V313H619V301H647V347Z'],
+  murs: ['M83 487V217H117V487Z', 'M403 327V217H437V327Z', 'M603 487V333H637V487Z'],
+  sols: ['M103 487V453H617V487Z'],
+  combles: ['M76.8 226.3L260 64.7L443.2 226.3L408.6 240.1L260 109.3L111.4 240.1Z'],
+};
+// Les quatre postes choisis : un seul contour continu autour de la maison (toit, murs, dalle, annexe), sans jonction.
+const enveloppe = 'M83 487V220.8L260 64.7L437 220.8V313H619V301H647V347H637V487Z';
+const touts = (['toiture-plate', 'murs', 'sols', 'combles'] as const).every((id) => fixe.includes(id));
+const fixes: string[] = (touts ? (['enveloppe'] as Fixe[]) : fixe).flatMap((f) => (f === 'enveloppe' ? [enveloppe] : couches[f]));
+const pct = (x: number, y: number) => `--x:${(((x - 14) / 660) * 100).toFixed(2)}%;--y:${(((y - 56) / 496) * 100).toFixed(2)}%`;
+// L'élément lui-même : aplat de repère des vignettes (localisation).
+const formes: Record<PosteId, string[]> = {
+  'toiture-plate': ['M430 320H626V308H640V340H430Z'],
+  murs: ['M90 224H110V480H90Z', 'M410 224H430V320H410Z', 'M610 340H630V480H610Z'],
+  sols: ['M110 460H610V480H110Z'],
+  combles: ['M90 224L260 74L430 224L410 232L260 100L110 232Z'],
+};
+// pastille et ligne de repère de chaque poste
+const bulles: Record<PosteId, { x: number; y: number; d: string }> = {
+  'toiture-plate': { x: 540, y: 250, d: 'M540 270V330' },
+  murs: { x: 42, y: 350, d: 'M62 350H100' },
+  sols: { x: 260, y: 528, d: 'M260 508V470' },
+  combles: { x: 420, y: 98, d: 'M405 112L340 157' },
+};
+---
+<svg class:list={['coupe', classe, cadre && 'coupe--cadre']} viewBox={cadre ? cadres[cadre] : '14 56 660 496'} aria-hidden="true" focusable="false">
+
+  <!-- l'intérieur que l'enveloppe referme : teinté quand les quatre postes sont choisis -->
+  <path class="coupe__interieur" d="M100 470V228L260 87L420 228V330H620V470Z" />
+
+  <g class="coupe__sol">
+    <path d="M24 481H90M630 481H668" />
+    <path d="M32 494l10-13M50 494l10-13M68 494l10-13M642 494l10-13M658 494l10-13" />
+  </g>
+
+  <g class="coupe__masse">
+    <!-- toiture en pente -->
+    <path d="M90 224L260 74L430 224L410 232L260 100L110 232Z" />
+    <!-- mur gauche, percé de deux fenêtres -->
+    <path d="M90 224H110V262H90ZM90 302H110V370H90ZM90 434H110V480H90Z" />
+    <!-- mur entre la maison et l'annexe -->
+    <path d="M410 224H430V320H410ZM412 340H428V376H412ZM412 448H428V460H412Z" />
+    <!-- planchers -->
+    <path d="M110 320H410V334H110Z" />
+    <path d="M110 224H410V232H110Z" />
+    <!-- toit plat de l'annexe et son acrotère -->
+    <path d="M430 320H626V308H640V340H430Z" />
+    <!-- mur de l'annexe, grande baie -->
+    <path d="M610 340H630V366H610ZM610 442H630V480H610Z" />
+    <!-- dalle et fondations -->
+    <path d="M110 460H610V480H110Z" />
+    <path d="M84 480H116V508H84ZM404 480H436V508H404ZM604 480H636V508H604Z" />
+  </g>
+
+  <g class="coupe__fin">
+    <!-- menuiseries -->
+    <path d="M97 262V302M103 262V302M97 370V434M103 370V434M617 366V442M623 366V442" />
+    <!-- escalier -->
+    <path d="M250 460V444H266V428H282V412H298V396H314V380H330V364H346V348H362V334" />
+    <!-- couverture -->
+    <path d="M80 224L260 65L440 224" />
+    <!-- lucarne du grenier, table, plan de travail -->
+    <path d="M232 224V190H288V224M260 190V224" />
+    <path d="M140 420H214M148 420V460M206 420V460" />
+    <path d="M470 426H566V460M518 426V460M470 426V460" />
+  </g>
+
+  {reperes.length > 0 && <g class="coupe__repere">{reperes.flatMap((r) => formes[r]).map((d) => <path d={d} />)}</g>}
+
+  {Object.entries(couches).map(([id, ds]) => (
+    <g class="trace" data-trace={id}>
+      {ds.map((d) => <path class="trace__bande" d={d} pathLength="1" />)}
+      {ds.map((d) => <path class="trace__net" d={d} pathLength="1" />)}
+    </g>
+  ))}
+
+  <g class="trace trace--enveloppe" data-enveloppe>
+    <path class="trace__bande" d={enveloppe} pathLength="1" />
+    <path class="trace__net" d={enveloppe} pathLength="1" />
+  </g>
+
+  {fixes.length > 0 && <g class="trace trace--fixe">{fixes.map((d) => <path class="trace__net" d={d} />)}</g>}
+
+  <!-- aperçu du trait au survol ou au focus d'une case ou d'une pastille (pointillé, avant le choix) -->
+  {Object.entries(couches).map(([id, ds]) => <g class="apercu" data-apercu={id}>{ds.map((d) => <path d={d} />)}</g>)}
+
+  {numeros && postes.map((p) => <g class="bulle" data-bulle={p.id}><path d={bulles[p.id].d} /></g>)}
+</svg>
+{numeros && (
+  <fieldset class="marques">
+    <legend class="sr-only">Les postes à traiter : touchez une pastille sur la coupe</legend>
+    {postes.map((p) => (
+      <label class:list={['marque', p.id === 'murs' && 'marque--gauche']} style={pct(bulles[p.id].x, bulles[p.id].y)}>
+        <input type="checkbox" name="postes" value={p.id} id={`pastille-${p.id}`} data-poste-case />
+        <span class="marque__numero" aria-hidden="true">{p.numero}</span>
+        <span class="marque__nom">{p.nom}</span>
+      </label>
+    ))}
+  </fieldset>
+)}

@@ -1,0 +1,44 @@
+---
+// Parcours principal : la demande de devis. Page de contact en même temps (téléphone, e-mail, adresse).
+import Base from '../layouts/Base.astro';
+import FormDevis from '../components/FormDevis.astro';
+import { site, textes, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+---
+<Base theme="lin" title="Devis et contact" description={`Demander un devis à ${e.nom} : par téléphone au ${e.telephone}, par e-mail ou via le formulaire.`}>
+  <header class="tete">
+    <h1 class="titre-mega">{textes.devisTitre}</h1>
+    <p class="lead">{textes.devisChapo}</p>
+  </header>
+
+  <section class="bande vert devis-b" data-zone-services aria-labelledby="devis-parties">
+    <div class="grille">
+      <div class="grille__colonne devis-b__colonne">
+        <h2 class="titre-l" id="devis-parties">{textes.devisPartiesTitre}</h2>
+        <p class="devis-b__intro">{textes.devisPartiesTexte}</p>
+        <ul class="allumes" aria-label="Services des parties cochées (exemple)">
+          {site.services.map((s) => <li class="allumes__li" data-service={s.id}><a href={u(`/services/#${s.id}`)}>{s.nom}</a></li>)}
+        </ul>
+        <p class="colonne__note">{textes.noteServices}</p>
+      </div>
+      <div class="grille__reste"><FormDevis complet /></div>
+    </div>
+  </section>
+
+  <section class="bande">
+    <div class="grille">
+      <div class="grille__colonne stack">
+        <h2 class="titre-l">Coordonnées</h2>
+        <p><a class="link" href={telHref()}>{e.telephone}</a></p>
+        {e.email && <p><a class="link" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        <p>{adresseLigne()}</p>
+        {e.horaires_bureau && <dl class="horaires">{e.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>}
+      </div>
+      <div class="grille__reste stack">
+        <h2 class="titre-l">Questions fréquentes</h2>
+        <div>{site.faq.map((f) => <details class="question"><summary>{f.q}</summary><p>{f.r}</p></details>)}</div>
+      </div>
+    </div>
+  </section>
+</Base>

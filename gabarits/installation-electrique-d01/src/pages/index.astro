@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import Forfaits from '../components/Forfaits.astro';
+import Faq from '../components/Faq.astro';
+import Appel from '../components/Appel.astro';
+import { site, textes, telHref, scenes } from '../data/site';
+import { u } from '../lib/url';
+const { entreprise, conformite, engagements } = site;
+const garantie = engagements?.find((e) => e.titre.includes('garantie'));
+---
+<Base photo={scenes.accueil.photo}>
+  <Scene variante="accueil" {...scenes.accueil}>
+    <h1 slot="titre" class="scene__h1">
+      <span class="si-coupe">{textes.accroche.valeur}</span>
+      <span class="si-allume">{textes.consigne.valeur}</span>
+    </h1>
+    <p class="scene__numero"><a href={telHref()}>{entreprise.telephone}</a></p>
+    <div class="scene__etats">
+      <p class="si-coupe scene__invite">Appelez, ou relevez le levier.</p>
+      <div class="si-allume">
+        <div class="actions">
+          <a class="btn btn--primaire" href={telHref()}>Appeler</a>
+          <a class="btn" href={u('/devis/')}>Demander un devis</a>
+        </div>
+        <p class="exemple">{textes.consigneNote.valeur}</p>
+      </div>
+    </div>
+  </Scene>
+
+  <section class="phrase wrap">
+    <p class="phrase__texte" data-mots>{textes.phrase.valeur.split(' ').map((m) => <><span>{m}</span>{' '}</>)}</p>
+    <p><a class="link" href={u('/services/')}>Toutes les situations prises en charge</a></p>
+  </section>
+
+  <section class="section wrap">
+    <h2>Ce que ça coûte, au départ</h2>
+    <Forfaits />
+  </section>
+
+  <Appel />
+
+  <section class="section wrap deux">
+    <div class="stack">
+      <h2>Garanties et conformité</h2>
+      {garantie && <p><strong>{garantie.titre}.</strong> {garantie.texte}</p>}
+      <p class="exemple">{textes.certifications.valeur}</p>
+      <p><a class="link" href={u('/certifications/')}>Certifications et garanties</a></p>
+    </div>
+    <div class="stack">
+      <ol class="etapes">
+        {conformite.etapes.map((e) => <li><h3>{e.titre}</h3><p>{e.texte}</p></li>)}
+      </ol>
+      <p><strong>Vente avec rapport négatif :</strong> {conformite.delai_legal}.</p>
+      <p><a class="link" href={u('/conformite/')}>La mise en conformité RGIE</a></p>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2>Questions</h2>
+    <Faq />
+  </section>
+</Base>
+
+<script>
+  // La phrase passe du gris (≥ 3:1, grand texte) à l'encre mot à mot, au défilement (scrub). Sans JS ou en reduced motion : encre pleine.
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onPage, prefersReducedMotion } from '../engine';
+  gsap.registerPlugin(ScrollTrigger);
+  onPage(() => {
+    const mots = document.querySelectorAll<HTMLElement>('[data-mots] > span');
+    if (!mots.length || prefersReducedMotion()) return;
+    gsap.fromTo(mots, { color: '#84837a' }, {
+      color: '#1b1c18',
+      ease: 'none',
+      stagger: 0.5,
+      scrollTrigger: { trigger: mots[0].parentElement, start: 'top 78%', end: 'bottom 42%', scrub: 0.4 },
+    });
+  });
+</script>

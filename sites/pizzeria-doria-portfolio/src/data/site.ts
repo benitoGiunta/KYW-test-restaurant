@@ -68,10 +68,10 @@ export const site: Restaurant = {
   reseaux: [{ nom: 'Facebook', url: 'https://www.facebook.com/pizzeriadoria/' }],
   carte: carteJson as Categorie[],
   histoire: [
-    "Ouverte en octobre 2017, la Pizzeria Doria est gérée par Rocco et Luigi. Une histoire de famille.",
-    "Depuis mai 2023, la maison a pris ses quartiers dans une ancienne banque restaurée, à Malonne. On s’y attable dans la « salle des coffres », entre les casiers métalliques d'origine, les tables en bois et les chaises noires.",
-    "À la carte : quarante-cinq pizzas et pains, des pâtes fraîches bio signées Eggusto en option, des viandes italiennes et des antipasti. Le fior di latte sans lactose se demande à la commande, et chaque plat se prend sur place ou à emporter.",
-    "Côté verre, Luigi choisit la sélection de vins au verre, la carte des vins est italienne, et la bière vient du coin : la Philomène de Malonne et la Vulpio de Wépion.",
+    "Rocco et Luigi gèrent la Pizzeria Doria, ouverte en octobre 2017.",
+    "Depuis mai 2023, la maison occupe une ancienne banque restaurée, à Malonne. On s’y attable dans la « salle des coffres », entre les casiers métalliques d'origine, les tables en bois et les chaises noires.",
+    "La carte compte quarante-cinq pizzas et pains, des pâtes fraîches bio signées Eggusto en option, des viandes italiennes et des antipasti. Le fior di latte sans lactose se demande à la commande, et chaque plat se prend sur place ou à emporter.",
+    "Luigi choisit les vins au verre et la carte des vins est italienne. Les bières sont locales, avec la Philomène de Malonne et la Vulpio de Wépion.",
   ],
   equipe: [
     { nom: 'Rocco', role: 'Gérant', placeholder: false },

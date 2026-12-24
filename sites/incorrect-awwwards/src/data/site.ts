@@ -52,7 +52,7 @@ export const trio = [
 
 export const equipe = [
   { initiale: 'A', nom: 'Alexandre Hocquet', role: 'En cuisine', texte: 'Ancien boulanger, diplômé de l’école hôtelière de Namur. Passé par L’Air du Temps à Liernu, Bon-Bon à Bruxelles et Les Terres d’ici à La Hulpe.' },
-  { initiale: 'E', nom: 'Estelle', role: 'Accueil et salle', texte: 'Elle reçoit, elle fait sourire, elle tient la salle. Son nom de famille n’est pas public.' },
+  { initiale: 'E', nom: 'Estelle', role: 'Accueil et salle', texte: 'Elle accueille les clients et s’occupe de la salle.' },
 ] as const;
 
 export const presse = [

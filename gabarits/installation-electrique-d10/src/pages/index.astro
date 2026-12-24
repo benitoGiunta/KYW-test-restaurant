@@ -1,0 +1,140 @@
+---
+import Base from '../layouts/Base.astro';
+import Maquette from '../components/Maquette.astro';
+import Preuve from '../components/Preuve.astro';
+import Etapes from '../components/Etapes.astro';
+import Questions from '../components/Questions.astro';
+import FormDevis from '../components/FormDevis.astro';
+import Urgence from '../components/Urgence.astro';
+import { site, maquette, service, telHref } from '../data/site';
+import { u } from '../lib/url';
+const { services, conformite, zone, avis, faq } = site;
+---
+<Base>
+  <section class="wrap atelier">
+    <Maquette variante="accueil" etat="midi" />
+    <div class="atelier__panneau">
+      <h1>{maquette.accroche}</h1>
+      <p class="lead">{maquette.intro}</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/devis/')}>Chiffrer mon installation</a>
+        <a class="btn" href={telHref()}>Appeler</a>
+      </div>
+      {maquette.appareils.map((a) => {
+        const s = service(a.service);
+        return (
+          <section class="fiche" id={`fiche-${a.id}`} hidden aria-labelledby={`titre-${a.id}`}>
+            <button type="button" class="fiche__fermer" data-fermer>Fermer</button>
+            <h2 id={`titre-${a.id}`} tabindex="-1">{a.titre}</h2>
+            <p><strong>{s.situation}</strong></p>
+            <p>{s.resume}</p>
+            <ul>{s.inclus.map((i) => <li>{i}</li>)}</ul>
+            {a.id === 'borne' && <p class="muted">Méthode : {site.methode.map((m) => m.titre).join(', ')}.</p>}
+            {s.fourchette && <p>{s.fourchette}</p>}
+            <div class="actions">
+              <a class="btn btn--primary" href={`${u('/devis/')}?equipement=${a.id}`}>Chiffrer cet équipement</a>
+              <a class="link" href={u(a.page)}>Voir la page</a>
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  </section>
+
+  <Urgence />
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-reveal>Sur le terrain</h2>
+      <Preuve />
+      <p><a class="link" href={u('/realisations/')}>Toutes les réalisations</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-reveal>Une borne, en trois étapes</h2>
+      <Etapes />
+      <p>Le délestage dynamique adapte la puissance de charge à la limite de votre compteur. Toute borne doit être déclarée au gestionnaire de réseau (comme ORES). <a class="link" href={u('/bornes/')}>Les bornes en détail</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap deux">
+      <div class="stack">
+        <h2 class="section__title" data-reveal>Garanties et conformité</h2>
+        <p><span class="illustratif">Certifications à confirmer (illustratif)</span></p>
+        <p>Câblage structuré : garantie 5 ans sur les travaux et 2 ans sur les équipements.</p>
+        <p>RGIE : {conformite.etapes.map((e) => e.titre.toLowerCase()).join(', ')}. Après une vente, {conformite.delai_legal.replace('à partir de la date de vente si le rapport est négatif', 'pour se mettre en ordre si le rapport est négatif')}.</p>
+        <p><a class="link" href={u('/conformite/')}>Mise en conformité RGIE</a></p>
+        <p><a class="link" href={u('/garanties/')}>Certifications et garanties</a></p>
+      </div>
+      <div class="stack">
+        <h3>Zone d’intervention</h3>
+        <ul class="etiquettes">{zone.communes.map((c) => <li>{c}</li>)}</ul>
+        <p><a class="link" href={u('/zone/')}>{zone.note}</a></p>
+        {avis?.[0] && <blockquote class="avis">« {avis[0].texte} »<cite>{avis[0].auteur}, avis publié sur le site de l’entreprise</cite></blockquote>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-reveal>Tout le reste de l’électricité aussi</h2>
+      <ul class="etiquettes">{services.map((s) => <li><a class="link" href={`${u('/services/')}#${s.id}`}>{s.nom}</a></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-reveal>{faq.length} questions</h2>
+      <Questions />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-reveal>Devis énergie</h2>
+      <FormDevis />
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const m = document.querySelector<HTMLElement>('.maquette--accueil');
+    if (!m) return;
+    const off = new AbortController();
+    const fiches = [...document.querySelectorAll<HTMLElement>('.fiche')];
+    const liens = [...m.querySelectorAll<HTMLAnchorElement>('[data-appareil]')];
+    const fermer = () => {
+      const actif = liens.find((l) => l.getAttribute('aria-current') === 'true');
+      fiches.forEach((f) => (f.hidden = true));
+      liens.forEach((l) => l.removeAttribute('aria-current'));
+      delete m.dataset.focus;
+      actif?.focus();
+    };
+    liens.forEach((l) => l.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      e.stopPropagation(); // le routeur ne doit pas suivre ce lien
+      const id = l.dataset.appareil!;
+      fiches.forEach((f) => (f.hidden = f.id !== `fiche-${id}`));
+      liens.forEach((x) => x.toggleAttribute('aria-current', false));
+      l.setAttribute('aria-current', 'true');
+      m.dataset.focus = id;
+      try {
+        const t: string[] = JSON.parse(sessionStorage.getItem('appareils') || '[]');
+        sessionStorage.setItem('appareils', JSON.stringify([...new Set([...t, id])]));
+      } catch {}
+      document.querySelector<HTMLInputElement>(`[data-devis] [value="${id}"]`)?.setAttribute('checked', '');
+      const coche = document.querySelector<HTMLInputElement>(`[data-devis] [value="${id}"]`);
+      if (coche) coche.checked = true;
+      document.querySelector<HTMLElement>(`#titre-${id}`)?.focus({ preventScroll: matchMedia('(max-width: 767px)').matches });
+    }, { signal: off.signal }));
+    document.querySelectorAll('[data-fermer]').forEach((b) => b.addEventListener('click', fermer, { signal: off.signal }));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && m.dataset.focus) fermer(); }, { signal: off.signal });
+    return () => off.abort();
+  });
+</script>

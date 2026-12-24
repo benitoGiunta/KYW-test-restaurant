@@ -56,7 +56,7 @@ export const site: Domaine = {
   },
   reseaux: [],
   histoire: [
-    "Depuis 2017, les propriétaires accueillent au Domaine de la Bergerie des hôtes de passage et des mariages. Leur idée tient en peu de mots : vous recevoir chez eux.",
+    "Depuis 2017, les propriétaires reçoivent chez eux, au Domaine de la Bergerie à Lives-sur-Meuse, des hôtes de passage et des mariages.",
     "La presse locale a suivi la maison : La DH évoquait en 2013 l'ancien restaurant du lieu, L'Avenir présentait en 2017 les nouveaux propriétaires. Aujourd'hui, la Bergerie reçoit des hôtes en chambres, des cérémonies et des séminaires.",
   ],
   photos: [
@@ -114,9 +114,9 @@ export const site: Domaine = {
   mariage: {
     intro: "Depuis 2017, la Bergerie reçoit des mariages. Parce que ce moment passe trop vite, les propriétaires privatisent le domaine pour un weekend complet.",
     etapes: [
-      { nom: 'La cérémonie au jardin', texte: 'Arche fleurie, bancs sous les arbres, cérémonie laïque : le jardin se prête à la cérémonie en plein air.' },
+      { nom: 'La cérémonie au jardin', texte: 'Le jardin accueille les cérémonies laïques en plein air, avec une arche fleurie et des bancs sous les arbres.' },
       { nom: 'La véranda', texte: 'Une véranda vitrée pour dresser les tables, servir le cocktail ou installer un salon.' },
-      { nom: 'Le weekend', texte: 'Le domaine est privatisé pour vous le temps d\'un weekend complet, plutôt que d\'une seule journée.' },
+      { nom: 'Le weekend', texte: 'Le domaine est privatisé pour vous le temps d\'un weekend complet.' },
       { nom: 'La visite', texte: 'Une visite de 30 minutes se programme avec les propriétaires pour découvrir les lieux et poser vos questions.' },
     ],
     brochureNote: 'La brochure Mariage (PDF explicatif et tarifaire) et le calendrier se trouvent sur le site actuel de la maison.',
@@ -139,8 +139,8 @@ export const site: Domaine = {
   activites: [
     { nom: 'La Citadelle de Namur', texte: "La plus belle citadelle d'Europe, selon le site de la maison." },
     { nom: 'Les musées', texte: 'Musée Félicien Rops et Musée Trema.' },
-    { nom: 'Le marché du samedi', texte: 'Marché à Namur le samedi.' },
-    { nom: 'Les caves à vin', texte: 'Caves à vins dans les souterrains de Namur.' },
+    { nom: 'Le marché du samedi', texte: 'À Namur.' },
+    { nom: 'Les caves à vin', texte: 'Dans les souterrains de Namur.' },
     { nom: 'Loisirs et brocantes', texte: 'Balades, loisirs et brocantes des environs.' },
   ],
   presse: [

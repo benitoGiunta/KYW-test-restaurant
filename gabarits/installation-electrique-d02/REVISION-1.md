@@ -1,0 +1,22 @@
+# Révision 1 : installation-electrique-d02 (« Tas de chantiers »)
+
+Entrée : `JURY-1.md` (1 F1, 6 F2, 3 F3). Build : `scripts/q.sh d02-rev1-build node scripts/build-site.mjs gabarits/installation-electrique-d02`
+(24 pages, OK). Mesures : scripts jetables du scratchpad sur le port 4512 (journaux `.logs/d02-rev1-mesure.log`, `.logs/d02-rev1-m2.log`).
+
+| # | Correction | État | Preuve |
+|---|---|---|---|
+| 1 | F1 légende recouverte par la photo inclinée (pages intérieures) | **fait** | `Tas.astro` : la hauteur du petit tas suit les proportions réelles des photos (`dimensions.json`) + marge de rotation ; les `top` sont recalculés. Écart mesuré entre le bas des photos et la note : 25 px (Conformité, Dépannage), 45 px (Conformité RGIE), 15 px à 390 ; plus aucun chevauchement. |
+| 2 | F2 nav mobile coupée, en-tête de 224 px | **fait** | Sous 1024 px : une rangée logo + Devis + Appeler + Menu (`<details class="menu">`, navigation dépliée sous l'en-tête, sans JS). En-tête mesuré à 73 px à 360 et 390 (était sur deux rangées) ; bouton Menu x 284-344 à 360, 314-374 à 390 ; `scrollWidth - innerWidth` = 0. Capture du menu ouvert vérifiée. |
+| 3 | F2 héros intérieurs identiques, bande vide sous les boutons, même photo de tableau | **fait** | Chaque page reçoit son verbe en capitales géantes dans la rangée sous les boutons (`EnTete.astro`, `verbes` dans `site.ts` : VÉRIFIER, RÉTABLIR, CHIFFRER, DÉCRIRE…), comme ÉCLAIRER/CÂBLER à l'accueil ; padding bas de l'entête 5u → 3u. Photos : Dépannage → tableau domotique, Autoconstruction → suspensions, Conformité RGIE → tableaux domotique + électrique (2 tirages). |
+| 4 | F2 fiches de réalisation tautologiques, sans filtre | **fait** | Textes réécrits d'après ce que montrent les photos (8 fiches, aucune donnée inventée) ; un texte qui redit le titre n'est plus affiché (2 fiches : chapelle, magasin) ; commune/année affichées quand connues ; filtre par type (5 boutons pilule) : 12 fiches → 1 sur « Bornes ». Commune et année absentes des données pour 11 fiches : rien affiché. |
+| 5 | F2 Dépannage sans consignes, plages ni zone | **fait** | Section « En attendant » (4 consignes générales, pastille illustratif) et « Quand et où » (horaires réels lun-ven 7 h-18 h, plages hors heures « à confirmer » illustratif, 6 communes + lien zone, bouton Appeler). Capture `dep-1440`. |
+| 6 | F2 devis en une colonne, champ fichier anglais, sans délai ni visite | **fait** | `FormDevis.astro` en 3 étapes (Vos travaux / Vos documents / Vous joindre), « Étape n sur 3 », Suivant valide l'étape, focus sur le premier champ ; sans JS les 3 blocs restent visibles. Champ fichier habillé : bouton « Choisir un fichier / des photos » + « Aucun fichier choisi » (natif à opacité 0). Délai « Réponse sous deux jours ouvrables » et case « visite technique », tous deux pastille illustratif. Mesuré : étape 2 visible seule, focus `pv_controle`. |
+| 7 | F2 tas du héros en rangées ; 4 lignes sans vignette | **fait** | Positions bureau reprises : rotations 3 à 9° (étaient 2 à 6°), rangées cassées, 3 tirages débordent vers la phrase (x/y négatifs) ; mesuré sans collision avec les boutons (tas x ≥ 576, boutons ≤ 493) ni la phrase. Lignes sans photo propre : vignette du chantier voisin (`vignette--voisine`, alt « Autre chantier Dyvelec : … », hors signature) → 0 ligne sans vignette sur 14. |
+| 8 | F3 bande vide sous le tas mobile | **fait** | `aspect-ratio` du tas mobile 1/0.9 → 1/0.8 (bas des photos à ~0,75 de la largeur) ; bande ~90 → ~60 px. |
+| 9 | F3 logo sans survol, onglet « Particulier » soulignement seul | **fait** | Logo : lettrage qui s'ouvre (letter-spacing 0,06em) + cuivre clair au survol et au focus. Filtres public : pilules filetées, survol cuivre profond, actif plein blanc chaud. |
+| 10 | F3 phrases répétées | **non fait** | « à partir de 55 € HTVA » (2 fois à l'accueil) et la légende d'Annevoie (3 fois à l'accueil) restent : coût > une ligne. Le texte de la fiche Annevoie ne redit plus son titre. |
+
+Contrôles : noindex et pied KYW présents (accueil, devis) ; `scrollWidth - innerWidth` = 0 à 360, 390 et 1440 sur les pages mesurées.
+Hauteur de page à 390 : l'en-tête perd ~40 px par page, le devis se raccourcit (étapes) ; les entêtes intérieurs gagnent la rangée du verbe (~60 px).
+Reste pour le jury 2 : juger le verbe d'entête (taille plafonnée à 8rem, il ne chevauche pas la photo sur bureau, pour ne pas recouvrir la note),
+le ressenti du tas plus jeté pendant le rangement.

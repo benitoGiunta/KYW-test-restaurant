@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Titre from '../components/Titre.astro';
+import Appel from '../components/Appel.astro';
+import Rail from '../components/Rail.astro';
+import { site } from '../data/site';
+const auto = site.services.find((s) => s.id === 'autoconstruction')!;
+const transparence = site.engagements?.find((e) => e.titre === 'Transparence des tarifs');
+---
+<Base title="Tarifs" description="Tarifs de départ publiés par Dyvelec, hors TVA : dépannage et rénovation dès 55 €, installation dès 75 €, conformité dès 150 €.">
+  <div class="wrap page">
+    <Titre petit blanc="Tarifs de départ." orange="Hors TVA." />
+    <ul class="tarifs">
+      {site.forfaits?.map((f) => (
+        <li>
+          <h2>{f.nom}</h2>
+          <p class="prix">{f.a_partir_de ? `à partir de ${f.a_partir_de.replace(' €', '\u00a0€')}` : 'Sur devis'}</p>
+          <ul>{f.inclus.map((v) => <li>{v}</li>)}</ul>
+        </li>
+      ))}
+      <li>
+        <h2>{auto.nom}</h2>
+        <p class="prix">{auto.fourchette?.replace(' €', '\u00a0€')}</p>
+        <ul>{auto.inclus.map((v) => <li>{v}</li>)}</ul>
+      </li>
+    </ul>
+    {transparence && <p class="lead">{transparence.texte}</p>}
+    <Appel />
+  </div>
+  <Rail />
+</Base>

@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import Para from '../../components/Para.astro';
+import Annot from '../../components/Annot.astro';
+import { matieres, avocats, cabinet, telHref, type Matiere } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: Matiere };
+const description = `${m.nom} au cabinet Humblet, Saint-Servais (Namur) : ${m.points.join(', ')}.`;
+---
+<Base title={m.nom} description={description} folio="§ 2 Matières">
+  <Para num="2" titre="Matière" premier>
+    <p class="muted petit">Matière · <a class="link" href={u('/matieres/')}>toutes les matières</a></p>
+    <h1>{m.nom}</h1>
+    {m.texte && <p>{m.texte}</p>}
+    <h2>Ce que le cabinet <Annot>traite</Annot></h2>
+    <ul class="registre">{m.points.map((p) => <li><p class="ligne"><span class="ligne__titre">{p}</span></p></li>)}</ul>
+    <p slot="marge" class="note">Votre question n’y figure pas ? Appelez le secrétariat.</p>
+  </Para>
+  <Para num="3" titre="En parler">
+    <h2>En <Annot>parler</Annot> au cabinet</h2>
+    <p>Appelez le <a class="link" href={telHref()}>{cabinet.telephone}</a> ou préparez votre demande. La méthode de calcul des honoraires est établie avec vous lors du premier entretien : <a class="link" href={u('/honoraires/')}>honoraires et frais</a>.</p>
+    <h3>Les avocats du cabinet</h3>
+    <ul class="registre">{avocats.map((a) => <li><a class="ligne" href={u(`/avocats/${a.id}/`)}><span class="ligne__titre">{a.nom}</span><span class="ligne__detail">{a.role}</span><span aria-hidden="true">→</span></a></li>)}</ul>
+  </Para>
+</Base>

@@ -19,7 +19,6 @@ export function registerDrivers() {
   onPage(empile);
   onPage(galerie);
   onPage(marquee);
-  onPage(idle);
   onPage(disque);
 }
 
@@ -131,7 +130,6 @@ function empile() {
   const items = q('[data-empile-item]', section);
   const prix = section.querySelector<HTMLElement>('[data-empile-prix]');
   if (prefersReducedMotion() || !couches.length) { items.forEach((i) => i.classList.add('is-on')); return; }
-  const split = prix ? SplitText.create(prix, { type: 'chars', aria: 'none' }) : null;
   const tl = gsap.timeline({
     scrollTrigger: { trigger: section.closest<HTMLElement>('.empile') ?? section, start: 'top 56px', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
       onUpdate: (st) => { const n = Math.floor(((st.animation?.time() ?? 0) - 0.3) / 0.9) + 1; items.forEach((it, i) => it.classList.toggle('is-on', i < n)); } },
@@ -139,9 +137,10 @@ function empile() {
   couches.forEach((c, i) => {
     tl.fromTo(c, { yPercent: -60, rotate: i % 2 ? 8 : -8, autoAlpha: 0, transformOrigin: '50% 50%' }, { yPercent: 0, rotate: 0, autoAlpha: 1, duration: 1, ease: ease.spring }, i * 0.9);
   });
-  if (split) tl.from(split.chars, { yPercent: 110, autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: ease.spring }, couches.length * 0.9 - 0.2);
+  // Le prix claque d'un bloc : jamais de prix partiel à l'écran (lettre par lettre affichait « ,50 € »).
+  if (prix) tl.fromTo(prix, { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.6, ease: ease.spring }, couches.length * 0.9 - 0.2);
   tl.to({}, { duration: 0.4 });
-  return () => { split?.revert(); items.forEach((i) => i.classList.remove('is-on')); };
+  return () => { items.forEach((i) => i.classList.remove('is-on')); };
 }
 
 /* Galerie inclinée : pan horizontal épinglé (desktop), scroll-snap natif (mobile, CSS). */
@@ -174,51 +173,22 @@ function galerie() {
   return () => section.removeEventListener('focusin', onFocus);
 }
 
-/* Marquee de la carte : un ticker, vitesse liée à la vélocité de scroll. Reduced : fixe. */
+/* Marquee de la carte : avance avec le défilement de la page, jamais seule. Reduced : fixe. */
 function marquee() {
   const piste = document.querySelector<HTMLElement>('[data-marquee]');
   if (!piste || prefersReducedMotion()) return;
-  let moitie = piste.scrollWidth / 2;
-  const mesure = () => { moitie = piste.scrollWidth / 2; };
-  document.fonts.ready.then(mesure); // la police change la largeur : sans re-mesure, le raccord de la boucle saute
-  window.addEventListener('resize', mesure);
-  let x = 0;
-  let v = 0;
-  const off = onScroll((s) => { v = s.velocity; });
-  const tick = (_t: number, dt: number) => {
-    x -= (0.06 + Math.min(Math.abs(v), 40) * 0.01) * dt;
-    if (x <= -moitie) x += moitie;
-    piste.style.transform = `translate3d(${x}px,0,0)`;
-  };
-  gsap.ticker.add(tick);
-  return () => { gsap.ticker.remove(tick); off(); window.removeEventListener('resize', mesure); };
-}
-
-/* Idle : un seul objet lévite (le plat du hero, ±6 px), pause hors écran, rien en reduced. */
-function idle() {
-  const plat = document.querySelector<HTMLElement>('[data-levite]');
-  if (!plat || prefersReducedMotion()) return;
-  const t = gsap.to(plat, { y: -6, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  ScrollTrigger.create({ trigger: plat, start: 'top bottom', end: 'bottom top', onToggle: (st) => (st.isActive ? t.play() : t.pause()) });
-}
-
-/* Disque CTA : rotation continue sur le ticker, ×3 au survol, immobile en reduced. */
-function disque() {
-  const disques = q('[data-disque]');
-  if (!disques.length || prefersReducedMotion()) return;
-  const offs: (() => void)[] = [];
-  disques.forEach((d) => {
-    const svg = d.querySelector<SVGElement>('[data-disque-texte]');
-    if (!svg) return;
-    let a = 0;
-    let vitesse = 1;
-    const tick = (_t: number, dt: number) => { a = (a + 0.018 * vitesse * dt) % 360; svg.style.transform = `rotate(${a}deg)`; };
-    const on = () => { vitesse = 3; };
-    const offh = () => { vitesse = 1; };
-    gsap.ticker.add(tick);
-    d.addEventListener('pointerenter', on);
-    d.addEventListener('pointerleave', offh);
-    offs.push(() => { gsap.ticker.remove(tick); d.removeEventListener('pointerenter', on); d.removeEventListener('pointerleave', offh); });
+  const off = onScroll(({ y }) => {
+    piste.style.transform = `translate3d(${-((y * 0.4) % (piste.scrollWidth / 2))}px,0,0)`;
   });
-  return () => offs.forEach((f) => f());
+  return () => off();
+}
+
+/* Disque CTA : tourne avec le défilement de la page, jamais seul. Immobile en reduced. */
+function disque() {
+  const textes = q('[data-disque-texte]');
+  if (!textes.length || prefersReducedMotion()) return;
+  const off = onScroll(({ y }) => {
+    textes.forEach((svg) => { (svg as HTMLElement).style.transform = `rotate(${(y * 0.15) % 360}deg)`; });
+  });
+  return () => off();
 }

@@ -3,8 +3,12 @@
 // plus la galerie des gabarits du portfolio. Source : data/restaurants.json et la présence de dist/<slug>/<variante>/index.html.
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, cpSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { portfolio, slugsPortfolio } from './portfolio.mjs';
+const autres = slugsPortfolio().map((s) => `${s}-`);
 const racine = resolve(new URL('..', import.meta.url).pathname);
-const tous = existsSync(join(racine, 'data/restaurants.json')) ? JSON.parse(readFileSync(join(racine, 'data/restaurants.json'), 'utf8')) : [];
+const lireJson = (f) => existsSync(join(racine, f)) ? JSON.parse(readFileSync(join(racine, f), 'utf8')) : [];
+// Cabinets d'avocats (23/12/2026) : data/avocats.json, mêmes champs utiles (slug, nom, site_actuel, campagne, sous_titre).
+const tous = [...lireJson('data/restaurants.json'), ...lireJson('data/avocats.json')];
 const restos = tous.filter((r) => r.selection !== 'reserve');
 // Lots affichés en onglets : lot 1 = restaurants de la phase de conception des agents (selection « retenu », sans campagne) ;
 // puis un onglet par campagne (agents/production/campagnes/<campagne>.json : champs lot, run, file).
@@ -18,12 +22,13 @@ const LOTS = [
 ];
 const variantes = [['portfolio', 'Portfolio'], ['awwwards', 'Awwwards'], ['legacy', 'Inspi legacy']];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const gabarits = existsSync(join(racine, 'dist/gabarits')) ? readdirSync(join(racine, 'dist/gabarits')).filter((g) => existsSync(join(racine, 'dist/gabarits', g, 'index.html')) && existsSync(join(racine, 'gabarits', g, 'RAPPORT.md'))).sort() : [];
+const gabarits = existsSync(join(racine, 'dist/gabarits')) ? readdirSync(join(racine, 'dist/gabarits')).filter((g) => !autres.some((p) => g.startsWith(p)) && existsSync(join(racine, 'dist/gabarits', g, 'index.html')) && existsSync(join(racine, 'gabarits', g, 'RAPPORT.md'))).sort() : [];
+const metiers = await portfolio();
 const ligne = (r, i) => {
   const liens = r.selection === 'reserve' ? '<span class="v v-attente" title="Dans la file de la campagne, pas encore lancé">à venir</span>' : variantes.map(([v, label]) => existsSync(join(racine, 'dist', r.slug, v, 'index.html'))
     ? `<a class="v v-${v}" href="/${r.slug}/${v}/">${label}</a>`
     : `<span class="v v-attente" title="En cours">${label}</span>`).join('');
-  return `<tr><td class="n">${i + 1}</td><td class="nom"><strong>${esc(r.nom)}</strong><br><small>${esc(r.type_cuisine || '')}${r.commune ? ' · ' + esc(r.commune) : ''}</small></td><td><a class="actuel" href="${esc(r.site_actuel)}" target="_blank" rel="noopener">${esc(r.site_actuel.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></td><td class="vs">${liens}</td></tr>`;
+  return `<tr><td class="n">${i + 1}</td><td class="nom"><strong>${esc(r.nom)}</strong><br><small>${esc(r.type_cuisine || r.sous_titre || '')}${r.commune ? ' · ' + esc(r.commune) : ''}</small></td><td><a class="actuel" href="${esc(r.site_actuel)}" target="_blank" rel="noopener">${esc(r.site_actuel.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></td><td class="vs">${liens}</td></tr>`;
 };
 const complet = (r) => variantes.every(([v]) => existsSync(join(racine, 'dist', r.slug, v, 'index.html')));
 const faits = restos.filter((r) => variantes.every(([v]) => existsSync(join(racine, 'dist', r.slug, v, 'index.html')))).length;
@@ -79,7 +84,9 @@ ${LOTS.map((l, i) => `<section id="${l.id}" role="tabpanel" aria-labelledby="t-$
 ${l.restos.map(ligne).join('\n') || '<tr><td colspan="4">Aucun restaurant pour l\'instant.</td></tr>'}
 </tbody></table></section>`).join('\n')}
 <script>(()=>{const t=[...document.querySelectorAll('.onglets [role=tab]')];const ouvre=(id)=>{t.forEach(b=>b.setAttribute('aria-selected',b.getAttribute('aria-controls')===id));document.querySelectorAll('section.lot').forEach(s=>s.hidden=s.id!==id)};t.forEach(b=>b.addEventListener('click',()=>{ouvre(b.getAttribute('aria-controls'));history.replaceState(null,'','#'+b.getAttribute('aria-controls'))}));const h=location.hash.slice(1);if(h&&document.getElementById(h))ouvre(h)})()</script>
-<h2><a href="/gabarits/">Collection de gabarits du portfolio</a> (${gabarits.length} publiés sur 15)</h2>
+<h2><a href="/portfolio/">Portfolios par métier</a></h2>
+<ul class="gab">${metiers.map((c) => `<li><a href="${c.url}">${esc(c.categorie)} (${c.nb_gabarits} gabarits)</a></li>`).join('')}</ul>
+<h2><a href="/gabarits/">Collection de gabarits des restaurants</a> (${gabarits.length} publiés sur 15)</h2>
 <ul class="gab">${gabarits.map((g) => `<li><a href="/gabarits/${g}/">${esc(g)}</a></li>`).join('') || '<li>En construction.</li>'}</ul>
 </main>
 <footer>KYW, filiale web de KYN · Namur · pages de démonstration non indexées · <a href="/suivi/">suivi du projet</a></footer>

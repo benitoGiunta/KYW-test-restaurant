@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import { site, telHref, adresseLigne, joursOuverts } from '../data/site';
+import { u } from '../lib/url';
+const { entreprise } = site;
+const jours = ['Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa', 'Di'];
+const semaine = entreprise.horaires_bureau?.find((h) => h.heures !== 'Fermé');
+---
+<Base title="Contact" description={`Contacter ${entreprise.nom} à ${entreprise.adresse.commune} : téléphone, e-mail, WhatsApp et horaires.`}>
+  <Tete titre="Contact" chiffre={`${joursOuverts.filter(Boolean).length}/7`} legende={semaine ? `jours ouverts, ${semaine.heures}` : 'jours ouverts'} n={7} nm={7}
+    cases={jours.map((j, i) => ({ n: j, etat: joursOuverts[i] ? 'plein' as const : 'barre' as const, label: joursOuverts[i] ? 'ouvert' : 'fermé' }))}>
+    <div class="actions">
+      <a class="btn btn--plein" href={telHref()}>Appeler le {entreprise.telephone}</a>
+      {entreprise.whatsapp && <a class="btn" href={entreprise.whatsapp} rel="noopener">WhatsApp</a>}
+    </div>
+  </Tete>
+
+  <section class="section">
+    <div class="wrap grid">
+      <div class="c-4 stack">
+        <h2>Écrire</h2>
+        {entreprise.email && <p><a href={`mailto:${entreprise.email}`}>{entreprise.email}</a></p>}
+        <p><a href={u('/devis/')}>Demander un devis avec votre PV</a></p>
+      </div>
+      <div class="c-4 stack">
+        <h2>Adresse</h2>
+        <p>{adresseLigne()}</p>
+        {entreprise.responsable && <p>{entreprise.responsable}</p>}
+        <p><a href={u('/zone/')}>Zone d’intervention</a></p>
+      </div>
+      <div class="c-4 stack">
+        <h2>Horaires</h2>
+        {entreprise.horaires_bureau && <dl class="horaires">{entreprise.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>}
+      </div>
+    </div>
+  </section>
+</Base>

@@ -113,6 +113,6 @@ export const avis = {
   precision: 'Tous les commentaires proviennent de clients Takeaway.com ayant commandé sur O-Poké.',
   liste: [
     { auteur: 'Héloïse', date: '7 août 2026', texte: 'Incroyable' },
-    { auteur: 'Solène', date: '8 juin 2026', texte: 'Oubli de boissons' },
+    { auteur: 'Solène', date: '2026', texte: 'Oubli de boissons' },
   ],
 };

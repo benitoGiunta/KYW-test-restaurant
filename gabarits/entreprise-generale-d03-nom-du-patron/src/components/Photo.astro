@@ -1,0 +1,12 @@
+---
+// Image de public/photos/ avec ses dimensions ; `src` tel qu'écrit dans les données ('photos/x.webp').
+// Variantes 640 et 960 px (`x-640.webp`, `x-960.webp`, générées à l'import) servie par srcset aux téléphones : LCP mobile.
+import { dimensions } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { src: string; alt: string; critical?: boolean; sizes?: string }
+const { src, alt, critical = false, sizes = '(max-width: 899px) 100vw, 50vw' } = Astro.props;
+const d = dimensions[src];
+const v = (w: number) => `${asset(src.replace(/\.webp$/, `-${w}.webp`))} ${w}w`;
+const srcset = d.largeur > 1100 ? `${v(640)}, ${v(960)}, ${asset(src)} ${d.largeur}w` : d.largeur > 700 ? `${v(640)}, ${asset(src)} ${d.largeur}w` : undefined;
+---
+<img src={asset(src)} srcset={srcset} sizes={srcset ? sizes : undefined} alt={alt} width={d.largeur} height={d.hauteur} loading={critical ? 'eager' : 'lazy'} decoding={critical ? 'sync' : 'async'} data-critical={critical ? '' : undefined} fetchpriority={critical ? 'high' : undefined} />

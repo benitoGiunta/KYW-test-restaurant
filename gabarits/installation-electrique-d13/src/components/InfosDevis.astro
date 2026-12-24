@@ -1,0 +1,21 @@
+---
+// Ce que le visiteur veut savoir avant d'envoyer : délai, visite, dépannage, et quoi faire en attendant.
+import { site, consignesPanne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const { devis, urgence, zone } = site;
+---
+<div class="infos stack">
+  <dl class="infos__liste">
+    <dt>Réponse au devis</dt><dd>{devis.delai_reponse ?? 'Sous 48 h ouvrables'} {!devis.delai_reponse && <span class="pastille">illustratif</span>}</dd>
+    <dt>Visite technique</dt><dd>{devis.visite_technique ? `Visite ${devis.visite_technique}` : 'Gratuite dans la zone, avant tout devis de borne'} {!devis.visite_technique && <span class="pastille">illustratif</span>}</dd>
+    {urgence.disponible && <><dt>Dépannage</dt><dd>{urgence.tarif_urgence}, déplacement {urgence.frais_deplacement ?? 'compris jusqu’à 15 km de Boninne'} {!urgence.frais_deplacement && <span class="pastille">illustratif</span>}</dd></>}
+    <dt>Zone</dt><dd><a class="link link-cable" href={u('/zone/')}>{zone.communes.length} communes, de Namur à Bruxelles</a></dd>
+  </dl>
+  {urgence.disponible && (
+    <div class="infos__panne">
+      <p class="infos__titre">Une panne ? <a class="link link-cable" href={telHref()}>{urgence.telephone}</a>. En attendant :</p>
+      <ol class="liste">{(urgence.consignes ?? consignesPanne).map((c) => <li>{c}</li>)}</ol>
+      <p class="muted">Consignes générales de sécurité.</p>
+    </div>
+  )}
+</div>

@@ -1,0 +1,71 @@
+---
+// Fiche d'ouverture (parcours principal) : formulaire papier, sans serveur, prépare un e-mail.
+import { site, matieres, dossier, telHref } from '../data/site';
+const choix = [...matieres.map((m) => m.nom), 'Autre ou je ne sais pas'];
+---
+<form class="fiche" data-fiche data-email={site.email} data-tel={site.telephone} data-endpoint="" method="dialog" novalidate>
+  <fieldset class="champ champ--large">
+    <legend>Vous êtes</legend>
+    <div class="cases">
+      <label><input type="radio" name="profil" value="Particulier" checked /> Particulier</label>
+      <label><input type="radio" name="profil" value="Entreprise" /> Entreprise</label>
+    </div>
+  </fieldset>
+  <div class="champ"><label for="f-matiere">Matière</label><select id="f-matiere" name="matiere">{choix.map((m) => <option>{m}</option>)}</select></div>
+  <div class="champ"><label for="f-pj">Assurance protection juridique</label><select id="f-pj" name="protection_juridique"><option>Je ne sais pas</option><option>Oui</option><option>Non</option></select></div>
+  <fieldset class="champ champ--large">
+    <legend>Rendez-vous souhaité</legend>
+    <div class="cases">
+      <label><input type="radio" name="lieu" value="Au cabinet" checked /> Au cabinet</label>
+      <label><input type="radio" name="lieu" value="Sur place" /> Sur place</label>
+      <label><input type="checkbox" name="samedi" value="oui" /> Plutôt un samedi</label>
+    </div>
+  </fieldset>
+  <div class="champ"><label for="f-nom">Nom</label><input id="f-nom" name="nom" autocomplete="name" aria-describedby="e-nom" required /><span class="erreur" id="e-nom">à compléter</span></div>
+  <div class="champ"><label for="f-tel">Téléphone</label><input id="f-tel" type="tel" name="telephone" autocomplete="tel" aria-describedby="e-tel" required /><span class="erreur" id="e-tel">à compléter</span></div>
+  <div class="champ champ--large"><label for="f-sit">Objet de votre demande, en quelques mots</label><textarea id="f-sit" name="objet" rows="3" aria-describedby="e-sit" required></textarea><span class="erreur" id="e-sit">à compléter</span></div>
+  <p class="champ champ--large mise-en-garde">{dossier.mise_en_garde}</p>
+  <p class="champ champ--large petit muted">La validation prépare un e-mail dans votre messagerie : rien n’est envoyé par ce site.</p>
+  <div class="champ champ--large actions"><button class="btn btn--stylo" type="submit" disabled>Préparer la fiche par e-mail</button></div>
+  <noscript><p class="champ champ--large">Sans JavaScript, la fiche ne peut pas préparer l’e-mail : appelez le <a class="link" href={telHref()}>{site.telephone}</a> ou écrivez à <a class="link" href={`mailto:${site.email}`}>{site.email}</a>.</p></noscript>
+  <p class="champ champ--large petit etat" data-etat role="status"></p>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-fiche]');
+    if (!form) return;
+    form.querySelector<HTMLButtonElement>('[type="submit"]')!.disabled = false;
+    const libelles: Record<string, string> = { profil: 'Vous êtes', matiere: 'Matière', protection_juridique: 'Assurance protection juridique', lieu: 'Rendez-vous', samedi: 'Plutôt un samedi', nom: 'Nom', telephone: 'Téléphone', objet: 'Objet de la demande' };
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      let premier: HTMLElement | null = null;
+      form.querySelectorAll<HTMLInputElement>('[required]').forEach((champ) => {
+        const vide = !champ.value.trim();
+        champ.closest('.champ')!.classList.toggle('is-erreur', vide);
+        champ.setAttribute('aria-invalid', String(vide));
+        if (vide) premier ??= champ;
+      });
+      const etat = form.querySelector<HTMLElement>('[data-etat]')!;
+      if (premier) {
+        etat.textContent = 'La fiche n’est pas complète : voyez les champs annotés.';
+        return (premier as HTMLElement).focus();
+      }
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${libelles[k] ?? k} : ${v}`).join('\n');
+      etat.textContent = `Votre messagerie s’ouvre avec la fiche préremplie : il vous reste à l’envoyer. Si rien ne s’ouvre, écrivez à ${form.dataset.email} ou appelez le ${form.dataset.tel}.`;
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Ouverture d’un dossier')}&body=${encodeURIComponent(corps)}`;
+    };
+    // L'annotation rouge s'efface dès que le champ est rempli.
+    const corriger = (ev: Event) => {
+      const champ = ev.target as HTMLInputElement;
+      if (!champ.required || !champ.value.trim()) return;
+      champ.closest('.champ')!.classList.remove('is-erreur');
+      champ.removeAttribute('aria-invalid');
+      if (!form.querySelector('.is-erreur')) form.querySelector('[data-etat]')!.textContent = '';
+    };
+    form.addEventListener('submit', envoyer);
+    form.addEventListener('input', corriger);
+    return () => { form.removeEventListener('submit', envoyer); form.removeEventListener('input', corriger); };
+  });
+</script>

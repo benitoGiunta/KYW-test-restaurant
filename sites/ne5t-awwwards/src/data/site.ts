@@ -16,7 +16,7 @@ export const site = {
   nomComplet: 'Intuition, restaurant du NE5T Hôtel & Spa',
   baseline: 'Une gastronomie décomplexée',
   invitation: 'Une seule invitation : suivre notre intuition.',
-  description: 'Intuition, la table du NE5T Hôtel & Spa à Namur : une gastronomie décomplexée, un menu qui change chaque mois, dans une ancienne ferme en carré au-dessus de la Meuse.',
+  description: 'Intuition, la table du NE5T Hôtel & Spa à Namur. Une gastronomie décomplexée, un menu qui change chaque mois, dans une ancienne ferme en carré au-dessus de la Meuse.',
   typeCuisine: 'Gastronomique, cuisine de saison',
   adresse: { rue: 'Avenue Vauban', numero: '46', cp: '5000', commune: 'Namur', pays: 'BE' },
   telephone: '+3281588888',
@@ -83,7 +83,7 @@ export const equipe = [
 
 export const histoire = [
   'Une ancienne ferme en carré, au-dessus de la Meuse, à deux pas de la citadelle de Namur. Il a fallu près de dix ans de rénovations, pierre par pierre : certaines pierres ont été numérotées pour être reposées à l’identique.',
-  'La Maison Gersdorff abrite aujourd’hui quatre suites, deux duplex, le spa WellNE5T et, au cœur de l’hôtel, Intuition.',
+  'La Maison Gersdorff abrite aujourd’hui quatre suites, deux duplex, le spa WellNE5T et Intuition, le restaurant de l’hôtel.',
 ];
 
 export const maison = {

@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import Vantaux from '../components/Vantaux.astro';
+import { site, maquette, telHref } from '../data/site';
+const v = maquette.vantaux.projet;
+const { entreprise, devis, services } = site;
+const libelles: Record<string, string> = {
+  type_travaux: 'Type de travaux', type_batiment: 'Type de bâtiment', annee_batiment: 'Année du bâtiment', commune: 'Commune',
+  pv_controle: 'PV de contrôle', photos_tableau: 'Photos du tableau', echeance: 'Échéance (acte ou chantier)', message: 'Message',
+};
+const docs = ['pv_controle', 'photos_tableau'];
+const etapes: { legende: string; champs: string[] }[] = [
+  { legende: '1. Vous', champs: ['nom', 'telephone', 'profil'] },
+  { legende: '2. Le chantier', champs: devis.champs.filter((c) => !docs.includes(c) && c !== 'message') },
+  { legende: '3. Les documents', champs: ['plans', 'plans_fichier', ...devis.champs.filter((c) => docs.includes(c))] },
+  { legende: '4. Visite et envoi', champs: ['visite', ...devis.champs.filter((c) => c === 'message')] },
+];
+const titres = Object.fromEntries(site.realisations.map((r) => [r.slug, r.titre]));
+---
+<Base title="Projet" description={`Décrire un projet à ${entreprise.nom}, ${entreprise.adresse.commune} : neuf, extension, rénovation.`}>
+  <Vantaux titre={v.titre} photo={v.photo} alt={v.alt}>
+    <p class="vantail__identite">{devis.mention}.</p>
+    <div class="actions">
+      <a class="btn btn--plein" href={telHref()}>Appeler</a>
+      {entreprise.whatsapp && <a class="link" href={entreprise.whatsapp} rel="noopener">WhatsApp</a>}
+    </div>
+  </Vantaux>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">{maquette.projetTitre}</h2>
+      <p class="muted">{maquette.projetTexte}</p>
+      <p class="lead">{maquette.devisDelai}, en quatre étapes courtes. <span class="etiquette">Illustratif</span></p>
+      <form class="form" data-projet data-titres={JSON.stringify(titres)}>
+        <p class="form__avance" aria-live="polite" data-avance hidden></p>
+        {etapes.map((e, i) => (
+          <fieldset class="etape" data-etape={i}>
+            <legend>{e.legende}</legend>
+            {e.champs.map((c) => (
+              c === 'nom' ? <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+              : c === 'telephone' ? <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+              : c === 'profil' ? <label>Vous êtes <select name="profil"><option>Architecte</option><option>Entrepreneur</option><option>Particulier</option></select></label>
+              : c === 'plans' ? <label>Plans disponibles <select name="plans"><option>Oui</option><option>En cours</option><option>Non</option></select></label>
+              : c === 'plans_fichier' ? <label>Joindre les plans <input type="file" name="plans_fichier" /></label>
+              : c === 'visite' ? <label class="large">Visite technique avant devis <select name="visite">{maquette.devisVisite.map((o) => <option>{o}</option>)}</select></label>
+              : <label class:list={{ large: c === 'message' }}>{libelles[c] ?? c}
+                  {c === 'type_travaux' ? <select name={c}>{services.map((s) => <option>{s.nom}</option>)}</select>
+                  : c === 'message' ? <textarea name={c} rows="4"></textarea>
+                  : docs.includes(c) ? <input type="file" name={c} />
+                  : c === 'echeance' ? <input type="date" name={c} />
+                  : <input type="text" name={c} />}
+                </label>
+            ))}
+          </fieldset>
+        ))}
+        <div class="form__nav">
+          <button class="btn" type="button" data-precedent hidden>Étape précédente</button>
+          <button class="btn btn--plein" type="button" data-suivant hidden>Étape suivante</button>
+          <button class="btn btn--plein" type="submit" data-envoyer>Envoyer la demande</button>
+        </div>
+        <p class="large" role="status" data-projet-ok></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-projet]');
+    if (!form) return;
+    const q = new URLSearchParams(location.search);
+    for (const nom of ['profil', 'commune', 'echeance', 'plans']) {
+      const valeur = q.get(nom);
+      const champ = form.elements.namedItem(nom) as HTMLInputElement | null;
+      if (valeur && champ) champ.value = valeur;
+    }
+    const titre = JSON.parse(form.dataset.titres!)[q.get('ref') ?? ''];
+    const message = form.elements.namedItem('message') as HTMLTextAreaElement | null;
+    if (titre && message) message.value = `Un projet comme « ${titre} » : `;
+    const etapes = [...form.querySelectorAll<HTMLFieldSetElement>('[data-etape]')];
+    const avance = form.querySelector<HTMLElement>('[data-avance]')!;
+    const prec = form.querySelector<HTMLButtonElement>('[data-precedent]')!;
+    const suiv = form.querySelector<HTMLButtonElement>('[data-suivant]')!;
+    const envoyer = form.querySelector<HTMLButtonElement>('[data-envoyer]')!;
+    let n = 0;
+    const montrer = (i: number, focus = true) => {
+      n = i;
+      etapes.forEach((f, j) => { f.hidden = j !== i; });
+      prec.hidden = i === 0;
+      suiv.hidden = i === etapes.length - 1;
+      envoyer.hidden = i !== etapes.length - 1;
+      avance.hidden = false;
+      avance.textContent = `Étape ${i + 1} sur ${etapes.length}`;
+      if (focus) etapes[i].querySelector<HTMLElement>('input, select, textarea')?.focus();
+    };
+    const avant = () => {
+      const champs = [...etapes[n].querySelectorAll<HTMLInputElement>('input, select, textarea')];
+      if (champs.every((c) => c.reportValidity())) montrer(n + 1);
+    };
+    const arriere = () => montrer(n - 1);
+    suiv.addEventListener('click', avant);
+    prec.addEventListener('click', arriere);
+    montrer(0, false);
+    const envoi = (e: SubmitEvent) => {
+      e.preventDefault();
+      form.querySelector('[data-projet-ok]')!.textContent = 'Démonstration : la demande n\'a pas été envoyée.';
+    };
+    form.addEventListener('submit', envoi);
+    return () => { form.removeEventListener('submit', envoi); suiv.removeEventListener('click', avant); prec.removeEventListener('click', arriere); };
+  });
+</script>

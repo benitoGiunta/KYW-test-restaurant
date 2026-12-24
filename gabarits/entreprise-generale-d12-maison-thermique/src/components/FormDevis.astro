@@ -1,0 +1,124 @@
+---
+// Formulaire de démonstration en trois pas : la validation prépare un e-mail. Les postes cochés y sont repris.
+// Sans JS : les trois pas sont visibles d'un tenant. Avec JS : un pas à la fois, la progression est portée par le trait.
+import CasesPostes from './CasesPostes.astro';
+import Exemple from './Exemple.astro';
+import { site, telHref } from '../data/site';
+const e = site.entreprise;
+const pas = ['Postes et travaux', 'Lieu, surface, budget', 'Coordonnées et pièces'];
+---
+<form class="form" data-devis data-email={e.email ?? ''} style="--pas: 1">
+  <ol class="parcours" aria-hidden="true">
+    {pas.map((p, i) => <li data-pas-repere={i + 1}><span class="parcours__num">{i + 1}</span> {p}</li>)}
+  </ol>
+
+  <fieldset class="form__pas" data-pas="1">
+    <legend class="form__legende">1 sur 3 · {pas[0]}</legend>
+    <p class="form__etat" data-compte aria-live="polite">Aucun poste choisi</p>
+    <CasesPostes />
+    <label>Type de travaux
+      <select name="travaux" data-travaux>
+        <option value="">Isolation et enveloppe (postes ci-dessus)</option>
+        {site.services.filter((s) => s.id !== 'toiture-facade').map((s) => <option value={s.id}>{s.nom}</option>)}
+      </select>
+    </label>
+    <label>Votre projet <textarea name="message" rows="4" required></textarea></label>
+    <div class="form__nav"><button class="btn btn--plein" type="button" data-suivant>Étape suivante : le lieu</button></div>
+  </fieldset>
+
+  <fieldset class="form__pas" data-pas="2">
+    <legend class="form__legende">2 sur 3 · {pas[1]}</legend>
+    <label>Commune <input type="text" name="commune" autocomplete="address-level2" required /></label>
+    <div class="form__paire">
+      <label>Surface (m², facultatif) <input type="text" inputmode="numeric" name="surface" /></label>
+      <label>Budget (facultatif)
+        <select name="budget">
+          <option value="">À préciser</option>
+          <option>Moins de 25 000 €</option>
+          <option>25 000 à 75 000 €</option>
+          <option>75 000 à 150 000 €</option>
+          <option>Plus de 150 000 €</option>
+        </select>
+      </label>
+    </div>
+    <label>Échéance souhaitée (facultatif)
+      <select name="echeance">
+        <option value="">À préciser</option>
+        <option>Dans les 3 mois</option>
+        <option>Dans les 6 mois</option>
+        <option>Dans l'année</option>
+        <option>Plus tard</option>
+      </select>
+    </label>
+    <div class="form__nav"><button class="btn" type="button" data-retour>Retour</button><button class="btn btn--plein" type="button" data-suivant>Étape suivante : vos coordonnées</button></div>
+  </fieldset>
+
+  <fieldset class="form__pas" data-pas="3">
+    <legend class="form__legende">3 sur 3 · {pas[2]}</legend>
+    <div class="form__paire">
+      <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+      <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+    </div>
+    <div class="fichier">
+      <input class="fichier__input" type="file" id="pieces" name="pieces" accept="image/*,.pdf" multiple />
+      <label class="btn fichier__btn" for="pieces">Joindre des photos ou des plans</label>
+      <span class="fichier__nom" data-fichiers aria-live="polite">Facultatif, aucun fichier joint</span>
+    </div>
+    <p class="form__delai"><strong>Réponse sous trois jours ouvrables</strong> <Exemple texte="délai d'exemple" /></p>
+    <div class="form__nav"><button class="btn" type="button" data-retour>Retour</button><button class="btn btn--plein" type="submit">Préparer l'e-mail</button></div>
+    <p class="form__note">Formulaire de démonstration, sans serveur : le bouton prépare un e-mail dans votre messagerie ; joignez-y vos photos ou plans. Vous pouvez aussi appeler le <a class="link" href={telHref()}>{e.telephone}</a>.</p>
+  </fieldset>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const forms = [...document.querySelectorAll<HTMLFormElement>('[data-devis]')];
+    if (!forms.length) return;
+    const pasDe = (f: HTMLFormElement) => Number(f.style.getPropertyValue('--pas')) || 1;
+    const aller = (f: HTMLFormElement, n: number, focus = true) => {
+      f.style.setProperty('--pas', String(n));
+      f.querySelectorAll<HTMLElement>('[data-pas]').forEach((fs) => fs.classList.toggle('est-actif', fs.dataset.pas === String(n)));
+      f.querySelectorAll<HTMLElement>('[data-pas-repere]').forEach((li) => li.classList.toggle('est-fait', Number(li.dataset.pasRepere) <= n));
+      if (focus) f.querySelector<HTMLElement>(`[data-pas="${n}"] input:not([type=checkbox]):not([type=file]), [data-pas="${n}"] select, [data-pas="${n}"] input`)?.focus({ preventScroll: false });
+    };
+    const valide = (f: HTMLFormElement, n: number) => [...f.querySelectorAll<HTMLInputElement>(`[data-pas="${n}"] :is(input, select, textarea)`)].every((el) => el.reportValidity());
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const form = ev.currentTarget as HTMLFormElement;
+      const n = pasDe(form);
+      if (!valide(form, n)) return;
+      if (n < 3) { aller(form, n + 1); return; }
+      const d = new FormData(form);
+      const noms = d.getAll('postes').map((id) => form.querySelector(`input[value="${id}"]`)!.parentElement!.querySelector('.case__nom')!.textContent);
+      const travaux = form.querySelector<HTMLSelectElement>('[data-travaux]')!;
+      const corps = [`Travaux : ${travaux.selectedOptions[0].text}`, `Postes : ${noms.join(', ') || 'à préciser'}`, `Commune : ${d.get('commune')}`, `Surface : ${d.get('surface') || 'à préciser'}`, `Budget : ${d.get('budget') || 'à préciser'}`, `Échéance : ${d.get('echeance') || 'à préciser'}`, `Projet : ${d.get('message')}`, `Nom : ${d.get('nom')}`, `Téléphone : ${d.get('telephone')}`].join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de devis')}&body=${encodeURIComponent(corps)}`;
+    };
+    const auClic = (ev: Event) => {
+      const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-suivant], [data-retour]');
+      if (!b) return;
+      const f = b.form!;
+      const n = pasDe(f);
+      if (b.hasAttribute('data-retour')) aller(f, Math.max(1, n - 1));
+      else if (valide(f, n)) aller(f, Math.min(3, n + 1));
+    };
+    const auFichier = (ev: Event) => {
+      const i = ev.target as HTMLInputElement;
+      if (!i.matches('.fichier__input')) return;
+      const noms = [...(i.files ?? [])].map((x) => x.name);
+      const sortie = i.parentElement!.querySelector('[data-fichiers]')!;
+      sortie.textContent = noms.length === 0 ? 'Facultatif, aucun fichier joint' : noms.length === 1 ? noms[0] : `${noms.length} fichiers : ${noms.join(', ')}`;
+    };
+    const travaux = new URLSearchParams(location.search).get('travaux');
+    forms.forEach((f) => {
+      f.noValidate = true; // validation pas à pas (reportValidity), le pas affiché seul
+      aller(f, 1, false);
+      if (travaux) { const sel = f.querySelector<HTMLSelectElement>('[data-travaux]'); if (sel && [...sel.options].some((o) => o.value === travaux)) sel.value = travaux; }
+      f.addEventListener('submit', envoyer);
+      f.addEventListener('click', auClic);
+      f.addEventListener('change', auFichier);
+    });
+    return () => forms.forEach((f) => { f.removeEventListener('submit', envoyer); f.removeEventListener('click', auClic); f.removeEventListener('change', auFichier); });
+  });
+</script>

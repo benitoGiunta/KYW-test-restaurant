@@ -1,0 +1,76 @@
+---
+// Folio persistant : § courant, téléphone et « Ouvrir un dossier » sur toutes les pages.
+import { site, telHref, adresseLigne } from '../data/site';
+import { u } from '../lib/url';
+const { folio = '§ 1' } = Astro.props;
+const [num, ...reste] = folio.split(' ').slice(1);
+const liens = [
+  { href: u('/matieres/'), label: 'Matières' },
+  { href: u('/avocat/'), label: 'L’avocat' },
+  { href: u('/honoraires/'), label: 'Honoraires' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'page' : undefined);
+---
+<div class="coordonnees">
+  <p class="wrap"><a href={telHref()}>Appeler le {site.telephone}</a><span>{adresseLigne()}</span></p>
+</div>
+<header class="header">
+  <div class="wrap header__inner">
+    <a class="header__marque" href={u('/')}>{site.nom}</a>
+    <p class="header__folio" hidden={!num}>§ <span data-folio-num>{num}</span> <span class="titre" data-folio-label>{reste.join(' ')}</span></p>
+    <nav class="nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    <details class="menu-mobile">
+      <summary>Sommaire</summary>
+      <nav aria-label="Sommaire du site">
+        {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+        <a href={u('/mentions/')}>Mentions</a>
+        <a href={telHref()}>{site.telephone}</a>
+      </nav>
+    </details>
+    <a class="header__tel" href={telHref()}>{site.telephone}</a>
+    <a class="btn btn--stylo" href={u('/ouvrir-un-dossier/')}>Ouvrir un dossier</a>
+  </div>
+</header>
+
+<script>
+  import { gsap } from 'gsap';
+  import { prefersReducedMotion } from '../engine';
+  // Sommaire mobile : Échap, toucher hors du volet ou un lien le referment ; le focus revient au bouton.
+  const fermer = (rendreFocus = false) => {
+    const menu = document.querySelector<HTMLDetailsElement>('.menu-mobile[open]');
+    if (!menu) return;
+    menu.open = false;
+    if (rendreFocus) menu.querySelector('summary')?.focus();
+  };
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fermer(true); });
+  document.addEventListener('click', (ev) => {
+    const cible = ev.target as Element;
+    if (!cible.closest?.('.menu-mobile') || cible.closest('.menu-mobile a')) fermer();
+  });
+
+  let observateur: IntersectionObserver | null = null;
+  document.addEventListener('astro:page-load', () => {
+    observateur?.disconnect();
+    const num = document.querySelector('[data-folio-num]');
+    const label = document.querySelector('[data-folio-label]');
+    observateur = new IntersectionObserver((entrees) => {
+      for (const e of entrees) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        const n = el.dataset.folio ?? '';
+        if (!num) continue;
+        num.closest('p')!.hidden = !n;
+        if (num.textContent === n) continue;
+        num.textContent = n;
+        if (label) label.textContent = el.dataset.folioTitre ?? '';
+        // Le folio tourne comme une page : petit glissement vertical, jamais sous reduced motion.
+        if (!prefersReducedMotion()) gsap.fromTo([num, label], { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'power3.out', stagger: 0.05, overwrite: true });
+      }
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    document.querySelectorAll('[data-folio]').forEach((s) => observateur!.observe(s));
+  });
+</script>

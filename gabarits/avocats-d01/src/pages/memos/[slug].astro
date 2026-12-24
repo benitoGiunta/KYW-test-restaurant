@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site, telHref } from '../../data/site';
+import { avecReponse, classeur, type Dossier } from '../../data/dossiers';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return avecReponse.map((d) => ({ params: { slug: d.slug }, props: { d } }));
+}
+const { d } = Astro.props as { d: Dossier };
+const c = classeur(d.matiere);
+const m = site.matieres.find((x) => x.id === d.matiere)!;
+const avocats = site.avocats.filter((a) => m.avocats.includes(a.id));
+const voisins = c.dossiers.filter((x) => x.reponse && x.slug !== d.slug);
+const demande = u(`/exposer/?matiere=${c.id}&question=${encodeURIComponent(d.titre)}`);
+---
+<Base title={d.titre} description={(d.reponse ?? '').slice(0, 155)}>
+  <article class="scene" style={`--farde:${c.couleur};--encre:${c.encre}`}>
+    <div class="wrap scene__colonne">
+      <p><a class="link" href={u(`/matieres/${c.id}/`)}>← Retour au tiroir {c.court}</a></p>
+      <div class="farde farde--memo">
+        <span class="farde__onglet">{d.cote} · {c.court}</span>
+        <h1>{d.titre}</h1>
+        <p class="reponse">{d.reponse}</p>
+        <p class="scene__source"><a class="link" href={d.url} target="_blank" rel="noopener">Lire la suite sur avocatsheger.be ↗<span class="sr-only"> (nouvel onglet)</span></a></p>
+        {avocats.length > 0 && (
+          <p class="scene__avocats">Avocats de la matière : {avocats.map((a, i) => <>{i > 0 && ', '}<a class="link" href={u(`/avocats/${a.id}/`)}>{a.nom}</a></>)}</p>
+        )}
+        <div class="actions">
+          <a class="btn btn--primary" href={demande}>Ma situation ressemble à celle-ci</a>
+          <a class="link" href={telHref()}>{site.cabinet.telephone}</a>
+        </div>
+      </div>
+    </div>
+  </article>
+  {voisins.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="section__title" data-split="lines">Dans le même tiroir</h2>
+        <ul class="registre">
+          {voisins.map((v) => <li><a href={u(`/memos/${v.slug}/`)}><span class="registre__cote">{v.cote}</span><span class="registre__titre">{v.titre}</span><span class="registre__ou">extrait</span></a></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .scene { background: color-mix(in srgb, var(--farde) 22%, var(--c-bg)); padding-block: clamp(2rem, 7vh, 5rem); }
+  .scene__colonne { max-width: 56rem; }
+  h1 { font-size: var(--t-l); margin-bottom: 1.5rem; }
+  .reponse { font-size: var(--t-m); line-height: 1.5; max-width: 60ch; }
+  .scene__source, .scene__avocats { margin-top: 1.5rem; }
+</style>

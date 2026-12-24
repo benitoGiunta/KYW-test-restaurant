@@ -1,0 +1,42 @@
+---
+// L'affiche : unité de la signature (découpée en lamelles). Une marque géante, un titre, une situation, des noms.
+// Sur l'accueil, trois compositions en cycle (chiffre à gauche, à droite, écran partagé dans l'aplat opposé) et le
+// portrait détouré d'un avocat de la matière posé devant le chiffre (couche).
+import Photo from './Photo.astro';
+interface Props {
+  marque: string; titre: string; ton: 'char' | 'noir'; niveau?: 1 | 2; id?: string; surtitre?: string;
+  situation?: string; noms?: string[]; cta?: { href: string; label: string }; plus?: { href: string; label: string };
+  entree?: boolean; // lamelles « face vide » qui basculent à l'arrivée (CSS seul, html.motion)
+  composition?: 'gauche' | 'droite' | 'partage';
+  portrait?: { src: string; nom: string } | null;
+  appui?: [string, number][]; // ligne d'appui filetée (écran partagé)
+}
+const { marque, titre, ton, niveau = 1, id, surtitre, situation, noms = [], cta, plus, entree = niveau === 1,
+  composition = 'gauche', portrait = null, appui = [] } = Astro.props;
+const Titre = `h${niveau}` as 'h1' | 'h2';
+const oppose = ton === 'char' ? 'noir' : 'char';
+const fond = composition === 'partage' ? oppose : ton;
+const image = portrait && (fond === 'noir' ? portrait.src.replace('detoure-', 'contour-') : portrait.src);
+const faits = composition === 'partage' ? appui.filter(([, n]) => n > 0) : [];
+---
+<section class:list={['affiche', `ton-${ton}`, `affiche--${composition}`, portrait && 'affiche--portrait']} id={id} data-affiche={id?.replace('a-', '')} tabindex={id ? -1 : undefined}>
+  <div class:list={['affiche__visuel', composition === 'partage' && `ton-${oppose}`]} aria-hidden="true">
+    <p class:list={['affiche__marque', marque.length > 2 && 'affiche__marque--long']}>{marque}</p>
+    {image && <span class="affiche__portrait"><Photo src={image} alt="" /></span>}
+  </div>
+  <div class="affiche__texte">
+    {surtitre && <p class="affiche__sur">{surtitre}</p>}
+    <Titre class="affiche__titre">{titre}</Titre>
+    {situation && <p class="affiche__situation">« {situation} »</p>}
+    {noms.length > 0 && <p class="affiche__noms">{noms.join(' · ')}</p>}
+    {faits.length > 0 && <dl class="affiche__appui">{faits.map(([t, n]) => <div><dt>{t}</dt><dd>{String(n).padStart(2, '0')}</dd></div>)}</dl>}
+    {(cta || plus) && (
+      <p class="affiche__actions">
+        {cta && <a class="btn" href={cta.href}>{cta.label}</a>}
+        {plus && <a class="link" href={plus.href}>{plus.label}</a>}
+      </p>
+    )}
+    <slot />
+  </div>
+  {entree && <div class="entree" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i style={`--i: ${i}`} />)}</div>}
+</section>

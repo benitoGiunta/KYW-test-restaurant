@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import Table from '../../components/Table.astro';
+import Badge from '../../components/Badge.astro';
+import { site, situations, titreAvocat } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return situations.map((s) => ({ params: { id: s.id } }));
+}
+const s = situations.find((x) => x.id === Astro.params.id)!;
+const matieres = s.matieres.map((id) => site.matieres.find((m) => m.id === id)!);
+const avocats = site.avocats.filter((a) => matieres.some((m) => m.avocats.includes(a.id)));
+const questions = matieres[0].faq.slice(0, 5);
+---
+<Base title={s.titre} description={`${s.titre} : les documents utiles au premier rendez-vous chez ${site.cabinet.nom}.`}>
+  <Table titre={s.titre} situation={s.id} referent={avocats[0] && { nom: avocats[0].nom, role: `référent · ${titreAvocat[avocats[0].id] ?? avocats[0].role}`, photo: avocats[0].photo }} />
+
+  <section class="section">
+    <div class="wrap deux">
+      <h2 class="section__title">Ce que le cabinet traite</h2>
+      <div class="cartes">
+        {matieres.map((m) => (
+          <article class="carte">
+            <h3>{m.nom}</h3>
+            <ul class="liste">{m.sous_matieres?.map((x) => <li>{x.titre}</li>)}</ul>
+            <p><a class="link" href={u(`/matieres/#${m.id}`)}>Lire la fiche</a></p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--bureau">
+    <div class="wrap deux">
+      <h2 class="section__title">Questions fréquentes</h2>
+      <div>
+        {questions.map((q) => <details><summary>{q.q}</summary><div><p>{q.r}</p></div></details>)}
+      </div>
+    </div>
+  </section>
+
+  {avocats.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="section__title">Les avocats de ces matières</h2>
+        <div class="badges">{avocats.map((a) => <Badge nom={a.nom} role={titreAvocat[a.id] ?? a.role} photo={a.photo} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>

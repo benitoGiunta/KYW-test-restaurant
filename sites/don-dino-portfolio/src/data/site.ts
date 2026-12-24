@@ -69,8 +69,8 @@ export const site: Restaurant = {
   histoire: [
     "Don Dino ouvre ses portes en 2014 à Naninne, sur les hauteurs de Namur, en direction de Marche. Une brasserie, un restaurant et une pizzeria sous le même toit, avec un bar et une grande salle.",
     "Aux commandes, Placido Scalisi, dit « Dino », surnommé Il Condottiere : né dans une cuisine, meneur d'hommes et ténor à ses heures. Son accueil sicilien est celui d'un patron toujours de bonne humeur, en salle.",
-    "La carte se veut belle pour tous les goûts : un éventail très large de spécialités italiennes et de cuisine française, familiale et traditionnelle, avec des suggestions de saison et des vins français et italiens.",
-    "Ouvert 7 jours sur 7, midi et soir, avec le patron en salle : on vient en famille, entre amis ou en groupe, à table ou en terrasse quand le temps s'y prête.",
+    "La carte propose un large choix de spécialités italiennes et de cuisine française, familiale et traditionnelle, avec des suggestions de saison et des vins français et italiens.",
+    "La maison est ouverte 7 jours sur 7, midi et soir, avec le patron en salle. On y vient en famille, entre amis ou en groupe, et en terrasse quand le temps s'y prête.",
   ],
   equipe: [{ nom: 'Placido Scalisi, dit « Dino »', role: 'Le patron, en salle', placeholder: false }],
   avis: [],
@@ -176,14 +176,14 @@ export const guinguette = {
     points: ['Terrasse aux beaux jours', 'Parking extérieur privé', 'Parking à vélos', 'Accès personnes à mobilité réduite'],
   },
   groupes: {
-    texte: 'Anniversaires, fêtes, mariages, cocktails : la maison se privatise et reçoit les groupes, sur devis.',
+    texte: 'La maison se privatise et reçoit les groupes, sur devis, pour un anniversaire, une fête, un mariage ou un cocktail.',
     occasions: ['Anniversaires', 'Fêtes', 'Mariages', 'Cocktails'],
   },
   /** Manifeste : faits du dossier. La phrase d'accroche du site actuel est citée comme telle. */
   manifeste: {
     titre: ['Une grande carte,', 'un patron joyeux'],
     motItalique: 'joyeux',
-    texte: 'Pizzas, pâtes, viandes et poissons : une belle carte pour tous les goûts, et Dino en salle, toujours de bonne humeur. Le site de la maison l\'écrit lui-même : « Les meilleures de la région, paraît-il ! »',
+    texte: 'La carte va des pizzas aux pâtes, aux viandes et aux poissons. Dino est en salle, toujours de bonne humeur. Le site de la maison l\'écrit lui-même : « Les meilleures de la région, paraît-il ! »',
   },
   finale: 'À table !',
 };

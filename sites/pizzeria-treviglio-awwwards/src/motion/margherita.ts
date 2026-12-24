@@ -16,6 +16,8 @@ let boost = 0; // supplément venu du défilement, amorti
 let lean = 0; // inclinaison venue du pointeur, lissée
 let leanTarget = 0;
 let idleOn = false;
+let rest = 0; // secondes de rotation de repos écoulées (bornée sous 5 s)
+const REPOS_S = 4.8;
 const visible = new Set<HTMLElement>();
 
 // Point de départ du geste : la nappe part de l'endroit cliqué (centre du lien au clavier).
@@ -27,11 +29,18 @@ function tick(_t: number, dt: number) {
   const s = Math.min(dt, 64) / 1000;
   boost *= 0.92;
   lean += (leanTarget - lean) * 0.06;
-  spin = (spin + (BASE + boost) * s) % 360;
+  rest += s;
+  const base = BASE * Math.min(1, Math.max(0, REPOS_S - rest)); // s'éteint en douceur
+  spin = (spin + (base + boost) * s) % 360;
   visible.forEach((el) => gsap.set(el, { rotation: spin + lean * Number(el.dataset.spin || 1) }));
+  // Plus rien ne bouge : on rend l'horloge ; le défilement ou le pointeur la relancent.
+  if (rest >= REPOS_S && Math.abs(boost) < 0.05 && Math.abs(leanTarget - lean) < 0.05) {
+    gsap.ticker.remove(tick);
+    idleOn = false;
+  }
 }
 
-/** Entrée de repos : la Margherita tourne quand le visiteur ne fait rien. Une horloge (gsap.ticker). */
+/** La Margherita tourne quelques secondes au repos, puis seulement avec le défilement ou le pointeur. */
 export function startIdle() {
   if (idleOn || prefersReducedMotion()) return;
   idleOn = true;
@@ -75,7 +84,10 @@ export function initMargherita() {
     },
   });
 
-  onScroll((s) => { boost = Math.min(boost + Math.abs(s.velocity || 0) * 0.9, 90); });
+  onScroll((s) => {
+    boost = Math.min(boost + Math.abs(s.velocity || 0) * 0.9, 90);
+    if (boost > 0.05) startIdle();
+  });
 
   onPage(({ intro }) => {
     // Rotation : seuls les objets visibles reçoivent l'angle (pas d'écriture hors écran).
@@ -84,8 +96,10 @@ export function initMargherita() {
       entries.forEach((en) => (en.isIntersecting ? visible.add(en.target as HTMLElement) : visible.delete(en.target as HTMLElement)));
     });
     spinners.forEach((el) => io.observe(el));
+    rest = 0;
+    startIdle();
 
-    const move = (e: PointerEvent) => { leanTarget = (e.clientX / innerWidth - 0.5) * 16; };
+    const move = (e: PointerEvent) => { leanTarget = (e.clientX / innerWidth - 0.5) * 16; startIdle(); };
     if (!isTouch()) addEventListener('pointermove', move, { passive: true });
 
     // Hero : la pizza se pose en rond qui grandit, en tournant d'un quart (premier frame déjà composé).

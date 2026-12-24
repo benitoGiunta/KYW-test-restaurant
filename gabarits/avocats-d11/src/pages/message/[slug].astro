@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import Ecran from '../../components/Ecran.astro';
+import Appel from '../../components/Appel.astro';
+import { site, messages, matiereDe, questionDe, defenseurs, type Message } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return messages.map((m) => ({ params: { slug: m.slug }, props: { m } }));
+}
+const { m } = Astro.props as { m: Message };
+const q = questionDe(m);
+const matiere = matiereDe(m.matiere);
+const autres = messages.filter((x) => x.slug !== m.slug);
+---
+<Base title={m.lignes.join(' ')} description={`${m.sous} : la situation publiée par ${site.cabinet.nom} et qui appeler.`}>
+  <Ecran lignes={m.lignes} label={m.lignes.join(' ')} />
+  <section class="ligne">
+    <div class="tri">
+      <div class="stack">
+        <h2 class="titre titre--l">La situation</h2>
+        <p class="citation">« {m.situation} »</p>
+        <p class="muted">{matiere.nom}, {m.sous.toLowerCase()}.</p>
+      </div>
+      <div class="stack">
+        <h2 class="titre titre--l">{q ? 'La question' : 'La matière'}</h2>
+        {q ? (<><h3 class="sous">{q.q}</h3><p class="texte">{q.r}</p></>) : <p><a class="link" href={u(`/matieres/#${matiere.id}`)}>{matiere.nom}</a></p>}
+      </div>
+      <div class="stack">
+        <h2 class="titre titre--l">Qui appeler</h2>
+        <p class="lead">{defenseurs(m)}</p>
+        <Appel message={m.slug} />
+      </div>
+    </div>
+  </section>
+  <section class="ligne">
+    <h2 class="titre titre--l">Les autres messages</h2>
+    <ul class="rangs" style="margin-top: calc(var(--u) * 2)">
+      {autres.map((x) => <li><a class="rang rang--geant" href={u(`/message/${x.slug}/`)}>{x.lignes.join(' ')}</a></li>)}
+    </ul>
+  </section>
+</Base>

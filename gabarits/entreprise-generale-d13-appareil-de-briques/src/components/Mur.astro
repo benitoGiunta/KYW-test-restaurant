@@ -1,0 +1,122 @@
+---
+// Le mur : briques photo, mots, cartes de texte, matières, nom, devis, téléphone. Crochets pour la phase 2 :
+// .mur, .brique (data-rang, data-rang-m, data-photo), .demi, .vide.
+// `plein` : briques par rang plein en bureau (4 = module courant, 3 = grand module des fiches).
+// `texte` : les rangs grandissent avec leurs cartes de texte (joints inchangés).
+import { site, photosMur, matieres, accroche, telHref, dimensions, type Brique } from '../data/site';
+import { appareil } from '../lib/appareil';
+import { u, asset } from '../lib/url';
+type B = Brique & { href?: string; type?: string; commune?: string; alt?: string };
+interface Props { briques: B[]; eager?: number; label: string; plein?: number; texte?: boolean }
+const { briques, eager = 0, label, plein = 4, texte = false } = Astro.props;
+const { poses, fin } = appareil(briques, plein);
+const e = site.entreprise;
+const variante = (src: string) => src.replace('photos/', 'photos/m/');
+const largeur = Math.round(100 / plein);
+let photos = 0;
+// Révision finale : demi-briques et briques de remplissage en aplat de mortier foncé, à pleine opacité
+// (les gros plans voilés se lisaient comme des images non chargées).
+// Briques hautes (maîtresses) : `data-haute` = d (bureau) et/ou m (mobile), lu par la grille (grid-row: span 2).
+const haute = (d: boolean, m: boolean) => [d && 'd', m && 'm'].filter(Boolean).join(' ') || undefined;
+const rendu = poses.map((pose) => ({ ...pose, ordre: pose.brique.genre === 'photo' ? photos++ : -1 }));
+const dm = (b: B) => ({ 'double--m': b.genre === 'nom' || ('doubleM' in b && b.doubleM) });
+const piece = (x: { genre: string; format: string }) => ({ cls: `${x.genre} only-${x.format}` });
+---
+<div class="mur-cadre">
+  <div class:list={['mur', { 'mur--grand': plein === 3, 'mur--texte': texte }]} role="group" aria-label={label}>
+    {rendu.map(({ brique: b, avant, rangD, rangM, hauteD, hauteM, ordre }) => (
+      <>
+        {avant.map(piece).map((x) => <span class={x.cls} aria-hidden="true" />)}
+        {b.genre === 'nom' && (
+          <div class="brique brique--nom double double--m" data-rang={rangD} data-rang-m={rangM} data-haute={haute(hauteD, hauteM)}>
+            <h1>{e.nom}</h1>
+            <p>{accroche}</p>
+          </div>
+        )}
+        {b.genre === 'photo' && (() => {
+          const img = (
+            <img
+              src={asset(variante(b.photo))}
+              srcset={`${asset(variante(b.photo))} 720w, ${asset(b.photo)} ${dimensions[b.photo].largeur}w`}
+              sizes={`(max-width: 767px) ${b.doubleM ? 100 : 50}vw, ${b.double ? largeur * 2 : largeur}vw`}
+              alt={b.lien === false ? (b.alt ?? '') : ''}
+              width={dimensions[b.photo].largeur}
+              height={dimensions[b.photo].hauteur}
+              style={`object-position: ${b.focal ?? photosMur[b.photo]?.focal ?? '50% 50%'}`}
+              loading={ordre < eager ? 'eager' : 'lazy'}
+              fetchpriority={ordre === 0 && eager ? 'high' : undefined}
+              decoding="async"
+              data-photo={b.lien === false ? b.photo : undefined}
+            />
+          );
+          return b.lien === false ? (
+            <figure class:list={['brique', 'brique--photo', 'brique--vue', { double: b.double }, dm(b)]} data-rang={rangD} data-rang-m={rangM} data-haute={haute(hauteD, hauteM)}>
+              {img}
+              <figcaption class="legende">{b.legende ?? photosMur[b.photo]?.legende ?? b.alt}</figcaption>
+            </figure>
+          ) : (
+            <a class:list={['brique', 'brique--photo', { double: b.double }, dm(b)]} href={u(b.href ?? '/realisations/')} data-rang={rangD} data-rang-m={rangM} data-haute={haute(hauteD, hauteM)} data-photo={b.photo} data-type={b.type} data-commune={b.commune} data-matieres={photosMur[b.photo].matieres.join(' ')}>
+              {img}
+              <span class="legende">{b.legende ?? photosMur[b.photo].legende}<span class="legende__plus" aria-hidden="true">Voir le chantier</span></span>
+            </a>
+          );
+        })()}
+        {b.genre === 'mot' && (
+          <a class:list={['brique', 'brique--mot', `c-${b.couleur}`, { double: b.double }]} href={u(b.href)} data-rang={rangD} data-rang-m={rangM} data-haute={haute(hauteD, hauteM)}>
+            <span class="mot">{b.mot}</span>
+            {b.sous && <span class="sous">{b.sous}</span>}
+          </a>
+        )}
+        {b.genre === 'carte' && (() => {
+          const Tag = b.href ? 'a' : 'div';
+          const Titre = b.niveau ?? 'h3';
+          return (
+            <Tag class:list={['brique', 'brique--carte', `c-${b.couleur}`, { double: b.double, 'carte--section': b.niveau === 'h2' || b.niveau === 'h1' }, dm(b)]} href={b.href ? u(b.href) : undefined} data-rang={rangD} data-rang-m={rangM} data-haute={haute(hauteD, hauteM)}>
+              <Titre class="carte__titre">{b.titre}</Titre>
+              {b.donnees && <p class="carte__donnees">{b.donnees}{b.exemple && <span class="exemple">{b.exemple}</span>}</p>}
+              {b.texte && <p class="carte__texte">{b.texte}{!b.donnees && b.exemple && <span class="exemple">{b.exemple}</span>}</p>}
+              {b.lien && <span class="carte__lien">{b.lien}</span>}
+            </Tag>
+          );
+        })()}
+        {b.genre === 'matiere' && (() => {
+          const m = matieres.find((x) => x.id === b.id)!;
+          return (
+            <a class="brique brique--matiere" href={u(`/matieres/#${m.id}`)} data-rang={rangD} data-rang-m={rangM} data-haute={haute(hauteD, hauteM)}>
+              <img src={asset(variante(m.photo))} alt="" width={dimensions[m.photo].largeur} height={dimensions[m.photo].hauteur} style={`object-position: ${m.focal}; transform-origin: ${m.focal}`} loading="lazy" decoding="async" />
+              <span class="etiquette"><span class="etiquette__nom">{m.nom}</span><span class="etiquette__usage">{m.texte.replace(/\.$/, '')}</span></span>
+            </a>
+          );
+        })()}
+        {b.genre === 'devis' && (
+          <a class:list={['brique', 'brique--mot', 'brique--devis', { double: b.double }]} href={u('/devis/')} data-rang={rangD} data-rang-m={rangM} data-haute={haute(hauteD, hauteM)}>
+            <span class="mot">Demander un devis</span>
+            <span class="sous">Devis gratuit</span>
+          </a>
+        )}
+        {b.genre === 'maitresse' && (() => {
+          const Tag = b.href || b.tel ? 'a' : 'div';
+          const Titre = b.niveau ?? 'h2';
+          return (
+            <Tag class:list={['brique', 'brique--maitresse', `c-${b.couleur}`, { 'maitresse--photo': b.photo, 'maitresse--tel': b.tel }]} href={b.tel ? telHref() : b.href ? u(b.href) : undefined} data-rang={rangD} data-rang-m={rangM} data-haute={haute(hauteD, hauteM)}>
+              <span class="maitresse__corps">
+                {b.titre && <Titre class="maitresse__titre">{b.titre}</Titre>}
+                <span class:list={['maitresse__grand', { 'maitresse__grand--tel': b.tel }]}>{b.grand}</span>
+                {b.texte && <span class="maitresse__texte">{b.texte}</span>}
+                {b.lien && <span class="carte__lien">{b.lien}</span>}
+              </span>
+              {b.photo && <img class="maitresse__photo" src={asset(b.photo)} srcset={`${asset(variante(b.photo))} 720w, ${asset(b.photo)} ${dimensions[b.photo].largeur}w`} sizes="(max-width: 767px) 40vw, 50vw" alt="" width={dimensions[b.photo].largeur} height={dimensions[b.photo].hauteur} style={`object-position: ${b.focal ?? photosMur[b.photo]?.focal ?? '50% 50%'}`} loading="lazy" decoding="async" />}
+            </Tag>
+          );
+        })()}
+        {b.genre === 'tel' && (
+          <a class="brique brique--mot c-lin" href={telHref()} data-rang={rangD} data-rang-m={rangM} data-haute={haute(hauteD, hauteM)}>
+            <span class="mot mot--tel">{e.telephone}</span>
+            <span class="sous">Appeler</span>
+          </a>
+        )}
+      </>
+    ))}
+    {fin.map(piece).map((x) => <span class={x.cls} aria-hidden="true" />)}
+  </div>
+</div>

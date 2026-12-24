@@ -65,8 +65,8 @@ export const site: Restaurant = {
   reseaux: [{ nom: 'Facebook', url: 'https://www.facebook.com/LaCittadellaPizzeria' }],
   carte: carteJson as Categorie[],
   histoire: [
-    "Après dix ans de carrière en Italie, notre pizzaïolo a réalisé son rêve : vous ramener de véritables pizzas italiennes, avenue des Combattants à Namur.",
-    "Un goût unique, grâce à un savoir-faire unique et à des produits frais d'origine italienne.",
+    "Après dix ans de carrière en Italie, notre pizzaïolo a réalisé son rêve : faire ses pizzas italiennes avenue des Combattants, à Namur.",
+    "Il les prépare avec des produits frais d'origine italienne.",
     'Pizzas, pâtes, lasagne maison, salades et desserts : on les mange sur place, on les emporte ou on se les fait livrer.',
   ],
   photos: [
@@ -109,7 +109,7 @@ export interface Picto { categorie: string; picto: ObjetId }
 
 export const guinguette = {
   heroTitre: ['La Cittadella,', 'pizza à Namur'],
-  slogan: { texte: 'de vraies pizzas italiennes, sur place, à emporter ou livrées', placeholder: false },
+  slogan: { texte: 'des pizzas italiennes, sur place, à emporter ou livrées', placeholder: false },
   objets: [
     { id: 'pizza', label: 'Pizza dessinée au trait', x: 6, y: 10, r: -12, taille: 150, mobile: true, mx: 4 },
     { id: 'verre', label: 'Verre dessiné au trait', x: 84, y: 8, r: 10, taille: 110, mobile: false },
@@ -140,7 +140,7 @@ export const guinguette = {
   manifeste: {
     titre: ['Des produits frais', "d'origine italienne"],
     motItalique: 'italienne',
-    texte: "Un pizzaïolo passionné, dix ans de métier en Italie, et une idée simple : des pizzas comme là-bas, à Namur.",
+    texte: "Notre pizzaïolo a passé dix ans de carrière en Italie. Ses pizzas se préparent maintenant à Namur.",
   },
   finale: 'Buon appetito !',
 };

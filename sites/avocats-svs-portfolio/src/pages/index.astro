@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import Equipe from '../components/Equipe.astro';
+import { site, adresseLigne, telHref, carteHref } from '../data/site';
+import { panneau } from '../lib/cabinet';
+import { u } from '../lib/url';
+const c = site.cabinet;
+---
+<Base ton="char">
+  <div class="panneau" data-panneau style={`--n: ${panneau.length}`}>
+    <div class="panneau__vue" data-vue>
+    {panneau.map((m, i) => (
+      <Affiche id={`a-${m.numero}`} entree={i === 0} marque={m.numero} titre={m.nom} ton={m.ton} niveau={2} situation={m.texte} noms={m.noms}
+        composition={m.composition} surtitre={i === 0 ? `${c.adresse.rue} à Namur` : undefined}
+        enseigne={i === 0 ? { nom: c.nom, sous: `avocats au barreau de ${c.barreau}` } : undefined}
+        cta={{ href: telHref(), label: `Appeler le ${c.telephone}` }}
+        plus={{ href: u(`/matieres/${m.id}/`), label: 'Lire la matière' }} />
+    ))}
+    <nav class="sommaire" aria-label="Les matières" data-sommaire>
+      <ol>
+        {panneau.map((m, i) => <li><a href={`#a-${m.numero}`} aria-current={i === 0 ? 'true' : undefined}><b>{m.numero}</b>{m.court}</a></li>)}
+      </ol>
+    </nav>
+    </div>
+  </div>
+
+  <section class="chapitre ton-noir" aria-labelledby="t-equipe">
+    <h2 class="chapitre__titre" id="t-equipe">Les avocats</h2>
+    <Equipe />
+  </section>
+
+  <section class="chapitre ton-char" aria-labelledby="t-contact">
+    <h2 class="chapitre__titre" id="t-contact">Nous joindre</h2>
+    <div class="duo">
+      <div class="bloc">
+        <p>Pour tout renseignement ou suivi de dossier, appelez le cabinet ou écrivez-lui.</p>
+        <p><a class="link" href={telHref()}>{c.telephone}</a></p>
+        <p><a class="link" href={`mailto:${c.email}`}>{c.email}</a></p>
+        <p class="affiche__actions"><a class="btn" href={u('/rendez-vous/')}>Demander un rendez-vous</a></p>
+      </div>
+      <div class="bloc">
+        <address>{adresseLigne()}</address>
+        <p>{c.repere}</p>
+        <p><a class="link" href={carteHref()} rel="noopener">Voir sur la carte</a></p>
+        <p>Les trois avocats acceptent l’aide juridique. <a class="link" href={u('/honoraires/')}>Honoraires et aide juridique</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

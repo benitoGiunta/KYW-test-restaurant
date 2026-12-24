@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import EnTete from '../../components/EnTete.astro';
+import Photo from '../../components/Photo.astro';
+import Ligne from '../../components/Ligne.astro';
+import Fil from '../../components/Fil.astro';
+import Fiche from '../../components/Fiche.astro';
+import { site, lignes, nomPhoto, dimensions, type Donnees } from '../../data/site';
+import { libelleType } from '../../lib/types';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.realisations.map((r, i) => ({
+    params: { slug: r.slug },
+    props: { r, suivant: site.realisations[(i + 1) % site.realisations.length] },
+  }));
+}
+interface Props { r: Donnees['realisations'][number]; suivant: Donnees['realisations'][number] }
+const { r, suivant } = Astro.props;
+const [p, ...reste] = r.photos;
+const lumiere = /LED|Spots|TEKNA/i.test(r.materiel.join(' ')) || r.slug === 'suspensions';
+---
+<Base title={r.titre} description={r.texte}>
+  <EnTete titre={r.titre} chapo={r.texte} photo={p.src} alt={p.alt}>
+    <dl class="faits">
+      <dt>Type</dt><dd>{libelleType[r.type]}</dd>
+      {r.commune && <><dt>Lieu</dt><dd>{r.commune}</dd></>}
+      {r.materiel.length > 0 && <><dt>Posé</dt><dd>{r.materiel.join(', ')}</dd></>}
+    </dl>
+  </EnTete>
+  {reste.length > 0 && (
+    <>
+      <Fil de={70} vers={30} />
+      <section class="section wrap suite">
+        <h2 class="sr-only">Autres vues</h2>
+        {reste.map((x) => (
+          <figure class="cadre suite__cadre" style={`aspect-ratio:${dimensions[x.src].largeur}/${dimensions[x.src].hauteur}`}>
+            <Photo src={x.src} alt={x.alt} sizes="(max-width: 767px) 100vw, 32rem" />
+            {lignes[nomPhoto(x.src)] && <Ligne points={lignes[nomPhoto(x.src)]} />}
+          </figure>
+        ))}
+      </section>
+    </>
+  )}
+  <section class="section wrap etroit">
+    <h2 class="titre" data-split="lines">Et chez vous ?</h2>
+    <div class="actions">
+      <a class="btn btn--primary" href={u('/devis/') + `?lieu=${encodeURIComponent('Comme : ' + r.titre)}`}>{lumiere ? 'Éclairer un lieu comme celui-ci' : 'Demander un devis pour un projet comme celui-ci'}</a>
+    </div>
+  </section>
+  <Fil de={30} vers={12} />
+  <section class="section wrap">
+    <h2 class="titre" data-split="lines">Chantier suivant</h2>
+    <div class="grille"><Fiche r={suivant} /></div>
+  </section>
+</Base>

@@ -9,7 +9,7 @@ export const restaurant = {
   nomLong: 'Les Champs Élysées',
   baseline: 'Bistro convivial',
   description:
-    'Brasserie ouverte en 1984 avenue Albert Ier à Jambes (Namur) : croquettes artisanales, boulettes, vol-au-vent, bières de caractère, de 11 h à 22 h sans fermer.',
+    'Brasserie ouverte en 1984 avenue Albert Ier à Jambes (Namur) : croquettes artisanales, boulettes, vol-au-vent, bières pression et trappistes. Lundi au samedi de 11 h à 22 h, dimanche de 11 h à 16 h.',
   cuisine: 'Brasserie',
   telephone: '+3281231426',
   telephoneAffiche: '081 23 14 26',

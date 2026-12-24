@@ -69,9 +69,9 @@ export const site: Restaurant = {
   slug: 'partage',
   nom: 'Partage',
   nomLignes: ['Partage', 'Charles Jeandrain'], // le nom, puis la signature du logo
-  baseline: 'Ici, l’expérience se vit dans le partage : plusieurs assiettes au milieu de la table, une cuisine sincère et gourmande, au cœur du piétonnier de Namur.',
+  baseline: 'Ici, l’expérience se vit dans le partage : plusieurs assiettes au milieu de la table, une cuisine sincère et gourmande, dans le piétonnier de Namur.',
   description:
-    'Partage, le bistro de Charles Jeandrain dans le piétonnier de Namur : la carte à partager et ses prix, le lunch du midi, les horaires et la réservation, lus en un coup d’œil.',
+    'Partage, le bistro de Charles Jeandrain dans le piétonnier de Namur : la carte à partager et ses prix, le lunch du midi, les horaires et la réservation.',
   url: 'https://restaurantpartage.be',
   typeCuisine: 'Cuisine locale à partager, influences belges, méditerranéennes et asiatiques',
   adresse: { rue: 'Rue des Fossés Fleuris', numero: '18', cp: '5000', commune: 'Namur', pays: 'BE' },
@@ -379,7 +379,7 @@ export const site: Restaurant = {
   ],
   histoire: [
     'Partage est la deuxième adresse de Charles Jeandrain, le chef étoilé d’Attablez-vous. Il l’a ouverte le 12 novembre 2024, rue des Fossés Fleuris, dans le piétonnier de Namur : « J’avais toujours dit que j’ouvrirais un bistro dans le centre de Namur. »',
-    'L’idée tient dans le nom : plusieurs mets posés au milieu de la table, que l’on partage, plutôt qu’une assiette chacun. « Le partage, c’est aussi un moment. »',
+    'Plusieurs mets sont posés au milieu de la table et tout le monde les partage. « Le partage, c’est aussi un moment. »',
     'Une cuisine sincère et gourmande, à base de produits locaux, avec des touches belges, méditerranéennes et asiatiques : croquettes de jambon ibérique, foie gras maison, poulpe rôti, et la dame blanche pour finir.',
     'En cuisine, Luca Recloux mène la brigade ; en salle, Loïc Goumet accueille après neuf ans passés chez Attablez-vous. La maison forme aussi de jeunes cuisiniers. Une trentaine de couverts, une cuisine plus chaleureuse et moins guindée.',
   ],

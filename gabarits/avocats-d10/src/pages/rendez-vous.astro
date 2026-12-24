@@ -1,0 +1,71 @@
+---
+// Parcours principal (V1) : la demande de rendez-vous, matière préremplie par ?matiere=.
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import { site, telHref } from '../data/site';
+import { pile } from '../data/pile';
+const c = site.cabinet;
+const r = site.rendez_vous;
+const libelles: Record<string, string> = { profil: 'Vous êtes', matiere: 'Matière', urgence: 'Urgence', date_audience: 'Date d’audience (le cas échéant)', partie_adverse: 'Partie adverse (vérification des conflits d’intérêts)', assurance: 'Assurance protection juridique', message: 'Votre situation', creneaux: 'Disponibilités' };
+const choix: Record<string, string[]> = { profil: ['Particulier', 'Entreprise'], urgence: ['Pas d’urgence', 'Audience ou délai proche'], assurance: ['Je ne sais pas', 'Oui', 'Non'] };
+---
+<Base title="Prendre rendez-vous" description={`Prendre rendez-vous avec ${c.nom} : téléphone ${c.telephone}, e-mail ou formulaire.`}>
+  <Tete titre="Prendre rendez-vous" repere={c.mention_horaires ?? undefined} ton="celadon" scene="rendez-vous" alt="Un appel passé depuis chez soi, l’agenda ouvert.">
+    <div class="actions">
+      <a class="btn btn--plein" href={telHref()}>Appeler le {c.telephone}</a>
+      <a class="btn" href={`mailto:${c.email}`}>Écrire un e-mail</a>
+    </div>
+  </Tete>
+
+  <section class="panneau panneau--sombre bloc bloc--deux" aria-labelledby="t-form">
+    <div>
+      <h2 class="titre titre--l" id="t-form">Exposer votre situation</h2>
+      <p>Formulaire de démonstration sans serveur : il prépare un e-mail dans votre messagerie. N’y joignez pas de pièces confidentielles avant la confirmation du cabinet.</p>
+    </div>
+    <form class="form" data-rdv data-email={c.email}>
+      {r.formulaire.filter((n) => !['nom', 'telephone', 'email'].includes(n)).map((n) => (
+        <label class:list={[n === 'message' && 'large']}>{libelles[n] ?? n}
+          {n === 'matiere'
+            ? <select name={n}>{pile.map((f) => <option value={f.court} data-id={f.id}>{f.court}</option>)}<option>Je ne sais pas</option></select>
+            : choix[n] ? <select name={n}>{choix[n].map((o) => <option>{o}</option>)}</select>
+            : n === 'message' ? <textarea name={n} rows="4" required></textarea>
+            : <input type={n === 'date_audience' ? 'date' : 'text'} name={n} />}
+        </label>
+      ))}
+      <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+      <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+      <button class="btn btn--plein large" type="submit">Préparer l’e-mail</button>
+    </form>
+  </section>
+
+  <section class="panneau panneau--pale bloc bloc--deux" aria-labelledby="t-etapes">
+    <div>
+      <h2 class="titre titre--l" id="t-etapes">Comment cela se passe</h2>
+      <p class="exemple">Exemple, à confirmer par le cabinet</p>
+      <ol class="etapes">{r.etapes.map((e) => <li><strong>{e.titre}</strong> {e.texte}</li>)}</ol>
+    </div>
+    <div>
+      <h2 class="titre titre--m">À apporter</h2>
+      <p class="exemple">Exemple, à confirmer par le cabinet</p>
+      <ul>{r.documents.map((d) => <li>{d}</li>)}</ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const id = new URLSearchParams(location.search).get('matiere');
+    const option = id && form.querySelector<HTMLOptionElement>(`option[data-id="${CSS.escape(id)}"]`);
+    if (option) option.selected = true;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

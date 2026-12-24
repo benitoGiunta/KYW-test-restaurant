@@ -1,0 +1,57 @@
+---
+// Barre persistante : garde les réponses pendant le défilement ; en mobile sur l'accueil, c'est la fiche repliée.
+import Fiche from './Fiche.astro';
+import { u } from '../lib/url';
+---
+<div class="barre__voile" data-voile hidden></div>
+<div class="barre" data-barre hidden>
+  <div class="barre__panneau" id="barre-fiche" hidden>
+    <div class="wrap barre__haut"><button type="button" class="barre__fermer" data-fermer>Fermer <span aria-hidden="true">×</span><span class="sr-only"> la fiche</span></button></div>
+    <Fiche titre="Votre fiche" />
+  </div>
+  <div class="wrap barre__ligne">
+    <button type="button" class="barre__deplier" aria-expanded="false" aria-controls="barre-fiche"><span data-compte>0</span>/4 remplies <span class="barre__derniere" data-derniere aria-hidden="true"></span> <span aria-hidden="true">▴</span></button>
+    <a class="btn btn--primary" href={u('/')} data-barre-lien>Reprendre le bon</a>
+  </div>
+</div>
+
+<script>
+  import { onPage } from '../engine';
+  import { peindre } from '../lib/fiche';
+  onPage(() => {
+    const barre = document.querySelector<HTMLElement>('[data-barre]');
+    if (!barre) return;
+    const bouton = barre.querySelector<HTMLButtonElement>('.barre__deplier')!;
+    const panneau = barre.querySelector<HTMLElement>('.barre__panneau')!;
+    const lien = barre.querySelector<HTMLAnchorElement>('[data-barre-lien]')!;
+    const bon = document.querySelector<HTMLElement>('[data-bon]');
+    const etroit = matchMedia('(max-width: 899px)');
+    let bonVisible = !!bon;
+    let compte = 0;
+    const maj = () => {
+      // Sur l'accueil : mobile = toujours là (fiche repliée) ; bureau = quand la fiche a défilé hors de l'écran.
+      const visible = bon ? (etroit.matches ? true : !bonVisible && compte > 0) : compte > 0 && !document.querySelector('[data-envoi-form]');
+      barre.hidden = !visible;
+      lien.hidden = !!bon && bonVisible;
+      document.body.classList.toggle('a-barre', visible);
+    };
+    const changer = () => { compte = peindre(); maj(); };
+    const voile = document.querySelector<HTMLElement>('[data-voile]')!;
+    const fermer = barre.querySelector<HTMLButtonElement>('[data-fermer]')!;
+    // Panneau ouvert : un voile masque la page (plus de deux fiches superposées), on ferme par le bouton, le voile ou Échap.
+    const plier = (ouvert: boolean) => { panneau.hidden = !ouvert; voile.hidden = !ouvert; bouton.setAttribute('aria-expanded', String(ouvert)); if (!ouvert && document.activeElement === fermer) bouton.focus(); };
+    const clore = () => plier(false);
+    const basculer = () => plier(panneau.hidden);
+    const echap = (ev: KeyboardEvent) => { if (ev.key === 'Escape' && !panneau.hidden) { plier(false); bouton.focus(); } };
+    const obs = bon ? new IntersectionObserver(([e]) => { bonVisible = e.isIntersecting; maj(); }, { rootMargin: '-30% 0px 0px 0px' }) : null;
+    if (bon) obs!.observe(bon);
+    bouton.addEventListener('click', basculer);
+    fermer.addEventListener('click', clore);
+    voile.addEventListener('click', clore);
+    document.addEventListener('keydown', echap);
+    document.addEventListener('fiche:change', changer);
+    etroit.addEventListener('change', maj);
+    changer();
+    return () => { obs?.disconnect(); plier(false); fermer.removeEventListener('click', clore); voile.removeEventListener('click', clore); bouton.removeEventListener('click', basculer); document.removeEventListener('keydown', echap); document.removeEventListener('fiche:change', changer); etroit.removeEventListener('change', maj); document.body.classList.remove('a-barre'); };
+  });
+</script>

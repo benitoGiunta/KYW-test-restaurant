@@ -1,0 +1,53 @@
+---
+import { site, d11 } from '../data/site';
+interface Props { type: 'devis' | 'projet' }
+const { type } = Astro.props;
+const champs = type === 'devis' ? site.devis.champs : [];
+---
+<form class="form" data-formulaire>
+  <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+  <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+  {type === 'projet' ? (
+    <>
+      <label>Type de projet <select name="type_projet">{d11.typesProjet.map((t) => <option>{t}</option>)}</select></label>
+      <label>Architecte (facultatif) <input type="text" name="architecte" /></label>
+      <label>Commune <input type="text" name="commune" autocomplete="address-level2" /></label>
+      <label>Échéance <input type="text" name="echeance" placeholder="Mois ou date approximative" /></label>
+      <label class="plein">Message <textarea name="message" rows="4"></textarea></label>
+    </>
+  ) : champs.map((c) => (
+    <label class:list={[{ plein: c === 'message' }]}>{d11.libellesChamp[c] ?? c}
+      {c === 'type_travaux' ? <select name={c}>{site.services.map((s) => <option>{s.nom}</option>)}</select>
+      : c === 'message' ? <textarea name={c} rows="4"></textarea>
+      : c === 'pv_controle' || c === 'photos_tableau' ? <span class="fichier__zone"><input class="fichier__input" type="file" name={c} accept="image/*,.pdf" multiple={c === 'photos_tableau'} /><span class="fichier__btn" aria-hidden="true">Choisir un fichier</span><span class="fichier__nom" data-fichier-nom>Aucun fichier choisi</span></span>
+      : c === 'echeance' ? <input type="text" name={c} placeholder="Mois ou date approximative" />
+      : <input type="text" name={c} />}
+    </label>
+  ))}
+  {type === 'devis' && <p class="plein form__engagement"><span>{d11.delaiReponse} <span class="exemple">exemple</span></span><span>{d11.visiteTechnique} <span class="exemple">exemple</span></span></p>}
+  <p class="plein muted">Formulaire de démonstration : rien n’est envoyé.</p>
+  <button class="btn btn--primary" type="submit">{d11.cta}</button>
+  <p class="plein" role="status" data-ok></p>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const retraits = [...document.querySelectorAll<HTMLFormElement>('[data-formulaire]')].map((form) => {
+      const go = (e: SubmitEvent) => {
+        e.preventDefault();
+        form.querySelector('[data-ok]')!.textContent = 'Démonstration : la demande n’a pas été envoyée.';
+      };
+      const fichier = (e: Event) => {
+        const input = e.target as HTMLInputElement;
+        if (!input.matches('.fichier__input')) return;
+        const n = input.files?.length ?? 0;
+        input.parentElement!.querySelector('[data-fichier-nom]')!.textContent = n === 0 ? 'Aucun fichier choisi' : n === 1 ? input.files![0].name : `${n} fichiers`;
+      };
+      form.addEventListener('submit', go);
+      form.addEventListener('change', fichier);
+      return () => { form.removeEventListener('submit', go); form.removeEventListener('change', fichier); };
+    });
+    return () => retraits.forEach((r) => r());
+  });
+</script>

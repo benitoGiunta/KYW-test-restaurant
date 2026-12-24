@@ -55,10 +55,10 @@ export const histoire = [
 ];
 export const valeurs = [
   { titre: 'Circuit court', texte: 'Le groupe s’approvisionne par l’épicerie De Croock, qu’il présente comme son partenaire depuis vingt ans.' },
-  { titre: 'KioBox', texte: 'Un emballage réutilisable : le groupe annonce plus de 5 millions de boîtes à usage unique évitées.' },
+  { titre: 'KioBox', texte: 'Cet emballage se réutilise. Le groupe annonce plus de 5 millions de boîtes à usage unique évitées.' },
 ];
 export const pratique = [
-  { titre: 'Sur place, à emporter, en livraison', texte: 'La maison sert à table, prépare vos commandes à emporter et livre.' },
+  { titre: 'Sur place, à emporter, en livraison', texte: 'Vous pouvez manger à table, passer prendre votre commande ou vous faire livrer.' },
   { titre: 'Langues', texte: `On vous répond en ${'français, néerlandais ou anglais'}.` },
-  { titre: 'Bons cadeaux et allergènes', texte: 'Les bons cadeaux et les informations sur les allergènes sont proposés par l’enseigne : voir thai.cafe.' },
+  { titre: 'Bons cadeaux et allergènes', texte: 'Pour les bons cadeaux et les allergènes, consultez le site de l’enseigne, thai.cafe.' },
 ];

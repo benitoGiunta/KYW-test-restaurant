@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const a = site.acces;
+---
+<Base title="Contact et accès" description={`${c.nom}, ${adresseLigne()}. Téléphone ${c.telephone}.`}>
+  <Tete titre="Contact et accès" repere={c.mention_horaires ?? undefined} scene="accueil" alt="On pousse la porte du cabinet.">
+    <address class="chapo">{adresseLigne()}</address>
+    <div class="actions">
+      <a class="btn btn--plein" href={telHref()}>Appeler le {c.telephone}</a>
+      <a class="btn" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+    </div>
+  </Tete>
+
+  <section class="panneau panneau--sombre bloc bloc--deux" aria-labelledby="t-joindre">
+    <h2 class="titre titre--l" id="t-joindre">Nous joindre</h2>
+    <dl class="valeurs">
+      <dt>Téléphone</dt><dd><a class="link" href={telHref()}>{c.telephone}</a></dd>
+      {c.fax && <><dt>Fax</dt><dd>{c.fax}</dd></>}
+      <dt>E-mail</dt><dd><a class="link" href={`mailto:${c.email}`}>{c.email}</a></dd>
+      {c.horaires.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}
+    </dl>
+  </section>
+
+  <section class="panneau panneau--pale bloc bloc--deux" aria-labelledby="t-acces">
+    <div>
+      <h2 class="titre titre--l" id="t-acces">Venir au cabinet</h2>
+      <p>{a.texte_client}</p>
+      <p><a class="btn" href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(adresseLigne())}`} rel="noopener">Voir sur la carte</a></p>
+    </div>
+    <div>
+      <h3>Juridictions</h3>
+      <ul class="etiquettes">{a.juridictions.map((j) => <li><span>{j}</span></li>)}</ul>
+      <h3>À l’étranger</h3>
+      <ul class="etiquettes">{a.etranger.map((j) => <li><span>{j}</span></li>)}</ul>
+    </div>
+  </section>
+</Base>

@@ -125,12 +125,12 @@ export const site: Restaurant = {
   histoire: [
     'Le Grill des amiS est la maison d’Elise et de Gaëtan, rue Saint-Joseph, à Namur. Leur devise tient en une ligne : cuisine et grillades pour le plaisir de nos clients, nos amis.',
     'Gaëtan, le chef, choisit les viandes, les découpe et écrit la carte. Ici, on achète de grosses pièces brutes auprès de fournisseurs sélectionnés : la découpe se fait sur place, la maturation dans les deux chambres du restaurant.',
-    'Le feu fait le reste. Les grillades cuisent au bois : entrecôte du moment selon l’arrivage de Rungis, hampe, onglet, côte de porc Duroc d’Olive maturée quatorze jours, pluma de porc ibérique.',
-    'À côté de la viande, une cuisine faite sur place : sauces préparées sur place, frites et croquettes maison, poissons et volailles, suggestions renouvelées chaque semaine. Passionné de vin, Gaëtan soigne aussi les accords mets et vins.',
+    'Les grillades cuisent au feu de bois : entrecôte du moment selon l’arrivage de Rungis, hampe, onglet, côte de porc Duroc d’Olive maturée quatorze jours, pluma de porc ibérique.',
+    'À côté de la viande, une cuisine faite sur place : sauces préparées sur place, frites et croquettes maison, poissons et volailles, suggestions renouvelées chaque semaine. Gaëtan, amateur de vin, s’occupe aussi des accords avec les plats.',
   ],
   equipe: [
     { nom: 'Gaëtan', role: 'Chef : viandes, découpe, carte et vins', placeholder: false, phrase: 'La cuisine est un art, l’art est science et la science est patience.' },
-    { nom: 'Elise', role: 'La maison d’Elise et Gaëtan', placeholder: false, phrase: 'Signataire de la devise du restaurant.' },
+    { nom: 'Elise', role: 'Co-signe la devise du restaurant avec Gaëtan', placeholder: false, phrase: 'Cuisine et grillades pour le plaisir de nos clients, nos amis.' },
   ],
   avis: [
     { texte: 'Les grosses pièces sont découpées sur place.', auteur: '', source: '', date: '', placeholder: false },
@@ -173,7 +173,7 @@ export const site: Restaurant = {
     ],
   },
   traiteur: {
-    intro: 'Le feu de bois ne reste pas toujours à Namur : le Grill des amiS prépare aussi vos repas de groupe et livre ses barbecues chez vous.',
+    intro: 'Le Grill des amiS prépare aussi vos repas de groupe et livre ses barbecues chez vous.',
     formules: [
       { nom: 'Menus sur mesure', texte: 'Un menu en trois services avec buffets barbecue premium, écrit avec vous selon l’occasion et le nombre de convives.', placeholder: false },
       { nom: 'Barbecues livrés', texte: 'Le service clé en main : les grillades sont livrées chez vous.', placeholder: false },

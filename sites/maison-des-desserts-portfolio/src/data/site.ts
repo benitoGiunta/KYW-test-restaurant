@@ -49,7 +49,7 @@ const ouvert = (n?: string): Horaire['creneaux'] => [{ ouverture: '08:00', ferme
 export const site: Restaurant = {
   slug: 'maison-des-desserts',
   nom: 'La Maison des Desserts',
-  baseline: 'Chocolaterie née en 1946, pâtisserie et salon de thé au cœur de Namur',
+  baseline: 'Chocolaterie née en 1946, pâtisserie et salon de thé à Namur',
   description: 'La Maison des Desserts, pâtisserie, boulangerie, chocolaterie et salon de thé dans une bâtisse du 17e siècle du vieux Namur, rue Haute Marcelle.',
   url: 'https://lamaisondesdesserts.be',
   typeCuisine: 'Salon de thé, pâtisserie, boulangerie, chocolaterie, petite restauration',
@@ -77,8 +77,8 @@ export const site: Restaurant = {
     { nom: 'Bulles au déjeuner', prix: '20,00 € par personne', description: 'Petit déjeuner festif, sur réservation, deux personnes minimum, de 8h30 à 10h30.', placeholder: false },
   ],
   histoire: [
-    "La chocolaterie naît en 1946, rue de Fer, à Namur. La famille la reprend et la fait grandir.",
-    "En 1993, elle ouvre le salon de thé et la pâtisserie de la rue Haute Marcelle, dans le quartier Saint-Loup, au cœur du vieux Namur.",
+    "La chocolaterie naît en 1946, rue de Fer, à Namur. La famille la reprend ensuite.",
+    "En 1993, elle ouvre le salon de thé et la pâtisserie de la rue Haute Marcelle, dans le quartier Saint-Loup, dans le vieux Namur.",
     "La maison occupe une bâtisse du 17e siècle. Boulangerie, pâtisserie et chocolaterie travaillent sous le même toit.",
     "Aujourd'hui, la troisième génération est aux commandes. Toutes les réalisations sont fabriquées par les équipes de la maison.",
   ],
@@ -106,9 +106,9 @@ export const site: Restaurant = {
   valeurs: ['Fabriqué par les équipes de la maison', 'Savoir-faire artisanal sur trois générations'],
   manifeste: { avant: 'Pain, pâtisserie, chocolat et salon de thé, sous un même toit, depuis ', italique: '1946', apres: '.' },
   activites: [
-    { id: 'patisserie', nom: 'Pâtisserie', motItalique: 'à la vitrine', couleur: 'rose', accroche: 'Les entremets,', texte: 'Entremets, millefeuilles, macarons de Paris, vacherins : la vitrine change avec les saisons et les fêtes.', specialites: ['Entremets et pâtisseries', 'Macarons de Paris', 'Vacherins et gâteaux glacés'], photo: '/photos/entremets-rouge.webp', photo2: '/photos/millefeuille.webp' },
-    { id: 'boulangerie', nom: 'Boulangerie', motItalique: 'croûte', accroche: 'Le pain, de la', texte: "Pains ronds, pain de campagne, baguette, cramique et craquelin : la boulangerie travaille dans la même maison que la pâtisserie.", specialites: ['Pains de 400 g', 'Cramique et craquelin', 'Galette des rois'], photo: '/photos/pain-craquele.webp', photo2: '/photos/mie-baguette.webp' },
-    { id: 'chocolaterie', nom: 'Chocolaterie', motItalique: 'biétrumés', accroche: 'Le chocolat, les', texte: "La chocolaterie est l'origine de la maison : pralines artisanales, pralines Namuco et biétrumés, la spécialité chocolatière.", specialites: ['Biétrumés', 'Pralines Namuco', 'Pralines artisanales'], photo: '/photos/chocolat-epices.webp' },
+    { id: 'patisserie', nom: 'Pâtisserie', motItalique: 'à la vitrine', couleur: 'rose', accroche: 'Les entremets,', texte: 'Entremets, millefeuilles, macarons de Paris, vacherins. La vitrine change avec les saisons et les fêtes.', specialites: ['Entremets et pâtisseries', 'Macarons de Paris', 'Vacherins et gâteaux glacés'], photo: '/photos/entremets-rouge.webp', photo2: '/photos/millefeuille.webp' },
+    { id: 'boulangerie', nom: 'Boulangerie', motItalique: 'croûte', accroche: 'Le pain, de la', texte: "Pains ronds, pain de campagne, baguette, cramique et craquelin. La boulangerie partage la maison avec la pâtisserie.", specialites: ['Pains de 400 g', 'Cramique et craquelin', 'Galette des rois'], photo: '/photos/pain-craquele.webp', photo2: '/photos/mie-baguette.webp' },
+    { id: 'chocolaterie', nom: 'Chocolaterie', motItalique: 'biétrumés', accroche: 'Le chocolat, les', texte: "La maison a commencé par la chocolaterie. Elle propose des pralines artisanales, des pralines Namuco et sa spécialité, les biétrumés.", specialites: ['Biétrumés', 'Pralines Namuco', 'Pralines artisanales'], photo: '/photos/chocolat-epices.webp' },
     { id: 'salon', nom: 'Salon de thé', motItalique: 'jusqu\'à 18 h', accroche: 'À table,', texte: 'Petit déjeuner, croques, quiches, burgers et salades le midi, puis crêpes, gaufres et coupes glacées tout l\'après-midi.', specialites: ['Cuisine de midi', 'Crêpes et gaufres', 'Glaces et vacherins'], photo: '/photos/salle-colonne.webp', photo2: '/photos/salle-fenetre.webp' },
   ],
   fetes: {

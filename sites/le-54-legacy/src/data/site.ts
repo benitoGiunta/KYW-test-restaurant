@@ -36,7 +36,7 @@ export const dernieresCommandes = 'Dernières commandes à 13:00 pour le service
 // Menu du moment, tel que sur le site actuel (/lacarte). Aucun prix de plat hors suppléments cités.
 export const menu = [
   { titre: 'Fin tranchée de veau, sauce tonnato', ligne: 'Veau cuit en basse température, œufs de truite, câpres.', ou: 'Et/ou crevettes nobashi en raviole au curry et juste raidie, crème de dashi.' },
-  { titre: 'Bœuf wagyu A5', ligne: 'Véritable bœuf wagyu A5 (100 g), sel au charbon.', prix: 'Supplément 40 €' },
+  { titre: 'Bœuf wagyu A5', ligne: 'Bœuf wagyu A5 (100 g), sel au charbon.', prix: 'Supplément 40 €' },
   { titre: 'Cochon de lait ou zarzuela', ligne: 'Cochon de lait légèrement saumuré, garniture estivale, pimentos, pommes de terre confites à l’huile d’olive.', ou: 'Ou zarzuela à notre façon, poissons et coquillages selon arrivage, légumes du sud.', options: ['Royale avec ½ homard : + 25 €, min. 2 personnes', 'Impériale avec ½ langouste : + 35 €, min. 2 personnes'] },
   { titre: 'Plaisir sucré', ligne: null },
 ];

@@ -1,0 +1,23 @@
+---
+import { d11 } from '../data/site';
+import { u } from '../lib/url';
+import Photo from './Photo.astro';
+---
+<div class="triptyque">
+  {d11.finitions.map((f) => (
+    <a class="volet-fin" href={u(f.href)}><Photo src={f.photo} alt={f.alt} sizes="(max-width: 767px) 100vw, 33vw" /><span class="volet-fin__mot">{f.mot}</span></a>
+  ))}
+</div>
+<ul class="legendes">{d11.finitions.map((f) => <li>{f.texte}</li>)}</ul>
+
+<script>
+  // Au toucher, la lumière rasante balaie chaque vignette une fois quand elle arrive à l'écran (le survol fait le reste).
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onPage, prefersReducedMotion } from '../engine';
+  onPage(() => {
+    if (prefersReducedMotion() || matchMedia('(hover: hover)').matches) return;
+    document.querySelectorAll<HTMLElement>('.volet-fin').forEach((el, i) => {
+      ScrollTrigger.create({ trigger: el, start: 'top 75%', once: true, onEnter: () => setTimeout(() => el.classList.add('balaye'), i * 120) });
+    });
+  });
+</script>

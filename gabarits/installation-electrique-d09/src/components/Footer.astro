@@ -1,0 +1,41 @@
+---
+// Pied clair de l'entreprise, puis le pied de page KYW obligatoire (un seul logo).
+import KywFooter from '@kyw/footer';
+import { site, adresseLigne, telHref, lots } from '../data/site';
+import { u } from '../lib/url';
+const { entreprise, zone } = site;
+const reseaux = Object.entries(entreprise.reseaux ?? {}).filter(([, url]) => url);
+---
+<footer class="footer">
+  <div class="wrap footer__cols">
+    <div class="stack">
+      <p class="footer__nom">{entreprise.nom}</p>
+      <address>{adresseLigne()}</address>
+      <p><a class="link" href={telHref()}>{entreprise.telephone}</a></p>
+      {entreprise.email && <p><a class="link" href={`mailto:${entreprise.email}`}>{entreprise.email}</a></p>}
+      <p>TVA {entreprise.tva}</p>
+    </div>
+    {entreprise.horaires_bureau && (
+      <div>
+        <p class="footer__t">Horaires</p>
+        <dl class="horaires">{entreprise.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures.replace(' – ', ' à ')}</dd></>)}</dl>
+        <p class="footer__t">Zone</p>
+        <p><a class="link" href={u('/zone/')}>{zone.communes.length} communes, de Namur à Bruxelles</a></p>
+      </div>
+    )}
+    <div>
+      <p class="footer__t">Les lots</p>
+      <ul>{lots.map((l) => <li><a class="link" href={u(`/lots/${l.id}/`)}>{l.n} {l.nom}</a></li>)}</ul>
+    </div>
+    <div>
+      <p class="footer__t">Aussi</p>
+      <ul>
+        <li><a class="link" href={u('/faq/')}>Questions fréquentes</a></li>
+        <li><a class="link" href={u('/certifications/')}>Certifications et garanties</a></li>
+        <li><a class="link" href={u('/devis/')}>Devis rénovation</a></li>
+        {reseaux.map(([nom, url]) => <li><a class="link footer__reseau" href={url!} rel="noopener">{nom}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</footer>
+<KywFooter base={import.meta.env.BASE_URL} />

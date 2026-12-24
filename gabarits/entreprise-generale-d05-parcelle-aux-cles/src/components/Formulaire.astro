@@ -1,0 +1,59 @@
+---
+// Formulaire de démonstration sans serveur : la validation prépare un e-mail (mailto).
+import { site, etapes } from '../data/site';
+interface Props { mode: 'visite' | 'devis' }
+const { mode } = Astro.props;
+const e = site.entreprise;
+const libelles: Record<string, string> = { type_travaux: 'Type de travaux', commune: 'Commune', surface: 'Surface (m²)', budget: 'Budget envisagé', echeance: 'Échéance', message: 'Votre projet', pieces_jointes: 'Photos ou plans' };
+const champs = mode === 'devis' ? site.devis.champs : ['commune', 'message'];
+const sujet = mode === 'devis' ? 'Demande de devis' : 'Visite sur place';
+---
+<form class="form" data-mailto={e.email ?? ''} data-sujet={sujet} aria-label={sujet}>
+  <label>Nom <input type="text" name="Nom" autocomplete="name" required /></label>
+  <label>Téléphone <input type="tel" name="Téléphone" autocomplete="tel" required /></label>
+  {mode === 'visite' && (
+    <label class="large">Où en est votre projet ?
+      <select name="Avancement"><option>Avant le terrassement</option>{etapes.map((s) => <option>{s.titre}</option>)}<option>Je ne sais pas encore</option></select>
+    </label>
+  )}
+  {mode === 'visite' && (
+    <fieldset class="large dispos">
+      <legend>Quand pouvons-nous passer ? <span class="exemple">exemple</span></legend>
+      {['En semaine, le matin', 'En semaine, l\u2019après-midi', 'Le samedi matin'].map((d) => <label><input type="checkbox" name="Disponibilité" value={d} /> {d}</label>)}
+    </fieldset>
+  )}
+  {champs.map((c) => (
+    <label class={c === 'message' || c === 'pieces_jointes' || mode === 'visite' ? 'large' : undefined}>{c === 'commune' && mode === 'visite' ? 'Commune du terrain ou de la maison' : libelles[c] ?? c}
+      {c === 'type_travaux' ? <select name={libelles[c]}>{site.services.map((s) => <option>{s.nom}</option>)}</select>
+        : c === 'message' ? <textarea name={libelles[c]} rows="4" required></textarea>
+        : c === 'pieces_jointes' ? <span class="fichier"><input type="file" name={libelles[c]} multiple data-fichier /><span class="btn" aria-hidden="true">Choisir des fichiers</span><span class="small" data-fichier-nom>Aucun fichier choisi</span></span>
+        : <input type="text" name={libelles[c]} required={c === 'commune'} />}
+    </label>
+  ))}
+  <div class="large">
+    <button class="btn btn--primary" type="submit">Préparer l’e-mail</button>
+    <p class="small" style="margin-top: var(--u)"><strong>Réponse sous deux jours ouvrables.</strong> <span class="exemple">exemple</span></p>
+    <p class="small muted" style="margin-top: calc(var(--u) * 0.5)">Formulaire de démonstration : il prépare un e-mail dans votre messagerie, à envoyer vous-même.{mode === 'devis' && ' Les fichiers sont à joindre à cet e-mail.'}</p>
+  </div>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const forms = [...document.querySelectorAll<HTMLFormElement>('[data-mailto]')];
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const f = ev.currentTarget as HTMLFormElement;
+      const corps = [...new FormData(f)].filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${f.dataset.mailto}?subject=${encodeURIComponent(f.dataset.sujet!)}&body=${encodeURIComponent(corps)}`;
+    };
+    forms.forEach((f) => f.addEventListener('submit', envoyer));
+    // Champ fichier : nom des fichiers choisis, en français.
+    document.querySelectorAll<HTMLInputElement>('[data-fichier]').forEach((i) => i.addEventListener('change', () => {
+      const n = i.files?.length ?? 0;
+      const sortie = i.parentElement?.querySelector('[data-fichier-nom]');
+      if (sortie) sortie.textContent = n === 0 ? 'Aucun fichier choisi' : n === 1 ? i.files![0].name : `${n} fichiers choisis`;
+    }));
+    return () => forms.forEach((f) => f.removeEventListener('submit', envoyer));
+  });
+</script>

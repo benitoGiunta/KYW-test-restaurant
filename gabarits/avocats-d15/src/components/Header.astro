@@ -1,0 +1,36 @@
+---
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const liens = [
+  { href: u('/questions/'), label: 'Questions' },
+  { href: u('/matieres/'), label: 'Matières' },
+  { href: u('/avocats/'), label: 'Avocats' },
+  { href: u('/honoraires/'), label: 'Honoraires' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'page' : undefined);
+---
+<header class="header">
+  <a class="header__marque" href={u('/')}>{site.cabinet.nom_court}</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-principale">Menu</button>
+  <nav class="nav" id="nav-principale" aria-label="Navigation principale">
+    {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+  </nav>
+  <a class="btn btn--citron header__rdv" href={u('/rendez-vous/')}>Rendez-vous</a>
+</header>
+<div class="barre">
+  <a class="btn btn--citron" href={u('/rendez-vous/')}>Rendez-vous</a>
+  <a class="btn btn--clair" href={telHref()}>Appeler</a>
+</div>
+<script>
+  // Sous 900 px, la navigation est repliée derrière « Menu » (en-tête sur une ligne). Délégation sur le document :
+  // l'en-tête est remplacé à chaque transition de page, il repart donc fermé.
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.menu-btn');
+    if (!b) return;
+    const ouvert = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(ouvert));
+    b.textContent = ouvert ? 'Fermer' : 'Menu';
+  });
+</script>

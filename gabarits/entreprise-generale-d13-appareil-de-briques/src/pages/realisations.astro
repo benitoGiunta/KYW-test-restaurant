@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import Mur from '../components/Mur.astro';
+import { site, photosMur, matieres, libellesType, fichesExemple, type Brique } from '../data/site';
+// Une brique par photo en paysage d'un chantier ; les portraits restent dans les fiches.
+const briques = site.realisations.flatMap((r) =>
+  r.photos.filter((p) => photosMur[p.src]).map((p) => ({ genre: 'photo', photo: p.src, href: `/realisations/${r.slug}/`, type: r.type, commune: r.commune ?? fichesExemple[r.slug]?.commune }) as Brique & { href: string; type: string; commune?: string }),
+);
+// Une brique « Demander un devis » au deuxième rang, à hauteur d'œil.
+const mur: (Brique & { href?: string; type?: string })[] = [...briques.slice(0, 5), { genre: 'devis' }, ...briques.slice(5)];
+const types = [...new Set(site.realisations.map((r) => r.type))];
+const communes = [...new Set(site.realisations.map((r) => r.commune ?? fichesExemple[r.slug]?.commune).filter(Boolean))].sort((a, b) => a!.localeCompare(b!, 'fr'));
+---
+<Base title="Réalisations" description={`Chantiers de ${site.entreprise.nom} : constructions neuves, extensions, rénovations et aménagements.`}>
+  <section class="tete cadre">
+    <h1 class="titre titre--page">Réalisations</h1>
+    <div class="filtres">
+      <div class="filtres__groupe">
+        <span class="filtres__intitule" id="f-matiere">Matière</span>
+        <div class="filtres__rang" role="group" aria-labelledby="f-matiere">
+          <button type="button" class="filtre" data-filtre="" aria-pressed="true">Tout</button>
+          {matieres.map((m) => <button type="button" class="filtre" data-filtre={`matiere:${m.id}`} aria-pressed="false">{m.nom}</button>)}
+        </div>
+      </div>
+      <div class="filtres__groupe">
+        <span class="filtres__intitule" id="f-type">Travaux</span>
+        <div class="filtres__rang" role="group" aria-labelledby="f-type">
+          {types.map((t) => <button type="button" class="filtre" data-filtre={`type:${t}`} aria-pressed="false">{libellesType[t] ?? t}</button>)}
+        </div>
+      </div>
+      <div class="filtres__groupe">
+        <span class="filtres__intitule" id="f-commune">Commune <span class="exemple">exemple</span></span>
+        <div class="filtres__rang" role="group" aria-labelledby="f-commune">
+          {communes.map((c) => <button type="button" class="filtre" data-filtre={`commune:${c}`} aria-pressed="false">{c}</button>)}
+        </div>
+      </div>
+    </div>
+    <p class="sr" aria-live="polite" data-compte></p>
+  </section>
+  <section class="section-mur">
+    <Mur briques={mur} eager={4} label="Photos des chantiers" />
+  </section>
+</Base>
+
+<script>
+  import { gsap } from 'gsap';
+  import { onPage, prefersReducedMotion, scrollToTarget } from '../engine';
+  onPage(() => {
+    const boutons = [...document.querySelectorAll<HTMLButtonElement>('[data-filtre]')];
+    if (!boutons.length) return;
+    const briques = [...document.querySelectorAll<HTMLAnchorElement>('.mur .brique--photo')];
+    const compte = document.querySelector('[data-compte]');
+    // Hors filtre : la brique reste à sa place, en mortier vide (le mur garde sa forme).
+    // Le mortier coule sur les briques écartées (de haut en bas) et se retire des autres, brique après brique.
+    const filtrer = (valeur: string, anime = true) => {
+      const [axe, cle] = valeur.split(':');
+      let n = 0;
+      let k = 0;
+      briques.forEach((b) => {
+        const garde = !axe || (axe === 'type' ? b.dataset.type === cle : axe === 'commune' ? b.dataset.commune === cle : (b.dataset.matieres ?? '').split(' ').includes(cle));
+        if (b.classList.contains('hors') === garde) {
+          const vue = b.getBoundingClientRect();
+          const visible = vue.bottom > 0 && vue.top < innerHeight;
+          if (anime && visible && !prefersReducedMotion()) gsap.to(b, { '--mortier': garde ? 0 : 1, duration: 0.45, ease: 'power2.inOut', delay: 0.025 * k++, overwrite: true });
+          else gsap.set(b, { '--mortier': garde ? 0 : 1, overwrite: true });
+        }
+        b.classList.toggle('hors', !garde);
+        b.tabIndex = garde ? 0 : -1;
+        if (garde) { b.removeAttribute('aria-hidden'); n++; } else b.setAttribute('aria-hidden', 'true');
+      });
+      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filtre === valeur)));
+      if (compte) compte.textContent = `${n} photos affichées`;
+      // Si aucune brique gardée n'est à l'écran, amener le mur jusqu'à la première (au clic seulement).
+      const gardees = briques.filter((b) => !b.classList.contains('hors'));
+      if (anime && gardees.length && !gardees.some((b) => { const r = b.getBoundingClientRect(); return r.bottom > 80 && r.top < innerHeight; })) {
+        scrollToTarget(window.scrollY + gardees[0].getBoundingClientRect().top - innerHeight * 0.3);
+      }
+    };
+    const q = new URLSearchParams(location.search);
+    const initial = q.get('matiere') ? `matiere:${q.get('matiere')}` : q.get('type') ? `type:${q.get('type')}` : q.get('commune') ? `commune:${q.get('commune')}` : '';
+    if (initial && boutons.some((b) => b.dataset.filtre === initial)) filtrer(initial, false);
+    const clics = boutons.map((b) => { const f = () => filtrer(b.dataset.filtre ?? ''); b.addEventListener('click', f); return [b, f] as const; });
+    return () => clics.forEach(([b, f]) => b.removeEventListener('click', f));
+  });
+</script>

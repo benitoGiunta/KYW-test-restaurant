@@ -1,0 +1,55 @@
+---
+// La signature : un tas de tirages, positions et rotations fixées à la main (aucun aléatoire).
+// hero : 16 tirages (8 au téléphone). page : les photos propres à une page intérieure.
+import { tirage, tirages, tiragesMobile, dimensions } from '../data/site';
+import { u } from '../lib/url';
+import Img from './Img.astro';
+interface Props { photos?: string[]; variante?: 'hero' | 'page'; legende?: string }
+const { photos = tirages.map((x) => x.photo), variante = 'page', legende } = Astro.props;
+type P = [x: number, y: number, w: number, r: number];
+// Le tas est jeté, pas rangé : rotations de 3 à 9°, rangées cassées, trois tirages débordent vers la phrase (x < 0, y < 0).
+const bureau: P[] = [
+  [-9, 9, 24, -7], [18, -7, 17, 5], [33, 7, 22, -3], [57, -3, 21, 6], [77, 12, 22, -6], [3, 37, 17, 8], [24, 45, 15, -9], [86, 31, 14, 7],
+  [38, 26, 22, 3], [59, 20, 17, -5], [70, 45, 13, 9], [-14, 64, 22, 4], [15, 66, 21, -6], [42, 54, 16, -3], [76, 63, 23, -7], [55, 52, 18, 5],
+];
+const mobile: Record<string, P> = {
+  'tableau-electrique': [58, 36, 29, 3], 'borne-easee-poteau': [34, 44, 25, -4], 'rack-informatique': [3, 30, 27, 5], 'cour-chateau-annevoie': [0, 4, 45, -4],
+  'led-chapelle': [72, 2, 27, 4], 'tableau-domotique': [20, 22, 25, -2], 'panneaux-toit-plat': [36, 0, 42, 2], 'eclairage-cuisine': [42, 24, 36, -5],
+};
+const petits: Record<number, P[]> = {
+  1: [[14, 8, 72, -2]],
+  2: [[0, 4, 62, -4], [36, 30, 60, 3]],
+  3: [[0, 0, 56, -5], [42, 14, 54, 4], [14, 46, 56, -1]],
+  4: [[0, 0, 52, -5], [47, 6, 50, 4], [4, 46, 50, 3], [46, 50, 52, -3]],
+};
+const n = photos.length;
+const places = variante === 'hero' || n > 8 ? bureau : (petits[n] ?? bureau.filter((_, i) => i % 2 === 0));
+// Pages intérieures : la hauteur du tas suit les photos (portrait ou paysage) pour que rien ne déborde
+// sur la note posée dessous. Hauteurs en unités de largeur du tas ; rotation : marge de w·sin|r|/2 + ombre.
+const a0 = variante === 'page' ? (n <= 4 ? 1 : 7 / 5) : 7 / 4;
+const ratio = (p: string) => { const d = dimensions[`photos/${p}.webp`]; return d.hauteur / d.largeur; };
+const bas = photos.map((p, i) => { const [, y, w, r] = places[i % places.length]; return (y / 100) / a0 + (w / 100) * ratio(p) + (w / 100) * Math.abs(Math.sin((r * Math.PI) / 180)) / 2 + 0.02; });
+const h = variante === 'page' ? Math.max(...bas) : 1 / a0;
+const style = (photo: string, i: number) => {
+  const [x, y0, w, r] = places[i % places.length];
+  const y = variante === 'page' ? +((y0 / a0 / h)).toFixed(2) : y0;
+  const m = variante === 'hero' ? mobile[photo] : undefined;
+  return `--i:${i};--x:${x}%;--y:${y}%;--w:${w}%;--r:${r}deg;` + (m ? `--mx:${m[0]}%;--my:${m[1]}%;--mw:${m[2]}%;` : '');
+};
+---
+<div class:list={['tas', `tas--${variante}`, variante === 'page' && n <= 4 && 'tas--petit']}>
+  <ul class="tas__liste" style={variante === 'page' ? `aspect-ratio: 1 / ${h.toFixed(3)}` : undefined} aria-label={variante === 'hero' ? 'Chantiers de Dyvelec en photos' : 'Photos de chantier'}>
+    {photos.map((p, i) => {
+      const x = tirage(p);
+      return (
+        <li class:list={['tirage', variante === 'hero' && !tiragesMobile.includes(p) && 'tirage--extra']} style={style(p, i)} data-tirage={p} data-situation={x.situation}>
+          <a href={u(`/situations/${x.situation}/`)}>
+            <Img photo={p} alt={x.legende} sizes={n <= 4 && variante === 'page' ? '(max-width: 767px) 60vw, 320px' : '(max-width: 767px) 45vw, 220px'} eager={variante !== 'hero' || tiragesMobile.includes(p)} priorite={i === n - 1 && (variante !== 'hero' || tiragesMobile.includes(p))} />
+            <span class="tirage__legende" aria-hidden="true">{x.legende}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+  {legende && <p class="tas__note">{legende}</p>}
+</div>

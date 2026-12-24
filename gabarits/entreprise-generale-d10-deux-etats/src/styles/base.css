@@ -1,0 +1,247 @@
+/* Deux états. Composition, bascule (épinglage et scrub dans src/motion/setup.ts), survols. */
+@import './engine.css';
+
+body { background: var(--c-bg); color: var(--c-fg); font-variant-numeric: tabular-nums; }
+h1, h2, h3 { font-family: var(--f-display); letter-spacing: -0.02em; line-height: 1.05; }
+h1, h2 { font-weight: 300; }
+h3 { font-weight: 600; font-size: var(--t-m); }
+figure { margin: 0; }
+ul, ol { list-style: none; padding: 0; margin: 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.wrap { width: min(100% - 2 * var(--gutter), 90rem); margin-inline: auto; }
+.section { padding-block: calc(var(--u) * 7); border-top: 1px solid var(--c-line); }
+.section__title { font-size: var(--t-l); margin-bottom: calc(var(--u) * 2); }
+.lead { font-size: var(--t-m); max-width: 46ch; line-height: 1.35; }
+.muted { color: var(--c-muted); }
+.stack > * + * { margin-top: var(--u); }
+.colonnes { display: grid; gap: calc(var(--u) * 3); grid-template-columns: minmax(0, 1fr); }
+.exemple { display: inline-block; margin-left: 0.6em; padding: 0.1em 0.45em; border: 1px solid var(--c-muted); color: var(--c-muted); font-size: 0.75rem; font-weight: 400; letter-spacing: 0; vertical-align: middle; }
+
+/* En-tête : le bouton Devis reste visible partout (en-tête collant). */
+.header { position: sticky; top: 0; z-index: var(--z-header); background: var(--c-bg); border-bottom: 1px solid var(--c-line); }
+.header__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0 calc(var(--u) * 2); padding-block: calc(var(--u) * 0.5); }
+.header__brand { margin-right: auto; font-weight: 600; padding-block: 0.6em; }
+.header__devis { min-height: 40px; padding-block: 0.4em; }
+.nav a { padding-block: 0.5em; }
+.nav { order: 3; width: 100%; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2); }
+
+/* Boutons et liens */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.6em 1.3em; border: 1px solid var(--c-fg); border-radius: var(--radius); background: transparent; color: inherit; cursor: pointer; transition: background 0.3s, color 0.3s, border-color 0.3s; }
+.btn--primary { background: var(--c-fg); color: var(--c-bg); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--u); margin-top: calc(var(--u) * 2); }
+.link { display: inline-block; padding-block: 0.25em; text-decoration: underline; text-underline-offset: 0.2em; transition: color 0.3s; }
+
+/* Titres de page */
+.tete { padding-block: calc(var(--u) * 6) calc(var(--u) * 4); }
+.tete__titre { font-size: var(--t-mega); line-height: 0.95; margin-bottom: calc(var(--u) * 2); overflow-wrap: break-word; }
+
+/* Acte et diptyque */
+.acte { padding-block: calc(var(--u) * 3) calc(var(--u) * 4); }
+.acte__type { color: var(--c-muted); font-size: var(--t-s); margin-bottom: 0.4em; }
+.acte__titre { font-size: var(--t-xl); margin-bottom: calc(var(--u) * 2); max-width: 24ch; }
+.acte__notes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--u) calc(var(--u) * 3); margin-top: calc(var(--u) * 1.5); font-size: var(--t-s); }
+.acte__liens { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2); }
+.diptyque__vues { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); }
+.etat { display: grid; gap: var(--u); align-content: start; min-width: 0; }
+.etat__cadre { overflow: clip; background: var(--c-pierre); aspect-ratio: 4 / 3; min-width: 0; max-width: 100%; }
+.diptyque[data-format='portrait'] .etat__cadre { aspect-ratio: 668 / 1040; }
+.etat__cadre img { display: block; width: 100%; max-width: 100%; height: 100%; object-fit: cover; }
+.etat__legende { min-height: 32px; padding: 0.2em 0; border: 0; border-bottom: 2px solid transparent; background: none; color: inherit; font: inherit; font-size: var(--t-s); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; text-align: left; line-height: 1.3; cursor: pointer; }
+.vide { display: grid; place-items: center; min-height: 14rem; padding: var(--gutter); background: var(--c-pierre); font-size: var(--t-m); text-align: center; }
+.vide--2 { background: none; border: 1px solid var(--c-pierre); }
+
+.bande { border-block: 1px solid var(--c-line); padding-block: calc(var(--u) * 3); font-size: var(--t-l); font-weight: 300; line-height: 1.2; letter-spacing: -0.02em; }
+.bande p { text-wrap: balance; }
+
+/* Listes à filets, services, albums */
+.filets li { display: flex; gap: calc(var(--u) * 2); padding-block: calc(var(--u) * 1.5); border-top: 1px solid var(--c-line); }
+.filets li:last-child { border-bottom: 1px solid var(--c-line); }
+.filets__n { color: var(--c-muted); min-width: 2.2em; }
+.services-liste { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: calc(var(--u) * 3); }
+.services-liste a { display: block; height: 100%; padding-block: calc(var(--u) * 2); border-top: 1px solid var(--c-line); transition: border-color 0.3s; }
+.albums { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.albums figure { overflow: clip; aspect-ratio: 4 / 3; background: var(--c-pierre); }
+.albums img { width: 100%; height: 100%; object-fit: cover; }
+.albums figcaption { font-size: var(--t-s); margin-top: 0.5em; }
+.albums figure:has(figcaption) { aspect-ratio: auto; overflow: visible; background: none; }
+.albums figure:has(figcaption) img { height: auto; aspect-ratio: 4 / 3; }
+.albums h3 { margin-bottom: var(--u); }
+.albums .acte__type { margin-top: var(--u); }
+.service { --h-cadre: clamp(18rem, 52svh, 34rem); --h-cadre-m: clamp(13rem, 62vw, 22rem); }
+.service .diptyque { margin-top: calc(var(--u) * 3); }
+.service__photo { overflow: clip; aspect-ratio: 4 / 3; background: var(--c-pierre); }
+.service__photo img { width: 100%; height: 100%; object-fit: cover; }
+section[id] { scroll-margin-top: 6rem; }
+.liste { padding-left: 1.2em; list-style: disc; }
+
+.filtres { display: flex; flex-wrap: wrap; gap: var(--u); margin-top: calc(var(--u) * 3); }
+.filtres button { min-height: 44px; padding: 0.4em 1.1em; border: 1px solid var(--c-line); background: none; color: inherit; font: inherit; cursor: pointer; }
+.filtres button:hover { border-color: var(--c-fg); }
+.filtres button[aria-pressed='true'] { background: var(--c-fg); color: var(--c-bg); border-color: var(--c-fg); }
+[hidden] { display: none !important; }
+
+/* Formulaire (sur pierre : encre seulement, 9,9:1) */
+.maison { background: var(--c-pierre); }
+.maison .muted, .maison .form__aide { color: var(--c-fg); }
+.form { display: grid; gap: calc(var(--u) * 2); grid-template-columns: minmax(0, 1fr); }
+.form label { display: grid; gap: 0.3em; align-content: start; }
+.form input, .form select, .form textarea { width: 100%; min-width: 0; min-height: 44px; padding: 0.6em 0.8em; border: 1px solid var(--c-fg); border-radius: var(--radius); background: var(--c-bg); color: inherit; font: inherit; }
+.form__photos, .form__large { grid-column: 1 / -1; }
+.form__photos { padding: calc(var(--u) * 2); border: 1px dashed var(--c-fg); }
+.form__aide { font-size: var(--t-s); color: var(--c-muted); }
+/* Champ fichier dessiné en français (jury 1, F2) : l'input natif est masqué, le libellé est le bouton. */
+.form__photos { display: grid; gap: 0.6em; justify-items: start; }
+.form__photos-titre { font-weight: 600; }
+.form .form__fichier { display: inline-flex; position: relative; gap: 0; }
+.form .form__fichier input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.form__fichier:focus-within { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+.form__fichiers { font-size: var(--t-s); overflow-wrap: anywhere; }
+
+.horaires { display: grid; grid-template-columns: max-content 1fr; gap: 0.3em calc(var(--u) * 2); }
+.horaires dt::first-letter { text-transform: uppercase; }
+details { border-top: 1px solid var(--c-line); padding-block: var(--u); }
+summary { cursor: pointer; min-height: 32px; }
+
+/* Pied */
+.footer { border-top: 1px solid var(--c-line); padding-block: calc(var(--u) * 4); font-size: var(--t-s); }
+.footer__cols { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.footer address { font-style: normal; }
+
+/* Téléphone et tablette (jury 1, F2) : la paire reste côte à côte, 8/12 + 4/12, et bascule au défilement
+   (setup.ts, sans épinglage) ou au toucher d'une légende ; même hauteur pour les deux cadres. */
+@media (max-width: 899.98px) {
+  .diptyque__vues { --a: 8; --b: 4; display: flex; gap: 6px; }
+  .diptyque[data-sens='inverse'] .diptyque__vues { --a: 4; --b: 8; }
+  html.js .diptyque[data-actif='1'] .diptyque__vues { --a: 8; --b: 4; }
+  html.js .diptyque[data-actif='2'] .diptyque__vues { --a: 4; --b: 8; }
+  .etat { flex: var(--a) 1 0%; }
+  .etat[data-n='2'] { flex-grow: var(--b); }
+  .etat__cadre, .diptyque[data-format='portrait'] .etat__cadre { aspect-ratio: auto; height: var(--h-cadre-m, clamp(15rem, 80vw, 30rem)); }
+  .etat__legende { font-size: var(--t-xs); letter-spacing: 0.02em; hyphens: none; overflow-wrap: normal; text-wrap: balance; }
+  .diptyque__vues > .vide { flex: 1 1 0%; min-width: 0; }
+}
+
+@media (min-width: 640px) {
+  .services-liste, .form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  :root { --h-header: 4rem; }
+  .header__inner { height: calc(var(--h-header) - 1px); padding-block: 0; }
+  .nav { order: 0; width: auto; }
+  .colonnes { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .vide { min-height: 50svh; }
+
+  /* La bascule. Les largeurs viennent de --a / --b en flex-grow (une unité fr n'entre pas dans calc()).
+     6/6 sans JS ou en mouvement réduit ; 9/3 (ou 3/9 en sens inverse) au départ du scrub ; data-actif après clic. */
+  .diptyque__vues { --a: 6; --b: 6; display: flex; gap: var(--u); }
+  .etat { flex: var(--a) 1 0%; }
+  .etat[data-n='2'] { flex-grow: var(--b); }
+  html.motion .diptyque__vues { --a: 9; --b: 3; }
+  html.motion .diptyque[data-sens='inverse'] .diptyque__vues { --a: 3; --b: 9; }
+  html.js .diptyque[data-actif='1'] .diptyque__vues { --a: 9; --b: 3; }
+  html.js .diptyque[data-actif='2'] .diptyque__vues { --a: 3; --b: 9; }
+  .diptyque[data-format='portrait'] .diptyque__vues { --a: 3.5; --b: 3.5; }
+  html.motion .diptyque[data-format='portrait'] .diptyque__vues { --a: 5; --b: 2; }
+  html.motion .diptyque[data-format='portrait'][data-sens='inverse'] .diptyque__vues { --a: 2; --b: 5; }
+  html.js .diptyque[data-format='portrait'][data-actif='1'] .diptyque__vues { --a: 5; --b: 2; }
+  html.js .diptyque[data-format='portrait'][data-actif='2'] .diptyque__vues { --a: 2; --b: 5; }
+
+  /* Hauteur commune aux deux cadres : seule la largeur change. Portraits : la largeur suit la hauteur
+     (grande photo à son ratio 668/1040 : 7/5 de 0,642 = 0,9 en 5/2 ; 2 x 0,642 = 1,28 en 6/6). */
+  .etat__cadre, .diptyque[data-format='portrait'] .etat__cadre { aspect-ratio: auto; height: var(--h-cadre, clamp(22rem, 62svh, 44rem)); }
+  .diptyque[data-format='portrait'] .diptyque__vues { width: min(100%, calc(var(--h-cadre, clamp(22rem, 62svh, 44rem)) * 1.285 + var(--u))); margin-inline: auto; }
+  html.motion .diptyque[data-format='portrait'] .diptyque__vues { width: min(100%, calc(var(--h-cadre, clamp(22rem, 62svh, 44rem)) * 0.9 + var(--u))); }
+
+  /* Acte épinglé (desktop, mouvement) : titre, diptyque et notes tiennent dans l'écran sous l'en-tête ;
+     le diptyque prend la hauteur qui reste. */
+  html.motion .acte:has([data-diptyque]) { padding-block: 0; }
+  html.motion .acte:has([data-diptyque]) .acte__inner { display: flex; flex-direction: column; height: calc(100svh - var(--h-header)); padding-block: calc(var(--u) * 2.5) calc(var(--u) * 1.5); }
+  html.motion .acte .acte__titre { margin-bottom: calc(var(--u) * 1.5); max-width: 30ch; }
+  html.motion .acte .diptyque { flex: 1 1 0; min-height: 0; }
+  html.motion .acte .diptyque__vues { height: 100%; }
+  html.motion .acte .etat { grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; }
+  html.motion .acte .etat__cadre { height: auto; }
+  /* Revue de collection (F2) : la légende de l'état étroit passe sur deux lignes ; chaque légende réserve deux lignes,
+     les deux cadres (1fr) finissent donc au même bas et les premières lignes des légendes partagent leur ligne de base. */
+  html.motion .acte .etat figcaption { min-height: calc(var(--t-s) * 3 + 2px); }
+  html.motion .acte .diptyque[data-format='portrait'] .diptyque__vues { width: auto; max-width: 100%; aspect-ratio: 0.86; }
+  .acte__notes { flex: none; }
+  /* Portraits épinglés : planche à deux colonnes, titre et notes à gauche (4/12), diptyque à droite sur toute
+     la hauteur (8/12), calé sur le bord droit de la grille. */
+  /* Jury 1 (F2) : le titre garde l'échelle du héros et se pose en bas de sa colonne, notes et liens juste dessous ;
+     la colonne du diptyque prend la largeur de sa hauteur (ratio 0,86), le titre prend tout le reste. */
+  html.motion .acte[data-format='portrait']:has([data-diptyque]) .acte__inner { --l-dip: min(52%, calc((100svh - var(--h-header) - 4 * var(--u)) * 0.86)); display: grid; grid-template-columns: minmax(0, 1fr) var(--l-dip); grid-template-rows: minmax(0, 1fr) auto; column-gap: var(--gutter); }
+  html.motion .acte[data-format='portrait'] .acte__tete { grid-column: 1; grid-row: 1; align-self: end; container-type: inline-size; }
+  html.motion .acte[data-format='portrait'] .acte__titre { font-size: clamp(2.75rem, 13cqi, 6rem); line-height: 0.98; max-width: none; margin-bottom: calc(var(--u) * 1.5); }
+  html.motion .acte[data-format='portrait'] .diptyque { grid-column: 2; grid-row: 1 / span 2; }
+  html.motion .acte[data-format='portrait'] .diptyque__vues { margin-inline: auto 0; }
+  html.motion .acte[data-format='portrait'] .acte__notes { grid-column: 1; grid-row: 2; flex-direction: column; justify-content: start; margin-top: 0; }
+  /* Jury 2 (F2) : héros de l'accueil et fiches en paysage montés en affiche, comme la planche portrait : le titre
+     prend l'échelle d'affiche dans sa colonne (bas gauche, 3 à 4 lignes), le diptyque occupe 8/12 sur toute la hauteur. */
+  html.motion .acte[data-planche]:has([data-diptyque]) .acte__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 62%); grid-template-rows: minmax(0, 1fr) auto; column-gap: var(--gutter); }
+  html.motion .acte[data-planche] .acte__tete { grid-column: 1; grid-row: 1; align-self: end; container-type: inline-size; }
+  html.motion .acte[data-planche] .acte__titre { font-size: clamp(3rem, 19cqi, 7.5rem); line-height: 0.95; max-width: none; margin-bottom: calc(var(--u) * 1.5); text-wrap: balance; }
+  html.motion .acte[data-planche] .diptyque { grid-column: 2; grid-row: 1 / span 2; min-height: 0; }
+  html.motion .acte[data-planche] .acte__notes { grid-column: 1; grid-row: 2; flex-direction: column; justify-content: start; margin-top: 0; }
+  /* Jury 2 (F3) : le titre de la méthode reste en vue pendant la liste (colonne gauche vide sinon). */
+  .colonnes > .collant { position: sticky; top: calc(var(--h-header) + var(--u) * 2); align-self: start; }
+}
+
+/* Loader : chaux, un petit diptyque 9/3 qui bascule en 3/9 puis se retire vers la gauche. Animation CSS de 0,95 s
+   au plus après le premier rendu, jouée une fois par session et à l'accueil seulement (Base.astro, jury 1 F1). */
+#loader { display: grid; place-content: center; justify-items: center; gap: calc(var(--u) * 1.5); background: var(--c-bg); color: var(--c-fg); animation: loader-sortie 0.35s cubic-bezier(0.65, 0, 0.35, 1) 0.6s both; }
+.loader__dip { display: flex; gap: 4px; width: min(14rem, 50vw); height: 5.5rem; }
+.loader__dip span { flex: 9 1 0%; background: var(--c-fg); animation: loader-a 0.5s cubic-bezier(0.65, 0, 0.35, 1) 0.05s both; }
+.loader__dip span + span { flex-grow: 3; background: var(--c-pierre); animation-name: loader-b; }
+.loader__nom { font-size: var(--t-s); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+@keyframes loader-a { to { flex-grow: 3; } }
+@keyframes loader-b { to { flex-grow: 9; } }
+@keyframes loader-sortie { to { clip-path: inset(0 100% 0 0); visibility: hidden; } }
+html:not(.motion) #loader, html.sans-loader #loader { display: none; }
+
+/* Survols et focus : un seul geste, pousser (un trait ou un aplat qui entre par la gauche). */
+.nav a, .etat__legende { border-bottom: 0; background: linear-gradient(currentColor 0 0) left bottom / 0% 1px no-repeat; transition: background-size 0.45s cubic-bezier(0.165, 0.84, 0.44, 1), color 0.3s; }
+.etat__legende { background-size: 0% 2px; }
+.nav a[aria-current='page'], .nav a:focus-visible { background-size: 100% 1px; }
+.etat__legende[aria-pressed='true'], .etat__legende:focus-visible { color: var(--c-accent); background-size: 100% 2px; }
+.link { text-decoration: none; background: linear-gradient(currentColor 0 0) left bottom / 100% 1px no-repeat; transition: background-size 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), color 0.3s; }
+.link:focus-visible { background-size: 100% 2px; color: var(--c-accent); }
+.btn { background: linear-gradient(var(--c-fg) 0 0) left / 0% 100% no-repeat transparent; transition: background-size 0.5s cubic-bezier(0.165, 0.84, 0.44, 1), color 0.3s, border-color 0.3s; }
+.btn--primary { background: linear-gradient(var(--c-accent) 0 0) left / 0% 100% no-repeat var(--c-fg); color: var(--c-bg); }
+.btn:focus-visible { background-size: 100% 100%; color: var(--c-bg); }
+.btn--primary:focus-visible { border-color: var(--c-accent); }
+.services-liste a { border-top: 0; background: linear-gradient(var(--c-line) 0 0) left top / 100% 1px no-repeat, linear-gradient(var(--c-fg) 0 0) left top / 0% 1px no-repeat; transition: background-size 0.5s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.services-liste a:focus-visible { background-size: 100% 1px, 100% 1px; }
+.albums figure img, .service__photo img { transition: scale 0.8s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.btn:active { scale: 0.97; }
+@media (hover: hover) {
+  .nav a:hover, .etat__legende:hover { background-size: 100% 1px; }
+  .etat__legende:hover { color: var(--c-accent); background-size: 100% 2px; }
+  .link:hover { background-size: 100% 2px; color: var(--c-accent); }
+  .btn:hover { background-size: 100% 100%; color: var(--c-bg); }
+  .btn--primary:hover { background-color: var(--c-fg); border-color: var(--c-accent); }
+  .services-liste a:hover { background-size: 100% 1px, 100% 1px; }
+  .services-liste a:hover h3 { color: var(--c-accent); }
+  .albums a:hover img { scale: 1.04; }
+}
+
+/* Jury 1 (F3) : le lien d'évitement apparaît sous l'en-tête (il ne couvre plus le nom) ; le nom et le lien courant
+   répondent au survol par le même trait poussé que les autres liens. */
+.skip-link { top: calc(var(--h-header, 6.5rem) + 0.5rem); transform: translateY(calc(-100% - var(--h-header, 6.5rem) - 1.5rem)); }
+.skip-link:focus-visible { transform: none; }
+.header__brand { background: linear-gradient(currentColor 0 0) left bottom / 0% 1px no-repeat; transition: background-size 0.45s cubic-bezier(0.165, 0.84, 0.44, 1), color 0.3s; }
+.header__brand:focus-visible { background-size: 100% 1px; }
+@media (hover: hover) {
+  .header__brand:hover { background-size: 100% 1px; }
+  .nav a[aria-current='page']:hover { background-size: 100% 2px; color: var(--c-accent); }
+}
+.acte__notes .exemple { margin-left: 0; }
+/* Ligne de faits des fiches (revue de collection, F2) : type, puis commune et année (marquées tant qu'elles manquent). */
+.acte__faits { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 0.8em; }
+.acte__faits .exemple { margin-left: 0; }
+.entreprise__tete { padding-bottom: calc(var(--u) * 2); }
+/* Devis : coordonnées dans la colonne gauche de la bande (revue de collection, F2). */
+.devis__fiche { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5em calc(var(--u) * 2); }
+.devis__fiche dt { font-size: var(--t-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding-top: 0.25em; }
+.devis__fiche dd { overflow-wrap: anywhere; }

@@ -46,7 +46,7 @@ export const site = {
     histoire: [
       "Quentin Dupont est diplômé de l'École Hôtelière Provinciale de Namur depuis 2011, avec le prix de pâtisserie.",
       "Il est passé par L'Atelier de Bossimé, Le Prieuré, L'Écrin Vert, le Cercle de Wallonie et Senza Nome avant de cuisiner chez vous.",
-      "Sa cuisine tient en trois mots : qualité, provenance, fraîcheur. Il travaille avec des producteurs artisanaux et locaux, revisite les classiques et garde une place pour l'insolite et les saveurs d'ailleurs.",
+      "Sa cuisine mise sur la qualité, la provenance et la fraîcheur des produits. Il travaille avec des producteurs artisanaux et locaux, revisite les classiques et garde une place pour l'insolite et les saveurs d'ailleurs.",
       "En juillet 2025, La Salle sur Demande ouvre à Spontin, jusqu'à 40 personnes.",
     ],
   },
@@ -67,10 +67,10 @@ export const site = {
     { id: 'evenements', titre: 'Événements privés', texte: 'Anniversaire, mariage, fête de famille : un menu écrit pour l\'occasion, de quelques convives à la grande tablée.', photo: '/photos/dessert.webp' },
   ] as Prestation[],
   etapes: [
-    { titre: 'Demande de devis', texte: 'Vous décrivez votre événement en quelques clics.' },
+    { titre: 'Demande de devis', texte: 'Vous décrivez votre événement en ligne.' },
     { titre: 'Menu sur mesure', texte: 'Le chef propose un menu et un devis détaillé.' },
     { titre: 'Le jour J', texte: 'Il arrive avec les produits, cuisine sur place et sert à table.' },
-    { titre: 'Cuisine rendue propre', texte: 'Il range avant de partir : vous ne faites que profiter.' },
+    { titre: 'Cuisine rendue propre', texte: 'Il range la cuisine avant de partir.' },
   ] as Etape[],
   menus: carteJson.categories as CategorieMenu[],
   fetes: carteJson.fetes as PlatMenu,

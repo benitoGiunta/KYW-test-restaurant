@@ -1,0 +1,19 @@
+---
+// Tampon rond : ville en couronne haute, ressort en couronne basse, information au centre. Groupe SVG centré en 0,0 (rayon 44).
+interface Props { uid: string; haut: string; centre: string; bas?: string; sous?: string; num?: number }
+const { uid, haut, centre, bas, sous, num } = Astro.props;
+// Centre réduit pour « 112 km » ou un mot de cinq lettres et plus (« Namur ») : il reste dans le filet intérieur.
+const long = centre.length > 5 || /\p{L}{5,}/u.test(centre);
+---
+<g class="tampon__encre">
+  <circle class="tampon__fond" r="44" />
+  <circle class="tampon__bord" r="44" />
+  <circle class="tampon__filet" r="27" />
+  <path id={`${uid}-h`} d="M-32 0A32 32 0 0 1 32 0" fill="none" />
+  <path id={`${uid}-b`} d="M-39.5 0A39.5 39.5 0 0 0 39.5 0" fill="none" />
+  <text class:list={['tampon__ville', { 'tampon__ville--long': haut.length > 9 }]}><textPath href={`#${uid}-h`} startOffset="50%" text-anchor="middle">{haut}</textPath></text>
+  {bas && <text class="tampon__cour"><textPath href={`#${uid}-b`} startOffset="50%" text-anchor="middle">{bas}</textPath></text>}
+  <text class:list={['tampon__centre', { 'tampon__centre--long': long }]} y={sous ? 3 : 6} text-anchor="middle">{centre}</text>
+  {num && <text class="tampon__num" y="10" text-anchor="middle">{num}</text>}
+  {sous && <text class="tampon__sous" y="15" text-anchor="middle">{sous}</text>}
+</g>

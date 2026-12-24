@@ -12,6 +12,7 @@ import { semaine, services, tarifs, heure, type Tier } from '../data/site';
 
 const TUILE = 12; // période du hachuré (px), voir site.css .vapeur
 const VITESSE = 14; // px par seconde au repos
+const DUREE_REPOS = 4500; // ms d'écoulement à l'écran, puis la vapeur se fige (elle repart sous le pointeur)
 const POUSSEE = 2.2; // multiplicateur quand le pointeur est sur un porteur
 
 type Moment = { jour: string; service: 'midi' | 'soir'; tier: Tier; statut: 'en-cours' | 'prochain'; texte: string; aujourdhui: string };
@@ -156,10 +157,14 @@ function startIdle(porteurs: HTMLElement[], facteur: () => number, nettoyages: (
   suivre();
   const wrap = gsap.utils.wrap(0, TUILE);
   let flux = 0;
+  let ecoule = 0;
   const tick = (_t: number, dt: number) => {
     suivre();
     if (!visibles.size || document.hidden) return;
-    flux = wrap(flux + (Math.min(dt, 50) / 1000) * VITESSE * facteur());
+    const f = facteur();
+    if (ecoule >= DUREE_REPOS && f < 1.05) return;
+    ecoule += Math.min(dt, 50);
+    flux = wrap(flux + (Math.min(dt, 50) / 1000) * VITESSE * f);
     const v = `${flux.toFixed(2)}px`;
     visibles.forEach((el) => { if (el.isConnected && el.classList.contains('is-now')) el.style.setProperty('--flux', v); });
   };

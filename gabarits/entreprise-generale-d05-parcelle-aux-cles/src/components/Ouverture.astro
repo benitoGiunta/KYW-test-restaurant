@@ -1,0 +1,37 @@
+---
+// Ouverture d'une page à étapes (accueil, Les étapes) : titre et chapô, le cordeau qui claque avec l'intro, puis la
+// même grammaire qu'une étape : une photo sur 8 colonnes, le sommaire des six étapes dans les 4 autres.
+// Révision 2 (JURY-2 F2) : la photo n'est plus étirée sur toute la largeur (sources de 1600 px, douces) ; le cadre
+// reste sous ~900 px de large, la taille que la source supporte. Le sommaire remplace la colonne vide.
+// Révision finale (revue de collection F1) : slot `aside` (accueil : les trois métiers) à la place du sommaire.
+import Cordeau from './Cordeau.astro';
+import images from '../data/images.json';
+import { etapes } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { photo: { src: string; sujet: string; album: string }; petite?: string; lien?: (id: string) => string }
+const { photo, petite, lien = (id: string) => `#${id}` } = Astro.props;
+const d = (images as Record<string, { largeur: number; hauteur: number; teinte: string; petite?: number }>)[photo.src];
+const p = petite ?? (d.petite ? photo.src.replace('.webp', '-800.webp') : undefined);
+const w = petite ? 960 : 800;
+const srcset = p ? `${asset(p)} ${w}w, ${asset(photo.src)} ${d.largeur}w` : undefined;
+const sizes = '(max-width: 767px) 320px, 60vw';
+---
+<section class="ouverture aplat-beton" data-etape data-aplat="beton">
+  <div class="wrap g12 ouverture__tete">
+    <slot />
+  </div>
+  <Cordeau />
+  <div class="wrap g12 ouverture__bas">
+    <figure class="photo ouverture__photo">
+      <img src={asset(photo.src)} srcset={srcset} sizes={srcset ? sizes : undefined} alt={photo.sujet} style={`background-color: ${d.teinte}`} width={d.largeur} height={d.hauteur} fetchpriority="high" data-critical />
+      <figcaption>{photo.sujet}<span>Album {photo.album}</span></figcaption>
+    </figure>
+    {Astro.slots.has('aside') ? <slot name="aside" /> : (
+      <nav class="sommaire" aria-label="Les six étapes">
+        <ol>
+          {etapes.map((e) => <li><a href={lien(e.id)}><span>{e.n}</span> {e.titre}</a></li>)}
+        </ol>
+      </nav>
+    )}
+  </div>
+</section>

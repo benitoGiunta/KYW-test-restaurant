@@ -1,0 +1,22 @@
+# Révision 1 : installation-electrique-d11 (« Caché, montré »), corrections de JURY-1.md
+
+23/12/2026. Vérification ciblée : `scratchpad/d11-rev1/cap.mjs` (port 4531), journal `.logs/d11-rev1-cap.log`,
+captures `scratchpad/d11-rev1/` (d-hero, d-garanties, d-faq, d-domotique, d-realisations, d-fiche, d-fiche2,
+d-devis, m-home, m-fiche ; planches planche1.png, planche2.png, r.png). Build final OK (`.logs/d11-rev1-build.log`),
+24 pages, 0 erreur console sur les pages vérifiées.
+
+| # | Correction | État | Preuve |
+|---|---|---|---|
+| 1 | F1 contenu · fiches réalisation vides | **fait** (sauf la paire photo) | `fiches` dans `src/data/site.ts` (12 chantiers) : côté caché, côté montré, ampleur, contrainte, texte court, commune et année. Le côté que la photo prouve n'est pas marqué ; tout le reste porte « exemple » (bandeau, texte, lignes). Nouvelle section « Le chantier, des deux côtés du mur » (`dl.lignes`). Sous-titre en double supprimé : « Tableau domotique. » n'apparaît plus que dans les méta (`grep`). Captures d-fiche, d-fiche2, m-fiche. **Non fait : la paire photo caché / montré sur la fiche**, interdite par le cahier (`DESIGN.md` : « aucune paire sur les fiches », piège d'ETAT) et sans seconde photo du même chantier dans le dossier ; la paire est rendue en texte (lignes « Ce qu'on cache » / « Ce qu'on montre »), dans le système. |
+| 2 | F1 usabilité · mention de démonstration illisible sur vert | **fait** | `.section--gaine .muted` en lin 88 % : contraste mesuré **5,23:1** (journal, « contraste mention »). |
+| 3 | F2 design · bandes et colonnes mortes | **fait** | Deux sections claires consécutives partagent un seul intervalle ; vide liste domotique → « Les finitions » **108 px** (jury ~180). Sous un écran partagé de page, la section remonte (`:is(.partage--page, .partage--page + script) + .section`) : réalisations, chapô → filtre ~70 px (r.png). Colonne de titre des `.duo` collante à ≥ 900 px (FAQ, domotique vert, garanties, fiche : d-faq, d-domotique). FAQ de l'accueil : la colonne gauche porte « Votre question n'y est pas ? » + appel + lien. Garanties : une seule paire titre / RGIE. Hauteur accueil 390 : 9 329 px (le bloc certifications est retiré, pas de hausse). |
+| 4 | F2 usabilité · appel persistant sur mobile | **fait** | En-tête < 1024 px : bouton « Appeler » (`tel:+32468230994`, aria-label avec le numéro) ; à < 480 px le CTA devient « Devis ». Mesure à 360 : marque 16-86, Appeler 119-187, Devis 195-278, Menu 286-344, débordement 0 (360 et 390, 4 pages). |
+| 5 | F2 design · champs fichier et date, délai et visite | **fait** | Champs fichier recomposés (« Choisir un fichier » + nom du fichier, mis à jour au choix : « pv-controle-2019.pdf » mesuré) ; date remplacée par un champ texte « Mois ou date approximative » (plus de « mm/dd/yyyy »). « Réponse sous 48 heures ouvrables » et « Visite technique gratuite avant le devis » au-dessus du bouton, marqués « exemple » (absents du dossier, `nonProuves`). Capture d-devis. |
+| 6 | F2 design · hero dans 900 px, titre ≥ 80 px, paires variées | **fait** | Scène d'ouverture `66svh - en-tête`, h1 **80 px** à 1440 ; bas de la bande **881 px** < 900, liens à 802 / 857 (journal). Paire de /projet/ : rack + suspensions au lieu de la baie verte ; la baie verte ne sert plus qu'en accueil et domotique (et sur sa propre fiche, photo du chantier). |
+| 7 | F2 usabilité · filtre des réalisations | **fait** (filtre) | Boutons `aria-pressed` par type (Tous, Rénovation, Borne, Photovoltaïque, Domotique, Tertiaire), statut `role=status` ; « Borne » → 1 fiche, « Tous » → 12 (journal). Commune et année sous chaque titre de la grille : non ajoutées, seule Annevoie est connue et elle s'affiche déjà ; les exemples restent sur les fiches pour ne pas noyer la grille de pastilles. |
+| 8 | F2 contenu · bloc « à confirmer » en accueil | **fait** | `grep -c "Agrément et certifications"` sur l'accueil = 0 ; le bloc reste sur /certifications/. |
+| 9 | F3 · tuile « Éclairage » sans retour au survol | non fait | Pas une ligne : les trois tuiles partagent la même règle (`.volet-fin:hover`), la cause du `changed: []` n'est pas identifiée sans nouvelle série de survols. À vérifier par le jury 2. |
+| 10 | F3 · 404 du dépôt (« restaurants namurois ») | non fait (hors gabarit) | À signaler à la session mère : 404 commune du dépôt, 2 contrastes axe. |
+
+Autres changements : `agents/lecons/portfolio-revision.md` (combinateur `+` cassé par le `<script>` émis après un
+composant Astro). Rien n'est commité.

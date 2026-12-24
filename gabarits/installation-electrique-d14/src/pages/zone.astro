@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Notice from '../components/Notice.astro';
+import Appel from '../components/Appel.astro';
+import type { Ligne } from '../data/notices';
+import type { Zone } from '../lib/zoom';
+import { site } from '../data/site';
+const { zone, entreprise } = site;
+// Positions géographiques des communes [lat, lng], projetées sur le plan 300 x 400 (3:4).
+const geo: Record<string, [number, number]> = {
+  Namur: [50.465, 4.867], Gembloux: [50.561, 4.695], 'Louvain-la-Neuve': [50.669, 4.612], Wavre: [50.717, 4.608], Rixensart: [50.713, 4.528],
+  Overijse: [50.772, 4.535], Tervuren: [50.824, 4.515], Auderghem: [50.815, 4.433], 'Watermael-Boitsfort': [50.798, 4.417], Ixelles: [50.829, 4.372],
+  Uccle: [50.802, 4.337], Waterloo: [50.715, 4.399], Bruxelles: [50.847, 4.352],
+};
+const xy = (lat: number, lng: number): [number, number] => [30 + ((lng - 4.30) / 0.68) * 240, 45 + ((50.87 - lat) / 0.39) * 310];
+const points = zone.communes.filter((c) => geo[c]).map((c) => ({ nom: c, p: xy(...geo[c]) }));
+// Décalages d'étiquettes [dx, dy, ancrage] pour les communes voisines qui se chevauchent.
+const pose: Record<string, [number, number, string]> = { Tervuren: [2, -6, 'start'], Auderghem: [4, 3, 'start'], Rixensart: [0, 11, 'middle'] };
+const siege = xy(zone.siege.lat, zone.siege.lng);
+const cadre = (noms: string[], avecSiege = false): Zone => {
+  const ps = points.filter((c) => noms.includes(c.nom)).map((c) => c.p);
+  if (avecSiege) ps.push(siege);
+  const xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
+  const x = Math.max(0, Math.min(...xs) - 30) / 300, y = Math.max(0, Math.min(...ys) - 30) / 400;
+  return [x, y, Math.min(300, Math.max(...xs) + 30) / 300 - x, Math.min(400, Math.max(...ys) + 30) / 400 - y];
+};
+const groupes = [
+  { id: 'namur', titre: 'Autour de Namur', communes: ['Namur', 'Gembloux'], siege: true },
+  { id: 'e411', titre: 'Le long de l’E411', communes: ['Louvain-la-Neuve', 'Wavre', 'Rixensart', 'Overijse'] },
+  { id: 'sud', titre: 'Sud et est de Bruxelles', communes: ['Tervuren', 'Auderghem', 'Watermael-Boitsfort', 'Ixelles', 'Uccle', 'Waterloo', 'Bruxelles'] },
+];
+const lignes: Ligne[] = [
+  { id: 'toute', titre: 'Toute la zone', etiquette: `${points.length} communes`, zone: null, texte: [`Depuis Boninne, le long de l’E411 jusqu’au sud de Bruxelles. ${entreprise.nom} est établi ${entreprise.adresse.rue}.`] },
+  ...groupes.map((g) => ({ id: g.id, titre: g.titre, etiquette: g.titre, zone: cadre(g.communes, g.siege), texte: [] as string[], liste: g.communes })),
+];
+---
+<Base title="Zone d’intervention" description="Les communes où Dyvelec intervient : de Namur au sud de Bruxelles par l’E411.">
+  <Notice titre="Zone d’intervention" chapo="Votre commune n’est pas citée ? Posez la question au téléphone ou dans la demande de devis." lignes={lignes}>
+    <svg slot="plan" class="plan" viewBox="0 0 300 400" role="img" aria-label="Plan schématique des communes entre Boninne et Bruxelles">
+      <polyline points={[siege, ...['Namur', 'Gembloux', 'Louvain-la-Neuve', 'Wavre', 'Overijse', 'Auderghem', 'Bruxelles'].map((n) => points.find((c) => c.nom === n)!.p)].map((p) => p.join(',')).join(' ')} />
+      {points.map((c) => { const [dx, dy, a] = pose[c.nom] ?? [4, -3, 'start']; return <g><circle cx={c.p[0]} cy={c.p[1]} r="2.5" /><text x={c.p[0] + dx} y={c.p[1] + dy} text-anchor={a}>{c.nom}</text></g>; })}
+      <rect x={siege[0] - 4} y={siege[1] - 4} width="8" height="8" /><text x={siege[0]} y={siege[1] - 9} text-anchor="middle">Boninne</text>
+    </svg>
+  </Notice>
+  <Appel />
+</Base>

@@ -1,0 +1,68 @@
+---
+// Parcours principal : la demande de devis. Page de contact en même temps (téléphone, e-mail, adresse).
+import Base from '../layouts/Base.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+const e = site.entreprise;
+const libelles: Record<string, string> = { type_travaux: 'Type de travaux', commune: 'Commune', surface: 'Surface (m²)', budget: 'Budget envisagé', echeance: 'Échéance', message: 'Votre projet', pieces_jointes: 'Photos ou plans' };
+---
+<Base title="Devis et contact" description={`Demander un devis à ${e.nom} : par téléphone au ${e.telephone}, par e-mail ou via le formulaire.`}>
+  <section class="hero wrap">
+    <h1 class="hero__title" data-split="lines" data-intro>Demander un devis</h1>
+    {site.devis.delai_reponse && <p class="hero__baseline lead">{site.devis.delai_reponse}</p>}
+    <div class="actions" data-reveal="up" data-intro data-delay="0.3">
+      <a class="btn btn--primary" href={telHref()}>Appeler le {e.telephone}</a>
+      {e.email && <a class="btn" href={`mailto:${e.email}`}>Écrire un e-mail</a>}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-split="words">Votre projet</h2>
+      <p class="muted" style="margin-bottom: calc(var(--u) * 2)">Formulaire de démonstration sans serveur : la validation prépare un e-mail dans votre messagerie. Les fichiers sont à joindre à cet e-mail.</p>
+      <form class="form" data-devis data-email={e.email ?? ''} data-reveal="up">
+        {site.devis.champs.map((c) => (
+          <label>{libelles[c] ?? c}
+            {c === 'type_travaux' ? <select name={c} required>{site.services.map((s) => <option>{s.nom}</option>)}</select>
+              : c === 'message' ? <textarea name={c} rows="4" required></textarea>
+              : c === 'pieces_jointes' ? <input type="file" name={c} multiple />
+              : <input type="text" name={c} required={c === 'commune'} />}
+          </label>
+        ))}
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+        <div class="actions" style="margin-top: 0">
+          <button class="btn btn--primary" type="submit">Préparer l'e-mail</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid">
+      <div class="stack">
+        <h2 class="section__title">Coordonnées</h2>
+        <p>{adresseLigne()}</p>
+        {e.horaires_bureau && <dl class="horaires">{e.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>}
+      </div>
+      <div class="stack">
+        <h2 class="section__title">Questions fréquentes</h2>
+        {site.faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return; // tourne sur chaque page : vérifier la présence
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de devis')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

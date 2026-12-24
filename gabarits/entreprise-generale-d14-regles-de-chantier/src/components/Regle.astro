@@ -1,0 +1,31 @@
+---
+// Bloc de règle : numéro, engagement en libellé exact composé sur plusieurs corps, preuve et photo seulement si publiées.
+import Photo from './Photo.astro';
+import { textes, type Regle } from '../data/site';
+import { u } from '../lib/url';
+interface Props { regle: Regle; n: number }
+const { regle, n } = Astro.props;
+// Le corps 'xl' se règle sur le mot le plus long de la règle (au moins 6 signes pour ne pas déborder en hauteur).
+const signes = Math.max(6, ...regle.lignes.filter((l) => l.corps === 'xl').map((l) => l.mots.length));
+---
+<section class="regle grille" id={`regle-${n}`} aria-labelledby={`titre-regle-${n}`}>
+  <div class="wrap regle__grille">
+    <p class="regle__num" aria-hidden="true">{String(n).padStart(2, '0')}</p>
+    <div class="regle__corps">
+      <h2 class="regle__titre compo" id={`titre-regle-${n}`} style={`--signes:${signes}`} data-ajuste="--xl" data-ajuste-max="0.6">
+        <span class="sr-only">{`Règle ${n} : `}</span>
+        {regle.lignes.map((l) => <><span class={`compo__${l.corps}`} data-ajuste-ref={l.corps === 'xl' ? '' : undefined}>{l.mots}</span>{' '}</>)}
+      </h2>
+      <div class="regle__filet" aria-hidden="true"></div>
+      {regle.preuve && (
+        <div class="regle__preuve">
+          <div>
+            <p class="regle__preuve-texte">{regle.preuve}</p>
+            <a class="lien" href={u('/chantiers/')}>{textes.lienPreuve}</a>
+          </div>
+          {regle.photo && <figure class="regle__photo"><Photo src={regle.photo.src} alt={regle.photo.alt} critical={n === 1} /></figure>}
+        </div>
+      )}
+    </div>
+  </div>
+</section>

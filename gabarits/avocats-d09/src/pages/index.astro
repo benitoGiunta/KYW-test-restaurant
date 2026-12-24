@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Couture from '../components/Couture.astro';
+import Formulaire from '../components/Formulaire.astro';
+import Equipe from '../components/Equipe.astro';
+import { portes, publics, matiere, situationsDe, pageFormulaire } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base>
+  <Couture />
+  {publics.map((p) => (
+    <section class:list={['section', `face--${p}`]} aria-labelledby={`parcours-${p}`}>
+      <div class="wrap grid12">
+        <div class="c4 stack">
+          <h2 class="t-l" id={`parcours-${p}`}>Parcours {portes[p].libelle.toLowerCase()}</h2>
+          <p class="muted">{portes[p].intro}</p>
+          <a class="btn" href={u(`/${portes[p].slug}/`)}>Voir tout le {portes[p].cote}</a>
+        </div>
+        <ul class="c8 rangees">
+          {portes[p].matieres.slice(0, p === 'particulier' ? 5 : 3).map((id) => (
+            <li class="rangee" style="grid-template-columns: minmax(0, 1fr)" data-reveal="up">
+              <h3 class="t-m"><a href={u(`/matieres/${id}/`)}>{matiere(id).nom}</a></h3>
+              <p class="muted">« {situationsDe(id, p)[0]} »</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+  <section class="section face--particulier" aria-labelledby="exposer">
+    <div class="wrap grid12">
+      <div class="c4 stack">
+        <h2 class="t-l" id="exposer">Exposer votre situation</h2>
+        <p class="muted">Une première question, la même pour tous : particulier ou entreprise ?</p>
+        <a class="link" href={u(pageFormulaire)}>Étapes du premier rendez-vous</a>
+      </div>
+      <div class="c8"><Formulaire /></div>
+    </div>
+  </section>
+  <section class="section face--particulier" aria-labelledby="equipe" style="border-top: 1px solid var(--c-line)">
+    <div class="wrap stack">
+      <h2 class="t-l" id="equipe">La même équipe derrière les deux portes</h2>
+      <Equipe />
+    </div>
+  </section>
+</Base>

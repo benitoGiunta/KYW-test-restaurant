@@ -65,7 +65,7 @@ export const plats: Plat[] = [
   { nom: 'L’œuf parfait', description: 'Bœuf Angus séché, potiron et noisettes.', prix: null, categorie: 'Escale', photo: null },
   { nom: 'Filet pur de veau', description: 'Légèrement saumuré, coques et végétaux marins.', prix: null, categorie: 'Escale', photo: null },
   { nom: 'Dessert du moment', description: 'En finesse, léger, frais, peu sucré.', prix: null, categorie: 'Douceurs', photo: null },
-  { nom: 'Biscuit, chocolat, fantaisie', description: 'Nos incontournables douceurs.', prix: null, categorie: 'Douceurs', photo: 'smiley' },
+  { nom: 'Biscuit, chocolat, fantaisie', description: 'Nos douceurs.', prix: null, categorie: 'Douceurs', photo: 'smiley' },
 ];
 
 // À emporter (traiteur). Prix lus sur le site client ; la Box Bienvenue chez vous est à confirmer.

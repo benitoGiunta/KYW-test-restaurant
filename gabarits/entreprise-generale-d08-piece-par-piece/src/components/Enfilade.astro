@@ -1,0 +1,135 @@
+---
+// Signature : colonne fixe des six services + piste des cinq parties. Desktop avec mouvement : travelling épinglé
+// (pin + x, containerAnimation). Sans JS, mouvement réduit ou < 900 px : liste verticale avec pastilles.
+import Photo from './Photo.astro';
+import Cochables from './Cochables.astro';
+import { site, parties, textes, serviceParId, realisationParSlug } from '../data/site';
+import { u } from '../lib/url';
+---
+<section class="enfilade" data-enfilade aria-labelledby="enfilade-titre">
+  <div class="colonne">
+    <h2 id="enfilade-titre" class="colonne__titre">{textes.enfiladeTitre}</h2>
+    <p class="colonne__intro">{textes.enfiladeIntro}</p>
+    <ul class="metiers">
+      {site.services.map((s) => (
+        <li class:list={['metier', { 'est-allume': parties[0].services.includes(s.id) }]} data-service={s.id}>
+          <a href={u(`/services/#${s.id}`)}>{s.nom}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="colonne__note">{textes.noteServices}</p>
+    <div class="commandes">
+      <button type="button" data-prec aria-label="Partie précédente"><span class="fleche fleche--g" aria-hidden="true">←</span> Précédente</button>
+      <output data-compteur aria-live="polite">1 / {parties.length}</output>
+      <button type="button" data-suiv aria-label="Partie suivante">Suivante <span class="fleche fleche--d" aria-hidden="true">→</span></button>
+    </div>
+  </div>
+
+  <div class="piste-cadre">
+    <ol class="piste" data-piste>
+      {parties.map((p, i) => {
+        const r = realisationParSlug(p.realisation);
+        return (
+          <li class:list={['partie', { 'est-courant': i === 0 }]} id={p.id} data-panneau data-services={p.services.join(' ')}>
+            <figure class="partie__photo">
+              <Photo src={p.photo} alt={p.alt} reduite critical={i === 0} sizes="(min-width: 900px) 60vw, 100vw" />
+            </figure>
+            <div class="partie__legende">
+              <h3>{p.titre}</h3>
+              <p>
+                <a class="link" href={u(`/realisations/#${r.slug}`)}>Chantier : {r.titre.toLowerCase()}</a>
+                {p.finitions && <span class="partie__etat">{textes.finitions}</span>}
+              </p>
+            </div>
+            <ul class="pastilles" aria-label="Services de cette partie (exemple)">
+              {p.services.map((id) => <li><a href={u(`/services/#${id}`)}>{serviceParId(id).nom}</a></li>)}
+            </ul>
+          </li>
+        );
+      })}
+      <li class="partie partie--fin" id="vos-parties" data-panneau data-services="">
+        <form class="fin" action={u('/devis/')} method="get">
+          <h3>{textes.panneauTitre}</h3>
+          <p>{textes.panneauChapo}</p>
+          <Cochables name="partie" valeur="id" legende="Parties à faire" />
+          <button class="btn btn--primary" type="submit">Continuer vers le devis</button>
+        </form>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  // Travelling (desktop, mouvement permis) : la section s'épingle sous l'en-tête, le défilement vertical fait
+  // glisser la piste (x), chaque partie allume ses services via containerAnimation. Ailleurs : liste verticale.
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onPage, scrollToTarget } from '../engine';
+  onPage(() => {
+    const racine = document.querySelector<HTMLElement>('[data-enfilade]');
+    if (!racine) return;
+    const cadre = racine.querySelector<HTMLElement>('.piste-cadre')!;
+    const piste = racine.querySelector<HTMLElement>('[data-piste]')!;
+    const panneaux = [...piste.querySelectorAll<HTMLElement>('[data-panneau]')];
+    const metiers = [...racine.querySelectorAll<HTMLElement>('[data-service]')];
+    const compteur = racine.querySelector<HTMLOutputElement>('[data-compteur]')!;
+    const total = panneaux.length - 1; // le panneau final ne compte pas
+    let actif = 0;
+
+    const allumer = (i: number) => {
+      actif = i;
+      const ids = i === total
+        ? [...panneaux[i].querySelectorAll<HTMLInputElement>('input:checked')].flatMap((c) => (c.dataset.services ?? '').split(' '))
+        : (panneaux[i].dataset.services ?? '').split(' ');
+      metiers.forEach((m) => m.classList.toggle('est-allume', ids.includes(m.dataset.service!)));
+      panneaux.forEach((p, k) => p.classList.toggle('est-courant', k === i));
+      const texte = `${Math.min(i + 1, total)} / ${total}`;
+      if (compteur.value !== texte) compteur.value = texte;
+    };
+
+    // Survol ou focus d'un service : les parties concernées se soulignent.
+    const marquer = (id: string | null) => panneaux.forEach((p) => p.classList.toggle('est-concerne', !!id && (p.dataset.services ?? '').split(' ').includes(id)));
+    const offs: (() => void)[] = [];
+    const on = (el: Element | Window, type: string, fn: EventListener) => { el.addEventListener(type, fn); offs.push(() => el.removeEventListener(type, fn)); };
+    // Panneau final : cocher une partie allume ses services dans la colonne fixe.
+    on(panneaux[total], 'change', () => { if (actif === total) allumer(total); });
+    metiers.forEach((m) => {
+      on(m, 'pointerenter', () => marquer(m.dataset.service!));
+      on(m, 'pointerleave', () => marquer(null));
+      on(m, 'focusin', () => marquer(m.dataset.service!));
+      on(m, 'focusout', () => marquer(null));
+    });
+
+    // Position verticale (px de défilement) qui amène la partie i au bord gauche de la piste. null hors travelling.
+    let position: (i: number) => number | null = () => null;
+    const aller = (i: number) => { const y = position(Math.max(0, Math.min(i, panneaux.length - 1))); if (y !== null) scrollToTarget(y); };
+    on(racine.querySelector('[data-prec]')!, 'click', () => aller(actif - 1));
+    on(racine.querySelector('[data-suiv]')!, 'click', () => aller(actif + 1));
+    // Clavier : la piste se cale sur la partie focalisée (le cadre est en overflow: clip, rien d'autre ne bouge).
+    panneaux.forEach((p, i) => on(p, 'focusin', () => { cadre.scrollLeft = 0; if (i !== actif) aller(i); }));
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+      const tete = () => document.querySelector<HTMLElement>('.header')?.offsetHeight ?? 0;
+      const dist = () => Math.max(0, piste.scrollWidth - cadre.clientWidth);
+      const ecart = (p: HTMLElement) => Math.min(p.offsetLeft - panneaux[0].offsetLeft, dist());
+      const glisse = gsap.to(piste, {
+        x: () => -dist(), ease: 'none',
+        scrollTrigger: { trigger: racine, start: () => `top ${tete()}`, end: () => `+=${dist()}`, pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1,
+          // Le travelling se pose : à l'arrêt du défilement, la partie la plus proche se cale au bord de la piste.
+          snap: { snapTo: (v: number) => gsap.utils.snap(panneaux.map((p) => ecart(p) / (dist() || 1)), v), duration: { min: 0.3, max: 0.8 }, delay: 0.12, ease: 'power2.inOut' } },
+      });
+      const st = glisse.scrollTrigger!;
+      panneaux.forEach((p, i) => ScrollTrigger.create({
+        trigger: p, containerAnimation: glisse, start: 'left 55%', end: 'right 55%',
+        onToggle: (s) => { if (s.isActive) allumer(i); },
+      }));
+      position = (i) => st.start + ecart(panneaux[i]);
+      // Ancre /#salle-de-bain (depuis les services) : la piste se cale sur la partie visée.
+      const visee = panneaux.findIndex((p) => location.hash === `#${p.id}`);
+      if (visee > 0) gsap.delayedCall(0.15, () => { ScrollTrigger.refresh(); aller(visee); });
+      return () => { position = () => null; allumer(0); };
+    });
+    return () => { mm.revert(); offs.forEach((f) => f()); };
+  });
+</script>

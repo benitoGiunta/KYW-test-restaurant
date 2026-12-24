@@ -1,0 +1,11 @@
+---
+// Photo plein cadre : 960 px (mobile), 1600 px, et 1920 px quand la source le permet (net en 1440 et au-delà). `critical` = premier rendu (LCP).
+import { srcsetPlein, type PleinCadre } from '../data/site';
+import { asset } from '../lib/url';
+interface Props { photo: PleinCadre; critical?: boolean; basse?: boolean; class?: string; sizes?: string }
+const { photo, critical = false, basse = false, class: classe, sizes = '100vw' } = Astro.props;
+const src = (w: number) => asset(`photos/plein/${photo.nom}-${w}.webp`);
+---
+<img class={classe} src={src(960)} srcset={srcsetPlein(photo, asset)} sizes={sizes} alt={photo.alt}
+  width={photo.largeur} height={photo.hauteur} style={`object-position:${photo.position}`} decoding="async"
+  loading={critical || basse ? undefined : 'lazy'} fetchpriority={critical ? 'high' : basse ? 'low' : undefined} data-critical={critical ? '' : undefined} />

@@ -1,0 +1,32 @@
+---
+// Parcours principal : la demande de devis. Page de contact en même temps (téléphone, e-mail, adresse).
+import Base from '../layouts/Base.astro';
+import FormDevis from '../components/FormDevis.astro';
+import Coupe from '../components/Coupe.astro';
+import { site, textes, couches, adresseLigne, telHref } from '../data/site';
+const e = site.entreprise;
+---
+<Base title="Devis et contact" description={`Demander un devis à ${e.nom} : par téléphone au ${e.telephone}, par e-mail ou via le formulaire.`}>
+  <div class="wrap tete">
+    <h1>{textes.devisCta}</h1>
+    <p class="lead">{textes.devis.chapo}</p>
+  </div>
+  <section class="wrap section grid12 devis" aria-label="Formulaire et contact">
+    <div class="devis__texte">
+      <a class="tel" href={telHref()}>{e.telephone}</a>
+      {e.email && <p><a class="link" href={`mailto:${e.email}`}>{e.email}</a></p>}
+      <p style="margin-top: calc(var(--u) * 2)">{adresseLigne()}</p>
+      {e.horaires_bureau && <dl class="horaires">{e.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>}
+      <p class="muted">TVA {e.tva} · BCE {e.bce}</p>
+      <figure class="devis__coupe">
+        <Coupe uid="devis" mode="trait" label="Coupe d'un mur au trait, aucune couche posée : celle de votre projet" />
+        <figcaption class="cote">Couche 0/{couches.length} : la coupe de votre projet reste à tracer.</figcaption>
+      </figure>
+    </div>
+    <div class="devis__form"><FormDevis /></div>
+  </section>
+  <section class="wrap section">
+    <h2>Questions fréquentes</h2>
+    <div style="margin-top: calc(var(--u) * 3); max-width: 40rem">{site.faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}</div>
+  </section>
+</Base>

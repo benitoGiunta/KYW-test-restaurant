@@ -2,7 +2,7 @@
 // dossier.md, photos/index.json). Règle : rien n'est inventé. Ce que le dossier ne prouve pas est `null` (le composant
 // ne rend rien) ou marqué `placeholder: true` (mention « exemple » / « illustratif »).
 //
-// Hypothèses : (1) dimanche : le site actuel ne dit rien, affiché « non communiqué » ; (2) aucune réservation de table :
+// Hypothèses : (1) dimanche : le site actuel ne dit rien, renvoi au téléphone ; (2) aucune réservation de table :
 // le bouton « Commande en ligne » du site actuel est repris tel quel ; (3) pas d'histoire, d'équipe, d'avis ni de
 // réseaux dans le dossier : sections retirées ; (4) pas de coordonnées GPS : bloc geo absent ; (5) les prix des
 // ingrédients, boissons et suppléments sont inconnus : seul le tarif au poids est affiché.
@@ -70,7 +70,7 @@ export const site: Restaurant = {
     { jour: 'jeudi', creneaux: mid },
     { jour: 'vendredi', creneaux: mid },
     { jour: 'samedi', creneaux: mid },
-    { jour: 'dimanche', creneaux: [], note: 'non communiqué' },
+    { jour: 'dimanche', creneaux: [], note: 'par téléphone' },
   ],
   horairesResume: 'Lundi au samedi · midi et soir',
   definition: {
@@ -120,7 +120,7 @@ export const site: Restaurant = {
     },
   ],
   menus: [
-    { nom: 'Le bol au poids', prix: '3,49 €', description: 'Les 100 g, commande minimum 400 g. Vous remplissez le bol, il est pesé. Les prix des boissons et des suppléments ne sont pas communiqués.', placeholder: false },
+    { nom: 'Le bol au poids', prix: '3,49 €', description: 'Les 100 g, commande minimum 400 g. Vous remplissez le bol, il est pesé. Pour le prix des boissons et des suppléments, renseignez-vous sur place.', placeholder: false },
   ],
   etapes: [
     { titre: 'Un bol, une pince', texte: 'Prenez un bol et une pince.' },
@@ -138,7 +138,7 @@ export const site: Restaurant = {
   pratique: [
     { titre: 'Paiement', texte: 'Visa, Mastercard, espèces, sans contact.' },
     { titre: 'Wifi', texte: 'Wifi disponible sur place.' },
-    { titre: 'Dimanche', texte: 'Horaire non communiqué : appelez avant de venir.' },
+    { titre: 'Dimanche', texte: 'Pour les horaires du dimanche, appelez le restaurant avant de venir.' },
   ],
   photos: [
     photo('/photos/hero-bol-bouillon.webp', 'Bol de malatang dans un bouillon ambré, condiments en ramequins, sur fond d’ardoise sombre', 1800, 1200),

@@ -17,6 +17,7 @@ export function startLettre() {
   startIdle();
   onPage(({ intro }) => {
     const items: Item[] = [];
+    let t0 = -1; // la respiration s’éteint après 5 s (pas de boucle sans fin)
     document.querySelectorAll<HTMLElement>('[data-lettre]').forEach((el, i) => {
       const rest = parseFloat(el.style.getPropertyValue('--rest')) || 2;
       const item: Item = { el, rest, p: { v: 0 }, on: false, phase: i * 1.7 };
@@ -25,7 +26,7 @@ export function startLettre() {
         intro.to(item.p, { v: 1, duration: 0.9, ease: ease.inOut }, 0.55);
       } else if (mode === 'hesite') {
         intro.to(item.p, { v: 1, duration: 0.8, ease: ease.inOut }, 0.4);
-        gsap.timeline({ repeat: -1, delay: 2.6, repeatDelay: 2.2 })
+        gsap.timeline({ repeat: 1, delay: 2.6, repeatDelay: 2.2 })
           .to(item.p, { v: 0, duration: 0.7, ease: ease.inOut })
           .to(item.p, { v: 1, duration: 0.7, ease: ease.inOut }, '+=1.6');
       } else {
@@ -37,8 +38,10 @@ export function startLettre() {
     });
     if (!items.length) return;
     const tick = () => {
-      // Respiration : ± 3 % d'un cran, inclinée par le pointeur (± 6 %). Petite, ambiante (WCAG 2.2.2).
-      for (const it of items) if (it.on) apply(it, Math.sin(idle.t * 0.9 + it.phase) * 0.03 + idle.y * 0.12);
+      // Respiration : ± 3 % d'un cran pendant 5 s, inclinée par le pointeur (± 6 %). Petite, ambiante (WCAG 2.2.2).
+      if (t0 < 0) t0 = idle.t;
+      const souffle = 0.03 * Math.max(0, 1 - (idle.t - t0) / 5);
+      for (const it of items) if (it.on) apply(it, Math.sin(idle.t * 0.9 + it.phase) * souffle + idle.y * 0.12);
     };
     gsap.ticker.add(tick);
     return () => gsap.ticker.remove(tick);

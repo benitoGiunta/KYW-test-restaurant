@@ -1,0 +1,80 @@
+---
+// Coupe de mur dessinée (extérieur à gauche, intérieur à droite). Un <g data-couche="n"> par couche :
+// .teinte = aplat, .motif = hachures, .trait = encre (pathLength="1" pour le tracé au scrub, phase 2).
+interface Props { uid?: string; mode?: 'plein' | 'trait' | 'partiel'; actives?: number[]; reperes?: boolean; curseur?: boolean; label?: string }
+const { uid = 'c', mode = 'plein', actives = [], reperes = false, curseur = false, label = 'Coupe d\'un mur : semelle, élévation, isolant, coulisse, parement, enduit et toiture' } = Astro.props;
+const p = (n: number) => (actives.includes(n) ? { 'data-pose': '' } : {});
+const lignes = (x1: number, x2: number, y1: number, y2: number, pas: number) =>
+  Array.from({ length: Math.floor((y2 - y1) / pas) }, (_, i) => `M${x1} ${y1 + (i + 1) * pas}H${x2}`).join('');
+const zigzag = (x1: number, x2: number, y1: number, y2: number, pas: number) =>
+  `M${x1} ${y1}` + Array.from({ length: Math.floor((y2 - y1) / pas) }, (_, i) => `L${i % 2 ? x1 : x2} ${y1 + (i + 1) * pas}`).join('');
+const reps = [
+  { n: 1, x: 560, y: 815, vers: 440 }, { n: 2, x: 560, y: 560, vers: 385 }, { n: 3, x: 80, y: 480, vers: 320 },
+  { n: 4, x: 80, y: 360, vers: 285 }, { n: 5, x: 80, y: 600, vers: 250 }, { n: 6, x: 560, y: 300, vers: 428 }, { n: 7, x: 80, y: 100, vers: 225 },
+];
+const h = `h-${uid}`;
+---
+<svg class="coupe" data-mode={mode} viewBox="50 60 540 820" preserveAspectRatio="xMidYMid meet" role="img" aria-label={label}>
+  <defs>
+    <pattern id={h} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hach" x1="0" y1="0" x2="0" y2="9" /></pattern>
+  </defs>
+  <g class="sol">
+    <path class="trait" pathLength="1" d="M60 720H225M560 720H590" />
+    <path class="trait fin" pathLength="1" d="M70 735l20-15M100 735l20-15M130 735l20-15M160 735l20-15M190 735l20-15M565 735l20-15" />
+    <path class="trait fin" d="M420 715H560" stroke-dasharray="4 5" />
+  </g>
+  <g data-couche="1" {...p(1)}>
+    <path class="teinte" fill="#8c7f70" d="M190 815H440V865H190zM225 720H420V815H225zM420 720H560V752H420z" />
+    <path class="motif" fill={`url(#${h})`} d="M190 815H440V865H190zM420 720H560V752H420z" />
+    <path class="trait contour" pathLength="1" d="M190 815H440V865H190zM225 815V720M420 720V815M420 720H560V752H420" />
+    <path class="trait fin" pathLength="1" d={lignes(225, 420, 720, 815, 24)} />
+  </g>
+  <g data-couche="2" {...p(2)}>
+    <path class="teinte" fill="#bba98f" d="M350 170H420V720H350z" />
+    <path class="motif" fill={`url(#${h})`} d="M350 170H420V720H350z" />
+    <path class="trait contour" pathLength="1" d="M350 170H420V720H350z" />
+    <path class="trait" pathLength="1" d={lignes(350, 420, 170, 720, 40)} />
+  </g>
+  <g data-couche="3" {...p(3)}>
+    <path class="teinte" fill="#cfa862" d="M295 148H350V720H295z" />
+    <path class="trait contour" pathLength="1" d="M295 148H350V720H295z" />
+    <path class="trait" pathLength="1" d={zigzag(297, 348, 148, 720, 22)} />
+  </g>
+  <g data-couche="4" {...p(4)}>
+    <path class="teinte" fill="#ffffff" fill-opacity=".25" d="M275 148H295V720H275z" />
+    <path class="trait contour" pathLength="1" d="M275 148H295V720H275z" />
+    <path class="trait fin" d="M285 190V700" stroke-dasharray="3 10" />
+  </g>
+  <g data-couche="5" {...p(5)}>
+    <path class="teinte" fill="#97563e" d="M225 96H275V720H225z" />
+    <path class="motif" fill={`url(#${h})`} d="M225 96H275V720H225z" />
+    <path class="trait contour" pathLength="1" d="M225 96H275V720H225z" />
+    <path class="trait" pathLength="1" d={lignes(225, 275, 140, 720, 20)} />
+  </g>
+  <g data-couche="6" {...p(6)}>
+    <path class="teinte" fill="#d9cdb8" d="M420 170H436V720H420z" />
+    <path class="trait contour" pathLength="1" d="M420 170H436V720H420z" />
+    <path class="trait fin" d="M428 180V710" stroke-dasharray="1 7" />
+  </g>
+  <g data-couche="7" {...p(7)}>
+    <path class="teinte" fill="#bba98f" d="M350 148H560V170H350z" />
+    <path class="teinte" fill="#cfa862" d="M275 100H560V148H275z" />
+    <path class="teinte" fill="#3a322b" d="M222 82H278V92H560V100H275V140H266V94H222z" />
+    <path class="motif" fill={`url(#${h})`} d="M350 148H560V170H350z" />
+    <path class="trait contour" pathLength="1" d="M222 82H278V92H560V170H350V148H275V140H222z" />
+    <path class="trait" pathLength="1" d="M275 100H560M350 148H560" />
+  </g>
+  {reperes && reps.map((r) => (
+    <g data-couche={r.n} class="repere" {...p(r.n)}>
+      <line x1={r.x < r.vers ? r.x + 17 : r.x - 17} y1={r.y} x2={r.vers} y2={r.y} />
+      <circle cx={r.x} cy={r.y} r="17" /><text x={r.x} y={r.y + 6}>{r.n}</text>
+    </g>
+  ))}
+  {curseur && (
+    <g class="curseur" aria-hidden="true">
+      <path class="curseur__ligne" d="M150 790H470" />
+      <circle class="curseur__onde" cx="150" cy="790" r="9" />
+      <circle class="curseur__point" cx="150" cy="790" r="4.5" />
+    </g>
+  )}
+</svg>

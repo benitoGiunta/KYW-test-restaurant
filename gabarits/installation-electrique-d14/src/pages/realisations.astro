@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Fiche from '../components/Fiche.astro';
+import Appel from '../components/Appel.astro';
+import { types } from '../data/fiches';
+import { site } from '../data/site';
+// Le tableau ouvre la page : la signature d'abord.
+const fiches = [...site.realisations].sort((a, b) => Number(b.slug.startsWith('tableau')) - Number(a.slug.startsWith('tableau')));
+const presents = [...new Set(fiches.map((r) => r.type))];
+---
+<Base title="Réalisations" description="Tableaux électriques, domotique, bornes, photovoltaïque et éclairage : les chantiers de Dyvelec en photos.">
+  <section class="tete wrap">
+    <h1 class="notice__titre">Réalisations</h1>
+    <p class="lead">Les photos de chantier de Dyvelec. Ouvrez un détail : l’image s’approche.</p>
+    <div class="filtres" role="group" aria-label="Filtrer par type de travaux">
+      <button type="button" aria-pressed="true" data-filtre="">Tout</button>
+      {presents.map((t) => <button type="button" aria-pressed="false" data-filtre={t}>{types[t] ?? t}</button>)}
+    </div>
+    <p class="sr-only" role="status" data-compte></p>
+  </section>
+  <div class="wrap fiches">{fiches.map((r, i) => <Fiche r={r} priorite={i === 0} />)}</div>
+  <Appel />
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  import { piloter } from '../motion/vue';
+  onPage(() => {
+    const offs: (() => void)[] = [];
+    const on = (el: Element, fn: () => void) => { el.addEventListener('click', fn); offs.push(() => el.removeEventListener('click', fn)); };
+    const fiches = [...document.querySelectorAll<HTMLElement>('[data-fiche]')];
+    const filtres = [...document.querySelectorAll<HTMLButtonElement>('[data-filtre]')];
+    filtres.forEach((f) => on(f, () => {
+      filtres.forEach((x) => x.setAttribute('aria-pressed', String(x === f)));
+      let n = 0;
+      fiches.forEach((c) => { c.hidden = !!f.dataset.filtre && c.dataset.type !== f.dataset.filtre; if (!c.hidden) n++; });
+      document.querySelector('[data-compte]')!.textContent = `${n} réalisations affichées`;
+    }));
+    fiches.forEach((c) => {
+      const vues = [...c.querySelectorAll<HTMLButtonElement>('.vues button')];
+      if (!vues.length) return;
+      const vue = piloter(
+        { calques: [...c.querySelectorAll<HTMLElement>('.calque')], repere: c.querySelector<HTMLElement>('.repere')! },
+        { image: vues[0].dataset.image!, data: vues[0].dataset.vue! },
+      );
+      offs.push(vue.stop);
+      vues.forEach((b) => on(b, () => {
+        vues.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        vue.aller(b.dataset.image!, b.dataset.vue!);
+      }));
+    });
+    return () => offs.forEach((f) => f());
+  });
+</script>

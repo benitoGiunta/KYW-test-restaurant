@@ -1,0 +1,94 @@
+---
+// Feuille 5 : parcours principal. Téléphone d'abord, formulaire mailto sans serveur, coordonnées, questions.
+import Base from '../layouts/Base.astro';
+import Feuille from '../components/Feuille.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+const e = site.entreprise;
+const champs = site.devis.champs;
+// Trois étapes numérotées (fiche métier) : travaux, puis lieu et cadre, puis coordonnées.
+const etapes = [
+  { titre: 'Les travaux', champs: champs.filter((c) => ['type_travaux', 'message', 'pieces_jointes'].includes(c)) },
+  { titre: 'Lieu, surface, budget, échéance', champs: champs.filter((c) => !['type_travaux', 'message', 'pieces_jointes'].includes(c)) },
+  { titre: 'Vos coordonnées', champs: ['nom', 'telephone'] },
+];
+const libelles: Record<string, string> = { nom: 'Nom', telephone: 'Votre téléphone', type_travaux: 'Type de travaux', commune: 'Commune', surface: 'Surface (m²)', budget: 'Budget envisagé', echeance: 'Échéance', message: 'Votre projet', pieces_jointes: 'Photos ou plans' };
+---
+<Base page="devis" title="Devis et contact" description={`Demander un devis à ${e.nom} : par téléphone au ${e.telephone}, par e-mail ou avec le formulaire.`}>
+  <Feuille n={5} nom="Devis" titre="Demander un devis" chapo={site.devis.gratuit ? 'Le devis est gratuit.' : undefined} />
+
+  <div class="cases appel">
+    <a class="case case--lien c-tel" href={telHref()}><span class="etiquette">Téléphone</span><span class="numero">{e.telephone}</span></a>
+    {e.email && <a class="case case--lien" href={`mailto:${e.email}`}><span class="etiquette">E-mail</span><span class="valeur casse">{e.email}</span></a>}
+  </div>
+
+  <section class="bloc">
+    <h2 class="bloc__titre">Votre projet</h2>
+    <p class="note">Formulaire de démonstration sans serveur : il prépare un e-mail dans votre messagerie. Joignez vos photos ou plans à cet e-mail.</p>
+    <form class="formulaire" data-devis data-email={e.email ?? ''}>
+      {etapes.map((et, n) => (
+        <fieldset class="etape">
+          <legend class="etape__titre"><span class="etape__n">{n + 1}/3</span> {et.titre}</legend>
+          <div class="cases">
+            {et.champs.map((c) => (
+              c === 'pieces_jointes' ? (
+                <div class="case large fichiers">
+                  <span class="etiquette">{libelles[c]}</span>
+                  <label class="fichiers__bouton"><input class="sr-only" type="file" name={c} multiple accept="image/*,.pdf" data-fichiers /><span>Choisir des photos ou des plans</span> <span class="fleche" aria-hidden="true">+</span></label>
+                  <span class="fichiers__etat" data-fichiers-etat aria-live="polite">Aucun fichier choisi. À joindre ensuite à l'e-mail préparé.</span>
+                </div>
+              ) : (
+                <label class:list={['case', c === 'message' && 'large']}>
+                  <span class="etiquette">{libelles[c] ?? c}</span>
+                  {c === 'type_travaux' ? <select name={c} required>{site.services.map((s) => <option data-id={s.id}>{s.nom}</option>)}</select>
+                    : c === 'message' ? <textarea name={c} rows="4" required></textarea>
+                    : c === 'telephone' ? <input type="tel" name={c} autocomplete="tel" required />
+                    : c === 'nom' ? <input type="text" name={c} autocomplete="name" required />
+                    : <input type="text" name={c} required={c === 'commune'} autocomplete={c === 'commune' ? 'address-level2' : 'off'} />}
+                </label>
+              )
+            ))}
+            {n === 2 && <div class="case large"><button class="bouton" type="submit">Préparer l'e-mail <span class="fleche" aria-hidden="true">→</span></button></div>}
+          </div>
+        </fieldset>
+      ))}
+    </form>
+  </section>
+
+  <section class="bloc">
+    <h2 class="bloc__titre">Coordonnées</h2>
+    <div class="cases">
+      <p class="case"><span class="etiquette">Adresse</span><span class="valeur">{adresseLigne()}</span></p>
+      {e.horaires_bureau && <p class="case"><span class="etiquette">Bureau</span>{e.horaires_bureau.map((h) => <span class="valeur">{h.jours}, {h.heures}</span>)}</p>}
+    </div>
+  </section>
+
+  <section class="bloc">
+    <h2 class="bloc__titre">Questions fréquentes</h2>
+    <div class="questions">{site.faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}</div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return; // tourne sur chaque page : vérifier la présence
+    const type = new URLSearchParams(location.search).get('type');
+    const option = [...form.querySelectorAll('option')].find((o) => o.dataset.id === type);
+    if (option) option.selected = true;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de devis')}&body=${encodeURIComponent(corps)}`;
+    };
+    const fichiers = form.querySelector<HTMLInputElement>('[data-fichiers]');
+    const etatF = form.querySelector<HTMLElement>('[data-fichiers-etat]');
+    const majF = () => {
+      const n = fichiers?.files?.length ?? 0;
+      if (etatF) etatF.textContent = n ? `${n} fichier${n > 1 ? 's' : ''} choisi${n > 1 ? 's' : ''} : à joindre à l'e-mail préparé.` : "Aucun fichier choisi. À joindre ensuite à l'e-mail préparé.";
+    };
+    fichiers?.addEventListener('change', majF);
+    form.addEventListener('submit', envoyer);
+    return () => { form.removeEventListener('submit', envoyer); fichiers?.removeEventListener('change', majF); };
+  });
+</script>

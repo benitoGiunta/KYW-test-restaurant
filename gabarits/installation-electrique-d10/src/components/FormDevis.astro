@@ -1,0 +1,81 @@
+---
+import { site, maquette, typesBatiment, travaux } from '../data/site';
+const communes = [...site.zone.communes, 'Autre commune'];
+const echeances = ['Pas de date précise', 'Dans le mois', 'Dans 1 à 3 mois', 'Dans 3 à 6 mois', 'Plus tard'];
+const etapes = ['Appareils', 'Bâtiment', 'Coordonnées'];
+---
+<p class="muted">{site.devis.mention}. Formulaire de démonstration : rien n'est envoyé.</p>
+<form class="form" data-devis novalidate>
+  <ol class="form__etapes" aria-label="Étapes du formulaire">{etapes.map((e, i) => <li aria-current={i === 0 ? 'step' : undefined}>{e}</li>)}</ol>
+  <fieldset class="groupe" data-etape="0">
+    <legend>1. Ce qu’il faut chiffrer</legend>
+    <fieldset class="plein">
+      <legend>Appareils concernés</legend>
+      {maquette.appareils.map((a) => <label><input type="checkbox" name="equipement" value={a.id} /> {a.titre}</label>)}
+    </fieldset>
+    <label class="plein">Type de travaux <select name="type_travaux">{travaux.map((t) => <option>{t}</option>)}</select></label>
+  </fieldset>
+  <fieldset class="groupe" data-etape="1">
+    <legend>2. Le bâtiment</legend>
+    <label>Type de bâtiment <select name="type_batiment">{typesBatiment.map((t) => <option>{t}</option>)}</select></label>
+    <label>Année du bâtiment <input type="text" name="annee_batiment" inputmode="numeric" placeholder="par exemple 1975" /></label>
+    <label>Commune <select name="commune">{communes.map((c) => <option>{c}</option>)}</select></label>
+    <label>Échéance (acte ou chantier) <select name="echeance">{echeances.map((e) => <option>{e}</option>)}</select></label>
+  </fieldset>
+  <fieldset class="groupe" data-etape="2">
+    <legend>3. Vos coordonnées et vos pièces</legend>
+    <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+    <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+    <div class="fichier"><span>PV de contrôle (si vous en avez un)</span><input type="file" name="pv_controle" id="f-pv" aria-label="Joindre le PV de contrôle" /><span class="fichier__bouton" data-nom="Joindre le PV" aria-hidden="true">Joindre le PV</span></div>
+    <div class="fichier"><span>Photos du tableau</span><input type="file" name="photos_tableau" id="f-photos" accept="image/*" multiple aria-label="Joindre des photos du tableau" /><span class="fichier__bouton" data-nom="Joindre des photos" aria-hidden="true">Joindre des photos</span></div>
+    <label class="plein">Message <textarea name="message" rows="4"></textarea></label>
+    <button class="btn btn--primary plein" type="submit">Envoyer la demande</button>
+  </fieldset>
+  <div class="nav-etapes">
+    <button class="btn" type="button" data-prec hidden>Étape précédente</button>
+    <button class="btn btn--primary" type="button" data-suiv>Étape suivante</button>
+  </div>
+  <p class="plein" role="status" data-devis-ok></p>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    const off = new AbortController();
+    let choisis: string[] = [];
+    try { choisis = JSON.parse(sessionStorage.getItem('appareils') || '[]'); } catch {}
+    const q = new URLSearchParams(location.search).get('equipement');
+    if (q) choisis.push(q);
+    form.querySelectorAll<HTMLInputElement>('[name="equipement"]').forEach((c) => { if (choisis.includes(c.value)) c.checked = true; });
+    // Étapes : sans JS, les trois groupes restent visibles.
+    const groupes = [...form.querySelectorAll<HTMLFieldSetElement>('[data-etape]')];
+    const reperes = [...form.querySelectorAll<HTMLLIElement>('.form__etapes li')];
+    const prec = form.querySelector<HTMLButtonElement>('[data-prec]')!;
+    const suiv = form.querySelector<HTMLButtonElement>('[data-suiv]')!;
+    let n = 0;
+    const montre = (i: number, focus = true) => {
+      n = Math.max(0, Math.min(groupes.length - 1, i));
+      groupes.forEach((g, k) => (g.hidden = k !== n));
+      reperes.forEach((r, k) => { r.toggleAttribute('aria-current', false); if (k === n) r.setAttribute('aria-current', 'step'); r.classList.toggle('fait', k < n); });
+      prec.hidden = n === 0;
+      suiv.hidden = n === groupes.length - 1;
+      if (focus) groupes[n].querySelector<HTMLElement>('input, select, textarea')?.focus();
+    };
+    montre(0, false);
+    prec.addEventListener('click', () => montre(n - 1), { signal: off.signal });
+    suiv.addEventListener('click', () => montre(n + 1), { signal: off.signal });
+    form.querySelectorAll<HTMLInputElement>('.fichier input').forEach((i) => i.addEventListener('change', () => {
+      const b = i.nextElementSibling as HTMLElement;
+      b.textContent = i.files?.length ? [...i.files].map((f) => f.name).join(', ') : b.dataset.nom!;
+    }, { signal: off.signal }));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const vide = [...form.querySelectorAll<HTMLInputElement>('[required]')].find((c) => !c.value.trim());
+      if (vide) { vide.focus(); vide.reportValidity?.(); return; }
+      form.querySelector('[data-devis-ok]')!.textContent = 'Démonstration : la demande n\'a pas été envoyée.';
+    }, { signal: off.signal });
+    return () => off.abort();
+  });
+</script>

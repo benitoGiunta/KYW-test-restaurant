@@ -88,7 +88,6 @@ function ligneDeTemps() {
   const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const services = JSON.parse(root.dataset.maree || '[]') as { jour: string; debut: string; fin: string; nom: string }[];
   const badge = root.querySelector<HTMLElement>('[data-maree-badge]');
-  const min = (h: string) => parseInt(h.slice(0, 2)) * 60 + parseInt(h.slice(3));
   const update = () => {
     const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Brussels' }));
     const jour = jours[now.getDay()];
@@ -96,20 +95,18 @@ function ligneDeTemps() {
     const pct = Math.max(0, Math.min(100, ((m - 8 * 60) / (15 * 60)) * 100));
     root.style.setProperty('--maintenant', pct.toFixed(2) + '%');
     root.querySelectorAll<HTMLElement>('[data-jour]').forEach((r) => r.classList.toggle('is-aujourdhui', r.dataset.jour === jour));
-    const encours = services.find((s) => s.jour === jour && m >= min(s.debut) && m < min(s.fin));
+    // Heures réelles inconnues : le badge annonce un service (midi, soir), jamais « ouvert » ni une heure.
+    const duJour = services.find((s) => s.jour === jour);
     if (badge) {
-      if (encours) badge.textContent = `Ouvert, service du ${encours.nom} jusqu'à ${encours.fin.replace(':', 'h')}`;
+      if (duJour) badge.textContent = `Aujourd'hui : service du ${duJour.nom}`;
       else {
         let prochain: typeof services[number] | undefined;
-        let dans = '';
-        for (let i = 0; i < 7 && !prochain; i++) {
-          const j = jours[(now.getDay() + i) % 7];
-          prochain = services.find((s) => s.jour === j && (i > 0 || m < min(s.debut)));
-          if (prochain) dans = i === 0 ? 'ce ' + prochain.nom : i === 1 ? 'demain' : j;
+        for (let i = 1; i < 7 && !prochain; i++) {
+          prochain = services.find((s) => s.jour === jours[(now.getDay() + i) % 7]);
         }
-        badge.textContent = prochain ? `Fermé, prochain service ${dans} à ${prochain.debut.replace(':', 'h')}` : 'Fermé';
+        badge.textContent = prochain ? `Prochain service : ${prochain.jour} ${prochain.nom}` : 'Jours de service';
       }
-      badge.classList.toggle('is-ouvert', !!encours);
+      badge.classList.toggle('is-ouvert', !!duJour);
     }
   };
   update();

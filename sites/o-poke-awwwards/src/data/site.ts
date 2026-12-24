@@ -115,7 +115,6 @@ export const entreesAccueil = 'karaage, gyoza, takoyaki, tempura de crevette, ne
 export const avis = {
   note: 5,
   nombre: 276,
-  source: 'page avis du site actuel, clients Takeaway.com',
   extrait: { texte: 'Incroyable', auteur: 'Héloïse', date: '7 août 2026' },
 };
 

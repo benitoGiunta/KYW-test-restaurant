@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import Tete from '../../components/Tete.astro';
+import Postes from '../../components/Postes.astro';
+import CaseLot from '../../components/CaseLot.astro';
+import Fiche from '../../components/Fiche.astro';
+import Faq from '../../components/Faq.astro';
+import { site, lots, telHref, type Lot } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return lots.map((l) => ({ params: { id: l.id }, props: { lot: l } }));
+}
+interface Props { lot: Lot }
+const { lot } = Astro.props;
+const suivant = lots[(lots.indexOf(lot) + 1) % lots.length];
+---
+<Base title={lot.titreSeo} description={`${lot.titreSeo}, par ${site.entreprise.nom} à ${site.entreprise.adresse.commune} : les postes du lot ${lot.n}, des photos de chantiers et le devis.`}>
+  <Tete titre={lot.slogan.join(' ')} chapo={lot.promesse} actif={lot.id}>
+    <div class="actions">
+      <CaseLot lot={lot} />
+      <a class="btn" href={telHref()}>Appeler</a>
+    </div>
+  </Tete>
+
+  <section class="section">
+    <div class="wrap deux">
+      <h2 class="titre-section">Les postes du lot {lot.n}.</h2>
+      <div>
+        <Postes postes={lot.postes} lot={lot.n} ouvert complet />
+        {lot.id === 'tableau' && (
+          <aside class="encart-attente">
+            <h3>En attendant l’électricien</h3>
+            <p>Coupez au disjoncteur général. Ne réarmez pas un différentiel qui saute aussitôt : notez ce qui était branché, puis appelez.</p>
+          </aside>
+        )}
+        {lot.id === 'tableau' && site.maintenance?.map((m) => (
+          <div class="postes-suite">
+            <h3>{m.nom}</h3>
+            <ul class="faits">{m.contenu.map((c) => <li>{c}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {lot.id === 'energie' && (
+    <section class="section section--filet">
+      <div class="wrap deux">
+        <h2 class="titre-section">La borne, en trois temps.</h2>
+        <ol class="etapes">{site.methode.map((m) => <li><div><h3>{m.titre}</h3><p>{m.texte}</p></div></li>)}</ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--filet">
+    <div class="wrap">
+      <h2 class="titre-section">Posé par {site.entreprise.nom}.</h2>
+      <div class="fiches">{lot.realisations.map((s, i) => <Fiche slug={s} large={i === 0 || (i === lot.realisations.length - 1 && i % 2 === 0)} />)}</div>
+      {lot.marques.length > 0 && (
+        <>
+          <p class="actions">Marques citées par l’entreprise pour ces travaux :</p>
+          <ul class="etiquettes">{lot.marques.map((m) => <li>{m}</li>)}</ul>
+        </>
+      )}
+    </div>
+  </section>
+
+  {lot.id === 'energie' && (
+    <section class="section section--filet">
+      <div class="wrap deux">
+        <h2 class="titre-section">Sur les bornes.</h2>
+        <Faq indices={[0, 1, 2, 3, 4]} />
+      </div>
+    </section>
+  )}
+
+  <section class="section pierre">
+    <div class="wrap">
+      <h2 class="titre-section">Lot {suivant.n} : {suivant.slogan.join(' ').toLowerCase()}</h2>
+      <p class="actions">
+        <a class="btn" href={u(`/lots/${suivant.id}/`)}>Passer au lot {suivant.n}</a>
+        <a class="btn btn--ocre" href={u(`/devis/?lot=${lot.id}`)}>Devis rénovation</a>
+      </p>
+    </div>
+  </section>
+</Base>

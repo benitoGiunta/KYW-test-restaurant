@@ -1,7 +1,6 @@
-// Appelé une fois par l’adaptateur (start(setupMotion)) : transition du concept, repos, pilote.
+// Appelé une fois par l’adaptateur (start(setupMotion)) : transition du concept, pilote.
 import { gsap } from 'gsap';
 import { setTransition, ease } from '../engine';
-import { startIdle } from './idle';
 import { startTour } from './tour';
 
 export function setupMotion() {
@@ -15,6 +14,5 @@ export function setupMotion() {
       .to(c.querySelector('.curtain__panel'), { xPercent: 100, duration: 0.8, ease: ease.inOut })
       .set(c, { autoAlpha: 0 }),
   });
-  startIdle();
   startTour();
 }

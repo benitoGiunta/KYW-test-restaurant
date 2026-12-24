@@ -125,7 +125,7 @@ export const site: Restaurant = {
     aEmporter: [
       { titre: 'Choisissez', texte: 'Parmi les pizzas de la carte.' },
       { titre: 'Appelez', texte: 'Au 081 13 85 61.' },
-      { titre: 'Passez la porte', texte: 'Rue Haute Marcelle 35, et repartez avec la boîte.' },
+      { titre: 'Venez la chercher', texte: 'Rue Haute Marcelle 35.' },
     ],
     aEmporterPlaceholder: false,
   },
@@ -133,7 +133,7 @@ export const site: Restaurant = {
     'Incorrect se présente comme la pizzeria rock-n-roll d’Alex et Estelle, à Namur. Estelle accueille et fait sourire en salle ; Alexandre Hocquet est en cuisine.',
     'Alexandre est ancien boulanger, diplômé de l’école hôtelière de Namur. Il est passé par L’Air du Temps à Liernu, Bon-Bon à Bruxelles et Les Terres d’ici à La Hulpe.',
     'La pâte lève au levain et repose 48 heures, avec de la farine des moulins Bodson, en Belgique. Le kimchi et son beurre sont faits maison, les produits sont locaux et de saison, la cuisine est très végétale.',
-    'Ici, pas de gastro : des briques et du parquet, des assiettes en céramique, du rock, du metal et du rap américain dans la salle. En octobre 2025, ELLE Belgique notait que l’endroit n’avait qu’un an.',
+    'Ce n’est pas un gastro. La salle a des briques, du parquet et des assiettes en céramique, et on y passe du rock, du metal et du rap américain. En octobre 2025, ELLE Belgique notait que l’endroit n’avait qu’un an.',
   ],
   equipe: [
     { nom: 'Alexandre Hocquet', role: 'En cuisine, ancien boulanger', placeholder: false },

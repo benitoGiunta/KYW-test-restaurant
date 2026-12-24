@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import Pastilles from '../components/Pastilles.astro';
+import { site, portes, publics, autre, matiere, situationsDe, exemples, pageFormulaire, type Public } from '../data/site';
+import { u } from '../lib/url';
+export function getStaticPaths() {
+  return publics.map((p) => ({ params: { porte: portes[p].slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Public };
+const porte = portes[p];
+const q = autre(p);
+const h = site.honoraires;
+const gaucheMoi = p === 'particulier';
+---
+<Base title={porte.titre} description={porte.intro} parcours={p}>
+  <Seuil etiquette={gaucheMoi ? 'Côté particulier' : 'Côté entreprise'} part={gaucheMoi ? 76 : 24} secondaire={gaucheMoi ? 'droite' : 'gauche'} pile>
+    <Fragment slot={gaucheMoi ? 'gauche' : 'droite'}>
+      <h1 class="t-xl">{porte.titre}</h1>
+      <p class="lead">{porte.intro}</p>
+      <a class="btn btn--plein" href={`${u(pageFormulaire)}?public=${p}`}>Exposer votre situation</a>
+    </Fragment>
+    <Fragment slot={gaucheMoi ? 'droite' : 'gauche'}>
+      <a class="seuil__porte" href={u(`/${portes[q].slug}/`)}>L’autre porte : {portes[q].libelle.toLowerCase()}</a>
+    </Fragment>
+  </Seuil>
+
+  <div class={`face--${p}`}>
+    <section class="section" aria-labelledby="matieres">
+      <div class="wrap">
+        <h2 class="t-l" id="matieres" style="margin-bottom: calc(var(--u) * 2)">Partez de votre situation</h2>
+        <ul class="rangees">
+          {porte.matieres.map((id) => (
+            <li class="rangee" data-reveal="up">
+              <h3 class="t-m"><a href={u(`/matieres/${id}/`)}>{matiere(id).nom}</a></h3>
+              <ul class="stack">{situationsDe(id, p).map((s) => <li>« {s} »</li>)}</ul>
+              <Pastilles matiere={id} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="honoraires">
+      <div class="wrap grid12">
+        <h2 class="t-l c4" id="honoraires">{p === 'particulier' ? 'Les honoraires, simplement' : 'Honoraires et suivi'}</h2>
+        <div class="c8 stack">
+          <p class="lead">{h.convention}</p>
+          <dl class="paires">
+            <dt>Taux horaire</dt><dd>{h.taux_horaire_indicatif}, TVA {h.tva}</dd>
+            {p === 'particulier' ? (
+              <>
+                {h.protection_juridique && <><dt>Protection juridique</dt><dd>{h.protection_juridique_texte}</dd></>}
+                <dt>Forfait</dt><dd>{h.forfaits[0]?.objet}</dd>
+              </>
+            ) : (
+              <>
+                <dt>Volume régulier</dt><dd>{h.abonnement}</dd>
+                <dt>Conditions</dt><dd>{exemples.abonnement.texte}<span class="exemple">exemple</span></dd>
+                <dt>Langues de travail</dt><dd>{exemples.langues.texte}<span class="exemple">exemple</span></dd>
+                <dt>Visioconférence</dt><dd>{exemples.visio.texte}</dd>
+              </>
+            )}
+          </dl>
+          <a class="link" href={u('/honoraires/')}>Tous les honoraires, les frais et les débours</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="methode">
+      <div class="wrap stack">
+        <h2 class="t-l" id="methode">Comment un dossier avance</h2>
+        <ol class="cartes">
+          {site.services.map((s) => (
+            <li class="carte" data-reveal="up">
+              <h3 class="t-m">{s.titre}</h3>
+              <p>{s.texte.replace(/\s*:\s*$/, '.')}</p>
+              <ul class="liste muted">{s.questions.map((x) => <li>{x}</li>)}</ul>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </div>
+</Base>

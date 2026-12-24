@@ -1,0 +1,26 @@
+---
+import Photo from './Photo.astro';
+import type { Donnees } from '../data/site';
+interface Props { liste: Donnees['realisations']; niveau?: 'h2' | 'h3' }
+const { liste, niveau: H = 'h3' } = Astro.props;
+const typesChantier: Record<string, string> = { borne: 'Borne de recharge', photovoltaique: 'Photovoltaïque', renovation: 'Rénovation', domotique: 'Domotique', tertiaire: 'Tertiaire', installation: 'Installation neuve' };
+// Les textes de la source qui répètent le titre sont remplacés par une fiche de chantier illustrative.
+const fiches: Record<string, string> = {
+  'tableau-electrique': 'Remplacement d’un tableau ancien : différentiels 300 et 30 mA, circuits repérés, schéma unifilaire remis pour le contrôle RGIE.',
+  'tableau-domotique': 'Tableau d’une maison pilotée : modules d’éclairage et de volets regroupés, réserve pour une borne et une batterie.',
+  'rack-informatique': 'Baie de brassage d’un bureau : câblage structuré catégorie 6, prises numérotées, onduleur et switch en tête de baie.',
+};
+const norme = (t: string) => t.toLowerCase().replace(/[^a-zà-ÿ0-9]+/g, ' ').trim();
+const echo = (r: Props['liste'][number]) => norme(r.texte) === norme(r.titre);
+---
+<div class="grille">
+  {liste.map((r) => (
+    <article data-type={r.type} id={r.slug}>
+      {r.photos[0] && <figure><Photo src={r.photos[0].src} alt={r.photos[0].alt} /></figure>}
+      <p class="chantier__meta">{typesChantier[r.type] ?? r.type} · {r.commune ?? 'Commune non communiquée'}</p>
+      <H>{r.titre}</H>
+      {fiches[r.slug] && echo(r) ? <p>{fiches[r.slug]} <span class="illustratif">détail illustratif</span></p> : !echo(r) && <p>{r.texte}</p>}
+      {r.illustratif && <span class="illustratif">exemple</span>}
+    </article>
+  ))}
+</div>

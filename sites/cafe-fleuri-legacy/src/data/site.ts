@@ -32,7 +32,7 @@ export const boissons = [
   { nom: 'Boissons chaudes', texte: null as string | null },
 ];
 export const mardi = 'Le mardi, une boisson offerte aux étudiants avec un brunch.';
-export const histoire = 'Ouvert en 2020, rue des Fossés Fleuris, à deux pas du Bistro Bisou dont les brunchs ont donné l’idée du lieu.';
+export const histoire = 'Les brunchs du Bisou étaient trop demandés. Café Fleuri a ouvert en 2020, à deux pas, rue des Fossés Fleuris.';
 export const photos = {
   salle: { alt: 'La salle du café, petit lieu cocooning', ratio: '16/9' },
   facade: { alt: 'La façade et la terrasse de la rue des Fossés Fleuris', ratio: '4/3' },

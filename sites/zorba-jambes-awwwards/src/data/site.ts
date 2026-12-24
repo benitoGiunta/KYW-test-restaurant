@@ -39,7 +39,7 @@ export const histoire = {
   famille: 1982,
   texte: [
     'Le Zorba est une maison de Jambes qui existe depuis 1972. Depuis 1982, la famille Sopa Ekrem et ses fils la tient et vous y accueille.',
-    'Ici, on cuisine grec : les brochettes à la grecque sont la spécialité, les grillades passent au feu de bois, le mezze se partage. Chaque plat arrive avec une salade mixte et un accompagnement à choisir : pâtes grecques, frites maison ou pomme de terre au four beurre à l\u2019ail.',
+    'La cuisine est grecque, avec les brochettes à la grecque en spécialité, des grillades au feu de bois et du mezze à partager. Les plats et les grillades arrivent avec une salade mixte et un accompagnement à choisir : pâtes grecques, frites maison ou pomme de terre au four beurre à l\u2019ail.',
   ],
 };
 export const equipe = [{ nom: 'Famille Sopa Ekrem et fils', role: 'Propriétaires et exploitants depuis 1982', source: 'zorbajambes.be' }];

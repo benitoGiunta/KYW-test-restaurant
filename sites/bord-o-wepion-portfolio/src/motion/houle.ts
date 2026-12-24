@@ -11,6 +11,7 @@ let phase = 0;
 let paths: { el: SVGPathElement; visible: boolean }[] = [];
 let io: IntersectionObserver | null = null;
 let last = 0;
+let debut = 0;
 let ticking = false;
 let setAmp: ((v: number) => void) | null = null;
 let unsub: (() => void) | null = null;
@@ -29,6 +30,8 @@ export function houleD(a: number, p = 0) {
 function tick(time: number) {
   if (isMobile() && time - last < 1 / 30) return; // 30 fps en mobile
   last = time;
+  if (!debut) debut = time;
+  if (time - debut > 4 && amp.v - repos < 0.5) return; // au repos, la houle se fige après 4 s
   phase = (time * 1.05) % (Math.PI * 2); // respiration lente : une période toutes les 6 s
   const d = houleD(amp.v, phase);
   for (const p of paths) if (p.visible) p.el.setAttribute('d', d);
@@ -44,6 +47,7 @@ export function registerHoules(root: ParentNode = document) {
   repos = mobile ? 3 : 6;
   max = mobile ? 14 : 28;
   amp.v = repos;
+  debut = 0;
   paths = els.map((el) => ({ el, visible: true }));
   io = new IntersectionObserver((entries) => {
     for (const e of entries) {

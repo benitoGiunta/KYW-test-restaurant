@@ -1,0 +1,88 @@
+---
+// Feuille 1 : le cartouche, puis le patron, ce que je fais, les chantiers, les engagements.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Chantier from '../components/Chantier.astro';
+import Services from '../components/Services.astro';
+import { site, telHref } from '../data/site';
+import { u, asset } from '../lib/url';
+const e = site.entreprise;
+const r = site.responsable;
+const v = site.vignette_accueil;
+const zone = site.zone.communes;
+const vignettePatron = site.realisations.find((x) => x.type === 'neuf')?.photos.find((p) => !p.avant);
+---
+<Base page="accueil">
+  <link slot="head" rel="preload" as="image" href={asset(v.src)} fetchpriority="high" />
+  <section class="cases cartouche" data-cartouche-accueil aria-label="Cartouche de l'entreprise">
+    <div class="case c-nom">
+      <span class="etiquette">Entreprise</span>
+      <h1><span class="sr-only">Entreprise </span><span class="c-nom__nom">{e.nom_court}</span></h1>
+      <p class="chapo">{e.activite}, à {e.adresse.commune}</p>
+    </div>
+    <a class="case case--lien c-photo" href={u(`/realisations/${v.slug}/`)}>
+      <span class="etiquette">Chantier</span>
+      <figure><img src={asset(v.src)} alt={v.alt} width="960" height="600" fetchpriority="high" data-critical /></figure>
+      <span>{v.legende}</span>
+    </a>
+    <a class="case case--lien c-tel" href={telHref()}>
+      <span class="etiquette">Téléphone</span>
+      <span class="numero">{e.telephone}</span>
+      <span class="c-tel__aller" aria-hidden="true">Appeler <span class="fleche">→</span></span>
+    </a>
+    <a class="case c-devis" href={u('/devis/')}>
+      <span class="etiquette">{site.devis.gratuit ? 'Devis gratuit' : 'Devis'}</span>
+      <span class="valeur">Demander un <span style="white-space:nowrap">devis <span class="fleche" aria-hidden="true">→</span></span></span>
+    </a>
+    <div class="case c-resp">
+      <span class="etiquette">Responsable</span>
+      <span class="valeur">{r.nom}</span>
+      <span>{r.titre}</span>
+    </div>
+    <div class="case c-bce">
+      <span class="etiquette">BCE</span>
+      <span class="valeur">{e.bce}</span>
+    </div>
+    <div class="case c-acces">
+      <span class="etiquette">Accès à la profession</span>
+      <ul>{site.acces_profession.map((a) => <li>{a}</li>)}</ul>
+    </div>
+    <div class="case c-zone">
+      <span class="etiquette">Zone</span>
+      <ul>{zone.map((z) => <li>{z}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <h2 class="bloc__titre">Le patron</h2>
+    <div class="cases duo">
+      <div class="case duo__large" data-reveal="fade">
+        <p class="grand">{r.nom}</p>
+        <p class="chapo">{r.titre}. {r.presence}.</p>
+        {site.equipe && <ul class="liste">{site.equipe.slice(1).map((m) => <li>{m.nom}</li>)}</ul>}
+        <p><a class="lien" href={u('/a-propos/')}>Voir la feuille du patron <span class="fleche" aria-hidden="true">→</span></a></p>
+      </div>
+      {vignettePatron && <figure class="case duo__photo" data-reveal="fade"><Photo src={vignettePatron.src} alt={vignettePatron.alt} /></figure>}
+    </div>
+  </section>
+
+  <section class="bloc">
+    <h2 class="bloc__titre">Ce que je fais</h2>
+    <Services />
+  </section>
+
+  <section class="bloc">
+    <h2 class="bloc__titre">Chantiers</h2>
+    <div class="cases chantiers chantiers--quatre">
+      {site.realisations.slice(0, 4).map((x) => <Chantier r={x} />)}
+    </div>
+    <p class="bloc__suite"><a class="lien" href={u('/realisations/')}>Tous les chantiers</a></p>
+  </section>
+
+  <section class="bloc">
+    <h2 class="bloc__titre">Engagements</h2>
+    <ol class="cases engagements">
+      {site.engagements.map((g) => <li class="case"><span class="valeur">{g}</span></li>)}
+    </ol>
+  </section>
+</Base>

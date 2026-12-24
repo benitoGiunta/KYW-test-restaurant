@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import Empile from '../../components/Empile.astro';
+import { site, mots, telHref } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props;
+const avocats = site.avocats.filter((a) => m.avocats.includes(a.id));
+const lignes = mots[m.id] ?? [m.nom];
+const inserts = lignes.length > 1 ? [m.situations[0], m.situations[1]] : [m.situations[0]];
+const profil = m.public === 'entreprises' ? 'Entreprise' : m.public === 'particuliers' ? 'Particulier' : '';
+const lien = (q?: string) => u(`/exposer/?matiere=${m.id}${profil ? `&profil=${profil}` : ''}${q ? `&question=${encodeURIComponent(q)}` : ''}`);
+---
+<Base title={m.nom} description={`${m.nom} : ${site.cabinet.nom}, avocats à ${site.cabinet.adresse.commune}.`}>
+  <Empile fond={m.public === 'particuliers' ? 'blanc' : 'clair'} titre={m.nom} lignes={lignes} inserts={inserts} />
+
+  <section class="section">
+    <div class="grille">
+      <h2 class="titre moitie">{m.nom}</h2>
+      <div class="moitie">
+        <p class="chapo">{m.resume}</p>
+        {m.situations.length > 0 && <ul class="situations">{m.situations.map((s) => <li>{s}</li>)}</ul>}
+        <p><a class="bouton bouton--plein" href={lien()}>Exposer votre dossier</a> <a class="bouton" href={telHref()}>Appeler le {site.cabinet.telephone}</a></p>
+      </div>
+    </div>
+  </section>
+
+  {m.sous_matieres && m.sous_matieres.length > 0 && (
+    <section class="section section--clair">
+      <div class="grille">
+        <h2 class="titre plein">Ce que couvre la matière</h2>
+        {m.sous_matieres.map((s) => (
+          <article class="methode" data-reveal="up">
+            <h3>{s.titre}</h3>
+            {s.accroche_situation && <p><em>{s.accroche_situation}</em></p>}
+            {s.resume && <p>{s.resume}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {m.faq.length > 0 && (
+    <section class="section section--blanc">
+      <div class="grille">
+        <h2 class="titre plein">Les réponses publiées</h2>
+        {m.faq.map((f) => (
+          <article class="question question--paire" data-reveal="up">
+            <h3>{f.q}</h3>
+            <p>{f.r}</p>
+            <p><a class="link" href={lien(f.q)}>Exposer votre cas</a></p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {avocats.length > 0 && (
+    <section class="section">
+      <div class="grille">
+        <h2 class="titre moitie">Qui vous reçoit</h2>
+        <ul class="moitie liste-nue">
+          {avocats.map((a) => <li><a class="link" href={u(`/avocats/#${a.id}`)}>{a.nom}</a>, {a.role}</li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

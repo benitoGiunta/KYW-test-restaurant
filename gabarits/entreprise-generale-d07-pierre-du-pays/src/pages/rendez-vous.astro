@@ -1,0 +1,89 @@
+---
+// Parcours principal : rendez-vous (téléphone, e-mail préparé sans serveur).
+import Base from '../layouts/Base.astro';
+import Exemple from '../components/Exemple.astro';
+import Photo from '../components/Photo.astro';
+import { site, textes, matieres, adresseLigne, telHref, delaiReponse, dureesEtapes } from '../data/site';
+const e = site.entreprise;
+const t = textes.rendezVous;
+const libelles: Record<string, string> = { type_travaux: 'Type de travaux', commune: 'Commune', surface: 'Surface en m²', budget: 'Budget envisagé', echeance: 'Échéance', message: 'Votre projet', pieces_jointes: 'Photos ou plans (à joindre à l’e-mail)' };
+const champs = site.devis.champs.filter((c) => c !== 'pieces_jointes');
+---
+<Base title="Rendez-vous" description={`Prendre rendez-vous avec ${e.nom} au ${e.telephone}.`}>
+  <header class="tete">
+    <h1>{t.titre}</h1>
+    <p>{t.intro}</p>
+  </header>
+
+  <section class="calcaire appel">
+    <a class="appel__tel" href={telHref()}>{e.telephone}</a>
+    <div>
+      {e.email && <p><a class="link" href={`mailto:${e.email}`}>{e.email}</a></p>}
+      {e.horaires_bureau?.map((h) => <p>Bureau : {h.jours}, {h.heures}</p>)}
+      <p>{adresseLigne()}</p>
+      <p>{textes.rencontre.devis}</p>
+      <p><strong>{delaiReponse}</strong> <Exemple texte="délai d’exemple" /></p>
+    </div>
+  </section>
+
+  <section class="rangee" aria-labelledby="projet">
+    <h2 id="projet">Votre projet</h2>
+    <div>
+      <p class="doux">Le bouton prépare un e-mail dans votre messagerie ; rien n’est envoyé par ce site.</p>
+      <p class="rdv__plans">Joignez à l’e-mail vos plans, le permis s’il existe et deux ou trois photos de l’existant : le devis n’en sera que plus juste.</p>
+      <form class="form" data-rdv data-email={e.email ?? ''}>
+        <label>Détail qui vous intéresse
+          <select name="detail"><option value="">Aucun en particulier</option>{matieres.map((m) => <option value={m.id}>{m.nom}</option>)}</select>
+        </label>
+        {champs.map((c) => (
+          <label class={c === 'message' ? 'large' : undefined}>{libelles[c] ?? c}
+            {c === 'type_travaux' ? <select name={c} required><option value="">Choisir</option>{site.services.map((s) => <option>{s.nom}</option>)}</select>
+              : c === 'message' ? <textarea name={c} rows="4" required></textarea>
+              : <input type="text" name={c} required={c === 'commune'} />}
+          </label>
+        ))}
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+        <button class="btn btn--clair" type="submit">Préparer l’e-mail</button>
+      </form>
+    </div>
+  </section>
+
+  <figure class="tete-photo">
+    <Photo src="photos/annexe-07.webp" alt="Gros œuvre d’une annexe : blocs et structure métallique" sizes="(max-width: 767px) 100vw, 88vw" />
+    <figcaption>Le chantier commence après la visite et le devis.</figcaption>
+  </figure>
+
+  <section class="rangee" aria-labelledby="etapes">
+    <div>
+      <h2 id="etapes">Les étapes</h2>
+      {site.methode.some((m) => m.illustratif) && <p class="etapes__note"><Exemple texte="étapes et durées d’exemple, à confirmer" /></p>}
+    </div>
+    <ol class="lignes">
+      {site.methode.map((m) => <li><strong>{m.titre}</strong><span class="doux">{m.texte}{dureesEtapes[m.n] && <span class="etape__duree">Durée : {dureesEtapes[m.n]}</span>}</span></li>)}
+    </ol>
+  </section>
+
+  <section class="rangee" aria-labelledby="questions">
+    <h2 id="questions">Questions</h2>
+    <div>{site.faq.map((f) => <details class="pli"><summary>{f.q}</summary><p>{f.r}</p></details>)}</div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return; // tourne sur chaque page
+    const choix = new URLSearchParams(location.search).get('detail');
+    const select = form.elements.namedItem('detail') as HTMLSelectElement;
+    if (choix && [...select.options].some((o) => o.value === choix)) select.value = choix;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k.replace('_', ' ')} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

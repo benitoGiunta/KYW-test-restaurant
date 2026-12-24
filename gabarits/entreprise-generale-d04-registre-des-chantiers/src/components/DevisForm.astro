@@ -1,0 +1,54 @@
+---
+// Formulaire sans serveur (mailto). `court` : accueil (type, commune, message, photos).
+import { site } from '../data/site';
+interface Props { court?: boolean }
+const { court = false } = Astro.props;
+const e = site.entreprise;
+const libelles: Record<string, string> = { type_travaux: 'Type de travaux', commune: 'Commune', surface: 'Surface (m²)', budget: 'Budget envisagé', echeance: 'Échéance', message: 'Votre projet', pieces_jointes: 'Photos ou plans' };
+const champs = court ? ['type_travaux', 'commune', 'message', 'pieces_jointes'] : site.devis.champs;
+---
+<form class="form" data-devis data-email={e.email ?? ''}>
+  <p class="form__rappel" data-devis-rappel hidden></p>
+  {champs.map((c) => (
+    <label class={c === 'message' || c === 'pieces_jointes' ? 'form__large' : undefined}>{libelles[c] ?? c}
+      {c === 'type_travaux' ? <select name={c} required>{site.services.map((s) => <option value={s.nom} data-id={s.id}>{s.nom}</option>)}</select>
+        : c === 'message' ? <textarea name={c} rows="4" required></textarea>
+        : c === 'pieces_jointes' ? <span class="fichier"><input class="fichier__input" type="file" name={c} multiple accept="image/*,.pdf" /><span class="btn fichier__bouton" aria-hidden="true">Joindre des photos ou plans</span><span class="note" data-fichiers aria-live="polite">Aucun fichier choisi</span></span>
+        : <input type="text" name={c} required={c === 'commune'} />}
+    </label>
+  ))}
+  <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+  <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+  <p class="form__large note">Formulaire de démonstration sans serveur : l’envoi prépare un e-mail dans votre messagerie, les fichiers sont à y joindre.</p>
+  <div class="form__large"><button class="btn btn--primary" type="submit">Préparer l’e-mail</button></div>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    // Reprise du projet d'origine : ?type=<id de service>&projet=<titre>&commune=<commune>
+    const q = new URLSearchParams(location.search);
+    const option = form.querySelector<HTMLOptionElement>(`option[data-id="${CSS.escape(q.get('type') ?? '')}"]`);
+    if (option) option.selected = true;
+    const commune = form.querySelector<HTMLInputElement>('input[name="commune"]');
+    if (commune && q.get('commune')) commune.value = q.get('commune')!;
+    const projet = q.get('projet');
+    const rappel = form.querySelector<HTMLElement>('[data-devis-rappel]')!;
+    if (projet) { rappel.textContent = `Projet comparable à : ${projet}`; rappel.hidden = false; }
+    // Champ fichier : bouton au style du site, liste des fichiers choisis en français.
+    const fichiers = form.querySelector<HTMLInputElement>('.fichier__input');
+    const liste = form.querySelector<HTMLElement>('[data-fichiers]');
+    const lister = () => { if (fichiers && liste) { const n = fichiers.files?.length ?? 0; liste.textContent = n === 0 ? 'Aucun fichier choisi' : n === 1 ? fichiers.files![0].name : `${n} fichiers : ${[...fichiers.files!].map((f) => f.name).join(', ')}`; } };
+    fichiers?.addEventListener('change', lister);
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k} : ${v}`);
+      if (projet) corps.unshift(`projet comparable : ${projet}`);
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de devis')}&body=${encodeURIComponent(corps.join('\n'))}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => { form.removeEventListener('submit', envoyer); fichiers?.removeEventListener('change', lister); };
+  });
+</script>

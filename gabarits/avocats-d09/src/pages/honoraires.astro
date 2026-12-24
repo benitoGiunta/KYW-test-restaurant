@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import { site, exemples, pageFormulaire } from '../data/site';
+import { u } from '../lib/url';
+const h = site.honoraires;
+---
+<Base title="Honoraires" description="Mode de calcul des honoraires, frais, débours et protection juridique, côté particulier et côté entreprise.">
+  <Seuil etiquette="Honoraires, deux lectures" pile>
+    <Fragment slot="gauche">
+      <h1 class="t-xl">Ce que coûte un dossier</h1>
+      <p class="lead">Particulier : ce que votre assurance peut couvrir, ce qui reste à payer.</p>
+      <a class="btn" href="#particulier">Lire côté particulier</a>
+    </Fragment>
+    <Fragment slot="droite">
+      <p class="lead">Entreprise : un taux connu, et des conditions particulières pour les volumes réguliers.</p>
+      <a class="btn" href="#entreprise">Lire côté entreprise</a>
+    </Fragment>
+  </Seuil>
+
+  <div class="face--particulier">
+    <section class="section" aria-labelledby="commun">
+      <div class="wrap grid12">
+        <h2 class="t-l c4" id="commun">La règle commune</h2>
+        <div class="c8 stack">
+          <p class="lead">{h.convention}</p>
+          <dl class="paires">
+            <dt>Taux horaire</dt><dd>{h.taux_horaire_indicatif}</dd>
+            <dt>TVA</dt><dd>{h.tva}</dd>
+            <dt>Frais</dt><dd>{h.frais}</dd>
+            <dt>Débours</dt><dd>{h.debours}</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="particulier" aria-labelledby="t-part">
+      <div class="wrap grid12">
+        <h2 class="t-l c4" id="t-part">Côté particulier</h2>
+        <div class="c8 stack">
+          {h.protection_juridique && <p><strong>Protection juridique.</strong> {h.protection_juridique_texte}</p>}
+          {h.forfaits.map((f) => <p><strong>Forfait.</strong> {f.objet} {f.prix ?? 'Montant non publié.'}</p>)}
+          <table>
+            <caption class="sr-only">Honoraires proportionnels au montant en jeu</caption>
+            <thead><tr><th scope="col">Montant en jeu</th><th scope="col">Honoraires proportionnels</th></tr></thead>
+            <tbody>{h.proportionnel.map(([t, taux]) => <tr><td>{t}</td><td>{taux}</td></tr>)}</tbody>
+          </table>
+          <a class="btn btn--plein" href={`${u(pageFormulaire)}?public=particulier`}>Exposer votre situation</a>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="section face--entreprise" id="entreprise" aria-labelledby="t-ent">
+    <div class="wrap grid12">
+      <h2 class="t-l c4" id="t-ent">Côté entreprise</h2>
+      <div class="c8 stack">
+        <p class="lead">{h.abonnement}</p>
+        <dl class="paires">
+          <dt>Conditions</dt><dd>{exemples.abonnement.texte}<span class="exemple">exemple</span></dd>
+          <dt>Langues de travail</dt><dd>{exemples.langues.texte}<span class="exemple">exemple</span></dd>
+          <dt>Visioconférence</dt><dd>{exemples.visio.texte}</dd>
+        </dl>
+        <a class="btn btn--plein" href={`${u(pageFormulaire)}?public=entreprise`}>Exposer votre dossier</a>
+      </div>
+    </div>
+  </section>
+</Base>

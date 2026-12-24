@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import Memo from '../components/Memo.astro';
+import { memos } from '../data/memos';
+import { site } from '../data/site';
+import { paver, estimation } from '../lib/paves';
+import { GLYPHES } from '../lib/glyphes';
+const n = memos.filter((m) => m.reponse).length;
+// Les titres montés dans l'initiale (mêmes entrées qu'Entete) ne sont pas répétés dans la mosaïque.
+const pris = new Set(paver([GLYPHES['?']], memos.filter((m) => !m.reponse).map((m) => ({ id: m.id, titre: m.titre, faq: false })), estimation(101, 76)).map((p) => p.id));
+---
+<Base title="Questions" description={`${n} questions juridiques avec réponse et les autres mémos du cabinet, classés par matière.`}>
+  <Entete glyphe="?" titre="Vos questions" chapeau={`${n} réponses s'ouvrent ici. Les autres titres mènent au mémo sur le site du cabinet. Les montants et les règles sont à vérifier avec un avocat.`} />
+  <div class="filtre" role="group" aria-label="Filtrer par matière">
+    <button type="button" aria-pressed="true" data-f="">Toutes</button>
+    {site.matieres.map((m) => <button type="button" aria-pressed="false" data-f={m.id}>{m.nom}</button>)}
+  </div>
+  <p class="filtre__compte wrap muted" aria-live="polite" data-compte></p>
+  <h2 class="sr-only">Liste des questions</h2>
+  <section class="mosaique" data-reserve>
+    {memos.map((m, i) => !pris.has(m.id) && <Memo memo={m} o={i} />)}
+  </section>
+</Base>
+<script src="../scripts/noms.ts"></script>
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onPage } from '../engine';
+  onPage(() => {
+    const barre = document.querySelector<HTMLElement>('.filtre');
+    if (!barre) return;
+    const clic = (e: Event) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      barre.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const tuiles = [...document.querySelectorAll<HTMLElement>('.mosaique [data-matiere]')];
+      tuiles.forEach((t) => (t.hidden = !!b.dataset.f && t.dataset.matiere !== b.dataset.f));
+      // Les tuiles retenues peuvent attendre encore leur entrée au défilement (opacité 0, motion/setup.ts) : on les
+      // montre tout de suite, puis on recalcule les déclencheurs, la page ayant changé de hauteur.
+      const vues = tuiles.filter((t) => !t.hidden);
+      gsap.killTweensOf(vues);
+      gsap.set(vues, { clearProps: 'opacity,transform' });
+      ScrollTrigger.refresh();
+      const compte = document.querySelector<HTMLElement>('[data-compte]');
+      if (compte) compte.textContent = b.dataset.f ? `${b.textContent!.trim()}\u00A0: ${vues.length} question${vues.length > 1 ? 's' : ''}` : '';
+    };
+    const ancre = () => {
+      const d = location.hash && document.getElementById(location.hash.slice(1));
+      if (d instanceof HTMLDetailsElement) { d.open = true; d.scrollIntoView({ block: 'center' }); d.querySelector('summary')!.focus({ preventScroll: true }); }
+    };
+    barre.addEventListener('click', clic);
+    const t = setTimeout(ancre, 300);
+    return () => { barre.removeEventListener('click', clic); clearTimeout(t); };
+  });
+</script>

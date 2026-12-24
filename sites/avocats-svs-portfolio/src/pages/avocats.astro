@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import { site, adresseLigne } from '../data/site';
+import { panneau, slugNom, initiales } from '../lib/cabinet';
+import { u } from '../lib/url';
+const c = site.cabinet;
+---
+<Base title="Avocats" description={`Les avocats de ${c.nom} à Namur : ${site.avocats.map((a) => a.nom).join(', ')}.`} ton="noir">
+  <div class="page-tete">
+    <Affiche titre="Les avocats" ton="noir" surtitre={`${c.nom}, ${adresseLigne()}`} noms={site.avocats.map((a) => `Me ${a.nom}`)}
+      cta={{ href: u('/rendez-vous/'), label: 'Prendre rendez-vous' }} />
+  </div>
+  <section class="chapitre ton-char">
+    <div class="avocats">
+      {site.avocats.map((a) => (
+        <article class="avocat" id={slugNom(a.nom)}>
+          <div class="avocat__initiales" aria-hidden="true">{initiales(a.nom)}</div>
+          <div class="bloc">
+          <h2>{a.nom}</h2>
+          <p><strong>{a.id === 'philippe-versailles' ? 'Avocat' : 'Avocate'} au barreau de {c.barreau}</strong></p>
+          {a.specialisations.length > 0 && (
+            <><h3>Titre de spécialiste</h3><ul class="puces">{a.specialisations.map((t) => <li>{t}</li>)}</ul></>
+          )}
+          {a.preferentielles.length > 0 && (
+            <><h3>Matières préférentielles</h3><ul class="puces">{a.preferentielles.map((t) => <li>{t}</li>)}</ul></>
+          )}
+          <p>Français. Aide juridique acceptée.</p>
+          <p>{panneau.filter((m) => m.avocats.includes(a.id)).map((m, i) => <>{i > 0 && ' · '}<a class="link" href={u(`/matieres/${m.id}/`)}>{m.court}</a></>)}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p style="margin-top:3rem">Source des matières et des titres : annuaire officiel des avocats, <a class="link" href={site.mentions.annuaire_url} rel="noopener">avocats.be</a>.</p>
+  </section>
+</Base>

@@ -1,0 +1,1 @@
+import{o as n}from"./index.DrDy2Ukb.js";n(()=>{const e=document.querySelector(".menu-btn"),t=document.getElementById("nav");!e||!t||e.addEventListener("click",()=>e.setAttribute("aria-expanded",String(t.classList.toggle("is-open"))))});

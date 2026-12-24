@@ -1,0 +1,32 @@
+---
+// La fiche ardoise à quatre cases. `modifiable` : bouton Modifier par case (accueil).
+import { questions } from '../data/bon';
+import { site, telHref } from '../data/site';
+interface Props { modifiable?: boolean; titre?: string }
+const { modifiable = false, titre = 'Bon de demande' } = Astro.props;
+const e = site.entreprise;
+---
+<div class="fiche">
+  <div class="fiche__tete">
+    <p class="fiche__titre">{titre}</p>
+    <p class="fiche__compte"><span data-compte>0</span>/4 remplies</p>
+  </div>
+  <ol class="fiche__cases">
+    {questions.map((q) => (
+      <li class="case" data-case={q.cle}>
+        <span class="case__num" aria-hidden="true">{q.numero}</span>
+        <span class="case__nom">{q.court}</span>
+        <span class="case__valeur" data-val={q.cle}></span>
+        {modifiable && <button type="button" class="case__modifier" data-modifier={q.cle}>Modifier<span class="sr-only"> la case {q.court}</span></button>}
+      </li>
+    ))}
+  </ol>
+  <div class="fiche__verifs" data-verifs hidden>
+    <p class="fiche__verifs-titre">À vérifier à la visite</p>
+    <ul></ul>
+  </div>
+  <div class="fiche__talon">
+    <span>Une question ?</span>
+    <a href={telHref()}>{e.telephone}</a>
+  </div>
+</div>

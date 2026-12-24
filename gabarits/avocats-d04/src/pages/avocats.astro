@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Empile from '../components/Empile.astro';
+import Equipe from '../components/Equipe.astro';
+import { site, textes } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+---
+<Base title="Les avocats" description={`L’équipe de ${c.nom} : avocats au barreau de ${c.barreau} et assistantes.`}>
+  <Empile titre="Les avocats" lignes={['Les', 'avocats']} inserts={[c.valeurs[1].texte, c.presentation]} />
+
+  <section class="section section--blanc">
+    <div class="grille"><h2 class="titre plein">L’équipe</h2><div class="plein"><Equipe /></div></div>
+  </section>
+
+  <section class="section">
+    <div class="grille">
+      {site.avocats.map((a) => (
+        <article class="fiche" id={a.id} data-reveal="up">
+          <div class="fiche__tete">
+            <h2>{a.nom}</h2>
+            <p>{a.role}{a.inscription && `, au barreau depuis ${a.inscription}`}</p>
+            <p>Langues : {textes.langues_exemple} <span class="exemple">exemple</span></p>
+            <p><a class="link" href={u('/exposer/')}>Exposer votre dossier</a></p>
+          </div>
+          <div class="fiche__corps">
+            {a.presentation && <p class="chapo">{a.presentation}</p>}
+            {a.matieres_preferentielles.length > 0 && <ul>{a.matieres_preferentielles.map((m) => <li>{m}</li>)}</ul>}
+            {a.parcours && <ul class="parcours">{a.parcours.split('\n').map((l) => <li>{l}</li>)}</ul>}
+            {a.publications.length > 0 && <><h3>Publications</h3><ul>{a.publications.map((p) => <li>{p}</li>)}</ul></>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--clair">
+    <div class="grille">
+      <h2 class="titre plein">Le cabinet</h2>
+      {c.valeurs.map((v) => <article class="methode"><h3>{v.titre}</h3><p>{v.texte}</p></article>)}
+      {c.formation && <article class="methode"><h3>Formation permanente</h3><p>{c.formation}</p></article>}
+      {c.reseau && <article class="methode"><h3>Réseau</h3><p>{c.reseau}</p></article>}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, telHref } from '../data/site';
+import { u } from '../lib/url';
+const h = site.honoraires;
+// Le montant en grand, la condition entre parenthèses en petit.
+const taux = (h.taux_horaire_indicatif ?? '').split(/\s*(?=\()/);
+---
+<Base title="Honoraires et frais" description={`Le calcul des honoraires de ${site.cabinet.nom}.`}>
+  <div class="kraft">
+    <div class="tete wrap haut">
+      <div>
+        <h1>Honoraires et frais</h1>
+        {h.taux_horaire_indicatif && <p class="taux">{taux[0]}{taux[1] && <small>{taux[1]}</small>}</p>}
+      </div>
+      {h.proportionnel.length > 0 && (
+        <div class="bareme">
+          <span class="bareme__onglet">Barème</span>
+          <table>
+            <caption>Honoraires proportionnels <small>selon le montant en jeu</small></caption>
+            <tbody>{h.proportionnel.map(([tranche, t]) => <tr><th scope="row">{tranche}</th><td>{t}</td></tr>)}</tbody>
+          </table>
+        </div>
+      )}
+    </div>
+    <div class="wrap stack" style="padding-bottom: 6rem">
+      <p class="lead">Mode de calcul : {h.methode}</p>
+      {h.convention && <p class="lead">{h.convention}</p>}
+      <div class="colonnes" style="margin-top: 3rem; --cols: 3">
+        {h.forfaits.length > 0 && <div><h2>Forfaits</h2><ul>{h.forfaits.map((f) => <li>{f.objet}{f.prix && ` (${f.prix})`}</li>)}</ul></div>}
+        {h.abonnement && <div><h2>Abonnement</h2><p>{h.abonnement}</p></div>}
+        {h.provision && <div><h2>Provision</h2><p>{h.provision}</p></div>}
+        {h.frais && <div><h2>Frais</h2><p>{h.frais}</p></div>}
+        {h.debours && <div><h2>Débours</h2><p>{h.debours}</p></div>}
+        <div><h2>TVA</h2><p>{h.tva}</p></div>
+        {h.protection_juridique_texte && <div><h2>Protection juridique</h2><p>{h.protection_juridique_texte}</p></div>}
+      </div>
+      <div class="colonne cadre"><h2>Cadre légal <span class="muted-s">information générale</span></h2><p>En cas de procès, la partie qui perd peut être condamnée à verser à l’autre une indemnité de procédure, forfait dont les montants sont fixés par arrêté royal (article 1022 du Code judiciaire). Un différend sur les honoraires peut être soumis à l’Ordre des avocats, qui propose une conciliation.</p></div>
+      <div class="actions">
+        <a class="btn btn--primary" href={u('/exposer/')}>Exposer ma situation</a>
+        <a class="link" href={telHref()}>{site.cabinet.telephone}</a>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .cadre { border-top: 1px solid rgb(18 18 18 / 0.3); padding-top: calc(var(--u) * 2); margin-top: calc(var(--u) * 2); }
+  .cadre h2 { font-size: var(--t-m); margin-bottom: var(--u); }
+  .haut { display: grid; gap: calc(var(--u) * 4); }
+  .bareme { position: relative; align-self: end; margin-top: 2rem; padding: clamp(1.25rem, 3vw, 2.25rem); background: #F1EBDD var(--grain); color: var(--c-encre); box-shadow: 0 3px 0 -1px #fffaf0, 0 6px 0 -2px #9a8a6a, 0 22px 30px -14px rgb(0 0 0 / 0.45); }
+  .bareme__onglet { position: absolute; bottom: 100%; right: 2.5rem; padding: 0.35rem 1rem 0.2rem; background: inherit; font-size: var(--t-xs); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 2px 2px 0 0; }
+  .bareme caption small { display: block; font-size: var(--t-s); opacity: 0.75; margin-top: 0.2rem; }
+  .bareme th, .bareme td { padding: 0.55rem 0; border-top: 1px solid rgb(18 18 18 / 0.22); text-align: left; font-weight: 400; }
+  .bareme td { text-align: right; font-family: var(--f-display); font-size: var(--t-m); }
+  .muted-s { display: block; font-family: var(--f-body, inherit); font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.7; margin-top: 0.2rem; }
+  @media (min-width: 1024px) { .haut { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: end; } }
+</style>

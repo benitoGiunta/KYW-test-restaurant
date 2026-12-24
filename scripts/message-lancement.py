@@ -22,7 +22,8 @@ def main():
     if not re.fullmatch(r"https://claude\.ai/(code/)?artifact/[\w-]+", suivi):
         sys.exit("pas d'artefact « Suivi des items » pour cette campagne : le créer et noter son URL dans le champ "
                  "\"suivi-items\" de la fiche de campagne avant de lancer une session (campagnes/README.md, étape 1 bis)")
-    texte = (RACINE / "agents/production" / FICHIERS[etape]).read_text()
+    # champ facultatif "production" de la fiche : dossier des messages (ex. agents/avocat/v1/production), défaut agents/production
+    texte = (RACINE / conf.get("production", "agents/production") / FICHIERS[etape]).read_text()
     m = re.search(r"## Message de lancement\s*```\n(.*?)```", texte, re.S)
     if not m:
         sys.exit(f"bloc « Message de lancement » introuvable dans {FICHIERS[etape]}")

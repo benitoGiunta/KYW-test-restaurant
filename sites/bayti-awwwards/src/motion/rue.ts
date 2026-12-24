@@ -48,10 +48,15 @@ function startIdle(paves: HTMLElement) {
   const periode = 24; // un pavé de 12 px et un joint de 12 px (voir site.css)
   const boucle = gsap.utils.wrap(-periode, 0);
   const setX = gsap.quickSetter(paves, 'x', 'px');
-  gsap.ticker.add((_t, dt) => {
+  let duree = 0;
+  const avancer = (_t: number, dt: number) => {
+    // Repos limité à 4,5 s : aucune boucle sans fin, le fil reste ensuite immobile.
+    duree += dt;
+    if (duree > 4500) return gsap.ticker.remove(avancer);
     rue.pas += (dt / 1000) * 8 * (1 + 0.5 * rue.pointeur);
     setX(boucle(rue.pas));
-  });
+  };
+  gsap.ticker.add(avancer);
 }
 
 /** Le ton suit la section : jour, carreau, nuit ; chaque section garde son aplat, le glissement est dans son padding haut. */

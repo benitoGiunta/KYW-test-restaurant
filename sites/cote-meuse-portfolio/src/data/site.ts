@@ -106,7 +106,7 @@ export const site: Restaurant = {
   ],
   histoire: [
     "Côté Meuse est installé sur le bateau BelRive depuis 2023, au pied de l'Enjambée, à Namur. Trois ponts : une salle de réunion en bas, le restaurant au milieu, la terrasse sur le pont supérieur.",
-    "Le chef, Alexandre Reyns, que tout le monde appelle Chef Alex, a fait ses classes dans de grandes maisons namuroises et bruxelloises. Il cuisine des produits de saison et cherche à préserver la nature des aliments plutôt qu'à les dénaturer.",
+    "Le chef, Alexandre Reyns, que tout le monde appelle Chef Alex, a fait ses classes dans de grandes maisons namuroises et bruxelloises. Il cuisine des produits de saison et veille à ne pas les dénaturer.",
     "Côté Meuse reçoit aussi les groupes et les entreprises, et son traiteur prépare les repas de fêtes depuis la cuisine centrale de Sclayn, près d'Andenne.",
   ],
   equipe: [{ nom: 'Alexandre Reyns', role: 'Chef, « Chef Alex »', placeholder: false }],
@@ -148,9 +148,9 @@ export function photoDe(src: string): Photo {
 /** Adresse sur une ligne. */
 export const adresseLigne = (r: Restaurant = site) => `${r.adresse.rue} ${r.adresse.numero}, ${r.adresse.cp} ${r.adresse.commune}`;
 
-/** Horaires lisibles : '12:00 à 14:00, 19:00 à 21:00' ou la note. */
+/** Horaires lisibles : service (midi, soir) ou la note ; les heures du dossier sont inconnues, on ne les affiche pas. */
 export const horaireTexte = (h: Horaire) =>
-  h.creneaux.length ? h.creneaux.map((c) => `${c.ouverture} à ${c.fermeture}`).join(', ') : h.note || 'fermé';
+  h.creneaux.length ? h.creneaux.map((c) => (c.ouverture < '16:00' ? 'midi' : 'soir')).join(', ') : h.note || 'fermé';
 
 /** Téléphone pour href="tel:" (sans espaces). */
 export const telHref = (r: Restaurant = site) => `tel:${r.telephone.replace(/\s+/g, '')}`;

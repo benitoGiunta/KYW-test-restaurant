@@ -52,7 +52,7 @@ function signature() {
   tl.to({}, { duration: 0.8 }); // tenue : la phrase finale reste lisible avant de libérer l'épinglage
 }
 
-/** Repos (startIdle) : les mots retirés s'écoulent hors du cadre, à vitesse constante, et reviennent par l'autre bout. */
+/** Repos (startIdle) : les mots retirés s'écoulent 5 s puis s'arrêtent (WCAG 2.2.2) ; le défilement les relance. */
 function startIdle() {
   const boite = document.querySelector<HTMLElement>('.defile');
   const piste = boite?.querySelector<HTMLElement>('.defile__piste');
@@ -66,9 +66,13 @@ function startIdle() {
   let visible = true;
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
   io.observe(boite);
+  const arret = performance.now() + 4800; // moins de 5 s de mouvement non demandé
   const pas = (_t: number, dt: number) => {
     if (!visible) return;
-    const v = 32 * (1 + etat.penche * 0.45) + Math.min(Math.abs(etat.vitesse) * 6, 260);
+    const elan = gsap.utils.clamp(0, 1, (arret - performance.now()) / 1200); // freine avant l'arrêt
+    const pousse = Math.min(Math.abs(etat.vitesse) * 6, 260);
+    const v = 32 * (1 + etat.penche * 0.45) * elan + (pousse > 1 ? pousse : 0);
+    if (!v) return;
     x = wrap(x - (v * dt) / 1000);
     gsap.set(piste, { x });
   };

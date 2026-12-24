@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import Equipe from '../components/Equipe.astro';
+import Honoraires from '../components/Honoraires.astro';
+import { site } from '../data/site';
+import { panneau } from '../lib/cabinet';
+import { u } from '../lib/url';
+const c = site.cabinet;
+---
+<Base ton="char">
+  <h1 class="sr">{c.nom}, avocats au barreau de {c.barreau}</h1>
+  <div class="panneau" data-panneau style={`--n: ${panneau.length}`}>
+    <div class="panneau__vue" data-vue>
+    {panneau.map((m, i) => (
+      <Affiche id={`a-${m.numero}`} entree={i === 0} marque={m.numero} titre={m.nom} ton={m.ton} niveau={2} situation={m.situation} noms={m.noms}
+        composition={m.composition} portrait={m.portrait} appui={[['Avocats', m.noms.length], ['Situations publiées', m.situations.length], ['Mémos', m.memos.length]]}
+        cta={{ href: u(`/rendez-vous/?matiere=${m.id}`), label: 'Rendez-vous pour cette matière' }}
+        plus={{ href: u(`/matieres/${m.id}/`), label: 'Lire la matière' }} />
+    ))}
+    <nav class="sommaire" aria-label="Les matières" data-sommaire>
+      <ol>
+        {panneau.map((m, i) => <li><a href={`#a-${m.numero}`} aria-current={i === 0 ? 'true' : undefined}><b>{m.numero}</b>{m.court}</a></li>)}
+      </ol>
+    </nav>
+    </div>
+  </div>
+
+  <section class="chapitre ton-char" aria-labelledby="t-situations">
+    <h2 class="chapitre__titre" id="t-situations">Situations publiées</h2>
+    <div class="duo">
+      {panneau.map((m) => (
+        <div class="bloc" data-reveal>
+          <h3><a class="link" href={u(`/matieres/${m.id}/`)}>{m.court}</a></h3>
+          <ul class="liste">{m.situations.filter((s) => s !== m.situation).map((s) => <li>« {s} »</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="chapitre ton-noir" aria-labelledby="t-equipe">
+    <h2 class="chapitre__titre" id="t-equipe">L’équipe</h2>
+    <Equipe />
+  </section>
+
+  <section class="chapitre ton-char" aria-labelledby="t-honoraires">
+    <h2 class="chapitre__titre" id="t-honoraires">Honoraires</h2>
+    <Honoraires />
+    <p><a class="btn" href={u('/honoraires/')}>Le détail des honoraires</a></p>
+  </section>
+
+</Base>

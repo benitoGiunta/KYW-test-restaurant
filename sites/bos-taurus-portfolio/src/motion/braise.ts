@@ -86,7 +86,7 @@ function tempAt(y: number) {
 }
 
 // Révision 1 (FPS) : les variables de couleur sur <html> invalident le style de tout le document ; elles ne sont
-// réécrites que si la température a bougé d'au moins 0,5 °C. La respiration du halo et le pointeur ne touchent que
+// réécrites que si la température a bougé d'au moins 0,5 °C. Le pointeur ne touche que
 // le style de #halo (une couche fixe composée), jamais <html>. Nœuds du thermomètre mis en cache par page.
 let applied = NaN;
 let valNodes: HTMLElement[] = [];
@@ -98,8 +98,7 @@ function cacheNodes() {
   haloEl = document.getElementById('halo');
   applied = NaN;
 }
-function apply(t: number, drift = 0) {
-  if (haloEl) haloEl.style.transform = `scale(${(1 + drift).toFixed(4)})`;
+function apply(t: number) {
   if (Math.abs(t - applied) < 0.5) return;
   applied = t;
   const s = stateAt(t);
@@ -135,7 +134,7 @@ export function initBraise() {
       taches.forEach((f) => f(time, dt));
       shown += (target - shown) * 0.08;
       if (Math.abs(target - shown) < 0.05) shown = target;
-      apply(shown, Math.sin(time * (Math.PI * 2) / 6) * 0.04); // le halo respire ±4 % sur 6 s
+      apply(shown);
     });
   }
   addEventListener('resize', () => { buildKeys(); target = tempAt(scrollState().y); });
@@ -223,17 +222,10 @@ function initCuisson(reduced: boolean) {
     tl.fromTo(c, { yPercent: -28, autoAlpha: 0, clipPath: 'inset(0% 0% 100% 0%)' }, { yPercent: 0, autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 1 }, i + 1);
   });
   tl.to({}, { duration: 0.4 }); // respiration en fin de course
-  const sauce = sec.querySelector<HTMLElement>('.couche--sauce');
-  let fremit: gsap.core.Tween | undefined;
-  if (sauce) {
-    fremit = gsap.to(sauce, { y: 2, duration: 0.9, yoyo: true, repeat: -1, ease: 'sine.inOut', paused: true });
-    ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (st) => (st.isActive ? fremit!.play() : fremit!.pause()) });
-  }
   buttons.forEach((b, i) => b.addEventListener('click', () => {
     const top = sec.getBoundingClientRect().top + scrollY;
     scrollToTarget(top + ((i + 1) / n + 0.02) * (sec.offsetHeight - innerHeight));
   }));
-  return () => { fremit?.kill(); };
 }
 
 /** Manifeste : les mots passent de cendre à ivoire au scrub. */
@@ -277,18 +269,13 @@ function initCarte() {
   return () => offs.forEach((o) => o());
 }
 
-/** Avis : marquee lent dont la vitesse suit le défilement. */
+/** Bandeau des origines : avance avec le défilement de la page, immobile au repos (pas de boucle). */
 function initMarquee(reduced: boolean) {
   const m = document.querySelector<HTMLElement>('.marquee');
   if (!m || reduced) return;
-  const w = () => m.scrollWidth / 2;
-  let x = 0;
-  const tick = (_t: number, dt: number) => {
-    const v = Math.min(Math.abs(scrollState().velocity), 40);
-    x -= (0.04 + v * 0.01) * dt;
-    const half = w();
-    if (half > 0 && -x >= half) x += half;
-    m.style.transform = `translate3d(${x}px,0,0)`;
+  const tick = () => {
+    const half = m.scrollWidth / 2;
+    if (half > 0) m.style.transform = `translate3d(${-((scrollState().y * 0.35) % half)}px,0,0)`;
   };
   taches.add(tick);
   return () => { taches.delete(tick); };

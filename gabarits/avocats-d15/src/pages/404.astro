@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Lettre from '../components/Lettre.astro';
+import { memos } from '../data/memos';
+import { paver, estimation } from '../lib/paves';
+import { GLYPHES } from '../lib/glyphes';
+import { u } from '../lib/url';
+const mot = [...'HEGER'];
+// La lettre G reste vide de titres : la page manquante.
+const paves = paver(mot.map((l) => (l === 'G' ? [] : GLYPHES[l])), memos.filter((m) => !m.reponse).map((m) => ({ id: m.id, titre: m.titre, faq: false })), estimation(70, 52));
+// Cases du G, posées hors de la mesure de noms.ts (pas de data-lettre) : il reste sans titres.
+const vides = GLYPHES.G.flatMap((ligne, row) => [...ligne].flatMap((v, col) => (v === '1' ? [`grid-area:${row + 1}/${col + 1}`] : [])));
+---
+<Base title="Page introuvable">
+  <section class="bloc wrap">
+    <h1>Cette page n'existe pas</h1>
+    <p>Il manque des titres à une lettre, comme il manque cette page.</p>
+    <p><a class="btn btn--citron" href={u('/questions/')}>Chercher dans les questions</a> <a class="btn" href={u('/')}>Accueil</a></p>
+  </section>
+  <div class="nom404" data-nom>
+    {mot.map((l, i) => l === 'G'
+      ? <div class="lettre" aria-hidden="true">{vides.map((a) => <span class="pave pave--plein" style={a}></span>)}</div>
+      : <Lettre glyphe={l} index={i} paves={paves} />)}
+    <div data-reserve hidden></div>
+  </div>
+</Base>
+<script src="../scripts/noms.ts"></script>

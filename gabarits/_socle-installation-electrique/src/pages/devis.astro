@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, telHref, adresseLigne } from '../data/site';
+const { entreprise, devis, services } = site;
+const libelles: Record<string, string> = {
+  type_travaux: 'Type de travaux', type_batiment: 'Type de bâtiment', annee_batiment: 'Année du bâtiment', commune: 'Commune',
+  pv_controle: 'PV de contrôle', photos_tableau: 'Photos du tableau', echeance: 'Échéance (acte ou chantier)', message: 'Message',
+};
+---
+<Base title="Devis et contact" description={`Demander un devis à ${entreprise.nom} à ${entreprise.adresse.commune} : formulaire, téléphone ${entreprise.telephone} ou e-mail.`}>
+  <section class="hero wrap">
+    <h1 class="hero__title" data-split="lines" data-intro>Devis et contact</h1>
+    {devis.mention && <p class="hero__baseline lead">{devis.mention}.</p>}
+    <div class="actions">
+      <a class="btn btn--primary" href={telHref()}>Appeler le {entreprise.telephone}</a>
+      {entreprise.email && <a class="btn" href={`mailto:${entreprise.email}`}>Écrire un e-mail</a>}
+      {entreprise.whatsapp && <a class="btn" href={entreprise.whatsapp} rel="noopener">WhatsApp</a>}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">Votre demande</h2>
+      <p class="muted">Formulaire de démonstration : rien n'est envoyé.</p>
+      <form class="form" data-devis>
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+        {devis.champs.map((c) => (
+          <label>{libelles[c] ?? c}
+            {c === 'type_travaux' ? <select name={c}>{services.map((s) => <option>{s.nom}</option>)}</select>
+            : c === 'message' ? <textarea name={c} rows="4"></textarea>
+            : c === 'pv_controle' || c === 'photos_tableau' ? <input type="file" name={c} />
+            : c === 'echeance' ? <input type="date" name={c} />
+            : <input type="text" name={c} />}
+          </label>
+        ))}
+        <button class="btn btn--primary" type="submit">Envoyer la demande</button>
+        <p role="status" data-devis-ok></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap stack">
+      <h2 class="section__title">Coordonnées</h2>
+      <p>{adresseLigne()}</p>
+      {entreprise.horaires_bureau && (
+        <dl class="horaires">{entreprise.horaires_bureau.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
+      )}
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    const go = (e: SubmitEvent) => {
+      e.preventDefault();
+      form.querySelector('[data-devis-ok]')!.textContent = 'Démonstration : la demande n\'a pas été envoyée.';
+    };
+    form.addEventListener('submit', go);
+    return () => form.removeEventListener('submit', go);
+  });
+</script>

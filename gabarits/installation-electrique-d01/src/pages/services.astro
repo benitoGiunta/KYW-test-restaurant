@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import Photo from '../components/Photo.astro';
+import Appel from '../components/Appel.astro';
+import { site, telHref, scenes } from '../data/site';
+import { u } from '../lib/url';
+const { services, methode, methode_portee, marques } = site;
+---
+<Base title="Services" description="Dépannage, rénovation, conformité RGIE, bornes, photovoltaïque, batteries, domotique, tertiaire et sécurité : les services, situation par situation." photo={scenes.services.photo}>
+  <Scene {...scenes.services} circuit="Circuit 02">
+    <h1 slot="titre" class="scene__h1">Partez de votre situation.</h1>
+    <p class="lead">Chaque ligne dit ce qui est fait, et le prix de départ quand il est publié.</p>
+    <div class="actions">
+      <a class="btn btn--primaire" href={telHref()}>Appeler</a>
+      <a class="btn" href={u('/devis/')}>Demander un devis</a>
+    </div>
+  </Scene>
+
+  <section class="section wrap">
+    <h2 class="sr-only">Les services</h2>
+    {services.map((s) => (
+      <article class="service" id={s.id}>
+        <div class="service__situation">
+          <h3>{s.situation}</h3>
+          <p>{s.nom}</p>
+        </div>
+        <div class="service__detail stack">
+          <p>{s.resume}</p>
+          <ul class="liste">{s.inclus.map((x) => <li>{x}</li>)}</ul>
+          {s.fourchette && <p class="service__prix">{s.fourchette}</p>}
+          {s.id === 'bornes' && (
+            <div class="stack">
+              <h4>La méthode, pour les bornes</h4>
+              <ol class="etapes">{methode.map((m) => <li><h5>{m.titre}</h5><p>{m.texte}</p></li>)}</ol>
+              <p class="muted">{methode_portee?.charAt(0).toUpperCase()}{methode_portee?.slice(1)}.</p>
+            </div>
+          )}
+        </div>
+        {s.photo && <figure class="service__photo"><Photo src={s.photo} alt={s.nom} sizes="(min-width: 900px) 25vw, 100vw" /></figure>}
+      </article>
+    ))}
+  </section>
+
+  <section class="section wrap">
+    <h2>Les marques citées par {site.entreprise.nom}</h2>
+    <ul class="marques">{marques?.map((m) => <li><strong>{m.nom}</strong> <span>{m.role}</span></li>)}</ul>
+  </section>
+
+  <Appel />
+</Base>

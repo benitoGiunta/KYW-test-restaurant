@@ -138,7 +138,7 @@ function table() {
     scrollTrigger: { trigger: scene, start: 'top 70%', once: true },
     onComplete: () => items.forEach((t) => cleanups.push(saisissable(t, scene))),
   });
-  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'back.out(1.6)', stagger: { each: 0.06, from: 'random' } });
+  tl.from(items, { y: 90, autoAlpha: 0, rotation: () => gsap.utils.random(-14, 14), duration: 0.9, ease: 'power3.out', stagger: { each: 0.06, from: 'random' } });
   cleanups.push(() => tl.kill());
   return () => cleanups.forEach((c) => c());
 }
@@ -187,7 +187,7 @@ function remiseTable() {
   if (!btn || !scene) return () => {};
   const go = () => {
     const items = [...scene.querySelectorAll<HTMLElement>('[data-tirage], [data-obj]')];
-    gsap.to(items, { x: 0, y: 0, duration: prefersReducedMotion() ? 0 : 0.9, ease: 'back.out(1.4)', stagger: prefersReducedMotion() ? 0 : { each: 0.04, from: 'random' }, overwrite: 'auto', onComplete: () => items.forEach((i) => (Draggable.get(i) as Draggable | undefined)?.update()) });
+    gsap.to(items, { x: 0, y: 0, duration: prefersReducedMotion() ? 0 : 0.9, ease: 'power3.out', stagger: prefersReducedMotion() ? 0 : { each: 0.04, from: 'random' }, overwrite: 'auto', onComplete: () => items.forEach((i) => (Draggable.get(i) as Draggable | undefined)?.update()) });
     btn.textContent = 'Table remise';
     window.setTimeout(() => { btn.textContent = 'Remettre la table'; }, 1800);
   };

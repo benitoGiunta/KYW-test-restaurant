@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import Entete from '../../components/Entete.astro';
+import { site, telHref } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.matieres.map((m, i) => ({ params: { id: m.id }, props: { m, rang: i + 1 } }));
+}
+const { m, rang } = Astro.props;
+const equipe = site.avocats.filter((a) => m.avocats.includes(a.id));
+// Phrase de la source qui annonçait une liste (« … devant le Tribunal de Police : ») : on la clôt par un point.
+const clore = (t: string | null) => (t ? t.replace(/\s*:\s*$/, '.') : t);
+// « Dans le détail » : seules les sous-matières qui apportent un texte propre (ni la situation ni le chapeau répétés).
+const details = (m.sous_matieres ?? []).map((s) => ({
+  titre: s.titre,
+  accroche: s.accroche_situation && !m.situations.includes(s.accroche_situation) ? s.accroche_situation : null,
+  resume: s.resume && s.resume !== m.resume ? clore(s.resume) : null,
+})).filter((s) => s.accroche || s.resume);
+---
+<Base title={m.nom.split(' : ').pop()!.replace(/^./, (l) => l.toUpperCase())} description={`${m.nom} : ${site.cabinet.nom}, avocats à ${site.cabinet.adresse.commune}.`}>
+  <Entete titre={m.nom} chapo={clore(m.resume) ?? undefined} tampon={{ uid: `m-${m.id}`, haut: 'Matière', centre: String(rang), sous: `sur ${site.matieres.length}`, bas: m.public === 'les deux' ? 'Tous publics' : m.public }}>
+    <div class="actions">
+      <a class="btn btn--primary" href={u(`/rendez-vous/?matiere=${m.id}`)}>Prendre rendez-vous</a>
+      <a class="btn" href={telHref()}>{site.cabinet.telephone}</a>
+    </div>
+  </Entete>
+
+  <section class="section wrap duo">
+    <div class="stack">
+      <h2 class="section__title">Vos situations</h2>
+      <ul class="situations">{m.situations.map((s) => <li>{s}</li>)}</ul>
+      {equipe.length > 0 && <>
+        <h2 class="section__title">Au cabinet</h2>
+        <ul>{equipe.map((a) => <li><a class="link" href={u(`/avocats/#${a.id}`)}>Me {a.nom}</a></li>)}</ul>
+      </>}
+    </div>
+    <div class="stack">
+      <h2 class="section__title">Questions fréquentes</h2>
+      {m.faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}
+    </div>
+  </section>
+
+  {details.length > 0 && (
+    <section class="section wrap">
+      <h2 class="section__title">Dans le détail</h2>
+      <div class="colonnes">
+        {details.map((s) => (
+          <article class="stack">
+            <h3>{s.titre}</h3>
+            {s.accroche && <p><em>{s.accroche}</em></p>}
+            {s.resume && <p>{s.resume}</p>}
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+  <p class="wrap retour"><a class="link" href={u('/matieres/')}>Toutes les matières</a> · <a class="link" href={u('/')}>La carte des juridictions</a></p>
+</Base>

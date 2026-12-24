@@ -27,6 +27,23 @@ function bruxelles(d: Date) {
   const dow = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(g.weekday);
   return { dow, min: Number(g.hour) * 60 + Number(g.minute), sec: Number(g.second) };
 }
+/** Fériés légaux belges (fixes, lundi de Pâques, Ascension, lundi de Pentecôte), au format « M-J ». Namur ferme ces jours-là. */
+function feries(y: number) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const paques = Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+  const md = (t: number) => { const x = new Date(t); return `${x.getUTCMonth() + 1}-${x.getUTCDate()}`; };
+  return new Set(['1-1', '5-1', '7-21', '8-15', '11-1', '11-11', '12-25', ...[1, 39, 50].map((n) => md(paques + n * 864e5))]);
+}
+const FMT_JOUR = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels', year: 'numeric', month: 'numeric', day: 'numeric' });
+/** Vrai si le jour à k jours d'aujourd'hui (Bruxelles) est férié. */
+function ferie(k: number) {
+  const g = Object.fromEntries(FMT_JOUR.formatToParts(new Date(Date.now() + k * 864e5)).map((x) => [x.type, x.value]));
+  return feries(Number(g.year)).has(`${Number(g.month)}-${Number(g.day)}`);
+}
+/** Créneaux d'une adresse au jour j, k jours après aujourd'hui (Namur fermé les jours fériés). */
+const plages = (nom: string, j: number, k: number) => (nom === 'namur' && ferie(k) ? [] : creneauxMin[nom][j] || []);
 const hm = (min: number) => `${pad(Math.floor(min / 60) % 24)}:${pad(min % 60)}`;
 
 function calcul() {
@@ -34,8 +51,8 @@ function calcul() {
   const { dow, min, sec } = bruxelles(new Date());
   etat.maintenant = hm(min);
   etat.secondes = pad(sec);
-  const creneaux = Object.values(creneauxMin);
-  const fin = creneaux.flatMap((a) => (a[dow] || []).filter(([d, f]) => min >= d && min < f).map(([, f]) => f));
+  const noms = Object.keys(creneauxMin);
+  const fin = noms.flatMap((n) => plages(n, dow, 0).filter(([d, f]) => min >= d && min < f).map(([, f]) => f));
   etat.ouvert = fin.length > 0;
   if (etat.ouvert) {
     // Heure de retrait = maintenant + préparation, sans dépasser la fermeture du créneau en cours.
@@ -47,7 +64,7 @@ function calcul() {
   let best = Infinity, jourOuv = dow;
   for (let k = 0; k < 8; k++) {
     const j = (dow + k) % 7;
-    for (const a of creneaux) for (const [d] of a[j] || []) {
+    for (const n of noms) for (const [d] of plages(n, j, k)) {
       const delta = k * 1440 + d - min;
       if (delta > 0 && delta < best) { best = delta; jourOuv = j; }
     }
@@ -210,13 +227,15 @@ export function startRetrait() {
 
   // Une horloge : le ticker compare la seconde courante et ne touche le DOM qu'au changement.
   let derniere = -1;
+  let debut = 0; // les deux-points ne clignotent que les 5 premières secondes
   gsap.ticker.add(() => {
     const s = Math.floor(Date.now() / 1000);
     if (s === derniere || !palettes.length) return;
     derniere = s;
+    debut ||= s;
     calcul();
     majLibelles();
-    const tic = s % 2 === 0 && !prefersReducedMotion(); // les deux-points clignotent : le tableau vit au repos
+    const tic = s - debut < 5 && s % 2 === 0 && !prefersReducedMotion();
     for (const p of palettes) {
       if (p.el.dataset.role) p.el.classList.toggle('is-tic', tic && p.vu);
       const role = p.el.dataset.role;
@@ -279,9 +298,11 @@ export function startRetrait() {
     if (tableau && !reduit) {
       const rx = gsap.quickSetter(tableau, 'rotationX', 'deg');
       const ry = gsap.quickSetter(tableau, 'rotationY', 'deg');
+      const t0 = idle.t;
       const tick = () => {
-        rx(-idle.y * 14 + Math.sin(idle.t * 0.9) * 3);
-        ry(idle.x * 10 + Math.cos(idle.t * 0.6) * 2);
+        const d = Math.max(0, 1 - (idle.t - t0) / 4.5); // dérive de repos bornée à 4,5 s
+        rx(-idle.y * 14 + Math.sin(idle.t * 0.9) * 3 * d);
+        ry(idle.x * 10 + Math.cos(idle.t * 0.6) * 2 * d);
       };
       const vue = new IntersectionObserver(([e]) => (e.isIntersecting ? gsap.ticker.add(tick) : gsap.ticker.remove(tick)));
       vue.observe(tableau);

@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import Appel from '../components/Appel.astro';
+import { site, telHref, scenes } from '../data/site';
+import { u } from '../lib/url';
+const { conformite, forfaits } = site;
+const f = forfaits?.find((x) => x.nom.includes('conformité'));
+---
+<Base title="Mise en conformité RGIE" description="Contrôles obligatoires, diagnostic, travaux : la mise en conformité électrique, et le délai après une vente." photo={scenes.conformite.photo}>
+  <Scene {...scenes.conformite} circuit="Circuit 08">
+    <h1 slot="titre" class="scene__h1">Contrôle négatif&nbsp;: on remet en ordre.</h1>
+    <p class="lead">Après une vente : {conformite.delai_legal}.</p>
+    <div class="actions">
+      <a class="btn btn--primaire" href={u('/devis/')}>Demander un devis</a>
+      <a class="btn" href={telHref()}>Appeler</a>
+    </div>
+  </Scene>
+  <section class="section wrap">
+    <h2>En trois étapes</h2>
+    <ol class="etapes etapes--large">{conformite.etapes.map((e) => <li data-reveal="up"><h3>{e.titre}</h3><p>{e.texte}</p></li>)}</ol>
+  </section>
+  <section class="section wrap deux">
+    <div class="stack">
+      <h2>Documents</h2>
+      <ul class="liste">{conformite.documents.map((d) => <li>{d}</li>)}</ul>
+    </div>
+    <div class="stack">
+      {conformite.periodicite_habitation && <p>Contrôle d’une habitation : {conformite.periodicite_habitation}.</p>}
+      {f && <p class="prix-geant"><span>à partir de</span> <strong>{f.a_partir_de?.replace(' HTVA', '')}</strong> <span>HTVA</span></p>}
+      {f && <ul class="liste">{f.inclus.map((x) => <li>{x}</li>)}</ul>}
+    </div>
+  </section>
+  <Appel />
+</Base>

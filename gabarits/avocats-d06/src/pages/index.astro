@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import Para from '../components/Para.astro';
+import Annot from '../components/Annot.astro';
+import Agrafe from '../components/Agrafe.astro';
+import Bareme from '../components/Bareme.astro';
+import Rdv from '../components/Rdv.astro';
+import Fiche from '../components/Fiche.astro';
+import Ex from '../components/Ex.astro';
+import { site, dossier, exemples, memos, telHref, adresseLigne } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const h = site.honoraires;
+const nbMemos = (id: string) => memos.filter((x) => x.matiere === id).length;
+const nbSituations = site.matieres.reduce((n, m) => n + m.situations.length, 0);
+---
+<Base folio="§ 3 Honoraires">
+  <section class="para para--premier wrap" id="s3" data-folio="3" data-folio-titre="Honoraires">
+    <div class="para__folio">
+      <nav aria-label="Sommaire du dossier">
+        <ol class="registre petit sommaire">
+          {dossier.sommaire.map((s) => <li><a href={`#${s.ancre}`} aria-current={s.num === '3' ? 'true' : undefined}>§ {s.num} {s.titre}</a></li>)}
+        </ol>
+      </nav>
+    </div>
+    <div class="para__texte">
+      <p class="muted petit">{dossier.reference} · § 3 Honoraires · {c.nom_court}, {c.adresse.commune}</p>
+      <h1>Trois façons de compter vos honoraires</h1>
+      <h2 class="serif" style="font-size: var(--t-m)">§ 3.1 Au taux horaire, ou au forfait</h2>
+      <p class="serif taux"><Annot type="entoure">{dossier.taux}</Annot> de l’heure, hors frais.</p>
+      <p>{h.forfaits[0]?.objet && <>Au forfait pour les {h.forfaits[0].objet.replace(/^Dossiers/, 'dossiers')}.</>} Les § 3.2 (au résultat) et § 3.3 (à l’abonnement) sont <a class="link" href="#s3b">plus bas dans le dossier</a>.</p>
+      <div class="actions">
+        <a class="btn btn--stylo" href={u('/ouvrir-un-dossier/')}>Ouvrir un dossier</a>
+        <a class="link" href={telHref()}>ou appeler le {c.telephone}</a>
+      </div>
+    </div>
+    <div class="para__marge"><p class="note" data-note>{dossier.note_taux}</p></div>
+  </section>
+
+  <Para onglets num="1" titre="Qui tient le dossier">
+    <h2>{site.avocats.length} avocats et {site.equipe_administrative.length} assistantes au <Annot>barreau de {c.barreau}</Annot></h2>
+    <ul class="registre">
+      {site.avocats.map((a) => (
+        <li data-reveal="up"><a class="ligne" href={u(`/avocats/${a.id}/`)}><span class="ligne__titre">{a.nom}</span><span class="ligne__detail">{a.matieres_preferentielles.slice(0, 2).join(' ; ')}</span><span class="petit">{a.role}{a.inscription && `, ${a.inscription}`}</span></a></li>
+      ))}
+      {site.equipe_administrative.map((m) => (
+        <li data-reveal="up"><p class="ligne"><span class="ligne__titre">{m.nom}</span><span class="ligne__detail">{m.role}</span><span class="petit">{m.depuis && `depuis ${m.depuis}`}</span></p></li>
+      ))}
+    </ul>
+    <Fragment slot="marge">
+      <Agrafe src="photos/ecran-logo-bureau.webp" alt="Écran au logo du cabinet dans un bureau" />
+      <p class="note">L’année indiquée est celle de l’inscription au barreau.</p>
+    </Fragment>
+  </Para>
+
+  <Para onglets num="2" titre="Matières">
+    <h2>{site.matieres.length} matières, lues en <Annot>trois temps</Annot></h2>
+    <ul class="registre">
+      {site.matieres.map((m) => (
+        <li data-reveal="up"><a class="ligne" href={u(`/matieres/${m.id}/`)}><span class="ligne__titre">{m.nom}</span><span class="ligne__detail">{m.public === 'les deux' ? 'Particuliers et entreprises' : m.public[0].toUpperCase() + m.public.slice(1)} · {m.situations.length} situation{m.situations.length > 1 ? 's' : ''} · {nbMemos(m.id)} mémos</span><span aria-hidden="true">→</span></a></li>
+      ))}
+    </ul>
+    <p><a class="link" href={u('/matieres/')}>Toutes les matières et notre mandat</a></p>
+    <p slot="marge" class="note">Pour chacune : votre situation, la procédure, le coût.</p>
+  </Para>
+
+  <Para onglets num="3" titre="Honoraires, suite" id="s3b">
+    <h2>Au résultat ou à l’abonnement</h2>
+    <div class="deux">
+      <div class="stack"><h3>§ 3.2 Proportionnel</h3><Bareme /></div>
+      <div class="stack"><h3>§ 3.3 Abonnement</h3><p>{h.abonnement}</p></div>
+    </div>
+    <h3>Frais, débours et TVA</h3>
+    <p>{h.frais}.</p>
+    <p>{h.debours}</p>
+    <p>TVA : <Annot>{h.tva}</Annot> en sus.</p>
+    <p><strong>Provision.</strong> {h.provision ?? exemples.provision}{!h.provision && <Ex />}</p>
+    <p><strong>Indemnité de procédure.</strong> {dossier.indemnite_procedure}</p>
+    {h.protection_juridique && <p><strong>Protection juridique.</strong> {h.protection_juridique_texte}</p>}
+    <p><a class="link" href={u('/honoraires/')}>Le § 3 en entier</a></p>
+    <Fragment slot="marge"><p class="note">{dossier.note_tva}</p></Fragment>
+  </Para>
+
+  <Para onglets num="4" titre="Situations types">
+    <h2>{nbSituations} situations, <Annot>aucun nom</Annot></h2>
+    <div class="classeur">
+      {site.matieres.map((m) => (
+        <div class="classeur__groupe" data-reveal="up">
+          <a class="classeur__matiere link" href={u(`/matieres/${m.id}/`)}>{m.nom}</a>
+          <ul class="classeur__liste">{m.situations.map((s) => <li>{s}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+    <p slot="marge" class="note">Formulations publiées par le cabinet ; aucun dossier de client n’est cité.</p>
+  </Para>
+
+  <Para onglets num="5" titre="Premier rendez-vous">
+    <h2>Le premier rendez-vous, <Annot>sur rendez-vous</Annot> uniquement</h2>
+    <Rdv />
+    <p slot="marge" class="note">{dossier.note_ouverture}</p>
+  </Para>
+
+  <Para onglets num="6" titre="Fiche d’ouverture" renvoi={false}>
+    <h2>Ouvrez votre <Annot>dossier</Annot></h2>
+    <Fiche />
+    <p slot="marge" class="note">La partie adverse sert à vérifier l’absence de conflit d’intérêts.</p>
+  </Para>
+
+  <Para onglets num="7" titre="Mentions" renvoi={false}>
+    <h2>Mentions au dossier</h2>
+    <p>{c.nom}, {c.forme}, BCE {c.bce}. Avocats au barreau de {c.barreau}. <Annot>{c.adresse.commune}</Annot>, {c.adresse.rue}.</p>
+    <p><a class="link" href={u('/mentions/')}>Toutes les mentions</a> · <a class="link" href={u('/memos/')}>Registre des mémos juridiques</a></p>
+  </Para>
+</Base>

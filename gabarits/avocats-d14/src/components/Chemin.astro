@@ -1,0 +1,25 @@
+---
+// Tronçon de route à nœuds corail : chaque nœud porte une FAQ publiée ; le dernier renvoie au rendez-vous.
+import { libelles } from '../data/site';
+import { noeud, rdv } from '../lib/fil';
+interface Props { matiere: string; faq: number[]; voie?: string; noms?: string[] }
+const { matiere, faq, voie, noms } = Astro.props;
+const noeuds = faq.map((i) => noeud(matiere, i));
+const Liste = noms ? 'ol' : 'ul';
+---
+<Liste class="chemin">
+  {noeuds.map((n, k) => (
+    <li class="noeud">
+      <span class="noeud__rond" aria-hidden="true">{noms ? k + 1 : ''}</span>
+      {noms && <p class="noeud__nom">{noms[k]}</p>}
+      <h3>{n.q}</h3>
+      <p>{n.r}</p>
+      {n.url && <a class="link" href={n.url} rel="noopener">Lire la réponse<span class="sr"> à « {n.q} » sur le site du cabinet</span></a>}
+    </li>
+  ))}
+  <li class="noeud noeud--fin">
+    <span class="noeud__rond" aria-hidden="true"></span>
+    <h3><em>{libelles.dernierNoeud}</em></h3>
+    <a class="btn btn--primary" href={rdv(matiere, voie)}>{libelles.parler}</a>
+  </li>
+</Liste>

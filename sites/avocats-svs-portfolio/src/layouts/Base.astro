@@ -1,0 +1,108 @@
+---
+// `?url` : même fichier haché que celui des @font-face, sinon le préchargement est perdu.
+import f900 from '../../public/fonts/cabinet-grotesk-900-normal.woff2?url';
+import f800 from '../../public/fonts/cabinet-grotesk-800-normal.woff2?url';
+import f500 from '../../public/fonts/cabinet-grotesk-500-normal.woff2?url';
+import f400 from '../../public/fonts/cabinet-grotesk-400-normal.woff2?url';
+import { ClientRouter } from 'astro:transitions';
+import { site, telHref, description as descriptionSite } from '../data/site';
+import { asset } from '../lib/url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/signature.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string; // image OG (1200x630) dans public/, chemin sans base : '/og.jpg'
+  ton?: 'char' | 'noir'; // aplat du premier écran (couleur de l'en-tête)
+}
+const { title, description = descriptionSite, image = '/og.jpg', ton = 'char' } = Astro.props;
+const c = site.cabinet;
+// Sur la page rendez-vous, la pastille fixe sert à appeler (elle ne renvoie pas vers la page ouverte).
+const surRdv = Astro.url.pathname.includes('/rendez-vous');
+const fullTitle = title ? `${title} | ${c.nom}` : `${c.nom} | Avocats à ${c.adresse.commune}`;
+const siteUrl = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
+// Astro.url.pathname contient déjà `base` au build.
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const ogImage = new URL(asset(image), siteUrl).href;
+
+// Polices : un <link rel="preload"> par woff2 utilisé au-dessus de la ligne de flottaison (fichiers dans public/fonts/).
+// Le socle n'embarque aucune police (styles neutres) ; un gabarit remplit cette liste et les @font-face de tokens.css.
+const polices = [f900, f800, f500, f400];
+
+// Seules les données prouvées entrent dans le JSON-LD.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  name: c.nom,
+  description: descriptionSite,
+  url: new URL(asset('/'), siteUrl).href,
+  telephone: '+32 81 22 33 26',
+  email: c.email,
+  vatID: c.tva,
+  image: ogImage,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: c.adresse.rue,
+    postalCode: c.adresse.cp,
+    addressLocality: c.adresse.commune,
+    addressCountry: 'BE',
+  },
+  knowsAbout: site.matieres.map((m) => m.nom),
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#B20042" />
+    <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={asset('/sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={c.nom} />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {polices.map((p) => <link rel="preload" as="font" type="font/woff2" href={p} crossorigin />)}
+    <slot name="head" />
+    <!-- Avant le premier rendu : marque JS + motion pour que les états « caché avant reveal » ne clignotent jamais. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="gl" transition:persist="gl" aria-hidden="true"></div>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__panel">{Array.from({ length: 24 }, () => <i />)}</div></div>
+    <div id="cursor" transition:persist="cursor" aria-hidden="true"><span data-cursor-label></span></div>
+    <Header ton={ton} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    {!surRdv && <a class="appel" href={telHref()}>Appeler {c.telephone}</a>}
+    <a class="pastille" href={surRdv ? telHref() : asset('/rendez-vous/')}>{surRdv ? `Appeler le ${c.telephone}` : 'Rendez-vous'}</a>
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>

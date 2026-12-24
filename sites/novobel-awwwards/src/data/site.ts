@@ -26,12 +26,12 @@ export const site = {
   creditPhotos: 'photos : site novobel.com',
 } as const;
 
-export type Lot = { nom: string; texte: string; placeholder: true };
+export type Lot = { nom: string; texte?: string; placeholder?: true };
 export const lots: Lot[] = [
   { nom: 'Rénovation complète', texte: 'De l’étude à la remise des clés.', placeholder: true },
-  { nom: 'Gros œuvre', texte: 'Un des quatre services de Novobel.', placeholder: true },
-  { nom: 'Finitions', texte: 'Un des quatre services de Novobel.', placeholder: true },
-  { nom: 'Installations techniques', texte: 'Un des quatre services de Novobel.', placeholder: true },
+  { nom: 'Gros œuvre' },
+  { nom: 'Finitions' },
+  { nom: 'Installations techniques' },
 ];
 
 

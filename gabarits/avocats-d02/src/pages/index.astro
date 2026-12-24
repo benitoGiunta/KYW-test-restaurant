@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Phrase from '../components/Phrase.astro';
+import Reponse from '../components/Reponse.astro';
+import ListePhrases from '../components/ListePhrases.astro';
+import Equipe from '../components/Equipe.astro';
+import { site, d02, accroches, avocatParId, matiereParId, phraseMatiere, maitre } from '../data/site';
+import { u } from '../lib/url';
+const m = matiereParId(d02.accueil.matiere)!;
+const p = phraseMatiere(m.id);
+const a = avocatParId(d02.accueil.avocat)!;
+const h = site.honoraires;
+const chiffre = h.taux_horaire_indicatif?.match(/^[\d\s.,]+€/)?.[0] ?? '';
+---
+<Base>
+  <Phrase texte={p.texte} pilule={accroches[m.id].pilule} pilulHref={u(`/matieres/${m.id}/`)} avocat={a} legende={`${maitre(a)} vous répond`} />
+  <Reponse phrase={p.texte} matiere={m} avocat={a} />
+  <ListePhrases />
+  <Equipe />
+  <section class="section services">
+    <div class="wrap">
+      <h2 class="titre" data-split="lines">Ce que nous faisons avec votre dossier</h2>
+      <ul class="services__liste">
+        {site.services.map((s) => (
+          <li data-reveal="up">
+            <h3>{s.titre}</h3>
+            <p>{s.texte}</p>
+            <ul>{s.questions.map((q) => <li>{q}</li>)}</ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section class="section section--lin">
+    <div class="wrap douze">
+      <div class="texte7">
+        <h2 class="titre" data-split="lines">Les honoraires, en clair</h2>
+        <p class="grand">Taux horaire indicatif : {h.taux_horaire_indicatif}. {h.convention}</p>
+        <p>{h.protection_juridique_texte}</p>
+        <p><a class="btn" href={u('/honoraires/')}>Voir le détail des honoraires</a></p>
+      </div>
+      {chiffre && (
+        <aside class="cle" aria-label="Taux horaire">
+          <p class="cle__chiffre">{chiffre}</p>
+          <p class="cle__label">HTVA de l’heure, taux de base · TVA {h.tva}</p>
+        </aside>
+      )}
+    </div>
+  </section>
+</Base>

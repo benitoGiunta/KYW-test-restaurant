@@ -1,0 +1,30 @@
+---
+// Postes numérotés dans un cercle pointillé, dépliables sans JS (details).
+import { site, type Poste } from '../data/site';
+interface Props { postes: Poste[]; lot: string; ouvert?: boolean; complet?: boolean }
+const { postes, lot, ouvert = false, complet = false } = Astro.props;
+const service = (id: string) => site.services.find((s) => s.id === id)!;
+// « compris » et prix : une fois par service, sur son premier poste.
+const premier = (i: number) => postes.findIndex((p) => p.service === postes[i].service) === i;
+---
+<ol class="postes">
+  {postes.map((p, i) => {
+    const s = service(p.service);
+    return (
+      <li>
+        <details open={ouvert && i === 0}>
+          <summary>
+            <span class="postes__n" aria-hidden="true">{lot.replace(/^0/, '')}.{i + 1}</span>
+            <span class="postes__titre">{p.titre}</span>
+            <span class="postes__plus" aria-hidden="true"></span>
+          </summary>
+          <div class="postes__detail">
+            <p>{p.texte}</p>
+            {complet && premier(i) && <ul>{s.inclus.map((x) => <li>{x}</li>)}</ul>}
+            {premier(i) && s.fourchette && <p class="postes__prix">{s.fourchette.charAt(0).toUpperCase() + s.fourchette.slice(1)}</p>}
+          </div>
+        </details>
+      </li>
+    );
+  })}
+</ol>

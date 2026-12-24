@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import Partage from '../../components/Partage.astro';
+import Photo from '../../components/Photo.astro';
+import { d11, fiches, site } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.realisations.map((r, i) => ({ params: { slug: r.slug }, props: { r, suivante: site.realisations[(i + 1) % site.realisations.length] } }));
+}
+const { r, suivante } = Astro.props;
+const [premiere, ...autres] = r.photos;
+const f = fiches[r.slug];
+const commune = r.commune ?? f.commune;
+// Lignes de la fiche : « ex » = donnée d'exemple, marquée à l'écran.
+const lignes = [
+  { label: 'Ce qu’on cache', valeur: f.cache, ex: f.prouve === 'montre' },
+  { label: 'Ce qu’on montre', valeur: f.montre, ex: f.prouve === 'cache' },
+  { label: 'Ampleur', valeur: f.ampleur, ex: true },
+  { label: 'Contrainte', valeur: f.contrainte, ex: true },
+  ...(r.materiel.length > 0 ? [{ label: 'Matériel visible', valeur: `${r.materiel.join(', ')}.`, ex: false }] : []),
+];
+---
+<Base title={r.titre} description={`${r.texte} Une réalisation ${site.entreprise.nom}, électricien à ${site.entreprise.adresse.commune}.`}>
+  <Partage volet={{ photo: premiere.src, alt: premiere.alt }} eager>
+    <Fragment slot="enduit">
+      <p class="muted">{d11.libellesType[r.type]}, {commune}{!r.commune && <> <span class="exemple">exemple</span></>} · {f.annee} <span class="exemple">exemple</span></p>
+      <h1>{r.titre}</h1>
+      <p class="lead">{f.texte} <span class="exemple">exemple</span></p>
+      <p class="actions"><a class="btn btn--primary" href={u('/devis/')}>{d11.cta}</a><a class="link" href={u('/realisations/')}>Toutes les réalisations</a></p>
+    </Fragment>
+  </Partage>
+  <section class="section grain">
+    <div class="wrap duo">
+      <div><h2 class="titre" data-split="lines">Le chantier, des deux côtés du mur</h2><p class="muted">Les mentions « exemple » marquent ce que la photo ne prouve pas.</p></div>
+      <dl class="lignes fiche-dl">
+        {lignes.map((l) => <div><dt>{l.label}</dt><dd>{l.valeur}{l.ex && <> <span class="exemple">exemple</span></>}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+  {autres.length > 0 && (
+    <section class="section grain"><div class="wrap"><h2 class="titre" data-split="lines">Sur le même chantier</h2>
+      <ul class="fiches">{autres.map((p) => <li class="fiche"><figure><Photo src={p.src} alt={p.alt} sizes="(max-width: 767px) 100vw, 33vw" /></figure><p>{p.sujet}</p></li>)}</ul>
+    </div></section>
+  )}
+  <section class="section section--gaine"><div class="wrap"><h2 class="titre" data-split="lines">Et chez vous ?</h2>
+    <p class="actions"><a class="btn" href={u('/devis/')}>{d11.cta}</a><a class="link" href={u(`/realisations/${suivante.slug}/`)}>Chantier suivant : {suivante.titre}</a></p>
+  </div></section>
+</Base>

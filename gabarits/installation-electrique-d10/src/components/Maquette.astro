@@ -1,0 +1,127 @@
+---
+// La signature : axonométrie au trait, arc du soleil, flux selon l'heure, appareils cliquables.
+// Sans JS : dessin et flux de l'état initial, appareils = liens vers leur page.
+// Phase 2 : canvas [data-flux-canvas] (particules le long des path[data-flux]) et glisser du soleil.
+import { maquette, type IdEtat, type IdAppareil } from '../data/site';
+import { u } from '../lib/url';
+import { p, pts, trace, pave, ARC, surArc, VUE, type P3 } from '../lib/axo';
+interface Props { etat?: IdEtat; focus?: IdAppareil; variante?: 'accueil' | 'bandeau' }
+const { etat = 'midi', focus, variante = 'bandeau' } = Astro.props;
+const courant = maquette.etats.find((e) => e.id === etat)!;
+
+const socle = pave(-3, 17, -2, 11, -0.5, 0);
+const murs = pave(2, 11, 1, 8, 0, 4.5);
+const pignon = pts([[11, 1, 4.5], [11, 8, 4.5], [11, 4.5, 7.6]]);
+const panArriere = pts([[1.6, 4.5, 7.6], [11.4, 4.5, 7.6], [11.4, 0.6, 4.2], [1.6, 0.6, 4.2]]);
+const panAvant = pts([[1.6, 8.5, 4.2], [11.4, 8.5, 4.2], [11.4, 4.5, 7.6], [1.6, 4.5, 7.6]]);
+const toit = (x: number, v: number): P3 => [x, 8.5 - 4 * v, 4.2 + 3.4 * v];
+const ardoises = [0.2, 0.4, 0.6, 0.8].map((v) => trace([toit(1.6, v), toit(11.4, v)]));
+const panneaux = [0, 1].flatMap((r) => [0, 1, 2, 3, 4].map((c) => {
+  const x = 2.5 + c * 1.6, v = 0.16 + r * 0.36;
+  return pts([toit(x, v), toit(x + 1.45, v), toit(x + 1.45, v + 0.32), toit(x, v + 0.32)]);
+}));
+// Appareillage de pierre sur les deux murs visibles.
+const assises = [0.9, 1.8, 2.7, 3.6];
+const pierres = [
+  ...assises.map((z) => trace([[2, 8, z], [11, 8, z]])),
+  ...assises.map((z) => trace([[11, 1, z], [11, 8, z]])),
+  ...[0, 0.9, 1.8, 2.7, 3.6].flatMap((z, i) => [2.8, 6.6, 10.4].map((x) => trace([[x + (i % 2) * 0.5, 8, z], [x + (i % 2) * 0.5, 8, z + 0.9]]))),
+  ...[0, 0.9, 1.8, 2.7, 3.6].flatMap((z, i) => [2, 6.4].map((y) => trace([[11, y + (i % 2) * 0.6, z], [11, y + (i % 2) * 0.6, z + 0.9]]))),
+];
+const mur = (x0: number, x1: number, z0: number, z1: number) => pts([[x0, 8, z0], [x1, 8, z0], [x1, 8, z1], [x0, 8, z1]]);
+const flanc = (y0: number, y1: number, z0: number, z1: number) => pts([[11, y0, z0], [11, y1, z0], [11, y1, z1], [11, y0, z1]]);
+const batterie = pave(2.7, 4.3, 8, 8.7, 0, 2.5);
+const tableau = pave(5.1, 6.2, 8, 8.25, 1.4, 2.8);
+const caisse = pave(13.2, 15.8, 3.4, 8.8, 0.45, 1.35);
+const habitacle = pave(13.3, 15.7, 4.6, 7.4, 1.35, 2.2);
+const borne = pave(12, 12.45, 8, 8.45, 0, 1.7);
+
+const flux: Record<string, string> = {
+  toit: trace([toit(5.6, 0.34), toit(5.6, 0), [5.6, 8, 4.2], [5.6, 8.25, 2.8]]),
+  maison: trace([[6.2, 8.1, 2.1], [8.2, 8.05, 2.1]]),
+  batterie: trace([[5.1, 8.15, 1.9], [4.3, 8.7, 1.9]]),
+  borne: trace([[5.9, 8.25, 1.4], [5.9, 8.25, 0], [5.9, 9.6, 0], [12.2, 9.6, 0], [12.2, 8.45, 0.9]]),
+  reseau: trace([[-2, 9.6, 5.6], [-2, 9.6, 0], [-1, 10.2, 0], [5.4, 10.2, 0], [5.4, 8.25, 0], [5.4, 8.25, 1.4]]),
+};
+const actif = Object.fromEntries(courant.flux.map((f) => [f.id, f]));
+const ancres: Record<IdAppareil, [number, number]> = { pv: p(8.6, 6.2, 6.3), batterie: p(3.2, 8.7, 2.4), tableau: p(5.7, 8.25, 2.8), borne: p(12.2, 8.45, 1.7) };
+const places: Record<IdAppareil, [number, number]> = { pv: [740, 200], batterie: [110, 500], tableau: [160, 312], borne: [950, 640] };
+const pc = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
+const [sx, sy] = surArc(courant.t);
+---
+<div class:list={['maquette', `maquette--${variante}`]} data-maquette data-etat={etat} data-focus={focus}>
+  <div class="maquette__scene">
+    <svg viewBox={`0 0 ${VUE.l} ${VUE.h}`} class="maquette__dessin" aria-hidden="true" focusable="false">
+      <path class="arc" d={`M${ARC.a} Q${ARC.c} ${ARC.b}`} />
+      <path class="arc-prise" d={`M${ARC.a} Q${ARC.c} ${ARC.b}`} data-prise />
+      <g class="soleil" transform={`translate(${sx} ${sy})`} data-soleil data-prise>
+        <circle class="soleil__prise" r="64" />
+        <circle class="soleil__halo" r="34" />
+        <circle class="soleil__disque" r="22" />
+        <path class="soleil__rayons" d="M0 -34v-9M0 34v9M-34 0h-9M34 0h9M24 -24l7 -7M-24 24l-7 7M24 24l7 7M-24 -24l-7 -7" />
+      </g>
+      <g class="trait">
+        <polygon pathLength="1" points={socle.gauche} /><polygon pathLength="1" points={socle.droite} /><polygon pathLength="1" points={socle.dessus} />
+        <g class="arbre">
+          <path pathLength="1" class="fil" d={trace([[-2.4, 5.4, 0], [-2.4, 5.4, 2.3]])} />
+          <circle pathLength="1" cx={p(-2.4, 5.4, 2.7)[0] - 26} cy={p(-2.4, 5.4, 2.7)[1]} r="27" />
+          <circle pathLength="1" cx={p(-2.4, 5.4, 2.7)[0] + 25} cy={p(-2.4, 5.4, 2.6)[1]} r="25" />
+          <circle pathLength="1" cx={p(-2.4, 5.4, 3.4)[0]} cy={p(-2.4, 5.4, 3.4)[1]} r="37" />
+        </g>
+        <polygon pathLength="1" points={panArriere} class="ardoise" />
+        <polygon pathLength="1" points={murs.gauche} /><polygon pathLength="1" points={murs.droite} /><polygon pathLength="1" points={pignon} />
+        {pierres.map((d) => <path pathLength="1" class="fin" d={d} />)}
+        <polygon pathLength="1" class="vitre vitre--cuisine" points={mur(7.6, 10, 1.5, 3.2)} />
+        <path pathLength="1" class="fin" d={trace([[8.8, 8, 1.5], [8.8, 8, 3.2]])} />
+        <polygon pathLength="1" class="vitre" points={flanc(5.2, 6.8, 0, 2.8)} />
+        <polygon pathLength="1" class="vitre" points={flanc(2.2, 3.8, 1.5, 3.2)} />
+        <polygon pathLength="1" points={panAvant} class="ardoise" />
+        {ardoises.map((d) => <path pathLength="1" class="fin" d={d} />)}
+        <g class="appareil" data-dessin="pv">{panneaux.map((q) => <polygon pathLength="1" class="panneau" points={q} />)}</g>
+        <g class="appareil" data-dessin="batterie"><polygon pathLength="1" points={batterie.gauche} /><polygon pathLength="1" points={batterie.droite} /><polygon pathLength="1" points={batterie.dessus} /></g>
+        <g class="appareil" data-dessin="tableau"><polygon pathLength="1" points={tableau.gauche} /><polygon pathLength="1" points={tableau.droite} /><polygon pathLength="1" points={tableau.dessus} /></g>
+        <g class="voiture">
+          <polygon pathLength="1" points={caisse.gauche} /><polygon pathLength="1" points={caisse.droite} /><polygon pathLength="1" points={caisse.dessus} />
+          <polygon pathLength="1" points={habitacle.gauche} /><polygon pathLength="1" points={habitacle.droite} /><polygon pathLength="1" points={habitacle.dessus} />
+          {[4.5, 7.7].map((y) => <ellipse pathLength="1" cx={p(15.8, y, 0.45)[0]} cy={p(15.8, y, 0.45)[1]} rx="12" ry="17" />)}
+        </g>
+        <g class="appareil" data-dessin="borne"><polygon pathLength="1" points={borne.gauche} /><polygon pathLength="1" points={borne.droite} /><polygon pathLength="1" points={borne.dessus} /></g>
+        <path pathLength="1" class="fil" d={trace([[-2, 9.6, 0], [-2, 9.6, 6]])} /><path pathLength="1" class="fil" d={trace([[-2, 9, 5.6], [-2, 10.2, 5.6]])} />
+      </g>
+      <g class="flux">
+        {Object.entries(flux).map(([id, d]) => (
+          <path data-flux={id} d={d} data-energie={actif[id]?.energie} data-reduit={actif[id]?.reduit ? '' : undefined} />
+        ))}
+      </g>
+      <g class="rappels">
+        {maquette.appareils.map((a) => <line data-rappel={a.id} x1={ancres[a.id][0]} y1={ancres[a.id][1]} x2={places[a.id][0]} y2={places[a.id][1]} />)}
+      </g>
+    </svg>
+    <canvas class="maquette__canvas" data-flux-canvas aria-hidden="true"></canvas>
+    <ul class="pastilles" aria-label="Appareils de la maison">
+      {maquette.appareils.map((a) => (
+        <li style={`--x:${pc(places[a.id][0], VUE.l)};--y:${pc(places[a.id][1], VUE.h)}`}>
+          <a class="pastille" href={u(a.page)} data-appareil={a.id} aria-current={focus === a.id ? 'true' : undefined}>{a.nom}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="heures" role="group" aria-label="Position du soleil">
+    {maquette.etats.map((e) => <button type="button" data-heure={e.id} aria-pressed={e.id === etat ? 'true' : 'false'}>{e.nom}</button>)}
+  </div>
+  <p class="maquette__texte" aria-live="polite" data-texte>{courant.texte}</p>
+  <ul class="cle">
+    <li class="cle--solaire">Courant solaire</li><li class="cle--batterie">Batterie</li><li class="cle--reseau">Réseau</li>
+  </ul>
+  {variante === 'accueil' && <p class="maquette__legende">{maquette.legende}</p>}
+</div>
+
+<script>
+  import { onPage } from '../engine';
+  import { initMaquette } from '../motion/maquette';
+  onPage(() => {
+    const off = new AbortController();
+    const fins = [...document.querySelectorAll<HTMLElement>('[data-maquette]')].map((m) => initMaquette(m, off.signal));
+    return () => { off.abort(); fins.forEach((f) => f()); };
+  });
+</script>

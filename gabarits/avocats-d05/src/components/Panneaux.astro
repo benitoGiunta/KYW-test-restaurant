@@ -1,0 +1,30 @@
+---
+// Une fiche par juridiction, sur la même page. Dialog non modal ; sans JS, la fiche s'ouvre par :target.
+import Tampon from './Tampon.astro';
+import { juridictions, distanceKm, courAppel, site, telHref } from '../data/site';
+import { u } from '../lib/url';
+// Ce qui distingue chaque fiche : son rang par la distance et les autres juridictions du même ressort (calculés).
+const parDistance = [...juridictions].sort((a, b) => distanceKm(a) - distanceKm(b)).map((j) => j.id);
+const rang = (id: string) => { const r = parDistance.indexOf(id) + 1; return r === 1 ? 'la plus proche du cabinet' : `la ${r}e plus proche du cabinet sur douze`; };
+---
+{juridictions.map((j) => {
+  const km = distanceKm(j);
+  return (
+    <dialog class="panneau" id={`j-${j.id}`} aria-labelledby={`j-${j.id}-t`}>
+      <a class="panneau__fermer" href="#carte" data-fermer>Fermer</a>
+      <Tampon uid={`p-${j.id}`} classe="panneau__tampon" haut={j.nom} centre={`${km} km`} bas={`Cour de ${j.cour}`} />
+      <h2 id={`j-${j.id}-t`} tabindex="-1">{j.nom}<span>{km} km à vol d’oiseau depuis le cabinet</span></h2>
+      <p class="panneau__cour">Ressort : {courAppel(j.cour)}</p>
+      <p>{j.nom} est {rang(j.id)}.</p>
+      <h3>Même cour d’appel</h3>
+      <ul class="panneau__matieres">
+        {juridictions.filter((k) => k.cour === j.cour && k.id !== j.id).sort((a, b) => distanceKm(a) - distanceKm(b)).map((k) => <li><a href={`#j-${k.id}`} data-jur={k.id}>{k.nom}<span> · {distanceKm(k)} km</span></a></li>)}
+      </ul>
+      <p><a class="link" href={u('/matieres/')}>Les {site.matieres.length} matières du cabinet</a></p>
+      <div class="actions">
+        <a class="btn btn--primary" href={u(`/rendez-vous/?juridiction=${j.id}`)}>Prendre rendez-vous au cabinet</a>
+        <a class="btn" href={telHref()}>{site.cabinet.telephone}</a>
+      </div>
+    </dialog>
+  );
+})}

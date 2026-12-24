@@ -47,9 +47,9 @@ export const reveillon = {
   depuis: `Dès ${h('18', '00')}`,
   prix: `80${N}€`,
   menu: [
-    { titre: 'Cochon de lait rôti, dinde aux cranberries, escargots', texte: 'Au buffet du réveillon.', photo: 'reveillon-roti' },
+    { titre: 'Cochon de lait rôti, dinde aux cranberries, escargots', photo: 'reveillon-roti' },
     { titre: 'Tout le buffet à volonté', texte: 'Wok, teppanyaki, sushis et fruits de mer.', photo: 'reveillon-sushis' },
-    { titre: 'Pâtisseries, macarons et fruits de fête', texte: 'Au buffet du réveillon.', photo: 'reveillon-desserts' },
+    { titre: 'Pâtisseries, macarons et fruits de fête', photo: 'reveillon-desserts' },
   ],
   conditions: [
     `Réservation en ligne avec un acompte de 20${N}€ par personne (non remboursable), déduit de l’addition le soir même.`,

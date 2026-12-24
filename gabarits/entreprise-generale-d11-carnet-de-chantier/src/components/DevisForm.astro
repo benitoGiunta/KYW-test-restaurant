@@ -1,0 +1,41 @@
+---
+// Formulaire sans serveur : prépare un e-mail. Les photos se joignent dans la messagerie.
+import { site } from '../data/site';
+const e = site.entreprise;
+---
+<form class="form" data-devis data-email={e.email ?? ''}>
+  <p class="muted">Formulaire de démonstration : il prépare un e-mail dans votre messagerie. Joignez-y les photos choisies.</p>
+  <label>Type de travaux <span class="champ"><select name="Type de travaux" required>{site.services.map((s) => <option>{s.nom}</option>)}</select></span></label>
+  <label>Commune <span class="champ"><input type="text" name="Commune" autocomplete="address-level2" required /></span></label>
+  <label>Votre projet <span class="champ"><textarea name="Projet" rows="4" required></textarea></span></label>
+  <div class="fichier">
+    <span class="fichier__titre" id="devis-photos-titre">Photos de votre chantier</span>
+    <input class="fichier__input" type="file" id="devis-photos" name="Photos" accept="image/*" multiple aria-describedby="devis-photos-titre devis-photos-etat" />
+    <label class="btn" for="devis-photos">Joindre des photos</label>
+    <span class="muted fichier__etat" id="devis-photos-etat" data-fichiers aria-live="polite">Aucune photo choisie</span>
+  </div>
+  <label>Nom <span class="champ"><input type="text" name="Nom" autocomplete="name" required /></span></label>
+  <label>Téléphone <span class="champ"><input type="tel" name="Téléphone" autocomplete="tel" required /></span></label>
+  <div class="actions"><button class="btn btn--primary" type="submit">Préparer l’e-mail</button></div>
+</form>
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-devis]');
+    if (!form) return;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de devis')}&body=${encodeURIComponent(corps)}`;
+    };
+    const fichiers = form.querySelector<HTMLInputElement>('#devis-photos');
+    const etat = form.querySelector<HTMLElement>('[data-fichiers]');
+    const compter = () => {
+      const n = fichiers?.files?.length ?? 0;
+      if (etat) etat.textContent = n === 0 ? 'Aucune photo choisie' : n === 1 ? `1 photo : ${fichiers!.files![0].name}` : `${n} photos choisies`;
+    };
+    fichiers?.addEventListener('change', compter);
+    form.addEventListener('submit', envoyer);
+    return () => { form.removeEventListener('submit', envoyer); fichiers?.removeEventListener('change', compter); };
+  });
+</script>

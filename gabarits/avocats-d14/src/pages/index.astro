@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import Fourche from '../components/Fourche.astro';
+import Chemin from '../components/Chemin.astro';
+import Cas from '../components/Cas.astro';
+import Portrait from '../components/Portrait.astro';
+import { site, fils, libelles } from '../data/site';
+import { u } from '../lib/url';
+const creance = fils.entreprises, bail = fils['bail-voisinage'];
+const surLeChemin = [['pierard', 'Divorce et famille'], ['bayet', 'Créances et contrats']].map(([id, chemin]) => ({ ...site.avocats.find((a) => a.id === id)!, chemin }));
+// Le divorce est déjà la fourche du hero : « les autres fils » montrent les deux autres formes publiées.
+const onglets = [['creance', 'Créance impayée', 'suite'], ['bail', 'Fin de bail', 'cas']];
+const h = site.honoraires;
+const accroche = site.cabinet.accroche.replace(/\.\.\.$/, '…').replace(/ ([?!:;])/g, '\u00a0$1');
+---
+<Base>
+  <Fourche>
+    <Fragment slot="aside">
+      <p class="fourche__accroche">{accroche}</p>
+      <a class="link" href={u('/contact/#exposer')}>{libelles.exposer}</a>
+    </Fragment>
+  </Fourche>
+
+  <section class="section wrap" data-fils>
+    <h2 class="section__title">Les autres <em>fils</em></h2>
+    <div class="fils__onglets" role="tablist" aria-label="Choisir un fil">
+      {onglets.map(([id, nom, forme], k) => (
+        <button type="button" role="tab" id={`onglet-${id}`} aria-controls={`fil-${id}`} aria-selected={String(k === 0)}>
+          <svg class="fils__forme" viewBox="0 0 56 32" aria-hidden="true">
+            {forme === 'suite'
+              ? <><line x1="2" y1="16" x2="54" y2="16" /><circle cx="15" cy="16" r="4.5" /><circle cx="29" cy="16" r="4.5" /><circle cx="43" cy="16" r="4.5" /></>
+              : <><path d="M2 16H20C27 16 28 6 35 6H54" /><path d="M20 16C27 16 28 26 35 26H54" /><circle cx="38" cy="6" r="3.5" /><circle cx="38" cy="26" r="3.5" /></>}
+          </svg>
+          {nom}
+        </button>
+      ))}
+    </div>
+    <label class="sr" for="fils-select">Choisir un fil</label>
+    <select class="fils__select" id="fils-select">{onglets.map(([id, nom]) => <option value={id}>{nom}</option>)}</select>
+
+    <div class="fils__panneau" id="fil-creance" role="tabpanel" aria-labelledby="onglet-creance">
+      <h3 class="fils__titre">Créance impayée : <em>une suite</em></h3>
+      {creance.forme === 'suite' && <Chemin matiere="entreprises" faq={creance.etapes.map((e) => e.faq)} noms={creance.etapes.map((e) => e.nom)} />}
+    </div>
+    <div class="fils__panneau" id="fil-bail" role="tabpanel" aria-labelledby="onglet-bail">
+      <h3 class="fils__titre">Fin de bail : <em>deux cas de figure</em></h3>
+      {bail.forme === 'cas' && <Cas />}
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="section__title">Votre avocat <em>sur ce chemin</em></h2>
+    <div class="gens">
+      {surLeChemin.map((a) => (
+        <div class="personne">
+          <Portrait nom={a.nom} photo={a.photo} />
+          <div><a href={u(`/avocats/#${a.id}`)}>Me {a.nom}</a><br /><span class="muted">{a.chemin}</span></div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="section__title" id="matieres">Toutes les <em>matières</em></h2>
+    <ul class="cards cards--3" style="list-style:none;padding:0">
+      {site.matieres.map((m) => (
+        <li class="card"><h3><a class="link" href={u(`/matieres/${m.id}/`)}>{m.nom}</a></h3><p class="muted">{m.situations[0]}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="section__title">Ce que le cabinet <em>fait pour vous</em></h2>
+    <div class="cols">
+      {site.services.map((s) => (
+        <article><h3 class="serif">{s.titre}</h3><p>{s.texte}</p><ul class="liste">{s.questions.map((q) => <li>{q}</li>)}</ul></article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="section__title">Honoraires <em>et zone</em></h2>
+    <p class="prose">{h.convention}</p>
+    <table>
+      <tbody>
+        <tr><th scope="row">Taux horaire</th><td>{h.taux_horaire_indicatif}</td></tr>
+        <tr><th scope="row">Au résultat</th><td>Honoraires proportionnels selon le montant obtenu</td></tr>
+        <tr><th scope="row">Frais</th><td>{h.frais}</td></tr>
+      </tbody>
+    </table>
+    <p class="apres-table"><a class="link" href={u('/honoraires/')}>Tout le mode de calcul</a></p>
+    <p class="prose">Devant les juridictions de {site.acces.juridictions.join(', ')}. Aussi {site.acces.etranger.join(' et ')}. <a class="link" href={u('/contact/')}>Nous trouver</a></p>
+  </section>
+</Base>
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>('[data-fils]');
+    if (!root) return;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const sel = root.querySelector<HTMLSelectElement>('#fils-select')!;
+    const voir = (id: string) => {
+      tabs.forEach((t) => { const on = t.id === `onglet-${id}`; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+      root.querySelectorAll<HTMLElement>('[role="tabpanel"]').forEach((p) => { p.hidden = p.id !== `fil-${id}`; });
+      sel.value = id;
+    };
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => voir(t.id.slice(7)));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        const n = tabs[(k + d + tabs.length) % tabs.length];
+        n.focus(); voir(n.id.slice(7));
+      });
+    });
+    sel.addEventListener('change', () => voir(sel.value));
+    voir('creance');
+  });
+</script>

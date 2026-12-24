@@ -42,8 +42,8 @@ export const circule = [
 ] as const;
 
 export const atouts = [
-  { titre: 'Sur mesure', texte: 'Le client donne le cadre, le traiteur compose la soirée : formule, rythme, nombre de services.' },
-  { titre: 'Produits locaux', texte: 'Des produits locaux de qualité, annonce le site de Grains de Folie.' },
+  { titre: 'Sur mesure', texte: 'La formule, le rythme et le nombre de services se règlent selon votre cadre.' },
+  { titre: 'Produits locaux', texte: 'Le traiteur annonce des produits locaux de qualité.' },
   { titre: 'Personnel qualifié', texte: 'Une équipe de service en tablier noir, du plateau de verrines au bar.' },
   { titre: 'Matériel à louer', texte: 'La location de matériel fait partie de l’offre.' },
   { titre: 'Budget souple', texte: 'Une flexibilité selon le budget, à discuter au moment du devis gratuit.' },
@@ -59,7 +59,7 @@ export const clients = ['Steveny', 'UCM', 'ADN', 'Belfius', 'Defrancq', 'BEP', '
 
 export const histoire = [
   'Selon son site, Grains de Folie est né en 2022 de la rencontre de deux acteurs de l’événementiel, Vincent et Pierre, et d’un professionnel de la restauration, Bruno. Ils se sont croisés au restaurant éphémère Les Serres d’Hiver, au Domaine de Béronsart.',
-  'De cette rencontre est resté un métier : mettre la cuisine au service d’un événement, de la réception d’entreprise à la réception privée. On retrouve aussi des concepts éphémères d’hiver : Les Serres d’Hiver à Gesves et Le Cocon d’Hiver à la ferme de Mehaignoul, à Meux.',
+  'Ils cuisinent depuis pour les réceptions d’entreprise et les fêtes privées. L’hiver, des concepts éphémères prennent place : Les Serres d’Hiver à Gesves et Le Cocon d’Hiver à la ferme de Mehaignoul, à Meux.',
 ];
 
 export const equipe = [

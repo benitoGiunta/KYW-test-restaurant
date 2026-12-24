@@ -7,7 +7,7 @@
 export const site = {
   nom: 'El Greco',
   typeCuisine: 'Cuisine grecque',
-  description: 'Restaurant grec à Bouge, aux portes de Namur : mezze, crèmes grecques, giouvetsi, poulpe grillé et grillades. Depuis 1986, selon le site du restaurant.',
+  description: 'Restaurant grec à Bouge (Namur) : mezze, crèmes grecques, giouvetsi, poulpe grillé et grillades. Depuis 1986, selon le site du restaurant.',
   depuis: 1986,
   adresse: { rue: 'Rue de Sardanson', numero: '22', cp: '5004', commune: 'Bouge (Namur)', pays: 'BE' },
   geo: { lat: 50.4749656, lon: 4.8775723 },

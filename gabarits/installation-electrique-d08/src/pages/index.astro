@@ -1,0 +1,124 @@
+---
+import Base from '../layouts/Base.astro';
+import Ouverture from '../components/Ouverture.astro';
+import Photo from '../components/Photo.astro';
+import Camera from '../components/Camera.astro';
+import FormDevis from '../components/FormDevis.astro';
+import { site, besoins, locaux, noteLocaux, accordeonMaintenance, garanties, pages } from '../data/site';
+import { u } from '../lib/url';
+const modules = besoins.map((b) => ({
+  id: b.id, u: b.u, titre: b.court, sousTitre: b.sousTitre, couleur: b.couleur, href: `#${b.id}`,
+  photo: b.photo, alt: b.alt, legende: b.legende, dessin: b.photo ? undefined : ('camera' as const),
+}));
+const { conformite } = site;
+---
+<Base>
+  <Ouverture titre={pages.accueil.titre} chapo={pages.accueil.chapo} modules={modules} label="Vos besoins, en quatre modules" accueil />
+
+  {besoins.map((b) => (
+    <section class={`panneau panneau--${b.couleur}`} id={b.id} data-panel={b.id} aria-labelledby={`t-${b.id}`}>
+      <div class="wrap panneau__grille">
+        <div class="panneau__texte">
+          <p class="mod__u">{b.u} · {b.court}</p>
+          <h2 id={`t-${b.id}`}><a href={u(b.chemin)}>{b.titre}</a></h2>
+          <p class="lead">{b.accroche}</p>
+          <ul class="panneau__liens">
+            {b.liens.map((l) => <li><a href={u(b.chemin) + (l.ancre ? `#${l.ancre}` : '')}><span>{l.label}</span><span aria-hidden="true">→</span></a></li>)}
+          </ul>
+          <div class="actions">
+            <a class="btn" href={`${u('/devis/')}?besoin=${b.id}`}>{pages.cta}</a>
+            {b.id === 'maintenance' && <a class="link" href={`${u('/devis/')}?besoin=maintenance&rappel=1`}>{pages.rappel}</a>}
+          </div>
+        </div>
+        <figure class="panneau__media">
+          {b.photo ? (
+            <div class="panneau__cadre"><Photo src={b.photo} alt={b.alt} sizes="(max-width: 899px) 100vw, 50vw" /></div>
+          ) : (
+            <div class="panneau__cadre panneau__cadre--dessin"><Camera alt={b.alt} /></div>
+          )}
+          <figcaption>{b.legende}</figcaption>
+        </figure>
+      </div>
+    </section>
+  ))}
+
+  <section class="section" aria-labelledby="t-locaux">
+    <div class="wrap">
+      <h2 id="t-locaux" class="titre-section">Vos types de locaux</h2>
+      <div class="locaux" data-locaux>
+        <ul class="filets locaux__liste">
+          {locaux.map((l, i) => (
+            <li data-actif={i === 0 ? '' : undefined} data-ligne={i}>
+              <a href={u(l.href)}><strong>{l.nom}</strong><span>{l.texte}</span></a>
+              <figure class="locaux__vignette">
+                <div class="locaux__cadre"><Photo src={l.photo} alt={l.alt} sizes="100vw" /></div>
+                <figcaption>{l.legende}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+        <div class="locaux__vue">
+          {locaux.map((l, i) => (
+            <figure hidden={i !== 0} data-vue={i}>
+              <div class="locaux__cadre"><Photo src={l.photo} alt={l.alt} sizes="55vw" /></div>
+              <figcaption><span>{l.legende}</span><span>{i + 1}/{locaux.length}</span></figcaption>
+            </figure>
+          ))}
+          <p class="small muted">{noteLocaux}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--blanc" aria-labelledby="t-maintenance">
+    <div class="wrap bloc">
+      <header><h2 id="t-maintenance">Ce que couvre la maintenance</h2><a class="btn" href={`${u('/devis/')}?besoin=maintenance&rappel=1`}>{pages.rappel}</a></header>
+      <div class="corps accordeon">
+        {accordeonMaintenance.map((a, i) => <details open={i === 0}><summary>{a.titre}</summary><p>{a.texte}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-garanties">
+    <div class="wrap bloc">
+      <header><h2 id="t-garanties">Garanties et conformité</h2><a class="link" href={u('/garanties/')}>Certifications et garanties</a></header>
+      <div class="corps duo">
+        <div class="stack">
+          <h3>{garanties.cablage.portee}</h3>
+          <p>Garantie {garanties.cablage.travaux} sur les travaux et {garanties.cablage.equipements} sur les équipements installés ({garanties.cablage.marques}).</p>
+          <p><span class="illustratif">{garanties.certifications} (illustratif)</span></p>
+        </div>
+        <div>
+          <h3>Conformité RGIE</h3>
+          <ol class="etapes">{conformite.etapes.map((e) => <li><b>{e.n}</b><span><strong>{e.titre}</strong><br />{e.texte}</span></li>)}</ol>
+          <p>Vente avec rapport négatif : {conformite.delai_legal}.</p>
+          <a class="link" href={u('/conformite-rgie/')}>Mise en conformité RGIE</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="devis" aria-labelledby="t-devis">
+    <div class="wrap bloc">
+      <header><h2 id="t-devis">{pages.devis.titre}</h2><p>{pages.devis.chapo}</p></header>
+      <div class="corps"><FormDevis /></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>('[data-locaux]');
+    if (!root) return;
+    const lignes = [...root.querySelectorAll<HTMLElement>('[data-ligne]')];
+    const vues = [...root.querySelectorAll<HTMLElement>('[data-vue]')];
+    const montre = (e: Event) => {
+      const i = (e.currentTarget as HTMLElement).dataset.ligne;
+      lignes.forEach((l) => l.toggleAttribute('data-actif', l.dataset.ligne === i));
+      vues.forEach((v) => (v.hidden = v.dataset.vue !== i));
+    };
+    lignes.forEach((l) => { l.addEventListener('pointerenter', montre); l.addEventListener('focusin', montre); });
+    return () => lignes.forEach((l) => { l.removeEventListener('pointerenter', montre); l.removeEventListener('focusin', montre); });
+  });
+</script>

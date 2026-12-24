@@ -1,0 +1,47 @@
+---
+// Contact (révision 3) : en-tête à deux colonnes, titre et coordonnées à gauche, la fiche en cours à droite (avant le
+// formulaire au téléphone) ; vide, la fiche propose « Remplir le bon d'abord ». Puis l'envoi et la FAQ.
+import Base from '../layouts/Base.astro';
+import Fiche from '../components/Fiche.astro';
+import Envoi from '../components/Envoi.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const e = site.entreprise;
+---
+<Base title="Devis et contact" description={`Demander un devis à ${e.nom} : par téléphone au ${e.telephone} ou en préparant votre fiche.`}>
+  <section class="tete wrap">
+    <div class="tete__texte">
+      <h1 class="hero__title">Envoyer votre demande</h1>
+      <p class="hero__baseline lead">La fiche part avec votre message. <a class="link" href={u('/')}>Modifier les réponses</a></p>
+      <dl class="mini-fiche coord">
+        <div><dt><span class="repere__num" aria-hidden="true">T</span>Téléphone</dt><dd><a class="link" href={telHref()}>{e.telephone}</a></dd></div>
+        {e.email && <div><dt><span class="repere__num" aria-hidden="true">@</span>E-mail</dt><dd><a class="link" href={`mailto:${e.email}`}>{e.email}</a></dd></div>}
+        <div><dt><span class="repere__num" aria-hidden="true">A</span>Adresse</dt><dd>{adresseLigne()}</dd></div>
+        {e.horaires_bureau?.map((h) => <div><dt><span class="repere__num" aria-hidden="true">H</span>Bureau</dt><dd>{h.jours}, {h.heures}</dd></div>)}
+      </dl>
+    </div>
+    <aside class="tete__ticket contact__fiche" aria-label="Votre fiche">
+      <Fiche titre="Votre fiche" />
+      <p class="contact__vide"><span>La fiche est vide : quatre réponses, une minute.</span><a class="btn btn--primary" href={u('/')}>Remplir le bon d’abord</a></p>
+    </aside>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <div class="stack">
+        <h2 class="section__title">Votre message</h2>
+        <Envoi />
+      </div>
+      <div class="stack">
+        <h2 class="section__title">Questions fréquentes</h2>
+        {site.faq.map((f) => <details><summary>{f.q}</summary><p>{f.r}</p></details>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  import { peindre } from '../lib/fiche';
+  onPage(() => { if (document.querySelector('[data-envoi-form]')) peindre(); });
+</script>
