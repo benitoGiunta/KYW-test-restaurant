@@ -1,17 +1,20 @@
-# ETAT · humblet-avocats legacy · phase 1 (construction-1) terminée le 2026-12-24
+# ETAT · humblet-avocats legacy · phase 2 (construction-2) terminée le 2026-12-24
 
 ## Fait
-AUDIT, DESIGN, comp (c1), 12 pages statiques (`src/pages/`), données (`src/data/site.ts`), styles, photos WebP, build `dist/humblet-avocats/legacy/`. Pied KYW et noindex sur les 12 pages. Grep déontologie : reste « expert » (frais d’expert, honoraires), « prime de réussite » (mots du cabinet), « 21 % » (TVA), séquences `%` d’URL : légitimes.
+- Phase 1 : AUDIT, DESIGN, comp c1, 12 pages, données, build.
+- Phase 2 : menu Popover sous 68rem (fonctionne sans JS), signature « noms sous les chaises », héros resserré, états boutons/liens/champs, formulaire validé (select matière, aucun faux envoi), ancre matière marquée, motion calme et mouvement réduit, mentions légales en tête + bande.
+- Contrôles : build OK ; sloplint `--render` 0 FAIL / 0 REFLEX / 0 WARN sur 10 routes ; QA 320 à 1920 sans débordement. Grep déontologie : « expert » (frais d'expert), « réussite » (prime de réussite, mots du cabinet), « 21 % » (TVA), séquences d'URL : légitimes.
 
-## Reste (phases 2 et 3)
-- Phase 2 : nav mobile (liens actuellement sur deux ou trois lignes sous 60rem, à traiter ; cible 44 px OK), états des boutons et champs, un reveal au plus, revues hero.
-- Phase 3 : sloplint `--render` sur dist servi, QA navigateur (375/320/1440/1920 : hauteur du héros, pli), og/favicon, RAPPORT.md.
+## Reste (phase 3)
+- Captures complètes (agent « captures »), QA navigateur, og/favicon, RAPPORT.md.
 - `pnpm index` et publication : non faits ici (agent de publication).
+- Pied KYW : lien « Réalisé par » à 24 px de haut (composant partagé, non modifié).
 
 ## Décisions et hypothèses
 - Thème brand (logo), draw 6beba4 avec échanges notés dans DESIGN.md.
 - Route `expertises` renommée `matieres/`.
 - Horaires : texte visible retenu (le JSON-LD du site dit autre chose).
-- « Spécialisation de fin d’études » reformulée « Fin d’études orientée vers… » ; « experte », « agréée », durées en années retirés.
+- « Spécialisation de fin d’études » reformulée ; « experte », « agréée », durées en années retirés.
 - « Commissaire au Syndic des curateurs » sans date (deux dates contradictoires à la source).
-- Mentions : Ordre des avocats du barreau de Namur (déontologie § 7) ; aucun TVA ni assureur (non publiés).
+- Mentions : Ordre des avocats du barreau de Namur ; aucun TVA ni assureur (non publiés).
+- Ordre des personnes sur la photo (Bénédicte, Gaylord, Noémie) vérifié contre les trois portraits du cabinet.

@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { u, cabinet, adresses, horaires } from '../data/site';
+import { u, cabinet, adresses, horaires, matieres } from '../data/site';
 ---
 <Base path="contact/" title="Contact et horaires | Cabinet d’avocats Humblet" description="Téléphone, e-mail, adresses et horaires du secrétariat du cabinet d’avocats Humblet.">
   <section class="ouverture">
@@ -29,19 +29,58 @@ import { u, cabinet, adresses, horaires } from '../data/site';
   <section class="bande">
     <div class="container duo">
       <h2>Écrire au cabinet</h2>
-      <form class="formulaire" action={`mailto:${cabinet.mail}`} method="post" enctype="text/plain" data-endpoint="">
+      <form class="formulaire" action={`mailto:${cabinet.mail}`} method="post" enctype="text/plain" data-endpoint="" data-mail={cabinet.mail}>
         <label for="nom">Votre nom</label>
         <input id="nom" name="Nom" type="text" autocomplete="name" required />
+        <p class="champ__aide" id="nom-aide" data-erreur="Indiquez votre nom, pour que le cabinet sache à qui répondre."></p>
         <label for="email">Votre e-mail</label>
-        <input id="email" name="E-mail" type="email" autocomplete="email" required />
+        <input id="email" name="E-mail" type="email" inputmode="email" autocomplete="email" placeholder="nom@exemple.be" required />
+        <p class="champ__aide" id="email-aide" data-erreur="Cette adresse semble incomplète. Écrivez-la sous la forme nom@exemple.be."></p>
         <label for="tel">Votre téléphone (facultatif)</label>
-        <input id="tel" name="Téléphone" type="tel" autocomplete="tel" />
+        <input id="tel" name="Téléphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="081 00 00 00" />
+        <label for="matiere">Matière (facultatif)</label>
+        <select id="matiere" name="Matière">
+          <option value="">Je ne sais pas encore</option>
+          {matieres.map((m) => <option>{m.nom}</option>)}
+        </select>
         <label for="objet">Objet de votre demande</label>
         <textarea id="objet" name="Demande" rows="5" required aria-describedby="garde"></textarea>
+        <p class="champ__aide" id="objet-aide" data-erreur="Décrivez en une ou deux phrases l’objet de votre demande."></p>
         <p id="garde" class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
         <button class="bouton" type="submit">Préparer l’e-mail</button>
         <p class="garde">Le bouton ouvre votre messagerie avec votre texte. Rien n’est envoyé par ce site. Voir la <a href={u('mentions-legales/#donnees')}>protection des données</a>.</p>
+        <p class="formulaire__etat" role="status"></p>
       </form>
     </div>
   </section>
 </Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('form[data-endpoint]');
+  if (form) {
+    type Champ = HTMLInputElement | HTMLTextAreaElement;
+    const champs = [...form.querySelectorAll<Champ>('input[required], textarea[required]')];
+    const etat = form.querySelector<HTMLElement>('[role="status"]')!;
+    form.noValidate = true;
+    const verifier = (c: Champ) => {
+      const aide = document.getElementById(`${c.id}-aide`)!;
+      const ok = c.value.trim() !== '' && c.checkValidity();
+      const base = c.id === 'objet' ? 'garde ' : '';
+      aide.textContent = ok ? '' : aide.dataset.erreur!;
+      if (ok) { c.removeAttribute('aria-invalid'); if (base) c.setAttribute('aria-describedby', 'garde'); else c.removeAttribute('aria-describedby'); }
+      else { c.setAttribute('aria-invalid', 'true'); c.setAttribute('aria-describedby', base + aide.id); }
+      return ok;
+    };
+    champs.forEach((c) => {
+      c.addEventListener('blur', () => { if (c.value !== '' || c.hasAttribute('aria-invalid')) { c.dataset.vu = '1'; verifier(c); } });
+      c.addEventListener('input', () => { etat.textContent = ''; if (c.dataset.vu) verifier(c); });
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const faux = champs.filter((c) => { c.dataset.vu = '1'; return !verifier(c); });
+      if (faux.length) { etat.textContent = 'Rien n’a été envoyé. Complétez les champs signalés.'; faux[0].focus(); return; }
+      const lignes = [...new FormData(form)].filter(([, v]) => v !== '').map(([k, v]) => `${k} : ${v}`);
+      window.location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent('Demande de contact')}&body=${encodeURIComponent(lignes.join('\r\n'))}`;
+      etat.textContent = `Rien n’a été envoyé par ce site : envoyez l’e-mail depuis votre messagerie. Si elle ne s’est pas ouverte, écrivez à ${form.dataset.mail}.`;
+    });
+  }
+</script>

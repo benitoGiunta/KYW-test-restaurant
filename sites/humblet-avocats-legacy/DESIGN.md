@@ -31,4 +31,17 @@ Display Jost 300 (géométrique fine, parente du logo), corps Source Sans 3 400/
 - [x] 3. Deux comps capturées et choix écrit · preuve : `comp.md`
 - [x] 4. Stamp et critique pré-émission · preuve : `src/styles/page.css:1-7`
 - [x] 5. sloplint source · preuve : `.logs/hum-slop3.log`
-- [ ] 6. sloplint `--render`, reviews, motion · phases 2 et 3
+- [x] 6. sloplint `--render` sur 10 routes : 0 FAIL, 0 REFLEX, 0 WARN (waivers 44c, 59, 77, 78, 79, 49b) · preuve : `src/styles/page.css` (tête), `.logs/sloplint.log`
+- [x] 7. Fallback reduced motion, rien de caché sans script (27, 62) · preuve : `src/styles/base.css` (media reduce), `page.css:199-200`, menu ouvert sans JS (QA)
+- [x] 10a. Aucune `transition: all` ni géométrie · preuve : `page.css:51,88,193`
+- [x] 17. Hero en `dvh` (6a) · preuve : `page.css:82` · [x] 19, 20, 21, 22, 24. sans objet (pas de sticky, onglets, vidéo, reveal, tooltip, rotation)
+- [x] 23. États d'input (39a) · preuve : `page.css:168-178` · [x] 29. Aucun faux envoi (70) · preuve : `contact.astro` (status « Rien n’a été envoyé »)
+- [x] 30. Aucun SVG décoratif · [x] 48, 49. un signal par élément, `:active`, `:disabled`, 44 à 52 px · preuve : `page.css:189-198`
+- [x] 56, 58. un seul style de primaire rempli, une recette (carré) · [x] 63. `::selection`, caret, scrollbar · preuve : `base.css:3-6`
+- [x] 72. Responsive 320 à 1920 sans débordement, menu Popover sous 68rem (seuil calé sur la largeur de l'en-tête) · preuve : QA navigateur, `page.css:44-66`
+
+## Phase 2 : interactions
+- **Motion** : posture calme, aucune révélation (le site d'origine n'avait qu'un diaporama). Menu : fondu et 8 px ; boutons : couleur et 1 px ; fondu entre pages (`@view-transition`) ; tout coupé ou réduit en mouvement réduit.
+- **Signature** : les noms sous les trois chaises (centres 20,2 %, 49,3 %, 77,1 %), trait or qui s'élargit au survol ou au focus du nom ; la photo n'est jamais rognée en largeur, 15 % au plus en hauteur.
+- **États** : page Matières, trait or sur la matière visée par l'ancre ; formulaire validé au blur puis à la saisie, select « Matière » (liste du cabinet), message honnête après `mailto:`.
+- **Comp c1** : Masse = photo pleine largeur ; Intervalle = bande titre resserrée pour que la photo et les noms tiennent au premier écran à 1440 × 900 ; Entrée = aucune. Écart principal : titre passé de 84 à 68 px. Revue du héros auto-notée (`self`, pas de sous-agent) : ship.
