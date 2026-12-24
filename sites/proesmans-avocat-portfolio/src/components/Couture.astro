@@ -32,17 +32,17 @@ import { u } from '../lib/url';
 </section>
 
 <style is:global>
-  .portes { display: flex; flex-direction: column; min-height: calc(100svh - var(--h-header)); padding-bottom: calc(var(--u) * 2); background: linear-gradient(90deg, var(--craie) 50%, var(--petrole) 50%); }
-  /* Les deux battants : la ligne de partage des têtes suit --split (64 % au survol ou focus d'une porte). Les têtes
-     gardent leurs colonnes 50/50 et tiennent dans 36 % : aucune rangée ne saute. La couture, dessous, reste au milieu. */
+  .portes { --split: 50%; background: linear-gradient(90deg, var(--craie) var(--split), var(--petrole) var(--split)); transition: --split 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; flex-direction: column; min-height: calc(100svh - var(--h-header)); padding-bottom: calc(var(--u) * 2);  }
+  /* Les deux battants : toute la ligne de partage (fond et pointillé) suit --split (64 % au survol ou focus d'une porte). Les têtes
+     gardent leurs colonnes 50/50 et tiennent dans 36 % : aucune rangée ne saute. Les cartes restent centrées. */
   @property --split { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
-  .portes__tetes { --split: 50%; display: grid; grid-template-columns: 1fr 1fr; background: linear-gradient(90deg, var(--craie) var(--split), var(--petrole) var(--split)); transition: --split 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .portes__tetes { display: grid; grid-template-columns: 1fr 1fr; }
   @media (min-width: 900px) {
-    .portes__tetes:has(.porte--particulier:is(:hover, :focus-within)) { --split: 64%; }
-    .portes__tetes:has(.porte--entreprise:is(:hover, :focus-within)) { --split: 36%; }
+    .portes:has(.porte--particulier:is(:hover, :focus-within)) { --split: 64%; }
+    .portes:has(.porte--entreprise:is(:hover, :focus-within)) { --split: 36%; }
     .porte__intro { max-width: calc(36vw - var(--gutter) - 1rem); }
   }
-  @media (prefers-reduced-motion: reduce) { .portes__tetes { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .portes { transition: none; } }
   .porte { display: flex; flex-direction: column; align-items: flex-start; gap: var(--u); padding: clamp(1.25rem, 3svh, 2.5rem) var(--gutter) var(--u); background: transparent; }
   .porte--entreprise { align-items: flex-end; text-align: right; }
   .porte__titre { font-size: var(--t-porte); line-height: 1.02; max-width: 14ch; }
@@ -55,7 +55,7 @@ import { u } from '../lib/url';
   .porte__intro { color: var(--c-muted); }
   .couture { display: flex; flex-direction: column; flex: 1; justify-content: center; align-items: center; gap: var(--u); position: relative; padding: var(--u) var(--gutter) 0; }
   /* La ligne de partage : un pointillé sur le milieu, derrière les deux cartes, cousu de haut en bas à l'arrivée. */
-  .couture::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; translate: -1px 0; background: repeating-linear-gradient(to bottom, var(--soufre) 0 12px, transparent 12px 22px); transform-origin: 50% 0; }
+  .couture::before { content: ''; position: absolute; top: 0; bottom: 0; left: var(--split); width: 2px; translate: -1px 0; background: repeating-linear-gradient(to bottom, var(--soufre) 0 12px, transparent 12px 22px); transform-origin: 50% 0; }
   .couture__titre { position: relative; padding: 0.4em 1.2em; border-radius: 999px; background: var(--soufre); color: var(--encre); font-size: var(--t-s); font-weight: 700; line-height: 1.2; letter-spacing: 0; text-align: center; }
   .couture__fils { position: relative; display: grid; gap: var(--u); width: min(100%, 46rem); list-style: none; padding: 0; margin: 0; }
   .fil { padding: 0.75rem 1.25rem; border-radius: var(--radius); background: var(--craie); color: var(--encre); border: 1px solid rgb(21 21 21 / 0.16); text-align: center; }

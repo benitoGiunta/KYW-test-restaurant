@@ -25,3 +25,5 @@ Correction : Agent identifier-rectifier-site-avocat-v2, 3 par cabinet ; commits 
 - 24/12 19:40 : davreux-avocats corrigé (6 problèmes, 0 déontologie).
 - 24/12 19:47 : wallaw développé (cabinet Steinier/Leblanc ; prospect Alix Embrechts présentée comme avocate, lien à vérifier). Captures puis correction.
 - 24/12 19:57 : wallaw corrigé (2 problèmes, 0 déontologie).
+- 24/12 20:09 : proesmans-avocat développé (dernier de la file). Captures puis correction.
+- 24/12 20:21 : proesmans-avocat corrigé (2 mineurs). LOT 11 TERMINÉ (9 cabinets). Collecte lot 12 (run 20, saisie 083) lancée en sous-agent.
