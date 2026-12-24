@@ -1,0 +1,250 @@
+---
+import Base from '../layouts/Base.astro';
+import Ruler from '../components/Ruler.astro';
+import Posed from '../components/Posed.astro';
+import { Picture } from 'astro:assets';
+import nigiri from '../assets/photos/23-nigiri-saumon-noir.jpg';
+import california from '../assets/photos/18-california-roll-noir.jpg';
+import gyoza from '../assets/photos/21-gyoza-noir.jpg';
+import wakame from '../assets/photos/17-salade-wakame.jpg';
+import ramune from '../assets/photos/20-ramune.jpg';
+import asahi from '../assets/photos/22-biere-asahi.jpg';
+import matsu from '../assets/photos/03-menu-matsu.jpg';
+import chirashi from '../assets/photos/02-chirashi-bowl.jpg';
+import udon from '../assets/photos/10-udon-poulet.jpg';
+import { carte, menus, horaires, statusData, telephone, telHref, commande, adresse, ville, livraison, emporter, minPrix, itineraire } from '../data/site';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+const plat = (cat: string, num: string) => carte.find((c) => c.id === cat)!.plats.find((p) => p.num === num)!;
+const boisson = (cat: string, n: string) => carte.find((c) => c.id === cat)!.plats.find((p) => p.nom.startsWith(n))!;
+const comptoir = [
+  { img: california, alt: 'Deux california rolls posés sur fond noir', nom: 'Maki', prix: `dès ${minPrix('maki')}`, href: u('carte/#maki') },
+  { img: gyoza, alt: 'Raviolis grillés sur une feuille de salade', nom: plat('plats-chauds', '22').nom, prix: plat('plats-chauds', '22').prix, href: u('carte/#plats-chauds') },
+  { img: wakame, alt: "Salade d'algues dans un bol blanc, sauce à part", nom: plat('salades', '24').nom, prix: plat('salades', '24').prix, href: u('carte/#salades') },
+  { img: ramune, alt: 'Bouteille de Ramune au melon', nom: 'Ramune', prix: boisson('boissons', 'Ramune').prix, href: u('carte/#boissons') },
+  { img: asahi, alt: 'Bouteille et verre de bière Asahi', nom: 'Asahi', prix: boisson('bieres', 'Asahi').prix, href: u('carte/#bieres') },
+];
+const mMatsu = menus.find((m) => m.id === 'menu-matsu')!;
+const mChirashi = menus.find((m) => m.id === 'chirashi-bowl')!;
+const chauds = carte.find((c) => c.id === 'plats-chauds')!.plats.filter((p) => ['16', '17', '18', '19', '29', '31'].includes(p.num ?? ''));
+---
+<Base page="accueil" title="Accueil" description="Yayami Sushi, rue de Bruxelles 15 à Namur : nigiri, maki, temaki, udon et gyoza. À emporter (−10 %) ou livré gratuitement dès 30 €. Ouvert tous les jours, midi et soir.">
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="hero__fig" aria-hidden="false">
+      <Picture src={nigiri} alt="Nigiri au saumon posé sur une laque noire, son reflet en dessous" formats={['avif', 'webp']} widths={[640, 960, 1280]} sizes="(min-width: 860px) 82vw, 100vw" loading="eager" fetchpriority="high" decoding="sync" />
+    </div>
+    <div class="hero__horizon" aria-hidden="true"></div>
+    <div class="wrap hero__in">
+      <div class="hero__top">
+        <p class="label kicker"><span class="mark" aria-hidden="true"></span>{adresse} · Namur</p>
+        <h1 id="h-hero" class="display">Sushi,<br />udon,<br />gyoza.</h1>
+      </div>
+      <div class="hero__bottom">
+        <div class="hero__ruler"><Ruler services={horaires[0].services} label="Ouvert tous les jours" live /></div>
+        <div class="hero__copy">
+          <p class="status" data-status={statusData} hidden><span class="status__dot" aria-hidden="true"></span><span data-status-text></span></p>
+          <p class="lede">Nigiri, maki, temaki et plats chauds, tous les jours de 12 à 14 h et de 18 à 22 h. À emporter ou livrés.</p>
+          <div class="actions">
+            <a class="btn btn--primary" href={commande} rel="noopener">Commander en ligne <span class="arr" aria-hidden="true">→</span></a>
+            <a class="btn" href={telHref}>Appeler le {telephone}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section comptoir" aria-labelledby="h-comptoir">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label kicker"><span class="mark" aria-hidden="true"></span>Sur le comptoir</p>
+        <h2 id="h-comptoir" class="h1">Froid, chaud,<br />à boire.</h2>
+      </div>
+    </div>
+    <div class="strip-wrap">
+      <ul class="strip wrap">
+        {comptoir.map((c) => (
+          <li class="strip__item">
+            <a href={c.href} class="strip__link">
+              <span class="strip__obj"><Picture src={c.img} alt={c.alt} formats={['avif', 'webp']} widths={[360, 640]} sizes="(min-width: 860px) 20vw, 62vw" loading="lazy" /></span>
+              <span class="strip__name h3 sig">{c.nom}</span>
+              <span class="strip__price mono">{c.prix}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="strip__horizon" aria-hidden="true"></div>
+    </div>
+    <div class="wrap strip__more"><a class="lnk label" href={u('carte/')}>Toute la carte, {carte.reduce((n, c) => n + c.plats.length, 0)} références →</a></div>
+  </section>
+
+  <section class="section menus-teaser rule-top" aria-labelledby="h-menus">
+    <div class="wrap mt">
+      <div class="mt__head sec-head">
+        <p class="label kicker"><span class="mark" aria-hidden="true"></span>Menus & boxes</p>
+        <h2 id="h-menus" class="h1">Un plateau,<br />un prix.</h2>
+        <p class="prose">Neuf compositions, du Menu Miyako à {menus.find((m) => m.id === 'menu-miyako')!.prix} à la Sakana Box à {menus.find((m) => m.id === 'sakana-box')!.prix}.</p>
+        <a class="btn" href={u('menus/')}>Voir les menus <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+      {[{ m: mMatsu, img: matsu, alt: 'Plateau du Menu Matsu : sushi saumon, thon, crevette, anguille et maki saumon' }, { m: mChirashi, img: chirashi, alt: 'Chirashi bowl : riz, saumon, thon, crevettes, avocat, omelette' }].map((x, i) => (
+        <a class:list={['mt__item', `mt__item--${i}`]} href={u(`menus/#${x.m.id}`)}>
+          <Posed src={x.img} alt={x.alt} ratio="4/3" sizes="(min-width: 860px) 30vw, 100vw" />
+          <span class="mt__row"><span class="h3 sig">{x.m.nom}</span><span class="mono">{x.m.prix}</span></span>
+          {x.m.contenu.length > 0 && <span class="mt__desc">{x.m.contenu.map((c) => `${c.n} ${c.quoi}`).join(' · ')}</span>}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section chauds rule-top" aria-labelledby="h-chauds">
+    <div class="wrap ch">
+      <a class="ch__img" href={u('carte/#plats-chauds')} aria-label="Plats chauds, voir la carte">
+        <Posed src={udon} alt="Nouilles udon sautées au poulet, sésame" ratio="4/3" sizes="(min-width: 860px) 50vw, 100vw" />
+      </a>
+      <div class="ch__txt">
+        <p class="label kicker"><span class="mark" aria-hidden="true"></span>Plats chauds</p>
+        <h2 id="h-chauds" class="h1">Udon sautées,<br />riz japonais.</h2>
+        <ul class="ch__list">
+          {chauds.map((p) => <li><span class="mono ch__num">{p.num}</span><span>{p.nom}{p.desc && <span class="ch__desc"> · {p.desc}</span>}</span><span class="mono">{p.prix}</span></li>)}
+        </ul>
+        <a class="lnk label" href={u('carte/#plats-chauds')}>Les {carte.find((c) => c.id === 'plats-chauds')!.plats.length} plats chauds →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="h-band">
+    <div class="wrap band__in">
+      <h2 id="h-band" class="sr-only">Commander</h2>
+      <div class="band__cell">
+        <p class="band__big h2">{emporter}</p>
+        <p class="band__txt">en venant chercher votre commande sur place.</p>
+      </div>
+      <div class="band__cell">
+        <p class="band__big h2">0&nbsp;€</p>
+        <p class="band__txt">de livraison dès {livraison.seuil}, codes postaux <span class="mono">{livraison.codes.join(' · ')}</span>.</p>
+      </div>
+      <div class="band__cell">
+        <p class="label">{adresse}, {ville}</p>
+        <p class="band__txt"><a class="lnk" href={itineraire} rel="noopener">Itinéraire</a> · <a class="lnk" href={u('infos/')}>Infos pratiques</a></p>
+        <div class="actions"><a class="btn btn--primary" href={commande} rel="noopener">Commander en ligne <span class="arr" aria-hidden="true">→</span></a></div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* --- Héros : l'objet sur l'horizon --- */
+  .hero { position: relative; overflow: clip; }
+  .hero__fig { position: relative; view-transition-name: hero; background: var(--surface); }
+  .hero__fig :global(img) { mix-blend-mode: lighten; }
+  .hero__fig :global(img) { width: 100%; height: auto; }
+  .hero__horizon { position: absolute; left: 0; right: 0; height: 1px; background: var(--line-soft); }
+  .hero__in { position: relative; }
+  .hero__top { padding-top: 12px; }
+  .hero__top .display { margin-top: 18px; }
+  .hero__copy { display: grid; gap: 20px; margin-top: 28px; }
+  .hero__ruler { margin-top: 8px; }
+
+  @media (max-width: 859px) {
+    .hero { display: flex; flex-direction: column; }
+    .hero__in { display: contents; }
+    .hero__top { order: 1; width: min(100% - 2 * var(--margin), var(--content)); margin-inline: auto; }
+    .hero__fig { order: 2; margin-top: 8px; }
+    .hero__fig :global(img) { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 70%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 70%, transparent); }
+    .hero__horizon { display: none; }
+    .hero__bottom { order: 3; width: min(100% - 2 * var(--margin), var(--content)); margin-inline: auto; margin-top: -14%; position: relative; }
+  }
+  @media (min-width: 860px) {
+    .hero { height: clamp(640px, calc(100svh - 96px), 880px); }
+    .hero__fig { position: absolute; inset: 0 0 0 auto; height: 100%; aspect-ratio: 1280 / 929; max-width: none; }
+    .hero__fig :global(picture), .hero__fig :global(img) { height: 100%; width: 100%; object-fit: cover; }
+    .hero__fig::after { content: ''; position: absolute; inset: 0; background:
+      linear-gradient(to right, var(--surface) 0%, color-mix(in oklab, var(--surface) 70%, transparent) 22%, transparent 48%),
+      linear-gradient(to top, var(--surface) 0%, transparent 18%),
+      linear-gradient(to bottom, var(--surface) 0%, transparent 10%); pointer-events: none; }
+    .hero__horizon { top: 57%; }
+    .hero__in { position: absolute; inset: 0; display: grid; grid-template-rows: 57% 43%; width: min(100% - 2 * var(--margin), var(--content)); }
+    .hero__top { align-self: end; padding-bottom: 36px; }
+    .hero__bottom { align-self: start; }
+    .hero__ruler { margin-top: -14px; }
+    .hero__copy { grid-template-columns: minmax(0, 30rem); }
+  }
+
+  /* Entrée unique (rare : arrivée sur l'accueil) — l'horizon se trace, les services s'allument */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__horizon { animation: draw 1100ms var(--ease-draw) 150ms both; }
+    .hero :global(.ruler__seg) { animation: light 520ms var(--ease-out) both; animation-delay: 900ms; }
+    .hero :global(.ruler__seg:nth-of-type(2)) { animation-delay: 1020ms; }
+    .hero__top .display { animation: rise 520ms var(--ease-settle) 120ms both; }
+    .hero__copy { animation: fade 520ms var(--ease-out) 700ms both; }
+    @keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes light { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  }
+
+  /* --- Bande du comptoir : objets sur une seule ligne --- */
+  .strip-wrap { position: relative; }
+  .strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--gutter); align-items: end; }
+  .strip__link { display: grid; text-decoration: none; }
+  .strip__obj { display: block; aspect-ratio: 1280 / 929; overflow: hidden; background: var(--surface); position: relative; }
+  .strip__obj :global(img) { width: 100%; height: 100%; object-fit: cover; transform: scale(1.18); mix-blend-mode: lighten; transition: transform 420ms var(--ease-settle), filter 420ms var(--ease-settle); }
+    .strip__name { margin-top: 28px; display: block; }
+  .strip__price { color: var(--ink-muted); margin-top: 2px; transition: color 200ms ease; }
+  .strip__horizon { display: none; }
+  .strip-wrap[style] .strip__horizon { display: block; position: absolute; left: 0; right: 0; height: 1px; background: var(--line-soft); top: calc(var(--obj-h, 0px)); }
+  .strip__more { margin-top: 48px; }
+  @media (hover: hover) and (pointer: fine) {
+    .strip__link:hover .strip__obj :global(img) { transform: scale(1.18) translateY(-5px); filter: brightness(1.1); }
+    .strip__link:hover .strip__price, .mt__item:hover .mono { color: var(--ink); }
+    .strip__link:hover .strip__obj :global(img) { transform: scale(1.18) translateY(-8px); filter: brightness(1.12); }
+  }
+  @media (max-width: 859px) {
+    .strip { grid-auto-columns: 62%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 8px; width: 100%; padding-inline: var(--margin); scroll-padding-inline: var(--margin); }
+    .strip__item { scroll-snap-align: start; }
+  }
+
+  /* --- Menus --- */
+  .mt { display: grid; gap: 56px var(--gutter); grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .mt__head, .mt__item { grid-column: 1 / -1; }
+  .mt__item { display: grid; gap: 10px; text-decoration: none; }
+  .mt__row { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; margin-top: 8px; }
+  .mt__desc { color: var(--ink-muted); font-size: 0.95rem; max-width: 46ch; }
+  .mt__head { align-content: start; }
+  .mt__head .btn { justify-self: start; }
+  @media (min-width: 860px) {
+    .mt__head { grid-column: 1 / span 4; }
+    .mt__item--0 { grid-column: 6 / span 4; }
+    .mt__item--1 { grid-column: 10 / span 3; margin-top: 120px; }
+  }
+
+  /* --- Plats chauds --- */
+  .ch { display: grid; gap: 48px var(--gutter); grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; }
+  .ch__img, .ch__txt { grid-column: 1 / -1; }
+  .ch__img { display: block; }
+  .ch__txt { display: grid; gap: 22px; }
+  .ch__list { border-top: 1px solid var(--line-soft); }
+  .ch__list li { display: grid; grid-template-columns: 2.5rem 1fr auto; gap: 12px; padding-block: 12px; border-bottom: 1px solid var(--line-soft); align-items: baseline; }
+  .ch__num, .ch__desc { color: var(--ink-muted); }
+  @media (min-width: 860px) {
+    .ch__img { grid-column: 1 / span 6; }
+    .ch__txt { grid-column: 8 / span 5; }
+  }
+
+  /* --- Bandeau pratique (graphite) --- */
+  .band { background: var(--surface-raised); }
+  .band__in { display: grid; gap: 40px var(--gutter); padding-block: 64px; grid-template-columns: 1fr; }
+  .band__cell { display: grid; gap: 10px; align-content: start; }
+  .band__big { font-size: clamp(2.2rem, 1.6rem + 2vw, 3.2rem); }
+  .band__txt { color: var(--ink-muted); max-width: 36ch; }
+  .band .actions { margin-top: 10px; }
+  @media (min-width: 860px) { .band__in { grid-template-columns: 1fr 1.3fr 1.2fr; } }
+</style>
+
+<script>
+  // Aligne l'horizon commun de la bande sur le bas des objets (sans JS : chaque objet garde son cadre).
+  const wrap = document.querySelector<HTMLElement>('.strip-wrap');
+  const obj = wrap?.querySelector<HTMLElement>('.strip__obj');
+  const set = () => { if (wrap && obj) wrap.style.setProperty('--obj-h', `${obj.getBoundingClientRect().bottom - wrap.getBoundingClientRect().top}px`); };
+  set(); addEventListener('resize', set, { passive: true });
+</script>

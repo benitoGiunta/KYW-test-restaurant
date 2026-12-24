@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import Posed from '../components/Posed.astro';
+import { Picture } from 'astro:assets';
+import lead from '../assets/photos/21-gyoza-noir.jpg';
+import nigiri from '../assets/photos/23-nigiri-saumon-noir.jpg';
+import california from '../assets/photos/18-california-roll-noir.jpg';
+import chirashi from '../assets/photos/02-chirashi-bowl.jpg';
+import udon from '../assets/photos/13-udon-boeuf.jpg';
+import tempura from '../assets/photos/14-tempura-crevettes.jpg';
+import brochette from '../assets/photos/15-brochette-grillee.jpg';
+import canard from '../assets/photos/16-canard-legumes.jpg';
+import ramune from '../assets/photos/20-ramune.jpg';
+import asahi from '../assets/photos/22-biere-asahi.jpg';
+import wakame from '../assets/photos/17-salade-wakame.jpg';
+import { carte, menus, emporter, livraison, adresse, ville, commande, telHref, telephone } from '../data/site';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const cat = (id: string) => carte.find((c) => c.id === id)!;
+const n = (id: string) => cat(id).plats.length;
+const nigiriNoms = cat('nigiri').plats.map((p) => p.nom.toLowerCase());
+const ramunes = cat('boissons').plats.map((p) => p.nom.replace('Ramune ', ''));
+const bieres = cat('bieres').plats.map((p) => p.nom);
+---
+<Base page="comptoir" title="Le comptoir" description="Ce que prépare Yayami Sushi, rue de Bruxelles à Namur : le froid (nigiri, maki, temaki, chirashi), le chaud (udon, riz japonais, gyoza, tempura, yakitori), à emporter ou livré.">
+  <section class="head wrap">
+    <div class="head__txt">
+      <p class="label kicker"><span class="mark" aria-hidden="true"></span>Le comptoir</p>
+      <h1 class="h1">Deux côtés<br />d’une même<br />carte.</h1>
+      <p class="lede">Le froid, le chaud, et ce qu’on boit avec. Rue de Bruxelles 15, à Namur.</p>
+    </div>
+    <div class="head__img"><Posed src={lead} blend alt="Raviolis grillés (gyoza) sur une feuille de salade, fond noir" ratio="1280/929" sizes="(min-width: 860px) 50vw, 100vw" eager vt="hero" /></div>
+  </section>
+
+  <section class="side wrap" aria-labelledby="h-froid">
+    <div class="side__txt">
+      <p class="label"><span class="mono">01</span> · Le froid</p>
+      <h2 id="h-froid" class="h2">Nigiri, maki,<br />temaki.</h2>
+      <div class="prose">
+        <p>{n('nigiri')} nigiri, servis par deux : {nigiriNoms.slice(0, -1).join(', ')} et {nigiriNoms.at(-1)}. {n('maki')} maki, de l’avocat au dragon roll. {n('temaki')} temaki, de la crevette à l’anguille.</p>
+        <p>Et le chirashi bowl, servi en bol, à {menus.find((m) => m.id === 'chirashi-bowl')!.prix}.</p>
+      </div>
+      <a class="lnk label" href={`${base}carte/#nigiri`}>Nigiri, maki, temaki →</a>
+    </div>
+    <div class="side__imgs">
+      <Posed class="si si--a settle" src={nigiri} blend alt="Nigiri au saumon" ratio="1280/929" sizes="(min-width: 860px) 34vw, 100vw" hover />
+      <Posed class="si si--b settle" src={chirashi} alt="Chirashi bowl" ratio="4/3" sizes="(min-width: 860px) 22vw, 60vw" hover />
+    </div>
+  </section>
+
+  <section class="side side--rev wrap" aria-labelledby="h-chaud">
+    <div class="side__txt">
+      <p class="label"><span class="mono">02</span> · Le chaud</p>
+      <h2 id="h-chaud" class="h2">Sauté,<br />grillé.</h2>
+      <div class="prose">
+        <p>Nouilles udon sautées au poulet, au bœuf, aux scampis ou aux légumes. Riz japonais sauté. Raviolis grillés, tempura de crevettes, brochettes, yakitori bœuf au fromage, karaage piquant, canard grillé aux légumes.</p>
+      </div>
+      <a class="lnk label" href={`${base}carte/#plats-chauds`}>Les {n('plats-chauds')} plats chauds →</a>
+    </div>
+    <div class="grid4">
+      {[{ s: udon, a: 'Nouilles udon sautées au bœuf' }, { s: tempura, a: 'Tempura de crevettes et sauce' }, { s: brochette, a: 'Brochette grillée au sésame' }, { s: canard, a: 'Canard grillé aux légumes' }].map((x) => (
+        <Posed class="settle" src={x.s} alt={x.a} ratio="1/1" sizes="(min-width: 860px) 18vw, 45vw" reflect={false} hover />
+      ))}
+    </div>
+  </section>
+
+  <section class="drinks" aria-labelledby="h-boire">
+    <div class="wrap drinks__head">
+      <p class="label"><span class="mono">03</span> · À côté</p>
+      <h2 id="h-boire" class="h2">À boire, à partager.</h2>
+    </div>
+    <div class="wrap shelf">
+      {[{ s: wakame, a: "Salade d'algues", t: 'Salades', d: `${n('salades')} salades, dont algues, saumon et canard` }, { s: ramune, a: 'Ramune', t: 'Ramune', d: ramunes.join(', ') }, { s: asahi, a: 'Asahi', t: 'Bières', d: bieres.join(', ') }].map((x) => (
+        <figure class="shelf__item settle">
+          <span class="shelf__obj"><Picture src={x.s} alt={x.a} formats={['avif', 'webp']} widths={[420, 720]} sizes="(min-width: 860px) 30vw, 90vw" loading="lazy" /></span>
+          <figcaption><span class="h3">{x.t}</span><span class="shelf__d">{x.d}</span></figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="out wrap" aria-labelledby="h-out">
+    <p class="label"><span class="mono">04</span> · Emporter, livrer</p>
+    <h2 id="h-out" class="h2">Chez vous ou sur le pouce.</h2>
+    <dl class="out__grid">
+      <div><dt class="label">À emporter</dt><dd><span class="out__big h1">{emporter}</span>en venant chercher sur place, {adresse}.</dd></div>
+      <div><dt class="label">Livraison</dt><dd><span class="out__big h1">{livraison.seuil}</span>minimum pour une livraison offerte, à {ville.split(' ')[1]} et alentours : <span class="mono">{livraison.codes.join(' · ')}</span>.</dd></div>
+    </dl>
+    <div class="actions">
+      <a class="btn btn--primary" href={commande} rel="noopener">Commander en ligne <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn" href={telHref}>Appeler le {telephone}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { display: grid; gap: 32px var(--gutter); padding-block: 40px 120px; align-items: end; }
+  .head__txt { display: grid; gap: 22px; }
+  @media (min-width: 860px) { .head { grid-template-columns: 5fr 6fr; padding-top: 72px; } }
+
+  .side { display: grid; gap: 48px var(--gutter); padding-block: 96px; border-top: 1px solid var(--line-soft); align-items: start; }
+  .side__txt { display: grid; gap: 22px; align-content: start; }
+  .side__imgs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); align-items: end; }
+  :global(.si--a) { grid-column: 1 / -1; }
+  :global(.si--b) { grid-column: 2; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+  @media (min-width: 860px) {
+    .side { grid-template-columns: 5fr 7fr; column-gap: 72px; }
+    .side--rev .side__txt { order: 2; }
+    .side__imgs { grid-template-columns: 3fr 2fr; }
+    :global(.si--a) { grid-column: 1; }
+    :global(.si--b) { grid-column: 2; margin-bottom: 64px; }
+  }
+
+  .drinks { border-top: 1px solid var(--line-soft); padding-block: 96px; }
+  .drinks__head { display: grid; gap: 18px; margin-bottom: 48px; }
+  .shelf { display: grid; gap: 40px var(--gutter); position: relative; }
+  .shelf__obj { display: block; aspect-ratio: 1280 / 929; background: var(--surface); overflow: hidden; border-bottom: 1px solid var(--line-soft); }
+  .shelf__obj :global(img) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: lighten; transition: transform 420ms var(--ease-settle), filter 420ms var(--ease-settle); }
+  .shelf figcaption { display: grid; gap: 4px; margin-top: 16px; }
+  .shelf__d { color: var(--ink-muted); }
+  @media (hover: hover) and (pointer: fine) {
+    .shelf__item:hover .shelf__obj :global(img) { transform: translateY(-5px); filter: brightness(1.08); }
+  }
+  @media (min-width: 860px) { .shelf { grid-template-columns: repeat(3, 1fr); } }
+
+  .out { display: grid; gap: 22px; border-top: 1px solid var(--line-soft); padding-top: 96px; justify-items: start; }
+  .out__grid { display: grid; gap: 40px var(--gutter); width: 100%; margin-block: 24px 16px; }
+  .out__grid dd { margin: 10px 0 0; color: var(--ink-muted); max-width: 40ch; }
+  .out__big { display: block; color: var(--ink); margin-bottom: 8px; }
+  @media (min-width: 860px) { .out__grid { grid-template-columns: 1fr 1fr; } }
+</style>

@@ -1,0 +1,25 @@
+---
+// Image « posée » sur un filet d'horizon, avec son reflet décoratif.
+import { Picture, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  src: ImageMetadata; alt: string; ratio?: string; sizes?: string; caption?: string;
+  eager?: boolean; reflect?: boolean; position?: string; vt?: string; hover?: boolean; class?: string; blend?: boolean;
+}
+const { src, alt, ratio = '4/3', sizes = '(min-width: 860px) 40vw, 100vw', caption, eager = false, reflect, position = 'center', vt, hover = false, class: cls = '', blend = false } = Astro.props;
+const refl = (reflect ?? !blend) ? await getImage({ src, width: 640, format: 'webp' }) : null;
+---
+<figure class:list={['posed', hover && 'posed--hover', blend && 'posed--blend', cls]}>
+  <div class="posed__img" style={`aspect-ratio:${ratio};${vt ? `view-transition-name:${vt};` : ''}`}>
+    <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding={eager ? 'sync' : 'async'}
+      style={`object-position:${position}`} />
+  </div>
+  <div class="posed__line"></div>
+  {refl && (
+    <div class="posed__refl" aria-hidden="true" style={`--ar:${ratio}`}>
+      <img src={refl.src} alt="" width="640" height="480" loading="lazy" decoding="async" style={`object-position:${position}`} />
+    </div>
+  )}
+  {caption && <figcaption class="label">{caption}</figcaption>}
+</figure>

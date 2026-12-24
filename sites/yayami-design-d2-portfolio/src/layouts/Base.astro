@@ -1,0 +1,123 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import logo from '../assets/logo.png';
+import fUnb from '../fonts/unbounded-var.woff2?url';
+import fIns from '../fonts/instrument-sans-var.woff2?url';
+import { nom, telephone, telHref, commande, adresse, ville, horaires, horairesUniformes } from '../data/site';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'menus' | 'comptoir' | 'infos'; }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+const nav = [
+  { id: 'carte', href: u('carte/'), t: 'La carte', c: 'Carte' },
+  { id: 'menus', href: u('menus/'), t: 'Menus & boxes', c: 'Menus' },
+  { id: 'comptoir', href: u('comptoir/'), t: 'Le comptoir', c: 'Comptoir' },
+  { id: 'infos', href: u('infos/'), t: 'Infos pratiques', c: 'Infos' },
+];
+const site = Astro.site ? new URL(base, Astro.site) : null;
+const canonical = site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const og = site ? new URL(`og/${page}.jpg`, site).href : u(`og/${page}.jpg`);
+const fullTitle = page === 'accueil' ? `${nom} · Sushi et cuisine japonaise, rue de Bruxelles, Namur` : `${title} · ${nom}, Namur`;
+const svc = horaires[0].services.map((s) => s.texte).join(' · ');
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  {canonical && <link rel="canonical" href={canonical} />}
+  <meta name="theme-color" content="#0c0a08" />
+  <link rel="preload" href={fUnb} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={fIns} as="font" type="font/woff2" crossorigin />
+  <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  {canonical && <meta property="og:url" content={canonical} />}
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom} : ${title}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+</head>
+<body data-page={page}>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-head">
+    <div class="wrap site-head__in">
+      <a class="brand" href={u()} aria-label={`${nom}, accueil`} aria-current={page === 'accueil' ? 'page' : undefined}>
+        <Image src={logo} alt="" width={368} height={60} loading="eager" />
+      </a>
+      <a class="btn btn--primary nav-cta" href={commande} rel="noopener">Commander</a>
+      <nav class="nav" aria-label="Navigation principale">
+        <ul>
+          {nav.map((n) => <li><a href={n.href} aria-current={page === n.id ? 'page' : undefined}><span class="t-long">{n.t}</span><span class="t-court" aria-hidden="true">{n.c}</span></a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <footer class="site-foot">
+    <div class="wrap site-foot__grid">
+      <div class="site-foot__brand">
+        <Image class="foot-word" src={logo} alt={nom} width={300} height={49} />
+        <address class="foot-addr">{adresse}<br />{ville}</address>
+      </div>
+      <div class="site-foot__col">
+        <h2 class="label">Commander</h2>
+        <ul>
+          <li><a class="lnk" href={commande} rel="noopener">En ligne</a></li>
+          <li><a class="lnk mono" href={telHref}>{telephone}</a></li>
+        </ul>
+      </div>
+      <div class="site-foot__col">
+        <h2 class="label">Pages</h2>
+        <ul>
+          {nav.map((n) => <li><a class="lnk" href={n.href}>{n.t}</a></li>)}
+        </ul>
+      </div>
+      <div class="site-foot__hours">
+        <h2 class="label">{horairesUniformes ? 'Tous les jours' : 'Horaires'}</h2>
+        <p class="mono">{svc}</p>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+  <script>
+    // État « ouvert maintenant » (heure de Bruxelles) : amélioration progressive.
+    const fmt = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', weekday: 'long', hour: '2-digit', minute: '2-digit', hour12: false });
+    const parts = Object.fromEntries(fmt.formatToParts(new Date()).map((p) => [p.type, p.value]));
+    const now = Number(parts.hour) % 24 + Number(parts.minute) / 60;
+    const jour = String(parts.weekday);
+    document.querySelectorAll<HTMLElement>('[data-ruler="live"]').forEach((r) => {
+      r.style.setProperty('--now', String(now));
+      r.dataset.now = '';
+    });
+    document.querySelectorAll<HTMLElement>('[data-status]').forEach((el) => {
+      const svc = JSON.parse(el.dataset.status || '{}')[jour] as [number, number][] | undefined;
+      if (!svc) return;
+      const open = svc.some(([a, b]) => now >= a && now < b);
+      const next = svc.find(([a]) => a > now);
+      const hm = (h: number) => `${Math.floor(h)} h${h % 1 ? String(Math.round((h % 1) * 60)).padStart(2, '0') : ''}`;
+      const t = el.querySelector('[data-status-text]');
+      if (t) t.textContent = open ? `Ouvert, jusqu’à ${hm(svc.find(([a, b]) => now >= a && now < b)![1])}` : next ? `Fermé, réouverture à ${hm(next[0])}` : 'Fermé, à demain';
+      el.dataset.open = String(open);
+      el.hidden = false;
+    });
+    document.querySelectorAll<HTMLElement>('[data-today]').forEach((el) => {
+      if (el.dataset.today === jour) el.setAttribute('aria-current', 'date');
+    });
+  </script>
+</body>
+</html>
