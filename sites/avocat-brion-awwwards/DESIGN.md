@@ -26,7 +26,8 @@
 - Palette : `ground` #e8ebe9 (pierre de taille du quai), `ink` #0e2422 (Meuse à l'ombre), `muted` #445854, `line` #a9b6b1, `accent` #1d37c4 (stylo à bille), `curtain` #0e2422. Ni crème et terracotta, ni marine et or.
 - Typo : Bricolage Grotesque (display) et Atkinson Hyperlegible Next (texte, choisie pour la lisibilité), 2 fichiers préchargés. Échelle `--t-mega` à `--t-xs`, corps 17 à 19 px.
 - Grille 12 colonnes (4 au téléphone), lignes fortes aux colonnes 5 et 9. Trois espacements (`serre`, `ample`, `large`). Rayon 0.
-- Mouvement (phase 2) : easing de l'engine ; tracé de case 0,5 s, décalage 60 ms ; hovers : boutons (inversion de fond), index des matières (paraphe qui apparaît), liens (soulignement qui s'écarte). Repos : immobile, décision assumée (un accord donné ne bouge plus ; public en stress).
+- Mouvement (phase 2, fait) : easing de l'engine (`ease.soft` pour les tracés, `ease.inOut` pour le fil et le rideau) ; tracé de case 0,5 s, décalage 60 ms, descente du fil 0,35 s. Trois traitements de survol : boutons (un trait d'encre remplit le bouton de gauche à droite), index des matières et case du pied (le paraphe se trace), liens (soulignement qui s'écarte et s'épaissit ; nav : trait d'encre qui se tire sous le mot). Repos : tout ce qui est validé reste immobile (un accord donné ne bouge plus ; public en stress) ; seule la case vide du visiteur (pied, 404) a une plume qui bat, en pause hors écran. `idleMotion` attendu à false en haut de l'accueil : immobilité décidée.
+- Signature (phase 2, fait) : module pilote `src/motion/accord.ts` ; dans le hero, les trois cases se paraphent l'une après l'autre avec l'intro et le fil descend de case en case ; ailleurs (cabinet, fiches) à l'entrée dans l'écran ; survoler une étape la re-paraphe ; survoler ou focaliser « Prendre rendez-vous » au pied paraphe la case du visiteur. Transition de page : un trait d'encre barre l'écran de gauche à droite, la case se paraphe au centre, la page suivante se découvre vers la droite (0,85 s aller, 0,6 s retour).
 - Compositions : hero asymétrique (titre et fil), bandeau plein cadre, index et registre, déclaration (devise), paire asymétrique, pied final avec case. Mobile : titre, appel, puis fil.
 
 ```
@@ -45,8 +46,37 @@ Un modèle générique mettrait une balance, du marine et trois cartes : remplac
 - [x] 2. Aucun exemple travaillé : § Concepts.
 - [x] 3. Concept Card avec verbe : § Concept Card.
 - [x] 4. Concept au pied (`Footer.astro`), matières (`matieres.astro`), rendez-vous (lien depuis les fiches ; la page elle-même reste sobre), 404 « Page non validée » (`404.astro`, case vide).
-- [ ] 5. Moment signature : accroches posées (`Case.astro`), animation en phase 2.
+- [x] 5. Moment signature : `src/motion/accord.ts` (fil paraphé dans l'intro, l. 46 à 64 ; rideau l. 94 à 107).
 - [x] 6. Palette 6 rôles et références : `tokens.css`.
 - [x] 7. Aucun des défauts à éviter : § Système.
 - [x] 8. Test de généricité : § Généricité.
-- [ ] 9. Détails : favicon (`public/favicon.svg`), OG (`public/og.png`), pied, 404 faits ; sélection et focus en place via `engine.css` (sélection en encre, pas en accent : à ajuster).
+- [x] 9. Détails : favicon (`public/favicon.svg`), OG (`public/og.png`), pied, 404 ; sélection dans l'accent (`site.css:137`), focus accent (`engine.css:33`).
+
+## Sur-utilisation de la skill (phase 2)
+- [x] 19. Menu mobile : `Header.astro:15` (`aria-expanded`, `aria-controls`), overlay plein écran `.menu`, focus piégé et Échap (`motion/menu.ts:34-41`), focus rendu au bouton (`menu.ts:30`) ; contrôle Playwright 390 : ouvert, focus sur « Fermer », 7 Tab restent dans le menu, Échap ferme et rend le focus.
+- [x] 20. Engine verbatim, `engine/astro.ts`, `start(setup)` (`Base.astro:63`), `transition:persist` sur `#curtain` (`Base.astro:55`) ; ni `#gl` ni `#cursor` (pas de GL ni de follower, décision), `transition:animate="none"` sur `<html>` (`Base.astro:26`).
+- [x] 21. Une horloge : grep `addEventListener('scroll'` et `requestAnimationFrame` dans `src/motion`, `src/pages`, `src/components` : 0 ; repos par `gsap.ticker` (`accord.ts:23`).
+- [x] 22. Code de page dans `onPage()` avec nettoyage (`accord.ts:40`, retour l. 89 ; `menu.ts:5`, retour l. 48).
+- [x] 23. Aucune CSS `transform` sur élément GSAP : grep `transform:` dans `site.css` : 0 ; le fil passe par `scale: 1 var(--fil)` sur un pseudo-élément.
+- [x] 24. Module pilote `accord.ts` : variable unique (avancement du paraphe), pointeur (l. 62 et 83), `startIdle()` (l. 23).
+- [x] 25. Loader : aucun, décidé (Concept Card : le téléphone doit être là tout de suite).
+- [x] 26. Transition du concept ≤ 1 s par sens : 0,55 + 0,3 s aller, 0,6 s retour (`accord.ts:101-105`).
+- [x] 27. Intro `data-intro` sur h1, chapeau, actions et fil de chaque page ; contrôle 1440 : h1 visible, trois cases paraphées (`strokeDashoffset` 0) à 3 s.
+- [x] 28. Épinglages : aucun (pas de pin ni de scrub ; fil joué une fois).
+- [x] 29. Repli statique : `html:not(.motion)` laisse cases paraphées et fil tracé (CSS sous `.motion` seulement, `site.css:140-141`), rideau en fondu ; contrôle réduit : `hidden` 0, cases à 0.
+- [x] 30. Copies décoratives : aucune ; initiales `aria-hidden` (`cabinet.astro`).
+- [x] 31. Une famille d'easing (`ease.*`), tracé 0,5 s, stagger 60 ms.
+- [x] 32. Trois traitements dans le verbe (remplir, parapher, souligner) : `site.css:32`, `:82`, `:26`.
+- [x] 33. Survols sous `(hover: hover)` et doublés sur `:focus-visible` (`site.css:26-33`, `:50-51`, `:82-85`, `:90-91`, `:118-119`, `:157-158`) ; le trait des boutons reste visible en réduit (transition de fond, pas de mouvement).
+- [x] 34. Liens texte soulignés au repos (`.lien`, `.registre a`).
+- [ ] 35. `hover.noHoverChange` : à prouver par `report.json` (phase 3).
+- [x] 36. Immobilité écrite (§ Système, Mouvement) ; plume de la case vide hors du premier écran.
+- [x] 37. Curseur natif conservé (pas de follower) ; rien ne dépend du hover au toucher (re-paraphe et case du pied sont des bonus ; le focus fait la même chose).
+- [x] 38. Pas de blur, pas de `box-shadow`, pas de `will-change`.
+- [x] 39. Réduit : contrôle Playwright `reducedMotion: reduce` : `motion` false, `lenis` false, h1 visible, 0 élément caché.
+- [x] 40. GL : sans objet, décision écrite (Concept Card).
+- [x] 41. Sans objet (pas de GL).
+- [x] 44. Skip link « Aller au contenu » en premier (`Base.astro`), focus accent (`engine.css:33`), clair sur fonds sombres (`.devise`, `.menu`).
+- [ ] 45. Contraste AA : à mesurer en phase 3 (`report.json`).
+- [x] 46. Texte réel partout, rien dans un canvas.
+- [x] 47. Cibles : boutons 52 px (`.btn` min-height 3.25rem), « Menu » 44 px, « Appeler » pleine largeur à 390.
