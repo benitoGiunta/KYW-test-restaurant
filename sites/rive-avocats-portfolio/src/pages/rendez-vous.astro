@@ -1,0 +1,65 @@
+---
+// Premier rendez-vous : déroulé et formulaire sans envoi (mailto), matière et avocate préremplies par l'URL.
+import Base from '../layouts/Base.astro';
+import Phrase from '../components/Phrase.astro';
+import { site, d02, maitre, tel } from '../data/site';
+const p = d02.phrases.rdv;
+---
+<Base title="Premier rendez-vous" description={`Préparer un premier rendez-vous avec ${site.cabinet.nom}, à Namur.`}>
+  <Phrase texte={p.texte} pilule={p.pilule} portrait={d02.portraits.rdv} />
+
+  <section class="section section--lin">
+    <div class="wrap douze">
+      <div class="reponse__reprise">
+        <h2 class="titre" data-split="lines">Le déroulé</h2>
+        <ol class="etapes">{site.etapes.map((e) => <li><h3>{e.titre}</h3><p>{e.texte}</p></li>)}</ol>
+        <p>{site.honoraires.premierRdv}</p>
+        {site.lignes.map((l) => <p><a class="link" href={tel(l.numero)}>{l.numero}</a> · {l.nom}</p>)}
+      </div>
+      <form class="reponse__suite formulaire" data-rdv data-email={site.lignes[0].email}>
+        <fieldset>
+          <legend>De quoi s’agit-il ?</legend>
+          <label>Matière
+            <select name="matiere">{site.matieres.map((m) => <option value={m.id}>{m.nom}</option>)}<option value="">Je ne sais pas</option></select>
+          </label>
+          <label>Avocate
+            <select name="avocat"><option value="">Peu importe</option>{site.avocats.filter((a) => a.email).map((a) => <option value={a.id} data-email={a.email}>{maitre(a)} ({a.nom})</option>)}</select>
+          </label>
+          <label>L’objet de votre demande, en quelques mots<textarea name="message" rows="4" required></textarea></label>
+        </fieldset>
+        <fieldset>
+          <legend>Qui êtes-vous ?</legend>
+          <label>Nom<input type="text" name="nom" autocomplete="name" required /></label>
+          <label>Téléphone<input type="tel" name="telephone" autocomplete="tel" required /></label>
+        </fieldset>
+        <p class="note">{d02.secret}</p>
+        <p class="note">Aucun envoi depuis ce site : le bouton prépare un e-mail dans votre messagerie.</p>
+        <div class="actions">
+          <button class="btn btn--plein" type="submit">Préparer mon e-mail</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const q = new URLSearchParams(location.search);
+    for (const nom of ['matiere', 'avocat']) {
+      const s = form.elements.namedItem(nom) as HTMLSelectElement | null;
+      const v = q.get(nom);
+      if (s && v && [...s.options].some((o) => o.value === v)) s.value = v;
+    }
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      const choix = (form.elements.namedItem('avocat') as HTMLSelectElement).selectedOptions[0];
+      location.href = `mailto:${choix?.dataset.email || form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

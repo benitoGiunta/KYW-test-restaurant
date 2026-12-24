@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Phrase from '../components/Phrase.astro';
+import { site, d02, adresseLigne, tel } from '../data/site';
+import { u } from '../lib/url';
+const p = d02.phrases.contact;
+const c = site.cabinet;
+const itineraire = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresseLigne())}`;
+---
+<Base title="Contact et accès" description={`Joindre ${c.nom} : ${adresseLigne()}.`}>
+  <Phrase texte={p.texte} pilule={p.pilule} portrait={d02.portraits.contact} />
+  <section class="section section--lin">
+    <div class="wrap douze">
+      <div class="reponse__reprise">
+        <h2 class="titre" data-split="lines">Nous appeler, nous écrire</h2>
+        {site.lignes.map((l) => (
+          <div class="ligne-directe">
+            <p class="grand"><a class="link" href={tel(l.numero)}>{l.numero}</a></p>
+            <p>{l.nom} · <a class="link" href={`mailto:${l.email}`}>{l.email}</a></p>
+          </div>
+        ))}
+        <div class="actions"><a class="btn btn--plein" href={u('/rendez-vous/')}>Prendre rendez-vous</a></div>
+      </div>
+      <div class="reponse__suite">
+        <h2 class="titre" data-split="lines">Venir au cabinet</h2>
+        <address class="grand">{adresseLigne()}</address>
+        <p><a class="link" href={itineraire} rel="noopener">Ouvrir l’itinéraire</a></p>
+        <dl class="horaires">{c.horaires.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
+      </div>
+    </div>
+  </section>
+</Base>

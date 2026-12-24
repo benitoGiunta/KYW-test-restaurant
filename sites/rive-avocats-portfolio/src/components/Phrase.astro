@@ -1,0 +1,65 @@
+---
+// Signature du gabarit : la situation en capitales condensées, écartée autour de l'arche.
+// Mouvement (motion/setup.ts) : une seule variable --ouvre (0 fermé, 1 écarté) sur [data-phrase] pilote
+// l'écart des demi-lignes et la montée de l'arche ; l'état statique (sans JS, reduced motion) est --ouvre: 1.
+import Arche from './Arche.astro';
+import { composer } from '../lib/phrase';
+import type { Avocat, Portrait } from '../data/site';
+
+interface Props { texte: string; pilule?: string; pilulHref?: string; avocat?: Avocat; portrait?: Portrait; surtitre?: string; legende?: string; ton?: 'ble' | 'lin' }
+const { texte, pilule = '', pilulHref, avocat, portrait, surtitre, ton = 'ble' } = Astro.props;
+const sujet = avocat?.photo ? { photo: avocat.photo, nom: avocat.nom } : portrait;
+const legende = Astro.props.legende ?? portrait?.legende;
+const { lignes, demi, n } = composer(texte, pilule);
+---
+<section class:list={['phrase', `phrase--${ton}`, { 'phrase--long': !!sujet?.photo }]} style={`--demi:${demi};--lignes:${n}`} data-phrase>
+  <div class="phrase__stage">
+  {surtitre && <p class="phrase__sur">{surtitre}</p>}
+  <div class="phrase__scene">
+    <h1 class="phrase__texte">
+      {lignes.map((l) => (
+        <span class="ligne">
+          {[l.gauche, l.droite].map((moitie, i) => (
+            <span class={i ? 'd' : 'g'}>
+              {moitie.map((m) => (<>
+                {m.pilule && pilulHref
+                  ? <a class="mot pilule" href={pilulHref} data-mot data-cote={i ? 'd' : 'g'}>{m.texte}</a>
+                  : <span class:list={['mot', { pilule: m.pilule }]} data-mot data-cote={i ? 'd' : 'g'}>{m.texte}</span>}{' '}
+              </>))}
+            </span>
+          ))}{' '}
+        </span>
+      ))}
+    </h1>
+    <figure class="phrase__arche" data-arche>
+      <Arche photo={sujet?.photo ?? avocat?.photo} nom={sujet?.nom ?? avocat?.nom} alt={sujet && 'alt' in sujet ? sujet.alt : undefined} critical />
+      {legende && <figcaption>{legende}</figcaption>}
+    </figure>
+  </div>
+  </div>
+</section>
+<script>
+  // Bureau : la taille de la phrase est ajustée à la mesure réelle des demi-lignes (le CSS l'estime à 0,41 em par
+  // lettre) pour que la plus longue remplisse sa colonne : phrase de bord à bord (revue de collection, F2).
+  const ajuster = () => {
+    const t = document.querySelector<HTMLElement>('[data-phrase] .phrase__texte');
+    if (!t) return;
+    t.style.fontSize = '';
+    if (innerWidth < 768) return;
+    const fs = parseFloat(getComputedStyle(t).fontSize);
+    let ratio = Infinity;
+    t.querySelectorAll<HTMLElement>('.ligne .g, .ligne .d').forEach((m) => {
+      const mots = m.querySelectorAll('.mot');
+      if (!mots.length) return;
+      const large = mots[mots.length - 1].getBoundingClientRect().right - mots[0].getBoundingClientRect().left;
+      if (large > 0) ratio = Math.min(ratio, m.clientWidth / large);
+    });
+    if (!isFinite(ratio)) return;
+    const lignes = t.querySelectorAll('.ligne').length;
+    const haut = (innerHeight - 15 * 16) / lignes;
+    t.style.fontSize = `${Math.max(40, Math.min(fs * ratio * 0.985, haut, innerWidth * 0.13))}px`;
+  };
+  document.addEventListener('astro:page-load', () => { ajuster(); document.fonts?.ready.then(ajuster); });
+  let minuterie = 0;
+  addEventListener('resize', () => { clearTimeout(minuterie); minuterie = window.setTimeout(ajuster, 120); });
+</script>

@@ -1,0 +1,42 @@
+---
+// Rangée d'arches : les avocates, puis les collaboratrices non avocates.
+import Arche from './Arche.astro';
+import { site, matiereParId, tel } from '../data/site';
+import { u } from '../lib/url';
+interface Props { titre?: string; autres?: boolean; sauf?: string }
+const { titre = 'Qui vous répond', autres = true, sauf } = Astro.props;
+---
+<section class="section equipe">
+  <div class="wrap">
+    <h2 class="titre" data-split="lines">{titre}</h2>
+    <ul class="rangee">
+      {site.avocats.filter((a) => a.id !== sauf).map((a) => (
+        <li data-reveal="up">
+          {a.fiche
+            ? <a href={u(`/avocats/${a.id}/`)}><Arche photo={a.photo} nom={a.nom} sizes="(max-width: 767px) 45vw, 18vw" /><span class="rangee__nom">{a.nom}</span></a>
+            : <><Arche photo={a.photo} nom={a.nom} /><span class="rangee__nom">{a.nom}</span></>}
+          <p>{a.role}</p>
+          {a.matieres.length > 0 && <p>{a.matieres.slice(0, 2).map((id) => matiereParId(id)?.nom).join(' · ')}</p>}
+          {!a.fiche && a.email && <p><a class="link rangee__contact" href={`mailto:${a.email}`}>Écrire à {a.nom.split(' ')[0]}</a></p>}
+          {!a.fiche && a.telephone && <p><a class="link rangee__contact" href={tel(a.telephone)}>{a.telephone}</a></p>}
+        </li>
+      ))}
+    </ul>
+    {autres && (
+      <>
+        <h3 class="equipe__autres">Aussi dans l’équipe, sans être avocates</h3>
+        <ul class="rangee">
+          {site.equipe.map((p) => (
+            <li data-reveal="up">
+              <Arche photo={p.photo} nom={p.nom} sizes="(max-width: 767px) 45vw, 18vw" />
+              <span class="rangee__nom">{p.nom}</span>
+              <p>{p.role}</p>
+              {p.texte && <p>{p.texte}</p>}
+              {p.langues.length > 0 && <p>Langues : {p.langues.join(', ')}</p>}
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </div>
+</section>

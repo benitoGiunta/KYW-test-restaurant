@@ -1,0 +1,58 @@
+---
+// Pied de page du cabinet, suivi du pied de page KYW obligatoire (un seul logo, kyw-signature).
+import KywFooter from '@kyw/footer';
+import { site, adresseLigne, tel } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+---
+<footer class="pied">
+  <div class="wrap pied__cols">
+    <div>
+      <p class="pied__nom">{c.nom}</p>
+      <address>{adresseLigne()}</address>
+      {site.lignes.map((l) => <p><a class="link" href={tel(l.numero)}>{l.numero}</a> · {l.nom}</p>)}
+    </div>
+    <div>
+      <dl class="horaires">
+        {c.horaires.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}
+      </dl>
+      {site.lignes.map((l) => <p><a class="link" href={`mailto:${l.email}`}>{l.email}</a></p>)}
+    </div>
+    <div>
+      <p><a class="link" href={u('/mentions/')}>Mentions et vie privée</a></p>
+      <p><a class="link" href={u('/contact/')}>Venir au cabinet</a></p>
+    </div>
+  </div>
+</footer>
+<KywFooter base={import.meta.env.BASE_URL} />
+<a class="barre-rdv btn btn--plein" href={u('/rendez-vous/')}>Rendez-vous</a>
+<script>
+  // Mobile : la barre « Rendez-vous » s'efface dès qu'un autre accès au rendez-vous (bouton, formulaire) ou le pied de
+  // page est à l'écran, pour ne pas recouvrir le contenu qu'il côtoie (jury 2, n° 1 ; revue de collection, F2).
+  let obs: IntersectionObserver | null = null;
+  const armer = () => {
+    obs?.disconnect();
+    const barre = document.querySelector<HTMLElement>('.barre-rdv');
+    if (!barre) return;
+    const vus = new Set<Element>();
+    const cibles = [...document.querySelectorAll('main a[href*="/rendez-vous/"], main form, footer.pied')];
+    barre.classList.toggle('barre-rdv--cachee', /\/rendez-vous\/?$/.test(location.pathname));
+    if (barre.classList.contains('barre-rdv--cachee')) return;
+    // Elle suit aussi l'en-tête : effacée pendant la lecture (descente), elle revient dès qu'on remonte.
+    let descend = false;
+    let y0 = scrollY;
+    const maj = () => barre.classList.toggle('barre-rdv--cachee', vus.size > 0 || descend);
+    obs = new IntersectionObserver((entrees) => {
+      for (const e of entrees) e.isIntersecting ? vus.add(e.target) : vus.delete(e.target);
+      maj();
+    });
+    cibles.forEach((c) => obs!.observe(c));
+    defile = () => {
+      const y = scrollY;
+      if (Math.abs(y - y0) > 6) { descend = y > y0 && y > 240; y0 = y; maj(); }
+    };
+  };
+  let defile = () => {};
+  addEventListener('scroll', () => defile(), { passive: true });
+  document.addEventListener('astro:page-load', () => { defile = () => {}; armer(); });
+</script>

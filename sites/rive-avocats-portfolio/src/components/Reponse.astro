@@ -1,0 +1,30 @@
+---
+// La réponse en regard (5/7) : la phrase reprise à gauche, trois étapes et l'avocat à droite.
+import { site, maitre, tel, type Avocat, type Matiere } from '../data/site';
+import { u } from '../lib/url';
+interface Props { phrase: string; matiere: Matiere; avocat?: Avocat; titre?: string }
+const { phrase, matiere, avocat, titre = 'Voici ce qui se passe ensuite' } = Astro.props;
+const q = new URLSearchParams({ matiere: matiere.id, ...(avocat ? { avocat: avocat.id } : {}) }).toString();
+---
+<section class="reponse section" data-reponse>
+  <div class="wrap douze">
+    <div class="reponse__reprise">
+      <p class="reponse__phrase">« {phrase.replace(/\.$/, '')}. »</p>
+      <p><a class="reponse__tag" href={u(`/matieres/${matiere.id}/`)} data-flip-tag>{matiere.nom}</a></p>
+      <p class="resume">{matiere.nom} : {matiere.situations.map((s) => s.texte.split(' : ')[0].replace(/^./, (c) => c.toLowerCase())).join(', ')}.</p>
+    </div>
+    <div class="reponse__suite">
+      <h2 class="titre" data-split="lines">{titre}</h2>
+      <ol class="etapes">
+        {site.etapes.map((e) => (
+          <li data-reveal="up"><h3>{e.titre}</h3><p>{e.texte}</p></li>
+        ))}
+      </ol>
+      <p class="reponse__qui">{avocat ? <a class="link" href={u(`/avocats/${avocat.id}/`)}>{avocat.nom}</a> : site.cabinet.nom}</p>
+      <div class="actions">
+        <a class="btn btn--plein" href={u(`/rendez-vous/?${q}`)}>Prendre rendez-vous{avocat ? ` avec ${maitre(avocat)}` : ''}</a>
+        {(avocat?.telephone ? [{ nom: maitre(avocat), numero: avocat.telephone }] : site.lignes).map((l) => <a class="link" href={tel(l.numero)}>{l.numero} ({l.nom})</a>)}
+      </div>
+    </div>
+  </div>
+</section>

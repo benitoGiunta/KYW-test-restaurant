@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import Phrase from '../../components/Phrase.astro';
+import Reponse from '../../components/Reponse.astro';
+import Equipe from '../../components/Equipe.astro';
+import { site, matiereParId, phraseMatiere, maitre, tel } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.avocats.filter((a) => a.fiche).map((a) => ({ params: { id: a.id }, props: { a } }));
+}
+const { a } = Astro.props;
+const m = site.matieres.find((x) => x.accroche.avocat === a.id) ?? matiereParId(a.matieres[0])!;
+const p = phraseMatiere(m.id);
+---
+<Base title={a.nom} description={`${a.nom}, ${a.role.toLowerCase()} chez ${site.cabinet.nom}, à Namur.`}>
+  <Phrase texte={p.texte} pilule={p.pilule} pilulHref={u(`/matieres/${m.id}/`)} avocat={a} surtitre={`${a.nom}, ${a.role.toLowerCase()} · ${maitre(a)} répond à :`} legende={`${maitre(a)} vous répond`} />
+
+  <section class="section">
+    <div class="wrap douze">
+      <div class="reponse__reprise">
+        <h2 class="titre" data-split="lines">{a.nom}</h2>
+        <p>{a.role}</p>
+        {a.telephone && <p><a class="link" href={tel(a.telephone)}>{a.telephone}</a></p>}
+        {a.email && <p><a class="link" href={`mailto:${a.email}`}>{a.email}</a></p>}
+      </div>
+      <div class="reponse__suite">
+        <h3>Parcours</h3>
+        <ul class="parcours">{a.parcours.map((l) => <li>{l}</li>)}</ul>
+        {a.langues.length > 0 && <><h3>Langues</h3><p>{a.langues.join(', ').replace(/^./, (c) => c.toUpperCase())}</p></>}
+        <h3>Matières</h3>
+        <ul class="pilules">{a.matieres.map((id) => <li><a href={u(`/matieres/${id}/`)}>{matiereParId(id)?.nom}</a></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <Reponse phrase={p.texte} matiere={m} avocat={a} />
+  <Equipe titre="Les autres visages du cabinet" sauf={a.id} autres={false} />
+</Base>

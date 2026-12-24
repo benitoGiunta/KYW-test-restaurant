@@ -1,1 +1,2 @@
 - 2026-12-24 recherche-cabinet (rive-avocats) : sur un site Wix, l'équipe peut différer d'une page à l'autre (accueil et fiche d'une associée) et l'entreprise BCE du prospect n'être qu'une collaboratrice : lire toutes les fiches avant de fixer titres et composition.
+- 2026-12-24 · rive-avocats · portfolio (phase 1) : d02 suppose barreau, téléphone et e-mail uniques, FAQ et barème d'honoraires ; un cabinet sans numéro général ni barreau prouvé demande de réécrire les pages (liste de lignes directes), pas seulement site.ts.
