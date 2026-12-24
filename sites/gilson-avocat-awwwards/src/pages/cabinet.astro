@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import { avocats, publications } from '../data/site';
+---
+<Base titre="Cabinet et avocats" description="Les sept avocats du cabinet Van de Laer, Gilson & Associés à Namur : matières pratiquées, parcours, ligne directe et adresse e-mail de chacun.">
+  <div class="tete-page">
+    <div class="wrap">
+      <h1 class="display mega">Cabinet</h1>
+      <p class="lead">Regroupant des compétences variées, notre cabinet gère des dossiers dans la plupart des domaines du droit, en particulier en droit social, en droit fiscal et en droit commercial.</p>
+      <nav aria-label="Sommaire des avocats" data-reveal="up" data-intro data-delay="0.15">
+        <ul class="sommaire">
+          {avocats.map((a) => <li><a href={`#${a.id}`}>{a.prenom} {a.nom}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </div>
+  {avocats.map((a) => (
+    <section class="avocat" id={a.id} aria-labelledby={`t-${a.id}`}>
+      <div class="wrap">
+        <figure class="avocat__photo" data-reveal="clip"><Portrait avocat={a} sizes="(min-width: 60rem) 28vw, 60vw" /></figure>
+        <div class="avocat__qui">
+          <h2 id={`t-${a.id}`} class="display l" data-split="lines">{a.prenom} {a.nom}</h2>
+          <p class="muted">{a.titre} au barreau de Namur-Dinant</p>
+          <p class="avocat__tel display"><a class="nw num" href={a.telHref}>{a.tel}</a></p>
+          <p><a class="lien" href={`mailto:${a.email}`}>{a.email}</a></p>
+          {a.bio.map((p) => <p>{p}</p>)}
+        </div>
+        <dl class="avocat__faits">
+          {a.matieres.length > 0 && (<div><dt>Matières</dt><dd><ul>{a.matieres.map((m) => <li>{m}</li>)}</ul></dd></div>)}
+          <div><dt>Formation</dt><dd><ul>{a.formation.map((f) => <li>{f}</li>)}</ul></dd></div>
+          {a.aideJuridique && (<div><dt>Aide juridique</dt><dd>Accepte l’aide juridique</dd></div>)}
+        </dl>
+      </div>
+    </section>
+  ))}
+  <section class="publications" aria-labelledby="t-pub">
+    <div class="wrap">
+      <h2 id="t-pub" class="display l" data-split="lines">Ouvrages récents</h2>
+      <ol reversed>
+        {publications.map((p) => (<li><span class="num">{p.annee}</span><span><strong>{p.titre}</strong><br />{p.auteurs}</span></li>))}
+      </ol>
+    </div>
+  </section>
+</Base>

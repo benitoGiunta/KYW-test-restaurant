@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { avocats, matieres, nomComplet, u } from '../data/site';
+const par = (slug: string) => avocats.find((a) => a.slug === slug)!;
+---
+<Base title="Nos compétences | Van de Laer, Gilson & Associés, Namur" description="Droit social, droit fiscal, contrats et droit commercial, droit des biens, droit pénal, roulage et règlement amiable des conflits." current="competences">
+  <section class="entete container">
+    <h1>Nos compétences</h1>
+    <p class="lead">Les matières que le cabinet pratique.</p>
+    <nav class="sommaire" aria-label="Matières">
+      <ul>{matieres.map((m) => <li><a class="lien-seul" href={`#${m.id}`}>{m.nom}</a></li>)}</ul>
+    </nav>
+  </section>
+  <section class="matieres" aria-label="Détail des matières">
+  {matieres.map((m) => (
+    <article class="matiere container" id={m.id} aria-labelledby={`t-${m.id}`}>
+      <div class="matiere__nom">
+        <h2 id={`t-${m.id}`}>{m.nom}</h2>
+        {m.avocats.length > 0 && (
+          <ul class="qui">
+            {m.avocats.map((l) => <li><a class="lien-seul" href={u(`avocats/${l.slug}/`)}>{nomComplet(par(l.slug))}</a>{l.pratique && <span> ({l.pratique})</span>}</li>)}
+          </ul>
+        )}
+      </div>
+      <div class="matiere__corps">
+        {m.texte && <p class="lead">{m.texte}</p>}
+        {m.points.length > 0 && <ul class="points">{m.points.map((p) => <li>{p}</li>)}</ul>}
+      </div>
+    </article>
+  ))}
+  </section>
+</Base>

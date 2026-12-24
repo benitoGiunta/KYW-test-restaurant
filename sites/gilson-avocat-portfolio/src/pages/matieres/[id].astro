@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import Affiche from '../../components/Affiche.astro';
+import { cabinet, avocats, telHref as telHrefAvocat } from '../../data/site';
+import { panneau } from '../../lib/cabinet';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  const n = panneau.length;
+  return panneau.map((m, i) => ({ params: { id: m.id }, props: { m, avant: panneau[(i + n - 1) % n], apres: panneau[(i + 1) % n] } }));
+}
+const { m, avant, apres } = Astro.props;
+const qui = [
+  ...m.personnes.map((a) => ({ a, precision: null as string | null })),
+  ...(m.partiels ?? []).map((p) => ({ a: avocats.find((v) => v.id === p.id)!, precision: p.precision })),
+];
+const autre = m.ton === 'char' ? 'noir' : 'char';
+const metaDesc = `${m.nom} à Namur au cabinet ${cabinet.nom}. Consultations sur rendez-vous.`;
+const titre = m.nom.length > 35 ? 'Contrats et droit commercial' : m.nom;
+---
+<Base title={titre} description={metaDesc} ton={m.ton}>
+  <div class="page-tete">
+    <Affiche marque={m.numero} titre={m.nom} ton={m.ton} phrase={m.texte}
+      cta={{ href: cabinet.telHref, label: cabinet.telephone }} plus={{ href: u('/rendez-vous/'), label: 'Prendre rendez-vous' }} />
+  </div>
+  {m.situations.length > 0 && (
+    <section class={`chapitre ton-${autre}`} aria-labelledby="t-contenu">
+      <h2 class="chapitre__titre" id="t-contenu" data-reveal="clip">Dans cette matière</h2>
+      <ul class="liste six">{m.situations.map((s) => <li>{s}</li>)}</ul>
+    </section>
+  )}
+  {qui.length > 0 && (
+    <section class={`chapitre ton-${m.ton}`} aria-labelledby="t-qui">
+      <h2 class="chapitre__titre" id="t-qui" data-reveal="clip">{qui.length > 1 ? 'Les avocats' : qui[0].a.titre.startsWith('Avocate') ? 'L’avocate' : 'L’avocat'}</h2>
+      <div class="duo">
+        {qui.map(({ a, precision }) => (
+          <div class="bloc">
+            <h3><a class="link" href={u(`/avocats/#${a.id}`)}>Me {a.nom}</a></h3>
+            <p>{a.titre}{precision && `, ${precision}`}</p>
+            <p><a class="link" href={telHrefAvocat(a.tel)}>{a.tel}</a></p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+  <section class={`chapitre ton-${autre}`} aria-labelledby="t-suite">
+    <div class="six">
+      <h2 id="t-suite">Consulter le cabinet</h2>
+      <p>Consultations sur rendez-vous. Nouveau client : composez le {cabinet.telephone}, un avocat vous oriente vers la personne la plus adéquate.</p>
+      <p class="affiche__actions">
+        <a class="link" href={u(`/matieres/${avant.id}/`)}>Précédente : {avant.numero} {avant.court}</a>
+        <a class="link" href={u(`/matieres/${apres.id}/`)}>Suivante : {apres.numero} {apres.court}</a>
+      </p>
+    </div>
+  </section>
+</Base>

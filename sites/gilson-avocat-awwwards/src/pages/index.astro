@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import { cabinet, avocats, avocat, matieres, accueil, valeurs, acces } from '../data/site';
+import { u } from '../data/url';
+---
+<Base titre="Avocats à Namur" description="Cabinet d’avocats à Namur, Place d’Hastedon : droit social, fiscal, contrats et commercial, droit des biens, droit pénal. Consultations sur rendez-vous.">
+  <section class="affiche">
+    <div class="wrap">
+      <h1 class="affiche__titre">Avocats à Namur, <span class="affiche__suite">une ligne directe pour chaque dossier</span></h1>
+      <div class="affiche__ligne">
+        <p class="affiche__qui">Nouveaux clients&nbsp;: un avocat vous oriente. <span class="affiche__adresse"><span class="nw">{cabinet.rue},</span> <span class="nw">{cabinet.cp} {cabinet.commune}</span></span></p>
+        <p class="affiche__numero display"><a class="nw" href={cabinet.telHref}>{cabinet.tel}</a></p>
+      </div>
+      <div class="affiche__bas">
+        <p>Droit social, droit fiscal, droit des contrats et droit commercial, droit des biens, droit pénal.</p>
+        <div class="actions">
+          <a class="btn" href={cabinet.telHref}>Appeler le cabinet</a>
+          <a class="btn btn--creux" href={u('rendez-vous/')}>Prendre rendez-vous</a>
+        </div>
+      </div>
+      <ul class="fiches" aria-label="Les avocats du cabinet">
+        {avocats.map((a) => (
+          <li data-avocat={a.id}>
+            <a href={u(`cabinet/#${a.id}`)}>
+              <Portrait avocat={a} sizes="(min-width: 60rem) 13vw, 28vw" eager decoratif />
+              <span class="fiches__nom">{a.prenom} {a.nom}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="standard" aria-labelledby="t-standard">
+    <div class="wrap">
+      <header class="standard__tete">
+        <h2 id="t-standard" class="display l" data-split="lines">Le tableau des matières</h2>
+        <p>Pour chaque matière, la ligne directe des avocats qui la pratiquent ou, à défaut, le numéro du cabinet.</p>
+      </header>
+      <ul class="registre" data-standard>
+        {matieres.map((m) => (
+          <li class="registre__rang" data-matiere={m.id}>
+            <div class="registre__tete">
+              <h3 class="registre__nom"><a href={u(`matieres/#${m.id}`)}>{m.nom}</a></h3>
+              {m.court && <p class="registre__court">{m.court}</p>}
+            </div>
+            <ul class="registre__lignes">
+              {m.avocats.map(({ id, precision }) => (
+                <li><a href={avocat(id).telHref}><span class={precision ? 'registre__qui' : undefined}>{avocat(id).prenom} {avocat(id).nom}{precision && <span class="registre__precision">{precision}</span>}</span> <span class="nw num">{avocat(id).tel}</span></a></li>
+              ))}
+              {m.avocats.length === 0 && <li><a href={cabinet.telHref}><span>Numéro du cabinet</span> <span class="nw num">{cabinet.tel}</span></a></li>}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="voies" aria-labelledby="t-voies">
+    <div class="wrap">
+      <h2 id="t-voies" class="display xl" data-split="lines">Deux façons de nous joindre</h2>
+      <div class="voies__deux">
+        <div class="voie voie--neuf">
+          <h3 class="m">Nouveau client</h3>
+          <p>{accueil.oriente}</p>
+          <p>{accueil.heures}</p>
+          <p>{accueil.message}</p>
+        </div>
+        <div class="voie voie--ouvert">
+          <h3 class="m">Dossier déjà ouvert</h3>
+          <p>{accueil.dossierOuvert}</p>
+          <p><a class="lien" href={u('rendez-vous/#lignes')}>Voir les lignes directes</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="principes" aria-labelledby="t-principes">
+    <div class="wrap">
+      <h2 id="t-principes" class="display l" data-split="lines">Notre manière de travailler</h2>
+      <dl>
+        {valeurs.map((v, i) => (<div data-reveal="up" data-delay={String(0.06 * i)}><dt>{v.titre}</dt><dd>{v.texte}</dd></div>))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="lieu" aria-labelledby="t-lieu">
+    <div class="wrap">
+      <h2 id="t-lieu" class="display xl" data-split="lines">Place d’Hastedon,<br />tout en bas de la chaussée de Waterloo</h2>
+      <p>{acces.gps}</p>
+      <p><a class="lien" href={u('rendez-vous/#acces')}>Venir au cabinet</a></p>
+    </div>
+  </section>
+</Base>

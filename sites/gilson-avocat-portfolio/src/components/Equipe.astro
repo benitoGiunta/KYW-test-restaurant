@@ -1,0 +1,25 @@
+---
+import { avocats } from '../data/site';
+import { u } from '../lib/url';
+import Photo from './Photo.astro';
+// Vitrine : la figure de la ligne survolée ou focalisée remplace la première (CSS seul).
+const regles = avocats
+  .map((_, i) => `.equipe:has(li:nth-child(${i + 1}) a:is(:hover,:focus-visible)) .vitrine>figure{visibility:hidden}.equipe:has(li:nth-child(${i + 1}) a:is(:hover,:focus-visible)) .vitrine>figure:nth-child(${i + 1}){visibility:visible}`)
+  .join('');
+---
+<style is:inline set:html={regles}></style>
+<div class="equipe">
+  <ul>
+    {avocats.map((p) => (
+      <li>
+        <a href={u(`/avocats/#${p.id}`)}>
+          <span class="vignette" aria-hidden="true"><Photo src={p.photo} alt="" /></span>
+          <span><span class="equipe__nom">{p.nom}</span><span class="equipe__role">{p.titre}</span></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="vitrine" aria-hidden="true">
+    {avocats.map((p) => <figure><Photo src={p.photo} alt="" /></figure>)}
+  </div>
+</div>

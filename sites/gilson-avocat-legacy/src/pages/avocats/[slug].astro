@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import Portrait from '../../components/Portrait.astro';
+import { avocats, cabinet, nomComplet, tel, u, type Avocat } from '../../data/site';
+export function getStaticPaths() { return avocats.map((a) => ({ params: { slug: a.slug }, props: { a } })); }
+const { a } = Astro.props as { a: Avocat };
+const nom = nomComplet(a);
+---
+<Base title={`${nom}, ${a.titre.toLowerCase()} à Namur | Van de Laer, Gilson & Associés`} description={`${nom}, ${a.titre.toLowerCase()} : ligne directe, adresse e-mail, matières et formation.`} current="avocats">
+  <section class="fiche container">
+    <div class="fiche__photo"><Portrait a={a} eager sizes="(max-width: 60rem) 92vw, 460px" /></div>
+    <div>
+      <h1>{nom}</h1>
+      <p class="lead">{a.titre}{a.inscription && `, au barreau depuis ${a.inscription}`}</p>
+      <p class="hero__actions">
+        <a class="btn btn--plein" href={tel(a.tel)}>Appeler le&nbsp;<span class="nw">{a.tel}</span></a>
+        <a class="btn" href={`mailto:${a.email}`}>Écrire un e-mail</a>
+      </p>
+      <p class="email" set:html={a.email.replace('@', '@<wbr>')} />
+      <div class="lieux">
+        <h2 class="lieux__titre">Où consulter</h2>
+        <address>{a.principal ?? `${cabinet.rue}, ${cabinet.cp} ${cabinet.ville}`}{a.principal && <Fragment><br />et {`${cabinet.rue}, ${cabinet.cp} ${cabinet.ville}`}</Fragment>}</address>
+        {a.secondaires && <p>Cabinet secondaire&nbsp;: {a.secondaires.join('\u00a0; ')}.</p>}
+        <p><a class="lien-seul" href={u('contact/')}>Accès et prise de rendez-vous</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="bloc container duo" aria-label="Parcours">
+    <div>
+      <h2>Parcours</h2>
+      {a.bio.map((p) => <p class="para">{p}</p>)}
+      {a.publications && <ul class="liste">{a.publications.map((p) => <li><a class="lien-seul" href={p.href}>{p.label}</a></li>)}</ul>}
+    </div>
+    <div>
+      {a.matieres.length > 0 && <><h2>Matières</h2><ul class="points">{a.matieres.map((m) => <li>{m}</li>)}</ul></>}
+      <h2>Formation</h2>
+      <ul class="points">{a.formation.map((f) => <li>{f}</li>)}</ul>
+      {a.aide && (
+        <Fragment>
+          <h2 class="suite">Aide juridique</h2>
+          <p class="para">{nom} accepte l’aide juridique. En deuxième ligne, l’avocat est désigné par le Bureau d’aide juridique (BAJ) de Namur&nbsp;; elle est gratuite ou partiellement gratuite selon les revenus.</p>
+          <p><a class="lien-seul" href="https://avocats.be/aide-juridique">Conditions de l’aide juridique</a></p>
+        </Fragment>
+      )}
+    </div>
+  </section>
+</Base>

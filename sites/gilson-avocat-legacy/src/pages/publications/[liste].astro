@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import listes from '../../data/listes.json';
+import { u } from '../../data/site';
+// Listes reprises mot pour mot des pages du cabinet (site-actuel/textes), pour ne pas dépendre des anciennes adresses.
+export function getStaticPaths() { return listes.map((l) => ({ params: { liste: l.slug }, props: { l } })); }
+const { l } = Astro.props as { l: (typeof listes)[number] };
+---
+<Base title={`${l.label} | Van de Laer, Gilson & Associés`} description={`${l.label}, avocat au cabinet Van de Laer, Gilson & Associés à Namur.`.replace('France Lambinet, avocat', 'France Lambinet, avocate')} current="publications">
+  <section class="entete container">
+    <h1>{l.label}</h1>
+    {l.intro && <p class="lead">{l.intro}</p>}
+    <p class="retours"><a class="lien-seul" href={u(`avocats/${l.avocat}/`)}>Fiche et ligne directe</a> <a class="lien-seul" href={u('publications/')}>Toutes les publications</a></p>
+  </section>
+  <section class="prose releve container" aria-label={l.label}>
+    {l.groupes.map((g) => (
+      <div class="rubrique">
+        <h2>{g.annee || 'Conférences'}</h2>
+        <ul class="points">{g.items.map((i) => <li>{i}</li>)}</ul>
+      </div>
+    ))}
+  </section>
+</Base>
