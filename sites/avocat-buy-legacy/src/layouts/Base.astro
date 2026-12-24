@@ -2,7 +2,27 @@
 import KywFooter from '@kyw/footer';
 import Nav from '../components/Nav.astro';
 import Pied from '../components/Pied.astro';
+import { u, gsm, fixe, email, adresses } from '../data/site';
 const { titre, description, path = '' } = Astro.props;
+const face = (famille, fichier, style, graisse, extra = '') =>
+  `@font-face{font-family:"${famille}";font-style:${style};font-weight:${graisse};${extra}font-display:swap;src:url(${u(`fonts/${fichier}.woff2`)}) format("woff2")}`;
+const polices = [
+  face('Bricolage Grotesque', 'bricolage', 'normal', '400 800', 'font-stretch:75% 100%;'),
+  face('Source Serif 4', 'source-serif', 'normal', '400 600'),
+  face('Source Serif 4', 'source-serif-italic', 'italic', '400'),
+  // repli à métriques ajustées, pour limiter le décalage à l'arrivée des polices
+  '@font-face{font-family:"Repli serif";src:local("Georgia"),local("Liberation Serif"),local("Times New Roman"),local("Tinos");size-adjust:105%}',
+  '@font-face{font-family:"Repli sans";src:local("Arial"),local("Liberation Sans"),local("Arimo");size-adjust:100%}',
+].join('');
+const jsonld = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  name: 'Julien Buy, avocat fiscaliste',
+  email,
+  telephone: [fixe.txt, gsm.txt],
+  address: adresses.map((a) => ({ '@type': 'PostalAddress', streetAddress: a.rue, postalCode: a.ville.slice(0, 4), addressLocality: a.ville.slice(5).replace(/ \(.*\)/, ''), addressCountry: 'BE' })),
+  openingHours: 'Mo-Fr 09:00-18:00',
+});
 ---
 <!doctype html>
 <html lang="fr">
@@ -13,9 +33,14 @@ const { titre, description, path = '' } = Astro.props;
     <title>{titre}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111014'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='17' fill='%23f7f5f0'%3EJB%3C/text%3E%3C/svg%3E" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" />
+    <link rel="preload" as="font" type="font/woff2" href={u('fonts/bricolage.woff2')} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={u('fonts/source-serif.woff2')} crossorigin />
+    <style is:inline set:html={polices} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(u('og.jpg'), Astro.site).href} />
+    <script type="application/ld+json" is:inline set:html={jsonld} />
     <script is:inline>document.documentElement.classList.add('js')</script>
     <style is:global>@import "../styles/page.css";</style>
   </head>

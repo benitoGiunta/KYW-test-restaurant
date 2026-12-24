@@ -1,7 +1,7 @@
 // Module pilote « La ligne lue ». Une variable : la ligne de lecture (45 % de la fenêtre).
 // Dans chaque registre, la règle jaune surligne la ligne que croise la lecture ; le pointeur
 // et le focus clavier la déplacent ; au repos, un trait d'encre (le doigt) suit la ligne
-// surlignée à vitesse constante et revient par l'autre bout. Une horloge : gsap.ticker.
+// surlignée à vitesse constante, puis s'arrête 5 s après le changement de ligne. Une horloge : gsap.ticker.
 // Hors écran, un registre est en pause ; en mouvement réduit, rien ne tourne (CSS statique).
 import { gsap } from 'gsap';
 import { ease, isTouch, onPage, prefersReducedMotion } from '../engine';
@@ -12,6 +12,7 @@ type Registre = {
   cur: number; // ligne surlignée
   force: number; // ligne imposée par le pointeur ou le focus (-1 : la lecture décide)
   fx: number; // position du doigt
+  repos: number; // temps de dérive écoulé sur la ligne (ms)
   px: number | null; // abscisse du pointeur dans le registre
   dirty: boolean;
 };
@@ -19,6 +20,7 @@ type Registre = {
 const LECTURE = 0.45;
 const VITESSE = 64; // px par seconde
 const DOIGT = 64; // largeur du trait d'encre (4rem)
+const DERIVE = 5000; // ms : aucun mouvement automatique au-delà (WCAG 2.2.2)
 
 function aller(r: Registre, i: number, remesure = false) {
   if (i === r.cur && !remesure) return;
@@ -29,6 +31,8 @@ function aller(r: Registre, i: number, remesure = false) {
   if (r.cur < 0 || remesure) gsap.set(r.el, vars);
   else gsap.to(r.el, { ...vars, duration: 0.6, ease: ease.out, overwrite: 'auto' });
   r.cur = i;
+  r.repos = 0;
+  r.fx = 0;
 }
 
 export function initRegle() {
@@ -45,7 +49,7 @@ export function initRegle() {
         rows: [...el.children]
           .map((c) => (c.matches('.ligne') ? c : c.querySelector('.ligne')) as HTMLElement | null)
           .filter((x): x is HTMLElement => !!x),
-        cur: -1, force: -1, fx: 0, px: null, dirty: true,
+        cur: -1, force: -1, fx: 0, repos: 0, px: null, dirty: true,
       }))
       .filter((r) => r.rows.length > 1);
     if (!regs.length) return;
@@ -87,9 +91,12 @@ export function initRegle() {
           r.dirty = false;
         }
         const max = Math.max(1, r.el.clientWidth - DOIGT);
-        r.fx = r.px === null
-          ? gsap.utils.wrap(0, max, r.fx + (VITESSE * Math.min(dt, 50)) / 1000)
-          : r.fx + (gsap.utils.clamp(0, max, r.px) - r.fx) * 0.18;
+        const pas = Math.min(dt, 50);
+        if (r.px !== null) r.fx += (gsap.utils.clamp(0, max, r.px) - r.fx) * 0.18;
+        else if (r.repos < DERIVE) {
+          r.repos += pas;
+          r.fx = Math.min(max, r.fx + (VITESSE * pas) / 1000);
+        }
         r.el.style.setProperty('--fx', `${r.fx.toFixed(1)}px`);
       }
     };

@@ -33,3 +33,8 @@ Photos : 8 portraits, photo d'équipe (accueil et og), dessin de façade (contac
 ## Adéquation
 Environ 75 % : deux publics réels, équipe de 8 avec portraits, deux adresses. Limite : aucun texte sur les matières,
 donc des pages matière courtes.
+
+## Révision 1
+- Couture : les trois fils partent au centre (avant : Droit des biens ouvert côté entreprise, état non expliqué) ;
+  consigne nommant les deux côtés. Portraits des fils masqués sur les écrans de moins de 760 px de haut.
+- Étiquette de seuil facultative : seulement quand elle informe (côté), jamais en répétition du titre.

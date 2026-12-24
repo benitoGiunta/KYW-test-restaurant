@@ -31,14 +31,14 @@ export const nav = [
 export const matieres = [
   { id: 'contentieux', nom: 'Contentieux fiscal', phrase: `Impôts sur les revenus, TVA, fiscalité communale, etc.`, points: ['Réponse à un avis de rectification', 'Réclamation', 'Conciliation fiscale', 'Recours judiciaire, défense en justice'] },
   { id: 'endettement', nom: 'Endettement fiscal', phrase: 'Lorsque l’impôt ne peut pas être payé.', points: ['Surséance indéfinie au recouvrement de l’impôt', 'Règlement administratif de dettes', 'Demande de remise d’amendes et d’exonération des intérêts de retard'] },
-  { id: 'regularisation', nom: 'Régularisation fiscale', phrase: 'Dossiers de consultance.', points: ['Déclaration libératoire unique (DLU)', 'Assistance dans le rapatriement de fonds étrangers'] },
+  { id: 'regularisation', nom: 'Régularisation fiscale', phrase: '', points: ['Déclaration libératoire unique (DLU)', 'Assistance dans le rapatriement de fonds étrangers'] },
   { id: 'patrimoine', nom: 'Planification patrimoniale', phrase: 'Préparer la transmission d’un patrimoine ou d’une entreprise.', points: ['Programmation successorale', 'Cession d’entreprises'] },
-  { id: 'droits-auteurs', nom: 'Fiscalité des droits d’auteurs', phrase: 'Dossiers de consultance.', points: [] as string[] },
+  { id: 'droits-auteurs', nom: 'Fiscalité des droits d’auteurs', phrase: '', points: [] as string[] },
   { id: 'ruling', nom: 'Consultation fiscale', phrase: 'Obtenir une décision avant d’agir.', points: ['Demande de ruling au Service des décisions anticipées (SDA)'] },
   { id: 'demembrements', nom: 'Démembrements de propriété', phrase: 'Droits qui partagent la propriété d’un bien.', points: ['Usufruit, superficie, emphytéose'] },
   { id: 'difficulte', nom: 'Entreprises et personnes en difficulté', phrase: 'Entreprises, indépendants et particuliers en difficulté financière.', points: ['Procédure en réorganisation judiciaire (PRJ)', 'Faillite', 'Médiation de dettes'] },
   { id: 'recouvrement', nom: 'Recouvrement de créances', phrase: 'Récupérer une somme due.', points: ['Mise en demeure', 'Citation'] },
-  { id: 'divers', nom: 'Bail, roulage et actionnaires', phrase: 'Ces problèmes peuvent aussi être traités par Me Buy.', points: ['Droit du bail', 'Bail commercial', 'Roulage', 'Conflits entre actionnaires'] },
+  { id: 'divers', nom: 'Bail, roulage et actionnaires', phrase: 'Les problèmes de bail commercial et les conflits entre actionnaires peuvent aussi être traités par Me Buy.', points: ['Droit du bail', 'Bail commercial', 'Roulage', 'Conflits entre actionnaires'] },
 ];
 
 export const publications = d.publications.map((p) => p.titre).reverse();
