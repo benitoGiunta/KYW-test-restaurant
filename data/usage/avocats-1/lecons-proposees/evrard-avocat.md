@@ -1,1 +1,2 @@
 - 2026-12-24 recherche : site E-net avec satellites par matière (liens externes de l'accueil) : les lire, ils portent la matière et les horaires ; y ignorer les avis ; un « portrait » du client peut être une image de banque (le regarder) ; vérifier à la BCE si une SRL récente double la personne physique.
+- 2026-12-24 · legacy phase 1 : sloplint sur src/ ne suit pas base.css importé par page.css et signale FAIL 50 sur un titre à mot long même avec overflow-wrap ajouté dans page.css ; raccourcir le titre ou passer --url sur le build servi.
