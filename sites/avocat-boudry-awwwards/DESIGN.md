@@ -106,3 +106,6 @@ Points 19 à 47 (phase 2) :
 58. [x] Grep du § 9 : « garanti » (garantie locative, garantie décennale), « gagn » (phrase du cabinet, « peuvent faire gagner du temps et de l’argent »), « expert » (expertise), « succès » (honoraire complémentaire publié, base due) : aucun manquement retenu ; tarif de première session accompagné de ce qu’il couvre et d’un lien vers la méthode ; formulaire `mailto:` avec mise en garde ; page Mentions.
 58bis-60. [x] Meta robots sur chaque page (grep vide) ; `KywFooter` partout ; 0 requête en échec sur les 7 pages.
 61-63. [ ] Pas d’outil Agent : auto-notation, non indépendante (RAPPORT.md). Aucun accessoire retiré de plus : le repos est déjà immobile et il n’y a ni loader, ni GL, ni curseur.
+
+## Révision 1
+Texte fonctionnel au corps (17 px minimum) : parcelles, en-têtes de tableau, libellés, navigation (2 × 2 sous 600 px). Le barème reprend les totaux cumulés publiés. Le tableau des juridictions reste sur la seule page Le cabinet.
