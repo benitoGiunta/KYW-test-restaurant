@@ -21,7 +21,7 @@ const approche = cabinet.approche?.[1] ?? null;
 ---
 <Base type="accueil" image={visage?.photo}
   description={fr(`Céder, reprendre ou ouvrir le capital d’une PME${commune ? ` depuis ${commune}` : ''} : le cabinet ${e.nom} et ses associés, pour un premier entretien sans engagement.`)}>
-  <section class="ouverture" data-arche>
+  <section class="ouverture" data-motion="arche">
     <div class="enveloppe ouverture__scene">
       <h1>{fr(`Conseil en cession d’entreprise${commune ? ` à ${commune}` : ''}`)}</h1>
       <div class="ouverture__intro">
@@ -31,14 +31,27 @@ const approche = cabinet.approche?.[1] ?? null;
       {visage?.photo && (
         <figure class="ouverture__arche">
           <Arche>
-            <Photo src={visage.photo} srcMobile="photos/recadrages/portrait-david-franeau.webp" sizes="(min-width: 768px) 43vw, 90vw" prioritaire />
+            <Photo src={visage.photo} srcMobile="photos/recadrages/portrait-david-franeau.webp" sizes="(min-width: 1024px) 42vw, (min-width: 768px) 34rem, 90vw" prioritaire />
           </Arche>
+          <canvas class="ouverture__lisere" aria-hidden="true"></canvas>
           <figcaption>{visage.nom}, {visage.role?.toLowerCase()}</figcaption>
         </figure>
       )}
       {approche && <p class="ouverture__approche">{approche}</p>}
     </div>
   </section>
+  {visage?.photo && (
+    <script is:inline>
+      // Fermeture de l'arche avant le premier rendu (bureau, mouvement permis) ; motion/arche.ts pilote ensuite
+      // l'ouverture. Filet : sans pilote au bout de 4 s, la disposition ouverte revient.
+      (function () {
+        var s = document.currentScript.previousElementSibling;
+        if (!document.documentElement.classList.contains('motion') || !matchMedia('(min-width: 1024px)').matches) return;
+        s.classList.add('est-epinglee');
+        setTimeout(function () { if (!s.classList.contains('est-pilotee')) s.classList.remove('est-epinglee'); }, 4000);
+      })();
+    </script>
+  )}
 
   {cabinet.familles_services && (
     <section class="section">
@@ -112,10 +125,11 @@ const approche = cabinet.approche?.[1] ?? null;
   .ouverture__scene { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2rem); padding-block: clamp(1.5rem, 3vw, 2.5rem) 4rem; }
   .ouverture h1 { max-width: none; }
   .ouverture__intro { display: grid; gap: 1.25rem; justify-items: start; }
+  .ouverture__intro .bouton { white-space: nowrap; }
   .ouverture__arche { width: 90%; margin-inline: auto; }
   .ouverture__arche :global(.arche__dedans) { aspect-ratio: 1 / 1; height: auto; }
   .ouverture__arche figcaption { margin-top: 0.75rem; text-align: center; font-size: var(--t-petit); color: var(--c-discret); }
-  .ouverture__approche { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.25; }
+  .ouverture__approche { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.25; text-wrap: pretty; }
   @media (min-width: 768px) {
     .ouverture__arche :global(.arche__dedans) { aspect-ratio: 3 / 4; }
     .ouverture__arche { width: min(100%, 34rem); }
@@ -127,6 +141,40 @@ const approche = cabinet.approche?.[1] ?? null;
     .ouverture__arche { grid-column: 4 / 10; grid-row: 2; width: min(100%, calc((100svh - var(--entete-h)) * 0.75)); }
     .ouverture__approche { grid-column: 10 / 13; grid-row: 2; align-self: center; }
   }
+  .ouverture__lisere { display: none; }
+
+  /* Signature (bureau, mouvement permis) : l'arche fermée à 240 px s'ouvre au défilement jusqu'à la hauteur de
+     l'écran sous l'en-tête, au rapport 3:4. Scène collante de 100svh glissée sous l'en-tête (son padding haut),
+     course de 120vh ; --o (0 → 1) est posé par motion/arche.ts. Sans cette classe : disposition ouverte ci-dessus. */
+  .ouverture.est-epinglee {
+    /* Largeur bornée (cqi de la scène) pour laisser la colonne de l'approche libre entre 1024 et 1280 px. */
+    --wf: min((100svh - var(--entete-h) - 3rem) * 0.75, 50cqi - 72px); --hf: calc(var(--wf) * 4 / 3); --w0: 240px; --h0: 320px;
+    --r: calc(1 - var(--o, 0));
+    --montee: clamp(0, (var(--o, 0) - 0.78) / 0.17, 1);
+    --efface: clamp(0, (0.45 - var(--o, 0)) / 0.25, 1);
+    margin-top: calc(-1 * var(--entete-h)); height: calc(100svh + 120vh);
+  }
+  .est-epinglee .ouverture__scene {
+    position: sticky; top: 0; height: 100svh; overflow: clip; container-type: inline-size;
+    grid-template-rows: auto minmax(0, 1fr); align-items: end;
+    padding-block: calc(var(--entete-h) + clamp(1.5rem, 3vw, 2.5rem)) 1.5rem;
+  }
+  .est-epinglee h1 { align-self: start; opacity: var(--efface); translate: 0 calc(var(--o, 0) * -100px); }
+  .est-epinglee .ouverture__intro { align-self: end; padding-top: 0; }
+  .est-epinglee .ouverture__arche { grid-area: auto; position: absolute; left: 50%; bottom: 1.5rem; width: var(--wf); height: var(--hf); translate: -50% 0; margin: 0; }
+  .est-epinglee .ouverture__arche :global(.arche) { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 0; }
+  .est-epinglee .ouverture__arche :global(.arche__dedans) {
+    border: 0; border-radius: 0; height: 100%; aspect-ratio: auto;
+    clip-path: inset(calc(var(--r) * (var(--hf) - var(--h0))) calc(var(--r) * (var(--wf) - var(--w0)) / 2) 0 round 999px 999px 0 0);
+  }
+  /* À 0 %, la photo descend pour que les yeux (39 % de sa hauteur) tombent au tiers haut de la fenêtre. */
+  .est-epinglee .ouverture__arche :global(img) { width: 100%; height: 100%; object-fit: cover; translate: 0 calc(var(--r) * (var(--hf) * 0.61 - 190px)); }
+  .est-epinglee .ouverture__lisere { display: block; position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); pointer-events: none; }
+  .est-epinglee .ouverture__arche figcaption {
+    position: absolute; bottom: 0; margin: 0; white-space: nowrap; text-align: left;
+    left: calc(50% + (var(--w0) + var(--o, 0) * (var(--wf) - var(--w0))) / 2 + 1.75rem);
+  }
+  .est-epinglee .ouverture__approche { grid-row: 1 / 3; align-self: center; opacity: var(--montee); translate: calc((1 - var(--montee)) * 2rem) 0; }
 
   .famille__nom { font-size: var(--t-xl); margin-bottom: 1.5rem; }
 
@@ -139,7 +187,7 @@ const approche = cabinet.approche?.[1] ?? null;
   .suite { margin-top: 1.5rem; }
 
   .equipe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
-  @media (min-width: 1024px) { .equipe { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } .equipe .arches { justify-content: flex-end; } }
+  @media (min-width: 1024px) { .equipe { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } .equipe .arches { flex-wrap: nowrap; justify-content: flex-end; } .equipe .arches > * { flex: 0 1 320px; } }
 
   .entretien { display: flex; justify-content: center; }
   .entretien :global(.entretien__arche) { width: min(100%, 44rem); --creux: clamp(5rem, 14vw, 9rem); }

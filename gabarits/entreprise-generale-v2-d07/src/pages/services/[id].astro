@@ -8,7 +8,7 @@ import CarteRealisation from '../../components/CarteRealisation.astro';
 import Faq from '../../components/Faq.astro';
 import { site, e } from '../../data/site';
 import { realisationsDe } from '../../data/metier';
-import { partieDuService, photosDuService } from '../../data/parties';
+import { partie, partieDuService, photosDuService, PARTIE_DEFAUT } from '../../data/parties';
 import Parties from '../../components/Parties.astro';
 import { vignette } from '../../data/metier';
 import { QUESTIONS } from '../../data/questions';
@@ -25,8 +25,11 @@ const p = partieDuService(s.id)!;
 const liees = realisationsDe(s);
 const questions = QUESTIONS[p.id];
 // Photos propres à la page : ni celles du panneau d'accueil, ni les vignettes des réalisations liées.
-const photos = photosDuService(s.id, [...p.photos, ...liees.map(vignette).filter((x): x is string => Boolean(x))]);
-const chantier = photos.length >= 2 ? photos : p.photos;
+// Hors photos de son panneau, de celui ouvert par défaut sur l'accueil (visible au premier écran) et des vignettes liées ;
+// une seule photo restante vaut mieux qu'une reprise des légendes de l'accueil.
+const vues = [...p.photos, ...partie(PARTIE_DEFAUT).photos, ...liees.map(vignette).filter((x): x is string => Boolean(x))];
+const photos = photosDuService(s.id, vues);
+const chantier = photos.length >= 1 ? photos : p.photos;
 const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
 ---
 <Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }} faq={questions}
@@ -49,8 +52,8 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
   <section class="section">
     <div class="enveloppe">
       <h2 class="section__titre">{fr('Sur nos chantiers')}</h2>
-      <div class="cliches cliches--petits">
-        {chantier.map((src) => <Cliche src={src} sizes="(min-width: 900px) 320px, 100vw" />)}
+      <div class:list={['cliches', chantier.length === 1 ? 'cliches--seul' : 'cliches--petits']}>
+        {chantier.map((src) => <Cliche src={src} sizes={chantier.length === 1 ? '(min-width: 900px) 640px, 100vw' : '(min-width: 900px) 320px, 100vw'} />)}
       </div>
     </div>
   </section>

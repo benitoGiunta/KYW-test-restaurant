@@ -4,6 +4,7 @@
 import Base from '../layouts/Base.astro';
 import Formulaire from '../components/Formulaire.astro';
 import FilAriane from '../components/FilAriane.astro';
+import TeteCollection from '../components/TeteCollection.astro';
 import MentionDonnees from '../components/MentionDonnees.astro';
 import { site, e, tel, parcours } from '../data/site';
 import { cabinet, consultants } from '../data/metier';
@@ -20,12 +21,19 @@ const groupes = [
 ---
 <Base title="Demander une proposition" type="contact" ariane={ariane}
   description={fr(`Décrivez votre projet de cession, d’acquisition ou de financement au cabinet ${e.nom} et demandez une proposition de mission.`)}>
-  <div class="enveloppe tete-page pile">
+  <TeteCollection num={groupes[groupes.length - 1].num} phase="Planches à remplir" colonnes={groupes.map(() => ({}))} etiquette="Les trois planches de la demande">
     <FilAriane etapes={ariane} />
     <h1>Demander une proposition</h1>
-    <p class="chapeau">{fr('Trois planches à remplir : vous, votre société, votre projet. Le tout part en un seul envoi.')}</p>
+    <p class="chapeau">{fr('Vous, votre société, votre projet : chaque planche tient en quelques champs.')}</p>
     <p><strong>{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</strong></p>
-  </div>
+    <Fragment slot="planche">
+      <ol class="planche__liens" style="--rangs: 3; grid-template-columns: minmax(0, 1fr)">
+        {groupes.map((g) => <li><span><span class="planche__liens-num">{g.num}</span>{g.titre}</span></li>)}
+      </ol>
+      <p class="planche__texte">{fr('Le tout part en un seul envoi.')}</p>
+    </Fragment>
+  </TeteCollection>
+
   <section class="section">
     <div class="enveloppe duo">
       <div class="planche pile" data-etapes={JSON.stringify(groupes.map((g) => ({ ...g, titre: fr(g.titre) })))}>
@@ -54,18 +62,28 @@ const groupes = [
   if (zone && form) {
     const envoi = form.querySelector('[type="submit"]');
     const repere = envoi?.closest('form > *') ?? null;
-    for (const g of JSON.parse(zone.dataset.etapes!) as { num: string; titre: string; champs: string[] }[]) {
+    const groupes = JSON.parse(zone.dataset.etapes!) as { num: string; titre: string; champs: string[] }[];
+    groupes.forEach((g, i) => {
       const bloc = document.createElement('div');
       bloc.className = 'etape-form';
       const titre = document.createElement('h2');
       titre.className = 'sous-titre';
       titre.textContent = `${g.num} ${g.titre}`;
-      bloc.append(titre);
+      const route = document.createElement('ol');
+      route.className = 'planche__route etape-form__route';
+      route.setAttribute('aria-hidden', 'true');
+      groupes.forEach((_, j) => {
+        const li = document.createElement('li');
+        if (j < i) li.className = 'est-faite';
+        if (j === i) li.className = 'est-ici';
+        route.append(li);
+      });
+      bloc.append(route, titre);
       for (const nom of g.champs) {
         const champ = form.querySelector(`[data-champ="${nom}"]`);
         if (champ) bloc.append(champ);
       }
       form.insertBefore(bloc, repere);
-    }
+    });
   }
 </script>

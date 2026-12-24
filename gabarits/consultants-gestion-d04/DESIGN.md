@@ -10,7 +10,16 @@
 - Palette : ivoire #F2EEE6 (cédant), nuit #1D1A24 (repreneur, encre), framboise #C2285B (témoin, ligne de partage). Survol du bouton principal #9A1C47.
 - Typo (public/fonts, Google) : Newsreader variable 300-500 (titres, noms, verbes, opsz auto) ; Hanken Grotesk variable 400-600 (texte).
 - Grille : partage 50/50 à partir de 900 px, bandeau de tête clair sur toute la largeur, listes à filets ailleurs. Rayon 0, aucune ombre, aucune carte.
-- Mouvement (M2) : en phase 1, entrées du socle (data-motion) sur les listes seulement. Signature en phase 2.
+- Mouvement (M2) : entrées du socle (data-motion « monte ») sur les listes ; signature `data-motion="passations"` (motion/passations.ts, styles/signature.css).
+
+## Signature (phase 2)
+- Bureau (≥ 900 px et ≥ 600 px de haut) : `.est-epinglee` ; scène collante 100svh (ivoire | nuit, ligne framboise pleine hauteur), piste CSS de 145 vh (5 × 29 vh). Une passation par cinquième de course ; --t de 0 à 1 sur 80 % du cinquième puis repos. Le filet se tire depuis la marge gauche, le verbe le porte (piste translatée de t × 100 %, verbe de −t × 100 %) : 0 % au bord gauche sous le cédant, 50 % centré sur la ligne de partage, 100 % au bord droit. Repreneur gris → pleine encre (seconde moitié), entreprise, secteur et précision posés à la fin. Passation suivante en fondu (0,45 s). Titre h2 visible et jauge de cinq traits en haut à gauche. Noms au grand corps min(clamp(2,5 → 5 rem), 12,5cqi), toujours sous le h1.
+- Mobile : `.est-relais` ; pas d'épinglage ; par passation, scrub de « top 85 % » à « top 45 % » du témoin : filet vertical qui descend (scaleY), verbe qui glisse de 2,75 rem jusqu'à la ligne, repreneur gris → encre.
+- Clavier : un lien d'une passation masquée ramène la course sur elle (focusin). Sans JS ou en mouvement réduit : les cinq paires en flux, état de repos.
+- Survol : ligne de liste survolée = filet framboise tiré sur son bord haut ; liens soulignés framboise (encre sur nuit) ; bouton enfoncé de 1 px. Mouvement au repos : aucun, par choix (le calme de la passation ; rien ne bouge sans le geste du visiteur).
+
+## Pages intérieures (phase 2b)
+- Témoin intérieur (Temoin.astro) : le verbe arrêté à la jonction des deux fonds, axes inversés par rapport à l'accueil (bureau : en haut de la ligne de partage, filet qui descend ; mobile : filet horizontal sur la jonction). Verbes : « soutenues par » (/expertises), « la main passe » (fiches), verbe de chaque cas (/etudes-de-cas), « tiennent le relais » (/cabinet), « à vous la parole » (/contact), « en confiance » (/proposition), « par ici » (404, au pied de la ligne).
 
 ## Wireframes
 Accueil

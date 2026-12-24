@@ -14,6 +14,10 @@ import { u } from '../lib/url';
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
 const reperes = [site.equipe && { id: 'qui', libelle: 'qui' }, e.fondee && { id: 'depuis', libelle: 'depuis' },
   site.engagements && { id: 'engagements', libelle: 'engagements' }, { id: 'registres', libelle: 'registres' }].filter((x): x is { id: string; libelle: string } => Boolean(x));
+// Jalons datés lus dans la garantie BCE (« assujettie à la TVA depuis le…, employeur ONSS depuis le… »).
+const jalons = (site.certifications?.find((g) => /BCE/.test(g.nom))?.detail ?? '').split(/,\s*/).filter((x) => /depuis/.test(x))
+  .map((x) => fr(x.charAt(0).toUpperCase() + x.slice(1)));
+const quiSuit = site.faq?.find((q) => /qui suit/i.test(q.q))?.r ?? null;
 const faits = [['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva]].filter((f): f is [string, string] => Boolean(f[1]));
 ---
 <Base title="L’entreprise" type="a-propos" ariane={ariane}
@@ -28,6 +32,7 @@ const faits = [['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva]].filter((f): f
         <div>
           <h2>Qui travaille chez vous</h2>
           {fondateur && experienceFondateur && <p>{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d’expérience.`)}</p>}
+          {quiSuit && <p class="discret">{fr(quiSuit)}</p>}
         </div>
         <ul class="couches">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
       </div>
@@ -37,7 +42,10 @@ const faits = [['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva]].filter((f): f
     <section class="strate strate--2" id="depuis">
       <div class="strate__int colonnes">
         <h2>Depuis quand</h2>
-        <p class="annee" data-motion="descend"><span class="annee__chiffre" aria-hidden="true">{e.fondee}</span><span>{fr(`L’entreprise a débuté en ${e.fondee}.`)}</span></p>
+        <div>
+          <p class="annee" data-motion="descend"><span class="annee__chiffre" aria-hidden="true">{e.fondee}</span><span>{fr(`L’entreprise a débuté en ${e.fondee}.`)}</span></p>
+          {jalons.length > 0 && <ul class="couches jalons">{jalons.map((j) => <li>{j}</li>)}</ul>}
+        </div>
       </div>
     </section>
   )}

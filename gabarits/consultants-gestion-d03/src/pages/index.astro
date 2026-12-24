@@ -29,7 +29,7 @@ const cas = ['yvelec', 'synaco', 'entreprises-denis'].map((id) => references.fin
         <h1>{fr(`Vendre son entreprise${commune ? ` à ${commune}` : ''} : conseil en cession`)}</h1>
       </div>
       <div class="hero__anneau" data-scene data-motion="anneau" data-jalons={JSON.stringify(sequence)} data-fin-temps={fr('Jusqu’au')} data-fin-mot="closing">
-        <Anneau n={jalons.length} coupe={cession[0]?.jalons.length} numeros label={fr(`Anneau des ${jalons.length === 9 ? 'neuf' : jalons.length} jalons d’une cession, fermé sur le mot closing`)}>
+        <Anneau n={jalons.length} coupe={cession[0]?.jalons.length} numeros libelles={jalons} libelleCourant={jalons.length} demi={66} label={fr(`Anneau des ${jalons.length === 9 ? 'neuf' : jalons.length} jalons d’une cession, fermé sur le mot closing`)}>
           <p class="hero__temps" data-temps>{fr('Jusqu’au')}</p>
           <p class="hero__mot" data-mot>closing</p>
         </Anneau>
@@ -42,6 +42,16 @@ const cas = ['yvelec', 'synaco', 'entreprises-denis'].map((id) => references.fin
       </div>
     </div>
   </section>
+
+  {(cabinet.fondation || cabinet.chiffres?.length) && (
+    <section class="preuves" aria-label={fr('Repères')}>
+      <div class="enveloppe preuves__rang">
+        {cabinet.fondation && <p><span class="preuves__n">{cabinet.fondation}</span><span>{fr(`fondation du cabinet, à ${commune}`)}</span></p>}
+        {cabinet.chiffres?.slice(0, 1).map((c) => <p><span class="preuves__n">{c.valeur}</span><span>{fr(`${c.libelle} (chiffre déclaré par le cabinet)`)}</span></p>)}
+        {references.length > 0 && <p><span class="preuves__n">{references.length}</span><span><a class="lien" href={u('/etudes-de-cas/')}>{fr('cas racontés, avec leur client')}</a></span></p>}
+      </div>
+    </section>
+  )}
 
   <section class="section" id="jalons">
     <div class="enveloppe centre pile">
@@ -72,7 +82,7 @@ const cas = ['yvelec', 'synaco', 'entreprises-denis'].map((id) => references.fin
         <ul class="rangee">
           {autres.map((a) => (
             <li data-motion>
-              <Anneau n={a.temps.flatMap((t) => t.jalons).length} coupe={a.temps[0].jalons.length} />
+              <Anneau n={a.temps.flatMap((t) => t.jalons).length} coupe={a.temps[0].jalons.length}><span class="rangee__n">{a.temps.flatMap((t) => t.jalons).length}</span><span class="rangee__u">jalons</span></Anneau>
               <h3>{fr(a.titre)}</h3>
               <p><a class="lien" href={u(`/expertises/${a.id}/`)}>{fr(a.lien)}</a></p>
             </li>
@@ -89,7 +99,7 @@ const cas = ['yvelec', 'synaco', 'entreprises-denis'].map((id) => references.fin
         <ul class="rangee">
           {cas.map((r) => (
             <li data-motion>
-              <Anneau n={r.resultat ? 3 : 2} />
+              <Anneau n={r.resultat ? 3 : 2}><span class="rangee__client">{r.client}</span></Anneau>
               <h3>{r.client}</h3>
               {r.secteur && <p>{r.secteur}</p>}
               <p><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{fr(`Lire le cas ${r.client}`)}</a></p>
@@ -110,7 +120,7 @@ const cas = ['yvelec', 'synaco', 'entreprises-denis'].map((id) => references.fin
     </div>
   </section>
 
-  <section class="section">
+  <section class="section aplat appel">
     <div class="enveloppe centre pile">
       {cabinet.contact_invitation?.titre && <h2 class="section__titre">{cabinet.contact_invitation.titre}</h2>}
       {cabinet.contact_invitation?.texte && <p class="lead">{cabinet.contact_invitation.texte}</p>}

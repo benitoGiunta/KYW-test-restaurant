@@ -9,7 +9,7 @@ import Rang from '../../components/Rang.astro';
 import Invite from '../../components/Invite.astro';
 import { site, e } from '../../data/site';
 import { realisationsDe } from '../../data/metier';
-import { realisations, rang, metaDe, legendeCourte, cote, num, nbPhotos, capacitesDe, MOTIFS } from '../../data/voix';
+import { realisations, rang, metaDe, legendeCourte, legende, cote, num, nbPhotos, capacitesDe, MOTIFS } from '../../data/voix';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Service } from '../../data/types';
@@ -29,9 +29,8 @@ const inclus = (s.inclus ?? []).map((texte) => {
   photos.forEach(({ p }) => vues.add(p));
   return { texte: fr(texte), photos };
 });
-const premiere = inclus.findIndex((x) => x.photos.length > 0);
 const capacites = capacitesDe(s.id);
-const entete = [inclus.length ? `${inclus.length}\u00A0poste${inclus.length > 1 ? 's' : ''} compris` : null, liees.length ? `${liees.length}\u00A0réalisation${liees.length > 1 ? 's' : ''} au registre` : null].filter(Boolean).join(' · ') || undefined;
+const entete = liees.length ? `${liees.length}\u00A0chantier${liees.length > 1 ? 's' : ''} en photos` : undefined;
 const ariane = [{ libelle: 'Services', href: u('/#services') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
 ---
 <Base title={s.nom} type="service" ariane={ariane}
@@ -40,28 +39,38 @@ const ariane = [{ libelle: 'Services', href: u('/#services') }, { libelle: s.nom
     {s.resume && <p class="chapeau">{s.resume}</p>}
   </Tete>
 
-  {inclus.length > 0 && (
-    <ul class="index" data-lignes aria-label="Ce qui est compris">
-      {inclus.map((x, i) => x.photos.length > 0 ? (
-        <Ligne id={`inclus-${i}`} num={num(i + 1)} titre={x.texte} meta={[nbPhotos(x.photos.length)]} ouverte={i === premiere}>
-          <ul class="planche">
-            {x.photos.map(({ p, r }) => {
-              const { ratio, max } = cote(p);
-              return (
-                <li style={`--r:${ratio.toFixed(3)};--max:${max}px`}>
-                  <figure>
-                    <Photo src={p} alt={legendeCourte(p)} sizes={max < 420 ? `${max}px` : '(min-width: 900px) 420px, calc(100vw - 2rem)'} largeurs={[200, 480, 800, 1200]} />
-                    <figcaption><a class="lien" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a><span>{legendeCourte(p)}</span></figcaption>
-                  </figure>
-                </li>
-              );
-            })}
-          </ul>
-        </Ligne>
-      ) : (
-        <Rang num={num(i + 1)} titre={x.texte} niveau="h2" />
-      ))}
+  {inclus.some((x) => x.photos.length > 0) && (
+    <ul class="index" data-lignes aria-label="Ce qui est compris, en photos">
+      {inclus.filter((x) => x.photos.length > 0).map((x, i) => {
+        const chantiers = [...new Map(x.photos.map(({ r }) => [r.slug, r])).values()];
+        return (
+          <Ligne id={`inclus-${i}`} num={num(i + 1)} titre={x.texte} meta={[nbPhotos(x.photos.length)]} ouverte={i === 0}>
+            <ul class="planche">
+              {x.photos.map(({ p }) => {
+                const { ratio, max } = cote(p);
+                return (
+                  <li style={`--r:${ratio.toFixed(3)};--max:${max}px`}>
+                    <figure>
+                      <Photo src={p} alt={legendeCourte(p)} sizes={`(min-width: 900px) ${Math.min(max, 360)}px, calc(100vw - 2rem)`} largeurs={[360, 720, 1080]} />
+                      <figcaption>{legende(p)}</figcaption>
+                    </figure>
+                  </li>
+                );
+              })}
+            </ul>
+            <p class="planche__liens">{chantiers.map((r) => <a class="lien" href={u(`/realisations/${r.slug}/`)}>{fr(`Voir le chantier : ${r.titre}`)}</a>)}</p>
+          </Ligne>
+        );
+      })}
     </ul>
+  )}
+  {inclus.some((x) => x.photos.length === 0) && (
+    <section class="section postes">
+      <div class="grille12 large">
+        <h2 class="section__titre postes__titre">{inclus.some((x) => x.photos.length > 0) ? 'Également compris' : 'Ce qui est compris'}</h2>
+        <ul class="postes__liste">{inclus.filter((x) => x.photos.length === 0).map((x) => <li>{x.texte}</li>)}</ul>
+      </div>
+    </section>
   )}
 
   {liees.length > 0 && (
@@ -76,8 +85,8 @@ const ariane = [{ libelle: 'Services', href: u('/#services') }, { libelle: s.nom
   {capacites.length > 0 && (
     <section class="section">
       <div class="grille12 large">
-        <h2 class="section__titre invite__titre">Capacité enregistrée</h2>
-        <div class="invite__corps"><p>{fr(`Inscrite à la Banque-Carrefour des Entreprises : ${capacites.join(' ; ')}.`)}</p></div>
+        <h2 class="section__titre invite__titre">{fr('Un métier reconnu')}</h2>
+        <div class="invite__corps"><p>{fr(`L’entreprise est officiellement enregistrée pour ces travaux : ${capacites.join(', ')}.`)}</p></div>
       </div>
     </section>
   )}

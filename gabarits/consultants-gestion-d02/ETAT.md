@@ -16,13 +16,57 @@
 - Clic : `<dialog class="fenetre" data-fenetre="<id>">` (précédent, suivant, Échap, retour du focus : vérifiés). Sans JS,
   l'onglet mène à `/etudes-de-cas/#<id>`.
 
-## Reste
-- Phase 2 : bascule de la chemise (rotateX sur le bord bas) puis View Transition vers la chemise à plat ; aucun texte
-  d'onglet sous transformation 3D au repos ; reduced motion sans bascule. Capture 0/50/100 %.
-  Piste de soin : parois du tiroir en profondeur, façade et étiquette, bandes d'accent visibles autour de la chemise soulevée.
-- Phase 2b : pages intérieures (chemise comme variante de signature) ; boutons de la fenêtre sur deux lignes à 390.
-- Phase 3 : captures complètes, `apercu.png`, `FICHE.md`, `RAPPORT.md`.
+## Phase 2 (signature, art direction, mouvement) : FAITE (24/12/2026). Non commité.
+- Bascule : au clic, la chemise passe au premier plan (`.est-bascule`, z-index 10) et pivote sur son bord bas
+  (WAAPI `perspective(3,2 × hauteur) rotateX(0 → -34deg)`, 340 ms ; perspective proportionnelle = même grossissement
+  ≈ 1,2 à 1440 et 390, la chemise reste dans le tiroir). Puis View Transition `dossier-ouvert` : li basculé → `dialog`.
+  Fermeture (bouton, fond, Échap via `cancel`) : VT inverse vers l'ONGLET seul (pas la chemise entière : couverte par
+  celles de devant, elle réapparaissait d'un coup en fin de transition). Focus rendu à l'onglet du dossier refermé.
+  Précédent / suivant : sans VT. Au repos, aucun texte sous transformation 3D.
+- Mouvement réduit ou sans `startViewTransition` : ouverture et fermeture immédiates (vérifié : `1440-rm`, `390-rm`).
+- Entrée (html.motion) : chemises posées du fond vers le devant (55 ms × rang), puis Yvelec se soulève et prend
+  l'accent (`chemise-invite`, 1 s). Sections sous le héros : `data-motion` du socle M1 (filet 2,5 s admis).
+- Art direction : parois en biseau (fond sombre, flancs clairs, ombres internes), façade à chant clair, porte-étiquette
+  encadré, poignée ; chemise soulevée = chant d'onglet `#8A5A14` 3 px + ombre portée vers le fond. Tiroir agrandi en
+  bureau (`@container ≥ 40rem` : onglet 84 px, pas 56 px, client 17 px) pour remplir le premier écran comme l'étalon ;
+  pas 72 px en colonne unique et secteur 12 px sous 22rem (Yvelec débordait sur Synaco à 360).
+- États par rôle : liens (soulignement 2 px brun), petit-tiroir et chemises de l'index soulevées de 4 px au survol,
+  transitions de couleur des boutons, focus de `summary`. Mouvement au repos : aucun (décision : le geste est au clic).
+- Preuves : `qa/signature/` (repos, 50 % bascule, VT à mi-course, Synaco à plat ; 390 à 50 %), contrôle accueil
+  0 FAIL 0 WARN, aucune erreur de console. Script de preuve figée : WAAPI + `document.getAnimations()` pause/currentTime.
+
+## Phase 2b (pages intérieures) : FAITE (24/12/2026). Non commité.
+- En-tête commun `components/Facade.astro` : la façade du tiroir FERMÉ (dégradé de façade, chant sombre, porte-étiquette
+  avec la cote « Dossiers de transmission · rubrique », poignée en bureau ; étiquette au-dessus du fil sous 1024).
+  L'accueil montre le tiroir ouvert vu de dessus ; le héros n'est repris nulle part. Posé sur /expertises, fiches,
+  /etudes-de-cas (cote seule), /cabinet, /contact, /proposition (« Nouveau dossier »). 404 = chemise vide (inchangée).
+- Fiche `/expertises/[id]` : la chemise de l'expertise devant celles de sa famille (`nav.intercalaires`, onglet courant
+  `aria-current`, plus haut, chant brun ; en mobile l'onglet courant passe en dernier, pleine largeur, collé au corps).
+  Petit tiroir des cas = chemises empilées en quinconce (`--i` éclaircit vers le devant), client + année (le secteur
+  sortait en phrase copiée de l'accueil).
+- /proposition : liste « ce que demande chaque onglet » (`voix.proposition.groupes[].aide`) ; l'onglet de la partie en
+  cours de saisie se soulève (règle `:has(... :focus-within)` générée par groupe, `<style is:inline>` dans le slot).
+- Fenêtre du tiroir : boutons courts « Précédent / Suivant / Fermer », `aria-label` complet (reste de phase 2 soldé).
+- Premier bloc (1440 / 390, accueil 696 / 903) : /expertises 400/502 ; fiches 198/231 ; /etudes-de-cas et /cabinet 283/342 ;
+  /contact 325/383 ; /proposition 325/428 ; 404 570/525.
+- Mots visibles (relevé maison, 1440) : / 728 ; /expertises 379 ; cession 338 ; évaluation 230 (233 au contrôle) ;
+  /etudes-de-cas 1209 ; /cabinet 1201 ; /contact 343 ; /proposition 235 ; 404 55.
+- Contrôle ciblé (9 pages) : 0 FAIL ; WARN restants : phrases-copiees-accueil /etudes-de-cas (10 : titres et contextes
+  des dossiers, déjà dans les fenêtres de l'accueil, inévitable pour un index « references[] complet ») ;
+  page-pauvre /expertises/evaluation (233, fiche peu documentée admise par le cahier).
+
+## Phase 3 (QA, essai 1/2, build) : FAITE (24/12/2026). Non commité.
+- Contrôle complet 15 pages : 0 FAIL, 6 WARN (page-pauvre ×5, phrases-copiees-accueil ×1), justifiés dans RAPPORT.md.
+- Captures complètes dans `qa/captures/` ; `apercu.png`, `FICHE.md`, `RAPPORT.md` écrits.
+- Retiré de /cabinet : « Chiffre déclaré par le cabinet. » (méta-discours).
+
+## Révision 1 (JURY-1, 24/12/2026) : FAITE. Non commité.
+- Voir `REVISION-1.md` : 26 corrections faites (2 partielles), 4 F3 non faites (justifiées). Contrôle 0 FAIL, 8 WARN.
+- Registre : année affichée seulement si elle varie ; aperçu + `details`. Fiches : questions propres (`voix.fiche.questions`), dossier mis en avant, registre par type.
 
 ## Pièges
 - `.liste-expertises > li` (le déroulé imbriqué est aussi une liste).
 - Onglets en quinconce : largeur 46 % (au-delà ils se chevauchent) ; `--onglet` ≤ 2 × `--pas` − 8 px.
+- Ne pas nommer la chemise (li) pour la VT de fermeture : nommer l'onglet.
+- Ce que l'accueil contient dans les fenêtres (`dialog`) compte comme texte de l'accueil pour phrases-copiees.
+- `frProfond` parcourt la voix : n'y mettre que des chaînes (pas de fonction).

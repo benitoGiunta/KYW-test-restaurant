@@ -24,7 +24,12 @@ export const sujet = (src: string) => {
   const s = parFichier[src] ?? site.actifs[src]?.sujet;
   return s ? fr(String(s).replace(/\s*\([^)]*\)/g, '')) : '';
 };
-export const statut = (src: string) => (enCours(src) ? 'en cours de chantier' : null);
+/** « en cours de chantier » : seulement pour les photos du chantier raconté (consigne 13), jamais quand le sujet dit
+ *  déjà l'état (« avant travaux », « rénové »). Ailleurs la `phase` d'actifs.json contredit des ouvrages posés : rien. */
+export const statut = (src: string) =>
+  enCours(src) && phases.some((p) => p.src === src) && !/avant travaux|rénov|posée?s?\b/i.test(sujet(src)) ? 'en cours de chantier' : null;
+/** Longueur du mot le plus long d'un titre : le corps du titre se cale dessus (aucun mot coupé). */
+export const motLong = (t: string) => Math.max(6, ...t.split(/[\s\u00a0'’-]+/).map((m) => m.length));
 
 const APLATS: Aplat[] = ['sable', 'sable', 'beton', 'beton', 'piscine'];
 export const chantier = site.realisations?.find((r) => r.slug === SLUG_CHANTIER) ?? null;

@@ -1,15 +1,25 @@
 ---
-// Les opérations du registre en lignes serrées : titre, opération, secteur, année ; rôle seulement s'il est donné.
+// Les opérations du registre en lignes serrées : titre, opération, secteur ; rôle seulement s'il est donné.
+// L'année n'est affichée que si les lignes n'ont pas toutes la même (sinon elle est dans le titre de la section).
+// `apercu` : nombre de lignes visibles d'emblée, le reste derrière « Voir les N opérations ».
 import type { Transaction } from '../data/metier';
-interface Props { lignes: Transaction[] }
-const { lignes } = Astro.props;
+interface Props { lignes: Transaction[]; apercu?: number; voir?: string }
+const { lignes, apercu, voir } = Astro.props;
+const annees = new Set(lignes.map((t) => t.annee).filter(Boolean)).size > 1;
+const tete = apercu && voir && lignes.length > apercu + 2 ? lignes.slice(0, apercu) : lignes;
+const suite = tete === lignes ? [] : lignes.slice(apercu);
 ---
-<ul class="registre">
-  {lignes.map((t) => (
-    <li class="registre__ligne">
-      <span class="registre__titre">{t.titre}</span>
-      <span class="registre__meta">{[t.operation, t.secteur, t.role].filter(Boolean).join(' · ')}</span>
-      {t.annee && <span class="registre__annee">{t.annee}</span>}
-    </li>
-  ))}
-</ul>
+{[tete, suite].map((groupe, k) => groupe.length > 0 && (() => {
+  const liste = (
+    <ul class:list={['registre', { 'registre--annees': annees, 'registre--suite': k === 1 }]}>
+      {groupe.map((t) => (
+        <li class="registre__ligne">
+          <span class="registre__titre">{t.titre}</span>
+          <span class="registre__meta">{[t.operation, t.secteur, t.role].filter(Boolean).join(' · ')}</span>
+          {annees && t.annee && <span class="registre__annee">{t.annee}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+  return k === 0 ? liste : <details class="registre__plus"><summary>{voir}</summary>{liste}</details>;
+})())}

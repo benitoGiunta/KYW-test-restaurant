@@ -7,6 +7,7 @@ import { site, e, tel } from '../../data/site';
 import { cabinet, expertises, referencesDe, transactionsDe, type Expertise } from '../../data/metier';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
+import { reperes } from '../../data/reperes';
 
 export function getStaticPaths() {
   return expertises.map((x) => ({ params: { id: x.id }, props: { x } }));
@@ -31,7 +32,9 @@ const questions: Record<string, [string, string]> = {
 const question = questions[x.id] ?? null;
 const etapes = (x.deroule ?? []).map((d) => { const [nom, ...reste] = d.split(/\s*:\s*/); return reste.length ? { nom, texte: reste.join(', ') } : { nom: null, texte: d }; });
 const aOperations = ops.length > 0 || refs.length > 0;
-const rangees = 1 + (aOperations ? 1 : 0) + 1;
+const rep = reperes[x.id] ?? null;
+const aPoints = (rep?.points.length ?? 0) > 0;
+const rangees = 1 + (aPoints ? 1 : 0) + (aOperations ? 1 : 0) + 1;
 ---
 <Base title={x.nom} ariane={ariane} description={fr(`${x.nom} : comment le cabinet ${e.nom} mène ce type de mission auprès des dirigeants de PME. Demandez un premier entretien.`)}>
   <PageMarge mot={x.nom} rangees={rangees}>
@@ -39,15 +42,24 @@ const rangees = 1 + (aOperations ? 1 : 0) + 1;
       <FilAriane etapes={ariane} />
       <h2 class="titre">{x.problemes?.[0] ?? x.nom}</h2>
       {x.resume && x.resume !== x.problemes?.[0] && <p class="chapeau">{x.resume}</p>}
+      {rep?.lecture?.map((l) => <p class="fiche__lecture">{l}</p>)}
       {etapes.length > 0 && (
-        <ul class="lignes">
+        <ol class="lignes temps">
           {etapes.map((s) => (
-            <li>{s.nom && <h3>{s.nom}</h3>}<p>{s.texte}</p></li>
+            <li>
+              {s.nom && <h3>{s.nom}</h3>}
+              <div>
+                {s.nom && rep?.temps?.[s.nom] && <p>{rep.temps[s.nom]}</p>}
+                <ul class="etiquettes" aria-label={fr(`${s.nom ?? 'Étape'}, ce qui est compris`)}>
+                  {s.texte.split(/\s*,\s*/).map((t) => <li>{t}</li>)}
+                </ul>
+              </div>
+            </li>
           ))}
-        </ul>
+        </ol>
       )}
       {question && (
-        <div style="margin-top: 2.5rem">
+        <div class="fiche__question">
           <h3>{fr(question[0])}</h3>
           <p>{fr(question[1])}</p>
         </div>
@@ -56,6 +68,15 @@ const rangees = 1 + (aOperations ? 1 : 0) + 1;
         <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
       </div>
     </section>
+
+    {aPoints && (
+      <section class="chapitre" data-ton="lilas">
+        <h2 class="titre">{fr('Ce que nous regardons avec vous')}</h2>
+        <ul class="reperes">
+          {rep!.points.map(([t, v]) => <li><h3>{t}</h3><p>{v}</p></li>)}
+        </ul>
+      </section>
+    )}
 
     {aOperations && (
       <section class="chapitre" data-ton="nuit">
@@ -85,8 +106,8 @@ const rangees = 1 + (aOperations ? 1 : 0) + 1;
 
     <section class="chapitre" data-ton="prune">
       <h2 class="titre">{famille ? famille.titre : 'Expertises'}</h2>
-      {famille?.texte && <p class="chapeau">{famille.texte}</p>}
-      <ul class="pile" style="margin-top: 1.5rem">
+      {famille && <p class="chapeau">{fr(`Les autres missions du groupe « ${famille.titre} » :`)}</p>}
+      <ul class="pile" style="margin-top: 1rem">
         {(famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertises.find((a) => a.id === id)).filter(Boolean).map((a) => (
           <li><a class="lien" href={u(`/expertises/${a!.id}/`)}>{a!.nom}</a></li>
         ))}

@@ -9,17 +9,20 @@ interface Props { service?: { titre: string; href: string } | null; faits?: Fait
 const { service = null, faits = [], variante = 'accueil' } = Astro.props;
 const lignes = faits.flatMap((f) => (!f ? [] : typeof f === 'string' ? [{ k: null, v: f }] : f[1] ? [{ k: f[0], v: f[1] }] : []));
 const groupes = tel ? tel.texte.split(/\s+/) : [];
+// Deux lignes pleines (« 0479 25 » / « 26 16 ») : jamais une grille 2 × 2 qui se lirait en colonnes.
+const moitie = Math.ceil(groupes.length / 2);
+const rangs = [groupes.slice(0, moitie), groupes.slice(moitie)].filter((l) => l.length).map((l) => l.join(' '));
 ---
 {tel && (
   <div class:list={['colonne', `colonne--${variante}`]}>
     <a class="colonne__numero cond" href={tel.href} aria-label={`Appeler le ${tel.texte}`}>
-      {groupes.map((g) => <span>{g}</span>)}
+      {rangs.map((g) => <span>{g}</span>)}
     </a>
     {horaireCourt && <p class="coord">{horaireCourt}</p>}
     {service && (
       <div class="colonne__service">
         <p aria-live="polite" data-service-titre>{service.titre}</p>
-        <a class="colonne__lien" href={tel.href}>Appeler pour ce service</a>
+        <a class="colonne__lien" href={service.href} data-service-lien>Voir le service</a>
       </div>
     )}
     {lignes.length > 0 && (
@@ -39,6 +42,8 @@ const groupes = tel ? tel.texte.split(/\s+/) : [];
     const { titre, annoncer = true } = (ev as CustomEvent).detail;
     cible.setAttribute('aria-live', annoncer ? 'polite' : 'off');
     cible.textContent = titre;
+    const lien = document.querySelector<HTMLAnchorElement>('[data-service-lien]');
+    if (lien && (ev as CustomEvent).detail.href) lien.href = (ev as CustomEvent).detail.href;
     cible.classList.remove('bascule');
     void cible.offsetWidth;
     cible.classList.add('bascule');
@@ -47,11 +52,11 @@ const groupes = tel ? tel.texte.split(/\s+/) : [];
 
 <style>
   .colonne { border-top: 1px solid var(--c-ligne); padding-top: 1rem; }
-  .colonne__numero { display: flex; flex-wrap: wrap; column-gap: 0.3em; font-size: clamp(3.25rem, 15vw, 4.5rem); line-height: 0.9; text-decoration: none; font-variant-numeric: tabular-nums;
+  .colonne__numero { display: flex; flex-direction: column; font-size: clamp(3.25rem, 15vw, 4.5rem); line-height: 0.9; text-decoration: none; font-variant-numeric: tabular-nums;
     text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 3px; text-underline-offset: 0.08em; transition: text-decoration-color 0.15s ease; }
   .colonne__numero:hover { text-decoration-color: var(--c-accent); }
   .colonne__numero:focus-visible { outline-offset: 6px; }
-  .colonne__numero span { flex: 0 0 40%; }
+  .colonne__numero span { white-space: nowrap; }
   .colonne__service { margin-top: 1rem; border-top: 1px solid var(--c-ligne); padding-top: 0.75rem; }
   .colonne__service p { font-weight: 600; }
   :global(html.motion) .bascule { animation: bascule 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -64,8 +69,7 @@ const groupes = tel ? tel.texte.split(/\s+/) : [];
   .colonne--page .colonne__numero, .colonne--fiche .colonne__numero { font-size: clamp(2.5rem, 11vw, 3.25rem); }
   @media (min-width: 1024px) {
     .colonne { border-top: 0; border-left: 1px solid var(--c-ligne); padding: 0 0 0 2rem; }
-    .colonne__numero { flex-direction: column; flex-wrap: nowrap; font-size: min(5rem, 9vh, 5.6vw); }
-    .colonne__numero span { flex: none; }
+    .colonne__numero { font-size: min(4.5rem, 9vh, 4.6vw); }
     .colonne--page .colonne__numero, .colonne--fiche .colonne__numero { font-size: min(3.5rem, 7vh, 3.9vw); }
   }
 </style>

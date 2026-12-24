@@ -1,16 +1,21 @@
 ---
-// L'entreprise en trois cadres emboîtés : les données vérifiées, puis l'équipe, puis les engagements.
+// L'entreprise (révision 1) : le fondateur et l'équipe au travail d'abord (photo de chantier), les engagements hors
+// des boîtes, puis l'identité légale en petit tableau en bas de page.
 import Base from '../layouts/Base.astro';
 import Personne from '../components/Personne.astro';
 import FilAriane from '../components/FilAriane.astro';
+import Cadre from '../components/Cadre.astro';
+import { sujet } from '../data/chantier';
 import { site, e } from '../data/site';
 import { experienceFondateur, fondateur } from '../data/metier';
-import { fr, de } from '../lib/fr';
+import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
 const faits = [
   ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva], ['Début de l’entreprise', e.fondee ? String(e.fondee) : null],
 ].filter((f): f is [string, string] => Boolean(f[1]));
+/** Photo d'équipe au travail : la première photo du dossier qui montre des ouvriers (aucun visage reconnaissable). */
+const auTravail = Object.keys(site.actifs).find((k) => /ouvriers?/i.test(site.actifs[k]?.sujet ?? '') && !site.actifs[k]?.visage) ?? null;
 ---
 <Base title="L’entreprise" type="a-propos" ariane={ariane}
   description={fr(`Qui fait les travaux chez ${e.nom} : le fondateur, l'équipe, les engagements et les données de l'entreprise.`)}>
@@ -18,39 +23,60 @@ const faits = [
     <div class="enveloppe pile">
       <FilAriane etapes={ariane} />
       <h1>L’entreprise</h1>
-      {e.presentation && <p class="chapeau">{e.presentation}</p>}
-      {fondateur && experienceFondateur && <p class="chapeau">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d'expérience.`)}</p>}
-
-      <div class="boite" data-aplat="blanc">
-        <h2>{fr(`Les données ${de(e.nom)}`)}</h2>
-        <dl class="faits">{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        {site.certifications?.map((c) => <div class="pile"><h3>{c.nom}</h3>{c.detail && <p>{c.detail}</p>}</div>)}
-
+    </div>
+    <div class="enveloppe duo duo--haut entreprise__tete">
+      <div class="pile">
+        {fondateur && experienceFondateur && <p class="chapeau">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d'expérience.`)}</p>}
+        {e.presentation && <p>{e.presentation}</p>}
         {site.equipe && (
-          <div class="boite" data-aplat="beton">
-            <h2>L’équipe</h2>
+          <>
+            <h2 class="entreprise__h2">L’équipe</h2>
             <ul class="pile">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
-
-            {site.engagements && (
-              <div class="boite" data-aplat="piscine">
-                <h2>Nos engagements</h2>
-                <ul class="pile">{site.engagements.map((x) => <li><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
-              </div>
-            )}
-          </div>
+          </>
         )}
       </div>
-      <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a></div>
+      {auTravail && (
+        <figure class="entreprise__photo">
+          <Cadre src={auTravail} prioritaire sizes="(min-width: 900px) 600px, 100vw" ratio="4 / 3" />
+          <figcaption>{fr(`Sur un chantier de l’entreprise : ${sujet(auTravail).charAt(0).toLowerCase()}${sujet(auTravail).slice(1)}`)}</figcaption>
+        </figure>
+      )}
+    </div>
+  </section>
+  {site.engagements && (
+    <section class="section" data-aplat="blanc">
+      <div class="enveloppe">
+        <h2 class="section__titre">Nos engagements</h2>
+        <ol class="engagements">{site.engagements.map((x, i) => <li><span class="engagements__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ol>
+        <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a></div>
+      </div>
+    </section>
+  )}
+  <section class="section section--legal" data-aplat="beton">
+    <div class="enveloppe pile">
+      <h2 class="entreprise__h2">{fr('Identité de l’entreprise')}</h2>
+      <table class="legal">
+        <tbody>
+          {faits.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}
+          {site.certifications?.map((c) => <tr><th scope="row">{c.nom}</th><td>{c.detail}</td></tr>)}
+        </tbody>
+      </table>
+      {!site.engagements && <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a></div>}
     </div>
   </section>
 </Base>
 
 <style>
-  .boite { min-width: 0; margin-top: calc(var(--u) * 3); padding: clamp(0.75rem, 3vw, 3rem); background: var(--aplat); }
-  .boite > * + * { margin-top: calc(var(--u) * 2); }
-  .boite h2 { font-size: var(--t-l); }
-  .boite h3 { font-size: var(--t-m); }
-  .faits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--u); }
-  .faits dt { font-size: var(--t-petit); }
-  .faits dd { font-weight: 500; }
+  .entreprise__tete { margin-top: calc(var(--u) * 2); }
+  .entreprise__h2 { font-size: var(--t-l); margin-top: calc(var(--u) * 1.5); }
+  .entreprise__photo figcaption { margin-top: 0.5rem; font-size: var(--t-petit); }
+  .engagements { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: calc(var(--u) * 3) calc(var(--u) * 2); margin-bottom: calc(var(--u) * 3); }
+  .engagements li { border-top: 2px solid var(--encre); padding-top: var(--u); }
+  .engagements__num { display: block; font-family: var(--f-titre); font-weight: 800; font-size: var(--t-l); margin-bottom: 0.5rem; }
+  .engagements h3 { font-size: var(--t-m); margin-bottom: 0.4rem; }
+  .section--legal { padding-block: calc(var(--u) * 3); }
+  .legal { border-collapse: collapse; font-size: var(--t-petit); max-width: 52rem; }
+  .legal th, .legal td { text-align: left; vertical-align: top; padding: 0.45rem 1.5rem 0.45rem 0; border-top: 1px solid currentColor; }
+  .legal th { font-weight: 500; white-space: nowrap; }
+  @media (max-width: 559px) { .legal th { white-space: normal; } .legal th, .legal td { display: block; padding-right: 0; } .legal td { border-top: 0; padding-top: 0; } }
 </style>

@@ -56,8 +56,8 @@ Sans opérations publiées, le registre n'existe pas : le héros se vide.
 Verbe : filtrer ; un seul geste décliné par rôle, le trait de surligneur (chartreuse sur papier, encre sur boutons).
 - **Moment** (`Registre.astro`) : clic sur un filtre = transition de vue du même document (`startViewTransition`,
   noms posés le temps de la transition seulement) ; la racine ne fond pas (`::view-transition-*(root)` sans animation),
-  les lignes gardées glissent à leur nouvelle place, les sortantes s'effacent en 160 ms, les entrantes s'inscrivent de
-  gauche à droite (`clip-path` sur `::view-transition-new`, décalage 28 ms par rang), la section suivante glisse ; le
+  les lignes gardées glissent à leur nouvelle place, les sortantes s'effacent en 160 ms, les entrantes arrivent de la
+  gauche en fondu (14 px, sur `::view-transition-new`, décalage 28 ms par rang ; pas de `clip-path` : texte coupé à 50 %), la section suivante glisse ; le
   compteur change en un pas (ancien chiffre qui monte, nouveau qui arrive, jamais de comptage) ; la première ligne
   retenue reçoit le trait de surligneur (`background-size` 0 → 100 %, 0,55 s). Sans transition de vue : état final direct.
 - **390** : l'onglet touché se centre dans la rangée défilante ; la fiche monte comme une feuille plein écran
@@ -73,4 +73,13 @@ Verbe : filtrer ; un seul geste décliné par rôle, le trait de surligneur (cha
 - **Accès permanent aux opérations** (étalon) : premier lien de navigation « Registre (28) » vers `/#registre` sur
   toutes les pages, replié dans le menu sous 1024 px (pas de pastille flottante : elle recouvrirait le texte).
 - **Folios** : sections de l'accueil en marge de grand livre (rubrique « f° 0n » + titre à gauche, écritures à droite).
+- **Total** (f° 01) : le chiffre FUSACQ en mono à 0,86 × le h1, surligné au trait (bas de la cellule), libellé en sans
+  (pas de mono sur quatre lignes à 390), « chiffre déclaré » + source ; aucune animation.
 - **Reduced motion** : pas de transition de vue ni d'animation ; surlignage et dépliage instantanés, même contenu.
+
+## Phase 2b · Pages intérieures
+- Tête commune `TeteRegistre` : le grand livre continue (folio f° 06 à f° 10, f° 00 pour la 404) ; rubrique en marge,
+  h1 à droite, une seule ligne d'écritures surlignée (les comptes de la page). Plus basse que le héros (329-494 px à
+  1440 contre 840), sans registre filtrable ni total.
+- /expertises : familles en folios ; fiches : registre réduit sans colonne opération, « Repères » pour les expertises
+  sans opération ; /etudes-de-cas : client en h2 dans la ligne ; /cabinet : ligne de personne surlignée au survol.

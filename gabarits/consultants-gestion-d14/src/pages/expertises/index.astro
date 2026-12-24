@@ -3,8 +3,9 @@
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Ligne from '../../components/Ligne.astro';
+import Plaque from '../../components/Plaque.astro';
 import { e } from '../../data/site';
-import { cabinet, expertises, transactionsDe } from '../../data/metier';
+import { cabinet, expertises, transactions, transactionsDe } from '../../data/metier';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
@@ -19,14 +20,20 @@ const familles = (cabinet.familles_services ?? []).map((f) => ({
 ---
 <Base title="Expertises" type="liste" ariane={ariane}
   description={fr(`Cession, acquisition, transmission familiale, levée de fonds et conseil financier : les expertises du cabinet ${e.nom}.`)}>
-  <div class="enveloppe tete">
-    <FilAriane etapes={ariane} />
-    <h1>{fr('Transmettre et financer')}</h1>
-    {cabinet.approche?.map((p) => <p class="chapeau">{p}</p>)}
+  <div class="enveloppe tete tete--plaque">
+    <div>
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Transmettre et financer')}</h1>
+      {cabinet.approche?.map((p) => <p class="chapeau">{p}</p>)}
+    </div>
+    <Plaque surtitre={fr(`${familles.length} lignes`)} grand={fr(`${expertises.length} expertises`)}
+      infos={[fr(`${transactions.length} opérations au registre`)]}
+      stations={familles.map((f, k) => ({ libelle: f.titre, href: `#famille-${k + 1}` }))} actif={-1}
+      libelle={fr('Les familles d’expertises')} />
   </div>
 
-  {familles.map((f) => (
-    <section class="section">
+  {familles.map((f, k) => (
+    <section class="section" id={`famille-${k + 1}`}>
       <div class="enveloppe">
         <h2 class="section__titre">{f.titre}</h2>
         {f.texte && <p class="famille__texte">{f.texte}</p>}

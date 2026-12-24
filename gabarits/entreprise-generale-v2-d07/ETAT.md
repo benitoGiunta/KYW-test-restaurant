@@ -63,10 +63,27 @@
 - Services rénovation, extensions et toiture sous les 300 mots du cahier (260 à 297) : deux ou trois inclus seulement.
 - /devis/ : trois phrases du formulaire du socle identiques à l'accueil (le formulaire y figure aussi), WARN accepté.
 
-## Phase 3
-- apercu.png, FICHE.md (exclusion à noter : numéros 1 à 6 des parties), RAPPORT.md.
+## Phase 3 (faite)
+- Épinglage recalé (`top: 0`, en-tête dans le padding de la scène). Contrôle : 21 pages, 0 FAIL, 13 WARN. apercu.png, FICHE.md, RAPPORT.md à jour.
 
 ## Pièges
 - La géométrie du SVG est peinte dans l'ordre `ordre` ; une zone ajoutée doit y être placée selon sa profondeur.
 - Les styles du dessin sont `is:global` dans Maison.astro ; `--dx/--dy` par zone servent au dépliage et au survol.
 - Le script d'accueil déclare `epingle` après `activer` : n'appeler `activer` qu'après la fin du script (événements).
+
+## Révision heros (planche tour 1, paire d07/d04-d05), 24/12/2026
+- Partie par défaut murs → toiture (sauge) ; ordre 1 toiture, 2 murs, 3 intérieur, 4 dalle, 5 annexe, 6 terrasse
+  (intérieur reste à 50 %, terrasse à 100 %). Sélection en vert d'eau #2E9C7E (`--c-selection`) : pastille active,
+  bouton actif, onglet du panneau, bouton « Décrire ces travaux », jauge. Pastilles numérotées à l'aplat dans les boutons.
+- Photos : toiture transformation-03 + -08 (plus -08/-02, ouvertures de d06/d10) ; murs transformation-04 + -01.
+- Pages service : exclusion des photos du panneau par défaut ; une photo restante s'affiche seule en grand
+  (`.cliches--seul`, /services/toiture-facade/).
+- Cahier : photo_ouverture transformation-03, chantier batiment-en-pierre (matrice 0 FAIL). Contrôle : 0 FAIL, 14 WARN
+  (nouveau : page-pauvre /services/toiture-facade/ 237 mots). Détail : REVISION-heros.md.
+- Constat hors périmètre : épinglage inactif à 1280×900 et 1100×900 (scène 1151/1186 px > écran, filet sans-epingle),
+  déjà le cas avant la révision (mesuré sur l'état d'avant).
+
+## Phase 3 · QA étape heros (essai 1/2), 24/12/2026
+- Build, capture-gabarit (845 captures, 0 erreur), controle-gabarit → qa/controle-heros.json : 21 pages, 0 FAIL, 14 WARN.
+- Planches d'accueil relues (1440 à 360, réduit, épinglage). La vue pin1-0 attrape le tiroir en cours d'entrée (transition),
+  p0 est propre. apercu.png, FICHE.md, RAPPORT.md à jour. Aucun code modifié.

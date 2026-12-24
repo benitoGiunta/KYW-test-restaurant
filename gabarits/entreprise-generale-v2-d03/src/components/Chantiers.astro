@@ -1,8 +1,9 @@
 ---
-// La signature : l'index des réalisations. Les photos d'une ligne sont les mêmes éléments fermées (tranches de
-// 24 px à droite) et ouvertes (bande sur toute la largeur) : Ouvrir.astro anime le passage de l'une à l'autre (FLIP).
+// La signature : l'index des réalisations. Ligne fermée : une vignette lisible (la vue finie) à droite ; ligne ouverte :
+// la même photo devient la grande vue de la bande, les autres s'écartent autour par paires. Ouvrir.astro anime le
+// passage de l'une à l'autre (FLIP).
 import Photo from './Photo.astro';
-import { voix, rang, metaDe, photosDe, legendeCourte, cote, OUVERTURE, RESERVEES } from '../data/voix';
+import { voix, rang, metaDe, photosDe, legendeCourte, legende, cote, OUVERTURE, RESERVEES } from '../data/voix';
 import { u } from '../lib/url';
 import type { Realisation } from '../data/types';
 
@@ -16,7 +17,8 @@ const { items, ouverte = null, accueil = false, niveau: H = 'h2' } = Astro.props
 ---
 {items.map((r) => {
   const estOuverte = r.slug === ouverte;
-  const photos = photosDe(r, r.slug === OUVERTURE.slug ? OUVERTURE.photo : undefined);
+  const photos = r.slug === OUVERTURE.slug ? photosDe(r, OUVERTURE.photo, accueil ? OUVERTURE.fin : []) : photosDe(r);
+  const vignette = photos.find((p) => !(accueil && RESERVEES.includes(p))) ?? null;
   return (
     <li class="ligne ligne--chantier" id={`r-${rang(r)}`} data-ligne data-type={r.type} data-ouverte={estOuverte ? '' : undefined}>
       <H class="ligne__h">
@@ -32,10 +34,10 @@ const { items, ouverte = null, accueil = false, niveau: H = 'h2' } = Astro.props
             {photos.map((p, i) => {
               const { ratio, max } = cote(p);
               return (
-                <li class="bande__vue" style={`--r:${ratio.toFixed(3)};--max:${max}px`} data-reservee={accueil && RESERVEES.includes(p) ? '' : undefined}>
+                <li class="bande__vue" style={`--r:${ratio.toFixed(3)};--max:${max}px`} data-reservee={accueil && RESERVEES.includes(p) ? '' : undefined} data-vignette={p === vignette ? '' : undefined}>
                   <figure>
-                    <Photo src={p} alt={legendeCourte(p)} sizes="(min-width: 900px) 420px, 200px" largeurs={[220, 440, 880]} prioritaire={accueil && estOuverte && i === 0} />
-                    <figcaption>{legendeCourte(p)}</figcaption>
+                    <Photo src={p} alt={legendeCourte(p)} sizes={i === 0 ? '(min-width: 900px) 440px, 300px' : '(min-width: 900px) 220px, 160px'} largeurs={[160, 220, 440, 880]} prioritaire={accueil && estOuverte && i === 0} />
+                    <figcaption>{legende(p)}</figcaption>
                   </figure>
                 </li>
               );

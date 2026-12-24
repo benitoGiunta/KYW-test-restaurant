@@ -11,7 +11,11 @@
 - Typo auto-hébergée : Playfair Display 500-800 (Google, un seul woff2 variable) pour titres et chiffres (lining) ; Satoshi 400/500 (Fontshare).
 - h1 36 px (390) à 72 px (1440) ; chiffres des cases ≤ 56 px ; aucun rayon, aucune ombre.
 - Grille : accueil 6 colonnes (200 px au plus, 1 200 px), 3 entre 640 et 1023, 2 sous 640 ; intérieur 12 colonnes (`.cases`, `--n`).
-- Motion (M2) : GSAP + ScrollTrigger + Flip à la demande ; phase 1 statique (= état mouvement réduit).
+- Motion (M2) : GSAP + ScrollTrigger + Flip à la demande ; état statique = mouvement réduit.
+  Signature (rassembler) : scène collante 110 vh, tenir 0 % → case 28 en 2 × 2 (0,08-0,42) → tenir → portraits puis
+  chiffres en cascade vers la bande (0,55-0,92) → tenir 100 %. `power2.inOut`, scrub 0,6. Tactile : 28 sur deux colonnes
+  au passage (Flip 0,6 s). Entrées « monte » sur familles, cas, bureaux. Survol : légende clip-path + portrait 1,04.
+  Mouvement au repos : aucun, par sobriété (un cabinet de transmission ; la mosaïque est le seul système qui bouge).
 
 ## Wireframes
 ```

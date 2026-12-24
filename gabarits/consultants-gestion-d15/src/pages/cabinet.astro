@@ -47,7 +47,9 @@ const commune = e.adresse?.commune;
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">{cabinet.atouts_intro}</h2>
-        <ul class="atouts filets">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+        <ol class="atouts filets">{cabinet.atouts.map((a, i) => (
+          <li><span class="atouts__rang" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{a.charAt(0).toLocaleUpperCase('fr') + a.slice(1)}</span></li>
+        ))}</ol>
       </div>
     </section>
   )}
@@ -57,12 +59,14 @@ const commune = e.adresse?.commune;
       <h2 class="section__titre">{titres.associes}</h2>
       <div class="arches associes">
         {associes.map((c) => (
-          <div class="pile">
+          <article class="associe">
             <Portrait consultant={{ ...c, email: null }} />
-            {c.parcours && <p class="associe__parcours">{c.parcours}</p>}
-            {c.certifications?.map((x) => <p class="discret">{x}</p>)}
-            {c.email && <p><a class="lien" href={`mailto:${c.email}`}>{fr(`Écrire à ${c.nom}`)}</a></p>}
-          </div>
+            <div class="associe__texte">
+              {c.parcours && <div class="associe__parcours">{c.parcours.split(/\n+/).filter(Boolean).map((x) => <p>{x}</p>)}</div>}
+              {c.certifications && c.certifications.length > 0 && <p class="associe__titres discret">{c.certifications.join(' · ')}</p>}
+              {c.email && <p><a class="lien" href={`mailto:${c.email}`}>{fr(`Écrire à ${c.nom}`)}</a></p>}
+            </div>
+          </article>
         ))}
       </div>
     </div>
@@ -97,9 +101,21 @@ const commune = e.adresse?.commune;
   .temps li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem 3rem; }
   .temps h3 { font-size: var(--t-xl); }
   @media (min-width: 900px) { .temps li { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: baseline; } }
-  .atouts li { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.25; }
-  .associes > :global(*) { flex-basis: 18rem; }
-  .associe__parcours { font-size: var(--t-petit); }
+  .atouts li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: baseline; font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.25; }
+  .atouts__rang { font-family: var(--f-texte); font-size: var(--t-petit); color: var(--c-accent); letter-spacing: 0.08em; }
+  @media (min-width: 900px) { .atouts { max-width: 52rem; margin-left: auto; } }
+  .associes { flex-direction: column; gap: clamp(3rem, 6vw, 5rem); }
+  .associes > .associe { flex: none; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 4rem; align-items: start; }
+  .associe :global(.personne) { max-width: 20rem; }
+  .associe__parcours { display: grid; gap: 0.9em; }
+  .associe__parcours p { max-width: 62ch; }
+  .associe__titres { margin-top: 1.25rem; font-size: var(--t-petit); }
+  .associe__texte > p:last-child { margin-top: 1rem; }
+  @media (min-width: 900px) {
+    .associes > .associe { grid-template-columns: 18rem minmax(0, 1fr); padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--c-ligne); }
+    .associe__parcours { display: block; columns: 2 22rem; column-gap: 3rem; }
+    .associe__parcours p { margin: 0 0 0.9em; break-inside: avoid-column; }
+  }
   .labellise { margin-top: 2.5rem; max-width: 70ch; }
   .fin { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: center; }
   .fiche div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.5rem; }

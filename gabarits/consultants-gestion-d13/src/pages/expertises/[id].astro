@@ -4,8 +4,9 @@
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Inscription from '../../components/Inscription.astro';
+import Mouvement13 from '../../components/Mouvement13.astro';
 import { e } from '../../data/site';
-import { cabinet, expertises, expertise, referencesDe, transactionsDe, ressources } from '../../data/metier';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe, ressources, premierEntretien } from '../../data/metier';
 import { texteFaq, methodeTextes, dateFr, articlesRepreneurs, inscrit } from '../../data/d13';
 import { site } from '../../data/site';
 import { fr } from '../../lib/fr';
@@ -35,6 +36,24 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
       </div>
     </div>
   )}
+  {reprise && (
+    <script is:inline>
+      /* Synchrone, juste après la bande : la confirmation est visible avant la première image, donc capturée par la
+         transition de vue venue de l'accueil (la bande pleine page s'y replie). */
+      (function () {
+        var zone = document.querySelector('[data-confirmation]');
+        var email = null;
+        try { email = sessionStorage.getItem('d13-inscrit'); sessionStorage.removeItem('d13-inscrit'); } catch (e) { /* sans stockage */ }
+        if (!zone || !email) return;
+        zone.querySelector('[data-email]').textContent = email;
+        zone.hidden = false;
+        var titre = zone.querySelector('.confirmation__titre');
+        var viser = function () { if (document.activeElement === document.body || !document.activeElement) titre.focus({ preventScroll: true }); };
+        viser();
+        addEventListener('load', function () { setTimeout(viser, 0); });
+      })();
+    </script>
+  )}
 
   <section class="section">
     <div class="enveloppe pile">
@@ -54,7 +73,7 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">Le déroulé</h2>
-        <ol class="registre">{x.deroule.map((d) => <li>{d}</li>)}</ol>
+        <ol class="registre" data-motion="cascade">{x.deroule.map((d) => <li>{d}</li>)}</ol>
       </div>
     </section>
   ) : null}
@@ -63,7 +82,7 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">Comment on avance</h2>
-        <ol class="registre">
+        <ol class="registre" data-motion="cascade">
           {site.methode.map((m, i) => <li><h3>{m.titre}</h3>{methodeTextes[i] && <p>{methodeTextes[i]}</p>}</li>)}
         </ol>
       </div>
@@ -84,8 +103,8 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">Opérations de ce type</h2>
-        <ul class:list={['registre', ops.length > 8 && 'registre--serre']}>
-          {ops.map((t) => <li><h3>{t.titre}</h3><p>{[t.secteur, t.role].filter(Boolean).join(' · ')}</p></li>)}
+        <ul class:list={['registre', ops.length > 8 && 'registre--serre']} data-motion="cascade">
+          {ops.map((t) => <li><h3>{t.titre}</h3><p>{[t.annee, t.secteur, t.role].filter(Boolean).join(' · ')}</p></li>)}
         </ul>
       </div>
     </section>
@@ -95,11 +114,12 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">Cas racontés</h2>
-        <ul class="registre">
+        <ul class="registre" data-motion="cascade">
           {refs.map((r) => (
             <li>
               <h3><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.titre}</a></h3>
-              <p>{[r.secteur, r.annee].filter(Boolean).join(' · ')}</p>
+              <p class="discret">{[r.secteur, r.annee].filter(Boolean).join(' · ')}</p>
+              {(r.intervention ?? r.resultat) && <p>{r.intervention ?? r.resultat}</p>}
             </li>
           ))}
         </ul>
@@ -111,7 +131,7 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">À lire côté repreneur</h2>
-        <ul class="registre">
+        <ul class="registre" data-motion="cascade">
           {articles.map((r) => (
             <li><h3>{r.titre}</h3>{r.date && <p class="discret">{dateFr(r.date)}</p>}{r.resume && <p>{r.resume}</p>}</li>
           ))}
@@ -129,16 +149,17 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     </section>
   )}
 
-  {reprise && <Inscription id="inscription" />}
+  {reprise ? <Inscription id="inscription" variante="page" /> : (
+    <div class="bande bande--pied">
+      <div class="enveloppe pile">
+        <p class="question question--pied">{fr('On en parle ?')}</p>
+        <p class="bande__note">{fr(`${x.nom} : un premier entretien${premierEntretien ? `, ${premierEntretien}` : ''}, pour situer votre projet.`)}</p>
+        <div class="actions">
+          <a class="bouton bouton--inverse" href={u('/contact/')}>Demander un entretien</a>
+          <a class="bouton" href={u('/proposition/')}>Demander une proposition</a>
+        </div>
+      </div>
+    </div>
+  )}
+  <Mouvement13 />
 </Base>
-
-<script>
-  const zone = document.querySelector<HTMLElement>('[data-confirmation]');
-  let email: string | null = null;
-  try { email = sessionStorage.getItem('d13-inscrit'); sessionStorage.removeItem('d13-inscrit'); } catch { /* sans stockage */ }
-  if (zone && email) {
-    zone.querySelector<HTMLElement>('[data-email]')!.textContent = email;
-    zone.hidden = false;
-    zone.querySelector<HTMLElement>('.confirmation__titre')!.focus({ preventScroll: true });
-  }
-</script>

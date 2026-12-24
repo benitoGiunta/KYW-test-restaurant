@@ -16,9 +16,13 @@
   - Mots visibles (controle-gabarit) : entreprise 188, zone 116, fiches 109 à 158, services 132 à 181 (données minces : textes de 4 à 15 mots, aucune réalisation n'a de service propre ; non gonflées, consigne 7). Index ~280, devis ~270, 404 ~85 (mesure body.innerText avec en-tête et pieds).
   - Preuves : planches ciblées 1440 et 390 (o = 0 au chargement, o = 1 après 500 px, reste à 1 au retour), reduced motion (cadre plein, opacité 1), clic réel dans le premier champ du devis (INPUT) ; `capture-gabarit --pages toutes` : 855 captures, 0 erreur ; `controle-gabarit --pages toutes` : 0 FAIL, 30 WARN (page-pauvre 17, cliche-metier 8, image-surdimensionnee 3, phrases-copiees-accueil 2), puis /entreprise/ et /zone/ après ajout de la méthode : 0 FAIL.
 
+## Phase 3 (essai 1, 24/12/2026, rien de commité)
+- Captures complètes (855, 0 erreur), planches regardées ; `controle-gabarit` : 0 FAIL, 28 WARN (`qa/controle-build.json`), justifiés dans `RAPPORT.md`.
+- `Figure` : `sizes` borné pour les photos de `largeur_max` ≤ 500 ; `Rangee` : légende « Type. Sujet, état ».
+- `apercu.png` (1440 × 900, départ de l'ouverture), `FICHE.md`, `RAPPORT.md` écrits ; build à jour dans `dist/gabarits/`.
+
 ## Reste
-- WARN restants : phrases copiées de l'accueil sur la fiche de la maison cintrée (légendes d'actifs.json) et sur le service construction neuve (inclus) : données factuelles imposées, à trancher en QA. image-surdimensionnee : transformation-01 (fiche bâtiment en pierre), combles (2), service rénovation (sizes de la galerie à resserrer).
-- Phase 3 : captures complètes, contrôle complet, `apercu.png` (à refaire : la scène est maintenant à --o 0 au chargement), `FICHE.md`, `RAPPORT.md`.
+- Rien pour le build. La légende « faible lumière » des combles vient du sujet d'`actifs.json` (donnée, à trancher en amont).
 
 ## Pièges
 - À 390, la place de l’image est réservée par le `gap` du h1 (`--img-h`, 44 svh au plus) ; la position suppose « Construction neuve » sur une ligne.

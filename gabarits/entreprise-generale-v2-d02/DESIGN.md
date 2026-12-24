@@ -3,7 +3,7 @@
 ## Concept Card
 - Idée : la preuve d'une entreprise de gros œuvre est la suite des photos d'un même chantier, dans l'ordre.
 - Métaphore : poupées gigognes, chaque phase s'ouvre dans la précédente.
-- Signature : « Garage et piscine », cinq photos emboîtées (250 vh, une tous les 50 vh), aplat sable, béton puis bleu.
+- Signature : « Garage et piscine », cinq photos emboîtées (200 vh, une tous les 40 vh), aplat sable, béton puis bleu.
 - Verbe : s'emboîter. Émotion : un vrai chantier, mené jusqu'au bout.
 - Références : zzdp (douceur de l'emboîtement, étalon), havenconstructions (image qui grandit), bellevarde (série réelle).
 
@@ -15,13 +15,14 @@
 - Radius : 0 pour les cadres, 999 px pour les étiquettes de phase et les boutons.
 - Mouvement (M2, phase 2 faite) : verbe « s'emboîter » (un cadre naît dans le cadre).
   - Signature (`Emboitement.astro`, `motion/gsap.ts` → `emboiter`, partition `motion/emboitement-temps.ts`) : bureau
-    ≥ 768 px, scène collante `top: 0` sur 245 vh (25 vh de repos, 4 × [30 vh d'ouverture + 20 vh de repos], 20 vh de
-    fin). Chaque photo naît en rectangle de 18 % de la largeur du cadre précédent (clip-path inset calculé, même
+    ≥ 768 px, scène collante `top: 0` sur 200 vh (20 vh de repos, 4 × [25 vh d'ouverture + 15 vh de repos], 20 vh de
+    fin ; révision 1). Au repos, la photo suivante est invisible : elle naît au centre pendant le premier quart de
+    l'ouverture jusqu'au rectangle de 18 % de la largeur du cadre précédent (clip-path inset calculé, même
     centre) et grandit jusqu'à son cadre (garage-piscine-04 : 600 px) ; contre-zoom 1,18 → 1 seulement si la photo
     reste sous `--max` ; aplat de la scène interpolé à mi-ouverture (sable → béton → bleu) ; légende active (étiquette
-    encre) bascule à mi-ouverture, les autres `visibility: hidden`. États fixes : 0 % fouilles + rectangle des
-    fondations ; 50 % dalle pleine + rectangle de l'élévation ; 100 % piscine sur bleu. Boutons Précédente/Suivante
-    (bornés, `disabled` aux extrémités) qui défilent jusqu'au repos de l'étape.
+    encre) bascule à mi-ouverture, les autres `visibility: hidden`. États fixes : 0 % fouilles seules ; 50 % dalle
+    pleine seule ; 100 % piscine sur bleu (révision 1 : aucune vignette posée sur une photo au repos). Boutons Précédente/Suivante · étape n/5
+    (aperçu de l'étape hors de l'image, bornés, `disabled` aux extrémités) qui défilent jusqu'au repos de l'étape.
   - 390 : défilement horizontal à 88 %, la suivante entrouverte au bord (clip vertical 24 %) qui s'ouvre en entrant
     (CSS `view-timeline` inline, sans JS) ; boutons qui défilent la liste d'une photo.
   - Entrées : titres de section, étiquettes et aplats de services `monte` ; cadres des autres réalisations `ouvre`
@@ -82,3 +83,12 @@ un concurrent ne peut pas la remplir.
 16. Dernière légende = donnée « Piscine avec plage en dalles claires » ; aucun texte ne dit « nous construisons des piscines ».
 17. garage-piscine-04 : cadre intérieur de 600 px au plus.
 18, 19. Vignette 320 px de garage-piscine-08 et « Voir les 9 réalisations » au premier écran.
+
+## Révision 1 (jury p1)
+- Aucune photo suivante visible au repos (registre, services, fiche, accueil) ; elle s'ouvre au survol, au clic ou
+  pendant l'ouverture de la scène ; absente sans mouvement.
+- Accueil : grande photo de la piscine finie (7/12 colonnes, prioritaire) au lieu de la vignette de 320 px.
+- Fiche : case à la largeur de la photo active (légende et flèches collées), miniatures numérotées, balayage au doigt.
+- Titres : jamais de mot coupé (`overflow-wrap: normal`), corps calé sur le mot le plus long (`--mot`).
+- Registre : trois mises en page tournantes et filtre par type. Entreprise : équipe et photo de chantier d'abord,
+  engagements numérotés hors des boîtes, identité légale en petit tableau.

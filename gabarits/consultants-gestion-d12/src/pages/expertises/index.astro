@@ -3,20 +3,34 @@
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Rangee from '../../components/Rangee.astro';
+import TeteCollection from '../../components/TeteCollection.astro';
+import Entrees from '../../components/Entrees.astro';
 import { e } from '../../data/site';
-import { cabinet, expertise, transactionsDe } from '../../data/metier';
+import { cabinet, expertise, expertises, transactionsDe } from '../../data/metier';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
 const num = (i: number) => String(i + 1).padStart(2, '0');
+const familleDe = (id: string) => cabinet.familles_services?.find((f) => f.expertises.includes(id))?.titre ?? null;
+const colonnes = expertises.map((y, j) => ({ relais: j > 0 && familleDe(y.id) !== familleDe(expertises[j - 1].id) }));
+const rangDe = (id: string) => expertises.findIndex((y) => y.id === id);
+const familles = cabinet.familles_services ?? [];
 ---
 <Base title="Expertises" type="liste" ariane={ariane}
   description={fr(`Les expertises ${de(e.nom)} : cession, acquisition, transmission familiale, levée de fonds, évaluation, montage et reporting financier.`)}>
-  <div class="enveloppe tete-page pile">
+  <TeteCollection num={num(expertises.length - 1)} phase="Planches" colonnes={colonnes} etiquette="Les expertises, une planche chacune">
     <FilAriane etapes={ariane} />
     <h1>Expertises</h1>
     {cabinet.approche?.map((p) => <p class="chapeau">{p}</p>)}
-  </div>
+    <Fragment slot="planche">
+      {familles.length > 0 && <p class="planche__texte">{fr(familles.map((f) => `${f.titre} : ${num(rangDe(f.expertises[0]))} à ${num(rangDe(f.expertises[f.expertises.length - 1]))}`).join(' ; ') + '.')}</p>}
+      <ol class="planche__liens" style={`--rangs:${Math.ceil(expertises.length / 2)}`}>
+        {expertises.map((y, j) => (
+          <li><a href={u(`/expertises/${y.id}/`)}><span class="planche__liens-num">{num(j)}</span>{y.nom}</a></li>
+        ))}
+      </ol>
+    </Fragment>
+  </TeteCollection>
 
   {cabinet.familles_services?.map((f) => {
     const liste = f.expertises.map((id) => expertise(id)!).filter(Boolean);
@@ -29,7 +43,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         <Rangee nom={`Expertises, ${f.titre}`} etapes={liste.map((x) => x.nom)}>
           {liste.map((x, i) => (
             <li class="planche planche--colonne" id={x.id}>
-              <p class="planche__tete"><span class="planche__num">{num(i)}</span></p>
+              <p class="planche__tete"><span class="planche__num">{num(rangDe(x.id))}</span></p>
               <h3 class="sous-titre">{x.nom}</h3>
               {x.resume && <p>{x.resume}</p>}
               {x.deroule && <ul class="liste-filets">{x.deroule.map((d) => <li>{d}</li>)}</ul>}
@@ -48,4 +62,5 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     <a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition</a>
     <a class="bouton" href={u('/contact/')}>Demander un entretien</a>
   </div>
+  <Entrees />
 </Base>

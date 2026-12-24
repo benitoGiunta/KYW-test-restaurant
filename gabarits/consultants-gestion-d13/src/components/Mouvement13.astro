@@ -1,0 +1,41 @@
+---
+// Mouvement d13 (code M1, sans moteur) : la question qui s'inscrit ([data-ecrit]) et les listes en cascade
+// ([data-motion="cascade"]). Rien ne tourne en mouvement réduit (classe .motion absente) : tout est affiché d'emblée.
+---
+<script>
+  const racine = document.documentElement;
+  if (racine.classList.contains('motion')) {
+    // 1. La question s'inscrit, une lettre toutes les 30 ms ; lecteurs d'écran : copie en sr-only.
+    document.querySelectorAll<HTMLElement>('[data-ecrit]').forEach((el) => {
+      const texte = el.textContent ?? '';
+      const lettres = Array.from(texte).map((c) => { const s = document.createElement('span'); s.className = 'l'; s.textContent = c; return s; });
+      const vue = document.createElement('span'); vue.setAttribute('aria-hidden', 'true'); vue.append(...lettres);
+      const lu = document.createElement('span'); lu.className = 'sr-only'; lu.textContent = texte;
+      el.replaceChildren(lu, vue);
+      el.classList.add('est-pret');
+      let i = 0; let prec: HTMLElement | null = null;
+      const pas = () => {
+        const l = lettres[i];
+        prec?.classList.remove('est-curseur');
+        l.classList.add('est-ecrite', 'est-curseur'); prec = l;
+        i += 1;
+        if (i < lettres.length) { setTimeout(pas, 30); return; }
+        el.classList.add('est-fini');
+        setTimeout(() => { el.textContent = texte; el.classList.remove('est-fini'); }, 1900);
+      };
+      if (lettres.length) setTimeout(pas, 320);
+    });
+
+    // 2. Listes en cascade : une ligne toutes les 70 ms quand la liste entre à l'écran (ou a été dépassée par une ancre).
+    const listes = Array.from(document.querySelectorAll<HTMLElement>('[data-motion="cascade"]'));
+    listes.forEach((l) => Array.from(l.children).forEach((c, k) => (c as HTMLElement).style.setProperty('--rang', String(Math.min(k, 8)))));
+    let attente = false;
+    const verifier = () => {
+      attente = false;
+      for (const l of listes) if (!l.classList.contains('est-vu') && l.getBoundingClientRect().top < innerHeight * 0.9) l.classList.add('est-vu');
+    };
+    verifier();
+    addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(verifier); } }, { passive: true });
+    addEventListener('resize', verifier, { passive: true });
+  }
+</script>

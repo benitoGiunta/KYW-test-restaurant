@@ -35,13 +35,10 @@
   combles 225, maison-baie ≥ 250, salle-de-bain 208, garage-piscine ≥ 250, terrasses 246 ; services construction 200,
   extensions 170, extérieur 222, intérieur 205, rénovation 180, toiture 184 ; zone 163 ; index, devis, 404 sans WARN.
 
-## Reste
-- Phase 2b, restes : combles à 1440, la 4e planche (200 px) reste seule en bas (ordre 600, 600, 200, 200) ;
-  WARN `epinglage-trop-long` sur /realisations/garage-et-piscine/ à 1440 (fiche technique collante sur 208 vh) :
-  rendre `.regard__colle` non collante quand la colonne photo dépasse ~1,5 écran. page-pauvre : la matière manque
-  (textes d'une ligne, services sans détail), rien inventé.
-- Phase 3 : repères des fiches à revoir un à un sur capture (seuls accueil, combles, intérieurs vus) ; 768 et 1024 non
-  regardés à l'oeil (1024 : ouverture 2,5:1 assez basse, acceptable) ; `apercu.png`, `FICHE.md`, `RAPPORT.md`.
+## Fait (phase 3 : QA, essai 1, étape build, 24/12)
+- Build OK ; captures complètes (890, 90 planches, 0 erreur) ; `controle-gabarit` 0 FAIL, 25 WARN (RAPPORT.md).
+- Corrigé : repères d'annexe-06 sur la fiche, notes internes des sujets filtrées, « finis », fiche technique non
+  collante à 5 photos ou plus. `apercu.png`, `FICHE.md`, `RAPPORT.md` écrits. Aucun commit.
 
 ## Pièges
 - Numéros des photos secondaires : attribués de gauche à droite (traits sans croisement) ; sur les services, numéro =

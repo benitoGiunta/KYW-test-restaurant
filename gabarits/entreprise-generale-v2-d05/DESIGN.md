@@ -15,11 +15,11 @@
 - Matière par réalisation et par service : `src/data/matieres.ts`.
 
 ## Wireframes
-    Accueil                          Réalisations (index)          Fiche (fond = matière)
+    Accueil (fond pierre au repos)   Réalisations (index)          Fiche (fond = matière)
     [nom   nav   tel   devis]        h1 + 4 boutons de matière     fil / h1 centré / type
          h1 (2-3 lignes)             == BRIQUE (fond brique) ==    [   photo principale   ]
          sous-titre [bouton]         [tuile] Brique                <- précédente   suivante ->
-    [Brique][Pierre bleue][Bois]     [chantier][chantier]          texte
+    [ Pierre bleue ][Brique][Bois]   [chantier][chantier]          texte
     == extensions (brique) ==        == PIERRE / BOIS / CARR. ==   [photo][photo] ...
     liste serif | photo              CTA devis                     travaux concernés, CTA
     == une réalisation par écran, <- -> ==
@@ -77,3 +77,12 @@ Sans les photos ni les noms, restent trois aplats brique / pierre bleue / cèdre
 - Index : tuile en-tête (mot, sommaire, photo). Service : nuancier des autres travaux. Zone : dalles de pierre bleue
   (#434D54 sur #4F5A62). Entreprise : liste des travaux en trois colonnes, échantillons légendés. 404 : trois plats vides.
 - Textes génériques : `src/data/conseils.ts` (aucun fait sur l'entreprise).
+
+## Révision héros (planche tour 1, 24/12) · fait
+- Le premier écran s'ouvre sur la matière d'ouverture du cahier : au repos, la page de l'accueil (en-tête compris) porte la
+  teinte pierre bleue #4F5A62 (`body:where(:has(.ouverture[data-ouverture='pierre']))`, spécificité nulle : survol, focus
+  et bande tactile la remplacent toujours). Services et devis portent `data-teinte="creme"`.
+- Tuiles : Pierre bleue (exterieur-04) en premier et la plus large (1,75fr / 1fr / 1fr ; bande de 50 svh en 390), puis
+  Brique avec exterieur-08 (volume neuf en brique claire, en cours ; chantier sans fiche : la tuile mène au service
+  Construction neuve), puis Bois. annexe-03 ne paraît plus sur l'accueil (image de partage : exterieur-04).
+

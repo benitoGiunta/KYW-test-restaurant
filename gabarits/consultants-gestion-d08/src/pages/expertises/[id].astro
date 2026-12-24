@@ -1,11 +1,12 @@
 ---
-// /expertises/[id] : la phrase avec le besoin déjà rempli, puis résumé, déroulé, opérations du même type.
+// /expertises/[id] : la phrase à l'état « fiche » (besoin déjà rempli, autres mots, échelle réduite) à côté du titre,
+// puis résumé, déroulé, dossiers publiés (une phrase par cas), opérations du même type.
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Phrase from '../../components/Phrase.astro';
 import { site, e, tel } from '../../data/site';
 import { cabinet, expertises, expertise, referencesDe, transactionsDe, premierEntretien } from '../../data/metier';
-import { QUESTIONS } from '../../data/voix';
+import { QUESTIONS, CAS, TEMPS_COURTS, PREMIER_PAS } from '../../data/voix';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 
@@ -17,17 +18,24 @@ const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.i
 const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)!).filter(Boolean);
 const refs = referencesDe(x.id);
 const ops = transactionsDe(x.id);
-const question = QUESTIONS[x.id] ?? null;
+const question = QUESTIONS[x.id] ?? (x.deroule?.length ? null : PREMIER_PAS);
+// Fiche peu documentée : la mission racontée temps par temps (titres du dossier, phrases d'exemples.json).
+const temps = refs.length + ops.length < 3 && site.methode ? site.methode : null;
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 ---
 <Base title={x.nom} type="service" fond="accent" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
   description={fr(`${x.nom} : l’accompagnement du cabinet ${e.nom}, conseil en transmission et finance d’entreprise à Namur.`)}>
-  <section class="ton-outremer entete-page">
-    <div class="enveloppe pile">
+  <section class="ton-outremer entete-page entete-fiche">
+    <div class="enveloppe">
       <FilAriane etapes={ariane} />
-      <h1>{x.nom}</h1>
-      {x.problemes?.[0] && <p class="ouverture__sous">{x.problemes[0]}</p>}
-      <div id="phrase"><Phrase besoin={x.id} /></div>
+      <div class="entete-fiche__grille">
+        <div class="entete-fiche__titre">
+          {x.problemes?.[0] && <p class="entete-fiche__question">{x.problemes[0]}</p>}
+          <h1>{x.nom}</h1>
+          {famille && <p class="entete-fiche__famille">{famille.titre}</p>}
+        </div>
+        <div id="phrase" class="entete-fiche__phrase"><Phrase variante="fiche" besoin={x.id} /></div>
+      </div>
     </div>
   </section>
 
@@ -36,7 +44,6 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
       <h2 class="section__titre">{fr('Ce que nous faisons')}</h2>
       <div class="pile">
         {x.resume && !x.resume.endsWith('?') && <p class="chapeau">{x.resume}</p>}
-        {famille?.texte && <p>{famille.texte}</p>}
         {x.deroule && x.deroule.length > 0 && (
           <ol class="deroule">{x.deroule.map((d) => <li>{d}</li>)}</ol>
         )}
@@ -50,8 +57,19 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
       <div class="enveloppe colonnes">
         <h2 class="section__titre">{fr('Dossiers publiés')}</h2>
         <ul class="cas-courts">
-          {refs.map((r) => <li><h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.titre}</a></h3>{r.intervention && <p>{r.intervention}</p>}</li>)}
+          {refs.map((r) => <li><h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.titre}</a></h3>{CAS[r.id] && <p>{CAS[r.id]}</p>}</li>)}
         </ul>
+      </div>
+    </section>
+  )}
+
+  {temps && (
+    <section class="ton-blanc section">
+      <div class="enveloppe colonnes">
+        <h2 class="section__titre">{fr('Comment la mission avance')}</h2>
+        <ol class="methode methode--courte">
+          {temps.map((m, i) => <li><h3>{m.titre}</h3>{TEMPS_COURTS[i] && <p>{TEMPS_COURTS[i]}</p>}</li>)}
+        </ol>
       </div>
     </section>
   )}

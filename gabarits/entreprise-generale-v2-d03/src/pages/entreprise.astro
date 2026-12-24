@@ -1,85 +1,80 @@
 ---
-// L'entreprise en index de faits : chaque ligne s'ouvre sur son texte. Aucun portrait.
+// L'entreprise : le fondateur et une photo de chantier (visages non reconnaissables), puis les faits ouverts (équipe,
+// engagements, inscriptions) ; forme et TVA en mentions. Aucun portrait, chaque fait dit une seule fois.
 import Base from '../layouts/Base.astro';
 import Tete from '../components/Tete.astro';
-import Ligne from '../components/Ligne.astro';
+import Photo from '../components/Photo.astro';
 import Invite from '../components/Invite.astro';
 import { site, e } from '../data/site';
 import { experienceFondateur, fondateur } from '../data/metier';
-import { num } from '../data/voix';
+import { cote, legendeCourte } from '../data/voix';
 import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
 const prenomNom = fondateur?.nom ?? null;
-const lignes = [
-  experienceFondateur && prenomNom ? 'experience' : null,
-  site.equipe ? 'equipe' : null,
-  site.engagements ? 'engagements' : null,
-  e.fondee ? 'debut' : null,
-  ...(site.certifications ?? []).map((_, i) => `garantie-${i}`),
-  e.forme ? 'forme' : null,
-  e.tva ? 'tva' : null,
-].filter(Boolean) as string[];
-const no = (cle: string) => num(lignes.indexOf(cle) + 1);
+// Photo de chantier avec l'équipe au travail (actifs.json : visages non reconnaissables).
+const photoEquipe = Object.keys(site.actifs).find((k) => /garage-piscine-04/.test(k) && !site.actifs[k]?.exclu) ?? null;
+const vue = photoEquipe ? cote(photoEquipe) : null;
+const lettre = (i: number) => String.fromCharCode(97 + i);
+const certifs = (site.certifications ?? []).map((g) => {
+  const m = g.detail?.match(/^(.*?)\s:\s(.+;.+)$/s) ?? null;
+  return { nom: g.nom, tete: m ? m[1] : g.detail, items: m ? m[2].replace(/\.$/, '').split(/\s;\s/) : [] };
+});
 ---
 <Base title="L’entreprise" type="entreprise" ariane={ariane}
   description={fr(`Qui mène les chantiers ${de(e.nom)} : le fondateur, l’équipe, les engagements et l’inscription de l’entreprise.`)}>
   <Tete titre={fr('Qui mène le chantier')} ariane={ariane}>
-    <p class="chapeau">{fr('Avant de confier une maison, on veut savoir à qui. Voici les faits, un par ligne.')}</p>
+    <p class="chapeau">{fr('Avant de confier une maison, on veut savoir à qui.')}</p>
   </Tete>
-  <ul class="index index--faits" data-lignes>
-    {lignes.includes('experience') && (
-      <Ligne id="experience" num={no('experience')} titre={fr(`${experienceFondateur} ans d’expérience pour ${prenomNom}`)} meta={['Fondateur']} ouverte>
-        <p class="fait__enonce">{fr(`${prenomNom} compte ${experienceFondateur} ans d’expérience dans la construction.`)}</p>
-        {fondateur?.role && <p class="fait__note">{fondateur.role}.</p>}
-      </Ligne>
-    )}
-    {site.equipe && (
-      <Ligne id="equipe" num={no('equipe')} titre="L’équipe">
-        <ol class="sous-index">
-          {site.equipe.map((p, i) => (
-            <li><span class="sous-index__num">{String.fromCharCode(97 + i)}</span><span class="sous-index__titre">{p.nom}</span>{p.role && <span class="sous-index__texte">{p.role}</span>}</li>
-          ))}
+
+  <section class="fondateur">
+    <div class="grille12 large">
+      {photoEquipe && vue && (
+        <figure class="fondateur__vue" style={`--r:${vue.ratio.toFixed(3)};--max:${vue.max}px`}>
+          <Photo src={photoEquipe} alt={legendeCourte(photoEquipe)} sizes={`(min-width: 900px) ${Math.min(vue.max, 560)}px, calc(100vw - 2rem)`} largeurs={[400, 600]} prioritaire />
+          <figcaption>{fr('L’équipe sur les fondations du garage et de la piscine.')}</figcaption>
+        </figure>
+      )}
+      <div class="fondateur__texte">
+        {prenomNom && <h2 class="section__titre">{fr(`${prenomNom}${fondateur?.role ? `, ${fondateur.role.charAt(0).toLowerCase()}${fondateur.role.slice(1)}` : ''}`)}</h2>}
+        {experienceFondateur && <p class="fait__enonce">{fr(`${experienceFondateur} ans d’expérience dans la construction.`)}</p>}
+        {e.fondee && <p class="fait__note">{fr(`L’activité ${de(e.nom)} a débuté en ${e.fondee}.`)}</p>}
+      </div>
+    </div>
+  </section>
+
+  {site.equipe && (
+    <section class="section">
+      <div class="large"><h2 class="section__titre">L’équipe</h2></div>
+      <ol class="sous-index large">
+        {site.equipe.filter((p) => p !== fondateur).map((p, i) => <li><span class="sous-index__num">{lettre(i)}</span><span class="sous-index__titre">{p.nom}</span>{p.role && <span class="sous-index__texte">{p.role}</span>}</li>)}
+      </ol>
+    </section>
+  )}
+
+  {site.engagements && (
+    <section class="section">
+      <div class="large"><h2 class="section__titre">Nos engagements</h2></div>
+      <ol class="sous-index large">
+        {site.engagements.map((g, i) => <li><span class="sous-index__num">{lettre(i)}</span><span class="sous-index__titre">{fr(g.titre)}</span>{g.texte && <span class="sous-index__texte">{fr(g.texte)}</span>}</li>)}
+      </ol>
+    </section>
+  )}
+
+  {certifs.map((g) => (
+    <section class="section">
+      <div class="large"><h2 class="section__titre">{g.nom}</h2>{g.tete && <p class="fait__note">{fr(g.tete)}</p>}</div>
+      {g.items.length > 0 && (
+        <ol class="sous-index sous-index--court large">
+          {g.items.map((c, j) => <li><span class="sous-index__num">{lettre(j)}</span><span class="sous-index__titre">{fr(c.charAt(0).toUpperCase() + c.slice(1))}</span></li>)}
         </ol>
-      </Ligne>
-    )}
-    {site.engagements && (
-      <Ligne id="engagements" num={no('engagements')} titre="Nos engagements" meta={[`${site.engagements.length} engagements`]}>
-        <ol class="sous-index">
-          {site.engagements.map((g, i) => (
-            <li><span class="sous-index__num">{String.fromCharCode(97 + i)}</span><span class="sous-index__titre">{fr(g.titre)}</span>{g.texte && <span class="sous-index__texte">{fr(g.texte)}</span>}</li>
-          ))}
-        </ol>
-      </Ligne>
-    )}
-    {e.fondee && (
-      <Ligne id="debut" num={no('debut')} titre={fr(`Une entreprise active depuis ${e.fondee}`)}>
-        <p class="fait__enonce">{fr(`L’activité ${de(e.nom)} a débuté en ${e.fondee}.`)}</p>
-      </Ligne>
-    )}
-    {(site.certifications ?? []).map((g, i) => {
-      // Une liste « a ; b ; c » après deux-points se déroule en sous-index ; sinon le détail reste une phrase.
-      const m = g.detail?.match(/^(.*?)\s:\s(.+;.+)$/s) ?? null;
-      const [tete, reste] = m ? [m[1], m[2]] : [g.detail, null];
-      const items = reste ? reste.replace(/\.$/, '').split(/\s;\s/) : [];
-      return (
-        <Ligne id={`garantie-${i}`} num={no(`garantie-${i}`)} titre={g.nom} meta={items.length ? [`${items.length} capacités`] : []}>
-          {tete && <p class="fait__enonce">{fr(tete)}</p>}
-          {items.length > 0 && (
-            <ol class="sous-index sous-index--court">
-              {items.map((c, j) => <li><span class="sous-index__num">{String.fromCharCode(97 + j)}</span><span class="sous-index__titre">{fr(c.charAt(0).toUpperCase() + c.slice(1))}</span></li>)}
-            </ol>
-          )}
-        </Ligne>
-      );
-    })}
-    {e.forme && (
-      <Ligne id="forme" num={no('forme')} titre="Forme juridique"><p class="fait__enonce">{fr(e.forme.charAt(0).toUpperCase() + e.forme.slice(1))}</p></Ligne>
-    )}
-    {e.tva && (
-      <Ligne id="tva" num={no('tva')} titre="Numéro de TVA"><p class="fait__enonce">{e.tva}</p></Ligne>
-    )}
-  </ul>
+      )}
+    </section>
+  ))}
+
+  {(e.forme || e.tva) && (
+    <p class="mentions large">{[e.forme ? fr(e.forme.charAt(0).toUpperCase() + e.forme.slice(1)) : null, e.tva ? `TVA ${e.tva}` : null].filter(Boolean).join(' · ')}</p>
+  )}
 
   <Invite />
 </Base>

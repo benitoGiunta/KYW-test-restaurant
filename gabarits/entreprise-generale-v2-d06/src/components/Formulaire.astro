@@ -10,7 +10,7 @@
 //   L'événement `formulaire:succes` (detail = valeurs) permet à un gabarit de transmettre à un outil externe.
 // APPARENCE : libre (classes .formulaire, .champ…, styles de base.css remplaçables).
 import type { Champ } from '../data/types';
-import { site, tel } from '../data/site';
+import { site, tel, e } from '../data/site';
 import { fr } from '../lib/fr';
 
 interface Props {
@@ -24,10 +24,12 @@ interface Props {
   /** Délai de réponse publié par l'entreprise (donnees.json) ; rien n'est promis s'il est null. */
   delaiReponse?: string | null;
   titreSucces?: string;
+  /** false : le gabarit pilote lui-même l'ordre des champs (étapes, groupes) ; rien n'est replié. */
+  replier?: boolean;
   /** Intertitres posés avant un champ (clé = nom du champ) ; « photos » : avant la phrase sur les photos. */
   intertitres?: Record<string, { num: string; titre: string }>;
 }
-const { champs, id = 'formulaire', envoyer = 'Envoyer ma demande', photosEnReponse = false, delaiReponse = null, titreSucces = 'Merci, votre demande est bien notée.', intertitres = {} } = Astro.props;
+const { champs, id = 'formulaire', envoyer = 'Envoyer ma demande', photosEnReponse = false, delaiReponse = null, titreSucces = 'Merci, votre demande est bien notée.', replier = true, intertitres = {} } = Astro.props;
 if (!champs?.length) throw new Error('Formulaire.astro : prop « champs » vide (contrat de champs du parcours manquant)');
 for (const c of champs) {
   if (c.type === 'radio' && (c.options?.length ?? 0) < 2) throw new Error(`Formulaire.astro : le champ radio « ${c.nom} » doit avoir au moins deux options`);
@@ -37,53 +39,65 @@ const horaires = site.horaires?.semaine ? JSON.stringify({ semaine: site.horaire
 const fid = (c: Champ) => `${id}-${c.nom}`;
 const decrit = (c: Champ) => [c.aide ? `${fid(c)}-aide` : null, `${fid(c)}-erreur`].filter(Boolean).join(' ');
 const facultatifs = champs.some((c) => !c.obligatoire);
+// Les précisions facultatives sont repliées ; le message reste visible.
+const replies = champs.filter((c) => !c.obligatoire && c.type !== 'message');
+const plier = replier && replies.length > 1;
+const visibles = plier ? champs.filter((c) => !replies.includes(c)) : champs;
 const types: Record<string, string> = { texte: 'text', email: 'email', tel: 'tel', commune: 'text', nombre: 'number', date: 'date' };
 ---
 <div class="formulaire" data-formulaire data-horaires={horaires || undefined}>
   <form id={id} novalidate>
     {facultatifs && <p class="formulaire__note">{fr('Tous les champs sont obligatoires, sauf mention « facultatif ».')}</p>}
-    {champs.map((c) => {
-      const titre = intertitres[c.nom];
-      const avant = titre && <h2 class={`etape etape--${titre.num}`}><span>{titre.num}</span> {titre.titre}</h2>;
-      const libelle = <>{c.libelle}{!c.obligatoire && <span class="champ__facultatif"> (facultatif)</span>}</>;
-      const commun = { id: fid(c), name: c.nom, 'aria-describedby': decrit(c), 'data-libelle': c.libelle, 'data-type': c.type, required: c.obligatoire || undefined };
-      if (c.type === 'radio' || c.type === 'cases') return (<>{avant}
-        <fieldset class="champ champ--groupe" data-champ={c.nom} data-type={c.type} data-obligatoire={c.obligatoire ? '' : undefined} data-libelle={c.libelle} aria-describedby={decrit(c)}>
-          <legend>{libelle}</legend>
-          {c.aide && <p class="champ__aide" id={`${fid(c)}-aide`}>{c.aide}</p>}
-          <div class="champ__options">
-            {c.options!.map((o, i) => (
-              <label class="champ__option">
-                <input type={c.type === 'radio' ? 'radio' : 'checkbox'} name={c.nom} value={o} id={i === 0 ? fid(c) : undefined} />
-                <span>{o}</span>
-              </label>
-            ))}
+    {[{ liste: visibles, plie: false }, ...(plier ? [{ liste: replies, plie: true }] : [])].map(({ liste, plie }) => {
+      const blocs = liste.map((c) => {
+        const titre = intertitres[c.nom];
+        const avant = titre && <h2 class={`etape etape--${titre.num}`}><span>{titre.num}</span> {titre.titre}</h2>;
+        const libelle = <>{c.libelle}{!c.obligatoire && <span class="champ__facultatif"> (facultatif)</span>}</>;
+        const commun = { id: fid(c), name: c.nom, 'aria-describedby': decrit(c), 'data-libelle': c.libelle, 'data-type': c.type, required: c.obligatoire || undefined };
+        if (c.type === 'radio' || c.type === 'cases') return (<>{avant}
+          <fieldset class="champ champ--groupe" data-champ={c.nom} data-type={c.type} data-obligatoire={c.obligatoire ? '' : undefined} data-libelle={c.libelle} aria-describedby={decrit(c)}>
+            <legend>{libelle}</legend>
+            {c.aide && <p class="champ__aide" id={`${fid(c)}-aide`}>{c.aide}</p>}
+            <div class="champ__options">
+              {c.options!.map((o, i) => (
+                <label class="champ__option">
+                  <input type={c.type === 'radio' ? 'radio' : 'checkbox'} name={c.nom} value={o} id={i === 0 ? fid(c) : undefined} />
+                  <span>{o}</span>
+                </label>
+              ))}
+            </div>
+            <p class="champ__erreur" id={`${fid(c)}-erreur`} hidden></p>
+          </fieldset>
+        </>);
+        return (<>{avant}
+          <div class="champ" data-champ={c.nom} data-type={c.type} data-obligatoire={c.obligatoire ? '' : undefined} data-libelle={c.libelle}>
+            <label for={fid(c)}>{libelle}</label>
+            {c.aide && <p class="champ__aide" id={`${fid(c)}-aide`}>{c.aide}</p>}
+            {c.type === 'message' ? (
+              <textarea {...commun} rows="5"></textarea>
+            ) : c.type === 'select' ? (
+              <select {...commun}>
+                <option value="">Choisir…</option>
+                {c.options!.map((o) => <option value={o}>{o}</option>)}
+              </select>
+            ) : (
+              <input {...commun} type={types[c.type] ?? 'text'} autocomplete={c.autocomplete ?? undefined}
+                inputmode={c.type === 'tel' ? 'tel' : c.type === 'nombre' ? 'numeric' : undefined}
+                min={c.min ?? undefined} max={c.max ?? undefined} />
+            )}
+            <p class="champ__erreur" id={`${fid(c)}-erreur`} hidden></p>
           </div>
-          <p class="champ__erreur" id={`${fid(c)}-erreur`} hidden></p>
-        </fieldset>
-      </>);
-      return (<>{avant}
-        <div class="champ" data-champ={c.nom} data-type={c.type} data-obligatoire={c.obligatoire ? '' : undefined} data-libelle={c.libelle}>
-          <label for={fid(c)}>{libelle}</label>
-          {c.aide && <p class="champ__aide" id={`${fid(c)}-aide`}>{c.aide}</p>}
-          {c.type === 'message' ? (
-            <textarea {...commun} rows="5"></textarea>
-          ) : c.type === 'select' ? (
-            <select {...commun}>
-              <option value="">Choisir…</option>
-              {c.options!.map((o) => <option value={o}>{o}</option>)}
-            </select>
-          ) : (
-            <input {...commun} type={types[c.type] ?? 'text'} autocomplete={c.autocomplete ?? undefined}
-              inputmode={c.type === 'tel' ? 'tel' : c.type === 'nombre' ? 'numeric' : undefined}
-              min={c.min ?? undefined} max={c.max ?? undefined} />
-          )}
-          <p class="champ__erreur" id={`${fid(c)}-erreur`} hidden></p>
-        </div>
-      </>);
+        </>);
+      });
+      return plie ? (
+        <details class="formulaire__plus">
+          <summary>{fr('Ajouter des précisions (facultatif)')}</summary>
+          {blocs}
+        </details>
+      ) : blocs;
     })}
     {photosEnReponse && intertitres.photos && <h2 class="etape etape--photos"><span>{intertitres.photos.num}</span> {intertitres.photos.titre}</h2>}
-    {photosEnReponse && <p class="formulaire__note">{fr('Photos ou plans : vous pourrez les joindre en réponse à notre premier e-mail.')}</p>}
+    {photosEnReponse && e.email && <p class="formulaire__note">{fr('Photos ou plans : envoyez-les à ')}<a href={`mailto:${e.email}`}>{e.email}</a>.</p>}
     <button class="bouton bouton--principal" type="submit">{envoyer}</button>
   </form>
 
@@ -174,6 +188,7 @@ const types: Record<string, string> = { texte: 'text', email: 'email', tel: 'tel
       const invalides = blocs.filter((b) => !valider(b, regles));
       if (invalides.length) {
         const premier = invalides[0];
+        premier.closest('details')?.setAttribute('open', '');
         (premier.querySelector<HTMLElement>('input, select, textarea'))?.focus();
         return;
       }
@@ -205,3 +220,10 @@ const types: Record<string, string> = { texte: 'text', email: 'email', tel: 'tel
     });
   });
 </script>
+
+<style is:global>
+  .formulaire__plus > summary { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+  .formulaire__plus > summary::before { content: '+'; }
+  .formulaire__plus[open] > summary::before { content: '−'; }
+  .formulaire__plus > .champ { margin-top: 1.25rem; }
+</style>

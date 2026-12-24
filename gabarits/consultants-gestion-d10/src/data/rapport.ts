@@ -42,3 +42,69 @@ export const reperes: Record<string, { titre: string; texte: string[] }> = Objec
   'montage-financier': ['Ce que le modèle doit montrer', ['Un modèle relie des hypothèses à des conséquences : ce que le projet demande, ce qu’il rapporte et comment il se finance. Il doit rester lisible par la personne qui décide comme par celle qui prête ou investit.', 'Précisez dans votre demande le projet concerné : investissement, refinancement, levée de fonds ou rachat d’une entreprise.']],
   reporting: ['Ce qu’un tableau de bord doit dire', ['Un bon reporting répond aux questions que la direction se pose réellement, avec des chiffres que chacun comprend de la même manière d’une période à l’autre. Le reste peut attendre.', 'Décrivez dans votre demande les chiffres que vous suivez déjà et les décisions que vous aimeriez mieux étayer.']],
 }).map(([k, [titre, texte]]) => [k, { titre: fr(titre as string), texte: (texte as string[]).map((t) => fr(t)) }]));
+
+// Pages intérieures (06b). Champ d'une section de conseil : le résumé du dossier découpé en rubriques (rien d'ajouté).
+export const champ: Record<string, { titre: string; items: string[] }[]> = Object.fromEntries(Object.entries({
+  'conseil-financier-strategique': [
+    ['Pour qui', ['le conseil d’administration', 'le CEO', 'le CFO']],
+    ['Gestion courante', ['reporting périodique', 'diagnostic spécifique']],
+    ['Haut de bilan', ['partenariat', 'scission', 'acquisition', 'investissement', 'ouverture du capital', 'refinancement']],
+  ],
+  evaluation: [
+    ['Objet', ['l’entreprise entière', 'une branche d’activités']],
+    ['Méthodes', ['choisies selon l’entreprise et la question posée']],
+  ],
+  'montage-financier': [
+    ['Modèles', ['business plan', 'projets d’investissement', 'opportunité et faisabilité']],
+    ['Dossiers', ['refinancement', 'levée de fonds', 'rachat d’entreprise']],
+  ],
+  reporting: [
+    ['Systèmes', ['conception', 'mise en place', 'reporting financier']],
+    ['Suivi', ['tableaux de bord de gestion', 'reportings périodiques']],
+  ],
+}).map(([k, v]) => [k, (v as [string, string[]][]).map(([titre, items]) => ({ titre: fr(titre), items: items.map((i) => fr(i)) }))]));
+
+// Où une section de conseil revient dans le déroulé d'une transaction : l'étape citée doit figurer dans le déroulé (filtré au rendu).
+export const appuis: Record<string, { id: string; etape: string }[]> = {
+  'conseil-financier-strategique': [{ id: 'cession', etape: 'réflexion stratégique' }],
+  evaluation: [{ id: 'cession', etape: 'valorisation' }, { id: 'acquisition', etape: 'pré-évaluation' }, { id: 'acquisition', etape: 'valorisation de la cible' }, { id: 'levee-de-fonds', etape: 'évaluation' }],
+  'montage-financier': [{ id: 'levee-de-fonds', etape: 'business plan' }, { id: 'acquisition', etape: 'financement' }, { id: 'transmission-familiale', etape: 'montage fiscal et financier' }],
+  reporting: [{ id: 'conseil-financier-strategique', etape: 'reporting périodique' }],
+};
+
+// Les quatre temps d'un dossier de transaction (titres de la méthode du cabinet ; textes rédigés par type, sans durée ni livrable).
+export const tempsDossier: Record<string, Record<'reflexion' | 'preparation' | 'action' | 'bouclage', string>> = Object.fromEntries(Object.entries({
+  cession: {
+    reflexion: 'Vendre tout ou partie, à un tiers ou à l’équipe déjà en place : le choix du repreneur change la manière de préparer le dossier.',
+    preparation: 'Le diagnostic pré-cession repère ce qui freinerait un repreneur ; la valorisation et les documents de présentation lui donnent de quoi juger.',
+    action: 'Recherche des acquéreurs, premiers contacts, négociation : le cabinet tient le calendrier commun de vos conseillers jusqu’aux conventions.',
+    bouclage: 'La signature des conventions de cession clôt le dossier.',
+  },
+  acquisition: {
+    reflexion: 'Reprendre seul ou à plusieurs, avec quels moyens propres : la réponse oriente le ciblage autant que le financement à réunir.',
+    preparation: 'Le profil recherché devient une liste de cibles ; chacune reçoit une première évaluation avant le moindre contact.',
+    action: 'Contacts, valorisation de la cible retenue, plan de financement et négociation se suivent dans un même processus, mené jusqu’aux conventions.',
+    bouclage: 'Les conventions signées, l’entreprise reprise change de mains.',
+  },
+  'transmission-familiale': {
+    reflexion: 'Avant les chiffres, un projet partagé : ce que le cédant souhaite transmettre et ce que le successeur se voit reprendre.',
+    preparation: 'Trois calendriers se posent côte à côte : le retrait du cédant, la montée en responsabilité du successeur, l’organisation de l’entreprise pendant le relais.',
+    action: 'La médiation familiale accompagne les échanges entre proches ; le montage fiscal et financier fixe la forme du passage.',
+    bouclage: 'Les actes signés, le relais est passé.',
+  },
+  'levee-de-fonds': {
+    reflexion: 'Le montant visé découle du projet de développement : il se chiffre avant de se négocier.',
+    preparation: 'Le business plan chiffre le développement ; l’évaluation donne la base de discussion sur la part du capital offerte.',
+    action: 'La recherche de fonds et de partenaires débouche sur une série de présentations, le roadshow, puis sur la négociation des conditions d’entrée.',
+    bouclage: 'Les conventions signées, les fonds entrent au capital.',
+  },
+}).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([t, s]) => [t, fr(s)]))])) as never;
+
+// Publications du cabinet rattachées à une fiche : titre cité seulement s'il n'est pas déjà à l'accueil, sinon sujet reformulé.
+export const publicationsDe: Record<string, { mot: string; citer: boolean; sujet: string }[]> = {
+  cession: [{ mot: 'MBO', citer: true, sujet: 'le rachat par des membres du personnel, vu du côté du cédant' }],
+  acquisition: [{ mot: 'sourcer', citer: true, sujet: 'la recherche d’une entreprise à reprendre' }, { mot: 'invests', citer: false, sujet: 'le financement d’une reprise par les invests régionaux' }],
+  evaluation: [{ mot: 'Valorisation', citer: false, sujet: 'la méthode des multiples appliquée aux PME, et la rareté des multiples fiables relevés dans leurs transactions' }],
+  'montage-financier': [{ mot: 'invests', citer: false, sujet: 'le financement d’une reprise par les invests régionaux' }],
+  'levee-de-fonds': [{ mot: 'invests', citer: false, sujet: 'le financement d’une entreprise par les invests régionaux' }],
+};

@@ -8,7 +8,8 @@ segment démontrable ni parcours : à traiter avec le client. Signature : une ma
 Demande : une liste d'inclus par service et des photos de chantier rattachées aux parties.
 
 ## Sections
-- Accueil : h1, maison et panneau de la partie choisie (épinglage à six paliers dès 1100 × 700 px), quatre groupes de
+- Accueil : h1, maison et panneau de la partie choisie (toiture ouverte par défaut ;
+  épinglage à six paliers dès 1100 × 700 px, seulement si la scène tient dans l'écran), quatre groupes de
   réalisations, méthode, contact avec formulaire.
 - /realisations/ : ancres par groupe, cartes. Fiche (9) : texte, maison avec parties remplies, photos, travaux
   concernés, autres chantiers du groupe, conseil de préparation.

@@ -1,0 +1,104 @@
+---
+// Variante « page » de la signature : la plaque de station de l'accueil à l'échelle d'une tête de page, posée au-dessus
+// d'une courte ligne dont la station active est désignée par la flèche (comme le panneau de l'accueil). Données propres
+// à chaque page (famille d'expertises, cas, bureaux). Variantes :
+//   page  : plaque + ligne de N stations, flèche sur `actif` ;
+//   seule : plaque + une station seule, sans ligne (siège, /proposition) ;
+//   hors  : plaque en creux, station détachée d'un tronçon (404).
+// Sous 900 px : la ligne devient une liste qui passe à la ligne (point + nom), la flèche disparaît.
+export interface StationPlaque { libelle: string; href?: string }
+export type InfoPlaque = string | { texte: string; href: string };
+interface Props {
+  variante?: 'page' | 'seule' | 'hors';
+  surtitre?: string | null;
+  infos?: (InfoPlaque | null | false | undefined)[];
+  grand: string;
+  stations?: StationPlaque[];
+  actif?: number;
+  libelle?: string;
+}
+const { variante = 'page', surtitre, infos = [], grand, stations = [], actif = 0, libelle } = Astro.props;
+const lignes = infos.filter(Boolean) as InfoPlaque[];
+const n = variante === 'page' ? stations.length : 0;
+---
+<div class:list={['plaque', `plaque--${variante}`, n > 0 && 'plaque--ligne', n > 4 && 'plaque--dense']} style={`--n: ${Math.max(n, 1)}; --i: ${actif}`}>
+  <div class="plaque__corps">
+    {(surtitre || lignes.length > 0) && (
+      <div class="plaque__haut">
+        {surtitre && <p class="plaque__surtitre">{surtitre}</p>}
+        {lignes.length > 0 && (
+          <ul class="plaque__infos">
+            {lignes.map((l) => <li>{typeof l === 'string' ? l : <a href={l.href}>{l.texte}</a>}</li>)}
+          </ul>
+        )}
+      </div>
+    )}
+    <p class="plaque__grand">{grand}</p>
+    {variante !== 'hors' && !(variante === 'page' && actif < 0) && <span class="plaque__fleche" aria-hidden="true"></span>}
+  </div>
+  {n > 0 && (
+    <ol class="plaque__ligne" aria-label={libelle}>
+      {stations.map((s, k) => (
+        <li class:list={['plaque__station', k === actif && 'est-active', k < actif && 'est-atteinte']}>
+          {s.href && k !== actif ? <a href={s.href}>{s.libelle}</a> : <span aria-current={k === actif ? 'true' : undefined}>{s.libelle}</span>}
+        </li>
+      ))}
+    </ol>
+  )}
+  {variante === 'seule' && <span class="plaque__seule" aria-hidden="true"></span>}
+  {variante === 'hors' && <span class="plaque__troncon" aria-hidden="true"><i></i></span>}
+</div>
+
+<style>
+  .plaque { min-width: 0; }
+  .plaque__corps {
+    position: relative; display: grid; grid-template-rows: auto 1fr; gap: calc(var(--u) * 2);
+    min-height: clamp(9.5rem, 22vh, 14rem); padding: calc(var(--u) * 2) calc(var(--u) * 2.5) calc(var(--u) * 1.75);
+    background: var(--c-accent); color: var(--c-sur-accent); --focus: var(--focus-accent); container-type: inline-size;
+  }
+  .plaque__haut { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem calc(var(--u) * 2); }
+  .plaque__surtitre { font-size: var(--t-petit); font-weight: 500; }
+  .plaque__infos { display: flex; flex-wrap: wrap; gap: 0.25rem calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; font-size: var(--t-petit); line-height: 1.4; }
+  .plaque__infos a { display: inline-block; min-height: 24px; padding-block: 2px; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  .plaque__infos a:hover { text-decoration-thickness: 2px; }
+  .plaque__grand {
+    align-self: end; max-width: none; font-size: min(calc(var(--t-xl) * 1.15), 13cqi); font-weight: 800;
+    letter-spacing: -0.02em; line-height: 1.02; overflow-wrap: break-word; hyphens: auto;
+  }
+  .plaque__fleche { display: none; }
+
+  /* Ligne sous la plaque (sous 900 px : liste qui passe à la ligne) */
+  .plaque__ligne { display: flex; flex-wrap: wrap; gap: 0.5rem calc(var(--u) * 2); margin: calc(var(--u) * 1.5) 0 0; padding: 0; list-style: none; font-size: var(--t-petit); line-height: 1.3; }
+  .plaque__station { position: relative; min-width: 0; padding-left: 18px; }
+  .plaque__station::before { content: ''; position: absolute; left: 0; top: 0.2em; width: 12px; height: 12px; border-radius: 50%; background: var(--c-fond); border: 3px solid var(--c-trait); box-sizing: border-box; }
+  .plaque__station.est-atteinte::before { background: var(--c-trait); }
+  .plaque__station.est-active::before { background: var(--c-accent); border-color: var(--c-accent); }
+  .plaque__station.est-active { font-weight: 800; }
+  .plaque__station a { display: inline-block; min-height: 24px; color: inherit; text-decoration: underline; text-decoration-color: var(--c-ligne); text-underline-offset: 0.2em; }
+  .plaque__station a:hover { text-decoration-color: var(--c-trait); text-decoration-thickness: 2px; }
+
+  .plaque__seule { display: block; width: 18px; height: 18px; margin: 14px 0 0 calc(var(--u) * 2.5); border-radius: 50%; background: var(--c-accent); outline: 2px solid var(--c-accent); outline-offset: 3px; }
+
+  /* 404 : plaque en creux, tronçon interrompu, station détachée */
+  .plaque--hors .plaque__corps { background: transparent; color: var(--c-texte); border: 2px dashed var(--c-ligne); --focus: var(--focus-clair); }
+  .plaque__troncon { position: relative; display: block; height: 18px; margin-top: 14px; }
+  .plaque__troncon::before { content: ''; position: absolute; left: 0; top: 8px; width: 45%; height: 2px; background: var(--c-trait); }
+  .plaque__troncon i { position: absolute; left: calc(45% + 2.5rem); top: 2px; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--c-trait); box-sizing: border-box; }
+
+  @media (min-width: 900px) {
+    .plaque__fleche { display: block; position: absolute; top: 100%; left: calc(var(--u) * 2.5); width: 18px; height: 10px; background: var(--c-accent); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    .plaque--ligne .plaque__fleche { left: calc((var(--i) + 0.5) / var(--n) * 100%); translate: -50% 0; }
+    .plaque--seule .plaque__fleche { left: calc(var(--u) * 2.5 + 9px); translate: -50% 0; }
+    .plaque__ligne { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; margin-top: 16px; text-align: center; }
+    .plaque__ligne::before { content: ''; position: absolute; top: 5px; left: calc(50% / var(--n)); right: calc(50% / var(--n)); height: 2px; background: var(--c-trait); }
+    .plaque__station { padding: 22px 0.25rem 0; overflow-wrap: anywhere; hyphens: manual; }
+    .plaque__station::before { left: 50%; top: 0; translate: -50% 0; }
+    .plaque__station.est-active::before { width: 16px; height: 16px; top: -2px; }
+    .plaque__seule { margin-left: calc(var(--u) * 2.5); }
+    /* Plus de quatre stations : noms sur deux rangs alternés, chacun sur la largeur de deux colonnes (aucun mot coupé) */
+    .plaque--dense .plaque__station { overflow-wrap: normal; }
+    .plaque--dense .plaque__station > * { display: inline-block; width: calc(200% + 0.5rem); margin-left: calc(-50% - 0.25rem); }
+    .plaque--dense .plaque__station:last-child > * { width: calc(150% + 0.25rem); text-align: right; }
+    .plaque--dense .plaque__station:nth-child(even) { padding-top: calc(22px + 2.7em); }
+  }
+</style>

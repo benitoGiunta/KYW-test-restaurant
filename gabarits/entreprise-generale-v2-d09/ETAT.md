@@ -43,9 +43,10 @@
   contraste 1), contre 22 WARN avant.
 - Captures 1440/390 : `capture-gabarit … --largeurs 1440,390 --etats normal --positions 1` (55 s pour 21 pages).
 
-## Phase 3
-- `apercu.png`, `FICHE.md`, `RAPPORT.md`. À regarder : WARN contraste « douteux » sur le filtre de l'index (bouton
-  coché aubergine/chaux, rendu correct à la capture ciblée : probablement un état transitoire du contrôle).
+## Phase 3 (essai 1, build) : FAITE (24/12)
+- `controle-gabarit` : 0 FAIL, 18 WARN (`qa/controle-build.json` et `controle.json`) ; justifications dans RAPPORT.md.
+- Chapeau Entreprise et étape « Devis » reformulés (clichés retirés). `apercu.png`, `FICHE.md`, `RAPPORT.md` écrits.
+- Reste : rien à ce stade ; `dist/` à jour, non commité (rôle clôture).
 
 ## Pièges
 - Styles de page Astro : un sélecteur sur un enfant venu d'un autre composant (`.fil` du FilAriane) exige `:global()`.

@@ -32,7 +32,7 @@ import { fr } from '../lib/fr';
         {phases.length > 1 && (
           <div class="emboitement__commandes">
             <button class="emboitement__pas" type="button" data-pas="-1" aria-label={fr('Photo précédente du chantier')}>{fr('Précédente')}</button>
-            <button class="emboitement__pas" type="button" data-pas="1" aria-label={fr('Photo suivante du chantier')}>{fr('Suivante')}</button>
+            <button class="emboitement__pas" type="button" data-pas="1" aria-label={fr('Photo suivante du chantier')}>{fr('Suivante')} <span class="emboitement__etape" data-etape>{fr(`· étape 2/${phases.length}`)}</span></button>
           </div>
         )}
       </div>
@@ -54,7 +54,12 @@ import { fr } from '../lib/fr';
   };
   const boutons = sec ? [...sec.querySelectorAll<HTMLButtonElement>('[data-pas]')] : [];
   // Bornes : « Précédente » inactive sur la première photo, « Suivante » sur la dernière.
-  const borner = (k = courante()) => boutons.forEach((b) => { b.disabled = Number(b.dataset.pas) < 0 ? k <= 0 : k >= lis.length - 1; });
+  // L'aperçu de l'étape suivante vit hors de l'image, dans le bouton (« · étape 3/5 »).
+  const etape = sec?.querySelector<HTMLElement>('[data-etape]');
+  const borner = (k = courante()) => {
+    boutons.forEach((b) => { b.disabled = Number(b.dataset.pas) < 0 ? k <= 0 : k >= lis.length - 1; });
+    if (etape) etape.textContent = k < lis.length - 1 ? `\u00b7 étape ${k + 2}/${lis.length}` : '';
+  };
   sec?.addEventListener('emboitement:etape', (ev) => borner((ev as CustomEvent<number>).detail));
   let attente = 0;
   ol?.addEventListener('scroll', () => { cancelAnimationFrame(attente); attente = requestAnimationFrame(() => borner()); }, { passive: true });
@@ -86,7 +91,7 @@ import { fr } from '../lib/fr';
   .emboitement__pas { position: relative; min-height: 44px; padding: 0 1.1em; border: 1px solid var(--encre); border-radius: 999px; background: transparent; color: var(--encre); font: inherit; font-weight: 500; cursor: pointer; }
   .emboitement__pas::after { content: ''; position: absolute; inset: 4px; border: 1px solid currentColor; border-radius: inherit; opacity: 0; scale: 1.08; transition: opacity 0.3s, scale 0.4s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
   .emboitement__pas:not(:disabled):hover::after, .emboitement__pas:not(:disabled):active::after { opacity: 1; scale: 1; }
-  .emboitement__pas:disabled { border-style: dashed; cursor: default; }
+  .emboitement__pas:disabled { opacity: 0.4; cursor: default; }
   :global(html.motion) .emboitement__commandes { display: flex; }
 
   /* Bureau avec mouvement : scène collante, photos superposées dans la même case, légendes superposées. */
@@ -102,11 +107,10 @@ import { fr } from '../lib/fr';
     /* La case du grand cadre : la petite photo (600 px) s'y centre. */
     :global(html.motion) .phase__figure::before { content: ''; grid-area: 1 / 1; aspect-ratio: 16 / 10; }
     :global(html.motion) .phase__figure :global(.gigogne) { grid-area: 1 / 1; align-self: center; justify-self: center; }
-    :global(html.motion) .phase__legende, :global(html.motion) .phase[data-phase='2'] .phase__legende { grid-area: 2 / 1; max-width: none; margin: var(--u) 0 0; padding-right: 15rem; }
+    :global(html.motion) .phase__legende, :global(html.motion) .phase[data-phase='2'] .phase__legende { grid-area: 2 / 1; max-width: none; margin: var(--u) 0 0; padding-right: 20rem; }
     :global(html.motion) .phase :global(.gigogne__suivante) { display: none; }
     /* État de départ avant le script (aucune photo empilée visible) ; GSAP écrit ensuite les valeurs exactes. */
     :global(html.motion) .phase:not(:first-child) :global(.gigogne) { clip-path: inset(50%); }
-    :global(html.motion) .phase:nth-child(2) :global(.gigogne) { clip-path: inset(41%); }
     :global(html.motion) .emboitement:not(.emboitement--anime) .phase:not(:first-child) .phase__legende { visibility: hidden; }
     :global(html.motion) .emboitement--anime .phase:not(.est-active) .phase__legende { visibility: hidden; }
     :global(html.motion) .emboitement--anime .phase.est-active .phase__legende { animation: legende 0.45s cubic-bezier(0.22, 1, 0.36, 1); }

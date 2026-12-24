@@ -44,17 +44,24 @@ import { u } from '../lib/url';
 </div>
 
 <script>
+  // Signature : la bande choisie se déploie en 500 ms, les autres se réduisent à un filet de 8 px.
+  // Mesure avant / après le changement d'état, puis hauteurs animées (Web Animations) ; reduced motion : état final.
   // Le formulaire unique (#entretien en bas de page) se déplace dans la bande ouverte.
   const racine = document.querySelector<HTMLElement>('[data-bandes]');
   if (racine) {
     const heros = racine.closest<HTMLElement>('.heros')!;
+    const encre = heros.querySelector<HTMLElement>('.heros__encre')!;
     const bandes = [...racine.querySelectorAll<HTMLElement>('[data-bande]')];
     const boutons = bandes.map((b) => b.querySelector<HTMLButtonElement>('.bande__bouton')!);
     const retour = racine.querySelector<HTMLElement>('.bandes__retour')!;
     const forme = document.querySelector<HTMLElement>('[data-entretien]');
     const foyer = forme?.parentElement ?? null;
+    const calme = matchMedia('(prefers-reduced-motion: reduce)');
+    const DUREE = 500;
+    const COURBE = 'cubic-bezier(0.7, 0, 0.25, 1)';
+    let fin = 0;
 
-    const ouvrir = (i: number) => {
+    const etat = (i: number) => {
       bandes.forEach((b, k) => {
         b.classList.toggle('est-ouverte', k === i);
         b.classList.toggle('est-filet', i >= 0 && k !== i);
@@ -69,18 +76,77 @@ import { u } from '../lib/url';
       if (s && i >= 0) s.value = bandes[i].dataset.besoin!;
     };
 
+    const ouvrir = (i: number) => {
+      const cibles = [encre, ...bandes];
+      const animer = !calme.matches && typeof encre.animate === 'function';
+      if (!animer) { etat(i); return; }
+      heros.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      heros.classList.remove('en-mouvement');
+      const etaitFilet = bandes.map((b) => b.classList.contains('est-filet'));
+      const avant = cibles.map((el) => el.getBoundingClientRect().height);
+      const hautAvant = i >= 0 ? bandes[i].getBoundingClientRect().top : 0;
+      etat(i);
+      const apres = cibles.map((el) => el.getBoundingClientRect().height);
+      // La bande ouverte grandit d'abord jusqu'au bas de l'écran (les filets du dessous restent visibles à
+      // mi-course), puis prend sa hauteur entière dans le dernier cinquième, hors de la vue.
+      const plafond = i >= 0 ? innerHeight - hautAvant - 8 * (bandes.length - 1 - i) : 0;
+      heros.classList.add('en-mouvement');
+      const anims: Animation[] = [];
+      cibles.forEach((el, k) => {
+        if (Math.abs(avant[k] - apres[k]) < 1) return;
+        const ouverte = i >= 0 && el === bandes[i] && apres[k] > plafond && plafond > avant[k];
+        const images: Keyframe[] = ouverte
+          ? [{ height: `${avant[k]}px` }, { height: `${plafond}px`, offset: 0.8 }, { height: `${apres[k]}px` }]
+          : [{ height: `${avant[k]}px` }, { height: `${apres[k]}px` }];
+        anims.push(el.animate(images, { duration: DUREE, easing: COURBE }));
+      });
+      bandes.forEach((b, k) => {
+        const tete = b.querySelector<HTMLElement>('.bande__tete')!;
+        const devientFilet = b.classList.contains('est-filet') && !etaitFilet[k];
+        const quitteFilet = etaitFilet[k] && !b.classList.contains('est-filet');
+        if (devientFilet) {
+          // la question s'efface avant que la bande ne la coupe
+          b.classList.add('se-replie');
+          anims.push(tete.animate({ opacity: [1, 0] }, { duration: 180, easing: 'linear', fill: 'forwards' }));
+        } else if (quitteFilet) {
+          anims.push(tete.animate({ opacity: [0, 1] }, { duration: 220, delay: 280, easing: 'linear', fill: 'backwards' }));
+        }
+      });
+      if (i >= 0) {
+        // le panneau entre quand la bande a pris sa place : déroulé, opérations, puis entretien
+        const morceaux = [...bandes[i].querySelectorAll<HTMLElement>('.bande__suite > *, .bande__entretien')];
+        morceaux.forEach((m, r) => anims.push(m.animate(
+          { opacity: [0, 1], translate: ['0 1.25rem', '0 0'] },
+          { duration: 360, delay: 260 + r * 60, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'backwards' },
+        )));
+      }
+      const n = ++fin;
+      Promise.all(anims.map((a) => a.finished)).then(() => {
+        if (n !== fin) return;
+        heros.classList.remove('en-mouvement');
+        bandes.forEach((b) => b.classList.remove('se-replie'));
+        anims.forEach((a) => a.cancel());
+      }).catch(() => {});
+    };
+
+    const ramener = () => {
+      // la bande ouverte se lit sous le titre : on remonte au héros si on l'a quitté
+      const cible = heros.getBoundingClientRect().top + scrollY - (document.querySelector<HTMLElement>('.entete')?.offsetHeight ?? 0);
+      if (scrollY > cible + 2) scrollTo({ top: Math.max(0, cible), behavior: calme.matches ? 'auto' : 'smooth' });
+    };
+
     boutons.forEach((bouton, i) => {
       bouton.addEventListener('click', () => {
         const fermer = bouton.getAttribute('aria-expanded') === 'true';
         ouvrir(fermer ? -1 : i);
-        if (!fermer) requestAnimationFrame(() => bandes[i].scrollIntoView({ block: 'start' }));
+        ramener();
       });
       bouton.addEventListener('keydown', (ev) => {
         if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
           ev.preventDefault();
           const k = (i + (ev.key === 'ArrowDown' ? 1 : -1) + bandes.length) % bandes.length;
-          if (heros.classList.contains('a-choisi')) ouvrir(k);
-          boutons[k].focus();
+          if (heros.classList.contains('a-choisi')) { ouvrir(k); ramener(); }
+          boutons[k].focus({ preventScroll: true });
         }
       });
     });
@@ -88,8 +154,8 @@ import { u } from '../lib/url';
       if (ev.key !== 'Escape' || !heros.classList.contains('a-choisi')) return;
       const i = bandes.findIndex((b) => b.classList.contains('est-ouverte'));
       ouvrir(-1);
-      boutons[i]?.focus();
+      boutons[i]?.focus({ preventScroll: true });
     });
-    retour.querySelector('button')!.addEventListener('click', () => { ouvrir(-1); boutons[0].focus(); });
+    retour.querySelector('button')!.addEventListener('click', () => { ouvrir(-1); ramener(); boutons[0].focus({ preventScroll: true }); });
   }
 </script>

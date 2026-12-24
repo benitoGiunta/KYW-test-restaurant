@@ -1,4 +1,4 @@
-# ETAT · d06 · phase 2b (pages intérieures) terminée (24/12/2026)
+# ETAT · d06 · phase 3 (QA, build) terminée (24/12/2026)
 
 ## Fait
 - Gabarit copié du socle v2, installé, 21 pages construites : `dist/gabarits/entreprise-generale-v2-d06/`.
@@ -61,8 +61,11 @@
 - Phrases copiées de l'accueil restantes (sous le seuil) : /entreprise/ (3 engagements, mot à mot exigés par le
   cahier) ; fiches : légendes des photos que l'accueil montre aussi (≤ 2 par fiche).
 
+## Phase 3 (QA, build) · fait
+- controle-gabarit : 0 FAIL, 22 WARN (`qa/controle-build.json`) ; captures : 0 erreur (`qa/captures/`).
+- `apercu.png` (1440x900), `FICHE.md`, `RAPPORT.md` à jour. Aucun correctif de code nécessaire.
+
 ## Reste
-- Phase 3 : QA, `apercu.png`, `FICHE.md`, `RAPPORT.md`.
 - Devis : étapes en en-têtes numérotés teintés (onglet esquissé) ; pourrait devenir de vrais onglets d'aplat.
 
 ## Pièges

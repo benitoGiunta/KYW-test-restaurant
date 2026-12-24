@@ -99,3 +99,12 @@ Sans le nom, la page reste un numéro de 15vh, une liste liée à ce numéro et 
 16. Numéro toujours en quatre groupes ; fin : 4 x 15vh. 17. Signature visible au repos, change à l'interaction.
 18. Aperçus par service : neuf-07, transformation-08, annexe-04, transformation-02, sanitaire-05, exterieur-05 (`APERCUS` dans metier.ts), 280 px.
 19. Liste à gauche, numéro à droite, jamais pleine largeur. 20. Bouton « Appeler le … » visible sans défiler à 1440x900 et 390x844.
+
+## Révision 1 (jury p1, 24/12/2026) : ce qui change dans le système
+- Numéro : quatre groupes toujours, écrits en deux lignes pleines (« 0479 25 » / « 26 16 », jamais en grille) ; une seule ligne en fin d'accueil et sur la 404 dès 1024 px (`min(22vh, 12.5vw)`) ; taille « compacte » (deux lignes) sur le devis, formulaire à côté dès le premier écran. Remplace les consignes 15-16 (quatre lignes, 4 × 15vh).
+- Accueil : h1 « Construire, rénover, agrandir à Malonne », bouton d'appel sous le titre, liste à gauche, photo du service actif sur la moitié droite (`ListeLiee scene`), construction neuve active au repos ; la colonne du numéro quitte l'accueil (un seul bouton + en-tête collant ; plus de barre basse). Les vignettes de réalisations remplacent le tableau et la section des deux intérieurs.
+- Liste liée : toutes les lignes et vignettes à pleine luminosité ; l'actif = filet brique de 3 px tracé de gauche à droite.
+- Galeries pleine largeur : une grande première photo si sa source le permet (`grande()`, largeur_max ≥ 1000), puis une grille de cases ≤ 360 px (consigne 8 tenue pour les intérieurs). Vignettes voisines titrées par leur réalisation.
+- Moment propre au métier : bascule « Avant · Pendant · Après » (`Bascule.astro`, radios + `:has()`, filet brique qui glisse) sur la fiche du bâtiment en pierre et la page Rénovation.
+- Gris discret éclairci à #B3ACA2, légendes 15 px, coordonnées 14 px, horaires d'en-tête 13 px.
+- Entreprise : ouvre sur Eric Depasse, l'équipe et un chantier ; données administratives et capacités en bas. Zone : schéma de situation (provinces, Malonne), titre au-dessus de la liste.

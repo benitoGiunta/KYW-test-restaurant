@@ -5,6 +5,7 @@ import Tiroir from '../components/Tiroir.astro';
 import Chemise from '../components/Chemise.astro';
 import Dossier from '../components/Dossier.astro';
 import Registre from '../components/Registre.astro';
+import Portrait from '../components/Portrait.astro';
 import { e, tel } from '../data/site';
 import { cabinet, expertise, transactions } from '../data/metier';
 import { voix, dossierOuvert, associes } from '../data/voix';
@@ -17,26 +18,30 @@ const v = voix.accueil;
     <div class="heros__texte">
       <h1>{v.titre}</h1>
       <p class="heros__sous">{v.sous}</p>
+    </div>
+    <Tiroir />
+    <div class="heros__suite">
       <div class="actions">
         <a class="bouton bouton--principal" href={u('/contact/')}>{voix.dossier.entretien}</a>
         <a class="lien" href={u('/etudes-de-cas/')}>{v.aPlat}</a>
       </div>
       {v.sansEngagement && <p class="heros__note">{v.sansEngagement}</p>}
     </div>
-    <Tiroir />
   </div>
 
   {dossierOuvert && (
     <section class="section" aria-label={`${v.ouvert} ${dossierOuvert.client}`}>
-      <div class="enveloppe colonnes-10">
-        <Chemise dossier={dossierOuvert} />
+      <div class="enveloppe" data-motion>
+        <h2 class="section__titre">{v.ouvertTitre}</h2>
+        <p class="chapeau" style="margin-bottom:2rem">{v.ouvertIntro}</p>
+        <Chemise dossier={dossierOuvert} niveau={3} />
       </div>
     </section>
   )}
 
   {cabinet.familles_services && (
     <section class="section">
-      <div class="enveloppe">
+      <div class="enveloppe" data-motion>
         <h2 class="section__titre">{v.famillesTitre}</h2>
         <div class="paire">
           {cabinet.familles_services.map((f) => (
@@ -58,26 +63,26 @@ const v = voix.accueil;
   )}
 
   <section class="section" id="registre">
-    <div class="enveloppe">
+    <div class="enveloppe" data-motion>
       <h2 class="section__titre">{v.registreTitre}</h2>
       <p class="chapeau">{v.registreIntro}</p>
-      <div style="margin-top:2rem"><Registre lignes={transactions} /></div>
+      <div style="margin-top:2rem"><Registre lignes={transactions} apercu={v.registreApercu} voir={v.registreVoir} /></div>
     </div>
   </section>
 
   {associes.length > 0 && (
     <section class="section">
-      <div class="enveloppe">
+      <div class="enveloppe" data-motion>
         <h2 class="section__titre">{v.associesTitre}</h2>
         <p class="chapeau">{v.associesIntro}</p>
         <ul class="trio" style="margin-top:2rem">
           {associes.map((c) => (
             <li>
-              <Dossier titre={c.nom} H="h3">
-                <div class="feuille">
+              <Dossier titre={c.nom} H="h3" class="associe">
+                <div class="feuille associe__feuille">
+                  <Portrait consultant={c} />
                   {c.role && <p><strong>{c.role}</strong></p>}
-                  {c.certifications && c.certifications.length > 0 && <p>{c.certifications.join(', ')}</p>}
-                  {c.secteurs && c.secteurs.length > 0 && <p>{c.secteurs.join(', ')}</p>}
+                  {v.associesMetier[c.nom] && <p>{v.associesMetier[c.nom]}</p>}
                 </div>
               </Dossier>
             </li>
@@ -89,7 +94,7 @@ const v = voix.accueil;
   )}
 
   <section class="section">
-    <div class="enveloppe invitation">
+    <div class="enveloppe invitation" data-motion>
       {cabinet.contact_invitation?.titre && <h2 class="section__titre">{cabinet.contact_invitation.titre}</h2>}
       <p>{v.invitation}</p>
       <div class="actions">

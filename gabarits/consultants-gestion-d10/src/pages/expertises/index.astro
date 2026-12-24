@@ -6,11 +6,17 @@ import Note from '../../components/rapport/Note.astro';
 import Renvoi from '../../components/rapport/Renvoi.astro';
 import Entoure from '../../components/rapport/Entoure.astro';
 import { e } from '../../data/site';
-import { cabinet, expertise, transactionsDe } from '../../data/metier';
-import { numero, lignes } from '../../data/rapport';
+import { cabinet, expertise, transactionsDe, referencesDe, ressources } from '../../data/metier';
+import { numero, lignes, annee } from '../../data/rapport';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+const annees = ressources.map((r) => annee(r.date)).filter(Boolean).map(Number).sort();
+const bilan = (id: string) => {
+  const n = transactionsDe(id).length, c = referencesDe(id).length;
+  const parts = [n > 0 && `${n} opérations au registre`, c > 0 && `${c} ${c > 1 ? 'cas publiés' : 'cas publié'}`].filter(Boolean);
+  return parts.length ? ` ${fr(`${parts.join(', ').replace(/^./, (m) => m.toUpperCase())}.`)}` : '';
+};
 const parties = [...(cabinet.familles_services ?? [])].reverse();
 ---
 <Base title="Sommaire des expertises" type="liste" ariane={ariane}
@@ -33,13 +39,16 @@ const parties = [...(cabinet.familles_services ?? [])].reverse();
             {f.expertises.map((id) => expertise(id)).map((x) => x && (
               <li>
                 <a href={u(`/expertises/${x.id}/`)}><span class="sommaire__num">{numero(x.id)}</span><span>{x.nom}</span></a>
-                <p>{lignes[x.id]}{transactionsDe(x.id).length > 0 && ` ${fr(`Au registre : ${transactionsDe(x.id).length} opérations.`)}`}</p>
+                <p>{lignes[x.id]}{bilan(x.id)}</p>
               </li>
             ))}
           </ol>
           <Note n={k + 1}>
             <p>{f.texte}</p>
             {k === 1 && cabinet.approche?.[0] && <p>{cabinet.approche[0]}</p>}
+            {k === 0 && ressources.length > 0 && annees.length > 0 && (
+              <p>{fr(`Le cabinet publie aussi ses notes : ${ressources.length} depuis ${annees[0]}, sur la valorisation des PME par les multiples, le rachat par la direction, la recherche d’une entreprise à reprendre et le financement par les invests régionaux.`)}</p>
+            )}
           </Note>
         </div>
       </div>

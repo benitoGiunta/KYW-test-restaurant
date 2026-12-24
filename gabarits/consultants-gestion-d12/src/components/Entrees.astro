@@ -1,0 +1,23 @@
+---
+// Entrées d12 (M1, sans moteur) : chaque [data-entree] glisse de la droite, une fois, quand il entre dans l'écran ;
+// les éléments d'un même lot partent en cascade (70 ms). Pas de filet à 2,5 s (il révélerait tout avant qu'on
+// descende) : un élément déjà dépassé (saut par ancre, touche Fin) est posé sans animation. Sans JS ou en
+// mouvement réduit, html n'a pas la classe .motion : tout est visible d'emblée.
+---
+<script is:inline>
+  (function () {
+    var els = [].slice.call(document.querySelectorAll('[data-entree]'));
+    if (!els.length || !document.documentElement.classList.contains('motion') || !('IntersectionObserver' in window)) return;
+    document.documentElement.classList.add('entrees');
+    var poser = function (el, d) { el.style.transitionDelay = d + 'ms'; el.classList.add('est-vu'); };
+    var io = new IntersectionObserver(function (entrees) {
+      var lot = entrees.filter(function (x) { return x.isIntersecting; }).map(function (x) { return x.target; });
+      lot.sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; });
+      lot.forEach(function (el, i) { poser(el, Math.min(i, 5) * 70); io.unobserve(el); });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+    addEventListener('scroll', function () {
+      els.forEach(function (el) { if (!el.classList.contains('est-vu') && el.getBoundingClientRect().bottom < 0) { poser(el, 0); io.unobserve(el); } });
+    }, { passive: true });
+  })();
+</script>

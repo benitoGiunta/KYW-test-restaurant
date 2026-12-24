@@ -12,6 +12,13 @@ for (const [attendu, reel, nom] of [[DOSSIERS.n, references.length, 'references'
   if (attendu !== reel) throw new Error(`voix.ts : ${nom} = ${reel}, les textes annoncent ${attendu}`);
 }
 const commune = e.adresse?.commune ?? null;
+// Le registre : les opérations publiées par le cabinet en 2026 (toutes datées 2026 dans les données). Totaux par type
+// calculés, jamais écrits à la main.
+const ANNEE_REGISTRE = [...new Set(transactions.map((t) => t.annee).filter(Boolean))].length === 1 ? transactions[0]?.annee ?? null : null;
+const PLURIEL: Record<string, string> = { cession: 'cessions', acquisition: 'acquisitions', 'levée de fonds': 'levées de fonds', rapprochement: 'rapprochements', 'rachat par la direction': 'rachats par la direction' };
+const parType = Object.entries(transactions.reduce((a, t) => ((a[t.operation] = (a[t.operation] ?? 0) + 1), a), {} as Record<string, number>))
+  .sort((x, y) => y[1] - x[1]).map(([op, n]) => `${n} ${n > 1 ? PLURIEL[op] ?? op : op}`);
+const totaux = parType.length > 1 ? `${parType.slice(0, -1).join(', ')} et ${parType.at(-1)}` : parType.join('');
 
 export const voix = frProfond({
   accueil: {
@@ -21,16 +28,25 @@ export const voix = frProfond({
     sansEngagement: premierEntretien ? `Premier entretien ${premierEntretien}.` : null,
     tiroir: 'Dossiers de transmission',
     ouvert: 'Le dossier',
+    ouvertTitre: 'Un dossier ouvert à plat',
+    ouvertIntro: 'Chaque chemise du tiroir s’ouvre ainsi : ce qu’était l’entreprise, ce que le cabinet a fait, ce qui a suivi.',
     famillesTitre: 'Ce que le cabinet prend en charge',
     familles: {
       Transactions: 'Céder, reprendre, passer la main à ses enfants, ouvrir le capital : quatre projets, quatre façons de monter un dossier.',
       'Conseil financier': 'Les chiffres qui portent une transaction, et ceux que l’on suit une fois qu’elle est faite.',
     } as Record<string, string>,
     famillesLien: 'Toutes les expertises',
-    registreTitre: `${OPERATIONS.mot} opérations au registre`,
-    registreIntro: 'Derrière les neuf dossiers, le registre du cabinet tient une ligne par opération : ce qui s’est fait, et dans quel métier.',
+    registreTitre: ANNEE_REGISTRE ? `Le registre ${ANNEE_REGISTRE} : ${OPERATIONS.mot.toLowerCase()} opérations` : `${OPERATIONS.mot} opérations au registre`,
+    registreIntro: `Une ligne par opération bouclée${ANNEE_REGISTRE ? ` en ${ANNEE_REGISTRE}` : ''}, et le métier de l’entreprise : ${totaux}.`,
+    registreVoir: `Voir les ${OPERATIONS.n} opérations`,
+    registreApercu: 7,
     associesTitre: 'Les trois associés',
-    associesIntro: 'Au dos de chaque chemise, une équipe. Voici ceux qui en sont les associés.',
+    associesIntro: 'Trois associés conduisent les dossiers du cabinet, chacun avec son parcours.',
+    associesMetier: {
+      'David Franeau': 'Plus de vingt ans en transmission d’entreprise, en finance d’entreprise et à la tête de PME industrielles.',
+      'Rémy Templier': 'Juriste d’affaires et gestionnaire de formation, diplômé en finance d’entreprise (HEC Paris), au cabinet depuis 2015.',
+      'Maxime Claes': 'Ingénieur de gestion spécialisé en ingénierie financière (HEC Liège), au cabinet depuis 2018.',
+    } as Record<string, string>,
     associesLien: 'Toute l’équipe du cabinet',
     invitation: 'Votre projet n’a pas encore d’onglet. Un premier contact, sans engagement, suffit à en ouvrir un.',
   },
@@ -38,11 +54,12 @@ export const voix = frProfond({
     contexte: 'Le contexte', intervention: 'L’intervention', resultat: 'Le résultat',
     fin: 'Votre dossier ?', entretien: 'Demander un entretien',
     precedent: 'Dossier précédent', suivant: 'Dossier suivant', fermer: 'Fermer le dossier',
+    court: { precedent: 'Précédent', suivant: 'Suivant', fermer: 'Fermer' },
   },
   etudes: {
     titre: `${DOSSIERS.mot.charAt(0).toUpperCase()}${DOSSIERS.mot.slice(1)} dossiers à plat`,
     intro: 'Chaque chemise raconte une opération : ce qu’était l’entreprise, ce que le cabinet a fait et ce qui a suivi. Ouvrez celle qui ressemble à votre situation.',
-    lire: 'Déplier',
+    lire: 'Déplier le dossier',
   },
   expertises: {
     titre: 'Expertises',
@@ -55,8 +72,45 @@ export const voix = frProfond({
     cas: 'Les dossiers de ce tiroir',
     registre: 'Ouvrir le registre',
     suite: 'Poser la question au cabinet',
-    approche: 'Comment le cabinet s’y prend',
-    methode: 'Les cinq temps d’un dossier',
+    vedette: 'Un dossier de ce tiroir',
+    registreType: `opérations de ce type au registre${ANNEE_REGISTRE ? ` ${ANNEE_REGISTRE}` : ''}`,
+    avant: 'Avant d’en parler',
+    questions: {
+      cession: [
+        { q: 'Faut-il prévenir l’équipe dès le départ ?', r: 'Rarement. La confidentialité protège l’entreprise tant que rien n’est signé ; le moment et la manière d’informer se décident avec le repreneur.' },
+        { q: 'Vendre tout, ou une partie seulement ?', r: 'Les deux se font. Garder une part pour quelques années rassure souvent l’acquéreur et laisse au cédant un rôle dans la suite.' },
+      ],
+      acquisition: [
+        { q: 'Faut-il déjà avoir une cible en tête ?', r: 'Non. Un portrait précis de l’entreprise recherchée suffit pour commencer ; il évite de passer du temps sur des dossiers qui n’y répondent pas.' },
+      ],
+      'transmission-familiale': [
+        { q: 'Et si plusieurs enfants ne reprennent pas tous ?', r: 'C’est fréquent. Le montage doit alors traiter équitablement ceux qui reprennent l’entreprise et ceux qui n’y travaillent pas.' },
+        { q: 'Le cédant peut-il rester dans l’entreprise ?', r: 'Oui, pour un temps et dans un rôle défini à l’avance : transmettre les relations prend souvent plus longtemps que transmettre les parts.' },
+      ],
+      'levee-de-fonds': [
+        { q: 'Combien faut-il lever ?', r: 'Ce que le plan d’affaires justifie : un montant trop faible oblige à revenir vers les investisseurs trop tôt, un montant trop élevé coûte des parts.' },
+      ],
+      'conseil-financier-strategique': [
+        { q: 'À quel moment faire appel à un regard extérieur ?', r: 'Quand une décision engage plusieurs années : un refinancement, une association, la scission d’une activité, un investissement lourd. Ou quand les chiffres du mois ne suffisent plus à trancher.' },
+        { q: 'Faut-il un directeur financier à temps plein ?', r: 'Pas toujours. Une PME peut faire préparer un diagnostic, un reporting ou une opération de haut de bilan sans créer le poste, et garder la main sur la décision.' },
+        { q: 'Qui doit être autour de la table ?', r: 'Le dirigeant d’abord, puis selon le sujet le conseil d’administration, le comptable ou la banque : chacun lit les mêmes chiffres avec ses propres questions.' },
+      ],
+      evaluation: [
+        { q: 'Pourquoi faire évaluer son entreprise sans vouloir la vendre ?', r: 'Pour préparer une transmission à long terme, accueillir un associé, racheter les parts d’un autre, ou simplement savoir ce que l’on a construit.' },
+        { q: 'Une seule méthode suffit-elle ?', r: 'Rarement. Rentabilité, actifs et transactions comparables donnent des valeurs différentes ; c’est leur rapprochement qui donne une fourchette défendable.' },
+        { q: 'Que faut-il préparer ?', r: 'Les comptes des derniers exercices, une idée honnête des perspectives et la liste de ce qui appartient vraiment à l’entreprise, et de ce qui appartient au dirigeant.' },
+      ],
+      'montage-financier': [
+        { q: 'Un plan d’affaires, pour qui ?', r: 'Pour le dirigeant d’abord : il oblige à écrire les hypothèses. Pour la banque ou l’investisseur ensuite, qui les vérifiera une à une.' },
+        { q: 'Quelle différence entre financement et refinancement ?', r: 'Le premier porte un projet neuf ; le second réorganise des dettes existantes pour donner de l’air à la trésorerie ou préparer une opération.' },
+        { q: 'Et si les hypothèses changent ?', r: 'Un bon modèle se met à jour en quelques minutes : on y change un taux, un délai ou un volume et l’on voit tout de suite ce qui tient encore.' },
+      ],
+      reporting: [
+        { q: 'Combien d’indicateurs suivre ?', r: 'Peu : ceux qui changent une décision. Trésorerie, marges et écart au budget suffisent souvent à une réunion de direction mensuelle.' },
+        { q: 'Faut-il un nouveau logiciel ?', r: 'Pas forcément. Un bon tableau de bord part souvent des outils déjà en place ; l’effort porte sur la définition des chiffres et le rythme de leur mise à jour.' },
+        { q: 'Qui le tient à jour ?', r: 'Quelqu’un de la maison, une fois le système posé : un reporting qui dépend d’un tiers chaque mois finit par ne plus être lu.' },
+      ],
+    } as Record<string, { q: string; r: string }[]>,
     textes: {
       cession: [
         'Vendre l’entreprise que l’on a construite se prépare longtemps avant la première offre. L’organisation, la place qu’y tient le dirigeant et la lisibilité des comptes pèsent sur ce qu’un repreneur voit. Plus la réflexion démarre tôt, plus il reste de marge pour corriger ce qui peut l’être.',
@@ -92,7 +146,7 @@ export const voix = frProfond({
       'Dire ce que vous voulez : céder tout ou partie, à qui, à quel moment, et ce que vous en attendez pour vous comme pour l’entreprise.',
       'Rassembler ce qu’un acquéreur ou un investisseur voudra voir : une analyse, une valorisation, des documents de présentation. Un dossier préparé réserve moins de surprises à la table.',
       'Les contacts, les échanges, les négociations, jusqu’aux signatures. Avocats, comptables et banques avancent au même pas, coordonnés.',
-      null,
+      'Les conditions convenues sont vérifiées, les documents définitifs signés, le prix réglé : la propriété change de mains.',
     ] as (string | null)[],
     equipeTitre: `${PERSONNES.mot} chemises, ${PERSONNES.mot.toLowerCase()} personnes`,
     ouvrirPersonne: 'Parcours',
@@ -114,12 +168,13 @@ export const voix = frProfond({
   },
   proposition: {
     titre: 'Demander une proposition',
+    rubrique: 'Nouveau dossier',
     avertissement: 'N’envoyez aucune information confidentielle avant notre premier échange.',
-    intro: 'Trois onglets à remplir : qui vous êtes, votre société, ce que vous voulez entreprendre. Quelques lignes suffisent pour situer le projet.',
+    intro: 'Trois parties à remplir, dans l’ordre : qui vous êtes, votre société, ce que vous voulez entreprendre. Quelques lignes suffisent pour situer le projet.',
     groupes: [
-      { id: 'vous', titre: 'Vous', champs: ['nom', 'email', 'telephone', 'fonction'] },
-      { id: 'societe', titre: 'Votre société', champs: ['societe', 'taille'] },
-      { id: 'besoin', titre: 'Votre besoin', champs: ['besoin', 'message', 'echeance', 'aide_publique'] },
+      { id: 'vous', titre: 'Vous', champs: ['nom', 'email', 'telephone', 'fonction'], aide: 'Vos coordonnées et votre fonction dans l’entreprise : à qui répondre, et par quel moyen.' },
+      { id: 'societe', titre: 'Votre société', champs: ['societe', 'taille'], aide: 'Son nom et sa taille, pour situer l’entreprise avant d’en parler plus avant.' },
+      { id: 'besoin', titre: 'Votre besoin', champs: ['besoin', 'message', 'echeance', 'aide_publique'], aide: 'Ce que vous envisagez, l’horizon que vous vous donnez et l’éventuel recours à une aide publique.' },
     ],
     envoyer: 'Demander une proposition',
     alternative: 'Préférer un premier entretien',

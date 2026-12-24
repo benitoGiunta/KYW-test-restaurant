@@ -5,9 +5,9 @@ import FilAriane from '../../components/FilAriane.astro';
 import Entoure from '../../components/rapport/Entoure.astro';
 import Note from '../../components/rapport/Note.astro';
 import Renvoi from '../../components/rapport/Renvoi.astro';
-import { e } from '../../data/site';
-import { cabinet, expertises, expertise, referencesDe, transactionsDe, premierEntretien } from '../../data/metier';
-import { numero, reperes } from '../../data/rapport';
+import { e, site } from '../../data/site';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe, premierEntretien, ressources } from '../../data/metier';
+import { numero, reperes, lignes, champ, appuis, tempsDossier, publicationsDe, publication, annee } from '../../data/rapport';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 
@@ -21,6 +21,38 @@ const refs = referencesDe(x.id);
 const ops = transactionsDe(x.id);
 const repere = reperes[x.id];
 const atouts = ops.length === 0 && cabinet.atouts && cabinet.atouts_intro;
+// Quatre temps (titres de la méthode 2 à 5) ; les étapes publiées du déroulé sous Préparation et Mise en œuvre.
+const titres = (site.methode ?? []).slice(1, 5).map((m) => m.titre);
+const etapes = (x.deroule ?? []).map((d) => d.split(':').slice(1).join(':').split(',').map((t) => t.trim()).filter(Boolean));
+const tempsX = tempsDossier[x.id];
+const temps = tempsX && titres.length === 4 ? [
+  { titre: titres[0], texte: tempsX.reflexion, items: [] as string[] },
+  { titre: titres[1], texte: tempsX.preparation, items: etapes[0] ?? [] },
+  { titre: titres[2], texte: tempsX.action, items: etapes[1] ?? [] },
+  { titre: titres[3], texte: tempsX.bouclage, items: [] as string[] },
+] : null;
+const champX = champ[x.id] ?? null;
+// Renvois croisés : l'étape citée doit exister dans le déroulé (ou, à défaut, le résumé) de la fiche qui la porte.
+const lieu = (porteur: ReturnType<typeof expertise>, etape: string) => {
+  const k = (porteur?.deroule ?? []).findIndex((d) => d.split(':').slice(1).join(':').split(',').map((t) => t.trim()).includes(etape));
+  if (k >= 0) return k === 0 ? 'préparation' : 'action';
+  return porteur?.resume?.includes(etape) ? 'champ de la section' : null;
+};
+type Lien = { cible: NonNullable<ReturnType<typeof expertise>>; phase: string[] };
+const grouper = (paires: { cible: ReturnType<typeof expertise>; porteur: ReturnType<typeof expertise>; etape: string }[]) =>
+  Object.values(paires.reduce<Record<string, Lien>>((acc, a) => {
+    const ou = lieu(a.porteur, a.etape);
+    if (!a.cible || !ou) return acc;
+    acc[a.cible.id] ??= { cible: a.cible, phase: [] };
+    acc[a.cible.id].phase.push(`« ${a.etape} » (${ou})`);
+    return acc;
+  }, {}));
+// Fiche de conseil : où elle revient ; fiche de transaction : quelles sections de conseil son déroulé mobilise.
+const renvois = grouper((appuis[x.id] ?? []).map((a) => ({ cible: expertise(a.id), porteur: expertise(a.id), etape: a.etape })));
+const mobilise = grouper(Object.entries(appuis).flatMap(([id, l]) => l.filter((a) => a.id === x.id).map((a) => ({ cible: expertise(id), porteur: x, etape: a.etape }))));
+// Invests régionaux et partenaires financiers nommés dans le contexte des cas de la fiche (rattachés à la note sur les invests).
+const soutiens = refs.map((r) => ({ client: r.client, noms: [...new Set((r.contexte ?? '').match(/\b[A-Z][a-zé]+invest\b|\b[A-Z][a-zé]+ Invest\b|Wallonie Entreprendre/g) ?? [])] })).filter((r) => r.noms.length > 0);
+const pubs = (publicationsDe[x.id] ?? []).map((p) => ({ ...p, r: publication(ressources, p.mot) })).filter((p) => p.r);
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 ---
 <Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
@@ -31,7 +63,7 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
       <p class="surtitre"><Entoure>{`Section ${numero(x.id)}`}</Entoure></p>
       <h1>{x.nom}</h1>
       <div class="marge">
-        <p class="chapeau">{x.resume}<Renvoi n={1} /></p>
+        <p class="chapeau">{lignes[x.id] ?? x.resume}<Renvoi n={1} /></p>
         <Note n={1}>
           {ops.length > 0 ? (
             <p>{fr(`Au registre du cabinet : ${ops.length} opérations de ce type.`)} <a href="#registre">{fr('Les lire')}</a></p>
@@ -44,16 +76,32 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     </div>
   </section>
 
-  {x.deroule && x.deroule.length > 0 && (
+  {temps && (
     <section class="section">
       <div class="enveloppe">
-        <h2 class="section__titre">Le déroulé</h2>
-        <ol class="lignes">
-          {x.deroule.map((d) => {
-            const [temps, ...reste] = d.split(':');
-            return <li><h3>{temps.trim()}</h3><p>{reste.join(':').trim().replace(/^./, (c) => c.toUpperCase())}</p></li>;
-          })}
+        <h2 class="section__titre">{fr('Le dossier, en quatre temps')}</h2>
+        <ol class="lignes temps">
+          {temps.map((t, k) => (
+            <li>
+              <h3><span class="temps__num">{`${numero(x.id)}.${k + 1}`}</span>{t.titre}</h3>
+              <div>
+                <p>{t.texte}</p>
+                {t.items.length > 0 && <ul class="etiquettes" aria-label={fr(`Étapes publiées : ${t.titre}`)}>{t.items.map((it) => <li>{it}</li>)}</ul>}
+              </div>
+            </li>
+          ))}
         </ol>
+      </div>
+    </section>
+  )}
+
+  {champX && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Le champ de la section')}</h2>
+        <dl class="lignes">
+          {champX.map((c) => <div><dt>{c.titre}</dt><dd><ul class="etiquettes">{c.items.map((it) => <li>{it}</li>)}</ul></dd></div>)}
+        </dl>
       </div>
     </section>
   )}
@@ -66,13 +114,57 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
             <h2 class="section__titre">{repere.titre}</h2>
             {repere.texte.map((t) => <p>{t}</p>)}
           </div>
-          {atouts && (
-            <Note n={2}>
-              <p>{cabinet.atouts_intro}</p>
-              <ul>{cabinet.atouts!.map((a) => <li>{fr(`– ${a}`)}</li>)}</ul>
-            </Note>
+          {(atouts || pubs.length > 0) && (
+            <div class="pile">
+              {pubs.length > 0 && (
+                <Note n={2}>
+                  {pubs.map((p) => (
+                    <p>{fr(`Publication du cabinet${annee(p.r!.date) ? `, ${annee(p.r!.date)}` : ''}`)}{'\u00A0: '}{p.citer ? <cite>{p.r!.titre}</cite> : fr(`une note sur ${p.sujet}.`)}</p>
+                  ))}
+                  {soutiens.length > 0 && <p>{fr(`Dans les cas publiés de cette section, des investisseurs publics wallons figurent parmi les soutiens : ${soutiens.map((r) => `${r.client} (${r.noms.join(', ')})`).join(' ; ')}.`)}</p>}
+                </Note>
+              )}
+              {atouts && (
+                <Note n={pubs.length > 0 ? 3 : 2}>
+                  <p>{fr('Ce que le cabinet met en avant, au-delà de sa connaissance des PME\u00A0:')}</p>
+                  <ul>{cabinet.atouts!.slice(1).map((a) => <li>{fr(`– ${a}`)}</li>)}</ul>
+                </Note>
+              )}
+            </div>
           )}
         </div>
+      </div>
+    </section>
+  )}
+
+  {mobilise.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Les sections de conseil que le dossier mobilise')}</h2>
+        <ul class="lignes">
+          {mobilise.map((r) => (
+            <li>
+              <h3><a href={u(`/expertises/${r.cible.id}/`)}>{`${numero(r.cible.id)} · ${r.cible.nom}`}</a></h3>
+              <p>{fr(`Pour ${r.phase.join(', ')}.`)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {renvois.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Où cette section revient')}</h2>
+        <ul class="lignes">
+          {renvois.map((r) => (
+            <li>
+              <h3><a href={u(`/expertises/${r.cible.id}/`)}>{`${numero(r.cible.id)} · ${r.cible.nom}`}</a></h3>
+              <p>{fr(`Y figure : ${r.phase.join(', ')}.`)}{transactionsDe(r.cible.id).length > 0 && ` ${fr(`Au registre : ${transactionsDe(r.cible.id).length} opérations de ce type.`)}`}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )}
@@ -105,6 +197,7 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
         <div class="encadre">
           <h2 class="section__titre">{fr('Ouvrir votre dossier')}</h2>
           <p>{fr(`Indiquez « ${x.nom} » dans la demande, puis décrivez la situation de votre entreprise et la décision que vous préparez.`)}</p>
+          {ops.length > 0 || x.deroule?.length ? <p>{fr('Le cabinet peut porter l’opération de bout en bout, sous mandat, ou intervenir en conseil ponctuel sur une étape : dites ce que vous attendez.')}</p> : null}
           {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
           <p><a class="renvoi-proposition" href={u('/contact/')}>Demander un entretien</a></p>
         </div>

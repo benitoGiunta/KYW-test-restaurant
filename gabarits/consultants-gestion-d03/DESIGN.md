@@ -13,6 +13,19 @@
 - Mouvement (M2, phase 2) : remplissage au scrub, section épinglée ≤ 150 vh à 1440 ; à 390 IntersectionObserver
   sur les jalons, sans épinglage ; mouvement réduit et sans JS : anneau fermé (état par défaut du composant).
 
+## Mouvement (phase 2, tenu)
+- Verbe : boucler. Signature : `[data-motion="anneau"]` (moteur `src/motion/gsap.ts`, fonction `anneau`). f (0 à 9)
+  pilote `--r` de chaque arc (`@property`, bande = trait sur l'arc médian, `pathLength 1`, dashoffset `1 - r`).
+  ≥ 768 : scène collante 100svh (en-tête dans son padding), piste `::after` de 120vh (course mesurée 120 vh), scrub 0,5,
+  0 → 9 sur 95 % de la piste. 0 % : vide, « Préparation · réflexion stratégique » ; 50 % : 4 pleins, le 5e en cours,
+  « Action · recherche d'acquéreurs » ; 100 % et repos : fermé, « Jusqu'au closing ».
+  < 768 : pas d'épinglage ; l'anneau se remplit une fois à l'arrivée (1,6 s), et chaque jalon de la liste porte un
+  mini-anneau (rempli jusqu'à son rang) dont l'arc courant se remplit à l'entrée (`data-motion="jalon"`).
+- Survols : bouton, la couleur d'encre se remplit de gauche à droite (0,4 s) ; lien, le soulignement se resserre ;
+  carte d'anneau (rangées), toute la carte cliquable, l'anneau se referme arc après arc (45 ms d'écart), aussi au focus.
+- Repos : pas de mouvement au repos (brief sobre, conseil financier) ; la vie passe par la signature et les survols.
+- Mouvement réduit et sans JS : anneau fermé, « Jusqu'au closing », aucune piste, mini-anneaux pleins jusqu'à leur rang.
+
 ## Wireframes
 ```
 ACCUEIL                      /expertises            /expertises/[id]
@@ -39,5 +52,5 @@ le reprendre sans ces données.
 - Portraits : `Portrait.astro` borne à `largeur_max` (≤ 320 px), alt = `sujet`.
 - Aucune durée, prix, délai ; « sans engagement » seul ; FUSACQ avec libellé complet et « chiffre déclaré ».
 - Labellisation : texte de Thierry Dehout seul ; atouts toujours précédés de `atouts_intro`.
-- Critique : aucun libellé sur textPath (numéros 1 à 9) ; arc vide = contour, arc plein = bande.
+- Révision 1 : numéros 1 à 9 sur les arcs, libellé du jalon courant le long du cercle (textPath, extérieur, ≥ 768) ; arc vide = contour, arc plein = bande. Appel final en aplat (texte blanc, 5,2:1) ; logo en encre.
 - Aucune ligne verticale à puces ; premier écran dans l'axe ; méthode (cinq titres) sur /cabinet.

@@ -1,11 +1,14 @@
 ---
 // Direction d09 : un mot vertical collant en marge (bandeau horizontal en mobile) et des chapitres de couleur.
 // Les enfants sont des <section class="chapitre" data-ton="…">. Le mot fait partie du h1.
+// `pivot` : la dernière section (.entretien, rangée suivante) reçoit le mot, qui y pivote à l'horizontale (motion/gsap.ts).
 import { fr } from '../lib/fr';
-interface Props { mot: string; metier?: string | null; rangees: number }
-const { mot, metier = null, rangees } = Astro.props;
+interface Props { mot: string; metier?: string | null; rangees: number; pivot?: boolean; ton?: string }
+// `ton` : couleur d'ouverture (fond du h1 et du mot avant le premier chapitre) ; l'accueil ouvre sur le violet plein.
+const { mot, metier = null, rangees, pivot = false, ton = 'ivoire' } = Astro.props;
+const lignes = metier ? rangees + 1 : rangees;
 ---
-<div class:list={['marge', metier ? 'marge--accueil' : 'marge--page']} data-ton="ivoire" data-marge style={`--rangees: ${metier ? rangees + 1 : rangees}`}>
+<div class:list={['marge', metier ? 'marge--accueil' : 'marge--page']} data-ton={ton} data-ouverture={ton} data-marge data-pivot={pivot ? '' : undefined} style={`--rangees: ${lignes}; --rangees-pivot: ${lignes + 1}`}>
   <h1 class="marge__h1">
     <span class="sr-only">{fr(mot)}</span>
     <span class="marge__colle" aria-hidden="true"><span class="marge__mot" style={`--n: ${Math.max(3, mot.length)}`}>{fr(mot)}</span></span>
@@ -26,7 +29,7 @@ const { mot, metier = null, rangees } = Astro.props;
       const etroit = matchMedia('(max-width: 899px)').matches;
       const y = etroit ? 100 : innerHeight * 0.5;
       const courant = chapitres.filter((c) => c.getBoundingClientRect().top <= y).pop();
-      marge.dataset.ton = courant?.dataset.ton ?? 'ivoire';
+      marge.dataset.ton = courant?.dataset.ton ?? marge.dataset.ouverture ?? 'ivoire';
     };
     addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(suivre); } }, { passive: true });
     addEventListener('resize', suivre);

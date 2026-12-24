@@ -6,7 +6,7 @@ import Deroule from '../../components/Deroule.astro';
 import Entretien from '../../components/Entretien.astro';
 import { e, tel } from '../../data/site';
 import { cabinet, expertises, expertise, referencesDe, transactionsDe, premierEntretien } from '../../data/metier';
-import { couleur, question } from '../../data/situations';
+import { couleur, question, SITUATIONS, situations, conseil } from '../../data/situations';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 
@@ -23,8 +23,39 @@ const REPERES: Record<string, [string, string]> = {
   'transmission-familiale': ['Trois sujets à la fois', 'L’entreprise, le patrimoine et la famille avancent ensemble. On prépare celui qui reprend, on organise le retrait de celui qui part, puis on choisit entre vente, donation ou un mélange des deux.'],
   'levee-de-fonds': ['Ce que l’investisseur veut lire', 'Il se fait une opinion sur pièces : une analyse de la société, une valeur argumentée et une présentation claire du projet. Un dossier complet évite les mauvaises surprises en pleine discussion.'],
   evaluation: ['Une fourchette plutôt qu’un chiffre', 'La valeur dépend de la rentabilité, des perspectives, des actifs et de ce qu’un acheteur accepte de payer. Croiser plusieurs méthodes donne une base défendable pour négocier.'],
+  'conseil-financier-strategique': ['Un regard extérieur sur vos chiffres', 'Le dirigeant et son directeur financier gardent la main. Le conseil apporte une lecture indépendante et l’habitude des opérations de haut de bilan, qui reviennent rarement dans la vie d’une société.'],
+  'montage-financier': ['Un plan qui se discute', 'Un business plan sert à convaincre autant qu’à décider : des hypothèses visibles, des scénarios comparés et un besoin de financement que la banque ou l’investisseur peut vérifier.'],
+  reporting: ['Moins de chiffres, mieux choisis', 'Un tableau de bord utile tient sur peu de pages et répond aux questions que vous vous posez vraiment. Le détail reste disponible, sans encombrer la lecture du mois.'],
+};
+// Fiches sans déroulé publié : le dossier en trois temps (titres de la méthode du cabinet), une phrase par temps,
+// rédigée d'après la matière générique d'exemples.json (methode-*), sans durée, livrable nommé ni prix.
+const TEMPS: Record<string, [string, string][]> = {
+  'conseil-financier-strategique': [
+    ['Réflexion', 'On part de la question posée par le conseil ou la direction : suivre la gestion courante, éclairer une décision, préparer une opération de haut de bilan.'],
+    ['Préparation', 'Les chiffres utiles sont rassemblés et lus avec vous ; le diagnostic dit ce qui tient, ce qui manque et ce qu’il faut regarder de plus près.'],
+    ['Mise en œuvre', 'L’accompagnement suit la décision jusqu’au bout : échanges avec les banques et les partenaires, coordination des avocats et des comptables.'],
+  ],
+  evaluation: [
+    ['Réflexion', 'Pourquoi une valeur maintenant ? Une cession, l’entrée d’un associé, une transmission ou une simple mise au point : le motif oriente le travail.'],
+    ['Préparation', 'Rentabilité, perspectives, actifs : l’analyse de la société nourrit plusieurs méthodes, retenues selon son profil et celui de son marché.'],
+    ['Mise en œuvre', 'Les résultats se croisent en une fourchette argumentée, que vous pouvez présenter et défendre face à un acquéreur ou un investisseur.'],
+  ],
+  'montage-financier': [
+    ['Réflexion', 'Le projet d’abord : investir, racheter, refinancer ou ouvrir le capital, et ce que la société peut porter sans se mettre en difficulté.'],
+    ['Préparation', 'Le business plan et la modélisation traduisent le projet en chiffres ; l’analyse de faisabilité dit s’il tient et à quelles conditions.'],
+    ['Mise en œuvre', 'Le dossier part vers les banques ou les investisseurs, et les échanges sont suivis jusqu’à la signature des conventions.'],
+  ],
+  reporting: [
+    ['Réflexion', 'Quels chiffres vous manquent pour piloter ? On part des décisions que vous prenez chaque mois, pas du logiciel.'],
+    ['Préparation', 'Les tableaux de bord sont dessinés autour de ces décisions, avec les sources qui les alimentent et une fréquence qui convient.'],
+    ['Mise en œuvre', 'Le système est installé avec vos équipes, puis les premiers reportings périodiques sont préparés ensemble.'],
+  ],
 };
 const repere = REPERES[x.id] ?? null;
+const tempsRediges = !(x.deroule && x.deroule.length) ? TEMPS[x.id] ?? null : null;
+// Bandes voisines : les autres situations (en couleur) ou le reste du conseil financier (en encre).
+const estSituation = SITUATIONS.includes(x.id);
+const voisines = (estSituation ? situations : conseil).filter((v) => v.id !== x.id);
 const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 ---
@@ -50,6 +81,22 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
       <div class="enveloppe">
         <h2 class="section__titre">{fr('Ce qui se passe, dans l’ordre')}</h2>
         <Deroule lignes={x.deroule} />
+      </div>
+    </section>
+  )}
+
+  {tempsRediges && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Le dossier en trois temps')}</h2>
+        <ol class="deroule deroule--redige">
+          {tempsRediges.map(([t, p]) => (
+            <li class="deroule__temps">
+              <h3 class="deroule__titre">{t}</h3>
+              <p>{fr(p)}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )}
@@ -97,12 +144,29 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     </section>
   )}
 
+  {voisines.length > 0 && (
+    <nav class="voisines" aria-label={estSituation ? 'Les autres situations' : 'Le reste du conseil financier'}>
+      <div class="enveloppe"><h2 class="voisines__titre">{estSituation ? 'Les autres situations' : 'Le reste du conseil financier'}</h2></div>
+      <ul>
+        {voisines.map((v) => (
+          <li data-couleur={couleur(v.id)}>
+            <a class="voisines__lien" href={u(`/expertises/${v.id}/`)}>
+              <span class="enveloppe voisines__dedans"><span>{v.nom}</span><span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+
   <section class="contact-encre" id="entretien">
     <div class="enveloppe contact-encre__colonnes">
       <div class="pile">
         <h2 class="section__titre">{fr('Parlez-nous de votre situation')}</h2>
         <p>{fr(`Le formulaire est déjà réglé sur ${x.nom.charAt(0).toLowerCase()}${x.nom.slice(1)}. Changez le choix si votre projet est ailleurs.`)}</p>
         {premierEntretien && <p>{fr(`Premier rendez-vous ${premierEntretien}.`)}</p>}
+        <p>{fr('Un premier échange sert à comprendre votre projet, où vous en êtes et ce que vous attendez d’un accompagnement. On y parle de l’entreprise, de vos objectifs personnels et du calendrier que vous imaginez.')}</p>
+        {x.id === 'transmission-familiale' && <p>{fr('Le montage associe souvent d’autres conseils, avocats, comptables ou banques : leurs interventions sont coordonnées pour que chacun avance au même rythme. Chaque membre de la famille sait ainsi ce qui se décide, et à quel moment.')}</p>}
       </div>
       <div><Entretien id={`entretien-${x.id}`} besoin={x.nom} /></div>
     </div>

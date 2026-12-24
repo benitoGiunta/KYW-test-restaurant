@@ -184,11 +184,12 @@ h1, h2, h3, h4 { font-weight: 700; line-height: 1.02; }
 /* Rangée de planches */
 .rangee { min-width: 0; }
 .rangee__piste { --planche-l: min(85%, 21rem); display: flex; gap: var(--u); overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px var(--marge) var(--u); scroll-padding-inline: var(--marge); scrollbar-width: none; overscroll-behavior-x: contain; margin: 0; list-style: none; }
-.rangee__piste > li { flex: 0 0 var(--planche-l); scroll-snap-align: start; }
-.rangee__piste::after { content: ''; flex: 0 0 max(0px, calc(100% - var(--planche-l) - var(--u))); }
+.rangee__piste > li { flex: 0 0 var(--planche-l); scroll-snap-align: center; }
+/* Espace de fin : la dernière planche peut venir au centre (signature : la planche visée arrive au centre). */
+.rangee__piste::after { content: ''; flex: 0 0 max(0px, calc(50% - var(--planche-l) / 2 - var(--u))); }
 .rangee__piste.est-glisse { scroll-snap-type: none; cursor: grabbing; user-select: none; }
 .rangee--large .rangee__piste { --planche-l: min(85%, 30rem); }
-.rangee__commandes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--u); padding-inline: var(--marge); }
+.rangee__commandes { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--u); padding-inline: var(--marge); }
 .rangee__pas { min-height: 44px; padding: 0 1em; border: 1px solid currentColor; background: transparent; cursor: pointer; }
 .rangee__pas:disabled { opacity: 0.45; cursor: default; }
 .rangee__index { order: -1; flex: 1 0 100%; display: flex; flex-wrap: wrap; }
@@ -203,7 +204,8 @@ h1, h2, h3, h4 { font-weight: 700; line-height: 1.02; }
   .rangee__index button { min-width: 2.25rem; }
   .rangee__index button::after { content: none; }
   .rangee__num { position: static; width: auto; height: auto; clip: auto; }
-  .rangee__index button[aria-current='true'] { border-bottom: 3px solid var(--c-accent-vif); }
+  .rangee:not([data-actif]) .rangee__index button[aria-current='true'] { border-bottom: 3px solid var(--c-accent-vif); }
+  .rangee[data-actif] .rangee__curseur { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rangee__piste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); overflow: visible; }
@@ -230,3 +232,113 @@ h1, h2, h3, h4 { font-weight: 700; line-height: 1.02; }
 .planche .champ input:not([type='radio'], [type='checkbox']), .planche .champ select, .planche .champ textarea { background: var(--c-fond); border-radius: 0; }
 .planche .formulaire__note, .planche .champ__facultatif, .planche .champ__aide { color: var(--c-discret); }
 .etape-form { border-top: 2px solid var(--c-texte); padding-top: var(--u); display: grid; gap: calc(var(--u) * 2.5); }
+
+/* ===== Phase 2 : signature, états, mouvement (M1, CSS seul) ===== */
+@media (min-width: 1024px) {
+  .scene__titre { container-type: inline-size; }
+  .scene__titre h1 { font-size: min(24cqi, 7.5rem); line-height: 0.92; overflow-wrap: normal; hyphens: manual; }
+}
+/* Curseur de l'index : glisse d'un numéro à l'autre (04 → 05) au lieu de sauter. */
+.rangee__curseur { display: none; }
+@media (min-width: 768px) {
+  .rangee__curseur { display: block; position: absolute; left: 0; top: 0; width: 100px; height: 3px; background: var(--c-accent-vif); transform-origin: 0 0; opacity: 0; pointer-events: none; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+}
+.rangee__index button[aria-current='true']::after { transition: background-color 0.3s; }
+.rangee__trait span { transition: none; }
+
+/* Planche d'étape : numéro, route du déroulé (une barre par étape, la présente pleine), titre, texte en pied. */
+.planche--etape { position: relative; }
+.planche--etape::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: var(--c-accent-vif); transform: scaleX(0); transform-origin: left; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.planche--etape.est-active::before { transform: scaleX(1); }
+.planche__route { display: flex; align-items: flex-end; gap: 4px; flex: 1 1 4rem; min-height: 4rem; max-height: 15rem; margin: auto 0 0; padding: 0; list-style: none; }
+/* Une colonne par étape, toutes de même hauteur (une jauge du déroulé, pas un graphique) : faite en aplat clair,
+   présente en aplat foncé, à venir en simple filet. */
+.planche__route > li { flex: 1 1 0; margin: 0; height: 100%; background: linear-gradient(var(--c-texte), var(--c-texte)) center / 1.5px 100% no-repeat; transform-origin: bottom; }
+.planche__route > li.est-relais { margin-left: 0.9rem; }
+.planche__route > li.est-faite { background: rgb(47 56 62 / 0.3); }
+.planche__route > li.est-ici { background: var(--c-texte); }
+.planche--etape .planche__bas { margin-top: 0; }
+@media (min-width: 1024px) {
+  .planche--etape .planche__num { font-size: clamp(3.5rem, 1rem + 4.4vw, 5.75rem); }
+}
+/* La planche « roadshow » : l'aplat d'accent, le seul de la rangée. */
+.planche--signature { --c-planche: #7FC6E0; --c-discret: #2F383E; --c-ligne: rgb(47 56 62 / 0.4); background: var(--c-accent-vif); }
+.planche--signature::before { background: var(--c-fonce); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Planche active : la route se redresse barre après barre. */
+  html.motion .planche--etape.est-active .planche__route > li { animation: d12-route 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--j) * 45ms); }
+  /* Arrivée de la rangée au chargement : les premières planches entrent de la droite, en cascade. */
+  html.motion .scene .rangee__piste > li:nth-child(-n + 4) { animation: d12-arrivee 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  html.motion .scene .rangee__piste > li:nth-child(2) { animation-delay: 0.08s; }
+  html.motion .scene .rangee__piste > li:nth-child(3) { animation-delay: 0.16s; }
+  html.motion .scene .rangee__piste > li:nth-child(4) { animation-delay: 0.24s; }
+  html.motion .scene__titre > :not(h1) { animation: d12-monte 0.7s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  /* 390 : sous le doigt, les planches voisines reculent, la planche centrale reste pleine. */
+  @media (max-width: 767px) {
+    .rangee[data-actif] .rangee__piste > li { transition: scale 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .rangee[data-actif] .rangee__piste > li:not(.est-active) { scale: 0.94; }
+  }
+}
+@keyframes d12-route { from { transform: scaleY(0.08); } }
+@keyframes d12-arrivee { from { translate: 4rem 0; opacity: 0; } }
+@keyframes d12-monte { from { translate: 0 1rem; opacity: 0; } }
+
+/* Survol et focus (pointeur fin) */
+@media (hover: hover) and (pointer: fine) {
+  .rangee__piste { cursor: grab; }
+  .planche--etape:not(.est-active):hover::before { transform: scaleX(0.22); }
+  .rangee__index button:hover .rangee__num { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+  .rangee__index button:hover::after { background: var(--c-texte); }
+  .rangee__pas:not(:disabled):hover { background: var(--c-texte); color: var(--c-fonce); }
+}
+.rangee__piste:focus-visible { outline: var(--focus-epaisseur) solid var(--focus); outline-offset: -3px; }
+.rangee__pas { transition: background-color 0.2s, color 0.2s; }
+
+/* Entrées (components/Entrees.astro) : glisser de la droite, comme les planches. */
+html.entrees [data-entree] { transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+html.entrees [data-entree]:not(.est-vu) { opacity: 0; translate: 2.5rem 0; }
+ul.equipe { list-style: none; margin: 0; padding: 0; }
+ul.equipe > li { margin: 0; min-width: 0; }
+html.entrees main { overflow-x: clip; }
+
+/* ===== Phase 2b : pages intérieures ===== */
+/* Tête de collection (components/TeteCollection.astro) : titre à gauche, planche « index » à droite. Pas de pleine
+   hauteur ni de rangée : la même famille que la scène de l'accueil, à une autre échelle. */
+.tete-coll { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2.5); align-items: end; }
+.tete-coll__titre { min-width: 0; }
+@media (min-width: 1024px) {
+  .tete-coll { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: calc(var(--u) * 4); }
+  .tete-coll .planche--index { max-width: 30rem; justify-self: end; width: 100%; }
+}
+.planche--index { gap: calc(var(--u) * 0.9); }
+.tete-coll h1 { font-size: clamp(2.125rem, 1rem + 5vw, 6rem); line-height: 0.96; }
+.planche--index .planche__num, .planche--fiche .planche__num, .planche--etape.planche--fiche .planche__num { font-size: clamp(2rem, 1rem + 2.6vw, 3.5rem); }
+.planche--index .planche__route { flex: 0 0 auto; height: clamp(3.5rem, 2rem + 4vw, 6rem); min-height: 0; margin: 0; }
+.planche--index .planche__route > li.est-relais { margin-left: 1.6rem; }
+.planche__liens { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(var(--rangs, 4), auto); gap: 0 var(--u); font-size: var(--t-petit); }
+.planche__liens > li { margin: 0; border-top: 1px solid var(--c-ligne); min-width: 0; }
+.planche__liens a, .planche__liens [aria-current] { display: flex; gap: 0.6em; align-items: baseline; padding-block: 0.45rem; color: inherit; text-decoration: none; }
+.planche__liens [aria-current] { font-weight: 600; box-shadow: inset 0 -3px 0 var(--c-texte); }
+.planche__liens-num { font-family: var(--f-titre); font-weight: 700; font-size: 1.05rem; min-width: 1.4em; }
+@media (hover: hover) and (pointer: fine) { .planche__liens a:hover { text-decoration: underline; text-underline-offset: 0.25em; } }
+.planche--fonce .planche__route > li.est-faite { background: rgb(244 243 239 / 0.35); }
+/* Fiche : planches d'étape plus basses que celles de l'accueil, route en bande de hauteur fixe. */
+.planche--fiche .planche__route { flex: 0 0 auto; height: clamp(3rem, 1.6rem + 3vw, 5rem); min-height: 0; margin: 0; }
+@media (min-width: 1024px) { .planche--fiche { min-height: 20rem; } }
+.planche__fiche { display: grid; gap: 0; font-size: var(--t-petit); }
+.planche__fiche > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--u); border-top: 1px solid var(--c-ligne); padding-block: 0.45rem; }
+.planche__fiche dt { font-weight: 600; }
+@media (max-width: 479px) { .planche__fiche > div { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; } }
+/* Méthode du cabinet : cinq planches d'étape côte à côte (plus de 3 + 2). */
+.methode-planches { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--u); grid-template-columns: minmax(0, 1fr); }
+.methode-planches > li { margin: 0; }
+@media (min-width: 640px) { .methode-planches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .methode-planches { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* Demande de proposition : chaque planche du formulaire porte la route des trois planches. */
+.etape-form__route { flex: 0 0 auto; height: 2.5rem; min-height: 0; max-height: none; margin: 0; max-width: 12rem; }
+.planche__liens > li > span:not([aria-current]) { display: flex; gap: 0.6em; align-items: baseline; padding-block: 0.45rem; }
+
+/* Pages courtes (404) : le pied reste en bas de fenêtre, sans bande nue sous le pied KYW. */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+main { flex: 1 0 auto; }

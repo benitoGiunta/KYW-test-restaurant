@@ -11,19 +11,23 @@ import { fr, de } from '../lib/fr';
 import { u } from '../lib/url';
 
 const commune = e.adresse?.commune;
+// Révision héros (planche tour 1) : l'accueil s'ouvre sur la pierre bleue (tuile d'ouverture, la plus large, fond du
+// premier écran) ; la tuile Brique montre le volume neuf en brique claire (exterieur-08, chantier sans fiche de
+// réalisation : elle mène au service de construction neuve).
+const neuf = site.services?.find((s) => s.id === 'construction-neuve') ?? null;
 const tuiles = [
-  { teinte: 'brique', slug: 'annexe-brique-foncee', photo: 'photos/annexe-03.webp', statut: 'en cours' },
-  { teinte: 'pierre', slug: 'abords-pierre-bleue', photo: 'photos/exterieur-04.webp', statut: null },
-  { teinte: 'bois', slug: 'annexe-bois-terrasse', photo: 'photos/recadrages/annexe-08-tuile.webp', statut: null, alt: site.actifs['photos/annexe-08.webp']?.sujet ?? '' },
-].map((t) => ({ ...t, r: realisationSlug(t.slug) })).filter((t) => t.r);
+  { teinte: 'pierre', vt: 'abords-pierre-bleue', href: '/realisations/abords-pierre-bleue/', titre: realisationSlug('abords-pierre-bleue')?.titre, photo: 'photos/exterieur-04.webp', statut: null },
+  { teinte: 'brique', vt: 'construction-neuve', href: neuf ? `/services/${neuf.id}/` : null, titre: neuf?.nom, photo: 'photos/recadrages/exterieur-08.webp', statut: 'en cours' },
+  { teinte: 'bois', vt: 'annexe-bois-terrasse', href: '/realisations/annexe-bois-terrasse/', titre: realisationSlug('annexe-bois-terrasse')?.titre, photo: 'photos/recadrages/annexe-08-tuile.webp', statut: null, alt: site.actifs['photos/annexe-08.webp']?.sujet ?? '' },
+].filter((t) => t.href && t.titre);
 const extensions = site.services?.find((s) => s.id === 'extensions') ?? null;
 const renovation = site.services?.find((s) => s.id === 'renovation') ?? null;
 const champs = champsDevis();
 const liste = site.realisations ?? [];
 ---
-<Base type="accueil" image="photos/annexe-03.webp" teintePied="pierre"
+<Base type="accueil" image="photos/exterieur-04.webp" teintePied="pierre"
   description={fr(`${e.nom}, entreprise générale à ${commune} : construction, extensions et rénovation en brique, pierre bleue et bois.`)}>
-  <section class="section ouverture">
+  <section class="section ouverture" data-ouverture="pierre">
     <div class="enveloppe">
       <h1>{fr(`Brique, pierre bleue et bois : construction et rénovation à ${commune}`)}</h1>
       <p class="chapeau">{fr('Une annexe en brique, des marches en pierre bleue, un bardage en bois : choisissez une matière.')}</p>
@@ -32,12 +36,12 @@ const liste = site.realisations ?? [];
     <ul class="tuiles" data-tuiles>
       {tuiles.map((t, i) => (
         <li style="display:contents">
-          <a class="tuile" data-teinte={t.teinte} href={u(`/realisations/${t.slug}/`)} style={`--vt: photo-${t.slug}`}>
+          <a class="tuile" data-teinte={t.teinte} href={u(t.href!)} style={`--vt: photo-${t.vt}`}>
             <span class="tuile__cadre">
-              <Photo src={t.photo} alt={t.alt} sizes={t.teinte === 'bois' ? '(min-width: 800px) 380px, 55vw' : '(min-width: 800px) 60vw, 70vw'} largeurs={t.teinte === 'bois' ? [240, 480] : undefined} prioritaire={i === 0} />
+              <Photo src={t.photo} alt={t.alt} sizes={t.teinte === 'bois' ? '(min-width: 800px) 380px, 55vw' : i === 0 ? '(min-width: 800px) 50vw, 70vw' : '(min-width: 800px) 30vw, 70vw'} largeurs={t.teinte === 'bois' ? [240, 480] : undefined} prioritaire={i === 0} />
             </span>
             <span class="tuile__mot">{nomMatiere(t.teinte as any)}</span>
-            <span class="tuile__titre">{[t.r!.titre, t.statut].filter(Boolean).join(' · ')}</span>
+            <span class="tuile__titre">{[t.titre, t.statut].filter(Boolean).join(' · ')}</span>
           </a>
         </li>
       ))}
@@ -93,7 +97,7 @@ const liste = site.realisations ?? [];
   )}
 
   {site.services && (
-    <section class="section" id="services">
+    <section class="section" data-teinte="creme" id="services">
       <div class="enveloppe mesure pile">
         <h2 class="section__titre">Du gros œuvre aux abords</h2>
         <ul class="pile">{site.services.map((s) => <li><a class="lien texte-large" href={u(`/services/${s.id}/`)}>{s.nom}</a></li>)}</ul>
@@ -102,7 +106,7 @@ const liste = site.realisations ?? [];
   )}
 
   {champs && (
-    <section class="section">
+    <section class="section" data-teinte="creme">
       <div class="enveloppe duo" style="align-items: start">
         <div class="pile">
           <h2 class="section__titre">{fr('Parlez-nous de votre maison')}</h2>

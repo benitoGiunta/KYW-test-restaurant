@@ -13,7 +13,50 @@ export const TYPES_PLURIEL: Record<string, string> = {
 /** Statut lu dans actifs.json (`phase`, jamais le drapeau `avant` des données). */
 export const enCours = (src: string) => site.actifs[src]?.phase === 'en_cours';
 export const sujet = (src: string) => site.actifs[src]?.sujet ?? null;
-export const legende = (src: string) => [sujet(src), enCours(src) ? 'photo prise en cours de chantier' : null].filter(Boolean).join(', ') || null;
+export const legende = (src: string) => {
+  // Légende courte : avant le « ; », puis la première proposition si le sujet est long (le détail vit dans l'alt) ;
+  // l'état n'est ajouté que si le sujet ne le dit pas, en deux mots.
+  let s = sujet(src)?.split(/\s*;/)[0].replace(/\ben construction\b/, 'en cours de construction') ?? null;
+  if (s && s.length > 48) {
+    const parts = s.split(', ');
+    s = parts.reduce((acc, x) => (acc.length >= 24 ? acc : acc ? `${acc}, ${x}` : x), '');
+  }
+  if (!enCours(src)) return s;
+  if (!s) return 'Chantier en cours';
+  return /avant travaux|en cours|gros œuvre|coffrage/i.test(s) ? s : `${s} (en cours)`;
+};
+
+/** Photos de la bascule avant / pendant / après (réalisation « bâtiment en pierre ») ; null s'il manque une étape. */
+export const basculeGrange = () => {
+  const r = site.realisations?.find((x) => x.slug === 'batiment-en-pierre');
+  const [a, b, c] = r?.photos ?? [];
+  if (!r || !a || !b || !c) return null;
+  return { r, etapes: [
+    { src: a, etape: 'Avant', note: 'Le bâtiment en pierre avant travaux' },
+    { src: b, etape: 'Pendant', note: "Un bâtiment du même type, en cours d'isolation de façade" },
+    { src: c, etape: 'Après', note: 'Le bâtiment rénové, pignon vitré' },
+  ] };
+};
+
+/** Réalisation qui contient une photo (pour titrer les vignettes voisines de chantiers différents). */
+export const realisationDe = (src: string): Realisation | null => site.realisations?.find((r) => r.photos?.includes(src)) ?? null;
+
+/** Photo assez grande et nette pour ouvrir une galerie en pleine largeur. */
+export const grande = (src: string | null | undefined) => {
+  const a = src ? site.actifs[src] : undefined;
+  return Boolean(src && a && (a.largeur_max ?? 0) >= 1000 && a.cadre !== 'exclure_grand_format' && nette(src));
+};
+/** Photo de couverture d'une réalisation pour une vignette : terminée et nette d'abord, puis nette, hors exclusions. */
+export const couverture = (r: Realisation, sauf: string[] = []) => {
+  const ps = (r.photos ?? []).filter((p) => !sauf.includes(p));
+  return ps.find((p) => !enCours(p) && nette(p)) ?? ps.find((p) => nette(p)) ?? ps[0] ?? null;
+};
+
+/** Équipe sans redite : le rôle est omis quand le nom le dit déjà (« Un apprenti », rôle « Apprenti »). */
+export const equipeNette = () => (site.equipe ?? []).map((p) => {
+  const r = (p.role ?? '').toLowerCase().replace(/s$/, '');
+  return r && p.nom.toLowerCase().includes(r) ? { ...p, role: null } : p;
+});
 
 /** Première photo terminée de la réalisation, sinon la première. */
 export const vignette = (r: Realisation) => r.photos?.find((p) => !enCours(p)) ?? r.photos?.[0] ?? null;

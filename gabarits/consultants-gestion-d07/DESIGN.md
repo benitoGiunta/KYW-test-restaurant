@@ -10,7 +10,7 @@
 - Typographie : Clash Display 600 (titres et questions, -0.02em à partir de 24 px) ; General Sans 400/500 (texte). Fontshare, woff2 local, swap.
 - Grille : bandes pleine largeur ; contenu sur 12 colonnes ; bande ouverte : panneau 7 colonnes, formulaire 5.
 - Radius 0, aucune ombre, aucune texture. Portraits N&B d'origine (aucun filtre).
-- Mouvement M1 (phase 2) : bandes en 500 ms ; entrées discrètes ; reduced motion = état final.
+- Mouvement M1 : bandes en 500 ms (hauteurs mesurées, Web Animations), filets qui s'élargissent au survol, cascades d'entrée sur trois listes, aucun mouvement au repos ; reduced motion = état final.
 
 ## Wireframes
 Accueil (1440)

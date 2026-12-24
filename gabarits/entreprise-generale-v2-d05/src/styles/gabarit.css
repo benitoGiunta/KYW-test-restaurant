@@ -5,6 +5,10 @@
 [data-teinte='carrelage'] { --c-fond: #D3C8B8; --c-texte: #1D1B19; --c-discret: #2F2B27; --c-ligne: rgb(29 27 25 / 0.3); --c-accent: #1D1B19; --c-sur-accent: #F1EBE2; --focus: #1D1B19; }
 [data-teinte='creme'] { --c-fond: #F1EBE2; --c-texte: #1D1B19; --c-discret: #4A4540; --c-ligne: rgb(29 27 25 / 0.18); --c-accent: #1D1B19; --c-sur-accent: #F1EBE2; --focus: #1D1B19; }
 [data-teinte] { background-color: var(--c-fond); color: var(--c-texte); }
+/* Révision héros : l'accueil s'ouvre sur la pierre bleue ; au repos, la page (en-tête compris) porte la teinte de la
+   matière d'ouverture. Spécificité nulle (:where) : survol, focus et bande tactile la remplacent. Les sections
+   suivantes portent leur propre teinte (crème pour les services et le devis). */
+body:where(:has(.ouverture[data-ouverture='pierre'])) { --c-fond: #4F5A62; --c-texte: #F1EBE2; --c-discret: #F1EBE2; --c-accent: #F1EBE2; --c-sur-accent: #1D1B19; --c-ligne: rgb(241 235 226 / 0.4); --focus: #F1EBE2; }
 /* La page prend la teinte de la tuile survolée ou au clavier (contrastes tenus par les jetons). */
 body { transition: background-color 240ms ease, color 240ms ease; }
 body:has(.tuile[data-teinte='brique']:is(:hover, :focus-visible)), body[data-teinte-active='brique'] { --c-fond: #8E4B3A; --c-texte: #F1EBE2; --c-discret: #F1EBE2; --c-accent: #F1EBE2; --c-sur-accent: #1D1B19; --c-ligne: rgb(241 235 226 / 0.4); --focus: #F1EBE2; background: var(--c-fond); color: var(--c-texte); }
@@ -14,6 +18,7 @@ body:has(.tuile[data-teinte='bois']:is(:hover, :focus-visible)), body[data-teint
 h1, h2, h3, h4 { font-weight: 500; letter-spacing: -0.01em; }
 .section + .section { border-top: 0; }
 .section[data-teinte] + .section:not([data-teinte]), .section:not([data-teinte]) + .section:not([data-teinte]) { border-top: 1px solid var(--c-ligne); }
+.section[data-teinte='creme'] + .section[data-teinte='creme'] { border-top: 1px solid var(--c-ligne); }
 .entete { border-bottom-color: transparent; background: var(--c-fond); }
 .entete__logo { font-family: var(--f-titre); font-size: 1.25rem; font-weight: 500; }
 .bouton { font-weight: 500; }
@@ -42,12 +47,13 @@ h1, h2, h3, h4 { font-weight: 500; letter-spacing: -0.01em; }
 .tuile__cadre { grid-column: 2; grid-row: 1 / 3; position: relative; min-height: 0; overflow: clip; }
 .tuile__cadre img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 @media (min-width: 800px) {
-  .tuiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--u); }
+  /* La tuile d'ouverture (pierre bleue) est la plus large. */
+  .tuiles { grid-template-columns: minmax(0, 1.75fr) repeat(2, minmax(0, 1fr)); gap: var(--u); }
   .tuile { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: clamp(20rem, 100svh - 29.5rem, 38rem); padding: clamp(1rem, 2.4vw, 2.25rem); text-align: center; position: relative; }
   .tuile__cadre { grid-column: 1; grid-row: 1; }
   .tuile__cadre::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(29 27 25 / 0.28), rgb(29 27 25 / 0.5) 50%, rgb(29 27 25 / 0.28)); }
   .tuile__mot { grid-column: 1; grid-row: 1; position: relative; z-index: 1; justify-self: center; color: #fff; font-size: clamp(2rem, 3.2vw, 3rem); text-shadow: 0 1px 12px rgb(29 27 25 / 0.5); }
-  .tuile__titre { grid-column: 1; grid-row: 2; }
+  .tuile__titre { grid-column: 1; grid-row: 2; min-height: calc(2 * 1.35em); }
 }
 
 /* Réalisations : une par écran, flèches latérales */
@@ -60,6 +66,10 @@ h1, h2, h3, h4 { font-weight: 500; letter-spacing: -0.01em; }
 .carrousel__fleche { position: absolute; top: 50%; translate: 0 -50%; width: 3rem; height: 3rem; border: 1px solid currentColor; background: #F1EBE2; color: #1D1B19; font-size: 1.4rem; cursor: pointer; z-index: 2; }
 .carrousel__fleche--avant { left: 0.75rem; }
 .carrousel__fleche--apres { right: 0.75rem; }
+/* 390 : la bande d'ouverture (pierre bleue) est plus haute que les deux autres ; exterieur-08 cadré sur la baie du volume. */
+@media (max-width: 799px) { .tuiles > li:first-child .tuile { height: clamp(17rem, 50svh, 26rem); } }
+.tuile[data-teinte='brique'] .tuile__cadre img { object-position: 52% 50%; }
+
 @media (max-width: 799px) {
   .carrousel__vue { padding-inline: var(--marge); padding-bottom: 5rem; }
   .carrousel__fleche { top: auto; bottom: 1rem; translate: none; }

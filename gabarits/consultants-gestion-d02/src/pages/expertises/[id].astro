@@ -2,9 +2,10 @@
 // /expertises/[id] : double page (la question et la réponse | le déroulé et le petit tiroir des cas), puis la façon de
 // travailler du cabinet. Le registre des opérations vit à l'accueil (lien).
 import Base from '../../layouts/Base.astro';
-import FilAriane from '../../components/FilAriane.astro';
-import Dossier from '../../components/Dossier.astro';
+import Facade from '../../components/Facade.astro';
 import Appels from '../../components/Appels.astro';
+import Chemise from '../../components/Chemise.astro';
+import Registre from '../../components/Registre.astro';
 import { site, e } from '../../data/site';
 import { cabinet, expertises, expertise, referencesDe, transactionsDe } from '../../data/metier';
 import { voix } from '../../data/voix';
@@ -19,21 +20,28 @@ const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.i
 const refs = referencesDe(x.id);
 const ops = transactionsDe(x.id);
 const textes = voix.fiche.textes[x.id] ?? [];
+const questions = voix.fiche.questions[x.id] ?? [];
+const vedette = refs[0] ?? null;
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 const autres = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)).filter(Boolean);
 ---
 <Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
   description={fr(`${x.nom} : l’accompagnement du cabinet ${e.nom}, conseil en transmission et finance d’entreprise. Premier entretien sans engagement.`)}>
-  <section class="section tete">
-    <div class="enveloppe">
-      <FilAriane etapes={ariane} />
-      <h1>{x.nom}</h1>
-    </div>
-  </section>
+  <Facade ariane={ariane} rubrique={famille?.titre ?? 'Expertises'}>
+    <h1>{x.nom}</h1>
+  </Facade>
 
   <section class="section">
     <div class="enveloppe">
-      <Dossier titre={famille?.titre ?? x.nom} H="p">
+      <div class="dossier dossier--fiche">
+        <nav class="intercalaires" aria-label={fr(`${famille?.titre ?? 'Expertises'} : les chemises de la famille`)}>
+          <ul>
+            {(famille ? famille.expertises.map((id) => expertise(id)).filter(Boolean) : [x]).map((a) => (
+              <li><a href={u(`/expertises/${a!.id}/`)} aria-current={a!.id === x.id ? 'page' : undefined}>{a!.nom}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <div class="dossier__corps">
         <div class="duo" style="gap:2px">
           <div class="feuille">
             <h2 class="feuille__titre">{voix.fiche.question}</h2>
@@ -58,46 +66,50 @@ const autres = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) 
               <>
                 <h2 class="feuille__titre feuille__titre--suite">{voix.fiche.cas}</h2>
                 <ul class="petit-tiroir">
-                  {refs.map((r) => (
-                    <li><a href={u(`/etudes-de-cas/#${r.id}`)}><strong>{r.client}</strong><span>{r.secteur}</span></a></li>
+                  {refs.map((r, i) => (
+                    <li style={`--i:${i}`}><a href={u(`/etudes-de-cas/#${r.id}`)}><strong>{r.client}</strong>{r.annee && <span>{r.annee}</span>}</a></li>
                   ))}
                 </ul>
               </>
             )}
-            {!x.deroule && refs.length === 0 && autres.length > 0 && (
-              <ul class="noms">{autres.map((a) => <li><a href={u(`/expertises/${a!.id}/`)}>{a!.nom}</a></li>)}</ul>
-            )}
-          </div>
-        </div>
-      </Dossier>
-      {ops.length > 0 && (
-        <p style="margin-top:2rem">{fr(`${ops.length} opérations de ce type au registre du cabinet.`)} <a class="lien" href={u('/#registre')}>{voix.fiche.registre}</a></p>
-      )}
-      <p class="chapeau" style="margin-top:2rem">{voix.fiche.suite}</p>
-      <Appels />
-    </div>
-  </section>
-
-  <section class="section">
-      <div class="enveloppe duo">
-        {cabinet.approche && (
-          <div>
-            <h2 class="section__titre">{voix.fiche.approche}</h2>
-            {cabinet.approche.map((p) => <p style="margin-bottom:1rem">{p}</p>)}
-            {cabinet.atouts && (
+            {questions.length > 0 && (
               <>
-                <p style="margin-top:2rem"><strong>{cabinet.atouts_intro}</strong></p>
-                <ul class="noms">{cabinet.atouts.map((t) => <li><p style="padding-block:0.6rem">{t}</p></li>)}</ul>
+                <h2 class:list={['feuille__titre', { 'feuille__titre--suite': x.deroule || refs.length > 0 }]}>{voix.fiche.avant}</h2>
+                <dl class="questions">{questions.map((q) => <><dt>{q.q}</dt><dd>{q.r}</dd></>)}</dl>
               </>
             )}
           </div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {(vedette || ops.length > 0) && (
+    <section class="section">
+      <div class="enveloppe">
+        {vedette && (
+          <>
+            <h2 class="section__titre">{voix.fiche.vedette}</h2>
+            <Chemise dossier={vedette} niveau={3} />
+          </>
         )}
-        {site.methode && (
-          <div>
-            <h2 class="section__titre">{voix.fiche.methode}</h2>
-            <ol class="noms">{site.methode.map((m) => <li><p style="padding-block:0.6rem">{m.titre}</p></li>)}</ol>
+        {ops.length > 0 && (
+          <div style={vedette ? 'margin-top:4rem' : undefined}>
+            <h2 class="section__titre">{fr(`${ops.length} ${voix.fiche.registreType}`)}</h2>
+            <Registre lignes={ops} apercu={6} voir={fr(`Voir les ${ops.length} opérations`)} />
+            <p style="margin-top:1rem"><a class="lien" href={u('/#registre')}>{voix.fiche.registre}</a></p>
           </div>
         )}
       </div>
     </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe">
+      <p class="chapeau">{voix.fiche.suite}</p>
+      <Appels />
+    </div>
+  </section>
+
 </Base>

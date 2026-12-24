@@ -3,21 +3,38 @@
 // sur l'arc médian, pathLength 1) dont le remplissage suit la variable --r (0 vide, 1 plein ; @property, d03.css).
 // Sans JS et en mouvement réduit, l'anneau est dans son état final (rempli = n) : la classe .est-plein pose --r: 1.
 // La phase 2 pilote les arcs par data-arc (classe .est-plein ou --r en ligne) ; le centre (slot) est horizontal.
+// `seul` (rang ou liste de rangs) remplit ces seuls arcs : l'expertise vue comme un arc d'un autre anneau.
+// `motion="boucle"` : remplissage d'entrée des pages intérieures ; `motion="lecture"` : piloté par la lecture
+// (ancêtre [data-lecture], étapes [data-etape]). `libelles` : un libellé par arc, posé le long du cercle, à
+// l'extérieur (textPath) ; `libelleCourant` (rang) : un seul libellé visible à la fois (accueil, piloté par le moteur).
 // `courant` marque l'arc de rang `rempli` (le dernier rempli) : la liste des jalons le remplit au passage.
-import { arcs, EPAISSEUR } from '../lib/anneau';
-interface Props { n: number; rempli?: number; coupe?: number | null; numeros?: boolean; ouverture?: number; label?: string | null; courant?: boolean; class?: string }
-const { n, rempli = n, coupe = null, numeros = false, ouverture = 0, label = null, courant = false, class: classe = '' } = Astro.props;
+import { arcs, milieux, cheminLibelle, EPAISSEUR } from '../lib/anneau';
+interface Props { n: number; rempli?: number; coupe?: number | null; numeros?: boolean; ouverture?: number; label?: string | null; courant?: boolean; seul?: number | number[] | null; motion?: string; libelles?: string[] | null; libelleCourant?: number | null; demi?: number; class?: string }
+const { n, rempli = n, coupe = null, numeros = false, ouverture = 0, label = null, courant = false, seul = null, motion, libelles = null, libelleCourant = null, demi, class: classe = '' } = Astro.props;
 const liste = arcs(n, coupe, ouverture);
+const seuls = seul == null ? null : Array.isArray(seul) ? seul : [seul];
+const centres = libelles ? milieux(n, coupe, ouverture) : [];
+const uid = `a${Math.random().toString(36).slice(2, 8)}`;
+const demiArc = demi ?? Math.min(70, Math.max(24, 180 / Math.max(n, 1) - 4));
 ---
-<div class:list={['anneau', classe]} data-anneau>
+<div class:list={['anneau', classe, { 'anneau--libelle': libelles }]} data-anneau data-motion={motion}>
   <svg viewBox="0 0 200 200" role={label ? 'img' : undefined} aria-label={label ?? undefined} aria-hidden={label ? undefined : 'true'} focusable="false">
     {liste.map((a, i) => (
-      <g class:list={['anneau__seg', { 'est-plein': i < rempli, 'anneau__seg--courant': courant && i === rempli - 1 }]} data-arc={i + 1} style={`--i:${i}`}>
+      <g class:list={['anneau__seg', { 'est-plein': seuls ? seuls.includes(i + 1) : i < rempli, 'anneau__seg--courant': courant && i === rempli - 1 }]} data-arc={i + 1} style={`--i:${i}`}>
         <path class="anneau__bande" d={a.m} pathLength="1" stroke-width={EPAISSEUR} />
         <path class="anneau__contour" d={a.d} fill-rule="evenodd" />
         {numeros && <text x={a.num[0]} y={a.num[1]} text-anchor="middle" dominant-baseline="central">{i + 1}</text>}
       </g>
     ))}
+    {libelles && libelles.slice(0, n).map((t, i) => {
+      const c = cheminLibelle(centres[i], demiArc);
+      return (
+        <g class:list={['anneau__libelle', { 'est-bas': c.bas, 'est-courant': libelleCourant === i + 1 }]} data-libelle={i + 1}>
+          <path id={`${uid}-${i}`} d={c.d} fill="none" stroke="none" />
+          <text><textPath href={`#${uid}-${i}`} startOffset="50%" text-anchor="middle">{t}</textPath></text>
+        </g>
+      );
+    })}
   </svg>
   <div class="anneau__centre"><slot /></div>
 </div>

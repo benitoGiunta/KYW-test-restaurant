@@ -1,4 +1,4 @@
-# ETAT d13 « Une question à la fois » (phase 2b terminée, 24/12/2026)
+# ETAT d13 « Une question à la fois » (phase 3 build faite, 24/12/2026)
 
 ## Fait
 - `DESIGN.md`, copie du socle, polices `src/styles/fonts/` (DM Serif Display 400, Manrope variable), palette nuit.
@@ -42,8 +42,13 @@
   du seuil ou hors règle. Cibles du cahier sans seuil : rien n'a été gonflé.
 - `controle-gabarit` : 0 FAIL, 19 WARN (16 page-pauvre, 3 cliche-metier) ; `controle.json` à jour. Aucune erreur console.
 
+## Fait en phase 3 (QA, build)
+- capture-gabarit (`qa/captures/`), controle-gabarit : 0 FAIL, 19 WARN (`qa/controle-build.json`).
+- Marges du filtre des réalisations et des cartes corrigées (`d13.css`) ; les captures de `qa/captures` datent d'avant.
+- `apercu.png`, `FICHE.md`, `RAPPORT.md` écrits.
+
 ## Reste
-- Phase 3 : capture-gabarit + controle complet, `apercu.png`, `FICHE.md`, `RAPPORT.md`.
+- Rien pour le build ; revue par le rôle suivant.
 
 ## Pièges
 - La légende de la question 1 est flottée (sinon le navigateur la pose hors de la mise en page du fieldset).

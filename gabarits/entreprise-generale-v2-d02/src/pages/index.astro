@@ -17,6 +17,9 @@ const bas = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const neuve = site.services?.find((s) => s.id === 'construction-neuve') ?? null;
 const autres = site.realisations?.filter((r) => r.slug !== SLUG_CHANTIER) ?? [];
 const p = parcoursPrincipal();
+/** Champs obligatoires réels du formulaire, dits tels quels (révision 1 : la phrase oubliait le nom). */
+const requis = (p?.formulaire ?? []).filter((c) => c.obligatoire).map((c) => bas(c.libelle));
+const listeRequis = requis.length > 1 ? `${requis.slice(0, -1).join(', ')} et ${requis.at(-1)}` : requis[0] ?? '';
 ---
 <Base type="accueil" image={derniere?.src ?? null}
   description={fr(`${e.nom}, maçonnerie et construction neuve${commune ? ` à ${commune}` : ''} : les photos d'un chantier, des fouilles à la plage de piscine.`)}>
@@ -29,7 +32,7 @@ const p = parcoursPrincipal();
       </div>
       {derniere && (
         <figure class="ouverture__vignette">
-          <Cadre src={derniere.src} sizes="(min-width: 900px) 320px, 60vw" />
+          <Cadre src={derniere.src} prioritaire sizes="(min-width: 1280px) 720px, (min-width: 900px) 56vw, 100vw" class="ouverture__cadre" />
           <figcaption>{fr(`Dernière étape : ${bas(sujet(derniere.src))}`)}</figcaption>
         </figure>
       )}
@@ -98,7 +101,7 @@ const p = parcoursPrincipal();
       <div class="enveloppe duo duo--haut">
         <div class="pile">
           <h2 class="section__titre" data-motion>{fr('La première étape : nous raconter le projet')}</h2>
-          <p>{fr('Le type de travaux, la commune et votre numéro suffisent pour commencer. Le reste se précise ensemble.')}</p>
+          {listeRequis && <p>{fr(`Pour commencer, il nous faut seulement : ${listeRequis}. Les précisions sont facultatives et se règlent ensemble.`)}</p>}
           {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
         </div>
         <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" />
@@ -114,11 +117,17 @@ const p = parcoursPrincipal();
   .ouverture h1 { font-size: clamp(1.75rem, 4.38cqi, 3rem); }
   @media (max-width: 479px) { .ouverture h1 { letter-spacing: -0.048em; } }
   .ouverture__sous { margin-block: var(--u) calc(var(--u) * 2); font-size: var(--t-m); }
-  .ouverture__vignette { width: min(64%, 320px); }
-  .ouverture__vignette figcaption { margin-top: 0.4rem; font-size: var(--t-petit); line-height: 1.35; }
+  /* Révision 1 : l'arrivée se compose autour d'une grande photo (la piscine finie), plus d'une vignette dans un coin. */
+  .ouverture__vignette { width: 100%; }
+  .ouverture__vignette :global(.ouverture__cadre) { max-width: min(var(--max), 100%); }
+  .ouverture__vignette figcaption { margin-top: 0.5rem; font-size: var(--t-petit); line-height: 1.35; }
+  @media (max-width: 899px) { .ouverture__vignette :global(.ouverture__cadre) { --ratio: 4 / 3 !important; } }
   @media (min-width: 900px) {
-    .ouverture__grille { grid-template-columns: minmax(0, 1fr) 320px; }
-    .ouverture__vignette { width: 320px; }
+    .ouverture { padding-block: calc(var(--u) * 3) calc(var(--u) * 2); }
+    .ouverture__grille { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .ouverture__titre { padding-bottom: calc(var(--u) * 2); }
+    .ouverture h1 { font-size: clamp(2rem, 7.4cqi, 3.25rem); }
+    .ouverture__vignette :global(.ouverture__cadre) { max-height: calc(100svh - var(--entete-h) - 9rem); aspect-ratio: auto; height: min(calc(100svh - var(--entete-h) - 9rem), (100vw - 2 * var(--marge)) * 0.36); }
   }
   .petit { font-size: var(--t-petit); margin-top: 0.35rem; }
   .aplats { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u); }

@@ -9,6 +9,8 @@ import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const associes = consultants.filter((c) => c.role === 'Associé');
 const commune = e.adresse?.commune;
+const ans = [...new Set(transactions.map((t) => t.annee).filter(Boolean))].sort();
+const annees = ans.length ? (ans.length === 1 ? String(ans[0]) : `${ans[0]} à ${ans[ans.length - 1]}`) : null;
 const source = (s: string | null) => s?.match(/https?:\/\/[^\s)]+/)?.[0] ?? null;
 ---
 <Base type="accueil"
@@ -27,12 +29,16 @@ const source = (s: string | null) => s?.match(/https?:\/\/[^\s)]+/)?.[0] ?? null
   {cabinet.chiffres?.length && (
     <section class="section" data-motion="filet">
       <div class="enveloppe">
-        {cabinet.chiffres.map((c) => (
+        {cabinet.chiffres.map((c, i) => (
           <div class="chiffre folio">
-            <p class="chiffre__valeur">{c.valeur}</p>
-            <div>
-              <p class="mono">{c.libelle}</p>
-              <p class="note">{fr('Chiffre déclaré par le cabinet.')} {source(c.source) && <a class="lien" href={source(c.source)!} rel="noopener">{fr('Source : FUSACQ 2025')}</a>}</p>
+            <div class="folio__tete">{i === 0 && <span class="folio__n" aria-hidden="true">f° 01</span>}<p class="chiffre__rubrique">{fr('Classement extérieur')}</p></div>
+            <div class="chiffre__corps">
+              <p class="chiffre__valeur">{c.valeur}</p>
+              <div>
+                <p class="chiffre__libelle">{c.libelle}</p>
+                {i === 0 && <p class="chiffre__ecart">{fr(`${c.valeur} : les transactions retenues par le classement FUSACQ 2025, établi hors du cabinet. ${transactions.length} : les opérations que le cabinet publie lui-même${annees ? `, datées de ${annees}` : ''}, inscrites au registre ci-dessus.`)}</p>}
+                <p class="note">{fr('Chiffre déclaré par le cabinet.')} {source(c.source) && <a class="lien" href={source(c.source)!} rel="noopener">{fr('Source : FUSACQ 2025')}</a>}</p>
+              </div>
             </div>
           </div>
         ))}
@@ -72,6 +78,7 @@ const source = (s: string | null) => s?.match(/https?:\/\/[^\s)]+/)?.[0] ?? null
                 <span class="note">{String(k + 1).padStart(2, '0')}</span>
                 <strong>{r.client}</strong>
                 <span>{transactions.find((t) => t.titre === r.titre)?.secteur}</span>
+                <span class="cas-lien__lire" aria-hidden="true">{fr('lire le cas →')}</span>
               </a>
             </li>
           ))}

@@ -106,7 +106,9 @@ html.js .reg__detail.est-ouvert { display: table-row; }
 
 /* Chiffre déclaré */
 .chiffre { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: calc(var(--u) * 3); align-items: center; }
-.chiffre__valeur { font-family: var(--f-titre); font-weight: 600; font-size: clamp(1.75rem, 1rem + 2vw, 2.75rem); line-height: 1; background: var(--c-accent); padding: 0.2em 0.35em; }
+/* Total du grand livre : le chiffre déclaré, surligné au trait (même geste que la ligne active), sans animation. */
+.chiffre__valeur { display: inline-block; font-family: var(--f-titre); font-weight: 600; font-size: calc(var(--t-xxl) * 0.86); line-height: 1; font-variant-numeric: tabular-nums; padding: 0 0.1em; background: linear-gradient(var(--c-accent), var(--c-accent)) 0 88% / 100% 0.45em no-repeat; }
+.chiffre__libelle { font-size: var(--t-l); line-height: 1.4; max-width: 44ch; margin-bottom: calc(var(--u) * 0.5); }
 
 /* Lignes génériques (expertises, cas, bureaux, équipe) */
 .lignes { border-top: 1px solid var(--c-texte); }
@@ -194,15 +196,16 @@ button.reg__titre:focus-visible { outline-offset: 2px; }
 @media (max-width: 859px) { html.motion .reg__detail.est-ouvert .reg__fiche { animation: reg-feuille 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; } }
 /* Transition de vue du filtre (même document) : la page ne fond pas, seules les lignes bougent. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-::view-transition-group(*.reg-ligne), ::view-transition-group(*.reg-fiche) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
-::view-transition-old(*.reg-ligne):only-child { animation: reg-sortir 0.16s ease-in both; }
+/* Séquence sans superposition : les sortantes s'effacent (0,12 s), puis les gardées glissent, puis les entrantes arrivent. */
+::view-transition-group(*.reg-ligne), ::view-transition-group(*.reg-fiche), ::view-transition-group(*.reg-suite) { animation-duration: 0.4s; animation-delay: 0.12s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+::view-transition-old(*.reg-ligne):only-child { animation: reg-sortir 0.12s ease-in both; }
 ::view-transition-new(*.reg-ligne):only-child, ::view-transition-new(*.reg-fiche):only-child { animation: none; }
 ::view-transition-old(*.reg-ligne):not(:only-child) { animation: none; opacity: 0; }
 ::view-transition-new(*.reg-ligne):not(:only-child) { animation: none; }
 ::view-transition-image-pair(*.reg-compte) { overflow: clip; }
 ::view-transition-old(*.reg-compte), ::view-transition-new(*.reg-compte) { width: 100%; height: 100%; object-fit: none; object-position: left center; }
-::view-transition-old(*.reg-compte) { animation: reg-compte-sort 0.2s ease-in both; }
-::view-transition-new(*.reg-compte) { animation: reg-compte-entre 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) 0.08s both; }
+::view-transition-old(*.reg-compte) { animation: reg-compte-sort 0.14s ease-in both; }
+::view-transition-new(*.reg-compte) { animation: reg-compte-entre 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.14s both; }
 @keyframes reg-sortir { to { opacity: 0; } }
 @keyframes reg-compte-sort { to { opacity: 0; transform: translateY(-60%); } }
 @keyframes reg-compte-entre { from { opacity: 0; transform: translateY(60%); } }
@@ -250,3 +253,113 @@ html.motion [data-motion='filet']:not(.est-visible) { opacity: 1; translate: non
 @keyframes filet { from { transform: scaleX(0); } }
 .familles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: calc(var(--u) * 3); }
 .invitation .section__titre { font-size: var(--t-xl); }
+
+/* Phase 2b · têtes des pages intérieures (TeteRegistre) : folio en marge, h1, une ligne d'écritures surlignée. */
+.tete-reg { padding-block: calc(var(--u) * 3) calc(var(--u) * 2.5); }
+.tete-reg__corps { margin-top: calc(var(--u) * 2); }
+.tete-reg__rubrique { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-petit); text-transform: lowercase; border-top: 1px solid var(--c-texte); padding-top: 0.4rem; max-width: 22ch; }
+.tete-reg h1 { margin-top: 0; max-width: 24ch; }
+.tete-reg .chapeau { margin-top: calc(var(--u) * 1.25); }
+.tete-reg .actions { margin-top: calc(var(--u) * 1.5); }
+.tete-reg__ligne { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: calc(var(--u) * 2); padding: 0.55rem 0.5rem; border-block: 1px solid var(--c-texte); font-family: var(--f-titre); font-size: var(--t-petit); font-variant-numeric: tabular-nums; background: linear-gradient(var(--c-accent), var(--c-accent)) 0 0 / 100% 100% no-repeat; }
+.tete-reg__ligne > div { display: flex; gap: 0.5em; align-items: baseline; min-height: 28px; align-items: center; }
+.tete-reg__ligne dt { color: var(--c-texte); font-weight: 400; }
+.tete-reg__ligne dd { margin: 0; font-weight: 600; }
+.tete-reg__ligne > div + div::before { content: ''; align-self: stretch; width: 1px; margin-right: 0.5rem; margin-left: -0.75rem; background: rgb(21 21 21 / 0.35); }
+html.motion .tete-reg__ligne { animation: reg-surligner 0.6s cubic-bezier(0.3, 0.6, 0.2, 1) 0.25s backwards; }
+@media (max-width: 599px) {
+  .tete-reg__ligne { gap: 0 1.1rem; padding-block: 0.3rem; }
+  .tete-reg__ligne > div { min-height: 26px; }
+  .tete-reg__ligne > div + div::before { display: none; }
+}
+/* /expertises : chaque famille est un folio (rubrique et texte en marge, table à droite). */
+.famille-folio + .famille-folio { margin-top: calc(var(--u) * 5); }
+.famille-folio .folio__tete p { margin-top: var(--u); color: var(--c-discret); }
+/* Repères des fiches peu documentées et déroulé : mêmes lignes que la fiche signalétique. */
+.reperes th { width: 22ch; }
+/* /cabinet : le registre appliqué aux personnes, la ligne survolée se surligne (taquet + chartreuse). */
+@media (hover: hover) {
+  .equipe tbody tr { transition: background-size 0.3s cubic-bezier(0.3, 0.6, 0.2, 1); background: linear-gradient(var(--c-accent), var(--c-accent)) 0 0 / 0% 100% no-repeat; }
+  .equipe tbody tr:hover { background-color: transparent; background-size: 100% 100%; box-shadow: inset 4px 0 0 var(--c-texte); }
+}
+/* /etudes-de-cas : le titre de ligne est le h2 (client), dans la ligne elle-même. */
+.cas summary h2.cas__client { font: inherit; font-weight: 600; letter-spacing: 0; text-wrap: wrap; }
+.cas summary { list-style: none; }
+.cas summary::-webkit-details-marker { display: none; }
+
+/* 1024-1279 : le nom doit rester entier à côté des cinq liens (téléphone replié en « Appeler »). */
+.entete__nav a { white-space: nowrap; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .entete__logo { flex-shrink: 0; }
+  .entete__rang { gap: 0.75rem; }
+  .entete__nav ul { gap: 1rem; }
+  .entete__nav a { font-size: 0.875rem; }
+  .entete .entete__appel .entete__long { display: none; }
+  .entete .entete__appel .entete__court { display: inline; }
+}
+
+/* ── Révision 1 (jury p1) ─────────────────────────────────────────────────────────────────────────────── */
+/* Filtres : à la ligne à toutes les largeurs (aucun type hors champ à 390 ni à 768). */
+.reg__filtres { flex-wrap: wrap; overflow: visible; padding-left: 1px; }
+.reg__filtres button { border-bottom: 1px solid var(--c-ligne); margin: 0 0 -1px -1px; }
+/* Année : colonne étroite ; le rôle du cabinet s'écrit sous l'intitulé quand il est publié (plus de colonne vide). */
+.reg col.c-an { width: 7ch; }
+.reg td.reg__an { font-variant-numeric: tabular-nums; color: var(--c-discret); }
+.reg .reg__cellule-titre .reg__role { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--c-discret); }
+@media (max-width: 1099px) { .reg col.c-an { width: 6ch; } }
+@media (max-width: 859px) {
+  .reg__ligne td.reg__an { display: inline; font-size: 0.8125rem; }
+  .reg__ligne td.reg__an::after { content: ' ·'; }
+  .reg__ligne td.reg__op::after { content: ' ·'; }
+}
+/* Lignes dépliables : signe de lien lisible (intitulé souligné + « le cas + »), toute la ligne est cliquable. */
+.reg__ligne[data-cas] { cursor: pointer; }
+.reg__titre-texte { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+button.reg__titre::after { content: 'le cas +'; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; margin-left: auto; padding-left: 0.75rem; }
+button.reg__titre[aria-expanded='true']::after { content: 'fermer –'; }
+@media (hover: hover) { .reg__ligne[data-cas]:hover .reg__titre-texte { text-decoration-thickness: 3px; } }
+/* Fiche dépliée : récit à gauche, signalétique de l'opération à droite (plus de moitié vide en bureau). */
+.reg__meta { font-family: var(--f-titre); font-size: var(--t-petit); }
+.reg__meta div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.4rem; border-bottom: 1px solid var(--c-ligne); }
+.reg__meta dd { margin: 0; font-weight: 600; text-align: right; }
+.reg__fiche .reg__meta { display: block; max-width: none; gap: 0; margin-top: calc(var(--u) * 1.5); }
+@media (min-width: 960px) {
+  .reg__fiche-corps { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: calc(var(--u) * 3); align-items: start; }
+  .reg__fiche .reg__meta { margin-top: 0; }
+}
+/* f° 01 : la preuve extérieure en très grand, et ce qui distingue 23 (FUSACQ) de 28 (registre). */
+.chiffre { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 960px) { .chiffre { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+.chiffre__rubrique { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-petit); border-top: 1px solid var(--c-texte); padding-top: 0.4rem; max-width: 22ch; }
+.chiffre__corps { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: calc(var(--u) * 2.5); align-items: end; }
+.chiffre__corps .chiffre__valeur { font-size: clamp(6.5rem, 17vw, 15rem); line-height: 0.8; letter-spacing: -0.04em; padding: 0; background: none; }
+.chiffre__ecart { margin-block: calc(var(--u) * 0.75); max-width: 52ch; padding-left: 0.75rem; border-left: 1px solid var(--c-texte); }
+@media (max-width: 599px) { .chiffre__corps { grid-template-columns: minmax(0, 1fr); gap: var(--u); } .chiffre__corps .chiffre__valeur { font-size: 7.5rem; } }
+/* Jaune réservé à l'action et à la sélection : la ligne d'écritures des pages intérieures passe au filet. */
+.tete-reg__ligne { background: none; }
+html.motion .tete-reg__ligne { animation: none; }
+/* 404 : le constat sous le titre, avec de l'air, sans aplat. */
+.vide--404 { margin-top: calc(var(--u) * 1.5); background: none; border-block: 1px solid var(--c-texte); }
+/* /proposition : avertissement en note sobre au-dessus du formulaire. */
+.avertissement { padding-left: 0.75rem; border-left: 2px solid var(--c-texte); max-width: 60ch; }
+/* Accueil, cas racontés : signe de lien visible. */
+.cas-lien a { grid-template-columns: 3.5ch minmax(0, 2fr) minmax(0, 3fr) max-content; }
+.cas-lien a strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.cas-lien__lire { font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+@media (max-width: 699px) { .cas-lien a { grid-template-columns: 3.5ch minmax(0, 1fr) max-content; } .cas-lien a > :last-child { grid-column: 3; grid-row: 1 / span 2; } .cas-lien a > :nth-child(3) { grid-column: 2; } }
+/* /etudes-de-cas : récit à gauche, signalétique à droite. */
+@media (min-width: 960px) { .cas__corps { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: calc(var(--u) * 3); align-items: start; } .cas__corps > * + * { margin-top: 0; } }
+.cas__recit > * + * { margin-top: var(--u); }
+.cas__meta { margin-top: calc(var(--u) * 1.5); }
+@media (min-width: 960px) { .cas__meta { margin-top: 0; } }
+.cas__meta { font-family: var(--f-titre); font-size: var(--t-petit); }
+.cas__meta div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.4rem; border-bottom: 1px solid var(--c-ligne); }
+.cas__meta dd { margin: 0; font-weight: 600; text-align: right; }
+/* Fiches sans registre : les opérations du registre par type, chaque ligne ouvre le registre filtré. */
+.registre-types { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-texte); }
+.registre-types a { display: grid; grid-template-columns: 5ch minmax(0, 1fr) max-content; gap: 0.75rem; align-items: baseline; min-height: 48px; padding: 0.5rem; border-bottom: 1px solid var(--c-ligne); font-family: var(--f-titre); text-decoration: none; }
+.registre-types__nb { font-size: var(--t-l); font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .registre-types a:hover { background: var(--c-survol); box-shadow: inset 4px 0 0 var(--c-texte); } }
+.registre-types a:focus-visible { outline-offset: -3px; }
+/* /cabinet : les personnes sans parcours publié en liste compacte sous le tableau. */
+.equipe__aussi { margin-top: var(--u); }

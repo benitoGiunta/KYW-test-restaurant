@@ -1,0 +1,26 @@
+---
+// Entrées M1 de l'accueil : chaque liste [data-motion="cascade"] fait entrer ses enfants un à un quand elle arrive
+// dans l'écran. Pas de filet temporel (le socle révèle tout après 2,5 s, l'entrée ne serait jamais vue) ; un écouteur
+// de défilement rattrape les listes sautées (ancre, touche Fin). Sans JS ou en reduced motion : tout est visible.
+---
+<script is:inline>
+  (function () {
+    var listes = [].slice.call(document.querySelectorAll('[data-motion="cascade"]'));
+    if (!listes.length) return;
+    listes.forEach(function (l) { [].slice.call(l.children).forEach(function (c, r) { c.style.setProperty('--r', String(r)); }); });
+    if (!document.documentElement.classList.contains('motion') || !('IntersectionObserver' in window)) {
+      listes.forEach(function (l) { l.classList.add('est-vu'); });
+      return;
+    }
+    var voir = function (l) { l.classList.add('est-vu'); io.unobserve(l); };
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) voir(e.target); });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    listes.forEach(function (l) { io.observe(l); });
+    var rattraper = function () {
+      listes.forEach(function (l) { if (!l.classList.contains('est-vu') && l.getBoundingClientRect().top < innerHeight * 0.88) voir(l); });
+    };
+    addEventListener('scroll', rattraper, { passive: true });
+    rattraper();
+  })();
+</script>

@@ -15,4 +15,6 @@ export const etapes: Record<string, string> = {
   'Réflexion': fr('Céder tout ou partie, à qui, à quel moment, avec quelles attentes pour vous et pour l’entreprise : ces réponses fixent le cap.'),
   'Préparation': fr('Analyse de l’entreprise, valorisation, documents de présentation : de quoi permettre à un acquéreur ou un investisseur de se faire une opinion, et limiter les surprises.'),
   'Mise en œuvre': fr('Contacts, échanges, négociations jusqu’aux conventions. Nous coordonnons avocats, comptables et banques pour que chacun avance au même rythme.'),
+  'Bouclage (le « closing »)': fr('Les conditions convenues sont vérifiées, les documents définitifs signés, le prix réglé : la propriété change de mains.'),
 };
+// Les « Repères » des fiches peu documentées ont été retirés en révision 1 (faits et livrables non publiés).

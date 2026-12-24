@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Anneau from '../../components/Anneau.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import { e, tel } from '../../data/site';
-import { cabinet, expertises, transactionsDe, referencesDe, type Expertise } from '../../data/metier';
+import { cabinet, expertises, ressources, transactionsDe, referencesDe, expertise, type Expertise } from '../../data/metier';
 import { lireDeroule } from '../../lib/anneau';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -23,14 +23,51 @@ const autres = expertises.filter((o) => o.id !== x.id);
 // Repère de lecture par expertise, dans la voix de la direction (matière générique de exemples.json, sans fait).
 const reperes: Record<string, string> = {
   cession: 'Une cession se joue souvent avant la mise en vente. La place que vous occupez dans l’entreprise, la façon dont elle est organisée et la clarté de ses comptes comptent aux yeux d’un repreneur. Commencer tôt laisse le temps de corriger ce qui peut l’être.',
-  acquisition: 'Avant de chercher, dites ce que vous cherchez : un secteur, une taille, une région, le rôle que vous voulez tenir. Les cibles se repèrent ensuite, puis s’analysent une à une. Aucune offre ne part avant cette lecture.',
+  acquisition: 'Avant de chercher, dites ce que vous cherchez : un secteur, une taille, une région, le rôle que vous voulez tenir. Les cibles se repèrent ensuite, puis s’analysent une à une.',
   'transmission-familiale': 'Passer la main à un enfant touche à la fois à l’entreprise, au patrimoine et à la famille. Il faut préparer celle ou celui qui reprend, organiser votre retrait et choisir la forme juste : vente, donation ou un mélange des deux.',
   'levee-de-fonds': 'Un investisseur veut comprendre où va l’entreprise et à quoi servira l’argent. Le business plan et l’évaluation lui donnent de quoi répondre, le dossier de présentation les met en ordre. Les discussions viennent ensuite, avec des questions précises.',
   evaluation: 'La valeur d’une entreprise ne tient pas dans une formule. Elle dépend de sa rentabilité, de ses perspectives, de ses actifs et de ce qu’un acquéreur accepte de payer. Plusieurs approches se croisent pour aboutir à une fourchette argumentée, point de départ de la négociation.',
   'conseil-financier-strategique': 'Certaines décisions engagent le haut du bilan : s’associer, se scinder, investir, ouvrir le capital. Les poser à plat avec un regard extérieur permet de comparer les voies avant d’en choisir une.',
   'montage-financier': 'Un modèle financier traduit un projet en chiffres qu’on peut discuter : hypothèses, besoins, remboursements. Un banquier ou un partenaire y lit ce que vous comptez faire et ce que vous demandez.',
-  reporting: 'Un tableau de bord utile montre peu de choses, mais les bonnes, au rythme où vous prenez vos décisions. On part de vos questions de gestion, puis on choisit les chiffres qui y répondent.',
+  reporting: 'Un tableau de bord utile montre peu de choses, mais les bonnes, au rythme où vous prenez vos décisions.',
 };
+// Questions à préparer, propres à chaque expertise (voix de la direction, sans fait ni chiffre).
+const questions: Record<string, string[]> = {
+  cession: ['Ce qui vous amène à envisager la vente maintenant.', 'La place que vous tenez dans l’entreprise, et celle que vous voulez ensuite.', 'À qui vous imaginez la céder : un tiers, l’équipe, un groupe.'],
+  acquisition: ['Le secteur, la taille et la région que vous visez.', 'Le rôle que vous voulez tenir dans l’entreprise reprise.', 'Les moyens que vous pouvez engager, et ceux qu’il faudra trouver.'],
+  'transmission-familiale': ['Qui doit reprendre, et où en est cette personne aujourd’hui.', 'Le rythme auquel vous voulez vous retirer.', 'Ce que la famille sait déjà du projet.'],
+  'levee-de-fonds': ['Ce que l’argent doit financer, concrètement.', 'La part du capital que vous êtes prêt à ouvrir.', 'Le type d’investisseur que vous imaginez à vos côtés.'],
+  evaluation: ['Pourquoi il vous faut une valeur : vendre, racheter un associé, transmettre.', 'Les derniers comptes annuels, et ce qu’ils ne disent pas.', 'Ce que vous attendez de l’entreprise dans les années qui viennent.'],
+  'conseil-financier-strategique': ['La décision qui se pose : s’associer, se scinder, investir, ouvrir le capital.', 'Les voies que vous avez déjà envisagées.', 'Ce qui vous retient d’en choisir une.'],
+  'montage-financier': ['Le projet à financer et son ordre de grandeur.', 'Les partenaires financiers déjà approchés.', 'Ce que vous pouvez apporter vous-même.'],
+  reporting: ['Les décisions que vous prenez chaque mois.', 'Les chiffres que vous suivez déjà, et d’où ils viennent.', 'Qui lira le tableau de bord, et à quel rythme.'],
+};
+// Une expertise ponctuelle vue comme un arc des anneaux à déroulé (jalons cités tels quels ; absents = ignorés).
+const dansLesAutres: Record<string, [string, string][]> = {
+  evaluation: [['cession', 'valorisation'], ['acquisition', 'valorisation de la cible'], ['levee-de-fonds', 'évaluation']],
+  'montage-financier': [['levee-de-fonds', 'business plan'], ['acquisition', 'financement'], ['transmission-familiale', 'montage fiscal et financier']],
+  'conseil-financier-strategique': [['cession', 'réflexion stratégique'], ['cession', 'diagnostic pré-cession']],
+};
+// Sens inverse, sur une fiche à déroulé : le jalon qui correspond à une mission ponctuelle mène à sa fiche.
+const ponctuelle = (jalon: string) => Object.entries(dansLesAutres).find(([, l]) => l.some(([id, j]) => id === x.id && j === jalon))?.[0] ?? null;
+// Un anneau par expertise de destination : plusieurs jalons d'une même expertise remplissent plusieurs arcs d'une seule carte.
+const arcsAutres = [...new Set((dansLesAutres[x.id] ?? []).map(([id]) => id))].map((id) => {
+  const o = expertise(id);
+  const j = lireDeroule(o?.deroule).flatMap((t) => t.jalons);
+  const vus = (dansLesAutres[x.id] ?? []).filter(([i]) => i === id).map(([, jalon]) => ({ jalon, rang: j.indexOf(jalon) + 1 })).filter((v) => v.rang > 0);
+  return o && vus.length ? { o, vus, n: j.length, coupe: lireDeroule(o.deroule)[0]?.jalons.length ?? null } : null;
+}).filter(Boolean) as { o: Expertise; vus: { jalon: string; rang: number }[]; n: number; coupe: number | null }[];
+const anneesOp = [...new Set(operations.map((t) => t.annee).filter(Boolean))];
+// Articles publiés par le cabinet (ressources de donnees.json) rattachés à l'expertise par leur sujet.
+const lectures: Record<string, string[]> = {
+  cession: ['Le Management Buy Out'],
+  acquisition: ['Comment sourcer un bon dossier de reprise', 'Le financement par les invests régionaux'],
+  evaluation: ['Valorisation des PME'],
+  'montage-financier': ['Le financement par les invests régionaux'],
+};
+const articles = (lectures[x.id] ?? []).map((debut) => ressources.find((r) => r.titre.startsWith(debut))).filter(Boolean) as typeof ressources;
+const premiere = (t: string | null) => (t ? (t.match(/^[\s\S]*?[.!?](?=\s|$)/)?.[0] ?? t) : null);
+const annee = (d: string | null) => d?.slice(0, 4) ?? null;
 ---
 <Base title={x.nom} type="service" ariane={ariane}
   description={fr(`${x.nom} avec le cabinet ${e.nom}, à ${e.adresse?.commune} : ${x.resume ?? ''}`.slice(0, 155))}>
@@ -41,9 +78,9 @@ const reperes: Record<string, string> = {
         <h1>{x.nom}</h1>
         {x.resume && <p class="lead">{x.resume}</p>}
         {x.problemes?.filter((p) => p !== x.resume).map((p) => <p>{p}</p>)}
-        <div class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></div>
+        <div class="actions" data-sans-fixe><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></div>
       </div>
-      <Anneau n={jalons.length || 1} coupe={temps[0]?.jalons.length ?? null} numeros={jalons.length > 1}
+      <Anneau n={jalons.length || 1} coupe={temps[0]?.jalons.length ?? null} numeros={jalons.length > 1} motion="boucle"
         label={jalons.length > 1 ? fr(`Anneau des ${jalons.length} étapes : ${x.nom}`) : fr(`Anneau plein : ${x.nom}`)}>
         {jalons.length > 1 ? <span>{x.nom}</span> : null}
       </Anneau>
@@ -52,17 +89,23 @@ const reperes: Record<string, string> = {
 
   {temps.length > 0 && (
     <section class="section">
-      <div class="enveloppe">
+      <div class="enveloppe lecture" data-motion="lecture">
+        <div class="lecture__anneau"><Anneau n={jalons.length} coupe={temps[0]?.jalons.length ?? null} numeros label={fr(`Anneau des ${jalons.length} étapes, rempli à la lecture`)}><span class="lecture__n">{jalons.length}</span><span class="petit">{fr('étapes')}</span></Anneau></div>
+        <div>
         <h2 class="section__titre">{fr('Le chemin, étape par étape')}</h2>
-        <div class="temps">
+        <div class="temps temps--lecture">
           {temps.map((t, i) => (
             <div>
               <h3>{t.temps}</h3>
               <ol class="jalons" start={debut(i) + 1}>
-                {t.jalons.map((j, k) => <li><span class="jalons__n">{debut(i) + k + 1}</span><span>{j}</span></li>)}
+                {t.jalons.map((j, k) => {
+                  const lie = ponctuelle(j) ? expertise(ponctuelle(j)) : null;
+                  return <li data-etape={debut(i) + k + 1}><span class="jalons__n">{debut(i) + k + 1}</span><span>{j}{lie && <> <a class="lien petit" href={u(`/expertises/${lie.id}/`)}>{fr(`(voir ${lie.nom})`)}</a></>}</span></li>;
+                })}
               </ol>
             </div>
           ))}
+        </div>
         </div>
       </div>
     </section>
@@ -73,7 +116,13 @@ const reperes: Record<string, string> = {
       <div class="enveloppe">
         <h2 class="section__titre">{fr('Cas racontés')}</h2>
         <ul class="colonnes filets">
-          {cas.map((r) => <li><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a>{r.secteur && <span class="petit">{` · ${r.secteur}`}</span>}</li>)}
+          {cas.map((r) => (
+            <li>
+              <h3><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3>
+              {r.secteur && <p class="petit">{r.secteur}</p>}
+              {premiere(r.contexte) && <p>{premiere(r.contexte)}</p>}
+            </li>
+          ))}
         </ul>
       </div>
     </section>
@@ -83,11 +132,47 @@ const reperes: Record<string, string> = {
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">{fr(`Opérations de ce type : ${x.nom.toLowerCase()}`)}</h2>
+        {anneesOp.length === 1 && <p class="petit">{fr(`Opérations annoncées par le cabinet en ${anneesOp[0]}.`)}</p>}
         <ul class="colonnes filets">
           {operations.map((t) => (
             <li>
               <h3>{t.titre}</h3>
-              <p class="petit">{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(' · ')}</p>
+              <p class="petit">{[t.operation, t.secteur, t.role].filter(Boolean).join(' · ')}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {arcsAutres.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Un arc dans les autres anneaux')}</h2>
+        <p class="lead">{fr('Cette mission peut se demander seule. Elle revient aussi au cœur des opérations suivies de bout en bout :')}</p>
+        <ul class="rangee">
+          {arcsAutres.map((a) => (
+            <li>
+              <Anneau n={a.n} coupe={a.coupe} seul={a.vus.map((v) => v.rang)}><span class="rangee__n">{a.vus.map((v) => v.rang).join(' · ')}</span><span class="rangee__u">{fr(`sur ${a.n}`)}</span></Anneau>
+              <h3><a href={u(`/expertises/${a.o.id}/`)}>{a.o.nom}</a></h3>
+              {a.vus.map((v) => <p>{fr(`Arc ${v.rang} sur ${a.n} : ${v.jalon}.`)}</p>)}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {articles.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Le cabinet a écrit sur le sujet')}</h2>
+        <ul class="colonnes filets">
+          {articles.map((r) => (
+            <li>
+              <h3>{r.titre}</h3>
+              {r.date && <p class="petit">{fr(`Article, ${annee(r.date)}`)}</p>}
+              {r.resume && <p>{r.resume}</p>}
             </li>
           ))}
         </ul>
@@ -96,21 +181,18 @@ const reperes: Record<string, string> = {
   )}
 
   <section class="section">
-    <div class="enveloppe duo">
-      <div class="pile">
+    <div class:list={['enveloppe', { duo: cas.length === 0 }]}>
+      <div class="pile tete-asym">
         <h2 class="section__titre">{fr('Avant de commencer')}</h2>
         {reperes[x.id] && <p class="lead">{fr(reperes[x.id])}</p>}
-        {cabinet.approche?.[0] && <p>{cabinet.approche[0]}</p>}
         <h3>{fr('À noter avant le premier échange')}</h3>
         <ul class="filets">
-          <li>{fr('Ce qui vous amène à vous poser la question maintenant.')}</li>
-          <li>{fr('L’activité et la taille de l’entreprise, en quelques lignes.')}</li>
-          <li>{fr('Ce que vous voulez qu’elle devienne, et votre place ensuite.')}</li>
+          {(questions[x.id] ?? ['L’activité et la taille de l’entreprise, en quelques lignes.']).map((q) => <li>{fr(q)}</li>)}
         </ul>
       </div>
-      {cabinet.atouts && cabinet.atouts_intro && (
+      {cas.length === 0 && cabinet.atouts && cabinet.atouts_intro && (
         <div class="pile">
-          <h2 class="section__titre">{fr('À vos côtés')}</h2>
+          <h2 class="section__titre">{fr('Ce que le cabinet met en avant')}</h2>
           <p>{cabinet.atouts_intro}</p>
           <ul class="filets">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
         </div>
@@ -118,7 +200,7 @@ const reperes: Record<string, string> = {
     </div>
   </section>
 
-  <section class="section">
+  <section class="section aplat appel">
     <div class="enveloppe pile">
       <h2 class="section__titre">{fr('Les autres anneaux')}</h2>
       <ul class="colonnes filets">

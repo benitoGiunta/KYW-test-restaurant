@@ -1,10 +1,11 @@
 ---
-// L'entreprise : la colonne du numéro devient une colonne par fait (registre), capacités enregistrées une par ligne,
-// équipe en trois lignes, cinq engagements en liste à filets, services et zone en une ligne chacun.
+// L'entreprise : fondateur et équipe à côté d'une photo de chantier, puis engagements, services et zone ;
+// en bas, les données administratives (une colonne par fait) et les capacités enregistrées ; cinq engagements en liste à filets, services et zone en une ligne chacun.
 import Base from '../layouts/Base.astro';
 import FilAriane from '../components/FilAriane.astro';
 import { site, e, tel, adresseLigne } from '../data/site';
-import { capacites, experienceFondateur, fondateur } from '../data/metier';
+import { capacites, equipeNette, experienceFondateur, fondateur, legende } from '../data/metier';
+import Photo from '../components/Photo.astro';
 import { fr, de, liste } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
@@ -16,7 +17,9 @@ const faits: { k: string; v: string | null; d: string | null }[] = [
   { k: 'Début de l’entreprise', v: e.fondee ? String(e.fondee) : null, d: lu(/ONSS depuis le ([^,]+)/i) ? `Employeur ONSS depuis le ${lu(/ONSS depuis le ([^,]+)/i)}` : null },
   { k: 'Forme', v: e.forme ? e.forme.replace(/\s*\(.*\)$/, '') : null, d: e.forme?.match(/\((.*)\)/)?.[1] ?? null },
 ].filter((f) => f.v);
-const question = site.faq?.find((q) => /suit le chantier/i.test(q.q)) ?? null;
+// Ouverture sur le fondateur et l'équipe à côté d'un chantier (deux ouvriers sur des fondations) ; l'administratif en bas.
+const equipe = equipeNette();
+const chantier = site.actifs['photos/garage-piscine-04.webp'] ? 'photos/garage-piscine-04.webp' : null;
 const adresse = adresseLigne();
 const communes = site.zone?.communes ?? [];
 ---
@@ -26,39 +29,22 @@ const communes = site.zone?.communes ?? [];
     <div class="enveloppe">
       <FilAriane etapes={ariane} />
       <div class="entreprise__tete">
-        <h1>L’entreprise</h1>
         <div class="pile">
+          <h1>L’entreprise</h1>
           {e.slogan && <p class="chapeau">{e.slogan}</p>}
           {fondateur && experienceFondateur && <p class="entreprise__fondateur">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d'expérience.`)}</p>}
+          {equipe.length > 0 && (
+            <ul class="equipe">
+              {equipe.map((p) => (
+                <li><p class="cond equipe__nom">{p.nom}</p>{p.role && <p class="equipe__role">{fr(p.role.split(/,\s*/).join(' · '))}</p>}</li>
+              ))}
+            </ul>
+          )}
         </div>
+        {chantier && <figure class="entreprise__photo"><Photo src={chantier} sizes="(min-width: 1024px) 40vw, 100vw" prioritaire /><figcaption>{legende(chantier)}</figcaption></figure>}
       </div>
-      <dl class="faits">{faits.map((f) => <div><dt class="coord">{f.k}</dt><dd class="cond">{f.v}</dd>{f.d && <dd class="faits__detail">{f.d}</dd>}</div>)}</dl>
     </div>
   </section>
-  {capacites && capacites.items.length > 0 && (
-    <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">{capacites.nom}</h2>
-        {capacites.depuis && <p class="chapeau">{fr(`${capacites.depuis}, ${capacites.items.length} au total.`)}</p>}
-        <ol class="caps">{capacites.items.map((c, i) => <li><span class="coord">{String(i + 1).padStart(2, '0')}</span><span class="cond">{c}</span></li>)}</ol>
-      </div>
-    </section>
-  )}
-  {site.equipe && (
-    <section class="section">
-      <div class="enveloppe deux">
-        <div>
-          <h2 class="section__titre">Sur le chantier</h2>
-          <ul class="equipe">
-            {site.equipe.map((p) => (
-              <li><p class="cond equipe__nom">{p.nom}</p>{p.role && <ul class="equipe__role">{p.role.split(/,\s*/).map((x) => <li>{x}</li>)}</ul>}</li>
-            ))}
-          </ul>
-        </div>
-        {question && <div class="pile entreprise__question"><h3 class="coord">{question.q}</h3><p>{question.r}</p></div>}
-      </div>
-    </section>
-  )}
   {site.engagements && (
     <section class="section">
       <div class="enveloppe">
@@ -85,9 +71,29 @@ const communes = site.zone?.communes ?? [];
       </div>
     </div>
   </section>
+  <section class="section admin">
+    <div class="enveloppe">
+      <h2 class="section__titre">Données de l’entreprise</h2>
+      <dl class="faits">{faits.map((f) => <div><dt class="coord">{f.k}</dt><dd class="cond">{f.v}</dd>{f.d && <dd class="faits__detail">{f.d}</dd>}</div>)}</dl>
+    </div>
+  </section>
+  {capacites && capacites.items.length > 0 && (
+    <section class="section section--admin">
+      <div class="enveloppe">
+        <h2 class="section__titre">{capacites.nom}</h2>
+        {capacites.depuis && <p class="chapeau">{fr(`${capacites.depuis}, ${capacites.items.length} au total.`)}</p>}
+        <ol class="caps">{capacites.items.map((c, i) => <li><span class="coord">{String(i + 1).padStart(2, '0')}</span><span class="cond">{c}</span></li>)}</ol>
+      </div>
+    </section>
+  )}
 </Base>
 <style>
-  .entreprise__tete { display: grid; gap: 1.25rem; margin-block: 0.5rem 2.5rem; }
+  .entreprise__tete { display: grid; gap: 2rem; margin-block: 0.5rem 0; }
+  .entreprise__photo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .entreprise__photo figcaption { margin-top: 0.5rem; font-size: 0.9375rem; color: var(--c-discret); }
+  .equipe { margin-top: 1.5rem; }
+  .section--admin { padding-top: 0; }
+  .admin .section__titre { font-size: var(--t-xl); margin-bottom: 1.5rem; }
   .entreprise h1 { font-size: clamp(3rem, 12vw, 4.5rem); }
   .entreprise__fondateur { font-size: var(--t-m); }
   .faits { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -101,19 +107,17 @@ const communes = site.zone?.communes ?? [];
   .equipe > li { border-top: 1px solid var(--c-ligne); padding-block: 1rem; }
   .equipe > li:last-child { border-bottom: 1px solid var(--c-ligne); }
   .equipe__nom { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem); }
-  .equipe__role { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 0.35rem; color: var(--c-discret); }
-  .entreprise__question p { font-size: var(--t-m); }
+  .equipe__role { margin-top: 0.35rem; color: var(--c-discret); }
   .engagements li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); column-gap: 0; }
   .engagements li > :not(.coord) { grid-column: 2; }
   .engagements h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem); }
   .discret { color: var(--c-discret); font-size: 0.875rem; }
   @media (min-width: 768px) { .caps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1024px) {
-    .entreprise__tete { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; }
+    .entreprise__tete { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: start; column-gap: 3rem; }
     .entreprise h1 { font-size: clamp(4rem, 6vw, 5.5rem); }
     .faits { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .faits > div { border-top: 0; border-left: 1px solid var(--c-ligne); padding: 0 1.5rem; }
     .faits > div:first-child { border-left: 0; padding-left: 0; }
-    .entreprise__question { padding-top: 4.5rem; }
   }
 </style>

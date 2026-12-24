@@ -1,26 +1,81 @@
 ---
 // Bande indigo d'inscription acquéreur (signature d13) : promesse, champ e-mail soudé au bouton, mention.
-// `vers` : page ouverte après validation (la phase 2 ajoutera la montée de la bande et la transition de page).
+// `vers` : page ouverte après validation. Signature (phase 2) : l'e-mail validé, la bande monte du bas et couvre
+// l'écran (500 ms), puis la page s'ouvre par une transition de vue entre documents (@view-transition, base.css) :
+// la bande pleine page se replie sur la confirmation en tête de la destination (même view-transition-name).
+// Mouvement réduit : pas de montée, la page s'ouvre aussitôt (fondu seul).
 import Formulaire from './Formulaire.astro';
 import { cabinet } from '../data/metier';
-import { champsInscription, mentionInscription, inscrit } from '../data/d13';
-interface Props { id: string; vers?: string | null }
-const { id, vers = null } = Astro.props;
+import { champsInscription, mentionInscription, mentionInscriptionPage, relanceInscription, inscrit } from '../data/d13';
+// `variante` : « accueil » (promesse du dossier telle quelle) ; « page » (pied de fiche : une question de relance et
+// une mention reformulée, pour ne pas recopier l'accueil ; succès sur place, sans `vers`).
+interface Props { id: string; vers?: string | null; variante?: 'accueil' | 'page' }
+const { id, vers = null, variante = 'accueil' } = Astro.props;
 const promesse = cabinet.inscription_acquereur?.texte;
+const page = variante === 'page';
 ---
-<div class="bande inscription" data-bande data-inscription data-vers={vers ?? undefined}>
+<div class:list={['bande inscription', page && 'inscription--page']} data-bande data-inscription data-vers={vers ?? undefined} data-inscrit={inscrit}>
   <div class="enveloppe">
-    {promesse && <p class="inscription__promesse">{promesse}</p>}
+    {page ? (
+      <>
+        <p class="question question--pied">{relanceInscription.question}</p>
+        <p class="inscription__promesse">{relanceInscription.texte}</p>
+      </>
+    ) : promesse && <p class="inscription__promesse">{promesse}</p>}
     <Formulaire id={id} champs={champsInscription} envoyer="S’inscrire avec son e-mail" titreSucces={inscrit} />
-    <p class="inscription__mention">{mentionInscription}</p>
+    <p class="inscription__mention">{page ? mentionInscriptionPage : mentionInscription}</p>
   </div>
 </div>
 
 <script>
+  const MONTEE = 500; // durée de la montée (cahier : transition CSS 500 ms)
+  const TENUE = 180; // bande pleine tenue avant l'ouverture de la page
+
+  /** Calque de montée : indigo plein écran, découpé par clip-path depuis le haut de la bande jusqu'à 0. */
+  function monter(bande: HTMLElement, email: string): Promise<void> {
+    const haut = Math.min(Math.max(bande.getBoundingClientRect().top, 0), innerHeight - 1);
+    const calque = document.createElement('div');
+    calque.className = 'montee';
+    calque.setAttribute('aria-hidden', 'true');
+    calque.style.setProperty('--depart', `${Math.round(haut)}px`);
+    const corps = document.createElement('div');
+    corps.className = 'enveloppe montee__corps';
+    const titre = document.createElement('p');
+    titre.className = 'montee__titre';
+    titre.textContent = bande.dataset.inscrit ?? '';
+    const adresse = document.createElement('p');
+    adresse.className = 'montee__adresse';
+    adresse.textContent = email;
+    corps.append(titre, adresse);
+    calque.append(corps);
+    document.body.append(calque);
+    return new Promise((fin) => {
+      let fait = false;
+      const finir = () => { if (!fait) { fait = true; fin(); } };
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        calque.classList.add('est-montee');
+        calque.addEventListener('transitionend', (ev) => { if (ev.propertyName === 'clip-path') finir(); }, { once: true });
+        setTimeout(finir, MONTEE + 120); // filet si transitionend ne vient pas
+      }));
+    });
+  }
+
+  // Retour arrière (cache de page) : l'accueil revient sans le calque de montée.
+  addEventListener('pageshow', (ev) => {
+    if (!ev.persisted) return;
+    document.querySelectorAll('.montee').forEach((c) => c.remove());
+    document.documentElement.classList.remove('est-en-montee');
+  });
+
   document.querySelectorAll<HTMLElement>('[data-inscription][data-vers]').forEach((bande) => {
-    bande.addEventListener('formulaire:succes', (ev) => {
+    bande.addEventListener('formulaire:succes', async (ev) => {
       const valeurs = (ev as CustomEvent<Record<string, string>>).detail;
       try { sessionStorage.setItem('d13-inscrit', valeurs.email); } catch { /* stockage refusé : la page s'ouvre sans rappel */ }
+      if (document.documentElement.classList.contains('motion')) {
+        document.documentElement.classList.add('est-en-montee');
+        await monter(bande, valeurs.email);
+        await new Promise((r) => setTimeout(r, TENUE));
+      }
       location.assign(bande.dataset.vers!);
     });
   });

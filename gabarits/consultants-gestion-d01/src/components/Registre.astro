@@ -3,8 +3,8 @@
 import { transactions, references } from '../data/metier';
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
-interface Props { operation?: string | null; filtres?: boolean; limite?: number | null; id?: string; legende?: string }
-const { operation = null, filtres = false, limite = null, id = 'registre', legende = 'Registre des opérations publiées' } = Astro.props;
+interface Props { variante?: 'accueil' | 'fiche'; operation?: string | null; filtres?: boolean; limite?: number | null; id?: string; legende?: string }
+const { variante = 'accueil', operation = null, filtres = false, limite = null, id = 'registre', legende = 'Registre des opérations publiées' } = Astro.props;
 const lignes = transactions
   .map((t, i) => ({ t, n: String(i + 1).padStart(2, '0'), cas: references.find((r) => r.titre === t.titre) ?? null }))
   .filter((l) => !operation || l.t.operation === operation);
@@ -12,10 +12,12 @@ const valeurs = [...new Set(transactions.map((t) => t.operation))]
   .map((v) => ({ v, nb: transactions.filter((t) => t.operation === v).length }))
   .sort((a, b) => b.nb - a.nb);
 const compte = (n: number) => `${n}\u00A0opération${n > 1 ? 's' : ''}`;
-const avecRole = lignes.some((l) => l.t.role);
-const colonnes = avecRole ? 5 : 4;
+// Variante fiche : registre pré-filtré, la colonne opération (toujours la même) laisse la place à l'intitulé.
+const avecOp = variante !== 'fiche';
+// Le rôle du cabinet (souvent non publié) n'a plus de colonne : il s'écrit sous l'intitulé quand il est connu.
+const colonnes = avecOp ? 5 : 4;
 ---
-<div class="reg" id={id} data-registre data-limite={limite ?? undefined}>
+<div class:list={['reg', `reg--${variante}`]} id={id} data-registre data-limite={limite ?? undefined}>
   <div class="reg__barre">
     <p class="reg__compte" aria-live="polite" data-compte>{compte(lignes.length)}</p>
     {filtres && (
@@ -27,31 +29,41 @@ const colonnes = avecRole ? 5 : 4;
   </div>
   <table>
     <caption class="sr-only">{fr(legende)}</caption>
-    <colgroup><col class="c-n" /><col class="c-op" /><col class="c-sec" /><col />{avecRole && <col class="c-role" />}</colgroup>
-    <thead><tr><th scope="col">n°</th><th scope="col">opération</th><th scope="col">secteur</th><th scope="col">intitulé</th>{avecRole && <th scope="col" class="reg__role">rôle</th>}</tr></thead>
+    <colgroup><col class="c-n" />{avecOp && <col class="c-op" />}<col class="c-an" /><col class="c-sec" /><col /></colgroup>
+    <thead><tr><th scope="col">n°</th>{avecOp && <th scope="col">opération</th>}<th scope="col">année</th><th scope="col">secteur</th><th scope="col">intitulé</th></tr></thead>
     <tbody>
       {lignes.map((l, i) => (
         <>
           <tr class:list={['reg__ligne', { 'est-active': i === 0, 'est-paire': i % 2 === 1 }]} data-operation={l.t.operation} data-n={l.n} data-cas={l.cas ? '' : undefined} data-sup={limite && i >= limite ? '' : undefined}>
             <td class="reg__n">{l.n}</td>
-            <td class="reg__op">{l.t.operation}</td>
+            {avecOp && <td class="reg__op">{l.t.operation}</td>}
+            <td class="reg__an">{l.t.annee ?? '—'}</td>
             <td class="reg__sec">{l.t.secteur}</td>
             <td class="reg__cellule-titre">
-              {l.cas ? <button type="button" class="reg__titre" aria-expanded="false" aria-controls={`${id}-${l.n}`}>{l.t.titre}</button> : <span class="reg__titre">{l.t.titre}</span>}
+              {l.cas ? <button type="button" class="reg__titre" aria-expanded="false" aria-controls={`${id}-${l.n}`}><span class="reg__titre-texte">{l.t.titre}</span></button> : <span class="reg__titre">{l.t.titre}</span>}
+              {l.t.role && <span class="reg__role">{l.t.role}</span>}
             </td>
-            {avecRole && <td class="reg__role">{l.t.role}</td>}
           </tr>
           {l.cas && (
             <tr class="reg__detail" id={`${id}-${l.n}`}>
               <td colspan={colonnes}>
                 <div class="reg__fiche" role="group" aria-label={fr(`Détail : ${l.cas.client}`)}>
                   <button type="button" class="bouton reg__fermer">Fermer</button>
-                  <p class="reg__fiche-titre">{[l.cas.client, l.t.role].filter(Boolean).join(', ')}</p>
+                  <p class="reg__fiche-titre">{l.cas.client}</p>
+                  <div class="reg__fiche-corps">
                   <dl>
                     {l.cas.contexte && <><dt>Contexte</dt><dd>{l.cas.contexte}</dd></>}
                     {l.cas.intervention && <><dt>Intervention</dt><dd>{l.cas.intervention}</dd></>}
                     {l.cas.resultat && <><dt>Résultat</dt><dd>{l.cas.resultat}</dd></>}
                   </dl>
+                  <dl class="reg__meta">
+                    <div><dt>opération</dt><dd>{l.t.operation}</dd></div>
+                    {l.t.role && <div><dt>rôle du cabinet</dt><dd>{l.t.role}</dd></div>}
+                    {l.t.secteur && <div><dt>secteur</dt><dd>{l.t.secteur}</dd></div>}
+                    {l.t.annee && <div><dt>année</dt><dd>{l.t.annee}</dd></div>}
+                    <div><dt>registre</dt><dd>{`n° ${l.n}`}</dd></div>
+                  </dl>
+                  </div>
                   <div class="actions">
                     <a class="bouton bouton--principal" href={u('/contact/')}>En parler avec un associé</a>
                     <a class="bouton" href={u(`/etudes-de-cas/#${l.cas.id}`)}>{fr('Voir ce cas à part')}</a>
@@ -80,7 +92,7 @@ const colonnes = avecRole ? 5 : 4;
     let ouverte: HTMLTableRowElement | null = null;
 
     // Mouvement (code M1, sans moteur) : la liste se resserre par une transition de vue, les lignes entrantes
-    // s'inscrivent de gauche à droite, la ligne active reçoit un trait de surligneur. Tout est sauté en reduced motion.
+    // arrivent de la gauche en fondu (jamais de texte coupé à mi-course), la ligne active reçoit un trait de surligneur. Tout est sauté en reduced motion.
     const anime = () => document.documentElement.classList.contains('motion');
     const avecVT = () => anime() && 'startViewTransition' in document;
     const suite = reg.closest('section')?.nextElementSibling as HTMLElement | null;
@@ -94,8 +106,11 @@ const colonnes = avecRole ? 5 : 4;
       });
       compte.style.viewTransitionName = on ? `${reg.id}-compte` : '';
       compte.style.setProperty('view-transition-class', on ? 'reg-compte' : '');
-      if (plus) plus.style.viewTransitionName = on ? `${reg.id}-plus` : '';
-      if (suite) suite.style.viewTransitionName = on ? `${reg.id}-suite` : '';
+      [[plus, 'plus'], [suite, 'suite']].forEach(([el, nom]) => {
+        if (!el) return;
+        (el as HTMLElement).style.viewTransitionName = on ? `${reg.id}-${nom}` : '';
+        (el as HTMLElement).style.setProperty('view-transition-class', on ? 'reg-suite' : '');
+      });
     };
     const transition = (maj: () => void) => {
       if (!avecVT()) { maj(); return; }
@@ -108,8 +123,8 @@ const colonnes = avecRole ? 5 : 4;
         lignes.forEach((l) => {
           if (l.hidden || avant.has(l)) return;
           document.documentElement.animate(
-            { clipPath: ['inset(0 100% 0 0)', 'inset(0 0 0 0)'], opacity: [0.2, 1] },
-            { duration: 420, delay: 60 + rang++ * 28, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards', pseudoElement: `::view-transition-new(${reg.id}-${l.dataset.n})` },
+            { opacity: [0, 1], transform: ['translateX(-14px)', 'none'] },
+            { duration: 360, delay: 300 + rang++ * 28, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards', pseudoElement: `::view-transition-new(${reg.id}-${l.dataset.n})` },
           );
         });
       }).catch(() => {});
@@ -144,11 +159,39 @@ const colonnes = avecRole ? 5 : 4;
       ouverte = l;
       d.classList.add('est-ouvert');
       l.querySelector('button.reg__titre')?.setAttribute('aria-expanded', 'true');
-      if (petit.matches) {
+      if (!petit.matches) {
+        // Bureau : la fiche dépliée sous une ligne basse remonte dans l'écran une fois déroulée.
+        setTimeout(() => d.querySelector('.reg__fiche')?.scrollIntoView({ block: 'nearest', behavior: anime() ? 'smooth' : 'auto' }), anime() ? 480 : 0);
+      } else {
         document.documentElement.style.overflow = 'hidden';
         d.querySelector<HTMLButtonElement>('.reg__fermer')?.focus();
       }
     };
+    // Visibilité : filtre exact sur `operation`, 10 lignes au repos sans filtre, toutes après « voir les N ».
+    const afficher = () => {
+      let rang = 0;
+      lignes.forEach((l) => {
+        const garde = !filtre || l.dataset.operation === filtre;
+        const visible = garde && (filtre !== '' || etendu || !limite || rang < limite);
+        if (garde) rang++;
+        l.removeAttribute('data-sup');
+        l.hidden = !visible;
+        const d = detail(l);
+        if (d && !visible) d.classList.remove('est-ouvert');
+      });
+      let p = 0;
+      lignes.forEach((l) => { if (!l.hidden) l.classList.toggle('est-paire', p++ % 2 === 1); });
+      compte.textContent = `${rang}\u00A0opération${rang > 1 ? 's' : ''}`;
+      if (plus) plus.hidden = filtre !== '' || etendu || rang <= limite;
+    };
+    // Lien entrant « ?operation=… » (expertises, fiches, cas) : le registre s'ouvre filtré, sans animation.
+    const demande = new URLSearchParams(location.search).get('operation');
+    const cible = demande ? boutons.find((b) => b.dataset.filtre === demande) : null;
+    if (cible) {
+      filtre = demande!;
+      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === cible)));
+      activer(lignes.find((l) => l.dataset.operation === filtre) ?? null);
+    }
     afficher();
     boutons.forEach((b) => b.addEventListener('click', () => {
       if (b.getAttribute('aria-pressed') === 'true') return;

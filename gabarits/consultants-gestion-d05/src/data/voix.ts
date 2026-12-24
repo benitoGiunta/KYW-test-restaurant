@@ -1,13 +1,18 @@
 // Voix de la direction d05 (C2, éditorial narratif, vouvoiement). Textes adaptables ; aucun fait qui ne soit au dossier.
 import { fr } from '../lib/fr';
 import { e } from './site';
-import { cabinet, consultants } from './metier';
+import { cabinet, consultants, ressources } from './metier';
 
 // Nombres annoncés par le dossier (équipe de onze, trois associés).
 export const NB_ASSOCIES_EN_LETTRES = 'Trois';
 export const NB_EQUIPE_EN_LETTRES = 'onze';
 
-export const associes = consultants.filter((c) => c.role === 'Associé');
+// Ordre de la signature : Rémy Templier ouvre le premier écran (matrice : photo_ouverture photos/remy-templier.jpg,
+// chantier portrait-remy-templier ; planche des heros tour 1 : David Franeau reste l'ouverture de d15).
+const ORDRE_ASSOCIES = ['remy-templier', 'david-franeau', 'maxime-claes'];
+const rangAssocie = (id: string) => { const i = ORDRE_ASSOCIES.indexOf(id); return i < 0 ? ORDRE_ASSOCIES.length : i; };
+export const associes = consultants.filter((c) => c.role === 'Associé')
+  .sort((a, b) => rangAssocie(a.id) - rangAssocie(b.id));
 export const equipe = consultants.filter((c) => c.role !== 'Associé');
 /** Seules les personnes dont le parcours est connu ont une page. */
 export const aUnePage = (c: { parcours: string | null }) => Boolean(c.parcours);
@@ -45,3 +50,17 @@ export const recitExpertise: Record<string, { titre: string; texte: string }[]> 
   'transmission-familiale': [{ titre: fr('Et quand l’entreprise reste dans la famille ?'), texte: recit.famille }],
   evaluation: [{ titre: fr('Ce que vaut une entreprise'), texte: recit.valeur }],
 };
+
+// Publication du cabinet rattachée à une expertise par son sujet (titre), sans auteur attribué.
+const SUJETS: Record<string, RegExp> = {
+  cession: /\bMBO\b|cédant/i,
+  acquisition: /reprise/i,
+  evaluation: /valoris/i,
+  'levee-de-fonds': /financement/i,
+  'montage-financier': /financement|MBO/i,
+};
+export const lectureDe = (id: string) => (SUJETS[id] ? ressources.find((r) => SUJETS[id].test(r.titre)) ?? null : null);
+export const moisAnnee = (d: string) => new Date(`${d.replace(/[^\d-]/g, '')}T12:00:00Z`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
+
+// Textes des temps de la méthode (exemples.json réécrits), dans l'ordre de methode[] ; null quand rien n'est au dossier.
+export const texteDesTemps = [null, recit.reflexion, recit.preparation, recit.miseEnOeuvre, fr('Les conditions convenues sont vérifiées, les documents définitifs signés, le prix réglé : la propriété change de mains.')];

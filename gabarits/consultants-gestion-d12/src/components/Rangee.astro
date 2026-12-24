@@ -20,6 +20,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
           ))}
         </ol>
         <button type="button" class="rangee__pas" data-pas="1">Suivant</button>
+        <span class="rangee__curseur" aria-hidden="true"></span>
       </div>
       <div class="rangee__trait" aria-hidden="true"><span></span></div>
     </>
@@ -27,38 +28,68 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 </div>
 
 <script>
+  // Planche active = celle dont la position d'accroche (centrée, bornée à la course) est la plus proche du
+  // défilement : 01 au repos (bord gauche), la planche visée au centre ensuite, la dernière au bout de la course.
   for (const rangee of document.querySelectorAll<HTMLElement>('[data-rangee]')) {
     const piste = rangee.querySelector<HTMLElement>('.rangee__piste')!;
     const planches = [...piste.children] as HTMLElement[];
     const boutons = [...rangee.querySelectorAll<HTMLButtonElement>('[data-aller]')];
     const trait = rangee.querySelector<HTMLElement>('.rangee__trait span');
+    const curseur = rangee.querySelector<HTMLElement>('.rangee__curseur');
     const pas = [...rangee.querySelectorAll<HTMLButtonElement>('[data-pas]')];
-    let actif = 0;
+    let actif = -1;
+    let vise = -1; // planche visée pendant un défilement lisse (deux pressions de flèche = deux planches)
+    const cible = (p: HTMLElement) => {
+      const max = piste.scrollWidth - piste.clientWidth;
+      const c = p.offsetLeft - piste.offsetLeft + p.offsetWidth / 2 - piste.clientWidth / 2;
+      return Math.max(0, Math.min(max, c));
+    };
+    const placerCurseur = () => {
+      const b = boutons[actif];
+      if (!curseur || !b || !b.offsetWidth) return;
+      curseur.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop + b.offsetHeight - 3}px) scaleX(${b.offsetWidth / 100})`;
+    };
     const marquer = (i: number) => {
+      if (i === actif) return;
       actif = i;
+      rangee.dataset.actif = String(i + 1);
+      planches.forEach((p, j) => p.classList.toggle('est-active', j === i));
       boutons.forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
-      if (trait) trait.style.transform = `scaleX(${(i + 1) / planches.length})`;
       pas.forEach((b) => (b.disabled = b.dataset.pas === '-1' ? i === 0 : i === planches.length - 1));
+      placerCurseur();
     };
+    const lire = () => {
+      const s = piste.scrollLeft;
+      let i = 0, d = Infinity;
+      planches.forEach((p, j) => { const e = Math.abs(cible(p) - s); if (e < d - 1) { d = e; i = j; } });
+      marquer(i);
+      const max = piste.scrollWidth - piste.clientWidth;
+      const n = planches.length;
+      if (trait) trait.style.transform = `scaleX(${1 / n + (max > 0 ? s / max : 0) * (1 - 1 / n)})`;
+    };
+    let rAF = 0;
+    piste.addEventListener('scroll', () => { if (!rAF) rAF = requestAnimationFrame(() => { rAF = 0; lire(); }); }, { passive: true });
+    new ResizeObserver(() => { lire(); placerCurseur(); }).observe(piste);
     const aller = (i: number) => {
-      const c = planches[Math.max(0, Math.min(planches.length - 1, i))];
-      const marge = parseFloat(getComputedStyle(piste).paddingLeft) || 0;
-      piste.scrollTo({ left: piste.scrollLeft + c.getBoundingClientRect().left - piste.getBoundingClientRect().left - marge, behavior: 'smooth' });
+      vise = Math.max(0, Math.min(planches.length - 1, i));
+      const c = planches[vise];
+      const lisse = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      piste.scrollTo({ left: cible(c), behavior: lisse ? 'smooth' : 'auto' });
     };
-    const ratios = new Map<Element, number>();
-    const io = new IntersectionObserver((entrees) => {
-      entrees.forEach((x) => ratios.set(x.target, x.intersectionRatio));
-      const i = planches.findIndex((p) => (ratios.get(p) ?? 0) >= 0.9);
-      if (i !== -1) marquer(i);
-    }, { root: piste, threshold: [0, 0.5, 0.9, 1] });
-    planches.forEach((p) => io.observe(p));
-    marquer(0);
+    piste.addEventListener('scrollend', () => { vise = -1; });
+    const depuis = () => (vise >= 0 ? vise : actif);
+    lire();
     boutons.forEach((b) => b.addEventListener('click', () => aller(Number(b.dataset.aller))));
-    pas.forEach((b) => b.addEventListener('click', () => aller(actif + Number(b.dataset.pas))));
+    pas.forEach((b) => b.addEventListener('click', () => aller(depuis() + Number(b.dataset.pas))));
     piste.addEventListener('keydown', (ev) => {
       if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
       ev.preventDefault();
-      aller(actif + (ev.key === 'ArrowRight' ? 1 : -1));
+      aller(depuis() + (ev.key === 'ArrowRight' ? 1 : -1));
+    });
+    // Un lien ou un bouton focalisé dans une planche : la planche vient au centre.
+    piste.addEventListener('focusin', (ev) => {
+      const p = planches.findIndex((x) => x !== ev.target && x.contains(ev.target as Node));
+      if (p !== -1 && p !== actif) aller(p);
     });
     // Glisser à la souris (le doigt utilise le défilement natif).
     let depart: { x: number; s: number } | null = null;
@@ -69,7 +100,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       const d = ev.clientX - depart.x;
       if (Math.abs(d) > 5) { glisse = true; piste.classList.add('est-glisse'); piste.scrollLeft = depart.s - d; }
     });
-    window.addEventListener('pointerup', () => { depart = null; piste.classList.remove('est-glisse'); });
+    window.addEventListener('pointerup', () => {
+      if (!depart) return;
+      depart = null;
+      if (glisse) { piste.classList.remove('est-glisse'); aller(actif); }
+    });
     piste.addEventListener('click', (ev) => { if (glisse) { ev.preventDefault(); glisse = false; } }, true);
     piste.addEventListener('dragstart', (ev) => ev.preventDefault());
   }

@@ -3,6 +3,7 @@
 import Base from '../layouts/Base.astro';
 import Rangee from '../components/Rangee.astro';
 import Portrait from '../components/Portrait.astro';
+import Entrees from '../components/Entrees.astro';
 import { e, tel } from '../data/site';
 import { cabinet, consultants, references, transactionsDe, expertise, premierEntretien } from '../data/metier';
 import { etapesDe, ETAPES_LEVEE, VOISINES } from '../data/planches';
@@ -42,8 +43,14 @@ const index = [...etapes.map((x) => x.nom), ...levees.map((l) => l.nom), 'Votre 
       <h2 id="titre-rangee" class="sr-only">Lever des fonds, planche après planche</h2>
       <Rangee nom="Planches de la levée de fonds" etapes={index}>
         {etapes.map((x, i) => (
-          <li class="planche planche--colonne">
+          <li class:list={['planche planche--colonne planche--etape', { 'planche--signature': /roadshow/i.test(x.nom) }]}>
             <p class="planche__tete"><span class="planche__num">{num(i)}</span><span class="planche__phase">{x.phase}</span></p>
+            <ol class="planche__route" aria-hidden="true">
+              {etapes.map((y, j) => (
+                <li class:list={{ 'est-faite': j < i, 'est-ici': j === i, 'est-relais': j > 0 && y.phase !== etapes[j - 1].phase }}
+                  style={`--j:${j}`}></li>
+              ))}
+            </ol>
             <h3 class="planche__titre">{x.nom}</h3>
             {ETAPES_LEVEE[x.nom] && <p class="planche__texte planche__bas">{ETAPES_LEVEE[x.nom]}</p>}
           </li>
@@ -77,7 +84,7 @@ const index = [...etapes.map((x) => x.nom), ...levees.map((l) => l.nom), 'Votre 
       <h2 class="section__titre">À côté de la levée</h2>
       <ul class="trio">
         {autres.map((x) => (
-          <li class="planche planche--colonne" data-motion>
+          <li class="planche planche--colonne" data-entree>
             <h3 class="sous-titre">{x.nom}</h3>
             <p>{VOISINES[x.id] ?? x.resume}</p>
             <p class="planche__bas"><a class="lien" href={u(`/expertises/${x.id}/`)}>{fr(`Voir le déroulé : ${x.nom.toLowerCase()}`)}</a></p>
@@ -89,7 +96,7 @@ const index = [...etapes.map((x) => x.nom), ...levees.map((l) => l.nom), 'Votre 
           <h3 class="sous-titre">{conseil.titre}</h3>
           {conseil.texte && <p>{conseil.texte}</p>}
           <ul class="registre liste-filets">
-            {conseil.expertises.map((id) => expertise(id)!).map((x) => <li><a class="lien" href={u(`/expertises/${x.id}/`)}>{x.nom}</a></li>)}
+            {conseil.expertises.map((id) => expertise(id)!).map((x) => <li data-entree><a class="lien" href={u(`/expertises/${x.id}/`)}>{x.nom}</a></li>)}
           </ul>
         </div>
       )}
@@ -100,7 +107,7 @@ const index = [...etapes.map((x) => x.nom), ...levees.map((l) => l.nom), 'Votre 
     <section class="section">
       <div class="enveloppe pile">
         <h2 class="section__titre">Qui monte sur la route avec vous</h2>
-        <div class="equipe">{associes.map((c) => <Portrait consultant={c} />)}</div>
+        <ul class="equipe">{associes.map((c) => <li data-entree><Portrait consultant={c} /></li>)}</ul>
         <p><a class="lien" href={u('/cabinet/')}>Toute l’équipe et ses parcours</a></p>
       </div>
     </section>
@@ -108,7 +115,7 @@ const index = [...etapes.map((x) => x.nom), ...levees.map((l) => l.nom), 'Votre 
 
   <section class="section">
     <div class="enveloppe">
-      <div class="planche duo">
+      <div class="planche duo" data-entree>
         <div class="pile">
           <h2 class="section__titre">{cabinet.contact_invitation?.titre ?? 'Demandez un entretien'}</h2>
           {cabinet.contact_invitation?.texte && <p>{cabinet.contact_invitation.texte}</p>}
@@ -127,4 +134,5 @@ const index = [...etapes.map((x) => x.nom), ...levees.map((l) => l.nom), 'Votre 
       </div>
     </div>
   </section>
+  <Entrees />
 </Base>

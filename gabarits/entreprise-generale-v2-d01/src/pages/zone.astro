@@ -6,7 +6,7 @@ import FilAriane from '../components/FilAriane.astro';
 import Faq from '../components/Faq.astro';
 import Horaires from '../components/Horaires.astro';
 import { site, e, adresseLigne, tel } from '../data/site';
-import { fr, de } from '../lib/fr';
+import { fr, de, liste } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
 const adresse = adresseLigne();
@@ -17,18 +17,41 @@ const entrees = (site.zone?.communes ?? []).map((c) => {
   const i = commune ? c.indexOf(commune) : -1;
   return i < 0 ? { avant: c, ville: null, apres: '' } : { avant: c.slice(0, i), ville: commune, apres: c.slice(i + (commune?.length ?? 0)) };
 });
+// Schéma de situation (géographie publique, pas une donnée du client) : projection simple lon/lat → SVG.
+const X = (lon: number) => Math.round(((lon - 3.2) / 2.5) * 600);
+const Y = (lat: number) => Math.round(((50.9 - lat) / 1.0) * 400);
+const zonesCarte = [
+  { nom: 'Brabant wallon', lon: 4.58, lat: 50.67, r: 46, cle: /brabant/i },
+  { nom: 'Hainaut', lon: 3.95, lat: 50.42, r: 92, cle: /hainaut/i },
+  { nom: 'Province de Namur', lon: 4.85, lat: 50.2, r: 96, cle: /namur/i },
+].filter((z) => (site.zone?.communes ?? []).some((c) => z.cle.test(c)));
 ---
 <Base title="Zone d’intervention" type="page" ariane={ariane}
   description={fr(`La zone d'intervention ${de(e.nom)} : les communes et provinces où l'équipe réalise ses chantiers, et son siège.`)}>
   <section class="section zone">
     <div class="enveloppe">
       <FilAriane etapes={ariane} />
-      <h1>Zone d’intervention</h1>
-      {entrees.length > 0 && (
-        <ol class="zones">
-          {entrees.map((z, i) => <li><span class="coord">{String(i + 1).padStart(2, '0')}</span><span class="cond">{z.avant}{z.ville && <span class="mot-ville">{z.ville}</span>}{z.apres}</span></li>)}
-        </ol>
-      )}
+      <div class="zone__grille">
+        <div>
+          <h1>Zone d’intervention</h1>
+          {entrees.length > 0 && (
+            <ol class="zones">
+              {entrees.map((z, i) => <li><span class="coord">{String(i + 1).padStart(2, '0')}</span><span class="cond">{z.avant}{z.ville && <span class="mot-ville">{z.ville}</span>}{z.apres}</span></li>)}
+            </ol>
+          )}
+        </div>
+        {zonesCarte.length > 0 && commune && (
+          <figure class="carte">
+            <svg viewBox="0 0 600 400" role="img" aria-label={fr(`Schéma de situation : ${commune} et ${liste(zonesCarte.map((z) => z.nom))}`)}>
+              {zonesCarte.map((z) => <circle cx={X(z.lon)} cy={Y(z.lat)} r={z.r} class="carte__zone" />)}
+              {zonesCarte.map((z) => <text x={X(z.lon)} y={Y(z.lat) + (z.cle.test('namur') ? 52 : 0)} text-anchor="middle" class="carte__nom">{z.nom}</text>)}
+              <circle cx={X(4.795)} cy={Y(50.44)} r="7" class="carte__point" />
+              <text x={X(4.795) + 14} y={Y(50.44) + 5} class="carte__ville">{commune}</text>
+            </svg>
+            <figcaption>{fr('Schéma de situation, sans échelle : le siège et les provinces où l’équipe travaille.')}</figcaption>
+          </figure>
+        )}
+      </div>
     </div>
   </section>
   <section class="section">
@@ -53,12 +76,26 @@ const entrees = (site.zone?.communes ?? []).map((c) => {
   {questions.length > 0 && <section class="section"><div class="enveloppe deux"><Faq items={questions} /></div></section>}
 </Base>
 <style>
-  .zone h1 { font-size: var(--t-xl); }
+  .zone h1 { font-size: clamp(3rem, 12vw, 4.5rem); }
   .zones { margin-top: 1.5rem; }
+  .zone__grille { display: grid; gap: 2.5rem; }
+  .carte svg { width: 100%; height: auto; display: block; }
+  .carte__zone { fill: rgb(237 232 225 / 0.06); stroke: var(--c-ligne); stroke-width: 1.5; }
+  .carte__nom { fill: var(--c-discret); font: 600 18px var(--f-texte); paint-order: stroke; stroke: var(--c-fond); stroke-width: 4px; }
+  .carte__point { fill: var(--c-accent); }
+  .carte__ville { fill: var(--c-texte); font: 800 26px var(--f-titre); text-transform: uppercase; paint-order: stroke; stroke: var(--c-fond); stroke-width: 5px; }
+  /* Le SVG se réduit sous 1024 px : étiquettes agrandies pour rester à 13 px au moins à 360. */
+  @media (max-width: 1023px) { .carte__nom { font-size: 34px; } .carte__ville { font-size: 40px; } }
+  .carte figcaption { margin-top: 0.5rem; font-size: 0.9375rem; color: var(--c-discret); }
   .zones li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: center; border-top: 1px solid var(--c-ligne); padding-block: 0.4rem 0.2rem; }
   .zones li:last-child { border-bottom: 1px solid var(--c-ligne); }
-  .zones .cond { font-size: clamp(2rem, 9vw, 3.5rem); }
+  .zones .cond { font-size: clamp(1.75rem, 7vw, 2.75rem); }
   .discret { color: var(--c-discret); font-size: 0.875rem; }
   .zone__reponse { font-size: var(--t-m); max-width: 40ch; }
-  @media (min-width: 1024px) { .zones .cond { font-size: clamp(3.5rem, 5.6vw, 5.25rem); } .zones li { grid-template-columns: 4rem minmax(0, 1fr); } }
+  @media (min-width: 1024px) {
+    .zone h1 { font-size: clamp(4rem, 6vw, 5.5rem); }
+    .zones .cond { font-size: clamp(2.25rem, 3.2vw, 3rem); }
+    .zones li { grid-template-columns: 4rem minmax(0, 1fr); }
+    .zone__grille { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: 3rem; align-items: center; }
+  }
 </style>

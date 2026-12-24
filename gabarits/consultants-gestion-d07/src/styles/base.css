@@ -168,6 +168,14 @@ h3, h4 { letter-spacing: 0; }
 .entete__action { background: #fff; color: var(--encre); border-color: #fff; font-weight: 500; }
 .entete__panneau { background: var(--encre); }
 .entete__panneau li + li { border-top-color: rgb(255 255 255 / 0.25); }
+.entete__nav a { white-space: nowrap; }
+/* 1024-1279 : six liens, téléphone et action longue ne tiennent pas, le nom serait tronqué */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .entete__appel .entete__long { display: none; }
+  .entete__appel .entete__court { display: inline; }
+  .entete__nav ul { gap: calc(var(--u) * 1.75); }
+  .entete__nom { overflow: visible; }
+}
 .pied { border-top: 0; font-size: 0.9375rem; }
 .pied__nom { font-family: var(--f-titre); font-size: var(--t-l); }
 
@@ -182,7 +190,7 @@ h3, h4 { letter-spacing: 0; }
 .bande__tete { display: flex; flex: 1 0 auto; margin: 0; font-size: 1rem; }
 .bande__bouton { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0.25rem; min-height: 0; padding: 0.75rem var(--marge); border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
 .bande__bouton:focus-visible { outline-offset: -6px; }
-.bande__nom { font-family: var(--f-texte); font-weight: 500; font-size: 0.9375rem; letter-spacing: 0; }
+.bande__nom { font-family: var(--f-texte); font-weight: 500; font-size: 1rem; letter-spacing: 0; }
 .bande__question { font-family: var(--f-titre); font-size: clamp(1.375rem, 0.55rem + 2.4vw, 2.875rem); line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
 @media (hover: hover) { .bande__bouton:hover .bande__question { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; } }
 @media (min-width: 900px) {
@@ -202,10 +210,24 @@ html.js .bande.est-ouverte .bande__panneau { display: grid; }
 .bande.est-ouverte { min-height: calc(100svh - var(--entete-h) - 24px); }
 .bande.est-ouverte .bande__tete { flex: 0 0 auto; }
 .bande.est-ouverte .bande__bouton { padding-block: calc(var(--u) * 4); }
-.bande.est-filet { flex: 0 0 8px; height: 8px; overflow: hidden; }
-.bande.est-filet .bande__tete { height: 8px; }
-.bande.est-filet .bande__bouton { height: 8px; padding-block: 0; overflow: hidden; }
+.bande.est-filet { flex: 0 0 8px; height: 8px; overflow: hidden; transition: flex-basis 0.2s ease, height 0.2s ease; }
+.bande.est-filet .bande__tete { flex: 1 1 auto; min-height: 0; height: 100%; }
+.bande.est-filet .bande__bouton { height: 100%; padding-block: 0; overflow: hidden; align-content: center; }
 .bande.est-filet .bande__bouton > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Filet survolé ou atteint au clavier : il s'élargit et dit son nom */
+.heros:not(.en-mouvement) .bande.est-filet:is(:hover, :focus-within) { flex-basis: 2rem; height: 2rem; }
+.heros:not(.en-mouvement) .bande.est-filet:is(:hover, :focus-within) .bande__nom { position: static; width: auto; height: auto; clip-path: none; font-size: 0.875rem; line-height: 1; }
+
+/* Signature en mouvement : hauteurs pilotées par Bandes.astro (Web Animations), contenu rogné */
+.heros.en-mouvement .heros__encre, .heros.en-mouvement .bande { overflow: clip; min-height: 0; flex-basis: auto; }
+.bande.est-filet.se-replie .bande__tete { flex: 1 0 auto; height: auto; }
+.bande.est-filet.se-replie .bande__bouton { height: auto; padding-block: 0.75rem; overflow: visible; }
+.bande.est-filet.se-replie .bande__bouton > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+
+/* Avant le choix, la bande survolée prend un peu de place aux autres ; appui : l'aplat fonce */
+.heros:not(.a-choisi) .bande { transition: flex-grow 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (hover: hover) { .heros:not(.a-choisi, .en-mouvement) .bande:has(.bande__bouton:hover) { flex-grow: 1.6; } }
+.bande__bouton:active { background-color: rgb(0 0 0 / 0.1); }
 .a-choisi .heros__encre { padding-block: var(--u); }
 .a-choisi .heros__sous { display: none; }
 .bandes__retour { background: var(--encre); color: #fff; padding: var(--u) var(--marge); max-width: none; --focus: var(--focus-sombre); }
@@ -241,6 +263,7 @@ html.js .bande.est-ouverte .bande__panneau { display: grid; }
 
 .portraits { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); }
 .portraits > * { flex: 1 1 9rem; }
+@media (max-width: 599px) { .portraits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 .equipe { display: grid; gap: calc(var(--u) * 5) calc(var(--u) * 3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); align-items: start; margin-top: calc(var(--u) * 4); }
 .equipe article { border-top: 2px solid var(--encre); padding-top: var(--u); }
 .equipe article p { font-size: 0.9375rem; }
@@ -323,3 +346,36 @@ html.js .bande.est-ouverte .bande__panneau { display: grid; }
 .fiche dd { margin: 0; }
 .appel-bande { background: var(--aplat); color: var(--sur-aplat); padding-block: calc(var(--u) * 8); }
 .appel-bande--pleine { min-height: calc(100svh - var(--entete-h)); display: grid; align-content: center; }
+
+/* Entrées M1 de l'accueil : cascade propre, sans le filet de 2,5 s du socle (Cascade.astro) */
+html.motion [data-motion='cascade']:not(.est-visible) { opacity: 1; translate: none; }
+html.motion [data-motion='cascade'] > * { transition: opacity 0.6s ease, translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--r, 0) * 90ms); }
+html.motion [data-motion='cascade']:not(.est-vu) > * { opacity: 0; translate: 0 1.5rem; }
+
+/* 390 : h1 en 32 px, quatre bandes qui tiennent dans l'écran */
+@media (max-width: 599px) {
+  .heros h1 { font-size: 2rem; line-height: 1.05; }
+  .heros__sous { font-size: 1rem; }
+  .bande.est-ouverte .bande__bouton { padding-block: calc(var(--u) * 3); }
+}
+
+/* ---- d07 phase 2b : pages intérieures ---- */
+/* Déroulé rédigé (fiches sans déroulé publié) : même filet de 4 px, une phrase par temps. */
+.deroule--redige p { max-width: 42ch; }
+/* Bandes voisines : la signature à petite échelle, une bande pleine largeur par fiche sœur. */
+.voisines { padding-block: calc(var(--u) * 6) calc(var(--u) * 8); }
+.voisines__titre { font-size: var(--t-l); margin-bottom: calc(var(--u) * 1.5); }
+.voisines li { background: var(--aplat); color: var(--sur-aplat); }
+.voisines li + li { border-top: 1px solid rgb(255 255 255 / 0.5); }
+.voisines__lien { display: block; color: inherit; text-decoration: none; transition: padding-block 350ms cubic-bezier(0.7, 0, 0.25, 1); padding-block: calc(var(--u) * 1.5); }
+.voisines__dedans { display: flex; justify-content: space-between; align-items: baseline; gap: var(--u); font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.1; }
+.voisines__lien:hover, .voisines__lien:focus-visible { padding-block: calc(var(--u) * 2.5); }
+.voisines__lien:hover .voisines__dedans > span:first-child { text-decoration: underline; text-underline-offset: 0.15em; text-decoration-thickness: 2px; }
+.voisines__lien:focus-visible { outline: 3px solid var(--sur-aplat); outline-offset: -6px; }
+@media (prefers-reduced-motion: reduce) { .voisines__lien { transition: none; } }
+/* /contact : intitulé des bureaux à l'échelle de la colonne latérale. */
+.bureaux__titre { font-size: var(--t-l); margin-block: calc(var(--u) * 3) var(--u); }
+
+/* Pages courtes (404) : le pied reste en bas de fenêtre, sans bande nue sous le pied KYW. */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+main { flex: 1 0 auto; }

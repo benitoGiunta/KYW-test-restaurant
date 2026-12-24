@@ -9,12 +9,14 @@
 
 ## Système
 - Couleurs : fond #ECEDEA, papier (ligne ouverte) #F8F8F6, encre #1C1E1D, secondaire #55585A, filet #C8CBC7,
-  lichen #7C8A2E (uniquement le trait sous le numéro actif, jamais de texte).
+  olive encre #5C6721 (69° : numéros de l'index, bouton principal, jauge ; 5,8:1 sur papier, 5,2:1 sur pierre),
+  lichen #7C8A2E (traits : sous le numéro actif, filet de la ligne ouverte ; jamais de texte), filets de l'index en
+  lichen pâle #AAB27A. Correction de diversité (planche des heros, tour 1) : l'olive de la matrice est visible.
 - Typo : Hanken Grotesk (Google Fonts, fichier variable unique `public/fonts/hanken-grotesk-variable.woff2`,
   graisses 400 à 600), chiffres tabulaires. Titres et lignes 500/600, texte 400.
 - Grille : 12 colonnes ; numéro col. 1, titre 2 à 7, mentions 8 à 10, tranches 11 et 12 ; bande ouverte bord à bord.
   Sous 900 px : numéro + une colonne.
-- Rythme : lignes de 72 px, filets de 1 px ; sections courtes. Radius 0, aucune ombre, aucune texture.
+- Rythme : lignes de 72 px, filets de 1 px, bande ouverte de 200 px (310 px dès 900 px) ; sections courtes. Radius 0, aucune ombre, aucune texture.
 
 ## Mouvement (M1, phase 2)
 - Signature (Ouvrir.astro, Web Animations, aucun moteur) : chaque bascule est un FLIP de 560 ms,
@@ -75,7 +77,8 @@ page. Le titre compte les réalisations au build.
 - Aucun visage ni avatar (Personne.astro) ; aucun compteur, étoile ni icône de métier.
 - annexe-05 et neuf-01 : pas de tranche sur l'accueil fermé (`data-reservee`), seulement ligne ouverte.
 - Titre : nombre lu dans les données (`realisations.length`, écrit en lettres).
-- La photo ne se superpose jamais à la liste ; ligne 02 ouverte au chargement, annexe-02 en tête.
-- Fond gris pierre, encre neutre, lichen réservé au trait.
+- La photo ne se superpose jamais à la liste ; ligne 02 ouverte au chargement, annexe-04 (annexe montée vue du jardin)
+  en tête, annexe-02 et -03 ensuite, gros œuvre annexe-07 et -06 en fin de bande (`OUVERTURE.fin`, accueil seulement).
+- Fond gris pierre, encre neutre ; olive pour numéros, bouton et filets, lichen pour les traits.
 - Tranches 24 px (11 px à 390) : mêmes éléments que la bande (préparé pour le FLIP de la phase 2).
 - « Ouvrir une réalisation » visible sans défiler à 1440×900 et 390×844.

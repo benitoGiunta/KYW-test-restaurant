@@ -43,6 +43,7 @@ export const reperes: Record<string, { titre: string; texte: string[]; questions
 
 // Les temps de la méthode : titres du dossier ; phrases tirées d'exemples.json (usage methode), sans durée ni livrable.
 export const gloses: Record<string, string> = {
+  'Bouclage (le « closing »)': fr('Les conditions convenues sont vérifiées, les documents définitifs signés, le prix réglé : la propriété change de mains.'),
   'Réflexion': fr('Céder tout ou partie, à qui, à quel moment, et ce que vous en attendez pour vous comme pour l’entreprise : le cap se fixe ici.'),
   'Préparation': fr('Analyse, valorisation, documents de présentation : ce qu’un acquéreur ou un investisseur devra lire pour se décider.'),
   'Mise en œuvre': fr('Contacts, échanges, négociations jusqu’aux conventions. Nous faisons avancer au même pas avocats, comptables et banques.'),

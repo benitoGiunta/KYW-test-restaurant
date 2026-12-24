@@ -42,3 +42,16 @@
 - Trois actions d'appel au premier écran de bureau (en-tête, bouton, colonne) : imposées par le cahier.
 - L'aperçu de bureau est placé par JS (`--y`) ; sans JS il retombe sur `--i × 4rem`. Le suivi au défilement ne démarre qu'au premier défilement : au repos « Aménagements intérieurs » reste active.
 - M1 révèle tout `[data-motion]` après 2,5 s : une entrée en bas de page est invisible pour qui défile lentement ; le numéro de fin passe donc par `animation-timeline: view()`.
+
+## Fait (phase 3, essai 1, étape build, 24/12/2026)
+- Captures complètes (`qa/captures`, ~3 à 5 min par état), contrôle `qa/controle-build.json` : 0 FAIL, 4 WARN (justifiés dans RAPPORT.md).
+- Corrigé : numéro de fin invisible en pleine page (`NumeroGeant`, départ à opacité 0,3).
+- `apercu.png`, `FICHE.md`, `RAPPORT.md` écrits. Rien de commité.
+
+## Fait (révision 1, 24/12/2026)
+- `JURY-1.md` (verdict calculé recopié), `REVISION-1.md` (correction par correction, preuves).
+- Numéro en deux lignes pleines / une ligne, devis avec formulaire au premier écran, accueil recomposé (photo moitié droite), galeries pleine largeur, liste à pleine luminosité, bascule avant/pendant/après, entreprise et zone recomposées, gris éclairci.
+- Build OK ; `qa/controle-revision.json` : 0 FAIL, 15 WARN (cliché ×2 faits du client ; page-pauvre ×13 : redites et légendes retirées à la demande du jury, aucune donnée à ajouter). `apercu.png` recopié. Rien de commité.
+
+## Reste
+- Récit des chantiers et communes desservies : en attente du client (`a-demander-au-client.md`).

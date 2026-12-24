@@ -8,6 +8,7 @@ const R: Record<string, Repere[]> = {
   'annexe-05': [{ x: 20, y: 39, t: 'bardage bois' }, { x: 42, y: 56, t: 'baies coulissantes posées' }, { x: 74, y: 60, t: 'panneaux gris' }, { x: 86, y: 88, t: 'grands carreaux clairs' }],
   'annexe-08': [{ x: 22, y: 62, t: 'sous-face en bois' }, { x: 43, y: 38, t: 'détail d’angle' }, { x: 82, y: 30, t: 'bardage en bois clair' }],
   'annexe-07': [{ x: 12, y: 66, t: 'terre de fouille' }, { x: 28, y: 41, t: 'structure métallique' }, { x: 80, y: 48, t: 'élévation en blocs' }],
+  'annexe-06': [{ x: 22, y: 31.5, t: 'portique métallique' }, { x: 13, y: 45, t: 'murs en blocs' }, { x: 58, y: 54, t: 'étais' }, { x: 73.5, y: 72, t: 'baie courbe en attente' }],
   'annexe-02': [{ x: 9, y: 52, t: 'brique foncée' }, { x: 74, y: 58, t: 'ouvertures sans menuiseries' }, { x: 86, y: 86, t: 'pelouse' }],
   'annexe-03': [{ x: 22, y: 88, t: 'terre nue' }, { x: 45, y: 55, t: 'baies sans menuiseries' }, { x: 66, y: 34, t: 'volume d’angle' }, { x: 89, y: 40, t: 'brique foncée' }],
   'annexe-04': [{ x: 31, y: 52, t: 'menuiseries non posées' }, { x: 49, y: 40, t: 'brique foncée' }, { x: 66, y: 80, t: 'terre nue' }],

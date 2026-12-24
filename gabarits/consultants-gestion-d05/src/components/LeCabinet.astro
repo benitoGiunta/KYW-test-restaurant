@@ -4,9 +4,10 @@
 import { site } from '../data/site';
 import { cabinet, expertise } from '../data/metier';
 import { fr } from '../lib/fr';
+import { texteDesTemps } from '../data/voix';
 import { u } from '../lib/url';
-interface Props { troisieme: 'atouts' | 'metiers' }
-const { troisieme } = Astro.props;
+interface Props { troisieme: 'atouts' | 'metiers'; methode?: 'titres' | 'detaillee' }
+const { troisieme, methode = 'titres' } = Astro.props;
 ---
 <section class="section">
   <div class="enveloppe">
@@ -20,7 +21,9 @@ const { troisieme } = Astro.props;
       {site.methode && (
         <div class="pile">
           <h2 class="bloc">{fr('Les cinq temps d’un projet')}</h2>
-          <ol class="lignes">{site.methode.map((m) => <li>{m.titre}</li>)}</ol>
+          <ol class="lignes">{site.methode.map((m, i) => (methode === 'detaillee' && texteDesTemps[i]
+            ? <li><strong>{m.titre}</strong><br />{texteDesTemps[i]}</li>
+            : <li>{m.titre}</li>))}</ol>
         </div>
       )}
       {troisieme === 'atouts' && cabinet.atouts && cabinet.atouts_intro && (
@@ -34,7 +37,7 @@ const { troisieme } = Astro.props;
           <h2 class="bloc">{fr('Ce que fait le cabinet')}</h2>
           {cabinet.familles_services.map((f) => (
             <>
-              <p>{f.texte}</p>
+              <p class="bloc__famille">{f.titre}</p>
               <ul class="lignes">
                 {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => <li><a class="lien" href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></li>)}
               </ul>
@@ -47,4 +50,5 @@ const { troisieme } = Astro.props;
 </section>
 <style>
   .bloc { font-size: var(--t-m); }
+  .bloc__famille { font-weight: 500; margin-top: calc(var(--u) * 1.5); }
 </style>

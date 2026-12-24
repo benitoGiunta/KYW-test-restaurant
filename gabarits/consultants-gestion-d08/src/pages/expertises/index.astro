@@ -5,6 +5,7 @@ import FilAriane from '../../components/FilAriane.astro';
 import { e, tel } from '../../data/site';
 import { cabinet, expertises, expertise } from '../../data/metier';
 import { fr } from '../../lib/fr';
+import { VERBES_FICHE } from '../../data/voix';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
 const familles = (cabinet.familles_services ?? []).map((f) => ({ ...f, liste: f.expertises.map((id) => expertise(id)!).filter(Boolean) }));
@@ -24,13 +25,14 @@ const familles = (cabinet.familles_services ?? []).map((f) => ({ ...f, liste: f.
       <div class="enveloppe colonnes">
         <div class="pile">
           <h2 class="section__titre">{f.titre}</h2>
-          {f.texte && <p>{f.texte}</p>}
+          <p class="questions__compte">{fr(`${f.liste.length} questions, ${f.liste.length} phrases déjà commencées.`)}</p>
         </div>
         <ol class="questions">
           {f.liste.map((x) => (
             <li>
               <h3><a href={u(`/expertises/${x.id}/#phrase`)}>{x.problemes?.[0] ?? x.nom}</a></h3>
               <p><strong>{x.nom}.</strong>{' '}{x.resume?.endsWith('?') ? x.deroule?.join('. ') : x.resume}</p>
+              {VERBES_FICHE[x.id] && <p class="questions__phrase">{fr('Votre phrase commence ainsi : je souhaite')}{' '}<a class="trou-lien" href={u(`/expertises/${x.id}/#phrase`)}>{VERBES_FICHE[x.id]}</a></p>}
             </li>
           ))}
         </ol>

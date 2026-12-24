@@ -65,3 +65,26 @@ export function arcs(n: number, coupe: number | null = null, ouverture = 0): { d
     return res;
   });
 }
+
+/** Angle du milieu de chaque arc (degrés, 0 = haut), lu sur les tracés de `arcs` (même découpe). */
+export function milieux(n: number, coupe: number | null = null, ouverture = 0): number[] {
+  return arcs(n, coupe, ouverture).map((a) => {
+    const [x, y] = a.num;
+    return ((Math.atan2(y - 100, x - 100) * 180) / Math.PI + 90 + 360) % 360;
+  });
+}
+
+/**
+ * Chemin d'un libellé posé à l'extérieur de la couronne (textPath), centré sur l'angle `c`, sur ±`demi` degrés.
+ * En haut, sens horaire, lettres vers l'extérieur ; en bas, sens inverse (lecture de gauche à droite), lettres
+ * suspendues sous le cercle (dominant-baseline: hanging, classe `est-bas`).
+ */
+export function cheminLibelle(c: number, demi = 70): { d: string; bas: boolean } {
+  const bas = c > 95 && c < 265;
+  const r = bas ? RAYON_EXT + 4 : RAYON_EXT + 5;
+  const [de, a] = bas ? [c + demi, c - demi] : [c - demi, c + demi];
+  const [x1, y1] = point(r, de);
+  const [x2, y2] = point(r, a);
+  const grand = 2 * demi > 180 ? 1 : 0;
+  return { d: `M${x1} ${y1}A${r} ${r} 0 ${grand} ${bas ? 0 : 1} ${x2} ${y2}`, bas };
+}

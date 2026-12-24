@@ -1,5 +1,7 @@
 // Les six parties de la maison : une seule liste pour le dessin, les pastilles, les boutons, les panneaux et le devis.
-// Ordre = ordre d'activation au défilement (phase 2) : « murs » au repos (0 %), « intérieur » à 50 %, « terrasse » à 100 %.
+// Ordre = ordre d'activation au défilement : « toiture » au repos (0 %), « intérieur » à 50 %, « terrasse » à 100 %.
+// Révision heros (24/12) : toiture par défaut (sauge), la sélection porte le vert d'eau ; la toiture n'ouvre plus sur
+// transformation-08 ni -02 (photos d'ouverture de d06 et d10), murs ne répète plus transformation-03.
 import { site } from './site';
 import type { Service } from './types';
 import { fr } from '../lib/fr';
@@ -17,10 +19,10 @@ export interface Partie {
 }
 
 const brut: Omit<Partie, 'num'>[] = [
-  { id: 'murs', nom: 'Murs et baies', service: 'renovation', capacite: 'entreprise générale',
-    photos: ['photos/recadrages/transformation-04.webp', 'photos/recadrages/transformation-03.webp'] },
   { id: 'toiture', nom: 'Toiture et façade', service: 'toiture-facade', capacite: 'toiture, étanchéité',
-    photos: ['photos/recadrages/transformation-08.webp', 'photos/recadrages/transformation-02.webp'] },
+    photos: ['photos/recadrages/transformation-03.webp', 'photos/recadrages/transformation-08.webp'] },
+  { id: 'murs', nom: 'Murs et baies', service: 'renovation', capacite: 'entreprise générale',
+    photos: ['photos/recadrages/transformation-04.webp', 'photos/recadrages/transformation-01.webp'] },
   { id: 'interieur', nom: 'Intérieur (salle de bain et grenier)', service: 'interieur', capacite: 'plafonnage, cimentage, chape ; carrelage, marbre, pierre naturelle ; installation sanitaire',
     photos: ['photos/recadrages/direct-2592.webp', 'photos/recadrages/sanitaire-08.webp', 'photos/recadrages/sanitaire-06.webp'] },
   { id: 'dalle', nom: 'Dalle et égouttage', service: 'construction-neuve', capacite: 'gros œuvre',
@@ -32,7 +34,7 @@ const brut: Omit<Partie, 'num'>[] = [
 ];
 
 export const PARTIES: Partie[] = brut.map((p, i) => ({ ...p, num: i + 1, nom: fr(p.nom), capacite: fr(p.capacite) }));
-export const PARTIE_DEFAUT: IdPartie = 'murs';
+export const PARTIE_DEFAUT: IdPartie = 'toiture';
 export const partie = (id: IdPartie) => PARTIES.find((p) => p.id === id)!;
 export const serviceDe = (p: Partie): Service | null => site.services?.find((s) => s.id === p.service) ?? null;
 export const partieDuService = (id: string) => PARTIES.find((p) => p.service === id) ?? null;

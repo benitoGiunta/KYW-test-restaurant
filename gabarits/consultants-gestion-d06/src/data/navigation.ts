@@ -1,5 +1,6 @@
-// Navigation du site (arborescence de la fiche métier, pages à matière). L'en-tête porte la demande de proposition
-// (V2) ; le premier entretien (V1) est proposé dans les pages et sur /contact.
+// Navigation du site (arborescence de la fiche métier, pages à matière). L'en-tête porte le premier entretien (V1), premier
+// parcours essentiel et action des pages ; la proposition (V2) reste proposée dans les pages. Une direction
+// dont la conversion est V2 le remplace ici.
 import { u } from '../lib/url';
 import { parcours } from './site';
 import type { LienNav, Action } from '../components/EnTete.astro';
@@ -12,4 +13,4 @@ export const liens: LienNav[] = [
   { href: u('/contact/'), libelle: 'Contact' },
 ];
 
-export const action: Action | null = parcours('V2')?.formulaire ? { href: u('/proposition/'), libelle: 'Demander une proposition', court: 'Proposition' } : null;
+export const action: Action | null = parcours('V1')?.formulaire ? { href: u('/contact/'), libelle: 'Demander un entretien', court: 'Entretien' } : null;

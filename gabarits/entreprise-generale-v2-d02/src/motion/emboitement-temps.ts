@@ -1,8 +1,9 @@
 // Partition de l'emboîtement (bureau, html.motion) en vh de défilement : repos d'ouverture, puis une photo qui
-// s'ouvre tous les 50 vh (30 vh d'ouverture, 20 vh de repos), puis repos final. 5 photos : 25 + 4 × 50 + 20 = 245 vh.
-export const T0 = 25;
-export const PAS = 50;
-export const OUVERTURE = 30;
+// s'ouvre tous les 40 vh (25 vh d'ouverture, 15 vh de repos), puis repos final. 5 photos : 20 + 4 × 40 + 20 = 200 vh
+// (révision 1 : 245 vh jugés trop longs).
+export const T0 = 20;
+export const PAS = 40;
+export const OUVERTURE = 25;
 export const FIN = 20;
 
 /** Course totale de la section épinglée, en vh, pour n photos. */

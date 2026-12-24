@@ -68,3 +68,86 @@ export const questions: { q: string; r: string }[] = frProfond([
   { q: 'À quoi sert un premier échange ?', r: 'À comprendre votre projet, l’endroit où vous en êtes et ce que vous attendez d’un accompagnement. Vous en sortez avec une vue plus claire des étapes possibles.' },
   { q: 'Quand faut-il y penser ?', r: 'Bien avant la vente : plus la réflexion commence tôt, plus il reste de marge pour corriger ce qui peut l’être.' },
 ]);
+
+// Phase 2b : le témoin des pages intérieures (verbe posé sur la ligne de partage, à la jonction).
+// Études de cas : verbe de la source (titre ou intervention de references[]) ; les cinq passations reprennent le leur.
+export const temoins = frProfond({
+  expertises: 'soutenues par',
+  fiche: 'la main passe',
+  cabinet: 'tiennent le relais',
+  contact: 'à vous la parole',
+  proposition: 'en confiance',
+  perdu: 'par ici',
+  cas: {
+    'r-medic': 'ouvre son capital à',
+    'si-hbel-stassart': 'rejoint le groupe',
+    houppe: 'ouvre son capital',
+    solidfog: 'unit ses forces à',
+  } as Record<string, string>,
+});
+
+// Périmètre des expertises sans déroulé : le résumé de la source découpé en items (mêmes mots).
+export const perimetres: Record<string, { tete: string | null; items: string[] }> = frProfond({
+  'conseil-financier-strategique': { tete: 'Support du Board, CEO, CFO :', items: [
+    'gestion financière courante : reporting périodique, diagnostic spécifique ;',
+    'opérations de « haut de bilan » : partenariat, scission, acquisition, investissement, ouverture du capital, refinancement.',
+  ] },
+  'montage-financier': { tete: null, items: [
+    'Business plan',
+    'Modélisation de projets d’investissement',
+    'Analyse d’opportunité ou de faisabilité',
+    'Dossier de (re)financement, de levée de fonds, de rachat d’entreprise',
+  ] },
+  reporting: { tete: null, items: [
+    'Design et implémentation de systèmes de reporting financier',
+    'Tableaux de bord de gestion',
+    'Préparation de reportings périodiques',
+  ] },
+});
+
+// Expertises voisines : le lien est tiré du résumé ou du déroulé de la source (aucun fait ajouté).
+export const voisines: Record<string, { id: string; pourquoi: string }[]> = frProfond({
+  cession: [
+    { id: 'evaluation', pourquoi: 'La valorisation fait partie de la préparation.' },
+    { id: 'transmission-familiale', pourquoi: 'Quand le repreneur est un enfant de la famille.' },
+  ],
+  acquisition: [
+    { id: 'evaluation', pourquoi: 'La valorisation de la cible fait partie de l’action.' },
+    { id: 'montage-financier', pourquoi: 'Le financement du rachat demande un dossier chiffré.' },
+  ],
+  'transmission-familiale': [
+    { id: 'evaluation', pourquoi: 'Vente, donation ou succession partent d’une valeur.' },
+    { id: 'cession', pourquoi: 'Quand la relève n’est pas dans la famille.' },
+  ],
+  'levee-de-fonds': [
+    { id: 'montage-financier', pourquoi: 'Le business plan ouvre la préparation.' },
+    { id: 'evaluation', pourquoi: 'L’évaluation fait partie du dossier de présentation.' },
+  ],
+  'conseil-financier-strategique': [
+    { id: 'reporting', pourquoi: 'Le reporting périodique est la part courante de ces missions.' },
+    { id: 'acquisition', pourquoi: 'Une acquisition compte parmi les opérations de haut de bilan.' },
+    { id: 'levee-de-fonds', pourquoi: 'L’ouverture du capital et le refinancement aussi.' },
+  ],
+  evaluation: [
+    { id: 'cession', pourquoi: 'Avant de vendre : une fourchette pour négocier.' },
+    { id: 'acquisition', pourquoi: 'Avant d’acheter : la valeur de la cible.' },
+    { id: 'transmission-familiale', pourquoi: 'Avant de transmettre : une base pour la famille.' },
+  ],
+  'montage-financier': [
+    { id: 'levee-de-fonds', pourquoi: 'Le dossier de levée de fonds en fait partie.' },
+    { id: 'acquisition', pourquoi: 'Comme le dossier de rachat d’entreprise.' },
+  ],
+  reporting: [
+    { id: 'conseil-financier-strategique', pourquoi: 'Les reportings périodiques de la direction s’y préparent.' },
+    { id: 'montage-financier', pourquoi: 'Les mêmes chiffres nourrissent le business plan.' },
+  ],
+});
+
+// Publication du cabinet liée à une expertise (date de ressources[], qui l'identifie sans dépendre de la typographie du titre).
+export const lectures: Record<string, string[]> = {
+  cession: ['2020-11-04'],
+  acquisition: ['2019-09-26', '2025-11-19'],
+  'levee-de-fonds': ['2025-11-19'],
+  'montage-financier': ['2025-11-19'],
+  evaluation: ['2019-02-10'],
+};

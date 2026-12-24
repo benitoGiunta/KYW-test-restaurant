@@ -66,8 +66,7 @@ function emboiter(sec: HTMLElement) {
     sec.classList.add('emboitement--anime');
     activer(0);
     gsap.set(scene, { backgroundColor: couleurs[0] });
-    gsap.set(c.slice(2), { clipPath: 'inset(50%)' });
-    gsap.set(c[1], { clipPath: () => depart(1) });
+    gsap.set(c.slice(1), { clipPath: 'inset(50%)' });
     const total = course(n);
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
@@ -77,12 +76,14 @@ function emboiter(sec: HTMLElement) {
     for (let k = 1; k < n; k++) {
       const t = debut(k);
       const img = c[k].querySelector('img');
-      tl.fromTo(c[k], { clipPath: () => depart(k) }, { clipPath: 'inset(0%)', duration: OUVERTURE, ease: 'power1.inOut', immediateRender: false }, t);
+      // Au repos, la suivante est invisible (aucune vignette posée sur la photo) : elle naît au centre pendant le premier
+      // quart de l'ouverture jusqu'au rectangle de 18 %, puis grandit jusqu'à son cadre.
+      tl.fromTo(c[k], { clipPath: 'inset(50%)' }, { clipPath: () => depart(k), duration: OUVERTURE * 0.25, ease: 'power2.out', immediateRender: false }, t);
+      tl.to(c[k], { clipPath: 'inset(0%)', duration: OUVERTURE * 0.75, ease: 'power1.inOut' }, t + OUVERTURE * 0.25);
       // Contre-zoom léger, seulement si la photo reste sous sa largeur maximale (`--max`) une fois agrandie.
       const max = parseFloat(getComputedStyle(c[k]).getPropertyValue('--max')) || 0;
       if (img && c[k].offsetWidth * 1.18 <= max) tl.fromTo(img, { scale: 1.18 }, { scale: 1, duration: OUVERTURE, ease: 'power1.out', immediateRender: false }, t);
       if (couleurs[k] !== couleurs[k - 1]) tl.to(scene, { backgroundColor: couleurs[k], duration: OUVERTURE * 0.5 }, t + OUVERTURE * 0.25);
-      if (k + 1 < n) tl.set(c[k + 1], { clipPath: () => depart(k + 1) }, t + OUVERTURE);
     }
     tl.set({}, {}, total);
     return () => { sec.classList.remove('emboitement--anime'); lis.forEach((li) => li.classList.remove('est-active')); };

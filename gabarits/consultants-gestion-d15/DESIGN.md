@@ -14,8 +14,21 @@
 - Grille : 12 colonnes ; h1 sur 12 ; arche colonnes 4-9, largeur min(100 %, (100svh - en-tête) x 0,75) ; intro 1-3,
   approche 10-12. Rayon 0 partout sauf l'arche en plein cintre. Rythme lent (sections 4 à 8 rem).
 - Arche : `components/Arche.astro` (double liseré prune). Variantes : image, texte, pleine prune (fermée), vide.
-- Mouvement (M2) : phase 2 (ouverture au défilement, liseré canvas en bureau) ; en phase 1 seuls les `data-motion`
-  du socle (titres de section, cas).
+- Mouvement (M2), verbe « ouvrir » :
+  - Signature (bureau >= 1024 px, mouvement permis) : `data-motion="arche"` sur `.ouverture` → `motion/arche.ts`.
+    Le script en ligne qui suit la section pose `est-epinglee` avant le premier rendu (arche fermée d'emblée, filet
+    de 4 s si le pilote ne vient pas). Scène collante 100svh glissée sous l'en-tête (marge négative, en-tête dans son
+    padding), course 120vh ; un tween scrubé pose `--o` (0 → 1). Fenêtre = `clip-path: inset(… round 999px 999px 0 0)`
+    de 240 × 320 px à `--wf` × `--hf` (3:4, hauteur écran − en-tête − 3rem, largeur bornée à 50cqi − 72px pour garder
+    la colonne de l'approche libre entre 1024 et 1279 px) ; la photo descend à 0 % pour mettre les yeux au tiers haut
+    de la fenêtre. h1 : monte de 100 px et s'efface entre 20 et 45 % ; approche : entre entre 78 et 95 % ; légende
+    qui suit le bord droit de l'arche ; intro et action fixes en bas à gauche.
+  - Liseré : canvas 2D (double trait prune, 1 px sur le bord, 1,5 px au pas de 16 → 9 px en s'ouvrant), tracé en
+    1,1 s à l'arrivée depuis la base gauche. Mouvement au repos : le pas respire de ±1 px sur 6 s (gsap.ticker),
+    suspendu hors écran (IntersectionObserver).
+  - Sous 1024 px et mouvement réduit : disposition ouverte statique, liseré CSS fixe, aucun scrub (cahier).
+  - Ailleurs : `data-motion` du socle (titres de section, lignes de cas) ; survols : bouton qui se remplit d'encre,
+    noms de cas et services en prune soulignés.
 
 ## Wireframes
 ```

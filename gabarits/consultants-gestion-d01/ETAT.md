@@ -1,26 +1,70 @@
 # ETAT · consultants-gestion-d01 (2026-12-24)
 
 ## Fait · phase 1 (structure et contenu)
-- DESIGN.md, tokens + registre.css, `components/Registre.astro` (filtres, 10 lignes + « voir les 28 », détail déplié,
-  plein écran avec « Fermer » sous 860 px, Échap), `data/voix.ts`, toutes les pages (15).
-- Build OK ; controle-gabarit : 0 FAIL, 11 WARN (`controle.json`). Filtre « cession » -> 15, Yvelec se déplie,
-  0 erreur console, 0 débordement à 1440 et 390. Rien n'est commité.
+- DESIGN.md, tokens + registre.css, `components/Registre.astro`, `data/voix.ts`, toutes les pages (15).
+
+## Fait · phase 2 (signature, états, mouvement ; détail dans DESIGN.md § Phase 2)
+- Reprise après interruption : la fonction `afficher()` du registre avait disparu (ReferenceError, filtres et
+  « voir les 28 » inertes dans le dist commité) ; réécrite (filtre exact, 10 lignes au repos, zébrure recalculée,
+  compteur, bouton « voir les N » masqué une fois étendu ou filtré).
+- Moment : filtre = transition de vue du même document, séquencée sans superposition (sortantes 0,12 s, puis
+  glissement des gardées et de la section suivante, puis entrantes en fondu depuis la gauche, 28 ms par rang) ;
+  compteur en un pas ; trait de surligneur sur la première ligne retenue. `clip-path` d'inscription retiré
+  (texte coupé à 50 % à 390). Fiche : déroulé sous la ligne en bureau (puis ramenée dans l'écran), feuille plein
+  écran à 390 (Fermer, Échap, focus piégé).
+- États hover/focus par rôle, navigation « Registre (28) » sur toutes les pages, folios f° 01 à f° 05, filets
+  tracés (`view-timeline`, décor seul), total FUSACQ recomposé (f° 01, surligné, libellé en sans, < h1).
+- Preuves (scratchpad, non versionnées) : 1440 / 390 / reduced motion : repos 10 lignes, « cession » -> 15,
+  toutes -> 10, voir les 28 -> 28, Yvelec se déplie et se referme à Échap, 0 erreur console, 0 débordement ;
+  captures 0/50/100 % du filtre propres ; capture-gabarit accueil : 0 erreur.
+- controle-gabarit : 0 FAIL, 11 WARN (inchangés, `controle.json` recopié). Build OK. Rien n'est commité.
+
+## Fait · phase 2b (pages intérieures, 24/12)
+- `components/TeteRegistre.astro` : tête de toutes les pages intérieures = variante « page » de la signature. Folio en
+  marge (f° 06 expertises, f° 06.01-06.08 fiches, f° 07 cas, f° 08 cabinet, f° 09 contact, f° 10 proposition, f° 00
+  404 ; l'accueil garde f° 01-05), h1 à droite, puis UNE ligne d'écritures surlignée chartreuse (comptes calculés au
+  build : expertises/familles/opérations/cas ; famille, opérations au registre, cas, temps du déroulé ; cas par type ;
+  fondation, forme, personnes, bureaux ; premier entretien « sans engagement », bureaux, téléphone ; lignes à remplir).
+  Trait de surligneur à l'arrivée (`reg-surligner`, sous `html.motion`). Héros de l'accueil absent partout.
+- Premier bloc (px) 1440 / 390 : accueil 840 / 1268 ; expertises 494 / 592 ; cession 363 / 390 ; évaluation 438 / 491 ;
+  cas 360 / 423 ; cabinet 329 / 397 ; contact 329 / 424 ; proposition 407 / 490 ; 404 311 / 409. 0 débord, 0 erreur.
+- /expertises : chaque famille est un folio (f° 06.1, 06.2 : titre et texte en marge, table à droite).
+- Fiches : `Registre variante="fiche"` (colonne opération retirée, toujours la même) ; bloc « Repères » (3 lignes,
+  `voix.ts` → `reperes`, matière d'exemples.json et du résumé, sans fait) pour évaluation, montage, reporting, conseil
+  stratégique, transmission familiale ; texte de famille de l'aside reformulé (était copié de l'accueil).
+- /etudes-de-cas : le client est le h2 dans la ligne (summary) ; l'intitulé du registre n'est plus répété dans le
+  corps (phrases copiées), rôle en « Rôle du cabinet : … ». /cabinet : ligne d'équipe survolée surlignée + taquet.
+  /proposition : avertissement de confidentialité en tête, au-dessus du h1. 404 : 51 mots.
+- Mots visibles (controle) : cabinet 507, contact 295, accueil 374, cas 1140, expertises 335, acquisition 334,
+  cession 479, conseil stratégique 331, évaluation 329, levée 329, montage 338, reporting 334, transmission 316,
+  proposition 211, 404 51.
+- controle-gabarit : 0 FAIL, 2 WARN (11 avant), `controle.json` recopié. Build OK. Rien n'est commité.
 
 ## WARN restants (à justifier dans RAPPORT.md)
-- page-pauvre (6) : fiches d'expertise peu documentées, rien à inventer (le cahier l'admet).
-- phrases-copiees-accueil (4) : intitulés du registre et secteurs repris par les pages (le registre est la variante
-  de signature demandée), texte de famille du cabinet.
+- phrases-copiees-accueil (1) : /expertises/cession/ reprend 3 intitulés du registre visibles à l'accueil (le cahier
+  veut le registre pré-filtré sur la fiche : c'est la donnée même).
 - canonical-404 (1) : socle.
 
+## Fait · phase 3 (QA, étape build, essai 1)
+- En-tête 1024-1279 : nom écrasé à 0 px, corrigé dans `styles/registre.css` (« Appeler », liens insécables).
+- Rebuild, capture-gabarit complet (0 erreur), controle-gabarit : 0 FAIL, 2 WARN (`qa/controle-build.json`,
+  recopié dans `controle.json`). FICHE.md, RAPPORT.md, apercu.png écrits. Rien n'est commité.
+
+## Fait · révision 1 (jury p1, 24/12)
+- JURY-1.md (verdict calculé) et REVISION-1.md (27 corrections : 23 faites, 2 vérifiées sans changement, 2 non
+  faites faute de donnée ou déjà en place). Repères supprimés (voix.ts), compteur de cas = lignes dépliables, filtres
+  à la ligne, colonne année, rôle sous l'intitulé, f° 01 en très grand, `?operation=` filtre le registre de l'accueil,
+  grille folio sur /cabinet et les fiches, jaune réservé à l'action et à la sélection.
+- controle-gabarit : 0 FAIL, 3 WARN (`qa/controle-revision.json` → `controle.json`). Build OK. Rien n'est commité.
+
 ## Reste
-- Phase 2 : signature (resserrement 28 -> 15 au filtre, surlignage, dépliage), 0/50/100 % sur image fixe, états
-  hover/focus, accès permanent aux dernières opérations (« a_egaler » de l'étalon, non fait), compteur sans animation.
-  Le rythme des sections sous le registre reste sobre : à travailler (chiffre, familles).
-- Phase 2b : pages intérieures (rythme des têtes de page et des asides, formulaires).
-- Phase 3 : capture-gabarit complet, apercu.png, FICHE.md, RAPPORT.md.
+- Rien pour la phase 3 build.
 
 ## Pièges
-- Pendant phase 2 : ne pas mettre de `data-motion` ni de transform sur un ancêtre du registre (la fiche mobile est
-  en `position: fixed`).
-- Les lignes au-delà de 10 sont masquées par `[data-sup]` avant JS, puis par `hidden`.
+- Ne pas mettre de `data-motion` ni de transform sur un ancêtre du registre (fiche mobile en `position: fixed`).
+- Les lignes au-delà de 10 sont masquées par `[data-sup]` avant JS, puis par `hidden` (attribut retiré par afficher()).
 - Ligne surlignée au repos = la première (cahier : la 4e), pour rester visible à 390.
+- Un groupe de transition de vue sans `view-transition-class` garde l'animation par défaut (0,25 s sans délai) :
+  la section suivante et « voir les N » portent `reg-suite` pour suivre la séquence des lignes.
+- TeteRegistre filtre les écritures nulles ou à 0 : une fiche sans opération ni cas n'affiche que sa famille.
+- `.cas summary` : le h2 est le 2e enfant (les règles mobiles `span:nth-child` en dépendent).

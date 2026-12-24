@@ -1,41 +1,48 @@
 ---
-// /etudes-de-cas : references[] complet, une ligne par cas, le premier déplié.
+// /etudes-de-cas : references[] complet, une ligne par cas, toutes fermées à l'arrivée (sauf l'ancre visée).
 import Base from '../../layouts/Base.astro';
-import FilAriane from '../../components/FilAriane.astro';
+import TeteRegistre from '../../components/TeteRegistre.astro';
 import { e } from '../../data/site';
 import { references, transactions } from '../../data/metier';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+const parType = [...new Set(references.map((r) => transactions.find((t) => t.titre === r.titre)?.operation).filter(Boolean))]
+  .map((o) => ({ libelle: o as string, valeur: references.filter((r) => transactions.find((t) => t.titre === r.titre)?.operation === o).length }));
 const ligne = (titre: string) => transactions.find((t) => t.titre === titre) ?? null;
 ---
 <Base title="Études de cas" type="page" ariane={ariane}
   description={fr(`Cessions, acquisition et levées de fonds racontées par ${e.nom} : contexte, intervention du cabinet et suite de l’opération.`)}>
-  <section class="section tete-page">
-    <div class="enveloppe">
-      <FilAriane etapes={ariane} />
-      <h1>{fr('Études de cas, ligne par ligne')}</h1>
-      <p class="chapeau">{fr('Ouvrez une ligne : la situation de départ, le travail du cabinet, ce qui a suivi.')}</p>
-    </div>
-  </section>
+  <TeteRegistre ariane={ariane} folio="f° 07" rubrique="Études de cas"
+    ecritures={[{ libelle: 'cas', valeur: references.length }, ...parType]}>
+    <h1>{fr('Études de cas, ligne par ligne')}</h1>
+    <p class="chapeau">{fr('Ouvrez une ligne : la situation de départ, le travail du cabinet, ce qui a suivi.')}</p>
+  </TeteRegistre>
   <section class="section">
     <div class="enveloppe">
       <div class="lignes">
         {references.map((r, i) => (
-          <details class="cas" id={r.id} open={i === 0}>
+          <details class="cas" id={r.id}>
             <summary>
               <span class="note">{String(i + 1).padStart(2, '0')}</span>
-              <span class="cas__client">{r.client}</span>
+              <h2 class="cas__client">{r.client}</h2>
               <span>{r.secteur}</span>
               <span class="note">{ligne(r.titre)?.operation}</span>
             </summary>
             <div class="cas__corps">
-              <h2 class="mono" style="font-size: var(--t-l)">{r.titre}</h2>
-              {ligne(r.titre)?.role && <p class="note">{ligne(r.titre)!.role}</p>}
-              {r.contexte && <><h3 class="note">Contexte</h3><p>{r.contexte}</p></>}
-              {r.intervention && <><h3 class="note">Intervention</h3><p>{r.intervention}</p></>}
-              {r.resultat && <><h3 class="note">Résultat</h3><p>{r.resultat}</p></>}
-              <p><a class="bouton" href={u('/contact/')}>En parler avec un associé</a></p>
+              <div class="cas__recit">
+                {r.contexte && <><h3 class="note">Contexte</h3><p>{r.contexte}</p></>}
+                {r.intervention && <><h3 class="note">Intervention</h3><p>{r.intervention}</p></>}
+                {r.resultat && <><h3 class="note">Résultat</h3><p>{r.resultat}</p></>}
+                <p><a class="bouton bouton--principal" href={u('/contact/')}>En parler avec un associé</a></p>
+              </div>
+              <dl class="cas__meta">
+                {ligne(r.titre)?.operation && <div><dt>opération</dt><dd>{ligne(r.titre)!.operation}</dd></div>}
+                {ligne(r.titre)?.role && <div><dt>rôle du cabinet</dt><dd>{ligne(r.titre)!.role}</dd></div>}
+                {r.secteur && <div><dt>secteur</dt><dd>{r.secteur}</dd></div>}
+                {(r.annee ?? ligne(r.titre)?.annee) && <div><dt>année</dt><dd>{r.annee ?? ligne(r.titre)!.annee}</dd></div>}
+                {ligne(r.titre) && <div><dt>au registre</dt><dd><a class="lien" href={u(`/?operation=${encodeURIComponent(ligne(r.titre)!.operation)}#registre`)}>{fr(`n° ${String(transactions.indexOf(ligne(r.titre)!) + 1).padStart(2, '0')}`)}</a></dd></div>}
+              </dl>
             </div>
           </details>
         ))}

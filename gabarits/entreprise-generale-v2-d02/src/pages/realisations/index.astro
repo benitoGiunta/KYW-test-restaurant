@@ -12,6 +12,11 @@ import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
 const liste = site.realisations ?? [];
 const aplats = ['sable', 'blanc', 'beton', 'blanc'];
+// Révision 1 : trois mises en page qui tournent (grande photo pleine largeur, photo à gauche, photo à droite) et un
+// filtre par type de travaux (les types présents dans le dossier, avec leur nombre).
+const formes = ['large', 'gauche', 'droite'];
+const types = [...new Set(liste.map((r) => r.type).filter(Boolean))] as string[];
+const nb = (t: string) => liste.filter((r) => r.type === t).length;
 ---
 <Base title="Réalisations" type="liste" ariane={ariane} image={liste[0]?.photos?.[0] ?? null}
   description={fr(`Les réalisations ${de(e.nom)} en photos : constructions neuves, rénovations, extensions et intérieurs.`)}>
@@ -20,10 +25,16 @@ const aplats = ['sable', 'blanc', 'beton', 'blanc'];
       <FilAriane etapes={ariane} />
       <h1>Réalisations</h1>
       <p class="chapeau">{fr('Chaque chantier garde ses propres photos. Certaines montrent le travail fini, d\'autres le gros œuvre.')}</p>
+      {types.length > 1 && (
+        <div class="filtre" role="group" aria-label={fr('Filtrer par type de travaux')} data-filtre hidden>
+          <button type="button" class="filtre__bouton" data-type="" aria-pressed="true">{fr(`Tous (${liste.length})`)}</button>
+          {types.map((t) => <button type="button" class="filtre__bouton" data-type={t} aria-pressed="false">{fr(`${libelleType(t)} (${nb(t)})`)}</button>)}
+        </div>
+      )}
     </div>
   </section>
   {liste.map((r, i) => (
-    <section class="section registre" data-aplat={aplats[i % aplats.length]}>
+    <section class:list={['section registre', `registre--${formes[i % formes.length]}`]} data-aplat={aplats[i % aplats.length]} data-type={r.type ?? ''}>
       <div class="enveloppe duo">
         <div class="pile">
           {r.type && <p>{libelleType(r.type)}</p>}
@@ -37,7 +48,7 @@ const aplats = ['sable', 'blanc', 'beton', 'blanc'];
                 sizesSuivante="(min-width: 900px) 55vw, 100vw" />
             </a>
             <figcaption>
-              <span class="registre__avant">{statut(r.photos[0])}</span>
+              <span class="registre__avant">{r.slug === SLUG_CHANTIER ? statut(r.photos[0]) : sujet(r.photos[0])}</span>
               {r.photos[1] && <span class="registre__apres" aria-hidden="true">{r.slug === SLUG_CHANTIER ? statut(r.photos[1]) : sujet(r.photos[1])}</span>}
             </figcaption>
           </figure>
@@ -47,12 +58,39 @@ const aplats = ['sable', 'blanc', 'beton', 'blanc'];
   ))}
 </Base>
 
+<script>
+  const filtre = document.querySelector<HTMLElement>('[data-filtre]');
+  if (filtre) {
+    filtre.hidden = false;
+    const boutons = [...filtre.querySelectorAll<HTMLButtonElement>('[data-type]')];
+    const sections = [...document.querySelectorAll<HTMLElement>('section.registre')];
+    boutons.forEach((b) => b.addEventListener('click', () => {
+      const t = b.dataset.type ?? '';
+      boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      sections.forEach((s) => { s.hidden = Boolean(t) && s.dataset.type !== t; });
+    }));
+  }
+</script>
+
 <style>
   .registre__titre { font-size: var(--t-xl); }
   .registre__titre a { text-decoration: none; }
   .registre__titre a:hover { text-decoration: underline; }
   .registre__lien { display: block; }
   .registre :global(.gigogne) { max-width: min(var(--max), 800px); }
+  .filtre { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: var(--u); }
+  .filtre__bouton { min-height: 44px; padding: 0 1.1em; border: 1px solid var(--encre); border-radius: 999px; background: transparent; color: var(--encre); font: inherit; font-weight: 500; cursor: pointer; }
+  .filtre__bouton[aria-pressed='true'] { background: var(--encre); color: var(--blanc); }
+  .filtre__bouton:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+  @media (min-width: 900px) {
+    .registre--large .duo { grid-template-columns: minmax(0, 1fr); }
+    .registre--large figure { order: -1; }
+    .registre--large :global(.gigogne) { max-width: min(var(--max), 1200px); }
+    .registre--large .pile { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: calc(var(--u) * 3); align-items: baseline; }
+    .registre--large .pile > :first-child { grid-column: 1 / -1; }
+    .registre--gauche .duo { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .registre--gauche figure { order: -1; }
+  }
   /* Variante de la signature : la deuxième photo s'ouvre entière dans la première au survol ou au focus, et sa
      légende remplace celle de la première. */
   .registre__lien:is(:hover, :focus-visible) :global(.gigogne__suivante) { clip-path: inset(0); }

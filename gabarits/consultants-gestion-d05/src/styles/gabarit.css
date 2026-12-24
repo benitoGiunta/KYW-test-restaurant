@@ -20,6 +20,23 @@ h3, h4 { letter-spacing: 0; line-height: 1.15; font-weight: 700; }
   .colonnes > :last-child { padding-right: 0; }
 }
 
+/* Variante « page » de la signature (fiches d'expertise) : mêmes colonnes bord à bord, chacune coiffée du filet vert
+   des trois associés ; au survol ou au focus, la colonne s'élargit (1 → 1,45) et son filet passe de 3 à 8 px. */
+.colonnes--elargir > * { position: relative; }
+.colonnes--elargir > *::before { content: ''; position: absolute; inset: -2px 0 auto; height: 3px; background: var(--c-accent); transition: height 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.colonnes--elargir > :is(:hover, :focus-within)::before { height: 8px; }
+@media (min-width: 900px) {
+  .colonnes--elargir { display: flex; align-items: stretch; }
+  .colonnes--elargir > * { flex: 1 1 0; transition: flex-grow 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .colonnes--elargir > :first-child { flex-grow: 1.3; }
+  @media (hover: hover) { .colonnes--elargir > :hover { flex-grow: 1.45; } }
+  .colonnes--elargir > :focus-within { flex-grow: 1.45; }
+  .colonnes--elargir > :first-child::before { inset-inline: 0 calc(var(--u) * 2.5); }
+  .colonnes--elargir > :not(:first-child, :last-child)::before { inset-inline: calc(var(--u) * 2.5); }
+  .colonnes--elargir > :last-child:not(:first-child)::before { inset-inline: calc(var(--u) * 2.5) 0; }
+}
+@media (prefers-reduced-motion: reduce) { .colonnes--elargir > *, .colonnes--elargir > *::before { transition: none; } }
+
 /* Entête de page intérieure : titre à gauche sur 7 colonnes, chapô à droite */
 .tete { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2.5); align-items: end; }
 .tete > * { min-width: 0; }
@@ -37,3 +54,22 @@ h3, h4 { letter-spacing: 0; line-height: 1.15; font-weight: 700; }
 .appel-texte { display: inline-flex; align-items: center; min-height: 44px; }
 
 @media (max-width: 479px) { .entete__nom { font-size: 1.0625rem; } }
+
+/* Phase 2 · états par rôle, au verbe « élargir » : le filet vert s'épaissit (liens), l'aplat passe à l'encre (boutons). */
+.lien { text-underline-offset: 0.18em; transition: text-decoration-thickness 0.25s ease, text-underline-offset 0.25s ease; }
+@media (hover: hover) { .lien:hover { text-decoration-thickness: 4px; text-underline-offset: 0.24em; } }
+.bouton { transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease; }
+.bouton:active { translate: 0 1px; }
+
+/* Transition de vue entre documents : le portrait choisi devient l'en-tête de /cabinet/[id] (noms posés au pageswap).
+   Mouvement réduit : aucun élément nommé, fondu simple de la page. */
+@view-transition { navigation: auto; }
+::view-transition { background: var(--c-fond); }
+::view-transition-group(root) { animation-duration: 0.3s; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*.portrait), ::view-transition-group(*.nom) { animation-duration: 0.65s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+  ::view-transition-image-pair(*.portrait) { overflow: clip; }
+  ::view-transition-old(*.portrait), ::view-transition-new(*.portrait) { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 24%; }
+  ::view-transition-old(*.nom) { animation-duration: 0.25s; }
+}
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(root) { animation-duration: 0.2s; } }

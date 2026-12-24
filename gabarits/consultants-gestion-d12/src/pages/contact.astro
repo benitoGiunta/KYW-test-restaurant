@@ -3,6 +3,8 @@
 import Base from '../layouts/Base.astro';
 import Formulaire from '../components/Formulaire.astro';
 import FilAriane from '../components/FilAriane.astro';
+import TeteCollection from '../components/TeteCollection.astro';
+import Entrees from '../components/Entrees.astro';
 import MentionDonnees from '../components/MentionDonnees.astro';
 import { e, tel, parcours } from '../data/site';
 import { cabinet, premierEntretien } from '../data/metier';
@@ -13,12 +15,21 @@ const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
 ---
 <Base title="Demander un entretien" type="contact" ariane={ariane}
   description={fr(`Demandez un premier entretien sans engagement au cabinet ${e.nom} : décrivez votre projet de cession, de reprise ou de financement.`)}>
-  <div class="enveloppe tete-page pile">
+  <TeteCollection num={String(cabinet.bureaux?.length ?? 1).padStart(2, '0')} phase="Bureaux" colonnes={(cabinet.bureaux ?? []).map(() => ({}))} fonce etiquette="Téléphone et bureaux">
     <FilAriane etapes={ariane} />
     <h1>Demander un entretien</h1>
     {cabinet.contact_invitation?.phrase && <p class="chapeau">{cabinet.contact_invitation.phrase}</p>}
     {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
-  </div>
+    <Fragment slot="planche">
+      {cabinet.bureaux && (
+        <ol class="planche__liens" style={`--rangs:${Math.ceil(cabinet.bureaux.length / 2)}`}>
+          {cabinet.bureaux.map((b, j) => <li><a href="#bureaux"><span class="planche__liens-num">{String(j + 1).padStart(2, '0')}</span>{b.nom}</a></li>)}
+        </ol>
+      )}
+      {tel && <p><a class="bouton bouton--principal" href={tel.href}>Appeler le {tel.texte}</a></p>}
+    </Fragment>
+  </TeteCollection>
+
   <section class="section">
     <div class="enveloppe duo">
       <div class="planche pile">
@@ -27,13 +38,12 @@ const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
         <p><a class="lien" href={u('/proposition/')}>Demander plutôt une proposition écrite</a></p>
       </div>
       <aside class="pile" aria-label="Bureaux et téléphone">
-        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
         {cabinet.bureaux && (
           <>
-            <h2 class="section__titre">Les bureaux</h2>
+            <h2 class="section__titre" id="bureaux">Les bureaux</h2>
             <ul class="trio">
               {cabinet.bureaux.map((b) => (
-                <li class="planche pile">
+                <li class="planche pile" data-entree>
                   <h3 class="sous-titre">{b.nom}</h3>
                   <address>{b.rue}<br />{b.localite}</address>
                   {b.telephone && (b.nom === e.adresse?.commune || telHref(b.telephone) !== telHref(e.telephone ?? '')) && <p><a class="lien" href={telHref(b.telephone)}>{b.telephone}</a></p>}
@@ -45,4 +55,5 @@ const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
       </aside>
     </div>
   </section>
+  <Entrees />
 </Base>

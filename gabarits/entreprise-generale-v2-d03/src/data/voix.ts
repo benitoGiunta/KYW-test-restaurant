@@ -10,7 +10,9 @@ const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.{j
 /** Proportions réelles d'une photo et largeur d'affichage maximale (actifs.json). */
 export function cote(src: string): { ratio: number; max: number } {
   const meta = fichiers[`../${src.replace(/^\.?\//, '')}`]?.default;
-  const max = Math.min(site.actifs[src]?.largeur_max ?? Infinity, meta?.width ?? 640);
+  // Consigne du cahier : une photo d'intérieur n'est jamais affichée au-delà de 640 px.
+  const interieur = site.actifs[src]?.services?.includes('interieur') ? 640 : Infinity;
+  const max = Math.min(site.actifs[src]?.largeur_max ?? Infinity, meta?.width ?? 640, interieur);
   return { ratio: meta ? meta.width / meta.height : 1.5, max };
 }
 
@@ -26,22 +28,74 @@ export function legendeCourte(src: string): string {
   return fr(enCours(src) && !dit ? `${s}, en cours` : s);
 }
 
+/** Identifiant d'une photo (nom de fichier sans dossier ni extension). */
+export const idPhoto = (src: string) => src.split('/').pop()!.replace(/\.\w+$/, '');
+/** Légende de métier affichée sous la photo (étape, matériau), tirée du sujet d'actifs.json ; le sujet complet
+ *  reste dans l'attribut alt. « en cours » est ajouté selon `phase`. */
+const LEGENDES: Record<string, string> = {
+  'annexe-01': 'Bardage bois et panneaux gris', 'annexe-05': 'Baies coulissantes et terrasse', 'annexe-08': 'Angle du bardage en bois clair',
+  'annexe-07': 'Gros œuvre : blocs et acier', 'annexe-06': 'Gros œuvre : portique métallique', 'annexe-02': 'Annexe en U, brique foncée',
+  'annexe-03': 'Volume d’angle en brique', 'annexe-04': 'Façade jardin en brique foncée',
+  'neuf-05': 'Gros œuvre : pignons en blocs', 'neuf-04': 'Arche coffrée et armée', 'neuf-01': 'Baie cintrée, menuiseries posées',
+  'neuf-03': 'Entrée encadrée de pierre bleue', 'neuf-07': 'Façade arrière, baies en retrait', 'neuf-02': 'Pignon et porte de garage',
+  'transformation-01': 'La grange avant travaux', 'transformation-02': 'Isolation de la façade', 'transformation-03': 'Parement en pierre, pignon vitré',
+  'exterieur-01': 'Muret en blocs, allée pavée', 'exterieur-03': 'Perron en pierre bleue', 'exterieur-04': 'Marches et palier en pierre bleue',
+  'exterieur-05': 'Pavage en pierre bleue',
+  'sanitaire-06': 'Baignoire et vasque sous toiture', 'sanitaire-05': 'Tablier carrelé noir et mosaïque', 'sanitaire-08': 'Meuble vasque en chêne',
+  'sanitaire-04': 'Douche carrelée de noir',
+  'garage-piscine-05': 'Terrassement et implantation', 'garage-piscine-04': 'Travail des fondations', 'garage-piscine-06': 'Dalle de béton coulée',
+  'garage-piscine-07': 'Élévation en blocs', 'garage-piscine-08': 'Piscine et plage en carreaux clairs',
+  'terrasse-01': 'Terrasse composite sur deux niveaux', 'terrasse-02': 'Dalles grises et mur en gabions', 'terrasse-03': 'Terrasse dallée sous pergola',
+  'terrasse-07': 'Escalier en pierre bleue', 'terrasse-05': 'Allée en pierre bleue',
+  'renovation-01': 'Palier et salle de bain', 'renovation-03': 'Combles sous fenêtre de toit', 'renovation-05': 'Sous-pente en plaques de plâtre',
+  'renovation-02': 'Parquet posé',
+};
+export function legende(src: string): string {
+  const base = LEGENDES[idPhoto(src)];
+  if (!base) return legendeCourte(src);
+  return fr(enCours(src) && !/gros œuvre|avant travaux/i.test(base) ? `${base}, en cours` : base);
+}
+
 export const num = (i: number) => String(i).padStart(2, '0');
 export const nbPhotos = (n: number) => `${n}\u00A0photo${n > 1 ? 's' : ''}`;
 const EN_LETTRES = ['Zéro', 'Une', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix', 'Onze', 'Douze'];
 export const enLettres = (n: number) => EN_LETTRES[n] ?? String(n);
 
-export const realisations: Realisation[] = site.realisations ?? [];
+/** Vue finie d'abord (jury 1) : photos placées en tête de chaque réalisation, le reste suit l'ordre des données. */
+const ORDRE: Record<string, string[]> = {
+  'terrasses-et-allees': ['terrasse-03', 'terrasse-05', 'terrasse-02', 'terrasse-01'],
+  'annexe-bois-terrasse': ['annexe-05', 'annexe-08'],
+  'annexe-brique-foncee': ['annexe-04', 'annexe-03', 'annexe-02'],
+  'maison-brique-baie-cintree': ['neuf-01', 'neuf-03', 'neuf-07', 'neuf-02'],
+  'batiment-en-pierre': ['transformation-03'],
+  'abords-pierre-bleue': ['exterieur-04', 'exterieur-05', 'exterieur-01'],
+  'salle-de-bain-sous-toiture': ['sanitaire-04'],
+  'garage-et-piscine': ['garage-piscine-08'],
+  'combles-amenages': ['renovation-03', 'renovation-01'],
+};
+/** Ligne ouverte de l'accueil (matrice : sujet « réalisation », jury 1 : un ouvrage fini) : les terrasses et allées,
+ *  terrasse dallée sous pergola en tête (terrasse-01 est floue) ; l'escalier en cours en fin de bande. Elle ouvre l'index (numéro 01). */
+export const OUVERTURE = {
+  slug: 'terrasses-et-allees',
+  photo: 'photos/terrasse-03.webp',
+  fin: ['photos/terrasse-07.webp'],
+};
+const brutes: Realisation[] = site.realisations ?? [];
+export const realisations: Realisation[] = [...brutes.filter((r) => r.slug === OUVERTURE.slug), ...brutes.filter((r) => r.slug !== OUVERTURE.slug)];
+/** Terminé si au moins une photo du chantier est marquée finie dans actifs.json. */
+export const statut = (r: Realisation) => ((r.photos ?? []).some((p) => site.actifs[p]?.phase === 'fini') ? 'terminé' : 'en cours');
 /** Numéro d'une réalisation dans l'index (identique sur toutes les pages). */
 export const rang = (r: Realisation) => num(realisations.findIndex((x) => x.slug === r.slug) + 1);
-export const metaDe = (r: Realisation) => [libelleType(r.type), r.photos?.length ? nbPhotos(r.photos.length) : null].filter(Boolean) as string[];
+export const metaDe = (r: Realisation) => [libelleType(r.type), r.photos?.length ? nbPhotos(r.photos.length) : null, statut(r)].filter(Boolean) as string[];
 
-/** Photos dans l'ordre des données ; `tete` (photo d'ouverture du cahier) passe devant. */
-export function photosDe(r: Realisation, tete?: string): string[] {
-  const p = r.photos ?? [];
-  return tete && p.includes(tete) ? [tete, ...p.filter((x) => x !== tete)] : p;
+/** Photos dans l'ordre des données ; `tete` (photo d'ouverture du cahier) passe devant, `fin` passe derrière. */
+export function photosDe(r: Realisation, tete?: string, fin: string[] = []): string[] {
+  const brut = r.photos ?? [];
+  const avant = (ORDRE[r.slug] ?? []).map((id) => brut.find((x) => idPhoto(x) === id)).filter(Boolean) as string[];
+  const p = [...avant, ...brut.filter((x) => !avant.includes(x))];
+  const debut = tete && p.includes(tete) ? [tete, ...p.filter((x) => x !== tete)] : p;
+  return [...debut.filter((x) => !fin.includes(x)), ...fin.filter((x) => debut.includes(x))];
 }
-export const OUVERTURE = { slug: 'annexe-brique-foncee', photo: 'photos/recadrages/annexe-02.webp' };
 /** Photos qui n'apparaissent sur l'accueil que dans leur ligne ouverte. */
 export const RESERVEES = ['photos/recadrages/annexe-05.webp', 'photos/neuf-01.webp'];
 
@@ -87,6 +141,7 @@ const V = {
   h1: (n: number, commune: string | null) => `${enLettres(n)} réalisations d’une entreprise générale${commune ? ` de ${commune}` : ''}`,
   sousTitre: 'Construction neuve, rénovation, extensions et intérieurs : choisissez une ligne pour voir le chantier.',
   ouvrir: 'Ouvrir une réalisation',
+  suivant: 'Chantier suivant',
   ouvrirFiche: 'Ouvrir la réalisation',
   decrire: 'Décrire mon projet',
   projetLigne: 'Votre projet',

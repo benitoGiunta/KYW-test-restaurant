@@ -2,7 +2,7 @@
 // /proposition : parcours V2 en dossier à remplir (onglets « Vous », « Votre société », « Votre besoin »).
 import Base from '../layouts/Base.astro';
 import Formulaire from '../components/Formulaire.astro';
-import FilAriane from '../components/FilAriane.astro';
+import Facade from '../components/Facade.astro';
 import Dossier from '../components/Dossier.astro';
 import MentionDonnees from '../components/MentionDonnees.astro';
 import { site, e, tel, parcours } from '../data/site';
@@ -15,25 +15,25 @@ const v = voix.proposition;
 const ariane = [{ libelle: v.titre, href: u('/proposition/') }];
 const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.porte_sur) ?? null;
 // Les champs suivent l'ordre des trois onglets du dossier.
+// L'onglet de la partie en cours de saisie se soulève (règle générée par groupe, sans script).
+// (Révision 1 : les faux onglets sont remplacés par des intertitres numérotés dans le formulaire.)
+const _actif = v.groupes.map((g) => `.dossier-v2:has(:is(${g.champs.map((n) => `[data-champ='${n}']`).join(',')}):focus-within) .etapes-onglets [data-groupe='${g.id}']{background:var(--c-souleve);border-top:3px solid #8A5A14;translate:0 -6px}`).join('');
 const champs = v.groupes.flatMap((g) => g.champs.map((n) => p?.formulaire?.find((c) => c.nom === n)).filter((c) => !!c));
 ---
 <Base title={v.titre} type="contact" ariane={ariane}
   description={fr(`Décrivez votre projet de cession, d’acquisition ou de financement au cabinet ${e.nom} et demandez une proposition de mission.`)}>
-  <section class="section tete">
-    <div class="enveloppe">
-      <FilAriane etapes={ariane} />
-      <h1>{v.titre}</h1>
-      {cabinet.approche?.[1] && <p class="chapeau">{cabinet.approche[1]}</p>}
-      <p><strong>{v.avertissement}</strong></p>
-    </div>
-  </section>
+  <Facade ariane={ariane} rubrique={v.rubrique}>
+    <h1>{v.titre}</h1>
+    {cabinet.approche?.[1] && <p class="chapeau">{cabinet.approche[1]}</p>}
+    <p><strong>{v.avertissement}</strong></p>
+  </Facade>
   <section class="section">
     <div class="enveloppe duo">
-      <div>
-        <p style="margin-bottom:1.5rem">{v.intro}</p>
-        <nav class="etapes-onglets" aria-label="Parties du dossier">
-          {v.groupes.map((g) => <a href={`#formulaire-${g.champs[0]}`}>{g.titre}</a>)}
-        </nav>
+      <div class="dossier-v2">
+        <p>{v.intro}</p>
+        <dl class="etapes-aide">
+          {v.groupes.map((g) => <div><dt>{g.titre}</dt><dd>{g.aide}</dd></div>)}
+        </dl>
         <div class="dossier__corps en-groupes">
           <div class="feuille">
             {champs.length > 0 && <Formulaire champs={champs} envoyer={v.envoyer} />}

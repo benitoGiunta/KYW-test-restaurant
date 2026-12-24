@@ -7,7 +7,8 @@ import FilAriane from '../../components/FilAriane.astro';
 import ListeLiee from '../../components/ListeLiee.astro';
 import ColonneNumero from '../../components/ColonneNumero.astro';
 import { site, e, tel } from '../../data/site';
-import { apercu, capacites, capacitesDe, legende, libelleType, nette, photosDuService, realisationsDe, vignette } from '../../data/metier';
+import { apercu, basculeGrange, capacites, capacitesDe, grande, legende, libelleType, nette, photosDuService, realisationDe, realisationsDe, vignette } from '../../data/metier';
+import Bascule from '../../components/Bascule.astro';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Service } from '../../data/types';
@@ -20,7 +21,10 @@ const { s } = Astro.props;
 const liees = realisationsDe(s);
 const premiere = apercu(s);
 const photos = [...(premiere && nette(premiere) ? [premiere] : []), ...photosDuService(s, 4, [premiere])].slice(0, 4);
-const question = site.faq?.find((q) => /quels travaux/i.test(q.q)) ?? null;
+// Pas de réponse générique « Quels travaux réalisez-vous ? » (elle énumère tous les métiers) : les inclus suffisent.
+const bascule = s.id === 'renovation' ? basculeGrange() : null;
+const une = photos.find((p) => grande(p)) ?? null;
+const galerie = une ? [une, ...photos.filter((p) => p !== une)] : photos;
 const caps = capacitesDe(s);
 const autres = (site.services ?? []).filter((x) => x.id !== s.id);
 const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
@@ -43,14 +47,13 @@ const lignes = liees.map((r) => ({
     </div>
   </section>
   <section class="section">
-    <div class="enveloppe deux">
+    <div class="enveloppe">
       {s.inclus && (
         <div>
           <h2 class="section__titre">Ce que ça couvre</h2>
           <ol class="filets inclus">{s.inclus.map((i, n) => <li><span class="coord">{String(n + 1).padStart(2, '0')}</span><span class="cond">{i}</span></li>)}</ol>
         </div>
       )}
-      {question && <div class="pile service__question"><h2 class="coord">{question.q}</h2><p>{question.r}</p></div>}
     </div>
   </section>
   {lignes.length > 0 && (
@@ -61,14 +64,20 @@ const lignes = liees.map((r) => ({
       </div>
     </section>
   )}
+  {bascule && (
+    <section class="section"><div class="enveloppe"><Bascule etapes={bascule.etapes} nom="etape-service" titre={fr(`Avant, pendant, après : ${bascule.r.titre.toLowerCase()}`)} /></div></section>
+  )}
   {photos.length > 0 && (
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">Sur nos chantiers</h2>
         <ul class="vignettes">
-          {photos.map((p) => (
-            <li><figure><Photo src={p} sizes="(min-width: 640px) 360px, 100vw" /><figcaption>{legende(p)}</figcaption></figure></li>
-          ))}
+          {galerie.map((p) => { const r = realisationDe(p); return (
+            <li class:list={{ vignettes__une: p === une }}><figure>
+              <Photo src={p} sizes={p === une ? '(min-width: 1024px) 1376px, 100vw' : '(min-width: 640px) 360px, 100vw'} />
+              <figcaption>{r && <strong><a class="lien" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></strong>}{legende(p)}</figcaption>
+            </figure></li>
+          ); })}
         </ul>
       </div>
     </section>
@@ -95,8 +104,7 @@ const lignes = liees.map((r) => ({
   .service h1 { font-size: clamp(2.5rem, 10vw, 4rem); max-width: 11em; }
   .inclus li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); align-items: baseline; }
   .inclus .cond { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.875rem); font-weight: 700; }
-  .service__question p { font-size: var(--t-m); }
   .caps li { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.875rem); font-weight: 700; }
   .discret { margin-top: 0.75rem; font-size: 0.875rem; color: var(--c-discret); }
-  @media (min-width: 1024px) { .service h1 { font-size: clamp(3.5rem, 4.6vw, 4.5rem); } .service__question { padding-top: 4.5rem; } }
+  @media (min-width: 1024px) { .service h1 { font-size: clamp(3.5rem, 4.6vw, 4.5rem); } .inclus { columns: 2; column-gap: 3rem; } .inclus li { break-inside: avoid; } }
 </style>

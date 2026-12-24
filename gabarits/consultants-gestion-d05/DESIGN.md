@@ -1,7 +1,7 @@
 # d05 · Trois associés (consultants-gestion, Closing, Namur)
 
 ## Concept card
-- Idée : les trois associés (David Franeau, Rémy Templier, Maxime Claes) côte à côte, à la même hauteur ; on en choisit un.
+- Idée : les trois associés (Rémy Templier en tête, puis David Franeau et Maxime Claes) côte à côte, à la même hauteur ; on en choisit un.
 - Signature : le portrait choisi s'élargit, les deux autres se resserrent, puis devient l'en-tête de sa page (verbe : élargir).
 - Émotion : proximité. Ton C2 (éditorial narratif), vouvoiement. Gamme G1.
 - Étalon : juxtapose (retenue, fond clair), matrix (portraits N&B alignés). Ni escalier, ni titre entre images, ni serif, ni crème.
@@ -12,8 +12,20 @@
 - Typo : Archivo 700-800 axe largeur 125 % (titres, noms), Karla 400-500 (texte). Source Google, woff2 latin local.
 - Grille : 12 colonnes bord à bord, marge 2rem ; h1 sur 7 colonnes ; portraits 3 x 4 colonnes sans gouttière.
 - Radius 0, pas d'ombre, pas de texture, pas de carte.
-- Mouvement M1 : révélations douces (opacité, translation 12 px) ; élargissement en transition CSS 400 ms ; phase 2 :
-  view transitions par portrait, chorégraphie tactile à 390. Reduced motion : tout à l'état final.
+- Mouvement M1 (phase 2, fait) : verbe « élargir », CSS + petit script, aucun moteur.
+  - Signature : survol ou focus, la colonne passe de flex-grow 1 à 2 (moitié de l'écran, 720 px à 1440), filet vert
+    de 3 à 8 px (pseudo-élément, sans décalage) ; au toucher (premier écran), premier toucher = 60 % de la largeur
+    (flex-grow 3 sous 900 px), second toucher = fiche ; les noms des deux colonnes resserrées passent en Karla 14 px
+    pour tenir entiers dans 78 px.
+  - Transition de vue entre documents (`@view-transition`) : portrait et nom de la colonne quittée nommés au
+    `pageswap` (`portrait-<id>`, `nom-<id>`, classes `portrait` / `nom`) ; /cabinet/[id] porte les mêmes noms sous
+    `no-preference` ; retour vers l'accueil : nommés au `pagereveal` (script en tête, `link rel=expect`).
+  - Pose : les trois filets se tracent l'un après l'autre (0,9 s, décalage 140 ms) ; textes et photos immobiles (LCP).
+  - Entrées : révélations M1 du socle (`data-motion`). /etudes-de-cas : la colonne ouverte s'élargit (2,4) puis son
+    texte monte (0,5 s).
+  - États : liens, filet de 2 à 4 px ; boutons, aplat vert vers encre ; « Lire le cas », filet de 2 à 4 px.
+  - Au repos : immobile, décision assumée (cabinet de conseil, ton retenu) ; la vie tient aux états et à la signature.
+  - Reduced motion : transitions et pose coupées, aucun nom de transition, fondu de page de 0,2 s.
 
 ## Wireframes
 
@@ -22,7 +34,7 @@ Accueil (1440x900 : h1, noms et visages sans défiler)
 | CLOSING      Accueil Expertises Cas Cabinet Contact      tel  [Demander un entretien] |
 | Conseil en cession et finance (7 col)     |  Trois associés, une équipe de onze (5)  |
 | d'entreprise à Namur                      |  [Demander un entretien]  sans engagement|
-| David Franeau      | Rémy Templier        | Maxime Claes        |
+| Rémy Templier      | David Franeau        | Maxime Claes        |
 | Associé            | Associé              | Associé             |
 | [portrait 3:4 crop]| [portrait]           | [portrait]          |  <- bas d'écran
 | Ce que fait le cabinet : Transactions | Conseil financier (2 col) + chiffre FUSACQ     |

@@ -1,0 +1,56 @@
+---
+// Bascule « Avant · Pendant · Après » : trois photos réelles d'un même chantier (ou du même type, dit dans la légende),
+// une seule visible, choisie sur une règle à trois crans (boutons radio, sans JS). Mouvement : fondu de 200 ms,
+// filet brique qui glisse sous le cran choisi ; réduit : bascule instantanée. Rien n'est rendu s'il manque une étape.
+import Photo from './Photo.astro';
+import { legende } from '../data/metier';
+export interface Etape { src: string; etape: string; note?: string | null }
+interface Props { etapes: Etape[]; nom: string; titre?: string }
+const { etapes, nom, titre = 'Avant, pendant, après' } = Astro.props;
+const ok = etapes.length === 3 && etapes.every((x) => x.src);
+---
+{ok && (
+  <div class="bascule-chantier" style="--n:3">
+    <h2 class="section__titre">{titre}</h2>
+    <fieldset class="bascule-chantier__regle">
+      <legend class="sr-only">Étape du chantier</legend>
+      {etapes.map((x, i) => (
+        <label class="cond"><input type="radio" name={nom} value={String(i)} checked={i === 2} /><span>{x.etape}</span></label>
+      ))}
+    </fieldset>
+    <div class="bascule-chantier__scene">
+      {etapes.map((x, i) => (
+        <figure class="bascule-chantier__vue" data-i={i}>
+          <Photo src={x.src} sizes="(min-width: 768px) 640px, 100vw" />
+          <figcaption><span class="coord">{x.etape}</span> {x.note ?? legende(x.src)}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+)}
+<style>
+  .bascule-chantier { display: grid; gap: 1.25rem; }
+  .bascule-chantier__regle { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 40rem; border: 0; padding: 0; margin: 0; position: relative;
+    background: linear-gradient(var(--c-ligne), var(--c-ligne)) left bottom / 100% 1px no-repeat; }
+  .bascule-chantier__regle::after { content: ''; position: absolute; left: 0; bottom: 0; width: calc(100% / 3); height: 3px; background: var(--c-accent); translate: calc(var(--cran, 2) * 100%) 0; transition: translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .bascule-chantier__regle:has(input[value='0']:checked) { --cran: 0; }
+  .bascule-chantier__regle:has(input[value='1']:checked) { --cran: 1; }
+  .bascule-chantier label { display: flex; align-items: center; min-height: 48px; font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem); cursor: pointer; color: var(--c-discret); }
+  .bascule-chantier label:has(:checked) { color: var(--c-texte); }
+  .bascule-chantier label:has(:focus-visible) { outline: 2px solid var(--c-texte); outline-offset: 2px; }
+  .bascule-chantier input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .bascule-chantier__scene { display: grid; max-width: 40rem; }
+  .bascule-chantier__vue { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+  .bascule-chantier__vue :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .bascule-chantier__vue figcaption { margin-top: 0.6rem; font-size: 0.9375rem; color: var(--c-discret); }
+  .bascule-chantier__vue figcaption .coord { color: var(--c-texte); margin-right: 0.35rem; }
+  .bascule-chantier:has(input[value='0']:checked) [data-i='0'],
+  .bascule-chantier:has(input[value='1']:checked) [data-i='1'],
+  .bascule-chantier:has(input[value='2']:checked) [data-i='2'] { opacity: 1; visibility: visible; transition: opacity 0.2s ease, visibility 0s; }
+  @media (prefers-reduced-motion: reduce) { .bascule-chantier__vue, .bascule-chantier__regle::after { transition: none; } }
+  @media (min-width: 1024px) {
+    .bascule-chantier { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 3rem; align-items: start; }
+    .bascule-chantier h2, .bascule-chantier__regle { grid-column: 1; }
+    .bascule-chantier__scene { grid-column: 2; grid-row: 1 / span 3; }
+  }
+</style>

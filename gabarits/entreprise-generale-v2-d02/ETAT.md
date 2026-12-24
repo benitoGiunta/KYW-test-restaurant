@@ -55,3 +55,20 @@
   les fiches tombaient en FAIL page-pauvre (71-99 mots). Ne pas retirer l'index.
 - Registre : légende « après » = sujet de la 2e photo, sauf pour le chantier de l'accueil (statut seul) pour ne pas
   recopier une légende de l'accueil (phrases-copiees-accueil).
+
+## Fait (phase 3 build, 24/12/2026, essai 1)
+- Build, captures complètes, `controle-gabarit` : 0 FAIL, 52 WARN (`qa/controle-build.json`). Aucune correction de code.
+- `apercu.png`, `FICHE.md`, `RAPPORT.md` écrits. Non commité.
+
+## Fait (révision 1, 24/12/2026, après JURY-1)
+- 23 corrections traitées (détail et preuves : `REVISION-1.md`) : plus aucune photo suivante visible au repos,
+  titres sans mot coupé (`--mot`), case de fiche à la largeur de la photo active + miniatures + balayage, grande
+  photo d'ouverture, /entreprise/ recomposée, registre à 3 formes + filtre, zone recomposée, course 200 vh.
+- `controle-gabarit` : 0 FAIL, 29 WARN (`qa/controle-revision.json`) ; `apercu.png` recopiée. Non commité.
+
+## Reste / pièges (révision 1)
+- Photos plafonnées par `largeur_max` (batiment-en-pierre 500 px, combles 200-600 px) : la fiche reste étroite pour
+  elles ; seule une meilleure résolution du client y répond.
+- Les fiches sont à la limite du FAIL page-pauvre (≥ 100 mots) : ne pas retirer le récit, le résumé des services
+  liés ni la liste « Ce que montrent les photos ».
+- WARN formulaire-envoi-rempli sur /devis/ (repli des champs facultatifs du socle) à vérifier.

@@ -21,28 +21,28 @@ const methode = site.methode ?? [];
 <Base title="Le cabinet" type="page" ariane={ariane} image={consultants[0]?.photo}
   description={fr(`Le cabinet ${e.nom}, fondé en ${cabinet.fondation} à ${e.adresse?.commune} : sa méthode en cinq temps et les personnes qui mènent les opérations.`)}>
   <section class="section">
-    <div class="enveloppe duo">
-      <div class="pile">
+    <div class="enveloppe">
+      <div class="pile tete-asym">
         <FilAriane etapes={ariane} />
         <h1>{fr(`${e.nom}, cabinet à ${e.adresse?.commune}`)}</h1>
         {cabinet.presentation?.texte && <p class="lead">{cabinet.presentation.texte}</p>}
         <p>{fr([cabinet.forme, cabinet.fondation ? `fondée en ${cabinet.fondation}` : null, e.adresse?.rue, e.adresse?.commune].filter(Boolean).join(', '))}</p>
       </div>
-      <Anneau n={methode.length || 1} numeros label={fr(`Anneau à ${methode.length} arcs : la méthode`)}>
-        <span>La méthode</span>
-      </Anneau>
     </div>
   </section>
 
   {methode.length > 0 && (
     <section class="section">
-      <div class="enveloppe">
+      <div class="enveloppe lecture" data-motion="lecture">
+        <div class="lecture__anneau"><Anneau n={methode.length} numeros label={fr(`Anneau à ${methode.length} arcs : la méthode`)} libelles={methode.map((m) => m.titre)}><span>{fr('Cinq temps')}</span></Anneau></div>
+        <div>
         <h2 class="section__titre">{fr('Cinq temps, dans cet ordre')}</h2>
         <ol class="jalons">
           {methode.map((m, i) => (
-            <li><span class="jalons__n">{i + 1}</span><div><h3>{m.titre}</h3>{textes[i] && <p>{textes[i]}</p>}</div></li>
+            <li data-etape={i + 1}><span class="jalons__n">{i + 1}</span><div><h3>{m.titre}</h3>{(m.texte ?? textes[i]) && <p>{m.texte ?? textes[i]}</p>}</div></li>
           ))}
         </ol>
+        </div>
       </div>
     </section>
   )}
@@ -50,8 +50,9 @@ const methode = site.methode ?? [];
   <section class="section">
     <div class="enveloppe">
       <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+      {cabinet.equipe_intro?.texte && <p class="lead">{cabinet.equipe_intro.texte}</p>}
       <div class="equipe">
-        {consultants.map((c) => <Portrait consultant={c} />)}
+        {consultants.map((c) => <Portrait consultant={c} parcours />)}
       </div>
       {chef && cabinet.labellisation_cheques?.preuve && <p class="lead" style="margin-top: 2rem">{cabinet.labellisation_cheques.preuve}</p>}
     </div>
@@ -68,7 +69,7 @@ const methode = site.methode ?? [];
     </section>
   )}
 
-  <section class="section">
+  <section class="section aplat appel">
     <div class="enveloppe centre pile">
       <h2 class="section__titre">{fr('Venir en parler')}</h2>
       <div class="actions">

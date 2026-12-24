@@ -2,18 +2,28 @@
 // /etudes-de-cas : neuf cas dépliés en trois colonnes (pas de page par cas), puis le registre des opérations.
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
+import Plaque from '../../components/Plaque.astro';
 import { e } from '../../data/site';
-import { references, transactions, expertise } from '../../data/metier';
+import { references, transactions, expertise, expertises } from '../../data/metier';
+const parType = expertises.flatMap((x) => {
+  const n = references.filter((r) => r.expertise === x.id).length;
+  return n ? [{ libelle: `${x.nom} (${n})`, href: u(`/expertises/${x.id}/`) }] : [];
+});
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
 ---
 <Base title="Études de cas" type="liste" ariane={ariane}
   description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : contexte, intervention et registre des opérations.`)}>
-  <div class="enveloppe tete">
-    <FilAriane etapes={ariane} />
-    <h1>{fr('Études de cas')}</h1>
-    <p class="chapeau">{fr('Des entreprises qui ont changé de mains, ouvert leur capital ou rejoint un groupe.')}</p>
+  <div class="enveloppe tete tete--plaque">
+    <div>
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Études de cas')}</h1>
+      <p class="chapeau">{fr('Des entreprises qui ont changé de mains, ouvert leur capital ou rejoint un groupe.')}</p>
+    </div>
+    <Plaque grand={fr(`${references.length} cas publiés`)}
+      infos={[transactions.length > 0 && { texte: fr(`${transactions.length} opérations au registre`), href: '#registre' }]}
+      stations={parType} actif={-1} libelle={fr('Les cas par expertise')} />
   </div>
 
   <section class="section">

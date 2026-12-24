@@ -44,6 +44,16 @@
   WARN : page-pauvre 17, cliche-metier 3, phrases-copiees-accueil 2 (devis : méthode demandée au cahier ; fiche
   annexe-brique-foncee : ligne ouverte de l'accueil), meta-description-longueur 1, canonical-404 1, image-surdimensionnee 1
 
+## Fait (révision de diversité, planche des heros tour 1, 24/12/2026)
+- Paire d03 / d08 : ligne ouverte de l'accueil menée par annexe-04, gros œuvre annexe-07 / -06 en fin de bande
+  (`OUVERTURE.fin` dans voix.ts, `photosDe(r, tete, fin)`), bande à 310 px dès 900 px : 3 vues de l'annexe montée à
+  1440, 2 à 390, aucun gros œuvre au premier écran (28 px d'annexe-07 au bord à 1536).
+- Olive 69° visible : `--c-accent` #5C6721 (numéros, boutons, jauge), `--c-filet` #AAB27A (filets de l'index),
+  filet lichen sous la ligne ouverte. Cahier (directions.json) et matrice relancée : 0 FAIL, 1 WARN (déjà présent).
+- Détail et preuves : REVISION-heros.md, qa/revision-heros/.
+- Contrôle après dernière modification :
+  entreprise-generale-v2-d03 : 21 pages, 0 FAIL, 25 WARN, 174 s (mêmes WARN qu'en phase 2b)
+
 ## Reste
 - Phase 3 : captures complètes, contrôle, apercu.png, FICHE.md, RAPPORT.md.
 - page-pauvre attendu (lignes fermées non comptées, cahier : ne rien gonfler) ; entreprise 105 mots visibles au
@@ -60,3 +70,19 @@
 - `.bouton` porte un outline transparent (cadre de survol) : le focus est redéclaré après (`.bouton:focus-visible`).
 - Données : `garanties` de donnees.json arrive dans `site.certifications` (charger.ts) ; ne pas lire `site.garanties`.
 - Devis : les règles fermées sont sous `.js .devis .champ:not(:focus-within, :has([aria-invalid='true']))`.
+
+## Phase 3 (QA, étape build) : faite le 24/12/2026
+Captures complètes, contrôle 0 FAIL / 25 WARN, apercu.png, FICHE.md, RAPPORT.md. Rien à reprendre.
+
+## Phase 3 (QA, étape heros, essai 1/2) : faite le 24/12/2026
+Build, captures complètes (840 vues, 0 erreur), contrôle 0 FAIL / 25 WARN (`qa/controle-heros.json`), apercu.png,
+FICHE.md, RAPPORT.md à jour. Rien à reprendre.
+
+## Révision jury 1 (24/12/2026) : faite
+Détail et preuves : REVISION-1.md (verdict : JURY-1.md). Ligne ouverte = terrasses et allées (01, terrasse-03 en tête),
+vignette unique par ligne fermée, mosaïque grande vue + paires, fiches en galerie, entreprise recomposée, services
+(planche 4:3, postes simples, « Un métier reconnu »), devis (message en tête, champs encadrés), 404 sans canonical.
+Matrice : d03 → terrasse-03 (0 FAIL). Contrôle : 0 FAIL, 31 WARN (`qa/controle-revision.json`).
+Piège : en mouvement réduit à 390, la ligne qui se ferme perd encore ~224 px ~90 ms après le clic : recaler le
+défilement après coup (Ouvrir.astro, `recaler`). apercu.png non recopié (le haut de l'accueil a changé : à refaire par
+l'agent captures).

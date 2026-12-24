@@ -1,11 +1,12 @@
 ---
 // /cabinet : fiche signalétique, atouts, méthode (cinq titres), registre des personnes.
 import Base from '../layouts/Base.astro';
-import FilAriane from '../components/FilAriane.astro';
+import TeteRegistre from '../components/TeteRegistre.astro';
 import Photo from '../components/Photo.astro';
 import { e, site, adresseLigne } from '../data/site';
 import { cabinet, consultants } from '../data/metier';
 import { etapes } from '../data/voix';
+const textesEtapes = Object.values(etapes);
 import { fr } from '../lib/fr';
 import { u } from '../lib/url';
 const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
@@ -16,39 +17,47 @@ const signaletique = [
   ['Affiliations', cabinet.affiliations?.join(', ') ?? null],
   ['Partenaires', cabinet.partenaires?.join(', ') ?? null],
 ].filter((l): l is [string, string] => Boolean(l[1]));
+const avecParcours = consultants.filter((c) => c.parcours);
+const sansParcours = consultants.filter((c) => !c.parcours);
 const premiere = (p: string | null) => (p ? p.split(/(?<=\.)\s+(?=[A-ZÀ-Ý])/)[0] : null);
 ---
 <Base title="Le cabinet" type="page" ariane={ariane}
   description={fr(`${e.nom}, cabinet indépendant à ${e.adresse?.commune} : fiche du cabinet, méthode de travail et les ${consultants.length} personnes qui suivent les dossiers.`)}>
-  <section class="section tete-page">
-    <div class="enveloppe">
-      <FilAriane etapes={ariane} />
-      <h1>{fr('La fiche du cabinet')}</h1>
-      {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
-    </div>
-  </section>
+  <TeteRegistre ariane={ariane} folio="f° 08" rubrique="Le cabinet"
+    ecritures={[
+      { libelle: 'fondé en', valeur: cabinet.fondation ? String(cabinet.fondation) : null },
+      { libelle: 'forme', valeur: cabinet.forme },
+      { libelle: 'personnes', valeur: consultants.length },
+      { libelle: 'bureaux', valeur: cabinet.bureaux?.length },
+    ]}>
+    <h1>{fr('La fiche du cabinet')}</h1>
+    {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
+  </TeteRegistre>
   <section class="section">
-    <div class="enveloppe colonnes">
-      <table class="fiche-table">
-        <caption class="sr-only">Fiche du cabinet</caption>
-        <tbody>{signaletique.map(([k, v]) => <tr><th scope="row" style="width: 14ch">{k}</th><td>{v}</td></tr>)}</tbody>
-      </table>
-      {cabinet.atouts && cabinet.atouts_intro && (
-        <div>
-          <h2 class="faq__titre">{cabinet.atouts_intro}</h2>
-          <ul class="lignes">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
-        </div>
-      )}
+    <div class="enveloppe folio">
+      <div class="folio__tete"><h2 class="section__titre">{fr('Fiche signalétique')}</h2></div>
+      <div class="pile">
+        <table class="fiche-table">
+          <caption class="sr-only">Fiche du cabinet</caption>
+          <tbody>{signaletique.map(([k, v]) => <tr><th scope="row" style="width: 14ch">{k}</th><td>{v}</td></tr>)}</tbody>
+        </table>
+        {cabinet.atouts && cabinet.atouts_intro && (
+          <div>
+            <h3 class="faq__titre">{cabinet.atouts_intro}</h3>
+            <ul class="lignes">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+          </div>
+        )}
+      </div>
     </div>
   </section>
   {site.methode && (
     <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">{fr('Du premier contact au bouclage')}</h2>
+      <div class="enveloppe folio">
+        <div class="folio__tete"><h2 class="section__titre">{fr('Du premier contact au bouclage')}</h2></div>
         <table class="fiche-table">
           <tbody>
             {site.methode.map((m, i) => (
-              <tr><th scope="row" style="width: 30ch">{`0${i + 1} ${m.titre}`}</th><td>{etapes[m.titre]}</td></tr>
+              <tr><th scope="row" style="width: 30ch">{`0${i + 1} ${m.titre}`}</th><td>{etapes[m.titre] ?? textesEtapes[i]}</td></tr>
             ))}
           </tbody>
         </table>
@@ -56,12 +65,13 @@ const premiere = (p: string | null) => (p ? p.split(/(?<=\.)\s+(?=[A-ZÀ-Ý])/)[
     </section>
   )}
   <section class="section">
-    <div class="enveloppe">
-      <h2 class="section__titre">{fr('Qui suit les dossiers')}</h2>
+    <div class="enveloppe folio">
+      <div class="folio__tete"><h2 class="section__titre">{fr('Qui suit les dossiers')}</h2></div>
+      <div>
       <table class="fiche-table equipe">
         <thead><tr><th scope="col" class="col-photo">portrait</th><th scope="col" style="width: 20ch">nom</th><th scope="col" style="width: 22ch">rôle</th><th scope="col">parcours</th></tr></thead>
         <tbody>
-          {consultants.map((c) => (
+          {avecParcours.map((c) => (
             <tr>
               <td>{c.photo && <Photo src={`photos/recadrages/portrait-${c.id}.webp`} sizes="88px" class="vignette" largeurs={[88, 176]} />}</td>
               <th scope="row">{c.nom}</th>
@@ -74,7 +84,11 @@ const premiere = (p: string | null) => (p ? p.split(/(?<=\.)\s+(?=[A-ZÀ-Ý])/)[
           ))}
         </tbody>
       </table>
+      {sansParcours.length > 0 && (
+        <p class="equipe__aussi"><span class="note mono">{fr('Aussi au cabinet')}</span> {sansParcours.map((c, i) => <>{i > 0 && ' · '}<strong>{c.nom}</strong>{c.role && <span class="note">{fr(`, ${c.role.toLowerCase()}`)}</span>}</>)}</p>
+      )}
       <div class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></div>
+      </div>
     </div>
   </section>
 </Base>

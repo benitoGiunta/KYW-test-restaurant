@@ -3,6 +3,8 @@
 import Base from '../layouts/Base.astro';
 import FilAriane from '../components/FilAriane.astro';
 import Rangee from '../components/Rangee.astro';
+import TeteCollection from '../components/TeteCollection.astro';
+import Entrees from '../components/Entrees.astro';
 import { METHODE_TEXTES } from '../data/planches';
 import Portrait from '../components/Portrait.astro';
 import { site, e, adresseLigne } from '../data/site';
@@ -22,22 +24,31 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
 ---
 <Base title="Le cabinet" type="a-propos" ariane={ariane} image={consultants[0]?.photo}
   description={fr(`L’équipe du cabinet ${e.nom}, sa méthode en cinq temps et ses bureaux : conseil en transmission et finance d’entreprise${cabinet.fondation ? ` depuis ${cabinet.fondation}` : ''}.`)}>
-  <section class="section">
-    <div class="enveloppe pile">
-      <FilAriane etapes={ariane} />
-      <h1>Le cabinet</h1>
-      {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
-      {cabinet.approche?.map((p) => <p>{p}</p>)}
-      <dl class="pile">{fiche.map(([k, v]) => <div><dt><strong>{k}</strong></dt><dd>{v}</dd></div>)}</dl>
-      {cabinet.chiffres?.map((c) => <p>{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
-    </div>
-  </section>
+  <TeteCollection num={cabinet.fondation ? String(cabinet.fondation) : String(consultants.length).padStart(2, '0')} phase={cabinet.fondation ? 'Fondation' : 'Consultants'}
+    colonnes={consultants.map(() => ({}))} etiquette="Fiche du cabinet">
+    <FilAriane etapes={ariane} />
+    <h1>Le cabinet</h1>
+    {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
+    {cabinet.approche?.map((p) => <p>{p}</p>)}
+    {cabinet.chiffres?.map((c) => <p>{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+    <Fragment slot="planche">
+      <p class="planche__texte"><a class="lien" href="#equipe">{fr(`${consultants.length} consultants, une colonne chacun`)}</a></p>
+      <dl class="planche__fiche">{fiche.filter(([k]) => k !== 'Fondation' || !cabinet.fondation).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </Fragment>
+  </TeteCollection>
 
   {site.methode && (
     <section class="section" id="methode">
       <div class="enveloppe pile">
         <h2 class="section__titre">La méthode</h2>
-        <ol class="trio">{site.methode.map((m, i) => <li class="planche pile" data-motion><h3 class="sous-titre">{m.titre}</h3><p>{METHODE_TEXTES[i]}</p></li>)}</ol>
+        <ol class="methode-planches">{site.methode.map((m, i) => (
+          <li class="planche planche--colonne planche--etape planche--fiche" data-entree>
+            <p class="planche__tete"><span class="planche__num">{String(i + 1).padStart(2, '0')}</span><span class="planche__phase">{fr(`Temps ${i + 1} sur ${site.methode!.length}`)}</span></p>
+            <ol class="planche__route" aria-hidden="true">{site.methode!.map((_, j) => <li class:list={{ 'est-faite': j < i, 'est-ici': j === i, }} style={`--j:${j}`}></li>)}</ol>
+            <h3 class="sous-titre">{m.titre}</h3>
+            <p class="planche__texte planche__bas">{METHODE_TEXTES[i]}</p>
+          </li>
+        ))}</ol>
       </div>
     </section>
   )}
@@ -70,7 +81,7 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
         <h2 class="section__titre">Les bureaux</h2>
         <ul class="grille">
           {cabinet.bureaux.map((b) => (
-            <li class="pile">
+            <li class="pile" data-entree>
               <h3>{b.nom}</h3>
               <address>{b.rue}<br />{b.localite}</address>
               {/* Les bureaux sans numéro propre portent celui de Namur dans les données : il ne leur est pas attribué. */}
@@ -94,4 +105,5 @@ const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE
       </div>
     </section>
   )}
+  <Entrees />
 </Base>

@@ -4,10 +4,11 @@
 import Photo from './Photo.astro';
 import { legende } from '../data/metier';
 export interface Ligne { id: string; titre: string; href: string; photo: string | null; meta?: string | null; texte?: string | null; type?: string | null }
-interface Props { lignes: Ligne[]; actif?: string; selection?: boolean }
-const { lignes, actif = lignes[0]?.id, selection = false } = Astro.props;
+// scene : dès 1024 px, l'aperçu actif occupe la moitié droite de la section parente (positionnée), accueil seulement.
+interface Props { lignes: Ligne[]; actif?: string; selection?: boolean; scene?: boolean }
+const { lignes, actif = lignes[0]?.id, selection = false, scene = false } = Astro.props;
 ---
-<ul class="liste-liee" data-liste style={`--n:${lignes.length}`}>
+<ul class:list={['liste-liee', { 'liste-liee--scene': scene }]} data-liste style={`--n:${lignes.length}`}>
   {lignes.map((l, i) => (
     <li class:list={['ligne', { 'est-active': l.id === actif }]} data-ligne data-type={l.type ?? undefined} data-titre={l.titre} data-href={l.href} style={`--i:${i}`}>
       <div class="ligne__texte">
@@ -22,7 +23,7 @@ const { lignes, actif = lignes[0]?.id, selection = false } = Astro.props;
       {selection && <a class="ligne__detail coord" href={l.href} aria-label={`Détail : ${l.titre}`}>Détail</a>}
       {l.photo && (
         <figure class="ligne__apercu">
-          <Photo src={l.photo} sizes="(min-width: 1024px) 280px, 96px" prioritaire={l.id === actif} />
+          <Photo src={l.photo} sizes={scene ? '(min-width: 1024px) 48vw, 96px' : '(min-width: 1024px) 280px, 96px'} prioritaire={l.id === actif} />
           <figcaption>{legende(l.photo)}</figcaption>
         </figure>
       )}
@@ -82,20 +83,20 @@ const { lignes, actif = lignes[0]?.id, selection = false } = Astro.props;
 
 <style>
   .liste-liee { position: relative; }
-  /* Filet du haut en fond (deux couches) : le filet clair de la ligne active se trace de gauche à droite. */
-  .ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto 96px; align-items: center; gap: 0.75rem; min-height: 4rem; padding-block: calc(0.5rem + 1px) 0.5rem; color: var(--c-discret);
-    background: linear-gradient(var(--c-texte), var(--c-texte)) left top / 0% 1px no-repeat, linear-gradient(var(--c-ligne), var(--c-ligne)) left top / 100% 1px no-repeat;
+  /* Filet du haut en fond (deux couches) : le filet brique de la ligne active se trace de gauche à droite.
+     Toutes les lignes et vignettes restent à pleine luminosité : l'actif n'est marqué que par le filet. */
+  .ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto 96px; align-items: center; gap: 0.75rem; min-height: 4rem; padding-block: calc(0.5rem + 3px) 0.5rem; color: var(--c-texte);
+    background: linear-gradient(var(--c-accent), var(--c-accent)) left top / 0% 3px no-repeat, linear-gradient(var(--c-ligne), var(--c-ligne)) left top / 100% 1px no-repeat;
     transition: color 0.15s ease, background-size 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .ligne:last-child { border-bottom: 1px solid var(--c-ligne); }
-  .ligne.est-active { background-size: 100% 1px, 100% 1px; }
+  .ligne.est-active { background-size: 100% 3px, 100% 1px; }
   .ligne__nom { display: inline-block; min-height: 32px; padding: 0; border: 0; background: none; text-align: left; text-decoration: none; font-size: clamp(1.35rem, 1rem + 1.2vw, 2rem); cursor: pointer; color: inherit; }
   .ligne__nom:focus-visible { outline-offset: 4px; }
-  .ligne__resume { font-size: 0.875rem; }
+  .ligne__resume { font-size: 0.9375rem; color: var(--c-discret); }
   .ligne__detail { display: inline-flex; align-items: center; min-height: 44px; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
   .ligne__detail:hover { color: var(--c-texte); text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; }
   .ligne.est-active { color: var(--c-texte); }
-  .ligne__apercu { grid-column: 3; grid-row: 1; width: 96px; opacity: 0.55; transition: opacity 0.15s ease; }
-  .ligne.est-active .ligne__apercu { opacity: 1; }
+  .ligne__apercu { grid-column: 3; grid-row: 1; width: 96px; }
   .ligne__apercu :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   .ligne__apercu figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   @media (min-width: 1024px) {
@@ -103,7 +104,15 @@ const { lignes, actif = lignes[0]?.id, selection = false } = Astro.props;
     .ligne { grid-template-columns: minmax(0, 1fr) auto; }
     .ligne__apercu { position: absolute; right: 0; width: 280px; top: var(--y, max(0px, min(calc(var(--i) * 4rem), calc(100% - 17rem)))); opacity: 0; visibility: hidden; transition: opacity 0.15s ease, visibility 0s linear 0.15s; }
     .ligne.est-active .ligne__apercu { opacity: 1; visibility: visible; transition: opacity 0.15s ease, visibility 0s; }
-    .ligne__apercu figcaption { position: static; width: auto; height: auto; clip: auto; margin-top: 0.4rem; font-size: 0.8125rem; line-height: 1.35; color: var(--c-discret); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+    .ligne__apercu figcaption { position: static; width: auto; height: auto; clip: auto; margin-top: 0.4rem; font-size: 0.9375rem; line-height: 1.35; color: var(--c-discret); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  }
+  /* Accueil : l'aperçu actif remplit la moitié droite de la section d'ouverture (positionnée), à pleine hauteur. */
+  @media (min-width: 1024px) {
+    .liste-liee--scene { position: static; padding-right: 0; min-height: 0; }
+    /* La section parente est une grille à deux colonnes : l'aperçu absolu prend la colonne 2 pour bloc conteneur. */
+    .liste-liee--scene .ligne__apercu { grid-area: 1 / 2; top: 0; bottom: 0; left: 0; right: 0; width: auto; display: flex; flex-direction: column; }
+    .liste-liee--scene .ligne__apercu :global(img) { flex: 1 1 auto; min-height: 0; height: 100%; aspect-ratio: auto; }
+    .liste-liee--scene .ligne__apercu figcaption { -webkit-line-clamp: 2; }
   }
   /* Souris : « Détail » n'apparaît que sur la ligne active (masqué par découpe, toujours atteignable au clavier). */
   @media (min-width: 1024px) and (hover: hover) {

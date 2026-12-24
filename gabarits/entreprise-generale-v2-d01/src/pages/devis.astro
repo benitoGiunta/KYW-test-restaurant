@@ -16,22 +16,22 @@ const etapes = site.methode?.filter((m) => /échange|devis/i.test(m.titre)) ?? [
 <Base title="Demander un devis" type="contact" ariane={ariane}
   description={fr(`Appelez ou écrivez à l'équipe ${de(e.nom)} : type de travaux, commune, surface, budget et échéance de votre projet.`)}>
   <section class="section devis">
-    <div class="enveloppe pile">
-      <FilAriane etapes={ariane} />
-      <h1>Demander un devis</h1>
-      <p class="chapeau">{fr('Le plus court : un appel. Sinon, écrivez-le ci-dessous.')}</p>
+    <div class="enveloppe devis__grille">
+      <div class="pile devis__appel">
+        <FilAriane etapes={ariane} />
+        <h1>Demander un devis</h1>
+        <p class="chapeau">{fr('Le plus court : un appel. Sinon, écrivez-le ici.')}</p>
+        <NumeroGeant taille="compacte" />
+      </div>
+      {p?.formulaire && <div class="devis__formulaire"><Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse /></div>}
     </div>
-    <div style="margin-top: 2rem"><NumeroGeant /></div>
   </section>
   <section class="section">
     <div class="enveloppe deux">
-      {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+      {etapes.length > 0 && <ol class="filets">{etapes.map((m) => <li><h2 class="etape">{m.titre}</h2>{m.texte && <p>{m.texte}</p>}</li>)}</ol>}
       <aside class="pile" aria-label="Autres moyens de contact">
-        {tel && <p><a class="lien" href={tel.href}>Appeler le {tel.texte}</a></p>}
-        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
         {adresse && <address>{adresse}</address>}
         <Horaires />
-        {etapes.length > 0 && <ol class="filets">{etapes.map((m) => <li><h2 class="etape">{m.titre}</h2>{m.texte && <p>{m.texte}</p>}</li>)}</ol>}
       </aside>
     </div>
   </section>
@@ -39,4 +39,8 @@ const etapes = site.methode?.filter((m) => /échange|devis/i.test(m.titre)) ?? [
 <style>
   .etape { font-size: 1.5rem; }
   .devis h1 { font-size: var(--t-xl); }
+  .devis { padding-top: 1.5rem; }
+  .devis__grille { display: grid; gap: 2.5rem; }
+  /* Bureau : le numéro (deux lignes) à gauche, le formulaire à droite dès le premier écran. */
+  @media (min-width: 1024px) { .devis__grille { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; align-items: start; } }
 </style>

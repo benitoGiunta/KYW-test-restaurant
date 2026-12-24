@@ -139,6 +139,15 @@ main:focus { outline: none; }
 /* Mouvement (M1/M2) : caché seulement quand le JS de mouvement tourne (classe .motion posée dans <head>) */
 html.motion [data-motion]:not(.est-visible) { opacity: 0; translate: 0 1.5rem; }
 html.motion [data-motion='fondu']:not(.est-visible) { translate: none; }
+/* Signature de l'accueil : jamais masquée (image LCP). Scène collante posée par motion/signature.ts (html.signature). */
+html.motion [data-motion='signature']:not(.est-visible) { opacity: 1; translate: none; }
+html.signature .equipe-chiffres { margin-top: calc(-1 * var(--entete-h)); }
+html.signature .equipe-chiffres .scene { position: sticky; top: 0; height: 100vh; padding-top: var(--entete-h); }
+html.signature .equipe-chiffres::after { content: ''; display: block; height: 110vh; }
+html.signature .bilan { display: none; }
+html.signature .mo { position: relative; }
+html.signature .mo > .case--chiffre { z-index: 2; }
+html.signature .mo > [data-chiffre='operations'] { z-index: 3; }
 html[data-motion-code='M1'] [data-motion] { transition: opacity 0.6s ease, translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 
@@ -156,13 +165,17 @@ h1 { font-weight: 800; letter-spacing: -0.01em; line-height: 1.06; }
 @media (min-width: 1024px) { .mo { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: calc(100cqi / 6 * 4 / 3); max-width: none; } }
 .case { position: relative; min-width: 0; min-height: 0; }
 .case--chiffre { display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem; padding: 0.85rem; background: var(--c-case); }
-.case--chiffre:nth-child(4n) { background: var(--c-accent); color: var(--c-sur-accent); }
+/* Une seule case laiton au repos (bureaux) : la case d'action l'est déjà, la 28 le devient au défilement. */
+.case--chiffre[data-chiffre='bureaux'] { background: var(--c-accent); color: var(--c-sur-accent); }
 .case__valeur { font-family: var(--f-titre); font-weight: 500; font-size: clamp(2rem, 1rem + 2.6vw, 3.5rem); line-height: 1; font-variant-numeric: lining-nums; }
 .case__libelle { font-size: 0.8125rem; line-height: 1.3; }
 .case--action { grid-column: span 2; order: -1; padding: 1rem 1.15rem; background: var(--c-accent); color: var(--c-sur-accent); }
 .case__appel { font-family: var(--f-titre); font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.1; }
 .case__suite { font-weight: 500; text-decoration: underline; }
 @media (min-width: 640px) { .case--action { order: 0; } }
+/* Tactile : la case « operations » passe sur deux colonnes au passage (motion/signature.ts). */
+.mo > .case--chiffre.est-grande { grid-column: span 2; background: var(--c-accent); color: var(--c-sur-accent); transition: background-color 0.4s ease, color 0.4s ease; }
+@media (max-width: 639px) { .mo > .case--chiffre.est-grande { aspect-ratio: 3 / 2; } }
 /* Portraits : nom et rôle toujours lisibles, masqués au repos seulement avec un survol fin à 1024 px et plus. */
 .case--portrait > a, .case--portrait .personne, .case--portrait figure { display: block; width: 100%; height: 100%; margin: 0; text-decoration: none; }
 .case--portrait figure { position: relative; overflow: clip; }
@@ -173,6 +186,8 @@ h1 { font-weight: 800; letter-spacing: -0.01em; line-height: 1.06; }
 @media (hover: hover) and (min-width: 1024px) {
   .case--portrait figcaption { clip-path: inset(100% 0 0 0); transition: clip-path 0.25s ease; }
   .case--portrait > a:is(:hover, :focus-visible) figcaption { clip-path: inset(0); }
+  .case--portrait img { transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .case--portrait > a:is(:hover, :focus-visible) img { scale: 1.04; }
 }
 /* Bande des cinq chiffres (état final de la mosaïque) */
 .bande { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; background: var(--c-ligne); border-block: 1px solid var(--c-ligne); }
@@ -192,3 +207,7 @@ h1 { font-weight: 800; letter-spacing: -0.01em; line-height: 1.06; }
 }
 .cases .champ input:not([type='radio'], [type='checkbox']), .cases .champ select, .cases .champ textarea { background: var(--c-fond); border-color: var(--c-secondaire); }
 .entete-page { padding-block: calc(var(--u) * 5) calc(var(--u) * 4); }
+
+/* Pages courtes (404) : le pied reste en bas de fenêtre, sans bande nue sous le pied KYW. */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+main { flex: 1 0 auto; }

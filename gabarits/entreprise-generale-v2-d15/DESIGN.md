@@ -21,6 +21,12 @@
     restent bleus, le libellé se pose d'en haut à chaque changement (keyframes `jauge-pose`).
   - Entrées : textes de strate `descend` (y −24 → 0), photos d'ouvrage `lampe` (clip-path de haut en bas, 1,1 s),
     trait de sol `trait` (scaleX depuis la gauche, 0,9 s). L'arche (LCP) ne bouge pas.
+  - Premier écran (révision héros, tour 1) : **photo pleine**. neuf-04 couvre la strate d'ouverture (hauteur
+    min(100svh − en-tête, 900 px), `object-fit: cover`, calée en bas), bornée à 1200 px (= `largeur_max`) et collée au
+    bord droit : bord à bord jusqu'à 1296 px, au-delà la terre de surface à gauche, fondue sur 3 à 14rem. Titre,
+    chapeau (#C9C0B4) et bouton en haut à gauche sur un voile de terre (radial depuis le coin, 0,94 → 0) ; légende en
+    pied de photo sur un dégradé terre-5. 390 : photo pleine largeur au bas du premier écran (hauteur ≤ 135vw, arche
+    entière), haut fondu dans la terre sous le titre.
   - Teintes : au-dessus du trait, terre de surface uniforme ; dessous, fond continu (dégradés raccordés terre-1 →
     terre-5 sur dalle, fondations, fouilles).
   - États : sonde et repère courant en accent ; survol des repères en texte clair ; registre : filet haut en accent
@@ -33,9 +39,9 @@
 ## Wireframes
 ```
 ACCUEIL                                   390
-|j| h1 (2 à 3 lignes)                     [logo][Appeler][Devis][Menu]
-|a| sous-titre / [Décrire mon projet]     [en façade ___ _ _ _ _]
-|u| [ arche neuf-04, ≤ 1200 ] légende     h1 / texte / bouton / arche 4:5
+|j| [ arche neuf-04 pleine, ≤ 1200 ]     [logo][Appeler][Devis][Menu]
+|a|  h1 / sous-titre / [bouton] sur voile [en façade ___ _ _ _ _]
+|u|  ....... légende en pied de photo     h1 / texte / bouton ; arche pleine largeur dessous
 |g| Maçonnerie… [ blocs annexe-07 ]       strates empilées, même ordre
 |e| ////// niveau du sol //////
 | | Dalle + égouttage [ garage-06 ]
@@ -47,8 +53,8 @@ FICHE    tête | ////// | une bande par photo | travaux liés | appel
 SERVICE  tête | une bande par inclus (photo si elle existe) | chantiers liés + capacité BCE | appel
 DEVIS    tête (téléphone, horaires) | formulaire, jauge travaux/vous/maison | méthode
 ENTREPR. tête | équipe | début 2010 | engagements | registres et capacités | appel
-ZONE     tête + adresse | une bande par secteur | horaires + 2 questions | appel
-404      ////// Page introuvable | liens
+ZONE     tête + adresse | une bande par secteur | horaires + 2 questions ouvertes | appel
+404      ////// Page introuvable | strate vide (pointillé) | Décrire mon projet, accueil, réalisations, tél.
 ```
 
 ## Test de généricité
@@ -63,4 +69,4 @@ entrepreneur aurait d'autres ouvrages et d'autres photos.
 - Accueil : ordre arche, blocs, trait, dalle, fondations (600 px), fouilles ; recadrages pour garage-05 et -06 ; inclus mot à mot.
 - neuf-05 et les photos floues : jamais choisies en grand sur les index (`photoBande`) ; ≤ 720 px sinon.
 - annexe-05 et neuf-01 : vignette (≤ 176 px) seulement sur l'accueil. Intérieurs ≤ 600 px. Aucun visage, compteur, étoile, icône.
-- h1 exact ; bouton visible sans défiler (bas à 415 px à 1440×900, 390 px à 390×844).
+- h1 exact ; bouton visible sans défiler (bas à 447 px à 1440×900, 390 px à 390×844).

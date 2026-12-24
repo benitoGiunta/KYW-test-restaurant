@@ -8,7 +8,7 @@ import Jauge from '../../components/Jauge.astro';
 import Sol from '../../components/Sol.astro';
 import { site, e } from '../../data/site';
 import { realisationsDe } from '../../data/metier';
-import { bandesDe, capacitesDe, depuisCapacites, teinte } from '../../data/coupe';
+import { bandesDe, capacitesDe, depuisCapacites, teinte, etatLegende, serviceGrosOeuvre } from '../../data/coupe';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Service } from '../../data/types';
@@ -24,6 +24,10 @@ const capacites = capacitesDe(s);
 const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
 const premiere = bandes.findIndex((b) => b.photo);
 const numero = (i: number) => String(i + 1).padStart(2, '0');
+// Le résumé du service gros œuvre est déjà le chapeau de l'accueil : ici, un bilan calculé à sa place.
+const resumeSol = s.id === serviceGrosOeuvre?.id
+  ? fr(`${bandes.length} postes compris dans ce service${liees.length ? `, ${liees.length} chantiers en photos plus bas` : ''}.`)
+  : s.resume;
 const avecCapacite = capacites.length > 0 && Boolean(depuisCapacites);
 const n = bandes.length + (liees.length ? 1 : 0) + (avecCapacite ? 1 : 0);
 const reperes = [{ id: 'sol', libelle: 'sol' }, ...bandes.map((_, i) => ({ id: `poste-${i + 1}`, libelle: numero(i) })),
@@ -34,13 +38,12 @@ const reperes = [{ id: 'sol', libelle: 'sol' }, ...bandes.map((_, i) => ({ id: `
   <div class="coupe">
     <Jauge reperes={reperes} nom="Postes du service" />
     <Tete titre={s.nom} ariane={ariane} />
-    <Sol id="sol" titre={fr('Au niveau du sol')} texte={s.resume} />
+    <Sol id="sol" titre={fr('Au niveau du sol')} texte={resumeSol} />
     {bandes.map((b, i) => (
       <section class="strate bande bande--poste" id={`poste-${i + 1}`} style={teinte(i, n)}>
         <div class="strate__int">
-          <p class="bande__repere" data-motion="descend">{`Poste ${numero(i)}`}{!b.photo && <span>sans photo publiée</span>}</p>
-          <h2 class:list={{ 'sans-photo': !b.photo }} data-motion="descend">{b.noms.map((nom) => <span class="strate__inclus">{nom}</span>)}</h2>
-          {b.photo && <Ouvrage src={b.photo} largeur={1000} prioritaire={i === premiere} motion={i === premiere ? undefined : 'lampe'} />}
+          <h2 class:list={['poste__titre', { 'sans-photo': !b.photo }]} data-motion="descend"><span class="bande__repere">{`Poste ${numero(i)}`}</span>{b.noms.join(' · ')}</h2>
+          {b.photo && <Ouvrage src={b.photo} largeur={1000} statut={false} prefixe={etatLegende(b.photo)} prioritaire={i === premiere} motion={i === premiere ? undefined : 'lampe'} />}
         </div>
       </section>
     ))}

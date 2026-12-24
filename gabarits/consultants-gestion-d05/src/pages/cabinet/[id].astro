@@ -5,9 +5,10 @@ import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Photo from '../../components/Photo.astro';
 import LeCabinet from '../../components/LeCabinet.astro';
+import TroisAssocies from '../../components/TroisAssocies.astro';
 import { e, site } from '../../data/site';
 import { cabinet, consultants } from '../../data/metier';
-import { aUnePage, paragraphes, associes } from '../../data/voix';
+import { recit, paragraphes, NB_EQUIPE_EN_LETTRES as equipeEnLettres } from '../../data/voix';
 import { fr, telHref, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 
@@ -19,13 +20,12 @@ const max = c.photo ? site.actifs[c.photo]?.largeur_max ?? 320 : 320;
 const associe = c.role === 'Associé';
 const largeur = Math.min(max, associe ? 720 : 480);
 const preuve = cabinet.labellisation_cheques?.porte_sur === c.id && !c.parcours?.includes('chèques-entreprises') ? cabinet.labellisation_cheques.preuve : null;
-const autres = associes.filter((a) => a.id !== c.id && aUnePage(a));
 const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }, { libelle: c.nom, href: u(`/cabinet/${c.id}/`) }];
 ---
 <Base title={c.nom} type="a-propos" ariane={ariane} image={c.photo}
-  description={fr(`Le parcours ${de(c.nom)}, ${c.role?.toLowerCase()} au cabinet ${e.nom} à ${e.adresse?.commune}.`)}>
-  <article class="profil">
-    <div class="profil__portrait" style={`max-width:${largeur}px; view-transition-name: portrait-${c.id}`}>
+  description={fr(`Le parcours ${de(c.nom)}, ${c.role?.toLowerCase()} au cabinet ${e.nom} à ${e.adresse?.commune} : formation, expériences, et comment joindre le cabinet.`)}>
+  <article class="profil" style={`--vt-portrait: portrait-${c.id}; --vt-nom: nom-${c.id}`}>
+    <div class="profil__portrait" style={`max-width:${largeur}px`}>
       <Photo src={c.photo} sizes={`(min-width: 900px) ${largeur}px, 100vw`} prioritaire />
     </div>
     <div class="profil__texte">
@@ -44,17 +44,28 @@ const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }, { libelle: c.nom, 
     </div>
   </article>
 
-  <LeCabinet troisieme="metiers" />
+  <LeCabinet troisieme="metiers" methode="detaillee" />
 
   <section class="section">
+    <div class="enveloppe tete">
+      <h2 class="section__titre">{fr('Un premier échange, dans l’un des bureaux')}</h2>
+      <div class="pile">
+        <p class="chapeau">{recit.premierEchange}</p>
+        {cabinet.bureaux && cabinet.bureaux.length > 0 && (
+          <ul class="bureaux">{cabinet.bureaux.map((b) => <li><strong>{b.nom}</strong> <span class="discret">{fr([b.rue, b.localite].filter(Boolean).join(', '))}</span></li>)}</ul>
+        )}
+        <p><a class="lien appel-texte" href={u('/contact/')}>{fr('Demander un entretien au cabinet')}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section associes">
     <div class="enveloppe">
-      <h2 class="section__titre">{fr(associe ? 'Les deux autres associés' : 'Les associés')}</h2>
-      <ul class="colonnes" style={`--n:${autres.length}`}>
-        {autres.map((a) => (
-          <li><a class="lien lien--grand appel-texte" href={u(`/cabinet/${a.id}/`)}>{a.nom}</a></li>
-        ))}
-      </ul>
-      <p class="retour"><a class="lien appel-texte" href={u('/cabinet/')}>Toute l’équipe</a></p>
+      <h2 class="section__titre">{fr(associe ? 'Les deux autres associés' : 'Les trois associés')}</h2>
+    </div>
+    <TroisAssocies variante="bande" sauf={c.id} />
+    <div class="enveloppe">
+      <p class="retour"><a class="lien appel-texte" href={u('/cabinet/#equipe')}>{fr(`Toute l’équipe, ${equipeEnLettres} personnes`)}</a></p>
     </div>
   </section>
 </Base>
@@ -62,7 +73,13 @@ const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }, { libelle: c.nom, 
 <style>
   .profil { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
   .profil > * { min-width: 0; }
-  .profil__portrait { width: 100%; }
+  .profil__portrait { width: 100%; view-transition-class: portrait; }
+  h1 { view-transition-class: nom; }
+  /* Arrivée depuis une colonne des trois associés : même nom de transition que le portrait et le nom quittés. */
+  @media (prefers-reduced-motion: no-preference) {
+    .profil__portrait { view-transition-name: var(--vt-portrait); }
+    h1 { view-transition-name: var(--vt-nom); }
+  }
   .profil__portrait :global(img) { width: 100%; height: auto; max-height: 80svh; object-fit: cover; object-position: 50% 24%; }
   .profil__texte { padding: calc(var(--u) * 3) var(--marge) calc(var(--u) * 6); }
   .profil__texte > * + * { margin-top: calc(var(--u) * 1.5); }
@@ -70,9 +87,13 @@ const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }, { libelle: c.nom, 
   .profil__role { font-size: var(--t-m); padding-bottom: 0.75rem; border-bottom: 3px solid var(--c-accent); }
   .profil__certif { font-weight: 500; }
   .retour { margin-top: calc(var(--u) * 3); }
+  .associes { padding-inline: 0; }
+  .bureaux > li { padding-block: 0.5rem; border-top: 1px solid var(--c-ligne); }
+  .bureaux .discret { display: block; font-size: var(--t-petit); }
   @media (min-width: 900px) {
     .profil { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 3); }
     .profil__portrait { position: sticky; top: var(--entete-h); }
-    .profil__portrait :global(img) { height: calc(100svh - var(--entete-h)); max-height: none; }
+    /* Un peu moins qu’un écran : la bande suivante affleure, et la tête diffère du premier écran de l’accueil. */
+    .profil__portrait :global(img) { height: calc(90svh - var(--entete-h)); max-height: none; }
   }
 </style>

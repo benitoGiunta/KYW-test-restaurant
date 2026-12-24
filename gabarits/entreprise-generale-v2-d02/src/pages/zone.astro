@@ -23,26 +23,41 @@ const aplats = ['sable', 'beton', 'piscine', 'sable'];
     </div>
   </section>
   {site.zone?.communes && (
-    <ul>{site.zone.communes.map((c, i) => <li class="bande" data-aplat={aplats[i % aplats.length]}><span class="enveloppe">{c}</span></li>)}</ul>
-  )}
-  <section class="section" data-aplat="blanc">
-    <div class="enveloppe pile">
-      <div class="actions">
+    <section class="section zone__communes" data-aplat="sable" aria-label={fr('Communes de la zone d’intervention')}>
+      <ul class="enveloppe zone__grille">{site.zone.communes.map((c, i) => <li class="bande" data-aplat={aplats[i % aplats.length]}><span class="bande__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{c}</li>)}</ul>
+      <div class="enveloppe actions zone__actions">
         <a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a>
         {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
       </div>
-      <Faq items={questions} />
-      {site.services && (
-        <>
-          <h2 class="section__titre">Les travaux que nous réalisons</h2>
-          <ul class="etapes">{site.services.map((x) => <li><a class="bouton" href={u(`/services/${x.id}/`)}>{x.nom}</a></li>)}</ul>
-        </>
-      )}
-    </div>
-  </section>
+    </section>
+  )}
+  {questions?.length ? (
+    <section class="section" data-aplat="blanc">
+      <div class="enveloppe pile"><Faq items={questions} /></div>
+    </section>
+  ) : null}
+  {site.services && (
+    <section class="section" data-aplat="beton">
+      <div class="enveloppe">
+        <h2 class="section__titre">Les travaux que nous réalisons</h2>
+        <ul class="etapes">{site.services.map((x) => <li><a class="bouton" href={u(`/services/${x.id}/`)}>{x.nom}</a></li>)}</ul>
+      </div>
+    </section>
+  )}
+  {!site.zone?.communes && (
+    <section class="section" data-aplat="blanc">
+      <div class="enveloppe actions">
+        <a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </section>
+  )}
 </Base>
 
 <style>
-  .bande { background: var(--aplat); padding-block: calc(var(--u) * 4); font-family: var(--f-titre); font-weight: 700; font-size: var(--t-l); }
-  .bande span { display: block; }
+  /* Révision 1 : les communes en grille d'aplats sur un fond sable, puis FAQ et services dans leurs propres sections. */
+  .zone__grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--u); list-style: none; padding: 0; }
+  .bande { display: flex; flex-direction: column; justify-content: space-between; gap: calc(var(--u) * 3); min-height: 10rem; padding: calc(var(--u) * 2); background: var(--aplat); font-family: var(--f-titre); font-weight: 700; font-size: var(--t-l); line-height: 1.1; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--encre) 25%, transparent); }
+  .bande__num { font-family: var(--f-texte); font-weight: 500; font-size: var(--t-petit); }
+  .zone__actions { margin-top: calc(var(--u) * 3); }
 </style>

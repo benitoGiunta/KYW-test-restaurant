@@ -36,3 +36,8 @@ src/data/gabarit.ts (enseigne, photos choisies, mots du collage), src/styles/gab
 - Titres sous 24 px : interlettrage -0,01em (règle interlettrage-negatif).
 - Orbite : les déclencheurs créés avant l'épinglage (import différé) doivent être recalculés (refreshPriority: 1 sur l'épinglage, ScrollTrigger.sort() puis refresh()).
 - Le titre de l'orbite est décalé de la marge : centre de l'écart = offsetLeft du h2 + milieu des moitiés.
+
+## Phase 3 (QA), essai 1, étape build : faite le 24/12
+- controle-gabarit : 0 FAIL, 19 WARN (justifiés dans RAPPORT.md). FICHE.md, RAPPORT.md, apercu.png écrits ; og.jpg et favicon déjà en place.
+- Corrigé : Enseigne.astro (cadre sans largeur), colonnes .faits (18rem), .orbite__lien (26px).
+- Non fait : planche à deux avec l'étalon.

@@ -20,6 +20,10 @@ const refs = referencesDe(x.id);
 const ops = transactionsDe(x.id);
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 const n = x.deroule ? 6 : 12;
+// La question du dirigeant, quand elle diffère du résumé (affiché dans la case laiton).
+const question = x.problemes?.find((q) => q && q !== x.resume) ?? null;
+// Peu de cas liés : leur point de départ (contexte publié) se lit ici, sans aller à l'index.
+const recit = refs.length <= 3;
 const reponses: Record<string, string> = {
   evaluation: 'La valeur d’une entreprise ne sort pas d’une formule unique : rentabilité, perspectives, actifs et prix qu’un acquéreur est prêt à payer entrent en jeu. On croise plusieurs méthodes pour arriver à une fourchette argumentée, base de la négociation.',
   'transmission-familiale': 'Transmettre à un enfant mêle entreprise, patrimoine et famille. Il faut préparer le successeur, organiser votre retrait et choisir un montage : vente, donation ou les deux.',
@@ -30,6 +34,7 @@ const reponses: Record<string, string> = {
   <div class="enveloppe entete-page pile">
     <FilAriane etapes={ariane} />
     <h1>{x.nom}</h1>
+    {question && <p class="chapeau">{fr(question)}</p>}
   </div>
   <div class="enveloppe">
     <div class="cases">
@@ -52,6 +57,7 @@ const reponses: Record<string, string> = {
               <li>
                 <a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a>
                 <p class="case__libelle">{[r.secteur, r.annee].filter(Boolean).join(', ')}</p>
+                {recit && r.contexte && <p>{r.contexte}</p>}
                 {r.resultat && <p class="case__libelle">{r.resultat}</p>}
               </li>
             ))}

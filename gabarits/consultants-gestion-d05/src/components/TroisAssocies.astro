@@ -1,18 +1,22 @@
 ---
-// Les trois associés bord à bord, même hauteur, sans gouttière. Survol ou focus : la colonne choisie s'élargit.
+// Les trois associés bord à bord, même hauteur, sans gouttière. Signature d05 (verbe : élargir) :
+// - survol ou focus : la colonne choisie passe de flex-grow 1 à 2 (la moitié de la largeur), les deux autres se resserrent ;
+// - toucher (premier écran) : un premier toucher élargit le choisi à 60 %, un second ouvre la fiche ;
+// - clic : transition de vue entre documents, le portrait devient l'en-tête de /cabinet/[id] (nommé au pageswap).
 // Variantes : « heros » (premier écran), « fiches » (en grand, /cabinet), « bande » (basse, pages intérieures),
 // « vignettes » (au-dessus d'un formulaire). Chaque colonne mène à la page de parcours.
 import Photo from './Photo.astro';
 import { associes, prenom, nomFamille } from '../data/voix';
 import { u } from '../lib/url';
-interface Props { variante?: 'heros' | 'fiches' | 'bande' | 'vignettes' }
-const { variante = 'heros' } = Astro.props;
+interface Props { variante?: 'heros' | 'fiches' | 'bande' | 'vignettes'; sauf?: string }
+const { variante = 'heros', sauf } = Astro.props;
+const liste = associes.filter((c) => c.id !== sauf);
 const sizes = variante === 'vignettes' || variante === 'bande'
-  ? '33vw'
-  : '(min-width: 1024px) 45vw, 60vw';
+  ? '(min-width: 900px) 50vw, 33vw'
+  : '(min-width: 900px) 50vw, 60vw';
 ---
-<ul class:list={['ta', `ta--${variante}`]}>
-  {associes.map((c, i) => (
+<ul class:list={['ta', `ta--${variante}`, { 'ta--deux': liste.length === 2 }]} id={variante === 'heros' ? 'associes-heros' : undefined}>
+  {liste.map((c, i) => (
     <li class="ta__col" style={`--rang:${i}`}>
       <a href={u(`/cabinet/${c.id}/`)} data-associe={c.id}>
         <span class="ta__legende">
@@ -20,41 +24,112 @@ const sizes = variante === 'vignettes' || variante === 'bande'
           <span class="ta__role">{c.role}</span>
         </span>
         <span class="ta__cadre">
-          <Photo src={c.photo} sizes={sizes} prioritaire={variante === 'heros' && i === 0} largeurs={[320, 480, 800, 1200]} />
+          <Photo src={c.photo} sizes={sizes} prioritaire={variante === 'heros' && i === 0} immediat={variante === 'heros'} largeurs={[320, 480, 800, 1200]} />
         </span>
       </a>
     </li>
   ))}
 </ul>
 
+<script>
+  // Nomme le portrait et le nom de la colonne quittée, seulement au départ (sinon les autres portraits traînent).
+  const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const effacer = () => document.querySelectorAll<HTMLElement>('.ta [data-vt]').forEach((x) => { x.style.viewTransitionName = ''; });
+  addEventListener('pageswap', (ev: any) => {
+    const dest = ev.activation?.entry?.url;
+    if (!ev.viewTransition || !dest || reduit()) return;
+    const a = [...document.querySelectorAll<HTMLAnchorElement>('.ta a[data-associe]')].find((x) => x.href === dest);
+    const cadre = a?.querySelector<HTMLElement>('.ta__cadre');
+    if (!a || !cadre) return;
+    const r = cadre.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const id = a.dataset.associe;
+    const nom = a.querySelector<HTMLElement>('.ta__nom')!;
+    cadre.dataset.vt = nom.dataset.vt = '1';
+    cadre.style.viewTransitionName = `portrait-${id}`;
+    nom.style.viewTransitionName = `nom-${id}`;
+  });
+  addEventListener('pageshow', (ev) => {
+    if (!ev.persisted) return;
+    effacer();
+    document.querySelectorAll('.ta .est-choisi').forEach((x) => x.classList.remove('est-choisi'));
+  });
+
+  // Premier écran au toucher : premier toucher = élargir, second = ouvrir la fiche.
+  const heros = document.querySelector<HTMLElement>('.ta--heros');
+  if (heros) {
+    let geste = 'mouse';
+    document.addEventListener('pointerdown', (e) => { geste = e.pointerType; }, { capture: true, passive: true });
+    document.addEventListener('keydown', () => { geste = 'clavier'; }, { capture: true, passive: true });
+    const choisir = (col: Element | null) => {
+      heros.querySelectorAll('.est-choisi').forEach((x) => x.classList.remove('est-choisi'));
+      col?.classList.add('est-choisi');
+    };
+    heros.addEventListener('click', (e) => {
+      const col = (e.target as HTMLElement).closest('.ta__col');
+      if (!col || (geste !== 'touch' && geste !== 'pen') || col.classList.contains('est-choisi')) return;
+      e.preventDefault();
+      choisir(col);
+    });
+    document.addEventListener('click', (e) => {
+      if (!heros.contains(e.target as Node)) choisir(null);
+    });
+  }
+</script>
+
 <style>
-  .ta { display: flex; align-items: stretch; width: 100%; }
-  .ta__col { flex: 1 1 0; min-width: 0; transition: flex-grow 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  @media (hover: hover) { .ta__col:hover { flex-grow: 1.6; } }
-  .ta__col:focus-within { flex-grow: 1.6; }
+  .ta { --ease: cubic-bezier(0.2, 0.7, 0.2, 1); display: flex; align-items: stretch; width: 100%; }
+  .ta__col { flex: 1 1 0; min-width: 0; transition: flex-grow 0.45s var(--ease); }
+  @media (hover: hover) { .ta__col:hover { flex-grow: 2; } }
+  .ta__col:focus-within { flex-grow: 2; }
+  .ta__col.est-choisi { flex-grow: 2; }
+  /* Un filet couleur de fond sépare les trois portraits (les décors se rejoignent sinon en un seul panorama). */
+  .ta__col + .ta__col { border-left: 1px solid var(--c-fond); }
   a { display: flex; flex-direction: column; height: 100%; text-decoration: none; }
   a:focus-visible { outline-offset: -3px; }
-  .ta__legende { order: 2; display: block; padding: 0.75rem 0.5rem 0.5rem; border-top: 3px solid var(--c-accent); }
-  .ta__col:hover .ta__legende, .ta__col:focus-within .ta__legende { border-top-width: 8px; }
+
+  /* Légende : nom, rôle, filet vert qui s'épaissit (pseudo-élément, sans décalage de mise en page). */
+  .ta__legende { order: 2; position: relative; display: block; padding: 0.75rem 0.5rem 0.5rem; }
+  .ta__legende::after { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--c-accent); transform-origin: left; transition: height 0.45s var(--ease); }
+  .ta__col:is(:hover, :focus-within, .est-choisi) .ta__legende::after { height: 8px; }
   .ta__nom { display: block; font-family: var(--f-titre); font-stretch: 125%; font-weight: 800; font-size: var(--t-nom); line-height: 1.02; letter-spacing: -0.02em; }
   .ta__nom > span { display: block; }
   .ta__role { display: block; margin-top: 0.25rem; font-size: var(--t-petit); color: var(--c-discret); }
-  .ta__cadre { display: block; position: relative; overflow: hidden; aspect-ratio: 3 / 4; }
+  .ta__cadre { display: block; position: relative; overflow: hidden; aspect-ratio: 3 / 4; view-transition-class: portrait; }
+  .ta__nom { view-transition-class: nom; }
   .ta__cadre :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
 
   /* Premier écran : les portraits tiennent le bas de l'écran (60 svh au plus). */
   .ta--heros { flex: 1 1 0; min-height: 15rem; }
   .ta--heros .ta__cadre { aspect-ratio: auto; flex: 1 1 0; min-height: 0; max-height: 60svh; margin-top: auto; }
 
+  /* Pose : les trois filets se tracent de gauche à droite, l'un après l'autre (le texte et les photos ne bougent pas). */
+  @keyframes ta-filet { from { transform: scaleX(0); } }
+  :global(html.motion) .ta--heros .ta__legende::after { animation: ta-filet 0.9s var(--ease) calc(0.2s + var(--rang) * 0.14s) both; }
+
+  @media (max-width: 899px) {
+    /* Toucher : le choisi prend 60 % de la largeur ; les noms des deux colonnes resserrées passent en texte courant
+       pour tenir entiers dans 20 % de l'écran. */
+    .ta__col.est-choisi { flex-grow: 3; }
+    .ta--heros:has(.ta__col:is(.est-choisi, :focus-within)) .ta__col:not(.est-choisi, :focus-within) .ta__legende { padding-inline: 0.375rem; }
+    .ta--heros:has(.ta__col:is(.est-choisi, :focus-within)) .ta__col:not(.est-choisi, :focus-within) .ta__nom {
+      font-family: var(--f-texte); font-stretch: 100%; font-weight: 500; font-size: 0.875rem; line-height: 1.2; letter-spacing: 0;
+    }
+    .ta--heros .ta__col:is(.est-choisi, :focus-within) .ta__nom { font-size: 1.25rem; }
+  }
   @media (min-width: 900px) {
-    .ta__legende { order: 0; padding: 0.75rem var(--marge) 0.75rem; border-top: 0; border-bottom: 3px solid var(--c-accent); }
-    .ta__col:hover .ta__legende, .ta__col:focus-within .ta__legende { border-top-width: 0; border-bottom-width: 8px; }
+    .ta__legende { order: 0; padding: 0.75rem var(--marge) 0.75rem; }
+    .ta__legende::after { inset: auto 0 0; }
     .ta--fiches .ta__cadre { aspect-ratio: 4 / 5; }
     .ta--vignettes .ta__legende, .ta--bande .ta__legende { padding-inline: 1rem; }
   }
   .ta--bande .ta__cadre { aspect-ratio: auto; height: clamp(10rem, 20vw, 16rem); }
   .ta--vignettes .ta__cadre { aspect-ratio: auto; height: clamp(9rem, 18vw, 14rem); }
   .ta--bande .ta__cadre :global(img), .ta--vignettes .ta__cadre :global(img) { object-position: 50% 33%; }
+  /* Deux colonnes seulement (page d'un associé) : la case est deux fois plus large, le visage remonte dans le cadre. */
+  .ta--bande.ta--deux .ta__cadre { height: clamp(12rem, 26vw, 23rem); }
   .ta--bande .ta__nom, .ta--vignettes .ta__nom { font-size: clamp(0.9375rem, 1.5vw, 1.375rem); }
-  @media (prefers-reduced-motion: reduce) { .ta__col { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ta__col, .ta__legende::after { transition: none; }
+  }
 </style>

@@ -90,7 +90,7 @@ const p = parcoursPrincipal();
 <script define:vars={{ services: PARTIES.map((x) => ({ id: x.id, nom: serviceDe(x)?.nom ?? '' })), sequence: PARTIES.map((x) => x.id), defaut: PARTIE_DEFAUT }} is:inline>
   // Choisir une partie : aplat du dessin, pastille, bouton, panneau et type de travaux (événement « maison:activer »).
   // Défilement (≥ 1100 px, html.motion) : la scène est épinglée 150 vh et les six parties s'activent une à une
-  // (murs au repos, intérieur à 50 %, terrasse à 100 %). Un choix du visiteur tient jusqu'au palier suivant.
+  // (toiture au repos, intérieur à 50 %, terrasse à 100 %). Un choix du visiteur tient jusqu'au palier suivant.
   (() => {
     const racine = document.querySelector('[data-maison-scene]');
     const piste = document.querySelector('[data-maison-piste]');
@@ -157,17 +157,18 @@ const p = parcoursPrincipal();
   .ouverture__titre { display: grid; gap: calc(var(--u) * 1.5); container-type: inline-size; align-content: start; }
   h1 { font-size: clamp(2rem, 11cqi, 3.5rem); line-height: 1.06; }
   .ouverture__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) calc(var(--u) * 2); }
-  .parties { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: var(--u); }
-  .parties__bouton { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.3rem 0.7rem; border: 1.5px solid var(--c-texte); border-radius: 8px; background: var(--c-papier); color: var(--c-texte); font-size: var(--t-petit); text-align: left; cursor: pointer; }
-  .parties__bouton.est-actif { background: var(--aplat); color: var(--aplat-texte); font-weight: 600; }
-  .parties__num { font-weight: 600; }
+  .parties { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: var(--u); }
+  .parties__bouton { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 44px; padding: 0.3rem 0.6rem 0.3rem 0.3rem; border: 1.5px solid var(--c-texte); border-radius: 8px; background: var(--c-papier); color: var(--c-texte); font-size: var(--t-petit); text-align: left; cursor: pointer; }
+  /* La partie choisie porte le vert d'eau (sélection) ; la pastille numérotée garde l'aplat de la partie (légende du dessin). */
+  .parties__bouton.est-actif { background: var(--c-selection); color: var(--c-sur-selection); font-weight: 600; }
+  .parties__num { display: inline-grid; place-items: center; inline-size: 1.25rem; block-size: 1.25rem; border-radius: 50%; border: 1px solid var(--c-texte); background: var(--aplat); color: var(--aplat-texte); font-size: 0.75rem; font-weight: 600; line-height: 1; }
   .parties__bouton { transition: background-color 0.35s ease, color 0.35s ease; }
   @media (hover: hover) { .parties__bouton:not(.est-actif):hover { background: color-mix(in srgb, var(--aplat) 35%, var(--c-papier)); } }
   .parties__bouton:active { translate: 0 1px; }
   /* Jauge de la piste : visible seulement quand la scène est épinglée. */
   .ouverture__jauge { display: none; }
   .ouverture.est-epingle .ouverture__jauge { display: block; height: 2px; margin-top: var(--u); background: color-mix(in srgb, var(--c-texte) 18%, transparent); }
-  .ouverture__jauge span { display: block; height: 100%; background: var(--c-texte); transform-origin: left; transform: scaleX(var(--p, 0)); }
+  .ouverture__jauge span { display: block; height: 100%; background: var(--c-selection); transform-origin: left; transform: scaleX(var(--p, 0)); }
   /* Sans JavaScript, les six panneaux s'affichent à la suite ; avec, seul l'actif (tiroir qui se déplie sous 1100 px,
      panneaux superposés dans une même case au-delà : la scène garde sa hauteur d'une partie à l'autre). */
   .ouverture__panneaux { display: grid; gap: calc(var(--u) * 2); }
@@ -186,7 +187,9 @@ const p = parcoursPrincipal();
   @media (min-width: 1100px) and (min-height: 700px) {
     :global(html.motion) .ouverture:not(.sans-epingle) .ouverture__grille { position: sticky; top: var(--entete-h); height: calc(100vh - var(--entete-h)); align-content: center; align-items: center; padding-block: calc(var(--u) * 1.5); }
     :global(html.motion) .ouverture:not(.sans-epingle) .ouverture__titre { padding-top: 0; }
-    .ouverture.est-epingle { height: calc(100vh - var(--entete-h) + 149vh); padding-block: 0; }
+    /* La scène colle au haut de l'écran, l'en-tête tenu dans son padding : course exacte de 0 à 100 %. */
+    .ouverture.est-epingle { height: calc(100vh + 149vh); margin-top: calc(-1 * var(--entete-h)); padding-block: 0; }
+    :global(html.motion) .ouverture.est-epingle .ouverture__grille { top: 0; height: 100vh; padding-top: calc(var(--entete-h) + var(--u) * 1.5); }
   }
   @media (min-width: 1100px) {
     .ouverture__grille { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr); gap: calc(var(--u) * 2.5); }

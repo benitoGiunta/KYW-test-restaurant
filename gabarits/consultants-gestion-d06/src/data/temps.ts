@@ -5,5 +5,5 @@ export const temps = [
   'Céder tout ou partie, à qui, à quel moment : on met vos attentes au clair avant d’agir. Ce cap guide la suite.',
   'Analyse de l’entreprise, valorisation, documents de présentation : un dossier préparé limite les surprises en négociation.',
   'On approche les bons interlocuteurs, on organise les échanges et on négocie à vos côtés.',
-  'Les conventions se relisent, se signent, et l’opération est bouclée. C’est de là que vient notre nom.',
+  'Les conventions se relisent, se signent, et l’opération est bouclée.',
 ].map(fr);

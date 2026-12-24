@@ -18,7 +18,7 @@ const rangees = Array.from({ length: Math.ceil(references.length / 3) }, (_, i) 
       <FilAriane etapes={ariane} />
       <div class="tete">
         <h1>Études de cas</h1>
-        {cabinet.chiffres?.map((c) => <p class="chapeau">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+        {cabinet.chiffres?.map((c) => <p class="chapeau">{fr(`Chiffre déclaré par le cabinet : ${c.valeur} ${c.libelle}.`)}</p>)}
       </div>
     </div>
   </section>
@@ -32,7 +32,7 @@ const rangees = Array.from({ length: Math.ceil(references.length / 3) }, (_, i) 
               <summary>
                 <span class="cas__client">{r.client}</span>
                 <span class="cas__meta">{[expertise(r.expertise)?.nom, r.annee].filter(Boolean).join(', ')}</span>
-                <span class="cas__secteur">{r.secteur}</span>
+                <span class="cas__secteur">{fr(`Secteur : ${r.secteur}`)}</span>
                 <span class="cas__ouvrir" aria-hidden="true"></span>
               </summary>
               <div class="cas__corps pile">
@@ -85,11 +85,17 @@ const rangees = Array.from({ length: Math.ceil(references.length / 3) }, (_, i) 
   .cas__secteur { color: var(--c-discret); }
   .cas__ouvrir::before { content: 'Lire le cas'; display: inline-block; margin-top: 0.5rem; border-bottom: 2px solid var(--c-accent); }
   .cas[open] .cas__ouvrir::before { content: 'Refermer'; }
+  summary { cursor: pointer; }
+  .cas__ouvrir::before { padding-bottom: 2px; transition: border-bottom-width 0.25s ease, padding-bottom 0.25s ease; }
+  @media (hover: hover) { summary:hover .cas__ouvrir::before { border-bottom-width: 4px; padding-bottom: 0; } }
+  /* Le cas ouvert s'élargit (flex-grow) puis son texte monte, une fois la colonne posée. */
+  @keyframes cas-ouvre { from { opacity: 0; translate: 0 0.75rem; } }
+  :global(html.motion) .cas[open] .cas__corps { animation: cas-ouvre 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }
   .cas__corps { padding-bottom: calc(var(--u) * 3); }
   .cas__corps h2 { font-size: var(--t-m); }
   @media (min-width: 900px) {
     .rangee { flex-direction: row; align-items: stretch; }
-    .cas { flex: 1 1 0; border-bottom: 0; border-left: 1px solid var(--c-ligne); padding-inline: calc(var(--u) * 2); transition: flex-grow 0.4s; }
+    .cas { flex: 1 1 0; border-bottom: 0; border-left: 1px solid var(--c-ligne); padding-inline: calc(var(--u) * 2); transition: flex-grow 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
     .cas:first-child { border-left: 0; padding-left: 0; }
     .cas:last-child { padding-right: 0; }
     .cas[open] { flex-grow: 2.4; }

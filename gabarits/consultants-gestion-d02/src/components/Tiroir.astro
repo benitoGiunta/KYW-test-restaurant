@@ -17,29 +17,39 @@ import { u } from '../lib/url';
             {r.expertise && <span class="onglet__expertise">{expertise(r.expertise)?.nom}</span>}
             {r.secteur && <span class="onglet__secteur">{r.secteur}</span>}
           </a>
+          <span class="chemise__titre" aria-hidden="true">{r.titre.replace(/\s*!\s*$/, '')}</span>
         </li>
       ))}
     </ul>
   </div>
-  <div class="tiroir__facade" aria-hidden="true"><span class="tiroir__etiquette">{voix.accueil.tiroir}</span></div>
+  <div class="tiroir__facade" aria-hidden="true"><span class="tiroir__porte"><span class="tiroir__etiquette">{voix.accueil.tiroir}</span></span><span class="tiroir__poignee"></span></div>
 </div>
 
 {ordreTiroir.map((r) => (
   <dialog class="fenetre" id={`fenetre-${r.id}`} data-fenetre={r.id} aria-labelledby={`titre-${r.id}`}>
     <div class="fenetre__barre">
-      <button type="button" data-aller="-1">{voix.dossier.precedent}</button>
-      <button type="button" data-aller="1">{voix.dossier.suivant}</button>
-      <button type="button" data-fermer>{voix.dossier.fermer}</button>
+      <p class="ouverte__onglet">{r.client}</p>
+      <span class="fenetre__boutons">
+      <button type="button" data-aller="-1" aria-label={voix.dossier.precedent}>{voix.dossier.court.precedent}</button>
+      <button type="button" data-aller="1" aria-label={voix.dossier.suivant}>{voix.dossier.court.suivant}</button>
+      <button type="button" data-fermer aria-label={voix.dossier.fermer}>{voix.dossier.court.fermer}</button>
+      </span>
     </div>
-    <Chemise dossier={r} titreId={`titre-${r.id}`} />
+    <Chemise dossier={r} titreId={`titre-${r.id}`} onglet={false} />
   </dialog>
 ))}
 
 <script>
+  // Phase 2 : au clic, la chemise bascule vers le lecteur sur son bord bas (rotateX, transitoire : au repos aucun texte
+  // n'est transformé en 3D), puis une View Transition l'ouvre à plat dans la fenêtre ; la fermeture la range au tiroir.
+  // Mouvement réduit ou navigateur sans View Transition : la fenêtre s'ouvre et se ferme d'emblée.
   const onglets = [...document.querySelectorAll<HTMLAnchorElement>('[data-dossier]')];
   const fenetres = onglets.map((a) => document.querySelector<HTMLDialogElement>(`[data-fenetre="${a.dataset.dossier}"]`)!);
+  const NOM = 'dossier-ouvert';
+  const anime = () => 'startViewTransition' in document && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let ouvert = -1;
   let depuis: HTMLAnchorElement | null = null;
+  let occupe = false;
   const marquer = () => onglets.forEach((a, k) => a.parentElement!.classList.toggle('est-ouvert', k === ouvert));
   const montrer = (k: number) => {
     const n = fenetres.length;
@@ -48,7 +58,57 @@ import { u } from '../lib/url';
     ouvert = suivant;
     fenetres[ouvert].showModal();
     fenetres[ouvert].scrollTop = 0;
+    if (!fenetres[ouvert].dataset.parBouton) fenetres[ouvert].querySelector<HTMLButtonElement>('[data-fermer]')?.focus();
     marquer();
+  };
+  const basculer = (li: HTMLElement) => {
+    li.classList.add('est-bascule');
+    // Perspective proportionnelle à la hauteur de la chemise : même grossissement (≈ 1,2) à 1440 et à 390.
+    const p = `perspective(${Math.round(li.offsetHeight * 3.2)}px)`;
+    return li.animate(
+      [{ transform: `${p} rotateX(0deg)` }, { transform: `${p} rotateX(-34deg)` }],
+      { duration: 340, easing: 'cubic-bezier(0.3, 0.6, 0.2, 1)', fill: 'forwards' },
+    );
+  };
+  const ouvrir = async (k: number) => {
+    if (!anime()) { montrer(k); return; }
+    if (occupe) return;
+    occupe = true;
+    const li = onglets[k].parentElement!;
+    const f = fenetres[k];
+    const bascule = basculer(li);
+    try {
+      await bascule.finished;
+      li.style.viewTransitionName = NOM;
+      const t = document.startViewTransition(() => {
+        li.style.viewTransitionName = '';
+        bascule.cancel();
+        li.classList.remove('est-bascule');
+        montrer(k);
+        f.style.viewTransitionName = NOM;
+      });
+      await t.finished;
+    } finally {
+      bascule.cancel();
+      li.classList.remove('est-bascule');
+      li.style.viewTransitionName = '';
+      f.style.viewTransitionName = '';
+      occupe = false;
+    }
+  };
+  const fermer = (f: HTMLDialogElement) => {
+    if (!anime() || ouvert < 0 || occupe) { f.close(); return; }
+    occupe = true;
+    // Rangement vers l'onglet seul (toujours entier à l'écran) : la chemise entière, couverte par celles de devant,
+    // réapparaîtrait d'un coup à la fin de la transition.
+    const li = onglets[ouvert];
+    f.style.viewTransitionName = NOM;
+    const t = document.startViewTransition(() => {
+      f.style.viewTransitionName = '';
+      f.close();
+      li.style.viewTransitionName = NOM;
+    });
+    t.finished.finally(() => { li.style.viewTransitionName = ''; occupe = false; });
   };
   onglets.forEach((a, k) => {
     a.setAttribute('aria-haspopup', 'dialog');
@@ -56,7 +116,7 @@ import { u } from '../lib/url';
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
       ev.preventDefault();
       depuis = a;
-      montrer(k);
+      ouvrir(k);
     });
   });
   fenetres.forEach((f) => {
@@ -66,13 +126,16 @@ import { u } from '../lib/url';
         montrer(ouvert + sens);
         fenetres[ouvert].querySelector<HTMLButtonElement>(`[data-aller="${sens}"]`)?.focus();
       }));
-    f.querySelector('[data-fermer]')!.addEventListener('click', () => f.close());
-    f.addEventListener('click', (ev) => { if (ev.target === f) f.close(); });
+    f.querySelector('[data-fermer]')!.addEventListener('click', () => fermer(f));
+    f.addEventListener('click', (ev) => { if (ev.target === f) fermer(f); });
+    f.addEventListener('cancel', (ev) => { if (anime() && !occupe) { ev.preventDefault(); fermer(f); } });
     f.addEventListener('close', () => {
       if ('relais' in f.dataset) { delete f.dataset.relais; return; }
+      // Le focus revient à l'onglet du dossier qu'on referme (celui qu'on a pu atteindre par précédent / suivant).
+      const k = ouvert;
       ouvert = -1;
       marquer();
-      depuis?.focus();
+      (onglets[k] ?? depuis)?.focus();
     });
   });
 </script>

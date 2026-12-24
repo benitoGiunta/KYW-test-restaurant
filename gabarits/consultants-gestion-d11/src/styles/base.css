@@ -179,7 +179,52 @@ a.ligne__nom:hover { color: var(--c-accent); text-decoration: underline; }
 .suite > li { display: grid; grid-template-columns: minmax(0, 10fr) minmax(0, 2fr); column-gap: calc(var(--u) * 2); align-items: baseline; border-top: 1px solid var(--c-ligne); padding-block: calc(var(--u) * 2); }
 .suite .compteur { grid-column: 2; grid-row: 1; justify-self: end; }
 .suite > li > div { grid-column: 1; grid-row: 1; min-width: 0; }
-.bouton:hover { opacity: 1; background: var(--c-texte); color: var(--c-fond); border-color: var(--c-texte); }
+/* Mouvement d11 : la signature et les titres basculent sans opacité ; ils ne sont jamais masqués avant le JS */
+html.motion :is([data-motion='atouts'], [data-motion='bascule'], [data-motion='reponse'], [data-motion='crans']):not(.est-visible) { opacity: 1; translate: none; }
+/* Survol, verbe « basculer » : un volet d'encre monte du bas des boutons ; un filet se trace sous les liens */
+.bouton, .entete__action, .entete__appel { background-image: linear-gradient(var(--c-texte), var(--c-texte)); background-repeat: no-repeat; background-position: 50% 100%; background-size: 100% 0; }
+.bouton:hover, .bouton:focus-visible, .entete__action:hover, .entete__action:focus-visible, .entete__appel:hover, .entete__appel:focus-visible { opacity: 1; background-size: 100% 100%; color: var(--c-fond); border-color: var(--c-texte); }
+.entete__nav a:not([aria-current='page']), a.ligne__nom { background-image: linear-gradient(var(--c-accent), var(--c-accent)); background-repeat: no-repeat; background-position: 0 calc(100% - 0.35em); background-size: 0 2px; }
+.lien { text-decoration-thickness: 1px; }
+.lien:hover, .lien:focus-visible { text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; }
+@media (hover: hover) { .entete__nav a:not([aria-current='page']):hover, a.ligne__nom:hover { background-size: 100% 2px; } }
+.entete__nav a:not([aria-current='page']):focus-visible, a.ligne__nom:focus-visible { background-size: 100% 2px; }
+a.ligne__nom:hover { text-decoration: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .bouton, .entete__action, .entete__appel { transition: background-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s ease 0.08s, border-color 0.35s ease; }
+  .entete__nav a, a.ligne__nom { transition: background-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.25s ease; }
+}
 /* Formulaire sur fond sombre */
 .formulaire input:not([type='radio']):not([type='checkbox']), .formulaire select, .formulaire textarea { background: #1d1d1c; border-color: #8c8a84; }
 .formulaire [aria-invalid='true']:not([type='radio']):not([type='checkbox']) { border-color: var(--c-erreur); }
+/* 1024-1279 px : six liens, téléphone et action longue ne tiennent pas avec le nom ; « Accueil » s'efface (le nom y
+   mène) et le téléphone passe en « Appeler » (leçon d04). Sans retouche d'EnTete.astro. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .entete__nav li:first-child { display: none; } /* Accueil, premier lien de navigation.ts */
+  .entete__nav ul { gap: calc(var(--u) * 2); }
+  .entete__nav a { white-space: nowrap; }
+  .entete__appel .entete__long { display: none; }
+  .entete__appel .entete__court { display: inline; }
+}
+
+/* ---------- Phase 2b · pages intérieures : variantes de la signature (modes posés par motion/crans.ts) ---------- */
+/* Réponse : sous la question fixe, chaque morceau de réponse retombe comme un volet suspendu par son bord haut */
+[data-motion='reponse'][data-mode='liste'] { perspective: 900px; }
+[data-motion='reponse'][data-mode='liste'] > * { transform-origin: 50% 0; transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) var(--delai, 0ms); }
+[data-motion='reponse'][data-mode='liste'] > :not(.est-vu) { transform: rotateX(-60deg) translateY(0.3em); }
+[data-motion='reponse'][data-mode='liste'] > .sans-anim { transition: none; }
+/* Crans : la suite reste listée ; le cran actif en vert, les autres en encre discrète ; grand compteur à gauche */
+.crans__compteur { display: none; }
+[data-mode='crans'] .suite :is(h3, .bascule) { color: var(--c-discret); }
+[data-mode='crans'] .suite > li.est-actif :is(h3, .bascule) { color: var(--c-accent); }
+[data-mode='crans'] .suite > li.est-actif .compteur { color: var(--c-texte); }
+@media (min-width: 900px) {
+  [data-mode='crans'] .crans__tete { align-self: start; position: sticky; top: calc(var(--entete-h) + var(--u) * 2); }
+  [data-mode='crans'] .crans__compteur { display: block; margin-top: calc(var(--u) * 2); font-family: var(--f-titre); font-weight: 600; font-size: var(--t-complement); line-height: 1; color: var(--c-compteur); font-variant-numeric: tabular-nums; }
+  .crans__chiffre { display: inline-block; color: var(--c-accent); }
+}
+@media (prefers-reduced-motion: no-preference) { [data-mode='crans'] .suite :is(h3, .bascule, .compteur) { transition: color 0.3s ease; } }
+
+/* Pages courtes (404) : le pied reste en bas de fenêtre, sans bande nue sous le pied KYW. */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+main { flex: 1 0 auto; }

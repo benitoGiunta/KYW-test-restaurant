@@ -15,7 +15,10 @@
 - Typo : Switzer (Fontshare) 400, 500, 700, auto-hébergée. h1 30 → 72 px ; phrase 22 → 50 px, interligne 1,82 (1,7 mobile).
 - Grille : 75rem, colonnes 5/7 dès 900 px ; phrase sur 62rem. Radius 0, boutons 2 px. Aucune texture ni ombre portée.
 - Imagerie : typographie seule ; portraits N&B en vignettes sur /cabinet et les associés sur l'accueil.
-- Mouvement : M0 (aucun JS d'animation).
+- Mouvement : M0 (aucun JS d'animation) ; transitions CSS d'état seulement (trous, jauge, réponse en marge par
+  `@starting-style`), coupées par la règle reduced motion du socle.
+- Signature (phase 2) : colonne « Selon votre besoin » en marge ≥ 1200 px, la ligne choisie s'allume et se déplie ;
+  jauge de remplissage (filet, puis bouton collant à 390).
 
 ## Wireframes
 ```

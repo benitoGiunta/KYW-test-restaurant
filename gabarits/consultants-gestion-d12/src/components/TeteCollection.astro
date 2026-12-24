@@ -1,0 +1,21 @@
+---
+// Tête des pages intérieures (phase 2b) : variante « index » de la planche d'étape de l'accueil. À gauche le titre de
+// la page (slot), à droite une planche qui situe la page dans sa collection : numéro, route (une colonne par élément,
+// même hauteur, l'élément de la page en aplat foncé, écart entre familles) et liens. Jamais le héros de l'accueil :
+// pas de rangée, pas de pleine hauteur, une seule planche.
+interface Colonne { ici?: boolean; relais?: boolean }
+interface Props { num: string; phase: string; colonnes?: Colonne[]; fonce?: boolean; etiquette: string }
+const { num, phase, colonnes = [], fonce = false, etiquette } = Astro.props;
+---
+<div class="enveloppe tete-page tete-coll">
+  <div class="tete-coll__titre pile"><slot /></div>
+  <aside class:list={['planche planche--colonne planche--etape planche--index est-active', { 'planche--fonce': fonce }]} aria-label={etiquette}>
+    <p class="planche__tete"><span class="planche__num">{num}</span><span class="planche__phase">{phase}</span></p>
+    {colonnes.length > 0 && (
+      <ol class="planche__route" aria-hidden="true">
+        {colonnes.map((c, j) => <li class:list={{ 'est-ici': c.ici, 'est-relais': c.relais }} style={`--j:${j}`}></li>)}
+      </ol>
+    )}
+    <slot name="planche" />
+  </aside>
+</div>

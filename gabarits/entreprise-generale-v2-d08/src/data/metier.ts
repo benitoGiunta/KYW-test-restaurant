@@ -10,7 +10,13 @@ export const libelleType = (t: string | null) => (t ? TYPES[t] ?? t : null);
 /** Statut lu dans actifs.json (`phase`, jamais le drapeau `avant` des données). */
 export const enCours = (src: string) => site.actifs[src]?.phase === 'en_cours';
 export const sujet = (src: string) => site.actifs[src]?.sujet ?? null;
-export const legende = (src: string) => [sujet(src), enCours(src) ? 'photo prise en cours de chantier' : null].filter(Boolean).join(', ') || null;
+export const legende = (src: string) => {
+  // Légende courte (avant le « ; », le reste vit dans l'alt) ; l'état n'est ajouté que si le sujet ne le dit pas.
+  const s = sujet(src)?.split(/\s*;/)[0].replace(/\ben construction\b/, 'en cours de construction') ?? null;
+  if (!enCours(src)) return s;
+  if (!s) return 'Chantier en cours';
+  return /avant travaux|en cours|gros œuvre|coffrage/i.test(s) ? s : `${s} (chantier en cours)`;
+};
 
 /** Première photo terminée de la réalisation, sinon la première. */
 export const vignette = (r: Realisation) => r.photos?.find((p) => !enCours(p)) ?? r.photos?.[0] ?? null;
@@ -27,7 +33,8 @@ export const fondateur = site.equipe?.[0] ?? null;
 /** Statut affiché d'une photo, lu dans actifs.json : « avant travaux » seulement si le sujet le dit. */
 export const statutPhoto = (src: string) => (/^avant travaux/i.test(sujet(src) ?? '') ? 'avant travaux' : enCours(src) ? 'en cours' : 'fini');
 /** « 3 en cours, 1 fini » : états des photos d'une réalisation. */
-export const bilanStatuts = (photos: string[]) => [...new Set(photos.map(statutPhoto))].map((s) => `${photos.filter((p) => statutPhoto(p) === s).length} ${s}`).join(', ');
+const accord = (n: number, s: string) => `${n} ${s === 'fini' && n > 1 ? 'finis' : s}`;
+export const bilanStatuts = (photos: string[]) => [...new Set(photos.map(statutPhoto))].map((s) => accord(photos.filter((p) => statutPhoto(p) === s).length, s)).join(', ');
 /** Chemin réel d'une photo d'une réalisation désignée par son nom de fichier (« annexe-03 »). */
 export const srcDe = (nom: string) => (site.realisations ?? []).flatMap((r) => r.photos ?? []).find((p) => p.replace(/^.*\//, '').startsWith(`${nom}.`)) ?? null;
 /** Largeur d'affichage maximale : largeur_max d'actifs.json ; intérieurs sous 640 px. */

@@ -13,7 +13,7 @@
 - **Grille** : 12 colonnes, enveloppe 80rem. Accueil : tiroir colonnes 1-7, titre 9-12. Chemise ouverte : 10 colonnes centrées.
 - **Forme** : angles 2px sur les chemises, 4px en haut des onglets ; ombre courte entre deux chemises (objets empilés, pas de cartes blanches flottantes). Grain carton 3 % (SVG feTurbulence).
 - **Rythme** : sections espacées de 160px (96px à 390), un objet fort par écran.
-- **Mouvement (code M1)** : phase 1, états statiques et survol ; phase 2, bascule de la chemise (rotateX sur le bord bas, onglets redressés, aucun texte sous transformation 3D permanente) et ouverture par View Transition. Reduced motion : état final d'emblée.
+- **Mouvement (code M1)** : entrée des chemises du fond vers le devant puis Yvelec soulevée ; clic = bascule transitoire (rotateX sur le bord bas, perspective ≈ 3,2 × hauteur) puis View Transition vers la fenêtre, fermeture vers l'onglet ; sections en `data-motion` M1 ; aucun mouvement au repos. Reduced motion : état final d'emblée, fenêtre sans transition.
 
 ## Wireframes
 

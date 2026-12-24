@@ -1,13 +1,19 @@
 ---
-// Numéro pleine largeur en quatre groupes ; horaires et e-mail à côté (slot pour un bouton).
+// Numéro pleine largeur en quatre groupes, écrit en deux lignes pleines (« 0479 25 » / « 26 16 », jamais en
+// colonnes) et sur une seule ligne dès 1024 px ; horaires et e-mail à côté (slot pour un bouton).
+// taille « compacte » : deux lignes à toutes les largeurs (devis, à côté du formulaire).
 import { tel, e } from '../data/site';
 import { horaireCourt } from '../data/metier';
+interface Props { taille?: 'pleine' | 'compacte' }
+const { taille = 'pleine' } = Astro.props;
 const groupes = tel ? tel.texte.split(/\s+/) : [];
+const moitie = Math.ceil(groupes.length / 2);
+const lignes = [groupes.slice(0, moitie), groupes.slice(moitie)].filter((l) => l.length);
 ---
 {tel && (
-  <div class="geant enveloppe" data-geant data-motion="numero">
+  <div class:list={['geant enveloppe', `geant--${taille}`]} data-geant data-motion="numero">
     <a class="geant__numero cond" href={tel.href} aria-label={`Appeler le ${tel.texte}`}>
-      {groupes.map((g) => <span class="geant__groupe">{g}</span>)}
+      {lignes.map((l) => <span class="geant__ligne">{l.map((g) => <span class="geant__groupe">{g}</span>)}</span>)}
     </a>
     <div class="geant__infos pile">
       {horaireCourt && <p class="geant__heures cond">{horaireCourt}</p>}
@@ -19,7 +25,9 @@ const groupes = tel ? tel.texte.split(/\s+/) : [];
 
 <style>
   .geant { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2rem; }
-  .geant__numero { display: flex; flex-direction: column; font-size: 28vw; line-height: 0.86; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .geant__numero { display: flex; flex-direction: column; font-size: min(24vw, 9rem); line-height: 0.86; text-decoration: none; font-variant-numeric: tabular-nums; }
+  /* Une ligne = deux groupes accolés (espace fine en marge), jamais alignés en colonnes avec la ligne suivante. */
+  .geant__ligne { display: flex; flex-wrap: nowrap; gap: 0 0.22em; white-space: nowrap; }
   .geant__numero:focus-visible { outline-offset: 8px; }
   /* Survol : seul le groupe pointé passe en rouge brique. */
   .geant__groupe { transition: color 0.15s ease; }
@@ -32,6 +40,11 @@ const groupes = tel ? tel.texte.split(/\s+/) : [];
   @supports (animation-timeline: view()) {
     :global(html.motion) .geant__groupe { animation: monte linear both; animation-timeline: view(); animation-range: entry 10% entry 100%; }
   }
-  @keyframes monte { from { opacity: 0.3; transform: translateY(0.3em); } to { opacity: 1; transform: none; } }
-  @media (min-width: 1024px) { .geant__numero { font-size: min(19vh, 20vw); } }
+  @keyframes monte { from { opacity: 0.3; transform: translateY(0.08em); } to { opacity: 1; transform: none; } }
+  @media (min-width: 1024px) {
+    .geant--pleine .geant__numero { flex-direction: row; gap: 0 0.22em; font-size: min(22vh, 12.5vw); }
+  }
+  .geant--compacte { flex-direction: column; align-items: flex-start; gap: 1rem; width: auto; margin-inline: 0; }
+  .geant--compacte .geant__numero { font-size: clamp(3.5rem, 17vw, 7.5rem); }
+  @media (min-width: 1024px) { .geant--compacte .geant__numero { font-size: min(7.5rem, 8vw); } }
 </style>

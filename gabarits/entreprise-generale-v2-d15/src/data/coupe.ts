@@ -124,3 +124,5 @@ export const teinte = (i: number, n: number) => {
 };
 /** Statut lisible d'une photo pour un repère de bande : lu dans actifs.json (phase), jamais dans realisations[].photos. */
 export const etatPhoto = (src: string) => (enCours(src) ? 'en cours' : site.actifs[src]?.phase === 'fini' ? 'fini' : null);
+/** État d'une photo en tête de légende (pages intérieures) : « En cours », « Fini » ou null, lu dans actifs.json. */
+export const etatLegende = (src: string) => { const x = /^avant travaux/i.test(site.actifs[src]?.sujet ?? '') ? null : etatPhoto(src); return x ? x[0].toUpperCase() + x.slice(1) : null; };

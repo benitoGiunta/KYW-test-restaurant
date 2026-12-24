@@ -1,0 +1,31 @@
+---
+// Tête des pages intérieures : variante « page » de la signature. Le grand livre continue d'une page à l'autre :
+// folio et rubrique en marge (comme les sections de l'accueil), h1 à droite, puis UNE ligne d'écritures surlignée
+// (les comptes de la page, calculés au build). Jamais le héros de l'accueil (ni registre filtrable, ni total).
+import FilAriane from './FilAriane.astro';
+import { fr } from '../lib/fr';
+interface Ecriture { libelle: string; valeur: string | number | null | undefined }
+interface Props { ariane?: { libelle: string; href: string }[]; folio: string; rubrique: string; ecritures?: Ecriture[]; legende?: string }
+const { ariane, folio, rubrique, ecritures = [], legende = 'Comptes de la page' } = Astro.props;
+const lignes = ecritures.filter((x) => x.valeur !== null && x.valeur !== undefined && x.valeur !== '' && x.valeur !== 0);
+---
+<section class="section tete-page tete-reg">
+  <div class="enveloppe">
+    {ariane && <FilAriane etapes={ariane} />}
+    <div class="folio tete-reg__corps">
+      <div class="folio__tete">
+        <span class="folio__n" aria-hidden="true">{folio}</span>
+        <p class="tete-reg__rubrique">{fr(rubrique)}</p>
+      </div>
+      <div class="tete-reg__ecritures">
+        <slot />
+        {lignes.length > 0 && (
+          <dl class="tete-reg__ligne" aria-label={fr(legende)}>
+            {lignes.map((x) => <div><dt>{fr(x.libelle)}</dt><dd>{typeof x.valeur === 'number' ? x.valeur : fr(x.valeur!)}</dd></div>)}
+          </dl>
+        )}
+        <slot name="actions" />
+      </div>
+    </div>
+  </div>
+</section>

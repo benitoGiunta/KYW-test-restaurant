@@ -136,7 +136,17 @@
     ev.preventDefault();
     const li = lignes[(lignes.findIndex((x) => x.hasAttribute('data-ouverte')) + 1) % lignes.length];
     basculer(li, true);
-    li.scrollIntoView({ block: 'start', behavior: reduit.matches ? 'auto' : 'smooth' });
+    // Cible calculée sur la mise en page finale (offsetTop ignore les translations du FLIP), sous l'en-tête collant.
+    const cible = () => {
+      let y = 0;
+      for (let el: HTMLElement | null = li; el; el = el.offsetParent as HTMLElement | null) y += el.offsetTop;
+      return Math.max(0, y - (document.querySelector<HTMLElement>('.entete')?.offsetHeight ?? 0) - 8);
+    };
+    scrollTo({ top: cible(), behavior: reduit.matches ? 'instant' as ScrollBehavior : 'smooth' });
+    // Filet : l'ancrage de défilement du navigateur peut encore déplacer la page après la bascule.
+    // (mesuré en mouvement réduit à 390 : la ligne précédente perd encore 224 px entre 80 et 100 ms).
+    const recaler = () => { const t = cible(); if (Math.abs(scrollY - t) > 4) scrollTo({ top: t, behavior: 'instant' as ScrollBehavior }); };
+    (reduit.matches ? [60, 250, 600] : [900]).forEach((ms) => setTimeout(recaler, ms));
     bouton(li).focus({ preventScroll: true });
   });
 
@@ -150,6 +160,13 @@
     flip(liste, () => lignes.forEach((li) => {
       li.hidden = type !== 'tout' && li.dataset.type !== type;
       if (li.hidden) etat(li, false);
-    }), f);
+    }) || (() => {
+      // Après un filtre, la première ligne restante s'ouvre si aucune ne l'est (jury 1).
+      const vis = lignes.filter((li) => !li.hidden);
+      if (vis.length && !vis.some((li) => li.hasAttribute('data-ouverte'))) {
+        vis.forEach((li, k) => etat(li, k === 0));
+        fleches(vis[0]);
+      }
+    })(), f);
   }));
 </script>

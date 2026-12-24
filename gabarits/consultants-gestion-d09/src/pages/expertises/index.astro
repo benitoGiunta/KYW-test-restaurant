@@ -7,9 +7,16 @@ import { e, tel } from '../../data/site';
 import { cabinet, expertise } from '../../data/metier';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
+import { reperes } from '../../data/reperes';
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
 const familles = cabinet.familles_services ?? [];
 const tons = ['lilas', 'nuit'];
+// Une phrase par groupe, propre à cette page (le texte de famille reste à l'accueil).
+const intros: Record<string, string> = {
+  Transactions: 'Mandat complet, de la réflexion jusqu’aux conventions, ou intervention sur une seule étape : la formule se décide au premier échange.',
+  'Conseil financier': 'Ces travaux soutiennent le plus souvent une transaction en cours ; une direction peut aussi les demander seuls, pour piloter ou pour décider.',
+};
+const minuscule = (t: string) => t.charAt(0).toLocaleLowerCase('fr') + t.slice(1);
 ---
 <Base title="Expertises" ariane={ariane}
   description={fr(`Les expertises du cabinet ${e.nom} : transactions d’entreprise et conseil financier, de la première question jusqu’aux conventions.`)}>
@@ -24,6 +31,7 @@ const tons = ['lilas', 'nuit'];
     {familles.map((f, i) => (
       <section class="chapitre" data-ton={tons[i] ?? 'nuit'}>
         <h2 class="titre">{f.titre}</h2>
+        {intros[f.titre] && <p class="famille__intro">{fr(intros[f.titre])}</p>}
         <ul class="lignes">
           {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => (
             <li>
@@ -31,6 +39,7 @@ const tons = ['lilas', 'nuit'];
               <div>
                 {x!.resume && <p>{x!.resume}</p>}
                 {x!.deroule?.length ? <p>{fr(`Au programme : ${x!.deroule.map((d) => d.split(/\s*:\s*/)[0].toLocaleLowerCase('fr')).join(' puis ')}.`)}</p> : null}
+                {reperes[x!.id]?.points.length ? <p class="questions">{fr(`À regarder ensemble : ${reperes[x!.id].points.map(([t]) => minuscule(t)).join(', ').replace(/, ([^,]*)$/, ' et $1')}.`)}</p> : null}
               </div>
             </li>
           ))}

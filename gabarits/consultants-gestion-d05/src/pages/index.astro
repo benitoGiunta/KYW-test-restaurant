@@ -12,6 +12,24 @@ import { u } from '../lib/url';
 ---
 <Base type="accueil" image={associes[0]?.photo}
   description={fr(`Cession, acquisition, levée de fonds et transmission familiale à ${e.adresse?.commune} : rencontrez les trois associés du cabinet ${e.nom}.`)}>
+  <Fragment slot="head">
+    <link rel="expect" href="#associes-heros" blocking="render" />
+    <script is:inline>
+      // Retour d'une page de parcours : le portrait de l'en-tête reprend sa colonne (mêmes noms de transition).
+      addEventListener('pagereveal', function (ev) {
+        var de = window.navigation && navigation.activation && navigation.activation.from;
+        if (!ev.viewTransition || !de || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var m = /\/cabinet\/([^/]+)\/?$/.exec(new URL(de.url).pathname);
+        var a = m && document.querySelector('.ta--heros a[data-associe="' + m[1] + '"]');
+        if (!a || scrollY > innerHeight / 2) return;
+        var c = a.querySelector('.ta__cadre'), n = a.querySelector('.ta__nom');
+        c.style.viewTransitionName = 'portrait-' + m[1];
+        n.style.viewTransitionName = 'nom-' + m[1];
+        var fin = function () { c.style.viewTransitionName = ''; n.style.viewTransitionName = ''; };
+        ev.viewTransition.finished.then(fin, fin);
+      });
+    </script>
+  </Fragment>
   <div class="ecran">
     <div class="enveloppe ecran__tete">
       <h1>{voix.h1}</h1>

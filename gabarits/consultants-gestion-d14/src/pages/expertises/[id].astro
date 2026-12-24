@@ -3,6 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Ligne from '../../components/Ligne.astro';
+import Plaque from '../../components/Plaque.astro';
 import { e, tel } from '../../data/site';
 import { cabinet, expertises, referencesDe, transactionsDe, type Expertise } from '../../data/metier';
 import { reperes, nuances, temps } from '../../data/voix';
@@ -24,13 +25,24 @@ const deroule = (x.deroule ?? []).map((d) => {
 const cas = referencesDe(x.id);
 const operations = transactionsDe(x.id);
 const courte = deroule.length === 0;
+const famille = (cabinet.familles_services ?? []).find((f) => f.expertises.includes(x.id));
+const voisines = (famille?.expertises ?? []).map((id) => expertises.find((y) => y.id === id)).filter((y): y is Expertise => !!y);
+const rang = voisines.findIndex((y) => y.id === x.id);
 ---
 <Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
   description={fr(`${x.nom} avec le cabinet ${e.nom} : déroulé de la mission, opérations accompagnées et prise de contact.`)}>
-  <div class="enveloppe tete">
-    <FilAriane etapes={ariane} />
-    <h1>{x.nom}</h1>
-    {x.resume && <p class="chapeau">{x.resume}</p>}
+  <div class="enveloppe tete tete--plaque">
+    <div>
+      <FilAriane etapes={ariane} />
+      <h1>{x.nom}</h1>
+      {x.resume && <p class="chapeau">{x.resume}</p>}
+    </div>
+    {famille && (
+      <Plaque surtitre={fr(`Station ${rang + 1} sur ${voisines.length}`)} grand={famille.titre}
+        infos={[operations.length > 0 && fr(`${operations.length} opération${operations.length > 1 ? 's' : ''} au registre`), cas.length > 0 && fr(`${cas.length} cas publié${cas.length > 1 ? 's' : ''}`)]}
+        stations={voisines.map((y) => ({ libelle: y.nom, href: u(`/expertises/${y.id}/`) }))} actif={rang}
+        libelle={fr(`Ligne ${famille.titre}`)} />
+    )}
   </div>
 
   <section class="section">

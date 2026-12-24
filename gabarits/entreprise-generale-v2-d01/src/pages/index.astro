@@ -4,18 +4,17 @@ import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import Personne from '../components/Personne.astro';
 import ListeLiee from '../components/ListeLiee.astro';
-import ColonneNumero from '../components/ColonneNumero.astro';
 import NumeroGeant from '../components/NumeroGeant.astro';
-import AppelFixe from '../components/AppelFixe.astro';
 import { site, e, tel, adresseLigne } from '../data/site';
-import { apercu, horaireLong, legende, libelleType } from '../data/metier';
+import { apercu, couverture, equipeNette, grande, horaireLong, libelleType } from '../data/metier';
 import { fr, de, liste } from '../lib/fr';
 import { u } from '../lib/url';
 const commune = e.adresse?.commune ?? null;
 const services = site.services ?? [];
-const actif = services.find((s) => s.id === 'interieur') ?? services[0] ?? null;
+// Au repos : la construction neuve (première offre, photo de façade), pas un intérieur.
+const actif = services[0] ?? null;
 const lignes = services.map((s) => ({ id: s.id, titre: s.nom, href: u(`/services/${s.id}/`), photo: apercu(s) }));
-const equipe = site.equipe ?? [];
+const equipe = equipeNette();
 const [chef, ...autres] = equipe;
 const minuscule = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const sousTitre = [
@@ -23,41 +22,26 @@ const sousTitre = [
   horaireLong(),
 ].filter(Boolean).join(', ') + '.';
 const presence = site.methode?.find((m) => /chaque jour/i.test(m.texte ?? ''))?.texte ?? null;
-const interieurs = [
-  { slug: 'salle-de-bain-sous-toiture', photo: 'photos/recadrages/sanitaire-06.webp' },
-  { slug: 'combles-amenages', photo: 'photos/renovation-01.webp' },
-].flatMap((x) => { const r = site.realisations?.find((y) => y.slug === x.slug); return r ? [{ ...x, r }] : []; });
+// Réalisations en vignettes : construction, extension, rénovation d'abord (cahier 11 : ni annexe-05 ni neuf-01 à l'accueil).
+const ORDRE = ['neuf', 'extension', 'renovation', 'interieur'];
+const realisations = [...(site.realisations ?? [])]
+  .sort((a, b) => (ORDRE.indexOf(a.type ?? '') + 1 || 9) - (ORDRE.indexOf(b.type ?? '') + 1 || 9))
+  .map((r) => ({ r, photo: couverture(r, ['photos/recadrages/annexe-05.webp', 'photos/neuf-01.webp']) }))
+  .filter((x) => x.photo);
 const adresse = adresseLigne();
 ---
 <Base type="accueil" image={actif ? apercu(actif) : null} faq={[]}
   description={fr(`${e.nom}${commune ? ` à ${commune}` : ''} : rénovation, aménagements intérieurs, extensions et construction. Appelez pour parler de vos travaux.`)}>
   <section class="ouverture enveloppe" data-premier-ecran>
-    <h1>{fr('Rénovation et aménagements intérieurs')}{commune && <> à <span class="mot-ville">{commune}</span></>}</h1>
-    <div class="ouverture__appel">
-      <p class="ouverture__sous">{sousTitre}</p>
-      {tel && <a class="bouton bouton--principal" href={tel.href}>Appeler le {tel.texte}</a>}
-    </div>
-    <div class="deux" id="services">
-      <ListeLiee lignes={lignes} actif={actif?.id} selection />
-      <ColonneNumero service={actif ? { titre: actif.nom, href: u(`/services/${actif.id}/`) } : null} />
+    <div class="ouverture__texte">
+      <h1>{fr('Construire, rénover, agrandir')}{commune && <> à <span class="mot-ville">{commune}</span></>}</h1>
+      <div class="ouverture__appel">
+        {tel && <a class="bouton bouton--principal" href={tel.href}>Appeler le {tel.texte}</a>}
+        <p class="ouverture__sous">{sousTitre}</p>
+      </div>
+      <div id="services"><ListeLiee lignes={lignes} actif={actif?.id} selection scene /></div>
     </div>
   </section>
-
-  {interieurs.length > 0 && (
-    <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">Dedans, sous le toit</h2>
-        <ul class="vignettes" data-motion>
-          {interieurs.map((x) => (
-            <li><figure>
-              <Photo src={x.photo} sizes="(min-width: 640px) 360px, 100vw" />
-              <figcaption><strong><a class="lien" href={u(`/realisations/${x.r.slug}/`)}>{x.r.titre}</a></strong>{legende(x.photo)}</figcaption>
-            </figure></li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )}
 
   {equipe.length > 0 && (
     <section class="section">
@@ -71,13 +55,16 @@ const adresse = adresseLigne();
     </section>
   )}
 
-  {site.realisations && (
+  {realisations.length > 0 && (
     <section class="section">
       <div class="enveloppe">
         <h2 class="section__titre">Déjà sorti de nos mains</h2>
-        <ul class="titres">
-          {site.realisations.map((r) => (
-            <li><a href={u(`/realisations/${r.slug}/`)}><span>{r.titre}</span><span class="coord">{libelleType(r.type)}</span></a></li>
+        <ul class="vignettes" data-motion>
+          {realisations.map(({ r, photo }, i) => (
+            <li class:list={{ vignettes__une: i === 0 && grande(photo) }}><figure>
+              <Photo src={photo} sizes={i === 0 && grande(photo) ? '(min-width: 1024px) 1376px, 100vw' : '(min-width: 640px) 360px, 100vw'} />
+              <figcaption><strong><a class="lien" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></strong>{libelleType(r.type)}</figcaption>
+            </figure></li>
           ))}
         </ul>
         <div class="actions"><a class="bouton" href={u('/realisations/')}>Voir les réalisations</a></div>
@@ -99,23 +86,20 @@ const adresse = adresseLigne();
       <p><a class="bouton" href={u('/devis/')}>Décrire mon projet</a></p>
     </NumeroGeant>
   </section>
-  <AppelFixe />
 </Base>
 
 <style>
   .ouverture { padding-block: 1rem 3rem; }
   .ouverture h1 { max-width: 14em; }
-  .ouverture__appel { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 0.75rem; margin-block: 1rem 1.25rem; }
-  .ouverture__sous { color: var(--c-discret); }
+  .ouverture__appel { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; margin-block: 1rem 1.5rem; }
+  .ouverture__sous { color: var(--c-discret); max-width: 46ch; }
   .phrase { font-family: var(--f-titre); font-weight: 700; font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); line-height: 1.1; }
-  .titres li { border-top: 1px solid var(--c-ligne); }
-  .titres a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; min-height: 44px; padding-block: 0.6rem; text-decoration: none; }
-  .titres a:hover span:first-child { text-decoration: underline; text-decoration-color: var(--c-accent); }
   .coordonnees { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
   .coordonnees dd { margin: 0.25rem 0 0; }
   .fin { min-height: calc(100vh - var(--entete-h)); display: flex; align-items: center; padding-block: 2rem; }
   @media (min-width: 1024px) {
-    .ouverture { padding-block: 1.25rem 2rem; }
-    .ouverture__appel { flex-direction: row; justify-content: space-between; align-items: center; }
+    /* Titre, bouton (sous le titre) et liste à gauche ; photo du service actif sur la moitié droite. */
+    .ouverture { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; min-height: calc(100vh - var(--entete-h)); padding-block: 1.25rem 2rem; }
+    .ouverture h1 { font-size: clamp(3.5rem, 5vw, 5rem); }
   }
 </style>

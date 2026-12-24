@@ -8,7 +8,7 @@ import Etiquette from '../../components/Etiquette.astro';
 import Methode from '../../components/Methode.astro';
 import { site, e } from '../../data/site';
 import { realisationsDe } from '../../data/metier';
-import { APLAT_SERVICE, capacitesDe, sujet, statut } from '../../data/chantier';
+import { APLAT_SERVICE, capacitesDe, sujet, statut, motLong } from '../../data/chantier';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Service, Realisation } from '../../data/types';
@@ -31,10 +31,12 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
 <Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
   description={fr(`${s.nom} par ${e.nom} : ce qui est compris, les photos de réalisations et la demande de devis.`)}>
   <section class="section" data-aplat={APLAT_SERVICE[s.id] ?? 'sable'}>
+    <div class="enveloppe pile service__tete">
+      <FilAriane etapes={ariane} />
+      <h1 style={`--mot:${motLong(s.nom)}`}>{s.nom}</h1>
+    </div>
     <div class="enveloppe duo duo--haut">
       <div class="pile">
-        <FilAriane etapes={ariane} />
-        <h1>{s.nom}</h1>
         {s.resume && <p class="chapeau">{s.resume}</p>}
         {s.prix && <p><strong>{s.prix}</strong></p>}
         <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a></div>
@@ -77,6 +79,8 @@ const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
 </Base>
 
 <style>
-  h1 { font-size: clamp(1.75rem, 3.1vw, 2.75rem); }
+  /* Le titre occupe toute la largeur ; son corps se cale sur le mot le plus long (aucun mot coupé). */
+  h1 { font-size: min(clamp(1.75rem, 1.2rem + 2.6vw, 3.5rem), (100vw - 2 * var(--marge)) / (var(--mot) * 1.06)); max-width: 24ch; }
+  .service__tete { margin-bottom: calc(var(--u) * 2); }
   figcaption { font-size: var(--t-petit); margin-top: 0.35rem; }
 </style>

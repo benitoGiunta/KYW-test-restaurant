@@ -1,5 +1,6 @@
 // Moteur M2/M3, chargé dynamiquement par components/mouvement/M2.astro. Valeurs de data-motion :
 //   monte (défaut) · fondu · rideau (clip-path de bas en haut) · parallaxe (dérive verticale liée au défilement)
+//   · arche (d15 : ouverture de l'arche de l'accueil, motion/arche.ts)
 // Option data-motion-delai="0.2". Le héros et l'image LCP ne portent jamais data-motion (LCP, G12).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -19,6 +20,12 @@ export async function demarrer(els: NodeListOf<HTMLElement>, o: { lenis: boolean
     const genre = el.dataset.motion || 'monte';
     const delay = parseFloat(el.dataset.motionDelai || '0');
     const fin = () => el.classList.add('est-visible');
+    if (genre === 'arche') {
+      // d15 : signature de l'accueil (motion/arche.ts), sans fondu d'entrée.
+      el.classList.add('est-visible');
+      import('./arche').then(({ ouvrir }) => ouvrir(el));
+      return;
+    }
     if (genre === 'parallaxe') {
       el.classList.add('est-visible');
       gsap.fromTo(el, { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: el.parentElement || el, start: 'top bottom', end: 'bottom top', scrub: true } });

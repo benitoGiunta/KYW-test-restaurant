@@ -3,20 +3,31 @@
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Rangee from '../../components/Rangee.astro';
+import TeteCollection from '../../components/TeteCollection.astro';
+import Entrees from '../../components/Entrees.astro';
 import { e } from '../../data/site';
 import { cabinet, references, transactions, expertise } from '../../data/metier';
 import { fr } from '../../lib/fr';
 import { u } from '../../lib/url';
 const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
 const num = (i: number) => String(i + 1).padStart(2, '0');
+const colonnes = references.map((r, j) => ({ relais: j > 0 && r.expertise !== references[j - 1].expertise }));
 ---
 <Base title="Études de cas" type="liste" ariane={ariane}
   description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : contexte, intervention et registre des transactions.`)}>
-  <div class="enveloppe tete-page pile">
+  <TeteCollection num={num(references.length - 1)} phase="Dossiers racontés" colonnes={colonnes} fonce etiquette="Les études de cas, une planche chacune">
     <FilAriane etapes={ariane} />
     <h1>Études de cas</h1>
     {cabinet.chiffres?.map((c) => <p class="chapeau">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
-  </div>
+    <Fragment slot="planche">
+      <ol class="planche__liens" style={`--rangs:${Math.ceil(references.length / 2)}`}>
+        {references.map((r, j) => (
+          <li><a href={`#${r.id}`}><span class="planche__liens-num">{num(j)}</span>{r.client}</a></li>
+        ))}
+      </ol>
+      {transactions.length > 0 && <p class="planche__texte"><a class="lien" href="#registre">{fr(`Le registre : ${transactions.length} transactions`)}</a></p>}
+    </Fragment>
+  </TeteCollection>
 
   <section class="section">
     <div class="enveloppe"><h2 class="section__titre">Dossier après dossier</h2></div>
@@ -47,4 +58,5 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       </div>
     </section>
   )}
+  <Entrees />
 </Base>

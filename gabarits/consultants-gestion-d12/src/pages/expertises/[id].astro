@@ -3,6 +3,8 @@
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import Rangee from '../../components/Rangee.astro';
+import TeteCollection from '../../components/TeteCollection.astro';
+import Entrees from '../../components/Entrees.astro';
 import { site, e } from '../../data/site';
 import { cabinet, expertises, expertise, referencesDe, transactionsDe } from '../../data/metier';
 import { etapesDe, ETAPES_FICHE, REPERES, METHODE_TEXTES } from '../../data/planches';
@@ -19,11 +21,14 @@ const etapes = etapesDe(x);
 const refs = referencesDe(x.id);
 const ops = transactionsDe(x.id);
 const num = (i: number) => String(i + 1).padStart(2, '0');
+const familleDe = (id: string) => cabinet.familles_services?.find((f) => f.expertises.includes(id))?.titre ?? null;
+const rang = expertises.findIndex((y) => y.id === x.id);
+const colonnes = expertises.map((y, j) => ({ ici: j === rang, relais: j > 0 && familleDe(y.id) !== familleDe(expertises[j - 1].id) }));
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 ---
 <Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
   description={fr(`${x.nom} avec le cabinet ${e.nom}, conseil en transmission et finance d’entreprise : ce que l’on prépare et comment l’on avance.`)}>
-  <div class="enveloppe tete-page pile">
+  <TeteCollection num={num(rang)} phase={famille?.titre ?? 'Expertise'} colonnes={colonnes} etiquette={fr(`Planche ${num(rang)} sur ${num(expertises.length - 1)} des expertises`)}>
     <FilAriane etapes={ariane} />
     <h1>{x.nom}</h1>
     {x.resume && <p class="chapeau">{x.resume}</p>}
@@ -32,15 +37,30 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
       <a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition</a>
       <a class="bouton" href={u('/contact/')}>Demander un entretien</a>
     </div>
-  </div>
+    <Fragment slot="planche">
+      <p class="planche__texte">{fr(`Planche ${num(rang)} sur ${num(expertises.length - 1)}${etapes.length ? `, déroulé en ${etapes.length} temps` : ''}.`)}</p>
+      <ol class="planche__liens" style={`--rangs:${Math.ceil(expertises.length / 2)}`}>
+        {expertises.map((y, j) => (
+          <li class:list={{ 'est-relais': colonnes[j].relais }}>{j === rang
+            ? <span aria-current="page"><span class="planche__liens-num">{num(j)}</span>{y.nom}</span>
+            : <a href={u(`/expertises/${y.id}/`)}><span class="planche__liens-num">{num(j)}</span>{y.nom}</a>}</li>
+        ))}
+      </ol>
+    </Fragment>
+  </TeteCollection>
 
   <section class="section">
     <div class="enveloppe"><h2 class="section__titre">{etapes.length ? 'Le déroulé' : 'Sur la planche'}</h2></div>
     {etapes.length ? (
       <Rangee nom={`Déroulé, ${x.nom}`} etapes={etapes.map((s) => s.nom)}>
         {etapes.map((s, i) => (
-          <li class="planche planche--colonne">
+          <li class:list={['planche planche--colonne planche--etape planche--fiche', { 'planche--signature': /roadshow/i.test(s.nom) }]}>
             <p class="planche__tete"><span class="planche__num">{num(i)}</span><span class="planche__phase">{s.phase}</span></p>
+            <ol class="planche__route" aria-hidden="true">
+              {etapes.map((y, j) => (
+                <li class:list={{ 'est-faite': j < i, 'est-ici': j === i, 'est-relais': j > 0 && y.phase !== etapes[j - 1].phase }} style={`--j:${j}`}></li>
+              ))}
+            </ol>
             <h3 class="planche__titre">{s.nom}</h3>
             {x.id === 'levee-de-fonds' && <p class="planche__texte planche__bas">{ETAPES_FICHE[s.nom]}</p>}
           </li>
@@ -48,7 +68,7 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
       </Rangee>
     ) : (
       <div class="enveloppe">
-        <div class="planche pile" style="max-width: 36rem">
+        <div class="planche pile" style="max-width: 36rem" data-entree>
           <p class="planche__tete"><span class="planche__num">01</span><span class="planche__phase">{famille?.titre}</span></p>
           <h3 class="planche__titre">{x.nom}</h3>
           {famille?.texte && <p>{famille.texte}</p>}
@@ -72,7 +92,7 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
         <h2 class="section__titre">Dossiers racontés</h2>
         <ul class="trio">
           {refs.map((r) => (
-            <li class="planche pile">
+            <li class="planche pile" data-entree>
               <h3 class="sous-titre"><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.titre}</a></h3>
               {r.secteur && <p class="planche__texte">{fr(`Secteur : ${r.secteur}`)}</p>}
             </li>
@@ -87,7 +107,7 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
       <div class="enveloppe">
         <h2 class="section__titre">{fr(`Au registre : ${x.nom.toLowerCase()}`)}</h2>
         <ul class="registre liste-filets">
-          {ops.map((t) => <li><strong>{t.titre}</strong><br /><span>{[t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span></li>)}
+          {ops.map((t) => <li data-entree><strong>{t.titre}</strong><br /><span>{[t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span></li>)}
         </ul>
       </div>
     </section>
@@ -109,4 +129,5 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
       )}
     </div>
   </section>
+  <Entrees />
 </Base>

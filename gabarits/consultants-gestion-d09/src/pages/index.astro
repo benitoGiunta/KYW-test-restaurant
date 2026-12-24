@@ -10,8 +10,11 @@ import { u } from '../lib/url';
 const associes = consultants.filter((c) => c.role === 'Associé');
 const commune = e.adresse?.commune;
 const familles = cabinet.familles_services ?? [];
-const tons = ['prune', 'nuit'];
+// Fond évolutif : violet plein à l’ouverture, papier au premier chapitre de métier, puis prune et nuit.
+const tons = ['ivoire', 'prune'];
 const invitation = cabinet.contact_invitation;
+// Chapitres de la marge (le dernier, l'entretien, est placé à la rangée suivante).
+const sections = 2 + familles.length + (associes.length > 0 ? 1 : 0);
 // Une ligne d’accueil par expertise, tirée de son résumé.
 const lignes: Record<string, string> = {
   cession: 'Vendre tout ou partie de la société.',
@@ -26,8 +29,8 @@ const lignes: Record<string, string> = {
 ---
 <Base type="accueil" image={associes[0]?.photo}
   description={fr(`Vendre, acheter ou ouvrir le capital d’une entreprise${commune ? ` à ${commune}` : ''} : ${e.nom} conseille les dirigeants de PME en transmission et en finance.`)}>
-  <PageMarge mot={e.nom} metier={fr(`Transmission et finance d’entreprise${commune ? ` à ${commune}` : ''}`)} rangees={3 + familles.length}>
-    <section class="chapitre chapitre--ouverture" data-ton="ivoire">
+  <PageMarge mot={e.nom} metier={fr(`Transmission et finance d’entreprise${commune ? ` à ${commune}` : ''}`)} rangees={sections} pivot ton="violet">
+    <section class="chapitre chapitre--ouverture" data-ton="violet">
       {cabinet.approche?.[0] && <p class="chapeau">{cabinet.approche[0]}</p>}
       <div class="actions">
         <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
@@ -35,17 +38,17 @@ const lignes: Record<string, string> = {
       </div>
     </section>
 
-    <section class="chapitre" data-ton="ivoire">
-      <h2 class="titre">{fr('Deux métiers, un même dossier')}</h2>
+    <section class="chapitre" data-ton="violet">
+      <h2 class="titre" data-motion="rideau">{fr('Deux métiers, un même dossier')}</h2>
       {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
       <p>{fr('Nous sommes à vos côtés quand le projet se réfléchit, quand il se prépare et quand il se met en œuvre.')}</p>
     </section>
 
     {familles.map((f, i) => (
       <section class="chapitre" data-ton={tons[i] ?? 'nuit'}>
-        <h2 class="titre">{f.titre}</h2>
+        <h2 class="titre" data-motion="rideau">{f.titre}</h2>
         {f.texte && <p class="chapeau">{f.texte}</p>}
-        <ul class="lignes">
+        <ul class="lignes" data-motion="monte" data-motion-delai="0.1">
           {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => (
             <li>
               <h3><a href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></h3>
@@ -64,21 +67,23 @@ const lignes: Record<string, string> = {
 
     {associes.length > 0 && (
       <section class="chapitre" data-ton="nuit">
-        <h2 class="titre">{fr('Les associés')}</h2>
+        <h2 class="titre" data-motion="rideau">{fr('Les associés')}</h2>
         {cabinet.equipe_intro?.titre && <p class="chapeau">{cabinet.equipe_intro.titre}</p>}
-        <div class="portraits">{associes.map((c) => <Portrait consultant={c} />)}</div>
+        <div class="portraits" data-motion="monte" data-motion-delai="0.1">{associes.map((c) => <Portrait consultant={c} />)}</div>
         <div class="actions"><a class="bouton" href={u('/cabinet/')}>Rencontrer toute l’équipe</a></div>
       </section>
     )}
-  </PageMarge>
 
-  <section class="entretien">
-    <span class="entretien__nom" style={`--n: ${Math.max(3, e.nom.length)}`} aria-hidden="true">{e.nom}</span>
-    <h2 class="titre">{invitation?.titre ?? fr('Parlons de votre projet')}</h2>
-    {invitation?.phrase && <p>{invitation.phrase}</p>}
-    <div class="actions">
-      <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
-      {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
-    </div>
-  </section>
+    <section class="entretien" data-ton="nuit" data-motion="pivot" style={`grid-row: ${sections + 2}`}>
+      <div class="entretien__scene">
+        <span class="entretien__nom" style={`--n: ${Math.max(3, e.nom.length)}`} aria-hidden="true">{e.nom}</span>
+        <h2 class="titre">{invitation?.titre ?? fr('Parlons de votre projet')}</h2>
+        {invitation?.phrase && <p>{invitation.phrase}</p>}
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+          {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+        </div>
+      </div>
+    </section>
+  </PageMarge>
 </Base>

@@ -22,10 +22,13 @@
 
 - Contrôle après phase 2b (port 6340) : 0 FAIL, 36 WARN (cliche-metier 20, page-pauvre 16) ; `phrases-copiees-accueil` : 0. `controle.json` mis à jour.
 
+## Fait (phase 3, QA, essai 1, 24/12)
+- En-tête 1024-1279 (« Appeler », nom entier), espace de `Source.astro`, deux mentions « du site » retirées.
+- Captures (`qa/captures`, accueil), contrôle (`qa/controle-build.json`, copié dans `controle.json`) : 0 FAIL, 36 WARN.
+- `apercu.png`, `FICHE.md`, `RAPPORT.md` écrits.
+
 ## Reste
-- `apercu.png` (phase 3, après la dernière modification).
-- Phase 3 : captures complètes, contrôle, `FICHE.md`, `RAPPORT.md`.
-- Services : 126-165 mots (cible 300) : inchangés, données courtes (consigne 7, pas de gonflage).
+- Rien pour le build. Services sous la longueur cible : données courtes (consigne 7, pas de gonflage).
 
 ## WARN connus
 - `cliche-metier` « devis gratuit » (20) : phrase de `methode` reprise une fois par page, fait présent dans les données (autorisé par le cahier).

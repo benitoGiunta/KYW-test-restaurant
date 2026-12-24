@@ -41,3 +41,8 @@
 - annexe-05 : uniquement dans l'onglet EPDM.
 - La capture complète des 21 pages prend plus de 5 min : cibler avec `--pages accueil`.
 - Étiquettes : une virgule dans un sujet coupe l'étiquette ; un sujet sans ponctuation reste une seule étiquette (longue à 390, elle passe à la ligne).
+
+## Phase 3 (QA, essai 1, 24/12/2026) : terminée
+- Build OK ; `qa/controle-build.json` : 21 pages, 0 FAIL, 4 WARN (justifiés dans RAPPORT.md).
+- Corrigé : notes internes des sujets (`charger.ts`), intertitre des fiches ; FICHE.md, RAPPORT.md, apercu.png écrits.
+- Reste : rien pour le build.

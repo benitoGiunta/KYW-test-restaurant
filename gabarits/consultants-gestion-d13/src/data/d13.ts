@@ -15,6 +15,10 @@ export const champProjet: Champ = {
 
 export const mentionInscription = fr(`Votre e-mail et votre nom servent à vous adresser des profils d’entreprises. ${e.nom} en est responsable ; vous pouvez demander à les consulter, les corriger ou les supprimer.`);
 
+export const mentionInscriptionPage = fr(`Responsable du traitement : ${e.nom}. Vos données ne servent qu’à l’envoi de profils ; consultation, correction ou suppression sur simple demande.`);
+
+export const relanceInscription = { question: fr('Pas encore au carnet ?'), texte: fr('Laissez votre e-mail : les dossiers à reprendre vous arrivent directement.') };
+
 export const inscrit = fr('Merci, c’est noté : vous êtes inscrit au carnet des repreneurs.');
 
 /** « Préparation : a, b » du dossier → un temps et ses points, pour une lecture en liste. */

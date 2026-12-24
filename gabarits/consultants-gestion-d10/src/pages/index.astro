@@ -29,6 +29,8 @@ const coupe = (id: string, texte: string) => {
   const i = texte.indexOf(cibles[id] ?? '\u0000');
   return i < 0 ? [texte, '', ''] : [texte.slice(0, i), cibles[id], texte.slice(i + cibles[id].length)];
 };
+// La section 3 porte la flèche : son souligné finit la ligne, la flèche part de là vers la note (bureau).
+const fleche = (i: number) => i === 2;
 const demandes: Record<string, string> = {
   'conseil-financier-strategique': 'Demander une proposition de conseil',
   evaluation: 'Demander une proposition d’évaluation',
@@ -80,12 +82,12 @@ const titreH1 = fr(`Conseil financier et évaluation d’entreprise${commune ? `
     const [avant, cible, apres] = coupe(x.id, x.resume ?? '');
     const n = i + 2;
     return (
-      <section class="section" id={`s${i + 1}`}>
+      <section class={`section${fleche(i) ? ' section--annotee' : ''}`} id={`s${i + 1}`}>
         <div class="enveloppe">
           <div class="marge">
             <div>
               <div class="tete"><span class="tete__num">{i + 1}</span><h2><a class="tete__lien" href={u(`/expertises/${x.id}/`)}>{x.nom}</a></h2></div>
-              <p class="chapeau">{avant}{cible && <span class="souligne">{cible}</span>}{apres}<Renvoi n={n} /></p>
+              <p class="chapeau">{avant}{cible && <span class="souligne">{cible}</span>}{fleche(i) && apres.startsWith(',') ? <>,<br class="saut" />{apres.slice(1)}</> : apres}<Renvoi n={n} /></p>
               <p class="suite"><a class="renvoi-proposition" href={u('/proposition/')}>{fr(demandes[x.id] ?? 'Demander une proposition')}</a></p>
             </div>
             <Note n={n}>
@@ -94,6 +96,7 @@ const titreH1 = fr(`Conseil financier et évaluation d’entreprise${commune ? `
               {i === 2 && pubInvests && <p>{fr('Publication du cabinet')}{annee(pubInvests.date) && `, ${annee(pubInvests.date)}`}{'\u00A0: '}<cite>{pubInvests.titre}</cite></p>}
               {i === 3 && cabinet.atouts && cabinet.atouts_intro && <p>{cabinet.atouts_intro} <cite>{cabinet.atouts[0]}</cite></p>}
             </Note>
+            {fleche(i) && cible && <Fleche ancree />}
           </div>
           <p class="folio" aria-hidden="true"></p>
         </div>
@@ -130,7 +133,7 @@ const titreH1 = fr(`Conseil financier et évaluation d’entreprise${commune ? `
       <p class="chapeau">{fr('Comptées une à une dans le registre des transactions publiées par le cabinet.')}</p>
       <dl class="chiffres">
         {parType.map(([type, n]) => <div><dt>{fr(type)}</dt><dd>{n}</dd></div>)}
-        <div class="chiffres__total"><dt>opérations au registre</dt><dd><Entoure>{transactions.length}</Entoure></dd></div>
+        <div class="chiffres__total"><dt>opérations au registre</dt><dd><Entoure trace="chiffre">{transactions.length}</Entoure></dd></div>
       </dl>
       {fusacq && (
         <div class="marge source-bloc">
@@ -191,7 +194,6 @@ const titreH1 = fr(`Conseil financier et évaluation d’entreprise${commune ? `
     .heros__corps > .sommaire { grid-column: 1; }
   }
   .tete__lien { display: inline; padding-block: 2px; text-decoration: none; }
-  .tete__lien:hover { text-decoration: underline; text-decoration-color: var(--c-rouge); }
   .suite { margin-top: var(--u); }
   .question { font-family: var(--f-titre); font-size: var(--t-m); }
   .reponse { color: var(--c-discret); }

@@ -11,7 +11,8 @@ export const bureaux = (cabinet.bureaux ?? [])
   .map((b) => {
     const commune = communeDe(b.localite);
     const propre = b.telephone && (commune === e.adresse?.commune || telHref(b.telephone) !== telHref(e.telephone ?? ''));
-    return { commune, rue: b.rue, localite: b.localite, tel: propre ? { href: telHref(b.telephone!), texte: b.telephone! } : null };
+    const region = b.nom && b.nom !== commune ? b.nom : null; // « Liège » pour Herstal, « Bruxelles » pour Watermael-Boitsfort
+    return { commune, region, rue: b.rue, localite: b.localite, tel: propre ? { href: telHref(b.telephone!), texte: b.telephone! } : null };
   })
   .sort((a, b) => rang(a.commune) - rang(b.commune));
 

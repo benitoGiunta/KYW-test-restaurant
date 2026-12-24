@@ -28,16 +28,21 @@
 - Mots visibles (controle-gabarit, 21 pages) : accueil 510 ; index 245 ; fiches 168-205 ; services 200-277 (construction-neuve 257, extensions 224, exterieur 275, interieur 277, renovation 230, toiture-facade 200) ; devis 194 ; entreprise 272 ; zone 166 ; 404 24.
 - Contrôle : 0 FAIL, 21 WARN (page-pauvre 13 : 9 fiches, 3 services, zone ; cliche-metier 8, faits du client) ; plus aucune `phrases-copiees-accueil` ni `meta-description-longueur` ; `controle.json` remplacé. Mesures sans erreur console ni débordement à 1440 et 390.
 
+## Phase 3 (QA), essai 1, étape build : FAITE, 24/12/2026
+- Build OK ; captures 5 largeurs, normal et réduit (accueil recapturé après correction) ; contrôle 0 FAIL, 21 WARN (`qa/controle-build.json`).
+- Corrigé : lignes de service de l'accueil sous 768 px ; notes de prise de vue retirées des légendes (`charger.ts`, `sansNotes`).
+- FICHE.md, RAPPORT.md, apercu.png écrits. Reste : revue.
+
 ## Structure
 - `components/PhraseTrou.astro` (+ `lib/mots.ts`) : le trou. `data-groupe` / `data-reponse` : réponses affichées ; `a[data-demande]` : lien mis à jour.
 - `data/situations.ts` : 5 situations, phrases des inclus, capacités par service, largeurs maximales des photos.
 - Styles du gabarit : bloc « d14 » à la fin de `styles/base.css`, valeurs dans `tokens.css`.
 - `Base.astro` : prop `appeler` et logo sur deux lignes en mobile. `CarteRealisation.astro` supprimé (remplacé par `Vignette.astro`).
 
-## Reste (phases 2b, 3)
+## Points ouverts
 - 1440 : vide à droite de la phrase (trois lignes de 600 à 1000 px sur 1248) ; assumé (affiche typographique), à revoir seulement si la revue le relève.
 - Pages intérieures : fiches sous 250 mots (textes du client de 3 à 15 mots, rien à ajouter sans inventer) ; zone 166 mots (cible 180) ; 404 28 mots (cible 60).
-- QA : captures complètes 768/1024/360, `apercu.png`, `FICHE.md`, `RAPPORT.md`. Sans JS et reduced motion : prévus, non capturés.
+- Sans JS : prévu, non capturé.
 
 ## Pièges
 - Un bloc `inline-block` plus large que la ligne se coupe à l'intérieur : le fond du trou (trait) ne se dessine alors que sous la dernière ligne du bloc. Blocs courts et `nowrap`.

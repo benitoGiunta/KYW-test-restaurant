@@ -1,11 +1,11 @@
 ---
 // /expertises/[id] : question du dirigeant, déroulé en deux temps quand il existe, registre réduit à l'opération.
 import Base from '../../layouts/Base.astro';
-import FilAriane from '../../components/FilAriane.astro';
+import TeteRegistre from '../../components/TeteRegistre.astro';
 import Faq from '../../components/Faq.astro';
 import Registre from '../../components/Registre.astro';
 import { e, tel } from '../../data/site';
-import { cabinet, expertise, expertises, transactionsDe, referencesDe } from '../../data/metier';
+import { cabinet, expertise, expertises, transactions, transactionsDe, referencesDe, references, premierEntretien } from '../../data/metier';
 import { questions } from '../../data/voix';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
@@ -23,28 +23,40 @@ const temps = (x.deroule ?? []).map((d) => {
   return i > 0 ? { titre: d.slice(0, i).trim(), texte: d.slice(i + 1).trim() } : { titre: null, texte: d };
 });
 const FAQ: Record<string, (keyof typeof questions)[]> = {
-  cession: ['quand', 'valeur'], acquisition: ['reprendre', 'valeur'], 'transmission-familiale': ['famille', 'quand'],
-  'levee-de-fonds': ['premierEchange', 'valeur'], evaluation: ['valeur'],
+  cession: ['quand', 'valeur'], acquisition: ['reprendre', 'valeur'], 'transmission-familiale': ['famille', 'quand', 'valeur'],
+  'levee-de-fonds': ['premierEchange', 'valeur'], evaluation: ['valeur', 'quand'], reporting: ['quand', 'premierEchange'],
+  'montage-financier': ['premierEchange', 'reprendre'], 'conseil-financier-strategique': ['premierEchange', 'valeur'],
 };
 const faq = (FAQ[x.id] ?? ['premierEchange']).map((k) => questions[k]);
+const rang = expertises.findIndex((v) => v.id === x.id) + 1;
+// Cas racontés = lignes réellement dépliables du registre de la fiche (sinon les cas classés sous l'expertise).
+const depliables = lignes.filter((t) => references.some((r) => r.titre === t.titre)).length;
+const nbCas = lignes.length ? depliables : cas.length;
+// Fiches sans registre : les opérations du registre par type, chacune ouvre le registre de l'accueil filtré.
+const parType = [...new Set(transactions.map((t) => t.operation))]
+  .map((o) => ({ o, nb: transactions.filter((t) => t.operation === o).length }))
+  .sort((a, b) => b.nb - a.nb);
+const transac = famille?.titre === 'Transactions';
 const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
 ---
 <Base title={x.nom} type="service" ariane={ariane} faq={faq} service={x.nom}
   description={fr(`${x.nom} : ce que fait ${e.nom} pour les dirigeants de PME, étape par étape, et comment demander un entretien.`)}>
-  <section class="section tete-page">
-    <div class="enveloppe">
-      <FilAriane etapes={ariane} />
-      <h1>{x.nom}</h1>
-      {x.problemes?.[0] && x.problemes[0] !== x.resume && <p class="chapeau"><strong>{x.problemes[0]}</strong></p>}
-      {x.resume && <p class="chapeau">{x.resume}</p>}
-      <div class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>{fr('En parler avec un associé')}</a></div>
-    </div>
-  </section>
+  <TeteRegistre ariane={ariane} folio={`f° 06.${String(rang).padStart(2, '0')}`} rubrique="Expertise"
+    ecritures={[
+      { libelle: 'au registre', valeur: lignes.length ? `${lignes.length}\u00A0opérations` : null },
+      { libelle: 'cas racontés', valeur: nbCas },
+      { libelle: 'déroulé', valeur: temps.length ? `${temps.length}\u00A0temps` : null },
+    ]}>
+    <h1>{x.nom}</h1>
+    {x.problemes?.[0] && x.problemes[0] !== x.resume && <p class="chapeau"><strong>{x.problemes[0]}</strong></p>}
+    {x.resume && <p class="chapeau">{x.resume}</p>}
+    <div class="actions" slot="actions"><a class="bouton bouton--principal" href={u('/contact/')}>{fr('En parler avec un associé')}</a></div>
+  </TeteRegistre>
 
   {temps.length > 0 && (
     <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">{fr('Le déroulé, en deux temps')}</h2>
+      <div class="enveloppe folio">
+        <div class="folio__tete"><h2 class="section__titre">{fr('Le déroulé, en deux temps')}</h2></div>
         <table class="fiche-table">
           <tbody>{temps.map((t) => <tr>{t.titre && <th scope="row" style="width: 18ch">{t.titre}</th>}<td>{t.texte}</td></tr>)}</tbody>
         </table>
@@ -52,46 +64,72 @@ const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x
     </section>
   )}
 
-  {lignes.length > 0 && (
+  {lignes.length > 0 ? (
     <section class="section">
-      <div class="enveloppe">
-        <h2 class="section__titre">{fr(`Au registre : ${x.nom.toLowerCase()}`)}</h2>
-        {cas.length > 0 && <p style="margin-bottom: var(--u)">{fr('Les lignes marquées d’un signe plus s’ouvrent sur le contexte, l’intervention et le résultat.')}</p>}
-        <Registre operation={lignes[0].operation} id={`reg-${x.id}`} legende={`Opérations de type ${lignes[0].operation}`} />
+      <div class="enveloppe folio">
+        <div class="folio__tete">
+          <h2 class="section__titre">{fr(`Au registre : ${x.nom.toLowerCase()}`)}</h2>
+          {depliables > 0 && <p class="note">{fr(`${depliables} des ${lignes.length} lignes s’ouvrent sur le cas raconté : contexte, intervention, résultat.`)}</p>}
+        </div>
+        <Registre variante="fiche" operation={lignes[0].operation} id={`reg-${x.id}`} legende={`Opérations de type ${lignes[0].operation}`} />
+      </div>
+    </section>
+  ) : (
+    <section class="section">
+      <div class="enveloppe folio">
+        <div class="folio__tete">
+          <h2 class="section__titre">{fr('Au registre du cabinet')}</h2>
+          {famille?.texte && <p class="note">{famille.texte}</p>}
+        </div>
+        <div>
+          <ul class="registre-types">
+            {parType.map((t) => (
+              <li><a href={u(`/?operation=${encodeURIComponent(t.o)}#registre`)}><span class="registre-types__nb">{t.nb}</span><span>{t.o}</span><span class="registre-types__fleche" aria-hidden="true">→</span></a></li>
+            ))}
+          </ul>
+          <p class="note" style="margin-top: var(--u)">{fr(`Chaque ligne ouvre le registre des ${transactions.length} opérations publiées, filtré par type.`)}</p>
+        </div>
       </div>
     </section>
   )}
 
   <section class="section">
-    <div class="enveloppe colonnes">
-      <Faq items={faq} titre={fr('Ce que l’on nous demande')} />
-      {voisines.length > 0 && (
-        <div>
-          <h2 class="faq__titre">{famille!.titre}</h2>
-          {famille!.texte && <p class="note" style="margin-bottom: var(--u)">{famille!.texte}</p>}
-          <ul class="lignes">
-            {voisines.map((v) => (
-              <li>
-                <a class="lien" href={u(`/expertises/${v.id}/`)}>{v.nom}</a>
-                {v.resume && <p class="note">{v.resume}</p>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+    <div class="enveloppe folio">
+      <div class="folio__tete"><h2 class="section__titre">{fr('Questions et expertises voisines')}</h2></div>
+      <div class="pile">
+        <Faq items={faq} titre={fr('Ce que l’on nous demande')} />
+        {voisines.length > 0 && (
+          <div>
+            <h2 class="faq__titre">{famille!.titre}</h2>
+            <p class="note" style="margin-bottom: var(--u)">{fr(transac ? 'Les autres opérations de la même famille, menées par le cabinet en mandat complet, de A à Z, ou en conseil ponctuel sur une étape.' : `Les autres expertises de la famille ${famille!.titre.toLowerCase()}, souvent mobilisées en appui d’une transaction suivie par le cabinet.`)}</p>
+            <ul class="lignes">
+              {voisines.map((v) => (
+                <li>
+                  <a class="lien" href={u(`/expertises/${v.id}/`)}>{v.nom}</a>
+                  {v.resume && <p class="note">{v.resume}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
     </div>
   </section>
 
-  {(
-    <section class="section">
-      <div class="enveloppe pile">
-        <h2 class="section__titre">{fr('Comment nous travaillons avec vous')}</h2>
-        {cabinet.approche?.map((p) => <p>{p}</p>)}
+  <section class="section">
+    <div class="enveloppe folio">
+      <div class="folio__tete"><h2 class="section__titre">{fr(`Votre dossier : ${x.nom.toLowerCase()}`)}</h2></div>
+      <div class="pile">
+        {x.problemes?.[0] && <p class="chapeau">{x.problemes[0]}</p>}
+        <p>{fr(transac
+          ? `En ${x.nom.toLowerCase()}, le cabinet intervient à vos côtés soit de A à Z (mandat), soit comme conseil ponctuel${lignes.length ? ` ; ${lignes.length} opérations de ce type sont inscrites au registre` : ''}.`
+          : `${x.nom} : ${famille?.texte ? famille.texte.charAt(0).toLowerCase() + famille.texte.slice(1) : 'une expertise du cabinet.'}`)}</p>
+        {premierEntretien && <p class="note">{fr(`Premier entretien ${premierEntretien}.`)}</p>}
         <div class="actions">
-          <a class="bouton" href={u('/proposition/')}>{fr(`Décrire votre besoin ${de(x.nom.toLowerCase())}`)}</a>
+          <a class="bouton bouton--principal" href={u('/proposition/')}>{fr(`Décrire votre besoin ${de(x.nom.toLowerCase())}`)}</a>
           {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
         </div>
       </div>
-    </section>
-  )}
+    </div>
+  </section>
 </Base>

@@ -106,9 +106,17 @@ function horaires(brut: any, mention: any): Horaires | null {
   return { semaine, lignes: lignes.length ? lignes : null, exceptions: null, fermeJoursFeries: true, mention: str(mention) };
 }
 
+/** Rôle déjà dit par le nom (« Un apprenti », rôle « Apprenti ») : retiré. */
+const roleUtile = (nom: string | null, role: string | null) =>
+  nom && role && nom.toLowerCase().includes(role.toLowerCase().replace(/s$/, '')) ? null : role;
+
+/** « personne physique (Nom, Prénom) », libellé brut du registre → forme lisible. */
+const forme = (f: string | null) =>
+  f?.replace(/^personne physique(?:\s*\(([^,()]+),\s*([^()]+)\))?$/i, (_, n, p) => `Entreprise en personne physique${n ? ` (${p} ${n})` : ''}`) ?? null;
+
 function personnes(actifs: Record<string, Actif>, ...listes: any[]): Personne[] | null {
   const p = listes.flatMap((l) => nul<Brut[]>(l) ?? []).map((x) => ({
-    nom: str(x.nom)!, role: str(x.role), detail: str(premier(x, 'detail', 'presentation', 'matieres_preferentielles')),
+    nom: str(x.nom)!, role: roleUtile(str(x.nom), str(x.role)), detail: str(premier(x, 'detail', 'presentation', 'matieres_preferentielles')),
     photo: photos([x.photo], actifs)?.[0] ?? null, email: str(x.email),
   })).filter((x) => x.nom);
   return p.length ? p.map((x) => ({ ...x, detail: Array.isArray(x.detail) ? x.detail.join(', ') : x.detail })) : null;
@@ -165,6 +173,9 @@ export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): 
     };
   }
 
+  // Notes de tri du dossier (visages, lumière, cadrage) : jamais publiées en légende ni en alt.
+  for (const a of Object.values(actifs)) a.sujet = a.sujet?.replace(/\s*\(visages non reconnaissables\)|,\s*faible lumière|,\s*cadrage vertical[^;]*?(?=\s*;|$)/g, '') ?? null;
+
   const parcours: Parcours[] | null = nul<Brut[]>(fiche?.parcours)?.map((p) => ({
     code: String(p.code), essentiel: Boolean(p.essentiel), libelle_court: str(p.libelle_court),
     formulaire: champsDepuisFiche(p.formulaire, fiche?.options_champs),
@@ -176,7 +187,7 @@ export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): 
   return {
     entreprise: {
       nom: String(e.nom), schemaType: fiche?.schemaType ?? 'LocalBusiness', metier: str(fiche?.metier),
-      forme: str(e.forme), bce: str(e.bce), tva: str(e.tva), fondee: num(premier(e, 'fondee', 'fondation')),
+      forme: forme(str(e.forme)), bce: str(e.bce), tva: str(e.tva), fondee: num(premier(e, 'fondee', 'fondation')),
       slogan: str(premier(e, 'slogan', 'accroche')), presentation: str(e.presentation),
       adresse: adr ? { rue: str(adr.rue), cp: str(adr.cp), commune: str(adr.commune) } : null,
       telephone: str(e.telephone), email: str(e.email), whatsapp: str(e.whatsapp), responsable: str(e.responsable),

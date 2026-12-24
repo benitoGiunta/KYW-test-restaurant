@@ -1,14 +1,14 @@
 ---
-// Fiche : la ligne d'index agrandie en tête, le texte, puis une ligne par photo qui s'ouvre sur la photo.
+// Fiche : la ligne d'index agrandie en tête, le texte, puis toutes les photos en galerie composée (la vue finie en
+// grand, les autres à ratio constant, légende de métier) ; services liés ; chantier suivant avec sa photo.
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import Tete from '../../components/Tete.astro';
-import Ligne from '../../components/Ligne.astro';
 import Rang from '../../components/Rang.astro';
 import Invite from '../../components/Invite.astro';
 import { e } from '../../data/site';
 import { servicesDe, vignette } from '../../data/metier';
-import { realisations, rang, metaDe, photosDe, legendeCourte, cote, num, OUVERTURE } from '../../data/voix';
+import { realisations, rang, metaDe, photosDe, legendeCourte, legende, cote, num, voix } from '../../data/voix';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Realisation } from '../../data/types';
@@ -20,32 +20,34 @@ interface Props { r: Realisation }
 const { r } = Astro.props;
 const suivante = realisations.length > 1 ? realisations[(realisations.indexOf(r) + 1) % realisations.length] : null;
 const services = servicesDe(r);
-const tete = r.slug === OUVERTURE.slug ? OUVERTURE.photo : vignette(r);
-const photos = photosDe(r, tete ?? undefined);
+const photos = photosDe(r);
+const tete = photos[0] ?? vignette(r);
+const vueSuivante = suivante ? photosDe(suivante)[0] ?? null : null;
 const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
 ---
 <Base title={r.titre} type="realisation" ariane={ariane} image={tete}
-  description={fr(`${r.titre}, une réalisation ${de(e.nom)} : les photos du chantier, ligne par ligne, et les travaux concernés.`)}>
+  description={fr(`${r.titre}, une réalisation ${de(e.nom)} : les photos du chantier, la vue finie d’abord, et les travaux concernés.`)}>
   <Tete titre={r.titre} ariane={ariane} num={rang(r)} meta={metaDe(r).join(' · ')}>
     {r.texte && <p class="chapeau">{r.texte}</p>}
   </Tete>
 
-  <ul class="index" data-lignes aria-label="Photos du chantier">
+  <ul class="galerie large" aria-label="Photos du chantier">
     {photos.map((p, i) => {
       const { ratio, max } = cote(p);
       return (
-        <Ligne id={`photo-${i}`} num={num(i + 1)} titre={legendeCourte(p)} ouverte={i === 0}>
-          <figure class="vue" style={`--r:${ratio.toFixed(3)};--max:${max}px`}>
-            <Photo src={p} alt={legendeCourte(p)} sizes={max < 420 ? `${max}px` : '(min-width: 900px) 760px, calc(100vw - 2rem)'} largeurs={[200, 480, 800, 1200]} prioritaire={i === 0} />
+        <li class={i === 0 ? 'galerie__tete' : undefined} style={`--r:${ratio.toFixed(3)};--max:${max}px`}>
+          <figure>
+            <Photo src={p} alt={legendeCourte(p)} sizes={i === 0 ? `(min-width: 900px) ${Math.min(max, 1200)}px, calc(100vw - 2rem)` : `(min-width: 900px) ${Math.min(max, 400)}px, calc(100vw - 2rem)`} largeurs={[400, 800, 1200]} prioritaire={i === 0} />
+            <figcaption>{legende(p)}</figcaption>
           </figure>
-        </Ligne>
+        </li>
       );
     })}
   </ul>
 
   {services.length > 0 && (
     <section class="section">
-      <div class="large"><h2 class="section__titre">Les travaux que ce chantier a demandés</h2></div>
+      <div class="large"><h2 class="section__titre">Les services liés à ce chantier</h2></div>
       <ul class="index">
         {services.map((s, i) => <Rang num={num(i + 1)} titre={s.nom} texte={s.inclus?.length ? fr(s.inclus.slice(0, 3).join(' · ')) : null} href={u(`/services/${s.id}/`)} />)}
       </ul>
@@ -55,8 +57,12 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
   <Invite titre={fr('Un projet du même ordre ?')} texte={fr('Dites-nous ce qui ressemble à votre cas, et ce qui s’en écarte.')} />
 
   {suivante && (
-    <ul class="index index--suite">
-      <Rang num={rang(suivante)} titre={suivante.titre} meta="Ligne suivante" href={u(`/realisations/${suivante.slug}/`)} niveau="p" />
+    <a class="suivant large" href={u(`/realisations/${suivante.slug}/`)}>
+      {vueSuivante && <span class="suivant__vue"><Photo src={vueSuivante} alt="" sizes="160px" largeurs={[160, 320]} /></span>}
+      <span class="suivant__texte"><span class="suivant__meta">{voix.suivant}</span><span class="suivant__titre">{suivante.titre}</span><span class="suivant__type">{metaDe(suivante).join(' · ')}</span></span>
+      <span class="suivant__fleche" aria-hidden="true">→</span>
+    </a>
+  )} titre={suivante.titre} meta="Ligne suivante" href={u(`/realisations/${suivante.slug}/`)} niveau="p" />
     </ul>
   )}
 </Base>

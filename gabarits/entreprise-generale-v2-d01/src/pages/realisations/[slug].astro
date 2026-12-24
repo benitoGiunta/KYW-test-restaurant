@@ -1,5 +1,6 @@
 ---
-// Fiche : colonne du numéro en tête (type, photos, travaux), texte, photos légendées en deux colonnes,
+// Fiche : colonne du numéro en tête (type, photos, travaux), texte, photos légendées en galerie pleine largeur
+// (ou bascule avant / pendant / après pour le bâtiment en pierre),
 // travaux liés, première étape de la méthode, puis la liste liée réduite aux chantiers voisins.
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
@@ -7,7 +8,8 @@ import FilAriane from '../../components/FilAriane.astro';
 import ColonneNumero from '../../components/ColonneNumero.astro';
 import ListeLiee from '../../components/ListeLiee.astro';
 import { site, e, tel } from '../../data/site';
-import { enCours, legende, libelleType, servicesDe, vignette } from '../../data/metier';
+import { basculeGrange, enCours, grande, legende, libelleType, servicesDe, vignette } from '../../data/metier';
+import Bascule from '../../components/Bascule.astro';
 import { fr, de } from '../../lib/fr';
 import { u } from '../../lib/url';
 import type { Realisation } from '../../data/types';
@@ -23,6 +25,10 @@ const services = servicesDe(r);
 const photos = r.photos ?? [];
 const nEnCours = photos.filter(enCours).length;
 const comptePhotos = photos.length ? `${photos.length}${nEnCours ? `, dont ${nEnCours} en cours de chantier` : ''}` : null;
+const bascule = r.slug === 'batiment-en-pierre' ? basculeGrange() : null;
+// Galerie : la première photo assez grande ouvre en pleine largeur, les autres suivent en grille.
+const une = photos.find((p) => grande(p)) ?? null;
+const galerie = une ? [une, ...photos.filter((p) => p !== une)] : photos;
 const echange = site.methode?.find((m) => /échange/i.test(m.titre)) ?? null;
 const suivi = site.faq?.find((q) => /suit le chantier/i.test(q.q)) ?? null;
 // Chantiers voisins : même type d'abord, puis un service en commun ; trois au plus.
@@ -46,17 +52,20 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
       <ColonneNumero variante="fiche" faits={[['Type', libelleType(r.type)], ['Photos', comptePhotos], ['Travaux', services.map((s) => s.nom).join(', ') || null]]} />
     </div>
   </section>
-  {photos.length > 0 && (
+  {photos.length > 0 && !bascule && (
     <section class="section section--serree" aria-label="Photos du chantier">
-      <ul class="photos">
-        {photos.map((p, i) => (
-          <li><figure>
-            <Photo src={p} sizes="(min-width: 768px) 360px, 100vw" prioritaire={i === 0} />
-            <figcaption><span class="coord">{String(i + 1).padStart(2, '0')}</span> {legende(p)}</figcaption>
+      <ul class="vignettes enveloppe">
+        {galerie.map((p, i) => (
+          <li class:list={{ vignettes__une: p === une }}><figure>
+            <Photo src={p} sizes={p === une ? '(min-width: 1024px) 1376px, 100vw' : '(min-width: 640px) 360px, 100vw'} prioritaire={i === 0} />
+            <figcaption><span class="coord">{String(photos.indexOf(p) + 1).padStart(2, '0')}</span> {legende(p)}</figcaption>
           </figure></li>
         ))}
       </ul>
     </section>
+  )}
+  {bascule && (
+    <section class="section"><div class="enveloppe"><Bascule etapes={bascule.etapes} nom="etape-fiche" /></div></section>
   )}
   <section class="section">
     <div class="enveloppe deux">
@@ -98,10 +107,8 @@ const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libel
   .fiche h1 { font-size: clamp(2.5rem, 10vw, 4rem); max-width: 12em; }
   .fiche__texte { font-size: var(--t-m); max-width: 40ch; }
   .section--serree { padding-block: 0; }
-  .photos { width: auto; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 22.5rem)); max-width: calc(45rem + 2rem + 2 * var(--marge)); margin-inline: max(var(--marge), calc((100% - var(--largeur)) / 2)) auto; align-items: start; }
-  .photos :global(img) { width: 100%; }
-  .photos figcaption, .discret { margin-top: 0.5rem; font-size: 0.875rem; color: var(--c-discret); }
-  .photos figcaption .coord { color: var(--c-texte); margin-right: 0.35rem; }
+  .discret { margin-top: 0.5rem; font-size: 0.875rem; color: var(--c-discret); }
+  .vignettes figcaption .coord { color: var(--c-texte); margin-right: 0.35rem; }
   .fiche__service { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
   .fiche__question { font-size: var(--t-xl); }
   .fiche__suivi { border-top: 1px solid var(--c-ligne); padding-top: 1rem; margin-top: 2rem; }

@@ -4,7 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import Arche from '../../components/Arche.astro';
 import FilAriane from '../../components/FilAriane.astro';
-import { cabinet, expertises, expertise, transactionsDe, referencesDe, premierEntretien } from '../../data/metier';
+import { cabinet, expertises, expertise, transactionsDe, referencesDe, premierEntretien, ressources } from '../../data/metier';
 import type { Expertise } from '../../data/metier';
 import { temps } from '../../data/temps';
 import { site, e } from '../../data/site';
@@ -24,9 +24,20 @@ const trans = transactionsDe(x.id);
 const refs = referencesDe(x.id);
 const repere = reperes[x.id] ?? null;
 const question = x.problemes?.[0] ?? null;
-// Fiche sans opération au registre : la méthode du dossier (cinq temps) remplace la preuve absente.
-const etapes = trans.length === 0 && refs.length === 0 ? site.methode ?? [] : [];
+// Fiche peu fournie en opérations : la méthode du dossier (cinq temps) complète la preuve.
+const etapes = trans.length + refs.length < 8 ? site.methode ?? [] : [];
 const chapeau = question && question !== x.resume ? question : null;
+// Publications du cabinet rattachées par sujet (titre), contenu propre des fiches peu documentées.
+const sujets: Record<string, RegExp> = {
+  'montage-financier': /financement|invest/i,
+  'levee-de-fonds': /financement|invest/i,
+  'transmission-familiale': /buy out|MBO|cédant/i,
+  cession: /buy out|MBO|cédant/i,
+  acquisition: /reprise|repreneur/i,
+  evaluation: /valorisation|multiples/i,
+};
+const lectures = sujets[x.id] ? ressources.filter((r) => sujets[x.id].test(r.titre)) : [];
+const mois = (d: string) => new Date(d).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
 ---
 <Base title={x.nom} ariane={ariane}
   description={fr(`${x.nom} : ce que fait le cabinet ${e.nom} avec les dirigeants de PME, et comment l’aborder.`)}>
@@ -63,9 +74,24 @@ const chapeau = question && question !== x.resume ? question : null;
         <h2 class="section__titre">{fr(`Des ${x.id === 'levee-de-fonds' ? 'ouvertures de capital' : x.id === 'acquisition' ? 'reprises' : 'cessions'} menées`)}</h2>
         <ul class="filets">
           {refs.map((r) => (
-            <li><h3><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3><p class="discret">{r.secteur}</p></li>
+            <li><h3><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3><p class="discret">{r.secteur}</p>{refs.length <= 3 && r.intervention && <p class="ref__recit">{r.intervention}</p>}</li>
           ))}
         </ul>
+      </div>
+    </section>
+  )}
+
+  {lectures.length > 0 && (
+    <section class="section">
+      <div class="enveloppe lectures">
+        <h2 class="section__titre">{fr('Le cabinet l’a écrit')}</h2>
+        {lectures.map((l) => (
+          <article class="lecture">
+            {l.date && <p class="lecture__date discret">{mois(l.date)}</p>}
+            <h3 class="lecture__titre">{l.titre}</h3>
+            {l.resume && <p class="italique">{l.resume}</p>}
+          </article>
+        ))}
       </div>
     </section>
   )}
@@ -115,4 +141,9 @@ const chapeau = question && question !== x.resume ? question : null;
   .filets h3 { font-size: var(--t-l); }
   .registre { columns: 1; }
   @media (min-width: 800px) { .registre { columns: 2; column-gap: 3rem; } .registre li { break-inside: avoid; } .registre > li:first-child { border-top: 1px solid var(--c-ligne); } }
+  .ref__recit { margin-top: 0.5rem; max-width: 62ch; }
+  .lecture { display: grid; gap: 0.5rem; max-width: 52rem; padding-block: 1.5rem; border-top: 1px solid var(--c-ligne); }
+  .lecture__titre { font-size: var(--t-l); line-height: 1.2; }
+  .lecture .italique { font-size: var(--t-m); line-height: 1.4; }
+  .lecture__date::first-letter { text-transform: uppercase; }
 </style>

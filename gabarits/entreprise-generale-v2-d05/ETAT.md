@@ -55,3 +55,19 @@
 - Services : 319 à 394 (extensions 319, rénovation 319, toiture 325, neuf 354, intérieur 360, extérieur 394).
 - WARN restants : cliche-metier 9 (faits présents dans les données), image-surdimensionnee 1 (combles, déjà là en
   phase 2), phrases-copiees-accueil 1 (/devis/ : phrases du Formulaire du socle et liste des communes), page-pauvre /zone/.
+
+## Phase 3 (QA, étape build) : faite
+- `controle-gabarit` : 0 FAIL, 12 WARN (`qa/controle-build.json`) ; FICHE.md, RAPPORT.md, apercu.png écrits ; légende doublée corrigée (`Vue.astro`).
+
+## Révision héros (planche tour 1) : faite (24/12)
+- Paire d05 / d08 : accueil ouvert sur Pierre bleue (exterieur-04, tuile la plus large), tuile Brique = exterieur-08
+  (→ service Construction neuve), fond pierre au repos. Détail et preuves : `REVISION-heros.md`.
+- `controle-gabarit` : 0 FAIL, 12 WARN (`qa/controle-revision.json`) ; `apercu.png` recopié.
+
+## Phase 3 (QA, étape heros, essai 1) : faite (24/12)
+- `capture-gabarit` : 21 pages, 840 captures, 0 erreur (600 s sous charge) ; `controle-gabarit` : 0 FAIL, 12 WARN
+  (`qa/controle-heros.json`, mêmes WARN qu'à la révision). Aucune source modifiée, pas de rebuild.
+- `apercu.png` régénéré depuis `qa/captures/accueil/1440-normal-p0.jpg` ; RAPPORT.md mis à jour ; FICHE.md inchangée
+  sur le fond (déjà à jour de la révision). Rien de commité.
+- La bande ardoise sous le pied KYW sur les planches pleine page est un artefact de capture (bas du pied =
+  `scrollHeight`, mesuré à 1024).

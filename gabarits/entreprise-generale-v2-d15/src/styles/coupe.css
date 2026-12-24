@@ -52,14 +52,26 @@ h3 { font-size: var(--t-m); }
 }
 [id] { scroll-margin-top: var(--jauge-h); }
 
-/* Ouverture */
-.ouverture { padding-top: clamp(1.25rem, 4vh, 3.5rem); }
-.ouverture h1 { max-width: 22ch; font-size: clamp(2.375rem, 1.3rem + 3.9vw, 4.25rem); }
-.ouverture .chapeau { margin-top: 1rem; max-width: 52ch; }
+/* Ouverture : photo pleine (neuf-04 sur tout le premier écran, bornée à 1200 px = largeur_max, collée au bord droit),
+   titre posé en haut à gauche sur un voile de terre ; légende en pied de photo. */
+.ouverture { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-start; min-height: min(calc(100svh - var(--entete-h) - var(--jauge-h)), 900px); padding-block: clamp(1.25rem, 4vh, 3.5rem) 4.5rem; }
+.ouverture__int { position: relative; z-index: 2; }
+.ouverture h1 { max-width: 22ch; font-size: clamp(2.375rem, 1.3rem + 3.9vw, 4.25rem); text-shadow: 0 1px 2px rgb(21 17 14 / 0.35); }
+.ouverture .chapeau { margin-top: 1rem; max-width: 46ch; color: #c9c0b4; }
 .ouverture .actions { margin-top: 1.25rem; }
-.ouvrage--ouverture { margin-top: clamp(1.5rem, 4vh, 2.5rem); }
-@media (max-width: 699px) { .ouvrage--ouverture img { aspect-ratio: 4 / 5; object-fit: cover; } }
-@media (min-width: 700px) { .ouvrage--ouverture img { aspect-ratio: 3 / 2; object-fit: cover; } }
+.ouverture .ouvrage--ouverture { position: absolute; inset: 0 0 0 auto; z-index: 0; width: min(1200px, 100% - var(--jauge-l)); max-width: none; margin: 0; }
+.ouvrage--ouverture img { width: 100%; height: 100%; object-fit: cover; object-position: 53% 100%; }
+.ouvrage--ouverture::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgb(46 38 32 / 0.93) 0, rgb(46 38 32 / 0.9) 42%, rgb(46 38 32 / 0) 62%); }
+.ouvrage--ouverture .legende { position: absolute; inset: auto 0 0 0; z-index: 2; padding: 2.5rem var(--marge) 0.875rem; background: linear-gradient(rgb(21 17 14 / 0), rgb(21 17 14 / 0.82) 55%); }
+@media (max-width: 699px) {
+  /* 390 : la photo occupe le bas du premier écran (hauteur ≤ 135vw) pour que l'arche entière tienne en largeur ;
+     son haut se fond dans la terre sous le titre. */
+  .ouverture .ouvrage--ouverture { inset: auto 0 0 0; width: 100%; height: min(100%, 135vw); }
+  .ouvrage--ouverture::before { background: linear-gradient(180deg, var(--terre-0) 0, rgb(46 38 32 / 0.9) 15%, rgb(46 38 32 / 0) 42%); }
+}
+@media (min-width: 1024px) {
+  .ouvrage--ouverture::before { background: radial-gradient(ellipse 100% 100% at 0 0, rgb(46 38 32 / 0.94) 0, rgb(46 38 32 / 0.9) 55%, rgb(46 38 32 / 0) 100%), linear-gradient(90deg, var(--terre-0) 0, rgb(46 38 32 / 0) clamp(3rem, 100vw - 1300px, 14rem)); }
+}
 
 /* Strates d'ouvrage : nom et texte sur six colonnes, photo entre deux strates */
 .ouvrage-strate { display: grid; align-content: center; }
@@ -231,3 +243,10 @@ html.motion :is([data-motion='jauge'], [data-motion='trait']):not(.est-visible) 
 .strate--formulaire [data-champ='surface']::before { content: 'La maison'; }
 .strate--formulaire :is([data-champ='commune'], [data-champ='email'], [data-champ='message']) { padding-bottom: 2.5rem; }
 .coupe > .section { background: var(--terre-5); }
+.jalons { margin-top: 2rem; }
+/* 404 : la coupe réduite à une strate vide (fouille non remplie, filet pointillé). */
+.strate--vide { padding-block: clamp(1.5rem, 4vw, 2.5rem); }
+.strate--vide .vide { height: clamp(6rem, 18vh, 11rem); border: 1px dashed var(--c-repere); border-top: 0; }
+/* Service : le repère du poste fait partie du titre (le nom du poste n'y est plus seul, la ligne n'est pas une copie). */
+.poste__titre .bande__repere { font-family: var(--f-texte); }
+.bande--poste .sans-photo .bande__repere { color: var(--c-repere); }

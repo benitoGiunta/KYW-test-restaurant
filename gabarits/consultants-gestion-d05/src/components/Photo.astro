@@ -14,12 +14,14 @@ interface Props {
   alt?: string;
   sizes: string;
   prioritaire?: boolean; // photo LCP : eager + fetchpriority high
+  /** Premier écran hors LCP : chargement immédiat, sans priorité réseau. */
+  immediat?: boolean;
   class?: string;
   /** Recadrage CSS (object-position) si l'actif le demande. */
   position?: string;
   largeurs?: number[];
 }
-const { src, alt, sizes, prioritaire = false, class: classe, position, largeurs = [480, 800, 1200, 1600] } = Astro.props;
+const { src, alt, sizes, prioritaire = false, immediat = false, class: classe, position, largeurs = [480, 800, 1200, 1600] } = Astro.props;
 if (!sizes) throw new Error(`Photo.astro : prop « sizes » obligatoire (${src})`);
 
 const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
@@ -47,7 +49,7 @@ const ratio = meta ? { width: meta.width, height: meta.height } : null;
     width={ratio.width}
     height={ratio.height}
     alt={texteAlt}
-    loading={prioritaire ? 'eager' : 'lazy'}
+    loading={prioritaire || immediat ? 'eager' : 'lazy'}
     fetchpriority={prioritaire ? 'high' : 'auto'}
     decoding={prioritaire ? 'sync' : 'async'}
     class={classe}

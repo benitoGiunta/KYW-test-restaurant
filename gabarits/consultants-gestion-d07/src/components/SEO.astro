@@ -38,6 +38,7 @@ const metierLieu = [e.metier ? e.metier[0].toUpperCase() + e.metier.slice(1) : n
 const fullTitle = fr(title ? `${title} | ${e.nom}` : metierLieu ? `${e.nom} | ${metierLieu}` : e.nom);
 const siteUrl = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
 const canonical = new URL(page, siteUrl).href;
+const est404 = type === '404' || /\/404(\.html)?\/?$/.test(Astro.url.pathname);
 const accueil = new URL(u('/'), siteUrl).href;
 
 const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
@@ -71,7 +72,7 @@ const entreprise = {
   sameAs: e.reseaux?.map((r) => r.url),
 };
 const graphe: Record<string, unknown>[] = [];
-if (type !== '404') {
+if (!est404) {
   graphe.push(entreprise);
   if (type === 'accueil') graphe.push({ '@type': 'WebSite', name: e.nom, url: accueil, inLanguage: 'fr-BE' });
   if (ariane.length) graphe.push({
@@ -86,13 +87,13 @@ const jsonLd = graphe.length ? JSON.stringify({ '@context': 'https://schema.org'
 <title>{fullTitle}</title>
 <meta name="description" content={desc} />
 <meta name="robots" content="noindex, nofollow" />
-{type !== '404' && <link rel="canonical" href={canonical} />}
+{!est404 && <link rel="canonical" href={canonical} />}
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={e.nom} />
 <meta property="og:locale" content="fr_BE" />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={desc} />
-{type !== '404' && <meta property="og:url" content={canonical} />}
+{!est404 && <meta property="og:url" content={canonical} />}
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />

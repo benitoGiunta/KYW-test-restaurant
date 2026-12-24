@@ -3,8 +3,10 @@
 import Photo from './Photo.astro';
 import { site } from '../data/site';
 import type { Consultant } from '../data/metier';
-interface Props { consultant: Consultant }
-const { consultant: c } = Astro.props;
+interface Props { consultant: Consultant; parcours?: boolean }
+const { consultant: c, parcours = false } = Astro.props;
+// /cabinet : le parcours publié (aucun si null), sous le nom : deux lignes, le reste en dépliant (révision 1).
+const texte = parcours && c.parcours ? c.parcours.trim() : null;
 const max = c.photo ? site.actifs[c.photo]?.largeur_max ?? null : null;
 const borne = Math.min(max ?? 320, 320);
 ---
@@ -13,4 +15,9 @@ const borne = Math.min(max ?? 320, 320);
     <Photo src={c.photo} sizes={`${borne}px`} />
     <figcaption><span class="personne__nom">{c.nom}</span>{c.role && <span class="personne__role">{c.role}</span>}</figcaption>
   </figure>
+  {texte && (
+    <details class="personne__parcours personne__suite">
+      <summary><span class="personne__texte">{texte}</span><span class="personne__plus" aria-hidden="true">Lire la suite</span></summary>
+    </details>
+  )}
 </div>

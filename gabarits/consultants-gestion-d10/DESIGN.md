@@ -20,6 +20,24 @@
 - Rayon 0, aucune ombre. Mouvement : M0 (aucun JS d'animation).
 - Grain kraft : SVG feTurbulence à 4 % d'opacité (data URI).
 
+## Phase 2 : art direction de l'encre (M0, statique)
+- Décision de mouvement : aucun mouvement, ni entrée, ni mouvement au repos (M0 du cahier). Le rapport est déjà
+  annoté quand on l'ouvre ; aucun script d'animation n'est chargé. Les survols changent d'état sans transition.
+- Entourage (`Entoure`) : trait à la main qui dépasse son départ, légèrement incliné (-1,6° ; +2,4° pour un chiffre),
+  `mix-blend-mode: multiply` (l'encre se pose sur le papier). Deux tracés : `mot` (allongé) et `chiffre` (presque rond).
+- Souligné : un seul trait irrégulier étiré sous chaque fragment de ligne (plus de motif répété).
+- 0 % : « Sommaire » entouré, flèche vers la note 1 (bureau) ; flèche verticale à 390.
+- 50 % : section 3 annotée. Le souligné « dossier de (re)financement » finit sa ligne, la note 4 descend à sa hauteur
+  dans la marge et une flèche les relie (ancrage CSS, `.section--annotee`) ; sans ancrage et sous 900 px, la note
+  reste en tête et le renvoi numéroté remplace la flèche. Une seule flèche de section : les sections 1, 2 et 4 n'ont
+  que leur souligné.
+- 100 % : annexe A, comptes par type puis ligne de total (filet simple au-dessus, filet double au-dessous) avec le
+  28 entouré ; le 23 FUSACQ relié par sa flèche à la note 7.
+- États : survol des liens de texte (sommaire, titres de section, transactions, renvois, pied) = souligné d'encre
+  rouge à la main, numéro du sommaire rouge ; focus = contour rouge de 3 px (jeton `--focus-clair`). Les renvois de fin
+  de section sont soulignés en noir au repos : le rouge reste aux annotations.
+- En-tête posé sur le kraft (grain compris) : la seule surface ivoire est le feuillet.
+
 ## Accueil (1440)
 ```
 kraft | Closing      Accueil Expertises Cas Cabinet Contact  081…  [Proposition] | kraft

@@ -11,10 +11,13 @@ import { u } from '../lib/url';
 const p = parcours('V2');
 const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') }];
 const temps = [
-  { nom: 'Vous', champs: 'nom,email', texte: 'Qui nous écrit, et comment vous joindre.' },
-  { nom: 'La société', champs: 'societe,taille', texte: 'Son nom et sa taille suffisent à ce stade.' },
-  { nom: 'Le besoin', champs: 'besoin,message', texte: 'Ce que vous voulez faire, avec vos mots.' },
+  { nom: 'Vous', champs: 'nom,email', ordre: ['nom', 'fonction', 'email', 'telephone'], texte: 'Qui nous écrit, et comment vous joindre.' },
+  { nom: 'La société', champs: 'societe,taille', ordre: ['societe', 'taille'], texte: 'Son nom et sa taille suffisent à ce stade.' },
+  { nom: 'Le besoin', champs: 'besoin,message', ordre: ['besoin', 'echeance', 'aide_publique', 'message'], texte: 'Ce que vous voulez faire, avec vos mots.' },
 ];
+// Champs rangés dans l'ordre des trois temps (contrat du parcours inchangé ; un champ non prévu va au dernier temps).
+const rang = (nom: string) => { const i = temps.findIndex((t) => t.ordre.includes(nom)); return i < 0 ? 99 : i * 10 + temps[i].ordre.indexOf(nom); };
+const champs = p?.formulaire ? [...p.formulaire].sort((a, b) => rang(a.nom) - rang(b.nom)) : null;
 ---
 <Base title="Demander une proposition" type="contact" ariane={ariane} fixe={false}
   description={fr(`Décrivez votre projet de cession, d’acquisition ou de financement au cabinet ${e.nom} et demandez une proposition de mission.`)}>
@@ -25,18 +28,16 @@ const temps = [
         <h1>{fr('Demander une proposition de mission')}</h1>
         <p class="lead">{fr('Trois arcs à remplir : vous, votre société, votre besoin. Plus la description est nette, plus le premier échange va à l’essentiel.')}</p>
         <p><strong>{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</strong></p>
-        <div class="etapes-arcs">
-          {temps.map((t, i) => (
-            <div data-arc-champs={t.champs}>
-              <Anneau n={1} rempli={0}><span>{i + 1}</span></Anneau>
-              <p>{t.nom}</p>
-              <p class="petit">{fr(t.texte)}</p>
-            </div>
-          ))}
+        <p>{fr('Votre demande ouvre le premier arc de notre méthode, le premier contact : nous en parlons ensemble avant toute proposition écrite, puis viennent la réflexion, la préparation, la mise en œuvre et le bouclage.')}</p>
+        <div class="etapes-arcs" data-arcs-formulaire>
+          <Anneau n={3} rempli={0} libelles={temps.map((t) => t.nom)} label={fr('Trois arcs : vous, la société, le besoin')}><span>{fr('3 arcs')}</span></Anneau>
+          <ol>
+            {temps.map((t, i) => <li data-arc-champs={t.champs} data-arc={i + 1}><strong>{`${i + 1}. ${t.nom}`}</strong> <span class="petit">{fr(t.texte)}</span></li>)}
+          </ol>
         </div>
       </div>
       <div class="pile">
-        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de proposition" />}
+        {champs && <Formulaire id="demande" champs={champs} envoyer="Envoyer ma demande de proposition" />}
         <MentionDonnees />
         <p><a class="lien" href={u('/contact/')}>Préférer un premier entretien</a></p>
         {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
@@ -53,7 +54,8 @@ const temps = [
     const d = new FormData(form);
     groupes.forEach((g) => {
       const plein = g.dataset.arcChamps!.split(',').every((n) => String(d.get(n) ?? '').trim() !== '');
-      g.querySelector('.anneau__seg')?.classList.toggle('est-plein', plein);
+      document.querySelector(`[data-arcs-formulaire] .anneau__seg[data-arc="${g.dataset.arc}"]`)?.classList.toggle('est-plein', plein);
+      g.classList.toggle('est-rempli', plein);
     });
   };
   form?.addEventListener('input', maj);

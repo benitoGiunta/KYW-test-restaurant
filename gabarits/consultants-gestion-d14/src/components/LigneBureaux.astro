@@ -9,18 +9,20 @@ const n = bureaux.length;
 const centre = 100 * n;
 const entretien = (c: string) => `${u('/contact/')}?bureau=${encodeURIComponent(c)}`;
 ---
-<div class="reseau enveloppe" data-reseau>
+<div class="reseau enveloppe" data-reseau style={`--n: ${n}; --i: 0; --p: 0`}>
   <div class="panneau" aria-live="polite">
     {bureaux.map((b, i) => (
       <div class="panneau__vue" data-vue={i} hidden={i > 0}>
-        <p class="panneau__commune">{b.commune}</p>
-        <div class="panneau__bas">
+        <div class="panneau__infos">
           <address>{b.rue}<br />{b.localite}</address>
           {b.tel && <p><a class="panneau__tel" href={b.tel.href}>{b.tel.texte}</a></p>}
-          <p class="panneau__choisir"><a href={entretien(b.commune)}>{fr(`Choisir ${b.commune}`)}</a></p>
         </div>
+        <p class="panneau__choisir"><a href={entretien(b.commune)}>{fr(`Choisir ${b.commune}`)}</a></p>
+        {b.region && <p class="panneau__region">{fr(`Bureau ${b.region}`)}</p>}
+        <p class="panneau__commune">{b.commune}</p>
       </div>
     ))}
+    <span class="panneau__fleche" aria-hidden="true"></span>
   </div>
 
   <div class="reseau__voie">
@@ -28,9 +30,9 @@ const entretien = (c: string) => `${u('/contact/')}?bureau=${encodeURIComponent(
       <line class="reseau__fond" x1="50" y1="2" x2={centre - 50} y2="2" />
       <line class="reseau__course" x1="50" y1="2" x2={centre - 50} y2="2" pathLength="1" />
     </svg>
-    <ol class="stations" style={`--n: ${n}`} aria-label={fr('Les bureaux, depuis Namur')}>
+    <ol class="stations" aria-label={fr('Les bureaux, depuis Namur')}>
       {bureaux.map((b, i) => (
-        <li class:list={['station', i === 0 && 'station--tete']}>
+        <li class:list={['station', i === 0 && 'est-active']}>
           <button type="button" class="station__bouton" data-aller={i} aria-pressed={i === 0 ? 'true' : 'false'}>{b.commune}</button>
           <div class="station__fiche">
             <address>{b.rue}<br />{b.localite}</address>
@@ -44,15 +46,32 @@ const entretien = (c: string) => `${u('/contact/')}?bureau=${encodeURIComponent(
 </div>
 
 <script>
+  // Station active : clic (partout) ou défilement (motion/ligne.ts, >= 900 px, qui pose data-pilote et émet
+  // « reseau:montrer »). Avec mouvement, les vues du panneau sont superposées et se relaient en fondu.
   const reseau = document.querySelector<HTMLElement>('[data-reseau]');
   if (reseau) {
     const boutons = [...reseau.querySelectorAll<HTMLButtonElement>('[data-aller]')];
     const vues = [...reseau.querySelectorAll<HTMLElement>('[data-vue]')];
-    const montrer = (i: number) => {
-      vues.forEach((v, k) => (v.hidden = k !== i));
+    const stations = [...reseau.querySelectorAll<HTMLElement>('.station')];
+    const panneau = reseau.querySelector<HTMLElement>('.panneau');
+    const fondu = document.documentElement.classList.contains('motion');
+    if (fondu) vues.forEach((v, k) => { v.hidden = false; v.classList.toggle('est-masquee', k > 0); });
+    let actif = 0;
+    const montrer = (i: number, annoncer: boolean) => {
+      if (i === actif) return;
+      actif = i;
+      panneau?.setAttribute('aria-live', annoncer ? 'polite' : 'off');
+      vues.forEach((v, k) => (fondu ? v.classList.toggle('est-masquee', k !== i) : (v.hidden = k !== i)));
       boutons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      stations.forEach((s, k) => s.classList.toggle('est-active', k === i));
+      reseau.style.setProperty('--i', String(i));
     };
-    boutons.forEach((b, i) => b.addEventListener('click', () => montrer(i)));
+    reseau.addEventListener('reseau:montrer', (e) => montrer((e as CustomEvent<number>).detail, false));
+    boutons.forEach((b, i) => b.addEventListener('click', () => {
+      if (reseau.hasAttribute('data-pilote')) { reseau.dispatchEvent(new CustomEvent('reseau:aller', { detail: i })); return; }
+      montrer(i, true);
+      reseau.style.setProperty('--p', String(i / (boutons.length - 1)));
+    }));
   }
 </script>
 
@@ -61,44 +80,65 @@ const entretien = (c: string) => `${u('/contact/')}?bureau=${encodeURIComponent(
   .reseau { padding-bottom: calc(var(--u) * 4); }
   .reseau__trace { display: none; }
 
-  /* Ligne verticale */
+  /* Ligne verticale (sous 900 px) : la station active est un aplat vert-de-gris ; toucher une station l'y fait passer. */
   .stations { display: grid; grid-template-columns: minmax(0, 1fr); }
   .station { position: relative; min-width: 0; padding: 0 0 calc(var(--u) * 2.5) calc(12px + var(--u) * 2.5); }
-  .station::before { content: ''; position: absolute; left: 0; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: var(--c-fond); border: 3px solid var(--c-trait); z-index: 1; }
+  .station::before { content: ''; position: absolute; left: 0; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: var(--c-fond); border: 3px solid var(--c-trait); z-index: 1; transition: background-color 0.3s, border-color 0.3s; }
   .station:not(:last-child)::after { content: ''; position: absolute; left: 5px; top: 26px; bottom: -14px; width: 2px; background: var(--c-trait); }
-  .station__bouton { display: block; min-height: 40px; max-width: 100%; padding: 0; border: 0; background: none; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.015em; line-height: 1.15; text-align: left; cursor: pointer; }
-  .station__fiche { font-size: var(--t-texte); }
+  .station__bouton { display: block; min-height: 40px; max-width: 100%; padding: 0; border: 0; background: none; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.015em; line-height: 1.15; text-align: left; cursor: pointer; transition: background-color 0.3s, color 0.3s; }
+  .station__fiche { font-size: var(--t-texte); transition: background-color 0.3s, color 0.3s; }
   .station__fiche a { display: inline-flex; align-items: center; min-height: 28px; }
-  .station--tete { padding-bottom: calc(var(--u) * 3); }
-  .station--tete::before { background: var(--c-accent); border-color: var(--c-accent); }
-  .station--tete .station__bouton, .station--tete .station__fiche { background: var(--c-accent); color: #fff; padding-inline: var(--u); --focus: #fff; }
-  .station--tete .station__bouton { width: 100%; padding-top: var(--u); }
-  .station--tete .station__fiche { padding-bottom: var(--u); }
+  .station.est-active { padding-bottom: calc(var(--u) * 3); }
+  .station.est-active::before { background: var(--c-accent); border-color: var(--c-accent); }
+  .est-active .station__bouton, .est-active .station__fiche { background: var(--c-accent); color: #fff; padding-inline: var(--u); --focus: #fff; }
+  .est-active .station__bouton { width: 100%; padding-top: var(--u); }
+  .est-active .station__fiche { padding-bottom: var(--u); }
+  /* Tracé au défilement (classe posée par motion/ligne.ts) : le filet beige attend, le trait le recouvre. */
+  .trace-vertical .station::before { border-color: var(--c-ligne); }
+  .trace-vertical .station.est-atteinte::before { border-color: var(--c-trait); }
+  .trace-vertical .station.est-active::before { border-color: var(--c-accent); }
+  .trace-vertical .station:not(:last-child)::after { background: linear-gradient(var(--c-trait), var(--c-trait)) no-repeat 0 0 / 100% 0%, var(--c-ligne); transition: background-size 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) 0.15s; }
+  .trace-vertical .station.est-atteinte:not(:last-child)::after { background-size: 100% 100%, auto; }
 
   @media (min-width: 900px) {
-    /* Grand panneau sur 10 colonnes de 12 */
-    .panneau { display: grid; width: calc(100% * 10 / 12); min-height: 42vh; padding: calc(var(--u) * 3) calc(var(--u) * 3.5); background: var(--c-accent); color: #fff; --focus: #fff; }
-    .panneau__vue { display: flex; flex-direction: column; justify-content: space-between; gap: calc(var(--u) * 2); }
-    .panneau__commune { font-size: calc(var(--t-xxl) * 0.86); font-weight: 800; letter-spacing: -0.02em; line-height: 1.02; max-width: none; }
-    .panneau__bas { display: flex; flex-wrap: wrap; align-items: end; gap: var(--u) calc(var(--u) * 4); font-size: var(--t-m); }
-    .panneau__tel { display: inline-flex; align-items: center; min-height: 32px; font-weight: 800; font-size: var(--t-l); text-decoration: none; }
-    .panneau__choisir { margin-left: auto; font-size: var(--t-texte); }
-    .panneau__choisir a { display: inline-flex; align-items: center; min-height: 44px; }
+    /* Grand panneau sur 10 colonnes de 12, qui glisse de 2 colonnes le long de la ligne (--p de 0 à 1). Plaque de
+       station : adresse et téléphone en haut, commune posée en bas, au-dessus de la flèche qui désigne la station. */
+    .panneau { position: relative; display: grid; width: calc(100% * 10 / 12); min-height: 42vh; padding: calc(var(--u) * 3) calc(var(--u) * 3.5) calc(var(--u) * 2.5); background: var(--c-accent); color: #fff; --focus: #fff; translate: calc(var(--p) * 20%) 0; }
+    .panneau__vue { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto auto; column-gap: calc(var(--u) * 4); }
+    .panneau__infos { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--u) calc(var(--u) * 4); font-size: var(--t-m); line-height: 1.35; }
+    .panneau__tel { display: inline-flex; align-items: center; min-height: 32px; font-weight: 800; font-size: var(--t-l); text-decoration: none; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 2px; transition: background-size 0.3s; }
+    .panneau__tel:hover { background-size: 100% 2px; }
+    .panneau__choisir { grid-column: 2; font-size: var(--t-texte); }
+    .panneau__choisir a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 0.25em; }
+    .panneau__choisir a:hover { text-decoration-thickness: 2px; }
+    .panneau__region { grid-column: 1 / -1; grid-row: 3; align-self: end; margin-bottom: 0.2em; font-size: var(--t-l); font-weight: 500; line-height: 1.2; }
+    .panneau__commune { grid-column: 1 / -1; grid-row: 4; align-self: end; font-size: calc(var(--t-xxl) * 0.86); font-weight: 800; letter-spacing: -0.02em; line-height: 1.02; max-width: none; }
+    .panneau__fleche { position: absolute; top: calc(100% - 1px); left: calc(((var(--i) + 0.5) / var(--n) - var(--p) / 6) * 120%); width: 0; height: 0; border-inline: 11px solid transparent; border-top: 13px solid var(--c-accent); translate: -50% 0; }
 
     .reseau__voie { position: relative; margin-top: calc(var(--u) * 2.5); }
     .reseau__trace { display: block; position: absolute; left: 0; top: 4px; width: 100%; height: 4px; }
     .reseau__fond { stroke: var(--c-ligne); stroke-width: 2; }
     .reseau__course { stroke: var(--c-trait); stroke-width: 2; }
     .stations { position: relative; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-    .station, .station--tete { display: flex; flex-direction: column; align-items: center; padding: 0 4px; text-align: center; }
+    .station, .station.est-active { display: flex; flex-direction: column; align-items: center; padding: 0 4px; text-align: center; }
     .station::before, .station::after { display: none; }
-    .station__bouton, .station--tete .station__bouton { display: flex; flex-direction: column; align-items: center; gap: var(--u); width: 100%; padding: 0; background: none; color: var(--c-texte); font-size: var(--t-texte); font-weight: 500; text-align: center; --focus: var(--focus-clair); }
-    .station__bouton::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--c-fond); border: 3px solid var(--c-trait); position: relative; }
+    .station__bouton, .est-active .station__bouton { display: flex; flex-direction: column; align-items: center; gap: var(--u); width: 100%; padding: 0; background: none; color: var(--c-texte); font-size: var(--t-texte); font-weight: 500; text-align: center; --focus: var(--focus-clair); }
+    .station__bouton::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--c-fond); border: 3px solid var(--c-trait); position: relative; transition: background-color 0.25s, box-shadow 0.25s; }
+    .station.est-atteinte .station__bouton::before { background: var(--c-trait); }
     .station__bouton[aria-pressed='true'] { font-weight: 800; }
     .station__bouton[aria-pressed='true']::before { background: var(--c-accent); border-color: var(--c-accent); outline: 3px solid var(--c-fond); box-shadow: 0 0 0 5px var(--c-accent); }
+    .station__bouton:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
     .station__bouton:hover::before { background: var(--c-trait); }
-    .station__fiche, .station--tete .station__fiche { background: none; color: var(--c-texte); padding: var(--u) 0 0; font-size: var(--t-petit); --focus: var(--focus-clair); }
+    .station__fiche, .est-active .station__fiche { background: none; color: var(--c-texte); padding: var(--u) 0 0; font-size: var(--t-petit); --focus: var(--focus-clair); }
     /* Avec mouvement : le grand panneau porte l'adresse. Sans JS ou en mouvement réduit : toutes visibles. */
     :global(html.motion) .station__fiche { display: none; }
+    /* Relais des vues en fondu ; la commune monte d'un quart de corps. */
+    :global(html.motion) .panneau { transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    :global(html.motion) .panneau__fleche { transition: left 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    :global(html.motion) .panneau__vue { transition: opacity 0.4s 0.08s, visibility 0s; }
+    :global(html.motion) :is(.panneau__commune, .panneau__region) { transition: translate 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s; }
+    .panneau__vue.est-masquee { visibility: hidden; opacity: 0; transition: opacity 0.2s, visibility 0s 0.2s; }
+    .panneau__vue.est-masquee :is(.panneau__commune, .panneau__region) { translate: 0 0.25em; transition-duration: 0.2s; }
+    [data-pilote] .panneau { transition: none; }
   }
 </style>

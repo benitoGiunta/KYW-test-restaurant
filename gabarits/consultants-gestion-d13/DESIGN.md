@@ -2,12 +2,12 @@
 
 ## Concept Card
 - Idée : le carnet d'adresses qu'on ouvre aux repreneurs. Une question, un champ, une porte.
-- Signature : e-mail validé, la bande indigo monte et couvre l'écran, puis `/expertises/acquisition` s'ouvre, confirmation en tête.
+- Signature : e-mail validé, la bande d'encre monte et couvre l'écran, puis `/expertises/acquisition` s'ouvre, confirmation en tête.
 - Émotion : opportunité. Voix C3 (complice, directe), ton concis et technique. Gamme G1. Parcours V1 (entretien), V2.
 - Verbe de mouvement : inscrire. Code M1 (CSS + IntersectionObserver) ; transition de page en phase 2.
 
 ## Système
-- Palette : fond `#F4F4F2`, encre `#16162A`, indigo `#3B2FB8` (bande, liens actifs, questions), indigo clair `#DAD7F5`, filet `#C9CCD6`, discret `#45455E`.
+- Palette : fond `#F4F4F2`, encre `#16162A`, indigo `#3B2FB8` (texte tapé, curseur, questions, liens actifs), bande et calque de montée en encre `#16162A` (`--c-bande`, planche des heros tour 1 : l'aplat indigo était trop proche du formulaire bleu de d08), texte discret sur la bande `#C9CCD6`, indigo clair `#DAD7F5` (balayages, bande claire), filet `#C9CCD6`, discret `#45455E`.
 - Typo : DM Mono 500 (titres, questions, boutons de bande), DM Sans 400-600 variable (texte). Google Fonts, auto-hébergées.
 - Grille 84rem, marges fluides ; rayon 0, aucune ombre, filets pour les listes ; champ et bouton soudés.
 - Hiérarchie de l'accueil : h1 (6rem max) > question (4,5rem max) > promesse.
