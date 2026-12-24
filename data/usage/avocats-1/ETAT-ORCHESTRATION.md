@@ -40,3 +40,4 @@ Pilotage + Couverture, compte rendu (b), revue indépendante → v2, compte rend
 - 24/12 04:40 : humblet-avocats développé (wf_e07a12fc-cff) puis corrigé (06c071b9) ; publication en attente (lothe, boudry, svs, humblet). Dev avocats-heger lancé (wf_9b3866f0-2af). En cours : paermentier, citalex, heger.
 - 24/12 05:00 : paermentier-avocate corrigé ; publication en attente (lothe, boudry, svs, humblet, paermentier). Dev themis-ambre lancé (wf_2531ac5f-d37). En cours : citalex, heger, themis. Si push refusé : worktree séparée + cherry-pick, puis reset --mixed (jamais stash).
 - 24/12 05:45 : citalex-avocat corrigé ; publication en attente (6 cabinets). Dev avocat-brion lancé (wf_34cd83ea-d95). En cours : heger, themis, brion.
+- 24/12 06:35 : themis-ambre corrigé ; publication en attente (7 cabinets). Dev avocat-buy lancé (wf_9fe89cbe-97a). En cours : heger, brion, buy.
