@@ -14,7 +14,7 @@ function appliquer(duo: HTMLElement) {
   // Pivot : ±9 degrés sur la traversée du duo, ±5 par le pointeur, ±1,5 de respiration lente.
   const rot = (etat.p - 0.5) * 18 + idle.x * 10 + Math.sin(idle.t * 0.5) * 1.5;
   const dx = idle.x * 14; // px : l'esperluette se penche vers le pointeur, sans quitter la couture
-  const dy = idle.y * 10 + Math.sin(idle.t * 0.35) * 3;
+  const dy = idle.y * 10;
   duo.style.setProperty('--rot', rot.toFixed(2));
   duo.style.setProperty('--dx', `${dx.toFixed(1)}px`);
   duo.style.setProperty('--dy', `${dy.toFixed(1)}px`);

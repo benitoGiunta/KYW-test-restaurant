@@ -50,7 +50,7 @@ Rendez-vous : [titre] [numéro] [venir] [honoraires]
 - [x] 6. Palette 6 rôles : `styles/tokens.css`.
 - [x] 7. Aucun défaut à éviter (ni crème/terracotta, ni marine/or, pas d'eyebrow, pas de 01/02) : `styles/tokens.css`, planche de contrôle.
 - [x] 8. Test de généricité : § Système.
-- [ ] 9. Détails 7 vers 8 : sélection et focus (`base.css`), favicon, OG (`public/og.png`), pied, 404 faits ; à revérifier en phase 3.
+- [x] 9. Détails : sélection et focus (`base.css`), favicon, OG refaite en phase 3 (`public/og.png`, esperluette entière), pied, 404.
 - [x] 10. Polices : 4 fichiers, 2 préchargées (`Base.astro`).
 - [x] 11. Échelle fluide unique : `tokens.css`.
 - [x] 12. Display réglé : `base.css` (.display, text-wrap balance).
@@ -78,7 +78,7 @@ Rendez-vous : [titre] [numéro] [venir] [honoraires]
 - [x] 32. Trois traitements dans le verbe « relier » : remplissage depuis le pointeur (`.btn`, `.registre a`), trait tiré (nav, marque, numéro), soulignement qui monte (liens texte).
 - [x] 33. Hover sous `@media (hover: hover)`, même état sur `:focus-visible` (CSS et `remplir.ts`), états CSS hors `.motion` (`motion.css`).
 - [x] 34. Liens texte soulignés au repos : `motion.css` § Rôle 3 (trait 1 px permanent).
-- [ ] 35. `hover.*` de report.json : phase 3 (survol réel vérifié : `.btn` `is-filled`, `--fr` 150 ; ligne prune en texte clair).
+- [x] 35. `hover.noHoverChange` = [] et `colorOnly` = [] sur l'accueil (`.shots/home/report.json`) ; lien de la page courante épaissi au survol (`motion.css`).
 - [x] 36. Repos : esperluette sur `gsap.ticker`, en pause hors écran (onToggle) ; mesure `--rot` 8,07 puis 7,34 sans action ; `idleAt` à lire en phase 3.
 - [x] 37. Curseur natif conservé, aucun suiveur ; au toucher, `:active` remplit, rien ne dépend du survol.
 - [x] 38. Aucun blur animé, aucun box-shadow, pas de `will-change`.
@@ -86,6 +86,19 @@ Rendez-vous : [titre] [numéro] [venir] [honoraires]
 - [x] 40. GL : sans objet, décision écrite (Concept Card) ; aucune ligne GL.
 - [x] 41. Sans objet (pas de GL).
 - [x] 44. Lien d'évitement premier, masqué hors focus (`motion.css`, bas mesuré à -16 px) ; focus 3 px `currentColor` partout (`base.css`).
-- [ ] 45. Contraste AA de chaque état : texte clair sur prune au remplissage, encre sur turquoise ; preuve report.json en phase 3.
+- [x] 45. axe : 0 violation sur accueil, matières, avocates, 404 après correction ; 0 à 1440 et 390.
 - [x] 46. Texte réel partout, aucun canvas.
 - [x] 47. Cibles : liens d'en-tête 44 px, bouton Menu 44 px, boutons 52 px, liens du pied 44 px (padding 0,6 rem), lignes du registre 64 px.
+
+## Phase 3 : preuves (checklist 42 à 63)
+- [x] 42. `lang=fr`, un h1 par page (script `.shots/qa.mjs`), axe 0 violation après passage du pied en `aside`.
+- [x] 43. canonical, OG, twitter:card, sitemap lié, JSON-LD dans `layouts/Base.astro` ; audit 0 FAIL.
+- [x] 48. Sans objet hors pied KYW (aucune photo). 
+- [x] 49. LCP mobile 860 ms (p.tete__texte). 50. CLS 0. 51. JS 60 Ko gz, page environ 176 Ko. 52. settledMs 2356, 60 fps (rendu headless).
+- [x] 53. 0 tiret long ou demi-cadratin (grep). 54 et 56. 0 lorem, TODO, « survolez ». 55. Appel et rendez-vous accessibles depuis chaque page (numéro dans l'en-tête, menu sur mobile).
+- [x] 57. Aucune photo, donc aucun crédit. 58. Grep déontologique : seules occurrences `%2021` et `5020%` (URL OpenStreetMap) ; aucun formulaire ; page Mentions.
+- [x] 59. Robots sur toutes les pages (grep -L vide), pied KYW avec mention. 60. 0 requête échouée sous la base.
+- [ ] 61 et 62. Pas d'outil Agent ni de critique neuf : une auto-notation non indépendante.
+- [ ] 63. Scores estimés sous 8 en Design, Creativity et Content (RAPPORT.md). Accessoire retiré : le flottement vertical de l'esperluette au repos.
+- Repos : la page Matières reste immobile (lecture), l'accueil seul a un mouvement de repos (`idleMotion` true).
+
