@@ -1,0 +1,81 @@
+---
+import KywFooter from '@kyw/footer';
+import { cabinet, nav, cabinetNav, u, typo } from '../data/site';
+interface Props { titre: string; description: string; route?: string }
+const { titre, description, route = '' } = Astro.props;
+const annee = route.startsWith('cabinet/') && route !== 'cabinet/domaines/' && route !== 'cabinet/honoraires/' ? 'cabinet/' : route;
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{typo(titre)}</title>
+  <meta name="description" content={typo(description)} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="container bandeau__contacts">
+      <span>{cabinet.rue}, {cabinet.ville}</span>
+      <a href={cabinet.telHref}>{cabinet.tel}</a>
+      <a href={`mailto:${cabinet.mail}`}>{cabinet.mail}</a>
+    </div>
+    <div class="container bandeau__barre">
+      <a class="marque" href={u()}>{cabinet.nom}<span>Avocats à Namur</span></a>
+      <nav aria-label="Navigation principale">
+        <ul>
+          {nav.map(([p, l]) => <li><a href={u(p)} aria-current={annee === p ? 'page' : undefined}>{l}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="contenu">
+    {route.startsWith('cabinet/') && (
+      <nav class="container sousnav" aria-label="Le cabinet">
+        <ul>{cabinetNav.map(([p, l]) => <li><a href={u(p)} aria-current={route === p ? 'page' : undefined}>{l}</a></li>)}</ul>
+      </nav>
+    )}
+    <slot />
+  </main>
+  <section class="pied" aria-label="Coordonnées du cabinet">
+    <div class="container pied__grille">
+      <div>
+        <p class="pied__nom">{cabinet.nom}</p>
+        <address>{cabinet.rue}<br />{cabinet.ville}</address>
+        <p><a href={cabinet.plan}>Plan d’accès</a></p>
+      </div>
+      <div>
+        <h2>Joindre le cabinet</h2>
+        <ul>
+          <li><a href={cabinet.telHref}>Tél. {cabinet.tel}</a></li>
+          <li>Fax {cabinet.fax}</li>
+          <li><a href={`mailto:${cabinet.mail}`}>{cabinet.mail}</a></li>
+          <li><a href={u('contact/')}>Demander un rendez-vous</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Pages</h2>
+        <ul>
+          <li><a href={u('cabinet/equipe/')}>L’équipe</a></li>
+          <li><a href={u('droit-famille-et-personnes/')}>Droit de la famille et des personnes</a></li>
+          <li><a href={u('droit-civil-et-entreprises/')}>Droit civil et des entreprises</a></li>
+          <li><a href={u('actualites/')}>Actualités</a></li>
+          <li><a href={u('cabinet/conditions-generales/')}>Conditions générales</a></li>
+          <li><a href={u('cabinet/informations-legales/')}>Mentions et informations légales</a></li>
+        </ul>
+      </div>
+      <p class="pied__legal">{cabinet.nom}, {cabinet.forme}. BCE {cabinet.bce}. Ordre des avocats du barreau de Namur. {cabinet.reseaux.map(([n, h]) => <a href={h}>{n}</a>)}</p>
+    </div>
+  </section>
+  <KywFooter base={import.meta.env.BASE_URL} />
+</body>
+</html>
+<style is:global>
+  @import "../styles/page.css";
+</style>
