@@ -1,19 +1,21 @@
-# ETAT (phase 1, construction-1, avocat-v1, 24/12/2026)
+# ETAT (phase 2, construction-2, avocat-v1, 24/12/2026)
 
-## Fait
-Concept « D'une rive à l'autre » (DESIGN.md), engine copié d'avocat-buy-awwwards, 3 polices, `src/data/site.ts`, pages `/`, `/matieres/`, `/cabinet/`, `/rendez-vous/`, `/honoraires/`, `/mentions/`, 404, favicon, og.jpg, build OK vers `dist/rive-avocats/awwwards/`.
+## Fait (phase 1)
+Concept « D'une rive à l'autre » (DESIGN.md), engine, polices, `src/data/site.ts`, 7 pages, favicon, og.jpg.
 
-## Reste
-- Phase 2 : `src/motion/setup.ts` vide ; dérive de l'eau (`[data-eau]`), traversée, arches, hovers, transitions.
-- Non fait ici (pas de navigateur en phase 1) : mesure h1, CTA, média à 1440x900, 1280x720, 1024x768, 390x844 et `left` des titres ; contrôle des ancres sous ClientRouter ; regard sur og.jpg.
-- Phase 3 : QA, audit, sloplint, jury, RAPPORT.md.
+## Fait (phase 2)
+- Pilote `src/motion/rive.ts` : courant (repos + vitesse de défilement + pointeur), dérive et houle des lignes d'eau sur `gsap.ticker`, pause hors écran, pont des arches scrubbé (bureau) ou arche par arche (390), rideau de transition « la rivière monte » avec vague.
+- Menu mobile `src/motion/menu.ts` + `Base.astro` (sous 800 px ; la nav en ligne est masquée).
+- Reveals `data-split` / `data-reveal` / `data-intro` sur toutes les pages ; trois traitements de survol (site.css, bloc « Phase 2 ») ; favicons PNG ; mouvement réduit (durées nulles, rien de caché).
+- Contrôle Playwright ciblé : 0 erreur console, aucun débordement à 390 sur 7 pages, menu (Tab piégé, Échap, focus rendu), 0 texte caché en réduit. Build OK (`scripts/q.sh rive-aw2-build pnpm build:site sites/rive-avocats-awwwards`).
+
+## Reste (phase 3)
+- Shoot complet, audit, sloplint, jury, RAPPORT.md ; points 35, 36, 39, 41, 45 de DESIGN.md par `report.json`.
+- Non vu à l'œil ici (pas de capture) : rendu du rideau à vague, menu ouvert, pont en cours de construction, og.jpg, mesures h1/CTA à 1280x720 et 1024x768.
+- `hover.noHoverChange` possible sur la `.marque` (aucun traitement de survol décidé) : à lire en phase 3.
 
 ## Décisions et hypothèses
-- Site du cabinet (pas de page personnelle Dognies). Fiches détaillées : Richir et Velle seulement.
-- Équipe : l'accueil et la page Richir divergent ; toutes les personnes citées sont listées. À confirmer avec le cabinet.
-- Barreau non prouvé : « avocate » seul, aucun Ordre de barreau local cité.
-- Portrait Gribomont : celui de sa page personnelle (l'accueil en montre un autre). À confirmer.
-- Téléphone BCE de Me Dognies non affiché (non publié par le cabinet). Numéro de TVA et assureur non publiés : absents.
-- Aucun formulaire (deux avocates, deux adresses) : liens `tel:` et `mailto:` avec mise en garde.
-- « expertise » et « spécialités » du site actuel non reprises. Presse non reprise.
-- Vue de Namur : auteur inconnu, reprise du site du cabinet, créditée « Photos : Rive Avocats ». Pas présentée comme le quartier du cabinet.
+- Pas de loader, pas de GL, pas de suiveur de curseur, pas de parallaxe (la vue de Namur se découvre en clip).
+- La transition aller + retour dure 1,6 s mesurée (0,75 s + 0,85 s, chacune ≤ 1 s).
+- Premier focus du menu : bouton « Fermer ».
+- Décisions de contenu de la phase 1 inchangées (voir DESIGN.md et l'historique de ce fichier).
