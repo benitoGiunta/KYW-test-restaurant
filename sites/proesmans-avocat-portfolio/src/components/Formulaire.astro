@@ -1,0 +1,56 @@
+---
+// Formulaire : prépare un e-mail dans la messagerie du visiteur, aucun envoi ni enregistrement.
+// Sans JavaScript le bouton reste désactivé : téléphone et e-mail sont donnés en clair.
+import { cabinet, portes, publics, matieresFormulaire, telHref } from '../data/site';
+---
+<form class="form" data-qualif action={`mailto:${cabinet.email}`} method="post">
+  <fieldset>
+    <legend>Vous êtes</legend>
+    {publics.map((p) => <label class="choix"><input type="radio" name="public" value={portes[p].libelle} data-public={p} required />{p === 'particulier' ? 'Un particulier' : 'Une entreprise'}</label>)}
+  </fieldset>
+  <label class="champ">Matière
+    <select name="matiere" required>
+      <option value="">Choisir une matière</option>
+      {matieresFormulaire.map((m) => <option value={m.nom} data-publics={m.publics.join(' ')}>{m.nom}</option>)}
+    </select>
+  </label>
+  <label class="champ">Prochaine échéance ou audience, si elle existe<input type="date" name="echeance" /></label>
+  <p class="avertissement">Ce formulaire prépare un message dans votre messagerie&nbsp;; n’y indiquez pas d’informations confidentielles.</p>
+  <button type="submit" class="btn btn--plein" disabled>Préparer mon message</button>
+  <p class="form__retour" data-retour role="status" hidden>Votre messagerie s’ouvre avec le message préparé&nbsp;: complétez-le, puis envoyez-le vous-même. Si rien ne s’ouvre, écrivez à <a class="link" href={`mailto:${cabinet.email}`}>{cabinet.email}</a> ou appelez le <a class="link" href={telHref()}>{cabinet.telephone}</a>.</p>
+  <p class="muted">Destinataire&nbsp;: {cabinet.email}. Rien n’est enregistré sur ce site.</p>
+  <noscript><p>Sans JavaScript, appelez le <a class="link" href={telHref()}>{cabinet.telephone}</a> ou écrivez à <a class="link" href={`mailto:${cabinet.email}`}>{cabinet.email}</a>.</p></noscript>
+</form>
+<script>
+  function preparer() {
+    const form = document.querySelector<HTMLFormElement>('form[data-qualif]');
+    if (!form || form.dataset.pret) return;
+    form.dataset.pret = '1';
+    form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled = false;
+    const q = new URLSearchParams(location.search);
+    const radio = form.querySelector<HTMLInputElement>(`[data-public="${q.get('public')}"]`);
+    if (radio) radio.checked = true;
+    const select = form.querySelector<HTMLSelectElement>('select[name="matiere"]')!;
+    const filtrer = () => {
+      const p = form.querySelector<HTMLInputElement>('[data-public]:checked')?.dataset.public;
+      Array.from(select.options).forEach((o) => {
+        o.hidden = o.disabled = !!(p && o.value && !o.dataset.publics?.split(' ').includes(p));
+      });
+      if (select.selectedOptions[0]?.disabled) select.value = '';
+      form.querySelector<HTMLElement>('[data-retour]')!.hidden = true;
+      form.dataset.face = p ?? '';
+      form.classList.toggle('face--particulier', p === 'particulier');
+      form.classList.toggle('face--entreprise', p === 'entreprise');
+    };
+    form.addEventListener('change', filtrer);
+    filtrer();
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      form.querySelector<HTMLElement>('[data-retour]')!.hidden = false;
+      const d = new FormData(form);
+      const corps = [`Profil : ${d.get('public')}`, `Matière : ${d.get('matiere')}`, `Échéance : ${d.get('echeance') || 'aucune'}`, '', 'Mes coordonnées :'].join('\n');
+      location.href = `${form.getAttribute('action')}?subject=${encodeURIComponent(`Demande, ${d.get('matiere')}`)}&body=${encodeURIComponent(corps)}`;
+    });
+  }
+  document.addEventListener('astro:page-load', preparer);
+</script>

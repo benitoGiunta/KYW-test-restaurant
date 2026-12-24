@@ -1,0 +1,43 @@
+---
+import { nav, site, u } from '../data/site';
+const { page = '' } = Astro.props;
+const h = (id: string) => (page === 'accueil' ? `#${id}` : u(`#${id}`));
+---
+<div class="nav" role="banner">
+  <div class="container nav__in">
+    <a class="nav__marque" href={u()} aria-label={`${site.nom}, accueil`}>
+      <img src={u('photos/logo.svg')} alt="" width="48" height="48" />
+      <span class="nav__nom">Proesmans <span>Avocats</span></span>
+    </a>
+    <nav class="nav__liens" id="menu" popover="auto" aria-label="Sections">
+      {nav.map((l) => <a href={h(l.id)}>{l.label}</a>)}
+    </nav>
+    <a class="nav__tel" href={site.telHref}>{site.tel}</a>
+    <button class="nav__menu" type="button" popovertarget="menu">Menu</button>
+  </div>
+</div>
+
+<script>
+  const menu = document.getElementById('menu');
+  if (menu) {
+    const ouvert = () => menu.matches(':popover-open');
+    const liens = [...menu.querySelectorAll('a')];
+    liens.forEach((a) => a.addEventListener('click', () => { if (ouvert()) menu.hidePopover(); }));
+    matchMedia('(min-width: 60.01rem)').addEventListener('change', (e) => { if (e.matches && ouvert()) menu.hidePopover(); });
+
+    // Section courante signalée dans la barre (accueil seulement : les liens y sont des ancres locales).
+    const sections = document.querySelectorAll('main > section[id]');
+    if (sections.length && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entrees) => entrees.forEach((e) => {
+        const lien = liens.find((a) => a.getAttribute('href') === `#${e.target.id}`);
+        if (e.isIntersecting) {
+          liens.forEach((a) => a.removeAttribute('aria-current'));
+          lien?.setAttribute('aria-current', 'location');
+        } else {
+          lien?.removeAttribute('aria-current');
+        }
+      }), { rootMargin: '-45% 0px -54% 0px' });
+      sections.forEach((s) => io.observe(s));
+    }
+  }
+</script>

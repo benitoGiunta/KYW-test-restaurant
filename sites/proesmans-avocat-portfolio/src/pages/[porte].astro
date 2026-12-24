@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import { cabinet, portes, publics, autre, solutions, pageFormulaire, type Public } from '../data/site';
+import { u } from '../lib/url';
+export function getStaticPaths() {
+  return publics.map((p) => ({ params: { porte: portes[p].slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Public };
+const porte = portes[p];
+const q = autre(p);
+const gaucheMoi = p === 'particulier';
+const liees = p === 'entreprise' ? solutions.filter((s) => s.id !== 'remplacement') : solutions.filter((s) => s.id === 'mediation');
+---
+<Base title={porte.titre} description={`${porte.titre}\u00a0: ${porte.apercu.join(', ').toLowerCase()}. ${cabinet.nom}, à Namur.`} parcours={p}>
+  <Seuil part={gaucheMoi ? 76 : 24} secondaire={gaucheMoi ? 'droite' : 'gauche'} pile>
+    <Fragment slot={gaucheMoi ? 'gauche' : 'droite'}>
+      <h1 class="t-xl">{porte.titre}</h1>
+      <p class="lead">{porte.intro}</p>
+      <a class="btn btn--plein" href={`${u(pageFormulaire)}?public=${p}`}>Exposer votre situation</a>
+    </Fragment>
+    <Fragment slot={gaucheMoi ? 'droite' : 'gauche'}>
+      <a class="seuil__porte" href={u(`/${portes[q].slug}/`)}>Voir aussi&nbsp;: {portes[q].renvoi}</a>
+    </Fragment>
+  </Seuil>
+
+  <div class={`face--${p}`}>
+    <section class="section" aria-labelledby="missions">
+      <div class="wrap grid12">
+        <h2 class="t-l c4" id="missions">{p === 'particulier' ? 'En droit familial' : 'Les missions'}</h2>
+        <ul class="c8 situations">{porte.situations.map((s) => <li class="t-m">{s}</li>)}</ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="solutions">
+      <div class="wrap stack">
+        <h2 class="t-l" id="solutions">Solutions</h2>
+        <ul class="rangees">
+          {liees.map((s) => (
+            <li class="rangee rangee--deux" data-reveal="fade"><h3 class="t-m">{s.nom}</h3><p>{s.texte}</p></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="mandat">
+      <div class="wrap grid12">
+        <h2 class="t-l c4" id="mandat">Un mandat écrit</h2>
+        <div class="c8 stack">
+          <p class="lead">{cabinet.mandat}</p>
+          <a class="link seul" href={u('/honoraires/')}>Honoraires et aide juridique</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
