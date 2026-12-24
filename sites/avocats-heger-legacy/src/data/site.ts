@@ -21,24 +21,33 @@ export const cabinet = {
   secretariat: ['Isabelle Laloux, au secrétariat depuis 1990', 'Cécile Vranckx, au secrétariat depuis 1999'],
 };
 
+// Liste de sous-matières dans une phrase : minuscule après la première entrée (sigles et « Fonds » exceptés).
+export const enPhrase = (l: string[]) => l.map((s, i) => (i === 0 || /^(RC |Fonds )/.test(s) ? s : s[0].toLowerCase() + s.slice(1))).join(', ');
+
 export const matieres = [
   { slug: 'circulation-routiere', nom: 'Droit de la circulation routière', court: 'Circulation routière',
     sous: ['Infractions de roulage', 'Accidents de la circulation', 'Indemnisation des victimes', 'Assurance protection juridique'],
+    notes: ['Lorsqu’elles sont poursuivies, leur auteur est cité devant le tribunal de police.', 'Après un accident, il faut déterminer les responsabilités, notamment à partir du constat.', 'La victime peut demander au responsable ou à son assureur la réparation de ses dommages matériels et corporels.', 'Selon les conditions de la police, elle peut prendre en charge les frais de défense.'],
     situations: ['J’ai commis une infraction de roulage et je suis cité devant le tribunal de police.', 'J’ai été victime d’un accident et je souhaiterais obtenir réparation des dommages.'] },
   { slug: 'responsabilite-medicale', nom: 'Droit de la responsabilité médicale', court: 'Responsabilité médicale',
     sous: ['Droit médical', 'RC des soins de santé', 'Fonds des accidents médicaux', 'Indemnisation des dommages'],
+    notes: ['La responsabilité pour faute suppose une faute, un dommage et un lien entre les deux.', 'L’assureur du prestataire de soins peut prendre la direction du litige ; un conflit d’intérêts avec lui reste possible.', 'Sous conditions, il peut intervenir pour un dommage grave causé sans faute d’un prestataire de soins.', 'L’évaluation d’un préjudice corporel passe en général par une expertise médicale, amiable ou judiciaire.'],
     situations: ['Je suis victime d’une erreur médicale et je subis des préjudices corporels.', 'Je suis un professionnel des soins de santé et ma responsabilité pourrait être engagée.', 'J’ai été victime de dommages corporels et je souhaiterais obtenir réparation.'] },
   { slug: 'immobilier', nom: 'Droit immobilier', court: 'Immobilier',
     sous: ['Droit de la construction', 'Litiges locatifs et conflits de voisinage', 'Dégâts de gibier', 'RC incendie et immeuble'],
+    notes: ['Maître de l’ouvrage, architecte, ingénieur et entrepreneur ont chacun leurs obligations.', 'Le bail est encadré par la loi, avec des règles qui varient selon la destination des lieux. Un trouble excessif entre voisins peut aussi donner lieu à compensation, même sans faute.', 'Pour les dégâts du gros gibier, la loi présume la responsabilité des titulaires du droit de chasse. Les délais pour agir sont courts.', 'Un refus d’intervention de l’assureur peut être contesté, au regard des conditions de la police.'],
     situations: ['J’ai entrepris des travaux de construction ou de rénovation de mon habitation. Rien ne se passe comme prévu.', 'Je suis propriétaire ou locataire d’un immeuble. L’exécution du contrat de bail est compliquée et il y a des arriérés de loyer.', 'Je suis en conflit avec mon voisin et je subis un trouble excessif de voisinage.', 'Mon assureur RC incendie ou immeuble refuse d’intervenir et d’indemniser mes dommages.', 'Je suis confronté à des dégâts de gibier, soit comme chasseur, soit comme agriculteur ou particulier.'] },
   { slug: 'obligations-professionnelles', nom: 'Obligations professionnelles', court: 'Obligations professionnelles',
     sous: ['Responsabilités', 'Récupération de créances', 'Contrats et conditions générales', 'RC professionnelle'],
+    notes: ['Un manquement à une obligation contractuelle, réglementaire ou déontologique peut engager la responsabilité professionnelle.', 'Une facture impayée peut être réclamée à l’amiable ou en justice.', 'Ils fixent les engagements de chaque partie et doivent respecter la loi.', 'Certaines professions doivent être assurées ; l’assureur peut néanmoins refuser d’intervenir.'],
     situations: ['Je suis confronté à une faute professionnelle et j’aimerais connaître mes droits.', 'Je souhaiterais éditer un contrat ou revoir mes conditions générales.', 'Mon assurance RC professionnelle refuse d’intervenir pour défendre mes intérêts.', 'J’ai besoin d’un avis circonstancié.'] },
   { slug: 'famille', nom: 'Droit de la famille', court: 'Famille',
     sous: ['Divorces et séparations', 'Successions', 'Aide et protection de la jeunesse', 'RC familiale'],
+    notes: ['En cas de divorce ou de séparation de parents, le tribunal de la famille est compétent.', 'Le partage d’une succession peut donner lieu à un conflit entre héritiers.', 'Le juge de la jeunesse peut prendre des mesures à l’égard d’un mineur en danger ou poursuivi pour un fait qualifié infraction.', 'Les parents peuvent devoir réparer le dommage causé par leur enfant mineur ; l’assurance familiale peut intervenir.'],
     situations: ['Je souhaiterais me séparer mais je ne connais pas mes droits.', 'Mon enfant fait l’objet de mesures protectionnelles du juge de la jeunesse.', 'Mon enfant a commis un acte objectivement illicite et ma responsabilité civile est engagée.', 'J’ai besoin d’un calcul d’indemnisation.'] },
   { slug: 'penal', nom: 'Droit pénal', court: 'Pénal',
     sous: ['Détention préventive', 'Droit pénal financier', 'Tribunal correctionnel', 'Cour d’assises'],
+    notes: ['La chambre du conseil examine à intervalles réguliers si la détention doit être maintenue.', 'Blanchiment, détournement ou abus de confiance peuvent par exemple être reprochés à un dirigeant de société.', 'Il juge les délits et les crimes correctionnalisés ; on y est cité ou renvoyé.', 'Elle juge, avec un jury, les crimes les plus graves.'],
     situations: ['Je dirige une société et il m’est reproché des infractions financières : blanchiment, détournement, abus de confiance, etc.', 'Je suis en détention préventive et comparais régulièrement devant la chambre du conseil.', 'J’aimerais être libéré au plus vite.', 'Je suis cité à comparaître ou renvoyé devant le tribunal correctionnel.', 'J’ai commis un crime susceptible d’être renvoyé devant la cour d’assises.'] },
 ];
 

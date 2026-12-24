@@ -13,6 +13,8 @@
 ## 2. Axes
 Détail des constats : AUDIT.md ; décisions : DESIGN.md et comp.md.
 
+- dropped (routes) : les sous-pages par sous-matière de l'ancien site (détention préventive, successions, divorces, litiges locatifs, etc.) ne sont pas recréées ; chaque sous-matière est reprise en une phrase d'information générale sur la page de sa matière (`notes` dans src/data/site.ts).
+
 ## 3. Sloplint (genre editorial, `--render --kept`, 8 routes)
 - Before : 449 FAIL, 82 REFLEX. After : 0 FAIL, 0 REFLEX, 4 WARN, 40 WAIVED, 14 NOTE.
 - Waivers (raisons en tête de page.css) : 59 (écart avant le pied KYW), 44c, 77, 78 (pages de consultation), 49b (libellés exacts longs).

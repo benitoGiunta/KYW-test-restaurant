@@ -1,15 +1,17 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { matieres, avocats, typo, cabinet } from '../../data/site';
+import { matieres, avocats, typo, cabinet, enPhrase } from '../../data/site';
 export function getStaticPaths() { return matieres.map((m) => ({ params: { slug: m.slug }, props: { m } })); }
 const { m } = Astro.props;
 const r = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const liste = avocats.filter((a) => a.poles[m.slug]);
 ---
-<Base title={`${m.nom} · Heger Association, Namur`} description={`${m.nom} : ${m.sous.join(', ')}. Cabinet d’avocats à Namur.`} current="matieres">
-  <section class="container entete"><h1>{m.nom}</h1><p class="lead">{m.sous.join(', ')}.</p></section>
+<Base title={`${m.nom} · Heger Association, Namur`} description={`${m.nom} : ${enPhrase(m.sous)}. Cabinet à Namur.`} current="matieres">
+  <section class="container entete"><h1>{m.nom}</h1><p class="lead">{enPhrase(m.sous)}.</p></section>
   <section class="container section deux deux--large">
     <div>
+      <h2>Ce que recouvre la matière</h2>
+      <dl class="sous">{m.sous.map((s, i) => <div><dt>{s}</dt><dd>{typo(m.notes[i])}</dd></div>)}</dl>
       <h2>Situations présentées par le cabinet</h2>
       <ul class="citations">{m.situations.map((s) => <li><q>{typo(s)}</q></li>)}</ul>
     </div>
