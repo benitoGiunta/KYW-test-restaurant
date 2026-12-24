@@ -1,0 +1,71 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/16-logo.png';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { R, telHref, adresseLigne, villeLigne, services, jourFerme } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'buffet' | 'salle' | 'reveillon' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'buffet', href: `${base}buffet/`, label: 'Buffet et prix' },
+  { id: 'salle', href: `${base}salle/`, label: 'La salle' },
+  { id: 'reveillon', href: `${base}reveillon/`, label: 'Réveillon' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos' },
+];
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#121010" />
+  <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+  <link rel="preload" href={`${base}fonts/archivo-latin.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(${base}fonts/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`} />
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <div class="entete__in wrap">
+      <a class="marque" href={base} aria-label="Wok de Jin, accueil">
+        <Image src={logo} alt="" width={88} height={88} class="marque__logo" loading="eager" />
+        <span class="marque__nom">Wok de Jin</span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <ul>
+          {nav.map((n) => (
+            <li><a href={n.href} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="btn btn--rouge entete__tel" href={telHref}>Appeler<span class="tel-num">&nbsp;le {R.telephone}</span></a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied">
+    <div class="pied__in wrap">
+      <p class="pied__nom">Wok de Jin</p>
+      <address class="pied__bloc">
+        {adresseLigne}<br />{villeLigne}<br />
+        <a href={telHref}>{R.telephone}</a>
+      </address>
+      <p class="pied__bloc">Ouvert tous les jours sauf le {jourFerme}<br />{services.join(' et ')}</p>
+      <ul class="pied__nav">
+        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+</body>
+</html>

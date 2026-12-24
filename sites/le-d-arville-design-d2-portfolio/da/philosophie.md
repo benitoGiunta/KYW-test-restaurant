@@ -1,0 +1,13 @@
+# Toile tendue
+
+*Philosophie de direction artistique — canvas-design, étape A du harnais D2.*
+
+**Toile tendue** est un mouvement de la tension calme : une surface légère, tirée entre trois points fixes, au-dessus d'une eau qui ne bouge pas. Tout ce qui compte se joue dans l'écart entre ce qui est tiré et ce qui repose. Une composition Toile tendue a toujours un plan tendu (une forme nette, anguleuse, saturée) et un plan dormant (une étendue horizontale, sombre, striée de reflets). L'œil passe de l'un à l'autre comme on lève les yeux d'une table vers le ciel.
+
+**Espace et forme.** La forme maîtresse est le triangle irrégulier, jamais équilatéral, jamais posé à plat : il est accroché. Ses trois sommets prolongent des filins d'un trait, fins comme un cheveu, jusqu'aux bords du format ; ce sont eux qui tiennent la page. Les vides sont immenses et voulus : un ciel presque blanc, froid, qui donne au triangle sa vitesse. Rien n'est arrondi par confort ; les seuls cercles sont des points d'ancrage, minuscules et exacts. Chaque angle doit sembler mesuré au rapporteur, chaque filin tendu au millimètre, le fruit d'heures de réglage patient.
+
+**Couleur et matière.** Trois registres seulement, en proportions strictes : le ciel froid domine (six dixièmes), l'eau profonde, vert presque noir, porte le poids (trois dixièmes), et un vermillon de toile au soleil frappe une seule fois (un dixième). Deux voix secondaires, la brique cuite et le vert de roseau, n'apparaissent qu'en filigrane, dans les hachures et les marques. Pas de crème, pas de dégradé décoratif : la matière vient de la répétition (rangs de brique, rides de l'eau) tracée à la main d'un graveur méticuleux.
+
+**Échelle et rythme.** Le grand et le minuscule cohabitent sans intermédiaire : une forme qui occupe la moitié du format, et des annotations de quelques points. Le rythme vient des accumulations horizontales — rides parallèles, assises de brique — dont l'espacement varie très légèrement, comme un relevé fait sur le terrain. On doit pouvoir regarder longtemps et découvrir encore une ride, un repère, un chiffre. C'est un travail de maître artisan : la densité ne doit jamais devenir du bruit.
+
+**Composition et hiérarchie.** La lecture est verticale et lente : ciel, toile, ancrages, eau. Le texte est rare, clinique, posé comme sur une planche d'observation — coordonnées, lettres de repère, une légende. Une seule inscription peut prendre de l'ampleur, et seulement si elle s'aligne sur un filin. Tout est contenu dans les marges ; rien ne déborde, rien ne se chevauche. L'ensemble doit paraître le produit d'une expertise profonde et d'une attention scrupuleuse, une pièce qu'on croirait sortie d'un atelier qui y aurait passé des semaines.

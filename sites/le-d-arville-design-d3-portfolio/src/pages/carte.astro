@@ -1,0 +1,165 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Vague from '../components/Vague.astro';
+import BandeAppel from '../components/BandeAppel.astro';
+import { carte, menus, matrice } from '../data/site';
+import assiette from '../assets/02-plat-assiette-noire.jpg';
+import sauce from '../assets/03-plat-dressage-sauce.jpg';
+import bouchees from '../assets/15-plat-bois-mise-en-bouche.jpg';
+const fmt = ['avif', 'webp'] as const;
+---
+<Base page="carte" titre="La carte et les menus · Le D'Arville, Wierde" description="La carte du D'Arville : Saint-Jacques, carpaccio de biche, homard du vivier, sole meunière, lièvre en deux préparations, chariot de fromages. Menus « Tendance de saison » 73 € et « Balade » 90 €.">
+
+  <!-- 1. Titre puis bande 21:9 -->
+  <section data-motif="titre puis bande 21:9" class="tete sur-bois" aria-labelledby="titre-carte">
+    <div class="cadre tete__texte">
+      <h1 id="titre-carte">La carte</h1>
+      <p class="lead">Cuisine de saison : la chasse, les poissons, le homard en direct du vivier.</p>
+    </div>
+    <div class="cadre">
+      <div class="photo tete__photo">
+        <Picture src={assiette} formats={fmt} widths={[640, 960, 1280, 1600, 2000]} sizes="(max-width: 1440px) 90vw, 1344px" alt="Assiette noire vue du dessus, dressée de fleurs et de petits légumes" loading="eager" fetchpriority="high" style="object-position: 45% 45%" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Registre à index collant -->
+  <section data-motif="registre à index collant" class="carte sur-bois" aria-label="Plats à la carte">
+    <div class="cadre carte__grille">
+      <aside class="carte__index">
+        <nav aria-label="Rubriques de la carte">
+          <ul>
+            {carte.map((c) => <li><a href={`#${c.id}`}>{c.categorie}</a></li>)}
+            <li><a href="#menus">Les menus</a></li>
+          </ul>
+        </nav>
+        <figure class="photo r-2-3 carte__photo">
+          <Picture src={sauce} formats={fmt} widths={[400, 640, 800]} sizes="(max-width: 899px) 60vw, 22vw" alt="Une cuillère nappe de sauce une assiette en cours de dressage" style="object-position: 50% 55%" />
+        </figure>
+      </aside>
+      <div class="carte__liste">
+        {carte.map((c) => (
+          <section id={c.id} class="rubrique" aria-labelledby={`t-${c.id}`}>
+            <h2 id={`t-${c.id}`}>{c.categorie}</h2>
+            <ul class="registre">
+              {c.plats.map((p) => (
+                <li>
+                  <span class="nom">{p.nom}</span>
+                  <span class="prix">{p.prix ?? ''}</span>
+                  <span class="precision">{p.description}{p.note && <><br /><span class="note">{p.note}</span></>}</span>
+                </li>
+              ))}
+            </ul>
+            {c.plats.every((p) => !p.prix) && <p class="rubrique__note doux">Prix des desserts affichés sur place.</p>}
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Matrice comparative des menus -->
+  <Vague haut="bois" bas="lambris" />
+  <section data-motif="matrice comparative" id="menus" class="menus sur-lambris" aria-labelledby="titre-menus">
+    <div class="cadre menus__grille">
+      <div class="menus__tete">
+        <h2 id="titre-menus">Les menus</h2>
+        <p class="doux">Deux menus, à comparer service par service. Chaque menu peut être accompagné d'un accord mets, vins et café.</p>
+      </div>
+      <figure class="photo r-3-2 menus__photo">
+        <Picture src={bouchees} formats={fmt} widths={[400, 640, 960]} sizes="(max-width: 899px) 90vw, 34vw" alt="Deux mises en bouche servies sur une planche de bois" style="object-position: 45% 45%" />
+      </figure>
+      <div class="menus__table" role="region" aria-labelledby="legende-menus" tabindex="0">
+        <p class="menus__prix-etroit"><span>{menus.tendance.nom} · {menus.tendance.prix}</span><span>{menus.balade.nom} · {menus.balade.prix}</span></p>
+        <table>
+          <caption id="legende-menus" class="visuellement-cache">Comparaison des menus « Tendance de saison » et « Balade »</caption>
+          <thead>
+            <tr>
+              <td></td>
+              <th scope="col">{menus.tendance.nom}<span class="menus__prix">{menus.tendance.prix}</span></th>
+              <th scope="col">{menus.balade.nom}<span class="menus__prix">{menus.balade.prix}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {matrice.map((r) => (
+              <tr>
+                <th scope="row">{r.service}</th>
+                <td data-label={menus.tendance.nom}>{r.tendance ?? '—'}</td>
+                <td data-label={menus.balade.nom}>{r.balade}</td>
+              </tr>
+            ))}
+            <tr class="menus__accord">
+              <th scope="row">Accord mets, vins et café</th>
+              <td data-label={menus.tendance.nom}>{menus.tendance.accord} par personne</td>
+              <td data-label={menus.balade.nom}>{menus.balade.accord} par personne</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="registre menus__autres">
+        <li><span class="nom">{menus.enfant.nom}</span><span class="prix">{menus.enfant.prix}</span><span class="precision">{menus.enfant.description}.</span></li>
+        <li><span class="nom">Menu « Bon Plan »</span><span class="prix"></span><span class="precision">Le jeudi soir, le vendredi midi et le samedi midi. Détails au téléphone.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <BandeAppel depuis="lambris" />
+</Base>
+
+<style>
+  .tete { padding-block: clamp(2.5rem, 6vw, 4.5rem) 0; }
+  .tete__texte { display: grid; gap: 1rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .tete__texte .lead { max-width: 44ch; }
+  .tete__photo { aspect-ratio: 3 / 2; }
+  @media (min-width: 900px) {
+    .tete__texte { grid-template-columns: 5fr 6fr; align-items: end; gap: 3rem; }
+    .tete__photo { aspect-ratio: 21 / 9; }
+  }
+
+  .carte { padding-block: clamp(3.5rem, 8vw, 6rem); }
+  .carte__grille { display: grid; gap: 2rem; }
+  .carte__index ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+  .carte__index a { display: inline-block; padding-block: .5rem; font-weight: 500; }
+  .carte__photo { display: none; }
+  .rubrique { scroll-margin-top: 1.5rem; }
+  .rubrique + .rubrique { margin-top: clamp(3rem, 6vw, 4.5rem); }
+  .rubrique h2 { margin-bottom: 1.25rem; }
+  .rubrique .note { font-style: italic; }
+  .rubrique__note { margin-top: .9rem; font-size: var(--text-label); }
+  @media (min-width: 900px) {
+    .carte__grille { grid-template-columns: 3fr 8fr; gap: 5rem; }
+    .carte__index { position: sticky; top: 2rem; align-self: start; display: grid; gap: 2rem; }
+    .carte__index ul { flex-direction: column; gap: 0; border-left: 2px solid var(--color-bois-ombre); padding-left: 1.25rem; }
+    .carte__photo { display: block; max-width: 18rem; }
+  }
+
+  .menus { padding-block: clamp(2.5rem, 6vw, 4rem) clamp(3.5rem, 7vw, 5rem); scroll-margin-top: 0; }
+  .menus__grille { display: grid; gap: 2rem; }
+  .menus__tete { display: grid; gap: .9rem; max-width: 40ch; }
+  .menus__table { container-type: inline-size; overflow-x: auto; }
+  .menus table { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+  .menus th, .menus td { text-align: left; vertical-align: top; padding: .9rem 1rem .9rem 0; border-top: 1px solid rgb(168 184 200 / .28); }
+  .menus thead th { font-family: var(--serif); font-size: var(--text-h3); font-weight: 600; border-top: 0; padding-bottom: 1rem; }
+  .menus thead td { border-top: 0; }
+  .menus__prix { display: block; font-family: var(--sans); font-weight: 500; font-size: var(--text-prix); color: var(--color-lisiere); margin-top: .2rem; }
+  .menus tbody th { font-weight: 500; color: var(--color-brume); width: 26%; }
+  .menus__prix-etroit { display: none; }
+  .menus__accord th, .menus__accord td { border-bottom: 1px solid rgb(168 184 200 / .28); }
+  @container (max-width: 34rem) {
+    .menus table, .menus tbody, .menus tr, .menus th, .menus td { display: block; }
+    .menus thead { display: none; }
+    .menus tbody tr { padding-block: .8rem; border-top: 1px solid rgb(168 184 200 / .28); }
+    .menus th, .menus td, .menus tbody th { border: 0; padding: .15rem 0; width: auto; }
+    .menus tbody th { font-family: var(--serif); font-size: 1.125rem; color: var(--color-creme); margin-bottom: .3rem; }
+    .menus td::before { content: attr(data-label) " : "; color: var(--color-brume); }
+    .menus__accord th, .menus__accord td { border: 0; }
+    .menus__prix-etroit { display: grid; gap: .2rem; color: var(--color-lisiere); font-weight: 500; font-size: var(--text-prix); margin-bottom: .5rem; }
+  }
+  @media (min-width: 900px) {
+    .menus__grille { grid-template-columns: 4fr 7fr; column-gap: 4rem; align-items: start; }
+    .menus__tete { grid-column: 1; grid-row: 1; }
+    .menus__photo { grid-column: 1; grid-row: 2; }
+    .menus__table { grid-column: 2; grid-row: 1 / span 2; }
+    .menus__autres { grid-column: 2; }
+  }
+</style>

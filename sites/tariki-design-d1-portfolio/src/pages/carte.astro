@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import AppelFinal from '../components/AppelFinal.astro';
+import Plat from '../components/Plat.astro';
+import logoClair from '../assets/logo-clair.png';
+import { donnees as d, ancre } from '../lib/donnees.js';
+
+const rubriques = d.carte.map((c) => ({ ...c, id: ancre(c.categorie), court: c.categorie.startsWith('Midi') ? 'Le midi' : c.categorie }));
+const formule = d.menus.find((m) => m.nom === 'Formule midi');
+---
+<Base page="carte" titre="La carte — Tariki, Namur" description="La carte de Tariki : à grignoter, mezzés à partager, grillades au feu de bois, accompagnements, desserts et sandwichs du midi, avec les prix.">
+  <header class="carte-tete">
+    <Image src={logoClair} alt="Tariki, cuisine levantine au feu de bois" widths={[200, 403]} sizes="200px" class="carte-tete__logo" format="webp" loading="eager" />
+    <div class="carte-tete__texte">
+      <h1>La carte</h1>
+      <p>Des mezzés à partager, des grillades au charbon et à flamme ouverte. Le midi, des sandwichs au feu de bois.</p>
+    </div>
+  </header>
+
+  <div class="carte">
+    <nav class="sommaire" aria-label="Rubriques de la carte">
+      <ul>
+        {rubriques.map((r) => <li><a href={`#${r.id}`}>{r.court}</a></li>)}
+      </ul>
+    </nav>
+    <div class="carte__rubriques">
+      {rubriques.map((r) => (
+        <section class="rubrique" id={r.id} tabindex="-1" aria-labelledby={`${r.id}-titre`}>
+          <h2 id={`${r.id}-titre`} class="rubrique__titre">{r.categorie}</h2>
+          <ul class="liste-plats liste-plats--deux">
+            {r.plats.map((p) => <Plat nom={p.nom} description={p.description} montant={p.prix} />)}
+            {r.categorie.startsWith('Midi') && formule && (
+              <Plat nom={formule.nom} description={formule.description} montant={formule.prix} />
+            )}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <AppelFinal />
+  <script>
+    const nav = document.querySelector('.sommaire');
+    if (nav) {
+      const liens = [...nav.querySelectorAll('a')];
+      const marquer = (id: string) => liens.forEach((a) => {
+        const actif = a.getAttribute('href') === `#${id}`;
+        a.classList.toggle('target-current', actif);
+        if (actif) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+      if (!CSS.supports('scroll-target-group: auto')) {
+        const io = new IntersectionObserver((entrees) => {
+          entrees.forEach((e) => { if (e.isIntersecting) marquer(e.target.id); });
+        }, { rootMargin: '-30% 0px -60% 0px' });
+        document.querySelectorAll('.rubrique').forEach((s) => io.observe(s));
+      } else {
+        const sync = () => {
+          const courant = nav.querySelector('a:target-current');
+          liens.forEach((a) => { if (a === courant) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+        };
+        sync();
+        addEventListener('scrollend', sync);
+      }
+    }
+  </script>
+</Base>

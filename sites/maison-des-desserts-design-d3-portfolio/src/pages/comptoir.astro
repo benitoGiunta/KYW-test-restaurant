@@ -1,0 +1,101 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Etiquette from '../components/Etiquette.astro';
+import Ligne from '../components/Ligne.astro';
+import p15 from '../assets/15-mie-baguette.jpg';
+import p11 from '../assets/11-pain-rond-croute.jpg';
+import p12 from '../assets/12-pain-rond-craquele.jpg';
+import p13 from '../assets/13-pain-aux-graines.jpg';
+import p14 from '../assets/14-pain-campagne.jpg';
+import p10 from '../assets/10-patisserie-entremets-dore.jpg';
+import { categorie, tel, telHref, email, boutique } from '../lib/data';
+
+const pains = categorie('Boulangerie').flatMap((p) => {
+  if (p.nom.startsWith('Pains de 400 g')) {
+    // « Le raisin/noix 3,80 € » : ligne à part, sans rien ajouter
+    return [{ ...p, detail: null }, { nom: 'Le pain raisin/noix', detail: null, prix: '3,80\u00a0€' }];
+  }
+  return [p];
+});
+const fetes = categorie("Fêtes de fin d'année");
+const parNom = (debut: string) => fetes.find((p) => p.nom.startsWith(debut))!;
+const cartels = [
+  { nom: 'Biétrumés', sous: 'Chocolats belges, spécialité de la maison. Boîtes de 250, 400 et 600 g.', prix: 'Prix au comptoir' },
+  { nom: 'Pralines Namuco', sous: parNom('Boîte de pralines').detail + '.', prix: parNom('Boîte de pralines').prix! },
+  { nom: 'Pralines artisanales', sous: parNom('Pralines artisanales').detail + '.', prix: parNom('Pralines artisanales').prix! },
+  { nom: 'Macarons de Paris', sous: parNom('Macarons').detail + '.', prix: parNom('Macarons').prix! },
+  { nom: 'Baisers et biscuits maison', sous: 'Baisers de la Maison des Desserts et assortiment de biscuits maison.', prix: parNom('Baisers').prix! },
+];
+const listeFetes = [
+  parNom('Bûches'),
+  parNom("Gâteaux de l'An"),
+  parNom('Gâteaux glacés'),
+  { nom: 'Galette des rois, à partir du 2 janvier', detail: 'Abricots et frangipane, gelée de cerise et frangipane, praliné noisettes et frangipane', prix: null },
+];
+---
+<Base title="Le comptoir, La Maison des Desserts" description="Boulangerie, chocolaterie et commandes de fêtes de La Maison des Desserts : pains, cougnous, biétrumés, pralines Namuco, macarons, bûches." page="comptoir">
+  <section class="heros-bande" aria-labelledby="titre">
+    <div class="heros-bande__photo ph r-bande">
+      <Picture src={p15} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600, 2000]} sizes="100vw" alt="Mie et croûte d'une baguette de la maison, en gros plan" loading="eager" fetchpriority="high" style="object-position: 45% 50%" />
+    </div>
+    <Etiquette incline transition>
+      <h1 id="titre" class="escalier"><span>Le</span><span>comptoir</span></h1>
+      <p class="etiquette__sous">Boulangerie, pâtisserie et chocolaterie sous le même toit, du mardi au samedi de 8h00 à 18h00.</p>
+    </Etiquette>
+  </section>
+
+  <section class="section" aria-labelledby="t-pain">
+    <div class="cadre">
+      <ul class="bande-media" aria-label="Pains de la maison">
+        {[p11, p12, p13, p14].map((src, i) => (
+          <li class="ph r-3x4"><Picture src={src} formats={['avif', 'webp']} widths={[240, 400, 640]} sizes="(min-width: 900px) 25vw, 50vw" alt={['Pain rond à la croûte dorée', 'Pain rond à la croûte craquelée', 'Petit pain rond aux raisins et aux graines', 'Pain de campagne'][i]} loading="lazy" /></li>
+        ))}
+      </ul>
+      <div class="pain">
+        <div>
+          <h2 id="t-pain" class="h2 escalier"><span>Le</span><span>pain</span></h2>
+          <p class="texte" style="margin-top:20px">Pains de 400 g, baguette tradition, pistolets, cramique et craquelin, et les cougnous de saison.</p>
+        </div>
+        <ul class="lignes">{pains.map((p) => <Ligne p={p} />)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section nuit" aria-labelledby="t-choco">
+    <div class="cadre">
+      <h2 id="t-choco" class="h2 escalier"><span>Chocolats</span><span>et biscuits</span></h2>
+      <ul class="cartels">
+        {cartels.map((c) => (
+          <li class="cartel"><h3>{c.nom}</h3><p>{c.sous}</p><p class="cartel__prix">{c.prix}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-fetes">
+    <div class="cadre plaque">
+      <figure class="plaque__image" style="margin:0">
+        <div class="ph r-1x1"><Picture src={p10} formats={['avif', 'webp']} widths={[400, 640, 844]} sizes="(min-width: 900px) 640px, 100vw" alt="Entremets doré noué d'un ruban, sur une table en marbre" loading="lazy" style="object-position: 50% 45%" /></div>
+        <figcaption class="legende">Entremets doré au ruban.</figcaption>
+      </figure>
+      <div class="plaque__texte">
+        <h2 id="t-fetes" class="h2 escalier"><span>Les</span><span>fêtes</span><span>de fin d'année</span></h2>
+        <p class="mention" style="margin-top:16px">Bûches, gâteaux et galettes, à commander au comptoir, par téléphone ou en ligne.</p>
+        <ul class="lignes" style="margin-top:28px">{listeFetes.map((p) => <Ligne p={p} sansPrix="Prix au comptoir" />)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" aria-labelledby="t-commander">
+    <div class="cadre plaque" style="align-items:start">
+      <h2 id="t-commander" class="h2 escalier"><span>Pour</span><span>commander</span></h2>
+      <dl class="registre">
+        <div><dt>Par téléphone</dt><dd><a href={telHref}>{tel}</a></dd></div>
+        <div><dt>Par e-mail</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
+        <div><dt>En ligne</dt><dd><a href={boutique} rel="noopener">shop.lamaisondesdesserts.be</a></dd></div>
+        <div><dt>Au comptoir</dt><dd>Rue Haute Marcelle 17<span class="mention">Du mardi au samedi, 8h00–18h00</span></dd></div>
+      </dl>
+    </div>
+  </section>
+</Base>

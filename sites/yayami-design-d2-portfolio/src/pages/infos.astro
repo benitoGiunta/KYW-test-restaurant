@@ -1,0 +1,107 @@
+---
+import Base from '../layouts/Base.astro';
+import Ruler from '../components/Ruler.astro';
+import Posed from '../components/Posed.astro';
+import lead from '../assets/photos/12-plat-chaud-sauce.jpg';
+import { horaires, statusData, telephone, telHref, commande, adresse, ville, carteUrl, itineraire, livraison, emporter, paiements } from '../data/site';
+const J = (j: string) => j.charAt(0).toUpperCase() + j.slice(1);
+---
+<Base page="infos" title="Infos pratiques" description="Horaires, adresse et commande de Yayami Sushi : rue de Bruxelles 15, 5000 Namur. Ouvert tous les jours de 12 h à 14 h et de 18 h à 22 h. Tél. 081 34 37 89.">
+  <section class="head wrap">
+    <div class="head__txt">
+      <p class="label kicker"><span class="mark" aria-hidden="true"></span>Infos pratiques</p>
+      <h1 class="h1">Rue de<br />Bruxelles 15.</h1>
+      <p class="status" data-status={statusData} hidden><span class="status__dot" aria-hidden="true"></span><span data-status-text></span></p>
+    </div>
+    <div class="head__img"><Posed src={lead} alt="Riz sauté au poulet, sauce et sésame" ratio="16/10" sizes="(min-width: 860px) 45vw, 100vw" eager vt="hero" /></div>
+  </section>
+
+  <section class="wrap hours" aria-labelledby="h-hours">
+    <div class="hours__head">
+      <h2 id="h-hours" class="h2">Horaires</h2>
+      <p class="prose">Midi et soir, sept jours sur sept.</p>
+    </div>
+    <ol class="days">
+      {horaires.map((h) => (
+        <li class="day" data-today={h.jour}>
+          <span class="day__name">{J(h.jour)}</span>
+          <span class="day__ruler"><Ruler services={h.services} label={J(h.jour)} live hours={false} /></span>
+          <span class="day__txt mono">{h.services.map((s) => s.texte).join(' · ')}</span>
+        </li>
+      ))}
+      <li class="day day--scale" aria-hidden="true">
+        <span></span>
+        <span class="day__ruler scale">{[0, 6, 12, 18, 24].map((x) => <span style={`left:${(x / 24) * 100}%`}>{String(x).padStart(2, '0')}</span>)}</span>
+        <span></span>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap facts" aria-label="Adresse et commande">
+    <div class="fact">
+      <h2 class="label">Adresse</h2>
+      <address class="fact__big">{adresse}<br />{ville}</address>
+      <p><a class="lnk" href={itineraire} rel="noopener">Itinéraire</a> · <a class="lnk" href={carteUrl} rel="noopener">Voir sur la carte</a></p>
+    </div>
+    <div class="fact">
+      <h2 class="label">Commander</h2>
+      <p class="fact__big"><a class="lnk mono" href={telHref}>{telephone}</a></p>
+      <div class="actions"><a class="btn btn--primary" href={commande} rel="noopener">Commander en ligne <span class="arr" aria-hidden="true">→</span></a></div>
+    </div>
+    <div class="fact">
+      <h2 class="label">Emporter</h2>
+      <p class="fact__big">{emporter}</p>
+      <p class="muted">en venant chercher votre commande sur place.</p>
+    </div>
+    <div class="fact">
+      <h2 class="label">Livraison</h2>
+      <p class="fact__big">Offerte dès {livraison.seuil}</p>
+      <p class="muted">Codes postaux desservis :</p>
+      <ul class="codes mono">{livraison.codes.map((c) => <li>{c}</li>)}</ul>
+    </div>
+    <div class="fact fact--wide">
+      <h2 class="label">Paiement</h2>
+      <ul class="pay">{paiements.map((p) => <li>{p}</li>)}</ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { display: grid; gap: 32px var(--gutter); padding-block: 40px 96px; align-items: end; }
+  .head__txt { display: grid; gap: 22px; }
+  @media (min-width: 860px) { .head { grid-template-columns: 5fr 6fr; padding-top: 72px; } }
+
+  .hours { display: grid; gap: 32px var(--gutter); border-top: 1px solid var(--line-soft); padding-block: 56px 96px; }
+  .hours__head { display: grid; gap: 12px; align-content: start; }
+  .days { display: grid; }
+  .day { display: grid; grid-template-columns: 6.5rem 1fr; gap: 4px 20px; align-items: center; padding-block: 10px; border-bottom: 1px solid color-mix(in oklab, var(--ink) 8%, transparent); }
+  .day__ruler { grid-column: 1 / -1; }
+  .day__ruler :global(.ruler) { height: 28px; }
+  .day__txt { white-space: nowrap; color: var(--ink-muted); font-size: 0.875rem; grid-row: 1; grid-column: 2; text-align: right; }
+  .day[aria-current='date'] .day__name { color: var(--ink); }
+  .day[aria-current='date'] .day__name::before { content: ''; display: inline-block; width: 24px; height: 3px; background: var(--accent); vertical-align: middle; margin-right: 10px; }
+  .day__name { color: var(--ink-muted); }
+  .day--scale { border: 0; }
+  .scale { position: relative; height: 18px; display: block; }
+  .scale span { position: absolute; transform: translateX(-50%); font-family: var(--f-mono); font-size: 0.6875rem; color: var(--ink-muted); }
+  .scale span:first-child { transform: none; }
+  .scale span:last-child { transform: translateX(-100%); }
+  @media (min-width: 860px) {
+    .hours { grid-template-columns: 3fr 9fr; }
+    .day { grid-template-columns: 7rem 1fr 13.5rem; }
+    .day__ruler { grid-column: 2; grid-row: 1; }
+    .day__txt { grid-column: 3; }
+  }
+
+  .facts { display: grid; gap: 48px var(--gutter); border-top: 1px solid var(--line-soft); padding-top: 56px; }
+  .fact { display: grid; gap: 12px; align-content: start; }
+  .fact__big { font-family: var(--f-display); font-weight: 280; font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); line-height: 1.2; font-style: normal; text-transform: uppercase; letter-spacing: 0.02em; }
+  .fact__big .mono { font-family: var(--f-mono); letter-spacing: 0; }
+  .muted { color: var(--ink-muted); }
+  .codes { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .pay { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+  @media (min-width: 860px) {
+    .facts { grid-template-columns: repeat(4, 1fr); }
+    .fact--wide { grid-column: 1 / -1; border-top: 1px solid var(--line-soft); padding-top: 32px; }
+  }
+</style>

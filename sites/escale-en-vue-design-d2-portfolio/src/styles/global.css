@@ -1,0 +1,282 @@
+/* Belvédère au trait — feuille de style globale.
+   Couches : tokens.css (export DESIGN.md, hex) → références oklch → rôles sémantiques → composants. */
+
+@font-face { font-family: 'Arsenal SC'; src: url('../fonts/ArsenalSC-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'National Park'; src: url('../fonts/NationalPark-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'National Park'; src: url('../fonts/NationalPark-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+/* Références en oklch (les hex de tokens.css restent en repli). */
+@supports (color: oklch(0% 0 0)) {
+  :root {
+    --color-ref-papier: oklch(98.6% 0.005 106);
+    --color-ref-foret: oklch(29% 0.055 136);
+    --color-ref-trait: oklch(56% 0.086 125);
+    --color-ref-parasol: oklch(54% 0.185 33);
+    --color-ref-ciel: oklch(74% 0.093 241);
+    --color-ref-gravier: oklch(72% 0.071 82);
+    --color-ref-transat: oklch(93% 0.19 108);
+    --color-on-surface-muted: oklch(44% 0.045 132);
+    --color-label-green: oklch(46% 0.08 128);
+  }
+}
+
+:root {
+  /* Rôles sémantiques (les composants ne consomment que ceux-ci). */
+  --surface: var(--color-ref-papier);
+  --ink: var(--color-ref-foret);
+  --ink-2: var(--color-on-surface-muted);
+  --label: var(--color-label-green);
+  --line: var(--color-ref-trait);
+  --accent: var(--color-ref-parasol);
+  --on-accent: var(--color-ref-papier);
+  --accent-hover: color-mix(in oklab, var(--color-ref-parasol) 86%, black);
+  --highlight: var(--color-ref-transat);
+  --sky: var(--color-ref-ciel);
+  --stone: var(--color-ref-gravier);
+  --inverse: var(--color-ref-foret);
+  --on-inverse: var(--color-ref-papier);
+
+  /* Typo fluide (échelle Major Third, 390 → 1440 px). */
+  --fs-display: clamp(3.25rem, 2.1rem + 4.6vw, 5.5rem);
+  --fs-h1: clamp(2.375rem, 1.8rem + 2.4vw, 3.5rem);
+  --fs-h2: clamp(1.5rem, 1.3rem + 0.8vw, 1.75rem);
+  --fs-h3: 1.3125rem;
+  --fs-lead: clamp(1.1875rem, 1.1rem + 0.35vw, 1.3125rem);
+  --fs-body: 1.125rem;
+  --fs-label: 1.0625rem;
+  --fs-small: 0.9375rem;
+
+  --hair: var(--spacing-hair);
+  --gutter: var(--spacing-gutter);
+  --margin: clamp(1.25rem, 0.6rem + 2.6vw, 3rem);
+  --max: var(--spacing-max);
+  --section: clamp(6rem, 4rem + 6vw, 10rem);
+
+  /* Mouvement (tokens « motion » du DESIGN.md). */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-state: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --t-state: 160ms;
+  --t-draw: 420ms;
+  --t-reveal: 700ms;
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: 'National Park', ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--fs-body);
+  line-height: var(--leading-body-md);
+  font-size-adjust: from-font;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+p { margin: 0 0 1em; text-wrap: pretty; max-width: var(--spacing-measure); }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-weight: 400; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: var(--margin); top: -100px; background: var(--ink); color: var(--on-inverse); padding: .6rem 1rem; z-index: 10; text-decoration: none; }
+.skip:focus { top: .75rem; }
+
+.wrap { width: min(100% - 2 * var(--margin), var(--max)); margin-inline: auto; }
+
+/* ── Typographie de rôle ───────────────────────────── */
+.display { font-family: 'Arsenal SC', 'National Park', serif; font-size: var(--fs-display); line-height: var(--leading-display); letter-spacing: var(--tracking-display); font-size-adjust: none; }
+.h1 { font-family: 'Arsenal SC', 'National Park', serif; font-size: var(--fs-h1); line-height: 1.02; letter-spacing: .01em; font-size-adjust: none; }
+.h2 { margin-bottom: .75rem; font-family: 'National Park', sans-serif; font-weight: 700; font-size: var(--fs-h2); line-height: var(--leading-headline-md); letter-spacing: -0.005em; }
+.h3 { font-family: 'National Park', sans-serif; font-weight: 700; font-size: var(--fs-h3); line-height: var(--leading-headline-sm); }
+.lead { font-size: var(--fs-lead); line-height: var(--leading-body-lg); }
+.caps { font-family: 'Arsenal SC', serif; font-size: var(--fs-label); letter-spacing: var(--tracking-label-caps); line-height: 1.2; color: var(--label); font-size-adjust: none; }
+.muted { color: var(--ink-2); }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+
+/* ── Liens : le trait se dessine (survol signé) ────── */
+.link {
+  color: var(--ink);
+  text-decoration: none;
+  background-image: linear-gradient(var(--line), var(--line)), linear-gradient(var(--ink), var(--ink));
+  background-size: 100% var(--hair), 0% var(--hair);
+  background-position: 0 100%, 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size var(--t-draw) var(--ease-draw), color var(--t-state) var(--ease-state);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav .link:hover { background-size: 0% var(--hair), 100% calc(var(--hair) + 0.5px); }
+  .link:hover { background-size: 100% var(--hair), 100% calc(var(--hair) + 0.5px); }
+}
+
+/* ── Bouton d'appel (rouge parasol, rôle action seulement) ── */
+.call {
+  display: inline-flex; align-items: center; gap: .65rem;
+  min-height: 52px; padding: 0 1.25rem;
+  background: var(--accent); color: var(--on-accent);
+  font-weight: 700; font-size: var(--fs-small); letter-spacing: .02em;
+  text-decoration: none; position: relative; isolation: isolate;
+  transition: background-color var(--t-state) var(--ease-state), transform 120ms var(--ease-state);
+}
+.call::after {
+  content: ''; position: absolute; left: 1.25rem; right: 1.25rem; bottom: 12px; height: 1.5px;
+  background: currentColor; transform: scaleX(0); transform-origin: left center;
+  transition: transform var(--t-draw) var(--ease-draw);
+}
+.call svg { flex: none; }
+@media (hover: hover) and (pointer: fine) {
+  .call:hover { background: var(--accent-hover); }
+  .call:hover::after { transform: scaleX(1); }
+}
+.call:active { transform: scale(0.97); }
+.call--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+@media (hover: hover) and (pointer: fine) { .call--ghost:hover { background: transparent; } }
+
+/* ── En-tête ─────────────────────────────────────── */
+.site-head { border-bottom: var(--hair) solid var(--line); background: var(--surface); }
+.site-head__in { display: flex; align-items: center; gap: 1.5rem; min-height: 84px; }
+.brand { display: inline-flex; align-items: center; gap: .75rem; text-decoration: none; color: var(--ink); margin-right: auto; }
+.brand__mark { width: 52px; height: 52px; view-transition-name: logo; }
+.brand__name { font-family: 'Arsenal SC', serif; font-size: 1.5rem; letter-spacing: .02em; line-height: 1; font-size-adjust: none; }
+.nav ul { display: flex; gap: clamp(1rem, 2vw, 2rem); }
+.nav a { text-decoration: none; padding-block: .5rem; display: inline-block; font-size: var(--fs-small); font-weight: 700; letter-spacing: .02em; }
+.nav .link { background-size: 0% var(--hair), 0% var(--hair); }
+.nav a[aria-current='page'] { background-size: 100% var(--hair), 100% calc(var(--hair) + 0.5px); }
+.site-head .call { min-height: 44px; }
+@media (max-width: 860px) {
+  .site-head__in { flex-wrap: wrap; gap: .25rem 1rem; padding-block: .75rem; }
+  .brand__mark { width: 44px; height: 44px; }
+  .brand__name { font-size: 1.3rem; }
+  .site-head .call { padding: 0 .9rem; }
+  .site-head .call .call__num { display: none; }
+  .nav { order: 3; width: 100%; border-top: var(--hair) solid color-mix(in oklab, var(--line) 40%, transparent); }
+  .nav ul { justify-content: space-between; gap: .5rem; }
+  .nav a { padding-block: .8rem .6rem; }
+}
+@media (min-width: 861px) { .site-head .call .call__short { display: none; } }
+
+/* ── Arche (photo en plein cintre + filet gravier décalé) ── */
+.arch { position: relative; margin: 0; isolation: isolate; }
+.arch__frame { position: relative; border-radius: 999px 999px 0 0; overflow: hidden; background: color-mix(in oklab, var(--sky) 25%, var(--surface)); }
+.arch__frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
+.arch::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  border: var(--hair) solid var(--stone); border-radius: 999px 999px 0 0;
+  transform: translate(10px, 10px);
+  transition: transform var(--t-draw) var(--ease-draw);
+}
+.arch figcaption, .shot figcaption { margin-top: .9rem; font-size: var(--fs-small); color: var(--ink-2); }
+@media (hover: hover) and (pointer: fine) {
+  .arch:hover::before { transform: translate(-10px, 10px); }
+  .arch:hover .arch__frame img { transform: scale(1.03); }
+}
+
+/* Photo rectangulaire (traitement fixé : couleur naturelle, filet gravier décalé). */
+.shot { position: relative; margin: 0; isolation: isolate; }
+.shot__frame { overflow: hidden; }
+.shot__frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
+.shot::before { content: ''; position: absolute; inset: 0 0 auto 0; aspect-ratio: var(--ratio, 4 / 5); z-index: -1; border: var(--hair) solid var(--stone); transform: translate(10px, 10px); transition: transform var(--t-draw) var(--ease-draw); }
+@media (hover: hover) and (pointer: fine) {
+  .shot:hover::before { transform: translate(-10px, 10px); }
+  .shot:hover .shot__frame img { transform: scale(1.03); }
+}
+
+/* ── Table d'orientation (graduations SVG autour de l'arche) ── */
+.dial { position: absolute; top: 0; left: -9%; width: 118%; margin-top: -11.95%; aspect-ratio: 1000 / 525; pointer-events: none; overflow: visible; }
+.dial .tick { stroke: var(--line); stroke-width: 1.2; }
+.dial .tick--5 { stroke: var(--ink); stroke-width: 1.5; }
+.dial text { font-family: 'Arsenal SC', serif; font-size: 24px; letter-spacing: .06em; fill: var(--label); }
+.sun { fill: var(--accent); transform-box: view-box; transform-origin: 500px 525px; }
+
+/* ── Sections ─────────────────────────────────────── */
+.section { padding-block: var(--section); }
+.section + .section { padding-top: 0; }
+.rule { border: 0; height: var(--hair); background: var(--line); margin: 0; }
+.eyebrow { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.5rem; }
+.eyebrow::before { content: ''; width: 28px; height: var(--hair); background: var(--line); }
+
+/* Grille 12 colonnes */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gutter); }
+@media (min-width: 1024px) { .grid { grid-template-columns: repeat(12, 1fr); } }
+
+/* Listes à filets (pas de cartes) */
+.ruled > li { border-top: var(--hair) solid var(--line); padding-block: 1.5rem; }
+.ruled > li:last-child { border-bottom: var(--hair) solid var(--line); }
+
+/* Entrées cliquables (« cartes » sans carte) : graduation qui glisse */
+.entry { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 1rem 1.5rem; text-decoration: none; color: var(--ink); padding-block: 1.75rem; position: relative; }
+.entry__deg { font-family: 'Arsenal SC', serif; color: var(--label); font-size: var(--fs-label); letter-spacing: .06em; min-width: 3.5ch; font-size-adjust: none; }
+.entry__arrow { width: 28px; height: 14px; color: var(--ink); transition: transform var(--t-draw) var(--ease-draw); }
+.entry::before { content: ''; position: absolute; left: 0; top: -0.75px; height: 1.5px; width: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform var(--t-draw) var(--ease-draw); }
+@media (hover: hover) and (pointer: fine) {
+  .entry:hover::before { transform: scaleX(1); }
+  .entry:hover .entry__arrow { transform: translateX(8px); }
+}
+
+/* Horaires */
+.hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.hours th, .hours td { text-align: left; padding: .8rem .75rem; border-top: var(--hair) solid var(--line); font-weight: 400; }
+.hours tr:last-child th, .hours tr:last-child td { border-bottom: var(--hair) solid var(--line); }
+.hours th { text-transform: capitalize; font-weight: 700; }
+.hours td { text-align: right; white-space: nowrap; }
+.hours .is-closed { color: var(--ink-2); }
+.hours tr.is-today { background: var(--highlight); }
+.hours tr.is-today th::after { content: ' · aujourd’hui'; font-weight: 400; text-transform: none; }
+
+/* Pied de page du site (bandeau forêt) */
+.site-foot { background: var(--inverse); color: var(--on-inverse); padding-block: clamp(3.5rem, 3rem + 3vw, 5.5rem) 2.5rem; }
+.site-foot a { color: var(--on-inverse); }
+.site-foot .link { background-image: linear-gradient(color-mix(in oklab, var(--on-inverse) 45%, transparent), color-mix(in oklab, var(--on-inverse) 45%, transparent)), linear-gradient(var(--on-inverse), var(--on-inverse)); }
+.site-foot .caps { color: color-mix(in oklab, var(--on-inverse) 82%, var(--line)); }
+.site-foot__grid { display: grid; gap: 2.5rem var(--gutter); grid-template-columns: 1fr; }
+@media (min-width: 760px) { .site-foot__grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
+.site-foot__name { font-family: 'Arsenal SC', serif; font-size: 2rem; line-height: 1; margin-bottom: .75rem; font-size-adjust: none; }
+.site-foot ul li + li { margin-top: .35rem; }
+.site-foot p { margin: 0; }
+
+/* ── Mouvement (opt-in, reduced-motion respecté) ─── */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: 200ms var(--ease-in) both vt-out; }
+  ::view-transition-new(root) { animation: 380ms var(--ease-out) both vt-in; }
+  ::view-transition-group(heros), ::view-transition-group(logo) { animation-duration: 420ms; animation-timing-function: var(--ease-out); }
+  @keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+
+  /* Entrée du héros : l'arche se découvre de bas en haut, les graduations se tracent. */
+  .arch--hero .arch__frame { animation: arch-reveal var(--t-reveal) var(--ease-out) both; }
+  @keyframes arch-reveal { from { clip-path: inset(100% 0 0 0 round 999px 999px 0 0); } to { clip-path: inset(0 0 0 0 round 999px 999px 0 0); } }
+  .dial .tick { stroke-dasharray: 30; stroke-dashoffset: 30; animation: tick-draw 600ms var(--ease-draw) forwards; animation-delay: calc(var(--i) * 3ms + 250ms); }
+  @keyframes tick-draw { to { stroke-dashoffset: 0; } }
+
+  /* Le point rouge suit la course du soleil quand on fait défiler le héros (scroll-driven, repli : immobile). */
+  @supports (animation-timeline: view()) {
+    .arch--hero { view-timeline: --heros block; }
+    .sun { animation: sun-course linear both; animation-timeline: --heros; animation-range: exit 0% exit 100%; }
+    @keyframes sun-course { to { transform: rotate(-38deg); } }
+  }
+}
+
+/* En-tête de page intérieure : texte + arche */
+.phead { display: grid; gap: clamp(3rem, 2rem + 4vw, 5rem); padding-block: clamp(3rem, 2rem + 4vw, 6rem) clamp(4rem, 3rem + 4vw, 7rem); align-items: end; }
+.phead .lead { margin-top: 1.75rem; max-width: 34ch; }
+.phead__media { width: min(78%, 420px); justify-self: center; }
+@media (min-width: 1024px) {
+  .phead { grid-template-columns: 1.4fr 1fr; }
+  .phead__media { width: min(100%, 420px); justify-self: end; }
+}
+.hero__dot { flex: none; width: 10px; height: 3px; background: var(--sky); transform: translateY(-3px); }
+
+/* Horizon en courbes de niveau (trait accumulé de l'affiche) */
+.horizon { display: block; width: 100%; height: clamp(90px, 6vw + 60px, 150px); }
+.horizon path { fill: none; stroke: var(--line); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+
+.hero + .section { padding-top: clamp(2rem, 1rem + 3vw, 4rem); }
+.quand__row > span:last-child { white-space: nowrap; }

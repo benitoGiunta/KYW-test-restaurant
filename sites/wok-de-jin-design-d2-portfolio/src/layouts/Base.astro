@@ -1,0 +1,106 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/16-logo.png';
+import { resto, jours } from '../data';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props { titre: string; description: string; og: string; page: 'accueil' | 'carte' | 'salle' | 'reveillon' | 'infos' }
+const { titre, description, og, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const lien = (p: string) => `${base}${p}`;
+const site = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
+const urlPage = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL(`${base}og/${og}.png`, site).href;
+const nav = [
+  { id: 'carte', href: lien('carte/'), label: 'Carte<span class="long"> et tarifs</span>', texte: 'Carte et tarifs' },
+  { id: 'salle', href: lien('la-salle/'), label: 'La salle', texte: 'La salle' },
+  { id: 'reveillon', href: lien('reveillon/'), label: 'Réveillon', texte: 'Réveillon' },
+  { id: 'infos', href: lien('infos/'), label: 'Infos<span class="long"> pratiques</span>', texte: 'Infos pratiques' },
+];
+const titreComplet = page === 'accueil' ? `${resto.nom} · Buffet à volonté asiatique à Jambes (Namur)` : `${titre} · ${resto.nom}, Jambes`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titreComplet}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#100c0a" />
+  <link rel="canonical" href={urlPage} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={resto.nom} />
+  <meta property="og:title" content={titreComplet} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={urlPage} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${resto.nom} : ${titre}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+  <link rel="preload" href={`${base}fonts/big-shoulders.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={`${base}fonts/instrument-sans.woff2`} as="font" type="font/woff2" crossorigin />
+  <style set:html={`
+    @font-face { font-family: 'Big Shoulders'; font-style: normal; font-weight: 500 800; font-display: swap; src: url('${base}fonts/big-shoulders.woff2') format('woff2'); }
+    @font-face { font-family: 'Instrument Sans'; font-style: normal; font-weight: 400 600; font-display: swap; src: url('${base}fonts/instrument-sans.woff2') format('woff2'); }
+  `} />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <div class="entete__in">
+      <a class="marque" href={base} aria-label={`${resto.nom}, accueil`}>
+        <Image src={logo} alt="" width={44} height={44} class="marque__logo" loading="eager" />
+        <span class="marque__nom">Wok de Jin</span>
+      </a>
+      <nav aria-label="Navigation principale">
+        <ul class="nav">
+          {nav.map((n) => <li><a href={n.href} aria-current={n.id === page ? 'page' : undefined} set:html={n.label} /></li>)}
+        </ul>
+      </nav>
+      <a class="bouton bouton--action entete__tel" href={resto.telHref}><span class="sr-only">Appeler le </span>{resto.telephone}</a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied">
+    <div class="pied__in">
+      <div class="pied__bloc">
+        <p class="cote">Adresse</p>
+        <p>{resto.adresse.rue} {resto.adresse.numero}<br />{resto.adresse.cp} {resto.adresse.commune}</p>
+        <a class="lien lien--mur" href={resto.itineraire} rel="noopener">Itinéraire</a>
+      </div>
+      <div class="pied__bloc">
+        <p class="cote">Réservation</p>
+        <p><a class="pied__tel" href={resto.telHref}>{resto.telephone}</a></p>
+      </div>
+      <div class="pied__bloc">
+        <p class="cote">Ouvert</p>
+        <p>Midi 12:00 – 14:00<br />Soir 18:00 – 22:30<br />Fermé le mardi</p>
+      </div>
+      <nav class="pied__bloc" aria-label="Pages">
+        <p class="cote">Pages</p>
+        <ul class="pied__liens">
+          <li><a class="lien lien--mur" href={base}>Accueil</a></li>
+          {nav.map((n) => <li><a class="lien lien--mur" href={n.href}>{n.texte}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </footer>
+
+  <script is:inline define:vars={{ jours: jours.map((j) => j.long) }}>
+    // Amélioration progressive : allume la niche du jour (lundi = 0). Sans JS, le mur reste complet.
+    const i = (new Date().getDay() + 6) % 7;
+    document.querySelectorAll(`[data-jour="${jours[i]}"]`).forEach((el) => el.classList.add('is-aujourdhui'));
+  </script>
+</body>
+</html>

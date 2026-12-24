@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import Niche from '../components/Niche.astro';
+import { R, telHref, prix, boissons } from '../data';
+import tapis from '../assets/07-buffet-sushis-tapis.jpg';
+import sashimi from '../assets/06-sashimi-saumon.jpg';
+import fruitsMer from '../assets/04-buffet-fruits-de-mer.jpg';
+import homards from '../assets/05-buffet-homards-huitres.jpg';
+import ingredients from '../assets/09-buffet-wok-ingredients.jpg';
+import teppan from '../assets/03-chef-teppanyaki.jpg';
+import desserts from '../assets/01-desserts-macarons.jpg';
+const plat = R.carte[0].plats[0];
+const cents = (p: string | null) => {
+  const [e, c] = (p ?? '').replace(' €', '').split(',');
+  return { e, c: c && c !== '00' ? ',' + c : '' };
+};
+const lignes = [
+  { lib: 'Midi', seul: prix.seul.midi.prix, bois: prix.boissons.midi.prix },
+  { lib: 'Soir en semaine', seul: prix.seul.soir.prix, bois: prix.boissons.soir.prix },
+  { lib: 'Week-end et jours fériés', seul: prix.seul.we.prix, bois: prix.boissons.we.prix },
+];
+---
+<Base page="buffet" title="Le buffet et les prix · Wok de Jin, Jambes"
+  description="Buffets chaud et froid, sushis, wok, teppanyaki et desserts à volonté. Prix par personne : 16,80 € le midi, 23,80 € le soir en semaine, 27,80 € le week-end.">
+
+  <!-- 1 · plaque -->
+  <section class="wrap plaque" aria-labelledby="t-buffet">
+    <Niche src={tapis} alt="Le tapis du buffet de sushis : nigiris au saumon, makis et rolls alignés" ratio="4/3" fx={55} fy={50} eager
+      sizes="(min-width: 1320px) 990px, (min-width: 900px) 75vw, calc(100vw - 48px)" />
+    <div class="panneau">
+      <h1 class="t-xl">Le buffet</h1>
+      <p class="lead" style="margin-top:var(--spacing-md)">{plat.nom}, à volonté.</p>
+      <p><a href="#prix">Les prix</a></p>
+    </div>
+  </section>
+
+  <!-- 2 · matrice -->
+  <section id="prix" class="section" aria-labelledby="t-prix">
+    <div class="wrap">
+      <div class="panneau matrice-bloc">
+        <div>
+          <h2 id="t-prix" class="t-lg">Les prix</h2>
+          <p class="muted" style="margin-top:var(--spacing-sm)">Par personne, à volonté.</p>
+        </div>
+        <div>
+          <table class="matrice">
+            <caption>Formule avec boissons : {boissons}.</caption>
+            <thead><tr><th scope="col">Service</th><th scope="col">Buffet seul<span class="sr"> (hors boissons)</span></th><th scope="col">Buffet et boissons</th></tr></thead>
+            <tbody>
+              {lignes.map((l) => {
+                const a = cents(l.seul); const b = cents(l.bois);
+                return (<tr><th scope="row">{l.lib}</th><td>{a.e}<small>{a.c} €</small></td><td>{b.e}<small>{b.c} €</small></td></tr>);
+              })}
+            </tbody>
+          </table>
+          <ul class="registre" style="margin-top:var(--spacing-lg)">
+            <li><span class="registre__lib">{prix.enfants.nom}</span><span class="registre__val registre__val--txt">0 à 3 ans gratuit, 4 à 11 ans demi-tarif</span>
+              <p class="registre__det">Sur présentation de la carte d'identité.</p></li>
+            <li><span class="registre__lib">{prix.anniversaire.nom}</span><span class="registre__val registre__val--txt">−50 % sur le buffet</span>
+              <p class="registre__det">Hors boissons, sur présentation d'identité, à ± 3 jours de la date.</p></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · escalier -->
+  <section class="section section--releve" aria-labelledby="t-froid">
+    <div class="wrap escalier escalier--inverse">
+      <div class="e-texte">
+        <h2 id="t-froid" class="t-lg">Le froid</h2>
+        <p class="lead" style="margin-top:var(--spacing-md)">Nigiris, makis et créations de la maison. Poissons et fruits de mer.</p>
+      </div>
+      <Niche class="e1" src={sashimi} alt="Assiette de sashimis de saumon" ratio="4/3" fx={55} fy={45}
+        sizes="(min-width: 1320px) 530px, (min-width: 768px) 40vw, calc(100vw - 144px)" />
+      <Niche class="e2" src={fruitsMer} alt="Bacs de poissons, moules et fruits de mer sur glace au buffet" ratio="3/4" fx={45} fy={60}
+        sizes="(min-width: 1320px) 310px, (min-width: 768px) 23vw, calc(100vw - 144px)" />
+      <Niche class="e4" src={homards} alt="Homards et huîtres au buffet" ratio="3/4" fx={60} fy={55}
+        sizes="(min-width: 1320px) 420px, (min-width: 768px) 31vw, calc(100vw - 144px)" />
+    </div>
+  </section>
+
+  <!-- 4 · récit collant -->
+  <section class="section" aria-labelledby="t-chaud">
+    <div class="wrap collant">
+      <div class="collant__visuel">
+        <Niche src={teppan} alt="Un cuisinier prépare les ingrédients sur la plaque du teppanyaki" ratio="3/4" fx={40} fy={35}
+          sizes="(min-width: 1320px) 520px, (min-width: 768px) 40vw, calc(100vw - 48px)" />
+      </div>
+      <div class="collant__etapes">
+        <h2 id="t-chaud" class="t-lg" style="margin-bottom:var(--spacing-xl)">Le chaud : wok et teppanyaki</h2>
+        <div class="etape">
+          <span class="etape__num">1</span>
+          <h3 class="t-md">Vous choisissez vos ingrédients</h3>
+          <p>Les ingrédients sont au choix : composez votre assiette.</p>
+          <Niche src={ingredients} alt="Bacs d'ingrédients crus pour le wok : bœuf, oignons, légumes" ratio="3/4" fx={50} fy={65}
+            sizes="(min-width: 768px) 416px, calc(100vw - 48px)" />
+        </div>
+        <div class="etape">
+          <span class="etape__num">2</span>
+          <h3 class="t-md">Les cuisiniers les préparent devant vous</h3>
+          <p>Au wok ou au teppanyaki, votre assiette est cuisinée sous vos yeux.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · spread + registre -->
+  <section class="section section--releve" aria-labelledby="t-sucre">
+    <div class="wrap spread spread--etroit">
+      <Niche src={desserts} alt="Macarons, pâtisseries et chocolats au buffet des desserts" ratio="3/4" fx={35} fy={40}
+        sizes="(min-width: 1320px) 420px, (min-width: 768px) 31vw, calc(100vw - 48px)" />
+      <div class="spread__texte">
+        <h2 id="t-sucre" class="t-lg">Le sucré</h2>
+        <p class="lead" style="margin-top:var(--spacing-md)">Gardez une place pour les desserts : macarons et pâtisseries.</p>
+        <h3 class="t-md" style="margin-top:var(--spacing-lg)">Boissons de la formule</h3>
+        <p style="margin-top:var(--spacing-sm)" class="muted">{boissons}.</p>
+        <div class="actions" style="margin-top:var(--spacing-md)"><a class="btn btn--rouge" href={telHref}>Réserver au {R.telephone}</a></div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .matrice-bloc { display: grid; gap: var(--spacing-lg); }
+  @media (min-width: 900px) { .matrice-bloc { grid-template-columns: 4fr 8fr; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

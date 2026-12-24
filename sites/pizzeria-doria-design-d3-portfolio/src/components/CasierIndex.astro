@@ -1,0 +1,37 @@
+---
+import { casiers } from '../lib/donnees.js';
+interface Props { cols?: number }
+const { cols = 4 } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<nav class="index" aria-label="Rubriques de la carte" style={`--c:${cols}`}>
+  <ul>
+    {casiers.map((c) => (
+      <li><a class="casier" href={c.page ? `${base}${c.page}` : `${base}carte/#${c.id}`}><span class="num">{c.n}</span><span class="nom">{c.titre}</span></a></li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .index ul { list-style: none; margin: 0; padding: 2px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; background: var(--color-joint); border: 2px solid var(--color-primary); }
+  .casier {
+    position: relative; display: grid; align-content: space-between; min-height: 104px; padding: 14px 16px 16px;
+    text-decoration: none; color: var(--color-on-surface);
+    background:
+      radial-gradient(circle at calc(100% - 18px) 50%, #8d8a82 0 3px, #ecebe7 3.5px 4.5px, transparent 5px),
+      linear-gradient(180deg, #d6d5cf 0%, #c3c2bb 60%, #b9b8b0 100%);
+    transition: background-color 160ms ease, transform 120ms ease-out;
+  }
+  .casier .num { justify-self: start; font-size: var(--text-label-plate); font-weight: 800; font-stretch: 112%; font-variant-numeric: tabular-nums; color: var(--color-wood); background: #ecebe7; border: 1px solid #8f8c84; padding: 1px 8px; }
+  .casier .nom { font-weight: 700; font-stretch: 110%; font-size: 1.0625rem; line-height: 1.2; padding-right: 22px; }
+  .casier:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .casier:hover { background: #1c1a19; color: var(--color-wood-light); }
+    .casier:hover .num { background: transparent; color: var(--color-wood-light); border-color: currentColor; }
+  }
+  @media (min-width: 700px) { .index ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) {
+    .index ul { grid-template-columns: repeat(var(--c), minmax(0, 1fr)); }
+    .casier { min-height: 128px; }
+  }
+</style>

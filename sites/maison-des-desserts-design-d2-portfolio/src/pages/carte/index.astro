@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+import Etiquette from '../../components/Etiquette.astro';
+import { Picture } from 'astro:assets';
+import carte from '../../data/carte.json';
+import { maison } from '../../data/site';
+import millefeuille from '../../assets/06-patisserie-millefeuille.jpg';
+
+// Le salon : tout sauf la boulangerie et les fêtes (présentées au comptoir).
+const rubriques = carte.filter((c) => !['boulangerie', 'fetes-de-fin-d-annee-2026-2027'].includes(c.id));
+const groupes = [
+  { titre: 'À table', ids: ['suggestions-du-moment', 'la-cuisine-de-midi', 'la-cuisine-de-la-journee', 'petit-dejeuner-et-sur-le-pouce'] },
+  { titre: 'Le sucré', ids: ['suggestions-desserts-et-boissons', 'patisseries-et-assiettes', 'crepes', 'glaces', 'gaufres-vacherins-et-milk-shakes'] },
+  { titre: 'À boire', ids: ['boissons-chaudes', 'boissons-froides-bieres-et-vins'] },
+];
+const parId = Object.fromEntries(rubriques.map((r) => [r.id, r]));
+---
+<Base page="carte" og="carte" title="La carte" description="La carte du salon de thé de La Maison des Desserts à Namur : suggestions à l’ardoise, cuisine de midi, crêpes, gaufres, glaces, pâtisseries et boissons, avec les prix.">
+  <section class="tete mur" aria-labelledby="titre">
+    <div class="tete__etiquette">
+      <Etiquette as="h1" label="Le salon de thé" titre pique>La carte</Etiquette>
+    </div>
+    <div class="tete__photo">
+      <Picture src={millefeuille} alt="Tranche de gâteau feuilleté, couches de chocolat et de crème" formats={['avif', 'webp']} widths={[400, 700, 1000]} sizes="(min-width: 900px) 37vw, 70vw" loading="eager" fetchpriority="high" />
+    </div>
+    <p class="tete__chapo">Du petit déjeuner à l’heure du goûter. Les suggestions changent avec la saison, à l’ardoise.</p>
+  </section>
+
+  <div class="carte">
+    <nav class="sommaire" aria-label="Rubriques de la carte">
+      {groupes.map((g) => (
+        <div class="sommaire__groupe">
+          <p class="label">{g.titre}</p>
+          <ul>
+            {g.ids.map((id) => (<li><a class="lien" href={`#${id}`}>{parId[id].titre}</a></li>))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+
+    <div class="feuilles">
+      {groupes.map((g) => (
+        <div class="groupe">
+          <h2 class="groupe__titre">{g.titre}</h2>
+          {g.ids.map((id) => {
+            const r = parId[id];
+            return (
+              <section class="feuille lambris sur-clair" id={id} aria-labelledby={`${id}-t`}>
+                <header class="feuille__tete">
+                  <h3 id={`${id}-t`}>{r.titre}</h3>
+                  {r.sous && <p class="label">{r.sous}</p>}
+                </header>
+                <ul class="plats">
+                  {r.plats.map((p) => (
+                    <li class="plat">
+                      <span class="plat__nom">{p.nom}</span>
+                      <span class:list={["plat__prix", { "plat__prix--long": p.prix.length > 16 }]}>{p.prix}</span>
+                      {p.desc && <span class="plat__desc">{p.desc}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      ))}
+      <p class="carte__note">Les « Bulles au déjeuner » se réservent par téléphone, au <a class="lien" href={maison.telLien}>{maison.telephone}</a>. Pains, chocolats et commandes de fêtes : voir <a class="lien" href={import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'comptoir/'}>le comptoir</a>.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .tete { padding: clamp(2rem, 5vw, 4rem) 0 clamp(2.5rem, 5vw, 4rem); row-gap: 2rem; }
+  .tete__etiquette { grid-column: 1 / -1; grid-row: 2; padding-inline: var(--pad); margin-top: -3.5rem; z-index: 2; }
+  .tete__photo { grid-column: 2 / -1; grid-row: 1; }
+  .tete__photo :global(img) { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; }
+  .tete__chapo { grid-column: 1 / -1; padding-inline: var(--pad); font: 400 var(--t-md)/1.25 var(--f-display); max-width: 26ch; margin-top: 2.5rem; }
+  @media (min-width: 900px) {
+    .tete__etiquette { grid-column: 2 / 5; grid-row: 1; align-self: center; margin: 0; padding: 0; }
+    .tete__photo { grid-column: 5 / 8; }
+    .tete__chapo { grid-column: 2 / 5; grid-row: 1; align-self: end; margin: 0; font-size: var(--t-sm); padding: 0 2rem 0 0; color: var(--on-wall-muted); font-family: var(--f-text); line-height: 1.5; }
+  }
+
+  .carte { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); padding-bottom: clamp(3rem, 6vw, 6rem); }
+  .sommaire { grid-column: 1 / -1; padding: 0 var(--pad) 2.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1.5rem; }
+  .sommaire .label { color: var(--on-wall-muted); margin-bottom: .5rem; }
+  .sommaire ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .sommaire a { white-space: normal; display: inline-flex; align-items: center; min-height: 44px; font-size: var(--t-small); }
+  .feuilles { grid-column: 1 / -1; display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
+  .groupe { display: grid; gap: 1.25rem; }
+  .groupe__titre { font-size: var(--t-xl); line-height: .9; letter-spacing: -0.02em; padding-inline: var(--pad); margin-bottom: .5rem; }
+  .feuille { scroll-margin-top: 1.5rem; }
+  .feuille__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid var(--on-panel); }
+  .feuille__tete h3 { font-size: var(--t-md); line-height: 1.05; }
+  .feuille__tete .label { color: var(--on-panel-muted); }
+  .plats { list-style: none; margin: 0; padding: 0; display: grid; }
+  .plat { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1.5rem; padding: .85rem 0; border-bottom: 1px solid var(--rule); }
+  .plat__nom { font-weight: 700; font-size: var(--t-small); }
+  .plat__prix { grid-column: 2; grid-row: 1; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; text-align: right; font-size: var(--t-small); max-width: 14ch; }
+  .plat__prix--long { grid-column: 1 / -1; grid-row: auto; text-align: left; max-width: none; }
+  .plat__desc { grid-column: 1; color: var(--on-panel-muted); font-size: var(--t-small); line-height: 1.45; max-width: 60ch; }
+  .carte__note { padding-inline: var(--pad); color: var(--on-wall-muted); max-width: 60ch; }
+  @media (min-width: 900px) {
+    .sommaire { grid-column: 1 / 3; grid-template-columns: 1fr; align-self: start; position: sticky; top: 1.5rem; padding: 0 1rem 0 var(--pad); gap: 1.75rem; }
+    .feuilles { grid-column: 3 / 8; }
+    .groupe__titre { padding-inline: 0; }
+    .carte__note { padding-inline: 0; }
+    .plats { grid-template-columns: 1fr 1fr; column-gap: 3rem; }
+  }
+</style>

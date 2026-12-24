@@ -1,0 +1,28 @@
+---
+// Niche : photo posée dans une niche du mur (rectangle vif, liseré intérieur blanc).
+// ratio : '4/3' | '3/4' (deux ratios de niche, cf. direction/02-direction-photo.md).
+// fx, fy : point focal en % (object-position). maxw : largeur d'affichage max en px (≤ native ÷ 1,2).
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  src: ImageMetadata; alt: string; ratio?: '4/3' | '3/4'; fx?: number; fy?: number;
+  sizes: string; caption?: string; class?: string; eager?: boolean;
+}
+const { src, alt, ratio = '4/3', fx = 50, fy = 50, sizes, caption, class: cls = '', eager = false } = Astro.props;
+const steps = [480, 720, 1080, 1440].filter((w) => w <= src.width);
+const widths = steps.includes(src.width) ? steps : [...steps, src.width];
+// object-fit: cover : si la photo est plus large que la niche, il faut plus de pixels que la largeur de la niche.
+const [rw, rh] = ratio.split('/').map(Number);
+const k = Math.max(1, (src.width / src.height) / (rw / rh));
+const tailles = k === 1 ? sizes : sizes.split(',').map((t) => {
+  const m = t.trim().match(/^(\(.*\))?\s*(.+)$/)!;
+  return `${m[1] ? m[1] + ' ' : ''}calc(${m[2]} * ${k.toFixed(3)})`;
+}).join(', ');
+---
+<figure class:list={['niche', cls]} style={`--r:${ratio};--fx:${fx}%;--fy:${fy}%`}>
+  <div class="niche__cadre">
+    <Picture src={src} alt={alt} widths={widths} sizes={tailles} formats={['avif', 'webp']}
+      loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding={eager ? 'sync' : 'async'} />
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

@@ -1,0 +1,245 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import hero from '../assets/19-maki-assortiment-noir.jpg';
+import matsu from '../assets/03-menu-matsu.jpg';
+import makiPh from '../assets/01-maki-grille-wasabi.jpg';
+import gyoza from '../assets/21-gyoza-noir.jpg';
+import asahi from '../assets/22-biere-asahi.jpg';
+import ramune from '../assets/20-ramune.jpg';
+import { nigiri, maki, temaki, chauds, salades, bieres, boissons, menus, fourchette, commande, telHref, tel } from '../data';
+
+const index = [
+  ['menus', 'Menus et box'], ['nigiri', 'Nigiri'], ['maki', 'Maki'], ['temaki', 'Temaki'],
+  ['chauds', 'Plats chauds'], ['salades', 'Salades'], ['boissons', 'Bières et boissons'],
+];
+---
+<Base title="La carte · Yayami Sushi, Namur" description="La carte de Yayami Sushi : menus et box, nigiri, maki, temaki, plats chauds, salades, bières et boissons, avec les prix." page="carte">
+  <!-- Plaque avec index (photo 19) -->
+  <section data-motif="Plaque avec index" class="hero c-hero" aria-labelledby="h1">
+    <div class="wrap c-hero__grid">
+      <div class="c-hero__txt">
+        <p class="mark label">Carte</p>
+        <h1 id="h1" class="display">La carte</h1>
+        <p class="lead muted">Chaque plat garde son numéro. Le nombre de pièces est indiqué quand la carte le précise.</p>
+        <nav aria-label="Rayons de la carte">
+          <ol class="c-index">
+            {index.map(([id, l]) => <li><a href={`#${id}`}>{l}</a></li>)}
+          </ol>
+        </nav>
+      </div>
+      <figure class="ph r-plaque c-hero__ph">
+        <Image src={hero} alt="Maki et california rolls alignés sur une surface noire brillante" widths={[480, 760, 1060]} sizes="(min-width: 64rem) 55vw, 100vw" loading="eager" fetchpriority="high" />
+      </figure>
+    </div>
+  </section>
+
+  <!-- Matrice : menus et box (photo 03) -->
+  <section data-motif="Matrice" id="menus" class="sec c-menus" aria-labelledby="h-menus">
+    <div class="wrap">
+      <div class="c-menus__head">
+        <div class="sec-head">
+          <p class="mark label">Menus et box</p>
+          <h2 id="h-menus" class="title">Menus et box</h2>
+          <p class="muted">{menus.length} formules, {fourchette(menus)}.</p>
+        </div>
+        <figure class="ph ph--fondu r-vignette c-menus__ph reveal">
+          <Image src={matsu} alt="Barquette du Menu Matsu : sushi saumon, thon, crevette, anguille et maki saumon" widths={[420, 720]} sizes="(min-width: 64rem) 34vw, 100vw" />
+          <figcaption class="label">Menu Matsu</figcaption>
+        </figure>
+      </div>
+      <div class="tbl" role="region" aria-labelledby="cap-menus" tabindex="0">
+        <table>
+          <caption id="cap-menus" class="sr">Menus et box : composition et prix</caption>
+          <thead><tr><th scope="col">Formule</th><th scope="col">Composition</th><th scope="col" class="num">Prix</th></tr></thead>
+          <tbody>
+            {menus.map((m) => (
+              <tr>
+                <th scope="row">{m.nom}</th>
+                <td>{m.compo.length ? <ul class="compo">{m.compo.map((c) => <li>{c}</li>)}</ul> : null}</td>
+                <td class="num tnum">{m.prix}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Liste courante à prix unique : nigiri -->
+  <section data-motif="Liste courante à prix unique" id="nigiri" class="sec runin" aria-labelledby="h-nigiri">
+    <div class="wrap runin__grid">
+      <div class="runin__head">
+        <p class="mark label">Nigiri</p>
+        <h2 id="h-nigiri" class="title">Nigiri</h2>
+        <p class="runin__prix tnum">{nigiri[0].prix}<span class="muted"> les 2 pièces</span></p>
+      </div>
+      <ol class="runin__list">
+        {nigiri.map((p) => <li><span class="n tnum">{p.num}</span>{p.nom}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Registre + panneau collant : maki (photo 01) -->
+  <section data-motif="Registre + panneau collant" id="maki" class="sec stick" aria-labelledby="h-maki">
+    <div class="wrap stick__grid">
+      <div class="stick__aside">
+        <div class="sec-head">
+          <p class="mark label">Maki</p>
+          <h2 id="h-maki" class="title">Maki</h2>
+          <p class="muted">Par 3 ou par 6 pièces, {fourchette(maki)}.</p>
+        </div>
+        <figure class="ph ph--fondu r-carre stick__ph">
+          <Image src={makiPh} alt="Maki au saumon grillé, garnis d’oignons frits, avec une pointe de wasabi" widths={[360, 640]} sizes="(min-width: 64rem) 30vw, 80vw" />
+        </figure>
+      </div>
+      <ol class="ledger">
+        {maki.map((p) => <li><span class="n">{p.num}</span><span class="nom">{p.nom}<span class="meta">{p.meta}</span></span><span class="p">{p.prix}</span></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Liste courante à prix unique : temaki (substitut graphique : la barre) -->
+  <section data-motif="Liste courante à prix unique" id="temaki" class="sec runin runin--alt" aria-labelledby="h-temaki">
+    <div class="wrap runin__grid">
+      <div class="runin__head">
+        <p class="mark label">Temaki</p>
+        <h2 id="h-temaki" class="title">Temaki</h2>
+        <p class="runin__prix tnum">{temaki[0].prix}<span class="muted"> la pièce</span></p>
+      </div>
+      <ol class="runin__list">
+        {temaki.map((p) => <li><span class="n tnum">{p.num}</span>{p.nom}</li>)}
+      </ol>
+      <div class="barre-sub" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+
+  <!-- Registre + panneau collant : plats chauds (photo 21) -->
+  <section data-motif="Registre + panneau collant" id="chauds" class="sec stick stick--droite" aria-labelledby="h-chauds">
+    <div class="wrap stick__grid">
+      <div class="stick__aside">
+        <div class="sec-head">
+          <p class="mark label">Plats chauds</p>
+          <h2 id="h-chauds" class="title">Plats chauds</h2>
+          <p class="muted">Nouilles udon, riz japonais, raviolis, brochettes, karaage.</p>
+        </div>
+        <figure class="ph r-vignette stick__ph">
+          <Image src={gyoza} alt="Raviolis grillés posés sur une feuille de salade, fond noir" widths={[420, 720]} sizes="(min-width: 64rem) 34vw, 90vw" />
+        </figure>
+      </div>
+      <ol class="ledger">
+        {chauds.map((p) => <li><span class="n">{p.num}</span><span class="nom">{p.nom}{p.meta && <span class="meta">{p.meta}</span>}</span><span class="p">{p.prix}</span></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Registre simple : salades -->
+  <section data-motif="Registre simple" id="salades" class="sec" aria-labelledby="h-salades">
+    <div class="wrap simple">
+      <div class="sec-head">
+        <p class="mark label">Salades</p>
+        <h2 id="h-salades" class="title">Salades</h2>
+      </div>
+      <ol class="ledger">
+        {salades.map((p) => <li><span class="n">{p.num}</span><span class="nom">{p.nom}</span><span class="p">{p.prix}</span></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Double registre : bières et boissons (photos 22, 20) -->
+  <section data-motif="Double registre" id="boissons" class="sec duo" aria-labelledby="h-boissons">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="mark label">À boire</p>
+        <h2 id="h-boissons" class="title">Bières et boissons</h2>
+      </div>
+      <div class="duo__grid">
+        <div class="duo__col">
+          <figure class="ph r-plaque duo__ph"><Image src={asahi} alt="Bouteille et verre de bière Asahi" widths={[360, 640]} sizes="(min-width: 64rem) 30vw, 90vw" /></figure>
+          <h3 class="label duo__t">Bières japonaises</h3>
+          <ul class="ledger ledger--court">{bieres.map((p) => <li><span class="n" aria-hidden="true"></span><span class="nom">{p.nom}</span><span class="p">{p.prix}</span></li>)}</ul>
+        </div>
+        <div class="duo__col">
+          <figure class="ph r-plaque duo__ph"><Image src={ramune} alt="Bouteille de limonade Ramune à bille" widths={[360, 640]} sizes="(min-width: 64rem) 30vw, 90vw" /></figure>
+          <h3 class="label duo__t">Ramune</h3>
+          <ul class="ledger ledger--court">{boissons.map((p) => <li><span class="n" aria-hidden="true"></span><span class="nom">{p.nom}</span><span class="p">{p.prix}</span></li>)}</ul>
+        </div>
+      </div>
+      <div class="c-fin actions">
+        <a class="btn btn--plein" href={commande} rel="noopener">Commander en ligne</a>
+        <a class="btn btn--filet" href={telHref}>Appeler le {tel}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .c-hero { padding-block: clamp(1.5rem, 1rem + 3vw, 4rem) clamp(2rem, 1rem + 3vw, 4rem); }
+  .c-hero__grid { display: grid; gap: 1rem; }
+  .c-hero__txt { display: grid; gap: 1.5rem; align-content: end; }
+  .c-hero__ph { order: -1; width: min(100%, 1060px); justify-self: center; }
+  @media (min-width: 64rem) {
+    .c-hero__grid { grid-template-columns: repeat(12, 1fr); align-items: center; }
+    .c-hero__txt { grid-column: 1 / 6; grid-row: 1; position: relative; z-index: 1; }
+    .c-hero__ph { order: 0; grid-column: 5 / -1; grid-row: 1; }
+  }
+  .c-index { columns: 2; column-gap: 1.5rem; border-top: 1px solid var(--color-rule); padding-top: .5rem; }
+  .c-index a { display: inline-block; padding-block: .55rem; text-decoration: none; font-size: .9375rem; position: relative; }
+  .c-index a::after { content: ''; position: absolute; left: 0; bottom: .3rem; width: 1.25rem; height: 2px; background: var(--color-bar); transform: scaleX(0); transform-origin: left; transition: transform 220ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .c-index a:hover::after { transform: scaleX(1); } }
+  .c-index a:focus-visible::after { transform: scaleX(1); }
+
+  .c-menus__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; margin-bottom: 2.5rem; }
+  .c-menus__head .sec-head { margin: 0; }
+  @media (min-width: 64rem) { .c-menus__head { grid-template-columns: 1fr minmax(0, 28rem); align-items: end; } }
+  .c-menus__ph figcaption { text-align: right; }
+  .tbl { overflow-x: auto; container-type: inline-size; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { text-align: left; font-family: var(--f-display); font-size: var(--t-label); font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--color-faint); padding: 0 1rem .75rem 0; border-bottom: 1px solid var(--color-rule); }
+  tbody th, tbody td { padding: 1.25rem 1rem 1.25rem 0; border-bottom: 1px solid var(--color-rule); vertical-align: baseline; text-align: left; }
+  tbody th { font-family: var(--f-display); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; font-size: 1rem; white-space: nowrap; }
+  .num { text-align: right !important; padding-right: 0 !important; white-space: nowrap; font-weight: 400; }
+  .compo { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; color: var(--color-muted); font-size: .9375rem; }
+  .compo li { white-space: nowrap; }
+  @container (max-width: 40rem) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody tr { display: grid; grid-template-columns: 1fr auto; padding-block: 1.1rem; border-bottom: 1px solid var(--color-rule); gap: .5rem 1rem; }
+    tbody th, tbody td { border: 0; padding: 0; }
+    tbody td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+    tbody th { white-space: normal; }
+  }
+
+  .runin__grid { display: grid; gap: 2rem; position: relative; }
+  .runin__head { display: grid; gap: 1rem; align-content: start; }
+  .runin__prix { font-size: 1.5rem; font-weight: 400; }
+  .runin__prix .muted { font-size: 1rem; font-weight: 300; }
+  .runin__list { display: flex; flex-wrap: wrap; gap: .4rem 0; font-family: var(--f-display); text-transform: uppercase; letter-spacing: .05em; font-size: clamp(1.25rem, 1rem + 1.2vw, 2.25rem); line-height: 1.3; }
+  .runin__list li { display: inline-flex; align-items: baseline; }
+  .runin__list li:not(:last-child)::after { content: ''; display: inline-block; width: .9em; height: 3px; margin: 0 .55em; background: var(--color-bar); border-radius: 2px; transform: translateY(-.32em); }
+  .runin__list .n { font-family: var(--f-text); font-size: .8rem; color: var(--color-faint); margin-right: .4em; letter-spacing: 0; transform: translateY(-.7em); }
+  @media (min-width: 64rem) { .runin__grid { grid-template-columns: 4fr 8fr; gap: 4rem; } }
+  .runin--alt .runin__list { font-size: clamp(1.125rem, .95rem + 1vw, 1.875rem); }
+  .barre-sub { display: none; }
+  @media (min-width: 64rem) {
+    .barre-sub { display: block; grid-column: 2; height: 2.5rem; }
+    .barre-sub i { display: block; width: 40%; height: 10px; background: var(--color-bar); border-radius: 3px; margin-top: 1.5rem; }
+  }
+
+  .stick__grid { display: grid; gap: 2.5rem; }
+  .stick__ph { width: min(100%, 26rem); margin-top: 2rem; }
+  @media (min-width: 64rem) {
+    .stick__grid { grid-template-columns: 5fr 7fr; gap: 5rem; align-items: start; }
+    .stick__aside { position: sticky; top: 6rem; }
+    .stick--droite .stick__grid { grid-template-columns: 7fr 5fr; }
+    .stick--droite .stick__aside { order: 2; }
+  }
+
+  @media (min-width: 64rem) { .simple { padding-left: calc(100% * 5 / 12); padding-right: 8%; } }
+
+  .duo__grid { display: grid; gap: 3rem; }
+  @media (min-width: 48rem) { .duo__grid { grid-template-columns: 1fr 1fr; gap: 1.5rem 4rem; } }
+  .duo__ph { width: min(100%, 22rem); margin-inline: auto; }
+  .duo__t { margin: 1.5rem 0 1rem; color: var(--color-muted); }
+  .ledger--court li { grid-template-columns: 0 1fr auto; column-gap: 0; }
+  .c-fin { margin-top: 4rem; justify-content: center; }
+</style>

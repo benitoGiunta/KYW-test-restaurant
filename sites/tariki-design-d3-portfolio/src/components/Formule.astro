@@ -1,0 +1,31 @@
+---
+// Séquence de la formule du midi, d'après donnees.json > menus > « Formule midi » :
+// « Un sandwich (Tawook, Tawook épicé ou Falafel) + un accompagnement (Houmous, Mutabal, Salade Fatoush ou Batata Harra) + une pièce de baklava »
+import { formule } from '../data/tariki.js';
+const parts = formule.description.split(' + ').map((p) => {
+  const m = p.match(/^(.*?)\s*\((.*)\)$/);
+  if (!m) return { titre: 'Dessert', choix: [p.replace(/^une /, 'Une ')] };
+  const titre = m[1].replace(/^un(e)? /, '');
+  const choix = m[2].split(/, | ou /);
+  return { titre: titre.charAt(0).toUpperCase() + titre.slice(1), choix };
+});
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+---
+<ol class={`sequence ${cls}`} role="list" aria-label={`Formule midi, ${formule.prix} euros`}>
+  {parts.map((p, i) => (
+    <li class="sequence__etape">
+      {i > 0 && <span class="sequence__plus" aria-hidden="true">+</span>}
+      <span class="sequence__titre">{p.titre}</span>
+      <span class="sequence__choix">
+        {p.choix.map((c, k) => (
+          <>{k > 0 && <>{" "}<span class="ou">ou</span>{" "}</>}<span class="choix">{c}</span></>
+        ))}
+      </span>
+    </li>
+  ))}
+  <li class="sequence__total">
+    <span class="sequence__egal" aria-hidden="true">=</span>
+    <span class="sequence__prix">{formule.prix}<span class="vh"> euros</span></span>
+  </li>
+</ol>

@@ -1,0 +1,68 @@
+---
+import { Image } from 'astro:assets';
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import logo from '../assets/19-logo.png';
+import archivoUrl from '../assets/fonts/archivo.woff2?url';
+import { horairesResume, email, facebook, instagram, boutique } from '../data/site';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'comptoir' | 'maison' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'comptoir', href: `${base}comptoir/`, label: 'Le comptoir' },
+  { id: 'maison', href: `${base}maison/`, label: 'La maison' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos pratiques' },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#26292C" />
+    <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="header-inner wrap">
+        <a class="site-logo" href={base}>
+          <Image src={logo} alt="La Maison des Desserts, E. de Hucorne, retour à l’accueil" width={330} height={150} loading="eager" class="site-logo__img" />
+        </a>
+        <nav class="site-nav" aria-label="Navigation principale">
+          <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">
+            <span class="menu-button__bars" aria-hidden="true"></span>
+            <span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            {liens.map((l) => (
+              <li><a href={l.href} aria-current={l.id === page ? 'page' : undefined}>{l.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap site-footer__grid">
+        {page !== 'infos' && <p class="site-footer__hours">{horairesResume}. Fermé le dimanche et le lundi.</p>}
+        <ul class="site-footer__links">
+          <li><a href={`${base}infos/`}>Horaires et accès</a></li>
+          <li><a href={`mailto:${email}`}>{email}</a></li>
+          <li><a href={boutique} rel="noopener">Boutique en ligne</a></li>
+          <li><a href={facebook} rel="noopener">Facebook</a></li>
+          <li><a href={instagram} rel="noopener">Instagram</a></li>
+        </ul>
+      </div>
+    </footer>
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </body>
+</html>

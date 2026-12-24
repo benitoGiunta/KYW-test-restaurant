@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import Appel from '../components/Appel.astro';
+import Filet from '../components/Filet.astro';
+import Ligne from '../components/Ligne.astro';
+import { Picture } from 'astro:assets';
+import assiette from '../assets/03-plat-carpaccio-roquette.jpg';
+import bouchons from '../assets/04-decor-bouchons.jpg';
+import { rubriques, prix } from '../data/doria.js';
+
+const r = Object.fromEntries(rubriques.map((x) => [x.id, x]));
+const sommaire = [
+  ['antipasti', 'Antipasti'], ['pizzas', 'Pizzas'], ['pates', 'Pâtes'], ['viandes', 'Viandes'],
+  ['desserts', 'Desserts'], ['cafes', 'Cafés'], ['aperitifs', 'Apéritifs'], ['bieres', 'Bières'],
+  ['softs', 'Softs'], ['digestifs', 'Digestifs'], ['vins', 'Vins'],
+];
+---
+<Base title="La carte, Pizzeria Doria à Malonne" description="La carte complète de la Pizzeria Doria : antipasti, 45 pizzas et pains, pâtes, viandes, desserts, cafés, apéritifs, bières et vins italiens, avec les prix." page="carte">
+  <header class="phead">
+    <div class="phead__in">
+      <h1>La carte <Filet /></h1>
+      <p class="phead__lede">Sur place ou à emporter. Le fior di latte de nos pizzas existe sans lactose, sur demande. Les pâtes peuvent être servies en pâtes fraîches bio Eggusto, pour 2,50&nbsp;€ de plus.</p>
+    </div>
+  </header>
+
+  <nav class="sommaire" aria-label="Rubriques de la carte">
+    <ul class="sommaire__list">
+      {sommaire.map(([id, l]) => <li><a href={`#${id}`}>{l}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="carte">
+    <section class="rub rub--photo" id="antipasti" aria-labelledby="t-antipasti">
+      <h2 id="t-antipasti">{r.antipasti.titre}</h2>
+      <div class="rub__corps">
+        <ul class="plats plats--2">
+          {r.antipasti.plats.map((p) => <Ligne p={p} inline />)}
+        </ul>
+        <Picture pictureAttributes={{ class: "rub__img" }} src={assiette} formats={['avif', 'webp']} widths={[480, 921]} sizes="(max-width: 860px) 90vw, 310px" alt="Assiette de roquette, tomates cerises, copeaux de fromage et crème de balsamique" />
+      </div>
+    </section>
+
+    {['pizzas', 'pates'].map((id) => (
+      <section class="rub" id={id} aria-labelledby={`t-${id}`}>
+        <h2 id={`t-${id}`}>{r[id].titre}</h2>
+        <ul class="plats plats--2">
+          {r[id].plats.map((p) => <Ligne p={p} inline />)}
+        </ul>
+      </section>
+    ))}
+
+    <div class="trio">
+      {['viandes', 'desserts', 'cafes'].map((id) => (
+        <section class="rub rub--tiers" id={id} aria-labelledby={`t-${id}`}>
+          <h2 id={`t-${id}`}>{r[id].titre}</h2>
+          <ul class="plats">
+            {r[id].plats.map((p) => <Ligne p={p} inline />)}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <section class="rub" id="aperitifs" aria-labelledby="t-aperitifs">
+      <h2 id="t-aperitifs">{r.aperitifs.titre}</h2>
+      <ul class="plats plats--3">
+        {r.aperitifs.plats.map((p) => <Ligne p={p} inline />)}
+      </ul>
+    </section>
+
+    <div class="trio">
+      {['bieres', 'softs', 'digestifs'].map((id) => (
+        <section class="rub rub--tiers" id={id} aria-labelledby={`t-${id}`}>
+          <h2 id={`t-${id}`}>{r[id].titre}</h2>
+          <ul class="plats">
+            {r[id].plats.map((p) => <Ligne p={p} inline />)}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <section class="rub rub--photo rub--vins" id="vins" aria-labelledby="t-vins">
+      <div class="rub__head">
+        <div>
+          <h2 id="t-vins">Vins</h2>
+          <h3 class="rub__sous">{r['vins-verre'].titre}</h3>
+          <ul class="plats">
+            {r['vins-verre'].plats.map((p) => <Ligne p={p} inline />)}
+          </ul>
+        </div>
+        <Picture pictureAttributes={{ class: "rub__img rub__img--portrait" }} src={bouchons} formats={['avif', 'webp']} widths={[480, 900]} sizes="(max-width: 860px) 320px, 320px" loading="eager" alt="Cadre de bouchons de liège accroché au mur de la salle" />
+      </div>
+      <h3 class="rub__sous">{r.vins.titre}</h3>
+      <ul class="plats plats--3">
+        {r.vins.plats.map((p) => <Ligne p={p} inline />)}
+      </ul>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      if (!('IntersectionObserver' in window)) return;
+      var liens = {}; document.querySelectorAll('.sommaire a').forEach(function (a) { liens[a.getAttribute('href').slice(1)] = a; });
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting && liens[e.target.id]) {
+          Object.values(liens).forEach(function (a) { a.classList.remove('actif'); a.removeAttribute('aria-current'); });
+          var a = liens[e.target.id]; a.classList.add('actif'); a.setAttribute('aria-current', 'true');
+          var l = a.closest('ul'); if (l.scrollWidth > l.clientWidth) l.scrollTo({ left: Math.max(0, a.parentNode.offsetLeft - 20) });
+        } });
+      }, { rootMargin: '-30% 0px -65% 0px' });
+      Object.keys(liens).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    })();
+  </script>
+  <Appel />
+</Base>

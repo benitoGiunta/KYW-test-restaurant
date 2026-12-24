@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import Miroir from '../../components/Miroir.astro';
+import { R, ancre, telHref } from '../../data/site';
+import carte from '../../assets/photos/22-carte-menu-sur-table.jpg';
+import fondue from '../../assets/photos/16-fondue-table.jpg';
+import cocktail from '../../assets/photos/18-cocktail-orange-table.jpg';
+import vin from '../../assets/photos/21-service-vin-table.jpg';
+
+const cuisine = R.carte.filter((c) => !['Cocktails', 'Bières', 'Vins (sélection)', 'Boissons chaudes'].includes(c.categorie));
+const boissons = R.carte.filter((c) => ['Cocktails', 'Bières', 'Vins (sélection)', 'Boissons chaudes'].includes(c.categorie));
+const titre = (c: string) => c.replace(' (sélection)', '');
+---
+<Base titre="La carte" page="carte" og="carte" description={`La carte des ${R.nom} : planches à partager, carbonnade à la bière, vol-au-vent de Mamy, pavé de bœuf, desserts, cocktails, bières belges et vins. Prix en euros.`}>
+  <section class="heros heros--page" aria-labelledby="titre-carte">
+    <div class="heros__texte">
+      <p class="libelle">La carte</p>
+      <h1 id="titre-carte">Terroir à partager</h1>
+      <p class="heros__lead">Des planches pour commencer, des classiques de brasserie, puis la dame blanche ou le café gourmand.</p>
+      <div class="heros__actions">
+        <a class="bouton bouton--plein" href={R.reservation.url} rel="noopener">Réserver une table <span class="bouton__fleche" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="heros__visuel">
+      <Miroir src={carte} alt="La carte de la maison, couverture noire au médaillon cuivre, posée sur une table en bois" sizes="(max-width: 760px) 82vw, 48vw" widths={[400, 640, 800]} priorite position="50% 42%" nom="miroir" />
+    </div>
+  </section>
+
+  <nav class="carte-nav" aria-label="Rubriques de la carte">
+    <ul>
+      {R.carte.map((c) => <li><a class="lien-nav" href={`#${ancre(c.categorie)}`}>{titre(c.categorie)}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="conteneur">
+    <div class="carte-grille">
+      {cuisine.map((c) => (
+        <section class="categorie" id={ancre(c.categorie)} aria-labelledby={`t-${ancre(c.categorie)}`}>
+          <h2 id={`t-${ancre(c.categorie)}`}>{titre(c.categorie)}</h2>
+          <ul class="plats">
+            {c.plats.map((p) => (
+              <li class="plat">
+                <span class="plat__nom">{p.nom}</span>
+                <span class="plat__prix">{p.prix}</span>
+                {p.description && <span class="plat__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <p class="carte-note">La carte et les prix peuvent évoluer : l’équipe vous renseigne volontiers sur place ou au <a class="lien" href={telHref}>{R.telephone}</a>.</p>
+  </div>
+
+  <div class="conteneur carte-intermede" aria-hidden="false">
+    <Miroir src={fondue} alt="Fondue au caquelon sur réchaud, une main y plonge une fourchette" sizes="(max-width: 860px) 44vw, 28vw" widths={[300, 450, 600]} position="50% 55%" />
+    <Miroir src={cocktail} alt="Cocktail ambré garni de menthe sur une table en terrasse" sizes="(max-width: 860px) 44vw, 24vw" widths={[300, 450, 600]} position="58% 50%" />
+    <Miroir src={vin} alt="Service du vin rouge à table, frites et assiette en arrière-plan" sizes="28vw" widths={[300, 450, 600]} position="50% 40%" />
+  </div>
+
+  <section class="section bande-faience" aria-labelledby="titre-boissons">
+    <div class="conteneur">
+      <div class="intro">
+        <p class="libelle">Au bar</p>
+        <h2 id="titre-boissons">Cocktails, bières et vins</h2>
+      </div>
+      <div class="carte-grille">
+        {boissons.map((c) => (
+          <section class="categorie" id={ancre(c.categorie)} aria-labelledby={`t-${ancre(c.categorie)}`}>
+            <h2 id={`t-${ancre(c.categorie)}`}>{titre(c.categorie)}</h2>
+            <ul class="plats">
+              {c.plats.map((p) => (
+                <li class="plat">
+                  <span class="plat__nom">{p.nom}</span>
+                  <span class="plat__prix">{p.prix}</span>
+                  {p.description && <span class="plat__desc">{p.description}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

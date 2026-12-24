@@ -1,0 +1,66 @@
+---
+import KywFooter from '@kyw/footer';
+import '@kyw/footer/css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import amatic700 from '../fonts/amatic-700.woff2?url';
+import figtree from '../fonts/figtree-var.woff2?url';
+import { site } from '../data/site';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'esprit' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'carte', href: `${base}carte/`, label: 'Carte' },
+  { id: 'esprit', href: `${base}esprit/`, label: 'Esprit' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos pratiques' },
+];
+const fullTitle = page === 'accueil' ? `${site.nom} · Terrasse et restaurant à Dave (Namur)` : `${title} · ${site.nom}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="preload" href={amatic700} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={figtree} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="masthead">
+      <a class="masthead__name" href={base} aria-label={`${site.nom}, accueil`}>Escale en Vue !</a>
+      <nav class="masthead__nav" aria-label="Navigation principale">
+        <ul>
+          {nav.map((n) => (
+            <li><a href={n.href} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="masthead__tel" href={site.telHref}>{site.telephone}</a>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <footer class="sitefoot">
+      <div class="sitefoot__inner">
+        <p class="sitefoot__name">Escale en Vue !</p>
+        <address>
+          {site.adresse.rue}<br />{site.adresse.cp} {site.adresse.commune}
+        </address>
+        <p class="sitefoot__links">
+          <a href={site.telHref}>{site.telephone}</a>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <a href={site.facebook} rel="noopener">Facebook</a>
+          <a href={site.instagram} rel="noopener">Instagram</a>
+        </p>
+      </div>
+    </footer>
+    <KywFooter base={base} />
+  </body>
+</html>

@@ -1,0 +1,12 @@
+# Notes harnais D3 (D + 3 skills)
+
+Étapes suivies, dans l'ordre :
+1. **website-art-direction** (copie vendue `rd/design-lot2/skills-d3/`) : audit observations / hypothèses sur `photos/`, `site-actuel/`, logo ; 3 directions ancrées sur un objet réel (logo `photos/logo.png`, barquette `03-menu-matsu.jpg` / `09-plateau-barquette.jpg`, fond `24-fond-sakura.jpg`) ; choix motivé sur critères écrits (singularité, faisabilité photos, lisibilité carte) à la place de l'approbation ; implementation principles en tête du DESIGN.md. Travail complet : scratchpad `d3/DIRECTION.md`.
+2. **refero-design** : sans MCP ; références embarquées (anti-ai-slop, typography) utilisées pour l'exécution (mode sombre justifié par les photos studio sur noir pur, capitales interlettrées, pas de cartes).
+3. **design-imagery-photography** : inventaire scripté (`d3/inventaire.py` : dimensions, point focal heuristique, largeur max = native / 1,2) ; DA photo, 3 ratios (11:8, 4:3, 1:1), un héros par page, traitement commun « fondu au noir », substitut graphique (barre rouge, « 15 ») ; écarts : 04–07, 16, 24, 12, 13.
+4. **DESIGN.md** (spec Google) : lint 0 erreur 0 avertissement (après ajout de `primary` et de composants pour les tokens orphelins) ; export `css-vars` → `src/styles/tokens.css`. **web-typography** : Lexend Giga (titres) + Lexend (texte), WOFF2 auto-hébergés ≈ 85 ko.
+5. **section-layout-systems** : plan `section → forme → motif` (22 sections) dans le DESIGN.md, rendu tracé par `data-motif`.
+6. **Modern Web Guidance** : navbar (popover natif), scroll-entry-exit-effects (`view()` sous `@supports` + `prefers-reduced-motion`), responsive-table (requête de conteneur, région focusable). **Emil** : trait rouge en `scaleX` 220 ms ease-out, `scale(.97)` à l'appui, survols sous `(hover: hover)`, menu en `@starting-style`.
+7. QA : motifs rendus = plan (1 écart : photo 15 remplacée par 21 dans la bande de l'accueil, légende de 15 incertaine) ; QA images scriptée (`d3/qa-img.cjs`) à 390 et 1440 : 0 image agrandie, point focal dans le cadre partout, aucun doublon par page, un seul `fetchpriority="high"` par page.
+
+Alertes : l'import du brief `@kyw/footer/KywFooter.astro` ne résout pas (exports du paquet) : `@kyw/footer` utilisé. Le Playwright du dépôt cherche chromium-1248 ; lancé avec `executablePath` sur `/opt/pw-browsers/chromium-1243`. `pnpm-lock.yaml` apparaît modifié dans `git status` (pas par ce site).

@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Cta from '../../components/Cta.astro';
+import { R, slug } from '../../data.js';
+import tartare from '../../assets/13-plat-tartare.jpg';
+import cocktail from '../../assets/18-cocktail-orange-table.jpg';
+
+// Ordre de donnees.json (règle 12). Une photo par grande rubrique : la cuisine a celle du héros, le bar celle-ci.
+const rubriques = R.carte.map((c) => ({ ...c, id: slug(c.categorie.replace(/\s*\(.*\)/, '')), titre: c.categorie.replace(' (sélection)', '') }));
+const photos = { cocktails: { src: cocktail, alt: 'Un cocktail orangé servi à table', note: 'Cocktails maison et spritz.' } };
+---
+<Base title={`La carte · ${R.nom}`} description="La carte des Terrasses de Crupet : à partager, entrées, plats, enfants, desserts, cocktails, bières, vins et boissons chaudes, avec les prix." page="carte">
+  <section class="hero" aria-labelledby="titre">
+    <div class="hero-text">
+      <h1 id="titre">La carte</h1>
+      <p class="lead">Cuisine de terroir généreuse et plats à partager, puis le bar&nbsp;: cocktails, bières belges, vins et boissons chaudes.</p>
+    </div>
+    <div class="hero-photo">
+      <Photo src={tartare} hero alt="Tartare de bœuf dressé à l'assiette, sous la roquette" ratio="32" pos="45% 55%" sizes="(min-width: 1440px) 952px, (min-width: 900px) 66vw, 100vw" />
+    </div>
+  </section>
+
+  <div class="wrap carte" style="padding-bottom: var(--section)">
+    <nav class="sommaire" aria-label="Rubriques de la carte">
+      <p class="sommaire-titre">Rubriques</p>
+      <ul>
+        {rubriques.map((r) => <li><a href={`#${r.id}`}>{r.titre}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      {rubriques.map((r) => {
+        const ph = photos[r.id as keyof typeof photos];
+        return (
+          <section class="rubrique" id={r.id} aria-labelledby={`t-${r.id}`}>
+            {ph ? (
+              <div class="rubrique-photo">
+                <div>
+                  <h2 id={`t-${r.id}`}>{r.titre}</h2>
+                  <p class="muted" style="margin-bottom:8px">{ph.note}</p>
+                </div>
+                <Photo src={ph.src} alt={ph.alt} ratio="32" pos="60% 50%" sizes="(min-width: 1000px) 480px, 100vw" />
+              </div>
+            ) : (
+              <h2 id={`t-${r.id}`}>{r.titre}</h2>
+            )}
+            <ul class="menu-list">
+              {r.plats.map((p) => (
+                <li><span class="nom">{p.nom}</span><span class="prix">{p.prix}</span>{p.description && <span class="desc">{p.description}</span>}</li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  </div>
+
+  <Cta titre="Une table pour goûter tout ça" />
+
+  <script slot="scripts" is:inline>
+    // Sommaire : lien actif selon la rubrique visible (amélioration progressive, aucun contenu masqué).
+    (() => {
+      const links = [...document.querySelectorAll('.sommaire a')];
+      const map = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          const a = map.get(e.target.id);
+          if (a) {
+            a.setAttribute('aria-current', 'true');
+            const ul = a.closest('ul');
+            if (ul && ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: Math.max(0, a.parentElement.getBoundingClientRect().left - ul.getBoundingClientRect().left + ul.scrollLeft - 20), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          }
+        });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      document.querySelectorAll('.rubrique').forEach((s) => io.observe(s));
+      // Au-dessus de la première rubrique : aucun lien actif, sommaire ramené au début (premier onglet entier).
+      const first = document.querySelector('.rubrique');
+      const ul = document.querySelector('.sommaire ul');
+      addEventListener('scroll', () => {
+        if (first.getBoundingClientRect().top > innerHeight * 0.2) {
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          if (ul.scrollLeft) ul.scrollLeft = 0;
+        }
+      }, { passive: true });
+    })();
+  </script>
+</Base>

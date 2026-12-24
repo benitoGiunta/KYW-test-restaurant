@@ -1,0 +1,115 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/19-logo.png';
+import { maison, nav } from '../data/site';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props { title: string; description: string; page: string; og: string }
+const { title, description, page, og } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+const site = (Astro.site?.href ?? '').replace(/\/$/, '');
+const canon = site + Astro.url.pathname;
+const ogUrl = site + u(`og/${og}.jpg`);
+const fullTitle = page === 'accueil' ? `${maison.nom} · pâtisserie, chocolaterie et salon de thé à Namur` : `${title} · ${maison.nom}`;
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canon} />
+  <meta name="theme-color" content="#212326" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={maison.nom} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canon} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${title} · ${maison.nom}, rue Haute Marcelle 17 à Namur`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+  <slot name="head" />
+</head>
+<body data-page={page}>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__logo" href={u()} aria-label={`${maison.nom}, accueil`} aria-current={page === 'accueil' ? 'page' : undefined}>
+      <Image src={logo} alt="" width={154} height={70} loading="eager" />
+    </a>
+    <nav class="entete__nav" aria-label="Navigation principale">
+      <ul>
+        {nav.map((n) => (
+          <li><a class="lien" href={u(n.href)} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="entete__tel lien" href={maison.telLien}><span class="label">Téléphone</span> {maison.telephone}</a>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied sur-clair">
+    <div class="pied__bloc">
+      <p class="pied__nom">{maison.nom}</p>
+      <p>{maison.rue}<br />{maison.ville}</p>
+    </div>
+    <div class="pied__bloc">
+      <p class="label">Ouvert</p>
+      <p>Du mardi au samedi<br />de 8 h à 18 h</p>
+    </div>
+    <div class="pied__bloc">
+      <p class="label">Contact</p>
+      <p><a class="lien" href={maison.telLien}>{maison.telephone}</a><br /><a class="lien" href={`mailto:${maison.email}`}>{maison.email}</a></p>
+    </div>
+    <div class="pied__bloc">
+      <p class="label">Ailleurs</p>
+      <p><a class="lien" href={maison.boutique} rel="noopener">Boutique en ligne</a><br /><a class="lien" href={maison.instagram} rel="noopener">Instagram</a> · <a class="lien" href={maison.facebook} rel="noopener">Facebook</a></p>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+</body>
+</html>
+
+<style>
+  .entete {
+    display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .75rem 1rem;
+    padding: .9rem var(--pad); background: var(--wall-deep);
+    border-bottom: 1px solid color-mix(in oklab, var(--on-wall) 12%, transparent);
+  }
+  .entete__logo { display: block; width: 116px; view-transition-name: logo; }
+  .entete__logo img { width: 100%; height: auto; transform-origin: 20% 100%; }
+  .entete__logo:hover img { transform: rotate(-3deg) translateY(-2px); }
+  @media (prefers-reduced-motion: no-preference) { .entete__logo img { transition: transform var(--d-hover) var(--ease-out); } }
+  .entete__nav { grid-column: 1 / -1; grid-row: 2; }
+  .entete__nav ul { display: flex; flex-wrap: wrap; gap: 0 .95rem; list-style: none; margin: 0; padding: 0; }
+  .entete__nav a { font: 400 var(--t-label)/1 var(--f-label); letter-spacing: .14em; text-transform: lowercase; color: var(--on-wall); display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding-block: .5rem .3rem; }
+  .entete__nav a[aria-current='page']:hover { color: var(--signal); }
+  .entete__tel { display: inline-flex; align-items: center; min-height: 44px; justify-self: end; color: var(--on-wall); font-variant-numeric: tabular-nums; white-space: nowrap; padding-block: .6rem .35rem; }
+  .entete__tel .label { color: var(--on-wall-muted); margin-right: .35rem; }
+  @media (max-width: 480px) { .entete__tel .label { display: none; } }
+  @media (min-width: 900px) {
+    .entete { grid-template-columns: var(--stripe) 1fr auto; padding-block: 1rem; }
+    .entete__logo { width: 140px; }
+    .entete__nav { grid-column: 2; grid-row: 1; }
+    .entete__nav ul { gap: 2.2rem; }
+  }
+  .pied {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 2rem var(--pad);
+    background: var(--panel); color: var(--on-panel); padding: 3rem var(--pad);
+    border-top: 6px solid var(--wall-deep); font-size: var(--t-small);
+  }
+  .pied .label { color: var(--on-panel-muted); margin-bottom: .4rem; }
+  .pied__nom { font: 400 var(--t-sm)/1.2 var(--f-display); margin-bottom: .3rem; }
+  .pied a { display: inline-flex; align-items: center; min-height: 44px; }
+</style>

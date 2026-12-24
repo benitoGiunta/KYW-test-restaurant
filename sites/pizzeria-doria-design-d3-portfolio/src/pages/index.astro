@@ -1,0 +1,147 @@
+---
+import Base from '../layouts/Base.astro';
+import Mur from '../components/Mur.astro';
+import CasierIndex from '../components/CasierIndex.astro';
+import { Image } from 'astro:assets';
+import salle from '../assets/01-salle-des-coffres.jpg';
+import roquette from '../assets/03-plat-carpaccio-roquette.jpg';
+import { telHref, telLocal, adresse, commune, casiers, suggestions, prix, avis, jours, plages, itineraire } from '../lib/donnees.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const coffre = avis.find((a) => /coffre/.test(a.texte));
+const autres = avis.filter((a) => a !== coffre);
+const dateFr = (s) => new Date(s).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
+---
+<Base title="Pizzeria Doria, Malonne : pizzas et pâtes dans une ancienne banque" description="Pizzeria-trattoria familiale à Malonne (Namur), dans une ancienne banque restaurée. Pizzas au fior di latte, pâtes fraîches Eggusto, viandes italiennes. Réservation au 081 44 44 08." page="accueil">
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap hero-grid">
+      <div class="hero-txt">
+        <p class="plate"><b>66</b><span>Rue Fond de Malonne</span></p>
+        <h1 id="h1">Une pizzeria dans une ancienne banque</h1>
+        <p class="lead">Depuis mai 2023, Doria occupe une ancienne banque restaurée à Malonne. On y mange au milieu des casiers de la salle des coffres&nbsp;: pizzas au fior di latte et à la tomate San Marzano, pâtes fraîches bio Eggusto, osso buco milanese.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={telHref}>Réserver au {telLocal}</a>
+          <a class="btn btn-quiet" href={`${base}carte/`}>Voir la carte</a>
+        </div>
+        <p class="muted petit">Ouvert lundi, jeudi, vendredi et samedi midi et soir, dimanche soir. Fermé mardi et mercredi.</p>
+      </div>
+      <figure class="hero-mur">
+        <Mur n={69} photo ouverts={[3, 17, 30, 44, 58, 63]}>
+          <Image src={salle} alt="La salle des coffres : murs de casiers métalliques, deux tables en bois et chaises noires, sol en carreaux de ciment" widths={[300, 440, 520]} sizes="(min-width: 1100px) 470px, 84vw" fetchpriority="high" loading="eager" format="avif" quality={62} />
+        </Mur>
+        <figcaption>La salle des coffres, au cœur de l’ancienne banque.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-carte">
+    <div class="wrap carte-grid">
+      <div class="carte-intro stack">
+        <h2 id="h-carte">La carte, casier par casier</h2>
+        <p>Douze rubriques, de la bruschetta au grappa. Les pizzas au fior di latte existent sans lactose sur demande&nbsp;; les pâtes fraîches Eggusto sont proposées pour 2,50&nbsp;€ de plus.</p>
+        <figure class="ph r32 appui">
+          <Image src={roquette} alt="Assiette de roquette, tomates cerises, copeaux de fromage et crème de balsamique" widths={[360, 560, 720]} sizes="(min-width: 1100px) 400px, 92vw" loading="lazy" format="avif" quality={60} />
+        </figure>
+      </div>
+      <CasierIndex />
+    </div>
+  </section>
+
+  <section class="section band-dark" aria-labelledby="h-sugg">
+    <div class="wrap sugg-grid">
+      <div class="stack">
+        <p class="plate"><span>Novembre 2026</span></p>
+        <h2 id="h-sugg">Les suggestions du moment</h2>
+        <p class="muted">Affichées en novembre 2026, en plus de la carte.</p>
+      </div>
+      <ul class="ledger">
+        {suggestions.map((s) => (
+          <li><span class="nom">{s.nom}</span><span class="prix">{prix(s.prix)}</span><span class="ing">{s.desc}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-avis">
+    <div class="wrap avis-grid">
+      <h2 id="h-avis" class="sr-only">Ce qu’en disent les clients</h2>
+      <figure class="citation">
+        <blockquote><p>«&nbsp;{coffre.texte}&nbsp;»</p></blockquote>
+        <figcaption>{coffre.titre}, avis Tripadvisor, {dateFr(coffre.date)}</figcaption>
+      </figure>
+      <div class="marge">
+        {autres.map((a) => (
+          <figure>
+            <blockquote><p>«&nbsp;{a.texte}&nbsp;»</p></blockquote>
+            <figcaption>{a.auteur}, {dateFr(a.date)}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section venir" aria-labelledby="h-venir">
+    <div class="wrap venir-grid">
+      <div class="stack">
+        <h2 id="h-venir">Venir chez Doria</h2>
+        <p class="adr">{adresse}<br />{commune}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={telHref}>Réserver au {telLocal}</a>
+          <a class="btn btn-quiet" href={itineraire} rel="noopener">Itinéraire</a>
+        </div>
+        <p><a href={`${base}infos/`}>Toutes les infos pratiques</a></p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Horaires d’ouverture</caption>
+          <thead><tr><th scope="col">Jour</th><th scope="col" class="num">Midi</th><th scope="col" class="num">Soir</th></tr></thead>
+          <tbody>
+            {jours.map((j) => { const p = plages(j); return (
+              <tr class={p.ferme ? 'ferme' : undefined}><th scope="row">{j.charAt(0).toUpperCase() + j.slice(1)}</th>
+                {p.ferme ? <td class="num" colspan="2">Fermé</td> : <><td class="num">{p.midi ?? '—'}</td><td class="num">{p.soir ?? '—'}</td></>}
+              </tr>
+            ); })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(32px, 1rem + 3vw, 72px) clamp(48px, 2rem + 3vw, 88px); }
+  .hero-grid { display: grid; gap: 32px; }
+  .hero-txt { display: grid; gap: 20px; align-content: center; }
+  .hero-txt h1 { max-width: 11ch; }
+  .petit { font-size: var(--text-body-sm); max-width: 44ch; }
+  .hero-mur { margin: 0; max-width: 620px; }
+  .hero-mur :global(.mur) { --cols: 6; --pc: 2; --pr: 1; --pw: 5; --ph: 9; }
+  .hero-mur :global(.tiroir:nth-of-type(n + 22)) { display: none; }
+  @media (min-width: 1100px) {
+    .hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; }
+    .hero-mur { max-width: 752px; justify-self: end; width: 100%; }
+    .hero-mur :global(.mur) { --cols: 8; --pc: 2; --pr: 2; --pw: 5; --ph: 15; }
+    .hero-mur :global(.tiroir:nth-of-type(n + 22)) { display: block; }
+  }
+
+  .carte-grid { display: grid; gap: 40px; }
+  .appui { max-width: 400px; }
+  @media (min-width: 1100px) {
+    .carte-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 56px; align-items: start; }
+  }
+
+  .sugg-grid { display: grid; gap: 32px; }
+  @media (min-width: 900px) { .sugg-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; } }
+
+  .avis-grid { display: grid; gap: 40px; }
+  .citation { margin: 0; }
+  .citation blockquote { margin: 0; }
+  .citation p { font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.75rem); line-height: 1.15; font-weight: 700; font-stretch: 112%; letter-spacing: -0.01em; max-width: 26ch; text-wrap: balance; }
+  .marge { display: grid; gap: 28px; align-content: start; }
+  .marge figure { margin: 0; padding-top: 16px; border-top: var(--rule); }
+  .marge blockquote { margin: 0; }
+  @media (min-width: 1000px) { .avis-grid { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 64px; } }
+
+  .venir-grid { display: grid; gap: 40px; }
+  .adr { font-size: var(--t-h3); font-weight: 700; font-stretch: 112%; line-height: 1.2; }
+  @media (min-width: 900px) { .venir-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; } }
+</style>

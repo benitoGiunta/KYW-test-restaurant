@@ -1,0 +1,71 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { lieu } from '../data/lieu';
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'histoire' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'histoire', href: `${base}histoire/`, label: 'Histoire' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos pratiques' },
+];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F5F3EE" />
+    <link rel="preload" href={`${base}fonts/bricolage-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <style is:inline set:html={`@font-face{font-family:"Bricolage Grotesque";src:url("${base}fonts/bricolage-latin.woff2") format("woff2");font-weight:400 800;font-stretch:75% 100%;font-display:swap}@font-face{font-family:"Source Serif 4";src:url("${base}fonts/sourceserif4-latin.woff2") format("woff2");font-weight:400 600;font-display:swap}`} />
+  </head>
+  <body data-page={page}>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <a class="entete__marque" href={base} aria-current={page === 'accueil' ? 'page' : undefined}>
+        <span class="entete__nom">Le Brunchist</span>
+        <span class="entete__lieu">Place d’Armes · Namur</span>
+      </a>
+      <nav class="entete__nav" aria-label="Navigation principale">
+        <ul>
+          {liens.map((l) => (
+            <li><a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="bouton bouton--petit entete__appel" href={lieu.telHref}>Appeler</a>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <footer class="pied">
+      <div class="pied__grille">
+        <p class="pied__nom">Le Brunchist</p>
+        <p>{lieu.rue}<br />{lieu.ville}</p>
+        <p>Du mercredi au dimanche<br />9:30 – 15:30</p>
+        <p><a href={lieu.telHref}>{lieu.telAffiche}</a><br /><a href={lieu.instagram} rel="noopener">Instagram</a> · <a href={lieu.facebook} rel="noopener">Facebook</a></p>
+      </div>
+    </footer>
+    <KywFooter base={import.meta.env.BASE_URL} />
+    <script>
+      // Amélioration progressive : état du jour (heure de Bruxelles). Sans JS, les horaires complets restent affichés.
+      const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Brussels' }));
+      const j = now.getDay();
+      const m = now.getHours() * 60 + now.getMinutes();
+      const ouvertJour = j !== 1 && j !== 2;
+      let msg = '';
+      if (!ouvertJour) msg = 'Fermé aujourd’hui · réouverture mercredi à 9:30';
+      else if (m < 570) msg = 'Ouvre aujourd’hui à 9:30';
+      else if (m < 930) msg = 'Ouvert maintenant · jusqu’à 15:30';
+      else msg = j === 0 ? 'Fermé pour aujourd’hui · réouverture mercredi à 9:30' : 'Fermé pour aujourd’hui · demain dès 9:30';
+      document.querySelectorAll('[data-etat]').forEach((el) => { el.textContent = msg; el.removeAttribute('hidden'); });
+      document.querySelectorAll(`[data-jour="${j}"]`).forEach((el) => el.classList.add('est-aujourdhui'));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+---
+// Règle des 24 heures : les services sont des segments allumés (signature 2).
+import type { Service } from '../data/site';
+interface Props { services: Service[]; label: string; live?: boolean; hours?: boolean }
+const { services, label, live = false, hours = true } = Astro.props;
+const txt = services.map((s) => s.texte).join(' et ');
+---
+<div class="ruler" role="img" aria-label={`${label} : ${txt}`} data-ruler={live ? 'live' : undefined}>
+  <span class="ruler__line"></span>
+  <span class="ruler__ticks"></span>
+  {services.map((s) => <span class="ruler__seg" style={`--de:${s.de};--a:${s.a}`}></span>)}
+  <span class="ruler__now"></span>
+  {hours && [0, 6, 12, 18, 24].map((h) => <span class="ruler__h" style={`left:${(h / 24) * 100}%`} aria-hidden="true">{String(h).padStart(2, '0')}</span>)}
+</div>

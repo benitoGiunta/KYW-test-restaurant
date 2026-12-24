@@ -1,0 +1,24 @@
+---
+// Fenêtre-flamme : la photo n'apparaît qu'à travers la flamme déchirée du logo, doublée d'une plaque ocre décalée.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: ImageMetadata; alt: string; widths: number[]; sizes: string; priority?: boolean; position?: string; zoom?: number; vt?: boolean; class?: string }
+const { src, alt, widths, sizes, priority = false, position = '50% 50%', zoom = 1, vt = false, class: cls = '' } = Astro.props;
+const styleFig = [vt ? 'view-transition-name: flamme' : '', `--z:${zoom}`, `--o:${position}`].filter(Boolean).join(';');
+---
+<figure class:list={['flamme', { charge: priority }, cls]} style={styleFig}>
+  <span class="plaque" aria-hidden="true"></span>
+  <span class="photo">
+    <Picture
+      src={src}
+      alt={alt}
+      widths={widths}
+      sizes={sizes}
+      formats={['avif', 'webp']}
+      style={`object-position:${position}`}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+      decoding={priority ? 'sync' : 'async'}
+    />
+  </span>
+</figure>

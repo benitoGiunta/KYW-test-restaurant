@@ -1,0 +1,27 @@
+---
+interface Plat { nom: string; description: string | null; prix: string | null }
+interface Props { plats: Plat[]; colonnes?: boolean }
+const { plats, colonnes = true } = Astro.props;
+// Prix court : à droite. Prix composé (« 14,70 €, 23,90 € ou 31,30 € ») : ligne pleine, segments insécables.
+const court = (p: string) => p.length <= 16;
+const segments = (p: string) => p.split(/(,\s(?=\d)|\sou\s|\sà\s)/);
+---
+<ul class:list={['items', colonnes && 'items--2']}>
+  {plats.map((p) => (
+    <li class="item">
+      <span class="item__nom">{p.nom}</span>
+      {p.prix && court(p.prix) && <span class="item__prix">{p.prix}</span>}
+      {!p.prix && <span class="item__prix item__prix--libre">Prix sur place</span>}
+      {p.prix && !court(p.prix) && (
+        <span class="item__prix-ligne">{segments(p.prix).map((s, i) => (i % 2 === 0 ? <span class="num">{s}</span> : s))}</span>
+      )}
+      {p.description && <span class="item__desc">{p.description}</span>}
+    </li>
+  ))}
+</ul>
+<style>
+  @media (min-width: 900px) {
+    .items--2 { columns: 2; column-gap: 56px; }
+  }
+  .item__prix-ligne { grid-column: 1 / -1; font-family: var(--font-display); font-weight: 600; font-size: 1.0625rem; margin-top: 2px; }
+</style>

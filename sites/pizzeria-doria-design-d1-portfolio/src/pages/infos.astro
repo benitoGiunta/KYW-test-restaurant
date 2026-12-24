@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Appel from '../components/Appel.astro';
+import { adresse, commune, telAffiche, telLien, email, emporter, horaires, plages, jours, carteOSM, itineraire } from '../data/doria.js';
+const lettres = 'MALONNE'.split('');
+---
+<Base title="Horaires et accès, Pizzeria Doria à Malonne" description="Pizzeria Doria, Rue Fond de Malonne 66, 5020 Malonne. Horaires d’ouverture, téléphone 081 44 44 08, commande à emporter et paiement." page="infos">
+  <section class="infos" aria-labelledby="titre">
+    <div class="infos__head">
+      <h1 id="titre">Horaires et accès</h1>
+      <p class="typogramme" aria-hidden="true">{lettres.map((l, i) => <>{i > 0 && <i class={`t${i % 3}`}></i>}<span>{l}</span></>)}</p>
+    </div>
+    <div class="infos__grid">
+      <div class="coord">
+        <address>
+          <span class="coord__adr">{adresse}<br />{commune}</span>
+        </address>
+        <a class="btn" href={telLien}>Appeler le <span class="nw">{telAffiche}</span></a>
+        <ul class="coord__liens">
+          <li><a href={`mailto:${email}`}>{email}</a></li>
+          <li><a href={itineraire} rel="noopener">Itinéraire</a></li>
+          <li><a href={carteOSM} rel="noopener">Voir sur la carte</a></li>
+          <li><a href={emporter} rel="noopener">Commander à emporter sur pizzy.be</a></li>
+        </ul>
+        <p class="heures__note">Paiement par Payconiq ou en espèces.</p>
+      </div>
+      <div class="heures">
+        <h2 class="h3">Heures d’ouverture</h2>
+        <table class="horaires">
+          <caption class="sr">Heures d’ouverture par jour</caption>
+          <tbody>
+            {jours.map((j) => {
+              const p = plages(horaires[j]);
+              return (
+                <tr data-jour={j}>
+                  <th scope="row">{j.charAt(0).toUpperCase() + j.slice(1)}</th>
+                  {p.length === 0 ? <td colspan="2" class="ferme">Fermé</td> : <>
+                    <td>{p.length === 2 ? p[0] : ''}</td>
+                    <td>{p.length === 2 ? p[1] : p[0]}</td>
+                  </>}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p class="heures__note">Jours fériés&nbsp;: de 18&nbsp;h à 21&nbsp;h&nbsp;30, sauf le mardi et le mercredi (fermé). La cuisine ferme à 21&nbsp;h le jeudi et le dimanche, à 21&nbsp;h&nbsp;30 le vendredi et le samedi.</p>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var j = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][new Date().getDay()];
+      var tr = document.querySelector('.horaires tr[data-jour="' + j + '"]');
+      if (tr) { tr.classList.add('auj'); var th = tr.querySelector('th'); th.insertAdjacentHTML('beforeend', ' <span class="auj__l">aujourd’hui</span>'); }
+    })();
+  </script>
+
+  <Appel titre="Réserver ou commander" adresseVisible={false} />
+</Base>

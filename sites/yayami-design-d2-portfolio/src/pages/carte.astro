@@ -1,0 +1,112 @@
+---
+import type { ImageMetadata } from 'astro';
+import Base from '../layouts/Base.astro';
+import Posed from '../components/Posed.astro';
+import lead from '../assets/photos/19-maki-assortiment-noir.jpg';
+import nigiri from '../assets/photos/23-nigiri-saumon-noir.jpg';
+import maki from '../assets/photos/01-maki-grille-wasabi.jpg';
+import temaki from '../assets/photos/08-plateau-rond.jpg';
+import chauds from '../assets/photos/11-udon-scampis.jpg';
+import salades from '../assets/photos/17-salade-wakame.jpg';
+import bieres from '../assets/photos/22-biere-asahi.jpg';
+import boissons from '../assets/photos/20-ramune.jpg';
+import { carte, commande, telHref, telephone, emporter, livraison } from '../data/site';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const imgs: Record<string, { src: ImageMetadata; alt: string }> = {
+  nigiri: { src: nigiri, alt: 'Nigiri au saumon sur fond noir' },
+  maki: { src: maki, alt: 'Maki au saumon grillé, wasabi' },
+  temaki: { src: temaki, alt: 'Plateau rond avec temaki, maki et nigiri' },
+  'plats-chauds': { src: chauds, alt: 'Nouilles udon sautées aux scampis' },
+  salades: { src: salades, alt: "Salade d'algues dans un bol" },
+  bieres: { src: bieres, alt: 'Bière Asahi, bouteille et verre' },
+  boissons: { src: boissons, alt: 'Bouteille de Ramune' },
+};
+const note: Record<string, string> = {
+  nigiri: 'Servis par deux.',
+};
+---
+<Base page="carte" title="La carte" description="La carte de Yayami Sushi à Namur : nigiri, maki, temaki, plats chauds (udon, riz japonais, gyoza, yakitori), salades, bières et Ramune, avec les prix.">
+  <section class="head wrap">
+    <div class="head__txt">
+      <p class="label kicker"><span class="mark" aria-hidden="true"></span>La carte</p>
+      <h1 class="h1">Nigiri, maki,<br />temaki, udon.</h1>
+      <p class="prose">Numéros et prix de la carte. Commandez en ligne ou par téléphone ; {emporter} à l’emporter, livraison offerte dès {livraison.seuil}.</p>
+    </div>
+    <div class="head__img"><Posed src={lead} blend alt="Assortiment de maki et california sur fond noir" ratio="1280/929" sizes="(min-width: 860px) 45vw, 100vw" eager vt="hero" /></div>
+  </section>
+
+  <div class="wrap layout">
+    <nav class="toc" aria-label="Familles de la carte">
+      <ol>
+        {carte.map((c, i) => <li><a href={`#${c.id}`}><span class="mono toc__n">{String(i + 1).padStart(2, '0')}</span>{c.categorie}</a></li>)}
+      </ol>
+      <div class="toc__cta">
+        <a class="btn btn--primary" href={commande} rel="noopener">Commander <span class="arr" aria-hidden="true">→</span></a>
+        <a class="lnk mono" href={telHref}>{telephone}</a>
+      </div>
+    </nav>
+
+    <div class="cats">
+      {carte.map((c, i) => (
+        <section class="cat" id={c.id} aria-labelledby={`h-${c.id}`}>
+          <header class="cat__head">
+            <p class="label"><span class="mono">{String(i + 1).padStart(2, '0')}</span> · {c.plats.length} références</p>
+            <h2 id={`h-${c.id}`} class="h2">{c.categorie}</h2>
+            {note[c.id] && <p class="cat__note">{note[c.id]}</p>}
+          </header>
+          {imgs[c.id] && <div class="cat__img"><Posed src={imgs[c.id].src} alt={imgs[c.id].alt} blend={["nigiri","salades","bieres","boissons"].includes(c.id)} ratio="4/3" sizes="(min-width: 1100px) 22vw, (min-width: 860px) 30vw, 100vw" reflect={false} /></div>}
+          <ul class="dishes">
+            {c.plats.map((p) => (
+              <li class="dish">
+                <span class="dish__num mono" aria-label={p.num ? `numéro ${p.num}` : undefined}>{p.num ?? '—'}</span>
+                <span class="dish__name">{p.nom}{p.desc && <span class="dish__desc">{p.desc}</span>}</span>
+                <span class="dish__price mono">{p.prix}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p class="label foot-note">Les menus et boxes sont sur la page <a class="lnk" href={`${base}menus/`}>Menus & boxes</a>.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .head { display: grid; gap: 32px var(--gutter); padding-block: 40px 96px; grid-template-columns: 1fr; align-items: end; }
+  .head__txt { display: grid; gap: 22px; }
+  @media (min-width: 860px) { .head { grid-template-columns: 5fr 6fr; padding-top: 72px; } }
+
+  .layout { display: grid; gap: 48px var(--gutter); grid-template-columns: 1fr; border-top: 1px solid var(--line-soft); padding-top: 48px; }
+  .toc ol { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .toc ol a { display: inline-flex; gap: 10px; align-items: baseline; padding-block: 10px; text-decoration: none; color: var(--ink-muted); min-height: 44px; }
+  .toc__n { font-size: var(--t-label); color: var(--ink-muted); }
+  .toc__cta { display: none; }
+  @media (hover: hover) and (pointer: fine) { .toc ol a:hover { color: var(--ink); } }
+  @media (min-width: 860px) {
+    .layout { grid-template-columns: 3fr 9fr; }
+    .toc { position: sticky; top: 24px; align-self: start; }
+    .toc ol { display: grid; gap: 0; }
+    .toc ol a { padding-block: 8px; min-height: 0; }
+    .toc__cta { display: grid; gap: 16px; justify-items: start; margin-top: 32px; }
+  }
+
+  .cat { display: grid; gap: 24px var(--gutter); padding-bottom: 88px; grid-template-columns: 1fr; scroll-margin-top: 24px; }
+  .cat + .cat { border-top: 1px solid var(--line-soft); padding-top: 40px; }
+  .cat__head { display: grid; gap: 10px; }
+  .cat__note { color: var(--ink-muted); }
+  .cat__img { max-width: 420px; }
+  @media (min-width: 1100px) {
+    .cat { grid-template-columns: 5fr 4fr; align-items: start; column-gap: 56px; }
+    .cat__head { grid-column: 1; grid-row: 1; }
+    .cat__img { grid-column: 2; grid-row: 1 / span 2; }
+    .dishes { grid-column: 1; grid-row: 2; }
+  }
+  .dishes { border-top: 1px solid var(--line-soft); }
+  .dish { display: grid; grid-template-columns: 2.6rem 1fr auto; gap: 14px; align-items: baseline; padding-block: 14px; border-bottom: 1px solid var(--line-soft); }
+  .dish__num { color: var(--ink-muted); font-size: 0.875rem; }
+  .dish__name { display: grid; }
+  .dish__desc { color: var(--ink-muted); font-size: 0.9375rem; }
+  .dish__price { white-space: nowrap; }
+  .foot-note { padding-top: 8px; }
+</style>

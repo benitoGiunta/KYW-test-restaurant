@@ -1,0 +1,118 @@
+---
+import Base from '../../layouts/Base.astro';
+import Flamme from '../../components/Flamme.astro';
+import feu from '../../assets/feu-de-camp.jpg';
+import { carteSoir, carteMidi, formules, reservationUrl } from '../../data/tariki';
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const midiTitre = 'Le midi';
+---
+<Base
+  page="carte"
+  og="carte"
+  title="La carte · Tariki, Namur"
+  description="La carte de Tariki : à grignoter, mezzés à partager, grillades au feu de bois, desserts, sandwichs et formule du midi. Prix en euros."
+>
+  <section class="carte-tete feuille reperes" aria-labelledby="titre">
+    <i class="rep hg"></i><i class="rep hd"></i><i class="rep bg"></i><i class="rep bd"></i>
+    <div class="grille">
+      <div class="tete-texte">
+        <p class="label doux">Soir et midi</p>
+        <h1 id="titre" class="display">La carte</h1>
+        <nav class="sommaire" aria-label="Rubriques de la carte">
+          <ul>
+            {carteSoir.map((c) => <li><a class="lien-trace" href={`#${slug(c.categorie)}`}>{c.categorie}</a></li>)}
+            <li><a class="lien-trace" href="#midi">{midiTitre}</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="tete-flamme">
+        <Flamme src={feu} alt="Feu de bois qui flambe dans un foyer" widths={[300, 460, 640]} sizes="(max-width: 720px) 40vw, 22vw" priority vt position="50% 66%" zoom={1.9} />
+      </div>
+    </div>
+  </section>
+
+  <div class="feuille carte-corps">
+    <p class="label vertical soir-etiquette doux" aria-hidden="true">Soir</p>
+    <div class="rubriques">
+      {carteSoir.map((c) => (
+        <section class="rubrique" id={slug(c.categorie)} aria-labelledby={`t-${slug(c.categorie)}`}>
+          <h2 class="rubrique-titre" id={`t-${slug(c.categorie)}`}>{c.categorie}</h2>
+          <ul class="lignes trace">
+            {c.plats.map((p) => (
+              <li class="ligne"><span class="nom">{p.nom}</span><span class="desc">{p.description}</span><span class="px chiffre">{p.prix}<small>€</small></span></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section class="rubrique" aria-labelledby="t-voyage">
+        <h2 class="rubrique-titre" id="t-voyage">À plusieurs</h2>
+        <ul class="lignes trace">
+          <li class="ligne"><span class="nom">{formules[1].nom}</span><span class="desc">{formules[1].composition.join(' : ')}. {formules[1].quand}, {formules[1].unite}.</span><span class="px chiffre">{formules[1].prix}<small>€</small></span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <section class="nuit section midi" id="midi" aria-labelledby="t-midi">
+    <div class="feuille grille">
+      <div class="midi-tete">
+        <p class="label">Mercredi au samedi, 11 h 30 – 14 h</p>
+        <h2 id="t-midi" class="headline">{midiTitre}</h2>
+        <p class="doux">{carteMidi.categorie.replace('Midi : ', '').replace(/^./, (m) => m.toUpperCase())}.</p>
+      </div>
+      <div class="midi-liste">
+        <ul class="lignes">
+          {carteMidi.plats.map((p) => (
+            <li class="ligne"><span class="nom">{p.nom}</span><span class="desc">{p.description}</span><span class="px chiffre">{p.prix}<small>€</small></span></li>
+          ))}
+        </ul>
+        <div class="formule-midi">
+          <p class="fm-prix chiffre">{formules[0].prix}<span>€</span></p>
+          <div>
+            <h3 class="title">{formules[0].nom}</h3>
+            <ul class="small doux">{formules[0].composition.map((c) => <li>{c}</li>)}</ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feuille section reserver" aria-labelledby="t-res">
+    <h2 id="t-res" class="headline">Une table ce soir ?</h2>
+    <a class="btn" href={reservationUrl} rel="noopener">Réserver une table <span class="fleche" aria-hidden="true">→</span></a>
+  </section>
+</Base>
+
+<style>
+  .carte-tete { margin-top: clamp(28px, 4vw, 56px); padding: clamp(28px, 4vw, 56px) 0; }
+  .carte-tete .grille { align-items: end; row-gap: 24px; }
+  .tete-texte { grid-column: 1 / span 8; display: grid; gap: 20px; }
+  .tete-flamme { grid-column: 10 / span 3; padding-right: var(--reg); }
+  .sommaire ul { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+  .sommaire a { color: var(--color-ink); font-weight: 600; display: inline-flex; min-height: 44px; align-items: center; }
+  @media (max-width: 720px) {
+    .tete-texte { grid-column: 1 / span 8; }
+    .tete-flamme { grid-column: 9 / span 4; grid-row: 1; align-self: start; }
+    .sommaire ul { gap: 0 16px; }
+  }
+
+  .carte-corps { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--spacing-gutter); margin-top: clamp(40px, 6vw, 88px); }
+  .soir-etiquette { position: sticky; top: 24px; align-self: start; color: var(--color-primary); }
+  .rubriques { display: grid; gap: clamp(48px, 6vw, 80px); }
+  .rubrique { scroll-margin-top: 24px; }
+  .rubrique-titre { font-size: 1.0625rem; font-weight: 500; margin-bottom: 12px; letter-spacing: 0; }
+  @media (max-width: 720px) { .carte-corps { grid-template-columns: minmax(0, 1fr); } .soir-etiquette { display: none; } }
+
+  .midi { margin-top: var(--spacing-xxl); }
+  .midi .grille { row-gap: 32px; }
+  .midi-tete { grid-column: 1 / span 4; display: grid; gap: 14px; align-content: start; }
+  .midi-liste { grid-column: 6 / span 7; }
+  .formule-midi { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; margin-top: 40px; }
+  .fm-prix { font-size: clamp(4.5rem, 3rem + 5vw, 8rem); font-weight: 850; letter-spacing: -0.05em; line-height: 0.85; color: var(--color-on-night-accent); }
+  .fm-prix span { font-size: 0.32em; vertical-align: 0.95em; margin-left: 0.08em; }
+  .formule-midi ul { display: grid; gap: 2px; margin-top: 6px; }
+  @media (max-width: 860px) { .midi-tete, .midi-liste { grid-column: 1 / -1; } }
+
+  .reserver { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; border-bottom: 1px solid var(--color-rule); }
+</style>

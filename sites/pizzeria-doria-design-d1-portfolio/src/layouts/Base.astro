@@ -1,0 +1,64 @@
+---
+import KywFooter from '@kyw/footer';
+import '@kyw/footer/css';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-doria.png';
+import { emporter, facebook } from '../data/doria.js';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'carte', href: `${base}carte/`, label: 'Carte' },
+  { id: 'maison', href: `${base}la-maison/`, label: 'La maison' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos' },
+];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+    <link rel="preload" href={`${base}fonts/archivo-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={`@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url('${base}fonts/archivo-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`} />
+    <meta name="theme-color" content="#0f1114" />
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="masthead">
+      <div class="masthead__in">
+        <a class="masthead__logo" href={base} aria-label="Pizzeria Doria, accueil" aria-current={page === 'accueil' ? 'page' : undefined}>
+          <Image src={logo} alt="Doria Pizzeria" widths={[240, 480]} sizes="(max-width: 600px) 112px, 150px" loading="eager" />
+        </a>
+        <nav aria-label="Navigation principale">
+          <ul class="nav">
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <footer class="sitefoot">
+      <div class="sitefoot__in">
+        <p class="sitefoot__name">Pizzeria Doria, Malonne</p>
+        <p class="sitefoot__line">Ouvert le lundi et du jeudi au dimanche. Fermé le mardi et le mercredi.</p>
+        <ul class="sitefoot__links">
+          <li><a href={`${base}infos/`}>Horaires et accès</a></li>
+          <li><a href={emporter} rel="noopener">Commander à emporter</a></li>
+          <li><a href={facebook} rel="noopener">Facebook</a></li>
+        </ul>
+      </div>
+    </footer>
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </body>
+</html>

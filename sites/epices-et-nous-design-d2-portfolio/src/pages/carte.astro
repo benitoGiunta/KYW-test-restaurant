@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { R, prix, menu3, menu3Parties, reservationUrl, telHref, tel } from '../data';
+import ardoise from '../assets/20-plat-viande-ardoise.jpg';
+import sauce from '../assets/03-plat-sauce-versee.jpg';
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+---
+<Base title="La carte" page="carte" og="carte"
+  description="La carte d’Épices & Nous à Erpent : entrées, plats et desserts avec leurs prix, et le menu 3 services à 52 €.">
+
+  <section class="tete-page tete-page--carte" aria-labelledby="titre">
+    <div class="tete-page__texte">
+      <p class="etiquette">Entrées · Plats · Desserts</p>
+      <h1 id="titre" class="h1">La carte</h1>
+      <p class="chapeau">Une cuisine de saison, aux produits frais et locaux. Des suggestions s’y ajoutent selon le marché.</p>
+      <nav class="sommaire" aria-label="Dans cette page">
+        <a class="lien" href="#menu">Menu 3 services</a>
+        {R.carte.map((c) => <a class="lien" href={'#' + slug(c.categorie)}>{c.categorie}</a>)}
+      </nav>
+    </div>
+    <Photo src={ardoise} alt="Viande tranchée, carottes et purées dressées sur une ardoise noire, vue en hauteur" priorite vt="heros"
+      sizes="(min-width: 1100px) 40vw, 100vw" ratio="4/5" pos="50% 40%" class="tete-page__photo" />
+  </section>
+
+  <div class="carte grille">
+    <div class="carte__colonne">
+      <section id="menu" class="bon bon--menu" aria-labelledby="t-menu">
+        <header class="bon__tete">
+          <h2 id="t-menu" class="h3">{menu3.nom}</h2>
+          <span class="ticket prix-grand">{menu3.prix} €</span>
+        </header>
+        <p class="note">{menu3Parties.conditions}</p>
+        <div class="bon__etapes">
+          <div><p class="bon__etape ticket">Entrées, au choix</p><ul>{menu3Parties.entrees.map((p) => <li>{p}</li>)}</ul></div>
+          <div><p class="bon__etape ticket">Plats, au choix</p><ul>{menu3Parties.plats.map((p) => <li>{p}</li>)}</ul></div>
+          <div><p class="bon__etape ticket">Desserts, au choix</p><ul>{menu3Parties.desserts.map((p) => <li>{p}</li>)}</ul></div>
+        </div>
+      </section>
+
+      {R.carte.map((c) => (
+        <section class="rubrique" id={slug(c.categorie)} aria-labelledby={'t-' + slug(c.categorie)}>
+          <h2 class="rubrique__titre h2" id={'t-' + slug(c.categorie)}>{c.categorie}</h2>
+          <ul class="plats">
+            {c.plats.map((p) => (
+              <li class="plat">
+                <div class="plat__ligne">
+                  <h3 class="plat__nom">{p.nom}</h3>
+                  <span class="plat__conduite" aria-hidden="true"></span>
+                  <span class="plat__prix ticket">{prix(p.prix)}</span>
+                </div>
+                {p.description && <p class="plat__desc">{p.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section class="rubrique" aria-labelledby="t-spec">
+        <h2 class="rubrique__titre h2" id="t-spec">Les classiques de la maison</h2>
+        <ul class="plats plats--simple">
+          {R.specialites.map((s) => <li class="plat"><p class="plat__nom">{s}</p></li>)}
+        </ul>
+        <p class="note">Prix affichés sur place.</p>
+      </section>
+    </div>
+
+    <aside class="carte__cote" aria-label="Réserver">
+      <Photo src={sauce} alt="Sauce beurre blanc versée sur des scampis, linguine et légumes" legende="Beurre blanc sur scampis" sizes="(min-width: 1100px) 28vw, 100vw" ratio="4/5" />
+      <div class="carte__resa">
+        <p>Réservation en ligne ou par téléphone.</p>
+        <a class="btn btn--reserve" href={reservationUrl} rel="noopener">Réserver</a>
+        <a class="lien ticket" href={telHref}>{tel}</a>
+      </div>
+    </aside>
+  </div>
+</Base>

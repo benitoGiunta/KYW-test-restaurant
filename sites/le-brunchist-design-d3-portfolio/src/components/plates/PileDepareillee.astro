@@ -1,0 +1,42 @@
+---
+// Héros carte : « La pile dépareillée », assiettes vues de profil. 21:9 (1050 × 450).
+// Chaque assiette : marli (dessus en ellipse aplatie), tranche, pied. Largeurs et filets différents.
+const assiettes = [
+  { w: 540, x: 360, filet: 'var(--color-filet-bleu)', bord: 'droit' },
+  { w: 480, x: 372, filet: 'var(--color-filet-rose)', bord: 'feston' },
+  { w: 560, x: 352, filet: 'var(--color-primary)', bord: 'droit' },
+  { w: 450, x: 384, filet: 'var(--color-filet-or)', bord: 'feston' },
+  { w: 520, x: 362, filet: 'var(--color-filet-rose)', bord: 'droit' },
+  { w: 470, x: 378, filet: 'var(--color-filet-bleu)', bord: 'feston' },
+  { w: 530, x: 356, filet: 'var(--color-filet-or)', bord: 'droit' },
+  { w: 460, x: 370, filet: 'var(--color-primary)', bord: 'feston' },
+  { w: 500, x: 364, filet: 'var(--color-filet-rose)', bord: 'droit' },
+];
+const h = 36; // pas vertical
+const base = 400;
+const feston = (a: { w: number; x: number }, top: number) => {
+  const rx = a.w / 2, pas = (a.w - 24) / 14;
+  let d = '';
+  for (let k = 0; k < 14; k++) { const x0 = a.x - rx + 12 + k * pas; d += `M${x0.toFixed(1)} ${top + 9} q${(pas / 2).toFixed(1)} 5 ${pas.toFixed(1)} 0 `; }
+  return d;
+};
+---
+<svg class="pile" viewBox="0 0 1050 450" aria-hidden="true" focusable="false" preserveAspectRatio="xMinYMid meet">
+  <line x1="0" y1={base + 26} x2="1050" y2={base + 26} stroke="#CFCBBF" stroke-width="1" />
+  <ellipse cx="370" cy={base + 22} rx="300" ry="10" fill="#1C3A2E" fill-opacity=".10" />
+  {assiettes.map((a, i) => {
+    const y = base - i * h;
+    const rx = a.w / 2;
+    const top = y - 16;
+    const pied = rx * 0.42;
+    return (
+      <g class="pile__assiette" style={`--i:${i}`}>
+        <path d={`M${a.x - pied} ${y + 8} L${a.x - pied + 6} ${y + 14} L${a.x + pied - 6} ${y + 14} L${a.x + pied} ${y + 8} Z`} fill="#E3DFD4" stroke="#1C3A2E" stroke-width="1" />
+        <path d={`M${a.x - rx} ${top} Q${a.x - rx + 18} ${y + 8} ${a.x - pied} ${y + 9} L${a.x + pied} ${y + 9} Q${a.x + rx - 18} ${y + 8} ${a.x + rx} ${top} Z`} fill="#FBFAF7" stroke="#1C3A2E" stroke-width="1.2" />
+        <ellipse cx={a.x} cy={top} rx={rx} ry="7" fill="#FBFAF7" stroke="#1C3A2E" stroke-width="1.2" />
+        <ellipse cx={a.x} cy={top + 0.5} rx={rx - 14} ry="4.2" fill="none" stroke={a.filet} stroke-width="2.2" />
+        {a.bord === 'feston' && <path d={feston(a, top)} fill="none" stroke={a.filet} stroke-width="1.2" />}
+      </g>
+    );
+  })}
+</svg>

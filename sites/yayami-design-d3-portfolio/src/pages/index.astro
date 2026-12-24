@@ -1,0 +1,192 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import hero from '../assets/23-nigiri-saumon-noir.jpg';
+import chirashi from '../assets/02-chirashi-bowl.jpg';
+import udonPoulet from '../assets/10-udon-poulet.jpg';
+import udonScampis from '../assets/11-udon-scampis.jpg';
+import tempura from '../assets/14-tempura-crevettes.jpg';
+import gyoza from '../assets/21-gyoza-noir.jpg';
+import { nigiri, maki, temaki, chauds, salades, bieres, boissons, menus, fourchette, commande, telHref, tel, offre, adresseLigne, prix } from '../data';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const familles = [
+  { id: 'menus', nom: 'Menus et box', n: menus.length, p: fourchette(menus) },
+  { id: 'nigiri', nom: 'Nigiri', n: nigiri.length, p: `${fourchette(nigiri)} les 2 pièces` },
+  { id: 'maki', nom: 'Maki', n: maki.length, p: fourchette(maki) },
+  { id: 'temaki', nom: 'Temaki', n: temaki.length, p: fourchette(temaki) },
+  { id: 'chauds', nom: 'Plats chauds', n: chauds.length, p: fourchette(chauds) },
+  { id: 'salades', nom: 'Salades', n: salades.length, p: fourchette(salades) },
+  { id: 'boissons', nom: 'Bières et boissons', n: bieres.length + boissons.length, p: fourchette([...bieres, ...boissons]) },
+];
+const chir = menus.find((m) => m.nom === 'Chirashi bowl')!;
+const matsu = menus.find((m) => m.nom === 'Menu Matsu')!;
+const find = (n: string) => chauds.find((p) => p.nom === n)!;
+const strip = [
+  { img: udonPoulet, plat: find('Nouilles udon au poulet'), alt: 'Nouilles udon sautées au poulet, parsemées de sésame' },
+  { img: gyoza, plat: find('Raviolis grillés'), alt: 'Raviolis grillés dorés posés sur une feuille de salade' },
+  { img: udonScampis, plat: find('Nouilles udon aux scampis'), alt: 'Nouilles udon sautées aux scampis' },
+  { img: tempura, plat: find('Tempura de crevettes'), alt: 'Crevettes en tempura autour d’une coupelle de sauce' },
+];
+---
+<Base title="Yayami Sushi · sushi japonais à emporter, Namur" description={`Nigiri, maki, temaki et plats chauds japonais, à emporter ou livrés. ${adresseLigne}.`} page="accueil">
+  <!-- Héros : plaque sans couture (photo 23) -->
+  <section data-motif="Héros" class="hero h-home" aria-labelledby="h1">
+    <div class="wrap h-home__grid">
+      <figure class="ph r-plaque h-home__ph">
+        <Image src={hero} alt="Un nigiri au saumon posé sur une surface noire qui le reflète" widths={[480, 760, 1060]} sizes="(min-width: 64rem) 58vw, 100vw" loading="eager" fetchpriority="high" />
+      </figure>
+      <div class="h-home__txt">
+        <p class="mark label">Yayami Sushi · Namur</p>
+        <h1 id="h1" class="display">Nigiri, maki, temaki.</h1>
+        <p class="lead muted">Et des plats chauds japonais. À emporter rue de Bruxelles 15, ou livrés chez vous.</p>
+        <div class="actions">
+          <a class="btn btn--plein" href={commande} rel="noopener">Commander en ligne</a>
+          <a class="btn btn--filet" href={telHref}>Appeler le {tel}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Registre : la carte en bref -->
+  <section data-motif="Registre" class="sec" aria-labelledby="h-carte">
+    <div class="wrap bref">
+      <div class="sec-head bref__head">
+        <p class="mark label">La carte</p>
+        <h2 id="h-carte" class="title">Sept rayons, une carte</h2>
+        <p class="muted prose">Chaque plat a son numéro, ses pièces et son prix. Tout est sur la page carte.</p>
+      </div>
+      <ul class="bref__list">
+        {familles.map((f) => (
+          <li>
+            <a href={`${base}carte/#${f.id}`}>
+              <span class="bref__nom">{f.nom}</span>
+              <span class="bref__n muted tnum">{f.n} choix</span>
+              <span class="bref__p tnum">{f.p}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Planche éditoriale asymétrique : deux assiettes (photo 02) -->
+  <section data-motif="Planche éditoriale asymétrique" class="sec spread" aria-labelledby="h-assiettes">
+    <div class="wrap spread__grid">
+      <figure class="ph ph--fondu r-vignette spread__ph reveal">
+        <Image src={chirashi} alt="Chirashi bowl : riz parsemé de sésame, saumon, crevettes, thon, avocat et omelette" widths={[480, 800, 1100]} sizes="(min-width: 64rem) 55vw, 100vw" />
+      </figure>
+      <div class="spread__txt">
+        <p class="mark label">Deux assiettes</p>
+        <h2 id="h-assiettes" class="sr">Deux assiettes de la carte</h2>
+        <article class="plate">
+          <h3 class="title">{chir.nom}</h3>
+          <p class="plate__p tnum">{chir.prix}</p>
+        </article>
+        <article class="plate">
+          <h3 class="title">{matsu.nom}</h3>
+          <p class="plate__p tnum">{matsu.prix}</p>
+          <ul class="compo muted">{matsu.compo.map((c) => <li>{c}</li>)}</ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bande média défilante : plats chauds -->
+  <section data-motif="Bande média défilante" class="sec strip" aria-labelledby="h-chauds">
+    <div class="wrap sec-head">
+      <p class="mark label">Plats chauds</p>
+      <h2 id="h-chauds" class="title">Nouilles, raviolis, tempura</h2>
+    </div>
+    <ul class="strip__rail" aria-label="Quatre plats chauds">
+      {strip.map((s) => (
+        <li>
+          <figure class="strip__fig">
+            <div class="ph ph--fondu r-vignette"><Image src={s.img} alt={s.alt} widths={[420, 640]} sizes="(min-width: 64rem) 24vw, 78vw" /></div>
+            <figcaption><span class="strip__nom">{s.plat.nom}</span><span class="tnum">{s.plat.prix}</span></figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Bande pleine largeur claire : commander -->
+  <section data-motif="Bande pleine largeur claire" class="bande" aria-labelledby="h-cmd">
+    <div class="wrap cmd">
+      <div>
+        <p class="mark label">Commander</p>
+        <h2 id="h-cmd" class="display cmd__t">Livré dès 30&nbsp;€.<br />−10&nbsp;% à emporter.</h2>
+      </div>
+      <div class="cmd__side">
+        <p>Livraison gratuite à partir de 30&nbsp;€ dans les codes postaux {offre.livraison.split('codes postaux ')[1]}. Dix pour cent de remise si vous venez chercher votre commande.</p>
+        <div class="actions">
+          <a class="btn btn--plein" href={commande} rel="noopener">Commander en ligne</a>
+          <a class="btn btn--filet" href={`${base}infos/`}>Horaires et adresse</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .h-home { padding-block: clamp(1.5rem, 1rem + 3vw, 4rem) clamp(3rem, 2rem + 4vw, 6rem); }
+  .h-home__grid { display: grid; }
+  .h-home__ph { width: min(100%, 1060px); justify-self: center; }
+  .h-home__txt { display: grid; gap: 1.5rem; position: relative; margin-top: -12%; padding-top: 2rem;
+    background: linear-gradient(to bottom, transparent, #000 2rem); }
+  @media (min-width: 64rem) {
+    .h-home__grid { grid-template-columns: repeat(12, 1fr); align-items: end; }
+    .h-home__ph { grid-column: 5 / -1; grid-row: 1; justify-self: end; }
+    .h-home__txt { grid-column: 1 / 7; grid-row: 1; margin: 0 0 6%; padding: 0; background: none; }
+  }
+
+  .bref { display: grid; gap: 2rem; }
+  @media (min-width: 64rem) { .bref { grid-template-columns: 5fr 7fr; gap: 4rem; } .bref__head { align-self: start; position: sticky; top: 7rem; } }
+  .bref__list { border-top: 1px solid var(--color-rule); }
+  .bref__list a {
+    display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'nom p' 'n p'; column-gap: 1rem; align-items: baseline;
+    padding-block: 1.15rem; border-bottom: 1px solid var(--color-rule); text-decoration: none; position: relative;
+  }
+  @media (min-width: 40rem) { .bref__list a { grid-template-columns: 1fr 6rem 11rem; grid-template-areas: 'nom n p'; } }
+  .bref__nom { grid-area: nom; font-family: var(--f-display); text-transform: uppercase; letter-spacing: .06em; font-size: clamp(1rem, .9rem + .4vw, 1.25rem); }
+  .bref__n { grid-area: n; font-size: .9375rem; }
+  .bref__p { grid-area: p; text-align: right; }
+  .bref__list a::after {
+    content: ''; position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; background: var(--color-bar);
+    transform: scaleX(0); transform-origin: left; transition: transform 220ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) { .bref__list a:hover::after { transform: scaleX(1); } }
+  .bref__list a:focus-visible::after { transform: scaleX(1); }
+
+  .spread__grid { display: grid; gap: 2.5rem; }
+  .spread__txt { display: grid; gap: 2.5rem; align-content: start; }
+  @media (min-width: 64rem) {
+    .spread__grid { grid-template-columns: repeat(12, 1fr); gap: 1.5rem; }
+    .spread__ph { grid-column: 1 / 8; }
+    .spread__txt { grid-column: 9 / -1; padding-top: 4rem; }
+  }
+  .plate { display: grid; gap: .5rem; border-top: 1px solid var(--color-rule); padding-top: 1.25rem; }
+  .plate__p { font-size: 1.25rem; font-weight: 400; }
+  .compo { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .9375rem; }
+  .compo li { white-space: nowrap; }
+
+  .strip__rail {
+    display: grid; grid-auto-flow: column; grid-auto-columns: min(78vw, 22rem); gap: 1.25rem;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad);
+    padding-inline: var(--pad); padding-bottom: 1rem; overscroll-behavior-x: contain;
+  }
+  .strip__rail > li { scroll-snap-align: start; }
+  @media (min-width: 64rem) {
+    .strip__rail { width: min(100% - 2 * var(--pad), var(--spacing-page)); margin-inline: auto; padding-inline: 0;
+      grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); overflow: visible; }
+    .strip__rail > li:nth-child(even) { margin-top: 4rem; }
+  }
+  .strip__fig figcaption { display: flex; justify-content: space-between; gap: 1rem; color: var(--color-paper); border-top: 1px solid var(--color-rule); padding-top: .75rem; }
+  .strip__nom { color: var(--color-paper); }
+  .strip__fig figcaption .tnum { color: var(--color-muted); }
+
+  .cmd { display: grid; gap: 2.5rem; padding-block: clamp(4rem, 2rem + 6vw, 8rem); }
+  .cmd__t { margin-top: 1.25rem; font-size: clamp(2rem, 1.3rem + 3vw, 3.75rem); }
+  .cmd__side { display: grid; gap: 1.75rem; align-content: end; max-width: 30rem; }
+  @media (min-width: 64rem) { .cmd { grid-template-columns: 7fr 5fr; gap: 4rem; } }
+</style>

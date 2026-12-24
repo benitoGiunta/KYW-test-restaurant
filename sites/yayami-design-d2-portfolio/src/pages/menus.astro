@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import Posed from '../components/Posed.astro';
+import lead from '../assets/photos/09-plateau-barquette.jpg';
+import matsu from '../assets/photos/03-menu-matsu.jpg';
+import chirashi from '../assets/photos/02-chirashi-bowl.jpg';
+import { menus, commande, telHref, telephone } from '../data/site';
+import type { ImageMetadata } from 'astro';
+
+const imgs: Record<string, { src: ImageMetadata; alt: string }> = {
+  'menu-matsu': { src: matsu, alt: 'Plateau du Menu Matsu' },
+  'chirashi-bowl': { src: chirashi, alt: 'Chirashi bowl' },
+};
+const pieces = (m: (typeof menus)[number]) => m.contenu.reduce((n, c) => n + (Number(c.n) || 0), 0);
+const tri = [...menus].sort((a, b) => Number(a.prix.replace(',', '.').replace(/[^\d.]/g, '')) - Number(b.prix.replace(',', '.').replace(/[^\d.]/g, '')));
+---
+<Base page="menus" title="Menus & boxes" description="Les menus et boxes de Yayami Sushi à Namur, du Menu Miyako (10 sushi) à la Sakana Box, avec leur composition et leur prix.">
+  <section class="head wrap">
+    <div class="head__txt">
+      <p class="label kicker"><span class="mark" aria-hidden="true"></span>Menus & boxes</p>
+      <h1 class="h1">Un plateau,<br />un prix.</h1>
+      <p class="prose">{menus.length} compositions, classées par prix. Le nombre de pièces est indiqué quand la composition le précise.</p>
+    </div>
+    <div class="head__img"><Posed src={lead} alt="Barquette de maki et california, wakame et avocat" ratio="4/3" sizes="(min-width: 860px) 45vw, 100vw" eager vt="hero" /></div>
+  </section>
+
+  <ol class="wrap list">
+    {tri.map((m, i) => (
+      <li class:list={['menu', imgs[m.id] && 'menu--img']} id={m.id}>
+        <div class="menu__head">
+          <span class="mono menu__n">{String(i + 1).padStart(2, '0')}</span>
+          <h2 class="h2 menu__name">{m.nom}</h2>
+          <p class="menu__price mono">{m.prix}</p>
+        </div>
+        {m.contenu.length > 0 ? (
+          <ul class="menu__items" aria-label={`Composition ${m.nom}`}>
+            {m.contenu.map((c) => <li><span class="mono">{c.n}</span><span>{c.quoi}</span></li>)}
+          </ul>
+        ) : <p class="menu__none">Composition affichée sur place et dans la commande en ligne.</p>}
+        {pieces(m) > 0 && <p class="label menu__total">{pieces(m)} pièces</p>}
+        {imgs[m.id] && <div class="menu__img"><Posed src={imgs[m.id].src} alt={imgs[m.id].alt} ratio="4/3" sizes="(min-width: 860px) 30vw, 100vw" /></div>}
+      </li>
+    ))}
+  </ol>
+
+  <section class="wrap cta">
+    <p class="h2">Commander un menu</p>
+    <div class="actions">
+      <a class="btn btn--primary" href={commande} rel="noopener">Commander en ligne <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn" href={telHref}>Appeler le {telephone}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { display: grid; gap: 32px var(--gutter); padding-block: 40px 96px; align-items: end; }
+  .head__txt { display: grid; gap: 22px; }
+  @media (min-width: 860px) { .head { grid-template-columns: 5fr 6fr; padding-top: 72px; } }
+
+  .list { border-top: 1px solid var(--line-soft); }
+  .menu { display: grid; gap: 18px 40px; padding-block: 40px; border-bottom: 1px solid var(--line-soft); grid-template-columns: 1fr; scroll-margin-top: 24px; }
+  .menu__head { display: grid; grid-template-columns: 2.6rem 1fr auto; align-items: baseline; gap: 14px; }
+  .menu__n { color: var(--ink-muted); font-size: var(--t-label); }
+  .menu__price { font-size: 1.125rem; }
+  .menu__items { display: grid; gap: 0; padding-left: calc(2.6rem + 14px); }
+  .menu__items li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; padding-block: 6px; color: var(--ink-muted); border-top: 1px solid color-mix(in oklab, var(--ink) 8%, transparent); }
+  .menu__items li .mono { color: var(--ink); }
+  .menu__none, .menu__total { padding-left: calc(2.6rem + 14px); color: var(--ink-muted); }
+  .menu__img { padding-left: calc(2.6rem + 14px); max-width: 520px; }
+  @media (min-width: 860px) {
+    .menu { grid-template-columns: 6fr 4fr 2fr; align-items: start; }
+    .menu__head { grid-column: 1; }
+    .menu__items, .menu__none { grid-column: 2; grid-row: 1 / span 2; padding-left: 0; }
+    .menu__total { grid-column: 3; grid-row: 1; padding-left: 0; text-align: right; }
+    .menu__img { grid-column: 1; padding-left: calc(2.6rem + 14px); }
+    .menu__price { grid-column: 3; }
+  }
+  .cta { display: grid; gap: 24px; padding-top: 96px; justify-items: start; }
+</style>

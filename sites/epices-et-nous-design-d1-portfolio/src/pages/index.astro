@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Reserver from '../components/Reserver.astro';
+import { R, u, prix } from '../data';
+import facade from '../assets/13-facade.jpg';
+import biche from '../assets/11-plat-biche-carottes.jpg';
+import saumon from '../assets/08-cuisine-saumon-tranche.jpg';
+import salle from '../assets/05-salle-avant.jpg';
+const all = R.carte.flatMap((c) => c.plats);
+const pick = ['Filet de biche du Pays', 'Ris de veau', 'Saint-Jacques de Dieppe', 'Coucou de Malines'].map((n) => all.find((p) => p.nom === n)!);
+---
+<Base title="Épices & Nous · restaurant à Erpent (Namur)" description={`${R.nom}, ${R.baseline}. Cuisine de saison à Erpent, menu 3 services à 52 €.`} current="accueil">
+  <section class="hero" aria-labelledby="h-nom">
+    <div class="hero-text">
+      <h1 id="h-nom" class="display">épices <span class="amp">&amp;</span> nous</h1>
+      <p class="lead">{R.baseline}.</p>
+      <p class="soft">Cuisine française de saison, aux touches d'épices, à Erpent (Namur).</p>
+      <a class="btn" href={R.reservation.url} rel="noopener">Réserver une table</a>
+    </div>
+    <Photo class="hero-ph" src={facade} ratio="32" priority pos="50% 14%"
+      alt="La façade d'Épices & Nous et son totem d'enseigne, sous un ciel bleu"
+      sizes="(min-width: 900px) 68vw, 100vw" widths={[480, 800, 1100]} />
+  </section>
+
+  <section class="section intro" aria-label="La maison en une phrase">
+    <div class="wrap grid">
+      <p class="intro-text">Depuis 1999, Denis et Sophie Delvigne accueillent leurs convives à Erpent. Lui en cuisine, elle en salle.</p>
+      <p class="intro-link"><a class="link" href={u('la-maison/')}>Leur histoire</a></p>
+    </div>
+  </section>
+
+  <section class="section sig" aria-labelledby="sig-t">
+    <div class="wrap grid">
+      <Photo class="sig-ph" src={biche} ratio="32" alt="Viande rouge tranchée, carottes et purées de couleur sur ardoise noire"
+        caption="Filet de biche du Pays, sauce poivrade" sizes="(min-width: 900px) 54vw, 100vw" />
+      <div class="sig-body">
+        <h2 id="sig-t" class="h2">Quelques plats de la carte</h2>
+        <ul class="sig-list">
+          {pick.map((p) => (
+            <li><span class="sig-nom">{p.nom}</span><span class="num sig-prix">{prix(p.prix)}</span></li>
+          ))}
+        </ul>
+        <p class="soft">Ou le menu 3 services à <span class="num">52 €</span>, servi par table entière.</p>
+        <p><a class="link" href={u('carte/')}>Toute la carte et le menu</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-label="En cuisine">
+    <Photo class="band-ph" src={saumon} ratio="219" pos="50% 45%" alt="Mains tranchant un saumon frais en cuisine" sizes="100vw" />
+    <div class="wrap">
+      <p class="band-cap">Produits frais et locaux, cuisine de saison.</p>
+    </div>
+  </section>
+
+  <section class="section salle" aria-labelledby="salle-t">
+    <div class="wrap grid">
+      <div class="salle-body">
+        <h2 id="salle-t" class="h2">Épices, et nous</h2>
+        <p class="measure">Le nom dit les deux choses qui tiennent la maison : la passion de Denis pour les épices, et le goût de recevoir. Sophie vous accueille en salle ; la table est faite pour prendre son temps.</p>
+      </div>
+      <Photo class="salle-ph" src={salle} ratio="45" alt="La salle avant, tables dressées de nappes blanches et luminaire" sizes="(min-width: 900px) 34vw, 100vw" widths={[480, 800, 1200]} />
+    </div>
+  </section>
+
+  <Reserver />
+</Base>
+
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 8px; }
+  .hero-text { padding: 28px var(--margin) 0; display: grid; gap: 18px; justify-items: start; order: 2; }
+  :global(.hero-ph) { order: 1; }
+  .amp { color: var(--color-ink-soft); }
+  :global(.hero-ph img) { aspect-ratio: 4 / 5; }
+  @media (min-width: 600px) and (max-width: 899px) { :global(.hero-ph img) { aspect-ratio: 3 / 2; } }
+  @media (min-width: 900px) {
+    .hero { grid-template-columns: minmax(0, 32fr) minmax(0, 68fr); align-items: end; column-gap: var(--gutter); padding-top: 16px; }
+    .hero-text { order: 1; padding: 0 0 8px max(var(--margin), calc((100vw - var(--max)) / 2)); gap: 24px; }
+    :global(.hero-ph img) { aspect-ratio: 3 / 2; }
+  }
+  .intro-text { grid-column: 3 / span 9; font-size: clamp(28px, 3.4vw, 46px); line-height: 1.18; letter-spacing: -0.02em; font-weight: 400; text-wrap: balance; }
+  .intro-link { grid-column: 3 / span 9; margin-top: 28px; }
+  .sig .grid { align-items: center; row-gap: 40px; }
+  :global(.sig-ph) { grid-column: 1 / span 7; }
+  .sig-body { grid-column: 9 / span 4; display: grid; gap: 24px; }
+  .sig-list li { display: flex; justify-content: space-between; gap: 16px; padding-block: 12px; font-size: 19px; }
+  .sig-nom { font-weight: 500; }
+  .band-cap { padding-top: 16px; font-size: 16px; color: var(--color-ink-soft); }
+  .salle { background: var(--color-stone); margin-top: var(--section-y); }
+  .salle .grid { align-items: center; row-gap: 40px; }
+  .salle-body { grid-column: 2 / span 5; display: grid; gap: 24px; }
+  :global(.salle-ph) { grid-column: 8 / span 4; }
+  @media (max-width: 899px) {
+    .intro-text, .intro-link, :global(.sig-ph), .sig-body, .salle-body, :global(.salle-ph) { grid-column: 1 / -1; }
+    :global(.band-ph img) { aspect-ratio: 3 / 2; }
+  }
+</style>

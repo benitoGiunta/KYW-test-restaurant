@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import planchette from '../assets/02-planchette-table-vue.jpg';
+import bieres from '../assets/06-bieres-trappistes.jpg';
+import { resto } from '../data';
+
+const rubriques = [
+  {
+    id: 'manger', titre: 'À manger',
+    lignes: [
+      { nom: 'Apéro planchette', desc: 'Servi du jeudi soir au dimanche midi.', val: 'jeu. soir – dim. midi' },
+      { nom: 'Plat du jour maison', desc: 'Par exemple : parmigiana, tagliatelles fraîches, filet de poulet mariné.', val: 'sur réservation' },
+      { nom: 'Parmigiana', desc: 'À la saison des tomates et des aubergines.', val: 'en saison' },
+      { nom: 'Alternative végétarienne', desc: 'Prévue à chaque plat.', val: 'à chaque plat' },
+    ],
+    photo: { src: planchette, ratio: '43', pos: '40% 78%', alt: "La planchette apéro sur ardoise : petite salade, légumes croquants, tartinade, et un verre de jus, sur une table de la terrasse." },
+  },
+  {
+    id: 'boire', titre: 'À boire',
+    lignes: [
+      { nom: 'Bières régionales et trappistes', desc: 'Une sélection de bières de la région et de trappistes.', val: '' },
+      { nom: 'Softs de qualité', desc: '', val: '' },
+    ],
+    photo: { src: bieres, ratio: '169', pos: '50% 55%', alt: 'Huit bouteilles de bières trappistes alignées sur une table, feuillage en fond.' },
+  },
+] as const;
+---
+<Base page="carte" title="La carte · Escale en Vue !" description="La carte d'Escale en Vue ! à Dave : apéro planchette, plat du jour maison sur réservation, alternative végé, bières régionales et trappistes.">
+  <section class="carte-head" aria-labelledby="h1">
+    <div class="wrap">
+      <h1 id="h1">La carte</h1>
+      <p class="lede">Petites assiettes saisonnières, apéro planchette, bières régionales et trappistes. Prix affichés sur place.</p>
+    </div>
+  </section>
+
+  <div class="wrap carte">
+    <nav class="sommaire" aria-label="Rubriques de la carte">
+      <ul>
+        {rubriques.map((r) => <li><a href={`#${r.id}`}>{r.titre}</a></li>)}
+      </ul>
+    </nav>
+    <div class="rubriques">
+      {rubriques.map((r) => (
+        <section id={r.id} class={`rub rub-${r.photo.ratio}`} aria-labelledby={`h-${r.id}`}>
+          <h2 id={`h-${r.id}`}>{r.titre}</h2>
+          <div class="rub-body">
+            <dl class="lignes">
+              {r.lignes.map((l) => (
+                <div class="ligne">
+                  <dt>{l.nom}</dt>
+                  <dd class="val">{l.val}</dd>
+                  {l.desc && <dd class="desc">{l.desc}</dd>}
+                </div>
+              ))}
+            </dl>
+            <Photo src={r.photo.src} ratio={r.photo.ratio} pos={r.photo.pos} alt={r.photo.alt}
+              sizes="(max-width: 760px) 100vw, 280px" />
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="cta" aria-labelledby="h-cta">
+    <div class="wrap">
+      <div>
+        <h2 id="h-cta">Envie du plat du jour&nbsp;?</h2>
+        <p>Il se réserve par téléphone. La carte de la saison {resto.saison.annee} était servie en terrasse, du {resto.saison.debut} au {resto.saison.fin}.</p>
+      </div>
+      <a class="btn" href={resto.telHref}>Appeler le {resto.telephone}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .carte-head { padding-block: 96px 64px; }
+  .carte-head .lede { margin-top: 24px; max-width: 44ch; }
+
+  .carte { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 56px; padding-bottom: 96px; }
+  .sommaire { position: sticky; top: 24px; align-self: start; padding-top: 8px; }
+  .sommaire ul { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--color-olive); display: grid; gap: 4px; }
+  .sommaire a { display: inline-block; padding: 8px 0; font-family: var(--disp); font-weight: 600; font-size: 20px; text-decoration: none; color: var(--color-ink); }
+  @media (hover: hover) and (pointer: fine) { .sommaire a:hover { color: var(--color-olive-text); text-decoration: underline; } }
+
+  .rub { padding-block: 48px 56px; border-top: 1px solid var(--color-rule); scroll-margin-top: 24px; }
+  .rub:first-child { border-top: 0; padding-top: 0; }
+  .rub h2 { margin-bottom: 28px; }
+  .rub-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 48px; align-items: start; }
+  .lignes { margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-content: start; }
+  .ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; padding-block: 16px; border-bottom: 1px solid var(--color-rule); }
+  .ligne:nth-child(-n+2) { padding-top: 0; }
+  .ligne dt { font-family: var(--disp); font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+  .ligne .val { margin: 0; text-align: right; white-space: nowrap; font-weight: 600; font-size: 15px; color: var(--color-olive-text); font-variant-numeric: tabular-nums; padding-top: 4px; }
+  .ligne .desc { grid-column: 1 / -1; margin: 6px 0 0; color: var(--color-muted); max-width: 52ch; font-size: 17px; }
+
+  @media (max-width: 760px) {
+    .carte-head { padding-block: 56px 32px; }
+    .carte { grid-template-columns: 1fr; gap: 0; padding-bottom: 72px; }
+    .sommaire { top: 0; z-index: 2; background: var(--color-paper); border-bottom: 1px solid var(--color-rule); }
+    .sommaire ul { display: flex; gap: 24px; border-left: 0; padding: 0; }
+    .sommaire a { font-size: 17px; padding: 12px 0; }
+    .rub { padding-block: 40px 48px; }
+    .rub:first-child { padding-top: 40px; }
+    .rub-body { grid-template-columns: 1fr; gap: 32px; }
+    .lignes { grid-template-columns: 1fr; }
+    .ligne:nth-child(2) { padding-top: 16px; }
+    .ligne { column-gap: 12px; }
+    .ligne .val { font-size: 15px; padding-top: 3px; }
+  }
+</style>

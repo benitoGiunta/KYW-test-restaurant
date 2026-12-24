@@ -1,0 +1,85 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description: string;
+  og: string; // nom du fichier dans public/og/
+  page: 'accueil' | 'carte' | 'esprit' | 'infos';
+}
+const { title, description, og, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p: string) => `${base}${p}`;
+const site = Astro.site ? Astro.site.toString().replace(/\/$/, '') : '';
+const ogUrl = `${site}${u(`og/${og}`)}`;
+const pageUrl = `${site}${Astro.url.pathname}`;
+const nav = [
+  { href: u('carte/'), label: 'La carte', id: 'carte' },
+  { href: u('esprit/'), label: 'L’esprit', id: 'esprit' },
+  { href: u('infos/'), label: 'Infos pratiques', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f3f0ea" />
+    <link rel="preload" href={u('fonts/bricolage-latin.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:site_name" content="Café Fleuri" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Café Fleuri, Rue des Fossés Fleuris 38, Namur : composition typographique en bandes de couleur." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style is:inline set:html={`@font-face{font-family:"Bricolage Grotesque";src:url("${u('fonts/bricolage-latin.woff2')}") format("woff2");font-weight:300 800;font-stretch:75% 100%;font-display:swap}@font-face{font-family:"DM Mono";src:url("${u('fonts/dmmono-400-latin.woff2')}") format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"DM Mono";src:url("${u('fonts/dmmono-500-latin.woff2')}") format("woff2");font-weight:500;font-display:swap}`} />
+  </head>
+  <body data-page={page}>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <div class="entete__in">
+        <a class="marque" href={base} aria-label="Café Fleuri, accueil" aria-current={page === 'accueil' ? 'page' : undefined}>
+          <span class="marque__harpe" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="marque__nom">Café Fleuri</span>
+        </a>
+        <nav class="nav" aria-label="Navigation principale">
+          <ul class="nav__liste">
+            {nav.map((n) => (
+              <li><a class="nav__lien" href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <a class="entete__tel" href="tel:+3281658915"><span class="vh">Appeler le </span>+32 81 65 89 15</a>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <footer class="pied">
+      <div class="pied__in">
+        <p class="pied__nom">Café Fleuri</p>
+        <address class="pied__adr">
+          Rue des Fossés Fleuris 38<br />5000 Namur<br />
+          <a class="lien lien--clair" href="tel:+3281658915">+32 81 65 89 15</a>
+        </address>
+        <p class="pied__note">Horaires et réservations par téléphone.<br />Prix affichés sur place.</p>
+        <ul class="pied__nav" aria-label="Pages">
+          <li><a class="lien lien--clair" href={base}>Accueil</a></li>
+          {nav.map((n) => <li><a class="lien lien--clair" href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </div>
+    </footer>
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </body>
+</html>

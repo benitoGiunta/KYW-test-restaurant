@@ -1,0 +1,13 @@
+# Feuille et Braise
+
+*Philosophie de direction artistique (canvas-design), écrite avant le code.*
+
+**Le mouvement.** Une feuille imprimée, blanche et tendue, que le feu a entamée par endroits. Rien n'est peint : la chaleur n'apparaît qu'à travers des découpes, comme si l'on regardait les braises par une déchirure du papier. La feuille est l'ordre, la braise est la vie qui passe dessous. Chaque surface doit sembler composée à la main, au millimètre, par quelqu'un qui a passé des nuits sur des épreuves d'imprimerie : un travail méticuleux, d'une précision de maître, où rien n'est laissé au hasard.
+
+**Espace et forme.** L'espace s'organise comme une carte imprimée : des colonnes strictes, des filets d'un pixel, des repères de coupe aux angles qui rappellent que tout ceci est une épreuve avant le massicot. Une seule forme organique a le droit de rompre la grille : la flamme déchirée, toujours la même silhouette, jamais redessinée, toujours découpée. Elle porte l'image ; la grille porte le texte. La tension entre la règle et la déchirure est le sujet même de l'œuvre, et cet équilibre doit sembler le fruit d'innombrables ajustements patients.
+
+**Couleur et matière.** Quatre états de la combustion, pas davantage : le papier (blanc à peine chaud), l'encre (un noir de charbon), l'ocre d'une flamme passée, la braise rouge sombre. Les couleurs vives du feu restent prisonnières des photographies ; à plat, on n'emploie que l'ocre pour la marque et la braise pour ce qui se touche. La matière est celle du papier couché mat : aucune ombre portée, aucun dégradé décoratif, aucune lueur artificielle. La retenue chromatique doit se lire comme une décision d'expert, pas comme une économie.
+
+**Échelle et rythme.** Le rythme est celui d'une liste qu'on lit du doigt : un nom en gras, une ligne en romain, un chiffre aligné à droite, un filet. La répétition patiente de cette cellule fabrique la page ; la variation vient de l'échelle, quand un seul mot, un seul chiffre, monte soudain à la taille d'une affiche. Les grands écarts d'échelle sont rares et donc précieux ; les petits textes sont vraiment petits, nets, espacés avec soin.
+
+**Composition et hiérarchie.** L'œil entre par la déchirure (l'image), sort par le chiffre (le prix, l'heure, la date), et le texte courant fait le lien. Une étiquette verticale, posée dans la marge comme un tampon d'atelier, dit où l'on est. Le texte reste rare et essentiel : des mots d'inventaire plutôt que des phrases de réclame. L'ensemble doit pouvoir être affiché au mur d'une imprimerie comme la preuve d'un savoir-faire : composé, vérifié, recomposé, jusqu'à ce qu'il ne reste que l'indispensable, exécuté avec une attention minutieuse, au niveau des meilleurs.

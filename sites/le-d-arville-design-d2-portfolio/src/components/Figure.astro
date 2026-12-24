@@ -1,0 +1,20 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  src: ImageMetadata; alt: string; fig?: string; caption?: string;
+  sizes?: string; widths?: number[]; eager?: boolean; hero?: boolean; class?: string; ratio?: string; position?: string;
+}
+const { src, alt, fig, caption, sizes = '(min-width: 1000px) 50vw, 100vw', widths = [480, 800, 1200, 1600], eager = false, hero = false, class: cls = '', ratio, position } = Astro.props;
+const style = [ratio ? `--ratio:${ratio}` : '', position ? `--pos:${position}` : ''].filter(Boolean).join(';');
+---
+<figure class={`fig ${hero ? 'fig--hero' : ''} ${cls}`} style={style || undefined}>
+  <div class="fig__media">
+    <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={widths} sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding={eager ? 'sync' : 'async'} quality={72} />
+    <slot />
+  </div>
+  {(fig || caption) && (
+    <figcaption class="fig__cap"><span class="label">{fig}</span>{caption && <span>{caption}</span>}</figcaption>
+  )}
+</figure>

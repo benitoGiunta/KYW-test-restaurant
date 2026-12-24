@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import Appel from '../components/Appel.astro';
+
+const horaires = [
+  { jour: 'Lundi', plage: null, idx: 1 },
+  { jour: 'Mardi', plage: null, idx: 2 },
+  { jour: 'Mercredi', plage: '9 h 30 – 15 h 30', idx: 3 },
+  { jour: 'Jeudi', plage: '9 h 30 – 15 h 30', idx: 4 },
+  { jour: 'Vendredi', plage: '9 h 30 – 15 h 30', idx: 5 },
+  { jour: 'Samedi', plage: '9 h 30 – 15 h 30', idx: 6 },
+  { jour: 'Dimanche', plage: '9 h 30 – 15 h 30', idx: 0 },
+];
+const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent("Le Brunchist, Place d'Armes 8, 5000 Namur");
+
+// Assiette-horloge (cadran de 12 h) : le jaune couvre 9 h 30 → 15 h 30, soit une demi-assiette.
+const c = 120, rJaune = 78;
+const pt = (h: number, r: number) => {
+  const a = ((h % 12) / 12) * 2 * Math.PI;
+  return [c + r * Math.sin(a), c - r * Math.cos(a)].map((v) => +v.toFixed(2));
+};
+const [x1, y1] = pt(9.5, rJaune);
+const [x2, y2] = pt(15.5, rJaune);
+const secteur = `M${c} ${c} L${x1} ${y1} A${rJaune} ${rJaune} 0 0 1 ${x2} ${y2} Z`;
+const [lx1, ly1] = pt(9.5, 104);
+const [lx2, ly2] = pt(15.5, 104);
+---
+<Base
+  page="infos"
+  title="Infos pratiques du Brunchist : horaires, adresse, téléphone"
+  description="Le Brunchist, Place d’Armes 8 à Namur : ouvert du mercredi au dimanche de 9 h 30 à 15 h 30. Téléphone, itinéraire et réseaux."
+>
+  <section class="section bg-neutral" aria-labelledby="titre">
+    <div class="wrap g12 infos-tete">
+      <h1 id="titre" class="h1 infos-tete__titre">Place d’Armes 8, <span class="nowrap">5000 Namur</span></h1>
+      <div class="infos-tete__texte">
+        <p class="lead">Le Brunchist est au centre de Namur. Pour une question ou une table, le plus simple est d’appeler.</p>
+        <p><a class="btn" href="tel:+32474069227">Appeler le <span class="nowrap">+32 474 06 92 27</span></a></p>
+        <ul class="liens-secondaires">
+          <li><a href={maps} rel="noopener">Itinéraire dans Google Maps</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-avocado" aria-labelledby="horaires-titre">
+    <div class="wrap g12 horaires">
+      <div class="horaires__texte">
+        <h2 id="horaires-titre" class="h2">Horaires</h2>
+        <p class="aujourdhui" data-aujourdhui hidden></p>
+        <table class="horaires__table">
+          <caption class="visually-hidden">Horaires d’ouverture du Brunchist</caption>
+          <tbody>
+            {horaires.map((h) => (
+              <tr data-jour={h.idx}>
+                <th scope="row">{h.jour}</th>
+                <td>{h.plage ? <span class="nowrap">{h.plage}</span> : 'Fermé'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <figure class="horloge">
+        <svg viewBox="-56 -8 352 256" aria-hidden="true" focusable="false">
+          <circle class="f-por" cx={c} cy={c} r="118" />
+          <circle class="f-shade" cx={c} cy={c} r="92" />
+          <path class="f-yolk" d={secteur} />
+          <text class="horloge__label" x={lx1 - 4} y={ly1 + 4} text-anchor="end">9 h 30</text>
+          <text class="horloge__label" x={lx2 + 4} y={ly2 + 4} text-anchor="start">15 h 30</text>
+        </svg>
+        <figcaption>L’assiette des jours d’ouverture : le jaune couvre la demi-journée du brunch, <span class="nowrap">de 9 h 30 à 15 h 30</span>.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section bg-neutral" aria-labelledby="suivre-titre">
+    <div class="wrap g12 suivre">
+      <h2 id="suivre-titre" class="h2 suivre__titre">Le Brunchist en ligne</h2>
+      <ul class="suivre__liens" role="list">
+        <li><a class="lien-fort" href="https://www.instagram.com/lebrunchist/" rel="noopener">Instagram</a> <span>@lebrunchist</span></li>
+        <li><a class="lien-fort" href="https://www.facebook.com/Lebrunchist" rel="noopener">Facebook</a> <span>Lebrunchist</span></li>
+        <li><a class="lien-fort" href="https://lebrunchist.com" rel="noopener">lebrunchist.com</a> <span>le site de la maison</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <Appel titre="À tout à l’heure." tone="yolk" />
+</Base>
+
+<script>
+  // Amélioration progressive : ligne « aujourd'hui » et ligne du jour soulignée, à l'heure de Bruxelles.
+  const el = document.querySelector<HTMLElement>('[data-aujourdhui]');
+  if (el) {
+    const parts = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', weekday: 'long', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+    const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    const idx = jours.indexOf(get('weekday').toLowerCase());
+    const min = Number(get('hour')) * 60 + Number(get('minute'));
+    const ouvertJour = idx === 0 || idx >= 3;
+    let txt: string;
+    if (!ouvertJour) txt = `Aujourd’hui, ${jours[idx]} : fermé. Réouverture mercredi à 9 h 30.`;
+    else if (min < 570) txt = `Aujourd’hui, ${jours[idx]} : ouverture à 9 h 30.`;
+    else if (min < 930) txt = `Aujourd’hui, ${jours[idx]} : ouvert jusqu’à 15 h 30.`;
+    else txt = idx === 0 ? 'Fermé pour aujourd’hui. Réouverture mercredi à 9 h 30.' : 'Fermé pour aujourd’hui. Réouverture demain à 9 h 30.';
+    if (idx >= 0) {
+      el.textContent = txt;
+      el.hidden = false;
+      document.querySelector(`tr[data-jour="${idx}"]`)?.classList.add('est-aujourdhui');
+    }
+  }
+</script>

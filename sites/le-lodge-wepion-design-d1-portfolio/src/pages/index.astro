@@ -1,0 +1,179 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import { barestho, erpent, incendie, adresseWepion, citation, plat, fmtPrix } from '../lib/lodge';
+import nuit from '../assets/08-facade-nuit.jpg';
+import salle from '../assets/05-salle-vue-meuse.jpg';
+import dessert from '../assets/04-dessert-coupelle.jpg';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// 4 plats signature (specialites de donnees.json), prix lus dans la carte.
+const signatures = [
+  'Les boulettes maison',
+  'Le vol-au-vent maison',
+  'Croquettes de crevettes grises',
+  "L'Italien",
+].map((n) => ({ ...plat(n), affiche: n === "L'Italien" ? "Le tartare à l'italienne" : n }));
+// Prénom et initiale seulement : l'auteur figure ainsi sur la plateforme d'avis.
+const auteur = citation.source.split(',')[1]?.trim();
+---
+<Base
+  title="Le Lodge Wépion — brasserie, restaurant et tea-room au bord de la Meuse"
+  description="Le Lodge, brasserie familiale de Wépion au bord de la Meuse. L'équipe vous reçoit au Wine & More à Erpent, 6 jours sur 7."
+  current="accueil"
+  overlay
+>
+  <section class="home-hero" aria-labelledby="titre-accueil">
+    <Picture
+      src={nuit}
+      formats={['avif', 'webp']}
+      widths={[640, 960, 1280, 1600, 2400]}
+      sizes="100vw"
+      alt="La façade du Lodge éclairée à la tombée de la nuit, vue depuis la berge de la Meuse"
+      loading="eager"
+      fetchpriority="high"
+      class="home-hero-img"
+    />
+    <div class="home-hero-text wrap">
+      <h1 id="titre-accueil">Le Lodge, brasserie au bord de la Meuse</h1>
+      <p class="home-hero-sub">Brasserie, restaurant et tea-room de Wépion</p>
+    </div>
+  </section>
+
+  <section class="berge annonce" aria-labelledby="titre-annonce">
+    <div class="wrap annonce-grid">
+      <div class="annonce-main">
+        <p class="label muted">Aujourd'hui</p>
+        <h2 id="titre-annonce">L'équipe du Lodge vous reçoit à Erpent</h2>
+        <p class="lede">
+          Depuis l'incendie du {incendie}, la maison de Wépion est fermée. En attendant le retour au bord de l'eau,
+          toute l'équipe vous accueille au {erpent.lieu}, {erpent.adresse}, {erpent.jours}.
+        </p>
+        <div class="annonce-actions">
+          <a class="btn" href={barestho} rel="noopener">Réserver au {erpent.lieu}</a>
+          <p>ou au <a class="num" href={erpent.telHref}>{erpent.tel}</a></p>
+        </div>
+      </div>
+      <aside class="annonce-aside" aria-label="À Wépion">
+        <h3>À Wépion</h3>
+        <p class="muted">{adresseWepion.replace(', 5100 Wépion (Namur)', '')} : le retour au bord de la Meuse se prépare.</p>
+        <a class="link-arrow" href={`${base}la-maison/`}>Ce qui s'est passé</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section signatures" aria-labelledby="titre-signatures">
+    <div class="wrap sig-grid">
+      <div class="sig-intro">
+        <h2 id="titre-signatures">Des classiques de brasserie, faits maison</h2>
+        <p class="muted">L'après-midi, place au tea-room : crêpes, gaufres et glaces.</p>
+      </div>
+      <div class="sig-list">
+        <ul>
+          {signatures.map((p) => (
+            <li>
+              <p class="sig-nom">{p.affiche}</p>
+              <p class="sig-prix num">{fmtPrix(p.prix)}</p>
+              {p.description && <p class="sig-desc muted">{p.description.replace(/\s*\(.*\)$/, '')}</p>}
+            </li>
+          ))}
+        </ul>
+        <a class="link-arrow" href={`${base}carte/`}>Toute la carte</a>
+      </div>
+    </div>
+  </section>
+
+  <figure class="plein-cadre">
+    <Picture
+      src={salle}
+      formats={['avif', 'webp']}
+      widths={[640, 960, 1280, 1600, 2400]}
+      sizes="100vw"
+      alt="Tables dressées le long des grandes fenêtres, la Meuse en contrebas"
+      class="photo-img r-16x9"
+    />
+    <figcaption class="wrap">
+      <q>{citation.texte}</q> <span class="muted">{auteur}, avis client</span>
+    </figcaption>
+  </figure>
+
+  <section class="section maison" aria-labelledby="titre-maison">
+    <div class="wrap maison-grid">
+      <figure class="photo arch r-4x5 maison-photo">
+        <Picture
+          src={dessert}
+          formats={['avif', 'webp']}
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 900px) 38vw, 90vw"
+          alt="Dessert maison en coupelle, crème et fruits rouges, biscuit planté"
+          class="photo-img"
+        />
+      </figure>
+      <div class="maison-text">
+        <h2 id="titre-maison">Fait maison, avec des produits d'ici</h2>
+        <p class="lede">Les desserts, les sauces et le sirop de sureau de Wépion sont faits maison.</p>
+        <p>
+          Dans les assiettes : le fromage de Chimay Poteaupré, le porc qualité Ardenne, la truite d'Annevoie,
+          le canard de la Ferme de la Sauvenière et les glaces Pagotini.
+        </p>
+        <p class="muted">Une règle de la maison : une table, une addition.</p>
+      </div>
+    </div>
+  </section>
+
+  <CtaFinal />
+</Base>
+
+<style>
+  .home-hero { position: relative; color: #fff; background: #0f1a2e; }
+  .home-hero :global(img) { inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 62% 50%; filter: var(--photo-filter); }
+  .home-hero::after { content: ""; position: absolute; inset: 0 0 auto; block-size: 60%; background: linear-gradient(rgb(8 14 28 / 0.38), rgb(8 14 28 / 0)); pointer-events: none; }
+  .home-hero-text { position: absolute; inset-inline: 0; inset-block-start: clamp(96px, 13vw, 150px); z-index: 1; }
+  .home-hero h1 { color: #fff; max-inline-size: 11ch; }
+  .home-hero-sub { margin-block-start: 1rem; font-size: var(--text-body-lg); font-weight: 500; }
+  /* Mobile : la façade éclairée occupe le milieu de la photo, le titre passe sous la photo (fond anthracite). */
+  @media (max-width: 899px) {
+    .home-hero { background: var(--color-primary); }
+    .home-hero::after { block-size: 30%; }
+    .home-hero-text { position: static; padding-block: 24px 36px; }
+    .home-hero h1 { font-size: 2.625rem; max-inline-size: none; }
+  }
+  @media (min-width: 900px) {
+    .home-hero :global(img) { aspect-ratio: 16 / 9; object-position: 50% 60%; }
+    .home-hero h1 { max-inline-size: 13ch; }
+  }
+
+  .annonce { padding-block: clamp(64px, 8vw, 112px); }
+  .annonce-grid { display: grid; gap: 3rem; }
+  .annonce-main > * + * { margin-block-start: 1.25rem; }
+  .annonce-main h2 { max-inline-size: 16ch; }
+  .annonce-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding-block-start: 0.5rem; }
+  .annonce-actions a.num { font-weight: 600; }
+  .annonce-aside > * + * { margin-block-start: 0.75rem; }
+  @media (min-width: 900px) {
+    .annonce-grid { grid-template-columns: 8fr 3fr; column-gap: 8%; align-items: end; }
+    .annonce-aside { border-inline-start: 1px solid var(--color-line); padding-inline-start: 2rem; }
+  }
+
+  .sig-grid { display: grid; gap: 2.5rem; }
+  .sig-intro > * + * { margin-block-start: 1.25rem; }
+  .sig-list ul { margin: 0 0 2rem; padding: 0; list-style: none; }
+  .sig-list li { display: grid; grid-template-columns: 1fr auto; column-gap: 1.5rem; padding-block: 1.1rem; border-block-end: 1px solid var(--color-line); }
+  .sig-list li:first-child { border-block-start: 1px solid var(--color-line); }
+  .sig-nom { font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem); font-weight: 600; line-height: 1.2; font-stretch: 90%; }
+  .sig-prix { font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem); font-weight: 500; }
+  .sig-desc { grid-column: 1 / -1; margin-block-start: 0.25rem; }
+  @media (min-width: 900px) { .sig-grid { grid-template-columns: 4fr 7fr; column-gap: 8%; } }
+
+  .plein-cadre { margin: 0; }
+  .plein-cadre :global(img) { inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; filter: var(--photo-filter); }
+  .plein-cadre figcaption { margin-block-start: 1.25rem; font-size: var(--text-body-lg); color: var(--color-primary); }
+  .plein-cadre q { quotes: "« " " »"; }
+
+  .maison-grid { display: grid; gap: 2.5rem; align-items: center; }
+  .maison-text > * + * { margin-block-start: 1.25rem; }
+  .maison-text p { max-inline-size: 56ch; }
+  .maison-photo { max-inline-size: 520px; }
+  @media (min-width: 900px) { .maison-grid { grid-template-columns: 5fr 6fr; column-gap: 8%; } }
+</style>

@@ -1,0 +1,64 @@
+---
+// Photo en plein cintre. Avec `dial`, la table d'orientation graduée entoure l'arche (héros).
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  ratio?: string;          // ex. '4 / 5'
+  hero?: boolean;          // image LCP : eager + fetchpriority high + nom de transition partagé
+  dial?: boolean;
+  caption?: string;
+  sizes?: string;
+  position?: string;       // object-position
+  class?: string;
+}
+const { src, alt, ratio = '4 / 5', hero = false, dial = false, caption, sizes = '(min-width: 1024px) 40vw, 90vw', position = '50% 50%', class: cls = '' } = Astro.props;
+
+// Graduations : 0° à 180°, marque longue tous les 5°, légende tous les 30°.
+const W = 1000, H = 525, cx = 500, cy = 525, R0 = 452;
+const ticks = Array.from({ length: 181 }, (_, deg) => {
+  const a = Math.PI + (deg * Math.PI) / 180;
+  const L = deg % 5 ? 10 : deg % 30 ? 18 : 28;
+  const r1 = R0, r2 = R0 + L;
+  return {
+    deg, five: deg % 5 === 0,
+    x1: cx + r1 * Math.cos(a), y1: cy + r1 * Math.sin(a),
+    x2: cx + r2 * Math.cos(a), y2: cy + r2 * Math.sin(a),
+  };
+});
+const labels = [0, 30, 60, 90, 120, 150, 180].map((deg) => {
+  const a = Math.PI + (deg * Math.PI) / 180, r = R0 + 50;
+  return { deg, x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+});
+const sunA = Math.PI + (128 * Math.PI) / 180;
+const sun = { x: cx + (R0 - 13) * Math.cos(sunA), y: cy + (R0 - 13) * Math.sin(sunA) };
+---
+<figure class:list={['arch', hero && 'arch--hero', cls]} style={`--ratio:${ratio}`}>
+  {dial && (
+    <svg class="dial" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+      {ticks.map((t) => (
+        <line class:list={['tick', t.five && 'tick--5']} x1={t.x1.toFixed(1)} y1={t.y1.toFixed(1)} x2={t.x2.toFixed(1)} y2={t.y2.toFixed(1)} style={`--i:${t.deg}`} />
+      ))}
+      <circle class="sun" cx={sun.x.toFixed(1)} cy={sun.y.toFixed(1)} r="11" />
+      {labels.map((l) => (
+        <text x={l.x.toFixed(1)} y={l.y.toFixed(1)} text-anchor="middle" dominant-baseline="middle">{String(l.deg).padStart(3, '0')}°</text>
+      ))}
+    </svg>
+  )}
+  <div class="arch__frame" style={`aspect-ratio:${ratio};${hero ? 'view-transition-name:heros;' : ''}`}>
+    <Picture
+      src={src}
+      alt={alt}
+      formats={['avif', 'webp']}
+      widths={[480, 768, 1024, 1400].filter((w) => w <= src.width)}
+      sizes={sizes}
+      loading={hero ? 'eager' : 'lazy'}
+      fetchpriority={hero ? 'high' : undefined}
+      decoding={hero ? 'sync' : 'async'}
+      style={`object-position:${position}`}
+    />
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

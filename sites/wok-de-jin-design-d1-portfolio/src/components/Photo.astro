@@ -1,0 +1,20 @@
+---
+// Photo du lieu : astro:assets (AVIF + WebP), un des trois ratios du DESIGN.md (4/3, 4/5, 21/9).
+import { Picture } from 'astro:assets';
+interface Props {
+  src: ImageMetadata; alt: string; ratio: '43' | '45' | '219';
+  sizes: string; priority?: boolean; pos?: string; class?: string; caption?: string;
+}
+const { src, alt, ratio, sizes, priority = false, pos = '50% 50%', class: cls = '', caption } = Astro.props;
+const widths = [640, 1024, 1440, 2048].filter((w) => w <= src.width);
+if (!widths.includes(src.width) && src.width < 2048) widths.push(src.width);
+---
+<figure class:list={['photo', `r${ratio}`, cls]}>
+  <Picture
+    src={src} alt={alt} formats={['avif']} fallbackFormat="webp" quality={68} widths={widths} sizes={sizes}
+    loading={priority ? 'eager' : 'lazy'} decoding={priority ? 'sync' : 'async'}
+    fetchpriority={priority ? 'high' : undefined}
+    style={`object-position:${pos}`}
+  />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

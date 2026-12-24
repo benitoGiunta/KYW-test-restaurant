@@ -1,0 +1,26 @@
+---
+// Le mur des horaires : 7 jours × 2 services. Mardi : niches éteintes. Aujourd'hui : niche jaune (script, amélioration progressive).
+import { jours } from '../data';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<div class:list={['mur', { 'mur--compact': compact }]}>
+  <table class="mur__table">
+    <caption class="sr-only">Horaires d'ouverture, midi et soir</caption>
+    <thead>
+      <tr><th scope="col"><span class="sr-only">Service</span></th>{jours.map((j) => <th scope="col" data-jour={j.long}><abbr title={j.long}>{j.court}</abbr></th>)}</tr>
+    </thead>
+    <tbody>
+      {(['midi', 'soir'] as const).map((s) => (
+        <tr>
+          <th scope="row">{s === 'midi' ? 'Midi' : 'Soir'}<span class="mur__heures">{s === 'midi' ? '12:00 – 14:00' : '18:00 – 22:30'}</span></th>
+          {jours.map((j) => (
+            <td class:list={['mur__niche', { 'is-ferme': !j[s] }]} data-jour={j.long}>
+              {j[s] ? <span class="mur__h">{j[s]}</span> : <span class="mur__f">Fermé</span>}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,100 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-doria.png';
+import fontUrl from '../assets/fonts/archivo-latin.woff2?url';
+import { telHref, telLocal, adresse, commune, email, facebook, tripadvisor, emporterUrl, jours, plages } from '../lib/donnees.js';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'vins' | 'adresse' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'vins', href: `${base}vins/`, label: 'Les vins' },
+  { id: 'adresse', href: `${base}adresse/`, label: 'L’adresse' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos pratiques' },
+];
+const court = { lundi: 'Lun', mardi: 'Mar', mercredi: 'Mer', jeudi: 'Jeu', vendredi: 'Ven', samedi: 'Sam', dimanche: 'Dim' };
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#36312C" />
+  <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+  <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header" data-header>
+    <div class="wrap header-inner">
+      <a class="site-logo" href={base} aria-label="Pizzeria Doria, accueil">
+        <Image src={logo} alt="" width={112} densities={[1, 2]} format="webp" loading="eager" />
+      </a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">Menu</button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          {liens.map((l) => (
+            <li><a href={l.href} aria-current={l.id === page ? 'page' : undefined}>{l.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="call" href={telHref}><span class="short">Appeler</span><span class="long">Réserver · {telLocal}</span></a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="site-foot" aria-label="Pizzeria Doria">
+    <div class="wrap grid">
+      <div class="f-a stack">
+        <h2>Pizzeria Doria</h2>
+        <p>{adresse}<br />{commune}</p>
+        <p><a href={telHref}>{telLocal}</a> · <a href={`mailto:${email}`}>{email}</a></p>
+      </div>
+      <div class="f-b">
+        <p class="plate"><span>Horaires</span></p>
+        <ul class="heures">
+          {jours.map((j) => { const p = plages(j); return (
+            <li><span class="j">{court[j]}</span> {p.ferme ? 'fermé' : [p.midi, p.soir].filter(Boolean).join(' · ')}</li>
+          ); })}
+        </ul>
+      </div>
+      <div class="f-c">
+        <p class="plate"><span>Ailleurs</span></p>
+        <ul>
+          <li><a href={emporterUrl} rel="noopener">Commander à emporter</a></li>
+          <li><a href={facebook} rel="noopener">Facebook</a></li>
+          <li><a href={tripadvisor} rel="noopener">Tripadvisor</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+
+  <script is:inline>
+    // Navigation (Modern Web Guidance « navbar ») : ligne large seulement si tout tient ; sans script, popover natif.
+    (function () {
+      var h = document.querySelector('[data-header]');
+      if (!h || !('ResizeObserver' in window)) return;
+      var inner = h.querySelector('.header-inner');
+      function fit() {
+        h.classList.add('is-wide');
+        if (inner.scrollWidth > inner.clientWidth + 1) h.classList.remove('is-wide');
+      }
+      new ResizeObserver(fit).observe(inner);
+      if (document.fonts) document.fonts.ready.then(fit);
+    })();
+  </script>
+</body>
+</html>

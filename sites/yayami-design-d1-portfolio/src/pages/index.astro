@@ -1,0 +1,84 @@
+---
+import { Image, Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import logo from '../assets/logo.png';
+import heros from '../assets/19-maki-assortiment-noir.jpg';
+import matsu from '../assets/03-menu-matsu.jpg';
+import barquette from '../assets/09-plateau-barquette.jpg';
+import { donnees, prix, description, sansNumero, commande } from '../lib/donnees';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const tous = [...donnees.menus, ...donnees.carte.flatMap((c) => c.plats)];
+const trouve = (nom: string) => tous.find((p) => sansNumero(p.nom) === nom)!;
+const specialites = ['Chirashi bowl', 'Menu Matsu', 'Nouilles udon aux scampis', 'Raviolis grillés'].map(trouve);
+const o = donnees.offre_pratique;
+const codes = (o.livraison.match(/\d{4}/g) || []).sort();
+const seuil = (o.livraison.match(/(\d+)\s*€/) || [])[1];
+---
+<Base page="accueil" title="Yayami Sushi — sushi japonais à emporter, rue de Bruxelles à Namur" description="Yayami Sushi, 15 rue de Bruxelles à Namur : nigiri, maki, temaki, chirashi et plats chauds, à emporter ou livrés. Commande en ligne.">
+  <section class="heros" aria-labelledby="heros-titre">
+    <div class="heros__titre">
+      <h1 id="heros-titre" class="heros__logo">
+        <Image src={logo} alt="Yayami Sushi" widths={[560, 840, 1120, 1672]} sizes="(min-width: 900px) 560px, 78vw" loading="eager" />
+      </h1>
+      <p class="heros__baseline" lang="en">{donnees.baseline}</p>
+    </div>
+    <Picture pictureAttributes={{ class: 'heros__image' }} src={heros} formats={['avif', 'webp']} widths={[640, 960, 1280]} sizes="(min-width: 900px) 64vw, 100vw" alt="Rangée de maki et de california roll au sésame sur fond noir" loading="eager" fetchpriority="high" />
+    <div class="heros__suite">
+      <p class="heros__texte">Sushi japonais et plats chauds, à emporter ou livrés, depuis le 15&nbsp;rue de Bruxelles à Namur.</p>
+      <p class="heros__actions">
+        <a class="bouton" href={commande} rel="noopener">Commander en ligne</a>
+        <a class="lien lien--clair" href={`${base}carte/`}>Voir la carte</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="manifeste" aria-labelledby="manifeste-titre">
+    <div class="enveloppe manifeste__grille">
+      <h2 id="manifeste-titre" class="manifeste__phrase">Nigiri, maki, temaki et chirashi. Au chaud, des nouilles udon sautées, du riz japonais et des raviolis grillés.</h2>
+      <div class="manifeste__note">
+        <p>Les nigiri se servent par deux pièces, les maki par trois ou par six&nbsp;; les menus et les box les assemblent.</p>
+        <p><a class="lien" href={`${base}cuisine/`}>La cuisine de Yayami</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="specialites" aria-labelledby="specialites-titre">
+    <div class="enveloppe specialites__grille">
+      <figure class="specialites__photo cadre cadre--43">
+        <Picture src={matsu} formats={['avif', 'webp']} widths={[480, 800, 1200, 1440]} sizes="(min-width: 900px) 58vw, 100vw" alt="Plateau du Menu Matsu : sushi saumon, thon, crevette, anguille et maki saumon" />
+        <figcaption>Menu Matsu</figcaption>
+      </figure>
+      <div class="specialites__texte">
+        <h2 id="specialites-titre">Les spécialités</h2>
+        <ul class="lignes">
+          {specialites.map((p) => (
+            <li class="ligne">
+              <span class="ligne__nom">{sansNumero(p.nom)}{p.description && <span class="ligne__desc">{description(p.description)}</span>}</span>
+              <span class="ligne__prix nombre">{prix(p.prix)}</span>
+            </li>
+          ))}
+        </ul>
+        <p><a class="lien" href={`${base}carte/`}>Toute la carte, nigiri à boissons</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bande-noire emporter" aria-labelledby="emporter-titre">
+    <div class="enveloppe emporter__grille">
+      <div class="emporter__texte">
+        <h2 id="emporter-titre">À emporter, ou livré</h2>
+        <p class="fait"><span class="fait__titre">−10&nbsp;% en venant chercher</span> votre commande sur place.</p>
+        <p class="fait"><span class="fait__titre">Livraison gratuite dès <span class="nombre">{seuil}&nbsp;€</span></span> dans les codes postaux {codes.slice(0, -1).join(', ')} et {codes.at(-1)}.</p>
+        <p><a class="lien lien--clair" href={`${base}infos/`}>Horaires, adresse et paiement</a></p>
+      </div>
+      <figure class="emporter__photo cadre cadre--43">
+        <Picture src={barquette} formats={['avif', 'webp']} widths={[480, 800, 1200, 1440]} sizes="(min-width: 900px) 46vw, 100vw" alt="Barquette de maki et de california, avocat, mangue et wasabi" />
+        <figcaption>Une barquette de maki et de california</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <CtaFinal titre="Passer commande" texte="Retrait sur place ou livraison, à commander en ligne ou par téléphone." />
+</Base>

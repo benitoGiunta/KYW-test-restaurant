@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import Mur from '../components/Mur.astro';
+import Horaires from '../components/Horaires.astro';
+import { Picture } from 'astro:assets';
+import salle from '../assets/01-salle-des-coffres.jpg';
+import { telHref, telAffiche, commandeUrl, pick, avis, adresseLigne, nbPizzas } from '../data/site';
+import d from '../data/donnees.json';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const plats = [
+  ...pick('Pizzas', ['Doria', 'Diego Armando Maradona', 'Margherita']),
+  ...pick('Viandes', ['Osso Buco Milanese']),
+];
+---
+<Base title="Pizzeria Doria · Pizzas et cuisine italienne dans la salle des coffres, Malonne" description="Pizzeria-trattoria familiale à Malonne (Namur), dans une ancienne banque restaurée : pizzas au fior di latte et tomate San Marzano, pâtes fraîches, viandes italiennes." og="accueil" page="accueil">
+  <section class="hero grille" aria-labelledby="titre">
+    <div class="hero__texte">
+      <p class="plaque plaque--cadre">N° 66 · Fond de Malonne · Namur</p>
+      <h1 id="titre" class="t-display">La pizzeria de la salle des coffres</h1>
+      <p class="chapo">{d.baseline}</p>
+      <p class="muted prose">Depuis mai 2023, Doria vous reçoit dans une ancienne banque restaurée. On y mange entouré des casiers de l'ancienne salle des coffres.</p>
+      <div class="actions">
+        <a class="bouton bouton--primaire" href={telHref}>Réserver au {telAffiche}</a>
+        <a class="bouton" href={base + 'carte/'}>Voir la carte <span class="fleche" aria-hidden="true">→</span></a>
+      </div>
+      <p class="hero__emporter">À emporter : <a class="lien" href={commandeUrl} rel="noopener">commander en ligne sur pizzy.be</a></p>
+    </div>
+    <figure class="photo hero__photo">
+      <div class="photo__cadre">
+        <Picture src={salle} alt="La salle des coffres : murs de casiers métalliques numérotés, tables en bois, chaises noires et carrelage de ciment." widths={[480, 640]} sizes="(max-width: 760px) 92vw, 40vw" loading="eager" fetchpriority="high" formats={['avif', 'webp']} />
+      </div>
+      <figcaption><span class="plaque plaque--sombre">Casier 01</span><span class="plaque plaque--sombre">Salle des coffres</span></figcaption>
+    </figure>
+  </section>
+
+  <Mur />
+
+  <section class="section" aria-labelledby="t-casiers">
+    <div class="entete-section">
+      <div>
+        <span class="plaque">01 · Dans les casiers</span>
+        <h2 id="t-casiers" class="t-h1">Quatre clés de la carte</h2>
+      </div>
+      <p class="prose muted" style="margin:0;max-width:44ch">{nbPizzas} pizzas au fior di latte et à la tomate San Marzano, des pâtes fraîches, des viandes italiennes. Fior di latte sans lactose sur demande.</p>
+    </div>
+    <ul class="casiers-plats">
+      {plats.map((p, i) => (
+        <li>
+          <a class={`casier${i === 0 ? ' casier--ouvert' : ''}`} href={`${base}carte/#${p.cat}`}>
+            <span class="plaque">{String(i + 1).padStart(3, '0')}</span>
+            <h3 class="t-h3">{p.nom === 'Doria' ? 'Pizza Doria' : p.nom}</h3>
+            <p class="desc">{p.desc}</p>
+            <p class="prix">{p.prix} <span class="fleche" aria-hidden="true">→</span></p>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="actions"><a class="bouton" href={base + 'carte/'}>Toute la carte <span class="fleche" aria-hidden="true">→</span></a></div>
+  </section>
+
+  <section class="section bande-noire" aria-labelledby="t-venir">
+    <div class="grille">
+      <div style="grid-column:1/-1" class="entete-section">
+        <div>
+          <span class="plaque">02 · Venir</span>
+          <h2 id="t-venir" class="t-h1">Ouvert cinq jours sur sept</h2>
+        </div>
+      </div>
+      <div style="grid-column:span 6" class="col-horaires">
+        <Horaires />
+      </div>
+      <div style="grid-column:8/span 5" class="col-venir">
+        <p class="t-h3">{adresseLigne}</p>
+        <p class="muted">Réservation par téléphone. Commande à emporter en ligne.</p>
+        <div class="actions">
+          <a class="bouton bouton--primaire" href={telHref}>Appeler le {telAffiche}</a>
+          <a class="bouton" href={base + 'infos/'}>Accès et contact <span class="fleche" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-avis">
+    <div class="entete-section">
+      <div>
+        <span class="plaque">03 · Ils sont passés au coffre</span>
+        <h2 id="t-avis" class="t-h1">Avis de clients</h2>
+      </div>
+    </div>
+    <ul class="avis">
+      {avis.map((a, i) => (
+        <li class="casier">
+          <span class="plaque">{String(i + 1).padStart(3, '0')}</span>
+          <blockquote lang={a.lang}>
+            <p class="t-h3">{a.titre}</p>
+            <p class="citation">« {a.texte} »</p>
+          </blockquote>
+          <p class="plaque">{a.auteur} · Tripadvisor · {a.date}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+<style>
+  @media (max-width: 760px) { .col-horaires, .col-venir { grid-column: 1 / -1 !important; } }
+</style>

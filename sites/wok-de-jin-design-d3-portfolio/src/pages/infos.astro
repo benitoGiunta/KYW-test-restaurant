@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Niche from '../components/Niche.astro';
+import { Image } from 'astro:assets';
+import { R, telHref, adresseLigne, villeLigne, horaires, itineraire, reservationReveillon } from '../data';
+import logo from '../assets/16-logo.png';
+import buffet from '../assets/17-salle-buffet.jpg';
+---
+<Base page="infos" title="Horaires, adresse et réservation · Wok de Jin, Jambes"
+  description="Wok de Jin, avenue du Bourgmestre Jean Materne 219, 5100 Jambes. Ouvert tous les jours sauf le mardi, 12:00-14:00 et 18:00-22:30. Réservation au 081 30 68 88.">
+
+  <!-- 1 · escalier vide (substitut graphique) -->
+  <section class="wrap mur-vide" aria-labelledby="t-infos">
+    <div class="panneau">
+      <h1 id="t-infos" class="t-xl">Infos pratiques</h1>
+      <address class="lead adresse">{adresseLigne}<br />{villeLigne}</address>
+      <div class="actions">
+        <a class="btn btn--rouge" href={telHref}>Appeler le {R.telephone}</a>
+        <a class="btn btn--trait" href={itineraire} rel="noopener">Itinéraire</a>
+      </div>
+    </div>
+    <div class="mur-vide__n n1" aria-hidden="true"><Image src={logo} alt="" width={240} height={240} loading="eager" /></div>
+    <div class="mur-vide__n n2" aria-hidden="true"></div>
+    <div class="mur-vide__n mur-vide__n--paysage n3" aria-hidden="true"></div>
+  </section>
+
+  <!-- 2 · tableau -->
+  <section class="section" aria-labelledby="t-horaires">
+    <div class="wrap">
+      <div class="panneau horaires-bloc">
+        <div>
+          <h2 id="t-horaires" class="t-lg">Horaires</h2>
+          <p class="muted" style="margin-top:var(--spacing-sm)">Midi et soir, tous les jours sauf le mardi.</p>
+        </div>
+        <table class="horaires">
+          <caption class="sr">Horaires d'ouverture par jour</caption>
+          <tbody>
+            {horaires.map((h) => (
+              <tr class={h.ferme ? 'ferme' : undefined}>
+                <th scope="row">{h.jour}</th>
+                <td>{h.ferme ? 'Fermé' : h.services.join('  ·  ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · spread -->
+  <section class="section section--releve" aria-labelledby="t-venir">
+    <div class="wrap spread">
+      <Niche src={buffet} alt="La salle et l'îlot du buffet" ratio="4/3" fx={50} fy={55}
+        sizes="(min-width: 1320px) 640px, (min-width: 768px) 48vw, calc(100vw - 48px)" />
+      <div class="spread__texte">
+        <h2 id="t-venir" class="t-lg">Venir</h2>
+        <address class="lead" style="margin-top:var(--spacing-md);font-style:normal">Wok de Jin<br />{adresseLigne}<br />{villeLigne}</address>
+        <p><a href={itineraire} rel="noopener">Ouvrir l'itinéraire dans Google Maps</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · bande -->
+  <section class="section section--serre" aria-labelledby="t-reserver">
+    <div class="wrap bande">
+      <div>
+        <h2 id="t-reserver" class="t-md">Réserver une table</h2>
+        <p class="muted" style="margin-top:var(--spacing-sm)">Par téléphone au {R.telephone}. Pour le réveillon du 31 décembre : <a href={reservationReveillon} rel="noopener">réservation en ligne</a>.</p>
+      </div>
+      <a class="btn btn--rouge" href={telHref}>Appeler le {R.telephone}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .adresse { font-style: normal; margin: var(--spacing-md) 0; }
+  .horaires-bloc { display: grid; gap: var(--spacing-lg); }
+  @media (min-width: 900px) { .horaires-bloc { grid-template-columns: 4fr 8fr; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

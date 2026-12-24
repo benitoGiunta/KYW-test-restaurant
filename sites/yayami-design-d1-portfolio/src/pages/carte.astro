@@ -1,0 +1,88 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import nigiri from '../assets/23-nigiri-saumon-noir.jpg';
+import maki from '../assets/01-maki-grille-wasabi.jpg';
+import chirashi from '../assets/02-chirashi-bowl.jpg';
+import udon from '../assets/10-udon-poulet.jpg';
+import salade from '../assets/17-salade-wakame.jpg';
+import biere from '../assets/22-biere-asahi.jpg';
+import ramune from '../assets/20-ramune.jpg';
+import { rubriques, prix, description } from '../lib/donnees';
+
+const photos: Record<string, { src: any; alt: string; legende: string; pos?: string }> = {
+  nigiri: { src: nigiri, alt: 'Nigiri au saumon sur fond noir', legende: 'Nigiri saumon' },
+  maki: { src: maki, alt: 'Maki au saumon grillé, wasabi et gingembre', legende: 'Maki saumon grillé' },
+  menus: { src: chirashi, alt: 'Chirashi bowl : riz, saumon, thon, crevettes, avocat et omelette', legende: 'Chirashi bowl' },
+  'plats-chauds': { src: udon, alt: 'Nouilles udon sautées au poulet et au sésame', legende: 'Nouilles udon au poulet' },
+  salades: { src: salade, alt: "Salade d'algues wakame et citron dans un bol", legende: "Salade d'algues" },
+  bieres: { src: biere, alt: 'Bouteille et verre de bière Asahi', legende: 'Asahi', pos: '50% 50%' },
+  boissons: { src: ramune, alt: 'Bouteille de limonade Ramune', legende: 'Ramune' },
+};
+const r = rubriques();
+---
+<Base page="carte" title="La carte — Yayami Sushi, Namur" description="La carte de Yayami Sushi à Namur : nigiri, maki, temaki, menus et box, plats chauds, salades, bières et boissons, avec les prix.">
+  <section class="tete" aria-labelledby="tete-titre">
+    <div class="enveloppe tete__grille">
+      <h1 id="tete-titre">La carte</h1>
+      <p class="tete__texte">Sushi, plats chauds, salades et boissons. Prix en euros, à emporter ou en livraison.</p>
+    </div>
+  </section>
+
+  <div class="carte enveloppe">
+    <nav class="sommaire" aria-label="Rubriques de la carte">
+      <ul>
+        {r.map((x) => <li><a href={`#${x.id}`}>{x.titre}</a></li>)}
+      </ul>
+    </nav>
+    <div class="carte__rubriques">
+      {r.map((x) => {
+        const ph = photos[x.id];
+        return (
+          <section class="rubrique" id={x.id} tabindex="-1" aria-labelledby={`t-${x.id}`}>
+            <div class="rubrique__tete">
+              <h2 id={`t-${x.id}`}>{x.titre}</h2>
+              {ph && (
+                <figure class="rubrique__photo cadre cadre--43">
+                  <Picture src={ph.src} formats={['avif', 'webp']} widths={[320, 480, 640, 1050]} sizes="(min-width: 1100px) 260px, (min-width: 700px) 30vw, 100vw" alt={ph.alt} style={ph.pos ? `object-position:${ph.pos}` : undefined} />
+                  <figcaption>{ph.legende}</figcaption>
+                </figure>
+              )}
+            </div>
+            <ul class:list={['lignes', 'lignes--deux', { 'lignes--compo': x.id === 'menus' }]}>
+              {x.plats.map((p) => (
+                <li class="ligne">
+                  <span class="ligne__nom">{p.nom}{p.description && <span class="ligne__desc">{description(p.description)}</span>}</span>
+                  <span class="ligne__prix nombre">{prix(p.prix)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  </div>
+
+  <CtaFinal titre="Faire son choix, puis commander" texte="La commande en ligne reprend toute la carte." />
+</Base>
+
+<script>
+  // Repli du sommaire actif : pose aria-current sur la rubrique visible (sans effet visuel requis, le CSS :target-current le fait aussi).
+  const liens = [...document.querySelectorAll<HTMLAnchorElement>('.sommaire a')];
+  const cibles = liens.map((a) => document.querySelector<HTMLElement>(a.hash)).filter(Boolean) as HTMLElement[];
+  if ('IntersectionObserver' in window && cibles.length) {
+    const vus = new Map<Element, boolean>();
+    const io = new IntersectionObserver((entrees) => {
+      entrees.forEach((e) => vus.set(e.target, e.isIntersecting));
+      const actif = cibles.find((c) => vus.get(c));
+      liens.forEach((a) => {
+        const on = actif && a.hash === '#' + actif.id;
+        if (on) { a.setAttribute('aria-current', 'true'); const ul = a.closest('ul'); if (ul && ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: a.parentElement!.offsetLeft - 20 }); }
+        else a.removeAttribute('aria-current');
+      });
+      if (!actif) liens[0]?.closest('ul')?.scrollTo({ left: 0 });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    cibles.forEach((c) => io.observe(c));
+  }
+</script>

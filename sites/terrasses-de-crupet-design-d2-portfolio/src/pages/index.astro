@@ -1,0 +1,131 @@
+---
+import Base from '../layouts/Base.astro';
+import Miroir from '../components/Miroir.astro';
+import { R, lien, telHref, adresseLigne, communeLigne, plagesCommunes, memesHoraires } from '../data/site';
+import miroirs from '../assets/photos/11-salle-miroirs-ronds.jpg';
+import tartare from '../assets/photos/13-plat-tartare.jpg';
+import service from '../assets/photos/14-plat-viande-service-table.jpg';
+import salle from '../assets/photos/07-salle-banquette-fenetres.jpg';
+import bar from '../assets/photos/10-bar-carrelage-vert.jpg';
+import terrasse from '../assets/photos/04-terrasse-tables.jpg';
+import chalet from '../assets/photos/20-chalet-hiver-table.jpg';
+
+const classiques = [
+  'Carbonnade à la bière',
+  'Poule au riz, le vol-au-vent de Mamy et frites fraîches',
+  'Os à moelle et tartare de bœuf',
+  'Fondus au fromage d\'abbaye (2 pièces)',
+  'Pavé de bœuf flambé ou classique',
+].map((nom) => {
+  for (const c of R.carte) for (const p of c.plats) if (p.nom === nom) return p;
+  return null;
+}).filter(Boolean) as { nom: string; description: string | null; prix: string }[];
+
+const lieux = [
+  { nom: 'La salle', img: salle, alt: 'Salle aux murs de pierre, banquette bleu-vert, miroirs ronds et fauteuils cuivre', pos: '35% 50%', ancre: 'salle' },
+  { nom: 'Le bar', img: bar, alt: 'Comptoir habillé de carreaux hexagonaux bleu-vert, médaillon au T au mur', pos: '50% 60%', ancre: 'bar' },
+  { nom: 'La terrasse', img: terrasse, alt: 'Terrasse couverte, longues tables de bois et chaises de métal noir', pos: '50% 55%', ancre: 'terrasse' },
+  { nom: 'Le chalet d’hiver', img: chalet, alt: 'Chalet en bois, rideau rouge, table dressée et panneau « Après-ski »', pos: '50% 60%', ancre: 'chalet' },
+];
+---
+<Base titre="Accueil" page="accueil" og="accueil" description={`${R.nom}, brasserie familiale au cœur du village de Crupet : cuisine de terroir, plats à partager, cocktails. Ouvert 7 jours sur 7, réservation en ligne ou au ${R.telephone}.`}>
+  <section class="heros" aria-labelledby="titre-accueil">
+    <div class="heros__texte">
+      <p class="libelle">Brasserie familiale · Crupet</p>
+      <h1 id="titre-accueil">Les Terrasses<span class="petit">de Crupet</span></h1>
+      <p class="heros__lead">{R.baseline}</p>
+      <p class="heros__corps">Cuisine de terroir généreuse, plats à partager, cocktails et carte des vins étoffée.</p>
+      <div class="heros__actions">
+        <a class="bouton bouton--plein" href={R.reservation.url} rel="noopener">Réserver une table <span class="bouton__fleche" aria-hidden="true">→</span></a>
+        <a class="bouton bouton--creux" href={telHref}>{R.telephone}</a>
+      </div>
+      {memesHoraires && <p class="heros__note">Ouvert tous les jours, {plagesCommunes.join(' et ')}.</p>}
+    </div>
+    <div class="heros__visuel">
+      <Miroir src={miroirs} alt="La salle : papier peint bleu-vert, trois miroirs ronds éclairés, banquette et fauteuils cuivre" sizes="(max-width: 760px) 82vw, 52vw" widths={[400, 640, 800, 1000]} priorite position="50% 74%" nom="miroir" />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-maison">
+    <div class="conteneur">
+      <div class="intro">
+        <p class="libelle">La maison</p>
+        <h2 id="titre-maison">Une brasserie conviviale, au cœur du village</h2>
+        <p>Une brasserie familiale, pensée pour se retrouver : cuisine de terroir généreuse, plats à partager, cocktails et carte des vins étoffée.</p>
+      </div>
+      <ul class="frise" aria-label="Nos valeurs">
+        <li>Convivialité</li>
+        <li>Service attentionné</li>
+        <li><span>Produits de qualité<small>Fromagerie La Petite Ferme, cafés Delahaut</small></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bande-faience" aria-labelledby="titre-classiques">
+    <div class="conteneur classiques">
+      <div class="classiques__visuels">
+        <Miroir src={tartare} alt="Tartare de bœuf surmonté de roquette, sur une assiette émaillée" sizes="(max-width: 760px) 70vw, 36vw" position="45% 50%" />
+        <Miroir src={service} alt="Assiette de viande et pommes de terre servie à table, verres à vin" sizes="(max-width: 760px) 42vw, 20vw" position="50% 45%" />
+      </div>
+      <div>
+        <p class="libelle">Les classiques</p>
+        <h2 id="titre-classiques">Ce qu’on vient chercher ici</h2>
+        <ul class="plats">
+          {classiques.map((p) => (
+            <li class="plat">
+              <span class="plat__nom">{p.nom}</span>
+              <span class="plat__prix">{p.prix}</span>
+              {p.description && <span class="plat__desc">{p.description}</span>}
+            </li>
+          ))}
+        </ul>
+        <p style="margin-top:var(--spacing-lg)"><a class="lien lien--inverse" href={lien('carte/')}>Toute la carte, des planches aux desserts</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-lieux">
+    <div class="conteneur">
+      <div class="intro">
+        <p class="libelle">Où s’installer</p>
+        <h2 id="titre-lieux">Quatre ambiances, une seule maison</h2>
+      </div>
+      <ul class="lieux">
+        {lieux.map((l) => (
+          <li>
+            <a class="lieu" href={`${lien('esprit/')}#${l.ancre}`}>
+              <Miroir src={l.img} alt={l.alt} sizes="(max-width: 900px) 44vw, 22vw" widths={[300, 450, 600]} position={l.pos} />
+              <span class="lieu__nom"><span>{l.nom}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="titre-venir">
+    <div class="conteneur">
+      <div class="intro">
+        <p class="libelle">Venir</p>
+        <h2 id="titre-venir">Midi et soir, sept jours sur sept</h2>
+      </div>
+      <div class="infos-bloc">
+        <div>
+          <p class="libelle">Horaires</p>
+          {memesHoraires && <p class="grand-chiffre">{plagesCommunes[0]}<br />{plagesCommunes[1]}</p>}
+          <p><a class="lien" href={lien('infos/')}>Horaires détaillés</a></p>
+        </div>
+        <div>
+          <p class="libelle">Adresse</p>
+          <p class="grand-chiffre">{adresseLigne}<br />{communeLigne}</p>
+          <p><a class="lien" href={`${lien('infos/')}#acces`}>Itinéraire</a></p>
+        </div>
+        <div>
+          <p class="libelle">Réservation</p>
+          <p class="grand-chiffre"><a class="lien" style="color:inherit;font-weight:300" href={telHref}>{R.telephone}</a></p>
+          <p><a class="lien" href={R.reservation.url} rel="noopener">Réserver en ligne</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,71 @@
+---
+// Cadran horaire : 06h → 18h sur un demi-cercle ; la fenêtre 09:30–15:30 est tracée en trait épais.
+// Sans JS : cadran statique + texte des horaires. Avec JS : aiguille à l'heure de Bruxelles + état ouvert/fermé.
+interface Props { vt?: boolean; id?: string }
+const { vt = false, id = 'cadran' } = Astro.props;
+const cx = 300, cy = 300, r = 250;
+const ang = (h: number) => Math.PI * (1 - (h - 6) / 12);
+const P = (h: number, rr: number) => [cx + rr * Math.cos(ang(h)), cy - rr * Math.sin(ang(h))];
+const ticks = Array.from({ length: 49 }, (_, q) => {
+  const h = 6 + q / 4, big = q % 4 === 0;
+  const [x1, y1] = P(h, r - (big ? 12 : 5)), [x2, y2] = P(h, r + (big ? 12 : 5));
+  return { x1, y1, x2, y2, big, h };
+});
+const [ax, ay] = P(9.5, r), [bx, by] = P(15.5, r);
+const lab = (h: number, t: string, rr = r + 34) => { const [x, y] = P(h, rr); return { x, y: y + 5, t }; };
+const labels = [lab(6, '06h'), lab(12, '12h'), lab(18, '18h')];
+const fen = [lab(9.5, '09:30', r - 40), lab(15.5, '15:30', r - 40)];
+---
+<div class={`cadran${vt ? ' planche' : ''}`} id={id}>
+  <svg viewBox="0 0 600 330" width="600" height="330" aria-hidden="true">
+    <path class="ln" d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}`} stroke-width="1" stroke-dasharray="2 6" />
+    {ticks.map((t) => <line class="ln" x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke-width={t.big ? 1.25 : 0.6} />)}
+    <path class="ln fenetre" d={`M${ax} ${ay} A${r} ${r} 0 0 1 ${bx} ${by}`} stroke-width="6" />
+    {labels.map((l) => <text x={l.x} y={l.y} text-anchor="middle" class="cad-s">{l.t}</text>)}
+    {fen.map((l) => <text x={l.x} y={l.y} text-anchor="middle" class="cad-m">{l.t}</text>)}
+    <line class="aiguille" x1={cx} y1={cy} x2={cx} y2={cy - r + 20} hidden />
+    <circle cx={cx} cy={cy} r="7" class="moyeu" />
+  </svg>
+  <p class="cadran__etat label" data-etat aria-live="polite"></p>
+</div>
+<style>
+  .cadran svg { width: 100%; height: auto; overflow: visible; }
+  .cadran .ln { fill: none; stroke: currentColor; vector-effect: non-scaling-stroke; }
+  .cadran .fenetre { stroke-linecap: butt; }
+  .cad-s { font-family: var(--font-mono); font-size: 14px; fill: currentColor; opacity: .8; }
+  .cad-m { font-family: var(--font-mono); font-size: 16px; font-weight: 500; fill: currentColor; }
+  .aiguille { stroke: var(--color-ref-jaune-oeuf); stroke-width: 3; stroke-linecap: round; transform-origin: 300px 300px; }
+  .aiguille[hidden] { display: none; }
+  .moyeu { fill: var(--color-ref-jaune-oeuf); stroke: currentColor; stroke-width: 1.5; }
+  @media (max-width: 600px) { .cad-s { font-size: 24px; } .cad-m { font-size: 28px; } }
+  .cadran__etat { margin-top: 12px; min-height: 1.35em; text-align: center; }
+</style>
+<script>
+  const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const ouvert = (d: number) => d >= 3 || d === 0; // mer → dim
+  function maintenant() {
+    const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const g = (t: string) => f.find((p) => p.type === t)?.value ?? '';
+    const d = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(g('weekday'));
+    return { d, h: +g('hour') + +g('minute') / 60 };
+  }
+  function prochaine(d: number, h: number) {
+    for (let k = 0; k < 8; k++) {
+      const j = (d + k) % 7;
+      if (ouvert(j) && (k > 0 || h < 9.5)) return k === 0 ? "aujourd'hui à 09:30" : k === 1 ? 'demain à 09:30' : `${jours[j]} à 09:30`;
+    }
+    return '';
+  }
+  function maj() {
+    const { d, h } = maintenant();
+    const estOuvert = ouvert(d) && h >= 9.5 && h < 15.5;
+    document.querySelectorAll<HTMLElement>('.cadran').forEach((c) => {
+      const etat = c.querySelector<HTMLElement>('[data-etat]');
+      if (etat) etat.textContent = estOuvert ? 'Ouvert en ce moment · jusqu’à 15:30' : `Fermé en ce moment · ouverture ${prochaine(d, h)}`;
+      const a = c.querySelector<SVGLineElement>('.aiguille');
+      if (a && h >= 6 && h <= 18) { a.removeAttribute('hidden'); a.style.transform = `rotate(${(h - 12) * 15}deg)`; }
+    });
+  }
+  maj();
+  setInterval(maj, 60000);
+</script>

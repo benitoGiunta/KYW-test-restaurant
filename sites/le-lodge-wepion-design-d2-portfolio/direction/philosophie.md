@@ -1,0 +1,13 @@
+# Ligne d'eau
+
+*Philosophie de direction artistique (canvas-design), écrite avant le code.*
+
+**Ligne d'eau** est un mouvement de l'horizontale patiente. Tout y est stratifié : des couches posées les unes sur les autres comme la roche, l'eau, le plancher et la table, chacune avec son épaisseur exacte et sa couleur mesurée. L'espace se lit de haut en bas, comme on lit un relevé de niveau : ce qui est au-dessus de la ligne respire, ce qui est en dessous porte. Une seule forme courbe a le droit d'interrompre ce monde de plans : le demi-cercle, une lunette ouverte dans un mur, posée bien à plat sur la ligne. Sa rareté fait sa force. Chaque placement doit sembler avoir été ajusté au demi-millimètre, le fruit d'heures de réglage par une main experte.
+
+La couleur n'est pas choisie, elle est prélevée. Une matière minérale claire et légèrement chaude occupe presque tout le champ ; une ardoise profonde, presque noire, dessine les contours et porte le texte ; un vert-gris d'eau lente tient les grandes bandes de repos ; un bois clair sert de fil. Et puis il y a un seul point de rouge mûr, très petit, qui n'apparaît qu'une fois par composition, comme un fruit posé sur une nappe. Le rouge ne décore jamais : il désigne. Les proportions sont tenues avec une discipline d'atelier : soixante parts de clair, trente d'ombre, dix d'accent au plus, et l'œil doit sentir ce calibrage minutieux sans pouvoir le nommer.
+
+L'échelle avance par paliers réguliers, comme les graduations d'une règle de crue. Des petites marques répétées, des traits fins à intervalles constants, rythment les bords et donnent à l'ensemble l'air d'un instrument de mesure d'une discipline imaginaire. Ces marques ne sont jamais des ornements jetés au hasard : elles sont comptées, alignées, espacées avec une patience de graveur, et chaque répétition renforce l'impression d'un travail exécuté par quelqu'un au sommet de son métier.
+
+La composition repose sur un équilibre bas : le poids visuel s'accumule sous la ligne, l'air s'ouvre au-dessus. Les éléments s'alignent sur des verticales franches ; les marges sont larges et constantes ; rien ne touche le bord, rien ne se chevauche. Le vide n'est pas un reste, c'est un matériau aussi travaillé que les pleins.
+
+La hiérarchie passe par la place et l'épaisseur, pas par l'effet. Le texte est rare, fin, souvent en capitales espacées, posé comme une étiquette de relevé ou une plaque gravée ; un seul mot peut être grand, tous les autres chuchotent. Aucun mot n'est mis en italique ou en couleur pour faire « goût ». L'ensemble doit pouvoir être regardé longtemps et récompenser l'attention : une pièce méticuleusement construite, d'une exécution de maître, où chaque ligne a été tirée une fois, avec certitude.

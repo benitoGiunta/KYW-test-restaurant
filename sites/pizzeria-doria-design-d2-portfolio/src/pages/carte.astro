@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import Mur from '../components/Mur.astro';
+import { Picture } from 'astro:assets';
+import friture from '../assets/02-plat-friture-poisson.jpg';
+import roquette from '../assets/03-plat-carpaccio-roquette.jpg';
+import { carte, suggestions, midis, commandeUrl, telHref, telAffiche, nbPlats } from '../data/site';
+const notes: Record<string, string> = {
+  pizzas: 'Fior di latte sans lactose sur demande (SL)',
+  pasta: 'Pâtes fraîches bio Eggusto : + 2,50 €',
+};
+const larges = new Set(['pizzas', 'aperitifs', 'vins-bouteilles-75-cl', 'pasta', 'salades-antipasti', 'glaces-desserts', 'digestifs', 'softs']);
+---
+<Base title="La carte · Pizzeria Doria, Malonne" description="La carte complète de Pizzeria Doria : antipasti, pizzas, pâtes fraîches, viandes, desserts, vins et boissons, avec les prix." og="carte" page="carte">
+  <section class="section" style="padding-bottom:0" aria-labelledby="titre">
+    <div class="entete-section">
+      <div>
+        <span class="plaque plaque--cadre">Inventaire · {nbPlats} références</span>
+        <h1 id="titre" class="t-display" style="margin-top:18px;view-transition-name:titre">La carte</h1>
+      </div>
+      <p class="prose muted" style="margin:0;max-width:40ch">Prix en euros. Pour une table : <a class="lien" href={telHref}>{telAffiche}</a>. À emporter : <a class="lien" href={commandeUrl} rel="noopener">pizzy.be</a>.</p>
+    </div>
+    <nav aria-label="Rubriques de la carte">
+      <ul class="index-carte">
+        {carte.map((c) => (
+          <li><a class="casier" href={`#${c.id}`}><span class="plaque">{c.num}</span>{c.titre}<span class="fleche" aria-hidden="true">↓</span></a></li>
+        ))}
+      </ul>
+    </nav>
+  </section>
+
+  <section class="section" aria-labelledby="t-sugg">
+    <div class="rubrique__tete">
+      <span class="plaque">00</span>
+      <h2 id="t-sugg" class="t-h2">Suggestions de novembre</h2>
+      <p class="note">Demandez les suggestions du jour en salle.</p>
+    </div>
+    <ul class="suggestions" style="margin-top:20px">
+      {suggestions.map((s, i) => (
+        <li class="casier casier--ouvert">
+          <span class="plaque">S{i + 1}</span>
+          <h3 class="t-h3">{s.nom}</h3>
+          <p class="muted" style="font-size:16px">{s.desc}</p>
+          <p class="prix" style="font-size:22px;margin:0">{s.prix}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="section" style="padding-top:0">
+    {carte.map((c, idx) => (
+      <section class="rubrique" id={c.id} aria-labelledby={`t-${c.id}`}>
+        <div class="rubrique__tete">
+          <span class="plaque">{c.num}</span>
+          <h2 id={`t-${c.id}`} class="t-h2">{c.titre}</h2>
+          {notes[c.id] && <p class="note">{notes[c.id]}</p>}
+        </div>
+        <ul class={`lignes${larges.has(c.id) ? '' : ' lignes--1'}`}>
+          {c.plats.map((p) => (
+            <li class="ligne">
+              <span class="ligne__nom">{p.nom}{p.sl && <abbr class="sl" title="Fior di latte sans lactose sur demande">SL</abbr>}</span>
+              <span class="prix">{p.prix}</span>
+              {p.desc && <span class="ligne__desc">{p.desc}</span>}
+            </li>
+          ))}
+        </ul>
+        {c.id === 'salades-antipasti' && (
+          <div class="grille" style="margin-top:40px">
+            <figure class="photo revele" style="grid-column:span 6">
+              <div class="photo__cadre" style="aspect-ratio:3/2"><Picture src={friture} alt="Assiette de friture : calamars, gambas, œufs durs et salade, sur un plan inox de la cuisine." widths={[480, 720, 960]} sizes="(max-width: 760px) 92vw, 46vw" formats={['avif', 'webp']} /></div>
+              <figcaption><span class="plaque plaque--sombre">Casier 02</span><span class="plaque plaque--sombre">Sortie de cuisine</span></figcaption>
+            </figure>
+            <figure class="photo revele" style="grid-column:span 6">
+              <div class="photo__cadre" style="aspect-ratio:3/2"><Picture src={roquette} alt="Assiette de roquette, tomates cerises, copeaux de fromage et crème de balsamique." widths={[480, 720, 920]} sizes="(max-width: 760px) 92vw, 46vw" formats={['avif', 'webp']} /></div>
+              <figcaption><span class="plaque plaque--sombre">Casier 03</span><span class="plaque plaque--sombre">Roquette et balsamique</span></figcaption>
+            </figure>
+          </div>
+        )}
+        {c.id === 'viandes' && (
+          <section class="casier" style="margin-top:40px" aria-labelledby="t-midi">
+            <span class="plaque">Midi</span>
+            <h3 id="t-midi" class="t-h2" style="margin-bottom:10px">{midis.titre}</h3>
+            <p class="muted">{midis.quand}</p>
+            <div class="grille" style="margin-top:12px">
+              <div style="grid-column:span 6">
+                <p class="t-h3">Cornets de pâtes</p>
+                <ul>{midis.cornets.map(([n, p]) => <li class="ligne"><span class="ligne__nom">{n}</span><span class="prix">{p}</span></li>)}</ul>
+              </div>
+              <div style="grid-column:span 6">
+                <p class="t-h3">Paninis</p>
+                <ul>{midis.paninis.map(([n, p]) => <li class="ligne"><span class="ligne__nom">{n}</span><span class="prix">{p}</span></li>)}</ul>
+              </div>
+            </div>
+          </section>
+        )}
+        <p class="retour-haut"><a class="lien" href="#titre">Retour aux rubriques ↑</a></p>
+      </section>
+    ))}
+  </div>
+
+  <Mur ouverts={[{ c: 2, r: 1 }, { c: 5, r: 0, chaud: true, cm: 3 }, { c: 12, r: 1 }]} />
+
+  <section class="section bande-noire" aria-labelledby="t-emporter">
+    <span class="plaque">À emporter</span>
+    <h2 id="t-emporter" class="t-h1" style="margin:14px 0 18px">Doria à emporter</h2>
+    <p class="prose muted">Pour toute commande à emporter à partir de 50 €, une bouteille vous est offerte.</p>
+    <div class="actions">
+      <a class="bouton bouton--primaire" href={commandeUrl} rel="noopener">Commander sur pizzy.be <span class="fleche" aria-hidden="true">→</span></a>
+      <a class="bouton" href={telHref}>Ou par téléphone : {telAffiche}</a>
+    </div>
+  </section>
+</Base>
+<style>
+  @media (max-width: 760px) { .grille > [style*='span 6'] { grid-column: 1 / -1 !important; } }
+</style>

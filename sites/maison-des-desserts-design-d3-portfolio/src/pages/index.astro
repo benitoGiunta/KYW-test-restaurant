@@ -1,0 +1,106 @@
+---
+import { Picture, Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Etiquette from '../components/Etiquette.astro';
+import logo from '../assets/logo.png';
+import p07 from '../assets/07-patisserie-entremets-chocolat.jpg';
+import p08 from '../assets/08-patisserie-entremets-rouge.jpg';
+import p03 from '../assets/03-salle-colonne.jpg';
+import { R, tel, telHref, email, adresse, ville } from '../lib/data';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// La journée au salon : heures tirées de la carte et des horaires (donnees.json)
+const journee = [
+  { nom: 'La maison', sous: 'Comptoir et salon', a: 8, b: 18, lib: '8h00–18h00', cls: 'frise__rang--maison' },
+  { nom: 'Petit déjeuner', sous: 'Wake up !, bulles au déjeuner', a: 8.5, b: 10.5, lib: '8h30–10h30' },
+  { nom: 'Desserts et boissons', sous: 'Pain perdu, boule de Berlin, lattes', a: 9, b: 17.5, lib: '9h00–17h30' },
+  { nom: 'Quiches, salades, feuilletés', sous: 'La cuisine de l\u2019après-midi', a: 11.5, b: 17.5, lib: '11h30–17h30' },
+  { nom: 'Plats de midi', sous: 'Croques, burgers, poke bowl', a: 12, b: 15, lib: '12h00–15h00' },
+];
+const specialites = R.specialites.filter((s) => !/^Crêpes/.test(s)).map((s) => {
+  const m = s.match(/^(.*?)\s*\((.*)\)$/);
+  return m ? { nom: m[1], sous: m[2].charAt(0).toUpperCase() + m[2].slice(1) } : { nom: s, sous: null };
+});
+---
+<Base title="La Maison des Desserts, pâtisserie et salon de thé à Namur" description={R.baseline + '. Salon de thé, boulangerie et chocolaterie, rue Haute Marcelle 17.'} page="accueil">
+  <section class="heros-accueil" aria-labelledby="titre">
+    <div class="heros-accueil__photo ph">
+      <Picture src={p07} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600, 2000]} sizes="(min-width: 900px) 58vw, 100vw" alt="Entremets au chocolat de la maison, avec son étiquette piquée" loading="eager" fetchpriority="high" class="r-1x1" />
+    </div>
+    <div class="heros-accueil__texte">
+      <Etiquette incline transition>
+        <h1 id="titre"><Image src={logo} alt="La Maison des Desserts" width={270} densities={[1, 1.22]} loading="eager" /></h1>
+        <p class="heros-accueil__base">{R.baseline}</p>
+      </Etiquette>
+      <p class="heros-accueil__para">Salon de thé et pâtisserie familiale dans une bâtisse du 17e siècle du quartier Saint-Loup, avec boulangerie, chocolaterie et cuisine de midi.
+        <strong>Du mardi au samedi, de 8h00 à 18h00</strong></p>
+      <div class="actions">
+        <a class="bouton" href={`${base}carte/`}>Voir la carte</a>
+        <a class="lien-texte" href={telHref}>{tel}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-journee">
+    <div class="cadre">
+      <div class="journee__tete">
+        <h2 id="t-journee" class="h2 escalier"><span>La</span><span>journée</span><span>au salon</span></h2>
+        <p class="texte chapeau">Du premier café au dernier goûter, la carte change avec l'heure. Voici ce qui se sert, et quand.</p>
+      </div>
+      <div class="frise">
+        <div class="frise__echelle" aria-hidden="true">
+          <span></span>
+          <div class="frise__heures">{[8, 10, 12, 14, 16, 18].map((h) => <span style={`--h:${h}`}>{h}h</span>)}</div>
+        </div>
+        <ol>
+          {journee.map((j) => (
+            <li class:list={['frise__rang', j.cls]}>
+              <p class="frise__nom">{j.nom} <span class="frise__lib">{j.lib}</span><small>{j.sous}</small></p>
+              <div class="frise__piste"><span class="frise__barre" style={`--a:${j.a};--b:${j.b}`}><span class="frise__barre-lib" aria-hidden="true">{j.lib}</span></span></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section nuit" aria-labelledby="t-comptoir">
+    <div class="cadre plaque">
+      <figure class="plaque__image" style="margin:0">
+        <div class="ph r-1x1"><Picture src={p08} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(min-width: 900px) 640px, 100vw" alt="Entremets rond au glaçage rouge, avec l'étiquette de la maison" loading="lazy" /></div>
+        <figcaption class="legende">Entremets au glaçage rouge.</figcaption>
+      </figure>
+      <div class="plaque__texte">
+        <h2 id="t-comptoir" class="h2 escalier"><span>Le</span><span>comptoir</span></h2>
+        <p class="texte chapeau" style="margin-top:20px">Boulangerie, pâtisserie et chocolaterie travaillent sous le même toit. Tout ce qui est vendu ici est fabriqué par les équipes de la maison.</p>
+        <ul class="liste-simple liste-nuit">
+          {specialites.map((s) => <li>{s.nom}{s.sous && <small>{s.sous}</small>}</li>)}
+        </ul>
+        <div class="actions"><a class="lien-texte" href={`${base}comptoir/`}>Le pain, les chocolats et les fêtes</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-salon">
+    <div class="cadre planche">
+      <div class="planche__image ph r-3x4"><Picture src={p03} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(min-width: 900px) 46vw, 100vw" alt="Le salon de thé, sa colonne et ses tables dressées" loading="lazy" /></div>
+      <div class="planche__texte">
+        <h2 id="t-salon" class="h2 escalier"><span>Le</span><span>salon</span><span>de thé</span></h2>
+        <p class="texte" style="margin-top:20px">Depuis 1993, le salon de thé occupe une bâtisse du 17e siècle de la rue Haute Marcelle, dans le quartier Saint-Loup du vieux Namur. La troisième génération de la famille dirige aujourd'hui la maison.</p>
+        <div class="actions"><a class="lien-texte" href={`${base}maison/`}>L'histoire de la maison</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" aria-labelledby="t-venir">
+    <div class="cadre plaque" style="align-items:start">
+      <h2 id="t-venir" class="h2 escalier"><span>Nous</span><span>trouver</span></h2>
+      <dl class="registre">
+        <div><dt>Adresse</dt><dd>{adresse}, {ville}<span class="mention">Quartier Saint-Loup, vieux Namur</span></dd></div>
+        <div><dt>Horaires</dt><dd>Du mardi au samedi, 8h00–18h00<span class="mention">Fermé le dimanche et le lundi</span></dd></div>
+        <div><dt>Téléphone</dt><dd><a href={telHref}>{tel}</a></dd></div>
+        <div><dt>E-mail</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
+      </dl>
+    </div>
+  </section>
+</Base>

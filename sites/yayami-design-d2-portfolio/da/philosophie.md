@@ -1,0 +1,11 @@
+# Horizon laqué
+
+**Philosophie.** Tout repose sur une seule ligne : le bord d'un comptoir noir verni. Au-dessus, l'objet ; en dessous, son reflet, plus sombre, plus lent, jamais tout à fait net. L'espace n'est pas une page blanche à remplir mais une nappe de laque où les choses se posent une à une. La composition naît de cette frontière horizontale tracée au cheveu, et de rien d'autre : pas de cadres, pas de boîtes, pas d'ombres portées. Ce qui n'est pas posé sur la ligne n'existe pas encore.
+
+**Espace et forme.** Le vide est noir, profond, travaillé comme une matière et non comme un fond. Les objets sont rares et isolés, chacun avec sa propre distance, comme des pièces disposées par une main patiente. La forme dominante est la bande horizontale : longues lignes, intervalles réguliers, graduations fines. Chaque intervalle doit sembler mesuré au millimètre, le fruit d'heures de réglage minutieux par quelqu'un au sommet de son métier.
+
+**Couleur et matière.** Une palette de laque : noir d'encre légèrement chaud, graphite pour les plans secondaires, blanc de riz pour ce qui doit se lire. Une seule couleur vive, un vermillon franc, utilisée comme un trait de pinceau court — un tiret, jamais une surface. La chair orangée de la nourriture apporte la seule chaleur ; on ne la reproduit pas en aplat, on la laisse venir des images. La retenue chromatique est un travail de calibrage patient, pas une absence de choix.
+
+**Échelle et rythme.** Le rythme est celui d'une règle graduée : petites marques répétées, puis une marque plus longue, puis le silence. Les grands caractères, larges et fins, s'étirent sur la ligne comme des lettres peintes au pochoir ; les petits libellés, en capitales espacées, servent de repères cliniques. L'écart entre ces deux échelles est extrême et assumé. Chaque répétition est exécutée avec une précision de maître, sans une seule marque de travers.
+
+**Hiérarchie.** Ce qui est au-dessus de la ligne se lit d'abord ; ce qui est en dessous se devine. Le reflet n'est jamais décoratif : il double l'objet pour en affirmer la présence, puis s'efface dans le noir. Le texte est rare, essentiel, intégré à l'architecture des lignes — jamais un paragraphe là où une graduation suffit. Le résultat doit paraître longuement travaillé, une pièce d'atelier où chaque détail a été repris jusqu'à l'évidence.

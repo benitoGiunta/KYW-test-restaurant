@@ -1,0 +1,39 @@
+---
+import { telLien, telAffiche, reservationUrl, email, joursEnClair } from '../data/site';
+import Vague from './Vague.astro';
+interface Props { depuis?: 'bois' | 'lambris' | 'photo'; titre?: string }
+const { depuis = 'bois', titre = 'Réserver une table' } = Astro.props;
+---
+{depuis === 'lambris'
+  ? <Vague haut="lambris" bas="profond" miroir />
+  : <Vague haut={depuis} bas="lambris" miroir />}
+<section data-motif="bande d'appel" class={`appel ${depuis === 'lambris' ? 'sur-profond' : 'sur-lambris'}`} aria-labelledby="appel-titre">
+  <div class="cadre appel__grille">
+    <h2 id="appel-titre">{titre}</h2>
+    <a class="appel__tel" href={telLien}><span class="visuellement-cache">Appeler le </span>{telAffiche}</a>
+    <p class="appel__jours doux">{joursEnClair}. Heures précises au téléphone.</p>
+    <p class="appel__actions">
+      <a class="bouton bouton--plein" href={reservationUrl} rel="noopener">Réserver en ligne</a>
+      <a class="appel__mail" href={`mailto:${email}`}>{email}</a>
+    </p>
+    <p class="appel__note doux">Au-delà de 6 personnes, appelez ou écrivez-nous.</p>
+  </div>
+</section>
+<style>
+  .appel { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 7vw, 5rem); }
+  .appel__grille { display: grid; gap: 1rem 3rem; grid-template-columns: 1fr; align-items: end; }
+  .appel h2 { color: var(--color-brume); font-size: clamp(1.25rem, 1.1rem + .6vw, 1.625rem); font-weight: 600; }
+  .appel__tel { font-family: var(--serif); font-weight: 700; font-size: clamp(2.6rem, 1.4rem + 5vw, 5.5rem); line-height: 1; letter-spacing: -0.01em; text-decoration: none; color: var(--color-creme); font-variant-numeric: lining-nums; white-space: nowrap; }
+  .appel__tel:hover { color: var(--color-lisiere); }
+  .appel__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: .5rem; }
+  .appel__mail { color: var(--color-creme); }
+  .appel__note { font-size: var(--text-label); }
+  @media (min-width: 900px) {
+    .appel__grille { grid-template-columns: 1.3fr 1fr; }
+    .appel h2 { grid-column: 1 / -1; }
+    .appel__tel { grid-column: 1; }
+    .appel__jours { grid-column: 2; grid-row: 2; align-self: end; padding-bottom: .4rem; }
+    .appel__actions { grid-column: 1; }
+    .appel__note { grid-column: 2; align-self: center; }
+  }
+</style>

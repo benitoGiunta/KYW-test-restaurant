@@ -1,0 +1,70 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { resto } from '../data/site';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { id: 'maison', href: `${base}maison/`, label: 'La maison' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos pratiques' },
+];
+const fonts = `
+@font-face{font-family:"Marcellus";src:url("${base}fonts/marcellus.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:"Source Sans 3";src:url("${base}fonts/source-sans-3.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap;}
+`;
+---
+<!doctype html>
+<html lang="fr-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F4F4F1" />
+    <link rel="preload" href={`${base}fonts/marcellus.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}fonts/source-sans-3.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fonts}></style>
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a class="brand" href={base} aria-current={page === 'accueil' ? 'page' : undefined}>Le D'Arville</a>
+        <nav class="site-nav" aria-label="Navigation principale">
+          <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">Menu</button>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            {nav.map((l) => (
+              <li><a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>
+            ))}
+            <li><a class="nav-book" href={resto.reservation} rel="noopener">Réserver</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap site-footer__inner">
+        <div>
+          <p class="site-footer__name">Le D'Arville</p>
+          <p>{resto.baseline}, Wierde</p>
+        </div>
+        <div>
+          <p>{resto.rue}<br />{resto.cp} {resto.commune}</p>
+          <p><a href={resto.telHref} class="nowrap">{resto.telAffiche}</a></p>
+        </div>
+        <div>
+          <p>{resto.resumeHoraires}.</p>
+          <p><a href={resto.facebook} rel="noopener">Facebook</a> · <a href={`mailto:${resto.email}`}>{resto.email}</a></p>
+        </div>
+      </div>
+    </footer>
+    <KywFooter base={base} />
+  </body>
+</html>

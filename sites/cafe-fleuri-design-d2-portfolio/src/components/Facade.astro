@@ -1,0 +1,35 @@
+---
+/**
+ * Composition d'assises : rangs de couleur tenus à gauche par une harpe (chaînage mosan).
+ * Les rangs et étiquettes sont du décor (aria-hidden) ; les mots géants forment le vrai h1,
+ * posés par-dessus et assis sur leur groupe (décalage calculé en rangs + joints).
+ */
+interface Groupe { couleur: string; rangs: number; lab?: string; labD?: string; mot?: string; motClass?: string; suite?: string }
+interface Props { groupes: Groupe[]; pose?: boolean; titreClass?: string }
+const { groupes, pose = false, titreClass = '' } = Astro.props;
+let i = 0;
+const mots = groupes.map((g, idx) => {
+  const apres = groupes.slice(idx + 1).reduce((n, h) => n + h.rangs, 0);
+  return { ...g, bas: `calc(${apres} * (var(--rang) + var(--joint)) + var(--rang) * var(--assise, .16))` };
+}).filter((g) => g.mot);
+---
+<section class:list={['facade', 'mur', { 'facade--pose': pose }]}>
+  <div class="facade__mur">
+    <div class="facade__decor" aria-hidden="true">
+      {groupes.map((g) => (
+        <div class:list={['groupe', `groupe--${g.couleur}`]}>
+          {Array.from({ length: g.rangs }, () => { const n = i++; return (
+            <div class="rang" style={`--i:${n}`}><span class="rang__q"></span><span class="rang__b"></span></div>
+          ); })}
+          {g.lab && <p class="groupe__lab etiquette">{g.lab}</p>}
+          {g.labD && <p class="groupe__lab groupe__lab--d etiquette">{g.labD}</p>}
+        </div>
+      ))}
+    </div>
+    <h1 class:list={['facade__h1', titreClass]}>
+      {mots.map((m, k) => (
+        <span class:list={['facade__mot', m.motClass]} style={`bottom:${m.bas}`}>{m.mot}{m.suite && <span class="vh">{m.suite}</span>}{k < mots.length - 1 && <span class="vh"> </span>}</span>
+      ))}
+    </h1>
+  </div>
+</section>

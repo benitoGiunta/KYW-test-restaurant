@@ -1,0 +1,35 @@
+---
+/**
+ * La vague : unique transition entre deux fonds, tracée d'après la crête du lambris de la salle bleue
+ * (photo 10-salle-bleue.jpg) : 4 bosses arrondies sur la largeur, creux plus plats. Décor : aria-hidden.
+ * haut / bas : 'bois' | 'lambris' | 'profond'. `allume` : la lisière se dessine une fois (accueil).
+ */
+type Fond = 'bois' | 'lambris' | 'profond' | 'photo';
+interface Props { haut: Fond; bas: Fond; miroir?: boolean; allume?: boolean }
+const { haut, bas, miroir = false, allume = false } = Astro.props;
+const c = { bois: 'var(--color-bois)', lambris: 'var(--color-lambris)', profond: 'var(--color-lambris-profond)', photo: 'transparent' };
+// haut='photo' : la vague mord sur la photo qui précède (comme le lambris sous le mur de bois).
+// Crête : bosses de 360 unités, sommet à y=8, creux à y=40.
+const crete = 'M0 40 C 70 40 110 8 180 8 S 290 40 360 40 C 430 40 470 8 540 8 S 650 40 720 40 C 790 40 830 8 900 8 S 1010 40 1080 40 C 1150 40 1190 8 1260 8 S 1370 40 1440 40';
+---
+<div class={`vague${haut === 'photo' ? ' vague--sur-photo' : ''}${miroir ? ' vague--miroir' : ''}${allume ? ' vague--allume' : ''}`} style={`--haut:${c[haut]};--bas:${c[bas]}`} aria-hidden="true">
+  <svg viewBox="0 0 1440 56" preserveAspectRatio="none" focusable="false">
+    <path class="vague__fond" d={`${crete} L1440 56 L0 56 Z`} />
+    <path class="vague__lisiere" d={crete} pathLength="1" />
+  </svg>
+</div>
+<style>
+  .vague { background: var(--haut); line-height: 0; margin-block: -1px; }
+  .vague svg { display: block; width: 100%; height: clamp(28px, 3.6vw, 56px); }
+  .vague--sur-photo { position: relative; z-index: 1; margin-top: calc(-1 * clamp(28px, 3.6vw, 56px)); }
+  .vague--miroir svg { transform: scaleX(-1); }
+  .vague__fond { fill: var(--bas); }
+  .vague__lisiere { fill: none; stroke: var(--color-lisiere); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  /* La lisière se dessine une fois, quand la vague entre à l'écran (décor seul : sans support, elle est simplement tracée). */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .vague--allume .vague__lisiere { stroke-dasharray: 1; animation: lisiere linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
+    }
+    @keyframes lisiere { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  }
+</style>
