@@ -119,3 +119,16 @@ Un modèle générique mettrait bleu marine, or et balance : remplacé par aspha
 45. [ ] Contraste AA : phase 3 (report.json).
 46. [x] Texte réel partout ; SplitText sur du texte du DOM.
 47. [x] Cibles : liens 44 px, CTA 48 px, bouton Menu et Appeler 44 px.
+
+### Phase 3 (QA, 24/12/2026)
+
+- [x] 42 Sémantique : un h1 par page (contrôle Playwright, 6 pages), `lang="fr"`, lien d'évitement (premier arrêt clavier).
+- [x] 43 Titres uniques, canonical, OG, twitter:card, favicon, sitemap lié, JSON-LD (`Base.astro`).
+- [x] 48 Images : `Picture` AVIF/WebP, `alt`, lazy sous la ligne de flottaison ; héros typographique.
+- [x] 49 LCP mobile 1980 ms (`p.chapo`). [x] 50 CLS 0,002 mobile, 0,004 bureau. [x] 51 page la plus lourde 204 Ko, JS 60 Ko gz (`audit.log`). [x] 52 settledMs 2343, 60 fps.
+- [x] 53 0 tiret long dans `dist`. [x] 54 0 « survolez ». [x] 55 « Appeler » en en-tête de chaque page, chiffres réels. [x] 56 0 placeholder (grep). [x] 57 « Photos : Avocats Evrard » au pied.
+- [x] 58 Déontologie : grep § 9, occurrences lues : « spécialiste » (titre affirmé par le cabinet), « Expertise médicale », « expérimentés » (cabinets flamands, texte du cabinet) ; le reste est de l'encodage d'URL.
+- [x] 58 bis meta robots sur toutes les pages (build-site). [x] 59 pied KYW partout. [x] 60 0 requête échouée.
+- [ ] 61 à 63 Critique indépendant non disponible : auto-notation dans RAPPORT.md (« Self-score, non indépendant »).
+- Immobilité : `/matieres/` ne bouge pas au repos (`idleMotion` false), voulu : page de lecture ; l'écoulement du marquage vit sur l'accueil (`idleMotion` true).
+- Accessoire retiré : aucun nouvel effet de décor ajouté ; loader, GL et suiveur de curseur avaient déjà été écartés.

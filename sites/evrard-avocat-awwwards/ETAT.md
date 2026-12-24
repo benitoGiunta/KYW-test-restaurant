@@ -1,4 +1,4 @@
-# ETAT : Avocats Evrard, awwwards (phase 2 sur 3 terminée, 24/12/2026)
+# ETAT : Avocats Evrard, awwwards (phase 3 sur 3 terminée, 24/12/2026)
 
 ## Fait
 - Phase 1 : DESIGN.md, scaffold Astro, engine sans GL, police Overpass, pages accueil, matières, cabinet, rendez-vous, honoraires, mentions, 404.
@@ -12,10 +12,10 @@
   - Contrôle Playwright (1440, 1024, 390, 320, réduit) : aucun débordement, aucune erreur console, aucun bloc caché dans l'écran, aucune ponctuation orpheline en tête de ligne, en-tête tenu à 320.
   - Build OK.
 
-## Reste (phase 3)
-- Shoot complet (agent captures) et lecture de report.json : `hover.*`, `idleMotion`/`settledMs`, `reduced.*`, contraste, cibles, LCP.
-- Mesures h1 / CTA / display à 1440, 1280, 1024, 390 ; hero au bureau : grand vide à droite du titre à 1440 (la ligne médiane n'apparaît qu'à 700 px), à juger.
-- RAPPORT.md, points 42 à 63.
+## Phase 3 (QA)
+- Panneaux d'adresses au hero, survols renforcés, cibles 44 px, og.png refait ; RAPPORT.md écrit ; build OK, audit 0 FAIL.
+## Reste
+- Critique indépendant (jury) ; confirmations cabinet (RAPPORT.md).
 
 ## Décisions et hypothèses
 - Repos révisé : écoulement lent du marquage au lieu de l'immobilité (DESIGN.md § Mouvement).
