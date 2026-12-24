@@ -25,3 +25,7 @@ englebert-law, rive-avocats, evrard-avocat, caroline-pire, yves-printz
 ## Fin de lot (à faire)
 publication finale, purge, stockage fin, BILAN.md, saisies de mesure (run 17 dev/debug, run 16 clos par sa session),
 Pilotage + Couverture, compte rendu (b), revue indépendante → v2, compte rendu (c), lot 11.
+
+## Journal
+- 24/12 02:22 UTC : limite de 5 h atteinte vers 22:33 (boudry, lothe) et 00:27 (svs) ; reset 02:20. « Reprise » envoyée aux 3 sessions dev.
+  svs : 3 variantes construites, revues en cours (≈ 18,3 $ dépensés) ; boudry et lothe : rien de poussé.
