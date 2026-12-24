@@ -6,9 +6,10 @@ const lignes = [
   ['Débours', h.debours], ['Indemnité de procédure', h.indemnite_procedure], ['Abonnement', h.abonnement],
   ['Protection juridique', h.protection_juridique_texte],
 ].filter((l) => l[1]) as [string, string][];
-// Premier rendez-vous : jamais de valeur inventée (durée et coût non publiés par le cabinet).
+// Premier rendez-vous : affiché seulement si le cabinet publie durée et coût (jamais de valeur inventée ni de note).
 const p1 = h.premier_rdv;
-lignes.push(['Premier rendez-vous', [p1.duree_min ? `${p1.duree_min} min` : 'Durée à préciser par le cabinet', p1.cout ?? 'coût à préciser par le cabinet'].join(', ') + '.']);
+if (p1.duree_min && p1.cout) lignes.push(['Premier rendez-vous', `${p1.duree_min} min, ${p1.cout}.`]);
+const tauxBase = h.taux_horaire_indicatif?.split(' (')[0];
 ---
 <div class="duo">
   <div class="bloc" data-reveal>
@@ -17,11 +18,12 @@ lignes.push(['Premier rendez-vous', [p1.duree_min ? `${p1.duree_min} min` : 'Dur
   </div>
   {h.proportionnel.length > 0 && (
     <div class="bloc" data-reveal>
-      <h3>Honoraires proportionnels</h3>
+      <h3>En complément : honoraires proportionnels</h3>
       <table class="bareme">
         <thead><tr><th scope="col">Montant en jeu</th><th scope="col">Taux</th></tr></thead>
         <tbody>{h.proportionnel.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody>
       </table>
+      <p>Pour certaines affaires dont l’enjeu financier est évaluable en argent : un pourcentage dégressif des sommes récupérées ou dont le décaissement a été évité. La loi interdisant de lier les honoraires exclusivement au résultat, ce barème s’applique en complément, avec un minimum égal au montant calculé au taux horaire convenu{tauxBase && ` (taux de base : ${tauxBase} de l’heure)`}. TVA{h.tva && ` de ${h.tva}`} et frais en sus, selon la convention d’honoraires.</p>
     </div>
   )}
 </div>

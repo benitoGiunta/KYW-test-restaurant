@@ -1,5 +1,6 @@
 ---
-// « Trois façons de compter » et « Ce qui s'ajoute » : tout vient de site.honoraires.
+// « Comment le cabinet compte » et « Ce qui s'ajoute » : tout vient de site.honoraires. Le barème proportionnel
+// (honoraire de résultat) ne se présente qu'en complément de la base horaire (C. jud. art. 446ter).
 import { site } from '../data/site';
 import { u } from '../lib/url';
 interface Props { partie?: 'tout' | 'facons' | 'ajouts'; bareme?: string }
@@ -10,12 +11,12 @@ const frais = h.frais?.split(';').map((f) => f.trim().replace(/^./, (l) => l.toU
 {partie !== 'ajouts' && (
 <section class="section lavis--rose" id="comptes">
   <div class="wrap">
-    <h2 class="titre">Trois façons de compter</h2>
+    <h2 class="titre">Comment le cabinet compte</h2>
     <div class="trois">
-      {h.taux_horaire_indicatif && <div class="stack"><h3>Au temps passé</h3><p>Taux horaire indicatif : {h.taux_horaire_indicatif}.</p></div>}
+      {h.taux_horaire_indicatif && <div class="stack"><h3>Au temps passé</h3><p>Taux horaire indicatif : {h.taux_horaire_indicatif}. C’est la base de tout dossier.</p></div>}
       <div class="stack">
-        <h3>En proportion de l'enjeu</h3>
-        <p>Un taux par tranche du montant en jeu, de {h.proportionnel[0][1]} à {h.proportionnel.at(-1)![1]}.</p>
+        <h3>En complément, selon l’enjeu</h3>
+        <p>Pour certaines affaires dont l’enjeu financier est évaluable en argent : un pourcentage dégressif des sommes récupérées ou dont le décaissement a été évité, de {h.proportionnel[0][1]} à {h.proportionnel.at(-1)![1]} par tranche. La loi interdit de lier les honoraires exclusivement au résultat : le montant ne descend jamais sous celui calculé au taux horaire convenu.</p>
         <p><a class="link" href={bareme}>Voir le barème</a></p>
       </div>
       {h.abonnement && <div class="stack"><h3>Sur abonnement</h3><p>{h.abonnement}</p></div>}
@@ -32,10 +33,10 @@ const frais = h.frais?.split(';').map((f) => f.trim().replace(/^./, (l) => l.toU
     <ul class="filets">
       {frais.map((f) => { const [a, b] = f.split(' : '); return <li><h3>{a}</h3><p>{b}</p></li>; })}
       {h.debours && <li><h3>Débours</h3><p>{h.debours}</p></li>}
-      <li><h3>Provision{!h.provision && <>{' '}<span class="exemple">exemple</span></>}</h3><p>{h.provision ?? 'Une provision peut être demandée à l’ouverture du dossier, puis en cours de procédure ; elle est déduite de l’état final de frais et honoraires.'}</p></li>
+      {h.provision && <li><h3>Provision</h3><p>{h.provision}</p></li>}
       <li><h3>TVA</h3><p>{h.tva}</p></li>
       <li><h3>Indemnité de procédure</h3><p>{h.indemnite_procedure ?? 'Au terme d’un procès, la partie qui perd verse à l’autre une indemnité forfaitaire, fixée par arrêté royal selon l’enjeu, qui couvre une partie de ses frais d’avocat (article 1022 du Code judiciaire).'}</p></li>
-      <li><h3>Aide juridique{!h.aide_juridique && <>{' '}<span class="exemple">exemple</span></>}</h3><p>{h.aide_juridique ?? 'Sous conditions de revenus, l’aide juridique de deuxième ligne prend en charge tout ou partie des honoraires. Demandez au cabinet s’il intervient à ce titre dans votre dossier, ou adressez-vous au Bureau d’aide juridique du barreau de Namur.'}</p></li>
+      {h.aide_juridique && <li><h3>Aide juridique</h3><p>{h.aide_juridique}</p></li>}
       {h.protection_juridique && <li><h3>Protection juridique</h3><p>{h.protection_juridique_texte ?? 'Vous choisissez librement votre avocat.'}</p></li>}
     </ul>
   </div>

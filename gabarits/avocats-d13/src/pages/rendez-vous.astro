@@ -5,16 +5,18 @@ import { site, telHref, adresseLigne } from '../data/site';
 import { panneau } from '../lib/cabinet';
 const c = site.cabinet;
 const r = site.rendez_vous;
-// Premier rendez-vous : seules les valeurs publiées par le cabinet sont affichées, sinon « à préciser par le cabinet ».
+// Premier rendez-vous : seules les valeurs publiées par le cabinet sont affichées ; une valeur absente retire la ligne.
 const p1 = site.honoraires.premier_rdv;
-const aPreciser = 'à préciser par le cabinet';
-const premier: [string, string][] = [
-  ['Lieu', site.rendez_vous.modes.includes('cabinet') ? 'au cabinet' : aPreciser],
-  ['Durée', p1.duree_min ? `${p1.duree_min} min` : aPreciser],
-  ['Coût', p1.cout ?? aPreciser],
-  ['Visioconférence', site.rendez_vous.modes.includes('visio') ? 'possible' : aPreciser],
-  ['Délai', site.rendez_vous.delai ?? aPreciser],
-];
+const premier = ([
+  ['Lieu', site.rendez_vous.modes.includes('cabinet') ? 'au cabinet' : null],
+  ['Durée', p1.duree_min ? `${p1.duree_min} min` : null],
+  ['Coût', p1.cout],
+  ['Visioconférence', site.rendez_vous.modes.includes('visio') ? 'possible' : null],
+  ['Délai', site.rendez_vous.delai],
+] as [string, string | null][]).filter((l) => l[1]) as [string, string][];
+// Étapes et pièces marquées illustratives : non publiées par le cabinet, donc retirées.
+const etapes = r.etapes.filter((e) => !e.illustratif && !e.placeholder);
+const documents = r.documents_statut?.illustratif ? [] : r.documents;
 ---
 <Base title="Rendez-vous" ton="char">
   <div class="page-tete">
@@ -25,19 +27,20 @@ const premier: [string, string][] = [
     <div class="duo">
       <div>
         <h2 class="chapitre__titre">Exposer un dossier</h2>
-        <form class="form" data-rdv={c.email} action={`mailto:${c.email}`} method="post" enctype="text/plain">
+        <form class="form" data-rdv={c.email} method="dialog">
           <label>Nom <input name="Nom" autocomplete="name" required /></label>
           <label>Téléphone <input name="Téléphone" type="tel" autocomplete="tel" /></label>
           <label>E-mail <input name="E-mail" type="email" autocomplete="email" required /></label>
           <label>Matière
             <select name="Matière">
-              <option value="">À préciser</option>
+              <option value="">Choisissez une matière</option>
               {panneau.map((m) => <option value={m.nom} data-id={m.id}>{m.numero} · {m.court}</option>)}
             </select>
           </label>
           <label>Votre situation <textarea name="Situation" rows="6" required></textarea></label>
-          <p><button class="btn" type="submit">Envoyer par e-mail</button></p>
-          <p>Le message s’ouvre dans votre messagerie : rien n’est enregistré sur ce site.</p>
+          <p>Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+          <noscript><p>Sans JavaScript, ce formulaire n’envoie rien : appelez le {c.telephone} ou écrivez à {c.email}.</p></noscript>
+          <p><button class="btn" type="submit" disabled>Préparer l’e-mail</button></p>
         </form>
       </div>
       <div class="bloc">
@@ -46,12 +49,9 @@ const premier: [string, string][] = [
         <p><a class="link" href={`mailto:${c.email}`}>{c.email}</a></p>
         <dl class="horaires">{c.horaires.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
         {c.mention_horaires && <p>{c.mention_horaires}</p>}
-        <h3>Premier rendez-vous</h3>
-        <dl class="horaires">{premier.map(([t, v]) => <><dt>{t}</dt><dd>{v}</dd></>)}</dl>
-        {r.documents.length > 0 && (
-          <><h3>À apporter</h3><ul class="puces">{r.documents.map((d) => <li>{d}{r.documents_statut?.illustratif && ' (exemple)'}</li>)}</ul></>
-        )}
-        {r.etapes.map((e) => <><h3>{e.titre}{e.illustratif && ' (exemple)'}</h3><p>{e.texte}</p></>)}
+        {premier.length > 0 && <><h3>Premier rendez-vous</h3><dl class="horaires">{premier.map(([t, v]) => <><dt>{t}</dt><dd>{v}</dd></>)}</dl></>}
+        {documents.length > 0 && <><h3>À apporter</h3><ul class="puces">{documents.map((d) => <li>{d}</li>)}</ul></>}
+        {etapes.map((e) => <><h3>{e.titre}</h3><p>{e.texte}</p></>)}
       </div>
     </div>
   </section>
@@ -59,12 +59,14 @@ const premier: [string, string][] = [
     document.addEventListener('astro:page-load', () => {
       const f = document.querySelector<HTMLFormElement>('[data-rdv]');
       if (!f) return;
+      const bouton = f.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (bouton) bouton.disabled = false;
       const voulu = new URLSearchParams(location.search).get('matiere');
       const option = voulu && f.querySelector<HTMLOptionElement>(`option[data-id="${CSS.escape(voulu)}"]`);
       if (option) option.selected = true;
       f.addEventListener('submit', (ev) => {
         ev.preventDefault();
-        const corps = [...new FormData(f)].map(([k, v]) => `${k} : ${v}`).join('\n');
+        const corps = [...new FormData(f)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
         location.href = `mailto:${f.dataset.rdv}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
       });
     });

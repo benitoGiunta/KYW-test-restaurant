@@ -1,8 +1,8 @@
 ---
 // Fin de chaque page : « Votre dossier porte sur… » en phrase, avec mini pesée liée au montant saisi.
-// Envoie vers /dossier/ (GET) qui préremplit le formulaire complet.
+// Le script la rend envoyable vers /dossier/ (préremplissage) ; sans JS, rien ne part (method="dialog", bouton désactivé).
 import { site } from '../data/site';
-import { tranches } from '../lib/bareme';
+import { tranches, noteCourte } from '../lib/bareme';
 import { u } from '../lib/url';
 interface Props { matiere?: string }
 const { matiere = '' } = Astro.props;
@@ -10,20 +10,20 @@ const { matiere = '' } = Astro.props;
 <section class="section phrase" data-pesee>
   <div class="wrap">
     <h2 class="titre">Votre dossier porte sur…</h2>
-    <form class="phrase__form" action={u('/dossier/')} method="get">
+    <form class="phrase__form" method="dialog" data-phrase data-action={u('/dossier/')}>
       <p>
         Je suis
         <label class="sr-only" for="ph-profil">Vous êtes</label>
         <select id="ph-profil" name="profil"><option>un particulier</option><option>une entreprise</option></select>.
         Mon dossier porte sur
         <label class="sr-only" for="ph-matiere">Matière</label>
-        <select id="ph-matiere" name="matiere">
-          <option value="">une matière à préciser</option>
+        <select id="ph-matiere" name="matiere" required>
+          <option value="">choisissez une matière</option>
           {site.matieres.map((m) => <option value={m.id} selected={m.id === matiere}>{m.nom}</option>)}
         </select>,
         avec un montant en jeu de
         <label class="sr-only" for="ph-montant">Montant en jeu en euros</label>
-        <span class="phrase__montant"><input id="ph-montant" name="montant" type="text" inputmode="numeric" autocomplete="off" placeholder="18 000" data-montant />&nbsp;€</span><span class="phrase__curseur" aria-hidden="true"></span>
+        <span class="phrase__montant"><input id="ph-montant" name="montant" type="text" inputmode="numeric" autocomplete="off" data-montant />&nbsp;€</span><span class="phrase__curseur" aria-hidden="true"></span>
       </p>
       <ol class="mini" aria-label="Barème proportionnel">
         {tranches.map((t, i) => (
@@ -33,7 +33,9 @@ const { matiere = '' } = Astro.props;
         ))}
       </ol>
       <p class="phrase__annonce" aria-live="polite" data-annonce>Le taux dépend de la tranche du montant en jeu.</p>
-      <button class="btn btn--primary" type="submit">Continuer ma demande</button>
+      <p class="phrase__annonce">{noteCourte} <a class="link" href={u('/honoraires/')}>Conditions</a></p>
+      <button class="btn btn--primary" type="submit" disabled>Continuer ma demande</button>
+      <noscript><p>Pour exposer votre dossier : {site.cabinet.telephone}, {site.cabinet.email}.</p></noscript>
     </form>
   </div>
 </section>

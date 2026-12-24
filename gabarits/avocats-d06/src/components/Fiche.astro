@@ -1,13 +1,12 @@
 ---
 // Fiche d'ouverture (parcours principal) : formulaire papier, sans serveur, prépare un e-mail.
-import Ex from './Ex.astro';
 import { site, exemples, dossier } from '../data/site';
 const matieres = [...site.matieres.map((m) => m.nom), 'Je ne sais pas'];
 ---
 <dl class="conditions" aria-label="Le premier rendez-vous">
-  {exemples.premier_rdv.map((c) => <div><dt>{c.titre}</dt><dd>{c.texte}</dd></div>)}
+  {exemples.premier_rdv.filter((c) => !/préciser/i.test(c.texte)).map((c) => <div><dt>{c.titre}</dt><dd>{c.texte}</dd></div>)}
 </dl>
-<form class="fiche" data-fiche data-email={site.cabinet.email} novalidate>
+<form class="fiche" method="dialog" data-fiche data-email={site.cabinet.email} novalidate>
   <fieldset class="champ champ--large">
     <legend>Vous êtes</legend>
     <div class="cases">
@@ -16,7 +15,6 @@ const matieres = [...site.matieres.map((m) => m.nom), 'Je ne sais pas'];
     </div>
   </fieldset>
   <div class="champ"><label for="f-matiere">Matière</label><select id="f-matiere" name="matiere">{matieres.map((m) => <option>{m}</option>)}</select></div>
-  <div class="champ"><label for="f-adverse">Partie adverse (vérification des conflits d’intérêts)</label><input id="f-adverse" name="partie_adverse" /></div>
   <div class="champ"><label for="f-echeance">Échéance ou audience, le cas échéant</label><input id="f-echeance" type="date" name="echeance" /></div>
   <div class="champ"><label for="f-pj">Assurance protection juridique</label><select id="f-pj" name="protection_juridique"><option>Je ne sais pas</option><option>Oui</option><option>Non</option></select></div>
   <fieldset class="champ">
@@ -33,11 +31,12 @@ const matieres = [...site.matieres.map((m) => m.nom), 'Je ne sais pas'];
       <label><input type="checkbox" name="disponibilites" value="fin de journée" /> Fin de journée</label>
     </div>
   </fieldset>
-  <div class="champ"><label for="f-nom">Nom</label><input id="f-nom" name="nom" autocomplete="name" required /><span class="erreur">à compléter</span></div>
-  <div class="champ"><label for="f-tel">Téléphone</label><input id="f-tel" type="tel" name="telephone" autocomplete="tel" required /><span class="erreur">à compléter</span></div>
-  <div class="champ champ--large"><label for="f-sit">Votre situation, en quelques lignes</label><textarea id="f-sit" name="situation" rows="4" required></textarea><span class="erreur">à compléter</span></div>
-  <p class="champ champ--large petit muted">{dossier.secret} La validation prépare un e-mail dans votre messagerie. N’y joignez aucune pièce confidentielle avant la réponse du cabinet.</p>
-  <div class="champ champ--large actions"><button class="btn btn--stylo" type="submit">Préparer la fiche par e-mail</button></div>
+  <div class="champ"><label for="f-nom">Nom</label><input id="f-nom" name="nom" autocomplete="name" required /><span class="erreur">champ obligatoire</span></div>
+  <div class="champ"><label for="f-tel">Téléphone</label><input id="f-tel" type="tel" name="telephone" autocomplete="tel" required /><span class="erreur">champ obligatoire</span></div>
+  <div class="champ champ--large"><label for="f-sit">Votre situation, en quelques lignes</label><textarea id="f-sit" name="situation" rows="4" required></textarea><span class="erreur">champ obligatoire</span></div>
+  <p class="champ champ--large petit muted">{dossier.secret} Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+  <noscript><p class="champ champ--large">Sans JavaScript, ce formulaire n’envoie rien : appelez le {site.cabinet.telephone} ou écrivez à {site.cabinet.email}.</p></noscript>
+  <div class="champ champ--large actions"><button class="btn btn--stylo" type="submit" disabled>Préparer la fiche par e-mail</button></div>
 </form>
 
 <script>
@@ -45,6 +44,8 @@ const matieres = [...site.matieres.map((m) => m.nom), 'Je ne sais pas'];
   onPage(() => {
     const form = document.querySelector<HTMLFormElement>('[data-fiche]');
     if (!form) return;
+    const bouton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (bouton) bouton.disabled = false;
     const envoyer = (ev: SubmitEvent) => {
       ev.preventDefault();
       let premier: HTMLElement | null = null;

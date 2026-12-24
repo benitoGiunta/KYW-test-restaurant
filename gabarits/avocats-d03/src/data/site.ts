@@ -938,7 +938,7 @@ export const site: Donnees = {
  "mentions": {
   "assurance_rc": null,
   "ordre": "Barreau de Namur",
-  "deontologie_url": "https://avocats.be",
+  "deontologie_url": "https://avocats.be/deontologie",
   "confidentialite": "https://www.avocatsheger.be/vie-privee-et-conditions-dutilisation-du-site-web/"
  },
  "avis": {

@@ -27,4 +27,10 @@ export const tranches: Tranche[] = brut.map((t, i) => ({
 
 export const noteConventions =
   'Taille des disques : racine de la largeur de tranche. La première a une taille minimale, la dernière, sans borne, prend celle de la précédente.';
-export const noteCalcul = 'Le mode de calcul relève de la convention d’honoraires.';
+const h = site.honoraires;
+const tauxBase = h.taux_horaire_indicatif?.split(' (')[0];
+// Honoraire de résultat (C. jud. art. 446ter) : jamais seul ; conditions reprises du site du cabinet, page Honoraires.
+export const noteCalcul =
+  `Pour certaines affaires dont l’enjeu financier est évaluable en argent : un pourcentage dégressif des sommes récupérées ou dont le décaissement a été évité. La loi interdisant de lier les honoraires exclusivement au résultat, ce barème s’applique en complément, avec un minimum égal au montant calculé au taux horaire convenu${tauxBase ? ` (taux de base : ${tauxBase} de l’heure)` : ''}. TVA${h.tva ? ` de ${h.tva}` : ''} et frais administratifs en sus, selon la convention d’honoraires.`;
+export const noteCourte =
+  'Barème appliqué en complément d’honoraires dus quel que soit le résultat (minimum : le taux horaire convenu), pour les affaires dont l’enjeu est évaluable en argent.';

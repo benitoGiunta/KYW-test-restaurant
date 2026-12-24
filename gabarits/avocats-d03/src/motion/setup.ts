@@ -31,6 +31,13 @@ export function setupMotion() {
     params.forEach((v, k) => {
       document.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[data-prerempli] [name="${CSS.escape(k)}"]`).forEach((el) => { el.value = v; });
     });
+    // Phrase de fin de page : inerte sans JS (method="dialog", bouton désactivé) ; le script la rend envoyable vers le
+    // formulaire prérempli /dossier/ (GET interne, préremplissage seulement).
+    document.querySelectorAll<HTMLFormElement>('form[data-phrase]').forEach((f) => {
+      if (f.dataset.action) { f.method = 'get'; f.action = f.dataset.action; }
+      const b = f.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (b) b.disabled = false;
+    });
     document.querySelectorAll<HTMLElement>('[data-pesee]').forEach((bloc) => {
       const champ = bloc.querySelector<HTMLInputElement>('[data-montant]');
       const disques = [...bloc.querySelectorAll<HTMLElement>('[data-tranche]')];
