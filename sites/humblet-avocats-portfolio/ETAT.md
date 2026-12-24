@@ -1,4 +1,4 @@
-# ETAT · humblet-avocats portfolio · construction-2 (phase 2/3)
+# ETAT · humblet-avocats portfolio · construction-3 (phase 3/3, terminé)
 
 ## Fait
 - Gabarit avocats-d06 choisi (DESIGN.md), contenu réel dans `src/data/site.ts`, toutes les pages (18), photos, favicon,
@@ -13,10 +13,11 @@
 - Contrôle ciblé sur les 18 pages (1440, 390, 320 en reduced motion) : 0 débordement, 0 erreur console, 0 texte caché ;
   clics de l'en-tête, menu, erreurs du formulaire, feuille de transition et pied KYW vus. Build OK.
 
+## Fait (phase 3, 24/12)
+- QA et corrections, build final OK, RAPPORT.md. Variante terminée.
+
 ## Reste
-- Phase 3 : shoot complet (agent « captures »), audit, contraste (axe), RAPPORT.md (grep déontologique), `pnpm index`,
-  commit et push. `public/og.jpg` (composition simple) à juger.
-- `gabarits/avocats-d06` (protégé) garde les défauts des traits troués et de l'espace « § 3.x » : à reporter.
+- Report des deux défauts au gabarit d06 (protégé). Publication hors de cette passe.
 
 ## Décisions
 - Formulaire : mailto préparé, mise en garde visible, `data-endpoint=""`, pas de partie adverse.
