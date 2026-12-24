@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Couture from '../components/Couture.astro';
+import Formulaire from '../components/Formulaire.astro';
+import Equipe from '../components/Equipe.astro';
+import { site, portes, publics, matiere, themesDe, adresseLigne, telHref } from '../data/site';
+import { u, asset } from '../lib/url';
+---
+<Base>
+  <p class="appel"><a href={telHref()}>{site.telephone}</a><span>{adresseLigne()}</span></p>
+  <Couture />
+  {publics.map((p) => (
+    <section class:list={['section', `face--${p}`]} aria-labelledby={`parcours-${p}`}>
+      <div class="wrap grid12">
+        <div class="c4 stack">
+          <h2 class="t-l" id={`parcours-${p}`}>Parcours {portes[p].libelle.toLowerCase()}</h2>
+          <p class="muted">{portes[p].intro}</p>
+          <a class="btn" href={u(`/${portes[p].slug}/`)}>Voir tout le {portes[p].cote}</a>
+        </div>
+        <ul class="c8 rangees">
+          {portes[p].matieres.slice(0, 3).map((id) => (
+            <li class="rangee" style="grid-template-columns: minmax(0, 1fr)" data-reveal="up">
+              <h3 class="t-m"><a href={u(`/matieres/${id}/`)}>{matiere(id).nom}</a></h3>
+              <p class="muted">{themesDe(id, p).join(', ')}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+  <section class="section face--particulier" aria-labelledby="cabinet">
+    <div class="wrap grid12">
+      <h2 class="t-l c4" id="cabinet">Le cabinet</h2>
+      <div class="c8 stack texte">
+        <p class="lead">{site.presentation}</p>
+        <p>{site.modes}</p>
+        <h3 class="t-m">Nos priorités</h3>
+        <ul class="liste">{site.priorites.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+  <section class="section face--entreprise" aria-labelledby="equipe">
+    <div class="wrap stack">
+      <h2 class="t-l" id="equipe">La même équipe derrière les deux portes</h2>
+      <img class="visuel" src={asset('/photos/equipe.webp')} alt="L’équipe de BDS – Avocats au bord de la Meuse" width="1800" height="1200" loading="lazy" decoding="async" />
+      <Equipe />
+    </div>
+  </section>
+  <section class="section face--particulier" aria-labelledby="exposer">
+    <div class="wrap grid12">
+      <div class="c4 stack">
+        <h2 class="t-l" id="exposer">Exposer votre situation</h2>
+        <p class="muted">Une première question : particulier ou entreprise ?</p>
+      </div>
+      <div class="c8"><Formulaire /></div>
+    </div>
+  </section>
+  <section class="section face--particulier" aria-labelledby="actu" style="border-top: 1px solid var(--c-line)">
+    <div class="wrap grid12">
+      <h2 class="t-m c4" id="actu">Actualité</h2>
+      <p class="c8"><a class="link" href={site.publication.url} rel="noopener">{site.publication.titre}</a><br /><span class="muted">{site.publication.auteurs}, {site.publication.date}</span></p>
+    </div>
+  </section>
+</Base>

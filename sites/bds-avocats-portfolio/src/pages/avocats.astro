@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import { avocats, photo, site } from '../data/site';
+import { asset } from '../lib/url';
+---
+<Base title="Avocats" description="Les avocats de BDS – Avocats : parcours, fonctions et matières préférentielles.">
+  <Seuil etiquette="Une seule équipe" pile>
+    <Fragment slot="gauche"><h1 class="t-xl">Les avocats</h1></Fragment>
+    <Fragment slot="droite"><p class="lead">Chacun publie son parcours et ses matières préférentielles.</p></Fragment>
+  </Seuil>
+  <div class="face--particulier">
+    {avocats.map((a) => (
+      <section class="section" id={a.id} aria-labelledby={`t-${a.id}`} style="border-bottom: 1px solid var(--c-line)">
+        <div class="wrap grid12">
+          <div class="c4"><img class="visuel" style="max-width: 22rem" src={asset(photo(a))} alt={`Portrait de ${a.nom}`} width="800" height="1000" loading="lazy" decoding="async" /></div>
+          <div class="c8 stack texte">
+            <h2 class="t-l" id={`t-${a.id}`}>{a.nom}</h2>
+            <p class="lead">{a.titre}{a.barreau && `, barreau de ${a.barreau}`}{a.inscription && `. Inscription en ${a.inscription}`}</p>
+            <h3 class="t-m">Matières préférentielles</h3>
+            <ul class="liste">{a.matieres.map((x) => <li>{x}</li>)}</ul>
+            <h3 class="t-m">Parcours</h3>
+            <ul class="liste muted">{[...a.formation, ...a.fonctions].map((x) => <li>{x}</li>)}</ul>
+            {a.email && <p><a class="link" href={`mailto:${a.email}`}>{a.email}</a></p>}
+            {site.publication.auteurs.includes(a.nom) && <p>Cosignataire de l’actualité <a class="link" href={site.publication.url} rel="noopener">{site.publication.titre}</a> ({site.publication.date}).</p>}
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
