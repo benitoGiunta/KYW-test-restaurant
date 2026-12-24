@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import Para from '../../components/Para.astro';
+import Annot from '../../components/Annot.astro';
+import { site, honoraires as h, type Matiere } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: Matiere };
+---
+<Base title={m.nom} description={`${m.nom} : ${m.resume} Julien Buy, avocat à Namur.`} folio="§ 2 Matières">
+  <Para num="2" titre="Matières" premier>
+    <p class="muted petit"><a class="link" href={u('/matieres/')}>Toutes les matières</a></p>
+    <h1>{m.nom}</h1>
+    <p class="serif" style="font-size: var(--t-m)">{m.resume}</p>
+    {m.situations.length > 0 && <Fragment><h2>Les <Annot>situations</Annot></h2><ul class="registre">{m.situations.map((s) => <li><p style="padding-block: 0.6rem">{s}</p></li>)}</ul></Fragment>}
+    <h2>Le coût</h2>
+    <p>{h.variation}</p>
+    <p>{h.premier}</p>
+    <p><a class="link" href={u('/honoraires/')}>Tout sur les honoraires</a></p>
+  </Para>
+</Base>

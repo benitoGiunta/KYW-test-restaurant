@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import Para from '../components/Para.astro';
+import Annot from '../components/Annot.astro';
+import Agrafe from '../components/Agrafe.astro';
+import Rdv from '../components/Rdv.astro';
+import Fiche from '../components/Fiche.astro';
+import { site, dossier, honoraires as h, telHref, adresseLigne } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const a = site.avocat;
+---
+<Base folio="§ 3 Honoraires">
+  <section class="para para--premier wrap" id="s3" data-folio="3" data-folio-titre="Honoraires">
+    <div class="para__folio">
+      <nav aria-label="Sommaire du dossier">
+        <ol class="registre petit sommaire">
+          {dossier.sommaire.map((s) => <li><a href={`#${s.ancre}`} aria-current={s.num === '3' ? 'true' : undefined}>§ {s.num} {s.titre}</a></li>)}
+        </ol>
+      </nav>
+    </div>
+    <div class="para__texte">
+      <p class="muted petit">{dossier.reference} · {a.nom} · § 3 Honoraires</p>
+      <h1>Avocat fiscaliste à Namur</h1>
+      <p class="serif" style="font-size: var(--t-m)">En {h.millesime}, le taux horaire va de</p>
+      <p class="serif taux"><Annot type="entoure">{h.taux}</Annot></p>
+      <p>Hors frais. Il dépend de la matière, de la complexité du dossier et de votre situation financière ; il est majoré en cas d’urgence.</p>
+      <div class="actions">
+        <a class="btn btn--stylo" href={u('/ouvrir-un-dossier/')}>Ouvrir un dossier</a>
+        <a class="link" href={telHref()}>ou appeler le {c.telephone}</a>
+      </div>
+      <p class="petit">{adresseLigne()}</p>
+    </div>
+    <div class="para__marge"><p class="note" data-note>{dossier.note_taux}</p></div>
+  </section>
+
+  <Para onglets num="1" titre="Qui tient le dossier">
+    <h2>{a.nom}, avocat au <Annot>barreau de {c.barreau}</Annot></h2>
+    <p>Associé du cabinet Walter, à Namur. « {a.presentation} »</p>
+    <ul class="registre">
+      {a.parcours.map((p) => <li data-reveal="up"><p class="ligne"><span class="ligne__titre">{p.date}</span><span class="ligne__detail">{p.texte}</span></p></li>)}
+    </ul>
+    <p><a class="link" href={u('/avocat/')}>Le parcours en entier</a></p>
+    <Fragment slot="marge">
+      <Agrafe portrait src={a.photo} alt="Julien Buy à son bureau" legende={a.nom} />
+    </Fragment>
+  </Para>
+
+  <Para onglets num="2" titre="Matières">
+    <h2>D’abord le <Annot>droit fiscal</Annot></h2>
+    <p>En contentieux comme en consultance, avec aussi les entreprises et les personnes en difficulté.</p>
+    <ul class="registre">
+      {site.matieres.map((m) => (
+        <li data-reveal="up"><a class="ligne" href={u(`/matieres/${m.id}/`)}><span class="ligne__titre">{m.nom}</span><span class="ligne__detail">{m.resume}</span><span aria-hidden="true">→</span></a></li>
+      ))}
+    </ul>
+    <p slot="marge" class="note">Les matières sont celles que le cabinet publie.</p>
+  </Para>
+
+  <Para onglets num="3" titre="Honoraires, suite" id="s3b">
+    <h2>Forfait, abonnement, <Annot>frais</Annot></h2>
+    <p>{h.forfait}</p>
+    <p>{h.frais}</p>
+    <p>{h.tva}</p>
+    <p><a class="link" href={u('/honoraires/')}>Le § 3 en entier</a></p>
+    <p slot="marge" class="note">{dossier.note_tva}</p>
+  </Para>
+
+  <Para onglets num="4" titre="Situations types">
+    <h2>Retrouvez votre <Annot>situation</Annot></h2>
+    <div class="classeur">
+      {site.matieres.filter((m) => m.situations.length).map((m) => (
+        <div class="classeur__groupe" data-reveal="up">
+          <a class="classeur__matiere link" href={u(`/matieres/${m.id}/`)}>{m.nom}</a>
+          <ul class="classeur__liste">{m.situations.map((s) => <li>{s}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </Para>
+
+  <Para onglets num="5" titre="Premier rendez-vous">
+    <h2>Une première réunion d’<Annot>une heure</Annot> au plus</h2>
+    <Rdv />
+    <Fragment slot="marge"><Agrafe src="photos/entretien-document.webp" alt="Julien Buy lit un document à son bureau avec une personne" /></Fragment>
+  </Para>
+
+  <Para onglets num="6" titre="Fiche d’ouverture" renvoi={false}>
+    <h2>Ouvrez votre <Annot>dossier</Annot></h2>
+    <Fiche />
+  </Para>
+
+  <Para onglets num="7" titre="Mentions" renvoi={false}>
+    <h2>Mentions au dossier</h2>
+    <p>{a.nom}, avocat au barreau de {c.barreau}, TVA <Annot>{c.tva}</Annot>.</p>
+    <p><a class="link" href={u('/mentions/')}>Toutes les mentions</a> · <a class="link" href={u('/publications/')}>Registre des publications</a></p>
+  </Para>
+</Base>
