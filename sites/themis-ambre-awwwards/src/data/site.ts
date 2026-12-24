@@ -38,18 +38,16 @@ export const secretariat = { prenom: 'Coralie', nom: 'Metzler', titre: 'Secréta
 
 // rive : regroupement repris de la présentation (cabinet.txt) ; « autres » = hors de cette phrase.
 export const matieres = [
-  { id: 'entreprises', nom: 'Droit des sociétés et des entreprises', court: 'Entreprises', rive: 'tradition', texte: ['Le cabinet accompagne, pas à pas, votre entreprise ou société, quelle que soit sa forme, au travers des démarches administratives et des éventuelles difficultés.'], points: ['Mandat de curateur de faillite', 'Conseil lors de procédures de redressement judiciaire', 'Démarches administratives et difficultés de l’entreprise'] },
+  { id: 'entreprises', nom: 'Droit des sociétés et des entreprises', court: 'Entreprises', rive: 'tradition', texte: ['Le cabinet accompagne votre entreprise ou société, quelle que soit sa forme, au travers des démarches administratives et des éventuelles difficultés.'], points: ['Mandat de curateur de faillite', 'Conseil lors de procédures de redressement judiciaire', 'Démarches administratives et difficultés de l’entreprise'] },
   { id: 'civil', nom: 'Droit civil', court: 'Civil', rive: 'tradition', texte: ['Le droit civil concerne les rapports entre particuliers. Il inclut le droit des personnes, de la famille, des biens, des obligations et des contrats spéciaux.'], points: ['Personnes', 'Biens', 'Obligations', 'Contrats spéciaux'] },
   { id: 'famille', nom: 'Droit de la famille', court: 'Famille', rive: 'tradition', texte: ['Dans ses aspects personnels, le droit de la famille règle notamment le mariage, la parenté, la filiation et les adoptions.', 'Dans ses aspects patrimoniaux, il concerne les régimes matrimoniaux et les successions auxquelles se rattachent les libéralités.'], points: ['Mariage', 'Filiation et adoption', 'Régimes matrimoniaux', 'Successions et libéralités'] },
   { id: 'intellectuel', nom: 'Droits intellectuels', court: 'Droit intellectuel', rive: 'avenir', texte: ['Les droits intellectuels constituent un mode de réservation juridique de valeurs qui résultent non de biens tangibles, mais de créations intellectuelles immatérielles. On parle alors de droit d’auteur, des brevets et des marques.'], points: ['Droit d’auteur', 'Brevets', 'Marques'] },
-  { id: 'etrangers', nom: 'Droit des étrangers', court: 'Étrangers', rive: 'avenir', texte: ['Le cabinet cite le droit des étrangers parmi ses disciplines, aux côtés du droit intellectuel.'], points: [] as string[] },
+  { id: 'etrangers', nom: 'Droit des étrangers', court: 'Étrangers', rive: 'avenir', texte: [] as string[], points: [] as string[] },
   { id: 'penal', nom: 'Droit pénal', court: 'Pénal', rive: 'autres', texte: ['Le droit pénal concerne le rapport entre la société et l’individu. Il détermine les comportements antisociaux (les infractions) et prévoit la réaction de la société envers ces comportements (les sanctions et les peines).'], points: [] as string[] },
 ];
 
 export const mediation = { // mediation.txt
   texte: 'La médiation est un processus volontaire de règlement des conflits.',
-  suite: 'Les parties en conflit peuvent, avec l’aide d’avocats, dégager un accord pour dénouer leur différend, sans passer devant un juge.',
-  source: 'https://avocats.be/fr/la-médiation',
   agree: 'Me Isabelle Sohet est médiatrice agréée en matière civile et commerciale. Le cabinet reçoit les médiations dans une salle dédiée.',
 };
 // Titres publiés par le cabinet, sans texte.

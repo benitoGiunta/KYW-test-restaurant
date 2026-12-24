@@ -21,12 +21,12 @@ export const site = {
 };
 
 export interface Avocat {
-  id: string; nom: string; court: string; role: string; photo: string; email: string;
+  id: string; nom: string; court: string; role: string; titre?: string; photo: string; email: string;
   faits: string[]; formation: string[]; langues: string[]; presentation: string | null;
 }
 export const avocats: Avocat[] = [
   {
-    id: 'isabelle-sohet', nom: 'Isabelle Sohet', court: 'Me Sohet', role: 'Avocate, gérante',
+    id: 'isabelle-sohet', nom: 'Isabelle Sohet', court: 'Me Sohet', role: 'Avocate, gérante', titre: 'Avocate au barreau de Namur, gérante',
     photo: 'photos/isabelle-sohet.webp', email: 'i.sohet@avocat.be',
     faits: ['Médiatrice agréée en matière civile et commerciale par la Commission fédérale de médiation'],
     formation: ['Université catholique de Louvain, licence en droit, 1982', 'Université catholique de Louvain, candidature en philosophie, 1980'],
@@ -49,7 +49,7 @@ export const avocats: Avocat[] = [
 ];
 
 export const personnel = [
-  { nom: 'Coralie Metzler', role: 'Secrétaire juridique et collaboratrice (non avocate)', photo: 'photos/coralie-metzler.webp' },
+  { nom: 'Coralie Metzler', role: 'Secrétaire juridique et collaboratrice', photo: 'photos/coralie-metzler.webp' },
 ];
 
 export interface Matiere { id: string; nom: string; resume: string; paragraphes: string[]; points: string[]; avocat: string | null }
@@ -58,22 +58,22 @@ export const matieres: Matiere[] = [
   {
     id: 'societes-entreprises', nom: 'Droit des sociétés et des entreprises',
     resume: 'Démarches administratives et difficultés de l’entreprise.',
-    paragraphes: ['Au travers notamment du mandat de curateur de faillite et du conseil lors de procédures de redressement judiciaire, Themisambre accompagne, pas à pas, votre entreprise ou société, quelle que soit sa forme, au travers des démarches administratives et des éventuelles difficultés.'],
-    points: ['Curatelle de faillite (mandat exercé)', 'Conseil lors de procédures de redressement judiciaire', 'Démarches administratives et difficultés de l’entreprise'],
+    paragraphes: ['Themisambre accompagne votre entreprise ou société, quelle que soit sa forme, dans ses démarches administratives et ses éventuelles difficultés.'],
+    points: [],
     avocat: null,
   },
   {
     id: 'civil', nom: 'Droit civil',
     resume: 'Les rapports entre particuliers.',
-    paragraphes: ['Le droit civil concerne les rapports entre particuliers. Il s’agit de trancher un conflit juridique entre deux parties : le demandeur et le défendeur.', 'Il inclut le droit des personnes, de la famille, des biens, des obligations et des contrats spéciaux.'],
-    points: ['Droit des personnes', 'Famille', 'Biens', 'Obligations', 'Contrats spéciaux'],
+    paragraphes: ['Le droit civil concerne les rapports entre particuliers.', 'Il inclut le droit des personnes, de la famille, des biens, des obligations et des contrats spéciaux.'],
+    points: [],
     avocat: 'raphael-canvat',
   },
   {
     id: 'famille', nom: 'Droit de la famille',
     resume: 'Mariage, filiation, adoption, régimes matrimoniaux, successions.',
     paragraphes: ['Dans ses aspects personnels, le droit de la famille règle notamment le mariage, la parenté, la filiation et les adoptions.', 'Dans ses aspects patrimoniaux, il concerne les régimes matrimoniaux et les successions auxquelles se rattachent les libéralités.'],
-    points: ['Mariage', 'Parenté', 'Filiation', 'Adoption', 'Régimes matrimoniaux', 'Successions et libéralités'],
+    points: [],
     avocat: null,
   },
   {
@@ -86,16 +86,16 @@ export const matieres: Matiere[] = [
     id: 'droits-intellectuels', nom: 'Droits intellectuels',
     resume: 'Droit d’auteur, brevets et marques.',
     paragraphes: ['Les droits intellectuels constituent un mode de réservation juridique de valeurs qui résultent non de biens tangibles, mais de créations intellectuelles immatérielles. On parle alors de droit d’auteur, des brevets et des marques.'],
-    points: ['Droit d’auteur', 'Brevets', 'Marques'], avocat: null,
+    points: [], avocat: null,
   },
   {
     id: 'mediation', nom: 'Médiation',
     resume: 'Un processus volontaire de règlement des conflits.',
     paragraphes: [
-      'La médiation est un processus volontaire de règlement des conflits. Les parties trouvent elles-mêmes la solution à leur différend ; le juge n’intervient ensuite que pour homologuer l’accord et lui donner autorité de chose jugée.',
-      'Maître Isabelle Sohet est médiatrice agréée en matière civile et commerciale par la Commission fédérale de médiation. Le cabinet reçoit les médiations dans une salle qui leur est dédiée.',
+      'La médiation est un processus volontaire de règlement des conflits. Les parties trouvent elles-mêmes la solution à leur différend ; elles peuvent demander au juge d’homologuer leur accord.',
+      'Le cabinet reçoit les médiations dans une salle qui leur est dédiée.',
     ],
-    points: ['Matière civile et commerciale (Maître Sohet)'], avocat: 'isabelle-sohet',
+    points: [], avocat: 'isabelle-sohet',
   },
 ];
 
@@ -110,7 +110,7 @@ export const aideJuridique = 'Si vos revenus sont modestes, nous pouvons faire l
 // Conditions générales du cabinet (/cabinet/conditions-generales/) : reprises complètes, jamais un montant isolé.
 export const honoraires = {
   taux: '125 €',
-  tauxNote: 'de l’heure, hors TVA de 21 %. Base : indice des prix à la consommation de septembre 2018, indexé chaque année et arrondi à l’euro supérieur. Le montant indexé actuel n’est pas publié : demandez-le au cabinet.',
+  tauxNote: 'de l’heure hors TVA de 21 % (indice de septembre 2018), indexé chaque année et arrondi à l’euro supérieur. Demandez au cabinet le montant en vigueur.',
   methode: 'Sauf autre mode de calcul convenu avec vous, les honoraires sont fixés sur la base d’un taux horaire. Le temps consacré au dossier est consigné dans des fiches de prestations, avec une description sommaire de chaque prestation.',
   variation: 'Le taux horaire peut varier selon le degré d’urgence, la complexité de la question, l’importance de la cause, la nature des devoirs à accomplir, les chances de récupération des montants demandés ou l’argumentation de la partie adverse. Les honoraires peuvent être réduits si l’application stricte du taux menait à un montant disproportionné par rapport à l’enjeu.',
   resultat: {

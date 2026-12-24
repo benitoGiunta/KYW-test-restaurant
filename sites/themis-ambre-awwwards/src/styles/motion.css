@@ -16,19 +16,16 @@
 .lit { --trace: 1; --flux: 0; }
 html.motion .lit { --trace: 0; }
 .lit path { fill: none; stroke: var(--c-curtain); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.lit .brin { stroke-dasharray: 1 1.1; stroke-dashoffset: calc(1.05 * (1 - min(1, var(--trace) * 1.3))); }
-.lit .vif { stroke: var(--c-accent); stroke-width: 3; stroke-dasharray: 1 1.1; stroke-dashoffset: calc(1.05 * (1 - max(0, var(--trace) * 3.4 - 2.4))); }
+/* Tracé : découpe de haut en bas (les brins descendent). Pas de stroke-dasharray sur les brins pleins :
+   avec non-scaling-stroke sur un SVG étiré, ils s'arrêtaient avant le lit. */
+.lit { clip-path: inset(-4px -4px calc((1 - var(--trace)) * (100% + 4px) - 4px) -4px); }
+.lit .vif { stroke: var(--c-accent); stroke-width: 3; }
 .lit .flux path { stroke: var(--c-accent); stroke-width: 2.5; stroke-dasharray: .035 .215; stroke-dashoffset: var(--flux); }
 .lit .flux { opacity: clamp(0, calc(var(--trace) * 5 - 4), 1); }
 html:not(.motion) .lit .flux { display: none; }
 .sec--dark .lit path { stroke: var(--c-line); }
 .sec--dark .lit .vif { stroke: #edf1ee; }
 .sec--dark .lit .flux path { stroke: #edf1ee; }
-
-/* Repos : un filet de courant longe la rive de l'en-tête (piloté par --courant, src/motion/confluent.ts) */
-.head { overflow-x: clip; }
-.head::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 12rem; height: 3px; background: var(--c-accent); translate: var(--courant, -14rem) 0; pointer-events: none; }
-html:not(.motion) .head::after { display: none; }
 
 /* 1. Galets : deux remplissages partent des bords et se joignent au centre */
 .btn {

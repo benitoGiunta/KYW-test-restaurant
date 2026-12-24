@@ -13,7 +13,7 @@ export const cabinet = {
   forme: 'SRL',
   rue: 'Avenue Reine Astrid 4',
   ville: '5000 Namur',
-  reperes: 'au cœur de Namur, à proximité du Palais de justice, du Parlement wallon et de la Citadelle',
+  reperes: 'à Namur, à proximité du Palais de justice, du Parlement wallon et de la Citadelle',
   tel: '081 73 15 15',
   telHref: 'tel:+3281731515',
   fax: '081 73 15 94',
@@ -48,7 +48,7 @@ export const cabinetNav = [
 
 export const domaines = [
   { id: 'societes', nom: 'Droit des sociétés et des entreprises', page: 'droit-civil-et-entreprises/',
-    texte: "Themisambre accompagne votre entreprise ou votre société, quelle que soit sa forme, dans les démarches administratives et les difficultés. Le cabinet s'appuie notamment sur le mandat de curateur de faillite et sur le conseil lors de procédures de redressement judiciaire.", avec: '' },
+    texte: "Themisambre accompagne votre entreprise ou votre société, quelle que soit sa forme, dans les démarches administratives et les difficultés. Son expérience en la matière vient notamment du mandat de curateur de faillite et du conseil lors de procédures de redressement judiciaire.", avec: '' },
   { id: 'civil', nom: 'Droit civil', page: 'droit-civil-et-entreprises/',
     texte: 'Le droit civil concerne les rapports entre particuliers : le droit des personnes, de la famille, des biens, des obligations et des contrats spéciaux.', avec: 'Me Raphaël Canvat (droit civil et commercial)' },
   { id: 'famille', nom: 'Droit de la famille', page: 'droit-famille-et-personnes/',
@@ -57,7 +57,7 @@ export const domaines = [
     texte: 'Le droit pénal concerne le rapport entre la société et l’individu. Il détermine les infractions et prévoit la réaction de la société : les sanctions et les peines.', avec: '' },
   { id: 'intellectuel', nom: 'Droits intellectuels', page: '',
     texte: 'Ils protègent des créations intellectuelles immatérielles : le droit d’auteur, les brevets et les marques.', avec: 'Me Raphaël Canvat' },
-  { id: 'etrangers', nom: 'Droit des étrangers', page: '', texte: "Avec les droits intellectuels, c’est l’une des disciplines plus récentes vers lesquelles le cabinet est tourné.", avec: '' },
+  { id: 'etrangers', nom: 'Droit des étrangers', page: '', texte: "Comme les droits intellectuels, c’est une discipline plus récente, que le cabinet pratique aussi.", avec: '' },
   { id: 'mediation', nom: 'Médiation', page: 'mediation/',
     texte: 'Un processus volontaire de règlement des conflits, en matière civile et commerciale.', avec: 'Me Isabelle Sohet, médiatrice agréée' },
 ];

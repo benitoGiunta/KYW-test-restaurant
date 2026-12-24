@@ -1,4 +1,4 @@
-# État, variante portfolio (phase 1 sur 3 terminée)
+# État, variante portfolio (3 phases sur 3 terminées)
 
 ## Fait
 - Gabarit d06 copié et adapté : `src/data/site.ts`, 16 pages, mise en page statique, favicon, og.jpg, JSON-LD.
@@ -19,9 +19,11 @@
   ni cible < 43 px dans l'en-tête, les boutons et les champs), `?matiere=`, formulaire, reduced motion,
   aucune erreur console ni 404. Pied KYW vu sur /honoraires/.
 
+## Phase 3 sur 3 terminée (QA, 24/12/2026)
+- Toutes les pages types regardées, corrections mineures, build final qui passe, audit 0 FAIL. Voir `RAPPORT.md`.
+
 ## Reste
-- Phase 3 : captures complètes, audit.mjs, regard sur chaque page, RAPPORT.md. `pnpm index` puis publication par
-  la session de correction.
+- `pnpm index`, commit et publication par la session de correction.
 
 ## Décisions et hypothèses
 - Cabinet présenté : Themisambre (SRL) ; Coline Blanquart non citée (à trancher avant démarchage).

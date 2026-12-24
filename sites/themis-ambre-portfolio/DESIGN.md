@@ -37,3 +37,8 @@ d06 a déjà servi trois fois : retenu quand même, aucun autre gabarit n'est à
 ## Adéquation
 Environ 75 % : honoraires publiés, ton sobre, cabinet de petite taille. Limite : huit matières sans texte, pas de FAQ,
 pas d'horaires ni de premier rendez-vous publiés.
+
+## Révision 1 (24/12/2026)
+- Renvoi « Préparer votre message » seulement sur les pages sans bouton d’écriture (accueil §2 à §4, fiches, contact : retiré).
+- En-tête sous 900 px : lien « Appeler » de 44 px. Taux horaire au corps courant (pas de prix en vitrine).
+- Listes « Ce que cela recouvre » retirées : elles recopiaient les paragraphes.

@@ -1,32 +1,31 @@
 // Module pilote « Au confluent ». Une variable : le débit du courant.
-// Au repos, le courant coule lentement (filet le long de la rive de l'en-tête, tirets le long des brins) ;
+// Le courant coule lentement pendant DUREE secondes à l’arrivée sur une page, puis se fige (WCAG 2.2.2) ;
 // le défilement et le pointeur gonflent le débit, qui retombe ensuite. Une seule horloge : gsap.ticker.
 // Le tracé des faisceaux (--trace 0 → 1) suit l'entrée dans l'écran ou le défilement (pied).
 // Mouvement réduit : rien ne coule, tout est tracé (CSS par défaut).
 import { gsap } from 'gsap';
 import { ease, onPage, onScroll, prefersReducedMotion } from '../engine';
 
-const REPOS = 1; // débit au repos
+const DUREE = 4; // secondes de courant spontané à l’arrivée
+let age = 0;
 const MAX = 7;
-let debit = REPOS;
-let cible = REPOS;
-let rive = 0; // position du filet de l'en-tête (px), gardée d'une page à l'autre
+let debit = 1;
+let cible = 1;
 let flux = 0; // décalage des tirets le long des brins (unités de pathLength)
 let started = false;
 const vivants = new Set<Element>(); // porteurs visibles à l'écran
 
-type Porteurs = { head: HTMLElement | null; lits: SVGSVGElement[] };
-const p: Porteurs = { head: null, lits: [] };
+type Porteurs = { lits: SVGSVGElement[] };
+const p: Porteurs = { lits: [] };
 
 function tick(_time: number, dt: number) {
   if (prefersReducedMotion() || !vivants.size) return;
   const s = Math.min(dt, 100) / 1000;
-  cible += (REPOS - cible) * Math.min(1, s * 1.2);
+  age += s;
+  const repos = age < DUREE ? 1 : 0;
+  cible += (repos - cible) * Math.min(1, s * 1.2);
   debit += (cible - debit) * Math.min(1, s * 5);
-  if (p.head && vivants.has(p.head)) {
-    rive = gsap.utils.wrap(-200, innerWidth + 40, rive + 95 * debit * s);
-    p.head.style.setProperty('--courant', `${rive.toFixed(1)}px`);
-  }
+  if (!repos && debit < 0.15) return; // courant figé
   flux = gsap.utils.wrap(0, 0.25, flux - 0.045 * debit * s);
   p.lits.forEach((l) => { if (vivants.has(l)) l.style.setProperty('--flux', flux.toFixed(4)); });
 }
@@ -38,7 +37,7 @@ export function startIdle() {
   addEventListener('pointermove', (e) => {
     cible = Math.min(MAX, cible + Math.hypot(e.movementX, e.movementY) * 0.012);
   }, { passive: true });
-  onScroll((st) => { cible = Math.min(MAX, Math.max(cible, REPOS + Math.abs(st.velocity) * 0.12)); });
+  onScroll((st) => { cible = Math.min(MAX, Math.max(cible, 1 + Math.abs(st.velocity) * 0.12)); });
   gsap.ticker.add(tick);
 }
 
@@ -46,12 +45,11 @@ export function initConfluent() {
   startIdle();
   onPage(() => {
     if (prefersReducedMotion()) return;
-    p.head = document.querySelector<HTMLElement>('.head');
+    age = 0;
     p.lits = [...document.querySelectorAll<SVGSVGElement>('[data-lit]')];
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => (en.isIntersecting ? vivants.add(en.target) : vivants.delete(en.target)));
     });
-    if (p.head) io.observe(p.head);
     p.lits.forEach((l) => {
       io.observe(l);
       if (l.dataset.lit === 'scrub') {
@@ -60,6 +58,6 @@ export function initConfluent() {
         gsap.to(l, { '--trace': 1, duration: 1.8, ease: ease.inOut, scrollTrigger: { trigger: l, start: 'top 92%', once: true } });
       }
     });
-    return () => { io.disconnect(); vivants.clear(); p.head = null; p.lits = []; };
+    return () => { io.disconnect(); vivants.clear(); p.lits = []; };
   });
 }
