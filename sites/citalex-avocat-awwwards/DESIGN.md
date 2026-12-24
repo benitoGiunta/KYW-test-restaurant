@@ -103,3 +103,9 @@ Test de généricité : un hero centré avec grille de cartes à icônes serait 
 - [x] 46. Texte réel, aucun canvas.
 - [x] Débordement : `scrollWidth` 390 sur les 7 pages à 390 px, 1440 à 1440 (le point du fil dépassait de 6 px : `.fil { overflow-x: clip }`).
 - [x] Pied du site en `<section aria-label="Coordonnées du cabinet">` (un seul contentinfo, celui de KywFooter) ; favicon PNG 32 px et `apple-touch-icon` 180 px tirés de `favicon.svg`.
+
+## QA (phase 3)
+- [x] 35, 36, 39, 44, 45, 47, 49 à 52 : `.shots/home/report.json` (LCP 1324 ms, CLS 0, 60 FPS, idleMotion vrai, réduit sans texte caché).
+- [x] 53 à 60 : `.shots/audit.txt` 0 FAIL ; grep déontologie et robots relus (RAPPORT.md).
+- [ ] 61, 62 : pas de critique neuf (auto-notation, non indépendante).
+- [x] 63 : écarts justifiés et accessoire retiré (fil de la 404).
