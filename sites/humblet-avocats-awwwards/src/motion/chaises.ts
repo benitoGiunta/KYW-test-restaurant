@@ -66,9 +66,9 @@ function poser(el: HTMLElement, intro: gsap.core.Timeline) {
   const auChargement = el.hasAttribute('data-intro');
   let anim: gsap.core.Animation;
   if (el.dataset.pose === 'mots') {
-    const split = SplitText.create(el, { type: 'words', mask: 'words' });
+    const split = SplitText.create(el, { type: 'words', mask: 'words', wordsClass: 'mot' });
     gsap.set(el, { visibility: 'visible' });
-    anim = gsap.fromTo(split.words, { yPercent: -105 }, { yPercent: 0, duration: 1, ease: ease.out, stagger: 0.06, paused: true });
+    anim = gsap.fromTo(split.words, { yPercent: -135 }, { yPercent: 0, duration: 1, ease: ease.out, stagger: 0.06, paused: true });
   } else {
     gsap.set(el, { visibility: 'visible' });
     anim = gsap.fromTo(el, { y: -28, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: ease.out, paused: true });
