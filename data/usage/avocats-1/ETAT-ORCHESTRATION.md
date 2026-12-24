@@ -49,3 +49,4 @@ Pilotage + Couverture, compte rendu (b), revue indépendante → v2, compte rend
   ATTENTION : après un reset --mixed, l'arbre de travail garde d'anciennes versions de fichiers d'autres sessions (agents/lecons/portfolio-*,
   agents/portfolio-creation/workflow.js, data/portfolio-entreprise-generale-v2/) : ne jamais les ajouter ; la restauration (git checkout) est refusée par le classifieur.
 - 24/12 10:10 : bds-avocats corrigé (11 cabinets en attente de publication). Dev evrard-avocat lancé (wf_8e5f8c83-869). En cours : englebert (correction), rive (dev), evrard (dev). Restent : caroline-pire, yves-printz.
+- 24/12 10:30 : englebert-law corrigé (12 cabinets en attente de publication). Dev caroline-pire lancé (wf_c3ad8616-140). En cours : rive, evrard, caroline (dev). Reste : yves-printz.
