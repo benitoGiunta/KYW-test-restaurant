@@ -23,9 +23,9 @@ export const matieres = [
   { id: 'gestion-des-conflits', nom: 'Gestion des conflits', qui: 'christine-paermentier',
     info: 'Un différend peut se régler par la discussion entre les parties, par la conciliation ou, si nécessaire, devant le juge.' },
   { id: 'reglement-collectif-de-dettes', nom: 'Règlement collectif de dettes', qui: 'christine-paermentier',
-    info: 'C’est une procédure devant le tribunal du travail pour les personnes surendettées. Le tribunal désigne un médiateur de dettes, chargé d’établir un plan de règlement.' },
+    info: 'C’est une procédure devant le tribunal du travail pour les personnes surendettées qui n’ont pas la qualité d’entreprise. Le tribunal désigne un médiateur de dettes, chargé d’établir un plan de règlement.' },
   { id: 'administrateur-de-biens', nom: 'Administrateur de biens', qui: 'christine-paermentier',
-    info: 'Lorsqu’une personne majeure n’est plus en état de gérer ses biens, le juge de paix peut désigner un administrateur chargé de les gérer pour elle.' },
+    info: 'Lorsque l’état de santé d’une personne majeure, ou sa prodigalité, l’empêche de gérer ses biens, le juge de paix peut désigner un administrateur chargé de les gérer.' },
   { id: 'droit-penal', nom: 'Droit pénal', qui: 'aline-comps',
     info: 'Le droit pénal définit les infractions et les peines. Un avocat peut assister une personne soupçonnée comme une victime, de l’audition par la police jusqu’au jugement.' },
 ] as const;
