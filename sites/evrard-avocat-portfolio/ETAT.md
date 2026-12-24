@@ -1,4 +1,4 @@
-# ETAT · evrard-avocat portfolio · phase 2/3 (24/12/2026)
+# ETAT · evrard-avocat portfolio · phase 3/3 terminée (24/12/2026)
 
 ## Fait
 - Phase 1 : gabarit d11 adapté, 18 pages, contenu dans `src/data/site.ts`.
@@ -7,9 +7,11 @@
 - Contrôles : 1440, 390, 320 sans débordement ni erreur console ; motion réduite (liste des situations, pas de rotation) ; sans JS (liste) ; 18 pages noindex avec mention maquette.
 - Build OK.
 
-## Reste (phase 3)
-- Captures complètes, shoot et audit, contrôle du bas de page à la molette, `RAPPORT.md`.
-- `pnpm index` et push (non faits : arbre partagé avec d'autres agents).
+## Phase 3 (faite)
+- QA complète sans écart, aucune correction de code ; `RAPPORT.md` écrit ; build final OK.
+
+## Reste
+- `pnpm index`, push, publication (hors de cette phase : arbre partagé).
 
 ## Décisions
 - « Avocat » sans barreau local (non prouvé). Titre de spécialiste repris du site, non recoupé à l'annuaire.
