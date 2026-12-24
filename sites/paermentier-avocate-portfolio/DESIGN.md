@@ -31,3 +31,8 @@ Décision : **avocats-d13 « Lamelles des matières »**, bien que déjà utilis
 ## Adéquation estimée
 
 Environ 70 % : six matières dans la plage, typographie qui se passe de photos, parcours appel direct. Limites : un texte d'une phrase par matière, aucune photo, pas de parcours écrit.
+
+## Révision 1 (24/12/2026)
+
+- En-tête fixe pendant le panneau, sur l’aplat de l’affiche montrée : Avocates et Contact restent atteignables.
+- Sous 500 px de haut (paysage, zoom 200 %) : pas de vue collante, affiches empilées, pastille réduite à « Appeler ».

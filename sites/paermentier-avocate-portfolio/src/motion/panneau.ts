@@ -27,6 +27,14 @@ onPage(() => {
   let enCours = false;
   let aimant = 0;
   let filet = 0;
+  // Sous 500 px de haut les affiches sont empilées (même condition qu'en CSS) : le moteur ne pilote rien.
+  const bas = matchMedia('(max-height: 500px)');
+  const entete = document.querySelector<HTMLElement>('.header');
+  const coller = () => {
+    const r = panneau.getBoundingClientRect();
+    entete?.classList.toggle('header--colle', !bas.matches && r.top < -4 && r.bottom >= vue.clientHeight);
+    entete?.classList.toggle('header--sur-noir', affiches[affichee].classList.contains('ton-noir'));
+  };
 
   const montrer = (i: number) => {
     affiches.forEach((a, k) => a.classList.toggle('est-active', k === i));
@@ -53,6 +61,7 @@ onPage(() => {
       const tour = tri.tourner(copie(affiches[de]), copie(affiches[vers]), vers > de ? 1 : -1);
       montrer(vers);
       affichee = vers;
+      coller();
       if (texte) gsap.set(texte, { clearProps: 'opacity' });
       await tour;
     }
@@ -83,7 +92,7 @@ onPage(() => {
   }
 
   function aimanter() {
-    if (saut !== null) return;
+    if (bas.matches || saut !== null) return;
     const p = position();
     if (p <= 0.002 || p >= N - 1 - 0.002) return void (posee = borne(Math.round(p)));
     let i = Math.round(p);
@@ -93,6 +102,8 @@ onPage(() => {
   }
 
   const offScroll = onScroll(() => {
+    coller();
+    if (bas.matches) return;
     if (saut === null) {
       const p = position();
       // Un cran bascule dès 12 % d'écran parcouru dans le sens du geste (pas au milieu) : la réponse est immédiate.
@@ -113,7 +124,7 @@ onPage(() => {
     if (!a || !a.hash || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
     if (a.pathname.replace(/\/+$/, '') !== location.pathname.replace(/\/+$/, '')) return;
     const i = affiches.findIndex((x) => `#${x.id}` === a.hash);
-    if (i < 0) return;
+    if (i < 0 || bas.matches) return;
     e.preventDefault();
     e.stopPropagation(); // ni le routeur ni Lenis (anchors) : ils viseraient la section empilée
     a.closest('details')?.removeAttribute('open');
@@ -122,10 +133,10 @@ onPage(() => {
   };
   const focus = (e: FocusEvent) => {
     const i = affiches.indexOf((e.target as HTMLElement).closest('.affiche') as HTMLElement);
-    if (i >= 0 && i !== saut && i !== voulue) aller(i, 0, true);
+    if (!bas.matches && i >= 0 && i !== saut && i !== voulue) aller(i, 0, true);
   };
   const touche = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (bas.matches || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     if ((e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return;
     const sens = SUIVANT.includes(e.key) ? 1 : PRECEDENT.includes(e.key) ? -1 : 0;
     const p = position();
@@ -146,10 +157,11 @@ onPage(() => {
   addEventListener('resize', redim);
   montrer(0);
   const ancre = affiches.findIndex((a) => `#${a.id}` === location.hash);
-  if (ancre > 0) requestAnimationFrame(() => aller(ancre, 0, true));
+  if (ancre > 0 && !bas.matches) requestAnimationFrame(() => aller(ancre, 0, true));
 
   return () => {
     vivant = false;
+    entete?.classList.remove('header--colle', 'header--sur-noir');
     offScroll();
     clearTimeout(aimant);
     clearTimeout(filet);

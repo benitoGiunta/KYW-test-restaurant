@@ -13,7 +13,7 @@ export const site = {
     { nom: 'Avocat Christine Paermentier', forme: 'SRL', bce: '0818.325.553', siege: null as string | null },
     { nom: 'Aline Comps Avocat', forme: 'SRL', bce: '0719.421.086', siege: 'Rue de Saint-Denis (Rhisnes) 7, 5080 La Bruyère' },
   ],
-  deontologie_url: 'https://avocats.be',
+  deontologie_url: 'https://avocats.be/deontologie',
 };
 
 export const avocates = [
@@ -36,7 +36,7 @@ export const matieres = [
   },
   {
     id: 'reglement-collectif-de-dettes', nom: 'Règlement collectif de dettes', court: 'Dettes', avocate: 'christine-paermentier',
-    info: 'Le règlement collectif de dettes est une procédure menée devant le tribunal du travail pour une personne qui ne parvient plus à payer ses dettes.',
+    info: 'Le règlement collectif de dettes est une procédure menée devant le tribunal du travail pour une personne physique, hors entreprise, qui n’est durablement plus en état de payer ses dettes.',
   },
   {
     id: 'administrateur-de-biens', nom: 'Administrateur de biens', court: 'Biens', avocate: 'christine-paermentier',
