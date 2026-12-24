@@ -9,7 +9,7 @@
 - Chrome : rail 15rem au bureau, barre collante avec menu `details` au téléphone ; pied statement puis KywFooter.
 - Hero : Poster (kept). Signature : le rail noir prolongeant la barre du logo, et son filet en tête de section.
 - Sections : affiche, présentation et photo de groupe, trombinoscope, matières en rangées, actualité, contact.
-- Material : photos du cabinet seules (aucune photo de bibliothèque). Comp : c1. Sweep : phase 3.
+- Material : photos du cabinet seules (aucune photo de bibliothèque). Comp : c1. Sweep : 0 FAIL, 0 REFLEX.
 
 ## Approche
 Macrostructure 08 Photographic gardée, posture Poster, calme. Draw 34f065 (Catalogue, Counter, slab, statement) : seul le pied statement est pris ; le reste contredit l'original. Dérogations : carrousel (18) vers rangées ; gabarit hero, cartes, CTA (waive 8 : séquence du cabinet gardée).
@@ -32,7 +32,7 @@ Papier oklch(98.6% .003 200) ; encre oklch(17% .006 200) ; accent bleu-vert oklc
 - [x] 3. Deux comps capturées · preuve : .hallmark/comps/c1.png, c2.png
 - [x] 4. Stamp, critique, dropped, reworded · preuve : src/styles/page.css:1-10
 - [x] 5. Scaffold brand · preuve : src/styles/tokens.css, base.css
-- [ ] 6. Sweep sloplint --render : phase 3.
+- [x] 6. Sweep sloplint --render · preuve : 0 FAIL, 0 REFLEX sur 9 routes, 17 WAIVED (RAPPORT.md § sloplint).
 
 - [x] 2b. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : src/styles/page.css (transitions listées, scaleX et translate seuls)
 - [x] 6b. `:focus-visible` instantané (26a, 15) · preuve : src/styles/base.css (:focus-visible), page.css (.rail, .champ)
