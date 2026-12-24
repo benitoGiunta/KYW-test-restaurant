@@ -1,2 +1,3 @@
 - 2026-12-24 recherche (avocat-buy) : la base KYN ne donne que la personne physique ; le siège BCE listé peut abriter en plus une SRL de l'avocat (trouvée par WebSearch de l'adresse, confirmée par kbopub) que le site ne cite pas : le noter, sans l'afficher dans les mentions. Le hook de sobriété inspecte aussi le contenu des scripts .sh lancés : chaîner plusieurs q.sh directement.
 - 2026-12-24 · gabarit avocats-d06 : Fiche.astro demande la « partie adverse » (interdit par déontologie § 4) et affiche des conditions « À préciser par le cabinet » ; à retirer du gabarit.
+- 2026-12-24 · avocat-buy · variante legacy (phase 1) : scripts/q.sh s'exécute depuis la racine du dépôt ; passer des chemins absolus à capture.mjs (sinon ERR_FILE_NOT_FOUND).
