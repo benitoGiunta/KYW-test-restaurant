@@ -55,7 +55,7 @@ export const miseEnGarde = 'N’indiquez pas ici d’informations confidentielle
 export const principes = [
   { nom: 'L’indépendance', texte: 'Votre avocat vous conseille et vous défend librement, sans autre souci que votre intérêt légitime et la justice. Il lui est interdit d’intervenir en situation de conflit d’intérêts.' },
   { nom: 'La loyauté', texte: 'La profession repose sur la loyauté : respecter les devoirs de la justice et de la morale et s’abstenir de tout comportement qui porterait atteinte à l’honneur de la profession.' },
-  { nom: 'Le secret professionnel', texte: 'La loi oblige votre avocat au secret. La correspondance entre lui et vous est confidentielle. Vous pouvez vous confier : pour bien vous défendre, il doit être pleinement informé.' },
+  { nom: 'Le secret professionnel', texte: 'La loi oblige votre avocat au secret. La correspondance entre lui et vous est confidentielle. Vous pouvez vous confier : pour bien vous défendre, il doit être pleinement informé.' },
 ];
 
 export const photo = { alt: 'La Meuse à Namur, le pont de Jambes, les façades du quai et la citadelle.', legende: 'Namur : la Meuse, le pont de Jambes et la citadelle.', credit: 'photo : cabinet Yvon Brion' };
