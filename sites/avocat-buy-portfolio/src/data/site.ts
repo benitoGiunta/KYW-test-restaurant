@@ -14,7 +14,7 @@ export const site = {
     email: 'j.buy@avocat.be',
     telephone: '+32 81 40 79 40',
     gsm: '+32 497 26 64 83',
-    heures: { jours: 'Du lundi au vendredi', heures: '9 h – 18 h', mention: 'Sur rendez-vous.' },
+    heures: { jours: 'Du lundi au vendredi', heures: '9 h à 18 h', mention: 'Sur rendez-vous.' },
     adresses: [
       { libelle: 'Cabinet principal', rue: 'Rue Henri Lemaître 53', cp: '5000', commune: 'Namur (Salzinnes)', tel: '+32 81 40 79 40' },
       { libelle: 'Cabinet secondaire', rue: 'Rue de l’Escalier 29', cp: '5000', commune: 'Beez (Namur)', tel: '+32 497 26 64 83' },
