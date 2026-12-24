@@ -36,6 +36,7 @@ export const presentation = {
 };
 
 export interface Avocat {
+  feminin?: boolean;
   id: string; prenom: string; nom: string; titre: string; barreau: string | null; email: string;
   photo: { fichier: string; l: number; h: number };
   matieres: string[]; // libellés de la fiche
@@ -64,7 +65,7 @@ export const avocats: Avocat[] = [
     parcours: ['Licencié en droit de l’UCL en 1995.', 'Inscrit au barreau de Charleroi en octobre 1995, au barreau de Namur depuis juillet 2018 (cabinet secondaire à Charleroi).', 'Juge de paix suppléant.', 'Conseiller de l’Ordre du barreau de Charleroi de 2006 à 2009.'],
   },
   {
-    id: 'sylvianne-leprince', prenom: 'Sylvianne', nom: 'Leprince', titre: 'Partner', barreau: 'Namur', email: 's.leprince@thales.be', photo: p('leprince', 200, 195),
+    id: 'sylvianne-leprince', feminin: true, prenom: 'Sylvianne', nom: 'Leprince', titre: 'Partner', barreau: 'Namur', email: 's.leprince@thales.be', photo: p('leprince', 200, 195),
     matieres: ['Droit de l’urbanisme et de l’environnement', 'Expropriation (sites à réaménager et sites contaminés)', 'Gestion des sols et des déchets', 'Droit de l’eau', 'Carrières et installations industrielles', 'Implantations commerciales'],
     langues: ['français'],
     parcours: ['Licenciée en droit de l’Université de Liège, D.E.S. en sciences de l’environnement.', 'Au barreau de Namur depuis 2004, après le barreau de Nivelles de 2000 à 2004.', 'Maître de conférences à l’Université de Liège, chargée du cours « Fondement de droit et politique de l’environnement ».'],

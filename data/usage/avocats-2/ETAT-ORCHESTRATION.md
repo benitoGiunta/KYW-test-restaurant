@@ -21,3 +21,5 @@ Correction : Agent identifier-rectifier-site-avocat-v2, 3 par cabinet ; commits 
 - 24/12 18:43 : boplaw développé (0c9e914d7 ; photos du site actuel avec noms de clients : versions recadrées seules). Dev proesmans-avocat lancé (wf_dcbea290-8d9, dernier de la file). Captures boplaw puis correction.
 - 24/12 18:53 : INCIDENT captures boplaw : pages ERR_CONNECTION_REFUSED (serveur de captures-pages.sh arrêté en cours de route, couverture pourtant « complete ») ; recapturées par les correcteurs. Contrôle des 5 cabinets déjà corrigés : aucune planche d'erreur dupliquée (md5 des d-01). À traiter en v3 : captures-pages.sh doit vérifier le statut HTTP de chaque page (port aléatoire 4500-4899 partagé avec les serveurs des workflows).
 - 24/12 18:55 : boplaw corrigé (7 problèmes, 2 déontologie dans legacy : conditions des montants, image de documents non appelée supprimée).
+- 24/12 19:27 : davreux-avocats développé (8f5122a1b ; site thales.be = bureau THALES Namur, 5 avocats). Captures puis correction.
+- 24/12 19:40 : davreux-avocats corrigé (6 problèmes, 0 déontologie).
