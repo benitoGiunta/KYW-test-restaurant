@@ -16,7 +16,7 @@ Test miroir : le cartouche et les rangs à titre condensé distinguent de la gri
 src/styles/tokens.css : papier chaud 97 %, encre froide, vert d'imprimeur réservé au focus et au survol. L'or et le rouge d'origine sont abandonnés (or lié au logo à balance).
 
 ## Composants
-Matières en rangs (nom à gauche, phrase et points à droite). Coordonnées en bandeau réglé sans icônes. Honoraires en liste de définitions. Formulaire en puits paper-2, mise en garde au-dessus du bouton, mailto. Photos carrées, filet intérieur.
+Matières en rangs (nom à gauche, phrase et points à droite). Coordonnées en bandeau réglé sans icônes. Honoraires en liste de définitions. Formulaire en puits paper-2, mise en garde au-dessus du bouton, mailto. Photos carrées, filet intérieur. Révision 1 : bandeau = GSM, téléphone, e-mail, horaire (adresse portée par le cartouche) ; photo du bloc rendez-vous sur l’accueil seulement (ailleurs, coordonnées en seconde colonne) ; titres des rangs-liens soulignés (accent) ; polices auto-hébergées (public/fonts) avec replis ajustés.
 
 ## Interactions et motion (phase 2)
 - Signature : le cartouche monte de 1,5 rem et son filet de 4 px se tire (420 ms, --ease-out, une fois, bureau et tablette). Texte peint dès la première image ; rien en mouvement réduit ni sous 40rem.
