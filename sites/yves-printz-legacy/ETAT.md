@@ -22,3 +22,6 @@
 ## Pièges
 - Le hook de sobriété refuse un heredoc qui cite sloplint : script Python écrit avec Write, lancé par scripts/q.sh.
 - Servir dist/ avec .claude/skills/jury/scripts/serve.mjs --port <n> pour sloplint --url.
+
+## Phase 3 (QA) faite
+Deux libellés corrigés, build et pnpm index passés, log hallmark, RAPPORT.md, DESIGN.md complété. Reste : publication (pipeline) ; preflight.json non produit.

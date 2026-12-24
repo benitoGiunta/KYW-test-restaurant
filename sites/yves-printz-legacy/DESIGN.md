@@ -11,7 +11,7 @@
 - Sections : accueil = ouverture, index des matières, avocat, valeurs, honoraires (sans montant), pied.
 - Material : 4 photos du client et son logo ; aucune photo de banque.
 - Comp : c1 (texte à gauche, photo à droite), voir comp.md.
-- Sweep : phase 3.
+- Sweep : 0 FAIL, 2 WARN écartés, 0 REFLEX ouvert (phase 3).
 
 ## Approche
 Macrostructure : index de matières multipage. Empreinte `Heading serif | Body Lato | Divider filets | Button plein bronze, coins 4 px | Image photo cadrée | Reveal : lampe (accueil), filet de matière (Activités)`.
@@ -39,7 +39,7 @@ Matières : Index sur l'accueil, sections à deux colonnes avec liste de situati
 - [x] 5. Stamp et critique en tête · preuve : src/styles/page.css:1
 - [x] 6. Deux comps capturées · preuve : .hallmark/comps/planche.png
 - [ ] 7. Lecture complète des références (genre editorial, craft, imagery) · raison : plafond de réponses, à faire en phase 2 et 3
-- [ ] 8. theme.mjs log dans le journal partagé · raison : phase 3, après le sweep
+- [x] 8. theme.mjs log dans le journal partagé · preuve : .hallmark/log.json (phase 3)
 - [x] 9. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : src/styles/page.css:143,172 ; sloplint 0 FAIL
 - [x] 10. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : base.css:6, page.css:119,183
 - [x] 11. Repli mouvement réduit, contenu visible sans script (27, 62) · preuve : page.css:163,172-174 ; base.css:25 ; opacité 0 du voile mesurée en reduce
@@ -53,3 +53,17 @@ Matières : Index sur l'accueil, sections à deux colonnes avec liste de situati
 - [x] 19. Hero review · preuve : comp.md § Reproduction (auto-notation, pas d'outil Agent)
 - [x] 20. sloplint --render sur les 8 routes : 0 FAIL, 0 REFLEX ouvert · preuve : .logs/yp-slall.log ; waivers 44c, 77, 78 en tête de page.css
 - [ ] 21. Radios-onglets, vidéo de fond, tooltip, auto-rotation (53, 28, 17, 18) · sans objet : aucun de ces composants
+
+## Checklist de phase 3 (numéros de phase-3.md § 4, notés P3-n)
+- [x] P3-1, 14, 18, 25, 31, 32 : tokens, conteneur, neutres teintés, contraste AA, Spectral et Lato · preuve : src/styles/tokens.css, sloplint --render 0 FAIL
+- [x] P3-3, 4, 5, 26, 27 : pas d'italique, clip, minmax, images chargées, boutons sur une ligne · preuve : captures 390 et 1440 (phase 3), sloplint
+- [x] P3-8, 46, 52 : rien d'inventé, clôture coordonnées et rendez-vous, aucun slot vide · preuve : RAPPORT.md § 5 (grep déontologie)
+- [x] P3-9, 10, 11, 28, 39, 40, 41 : pas d'eyebrow ni de motif générique ; « Découvrir » remplacé · preuve : src/pages/index.astro, sloplint
+- [x] P3-12, 34 : hero entier à 1280x800 · preuve : comp.md § Reproduction
+- [x] P3-13 : sweep fait ; 5 NOTE 58 (127 à 153 mots par écran en pages intérieures) écartées : textes du cabinet et listes
+- [x] P3-15, 16 : stamp et waivers en tête de CSS ; 0 FAIL, 0 REFLEX, render tourné · preuve : .logs/sloplint.log
+- [x] P3-33, 35, 36, 37, 38, 42, 43, 44, 45, 47 : gates jugées sur captures (waivers 77, 78 motivés) · preuve : page.css, .hallmark/shots (auto-jugement)
+- [x] P3-50, 51, 53, 54 : pas d'icônes, de texte décoratif, de cadre d'appareil ni de dégradé · preuve : src/
+- [x] P3-55, 57, 59, 60, 61, 62, 64, 65, 66, 67 : finitions · preuve : sloplint Finish sans point ouvert, captures
+- [x] P3-68, 69, 70, 71 : deux familles, photos du client, aucune ombre, aucun filtre inversé · preuve : tokens.css, page.css
+- [ ] P3-finish : revue par sous-agent frais · raison : pas d'outil Agent, auto-revue
