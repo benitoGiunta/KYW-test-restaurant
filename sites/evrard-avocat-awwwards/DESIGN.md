@@ -59,7 +59,14 @@ Honoraires   [statement] [trois cas]
 Au téléphone : voies empilées, la ligne devient horizontale entre elles ; barre fixe absente, appel dans l'en-tête.
 
 ## Mouvement (phase 2)
-Easing de l'engine (ease.out pour les entrées, ease.inOut pour le rideau). Hover, trois rôles : CTA (la flèche avance, verbe « se placer »), liens et nav (soulignement qui se peint comme un marquage), lignes de matières (tiret jaune ou bleu qui s'allonge). Repos : immobile, décision motivée (public en situation de stress).
+Easing de l'engine seulement (`ease.out` entrées, `ease.inOut` rideau et menu) ; survols en `cubic-bezier(0.165, 0.84, 0.44, 1)` de motion.md (0,35 à 0,45 s).
+- Module pilote `src/motion/ligne.ts` : une variable, la distance parcourue (px), nourrie par la lecture (`onScroll`, 0,45 px par px) et par le repos ; distribuée par `--avance` à tout marquage `[data-avance]` (ligne médiane des voies, trait de la marque, ligne du menu, ligne coupée de la 404). Pointeur : la voie du côté du visiteur reçoit son marquage jaune (`.voies[data-cote]`, même état au clavier par `:focus-within`).
+- Repos (révisé en phase 2) : le marquage s'écoule lentement à vitesse constante (14 px/s), en pause hors écran (IntersectionObserver), nul en mouvement réduit. Mouvement calme et continu, pas une alerte : compatible avec un public sous tension.
+- Signature : la ligne médiane se trace (`data-reveal="clip"`) puis avance avec la lecture ; au téléphone elle est horizontale et avance de gauche à droite.
+- Transition : changement de voie, la chaussée (rideau asphalte, marquage au centre) glisse de gauche à droite, 0,8 s puis 0,85 s. Pas de loader (le téléphone d'abord).
+- Intro : titres `data-split="lines"` + `data-intro`, bloc d'actions ensuite (0,35 s).
+- Survols, trois rôles : CTA (la couleur entre par la gauche, la flèche avance), liens de nav et liens isolés (soulignement en tirets qui se peint), lignes de matières (tiret jaune qui s'allonge). Liens dans le texte soulignés au repos, trait épaissi au survol.
+- Menu mobile (sous 60 rem) : bouton « Menu », panneau asphalte plein écran avec ligne médiane, liens en grand, appel en jaune.
 
 ## Test de généricité
 Un modèle générique mettrait bleu marine, or et balance : remplacé par asphalte, signalisation et une structure à deux voies. Il mettrait une grille d'icônes de matières : remplacé par deux listes de part et d'autre de la ligne. Il mettrait un eyebrow sur chaque titre et 01/02/03 : aucun ; le parcours victime seul est numéroté (vraie séquence publiée).
@@ -73,7 +80,7 @@ Un modèle générique mettrait bleu marine, or et balance : remplacé par aspha
 6. [x] Palette 4 à 6 rôles, références réelles : § Palette, tokens.css.
 7. [x] Aucun des défauts à éviter : § Test de généricité, § Palette.
 8. [x] Test de généricité : ci-dessus.
-9. [ ] Détails 7 à 8 : sélection, focus, favicon, 404, pied (faits : site.css, favicon.svg) ; image OG composée à faire en phase 2.
+9. [x] Détails : sélection et focus (site.css l. 2 à 4), favicon SVG + `favicon-32.png` + `apple-touch-icon.png`, `og.png` composé 1200 × 630 (titre, deux panneaux, ligne médiane ; Base.astro `og:image`), 404, pied.
 10. [x] Polices : public/fonts, Base.astro préchargement.
 11. [x] Échelle fluide unique : tokens.css.
 12. [x] Display réglé : site.css `.display`.
@@ -83,3 +90,32 @@ Un modèle générique mettrait bleu marine, or et balance : remplacé par aspha
 16. [x] Une famille de section au plus une fois par page : § Grille.
 17. [ ] Hero en 3 s : à prouver par capture (phase 3).
 18. [ ] Mobile 390 recomposé : règles écrites (site.css), à prouver par capture.
+
+### Phase 2 (mouvement)
+19. [x] Menu mobile accessible : `src/motion/menu.ts` (`aria-expanded`, panneau plein écran, Tab bouclé sur l'en-tête, Échap ferme, focus rendu au bouton) ; contrôle Playwright 390 : ouvert `aria-expanded=true`, Tab reste dans l'en-tête sur 7 arrêts, après Échap focus sur `menu-btn`.
+20. [x] Engine verbatim (`src/engine/`), adaptateur `astro.ts`, `transition:persist` sur `#curtain` (seul élément persistant : ni GL ni curseur), `transition:animate="none"` sur `<html>` (Base.astro l. 25).
+21. [x] Une horloge : `gsap.ticker` dans ligne.ts ; grep `addEventListener('scroll')|requestAnimationFrame` dans src/motion : 0.
+22. [x] Code de page dans `onPage()` avec nettoyage (ligne.ts : observateur et écouteurs pointeur ; menu.ts : écouteurs et fermeture).
+23. [x] Aucune CSS `transform` sur élément GSAP : `.ligne--coupee` passée en `rotate`, cibles de reveal et `.menu__item` sans transform CSS.
+24. [x] Module pilote `src/motion/ligne.ts` avec `startIdle()` et influence du pointeur (`data-cote`).
+25. [x] Loader décidé : aucun (Concept Card), aucun `#loader` ni `role="status"`.
+26. [x] Transition du concept : 0,8 s + 0,85 s (setup.ts) ; mesure clic vers rideau caché : 1 698 ms aller-retour, chargement compris.
+27. [x] Intro `data-intro` sur chaque h1 et le bloc d'actions de l'accueil.
+28. [x] Épinglages : aucun (sans objet, décision : lecture continue).
+29. [x] Repli statique : `html:not(.motion)` laisse tout visible, marquage dessiné immobile ; contrôle réduit sur 7 pages : 0 bloc caché, pas de `.motion`, pas de `--avance`.
+30. [x] Copies décoratives : aucune copie de texte ; traits `aria-hidden`.
+31. [x] Une famille d'easing, durées du tableau Timing, stagger 70 ms (bornes), 60 ms (menu).
+32. [x] Trois traitements, un par rôle, dans le verbe (§ Mouvement).
+33. [x] Survols sous `@media (hover: hover)`, mêmes états sur `:focus-visible`, `:active` présent, transitions coupées mais états gardés en réduit (site.css, fin).
+34. [x] Liens texte soulignés au repos (`.texte a`, `.chapo a`, `.voies__hors a`).
+35. [ ] `hover.*` de report.json : phase 3.
+36. [ ] `idleMotion` : 14 px/s mesuré (`--avance` 42,8 px puis 63,8 px en 1,5 s) ; champ report.json en phase 3.
+37. [x] Curseur natif, pas de suiveur ; rien ne dépend du survol au toucher (placement par pointeur souris seulement).
+38. [x] Pas de blur animé, pas de `box-shadow` au scroll, aucun `will-change`.
+39. [x] Réduit : ni Lenis ni scrub ni écoulement (contrôle Playwright) ; champs report.json en phase 3.
+40. [x] GL : sans objet, décision écrite (Concept Card) ; lignes `// GL` absentes de l'engine.
+41. [x] Sans objet (pas de GL).
+44. [x] Skip link en premier (Base.astro l. 57), anneau de focus accent, jaune sur asphalte (voies, pied, menu ouvert).
+45. [ ] Contraste AA : phase 3 (report.json).
+46. [x] Texte réel partout ; SplitText sur du texte du DOM.
+47. [x] Cibles : liens 44 px, CTA 48 px, bouton Menu et Appeler 44 px.
