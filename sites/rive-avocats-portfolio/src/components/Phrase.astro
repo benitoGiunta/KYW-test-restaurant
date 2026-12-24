@@ -4,7 +4,7 @@
 // l'écart des demi-lignes et la montée de l'arche ; l'état statique (sans JS, reduced motion) est --ouvre: 1.
 import Arche from './Arche.astro';
 import { composer } from '../lib/phrase';
-import type { Avocat, Portrait } from '../data/site';
+import { site, tel, type Avocat, type Portrait } from '../data/site';
 
 interface Props { texte: string; pilule?: string; pilulHref?: string; avocat?: Avocat; portrait?: Portrait; surtitre?: string; legende?: string; ton?: 'ble' | 'lin' }
 const { texte, pilule = '', pilulHref, avocat, portrait, surtitre, ton = 'ble' } = Astro.props;
@@ -31,6 +31,12 @@ const { lignes, demi, n } = composer(texte, pilule);
         </span>
       ))}
     </h1>
+    <div class="phrase__joindre">
+      <p>{site.cabinet.adresse.rue}, {site.cabinet.adresse.commune}</p>
+      <ul>
+        {site.lignes.map((l) => <li><a href={tel(l.numero)}>{l.numero}<span>{l.nom}</span></a></li>)}
+      </ul>
+    </div>
     <figure class="phrase__arche" data-arche>
       <Arche photo={sujet?.photo ?? avocat?.photo} nom={sujet?.nom ?? avocat?.nom} alt={sujet && 'alt' in sujet ? sujet.alt : undefined} critical />
       {legende && <figcaption>{legende}</figcaption>}

@@ -37,6 +37,7 @@ const p = d02.phrases.rdv;
         <div class="actions">
           <button class="btn btn--plein" type="submit">Préparer mon e-mail</button>
         </div>
+        <p data-etat role="status"></p>
       </form>
     </div>
   </section>
@@ -55,9 +56,16 @@ const p = d02.phrases.rdv;
     }
     const envoyer = (ev: SubmitEvent) => {
       ev.preventDefault();
-      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      const libelles: Record<string, string> = { matiere: 'Matière', avocat: 'Avocate', message: 'Objet', nom: 'Nom', telephone: 'Téléphone' };
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => {
+        const champ = form.elements.namedItem(k);
+        return `${libelles[k] ?? k} : ${champ instanceof HTMLSelectElement ? champ.selectedOptions[0].text : v}`;
+      }).join('\n');
       const choix = (form.elements.namedItem('avocat') as HTMLSelectElement).selectedOptions[0];
       location.href = `mailto:${choix?.dataset.email || form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+      const etat = form.querySelector('[data-etat]');
+      const adresse = choix?.dataset.email || form.dataset.email;
+      if (etat) etat.textContent = `E-mail préparé pour ${adresse} : relisez-le et envoyez-le depuis votre messagerie. Si elle ne s’ouvre pas, écrivez à cette adresse ou appelez le cabinet.`;
     };
     form.addEventListener('submit', envoyer);
     return () => form.removeEventListener('submit', envoyer);
