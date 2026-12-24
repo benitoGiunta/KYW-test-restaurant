@@ -1,4 +1,4 @@
-# ETAT · paermentier-avocate portfolio · construction, phase 2 sur 3 terminée
+# ETAT · paermentier-avocate portfolio · construction, phase 3 sur 3 terminée
 
 ## Fait
 - Phase 1 : gabarit avocats-d13 adapté (DESIGN.md), contenu dans `src/data/site.ts`, 12 pages, favicon, OG, grep déontologie § 9.
@@ -10,9 +10,11 @@
   - contraste des fiches avocates corrigé (encre os sur turquoise), fiches distinctes sur chapitre turquoise ;
   - CSS mort retiré ; 320 à 1100 px sans débordement ni en-tête sur deux lignes ; logo KYW visible en bas de page ; 0 erreur console.
 
-## Reste (phase 3)
-- Captures complètes (agent « captures »), shoot + audit, lecture de la QA.
-- RAPPORT.md, `pnpm index`, push.
+## Phase 3 (QA)
+- CLS police corrigé, titre raccourci, survol du nom ; RAPPORT.md écrit ; build final OK.
+
+## Reste
+- Revue (étape suivante du pipeline). Publication hors de cette passe.
 
 ## Pièges
 - Lancer un serveur sur `dist/` (port propre) ; l'en-tête est absolu et part avec le défilement (voulu par le gabarit).
