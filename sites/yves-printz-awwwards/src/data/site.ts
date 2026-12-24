@@ -39,23 +39,23 @@ export const avocat = {
 // Libellés et situations : S1 /nos-activites (réunion des blocs, coquilles corrigées).
 // Textes : reformulation fidèle, sans « expertise », « garantir » ni superlatif.
 export const matieres = [
-  { id: 'civil', nom: 'Droit civil', court: 'Civil',
+  { id: 'civil', nom: 'Droit civil', court: 'Civil', voir: 'le droit civil',
     texte: "Prévenir ou résoudre les conflits entre particuliers : rédiger vos contrats, faire face à une mauvaise exécution par l'autre partie, régler un problème de voisinage, de bail, de colocation, de copropriété ou des relations difficiles entre propriétaire et locataire.",
     situations: ['Rédaction de contrat', 'Rupture de contrat', 'Bail et location', 'Copropriété', 'Troubles de voisinage', 'Conflits entre particuliers'] },
-  { id: 'famille', nom: 'Droit de la famille', court: 'Famille',
+  { id: 'famille', nom: 'Droit de la famille', court: 'Famille', voir: 'le droit de la famille',
     texte: "Une séparation et le partage des biens communs, une succession qui s'annonce difficile entre héritiers après la perte d'un proche, la question de l'hébergement des enfants : le cabinet répond à ces questions et vous accompagne dans cette période douloureuse.",
     situations: ['Divorce', 'Séparation', 'Succession', 'Filiation', 'Tutelle', 'Pension alimentaire'] },
-  { id: 'responsabilite', nom: 'Responsabilité civile et pénale', court: 'Responsabilité',
+  { id: 'responsabilite', nom: 'Responsabilité civile et pénale', court: 'Responsabilité', voir: 'la responsabilité civile et pénale',
     texte: "Un particulier estime que votre comportement n'a pas été prudent, ou le procureur du Roi vous cite devant le tribunal de police ou correctionnel : le cabinet vous épaule dans ces situations angoissantes. Si vous êtes victime, il vous aide à faire évaluer votre préjudice.",
     situations: ['Défense pénale', 'Délits et crimes', 'Contravention', 'Préjudice corporel', 'Préjudice matériel', 'Dommage subi', 'Assurances'] },
-  { id: 'commercial', nom: 'Droit commercial', court: 'Commercial',
+  { id: 'commercial', nom: 'Droit commercial', court: 'Commercial', voir: 'le droit commercial',
     texte: "Les relations entre entreprises (ventes, fournitures, franchise), les conflits entre actionnaires et les difficultés financières de votre société : réorganisation judiciaire, faillite, assignation par un créancier qui veut récupérer ses factures.",
     situations: ['Droit des sociétés', 'Liquidation et faillite', 'Recouvrement de créances', 'Droit bancaire', 'Litige entre actionnaires', 'Cession de parts sociales'] },
-  { id: 'administratif', nom: 'Droit administratif', court: 'Administratif',
-    texte: "Les règles qui organisent l'administration et ses relations avec les administrés, qu'il s'agisse de la puissance publique ou d'institutions comme les universités.",
+  { id: 'administratif', nom: 'Droit administratif', court: 'Administratif', voir: 'le droit administratif',
+    texte: "Le droit administratif organise l'administration et ses relations avec les administrés, qu'il s'agisse de la puissance publique ou d'institutions comme les universités. Le cabinet vous guide dans ce droit spécifique.",
     situations: ["Conflit avec l'administration", 'Marchés publics', 'Urbanisme', 'Partenariat public-privé', 'Responsabilité des autorités publiques', 'Refus de nomination', 'Subventions'] },
-  { id: 'social', nom: 'Droit social et fiscal', court: 'Social et fiscal',
-    texte: "Licenciement, litige sur le paiement d'indemnités, conflit au travail ; ou difficultés avec l'administration fiscale, qui ne mesure pas toujours la réalité de vos charges ou la construction juridique de votre activité.",
+  { id: 'social', nom: 'Droit social et fiscal', court: 'Social et fiscal', voir: 'le droit social et fiscal',
+    texte: "Le cabinet intervient en cas de licenciement, de litige sur le paiement d'indemnités ou de conflit au travail. Il traite aussi les difficultés avec l'administration fiscale, qui ne mesure pas toujours la réalité de vos charges ou la construction juridique de votre activité.",
     situations: ['Contrat de travail', 'Licenciement', "Conflit d'ordre professionnel", 'Impôts', 'Charges professionnelles', 'Fixation des revenus professionnels'] },
 ];
 
@@ -72,6 +72,7 @@ export const honoraires = {
   regles: [
     'Le cabinet applique, en principe, une tarification horaire.',
     `Le tarif horaire est de 100${nb}€ hors TVA (21${nb}%), indexable au 1er janvier de chaque année.`,
+    `Prestation urgente, à réaliser dans les 48 heures de la demande, sans que l'avocat soit à l'initiative de l'urgence : le tarif horaire est majoré de 25${nb}%.`,
     'Un honoraire de résultat peut être facturé en plus lorsque le résultat obtenu est particulièrement favorable à vos intérêts.',
     "D'autres modalités peuvent être convenues.",
     "À votre demande, le cabinet peut évaluer le temps nécessaire. Cette évaluation reste aléatoire : sauf stipulation expresse à l'ouverture du dossier, elle est indicative.",
