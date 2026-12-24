@@ -1,0 +1,1 @@
+- 2026-12-24 recherche (avocat-buy) : la base KYN ne donne que la personne physique ; le siège BCE listé peut abriter en plus une SRL de l'avocat (trouvée par WebSearch de l'adresse, confirmée par kbopub) que le site ne cite pas : le noter, sans l'afficher dans les mentions. Le hook de sobriété inspecte aussi le contenu des scripts .sh lancés : chaîner plusieurs q.sh directement.
