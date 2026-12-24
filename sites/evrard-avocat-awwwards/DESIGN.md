@@ -65,7 +65,7 @@ Easing de l'engine seulement (`ease.out` entrées, `ease.inOut` rideau et menu) 
 - Signature : la ligne médiane se trace (`data-reveal="clip"`) puis avance avec la lecture ; au téléphone elle est horizontale et avance de gauche à droite.
 - Transition : changement de voie, la chaussée (rideau asphalte, marquage au centre) glisse de gauche à droite, 0,35 s puis 0,45 s (0,8 s au total, révision 1). Pas de loader (le téléphone d'abord).
 - Intro : titres `data-split="lines"` + `data-intro`, bloc d'actions ensuite (0,35 s).
-- Survols, trois rôles : CTA (la couleur entre par la gauche, la flèche avance), liens de nav et liens isolés (soulignement en tirets qui se peint), lignes de matières (tiret jaune qui s'allonge). Liens dans le texte soulignés au repos, trait épaissi au survol.
+- Survols, trois rôles : CTA (la couleur entre par la gauche ; flèche retirée à la passe anti-slop), liens de nav et liens isolés (soulignement en tirets qui se peint), lignes de matières (tiret jaune qui s'allonge). Liens dans le texte soulignés au repos, trait épaissi au survol.
 - Menu mobile (sous 60 rem) : bouton « Menu », panneau asphalte plein écran avec ligne médiane, liens en grand, appel en jaune.
 
 ## Test de généricité

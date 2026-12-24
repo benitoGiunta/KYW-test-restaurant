@@ -19,7 +19,14 @@ export function initScroll() {
     if (!lenis) addEventListener('scroll', nativeTick, { passive: true });
     return;
   }
-  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, touchMultiplier: 1.2, anchors: true });
+  // No Lenis `anchors`: with Astro's ClientRouter both handle the same click and the page stays put.
+  // The router's native jump does the work; we only drop any wheel inertia that would undo it.
+  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, touchMultiplier: 1.2 });
+  addEventListener('click', (e) => {
+    if (!(e.target as Element).closest?.('a[href^="#"]') || lenis!.isStopped) return;
+    lenis!.stop();
+    lenis!.start();
+  }, true);
   lenis.on('scroll', (l: Lenis) => {
     state.y = l.scroll;
     state.velocity = l.velocity;

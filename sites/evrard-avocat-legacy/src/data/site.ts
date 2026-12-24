@@ -24,10 +24,10 @@ export const infractions = [
 export const situations = ['Une convocation devant le tribunal de police', 'Une audition policière', 'Une perception immédiate ou une demande de renseignements'];
 export const parcours = [
   { titre: 'Premier contact', texte: 'Nous vous expliquons les termes et les étapes du processus d’indemnisation.' },
-  { titre: 'Assistance à l’expertise médicale', texte: 'Nous restons à vos côtés lors de vos rencontres avec les médecins.' },
+  { titre: 'Assistance à l’expertise médicale', texte: 'Nous vous assistons lors de vos rencontres avec les médecins.' },
   { titre: 'Note d’indemnisation', texte: 'Nous tenons compte de vos explications pour établir une note personnalisée.' },
-  { titre: 'Discussion avec les assurances', texte: 'Nous recherchons la juste reconnaissance de votre préjudice et de celui de vos proches.' },
-  { titre: 'Procédure devant le tribunal', texte: 'À défaut de règlement amiable, nous portons votre voix devant les tribunaux.' },
+  { titre: 'Discussion avec les assurances', texte: 'Nous discutons avec les assurances de la reconnaissance de votre préjudice et de celui de vos proches.' },
+  { titre: 'Procédure devant le tribunal', texte: 'À défaut de règlement amiable, nous vous représentons devant les tribunaux.' },
 ];
 export const accidents = [
   { id: 'materiel', nom: 'Dommages matériels', texte: 'L’indemnisation porte sur le coût des réparations ou sur la valeur du véhicule. L’indisponibilité, les accessoires endommagés et parfois les intérêts d’un crédit entrent aussi en compte.' },
@@ -35,4 +35,4 @@ export const accidents = [
   { id: 'mortel', nom: 'Accident mortel', texte: 'Les proches peuvent demander l’indemnisation des frais funéraires, du préjudice moral et de ce que la personne décédée leur apportait.' },
 ];
 export const suivi = 'Nous examinons votre dossier avant de vous recevoir en consultation et vous tenons informé à chaque étape.';
-export const flandre = 'Pour les dossiers en Flandre, nous sollicitons leur renvoi devant le tribunal francophone le plus proche et travaillons avec des cabinets flamands expérimentés.';
+export const flandre = 'Pour les dossiers en Flandre, nous sollicitons leur renvoi devant le tribunal francophone le plus proche et travaillons avec des cabinets flamands.';
