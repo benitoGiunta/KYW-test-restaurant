@@ -1,0 +1,1 @@
+- 2026-12-24 recherche-cabinet (englebert-law) : le nom de data/avocats.json (personne physique BCE) peut ne pas être le cabinet du site (« De Backer, Elodie » pour englebert.info, qui ne la cite pas) : partir du site, ne pas publier la personne non citée. Lire les PDF liés (conditions générales : honoraires, assurance, langues).
