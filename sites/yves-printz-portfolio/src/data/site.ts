@@ -51,7 +51,7 @@ export const site = {
     },
     {
       id: 'famille', nom: 'Droit de la famille',
-      resume: 'Vous devez faire face à une séparation et au partage de vos biens en commun. Vous avez perdu un proche et le règlement de la succession ne s’annonce pas sereinement avec vos cohéritiers. Vous espérez un hébergement strictement égalitaire pour votre ou vos enfants. Nous pouvons répondre à ces questions et à bien d’autres, et vous accompagner dans cette période douloureuse.',
+      resume: 'Vous devez faire face à une séparation et au partage de vos biens en commun. Vous avez perdu un proche et le règlement de la succession ne s’annonce pas sereinement avec vos cohéritiers. Vous espérez un hébergement strictement égalitaire pour votre ou vos enfants. Nous pouvons répondre à vos questions et vous accompagner dans cette période douloureuse.',
       prestations: ['Divorce', 'Séparation', 'Succession', 'Filiation', 'Tutelle', 'Pension alimentaire'],
     },
     {
