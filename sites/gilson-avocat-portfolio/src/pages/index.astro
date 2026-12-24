@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import Equipe from '../components/Equipe.astro';
+import { cabinet, adresseLigne } from '../data/site';
+import { panneau } from '../lib/cabinet';
+import { u } from '../lib/url';
+---
+<Base ton="char">
+  <div class="panneau" data-panneau style={`--n: ${panneau.length}`}>
+    <div class="panneau__vue" data-vue>
+    {panneau.map((m, i) => (
+      <Affiche id={`a-${m.numero}`} entree={i === 0} marque={m.numero} titre={m.nom} ton={m.ton} niveau={2} phrase={i === 0 ? null : m.texte} noms={m.noms}
+        composition={m.composition} portrait={m.portrait}
+        cta={{ href: u('/rendez-vous/'), label: 'Prendre rendez-vous' }}
+        plus={{ href: u(`/matieres/${m.id}/`), label: m.voir }}>
+        {i === 0 && (
+          <div slot="avant" class="enseigne">
+            <h1>{cabinet.nom}, cabinet d’avocats à {cabinet.ville}</h1>
+            <address>{adresseLigne()}</address>
+            <p>Nouveaux clients : <a class="link" href={cabinet.telHref}>{cabinet.telephone}</a></p>
+          </div>
+        )}
+      </Affiche>
+    ))}
+    <nav class="sommaire" aria-label="Les matières" data-sommaire>
+      <ol>
+        {panneau.map((m, i) => <li><a href={`#a-${m.numero}`} aria-current={i === 0 ? 'true' : undefined}><b>{m.numero}</b>{m.court}</a></li>)}
+      </ol>
+    </nav>
+    </div>
+  </div>
+
+  <section class="chapitre ton-char" aria-labelledby="t-cabinet">
+    <h2 class="chapitre__titre" id="t-cabinet" data-reveal="clip">Le cabinet</h2>
+    <p class="affiche__situation six">{cabinet.presentation}</p>
+    <div class="duo" style="margin-top:3rem">
+      {cabinet.valeurs.map((v) => <div class="bloc" data-reveal><h3>{v.titre}</h3><p>{v.texte}</p></div>)}
+    </div>
+  </section>
+
+  <section class="chapitre ton-noir" aria-labelledby="t-equipe">
+    <h2 class="chapitre__titre" id="t-equipe" data-reveal="clip">L’équipe</h2>
+    <Equipe />
+  </section>
+
+  <section class="chapitre ton-char" aria-labelledby="t-contact">
+    <h2 class="chapitre__titre" id="t-contact" data-reveal="clip">Nouveaux clients</h2>
+    <div class="six">
+      <p class="numero"><a class="link" href={cabinet.telHref}>{cabinet.telephone}</a></p>
+      <p>{cabinet.appel}</p>
+      <p>{cabinet.dossierOuvert}</p>
+      <p class="affiche__actions"><a class="btn" href={u('/rendez-vous/')}>Les lignes directes</a></p>
+    </div>
+  </section>
+</Base>

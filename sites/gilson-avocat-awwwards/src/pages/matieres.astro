@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import { cabinet, avocat, matieres } from '../data/site';
+import { u } from '../data/url';
+---
+<Base titre="Matières" description="Les matières du cabinet à Namur : droit social, fiscal, contrats et commercial, biens, pénal, roulage, fonction publique et règlement amiable.">
+  <div class="tete-page">
+    <div class="wrap">
+      <h1 class="display mega">Matières</h1>
+      <nav aria-label="Sommaire des matières" data-reveal="up" data-intro data-delay="0.15">
+        <ul class="sommaire">
+          {matieres.map((m) => <li><a href={`#${m.id}`}>{m.nom}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </div>
+  {matieres.map((m) => (
+    <section class="matiere" id={m.id} aria-labelledby={`t-${m.id}`}>
+      <div class="wrap">
+        <div class="matiere__texte">
+          <h2 id={`t-${m.id}`} class="display l" data-split="lines">{m.nom}</h2>
+          {m.texte && <p class="lead">{m.texte}</p>}
+          {m.situations.length > 0 && <ul class="situations">{m.situations.map((s) => <li>{s}</li>)}</ul>}
+        </div>
+        <div class="matiere__lignes">
+          {m.avocats.length > 0 ? (
+            <ul>
+              {m.avocats.map(({ id, precision }) => {
+                const a = avocat(id);
+                return (
+                  <li class="poste">
+                    <Portrait avocat={a} sizes="4.5rem" decoratif />
+                    <p><a class="lien" href={u(`cabinet/#${a.id}`)}>{a.prenom} {a.nom}</a>{precision && <span class="muted">{precision}</span>}</p>
+                    <p class="poste__tel"><a class="nw num" href={a.telHref}>{a.tel}</a></p>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p>Pour cette matière, appelez le numéro du cabinet&nbsp;:<br /><a class="lien nw num" href={cabinet.telHref}>{cabinet.tel}</a></p>
+          )}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>

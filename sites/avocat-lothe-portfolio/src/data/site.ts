@@ -118,7 +118,7 @@ export const aide = {
 export const mentions = {
   assurance: 'Responsabilité civile professionnelle : Ethias, rue des Croisiers 24, 4000 Liège. Couverture dans le monde entier, sauf aux États-Unis et au Canada.',
   ordre: 'Ordre des avocats du barreau de Namur. Règles de l’Ordre des barreaux francophones et germanophone (AVOCATS.BE).',
-  deontologie: 'https://avocats.be/sites/default/files/2026-09/30.04.2026-code-deontologie-version-francaise-en-vigueur-au-30.04.2026-4.pdf',
+  deontologie: 'https://avocats.be/deontologie',
 };
 
 export const dimensions: Record<string, { largeur: number; hauteur: number }> = {

@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { matieres, familles, avocat, statut, tel, type Matiere } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: Matiere };
+const f = familles[m.famille];
+const sujets = m.sujets.filter((s) => s.texte !== m.nom);
+---
+<Base title={m.nom} description={`${m.nom} : les avocats de Terra Law à Namur qui pratiquent cette matière.`}>
+  <section class="entete" data-ton={f.ton}><div class="wrap"><p><a class="link" href={u('/matieres/')}>Matières</a> · {f.nom}</p><h1>{m.nom}</h1>{m.texte && <p class="lead">{m.texte}</p>}</div></section>
+  {sujets.length > 0 && (
+    <section class="section">
+      <div class="wrap duo">
+        <h2 class="section__title">Ce que couvre la matière</h2>
+        <ul class="lignes">{sujets.map((s) => <li id={s.slug}>{s.texte}</li>)}</ul>
+      </div>
+    </section>
+  )}
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">{m.avocats.length > 1 ? 'Les avocats pour cette matière' : 'L’avocat pour cette matière'}</h2>
+      <ul class="cartes">
+        {m.avocats.map((id) => avocat(id)).map((a) => (
+          <li class="carte fiche-courte">
+            <Photo src={a.photo} alt="" />
+            <h3><a class="link" href={u(`/avocats/${a.id}/`)}>{a.nom}</a></h3>
+            <p>{statut(a)}</p>
+            {a.telephone && <p><a class="link" href={tel(a.telephone)}>{a.telephone}</a></p>}
+            {a.email && <p><a class="link" href={`mailto:${a.email}`}>{a.email}</a></p>}
+          </li>
+        ))}
+      </ul>
+      <p class="actions"><a class="btn btn--primary" href={u(`/contact/?matiere=${m.id}`)}>Écrire à un avocat</a><a class="btn" href={u(`/?sujet=${m.sujets[0].slug}`)}>Revenir à la roue</a></p>
+    </div>
+  </section>
+</Base>

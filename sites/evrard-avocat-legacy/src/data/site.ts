@@ -31,7 +31,7 @@ export const parcours = [
 ];
 export const accidents = [
   { id: 'materiel', nom: 'Dommages matériels', texte: 'L’indemnisation porte sur le coût des réparations ou sur la valeur du véhicule. L’indisponibilité, les accessoires endommagés et parfois les intérêts d’un crédit entrent aussi en compte.' },
-  { id: 'blesse', nom: 'Accident avec blessé', texte: 'Le conducteur blessé doit démontrer la responsabilité d’un tiers. Lorsqu’un véhicule automoteur est impliqué dans l’accident, les piétons, les cyclistes et les passagers sont indemnisés de leurs dommages corporels sans devoir démontrer de responsabilité.' },
+  { id: 'blesse', nom: 'Accident avec blessé', texte: 'Le conducteur blessé doit prouver la responsabilité d’un tiers. Lorsqu’un véhicule automoteur soumis à l’obligation d’assurance automobile est impliqué dans l’accident, les piétons, les cyclistes et les passagers sont indemnisés de leurs dommages corporels sans devoir prouver de responsabilité.' },
   { id: 'mortel', nom: 'Accident mortel', texte: 'Les proches peuvent demander l’indemnisation des frais funéraires, du préjudice moral et de ce que la personne décédée leur apportait.' },
 ];
 export const suivi = 'Nous examinons votre dossier avant de vous recevoir en consultation et vous tenons informé à chaque étape.';

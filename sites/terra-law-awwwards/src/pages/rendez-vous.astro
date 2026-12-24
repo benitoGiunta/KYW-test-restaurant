@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import { cabinet, avocats, telHref, nb, liens } from '../data/site';
+const directs = avocats.filter((a) => a.tel || a.email);
+---
+<Base titre="Prendre rendez-vous" description="Prendre rendez-vous chez Terra Law, rue Jean-Baptiste Brabant 56 à Namur : téléphone et e-mail directs de chaque avocat, adresse et plan.">
+  <section class="bande">
+    <div class="cote"><address>{cabinet.rue}<br />{cabinet.cp} {cabinet.ville}</address><a class="lien" href={cabinet.plan} rel="noopener">Voir sur le plan</a></div>
+    <div class="fond borne">
+      <h1 class="titre">Prendre rendez-vous</h1>
+      <p class="chapo">Appelez ou écrivez directement à l’avocat de votre choix.</p>
+    </div>
+  </section>
+  <section class="bande" aria-labelledby="d-titre">
+    <div class="cote"><h2 class="sous" id="d-titre">Lignes directes</h2></div>
+    <div class="fond borne">
+      <ul role="list" class="lignes">
+        {directs.map((a) => <li><span><strong>{a.nom}</strong> <span class="muted">{a.titre}</span></span><span class="contacts">{a.tel && <a class="lien num" href={telHref(a.tel)}>{nb(a.tel)}</a>} {a.email && <a class="lien" href={`mailto:${a.email}`}>{a.email}</a>}</span></li>)}
+      </ul>
+    </div>
+  </section>
+  <section class="bande" aria-labelledby="f-titre">
+    <div class="cote"><h2 class="sous" id="f-titre">Préparer un message</h2></div>
+    <div class="fond borne">
+      <form method="post" action={`mailto:${directs[0].email}`} data-courriel>
+        <div class="champ"><label for="f-avocat">Destinataire</label><select id="f-avocat" name="avocat">{avocats.filter((a) => a.email).map((a) => <option value={a.email}>{a.nom}</option>)}</select></div>
+        <div class="champ"><label for="f-nom">Votre nom</label><input id="f-nom" name="nom" autocomplete="name" required /></div>
+        <div class="champ"><label for="f-objet">Objet de votre demande</label><textarea id="f-objet" name="objet" rows="5" required></textarea></div>
+        <p class="garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+        <button class="btn btn--plein" type="submit" disabled>Ouvrir mon e-mail</button>
+        <noscript><p>Sans JavaScript, écrivez ou téléphonez directement avec les coordonnées ci-dessus.</p></noscript>
+      </form>
+    </div>
+  </section>
+  <section class="bande" aria-labelledby="h-titre">
+    <div class="cote"><h2 class="sous" id="h-titre">Honoraires et aide juridique</h2></div>
+    <div class="fond borne">
+      <p class="texte">Dès le premier rendez-vous, l’avocat vous informe de la méthode de calcul de ses honoraires, frais et débours. Une assurance de protection juridique peut, selon le contrat, intervenir.</p>
+      <p class="texte">L’aide juridique de première ligne (premiers conseils) est gratuite. En deuxième ligne, un avocat est désigné par le Bureau d’aide juridique (BAJ) de Namur ; cette aide est gratuite ou partiellement gratuite selon les revenus. Au cabinet, {new Intl.ListFormat('fr-BE').format(avocats.filter((a) => a.aide).map((a) => `Me ${a.nom}`))} interviennent dans ce cadre.</p>
+      <a class="lien" href={liens.aide} rel="noopener">Conditions de l’aide juridique sur avocats.be</a>
+    </div>
+  </section>
+</Base>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const f = document.querySelector<HTMLFormElement>('[data-courriel]');
+    if (!f || f.dataset.pret) return;
+    f.dataset.pret = '1';
+    f.querySelector('button')!.disabled = false;
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(f);
+      const corps = `${d.get('objet')}\n\n${d.get('nom')}`;
+      location.href = `mailto:${d.get('avocat')}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    });
+  });
+</script>

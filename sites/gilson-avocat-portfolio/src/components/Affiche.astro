@@ -1,0 +1,36 @@
+---
+// L'affiche : unité de la signature (découpée en lamelles). Une marque géante, un titre, une phrase, des noms.
+import Photo from './Photo.astro';
+interface Props {
+  marque: string; titre: string; ton: 'char' | 'noir'; niveau?: 1 | 2; id?: string; surtitre?: string;
+  phrase?: string | null; noms?: string[]; cta?: { href: string; label: string }; plus?: { href: string; label: string };
+  entree?: boolean;
+  composition?: 'gauche' | 'droite' | 'partage';
+  portrait?: { src: string; nom: string } | null;
+}
+const { marque, titre, ton, niveau = 1, id, surtitre, phrase, noms = [], cta, plus, entree = niveau === 1,
+  composition = 'gauche', portrait = null } = Astro.props;
+const Titre = `h${niveau}` as 'h1' | 'h2';
+const oppose = ton === 'char' ? 'noir' : 'char';
+---
+<section class:list={['affiche', `ton-${ton}`, `affiche--${composition}`, portrait && 'affiche--portrait']} id={id} data-affiche={id?.replace('a-', '')} tabindex={id ? -1 : undefined}>
+  <div class:list={['affiche__visuel', composition === 'partage' && `ton-${oppose}`]} aria-hidden="true">
+    <p class:list={['affiche__marque', marque.length > 2 && 'affiche__marque--long']}>{marque}</p>
+    {portrait && <span class="affiche__portrait"><Photo src={portrait.src} alt="" critical={marque === '01'} /></span>}
+  </div>
+  <div class="affiche__texte">
+    <slot name="avant" />
+    {surtitre && <p class="affiche__sur">{surtitre}</p>}
+    <Titre class="affiche__titre">{titre}</Titre>
+    {phrase && <p class="affiche__situation">{phrase}</p>}
+    {noms.length > 0 && <p class="affiche__noms">{noms.join(' · ')}</p>}
+    {(cta || plus) && (
+      <p class="affiche__actions">
+        {cta && <a class="btn" href={cta.href}>{cta.label}</a>}
+        {plus && <a class="link" href={plus.href}>{plus.label}</a>}
+      </p>
+    )}
+    <slot />
+  </div>
+  {entree && <div class="entree" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i style={`--i: ${i}`} />)}</div>}
+</section>

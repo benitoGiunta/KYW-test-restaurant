@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import Photo from '../components/Photo.astro';
+import Duo from '../components/Duo.astro';
+import { avocates, matieres, liens } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="Avocates" description="Maître Hélène Preumont et Maître Coralie Devies, avocates associées fondatrices du cabinet ARCIS à Namur.">
+  <Entete glyphe="A" titre="Les avocates" chapeau="Deux associées, fondatrices du cabinet ARCIS." />
+  <div class="personnes">
+    {avocates.map((a) => (
+      <article class="personne" id={a.id}>
+        <div class="personne__image"><Photo src={a.photo} alt={`Portrait de Maître ${a.nom}`} /></div>
+        <div class="personne__texte">
+          <h2>Maître {a.nom}</h2>
+          <p class="muted">Associée fondatrice. {a.inscription}.</p>
+          {a.specialiste && <p><strong>{a.specialiste}</strong></p>}
+          {a.parcours.map((t) => <p>{t}</p>)}
+          <h3>Formation</h3>
+          <ul class="parcours">{a.formation.map((t) => <li>{t}</li>)}</ul>
+          <h3>Matières</h3>
+          <ul class="puces">{matieres.filter((m) => m.avocates.includes(a.id)).map((m) => <li><a href={u(`/matieres/#${m.id}`)}>{m.nom}</a></li>)}</ul>
+          <p>Français. Elle accepte d’intervenir dans le cadre de l’aide juridique.</p>
+          <p class="personne__contact">
+            <a class="btn btn--citron" href={`tel:${a.tel}`}>Appeler le {a.telephone}</a>
+            <a class="btn" href={`mailto:${a.email}`}>{a.email}</a>
+            {a.whatsapp && <a class="btn" href={a.whatsapp} rel="noopener">Écrire sur WhatsApp</a>}
+          </p>
+        </div>
+        <div class="personne__travail"><Photo src={a.photoTravail} alt={a.altTravail} /></div>
+      </article>
+    ))}
+  </div>
+  <section class="bloc wrap colonnes">
+    <div class="duo-bloc"><Duo /></div>
+    <div>
+      <h2>Aide juridique</h2>
+      <p>L’aide juridique de première ligne (premiers conseils) est gratuite. Dans la deuxième ligne, un avocat est désigné par le Bureau d’aide juridique (BAJ) de Namur ; l’intervention est gratuite ou partiellement gratuite selon les revenus.</p>
+      <p><a class="link" href={liens.aide} rel="noopener">Les conditions sur avocats.be</a></p>
+    </div>
+  </section>
+</Base>
+<script src="../scripts/noms.ts"></script>

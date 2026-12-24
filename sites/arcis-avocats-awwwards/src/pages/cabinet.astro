@@ -1,0 +1,68 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Coords from '../components/Coords.astro';
+import { avocates, valeurs, publications, credit, matieresDe, liens, cabinet } from '../data/site';
+import { u } from '../lib/url';
+import duoPied from '../assets/photos/03-duo-robes-pied.webp';
+import hpImg from '../assets/photos/07-preumont-dossier.webp';
+import cdImg from '../assets/photos/05-portrait-devies.webp';
+const portraits: Record<string, [ImageMetadata, string]> = {
+  hp: [hpImg, 'Me Hélène Preumont feuillette un document devant une grande horloge'],
+  cd: [cdImg, 'Portrait de Me Coralie Devies'],
+};
+const roles = ['autrice', 'coordinatrice scientifique'];
+---
+<Base titre="Le cabinet" description="ARCIS, à Namur : parcours, formation et matières de Me Hélène Preumont et Me Coralie Devies, avocates associées, et les valeurs du cabinet.">
+  <section class="ouverture ouverture--duo wrap">
+    <div>
+      <h1 class="display" data-split="lines" data-intro>Le cabinet</h1>
+      <Coords />
+      <p class="chapo">Associées depuis juillet 2023, nous avons fondé un cabinet à taille humaine pour offrir aux particuliers et aux entreprises un service plus visible et accessible.</p>
+      <p>«&nbsp;Arcis&nbsp;» vient du mot latin <i lang="la">Arx</i>, qui signifie «&nbsp;citadelle&nbsp;». Le cabinet ARCIS, créé en juillet 2024, se trouve au pied de la citadelle de Namur, {cabinet.rue}.</p>
+    </div>
+    <figure>
+      <Picture src={duoPied} formats={['avif']} fallbackFormat="webp" widths={[400, 700, 1000]} sizes="(max-width: 56rem) 100vw, 36vw" alt="Me Hélène Preumont et Me Coralie Devies en pied, en robe d’avocat" loading="eager" fetchpriority="high" />
+      <figcaption>{credit}</figcaption>
+    </figure>
+  </section>
+
+  {avocates.map((a) => (
+    <section class={`portrait portrait--${a.cle} wrap`} id={a.cle} aria-labelledby={`${a.cle}-nom`}>
+      <figure><Picture src={portraits[a.cle][0]} formats={['avif']} fallbackFormat="webp" widths={[400, 700, 1000]} sizes="(max-width: 56rem) 100vw, 40vw" alt={portraits[a.cle][1]} /></figure>
+      <div>
+        <h2 id={`${a.cle}-nom`} class="display">{a.nom}</h2>
+        <p class="chapo">Avocate au barreau de Namur-Dinant, associée fondatrice. Français.</p>
+        {a.titre && <p>{a.titre}</p>}
+        <h3>Matières</h3>
+        <ul class="etiquettes">{matieresDe(a.nom).map((m) => <li><a href={u(`matieres/#${m.id}`)}>{m.nom}</a></li>)}</ul>
+        <h3>Parcours</h3>
+        {a.parcours.map((p) => <p>{p}</p>)}
+        <h3>Formation</h3>
+        <ul class="simple">{a.formation.map((f) => <li>{f}</li>)}</ul>
+        <p class="actions"><a class="btn btn--plein" href={`tel:${a.tel}`}>Appeler le {a.telAff}</a> <a class="btn" href={`mailto:${a.email}`}>Écrire à {a.court}</a></p>
+      </div>
+    </section>
+  ))}
+
+  <section class="bloc publications wrap" aria-labelledby="pub-titre">
+    <div class="tete">
+      <h2 id="pub-titre" class="display">Publications</h2>
+      <p>Contributions de Me&nbsp;Preumont, de 2014 à 2020.</p>
+    </div>
+    <div>
+      {roles.map((r) => (
+        <details>
+          <summary>{r === 'autrice' ? 'En tant qu’autrice' : 'En tant que coordinatrice scientifique'} ({publications.filter((p) => p.role === r).length})</summary>
+          <ul class="simple">{publications.filter((p) => p.role === r).map((p) => <li>{p.titre}</li>)}</ul>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="bloc valeurs wrap" aria-labelledby="val-titre">
+    <h2 id="val-titre" class="display">Nos valeurs</h2>
+    <dl>{valeurs.map(([n, t]) => <div><dt>{n}</dt><dd>{t}</dd></div>)}</dl>
+    <p><a class="lien lien--seul" href={liens.annuaire} rel="noopener">Annuaire des avocats d’AVOCATS.BE</a></p>
+  </section>
+</Base>

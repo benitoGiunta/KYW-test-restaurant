@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import { u, tel, adresse, itineraire, avocates, groupes, valeurs, liens, credit } from '../data/site';
+---
+<Base titre="Arcis Avocats, cabinet d’avocats à Namur" description="Hélène Preumont et Coralie Devies, avocates associées à Namur, pour les particuliers et les entreprises. Rue du Lombard 21.">
+  <section class="hero" aria-labelledby="titre">
+    <div class="container hero__grille">
+      <div class="hero__texte">
+        <h1 id="titre">Cabinet d’avocats à&nbsp;Namur</h1>
+        <p class="lead">Hélène Preumont et Coralie Devies, avocates associées.</p>
+        <p><a class="bouton bouton--plein" href="#contact">Prendre rendez-vous</a></p>
+        <ul class="hero__tels">
+          {avocates.map((a) => <li><span>{a.court}</span> <a href={tel(a.tel)}>{a.tel}</a></li>)}
+        </ul>
+        <p class="hero__adresse"><a href={itineraire} rel="noopener">{adresse.rue}, {adresse.ville}</a></p>
+      </div>
+      <figure class="hero__image">
+        <Portrait nom="duo" petit={800} grand={1400} haut={1256} eager sizes="(max-width: 60rem) 100vw, 55vw" alt="Me Hélène Preumont et Me Coralie Devies en robe d’avocate" />
+        <figcaption>{credit}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="avocates" aria-labelledby="t-avocates">
+    <div class="container">
+      <div class="tete">
+        <h2 id="t-avocates">Les avocates</h2>
+        <p class="lead">Associées depuis juillet 2023, nous avons fondé un cabinet pour les particuliers et les entreprises.</p>
+      </div>
+      <div class="duo">
+        {avocates.map((a) => (
+          <article class="personne">
+            <Portrait nom={a.portrait} haut={a.portrait === 'preumont' ? 900 : 840} ratio="1 / 1" sizes="(max-width: 60rem) 100vw, 40vw" alt={`Portrait de Me ${a.nom}`} />
+            <h3>{a.nom}</h3>
+            <p class="personne__titre">Avocate au barreau de Namur, associée fondatrice</p>
+            <p>{a.resume}</p>
+            <p><a class="seul" href={u(`avocats/${a.slug}/`)}>Le parcours de {a.court}</a></p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--teinte" id="matieres" aria-labelledby="t-matieres">
+    <div class="container">
+      <div class="tete">
+        <h2 id="t-matieres">Matières</h2>
+        <p class="lead">Qui pratique quoi. Choisissez la matière, puis appelez l’avocate concernée.</p>
+      </div>
+      <div class="filtre" role="group" aria-label="Filtrer les matières par avocate" data-filtre hidden>
+        <button type="button" value="" aria-pressed="true">Toutes les matières</button>
+        {avocates.map((a) => <button type="button" value={a.portrait} aria-pressed="false">{a.court}</button>)}
+      </div>
+      {groupes.map((g) => (
+        <div class="registre" data-trait>
+          <h3>{g.nom}</h3>
+          <ul>
+            {g.matieres.map((m) => (
+              <li data-qui={m.avocates.map((a) => a.portrait).join(' ')}>
+                <span class="registre__matiere">{m.nom}</span>
+                {avocates.map((a) => (
+                  <span class="registre__qui" data-nom={a.portrait}>{m.avocates.includes(a) && <a href={tel(a.tel)} aria-label={`${a.court}, appeler pour ${m.nom.toLowerCase()}`}><svg class="registre__tel" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z" /></svg>{a.court}</a>}</span>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p class="note">Pour la fonction publique et le droit pénal social, contactez le <a href="#contact">cabinet</a>.</p>
+    </div>
+  </section>
+
+  <section class="section section--nuit" id="valeurs" aria-labelledby="t-valeurs">
+    <div class="container valeurs">
+      <div class="valeurs__tete">
+        <h2 id="t-valeurs">Nos valeurs</h2>
+        <Portrait nom="devies-bureau" petit={700} grand={1200} haut={800} sizes="(max-width: 60rem) 100vw, 36vw" alt="Me Coralie Devies à son bureau, devant un ordinateur" />
+      </div>
+      <dl>
+        {valeurs.map(([t, p]) => <div><dt>{t}</dt><dd>{p}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="contact" aria-labelledby="t-contact">
+    <div class="container">
+      <div class="tete">
+        <h2 id="t-contact">Prendre rendez-vous</h2>
+        <p class="lead">Appelez l’avocate ou envoyez-lui un e-mail. Vous pouvez aussi écrire à Me Devies sur WhatsApp.</p>
+      </div>
+      <div class="contacts">
+        {avocates.map((a) => (
+          <div class="contact" data-trait>
+            <h3>Me {a.nom}</h3>
+            <p><a class="contact__tel" href={tel(a.tel)}>{a.tel}</a></p>
+            <p><a class="seul" href={`mailto:${a.email}`}>{a.email}</a></p>
+            {a.whatsapp && <p><a class="seul" href={a.whatsapp} rel="noopener">Écrire sur WhatsApp</a></p>}
+          </div>
+        ))}
+        <div class="contact" data-trait>
+          <h3>Au cabinet</h3>
+          <address>{adresse.rue}<br />{adresse.ville}</address>
+          <p><a class="seul" href={itineraire} rel="noopener">Voir l’itinéraire</a></p>
+        </div>
+      </div>
+      <p class="note">Les deux avocates acceptent d’intervenir dans le cadre de l’<a href={liens.aide} rel="noopener">aide juridique</a>.</p>
+    </div>
+  </section>
+
+  <section class="section section--teinte" aria-labelledby="t-arcis">
+    <div class="container arcis">
+      <div>
+        <h2 id="t-arcis">«&nbsp;Arx&nbsp;», la citadelle</h2>
+        <p class="lead">«&nbsp;Arcis&nbsp;» vient du mot latin «&nbsp;Arx&nbsp;», qui signifie «&nbsp;citadelle&nbsp;». Nos locaux se trouvent au pied de la citadelle de Namur.</p>
+      </div>
+      <figure>
+        <Portrait nom="preumont-dossier" petit={520} grand={900} haut={1350} ratio="4 / 5" sizes="(max-width: 60rem) 100vw, 32vw" alt="Me Hélène Preumont consultant un dossier" />
+      </figure>
+    </div>
+  </section>
+</Base>

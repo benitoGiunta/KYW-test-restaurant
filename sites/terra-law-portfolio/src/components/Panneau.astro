@@ -1,0 +1,24 @@
+---
+// Panneau d'un sujet de la roue : matière, sujet, avocats nommés pour la matière avec leur numéro direct.
+import { avocat, familles, tel, type Matiere } from '../data/site';
+import { u } from '../lib/url';
+import Photo from './Photo.astro';
+interface Props { m: Matiere; sujet: { slug: string; texte: string }; cache?: boolean }
+const { m, sujet, cache = false } = Astro.props;
+---
+<article class="panneau" id={`panneau-${sujet.slug}`} data-panneau hidden={cache}>
+  <p class="panneau__matiere"><a class="link" href={u(`/matieres/${m.id}/`)}>{m.nom}</a> <span>· {familles[m.famille].nom}</span></p>
+  <h2 class="panneau__q">{sujet.texte}</h2>
+  <ul class="qui" aria-label="Avocats pour cette matière">
+    {m.avocats.map((id) => avocat(id)).map((a) => (
+      <li>
+        <Photo src={a.photo} alt="" />
+        <span><a class="link" href={u(`/avocats/${a.id}/`)}>{a.nom}</a>{a.telephone && <a class="link qui__tel" href={tel(a.telephone)}>{a.telephone}</a>}</span>
+      </li>
+    ))}
+  </ul>
+  <div class="actions">
+    <a class="btn btn--primary" href={u(`/contact/?matiere=${m.id}`)}>Écrire à un avocat</a>
+    <a class="btn" href={u(`/matieres/${m.id}/${sujet.texte === m.nom ? '' : `#${sujet.slug}`}`)}>Voir la matière</a>
+  </div>
+</article>

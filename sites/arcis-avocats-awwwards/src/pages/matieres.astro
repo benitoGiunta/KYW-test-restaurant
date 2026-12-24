@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Coords from '../components/Coords.astro';
+import { groupes, avocates } from '../data/site';
+import { u } from '../lib/url';
+const de = (n: string) => avocates.find((a) => a.nom === n)!;
+---
+<Base titre="Matières" description="Les douze matières du cabinet ARCIS à Namur, en droit social, droit civil, roulage, entreprises et insolvabilité, avec le numéro direct de l’avocate.">
+  <section class="ouverture wrap">
+    <h1 class="display" data-split="lines" data-intro>Matières</h1>
+    <p class="chapo">Les douze matières du cabinet et les lignes directes des avocates.</p>
+    <Coords />
+    <nav class="sommaire" aria-label="Groupes de matières"><ul>{groupes.map((g) => <li><a href={`#${g.id}`}>{g.nom}</a></li>)}</ul></nav>
+  </section>
+  {groupes.map((g) => (
+    <section class="registre wrap" id={g.id} aria-labelledby={`${g.id}-titre`}>
+      <h2 id={`${g.id}-titre`} class="display">{g.nom}</h2>
+      <ul>
+        {g.matieres.map((m) => (
+          <li id={m.id}>
+            <h3>{m.nom}</h3>
+            {m.qui.length ? (
+              <ul class="registre__qui">{m.qui.map((n) => <li><a class="lien" href={u(`cabinet/#${de(n).cle}`)}>{de(n).court}</a> <a class="tel" href={`tel:${de(n).tel}`}>{de(n).telAff}</a></li>)}</ul>
+            ) : (
+              <p>Matière du cabinet. <a class="lien lien--cible" href={u('rendez-vous/#appeler')}>Joindre une avocate</a></p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>

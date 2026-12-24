@@ -1,0 +1,50 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import toges from '../assets/photos/toges.jpg';
+import { cabinet, avocats, matieres, slug, telHref, nb, liens } from '../data/site';
+import { u } from '../lib/url';
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+const photo = (id: string) => images[`../assets/photos/${id.split('-')[1]}.jpg`].default;
+const connues = matieres.map(([m]) => m);
+const groupes = [['associes', 'Associés'], ['avocats', 'Avocats'], ['groupe', 'Avocat groupé']] as const;
+---
+<Base titre="Le cabinet et ses avocats" description="Les avocats de Terra Law à Namur, barreau de Namur-Dinant : associés, avocats et avocat groupé, leurs matières et leurs lignes directes.">
+  <section class="bande">
+    <div class="cote"><p class="muted">Avocats au {cabinet.barreau}</p></div>
+    <div class="fond borne">
+      <h1 class="titre">Le cabinet et ses avocats</h1>
+      <p class="chapo">{cabinet.phrase}</p>
+      <p class="texte">{cabinet.publics}</p>
+    </div>
+  </section>
+  {groupes.map(([g, titre]) => (
+    <section class="bande" aria-labelledby={`g-${g}`}>
+      <div class="cote"><h2 class="sous" id={`g-${g}`}>{titre}</h2></div>
+      <div class="fond borne">
+        {avocats.filter((a) => a.groupe === g).map((a, i) => (
+          <article class="fiche" id={a.id} style={i ? 'margin-top: 4rem' : undefined}>
+            <Picture src={photo(a.id)} formats={['avif']} fallbackFormat="webp" widths={[400, 800]} sizes="(max-width: 960px) 20rem, 28vw" alt={`Portrait de ${a.nom}`} />
+            <div>
+              <h3 class="sous">{a.nom}</h3>
+              <p class="muted">{a.titre}, {cabinet.barreau}. Langue : français.</p>
+              <p class="texte">{a.texte}</p>
+              {a.formation.length > 0 && <Fragment><h4>Formation</h4><ul role="list">{a.formation.map((f) => <li>{f}</li>)}</ul></Fragment>}
+              <h4>Matières</h4>
+              <ul role="list" class="sommaire" style="margin-top: 0">{a.matieres.map((m) => <li>{connues.includes(m) ? <a class="lien" href={u(`matieres/#${slug(m)}`)}>{m}</a> : <span class="lien" style="text-decoration: none">{m}</span>}</li>)}</ul>
+              {a.aide && <p>Intervient dans le cadre de l’<a href={liens.aide} rel="noopener">aide juridique</a>.</p>}
+              <div class="actions">
+                {a.tel && <a class="btn num" href={telHref(a.tel)}>{nb(a.tel)}</a>}
+                {a.email ? <a class="btn" href={`mailto:${a.email}`}>Écrire à {a.nom.split(' ')[0]}</a> : <a class="btn" href={u('rendez-vous/')}>Contacter le cabinet</a>}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+  <div class="bande">
+    <div class="cote"></div>
+    <div class="fond plein"><Picture src={toges} formats={['avif']} fallbackFormat="webp" widths={[640, 1400]} sizes="(max-width: 960px) 100vw, 75vw" alt="Toges d’avocat suspendues au cabinet" /></div>
+  </div>
+</Base>

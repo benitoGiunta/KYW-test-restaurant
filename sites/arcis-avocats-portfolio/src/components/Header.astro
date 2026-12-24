@@ -1,0 +1,44 @@
+---
+import { avocates, adresseLigne } from '../data/site';
+import { u, asset } from '../lib/url';
+const liens = [
+  { href: u('/matieres/'), label: 'Matières' },
+  { href: u('/avocates/'), label: 'Avocates' },
+  { href: u('/publications/'), label: 'Publications' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'page' : undefined);
+---
+<header class="header">
+  <a class="header__marque" href={u('/')}><img src={asset('photos/logo.webp')} alt="Arcis Avocats, accueil" width="637" height="146" /></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-principale">Menu</button>
+  <nav class="nav" id="nav-principale" aria-label="Navigation principale">
+    {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+  </nav>
+  <a class="btn btn--citron header__rdv" href={u('/rendez-vous/')}>Rendez-vous</a>
+</header>
+<aside class="coordonnees" aria-label="Coordonnées">
+  <span>{adresseLigne()}</span>
+  {avocates.map((a) => <a href={`tel:${a.tel}`}>{a.court} <span class="nw">{a.telephone}</span></a>)}
+</aside>
+<nav class="barre" aria-label="Appeler une avocate">
+  {avocates.map((a) => <a class="btn btn--clair" href={`tel:${a.tel}`}>Appeler {a.court}</a>)}
+</nav>
+<script>
+  // Sous 900 px, la navigation est repliée derrière « Menu ». Délégation : l'en-tête est remplacé à chaque transition.
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.menu-btn');
+    if (!b) return;
+    const ouvert = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(ouvert));
+    b.textContent = ouvert ? 'Fermer' : 'Menu';
+  });
+  // Échap referme le menu et rend le focus au bouton.
+  document.addEventListener('keydown', (e) => {
+    const b = document.querySelector<HTMLButtonElement>('.menu-btn[aria-expanded="true"]');
+    if (e.key !== 'Escape' || !b) return;
+    b.click();
+    b.focus();
+  });
+</script>

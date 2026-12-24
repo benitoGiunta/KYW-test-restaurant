@@ -1,0 +1,85 @@
+---
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/site.css';
+import { ClientRouter } from 'astro:transitions';
+import KywFooter from '@kyw/footer';
+import { cabinet, adresse, associes, avocats, liens, telHref, nb } from '../data/site';
+import { u, asset } from '../lib/url';
+
+interface Props { titre: string; description: string; canonique?: boolean }
+const { titre, description, canonique = true } = Astro.props;
+const title = `${titre} | ${cabinet.nom}`;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(asset('og.png'), Astro.site).href;
+const nav = [['Matières', 'matieres/'], ['Cabinet', 'cabinet/'], ['Prendre rendez-vous', 'rendez-vous/']];
+const ici = Astro.url.pathname.replace(/\/?$/, '/');
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'LegalService', name: cabinet.nom,
+  url: new URL(u(''), Astro.site).href, image: og,
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: cabinet.cp, addressLocality: cabinet.ville, addressCountry: 'BE' },
+  employee: avocats.map((a) => ({ '@type': 'Person', name: a.nom, jobTitle: 'Avocat', ...(a.tel && { telephone: telHref(a.tel).slice(4) }), ...(a.email && { email: a.email }) })),
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {canonique && <link rel="canonical" href={url} />}
+  <meta name="theme-color" content="#f2f4f2" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={url} />
+  <meta property="og:image" content={og} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+  <link rel="sitemap" href={asset('sitemap-index.xml')} />
+  <link rel="preload" href={asset('fonts/archivo-100_900-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  <script is:inline>document.documentElement.classList.add('js'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('motion');
+    // Filet : si le moteur ne démarre pas (script bloqué ou perdu), rien ne reste masqué.
+    if (window.__filet === undefined) window.__filet = setTimeout(() => document.documentElement.classList.remove('motion'), 5000); }</script>
+  <ClientRouter fallback="swap" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <div id="curtain" aria-hidden="true" transition:persist><div class="curtain__panel"></div><div class="curtain__trait"></div></div>
+  <header class="entete bande">
+    <div class="cote"><a class="marque" href={u('')}><img src={asset('logo.svg')} width="243" height="40" alt="Terra Law, accueil" /></a></div>
+    <nav class="fond nav" aria-label="Navigation principale">
+      <ul role="list">{nav.map(([t, h], i) => <li><a class={i === 2 ? 'btn' : undefined} href={u(h)} aria-current={ici === u(h) ? 'page' : undefined}>{i === 2 ? <Fragment><span class="long">Prendre </span><span class="cap">rendez-vous</span></Fragment> : t}</a></li>)}</ul>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1"><slot /></main>
+  <section class="talon bande" aria-labelledby="talon-titre">
+    <div class="cote">
+      <address>{cabinet.rue}<br />{cabinet.cp} {cabinet.ville}</address>
+      <a class="lien" href={cabinet.plan} rel="noopener">Voir sur le plan</a><br />
+      <a class="lien" href={u('mentions/')}>Mentions légales et vie privée</a><br />
+      <a class="lien" href={liens.code} rel="noopener">Code de déontologie</a>
+    </div>
+    <div class="fond borne">
+      <h2 id="talon-titre" class="mega bout">Terra Law</h2>
+      <p class="texte">Joignez directement un associé.</p>
+      <ul role="list" class="lignes">
+        {associes.map((a) => <li><span>Me {a.nom}</span><a class="lien num" href={telHref(a.tel!)}>{nb(a.tel!)}</a></li>)}
+      </ul>
+      <div class="actions"><a class="btn btn--plein" href={u('rendez-vous/')}>Tous les contacts</a></div>
+    </div>
+  </section>
+  <KywFooter base={import.meta.env.BASE_URL} />
+  <script>
+    import { start } from '../engine/astro';
+    import { setup } from '../motion/setup';
+    clearTimeout((window as any).__filet);
+    (window as any).__filet = null;
+    start(setup);
+  </script>
+</body>
+</html>

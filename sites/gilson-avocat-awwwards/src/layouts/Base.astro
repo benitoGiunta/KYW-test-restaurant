@@ -1,0 +1,94 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import KywFooter from '@kyw/footer';
+import { cabinet, avocats } from '../data/site';
+import { u } from '../data/url';
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/site.css';
+
+interface Props { titre: string; description: string; canonique?: boolean }
+const { titre, description, canonique = true } = Astro.props;
+const fullTitle = `${titre} | ${cabinet.nom}`;
+const siteUrl = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const ogImage = new URL(u('og.png'), siteUrl).href;
+const chemin = Astro.url.pathname.replace(/\/?$/, '/');
+const nav = [['matieres/', 'Matières'], ['cabinet/', 'Cabinet'], ['rendez-vous/', 'Rendez-vous']];
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'LegalService', name: cabinet.nom,
+  url: new URL(u(''), siteUrl).href, telephone: cabinet.telHref.slice(4),
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: cabinet.cp, addressLocality: cabinet.commune, addressCountry: 'BE' },
+  employee: avocats.map((a) => ({ '@type': 'Person', name: `${a.prenom} ${a.nom}`, jobTitle: a.titre, telephone: a.telHref.slice(4), email: a.email })),
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    {canonique && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#e9ebe6" />
+    <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={u('favicon-32.png')} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={u('apple-touch-icon.png')} />
+    <link rel="sitemap" href={u('sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={cabinet.nom} />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <link rel="preload" as="font" type="font/woff2" href={u('fonts/bricolage-grotesque-200_800-normal.woff2')} crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__panel"></div><div class="curtain__fil"></div></div>
+    <header class="entete">
+      <div class="wrap">
+        <a class="marque" href={u('')}><span>Van de Laer, Gilson <span class="nw">& Associés</span></span></a>
+        <nav class="entete__nav" aria-label="Navigation principale">
+          <ul>
+            {nav.map(([href, nom]) => <li><a href={u(href)} aria-current={chemin.endsWith('/' + href) ? 'page' : undefined}>{nom}</a></li>)}
+          </ul>
+        </nav>
+        <a class="appel nw" href={cabinet.telHref}><span class="appel__qui">Nouveaux clients</span> <span>{cabinet.tel}</span></a>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <section class="pied" aria-label="Coordonnées du cabinet">
+      <div class="wrap">
+        <p class="pied__intro">Nouveaux clients</p>
+        <p class="pied__numero display"><a class="nw" href={cabinet.telHref}>{cabinet.tel}</a></p>
+        <div class="pied__bas">
+          <address>{cabinet.nom}<br />{cabinet.rue}<br />{cabinet.cp} {cabinet.commune}</address>
+          <nav aria-label="Navigation de pied de page">
+            <ul>
+              {[['', 'Accueil'], ...nav, ['mentions/', 'Mentions légales']].map(([href, nom]) => <li><a href={u(href)}>{nom}</a></li>)}
+            </ul>
+          </nav>
+          <p>Consultations sur rendez-vous.<br />Dossier en cours&nbsp;: <a class="lien" href={u('rendez-vous/#lignes')}>les lignes directes</a>.</p>
+        </div>
+      </div>
+    </section>
+    <KywFooter base={import.meta.env.BASE_URL} />
+    <script>
+      import { start } from '../engine/astro';
+      import { setup } from '../motion/setup';
+      start(setup);
+    </script>
+  </body>
+</html>

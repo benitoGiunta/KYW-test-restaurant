@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import Photo from '../components/Photo.astro';
+import { avocats, cabinet, telHref, aideJuridiqueUrl } from '../data/site';
+import { panneau } from '../lib/cabinet';
+import { u } from '../lib/url';
+---
+<Base title="Les avocats" description={`Les avocats du cabinet ${cabinet.nom} à Namur : matières, parcours et lignes directes.`} ton="noir">
+  <div class="page-tete">
+    <Affiche marque="Me" titre="Les avocats" ton="noir"
+      cta={{ href: u('/rendez-vous/'), label: 'Prendre rendez-vous' }}
+      plus={{ href: cabinet.telHref, label: `Nouveaux clients : ${cabinet.telephone}` }} />
+  </div>
+  <section class="chapitre ton-char" aria-label="Fiches des avocats">
+    <div class="duo">
+      {avocats.map((a) => {
+        const sesMatieres = panneau.flatMap((m) => {
+          if (m.avocats.includes(a.id)) return [{ nom: m.nom, id: m.id as string | null }];
+          const p = m.partiels?.find((x) => x.id === a.id);
+          return p ? p.libelles.map((nom, i) => ({ nom, id: i === 0 ? m.id : null })) : [];
+        }).concat((a.autresMatieres ?? []).map((nom) => ({ nom, id: null })));
+        return (
+          <article class="bloc" id={a.id}>
+            <div class="portrait"><Photo src={a.photo} alt={`Portrait de Me ${a.nom}`} /></div>
+            <h2>{a.nom}</h2>
+            <p><strong>{a.titre}</strong>, barreau de {a.barreau}</p>
+            <p>{a.bio}</p>
+            {sesMatieres.length > 0 && (
+              <><h3>Matières</h3>
+              <ul class="puces">{sesMatieres.map((m) => <li>{m.id ? <a href={u(`/matieres/${m.id}/`)}>{m.nom}</a> : m.nom}</li>)}</ul></>
+            )}
+            <h3>Formation</h3>
+            <ul class="puces">{a.formation.map((f) => <li>{f}</li>)}</ul>
+            {a.aideJuridique && <p>Accepte l’aide juridique (<a href={aideJuridiqueUrl} rel="noopener">conditions</a>).</p>}
+            <p><a class="link" href={telHref(a.tel)}>{a.tel}</a></p>
+            <p><a class="link" href={`mailto:${a.email}`}>{a.email}</a></p>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</Base>

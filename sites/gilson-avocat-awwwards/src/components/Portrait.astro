@@ -1,0 +1,11 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Avocat } from '../data/site';
+
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+interface Props { avocat: Avocat; sizes: string; eager?: boolean; decoratif?: boolean }
+const { avocat, sizes, eager = false, decoratif = false } = Astro.props;
+const src = photos[`../assets/photos/${avocat.photo}.jpg`].default;
+---
+<Image src={src} alt={decoratif ? '' : `Portrait ${/^[aeiouyhàâéèêëîïôöùûü]/i.test(avocat.prenom) ? 'd’' : 'de '}${avocat.prenom} ${avocat.nom}`} widths={[240, 420, 700]} sizes={sizes} format="webp" loading={eager ? 'eager' : 'lazy'} decoding="async" />

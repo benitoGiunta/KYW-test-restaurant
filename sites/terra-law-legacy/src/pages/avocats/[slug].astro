@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import publications from '../../data/publications.json';
+import { u, avocats, matieres, partiel, barreau, id } from '../../data/site';
+
+export function getStaticPaths() {
+  return avocats.map((a) => ({ params: { slug: a.slug } }));
+}
+const a = avocats.find((x) => x.slug === Astro.params.slug)!;
+const pubs = publications[a.slug] ?? [];
+const liees = a.matieres.map((nom) => {
+  const ancre = Object.keys(partiel).find((k) => partiel[k][a.complet] === nom) ?? id(nom);
+  return { nom, ancre, page: matieres.some((m) => m.ancre === ancre) };
+});
+---
+<Base titre={`${a.complet}, ${a.titre.toLowerCase()} chez Terra Law`} description={`${a.complet}, ${a.titre.toLowerCase()} au cabinet Terra Law à Namur.`} path={`avocats/${a.slug}/`}>
+  <article class="fiche cadre">
+    <figure class="galet">
+      <img src={u(`photos/${a.photo}-800.webp`)} width="800" height="1200" alt={`Portrait de ${a.complet}`} fetchpriority="high" />
+    </figure>
+    <div>
+      <h1>{a.complet}</h1>
+      <p class="lead">{a.titre} au {barreau}</p>
+      <ul class="joindre">
+        {a.tel && <li><a class="btn" href={a.tel.href}><span>Appeler le <span class="num">{a.tel.txt}</span></span></a></li>}
+        {a.email && <li><a class="seul" href={`mailto:${a.email}`}>{a.email}</a></li>}
+        {!a.tel && !a.email && <li><a class="btn" href={u('contact/')}>Adresse du cabinet</a></li>}
+      </ul>
+      {a.bio.map((p) => <p>{p}</p>)}
+
+      <h2>Matières</h2>
+      <ul class="puces">
+        {liees.map((m) => <li>{m.page ? <a class="seul" href={u(`matieres/#${m.ancre}`)}>{m.nom}</a> : m.nom}</li>)}
+      </ul>
+
+      {a.formation.length > 0 && (
+        <>
+          <h2>Formation</h2>
+          <ul class="puces">{a.formation.map((f) => <li>{f}</li>)}</ul>
+        </>
+      )}
+      <h2>Langue</h2>
+      <p>{a.langues.join(', ')}</p>
+      {a.aide_juridique_annuaire && (
+        <p>{a.complet} intervient dans le cadre de l’aide juridique. <a href={u('contact/#aide')}>Comment en bénéficier</a></p>
+      )}
+    </div>
+  </article>
+  {pubs.length > 0 && (
+    <section class="bande bande--teinte" aria-labelledby="pubs">
+      <div class="cadre deux">
+        <h2 id="pubs">Publications</h2>
+        <div>
+          {pubs.map((g) => (
+            <>
+              <h3>{g.titre}</h3>
+              <ul class="refs">{g.items.map((i) => <li>{i}</li>)}</ul>
+            </>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

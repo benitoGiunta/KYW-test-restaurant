@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { avocats, matiereDe, statut, tel, cabinet, liens, actualites, type Avocat } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return avocats.map((a) => ({ params: { id: a.id }, props: { a } }));
+}
+const { a } = Astro.props as { a: Avocat };
+---
+<Base title={a.nom} description={`${a.nom}, ${statut(a).toLowerCase()} chez Terra Law, au barreau de ${cabinet.barreau}.`}>
+  <section class="entete" data-ton="ciel">
+    <div class="wrap fiche__tete">
+      <div class="stack">
+        <p><a class="link" href={u('/avocats/')}>Avocats</a></p>
+        <h1>{a.nom}</h1>
+        <p class="lead">{statut(a)}, barreau de {cabinet.barreau}</p>
+        {a.depuis && <p>{a.depuis}</p>}
+        {a.telephone && <p><a class="link" href={tel(a.telephone)}>{a.telephone}</a></p>}
+        {a.email && <p><a class="link" href={`mailto:${a.email}`}>{a.email}</a></p>}
+        <p class="actions"><a class="btn btn--primary" href={u(a.email ? `/contact/?avocat=${a.id}` : '/contact/')}>{a.email ? 'Écrire un message' : 'Contacter le cabinet'}</a></p>
+      </div>
+      <Photo src={a.photo} alt={`Portrait de ${a.nom}`} critical />
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap duo">
+      <h2 class="section__title">Parcours</h2>
+      <div class="stack">
+        <p>{a.bio}</p>
+        {a.formation.length > 0 && <ul class="lignes">{a.formation.map((f) => <li>{f}</li>)}</ul>}
+        {a.aide && <p>{a.feminin ? 'Elle' : 'Il'} intervient dans le cadre de l’aide juridique. <a class="link" href={liens.aide} rel="noopener">L’aide juridique (AVOCATS.BE)</a></p>}
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap duo">
+      <h2 class="section__title">Matières</h2>
+      <ul class="lignes">{a.matieres.map((n) => { const m = matiereDe(n); return <li>{m ? <a class="link" href={u(`/matieres/${m.id}/`)}>{n}</a> : n}</li>; })}</ul>
+    </div>
+  </section>
+  {a.publications.length > 0 && (
+    <section class="section">
+      <div class="wrap duo">
+        <h2 class="section__title">Publications</h2>
+        <div class="stack">
+          {a.publications.map((g) => <><h3>{g.titre}</h3><ul class="lignes">{g.lignes.map((l) => <li>{l}</li>)}</ul></>)}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>
