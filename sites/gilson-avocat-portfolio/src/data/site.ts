@@ -24,7 +24,7 @@ export const cabinet = {
   dossierOuvert: 'Votre dossier est déjà ouvert ? Contactez directement son gestionnaire sur sa ligne directe.',
   honoraires: 'Vous disposez d’un mandat reprenant les frais et honoraires, calculés sur base horaire.',
   valeurs: [
-    { titre: 'Compétence', texte: "Compte tenu de l'évolution et de la complexité croissante du droit, il n'est plus possible de prétendre en maîtriser toutes les branches." },
+    { titre: 'Compétence', texte: "Compte tenu de l'évolution et de la complexité croissante du droit, il n'est plus possible de prétendre en maîtriser toutes les branches. Il est, par contre, nécessaire de se concentrer sur certaines d'entre elles." },
     { titre: 'Accueil personnalisé et disponibilité', texte: "Notre cabinet vous offre un accueil et un suivi du dossier directs et personnalisés." },
     { titre: 'Accessibilité', texte: "L'accès à la justice est une valeur fondamentale à laquelle nous croyons." },
     { titre: 'Transparence', texte: 'Vous demeurez constamment informé du suivi de votre dossier.' },

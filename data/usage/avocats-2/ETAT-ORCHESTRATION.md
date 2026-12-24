@@ -8,3 +8,4 @@ Correction : Agent identifier-rectifier-site-avocat-v2, 3 par cabinet ; commits 
 ## Journal
 - 24/12 13:35 : v2 commitée (346587e7c). Dev lancés : arcis-avocats (wf_dac38df2-d29), gilson-avocat (wf_3d1953a1-d60), terra-law (wf_29448749-9de).
   En parallèle : retouche lot 1 (contrôle métier v2 : lien code, Google Fonts, placeholders, notes) par un sous-agent, puis régénérer claude/avocats-publication.
+- 24/12 14:55 : gilson-avocat développé (c0fa01ca7 ; prospect Justine Nienhaus retirée : BCE arrêtée 01/10/2026). Dev goisse-lamal lancé (wf_30567aa1-196). Captures gilson en cours, puis correction v2.
