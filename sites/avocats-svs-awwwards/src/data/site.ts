@@ -27,13 +27,14 @@ export type Avocat = {
   prenom: string;
   nom: string;
   initiales: string;
+  titre: 'Avocat' | 'Avocate';
   specialiste: string[]; // titre publié par l'annuaire [A], deux matières au plus
 };
 
 export const avocats: Avocat[] = [
-  { id: 'versailles', prenom: 'Philippe', nom: 'Versailles', initiales: 'PV', specialiste: ['Droit du travail', 'Droit de la sécurité sociale'] },
-  { id: 'caruso', prenom: 'Aurélie', nom: 'Caruso', initiales: 'AC', specialiste: [] },
-  { id: 'willems', prenom: 'Manon', nom: 'Willems', initiales: 'MW', specialiste: [] },
+  { id: 'versailles', prenom: 'Philippe', nom: 'Versailles', initiales: 'PV', titre: 'Avocat', specialiste: ['Droit du travail', 'Droit de la sécurité sociale'] },
+  { id: 'caruso', prenom: 'Aurélie', nom: 'Caruso', initiales: 'AC', titre: 'Avocate', specialiste: [] },
+  { id: 'willems', prenom: 'Manon', nom: 'Willems', initiales: 'MW', titre: 'Avocate', specialiste: [] },
 ];
 
 export type Matiere = {

@@ -1,5 +1,5 @@
 // Module pilote du concept « Le trait » (verbe : relier).
-// Une seule variable, `phase` (0 à 1, bouclée), avance sur gsap.ticker et se distribue à tout ce qui
+// Une seule variable, `phase` (0 à 1, un passage puis arrêt : moins de 5 s), avance sur gsap.ticker et se distribue à tout ce qui
 // porte le trait : le reflet qui parcourt le grand trait du hero, et l'encre qui coule le long du fil
 // actif, de la matière vers l'avocat. Le pointeur l'influence (le grand trait se penche vers lui,
 // le fil survolé devient le fil actif). Repos : startIdle() fait couler l'encre quand rien ne bouge.
@@ -14,8 +14,10 @@ const DELAI_REPOS = 1800; // ms sans geste avant l'entrée en repos
 let phase = 0;
 let vitesse = VITESSE_REPOS;
 let dernierGeste = 0;
+let enCours = true; // un seul passage, puis immobile jusqu’au prochain repos (WCAG 2.2.2)
 
-const wrap = gsap.utils.wrap(0, 1);
+/** Relance un passage de l’encre et du reflet. */
+function relancer() { enCours = true; }
 
 /** Entrée de repos : l'encre reprend sa vitesse de croisière. */
 export function startIdle() {
@@ -59,10 +61,12 @@ export function initTrait() {
   let auRepos = true;
   gsap.ticker.add((_t, dt) => {
     const calme = performance.now() - dernierGeste > DELAI_REPOS;
-    if (calme && !auRepos) startIdle();
+    if (calme && !auRepos) { startIdle(); relancer(); }
     auRepos = calme;
     const elan = Math.min(Math.abs(scrollState().velocity) * 0.002, 0.3);
-    phase = wrap(phase + (vitesse + elan) * dt / 1000);
+    if (!enCours) return;
+    phase += (vitesse + elan) * dt / 1000;
+    if (phase >= 1) { phase = 0; enCours = false; } // à 0, reflet et encre sont hors du trait
   });
   onPage(({ intro }) => {
     const nettoyages = [heroTrait(intro), plan()].filter(Boolean) as (() => void)[];
@@ -112,7 +116,7 @@ function plan() {
   gsap.to(fils, {
     strokeDashoffset: 0, duration: 1.1, ease: ease.inOut, stagger: 0.06,
     scrollTrigger: { trigger: plan, start: 'top 78%', once: true },
-    onComplete: () => plan.classList.add('is-trace'),
+    onComplete: () => { plan.classList.add('is-trace'); phase = 0; relancer(); },
   });
   const defaut = fils[0]?.dataset.fil;
   let cible = fils[0];

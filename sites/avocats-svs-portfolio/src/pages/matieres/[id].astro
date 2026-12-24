@@ -10,13 +10,15 @@ export function getStaticPaths() {
 }
 const { m, avant, apres } = Astro.props;
 const avocats = site.avocats.filter((a) => m.avocats.includes(a.id));
+const autres = (id: string) => panneau.filter((x) => x.id !== m.id && x.avocats.includes(id));
 ---
 <Base title={m.nom} description={`${m.nom} chez ${site.cabinet.nom}, ${site.cabinet.adresse.rue} à Namur : avocat et contact.`} ton={m.ton}>
   <div class="page-tete">
-    <Affiche marque={m.numero} titre={m.nom} ton={m.ton} situation={m.texte} noms={m.noms}
+    <Affiche marque={m.numero} titre={m.nom} ton={m.ton} situation={m.texte} noms={m.noms} surtitre={`${site.cabinet.nom}, ${site.cabinet.adresse.rue} à Namur`}
       cta={{ href: u(`/rendez-vous/?matiere=${m.id}`), label: 'Rendez-vous pour cette matière' }} />
   </div>
   <section class={`chapitre ton-${m.ton === 'char' ? 'noir' : 'char'}`}>
+    <div class="info">{m.info.map((t) => <p>{t}</p>)}</div>
     <h2 class="chapitre__titre">Au cabinet</h2>
     <div class="duo">
       {avocats.map((a) => (
@@ -25,6 +27,9 @@ const avocats = site.avocats.filter((a) => m.avocats.includes(a.id));
           {a.specialisations.includes(m.nom)
             ? <p>Titre de spécialiste en {m.nom.toLowerCase()} (annuaire officiel AVOCATS.BE).</p>
             : <p>Matière préférentielle déclarée à l’annuaire officiel AVOCATS.BE.</p>}
+          {autres(a.id).length > 0 && (
+            <p>Autres matières : {autres(a.id).map((x, i) => <>{i > 0 && ' · '}<a class="link" href={u(`/matieres/${x.id}/`)}>{x.court}</a></>)}</p>
+          )}
         </div>
       ))}
       <div class="bloc">
