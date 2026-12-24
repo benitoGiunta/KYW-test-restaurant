@@ -29,7 +29,7 @@ const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'p
       </nav>
     </details>
     <a class="header__tel" href={telHref()}>{site.cabinet.telephone}</a>
-    <a class="btn btn--stylo" href={u('/ouvrir-un-dossier/')}>Nous écrire</a>
+    <a class="btn btn--stylo" href={u('/ouvrir-un-dossier/')} aria-current={courant(u('/ouvrir-un-dossier/'))}>Nous écrire</a>
   </div>
 </header>
 
@@ -37,6 +37,19 @@ const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'p
   import { gsap } from 'gsap';
   import { prefersReducedMotion } from '../engine';
   let observateur: IntersectionObserver | null = null;
+  // Sommaire mobile : se referme avec Échap (focus rendu au bouton), au clic en dehors ou sur un lien.
+  const menu = () => document.querySelector<HTMLDetailsElement>('.menu-mobile[open]');
+  document.addEventListener('keydown', (e) => {
+    const m = menu();
+    if (e.key !== 'Escape' || !m) return;
+    m.open = false;
+    m.querySelector('summary')?.focus();
+  });
+  document.addEventListener('click', (e) => {
+    const m = menu();
+    const cible = e.target as Element;
+    if (m && (!m.contains(cible) || cible.closest('a'))) m.open = false;
+  });
   document.addEventListener('astro:page-load', () => {
     observateur?.disconnect();
     const num = document.querySelector('[data-folio-num]');

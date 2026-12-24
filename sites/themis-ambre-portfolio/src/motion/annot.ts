@@ -1,10 +1,11 @@
 // Signature « annoter » : à l'entrée de chaque section dans la vue, son annotation se trace au stylo
-// (trait SVG pathLength=1, stroke-dashoffset 1 → 0), puis la note de marge s'écrit de gauche à droite.
+// (trait SVG, voir trait.ts), puis la note de marge s'écrit de gauche à droite.
 // Premier écran : le taux entouré en 0,9 s dans l'intro de la page. Reduced motion : tout est déjà tracé
 // (les états cachés de base.css n'existent que sous `.motion`). L'alignement des notes vaut dans tous les cas.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, prefersReducedMotion } from '../engine';
+import { tracer } from './trait';
 
 const ECRIRE_DE = 'inset(-20% 100% -20% -2rem)';
 const ECRIRE_A = 'inset(-20% -2% -20% -2rem)';
@@ -44,15 +45,21 @@ export function initAnnotations() {
       const g = groupe(ann);
       const p = ann.querySelector('path');
       if (p && !g.trait) { g.trait = p; g.type = ann.dataset.annot; }
-      else if (p) gsap.set(p, { strokeDashoffset: 0 }); // garde-fou : jamais deux traits animés par §
+      else if (p) p.style.opacity = '1'; // garde-fou : jamais deux traits animés par §
     });
-    document.querySelectorAll<HTMLElement>('main .note').forEach((n) => groupe(n).notes.push(n));
+    // Marge à côté du texte : la note s'écrit après le trait de son §. Marge repliée sous le texte
+    // (≤ 900 px) : la note s'écrit quand elle entre elle-même dans la vue, pour que le geste soit vu.
+    const empile = innerWidth <= 900;
+    document.querySelectorAll<HTMLElement>('main .note').forEach((n) => {
+      if (!empile) return void groupe(n).notes.push(n);
+      gsap.fromTo(n, { clipPath: ECRIRE_DE },
+        { clipPath: ECRIRE_A, duration: 0.7, ease: 'power2.out', scrollTrigger: { trigger: n, start: 'top 90%', once: true } });
+    });
 
     sections.forEach((g, section) => {
       const tl = gsap.timeline({ paused: true });
       if (g.trait) {
-        tl.fromTo(g.trait, { strokeDashoffset: 1 },
-          { strokeDashoffset: 0, duration: g.type === 'entoure' ? 0.9 : 0.6, ease: 'power2.inOut' });
+        tl.add(tracer(g.trait, g.type === 'entoure' ? 0.9 : 0.6));
       }
       if (g.notes.length) {
         tl.fromTo(g.notes, { clipPath: ECRIRE_DE },

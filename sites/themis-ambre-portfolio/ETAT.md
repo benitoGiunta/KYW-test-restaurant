@@ -6,11 +6,22 @@
 - Grep déontologie : seules occurrences sur /honoraires/ (pourcentages, TVA, « succès », « expert » des débours),
   texte des conditions générales du cabinet, gardé.
 
+## Phase 2 sur 3 terminée (24/12/2026)
+- Traits au stylo réparés (`src/motion/trait.ts`) : ils étaient tronqués, au repos comme animés (§, rideau).
+- Transition : le nom de la feuille vient de l'adresse demandée (clics et précédent / suivant).
+- Notes de marge écrites à leur entrée propre sous 900 px.
+- Sommaire du § 1 au corps de texte (il sortait en grand corps), onglets sur les §§ 2 à 5.
+- États : sommaire mobile (Échap, clic dehors), formulaire (erreurs liées, effacées à la saisie, statut après
+  ouverture de la messagerie, repli `mailto:` sans JS), survol / focus des fiches avocats, liens de marge
+  soulignés, lien d'évitement entièrement caché, impression.
+- CSS mort du gabarit retiré ; plus de débordement à 320 px.
+- Vérifié par script Playwright : clics d'en-tête 1440, rideau, ancres, 320 / 390 sur 11 pages (ni débordement
+  ni cible < 43 px dans l'en-tête, les boutons et les champs), `?matiere=`, formulaire, reduced motion,
+  aucune erreur console ni 404. Pied KYW vu sur /honoraires/.
+
 ## Reste
-- Phase 2 : mouvement. Le moteur d'annotations et la transition du gabarit sont déjà branchés ; les vérifier.
-  Code possiblement mort dans base.css (.ex, .conditions, règles mémos).
-- Phase 3 : QA navigateur (captures, audit, clics d'en-tête, pied KYW, 320/390 px, formulaire, `?matiere=`),
-  RAPPORT.md. `pnpm index` puis publication par la session de correction.
+- Phase 3 : captures complètes, audit.mjs, regard sur chaque page, RAPPORT.md. `pnpm index` puis publication par
+  la session de correction.
 
 ## Décisions et hypothèses
 - Cabinet présenté : Themisambre (SRL) ; Coline Blanquart non citée (à trancher avant démarchage).
