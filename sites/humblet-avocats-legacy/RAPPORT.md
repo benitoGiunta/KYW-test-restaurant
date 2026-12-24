@@ -3,7 +3,7 @@
 Date : 2026-12-24. Build : `scripts/q.sh build pnpm build:site sites/humblet-avocats-legacy` (exit 0, 12 pages).
 
 ## QA
-- sloplint `src --render --kept`, 10 URL : 0 FAIL, 0 REFLEX. 3 WARN : 2 « not compared » (le relevé d’avant porte sur la page HTML sauvegardée, non rendue ici), 1 « reworded » sur la phrase d’approche du cabinet (promesse reformulée, déontologie § 2). Waivers : 44c, 59, 77, 78, 79, 49b.
+- sloplint `src --render --kept`, 10 URL : 0 FAIL, 0 REFLEX. 3 WARN à la dernière mesure : 2 « not compared » (le relevé d’avant porte sur la page HTML sauvegardée, non rendue ici), 1 « reworded » sur la phrase d’approche du cabinet (promesse retirée) dont la raison a été allongée ensuite, sans nouvelle mesure. Waivers : 44c, 59, 77, 78, 79, 49b.
 - Audit du crawl (passe build) : 0 FAIL, 124 WARN (surtout polices Google mesurées en ttf et poids des polices) ; non traités.
 - Playwright 1440 et 390, toutes les routes : aucun débordement, aucune image cassée, un h1 par page, lien d’évitement en premier au clavier. Grep déontologie relu : encodages d’URL, « expert » (frais d’expert), « réussite » (prime de réussite, mots du cabinet), TVA 21 % (tarifs publiés).
 - Corrigé en phase 3 : favicon (absent, 404 en console), image Open Graph, lien « X » de 8 px de large, espace titre et chapeau sur Rendez-vous.
