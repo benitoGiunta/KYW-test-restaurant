@@ -4,14 +4,30 @@
 # avec délai de 60 s (une relance sur la seule page si expiré), puis une planche par page.
 # Usage : scripts/q.sh captures scripts/captures-pages.sh <slug> [variante…]
 # Sorties : .shots-a4-<slug>-<v>/<page>/{d-*,m-*}.png + planche.png ; data/review/<slug>/couverture-<v>.json
+# 25/12/2026 (revue avocats lot 11 : planches « ERR_CONNECTION_REFUSED » déclarées complètes) : serveur propre sur un port
+# hors des plages des workflows (9600-9999), vérifié vivant ; code HTTP 200 exigé avant ET après chaque capture, sinon la
+# page compte comme ratée (absente de desktop/mobile) ; code de sortie 1 si une page est ratée (sorties inchangées sinon).
 set -u
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 slug="$1"; shift; vars="${*:-portfolio awwwards legacy}"
 export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
-port=$((4500 + RANDOM % 400))
-node .claude/skills/awwwards/scripts/serve.mjs dist --port "$port" >/dev/null 2>&1 & srv=$!
-trap 'kill $srv 2>/dev/null' EXIT
-curl -s --retry 15 --retry-connrefused --retry-delay 1 -o /dev/null "http://127.0.0.1:$port/"
+srv=""; port=""
+code_http() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$1" 2>/dev/null; }
+# démarre (ou redémarre) le serveur statique ; un port pris par un autre agent fait mourir serve.mjs : on en essaie un autre
+demarrer() {
+  [ -n "$srv" ] && kill "$srv" 2>/dev/null
+  for essai in 1 2 3 4 5; do
+    port=$((9600 + RANDOM % 400))
+    node .claude/skills/awwwards/scripts/serve.mjs dist --port "$port" >/dev/null 2>&1 & srv=$!
+    curl -s --retry 15 --retry-connrefused --retry-delay 1 -o /dev/null "http://127.0.0.1:$port/"
+    kill -0 "$srv" 2>/dev/null && [ "$(code_http "http://127.0.0.1:$port/")" = 200 ] && return 0
+    kill "$srv" 2>/dev/null; srv=""
+  done
+  echo "ERREUR serveur de captures : aucun port n'a répondu" >&2; return 1
+}
+trap '[ -n "$srv" ] && kill $srv 2>/dev/null' EXIT
+demarrer || exit 1
+echec=0
 mkdir -p "data/review/$slug"
 for v in $vars; do
   base="dist/$slug/$v"; [ -d "$base" ] || { echo "absent : $base"; continue; }
@@ -28,10 +44,19 @@ for v in $vars; do
   out=".shots-a4-$slug-$v"; rm -rf "$out"; vus_d=(); vus_m=(); ratees=()
   for p in "${cibles[@]}"; do
     nom=$([ "$p" = "." ] && echo accueil || echo "$p" | tr '/' '-')
-    url="http://127.0.0.1:$port/$slug/$v/$([ "$p" = "." ] || echo "$p/")"
+    kill -0 "$srv" 2>/dev/null || demarrer || exit 1
+    chemin="$slug/$v/$([ "$p" = "." ] || echo "$p/")"; url="http://127.0.0.1:$port/$chemin"
+    c=$(code_http "$url")
+    if [ "$c" != 200 ]; then echo "$v : $nom ne répond pas (HTTP $c), page ratée" >&2; ratees+=("$nom"); echec=1; continue; fi
     for essai in 1 2; do
       timeout 60 node scripts/capture-page.mjs "$url" "$out/$nom" >/dev/null 2>&1 && break
     done
+    # le serveur a pu mourir pendant la capture (planches « ERR_CONNECTION_REFUSED ») : recontrôle, sinon vues retirées
+    c=$(code_http "$url")
+    if [ "$c" != 200 ] || ! kill -0 "$srv" 2>/dev/null; then
+      echo "$v : $nom ne répond plus après capture (HTTP $c), vues retirées" >&2
+      rm -rf "${out:?}/$nom"; ratees+=("$nom"); echec=1; kill -0 "$srv" 2>/dev/null || demarrer || exit 1; continue
+    fi
     ls "$out/$nom"/d-*.png >/dev/null 2>&1 && vus_d+=("$nom")
     ls "$out/$nom"/m-*.png >/dev/null 2>&1 && vus_m+=("$nom")
     # contrôle automatique des bords (scripts/controle-bords.mjs) : un JSON par variante, fusion des pages et des deux vues
@@ -65,3 +90,4 @@ json.dump(c, open(f'data/review/{slug}/couverture-{v}.json', 'w'), ensure_ascii=
 print(f"{v} : {len(d)}/{n} desktop, {len(m)}/{n} mobile" + (f" · manquantes {c['manquantes']}" if c['manquantes'] else ""))
 PY
 done
+exit $echec
