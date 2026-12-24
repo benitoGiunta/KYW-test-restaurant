@@ -2,7 +2,6 @@
 import KywFooter from '@kyw/footer';
 import Nav from '../components/Nav.astro';
 import { url, tel, mail, bce, nav, d } from '../data/site';
-import '../styles/page.css';
 const { titre, description } = Astro.props;
 ---
 <!doctype html>
@@ -26,7 +25,7 @@ const { titre, description } = Astro.props;
       <main id="contenu"><slot /></main>
       <footer class="pied">
         <div class="container">
-          <p class="pied-nom">BDS – Avocats, association d’avocats à Namur et à Embourg.</p>
+          <p class="pied-nom">Le cabinet BDS - Avocats est une association d’avocats à Namur et à Embourg.</p>
           <div class="pied-cols">
             {d.adresses.map((a) => <p>{a.numero}, {a.rue}<br />{a.cp} {a.commune}</p>)}
             <p><a href={tel.href}>{tel.texte}</a><br /><a href={`mailto:${mail}`}>{mail}</a></p>
@@ -37,5 +36,15 @@ const { titre, description } = Astro.props;
       </footer>
       <KywFooter base={import.meta.env.BASE_URL} />
     </div>
+    <script>
+      /* Un seul reveal : le filet des sections encore sous le pli se trace à leur entrée. Rien n'est masqué. */
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const vue = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vu'); vue.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+        document.querySelectorAll<HTMLElement>('main > .bloc').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.dataset.reveal = ''; vue.observe(s); } });
+      }
+    </script>
   </body>
 </html>
+<style is:global>
+  @import "../styles/page.css";
+</style>

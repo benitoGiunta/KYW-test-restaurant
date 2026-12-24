@@ -1,27 +1,88 @@
 ---
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
-import { url, mail } from '../data/site';
+import { url, mail, tel, matieres } from '../data/site';
 ---
-<Base titre="Nous contacter, BDS – Avocats" description="Téléphone, e-mail, formulaire et adresses de BDS – Avocats à Namur et à Embourg.">
+<Base titre="Nous contacter, BDS - Avocats" description="Téléphone, e-mail, formulaire et adresses de BDS - Avocats à Namur et à Embourg.">
   <h1 class="visually-hidden">Nous contacter</h1>
   <Contact />
   <section class="bloc teinte" aria-labelledby="t-form">
     <div class="container duo">
-      <form class="formulaire" action={`mailto:${mail}`} method="post" enctype="text/plain">
+      <form class="formulaire" action={`mailto:${mail}`} method="post" enctype="text/plain" data-endpoint="" novalidate>
         <h2 id="t-form">Écrire au cabinet</h2>
         <div class="paire">
-          <label>Prénom<input name="prenom" autocomplete="given-name" required /></label>
-          <label>Nom<input name="nom" autocomplete="family-name" required /></label>
+        <div class="champ">
+          <label for="f-prenom">Prénom</label>
+          <input id="f-prenom" name="prenom" aria-describedby="f-prenom-aide" autocomplete="given-name" required />
+          <p class="aide" id="f-prenom-aide"></p>
         </div>
-        <label>Adresse e-mail<input type="email" name="email" autocomplete="email" required /></label>
-        <label>Numéro de téléphone (facultatif)<input type="tel" name="telephone" autocomplete="tel" /></label>
-        <label>Sujet (facultatif)<input name="sujet" /></label>
-        <label>Votre message<textarea name="message" rows="5" required></textarea></label>
-        <p class="garde">N’indiquez pas ici d’informations confidentielles&nbsp;: décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
-        <p><button class="bouton" type="submit">Envoyer par e-mail</button></p>
+        <div class="champ">
+          <label for="f-nom">Nom</label>
+          <input id="f-nom" name="nom" aria-describedby="f-nom-aide" autocomplete="family-name" required />
+          <p class="aide" id="f-nom-aide"></p>
+        </div>
+        </div>
+        <div class="champ">
+          <label for="f-email">Adresse e-mail</label>
+          <input type="email" inputmode="email" id="f-email" name="email" aria-describedby="f-email-aide" autocomplete="email" placeholder="prenom.nom@domaine.be" required />
+          <p class="aide" id="f-email-aide"></p>
+        </div>
+        <div class="champ">
+          <label for="f-telephone">Numéro de téléphone (facultatif)</label>
+          <input type="tel" inputmode="tel" id="f-telephone" name="telephone" aria-describedby="f-telephone-aide" autocomplete="tel" placeholder="081 00 00 00" />
+          <p class="aide" id="f-telephone-aide"></p>
+        </div>
+        <div class="champ">
+          <label for="f-sujet">Matière concernée (facultatif)</label>
+          <select id="f-sujet" name="sujet" aria-describedby="f-sujet-aide" ><option value="">Choisir une matière</option>{matieres.map((m) => <option>{m.nom}</option>)}<option>Autre demande</option></select>
+          <p class="aide" id="f-sujet-aide"></p>
+        </div>
+        <div class="champ">
+          <label for="f-message">Votre message</label>
+          <textarea id="f-message" name="message" aria-describedby="f-message-aide" rows="5" required></textarea>
+          <p class="aide" id="f-message-aide"></p>
+        </div>
+        <p class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+        <p><button class="bouton" type="submit">Envoyer le message</button></p>
+        <div class="etat" role="status"></div>
       </form>
       <figure class="dessin"><img src={url('photos/facade.webp')} width="1772" height="1048" loading="lazy" alt="Dessin d’une façade rehaussé d’aquarelle, publié par le cabinet" /></figure>
     </div>
   </section>
+  <template id="t-etat">
+    <p><strong>Rien n’a été envoyé&#160;: ce formulaire n’est pas encore relié.</strong></p>
+    <p>Appelez le <a href={tel.href}>{tel.texte}</a> ou <a class="par-courriel" href={`mailto:${mail}`}>envoyez ce message depuis votre messagerie</a>.</p>
+  </template>
 </Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('.formulaire')!;
+  const champs = [...form.querySelectorAll<HTMLInputElement>('input, select, textarea')];
+  const etat = form.querySelector<HTMLElement>('.etat')!;
+  const erreur = (c: HTMLInputElement) => {
+    if (c.required && !c.value.trim()) return c.name === 'message' ? 'Écrivez votre message.' : c.name === 'email' ? 'Indiquez votre adresse e-mail.' : c.name === 'nom' ? 'Indiquez votre nom.' : 'Indiquez votre prénom.';
+    if (c.type === 'email' && c.validity.typeMismatch) return 'Vérifiez l’adresse e-mail, par exemple prenom.nom@domaine.be.';
+    return '';
+  };
+  const verifier = (c: HTMLInputElement) => {
+    const texte = erreur(c);
+    document.getElementById(`${c.id}-aide`)!.textContent = texte;
+    texte ? c.setAttribute('aria-invalid', 'true') : c.removeAttribute('aria-invalid');
+    return !texte;
+  };
+  champs.forEach((c) => {
+    c.addEventListener('blur', () => { if (c.value || c.hasAttribute('aria-invalid')) verifier(c); });
+    c.addEventListener('input', () => { etat.textContent = ''; if (c.hasAttribute('aria-invalid')) verifier(c); });
+  });
+  form.addEventListener('submit', (e) => {
+    if (form.dataset.endpoint) return;
+    e.preventDefault();
+    const fautifs = champs.filter((c) => !verifier(c));
+    if (fautifs.length) { etat.textContent = ''; fautifs[0].focus(); return; }
+    const v = new FormData(form);
+    const corps = `${v.get('message')}\n\n${v.get('prenom')} ${v.get('nom')}\n${v.get('email')}\n${v.get('telephone') ?? ''}`;
+    const copie = document.getElementById('t-etat') as HTMLTemplateElement;
+    etat.replaceChildren(copie.content.cloneNode(true));
+    const lien = etat.querySelector<HTMLAnchorElement>('.par-courriel')!;
+    lien.href = `${lien.getAttribute('href')}?subject=${encodeURIComponent(String(v.get('sujet') || 'Demande de contact'))}&body=${encodeURIComponent(corps)}`;
+  });
+</script>

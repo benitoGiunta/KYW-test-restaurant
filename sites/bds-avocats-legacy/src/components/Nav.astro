@@ -4,13 +4,17 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
 const courant = (p: string) => (path === url(p) ? 'page' : undefined);
 ---
 <header class="rail">
-  <a class="rail-logo" href={url('')}><img src={url('photos/logo.svg')} alt="BDS – Avocats, accueil" width="56" height="96" /></a>
-  <nav class="rail-nav" aria-label="Navigation principale">
+  <a class="rail-logo" href={url('')}><img src={url('photos/logo.svg')} alt="BDS - Avocats, accueil" width="56" height="96" /></a>
+  <button type="button" class="rail-bouton" popovertarget="navigation" aria-expanded="false"><span class="si-ferme">Menu</span><span class="si-ouvert">Fermer</span></button>
+  <nav class="rail-nav" id="navigation" popover="auto" aria-label="Navigation principale">
     {nav.map(([p, t]) => <a href={url(p)} aria-current={courant(p)}>{t}</a>)}
   </nav>
-  <details class="rail-menu">
-    <summary>Menu</summary>
-    <nav aria-label="Menu">{nav.map(([p, t]) => <a href={url(p)} aria-current={courant(p)}>{t}</a>)}</nav>
-  </details>
   <a class="rail-tel" href={tel.href}><span>Appeler</span> <span class="rail-num">081 73 30 40</span></a>
 </header>
+<script>
+  const menu = document.getElementById('navigation');
+  const bouton = document.querySelector('.rail-bouton');
+  menu?.addEventListener('toggle', (e) => bouton?.setAttribute('aria-expanded', String((e as ToggleEvent).newState === 'open')));
+  menu?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a') && menu.matches(':popover-open')) menu.hidePopover(); });
+  matchMedia('(min-width: 60.01rem)').addEventListener('change', (e) => { if (e.matches && menu?.matches(':popover-open')) menu.hidePopover(); });
+</script>
