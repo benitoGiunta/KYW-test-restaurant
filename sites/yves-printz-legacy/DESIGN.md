@@ -5,18 +5,18 @@
 - Files : sites/yves-printz-legacy/src (Base, Nav, Pied, Tete, 9 pages, site.ts, tokens/base/page.css).
 - Shape : conservée (multipage, photo puis matières, avocat, honoraires). Split Studio du tirage limité à l'ouverture.
 - Theme : brand. Tirage `law-firm-namur-lawyer-cab8·8427b6db·2026-12-24·r0`, écarté en entier : Editorial (encre chromatique verte), Vellum (parchemin et blackletter), Grid (bleu et rouge suisses) remplaceraient la marque du cabinet (redesign.md : la marque reste).
-- Chrome : barre de nuit avec logo, liens, téléphone ; pied « letter close ».
+- Chrome : barre de nuit collante, forme edge-aligned (logo à gauche, liens et téléphone à droite), menu Popover sous 60rem ; pied « letter close ».
 - Hero : Stage (nom, phrase, deux actions, photo du bureau).
-- Signature : le bureau réel (tête sculptée, lampe, plateau de verre) sur fond de nuit.
+- Signature : le bureau réel (tête sculptée, lampe, plateau de verre) sur fond de nuit ; au chargement, la lampe du bureau s’allume (voile percé sur la lampe, 1,6 s, caractère calm).
 - Sections : accueil = ouverture, index des matières, avocat, valeurs, honoraires (sans montant), pied.
 - Material : 4 photos du client et son logo ; aucune photo de banque.
 - Comp : c1 (texte à gauche, photo à droite), voir comp.md.
 - Sweep : phase 3.
 
 ## Approche
-Macrostructure : index de matières multipage. Empreinte `Heading serif | Body Lato | Divider filets | Button plein bronze, coins 4 px | Image photo cadrée | Reveal (phase 2)`.
+Macrostructure : index de matières multipage. Empreinte `Heading serif | Body Lato | Divider filets | Button plein bronze, coins 4 px | Image photo cadrée | Reveal : lampe (accueil), filet de matière (Activités)`.
 Test miroir : un voisin n'aurait pas ce bureau ni ce pied en forme de lettre.
-Draw 2cf55b, échanges : heures, créneaux et carte à onglets refusés (aucun horaire ni agenda publié, pas de carte) ; nav « banner over retracting bar » remise à la phase 2.
+Draw 2cf55b, échanges : heures, créneaux et carte à onglets refusés (aucun horaire ni agenda publié, pas de carte) ; nav « banner over retracting bar » écartée (banner over bar déjà dans les 3 derniers logs) au profit d’edge-aligned.
 
 ## Tokens (src/styles/tokens.css)
 | Rôle | Valeur |
@@ -29,7 +29,7 @@ Draw 2cf55b, échanges : heures, créneaux et carte à onglets refusés (aucun h
 | rayon | 4px ; ombres : aucune |
 
 ## Composants
-Matières : Index sur l'accueil, sections à deux colonnes avec liste de situations (layout.md § 5). Avocat : portrait 640 px au plus, registre daté. Honoraires : tableau des frais, montants avec leurs conditions, jamais sur l'accueil. Contact : formulaire mailto, mise en garde au-dessus du bouton.
+Matières : Index sur l'accueil, sections à deux colonnes avec liste de situations (layout.md § 5). Avocat : portrait 640 px au plus, registre daté. Honoraires : tableau des frais, montants avec leurs conditions, jamais sur l'accueil. Contact : formulaire mailto (data-endpoint vide, validation au blur puis à la saisie, champs d’origine plus un select facultatif de matière), mise en garde au-dessus du bouton. Boutons : une recette pleine, une au trait ; pas d’état de chargement ni de succès (rien n’est envoyé par le site).
 
 ## Sur-utilisation
 - [x] 1. Audit avec sloplint --before · preuve : .hallmark/before.txt
@@ -40,3 +40,16 @@ Matières : Index sur l'accueil, sections à deux colonnes avec liste de situati
 - [x] 6. Deux comps capturées · preuve : .hallmark/comps/planche.png
 - [ ] 7. Lecture complète des références (genre editorial, craft, imagery) · raison : plafond de réponses, à faire en phase 2 et 3
 - [ ] 8. theme.mjs log dans le journal partagé · raison : phase 3, après le sweep
+- [x] 9. Pas de `transition: all` ni d'animation de géométrie (10a) · preuve : src/styles/page.css:143,172 ; sloplint 0 FAIL
+- [x] 10. `:focus-visible` partout, instantané, 3:1 (26a, 15) · preuve : base.css:6, page.css:119,183
+- [x] 11. Repli mouvement réduit, contenu visible sans script (27, 62) · preuve : page.css:163,172-174 ; base.css:25 ; opacité 0 du voile mesurée en reduce
+- [x] 12. Hero en svh (6a), breakpoints en rem, safe-area · preuve : page.css:160, base.css:23
+- [x] 13. Sticky non superposés (56) · preuve : .colle sous l'en-tête (page.css), scroll-padding-top
+- [x] 14. États d'input (39a) et aucun faux envoi (70) · preuve : page.css:183-185, src/pages/contact.astro (status)
+- [x] 15. `:active`, `:disabled`, contrôles 44 à 52 px (26b, 39b) · preuve : page.css:144-146 ; mesure 320 à 1280 sans cible < 44 px (hors un lien dans une phrase)
+- [x] 16. Hover : un signal, sous (hover: hover), pas de toast · preuve : page.css:147
+- [x] 17. Un primaire rempli par écran (F4), rayon 4 px, pas de pilule (F7) · preuve : captures du hero
+- [x] 18. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : base.css:3-5
+- [x] 19. Hero review · preuve : comp.md § Reproduction (auto-notation, pas d'outil Agent)
+- [x] 20. sloplint --render sur les 8 routes : 0 FAIL, 0 REFLEX ouvert · preuve : .logs/yp-slall.log ; waivers 44c, 77, 78 en tête de page.css
+- [ ] 21. Radios-onglets, vidéo de fond, tooltip, auto-rotation (53, 28, 17, 18) · sans objet : aucun de ces composants

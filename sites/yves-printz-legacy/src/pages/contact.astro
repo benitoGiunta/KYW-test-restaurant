@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Tete from '../components/Tete.astro';
-import { u, cabinet } from '../data/site';
+import { cabinet, matieres } from '../data/site';
 ---
 <Base titre="Contact et rendez-vous | Cabinet d’avocat Yves Printz" description="Téléphoner, écrire ou venir au cabinet : 57 rue Patenier, 5000 Namur.">
   <Tete titre="Contact et rendez-vous" chapeau="Appelez, écrivez ou remplissez le formulaire en décrivant votre demande en quelques mots." />
@@ -12,21 +12,81 @@ import { u, cabinet } from '../data/site';
         <div>
           <h2 class="h3">Vous cherchez le bureau ?</h2>
           <address>{cabinet.rue}<br>{cabinet.ville}</address>
-          <p><a href="https://www.openstreetmap.org/?mlat=50.46345&mlon=4.84627#map=17/50.46345/4.84627">Voir sur la carte</a></p>
+          <p><a class="lien" href="https://www.openstreetmap.org/?mlat=50.46345&mlon=4.84627#map=17/50.46345/4.84627">Voir sur la carte</a></p>
         </div>
         <p>La mission de l’avocat est définie lors de la première consultation.</p>
       </div>
-      <form class="formulaire" action={`mailto:${cabinet.mail}`} method="post" enctype="text/plain">
+      <form class="formulaire" action={`mailto:${cabinet.mail}`} method="post" enctype="text/plain" data-endpoint="" data-mail={cabinet.mail}>
         <h2 class="h3">Écrire au cabinet</h2>
-        <label>Prénom et nom <input name="nom" autocomplete="name" required></label>
-        <label>Adresse e-mail <input name="email" type="email" autocomplete="email" required></label>
-        <label>Téléphone <input name="telephone" type="tel" autocomplete="tel"></label>
-        <label>Adresse <input name="adresse" autocomplete="street-address"></label>
-        <label>Sujet de la prise de contact <textarea name="sujet" rows="4" required></textarea></label>
+        <div class="champ">
+          <label for="nom">Prénom et nom <span>(obligatoire)</span></label>
+          <input id="nom" name="nom" autocomplete="name" required aria-describedby="nom-aide" data-erreur="Indiquez votre prénom et votre nom.">
+          <p class="aide" id="nom-aide" aria-live="polite"></p>
+        </div>
+        <div class="champ">
+          <label for="email">Adresse e-mail <span>(obligatoire)</span></label>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nom@domaine.be" required aria-describedby="email-aide" data-erreur="Cette adresse semble incomplète. Écrivez-la sous la forme nom@domaine.be.">
+          <p class="aide" id="email-aide" aria-live="polite"></p>
+        </div>
+        <div class="champ">
+          <label for="telephone">Téléphone <span>(facultatif)</span></label>
+          <input id="telephone" name="telephone" type="tel" autocomplete="tel">
+        </div>
+        <div class="champ">
+          <label for="adresse">Adresse <span>(facultatif)</span></label>
+          <input id="adresse" name="adresse" autocomplete="street-address">
+        </div>
+        <div class="champ">
+          <label for="matiere">Matière <span>(facultatif)</span></label>
+          <select id="matiere" name="matiere">
+            <option value="">Je ne sais pas</option>
+            {matieres.map((m) => <option>{m.nom}</option>)}
+          </select>
+        </div>
+        <div class="champ">
+          <label for="sujet">Sujet de la prise de contact <span>(obligatoire)</span></label>
+          <textarea id="sujet" name="sujet" rows="4" required aria-describedby="sujet-aide" data-erreur="Décrivez en quelques mots l’objet de votre demande."></textarea>
+          <p class="aide" id="sujet-aide" aria-live="polite"></p>
+        </div>
         <p class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
         <button class="bouton" type="submit">Préparer l’e-mail</button>
-        <p>Le bouton ouvre votre messagerie avec le message à envoyer.</p>
+        <p>Le bouton ouvre votre messagerie avec le message à envoyer. Le site n’envoie rien lui-même.</p>
+        <p class="etat" role="status"></p>
       </form>
     </div>
   </section>
+  <script>
+    const form = document.querySelector('form[data-endpoint]') as HTMLFormElement | null;
+    if (form) {
+      type Champ = HTMLInputElement | HTMLTextAreaElement;
+      const requis = [...form.querySelectorAll<Champ>('[required]')];
+      const bouton = form.querySelector('button') as HTMLButtonElement;
+      const etat = form.querySelector('[role="status"]') as HTMLElement;
+      const val = (n: string) => (form.elements.namedItem(n) as Champ).value.trim();
+      const verifier = (c: Champ) => {
+        const ok = c.value.trim() !== '' && c.checkValidity();
+        const aide = document.getElementById(c.id + '-aide') as HTMLElement;
+        if (ok) c.removeAttribute('aria-invalid'); else c.setAttribute('aria-invalid', 'true');
+        aide.textContent = ok ? '' : (c.dataset.erreur ?? '');
+        return ok;
+      };
+      form.noValidate = true;
+      requis.forEach((c) => {
+        c.addEventListener('blur', () => { if (c.value !== '') verifier(c); });
+        c.addEventListener('input', () => { if (c.hasAttribute('aria-invalid')) verifier(c); });
+      });
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (bouton.getAttribute('aria-disabled') === 'true') return;
+        const faux = requis.filter((c) => !verifier(c));
+        if (faux.length) { etat.textContent = ''; faux[0].focus(); return; }
+        const sujet = 'Prise de contact' + (val('matiere') ? ' : ' + val('matiere') : '');
+        const corps = [val('sujet'), '', val('nom'), val('email'), val('telephone'), val('adresse')].filter((l, i) => i < 2 || l).join('\r\n');
+        window.location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+        etat.textContent = `Le site n’a rien envoyé : relisez le message dans votre messagerie puis envoyez-le. Si rien ne s’ouvre, écrivez à ${form.dataset.mail}.`;
+        bouton.setAttribute('aria-disabled', 'true');
+        window.setTimeout(() => bouton.removeAttribute('aria-disabled'), 2000);
+      });
+    }
+  </script>
 </Base>
