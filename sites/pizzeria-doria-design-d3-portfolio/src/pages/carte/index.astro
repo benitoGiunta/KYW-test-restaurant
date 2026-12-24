@@ -1,0 +1,171 @@
+---
+import Base from '../../layouts/Base.astro';
+import CasierIndex from '../../components/CasierIndex.astro';
+import Ledger from '../../components/Ledger.astro';
+import { Image } from 'astro:assets';
+import roquette from '../../assets/03-plat-carpaccio-roquette.jpg';
+import { casier, suggestions, cornets, paninis, prix, telHref, telLocal, emporterUrl, offreEmporter } from '../../lib/donnees.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const C = (id) => casier(id);
+---
+<Base title="La carte · Pizzeria Doria, Malonne" description="Carte complète de la Pizzeria Doria : antipasti, 45 pizzas, pâtes, viandes, desserts, café, apéritifs, bières et digestifs, avec les prix." page="carte">
+  <section class="c-hero" aria-labelledby="h1">
+    <div class="wrap c-hero-grid">
+      <div class="stack">
+        <h1 id="h1">La carte</h1>
+        <p class="lead">Douze casiers, de l’entrée au digestif. Les prix sont ceux affichés au restaurant.</p>
+        <p class="muted note"><span class="sl" aria-hidden="true">*</span> Fior di latte sans lactose sur demande. Pâtes fraîches bio Eggusto&nbsp;: + 2,50&nbsp;€.</p>
+      </div>
+      <CasierIndex cols={6} />
+    </div>
+  </section>
+
+  <section class="section band-dark" aria-labelledby="h-sugg">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="plate"><span>Novembre 2026</span></p>
+        <h2 id="h-sugg">Suggestions du moment</h2>
+      </div>
+      <ul class="ledger">
+        {suggestions.map((s) => <li><span class="nom">{s.nom}</span><span class="prix">{prix(s.prix)}</span><span class="ing">{s.desc}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="antipasti" aria-labelledby="h-antipasti">
+    <div class="wrap spread">
+      <div>
+        <header class="rub"><p class="plate"><b>01</b></p><h2 id="h-antipasti">Salades & antipasti</h2></header>
+        <Ledger plats={C('antipasti').plats} />
+      </div>
+      <figure class="ph r32 spread-ph">
+        <Image src={roquette} alt="Assiette de roquette, tomates cerises, copeaux de fromage et crème de balsamique" widths={[360, 560, 720]} sizes="(min-width: 1100px) 480px, 92vw" loading="lazy" format="avif" quality={60} />
+        <figcaption>Roquette, tomates cerises, copeaux et balsamique.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="pizzas" aria-labelledby="h-pizzas">
+    <div class="wrap">
+      <header class="rub rub-large"><p class="plate"><b>02</b></p><h2 id="h-pizzas">Pizzas</h2><p class="muted">45 recettes, du pain maison à la Diego Armando Maradona et sa croûte farcie à la ricotta truffée.</p></header>
+      <div class="cols-2"><Ledger plats={C('pizzas').plats} /></div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Pasta et viandes">
+    <div class="wrap pasta">
+      <div id="pasta">
+        <header class="rub"><p class="plate"><b>03</b></p><h2>Pasta</h2><p class="muted">Pâtes fraîches bio Eggusto sur demande, + 2,50&nbsp;€.</p></header>
+        <Ledger plats={C('pasta').plats} />
+      </div>
+      <div id="viandes" class="viandes">
+        <header class="rub"><p class="plate"><b>04</b></p><h2>Viandes</h2></header>
+        <Ledger plats={C('viandes').plats} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="midi" aria-labelledby="h-midi">
+    <div class="wrap midi">
+      <header class="rub"><p class="plate"><b>05</b></p><h2 id="h-midi">Le midi</h2><p class="muted">Cornets de pâtes et paninis maison, le lundi, le jeudi et le vendredi midi, pendant les jours scolaires.</p></header>
+      <div class="midi-tables">
+        {[['Cornets de pâtes', cornets], ['Paninis', paninis]].map(([t, l]) => (
+          <table>
+            <caption>{t}</caption>
+            <thead><tr><th scope="col">Garniture</th><th scope="col" class="num">Prix</th></tr></thead>
+            <tbody>{l.map((x) => <tr><th scope="row">{cap(x.nom)}</th><td class="num">{prix(x.prix)}</td></tr>)}</tbody>
+          </table>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Desserts et café">
+    <div class="wrap fin">
+      <div id="desserts">
+        <header class="rub"><p class="plate"><b>06</b></p><h2>Glaces & desserts</h2></header>
+        <Ledger plats={C('desserts').plats} class="dense" />
+      </div>
+      <div id="cafe">
+        <header class="rub"><p class="plate"><b>07</b></p><h2>Café</h2></header>
+        <Ledger plats={C('cafe').plats} class="dense" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section band-dark" aria-labelledby="h-boire">
+    <div class="wrap">
+      <h2 id="h-boire" class="boire-titre">À boire</h2>
+      <div class="boire">
+        {['aperitifs', 'bieres', 'softs', 'digestifs'].map((id) => { const c = C(id); return (
+          <div id={id}>
+            <header class="rub"><p class="plate"><b>{c.n}</b></p><h3>{c.titre}</h3></header>
+            <Ledger plats={c.plats} class="dense" />
+          </div>
+        ); })}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-suite">
+    <div class="wrap suite">
+      <div class="stack">
+        <p class="plate"><b>12</b><span>Vins</span></p>
+        <h2 id="h-suite">Vins au verre, en pichet et en bouteille</h2>
+        <p><a href={`${base}vins/`}>Voir la carte des vins</a></p>
+      </div>
+      <div class="stack">
+        <p>{offreEmporter}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={telHref}>Réserver au {telLocal}</a>
+          <a class="btn btn-quiet" href={emporterUrl} rel="noopener">Commander à emporter</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .c-hero { padding-block: clamp(32px, 1rem + 3vw, 64px) clamp(48px, 2rem + 3vw, 80px); }
+  .c-hero-grid { display: grid; gap: 32px; }
+  .note { font-size: var(--text-body-sm); max-width: 44ch; }
+  @media (min-width: 1100px) { .c-hero-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 48px; align-items: end; } }
+
+  .split { display: grid; gap: 32px; }
+  @media (min-width: 900px) { .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; } }
+
+  .rub { display: grid; gap: 8px; margin-bottom: 24px; }
+  .rub .plate { margin: 0; }
+  .rub .muted { max-width: 56ch; }
+  .rub-large { grid-template-columns: auto 1fr; align-items: end; column-gap: 20px; }
+  .rub-large .plate { align-self: center; }
+  .rub-large .muted { grid-column: 1 / -1; }
+
+  .spread { display: grid; gap: 40px; }
+  .spread-ph { max-width: 480px; }
+  @media (min-width: 1000px) {
+    .spread { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: start; }
+    .spread-ph { position: sticky; top: 104px; justify-self: end; width: 100%; }
+  }
+
+  .pasta { display: grid; gap: 56px; }
+  @media (min-width: 1000px) { .pasta { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; } .viandes { padding-left: 32px; border-left: var(--rule); } }
+
+  .midi-tables { display: grid; gap: 32px; }
+  .midi .rub { align-self: start; }
+  .midi caption { font-weight: 700; font-stretch: 110%; font-size: 1.125rem; padding-bottom: 8px; }
+  @media (min-width: 800px) { .midi { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 56px; } .midi-tables { grid-template-columns: 1fr 1fr; } }
+
+  .fin { display: grid; gap: 48px; }
+  @media (min-width: 900px) { .fin { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; } }
+
+  .boire-titre { margin-bottom: 40px; }
+  .boire { display: grid; gap: 48px; }
+  .boire h3 { font-size: 1.375rem; }
+  @media (min-width: 760px) { .boire { grid-template-columns: 1fr 1fr; column-gap: 48px; } }
+  @media (min-width: 1200px) { .boire { grid-template-columns: 5fr 3fr 3fr; } .boire > :first-child { grid-row: span 2; } }
+
+  .suite { display: grid; gap: 32px; }
+  @media (min-width: 900px) { .suite { grid-template-columns: 1fr 1fr; gap: 64px; align-items: end; } }
+</style>

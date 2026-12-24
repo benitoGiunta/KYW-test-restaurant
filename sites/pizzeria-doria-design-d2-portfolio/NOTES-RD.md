@@ -1,0 +1,21 @@
+# Notes R&D : Pizzeria Doria, site D2 (harnais D + D2)
+
+Durée : environ 17 min (21 h 55 → 22 h 12 UTC, 23/12/2026).
+
+## Étapes
+1. **Refero** (références embarquées, sans MCP) : l'anti-slop écarte crème + serif italique, olive/terracotta par défaut, sombre par défaut. Direction « industrielle / utilitaire pilotée par l'image », verrou de référence et registre de décisions dans `DESIGN.md` (Overview).
+2. **canvas-design** : philosophie « Inventaire des coffres » (`da/philosophie.md`), affiche-concept rendue en HTML + Playwright (`da/affiche-concept.png`, 12 × 16 casiers numérotés, une seule case orangée). Première version (10 × 10, vide sous la grille) affinée une fois. Elle n'est pas interchangeable : mur de coffres, N° 66 Fond de Malonne.
+3. **color-expert** : quantification médian-cut des photos 01-04 → OKLCH ; trois approches (salle des coffres / mur orangé / chêne et liège), choix de la première ; chaîne ref → sémantique → composant ; 60-30-10 (inox / encre / minium) ; APCA calculé : corps 95,3, secondaire 82,4, bouton 76,3.
+4. **DESIGN.md** : lint `@google/design.md` 0 erreur, 0 avertissement (après ajout de `primary` et correction de deux paires de composants signalées par le lint). Export `css-tailwind` → `src/styles/tokens.css` (bloc `@theme` renommé `:root`, le site n'utilise pas Tailwind ; les jetons de mouvement ne sont pas exportés par l'outil, repris à la main dans `site.css`).
+5. **web-typography** : Archivo variable seule (axe de chasse 62 % titres « plaque », 100 % corps) + IBM Plex Mono (numéros de casier) ; corps 17-18 px, 1,6, mesure 65 ch ; prix en chiffres tabulaires ; WOFF2 auto-hébergées, 120 Ko, Archivo préchargée.
+6. **Modern Web Guidance** : `cross-document-transitions` (@view-transition sous `prefers-reduced-motion: no-preference`), `optimize-image-priority` (photo héros `fetchpriority="high"`, eager, le reste lazy), `scroll-entry-exit-effects` (révélation `animation-timeline: view()` + repli IntersectionObserver).
+7. **Emil + design-motion-principles** (Create, pondération Jakub > Emil pour une vitrine) : filtre de fréquence (rien sur la navigation clavier, pas de boucle) ; survol signé : soulignement tracé (liens), porte qui s'entrouvre (casiers : −3 px + filet ; filet orangé sur le casier noir), zoom 1,03 (images), flèche qui glisse (boutons), `scale(0.97)` à l'appui ; courbes `cubic-bezier(0.23,1,0.32,1)` ; révélation des photos par `clip-path` (porte) ; `@view-transition` avec logo et titre partagés ; tout désactivé en `prefers-reduced-motion: reduce`. Audit motion : aucune animation en boucle, pas de `scale(0)`, pas de `transition: all`, survols sous `(hover: hover) and (pointer: fine)`.
+8. **Images** : traitement fixe (angles vifs, cadre noir de 6 px, plaque « Casier 0X », `saturate(.94) contrast(1.03)`), AVIF + WebP via `<Picture>`. Images OG 1200 × 630 par page (`public/og/`), balises `og:*` et `twitter:card`.
+9. **design-critic** : venv hors dépôt, playwright 1.63.0, chromium 1243 préinstallé. Tour 1 : 12 constats (dont 2 « fidélité à la DA »), score 6,5 ; corrections ; compare v1 → v1-after : 0 régression, débordement mobile résolu, cibles < 24 px 5 → 0, survol sans effet 1 → 0. Tour 2 : 1 constat (survol du casier noir), compare 0, aucun « NO CHANGE », score 8,4. `da/findings.json` = version finale.
+
+## Décisions et pièges
+- Faits : uniquement `donnees.json`. Écartés : « cuisine Basilicata », calzone/burrata « à confirmer », notes d'avis agrégées, horaires de cuisine (contradictoires), outil de réservation (réservation par téléphone, commande via pizzy.be). Offre à emporter réduite à « une bouteille offerte dès 50 € » (commun aux deux versions des données).
+- Photos stock 07-10 non utilisées. Pas de photo de pizza : les plats vedettes sont des casiers typographiques.
+- L'import `@kyw/footer/KywFooter.astro` du brief échoue (le paquet n'exporte que `.`) : import `@kyw/footer`.
+- Capture pleine page : les photos à révélation au défilement apparaissent noires (la timeline `view()` ne voit pas la page entière) ; vérifié en défilement réel, elles s'ouvrent. Repli `@media print` sans découpe.
+- Contrastes « faibles » restants dans design-critic : faux positifs (soulignés en dégradé mesurés texte sur lui-même, soulignement de navigation).

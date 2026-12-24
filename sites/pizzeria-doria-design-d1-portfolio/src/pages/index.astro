@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Appel from '../components/Appel.astro';
+import { Picture } from 'astro:assets';
+import bouchons from '../assets/04-decor-bouchons.jpg';
+import salle from '../assets/01-salle-des-coffres.jpg';
+import { telAffiche, telLien, emporter, plat, prix, midis } from '../data/doria.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const signatures = [
+  { ...plat('pizzas', 'Margherita'), rub: 'Pizza' },
+  { ...plat('pizzas', 'Diego Armando Maradona'), rub: 'Pizza' },
+  { ...plat('pates', 'Carbonara Italiana'), rub: 'Pâtes' },
+  { ...plat('viandes', 'Osso Buco Milanese'), rub: 'Viande' },
+];
+const verre = plat('vins-verre', 'Verre de vin 15 cl (sélection Luigi)');
+const philomene = plat('bieres', 'Philomène');
+---
+<Base title="Pizzeria Doria, pizzeria dans une ancienne banque à Malonne" description="Pizzas au fior di latte, pâtes fraîches et cuisine italienne dans une ancienne banque restaurée de Malonne (Namur). Réservation au 081 44 44 08." page="accueil">
+  <section class="hero" aria-labelledby="titre">
+    <div class="hero__txt">
+      <h1 id="titre" class="display">Pizzeria Doria</h1>
+      <p class="hero__promesse">Pizzas, pâtes fraîches et cuisine italienne, dans une ancienne banque de Malonne.</p>
+      <a class="btn btn--sur-mur" href={telLien}>Réserver au <span class="nw">{telAffiche}</span></a>
+      <p class="hero__alt">Ou <a href={emporter} rel="noopener">commandez à emporter</a>.</p>
+    </div>
+    <Picture pictureAttributes={{ class: "hero__img" }} src={bouchons} formats={['avif', 'webp']} widths={[600, 900, 1200, 1800]} sizes="(max-width: 860px) 100vw, 60vw" alt="Cadre de bouchons de liège accroché sur le mur orangé de la salle" loading="eager" fetchpriority="high" />
+  </section>
+
+  <section class="coffres" aria-labelledby="coffres-titre">
+    <Picture pictureAttributes={{ class: "coffres__img" }} src={salle} formats={['avif', 'webp']} widths={[400, 640]} sizes="(max-width: 860px) 90vw, 520px" alt="La salle des coffres : tables en bois et chaises noires entre les casiers d’acier de l’ancienne banque" />
+    <div class="coffres__txt">
+      <h2 id="coffres-titre">On dîne dans la salle des coffres</h2>
+      <p>Depuis mai 2023, Doria occupe une ancienne banque restaurée, rue Fond de Malonne. Les tables en bois sont dressées entre les casiers d’acier de l’ancienne salle des coffres.</p>
+      <p>La maison, ouverte en octobre 2017, est tenue par Rocco et Luigi.</p>
+      <p><a class="lien" href={`${base}la-maison/`}>L’histoire de la maison</a></p>
+    </div>
+  </section>
+
+  <section class="signatures" aria-labelledby="sig-titre">
+    <div class="signatures__in">
+      <p class="label">À la carte</p>
+      <div class="signatures__main">
+        <h2 id="sig-titre">Au fior di latte et à la tomate San Marzano</h2>
+        <ul class="sig">
+          {signatures.map((s) => (
+            <li>
+              <span class="sig__rub">{s.rub}</span>
+              <span class="sig__nom">{s.nom}</span>
+              <span class="sig__prix">{prix(s.prix)}</span>
+              {s.desc && <span class="sig__desc">{s.desc}</span>}
+            </li>
+          ))}
+        </ul>
+        <p class="signatures__note">Fior di latte sans lactose sur demande. Pâtes fraîches bio Eggusto, +2,50&nbsp;€.</p>
+        <p><a class="lien lien--clair" href={`${base}carte/`}>Toute la carte, des antipasti aux digestifs</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="duo" aria-label="Le midi et au verre">
+    <div class="duo__bloc">
+      <h2 class="h3">Le midi, cornets de pâtes et paninis</h2>
+      <p>Cornets de pâtes dès 5&nbsp;€ et paninis maison, le midi du lundi au vendredi en période scolaire, sauf le mardi et le mercredi.</p>
+    </div>
+    <div class="duo__bloc">
+      <h2 class="h3">Au verre, la sélection de Luigi</h2>
+      <p>Des vins italiens, un verre de 15&nbsp;cl choisi par Luigi à <span class="nw">{prix(verre.prix)}</span>, et des bières d’ici&nbsp;: la Philomène de Malonne (<span class="nw">{prix(philomene.prix)}</span>) et les Vulpio de Wépion.</p>
+    </div>
+  </section>
+
+  <Appel />
+</Base>

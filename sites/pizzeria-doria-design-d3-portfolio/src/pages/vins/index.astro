@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import bouchons from '../../assets/04-decor-bouchons.jpg';
+import { vinsBouteilles, vinsVerre, casier, prix, telHref, telLocal } from '../../lib/donnees.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// "rouge · Italie, Pouilles (6,00 € au verre)" → couleur, région, note
+const vins = vinsBouteilles.map((v) => {
+  const [couleur, reste = ''] = v.description.split(' · ');
+  const m = reste.match(/^(.*?)\s*\((.*)\)$/);
+  return { ...v, couleur, region: (m ? m[1] : reste).replace(/^Italie, /, ''), note: m ? m[2] : '' };
+});
+const groupes = [
+  { t: 'Rouges', f: (v) => v.couleur === 'rouge' },
+  { t: 'Blancs', f: (v) => v.couleur === 'blanc' },
+  { t: 'Rosés', f: (v) => v.couleur === 'rosé' },
+  { t: 'Bulles', f: (v) => v.couleur === 'bulles' || v.couleur === 'rouge pétillant' },
+].map((g) => ({ t: g.t, l: vins.filter(g.f).sort((a, b) => a.prix - b.prix) }));
+const bieres = casier('bieres').plats.filter((b) => /Philomène|Vulpio/.test(b.nom));
+---
+<Base title="Les vins · Pizzeria Doria, Malonne" description="Vins italiens au verre, en pichet et en bouteille à la Pizzeria Doria, et bières de Malonne et de Wépion." page="vins">
+  <section class="v-hero" aria-labelledby="h1">
+    <div class="wrap v-grid">
+      <figure class="ph r45 v-ph">
+        <Image src={bouchons} alt="Cadre noir posé en losange, rempli de bouchons de liège, sur un mur orangé de la salle" widths={[360, 560, 760]} sizes="(min-width: 1000px) 520px, 92vw" fetchpriority="high" loading="eager" format="avif" quality={58} />
+      </figure>
+      <div class="stack v-txt">
+        <p class="plate"><b>12</b><span>Vins</span></p>
+        <h1 id="h1">Les vins</h1>
+        <p class="lead">Surtout italiens, des Pouilles à la Vénétie. Au verre, la sélection de Luigi&nbsp;; en bouteille, vingt-deux références de 21 à 39&nbsp;€.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="cap-verre">
+          <table>
+            <caption id="cap-verre" class="cap">Au verre et en pichet · rouge, rosé ou blanc</caption>
+            <thead><tr><th scope="col">Format</th><th scope="col" class="num">Prix</th></tr></thead>
+            <tbody>{vinsVerre.map((v) => <tr><th scope="row">{v.nom}</th><td class="num">{prix(v.prix)}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-btl">
+    <div class="wrap">
+      <header class="btl-head"><h2 id="h-btl">En bouteille</h2><p class="muted">75 cl, du moins cher au plus cher.</p></header>
+      <div class="btl">
+        {groupes.map((g) => (
+          <div class="groupe">
+            <h3>{g.t}</h3>
+            <ul class="ledger">
+              {g.l.map((v) => (
+                <li><span class="nom">{v.nom}</span><span class="prix">{prix(v.prix)}</span>
+                  {(v.region || v.note || v.couleur === 'rouge pétillant') && <span class="ing">{[v.couleur === 'rouge pétillant' ? 'Rouge pétillant' : '', v.region, v.note].filter(Boolean).join(' · ')}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section band-dark" aria-labelledby="h-bieres">
+    <div class="wrap bieres">
+      <div class="stack">
+        <h2 id="h-bieres">Et la bière du coin</h2>
+        <p>La Philomène est brassée à Malonne, la Vulpio à Wépion : deux bières namuroises à la carte.</p>
+        <p><a href={`${base}carte/#bieres`}>Toutes les bières</a></p>
+      </div>
+      <ul class="ledger">
+        {bieres.map((b) => <li><span class="nom">{b.nom}</span><span class="prix">{prix(b.prix)}</span><span class="ing">{b.description}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Réserver">
+    <div class="wrap resa">
+      <p class="resa-t">Une table pour ce soir&nbsp;?</p>
+      <a class="btn btn-primary" href={telHref}>Réserver au {telLocal}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .v-hero { padding-block: clamp(32px, 1rem + 3vw, 64px) clamp(48px, 2rem + 3vw, 88px); }
+  .v-grid { display: grid; gap: 32px; }
+  .v-ph { max-width: 520px; }
+  .cap { font-weight: 700; font-stretch: 108%; padding-bottom: 8px; }
+  @media (min-width: 1000px) {
+    .v-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 72px; align-items: end; }
+    .v-txt { padding-bottom: 8px; }
+  }
+  .btl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; margin-bottom: 32px; }
+  .btl { display: grid; gap: 40px; }
+  .groupe h3 { font-size: 1.375rem; margin-bottom: 12px; }
+  @media (min-width: 900px) { .btl { grid-template-columns: 7fr 5fr; column-gap: 64px; } .groupe:first-child { grid-row: span 3; } }
+  .bieres { display: grid; gap: 32px; }
+  @media (min-width: 900px) { .bieres { grid-template-columns: 5fr 7fr; gap: 64px; } }
+  .resa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+  .resa-t { font-size: var(--t-h3); font-weight: 700; font-stretch: 112%; }
+</style>
