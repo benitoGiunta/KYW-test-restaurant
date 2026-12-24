@@ -1,0 +1,1 @@
+- 2026-12-24 recherche : toujours lire l'adresse de l'unité d'établissement BCE (toonvestigingps.html?ondernemingsnummer=) ; ici un déménagement de 2025 absent du site ; les widgets de thème cachés (adresse de Paris, horaires) traînent dans le HTML.
