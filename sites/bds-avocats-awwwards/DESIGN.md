@@ -89,3 +89,9 @@ Signature (phase 2) : choisir une matière fait remonter sur la rive les avocats
 - Base KYN (Damien Philippot, rue Henri Lecocq) différente du site : le site fait foi ; seul le BCE de la base figure aux mentions.
 - Non repris : « consultation gratuite » (non confirmée), « expertise », comptes bancaires, renvoi à l'article 459 (référence douteuse).
 - Barreau de J.-L. David et V. Thirion non précisé : non affiché.
+
+## Révision 1 (avocat, 2026-12-24)
+
+Remplace ce qui précède sur quatre points : titre d'accueil factuel « Huit avocats à Namur. » et pied « Parlons-en. » (la métaphore de la rive ne reste que sur la 404, aucune page ne l'expliquait) ; le filet d'eau est segmenté, un segment par avocat retenu ; une ligne `role="status"` nomme les avocats retenus ; `--t-s` passe à 17 px, `--t-xs` à 15 px, et les titres en demi-colonne suivent la largeur de la colonne.
+
+Révision 2 : sur écrans bas (dès 901 px de large, jusqu’à 920 px de haut), le héros se resserre et le h1 suit la hauteur, pour que l’équipe tienne visages entiers au premier écran ; cadrage de la photo à 50% 45%.

@@ -22,7 +22,7 @@ export const site = {
     'Une défense procédurale claire',
   ],
   publication: {
-    titre: 'Dommage aux biens : la vétusté aux oubliettes ? Pas si vite',
+    titre: 'Dommage aux biens : la vétusté aux oubliettes\u00a0? Pas si vite',
     date: '26 mars 2026',
     auteurs: 'Didier D’Harveng et Marie Lebrun',
     url: 'https://www.bds-avocats.be/actualites/dommage-aux-biens-la-vetuste-aux-oubliettes-pas-si-vite/',
@@ -101,14 +101,14 @@ export const pastille = (a: Avocat) => `/photos/pastille-${a.id}.webp`;
 export const portes: Record<Public, { slug: string; titre: string; libelle: string; cote: string; intro: string; apercu: string[]; matieres: string[]; aussi: string[] }> = {
   particulier: {
     slug: 'particuliers', titre: 'Vous êtes un particulier', libelle: 'Particulier', cote: 'côté particulier',
-    intro: 'Famille, logement, responsabilité, pénal : partez de votre situation.',
+    intro: 'Pour vos questions de famille, de logement, de responsabilité ou de droit pénal.',
     apercu: ['Famille et successions', 'Responsabilité et roulage', 'Baux et biens'],
     matieres: ['famille', 'responsabilite', 'contrats', 'biens', 'penal'],
     aussi: ['Protection des personnes', 'Droit social et du travail', 'Droit de la construction', 'Droit de la jeunesse'],
   },
   entreprise: {
     slug: 'entreprises', titre: 'Vous dirigez une entreprise', libelle: 'Entreprise', cote: 'côté entreprise',
-    intro: 'Difficultés de l’entreprise, contrats, baux commerciaux, responsabilité : partez de votre dossier.',
+    intro: 'Pour les difficultés de l’entreprise, les contrats, les baux commerciaux et la responsabilité.',
     apercu: ['Insolvabilité', 'Contrats et sociétés', 'Médiation commerciale'],
     matieres: ['insolvabilite', 'contrats', 'mediation-commerciale', 'biens', 'responsabilite'],
     aussi: ['Droit économique', 'Droit social et du travail', 'Droit de la construction'],

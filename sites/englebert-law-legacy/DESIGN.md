@@ -4,7 +4,7 @@
 - Redesign : full. Before : slider plein écran, menu caché, dossiers nommés. Keeps : routes, orange, photos, copie, posture Index + photo. Files : src/.
 - Shape : multi-pages conservées (macrostructure Index : les matières ouvrent). Theme : brand (orange client #FB4F14 ; écartés du deal editorial : Vellum, Almanac, Specimen, aucun ne porte la marque).
 - Chrome : nav en liens visibles + téléphone ; pied colophon block. Hero : Index sur photo, partagé. Signature : la carte orange embossée.
-- Sections accueil : ouverture, cause (statement + trois entrées), matières (Rows), cabinet (bande ardoise), appel. Material : photos client. Comp : c1. Sweep : phase 3.
+- Sections accueil : ouverture, cause (statement + trois entrées), matières (liste du héros seule, ancre #matieres : la section Rows redisait les mêmes titres, revue 1 F2-5), cabinet (bande ardoise), appel. Material : photos client. Comp : c1. Sweep : phase 3.
 
 ## Approche
 Empreinte : Heading sans 700 | Body sans 400 | Divider filet 1 px et filet orange 3 px | Button aplat orange | Image photo client bord à bord | Reveal aucun (phase 2 : un seul).
@@ -55,7 +55,7 @@ Accent #FB4F14 en aplat (texte encre dessus) ; `--color-accent-deep` pour tout t
 - [x] 72. Responsive : ruptures en rem (76, 60, 40, 22.5), hover par capacité, safe-area ; 320 à 1920 sans débordement · preuve : script Playwright 7 largeurs x 14 pages, aucune erreur console
 
 ## Phase 2
-Signature : la carte se pose dans sa pince à l’ouverture (une fois, sans rebond) ; les trois traits du logo (long, court, long) marquent les trois matières (ouverture, rangs, titres de page) et s’allongent au survol.
+Signature : la carte se pose dans sa pince à l’ouverture (une fois, sans rebond) ; les trois traits du logo (long, court, long) marquent les trois matières (ouverture, titres de page) et s’allongent au survol.
 Comp c1 (1440x900, auto-contrôle) : masse (texte et carte à parts égales) et entrée (le titre) reproduites ; écart principal : l’en-tête, la phrase et le contact ajoutent de la hauteur au texte, corps du h1 ramené à --text-display.
 Nav : menu Popover sous 76rem (sept liens) ; sous 40rem « Appeler » + bandeau numéro et adresse (masqué à l’accueil, déjà dans l’ouverture).
 Sloplint --render : 0 FAIL sur les routes passées ; waivers 59, 49b, 44c (les lignes « WAIVER 59 REJECTED » viennent de doublons du CSS) ; REFLEX 77 restant sur mentions, vie privée, crédit (pages de texte), à trancher en phase 3.

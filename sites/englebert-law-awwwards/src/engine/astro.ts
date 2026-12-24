@@ -3,10 +3,12 @@
 import { boot, cleanup, enter, leave, syncFlags } from './index';
 
 let navigating = false;
+let retour = false;
 
 export function start(setup?: () => void) {
   document.addEventListener('astro:before-preparation', (e) => {
     navigating = true;
+    retour = e.navigationType === 'traverse';
     const load = e.loader;
     e.loader = async () => { await Promise.all([leave(), load()]); };
   });
@@ -18,7 +20,8 @@ export function start(setup?: () => void) {
   document.addEventListener('astro:page-load', () => {
     if (!navigating) return void boot(setup); // first load (boot is idempotent)
     navigating = false;
-    enter();
+    // Retour arrière : garder la position restaurée par le routeur ; ancre : défiler vers la cible.
+    enter({ scrollTop: !retour && !location.hash });
   });
   // Module scripts run after parsing: boot now instead of waiting for the first astro:page-load.
   boot(setup);

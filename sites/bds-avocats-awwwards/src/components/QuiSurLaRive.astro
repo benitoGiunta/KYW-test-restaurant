@@ -7,9 +7,9 @@ const css = matieres.map((m) => {
   // Sans JS : la case cochée. Avec JS : data-vue (choix courant ou aperçu au survol d'une matière).
   const coche = `.rive-qui:has(#m-${m.id}:checked)`;
   const sel = `.rive-qui:is([data-vue="${m.id}"],:not([data-vue]):has(#m-${m.id}:checked))`;
-  if (!m.avocats.length) return `:where(${sel} .bande li) img{filter:grayscale(1);opacity:.35}${coche} .sans-avocat{display:block}`;
+  if (!m.avocats.length) return `:where(${sel} .bande li) img{filter:grayscale(1);opacity:.35}${coche} [data-m="${m.id}"]{display:block}`;
   const oui = m.avocats.map((a) => `[data-a="${a}"]`).join(',');
-  return `:where(${sel} .bande li:not(:is(${oui}))) img{filter:grayscale(1);opacity:.3}:where(${sel} .bande li:is(${oui})) span{border-top-color:var(--accent)}`;
+  return `:where(${sel} .bande li:not(:is(${oui}))) img{filter:grayscale(1);opacity:.3}:where(${sel} .bande li:is(${oui})) span{border-top-color:var(--accent)}${coche} [data-m="${m.id}"]{display:block}`;
 }).join('');
 ---
 <style is:inline set:html={css}></style>
@@ -32,5 +32,14 @@ const css = matieres.map((m) => {
   </ul>
   <div class="ligne-eau" aria-hidden="true"></div>
   </div>
-  <p class="sans-avocat" role="status">Aucune fiche d’avocat ne cite cette matière parmi ses préférences. Le cabinet la reprend dans sa liste : appelez le <a href={cabinet.telHref}>{cabinet.tel}</a>.</p>
+  <div class="retenus" role="status">
+    {matieres.map((m) => m.avocats.length ? (
+      <p data-m={m.id}><strong>{m.nom} :</strong> {m.avocats.map((id, i) => {
+        const a = avocats.find((x) => x.id === id)!;
+        return <Fragment>{i > 0 && ', '}<a href={`${b}cabinet/#${a.id}`}>{a.prenom} {a.nom}</a></Fragment>;
+      })}</p>
+    ) : (
+      <p data-m={m.id}>Aucune fiche d’avocat ne cite cette matière parmi ses préférences. Le cabinet la reprend dans sa liste : appelez le <a href={cabinet.telHref}>{cabinet.tel}</a>.</p>
+    ))}
+  </div>
 </fieldset>

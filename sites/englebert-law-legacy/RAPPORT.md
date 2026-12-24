@@ -27,7 +27,7 @@ Hero review : self, 3/3 résolus. Finish review : self (pas d'outil Agent), 2/2 
 - noindex et pied KYW présents sur les 14 pages.
 
 ## 5. Faits manquants, sections retirées, déontologie
-Placeholders : aucun. Pas d'horaires ni de formulaire (non publiés). Retirés : « Mes causes », « À la Une », honoraire de résultat, intérêts de retard, opinion sur Havelange, concert sponsorisé, « plus de 20 ans ». Élodie De Backer et Audrey Adam absentes (lien au cabinet non prouvé) : à vérifier avant démarchage. Lien RGPD non repris (URL inconnue).
+Placeholders : aucun. Pas d'horaires ni de formulaire (non publiés). Retirés : « Mes causes », « À la Une », honoraire de résultat, intérêts de retard, concert sponsorisé, « plus de 20 ans ». Élodie De Backer et Audrey Adam absentes (lien au cabinet non prouvé) : à vérifier avant démarchage. Charte RGPD liée depuis la page vie privée. À signaler au cabinet : les URL article par article des publications ne sont pas dans la source, Doctrine, Opinions et Actualité renvoient au site actuel.
 Grep § 9 sur dist : seules les occurrences « spécialisation / spécialisé » (titre reconnu par l'Ordre selon le CV publié par le cabinet, conservées ; non recoupées avec l'annuaire, à vérifier).
 
 ## 6. Demande de matériel

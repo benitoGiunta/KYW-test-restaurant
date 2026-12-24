@@ -13,13 +13,35 @@ const listeners = new Set<(s: ScrollState) => void>();
 export type ScrollState = { y: number; velocity: number; progress: number };
 const state: ScrollState = { y: 0, velocity: 0, progress: 0 };
 
+// Liens « #id » de la page : interceptés en capture, avant le routeur client d'Astro, dont le popstate
+// annulait le défilement lissé de Lenis. replaceState garde l'état du routeur.
+let ancresPretes = false;
+function initAncres() {
+  if (ancresPretes) return;
+  ancresPretes = true;
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+    if (!a || a.target || !a.hash || a.origin !== location.origin || a.pathname !== location.pathname) return;
+    const el = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+    if (!el) return;
+    e.preventDefault();
+    history.replaceState(history.state, '', a.hash);
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+    if (lenis) lenis.scrollTo(el, { force: true });
+    else el.scrollIntoView();
+  }, true);
+}
+
 export function initScroll() {
+  initAncres();
   if (lenis || prefersReducedMotion()) {
     // Still publish native scroll position for WebGL sync.
     if (!lenis) addEventListener('scroll', nativeTick, { passive: true });
     return;
   }
-  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, touchMultiplier: 1.2, anchors: true });
+  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, touchMultiplier: 1.2 });
   lenis.on('scroll', (l: Lenis) => {
     state.y = l.scroll;
     state.velocity = l.velocity;
@@ -51,6 +73,13 @@ export function resetScroll() {
   else scrollTo(0, 0);
   state.y = 0;
   state.velocity = 0;
+}
+/** Aligne Lenis sur la position posée par le routeur, ou sur l'ancre demandée. */
+export function syncScroll(hash: string) {
+  const el = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+  if (el) el.scrollIntoView();
+  lenis?.resize();
+  lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
 }
 export function scrollToTarget(target: string | HTMLElement | number) {
   if (lenis) lenis.scrollTo(target, { duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 4) });

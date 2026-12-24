@@ -8,10 +8,11 @@ export const cabinet = {
   linkedin: 'https://www.linkedin.com/in/jacques-englebert/',
   source: 'https://www.englebert.info',
   conditions: 'https://v3.globalcube.net/clients/englebert/content/medias/downloads/conditions_generales_d_intervention_du_cabinet.pdf',
+  charte: 'https://v3.globalcube.net/clients/englebert/content/medias/downloads/charte-rgpd-englebert.pdf',
   cv: 'https://v3.globalcube.net/clients/englebert/content/medias/downloads/curriculum_vitae_je_2020_06.pdf',
 };
 export const matieres = [
-  { route: 'droit-de-l-information', nom: 'Liberté d’expression et droit de l’information', phrase: 'Le droit de l’expression libre est en pleine mutation, soumis à des forces contradictoires.', sujets: ['Liberté de la presse', 'Réseaux sociaux', 'Censure', 'Délit de presse', 'Secret des sources', 'Droit des médias', 'Calomnie', 'Harcèlement en ligne'] },
+  { route: 'droit-de-l-information', nom: 'Liberté d’expression et droit de l’information', phrase: 'Le droit de l’expression libre est en pleine mutation, soumis à des forces contradictoires.', sujets: ['Liberté d’expression', 'Liberté de la presse', 'Réseaux sociaux', 'Censure', 'Délit de presse', 'Secret des sources', 'Liberté de l’information', 'Droit des médias', 'Calomnie', 'Blasphème', 'Apologie du terrorisme', 'Harcèlement en ligne', 'Chiens de garde de la démocratie'] },
   { route: 'droits-auteurs', nom: 'Droit de la création', phrase: 'Droits d’auteur et droits voisins. L’œuvre au centre, avec son auteur et son interprète.', sujets: ['Droit d’auteur', 'Droits voisins'] },
   { route: 'droit-procedure-civile', nom: 'Droit de la procédure civile', phrase: 'La procédure n’est jamais une fin en soi : elle sert les causes soumises aux cours et tribunaux.', sujets: ['Procédure civile', 'Exécution'] },
 ];
@@ -32,6 +33,7 @@ export const doctrine = [
   ['2022-12-15', 'La course folle de la désinformation', 'Espace de liberté, Centre d’Action Laïque'],
 ];
 export const opinions = [
+  ['2026-03-23', 'Blasphème, liberté d’expression, censure : retour sur l’affaire qui secoue le centre culturel d’Havelange', 'Revue de presse'],
   ['2023-09-18', 'Interview de Jacques Englebert pour l’émission Tutti Crescendo', 'Idées'],
   ['2021-10-27', 'Cash sur Table, émission d’Alessandra d’Angelo sur Arabel', 'Revue de presse'],
   ['2021-10-26', '« Qui a tué Mamie ? », procès fictif au Festival des libertés', 'Idées'],

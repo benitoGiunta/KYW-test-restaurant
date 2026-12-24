@@ -57,7 +57,7 @@ export const matieres: Matiere[] = [
     accroche: 'La procédure n’est jamais une fin en soi, mais elle sert toutes les causes soumises aux cours et tribunaux.',
     texte: [
       'La maîtrise de la procédure est un outil permettant de présenter au juge, le plus efficacement, un argument en vue de soutenir une demande ou d’opposer une défense.',
-      'Jacques Englebert a enseigné la procédure civile à l’Université Libre de Bruxelles pendant plus de 20 ans. Il a dirigé jusqu’en 2021 l’Unité de droit judiciaire de l’ULB et il a codirigé, avec X. Taton, le précis Droit du procès civil (Anthémis).',
+      'Jacques Englebert a enseigné la procédure civile à l’Université Libre de Bruxelles. Il a dirigé jusqu’en 2021 l’Unité de droit judiciaire de l’ULB et il a codirigé, avec X. Taton, le précis Droit du procès civil (Anthémis).',
     ],
     themes: ['Droit de la procédure civile', 'Exécution'],
     titre: null,
@@ -80,14 +80,14 @@ export const avocat = {
 };
 
 export const cabinet = [
-  { titre: 'Virtuel', textes: ['Toute mon activité est entièrement numérisée et dématérialisée.', 'Les documents reçus en version papier sont systématiquement scannés. Toutes les communications se font par voie électronique.'] },
-  { titre: 'Réel', textes: ['Toute mon activité est centrée sur le travail intellectuel.', 'Une configuration volontairement réduite, quelques compétences « de niche », les technologies de communication et de gestion, et aucun intermédiaire entre le client et son avocat.'] },
-  { titre: 'Rationnel', textes: ['Grâce à la dématérialisation, je suis à tout moment, où que je sois, connecté à mes dossiers.', 'Il n’y a ni locaux somptueux, ni réceptionniste, ni personnel administratif, et donc pas de frais administratifs mis à charge du client.'] },
+  { titre: 'Virtuel', sujet: 'Sans papier', cite: true, textes: ['Toute mon activité est entièrement numérisée et dématérialisée.', 'Les documents reçus en version papier sont systématiquement scannés. Toutes les communications se font par voie électronique.'] },
+  { titre: 'Réel', sujet: 'Le travail intellectuel', cite: true, textes: ['Toute mon activité est centrée sur le travail intellectuel.', 'Une configuration volontairement réduite, quelques compétences « de niche », les technologies de communication et de gestion, et aucun intermédiaire entre le client et son avocat.'] },
+  { titre: 'Rationnel', sujet: 'Sans frais administratifs', cite: true, textes: ['Grâce à la dématérialisation, je suis à tout moment, où que je sois, connecté à mes dossiers.', 'Il n’y a ni locaux somptueux, ni réceptionniste, ni personnel administratif, et donc pas de frais administratifs mis à charge du client.'] },
 ];
 
 export const publications = [
   { date: '9 mai 2025', titre: 'Le délit de presse, la compétence du jury d’assises et la tentation d’y échapper', note: 'Note sous l’arrêt de la Cour de cassation du 19 janvier 2022, Revue Critique de Jurisprudence Belge (2025-2026/1).' },
-  { date: '1 mai 2025', titre: 'Liberté d’expression : chronique de jurisprudence de la Cour européenne des droits de l’homme', note: 'Pour la revue Auteurs & Media.' },
+  { date: '1er mai 2025', titre: 'Liberté d’expression : chronique de jurisprudence de la Cour européenne des droits de l’homme', note: 'Pour la revue Auteurs & Media.' },
   { date: '21 décembre 2022', titre: 'Liberté d’expression : contours et sanction en cas d’abus', note: 'Le Pli Juridique n° 62 (2022/4).' },
   { date: '20 décembre 2022', titre: 'La régulation des contenus haineux sur les réseaux sociaux', note: 'Ouvrage publié sous la direction scientifique de Jacques Englebert, Anthémis, 2022.' },
   { date: '15 décembre 2022', titre: 'La course folle de la désinformation', note: 'Article dans Espace de liberté, le magazine du Centre d’Action Laïque.' },
