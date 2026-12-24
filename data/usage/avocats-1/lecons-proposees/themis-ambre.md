@@ -1,1 +1,2 @@
 - 2026-12-24 recherche themis-ambre : l'entrée KYN (nom d'avocate, BCE personne physique récente) peut ne pas figurer sur le site rattaché (ici aucun lien publié avec Themisambre) : vérifier le nom de la base sur le site avant de le présenter.
+2026-12-24 · awwwards phase 1 : Symptôme : font.mjs fontshare échoue (« no woff2 found ») avec une plage 300..700. Cause : fontshare attend des graisses discrètes. Correction : passer 400,600. À faire : le noter dans le prompt.

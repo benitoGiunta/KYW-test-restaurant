@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import sohet from '../assets/photos/sohet.jpg';
+import canvat from '../assets/photos/canvat.jpg';
+import metzler from '../assets/photos/metzler.jpg';
+import { cabinet, avocats, secretariat } from '../data/site';
+const photos = { sohet, canvat } as Record<string, ImageMetadata>;
+const fiches = avocats.map((a, i) => ({ ...a, img: photos[a.photo], inverse: i % 2 === 1 }));
+---
+<Base title="Le cabinet et ses avocats" description="Me Isabelle Sohet, gérante et médiatrice agréée, et Me Raphaël Canvat : les avocats de Themisambre, avenue Reine Astrid 4 à Namur. Formation et langues.">
+  <section class="sec">
+    <div class="wrap g">
+      <h1 class="display mega" data-split="lines">Le cabinet</h1>
+      <div class="c-c">
+        <p class="lead">{cabinet.acces}, un cabinet au confluent du droit traditionnel et de disciplines tournées vers l’avenir.</p>
+        <p class="muted" style="margin-top:1rem">{cabinet.rue}, {cabinet.cp} {cabinet.ville}</p>
+      </div>
+    </div>
+  </section>
+  <section class="sec--serre" aria-label="Avocats">
+    <div class="wrap">
+      {fiches.map((a) => (
+        <article class:list={['g', 'personne', a.inverse && 'personne--inverse']}>
+          <div class="c-a portrait-col">
+            <Image class="portrait" src={a.img} widths={[320, 404]} sizes="(min-width: 60rem) 26rem, 90vw" alt={`Portrait en noir et blanc de Me ${a.prenom} ${a.nom}`} loading={a.inverse ? 'lazy' : 'eager'} />
+          </div>
+          <div class="c-b texte-col">
+            <h2 class="display xl">Me {a.prenom} {a.nom}</h2>
+            <p class="lead" style="margin-block:.75rem">{a.titre}</p>
+            {a.lignes.map((l) => <p>{l}</p>)}
+            {a.bio && <p style="margin-top:1rem;max-width:62ch">{a.bio}</p>}
+            <dl class="faits">
+              {a.matieres.length > 0 && <><dt>Matière</dt><dd>{a.matieres.join(', ')}</dd></>}
+              {a.langues.length > 0 && <><dt>Langues</dt><dd>{a.langues.join(' ; ')}</dd></>}
+              <dt>Formation</dt>
+              {a.formation.map((f) => <dd>{f}</dd>)}
+              <dt>Contact</dt><dd><a class="link tap" href={`mailto:${a.email}`}>{a.email}</a></dd>
+            </dl>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="sec" aria-labelledby="t-sec">
+    <div class="wrap g">
+      <div class="c-a"><Image class="portrait portrait--petit" src={metzler} widths={[224, 435]} sizes="14rem" alt="Portrait en noir et blanc de Coralie Metzler" /></div>
+      <div class="c-b">
+        <h2 id="t-sec" class="display l">{secretariat.prenom} {secretariat.nom}</h2>
+        <p class="lead">{secretariat.titre}</p>
+      </div>
+    </div>
+  </section>
+</Base>
