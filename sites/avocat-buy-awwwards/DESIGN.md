@@ -52,7 +52,7 @@ Un modèle générique atterrirait sur marine, or et balance (le logo actuel) : 
 - [x] 2. Aucun exemple travaillé : § Concepts.
 - [x] 3. Concept Card : § Concept Card.
 - [x] 4. Concept au pied, matières, rendez-vous, 404 : Base.astro (.talon), pages/matieres.astro, rendez-vous.astro, 404.astro (.registre).
-- [ ] 5. Signature : surlignage en place (site.css .ligne), règle de lecture en phase 2.
+- [x] 5. Signature : règle de lecture liée au défilement, src/motion/regle.ts (ligne de lecture à 45 % de la fenêtre).
 - [x] 6. Palette à 6 rôles : styles/tokens.css.
 - [x] 7. Aucun des défauts à éviter : § Palette.
 - [x] 8. Test de généricité : § ci-dessus.
@@ -66,3 +66,32 @@ Un modèle générique atterrirait sur marine, or et balance (le logo actuel) : 
 - [x] 16. Une famille de section par page : § Grille.
 - [x] 17. Hero en 3 s : mesure 1440, 1280, 1024, 390 : CTA au-dessus de la flottaison (bas des boutons 748/900, 611/720, 648/768, 565/844).
 - [x] 18. Mobile 390 recomposé : site.css @media, scrollWidth 390 sur 7 pages.
+
+## Sur-utilisation de la skill (phase 2)
+- [ ] 19. Menu mobile : sans objet, décision de phase 1 maintenue (quatre liens tiennent sur une ligne à 390 px, cibles 44 px : site.css .nav a ; capture .shots/p2-mobile-haut.png). Aucun bouton « Menu » à piéger.
+- [x] 20. Engine verbatim, astro.ts ; `transition:persist` sur #curtain (Base.astro:54), `transition:animate="none"` sur <html> (Base.astro:28) ; ni #gl ni #cursor (pas de GL ni de suiveur).
+- [x] 21. Une horloge : grep `addEventListener('scroll'|requestAnimationFrame` dans src/motion = 0 ; règle et doigt par gsap.ticker (regle.ts).
+- [x] 22. Code de page dans onPage() avec nettoyage (regle.ts : ticker retiré, écouteurs retirés, classes retirées).
+- [x] 23. Aucune CSS transform sur élément GSAP : grep `transform` dans site.css = 0 ; la règle bouge par `translate: var(--ry)`, GSAP n'écrit que des variables.
+- [x] 24. Module pilote src/motion/regle.ts, appelé une fois par src/motion/setup.ts : variable = ligne de lecture ; pointeur (ligne survolée, doigt suit l'abscisse) ; focus clavier ; repos = doigt d'encre à 64 px/s.
+- [x] 25. Loader : non (visiteur pressé, Concept Card) ; aucun composant ni role="status".
+- [x] 26. Transition du concept : le surligneur couvre la page de gauche à droite (0,55 s) puis la découvre (0,6 s), setup.ts ; capture .shots/p2-transition.png.
+- [x] 27. Intro : le surligneur passe sous le titre (`.hl`, --hl 0 → 1, 1,1 s) ; titre et portrait peints au premier frame (aucun data-intro sur le hero, LCP intact).
+- [x] 28. Épinglages : aucun (la règle suit le défilement sans pin).
+- [x] 29. Repli statique dessiné : sans .has-regle, chaque ligne garde son surlignage au survol, au focus et en :target ; --hl = 1 ; vérifié en reducedMotion sur 7 pages (0 texte caché, pas de Lenis, pas de règle).
+- [x] 30. Copies décoratives : aucune ; règle et doigt sont des pseudo-éléments sans texte.
+- [x] 31. Une famille d'easing (ease.out, ease.inOut de l'engine), Timing : 0,55 à 1,1 s ; stagger 60 ms (.hl), 80 ms (lignes SplitText).
+- [x] 32. Traitements par rôle (3) dans le verbe « suivre / surligner » : remplissage jaune (boutons), trait jaune (nav, téléphone, liens), règle (lignes de registre).
+- [x] 33. Hover sous `@media (hover: hover)`, même état sur :focus-visible, :active présent (site.css).
+- [x] 34. Liens texte soulignés au repos (site.css `a`).
+- [ ] 35. `hover.noHoverChange` : à lire dans report.json en phase 3.
+- [x] 36. Repos : doigt d'encre 4rem × 6 px à vitesse constante, `--fx` +64 px par seconde mesuré sur 7 pages (bureau et 390) ; idleMotion à confirmer en phase 3.
+- [x] 37. Curseur natif visible, aucun suiveur ; au toucher la règle suit le défilement seul.
+- [x] 38. Ni blur animé, ni box-shadow au scroll, ni will-change.
+- [x] 39. Réduit : ni Lenis, ni règle, ni scrub, ni loader ; 0 texte caché (script de contrôle, 7 pages).
+- [x] 40. GL : sans objet, décision écrite (Concept Card).
+- [x] 41. Sans objet (pas de GL).
+- [x] 44. Lien d'évitement en premier (Base.astro:53), focus accent (site.css:3).
+- [ ] 45. Contraste AA : à mesurer en phase 3 (encre sur jaune, sur vert).
+- [x] 46. Texte réel partout, aucun canvas.
+- [x] 47. Cibles 44 px : nav, téléphone, boutons 52 px, liens du talon.
