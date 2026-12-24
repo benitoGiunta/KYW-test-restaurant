@@ -103,7 +103,7 @@ export const site = {
     },
     {
       id: 'liquidation-de-societes', nom: 'Liquidation de sociétés', groupe: 'mandat', intitule: 'La mission', avocats: [],
-      resume: 'La liquidation intervient lorsque les associés décident de mettre fin à leur activité ou que le tribunal l’ordonne. Le Tribunal de l’Entreprise de Liège, division de Namur, désigne régulièrement le cabinet comme liquidateur judiciaire.',
+      resume: 'La liquidation intervient lorsque les associés décident de mettre fin à leur activité ou que le tribunal l’ordonne. Le cabinet assume aussi des missions de liquidateur judiciaire, sur désignation du Tribunal de l’Entreprise de Liège, division de Namur.',
       situations: ['Clôture des contrats en cours', 'Recouvrement des créances clients', 'Paiement des dettes sociales et fiscales', 'Vente des actifs de la société', 'Répartition du boni entre associés', 'Formalités de radiation définitive', 'Relations avec l’administration fiscale'],
     },
   ] as Matiere[],
@@ -156,7 +156,7 @@ export const dossier = {
     { num: '6', titre: 'Préparer votre appel', ancre: 's6' },
     { num: '7', titre: 'Venir au cabinet', ancre: 's7' },
   ],
-  note_taux: 'Hors frais de dossier et frais de procédure, détaillés au § 3.',
+  note_taux: 'Hors frais de dossier et frais de procédure, détaillés au § 3.1.',
   secret: 'N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.',
 };
 
