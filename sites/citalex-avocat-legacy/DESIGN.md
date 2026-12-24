@@ -14,7 +14,7 @@ spacing: { section: "96px (64px au téléphone)", gutter: "64px (20px)", contain
 - Theme : Grid, dealt 1/3, seed law-firm-namur-lawyers-c655·8427b6db·2026-12-24·r0. Écartés : Almanac (ardoise et magenta, tableaux de données que le cabinet n’a pas), Vellum (blackletter, cliché patrimonial)
 - Chrome : nav bord à bord avec téléphone (échange : « search-led » du draw, pas de recherche) ; pied mât ; barre d’appel collante au téléphone (action du draw ; pas de créneaux, aucun publié)
 - Hero : Stage ; Signature : les deux associées face à la Meuse, puis champ outremer des matières
-- Sections accueil : hero, photo d’équipe sans titre, matières, avocates, adresse et horaires, rendez-vous avec photo
+- Sections accueil : hero (noms et adresse), photo d’équipe sans titre, matières, avocates, adresse et horaires, rendez-vous avec photo
 - Material : photos du client ; absent : avis, chiffres, e-mail, aide juridique
 - Comp : c1 (comp.md) ; Sweep : phase 3
 
@@ -32,3 +32,25 @@ Test miroir : un autre cabinet n’aurait pas cette vue de Namur avec ses associ
 - [x] 3. Deux comps capturés · preuve : comp.md
 - [x] 4. Stamp et critique en tête de CSS · preuve : page.css:1-4
 - [x] 5. Sloplint rendu sur le build : 0 FAIL, 4 REFLEX avant retouche du hero · preuve : `.logs/citalex-sloplint-build.log`
+- [x] 6. `:focus-visible` partout, instantané, contraste (26a, 15) · preuve : page.css:23-24, 119
+- [x] 2 (phase 2). Ni `transition: all` ni animation de géométrie (10a) : `translate`, `opacity`, `transform` seuls · preuve : page.css:45, 82
+- [x] 7. Mouvement réduit et sans script : contenu toujours visible (27, 62) · preuve : base.css:25, Base.astro:87 (capture `reducedMotion: reduce` : aucun `reveal-on`, filets pleins)
+- [x] 17. Hero en `dvh` (6a) · preuve : page.css:55
+- [x] 19. Sticky non superposés : nav en haut, barre d’appel en bas, `scroll-padding` des deux côtés (56) · preuve : page.css:29, 178
+- [x] 20. Sans objet : pas de radios-onglets ; 21. pas de vidéo ; 24. pas de tooltip ni d’auto-rotation
+- [x] 22. Reveal sous `.js.reveal-on` seulement (62) · preuve : page.css:81-82
+- [x] 23. États d’input : survol, focus en outline inset, actif, désactivé (trois canaux), erreur (39a) · preuve : page.css:116-123
+- [x] 29. Aucun faux envoi (70) · preuve : contact.astro:21, 81 (« Rien n’a été envoyé »)
+- [x] 30. Carré du mot-marque `aria-hidden` (33), aucun SVG décoratif en page · preuve : Base.astro (`.mot__carre`)
+- [x] 48-49. Hover : un signal (soulignement, ou fond du bouton), sous `(hover: hover)` ; `:active`, `:disabled`, contrôles 48 px (11, 12, 16, 26b, 39b) · preuve : page.css:45-48, 143
+- [x] 56. Un seul primaire rempli ; au téléphone, celui du hero est masqué, la barre le porte (F4) · preuve : page.css `.hero__rdv`
+- [x] 58. Aucun arrondi, pas de pilule ; aucun pattern de scroll (l’original n’en avait pas) (F7, F8) · preuve : tokens.css
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : base.css:3-5
+- [x] 72. Breakpoints 60rem et 40rem, capacités, `dvh`, safe-area ; seuil du menu mesuré à 70rem (à 1121 px tout tient) · preuve : page.css:143-182, contrôle 320 à 1440 sans débord
+- [x] Hero review (auto-notation `self`, sans outil Agent) : ship ; 1 finding (adresse repliée à 320 px), résolu. Comp c1 reproduite à 1280x800 (Masse 5/12 + 7/12, Intervalle titre, ligne, actions, Entrée photo à droite) ; plus grand écart : la nav et les actions, absentes du comp
+- [x] Sloplint rendu (dev) : 0 FAIL, 0 REFLEX ; 2 WARN statiques (28a image paresseuse sous le pli, 49 libellé déjà `nowrap`) · preuve : `.logs/citalex-sloplint2.log`
+
+# Mouvement et états (phase 2)
+- Caractère calme : un seul reveal (les filets blancs de l’index des matières se tracent, 420 ms, 70 ms d’écart), entrée du menu 220 ms, appui des boutons 120 ms. Rien sur le texte ni sur le LCP.
+- Jour courant des horaires (heure de Bruxelles) : carré rouge et graisse, « aujourd’hui » ; aucune mention « ouvert » ou « fermé » déduite.
+- Formulaire : validation au départ du champ puis à la saisie ; pas d’état chargement ni succès puisque rien ne part.

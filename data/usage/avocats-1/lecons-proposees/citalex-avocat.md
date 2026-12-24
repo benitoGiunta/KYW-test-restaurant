@@ -1,2 +1,3 @@
 - 2026-12-24 recherche citalex : le hook de sobriété refuse « curl -sL --retry » même dans un heredoc ; télécharger les pages par un script Python (urllib) lancé via scripts/q.sh. Le numéro de TVA affiché par un site peut être erroné : vérifier à la BCE.
 - 2026-12-24 awwwards phase 1 : Symptôme : la planche de scripts/planche.py lancée sur les photos d'un cabinet (jpg et png) donne un PNG illisible (PIL : unrecognized data stream). Cause : non établie. Correction : planche-contact refaite en JPEG avec PIL. À faire : vérifier planche.py sur des photos de cabinet.
+- 2026-12-24 variante legacy (phase 2) : un seuil de reveal écrit « rootMargin '-15%' » dans un script en ligne ressort au grep déontologie (« 15% ») sur toutes les pages ; préférer threshold.
