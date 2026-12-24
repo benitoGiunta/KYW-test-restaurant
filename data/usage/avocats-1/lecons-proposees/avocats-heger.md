@@ -1,0 +1,1 @@
+- 24/12/2026 recherche : la base KYN peut ne porter qu'un avocat en personne physique alors que le site est celui d'une société (autre BCE) et l'adresse de la base être périmée ; chercher la société à la BCE et dater le siège.
