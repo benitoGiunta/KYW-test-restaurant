@@ -1,0 +1,69 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import KywFooter from '@kyw/footer';
+import { cabinet, avocats } from '../data/site';
+import { asset } from '../lib/url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/site.css';
+
+interface Props { title?: string; description: string; canonique?: boolean }
+const { title, description, canonique = true } = Astro.props;
+const fullTitle = title ? `${title} | ${cabinet.court}, avocats` : `${cabinet.nom} à Namur`;
+const siteUrl = Astro.site ?? new URL(cabinet.url);
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const ogImage = new URL(asset('/og.png'), siteUrl).href;
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'LegalService', name: cabinet.nom, url: cabinet.url, image: ogImage,
+  telephone: cabinet.telHref.slice(4), email: cabinet.email,
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: cabinet.cp, addressLocality: cabinet.commune, addressCountry: 'BE' },
+  openingHoursSpecification: [['09:00', '12:30'], ['14:00', '17:00']].map(([opens, closes]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens, closes })),
+  employee: avocats.map((a) => ({ '@type': 'Person', name: a.nom, jobTitle: a.titre })),
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    {canonique && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#e6e7e2" />
+    <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={asset('/favicon-32.png')} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={asset('/apple-touch-icon.png')} />
+    <link rel="sitemap" href={asset('/sitemap-index.xml')} />
+    <link rel="preload" href={asset('/fonts/glyphic-400-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={asset('/fonts/atkinson-200_800-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__montant curtain__montant--g"></div><div class="curtain__montant curtain__montant--d"></div></div>
+    <Header />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer />
+    <KywFooter base={import.meta.env.BASE_URL} note="Maquette KYW, certaines données sont illustratives" />
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>

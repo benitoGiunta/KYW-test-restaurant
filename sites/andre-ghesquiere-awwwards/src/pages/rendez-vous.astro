@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import { cabinet } from '../data/site';
+---
+<Base title="Rendez-vous" description="Prendre rendez-vous avec Julie André ou Blaise Ghesquiere : téléphone 081 313 913, e-mail, horaires et adresse chaussée de Dinant à Namur.">
+  <section class="page-tete grid wrap">
+    <h1 class="display" data-split="lines" data-intro>Prendre rendez-vous</h1>
+    <div data-reveal="up" data-intro data-delay="0.2"><p>Par téléphone ou par e-mail.</p></div>
+  </section>
+  <section class="sombre bloc wrap">
+    <p class="geant num"><a href={cabinet.telHref}>{cabinet.tel}</a></p>
+    <p class="lead"><a class="lien" href={`mailto:${cabinet.email}`}>{cabinet.email}</a></p>
+  </section>
+  <section class="colonnes bloc grid wrap">
+    <h2 data-split="lines">Horaires et adresse</h2>
+    <div>
+      <dl class="horaires">{cabinet.horaires.map((h) => <div><dt>{h.jours}</dt><dd class="num">{h.heures}</dd></div>)}</dl>
+      <address class="lead">{cabinet.rue}<br />{cabinet.cp} {cabinet.commune}</address>
+      <p><a class="btn" href={cabinet.plan} rel="noopener">Voir l’adresse sur la carte</a></p>
+    </div>
+  </section>
+  <section class="colonnes bloc grid wrap filet">
+    <h2 data-split="lines">Honoraires et aide juridique</h2>
+    <div>
+      <p>L’avocat informe son client, dès le premier rendez-vous, de la méthode de calcul de ses honoraires, frais et débours. Pensez à vérifier si vous disposez d’une assurance de protection juridique.</p>
+      <p>Julie André et Blaise Ghesquiere acceptent l’aide juridique. L’aide juridique de première ligne (premiers conseils) est gratuite. En deuxième ligne, l’avocat est désigné par le Bureau d’aide juridique (BAJ) de Namur et son intervention est gratuite ou partiellement gratuite selon les revenus.</p>
+      <p><a class="lien" href="https://avocats.be/aide-juridique" rel="noopener">Conditions de l’aide juridique sur avocats.be</a></p>
+    </div>
+  </section>
+  <section class="colonnes bloc grid wrap filet">
+    <h2 data-split="lines">Écrire au cabinet</h2>
+    <div>
+      <form method="post" action={`mailto:${cabinet.email}`} data-courriel={cabinet.email}>
+        <label>Votre nom <input name="nom" autocomplete="name" required /></label>
+        <label>Votre téléphone <input name="telephone" type="tel" autocomplete="tel" /></label>
+        <label>Objet de votre demande <textarea name="objet" rows="4" required></textarea></label>
+        <p class="garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles. Décrivez brièvement l’objet de votre demande.</p>
+        <div><button class="btn btn--plein" type="submit" disabled>Ouvrir mon e-mail</button></div>
+      </form>
+      <noscript><p>Sans JavaScript, appelez le <a href={cabinet.telHref}>{cabinet.tel}</a> ou écrivez à <a href={`mailto:${cabinet.email}`}>{cabinet.email}</a>.</p></noscript>
+    </div>
+  </section>
+</Base>
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('form[data-courriel]');
+    if (!form) return;
+    form.querySelector('button')!.disabled = false;
+    const envoyer = (e: Event) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const corps = `Nom : ${d.get('nom')}\nTéléphone : ${d.get('telephone')}\n\n${d.get('objet')}`;
+      location.href = `mailto:${form.dataset.courriel}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>
