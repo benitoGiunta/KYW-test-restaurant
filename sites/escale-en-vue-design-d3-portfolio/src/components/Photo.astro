@@ -1,0 +1,36 @@
+---
+// Photo commune : ratio fixe (2:3, 16:9, 4:5), point focal, largeur d'affichage plafonnée à largeur native / 1,2.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  ratio: '2/3' | '16/9' | '4/5';
+  focal?: string;
+  hero?: boolean;
+  sizes: string;
+  caption?: string;
+  class?: string;
+}
+const { src, alt, ratio, focal = '50% 50%', hero = false, sizes, caption, class: cls = '' } = Astro.props;
+const max = Math.floor(src.width / 1.2);
+const widths = [320, 480, 640, 800, 960, 1080].filter((w) => w < src.width);
+widths.push(Math.min(src.width, 1280));
+---
+<figure class:list={['photo', cls]} style={`--max:${max}px;--ratio:${ratio};--focal:${focal}`}>
+  <div class="photo__frame">
+    <Picture
+      src={src}
+      alt={alt}
+      formats={['avif', 'webp']}
+      widths={widths}
+      sizes={sizes}
+      quality={72}
+      loading={hero ? 'eager' : 'lazy'}
+      fetchpriority={hero ? 'high' : undefined}
+      decoding={hero ? 'sync' : 'async'}
+    />
+    <slot />
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

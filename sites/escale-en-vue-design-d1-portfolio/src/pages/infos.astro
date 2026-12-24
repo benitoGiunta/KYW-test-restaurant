@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import panorama from '../assets/04-table-panorama-biere.jpg';
+import { resto, osm } from '../data';
+const itineraire = `https://www.openstreetmap.org/directions?route=%3B${resto.geo.lat}%2C${resto.geo.lon}`;
+---
+<Base page="infos" title="Infos et réservation · Escale en Vue !" description="Adresse, téléphone, horaires de saison et accès d'Escale en Vue !, Rue de la Rêche-Terre 21 à Dave (Namur). Réservation par téléphone.">
+  <section class="hero-i" aria-labelledby="h1">
+    <div class="hi-txt">
+      <h1 id="h1">Infos et réservation</h1>
+      <address>
+        <p class="adr">{resto.adresse.rue} {resto.adresse.numero}<br />{resto.adresse.cp} {resto.adresse.commune}</p>
+        <p class="mail"><a href={`mailto:${resto.email}`}>{resto.email}</a></p>
+      </address>
+      <a class="btn" href={resto.telHref}>Appeler le {resto.telephone}</a>
+      <p class="hi-note">La saison {resto.saison.annee} s'est terminée le {resto.saison.fin}. La réouverture s'annonce sur <a href={resto.facebook} rel="noopener">Facebook</a> et <a href={resto.instagram} rel="noopener">Instagram</a>.</p>
+    </div>
+    <Photo class="hi-ph" src={panorama} ratio="169" eager sizes="(max-width: 760px) 100vw, 900px" pos="50% 60%"
+      alt="Une table en bois avec une plante en pot, une bouteille et un verre de bière, devant le panorama de la vallée et du village." />
+  </section>
+
+  <section id="horaires" class="sec band-stone" aria-labelledby="h-horaires">
+    <div class="wrap hor-grid">
+      <div>
+        <h2 id="h-horaires">Horaires de saison</h2>
+        <p class="muted hor-note">Saison {resto.saison.annee} : du {resto.saison.debut} au {resto.saison.fin}, en terrasse uniquement. L'apéro planchette est servi du jeudi soir au dimanche midi.</p>
+      </div>
+      <table class="horaires">
+        <caption class="label">Jours d'ouverture</caption>
+        <tbody>
+          {resto.horaires.map((j) => (
+            <tr class={j.h ? '' : 'ferme'}>
+              <th scope="row">{j.jour}</th>
+              <td>{j.h ? <span class="nowrap"><time>{j.h[0]}</time> – <time>{j.h[1]}</time></span> : 'Fermé'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec acces" aria-labelledby="h-acces">
+    <div class="wrap acc-grid">
+      <h2 id="h-acces">Venir à Dave</h2>
+      <div class="acc-txt">
+        <p>La terrasse se trouve à Dave, sur la commune de Namur, face à la vallée.</p>
+        <ul class="acc-liens">
+          <li><a href={osm} rel="noopener">Voir sur le plan (OpenStreetMap)</a></li>
+          <li><a href={itineraire} rel="noopener">Calculer un itinéraire</a></li>
+          <li><a href="https://www.escale-en-vue.be" rel="noopener">Le site de la maison</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="h-cta">
+    <div class="wrap">
+      <div>
+        <h2 id="h-cta">Réserver le plat du jour</h2>
+        <p>Le plat du jour maison se réserve par téléphone uniquement.</p>
+      </div>
+      <a class="btn" href={resto.telHref}>Appeler pour réserver</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero-i {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 1180px);
+    column-gap: 40px;
+    align-items: end;
+    padding-left: max(var(--pad), (100% - var(--spacing-max)) / 2);
+    padding-top: 48px;
+  }
+  .hi-txt h1 { font-size: min(var(--h1), 64px); }
+  .hi-txt address { font-style: normal; margin: 28px 0 24px; }
+  .adr { font-size: 22px; line-height: 1.4; font-weight: 600; }
+  .mail { margin-top: 8px; }
+  .hi-note { margin-top: 24px; font-size: 16px; color: var(--color-muted); max-width: 36ch; }
+  .hero-i :global(.hi-ph) { min-width: 0; }
+  .hero-i + .sec { margin-top: 96px; }
+
+  .hor-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--spacing-gutter); align-items: start; }
+  .hor-grid > div { grid-column: 1 / span 5; }
+  .hor-note { margin-top: 20px; max-width: 38ch; }
+  .horaires { grid-column: 7 / span 6; border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 19px; }
+  .horaires caption { text-align: left; padding-bottom: 12px; }
+  .horaires th, .horaires td { padding: 14px 0; border-bottom: 1px solid var(--color-rule); text-align: left; font-weight: 400; }
+  .horaires th { font-weight: 600; }
+  .horaires td { text-align: right; white-space: nowrap; }
+  .horaires tr.ferme { color: var(--color-muted); }
+
+  .acc-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--spacing-gutter); }
+  .acc-grid h2 { grid-column: 1 / span 5; }
+  .acc-txt { grid-column: 7 / span 6; }
+  .acc-liens { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .acc-liens a { font-weight: 600; }
+
+  @media (max-width: 760px) {
+    .hero-i { grid-template-columns: 1fr; padding: 24px 0 0; }
+    .hi-txt { padding-inline: var(--pad); }
+    .hero-i :global(.hi-ph) { margin-top: 32px; }
+    .hero-i + .sec { margin-top: 0; }
+    .hor-grid, .acc-grid { grid-template-columns: 1fr; }
+    .hor-grid > div, .horaires, .acc-grid h2, .acc-txt { grid-column: auto; }
+    .horaires { margin-top: 24px; font-size: 17px; }
+    .acc-txt { margin-top: 16px; }
+  }
+</style>

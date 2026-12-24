@@ -1,0 +1,73 @@
+---
+import KywFooter from '@kyw/footer';
+import '@kyw/footer/css';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { Image } from 'astro:assets';
+import logo from '../assets/12-logo.png';
+import { resto, adresseLigne } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'esprit' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = [
+  { id: 'accueil', href: base, label: 'Accueil' },
+  { id: 'carte', href: `${base}carte/`, label: 'Carte' },
+  { id: 'esprit', href: `${base}esprit/`, label: 'Esprit' },
+  { id: 'infos', href: `${base}infos/`, label: 'Infos' },
+];
+const fontBrico = `${base}fonts/bricolage-latin.woff2`;
+const fontSans = `${base}fonts/source-sans-3-latin.woff2`;
+const ur = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+const fontCss = `@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:400 800;font-display:swap;src:url(${fontBrico}) format('woff2');unicode-range:${ur}}@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:400 700;font-display:swap;src:url(${fontSans}) format('woff2');unicode-range:${ur}}`;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FCFCFA" />
+    <link rel="icon" type="image/png" href={logo.src} />
+    <link rel="preload" href={fontBrico} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontCss}></style>
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href={base} aria-label={`${resto.nom}, accueil`}>
+          <Image src={logo} alt="" width={168} height={168} loading="eager" />
+          <span>{resto.nom}</span>
+        </a>
+        <nav class="nav" aria-label="Navigation principale">
+          <ul>
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <footer class="site-foot" aria-label="Coordonnées">
+      <div class="wrap">
+        <div>
+          <p class="foot-name">{resto.nom}</p>
+          <p>{adresseLigne}</p>
+          <p>Terrasse ouverte en saison, du jeudi soir au dimanche. <a href={`${base}infos/#horaires`}>Horaires</a></p>
+        </div>
+        <ul>
+          <li><a href={resto.telHref} class="nums">{resto.telephone}</a></li>
+          <li><a href={`mailto:${resto.email}`}>{resto.email}</a></li>
+          <li><a href={resto.facebook} rel="noopener">Facebook</a> · <a href={resto.instagram} rel="noopener">Instagram</a></li>
+        </ul>
+      </div>
+    </footer>
+    <KywFooter base={base} />
+  </body>
+</html>
