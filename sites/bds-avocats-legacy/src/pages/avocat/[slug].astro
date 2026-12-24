@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import Contact from '../../components/Contact.astro';
+import Portrait from '../../components/Portrait.astro';
+import { url, avocats } from '../../data/site';
+export function getStaticPaths() { return avocats.map((a) => ({ params: { slug: a.slug }, props: { a } })); }
+const { a } = Astro.props;
+const parcours = [...a.formation, ...a.agrements, ...a.bio];
+---
+<Base titre={`Me ${a.complet}, BDS – Avocats`} description={`${a.complet}, ${a.titre}, BDS – Avocats.`}>
+  <article class="bloc">
+    <div class="container fiche">
+      <figure><Portrait a={a} eager sizes="(max-width: 60rem) 100vw, 35vw" /></figure>
+      <div class="texte">
+        <h1>{a.complet}</h1>
+        <p class="lead">{a.titre}{a.barreau && <>, barreau de {a.barreau}</>}{a.inscription && <>. Inscription en {a.inscription}</>}.</p>
+        {a.email && <p><a class="bouton" href={`mailto:${a.email}`}>Écrire à {a.prenom} {a.nom}</a></p>}
+        <h2>Matières</h2>
+        <ul class="liste">{a.matieres.map((m) => <li>{m}</li>)}</ul>
+        <h2>Parcours</h2>
+        <ul class="liste">{parcours.map((p) => <li>{p}</li>)}</ul>
+        <p><a class="lien" href={url('avocats/')}>Toute l’équipe</a></p>
+      </div>
+    </div>
+  </article>
+  <Contact />
+</Base>

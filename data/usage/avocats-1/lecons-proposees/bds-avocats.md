@@ -1,1 +1,2 @@
 - 24/12/2026 recherche : capture-site.mjs enchaîné sur plusieurs pages d’un même site déclenche des 429 (pages bridées, 1 requête) ; récupérer les textes par script avec pause de 2 s et vérifier le nombre de requêtes de chaque capture.
+- 2026-12-24 bds-avocats legacy : theme.mjs, planche.py et capture.mjs doivent passer par scripts/q.sh, et un refus du hook annule toute la commande (mkdir compris) ; capture.mjs nomme ses PNG screen-home-desktop.png et écrase la comp précédente (renommer entre deux).
