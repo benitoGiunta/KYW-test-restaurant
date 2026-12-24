@@ -1,11 +1,13 @@
-// Signature « annoter » : à l'entrée de chaque section dans la vue, son annotation se trace au stylo
-// (trait SVG pathLength=1, stroke-dashoffset 1 → 0), puis la note de marge s'écrit de gauche à droite.
+// Signature « annoter » : à l'entrée de chaque section dans la vue, son annotation se trace au stylo
+// (SVG découvert de gauche à droite par clip-path : un tiret pathLength casse avec non-scaling-stroke), puis la note de marge s'écrit de gauche à droite.
 // Premier écran : le taux entouré en 0,9 s dans l'intro de la page. Reduced motion : tout est déjà tracé
 // (les états cachés de base.css n'existent que sous `.motion`). L'alignement des notes vaut dans tous les cas.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, prefersReducedMotion } from '../engine';
 
+const TRAIT_DE = 'inset(-100% 105% -100% -5%)';
+const TRAIT_A = 'inset(-100% -5% -100% -5%)';
 const ECRIRE_DE = 'inset(-20% 100% -20% -2rem)';
 const ECRIRE_A = 'inset(-20% -2% -20% -2rem)';
 
@@ -34,7 +36,7 @@ export function initAnnotations() {
     if (prefersReducedMotion()) return finAlignement;
 
     // Une timeline par section : son trait (le premier, une annotation par §) puis ses notes de marge.
-    const sections = new Map<Element, { trait?: SVGPathElement; type?: string; notes: HTMLElement[] }>();
+    const sections = new Map<Element, { trait?: SVGSVGElement; type?: string; notes: HTMLElement[] }>();
     const groupe = (el: Element) => {
       const s = el.closest('section') ?? document.getElementById('main')!;
       if (!sections.has(s)) sections.set(s, { notes: [] });
@@ -42,17 +44,17 @@ export function initAnnotations() {
     };
     document.querySelectorAll<HTMLElement>('main [data-annot]').forEach((ann) => {
       const g = groupe(ann);
-      const p = ann.querySelector('path');
+      const p = ann.querySelector('svg');
       if (p && !g.trait) { g.trait = p; g.type = ann.dataset.annot; }
-      else if (p) gsap.set(p, { strokeDashoffset: 0 }); // garde-fou : jamais deux traits animés par §
+      else if (p) gsap.set(p, { clipPath: TRAIT_A }); // garde-fou : jamais deux traits animés par §
     });
     document.querySelectorAll<HTMLElement>('main .note').forEach((n) => groupe(n).notes.push(n));
 
     sections.forEach((g, section) => {
       const tl = gsap.timeline({ paused: true });
       if (g.trait) {
-        tl.fromTo(g.trait, { strokeDashoffset: 1 },
-          { strokeDashoffset: 0, duration: g.type === 'entoure' ? 0.9 : 0.6, ease: 'power2.inOut' });
+        tl.fromTo(g.trait, { clipPath: TRAIT_DE },
+          { clipPath: TRAIT_A, duration: g.type === 'entoure' ? 0.9 : 0.6, ease: 'power2.inOut' });
       }
       if (g.notes.length) {
         tl.fromTo(g.notes, { clipPath: ECRIRE_DE },

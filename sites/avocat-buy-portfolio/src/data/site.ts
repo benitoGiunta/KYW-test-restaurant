@@ -28,7 +28,7 @@ export const site = {
     role: 'Avocat fiscaliste au barreau de Namur, associé du cabinet Walter, à Namur',
     presentation: 'J’entends vous rendre un service personnalisé, être à l’écoute de vos besoins et de vos souhaits et traiter personnellement votre dossier.',
     parcours: [
-      { date: '2007', texte: 'Juriste au département « Corporate Tax » d’Ernst & Young à Bruxelles.' },
+      { date: '2007', texte: 'Juriste au département « Corporate Tax » d’Ernst & Young à Bruxelles.' },
       { date: '2009', texte: 'Avocat fiscaliste au barreau de Namur.' },
       { date: '2016', texte: 'Master en gestion fiscale (ULB, Solvay), avec grande distinction.' },
       { date: '2018', texte: 'Médiateur de dettes.' },
