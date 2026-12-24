@@ -10,9 +10,11 @@
 - `Lit.astro` réécrit (`pathLength="1"`, prop `mode`), rideau en deux nappes + fil vif (Base.astro, setup.ts), `styles/motion.css` (3 traitements de survol, focus, `:active`, lien d'évitement, repli statique), `data-split` sur les h2 display, `data-intro` sur les h1, `data-reveal="clip"` sur les portraits, `data-parallax` sur la photo pleine.
 - Contrôles Playwright (`.qa-root/verif-p2.mjs`) : 0 erreur console ni requête en échec, aucun débordement à 390 sur 7 pages, menu (aria-expanded, focus, Échap), réduit sans texte caché, transition ≈ 0,9 s, rideau caché après. Captures ciblées `.shots/p2/planche.png`. Build vert.
 
-## Reste (phase 3)
-- QA navigateur complète (axe, clavier, menu, rideau), audit, RAPPORT.md, jury.
-- La grande image d'accueil est en `lazy` : elle paraît vide sur une capture pleine page sans défilement.
+## Fait (phase 3, construction-3)
+- QA sur 7 pages, corrections (RAPPORT.md), audit 0 FAIL, build final vert.
+
+## Reste
+- Critique jury indépendant (la note actuelle est une auto-notation).
 
 ## Décisions et hypothèses
 - Me Coline Blanquart (entrée KYN) n'apparaît pas sur le site du cabinet : ni nommée ni contactée ; à trancher par le porteur avant démarchage.

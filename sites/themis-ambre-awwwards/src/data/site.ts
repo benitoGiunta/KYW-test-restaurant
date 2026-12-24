@@ -42,7 +42,7 @@ export const matieres = [
   { id: 'civil', nom: 'Droit civil', court: 'Civil', rive: 'tradition', texte: ['Le droit civil concerne les rapports entre particuliers. Il inclut le droit des personnes, de la famille, des biens, des obligations et des contrats spéciaux.'], points: ['Personnes', 'Biens', 'Obligations', 'Contrats spéciaux'] },
   { id: 'famille', nom: 'Droit de la famille', court: 'Famille', rive: 'tradition', texte: ['Dans ses aspects personnels, le droit de la famille règle notamment le mariage, la parenté, la filiation et les adoptions.', 'Dans ses aspects patrimoniaux, il concerne les régimes matrimoniaux et les successions auxquelles se rattachent les libéralités.'], points: ['Mariage', 'Filiation et adoption', 'Régimes matrimoniaux', 'Successions et libéralités'] },
   { id: 'intellectuel', nom: 'Droits intellectuels', court: 'Droit intellectuel', rive: 'avenir', texte: ['Les droits intellectuels constituent un mode de réservation juridique de valeurs qui résultent non de biens tangibles, mais de créations intellectuelles immatérielles. On parle alors de droit d’auteur, des brevets et des marques.'], points: ['Droit d’auteur', 'Brevets', 'Marques'] },
-  { id: 'etrangers', nom: 'Droit des étrangers', court: 'Étrangers', rive: 'avenir', texte: ['Une matière que le cabinet cite dans sa présentation, aux côtés du droit intellectuel.'], points: [] as string[] },
+  { id: 'etrangers', nom: 'Droit des étrangers', court: 'Étrangers', rive: 'avenir', texte: ['Le cabinet cite le droit des étrangers parmi ses disciplines, aux côtés du droit intellectuel.'], points: [] as string[] },
   { id: 'penal', nom: 'Droit pénal', court: 'Pénal', rive: 'autres', texte: ['Le droit pénal concerne le rapport entre la société et l’individu. Il détermine les comportements antisociaux (les infractions) et prévoit la réaction de la société envers ces comportements (les sanctions et les peines).'], points: [] as string[] },
 ];
 
@@ -83,7 +83,7 @@ export const honoraires = {
 };
 
 export const mentions = { // informations-legales.txt, BCE
-  denomination: 'Themisambre, SRL (les informations légales du site actuel mentionnent encore « SPRL »)',
+  denomination: 'Themisambre, SRL',
   bce: '0508.659.288', siege: 'Allée des Alouettes 4, 5101 Erpent', representant: 'Maître I. Sohet, associée-gérante',
   ordre: 'Ordre des avocats du barreau de Namur',
   rc: `AXA Belgium, Place du Trône 1, 1000 Bruxelles ; couverture dans le monde entier sauf les États-Unis et le Canada ; plafond de 1.250.000${n}€ par sinistre.`,

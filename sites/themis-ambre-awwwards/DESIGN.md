@@ -82,3 +82,11 @@ Mobile 390 : une colonne ; les deux rives restent côte à côte, les brins se r
 46. [x] Texte réel, rien dans un canvas.
 47. [x] Cibles : liens 44 px, galets 52 px.
 Restent à prouver en phase 3 par report.json : 35, 36 (`idleMotion`), 39 (`reduced.*`), 45, 47.
+
+## Sur-utilisation de la skill (phase 3)
+35, 45. [x] Survol et clavier : report.json (`noHoverChange` = lien courant ; focus visible, lien d'évitement en premier).
+36. [x] Repos : environ 2000 pixels changés en 1,5 s (Playwright 1440), même si `idleMotion` = false.
+42. [x] Un h1 par page, `lang="fr"`, axe sans sérieux. 43. [x] canonical, OG, twitter:card, favicon, sitemap, JSON-LD LegalService (Base.astro). 48. [x] images avif/webp via Picture, 208 Ko sur l'accueil.
+49 à 52. [x] LCP 844 ms, CLS 0, JS 60 Ko gz, page 332 Ko, 60 FPS. 53 à 55. [x] 0 tiret long dans dist ; accroches courtes ; appel et rendez-vous au pied de chaque page. 56. [x] aucun placeholder.
+57. [x] « Photos : Themisambre » au pied. 58. [x] grep déontologique (RAPPORT.md), mise en garde sur le formulaire, page Mentions. 59, 60. [x] robots et KywFooter sur 7 pages, 0 requête en échec.
+61 à 63. [ ] Une seule passe, auto-notation (pas d'outil Agent) ; scores sous 8 expliqués dans RAPPORT.md ; accessoire retiré : parallaxe de la photo.
