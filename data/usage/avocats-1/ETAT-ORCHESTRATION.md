@@ -42,3 +42,4 @@ Pilotage + Couverture, compte rendu (b), revue indépendante → v2, compte rend
 - 24/12 05:45 : citalex-avocat corrigé ; publication en attente (6 cabinets). Dev avocat-brion lancé (wf_34cd83ea-d95). En cours : heger, themis, brion.
 - 24/12 06:35 : themis-ambre corrigé ; publication en attente (7 cabinets). Dev avocat-buy lancé (wf_9fe89cbe-97a). En cours : heger, brion, buy.
 - 24/12 07:00 : avocats-heger corrigé ; publication en attente (8 cabinets). Dev bds-avocats lancé (wf_365c1999-daf). En cours : brion, buy, bds. Restent : englebert-law, rive-avocats, evrard-avocat, caroline-pire, yves-printz.
+- 24/12 07:23 : limite de 5 h atteinte vers 07:00 (reset 07:20) ; workflows avocat-buy (wf_9fe89cbe-97a) et bds-avocats (wf_365c1999-daf) relancés par resumeFromRunId ; correction avocat-brion lancée. bds : identité à arbitrer (base KYN « Damien Philippot », BCE 0765526176 ; site « BDS – Avocats », BCE 0446.030.249).
