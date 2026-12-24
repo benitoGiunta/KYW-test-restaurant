@@ -1,11 +1,12 @@
 // Module pilote « Le constat » : la variable est le stylo.
 // Cocher trace la croix (deux traits, comme à la main) et réécrit le relevé ;
-// au repos, le stylo repasse le contour des cases vides visibles ; le pointeur, le clavier
-// ou le défilement l'arrêtent aussitôt. Une seule horloge : gsap (ticker, delayedCall).
+// au repos, le stylo repasse (deux passages au plus, puis s'arrête) le contour des cases vides visibles ;
+// le pointeur, le clavier ou le défilement l'interrompent aussitôt. Une seule horloge : gsap (ticker, delayedCall).
 import { gsap } from 'gsap';
 import { onPage, onScroll, ease, prefersReducedMotion } from '../engine';
 
 const VIDE = 'Aucune case cochée. Vous pouvez aussi appeler sans rien cocher.';
+const CLE = 'constat-matieres';
 const OFFSET = 1.05; // pathLength 1 + cap rond : 1,05 masque tout le trait
 // GSAP arrondit les valeurs en px (autoRound) : 1,05 deviendrait 1 et laisserait un point.
 gsap.defaults({ autoRound: false } as gsap.TweenVars);
@@ -32,7 +33,7 @@ function tracer(input: HTMLInputElement, anime: boolean) {
   }
 }
 
-/** État de repos : le stylo repasse le contour de quelques cases vides visibles, puis recommence. */
+/** État de repos : le stylo repasse le contour de quelques cases vides visibles, deux fois au plus (WCAG 2.2.2). */
 function startIdle(root: HTMLElement) {
   const contours = [...root.querySelectorAll<SVGRectElement>('.case__contour')];
   let visible = false;
@@ -46,10 +47,12 @@ function startIdle(root: HTMLElement) {
     return b.bottom > 0 && b.top < innerHeight;
   }).slice(0, 6);
 
+  let passages = 0;
   const repasser = () => {
+    if (passages >= 2) return;
     const cibles = visible ? vides() : [];
     if (!cibles.length) return void (attente = gsap.delayedCall(2, repasser));
-    tl = gsap.timeline({ onComplete: () => { attente = gsap.delayedCall(1.2, repasser); } })
+    tl = gsap.timeline({ onComplete: () => { passages++; attente = gsap.delayedCall(1.2, repasser); } })
       .fromTo(cibles, { strokeDashoffset: OFFSET, opacity: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: ease.inOut, stagger: 0.07 }, 0)
       .to(cibles, { opacity: 0, duration: 0.6, ease: ease.soft, stagger: 0.07 }, '+=0.5')
       .set(cibles, { clearProps: 'strokeDashoffset,opacity' });
@@ -106,12 +109,26 @@ export function constat() {
         const input = e.target as HTMLInputElement;
         if (input.type === 'checkbox') tracer(input, !reduit);
         maj(true);
+        // Matières cochées reportées dans le formulaire de rendez-vous : reste dans l'onglet, rien n'est envoyé.
+        const noms = [...new Set([...form.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.dataset.matiere))];
+        try {
+          if (noms.length) sessionStorage.setItem(CLE, noms.join(', '));
+          else sessionStorage.removeItem(CLE);
+        } catch { /* stockage refusé : le formulaire reste vide */ }
       };
       // L'état restauré par le navigateur (retour arrière) est redessiné sans animation.
       form.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((i) => tracer(i, false));
       maj(false);
       form.addEventListener('change', change);
       nettoyages.push(() => form.removeEventListener('change', change));
+    }
+
+    const objet = document.querySelector<HTMLTextAreaElement>('textarea[name="Objet"]');
+    if (objet && !objet.value) {
+      try {
+        const noms = sessionStorage.getItem(CLE);
+        if (noms) objet.value = `Ma demande concerne : ${noms}.`;
+      } catch { /* stockage refusé */ }
     }
 
     const stylo = form ?? document.querySelector<HTMLElement>('[data-stylo]');

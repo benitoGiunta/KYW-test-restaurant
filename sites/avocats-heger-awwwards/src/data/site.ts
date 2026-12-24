@@ -47,17 +47,16 @@ export const matieres: Matiere[] = [ // pages de pôles du site ; « avocats » 
   { id: 'professionnel', nom: 'Obligations professionnelles', court: 'Obligations professionnelles', sous: ['Responsabilités', 'Récupération de créances', 'Contrats et conditions générales', 'RC professionnelle'], avocats: ['de-fauconval', 'bayet'], situations: [
     ['a', 'Je suis confronté à une faute professionnelle et j’aimerais connaître mes droits.'],
     ['a', 'Je souhaiterais éditer un contrat ou revoir mes conditions générales.'],
-    ['b', 'Mon assurance RC professionnelle refuse d’intervenir pour défendre mes intérêts.'],
-    ['a', 'J’ai besoin d’un avis circonstancié.']] },
+    ['a', 'Mon assurance RC professionnelle refuse d’intervenir pour défendre mes intérêts.'],
+    ['a', 'Certains clients ne paient pas mes factures et mettent mon entreprise en difficulté.']] },
   { id: 'famille', nom: 'Droit de la famille', court: 'Famille', sous: ['Divorces et séparations', 'Successions', 'Aide et protection de la jeunesse', 'RC familiale'], avocats: ['pierard'], situations: [
     ['a', 'Je souhaiterais me séparer mais je ne connais pas mes droits.'],
     ['b', 'Mon enfant fait l’objet de mesures protectionnelles du Juge de la jeunesse.'],
     ['b', 'Mon enfant a commis un acte objectivement illicite et ma responsabilité civile est engagée.'],
-    ['a', 'J’ai besoin d’un calcul d’indemnisation.']] },
+    ['a', 'Un héritage me revient mais je suis en conflit avec mes proches.']] },
   { id: 'penal', nom: 'Droit pénal', court: 'Pénal', sous: ['Détention préventive', 'Droit pénal financier', 'Tribunal correctionnel', 'Cour d’assises'], avocats: [], situations: [
     ['b', 'Je dirige une société et il m’est reproché des infractions financières\u00a0: blanchiment, détournement, abus de confiance, etc.'],
-    ['b', 'Je suis en détention préventive et comparais régulièrement devant la Chambre du conseil.'],
-    ['b', 'J’aimerais être libéré au plus vite.'],
+    ['b', 'Je suis en détention préventive et comparais régulièrement devant la Chambre du conseil. J’aimerais être libéré au plus vite.'],
     ['b', 'Je suis cité à comparaître ou renvoyé devant le Tribunal correctionnel.'],
     ['b', 'J’ai commis un crime susceptible d’être renvoyé devant la Cour d’assises.']] },
 ];

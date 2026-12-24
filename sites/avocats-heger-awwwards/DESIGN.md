@@ -19,7 +19,7 @@ Choix : le constat (seul à porter la matière dominante ET le parcours d'appel)
 - Émotion (3 premières secondes) : on me demande ce qui m'arrive, et le numéro est là.
 - Verbe : cocher.
 - Capture : les deux colonnes bleue et jaune couvertes de cases.
-- Ancre : 23 situations publiées par le cabinet à la première personne.
+- Ancre : 22 situations publiées par le cabinet à la première personne.
 - Théâtre : loader non (personne pressée, rien à charger) ; GL non (un formulaire imprimé est plat).
 
 ## Système
@@ -48,8 +48,8 @@ Choix : le constat (seul à porter la matière dominante ET le parcours d'appel)
 
 ### Phase 2 : mouvement (24/12/2026)
 Langage : easing `ease.*` de l'engine (soft pour la croix et l'interface, out pour les entrées, inOut pour le rideau et le stylo) ; stagger 60 à 70 ms ; une horloge (gsap, `delayedCall`), aucun listener scroll ni rAF hors engine verbatim (`engine/scroll.ts:19` repli natif sans Lenis, `engine/index.ts:63`).
-Rôles de hover (3 traitements, verbe cocher) : l'encre (CTA `.btn` se remplit d'accent depuis la gauche) ; le trait (nav et téléphone : trait tiré sous le lien ; liens texte soulignés au repos qui s'épaississent en accent) ; la case (index : ligne en aplat A et case pleine ; cases du constat : contour repassé au stylo). Tous sous `@media (hover: hover)`, mêmes états sur `:focus-visible`, `:active` présent.
-Repos : le premier écran reste immobile (décision : un formulaire attend qu'on écrive ; titre et index peints) ; dans le constat et sur la 404, après 3 s sans pointeur, clavier ni défilement, le stylo repasse le contour de six cases vides visibles, en boucle, en pause hors écran (`IntersectionObserver`), absent en mouvement réduit. `shoot.mjs` mesure le repos sur le premier écran : `idleMotion` peut y valoir false, c'est l'immobilité écrite ici.
+Rôles de hover (3 traitements, verbe cocher) : l'encre (CTA `.btn` se remplit d'accent depuis la gauche) ; le trait (nav et téléphone : trait tiré sous le lien ; liens texte soulignés au repos qui s'épaississent en accent) ; la case (index : ligne en aplat A et flèche qui avance, sans forme de case ; cases du constat : contour repassé au stylo). Tous sous `@media (hover: hover)`, mêmes états sur `:focus-visible`, `:active` présent.
+Repos : le premier écran reste immobile (décision : un formulaire attend qu'on écrive ; titre et index peints) ; dans le constat et sur la 404, après 3 s sans pointeur, clavier ni défilement, le stylo repasse le contour de six cases vides visibles, deux passages au plus par page (révision 1), en pause hors écran (`IntersectionObserver`), absent en mouvement réduit. `shoot.mjs` mesure le repos sur le premier écran : `idleMotion` peut y valoir false, c'est l'immobilité écrite ici.
 Transition : les colonnes A (bleue, gauche) et B (jaune, droite) se referment sur la page avec leurs lettres, puis se rouvrent (0,66 s et 0,70 s). Loader : aucun (décision phase 1). Intro : les six lignes de l'index arrivent en stagger (`data-intro`), titre et accroche peints au premier frame.
 
 - [x] 19 Menu mobile : `src/motion/menu.ts` (bouton « Menu »/« Fermer », `aria-expanded`, panneau fixe plein écran en aplat A, focus piégé, Échap, focus rendu) ; mesuré à 390 et 320 : ouverture, 5 Tab restent dans le menu, Échap rend le focus à « Menu ».
@@ -89,3 +89,9 @@ Transition : les colonnes A (bleue, gauche) et B (jaune, droite) se referment su
 - [x] 58, 59, 60 Grep déontologie : « expert » (acte d'expertise) et pourcentages du tarif publié seulement ; robots partout ; pied KYW ; 0 requête échouée.
 - [ ] 61, 62, 63 Critique jury indépendant non exécuté (pas d'outil `Agent`) ; auto-notation dans RAPPORT.md.
 - Accessoire retiré : la révélation mot à mot des titres h2 et h3 (`data-split`) ; elle remplace la mention « Reveals » de la phase 2.
+
+## Révision 1 (24/12/2026)
+
+- Seules les cases de l'accueil sont des cases : Matières liste les situations sans dessin de case, l'index du hero porte une flèche.
+- Le relevé devient collant en bas d'écran dès la première case ; les matières cochées pré-remplissent l'objet du formulaire (sessionStorage, rien n'est envoyé).
+- Case cochée : fond papier derrière la phrase (le soulignement est réservé aux liens). Taux horaire au niveau d'un intertitre.
