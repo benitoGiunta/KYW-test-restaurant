@@ -1,0 +1,1 @@
+- 2026-12-24 recherche-cabinet (rive-avocats) : sur un site Wix, l'équipe peut différer d'une page à l'autre (accueil et fiche d'une associée) et l'entreprise BCE du prospect n'être qu'une collaboratrice : lire toutes les fiches avant de fixer titres et composition.
