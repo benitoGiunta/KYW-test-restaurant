@@ -1,0 +1,48 @@
+/* Phase 2 : signature (pile au scrub, tracé des scènes), entrées, états, rideau.
+   Tout ce qui bouge est sous prefers-reduced-motion: no-preference : en reduced motion, scènes tracées, pile en sticky seul. */
+
+/* Voile des panneaux recouverts : piloté par --ombre (src/motion/pile.ts). */
+.pan { position: relative; }
+.pan::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: rgb(18 14 10 / var(--ombre, 0)); }
+.feuille { transform-origin: 50% 0; }
+
+/* Bouton jumelé : la moitié survolée se remplit d'ocre par le bas ; état pressé. */
+.jumele a { background: linear-gradient(var(--c-accent), var(--c-accent)) no-repeat 50% 100% / 100% 0%; transition: background-size 0.35s cubic-bezier(0.65, 0, 0.35, 1), color 0.35s; }
+.jumele a:hover { background-color: transparent; background-size: 100% 100%; color: var(--c-tourbe); }
+.jumele a:active, .btn:active { transform: scale(0.97); }
+.btn { transition: background-color 0.3s, border-color 0.3s, color 0.3s, transform 0.15s; }
+
+/* Rideau de transition : un panneau de la pile qui monte, bords arrondis. */
+.curtain__panel { background: var(--c-brun); border-radius: var(--radius) var(--radius) 0 0; }
+
+@keyframes trace { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+@keyframes monte { from { transform: translateY(28px) scale(0.985); } }
+@keyframes bord { from { transform: translateY(-100%); } }
+@keyframes fouille {
+  0%, 100% { transform: rotate(0deg); }
+  25%, 62% { transform: rotate(-2.4deg); }
+  42% { transform: rotate(-0.8deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Tracé : pathLength="1" sur chaque chemin ; le trait céladon d'abord, l'ocre en dernier (--i). */
+  .scene[data-trace='load'] path { stroke-dasharray: 1 1.1; animation: trace 1.3s cubic-bezier(0.65, 0, 0.35, 1) calc(0.3s + var(--i, 0) * 0.06s) both; }
+  .is-booted .scene[data-trace='scroll'] path { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }
+  .is-booted .scene[data-trace='scroll'].is-trace path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.3s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i, 0) * 0.06s); }
+
+  /* Moment mémorable : une fois tracé, le sanglier fouille le champ (le groin plonge deux fois, une seule fois). */
+  .scene--droit-rural .scene__ag { transform-box: fill-box; transform-origin: 88% 100%; }
+  .scene--droit-rural.is-trace .scene__ag, .scene--droit-rural[data-trace='load'] .scene__ag { animation: fouille 1.8s ease-in-out 2.6s 1; }
+
+  /* Entrée du panneau 01 et des panneaux de tête : le texte reste peint (aucune opacité), le panneau se pose. */
+  .feuille--ouverture .pan, .tete__panneau { z-index: 1; animation: monte 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .tete__panneau { position: relative; }
+  .bords i { position: relative; z-index: 0; animation: bord 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(0.35s + var(--k, 0) * 0.05s) backwards; }
+  .tete .bords i:nth-child(2) { --k: 1; }
+  .tete .bords i:nth-child(3) { --k: 2; }
+}
+
+/* Le panneau 01 passe au-dessus de ses bords sans passer au-dessus du panneau 02 (390 px : panneaux emboîtés). */
+.feuille--ouverture, .tete { isolation: isolate; }
+/* Le sanglier masque les sillons qu'il fouille (fond de la fenêtre). */
+.scene--droit-rural .scene__a:first-child { fill: var(--c-tourbe); }

@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { u, cabinet, tel, avocats, matieresDe } from '../../data/site';
+export const getStaticPaths = () => avocats.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+const { a } = Astro.props;
+const nom = `Me\u00a0${a.prenom} ${a.nom}`;
+---
+<Base titre={`${nom}, ${cabinet}`} description={`${nom}, ${a.titre.toLowerCase()} à Namur chez ${cabinet}.`} path="avocats/">
+  <section class="entete"><div class="container"><a class="fil" href={u('avocats/')}>Tous les avocats</a><h1>{nom}</h1><p class="lead">{a.titre}, barreau de Namur-Dinant.</p></div></section>
+  <section class="section">
+    <div class="container split">
+      <figure class="photo"><img src={u(`photos/${a.photo}-880.webp`)} width={a.w} height={a.h} alt={a.alt} style={`object-position:${a.pos}`} fetchpriority="high" /></figure>
+      <div class="prose">
+        {a.bio.map((p) => <p>{p}</p>)}
+        <div class="actions"><a class="btn btn--plein" href={tel.href}>Appeler le {tel.txt}</a><a class="btn" href={`mailto:${a.email}`}>{a.email}</a></div>
+        <h2>Matières</h2>
+        <ul>{matieresDe(a.slug).map((m) => <li><a class={m.nom.length > 30 ? 'lien-long' : 'lien'} href={u(`specialites/${m.slug}/`)}>{m.nom}</a></li>)}</ul>
+        <h2>Formation</h2>
+        <ul>{a.formation.map((f) => <li>{f}</li>)}</ul>
+        <p>{a.serment}. Langue&nbsp;: français.{a.aide && ' Accepte l’aide juridique.'}</p>
+      </div>
+    </div>
+  </section>
+</Base>

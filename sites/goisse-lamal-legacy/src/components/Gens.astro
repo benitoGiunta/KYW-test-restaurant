@@ -1,0 +1,33 @@
+---
+import { u, avocats, matieresDe } from '../data/site';
+const { liste = avocats, niveau = 'h3', premier = false } = Astro.props;
+const H = niveau;
+// Un seul avocat : portrait à gauche, nom, titre et lien vers la fiche à droite.
+const seul = liste.length === 1;
+---
+<ul class={seul ? 'gens gens--seul' : 'gens'}>
+  {liste.map((a) => seul ? (
+    <li>
+      <figure class="photo">
+        <img src={u(`photos/${a.photo}-480.webp`)} srcset={`${u(`photos/${a.photo}-480.webp`)} 480w, ${u(`photos/${a.photo}-880.webp`)} 880w`} sizes="(max-width: 40rem) 92vw, 384px" width={a.w} height={a.h} alt={a.alt} style={`object-position:${a.pos}`} loading={premier ? 'eager' : 'lazy'} />
+      </figure>
+      <div>
+        <H>{`Me\u00a0${a.prenom} ${a.nom}`}</H>
+        <p>{a.titre}</p>
+        <p><a class="lien" href={u(`equipe/${a.slug}/`)}>Voir sa fiche</a></p>
+        <p>Ses matières au cabinet&nbsp;:</p>
+        <ul class="liste liste--2">{matieresDe(a.slug).map((m) => <li><a class="lien" href={u(`specialites/${m.slug}/`)}>{m.nom}</a></li>)}</ul>
+      </div>
+    </li>
+  ) : (
+    <li>
+      <a href={u(`equipe/${a.slug}/`)}>
+        <figure class="photo">
+          <img src={u(`photos/${a.photo}-480.webp`)} srcset={`${u(`photos/${a.photo}-480.webp`)} 480w, ${u(`photos/${a.photo}-880.webp`)} 880w`} sizes="(max-width: 26rem) 92vw, (max-width: 60rem) 46vw, 300px" width={a.w} height={a.h} alt={a.alt} style={`object-position:${a.pos}`} loading={premier ? 'eager' : 'lazy'} />
+        </figure>
+        <H>{`Me\u00a0${a.prenom} ${a.nom}`}</H>
+      </a>
+      <p>{a.titre}</p>
+    </li>
+  ))}
+</ul>

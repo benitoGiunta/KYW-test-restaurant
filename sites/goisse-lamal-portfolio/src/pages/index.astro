@@ -1,0 +1,90 @@
+---
+// Accueil : la pile des sept matières, puis index, équipe et honoraires.
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import Vignette from '../components/Vignette.astro';
+import Index from '../components/Index.astro';
+import { cabinet, matieres, avocats, avocatsDe, numero, total, nomComplet, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base>
+  <div class="pile" data-pile>
+    {matieres.map((m, i) => (
+      <div class:list={['feuille', i === 0 && 'feuille--ouverture']} id={m.id} data-feuille>
+        <article class={`panneau panneau--${m.ton} pan`} aria-labelledby={`t-${m.id}`}>
+          <div class="pan__texte">
+            {i === 0 && (
+              <Fragment>
+                <h1 class="enseigne">{cabinet.nom}<small>Avocats à Namur</small></h1>
+                <p class="joindre">
+                  <span>{adresseLigne()}</span>
+                  <a class="link" href={telHref()}>{cabinet.telephone}</a>
+                </p>
+              </Fragment>
+            )}
+            <p class="compteur"><span>{numero(i)}</span> / {total}</p>
+            <h2 class="titre" id={`t-${m.id}`}>{m.court}</h2>
+            <p class="situation">{m.resume}</p>
+            <ul class="equipe-mini" aria-label="Avocats de la matière">
+              {avocatsDe(m.id).slice(0, 1).map((a) => (
+                <li class="premier">
+                  <Vignette id={a.id} critical={i === 0} />
+                  <span>{nomComplet(a)}<small>{a.role}</small></span>
+                </li>
+              ))}
+              {avocatsDe(m.id).length > 1 && (
+                <li>
+                  <ul class="equipe-mini__autres">
+                    {avocatsDe(m.id).slice(1).map((a) => (
+                      <li><Vignette id={a.id} critical={i === 0} /><span class="sr">{nomComplet(a)}<small>{a.role}</small></span></li>
+                    ))}
+                  </ul>
+                </li>
+              )}
+            </ul>
+            <ul class="intitules">
+              {m.situations.slice(0, i === 0 ? 2 : 3).map((s) => <li>{s}</li>)}
+            </ul>
+            <div class="actions">
+              <a class="btn btn--plein" href={u(`/rendez-vous/?matiere=${m.id}`)}>Rendez-vous pour cette matière</a>
+              <a class="btn" href={u(`/matieres/${m.id}/`)}>Voir la matière<span class="sr"> : {m.nom}</span></a>
+            </div>
+          </div>
+          <Scene id={m.scene} alt={m.alt} trace={i === 0 ? 'load' : 'scroll'} />
+        </article>
+        {i === 0 && <div class="bords" aria-hidden="true">{matieres.slice(1).map((x, k) => <i class={x.ton} style={`--k:${k}`}></i>)}</div>}
+      </div>
+    ))}
+  </div>
+
+  <section class="panneau panneau--sombre bloc bloc--index" aria-labelledby="t-index">
+    <div>
+      <h2 class="titre titre--l" id="t-index" data-reveal="up">Toutes les matières</h2>
+      <p class="chapo" data-reveal="up">La part du conseil est aussi grande que celle de la défense en justice.</p>
+      <p>Fondé en 1980 par Maître Gaëtan Goisse, le cabinet a été installé à Gembloux, puis à Jambes. Il est rue Pépin 26 à Namur depuis 1991, et dispose d’un bureau à Bruxelles, boulevard Lambermont 102/1, à Schaerbeek.</p>
+      <div class="actions">
+        <a class="btn btn--plein" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+        <a class="btn" href={u('/contact/')}>Nos deux bureaux</a>
+      </div>
+    </div>
+    <Index replie />
+  </section>
+
+  <section class="panneau panneau--brun bloc" aria-labelledby="t-equipe">
+    <h2 class="titre titre--l" id="t-equipe" data-reveal="up">Les avocats</h2>
+    <ul class="bandes bandes--mini">
+      {avocats.map((a) => (
+        <li data-reveal="up"><Vignette id={a.id} /><span>{nomComplet(a)}<small>{a.role}</small></span></li>
+      ))}
+    </ul>
+    <p><a class="btn" href={u('/avocats/')}>Voir le cabinet et les avocats</a></p>
+  </section>
+
+  <section class="panneau panneau--pale bloc bloc--deux" aria-labelledby="t-honoraires">
+    <h2 class="titre titre--l" id="t-honoraires" data-reveal="up">Honoraires</h2>
+    <div>
+      <p class="chapo">Les honoraires sont calculés selon les règles usuelles. Les frais et les débours s’y ajoutent, et des provisions sont demandées.</p>
+      <p><a class="btn" href={u('/honoraires/')}>Comprendre les honoraires</a></p>
+    </div>
+  </section>
+</Base>

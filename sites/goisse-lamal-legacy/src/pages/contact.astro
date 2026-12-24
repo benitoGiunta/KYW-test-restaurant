@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import Lieux from '../components/Lieux.astro';
+import { cabinet, email, tel, matieres } from '../data/site';
+---
+<Base titre={`Contact, ${cabinet}`} description="Téléphone, e-mail et adresses du cabinet à Namur et à Bruxelles." path="contact/">
+  <section class="entete"><div class="container"><h1>Contacter le cabinet</h1><p class="lead">Namur&nbsp;: <a class="lien" href={tel.href}>{tel.txt}</a></p></div></section>
+  <section class="section"><div class="container"><Lieux niveau="h2" /></div></section>
+  <section class="section">
+    <div class="container split">
+      <div class="head"><h2>Écrire</h2></div>
+      <form class="form" id="contact" method="post" action={`mailto:${email}`} data-to={email} data-endpoint="" novalidate>
+        <div><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" aria-describedby="nom-aide" required /><span class="aide" id="nom-aide" aria-live="polite"></span></div>
+        <div><label for="courriel">E-mail</label><input id="courriel" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" aria-describedby="courriel-aide" required /><span class="aide" id="courriel-aide" data-aide="Adresse complète, avec le signe @." aria-live="polite">Adresse complète, avec le signe @.</span></div>
+        <div><label for="matiere">Matière (facultatif)</label><select id="matiere" name="matiere"><option value="">Aucune en particulier</option>{matieres.map((m) => <option value={m.slug}>{m.nom}</option>)}</select></div>
+        <div><label for="objet">Objet</label><input id="objet" name="objet" autocomplete="off" aria-describedby="objet-aide" required /><span class="aide" id="objet-aide" aria-live="polite"></span></div>
+        <div><label for="message">Message</label><textarea id="message" name="message" rows="6" aria-describedby="message-aide" required></textarea><span class="aide" id="message-aide" data-aide="Décrivez brièvement l’objet de votre demande." aria-live="polite">Décrivez brièvement l’objet de votre demande.</span></div>
+        <div><label class="accord"><input type="checkbox" id="consentement" name="consentement" aria-describedby="consentement-aide" required /><span>J’accepte que ces données servent à répondre à ma demande.</span></label><span class="aide" id="consentement-aide" aria-live="polite"></span></div>
+        <p class="garde">Ce formulaire prépare un message dans votre messagerie&nbsp;; n’y indiquez pas d’informations confidentielles.</p>
+        <div><button class="btn btn--plein" type="submit" disabled>Préparer le message</button></div>
+        <p class="secours">Si votre messagerie ne s’ouvre pas, écrivez à <a href={`mailto:${email}`}>{email}</a> ou appelez le <a href={tel.href}>{tel.txt}</a>.</p>
+        <noscript><p>Sans JavaScript, le bouton reste inactif&nbsp;: écrivez ou appelez directement.</p></noscript>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const f = document.getElementById('contact') as HTMLFormElement | null;
+  if (f) {
+    const erreurs: Record<string, string> = {
+      nom: 'Indiquez votre nom.',
+      courriel: 'Indiquez une adresse e-mail complète, avec le signe @ et le domaine.',
+      objet: 'Indiquez l’objet de votre demande.',
+      message: 'Écrivez votre message.',
+      consentement: 'Cochez cette case pour préparer le message.',
+    };
+    const champs = [...f.querySelectorAll<HTMLInputElement>('[required]')];
+    const valide = (c: HTMLInputElement) => {
+      if (c.type === 'checkbox') return c.checked;
+      if (c.type === 'email') return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.value.trim());
+      return c.value.trim() !== '';
+    };
+    const verifier = (c: HTMLInputElement) => {
+      const ok = valide(c);
+      const aide = document.getElementById(`${c.id}-aide`)!;
+      c.setAttribute('aria-invalid', String(!ok));
+      aide.textContent = ok ? (aide.dataset.aide ?? '') : erreurs[c.id];
+      aide.classList.toggle('est-erreur', !ok);
+      return ok;
+    };
+    champs.forEach((c) => {
+      if (c.type === 'checkbox') {
+        c.addEventListener('change', () => { if (c.hasAttribute('aria-invalid')) verifier(c); });
+        return;
+      }
+      c.addEventListener('blur', () => { if (c.value !== '' || c.hasAttribute('aria-invalid')) verifier(c); });
+      c.addEventListener('input', () => { if (c.getAttribute('aria-invalid') === 'true') verifier(c); });
+    });
+
+    const liste = f.elements.namedItem('matiere') as HTMLSelectElement;
+    const demandee = new URLSearchParams(location.search).get('matiere');
+    if (demandee && [...liste.options].some((o) => o.value === demandee)) liste.value = demandee;
+
+    f.querySelector('button')!.disabled = false;
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const faux = champs.filter((c) => !verifier(c));
+      if (faux.length) { faux[0].focus(); return; }
+      const d = new FormData(f);
+      const matiere = liste.value ? ` (${liste.options[liste.selectedIndex].text})` : '';
+      const corps = `${d.get('message')}\n\n${d.get('nom')}\n${d.get('email')}`;
+      location.href = `mailto:${f.dataset.to}?subject=${encodeURIComponent(`${d.get('objet')}${matiere}`)}&body=${encodeURIComponent(corps)}`;
+    });
+  }
+</script>
