@@ -4,10 +4,12 @@ import { avocats, matieres, cabinet } from '../data/site';
 const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 // Sélection en CSS seul (:has) : fonctionne sans JavaScript.
 const css = matieres.map((m) => {
-  const sel = `.rive-qui:has(#m-${m.id}:checked)`;
-  if (!m.avocats.length) return `${sel} .bande li img{filter:grayscale(1);opacity:.35}${sel} .sans-avocat{display:block}`;
+  // Sans JS : la case cochée. Avec JS : data-vue (choix courant ou aperçu au survol d'une matière).
+  const coche = `.rive-qui:has(#m-${m.id}:checked)`;
+  const sel = `.rive-qui:is([data-vue="${m.id}"],:not([data-vue]):has(#m-${m.id}:checked))`;
+  if (!m.avocats.length) return `:where(${sel} .bande li) img{filter:grayscale(1);opacity:.35}${coche} .sans-avocat{display:block}`;
   const oui = m.avocats.map((a) => `[data-a="${a}"]`).join(',');
-  return `${sel} .bande li:not(:is(${oui})) img{filter:grayscale(1);opacity:.3}${sel} .bande li:is(${oui}) span{border-top-color:var(--accent)}`;
+  return `:where(${sel} .bande li:not(:is(${oui}))) img{filter:grayscale(1);opacity:.3}:where(${sel} .bande li:is(${oui})) span{border-top-color:var(--accent)}`;
 }).join('');
 ---
 <style is:inline set:html={css}></style>
@@ -15,11 +17,12 @@ const css = matieres.map((m) => {
   <legend class="muted">Choisissez une matière : les avocats qui la citent, ou une matière proche, restent en couleur.</legend>
   <div class="choix">
     <label><input type="radio" name="matiere" id="m-toutes" checked />Toute l’équipe</label>
-    {matieres.map((m) => <label><input type="radio" name="matiere" id={`m-${m.id}`} />{m.nom}</label>)}
+    {matieres.map((m) => <label><input type="radio" name="matiere" id={`m-${m.id}`} data-avocats={m.avocats.join(' ')} />{m.nom}</label>)}
   </div>
+  <div class="bande-scroll">
   <ul class="bande">
-    {avocats.map((a) => (
-      <li data-a={a.id}>
+    {avocats.map((a, i) => (
+      <li data-a={a.id} style={`--i:${i}`} data-reveal="up" data-delay={(i * 0.06).toFixed(2)}>
         <a href={`${b}cabinet/#${a.id}`}>
           <Portrait nom={a.photo} alt="" sizes="(max-width: 900px) 42vw, 12vw" />
           <span><strong>{a.prenom} {a.nom}</strong>{a.titre}</span>
@@ -27,5 +30,7 @@ const css = matieres.map((m) => {
       </li>
     ))}
   </ul>
+  <div class="ligne-eau" aria-hidden="true"></div>
+  </div>
   <p class="sans-avocat" role="status">Aucune fiche d’avocat ne cite cette matière parmi ses préférences. Le cabinet la reprend dans sa liste : appelez le <a href={cabinet.telHref}>{cabinet.tel}</a>.</p>
 </fieldset>

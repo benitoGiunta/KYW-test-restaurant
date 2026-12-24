@@ -44,8 +44,39 @@ Théâtre : loader non (personne pressée) ; GL non (les photos se suffisent).
 10. [x] 4 woff2, 2 préchargés. 11. [x] tokens.css. 12. [x] site.css h1 à h3. 13. [x] corps ≥ 17 px. 14. [~] insécables à contrôler en phase 3 pour les montants (`white-space` tabulaire).
 15. [x] `.grid`, `.col-a/.col-b`. 16. [x] plan ci-dessus. 17. [x] h1, CTA et téléphone au premier écran (mesure 1440, 1280, 1024, 390). 18. [x] bande en `scroll-snap` sous 900 px, lignes empilées, sans débordement à 390.
 
+## Sur-utilisation de la skill (phase 2)
+19. [x] Menu mobile : `src/motion/setup.ts:31-79` (`aria-expanded`, panneau plein écran `site.css` `html.js.menu-ouvert`, Tab piégé, Échap, focus rendu). Mesure 390 : ouvert `aria-expanded=true`, focus sur « Matières », hauteur 844 ; Échap : `false`, focus sur `.menu-btn`.
+20. [x] Engine copié, `src/engine/astro.ts`, `transition:persist="curtain"` (`layouts/Base.astro:56`), `transition:animate="none"` (`Base.astro:25`). Pas de `#gl` ni de `#cursor` (ni GL ni curseur suiveur : décision).
+21. [x] Une horloge : `rive.ts` écrit par `gsap.ticker` ; grep `addEventListener('scroll')|requestAnimationFrame|setInterval` hors engine : 0.
+22. [x] Code de page dans `onPage()` avec nettoyage : `rive.ts:37` et `:124`, `setup.ts:21`, `:32` et `:72`.
+23. [x] Aucune CSS `transform` sur élément GSAP (`.curtain__panel`, `.rive`, `.panorama img`, `.bande li`, `.bande li > a`).
+24. [x] Module pilote `src/motion/rive.ts` : variable = matière choisie ou survolée (`data-vue`), `startIdle()`, influence du pointeur (la ligne penche vers la personne survolée), appelé une fois par `setup.ts`.
+25. [x] Loader : non (personne pressée), aucun composant ni `role="status"` de loader.
+26. [x] Transition du concept (eau profonde qui monte avec sa ligne de rive) : 0,75 s puis 0,85 s (`setup.ts:8-17`).
+27. [x] Intro `data-intro` sur chaque h1 (lignes SplitText) et chapo ; photo d'équipe qui se pose (`scale` 1,06 vers 1, `.panorama { overflow: clip }`) ; ligne de rive tracée sous l'en-tête des pages intérieures.
+28. [x] Aucun épinglage ni scrub (sans objet).
+29. [x] Repli statique : sans JS, sélecteur en CSS seul (`:has`) ; en réduit, ni lift ni aperçu, contenu visible (mesure : 0 élément texte caché, ni `.motion` ni Lenis).
+30. [x] Aucune copie décorative de texte.
+31. [x] Une famille d'easing (`ease.inOut` pour la rive, `ease.out` entrées, `ease.soft` pointeur) ; stagger 45 ms (lift, filtres) et 60 ms (entrée des portraits).
+32. [x] Trois traitements dans le verbe : l'eau monte dans les boutons, la ligne rejoint le mot (nav, liens texte, matières : filet rouge sous l'étiquette), la couleur revient (portraits, vignettes).
+33. [x] `:hover` sous `@media (hover: hover)` et même état sur `:focus-visible` (`site.css` § Phase 2) ; `:active` sur boutons, nav, étiquettes de matière.
+34. [x] Liens texte soulignés au repos (`:where(main, .pied) a:not([class])`).
+35. [ ] Phase 3 (`report.json`).
+36. [x] Immobilité décidée et écrite (§ Système : public en situation de stress) ; `startIdle()` pose l'état de repos.
+37. [x] Curseur natif ; au toucher, choisir une matière fait défiler la bande jusqu'à la première personne concernée (mesure 390 : `scrollLeft` 147 pour « Droit pénal »), aucun aperçu au survol.
+38. [x] Pas de blur animé, pas de `box-shadow` au scroll (seulement au survol d'une étiquette), pas de `will-change`.
+39. [x] Réduit : pas de Lenis, pas de loader ni de scrub, transitions CSS ramenées à 0,01 ms (`engine.css:104`).
+40. [x] GL : sans objet, décision écrite (Concept Card « GL non »).
+41. [x] Sans objet.
+44. [x] Lien d'évitement en premier (`Base.astro:55`), anneau de focus accent (`site.css:13`), clair sur l'eau (`.eau :focus-visible`).
+45. [ ] Phase 3 (contraste mesuré).
+46. [x] Tout le texte est du HTML.
+47. [x] Étiquettes 44 px, « Prendre rendez-vous » et « Appeler » 44 px (`.btn`, `.head-tel`).
+
+Signature (phase 2) : choisir une matière fait remonter sur la rive les avocats qui la citent (les autres s'écartent de 12 px et passent en gris, 45 ms de décalage), la ligne d'eau se resserre de la première à la dernière personne concernée ; au survol d'une étiquette (pointeur fin), la rive montre l'aperçu, rendu au choix courant en sortie.
+
 ## Hypothèses et écarts
-- Nom écrit « BDS Avocats » (le site écrit « BDS – Avocats » ; les tirets demi-cadratins sont interdits).
+- Nom écrit « BDS Avocats » (le site du cabinet sépare les deux mots par un tiret demi-cadratin, interdit ici).
 - « Huit avocats » : huit fiches ; la photo d'équipe montre neuf personnes, aucune n'est nommée sur cette photo.
 - Base KYN (Damien Philippot, rue Henri Lecocq) différente du site : le site fait foi ; seul le BCE de la base figure aux mentions.
 - Non repris : « consultation gratuite » (non confirmée), « expertise », comptes bancaires, renvoi à l'article 459 (référence douteuse).
