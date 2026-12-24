@@ -51,7 +51,7 @@ export const matieres: Matiere[] = [
       { titre: 'Cohabitation légale', texte: 'Par exemple le sort du bail commun.' },
       { titre: 'Enfants', texte: 'Filiation, autorité parentale, hébergement principal, accessoire, alterné ou égalitaire, parts contributives, frais extraordinaires, allocations familiales, choix de l’école, droit aux relations personnelles.' },
       { titre: 'Successions', texte: 'Donations et avantages consentis du vivant.' },
-      { titre: 'Familles recomposées', texte: 'Les questions propres aux familles recomposées.' },
+      { titre: 'Familles recomposées', texte: 'Place du beau-parent, articulation des autorités parentales, obligations alimentaires croisées, patrimoine et succession.' },
     ] },
   { id: 'etrangers', court: 'Administratif et étrangers', nom: 'Droit administratif et droit des étrangers',
     texte: 'Me Jean Boudry accompagne chaque étape des démarches : demande initiale, renouvellement ou recours contre une décision administrative.',

@@ -44,7 +44,7 @@ export const matieres: Matiere[] = [
     slug: 'roulage-circulation-routiere',
     nom: 'Roulage et circulation routière',
     court: 'Tribunal de police, infractions, accidents et indemnisation.',
-    intro: 'Le cabinet défend vos intérêts dans les situations de roulage et de circulation routière.',
+    intro: 'Le cabinet intervient en matière de roulage et de circulation routière.',
     blocs: [
       { titre: 'Code de la route', texte: 'Nous vous assistons ou vous représentons devant le Tribunal de police ou le Tribunal correctionnel.', liste: ['Non-respect des signaux, excès de vitesse, priorités', 'Défaut d’assurance, défaut d’immatriculation', 'Ceinture, téléphone au volant', 'Imprégnation alcoolique et ivresse'] },
       { titre: 'Accident de roulage : la victime', texte: 'Demande d’indemnisation du dommage matériel ou moral et de l’incapacité.' },
@@ -67,7 +67,7 @@ export const matieres: Matiere[] = [
     slug: 'droit-etranger',
     nom: 'Droit administratif et droit des étrangers',
     court: 'Séjour, regroupement familial, asile, recours, nationalité.',
-    intro: 'Maître Jean Boudry vous accompagne dans vos démarches : demande initiale, renouvellement ou recours contre une décision administrative.',
+    intro: 'Maître Jean Boudry intervient pour une demande initiale, un renouvellement ou un recours contre une décision administrative.',
     blocs: [
       { titre: 'Séjour et titre de séjour', liste: ['Études', 'Raisons professionnelles : permis de travail, carte bleue européenne, travailleurs indépendants', 'Séjour humanitaire (9bis) ou médical (9ter)', 'Prolongation ou renouvellement', 'Regroupement familial'] },
       { titre: 'Protection internationale', liste: ['Statut de réfugié ou protection subsidiaire auprès du CGRA (Commissariat général aux réfugiés et aux apatrides)', 'Recours devant le Conseil du Contentieux des Étrangers'] },

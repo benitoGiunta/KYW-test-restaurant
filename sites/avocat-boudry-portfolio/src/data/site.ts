@@ -59,7 +59,7 @@ export const matieres: Matiere[] = [
   "id": "roulage",
   "nom": "Roulage et circulation routière",
   "court": "Roulage",
-  "resume": "Le cabinet défend vos intérêts dans les situations de roulage et de circulation routière.",
+  "resume": "Le cabinet intervient dans les situations de roulage et de circulation routière.",
   "situations": [
    "Citation devant le Tribunal de police ou le Tribunal correctionnel",
    "Non-respect des signaux, excès de vitesse, défaut d’assurance, défaut d’immatriculation, ceinture, téléphone au volant, priorités, imprégnation alcoolique et ivresse",
@@ -120,7 +120,7 @@ export const matieres: Matiere[] = [
   "id": "etrangers",
   "nom": "Droit administratif et droit des étrangers",
   "court": "Droit des étrangers",
-  "resume": "Demande initiale, renouvellement ou recours contre une décision administrative : Maître Jean Boudry vous accompagne à chaque étape. En droit des étrangers, le cabinet traite des dossiers de clients établis dans toute la Belgique.",
+  "resume": "Le cabinet intervient pour une demande initiale, un renouvellement ou un recours contre une décision administrative. En droit des étrangers, le cabinet traite des dossiers de clients établis dans toute la Belgique.",
   "situations": [
    "Séjour : études, raisons professionnelles (permis de travail, carte bleue européenne, travailleurs indépendants), humanitaire (9bis), médical (9ter), prolongation ou renouvellement",
    "Regroupement familial",
