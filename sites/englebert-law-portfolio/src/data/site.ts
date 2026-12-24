@@ -87,7 +87,7 @@ export const cabinet = [
 
 export const publications = [
   { date: '9 mai 2025', titre: 'Le délit de presse, la compétence du jury d’assises et la tentation d’y échapper', note: 'Note sous l’arrêt de la Cour de cassation du 19 janvier 2022, Revue Critique de Jurisprudence Belge (2025-2026/1).' },
-  { date: '1 mai 2025', titre: 'Liberté d’expression : chronique de jurisprudence de la Cour européenne des droits de l’homme', note: 'Pour la revue Auteurs & Media.' },
+  { date: '1er mai 2025', titre: 'Liberté d’expression : chronique de jurisprudence de la Cour européenne des droits de l’homme', note: 'Pour la revue Auteurs & Media.' },
   { date: '21 décembre 2022', titre: 'Liberté d’expression : contours et sanction en cas d’abus', note: 'Le Pli Juridique n° 62 (2022/4).' },
   { date: '20 décembre 2022', titre: 'La régulation des contenus haineux sur les réseaux sociaux', note: 'Ouvrage publié sous la direction scientifique de Jacques Englebert, Anthémis, 2022.' },
   { date: '15 décembre 2022', titre: 'La course folle de la désinformation', note: 'Article dans Espace de liberté, le magazine du Centre d’Action Laïque.' },

@@ -104,3 +104,11 @@ Test de généricité : un modèle générique mettrait du marine et or, une bal
 58-60. [x] Grep déontologie lu, robots partout, pied KYW exigé par le build, audit 0 FAIL.
 61-62. [ ] Deux passes à critique neuf : non faites (auto-notation).
 63. [ ] Scores sous 8 en Design et Creativity (auto-notation) ; accessoire retiré : scrub du nom du pied (les mentions antérieures de ce scrub sont caduques).
+
+## Révision 1 (24/12/2026)
+
+Remplace les valeurs de mouvement ci-dessus : mot du h1 barre fermée dès le premier rendu puis levée en CSS (0,15 s + 0,6 s), une fois par session ; transition des barres 0,28 s + 0,32 s (stagger 30 ms) ; moteur modifié (ancres et retour arrière). En-tête mobile sur une rangée avec « Appeler ».
+
+## Révision 2 (24/12/2026)
+
+Ancres « # » interceptées avant le routeur (`engine/scroll.ts`, sans `anchors: true` de Lenis) ; en-tête réduit sous 340 px.

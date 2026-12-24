@@ -35,6 +35,7 @@ export function setupTrait() {
 
     // 1. Mots caviardés : celui du premier écran joue avec l'intro, les autres à leur entrée.
     document.querySelectorAll<HTMLElement>('[data-trait]').forEach((el) => {
+      if (el.closest('h1')) return; // premier écran : découvert en CSS dès le premier rendu (base.css)
       const haut = el.getBoundingClientRect().top < innerHeight * 0.85;
       if (haut) intro.add(lever(el), 0.25);
       else {
