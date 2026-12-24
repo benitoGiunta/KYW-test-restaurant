@@ -43,7 +43,6 @@ export const avocates: Membre[] = [
   {
     nom: 'Hélène Gribomont', titre: 'Avocate collaboratrice',
     email: 'helene.gribomont@avocat.be',
-    photo: { src: 'photos/gribomont.webp', w: 267, h: 360 },
   },
   {
     nom: 'Rosalie Dognies', titre: 'Avocate collaboratrice',

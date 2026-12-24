@@ -47,7 +47,7 @@ export const site = {
   equipe: [
     {
       nom: 'Margaux Gilloteaux', role: 'Juriste',
-      texte: 'Droit administratif et droit des étrangers : recours contre les décisions administratives, séjour, séjour lié au travail, regroupement familial.',
+      texte: 'Droit administratif et droit des étrangers\u00a0: recours contre les décisions administratives, séjour, séjour lié au travail, regroupement familial.',
       langues: ['français', 'anglais', 'espagnol'], photo: 'photos/margaux-gilloteaux.webp',
     },
     { nom: 'Marie-Frédérique Biernaux', role: 'Assistante sociale et sociologue', texte: null, langues: [], photo: null },

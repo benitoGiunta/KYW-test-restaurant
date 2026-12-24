@@ -34,7 +34,7 @@ export const equipe = [
 export const matieres = [ // mots de A ; avocates : pages personnelles
   { id: 'famille', nom: 'Droit de la famille', situations: ['Divorce', 'Hébergement et mesures alimentaires relatives aux enfants', 'Reconnaissance ou contestation de paternité, de maternité'], avocates: ['Juliette Richir', 'Violaine Velle'] },
   { id: 'jeunesse', nom: 'Droit de la jeunesse', situations: ['Mineur en danger', 'Mineur auteur de faits qualifiés infraction', 'Audition d’enfant'], avocates: ['Juliette Richir', 'Violaine Velle'] },
-  { id: 'etrangers', nom: 'Droit des étrangers', situations: ['Droits du mineur étranger non accompagné (MENA)', 'Asile et protection subsidiaire', 'Séjours : regroupement familial, régularisation pour raisons humanitaires ou médicales', 'Aide sociale (Fedasil, CPAS)'], avocates: ['Juliette Richir', 'Violaine Velle'] },
+  { id: 'etrangers', nom: 'Droit des étrangers', situations: ['Droits du mineur étranger non accompagné (MENA)', 'Asile et protection subsidiaire', 'Séjours : regroupement familial, régularisation pour raisons humanitaires ou médicales', 'Aide sociale (Fedasil, CPAS)'], avocates: ['Juliette Richir', 'Violaine Velle'] },
   { id: 'penal', nom: 'Droit pénal', situations: ['Infractions', 'Circulation routière'], avocates: ['Violaine Velle'] },
 ];
 
@@ -44,7 +44,7 @@ export const etapes = [ // A, processus
   { titre: 'Nous définissons la suite', texte: 'Nous convenons de la manière de travailler. Avant toute action, vous recevez une convention d’honoraires reprenant les tarifs.' },
 ];
 
-export const premierRdv = 'Ce premier rendez-vous peut être gratuit si vous êtes dans les conditions pour bénéficier de l’aide juridique totalement gratuite ; dans ce cas, l’intégralité des documents doit être envoyée au préalable par e-mail. Sinon, le tarif de cet entretien vous est communiqué au préalable, ainsi que la convention d’honoraires.'; // A
+export const premierRdv = 'Ce premier rendez-vous peut être gratuit si vous êtes dans les conditions pour bénéficier de l’aide juridique totalement gratuite ; dans ce cas, l’intégralité des documents doit être envoyée au préalable par e-mail. Sinon, le tarif de cet entretien vous est communiqué au préalable, ainsi que la convention d’honoraires.'; // A
 
 export const engagements = [ // P, A
   { titre: 'Un réseau psychosocial', texte: 'Les enjeux juridiques touchent souvent à la vie personnelle. Le cabinet collabore avec des assistants sociaux, des psychologues, des médiateurs et d’autres professionnels, dans ses bureaux ou à l’extérieur.' },
