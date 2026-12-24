@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { matieres, cabinet, telHref, adresseLigne } from '../data/site';
+---
+<Base title="Rendez-vous" description="Prendre rendez-vous avec un avocat de THALES Namur, par téléphone ou par e-mail.">
+  <section class="entete" data-ton="paille">
+    <div class="wrap">
+      <h1>Prendre rendez-vous</h1>
+      <p class="lead">Par téléphone ou par e-mail, à notre bureau, {adresseLigne}.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={telHref}>{cabinet.telephone}</a>
+        <a class="btn" href={`mailto:${cabinet.email}`}>{cabinet.email}</a>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap duo">
+      <form class="form" method="post" action={`mailto:${cabinet.email}`} data-formulaire data-email={cabinet.email}>
+        <h2 class="section__title">Préparer un e-mail</h2>
+        <label>Votre nom<input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Votre téléphone<input type="tel" name="telephone" autocomplete="tel" /></label>
+        <label>Matière
+          <select name="matiere">
+            <option value="">À préciser avec le cabinet</option>
+            {matieres.map((m) => <option value={m.id}>{m.nom}</option>)}
+          </select>
+        </label>
+        <label>Objet de votre demande, en quelques mots<textarea name="objet" rows="4"></textarea></label>
+        <p class="mise-en-garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles. Décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+        <button type="submit" class="btn btn--primary" disabled>Ouvrir le message</button>
+        <p class="form__etat" role="status" data-etat></p>
+        <noscript><p>Sans JavaScript, appelez le {cabinet.telephone} ou écrivez à {cabinet.email}.</p></noscript>
+      </form>
+      <div class="prose">
+        <h2 class="section__title">Les honoraires</h2>
+        <p>L’avocat informe son client, dès le premier rendez-vous, de la méthode de calcul de ses honoraires, frais et débours. Posez la question à la prise de rendez-vous.</p>
+        <p>Si vous avez une assurance protection juridique, vérifiez auprès de votre assureur si elle couvre votre demande.</p>
+      </div>
+    </div>
+  </section>
+  <script>
+    import { onPage } from '../engine';
+    onPage(() => {
+      const f = document.querySelector<HTMLFormElement>('[data-formulaire]');
+      if (!f) return;
+      const bouton = f.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      const select = f.querySelector<HTMLSelectElement>('select')!;
+      const choix = new URLSearchParams(location.search).get('matiere');
+      if (choix && [...select.options].some((o) => o.value === choix)) select.value = choix;
+      bouton.disabled = false;
+      const envoyer = (e: Event) => {
+        e.preventDefault();
+        const d = new FormData(f);
+        const matiere = select.value ? select.options[select.selectedIndex].text : '';
+        const sujet = matiere ? `Rendez-vous : ${matiere}` : 'Demande de rendez-vous';
+        const corps = [`Nom : ${d.get('nom')}`, `Téléphone : ${d.get('telephone')}`, '', String(d.get('objet') ?? '')].join('\n');
+        f.querySelector<HTMLElement>('[data-etat]')!.textContent = `Votre messagerie s’ouvre avec le message préparé : relisez-le puis envoyez-le. Si rien ne s’ouvre, écrivez à ${f.dataset.email}.`;
+        location.href = `mailto:${f.dataset.email}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+      };
+      f.addEventListener('submit', envoyer);
+      return () => f.removeEventListener('submit', envoyer);
+    });
+  </script>
+</Base>

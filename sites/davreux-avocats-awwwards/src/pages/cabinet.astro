@@ -1,0 +1,55 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import salle from '../assets/photos/08-salle-reunion-logo.jpg';
+import { cabinet, avocats } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base titre="Le cabinet et les avocats" description="Les cinq avocats de THALES à Namur : barreau, parcours, langues, matières et adresse e-mail de chacun. Cabinet établi à Bruxelles, Anvers et Namur.">
+  <section class="tete wrap">
+    <h1 class="display" data-intro data-split="lines">Le cabinet</h1>
+    <p class="enonce__texte">{cabinet.presentation}</p>
+  </section>
+
+  <section class="salle wrap" aria-label="Organisation du cabinet">
+    <figure data-reveal="clip">
+      <Picture src={salle} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]} sizes="(min-width: 900px) 62vw, 100vw" alt="Salle de réunion : une longue table, des chaises et le logo THALES au mur" loading="eager" />
+    </figure>
+    <ul class="faits">
+      <li>{cabinet.bureaux}</li>
+      <li>{cabinet.associes}</li>
+      <li>{cabinet.langues}</li>
+      <li>{cabinet.reseaux}</li>
+    </ul>
+  </section>
+
+  <section class="fiches wrap" aria-labelledby="fiches-t">
+    <h2 id="fiches-t" class="titre" data-split="lines">Les avocats à Namur</h2>
+    {avocats.map((a) => (
+      <article class="fiche" id={a.id}>
+        <div class="fiche__image"><Portrait a={a} /></div>
+        <div class="fiche__corps">
+          <h3>Me&nbsp;{a.prenom} {a.nom}</h3>
+          <p class="fiche__statut">{a.statut}</p>
+          <p>{a.bio}</p>
+          <ul class="fiche__formation">{a.formation.map((f) => <li>{f}</li>)}</ul>
+          <p>Langues : {a.langues.toLowerCase()}</p>
+          <p><a class="lien" href={`mailto:${a.email}`}>{a.email}</a></p>
+        </div>
+        <div class="fiche__matieres">
+          <h4>Matières</h4>
+          <ul>{a.matieres.map((m) => <li>{m}</li>)}</ul>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="suite wrap" aria-labelledby="suite-t">
+    <h2 id="suite-t" class="titre" data-split="lines">Rencontrer un avocat</h2>
+    <div class="actions">
+      <a class="btn btn--plein" href={u('rendez-vous/')}>Prendre rendez-vous</a>
+      <a class="btn" href={`tel:${cabinet.tel}`}>{cabinet.telAff}</a>
+    </div>
+  </section>
+</Base>

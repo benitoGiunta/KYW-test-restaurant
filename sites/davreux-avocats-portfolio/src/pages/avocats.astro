@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { avocats, matieresDe, nomComplet, statut, presentation, liens } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="Les avocats" description="Les cinq avocats du bureau de Namur de THALES : parcours, matières, langues et e-mail de chacun.">
+  <section class="entete" data-ton="menthe">
+    <div class="wrap">
+      <h1>Les cinq avocats du bureau de Namur</h1>
+      <p class="lead">{presentation.associes}</p>
+    </div>
+  </section>
+  <div class="wrap">
+    {avocats.map((a) => (
+      <section class="fiche" id={a.id} aria-labelledby={`t-${a.id}`}>
+        <div data-reveal="clip"><Photo src={a.photo.fichier} alt={`Portrait de ${nomComplet(a)}`} l={a.photo.l} h={a.photo.h} eager={a === avocats[0]} /></div>
+        <div>
+          <h2 id={`t-${a.id}`}>{nomComplet(a)}</h2>
+          <p class="equipe__statut">{statut(a)}</p>
+          {a.parcours.map((t) => <p>{t}</p>)}
+          <p>Langues : {a.langues.join(', ')}.</p>
+          <p><a class="link seul" href={`mailto:${a.email}`}>{a.email}</a></p>
+          <h3>Matières</h3>
+          <ul class="puces">{matieresDe(a).map((m) => <li><a href={u(`/matieres/${m.id}/`)}>{m.nom}</a></li>)}</ul>
+        </div>
+      </section>
+    ))}
+    <p class="section"><a class="link seul" href={liens.annuaire} rel="noopener">Annuaire des avocats (AVOCATS.BE)</a></p>
+  </div>
+</Base>

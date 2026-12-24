@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+import { matieres, avocats, avocatsDe, nomComplet, autresDomaines } from '../../data/site';
+import { u } from '../../lib/url';
+---
+<Base title="Matières" description="Les matières pratiquées par les avocats de THALES Namur, et l’avocat qui traite chacune.">
+  <section class="entete" data-ton="ciel">
+    <div class="wrap">
+      <h1>Les matières pratiquées à Namur</h1>
+      <p class="lead">Chaque matière, avec les avocats du bureau de Namur qui la pratiquent.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <div class="filtre" data-filtre>
+        <p id="filtre-titre">Voir les matières d’un avocat</p>
+        <div class="filtre__choix" role="group" aria-labelledby="filtre-titre">
+          <button type="button" class="btn" data-qui="" aria-pressed="true">Tous les avocats</button>
+          {avocats.map((a) => <button type="button" class="btn" data-qui={a.id} aria-pressed="false">{nomComplet(a)}</button>)}
+        </div>
+        <p role="status" data-total>{matieres.length} matières</p>
+      </div>
+      <dl class="table">
+        {matieres.map((m) => (
+          <>
+            <dt data-avocats={m.avocats.join(' ')}><a class="link seul" href={u(`/matieres/${m.id}/`)}>{m.nom}</a></dt>
+            <dd>{avocatsDe(m).map(nomComplet).join(', ')}</dd>
+          </>
+        ))}
+      </dl>
+    </div>
+  </section>
+  <script>
+    import { gsap } from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    import { onPage, ease, prefersReducedMotion } from '../../engine';
+    onPage(() => {
+      const zone = document.querySelector<HTMLElement>('[data-filtre]');
+      if (!zone) return;
+      const boutons = [...zone.querySelectorAll<HTMLButtonElement>('[data-qui]')];
+      const lignes = [...document.querySelectorAll<HTMLElement>('dt[data-avocats]')];
+      const total = zone.querySelector<HTMLElement>('[data-total]')!;
+      const ctrl = new AbortController();
+      boutons.forEach((b) => b.addEventListener('click', () => {
+        const qui = b.dataset.qui!;
+        boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        const vues: HTMLElement[] = [];
+        lignes.forEach((dt) => {
+          const dd = dt.nextElementSibling as HTMLElement;
+          const garde = !qui || dt.dataset.avocats!.split(' ').includes(qui);
+          dt.hidden = dd.hidden = !garde;
+          if (garde) vues.push(dt, dd);
+        });
+        total.textContent = `${vues.length / 2} matières`;
+        ScrollTrigger.refresh();
+        if (!prefersReducedMotion()) gsap.from(vues, { x: -16, opacity: 0, duration: 0.4, stagger: 0.012, ease: ease.out, overwrite: true, clearProps: 'transform,opacity' });
+      }, { signal: ctrl.signal }));
+      return () => ctrl.abort();
+    });
+  </script>
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title" data-split="lines">Les autres domaines du cabinet THALES</h2>
+      <p class="lead">THALES, à Bruxelles, Anvers et Namur, traite aussi ces domaines.</p>
+      <ul class="puces">{autresDomaines.map((d) => <li><a href={d.url} rel="noopener">{d.nom}</a></li>)}</ul>
+    </div>
+  </section>
+</Base>
