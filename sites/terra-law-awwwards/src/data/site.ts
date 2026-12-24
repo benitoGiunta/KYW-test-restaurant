@@ -18,7 +18,7 @@ export const adresse = `${cabinet.rue}, ${cabinet.cp} ${cabinet.ville}`;
 export const structures = [
   ['Terra Law, SRL', '1039.337.479'],
   ['JBE LAW, SRL (Julien Bouillard)', '0693.703.220'],
-  ['Gautier Beaujean, SRL', '0766.942.574'],
+  ['Société de Me Gautier Beaujean', '0766.942.574'],
   ['Sophie BAUDOIN Avocate, SRL', '1035.072.548'],
 ];
 export const liens = {

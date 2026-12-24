@@ -81,7 +81,7 @@ export const partiel: Record<string, Record<string, string>> = {
 // Deux billets portent le même titre sur le site du cabinet : un seul est listé.
 export const actualites = donnees.publications
   .filter((p) => !p.url.endsWith('-2019-2/'))
-  .map((p) => ({ ...p, titre: nb(p.titre.replace(/(\S)\?$/, '$1 ?')) }));
+  .map((p) => ({ ...p, titre: nb(p.titre.replace(/(\S)\?$/, '$1 ?').replace(/CoDT:/, 'CoDT\u00a0:').replace(/d([’'])Etat/, 'd$1État')) }));
 export const dateFr = (d: string) =>
   new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(`${d}T12:00:00Z`)).replace(/^1 /, '1er ');
