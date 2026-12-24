@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import Lettre from '../components/Lettre.astro';
+import Memo from '../components/Memo.astro';
+import Visage from '../components/Visage.astro';
+import Duo from '../components/Duo.astro';
+import { memos } from '../data/memos';
+import { cabinet, avocates, matieres, adresseLigne } from '../data/site';
+import { u } from '../lib/url';
+import { paver, estimation } from '../lib/paves';
+import { GLYPHES } from '../lib/glyphes';
+
+// Ordre de la mosaïque : les associées, les matières par groupe, puis les publications.
+type Item = { t: 'memo'; i: number } | { t: 'visage'; i: number } | { t: 'duo' | 'acces' | 'rdv' | 'publications' };
+const items: Item[] = [{ t: 'duo' }, { t: 'visage', i: 0 }, { t: 'visage', i: 1 }];
+// Sur l'accueil : toutes les matières et quatre publications (titres entiers, signés par Me Preumont seule) ;
+// la liste complète reste sur sa page.
+const choix = ['p-1', 'p-17', 'p-25', 'p-26'];
+const accueil = memos.filter((m) => m.type === 'matiere' || choix.includes(m.id));
+let publi = false;
+memos.forEach((m, i) => {
+  if (!accueil.includes(m)) return;
+  if (m.id === `m-${matieres[4].id}`) items.push({ t: 'acces' });
+  if (m.type === 'publication' && !publi) { publi = true; items.push({ t: 'rdv' }, { t: 'publications' }); }
+  items.push({ t: 'memo', i });
+});
+const ordre = new Map(items.flatMap((it, o) => (it.t === 'memo' ? [[memos[it.i].id, o] as [string, number]] : [])));
+
+// Premier rendu : estimation ; scripts/noms.ts recompose par mesure.
+const mot = [...'ARCIS'];
+const paves = paver(mot.map((l) => GLYPHES[l]), accueil.map((m) => ({ id: m.id, titre: m.titre, faq: false })), estimation(85, 98));
+const pris = new Set(paves.map((p) => p.id));
+---
+<Base>
+  <div data-nom data-matiere="accueil">
+    <section class="nom">
+      <div class="nom__paves">
+        <div class="nom__ligne">{[0, 1, 2].map((i) => <Lettre glyphe={mot[i]} index={i} paves={paves} ordre={ordre} creux />)}</div>
+        <div class="nom__ligne nom__ligne--2">{[3, 4].map((i) => <Lettre glyphe={mot[i]} index={i} paves={paves} ordre={ordre} creux />)}</div>
+      </div>
+      <div class="nom__plein" aria-hidden="true">
+        {mot.map((l) => <div class="lettre">{GLYPHES[l].flatMap((ligne, r) => [...ligne].map((v, col) => v === '1' && <span class="pave pave--plein" style={`grid-area:${r + 1}/${col + 1}`}></span>))}</div>)}
+      </div>
+      <div class="nom__accroche">
+        <h1 class="nom__slogan">{cabinet.nom}, avocates à Namur</h1>
+        <p>{cabinet.accroche}. Hélène Preumont et Coralie Devies, au barreau de Namur.</p>
+      </div>
+      <div class="nom__cles" data-cles></div>
+    </section>
+
+    <h2 class="sr-only">Les associées, les matières et les publications</h2>
+    <section class="mosaique" data-reserve>
+      {items.map((it, o) => {
+        if (it.t === 'memo') return pris.has(memos[it.i].id) ? null : <Memo memo={memos[it.i]} o={o} />;
+        if (it.t === 'duo') return <Duo o={o} prio />;
+        if (it.t === 'visage') { const a = avocates[it.i]; return <Visage nom={a.nom} role="Avocate, associée fondatrice" photo={a.photo} href={u(`/avocates/#${a.id}`)} o={o} />; }
+        if (it.t === 'acces') return <a class="tuile t-info" data-o={o} href={u('/contact/')}><h3>Venir au cabinet</h3><p>{adresseLigne()}</p><span>Au pied de la citadelle</span></a>;
+        if (it.t === 'publications') return <a class="tuile t-info t-publications" data-o={o} href={u('/publications/')}><h3>Publications</h3><p>Articles et ouvrages de Maître Hélène Preumont, de 2014 à 2020.</p><span>Toute la liste</span></a>;
+        return <a class="tuile t-rdv" data-o={o} href={u('/rendez-vous/')}><h3>Premier contact</h3><p>Par téléphone, par e-mail ou avec le formulaire.</p><span>Demander un rendez-vous</span></a>;
+      })}
+      <div class="tuile t-fin" data-o={items.length}>
+        <p>Appelez ou écrivez à l’une des deux associées</p>
+        <a class="btn btn--citron" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+      </div>
+    </section>
+    <section class="bloc wrap colonnes">
+      <div>
+        <h2>Le cabinet</h2>
+        <p>{cabinet.presentation}</p>
+      </div>
+      <div>
+        <h2>Notre nom</h2>
+        {cabinet.histoire.map((t) => <p>{t}</p>)}
+      </div>
+      <div>
+        <h2>Notre façon de travailler</h2>
+        {cabinet.engagements.map((t) => <p>{t}</p>)}
+        <ul class="puces">{cabinet.valeurs.map((v) => <li>{v}</li>)}</ul>
+      </div>
+    </section>
+  </div>
+</Base>
+<script src="../scripts/noms.ts"></script>

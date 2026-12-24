@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import { avocates, cabinet, liens } from '../data/site';
+---
+<Base titre="Rendez-vous" description="Prendre rendez-vous avec ARCIS à Namur : lignes directes et e-mails de Me Preumont et Me Devies, adresse Rue du Lombard 21 et aide juridique.">
+  <section class="ouverture wrap">
+    <h1 class="display" data-split="lines" data-intro>Rendez-vous</h1>
+    <p class="chapo">Appelez ou écrivez directement à l’avocate de votre choix.</p>
+  </section>
+
+  <section class="lignes wrap" id="appeler" aria-label="Lignes directes">
+    {avocates.map((a) => (
+      <div class="ligne">
+        <h2>{a.court}</h2>
+        <p class="ligne__tel"><a class="tel" href={`tel:${a.tel}`}>{a.telAff}</a></p>
+        <p><a class="lien" href={`mailto:${a.email}`}>{a.email}</a></p>
+        {a.whatsapp && <p><a class="lien" href={a.whatsapp} rel="noopener">Écrire sur WhatsApp</a></p>}
+      </div>
+    ))}
+  </section>
+
+  <section class="bloc venir wrap" aria-labelledby="venir-titre">
+    <h2 id="venir-titre" class="display">Venir au cabinet</h2>
+    <div>
+      <address class="grande">{cabinet.rue}<br />{cabinet.ville}</address>
+      <p>Au pied de la citadelle de Namur.</p>
+      <p><a class="btn" href={cabinet.itineraire} rel="noopener">Voir le plan (OpenStreetMap)</a></p>
+    </div>
+  </section>
+
+  <section class="bloc frais wrap" aria-labelledby="frais-titre">
+    <h2 id="frais-titre" class="display">Honoraires et aide juridique</h2>
+    <div>
+      <p>L’avocat informe le client, dès le premier rendez-vous, de la méthode de calcul de ses honoraires, frais et débours. Une assurance protection juridique peut intervenir : vérifiez votre contrat.</p>
+      <p>Les deux avocates acceptent d’intervenir dans le cadre de l’aide juridique. L’aide juridique de première ligne, faite de premiers conseils, est gratuite. En deuxième ligne, un avocat est désigné par le Bureau d’aide juridique (BAJ) de Namur ; elle est gratuite ou partiellement gratuite selon les revenus.</p>
+      <p><a class="lien lien--seul" href={liens.aide} rel="noopener">Conditions de l’aide juridique sur AVOCATS.BE</a></p>
+    </div>
+  </section>
+
+  <section class="bloc ecrire wrap" aria-labelledby="ecrire-titre">
+    <h2 id="ecrire-titre" class="display">Préparer un e-mail</h2>
+    <form method="post" action={`mailto:${avocates[0].email}`} data-mail>
+      <label for="f-qui">Destinataire</label>
+      <select id="f-qui" name="qui">{avocates.map((a) => <option value={a.email}>{a.nom}</option>)}</select>
+      <label for="f-nom">Votre nom</label>
+      <input id="f-nom" name="nom" autocomplete="name" required />
+      <label for="f-tel">Votre numéro de téléphone (facultatif)</label>
+      <input id="f-tel" name="tel" type="tel" autocomplete="tel" />
+      <label for="f-objet">Objet de votre demande, en quelques mots</label>
+      <textarea id="f-objet" name="objet" rows="4" required></textarea>
+      <p class="garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+      <button class="btn btn--plein" type="submit" disabled>Ouvrir mon e-mail</button>
+      <noscript><p>Sans JavaScript, appelez le cabinet ({avocates.map((a) => a.telAff).join(' ou ')}) ou écrivez à {avocates.map((a) => a.email).join(' ou ')}.</p></noscript>
+    </form>
+  </section>
+  <script>
+    document.addEventListener('astro:page-load', () => {
+      const f = document.querySelector<HTMLFormElement>('form[data-mail]');
+      if (!f || f.dataset.pret) return;
+      f.dataset.pret = '1';
+      f.querySelector('button')!.disabled = false;
+      f.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const d = new FormData(f);
+        const v = (k: string) => String(d.get(k) ?? '').trim();
+        const corps = [v('objet'), '', v('nom'), v('tel')].join('\r\n').trim();
+        location.href = `mailto:${v('qui')}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+      });
+    });
+  </script>
+</Base>

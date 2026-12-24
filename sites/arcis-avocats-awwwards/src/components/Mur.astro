@@ -1,0 +1,29 @@
+---
+// Le mur des matières : trois assises, une pierre par matière. Le filtre marche sans script (:has).
+import { groupes, avocates } from '../data/site';
+import { u } from '../lib/url';
+const nomCourt = (n: string) => avocates.find((a) => a.nom === n)!.court;
+const cle = (n: string) => avocates.find((a) => a.nom === n)!.cle;
+---
+<div class="mur">
+  <fieldset class="filtre">
+    <legend>Éclairer les matières de</legend>
+    <label><input type="radio" name="qui" value="tout" checked /><span>Tout le cabinet</span></label>
+    {avocates.map((a) => <label><input type="radio" name="qui" value={a.cle} /><span>{a.court}</span></label>)}
+  </fieldset>
+  {groupes.map((g) => (
+    <div class="assise">
+      <h3 class="assise__nom">{g.nom}</h3>
+      <ul>
+        {g.matieres.map((m) => (
+          <li class:list={['pierre', ...m.qui.map((n) => `est-${cle(n)}`)]} style={`--l:${m.nom.length}`}>
+            <a href={u(`matieres/#${m.id}`)}>
+              <span class="pierre__nom">{m.nom}</span>
+              <span class="pierre__qui">{m.qui.length ? m.qui.map(nomCourt).join(' · ') : 'Cabinet ARCIS'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>

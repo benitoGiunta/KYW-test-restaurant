@@ -1,0 +1,60 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Mur from '../components/Mur.astro';
+import { cabinet, avocates, credit, matieresDe } from '../data/site';
+import { u } from '../lib/url';
+import duo from '../assets/photos/02-duo-robes.webp';
+import hpImg from '../assets/photos/06-portrait-preumont.webp';
+import cdImg from '../assets/photos/05-portrait-devies.webp';
+const portraits: Record<string, ImageMetadata> = { hp: hpImg, cd: cdImg };
+---
+<Base titre="Avocates à Namur" description="ARCIS, cabinet de Me Hélène Preumont et Me Coralie Devies, Rue du Lombard 21 à Namur : droit social, droit civil, roulage, entreprises et insolvabilité.">
+  <section class="hero wrap">
+    <div class="hero__texte">
+      <h1 class="display" data-split="lines" data-intro>Deux avocates au pied de la citadelle.</h1>
+      <p class="chapo">Me&nbsp;Hélène Preumont et Me&nbsp;Coralie Devies, à Namur : droit social, droit civil, roulage, entreprises et insolvabilité.</p>
+      <p class="actions">
+        <a class="btn btn--plein" href={u('rendez-vous/')}>Prendre rendez-vous</a>
+        <a class="btn" href={u('matieres/')}>Trouver ma matière</a>
+      </p>
+    </div>
+    <ul class="hero__tels">
+      {avocates.map((a) => <li><span>{a.court}</span> <a class="tel" href={`tel:${a.tel}`}>{a.telAff}</a></li>)}
+      <li><span>Cabinet</span> <address>{cabinet.rue}, {cabinet.ville}</address></li>
+    </ul>
+    <figure class="hero__photo">
+      <Picture src={duo} formats={['avif']} fallbackFormat="webp" widths={[480, 800, 1200, 1600]} sizes="(max-width: 56rem) 100vw, 50vw"
+        alt="Me Hélène Preumont et Me Coralie Devies, côte à côte, en robe d’avocat" loading="eager" fetchpriority="high" decoding="async" />
+      <figcaption>{credit}</figcaption>
+    </figure>
+  </section>
+
+  <section class="bloc wrap" aria-labelledby="mur-titre">
+    <div class="tete">
+      <h2 id="mur-titre" class="display" data-split="lines">Douze matières, trois groupes.</h2>
+      <p>Choisissez une avocate pour voir les matières qu’elle pratique, ou ouvrez une matière dans le registre du cabinet.</p>
+    </div>
+    <Mur />
+  </section>
+
+  <section class="bloc duo wrap" aria-labelledby="duo-titre">
+    <h2 id="duo-titre" class="display" data-split="lines">Les associées</h2>
+    {avocates.map((a) => (
+      <article class={`fiche fiche--${a.cle}`}>
+        <Picture src={portraits[a.cle]} formats={['avif']} fallbackFormat="webp" widths={[400, 700, 1000]} sizes="(max-width: 56rem) 100vw, 40vw" alt={`Portrait de Me ${a.nom}`} />
+        <h3>{a.nom}</h3>
+        <p>{matieresDe(a.nom).map((m, i) => (i ? m.nom.toLowerCase() : m.nom)).join(', ')}.</p>
+        <p><a class="lien" href={u(`cabinet/#${a.cle}`)}>Parcours de {a.court}</a></p>
+      </article>
+    ))}
+  </section>
+
+  <section class="arx" aria-labelledby="arx-titre">
+    <div class="wrap">
+      <h2 id="arx-titre" class="display" data-split="lines">Arcis, de <span class="nw"><i lang="la">Arx</i>&nbsp;:</span> la citadelle.</h2>
+      <p>Nos locaux se trouvent au pied de la citadelle de Namur. Associées depuis juillet 2023, nous avons créé le cabinet ARCIS en juillet 2024, un cabinet à taille humaine pour les particuliers et les entreprises.</p>
+      <p><a class="btn" href={u('cabinet/')}>Lire les parcours et les valeurs</a></p>
+    </div>
+  </section>
+</Base>

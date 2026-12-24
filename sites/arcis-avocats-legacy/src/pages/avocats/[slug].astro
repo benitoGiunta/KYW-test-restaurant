@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import Portrait from '../../components/Portrait.astro';
+import { tel, avocates, publications, liens } from '../../data/site';
+export const getStaticPaths = () => avocates.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+const { a } = Astro.props;
+const roles = a.slug === 'helene-preumont' ? [['autrice', 'En tant qu’autrice'], ['coordinatrice scientifique', 'En tant que coordinatrice scientifique']] : [];
+---
+<Base titre={`Me ${a.nom}, avocate à Namur | Arcis Avocats`} description={`Me ${a.nom}, avocate au barreau de Namur, associée d’Arcis Avocats : matières, parcours et coordonnées.`} path={`avocats/${a.slug}/`}>
+  <section class="fiche">
+    <div class="container fiche__grille">
+      <div>
+        <h1>{a.nom}</h1>
+        <p class="lead">Avocate au barreau de Namur, associée fondatrice d’ARCIS.</p>
+        {a.specialiste && <p>{a.specialiste}</p>}
+        <p><a class="contact__tel" href={tel(a.tel)}>{a.tel}</a></p>
+        <p><a class="seul" href={`mailto:${a.email}`}>{a.email}</a></p>
+        {a.whatsapp && <p><a class="seul" href={a.whatsapp} rel="noopener">Écrire sur WhatsApp</a></p>}
+      </div>
+      <Portrait nom={a.portrait} haut={a.portrait === 'preumont' ? 900 : 840} ratio="1 / 1" eager sizes="(max-width: 60rem) 100vw, 40vw" alt={`Portrait de Me ${a.nom}`} />
+    </div>
+  </section>
+  <section class="section section--teinte" aria-labelledby="t-matieres">
+    <div class="container colonnes">
+      <h2 id="t-matieres" class="titre-trait" data-trait>Matières</h2>
+      <div>
+        <ul class="filets">{a.matieres.map((m) => <li>{m}</li>)}</ul>
+        <p class="note">Matières préférentielles&nbsp;: {a.preferences.charAt(0).toLowerCase() + a.preferences.slice(1)}</p>
+        <p class="note">Langue&nbsp;: français.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="t-parcours">
+    <div class="container colonnes">
+      <h2 id="t-parcours" class="titre-trait" data-trait>Parcours</h2>
+      <div class="prose">
+        {a.parcours.map((p) => <p>{p}</p>)}
+        <h3>Formation</h3>
+        <ul class="filets">{a.formation.map((f) => <li>{f}</li>)}</ul>
+        <p><a class="seul" href={liens.annuaire} rel="noopener">Annuaire AVOCATS.BE</a></p>
+      </div>
+    </div>
+  </section>
+  {roles.length > 0 && (
+    <section class="section section--teinte" aria-labelledby="t-publications">
+      <div class="container colonnes">
+        <h2 id="t-publications" class="titre-trait" data-trait>Contributions juridiques</h2>
+        <div class="prose">
+          {roles.map(([r, titre]) => (
+            <div>
+              <h3>{titre}</h3>
+              {publications(r).map((g) => (
+                <div class="annee">
+                  <p class="annee__an">{g.an}</p>
+                  <ul class="filets">{g.titres.map((t) => <li>{t}</li>)}</ul>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

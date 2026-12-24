@@ -1,0 +1,66 @@
+---
+// Le formulaire n'envoie rien : il prépare un e-mail dans la messagerie du visiteur.
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import { avocates, matieres, liens } from '../data/site';
+---
+<Base title="Rendez-vous" description="Prendre rendez-vous avec le cabinet ARCIS à Namur, par téléphone ou par e-mail.">
+  <Entete glyphe="R" titre="Prendre rendez-vous" chapeau="Appelez ou écrivez à l’une des deux associées.">
+    <div class="actions">
+      {avocates.map((a) => <a class="btn btn--citron" href={`tel:${a.tel}`}>{a.court} : {a.telephone}</a>)}
+    </div>
+  </Entete>
+  <section class="bloc wrap">
+    <h2>Préparer votre e-mail</h2>
+    <noscript><p>Le formulaire demande JavaScript. Appelez ou écrivez à l’une des deux avocates.</p>{avocates.map((a) => <p>Maître {a.nom} : <a class="link nw" href={`tel:${a.tel}`}>{a.telephone}</a> · <a class="link" href={`mailto:${a.email}`}>{a.email}</a></p>)}</noscript>
+    <form class="form" data-rdv method="dialog">
+      <label>Destinataire
+        <select name="destinataire">
+          <option value={avocates.map((a) => a.email).join(',')}>Le cabinet (les deux associées)</option>
+          {avocates.map((a) => <option value={a.email}>Maître {a.nom}</option>)}
+        </select>
+      </label>
+      <label>Matière
+        <select name="matiere">
+          <option>Je ne sais pas</option>
+          {matieres.map((m) => <option>{m.nom}</option>)}
+        </select>
+      </label>
+      <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+      <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+      <label>Objet de votre demande <textarea name="objet" rows="4" required></textarea></label>
+      <p class="form__garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+      <button class="btn btn--citron" type="submit" disabled>Préparer l’e-mail</button>
+    </form>
+  </section>
+  <section class="bloc wrap colonnes">
+    <div>
+      <h2>Honoraires</h2>
+      <p>Dès le premier rendez-vous, l’avocat vous informe de la méthode de calcul de ses honoraires, frais et débours.</p>
+      <p>Une assurance protection juridique peut, selon le contrat, intervenir dans ces coûts.</p>
+    </div>
+    <div>
+      <h2>Aide juridique</h2>
+      <p>Les deux associées acceptent d’intervenir dans le cadre de l’aide juridique. Elle est gratuite ou partiellement gratuite selon les revenus, avec un avocat désigné par le Bureau d’aide juridique (BAJ) de Namur.</p>
+      <p><a class="link" href={liens.aide} rel="noopener">Les conditions sur avocats.be</a></p>
+    </div>
+  </section>
+</Base>
+<script src="../scripts/noms.ts"></script>
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const bouton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    bouton.disabled = false;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const d = new FormData(form);
+      const corps = `Nom : ${d.get('nom')}\nTéléphone : ${d.get('telephone')}\nMatière : ${d.get('matiere')}\n\n${d.get('objet')}`;
+      location.href = `mailto:${d.get('destinataire')}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>
