@@ -1,0 +1,82 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description: string;
+  page: 'accueil' | 'carte' | 'histoire' | 'infos';
+  tone?: 'yolk' | 'neutral';
+}
+const { title, description, page, tone = 'neutral' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+const nav = [
+  { href: u('carte/'), label: 'Carte', key: 'carte' },
+  { href: u('histoire/'), label: 'Histoire', key: 'histoire' },
+  { href: u('infos/'), label: 'Infos', key: 'infos' },
+];
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'CafeOrCoffeeShop',
+  name: 'Le Brunchist',
+  servesCuisine: ['Brunch', 'Café de spécialité'],
+  telephone: '+32474069227',
+  address: { '@type': 'PostalAddress', streetAddress: "Place d'Armes 8", postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '09:30', closes: '15:30' }],
+  sameAs: ['https://www.facebook.com/Lebrunchist', 'https://www.instagram.com/lebrunchist/'],
+};
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={tone === 'yolk' ? '#F5B82E' : '#F7F8F6'} />
+    <link rel="preload" href={u('fonts/bricolage-latin.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={u('fonts/instrument-sans-latin.woff2')} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={`
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:400 800;font-stretch:75% 100%;font-display:swap;src:url(${u('fonts/bricolage-latin.woff2')}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(${u('fonts/instrument-sans-latin.woff2')}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+`} />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class:list={['site-header', `tone-${tone}`]}>
+      <div class="wrap site-header__row">
+        <a class="brand" href={u()} aria-current={page === 'accueil' ? 'page' : undefined}>Le Brunchist</a>
+        <nav aria-label="Navigation principale">
+          <ul class="nav">
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={page === n.key ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <div class="site-footer" role="region" aria-label="Le Brunchist : liens et horaires">
+      <div class="wrap site-footer__grid">
+        <p class="site-footer__name">Le Brunchist</p>
+        <p class="site-footer__hours">Ouvert du mercredi au dimanche, <span class="nowrap">de 9 h 30 à 15 h 30</span>.</p>
+        <ul class="site-footer__links">
+          <li><a href={u('carte/')}>Carte</a></li>
+          <li><a href={u('histoire/')}>Histoire</a></li>
+          <li><a href={u('infos/')}>Infos</a></li>
+          <li><a href="https://www.instagram.com/lebrunchist/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.facebook.com/Lebrunchist" rel="noopener">Facebook</a></li>
+        </ul>
+      </div>
+    </div>
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </body>
+</html>

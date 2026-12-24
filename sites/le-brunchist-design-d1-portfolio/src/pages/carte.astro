@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import Objet from '../components/Objet.astro';
+import Appel from '../components/Appel.astro';
+
+// Spécialités de donnees.json, regroupées par contenant, dans l'ordre de première apparition.
+const rubriques = [
+  {
+    id: 'assiettes', titre: 'À l’assiette', objet: 'assiette-avocat' as const,
+    plats: [
+      { nom: 'Eggs benedict', mot: 'Le grand classique du brunch.' },
+      { nom: 'Toast à l’avocat', mot: 'Le vert du matin.' },
+      { nom: 'Pancakes', mot: 'Pour le côté gourmand.' },
+    ],
+  },
+  {
+    id: 'bols', titre: 'Au bol', objet: 'bol' as const,
+    plats: [
+      { nom: 'Granola maison', mot: 'Fait ici, comme le reste.' },
+      { nom: 'Granola bowls', mot: 'Le granola de la maison, servi en bol.' },
+    ],
+  },
+  {
+    id: 'tasses-verres', titre: 'À la tasse, au verre', objet: 'verre' as const,
+    plats: [
+      { nom: 'Jus frais', mot: 'Pour accompagner l’assiette.' },
+      { nom: 'Café de spécialité', mot: 'La maison est aussi un café.' },
+    ],
+  },
+];
+---
+<Base
+  page="carte"
+  title="La carte du Brunchist, brunch à Namur"
+  description="Eggs benedict, toast à l’avocat, pancakes, granola maison, jus frais et café de spécialité : la carte du Brunchist, Place d’Armes à Namur."
+>
+  <section class="section bg-neutral" aria-labelledby="titre">
+    <div class="wrap g12 carte__tete">
+      <h1 id="titre" class="h1 carte__titre">La carte</h1>
+      <p class="lead carte__intro">Assiettes, bols, tasses et verres : ce que Le Brunchist sert au brunch. Prix et carte du jour affichés sur place.</p>
+    </div>
+    <div class="wrap g12 carte">
+      <nav class="sommaire" aria-label="Rubriques de la carte">
+        <ul role="list">
+          {rubriques.map((r) => (
+            <li>
+              <a href={`#${r.id}`}>
+                <Objet kind={r.objet} class="sommaire__objet" />
+                <span>{r.titre}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="carte__rubriques">
+        {rubriques.map((r, i) => (
+          <section id={r.id} class:list={['rubrique', i === 1 && 'rubrique--avocat']} aria-labelledby={`${r.id}-titre`}>
+            <h2 id={`${r.id}-titre`} class="h2">{r.titre}</h2>
+            <ul class="rubrique__plats" role="list">
+              {r.plats.map((p) => (
+                <li class="plat">
+                  <h3 class="h3">{p.nom}</h3>
+                  <p>{p.mot}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Appel titre="Une question sur la carte du jour ?" tone="yolk" />
+</Base>
