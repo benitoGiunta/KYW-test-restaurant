@@ -102,7 +102,8 @@ export const role = [
   { lieu: 'Tribunal de police', art: 'devant le', m: 'roulage', objet: 'Excès de vitesse, ivresse, feu rouge' },
   { lieu: 'Tribunal de la famille', art: 'devant le', m: 'famille', objet: 'Chambre contentieuse, chambre de règlement amiable' },
   { lieu: 'Tribunal de la jeunesse', art: 'devant le', m: 'famille', objet: 'Section protectionnelle' },
-  { lieu: 'SAJ et SPJ', art: 'devant le', m: 'famille', objet: 'Aide et protection de la jeunesse' },
+  { lieu: 'SAJ', art: 'devant le', m: 'famille', objet: 'Service de l’aide à la jeunesse' },
+  { lieu: 'SPJ', art: 'devant le', m: 'famille', objet: 'Service de la protection de la jeunesse' },
   { lieu: 'Juge d’instruction', art: 'devant le', m: 'penal', objet: 'Auditions, procédure Salduz' },
   { lieu: 'Chambre du conseil', art: 'devant la', m: 'penal', objet: 'Juridiction d’instruction' },
   { lieu: 'Chambre des mises en accusation', art: 'devant la', m: 'penal', objet: 'Juridiction d’instruction' },
@@ -144,7 +145,7 @@ export const honoraires = { // honoraire.html (référence « art. 459 » erron�
 
 export const aide = { // aide.html (seuils de 2017 non repris)
   citation: 'J’accepte les dossiers sous le couvert de l’aide juridique, le pro deo. Je considère en effet qu’il est de l’honneur du Barreau que de défendre toutes les catégories de population.',
-  documents: ['Une composition de ménage de moins de deux mois', 'Les revenus des trois derniers mois', 'Les avertissements-extraits de rôle', 'En l’absence de revenu, une attestation du CPAS ou de l’ONEM'],
+  documents: ['Une composition de ménage de moins de 2 mois', 'La preuve des revenus des trois derniers mois de toutes les personnes majeures figurant sur la composition de ménage', 'Les derniers avertissements-extraits de rôle de toutes les personnes majeures figurant sur la composition de ménage', 'En cas d’absence de revenu, une attestation du CPAS et de l’ONEM précisant que la personne ne bénéficie pas du revenu d’intégration sociale ou d’allocations de chômage'],
 };
 
 export const paroles = {

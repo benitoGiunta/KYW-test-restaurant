@@ -2,6 +2,7 @@
 // qui reste avant l'appel suivant (p, de 0 à 1). Elle est distribuée au titre du hero (le lieu se lève
 // et prend sa place), au filet sous le titre (il se remplit jusqu'à l'appel suivant) et au registre de
 // l'accueil (la ligne appelée porte la marque). Pointeur : survoler le titre suspend l'appel (lecture).
+// Le bouton [data-role-pause] (clavier, toucher) arrête et reprend la rotation (WCAG 2.2.2).
 // État de repos : le filet avance et les lieux se succèdent sans action du visiteur, en pause hors écran,
 // arrêtés en mouvement réduit. Une seule horloge : gsap.ticker.
 import { gsap } from 'gsap';
@@ -77,8 +78,16 @@ export function initRole() {
     hero.addEventListener('pointerenter', lire);
     hero.addEventListener('pointerleave', relacher);
 
+    const bouton = document.querySelector<HTMLButtonElement>('[data-role-pause]');
+    let arret = false;
+    const basculer = () => {
+      arret = !arret;
+      if (bouton) bouton.textContent = arret ? 'Reprendre le défilement' : 'Mettre en pause';
+    };
+    bouton?.addEventListener('click', basculer);
+
     const tick = () => {
-      if (!started || lecture || !(vuHero || vuRole)) return;
+      if (!started || arret || lecture || !(vuHero || vuRole)) return;
       p += gsap.ticker.deltaRatio(60) / 60 / APPEL;
       if (p >= 1) { p = 0; appel(vuHero); }
       filet.style.setProperty('--p', p.toFixed(4));
@@ -89,6 +98,7 @@ export function initRole() {
       gsap.ticker.remove(tick);
       hero.removeEventListener('pointerenter', lire);
       hero.removeEventListener('pointerleave', relacher);
+      bouton?.removeEventListener('click', basculer);
     };
   });
 }
