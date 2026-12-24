@@ -17,11 +17,11 @@ export const avocates = [
 // Noms des matières : [S]. « info » : information générale de droit belge, pas un texte du cabinet.
 export const matieres = [
   { id: 'droit-civil', nom: 'Droit civil', qui: 'christine-paermentier',
-    info: 'Le droit civil règle les relations entre personnes : contrats, propriété, responsabilité, successions.' },
+    info: 'Le droit civil règle les relations entre personnes : contrats, propriété, responsabilité, successions.' },
   { id: 'droit-de-la-famille', nom: 'Droit de la famille', qui: 'christine-paermentier',
-    info: 'Mariage, cohabitation, séparation, divorce, filiation, autorité parentale, contributions alimentaires : ces questions relèvent pour une large part du tribunal de la famille.' },
+    info: 'Mariage, cohabitation, séparation, divorce, filiation, autorité parentale, contributions alimentaires : ces questions relèvent pour une large part du tribunal de la famille.' },
   { id: 'gestion-des-conflits', nom: 'Gestion des conflits', qui: 'christine-paermentier',
-    info: 'Face à un différend, plusieurs voies existent : la discussion entre les parties, la conciliation ou, si nécessaire, une procédure devant le juge.' },
+    info: 'Face à un différend, plusieurs voies existent : la discussion entre les parties, la conciliation ou, si nécessaire, une procédure devant le juge.' },
   { id: 'reglement-collectif-de-dettes', nom: 'Règlement collectif de dettes', qui: 'christine-paermentier',
     info: 'C’est une procédure devant le tribunal du travail pour les personnes surendettées. Le tribunal désigne un médiateur de dettes, chargé d’établir un plan de règlement.' },
   { id: 'administrateur-de-biens', nom: 'Administrateur de biens', qui: 'christine-paermentier',
@@ -39,5 +39,5 @@ export const mentions = { // [BCE]
     { nom: 'Avocat Christine Paermentier, SRL', bce: '0818.325.553', siege: null },
     { nom: 'Aline Comps Avocat, SRL', bce: '0719.421.086', siege: 'Rue de Saint-Denis 7, 5080 La Bruyère' },
   ],
-  deontologie: 'https://avocats.be/fr/deontologie',
+  deontologie: 'https://avocats.be/deontologie',
 };

@@ -18,7 +18,7 @@ export function start(setup?: () => void) {
   document.addEventListener('astro:page-load', () => {
     if (!navigating) return void boot(setup); // first load (boot is idempotent)
     navigating = false;
-    enter();
+    enter({ scrollTop: !location.hash }); // une ancre garde la position posée par le routeur
   });
   // Module scripts run after parsing: boot now instead of waiting for the first astro:page-load.
   boot(setup);

@@ -102,3 +102,4 @@ Rendez-vous : [titre] [numéro] [venir] [honoraires]
 - [ ] 63. Scores estimés sous 8 en Design, Creativity et Content (RAPPORT.md). Accessoire retiré : le flottement vertical de l'esperluette au repos.
 - Repos : la page Matières reste immobile (lecture), l'accueil seul a un mouvement de repos (`idleMotion` true).
 
+Révision 1 (24/12/2026) : le registre nominatif est retiré de l'accueil (il redisait le duo, REVUE-1 R2) ; il reste sur la 404, nom de l'avocate à la colonne 7. Les zones « [registre] » ci-dessus sont caduques.
