@@ -72,3 +72,6 @@ Numérotation de la liste de phase 3. P = src/styles/page.css ; S = .logs/rive-s
 - [x] 50, 51, 52, 53, 59, 60, 61, 62. Aucune icône, décor, slot vide, appareil, avatar factice ni outlier · preuve : C (initiales pour deux avocates sans portrait)
 - [x] 55, 57, 65, 67, 68. Apostrophes typographiques, balance, pas de justifié, rien de caché à 375, corps 17px à 1,6 ; aucun prix · preuve : P:11-12, C 375
 - [x] 64, 70. Ni sliver ni ombre empilée, z-index par jetons · preuve : P, C
+
+## Révision 1
+Avocates : grille 3 colonnes (2 sous 60rem, 1 sous 40rem), portrait 12×15rem au-dessus du nom ; page Gribomont retirée (contenu insuffisant).

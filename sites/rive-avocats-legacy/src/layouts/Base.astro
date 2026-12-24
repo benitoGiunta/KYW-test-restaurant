@@ -4,9 +4,16 @@ import { cabinet, url } from '../data/site';
 interface Props { title: string; description: string; page?: string; accueil?: boolean }
 const { title, description, page = '', accueil = false } = Astro.props;
 const liens = [
-  ['#matieres', 'Matières'], ['notre-philosophie/', 'Notre vision'], ['#avocates', 'Avocates'],
+  ['#matieres', 'Matières'], ['notre-philosophie/', 'Notre philosophie'], ['#avocates', 'Avocates'],
   ['formations-et-informations/', 'Liens utiles'], ['#contact', 'Contact'],
 ];
+const abs = (p: string) => new URL(url(p), Astro.site).href;
+const legal = {
+  '@context': 'https://schema.org', '@type': 'LegalService', name: cabinet.nom,
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: 50.4637958, longitude: 4.8466218 },
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '17:00' }],
+};
 ---
 <!doctype html>
 <html lang="fr">
@@ -17,6 +24,16 @@ const liens = [
   <meta name="theme-color" content="#0b3259">
   <title>{title}</title>
   <meta name="description" content={description}>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_BE">
+  <meta property="og:site_name" content={cabinet.nom}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:image" content={abs('photos/namur-1600.webp')}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="900">
+  <meta property="og:image:alt" content="Vue aérienne de Namur, de la Meuse et de ses ponts">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(legal)}></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Raleway:wght@300;500;600&display=swap">

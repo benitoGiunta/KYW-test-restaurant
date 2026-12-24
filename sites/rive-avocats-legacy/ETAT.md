@@ -24,3 +24,5 @@ Captures complètes (agent « captures ») ; contraste et audit complet ; hallma
 - Retirés : icônes sociales Wix, « View more », pages cookies et conditions (modèles vides).
 - « Expertise juridique » réécrit en « formation continue » ; « spécialités » en « matières ».
 - TVA : numéro non publié, donc absent. E-mail de contact RGPD : celui de Rosalie Dognies (hypothèse).
+
+- Révision 1 : appliquée (REVISION-1.md). Le contact RGPD désigné (hypothèse antérieure) est retiré. Non commité.

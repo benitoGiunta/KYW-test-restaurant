@@ -53,7 +53,7 @@ export function setupMotion() {
 
     // Repos : l'arche respire.
     const portrait = phrase.querySelector<HTMLElement>('[data-arche] img');
-    if (portrait) gsap.to(portrait, { scale: 1.01, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    if (portrait) gsap.to(portrait, { scale: 1.01, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: 1 });
 
     // Réponse : l'étiquette de matière part de la pilule (First, Last, Invert, Play).
     const pilule = phrase.querySelector<HTMLElement>('.pilule');

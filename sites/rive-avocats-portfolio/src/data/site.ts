@@ -89,13 +89,13 @@ export const site = {
   valeurs: [
     { titre: 'Écouter, comprendre, agir', texte: 'Prendre le temps de vous écouter pour identifier vos besoins et proposer des solutions juridiques adaptées à votre situation.' },
     { titre: 'Une formation continue', texte: 'Des conseils précis et adaptés, nourris par une formation continue.' },
-    { titre: 'Un réseau psycho-social à vos côtés', texte: 'Assistants sociaux, psychologues, médiateurs : le cabinet collabore avec eux, dans ses bureaux ou à l’extérieur.' },
+    { titre: 'Un réseau psycho-social', texte: 'Assistants sociaux, psychologues, médiateurs : le cabinet collabore avec eux, dans ses bureaux ou à l’extérieur.' },
     { titre: 'Engagées pour les plus vulnérables', texte: 'Un engagement sur le terrain : hotspots pour réfugiés, création d’ASBL pour protéger l’intérêt des enfants de familles séparées, actions bénévoles.' },
   ],
   etapes: [
     { titre: 'Vous prenez contact', texte: 'Par téléphone ou par e-mail. Nous fixons un premier rendez-vous pour discuter en détail de votre situation.' },
     { titre: 'Le premier rendez-vous', texte: 'Vous exposez votre problème juridique et nous répondons à vos questions. Ce rendez-vous ne vous engage à rien.' },
-    { titre: 'La suite, ensemble', texte: 'Nous définissons la manière de travailler. Avant toute action, vous recevez une convention d’honoraires qui reprend les tarifs.' },
+    { titre: 'La suite', texte: 'Nous définissons la manière de travailler. Avant toute action, vous recevez une convention d’honoraires qui reprend les tarifs.' },
   ],
   honoraires: {
     convention: 'Avant toute action, le cabinet vous fournit une convention d’honoraires reprenant les tarifs.',
