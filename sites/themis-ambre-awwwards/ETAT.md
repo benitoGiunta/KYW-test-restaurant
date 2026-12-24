@@ -5,8 +5,12 @@
 - Polices, favicons, OG, build vert (`dist/themis-ambre/awwwards/`).
 - Mesure 1440, 1280, 1024, 390 : pas de débordement ni de requête en échec ; hero : CTA visibles.
 
-## Reste (phases 2 et 3)
-- Motion : `src/motion/setup.ts` ne branche que le menu. À faire : tracé des `[data-lit]`, rideau (`#curtain .curtain__panel`), révélations (`data-split` déjà posé sur les h1), survols.
+## Fait (phase 2, construction-2)
+- `src/motion/confluent.ts` (pilote : débit du courant, ticker, pointeur, vitesse Lenis, `startIdle`) ; tracé `--trace` des `[data-lit]` (une fois à l'entrée ; pied en scrub) ; courant `.flux` le long des brins ; filet de l'en-tête (`--courant`).
+- `Lit.astro` réécrit (`pathLength="1"`, prop `mode`), rideau en deux nappes + fil vif (Base.astro, setup.ts), `styles/motion.css` (3 traitements de survol, focus, `:active`, lien d'évitement, repli statique), `data-split` sur les h2 display, `data-intro` sur les h1, `data-reveal="clip"` sur les portraits, `data-parallax` sur la photo pleine.
+- Contrôles Playwright (`.qa-root/verif-p2.mjs`) : 0 erreur console ni requête en échec, aucun débordement à 390 sur 7 pages, menu (aria-expanded, focus, Échap), réduit sans texte caché, transition ≈ 0,9 s, rideau caché après. Captures ciblées `.shots/p2/planche.png`. Build vert.
+
+## Reste (phase 3)
 - QA navigateur complète (axe, clavier, menu, rideau), audit, RAPPORT.md, jury.
 - La grande image d'accueil est en `lazy` : elle paraît vide sur une capture pleine page sans défilement.
 

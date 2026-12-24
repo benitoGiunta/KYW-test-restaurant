@@ -30,7 +30,7 @@ Test de l'échange : « Au confluent » est le mot de la présentation de ce cab
 - Palette : ground #edf1ee (brume, photo du cabinet), ink #0d2628 (eau de nuit), muted #415a5c (pierre bleue), line #bccbc6, accent #9c3022 (rouge sombre de la charte actuelle), curtain #10393f (bleu pétrole de la charte actuelle), paper blanc pour les champs.
 - Typo : Gambetta 400 (titres, chapeaux, matières), Switzer 400 et 600 (corps, actions). Échelle `--t-mega` à `--t-xs` (tokens.css).
 - Grille : 12 colonnes, lignes fortes aux colonnes 1 et 6. Espacements serre, courant, large. Rayon : galet pour les actions, droit partout ailleurs.
-- Mouvement (phase 2) : `ease.inOut` pour les courants, `ease.out` pour les titres (`data-split`) ; rideau bleu pétrole en deux nappes qui se joignent. Survols : CTA (remplissage encre), nav et liens (soulignement), matières (couleur d'accent et soulignement). Repos : immobile, l'eau ne bouge que quand on avance.
+- Mouvement (phase 2) : `ease.inOut` (expo) pour les courants et le rideau, `ease.out` pour les titres (`data-split`) ; en CSS les mêmes courbes (`--e-out`, `--e-io`, motion.css). Rideau bleu pétrole en deux nappes qui partent des rives et se joignent, fil vif rouge à la jonction, puis l'eau jointe s'écoule vers le bas (0,8 s par sens). Survols, trois traitements dans le verbe « confluer » : galets remplis depuis les deux bords vers le centre ; trait qui se joint au milieu (nav, marque, téléphones, menu) ; matières des deux rives qui avancent l'une vers l'autre. Liens texte soulignés au repos (trait épaissi et accent au survol). Repos : le courant coule lentement (filet rouge le long de la rive de l'en-tête, tirets rouges le long des brins une fois tracés) ; le défilement et le pointeur gonflent le débit, qui retombe.
 
 ### Plan de composition
 ```
@@ -55,3 +55,30 @@ Mobile 390 : une colonne ; les deux rives restent côte à côte, les brins se r
 10. [x] Polices : public/fonts (3 fichiers, 2 préchargés).
 11. [x] Échelle fluide : tokens.css. 12. [x] Display réglé : base.css `.display`, `.mega`. 13. [x] Corps 17 px et plus : `--t-body`. 14. [x] Insécables et apostrophes : data/site.ts.
 15. [x] Grille `.g`. 16. [x] Familles de section non répétées dans une page. 17. [x] Héros : CTA à y=557 sur 720 (mesure Playwright). 18. [x] Mobile 390 : scrollWidth 390, rives côte à côte.
+
+## Sur-utilisation de la skill (phase 2)
+19. [x] Menu mobile : `<dialog>` plein écran, `aria-expanded`, Tab bouclé, Échap natif, focus rendu au bouton (motion/menu.ts ; mesure Playwright 390 : ouvert `true`, focus « Fermer », après Échap `false`, focus « Menu »).
+20. [x] Engine copié tel quel (`src/engine/*`), `astro.ts`, `transition:persist="curtain"` sur `#curtain` (Base.astro l.59 ; ni `#gl` ni `#cursor` : pas de GL ni de suiveur), `transition:animate="none"` sur `<html>` (l.28).
+21. [x] Une horloge : `gsap.ticker` (motion/confluent.ts `tick`) ; aucun listener scroll ni rAF dans `src/motion/` (grep).
+22. [x] Code de page dans `onPage()` avec nettoyage (confluent.ts : `io.disconnect`, porteurs vidés ; menu.ts : listeners retirés).
+23. [x] Aucune CSS `transform` sur élément GSAP : rideau (motion.css, panneaux positionnés par `left`/`right`), `.plein img` (position), `.lit` piloté par variables.
+24. [x] Module pilote `src/motion/confluent.ts` : une variable (débit), pointeur (`pointermove`) et vitesse Lenis, `startIdle()` ; appelé une fois depuis setup.ts.
+25. [x] Loader : non (Concept Card : il retarderait l'appel) ; aucun `#loader` ni `role="status"`.
+26. [x] Transition du concept 0,8 s par sens (setup.ts `transition()`), réduit : fondu 0,2 s de l'engine (rideau `hidden` après navigation, mesure).
+27. [x] Titres h1 en `data-split="lines" data-intro` ; premier frame : titre, chapeau, deux CTA, filet du courant (capture .shots/p2/1-haut.png).
+28. [x] Épinglages : aucun (sans objet) ; tracé du pied en scrub `start: top 95%`, `end: clamp(bottom 62%)`.
+29. [x] Repli statique : `--trace: 1` par défaut (faisceaux tracés), `.flux` et filet masqués sous `html:not(.motion)` (motion.css).
+30. [x] Copies décoratives : brins du `.flux` dans un SVG `aria-hidden` ; aucun titre dupliqué.
+31. [x] Une famille d'easing (expo), durées 0,35 à 1,8 s, staggers 0,03 (rideau), 0,05 (menu), 0,08 (lignes).
+32. [x] Trois traitements de survol dans le verbe (motion.css § 1 à 3).
+33. [x] Survols sous `@media (hover: hover)`, mêmes états sur `:focus-visible`, durées réduites mais états visibles en réduit ; `:active` sur galets, liens et matières.
+34. [x] Liens texte `.link` soulignés au repos (base.css).
+36. [x] Repos : filet de courant mesuré `--courant` 291,6 px puis 440,4 px en 1,5 s (Playwright 1440 × 900) ; `idleMotion` à confirmer par report.json en phase 3.
+37. [x] Curseur natif, aucun suiveur ; rien ne dépend du survol au toucher.
+38. [x] Ni blur animé, ni `box-shadow`, ni `will-change` permanent.
+39. [x] Réduit (Playwright) : pas de `.motion` ni de `.lenis`, 0 texte caché, `--trace` 1, `.flux` `display: none`.
+40. [x] GL : sans objet, décision écrite (Concept Card).
+44. [x] Lien d'évitement en premier, caché par `translateY(calc(-100% - var(--gutter) - 1rem))` (motion.css), focus accent (blanc sur sombre).
+46. [x] Texte réel, rien dans un canvas.
+47. [x] Cibles : liens 44 px, galets 52 px.
+Restent à prouver en phase 3 par report.json : 35, 36 (`idleMotion`), 39 (`reduced.*`), 45, 47.
