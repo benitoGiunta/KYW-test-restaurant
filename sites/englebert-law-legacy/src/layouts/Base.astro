@@ -35,6 +35,23 @@ const jsonld = { '@context': 'https://schema.org', '@type': 'LegalService', name
   <Nav current={current} />
   <main id="contenu"><slot /></main>
   <Pied />
+  <script>
+    // Menu : se referme quand on choisit un lien (ancre sur la même page).
+    const menu = document.getElementById('menu');
+    menu?.addEventListener('click', (e) => { if ((e.target as Element).closest('a') && menu.matches(':popover-open')) menu.hidePopover(); });
+    // Un seul reveal par page : posé par le script, donc rien n'est caché sans lui.
+    const bloc = document.querySelector('main :is(.rangs, .rangs-dl, .fiche)');
+    if (bloc && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches && bloc.getBoundingClientRect().top > innerHeight) {
+      bloc.setAttribute('data-reveal', '');
+      document.documentElement.classList.add('reveal-on');
+      const vu = () => { bloc.classList.add('est-vu'); io.disconnect(); removeEventListener('focusin', focus); };
+      const focus = (e: Event) => { if (bloc.contains(e.target as Node)) vu(); };
+      const io = new IntersectionObserver(([x]) => { if (x.isIntersecting || x.boundingClientRect.top < 0) vu(); }, { rootMargin: '0px 0px -10% 0px' });
+      addEventListener('focusin', focus);
+      addEventListener('beforeprint', vu);
+      io.observe(bloc);
+    }
+  </script>
   <KywFooter base={import.meta.env.BASE_URL} />
 </body>
 </html>

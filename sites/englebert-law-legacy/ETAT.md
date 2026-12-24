@@ -1,10 +1,12 @@
-# ETAT · englebert-law · legacy · construction-1 (phase 1/3)
+# ETAT · englebert-law · legacy · construction-1 (phases 1 et 2/3)
 
 ## Fait
 AUDIT.md, DESIGN.md, comp.md (c1), tokens/base/page.css (stamp), 14 pages statiques, photos WebP, build OK (`dist/englebert-law/legacy/`), grep déontologie : seules occurrences « spécialisation / spécialisé » (titre reconnu par l'Ordre, CV).
 
-## Reste (phases 2 et 3)
-Motion (un reveal), nav mobile (7 liens en retour à la ligne aujourd'hui), captures et sloplint sur le rendu, contrastes mesurés, RAPPORT.md, preflight, entrée dans `.hallmark/log.json`, `pnpm index`.
+Phase 2 (construction-2) : signature (carte, traits du logo), menu mobile, états, un reveal, reduced motion, sans JS, responsive 320 à 1920, sloplint --render 0 FAIL, build OK.
+
+## Reste (phase 3)
+Captures complètes (agent captures), REFLEX 77 sur les 3 pages juridiques, RAPPORT.md, preflight, entrée `.hallmark/log.json` (vérifier gate 42 sur la forme de nav), `pnpm index`, push.
 
 ## Décisions et hypothèses
 - Élodie De Backer (entrée de data/avocats.json) et Audrey Adam : absentes du site (dossier : lien non prouvé). À vérifier avant démarchage.
