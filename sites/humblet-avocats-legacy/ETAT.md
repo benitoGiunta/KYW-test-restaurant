@@ -1,14 +1,15 @@
-# ETAT · humblet-avocats legacy · phase 2 (construction-2) terminée le 2026-12-24
+# ETAT · humblet-avocats legacy · phase 3 (construction-3) terminée le 2026-12-24
 
 ## Fait
 - Phase 1 : AUDIT, DESIGN, comp c1, 12 pages, données, build.
 - Phase 2 : menu Popover sous 68rem (fonctionne sans JS), signature « noms sous les chaises », héros resserré, états boutons/liens/champs, formulaire validé (select matière, aucun faux envoi), ancre matière marquée, motion calme et mouvement réduit, mentions légales en tête + bande.
 - Contrôles : build OK ; sloplint `--render` 0 FAIL / 0 REFLEX / 0 WARN sur 10 routes ; QA 320 à 1920 sans débordement. Grep déontologie : « expert » (frais d'expert), « réussite » (prime de réussite, mots du cabinet), « 21 % » (TVA), séquences d'URL : légitimes.
 
-## Reste (phase 3)
-- Captures complètes (agent « captures »), QA navigateur, og/favicon, RAPPORT.md.
-- `pnpm index` et publication : non faits ici (agent de publication).
-- Pied KYW : lien « Réalisé par » à 24 px de haut (composant partagé, non modifié).
+## Phase 3 (construction-3) : terminée
+- QA, favicon, og.jpg, lien X, chapeau Rendez-vous ; sweep 0 FAIL / 0 REFLEX ; journal Hallmark complété ; RAPPORT.md ; build final OK.
+
+## Reste
+- `pnpm index` et publication : agent de publication.
 
 ## Décisions et hypothèses
 - Thème brand (logo), draw 6beba4 avec échanges notés dans DESIGN.md.
