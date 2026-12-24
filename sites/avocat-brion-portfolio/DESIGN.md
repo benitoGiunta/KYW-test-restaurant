@@ -32,3 +32,10 @@ Décision : d13, seul à tenir avec une liste de matières, sans portrait ni con
 
 ## Adéquation estimée
 70 %. Pour : 10 matières (plage du gabarit), aucun besoin de portrait, parcours matière puis rendez-vous. Limites : huit matières sans texte du cabinet, affiches sans situation ni visage, une seule photo.
+
+## Révision 1 (24/12/2026)
+
+- Pages de matière : famille et divorce seulement (dossier : pas de page pour les huit autres matières).
+- La pastille est un `nav` « Contact rapide » (rendez-vous + téléphone ; barre basse au téléphone).
+- `h1` visible sur le volet 01 (nom, barreau) ; sommaire en rail centré sur le volet actif sous 80 rem.
+- Au téléphone, le chiffre de l’affiche s’ajuste à la place libre (`cqw`/`cqh`).

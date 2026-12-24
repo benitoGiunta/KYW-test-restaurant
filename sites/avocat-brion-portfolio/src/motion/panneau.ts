@@ -9,6 +9,15 @@ import { creerTrivision, copie } from './trivision';
 const SUIVANT = ['ArrowDown', 'ArrowRight', 'PageDown'];
 const PRECEDENT = ['ArrowUp', 'ArrowLeft', 'PageUp'];
 
+/** Rail du sommaire (sous 80 rem) : centre l'entrée active sans déplacer la page (pas de scrollIntoView). */
+function centrer(lien: HTMLElement, behavior: ScrollBehavior) {
+  const rail = lien.closest('ol');
+  if (!rail || rail.scrollWidth <= rail.clientWidth) return;
+  const l = lien.getBoundingClientRect();
+  const r = rail.getBoundingClientRect();
+  rail.scrollTo({ left: rail.scrollLeft + l.left - r.left - (r.width - l.width) / 2, behavior });
+}
+
 onPage(() => {
   const panneau = document.querySelector<HTMLElement>('[data-panneau]');
   const vue = panneau?.querySelector<HTMLElement>('[data-vue]');
@@ -33,6 +42,7 @@ onPage(() => {
     affiches.forEach((a, k) => a.classList.toggle('est-active', k === i));
     liens.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     panneau.dataset.actif = String(i);
+    if (liens[i]) centrer(liens[i], 'smooth');
   };
 
   async function pompe() {
@@ -159,6 +169,7 @@ function suivreSommaire(panneau: HTMLElement, vue: HTMLElement) {
         if (!e.isIntersecting) continue;
         const i = affiches.indexOf(e.target as HTMLElement);
         liens.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+        if (liens[i]) centrer(liens[i], 'auto');
       }
     },
     { rootMargin: '-50% 0px -50% 0px' },

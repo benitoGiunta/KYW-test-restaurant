@@ -1,14 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Affiche from '../../components/Affiche.astro';
-import { relation, cabinet, telHref } from '../../data/site';
+import { cabinet, telHref } from '../../data/site';
 import { panneau } from '../../lib/cabinet';
 import { u } from '../../lib/url';
 export function getStaticPaths() {
-  const n = panneau.length;
-  return panneau.map((m, i) => ({ params: { id: m.id }, props: { m, avant: panneau[(i + n - 1) % n], apres: panneau[(i + 1) % n] } }));
+  const pages = panneau.filter((m) => m.paragraphes.length);
+  const n = pages.length;
+  return pages.map((m, i) => ({ params: { id: m.id }, props: { m, autre: pages[(i + 1) % n] } }));
 }
-const { m, avant, apres } = Astro.props;
+const { m, autre } = Astro.props;
 ---
 <Base title={m.nom} description={`${m.nom} : ${cabinet.nom}, avocat au barreau de Namur.`} ton={m.ton}>
   <div class="page-tete">
@@ -20,11 +21,9 @@ const { m, avant, apres } = Astro.props;
     <div class="six lecture">{m.paragraphes.map((p) => <p>{p}</p>)}</div>
   </section>
   <section class={`chapitre ton-${m.ton}`}>
-    <h2 class="chapitre__titre">Comment votre dossier est suivi</h2>
-    <div class="duo">{relation.map((r) => <div class="bloc" data-reveal><h3>{r.titre}</h3><p>{r.texte}</p></div>)}</div>
-    <p class="affiche__actions paire">
-      <a class="link" href={u(`/matieres/${avant.id}/`)}>Précédente : {avant.numero} {avant.court}</a>
-      <a class="link" href={u(`/matieres/${apres.id}/`)}>Suivante : {apres.numero} {apres.court}</a>
+    <p class="affiche__actions">
+      <a class="link" href={u('/avocat/')}>L’avocat et le suivi de votre dossier</a>
+      <a class="link" href={u(`/matieres/${autre.id}/`)}>Voir aussi : {autre.numero} {autre.court}</a>
     </p>
   </section>
 </Base>

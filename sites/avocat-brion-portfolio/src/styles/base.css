@@ -40,7 +40,7 @@ address { font-style: normal; }
 .affiche__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
 .affiche--courte, .page-tete .affiche { min-height: 76svh; padding-bottom: 3rem; }
 
-.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0.6em 1.4em; border: 2px solid currentColor; border-radius: 999px; font: 800 1rem var(--f-body); text-decoration: none; background: transparent; color: inherit; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0.6em 1.4em; border: 2px solid currentColor; border-radius: 999px; font: 800 var(--t-body) var(--f-body); text-decoration: none; background: transparent; color: inherit; cursor: pointer; }
 .ton-char .btn:hover, .ton-char .btn:focus-visible { background: var(--c-noir); color: var(--c-char); border-color: var(--c-noir); }
 .ton-noir .btn:hover, .ton-noir .btn:focus-visible { background: var(--c-char); color: var(--c-noir); border-color: var(--c-char); }
 .link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 0.2em; }
@@ -49,14 +49,23 @@ address { font-style: normal; }
 /* Sommaire de pied du panneau */
 .sommaire { position: sticky; bottom: 0; z-index: 20; background: var(--c-noir); color: var(--c-os); margin-top: calc(-1 * var(--h-sommaire)); height: var(--h-sommaire); }
 .sommaire ol { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; height: 100%; }
-.sommaire a { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 0.4rem 0.6rem; text-decoration: none; font-size: var(--t-xs); line-height: 1.2; }
+.sommaire a { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 0.4rem 0.6rem; text-decoration: none; font-size: var(--t-body); line-height: 1.2; }
 .sommaire b { font: 900 1.25rem/1.1 var(--f-display); }
 .sommaire a:hover { text-decoration: underline; }
+/* Sous 80 rem, dix colonnes ne tiennent plus à 17 px : le sommaire devient un rail, centré sur le volet actif. */
+@media (max-width: 1279px) {
+  .sommaire ol { display: flex; overflow-x: auto; }
+  .sommaire li { flex: 0 0 8.5rem; }
+}
 .sommaire a[aria-current='true'] { background: var(--c-char); color: var(--c-noir); }
 
 /* Pastille Rendez-vous (V1), toutes les pages */
-.pastille { position: fixed; right: var(--gutter); bottom: calc(var(--h-sommaire) + 1rem); z-index: 60; display: inline-flex; align-items: center; min-height: 56px; padding: 0 1.6rem; border-radius: 999px; background: var(--c-noir); color: var(--c-char); border: 2px solid var(--c-char); font-weight: 800; text-decoration: none; }
-.pastille:hover { background: var(--c-char); color: var(--c-noir); border-color: var(--c-noir); }
+.pastille { position: fixed; right: var(--gutter); bottom: calc(var(--h-sommaire) + 1rem); z-index: 60; display: grid; min-width: 10.5rem; border-radius: 1.75rem; overflow: hidden; background: var(--c-noir); color: var(--c-char); font-weight: 800; }
+.pastille a { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 1.4rem; text-decoration: none; white-space: nowrap; }
+.pastille a + a { border-top: 2px solid; }
+.pastille a:hover, .pastille a:focus-visible { text-decoration: underline; text-underline-offset: 0.25em; }
+.pastille a:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
+.pastille__court { display: none; }
 
 /* Chapitres */
 .chapitre { padding: clamp(4rem, 10vh, 8rem) var(--gutter); }
@@ -74,10 +83,9 @@ address { font-style: normal; }
 .form input, .form select, .form textarea { font: inherit; padding: 0.7em 0.8em; min-height: 48px; border: 2px solid currentColor; border-radius: 0; background: transparent; color: inherit; }
 .form option { background: var(--c-noir); color: var(--c-os); }
 
-.footer { background: var(--c-noir); color: var(--c-os); padding: 4rem var(--gutter); font-size: 1rem; }
+.footer { background: var(--c-noir); color: var(--c-os); padding: 4rem var(--gutter); font-size: var(--t-body); }
 .footer__cols { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
 .stack > * + * { margin-top: 0.5rem; }
-.footer .link { min-height: 32px; }
 @media (max-width: 767px) {
   .nav { display: none; }
   .menu-m { display: block; position: relative; }
@@ -91,9 +99,11 @@ address { font-style: normal; }
   .affiche__titre { font-size: clamp(1.9rem, 8.6vw, 2.6rem); }
   .page-tete .affiche { min-height: 70svh; padding-bottom: 2rem; }
   .sommaire { bottom: var(--h-barre); }
-  .sommaire ol { display: flex; overflow-x: auto; }
-  .sommaire li { flex: 0 0 7.5rem; }
-  .pastille { left: 0; right: 0; bottom: 0; justify-content: center; border-radius: 0; border-width: 2px 0 0; min-height: var(--h-barre); }
+  .pastille { left: 0; right: 0; bottom: 0; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-radius: 0; border-top: 2px solid; height: var(--h-barre); }
+  .pastille a { min-height: 0; }
+  .pastille a + a { border-top: 0; border-left: 2px solid; }
+  .pastille__court { display: inline; }
+  .pastille__num { display: none; }
   body { padding-bottom: var(--h-barre); }
   .duo > *, .duo > :nth-child(even) { grid-column: 1 / -1; }
 }
@@ -107,6 +117,12 @@ address { font-style: normal; }
 .paire { margin-top: 3rem; }
 .bandeau figure { margin: 0; }
 .bandeau img { display: block; width: 100%; height: clamp(14rem, 45vw, 34rem); object-fit: cover; }
-.bandeau figcaption { padding: 0.75rem var(--gutter); background: var(--c-noir); color: var(--c-os); font-size: var(--t-s); }
+.bandeau figcaption { padding: 0.75rem var(--gutter); background: var(--c-noir); color: var(--c-os); font-size: var(--t-body); }
 .form__garde { font-weight: 800; }
-@media (max-width: 23rem) { .header__tel { margin-right: 0.75rem; font-size: 0.95rem; } }
+@media (max-width: 23rem) { .header__tel { margin-right: 0.75rem; } }
+
+/* Enseigne du premier volet : nom et titre lisibles (h1). */
+.affiche__enseigne { font-size: clamp(2.25rem, 4.4vw, 4.75rem); }
+.affiche__enseigne span { display: block; margin-top: 0.4rem; font: 800 var(--t-m)/1.2 var(--f-body); letter-spacing: 0; }
+.affiche__enseigne ~ .affiche__titre { font-size: var(--t-l); }
+.liens span { display: flex; align-items: center; min-height: 44px; }
