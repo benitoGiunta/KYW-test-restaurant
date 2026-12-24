@@ -1,0 +1,47 @@
+---
+// Fiche de contact (parcours « écrire » et « être rappelé ») : aucun envoi serveur, prépare un e-mail.
+import { site, matieres, autresDomaines } from '../data/site';
+const options = [...matieres.map((m) => ({ id: m.id, nom: m.nom })), ...autresDomaines.map((n) => ({ id: '', nom: n })), { id: '', nom: 'Je ne sais pas' }];
+---
+<form class="fiche" data-fiche data-email={site.cabinet.email} novalidate>
+  <div class="champ champ--large"><label for="f-matiere">Matière</label><select id="f-matiere" name="matiere">{options.map((o) => <option data-id={o.id || undefined} selected={o.nom === 'Je ne sais pas'}>{o.nom}</option>)}</select></div>
+  <fieldset class="champ champ--large">
+    <legend>Vous souhaitez</legend>
+    <div class="cases">
+      <label><input type="radio" name="souhait" value="Une réponse par e-mail" checked /> Une réponse par e-mail</label>
+      <label><input type="radio" name="souhait" value="Être rappelé" /> Être rappelé</label>
+    </div>
+  </fieldset>
+  <div class="champ"><label for="f-nom">Nom</label><input id="f-nom" name="nom" autocomplete="name" required /><span class="erreur">à compléter</span></div>
+  <div class="champ"><label for="f-tel">Téléphone</label><input id="f-tel" type="tel" name="telephone" autocomplete="tel" required /><span class="erreur">à compléter</span></div>
+  <div class="champ champ--large"><label for="f-sit">L’objet de votre demande</label><textarea id="f-sit" name="objet" rows="4" required></textarea><span class="erreur">à compléter</span></div>
+  <p class="champ champ--large petit" id="f-garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+  <div class="champ champ--large actions"><button class="btn btn--stylo" type="submit" aria-describedby="f-garde">Préparer l’e-mail</button></div>
+  <p class="champ champ--large petit muted">Ce bouton ouvre votre messagerie : rien n’est envoyé par ce site.</p>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-fiche]');
+    if (!form) return;
+    const id = new URLSearchParams(location.search).get('matiere');
+    const choix = id ? form.querySelector<HTMLOptionElement>(`option[data-id="${CSS.escape(id)}"]`) : null;
+    if (choix) choix.selected = true;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      let premier: HTMLElement | null = null;
+      form.querySelectorAll<HTMLInputElement>('[required]').forEach((champ) => {
+        const vide = !champ.value.trim();
+        champ.closest('.champ')!.classList.toggle('is-erreur', vide);
+        champ.setAttribute('aria-invalid', String(vide));
+        if (vide) premier ??= champ;
+      });
+      if (premier) return (premier as HTMLElement).focus();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de contact')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

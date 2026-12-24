@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import Para from '../../components/Para.astro';
+import Annot from '../../components/Annot.astro';
+import Agrafe from '../../components/Agrafe.astro';
+import { avocats, telHref, site } from '../../data/site';
+import { u } from '../../lib/url';
+export const getStaticPaths = () => avocats.map((a) => ({ params: { id: a.id }, props: { a } }));
+const { a } = Astro.props;
+const [prenom, ...nom] = a.nom.split(' ');
+---
+<Base title={a.nom} description={`${a.nom}, ${a.role.toLowerCase()} chez Themisambre à Namur : formation et contact.`} folio="§ 2 Qui vous reçoit">
+  <Para num="2" titre="Qui vous reçoit" premier>
+    <p class="petit"><a class="link" href={u('/avocats/')}>← Les avocats</a></p>
+    <h1>{prenom}{' '}<Annot>{nom.join(' ')}</Annot></h1>
+    <p><strong>{a.role}</strong></p>
+    <ul class="liste">{a.faits.map((f) => <li>{f}</li>)}</ul>
+    {a.presentation && <p>{a.presentation}</p>}
+    <h2>Formation</h2>
+    <ul class="liste">{a.formation.map((f) => <li>{f}</li>)}</ul>
+    {a.langues.length > 0 && <><h2>Langues</h2><ul class="liste">{a.langues.map((f) => <li>{f}</li>)}</ul></>}
+    <p class="actions"><a class="btn btn--stylo" href={`mailto:${a.email}`}>Écrire à {a.court}</a><a class="btn" href={telHref()}>Appeler le {site.cabinet.telephone}</a></p>
+    <Agrafe slot="marge" src={a.photo} alt={`Portrait de ${a.nom}`} portrait critical />
+  </Para>
+</Base>

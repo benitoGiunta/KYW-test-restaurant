@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Para from '../../components/Para.astro';
+import Annot from '../../components/Annot.astro';
+import { matieres, avocats, site, telHref } from '../../data/site';
+import { u } from '../../lib/url';
+export const getStaticPaths = () => matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+const { m } = Astro.props;
+const a = avocats.find((x) => x.id === m.avocat);
+const mots = m.nom.split(' ');
+const fin = mots.pop();
+---
+<Base title={m.nom} description={`${m.nom} chez Themisambre, avocats à Namur. ${m.resume}`} folio="§ 3 Matières">
+  <Para num="3" titre="Matières" premier>
+    <p class="petit"><a class="link" href={u('/matieres/')}>← Toutes les matières</a></p>
+    <h1>{mots.join(' ')}{' '}<Annot>{fin}</Annot></h1>
+    {m.paragraphes.map((p) => <p>{p}</p>)}
+    {m.points.length > 0 && <><h2>Ce que cela recouvre</h2><ul class="liste">{m.points.map((p) => <li>{p}</li>)}</ul></>}
+    <p class="actions"><a class="btn btn--stylo" href={`${u('/ouvrir-un-dossier/')}?matiere=${m.id}`}>Écrire pour cette matière</a><a class="btn" href={telHref()}>Appeler le {site.cabinet.telephone}</a></p>
+    {a && <p class="note" data-note slot="marge"><a href={u(`/avocats/${a.id}/`)}>{a.court}</a> : {a.faits[0].charAt(0).toLowerCase() + a.faits[0].slice(1)}.</p>}
+  </Para>
+</Base>
