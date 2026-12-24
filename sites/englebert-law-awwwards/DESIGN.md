@@ -34,6 +34,7 @@ Palette (références : carte gravée et tasse orange du cabinet, robe noire, br
 Typo : Archivo 400 à 900 (display, UI), Newsreader 400 à 600 (lecture). Échelle `--t-mega` à `--t-xs` (tokens.css). Corps de 17 à 19 px, interligne 1,55, mesure 62ch.
 Grille : 12 colonnes ; lignes fortes colonne 1, colonne 7 (paires `.duo`), colonne 4 (registres). Espacements `pad-s`, `pad-m`, `pad-l`. Rayon 0.
 Mouvement (phase 2) : easing engine ; levée du trait 0,9 s `ease.inOut` ; hovers en trois rôles : bouton (bande basse qui monte), navigation (soulignement qui se tire), ligne de matière (orange qui balaie). Repos : immobile, décision (public en situation de stress), seule la signature bouge à l'arrivée.
+Phase 2 (réalisé) : une variable `--b` (0 : trait absent, 1 : mot couvert) portée par le pilote `src/motion/trait.ts` : mot du hero caviardé à l’encre puis découvert (0,4 s, tenue 0,15 s, levée 0,9 s, `ease.inOut`, joué dans l’intro), mêmes mots `data-trait` à l’entrée à l’écran (citation, 404), nom du pied couvert d’orange qui se découvre en fin de page (scrub), bande de la ligne de matière qui entre du côté du pointeur (`--o`). Transition : les trois traits du logo traversent la page (0,6 s puis 0,7 s, stagger 60 ms). `startIdle()` existe et ne fait rien : immobilité décidée ci-dessus.
 
 ## Plan de composition
 ```
@@ -55,11 +56,11 @@ Test de généricité : un modèle générique mettrait du marine et or, une bal
 2. [x] Aucun exemple travaillé (braise, pavage, gril, cadre, solde, phrase unique) : § Concepts.
 3. [x] Concept Card exacte avec verbe : § Concept Card.
 4. [x] Concept au pied, matières, rendez-vous, 404 : base.css `footer.pied`, `.mots li`, `.garde`, 404.astro.
-5. [ ] Moment signature : posé en statique (index.astro `data-trait`), animation en phase 2.
+5. [x] Moment signature : le mot couvert d’encre puis découvert sur sa bande orange (motion/trait.ts:18 `lever`, base.css:114), mesuré : `--b` 0, 0,21, 0,99, 1, 0,87, 0,09 sur 1,4 s (accueil 1440).
 6. [x] Palette par rôles et références : tokens.css, § Système.
 7. [x] Aucun défaut à éviter : fond froid, ni serif contrasté, ni terracotta, ni marine et or, ni numéros décoratifs, ni eyebrow.
 8. [x] Test de généricité : § Plan.
-9. [ ] Détails 7 vers 8 : sélection et focus faits (base.css), favicon du logo (public/favicon.png), pied et 404 faits ; image OG provisoire (recadrage de la carte), à composer.
+9. [ ] Détails 7 vers 8 : sélection et focus (base.css:4 à 6), favicon SVG des trois traits (public/favicon.svg, apple-touch-icon.png 180 px, PNG 32 px gardé), pied et 404 faits ; image OG provisoire, à composer en phase 3.
 10. [x] Polices : public/fonts (2 fichiers, 2 préchargés).
 11. [x] Échelle fluide : tokens.css.
 12. [x] Display réglé : base.css h1 à h3.
@@ -69,3 +70,29 @@ Test de généricité : un modèle générique mettrait du marine et or, une bal
 16. [x] Une famille de section par page : § Plan.
 17. [x] Hero en 3 s : mesuré 1440, 1024, 390 (CTA visibles).
 18. [x] Mobile 390 recomposé : index.astro `@media`, débordement nul mesuré.
+
+### Phase 2 (mouvement et interactions)
+19. [x] Menu mobile accessible : Base.astro:68 (bouton « Menu », `aria-expanded`, `aria-controls`), Base.astro:71 (`<dialog>` modal plein écran, focus piégé par le navigateur), motion/menu.ts (Échap ferme, focus rendu au bouton). Mesuré à 390 : ouvert `true/true`, focus sur « Fermer », après Échap `false/false`, focus sur `.menu-btn` ; clic sur un lien du menu : navigation, menu fermé.
+20. [x] Engine non modifié en phase 2 (`git diff` vide sur src/engine), astro.ts ; `transition:persist` sur `#curtain` (Base.astro:62), `transition:animate="none"` sur `<html>` (Base.astro:31). Ni `#gl` ni `#cursor` : sans GL et sans curseur suiveur (décision).
+21. [x] Une horloge : `grep "addEventListener('scroll'|requestAnimationFrame"` vide dans src/motion, pages, layouts ; le pied est scrubbé par ScrollTrigger.
+22. [x] Code de page dans `onPage()` avec nettoyage : trait.ts:33 et :69, menu.ts:7 et :33.
+23. [x] Aucune CSS `transform` sur un élément GSAP : base.css ne contient que `text-transform` ; barres du rideau sans transform (base.css:122).
+24. [x] Module pilote avec `startIdle` (trait.ts:28) et influence du pointeur (trait.ts, `.traits a`, `--o`).
+25. [x] Loader décidé : aucun (Concept Card, Théâtre), ni composant ni `role="status"`.
+26. [x] Transition du concept : setup.ts, sortie 0,6 s + 2 x 60 ms, entrée 0,7 s + 2 x 60 ms, chaque sens < 1 s.
+27. [x] Intro : le mot du hero se lève dans `intro` (trait.ts, `intro.add(lever(el), 0.25)`) ; premier frame = titre posé sur ses bandes orange (rien de caché avant le script, LCP intact).
+28. [x] Épinglages : aucun (rien d’épinglé), scrub du pied avec `invalidateOnRefresh`.
+29. [x] Repli statique : `.motion` absent = mots sur bande orange, pied net (base.css:114 à 120 sous `.motion`) ; mesuré en mouvement réduit : 0 bloc caché sur /, matières, cabinet, 404.
+30. [x] Copies décoratives : seul `footer .fin` (aria-hidden, Base.astro) ; aucun titre dupliqué.
+31. [x] Une famille d’easing (`ease.*` de l’engine), durées 0,4 à 0,9 s, staggers 50 et 60 ms (menu.ts, setup.ts).
+32. [x] Trois traitements dans le verbe « découvrir » : bande basse qui monte (bouton), soulignement qui se tire (nav, menu), bande orange qui balaie la ligne de matière (base.css:99 à 108).
+33. [x] Survols sous `@media (hover: hover)` (base.css:99), mêmes états sur `:focus-visible` (règles d’origine réécrites), `:active` (base.css:109 et 110), rien ne dépend du mouvement.
+34. [x] Liens texte soulignés au repos (`a` par défaut, base.css:8).
+36. [x] Immobilité écrite (§ Système, Mouvement) : `idleMotion` attendu false, décision motivée.
+37. [x] Curseur natif seul ; au toucher, pas d’écoute de pointeur (`isTouch()` dans trait.ts).
+38. [x] Ni blur animé, ni `box-shadow` au scroll, ni `will-change`.
+39. [x] Réduit : `.motion` absent (Base.astro script inline), pilote arrêté (`prefersReducedMotion()` en tête), transition de l’engine en fondu 0,2 s ; mesuré : `motion=false`, 0 texte caché.
+40. [x] GL sans objet (décision écrite, Concept Card) : aucun canvas ni code GL.
+41. [x] Sans objet (pas de GL).
+44. [x] Skip link en premier (Base.astro), focus `#A93000` sur clair, orange sur encre (base.css:5 et 6).
+47. [x] Cibles : bouton Menu 44 px mesuré, liens du menu `min-height: 44px`, téléphone en pleine largeur sous le logo à 390 (bas à 119 px).
