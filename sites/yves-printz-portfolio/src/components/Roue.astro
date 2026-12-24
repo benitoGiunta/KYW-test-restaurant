@@ -28,6 +28,7 @@ const ecart = (i: number) => (i === 0 ? '0' : i === 1 ? '1' : 'loin');
         <button type="button" class="btn" data-tourner="-1">Précédente</button>
         <button type="button" class="btn" data-tourner="1">Suivante</button>
         <span class="roue__compteur" aria-live="polite"><span data-compteur>1</span> / {situations.length}</span>
+        <a class="link roue__toutes" href={u('/matieres/')}>Voir toutes les situations</a>
       </div>
     </div>
     <div class="scene__droite">
@@ -78,7 +79,7 @@ const ecart = (i: number) => (i === 0 ? '0' : i === 1 ? '1' : 'loin');
         const s = 1 - Math.min(a, 1) * 0.5;
         li.style.transform = `rotate(${angle(d).toFixed(2)}deg)`;
         li.style.opacity = String(Math.max(0, a <= 1 ? 1 - a * 0.25 : 0.75 - (a - 1) * 0.185).toFixed(3));
-        li.style.visibility = a > 4.6 ? 'hidden' : 'visible';
+        li.style.visibility = a > 4.6 && k !== actif ? 'hidden' : 'visible';
         li.classList.toggle('est-centre', a < 0.5);
         // Voisins sur une ligne : la largeur compense la réduction pour que la phrase tienne dans la colonne.
         crans[k].style.width = a < 0.5 ? '' : `${(100 / s).toFixed(2)}%`;
@@ -120,6 +121,7 @@ const ecart = (i: number) => (i === 0 ? '0' : i === 1 ? '1' : 'loin');
       teinter(crans[actif].dataset.ton);
       vu = actif;
       compteur.textContent = String(actif + 1);
+      if (focus) lis[actif].style.visibility = tourne() ? 'visible' : '';
       if (focus) crans[actif].focus({ preventScroll: true });
       // Mouvement réduit sur grand écran : la liste est une boîte à défilement, elle suit le choix sans déplacer la page.
       if (calme.matches && !etroit.matches) { const boite = liste.parentElement!; boite.scrollTop = lis[actif].offsetTop - boite.clientHeight / 2; }
@@ -211,7 +213,7 @@ const ecart = (i: number) => (i === 0 ? '0' : i === 1 ? '1' : 'loin');
     regler();
     etroit.addEventListener('change', regler, { signal });
 
-    // Entrée : la roue arrive en tournant de 90° ; au repos, elle oscille de 2° toutes les 6 s.
+    // Entrée : la roue arrive en tournant de 90° ; après 6 s de repos, elle oscille une seule fois de 2° (pas de boucle).
     let repos: gsap.core.Tween | null = null;
     if (tourne()) {
       etat.pos = -90 / PAS;
@@ -222,7 +224,6 @@ const ecart = (i: number) => (i === 0 ? '0' : i === 1 ? '1' : 'loin');
         tween = gsap.timeline()
           .to(etat, { pos: actif + 2 / PAS, duration: 0.55, ease: 'sine.inOut', onUpdate: rendre })
           .to(etat, { pos: actif, duration: 0.9, ease: ease.soft, onUpdate: rendre });
-        repos = gsap.delayedCall(6, osciller);
       };
       repos = gsap.delayedCall(6.5, osciller);
     } else if (etroit.matches && !calme.matches) {

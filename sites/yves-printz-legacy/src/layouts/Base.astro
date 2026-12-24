@@ -2,10 +2,20 @@
 import KywFooter from '@kyw/footer';
 import Nav from '../components/Nav.astro';
 import Pied from '../components/Pied.astro';
+import { cabinet } from '../data/site';
 interface Props { titre: string; description: string }
 const { titre, description } = Astro.props;
 const racine = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const apercu = new URL(racine + 'og.jpg', Astro.site).href;
+const polices = [['Lato', 400], ['Lato', 700], ['Spectral', 400], ['Spectral', 600]]
+  .map(([f, w]) => `@font-face{font-family:'${f}';font-style:normal;font-weight:${w};font-display:swap;src:url('${racine}fonts/${String(f).toLowerCase()}-${w}.woff2') format('woff2')}`)
+  .join('');
+const jsonld = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'LegalService',
+  name: cabinet.nom, url: new URL(racine, Astro.site).href, telephone: cabinet.telHref.replace('tel:', ''), email: cabinet.mail,
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: cabinet.geo.lat, longitude: cabinet.geo.lon },
+});
 ---
 <!doctype html>
 <html lang="fr">
@@ -24,9 +34,10 @@ const apercu = new URL(racine + 'og.jpg', Astro.site).href;
   <link rel="icon" type="image/png" href={racine + 'favicon.png'}>
   <link rel="apple-touch-icon" href={racine + 'apple-touch-icon.png'}>
   <script is:inline>document.documentElement.classList.add('js')</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Spectral:wght@400;600&display=swap">
+  <link rel="preload" href={racine + 'fonts/spectral-600.woff2'} as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href={racine + 'fonts/lato-400.woff2'} as="font" type="font/woff2" crossorigin>
+  <style is:inline set:html={polices}></style>
+  <script is:inline type="application/ld+json" set:html={jsonld}></script>
 </head>
 <body>
   <a class="evitement" href="#contenu">Aller au contenu</a>

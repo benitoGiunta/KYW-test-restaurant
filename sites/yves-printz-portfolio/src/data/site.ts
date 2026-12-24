@@ -84,6 +84,8 @@ export const site = {
       'D’autres modalités peuvent être convenues.',
       'La TVA, au taux de 21 %, s’ajoute à ces sommes lorsqu’elle est d’application.',
     ],
+    urgence: 'En cas de demande de prestations urgentes, les tarifs honoraires sont majorés de 25 %. Est urgente toute prestation devant être réalisée par l’avocat dans un délai de 48 heures à compter de la réception de la demande du client, sans que l’avocat soit à l’initiative de cette urgence.',
+    mission: 'Sauf accord exprès de l’avocat, la mission ne débute qu’à compter de la réception de la provision sollicitée.',
     frais: [
       ['Pages dactylographiées (correspondances ordinaires)', '10 € la page'],
       ['Pages dactylographiées (actes de procédure)', '12 € la page'],
@@ -103,7 +105,8 @@ export const site = {
   mentions: {
     assurance_rc: 'ETHIAS',
     ordre: 'Ordre des avocats du barreau de Namur, membre de l’Ordre des barreaux francophones et germanophone (AVOCATS.BE)',
-    deontologie_url: 'https://avocats.be',
+    deontologie_url: 'https://avocats.be/deontologie',
+    conditions_url: 'https://uploads-ssl.webflow.com/5fd9e682699937d38451b9c4/6177b0c02a6e1a5474d9fafb_conditions%20g%C3%A9n%C3%A9rales%20d%27intervention%20.pdf',
     site_actuel: 'https://www.yvesprintzavocat.be',
   },
 };
