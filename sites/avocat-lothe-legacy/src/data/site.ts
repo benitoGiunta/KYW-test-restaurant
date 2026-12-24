@@ -42,7 +42,7 @@ export const matieres: Matiere[] = [
     liste: ['Tribunal de la famille, chambre contentieuse', 'Tribunal de la famille, chambre de règlement amiable', 'Tribunal de la jeunesse, section protectionnelle', 'Service de l’aide à la jeunesse (SAJ)', 'Service de la protection de la jeunesse (SPJ)'] },
   { slug: 'droit-civil-et-droit-des-biens', nom: 'Droit civil et droit des biens', resume: 'Voisinage, factures impayées, contrat de bail.',
     texte: [
-      'Problème de voisinage, factures impayées, problème de contrat de bail.',
+      'J’interviens pour les problèmes de voisinage, les factures impayées et les contrats de bail.',
       'Je vous assiste à tous les stades de la procédure, de la mise en demeure jusqu’au procès.',
       'J’interviens également lors des vues des lieux et je peux me rendre sur place avant toute procédure afin de vous conseiller sur l’opportunité d’introduire ou non une action.',
     ] },
