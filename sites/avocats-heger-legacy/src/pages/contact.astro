@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { cabinet } from '../data/site';
+import { cabinet, matieres } from '../data/site';
 const r = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <Base title="Contact et rendez-vous · Heger Association, Namur" description="Téléphone, e-mail et adresse du cabinet Heger Association, Route de Louvain-la-Neuve à Namur." current="contact">
@@ -20,15 +20,53 @@ const r = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     </div>
     <div>
       <h2>Écrire au cabinet</h2>
-      <form data-endpoint="" action={`mailto:${cabinet.email}`} method="post" enctype="text/plain">
-        <label for="nom">Nom et prénom</label><input id="nom" name="nom" autocomplete="name" required />
-        <label for="email">Adresse e-mail</label><input id="email" name="email" type="email" autocomplete="email" required />
-        <label for="tel">Téléphone (facultatif)</label><input id="tel" name="telephone" type="tel" autocomplete="tel" />
-        <label for="message">Objet de votre demande</label><textarea id="message" name="message" rows="5" required></textarea>
+      <form class="demande" data-endpoint="" action={`mailto:${cabinet.email}`} method="post" enctype="text/plain">
+        <div class="champ"><label for="nom">Nom et prénom</label><input id="nom" name="nom" autocomplete="name" required aria-describedby="nom-aide" data-erreur="Indiquez votre nom et votre prénom." /><p class="aide" id="nom-aide" aria-live="polite"></p></div>
+        <div class="champ"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nom@domaine.be" required aria-describedby="email-aide" data-erreur="Cette adresse semble incomplète. Écrivez-la sous la forme nom@domaine.be." /><p class="aide" id="email-aide" aria-live="polite"></p></div>
+        <div class="champ"><label for="tel">Téléphone (facultatif)</label><input id="tel" name="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="081 00 00 00" /></div>
+        <div class="champ"><label for="matiere">Matière</label><select id="matiere" name="matiere"><option value="">Je ne sais pas encore</option>{matieres.map((m) => <option value={m.court} data-slug={m.slug}>{m.court}</option>)}</select></div>
+        <div class="champ"><label for="message">Objet de votre demande</label><textarea id="message" name="message" rows="5" required aria-describedby="message-aide" data-erreur="Décrivez brièvement l’objet de votre demande."></textarea><p class="aide" id="message-aide" aria-live="polite"></p></div>
         <p class="garde">N’indiquez pas ici d’informations confidentielles&nbsp;: décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
-        <button class="btn btn--plein" type="submit">Ouvrir l’e-mail</button>
-        <p class="discret">Le formulaire prépare un message dans votre logiciel de messagerie. Voir la <a href={`${r}mentions/#vie-privee`}>protection des données</a>.</p>
+        <button class="btn btn--plein" type="submit">Préparer l’e-mail</button>
+        <p class="etat" role="status"></p>
+        <p class="discret">Ce site n’envoie rien lui-même&nbsp;: votre demande part de votre logiciel de messagerie. Voir la <a href={`${r}mentions/#vie-privee`}>protection des données</a>.</p>
       </form>
     </div>
   </section>
 </Base>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form) => {
+    form.noValidate = true; // sans script, la validation native reste active
+    const champs = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-erreur]')];
+    const etat = form.querySelector<HTMLElement>('[role="status"]')!;
+    const matiere = form.querySelector<HTMLSelectElement>('#matiere')!;
+    const demandee = new URLSearchParams(location.search).get('matiere');
+    for (const o of matiere.options) if (demandee && o.dataset.slug === demandee) o.selected = true;
+
+    const juger = (c: HTMLInputElement | HTMLTextAreaElement) => {
+      const ok = c.checkValidity() && c.value.trim() !== '';
+      c.setAttribute('aria-invalid', String(!ok));
+      document.getElementById(`${c.id}-aide`)!.textContent = ok ? '' : c.dataset.erreur!;
+      return ok;
+    };
+    champs.forEach((c) => {
+      c.addEventListener('blur', () => { if (c.value !== '') juger(c); });
+      c.addEventListener('input', () => { etat.textContent = ''; if (c.getAttribute('aria-invalid') === 'true') juger(c); });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fautifs = champs.filter((c) => !juger(c));
+      if (fautifs.length) { etat.textContent = ''; fautifs[0].focus(); return; }
+      const d = new FormData(form);
+      const v = (n: string) => String(d.get(n) ?? '').trim();
+      const corps = [v('message'), '', v('nom'), v('email'), v('telephone')].join('\n').trim();
+      const sujet = v('matiere') ? `Demande de rendez-vous : ${v('matiere')}` : 'Demande de rendez-vous';
+      const lien = `${form.getAttribute('action')}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+      const a = Object.assign(document.createElement('a'), { href: lien, textContent: 'Ouvrir l’e-mail prérempli' });
+      etat.replaceChildren('Rien n’a été envoyé : ce formulaire n’est pas encore relié. Votre texte est repris dans un e-mail à envoyer vous-même. ', a);
+      location.href = lien;
+    });
+  });
+</script>
