@@ -93,7 +93,7 @@ Test de généricité : un modèle générique poserait un héros plein écran s
 32. [x] Traitements par rôle (3) : CTA se soulève et se pose au clic ; registre et noms en inversion / or ; liens texte et nav en filet épaissi.
 33. [x] Hover sous `@media (hover: hover)`, même état sur `:focus-visible` (`site.css`), visible en réduit (transitions à 0,01 ms).
 34. [x] Liens texte soulignés au repos (`a { text-decoration }` par défaut).
-35. [ ] `hover.noHoverChange` : à lire dans `report.json` en phase 3.
+35. [x] Survols : en-tête corrigé ; accueil `report.json` : 0 « none » (3 « color » : noms soulignés, marque soulignée, numéro inversé en aplat).
 36. [x] Immobilité écrite (§ Mouvement) ; `idleMotion` attendu false.
 37. [x] Curseur natif visible ; survol de la photo réservé au pointeur fin (`isTouch`), au téléphone la bande ne dépend d'aucun survol.
 38. [x] Pas de blur animé ni de `box-shadow` au défilement ; aucun `will-change`.
@@ -101,6 +101,19 @@ Test de généricité : un modèle générique poserait un héros plein écran s
 40. [x] GL : sans objet, décision écrite (Concept Card).
 41. [x] Sans objet (pas de GL).
 44. [x] Lien d'évitement en premier (`Base.astro`), focus `--c-accent` (or `--c-or` sur noir, menu compris).
-45. [ ] Contraste AA : voiles sans texte ; mesure complète en phase 3.
+45. [x] Contraste AA : axe 0 violation sur l'accueil ; note du pied KYW assombrie (`site.css`, 404).
 46. [x] Texte réel, aucun canvas.
 47. [x] Cibles : « Menu », « Fermer » 44 px, liens du menu 64 px, numéro en pleine largeur 44 px, boutons 52 px.
+
+## QA phase 3 (preuves)
+42. [x] `lang="fr"`, un h1, `main`/`header`/`nav`/`footer`, listes et boutons (`Base.astro`, pages).
+43. [x] Titres et descriptions par page, canonical, OG (`og.jpg` vérifiée à l'oeil), twitter:card, favicon, sitemap lié, JSON-LD LegalService (`Base.astro`).
+48. [x] Images `astro:assets` (width/height, webp), hero `fetchpriority="high"`, alt.
+49-50. [x] LCP mobile 1280 ms, CLS 0 (`.shots/home/report.json`).
+51-52. [x] Page la plus lourde 282 Ko, JS 61 Ko gz (`audit.txt`) ; settledMs 2343, 60 FPS bureau et mobile.
+53-56. [x] Aucun tiret long dans le HTML (grep vide) ; `audit.txt` 0 FAIL ; aucun placeholder.
+57. [x] Crédit photos au pied.
+58. [x] Grep déontologie : seules occurrences publiées par le cabinet (« expert » judiciaire des débours, « prime de réussite », TVA 21 %) et encodages d'URL ; mise en garde sur le formulaire ; page Mentions.
+59-60. [x] Meta robots partout, pied KYW, 0 requête échouée.
+61-63. [ ] Critique indépendant indisponible (pas d'outil Agent) : auto-notation, voir RAPPORT.md.
+Accessoire retiré : le second « Prenez place. » géant du pied (répétait le titre du héros).
