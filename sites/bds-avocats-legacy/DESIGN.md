@@ -53,3 +53,9 @@ Papier oklch(98.6% .003 200) ; encre oklch(17% .006 200) ; accent bleu-vert oklc
 - [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : src/styles/base.css
 - [x] 72. Breakpoints rem, hover et pointer, dvh/svh, safe-area · preuve : page.css, base.css ; QA 320 à 1920 sans débordement
 - [x] Hero review (auto-notation) et sloplint --render : 0 FAIL, 5 WARN, 3 NOTE (passe complète) · preuve : .logs/bds-p2-sloplint-full.log
+
+## Révision 1 (REVUE-1)
+- Pied : les coordonnées ne sont plus répétées (bloc « Nous contacter », rail, mentions) ; navigation en ligne sur toute la largeur.
+- Contact : le bloc de coordonnées porte le h1 ; son bouton descend au formulaire.
+- Matière sans avocat : appel et écriture directs, sans bloc contact redondant.
+- Alegreya Sans auto-hébergée (`src/assets/fonts`, `src/styles/fonts.css`) ; OG, canonique et JSON-LD `LegalService` dans `Base.astro`.

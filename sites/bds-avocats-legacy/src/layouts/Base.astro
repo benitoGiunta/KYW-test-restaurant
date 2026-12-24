@@ -1,8 +1,16 @@
 ---
 import KywFooter from '@kyw/footer';
 import Nav from '../components/Nav.astro';
+import '../styles/fonts.css';
 import { url, tel, mail, bce, nav, d } from '../data/site';
 const { titre, description } = Astro.props;
+const canonique = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(url('og.jpg'), Astro.site).href;
+const cabinet = {
+  '@context': 'https://schema.org', '@type': 'LegalService', name: 'BDS - Avocats',
+  url: new URL(url(), Astro.site).href, image, telephone: tel.texte, email: mail,
+  address: d.adresses.map((a) => ({ '@type': 'PostalAddress', streetAddress: `${a.numero}, ${a.rue}`, postalCode: String(a.cp), addressLocality: a.commune, addressCountry: 'BE' })),
+};
 ---
 <!doctype html>
 <html lang="fr">
@@ -12,10 +20,19 @@ const { titre, description } = Astro.props;
     <meta name="robots" content="noindex" />
     <title>{titre}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonique} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:site_name" content="BDS - Avocats" />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonique} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Photo de groupe de l’équipe du cabinet au bord de l’eau" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(cabinet)} />
     <link rel="icon" href={url('photos/logo.svg')} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;800&display=swap" />
     <script is:inline>document.documentElement.classList.add('js')</script>
   </head>
   <body>
@@ -27,8 +44,6 @@ const { titre, description } = Astro.props;
         <div class="container">
           <p class="pied-nom">Le cabinet BDS - Avocats est une association d’avocats à Namur et à Embourg.</p>
           <div class="pied-cols">
-            {d.adresses.map((a) => <p>{a.numero}, {a.rue}<br />{a.cp} {a.commune}</p>)}
-            <p><a href={tel.href}>{tel.texte}</a><br /><a href={`mailto:${mail}`}>{mail}</a></p>
             <p>Ordre des avocats du barreau de Namur<br />BCE {bce}</p>
             <nav aria-label="Pied de page">{[...nav, ['mentions-legales/', 'Mentions légales'], ['politique-de-confidentialite/', 'Politique de confidentialité']].map(([p, t]) => <a href={url(p)}>{t}</a>)}</nav>
           </div>

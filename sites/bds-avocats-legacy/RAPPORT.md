@@ -36,3 +36,7 @@ Photo la plus utile : la façade réelle du cabinet, chaussée de Dinant, 1600 x
 
 ## Leçons structurelles
 Voir data/usage/avocats-1/lecons-proposees/bds-avocats.md.
+
+## À signaler au cabinet (révision 1)
+L'article « Dommage aux biens » reprend des fautes du site actuel, corrigées dans la maquette : « confirmer » (confirmé), « de Anvers » (d'Anvers), « au juge de fond » (au juge du fond), « A cet égard » et « A l'inverse » (À).
+Le barreau de Me D'HARVENG n'est plus affiché : sa fiche ne précise pas son inscription actuelle.

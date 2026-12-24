@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Contact from '../../components/Contact.astro';
 import Portrait from '../../components/Portrait.astro';
-import { url, matieres } from '../../data/site';
+import { url, tel, matieres } from '../../data/site';
 export function getStaticPaths() { return matieres.map((m) => ({ params: { slug: m.slug }, props: { m } })); }
 const { m } = Astro.props;
 ---
@@ -12,12 +12,13 @@ const { m } = Astro.props;
       <h1>{m.nom}</h1>
       {m.detail && <p class="lead">{m.detail}</p>}
       {m.qui.length > 0 ? (
-        <ul class="trombi">{m.qui.map((a) => <li><a href={url(`avocat/${a.slug}/`)}><Portrait a={a} eager /><strong>{a.complet}</strong><span>{a.titre}</span></a></li>)}</ul>
+        <><p>Avocats dont la fiche cite une matière proche.</p><ul class="trombi">{m.qui.map((a) => <li><a href={url(`avocat/${a.slug}/`)}><Portrait a={a} eager /><strong>{a.complet}</strong><span>{a.titre}</span></a></li>)}</ul></>
       ) : (
-        <p class="lead">Contactez le cabinet pour une question qui relève de cette matière.</p>
+        <><p class="lead">Contactez le cabinet pour une question qui relève de cette matière.</p>
+        <p class="actions"><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a> <a class="bouton contour" href={url('contact/')}>Écrire au cabinet</a></p></>
       )}
       <p><a class="lien" href={url('matieres/')}>Toutes les matières</a></p>
     </div>
   </section>
-  <Contact />
+  {m.qui.length > 0 && <Contact />}
 </Base>
