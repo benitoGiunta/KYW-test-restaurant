@@ -64,7 +64,7 @@ export function initAnnotations() {
         // Premier écran : le geste fait partie de l'intro (le texte, lui, est déjà peint).
         intro.add(() => { tl.play(); }, 0.35);
       } else {
-        ScrollTrigger.create({ trigger: g.trait?.closest('[data-annot]') ?? section, start: 'top 78%', once: true, onEnter: () => tl.play() });
+        ScrollTrigger.create({ trigger: g.trait?.closest('[data-annot]') ?? section, start: 'clamp(top 78%)', once: true, onEnter: () => tl.play() });
       }
     });
     return finAlignement;

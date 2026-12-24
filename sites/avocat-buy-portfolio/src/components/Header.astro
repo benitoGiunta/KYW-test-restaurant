@@ -38,6 +38,20 @@ const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'p
   import { gsap } from 'gsap';
   import { prefersReducedMotion } from '../engine';
   let observateur: IntersectionObserver | null = null;
+
+  // Sommaire mobile : se referme avec Échap (le focus revient au bouton), au clic ailleurs et au choix d'un lien.
+  const menuOuvert = () => document.querySelector<HTMLDetailsElement>('.menu-mobile[open]');
+  document.addEventListener('keydown', (e) => {
+    const m = menuOuvert();
+    if (e.key !== 'Escape' || !m) return;
+    m.open = false;
+    m.querySelector('summary')?.focus();
+  });
+  document.addEventListener('click', (e) => {
+    const m = menuOuvert();
+    const cible = e.target as Element;
+    if (m && (!m.contains(cible) || cible.closest('a'))) m.open = false;
+  });
   document.addEventListener('astro:page-load', () => {
     observateur?.disconnect();
     const num = document.querySelector('[data-folio-num]');
