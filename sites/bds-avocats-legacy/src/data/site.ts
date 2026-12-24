@@ -19,7 +19,8 @@ const slugs: Record<string, [string, string]> = {
   DELAHAUT: ['pauline-delahaut', 'delahaut'], LEBRUN: ['marie-lebrun', 'lebrun'],
   TELLIER: ['guillaume-tellier', 'tellier'], THIRION: ['valerie-thirion', 'thirion'],
 };
-export const avocats = d.avocats.map((a) => ({ ...a, slug: slugs[a.nom][0], img: slugs[a.nom][1], complet: `${a.prenom} ${a.nom}` }));
+const sansTiret = (t: string) => t.replace(/ – /g, ', ');
+export const avocats = d.avocats.map((a) => ({ ...a, titre: sansTiret(a.titre), formation: a.formation.map(sansTiret), slug: slugs[a.nom][0], img: slugs[a.nom][1], complet: `${a.prenom} ${a.nom}` }));
 const mslugs = ['responsabilite', 'droit-de-la-famille', 'protection-des-personnes', 'droit-des-contrats', 'droit-de-linsolvabilite', 'mediation-commerciale', 'droit-economique', 'droit-penal', 'droit-des-biens'];
 export const matieres = d.matieres.map((m, i) => ({
   ...m, slug: mslugs[i],

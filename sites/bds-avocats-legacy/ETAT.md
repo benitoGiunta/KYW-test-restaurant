@@ -16,3 +16,4 @@ AUDIT.md, DESIGN.md, comp.md, comps c1/c2, 28 pages statiques, données (src/dat
 - Pas de barreau affiché pour J.-L. David et V. Thirion (non publié). Aide juridique, horaires, langues : non publiés, absents.
 - Article repris du site, notes de bas de page retirées, lien vers l'original ; la citation de doctrine du 1er bloc est à relire (guillemet fermant absent à la source capturée).
 - Liens externes ajoutés : itinéraire Google Maps, code de déontologie avocats.be.
+- Gate 19 : seul le nom « BDS – Avocats » garde son tiret (waive dans page.css).
