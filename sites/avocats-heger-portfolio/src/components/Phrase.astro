@@ -1,0 +1,31 @@
+---
+// Fin de chaque page : « Votre dossier porte sur… » en phrase, sans aucun taux (le barème ne s’affiche qu’avec sa condition).
+// Envoie vers /dossier/ (GET) qui préremplit le formulaire complet.
+import { site } from '../data/site';
+import { u } from '../lib/url';
+interface Props { matiere?: string }
+const { matiere = '' } = Astro.props;
+---
+<section class="section phrase" data-pesee>
+  <div class="wrap">
+    <h2 class="titre">Votre dossier porte sur…</h2>
+    <form class="phrase__form" action={u('/dossier/')} method="get">
+      <p>
+        Je suis
+        <label class="sr-only" for="ph-profil">Vous êtes</label>
+        <select id="ph-profil" name="profil"><option>un particulier</option><option>une entreprise</option></select>.
+        Mon dossier porte sur
+        <label class="sr-only" for="ph-matiere">Matière</label>
+        <span class="phrase__groupe"><select id="ph-matiere" name="matiere">
+          <option value="">une matière à préciser</option>
+          {site.matieres.map((m) => <option value={m.id} selected={m.id === matiere}>{m.nom}</option>)}
+        </select>,</span>
+        avec un montant en jeu de
+        <label class="sr-only" for="ph-montant">Montant en jeu en euros</label>
+        <span class="phrase__montant"><input id="ph-montant" name="montant" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-montant />&nbsp;€</span><span class="phrase__curseur" aria-hidden="true"></span>
+      </p>
+      <p class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+      <button class="btn btn--primary" type="submit">Continuer ma demande</button>
+    </form>
+  </div>
+</section>

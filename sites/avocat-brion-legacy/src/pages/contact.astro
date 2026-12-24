@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import { cabinet, matieres } from '../data/site';
+---
+<Base title="Contact : Yvon Brion, avocat à Namur" description="Joindre Maître Yvon Brion à Namur par téléphone, e-mail ou formulaire." current="contact/">
+  <Tete titre="Contact" phrase="Téléphonez, écrivez ou préparez une demande avec le formulaire." />
+  <section class="section section--feuille">
+    <div class="container duo">
+      <div class="duo__tete prose">
+        <h2>Coordonnées</h2>
+        <p><a class="joindre__num" href={cabinet.tel.href}>{cabinet.tel.texte}</a></p>
+        <p>GSM <a href={cabinet.gsm.href}>{cabinet.gsm.texte}</a><br />Fax {cabinet.fax}</p>
+        <p>{cabinet.emails.map((e) => <><a href={`mailto:${e}`}>{e}</a><br /></>)}</p>
+        <address>{cabinet.rue}<br />{cabinet.ville}</address>
+      </div>
+      <form class="form" action={`mailto:${cabinet.emails[0]}`} method="post" enctype="text/plain" data-endpoint="" data-courriel={cabinet.emails[0]}>
+        <label for="f-nom">Nom <span class="form__requis">(obligatoire)</span></label>
+        <input id="f-nom" name="nom" autocomplete="name" required aria-describedby="f-nom-aide" data-erreur="Indiquez votre nom pour que le cabinet sache à qui répondre." />
+        <p class="form__aide" id="f-nom-aide"></p>
+        <label for="f-mail">E-mail <span class="form__requis">(obligatoire)</span></label>
+        <input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nom@domaine.be" required aria-describedby="f-mail-aide" data-erreur="Adresse incomplète : écrivez-la sous la forme nom@domaine.be." />
+        <p class="form__aide" id="f-mail-aide"></p>
+        <label for="f-tel">Téléphone <span class="form__requis">(facultatif)</span></label>
+        <input id="f-tel" name="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="081 00 00 00" />
+        <p class="form__aide"></p>
+        <label for="f-matiere">Matière <span class="form__requis">(facultatif)</span></label>
+        <span class="form__choix"><select id="f-matiere" name="matiere">
+          <option value="">Je ne sais pas encore</option>
+          {matieres.map((m) => <option>{m.nom}</option>)}
+        </select></span>
+        <p class="form__aide"></p>
+        <label for="f-msg">Message <span class="form__requis">(obligatoire)</span></label>
+        <textarea id="f-msg" name="message" rows="5" required aria-describedby="f-msg-aide" data-erreur="Écrivez l’objet de votre demande en une ou deux phrases."></textarea>
+        <p class="form__aide" id="f-msg-aide"></p>
+        <p class="form__garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+        <button class="btn" type="submit">Envoyer la demande</button>
+        <p class="form__etat" role="status"></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('form[data-endpoint]')!;
+  const etat = form.querySelector<HTMLElement>('.form__etat')!;
+  const champs = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-erreur]')];
+  form.noValidate = true;
+
+  const controle = (champ: HTMLInputElement | HTMLTextAreaElement) => {
+    const ok = champ.checkValidity() && champ.value.trim() !== '';
+    champ.toggleAttribute('aria-invalid', !ok);
+    if (!ok) champ.setAttribute('aria-invalid', 'true');
+    document.getElementById(`${champ.id}-aide`)!.textContent = ok ? '' : champ.dataset.erreur!;
+    return ok;
+  };
+  champs.forEach((champ) => {
+    let touche = false;
+    champ.addEventListener('blur', () => { if (champ.value) touche = true; if (touche) controle(champ); });
+    champ.addEventListener('input', () => { if (touche || champ.hasAttribute('aria-invalid')) controle(champ); });
+  });
+  form.addEventListener('input', () => { etat.textContent = ''; });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const faux = champs.filter((champ) => !controle(champ));
+    if (faux.length) { etat.textContent = ''; faux[0].focus(); return; }
+    // Aucun envoi depuis la page : on propose la messagerie du visiteur.
+    const d = new FormData(form);
+    const sujet = d.get('matiere') ? `Demande : ${d.get('matiere')}` : 'Demande de contact';
+    const corps = [`Nom : ${d.get('nom')}`, `E-mail : ${d.get('email')}`, d.get('telephone') ? `Téléphone : ${d.get('telephone')}` : '', '', String(d.get('message'))].join('\n');
+    const lien = document.createElement('a');
+    lien.href = `mailto:${form.dataset.courriel}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+    lien.textContent = 'Ouvrir votre messagerie avec ce message';
+    etat.replaceChildren('Votre demande n’est pas encore envoyée. ', lien);
+  });
+</script>

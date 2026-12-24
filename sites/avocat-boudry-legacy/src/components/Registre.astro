@@ -1,0 +1,59 @@
+---
+import { matieres } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const { niveau = 'h2', filtre = false } = Astro.props;
+const Titre = niveau;
+const sujets = (m) => m.blocs.flatMap((b) => [b.titre, b.texte, ...(b.liste ?? [])]).filter(Boolean);
+---
+{filtre && (
+  <div class="filtre" data-filtre>
+    <label for="sujet">Chercher un sujet dans les matières</label>
+    <input id="sujet" type="search" autocomplete="off" enterkeyhint="search" placeholder="bail, divorce, permis" aria-describedby="sujet-etat" />
+    <p id="sujet-etat" class="filtre__etat" role="status"></p>
+  </div>
+)}
+<ul class="registre">
+  {matieres.map((m) => (
+    <li data-sujets={filtre ? JSON.stringify([m.nom, m.court, ...sujets(m)]) : undefined}>
+      <a href={`${base}domaines-de-predilection/${m.slug}/`}>
+        <Titre class="registre__nom">{m.nom}</Titre>
+        <span class="registre__texte">{m.court}</span>
+        {filtre && <span class="registre__trouve" hidden></span>}
+        {m.slug === 'droit-etranger' && <span class="etiquette">Toute la Belgique</span>}
+      </a>
+    </li>
+  ))}
+</ul>
+{filtre && (
+  <script>
+    const champ = document.querySelector('#sujet');
+    const etat = document.querySelector('#sujet-etat');
+    const lignes = [...document.querySelectorAll('[data-sujets]')];
+    const plat = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, ' ').toLowerCase();
+    // Mots d'usage renvoyant à un terme des listes publiées.
+    const synonymes = { garde: 'hebergement', heritage: 'succession' };
+    const vides = ['de', 'des', 'du', 'la', 'le', 'les', 'un', 'une', 'en', 'et'];
+    const debut = (texte, mot) => new RegExp(`(^|[^a-z0-9])${mot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(texte);
+    const filtrer = () => {
+      const brut = champ.value.trim();
+      const q = plat(brut);
+      let n = 0;
+      for (const li of lignes) {
+        const sujets = JSON.parse(li.dataset.sujets);
+        const mots = q.split(/\s+/).filter((m) => m.length > 1 && !vides.includes(m)).map((m) => synonymes[m] ?? m);
+        const trouves = sujets.filter((s) => mots.some((m) => debut(plat(s), m)));
+        const garde = mots.length === 0 || mots.every((m) => trouves.some((s) => debut(plat(s), m)));
+        li.hidden = !garde;
+        if (garde) n += 1;
+        const zone = li.querySelector('.registre__trouve');
+        const details = (garde ? trouves : []).filter((s) => s !== sujets[0] && s !== sujets[1]).slice(0, 2);
+        zone.textContent = details.join(' · ');
+        zone.hidden = details.length === 0;
+      }
+      if (q.length < 2) etat.textContent = '';
+      else if (n) etat.textContent = `${n} matière${n > 1 ? 's' : ''} sur ${lignes.length}.`;
+      else etat.textContent = `« ${brut} » ne figure pas dans ces listes. Le cabinet traite la plupart des matières de droit civil et commercial : appelez le 081 46 01 45.`;
+    };
+    champ?.addEventListener('input', filtrer);
+  </script>
+)}

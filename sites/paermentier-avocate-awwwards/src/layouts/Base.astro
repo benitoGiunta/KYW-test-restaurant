@@ -1,0 +1,90 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import KywFooter from '@kyw/footer';
+import { cabinet, avocates } from '../data/site';
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/base.css';
+import '../styles/motion.css';
+
+interface Props { titre: string; description: string }
+const { titre, description } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const titrePlein = `${titre} | ${cabinet.nom}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(`${b}og.png`, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'LegalService', name: cabinet.nom,
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: cabinet.cp, addressLocality: cabinet.commune, addressCountry: 'BE' },
+  telephone: cabinet.telHref.slice(4), faxNumber: '+3281444051', url: new URL(b, Astro.site).href,
+  employee: avocates.map((a) => ({ '@type': 'Person', name: `${a.prenom} ${a.nom}`, jobTitle: 'Avocate' })),
+};
+const pages = [['matieres/', 'Matières'], ['cabinet/', 'Les avocates'], ['rendez-vous/', 'Rendez-vous']];
+---
+<!doctype html>
+<html lang="fr" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{titrePlein}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#eaefee" />
+    <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${b}favicon-32.png`} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
+    <link rel="sitemap" href={`${b}sitemap-index.xml`} />
+    <link rel="preload" href={`${b}fonts/boska-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${b}fonts/switzer-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={titrePlein} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="couture__g"></div><div class="couture__d"></div><span class="couture__pos"><span class="couture__signe amp">&amp;</span></span></div>
+    <header data-entete>
+      <a class="marque" href={b}>Paermentier <span class="amp">&amp;</span> Comps</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav id="menu" aria-label="Principale">
+        {pages.map(([p, n]) => <a href={`${b}${p}`} aria-current={Astro.url.pathname.includes(p) ? 'page' : undefined}>{n}</a>)}
+        <a href={cabinet.telHref}><strong class="nw">{cabinet.tel}</strong></a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <aside class="pied" aria-label="Coordonnées du cabinet">
+      <p class="pied__noms">Christine Paermentier <span class="amp">&amp;</span> Aline Comps</p>
+      <div>
+        <p>Avocates<br />{cabinet.rue}<br />{cabinet.cp} {cabinet.commune} ({cabinet.ville})</p>
+      </div>
+      <div>
+        <p>{cabinet.rdv}</p>
+        <a href={cabinet.telHref}>Téléphone : {cabinet.tel}</a><br />
+        <span>Fax : {cabinet.fax}</span>
+      </div>
+      <div>
+        <ul>
+          {pages.map(([p, n]) => <li><a href={`${b}${p}`}>{n}</a></li>)}
+          <li><a href={`${b}mentions/`}>Mentions légales</a></li>
+        </ul>
+      </div>
+    </aside>
+    <KywFooter base={import.meta.env.BASE_URL} />
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>

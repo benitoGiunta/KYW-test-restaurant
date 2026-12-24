@@ -1,0 +1,44 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Appel from '../components/Appel.astro';
+import { matieres } from '../data/site';
+import botticelli from '../assets/photos/botticelli.jpg';
+import presse from '../assets/photos/liberte-presse.jpg';
+import tasse from '../assets/photos/tasse.jpg';
+const media = [
+  { src: botticelli, alt: 'Tableau de Botticelli, La calomnie d’Apelle', legende: 'La calomnie d’Apelle, Botticelli (1495)' },
+  null,
+  { src: tasse, alt: 'Tasse orange posée sur l’ouvrage La procédure garante de la liberté de l’information', legende: 'Photo : © Alexis Haulot' },
+];
+---
+<Base title="Matières" description="Liberté d’expression et droit de l’information, droits d’auteur et droits voisins, procédure civile et exécution : les matières du cabinet Englebert.">
+  <div class="wrap tete-page">
+    <h1>Les matières.</h1>
+    <p class="lede">Des compétences de niche, choisies et peu nombreuses.</p>
+    <ul class="mots" aria-label="Aller à une matière">{matieres.map((m) => <li><a href={`#${m.id}`}>{m.court}</a></li>)}</ul>
+  </div>
+  {matieres.map((m, i) => (
+    <section id={m.id} class={i === 1 ? 'ink' : ''}>
+      <div class={`wrap pad-l ${media[i] ? 'grid duo' : ''}`}>
+        <div class={media[i] ? (i === 2 ? 'b inv' : 'a') : ''}>
+          <h2 data-split="lines" style="font-size: var(--t-l)">{m.nom}</h2>
+          <ul class="mots">{m.situations.map((s) => <li>{s}</li>)}</ul>
+          {m.texte.map((t) => <p>{t}</p>)}
+          <p class="ui">{m.note}</p>
+        </div>
+        {media[i] && (
+          <figure data-reveal="clip" class={i === 2 ? 'a inv' : 'b'}>
+            <Image src={media[i]!.src} widths={[500, 900, 1300]} sizes="(max-width: 800px) 100vw, 50vw" alt={media[i]!.alt} />
+            <figcaption>{media[i]!.legende}</figcaption>
+          </figure>
+        )}
+      </div>
+    </section>
+  ))}
+  <figure class="wrap pad-m" style="margin:0 auto" data-reveal="clip">
+    <Image src={presse} widths={[600, 1200, 1980]} sizes="100vw" alt="Deux brochures, dont De la liberté de la presse, sur une table en verre" />
+    <figcaption>Photo : © Alexis Haulot</figcaption>
+  </figure>
+  <Appel />
+</Base>

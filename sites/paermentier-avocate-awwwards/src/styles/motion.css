@@ -1,0 +1,79 @@
+/* Phase 2 : mouvement, interactions, états. Verbe du concept : relier. */
+.skip-link { transform: translateY(calc(-100% - var(--gutter) - 1rem)); }
+.kyw-footer__link:hover, .kyw-footer__link:focus-visible { text-decoration: underline; }
+
+/* Signature : les deux pans se rejoignent sur la couture, l'esperluette y pivote (src/motion/esperluette.ts). */
+.duo { --joint: 1; --rot: 0; --dx: 0px; --dy: 0px; }
+.motion .duo { --joint: 0; }
+.duo .turquoise { clip-path: inset(0 calc((1 - var(--joint)) * 3rem) 0 0); }
+.duo .prune { clip-path: inset(0 0 0 calc((1 - var(--joint)) * 3rem)); }
+.duo__amp { line-height: 0.8; }
+.duo__amp .amp { display: block; translate: var(--dx) var(--dy); rotate: calc((var(--rot) - 40 * (1 - var(--joint))) * 1deg); scale: calc(0.55 + 0.45 * var(--joint)); opacity: calc(0.15 + 0.85 * var(--joint)); }
+
+/* Transition de page : la couture se referme puis s'ouvre (src/motion/couture.ts). */
+.couture__g, .couture__d { position: absolute; top: 0; bottom: 0; }
+.couture__g { left: 0; width: calc(100% * 7 / 12); background: var(--c-accent); }
+.couture__d { right: 0; width: calc(100% * 5 / 12 + 1px); background: var(--c-prune); }
+.couture__pos { position: absolute; left: calc(100% * 7 / 12); top: 50%; translate: -50% -50%; font-size: clamp(7rem, 17vw, 17rem); line-height: 0.8; color: var(--c-bg); }
+.couture__signe { display: block; }
+
+/* Rôle 1, appel (boutons) et registre : remplissage depuis le côté du pointeur (src/motion/remplir.ts). */
+.btn, .registre a { position: relative; isolation: isolate; --fr: 0; --fx: 50%; --fy: 50%; transition: color 0.3s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.btn::before, .registre a::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--c-prune); clip-path: circle(calc(var(--fr) * 1%) at var(--fx) var(--fy)); }
+.registre a.r-turquoise::before { background: var(--c-accent); }
+.btn.is-filled, .registre a.r-prune.is-filled { color: #f4f7f6; }
+.btn:active, .registre a:active { --fr: 150; color: #f4f7f6; }
+.registre a.r-turquoise:active { color: var(--c-fg); }
+html:not(.motion) .btn:focus-visible, html:not(.motion) .registre a:focus-visible { --fr: 150; }
+html:not(.motion) .btn:focus-visible, html:not(.motion) .registre a.r-prune:focus-visible { color: #f4f7f6; }
+@media (hover: hover) {
+  html:not(.motion) .btn:hover, html:not(.motion) .registre a:hover { --fr: 150; }
+  html:not(.motion) .btn:hover, html:not(.motion) .registre a.r-prune:hover { color: #f4f7f6; }
+}
+
+/* Rôle 2, navigation et grands numéros : le trait se tire de gauche à droite ; la page courante le garde. */
+header nav a, header .marque, .appel .numero { text-decoration: none; background: linear-gradient(currentColor 0 0) left bottom 0.55rem / 0% 2px no-repeat; transition: background-size 0.45s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.appel .numero { background-position: left bottom 0.04em; background-size: 0% 0.06em; }
+header nav a[aria-current='page'], header nav a:focus-visible, header .marque:focus-visible { background-size: 100% 2px; }
+.appel .numero:focus-visible { background-size: 100% 0.06em; }
+@media (hover: hover) {
+  header nav a:hover, header .marque:hover { background-size: 100% 2px; }
+  .appel .numero:hover { background-size: 100% 0.06em; }
+}
+
+/* Rôle 3, liens dans le texte : soulignés au repos, le trait monte en bande au survol. */
+main p a:not(.btn):not(.numero), .pan li a, .fiche li a, .pied a {
+  text-decoration: none; background-origin: content-box;
+  background-image: linear-gradient(currentColor 0 0), linear-gradient(color-mix(in srgb, currentColor 16%, transparent) 0 0);
+  background-repeat: no-repeat; background-position: left bottom, left bottom; background-size: 100% 1px, 100% 0;
+  transition: background-size 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+main p a:not(.btn):not(.numero):focus-visible, .pan li a:focus-visible, .fiche li a:focus-visible, .pied a:focus-visible { background-size: 100% 1px, 100% 0.55em; }
+@media (hover: hover) {
+  main p a:not(.btn):not(.numero):hover, .pan li a:hover, .fiche li a:hover, .pied a:hover { background-size: 100% 1px, 100% 0.55em; }
+}
+
+/* Menu mobile : panneau prune plein écran qui s'ouvre depuis le bord, comme le pan prune (src/motion/menu.ts). */
+.menu-btn { display: none; }
+@media (max-width: 760px) {
+  .js header { flex-wrap: nowrap; }
+  .js header .marque { position: relative; z-index: 1; font-size: 1.375rem; }
+  .js .menu-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; position: relative; z-index: 1; border: 2px solid currentColor; color: inherit; font: 600 var(--t-s) / 1 var(--f-body); }
+  .js header nav { position: fixed; inset: 0; z-index: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 0.25rem; padding: 6rem var(--gutter) calc(var(--u) * 6); background: var(--c-prune); color: #f4f7f6; visibility: hidden; clip-path: inset(0 0 0 100%); }
+  .js header nav a { font-family: var(--f-display); font-size: var(--t-l); min-height: 56px; }
+  .js header nav a strong { font-weight: 400; }
+  .js header.est-ouvert nav { visibility: visible; clip-path: inset(0); }
+  .js header.est-ouvert .marque, .js header.est-ouvert .menu-btn { color: #f4f7f6; }
+  .motion header nav { transition: clip-path 0.6s cubic-bezier(0.87, 0, 0.13, 1), visibility 0s 0.6s; }
+  .motion header.est-ouvert nav { transition: clip-path 0.6s cubic-bezier(0.87, 0, 0.13, 1), visibility 0s; }
+  .duo .turquoise { clip-path: inset(0 0 calc((1 - var(--joint)) * 2.5rem) 0); }
+  .duo .prune { clip-path: inset(calc((1 - var(--joint)) * 2.5rem) 0 0 0); }
+}
+
+/* Cibles de 44 px : le souligné reste sous le texte (background-origin: content-box). */
+.pan li a, .fiche li a, main .matiere p a, main .bloc p a { display: inline-block; padding-block: 0.7rem; }
+.pan li, .fiche li { padding-block: 0; }
+header nav a[aria-current='page']:focus-visible { background-size: 100% 4px; }
+@media (hover: hover) { header nav a[aria-current='page']:hover { background-size: 100% 4px; } }
+.nf .actions, h1 + .actions { margin-top: calc(var(--u) * 3); }
+.insecable { white-space: nowrap; }

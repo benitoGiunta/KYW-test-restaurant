@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import telephone from '../assets/photos/03-julien-buy-telephone.jpg';
+import { cabinet, honoraires } from '../data/site';
+const carte = (b: { rue: string; ville: string }) => `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${b.rue}, ${b.ville.split(' (')[0]}, Belgique`)}`;
+---
+<Base titre="Rendez-vous et contact" photos description="Prendre rendez-vous avec Me Julien Buy à Namur : téléphone, e-mail, adresses à Salzinnes et à Beez, du lundi au vendredi de 9 h à 18 h.">
+  <div class="tete wrap grille">
+    <h1 class="display"><span class="hl">Prendre rendez-vous</span></h1>
+    <p>Par téléphone ou par e-mail. Les rendez-vous ont lieu du lundi au vendredi, entre 9&nbsp;h et 18&nbsp;h.</p>
+  </div>
+  <section class="wrap">
+    <ul class="registre">
+      <li><a class="ligne" href={cabinet.bureaux[0].telHref}><h2>Appeler</h2><span class="chiffres">{cabinet.bureaux[0].telAff}, cabinet principal</span></a></li>
+      <li><a class="ligne" href={cabinet.bureaux[1].telHref}><h2>Appeler le GSM</h2><span class="chiffres">{cabinet.bureaux[1].telAff}</span></a></li>
+      <li><a class="ligne" href={`mailto:${cabinet.email}`}><h2>Écrire</h2><span>{cabinet.email}</span></a></li>
+    </ul>
+  </section>
+  <section class="bloc wrap">
+    <h2 data-split="lines">Venir au cabinet</h2>
+    <ul class="registre">
+      {cabinet.bureaux.map((b) => (
+        <li class="ligne">
+          <h3>{b.libelle}</h3>
+          <div><address>{b.rue}, {b.ville}</address><a href={carte(b)} rel="noopener">Voir sur la carte (OpenStreetMap)</a></div>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="bloc wrap grille paire">
+    <div class="paire__a">
+      <h2 data-split="lines">La première réunion</h2>
+      <p>Une heure au maximum pour examiner votre situation et recevoir les premiers conseils. Elle coûte {honoraires.premier}. TVA de 21&nbsp;% en sus. Les frais et débours sont comptés séparément. Une convention d’honoraires précède toute prestation.</p>
+      <figure class="bande">
+        <Image src={telephone} alt="Julien Buy au téléphone, un stylo à la main" widths={[480, 800]} sizes="(min-width: 64rem) 40vw, 100vw" />
+      </figure>
+    </div>
+    <div class="paire__b">
+      <h2 data-split="lines">Écrire un message</h2>
+      <form class="formulaire" action={`mailto:${cabinet.email}`} method="post" enctype="text/plain">
+        <label>Votre nom <input type="text" name="Nom" autocomplete="name" required /></label>
+        <label>Votre téléphone <input type="tel" name="Telephone" autocomplete="tel" /></label>
+        <label>Objet de votre demande <textarea name="Objet" rows="4" required></textarea></label>
+        <p class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+        <button class="btn btn--plein" type="submit">Ouvrir mon e-mail</button>
+      </form>
+    </div>
+  </section>
+</Base>

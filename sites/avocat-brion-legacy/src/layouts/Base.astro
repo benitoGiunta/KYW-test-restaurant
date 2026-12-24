@@ -1,0 +1,62 @@
+---
+import KywFooter from '@kyw/footer';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { cabinet, lien } from '../data/site';
+interface Props { title: string; description: string; current?: string }
+const { title, description, current = '' } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site).href;
+const image = new URL(lien('og.jpg'), Astro.site).href;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  name: 'Yvon Brion, avocat',
+  url: new URL(lien(), Astro.site).href,
+  image,
+  telephone: cabinet.tel.href.replace('tel:', ''),
+  email: cabinet.emails[0],
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+};
+const polices = [
+  ['Hanken Grotesk', 'hanken-grotesk-latin', '100 900'],
+  ['Newsreader', 'newsreader-400-normal', '400'],
+  ['Newsreader', 'newsreader-500-normal', '500'],
+  ['IBM Plex Mono', 'ibm-plex-mono-500-normal', '500'],
+].map(([famille, fichier, graisse]) => `@font-face{font-family:"${famille}";src:url("${lien(`fonts/${fichier}.woff2`)}") format("woff2");font-weight:${graisse};font-display:swap}`).join('');
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141a22'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-size='14' font-weight='700' fill='%23fff' text-anchor='middle'%3EYB%3C/text%3E%3C/svg%3E" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="La Meuse, le pont de Jambes et la citadelle de Namur" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonld)} />
+    <link rel="preload" as="font" type="font/woff2" href={lien('fonts/hanken-grotesk-latin.woff2')} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={lien('fonts/newsreader-400-normal.woff2')} crossorigin />
+    <style is:inline set:html={polices} />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <Nav current={current} />
+    <main id="contenu"><slot /></main>
+    <Footer />
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </body>
+</html>
+
+<style is:global>
+  @import "../styles/page.css";
+</style>

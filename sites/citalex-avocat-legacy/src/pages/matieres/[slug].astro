@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import Tete from '../../components/Tete.astro';
+import Appel from '../../components/Appel.astro';
+import { matieres } from '../../data/site';
+export function getStaticPaths() {
+  const mandats = matieres.filter((m) => m.mandat);
+  return [
+    ...matieres.map((m) => ({ params: { slug: m.slug }, props: { m, liste: [] } })),
+    { params: { slug: 'mandats-judiciaires' }, props: { m: { slug: 'mandats-judiciaires', nom: 'Mandats judiciaires', resume: 'Des missions confiées au cabinet par la justice.', situations: [] }, liste: mandats } },
+  ];
+}
+const { m, liste } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// Matières préférentielles citées par l’annuaire ; aucune ligne pour les autres matières.
+type Referente = { id: string; nom: string; precision?: string };
+const dancot: Referente = { id: 'dancot', nom: 'Me Dancot' };
+const ledoux: Referente = { id: 'ledoux', nom: 'Me Ledoux' };
+const referentes: Record<string, { qui: Referente[]; precision?: string }> = {
+  'droit-familial': { qui: [dancot] },
+  'droit-de-la-construction': { qui: [ledoux] },
+  'droit-des-biens': { qui: [ledoux] },
+  'droit-immobilier-et-du-bail': { qui: [ledoux], precision: 'baux à loyer et baux commerciaux' },
+  // L’annuaire ne cite pas les mêmes matières pour les deux associées : précision par personne.
+  'droit-commercial-des-societes-et-contrats': { qui: [{ ...dancot, precision: 'droit des sociétés, droit commercial' }, { ...ledoux, precision: 'sociétés et personnes morales' }] },
+};
+const ref = referentes[m.slug];
+const autres = matieres.filter((x) => x.slug !== m.slug && !!x.mandat === !!m.mandat);
+---
+<Base title={`${m.nom} · CITALEX, Namur`} description={`${m.resume} CITALEX, cabinet d’avocates à Namur.`} current="matieres/">
+  <Tete titre={m.nom} chapo={m.resume} />
+  <section class="section">
+    <div class="wrap deux">
+      <div>
+        <h2>{liste.length ? 'Les mandats' : 'Situations traitées'}</h2>
+        {ref && (
+          <p>Matière préférentielle de {ref.qui.map((q, i) => <Fragment>{i > 0 && ' et de '}<a class="lien" href={`${base}avocates/#${q.id}`}>{q.nom}</a>{q.precision && ` (${q.precision})`}</Fragment>)}{ref.precision && ` (${ref.precision})`}.</p>
+        )}
+      </div>
+      <ul class="rangs">
+        {liste.length
+          ? liste.map((x) => <li><a href={`${base}matieres/${x.slug}/`}>{x.nom}</a></li>)
+          : m.situations.map((s) => <li>{s}</li>)}
+      </ul>
+    </div>
+  </section>
+  {!liste.length && (
+    <section class="section papier2">
+      <div class="wrap deux">
+        <h2>{m.mandat ? 'Autres mandats' : 'Autres matières'}</h2>
+        <ul class="rangs">{autres.map((x) => <li><a href={`${base}matieres/${x.slug}/`}>{x.nom}</a></li>)}</ul>
+      </div>
+    </section>
+  )}
+  <Appel />
+</Base>

@@ -1,0 +1,85 @@
+---
+import KywFooter from '@kyw/footer';
+import { cabinet, nav } from '../data/site';
+import '../styles/page.css';
+interface Props { title: string; description: string; current?: string }
+const { title, description, current = '-' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const url = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site).href;
+const accueil = new URL(base, Astro.site).href;
+const image = new URL(`${base}photos/namur-1600.webp`, Astro.site).href;
+// Uniquement des données prouvées (data/site.ts) : pas de téléphone (numéros en conflit).
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  name: cabinet.nom,
+  url: accueil,
+  image,
+  email: cabinet.email,
+  vatID: cabinet.tva.replace(/[ .]/g, ''),
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: '5002', addressLocality: 'Saint-Servais (Namur)', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: cabinet.geo.lat, longitude: cabinet.geo.lon },
+  openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
+};
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <link rel="icon" type="image/png" href={`${base}photos/logo.png`} />
+  <meta name="description" content={description} />
+  <link rel="preload" href={`${base}fonts/bricolage-800-latin.woff2`} as="font" type="font/woff2" crossorigin />
+  <link rel="canonical" href={url} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={cabinet.nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={url} />
+  <meta property="og:image" content={image} />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="507" />
+  <meta property="og:image:alt" content="Vue aérienne de Namur" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+  <script is:inline>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="banner">
+    <div class="container banner-in">
+      <a class="brand" href={base}><img src={`${base}photos/logo.png`} width="200" height="225" alt="" /><span>{cabinet.nom}</span></a>
+      <button class="menu-btn" type="button" popovertarget="menu">Menu</button>
+      <nav id="menu" class="menu" popover="auto" aria-label="Navigation principale">
+        <button class="menu-btn menu-close" type="button" popovertarget="menu" popovertargetaction="hide">Fermer</button>
+        <ul>{nav.map((n) => <li><a href={base + n.href} aria-current={current === n.href ? 'page' : undefined}>{n.label}</a></li>)}</ul>
+      </nav>
+    </div>
+  </header>
+  <main id="contenu"><slot /></main>
+  <footer class="close">
+    <div class="container close-in">
+      <div>
+        <h2>Écrire ou venir au cabinet</h2>
+        <p><a class={current === 'contact/' ? 'button button--quiet' : 'button'} href={`mailto:${cabinet.email}`}>Écrire au cabinet</a></p>
+        <p><a href={`mailto:${cabinet.email}`}>{cabinet.email}</a></p>
+      </div>
+      <address>{cabinet.nom}<br />{cabinet.rue}<br />{cabinet.ville}<br /><a href={cabinet.itineraire}>Voir l’itinéraire</a></address>
+      <div>
+        <p>{cabinet.horaires.jours}<br />{cabinet.horaires.heures}</p>
+        <p>Avocat au barreau de Namur<br />Numéro d’entreprise {cabinet.bce}</p>
+        <p><a href={`${base}mentions/`} aria-current={current === 'mentions/' ? 'page' : undefined}>Mentions légales</a></p>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+</body>
+</html>
+
+<style is:global>
+  /* Aussi dans styles/base.css : répété ici, à côté du document. */
+  html, body { overflow-x: clip; }
+</style>

@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import Horaires from '../components/Horaires.astro';
+import { cabinet, matieres } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title="Contact et rendez-vous · CITALEX, Namur" description="Appeler ou écrire au cabinet CITALEX, Avenue Baron Louis Huart 29 à Namur." current="contact/">
+  <Tete titre="Prendre rendez-vous" chapo="Par téléphone ou par le formulaire.">
+    <p class="geant"><a href={cabinet.telLien}>{cabinet.telAffiche}</a></p>
+  </Tete>
+  <section class="section">
+    <div class="wrap deux deux--form">
+      <div>
+        <h2>Nous trouver</h2>
+        <p class="grand">{cabinet.rue}<br />{cabinet.ville}</p>
+        <p>{cabinet.situation}</p>
+        <p class="actions"><a class="lien" href={cabinet.carte}>Voir le plan</a></p>
+        <Horaires />
+      </div>
+      <form method="dialog" data-endpoint="" id="formulaire">
+        <h2>Écrire au cabinet</h2>
+        <div class="saisie">
+          <label for="f-objet">Objet</label>
+          <select id="f-objet" name="objet"><option>Information ou rendez-vous</option><option>Réclamation ou plainte</option><option>Postulation</option><option>Autre</option></select>
+        </div>
+        <div class="saisie">
+          <label for="f-matiere">Matière</label>
+          <select id="f-matiere" name="matiere"><option value="">Choisir une matière</option>{matieres.map((m) => <option>{m.nom}</option>)}<option>Autre</option></select>
+        </div>
+        <div class="saisie">
+          <label for="f-prenom">Prénom</label>
+          <input id="f-prenom" name="prenom" autocomplete="given-name" required aria-describedby="a-prenom" data-erreur="Indiquez votre prénom." />
+          <p class="aide" id="a-prenom"></p>
+        </div>
+        <div class="saisie">
+          <label for="f-nom">Nom</label>
+          <input id="f-nom" name="nom" autocomplete="family-name" required aria-describedby="a-nom" data-erreur="Indiquez votre nom." />
+          <p class="aide" id="a-nom"></p>
+        </div>
+        <div class="saisie">
+          <label for="f-email">Adresse e-mail</label>
+          <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required aria-describedby="a-email" data-erreur="Indiquez une adresse e-mail complète, avec « @ »." />
+          <p class="aide" id="a-email"></p>
+        </div>
+        <div class="saisie">
+          <label for="f-tel">Téléphone (facultatif)</label>
+          <input id="f-tel" name="telephone" type="tel" inputmode="tel" autocomplete="tel" />
+          <p class="aide"></p>
+        </div>
+        <div class="saisie">
+          <label for="f-message">Message</label>
+          <textarea id="f-message" name="message" rows="5" required aria-describedby="a-message" data-erreur="Décrivez brièvement l’objet de votre demande."></textarea>
+          <p class="aide" id="a-message"></p>
+        </div>
+        <p class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+        <button class="btn" type="submit">Envoyer la demande</button>
+        <noscript><p class="garde">Votre message ne sera pas envoyé. Appelez le {cabinet.telAffiche}.</p></noscript>
+        <p class="etat" role="status" id="etat"></p>
+        <p class="note"><a class="lien" href={base + 'mentions/'}>Vos données personnelles</a></p>
+      </form>
+    </div>
+  </section>
+  <script define:vars={{ tel: cabinet.telAffiche, lien: cabinet.telLien }}>
+    const form = document.getElementById('formulaire');
+    const etat = document.getElementById('etat');
+    const champs = [...form.querySelectorAll('[data-erreur]')];
+    form.noValidate = true;
+    const valider = (c) => {
+      const faux = !c.value.trim() || !c.checkValidity();
+      c.toggleAttribute('aria-invalid', faux);
+      if (faux) c.setAttribute('aria-invalid', 'true');
+      document.getElementById(c.getAttribute('aria-describedby')).textContent = faux ? c.dataset.erreur : '';
+      return !faux;
+    };
+    champs.forEach((c) => {
+      c.addEventListener('blur', () => { if (c.value || c.hasAttribute('aria-invalid')) valider(c); });
+      c.addEventListener('input', () => { etat.textContent = ''; if (c.hasAttribute('aria-invalid')) valider(c); });
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fautifs = champs.filter((c) => !valider(c));
+      if (fautifs.length) { etat.textContent = 'Vérifiez les champs signalés.'; fautifs[0].focus(); return; }
+      const a = document.createElement('a');
+      a.href = lien; a.className = 'lien'; a.textContent = tel;
+      etat.replaceChildren('Votre message n’a pas été envoyé. Appelez le ', a);
+    });
+  </script>
+</Base>

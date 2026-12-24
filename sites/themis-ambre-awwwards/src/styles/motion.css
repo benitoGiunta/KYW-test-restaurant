@@ -1,0 +1,85 @@
+/* Mouvement et interactions « Au confluent » (phase 2). Verbe : confluer.
+   Traitements de survol (3) : galets qui se remplissent depuis les deux bords ; trait qui se joint au milieu
+   (navigation, liens) ; matières qui avancent l'une vers l'autre. Même état au :focus-visible, visible en réduit. */
+:root { --e-out: cubic-bezier(.16, 1, .3, 1); --e-io: cubic-bezier(.87, 0, .13, 1); }
+
+/* Lien d'évitement : caché au-dessus de la gouttière, quelle que soit sa largeur */
+.skip-link { transform: translateY(calc(-100% - var(--gutter) - 1rem)); }
+
+/* Rideau : deux nappes (rives) et le fil vif de la jonction. Aucun transform CSS : GSAP les possède. */
+.curtain__panel--g { right: 49.9%; }
+.curtain__panel--d { left: 49.9%; }
+.curtain__vif { position: absolute; left: calc(50% - 1.5px); top: 0; width: 3px; height: 100%; background: var(--c-accent); }
+@media (prefers-reduced-motion: reduce) { .curtain__vif { display: none; } }
+
+/* Signature : faisceaux tracés. Statique par défaut (--trace: 1) ; sous html.motion, départ non tracé. */
+.lit { --trace: 1; --flux: 0; }
+html.motion .lit { --trace: 0; }
+.lit path { fill: none; stroke: var(--c-curtain); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+/* Tracé : découpe de haut en bas (les brins descendent). Pas de stroke-dasharray sur les brins pleins :
+   avec non-scaling-stroke sur un SVG étiré, ils s'arrêtaient avant le lit. */
+.lit { clip-path: inset(-4px -4px calc((1 - var(--trace)) * (100% + 4px) - 4px) -4px); }
+.lit .vif { stroke: var(--c-accent); stroke-width: 3; }
+.lit .flux path { stroke: var(--c-accent); stroke-width: 2.5; stroke-dasharray: .035 .215; stroke-dashoffset: var(--flux); }
+.lit .flux { opacity: clamp(0, calc(var(--trace) * 5 - 4), 1); }
+html:not(.motion) .lit .flux { display: none; }
+.sec--dark .lit path { stroke: var(--c-line); }
+.sec--dark .lit .vif { stroke: #edf1ee; }
+.sec--dark .lit .flux path { stroke: #edf1ee; }
+
+/* 1. Galets : deux remplissages partent des bords et se joignent au centre */
+.btn {
+  --fill: var(--c-fg); --ink: #fff;
+  background: linear-gradient(var(--fill), var(--fill)) left / 0% 100% no-repeat,
+              linear-gradient(var(--fill), var(--fill)) right / 0% 100% no-repeat, var(--c-accent);
+  transition: background-size .55s var(--e-out), border-color .3s var(--e-out), color .3s var(--e-out), scale .2s var(--e-out);
+}
+.btn--line { --fill: var(--c-fg); --ink: var(--c-bg); background-color: transparent; }
+.sec--dark .btn, .menu .btn { --fill: #edf1ee; --ink: var(--c-fg); }
+.btn:focus-visible { background-size: 51% 100%, 51% 100%, auto; border-color: var(--fill); color: var(--ink); }
+.btn:active { scale: .97; }
+
+/* 2. Trait qui se joint au milieu : navigation, marque, téléphones */
+.nav a, .brand, .head__tel, .foot__tel {
+  --trait: currentColor;
+  background: linear-gradient(var(--trait), var(--trait)) left 0 bottom .55rem / 0% 2px no-repeat,
+              linear-gradient(var(--trait), var(--trait)) right 0 bottom .55rem / 0% 2px no-repeat;
+  transition: background-size .45s var(--e-out);
+}
+.foot__tel { background-position: left 0 bottom .05em, right 0 bottom .05em; }
+.nav a[aria-current] { --trait: var(--c-accent); background-size: 51% 2px, 51% 2px; }
+.nav a:focus-visible, .brand:focus-visible, .head__tel:focus-visible, .foot__tel:focus-visible { background-size: 51% 2px, 51% 2px; }
+.nav a:active, .brand:active, .head__tel:active, .foot__tel:active, .link:active { opacity: .7; }
+
+/* Liens texte : soulignés au repos ; le trait s'épaissit et prend l'accent */
+.link { transition: text-decoration-thickness .3s var(--e-out), text-decoration-color .3s var(--e-out); }
+.link:focus-visible { text-decoration-thickness: 3px; text-decoration-color: var(--c-accent-t, var(--c-accent)); }
+
+/* 3. Matières : les deux rives avancent l'une vers l'autre */
+.rive a {
+  background: linear-gradient(var(--c-accent), var(--c-accent)) left 0 bottom .35rem / 0% 2px no-repeat,
+              linear-gradient(var(--c-accent), var(--c-accent)) right 0 bottom .35rem / 0% 2px no-repeat;
+  transition: translate .5s var(--e-out), color .3s var(--e-out), background-size .5s var(--e-out);
+}
+.rive a:focus-visible { color: var(--c-accent); translate: .5em 0; background-size: 51% 2px, 51% 2px; }
+.rive + .rive a:focus-visible { translate: -.5em 0; }
+.rive a:active { opacity: .7; }
+
+@media (hover: hover) {
+  .btn:hover { background-size: 51% 100%, 51% 100%, auto; border-color: var(--fill); color: var(--ink); }
+  .nav a:hover, .brand:hover, .head__tel:hover, .foot__tel:hover { background-size: 51% 2px, 51% 2px; }
+  .link:hover { text-decoration-thickness: 3px; text-decoration-color: var(--c-accent-t, var(--c-accent)); }
+  .rive a:hover { color: var(--c-accent); translate: .5em 0; background-size: 51% 2px, 51% 2px; }
+  .rive + .rive a:hover { translate: -.5em 0; }
+  .kyw-footer__link:hover { text-decoration: underline; }
+}
+.kyw-footer__link:focus-visible { text-decoration: underline; }
+
+/* Menu : liens en grand, trait qui se joint */
+.menu__nav a {
+  background: linear-gradient(#edf1ee, #edf1ee) left 0 bottom .1em / 0% 3px no-repeat,
+              linear-gradient(#edf1ee, #edf1ee) right 0 bottom .1em / 0% 3px no-repeat;
+  transition: background-size .45s var(--e-out);
+}
+.menu__nav a:focus-visible, .menu__nav a[aria-current] { background-size: 51% 3px, 51% 3px; }
+@media (hover: hover) { .menu__nav a:hover { background-size: 51% 3px, 51% 3px; } }

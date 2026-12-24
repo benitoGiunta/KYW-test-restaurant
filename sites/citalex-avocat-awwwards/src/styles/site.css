@@ -1,0 +1,178 @@
+/* Grille : 4 colonnes au téléphone, 12 au-delà. Rayon unique : var(--radius). */
+body { background: var(--c-bg); color: var(--c-fg); font-family: var(--f-body); font-size: var(--t-body); line-height: 1.55; overflow-wrap: break-word; }
+::selection { background: var(--c-accent); color: #fff; }
+:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrap { padding-inline: var(--gutter); max-width: 90rem; margin-inline: auto; width: 100%; box-sizing: border-box; }
+h1, h2, h3 { font-family: var(--f-display); margin: 0 0 .5em; text-wrap: balance; line-height: 1.05; }
+.display { font-size: var(--t-mega); font-weight: 700; letter-spacing: -0.03em; line-height: .98; margin-left: -0.03em; }
+.titre { font-size: var(--t-xl); font-weight: 650; letter-spacing: -0.022em; }
+h2 { font-size: var(--t-l); letter-spacing: -0.015em; } h2.titre { font-size: var(--t-xl); }
+h3 { font-size: var(--t-m); font-weight: 600; }
+ul + h3 { margin-top: 1.25rem; }
+.actions a:not(.bouton) { display: inline-flex; align-items: center; min-height: 44px; }
+p, li, dd { max-width: 66ch; } p { margin: 0 0 1em; }
+.cours__liste li { max-width: none; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+address { font-style: normal; }
+figure { margin: 0; } img { display: block; max-width: 100%; height: auto; border-radius: var(--radius); }
+.chapo { font-size: var(--t-m); max-width: 36ch; }
+.grand { font-size: var(--t-m); max-width: 44ch; }
+.note { font-size: var(--t-body); color: var(--c-muted); }
+
+.tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.5rem; padding-block: 1rem; }
+.marque { font: 800 1.6rem/1 var(--f-display); letter-spacing: -.02em; text-decoration: none; display: inline-flex; align-items: baseline; gap: .6rem; min-height: 44px; }
+.marque span { font: 400 1.0625rem/1 var(--f-body); color: var(--c-muted); letter-spacing: 0; }
+.tete nav { order: 3; width: 100%; }
+.tete ul, .pied__liens, .registre__index ul, .cours__liste { list-style: none; margin: 0; padding: 0; }
+.tete ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.tete nav a, .appel { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.appel { font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 30rem) { .marque span { display: none; } }
+@media (min-width: 60rem) { .tete nav { order: 0; width: auto; } }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.5rem; max-width: none; }
+.bouton { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.4rem; background: var(--c-curtain); color: #fff; border: 2px solid var(--c-curtain); border-radius: var(--radius); font-weight: 700; text-decoration: none; }
+.bouton--creux { background: transparent; color: var(--c-curtain); }
+
+.hero { display: grid; gap: 2rem; padding-block: clamp(1.5rem, 5vh, 4rem) 1rem; }
+.hero__adresse { color: var(--c-muted); margin: 0; }
+.hero__vue img { width: 100%; }
+.hero__vue--carre { max-width: 25rem; }
+@media (min-width: 60rem) {
+  .hero { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
+  .hero__texte { grid-column: 1 / 7; grid-row: 1; } .hero__vue { grid-column: 7 / 13; grid-row: 1; }
+  .hero .display { font-size: clamp(3rem, 4.6vw, 4.75rem); }
+  .hero__vue--carre { grid-column: 7 / 13; justify-self: start; width: 100%; }
+}
+
+.fil { position: relative; height: clamp(3rem, 7vw, 6rem); overflow-x: clip; }
+.fil svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fil path { fill: none; stroke-linecap: round; }
+.fil__trace { stroke: var(--c-curtain); stroke-width: 3px; }
+.fil__courant { stroke: var(--c-bg); stroke-width: 1.5px; stroke-dasharray: .01 .045; opacity: 0; transition: opacity .9s; }
+.fil__point { position: absolute; left: 0; top: 50%; width: .75rem; height: .75rem; margin: -.375rem 0 0 -.375rem; border-radius: 50%; background: var(--c-accent); opacity: 0; transition: opacity .4s; pointer-events: none; }
+
+.cours { padding-block: clamp(2rem, 6vw, 5rem); }
+.cours__liste a { display: grid; gap: .2rem 2rem; padding: 1.1rem 0; border-top: 1px solid var(--c-line); text-decoration: none; }
+.cours__nom { font: 600 var(--t-l)/1.1 var(--f-display); letter-spacing: -.015em; }
+.cours__detail { color: var(--c-muted); align-self: center; }
+.cours__liste a:hover .cours__nom, .cours__liste a:focus-visible .cours__nom { text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 3px; }
+@media (min-width: 60rem) { .cours__liste a { grid-template-columns: 7fr 5fr; } }
+/* Fil vertical des matières : un repère par ligne, qui part du fil. */
+.cours__fil { position: relative; }
+.fil--vertical { position: absolute; inset: 0 auto 0 0; width: 2.5rem; height: auto; overflow: visible; }
+.cours__liste li { position: relative; padding-left: 3.5rem; }
+.cours__liste li::before { content: ''; position: absolute; left: 1.25rem; top: 50%; width: 1.5rem; height: 3px; background: var(--c-curtain); }
+
+.duo { display: grid; gap: 2.5rem; padding-block: clamp(3rem, 9vw, 8rem); }
+.duo__fiche img { width: 100%; max-width: 25rem; margin-bottom: 1rem; }
+.duo__fiche h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+.duo__texte { margin: 0; }
+.duo h2 { margin: 0; }
+@media (min-width: 60rem) { .duo { grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); }
+  .duo { grid-template-rows: auto 1fr; } .duo h2 { grid-column: 1 / 5; grid-row: 1; } .duo__fiche:nth-of-type(1) { grid-column: 5 / 9; grid-row: 1 / 3; }
+  .duo__fiche:nth-of-type(2) { grid-column: 9 / 13; grid-row: 1 / 3; margin-top: 6rem; } .duo__texte { grid-column: 1 / 5; grid-row: 2; align-self: start; } }
+
+.premier { padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 8vw, 6rem); }
+.premier .grand { font: 400 var(--t-l)/1.3 var(--f-display); max-width: 28ch; }
+
+.entete { padding-block: clamp(2rem, 8vh, 6rem) 1rem; }
+.numero { font: 700 var(--t-xl)/1.1 var(--f-display); font-variant-numeric: tabular-nums; }
+.numero a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.registre, .tarif { display: grid; gap: 2rem; padding-block: 2rem 5rem; }
+.registre__index a { display: flex; align-items: center; min-height: 44px; }
+.registre__corps > section { border-top: 3px solid var(--c-curtain); padding-block: 2rem 3rem; scroll-margin-top: 1rem; }
+.mandat { padding-top: 1.5rem; scroll-margin-top: 1rem; }
+.points { padding-left: 1.1rem; } .points li { margin-bottom: .35rem; }
+.points li::marker { color: var(--c-accent); }
+@media (min-width: 60rem) { .registre { grid-template-columns: 4fr 8fr; column-gap: calc(var(--gutter) * 2); } .registre__index { position: sticky; top: 1.5rem; align-self: start; }
+  .registre__corps .points { columns: 2; column-gap: 2.5rem; } .tarif > section { display: grid; grid-template-columns: 4fr 8fr; column-gap: calc(var(--gutter) * 2); border-top: 1px solid var(--c-line); padding-top: 2rem; }
+  .tarif > section > h2 { grid-column: 1; grid-row: 1 / span 5; } .tarif > section > :not(h2) { grid-column: 2; } }
+
+.fiche, .equipe { display: grid; gap: 2rem; padding-block: clamp(2rem, 6vw, 5rem); }
+.fiche img, .equipe img { width: 100%; }
+@media (min-width: 60rem) { .fiche { grid-template-columns: 7fr 5fr; column-gap: calc(var(--gutter) * 2); align-items: start; }
+  .fiche:nth-of-type(odd) figure { order: 2; } .fiche:nth-of-type(odd) { grid-template-columns: 5fr 7fr; }
+  .equipe { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; } .equipe h2, .equipe .actions { grid-column: 1 / -1; }
+  .equipe figure { grid-column: 1 / 8; grid-row: 2 / span 2; } .equipe__membre { grid-column: 8 / 13; } }
+
+.rdv { display: grid; gap: 3rem; padding-block: 2rem 5rem; }
+@media (min-width: 60rem) { .rdv { grid-template-columns: 1fr 1fr; column-gap: calc(var(--gutter) * 3); } }
+.heures, .frais { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 0 1rem; font-variant-numeric: tabular-nums; }
+.heures dt, .frais dt { font-weight: 700; } .heures dd, .frais dd { margin: 0 0 .7rem; }
+@media (min-width: 40rem) { .heures, .frais { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 1.5rem; } }
+
+.pied { margin-top: 3rem; }
+.pied .fil { margin-bottom: -2px; }
+.pied__eau { background: var(--c-curtain); color: #fff; padding-block: 3rem 0; overflow: hidden; }
+.pied__eau a:focus-visible { outline-color: #fff; }
+.pied__eau .note { color: #D5E2E0; }
+.pied__eau .heures { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pied__grille { display: grid; gap: 2rem; }
+.pied__appel { grid-column: 1 / -1; font: 700 var(--t-xl)/1 var(--f-display); margin: 0; font-variant-numeric: tabular-nums; }
+.pied__liens a, .pied address a, .pied__appel a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (min-width: 60rem) { .pied__grille { grid-template-columns: 1fr 2fr 1fr; } }
+.pied__nom { font: 800 clamp(4rem, 21vw, 19rem)/.78 var(--f-display); letter-spacing: -.04em; margin: 2rem 0 0; text-align: center; max-width: none; color: #6E929A; }
+
+/* Phase 2 : mouvement et interactions. Trois traitements, tous dans le verbe « suivre » :
+   1. bouton : la brique coule de gauche à droite (le sens du courant) ;
+   2. navigation, index des matières, liens du pied, téléphone : un trait (le fil) se tire de gauche à droite ;
+   3. lien texte : souligné au repos, le trait s'épaissit et vire à la brique. */
+.fil.is-en-cours .fil__point { opacity: 1; }
+.fil.is-trace .fil__courant { opacity: .9; }
+html.motion .fil__trace { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }
+html:not(.motion) .fil__courant, html:not(.motion) .fil__point { display: none; }
+
+.bouton { background-image: linear-gradient(var(--c-accent), var(--c-accent)); background-repeat: no-repeat; background-size: 0% 100%; background-position: 0 0; transition: background-size .5s cubic-bezier(.16, 1, .3, 1), border-color .5s cubic-bezier(.16, 1, .3, 1), color .3s; }
+.bouton:focus-visible { background-size: 100% 100%; border-color: var(--c-accent); color: #fff; }
+.bouton:active { translate: 0 1px; }
+.tete nav a, .marque, .appel, .pied__liens a, .registre__index a, .cours__nom { text-decoration: none; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 2px; transition: background-size .5s cubic-bezier(.16, 1, .3, 1); }
+.tete nav a[aria-current] { background-size: 100% 2px; background-image: linear-gradient(var(--c-accent), var(--c-accent)); }
+.tete nav a:focus-visible, .marque:focus-visible, .appel:focus-visible, .pied__liens a:focus-visible, .registre__index a:focus-visible, .cours__liste a:focus-visible .cours__nom { background-size: 100% 2px; }
+.cours__liste a { transition: border-color .5s; } .cours__nom { padding-bottom: .1em; }
+.cours__liste a:focus-visible { border-top-color: var(--c-accent); }
+.cours__liste a:hover .cours__nom, .cours__liste a:focus-visible .cours__nom { text-decoration: none; }
+.cours__liste a:active .cours__nom, .registre__index a:active, .tete nav a:active, .pied__liens a:active { color: var(--c-accent); }
+.pied__eau .pied__liens a:active { color: #D5E2E0; }
+main p a:not(.bouton), main :is(li:not(.cours__liste > li, .registre__index li), h3) a:not([class]), .pied address a, .pied__appel a, .note a { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: currentColor; transition: text-decoration-thickness .3s, text-decoration-color .3s, color .3s; }
+main p a:not(.bouton):focus-visible, main :is(li:not(.cours__liste > li, .registre__index li), h3) a:not([class]):focus-visible { text-decoration-thickness: 3px; text-decoration-color: var(--c-accent); }
+.pied address a:focus-visible, .pied__appel a:focus-visible { text-decoration-thickness: 3px; }
+.kyw-footer__link:focus-visible { text-decoration: underline; }
+@media (hover: hover) {
+  .bouton:hover { background-size: 100% 100%; border-color: var(--c-accent); color: #fff; }
+  .tete nav a:hover, .marque:hover, .appel:hover, .pied__liens a:hover, .registre__index a:hover, .cours__liste a:hover .cours__nom { background-size: 100% 2px; }
+  .cours__liste a:hover { border-top-color: var(--c-accent); }
+  main p a:not(.bouton):hover, main :is(li:not(.cours__liste > li, .registre__index li), h3) a:not([class]):hover { text-decoration-thickness: 3px; text-decoration-color: var(--c-accent); color: var(--c-accent); }
+  .pied address a:hover, .pied__appel a:hover { text-decoration-thickness: 3px; }
+  .kyw-footer__link:hover { text-decoration: underline; }
+}
+@media (min-width: 60rem) and (prefers-reduced-motion: no-preference) {
+  .cours__nom { transition: background-size .5s cubic-bezier(.16, 1, .3, 1), translate .5s cubic-bezier(.16, 1, .3, 1); }
+}
+@media (min-width: 60rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cours__liste a:hover .cours__nom { translate: .5rem 0; }
+}
+
+/* Menu mobile : sans JS, la navigation reste une seconde ligne (phase 1). */
+.menu-bouton { display: none; }
+.appel { order: 1; }
+@media (max-width: 59.99rem) {
+  html.js .menu-bouton { display: inline-flex; align-items: center; order: 2; min-height: 44px; min-width: 44px; padding: 0 .9rem; border: 2px solid var(--c-curtain); border-radius: var(--radius); font: 700 1.0625rem/1 var(--f-body); color: var(--c-curtain); position: relative; z-index: calc(var(--z-header) + 2); }
+  html.js .tete nav { display: none; }
+  html.js .tete.is-ouvert nav { display: flex; position: fixed; inset: 0; z-index: calc(var(--z-header) + 1); background: var(--c-curtain); padding: 6rem var(--gutter) 2rem; overflow-y: auto; }
+  html.js .tete.is-ouvert .menu-bouton { border-color: #fff; color: #fff; background: var(--c-curtain); }
+  html.js .tete.is-ouvert nav ul { flex-direction: column; gap: .5rem; }
+  html.js .tete.is-ouvert nav a { color: #fff; font: 650 var(--t-l)/1.1 var(--f-display); min-height: 3.25rem; }
+  html.js .tete.is-ouvert nav a[aria-current] { background-image: linear-gradient(#fff, #fff); }
+  html.js .tete.is-ouvert nav a:focus-visible { outline-color: #fff; }
+  html.menu-ouvert { overflow: hidden; }
+  .tete { gap: .25rem .75rem; } .marque { margin-right: auto; }
+  .appel { font-size: 1.0625rem; }
+}
+
+/* Mouvement réduit : tout est peint, le fil entier, aucun courant, aucun point (repli dessiné). */
+@media (prefers-reduced-motion: reduce) {
+  .bouton, .tete nav a, .marque, .appel, .pied__liens a, .registre__index a, .cours__nom { text-decoration: none; transition: none; }
+}

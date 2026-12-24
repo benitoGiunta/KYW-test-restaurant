@@ -105,3 +105,6 @@ Points 35, 36, 41, 45 : à prouver par `report.json` en phase 3 (35 : `hover.noH
 - 51, 54 : audit.mjs (116 Ko au plus, JS 61 Ko gz, 0 FAIL).
 - Immobilité au repos : le reflet du grand trait et le pouls du fil actif restent sous le seuil `idleMotion` de shoot.mjs ; choix assumé, aucune amplitude ajoutée.
 - 61 à 63 : non faits (pas d'outil Agent, pas de critique indépendant).
+
+## Révision 1 (REVUE-1)
+Voix du cabinet (plus de mention de l'annuaire hors Mentions) ; rideau 0,25 s + 0,3 s (0 s en motion réduite) ; trait du hero réduit sous 60 rem et adresse dans le hero ; fils au repos #5f6a71 à 1,5 px ; survol d'une matière : nom de l'avocat en framboise ; og.png composée à part (Switzer, trait à droite du texte). Ces points priment sur les sections précédentes.

@@ -1,0 +1,102 @@
+---
+import KywFooter from '@kyw/footer';
+import { cabinet, nav } from '../data/site';
+import Horaires from '../components/Horaires.astro';
+interface Props { title: string; description: string; current?: string }
+const { title, description, current = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const og = new URL(base + 'og.jpg', Astro.site).href;
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'LegalService', name: cabinet.nom, telephone: cabinet.tel,
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: cabinet.geo.lat, longitude: cabinet.geo.lon },
+};
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" type="image/svg+xml" href={base + 'favicon.svg'} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Radio+Canada:wght@400;500&family=Radio+Canada+Big:wght@400;700&display=swap" />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="nav">
+    <div class="wrap nav__in">
+      <a class="mot" href={base}><img src={base + 'photos/logo-encre.webp'} width="482" height="217" alt="CITALEX" /><span class="sr">, accueil</span></a>
+      <a class="nav__tel" href={cabinet.telLien}>{cabinet.telAffiche}</a>
+      <button class="btn btn--ligne nav__ouvrir" type="button" popovertarget="menu">Menu</button>
+      <nav class="menu" id="menu" popover aria-label="Navigation principale">
+        <button class="btn btn--ligne menu__fermer" type="button" popovertarget="menu" popovertargetaction="hide">Fermer</button>
+        <ul>
+          {nav.map((n) => <li><a href={base + n.href} aria-current={current === n.href ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+        <a class="menu__tel" href={cabinet.telLien}>{cabinet.telAffiche}</a>
+      </nav>
+    </div>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <footer class="pied">
+    <div class="wrap pied__in">
+      <p class="pied__mot"><img src={base + 'photos/logo.webp'} width="482" height="252" alt="CITALEX, cabinet d’avocats" loading="lazy" /></p>
+      <div class="pied__cols">
+        <address>{cabinet.rue}<br />{cabinet.ville}<br /><a href={cabinet.telLien}>{cabinet.telAffiche}</a><br /><a href={cabinet.carte}>Voir le plan</a></address>
+        <Horaires />
+        <ul class="pied__liens">
+          {nav.map((n) => <li><a href={base + n.href}>{n.label}</a></li>)}
+          <li><a href={base + 'mentions/'}>Mentions et vie privée</a></li>
+        </ul>
+        <p>Barreau de Namur<br />AVOCATS.BE<br />BCE {cabinet.bce}</p>
+      </div>
+    </div>
+  </footer>
+  <div class="barre">
+    <a class="btn" href={cabinet.telLien}>Appeler</a>
+    {current === 'contact/'
+      ? <a class="btn btn--ligne" href="#formulaire">Écrire</a>
+      : <a class="btn btn--ligne" href={base + 'contact/'}>Prendre rendez-vous</a>}
+  </div>
+  <KywFooter base={import.meta.env.BASE_URL} />
+  <script is:inline>
+    (() => {
+      const menu = document.getElementById('menu');
+      matchMedia('(min-width: 70rem)').addEventListener('change', (e) => { if (e.matches && menu.matches(':popover-open')) menu.hidePopover(); });
+      // Jour courant (heure de Bruxelles) : repère de lecture, sans rien affirmer sur l'ouverture.
+      const jour = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Europe/Brussels' }).format(new Date()));
+      document.querySelectorAll('.horaires [data-jour="' + jour + '"]').forEach((ligne) => {
+        ligne.setAttribute('aria-current', 'date');
+        ligne.querySelector('dt').insertAdjacentHTML('beforeend', ' <span class="aujourdhui">aujourd’hui</span>');
+      });
+      // Un seul reveal par page : les filets de l'index des matières se tracent. Le texte reste toujours visible.
+      const index = document.querySelector('[data-reveal]');
+      if (index && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('reveal-on');
+        new IntersectionObserver((entrees, obs) => {
+          if (entrees.some((e) => e.isIntersecting)) { index.classList.add('est-vu'); obs.disconnect(); }
+        }, { threshold: 0.15 }).observe(index);
+      }
+    })();
+  </script>
+</body>
+</html>
+<style is:global>
+  @import "../styles/page.css";
+</style>

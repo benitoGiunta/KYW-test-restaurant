@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import Para from '../components/Para.astro';
+import Annot from '../components/Annot.astro';
+import Agrafe from '../components/Agrafe.astro';
+import Photo from '../components/Photo.astro';
+import Honoraires from '../components/Honoraires.astro';
+import Rdv from '../components/Rdv.astro';
+import Lieux from '../components/Lieux.astro';
+import Fiche from '../components/Fiche.astro';
+import { cabinet as c, avocats, juriste, matieres, presentation, mentions, dossier, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base folio="§ 1 Qui tient le dossier">
+  <section class="para para--premier para--accueil wrap" id="s1" data-folio="1" data-folio-titre="Qui tient le dossier">
+    <div class="para__folio">
+      <nav aria-label="Sommaire du dossier">
+        <ol class="registre petit sommaire">
+          {dossier.sommaire.map((s) => <li><a href={`#${s.ancre}`} aria-current={s.num === '1' ? 'true' : undefined}>§ {s.num} {s.titre}</a></li>)}
+        </ol>
+      </nav>
+    </div>
+    <div class="para__texte">
+      <p class="muted petit">{c.nom}</p>
+      <h1>Avocats à <Annot>Saint-Servais</Annot> (Namur)</h1>
+      <p class="serif taux">{matieres.map((m, i) => (i ? m.nom.toLowerCase() : m.nom)).join(', ')}.</p>
+      <div class="actions">
+        <a class="btn btn--stylo" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+        <a class="link" href={telHref()}>ou appeler le {c.telephone}</a>
+      </div>
+      <p class="petit">{adresseLigne()} · <a class="link link--fil" href="#s3">Honoraires et frais</a></p>
+      <figure class="bandeau-photo"><Photo src="photos/equipe.webp" alt="Me Humblet, Me Gabrielli et Noémie Mura assis devant une porte moulurée" critical /><figcaption>L’équipe du cabinet.</figcaption></figure>
+      <h2>Le cabinet, au <Annot>barreau de {c.barreau}</Annot></h2>
+      {presentation.slice(0, 2).map((p) => <p>{p}</p>)}
+      <ul class="registre">
+        {avocats.map((a) => (
+          <li data-reveal="up"><a class="ligne" href={u(`/avocats/${a.id}/`)}><span class="ligne__titre">{a.nom}</span><span class="ligne__detail">{a.role}</span><span class="petit">serment le {a.serment}</span></a></li>
+        ))}
+        <li data-reveal="up"><p class="ligne"><span class="ligne__titre">{juriste.nom}</span><span class="ligne__detail">{juriste.role}</span></p></li>
+      </ul>
+    </div>
+    <div class="para__marge"></div>
+  </section>
+
+  <Para onglets num="2" titre="Matières">
+    <h2>Les matières <Annot>pratiquées</Annot></h2>
+    <ul class="registre">
+      {matieres.map((m) => (
+        <li data-reveal="up"><a class="ligne" href={u(`/matieres/${m.id}/`)}><span class="ligne__titre">{m.nom}</span><span class="ligne__detail">{m.points.slice(0, 3).join(' · ')}{m.points.length > 3 && ' …'}</span><span aria-hidden="true">→</span></a></li>
+      ))}
+    </ul>
+    <p><a class="link" href={u('/matieres/')}>Toutes les matières en détail</a></p>
+  </Para>
+
+  <Para onglets num="3" titre="Honoraires">
+    <h2>Honoraires et <Annot>frais</Annot></h2>
+    <Honoraires />
+    <p slot="marge" class="note">Frais, débours et TVA s’ajoutent aux honoraires.</p>
+  </Para>
+
+  <Para onglets num="4" titre="Négocier, plaider">
+    <h2>Plaider et <Annot>négocier</Annot></h2>
+    <p>{presentation[2]}</p>
+    <p>{matieres.find((m) => m.id === 'mediation')!.texte}</p>
+    <p><a class="link" href={u('/matieres/mediation/')}>La médiation au cabinet</a></p>
+  </Para>
+
+  <Para onglets num="5" titre="Rendez-vous" renvoi={false}>
+    <h2>Sur <Annot>rendez-vous</Annot></h2>
+    <Rdv />
+    <Lieux />
+    <Agrafe slot="marge" src="photos/reunion.webp" alt="Me Humblet et Me Gabrielli à une table de réunion" />
+  </Para>
+
+  <Para onglets num="6" titre="Votre demande" renvoi={false}>
+    <h2>Décrivez l’objet de votre <Annot>demande</Annot></h2>
+    <Fiche />
+    <p slot="marge" class="note">Quelques mots suffisent.</p>
+  </Para>
+
+  <Para onglets num="7" titre="Mentions" renvoi={false}>
+    <h2>Mentions au <Annot>dossier</Annot></h2>
+    <p>{c.nom_legal}, BCE {c.bce}. Avocats au barreau de {c.barreau}. Directrice de publication : {mentions.directrice}.</p>
+    <p><a class="link" href={u('/mentions/')}>Toutes les mentions légales</a></p>
+  </Para>
+</Base>

@@ -1,0 +1,61 @@
+---
+// Formulaire qualifiant (parcours V2) : cinq champs, envoi par la messagerie du visiteur (aucun serveur).
+import { site, matieres, portes, publics, type Public } from '../data/site';
+interface Props { public?: Public }
+const { public: preset } = Astro.props;
+---
+<form class="form" data-qualif action={`mailto:${site.email}`} method="post" enctype="text/plain">
+  <fieldset>
+    <legend>Vous êtes</legend>
+    {publics.map((p) => <label class="choix"><input type="radio" name="public" value={portes[p].libelle} data-public={p} checked={preset === p} required />{p === 'particulier' ? 'Un particulier' : 'Une entreprise'}</label>)}
+  </fieldset>
+  <label class="champ">Matière
+    <select name="matiere" required>
+      <option value="">Choisir une matière</option>
+      {matieres.map((m) => <option value={m.nom} data-id={m.id} data-publics={publics.filter((p) => portes[p].matieres.includes(m.id)).join(' ')}>{m.nom}</option>)}
+      <option value="Autre ou je ne sais pas" data-publics="particulier entreprise">Autre ou je ne sais pas</option>
+    </select>
+  </label>
+  <label class="champ">Objet de votre demande, en quelques mots<input type="text" name="objet" maxlength="200" autocomplete="off" /></label>
+  <label class="champ">Assurance protection juridique
+    <select name="protection_juridique"><option>Je ne sais pas</option><option>Oui</option><option>Non</option></select>
+  </label>
+  <p class="avertissement">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+  <button type="submit" class="btn btn--plein">Préparer mon message</button>
+  <p class="muted">Le message s’ouvre dans votre messagerie, adressé à {site.email}. Rien n’est enregistré sur ce site.</p>
+  <p class="form__retour" role="status" data-retour data-texte={`Votre messagerie doit s’ouvrir avec le message préparé. Si rien ne se passe, écrivez à ${site.email} ou appelez le ${site.telephone}.`}></p>
+</form>
+<script>
+  function preparer() {
+    const form = document.querySelector<HTMLFormElement>('form[data-qualif]');
+    if (!form) return;
+    const q = new URLSearchParams(location.search);
+    const radio = form.querySelector<HTMLInputElement>(`[data-public="${q.get('public')}"]`);
+    if (radio) radio.checked = true;
+    const select = form.querySelector<HTMLSelectElement>('select[name="matiere"]')!;
+    const option = select.querySelector<HTMLOptionElement>(`[data-id="${q.get('matiere')}"]`);
+    if (option) select.value = option.value;
+    const filtrer = () => {
+      const p = form.querySelector<HTMLInputElement>('[data-public]:checked')?.dataset.public;
+      Array.from(select.options).forEach((o) => {
+        o.hidden = o.disabled = !!(p && o.value && !o.dataset.publics?.split(' ').includes(p));
+      });
+      if (select.selectedOptions[0]?.disabled) select.value = '';
+      // La face du formulaire suit le choix : craie pour un particulier, pétrole pour une entreprise.
+      form.dataset.face = p ?? '';
+      form.classList.toggle('face--particulier', p === 'particulier');
+      form.classList.toggle('face--entreprise', p === 'entreprise');
+    };
+    form.addEventListener('change', filtrer);
+    filtrer();
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const retour = form.querySelector<HTMLElement>('[data-retour]')!;
+      retour.textContent = retour.dataset.texte!;
+      const d = new FormData(form);
+      const corps = [`Profil : ${d.get('public')}`, `Matière : ${d.get('matiere')}`, `Objet : ${d.get('objet') || 'non précisé'}`, `Protection juridique : ${d.get('protection_juridique')}`].join('\n');
+      location.href = `${form.getAttribute('action')}?subject=${encodeURIComponent(`Demande, ${d.get('matiere')}`)}&body=${encodeURIComponent(corps)}`;
+    });
+  }
+  document.addEventListener('astro:page-load', preparer);
+</script>

@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import Pastilles from '../components/Pastilles.astro';
+import { portes, publics, autre, matiere, themesDe, honoraires, pageFormulaire, type Public } from '../data/site';
+import { u } from '../lib/url';
+export function getStaticPaths() {
+  return publics.map((p) => ({ params: { porte: portes[p].slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Public };
+const porte = portes[p];
+const q = autre(p);
+const gaucheMoi = p === 'particulier';
+---
+<Base title={porte.titre} description={porte.intro} parcours={p}>
+  <Seuil etiquette={gaucheMoi ? 'Côté particulier' : 'Côté entreprise'} part={gaucheMoi ? 76 : 24} secondaire={gaucheMoi ? 'droite' : 'gauche'} pile>
+    <Fragment slot={gaucheMoi ? 'gauche' : 'droite'}>
+      <h1 class="t-xl">{porte.titre}</h1>
+      <p class="lead">{porte.intro}</p>
+      <a class="btn btn--plein" href={`${u(pageFormulaire)}?public=${p}`}>Exposer votre situation</a>
+    </Fragment>
+    <Fragment slot={gaucheMoi ? 'droite' : 'gauche'}>
+      <a class="seuil__porte" href={u(`/${portes[q].slug}/`)}>L’autre porte : {portes[q].libelle.toLowerCase()}</a>
+    </Fragment>
+  </Seuil>
+
+  <div class={`face--${p}`}>
+    <section class="section" aria-labelledby="matieres">
+      <div class="wrap">
+        <h2 class="t-l" id="matieres" style="margin-bottom: calc(var(--u) * 2)">Partez de votre situation</h2>
+        <ul class="rangees">
+          {porte.matieres.map((id) => (
+            <li class="rangee" data-reveal="up">
+              <h3 class="t-m"><a href={u(`/matieres/${id}/`)}>{matiere(id).nom}</a></h3>
+              <ul class="stack">{themesDe(id, p).map((s) => <li>{s}</li>)}</ul>
+              <Pastilles matiere={id} />
+            </li>
+          ))}
+        </ul>
+        <p class="muted texte">Le cabinet cite aussi : {porte.aussi.join(', ').toLowerCase()}.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="honoraires">
+      <div class="wrap grid12">
+        <h2 class="t-l c4" id="honoraires">Les honoraires</h2>
+        <div class="c8 stack texte">
+          <p class="lead">{honoraires.debat}</p>
+          <p>Selon le type de dossier : taux horaire, pourcentage sur l’enjeu du litige ou forfait.</p>
+          <a class="link" href={u('/honoraires/')}>Tous les honoraires et les frais</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>

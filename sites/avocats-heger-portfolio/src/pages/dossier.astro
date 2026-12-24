@@ -1,0 +1,61 @@
+---
+// Parcours principal V2 : exposer son dossier. Sans serveur : la validation prépare un e-mail.
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import { site, telHref } from '../data/site';
+const c = site.cabinet;
+---
+<Base title="Exposer votre dossier" description={`Exposez votre dossier à ${c.nom} : matière, montant en jeu, situation.`}>
+  <Entete titre="Exposer votre dossier" chapo="Quelques lignes suffisent. La validation prépare un e-mail dans votre messagerie ; rien n’est envoyé par ce site." />
+  <section class="section" style="padding-top: 0" data-pesee>
+    <div class="wrap col">
+      <form class="form" action={`mailto:${c.email}`} method="post" enctype="text/plain" data-rdv data-prerempli data-email={c.email}>
+        <div class="form__deux">
+          <label>Vous êtes <select name="profil"><option>un particulier</option><option>une entreprise</option></select></label>
+          <label>Matière <select name="matiere"><option value="">Je ne sais pas</option>{site.matieres.map((m) => <option value={m.id}>{m.nom}</option>)}</select></label>
+        </div>
+        <label>Montant en jeu, en euros (facultatif) <input name="montant" type="text" inputmode="numeric" autocomplete="off" data-montant /></label>
+        <div class="form__deux">
+          <label>Urgence <select name="urgence"><option>Pas d’urgence</option><option>Audience ou délai proche</option></select></label>
+          <label>Date d’audience (le cas échéant) <input type="date" name="date_audience" /></label>
+          <label>Assurance protection juridique <select name="assurance"><option>Je ne sais pas</option><option>Oui</option><option>Non</option></select></label>
+        </div>
+        <label>Votre situation <textarea name="message" rows="5" required></textarea></label>
+        <label>Disponibilités <input type="text" name="creneaux" /></label>
+        <div class="form__deux">
+          <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+          <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+        </div>
+        <p class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+        <div class="actions" style="margin-top: 0">
+          <button class="btn btn--primary" type="submit">Préparer l’e-mail</button>
+          <a class="btn" href={telHref()}>Appeler le {c.telephone}</a>
+        </div>
+        <p class="form__statut" role="status" data-statut></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      // Libellé du champ et texte de l'option, jamais les clés techniques.
+      const champs = [...form.elements].filter((el): el is HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement => 'value' in el && !!(el as HTMLInputElement).name && !!(el as HTMLInputElement).value);
+      const corps = champs.map((el) => {
+        const libelle = (el.closest('label')?.firstChild?.textContent ?? el.name).replace(/\s*\(.*\)/, '').trim();
+        const valeur = el instanceof HTMLSelectElement ? el.selectedOptions[0].text : el.value;
+        return `${libelle} : ${valeur}`;
+      }).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Exposé de dossier')}&body=${encodeURIComponent(corps)}`;
+      const statut = form.querySelector('[data-statut]');
+      if (statut) statut.textContent = `Votre messagerie s’ouvre avec votre texte : relisez-le et envoyez-le vous-même. Si rien ne s’ouvre, écrivez à ${form.dataset.email} ou appelez le cabinet.`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

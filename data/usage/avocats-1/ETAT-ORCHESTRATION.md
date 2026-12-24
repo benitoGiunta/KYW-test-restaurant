@@ -25,3 +25,22 @@ englebert-law, rive-avocats, evrard-avocat, caroline-pire, yves-printz
 ## Fin de lot (à faire)
 publication finale, purge, stockage fin, BILAN.md, saisies de mesure (run 17 dev/debug, run 16 clos par sa session),
 Pilotage + Couverture, compte rendu (b), revue indépendante → v2, compte rendu (c), lot 11.
+
+## Journal
+- 24/12 02:22 UTC : limite de 5 h atteinte vers 22:33 (boudry, lothe) et 00:27 (svs) ; reset 02:20. « Reprise » envoyée aux 3 sessions dev.
+  svs : 3 variantes construites, revues en cours (≈ 18,3 $ dépensés) ; boudry et lothe : rien de poussé.
+- 24/12 03:06 : avocat-lothe corrigé dans ma session (46ce6d06, mesures db114222) ; publication publier.sh refusée par le classifieur
+  (« destructif », purge) → à refaire quand Benito l'autorise (dernier appel du tour pour qu'il soit sollicité).
+- 24/12 03:07 : dev paermentier-avocate lancé en Workflow dans ma session (run wf_c20228cd-e3e, tâche w48ijpgjn).
+- 24/12 03:25 : avocat-boudry corrigé dans ma session (0cdac17d) ; publication en attente (comme lothe). Dev humblet-avocats lancé
+  en Workflow (wf_e07a12fc-cff). En cours : svs (session enfant), paermentier (wf_c20228cd-e3e), humblet. Ne jamais utiliser git stash
+  pendant qu'un workflow tourne (arbre partagé).
+- 24/12 03:22 : avocats-svs dev fini (session enfant, 05c3aedb) ; correction lancée dans ma session. Plus aucune session enfant active.
+- 24/12 03:45 : avocats-svs corrigé (a6f801fd) ; publication en attente (lothe, boudry, svs). Dev citalex-avocat lancé (wf_2363b73f-6ae). En cours : paermentier, humblet, citalex (Workflow).
+- 24/12 04:40 : humblet-avocats développé (wf_e07a12fc-cff) puis corrigé (06c071b9) ; publication en attente (lothe, boudry, svs, humblet). Dev avocats-heger lancé (wf_9b3866f0-2af). En cours : paermentier, citalex, heger.
+- 24/12 05:00 : paermentier-avocate corrigé ; publication en attente (lothe, boudry, svs, humblet, paermentier). Dev themis-ambre lancé (wf_2531ac5f-d37). En cours : citalex, heger, themis. Si push refusé : worktree séparée + cherry-pick, puis reset --mixed (jamais stash).
+- 24/12 05:45 : citalex-avocat corrigé ; publication en attente (6 cabinets). Dev avocat-brion lancé (wf_34cd83ea-d95). En cours : heger, themis, brion.
+- 24/12 06:35 : themis-ambre corrigé ; publication en attente (7 cabinets). Dev avocat-buy lancé (wf_9fe89cbe-97a). En cours : heger, brion, buy.
+- 24/12 07:00 : avocats-heger corrigé ; publication en attente (8 cabinets). Dev bds-avocats lancé (wf_365c1999-daf). En cours : brion, buy, bds. Restent : englebert-law, rive-avocats, evrard-avocat, caroline-pire, yves-printz.
+- 24/12 07:23 : limite de 5 h atteinte vers 07:00 (reset 07:20) ; workflows avocat-buy (wf_9fe89cbe-97a) et bds-avocats (wf_365c1999-daf) relancés par resumeFromRunId ; correction avocat-brion lancée. bds : identité à arbitrer (base KYN « Damien Philippot », BCE 0765526176 ; site « BDS – Avocats », BCE 0446.030.249).
+- 24/12 07:45 : avocat-brion corrigé ; publication en attente (9 cabinets). Dev englebert-law lancé (wf_df5eb79a-4a5). En cours : buy, bds, englebert. Restent : rive-avocats, evrard-avocat, caroline-pire, yves-printz.

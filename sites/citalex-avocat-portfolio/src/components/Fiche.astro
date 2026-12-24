@@ -1,0 +1,81 @@
+---
+// Demande de rendez-vous : aucun envoi (aucune adresse e-mail publiée). La fiche prépare l'appel.
+import { site, matieres, mandats, dossier, telHref } from '../data/site';
+const choix = [...matieres.map((m) => m.nom), ...mandats.map((m) => m.nom), 'Je ne sais pas'];
+---
+<form class="fiche" data-fiche method="dialog" data-endpoint="" novalidate>
+  <fieldset class="champ champ--large">
+    <legend>Vous êtes</legend>
+    <div class="cases">
+      <label><input type="radio" name="Profil" value="Particulier" checked /> Particulier</label>
+      <label><input type="radio" name="Profil" value="Entreprise" /> Entreprise</label>
+    </div>
+  </fieldset>
+  <div class="champ"><label for="f-matiere">Matière</label><select id="f-matiere" name="Matière">{choix.map((m) => <option>{m}</option>)}</select></div>
+  <fieldset class="champ">
+    <legend>Vos disponibilités</legend>
+    <div class="cases">
+      <label><input type="checkbox" name="Disponibilités" value="matin" /> Matin</label>
+      <label><input type="checkbox" name="Disponibilités" value="après-midi" /> Après-midi</label>
+    </div>
+  </fieldset>
+  <div class="champ"><label for="f-nom">Nom</label><input id="f-nom" name="Nom" autocomplete="name" required /><span class="erreur" id="e-nom">à compléter</span></div>
+  <div class="champ"><label for="f-tel">Téléphone</label><input id="f-tel" type="tel" name="Téléphone" autocomplete="tel" required /><span class="erreur" id="e-tel">à compléter</span></div>
+  <div class="champ champ--large"><label for="f-objet">L’objet de votre demande, en une ligne</label><input id="f-objet" name="Objet" required /><span class="erreur" id="e-objet">à compléter</span></div>
+  <p class="champ champ--large petit">{dossier.secret}</p>
+  <p class="champ champ--large petit muted">Rien n’est envoyé depuis cette page : appelez le cabinet avec votre fiche.</p>
+  <div class="champ champ--large actions"><button class="btn btn--stylo" type="submit" disabled>Préparer mon appel</button></div>
+  <noscript><p class="champ champ--large petit">Sans JavaScript, la fiche reste vierge : appelez directement le <a class="link" href={telHref()}>{site.cabinet.telephone}</a>.</p></noscript>
+  <div class="champ champ--large recap" data-recap tabindex="-1" hidden>
+    <p><strong>Votre fiche, à garder sous les yeux :</strong></p>
+    <ul data-recap-liste></ul>
+    <p><a class="btn" href={telHref()}>Appeler le {site.cabinet.telephone}</a></p>
+  </div>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-fiche]');
+    if (!form) return;
+    const bouton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const recap = form.querySelector<HTMLElement>('[data-recap]')!;
+    bouton.disabled = false;
+    const marquer = (champ: HTMLInputElement, vide: boolean) => {
+      champ.closest('.champ')!.classList.toggle('is-erreur', vide);
+      champ.setAttribute('aria-invalid', String(vide));
+      // La mention d'erreur n'est rattachée au champ que lorsqu'elle est affichée.
+      if (vide) champ.setAttribute('aria-describedby', champ.id.replace('f-', 'e-'));
+      else champ.removeAttribute('aria-describedby');
+    };
+    const retoucher = (ev: Event) => {
+      const champ = ev.target as HTMLInputElement;
+      if (champ.getAttribute('aria-invalid') === 'true' && champ.value.trim()) marquer(champ, false);
+      recap.hidden = true;
+    };
+    const preparer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      let premier: HTMLElement | null = null;
+      form.querySelectorAll<HTMLInputElement>('[required]').forEach((champ) => {
+        const vide = !champ.value.trim();
+        marquer(champ, vide);
+        if (vide) premier ??= champ;
+      });
+      if (premier) return (premier as HTMLElement).focus();
+      form.querySelector('[data-recap-liste]')!.replaceChildren(...[...new FormData(form)].filter(([, v]) => v).map(([k, v]) => {
+        const li = document.createElement('li');
+        li.textContent = `${k} : ${v}`;
+        return li;
+      }));
+      recap.hidden = false;
+      recap.focus({ preventScroll: true });
+      recap.scrollIntoView({ block: 'nearest' });
+    };
+    form.addEventListener('submit', preparer);
+    form.addEventListener('input', retoucher);
+    return () => { form.removeEventListener('submit', preparer); form.removeEventListener('input', retoucher); };
+  });
+</script>
+<style>
+  .recap[hidden] { display: none; }
+</style>

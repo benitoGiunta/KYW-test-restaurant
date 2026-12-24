@@ -19,8 +19,8 @@ let current: Transition = {
 };
 
 const reduced: Transition = {
-  leave: (c) => gsap.timeline().set(c, { autoAlpha: 1 }).fromTo(c, { opacity: 0 }, { opacity: 1, duration: 0.2 }),
-  enter: (c) => gsap.to(c, { autoAlpha: 0, duration: 0.2 }),
+  leave: (c) => gsap.timeline().set(c, { autoAlpha: 1 }).fromTo(c, { opacity: 0 }, { opacity: 1, duration: 0 }),
+  enter: (c) => gsap.to(c, { autoAlpha: 0, duration: 0 }),
 };
 
 export const setTransition = (t: Transition) => { current = t; };

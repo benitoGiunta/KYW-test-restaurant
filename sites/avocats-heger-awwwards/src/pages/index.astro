@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import Case from '../components/Case.astro';
+import { cabinet, matieres, circonstances } from '../data/site';
+import { u } from '../data/url';
+const colonnes = [
+  { cote: 'a', lettre: 'A', titre: 'Vous demandez', liste: circonstances.filter((c) => c.cote === 'a') },
+  { cote: 'b', lettre: 'B', titre: 'On vous met en cause', liste: circonstances.filter((c) => c.cote === 'b') },
+];
+const etapes = [ // nos-services
+  { titre: 'Les responsabilités', texte: 'Que ce soit dans une procédure pénale ou civile, une stratégie est établie ensemble.', questions: ['L’erreur médicale dont je suis victime est-elle établie\u00a0?', 'Les travaux sont-ils affectés d’un défaut de conception ou d’exécution\u00a0?', 'La faute contractuelle ou extra-contractuelle est-elle démontrée\u00a0?'] },
+  { titre: 'Les dommages', texte: 'Lorsque les responsabilités sont établies, les dommages matériels et corporels sont évalués par des expertises amiables ou judiciaires.', questions: ['Quels dommages matériels ou corporels faut-il identifier\u00a0?', 'Quelle est l’opportunité d’une expertise amiable ou judiciaire\u00a0?'] },
+  { titre: 'L’indemnisation', texte: 'Une fois les dommages identifiés et évalués, les indemnités sont calculées et un décompte est établi.', questions: ['Comment calculer le dommage matériel et les troubles de jouissance\u00a0?', 'Comment valoriser le dommage moral et les incapacités ménagères et économiques\u00a0?', 'Comment comptabiliser d’autres préjudices particuliers\u00a0?'] },
+];
+---
+<Base titre="Avocats à Namur" description="Heger Association, cabinet d’avocats à Namur : circulation routière, responsabilité médicale, immobilier, obligations professionnelles, famille, pénal.">
+  <div class="wrap grid hero">
+    <h1 class="display mega">Que vous arrive-t-il&nbsp;?</h1>
+    <div class="hero__texte">
+      <p class="lead">Heger Association, cabinet d’avocats à Namur. Cochez ce qui vous arrive, ou appelez directement.</p>
+      <div class="actions">
+        <a class="btn btn--plein" href={cabinet.telHref}>Appeler le {cabinet.tel}</a>
+        <a class="btn" href={u('rendez-vous/')}>Prendre rendez-vous</a>
+      </div>
+      <p class="hero__tel muted">{cabinet.rue}, {cabinet.cp} {cabinet.commune}</p>
+      <p><a class="lien" href="#constat">Voir les {circonstances.length} cases du constat</a></p>
+    </div>
+    <nav class="hero__index" data-intro aria-label="Les six matières">
+      <ol class="index">
+        {matieres.map((m, i) => <li><a href={u(`matieres/#${m.id}`)}><span class="num">{i + 1}</span><span>{m.court}</span></a></li>)}
+      </ol>
+    </nav>
+  </div>
+
+  <section class="wrap sec" id="constat" aria-labelledby="t-constat">
+    <div class="constat__tete">
+      <h2 class="display xl" id="t-constat">Le constat</h2>
+      <p class="prose" data-reveal="fade">Deux colonnes, comme après un accident. Les phrases sont celles du cabinet. Cochez une ou plusieurs cases&nbsp;: rien n’est envoyé. Vos matières sont reprises dans le formulaire de rendez-vous, sur cet appareil seulement.</p>
+    </div>
+    <form data-constat onsubmit="return false">
+      <div class="constat__cols">
+        {colonnes.map((col) => (
+          <div class={`colonne colonne--${col.cote}`}>
+            <h3><b>{col.lettre}</b> {col.titre}</h3>
+            <ul class="cases">
+              {col.liste.map((c) => (
+                <li class="circ">
+                  <span class="num">{c.n}</span>
+                  <label><input type="checkbox" data-matiere={c.matiere.court} aria-describedby={`m-${c.n}`} /><Case /><span class="circ__texte">{c.texte}<br /></span></label>
+                  <span></span><span></span><a class="lien circ__lien" id={`m-${c.n}`} href={u(`matieres/#${c.matiere.id}`)}>{c.matiere.court}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div class="releve">
+        <p data-releve aria-live="polite">Aucune case cochée. Vous pouvez aussi appeler sans rien cocher.</p>
+        <div class="actions"><a class="btn btn--plein" href={cabinet.telHref}>Appeler</a><a class="btn" href={u('rendez-vous/')}>Prendre rendez-vous</a></div>
+      </div>
+    </form>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="t-etapes">
+    <h2 class="display xl" id="t-etapes" style="margin-bottom: var(--normal)">Après la case cochée</h2>
+    {etapes.map((e) => (
+      <div class="etape">
+        <h3 class="display l">{e.titre}</h3>
+        <div class="prose" data-reveal="up"><p>{e.texte}</p><ul>{e.questions.map((q) => <li>{q}</li>)}</ul></div>
+      </div>
+    ))}
+  </section>
+
+  <section class="filet-b sec--serre" aria-labelledby="t-zone">
+    <div class="wrap grid">
+      <h2 class="display l col-g" id="t-zone">De Namur vers les autres juridictions</h2>
+      <div class="col-d prose">
+        <p>Outre l’arrondissement judiciaire de Namur, le cabinet intervient devant les autres juridictions du pays (Dinant, Huy, Wavre, Nivelles, Charleroi, Mons, Liège, Bruxelles, Marche, Neufchâteau, Arlon, etc.), ainsi qu’au Luxembourg et en France.</p>
+        <p><a class="lien" href={u('cabinet/')}>Les avocats du cabinet</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

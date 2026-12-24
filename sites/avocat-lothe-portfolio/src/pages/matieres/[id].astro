@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import Affiche from '../../components/Affiche.astro';
+import { panneau } from '../../lib/cabinet';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  const n = panneau.length;
+  return panneau.map((m, i) => ({ params: { id: m.id }, props: { m, avant: panneau[(i + n - 1) % n], apres: panneau[(i + 1) % n] } }));
+}
+const { m, avant, apres } = Astro.props;
+---
+<Base title={m.nom} description={`${m.nom} · ${m.situation}`} ton={m.ton}>
+  <div class="page-tete">
+    <Affiche marque={m.numero} titre={m.nom} ton={m.ton} situation={m.situation}
+      cta={{ href: u(`/rendez-vous/?matiere=${m.id}`), label: 'Rendez-vous pour cette matière' }} />
+  </div>
+  <section class={`chapitre ton-${m.ton === 'char' ? 'noir' : 'char'}`}>
+    <div class="duo">
+      <div class="bloc">{m.texte.map((p) => <p>{p}</p>)}</div>
+      <div class="bloc"><h2>Situations et juridictions</h2><ul class="liste">{m.situations.map((s) => <li>{s}</li>)}</ul></div>
+    </div>
+  </section>
+  <section class={`chapitre ton-${m.ton}`}>
+    <div class="six">
+      <h2>Votre dossier</h2>
+      <p>Décrivez brièvement l’objet de votre demande au cabinet.</p>
+      <p class="affiche__actions"><a class="btn" href={u(`/rendez-vous/?matiere=${m.id}#exposer`)}>Demander un rendez-vous</a></p>
+      <p class="affiche__actions">
+        <a class="link" href={u(`/matieres/${avant.id}/`)}>Précédente : {avant.numero} {avant.court}</a>
+        <a class="link" href={u(`/matieres/${apres.id}/`)}>Suivante : {apres.numero} {apres.court}</a>
+      </p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,23 @@
+---
+import { avocats, u, typo } from '../data/site';
+interface Props { complet?: boolean }
+const { complet = false } = Astro.props;
+// Sur la page équipe, la fiche suit le h1 : h2. Sur l'accueil, elle suit le h2 « L’équipe » : h3.
+const Titre = complet ? 'h2' : 'h3';
+---
+<ul class="equipe">
+  {avocats.map((a) => (
+    <li class="fiche">
+      <img src={u(`photos/${a.photo}.webp`)} width={a.w} height={a.h} alt={`Portrait de ${a.nom}`} loading={complet && a === avocats[0] ? 'eager' : 'lazy'} />
+      <div>
+        <Titre>{a.nom}</Titre>
+        <p>{a.titre}</p>
+        {a.barreau && <p>{a.barreau}</p>}
+        <a href={`mailto:${a.mail}`}>{a.mail}</a>
+      </div>
+      <dl>
+        {a.faits.slice(0, complet ? undefined : 1).map(([k, v]) => <div><dt>{k}</dt><dd>{typo(v)}</dd></div>)}
+      </dl>
+    </li>
+  ))}
+</ul>

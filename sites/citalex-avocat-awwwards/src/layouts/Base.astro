@@ -1,0 +1,114 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import KywFooter from '@kyw/footer';
+import { cabinet, avocates, horaires, noteVacances } from '../data/site';
+import Fil from '../components/Fil.astro';
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/site.css';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const fullTitle = `${title} | ${cabinet.nom}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(`${b}og.png`, Astro.site).href;
+const ici = Astro.url.pathname.replace(/\/?$/, '/');
+const nav = [
+  ['matieres/', 'Matières'],
+  ['cabinet/', 'Le cabinet'],
+  ['honoraires/', 'Honoraires'],
+  ['rendez-vous/', 'Rendez-vous'],
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  name: cabinet.nom,
+  url: new URL(b, Astro.site).href,
+  telephone: '+3281230107',
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: cabinet.cp, addressLocality: cabinet.ville, addressCountry: 'BE' },
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Thursday'], opens: '10:30', closes: '12:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Thursday'], opens: '14:00', closes: '17:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Wednesday', 'Friday'], opens: '10:30', closes: '12:00' },
+  ],
+  sameAs: [cabinet.siteActuel],
+  employee: avocates.map((a) => ({ '@type': 'Person', name: a.nom, jobTitle: 'Avocat' })),
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#E9EEEC" />
+    <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${b}favicon-32.png`} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
+    <link rel="sitemap" href={`${b}sitemap-index.xml`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <link rel="preload" href={`${b}fonts/bricolage-200_800-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${b}fonts/atkinson-200_800-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__panel"></div></div>
+    <header class="tete wrap">
+      <a class="marque" href={b}>CITALEX<span>Avocates à Namur</span></a>
+      <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="nav-principale">Menu</button>
+      <nav id="nav-principale" aria-label="Navigation principale">
+        <ul>
+          {nav.map(([p, l]) => (<li><a href={`${b}${p}`} aria-current={ici === `${b}${p}` ? 'page' : undefined}>{l}</a></li>))}
+        </ul>
+      </nav>
+      <a class="appel" href={cabinet.telHref}><span class="vh">Appeler le </span>{cabinet.tel}</a>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <section class="pied" aria-label="Coordonnées du cabinet">
+      <Fil />
+      <div class="pied__eau">
+        <div class="wrap pied__grille">
+          <p class="pied__appel"><a href={cabinet.telHref}>{cabinet.tel}</a></p>
+          <address>
+            {cabinet.rue}<br />{cabinet.cp} {cabinet.ville}<br />
+            <a href={cabinet.plan} rel="noopener">Voir sur le plan</a>
+          </address>
+          <div>
+            <dl class="heures">{horaires.map((h) => (<><dt>{h.jour}</dt><dd>{h.heures}</dd></>))}</dl>
+            <p class="note">{noteVacances}</p>
+          </div>
+          <ul class="pied__liens">
+            {nav.map(([p, l]) => (<li><a href={`${b}${p}`}>{l}</a></li>))}
+            <li><a href={`${b}mentions/`}>Mentions légales et vie privée</a></li>
+          </ul>
+          <p class="note">Photos : {cabinet.nom}.</p>
+        </div>
+        <p class="pied__nom" aria-hidden="true">CITALEX</p>
+      </div>
+    </section>
+    <KywFooter base={import.meta.env.BASE_URL} note="Maquette KYW, certaines données sont illustratives" />
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import { matieres, avocats, typo, cabinet, enPhrase } from '../../data/site';
+export function getStaticPaths() { return matieres.map((m) => ({ params: { slug: m.slug }, props: { m } })); }
+const { m } = Astro.props;
+const r = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liste = avocats.filter((a) => a.poles[m.slug]);
+---
+<Base title={`${m.nom} · Heger Association, Namur`} description={`${m.nom} : ${enPhrase(m.sous)}. Cabinet à Namur.`} current="matieres">
+  <section class="container entete"><h1>{m.nom}</h1><p class="lead">{enPhrase(m.sous)}.</p></section>
+  <section class="container section deux deux--large">
+    <div>
+      <h2>Ce que recouvre la matière</h2>
+      <dl class="sous">{m.sous.map((s, i) => <div><dt>{s}</dt><dd>{typo(m.notes[i])}</dd></div>)}</dl>
+      <h2>Situations présentées par le cabinet</h2>
+      <ul class="citations">{m.situations.map((s) => <li><q>{typo(s)}</q></li>)}</ul>
+    </div>
+    <div>
+      {liste.length > 0 && <Fragment>
+        <h2>Avocats concernés</h2>
+        <ul class="liste">{liste.map((a) => <li><a href={`${r}avocats/#${a.id}`}>Me {a.nom}</a><span>{a.poles[m.slug]}</span></li>)}</ul>
+      </Fragment>}
+      <h2>En parler</h2>
+      <p>Appelez le cabinet ou écrivez-lui pour prendre rendez-vous.</p>
+      <p class="actions"><a class="btn btn--plein" href={`${r}contact/?matiere=${m.slug}`}>Prendre rendez-vous</a><a class="btn" href={cabinet.tel.href}>{cabinet.tel.texte}</a></p>
+      <p><a href={`${r}honoraires/`}>Comment sont calculés les honoraires</a></p>
+    </div>
+  </section>
+  <nav class="container autres" aria-label="Autres matières">
+    <h2>Autres matières</h2>
+    <ul>{matieres.filter((x) => x.slug !== m.slug).map((x) => <li><a href={`${r}matieres/${x.slug}/`}>{x.court}</a></li>)}</ul>
+  </nav>
+</Base>

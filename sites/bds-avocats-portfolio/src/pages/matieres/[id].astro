@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import Seuil from '../../components/Seuil.astro';
+import { matieres, publics, portes, matiere, themesDe, deuxPublics, avocatsDe, photo, pageFormulaire } from '../../data/site';
+import { u, asset } from '../../lib/url';
+export function getStaticPaths() {
+  return matieres.map((m) => ({ params: { id: m.id } }));
+}
+const m = matiere(Astro.params.id!);
+const deux = deuxPublics(m.id);
+const seul = publics.find((p) => themesDe(m.id, p).length > 0)!;
+const gaucheMoi = seul === 'particulier';
+const lien = (p: string) => `${u(pageFormulaire)}?public=${p}&matiere=${m.id}`;
+const liste = avocatsDe(m.id);
+const description = `${m.nom} chez BDS – Avocats à Namur : ${publics.flatMap((p) => themesDe(m.id, p)).join(', ').toLowerCase()}.`;
+---
+<Base title={m.nom} description={description.slice(0, 155)} parcours={deux ? undefined : seul}>
+  {deux ? (
+    <Seuil etiquette={m.nom} pile>
+      <Fragment slot="gauche">
+        <h1 class="t-l">{m.nom}</h1>
+        <p class="muted">{portes.particulier.titre}</p>
+        <ul class="seuil__situations">{themesDe(m.id, 'particulier').map((s) => <li>{s}</li>)}</ul>
+        <a class="btn btn--plein" href={lien('particulier')}>Exposer ma situation {portes.particulier.cote}</a>
+      </Fragment>
+      <Fragment slot="droite">
+        <p class="muted">{portes.entreprise.titre}</p>
+        <ul class="seuil__situations">{themesDe(m.id, 'entreprise').map((s) => <li>{s}</li>)}</ul>
+        <a class="btn btn--plein" href={lien('entreprise')}>Exposer ma situation {portes.entreprise.cote}</a>
+      </Fragment>
+    </Seuil>
+  ) : (
+    <Seuil etiquette={portes[seul].libelle} part={gaucheMoi ? 72 : 28} secondaire={gaucheMoi ? 'droite' : 'gauche'} pile>
+      <Fragment slot={gaucheMoi ? 'gauche' : 'droite'}>
+        <h1 class="t-l">{m.nom}</h1>
+        <ul class="seuil__situations">{themesDe(m.id, seul).map((s) => <li>{s}</li>)}</ul>
+        <a class="btn btn--plein" href={lien(seul)}>Exposer votre situation</a>
+      </Fragment>
+      <Fragment slot={gaucheMoi ? 'droite' : 'gauche'}>
+        <a class="seuil__porte" href={u(`/${portes[gaucheMoi ? 'entreprise' : 'particulier'].slug}/`)}>Voir le {portes[gaucheMoi ? 'entreprise' : 'particulier'].cote}</a>
+      </Fragment>
+    </Seuil>
+  )}
+
+  <div class={`face--${deux ? 'particulier' : seul}`}>
+    <section class="section" aria-labelledby="qui">
+      <div class="wrap stack">
+        <h2 class="t-l" id="qui">Les avocats qui citent cette matière</h2>
+        <ul class="equipe">
+          {liste.map((a) => (
+            <li data-reveal="up">
+              <a href={u(`/avocats/#${a.id}`)}>
+                <img src={asset(photo(a))} alt="" width="800" height="1000" loading="lazy" decoding="async" />
+                <strong>{a.nom}</strong><span>{a.titre}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </div>
+</Base>

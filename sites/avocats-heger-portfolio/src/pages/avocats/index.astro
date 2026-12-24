@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import Entete from '../../components/Entete.astro';
+import Disques from '../../components/Disques.astro';
+import Phrase from '../../components/Phrase.astro';
+import { site } from '../../data/site';
+import { u } from '../../lib/url';
+import { personnes, initiales } from '../../lib/texte';
+const c = site.cabinet;
+---
+<Base title="Avocats et équipe" description={`Les avocats et l’équipe du cabinet ${c.nom}, à Namur : parcours et matières pratiquées.`}>
+  <Entete titre="Qui vous reçoit" chapo={c.presentation}>
+    <div style="margin-top: calc(var(--u) * 4)">
+      <Disques label="Équipe" items={personnes.map((p) => ({ titre: p.nom, sous: p.role, photo: p.photo, initiales: initiales(p.nom), href: p.id ? u(`/avocats/${p.id}/`) : undefined }))} />
+    </div>
+  </Entete>
+  <section class="section lavis--rose">
+    <div class="wrap">
+      <h2 class="titre">Ce à quoi le cabinet tient</h2>
+      <ul class="filets">
+        {c.valeurs.map((v) => <li><h3>{v.titre}</h3><p>{v.texte}</p></li>)}
+        {<li><h3>Formation permanente</h3><p>{c.formation}</p></li>}
+        {<li><h3>Réseau</h3><p>{c.reseau}</p></li>}
+      </ul>
+    </div>
+  </section>
+  {site.publications.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="titre">Publications</h2>
+        <ul class="filets">
+          {site.publications.map((p) => <li><p>{p.annee}</p><div><h3>{p.titre}</h3><p>{p.resume}</p></div></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+  <Phrase />
+</Base>

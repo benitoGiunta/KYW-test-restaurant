@@ -27,13 +27,14 @@ export type Avocat = {
   prenom: string;
   nom: string;
   initiales: string;
+  titre: 'Avocat' | 'Avocate';
   specialiste: string[]; // titre publié par l'annuaire [A], deux matières au plus
 };
 
 export const avocats: Avocat[] = [
-  { id: 'versailles', prenom: 'Philippe', nom: 'Versailles', initiales: 'PV', specialiste: ['Droit du travail', 'Droit de la sécurité sociale'] },
-  { id: 'caruso', prenom: 'Aurélie', nom: 'Caruso', initiales: 'AC', specialiste: [] },
-  { id: 'willems', prenom: 'Manon', nom: 'Willems', initiales: 'MW', specialiste: [] },
+  { id: 'versailles', prenom: 'Philippe', nom: 'Versailles', initiales: 'PV', titre: 'Avocat', specialiste: ['Droit du travail', 'Droit de la sécurité sociale'] },
+  { id: 'caruso', prenom: 'Aurélie', nom: 'Caruso', initiales: 'AC', titre: 'Avocate', specialiste: [] },
+  { id: 'willems', prenom: 'Manon', nom: 'Willems', initiales: 'MW', titre: 'Avocate', specialiste: [] },
 ];
 
 export type Matiere = {
@@ -48,7 +49,7 @@ export const matieres: Matiere[] = [
   { id: 'travail', nom: 'Droit du travail', court: 'Travail', avocat: 'versailles',
     info: 'Les relations entre un travailleur et un employeur : le contrat de travail, son exécution et sa rupture. Les litiges relèvent en principe du tribunal du travail.' },
   { id: 'securite-sociale', nom: 'Droit de la sécurité sociale', court: 'Sécurité sociale', avocat: 'versailles',
-    info: 'Les cotisations et les prestations sociales, par exemple le chômage, l’assurance maladie et invalidité ou les pensions. Ici aussi, le juge compétent est en principe le tribunal du travail.' },
+    info: 'Les cotisations et les prestations sociales, notamment le chômage, l’assurance maladie et invalidité ou les pensions. Ici aussi, le juge compétent est en principe le tribunal du travail.' },
   { id: 'jeunesse', nom: 'Droit de la jeunesse', court: 'Jeunesse', avocat: 'versailles',
     info: 'Les règles propres aux mineurs, notamment l’aide et la protection de la jeunesse. Le tribunal de la famille et de la jeunesse en connaît.' },
   { id: 'urbanisme', nom: 'Droit de l’urbanisme et de l’environnement', court: 'Urbanisme et environnement', avocat: 'versailles',

@@ -15,7 +15,8 @@ Matière disponible : 3 avocats, 7 matières (annuaire AVOCATS.BE), coordonnées
 | **d13** | **4** | 6 à 10 matières nettes, une affiche par matière, portraits facultatifs, signature typographique |
 
 ## Adaptation
-- Conservé : panneau à lamelles (une affiche par matière), sommaire, affiches des pages, liste des avocats avec vitrine à initiales.
+- Conservé : panneau à lamelles (une affiche par matière), sommaire, affiches des pages, liste des avocats.
+- Révision 1 : la vitrine est retirée (elle mettait « PV » seul en avant) au profit de trois pastilles égales avec les matières de chacun ; les signes géants « Me », « 5000 », « € », « § », « RDV » sont retirés (le titre devient la grande forme, « 32 » sur Contact) ; le h1 « SVS Avocats » est visible sur la première affiche ; au téléphone, barre fixe « Appeler » et « Rendez-vous ».
 - Retiré : mémos, portraits, situations en « je », barème, horaires, valeurs, réseaux.
 - Modifié : la situation citée devient une phrase d'information générale (sans guillemets) ; la page Honoraires se limite à une information générale et à l'aide juridique.
 - Couleurs : framboise du logo `#B20042` (texte blanc), noir graphite `#131416`, rose clair `#FF9AB6` pour l'accent en texte sur le noir. Typo du gabarit (Cabinet Grotesk).

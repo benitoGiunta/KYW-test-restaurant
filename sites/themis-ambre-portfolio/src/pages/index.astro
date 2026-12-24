@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Para from '../components/Para.astro';
+import Annot from '../components/Annot.astro';
+import Agrafe from '../components/Agrafe.astro';
+import Registre from '../components/Registre.astro';
+import { site, avocats, personnel, autresDomaines, aideJuridique, honoraires, dossier, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+---
+<Base folio="§ 1 Le cabinet">
+  <Para num="1" titre="Le cabinet" premier renvoi={false}>
+    <ol class="registre petit sommaire" slot="sommaire">{dossier.sommaire.map((s) => <li><a href={`#${s.ancre}`}>§ {s.num} {s.titre}</a></li>)}</ol>
+    <h1>Un cabinet d’avocats à <Annot type="entoure">Namur</Annot></h1>
+    <p>À proximité du Palais de justice, du Parlement wallon et de la Citadelle. Droit civil, des entreprises et de la famille, droit pénal, médiation, droits intellectuels et droit des étrangers.</p>
+    <p class="coord"><a class="link lien-seul" href={telHref()}>{c.telephone}</a><br />{adresseLigne()}</p>
+    <p class="actions"><a class="btn btn--stylo" href={telHref()}>Appeler le cabinet</a><a class="btn" href={u('/ouvrir-un-dossier/')}>Nous écrire</a></p>
+  </Para>
+
+  <Para onglets num="2" titre="Qui vous reçoit" renvoi={false}>
+    <h2>Deux avocats et une <Annot>secrétaire juridique</Annot></h2>
+    <div class="equipe">
+      {avocats.map((a) => (
+        <a class="equipe__carte" href={u(`/avocats/${a.id}/`)}>
+          <Agrafe src={a.photo} alt={`Portrait de ${a.nom}`} portrait />
+          <span class="serif equipe__nom">{a.nom}</span><span class="petit muted">{a.role}</span>
+        </a>
+      ))}
+      {personnel.map((p) => (
+        <div class="equipe__carte">
+          <Agrafe src={p.photo} alt={`Portrait de ${p.nom}`} portrait />
+          <span class="serif equipe__nom">{p.nom}</span><span class="petit muted">{p.role}</span>
+        </div>
+      ))}
+    </div>
+  </Para>
+
+  <Para onglets num="3" titre="Matières" renvoi={false}>
+    <h2>Les matières du <Annot>cabinet</Annot></h2>
+    <Registre />
+    <p class="muted">Autres domaines : {autresDomaines.join(', ').toLowerCase()}.</p>
+    <p><a class="link lien-seul" href={u('/matieres/')}>Toutes les matières</a></p>
+  </Para>
+
+  <Para onglets num="4" titre="Honoraires" renvoi={false}>
+    <h2>Des honoraires expliqués par <Annot>écrit</Annot></h2>
+    <p>{honoraires.methode}</p>
+    <p>{honoraires.devis}</p>
+    <p><a class="btn" href={u('/honoraires/')}>Voir le taux et les frais</a></p>
+    <p class="note" data-note slot="marge">{honoraires.tiers.split(' : ')[0]}.</p>
+  </Para>
+
+  <Para onglets num="5" titre="Nous joindre" renvoi={false}>
+    <h2>Appeler, écrire ou <Annot>être rappelé</Annot></h2>
+    <p>Par téléphone au <a class="link" href={telHref()}>{c.telephone}</a>, par e-mail à <a class="link" href={`mailto:${c.email}`}>{c.email}</a>, ou avec la fiche de contact, qui permet aussi de demander à être rappelé.</p>
+    <p><strong>Aide juridique.</strong> « {aideJuridique} »</p>
+    <p class="actions"><a class="btn btn--stylo" href={u('/ouvrir-un-dossier/')}>Préparer votre message</a><a class="btn" href={u('/contact/')}>Venir au cabinet</a></p>
+  </Para>
+</Base>

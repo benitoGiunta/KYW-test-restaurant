@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { cabinet, lieux, carte } from '../data/site';
+---
+<Base title="Rendez-vous" appel={false} description="Prendre rendez-vous avec le cabinet Humblet : 081/24.16.60, e-mail ou agenda en ligne, à Saint-Servais (Namur) ou Bois-de-Villers.">
+  <div class="wrap titre-page">
+    <h1 class="display" data-pose="mots" data-intro>Choisissez votre chaise</h1>
+    <p class="chapeau">Les avocats reçoivent sur rendez-vous, fixé avec le secrétariat par téléphone ou e-mail, ou réservé dans l’agenda en ligne Meetlaw.</p>
+    <p class="actions">
+      <a class="bouton bouton--plein" href={cabinet.telHref}>Appeler le {cabinet.tel}</a>
+      <a class="bouton" href={`mailto:${cabinet.email}`}>Écrire au secrétariat</a>
+    </p>
+  </div>
+  <section class="wrap section--serre lieux">
+    {lieux.map((l) => (
+      <div class="moulure" id={l.id}>
+        <h2 data-pose="mots">{l.ville}</h2>
+        <p>{l.titre}</p>
+        <address>{l.rue}<br />{l.cp}</address>
+        {l.acces && <p class="acces">{l.acces}</p>}
+        <p class="actions">
+          <a class="bouton bouton--plein" href={l.agenda} rel="noopener">Agenda de {l.ville}</a>
+          <a class="bouton" href={carte(l)} rel="noopener">Plan vers {l.ville}</a>
+        </p>
+      </div>
+    ))}
+  </section>
+  <section class="wrap section duo">
+    <div>
+      <h2 data-pose="mots">Heures du secrétariat</h2>
+      <table class="table"><tbody>{cabinet.horaires.map(([j, h]) => <tr><th scope="row">{j}</th><td>{h}</td></tr>)}</tbody></table>
+      <p>Les rendez-vous ont lieu en présentiel. En cas d’impossibilité de déplacement, de maladie ou d’urgence, ils peuvent se tenir en visioconférence.</p>
+      <p>Fax : {cabinet.fax}</p>
+    </div>
+    <div>
+      <h2 data-pose="mots">Demander un rendez-vous par e-mail</h2>
+      <form action={`mailto:${cabinet.email}`} method="post" enctype="text/plain">
+        <label>Votre nom<input type="text" name="Nom" autocomplete="name" required /></label>
+        <label>Votre téléphone<input type="tel" name="Téléphone" autocomplete="tel" /></label>
+        <label>Objet de votre demande<textarea name="Objet" rows="4" required></textarea></label>
+        <p class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+        <button class="bouton bouton--plein" type="submit">Ouvrir mon e-mail</button>
+      </form>
+    </div>
+  </section>
+</Base>

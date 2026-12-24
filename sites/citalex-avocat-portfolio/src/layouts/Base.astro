@@ -1,0 +1,103 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { site, description as descriptionSite } from '../data/site';
+import { asset } from '../lib/url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string; // image OG (1200x630) dans public/, chemin sans base : '/og.jpg'
+  theme?: string; // crochet de thème par page, ex. data-theme="dark"
+  folio?: string; // § courant affiché dans l'en-tête au premier rendu
+}
+const { title, description = descriptionSite, image = '/og.jpg', theme, folio = '§ 1' } = Astro.props;
+const c = site.cabinet;
+const long = title ? `${title} | ${c.titre}` : `${c.nom} | Avocates à ${c.adresse.commune}`;
+// Titre <= 70 signes et description <= 160 signes, quelles que soient les données du client.
+const fullTitle = title && long.length > 70 ? `${title} | ${c.nom}` : long;
+const desc = description.length > 160 ? `${description.slice(0, 157).replace(/\s+\S*$/, '')}…` : description;
+const siteUrl = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
+// Astro.url.pathname contient déjà `base` au build.
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const ogImage = new URL(asset(image), siteUrl).href;
+
+// Polices : un <link rel="preload"> par woff2 utilisé au-dessus de la ligne de flottaison (fichiers dans public/fonts/).
+// Le socle n'embarque aucune police (styles neutres) ; un gabarit remplit cette liste et les @font-face de tokens.css.
+const polices: string[] = ['/fonts/boska-400-italic.woff2', '/fonts/switzer-400-normal.woff2'];
+
+// JSON-LD : seules les données prouvées (site du cabinet, annuaire, BCE). Horaires en intervalles.
+const h = (days: string[], opens: string, closes: string) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: days, opens, closes });
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  name: c.titre,
+  description: descriptionSite,
+  url: new URL(asset('/'), siteUrl).href,
+  telephone: c.telephone,
+  image: ogImage,
+  address: { '@type': 'PostalAddress', streetAddress: c.adresse.rue, postalCode: c.adresse.cp, addressLocality: c.adresse.commune, addressCountry: 'BE' },
+  knowsAbout: site.matieres.map((m) => m.nom),
+  openingHoursSpecification: [
+    h(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], '10:30', '12:00'),
+    h(['Monday', 'Tuesday', 'Thursday'], '14:00', '17:00'),
+  ],
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none" data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#F2EEE6" />
+    <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={asset('/sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={c.nom} />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {polices.map((p) => <link rel="preload" as="font" type="font/woff2" href={asset(p)} crossorigin />)}
+    <slot name="head" />
+    <!-- Avant le premier rendu : marque JS + motion pour que les états « caché avant reveal » ne clignotent jamais. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="gl" transition:persist="gl" aria-hidden="true"></div>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__panel"><div class="curtain__feuille">
+      <span class="curtain__ref">Dossier CITALEX · feuille suivante</span>
+      <span class="curtain__label" data-curtain-label>Le dossier</span>
+      <svg class="curtain__trait" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M3 9 C 70 3, 150 13, 297 5" /></svg>
+    </div></div></div>
+    <div id="cursor" transition:persist="cursor" aria-hidden="true"><span data-cursor-label></span></div>
+    <Header folio={folio} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>

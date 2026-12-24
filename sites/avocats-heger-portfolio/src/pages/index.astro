@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Pesee from '../components/Pesee.astro';
+import Portrait from '../components/Portrait.astro';
+import Comptes from '../components/Comptes.astro';
+import Phrase from '../components/Phrase.astro';
+import Disques from '../components/Disques.astro';
+import { site, telHref, adresseLigne } from '../data/site';
+import { u } from '../lib/url';
+import { personnes, initiales } from '../lib/texte';
+const c = site.cabinet;
+const a = site.avocats[0];
+---
+<Base>
+  <section class="ouverture">
+    <div class="wrap">
+      <h1 class="ouverture__titre">Cabinet d’avocats à {c.adresse.commune}</h1>
+      <nav aria-label="Accès aux matières">
+        <ul class="ouverture__matieres">
+          {site.matieres.map((m) => <li><a href={u(`/matieres/${m.id}/`)}>{m.nom}</a></li>)}
+        </ul>
+      </nav>
+      <p class="pesee__joindre"><a class="link" href={telHref()}>{c.telephone}</a> <span>{adresseLigne()}</span></p>
+    </div>
+  </section>
+  <Pesee>
+    <h2 class="pesee__titre">Nos honoraires proportionnels</h2>
+  </Pesee>
+
+  <section class="section">
+    <div class="wrap duo">
+      {a.photo && <Portrait src={a.photo} alt={`Me ${a.nom}`} legende={`Me ${a.nom}, ${a.role}`} />}
+      <div class="stack">
+        <h2 class="citation">{c.accroche}</h2>
+        <p>{c.presentation}</p>
+        <p><a class="link" href={u(`/avocats/${a.id}/`)}>Le parcours de Me {a.nom}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <Comptes />
+  <Phrase />
+
+  <section class="section lavis--vert">
+    <div class="wrap">
+      <h2 class="titre">Matières</h2>
+      <Disques label="Matières" items={site.matieres.map((m) => ({ titre: m.nom, href: u(`/matieres/${m.id}/`) }))} />
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <h2 class="titre">Qui travaille sur votre dossier</h2>
+      <Disques label="Équipe" items={personnes.map((p) => ({ titre: p.nom, sous: p.role, photo: p.photo, initiales: initiales(p.nom), href: p.id ? u(`/avocats/${p.id}/`) : undefined }))} />
+    </div>
+  </section>
+</Base>

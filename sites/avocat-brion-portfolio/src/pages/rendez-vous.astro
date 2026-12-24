@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import { cabinet as c, telHref, adresseLigne } from '../data/site';
+import { panneau } from '../lib/cabinet';
+---
+<Base title="Rendez-vous" description="Prendre rendez-vous avec Yvon Brion, avocat à Namur : téléphone, e-mail ou formulaire." ton="char">
+  <div class="page-tete">
+    <Affiche marque="RDV" titre="Prendre rendez-vous" ton="char" phrase="Par téléphone, par e-mail ou avec le formulaire ci-dessous."
+      cta={{ href: telHref(), label: c.telephone }} plus={{ href: '#ecrire', label: 'Écrire au cabinet' }} />
+  </div>
+  <section class="chapitre ton-noir" id="ecrire">
+    <div class="duo">
+      <div>
+        <h2 class="chapitre__titre">Écrire au cabinet</h2>
+        <form class="form" data-rdv={c.email} data-endpoint="" action={`mailto:${c.email}`} method="post" enctype="text/plain">
+          <label>Nom <input name="Nom" autocomplete="name" required /></label>
+          <label>Téléphone <input name="Téléphone" type="tel" autocomplete="tel" /></label>
+          <label>E-mail <input name="E-mail" type="email" autocomplete="email" required /></label>
+          <label>Matière
+            <select name="Matière">
+              <option value="">À préciser</option>
+              {panneau.map((m) => <option value={m.nom} data-id={m.id}>{m.numero} · {m.court}</option>)}
+            </select>
+          </label>
+          <label>Objet de votre demande <textarea name="Objet" rows="5" required></textarea></label>
+          <p class="form__garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+          <p><button class="btn" type="submit">Préparer l’e-mail</button></p>
+          <p class="form__etat" role="status"></p>
+          <p>Le message s’ouvre dans votre messagerie : vous l’envoyez vous-même, rien n’est enregistré sur ce site.</p>
+        </form>
+      </div>
+      <div class="bloc">
+        <h3>Au cabinet</h3>
+        <address>{adresseLigne()}</address>
+        <p><a class="link" href={telHref()}>{c.telephone}</a></p>
+        <p><a class="link" href={telHref(c.gsm)}>{c.gsm}</a></p>
+        <p><a class="link" href={`mailto:${c.email}`}>{c.email}</a></p>
+      </div>
+    </div>
+  </section>
+  <script>
+    document.addEventListener('astro:page-load', () => {
+      const f = document.querySelector<HTMLFormElement>('[data-rdv]');
+      if (!f) return;
+      const voulu = new URLSearchParams(location.search).get('matiere');
+      const option = voulu && f.querySelector<HTMLOptionElement>(`option[data-id="${CSS.escape(voulu)}"]`);
+      if (option) option.selected = true;
+      const etat = f.querySelector('.form__etat')!;
+      f.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        etat.textContent = `Le message est prêt dans votre messagerie : relisez-le puis envoyez-le. Si rien ne s’ouvre, écrivez à ${f.dataset.rdv}.`;
+        const corps = [...new FormData(f)].map(([k, v]) => `${k} : ${v}`).join('\n');
+        location.href = `mailto:${f.dataset.rdv}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+      });
+    });
+  </script>
+</Base>

@@ -1,0 +1,58 @@
+---
+import { portes, publics, pageFormulaire, type Public } from '../data/site';
+import { u } from '../lib/url';
+interface Props { parcours?: Public }
+const { parcours } = Astro.props;
+const liens = [
+  { href: u('/particuliers/'), label: 'Particuliers' },
+  { href: u('/entreprises/'), label: 'Entreprises' },
+  { href: u('/avocats/'), label: 'Avocats' },
+  { href: u('/honoraires/'), label: 'Honoraires' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+const cta = u(pageFormulaire) + (parcours ? `?public=${parcours}` : '');
+const face = parcours ? `face--${parcours}` : 'face--particulier';
+---
+<header class:list={['entete', face]}>
+  <div class="entete__in">
+    <a class="marque" href={u('/')}>BDS{' '}<small>Avocats</small></a>
+    <nav class="entete__nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    {parcours && (
+      <div class="bascule" role="group" aria-label="Changer de parcours">
+        {publics.map((p) => <a href={u(`/${portes[p].slug}/`)} aria-current={p === parcours ? 'true' : undefined}>{portes[p].libelle}</a>)}
+      </div>
+    )}
+    <a class="btn btn--plein entete__cta" href={cta}>Exposer<span class="sr-only"> votre situation</span><span aria-hidden="true" class="cta__long">&nbsp;votre situation</span></a>
+    <details class="menu">
+      <summary><span class="menu__ouvrir">Menu</span><span class="menu__fermer">Fermer</span></summary>
+      <nav class="menu__panneau" aria-label="Menu">
+        {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+        <a href={cta}>Exposer votre situation</a>
+        <div class="bascule" role="group" aria-label="Changer de parcours">
+          {publics.map((p) => <a href={u(`/${portes[p].slug}/`)} aria-current={p === parcours ? 'true' : undefined}>Côté {portes[p].libelle.toLowerCase()}</a>)}
+        </div>
+      </nav>
+    </details>
+  </div>
+</header>
+<script>
+  const ouvert = () => document.querySelector<HTMLDetailsElement>('details.menu[open]');
+  document.addEventListener('click', (e) => {
+    const m = ouvert();
+    const t = e.target as Element;
+    if (m && (!m.contains(t) || t.closest('.menu__panneau a'))) m.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    const m = ouvert();
+    if (!m || e.key !== 'Escape') return;
+    m.open = false;
+    m.querySelector('summary')?.focus();
+  });
+</script>
+<style>
+  @media (max-width: 599px) { .cta__long { display: none; } }
+</style>

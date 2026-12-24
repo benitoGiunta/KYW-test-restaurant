@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import Affiche from '../../components/Affiche.astro';
+import { cabinet, telHref } from '../../data/site';
+import { panneau } from '../../lib/cabinet';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  const pages = panneau.filter((m) => m.paragraphes.length);
+  const n = pages.length;
+  return pages.map((m, i) => ({ params: { id: m.id }, props: { m, autre: pages[(i + 1) % n] } }));
+}
+const { m, autre } = Astro.props;
+---
+<Base title={m.nom} description={`${m.nom} : ${cabinet.nom}, avocat au barreau de Namur.`} ton={m.ton}>
+  <div class="page-tete">
+    <Affiche marque={m.numero} titre={m.nom} ton={m.ton} phrase={m.affiche}
+      surtitre={m.prediction ? 'Domaine de prédilection' : undefined}
+      cta={{ href: u(`/rendez-vous/?matiere=${m.id}`), label: 'Prendre rendez-vous' }} plus={{ href: telHref(), label: cabinet.telephone }} />
+  </div>
+  <section class={`chapitre ton-${m.ton === 'char' ? 'noir' : 'char'}`}>
+    <div class="six lecture">{m.paragraphes.map((p) => <p>{p}</p>)}</div>
+  </section>
+  <section class={`chapitre ton-${m.ton}`}>
+    <p class="affiche__actions">
+      <a class="link" href={u('/avocat/')}>L’avocat et le suivi de votre dossier</a>
+      <a class="link" href={u(`/matieres/${autre.id}/`)}>Voir aussi : {autre.numero} {autre.court}</a>
+    </p>
+  </section>
+</Base>

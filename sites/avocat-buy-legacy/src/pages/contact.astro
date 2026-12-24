@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import Photo from '../components/Photo.astro';
+import { adresses, email, gsm, matieres } from '../data/site';
+---
+<Base path="contact/" titre="Contact et rendez-vous, Me Julien Buy, Namur" description="Téléphone, e-mail et adresses de Me Julien Buy, à Namur et à Beez.">
+  <Entete titre="Contact" chapeau="Les rendez-vous se prennent par téléphone, par e-mail ou par ce formulaire." />
+  <section class="cadre section scinde">
+    <div>
+      <h2>Au cabinet</h2>
+      <dl class="faits">
+        {adresses.map((a) => (
+          <div><dt>{a.libelle}</dt><dd>{a.rue}, {a.ville}<br /><a class="chiffres" href={a.tel.href}>{a.tel.txt}</a></dd></div>
+        ))}
+        <div><dt>E-mail</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
+        <div><dt>Horaire</dt><dd>Du lundi au vendredi, de 9&nbsp;h&nbsp;00 à 18&nbsp;h&nbsp;00, uniquement sur rendez-vous</dd></div>
+      </dl>
+      <p><a class="bouton bouton--filet chiffres" href={gsm.href}>Appeler le {gsm.txt}</a></p>
+      <Photo nom="telephone" alt="Me Julien Buy au téléphone, prenant des notes" />
+    </div>
+    <form class="formulaire" action={`mailto:${email}`} method="post" enctype="text/plain" data-endpoint="" data-email={email}>
+      <h2>Écrire un message</h2>
+
+      <label for="nom">Nom</label>
+      <input id="nom" name="Nom" type="text" autocomplete="name" required data-erreur="Indiquez votre nom." />
+      <p class="aide" id="nom-aide"></p>
+
+      <label for="mail">E-mail</label>
+      <input id="mail" name="E-mail" type="email" autocomplete="email" inputmode="email" placeholder="nom@exemple.be" required data-erreur="Indiquez une adresse complète, comme nom@exemple.be." />
+      <p class="aide" id="mail-aide"></p>
+
+      <label for="tel">Téléphone (facultatif)</label>
+      <input id="tel" name="Téléphone" type="tel" autocomplete="tel" inputmode="tel" placeholder="081 00 00 00" />
+      <p class="aide" id="tel-aide"></p>
+
+      <label for="matiere">Matière (facultatif)</label>
+      <select id="matiere" name="Matière">
+        <option value="">Je ne sais pas</option>
+        {matieres.map((m) => <option>{m.nom}</option>)}
+      </select>
+      <p class="aide" id="matiere-aide"></p>
+
+      <label for="message">Objet de votre demande</label>
+      <textarea id="message" name="Objet de la demande" rows="5" required data-erreur="Décrivez brièvement l’objet de votre demande."></textarea>
+      <p class="aide" id="message-aide"></p>
+
+      <p class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+      <button class="bouton" type="submit">Préparer l’e-mail</button>
+      <p class="etat" role="status"></p>
+    </form>
+  </section>
+</Base>
+
+<script>
+  type Champ = HTMLInputElement | HTMLTextAreaElement;
+  const form = document.querySelector<HTMLFormElement>('form[data-endpoint]');
+  if (form) {
+    // Posé par script : sans script, la validation du navigateur reste active.
+    form.noValidate = true;
+    const etat = form.querySelector<HTMLElement>('.etat')!;
+    const champs = [...form.querySelectorAll<Champ>('[required]')];
+    const valider = (c: Champ) => {
+      const ok = c.value.trim() !== '' && c.checkValidity();
+      const aide = document.getElementById(`${c.id}-aide`)!;
+      aide.textContent = ok ? '' : c.dataset.erreur ?? '';
+      if (ok) { c.removeAttribute('aria-invalid'); c.removeAttribute('aria-describedby'); }
+      else { c.setAttribute('aria-invalid', 'true'); c.setAttribute('aria-describedby', aide.id); }
+      return ok;
+    };
+    champs.forEach((c) => {
+      c.addEventListener('blur', () => { if (c.value) valider(c); });
+      c.addEventListener('input', () => { if (c.hasAttribute('aria-invalid')) valider(c); });
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      etat.textContent = '';
+      const faux = champs.filter((c) => !valider(c));
+      if (faux.length) { faux[0].focus(); return; }
+      const donnees = [...new FormData(form)].filter(([, v]) => String(v).trim() !== '');
+      const corps = donnees.map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+      etat.textContent = `Rien n’a encore été envoyé : votre messagerie s’ouvre avec le message prérempli, à envoyer vous-même. Si rien ne s’ouvre, écrivez à ${form.dataset.email}.`;
+    });
+  }
+</script>

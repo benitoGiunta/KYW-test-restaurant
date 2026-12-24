@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import Para from '../../components/Para.astro';
+import Annot from '../../components/Annot.astro';
+import Agrafe from '../../components/Agrafe.astro';
+import Photo from '../../components/Photo.astro';
+import { avocats, cabinet, type Avocat } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return avocats.map((a) => ({ params: { id: a.id }, props: { a } }));
+}
+const { a } = Astro.props as { a: Avocat };
+---
+<Base title={a.nom} description={`${a.nom}, ${a.role.toLowerCase()} au barreau de ${cabinet.barreau}, cabinet Humblet à Saint-Servais.`} folio="§ 1 Qui tient le dossier">
+  <Para num="1" titre="Qui tient le dossier" premier>
+    <p class="muted petit"><a class="link" href={u('/avocats/')}>Tous les avocats</a></p>
+    <h1>{a.nom}</h1>
+    <p>{a.role} au barreau de {cabinet.barreau}, serment prêté le <Annot>{a.serment}</Annot>.</p>
+    <p>{a.presentation}</p>
+    <h2>Matières</h2>
+    <ul class="points">{a.matieres.map((m) => <li>{m}</li>)}</ul>
+    <div><h3>Formation</h3><ul class="points">{a.formation.map((l) => <li>{l}</li>)}</ul></div>
+    {a.activites.length > 0 && <div><h3>Autres activités</h3><ul class="points">{a.activites.map((l) => <li>{l}</li>)}</ul></div>}
+    {a.publications.length > 0 && <div><h3>Publications</h3><ul class="points">{a.publications.map((l) => <li>{l}</li>)}</ul></div>}
+    <figure class="bandeau-photo bandeau-photo--bureau"><Photo src={a.bureau} alt={a.bureau_alt} /></figure>
+    <Agrafe slot="marge" portrait critical src={a.photo} alt={a.nom} legende={a.nom} />
+  </Para>
+</Base>

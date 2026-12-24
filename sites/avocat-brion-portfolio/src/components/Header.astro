@@ -1,0 +1,42 @@
+---
+import { u } from '../lib/url';
+import { cabinet, telHref } from '../data/site';
+interface Props { ton?: 'char' | 'noir' }
+const { ton = 'char' } = Astro.props;
+const liens = [
+  { href: u('/#a-01'), label: 'Matières' },
+  { href: u('/avocat/'), label: 'L’avocat' },
+  { href: u('/honoraires/'), label: 'Honoraires' },
+  { href: u('/rendez-vous/'), label: 'Rendez-vous' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+---
+<header class:list={['header', ton === 'noir' && 'header--noir']}>
+  <div class="header__inner">
+    <a class="header__brand" href={u('/')} aria-label={`${cabinet.marque}, ${cabinet.nom}, accueil`}>{cabinet.marque}</a>
+    <a class="header__tel" href={telHref()}>{cabinet.telephone}</a>
+    <nav class="nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    <details class="menu-m">
+      <summary><span class="o">Menu</span><span class="f">Fermer</span></summary>
+      <nav aria-label="Navigation mobile">
+        {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+      </nav>
+    </details>
+  </div>
+</header>
+<script>
+  // Menu du téléphone : se ferme au choix d'un lien, à Échap (le focus revient sur « Menu ») et au toucher à côté.
+  const fermer = (sauf?: Node) => {
+    const m = document.querySelector<HTMLDetailsElement>('.menu-m');
+    if (m?.open && !(sauf && m.querySelector('summary')?.contains(sauf))) m.open = false;
+    return m;
+  };
+  document.addEventListener('click', (e) => fermer(e.target as Node));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.querySelector('.menu-m[open]')) fermer()?.querySelector('summary')?.focus();
+  });
+</script>
