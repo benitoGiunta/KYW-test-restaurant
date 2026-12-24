@@ -1,0 +1,147 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import { carte, fmtPrix, erpent } from '../lib/lodge';
+import feuillete from '../assets/12-plat-feuillete-sauce.jpg';
+import viande from '../assets/09-plat-viande-assiette-noire.jpg';
+import dessert from '../assets/07-dessert-assiette.jpg';
+
+// Au plus une photo par grande rubrique (règle 12), sujet conforme à la rubrique (règle 13).
+const photos: Record<string, { src: ImageMetadata; alt: string }> = {
+  'les-viandes': { src: viande, alt: 'Pièce de viande tranchée et herbes sur une assiette noire' },
+  desserts: { src: dessert, alt: 'Dessert meringué, boules de glace et crème sur assiette blanche' },
+};
+---
+<Base
+  title="La carte — Le Lodge Wépion"
+  description="La carte du Lodge : tartares, boulettes, vol-au-vent, burgers, pâtes artisanales Mil'pat, poissons, desserts maison, glaces, crêpes et gaufres."
+  current="carte"
+>
+  <section class="wrap page-hero" aria-labelledby="titre-carte">
+    <div class="hero-text">
+      <h1 id="titre-carte">La carte du Lodge</h1>
+      <p class="lede">Tartares, boulettes, vol-au-vent, burgers, pâtes artisanales, poissons, desserts maison et glaces.</p>
+      <p class="muted">La carte de la maison de Wépion. Au {erpent.lieu}, l'équipe vous présente sa carte sur place.</p>
+    </div>
+    <figure class="photo r-3x2">
+      <Picture
+        src={feuillete}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1280, 1600]}
+        sizes="(min-width: 900px) 58vw, 100vw"
+        alt="Feuilleté et sauce crémeuse dans une assiette creuse noire, verre de vin blanc"
+        loading="eager"
+        fetchpriority="high"
+        class="hero-img"
+      />
+    </figure>
+  </section>
+
+  <div class="wrap carte-layout">
+    <nav class="sommaire" aria-label="Rubriques de la carte">
+      <ul>
+        {carte.map((r) => <li><a href={`#${r.id}`}>{r.court}</a></li>)}
+      </ul>
+    </nav>
+    <div class="rubriques">
+      {carte.map((r) => (
+        <section id={r.id} class="rubrique" tabindex="-1" aria-labelledby={`h-${r.id}`}>
+          <div class:list={['rub-tete', { 'avec-photo': photos[r.id] }]}>
+            <h2 id={`h-${r.id}`}>{r.titre}</h2>
+            {r.note && <p class="muted rub-note">{r.note}</p>}
+            {photos[r.id] && (
+              <figure class="photo r-3x2 rub-photo">
+                <Picture src={photos[r.id].src} formats={['avif', 'webp']} widths={[480, 720, 960]} sizes="(min-width: 900px) 210px, 60vw" alt={photos[r.id].alt} />
+              </figure>
+            )}
+          </div>
+          <ul class="plats">
+            {r.plats.map((p) => (
+              <li>
+                <p class="p-nom">{p.nom}</p>
+                <p class="p-prix num">{fmtPrix(p.prix)}</p>
+                {p.description && <p class="p-desc">{p.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p class="carte-pied muted">Une table, une addition.</p>
+    </div>
+  </div>
+
+  <CtaFinal />
+</Base>
+
+<script>
+  // Scrollspy (Modern Web Guidance) : :target-current natif si disponible, sinon IntersectionObserver.
+  const liens = [...document.querySelectorAll<HTMLAnchorElement>('.sommaire a')];
+  const marquer = (id: string | null) => {
+    for (const a of liens) {
+      const actif = a.getAttribute('href') === `#${id}`;
+      a.classList.toggle('target-current', actif);
+      if (actif) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      if (actif && matchMedia('(max-width: 899px)').matches) {
+        const nav = a.closest('.sommaire') as HTMLElement;
+        nav.scrollTo({ left: a.offsetLeft - 20, behavior: 'auto' });
+      }
+    }
+  };
+  const io = new IntersectionObserver(
+    (entries) => { for (const e of entries) if (e.isIntersecting) marquer(e.target.id); },
+    { rootMargin: '-30% 0px -60% 0px', threshold: 0 },
+  );
+  document.querySelectorAll('.rubrique').forEach((s) => io.observe(s));
+</script>
+
+<style>
+  .page-hero .photo :global(img) { object-position: 50% 62%; }
+  .carte-layout { display: grid; grid-template-columns: minmax(0, 1fr); padding-block-end: var(--section); }
+  .rubrique h2 { font-size: 2.25rem; }
+  .page-hero { padding-block-end: 72px; }
+  .sommaire { position: sticky; inset-block-start: 0; z-index: 5; background: var(--color-surface); }
+  .sommaire ul { margin: 0; padding: 0; list-style: none; }
+  .sommaire a {
+    display: block; padding: 0.4rem 0; text-decoration: none; color: var(--color-secondary);
+    border-block-end: 2px solid transparent;
+    transition: color var(--dur-state) ease, border-color var(--dur-state) ease;
+  }
+  .sommaire a:hover { color: var(--color-primary); }
+  .sommaire a:is(.target-current) { color: var(--color-primary); font-weight: 600; }
+  .rubrique { padding-block: 2rem 0.25rem; scroll-margin-top: 72px; }
+  .rubrique:focus { outline: none; }
+  .rubrique:first-child { padding-block-start: 0; }
+  .rub-tete { display: grid; gap: 0.75rem; margin-block-end: 1rem; }
+  .rub-note { max-inline-size: 60ch; }
+  .rub-photo { inline-size: 100%; max-inline-size: 210px; }
+  .plats { margin: 0; padding: 0; list-style: none; display: grid; column-gap: 3.5rem; }
+  .plats li { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; align-content: start; padding-block: 0.5rem; border-block-start: 1px solid var(--color-line); }
+  .p-nom { font-weight: 600; line-height: 1.35; }
+  .p-prix { font-weight: 600; text-align: end; line-height: 1.35; }
+  .p-desc { grid-column: 1 / -1; color: var(--color-secondary); font-size: 0.9375rem; line-height: 1.45; margin-block-start: 0.15rem; }
+  .carte-pied { margin-block-start: 2.5rem; }
+
+  @media (min-width: 900px) {
+    .carte-layout { grid-template-columns: 200px 1fr; column-gap: 4rem; align-items: start; }
+    .sommaire { inset-block-start: 24px; padding-block-start: 0.25rem; }
+    .sommaire a:is(.target-current) { border-block-end-color: transparent; }
+    .sommaire a:is(.target-current)::before { content: ""; display: inline-block; inline-size: 14px; block-size: 7px; margin-inline-end: 0.5rem; border-radius: 7px 7px 0 0; background: var(--color-primary); vertical-align: 0.15em; }
+    .plats { grid-template-columns: 1fr 1fr; }
+    .rub-tete.avec-photo { grid-template-columns: 1fr 210px; align-items: end; }
+    .rub-tete.avec-photo .rub-photo { grid-column: 2; grid-row: 1 / span 2; }
+  }
+  @media (max-width: 899px) {
+    .carte-layout { padding-inline: 0; }
+    .rubriques { padding-inline: var(--pad-x); }
+    .sommaire { margin-block-end: 2rem; border-block: 1px solid var(--color-line); }
+    .sommaire ul {
+      display: flex; gap: 1.25rem; overflow-x: auto; padding-inline: var(--pad-x); scrollbar-width: none;
+      mask-image: linear-gradient(to right, #000 85%, transparent);
+    }
+    .sommaire li { flex: none; }
+    .sommaire a { padding-block: 0.85rem; white-space: nowrap; }
+    .sommaire a:is(.target-current) { border-block-end-color: var(--color-primary); }
+    .rub-photo { max-inline-size: 60%; }
+  }
+</style>

@@ -1,0 +1,101 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import { dirigeant, incendie, erpent, presse } from '../lib/lodge';
+import voutee from '../assets/10-salle-voutee.jpg';
+import terrasse from '../assets/03-terrasse-meuse.jpg';
+
+const fmtDate = (iso: string) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base
+  title="La maison — Le Lodge Wépion"
+  description="Le Lodge, brasserie familiale de bord de Meuse à Wépion, dirigée par Grégory Jorion. Après l'incendie de mai 2026, l'équipe continue au Wine & More à Erpent."
+  current="maison"
+>
+  <section class="wrap page-hero" aria-labelledby="titre-maison">
+    <div class="hero-text">
+      <h1 id="titre-maison">Le Lodge, une maison au bord de l'eau</h1>
+      <p class="lede">Une brasserie familiale de bord de Meuse, à Wépion.</p>
+    </div>
+    <figure class="photo r-3x2">
+      <Picture
+        src={voutee}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1280, 1600, 2048]}
+        sizes="(min-width: 900px) 58vw, 100vw"
+        alt="La salle du Lodge, tables rondes et grande fenêtre cintrée ouverte sur la vallée"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+  </section>
+
+  <section class="section-tight wrap texte-seul" aria-label="La brasserie">
+    <p class="grand">
+      Tartares, boulettes, vol-au-vent, burgers, pâtes artisanales et poissons ; des desserts maison et des glaces ;
+      le tea-room l'après-midi. C'est la cuisine du Lodge, une maison dirigée par {dirigeant}.
+    </p>
+  </section>
+
+  <section class="section berge" aria-labelledby="titre-2026">
+    <div class="wrap recit-grid">
+      <figure class="photo arch r-4x5 recit-photo">
+        <Picture
+          src={terrasse}
+          formats={['avif', 'webp']}
+          widths={[480, 720, 960, 1145]}
+          sizes="(min-width: 900px) 34vw, 90vw"
+          alt="La terrasse couverte du Lodge, tables dressées face à la Meuse"
+        />
+      </figure>
+      <div class="recit">
+        <h2 id="titre-2026">Une équipe qui a continué</h2>
+        <p class="lede">Le {incendie} au soir, un incendie accidentel a touché les cuisines, puis la toiture de la maison de Wépion.</p>
+        <p>
+          La maison faisait alors travailler environ dix-sept personnes à temps plein et une trentaine d'étudiants.
+          Dès juin, une vingtaine d'entre elles ont repris le service à l'Aquaplane de Profondeville, jusqu'au 15 septembre.
+        </p>
+        <p>
+          Depuis, l'équipe du Lodge vous reçoit au {erpent.lieu}, à Erpent, {erpent.jours}. Le retour à Wépion se prépare.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap presse" aria-labelledby="titre-presse">
+    <h2 id="titre-presse">Dans la presse</h2>
+    <ul>
+      {presse.map((a) => (
+        <li>
+          <p class="presse-meta muted">{a.media}, <time datetime={a.date}>{fmtDate(a.date)}</time></p>
+          <a href={a.url} rel="noopener">{a.titre}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <CtaFinal />
+</Base>
+
+<style>
+  .page-hero .photo :global(img) { object-position: 40% 50%; }
+  .section-tight { padding-block: 0 var(--section); }
+  .grand {
+    font-size: clamp(1.375rem, 1rem + 1.4vw, 2rem); line-height: 1.35; font-weight: 450;
+    max-inline-size: 34ch; margin-inline-start: auto; margin-inline-end: 8%;
+  }
+  .recit-grid { display: grid; gap: 2.5rem; align-items: center; }
+  .recit > * + * { margin-block-start: 1.25rem; }
+  .recit p { max-inline-size: 58ch; }
+  .recit-photo { max-inline-size: 460px; }
+  @media (min-width: 900px) { .recit-grid { grid-template-columns: 5fr 7fr; column-gap: 7%; } }
+  @media (max-width: 899px) { .grand { margin-inline: 0; } }
+
+  .presse { display: grid; gap: 2rem; }
+  .presse ul { margin: 0; padding: 0; list-style: none; }
+  .presse li { padding-block: 1.25rem; border-block-start: 1px solid var(--color-line); }
+  .presse li a { display: inline-block; margin-block-start: 0.35rem; font-size: 1.1875rem; font-weight: 500; line-height: 1.4; }
+  @media (min-width: 900px) { .presse { grid-template-columns: 4fr 8fr; column-gap: 6%; align-items: start; } }
+</style>

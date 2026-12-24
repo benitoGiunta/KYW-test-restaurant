@@ -1,0 +1,102 @@
+---
+import KywFooter from '@kyw/footer';
+import Logo from '../components/Logo.astro';
+import Notice from '../components/Notice.astro';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { R, accueil, telHref, reservation } from '../data';
+
+interface Props { title: string; description: string; og: string; page: 'accueil' | 'carte' | 'maison' | 'infos' }
+const { title, description, og, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+const site = Astro.site ? new URL(base, Astro.site) : null;
+const ogUrl = site ? new URL(`og/${og}.png`, site).href : u(`og/${og}.png`);
+const canon = site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.pathname;
+const nav = [
+  { href: u(''), label: 'Accueil', id: 'accueil' },
+  { href: u('carte/'), label: 'La carte', id: 'carte' },
+  { href: u('la-maison/'), label: 'La maison', id: 'maison' },
+  { href: u('infos/'), label: 'Infos & réserver', id: 'infos' },
+];
+const fullTitle = page === 'accueil' ? `${R.nom} · brasserie au bord de la Meuse` : `${title} · ${R.nom}`;
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canon} />
+  <meta name="theme-color" content="#f5f3ef" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={R.nom} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canon} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${R.nom} : ${title}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+  <link rel="preload" href={u('fonts/instrument-sans.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={u('fonts/belleza.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+    @font-face{font-family:"Belleza";src:url(${u('fonts/belleza.woff2')}) format("woff2");font-weight:400;font-display:swap}
+    @font-face{font-family:"Instrument Sans";src:url(${u('fonts/instrument-sans.woff2')}) format("woff2");font-weight:400 600;font-display:swap}
+    @font-face{font-family:"DM Mono";src:url(${u('fonts/dm-mono.woff2')}) format("woff2");font-weight:400;font-display:swap}
+  `} />
+</head>
+<body data-page={page}>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-head">
+    <div class="wrap site-head__in">
+      <a class="site-head__logo" href={u('')} aria-label="Le Lodge, accueil">
+        <Logo cls="logo" />
+      </a>
+      <nav aria-label="Navigation principale">
+        <ul class="nav">
+          {nav.map((n) => (
+            <li><a class="link-line" href={n.href} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="btn btn--primary site-head__cta" href={reservation} rel="noopener">Réserver</a>
+    </div>
+  </header>
+  <Notice />
+  <main id="contenu" tabindex="-1">
+    <slot />
+  </main>
+  <footer class="site-foot">
+    <div class="wrap site-foot__grid">
+      <div>
+        <Logo cls="logo logo--foot" />
+        <p class="site-foot__type">{R.type_cuisine}.</p>
+      </div>
+      <div>
+        <p class="label">L'équipe vous accueille</p>
+        <p>{accueil.lieu}<br />{accueil.adresse}, {accueil.commune}<br />{accueil.jours}</p>
+        <p><a class="link-line" href={telHref(accueil.tel)}>{accueil.tel}</a></p>
+      </div>
+      <div>
+        <p class="label">La maison de Wépion</p>
+        <p>{R.adresse.rue} {R.adresse.numero}<br />{R.adresse.cp} {R.adresse.commune}</p>
+        <p><a class="link-line" href={`mailto:${R.email}`}>{R.email}</a></p>
+      </div>
+      <div>
+        <p class="label">Suivre le Lodge</p>
+        <ul class="plain">
+          <li><a class="link-line" href={R.reseaux.facebook} rel="noopener">Facebook</a></li>
+          <li><a class="link-line" href={R.reseaux.instagram} rel="noopener">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+</body>
+</html>

@@ -1,0 +1,155 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Arche from '../components/Arche.astro';
+import BandeNuit from '../components/BandeNuit.astro';
+import logo from '../assets/logo-blanc.svg?raw';
+import facadeNuit from '../assets/08-facade-nuit.jpg';
+import platViande from '../assets/09-plat-viande-assiette-noire.jpg';
+import terrasse from '../assets/03-terrasse-meuse.jpg';
+import dessert from '../assets/04-dessert-coupelle.jpg';
+import { donnees, lien, prix, reservation, telAccueil, trouverPlat } from '../lib/donnees';
+
+const logoSvg = logo.replace(/<\?xml[^>]*>/, '').replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
+const a = donnees.adresse;
+
+const choix = [
+  { plat: trouverPlat('Croquettes de crevettes grises'), desc: 'Persil frit et citron, la pièce (2 pièces : 24,00 €)' },
+  { plat: trouverPlat('Les boulettes maison'), desc: 'Sauce tomate ou liégeoise, porc qualité Ardenne, frites' },
+  { plat: trouverPlat('Le vol-au-vent maison'), desc: 'Quenelles de volaille, champignons' },
+  { plat: trouverPlat("L'Italien"), nom: "Le tartare à l'italienne", desc: 'Parmesan, tartufata, sésame, pepperoni, huile au pesto' },
+  { plat: trouverPlat('Les spaghettis carbonara'), desc: "Pâtes artisanales de chez Mil'pat" },
+];
+
+const maisons = [
+  { nom: 'Poteaupré, Chimay', usage: 'Le fromage des mini croquettes et des fondus' },
+  { nom: 'Porc qualité Ardenne', usage: 'Les boulettes maison' },
+  { nom: "Truite d'Annevoie", usage: 'Rôtie au beurre, fines herbes, grenailles' },
+  { nom: 'Ferme de La Sauvenière', usage: 'Le magret de canard, cuit basse température' },
+  { nom: "Mil'pat", usage: 'Les pâtes artisanales' },
+  { nom: 'Pagotini', usage: 'Les glaces' },
+  { nom: 'Sureau de Wépion', usage: "Le sirop maison de l'Hugo crémant" },
+];
+
+const avis = donnees.extraits_avis.map((x) => {
+  const texte = /^[a-zà-ÿ]/.test(x.texte) ? `… ${x.texte}` : x.texte;
+  const [, auteur] = x.source.split(', ');
+  return { texte, auteur };
+});
+---
+<Base titre="Le Lodge Wépion · Brasserie, restaurant et tea-room au bord de la Meuse" description="Le Lodge, brasserie familiale au bord de la Meuse à Wépion. Aujourd'hui, l'équipe vous accueille au Wine & More à Erpent, 6 jours sur 7. Réservations au 0496 92 55 13." page="accueil">
+
+  <section class="heros" aria-labelledby="heros-titre">
+    <div class="heros__media">
+      <Picture src={facadeNuit} alt="La façade du Lodge vue depuis la berge, la baie en demi-lune allumée à la tombée de la nuit" formats={['avif', 'webp']} widths={[640, 960, 1440, 1920]} sizes="100vw" width={1920} height={1280} loading="eager" fetchpriority="high" decoding="async" style="object-position: 52% 58%" />
+      <div class="heros__voile"></div>
+    </div>
+    <div class="heros__texte">
+      <div class="conteneur">
+        <h1 id="heros-titre" class="heros__logo"><span class="visuellement-cache">Le Lodge Wépion</span><Fragment set:html={logoSvg} /></h1>
+        <p class="heros__accroche">Brasserie, restaurant et tea-room au bord de la Meuse, à Wépion. En attendant que la maison rouvre, l'équipe vous reçoit au Wine &amp; More, à&nbsp;Erpent.</p>
+        <div class="heros__actions">
+          <a class="bouton bouton--clair" href={reservation} rel="noopener">Réserver une table</a>
+          <a class="lien-fleche" href={lien('carte/')}>Lire la carte</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="aujourdhui">
+    <div class="enseigne">
+      <div class="conteneur"><h2 id="aujourdhui" class="enseigne__titre">Aujourd'hui, l'équipe du Lodge vous accueille au Wine &amp; More, à Erpent.</h2></div>
+    </div>
+    <div class="conteneur ledger2">
+      <div>
+        <p><span class="statut statut--ouvert">Ouvert 6 jours sur 7</span></p>
+        <h3 style="margin-top:16px">Au Wine &amp; More, Erpent</h3>
+        <dl>
+          <dt>Adresse</dt><dd>Chaussée de Marche 496, Erpent</dd>
+          <dt>Réservations</dt><dd><a href={telAccueil.href}>{telAccueil.affiche}</a> ou <a href={reservation} rel="noopener">en ligne</a></dd>
+          <dt>Horaires</dt><dd>Communiqués à la réservation</dd>
+        </dl>
+      </div>
+      <div>
+        <p><span class="statut">Fermé, réouverture en préparation</span></p>
+        <h3 style="margin-top:16px">La maison de Wépion</h3>
+        <dl>
+          <dt>Adresse</dt><dd>{a.rue} {a.numero}, {a.cp} Wépion</dd>
+          <dt>Depuis</dt><dd>L'incendie du 21 mai 2026</dd>
+          <dt>Nouvelles</dt><dd><a href={donnees.reseaux.facebook} rel="noopener">Facebook</a> et <a href={donnees.reseaux.instagram} rel="noopener">Instagram</a></dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="plats">
+    <div class="conteneur spread">
+      <div class="spread__media">
+        <Arche src={platViande} alt="Une assiette de viande dressée sur un plat noir, verres à vin sur la table" focal="55% 68%" legende="En salle, à Wépion." fond="#4a3a2e" />
+      </div>
+      <div class="spread__texte">
+        <h2 id="plats" class="titre">Une cuisine de brasserie, au bord de la Meuse</h2>
+        <p class="chapo secondaire" style="margin-top:16px">Tartares, boulettes, vol-au-vent, burgers, pâtes artisanales et poissons, puis les desserts de la maison.</p>
+        <ul class="plats">
+          {choix.map(({ plat, nom, desc }) => (
+            <li class="plat">
+              <span class="plat__nom">{nom ?? plat.nom}</span>
+              <span class="plat__prix">{prix(plat.prix)}</span>
+              <span class="plat__desc">{desc}</span>
+            </li>
+          ))}
+        </ul>
+        <p style="margin-top:28px"><a class="lien-fleche" href={lien('carte/')}>Toute la carte, avec les prix</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--serree" aria-labelledby="maisons" style="padding-top:0">
+    <div class="conteneur">
+      <div class="sur-titre-section">
+        <h2 id="maisons" class="titre">Les noms qu'on lit sur la carte</h2>
+        <p class="secondaire">Fromage, viande, poisson, pâtes, glaces : la carte cite ses maisons.</p>
+      </div>
+      <ul class="index">
+        {maisons.map((m) => (
+          <li><span class="index__nom">{m.nom}</span><span class="index__usage">{m.usage}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="meuse">
+    <div class="conteneur diptyque">
+      <figure class="photo diptyque__grand">
+        <div class="photo__cadre" style="--fond:#4b4a3f">
+          <Picture src={terrasse} alt="La terrasse sous sa voile, face à la Meuse et aux rochers" formats={['avif', 'webp']} widths={[480, 760, 950]} sizes="(min-width: 1024px) 760px, 100vw" width={950} height={633} loading="lazy" decoding="async" style="object-position: 50% 42%" />
+        </div>
+        <figcaption>La terrasse, face aux rochers de la Meuse.</figcaption>
+      </figure>
+      <div class="diptyque__petit">
+        <Arche src={dessert} alt="Un dessert en coupelle sur une assiette noire, un biscuit marqué Le Lodge planté dedans" focal="50% 40%" largeur={420} legende="Le biscuit de la maison." fond="#8a7462" />
+      </div>
+      <div class="diptyque__texte">
+        <h2 id="meuse" class="titre">Au bord de l'eau, à toute heure</h2>
+        <p class="chapo" style="margin-top:16px">À Wépion, la salle et la terrasse donnent sur la Meuse. L'après-midi, la brasserie se fait tea-room&nbsp;: crêpes, gaufres, glaces et desserts maison.</p>
+        <p style="margin-top:24px"><a class="lien-fleche" href={lien('la-maison/')}>La maison</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="avis" style="padding-top:0">
+    <div class="conteneur">
+      <h2 id="avis" class="titre">Ce qu'en disent les clients</h2>
+      <div class="citations">
+        {avis.map((x) => (
+          <figure>
+            <blockquote><p>« {x.texte} »</p></blockquote>
+            <figcaption>{x.auteur}, sur Trouve Ton Resto</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <BandeNuit />
+</Base>

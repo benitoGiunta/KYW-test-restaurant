@@ -1,0 +1,102 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import { barestho, erpent, incendie, adresseWepion, horairesWepion, fmtPlage, osm, email, facebook, instagram } from '../lib/lodge';
+import facade from '../assets/01-facade-jour.jpg';
+
+const jourFr = (j: string) => j.charAt(0).toUpperCase() + j.slice(1);
+---
+<Base
+  title="Infos et accès — Le Lodge Wépion"
+  description="Où retrouver l'équipe du Lodge : au Wine & More, Chaussée de Marche 496 à Erpent, 6 jours sur 7. Réservations au 0496 92 55 13 ou en ligne."
+  current="infos"
+>
+  <section class="wrap page-hero" aria-labelledby="titre-infos">
+    <div class="hero-text">
+      <h1 id="titre-infos">Où retrouver Le Lodge</h1>
+      <div class="ici">
+        <p class="label muted">En ce moment</p>
+        <p class="ici-lieu">{erpent.lieu}</p>
+        <address>{erpent.adresse}</address>
+        <p>{erpent.jours}. Horaires et réservations par téléphone ou en ligne.</p>
+        <p class="ici-tel"><a class="num" href={erpent.telHref}>{erpent.tel}</a></p>
+        <a class="btn" href={barestho} rel="noopener">Réserver en ligne</a>
+      </div>
+    </div>
+    <figure class="photo r-3x2">
+      <Picture
+        src={facade}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1280]}
+        sizes="(min-width: 900px) 58vw, 100vw"
+        alt="La façade blanche du Lodge à Wépion, sa grande fenêtre cintrée et sa terrasse"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <figcaption>La maison de Wépion, sur la chaussée de Dinant.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section berge" aria-labelledby="titre-wepion">
+    <div class="wrap wepion-grid">
+      <div class="wepion-text">
+        <h2 id="titre-wepion">À Wépion</h2>
+        <address class="lede">{adresseWepion}</address>
+        <p>La maison est fermée depuis l'incendie du {incendie}. Le retour au bord de la Meuse se prépare.</p>
+        <p><a class="link-arrow" href={osm} rel="noopener">Voir sur la carte</a></p>
+      </div>
+      <div class="horaires">
+        <h3 id="titre-horaires">Horaires habituels à Wépion</h3>
+        <table aria-labelledby="titre-horaires">
+          <tbody>
+            {horairesWepion.map((h) => (
+              <tr><th scope="row">{jourFr(h.jour)}</th><td class="num">{fmtPlage(h.plage)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap contact" aria-labelledby="titre-contact">
+    <h2 id="titre-contact">Nous écrire, nous suivre</h2>
+    <ul>
+      <li><span class="muted">Courriel</span><a href={`mailto:${email}`}>{email}</a></li>
+      <li><span class="muted">Facebook</span><a href={facebook} rel="noopener">facebook.com/lodgewepion</a></li>
+      <li><span class="muted">Instagram</span><a href={instagram} rel="noopener">@restaurant_le_lodge</a></li>
+    </ul>
+  </section>
+
+  <CtaFinal titre="Une table au Wine & More" contacts={false} />
+</Base>
+
+<style>
+  .ici { display: grid; gap: 0.5rem; justify-items: start; padding-block-start: 0.5rem; }
+  .ici-lieu { font-size: var(--text-headline-md); font-weight: 600; line-height: 1.2; margin-block-start: 0.25rem; }
+  address { font-style: normal; }
+  .ici-tel { font-size: var(--text-headline-md); font-weight: 600; margin-block: 0.25rem 0.75rem; }
+  .ici-tel a { text-decoration: none; border-block-end: 1px solid currentColor; }
+  .page-hero .photo { overflow: visible; }
+  .page-hero .photo :global(picture) { block-size: auto; }
+  .page-hero .photo :global(img) { aspect-ratio: 3 / 2; object-position: 50% 60%; }
+  @media (max-width: 899px) { .page-hero figcaption { padding-inline: var(--pad-x); } }
+
+  .wepion-grid { display: grid; gap: 3rem; }
+  .wepion-text > * + * { margin-block-start: 1.25rem; }
+  .wepion-text p { max-inline-size: 48ch; }
+  .horaires h3 { margin-block-end: 1rem; }
+  table { inline-size: 100%; max-inline-size: 420px; border-collapse: collapse; }
+  th, td { padding: 0.6rem 0; border-block-end: 1px solid var(--color-line); text-align: start; font-weight: 400; }
+  td { text-align: end; font-weight: 600; }
+  @media (min-width: 900px) { .wepion-grid { grid-template-columns: 6fr 5fr; column-gap: 8%; align-items: start; } }
+
+  .contact { display: grid; gap: 2rem; }
+  .contact ul { margin: 0; padding: 0; list-style: none; }
+  .contact li { display: grid; gap: 0.25rem; padding-block: 1rem; border-block-start: 1px solid var(--color-line); }
+  .contact li a { font-size: 1.1875rem; font-weight: 500; overflow-wrap: anywhere; }
+  @media (min-width: 900px) {
+    .contact { grid-template-columns: 4fr 8fr; column-gap: 6%; }
+    .contact li { grid-template-columns: 10rem 1fr; align-items: baseline; }
+  }
+</style>

@@ -1,0 +1,206 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Arche from '../components/Arche.astro';
+import BandeNuit from '../components/BandeNuit.astro';
+import salle from '../assets/05-salle-vue-meuse.jpg';
+import viandePanee from '../assets/13-plat-viande-panee.jpg';
+import dessertAssiette from '../assets/07-dessert-assiette.jpg';
+import { donnees, prix, slug, deSaison } from '../lib/donnees';
+
+// « Les suggestions du moment » changent avec le moment : elles ne sont pas reprises ici.
+const exclues = ['Les suggestions du moment'];
+
+type Plat = { nom: string; prix: number; description?: string | null };
+const decouper = (titre: string) => {
+  const m = titre.match(/^(.*?)\s*\((.*)\)\s*$/);
+  if (!m) return { titre, sous: '' };
+  let sous = m[2];
+  if (/^extraits/i.test(sous)) {
+    const liste = sous.replace(/^extraits,\s*carte complète\s*:\s*/i, '');
+    sous = `Une sélection. Carte complète sur place : ${liste}.`;
+  }
+  return { titre: m[1], sous };
+};
+const categories = donnees.carte
+  .filter((c) => !exclues.includes(c.categorie))
+  .map((c) => ({ ...decouper(c.categorie), id: slug(decouper(c.categorie).titre), plats: c.plats as Plat[] }));
+const cat = (debut: string) => {
+  const c = categories.find((x) => x.titre.startsWith(debut));
+  if (!c) throw new Error('Catégorie introuvable : ' + debut);
+  return c;
+};
+const titresCourts: Record<string, string> = {
+  'À partager': 'À partager', 'Les entrées': 'Entrées', 'Les salades': 'Salades', 'Les viandes': 'Viandes',
+  'Les tartares': 'Tartares', 'Les burgers': 'Burgers', 'Les poissons': 'Poissons', 'Les pâtes artisanales': 'Pâtes',
+  'Pour les bambins': 'Bambins', 'Accompagnements en supplément': 'Accompagnements', 'Nos glaces': 'Glaces',
+  'Desserts': 'Desserts', 'Crêpes et gaufres': 'Crêpes et gaufres', 'Boissons': 'Boissons',
+};
+const ordre = ['À partager', 'Les entrées', 'Les salades', 'Les viandes', 'Les tartares', 'Les burgers', 'Les poissons', 'Les pâtes artisanales', 'Pour les bambins', 'Accompagnements en supplément', 'Desserts', 'Nos glaces', 'Crêpes et gaufres', 'Boissons'];
+const sommaire = ordre.map((t) => cat(t));
+const tartares = cat('Les tartares');
+---
+<Base titre="La carte · Le Lodge Wépion" description="La carte du Lodge : à partager, entrées, salades, viandes, tartares, burgers, poissons, pâtes artisanales Mil'pat, desserts maison, glaces, crêpes et gaufres, avec les prix." page="carte">
+
+  <div class="bande-photo" style="--fond:#2b2a28">
+    <Picture src={salle} alt="Tables dressées le long des grandes fenêtres, la Meuse et les arbres derrière la vitre" formats={['avif', 'webp']} widths={[640, 960, 1440, 1920]} sizes="100vw" width={1920} height={1280} loading="eager" fetchpriority="high" decoding="async" style="object-position: 45% 55%; filter: var(--traitement)" />
+  </div>
+  <div class="conteneur">
+    <header class="entete">
+      <h1 class="titre-page">La carte</h1>
+      <p class="chapo">Une carte de brasserie&nbsp;: à partager, tartares, viandes, poissons, pâtes artisanales, puis les desserts de la maison et le tea-room.</p>
+    </header>
+    <div class="carte-note">
+      <p>Au Wine &amp; More, à Erpent, la carte du moment vous est présentée sur place. Voici la carte de la maison, avec ses prix.</p>
+      <p class="secondaire">Une table, une addition. Les plats marqués «&nbsp;selon la saison&nbsp;» dépendent de l'arrivage. Boîte à emporter&nbsp;: 1,00&nbsp;€.</p>
+    </div>
+  </div>
+
+  <div class="conteneur carte">
+    <nav class="sommaire" aria-label="Catégories de la carte">
+      <p class="sommaire__titre">Dans la carte</p>
+      <ul>
+        {sommaire.map((c) => <li><a href={`#${c.id}`}>{titresCourts[c.titre] ?? c.titre}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="carte__corps">
+      {['À partager', 'Les entrées', 'Les salades'].map((t) => {
+        const c = cat(t);
+        return (
+          <section class="categorie" id={c.id} aria-labelledby={`${c.id}-t`}>
+            <div class="categorie__tete"><h2 id={`${c.id}-t`} class="rubrique">{c.titre}</h2>{c.sous && <p class="categorie__sous">{c.sous}</p>}</div>
+            <ul class="registre">
+              {c.plats.map((p) => (
+                <li class="plat">
+                  <span class="plat__nom">{p.nom}{deSaison(p) && <span class="plat__saison">selon la saison</span>}</span>
+                  <span class="plat__prix">{prix(p.prix)}</span>
+                  {p.description && <span class="plat__desc">{p.description}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+
+      <section class="categorie" id={cat('Les viandes').id} aria-labelledby="viandes-t">
+        <div class="categorie__tete"><h2 id="viandes-t" class="rubrique">Les viandes</h2></div>
+        <div class="avec-plaque">
+          <ul class="registre">
+            {cat('Les viandes').plats.map((p) => (
+              <li class="plat">
+                <span class="plat__nom">{p.nom}</span>
+                <span class="plat__prix">{prix(p.prix)}</span>
+                {p.description && <span class="plat__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+          <Arche src={viandePanee} alt="Une viande panée dorée, salade et tomates cerises, servie au Lodge" focal="48% 60%" largeur={360} fond="#3a2f28" />
+        </div>
+      </section>
+
+      <section class="categorie" id={tartares.id} aria-labelledby="tartares-t">
+        <div class="categorie__tete"><h2 id="tartares-t" class="rubrique">Les tartares</h2><p class="categorie__sous">Quatre façons, au bœuf.</p></div>
+        <div class="matrice-cadre" role="region" aria-labelledby="tartares-t" tabindex="0">
+          <table class="matrice">
+            <caption class="visuellement-cache">Les tartares : variante, garniture et prix</caption>
+            <thead><tr><th scope="col">Tartare</th><th scope="col">Garniture</th><th scope="col" style="text-align:right;padding-right:0">Prix</th></tr></thead>
+            <tbody>
+              {tartares.plats.map((p) => (
+                <tr><th scope="row">{p.nom}</th><td class="garniture">{p.description}</td><td class="prix">{prix(p.prix)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {['Les burgers', 'Les poissons', 'Les pâtes artisanales'].map((t) => {
+        const c = cat(t);
+        return (
+          <section class="categorie" id={c.id} aria-labelledby={`${c.id}-t`}>
+            <div class="categorie__tete"><h2 id={`${c.id}-t`} class="rubrique">{c.titre}</h2>{c.sous && <p class="categorie__sous">De chez {c.sous}</p>}</div>
+            <ul class="registre">
+              {c.plats.map((p) => (
+                <li class="plat">
+                  <span class="plat__nom">{p.nom}</span>
+                  <span class="plat__prix">{prix(p.prix)}</span>
+                  {p.description && <span class="plat__desc">{p.description}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+
+      <div class="groupes">
+        {['Pour les bambins', 'Accompagnements en supplément'].map((t) => {
+          const c = cat(t);
+          return (
+            <section class="categorie" id={c.id} aria-labelledby={`${c.id}-t`}>
+              <div class="categorie__tete"><h2 id={`${c.id}-t`} class="rubrique">{c.titre}</h2></div>
+              <ul class="registre">
+                {c.plats.map((p) => (
+                  <li class="plat">
+                    <span class="plat__nom">{p.nom}</span>
+                    <span class="plat__prix">{prix(p.prix)}</span>
+                    {p.description && <span class="plat__desc">{p.description}</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+
+      <section class="categorie" id={cat('Desserts').id} aria-labelledby="desserts-t">
+        <div class="categorie__tete"><h2 id="desserts-t" class="rubrique">Desserts</h2><p class="categorie__sous">Faits maison.</p></div>
+        <div class="avec-plaque">
+          <ul class="registre">
+            {cat('Desserts').plats.map((p) => (
+              <li class="plat">
+                <span class="plat__nom">{p.nom}{deSaison(p) && <span class="plat__saison">selon la saison</span>}</span>
+                <span class="plat__prix">{prix(p.prix)}</span>
+                {p.description && <span class="plat__desc">{p.description}</span>}
+              </li>
+            ))}
+          </ul>
+          <Arche src={dessertAssiette} alt="Un dessert meringué sur une assiette blanche, servi au Lodge" focal="55% 58%" largeur={360} fond="#3b2f25" />
+        </div>
+      </section>
+
+      {['Nos glaces', 'Crêpes et gaufres'].map((t) => {
+        const c = cat(t);
+        return (
+          <section class="categorie" id={c.id} aria-labelledby={`${c.id}-t`}>
+            <div class="categorie__tete"><h2 id={`${c.id}-t`} class="rubrique">{c.titre}</h2>{c.sous && <p class="categorie__sous">De chez {c.sous}</p>}</div>
+            <ul class="registre">
+              {c.plats.map((p) => (
+                <li class="plat">
+                  <span class="plat__nom">{p.nom}{deSaison(p) && <span class="plat__saison">selon la saison</span>}</span>
+                  <span class="plat__prix">{prix(p.prix)}</span>
+                  {p.description && <span class="plat__desc">{p.description}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+
+      <section class="categorie" id={cat('Boissons').id} aria-labelledby="boissons-t">
+        <div class="categorie__tete"><h2 id="boissons-t" class="rubrique">Boissons</h2></div>
+        <p class="categorie__sous" style="margin-top:12px;max-width:40em">{cat('Boissons').sous}</p>
+        <ul class="registre registre--une">
+          {cat('Boissons').plats.map((p) => (
+            <li class="plat">
+              <span class="plat__nom">{p.nom}</span>
+              <span class="plat__prix">{prix(p.prix)}</span>
+              {p.description && <span class="plat__desc">{p.description}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <BandeNuit />
+</Base>

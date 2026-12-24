@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import Arch from '../components/Arch.astro';
+import Rule from '../components/Rule.astro';
+import { carte, accueil, telHref, reservation } from '../data';
+import platNoir from '../assets/09-plat-viande-assiette-noire.jpg';
+---
+<Base page="carte" og="carte" title="La carte"
+  description="La carte du Lodge : à partager, entrées, salades, viandes, tartares, burgers, poissons, pâtes artisanales, desserts maison, glaces, crêpes et gaufres. Prix en euros.">
+
+  <section class="page-head">
+    <div class="wrap grid">
+      <div class="page-head__text">
+        <p class="label">La carte</p>
+        <h1 class="display-xl">Cuisine de brasserie, desserts maison.</h1>
+        <p class="lede muted">Une carte qui suit les saisons, des produits de la région et des sauces faites maison. Une table, une addition.</p>
+        <p class="muted">Pour les plats servis en ce moment au {accueil.lieu}, demandez à l'équipe : <a class="link-line" href={telHref(accueil.tel)}>{accueil.tel}</a>.</p>
+      </div>
+      <div class="page-head__media">
+        <Arch src={platNoir} eager alt="Plat de viande dressé sur une assiette noire, verres à vin sur la table" widths={[300, 440, 640]} sizes="(max-width: 900px) 300px, 28vw" />
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><Rule label="Prix en euros" /></div>
+
+  <section class="section--tight">
+    <div class="wrap menu">
+      <nav class="menu__index" aria-label="Rubriques de la carte">
+        <p class="label">Rubriques</p>
+        <ul>
+          {carte.map((c) => <li><a class="link-line" href={`#${c.id}`}>{c.titre}</a></li>)}
+        </ul>
+      </nav>
+      <div>
+        {carte.map((c) => (
+          <section class="menu__cat" id={c.id} aria-labelledby={`t-${c.id}`}>
+            <h2 class="headline" id={`t-${c.id}`}>{c.titre}</h2>
+            {c.note && <p class="menu__note">{c.note}</p>}
+            <ul class="dishes">
+              {c.plats.map((p) => (
+                <li class="dish">
+                  <span class="dish__name">{p.nom}</span>
+                  <span class="dish__price">{p.prix}</span>
+                  {p.description && <p class="dish__desc">{p.description}</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <div class="menu-foot">
+          <p class="headline">Une table vous attend au {accueil.lieu}.</p>
+          <a class="btn btn--primary" href={reservation} rel="noopener">Réserver en ligne <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

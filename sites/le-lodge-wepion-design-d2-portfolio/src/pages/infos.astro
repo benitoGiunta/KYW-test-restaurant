@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Arch from '../components/Arch.astro';
+import Rule from '../components/Rule.astro';
+import { R, accueil, telHref, reservation, carteUrl } from '../data';
+import facade from '../assets/01-facade-jour.jpg';
+const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const;
+const h = (s: string) => s.replace(/:/g, ' h ').replace('-', ' – ');
+const memes = jours.every((j) => R.horaires[j] === R.horaires.lundi);
+---
+<Base page="infos" og="infos" title="Infos & réservation"
+  description="Réserver au Lodge : l'équipe vous accueille au Wine & More, chaussée de Marche 496 à Erpent, 6 jours sur 7. Téléphone 0496 92 55 13 ou réservation en ligne.">
+
+  <section class="page-head">
+    <div class="wrap grid">
+      <div class="page-head__text">
+        <p class="label">Infos & réservation</p>
+        <h1 class="display-xl">Où trouver le Lodge en ce moment.</h1>
+        <p class="lede muted">La maison de Wépion est fermée depuis l'incendie du 21 mai 2026. L'équipe vous accueille au {accueil.lieu}, à {accueil.commune}.</p>
+      </div>
+      <div class="page-head__media">
+        <Arch src={facade} eager alt="La façade blanche du Lodge à Wépion, sa baie en demi-lune et sa terrasse" widths={[300, 440, 640]} sizes="(max-width: 900px) 300px, 28vw" position="42% center" />
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><Rule label="Aujourd'hui" /></div>
+
+  <section class="section">
+    <div class="wrap info-grid">
+      <div class="info-block">
+        <p class="status">Ouvert {accueil.jours}</p>
+        <h2 class="display-lg">Au {accueil.lieu}</h2>
+        <address>{accueil.adresse}<br />{accueil.commune}</address>
+        <p class="muted prose">Pour connaître les services du jour et réserver, appelez l'équipe ou passez par la réservation en ligne.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href={reservation} rel="noopener">Réserver en ligne <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost" href={telHref(accueil.tel)}>{accueil.tel}</a>
+        </div>
+      </div>
+      <div class="info-block">
+        <p class="status status--closed">Fermée depuis le 21 mai 2026</p>
+        <h2 class="display-lg">La maison de Wépion</h2>
+        <address>{R.adresse.rue} {R.adresse.numero}<br />{R.adresse.cp} {R.adresse.commune}</address>
+        <p class="muted prose">La réouverture au bord de la Meuse se prépare. Horaires habituels de la maison :</p>
+        <dl class="hours mono">
+          {memes
+            ? <><dt>Tous les jours</dt><dd>{h(R.horaires.lundi)}</dd></>
+            : jours.map((j) => <><dt>{j}</dt><dd>{h(R.horaires[j])}</dd></>)}
+        </dl>
+        <p><a class="link-line" href={carteUrl} rel="noopener">Voir sur la carte (OpenStreetMap)</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <Rule label="Contact" />
+      <div class="info-grid" style="margin-top: 40px">
+        <div class="info-block">
+          <h2 class="headline">Écrire à l'équipe</h2>
+          <p><a class="link-line" href={`mailto:${R.email}`}>{R.email}</a></p>
+        </div>
+        <div class="info-block">
+          <h2 class="headline">Suivre les nouvelles</h2>
+          <p class="prose">Les nouvelles de la maison passent par les réseaux du Lodge.</p>
+          <ul class="plain" style="display:flex; gap: 28px">
+            <li><a class="link-line" href={R.reseaux.facebook} rel="noopener">Facebook</a></li>
+            <li><a class="link-line" href={R.reseaux.instagram} rel="noopener">Instagram</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
