@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import Empile from '../../components/Empile.astro';
+import Photo from '../../components/Photo.astro';
+import Joindre from '../../components/Joindre.astro';
+import { site, matieres } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props;
+---
+<Base title={m.court} description={`${m.nom} : ${site.nom}, cabinet d’avocat à ${site.adresse.commune}.`}>
+  <Empile titre={m.nom} lignes={m.lignes} />
+
+  <section class="section">
+    <div class="grille">
+      <h2 class="titre moitie">{m.nom}</h2>
+      <div class="moitie">
+        <p class="chapo">{m.accroche}</p>
+        {m.texte.map((t) => <p>{t}</p>)}
+        {m.titre && <p class="titre-reconnu">{m.titre}</p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--blanc">
+    <div class="grille">
+      <h2 class="titre moitie">Ce que cela recouvre</h2>
+      <ul class="moitie themes">{m.themes.map((t) => <li>{t}</li>)}</ul>
+      {m.image && <figure class="plein oeuvre"><Photo src={m.image.src} alt={m.image.alt} /><figcaption>{m.image.legende}</figcaption></figure>}
+      <p class="plein"><a class="link" href={u('/matieres/')}>Les autres matières</a></p>
+    </div>
+  </section>
+  <Joindre />
+</Base>

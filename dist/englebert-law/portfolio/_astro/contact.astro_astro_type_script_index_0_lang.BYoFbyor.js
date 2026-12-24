@@ -1,0 +1,2 @@
+import{o as m}from"./index.n6H5k1p7.js";m(()=>{const e=document.querySelector("[data-contact]");if(!e)return;const n=o=>{o.preventDefault();const a=[...new FormData(e)].filter(([,t])=>t).map(([t,r])=>`${t} : ${r}`).join(`
+`);location.href=`mailto:${e.dataset.email}?subject=${encodeURIComponent("Demande au cabinet")}&body=${encodeURIComponent(a)}`};return e.addEventListener("submit",n),()=>e.removeEventListener("submit",n)});

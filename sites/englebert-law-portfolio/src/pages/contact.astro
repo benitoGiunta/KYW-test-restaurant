@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, matieres, telHref } from '../data/site';
+---
+<Base title="Contact" description={`Joindre le cabinet Englebert à ${site.adresse.commune} : téléphone, e-mail, adresse.`}>
+  <section class="contact-tete">
+    <h1>Joindre le cabinet</h1>
+    <p><a href={telHref()}>{site.telephone}</a></p>
+    <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+  </section>
+  <section class="section">
+    <div class="grille">
+      <div class="exposer__aide">
+        <h2 class="titre">Venir et écrire</h2>
+        <address>{site.adresse.rue}<br />{site.adresse.etage}<br />{site.adresse.cp} {site.adresse.commune}</address>
+        <p><a class="link" href={`https://www.openstreetmap.org/?mlat=${site.adresse.geo[0]}&mlon=${site.adresse.geo[1]}#map=18/${site.adresse.geo[0]}/${site.adresse.geo[1]}`} rel="noopener">Voir sur la carte</a></p>
+        <p>Cabinet : <a class="link" href={telHref(site.telephoneFixe)}>{site.telephoneFixe}</a><br /><a class="link" href={`mailto:${site.emailCabinet}`}>{site.emailCabinet}</a></p>
+        <p>Le mandat n’est confié qu’après acceptation des conditions d’intervention envoyées par e-mail. La communication se fait par e-mail uniquement.</p>
+      </div>
+      <form class="form" data-contact data-email={site.email} action={`mailto:${site.email}`} method="post" enctype="text/plain">
+        <label>Matière
+          <select name="matiere"><option value="">Je ne sais pas</option>{matieres.map((m) => <option>{m.court}</option>)}</select>
+        </label>
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Téléphone (facultatif) <input type="tel" name="telephone" autocomplete="tel" /></label>
+        <label>E-mail <input type="email" name="email" autocomplete="email" required /></label>
+        <label>Objet de votre demande <textarea name="message" rows="5" required></textarea></label>
+        <p class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+        <button class="bouton bouton--plein" type="submit">Préparer l’e-mail</button>
+        <p class="note">Le bouton ouvre votre messagerie : rien n’est envoyé par ce site.</p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-contact]');
+    if (!form) return;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande au cabinet')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>
