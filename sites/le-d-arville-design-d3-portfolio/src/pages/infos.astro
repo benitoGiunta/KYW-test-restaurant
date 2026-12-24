@@ -1,0 +1,117 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Vague from '../components/Vague.astro';
+import BandeAppel from '../components/BandeAppel.astro';
+import { adresse, telLien, telAffiche, email, reservationUrl, facebook, itineraire, jours, conges2027 } from '../data/site';
+import table from '../assets/12-table-lampe.jpg';
+const fmt = ['avif', 'webp'] as const;
+const service = (o: boolean) => (o ? 'Ouvert' : 'Fermé');
+---
+<Base page="infos" titre="Infos pratiques · Le D'Arville, Wierde" description="Le D'Arville, rue d'Arville 94, 5100 Wierde. Ouvert le jeudi soir, le vendredi et le samedi midi et soir, le dimanche midi. Réservation au 081 46 23 65 ou en ligne.">
+
+  <!-- 1. Partage asymétrique -->
+  <section data-motif="partage asymétrique" class="heros sur-lambris" aria-labelledby="titre-infos">
+    <div class="cadre heros__grille">
+      <div class="heros__texte">
+        <h1 id="titre-infos">Venir au D'Arville</h1>
+        <address class="lead">{adresse.rue}<br />{adresse.ville} ({adresse.commune})</address>
+        <p class="heros__actions">
+          <a class="bouton bouton--plein" href={itineraire} rel="noopener">Itinéraire</a>
+          <a class="bouton bouton--trait" href={telLien}>{telAffiche}</a>
+        </p>
+        <p class="doux">À 200 mètres, la villa d'hôtes Barabas, pour prolonger la soirée.</p>
+      </div>
+      <figure class="photo heros__photo">
+        <Picture src={table} formats={fmt} widths={[480, 800, 1200, 1600]} sizes="(max-width: 899px) 90vw, 33vw" alt="Une table dressée contre un mur de briques, sous une lampe et un tableau" loading="eager" fetchpriority="high" style="object-position: 45% 55%" />
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2. Tableau de semaine -->
+  <Vague haut="lambris" bas="bois" />
+  <section data-motif="tableau de semaine" class="horaires sur-bois" aria-labelledby="titre-horaires">
+    <div class="cadre horaires__grille">
+      <div class="horaires__tete">
+        <h2 id="titre-horaires">Quand venir</h2>
+        <p class="doux">Heures précises de service au téléphone.</p>
+      </div>
+      <div class="horaires__table" role="region" aria-labelledby="titre-horaires" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+          <tbody>
+            {jours.map((j) => (
+              <tr class={!j.midi && !j.soir ? 'ferme' : ''}>
+                <th scope="row">{j.jour}</th>
+                <td class={j.midi ? 'ouvert' : ''}>{service(j.midi)}</td>
+                <td class={j.soir ? 'ouvert' : ''}>{service(j.soir)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="horaires__conges">
+        <h3>Congés 2027</h3>
+        <ul>{conges2027.map((c) => <li>{c}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Registre : contact -->
+  <section data-motif="registre" class="contact sur-bois" aria-labelledby="titre-contact">
+    <div class="cadre contact__grille">
+      <h2 id="titre-contact">Réserver et nous joindre</h2>
+      <dl class="contact__registre">
+        <div><dt>Téléphone</dt><dd><a href={telLien}>{telAffiche}</a></dd></div>
+        <div><dt>En ligne</dt><dd><a href={reservationUrl} rel="noopener">Réservation sur ledarville.be</a></dd></div>
+        <div><dt>E-mail</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
+        <div><dt>Groupes</dt><dd>Au-delà de 6 personnes, par téléphone ou par e-mail</dd></div>
+        <div><dt>Adresse</dt><dd>{adresse.rue}, {adresse.ville}</dd></div>
+        <div><dt>Facebook</dt><dd><a href={facebook} rel="noopener">facebook.com/ledarville</a></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <BandeAppel depuis="bois" />
+</Base>
+
+<style>
+  .heros { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+  .heros__grille { display: grid; gap: 2.5rem; }
+  .heros__texte { display: grid; gap: 1.25rem; align-content: center; }
+  .heros address { font-style: normal; }
+  .heros__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .heros .bouton--trait { color: var(--color-creme); }
+  .heros__photo { aspect-ratio: 3 / 2; }
+  .heros__photo :global(img) { object-position: 45% 55%; }
+  @media (min-width: 900px) {
+    .heros__grille { grid-template-columns: 7fr 4fr; gap: 5rem; align-items: center; }
+    .heros__photo { aspect-ratio: 2 / 3; }
+  }
+
+  .horaires { padding-block: clamp(3rem, 7vw, 5rem) clamp(2rem, 4vw, 3rem); }
+  .horaires__grille { display: grid; gap: 2rem; }
+  .horaires__tete { display: grid; gap: .8rem; align-content: start; }
+  .horaires table { width: 100%; max-width: 36rem; border-collapse: collapse; }
+  .horaires th, .horaires td { text-align: left; padding: .75rem 1rem .75rem 0; border-top: 1px solid var(--color-bois-ombre); }
+  .horaires thead th { border-top: 0; font-size: var(--text-label); font-weight: 500; color: var(--color-encre-douce); }
+  .horaires tbody th { font-family: var(--serif); font-weight: 600; font-size: 1.1875rem; }
+  .horaires td { color: var(--color-encre-douce); }
+  .horaires td.ouvert { color: var(--color-encre); font-weight: 700; }
+  .horaires tr.ferme th { color: var(--color-encre-douce); font-weight: 500; }
+  .horaires tbody tr:last-child > * { border-bottom: 1px solid var(--color-bois-ombre); }
+  .horaires__conges { display: grid; gap: .6rem; align-content: start; }
+  .horaires__conges ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .3rem; }
+  @media (min-width: 900px) {
+    .horaires__grille { grid-template-columns: 3fr 5fr 3fr; gap: 4rem; }
+  }
+
+  .contact { padding-block: clamp(2rem, 4vw, 3rem) clamp(4rem, 8vw, 6rem); }
+  .contact__grille { display: grid; gap: 1.5rem; }
+  .contact__registre { margin: 0; display: grid; }
+  .contact__registre > div { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--color-bois-ombre); }
+  .contact__registre > div:last-child { border-bottom: 1px solid var(--color-bois-ombre); }
+  .contact__registre dt { color: var(--color-encre-douce); font-weight: 500; }
+  .contact__registre dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+  @media (min-width: 900px) { .contact__grille { grid-template-columns: 3fr 8fr; gap: 4rem; } }
+</style>

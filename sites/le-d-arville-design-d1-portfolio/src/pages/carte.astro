@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Cta from '../components/Cta.astro';
+import { carte, menus } from '../data/site';
+import assiette from '../assets/02-plat-assiette-noire.jpg';
+import dessert from '../assets/04-dessert-assiette-blanche.jpg';
+import bouchees from '../assets/15-plat-bois-mise-en-bouche.jpg';
+
+const photos: Record<string, { src: ImageMetadata; alt: string; pos?: string }> = {
+  desserts: { src: dessert, alt: 'Dessert au chocolat sur une assiette blanche posée sur un rondin, couverts dorés.', pos: '55% 50%' },
+};
+const sommaire = [...carte.map((r) => ({ id: r.id, titre: r.titre.replace(/^Les /, '').replace(/^./, (c) => c.toUpperCase()) })), { id: 'menus', titre: 'Menus' }];
+---
+<Base
+  title="La carte · Le D'Arville, Wierde"
+  description="Entrées, plats, fromages, desserts et menus du D'Arville : homard du vivier, lièvre en deux préparations, sole meunière, menus Tendance de saison et Balade."
+  page="carte"
+>
+  <section class="hero" aria-labelledby="titre">
+    <Photo src={assiette} ratio="hero" eager sizes="(min-width: 900px) 100vw, 188vw" pos="50% 45%"
+      alt="Assiette noire dressée vue du dessus, légumes et fleurs." />
+    <div class="wrap">
+      <div class="plaque">
+        <h1 id="titre">La carte</h1>
+        <p>Une cuisine gastronomique de saison : la chasse, les poissons et le homard du vivier.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap carte">
+    <nav class="sommaire" aria-label="Rubriques de la carte">
+      <ul>
+        {sommaire.map((s) => <li><a href={`#${s.id}`}>{s.titre}</a></li>)}
+      </ul>
+    </nav>
+    <div class="carte__corps">
+      {carte.map((r) => {
+        const ph = photos[r.id];
+        return (
+          <section id={r.id} tabindex="-1" class:list={['rubrique', { 'rubrique--photo': ph }]} aria-labelledby={`h-${r.id}`}>
+            <h2 id={`h-${r.id}`}>{r.titre}</h2>
+            {ph ? (
+              <div class="rubrique__liste">
+                <div class="rubrique__col">
+                  {r.plats.map((p) => (
+                    <div class="dish">
+                      <div><p class="dish__nom">{p.nom}</p><p class="dish__desc">{p.description}</p></div>
+                      {p.prix ? <p class="dish__prix">{p.prix}</p> : null}
+                    </div>
+                  ))}
+                </div>
+                <Photo src={ph.src} alt={ph.alt} pos={ph.pos} ratio="r32" sizes="(min-width: 900px) 30vw, 100vw" />
+              </div>
+            ) : (
+              <div class="rubrique__liste">
+                {r.plats.map((p) => (
+                  <div class="dish">
+                    <div><p class="dish__nom">{p.nom}</p><p class="dish__desc">{p.description}</p></div>
+                    {p.prix ? <p class="dish__prix">{p.prix}</p> : null}
+                  </div>
+                ))}
+              </div>
+            )}
+            {r.id === 'desserts' && <p class="rubrique__note">Prix des desserts affichés sur place.</p>}
+          </section>
+        );
+      })}
+
+      <section id="menus" tabindex="-1" class="rubrique" aria-labelledby="h-menus">
+        <h2 id="h-menus">Les menus</h2>
+        <div class="rubrique__liste">
+          {menus.map((m) => (
+            <div class="menu-item">
+              <div class="menu-item__tete"><h3>{m.nom}</h3>{m.prix && <span class="dish__prix">{m.prix}</span>}</div>
+              <p>{m.description}</p>
+              {m.accord && <p>{m.accord}</p>}
+            </div>
+          ))}
+        </div>
+        <div class="grid" style="margin-top:48px;align-items:center">
+          <Photo class="menus__photo" src={bouchees} ratio="r32" sizes="(min-width: 900px) 34vw, 100vw" pos="40% 50%"
+            alt="Deux mises en bouche posées sur une planche de bois." />
+          <div class="menus__note">
+            <p>Chaque menu s'ouvre sur quatre mises en bouche. La carte des vins, « Le cellier du D'Arville », vous est présentée à table.</p>
+            <p class="muted">La carte suit la saison et le marché : la carte du moment vous est confirmée à la réservation.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <Cta titre="Réserver pour goûter la carte" />
+</Base>
+<script>
+  // Repli scrollspy (Modern Web Guidance : scroll-target-group + :target-current, sinon IntersectionObserver)
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.sommaire a')];
+  if (CSS.supports('scroll-target-group: auto')) {
+    const sync = () => {
+      const cur = document.querySelector('.sommaire a:target-current');
+      links.forEach((l) => l.setAttribute('aria-current', l === cur ? 'true' : 'false'));
+    };
+    sync();
+    let t: number | undefined;
+    document.addEventListener('scrollend', sync);
+    document.addEventListener('scroll', () => { clearTimeout(t); t = window.setTimeout(sync, 150); }, { passive: true });
+  } else {
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        links.forEach((l) => {
+          const on = l.getAttribute('href') === `#${e.target.id}`;
+          l.classList.toggle('is-current', on);
+          l.setAttribute('aria-current', on ? 'true' : 'false');
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('.rubrique').forEach((s) => obs.observe(s));
+  }
+</script>

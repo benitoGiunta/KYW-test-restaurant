@@ -1,0 +1,144 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Vague from '../components/Vague.astro';
+import BandeAppel from '../components/BandeAppel.astro';
+import { telLien, telAffiche, reservationUrl, specialites, distinctions } from '../data/site';
+import salle from '../assets/10-salle-bleue.jpg';
+import cuisine from '../assets/14-cuisine-dressage.jpg';
+import dessert from '../assets/04-dessert-assiette-blanche.jpg';
+import etang from '../assets/09-batiment-etang.jpg';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const fmt = ['avif', 'webp'] as const;
+---
+<Base page="accueil" titre="Le D'Arville · Restaurant gastronomique à Wierde (Namur)" description="Table gastronomique de saison dans une ferme du 19e siècle à Wierde : homard du vivier, gibier, terrasse au bord de l'eau. Réservation au 081 46 23 65.">
+
+  <!-- 1. Fond perdu voilé : la salle bleue, l'objet directeur -->
+  <section data-motif="fond perdu voilé" class="heros" aria-labelledby="titre-accueil">
+    <Picture class="heros__img" src={salle} formats={fmt} widths={[640, 960, 1280, 1600, 2000]} sizes="(max-width: 899px) 225vw, 100vw" alt="La salle bleue du D'Arville : tables en bois blond dressées devant le lambris bleu nuit ondulé" loading="eager" fetchpriority="high" />
+    <div class="heros__texte voile">
+      <h1 id="titre-accueil">Le D'Arville</h1>
+      <p class="lead">Table gastronomique de saison dans une ferme du 19e siècle, à Wierde.</p>
+      <p class="heros__actions">
+        <a class="bouton bouton--plein" href={reservationUrl} rel="noopener">Réserver une table</a>
+        <a class="bouton bouton--trait" href={telLien}>{telAffiche}</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 2. Double page asymétrique -->
+  <section data-motif="double page asymétrique" class="maison sur-bois" aria-labelledby="titre-maison">
+    <div class="cadre maison__grille">
+      <div class="maison__prose">
+        <h2 id="titre-maison">Estelle et Olivier vous reçoivent dans leur ferme</h2>
+        <p class="lead">Une cuisine inventive qui suit les saisons : la chasse, les poissons, le homard. La cuisine est ouverte sur la salle ; dehors, une terrasse, un jardin et un plan d'eau.</p>
+        <p class="maison__preuves doux">Gault&amp;Millau {distinctions.gaultMillau} · Tripadvisor {distinctions.tripadvisor.note}, {distinctions.tripadvisor.nombre} avis</p>
+        <a class="maison__lien" href={`${base}maison/`}>L'histoire de la maison</a>
+      </div>
+      <figure class="photo r-2-3 maison__photo">
+        <Picture src={cuisine} formats={fmt} widths={[400, 640, 900]} sizes="(max-width: 899px) 70vw, 30vw" alt="Les mains du chef dressent de petits bols en cuisine" style="object-position: 55% 45%" />
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3. Registre sur lambris -->
+  <Vague haut="bois" bas="lambris" allume />
+  <section data-motif="registre" class="specialites sur-lambris" aria-labelledby="titre-specialites">
+    <div class="cadre specialites__grille">
+      <div class="specialites__tete">
+        <h2 id="titre-specialites">Ce qu'on vient manger ici</h2>
+        <p class="doux">Cinq raisons de réserver, prises sur la carte du moment.</p>
+        <a class="specialites__lien" href={`${base}carte/`}>Toute la carte et les menus</a>
+      </div>
+      <ul class="registre">
+        {specialites.map((s) => (
+          <li><span class="nom">{s.nom}</span><span class="prix">{s.prix}</span><span class="precision">{s.precision}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Plaque légendée -->
+  <Vague haut="lambris" bas="bois" miroir />
+  <section data-motif="plaque légendée" class="plaque sur-bois" aria-label="Une assiette">
+    <figure class="cadre plaque__fig">
+      <div class="photo r-3-2 plaque__photo">
+        <Picture src={dessert} formats={fmt} widths={[640, 960, 1280, 1600]} sizes="(max-width: 899px) 100vw, 66vw" alt="Assiette blanche dressée sur un rondin de bois, couverts dorés" style="object-position: 55% 40%" />
+      </div>
+      <figcaption class="plaque__legende">
+        <span class="plaque__titre">Pour finir</span>
+        Moelleux au chocolat des Caraïbes, dame blanche tournée à la minute, trompe-l'œil « By Noa », île flottante au lait d'amande : les desserts de la carte du moment.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- 5. Bande pleine largeur -->
+  <section data-motif="bande pleine largeur" class="bande" aria-labelledby="titre-jardin">
+    <div class="photo bande__photo">
+      <Picture src={etang} formats={fmt} widths={[640, 960, 1280, 1600, 2000]} sizes="(max-width: 899px) 225vw, 100vw" alt="Le bâtiment de briques de la ferme et la terrasse au bord de l'étang aux plantes aquatiques" style="object-position: 40% 45%" />
+    </div>
+    <div class="bande__texte voile">
+      <h2 id="titre-jardin">Terrasse, jardin et plan d'eau</h2>
+      <p>La villa Barabas, nos chambres d'hôtes, est à 200 mètres.</p>
+    </div>
+  </section>
+
+  <!-- 6. Bande d'appel -->
+  <BandeAppel depuis="photo" />
+</Base>
+
+<style>
+  .heros { position: relative; aspect-ratio: 2 / 3; max-height: 88svh; width: 100%; overflow: hidden; background: var(--color-lambris); }
+  .heros :global(.heros__img), .heros :global(.heros__img img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .heros :global(img) { object-fit: cover; object-position: 60% 45%; filter: saturate(.82) contrast(1.04); }
+  .heros__texte {
+    position: absolute; inset: auto 0 0 0; padding: 7rem var(--marge) 2.5rem; color: var(--color-creme);
+    background: linear-gradient(to top, rgb(var(--voile) / .88) 0%, rgb(var(--voile) / .72) 45%, rgb(var(--voile) / 0) 100%);
+    display: grid; gap: 1rem;
+  }
+  .heros h1 { font-size: clamp(3rem, 1.8rem + 5vw, var(--text-display)); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }
+  .heros .lead { max-width: 30ch; }
+  .heros__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; }
+  .heros .bouton--trait { color: var(--color-creme); }
+  @media (min-width: 900px) {
+    .heros { aspect-ratio: 21 / 9; max-height: none; }
+    .heros__texte { inset: 0 auto 0 0; width: min(46rem, 55%); padding: 0 var(--marge); align-content: center;
+      background: linear-gradient(to right, rgb(var(--voile) / .86) 0%, rgb(var(--voile) / .7) 55%, rgb(var(--voile) / 0) 100%); }
+  }
+
+  .maison { padding-block: clamp(4rem, 9vw, var(--spacing-xxl)); }
+  .maison__grille { display: grid; gap: 2.5rem; }
+  .maison__prose { display: grid; gap: 1.25rem; align-content: start; max-width: 40rem; }
+  .maison__prose h2 { font-size: clamp(1.9rem, 1.2rem + 2.4vw, var(--text-h1)); line-height: var(--leading-h1); }
+  .maison__preuves { font-size: var(--text-label); }
+  .maison__lien, .specialites__lien { font-weight: 500; justify-self: start; padding-block: .4rem; }
+  .maison__photo { width: 70%; justify-self: end; max-width: 26rem; }
+  @media (min-width: 900px) {
+    .maison__grille { grid-template-columns: repeat(12, 1fr); }
+    .maison__prose { grid-column: 1 / span 7; align-self: center; }
+    .maison__photo { grid-column: 9 / -1; width: 100%; }
+  }
+
+  .specialites { padding-block: clamp(2.5rem, 6vw, var(--spacing-xl)) clamp(3rem, 7vw, 5rem); }
+  .specialites__grille { display: grid; gap: 2rem; }
+  .specialites__tete { display: grid; gap: .9rem; align-content: start; }
+  .specialites__lien { color: var(--color-creme); }
+  @media (min-width: 900px) {
+    .specialites__grille { grid-template-columns: 4fr 7fr; gap: 4rem; }
+    .specialites__tete { position: sticky; top: 2rem; }
+  }
+
+  .plaque { padding-block: clamp(3.5rem, 8vw, 6rem); }
+  .plaque__fig { margin-block: 0; display: grid; gap: 1.25rem; }
+  .plaque__legende { display: grid; gap: .4rem; max-width: 34ch; color: var(--color-encre-douce); font-size: 1rem; line-height: 1.55; }
+  .plaque__titre { font-family: var(--serif); font-weight: 600; font-size: var(--text-h3); color: var(--color-encre); }
+  @media (min-width: 900px) {
+    .plaque__fig { grid-template-columns: 8fr 3fr; gap: 2.5rem; align-items: end; }
+  }
+
+  .bande { position: relative; }
+  .bande__photo { aspect-ratio: 2 / 3; max-height: 85svh; width: 100%; }
+  .bande__texte { position: absolute; inset: auto 0 0 0; padding: 5rem var(--marge) calc(2rem + clamp(28px, 3.6vw, 56px)); color: var(--color-creme); display: grid; gap: .5rem;
+    background: linear-gradient(to top, rgb(var(--voile) / .85) 0%, rgb(var(--voile) / .6) 50%, rgb(var(--voile) / 0) 100%); }
+  @media (min-width: 900px) { .bande__photo { aspect-ratio: 21 / 9; } .bande__texte { padding-bottom: calc(3rem + 56px); } }
+</style>
