@@ -48,7 +48,7 @@ export const cabinetNav = [
 
 export const domaines = [
   { id: 'societes', nom: 'Droit des sociétés et des entreprises', page: 'droit-civil-et-entreprises/',
-    texte: 'Themisambre accompagne votre entreprise ou votre société, quelle que soit sa forme, dans les démarches administratives et les difficultés, notamment lors de procédures de redressement judiciaire.', avec: '' },
+    texte: "Themisambre accompagne votre entreprise ou votre société, quelle que soit sa forme, dans les démarches administratives et les difficultés. Le cabinet s'appuie notamment sur le mandat de curateur de faillite et sur le conseil lors de procédures de redressement judiciaire.", avec: '' },
   { id: 'civil', nom: 'Droit civil', page: 'droit-civil-et-entreprises/',
     texte: 'Le droit civil concerne les rapports entre particuliers : le droit des personnes, de la famille, des biens, des obligations et des contrats spéciaux.', avec: 'Me Raphaël Canvat (droit civil et commercial)' },
   { id: 'famille', nom: 'Droit de la famille', page: 'droit-famille-et-personnes/',
@@ -57,7 +57,7 @@ export const domaines = [
     texte: 'Le droit pénal concerne le rapport entre la société et l’individu. Il détermine les infractions et prévoit la réaction de la société : les sanctions et les peines.', avec: '' },
   { id: 'intellectuel', nom: 'Droits intellectuels', page: '',
     texte: 'Ils protègent des créations intellectuelles immatérielles : le droit d’auteur, les brevets et les marques.', avec: 'Me Raphaël Canvat' },
-  { id: 'etrangers', nom: 'Droit des étrangers', page: '', texte: '', avec: '' },
+  { id: 'etrangers', nom: 'Droit des étrangers', page: '', texte: "Avec les droits intellectuels, c’est l’une des disciplines plus récentes vers lesquelles le cabinet est tourné.", avec: '' },
   { id: 'mediation', nom: 'Médiation', page: 'mediation/',
     texte: 'Un processus volontaire de règlement des conflits, en matière civile et commerciale.', avec: 'Me Isabelle Sohet, médiatrice agréée' },
 ];
