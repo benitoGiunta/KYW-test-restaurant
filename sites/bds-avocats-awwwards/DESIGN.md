@@ -41,7 +41,7 @@ Théâtre : loader non (personne pressée) ; GL non (les photos se suffisent).
 
 ## Sur-utilisation de la skill (phase 1)
 1. [x] Trois concepts notés : § Concepts. 2. [x] Aucun exemple travaillé de concepts.md. 3. [x] Concept Card. 4. [x] Pied (`layouts/Base.astro` « de ce côté de l'eau »), matières (vignettes), rendez-vous, 404 (`pages/404.astro` « autre rive »). 5. [x] `components/QuiSurLaRive.astro`. 6. [x] `styles/tokens.css`. 7. [x] Ni crème et terracotta, ni marine et or, ni capitales espacées, ni 01/02/03. 8. [x] § Système. 9. [~] sélection, focus accent, favicon, OG (`public/og.jpg`), pied, 404 faits ; à vérifier en navigateur.
-10. [x] 4 woff2, 2 préchargés. 11. [x] tokens.css. 12. [x] site.css h1 à h3. 13. [x] corps ≥ 17 px. 14. [x] insécables à contrôler en phase 3 pour les montants (`white-space` tabulaire).
+10. [x] 4 woff2, 2 préchargés. 11. [x] tokens.css. 12. [x] site.css h1 à h3. 13. [x] corps ≥ 17 px. 14. [~] insécables à contrôler en phase 3 pour les montants (`white-space` tabulaire).
 15. [x] `.grid`, `.col-a/.col-b`. 16. [x] plan ci-dessus. 17. [x] h1, CTA et téléphone au premier écran (mesure 1440, 1280, 1024, 390). 18. [x] bande en `scroll-snap` sous 900 px, lignes empilées, sans débordement à 390.
 
 ## Hypothèses et écarts
