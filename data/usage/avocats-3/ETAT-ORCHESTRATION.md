@@ -1,0 +1,9 @@
+# État d'orchestration · campagne avocats-3 (lot 12, run 21)
+
+File : derenne-associes, bouvier-avocats, helius-avocats, stubla, huet-duvivier, lydie-potelle, strepenne-avocat, dethier-confidentielles (3 en parallèle).
+Retirés : boutique-de-gestion, formaprojet, notavisit, droits-quotidiens (hors métier). Déjà produit : proesmans-avocat (lot 11).
+Version : celle de la revue indépendante du lot 11 (v3 ou v2 reconduite) ; lancement après la revue.
+Dev : Workflow agents/avocat/<v>/workflow-avocat.js ; correction : Agent identifier-rectifier-site-avocat-<v> ; captures avec contrôle md5 des planches.
+
+## Journal
+- 24/12 22:31 : collecte lot 12 finie (run 20 clos, saisie 084 : 20/20 contactables, 18 sûres). Campagne préparée (data/avocats.json, campagnes/avocats-3.json), run 21 créé (saisie 086), suivi https://claude.ai/artifact/VWMWwhSDHMjYykE9vhoBE8. Attente : revue v3.
