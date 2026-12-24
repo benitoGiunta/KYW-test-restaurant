@@ -1,0 +1,135 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Etiquette from '../components/Etiquette.astro';
+import Ligne from '../components/Ligne.astro';
+import p06 from '../assets/06-patisserie-millefeuille.jpg';
+import p09 from '../assets/09-patisserie-dome-chocolat.jpg';
+import { categorie, tel, telHref, boutique, type Plat } from '../lib/data';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const ardoise = categorie('Suggestions du moment');
+const samedi = /\s*\(samedi 12h00-17h30\)/;
+const midi = categorie('La cuisine (servie de 12h00').map((p) => ({ ...p, detail: p.detail?.replace(samedi, '') ?? null }));
+const apresMidi = categorie('La cuisine (servie de 11h30');
+const dej = categorie('Petit déjeuner').map((p) => (p.nom.startsWith('Bulles') ? { ...p, detail: 'Sur réservation, minimum 2 personnes' } : p));
+const sugg = categorie('Suggestions desserts');
+const suggDesserts = sugg.filter((p) => p.detail);
+const suggBoissons = sugg.filter((p) => !p.detail);
+const patisseries = categorie('Pâtisseries et assiettes').map((p) =>
+  p.nom === 'Pâtisseries du comptoir' ? { ...p, detail: 'Au choix, à commander au comptoir (majoré de la TVA et du service)' } : p);
+const crepes = categorie('Crêpes');
+const glaces = categorie('Glaces');
+const gaufres = categorie('Gaufres');
+const chaudes = categorie('Boissons chaudes');
+const froides = categorie('Boissons froides');
+const isBiere = (p: Plat) => /Stella|Carlsberg|Blanche|Leffe|Houppe|Orval/.test(p.nom);
+const isVin = (p: Plat) => /^Vins/.test(p.nom);
+const groupesG = [{ t: 'Boissons chaudes', l: chaudes }, { t: 'Suggestions du salon', l: suggBoissons }];
+const groupesD = [
+  { t: 'Boissons fraîches', l: froides.filter((p) => !isBiere(p) && !isVin(p)) },
+  { t: 'Bières', l: froides.filter(isBiere) },
+  { t: 'Vins', l: froides.filter(isVin) },
+];
+---
+<Base title="La carte, La Maison des Desserts" description="La carte du salon : suggestions du moment, cuisine de midi, pâtisseries, crêpes, glaces, gaufres et boissons, avec les prix." page="carte">
+  <section class="heros-bande" aria-labelledby="titre">
+    <div class="heros-bande__photo ph r-bande">
+      <Picture src={p06} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600, 2000]} sizes="100vw" alt="Tranche de gâteau feuilleté au chocolat et à la crème" loading="eager" fetchpriority="high" style="object-position: 50% 42%" />
+    </div>
+    <Etiquette incline transition>
+      <h1 id="titre" class="escalier"><span>La</span><span>carte</span></h1>
+      <p class="etiquette__sous">Servie au salon, du mardi au samedi.</p>
+      <nav class="sommaire" aria-label="Sommaire de la carte">
+        <a href="#t-ardoise">Suggestions</a><a href="#t-cuisine">Cuisine</a><a href="#t-desserts">Pâtisseries</a><a href="#t-crepes">Crêpes, glaces, gaufres</a><a href="#t-boissons">Boissons</a>
+      </nav>
+    </Etiquette>
+  </section>
+
+  <section class="section nuit ardoise" aria-labelledby="t-ardoise">
+    <div class="cadre">
+      <div class="ardoise__tete">
+        <h2 id="t-ardoise" class="h2 escalier"><span>Les</span><span>suggestions</span><span>du moment</span></h2>
+        <p class="mention">La carte d'automne, écrite à l'ardoise du salon.</p>
+      </div>
+      <ul class="lignes">{ardoise.map((p) => <Ligne p={p} />)}</ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="t-cuisine">
+    <div class="cadre">
+      <h2 id="t-cuisine" class="h2 escalier" style="margin-bottom:40px"><span>La</span><span>cuisine</span></h2>
+      <div class="scinde">
+        <div class="scinde__col">
+          <h3 class="h3">Le midi<span>De 12h00 à 15h00 ; les croques, le samedi de 12h00 à 17h30</span></h3>
+          <ul class="lignes">{midi.map((p) => <Ligne p={p} />)}</ul>
+        </div>
+        <div class="scinde__col">
+          <h3 class="h3">Jusqu'en fin d'après-midi<span>De 11h30 à 17h30</span></h3>
+          <ul class="lignes">{apresMidi.map((p) => <Ligne p={p} />)}</ul>
+        </div>
+      </div>
+      <div class="bloc-sous">
+        <h3 class="h3">Petit déjeuner<span class="mention" style="display:block;margin-top:4px">De 8h30 à 10h30, et sur le pouce</span></h3>
+        <ul class="lignes">{dej.map((p) => <Ligne p={p} />)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" aria-labelledby="t-desserts">
+    <div class="cadre planche planche--inverse">
+      <figure class="planche__image" style="margin:0;max-width:440px">
+        <div class="ph r-3x4"><Picture src={p09} formats={['avif', 'webp']} widths={[320, 440, 533]} sizes="(min-width: 900px) 440px, 100vw" alt="Dôme au chocolat de la maison, sur une table en bois" loading="lazy" /></div>
+        <figcaption class="legende">Dôme au chocolat.</figcaption>
+      </figure>
+      <div class="planche__texte">
+        <h2 id="t-desserts" class="h2 escalier" style="margin-bottom:32px"><span>Les</span><span>pâtisseries</span><span>et assiettes</span></h2>
+        <ul class="lignes">{patisseries.map((p) => <Ligne p={p} sansPrix="Selon la pièce" />)}</ul>
+        <h3 class="h3" style="margin:40px 0 16px">Suggestions de desserts<span class="mention" style="display:block;margin-top:4px">De 9h00 à 17h30</span></h3>
+        <ul class="lignes">{suggDesserts.map((p) => <Ligne p={p} />)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" aria-labelledby="t-crepes">
+    <div class="cadre">
+      <h2 id="t-crepes" class="h2 escalier" style="margin-bottom:40px"><span>Les</span><span>crêpes, glaces</span><span>et gaufres</span></h2>
+      <div class="journal">
+        <div class="journal__col"><h3 class="h3">Crêpes</h3><ul class="lignes">{crepes.map((p) => <Ligne p={p} />)}</ul></div>
+        <div class="journal__col"><h3 class="h3">Glaces</h3><ul class="lignes">{glaces.map((p) => <Ligne p={p} />)}</ul></div>
+        <div class="journal__col"><h3 class="h3">Gaufres, vacherins, milk-shakes</h3><ul class="lignes">{gaufres.map((p) => <Ligne p={p} />)}</ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" aria-labelledby="t-boissons">
+    <div class="cadre">
+      <h2 id="t-boissons" class="h2 escalier" style="margin-bottom:40px"><span>Les</span><span>boissons</span></h2>
+      <div class="tableaux">
+        {[groupesG, groupesD].map((groupes) => (
+          <table class="tableau">
+            {groupes.map((g) => (
+              <tbody>
+                <tr><th scope="rowgroup" colspan="2">{g.t}</th></tr>
+                {g.l.map((p) => (
+                  <tr>
+                    <th scope="row">{p.nom}{p.detail && <small>{p.detail}</small>}</th>
+                    <td class:list={{ 'texte-prix': !p.prix || p.prix.length > 12 }}>{p.prix ?? 'Prix sur place'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="nuit substitut" aria-labelledby="t-emporter">
+    <Etiquette incline>
+      <h2 id="t-emporter" class="h2 escalier"><span>À</span><span>emporter</span></h2>
+      <p>Le pain, les pâtisseries, les pralines et les gâteaux de fêtes se commandent au comptoir, au <a href={telHref}>{tel}</a> ou sur la boutique en ligne.</p>
+      <div class="actions"><a class="bouton" href={`${base}comptoir/`}>Le comptoir</a><a class="lien-texte" href={boutique} rel="noopener">Boutique en ligne</a></div>
+    </Etiquette>
+  </section>
+</Base>

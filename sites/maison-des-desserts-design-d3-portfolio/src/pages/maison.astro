@@ -1,0 +1,78 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Etiquette from '../components/Etiquette.astro';
+import p02 from '../assets/02-facade-jour.jpg';
+import p04 from '../assets/04-salle-tableau-rayures.jpg';
+import p05 from '../assets/05-salle-fenetre.jpg';
+import { R } from '../lib/data';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// Histoire : donnees.json (champ histoire), sans les dates incertaines
+const etapes = [
+  { date: '1946', mot: false, texte: 'La chocolaterie est créée rue de Fer, à Namur.' },
+  { date: 'Puis', mot: true, texte: 'La famille reprend la chocolaterie.' },
+  { date: '1993', mot: false, texte: 'Le salon de thé-pâtisserie ouvre rue Haute Marcelle, dans le quartier Saint-Loup du vieux Namur.' },
+  { date: 'Aujourd\u2019hui', mot: true, texte: 'La troisième génération dirige la maison.' },
+];
+const citation = R.valeurs[0].match(/« (.*) »/)?.[1];
+const mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const presse = R.presse.map((a) => {
+  const d = a.date ? new Date(a.date) : null;
+  return { ...a, quand: d ? `${d.getUTCDate() === 1 ? '1er' : d.getUTCDate()} ${mois[d.getUTCMonth()]} ${d.getUTCFullYear()}` : null };
+});
+---
+<Base title="La maison, La Maison des Desserts" description="Une chocolaterie née en 1946 à Namur, un salon de thé ouvert en 1993 rue Haute Marcelle, une famille à la troisième génération." page="maison">
+  <section class="heros-bande" aria-labelledby="titre">
+    <div class="heros-bande__photo ph r-bande">
+      <Picture src={p02} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600, 2000]} sizes="100vw" alt="La façade de la maison rue Haute Marcelle, son enseigne verte et ses vitrines" loading="eager" fetchpriority="high" style="object-position: 60% 4%" />
+    </div>
+    <Etiquette incline transition>
+      <h1 id="titre" class="escalier"><span>La</span><span>maison</span></h1>
+      <p class="etiquette__sous">Une maison familiale du vieux Namur, rue Haute Marcelle 17.</p>
+    </Etiquette>
+  </section>
+
+  <section class="section" aria-labelledby="t-generations">
+    <div class="cadre">
+      <h2 id="t-generations" class="h2 escalier"><span>Trois</span><span>générations</span></h2>
+      <ol class="etapes">
+        {etapes.map((e) => (
+          <li class="etape"><p class:list={['etape__date', { 'etape__date--mot': e.mot }]}>{e.date}</p><p>{e.texte}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" aria-labelledby="t-batisse">
+    <div class="cadre diptyque">
+      <div class="diptyque__images">
+        <div class="ph r-3x4"><Picture src={p04} formats={['avif', 'webp']} widths={[320, 480, 800]} sizes="(min-width: 900px) 28vw, 50vw" alt="Un salon aux murs rayés, un tableau encadré et des tables dressées" loading="lazy" style="object-position: 50% 35%" /></div>
+        <div class="ph r-3x4"><Picture src={p05} formats={['avif', 'webp']} widths={[320, 480, 800]} sizes="(min-width: 900px) 28vw, 50vw" alt="Une table près de la fenêtre, entre les rideaux gris" loading="lazy" style="object-position: 45% 50%" /></div>
+      </div>
+      <div>
+        <h2 id="t-batisse" class="h2 escalier"><span>Une</span><span>bâtisse</span><span>du 17e siècle</span></h2>
+        <p class="texte" style="margin-top:20px">Le salon de thé occupe une bâtisse du 17e siècle au cœur du quartier Saint-Loup. On s'y attable du petit déjeuner au goûter, du mardi au samedi ; la boulangerie et la chocolaterie sont sous le même toit.</p>
+        <div class="actions"><a class="lien-texte" href={`${base}infos/`}>Venir rue Haute Marcelle</a></div>
+      </div>
+    </div>
+  </section>
+
+  {citation && (
+    <figure class="citation nuit" style="margin:0">
+      <blockquote><p>« {citation}. »</p></blockquote>
+      <figcaption>La carte des fêtes de la maison</figcaption>
+    </figure>
+  )}
+
+  <section class="section" aria-labelledby="t-presse">
+    <div class="cadre plaque" style="align-items:start">
+      <h2 id="t-presse" class="h2 escalier"><span>On</span><span>en parle</span></h2>
+      <dl class="registre">
+        {presse.map((a) => (
+          <div><dt>{a.media}{a.quand && <span class="mention" style="display:block">{a.quand}</span>}</dt><dd><a href={a.url} rel="noopener">{a.titre}</a></dd></div>
+        ))}
+      </dl>
+    </div>
+  </section>
+</Base>
