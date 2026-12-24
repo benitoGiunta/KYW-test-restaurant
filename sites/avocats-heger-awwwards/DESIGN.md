@@ -36,12 +36,46 @@ Choix : le constat (seul à porter la matière dominante ET le parcours d'appel)
 - [x] 2 Aucun exemple travaillé : idem.
 - [x] 3 Concept Card : ci-dessus.
 - [x] 4 Concept au pied (`Base.astro`, A / B), matières (`matieres.astro`, fonds A / B et cases), rendez-vous (`.voie--a/--b`), 404 (`404.astro`).
-- [ ] 5 Signature animée : phase 2 (statique en place : `index.astro`, `Case.astro`).
+- [x] 5 Signature animée : croix en deux traits tracée au cochage (`src/motion/constat.ts` `tracer()`, `Case.astro` deux `path pathLength=1`), relevé réécrit (`maj()`), mesuré : `stroke-dashoffset` 0px après cochage, 1.05px après décochage (script Playwright, 24/12).
 - [x] 6 Palette 6 rôles : `tokens.css`.
 - [x] 7 Aucun défaut à éviter : voir Système.
 - [x] 8 Généricité : ci-dessus.
-- [ ] 9 Détails 7 à 8 : sélection, focus, favicon, 404 faits ; OG = capture du hero (`public/og.png`) ; vérification navigateur en phase 3.
+- [ ] 9 Détails 7 à 8 : sélection (surligneur B, `site.css` § Phase 2), focus 3 px accent, favicon SVG + `favicon-32.png` + `apple-touch-icon.png`, 404 faits ; OG = capture du hero (`public/og.png`) ; vérification navigateur en phase 3.
 - [x] 10 Polices : `public/fonts`, préchargement `Base.astro`.
 - [x] 11 à 14 Échelle, display, corps, typographie française : `tokens.css`, `site.css`, `site.ts`.
 - [x] 15 et 16 Grille et familles : `site.css`, `index.astro`.
 - [x] 17 et 18 Hero en 3 s et 390 recomposé : mesure Playwright 1440, 1280, 1024, 390, 320 sans débordement ni CTA sous la flottaison.
+
+### Phase 2 : mouvement (24/12/2026)
+Langage : easing `ease.*` de l'engine (soft pour la croix et l'interface, out pour les entrées, inOut pour le rideau et le stylo) ; stagger 60 à 70 ms ; une horloge (gsap, `delayedCall`), aucun listener scroll ni rAF hors engine verbatim (`engine/scroll.ts:19` repli natif sans Lenis, `engine/index.ts:63`).
+Rôles de hover (3 traitements, verbe cocher) : l'encre (CTA `.btn` se remplit d'accent depuis la gauche) ; le trait (nav et téléphone : trait tiré sous le lien ; liens texte soulignés au repos qui s'épaississent en accent) ; la case (index : ligne en aplat A et case pleine ; cases du constat : contour repassé au stylo). Tous sous `@media (hover: hover)`, mêmes états sur `:focus-visible`, `:active` présent.
+Repos : le premier écran reste immobile (décision : un formulaire attend qu'on écrive ; titre et index peints) ; dans le constat et sur la 404, après 3 s sans pointeur, clavier ni défilement, le stylo repasse le contour de six cases vides visibles, en boucle, en pause hors écran (`IntersectionObserver`), absent en mouvement réduit. `shoot.mjs` mesure le repos sur le premier écran : `idleMotion` peut y valoir false, c'est l'immobilité écrite ici.
+Transition : les colonnes A (bleue, gauche) et B (jaune, droite) se referment sur la page avec leurs lettres, puis se rouvrent (0,66 s et 0,70 s). Loader : aucun (décision phase 1). Intro : les six lignes de l'index arrivent en stagger (`data-intro`), titre et accroche peints au premier frame.
+
+- [x] 19 Menu mobile : `src/motion/menu.ts` (bouton « Menu »/« Fermer », `aria-expanded`, panneau fixe plein écran en aplat A, focus piégé, Échap, focus rendu) ; mesuré à 390 et 320 : ouverture, 5 Tab restent dans le menu, Échap rend le focus à « Menu ».
+- [x] 20 Engine verbatim, `astro.ts`, `transition:persist` sur `#curtain` (pas de `#gl` ni `#cursor` : sans GL, curseur natif), `transition:animate="none"` sur `<html>` (`Base.astro:27,60`).
+- [x] 21 Une horloge : grep, seules les deux lignes de l'engine verbatim.
+- [x] 22 Code de page dans `onPage()` avec nettoyage (`constat.ts`, `menu.ts` ; script de page de `index.astro` supprimé).
+- [x] 23 Aucune CSS `transform` sur élément GSAP (seul `.skip-link` en porte une, non animé par GSAP) ; rideau en `inset`, croix en `stroke-dashoffset`.
+- [x] 24 Module pilote `src/motion/constat.ts` : `startIdle()`, influence du pointeur (le stylo se pose au mouvement, reprend 3 s après).
+- [x] 25 Loader : aucun, décidé (Concept Card).
+- [x] 26 Transition du concept ≤ 1 s par sens (`setup.ts`).
+- [x] 27 Intro `data-intro` sur l'index du hero ; titre sans intro (LCP).
+- [x] 28 Épinglages : aucun (rien n'est épinglé ni scrubbé).
+- [x] 29 Repli statique : sans `.motion`, croix posée par `:checked` en CSS, contenus visibles ; mesuré en mouvement réduit : 0 texte caché, croix à 0px après cochage.
+- [x] 30 Aucune copie décorative de texte (lettres A et B du rideau dans `#curtain aria-hidden`).
+- [x] 31 Une famille d'easing, stagger 60 à 70 ms.
+- [x] 32 Trois traitements dans le verbe (encre, trait, case).
+- [x] 33 Hover sous `(hover: hover)`, aussi sur `:focus-visible`.
+- [x] 34 Liens texte `.lien` soulignés au repos.
+- [ ] 35 `hover.*` de `report.json` : phase 3.
+- [ ] 36 Repos : immobilité du premier écran écrite ci-dessus ; repos du constat à vérifier en phase 3.
+- [x] 37 Curseur natif, rien ne dépend du hover au toucher (cases cochables au toucher, menu au clic).
+- [x] 38 Pas de blur animé ni de `box-shadow` (l'ancien anneau `box-shadow` des cases est remplacé par le contour SVG).
+- [ ] 39 Réduit : ni Lenis ni loader (classe `lenis` absente, mesuré) ; `report.json` en phase 3.
+- [x] 40 GL : sans objet, décision écrite (Concept Card).
+- [x] 41 Sans objet.
+- [x] 44 Skip link en premier (`Base.astro`), focus 3 px accent partout.
+- [ ] 45 Contraste AA de chaque état : phase 3 (texte clair sur accent #294e72 pour les CTA remplis).
+- [x] 46 Texte réel, aucun canvas.
+- [x] 47 Cibles : liens d'en-tête et bouton Menu 44 px, CTA 52 px, cases 28 px dans une ligne cliquable entière.
