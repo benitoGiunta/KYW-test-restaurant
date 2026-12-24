@@ -1,14 +1,13 @@
-# État (phase 1 sur 3, construction-1, 24/12/2026)
+# État (phase 2 sur 3, construction-2, 24/12/2026)
 
 ## Fait
-- Gabarit d13 copié et adapté ; `src/data/site.ts`, pages : accueil, 10 matières, avocat, honoraires, rendez-vous, contact, mentions, 404 (17 pages).
-- Build OK (`dist/avocat-brion/portfolio/`), grep déontologie § 9 : 0 occurrence. Favicon, OG, theme-color.
+- Phase 1 : gabarit d13 adapté, 17 pages, favicon, OG, grep déontologie propre.
+- Phase 2 : signature (lamelles, sommaire à 10 colonnes, rideau, entrée) vérifiée ; sommaire indicatif en mouvement réduit ; titres de bloc h2 remis à l'échelle ; états (appui, champs, message de formulaire) ; menu du téléphone (Fermer, Échap, toucher à côté) ; pastille « Appeler le cabinet » sur Rendez-vous ; 320 x 568 ; pied 1rem ; CSS mort du gabarit retiré.
+- Contrôles ciblés : accueil et 17 pages à 1440, 390, 320 (dont mouvement réduit), 0 débordement, 0 erreur console, clics d'en-tête OK ; build OK ; grep § 9 : seules des occurrences d'encodage d'URL (lien OpenStreetMap de contact).
 
 ## Reste
-- Phase 2 : motion (panneau à 10 affiches : bascule, sommaire à 10 colonnes à contrôler, rideau).
-- Phase 3 : QA navigateur (1440/1024/390/320 : en-tête avec téléphone, sommaire, pastille contre pied KYW, titres longs, marques « RDV » et « 5000 »), clics d'en-tête, audit, RAPPORT.md.
-- CSS mort du gabarit (vitrine, portraits, barème) à retirer.
-- `pnpm index` et push (non faits dans cette phase ; commit local fait).
+- Phase 3 : captures complètes et audit (agent captures), RAPPORT.md, `pnpm index`, push.
+- Piège pour les contrôles : sur l'accueil, les titres « trop larges » viennent des copies des lamelles (masquées), pas d'un débordement.
 
 ## Décisions et hypothèses
 - Adresse : BCE (Chaussée de Charleroi 63/002), à confirmer ; l'ancienne adresse du site n'est affichée nulle part.

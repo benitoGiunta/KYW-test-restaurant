@@ -26,6 +26,7 @@ import { panneau } from '../lib/cabinet';
           <label>Objet de votre demande <textarea name="Objet" rows="5" required></textarea></label>
           <p class="form__garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
           <p><button class="btn" type="submit">Préparer l’e-mail</button></p>
+          <p class="form__etat" role="status"></p>
           <p>Le message s’ouvre dans votre messagerie : vous l’envoyez vous-même, rien n’est enregistré sur ce site.</p>
         </form>
       </div>
@@ -47,8 +48,10 @@ import { panneau } from '../lib/cabinet';
       const voulu = new URLSearchParams(location.search).get('matiere');
       const option = voulu && f.querySelector<HTMLOptionElement>(`option[data-id="${CSS.escape(voulu)}"]`);
       if (option) option.selected = true;
+      const etat = f.querySelector('.form__etat')!;
       f.addEventListener('submit', (ev) => {
         ev.preventDefault();
+        etat.textContent = `Le message est prêt dans votre messagerie : relisez-le puis envoyez-le. Si rien ne s’ouvre, écrivez à ${f.dataset.rdv}.`;
         const corps = [...new FormData(f)].map(([k, v]) => `${k} : ${v}`).join('\n');
         location.href = `mailto:${f.dataset.rdv}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
       });

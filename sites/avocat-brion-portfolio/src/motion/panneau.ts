@@ -12,7 +12,8 @@ const PRECEDENT = ['ArrowUp', 'ArrowLeft', 'PageUp'];
 onPage(() => {
   const panneau = document.querySelector<HTMLElement>('[data-panneau]');
   const vue = panneau?.querySelector<HTMLElement>('[data-vue]');
-  if (!panneau || !vue || prefersReducedMotion()) return;
+  if (!panneau || !vue) return;
+  if (prefersReducedMotion()) return suivreSommaire(panneau, vue);
   const affiches = [...vue.querySelectorAll<HTMLElement>(':scope > .affiche')];
   const liens = [...panneau.querySelectorAll<HTMLAnchorElement>('[data-sommaire] a')];
   const N = affiches.length;
@@ -147,3 +148,21 @@ onPage(() => {
     tri.detruire();
   };
 });
+
+/** Mouvement réduit : les affiches se suivent en aplats ; le sommaire indique seulement celle qu'on lit. */
+function suivreSommaire(panneau: HTMLElement, vue: HTMLElement) {
+  const liens = [...panneau.querySelectorAll<HTMLAnchorElement>('[data-sommaire] a')];
+  const affiches = [...vue.querySelectorAll<HTMLElement>(':scope > .affiche')];
+  const obs = new IntersectionObserver(
+    (entrees) => {
+      for (const e of entrees) {
+        if (!e.isIntersecting) continue;
+        const i = affiches.indexOf(e.target as HTMLElement);
+        liens.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      }
+    },
+    { rootMargin: '-50% 0px -50% 0px' },
+  );
+  affiches.forEach((a) => obs.observe(a));
+  return () => obs.disconnect();
+}

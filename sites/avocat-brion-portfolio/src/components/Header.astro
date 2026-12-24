@@ -21,10 +21,22 @@ const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : u
       {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
     </nav>
     <details class="menu-m">
-      <summary>Menu</summary>
+      <summary><span class="o">Menu</span><span class="f">Fermer</span></summary>
       <nav aria-label="Navigation mobile">
         {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
       </nav>
     </details>
   </div>
 </header>
+<script>
+  // Menu du téléphone : se ferme au choix d'un lien, à Échap (le focus revient sur « Menu ») et au toucher à côté.
+  const fermer = (sauf?: Node) => {
+    const m = document.querySelector<HTMLDetailsElement>('.menu-m');
+    if (m?.open && !(sauf && m.querySelector('summary')?.contains(sauf))) m.open = false;
+    return m;
+  };
+  document.addEventListener('click', (e) => fermer(e.target as Node));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.querySelector('.menu-m[open]')) fermer()?.querySelector('summary')?.focus();
+  });
+</script>

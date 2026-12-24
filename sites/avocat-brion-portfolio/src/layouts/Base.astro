@@ -1,6 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import { cabinet as c, matieres, description as descriptionSite } from '../data/site';
+import { cabinet as c, matieres, telHref, description as descriptionSite } from '../data/site';
 import { asset } from '../lib/url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -15,6 +15,8 @@ interface Props {
   ton?: 'char' | 'noir'; // aplat du premier écran (couleur de l'en-tête)
 }
 const { title, description = descriptionSite, image = '/og.jpg', ton = 'char' } = Astro.props;
+// Sur la page Rendez-vous, la pastille propose d'appeler plutôt que de recharger la même page.
+const surRdv = /\/rendez-vous\/?$/.test(Astro.url.pathname);
 const fullTitle = title ? `${title} | ${c.nom}, avocat` : `${c.nom} | Avocat à Namur`;
 const siteUrl = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
 // Astro.url.pathname contient déjà `base` au build.
@@ -82,7 +84,7 @@ const jsonLd = {
       <slot />
     </main>
     <Footer />
-    <a class="pastille" href={asset('/rendez-vous/')}>Rendez-vous</a>
+    <a class="pastille" href={surRdv ? telHref() : asset('/rendez-vous/')}>{surRdv ? 'Appeler le cabinet' : 'Rendez-vous'}</a>
     <script>
       import { start } from '../engine/astro';
       import { setupMotion } from '../motion/setup';
