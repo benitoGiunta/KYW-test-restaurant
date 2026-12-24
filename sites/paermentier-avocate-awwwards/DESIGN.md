@@ -1,0 +1,62 @@
+# DESIGN : Paermentier & Comps (variante awwwards)
+
+## Brief
+- Sujet : deux avocates, place du Malpas 21 à Malonne (Namur). Six matières, réparties 5 et 1. Source : site Wix du cabinet et BCE.
+- Publics : particuliers (famille, dettes, civil), personne convoquée ou entendue en matière pénale, proches d'une personne à protéger, confrère ou notaire qui oriente.
+- Métier : appeler, savoir à qui l'on s'adresse, trouver sa matière, venir au cabinet.
+- Ressources réelles : deux noms, années (1999, 2014), six intitulés de matières, téléphone, fax, adresse, BCE. Aucun texte de présentation, aucune photo exploitable.
+- Contraintes : statique sous `base`, déontologie (aucun contenu inventé ; les textes de matières sont des informations générales de droit belge, annoncées comme telles).
+
+## Trois concepts
+| Concept | Territoire | Phrase | Règle | Verbe | Ancre | Orig. / Adéq. / Faisab. / Portab. |
+|---|---|---|---|---|---|---|
+| L'esperluette | nom du cabinet | Deux noms, six matières : le signe qui les joint dit à qui parler | page partagée en deux territoires, & sur la couture | relier | « Christine Paermentier & Aline Comps », fiches turquoise et prune | 4 / 5 / 5 / 2 |
+| Le rôle | métier | La liste des matières est la seule structure, comme un rôle d'audience | un registre, une ligne par matière | appeler (au sens du rôle) | six intitulés | 2 / 4 / 5 / 4 |
+| La place | lieu | On vient place du Malpas : la page s'organise autour d'une place | quatre bords, un centre vide | entrer | adresse | 3 / 2 / 3 / 3 |
+
+Choisi : l'esperluette (test de l'échange : la phrase suppose deux noms, la répartition 5 et 1 et ces deux couleurs). Du « rôle » on garde un détail : le registre nominatif.
+
+## Concept Card
+- Idée : deux avocates, six matières, une seule question : à qui est-ce que je parle ?
+- Métaphore : l'esperluette comme charnière entre deux territoires.
+- Signature (et recette) : l'esperluette posée sur la couture du duo ; en phase 2, les deux pans s'ouvrent depuis la couture (clip-path) et le & se trace/pivote au défilement (motion.md : Scroll-scrubbed timeline, Button fill from the pointer's side pour les lignes du registre).
+- Émotion (3 premières secondes) : clarté, « je sais qui appeler ».
+- Verbe : relier.
+- Capture : le duo turquoise 7 colonnes et prune 5 colonnes, & à cheval.
+- Ancre : les deux fiches turquoise et prune du site actuel et leur esperluette.
+- Théâtre : loader non (personne pressée, rien à charger) ; GL non (la signature est typographique).
+
+## Système
+- Palette : `ground` #eaefee (gris de pierre), `ink` #2a2030 (prune assombrie), `muted` #574d5f, `line` rgb(42 32 48 / 0.24), `accent` #41bbbf (turquoise du site, en aplat seulement, texte encre dessus), `curtain` #544a59 (prune du site). Références : les deux fiches du site actuel.
+- Typo : Boska (400, italique pour le &) en titres ; Switzer (400, 600) en texte et interface. Échelle fluide `--t-mega` à `--t-xs`, corps 17 à 19 px.
+- Grille 12 colonnes (6 au téléphone), lignes fortes : gouttière gauche, couture 7/12. Rayon 0.
+- Mouvement prévu (phase 2) : easing `out` et `inOut` de l'engine, 0,6 à 1,1 s. Hovers : boutons (remplissage prune), lignes du registre (teinte de l'avocate), liens (soulignement). Repos : immobile, choix assumé (public sous tension).
+- Composition (familles) :
+```
+Accueil : [titre / CTA] [duo 7|5 avec &] [registre] [numéro en affiche] [pied : les deux noms]
+Matières : [titre] [paires : intitulé | texte + nom] [numéro]
+Avocates : [titre] [fiche turquoise, noms à gauche] [fiche prune, inversée] [numéro]
+Rendez-vous : [titre] [numéro] [venir] [honoraires]
+390 px : titre, CTA pleine largeur, pan turquoise, &, pan prune, registre en deux lignes.
+```
+- Généricité : hero « grand titre + photo » remplacé par le duo nominatif ; cartes de matières remplacées par le registre nominatif.
+
+## Sur-utilisation de la skill (phase 1)
+- [x] 1. Trois concepts, trois territoires, notés, ancre, test : § Trois concepts.
+- [x] 2. Aucun exemple travaillé de concepts.md : § Trois concepts.
+- [x] 3. Concept Card au format, verbe compris : § Concept Card.
+- [x] 4. Concept au pied (`layouts/Base.astro` .pied__noms), matières (`pages/matieres.astro`), rendez-vous (`components/Appel.astro`), 404 (`pages/404.astro`, registre).
+- [x] 5. Un moment signature : `pages/index.astro` .duo__amp ; recette prévue en phase 2.
+- [x] 6. Palette 6 rôles : `styles/tokens.css`.
+- [x] 7. Aucun défaut à éviter (ni crème/terracotta, ni marine/or, pas d'eyebrow, pas de 01/02) : `styles/tokens.css`, planche de contrôle.
+- [x] 8. Test de généricité : § Système.
+- [ ] 9. Détails 7 vers 8 : sélection et focus (`base.css`), favicon, OG (`public/og.png`), pied, 404 faits ; à revérifier en phase 3.
+- [x] 10. Polices : 4 fichiers, 2 préchargées (`Base.astro`).
+- [x] 11. Échelle fluide unique : `tokens.css`.
+- [x] 12. Display réglé : `base.css` (.display, text-wrap balance).
+- [x] 13. Corps et UI : `tokens.css` --t-body, boutons 52 px.
+- [x] 14. Typographie française : apostrophes courbes, « : » ; insécables à contrôler en phase 3.
+- [x] 15. Grille et lignes fortes : `base.css` (.duo, .tete) ; cadre quatre coins écarté (la couture joue ce rôle).
+- [x] 16. Une famille de section au plus une fois par page : § Composition.
+- [x] 17. Hero en 3 s : mesure 1280x720, CTA bas à 333 px.
+- [x] 18. Mobile 390 recomposé : `base.css` @media, débordement 0 sur 6 pages.
