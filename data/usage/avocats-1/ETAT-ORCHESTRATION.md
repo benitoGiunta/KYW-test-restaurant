@@ -36,3 +36,4 @@ Pilotage + Couverture, compte rendu (b), revue indépendante → v2, compte rend
   en Workflow (wf_e07a12fc-cff). En cours : svs (session enfant), paermentier (wf_c20228cd-e3e), humblet. Ne jamais utiliser git stash
   pendant qu'un workflow tourne (arbre partagé).
 - 24/12 03:22 : avocats-svs dev fini (session enfant, 05c3aedb) ; correction lancée dans ma session. Plus aucune session enfant active.
+- 24/12 03:45 : avocats-svs corrigé (a6f801fd) ; publication en attente (lothe, boudry, svs). Dev citalex-avocat lancé (wf_2363b73f-6ae). En cours : paermentier, humblet, citalex (Workflow).
