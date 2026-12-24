@@ -8,7 +8,7 @@ export const site = {
   secondaire: { rue: 'Clos du Sartay 11', cp: '4053', commune: 'Embourg' },
   telephone: '+32 81 73 30 40',
   email: 'info@bds-avocats.be',
-  bce: '0446 030 249',
+  bce: '0446.030.249',
   bcePhilippot: '0765.526.176',
   siteActuel: 'https://www.bds-avocats.be/',
   presentation: 'L’association réunit des avocats associés et une équipe de collaborateurs.',
@@ -34,7 +34,7 @@ export interface Avocat {
   email: string | null; formation: string[]; fonctions: string[]; matieres: string[];
 }
 const famille = 'Droit de la famille (séparation, filiation, liquidation de régimes matrimoniaux, successions)';
-const biens = 'Droit des biens (propriété, servitude, baux à loyers et baux commerciaux, autres droits réels)';
+const biens = 'Droit des biens (propriété, servitude, baux à loyer et baux commerciaux, autres droits réels)';
 
 export const avocats: Avocat[] = [
   { id: 'jean-louis-david', nom: 'Jean-Louis David', titre: 'Avocat associé', barreau: null, inscription: 1984, email: 'jl.david@avocat.be',
