@@ -181,6 +181,7 @@ if (faire('client')) {
 if (faire('verification')) {
   phase('Vérification')
   bilan.verification = await ag(socle('01b-verification-donnees'), { label: 'verification', phase: 'Vérification', schema: SCH_VERIF, model: 'opus', effort: 'high' })
+  if (!bilan.verification) throw new Error('étape 01b (vérification des données) sans réponse : reprendre le run (resumeFromRunId) une fois la cause levée')
   log(`Vérification : ${bilan.verification?.corrections ?? '?'} corrections, ${bilan.verification?.retraits ?? '?'} retraits, ${bilan.verification?.interdits ?? '?'} interdits ; segments non démontrables : ${(bilan.verification?.segments_non_demontrables || []).join(', ') || 'aucun'}`)
 }
 
@@ -188,6 +189,7 @@ if (faire('verification')) {
 if (faire('imagerie')) {
   phase('Imagerie')
   bilan.imagerie = await ag(socle('01c-imagerie'), { label: 'imagerie', phase: 'Imagerie', schema: SCH_IMAGERIE, model: 'opus', effort: 'high' })
+  if (!bilan.imagerie) throw new Error('étape 01c (imagerie) sans réponse : reprendre le run (resumeFromRunId) une fois la cause levée')
   log(`Imagerie : ${bilan.imagerie?.nb_actifs ?? '?'} actifs, ${bilan.imagerie?.exclus_grand_format ?? '?'} exclus du grand format, ${bilan.imagerie?.portraits ?? '?'} portraits`)
 }
 
@@ -241,13 +243,15 @@ if (faire('directions')) {
     for (const id of rep?.ids || []) if (!tous.includes(id)) tous.push(id)
   } else {
     const dir = await ag(socle('04-directions', `Nombre de directions : ${P.nb_directions}.`), { label: 'directions', phase: 'Directions', schema: SCH_DIRECTIONS, model: 'opus', effort: 'xhigh' })
-    tous = dir?.ids || []
+    if (!dir?.ids?.length) throw new Error('étape 04 (directions) sans réponse : reprendre le run (resumeFromRunId) une fois la cause levée')
+    tous = dir.ids
     if (dir && !dir.matrice_ok) log('Directions : la matrice de diversité n\'est pas encore à 0 FAIL (la critique la reprendra)')
   }
   for (let tour = tour0; tour < tour0 + P.tours_directions; tour++) {
     const crit = await ag(socle('05-critique-directions', `Tour de critique ${tour}. Écris ${DATA}/CRITIQUE-DIRECTIONS.md (remplace l'éventuel tour précédent, garde son verdict en une ligne d'historique).`),
       { label: `critique-directions:${tour}`, phase: 'Directions', schema: SCH_CRITIQUE_DIR, model: 'sonnet', effort: 'high' })
     log(`Critique des directions (tour ${tour}) : ${crit?.verdict} ; à reprendre : ${(crit?.a_reprendre || []).join(', ') || 'aucune'}`)
+    if (!crit) throw new Error(`critique des directions (tour ${tour}) sans réponse : reprendre le run (resumeFromRunId)`)
     bilan.critique_directions = { tour, verdict: crit?.verdict, a_reprendre: crit?.a_reprendre || [] }
     if (!crit || crit.verdict === 'OK' || !crit.a_reprendre?.length) break
     if (tour === tour0 + P.tours_directions - 1) { log(`Directions encore contestées après le tour ${tour} : ${crit.a_reprendre.join(', ')} (voir CRITIQUE-DIRECTIONS.md ; relancer avec reprendre et tour_depart)`); break }
