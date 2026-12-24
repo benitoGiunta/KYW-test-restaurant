@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { cabinet, u, typo } from '../data/site';
+import { cabinet, domaines, u, typo } from '../data/site';
 ---
 <Base titre="Contact et rendez-vous | Themisambre, Namur" description="Contacter Themisambre, Avenue Reine Astrid 4 à Namur : 081 73 15 15, info@themisambre.be." route="contact/">
   <div class="container titrepage">
@@ -11,14 +11,41 @@ import { cabinet, u, typo } from '../data/site';
     <div>
       <h2>Écrire au cabinet</h2>
       <form class="formulaire" action={`mailto:${cabinet.mail}`} method="post" enctype="text/plain" data-endpoint="">
-        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
-        <label>E-mail <input type="email" name="email" autocomplete="email" required /></label>
-        <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" /></label>
-        <label>Sujet <input type="text" name="sujet" /></label>
-        <label>Message <textarea name="message" rows="5" required></textarea></label>
-        <label class="case"><input type="checkbox" name="rappel" /> Je souhaite que l’on m’appelle</label>
+        <div class="champ">
+          <label for="nom">Nom</label>
+          <input id="nom" type="text" name="nom" autocomplete="name" required aria-describedby="nom-aide" data-erreur={typo("Indiquez votre nom.")} />
+          <p class="champ__aide" id="nom-aide">Obligatoire</p>
+        </div>
+        <div class="champ">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="nom@domaine.be" required aria-describedby="email-aide" data-erreur={typo("Indiquez une adresse e-mail complète, comme nom@domaine.be.")} />
+          <p class="champ__aide" id="email-aide">Obligatoire</p>
+        </div>
+        <div class="champ">
+          <label for="telephone">Téléphone</label>
+          <input id="telephone" type="tel" name="telephone" autocomplete="tel" inputmode="tel" placeholder="081 00 00 00" aria-describedby="telephone-aide" data-erreur={typo("Indiquez un numéro pour que le cabinet vous appelle.")} />
+          <p class="champ__aide" id="telephone-aide">{typo("Facultatif, sauf si vous demandez qu'on vous appelle")}</p>
+        </div>
+        <div class="champ">
+          <label for="matiere">Matière</label>
+          <select id="matiere" name="matiere" aria-describedby="matiere-aide">
+            <option value="">Je ne sais pas encore</option>
+            {domaines.map((d) => <option value={typo(d.nom)} data-id={d.id}>{typo(d.nom)}</option>)}
+          </select>
+          <p class="champ__aide" id="matiere-aide">Facultatif</p>
+        </div>
+        <div class="champ">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" required aria-describedby="message-aide" data-erreur={typo("Décrivez brièvement l'objet de votre demande.")}></textarea>
+          <p class="champ__aide" id="message-aide">Obligatoire</p>
+        </div>
+        <label class="case"><input type="checkbox" name="rappel" id="rappel" /> {typo("Je souhaite que l'on m'appelle")}</label>
         <p class="garde">{typo("N'indiquez pas ici d'informations confidentielles : décrivez brièvement l'objet de votre demande, le cabinet vous recontacte.")}</p>
         <button class="bouton" type="submit">Envoyer le message</button>
+        <p class="formulaire__etat" role="status"></p>
+        <div id="non-relie" hidden>
+          {typo("Rien n'a été envoyé : ce formulaire n'est pas encore relié. Écrivez à")} <a href={`mailto:${cabinet.mail}`}>{cabinet.mail}</a> {typo("ou appelez le")} <a href={cabinet.telHref}>{cabinet.tel}</a>.
+        </div>
       </form>
     </div>
     <div class="guichet">
@@ -31,3 +58,42 @@ import { cabinet, u, typo } from '../data/site';
     </div>
   </div></section>
 </Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.formulaire');
+  if (form) {
+    // Sans script, la validation native et le mailto restent ; avec script, les messages sont écrits sous les champs.
+    form.noValidate = true;
+    type Champ = HTMLInputElement | HTMLTextAreaElement;
+    const champs = [...form.querySelectorAll<Champ>('[data-erreur]')];
+    const etat = form.querySelector<HTMLElement>('.formulaire__etat')!;
+    const rappel = form.querySelector<HTMLInputElement>('#rappel')!;
+    const tel = form.querySelector<HTMLInputElement>('#telephone')!;
+    const aides = new Map(champs.map((c) => [c, document.getElementById(c.id + '-aide')!.textContent ?? '']));
+
+    const verifie = (c: Champ) => {
+      const ok = c.validity.valid && !(c.required && !c.value.trim());
+      c.setAttribute('aria-invalid', String(!ok));
+      document.getElementById(c.id + '-aide')!.textContent = ok ? aides.get(c)! : c.dataset.erreur!;
+      return ok;
+    };
+    champs.forEach((c) => {
+      c.addEventListener('blur', () => { if (c.value) verifie(c); });
+      c.addEventListener('input', () => { etat.textContent = ''; if (c.getAttribute('aria-invalid') === 'true') verifie(c); });
+    });
+    rappel.addEventListener('change', () => {
+      tel.required = rappel.checked;
+      if (tel.getAttribute('aria-invalid') === 'true') verifie(tel);
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fautes = champs.filter((c) => !verifie(c));
+      etat.textContent = '';
+      if (fautes.length) fautes[0].focus();
+      else etat.append(...[...document.getElementById('non-relie')!.childNodes].map((n) => n.cloneNode(true)));
+    });
+    const demande = new URLSearchParams(location.search).get('matiere');
+    const option = [...form.querySelectorAll<HTMLOptionElement>('option[data-id]')].find((o) => o.dataset.id === demande);
+    if (option) option.selected = true;
+  }
+</script>

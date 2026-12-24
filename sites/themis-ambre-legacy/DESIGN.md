@@ -17,7 +17,7 @@
 - Sweep : phase 3.
 
 ## Approche
-Macrostructure multipage à sections, empreinte Serif|Sans|Rule|Square|Plate|None. Posture calme, aucun motion en phase 1.
+Macrostructure multipage à sections, empreinte Serif|Sans|Rule|Square|Plate|None. Posture calme ; un seul mouvement (phase 2).
 Dérogations : slider retiré (18) ; faux envoi remplacé par mailto et `data-endpoint=""` (70) ; logo dessiné (Thémis) remplacé par le nom composé (déontologie § 8, à confirmer avec le porteur).
 Test miroir : la question du cabinet, le rouge du logo et le registre des matières avec l'avocat cité lui sont propres.
 
@@ -47,3 +47,33 @@ Droit des sociétés (mandat de curateur et « fort de son expérience » retir�
 - [x] 4. comp avant build · preuve : comp.md
 - [x] 5. sloplint src : 0 FAIL · preuve : .logs/legacy-slop.log (NOTE 58 : h1 = mots du client, gardé)
 - [ ] 6. entrée dans .hallmark/log.json · raison : à faire en fin de construction (phase 3)
+
+## Phase 2 : interactions
+- Signature animée : le filet double (guichet à l'accueil, sous le titre ailleurs) se tire une fois (`scaleX`, 900 ms) ; rien n'est caché au repos.
+- Rail des sept matières sous le premier écran, ancré au registre (libellés courts, intitulés complets dessous).
+- Nav : bandeau sur barre (conservée) ; sous 60rem, panneau Popover avec « Fermer » et « Appeler », utilisable sans script (`microinteractions.md` § Menu).
+- Formulaire : champs étiquetés avec aide et erreur, matière en `<select>` (préremplie par `?matiere=`), téléphone requis si rappel demandé, « Rien n'a été envoyé » ; sans script, validation native et `mailto:`.
+- Un seul primaire rempli par page ; le lien médiation de l'accueil est au trait.
+- Fin d'accueil : médiation et honoraires réunis en deux colonnes (deux sections minces supprimées).
+- Favicon (initiale T et filet), og.png composé, JSON-LD `LegalService` (accueil, données sourcées).
+
+Comp : masse, intervalle et entrée reproduits (1280x800 contre c1.png). Écarts voulus : bandeau de contacts, chapeau entier, rail des matières.
+comp: 2 built, no key · c1 chosen · reproduced (checked at 1280x800)
+hero-review: self · ship (pas d'outil Agent ; 1280x800, 1440x900, 375 relus) · 0 findings
+
+Reworded (phase 2) : médiation, « vous coûtera moins » devient « demande moins d'énergie et moins d'argent qu'une procédure » (pas de promesse) ; « En savoir plus » devient « Lire la page … » ; phrase de remplissage du registre (droit des étrangers) retirée.
+
+- [x] 2. ni `transition: all` ni géométrie animée · preuve : src/styles/page.css (bloc « Mouvement »)
+- [x] 6. `:focus-visible` instantané · preuve : src/styles/base.css:6
+- [x] 7. mouvement réduit et sans script : contenu visible · preuve : .logs/themis-l2-qa.log
+- [x] 17. aucune hauteur en `vh` (`svh`) · preuve : page.css `.ouverture`
+- [x] 22. aucun reveal sous script · preuve : page.css `@keyframes filet`
+- [x] 23. états d'input · preuve : page.css « Contrôles et états »
+- [x] 29. aucun faux envoi · preuve : src/pages/contact.astro, .logs/themis-l2-qa.log
+- [x] 48/49. survol à un signal, `:active`, `:disabled`, cibles 44 px · preuve : page.css ; QA 6 largeurs x 14 pages, 0 problème
+- [x] 56. un primaire rempli par page · preuve : src/pages/index.astro
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` · preuve : src/styles/base.css
+- [x] 72. breakpoints rem, `(hover: hover)`, safe-area · preuve : page.css
+- Points 19, 20, 21, 24, 30 sans objet (un seul sticky absent, pas d'onglets, de vidéo, de tooltip ni de SVG décoratif).
+- sloplint src + render (accueil) : 0 FAIL, 0 REFLEX, 3 NOTE 58 (mots du client gardés).
+

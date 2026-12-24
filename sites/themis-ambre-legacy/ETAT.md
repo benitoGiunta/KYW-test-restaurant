@@ -1,14 +1,18 @@
-# Themisambre legacy · état après la phase 1
+# Themisambre legacy · état après la phase 2
 
 ## Fait
-- AUDIT.md, DESIGN.md, comp.md ; thème Specimen (accent rouge du logo), draw adb13a.
-- 14 pages statiques (routes d'origine + 404), contenu dans src/data/site.ts et src/data/textes/.
-- Build OK (dist/themis-ambre/legacy/), noindex et pied KYW sur les pages, sloplint src : 0 FAIL.
+- Phase 1 : AUDIT.md, DESIGN.md, comp.md, thème Specimen (rouge du logo, draw adb13a), 14 pages.
+- Phase 2 : menu mobile, signature (filet double), rail des matières, formulaire et états, survols, mouvement réduit, favicon, og, JSON-LD.
+- Build OK (dist/themis-ambre/legacy/). sloplint src + render accueil : 0 FAIL, 0 REFLEX.
+- QA ciblée : 320 à 1440 sur 14 pages sans débordement ni cible < 44 px ; menu, formulaire, sans script vérifiés.
 
-## Reste (phase 2 et 3)
-- Menu mobile, un reveal au plus, états du formulaire, favicon, og, JSON-LD éventuel.
-- QA navigateur (360, 390, 1440), sloplint --render, axe, relecture des conditions générales rendues.
-- RAPPORT.md, preflight.json, entrée dans .hallmark/log.json, `pnpm index`, publication (pas faite).
+## Reste (phase 3)
+- Captures complètes et axe, sloplint --render des autres routes, relecture des conditions générales rendues, grep déontologie final.
+- RAPPORT.md, entrée dans .hallmark/log.json, `pnpm index`, push de la branche de travail, publication (rien de fait).
+
+## Pièges
+- Pas de lien `<a>` dans un `<template>` : le compilateur Astro le déforme (contact : bloc `hidden` cloné).
+- Serveur de QA : `node .claude/skills/jury/scripts/serve.mjs dist --port <libre>`, URL /themis-ambre/legacy/.
 
 ## Décisions
 - Lien avec Me Coline Blanquart (entrée KYN) non publié : elle n'apparaît nulle part ; à trancher avant démarchage.
