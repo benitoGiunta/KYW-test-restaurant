@@ -34,3 +34,8 @@ Retenu : avocats-d06 (déjà utilisé par d'autres cabinets ; écart de note suf
 ## Adéquation estimée : 80 %
 Honoraires publiés (signature justifiée), matières listées précisément, publications et photos réelles.
 Limite : pas de questions ni de résumés rédigés par matière, pages matières courtes.
+
+## Révision 1 (REVUE-1)
+- Héros sans § : nom, métier, adresse, appel, portrait ; tarif en texte courant avec TVA, frais et provisions (OVB art. 87).
+- Accueil § 1 à § 6 ; situations sous chaque matière ; onglets de marge supprimés ; numéros de § réservés à l'accueil.
+- En-tête mobile : « Appeler » ; corps ≥ 17 px ; rideau de transition court (< 0,6 s).

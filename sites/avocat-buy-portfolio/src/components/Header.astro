@@ -2,8 +2,10 @@
 // Folio persistant : § courant, téléphone et « Ouvrir un dossier » sur toutes les pages.
 import { site, telHref, dossier } from '../data/site';
 import { u } from '../lib/url';
-const { folio = '§ 1' } = Astro.props;
-const [num, ...reste] = folio.split(' ').slice(1);
+const { folio = '' } = Astro.props;
+const numero = folio.match(/^§ (\S+) (.*)$/);
+const num = numero ? `§ ${numero[1]}` : '';
+const label = numero ? numero[2] : folio;
 const liens = [
   { href: u('/matieres/'), label: 'Matières' },
   { href: u('/avocat/'), label: 'L’avocat' },
@@ -17,10 +19,11 @@ const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'p
 <header class="header">
   <div class="wrap header__inner">
     <a class="header__marque" href={u('/')}><span class="mot">Dossier&nbsp;</span>{dossier.reference.replace('Dossier ', '')}</a>
-    <p class="header__folio">§ <span data-folio-num>{num}</span> <span class="titre" data-folio-label>{reste.join(' ')}</span></p>
+    <p class="header__folio"><span data-folio-num>{num}</span> <span class="titre" data-folio-label>{label}</span></p>
     <nav class="nav" aria-label="Navigation principale">
       {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
     </nav>
+    <a class="header__appel" href={telHref()} aria-label={`Appeler le ${site.cabinet.telephone}`}>Appeler</a>
     <details class="menu-mobile">
       <summary>Sommaire</summary>
       <nav aria-label="Sommaire du site">
@@ -30,7 +33,7 @@ const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'p
       </nav>
     </details>
     <a class="header__tel" href={telHref()}>{site.cabinet.telephone}</a>
-    <a class="btn btn--stylo" href={u('/ouvrir-un-dossier/')}>Ouvrir un dossier</a>
+    <a class="btn btn--stylo" href={u('/ouvrir-un-dossier/')}><span><span class="long">Ouvrir un </span><span class="court">dossier</span></span></a>
   </div>
 </header>
 
@@ -60,8 +63,8 @@ const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'p
       for (const e of entrees) {
         if (!e.isIntersecting) continue;
         const el = e.target as HTMLElement;
-        const n = el.dataset.folio ?? '';
-        if (!num || num.textContent === n) continue;
+        const n = el.dataset.folio ? `§ ${el.dataset.folio}` : '';
+        if (!num || (num.textContent === n && label?.textContent === el.dataset.folioTitre)) continue;
         num.textContent = n;
         if (label) label.textContent = el.dataset.folioTitre ?? '';
         // Le folio tourne comme une page : petit glissement vertical, jamais sous reduced motion.

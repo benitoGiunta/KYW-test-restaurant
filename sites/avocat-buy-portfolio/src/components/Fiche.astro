@@ -1,9 +1,9 @@
 ---
 // Fiche d'ouverture (parcours principal) : formulaire papier, sans serveur, prépare un e-mail.
-import { site, dossier } from '../data/site';
+import { site, dossier, telHref } from '../data/site';
 const matieres = [...site.matieres.map((m) => ({ id: m.id, nom: m.nom })), { id: '', nom: 'Je ne sais pas' }];
 ---
-<form class="fiche" data-fiche data-email={site.cabinet.email} novalidate>
+<form class="fiche" data-fiche data-email={site.cabinet.email} method="post" action={`mailto:${site.cabinet.email}`} enctype="text/plain" novalidate>
   <fieldset class="champ champ--large">
     <legend>Vous êtes</legend>
     <div class="cases">
@@ -25,7 +25,8 @@ const matieres = [...site.matieres.map((m) => ({ id: m.id, nom: m.nom })), { id:
   <div class="champ champ--large"><label for="f-sit">Votre situation, en quelques lignes</label><textarea id="f-sit" aria-describedby="e-sit" name="situation" rows="4" required></textarea><span class="erreur" id="e-sit">à compléter</span></div>
   <p class="champ champ--large petit muted">{dossier.secret} La validation prépare un e-mail dans votre messagerie : rien n’est envoyé par ce site.</p>
   <p class="champ champ--large"><strong>N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</strong></p>
-  <div class="champ champ--large actions"><button class="btn btn--stylo" type="submit">Préparer la fiche par e-mail</button></div>
+  <div class="champ champ--large actions"><button class="btn btn--stylo" type="submit" disabled data-envoi>Préparer la fiche par e-mail</button></div>
+  <noscript><p class="champ champ--large">Sans JavaScript, cette fiche ne peut pas être préparée : appelez le <a class="link" href={telHref()}>{site.cabinet.telephone}</a> ou écrivez à <a class="link" href={`mailto:${site.cabinet.email}`}>{site.cabinet.email}</a>.</p></noscript>
   <p class="champ champ--large fiche__statut" role="status" data-statut></p>
 </form>
 
@@ -68,6 +69,7 @@ const matieres = [...site.matieres.map((m) => ({ id: m.id, nom: m.nom })), { id:
       location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Ouverture d’un dossier')}&body=${encodeURIComponent(corps)}`;
     };
     form.addEventListener('submit', envoyer);
+    form.querySelector<HTMLButtonElement>('[data-envoi]')!.disabled = false;
     form.addEventListener('input', corriger);
     return () => { form.removeEventListener('submit', envoyer); form.removeEventListener('input', corriger); };
   });

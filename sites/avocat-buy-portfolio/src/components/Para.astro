@@ -1,18 +1,16 @@
 ---
 // Un paragraphe du dossier : folio à gauche, texte au centre, marge d'annotations à droite (slot « marge »).
 import { u } from '../lib/url';
-import { dossier } from '../data/site';
-interface Props { num: string; titre: string; id?: string; renvoi?: boolean; premier?: boolean; onglets?: boolean; matiere?: string }
-const { num, titre, id = `s${num}`, renvoi = true, premier = false, onglets = false, matiere } = Astro.props;
+interface Props { num?: string; titre: string; id?: string; renvoi?: boolean; premier?: boolean; matiere?: string }
+const { num, titre, id = num ? `s${num}` : undefined, renvoi = false, premier = false, matiere } = Astro.props;
 const fiche = u('/ouvrir-un-dossier/') + (matiere ? `?matiere=${matiere}` : '');
 ---
-<section class:list={['para', 'wrap', { 'para--premier': premier }]} id={id} data-folio={num} data-folio-titre={titre}>
-  <div class="para__folio"><div class="para__colle">§ {num}<small>{titre}</small>
-    {onglets && <p class="onglets" aria-hidden="true">{dossier.sommaire.map((s) => <a href={`#${s.ancre}`} tabindex="-1" title={s.titre} class:list={{ 'is-courant': s.num === num }}>§ {s.num}</a>)}</p>}
+<section class:list={['para', 'wrap', { 'para--premier': premier }]} id={id} data-folio={num ?? ''} data-folio-titre={titre}>
+  <div class="para__folio"><div class="para__colle">{num ? <Fragment>§ {num}<small>{titre}</small></Fragment> : !premier && <small>{titre}</small>}
     <slot name="sommaire" /></div></div>
   <div class="para__texte">
     <slot />
-    {renvoi && <p><a class="link renvoi" href={fiche}>→ § 6 Fiche d’ouverture</a></p>}
+    {renvoi && <p><a class="link renvoi" href={fiche}>→ Ouvrir un dossier</a></p>}
   </div>
   <div class="para__marge"><slot name="marge" /></div>
 </section>

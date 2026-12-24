@@ -53,6 +53,7 @@ export const site = {
 };
 
 export const honoraires = {
+  conditions: 'TVA de 21 % en sus ; frais et débours comptés séparément ; facturation par provisions.',
   taux: '100 à 150 € HTVA',
   millesime: '2025',
   intro: 'Les honoraires constituent la contrepartie des prestations accomplies dans votre dossier. Dans la majorité des cas, ils sont calculés sur la base d’un tarif horaire.',
@@ -69,21 +70,18 @@ export const dimensions: Record<string, { largeur: number; hauteur: number }> = 
 
 export const dossier = {
   reference: 'Dossier Buy',
-  note_taux: 'Taux horaire publié pour 2025, hors frais. Première réunion : 125 € HTVA.',
-  note_tva: 'La TVA s’ajoute : 21 %.',
   secret: 'Ce que vous confiez à un avocat est couvert par le secret professionnel.',
   sommaire: [
     { num: '1', titre: 'Qui tient le dossier', ancre: 's1' },
     { num: '2', titre: 'Matières', ancre: 's2' },
     { num: '3', titre: 'Honoraires', ancre: 's3' },
-    { num: '4', titre: 'Situations types', ancre: 's4' },
-    { num: '5', titre: 'Premier rendez-vous', ancre: 's5' },
-    { num: '6', titre: 'Fiche d’ouverture', ancre: 's6' },
-    { num: '7', titre: 'Mentions', ancre: 's7' },
+    { num: '4', titre: 'Premier rendez-vous', ancre: 's4' },
+    { num: '5', titre: 'Fiche d’ouverture', ancre: 's5' },
+    { num: '6', titre: 'Mentions', ancre: 's6' },
   ],
 };
 
-export const description = 'Julien Buy, avocat fiscaliste au barreau de Namur : contentieux fiscal, consultance, honoraires publiés et rendez-vous.';
+export const description = 'Julien Buy, avocat fiscaliste au barreau de Namur : contentieux fiscal, consultance, tarif horaire et rendez-vous.';
 export const href = (t: string) => `tel:${t.replace(/[^+\d]/g, '')}`;
 export const telHref = () => href(site.cabinet.telephone);
 export const adresseLigne = (i = 0) => { const a = site.cabinet.adresses[i]; return `${a.rue}, ${a.cp} ${a.commune}`; };
