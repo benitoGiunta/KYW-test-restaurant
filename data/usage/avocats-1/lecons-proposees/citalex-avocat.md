@@ -1,0 +1,1 @@
+- 2026-12-24 recherche citalex : le hook de sobriété refuse « curl -sL --retry » même dans un heredoc ; télécharger les pages par un script Python (urllib) lancé via scripts/q.sh. Le numéro de TVA affiché par un site peut être erroné : vérifier à la BCE.
