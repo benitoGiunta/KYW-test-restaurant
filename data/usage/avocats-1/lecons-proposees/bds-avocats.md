@@ -1,0 +1,1 @@
+- 24/12/2026 recherche : capture-site.mjs enchaîné sur plusieurs pages d’un même site déclenche des 429 (pages bridées, 1 requête) ; récupérer les textes par script avec pause de 2 s et vérifier le nombre de requêtes de chaque capture.
