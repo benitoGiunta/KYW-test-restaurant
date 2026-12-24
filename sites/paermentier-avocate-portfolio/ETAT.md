@@ -1,14 +1,22 @@
-# ETAT · paermentier-avocate portfolio · construction, phase 1 sur 3
+# ETAT · paermentier-avocate portfolio · construction, phase 2 sur 3 terminée
 
 ## Fait
-- Gabarit avocats-d13 adapté (DESIGN.md), contenu dans `src/data/site.ts`, 12 pages, build OK (`dist/paermentier-avocate/portfolio/`).
-- Favicon, OG, grep déontologie § 9 (seules occurrences : `%20` de l'URL OpenStreetMap), aucun reste HEGER.
+- Phase 1 : gabarit avocats-d13 adapté (DESIGN.md), contenu dans `src/data/site.ts`, 12 pages, favicon, OG, grep déontologie § 9.
+- Phase 2 (mouvement et états), build OK (`dist/paermentier-avocate/portfolio/`), vérifié par Playwright ciblé :
+  - trivision à 7 affiches (molette, sommaire, flèches, Tab), rideau, entrée, reduced motion (7 affiches empilées, aucun texte caché) ;
+  - tout lien `#a-XX` (en-tête « Matières », « Les matières », sommaire) vise son cran ; ancre directe `#a-04` OK ;
+  - pastille d'appel : cachée en bureau quand un autre lien d'appel est à l'écran ; au téléphone la barre reste et le bouton d'appel identique est masqué ;
+  - menu téléphone : fermeture au choix, à Échap, au toucher hors menu ; sommaire mobile qui suit l'affiche active ;
+  - contraste des fiches avocates corrigé (encre os sur turquoise), fiches distinctes sur chapitre turquoise ;
+  - CSS mort retiré ; 320 à 1100 px sans débordement ni en-tête sur deux lignes ; logo KYW visible en bas de page ; 0 erreur console.
 
-## Reste
-- Phase 2, mouvement : vérifier panneau / trivision / pastille avec 7 affiches (`--n: 7`), rideau, entrée, reduced motion. L'affiche 00 a un `<address>` et l'entrée CSS.
-- Phase 3, QA : shoot + audit, clics réels de l'en-tête, pied KYW visible, barre d'appel mobile (non vue sur la capture rapide 390 px), largeur de l'en-tête 768 à 1100 px, contraste de `.ton-char` / `.ton-noir`, liens `/#a-01` et `#a-00`.
-- CSS mort hérité (`.equipe`, `.vitrine`, `.form`) à retirer ; `pastille.ts` à relire (le lien est désormais un `tel:`).
-- RAPPORT.md, `pnpm index`.
+## Reste (phase 3)
+- Captures complètes (agent « captures »), shoot + audit, lecture de la QA.
+- RAPPORT.md, `pnpm index`, push.
+
+## Pièges
+- Lancer un serveur sur `dist/` (port propre) ; l'en-tête est absolu et part avec le défilement (voulu par le gabarit).
+- Après un Tab qui change d'affiche, la bascule dure environ 1 s : attendre avant de capturer.
 
 ## Décisions et hypothèses
 - Pas de formulaire ni d'e-mail (aucun publié) : conversion par téléphone.

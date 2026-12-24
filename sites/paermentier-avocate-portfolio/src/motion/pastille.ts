@@ -1,6 +1,15 @@
 // Pastille Rendez-vous : noire sur un aplat turquoise, turquoise sur le noir. L'aplat est lu sous la pastille
 // (elementsFromPoint ignore les calques sans pointeur : lamelles, affiches inactives).
-import { onPage, onScroll } from '../engine';
+// Bureau : elle s'efface tant qu'un autre lien d'appel est déjà à l'écran. Téléphone : la barre reste.
+import { onPage, onScroll, isMobile } from '../engine';
+
+/** Un lien d'appel du contenu ou du pied est-il réellement visible (hors calque de lamelles et affiches inactives) ? */
+const appelVisible = () =>
+  [...document.querySelectorAll<HTMLElement>('main a[href^="tel:"], .footer a[href^="tel:"]')].some((a) => {
+    if (a.closest('.lamelles') || !a.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+    const r = a.getBoundingClientRect();
+    return r.bottom > 0 && r.top < innerHeight && r.width > 0;
+  });
 
 onPage(() => {
   const pastille = document.querySelector<HTMLElement>('.pastille');
@@ -8,6 +17,7 @@ onPage(() => {
   let rang = 0;
   const lire = () => {
     rang = 0;
+    pastille.toggleAttribute('data-cachee', !isMobile() && appelVisible());
     const r = pastille.getBoundingClientRect();
     // Pendant une bascule, l'aplat visible est celui des lamelles : on attend la fin (événement kyw:aplat).
     const lam = document.querySelector('.lamelles.est-visible')?.getBoundingClientRect();

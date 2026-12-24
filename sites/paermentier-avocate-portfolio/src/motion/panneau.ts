@@ -1,5 +1,5 @@
-// Le panneau de l'accueil : neuf affiches réelles empilées dans une vue collante (CSS, html.motion), une piste de
-// neuf écrans de défilement. Chaque cran franchi fait basculer les lamelles (24 en bureau, 8 au téléphone, où le
+// Le panneau de l'accueil : sept affiches (cabinet et six matières) réelles empilées dans une vue collante (CSS, html.motion), une piste de
+// sept écrans de défilement. Chaque cran franchi fait basculer les lamelles (24 en bureau, 8 au téléphone, où le
 // glisser vertical du doigt fait le même travail que la molette). Aimant au repos vers le cran visé ;
 // sommaire, Tab et flèches sautent d'une affiche à l'autre en une seule bascule.
 import { onPage, onScroll, scrollToTarget, isMobile, prefersReducedMotion } from '../engine';
@@ -32,6 +32,12 @@ onPage(() => {
     affiches.forEach((a, k) => a.classList.toggle('est-active', k === i));
     liens.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     panneau.dataset.actif = String(i);
+    // Téléphone : le sommaire défile à l'horizontale, l'entrée active reste en vue.
+    const liste = liens[i]?.closest('ol');
+    const item = liens[i]?.parentElement;
+    if (liste && item && liste.scrollWidth > liste.clientWidth) {
+      liste.scrollTo({ left: item.offsetLeft - (liste.clientWidth - item.offsetWidth) / 2, behavior: 'smooth' });
+    }
   };
 
   async function pompe() {
@@ -100,12 +106,17 @@ onPage(() => {
     aimant = window.setTimeout(aimanter, 160);
   });
 
+  // Tout lien vers une affiche (sommaire, « Matières » de l'en-tête, « Les matières » de l'ouverture) vise son
+  // cran : un défilement vers la section elle-même n'irait nulle part, les affiches étant empilées.
   const clic = (e: MouseEvent) => {
-    const a = (e.target as HTMLElement).closest('a');
-    const i = liens.indexOf(a as HTMLAnchorElement);
+    const a = (e.target as HTMLElement).closest?.('a');
+    if (!a || !a.hash || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (a.pathname.replace(/\/+$/, '') !== location.pathname.replace(/\/+$/, '')) return;
+    const i = affiches.findIndex((x) => `#${x.id}` === a.hash);
     if (i < 0) return;
     e.preventDefault();
-    e.stopPropagation(); // Lenis (anchors) viserait la section empilée, pas le cran
+    e.stopPropagation(); // ni le routeur ni Lenis (anchors) : ils viseraient la section empilée
+    a.closest('details')?.removeAttribute('open');
     aller(i, 1.1);
     affiches[i].focus({ preventScroll: true });
   };
@@ -129,7 +140,7 @@ onPage(() => {
     aimant = window.setTimeout(aimanter, 200);
   };
 
-  panneau.querySelector('[data-sommaire]')?.addEventListener('click', clic as EventListener);
+  document.addEventListener('click', clic, true);
   vue.addEventListener('focusin', focus);
   document.addEventListener('keydown', touche);
   addEventListener('resize', redim);
@@ -142,6 +153,7 @@ onPage(() => {
     offScroll();
     clearTimeout(aimant);
     clearTimeout(filet);
+    document.removeEventListener('click', clic, true);
     document.removeEventListener('keydown', touche);
     removeEventListener('resize', redim);
     tri.detruire();

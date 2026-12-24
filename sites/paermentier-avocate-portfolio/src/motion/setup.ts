@@ -5,6 +5,7 @@ import { gsap } from 'gsap';
 import { setTransition, isMobile } from '../engine';
 import './panneau';
 import './pastille';
+import './menu';
 
 export function setupMotion() {
   setTransition({

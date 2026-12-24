@@ -19,7 +19,6 @@
 .lamelle__face { position: absolute; inset: 0 -1px 0 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .lamelle__contenu { position: absolute; top: 0; width: var(--W); height: var(--H); }
 .lamelle__contenu > * { width: 100%; height: 100%; min-height: 0; margin: 0; }
-.lamelles--vitrine { perspective: 1200px; }
 
 /* --- Entrée : la face vide (aplat de l'affiche) bascule et découvre l'affiche, lamelle après lamelle.
    Le texte est peint dessous dès le premier rendu (LCP), sans JS. --- */
@@ -45,6 +44,8 @@
 .pastille:hover, .pastille:focus-visible { background: var(--c-char); color: var(--c-noir); }
 .pastille[data-sur='noir']:hover, .pastille[data-sur='noir']:focus-visible { background: var(--c-os); color: var(--c-noir); }
 .pastille:focus-visible { outline: 2px solid var(--c-noir); outline-offset: 3px; }
+.pastille[data-cachee] { opacity: 0; visibility: hidden; pointer-events: none; }
+.btn:active, .link:active, .pastille:active, .sommaire a:active { translate: 0 1px; }
 .pastille[data-sur='noir']:focus-visible { outline-color: var(--c-char); }
 
 /* --- Bouton : l'aplat opposé entre de gauche à droite, par lamelles (paliers) --- */
@@ -104,11 +105,19 @@
 /* --- Adaptation Paermentier & Comps --- */
 .header__brand { flex-wrap: wrap; column-gap: 0.3em; line-height: 1.1; }
 .header__brand b { font-size: 1.5em; line-height: 0.8; }
+.header__second { white-space: nowrap; }
 .affiche__noms { font-style: normal; font-weight: 800; }
+/* Les fiches gardent leur propre encre, même posées sur le chapitre noir. */
+.deux .fiche :is(p, li) { color: inherit; }
+.menu-m summary::after { content: '+'; margin-left: 0.4em; font-size: 1.25em; line-height: 1; }
+.menu-m[open] summary::after { content: '\2212'; }
+.menu-m summary::-webkit-details-marker { display: none; }
+.menu-m a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
 .deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); }
 .fiche { padding: clamp(1.25rem, 3vw, 3rem); }
 .fiche--turquoise { background: var(--c-char); color: var(--c-noir); }
 .fiche--prune { background: #544a59; color: #fff; }
+.ton-char .fiche--turquoise { background: var(--c-noir); color: var(--c-char); } /* sur turquoise, l'aplat s'inverse pour rester une fiche */
 .fiche h2, .fiche h3 { font-size: var(--t-l); margin: 0 0 0.5rem; }
 .fiche__initiales { margin: 0 0 1rem; font: 900 clamp(5rem, 14vw, 13rem)/0.8 var(--f-display); letter-spacing: -0.06em; }
 .fiche__matieres { list-style: none; margin: 1.5rem 0 0; padding: 0; }
@@ -121,6 +130,8 @@
 .voisins { margin-top: 4rem; }
 .pastille span { white-space: pre; }
 @media (max-width: 767px) {
+  /* La barre d'appel porte déjà ce numéro : pas de second bouton identique au-dessus. */
+  .affiche__actions .btn[href^='tel:'] { display: none; }
   .deux { grid-template-columns: minmax(0, 1fr); }
   .header__brand { font-size: 1.05rem; max-width: 14rem; }
 }
