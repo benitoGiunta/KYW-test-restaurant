@@ -9,9 +9,10 @@ export const site = {
   telephone: '+32 81 73 30 40',
   email: 'info@bds-avocats.be',
   bce: '0446 030 249',
+  bcePhilippot: '0765.526.176',
   siteActuel: 'https://www.bds-avocats.be/',
-  presentation:
-    'Outre les avocats associés, le cabinet compte sur une équipe de collaborateurs dans des domaines touchant principalement au droit civil (contrats, baux à loyer, succession), au droit commercial (sociétés, liquidation, faillite, entreprises en difficulté), au droit social et du travail, au droit de la famille, à la responsabilité civile et aux assurances ainsi qu’au droit de la construction.',
+  presentation: 'L’association réunit des avocats associés et une équipe de collaborateurs.',
+  domaines: 'Les domaines des collaborateurs touchent principalement au droit civil (contrats, baux à loyer, succession) et au droit commercial (sociétés, liquidation, faillite, entreprises en difficulté). S’y ajoutent le droit social et du travail, le droit de la famille, la responsabilité civile et les assurances ainsi que le droit de la construction.',
   modes: 'L’association est également attentive et ouverte aux modes alternatifs de règlement des conflits (conciliation, arbitrage, médiation).',
   priorites: [
     'Une écoute active de vos problématiques',
@@ -118,7 +119,7 @@ export const autre = (p: Public): Public => (p === 'particulier' ? 'entreprise' 
 /** La couture : matières présentes des deux côtés. `depart` = côté déjà ouvert. */
 export const couture: { id: string; etiquette: string; depart: Public | null }[] = [
   { id: 'contrats', etiquette: 'Contrats', depart: null },
-  { id: 'biens', etiquette: 'Droit des biens', depart: 'entreprise' },
+  { id: 'biens', etiquette: 'Droit des biens', depart: null },
   { id: 'responsabilite', etiquette: 'Responsabilité', depart: null },
 ];
 
