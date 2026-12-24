@@ -12,11 +12,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 type Fil = {
   root: HTMLElement; trace: SVGPathElement; courant: SVGPathElement; point: HTMLElement;
-  total: number; p: number; visible: boolean; offset: number;
+  total: number; p: number; visible: boolean; offset: number; duree: number;
 };
 
 const fils = new Set<Fil>();
 const BASE = 0.012; // vitesse du courant au repos, en longueur de tracé par seconde (~17 px/s à 1440)
+const DUREE = 4.5; // secondes de courant à chaque passage à l’écran, puis repos (WCAG 2.2.2 : moins de 5 s)
 let boost = 0; // influence du pointeur, lissée
 let cible = 0;
 
@@ -37,14 +38,15 @@ function tick(_t: number, dt: number) {
   cible *= 0.94;
   const v = (BASE * (1 + boost) * dt) / 1000;
   fils.forEach((f) => {
-    if (!f.visible || f.p < 0.995) return;
+    if (!f.visible || f.p < 0.995 || f.duree >= DUREE) return;
+    f.duree += dt / 1000;
     f.offset = (f.offset - v) % 1;
     f.courant.style.strokeDashoffset = String(f.offset);
   });
 }
 
 let idle = false;
-/** Entrée de repos : le courant coule tant qu'un fil tracé est à l'écran. Appelée une fois. */
+/** Entrée de repos : le courant coule quelques secondes quand un fil tracé arrive à l'écran. Appelée une fois. */
 export function startIdle() {
   if (idle || prefersReducedMotion()) return;
   idle = true;
@@ -63,7 +65,10 @@ export function setupFil() {
   onPage(({ intro }) => {
     if (prefersReducedMotion()) return;
     const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-      fils.forEach((f) => { if (f.root === en.target) f.visible = en.isIntersecting; });
+      fils.forEach((f) => { if (f.root !== en.target) return;
+        f.visible = en.isIntersecting;
+        if (!en.isIntersecting) f.duree = 0;
+      });
     }));
     const tweens: gsap.core.Animation[] = [];
     document.querySelectorAll<HTMLElement>('.fil').forEach((root) => {
@@ -71,7 +76,7 @@ export function setupFil() {
       const courant = root.querySelector<SVGPathElement>('.fil__courant');
       const point = root.querySelector<HTMLElement>('.fil__point');
       if (!trace || !courant || !point) return;
-      const f: Fil = { root, trace, courant, point, total: trace.getTotalLength(), p: 0, visible: false, offset: 0 };
+      const f: Fil = { root, trace, courant, point, total: trace.getTotalLength(), p: 0, visible: false, offset: 0, duree: 0 };
       fils.add(f);
       io.observe(root);
       paint(f);

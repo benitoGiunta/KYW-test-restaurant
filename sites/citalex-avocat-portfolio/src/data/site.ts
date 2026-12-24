@@ -53,7 +53,7 @@ export const site = {
   matieres: [
     {
       id: 'droit-civil', nom: 'Droit civil', groupe: 'matiere', intitule: 'Questions traitées', avocats: [],
-      resume: 'Le droit civil régit la plupart de vos relations juridiques : contrats, responsabilité, dommages.',
+      resume: 'Le droit civil régit la plupart de vos relations juridiques, comme les contrats, la responsabilité et les dommages.',
       situations: ['Responsabilité civile (accidents, dommages)', 'Contrats entre particuliers', 'Dommages et intérêts', 'Troubles de voisinage', 'Protection des consommateurs', 'Médiation et résolution amiable'],
     },
     {
@@ -63,7 +63,7 @@ export const site = {
     },
     {
       id: 'droit-des-biens', nom: 'Droit des biens', groupe: 'matiere', intitule: 'Questions traitées', avocats: ['geraldine-ledoux'],
-      resume: 'Le droit des biens régit ce qui vous appartient : votre maison, votre terrain, vos investissements immobiliers.',
+      resume: 'Le droit des biens régit ce qui vous appartient, comme votre maison, votre terrain ou vos investissements immobiliers.',
       situations: ['Vérification des titres de propriété et bornage', 'Servitudes et droits de passage', 'Troubles de voisinage et nuisances', 'Copropriété et syndics', 'Usufruit et nue-propriété', 'Saisies immobilières et expropriations'],
     },
     {
@@ -78,7 +78,7 @@ export const site = {
     },
     {
       id: 'droit-immobilier-bail', nom: 'Droit immobilier et du bail', groupe: 'matiere', intitule: 'Questions traitées', avocats: [],
-      resume: 'Achat, vente, investissement et location : le cadre juridique de vos projets immobiliers.',
+      resume: 'Le cadre juridique de vos projets immobiliers, qu’il s’agisse d’achat, de vente, d’investissement ou de location.',
       situations: ['Achat et vente de biens immobiliers', 'Compromis et actes notariés', 'Vices cachés et garanties', 'Servitudes et droits réels', 'Expertise et évaluation de dommages', 'Litiges avec agents immobiliers', 'Rédaction et révision de baux', 'Congés et résiliation de bail', 'Garantie locative et état des lieux', 'Loyers impayés et expulsion', 'Réparations et charges locatives', 'Baux commerciaux et professionnels'],
     },
     {

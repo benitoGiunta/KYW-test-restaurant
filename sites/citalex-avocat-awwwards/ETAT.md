@@ -1,12 +1,5 @@
-# ETAT, phase 3 (construction-3) : terminé
+# ETAT citalex-avocat / awwwards
 
-## Fait
-- Phases 1 et 2 (site, mouvement), QA phase 3 et corrections : voir RAPPORT.md.
-- Build final, audit 0 FAIL, `pnpm index`.
-
-## Reste (facultatif)
-- Critique jury indépendant et seconde passe.
-
-## Pièges
-- `pnpm build:site` lit `dist/` ; la 404 racine servie par `serve.mjs` n'est pas celle du site.
-- `planche.py` prend le premier argument comme sortie.
+- Fait : build OK (noindex, pied KYW, mention maquette vérifiés), dist/ régénéré, index.html régénéré.
+- Reste : publication sur la branche « publication » par la session de correction (non faite ici, prompt publication v1).
+- Pièges : grep déontologie — occurrences « garantie(s) » (vices cachés, garantie locative) et « expertise » = termes juridiques, vérifier « 10 % de la dactylographie » (tarif tiré du site du cabinet, à confirmer dans donnees.json).

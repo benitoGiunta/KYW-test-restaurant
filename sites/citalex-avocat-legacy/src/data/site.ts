@@ -58,17 +58,17 @@ export const personnel = nb([
 export interface Matiere { slug: string; nom: string; resume: string; situations: string[]; mandat?: boolean }
 
 export const matieres: Matiere[] = nb([
-  { slug: 'droit-civil', nom: 'Droit civil', resume: 'Contrats, responsabilité, dommages : les relations juridiques de la vie courante.',
+  { slug: 'droit-civil', nom: 'Droit civil', resume: 'Contrats, responsabilité et dommages dans la vie courante.',
     situations: ['Responsabilité civile (accidents, dommages)', 'Contrats entre particuliers', 'Dommages et intérêts', 'Troubles de voisinage', 'Protection des consommateurs', 'Médiation et résolution amiable'] },
   { slug: 'droit-commercial-des-societes-et-contrats', nom: 'Droit commercial, des sociétés et contrats', resume: 'Les relations d’affaires, la vie d’une société et ses contrats.',
     situations: ['Contrats commerciaux et conditions générales', 'Recouvrement de créances', 'Litiges avec fournisseurs et clients', 'Rupture de contrats et dommages-intérêts', 'Négociation et médiation commerciale', 'Création de sociétés (SRL, SA, SNC…)', 'Rédaction et modification des statuts', 'Assemblées générales et gouvernance', 'Cession de parts et transmission d’entreprise', 'Conflits entre associés', 'Dissolution et liquidation'] },
   { slug: 'droit-des-biens', nom: 'Droit des biens', resume: 'La propriété et les droits réels sur une maison ou un terrain.',
     situations: ['Vérification des titres de propriété et bornage', 'Servitudes et droits de passage', 'Troubles de voisinage et nuisances', 'Copropriété et syndics', 'Usufruit et nue-propriété', 'Saisies immobilières et expropriations'] },
-  { slug: 'droit-de-la-construction', nom: 'Droit de la construction', resume: 'De la rénovation à la construction neuve.',
+  { slug: 'droit-de-la-construction', nom: 'Droit de la construction', resume: 'Rénovation et construction neuve.',
     situations: ['Permis d’urbanisme et autorisations administratives', 'Contrats d’entreprise et devis', 'Réception des travaux et réserves', 'Garanties (biennale, décennale) et assurances', 'Vices cachés et malfaçons', 'Litiges avec entrepreneurs et architectes'] },
   { slug: 'droit-familial', nom: 'Droit familial', resume: 'Couple, enfants, successions.',
     situations: ['Divorce (à l’amiable ou contentieux)', 'Garde d’enfants et droits de visite', 'Pension alimentaire', 'Séparation et cohabitation légale', 'Successions et héritages', 'Adoption et filiation'] },
-  { slug: 'droit-immobilier-et-du-bail', nom: 'Droit immobilier et du bail', resume: 'Acheter, vendre, louer.',
+  { slug: 'droit-immobilier-et-du-bail', nom: 'Droit immobilier et du bail', resume: 'Achat, vente et location de biens immobiliers.',
     situations: ['Achat et vente de biens immobiliers', 'Compromis et actes notariés', 'Vices cachés et garanties', 'Servitudes et droits réels', 'Expertise et évaluation de dommages', 'Litiges avec agents immobiliers', 'Rédaction et révision de baux', 'Congés et résiliation de bail', 'Garantie locative et état des lieux', 'Loyers impayés et expulsion', 'Réparations et charges locatives', 'Baux commerciaux et professionnels'] },
   { slug: 'droit-penal', nom: 'Droit pénal', resume: 'Les infractions, les poursuites et la constitution de partie civile.',
     situations: ['Accidents de la circulation', 'Infractions routières (alcool, vitesse…)', 'Violences et coups et blessures', 'Vol et escroquerie', 'Diffamation et injures', 'Constitution de partie civile'] },
