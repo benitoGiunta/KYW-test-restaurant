@@ -61,7 +61,7 @@ Théâtre : loader non (personne pressée) ; GL non (les photos se suffisent).
 32. [x] Trois traitements dans le verbe : l'eau monte dans les boutons, la ligne rejoint le mot (nav, liens texte, matières : filet rouge sous l'étiquette), la couleur revient (portraits, vignettes).
 33. [x] `:hover` sous `@media (hover: hover)` et même état sur `:focus-visible` (`site.css` § Phase 2) ; `:active` sur boutons, nav, étiquettes de matière.
 34. [x] Liens texte soulignés au repos (`:where(main, .pied) a:not([class])`).
-35. [ ] Phase 3 (`report.json`).
+35. [x] `hover.noHoverChange` vide, `colorOnly` sur le téléphone d’en-tête lu : filet de 2 px au survol (`.shots/home/report.json`, `site.css` § survol).
 36. [x] Immobilité décidée et écrite (§ Système : public en situation de stress) ; `startIdle()` pose l'état de repos.
 37. [x] Curseur natif ; au toucher, choisir une matière fait défiler la bande jusqu'à la première personne concernée (mesure 390 : `scrollLeft` 147 pour « Droit pénal »), aucun aperçu au survol.
 38. [x] Pas de blur animé, pas de `box-shadow` au scroll (seulement au survol d'une étiquette), pas de `will-change`.
@@ -69,11 +69,19 @@ Théâtre : loader non (personne pressée) ; GL non (les photos se suffisent).
 40. [x] GL : sans objet, décision écrite (Concept Card « GL non »).
 41. [x] Sans objet.
 44. [x] Lien d'évitement en premier (`Base.astro:55`), anneau de focus accent (`site.css:13`), clair sur l'eau (`.eau :focus-visible`).
-45. [ ] Phase 3 (contraste mesuré).
+45. [x] axe 0 violation sérieuse ; mention du pied passée à #56656a (`site.css`, fin de fichier).
 46. [x] Tout le texte est du HTML.
 47. [x] Étiquettes 44 px, « Prendre rendez-vous » et « Appeler » 44 px (`.btn`, `.head-tel`).
 
 Signature (phase 2) : choisir une matière fait remonter sur la rive les avocats qui la citent (les autres s'écartent de 12 px et passent en gris, 45 ms de décalage), la ligne d'eau se resserre de la première à la dernière personne concernée ; au survol d'une étiquette (pointeur fin), la rive montre l'aperçu, rendu au choix courant en sortie.
+
+## Sur-utilisation de la skill (phase 3)
+42. [x] `lang="fr"`, un h1, landmarks, listes (`Base.astro`, audit 0 FAIL). 43. [x] Titres, descriptions, canonical, OG, favicon, sitemap, JSON-LD `LegalService` (`Base.astro`).
+48. [x] Images Astro dimensionnées, webp (audit : images 562 Ko sur la page la plus lourde). 49. [x] LCP mobile 1756 ms, élément `img`. 50. [x] CLS mobile 0 (était 0,256 : en-tête sur deux lignes avant chargement des polices). 51. [x] JS 61 Ko gz, page 703 Ko max, woff2 seulement. 52. [x] `settledMs` 2341, 60 i/s.
+53. [x] Aucun tiret long (grep sur dist, vide). 54. [x] Audit : seules répétitions = matières et mandats identiques de plusieurs avocats (données). 55. [x] « Prendre rendez-vous » et « Appeler » sur l'accueil et le pied. 56. [x] Aucun placeholder. 57. [x] « Photos : BDS Avocats. » au pied.
+58. [x] Grep déontologie § 9 : seuls « % » d'URL encodées et la TVA de 21 % publiée ; robots présent partout (`grep -L` vide) ; mise en garde au-dessus du bouton du formulaire ; page Mentions.
+59. [x] `KywFooter` sur les 7 pages. 60. [x] 0 requête échouée.
+61. [ ] Deux passes de critique neuf : pas d'outil Agent, auto-notation (RAPPORT.md). 62. [ ] Sans critique indépendant. 63. [x] Écarts dits dans RAPPORT.md ; accessoire : aucun retiré, le site n'a ni loader, ni GL, ni curseur.
 
 ## Hypothèses et écarts
 - Nom écrit « BDS Avocats » (le site du cabinet sépare les deux mots par un tiret demi-cadratin, interdit ici).
