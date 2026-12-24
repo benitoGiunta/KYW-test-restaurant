@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Case from '../components/Case.astro';
+import { matieres, avocats, cabinet } from '../data/site';
+import { u } from '../data/url';
+const nom = (id: string) => avocats.find((a) => a.id === id)!;
+---
+<Base titre="Matières" description="Les six matières de Heger Association à Namur : circulation, responsabilité médicale, immobilier, obligations professionnelles, famille et droit pénal.">
+  <div class="wrap sec--serre">
+    <h1 class="display mega">Six matières</h1>
+    <p class="lead" style="margin-top: var(--serre)">Les situations sont écrites par le cabinet, à la première personne. Fond bleu&nbsp;: vous demandez. Fond jaune&nbsp;: on vous met en cause.</p>
+  </div>
+  <div class="wrap">
+    {matieres.map((m, i) => (
+      <section class="grid matiere" id={m.id} aria-labelledby={`t-${m.id}`}>
+        <div class="matiere__titre">
+          <h2 class="display l" id={`t-${m.id}`}><span>{i + 1}</span><span>{m.nom}</span></h2>
+          <ul class="puces">{m.sous.map((s) => <li>{s}</li>)}</ul>
+          {m.avocats.length > 0 && (
+            <p style="margin-top: var(--serre)">Dans les matières de&nbsp;: {m.avocats.map((id, j) => <>{j > 0 && ', '}<a class="lien" href={u(`cabinet/#${id}`)}>{nom(id).prenom} {nom(id).nom}</a></>)}.</p>
+          )}
+        </div>
+        <div class="matiere__corps">
+          <ul class="situations">{m.situations.map(([cote, t]) => <li class={cote}><Case /><span><span class="sr-only">{cote === 'a' ? 'Vous demandez : ' : 'On vous met en cause : '}</span>{t}</span></li>)}</ul>
+          <p style="margin-top: var(--serre)"><a class="lien" href={cabinet.telHref}>Appeler au sujet de cette matière</a></p>
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>

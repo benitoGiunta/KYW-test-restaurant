@@ -1,0 +1,44 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { avocats, personnel } from '../data/site';
+import f from '../assets/photos/de-fauconval.jpg';
+import b from '../assets/photos/bayet.jpg';
+import h from '../assets/photos/van-helleputte.jpg';
+const portraits: Record<string, ImageMetadata> = { 'de-fauconval': f, bayet: b, 'van-helleputte': h };
+---
+<Base titre="Le cabinet" description="Les avocats de Heger Association à Namur : Grégory de Fauconval, Marie-Luce Bayet, Emmanuelle van Helleputte, Perrine Colot et Inès Pierard.">
+  <div class="wrap grid sec--serre">
+    <h1 class="display mega">Qui prend la plume</h1>
+    <p class="lead col-g">Heger Association est un cabinet d’avocats à Namur, membre fondateur d’Eurojuris, une association de cabinets d’avocats.</p>
+    <p class="col-d prose">Il intervient pour des clients publics et privés, entreprises comme particuliers. Ses avocats sont soumis à une obligation de formation permanente et suivent des colloques et conférences.</p>
+  </div>
+  <div class="wrap">
+    {avocats.map((a) => (
+      <article class="personne" id={a.id}>
+        <div>
+          {portraits[a.id]
+            ? <Picture src={portraits[a.id]} formats={['avif', 'webp']} fallbackFormat="webp" widths={a.id === 'van-helleputte' ? [172] : [288, 416]} sizes={a.id === 'van-helleputte' ? '172px' : '288px'} alt={`Portrait de Me ${a.prenom} ${a.nom}`} class={`portrait${a.id === 'van-helleputte' ? ' portrait--petit' : ''}`} loading={a.id === 'de-fauconval' ? 'eager' : 'lazy'} />
+            : <div class="portrait initiales" aria-hidden="true">{a.prenom[0]}{a.nom[0]}</div>}
+        </div>
+        <div>
+          <h2 class="display l">{a.prenom}<br />{a.nom}</h2>
+          <p class="m" style="margin-top: var(--serre)">{a.titre}{a.barreau && ` au barreau de ${a.barreau}`}</p>
+          {a.serment && <p class="muted">Serment&nbsp;: {a.serment}</p>}
+          <p style="margin-top: var(--serre)">{a.arrivee}</p>
+        </div>
+        <dl class="faits">
+          <div><dt>Matières</dt>{a.matieres.map((m) => <dd>{m}</dd>)}</div>
+          <div><dt>Formation</dt>{a.formation.map((m) => <dd>{m}</dd>)}</div>
+          {a.publications.length > 0 && <div><dt>Publication</dt>{a.publications.map((p) => <dd>{p}</dd>)}</div>}
+        </dl>
+      </article>
+    ))}
+  </div>
+  <section class="filet-a sec--serre" aria-labelledby="t-sec">
+    <div class="wrap grid">
+      <h2 class="display l col-g" id="t-sec">Le secrétariat</h2>
+      <ul class="col-d">{personnel.map((p) => <li class="m">{p.nom}<br /><span class="muted">{p.fonction}, au cabinet depuis {p.depuis}</span></li>)}</ul>
+    </div>
+  </section>
+</Base>
