@@ -1,1 +1,2 @@
 - 2026-12-24 recherche (paermentier-avocate) : Nominatim refuse le proxy (« Access denied ») ; géocoder par https://photon.komoot.io/api/?q=<adresse>.
+- 2026-12-24 variante-legacy (phase 2) : `h1 { max-width: 20ch }` de base.css (scaffold Hallmark) s'applique aussi à un h1 devenu grille de hero : noms coupés lettre par lettre à 1920 alors que build et sloplint statique passent ; poser `max-width` sur ce h1 et regarder une capture 1280 et 1920 dès la phase 1.

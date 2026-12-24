@@ -28,10 +28,14 @@
 
 ## Composants
 - Matières : Rows (layout.md § 5), nom à gauche, avocate et pastille carrée de sa couleur à droite.
+- Signature (phase 2) : l'esperluette est posée SUR la couture (verticale en bureau, horizontale au téléphone) ; chaque moitié prend la couleur de l'aplat d'en face (`.duo__et::before/::after`, texte lu une fois).
+- Motion (phase 2) : une seule entrée, les deux moitiés de l'esperluette se rejoignent (600 ms, 150 ms de délai, `transform` seul, CSS sans script, coupée en mouvement réduit). Aucun reveal au scroll. Survol : soulignement épaissi sur les liens, fond sur les boutons.
+- Nav (phase 2) : une ligne 64 px ; sous 60rem, Popover natif « Menu » (ancres + téléphone) ; sous 40rem, noms de famille seuls (nom complet en `aria-label`).
+- Graisses : 400 et 800 seulement.
 - Avocates : dans le hero (nom, « Avocate depuis … ») ; pas de section de portraits.
 - Horaires : aucun (non publiés) ; « Consultation uniquement sur rendez-vous ».
 - Honoraires : paragraphe général (déontologie § 5), aucun montant.
-- Formulaire : étiquettes, mise en garde au-dessus du bouton, message d'état sans envoi.
+- Formulaire : étiquettes, validation au blur puis à la saisie, `aria-invalid` et aide par champ, mise en garde au-dessus du bouton, « Rien n'a été envoyé », repli `noscript`.
 - Pied : letter close, puis KywFooter.
 
 ## Sur-utilisation
@@ -41,3 +45,19 @@
 - [x] 4. Scaffold et stamp · preuve : src/styles/page.css:1
 - [x] 5. Comps · preuve : comp.md, .hallmark/comps/
 - [x] 6. Sloplint statique · preuve : .logs/paerm-sloplint-src.log
+
+### Phase 2
+- [x] 2. Pas de `transition: all` ni d'animation de géométrie · preuve : page.css:58, sloplint 0 FAIL
+- [x] 6. `:focus-visible` partout, instantané · preuve : base.css:6
+- [x] 7. Mouvement réduit et contenu visible sans script · preuve : page.css:58, base.css:25, contrôle Playwright (`animationName: none`)
+- [x] 17. Hero en `svh` · preuve : page.css:45
+- [x] 19, 20, 21, 22, 24. Sans objet : ni sticky, ni onglets, ni vidéo, ni reveal au scroll, ni tooltip
+- [x] 23. États d'input sur trois canaux · preuve : page.css:94
+- [x] 29. Aucun faux envoi · preuve : index.astro:48 (`data-endpoint=""`, `method="dialog"`)
+- [x] 30. Aucun SVG décoratif · preuve : src
+- [x] 48, 49. Un signal au survol, `:active`, `:disabled`, contrôles de 44 px et plus · preuve : page.css:26-28
+- [x] 56, 58. Un seul primaire rempli par écran (Appeler), Envoyer en bas de page ; aucune carte ni pilule · preuve : .hallmark/shots
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` · preuve : base.css:5
+- [x] 72. Responsive 60rem / 40rem, sans défilement horizontal de 320 à 1920 · preuve : contrôle Playwright
+- Sloplint statique et rendu : 0 FAIL, 0 REFLEX. WARN 49 (nom en nav : `nowrap` posé en CSS, non vu par la passe statique), NOTE 58 (h1 = les deux noms et les années), waive 23 (les deux aplats de la marque).
+- Hero review : `self` (pas de sous-agent dans cette session).

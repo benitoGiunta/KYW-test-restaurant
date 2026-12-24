@@ -1,16 +1,14 @@
-# ETAT · paermentier-avocate-legacy (fin phase 1, 2026-12-24)
+# ETAT · paermentier-avocate-legacy (fin phase 2, 2026-12-24)
 
 ## Fait
-- AUDIT.md, DESIGN.md, comp.md, tokens (marque), toutes les pages (/, /mentions/, 404), contenu dans src/data/site.ts, police auto-hébergée, favicon, og.jpg (recadrage de la comp c2), build OK vers dist/paermentier-avocate/legacy/, noindex et mention KYW sur les 3 pages.
+- Phase 1 : AUDIT.md, DESIGN.md, comp.md, tokens, pages /, /mentions/, 404.
+- Phase 2 : bug de mise en page corrigé (h1 limité à 20ch, noms coupés lettre par lettre), signature (esperluette sur la couture, deux couleurs, une entrée), nav Popover sous 60rem, formulaire (états, erreurs, aucun envoi), mouvement réduit, responsive 320 à 1920, og.jpg refait depuis la page réelle, build OK, sloplint rendu 0 FAIL 0 REFLEX, grep déontologie vide, noindex et mention KYW sur les 3 pages.
 
-## Reste (phase 2 et 3)
-- Rendu navigateur : sloplint --render (--url), captures 375 / 1280 / 1440 / 1920, contraste et pli à confirmer (le stamp les annonce d'après le calcul).
-- Vérifier : nav à 375 (ordre noms / ancres / téléphone), téléphone et hero dans le premier écran mobile, esperluette et marges des aplats en grand écran.
-- Motion (au plus un reveal), états des contrôles, hero-review et finish-review, RAPPORT.md, refaire og.jpg depuis la page réelle.
-- Sloplint statique après correction non relancé ; WARN 49 (nom en nav), F15 (gaps) et NOTE 58 (h1 = les deux noms et les années) à traiter ou justifier.
+## Reste (phase 3)
+- Captures complètes (agent « captures »), finish-review, RAPPORT.md, DESIGN.md § Sur-utilisation n° 3, `pnpm index`.
 
-## Décisions et hypothèses
-- Thème « brand » : turquoise et prune du site actuel ; pas de deal.
-- Le mot « spécialisée » est retiré ; aucun barreau écrit (non prouvé par source officielle).
-- Aline Comps gardée à Malonne (présentée par le site) ; son siège de La Bruyère ne figure que dans les mentions (BCE). Présence à vérifier avec le cabinet.
-- Ne pas écrire « association ».
+## Pièges
+- `.duo__et` : le texte réel est masqué, les deux moitiés sont des pseudo-éléments découpés ; au téléphone la couture est horizontale (`grid-auto-rows: 1fr` garde les deux aplats égaux).
+- `.hero` n'est étiré au premier écran qu'au-dessus de 60rem.
+- A vérifier avec le cabinet : présence d'Aline Comps à Malonne (siège BCE à La Bruyère).
+- Dev : `KYW_BASE=/paermentier-avocate/legacy/ pnpm exec astro dev --root sites/paermentier-avocate-legacy --port <libre>`.
