@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import { avocats, matieres, presentation, cabinet } from '../data/site';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title="Matières" description="Les matières de BDS Avocats à Namur : responsabilité, famille, protection des personnes, contrats, insolvabilité, médiation, pénal, biens.">
+  <header class="entete grid wrap">
+    <h1 class="col-a">Les matières</h1>
+    <div class="col-b chapo">
+      <p>Le cabinet intervient notamment en {presentation.domaines}.</p>
+      <nav aria-label="Matières"><ul class="index-matieres">{matieres.map((m) => <li><a href={`#${m.id}`}>{m.nom}</a></li>)}</ul></nav>
+    </div>
+  </header>
+  <hr class="rive" />
+  <div class="section wrap">
+    <ul class="lignes">
+      {matieres.map((m) => (
+        <li class="matiere grid" id={m.id}>
+          <div class="col-a">
+            <h2>{m.nom}</h2>
+            {m.situations && <p class="lead">{m.situations}</p>}
+          </div>
+          <div class="col-b">
+            {m.avocats.length ? (
+              <ul class="vignettes">
+                {m.avocats.map((id) => avocats.find((a) => a.id === id)!).map((a) => (
+                  <li><a href={`${b}cabinet/#${a.id}`}><Portrait nom={a.photo} alt="" widths={[240, 360]} sizes="140px" />{a.prenom} {a.nom}</a></li>
+                ))}
+              </ul>
+            ) : (
+              <p>Pour savoir quel avocat suit cette matière, appelez le cabinet au <a class="num" href={cabinet.telHref}>{cabinet.tel}</a>.</p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="muted">Les avocats présentés sous une matière citent celle-ci, ou une matière proche, parmi leurs matières préférentielles.</p>
+  </div>
+</Base>
