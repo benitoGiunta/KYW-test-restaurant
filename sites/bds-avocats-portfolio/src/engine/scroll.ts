@@ -47,8 +47,12 @@ export const scrollState = () => state;
 export const stopScroll = () => lenis?.stop();
 export const startScroll = () => lenis?.start();
 export function resetScroll() {
-  if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
-  else scrollTo(0, 0);
+  // Une ancre dans l'adresse (pastille vers une fiche d'avocat) prime sur le haut de page.
+  const cible = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  const y = cible ? cible.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(cible).scrollMarginTop) : 0;
+  lenis?.resize();
+  if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+  else scrollTo(0, y);
   state.y = 0;
   state.velocity = 0;
 }

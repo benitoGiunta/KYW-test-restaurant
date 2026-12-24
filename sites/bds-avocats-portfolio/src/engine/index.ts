@@ -100,7 +100,9 @@ export async function enter({ transition = true, scrollTop = true } = {}) {
   cleanup(); // no-op if the adapter already cleaned up
   if (scrollTop) resetScroll();
   initPage();
+  if (scrollTop && location.hash) resetScroll(); // ancre : recalée une fois la page initialisée, sous le rideau
   if (transition) await playEnter();
   startScroll();
+  if (scrollTop && location.hash) resetScroll(); // la mise en page a fini de se poser pendant le rideau
   intro?.play();
 }

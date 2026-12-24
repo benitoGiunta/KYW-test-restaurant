@@ -23,6 +23,7 @@ const { public: preset } = Astro.props;
   <p class="avertissement">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
   <button type="submit" class="btn btn--plein">Préparer mon message</button>
   <p class="muted">Le message s’ouvre dans votre messagerie, adressé à {site.email}. Rien n’est enregistré sur ce site.</p>
+  <p class="form__retour" role="status" data-retour data-texte={`Votre messagerie doit s’ouvrir avec le message préparé. Si rien ne se passe, écrivez à ${site.email} ou appelez le ${site.telephone}.`}></p>
 </form>
 <script>
   function preparer() {
@@ -49,6 +50,8 @@ const { public: preset } = Astro.props;
     filtrer();
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      const retour = form.querySelector<HTMLElement>('[data-retour]')!;
+      retour.textContent = retour.dataset.texte!;
       const d = new FormData(form);
       const corps = [`Profil : ${d.get('public')}`, `Matière : ${d.get('matiere')}`, `Objet : ${d.get('objet') || 'non précisé'}`, `Protection juridique : ${d.get('protection_juridique')}`].join('\n');
       location.href = `${form.getAttribute('action')}?subject=${encodeURIComponent(`Demande, ${d.get('matiere')}`)}&body=${encodeURIComponent(corps)}`;
