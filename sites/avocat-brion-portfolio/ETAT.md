@@ -1,4 +1,4 @@
-# État (phase 2 sur 3, construction-2, 24/12/2026)
+# État (phase 3 sur 3, construction-3, 24/12/2026 : terminé)
 
 ## Fait
 - Phase 1 : gabarit d13 adapté, 17 pages, favicon, OG, grep déontologie propre.
@@ -6,8 +6,8 @@
 - Contrôles ciblés : accueil et 17 pages à 1440, 390, 320 (dont mouvement réduit), 0 débordement, 0 erreur console, clics d'en-tête OK ; build OK ; grep § 9 : seules des occurrences d'encodage d'URL (lien OpenStreetMap de contact).
 
 ## Reste
-- Phase 3 : captures complètes et audit (agent captures), RAPPORT.md, `pnpm index`, push.
-- Piège pour les contrôles : sur l'accueil, les titres « trop larges » viennent des copies des lamelles (masquées), pas d'un débordement.
+- QA faite (voir RAPPORT.md). Revue indépendante et publication : hors de cette passe.
+- Pièges pour les contrôles : sur l'accueil, les titres « trop larges » viennent des copies des lamelles (masquées) ; cliquer un lien `tel:` en Playwright bloque les clics suivants sur la même page.
 
 ## Décisions et hypothèses
 - Adresse : BCE (Chaussée de Charleroi 63/002), à confirmer ; l'ancienne adresse du site n'est affichée nulle part.
