@@ -60,3 +60,9 @@ Les demi-lignes de la phrase s'écartent autour de l'arche (variable `--ouvre`, 
 
 La matrice et la décision sont dans « Choix du gabarit ». Limite principale : la matière publiée par le cabinet
 (pas de tarifs, pas de publications, pas de barreau prouvé, portraits pour une partie de l'équipe seulement).
+
+## Révision 1 (24/12/2026)
+
+- Hero : adresse et lignes directes visibles aussi au bureau, en bas à gauche de l'arche (appeler dès le premier écran).
+- En-tête : le bouton « Rendez-vous » se masque avec lui.
+- Matières et fiches : déroulé réduit aux titres d'étapes, détail sur la page de rendez-vous (répétitions).

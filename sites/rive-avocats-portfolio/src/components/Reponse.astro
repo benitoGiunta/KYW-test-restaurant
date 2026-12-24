@@ -2,8 +2,8 @@
 // La réponse en regard (5/7) : la phrase reprise à gauche, trois étapes et l'avocat à droite.
 import { site, maitre, tel, type Avocat, type Matiere } from '../data/site';
 import { u } from '../lib/url';
-interface Props { phrase: string; matiere: Matiere; avocat?: Avocat; titre?: string }
-const { phrase, matiere, avocat, titre = 'Voici ce qui se passe ensuite' } = Astro.props;
+interface Props { phrase: string; matiere: Matiere; avocat?: Avocat; titre?: string; court?: boolean }
+const { phrase, matiere, avocat, titre = 'Voici ce qui se passe ensuite', court = false } = Astro.props;
 const q = new URLSearchParams({ matiere: matiere.id, ...(avocat ? { avocat: avocat.id } : {}) }).toString();
 ---
 <section class="reponse section" data-reponse>
@@ -17,9 +17,10 @@ const q = new URLSearchParams({ matiere: matiere.id, ...(avocat ? { avocat: avoc
       <h2 class="titre" data-split="lines">{titre}</h2>
       <ol class="etapes">
         {site.etapes.map((e) => (
-          <li data-reveal="up"><h3>{e.titre}</h3><p>{e.texte}</p></li>
+          <li data-reveal="up"><h3>{e.titre}</h3>{!court && <p>{e.texte}</p>}</li>
         ))}
       </ol>
+      {court && <p><a class="link" href={u(`/rendez-vous/?${q}`)}>Le déroulé en détail</a></p>}
       <p class="reponse__qui">{avocat ? <a class="link" href={u(`/avocats/${avocat.id}/`)}>{avocat.nom}</a> : site.cabinet.nom}</p>
       <div class="actions">
         <a class="btn btn--plein" href={u(`/rendez-vous/?${q}`)}>Prendre rendez-vous{avocat ? ` avec ${maitre(avocat)}` : ''}</a>
