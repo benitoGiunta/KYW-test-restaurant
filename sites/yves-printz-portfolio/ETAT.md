@@ -15,10 +15,11 @@
 - Contrôles ciblés : liens d'en-tête au clic réel OK, préremplissage du rendez-vous OK, 10 pages sans débordement ni
   image cassée, 0 erreur console, pied KYW visible.
 
-## Reste (phase 3)
-- Shoot complet et audit (agent captures), puis corrections.
-- RAPPORT.md, `pnpm index`, push ; `pnpm-lock.yaml` à commiter avec le lot (partagé entre agents).
-- Piège : les captures pleine page montrent le lien d'évitement et l'en-tête au milieu de l'image (artefact).
+## Fait (phase 3 sur 3, 24/12/2026)
+- QA et corrections (parcours à 17 px, espaces insécables), RAPPORT.md, build final OK. Terminé.
+
+## Reste (lot)
+- `pnpm index`, publication ; `pnpm-lock.yaml` (partagé entre agents).
 
 ## Décisions et hypothèses
 - LinkedIn non repris (URL non vérifiée). Téléphone mobile de la BCE non affiché.

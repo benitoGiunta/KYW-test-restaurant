@@ -44,11 +44,11 @@ export const situations: Situation[] = table.map(([slug, id, prestation, texte],
 }));
 
 export const textes = {
-  question: 'Qu’est-ce qui vous arrive ?',
+  question: 'Qu’est-ce qui vous arrive ?',
   consigne: 'Tournez la roue jusqu’à votre situation.',
   rdv: 'Prendre rendez-vous',
   appeler: 'Appeler le cabinet',
-  rappel: 'Notez la date à laquelle vous avez reçu un courrier, une convocation ou un acte, et parlez-en au cabinet : certains délais sont courts.',
-  miseEnGarde: 'N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.',
+  rappel: 'Notez la date à laquelle vous avez reçu un courrier, une convocation ou un acte, et parlez-en au cabinet : certains délais sont courts.',
+  miseEnGarde: 'N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.',
   vide: 'Cette page n’existe pas',
 };
