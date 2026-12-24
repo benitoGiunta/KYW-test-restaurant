@@ -1,0 +1,79 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Appel from '../components/Appel.astro';
+import Items from '../components/Items.astro';
+import colonne from '../assets/03-salle-colonne.jpg';
+import millefeuille from '../assets/06-patisserie-millefeuille.jpg';
+import { carteSalon } from '../data/site';
+---
+<Base page="carte" title="La carte du salon de thé · La Maison des Desserts, Namur" description="Petit déjeuner, cuisine de midi, crêpes, gaufres, glaces, pâtisseries et boissons du salon de thé de la Maison des Desserts, avec les prix.">
+  <section class="ouverture wrap grid" aria-labelledby="titre">
+    <div class="ouverture__text">
+      <h1 id="titre" class="h1-page">La carte du salon de thé</h1>
+      <p class="lead" style="margin-top:24px;max-width:44ch">Du petit déjeuner au goûter, servi à table du mardi au samedi. Les pâtisseries du jour se choisissent au comptoir.</p>
+    </div>
+    <figure class="ouverture__photo r-169">
+      <Picture src={colonne} formats={['avif', 'webp']} widths={[640, 960, 1280]} sizes="(max-width: 899px) 100vw, 660px" alt="La salle du salon de thé, sa colonne blanche et ses tables dressées" class="photo" loading="eager" fetchpriority="high" />
+    </figure>
+  </section>
+
+  <div class="carte wrap">
+    <nav class="sommaire" aria-label="Rubriques de la carte">
+      <ul>
+        {carteSalon.map((r) => <li><a href={`#${r.id}`}>{r.court}</a></li>)}
+      </ul>
+    </nav>
+    <div class="rubriques">
+      {carteSalon.map((r) => (
+        <section class="rubrique" id={r.id} aria-labelledby={`${r.id}-t`}>
+          <div class="rubrique__tete">
+            <div>
+              <h2 id={`${r.id}-t`}>{r.titre}</h2>
+              {r.note && <p class="soft rubrique__note">{r.note}</p>}
+            </div>
+            {r.id === 'patisseries' && (
+              <figure class="rubrique__photo r-11">
+                <Picture src={millefeuille} formats={['avif', 'webp']} widths={[240, 360, 480]} sizes="160px" alt="Tranche de gâteau feuilleté au chocolat et à la crème" class="photo" loading="lazy" />
+              </figure>
+            )}
+          </div>
+          <Items plats={r.plats} colonnes={false} />
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <Appel titre="Une table pour plusieurs, un petit déjeuner « Bulles » ?" texte="Les « Bulles au déjeuner » se réservent, à partir de deux personnes." />
+</Base>
+
+<style>
+  .ouverture { padding-block: 64px 48px; align-items: end; }
+  .ouverture__text { grid-column: 1 / span 6; }
+  .ouverture__photo { grid-column: 7 / span 6; }
+  @media (max-width: 899px) { .ouverture { padding-block: 40px 32px; } .ouverture__photo { margin-top: 28px; } }
+
+  .carte { padding-bottom: 96px; }
+
+  /* Sommaire collant horizontal : toutes les rubriques en bureau, défilant avec indice en mobile. */
+  .sommaire { position: sticky; top: 0; z-index: 5; font-family: var(--font-display); background: var(--color-canvas); border-bottom: 2px solid var(--color-ink); margin-inline: calc(-1 * var(--pad-x)); }
+  .sommaire ul { list-style: none; margin: 0; padding: 4px var(--pad-x); display: flex; flex-wrap: wrap; gap: 0 4px; }
+  .sommaire a { display: block; color: var(--color-ink); text-decoration: none; font-weight: 560; font-size: 1.0625rem; padding: 12px 12px; white-space: nowrap; }
+  .sommaire li:first-child a { padding-left: 0; }
+  .sommaire a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  @media (max-width: 899px) {
+    .sommaire ul { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad-x); scrollbar-width: none; mask-image: linear-gradient(90deg, #000 82%, transparent); }
+    .sommaire li { flex: none; scroll-snap-align: start; }
+  }
+
+  /* Rubriques en deux colonnes à 1440 (ordre de la carte, de haut en bas puis colonne suivante). */
+  @media (min-width: 900px) { .rubriques { columns: 2; column-gap: 64px; } }
+  .rubrique { break-inside: avoid; padding-top: 48px; scroll-margin-top: 72px; }
+  .rubrique h2 { font-size: clamp(2.25rem, 2rem + 0.6vw, 2.5rem); }
+  .rubrique__tete { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--color-rule); }
+  .rubrique__note { margin-top: 6px; font-family: var(--font-display); font-weight: 560; font-size: 1.0625rem; }
+  .rubrique__photo { width: 144px; flex: none; margin-bottom: 4px; }
+  @media (max-width: 899px) { .rubrique__photo { width: 104px; } }
+  .rubrique :global(.item) { padding-block: 8px; }
+  .rubrique :global(.item__desc) { max-width: none; }
+</style>
