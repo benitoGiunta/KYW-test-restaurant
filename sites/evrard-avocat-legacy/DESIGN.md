@@ -63,3 +63,59 @@ Matières en rangées (nom, phrase) ; parcours en liste numérotée reliée ; ho
 - [x] 58. Une recette de conteneur, un pattern de scroll (F7, F8) · preuve : rayon 10 px, un seul reveal
 - [x] 63. ::selection, caret, scrollbar (F16) · preuve : src/styles/base.css
 - [x] 72. Responsive : 60rem et 40rem (plus 75rem route, 23rem barre), safe-area · preuve : scrollWidth sans débordement à 320, 375, 961, 1024, 1280
+
+## Sur-utilisation, phase 3
+- [x] 1. Tokens seuls · preuve : grep couleurs hors tokens dans page.css = 0
+- [x] 3. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX
+- [x] 4. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX
+- [x] 5. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX
+- [x] 9. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX
+- [x] 10. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX
+- [x] 11. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX
+- [x] 14. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX
+- [x] 18. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX
+- [x] 25. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX
+- [x] 27. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX
+- [x] 8. conforme · preuve : grep § 9 et RAPPORT.md § 5
+- [x] 28. conforme · preuve : grep § 9 et RAPPORT.md § 5
+- [x] 12. conforme · preuve : captures 1440x900 et 375 ; 58 en NOTE (mots du cabinet)
+- [x] 13. conforme · preuve : captures 1440x900 et 375 ; 58 en NOTE (mots du cabinet)
+- [x] 26. conforme · preuve : captures 1440x900 et 375 ; 58 en NOTE (mots du cabinet)
+- [x] 15. conforme · preuve : src/styles/page.css en tête ; sloplint --render, 0 FAIL / 0 REFLEX
+- [x] 16. conforme · preuve : src/styles/page.css en tête ; sloplint --render, 0 FAIL / 0 REFLEX
+- [x] 31. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 32. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 33. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 34. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 36. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 37. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 38. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 39. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 40. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 41. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 42. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 43. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 44. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 45. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 46. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 47. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 50. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 51. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 52. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 53. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [x] 54. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; waivers 3, 44c, 77
+- [ ] 35. Forme comparée aux trois derniers logs : non vérifiée ligne à ligne ; forme du site d'origine conservée (kept)
+- [x] 55. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; WARN expliqués au rapport
+- [x] 57. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; WARN expliqués au rapport
+- [x] 59. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; WARN expliqués au rapport
+- [x] 60. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; WARN expliqués au rapport
+- [x] 61. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; WARN expliqués au rapport
+- [x] 62. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; WARN expliqués au rapport
+- [x] 64. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; WARN expliqués au rapport
+- [x] 65. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; WARN expliqués au rapport
+- [x] 66. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; WARN expliqués au rapport
+- [x] 67. conforme · preuve : sloplint --render, 0 FAIL / 0 REFLEX ; WARN expliqués au rapport
+- [x] 68. conforme · preuve : tokens.css, § Tokens, captures
+- [x] 69. conforme · preuve : tokens.css, § Tokens, captures
+- [x] 70. conforme · preuve : tokens.css, § Tokens, captures
+- [x] 71. conforme · preuve : tokens.css, § Tokens, captures

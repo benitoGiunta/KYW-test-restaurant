@@ -88,7 +88,17 @@ Intro : titres data-split lines (data-intro), chapeau en data-reveal up ; révé
 - [x] 40 GL : sans objet, décision écrite (Concept Card).
 - [x] 41 Sans objet (pas de GL).
 - [x] 44 Lien d'évitement en premier, caché au-delà de la gouttière ; anneau de focus rouge, blanc sur le vert (farde, menu, appel).
-- [ ] 45 Contraste AA à chaque état : phase 3.
+- [x] 45 Contraste AA : axe 0 violation sur les 7 pages (390, mouvement réduit) ; 3 contrastNeedsReview de l'accueil lus à l'œil.
 - [x] 46 Texte réel partout, aucun canvas.
 - [x] 47 Cibles : boutons 52 px, Menu et téléphone 44 px (mesure 390 : h44).
+
+## QA phase 3 (preuves)
+- [x] 35, 36, 39 : report.json accueil : idleMotion true, scrollFps 60/60, mouvement réduit moving false.
+- [x] 42, 43 : un h1 par page, canonical, OG, twitter:card, favicon, sitemap, JSON-LD LegalService.
+- [x] 48 à 52 : LCP mobile 884 ms (img), CLS 0, loader null, JS 61 Ko gz, page la plus lourde 317 Ko, settled 2325 ms, 60 FPS.
+- [x] 53 à 57 : aucun tiret cadratin dans dist ; données du dossier ; crédit photos du cabinet.
+- [x] 58 à 60 : grep déontologie (seul « expert » : débours d'expertise), robots partout, pied KYW, 0 requête échouée.
+- [ ] 61 à 63 : pas d'outil Agent, aucun critique neuf ; auto-notation (RAPPORT.md).
+- Audit : 0 FAIL, 1 WARN (sitemap non vu depuis la racine sous base).
+- Accessoire retiré : aucun retrait en phase 3 (pas de loader, GL ni follower à couper).
 

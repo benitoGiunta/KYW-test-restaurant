@@ -6,3 +6,4 @@
 - 24/12/2026, awwwards QA : la « 404 » capturée par l'agent captures était celle de la racine de `dist/` (restaurants) ; copier la 404 du site à la racine d'une racine de QA avant de capturer.
 - 24/12/2026, awwwards QA : le port 4400 était pris par le serveur d'un autre agent (pages d'un autre site servies sans erreur visible) ; vérifier le titre rendu ou prendre un port propre au run.
 - 24/12/2026, awwwards QA : `Agent`/`Task` absent, score jury auto-noté (non indépendant) ; le superviseur doit fournir un critique.
+- 2026-12-24 (legacy, phase 3) : une commande Bash refusée par le hook est refusée EN ENTIER (les sed placés avant n'ont pas tourné) ; relire le fichier avant de re-mesurer.
