@@ -33,7 +33,7 @@ export const matieres: { nom: string; predilection?: boolean; page?: string }[] 
 ];
 export const textes = {
   devise: 'Une relation basée sur l’écoute, la confiance et l’efficacité',
-  famille: 'En droit de la famille, la collaboration entre parents est recommandée, notamment par la médiation, de plus en plus préconisée par les Juges aux affaires familiales, pour tenter de résoudre les conflits.',
+  famille: 'En droit de la famille, la collaboration entre parents est recommandée, notamment par la médiation, de plus en plus préconisée par les juges de la famille, pour tenter de résoudre les conflits.',
   divorce: 'La décision d’introduire une procédure de divorce est toujours une démarche difficile à engager. Que ce soit à l’amiable ou par voie contentieuse, le divorce sera introduit devant le Tribunal de la Famille et de la jeunesse compétent.',
   presentation: 'Au fil des années, Maître Yvon Brion a acquis des compétences pluridisciplinaires tout en gardant un cabinet à taille humaine, proche de ses clients et de leurs besoins spécifiques.',
   histoire: 'C’est en 1971 qu’Yvon Brion obtint le diplôme de Docteur en droit au terme d’études en droit à l’université de Leuven. La même année, il intègre le Barreau de Namur où il mène depuis une carrière d’avocat dans de multiples disciplines.',

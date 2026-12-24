@@ -7,7 +7,7 @@
 - Shape : Photographic (08), gardé. Empreinte : petit titre sur plaque | bandes photo puis matière du thème | bord d’image puis filets | bouton plein magenta | photo pleine largeur | aucun mouvement spatial.
 - Theme : Almanac, deal 2/3, seed law-firm-namur-lawyer-e039·8427b6db·2026-12-24·r0 (registre, « records »). Écartés : Vellum (gothique et parchemin : cliché de l’avocat ancien, et sa variante oxblood donne bordeaux + or), Dose (pharmacie).
 - Chrome : nav de bord gardée, filet 2 px ; pied « index columns » (draw). Hero : Poster gardé. Signature : registre des dix matières en « livre du jour ».
-- Sections accueil : hero, devise, registre, parcours, conduite du dossier (bande encre), rendez-vous (numéro en grand), pied.
+- Sections accueil (révision 1) : hero, devise et repère de parcours (bande encre), registre, rendez-vous (numéro en grand), pied. La conduite du dossier ne figure plus que sur les pages famille et divorce, et chaque texte du cabinet n’apparaît qu’à un endroit (F1-1). Ces deux pages portent leur paragraphe dans la tête de page, en deux colonnes (F2-6). Polices auto-hébergées (`public/fonts`), champs sur `--color-field`.
 - Draw 7c0f78, échanges : Catalogue refusé (one hero photo d’origine), Counter refusé (Poster gardé), Switcher et créneaux refusés (ni distinction particuliers/entreprises, ni agenda), slab nav refusée (nav d’origine), footer index columns pris.
 - Material : une photo du cabinet (lieu). Comp : c1. Sweep : phase 3.
 

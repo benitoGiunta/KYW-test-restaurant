@@ -84,6 +84,6 @@ export const mentions = {
   deontologie: 'https://avocats.be/deontologie',
 };
 
-export const description = `${cabinet.nom}, avocat au barreau de Namur depuis ${cabinet.inscription} : famille, divorce, droit pénal et autres matières. Cabinet à Namur.`;
+export const description = `${cabinet.nom}, avocat au barreau de Namur depuis ${cabinet.inscription} : famille, divorce, droit pénal et autres matières.`;
 export const adresseLigne = () => `${cabinet.adresse.rue}, ${cabinet.adresse.cp} ${cabinet.adresse.commune}`;
 export const telHref = (n: string = cabinet.telephone) => `tel:+32${n.replace(/\D/g, '').slice(1)}`;

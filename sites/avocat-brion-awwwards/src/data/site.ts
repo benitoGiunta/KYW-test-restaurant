@@ -47,15 +47,15 @@ export const autres = [
   { id: 'recouvrement', nom: 'Recouvrement de créances' },
 ];
 
-export const territoire = 'Le cabinet n’a pas de limite géographique : il intervient devant les tribunaux en Belgique et peut aussi vous représenter en France et au Grand-Duché de Luxembourg.';
+export const territoire = 'Le cabinet n’a pas de limite géographique. Il intervient devant les tribunaux en Belgique et peut aussi vous représenter en France et au Grand-Duché de Luxembourg.';
 export const protection = 'Avant toute démarche, Me Brion examine avec vous la prise en charge éventuelle des frais par votre assurance protection juridique et se charge des mesures à prendre pour l’obtenir.';
 export const miseEnGarde = 'N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.';
 
 // deontologie.txt (résumé fidèle)
 export const principes = [
   { nom: 'L’indépendance', texte: 'Votre avocat vous conseille et vous défend librement, sans autre souci que votre intérêt légitime et la justice. Il lui est interdit d’intervenir en situation de conflit d’intérêts.' },
-  { nom: 'La loyauté', texte: 'La profession repose sur la loyauté : respecter les devoirs de la justice et de la morale et s’abstenir de tout comportement qui porterait atteinte à l’honneur de la profession.' },
-  { nom: 'Le secret professionnel', texte: 'La loi oblige votre avocat au secret. La correspondance entre lui et vous est confidentielle : sauf de rares exceptions, elle ne peut être produite en justice. Vous pouvez vous confier : pour bien vous défendre, il doit être pleinement informé.' },
+  { nom: 'La loyauté', texte: 'La profession repose sur la loyauté. Elle demande de respecter les devoirs de la justice et de la morale et de s’abstenir de tout comportement qui porterait atteinte à l’honneur de la profession.' },
+  { nom: 'Le secret professionnel', texte: 'La loi oblige votre avocat au secret. La correspondance entre lui et vous est confidentielle et, sauf de rares exceptions, elle ne peut être produite en justice. Vous pouvez vous confier, car pour bien vous défendre, il doit être pleinement informé.' },
 ];
 
 export const photo = { alt: 'La Meuse à Namur, le pont de Jambes, les façades du quai et la citadelle.', legende: 'Namur : la Meuse, le pont de Jambes et la citadelle.', credit: 'Source : site du cabinet, auteur non précisé.' };
