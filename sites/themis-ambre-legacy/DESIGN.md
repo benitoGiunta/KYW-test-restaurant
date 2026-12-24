@@ -14,7 +14,7 @@
 - Sections : ouverture, domaines (registre), litiges + salle d'audience, médiation, équipe, honoraires et aide juridique.
 - Material : draw adb13a (job book ; « heures » et « créneaux » sans objet : horaires non publiés, pas d'agenda).
 - Comp : 2 construits, c1.
-- Sweep : phase 3.
+- Sweep : 0 FAIL, 0 REFLEX ouvert (46 levés par 4 waivers), 2 WARN, 18 NOTE ; 12 URL.
 
 ## Approche
 Macrostructure multipage à sections, empreinte Serif|Sans|Rule|Square|Plate|None. Posture calme ; un seul mouvement (phase 2).
@@ -77,3 +77,8 @@ Reworded (phase 2) : médiation, « vous coûtera moins » devient « demande mo
 - Points 19, 20, 21, 24, 30 sans objet (un seul sticky absent, pas d'onglets, de vidéo, de tooltip ni de SVG décoratif).
 - sloplint src + render (accueil) : 0 FAIL, 0 REFLEX, 3 NOTE 58 (mots du client gardés).
 
+
+## Phase 3
+- Contrôles faits : sloplint --render (.logs/sloplint-3.log) 0 FAIL, 0 REFLEX ouvert ; page.css sans couleur en dur (grep hex/rgb : 0) ; dist sans tiret long ni « Tous droits » ; noindex et mention KYW sur les 14 pages.
+- Checklist des 72 points : incomplète. Les points de phase-3.md § 4 non cochés ci-dessus n'ont pas été vérifiés un par un.
+- finish-review: self (pas d'outil de sous-agent), relecture partielle des captures.

@@ -1,4 +1,4 @@
-# Themisambre legacy · état après la phase 2
+# Themisambre legacy · état après la phase 3
 
 ## Fait
 - Phase 1 : AUDIT.md, DESIGN.md, comp.md, thème Specimen (rouge du logo, draw adb13a), 14 pages.
@@ -6,9 +6,11 @@
 - Build OK (dist/themis-ambre/legacy/). sloplint src + render accueil : 0 FAIL, 0 REFLEX.
 - QA ciblée : 320 à 1440 sur 14 pages sans débordement ni cible < 44 px ; menu, formulaire, sans script vérifiés.
 
-## Reste (phase 3)
-- Captures complètes et axe, sloplint --render des autres routes, relecture des conditions générales rendues, grep déontologie final.
-- RAPPORT.md, entrée dans .hallmark/log.json, `pnpm index`, push de la branche de travail, publication (rien de fait).
+## Phase 3
+- QA corrigée, sloplint 0 FAIL / 0 REFLEX ouvert sur 12 URL, RAPPORT.md écrit.
+
+## Reste
+- Entrée .hallmark/log.json, checklist DESIGN.md (points non vérifiés), contrôle kept, captures et axe de toutes les routes, polices woff2, publication.
 
 ## Pièges
 - Pas de lien `<a>` dans un `<template>` : le compilateur Astro le déforme (contact : bloc `hidden` cloné).
