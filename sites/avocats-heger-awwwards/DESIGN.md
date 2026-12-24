@@ -68,14 +68,24 @@ Transition : les colonnes A (bleue, gauche) et B (jaune, droite) se referment su
 - [x] 32 Trois traitements dans le verbe (encre, trait, case).
 - [x] 33 Hover sous `(hover: hover)`, aussi sur `:focus-visible`.
 - [x] 34 Liens texte `.lien` soulignés au repos.
-- [ ] 35 `hover.*` de `report.json` : phase 3.
-- [ ] 36 Repos : immobilité du premier écran écrite ci-dessus ; repos du constat à vérifier en phase 3.
+- [x] 35 `hover.noHoverChange` vide sur l'accueil et les matières après correction (marque et page courante ajoutées).
+- [x] 36 Premier écran immobile par décision (`idleMotion` false, `.shots/home/report.json`) ; repos du constat présent dans le code, non vu sur capture.
 - [x] 37 Curseur natif, rien ne dépend du hover au toucher (cases cochables au toucher, menu au clic).
 - [x] 38 Pas de blur animé ni de `box-shadow` (l'ancien anneau `box-shadow` des cases est remplacé par le contour SVG).
-- [ ] 39 Réduit : ni Lenis ni loader (classe `lenis` absente, mesuré) ; `report.json` en phase 3.
+- [x] 39 Réduit : `reduced.hiddenText` 0, `moving` false.
 - [x] 40 GL : sans objet, décision écrite (Concept Card).
 - [x] 41 Sans objet.
 - [x] 44 Skip link en premier (`Base.astro`), focus 3 px accent partout.
-- [ ] 45 Contraste AA de chaque état : phase 3 (texte clair sur accent #294e72 pour les CTA remplis).
+- [x] 45 Contraste : 0 violation axe sur les pages capturées ; états de survol non mesurés un à un.
 - [x] 46 Texte réel, aucun canvas.
 - [x] 47 Cibles : liens d'en-tête et bouton Menu 44 px, CTA 52 px, cases 28 px dans une ligne cliquable entière.
+
+### Phase 3 : QA (24/12/2026)
+- [x] 42, 43 `lang="fr"`, titres et descriptions par page, canonical, OG, favicon, sitemap lié, JSON-LD `LegalService`.
+- [x] 48 à 52 LCP mobile 912 ms (`p.lead`), CLS 0, JS 61 Ko gz, page la plus lourde 146 Ko, 60 img/s.
+- [x] 53, 56 Aucun tiret long dans le HTML, aucun placeholder.
+- [x] 54 Audit : 0 FAIL ; phrases répétées de `/cabinet/` justifiées (titres et matières réels) ; « Appeler au sujet de cette matière » remplacé par le nom de la matière.
+- [x] 55, 57 Téléphone sur chaque page ; crédit « Photo : Heger Association ».
+- [x] 58, 59, 60 Grep déontologie : « expert » (acte d'expertise) et pourcentages du tarif publié seulement ; robots partout ; pied KYW ; 0 requête échouée.
+- [ ] 61, 62, 63 Critique jury indépendant non exécuté (pas d'outil `Agent`) ; auto-notation dans RAPPORT.md.
+- Accessoire retiré : la révélation mot à mot des titres h2 et h3 (`data-split`) ; elle remplace la mention « Reveals » de la phase 2.

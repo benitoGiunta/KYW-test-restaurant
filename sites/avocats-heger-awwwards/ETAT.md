@@ -14,10 +14,11 @@ Concept « Le constat », DESIGN.md, `src/data/site.ts`, pages `/`, `matieres/`,
 - Contrôle Playwright (script de scratchpad) : 0 erreur console ; navigation et retour ; aucun débordement 390 et 320 sur les 7 pages ; menu (ouverture, piège, Échap) ; mouvement réduit sans texte caché.
 - Build vert (`scripts/q.sh heger-aw2-build pnpm build:site sites/avocats-heger-awwwards`).
 
-## Reste (phase 3)
-- QA navigateur complète (captures), jury, sloplint, axe, clavier sur les cases, contraste de chaque état de hover, `report.json` (points 35, 36, 39, 45 de DESIGN.md), RAPPORT.md.
-- Vérifier à l'œil la transition A / B et le repos du constat ; `idleMotion` du premier écran attendu à false (immobilité décidée).
-- `pnpm index` non relancé (dist/index.html partagé avec des agents frères).
+## Fait (phase 3, 24/12/2026)
+QA sur les 7 pages, corrections, build final vert, audit 0 FAIL, RAPPORT.md.
+
+## Reste
+- Critique jury indépendant ; vérification en mouvement réel du repos et de la transition A / B.
 
 ## Décisions et hypothèses
 - Nom public « Heger Association » ; adresse BCE (Route de Louvain-la-Neuve), ancienne adresse ignorée ; e-mail du cabinet seulement.
