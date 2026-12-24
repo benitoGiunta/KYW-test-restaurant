@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import Para from '../components/Para.astro';
+import Annot from '../components/Annot.astro';
+import Agrafe from '../components/Agrafe.astro';
+import Photo from '../components/Photo.astro';
+import Honoraires from '../components/Honoraires.astro';
+import Rdv from '../components/Rdv.astro';
+import Lieux from '../components/Lieux.astro';
+import Fiche from '../components/Fiche.astro';
+import { cabinet as c, avocats, juriste, matieres, honoraires as h, presentation, mentions, dossier, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base folio="§ 3 Honoraires">
+  <section class="para para--premier wrap" id="s3" data-folio="3" data-folio-titre="Honoraires">
+    <div class="para__folio">
+      <nav aria-label="Sommaire du dossier">
+        <ol class="registre petit sommaire">
+          {dossier.sommaire.map((s) => <li><a href={`#${s.ancre}`} aria-current={s.num === '3' ? 'true' : undefined}>§ {s.num} {s.titre}</a></li>)}
+        </ol>
+      </nav>
+    </div>
+    <div class="para__texte">
+      <p class="muted petit">{c.nom} · avocats à Saint-Servais (Namur)</p>
+      <h1>Vos honoraires, établis avec vous au premier entretien</h1>
+      <p class="serif taux">Taux horaire de base de <Annot type="entoure">{h.taux}</Annot> hors TVA, frais en sus.</p>
+      <p>Tarif horaire, forfait ou success fee en complément : <a class="link" href="#s3b">les méthodes et tous les frais sont juste en dessous</a>.</p>
+      <div class="actions">
+        <a class="btn btn--stylo" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+        <a class="link" href={telHref()}>ou appeler le {c.telephone}</a>
+      </div>
+      <p class="petit">{adresseLigne()}</p>
+    </div>
+    <div class="para__marge"><p class="note" data-note>La méthode de calcul est établie avec vous en toute franchise.</p></div>
+  </section>
+
+  <Para onglets num="3" titre="Honoraires en entier" id="s3b">
+    <h2>Comment se <Annot>compte</Annot> un dossier</h2>
+    <Honoraires />
+    <p slot="marge" class="note">Frais, débours et TVA s’ajoutent aux honoraires.</p>
+  </Para>
+
+  <Para onglets num="1" titre="Qui tient le dossier">
+    <h2>Le cabinet, au <Annot>barreau de {c.barreau}</Annot></h2>
+    {presentation.map((p) => <p>{p}</p>)}
+    <figure class="bandeau-photo"><Photo src="photos/equipe.webp" alt="Me Humblet, Me Gabrielli et Noémie Mura assis devant une porte moulurée" /><figcaption>L’équipe du cabinet.</figcaption></figure>
+    <ul class="registre">
+      {avocats.map((a) => (
+        <li data-reveal="up"><a class="ligne" href={u(`/avocats/${a.id}/`)}><span class="ligne__titre">{a.nom}</span><span class="ligne__detail">{a.role}</span><span class="petit">serment le {a.serment}</span></a></li>
+      ))}
+      <li data-reveal="up"><p class="ligne"><span class="ligne__titre">{juriste.nom}</span><span class="ligne__detail">{juriste.role}</span></p></li>
+    </ul>
+    <p slot="marge" class="note">L’approche du cabinet : dialogue, confiance, écoute.</p>
+  </Para>
+
+  <Para onglets num="2" titre="Matières">
+    <h2>Les matières <Annot>pratiquées</Annot></h2>
+    <ul class="registre">
+      {matieres.map((m) => (
+        <li data-reveal="up"><a class="ligne" href={u(`/matieres/${m.id}/`)}><span class="ligne__titre">{m.nom}</span><span class="ligne__detail">{m.points.slice(0, 3).join(' · ')}</span><span aria-hidden="true">→</span></a></li>
+      ))}
+    </ul>
+    <p><a class="link" href={u('/matieres/')}>Toutes les matières en détail</a></p>
+    <p slot="marge" class="note">Un mot qui ne vous parle pas ? Le secrétariat vous oriente.</p>
+  </Para>
+
+  <Para onglets num="4" titre="Négocier, plaider">
+    <h2>Plaider, mais aussi <Annot>négocier</Annot></h2>
+    <p>{presentation[2]}</p>
+    <p>{matieres.find((m) => m.id === 'mediation')!.texte}</p>
+    <p><a class="link" href={u('/matieres/mediation/')}>La médiation au cabinet</a></p>
+    <p slot="marge" class="note">La médiation est un mode amiable de résolution des conflits.</p>
+  </Para>
+
+  <Para onglets num="5" titre="Rendez-vous" renvoi={false}>
+    <h2>Sur <Annot>rendez-vous</Annot></h2>
+    <Rdv />
+    <Lieux />
+    <Agrafe slot="marge" src="photos/reunion.webp" alt="Me Humblet et Me Gabrielli à une table de réunion" />
+  </Para>
+
+  <Para onglets num="6" titre="Votre demande" renvoi={false}>
+    <h2>Décrivez l’objet de votre <Annot>demande</Annot></h2>
+    <Fiche />
+    <p slot="marge" class="note">Quelques mots suffisent.</p>
+  </Para>
+
+  <Para onglets num="7" titre="Mentions" renvoi={false}>
+    <h2>Mentions au <Annot>dossier</Annot></h2>
+    <p>{c.nom_legal}, BCE {c.bce}. Avocats au barreau de {c.barreau}. Directrice de publication : {mentions.directrice}.</p>
+    <p><a class="link" href={u('/mentions/')}>Toutes les mentions légales</a></p>
+  </Para>
+</Base>

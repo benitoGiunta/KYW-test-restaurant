@@ -1,0 +1,45 @@
+---
+// Demande de rendez-vous : aucun envoi par le site, elle prépare un e-mail dans la messagerie du visiteur.
+import { cabinet, matieres, dossier } from '../data/site';
+const choix = [...matieres.map((m) => m.nom), 'Je ne sais pas'];
+---
+<form class="fiche" data-fiche data-email={cabinet.email} data-endpoint="" novalidate>
+  <fieldset class="champ champ--large">
+    <legend>Vous êtes</legend>
+    <div class="cases">
+      <label><input type="radio" name="profil" value="Particulier" checked /> Particulier</label>
+      <label><input type="radio" name="profil" value="Entreprise" /> Entreprise</label>
+    </div>
+  </fieldset>
+  <div class="champ"><label for="f-matiere">Matière</label><select id="f-matiere" name="matiere">{choix.map((m) => <option>{m}</option>)}</select></div>
+  <div class="champ"><label for="f-lieu">Lieu du rendez-vous</label><select id="f-lieu" name="lieu"><option>Saint-Servais</option><option>Bois-de-Villers</option></select></div>
+  <div class="champ"><label for="f-nom">Nom</label><input id="f-nom" name="nom" autocomplete="name" required /><span class="erreur">à compléter</span></div>
+  <div class="champ"><label for="f-tel">Téléphone</label><input id="f-tel" type="tel" name="telephone" autocomplete="tel" required /><span class="erreur">à compléter</span></div>
+  <div class="champ champ--large"><label for="f-objet">Objet de votre demande, en quelques mots</label><textarea id="f-objet" name="objet" rows="3" required></textarea><span class="erreur">à compléter</span></div>
+  <p class="champ champ--large"><strong>{dossier.secret}</strong></p>
+  <p class="champ champ--large petit muted">Ce formulaire n’envoie rien : le bouton prépare un e-mail dans votre messagerie, que vous relisez avant de l’envoyer.</p>
+  <div class="champ champ--large actions"><button class="btn btn--stylo" type="submit">Préparer l’e-mail</button></div>
+</form>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-fiche]');
+    if (!form) return;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      let premier: HTMLElement | null = null;
+      form.querySelectorAll<HTMLInputElement>('[required]').forEach((champ) => {
+        const vide = !champ.value.trim();
+        champ.closest('.champ')!.classList.toggle('is-erreur', vide);
+        champ.setAttribute('aria-invalid', String(vide));
+        if (vide) premier ??= champ;
+      });
+      if (premier) return (premier as HTMLElement).focus();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k.replace('_', ' ')} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

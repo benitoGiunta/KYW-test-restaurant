@@ -1,1 +1,2 @@
 - 2026-12-24 recherche-cabinet (humblet-avocats) : l'URL de recherche par nom d'avocats.be (/fr/lawyer-search) répond 404 en curl ; ne pas y compter pour vérifier barreau et agréments.
+- 2026-12-24 humblet-avocats : le gabarit avocats-d06 code en dur « Dossier HEGER » dans layouts/Base.astro (rideau de transition), hors site.ts ; un grep sur src/ est nécessaire après remplacement des données.
