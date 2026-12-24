@@ -1,0 +1,72 @@
+---
+import { avocats } from '../data/site';
+const joignables = avocats.filter((a) => a.email);
+const champs = [
+  { id: 'f-nom', nom: 'nom', titre: 'Nom', auto: 'family-name' },
+  { id: 'f-prenom', nom: 'prenom', titre: 'Prénom', auto: 'given-name' },
+  { id: 'f-mail', nom: 'email', titre: 'E-mail', auto: 'email', type: 'email' },
+  { id: 'f-sujet', nom: 'sujet', titre: 'Sujet', auto: 'off' },
+];
+---
+<form class="formulaire" method="dialog" novalidate data-endpoint="">
+  <p class="formulaire__note">Tous les champs sont obligatoires.</p>
+  <label for="f-a">Avocat destinataire</label>
+  <select id="f-a" name="destinataire" required>
+    {joignables.map((a) => <option value={a.email}>{a.complet}</option>)}
+  </select>
+  <p class="aide" aria-hidden="true"></p>
+  {champs.map((c) => (
+    <>
+      <label for={c.id}>{c.titre}</label>
+      <input id={c.id} name={c.nom} type={c.type ?? 'text'} autocomplete={c.auto} required aria-describedby={`${c.id}-aide`} />
+      <p class="aide" id={`${c.id}-aide`}></p>
+    </>
+  ))}
+  <label for="f-msg">Message</label>
+  <textarea id="f-msg" name="message" rows="6" required aria-describedby="f-msg-aide"></textarea>
+  <p class="aide" id="f-msg-aide"></p>
+  <p class="garde">Ce formulaire prépare un message dans votre messagerie&nbsp;; n’y indiquez pas d’informations confidentielles. Décrivez brièvement l’objet de votre demande.</p>
+  <button class="btn" type="submit" disabled>Préparer le message</button>
+  <noscript><p>Pour écrire au cabinet, utilisez les e-mails et les téléphones de la liste ci-dessus.</p></noscript>
+  <p class="etat" role="status"></p>
+</form>
+<script>
+  type Champ = HTMLInputElement | HTMLTextAreaElement;
+  const f = document.querySelector<HTMLFormElement>('form[data-endpoint]');
+  if (f) {
+    const champs = [...f.querySelectorAll<Champ>('input, textarea')];
+    const etat = f.querySelector<HTMLElement>('.etat')!;
+    const erreur = (c: Champ) => {
+      const nom = f.querySelector(`label[for="${c.id}"]`)!.textContent!.toLowerCase();
+      if (!c.value.trim()) return `Remplissez le champ «\u00a0${nom}\u00a0» pour préparer le message.`;
+      if (c.type === 'email' && !c.validity.valid) return 'Cette adresse e-mail est incomplète. Vérifiez le signe @ et le nom de domaine.';
+      return '';
+    };
+    const verifier = (c: Champ) => {
+      const texte = erreur(c);
+      if (texte) c.setAttribute('aria-invalid', 'true');
+      else c.removeAttribute('aria-invalid');
+      document.getElementById(`${c.id}-aide`)!.textContent = texte;
+      return !texte;
+    };
+    champs.forEach((c) => {
+      c.addEventListener('blur', () => { if (c.dataset.touche) verifier(c); });
+      c.addEventListener('input', () => {
+        c.dataset.touche = '1';
+        etat.textContent = '';
+        if (c.hasAttribute('aria-invalid')) verifier(c);
+      });
+    });
+    f.querySelector('button')!.disabled = false;
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const faux = champs.filter((c) => !verifier(c));
+      if (faux.length) { faux[0].focus(); return; }
+      const d = new FormData(f);
+      const v = (n: string) => String(d.get(n) ?? '').trim();
+      const corps = `${v('message')}\r\n\r\n${v('prenom')} ${v('nom')}\r\n${v('email')}`;
+      location.href = `mailto:${v('destinataire')}?subject=${encodeURIComponent(v('sujet'))}&body=${encodeURIComponent(corps)}`;
+      etat.textContent = `Votre messagerie s’ouvre. Il reste à envoyer le message. Si rien ne s’ouvre, écrivez à ${v('destinataire')}.`;
+    });
+  }
+</script>

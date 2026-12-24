@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { avocats, matieres, tel, adresseLigne, liens } from '../data/site';
+const joignables = avocats.filter((a) => a.email);
+---
+<Base title="Contact" description={`Terra Law, ${adresseLigne()}. Numéros directs et e-mails des avocats.`}>
+  <section class="entete" data-ton="ciel"><div class="wrap"><h1>Contact</h1><p class="lead">{adresseLigne()}</p><p><a class="link" href={liens.carte} rel="noopener">Voir sur une carte</a></p></div></section>
+  <section class="section">
+    <div class="wrap duo">
+      <div id="numeros">
+        <h2 class="section__title">Numéros directs</h2>
+        <ul class="lignes">
+          {joignables.map((a) => <li><h3>{a.nom}</h3>{a.telephone && <p><a class="link" href={tel(a.telephone)}>{a.telephone}</a></p>}<p><a class="link" href={`mailto:${a.email}`}>{a.email}</a></p></li>)}
+        </ul>
+      </div>
+      <div id="ecrire">
+        <h2 class="section__title">Préparer un e-mail</h2>
+        <form class="formulaire carte" method="dialog" data-formulaire>
+          <label for="f-avocat">Avocat</label>
+          <select id="f-avocat" name="avocat" required>
+            <option value="">Choisir un avocat</option>
+            {joignables.map((a) => <option value={a.email} data-id={a.id} data-matieres={matieres.filter((m) => m.avocats.includes(a.id)).map((m) => m.id).join(' ')}>{a.nom}</option>)}
+          </select>
+          <label for="f-matiere">Matière</label>
+          <select id="f-matiere" name="matiere">
+            <option value="">Non précisée</option>
+            {matieres.map((m) => <option value={m.nom} data-id={m.id}>{m.nom}</option>)}
+          </select>
+          <label for="f-nom">Nom et prénom</label>
+          <input id="f-nom" name="nom" autocomplete="name" required />
+          <label for="f-message">Objet de votre demande</label>
+          <textarea id="f-message" name="message" rows="5" required></textarea>
+          <p class="garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+          <button class="btn btn--primary" type="submit" disabled>Ouvrir ma messagerie</button>
+          <p class="formulaire__etat" role="status"></p>
+          <noscript><p>Sans JavaScript, appelez l’avocat ou écrivez-lui à l’adresse indiquée dans la liste des numéros directs.</p></noscript>
+        </form>
+      </div>
+    </div>
+  </section>
+  <section class="section"><div class="wrap"><Photo src="photos/namur.webp" alt="Une rue de Namur et un immeuble vitré" /></div></section>
+</Base>
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const f = document.querySelector<HTMLFormElement>('[data-formulaire]');
+    if (!f) return;
+    const av = f.querySelector<HTMLSelectElement>('#f-avocat')!;
+    const mat = f.querySelector<HTMLSelectElement>('#f-matiere')!;
+    const q = new URLSearchParams(location.search);
+    const a = [...av.options].find((o) => o.dataset.id === q.get('avocat'));
+    const m = [...mat.options].find((o) => o.dataset.id === q.get('matiere'));
+    if (a) av.value = a.value;
+    if (m) mat.value = m.value;
+    // La matière choisie limite la liste aux avocats qui la pratiquent.
+    const filtrer = () => {
+      const id = mat.selectedOptions[0]?.dataset.id;
+      [...av.options].forEach((o) => { if (!o.value) return; const ok = !id || (o.dataset.matieres ?? '').split(' ').includes(id); o.hidden = !ok; o.disabled = !ok; });
+      if (av.selectedOptions[0]?.disabled) av.value = '';
+    };
+    filtrer();
+    mat.addEventListener('change', filtrer);
+    f.querySelector('button')!.disabled = false;
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(f);
+      const sujet = d.get('matiere') || 'Demande de contact';
+      f.querySelector('.formulaire__etat')!.textContent = 'Votre messagerie s’ouvre avec le message préparé. Rien n’est envoyé depuis ce site.';
+      location.href = `mailto:${d.get('avocat')}?subject=${encodeURIComponent(String(sujet))}&body=${encodeURIComponent(`${d.get('message')}\n\n${d.get('nom')}`)}`;
+    });
+  });
+</script>

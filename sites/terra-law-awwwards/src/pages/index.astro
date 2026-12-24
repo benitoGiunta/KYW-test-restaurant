@@ -1,0 +1,56 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import reunion from '../assets/photos/reunion.jpg';
+import { cabinet, adresse, associes, avocats, matieres, de, actualites, dateFr, telHref, nb, slug } from '../data/site';
+import { u } from '../lib/url';
+const portraits = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+const groupe = avocats.find((a) => a.groupe === 'groupe')!;
+const photo = (id: string) => portraits[`../assets/photos/${id.split('-')[1]}.jpg`].default;
+---
+<Base titre="Avocats à Namur, immobilier et urbanisme" description="Terra Law, avocats à Namur en droit de l’immobilier, de l’urbanisme, administratif et de l’environnement. Lignes directes des associés.">
+  <section class="bande hero">
+    <div class="cote">
+      <address>{adresse}</address>
+      <ul role="list" class="directs" aria-label="Lignes directes des associés">
+        {associes.map((a) => <li><a href={telHref(a.tel!)}><span>Me {a.nom}</span><span class="num">{nb(a.tel!)}</span></a></li>)}
+      </ul>
+    </div>
+    <div class="fond borne">
+      <h1><span class="mega">Terra Law</span> <span class="chapo">{cabinet.phrase}</span></h1>
+      <div class="actions">
+        <a class="btn btn--plein" href={u('rendez-vous/')}>Prendre rendez-vous</a>
+        <a class="btn" href={u('matieres/')}>Trouver ma matière</a>
+      </div>
+    </div>
+  </section>
+  <div class="bande">
+    <div class="cote"></div>
+    <div class="fond plein"><Picture src={reunion} formats={['avif']} fallbackFormat="webp" widths={[640, 1200, 1800]} sizes="(max-width: 960px) 100vw, 75vw" alt="Six personnes en réunion autour de la longue table du cabinet, devant les classeurs" loading="eager" fetchpriority="high" /></div>
+  </div>
+  <section class="bande" aria-labelledby="m-titre">
+    <div class="cote"><h2 id="m-titre" class="sous">Matières</h2><p class="muted">{cabinet.publics}</p></div>
+    <div class="fond borne">
+      <ul role="list" class="index">
+        {matieres.map(([m]) => <li><a href={u(`matieres/#${slug(m)}`)}><span>{m}</span><span>{de(m).length > 1 ? `${de(m).length}\u00a0avocats` : de(m)[0].nom}</span></a></li>)}
+        <li><a href={u('matieres/#autres-matieres')}><span>Autres matières</span><span>{groupe.matieres.slice(1).join(', ')}</span></a></li>
+      </ul>
+    </div>
+  </section>
+  <section class="bande" aria-labelledby="c-titre">
+    <div class="cote"><h2 id="c-titre" class="sous">Les avocats</h2><a class="lien" href={u('cabinet/')}>Toutes les fiches</a></div>
+    <div class="fond borne">
+      <ul role="list" class="portraits">
+        {avocats.map((a) => <li><a href={u(`cabinet/#${a.id}`)}><Picture src={photo(a.id)} formats={['avif']} fallbackFormat="webp" widths={[320, 640]} sizes="(max-width: 600px) 90vw, 20rem" alt="" /><strong>{a.nom}</strong><span class="muted">{a.titre}</span></a></li>)}
+      </ul>
+    </div>
+  </section>
+  <section class="bande" aria-labelledby="a-titre">
+    <div class="cote"><h2 id="a-titre" class="sous">Actualités du cabinet</h2></div>
+    <div class="fond borne">
+      <ul role="list" class="actu">
+        {actualites.map(([d, t, h]) => <li><a href={h} rel="noopener"><time datetime={d} class="muted">{dateFr(d)}</time><span>{t}</span></a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

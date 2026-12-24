@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Roue from '../components/Roue.astro';
+import Photo from '../components/Photo.astro';
+import { avocats, actualites, familles, matieres, statut, dateFr, cabinet, liens } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base theme="accueil">
+  <Roue />
+
+  <section class="section">
+    <div class="wrap duo">
+      <div>
+        <h2 class="section__title">Les matières du cabinet</h2>
+        <p class="lead">{cabinet.publics}</p>
+        <a class="btn" href={u('/matieres/')}>Toutes les matières</a>
+      </div>
+      <ul class="familles">
+        {Object.entries(familles).map(([id, f]) => (
+          <li class="carte" data-ton={f.ton}>
+            <h3><a class="link" href={u(`/matieres/#${id}`)}>{f.nom}</a></h3>
+            <ul class="familles__matieres">{matieres.filter((m) => m.famille === id).map((m) => <li><a class="link" href={u(`/matieres/${m.id}/`)}>{m.nom}</a></li>)}</ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">Les avocats</h2>
+      <ul class="equipe">
+        {avocats.map((a, i) => (
+          <li><span class="vignette" data-reveal="clip" data-delay={(i % 4) * 0.08}><Photo src={a.photo} alt="" /></span><h3><a class="link" href={u(`/avocats/${a.id}/`)}>{a.nom}</a></h3><p>{statut(a)}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <div>
+        <h2 class="section__title">Actualités juridiques</h2>
+        <a class="btn" href={u('/actualites/')}>Toutes les actualités</a>
+      </div>
+      <ul class="lignes">
+        {actualites.slice(0, 3).map((a) => <li><p>{dateFr(a.date)}</p><h3><a class="link" href={a.url} rel="noopener">{a.titre}</a></h3></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <h2 class="section__title">Les honoraires</h2>
+      <div class="stack">
+        <p>Dès le premier rendez-vous, l’avocat vous informe de la méthode de calcul de ses honoraires, frais et débours.</p>
+        <p><a class="link" href={u('/honoraires/')}>Honoraires, protection juridique et aide juridique</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
