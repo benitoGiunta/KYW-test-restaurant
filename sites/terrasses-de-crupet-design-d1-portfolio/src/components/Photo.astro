@@ -1,0 +1,26 @@
+---
+// Photo du dossier : AVIF/WebP via astro:assets, ratio parmi 3:2, 4:5, 1:1 (règle 15).
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  src: ImageMetadata; alt: string; ratio: '32' | '45' | '11';
+  sizes: string; pos?: string; caption?: string; round?: boolean; hero?: boolean; class?: string;
+}
+const { src, alt, ratio, sizes, pos = '50% 50%', caption, round = false, hero = false, class: cls = '' } = Astro.props;
+const widths = [480, 720, 960, src.width].filter((w, i, a) => w <= src.width && a.indexOf(w) === i).sort((a, b) => a - b);
+---
+<figure class:list={['ph', `r-${ratio}`, { round }, cls]}>
+  <Picture
+    src={src}
+    alt={alt}
+    formats={['avif', 'webp']}
+    widths={widths}
+    sizes={sizes}
+    quality={78}
+    loading={hero ? 'eager' : 'lazy'}
+    fetchpriority={hero ? 'high' : undefined}
+    decoding={hero ? 'sync' : 'async'}
+    style={`object-position:${pos}`}
+  />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

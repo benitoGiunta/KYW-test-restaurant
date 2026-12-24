@@ -1,0 +1,35 @@
+---
+// Objet directeur : le miroir rond de la salle. Une photo cadrée dans un disque, cerclée d'un filet cuivre.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  sizes: string;
+  widths?: number[];
+  priorite?: boolean;
+  position?: string;
+  nom?: string; // view-transition-name
+  class?: string;
+  forme?: 'disque' | 'arche';
+}
+const { src, alt, sizes, widths = [320, 480, 640, 800, 960], priorite = false, position = '50% 50%', nom, class: cls = '', forme = 'disque' } = Astro.props;
+const w = widths.filter((x) => x <= src.width);
+---
+<div class:list={['miroir', `miroir--${forme}`, cls]} style={nom ? `view-transition-name:${nom}` : undefined}>
+  <div class="miroir__verre">
+    <Picture
+      src={src}
+      alt={alt}
+      widths={w.length ? w : [src.width]}
+      sizes={sizes}
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      quality={68}
+      loading={priorite ? 'eager' : 'lazy'}
+      fetchpriority={priorite ? 'high' : undefined}
+      decoding={priorite ? 'sync' : 'async'}
+      style={`object-position:${position}`}
+    />
+  </div>
+</div>

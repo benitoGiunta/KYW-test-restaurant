@@ -1,0 +1,13 @@
+# Médaillon faïencé
+
+*Philosophie de direction artistique (canvas-design), écrite avant l'affiche-concept et avant le code.*
+
+**L'espace comme une salle de miroirs ronds.** Le mouvement part d'une seule forme parfaite, le disque, répétée jusqu'à devenir architecture. Chaque surface est un mur plat et silencieux percé d'ouvertures circulaires : des hublots qui ne décorent pas, mais cadrent. Ce qui se trouve derrière le disque (une matière, un geste, une lumière) est toujours plus important que le disque lui-même. Le vide autour de chaque médaillon est mesuré au millimètre, travaillé avec une patience d'artisan, pour que l'œil sache exactement où se poser et pourquoi.
+
+**Couleur et matière : la faïence et le métal.** Deux matières seulement dialoguent. Un émail froid et profond, bleu-vert de carreau glacé, posé en grands aplats comme un mur carrelé à la main ; et un métal chaud, cuivre martelé, qui n'apparaît qu'en filets, en anneaux, en points lumineux. Le reste est un plâtre clair, minéral, presque neutre, qui laisse respirer les deux. Aucune couleur n'est ajoutée pour faire joli : chaque teinte est prélevée, dosée, vérifiée, comme le ferait un émailleur au sommet de son art qui recommence une cuisson pour un demi-ton.
+
+**Échelle et rythme : la tesselle et l'orbe.** Le rythme naît du contraste entre l'infiniment répété et l'unique. D'un côté une trame serrée de petites tesselles hexagonales, alignées avec une rigueur maniaque, qui donne au mur sa vibration ; de l'autre un très grand disque, seul, qui arrête le regard. Entre les deux, des anneaux concentriques fins comme un trait de burin mesurent la distance. La répétition n'est jamais mécanique : elle est le fruit d'heures d'ajustement, chaque intervalle pesé jusqu'à paraître inévitable.
+
+**Composition et équilibre : le reflet décentré.** Rien n'est centré par paresse. Le grand disque glisse vers un bord, déborde presque, et trouve son contrepoids dans un petit point de métal à l'opposé. La composition se lit comme un intérieur vu dans un miroir : légèrement décalée, lumineuse sur un côté, sombre de l'autre. L'équilibre est tendu, jamais statique, et chaque alignement porte la marque d'une exécution de maître qui a refusé dix versions avant celle-ci.
+
+**Hiérarchie : le texte comme une enseigne.** Les mots sont rares et se comportent comme des lettres découpées dans le métal : capitales géométriques fines, largement espacées, posées en bord de composition. Ils ne racontent pas, ils signent. Une seule ligne suffit, petite, précise, en retrait. Tout le sens passe par la forme, la matière et l'intervalle ; le texte n'est que l'étiquette discrète d'un objet minutieusement façonné, le produit d'une expertise profonde et d'un soin obsessionnel.

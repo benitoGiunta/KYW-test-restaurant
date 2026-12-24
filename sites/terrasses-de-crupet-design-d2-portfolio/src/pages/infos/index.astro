@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import Miroir from '../../components/Miroir.astro';
+import { R, telHref, adresseLigne, communeLigne, horaires, itineraire } from '../../data/site';
+import enseigne from '../../assets/photos/03-enseigne-entree.jpg';
+import drone from '../../assets/photos/02-facade-vue-drone.jpg';
+---
+<Base titre="Infos pratiques" page="infos" og="infos" description={`Horaires, adresse et réservation des ${R.nom} : ${adresseLigne}, ${communeLigne}. Ouvert tous les jours midi et soir. Téléphone ${R.telephone}.`}>
+  <section class="heros heros--page" aria-labelledby="titre-infos">
+    <div class="heros__texte">
+      <p class="libelle">Infos pratiques</p>
+      <h1 id="titre-infos">Venir, réserver</h1>
+      <p class="heros__lead">{adresseLigne}, {communeLigne}.</p>
+      <div class="heros__actions">
+        <a class="bouton bouton--plein" href={R.reservation.url} rel="noopener">Réserver en ligne <span class="bouton__fleche" aria-hidden="true">→</span></a>
+        <a class="bouton bouton--creux" href={telHref}>{R.telephone}</a>
+      </div>
+      <p class="heros__note">Réservation au restaurant ou au chalet d’hiver.</p>
+    </div>
+    <div class="heros__visuel">
+      <Miroir src={enseigne} alt="Entrée de la maison : enseigne « Les Terrasses de Crupet » sur la pierre, double porte en bois au médaillon" sizes="(max-width: 760px) 82vw, 48vw" widths={[400, 600, 675]} priorite position="50% 28%" nom="miroir" />
+    </div>
+  </section>
+
+  <section class="section--alt">
+    <div class="conteneur infos-grille">
+      <div>
+        <p class="libelle">Horaires</p>
+        <h2 class="grand-chiffre" style="font-family:var(--f-titre)">Midi et soir, tous les jours</h2>
+        <table class="horaires">
+          <caption class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Horaires d’ouverture</caption>
+          <tbody>
+            {horaires.map((h, i) => (
+              <tr data-jour={i}>
+                <th scope="row">{h.jour}</th>
+                <td>{h.plages.join(' · ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="coord">
+        <div>
+          <h2>Réserver</h2>
+          <p><a class="lien" href={R.reservation.url} rel="noopener">Réservation en ligne</a></p>
+          <p>Par téléphone : <a class="lien" href={telHref}>{R.telephone}</a></p>
+          <p>Par courriel : <a class="lien" href={`mailto:${R.email}`}>{R.email}</a></p>
+        </div>
+        <div>
+          <h2>Nous suivre</h2>
+          <p>
+            {R.reseaux.instagram && <a class="lien" href={R.reseaux.instagram} rel="noopener">Instagram</a>}
+            {R.reseaux.instagram && R.reseaux.facebook && <span aria-hidden="true">&nbsp;·&nbsp;</span>}
+            {R.reseaux.facebook && <a class="lien" href={R.reseaux.facebook} rel="noopener">Facebook</a>}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="acces" aria-labelledby="t-acces">
+    <div class="conteneur acces">
+      <div class="intro">
+        <p class="libelle">Accès</p>
+        <h2 id="t-acces">Au cœur du village de Crupet</h2>
+        <p class="grand-chiffre" style="margin-top:var(--spacing-md)">{adresseLigne}<br />{communeLigne}</p>
+        <p style="margin-top:var(--spacing-md)"><a class="bouton bouton--creux" href={itineraire} rel="noopener">Ouvrir l’itinéraire <span class="bouton__fleche" aria-hidden="true">→</span></a></p>
+      </div>
+      <Miroir src={drone} alt="Vue aérienne de la maison en pierre et de sa terrasse, au bord d’une rue du village" sizes="(max-width: 760px) 84vw, 44vw" widths={[400, 600, 800]} position="45% 50%" />
+    </div>
+  </section>
+  <script is:inline>
+    // Met en avant le jour courant (amélioration progressive ; sans JS, le tableau reste complet).
+    (function () { var j = (new Date().getDay() + 6) % 7; var tr = document.querySelector('.horaires tr[data-jour="' + j + '"]'); if (tr) tr.setAttribute('data-aujourdhui', ''); })();
+  </script>
+</Base>

@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Cover from '../components/Cover.astro';
+import Plate from '../components/Plate.astro';
+import Ledger from '../components/Ledger.astro';
+import Medallion from '../components/Medallion.astro';
+import { resto, plat, telHref } from '../data/resto';
+import salle from '../assets/07-salle-banquette-fenetres.jpg';
+import service from '../assets/14-plat-viande-service-table.jpg';
+import miroirs from '../assets/06-salle-banquette-miroirs.jpg';
+import bar from '../assets/10-bar-carrelage-vert.jpg';
+import terrasse from '../assets/04-terrasse-tables.jpg';
+import chalet from '../assets/20-chalet-hiver-table.jpg';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const classiques = ['Carbonnade', 'Poule au riz', 'Os à moelle', 'Fondus au fromage', 'Pavé de bœuf']
+  .map((n) => plat(n))
+  .filter((p) => p !== undefined)
+  .map((p) => ({ nom: p!.nom, valeur: p!.prix, description: p!.description }));
+const lieux = [
+  { src: miroirs, alt: 'Salle : banquette sarcelle, miroirs ronds et fauteuils cuivre', caption: 'La salle aux miroirs ronds', focal: '45% 50%' },
+  { src: bar, alt: 'Comptoir en carreaux hexagonaux verts, verres suspendus, médaillon T au mur', caption: 'Le comptoir', focal: '35% 60%' },
+  { src: terrasse, alt: 'Terrasse couverte, longues tables dressées et chaises métal', caption: 'La terrasse', focal: '35% 65%' },
+  { src: chalet, alt: "Table dressée dans le chalet d'hiver en bois, rideaux rouges", caption: "Le chalet d'hiver", focal: '45% 70%' },
+];
+---
+<Base title={`${resto.nom} · brasserie à Crupet`} description={`${resto.nom} : ${resto.baseline} Brasserie familiale, Rue Basse 13 à Crupet.`} page="accueil">
+  <Cover title={resto.nom} image={salle} alt="La salle : banquette de velours sarcelle, miroirs ronds, fauteuils cuivre et tables dressées sur sets ovales" focal="60% 60%" big>
+    <p class="cover__lead">{resto.baseline}</p>
+    <p class="cover__meta">Brasserie familiale · Rue Basse 13, Crupet</p>
+    <p class="actions">
+      <a class="btn btn--cover" href={resto.reservation.url} rel="noopener">Réserver une table</a>
+      <a class="btn-link btn-link--cover" href={telHref}>{resto.telephone}</a>
+    </p>
+  </Cover>
+
+  <section class="sheet spread spread--ledger" aria-labelledby="classiques">
+    <div class="spread__text">
+      <h2 id="classiques" class="section-title">Quelques classiques de la carte</h2>
+      <p class="lede">Cuisine de terroir généreuse et plats à partager.</p>
+      <Ledger lignes={classiques} />
+      <p><a class="btn-link" href={`${base}carte/`}>Toute la carte</a></p>
+    </div>
+    <Plate class="spread__plate" src={service} alt="Assiette servie à table : viande tranchée et pommes de terre, verres à vin" ratio="4/5" focal="45% 45%" sizes="(min-width: 900px) 460px, 100vw" />
+  </section>
+
+  <section class="sheet strip" aria-labelledby="lieux">
+    <h2 id="lieux" class="section-title">Salle, comptoir, terrasse, chalet</h2>
+    <ul class="strip__list" role="list">
+      {lieux.map((l) => (
+        <li><Plate src={l.src} alt={l.alt} ratio="4/5" focal={l.focal} caption={l.caption} sizes="(min-width: 900px) 300px, 80vw" /></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="back" aria-labelledby="ouvert">
+    <Medallion />
+    <div class="back__text">
+      <h2 id="ouvert" class="back__title">Ouvert tous les jours, midi et soir</h2>
+      <p>Réservez en ligne ou par téléphone. On peut aussi réserver une table dans le chalet d'hiver.</p>
+      <p class="actions">
+        <a class="btn btn--cover" href={resto.reservation.url} rel="noopener">Réserver une table</a>
+        <a class="btn-link btn-link--cover" href={telHref}>{resto.telephone}</a>
+      </p>
+    </div>
+  </section>
+</Base>
