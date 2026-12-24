@@ -1,14 +1,18 @@
 ---
 // Le fil de la Meuse : une seule ligne d'eau. Tracée au défilement (src/motion/fil.ts), un point la suit,
 // un courant lent la parcourt au repos. Sans JS ou en mouvement réduit : la ligne est peinte, rien ne bouge.
-interface Props { intro?: boolean }
-const { intro = false } = Astro.props;
-const d = 'M0 52 C 180 52 240 18 420 22 S 700 78 900 72 S 1180 30 1440 40';
+interface Props { intro?: boolean; vertical?: boolean }
+const { intro = false, vertical = false } = Astro.props;
+// Vertical : le fil descend le long de la liste des matières.
+const d = vertical
+  ? 'M20 0 C 20 90 32 120 30 200 S 10 320 12 420 S 32 540 28 650 S 10 780 14 870 S 20 960 20 1000'
+  : 'M0 52 C 180 52 240 18 420 22 S 700 78 900 72 S 1180 30 1440 40';
+const box = vertical ? '0 0 40 1000' : '0 0 1440 90';
 ---
-<div class="fil" data-fil={intro ? 'intro' : 'scroll'} aria-hidden="true">
-  <svg viewBox="0 0 1440 90" preserveAspectRatio="none" focusable="false">
-    <path class="fil__trace" d={d} pathLength="1" vector-effect="non-scaling-stroke" />
-    <path class="fil__courant" d={d} pathLength="1" vector-effect="non-scaling-stroke" />
+<div class={vertical ? 'fil fil--vertical' : 'fil'} data-fil={intro ? 'intro' : 'scroll'} aria-hidden="true">
+  <svg viewBox={box} preserveAspectRatio="none" focusable="false">
+    <path class="fil__trace" d={d} pathLength="1" vector-effect={vertical ? undefined : 'non-scaling-stroke'} />
+    <path class="fil__courant" d={d} pathLength="1" vector-effect={vertical ? undefined : 'non-scaling-stroke'} />
   </svg>
   <span class="fil__point"></span>
 </div>

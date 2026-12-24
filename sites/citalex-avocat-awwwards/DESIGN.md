@@ -109,3 +109,8 @@ Test de généricité : un hero centré avec grille de cartes à icônes serait 
 - [x] 53 à 60 : `.shots/audit.txt` 0 FAIL ; grep déontologie et robots relus (RAPPORT.md).
 - [ ] 61, 62 : pas de critique neuf (auto-notation, non indépendante).
 - [x] 63 : écarts justifiés et accessoire retiré (fil de la 404).
+
+## Révision 1
+- Signature : en plus des fils horizontaux (désormais aussi de part et d'autre de la section des avocates), un fil vertical descend le long de la liste des matières, avec un repère par matière. Raison : la signature était imperceptible sur l'accueil.
+- Liste des matières alignée sur toute la largeur (retrait alterné retiré).
+- Aucun formulaire ni renvoi vers l'ancien site : contact par téléphone.

@@ -11,7 +11,6 @@ export const cabinet = {
   ville: 'Namur',
   tel: '081\u00a023\u00a001\u00a007', // contactez-nous.txt
   telHref: 'tel:+3281230107',
-  formulaire: `${SITE_ACTUEL}/page/contactez-nous.html`,
   siteActuel: SITE_ACTUEL,
   plan: 'https://www.openstreetmap.org/search?query=Avenue%20Baron%20Louis%20Huart%2029%2C%205000%20Namur',
   annuaire: 'https://avocats.be/trouver-une-avocate',

@@ -25,8 +25,9 @@ function paint(f: Fil) {
   f.trace.style.strokeDashoffset = String(o);
   const tete = Math.max(0, 1 - o);
   const pt = f.trace.getPointAtLength(tete * f.total);
-  f.point.style.left = `${(pt.x / 1440) * 100}%`;
-  f.point.style.top = `${(pt.y / 90) * 100}%`;
+  const box = (f.trace.ownerSVGElement as SVGSVGElement).viewBox.baseVal;
+  f.point.style.left = `${(pt.x / box.width) * 100}%`;
+  f.point.style.top = `${(pt.y / box.height) * 100}%`;
   f.root.classList.toggle('is-trace', f.p >= 0.995);
   f.root.classList.toggle('is-en-cours', f.p > 0.001 && f.p < 0.995);
 }
@@ -80,7 +81,11 @@ export function setupFil() {
       } else {
         tweens.push(gsap.to(f, {
           p: 1, ease: 'none', onUpdate: () => paint(f),
-          scrollTrigger: { trigger: root, start: 'top 92%', end: 'bottom 62%', scrub: 0.6, invalidateOnRefresh: true },
+          scrollTrigger: {
+            trigger: root, scrub: 0.6, invalidateOnRefresh: true,
+            start: root.classList.contains('fil--vertical') ? 'top 75%' : 'top 92%',
+            end: root.classList.contains('fil--vertical') ? 'bottom 60%' : 'bottom 62%',
+          },
         }));
       }
     });

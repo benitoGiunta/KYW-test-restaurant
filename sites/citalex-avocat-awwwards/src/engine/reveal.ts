@@ -24,6 +24,8 @@ function splitTween(el: HTMLElement, isIntro: boolean) {
   SplitText.create(el, {
     type: type === 'lines' ? 'lines' : `lines,${type}`,
     mask: 'lines',
+    // aria-label est interdit sur un <p> (axe aria-prohibited-attr) : lignes et mots restent lisibles tels quels.
+    aria: type === 'chars' ? 'auto' : 'none',
     autoSplit: true,
     linesClass: 'split-line',
     onSplit(self) {
