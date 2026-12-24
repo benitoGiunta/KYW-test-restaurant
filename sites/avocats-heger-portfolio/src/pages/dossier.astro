@@ -10,7 +10,7 @@ const c = site.cabinet;
   <Entete titre="Exposer votre dossier" chapo="Quelques lignes suffisent. La validation prépare un e-mail dans votre messagerie ; rien n’est envoyé par ce site." />
   <section class="section" style="padding-top: 0" data-pesee>
     <div class="wrap col">
-      <form class="form" data-rdv data-prerempli data-email={c.email}>
+      <form class="form" action={`mailto:${c.email}`} method="post" enctype="text/plain" data-rdv data-prerempli data-email={c.email}>
         <div class="form__deux">
           <label>Vous êtes <select name="profil"><option>un particulier</option><option>une entreprise</option></select></label>
           <label>Matière <select name="matiere"><option value="">Je ne sais pas</option>{site.matieres.map((m) => <option value={m.id}>{m.nom}</option>)}</select></label>
@@ -42,6 +42,7 @@ const c = site.cabinet;
           <button class="btn btn--primary" type="submit">Préparer l’e-mail</button>
           <a class="btn" href={telHref()}>Appeler le {c.telephone}</a>
         </div>
+        <p class="form__statut" role="status" data-statut></p>
       </form>
     </div>
   </section>
@@ -56,6 +57,8 @@ const c = site.cabinet;
       ev.preventDefault();
       const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
       location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Exposé de dossier')}&body=${encodeURIComponent(corps)}`;
+      const statut = form.querySelector('[data-statut]');
+      if (statut) statut.textContent = `Votre messagerie s’ouvre avec votre texte : relisez-le et envoyez-le vous-même. Si rien ne s’ouvre, écrivez à ${form.dataset.email} ou appelez le cabinet.`;
     };
     form.addEventListener('submit', envoyer);
     return () => form.removeEventListener('submit', envoyer);
