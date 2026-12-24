@@ -1,0 +1,1 @@
+- 2026-12-24 recherche-cabinet (humblet-avocats) : l'URL de recherche par nom d'avocats.be (/fr/lawyer-search) répond 404 en curl ; ne pas y compter pour vérifier barreau et agréments.
