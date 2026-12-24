@@ -30,7 +30,7 @@ Choisi : l'esperluette (test de l'échange : la phrase suppose deux noms, la ré
 - Palette : `ground` #eaefee (gris de pierre), `ink` #2a2030 (prune assombrie), `muted` #574d5f, `line` rgb(42 32 48 / 0.24), `accent` #41bbbf (turquoise du site, en aplat seulement, texte encre dessus), `curtain` #544a59 (prune du site). Références : les deux fiches du site actuel.
 - Typo : Boska (400, italique pour le &) en titres ; Switzer (400, 600) en texte et interface. Échelle fluide `--t-mega` à `--t-xs`, corps 17 à 19 px.
 - Grille 12 colonnes (6 au téléphone), lignes fortes : gouttière gauche, couture 7/12. Rayon 0.
-- Mouvement prévu (phase 2) : easing `out` et `inOut` de l'engine, 0,6 à 1,1 s. Hovers : boutons (remplissage prune), lignes du registre (teinte de l'avocate), liens (soulignement). Repos : immobile, choix assumé (public sous tension).
+- Mouvement (phase 2, fait) : easing `out`, `inOut`, `soft` de l'engine (une famille expo/power3), 0,3 à 1,3 s. Hovers : boutons et lignes du registre (remplissage depuis le côté du pointeur, prune ou teinte de l'avocate), navigation et grand numéro (trait tiré), liens dans le texte (soulignés au repos, bande au survol). Repos : l'esperluette seule respire (± 1,5 degré, 3 px, pointeur ± 5 degrés), rien d'autre ne bouge ; décision révisée en phase 2 (le signe de liaison vit, le texte reste immobile pour un public sous tension).
 - Composition (familles) :
 ```
 Accueil : [titre / CTA] [duo 7|5 avec &] [registre] [numéro en affiche] [pied : les deux noms]
@@ -60,3 +60,32 @@ Rendez-vous : [titre] [numéro] [venir] [honoraires]
 - [x] 16. Une famille de section au plus une fois par page : § Composition.
 - [x] 17. Hero en 3 s : mesure 1280x720, CTA bas à 333 px.
 - [x] 18. Mobile 390 recomposé : `base.css` @media, débordement 0 sur 6 pages.
+
+## Sur-utilisation de la skill (phase 2)
+- [x] 19. Menu mobile accessible : `src/motion/menu.ts` (aria-expanded, panneau plein écran `motion.css` § Menu, Tab bouclé sur bouton + liens, Échap rend le focus au bouton) ; test Playwright 390 : `menu true | tab … > Fermer > Matières`, après Échap `false menu-btn`.
+- [x] 20. Engine verbatim (`src/engine/*`), `astro.ts`, `transition:persist="curtain"` sur `#curtain` (`Base.astro`), `transition:animate="none"` sur `<html>` ; pas de `#gl` ni `#cursor` (aucun GL, pas de suiveur).
+- [x] 21. Une horloge : `grep -rn "addEventListener('scroll'\|requestAnimationFrame" src` hors `src/engine/` = 0 ; idle et pilote sur `gsap.ticker` (`idle.ts`, `esperluette.ts`).
+- [x] 22. Code de page dans `onPage()` avec nettoyage : `esperluette.ts`, `remplir.ts`, `menu.ts` (retours de nettoyage).
+- [x] 23. Aucune CSS `transform` sur élément GSAP : GSAP n'écrit que `--joint` (`.duo`), `--fr/--fx/--fy` (boutons, registre) et les pans du rideau (`.couture__g/d`, `.couture__signe`, sans règle transform) ; le seul `transform` CSS est `.skip-link`.
+- [x] 24. Module pilote `src/motion/esperluette.ts` : progression du duo (ScrollTrigger), pointeur (`idle.x/y`), `startIdle()` (`idle.ts`) appelé depuis `setup.ts`.
+- [x] 25. Loader : non (décision Concept Card), aucun `#loader` ni `role="status"`.
+- [x] 26. Transition du concept `src/motion/couture.ts` : les pans turquoise et prune se ferment sur la couture 7/12 (0,75 s + signe 0,45 s à 0,35 s = 0,8 s), puis s'écartent (0,9 s) ; réduit : fondu engine 0,2 s sur les pans réunis.
+- [x] 27. Intro : `h1[data-intro]` (SplitText lignes) + `--joint` 0 → 1 en 1,3 s dans la timeline d'intro (`esperluette.ts`) ; mesure : `--joint` = 1 à 2,2 s.
+- [x] 28. Épinglages : aucun (le duo pivote sans pin).
+- [x] 29. Repli statique : `--joint: 1` hors `.motion` (`motion.css`), capture `.shots/p2/accueil-reduit.png` (pans réunis, & posé).
+- [x] 30. Copies décoratives : les & du duo et du rideau sont `aria-hidden`, aucun titre dupliqué.
+- [x] 31. Easing `ease.out/inOut/soft` seulement ; durées du tableau Timing ; stagger des reveals de l'engine.
+- [x] 32. Trois traitements dans le verbe « relier » : remplissage depuis le pointeur (`.btn`, `.registre a`), trait tiré (nav, marque, numéro), soulignement qui monte (liens texte).
+- [x] 33. Hover sous `@media (hover: hover)`, même état sur `:focus-visible` (CSS et `remplir.ts`), états CSS hors `.motion` (`motion.css`).
+- [x] 34. Liens texte soulignés au repos : `motion.css` § Rôle 3 (trait 1 px permanent).
+- [ ] 35. `hover.*` de report.json : phase 3 (survol réel vérifié : `.btn` `is-filled`, `--fr` 150 ; ligne prune en texte clair).
+- [x] 36. Repos : esperluette sur `gsap.ticker`, en pause hors écran (onToggle) ; mesure `--rot` 8,07 puis 7,34 sans action ; `idleAt` à lire en phase 3.
+- [x] 37. Curseur natif conservé, aucun suiveur ; au toucher, `:active` remplit, rien ne dépend du survol.
+- [x] 38. Aucun blur animé, aucun box-shadow, pas de `will-change`.
+- [x] 39. Réduit : pas de Lenis (engine), pas de scrub ni d'intro (`esperluette.ts` sort), pas de loader ; mesure : 0 élément caché, `--joint` 1.
+- [x] 40. GL : sans objet, décision écrite (Concept Card) ; aucune ligne GL.
+- [x] 41. Sans objet (pas de GL).
+- [x] 44. Lien d'évitement premier, masqué hors focus (`motion.css`, bas mesuré à -16 px) ; focus 3 px `currentColor` partout (`base.css`).
+- [ ] 45. Contraste AA de chaque état : texte clair sur prune au remplissage, encre sur turquoise ; preuve report.json en phase 3.
+- [x] 46. Texte réel partout, aucun canvas.
+- [x] 47. Cibles : liens d'en-tête 44 px, bouton Menu 44 px, boutons 52 px, liens du pied 44 px (padding 0,6 rem), lignes du registre 64 px.
