@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import Phrase from '../../components/Phrase.astro';
+import Reponse from '../../components/Reponse.astro';
+import ListePhrases from '../../components/ListePhrases.astro';
+import Arche from '../../components/Arche.astro';
+import { site, avocatParId, phraseMatiere, maitre } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props;
+const p = phraseMatiere(m.id);
+const a = avocatParId(p.avocat)!;
+const qui = m.avocats.map((id) => avocatParId(id)!);
+---
+<Base title={m.nom} description={`${m.nom} chez ${site.cabinet.nom}, à Namur : ${p.texte.replace(/^./, (c) => c.toLowerCase())}.`}>
+  <Phrase texte={p.texte} pilule={p.pilule} avocat={a} surtitre={m.nom} legende={`${maitre(a)} vous répond`} />
+  <Reponse phrase={p.texte} matiere={m} avocat={a} />
+
+  <section class="section">
+    <div class="wrap douze">
+      <div class="texte7">
+        <h2 class="titre" data-split="lines">Ce que recouvre la matière au cabinet</h2>
+        <ul class="situations">{m.situations.map((s) => <li data-reveal="up">{s.texte}</li>)}</ul>
+      </div>
+      <aside class="cle" aria-label="Qui répond">
+        {qui.map((x) => (
+          <a class="cle__qui" href={u(`/avocats/${x.id}/`)}><Arche photo={x.photo} nom={x.nom} sizes="10rem" /><span class="rangee__nom">{x.nom}</span></a>
+        ))}
+      </aside>
+    </div>
+  </section>
+
+  <ListePhrases sauf={m.id} voisines={3} />
+</Base>

@@ -1,0 +1,98 @@
+---
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/site.css';
+import { ClientRouter } from 'astro:transitions';
+import KywFooter from '@kyw/footer';
+import Eau from '../components/Eau.astro';
+import { cabinet, credit, avocates, tel } from '../data/site';
+import { u, asset } from '../lib/url';
+
+interface Props { titre: string; description: string; photos?: boolean }
+const { titre, description, photos = false } = Astro.props;
+const title = `${titre} | ${cabinet.nom}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(asset('og.jpg'), Astro.site).href;
+const nav = [['Matières', 'matieres/'], ['Cabinet', 'cabinet/'], ['Honoraires', 'honoraires/'], ['Rendez-vous', 'rendez-vous/']];
+const ici = Astro.url.pathname.replace(/\/?$/, '/');
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'LegalService', name: cabinet.nom,
+  url: new URL(u(''), Astro.site).href, telephone: avocates.map((a) => a.tel), email: avocates.map((a) => a.email), image: og,
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: cabinet.cp, addressLocality: cabinet.commune, addressCountry: 'BE' },
+  openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '17:00' },
+  employee: avocates.map((a) => ({ '@type': 'Person', name: a.nom, jobTitle: 'Avocat' })),
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#f2f7f6" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+  <link rel="icon" type="image/png" sizes="32x32" href={asset('favicon-32.png')} />
+  <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+  <link rel="sitemap" href={asset('sitemap-index.xml')} />
+  <link rel="preload" href={asset('fonts/gambetta-500-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={asset('fonts/switzer-400-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  <script is:inline>document.documentElement.classList.add('js'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');</script>
+  <ClientRouter fallback="swap" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <div id="curtain" aria-hidden="true" transition:persist><div class="curtain__panel"><svg class="curtain__vague" viewBox="0 0 1440 80" preserveAspectRatio="none" focusable="false"><path d="M0 40C240 6 480 6 720 40S1200 74 1440 40V80H0Z"/></svg></div></div>
+  <header class="entete wrap">
+    <a class="marque" href={u('')}><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="#0c335a" d="M0 0v10h10Z"/><path fill="#14b299" d="M0 0h10L5 5Z"/></svg>{cabinet.nom}</a>
+    <nav class="nav" aria-label="Navigation principale">
+      <ul>{nav.map(([t, h]) => <li><a href={u(h)} aria-current={ici === u(h) ? 'page' : undefined}>{t}</a></li>)}</ul>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+      <div class="menu__tete wrap"><span class="marque" aria-hidden="true">{cabinet.nom}</span><button class="menu__fermer" type="button">Fermer</button></div>
+      <ul class="menu__liens wrap">
+        <li><a href={u('')} aria-current={ici === u('') ? 'page' : undefined}>Accueil</a></li>
+        {nav.map(([t, h]) => <li><a href={u(h)} aria-current={ici === u(h) ? 'page' : undefined}>{t}</a></li>)}
+      </ul>
+      <div class="menu__appels wrap">{avocates.map((a) => <a class="btn btn--clair" href={tel(a.tel)}>Appeler Me&nbsp;{a.nom.split(' ')[1]}<small class="chiffres">{a.tel}</small></a>)}</div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"><slot /></main>
+  <Eau />
+  <section class="talon fond-eau wrap grille" aria-labelledby="talon-titre">
+    <h2 id="talon-titre" data-split="lines">Parlons-en</h2>
+    {avocates.map((a) => (
+      <div>
+        <p>Me&nbsp;{a.nom}</p>
+        <a class="chiffres chapo" href={tel(a.tel)}>{a.tel}</a><br />
+        <a href={`mailto:${a.email}`}>{a.email}</a>
+      </div>
+    ))}
+    <div>
+      <address>{cabinet.rue}<br />{cabinet.cp} {cabinet.commune}</address>
+      <p>{cabinet.horaires}</p>
+    </div>
+    <p class="bas">
+      <a href={u('mentions/')}>Mentions légales et confidentialité</a>
+      {photos && <span>{credit}</span>}
+    </p>
+  </section>
+  <KywFooter base={import.meta.env.BASE_URL} />
+  <script>
+    import { start } from '../engine/astro';
+    import { setup } from '../motion/setup';
+    start(setup);
+  </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+---
+import KywFooter from '@kyw/footer';
+import { cabinet, url } from '../data/site';
+interface Props { title: string; description: string; page?: string; accueil?: boolean }
+const { title, description, page = '', accueil = false } = Astro.props;
+const liens = [
+  ['#matieres', 'Matières'], ['notre-philosophie/', 'Notre vision'], ['#avocates', 'Avocates'],
+  ['formations-et-informations/', 'Liens utiles'], ['#contact', 'Contact'],
+];
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b3259">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Raleway:wght@300;500;600&display=swap">
+  <link rel="icon" type="image/png" href={url('photos/logo.png')}>
+  <script is:inline>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href={url()} aria-label={`${cabinet.nom}, accueil`}><img src={url('photos/logo.png')} alt="" width="191" height="182">{cabinet.nom}</a>
+      <button type="button" class="menu-btn" popovertarget="menu">Menu</button>
+      <nav id="menu" popover aria-label="Navigation principale">
+        <ul>
+          {liens.map(([h, t]) => (
+            <li><a href={h.startsWith('#') ? url() + h : url(h)} aria-current={h === page ? 'page' : undefined}>{t}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="contenu" tabindex="-1">
+    {!accueil && <div class="cut cut--page" aria-hidden="true"></div>}
+    <slot />
+  </main>
+  <footer class="foot">
+    <div class="wrap">
+      <p class="mast">{cabinet.nom}</p>
+      <div class="cols">
+        <p>{cabinet.rue}<br>{cabinet.ville}</p>
+        <p>{cabinet.heures.jours}<br>de {cabinet.heures.plage}</p>
+        <p><a class="tap" href={url('mentions-legales/')}>Mentions légales</a><br><a class="tap" href={url('politique-de-confidentialite/')}>Protection des données</a></p>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+  <script is:inline>
+    (() => {
+      // Le menu se ferme quand on suit une ancre, ou quand la fenêtre repasse au bureau
+      const menu = document.getElementById('menu');
+      const fermer = () => { if (menu.matches?.('[popover]') && menu.hidePopover) try { menu.hidePopover(); } catch {} };
+      menu.addEventListener('click', (e) => { if (e.target.closest('a')) fermer(); });
+      matchMedia('(min-width: 60.01rem)').addEventListener('change', fermer);
+      // Un seul reveal : la diagonale se trace à son entrée à l'écran
+      const cut = document.querySelector('.cut');
+      if (!cut || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      cut.classList.add('is-pre');
+      const vue = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        vue.disconnect();
+        requestAnimationFrame(() => cut.classList.remove('is-pre'));
+      });
+
+      vue.observe(cut);
+    })();
+  </script>
+</body>
+</html>
+<style is:global>
+  @import "../styles/page.css";
+</style>

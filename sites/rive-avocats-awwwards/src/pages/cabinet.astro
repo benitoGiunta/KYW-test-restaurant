@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Titre from '../components/Titre.astro';
+import richir from '../assets/photos/richir.jpg';
+import velle from '../assets/photos/velle.jpg';
+import gribomont from '../assets/photos/gribomont.jpg';
+import gilloteaux from '../assets/photos/gilloteaux.jpg';
+import { cabinet, avocates, equipe, engagements, tel } from '../data/site';
+const photos: Record<string, ImageMetadata> = { richir, velle, gribomont, gilloteaux };
+---
+<Base titre="Le cabinet et l’équipe" description="L’équipe de Rive Avocats à Namur : Me Juliette Richir et Me Violaine Velle, avocates associées, leurs collaboratrices, une juriste et une assistante sociale." photos>
+  <Titre titre="Le cabinet" chapo={cabinet.histoire} />
+  <section class="wrap grille portraits" aria-label="Avocates associées">
+    {avocates.map((a, i) => (
+      <article class={`portrait portrait--${i ? 'b' : 'a'}`} id={a.id}>
+        <Image src={photos[a.id]} alt={`Portrait de Me ${a.nom}`} widths={[400, 500, 800]} sizes="(max-width: 800px) 100vw, 40vw" loading={i ? 'lazy' : 'eager'} data-reveal="clip" data-intro={i ? undefined : true} data-delay={i ? undefined : '0.3'} />
+        <h2 class="h3">{a.nom}</h2>
+        <p class="doux">{a.titre}</p>
+        {a.bio.map((b) => <p>{b}</p>)}
+        <dl class="fiche">
+          <dt>Matières</dt><dd>{a.matieres.join(', ')}</dd>
+          {a.langues && <><dt>Langues</dt><dd>{a.langues}</dd></>}
+          <dt>Formation</dt>{a.formation.map((f) => <dd>{f}</dd>)}
+        </dl>
+        <div class="actions"><a class="btn" href={tel(a.tel)}><span class="chiffres">{a.tel}</span></a><a class="btn btn--clair" href={`mailto:${a.email}`}>Écrire un e-mail</a></div>
+      </article>
+    ))}
+  </section>
+  <section class="sec wrap" aria-labelledby="autour">
+    <h2 id="autour" data-split="lines">Autour d’elles</h2>
+    <ul class="equipe">
+      {equipe.map((p) => (
+        <li id={p.id}>
+          {photos[p.id]
+            ? <div class="vignette"><Image src={photos[p.id]} alt={`Portrait de ${p.nom}`} width={267} /></div>
+            : <div class="vignette" aria-hidden="true">{p.initiales}</div>}
+          <h3>{p.nom}</h3>
+          <p class="doux">{p.titre}</p>
+          {p.email && <a href={`mailto:${p.email}`}>{p.email}</a>}
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="sec fond-eau wrap grille duo-texte" aria-labelledby="facon">
+    <h2 id="facon" data-split="lines">Notre façon de travailler</h2>
+    <div><p class="chapo">Nous vous expliquons les enjeux de votre procédure de manière claire, pour que vous décidiez en connaissance de cause.</p></div>
+    <ul class="engagements">{engagements.map((e, i) => <li data-reveal="up" data-delay={String(i * 0.08)}><h3>{e.titre}</h3><p>{e.texte}</p></li>)}</ul>
+  </section>
+</Base>

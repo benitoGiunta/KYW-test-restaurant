@@ -1,0 +1,69 @@
+---
+// Appeler ou demander un rendez-vous. Formulaire sans envoi : mailto, aucune donnée ne part du site.
+import Base from '../layouts/Base.astro';
+import Ecran from '../components/Ecran.astro';
+import { site, messages, matieres, matiereDe, adresseLigne, telHref, telAffiche, horairesLigne } from '../data/site';
+const c = site.cabinet;
+const prefill = Object.fromEntries(messages.map((m) => [m.slug, { matiere: matiereDe(m.matiere).nom }]));
+---
+<Base title="Appeler ou prendre rendez-vous" description="Appelez le cabinet Avocats Evrard au 083 611 081 ou demandez un rendez-vous à Assesse ou à Namur.">
+  <Ecran lignes={['Appeler', telAffiche()]} label={`Appeler le ${telAffiche()}`} />
+  <section class="ligne ligne--jaune">
+    <div class="tri">
+      <h2 class="titre" style="grid-column: 1 / -1"><a href={telHref()} style="text-decoration: none">{telAffiche()}</a></h2>
+      <p class="lead">{horairesLigne()}.</p>
+      <p><a class="btn btn--appel" href={telHref()}>Appeler le cabinet</a></p>
+    </div>
+  </section>
+  <section class="ligne">
+    <div class="tri">
+      <div class="stack">
+        <h2 class="titre titre--l">Demander un rendez-vous</h2>
+        <p class="muted">La validation prépare un e-mail dans votre messagerie ; rien n’est envoyé par le site.</p>
+      </div>
+      <form class="form tri__2" data-rdv data-email={c.email} data-prefill={JSON.stringify(prefill)}>
+        <label>Matière<select name="matiere">{[...matieres.map((m) => m.nom), 'Je ne sais pas'].map((o) => <option>{o}</option>)}</select></label>
+        <label>Cabinet souhaité<select name="lieu">{c.adresses.map((a) => <option>{a.commune}</option>)}</select></label>
+        <label>Date d’audience, le cas échéant<input type="date" name="date_audience" /></label>
+        <label>Objet de votre demande<textarea name="message" rows="4" required></textarea></label>
+        <label>Nom<input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Téléphone<input type="tel" name="telephone" autocomplete="tel" required /></label>
+        <p class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+        <div class="actions" style="margin-top: 0"><button class="btn btn--appel" type="submit">Préparer l’e-mail</button></div>
+        <p class="retour" role="status" data-retour hidden>Votre messagerie s’ouvre avec le message préparé : il ne part que lorsque vous l’envoyez. Si rien ne s’ouvre, écrivez à <a class="link" href={`mailto:${c.email}`}>{c.email}</a> ou appelez le <a class="link" href={telHref()}>{telAffiche()}</a>.</p>
+      </form>
+    </div>
+  </section>
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">Comment cela se passe</h2>
+      <ol class="rangs etapes" data-etapes>
+        <li><div class="rang"><strong>Vous prenez contact</strong><br /><span class="muted">Par téléphone, par le formulaire ou par e-mail.</span></div></li>
+        <li><div class="rang"><strong>Le dossier est examiné</strong><br /><span class="muted">{site.relation[0]}</span></div></li>
+        <li><div class="rang"><strong>Vous êtes tenu informé</strong><br /><span class="muted">{site.relation[1]}</span></div></li>
+      </ol>
+      <div class="stack"><h3 class="sous">Où</h3><ul class="rangs">{c.adresses.map((a) => <li><div class="rang">{adresseLigne(a)}</div></li>)}</ul></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const slug = new URLSearchParams(location.search).get('message');
+    const p = slug ? JSON.parse(form.dataset.prefill!)[slug] : null;
+    const sel = form.querySelector<HTMLSelectElement>('[name=matiere]');
+    if (p && sel) sel.value = p.matiere;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const noms: Record<string, string> = { matiere: 'Matière', lieu: 'Cabinet souhaité', date_audience: 'Date d’audience', message: 'Objet de la demande', nom: 'Nom', telephone: 'Téléphone' };
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${noms[k] ?? k} : ${k === 'date_audience' ? String(v).split('-').reverse().join('/') : v}`).join('\n');
+      form.querySelector<HTMLElement>('[data-retour]')!.hidden = false;
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

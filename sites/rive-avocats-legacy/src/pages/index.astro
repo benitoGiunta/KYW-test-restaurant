@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import { avocates, equipe, matieres, etapes, aideJuridique, telLien, url } from '../data/site';
+const nomDe = (s: string) => avocates.find((a) => a.slug === s)!.nom;
+const tels = avocates.filter((a) => a.tel && a.slug);
+---
+<Base accueil title="Rive Avocats, cabinet d’avocates à Namur" description="Rive Avocats, à Namur : droit de la famille, de la jeunesse, des étrangers et droit pénal.">
+  <section class="hero" aria-labelledby="t-hero">
+    <div class="hero__text">
+      <h1 id="t-hero">Bienvenue chez Rive Avocats</h1>
+      <p class="lead">Chaque client est unique. L’écoute est la première étape d’une réponse juridique pertinente et humaine.</p>
+      <p>Rue Patenier 52, à Namur.</p>
+      <p><a class="btn" href="#contact">Prendre rendez-vous</a></p>
+      <p class="hero__tels">
+        {tels.map((a) => <a class="tap" href={telLien(a.tel!)}>{a.tel} ({a.nom})</a>)}
+      </p>
+    </div>
+    <figure>
+      <img src={url('photos/namur-1600.webp')} srcset={`${url('photos/namur-800.webp')} 800w, ${url('photos/namur-1600.webp')} 1200w`} sizes="(max-width: 60rem) 100vw, 58vw" alt="Vue aérienne de Namur, de la Meuse et de ses ponts" width="1200" height="900" fetchpriority="high">
+    </figure>
+  </section>
+  <div class="cut" aria-hidden="true"></div>
+
+  <section class="section" id="matieres" aria-labelledby="t-matieres">
+    <div class="wrap">
+      <h2 id="t-matieres">Nos matières</h2>
+      <p class="lead">Situation familiale complexe, conflit pénal, procédure administrative difficile&nbsp;: voici les matières pratiquées au cabinet.</p>
+      <ul class="rows">
+        {matieres.map((m) => (
+          <li class="row">
+            <h3>{m.nom}</h3>
+            <ul>{m.situations.map((s) => <li>{s}</li>)}</ul>
+            <p>{m.avocates.map((s) => <a class="tap" href={url(s + '/')}>{nomDe(s)}</a>).flatMap((el, i) => (i ? [<br />, el] : [el]))}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="t-vision">
+    <div class="wrap split">
+      <div>
+        <h2 id="t-vision">Notre philosophie</h2>
+        <p class="lead">Le cabinet est né de la volonté de deux avocates de mettre l’humain au centre de leur pratique.</p>
+        <p><a class="tap" href={url('notre-philosophie/')}>Les convictions du cabinet</a></p>
+      </div>
+      <img src={url('photos/duo.webp')} alt="Deux femmes debout devant un fond clair" width="1599" height="1066" loading="lazy">
+    </div>
+  </section>
+
+  <section class="section" id="avocates" aria-labelledby="t-avocates">
+    <div class="wrap">
+      <h2 id="t-avocates">Les avocates</h2>
+      <ul class="people">
+        {avocates.map((a) => (
+          <li class="person">
+            {a.photo
+              ? <img src={url(a.photo.src)} alt={`Portrait de ${a.nom}`} width={a.photo.w} height={a.photo.h} loading="lazy">
+              : <span class="initials" aria-hidden="true">{a.nom.split(' ').map((x) => x[0]).join('')}</span>}
+            <div>
+              <h3>{a.nom}</h3>
+              <p>{a.titre}</p>
+              {a.tel && <p><a class="tap" href={telLien(a.tel)}>{a.tel}</a></p>}
+              {a.email && <p><a class="tap" href={`mailto:${a.email}`}>{a.email}</a></p>}
+              {a.slug && <p><a class="tap" href={url(a.slug + '/')}>Voir la page de {a.nom.split(' ')[0]}</a></p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div class="others">
+        <h3>Elles travaillent aussi au cabinet</h3>
+        {equipe.map((e) => <p><strong>{e.nom}</strong>, {e.titre.charAt(0).toLowerCase() + e.titre.slice(1)}. {e.texte}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="rendez-vous" aria-labelledby="t-etapes">
+    <div class="wrap">
+      <h2 id="t-etapes">Comment se déroule la collaboration</h2>
+      <ol class="steps">
+        {etapes.map((e) => <li><h3>{e.titre}</h3><p>{e.texte}</p></li>)}
+      </ol>
+      <p class="lead">{aideJuridique}</p>
+    </div>
+  </section>
+
+  <Contact />
+</Base>

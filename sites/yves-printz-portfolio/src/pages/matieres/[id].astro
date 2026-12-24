@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { site, telHref, type Matiere } from '../../data/site';
+import { situations, tons, textes } from '../../data/situations';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: Matiere };
+const siennes = situations.filter((s) => s.matiere.id === m.id);
+const a = site.avocat;
+---
+<Base title={m.nom} description={`${m.nom} à Namur : ${m.prestations.slice(0, 4).join(', ').toLowerCase()}. Rendez-vous avec Me ${a.nom}.`}>
+  <div data-ton={tons[m.id]}>
+    <section class="entete"><div class="wrap"><h1>{m.nom}</h1><p class="lead">{m.resume}</p></div></section>
+    <section class="section">
+      <div class="wrap duo">
+        <div>
+          <h2 class="section__title">Les situations</h2>
+          <ul class="lignes">{siennes.map((s) => <li><a class="link" href={u(`/situations/${s.slug}/`)}>{s.texte}</a></li>)}</ul>
+          <h2 class="section__title" style="margin-top: calc(var(--u) * 3)">Ce que le cabinet traite</h2>
+          <ul class="lignes">{m.prestations.map((p) => <li>{p}</li>)}</ul>
+        </div>
+        <div class="carte">
+          <h2 class="panneau__q">Qui s’en occupe</h2>
+          <ul class="qui"><li><Photo src={a.vignette} alt="" /><span>Me {a.nom}</span></li></ul>
+          <p class="actions">
+            <a class="btn btn--primary" href={u(`/rendez-vous/?matiere=${m.id}`)}>{textes.rdv}</a>
+            <a class="btn" href={telHref()}>{site.cabinet.telephone}</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,103 @@
+---
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/site.css';
+import { ClientRouter } from 'astro:transitions';
+import KywFooter from '@kyw/footer';
+import { cabinet, plan } from '../data/site';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const full = `${title} | ${cabinet.nom}`;
+const nav = [['matieres/', 'Matières'], ['cabinet/', 'Le cabinet'], ['honoraires/', 'Honoraires'], ['rendez-vous/', 'Rendez-vous']];
+const ld = {
+  '@context': 'https://schema.org', '@type': 'LegalService', name: cabinet.nom, url: new URL(base, Astro.site).href,
+  telephone: '+3283611081', email: cabinet.email,
+  address: cabinet.adresses.map((a) => ({ '@type': 'PostalAddress', streetAddress: a.rue, postalCode: a.cp, addressLocality: a.ville, addressCountry: 'BE' })),
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:30', closes: '18:30' }],
+  employee: { '@type': 'Person', name: 'Olivier Evrard', jobTitle: 'Avocat' },
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={url} />
+  <meta name="theme-color" content="#17191c" />
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={url} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:image" content={new URL(u('og.png'), Astro.site).href} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Avocats Evrard, de chaque côté de la ligne" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+  <link rel="icon" href={u('favicon-32.png')} type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href={u('apple-touch-icon.png')} />
+  <link rel="sitemap" href={u('sitemap-index.xml')} />
+  <link rel="preload" href={u('fonts/overpass-100_900-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  <script is:inline>
+    document.documentElement.classList.add('js');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+  </script>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <ClientRouter fallback="swap" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <div id="curtain" aria-hidden="true" transition:persist><div class="curtain__panel"><span class="curtain__ligne"></span></div></div>
+  <header class="entete">
+    <div class="wrap entete__in">
+      <a class="marque" href={base}><span class="marque__trait" aria-hidden="true" data-avance></span>Avocats Evrard</a>
+      <nav id="menu" class="menu" aria-label="Navigation principale">
+        <span class="menu__ligne" aria-hidden="true" data-avance></span>
+        <ul>
+          {nav.map(([h, l]) => <li><a class="lien menu__item" href={u(h)} aria-current={Astro.url.pathname.includes(h) ? 'page' : undefined}>{l}</a></li>)}
+          <li class="menu__tel"><a class="lien menu__item" href={cabinet.tel.href}>Appeler le {cabinet.tel.affiche}</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--mini" href={cabinet.tel.href}><span class="sr-only">Appeler le </span><span class="btn--mini__num">{cabinet.tel.affiche}</span><span class="btn--mini__mot" aria-hidden="true">Appeler</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-btn__trait" aria-hidden="true"></span><span class="menu-btn__mot">Menu</span></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"><slot /></main>
+  <footer class="pied">
+    <div class="wrap">
+      <p class="pied__titre display">Deux cabinets,<br />une même route.</p>
+      <ul class="panneaux">
+        {cabinet.adresses.map((a) => (
+          <li>
+            <a class="panneau" href={plan(a.rue, a.cp, a.ville)} rel="noopener">
+              <span class="panneau__ville">{a.ville}</span>
+              <span>{a.rue}, {a.cp} {a.ville}</span>
+              <span class="panneau__plan">Voir le plan</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="pied__bas">
+        <p><a class="lien" href={cabinet.tel.href}>{cabinet.tel.affiche}</a></p>
+        <p><a class="lien" href={`mailto:${cabinet.email}`}>{cabinet.email}</a></p>
+        <p><a class="lien" href={u('mentions/')}>Mentions légales</a></p>
+        <p>Photos : Avocats Evrard</p>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+  <script>
+    import { start } from '../engine/astro';
+    import { setupMotion } from '../motion/setup';
+    start(setupMotion);
+  </script>
+</body>
+</html>

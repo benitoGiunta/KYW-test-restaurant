@@ -44,3 +44,10 @@ Pilotage + Couverture, compte rendu (b), revue indépendante → v2, compte rend
 - 24/12 07:00 : avocats-heger corrigé ; publication en attente (8 cabinets). Dev bds-avocats lancé (wf_365c1999-daf). En cours : brion, buy, bds. Restent : englebert-law, rive-avocats, evrard-avocat, caroline-pire, yves-printz.
 - 24/12 07:23 : limite de 5 h atteinte vers 07:00 (reset 07:20) ; workflows avocat-buy (wf_9fe89cbe-97a) et bds-avocats (wf_365c1999-daf) relancés par resumeFromRunId ; correction avocat-brion lancée. bds : identité à arbitrer (base KYN « Damien Philippot », BCE 0765526176 ; site « BDS – Avocats », BCE 0446.030.249).
 - 24/12 07:45 : avocat-brion corrigé ; publication en attente (9 cabinets). Dev englebert-law lancé (wf_df5eb79a-4a5). En cours : buy, bds, englebert. Restent : rive-avocats, evrard-avocat, caroline-pire, yves-printz.
+- 24/12 09:40 : conteneur redémarré vers 08:30 ; corrections avocat-buy finies (commit 6a2dfc75) ; dev bds-avocats et englebert-law finis.
+  Correction bds-avocats lancée ; captures englebert en cours ; dev rive-avocats lancé (wf_62bcc4cf-313). Restent : evrard-avocat, caroline-pire, yves-printz.
+  ATTENTION : après un reset --mixed, l'arbre de travail garde d'anciennes versions de fichiers d'autres sessions (agents/lecons/portfolio-*,
+  agents/portfolio-creation/workflow.js, data/portfolio-entreprise-generale-v2/) : ne jamais les ajouter ; la restauration (git checkout) est refusée par le classifieur.
+- 24/12 10:10 : bds-avocats corrigé (11 cabinets en attente de publication). Dev evrard-avocat lancé (wf_8e5f8c83-869). En cours : englebert (correction), rive (dev), evrard (dev). Restent : caroline-pire, yves-printz.
+- 24/12 10:30 : englebert-law corrigé (12 cabinets en attente de publication). Dev caroline-pire lancé (wf_c3ad8616-140). En cours : rive, evrard, caroline (dev). Reste : yves-printz.
+- 24/12 10:35 : caroline-pire hors métier (plus avocate depuis 2022) → retiré. Dev yves-printz lancé.

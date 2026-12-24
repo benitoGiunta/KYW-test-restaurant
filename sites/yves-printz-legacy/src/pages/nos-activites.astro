@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import { u, cabinet, matieres } from '../data/site';
+---
+<Base titre="Domaines d’activité | Cabinet d’avocat Yves Printz" description="Droit civil, famille, responsabilité, commercial, administratif, social et fiscal : les matières du cabinet à Namur.">
+  <Tete titre="Domaines d’activité" chapeau="Les matières que le cabinet traite, avec les situations qu’elles recouvrent." />
+  <nav class="container sommaire" aria-label="Matières">
+    <ul>{matieres.map((m) => <li><a href={`#${m.id}`}>{m.nom}</a></li>)}</ul>
+  </nav>
+  <div class="container">
+    {matieres.map((m) => (
+      <section class="matiere" data-reveal id={m.id} aria-labelledby={`t-${m.id}`}>
+        <h2 id={`t-${m.id}`}>{m.nom}</h2>
+        <div>
+          <p>{m.texte}</p>
+          <ul class="situations">{m.situations.map((s) => <li>{s}</li>)}</ul>
+        </div>
+      </section>
+    ))}
+    <p class="fin"><a class="bouton" href={u('contact/')}>Prendre rendez-vous</a> <a class="bouton bouton--trait" href={cabinet.telHref}>Appeler le {cabinet.tel}</a></p>
+  </div>
+  <script>
+    const filets = document.querySelectorAll('[data-reveal]');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      }), { rootMargin: '0px 0px -10% 0px' });
+      filets.forEach((el) => io.observe(el));
+    } else filets.forEach((el) => el.classList.add('is-in'));
+  </script>
+</Base>

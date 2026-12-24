@@ -1,0 +1,46 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import casque from '../assets/photos/04-casque-velo.jpg';
+import { cabinet, poursuivi, victime, creances } from '../data/site';
+const u = (p = '') => import.meta.env.BASE_URL.replace(/\/?$/, '/') + p;
+const groupes = [
+  { id: 'poursuivi', titre: 'Vous êtes poursuivi', liste: poursuivi },
+  { id: 'victime', titre: 'Vous êtes victime', liste: victime },
+  { id: 'entreprise', titre: 'Vous attendez un paiement', liste: [creances] },
+];
+---
+<Base title="Matières" description="Excès de vitesse, alcool au volant, délit de fuite, accident avec blessé, litige avec l’assureur, créances impayées : les matières du cabinet Evrard.">
+  <header class="tete wrap">
+    <h1 class="display" data-split="lines" data-intro>Les matières du cabinet</h1>
+    <nav class="sommaire" aria-label="Sur cette page">
+      <ul>{groupes.map((g) => <li><a class="btn btn--vide" href={`#${g.id}`}>{g.titre}</a></li>)}</ul>
+    </nav>
+  </header>
+  {groupes.map((g) => (
+    <section class="groupe wrap" id={g.id}>
+      <h2 class="groupe__titre">{g.titre}</h2>
+      {g.id === 'victime' && (
+        <figure class="groupe__photo" data-reveal="clip">
+          <Picture src={casque} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1280]} sizes="(max-width: 1280px) 100vw, 1200px" alt="Casque de vélo posé sur la chaussée, un vélo renversé derrière lui" loading="lazy" decoding="async" />
+        </figure>
+      )}
+      {g.liste.map((m) => (
+        <article class="matiere" id={m.id}>
+          <h3>{m.nom}</h3>
+          <div class="texte">
+            {m.texte && <p>{m.texte}</p>}
+            {m.points && <ul class="tirets">{m.points.map((p) => <li>{p}</li>)}</ul>}
+          </div>
+        </article>
+      ))}
+    </section>
+  ))}
+  <section class="urgence wrap">
+    <h2 class="display" data-split="lines">Droit de la famille</h2>
+    <div class="texte">
+      <p>Le cabinet mentionne aussi le droit de la famille. Pour savoir s’il peut traiter votre demande, contactez-le.</p>
+      <p class="actions"><a class="btn" href={cabinet.tel.href}>Appeler le {cabinet.tel.affiche}</a><a class="btn btn--vide" href={u('rendez-vous/')}>Prendre rendez-vous</a></p>
+    </div>
+  </section>
+</Base>

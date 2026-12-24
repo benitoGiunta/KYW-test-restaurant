@@ -98,13 +98,13 @@ export const honoraires = {
     ['Frais d’ouverture de dossier', '50,00 €'], ['Correspondance ordinaire', '10,00 €'],
     ['Correspondance recommandée (outre les frais de recommandé)', '13,41 €'], ['Correspondance circulaire (par destinataire)', '5,50 €'],
     ['Copies, photocopies, impression d’e-mails, récépissé de fax (par page)', '0,25 €'], ['Envoi de fax', '1,00 €'],
-    ['Frais de déplacement (par km)', '0,60 €'], ['Archivage (selon l’importance du dossier)', 'entre 10 et 50,00 €'],
+    ['Frais de déplacement (par km)', '0,60 €'], ['Archivage (selon l’importance du dossier)', 'entre 10 et 50,00\u00a0€'],
   ],
   facturation: [
     'Afin de tenir le client informé du coût de son intervention, l’avocat réclamera des provisions adéquates et établira un état de frais et honoraires intermédiaire une fois par an.',
     'Les demandes de provision et états d’honoraires sont payables conformément aux dispositions de la loi du 2 août 2002 sur les retards de paiement, qui prévoit notamment le paiement dans un délai de 30 jours à dater de la réception de la facture et l’application d’office d’intérêts moratoires en cas de retard de paiement.',
     'En cas de non-paiement dans ce délai, l’avocat se réserve le droit de suspendre l’exécution de sa mission, ce dont il informera le client en attirant son attention sur les conséquences éventuelles qui pourraient en résulter.',
-    'Le client informe l’avocat quant à la possibilité de bénéficier de l’intervention totale ou partielle d’un tiers payant (par exemple une assurance protection juridique).',
+    'Le client informe l’avocat quant à la possibilité de bénéficier de l’intervention totale ou partielle d’un tiers payant (ex. : assurance protection juridique).',
   ],
 };
 

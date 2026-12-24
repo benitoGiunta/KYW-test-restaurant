@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import Ecran from '../../components/Ecran.astro';
+import Appel from '../../components/Appel.astro';
+import { site, messages, matiereDe, type Message } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return messages.map((m) => ({ params: { slug: m.slug }, props: { m } }));
+}
+const { m } = Astro.props as { m: Message };
+const mat = matiereDe(m.matiere);
+const autres = messages.filter((x) => x.slug !== m.slug);
+---
+<Base title={mat.nom} description={`${m.situation} Ce que fait Maître Olivier Evrard et comment appeler le cabinet.`}>
+  <Ecran lignes={m.lignes} label={`${mat.nom} : ${m.lignes.join(' ')}`} />
+  <section class="ligne">
+    <div class="tri">
+      <div class="stack">
+        <h2 class="titre titre--l">La situation</h2>
+        <p class="citation">{m.situation}</p>
+        <p class="muted"><a class="link" href={u(`/matieres/#${mat.id}`)}>{mat.nom}</a></p>
+      </div>
+      <div class="stack">
+        <h2 class="titre titre--l">Le cabinet</h2>
+        {mat.texte.map((t) => <p class="texte">{t}</p>)}
+        {mat.points.length > 0 && <ul class="rangs">{mat.points.map((p) => <li><div class="rang">{p}</div></li>)}</ul>}
+      </div>
+      <div class="stack">
+        <h2 class="titre titre--l">Qui appeler</h2>
+        <p class="lead">{site.cabinet.avocat}</p>
+        <p class="muted">{site.relation[0]}</p>
+        <Appel message={m.slug} />
+      </div>
+    </div>
+  </section>
+  <section class="ligne">
+    <h2 class="titre titre--l">Les autres situations</h2>
+    <ul class="rangs" style="margin-top: calc(var(--u) * 2)">
+      {autres.map((x) => <li><a class="rang rang--geant" href={u(`/message/${x.slug}/`)}>{x.lignes.join(' ')}</a></li>)}
+    </ul>
+  </section>
+</Base>

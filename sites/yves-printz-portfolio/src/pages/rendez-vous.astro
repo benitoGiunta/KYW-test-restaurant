@@ -1,0 +1,66 @@
+---
+// Parcours principal : la demande de rendez-vous. Aucun envoi : le formulaire prépare un e-mail.
+import Base from '../layouts/Base.astro';
+import { site, telHref, adresseLigne } from '../data/site';
+import { situations, textes } from '../data/situations';
+const c = site.cabinet;
+const prerempli = {
+  situation: Object.fromEntries(situations.map((x) => [x.slug, [x.matiere.nom, x.texte]])),
+  matiere: Object.fromEntries(site.matieres.map((m) => [m.id, m.nom])),
+};
+---
+<Base title="Prendre rendez-vous" description={`Prendre rendez-vous : téléphone ${c.telephone}, e-mail ou formulaire. ${c.nom}.`}>
+  <section class="entete" data-ton="menthe">
+    <div class="wrap">
+      <h1>Prendre rendez-vous</h1>
+      <p class="lead">{adresseLigne()}</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={telHref()}>Appeler le {c.telephone}</a>
+        <a class="btn" href={`mailto:${c.email}`}>Écrire un e-mail</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <div>
+        <h2 class="section__title">Demander un rendez-vous</h2>
+        <form class="form" data-rdv data-endpoint="" data-email={c.email} data-prerempli={JSON.stringify(prerempli)} action={`mailto:${c.email}`} method="post" enctype="text/plain">
+          <label>Matière <select name="matiere">{[...site.matieres.map((m) => m.nom), 'Je ne sais pas'].map((o) => <option>{o}</option>)}</select></label>
+          <label>Votre demande, en quelques mots <textarea name="message" rows="4" required></textarea></label>
+          <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+          <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+          <p class="rappel">{textes.miseEnGarde}</p>
+          <p class="actions"><button class="btn btn--primary" type="submit">Préparer l’e-mail</button></p>
+          <p>Ce bouton ouvre votre messagerie : rien n’est envoyé par le site.</p>
+        </form>
+      </div>
+      <ol class="etapes">
+        {site.etapes.map((e, i) => <li class="carte" style={`--i:${i}`}><h2 class="panneau__q">{e.titre}</h2><p>{e.texte}</p></li>)}
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return; // tourne sur chaque page : vérifier la présence
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    // Prérempli depuis ?situation=<slug> ou ?matiere=<id>.
+    const q = new URLSearchParams(location.search);
+    const p = JSON.parse(form.dataset.prerempli ?? '{}');
+    const sit = p.situation?.[q.get('situation') ?? ''];
+    const mat = sit?.[0] ?? p.matiere?.[q.get('matiere') ?? ''];
+    const champ = <T extends Element>(n: string) => form.querySelector<T & { value: string }>(`[name="${n}"]`);
+    if (mat && champ<HTMLSelectElement>('matiere')) champ<HTMLSelectElement>('matiere')!.value = mat;
+    if (sit && champ<HTMLTextAreaElement>('message')) champ<HTMLTextAreaElement>('message')!.value = sit[1];
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>
