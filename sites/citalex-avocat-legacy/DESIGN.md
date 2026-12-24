@@ -1,7 +1,7 @@
 ---
 name: CITALEX
 theme: Grid (Hallmark), deal 1/3
-colors: { paper: "oklch(97.5% 0.005 90)", paper-2: "oklch(94.2% 0.006 90)", ink: "oklch(19% 0.022 266)", muted: "oklch(47% 0.016 266)", field: "oklch(44% 0.2 266)", field-ink: "oklch(97.5% 0.005 90)", mark: "oklch(57% 0.215 29)" }
+colors: { paper: "oklch(97.5% 0.005 90)", paper-2: "oklch(94.2% 0.006 90)", ink: "oklch(19% 0.022 266)", muted: "oklch(47% 0.016 266)", field: "oklch(44% 0.2 266)", field-ink: "oklch(97.5% 0.005 90)", mark: "oklch(63% 0.158 250)" }
 typography: { display: "Radio Canada Big 700", body: "Radio Canada 400 et 500, 17px / 1.5" }
 rounded: 0
 spacing: { section: "96px (64px au téléphone)", gutter: "64px (20px)", container: "1440px" }
@@ -24,7 +24,7 @@ Test miroir : un autre cabinet n’aurait pas cette vue de Namur avec ses associ
 
 # Composants
 - Matières : Index en rangées (layout.md § 5), mandats groupés. Avocates : portrait, barreau, matières, fonctions. Horaires : liste `dl` (§ 5.16), jour fermé en muted. Pied : mât. Photos natives, pas de duotone (answered).
-- Un seul champ outremer par page ; rouge réservé au carré du mot-marque et aux états choisis.
+- Un seul champ outremer par page ; bleu du logo du client (arc) réservé au logo, au favicon et aux états choisis ; le logo du cabinet remplace le mot-marque du thème (revue 1, R2).
 
 # Sur-utilisation
 - [x] 1. Sloplint avant · preuve : `.hallmark/before.txt`
@@ -52,7 +52,7 @@ Test miroir : un autre cabinet n’aurait pas cette vue de Namur avec ses associ
 
 # Mouvement et états (phase 2)
 - Caractère calme : un seul reveal (les filets blancs de l’index des matières se tracent, 420 ms, 70 ms d’écart), entrée du menu 220 ms, appui des boutons 120 ms. Rien sur le texte ni sur le LCP.
-- Jour courant des horaires (heure de Bruxelles) : carré rouge et graisse, « aujourd’hui » ; aucune mention « ouvert » ou « fermé » déduite.
+- Jour courant des horaires (heure de Bruxelles) : carré bleu et graisse, « aujourd’hui » ; aucune mention « ouvert » ou « fermé » déduite.
 - Formulaire : validation au départ du champ puis à la saisie ; pas d’état chargement ni succès puisque rien ne part.
 
 ## Checklist, phase 3 (points restants)
