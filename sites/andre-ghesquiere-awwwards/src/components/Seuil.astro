@@ -1,0 +1,31 @@
+---
+import { matieres, avocats } from '../data/site';
+import { u } from '../lib/url';
+// Ordre : les pierres portées par les deux montants, puis une paire par rangée (gauche, droite).
+// Une seule variable, `data-qui` sur `.porte` (andre, ghesquiere, deux), éclaire le nom du linteau,
+// le montant qui porte et les pierres de la personne : posée par le survol et le focus (CSS :has),
+// et par un appui sur un nom du linteau (motion/seuil.ts, aria-pressed).
+const classe = (qui: string[]) => (qui.length === 2 ? 'deux' : qui[0]);
+const ordre = ['famille', 'jeunesse', 'patrimonial', 'internement', 'penal', 'mediation', 'collaboratif', 'circulation'];
+const pierres = ordre.map((id) => matieres.find((m) => m.id === id)!);
+---
+<div class="porte" data-porte>
+  <div class="porte__linteau" role="group" aria-label="Montrer les matières d’un avocat">
+    {avocats.map((a) => (
+      <button type="button" class={`porte__nom porte__nom--${a.id}`} data-qui={a.id} aria-pressed="false">
+        <span class="sr-only">Matières de </span>{a.nom}
+      </button>
+    ))}
+  </div>
+  <ul class="porte__baie">
+    {pierres.map((m) => (
+      <li class={`pierre pierre--${classe(m.qui)}`}>
+        <a href={u(`/matieres/#${m.id}`)}>
+          <strong>{m.nom}</strong>
+          <span class="sr-only">{m.qui.length === 2 ? 'Julie André et Blaise Ghesquiere' : avocats.find((a) => a.id === m.qui[0])!.nom}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="porte__seuil" aria-hidden="true"></div>
+</div>

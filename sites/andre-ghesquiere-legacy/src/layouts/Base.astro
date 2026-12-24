@@ -1,0 +1,88 @@
+---
+import KywFooter from '@kyw/footer';
+import Nav from '../components/Nav.astro';
+import Pied from '../components/Pied.astro';
+import { u, nom, fixe, email, adresse, avocats } from '../data/site';
+const { titre, description, path = '' } = Astro.props;
+const face = (famille, fichier, graisse, extra = '') =>
+  `@font-face{font-family:"${famille}";font-style:normal;font-weight:${graisse};${extra}font-display:swap;src:url(${u(`fonts/${fichier}.woff2`)}) format("woff2")}`;
+const titres = 'bricolage-grotesque-500_800-normal';
+const texte = 'source-serif-4-400_600-normal';
+const polices = [
+  face('Bricolage Grotesque', titres, '500 800', 'font-stretch:75% 100%;'),
+  face('Source Serif 4', texte, '400 600'),
+].join('');
+const jsonld = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  name: `${nom}, cabinet d’avocats`,
+  email,
+  telephone: [fixe.href.slice(4), ...avocats.map((a) => a.tel.href.slice(4))],
+  address: { '@type': 'PostalAddress', streetAddress: adresse.rue, postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  openingHours: ['Mo-Fr 09:00-12:30', 'Mo-Fr 14:00-17:00'],
+});
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{titre}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23131217'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='15' fill='%23f7f5f0'%3EAG%3C/text%3E%3C/svg%3E" />
+    <link rel="preload" as="font" type="font/woff2" href={u(`fonts/${titres}.woff2`)} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={u(`fonts/${texte}.woff2`)} crossorigin />
+    <style is:inline set:html={polices}></style>
+    {path !== '404' && <link rel="canonical" href={new URL(u(path), Astro.site).href} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(u('og.jpg'), Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <script type="application/ld+json" is:inline set:html={jsonld}></script>
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <style is:global>@import "../styles/page.css";</style>
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <Nav path={path} />
+    <main id="contenu" tabindex="-1"><slot /></main>
+    <Pied />
+    <KywFooter base={import.meta.env.BASE_URL} />
+    <script is:inline>
+      (() => {
+        const menu = document.getElementById('menu');
+        const bouton = document.querySelector('.menu-btn');
+        if (menu && bouton && menu.hidePopover) {
+          const fermer = () => { if (menu.matches(':popover-open')) menu.hidePopover(); };
+          menu.addEventListener('toggle', (e) => bouton.setAttribute('aria-expanded', String(e.newState === 'open')));
+          menu.addEventListener('click', (e) => { if (e.target.closest('a')) fermer(); });
+          matchMedia('(min-width: 60.01rem)').addEventListener('change', (e) => { if (e.matches) fermer(); });
+        }
+
+        const liens = [...document.querySelectorAll('.lien[data-section]')];
+        const sections = document.querySelectorAll('main > section');
+        if ('IntersectionObserver' in window && document.querySelector('.affiche')) {
+          const suivi = new IntersectionObserver((entrees) => {
+            entrees.forEach((e) => {
+              if (!e.isIntersecting) return;
+              const id = e.target.id;
+              if (!id && !e.target.classList.contains('affiche')) return;
+              liens.forEach((a) => (a.dataset.section === id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+            });
+          }, { rootMargin: '-45% 0px -54% 0px' });
+          sections.forEach((s) => suivi.observe(s));
+        }
+
+        const jour = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short' }).format(new Date());
+        const ligne = document.querySelector(`[data-jours="${jour === 'Sat' || jour === 'Sun' ? 'fin' : 'semaine'}"]`);
+        if (ligne) {
+          ligne.setAttribute('aria-current', 'date');
+          ligne.querySelector('.auj').hidden = false;
+        }
+      })();
+    </script>
+  </body>
+</html>
