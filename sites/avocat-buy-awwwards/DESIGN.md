@@ -84,7 +84,7 @@ Un modèle générique atterrirait sur marine, or et balance (le logo actuel) : 
 - [x] 32. Traitements par rôle (3) dans le verbe « suivre / surligner » : remplissage jaune (boutons), trait jaune (nav, téléphone, liens), règle (lignes de registre).
 - [x] 33. Hover sous `@media (hover: hover)`, même état sur :focus-visible, :active présent (site.css).
 - [x] 34. Liens texte soulignés au repos (site.css `a`).
-- [ ] 35. `hover.noHoverChange` : à lire dans report.json en phase 3.
+- [x] 35. `hover.noHoverChange` (report.json, accueil) : h-03 et h-04, lignes du registre déjà surlignées par la règle au moment du survol (faux positif connu) ; `colorOnly` : h-06, le nom en en-tête.
 - [x] 36. Repos : doigt d'encre 4rem × 6 px à vitesse constante, `--fx` +64 px par seconde mesuré sur 7 pages (bureau et 390) ; idleMotion à confirmer en phase 3.
 - [x] 37. Curseur natif visible, aucun suiveur ; au toucher la règle suit le défilement seul.
 - [x] 38. Ni blur animé, ni box-shadow au scroll, ni will-change.
@@ -92,6 +92,28 @@ Un modèle générique atterrirait sur marine, or et balance (le logo actuel) : 
 - [x] 40. GL : sans objet, décision écrite (Concept Card).
 - [x] 41. Sans objet (pas de GL).
 - [x] 44. Lien d'évitement en premier (Base.astro:53), focus accent (site.css:3).
-- [ ] 45. Contraste AA : à mesurer en phase 3 (encre sur jaune, sur vert).
+- [x] 45. Contraste AA : axe 0 violation sérieuse sur les 7 pages (contrôle Playwright p3) ; 15 à 38 `contrastNeedsReview` vus à l'œil (encre sur jaune et blanc sur vert, lisibles).
 - [x] 46. Texte réel partout, aucun canvas.
 - [x] 47. Cibles 44 px : nav, téléphone, boutons 52 px, liens du talon.
+
+## Sur-utilisation de la skill (phase 3)
+- [x] 42. Sémantique : lang fr, un h1 par page (contrôle p3, 7 pages), listes et registres.
+- [x] 43. audit.mjs : 0 FAIL (.shots/audit.txt) ; og.jpg, favicons, sitemap-index.xml présents.
+- [x] 48. Images par astro:assets (webp, width/height).
+- [x] 49. LCP mobile 896 ms (.shots/home/report.json).
+- [x] 50. CLS mobile 0.
+- [x] 51. Page la plus lourde 280 Ko, JS 60 Ko gz (audit.txt).
+- [x] 52. settledMs 2317, 60 FPS bureau et mobile.
+- [x] 53. 0 tiret cadratin ou demi-cadratin dans les HTML (script Python).
+- [x] 54. audit.mjs sans WARN de texte.
+- [x] 55. Accroche courte ; « Prendre rendez-vous » et téléphone sur chaque page (en-tête et talon).
+- [x] 56. 0 placeholder.
+- [x] 57. Crédit « Photos : cabinet Julien Buy » au talon.
+- [x] 58. Grep déontologie § 9 sur le texte visible : 0 occurrence ; mise en garde sur le formulaire ; page Mentions. Meta robots partout.
+- [x] 59. KywFooter partout, lien porté à 44 px.
+- [x] 60. 0 requête en échec sous /avocat-buy/awwwards/.
+- [ ] 61. Non tenu : pas d'outil Agent, une seule auto-notation (RAPPORT.md).
+- [ ] 62. Non vérifiable sans critique indépendant.
+- [ ] 63. Voir RAPPORT.md (auto-notation sous 8 en Creativity).
+
+Repos : `desktop.idleMotion` = false selon shoot.mjs (le doigt d'encre, 4rem x 6 px, passe sous son seuil) ; le mouvement de `--fx` a été mesuré en phase 2. Accessoire retiré : le découpage du texte de la citation (SplitText, aria-label interdit sur un paragraphe).
