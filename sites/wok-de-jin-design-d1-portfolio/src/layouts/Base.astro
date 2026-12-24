@@ -1,0 +1,74 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/16-logo.png';
+import { R, adresseLigne, adresseVille, horairesResume } from '../data/site.js';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'salle' | 'reveillon' | 'infos' }
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p = '') => base + p;
+const liens = [
+  { id: 'carte', href: u('carte/'), label: 'La carte' },
+  { id: 'salle', href: u('la-salle/'), label: 'La salle' },
+  { id: 'reveillon', href: u('reveillon/'), label: 'Réveillon' },
+  { id: 'infos', href: u('infos/'), label: 'Infos pratiques' },
+];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#15120F" />
+    <link rel="preload" href={u('fonts/archivo-latin-var.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/png" href={u('favicon.png')} />
+    <style is:inline set:html={`@font-face{font-family:"Archivo";src:url("${u('fonts/archivo-latin-var.woff2')}") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`} />
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="wrap site-header__in">
+        <a class="site-header__logo" href={u()} aria-label={`${R.nom}, accueil`} aria-current={page === 'accueil' ? 'page' : undefined}>
+          <Image src={logo} alt="" width={128} height={128} loading="eager" />
+        </a>
+        <nav class="nav nav--large" aria-label="Navigation principale">
+          <ul>
+            {liens.map((l) => <li><a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>)}
+          </ul>
+        </nav>
+        <details class="nav nav--small">
+          <summary>Menu</summary>
+          <nav aria-label="Navigation principale (mobile)">
+            <ul>
+              <li><a href={u()} aria-current={page === 'accueil' ? 'page' : undefined}>Accueil</a></li>
+              {liens.map((l) => <li><a href={l.href} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a></li>)}
+            </ul>
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap site-footer__in">
+        <p class="site-footer__nom">{R.nom}</p>
+        <p>{adresseLigne}<br />{adresseVille}</p>
+        {horairesResume && (
+          <p>{horairesResume.jours}<br />{horairesResume.plages.map((p, i) => <><span class="num">{p}</span>{i < horairesResume.plages.length - 1 && ' et '}</>)}</p>
+        )}
+        <ul class="site-footer__nav">
+          <li><a href={u()}>Accueil</a></li>
+          {liens.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+    </footer>
+    <KywFooter base={base} />
+  </body>
+</html>

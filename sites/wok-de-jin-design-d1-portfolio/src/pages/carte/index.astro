@@ -1,0 +1,133 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { R, formules, enfants, anniversaire, reveillon, rubriquesBuffet } from '../../data/site.js';
+import sashimi from '../../assets/06-sashimi-saumon.jpg';
+import revSushis from '../../assets/22-reveillon-sushis.jpg';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const boissons = formules.boissons[0].description;
+const rubriques = [
+  { id: 'buffet', label: 'Au buffet' },
+  { id: 'formules', label: 'Formules' },
+  { id: 'enfants', label: 'Enfants et anniversaire' },
+  { id: 'reveillon', label: 'Réveillon' },
+];
+// Rubriques du buffet : texte de donnees.json (carte › description), titres courts.
+const titresBuffet = ['Sushis', 'Poissons et fruits de mer', 'Wok et teppanyaki', 'Desserts'];
+---
+<Base title={`La carte et les prix · ${R.nom}`} description={`Buffet à volonté : ${formules.seul.map((f) => `${f.label.toLowerCase()} ${f.prix}`).join(', ')}. Formules avec boissons, enfants, anniversaire.`} page="carte">
+  <header class="page-tete">
+    <div class="wrap">
+      <h1 class="display">La carte</h1>
+      <p class="lead">Un seul prix par personne, et le buffet entier à volonté&nbsp;: sushis, wok, teppanyaki, desserts.</p>
+    </div>
+  </header>
+
+  <nav class="sommaire" aria-label="Rubriques de la carte">
+    <div class="wrap">
+      <ul>{rubriques.map((r) => <li><a href={`#${r.id}`}>{r.label}</a></li>)}</ul>
+    </div>
+  </nav>
+
+  <section id="buffet" class="rubrique" aria-labelledby="t-buffet">
+    <div class="wrap rubrique__grille">
+      <div class="rubrique__tete">
+        <h2 id="t-buffet" class="h2">Au buffet</h2>
+        <p class="soft">{R.carte[0].plats[0].nom}.</p>
+      </div>
+      <div class="rubrique__corps">
+        <div>
+          {rubriquesBuffet.map((t, i) => (
+            <div class="buffet-rub"><h3 class="nom">{titresBuffet[i]}</h3><p class="soft">{cap(t)}</p></div>
+          ))}
+        </div>
+        <Photo src={sashimi} alt="Assiette de sashimi de saumon du buffet" ratio="45" sizes="(max-width: 900px) 100vw, 30vw" pos="50% 45%" />
+      </div>
+    </div>
+  </section>
+
+  <section id="formules" class="rubrique" aria-labelledby="t-formules">
+    <div class="wrap rubrique__grille">
+      <div class="rubrique__tete">
+        <h2 id="t-formules" class="h2">Formules</h2>
+        <p class="soft">Prix par personne, buffet à volonté.</p>
+      </div>
+      <div class="rubrique__corps">
+        <div>
+          <h3 class="h3 liste-prix__titre">Buffet seul</h3>
+          <ul class="liste-prix">
+            {formules.seul.map((f) => <li><span class="nom">{f.label}</span><span class="prix">{f.prix}</span></li>)}
+          </ul>
+          <p class="note" style="margin-top:1rem">Hors boissons.</p>
+        </div>
+        <div>
+          <h3 class="h3 liste-prix__titre">Buffet et boissons</h3>
+          <ul class="liste-prix">
+            {formules.boissons.map((f) => <li><span class="nom">{f.label}</span><span class="prix">{f.prix}</span></li>)}
+          </ul>
+          <p class="note" style="margin-top:1rem">Boissons comprises&nbsp;: {boissons}.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="enfants" class="rubrique" aria-labelledby="t-enfants">
+    <div class="wrap rubrique__grille">
+      <div class="rubrique__tete">
+        <h2 id="t-enfants" class="h2">Enfants et anniversaire</h2>
+      </div>
+      <div class="rubrique__corps">
+        <div>
+          <h3 class="h3 liste-prix__titre">Enfants</h3>
+          <ul class="liste-prix">
+            <li><span class="nom">De 0 à 3 ans</span><span class="prix">gratuit</span></li>
+            <li><span class="nom">De 4 à 11 ans</span><span class="prix">demi-tarif</span></li>
+          </ul>
+          <p class="note" style="margin-top:1rem">Sur présentation de la carte d'identité.</p>
+        </div>
+        <div>
+          <h3 class="h3 liste-prix__titre">Anniversaire</h3>
+          <ul class="liste-prix">
+            <li><span class="nom">Buffet hors boissons</span><span class="prix">−50&nbsp;%</span></li>
+          </ul>
+          <p class="note" style="margin-top:1rem">Sur présentation d'identité, à ± 3 jours de la date.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reveillon" class="rubrique" aria-labelledby="t-reveillon">
+    <div class="wrap rubrique__grille">
+      <div class="rubrique__tete">
+        <h2 id="t-reveillon" class="h2">Réveillon</h2>
+        <p><a class="lien" href={`${base}reveillon/`}>Le programme et la réservation</a></p>
+      </div>
+      <div class="rubrique__corps">
+        <div>
+          <ul class="liste-prix">
+            <li><span class="nom">{reveillon.nom}</span><span class="prix">{reveillon.prix}</span><span class="desc">Dès <span class="num">18:00</span>, DJ, buffet de fête (cochon de lait rôti, dinde aux cranberries, escargots), boissons comprises.</span></li>
+            <li><span class="nom">Enfants jusqu'à 4 ans</span><span class="prix">5 €</span><span class="desc">Sur place.</span></li>
+          </ul>
+        </div>
+        <Photo src={revSushis} alt="Plateaux de sushis et de sashimi du buffet de réveillon" ratio="43" sizes="(max-width: 900px) 100vw, 30vw" />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand titre={"Une question sur les prix\u00a0?"} texte="Appelez le restaurant, on vous répond." />
+
+  <script>
+    // Sommaire : marque la rubrique visible (aria-current). Sans JS, les ancres suffisent.
+    const liens = [...document.querySelectorAll('.sommaire a')];
+    const io = new IntersectionObserver((entrees) => {
+      entrees.forEach((e) => {
+        if (!e.isIntersecting) return;
+        liens.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === `#${e.target.id}`)));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('.rubrique').forEach((s) => io.observe(s));
+  </script>
+</Base>
