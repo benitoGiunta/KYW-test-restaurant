@@ -2,3 +2,4 @@
 - 2026-12-24 · gabarit avocats-d06 : Fiche.astro demande la « partie adverse » (interdit par déontologie § 4) et affiche des conditions « À préciser par le cabinet » ; à retirer du gabarit.
 - 2026-12-24 · avocat-buy · variante legacy (phase 1) : scripts/q.sh s'exécute depuis la racine du dépôt ; passer des chemins absolus à capture.mjs (sinon ERR_FILE_NOT_FOUND).
 - 2026-12-24 avocat-buy portfolio (gabarit avocats-d06) : l'ovale `.ann--entoure` (left -0,35em) coupe le premier chiffre d'un montant en Boska (élargir à -0,6em) ; en mobile le folio d'une page intérieure (order 3, sans sommaire) reste seul sous le texte : le masquer.
+- 2026-12-24 legacy (phase 2) : une règle générique `.photo img { height: auto }` écrite après `.affiche__photo img` (même spécificité) annule la hauteur du hero sans erreur ni FAIL statique ; contrôler à 1280 x 800 le bas du cartouche dès la phase 1. Un waiver sloplint est rejeté si sa raison ne reprend aucun mot de la page.

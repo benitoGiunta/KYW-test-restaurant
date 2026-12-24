@@ -8,8 +8,8 @@
 - Material : 4 photos du client. Comp : c1 (comp.md). Sweep : phase 3.
 
 ## Approche
-Multi-pages, mêmes routes (9 et 404), statique et calme. Macrostructure : affiche puis sommaire ; empreinte condensée 800 | Source Serif 4 | filets 4 px et 1 px | carré encre | photo plein cadre | aucune révélation.
-Draw 72df14 : on garde hero Poster et footer index columns ; refusés nav slab (le mât d'origine reste), split studio, switcher (le cabinet ne distingue pas particuliers et entreprises), barre collante (phase 2 à juger).
+Multi-pages, mêmes routes (9 et 404), calme : une seule entrée en CSS (le cartouche), aucune révélation au défilement. Macrostructure : affiche puis sommaire ; empreinte condensée 800 | Source Serif 4 | filets 4 px et 1 px | carré encre | photo plein cadre | aucune révélation.
+Draw 72df14 : on garde hero Poster et footer index columns ; refusés nav slab (le mât d'origine reste), split studio, switcher (le cabinet ne distingue pas particuliers et entreprises), barre collante (phase 2 : refusée, le numéro est dans le mât et le cartouche, une barre ajouterait un second primaire et masquerait du texte).
 Test miroir : le cartouche et les rangs à titre condensé distinguent de la grille habituelle des cabinets.
 
 ## Thème et jetons
@@ -17,6 +17,23 @@ src/styles/tokens.css : papier chaud 97 %, encre froide, vert d'imprimeur réser
 
 ## Composants
 Matières en rangs (nom à gauche, phrase et points à droite). Coordonnées en bandeau réglé sans icônes. Honoraires en liste de définitions. Formulaire en puits paper-2, mise en garde au-dessus du bouton, mailto. Photos carrées, filet intérieur.
+
+## Interactions et motion (phase 2)
+- Signature : le cartouche monte de 1,5 rem et son filet de 4 px se tire (420 ms, --ease-out, une fois, bureau et tablette). Texte peint dès la première image ; rien en mouvement réduit ni sous 40rem.
+- Nav (masthead, posture conservée) : sous 60rem, bouton « Menu » et panneau Popover natif (ouvre sans script, Échap, clic dehors, se referme quand le focus en sort).
+- Formulaire : validation au blur puis à la saisie, erreurs sous le champ (aria-describedby, aria-invalid), champs facultatifs téléphone et matière (liste du cabinet). Envoi : e-mail prérempli dans la messagerie du visiteur, message « Rien n'a encore été envoyé ». Sans script : validation native et mailto.
+- États : bouton (survol, focus, actif, désactivé ; succès et erreur portés par le formulaire ; pas de chargement, aucun envoi réseau), rangs (survol, actif), matière ciblée par ancre (filet vert).
+
+## Hero review (auto-notation, aucun outil de sous-agent) : fix, 3 findings, 3 resolved
+1. Photo à hauteur libre (.photo img l'emportait), cartouche coupé sous 800 px : resolved.
+2. Sommet du crâne rogné à 1920 : resolved (object-position 50% 5%).
+3. Liseré de photo visible au bord gauche du plein cadre : resolved.
+
+## Comp c1, trois questions (captures 1280 x 800)
+- Masse : photo plein cadre et cartouche de papier en bas à gauche, environ 45 % de la largeur, comme c1.
+- Intervalle : mât sur deux rangs réglés, filet 4 px, photo sans marge ; le cartouche touche le bas du premier écran.
+- Entrée : titre, phrase, deux actions, adresse.
+- Plus grand écart : le cartouche porte en plus le numéro et l'adresse (premier écran, déontologie § 8) ; gardé.
 
 ## Sur-utilisation
 - [x] 1. Audit sloplint --before · preuve : .hallmark/before.txt
@@ -27,3 +44,18 @@ Matières en rangs (nom à gauche, phrase et points à droite). Coordonnées en 
 
 ## Dérogations
 Consigne du thème « jamais un visage face à l'objectif » : écartée, les photos du client priment. Eyebrow : aucun.
+- [x] 2. Ni transition: all ni géométrie animée (10a) · preuve : src/styles/page.css:55-56 (translate, transform)
+- [x] 6. :focus-visible instantané (26a, 15) · preuve : src/styles/page.css:23
+- [x] 7. Mouvement réduit ; contenu visible sans script (27, 62) · preuve : page.css:51, base.css:25, contrôle Playwright reduit et sansjs
+- [x] 17. Hero en svh (6a) · preuve : page.css:45
+- [x] 19. Aucun élément sticky (56) · preuve : Nav.astro
+- [x] 20. Aucun radio-onglet (53) · [x] 21. Aucune vidéo (28a, 28b) · [x] 24. Ni tooltip ni rotation (17, 18) · preuve : src/
+- [x] 22. Aucun reveal dépendant du script (62) · preuve : page.css:51-56
+- [x] 23. États d'input (39a) · preuve : page.css:110-120
+- [x] 29. Aucun faux envoi (70) · preuve : contact.astro (message « Rien n'a encore été envoyé »)
+- [x] 30. Aucun SVG décoratif (33)
+- [x] 48. Un signal au survol, pas de toast (11, 12, 16) · [x] 49. :active, :disabled, contrôles 44 à 52px (26b, 39b) · preuve : page.css:58-63, contrôle à 320, 390, 768 sans cible sous 44px
+- [x] 56. Un seul primaire rempli par écran (F4) · [x] 58. Aucun conteneur en pilule, aucun pattern de scroll (F7, F8)
+- [x] 63. ::selection, caret-color, scrollbar-color (F16) · preuve : base.css:3-5
+- [x] 72. Responsive 60rem et 40rem, pointer coarse, safe-area · preuve : page.css:127-160
+- [x] sloplint --render : 0 FAIL, 0 WARN, 59 et 77 waivés · preuve : src/styles/page.css (stamp)
