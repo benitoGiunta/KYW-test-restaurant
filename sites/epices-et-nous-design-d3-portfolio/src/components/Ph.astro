@@ -1,0 +1,16 @@
+---
+// Photo commune : traitement, ratio, point focal (DESIGN.md, direction photo).
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  src: ImageMetadata; alt: string; ratio: '16/9' | '4/5' | '3/2'; mratio?: '16/9' | '4/5' | '3/2';
+  focal?: string; widths: number[]; sizes: string; hero?: boolean; class?: string;
+}
+const { src, alt, ratio, mratio, focal = '50% 50%', widths, sizes, hero = false, class: cls = '' } = Astro.props;
+const max = Math.floor(src.width / 1.2);
+const w = widths.filter((x) => x <= src.width);
+---
+<div class:list={['ph', cls]} style={`--r:${ratio};--mr:${mratio ?? ratio};--f:${focal};--max:${max}px`}>
+  <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={w} sizes={sizes}
+    loading={hero ? 'eager' : 'lazy'} decoding={hero ? 'sync' : 'async'} fetchpriority={hero ? 'high' : undefined} quality={72} />
+</div>

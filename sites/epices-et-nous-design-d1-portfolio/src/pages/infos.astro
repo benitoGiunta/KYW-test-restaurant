@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Reserver from '../components/Reserver.astro';
+import { R, tel, adresse1, adresse2, maps, jours, plage } from '../data';
+import facade from '../assets/24-facade-detouree.jpg';
+---
+<Base title="Infos pratiques · Épices & Nous, Erpent" description="Adresse, téléphone, horaires et réservation d'Épices & Nous à Erpent." current="infos" hoursInFooter={false}>
+  <section class="i-top" aria-labelledby="i-t">
+    <div class="wrap grid">
+      <div class="i-contact">
+        <h1 id="i-t" class="h1">Venir à Erpent</h1>
+        <address class="i-adr">
+          <p class="lead">{adresse1}<br />{adresse2}</p>
+          <p><a class="link num i-tel" href={tel}>{R.telephone}</a></p>
+        </address>
+        <a class="btn" href={R.reservation.url} rel="noopener">Réserver une table</a>
+        <p class="soft">Ou <a class="link" href={maps} rel="noopener">l'itinéraire</a>, et les nouvelles de la maison sur <a class="link" href={R.reseaux.facebook} rel="noopener">Facebook</a>.</p>
+      </div>
+      <div class="i-hours">
+        <h2 class="h2">Horaires</h2>
+        <table class="hours">
+          <thead><tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+          <tbody>
+            {jours.map((j) => (
+              <tr class={!j.midi && !j.soir ? 'closed' : ''}>
+                <th scope="row">{j.jour}</th>
+                {!j.midi && !j.soir ? <td colspan="2">Fermé</td> : <>
+                  <td class="num">{j.midi ? plage(j.midi) : 'Fermé'}</td>
+                  <td class="num">{j.soir ? plage(j.soir) : 'Fermé'}</td>
+                </>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="i-facade" aria-label="La façade">
+    <Photo src={facade} ratio="219" pos="100% 60%" alt="La maison Épices & Nous et son totem d'enseigne, détourés sur fond blanc" caption="La maison et son totem, au 561 de la chaussée." sizes="100vw" widths={[800, 1200, 1600, 2000, 2400]} />
+  </section>
+
+  <Reserver phone={false} title="Une table chez Denis et Sophie" />
+</Base>
+
+<style>
+  .i-top { padding-block: 32px var(--section-y); }
+  .i-top .grid { row-gap: 56px; align-items: start; }
+  .i-contact { grid-column: 1 / span 6; display: grid; gap: 24px; justify-items: start; }
+  .i-adr { font-style: normal; display: grid; gap: 10px; }
+  .i-tel { font-size: 22px; }
+  .i-hours { grid-column: 8 / span 5; display: grid; gap: 16px; padding-top: 8px; }
+  .hours { border-collapse: collapse; width: 100%; font-size: 17px; }
+  .hours th, .hours td { text-align: left; padding: 10px 12px 10px 0; vertical-align: baseline; }
+  .hours thead th { font-weight: 500; color: var(--color-ink-soft); font-size: 15px; }
+  .hours tbody th { font-weight: 500; }
+  .hours tbody tr + tr > * { border-top: 1px solid #D3CFC7; }
+  .hours .closed td, .hours td:not(.num) { color: var(--color-ink-soft); }
+  .i-facade { background: #fff; padding-block: 48px 24px; }
+  .i-facade :global(figcaption) { padding-inline: var(--margin); max-width: calc(var(--max) + 2 * var(--margin)); margin-inline: auto; }
+  .i-facade :global(img) { filter: none; background: #fff; }
+  @media (max-width: 899px) { .i-contact, .i-hours { grid-column: 1 / -1; } .i-facade :global(img) { aspect-ratio: 3 / 2; } }
+</style>

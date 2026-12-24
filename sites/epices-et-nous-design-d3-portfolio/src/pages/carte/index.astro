@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import Ph from '../../components/Ph.astro';
+import Menu52 from '../../components/Menu52.astro';
+import { R } from '../../data';
+import ardoise from '../../assets/photos/20-plat-viande-ardoise.jpg';
+import girolles from '../../assets/photos/10-cuisine-girolles-poele.jpg';
+const boule = (n: string) => n.includes('(à la boule)');
+const cats = R.carte.map((c) => ({ ...c, plats: c.plats.filter((p) => !boule(p.nom)) }));
+const parfums = R.carte.flatMap((c) => c.plats).filter((p) => boule(p.nom));
+const eur = (p: string) => `${p} €`;
+const [ris, ...autres] = R.specialites;
+---
+<Base title="La carte · Épices & Nous, Erpent" description="La carte d'Épices & Nous : entrées, plats et desserts avec leurs prix, et le menu trois services à 52 €." current="carte">
+  <section class="sec g12 entete" aria-labelledby="titre">
+    <div class="entete__txt">
+      <h1 id="titre" class="d-xl">la carte</h1>
+      <p class="lead">Cuisine française de tradition, revisitée avec créativité et des touches d'épices. Produits frais et locaux, au rythme des saisons.</p>
+    </div>
+    <figure class="entete__fig">
+      <Ph src={ardoise} alt="Viande, carottes et purées sur ardoise noire, vue en plongée" ratio="4/5" focal="50% 60%" widths={[480, 720, 960]} sizes="(min-width: 900px) 36vw, 190vw" hero />
+    </figure>
+  </section>
+
+  <Menu52 id="h-menu" />
+
+  <div class="sec carte-cats">
+    {cats.map((c, i) => (
+      <section class="g12 reg" aria-labelledby={`cat-${i}`}>
+        <div class="reg__label"><h2 id={`cat-${i}`} class="d-lg">{c.categorie.toLowerCase()}</h2></div>
+        <ul class="reg__list">
+          {c.plats.map((p) => (
+            <li>
+              <span class="dish">{p.nom}</span>
+              <span class="price">{eur(p.prix)}</span>
+              {p.description && <span class="desc">{p.description}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <section class="g12 rows" aria-labelledby="h-boules">
+      <div class="rows__head"><h2 id="h-boules" class="d-md">glaces et sorbets</h2><p class="rows__prix">{eur(parfums[0].prix)} la boule</p></div>
+      <dl class="rows__list">
+        {parfums.map((p) => (
+          <div><dt>{p.nom.replace(' (à la boule)', '').toLowerCase()}</dt><dd>{p.description}</dd></div>
+        ))}
+      </dl>
+    </section>
+  </div>
+
+  <section class="sec band g12 bandfig" aria-labelledby="h-spec">
+    <figure class="bandfig__fig">
+      <Ph src={girolles} alt="Girolles dorées dans une poêle en inox" ratio="3/2" focal="52% 55%" widths={[480, 720, 960, 1280]} sizes="(min-width: 900px) 45vw, 100vw" />
+    </figure>
+    <div class="bandfig__txt">
+      <h2 id="h-spec" class="d-lg">spécialités de la maison</h2>
+      <ul>
+        <li><strong>{ris.split(' (')[0]}</strong>{ris.match(/\((.*)\)/)?.[1]}</li>
+        {autres.map((s) => <li><strong>{s}</strong></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

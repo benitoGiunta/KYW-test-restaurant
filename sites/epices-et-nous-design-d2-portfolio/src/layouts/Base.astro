@@ -1,0 +1,95 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-brun.png';
+import { R, tel, telHref, reservationUrl, facebook, adresse, commune } from '../data';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos'; og: string }
+const { title, description, page, og } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const url = (p = '') => base + p;
+const site = Astro.site ? new URL(base, Astro.site).href : base;
+const ogUrl = new URL(`og/${og}.png`, site).href;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com').href;
+const nav = [
+  { id: 'carte', href: url('carte/'), label: 'La carte' },
+  { id: 'maison', href: url('maison/'), label: 'La maison' },
+  { id: 'infos', href: url('infos/'), label: 'Infos', long: ' & accès' },
+] as const;
+const fullTitle = page === 'accueil' ? `${R.nom} · restaurant à Erpent (Namur)` : `${title} · ${R.nom}, Erpent`;
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={R.nom} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${R.nom} — ${title}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#5c5548" />
+  <link rel="preload" href={url('fonts/bricolage-var.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={`
+    @font-face{font-family:"Bricolage Grotesque";src:url(${url('fonts/bricolage-var.woff2')}) format("woff2");font-weight:200 800;font-display:swap}
+    @font-face{font-family:"DM Mono";src:url(${url('fonts/dmmono-400.woff2')}) format("woff2");font-weight:400;font-display:swap}
+    @font-face{font-family:"DM Mono";src:url(${url('fonts/dmmono-500.woff2')}) format("woff2");font-weight:500;font-display:swap}
+  `} />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="passe">
+    <div class="passe__in">
+      <a class="passe__logo" href={url()} aria-label={`${R.nom}, accueil`} aria-current={page === 'accueil' ? 'page' : undefined}>
+        <Image src={logo} alt="" width={160} height={63} loading="eager" class="logo" />
+      </a>
+      <nav class="passe__nav" aria-label="Principale">
+        <ul>
+          {nav.map((n) => (
+            <li><a class="navlien" href={n.href} aria-current={page === n.id ? 'page' : undefined}><span class="pastille" aria-hidden="true"></span>{n.label}{'long' in n && <span class="long">{n.long}</span>}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="btn btn--reserve" href={reservationUrl} rel="noopener">Réserver</a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied">
+    <div class="pied__grille">
+      <div>
+        <p class="etiquette">Adresse</p>
+        <p>{adresse}<br />{commune}</p>
+      </div>
+      <div>
+        <p class="etiquette">Contact</p>
+        <p><a class="lien" href={telHref}>{tel}</a><br /><a class="lien" href={reservationUrl} rel="noopener">Réservation en ligne</a><br /><a class="lien" href={facebook} rel="noopener">Facebook</a></p>
+      </div>
+      <div>
+        <p class="etiquette">Service</p>
+        <p>Midi : mardi au vendredi, 12:00 – 13:45<br />Soir : mardi au samedi, 19:00 – 20:30<br />Fermé dimanche et lundi</p>
+      </div>
+      <div class="pied__nav">
+        <p class="etiquette">Pages</p>
+        <p><a class="lien" href={url()}>Accueil</a><br />{nav.map((n) => (<><a class="lien" href={n.href}>{n.label}{'long' in n ? n.long : ''}</a><br /></>))}</p>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+</body>
+</html>

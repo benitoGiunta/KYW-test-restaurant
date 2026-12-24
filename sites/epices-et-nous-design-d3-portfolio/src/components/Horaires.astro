@@ -1,0 +1,23 @@
+---
+import Pastille from './Pastille.astro';
+import { horaires } from '../data';
+interface Props { tone?: 'clair' | 'brun'; caption?: string }
+const { tone = 'clair', caption = "Heures d'ouverture" } = Astro.props;
+---
+<table class:list={['horaires', `horaires--${tone}`]}>
+  <caption class="sr">{caption}</caption>
+  <thead><tr><th scope="col"><span class="sr">Jour</span></th><th scope="col">midi</th><th scope="col">soir</th></tr></thead>
+  <tbody>
+    {horaires.map((h) => (
+      <tr class:list={[{ ferme: !h.midi && !h.soir }]}>
+        <th scope="row">{h.jour}</th>
+        {[h.midi, h.soir].map((s) => (
+          <td>
+            <Pastille full={!!s} tone={tone} size={20} />
+            <span>{s ?? 'fermé'}</span>
+          </td>
+        ))}
+      </tr>
+    ))}
+  </tbody>
+</table>

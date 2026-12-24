@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Reserver from '../components/Reserver.astro';
+import { R, prix } from '../data';
+import galette from '../assets/17-plat-galette-lard.jpg';
+import ardoise from '../assets/20-plat-viande-ardoise.jpg';
+const ids: Record<string, string> = { 'Entrées': 'entrees', 'Plats': 'plats', 'Desserts': 'desserts' };
+const photos: Record<string, { src: any; alt: string; caption: string }> = {
+  'Entrées': { src: galette, alt: 'Galette de pomme de terre dorée, lard et épinards', caption: 'Pomme de terre Macaire, petits lardons' },
+  'Plats': { src: ardoise, alt: 'Viande tranchée, carottes et purées sur ardoise noire', caption: 'Viande du Pays, légumes du moment' },
+};
+const menu = R.menus[0];
+// Le texte du menu (donnees.json) découpé par service, sans réécriture.
+const m = menu.description;
+const note = m.split(' Entrées :')[0];
+const part = (a: string, b?: string) => {
+  const s = m.split(`${a} :`)[1];
+  return (b ? s.split(`${b} :`)[0] : s).trim().replace(/\.$/, '').split(' ; ').map((x) => x.replace(/^./, (c) => c.toUpperCase()));
+};
+const services = [
+  { t: 'Entrées', items: part('Entrées', 'Plats') },
+  { t: 'Plats', items: part('Plats', 'Desserts') },
+  { t: 'Desserts', items: part('Desserts') },
+];
+const toc = [...R.carte.map((c) => ({ id: ids[c.categorie], label: c.categorie })), { id: 'menu', label: 'Menu à 52 €' }, { id: 'marche', label: 'Selon le marché' }];
+---
+<Base title="La carte · Épices & Nous, Erpent" description="La carte d'Épices & Nous : entrées, plats, desserts et menu 3 services à 52 €." current="carte">
+  <div class="wrap carte">
+    <nav class="toc" aria-label="Rubriques de la carte">
+      <ul>{toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}</ul>
+    </nav>
+    <div class="carte-main">
+      <header class="carte-head">
+        <h1 class="h1">La carte</h1>
+        <p class="lead soft">Cuisine française traditionnelle revisitée, avec des touches d'épices.</p>
+      </header>
+      {R.carte.map((c) => (
+        <section class="rub" id={ids[c.categorie]} aria-labelledby={`t-${ids[c.categorie]}`}>
+          <h2 class="h2" id={`t-${ids[c.categorie]}`}>{c.categorie}</h2>
+          <ul class="items">
+            {photos[c.categorie] && (
+              <li class="item-ph" aria-hidden="false">
+                <Photo src={photos[c.categorie].src} alt={photos[c.categorie].alt} caption={photos[c.categorie].caption} ratio="32" sizes="(min-width: 900px) 34vw, 100vw" widths={[480, 800, 1225]} />
+              </li>
+            )}
+            {c.plats.map((p) => (
+              <li class="item">
+                <p class="item-l"><span class="item-n">{p.nom}</span><span class="num item-p">{prix(p.prix)}</span></p>
+                {p.description && <p class="item-d">{p.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <section class="rub menu" id="menu" aria-labelledby="t-menu">
+        <h2 class="h2" id="t-menu">{menu.nom}, <span class="num">{prix(menu.prix)}</span></h2>
+        <p class="soft measure">{note}</p>
+        <dl class="services">
+          {services.map((s) => (
+            <div class="svc">
+              <dt class="h3">{s.t}</dt>
+              <dd><ul>{s.items.map((i) => <li>{i}</li>)}</ul></dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section class="rub marche" id="marche" aria-labelledby="t-marche">
+        <h2 class="h2" id="t-marche">Selon le marché</h2>
+        <ul class="marche-l">{R.specialites.map((s) => <li>{s}</li>)}</ul>
+        <p class="soft">Prix affichés sur place.</p>
+      </section>
+    </div>
+  </div>
+  <Reserver />
+  <script slot="scripts">
+    const links = [...document.querySelectorAll('.toc a')];
+    const map = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.setAttribute('aria-current', String(a === map.get(e.target.id)))); });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    map.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  </script>
+</Base>
+
+<style>
+  .carte { display: grid; grid-template-columns: minmax(0, 1fr); padding-bottom: var(--section-y); }
+  .toc { position: sticky; top: 0; z-index: 2; background: var(--color-canvas); margin-inline: calc(-1 * var(--margin)); padding: 10px var(--margin); overflow-x: auto; scrollbar-width: none; order: 2; }
+  .toc ul { display: flex; gap: 22px; white-space: nowrap; }
+  .toc a { display: inline-block; padding-block: 8px; font-size: 16px; text-decoration: none; border-bottom: 2px solid transparent; }
+  .toc a[aria-current="true"] { border-bottom-color: currentColor; font-weight: 500; }
+  .carte-main { order: 3; }
+  .carte-head { padding-top: 40px; display: grid; gap: 16px; }
+  .carte .carte-head { order: 1; }
+  .rub { padding-top: clamp(64px, 7vw, 104px); scroll-margin-top: 60px; display: grid; gap: 32px; }
+  .items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px var(--gutter); grid-auto-flow: dense; }
+  .item { display: grid; gap: 6px; align-content: start; }
+  .item-l { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+  .item-n { font-weight: 500; font-size: 19px; line-height: 1.35; }
+  .item-p { font-weight: 500; font-size: 18px; }
+  .item-d { color: var(--color-ink-soft); font-size: 16px; line-height: 1.5; max-width: 52ch; }
+  .services { display: grid; gap: 28px; }
+  .svc { display: grid; gap: 10px; }
+  .svc dd li { padding-block: 6px; max-width: 70ch; }
+  .marche-l li { padding-block: 6px; }
+  .menu .h2 .num { white-space: nowrap; }
+  @media (min-width: 900px) {
+    .carte { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); column-gap: var(--gutter); }
+    .toc { order: 0; position: sticky; top: 32px; align-self: start; margin: 0; padding: 0; margin-top: calc(40px + 150px); background: none; overflow: visible; }
+    .toc ul { flex-direction: column; gap: 4px; }
+    .toc a { font-size: 18px; }
+    .carte-main { order: 0; }
+    .items { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+    .item-ph { grid-column: 2; grid-row: span 2; }
+    .svc { grid-template-columns: minmax(0, 2fr) minmax(0, 7fr); gap: var(--gutter); }
+    .marche-l { columns: 2; column-gap: 56px; }
+  }
+</style>
