@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import Affiche from '../../components/Affiche.astro';
+import { relation, cabinet, telHref } from '../../data/site';
+import { panneau } from '../../lib/cabinet';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  const n = panneau.length;
+  return panneau.map((m, i) => ({ params: { id: m.id }, props: { m, avant: panneau[(i + n - 1) % n], apres: panneau[(i + 1) % n] } }));
+}
+const { m, avant, apres } = Astro.props;
+---
+<Base title={m.nom} description={`${m.nom} : ${cabinet.nom}, avocat au barreau de Namur.`} ton={m.ton}>
+  <div class="page-tete">
+    <Affiche marque={m.numero} titre={m.nom} ton={m.ton} phrase={m.affiche}
+      surtitre={m.prediction ? 'Domaine de prédilection' : undefined}
+      cta={{ href: u(`/rendez-vous/?matiere=${m.id}`), label: 'Prendre rendez-vous' }} plus={{ href: telHref(), label: cabinet.telephone }} />
+  </div>
+  <section class={`chapitre ton-${m.ton === 'char' ? 'noir' : 'char'}`}>
+    <div class="six lecture">{m.paragraphes.map((p) => <p>{p}</p>)}</div>
+  </section>
+  <section class={`chapitre ton-${m.ton}`}>
+    <h2 class="chapitre__titre">Comment votre dossier est suivi</h2>
+    <div class="duo">{relation.map((r) => <div class="bloc"><h3>{r.titre}</h3><p>{r.texte}</p></div>)}</div>
+    <p class="affiche__actions paire">
+      <a class="link" href={u(`/matieres/${avant.id}/`)}>Précédente : {avant.numero} {avant.court}</a>
+      <a class="link" href={u(`/matieres/${apres.id}/`)}>Suivante : {apres.numero} {apres.court}</a>
+    </p>
+  </section>
+</Base>

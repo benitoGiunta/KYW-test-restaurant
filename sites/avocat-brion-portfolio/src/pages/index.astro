@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Affiche from '../components/Affiche.astro';
+import { cabinet as c, relation, territoire, adresseLigne } from '../data/site';
+import { panneau } from '../lib/cabinet';
+import { u, asset } from '../lib/url';
+---
+<Base ton="char">
+  <h1 class="sr">{c.nom}, avocat au barreau de Namur</h1>
+  <div class="panneau" data-panneau style={`--n: ${panneau.length}`}>
+    <div class="panneau__vue" data-vue>
+    {panneau.map((m, i) => (
+      <Affiche id={`a-${m.numero}`} entree={i === 0} marque={m.numero} titre={m.nom} ton={m.ton} niveau={2} composition={m.composition}
+        surtitre={i === 0 ? `${c.nom}, avocat à Namur` : m.prediction ? 'Domaine de prédilection' : undefined}
+        phrase={m.affiche} note={i === 0 ? adresseLigne() : undefined}
+        cta={{ href: u(`/rendez-vous/?matiere=${m.id}`), label: 'Prendre rendez-vous' }}
+        plus={{ href: u(`/matieres/${m.id}/`), label: `En savoir plus : ${m.court.toLowerCase()}` }} />
+    ))}
+    <nav class="sommaire" aria-label="Les matières" data-sommaire>
+      <ol>
+        {panneau.map((m, i) => <li><a href={`#a-${m.numero}`} aria-current={i === 0 ? 'true' : undefined}><b>{m.numero}</b>{m.court}</a></li>)}
+      </ol>
+    </nav>
+    </div>
+  </div>
+
+  <section class="chapitre ton-noir" aria-labelledby="t-relation">
+    <h2 class="chapitre__titre" id="t-relation">« {c.accroche} »</h2>
+    <div class="duo">
+      {relation.map((r) => <div class="bloc" data-reveal><h3>{r.titre}</h3><p>{r.texte}</p></div>)}
+    </div>
+  </section>
+
+  <section class="chapitre ton-char" aria-labelledby="t-avocat">
+    <h2 class="chapitre__titre" id="t-avocat">{c.nom}, au barreau de Namur depuis {c.inscription}</h2>
+    <div class="duo">
+      <div class="bloc">
+        <p>{c.formation}. La même année, Maître Brion intègre le barreau de Namur.</p>
+        <p>{territoire}</p>
+        <p><a class="btn" href={u('/avocat/')}>L’avocat et le cabinet</a></p>
+      </div>
+      <div class="bloc">
+        <h3>Honoraires</h3>
+        <p>La méthode de calcul des honoraires, frais et débours vous est précisée dès le premier rendez-vous.</p>
+        <p><a class="link" href={u('/honoraires/')}>Honoraires et protection juridique</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bandeau" aria-label="Namur">
+    <figure>
+      <img src={asset('/photos/namur-meuse-1800.webp')} srcset={`${asset('/photos/namur-meuse-900.webp')} 900w, ${asset('/photos/namur-meuse-1800.webp')} 1800w`} sizes="100vw"
+        width="1800" height="584" loading="lazy" decoding="async" alt="La Meuse, le pont de Jambes et la citadelle de Namur" />
+      <figcaption>Namur : la Meuse, le pont de Jambes et la citadelle.</figcaption>
+    </figure>
+  </section>
+</Base>
