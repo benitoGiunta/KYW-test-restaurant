@@ -8,6 +8,9 @@ const { titre, lignes, inserts = [], coda, variante = 'page', fond = 'garance' }
 const aparte = Astro.slots.has('aparte');
 const lettres = Math.max(5, ...lignes.map((l) => l.length));
 const dernier = lignes.length - 1;
+// Seul l'accueil glisse ses phrases entre les mots ; ailleurs elles suivent le titre, qui se lit d'un trait.
+const entre = variante === 'accueil';
+const apres = (entre ? [inserts[dernier]] : inserts).filter(Boolean);
 ---
 <section class={`empile empile--${variante} empile--${fond}${aparte ? ' empile--aparte' : ''}`} style={`--lettres:${lettres}`} data-empile>
   <h1 class="sr-only">{titre}</h1>
@@ -15,13 +18,13 @@ const dernier = lignes.length - 1;
     <>
       <span class="empile__mot" aria-hidden="true" data-mot>{ligne}</span>
       {i === dernier && aparte && <div class="empile__aparte"><slot name="aparte" /></div>}
-      {i < dernier && <div class="empile__vide" data-vide>{inserts[i] && <p class="empile__phrase">{inserts[i]}</p>}</div>}
+      {i < dernier && <div class="empile__vide" data-vide>{entre && inserts[i] && <p class="empile__phrase">{inserts[i]}</p>}</div>}
     </>
   ))}
   <div class="empile__fin">
     {coda && <p class="empile__coda" aria-hidden="true">{coda}</p>}
     <div class="empile__suite">
-      {inserts[dernier] && <p class="empile__phrase">{inserts[dernier]}</p>}
+      {apres.map((t) => <p class="empile__phrase">{t}</p>)}
       <slot />
     </div>
   </div>

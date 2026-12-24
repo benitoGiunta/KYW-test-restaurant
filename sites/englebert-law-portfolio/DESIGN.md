@@ -25,3 +25,7 @@ Orange du logo (#fb4f14), gris bleuté, encre ; texte sur orange toujours encre.
 
 ## Adéquation
 Environ 80 % : accroche jouable, identité forte, doctrine qui alimente les pages. Limite : peu de matière pratique (rendez-vous, accès, taux), portraits à 600 px.
+
+## Révision 1
+
+Ouverture : deux phrases entre les mots (matières, spécialisations reconnues), sans citation finale ; mobile sans phrases annexes. Pages intérieures : chapô sous le titre, pour que le titre se lise d’un trait.

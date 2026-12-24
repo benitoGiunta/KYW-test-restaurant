@@ -57,7 +57,7 @@ export const matieres: Matiere[] = [
     accroche: 'La procédure n’est jamais une fin en soi, mais elle sert toutes les causes soumises aux cours et tribunaux.',
     texte: [
       'La maîtrise de la procédure est un outil permettant de présenter au juge, le plus efficacement, un argument en vue de soutenir une demande ou d’opposer une défense.',
-      'Jacques Englebert a enseigné la procédure civile à l’Université Libre de Bruxelles pendant plus de 20 ans. Il a dirigé jusqu’en 2021 l’Unité de droit judiciaire de l’ULB et il a codirigé, avec X. Taton, le précis Droit du procès civil (Anthémis).',
+      'Jacques Englebert a enseigné la procédure civile à l’Université Libre de Bruxelles. Il a dirigé jusqu’en 2021 l’Unité de droit judiciaire de l’ULB et il a codirigé, avec X. Taton, le précis Droit du procès civil (Anthémis).',
     ],
     themes: ['Droit de la procédure civile', 'Exécution'],
     titre: null,
@@ -80,9 +80,9 @@ export const avocat = {
 };
 
 export const cabinet = [
-  { titre: 'Virtuel', textes: ['Toute mon activité est entièrement numérisée et dématérialisée.', 'Les documents reçus en version papier sont systématiquement scannés. Toutes les communications se font par voie électronique.'] },
-  { titre: 'Réel', textes: ['Toute mon activité est centrée sur le travail intellectuel.', 'Une configuration volontairement réduite, quelques compétences « de niche », les technologies de communication et de gestion, et aucun intermédiaire entre le client et son avocat.'] },
-  { titre: 'Rationnel', textes: ['Grâce à la dématérialisation, je suis à tout moment, où que je sois, connecté à mes dossiers.', 'Il n’y a ni locaux somptueux, ni réceptionniste, ni personnel administratif, et donc pas de frais administratifs mis à charge du client.'] },
+  { titre: 'Virtuel', sujet: 'Sans papier', cite: true, textes: ['Toute mon activité est entièrement numérisée et dématérialisée.', 'Les documents reçus en version papier sont systématiquement scannés. Toutes les communications se font par voie électronique.'] },
+  { titre: 'Réel', sujet: 'Le travail intellectuel', cite: true, textes: ['Toute mon activité est centrée sur le travail intellectuel.', 'Une configuration volontairement réduite, quelques compétences « de niche », les technologies de communication et de gestion, et aucun intermédiaire entre le client et son avocat.'] },
+  { titre: 'Rationnel', sujet: 'Sans frais administratifs', cite: true, textes: ['Grâce à la dématérialisation, je suis à tout moment, où que je sois, connecté à mes dossiers.', 'Il n’y a ni locaux somptueux, ni réceptionniste, ni personnel administratif, et donc pas de frais administratifs mis à charge du client.'] },
 ];
 
 export const publications = [
