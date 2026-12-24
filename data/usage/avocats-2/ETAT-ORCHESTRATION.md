@@ -16,3 +16,5 @@ Correction : Agent identifier-rectifier-site-avocat-v2, 3 par cabinet ; commits 
 - 24/12 17:42 : terra-law corrigé (7d11d670e, 7 mineurs). arcis-avocats corrigé (8 problèmes, 5 corrigés, 0 déontologie ; F1 du dev résolus).
 - 24/12 18:09 : goisse-lamal développé (daf1e59fd). Dev davreux-avocats lancé (wf_fce516f1-7bd). Captures goisse puis correction.
 - 24/12 18:26 : andre-ghesquiere développé (3601ebd00). Dev wallaw lancé (wf_d4ad615d-af9). goisse-lamal corrigé (6 problèmes, 1 déontologie : devise non sourcée retirée). Captures andre-ghesquiere en cours.
+- 24/12 18:32 : session portfolio : gabarits avocats d03, d06, d13 et _socle corrigés à la source et publiés (publication a2e70290e). Les sites déjà produits ne sont pas touchés (lot 1 déjà retouché sur les mêmes points). Note : origin/publication a avancé ; publier.sh fusionnera claude/avocats-publication avec elle.
+- 24/12 18:37 : andre-ghesquiere corrigé (6 mineurs, 0 déontologie). Lot 1 : claude/avocats-publication fusionnée avec publication a2e70290e (c012afa66), publier.sh toujours refusé.

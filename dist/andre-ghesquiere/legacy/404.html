@@ -29,7 +29,14 @@ Cabinet d’avocats, Chaussée de Dinant 343, boîte 4, 5000 Namur.
 
         const jour = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short' }).format(new Date());
         const ligne = document.querySelector(`[data-jours="${jour === 'Sat' || jour === 'Sun' ? 'fin' : 'semaine'}"]`);
-        if (ligne) {
+        // Jours fériés légaux belges : aucun repère « aujourd’hui ».
+        const [an, mois, date] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date()).split('-').map(Number);
+        const g = an % 19, c = Math.floor(an / 100), h = (19 * g + c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 15) % 30;
+        const i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11));
+        const paques = Date.UTC(an, 2, 28 + i - ((an + Math.floor(an / 4) + i + 2 - c + Math.floor(c / 4)) % 7));
+        const ecart = (Date.UTC(an, mois - 1, date) - paques) / 864e5;
+        const ferie = [1, 39, 50].includes(ecart) || ['1-1', '5-1', '7-21', '8-15', '11-1', '11-11', '12-25'].includes(`${mois}-${date}`);
+        if (ligne && !ferie) {
           ligne.setAttribute('aria-current', 'date');
           ligne.querySelector('.auj').hidden = false;
         }
