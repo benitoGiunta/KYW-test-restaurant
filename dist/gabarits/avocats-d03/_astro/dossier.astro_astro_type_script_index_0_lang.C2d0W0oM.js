@@ -1,0 +1,2 @@
+import{o as i}from"./index.CR1slPYI.js";i(()=>{const e=document.querySelector("[data-rdv]");if(!e)return;const o=e.querySelector('button[type="submit"]');o&&(o.disabled=!1);const n=r=>{r.preventDefault();const s=[...new FormData(e)].filter(([,t])=>t).map(([t,a])=>`${t} : ${a}`).join(`
+`);location.href=`mailto:${e.dataset.email}?subject=${encodeURIComponent("Exposé de dossier")}&body=${encodeURIComponent(s)}`};return e.addEventListener("submit",n),()=>e.removeEventListener("submit",n)});
