@@ -1,0 +1,38 @@
+---
+// /proposition : parcours V2 dans une case large, avertissement dans une case voisine.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours } from '../data/site';
+import { cabinet, consultants } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V2');
+const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') }];
+const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.porte_sur) ?? null;
+---
+<Base title="Demander une proposition" type="contact" ariane={ariane}
+  description={fr(`Décrivez votre projet de cession, d’acquisition ou de financement au cabinet ${e.nom} et demandez une proposition de mission.`)}>
+  <div class="enveloppe entete-page pile">
+    <FilAriane etapes={ariane} />
+    <h1>Demander une proposition</h1>
+    <p class="chapeau">{fr('Votre société, sa taille, votre besoin : quelques lignes suffisent pour ouvrir le dossier.')}</p>
+  </div>
+  <div class="enveloppe">
+    <div class="cases">
+      <div class="pile" style="--n:8">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander une proposition" />}
+        <MentionDonnees />
+      </div>
+      <aside class="pile cases__or" style="--n:4" aria-label="Avant d’écrire">
+        <h2>{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</h2>
+        <p>{fr('Ni comptes, ni noms d’acquéreurs, ni prix espéré : décrivez la situation dans ses grandes lignes, le reste se dira de vive voix.')}</p>
+        {expert && cabinet.labellisation_cheques?.preuve && <p>{cabinet.labellisation_cheques.preuve}</p>}
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        <p><a class="lien" href={u('/contact/')}>Préférer un premier entretien</a></p>
+      </aside>
+    </div>
+  </div>
+  <section class="section"><div class="enveloppe"><p>{fr('Vous hésitez sur la bonne case à cocher ? Choisissez « Autre sujet » et racontez-nous où vous en êtes.')}</p></div></section>
+</Base>

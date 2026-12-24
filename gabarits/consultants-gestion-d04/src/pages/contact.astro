@@ -1,0 +1,45 @@
+---
+// /contact : parcours V1. Coordonnées (clair) | formulaire (nuit).
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours, adresseLigne } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { questions } from '../data/contenu';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V1');
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+---
+<Base title="Demander un entretien" type="contact" ariane={ariane} action={null}
+  description={fr(`Prendre rendez-vous avec le cabinet ${e.nom} à Namur : formulaire d’entretien, téléphone et adresses des bureaux.`)}>
+  <section class="tete">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>Demander un entretien</h1>
+      {cabinet.contact_invitation?.phrase && <p class="chapeau">{cabinet.contact_invitation.phrase}</p>}
+    </div>
+  </section>
+  <div class="partage">
+    <section class="jour pile" aria-label="Coordonnées">
+      {tel && <p class="grand-tel"><a href={tel.href}>{tel.texte}</a></p>}
+      {adresse && <address>{adresse}</address>}
+      {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+      {questions.map((x) => <><h2 class="question">{x.q}</h2><p>{x.r}</p></>)}
+      {cabinet.bureaux && <p><a class="lien" href={u('/cabinet/')}>Voir les autres bureaux</a></p>}
+    </section>
+    <section class="nuit pile" aria-label="Votre demande">
+      <h2 class="section__titre">Votre demande</h2>
+      {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande d’entretien" />}
+      <MentionDonnees />
+      <p><a class="lien" href={u('/proposition/')}>Demander plutôt une proposition écrite</a></p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .grand-tel a { display: inline-block; min-height: 44px; font-family: var(--f-titre); font-size: var(--t-xl); line-height: 1.2; text-decoration-color: var(--c-accent); }
+  .question { font-size: var(--t-l); padding-top: var(--u); }
+</style>

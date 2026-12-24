@@ -1,0 +1,16 @@
+---
+// Photo du client à sa taille (jamais au-delà de largeur_max), légendée par son sujet, sur un filet lichen.
+// etiquettes : le sujet découpé en étiquettes reliées par des filets lichen (variante des fiches).
+import Photo from './Photo.astro';
+import { largeurMax, legendeD10, etiquettesDe } from '../data/d10';
+interface Props { src: string; sizes?: string; prioritaire?: boolean; legende?: boolean; titre?: string | null; motion?: string; etiquettes?: boolean }
+const { src, sizes = '(min-width: 1024px) 560px, 100vw', prioritaire = false, legende = true, titre = null, motion, etiquettes = false } = Astro.props;
+const texte = legendeD10(src);
+const etiq = etiquettes ? etiquettesDe(src) : [];
+---
+<figure class:list={['cliche', { 'cliche--etiq': etiq.length > 0 }]} data-motion={motion} style={`max-width:${largeurMax(src)}px`}>
+  <Photo src={src} sizes={sizes} prioritaire={prioritaire} />
+  {legende && etiq.length > 0 ? (
+    <figcaption><ul class="etiquettes">{etiq.map((t) => <li>{t}</li>)}</ul></figcaption>
+  ) : (legende && texte) && <figcaption>{titre && <span class="cliche__titre">{titre}. </span>}{texte}</figcaption>}
+</figure>

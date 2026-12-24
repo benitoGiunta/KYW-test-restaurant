@@ -1,0 +1,58 @@
+---
+// /expertises : deux chemises ouvertes côte à côte (les deux familles), la méthode, les appels.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Dossier from '../../components/Dossier.astro';
+import Appels from '../../components/Appels.astro';
+import { site, e } from '../../data/site';
+import { cabinet, expertise, transactionsDe } from '../../data/metier';
+import { voix } from '../../data/voix';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+---
+<Base title="Expertises" type="liste" ariane={ariane}
+  description={fr(`Les expertises ${de(e.nom)} : cession, acquisition, transmission familiale, levée de fonds, évaluation, montage et reporting financier.`)}>
+  <section class="section tete">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>{voix.expertises.titre}</h1>
+      {cabinet.approche?.map((p) => <p class="chapeau">{p}</p>)}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe paire">
+      {cabinet.familles_services?.map((f) => (
+        <Dossier titre={f.titre}>
+          <div class="feuille">
+            {f.texte && <p>{f.texte}</p>}
+          </div>
+          <div class="feuille">
+            <ul class="liste-expertises">
+              {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => (
+                <li id={x!.id}>
+                  <h3><a href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></h3>
+                  {x!.problemes?.map((p) => <p>{p}</p>)}
+                  {x!.resume && !x!.problemes?.includes(x!.resume) && <p>{x!.resume}</p>}
+                  {x!.deroule && <ul>{x!.deroule.map((d) => <li>{d}</li>)}</ul>}
+                  {transactionsDe(x!.id).length > 0 && <p>{fr(`${transactionsDe(x!.id).length} opérations de ce type au registre.`)}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Dossier>
+      ))}
+    </div>
+  </section>
+
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{voix.expertises.methode}</h2>
+        <ol class="noms">{site.methode.map((m) => <li><p style="padding-block:0.6rem">{m.titre}</p></li>)}</ol>
+        <Appels />
+      </div>
+    </section>
+  )}
+</Base>

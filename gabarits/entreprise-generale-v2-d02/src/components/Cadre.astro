@@ -1,0 +1,14 @@
+---
+// Cadre de photo (radius 0) : la largeur affichée ne dépasse jamais `largeurMax`. `suivante` pose au centre le
+// rectangle de la photo d'après (l'emboîtement) ; `sizesSuivante` quand elle s'ouvre en grand (survol du registre).
+// La suivante ouverte ne dépasse jamais sa propre largeur maximale (`--max2`).
+import Photo from './Photo.astro';
+import { largeurMax, sujet } from '../data/chantier';
+interface Props { src: string; sizes: string; suivante?: string | null; ratio?: string; prioritaire?: boolean; class?: string; motion?: string; delai?: number; sizesSuivante?: string }
+const { src, sizes, suivante = null, ratio = '16 / 10', prioritaire = false, class: classe, motion, delai, sizesSuivante = '(min-width: 1024px) 240px, 30vw' } = Astro.props;
+---
+<div class:list={['gigogne', classe]} style={`--ratio:${ratio};--max:${largeurMax(src)}px${suivante ? `;--max2:${largeurMax(suivante)}px` : ''}`}
+  data-motion={motion} data-motion-delai={motion && delai ? String(delai) : undefined}>
+  <Photo src={src} alt={sujet(src)} sizes={sizes} prioritaire={prioritaire} class="gigogne__fond" />
+  {suivante && <div class="gigogne__suivante" aria-hidden="true"><Photo src={suivante} alt="" sizes={sizesSuivante} /></div>}
+</div>

@@ -1,0 +1,53 @@
+---
+// /expertises : huit questions, chacune ouvrant la phrase préremplie de sa fiche.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e, tel } from '../../data/site';
+import { cabinet, expertises, expertise } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+const familles = (cabinet.familles_services ?? []).map((f) => ({ ...f, liste: f.expertises.map((id) => expertise(id)!).filter(Boolean) }));
+---
+<Base title="Expertises" type="liste" fond="accent" ariane={ariane}
+  description={fr(`Cession, acquisition, transmission familiale, levée de fonds, évaluation, modélisation et reporting : les expertises du cabinet ${e.nom} à Namur.`)}>
+  <section class="ton-outremer entete-page">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Que voulez-vous faire ?')}</h1>
+      <p class="chapeau">{fr('Choisissez la question qui est la vôtre : la phrase se prépare déjà remplie.')}</p>
+    </div>
+  </section>
+
+  {familles.map((f, i) => (
+    <section class:list={['section', i % 2 ? 'ton-blanc' : 'ton-clair']}>
+      <div class="enveloppe colonnes">
+        <div class="pile">
+          <h2 class="section__titre">{f.titre}</h2>
+          {f.texte && <p>{f.texte}</p>}
+        </div>
+        <ol class="questions">
+          {f.liste.map((x) => (
+            <li>
+              <h3><a href={u(`/expertises/${x.id}/#phrase`)}>{x.problemes?.[0] ?? x.nom}</a></h3>
+              <p><strong>{x.nom}.</strong>{' '}{x.resume?.endsWith('?') ? x.deroule?.join('. ') : x.resume}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ))}
+
+  <section class="ton-fonce section">
+    <div class="enveloppe colonnes">
+      <h2 class="section__titre">{fr('Notre manière de faire')}</h2>
+      <div class="pile">
+        {cabinet.approche?.map((a) => <p class="chapeau">{a}</p>)}
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u('/proposition/')}>Recevoir une proposition</a>
+          {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

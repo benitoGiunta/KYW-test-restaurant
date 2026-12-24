@@ -1,0 +1,62 @@
+---
+// Fiche : titre aux deux bords, première photo qui s'ouvre, texte, photos légendées par leur état, services liés.
+import Base from '../../layouts/Base.astro';
+import Figure from '../../components/Figure.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Seuil from '../../components/Seuil.astro';
+import { site, e } from '../../data/site';
+import { couper, libelleType, servicesDe, vignette } from '../../data/metier';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Realisation } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+interface Props { r: Realisation }
+const { r } = Astro.props;
+const liste = site.realisations ?? [];
+const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
+const services = servicesDe(r);
+const premiere = vignette(r);
+const reste = r.photos?.filter((p) => p !== premiere) ?? [];
+const [g, d] = couper(r.titre);
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={premiere}
+  description={fr(`${r.titre}, une réalisation ${de(e.nom)} : photos du chantier et travaux concernés.`)}>
+  <div class="enveloppe tete">
+    <FilAriane etapes={ariane} />
+    <Seuil gauche={g} droite={d} variante="photo">
+      {premiere && <Figure src={premiere} sizes="(min-width: 1200px) 1200px, 100vw" prioritaire />}
+    </Seuil>
+  </div>
+  <section class="bande blanc">
+    <div class="enveloppe septcinq haut">
+      <div class="pile">
+        <h2 class="titre2">{libelleType(r.type)}</h2>
+        {r.texte && <p class="chapeau">{r.texte}</p>}
+      </div>
+      {services.length > 0 && (
+        <div>
+          <h2 class="titre2">{fr('Les travaux de ce chantier')}</h2>
+          <ul class="titres">{services.map((s) => <li><a href={u(`/services/${s.id}/`)}><span>{s.nom}</span>{s.inclus && <span>{s.inclus.join(', ')}</span>}</a></li>)}</ul>
+        </div>
+      )}
+    </div>
+    {reste.length > 0 && (
+      <ul class="enveloppe galerie" style="margin-top: 3rem">
+        {reste.map((p) => <li><Figure src={p} sizes="(min-width: 900px) 560px, 100vw" /></li>)}
+      </ul>
+    )}
+  </section>
+  <section class="bande nuit">
+    <div class="enveloppe actions" style="margin-top: 0">
+      <a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a>
+      {suivante && <a class="bouton" href={u(`/realisations/${suivante.slug}/`)}>{fr(`Ensuite : ${suivante.titre}`)}</a>}
+    </div>
+  </section>
+</Base>
+<style>
+  .bouton { max-width: 100%; text-align: center; }
+</style>

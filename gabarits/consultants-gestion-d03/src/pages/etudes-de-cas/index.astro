@@ -1,0 +1,59 @@
+---
+// /etudes-de-cas : chaque cas est un anneau à trois arcs (contexte, intervention, résultat), puis le registre.
+import Base from '../../layouts/Base.astro';
+import Anneau from '../../components/Anneau.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e } from '../../data/site';
+import { cabinet, references, transactions } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+---
+<Base title="Études de cas" type="liste" ariane={ariane}
+  description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : contexte, intervention, suite et registre des opérations.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Les anneaux fermés')}</h1>
+      <p class="lead">{fr('Chaque cas se lit en arcs : la situation de départ, ce que Closing a fait, puis ce qui suit quand c’est connu.')}</p>
+    </div>
+  </section>
+
+  {references.map((r) => {
+    const parties = [['Contexte', r.contexte], ['Intervention', r.intervention], ['Résultat', r.resultat]].filter((p) => p[1]);
+    return (
+      <section class="section" id={r.id}>
+        <div class="enveloppe duo duo--cas">
+          <div class="pile">
+            <Anneau n={parties.length} numeros>
+              <span>{r.client}</span>
+            </Anneau>
+          </div>
+          <div class="pile">
+            <h2 class="section__titre">{r.titre}</h2>
+            {r.secteur && <p class="petit">{[r.secteur, r.annee].filter(Boolean).join(' · ')}</p>}
+            {parties.map(([t, texte], i) => <><h3>{`${i + 1}. ${t}`}</h3><p>{texte}</p></>)}
+            <p><a class="lien" href={u('/contact/')}>En parler avec un associé</a></p>
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  {transactions.length > 0 && (
+    <section class="section" id="registre">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Le registre des opérations')}</h2>
+        {cabinet.chiffres?.map((c) => <p class="lead">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+        <ul class="colonnes filets">
+          {transactions.map((t) => (
+            <li>
+              <h3>{t.titre}</h3>
+              <p class="petit">{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(' · ')}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

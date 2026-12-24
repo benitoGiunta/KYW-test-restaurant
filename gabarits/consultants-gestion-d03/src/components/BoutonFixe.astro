@@ -1,0 +1,17 @@
+---
+// Bouton fixe en bas à 390 (parcours V1). Sans JS il reste visible ; avec JS il s'efface tant que le premier écran
+// (data-sans-fixe) ou le pied de page est à l'écran.
+import { u } from '../lib/url';
+---
+<div class="fixe" data-fixe><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></div>
+<script>
+  const fixe = document.querySelector<HTMLElement>('[data-fixe]');
+  if (fixe && 'IntersectionObserver' in window) {
+    const vus = new Set<Element>();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => (e.isIntersecting ? vus.add(e.target) : vus.delete(e.target)));
+      fixe.classList.toggle('est-cache', vus.size > 0);
+    });
+    document.querySelectorAll('[data-sans-fixe], footer').forEach((el) => io.observe(el));
+  }
+</script>

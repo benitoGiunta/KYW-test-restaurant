@@ -1,0 +1,85 @@
+---
+// L'entreprise en index de faits : chaque ligne s'ouvre sur son texte. Aucun portrait.
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import Ligne from '../components/Ligne.astro';
+import Invite from '../components/Invite.astro';
+import { site, e } from '../data/site';
+import { experienceFondateur, fondateur } from '../data/metier';
+import { num } from '../data/voix';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
+const prenomNom = fondateur?.nom ?? null;
+const lignes = [
+  experienceFondateur && prenomNom ? 'experience' : null,
+  site.equipe ? 'equipe' : null,
+  site.engagements ? 'engagements' : null,
+  e.fondee ? 'debut' : null,
+  ...(site.certifications ?? []).map((_, i) => `garantie-${i}`),
+  e.forme ? 'forme' : null,
+  e.tva ? 'tva' : null,
+].filter(Boolean) as string[];
+const no = (cle: string) => num(lignes.indexOf(cle) + 1);
+---
+<Base title="L’entreprise" type="entreprise" ariane={ariane}
+  description={fr(`Qui mène les chantiers ${de(e.nom)} : le fondateur, l’équipe, les engagements et l’inscription de l’entreprise.`)}>
+  <Tete titre={fr('Qui mène le chantier')} ariane={ariane}>
+    <p class="chapeau">{fr('Avant de confier une maison, on veut savoir à qui. Voici les faits, un par ligne.')}</p>
+  </Tete>
+  <ul class="index index--faits" data-lignes>
+    {lignes.includes('experience') && (
+      <Ligne id="experience" num={no('experience')} titre={fr(`${experienceFondateur} ans d’expérience pour ${prenomNom}`)} meta={['Fondateur']} ouverte>
+        <p class="fait__enonce">{fr(`${prenomNom} compte ${experienceFondateur} ans d’expérience dans la construction.`)}</p>
+        {fondateur?.role && <p class="fait__note">{fondateur.role}.</p>}
+      </Ligne>
+    )}
+    {site.equipe && (
+      <Ligne id="equipe" num={no('equipe')} titre="L’équipe">
+        <ol class="sous-index">
+          {site.equipe.map((p, i) => (
+            <li><span class="sous-index__num">{String.fromCharCode(97 + i)}</span><span class="sous-index__titre">{p.nom}</span>{p.role && <span class="sous-index__texte">{p.role}</span>}</li>
+          ))}
+        </ol>
+      </Ligne>
+    )}
+    {site.engagements && (
+      <Ligne id="engagements" num={no('engagements')} titre="Nos engagements" meta={[`${site.engagements.length} engagements`]}>
+        <ol class="sous-index">
+          {site.engagements.map((g, i) => (
+            <li><span class="sous-index__num">{String.fromCharCode(97 + i)}</span><span class="sous-index__titre">{fr(g.titre)}</span>{g.texte && <span class="sous-index__texte">{fr(g.texte)}</span>}</li>
+          ))}
+        </ol>
+      </Ligne>
+    )}
+    {e.fondee && (
+      <Ligne id="debut" num={no('debut')} titre={fr(`Une entreprise active depuis ${e.fondee}`)}>
+        <p class="fait__enonce">{fr(`L’activité ${de(e.nom)} a débuté en ${e.fondee}.`)}</p>
+      </Ligne>
+    )}
+    {(site.certifications ?? []).map((g, i) => {
+      // Une liste « a ; b ; c » après deux-points se déroule en sous-index ; sinon le détail reste une phrase.
+      const m = g.detail?.match(/^(.*?)\s:\s(.+;.+)$/s) ?? null;
+      const [tete, reste] = m ? [m[1], m[2]] : [g.detail, null];
+      const items = reste ? reste.replace(/\.$/, '').split(/\s;\s/) : [];
+      return (
+        <Ligne id={`garantie-${i}`} num={no(`garantie-${i}`)} titre={g.nom} meta={items.length ? [`${items.length} capacités`] : []}>
+          {tete && <p class="fait__enonce">{fr(tete)}</p>}
+          {items.length > 0 && (
+            <ol class="sous-index sous-index--court">
+              {items.map((c, j) => <li><span class="sous-index__num">{String.fromCharCode(97 + j)}</span><span class="sous-index__titre">{fr(c.charAt(0).toUpperCase() + c.slice(1))}</span></li>)}
+            </ol>
+          )}
+        </Ligne>
+      );
+    })}
+    {e.forme && (
+      <Ligne id="forme" num={no('forme')} titre="Forme juridique"><p class="fait__enonce">{fr(e.forme.charAt(0).toUpperCase() + e.forme.slice(1))}</p></Ligne>
+    )}
+    {e.tva && (
+      <Ligne id="tva" num={no('tva')} titre="Numéro de TVA"><p class="fait__enonce">{e.tva}</p></Ligne>
+    )}
+  </ul>
+
+  <Invite />
+</Base>

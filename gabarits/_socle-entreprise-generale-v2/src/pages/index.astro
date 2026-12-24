@@ -1,0 +1,80 @@
+---
+// Accueil du socle métier : ouverture, services (ancre #services), réalisations, méthode, contact, FAQ.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Faq from '../components/Faq.astro';
+import Horaires from '../components/Horaires.astro';
+import CarteRealisation from '../components/CarteRealisation.astro';
+import Methode from '../components/Methode.astro';
+import { site, e, tel } from '../data/site';
+import { enCours, legende } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const commune = e.adresse?.commune ?? null;
+const photoHeros = site.realisations?.flatMap((r) => r.photos ?? []).find((p) => !enCours(p)) ?? null;
+---
+<Base type="accueil" image={photoHeros} faq={site.faq}
+  description={fr(`${e.nom}, entreprise générale${commune ? ` à ${commune}` : ''} : construction neuve, rénovation, extensions et aménagements intérieurs et extérieurs.`)}>
+  <section class="section heros">
+    <div class="enveloppe pile">
+      <h1>{fr(commune ? `Entreprise générale à ${commune}` : 'Entreprise générale')}</h1>
+      {e.slogan && <p class="chapeau">{e.slogan}</p>}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/devis/')}>Demander un devis</a>
+        <a class="bouton" href={u('/realisations/')}>Voir les réalisations</a>
+      </div>
+    </div>
+    {photoHeros && (
+      <figure class="enveloppe" style="margin-top: 2rem">
+        <div class="cadre" style="--ratio: 16 / 9">
+          <Photo src={photoHeros} sizes="(min-width: 1200px) 1152px, calc(100vw - 2rem)" prioritaire />
+        </div>
+        <figcaption class="chapeau">{legende(photoHeros)}</figcaption>
+      </figure>
+    )}
+  </section>
+
+  {site.services && (
+    <section class="section" id="services">
+      <div class="enveloppe">
+        <h2 class="section__titre">Ce que nous faisons</h2>
+        <ul class="grille">
+          {site.services.map((s) => (
+            <li class="pile" data-motion>
+              <h3><a style="display:inline-block; min-height:24px" href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+              {s.resume && <p>{s.resume}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {site.realisations && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Réalisations</h2>
+        <ul class="grille">{site.realisations.slice(0, 6).map((r) => <CarteRealisation r={r} />)}</ul>
+        <div class="actions"><a class="bouton" href={u('/realisations/')}>Toutes les réalisations</a></div>
+      </div>
+    </section>
+  )}
+
+  <Methode />
+
+  <section class="section" data-fond="sombre">
+    <div class="enveloppe grille">
+      <div class="pile">
+        <h2 class="section__titre">Nous joindre</h2>
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        <p><a class="lien" href={u('/zone/')}>Zone d’intervention</a></p>
+      </div>
+      <Horaires />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe"><Faq items={site.faq} /></div>
+  </section>
+</Base>

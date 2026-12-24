@@ -1,0 +1,51 @@
+---
+// /contact : parcours V1 dans une case large, puis les sept cases bureaux.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { fr, telHref } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V1');
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+---
+<Base title="Demander un entretien" type="contact" ariane={ariane}
+  description={fr(`Demandez un premier entretien sans engagement au cabinet ${e.nom} : décrivez votre projet de cession, de reprise ou de financement.`)}>
+  <div class="enveloppe entete-page pile">
+    <FilAriane etapes={ariane} />
+    <h1>Demander un entretien</h1>
+    {cabinet.contact_invitation?.phrase && <p class="chapeau">{cabinet.contact_invitation.phrase}</p>}
+  </div>
+  <div class="enveloppe">
+    <div class="cases">
+      <div class="pile" style="--n:8">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander un entretien" />}
+        <MentionDonnees />
+      </div>
+      <div class="pile cases__or" style="--n:4">
+        {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        <p><a class="lien" href={u('/proposition/')}>Demander plutôt une proposition écrite</a></p>
+      </div>
+    </div>
+  </div>
+  {cabinet.bureaux && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr(`${cabinet.bureaux.length} bureaux`)}</h2>
+        <ul class="cases">
+          {cabinet.bureaux.map((b, i) => (
+            <li class="pile" style={`--n:${i < 3 ? 4 : 3}`}>
+              <h3>{b.nom}</h3>
+              <address>{b.rue}<br />{b.localite}</address>
+              {/* Les bureaux sans numéro propre portent celui de Namur dans les données : il ne leur est pas attribué. */}
+              {b.telephone && (b.nom === e.adresse?.commune || telHref(b.telephone) !== telHref(e.telephone ?? '')) && <p><a class="lien" href={telHref(b.telephone)}>{b.telephone}</a></p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

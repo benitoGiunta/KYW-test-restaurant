@@ -1,0 +1,64 @@
+---
+// La phrase choisie devient le titre pré-rempli de la demande (?situation=, ?service=, &inclus=).
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import Methode from '../components/Methode.astro';
+import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { SITUATIONS, phraseInclus } from '../data/situations';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
+const adresse = adresseLigne();
+const rappels: Record<string, { phrase: string | null; travaux: string }> = {};
+for (const x of SITUATIONS) rappels[x.cle] = { phrase: fr(x.libelle), travaux: site.services!.find((s) => s.id === x.service)!.nom };
+for (const s of site.services ?? []) {
+  rappels[s.id] = { phrase: null, travaux: s.nom };
+  s.inclus?.forEach((i, n) => { const ph = phraseInclus(i); if (ph) rappels[`${s.id}.${n}`] = { phrase: fr(ph), travaux: s.nom }; });
+}
+---
+<Base title="Préparer ma demande" type="contact" ariane={ariane}
+  description={fr(`Préparez votre demande à l'équipe ${de(e.nom)} : type de travaux, commune, surface, budget et échéance de votre projet.`)}>
+  <section class="ouverture">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1 class="phrase phrase--page" data-rappels={JSON.stringify(rappels)}>{fr('J’ai')} <span data-rappel>{fr('des travaux à prévoir')}</span>.</h1>
+      <div class="sous-phrase"><p>{fr('Ajoutez votre commune et de quoi vous joindre. Le reste peut attendre.')}</p></div>
+    </div>
+  </section>
+  <section class="reponses">
+    <div class="enveloppe deux">
+      {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande" photosEnReponse />}
+      <aside class="pile" aria-label="Autres moyens de contact">
+        <h2>{fr('Ou de vive voix')}</h2>
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        <Horaires />
+      </aside>
+    </div>
+  </section>
+  <Methode titre="Après votre demande" />
+</Base>
+
+<script>
+  const titre = document.querySelector<HTMLElement>('[data-rappels]');
+  if (titre) {
+    const rappels = JSON.parse(titre.dataset.rappels!) as Record<string, { phrase: string | null; travaux: string }>;
+    const q = new URLSearchParams(location.search);
+    const service = q.get('service');
+    const cle = q.get('situation') ?? (service && q.has('inclus') ? `${service}.${q.get('inclus')}` : service);
+    const r = cle && Object.hasOwn(rappels, cle) ? rappels[cle] : null;
+    if (r) {
+      const select = document.querySelector<HTMLSelectElement>('select[name="type_travaux"]');
+      if (select) select.value = r.travaux;
+      if (r.phrase) {
+        titre.querySelector('[data-rappel]')!.textContent = r.phrase;
+        const message = document.querySelector<HTMLTextAreaElement>('textarea');
+        if (message && !message.value) message.value = `J’ai ${r.phrase}. `;
+      }
+    }
+  }
+</script>

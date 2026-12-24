@@ -1,0 +1,44 @@
+---
+// /contact : parcours V1 (premier entretien), téléphone, bureaux.
+import Base from '../layouts/Base.astro';
+import PageMarge from '../components/PageMarge.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours, adresseLigne } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V1');
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+---
+<Base title="Demander un entretien" type="contact" ariane={ariane}
+  description={fr(`Parlez de votre projet de cession, de reprise ou de financement avec le cabinet ${e.nom} : formulaire, téléphone et bureaux.`)}>
+  <PageMarge mot="Contact" rangees={2}>
+    <section class="chapitre chapitre--haut" data-ton="ivoire">
+      <FilAriane etapes={ariane} />
+      <h2 class="titre">{fr('Racontez-nous où vous en êtes')}</h2>
+      <p class="chapeau">{fr(`Une idée encore floue ou un dossier déjà avancé : écrivez-nous quelques lignes.${premierEntretien ? ` Le premier entretien est ${premierEntretien}.` : ''}`)}</p>
+      <div class="colonnes">
+        <div class="pile">
+          {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander un entretien" />}
+          <MentionDonnees />
+        </div>
+        <div>
+          <h3>{fr('De quoi parlerons-nous ?')}</h3>
+          <p>{fr('De votre projet, du point où il se trouve et de ce que vous espérez d’un conseil. Nous abordons l’entreprise, vos objectifs personnels et le calendrier que vous avez en tête, pour que les prochaines étapes vous apparaissent plus nettement.')}</p>
+          {tel && <div class="actions"><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></div>}
+          <p><a class="lien" href={u('/proposition/')}>Demander plutôt une proposition écrite</a></p>
+        </div>
+      </div>
+    </section>
+    <section class="chapitre" data-ton="prune">
+      <h2 class="titre">Les bureaux</h2>
+      {adresse && <p class="chapeau">{fr(`Siège : ${adresse}.`)}</p>}
+      {cabinet.bureaux && (
+        <ul class="registre">{cabinet.bureaux.map((b) => <li>{b.nom}<span>{`${b.rue}, ${b.localite}`}</span></li>)}</ul>
+      )}
+    </section>
+  </PageMarge>
+</Base>

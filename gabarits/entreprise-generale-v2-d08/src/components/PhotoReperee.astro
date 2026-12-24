@@ -1,0 +1,71 @@
+---
+// Photo repérée : image, repères numérotés cerclés, traits de rappel et cartouche de légende au bas de la photo.
+// Numérotation de gauche à droite (les traits ne se croisent pas), sauf numéros imposés (inclus d'un service).
+import Photo from './Photo.astro';
+import type { ImageMetadata } from 'astro';
+import { site } from '../data/site';
+import { largeurAffichee, statutPhoto, sujet } from '../data/metier';
+import type { Repere } from '../data/reperes';
+import { fr } from '../lib/fr';
+
+interface Props {
+  src: string;
+  reperes: Repere[];
+  sizes: string;
+  prioritaire?: boolean;
+  /** Ligne de cartouche sous la légende : titre de la réalisation, type. */
+  titre?: string | null;
+  statut?: boolean;
+  /** Sujet de la photo écrit sous le cartouche (hors grilles). */
+  legende?: boolean;
+  class?: string;
+  /** Lien du titre (fiche de la réalisation). */
+  href?: string | null;
+  /** Cadre imposé (largeur / hauteur), recadrage centré : les repères sont convertis en conséquence. */
+  cadre?: number | null;
+  niveau?: 2 | 3;
+}
+const { src, reperes, sizes, prioritaire = false, titre = null, statut = true, legende = true, class: classe, href = null, cadre = null, niveau = 3 } = Astro.props;
+const H = `h${niveau}` as 'h3';
+const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.webp', { eager: true });
+const meta = fichiers[`../${src}`]?.default;
+// Part de l'image visible dans le cadre (object-fit: cover centré).
+const r0 = meta ? meta.width / meta.height : 1.6;
+const fx = cadre ? Math.min(1, cadre / r0) : 1;
+const fy = cadre ? Math.min(1, r0 / cadre) : 1;
+const dans = (v: number, f: number) => (v - (1 - f) * 50) / f;
+const imposes = reperes.every((r) => r.n != null);
+const liste = imposes ? [...reperes].sort((a, b) => a.n! - b.n!) : [...reperes].sort((a, b) => a.x - b.x).map((r, i) => ({ ...r, n: i + 1 }));
+const places = liste.map((r) => ({ ...r, x: dans(r.x, fx), y: dans(r.y, fy) }));
+const max = largeurAffichee(src);
+const tailles = max < 640 ? `min(${max}px, 100vw)` : sizes;
+const col = (i: number) => ((i + 0.5) / liste.length) * 100;
+const etroit = max < 400;
+const traits = !imposes && !etroit;
+---
+<figure class:list={['rep', etroit && 'rep--etroit', classe]} style={`max-width:${max}px`} data-reperee>
+  <div class:list={['rep__image', cadre && 'rep__image--cadre']} style={cadre ? `aspect-ratio:${cadre}` : undefined}>
+    <Photo src={src} sizes={tailles} prioritaire={prioritaire} />
+    {traits && (
+      <svg class="rep__traits" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {places.map((r, i) => <polyline class="rep__attente" points={`${r.x},${r.y} ${col(i)},100`} />)}
+        {places.map((r, i) => <polyline class={`rep__trait rep__trait--${r.n}`} points={`${r.x},${r.y} ${col(i)},100`} style={`--i:${i}`} />)}
+      </svg>
+    )}
+    {places.map((r, i) => <span class={`rep__rond rep__rond--${r.n}`} style={`--x:${r.x}%; --y:${r.y}%; --i:${i}`} aria-hidden="true" data-n={r.n}>{r.n}</span>)}
+  </div>
+  <figcaption class="cartouche">
+    {liste.length > 0 && (
+      <ol class="cartouche__liste" style={`--col:${liste.length}`}>
+        {liste.map((r, i) => (
+          <li><button type="button" class="cartouche__ligne" data-r={r.n} aria-pressed="false" style={`--i:${i}`}><span class="cartouche__num">{r.n}</span><span>{fr(r.t)}</span></button></li>
+        ))}
+      </ol>
+    )}
+    {legende && sujet(src) && <p class="cartouche__sujet">{fr(sujet(src)!)}</p>}
+    <div class="cartouche__pied">
+      {titre && <H class="cartouche__titre">{href ? <a href={href}>{titre}</a> : titre}</H>}
+      {statut && <span class="cartouche__statut">{statutPhoto(src)}</span>}
+    </div>
+  </figcaption>
+</figure>

@@ -1,0 +1,127 @@
+---
+// /expertises/[id] : la question en tête, les deux temps du déroulé qui basculent (1/2, 2/2), les cas et les
+// opérations du même type. Une fiche peu documentée reste courte : résumé, un repère et les temps de la méthode.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, e } from '../../data/site';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe, premierEntretien } from '../../data/metier';
+import { reperes, glose } from '../../data/reperes';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return expertises.map((x) => ({ params: { id: x.id } }));
+}
+const x = expertise(Astro.params.id!)!;
+const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
+const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)).filter(Boolean);
+const refs = referencesDe(x.id);
+const ops = transactionsDe(x.id);
+const question = x.problemes?.[0] ?? null;
+const temps = (x.deroule ?? []).map((d) => {
+  const [nom, ...reste] = d.split(/\s*:\s*/);
+  const texte = reste.length ? reste.join(' : ') : d;
+  return { nom: reste.length ? nom : null, texte: texte.charAt(0).toUpperCase() + texte.slice(1) };
+});
+const repere = reperes[x.id] ?? null;
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
+---
+<Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
+  description={fr(`${x.nom} : l’accompagnement du cabinet ${e.nom}, conseil en transmission et finance d’entreprise. Premier entretien sans engagement.`)}>
+  <section class="section">
+    <div class="enveloppe pile titre-page">
+      <FilAriane etapes={ariane} />
+      <h1>{x.nom}</h1>
+      {question && <p class="grand">{question}</p>}
+      {x.resume && x.resume !== question && <p class="bascule" data-bascule>{x.resume}</p>}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+        <a class="bouton" href={u('/proposition/')}>Demander une proposition</a>
+      </div>
+    </div>
+  </section>
+
+  {temps.length > 0 && (
+    <section class="section">
+      <div class="enveloppe douze">
+        <h2 class="section__titre col-titre">Deux temps</h2>
+        <ol class="col-corps suite" data-bascule>
+          {temps.map((t, i) => (
+            <li>
+              <div class="pile">{t.nom && <h3>{t.nom}</h3>}<p class="bascule">{t.texte}</p></div>
+              <span class="compteur">{`${i + 1}/${temps.length}`}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {repere && (
+    <section class="section">
+      <div class="enveloppe douze">
+        <h2 class="section__titre col-titre">{repere.titre}</h2>
+        <div class="col-corps pile">
+          {repere.texte.map((p) => <p class="etroit">{p}</p>)}
+          <h3 class="ligne__detail">Les questions à poser d’abord</h3>
+          <ul class="lignes">{repere.questions.map((q) => <li>{q}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe douze">
+        <h2 class="section__titre col-titre">Où cela s’inscrit</h2>
+        <div class="col-corps pile">
+          {famille?.texte && <p class="etroit">{famille.texte}</p>}
+          <ol class="lignes">{site.methode.map((m) => <li class="pile"><h3 class="ligne__nom">{m.titre}</h3>{glose(m.titre) && <p>{glose(m.titre)}</p>}</li>)}</ol>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {refs.length > 0 && (
+    <section class="section">
+      <div class="enveloppe douze">
+        <h2 class="section__titre col-titre">Notre intervention</h2>
+        <ul class="col-corps lignes">
+          {refs.map((r) => (
+            <li class="pile">
+              <h3><a class="ligne__nom" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3>
+              {r.intervention && <p>{r.intervention}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {ops.length > 0 && (
+    <section class="section">
+      <div class="enveloppe douze">
+        <h2 class="section__titre col-titre">Au registre</h2>
+        <ul class="col-corps lignes">
+          {ops.map((t) => (
+            <li class="ligne">
+              <span>{t.titre}</span>
+              <span class="ligne__detail">{[t.secteur, t.role].filter(Boolean).join(', ')}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe douze">
+      <h2 class="section__titre col-titre">À côté</h2>
+      <div class="col-corps pile">
+        <ul class="lignes">{voisines.map((v) => <li><a class="ligne__nom" href={u(`/expertises/${v!.id}/`)}>{v!.nom}</a></li>)}</ul>
+        {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+        <p><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

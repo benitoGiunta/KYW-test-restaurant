@@ -1,0 +1,103 @@
+---
+// /expertises/[id] : bandeau de cases (résumé, déroulé, opérations liées, cas liés). Une expertise peu
+// documentée reste courte : aucun remplissage.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e } from '../../data/site';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { site } from '../../data/site';
+import { temps } from '../../data/temps';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return expertises.map((x) => ({ params: { id: x.id } }));
+}
+const x = expertise(Astro.params.id!)!;
+const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
+const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)!).filter(Boolean);
+const refs = referencesDe(x.id);
+const ops = transactionsDe(x.id);
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
+const n = x.deroule ? 6 : 12;
+const reponses: Record<string, string> = {
+  evaluation: 'La valeur d’une entreprise ne sort pas d’une formule unique : rentabilité, perspectives, actifs et prix qu’un acquéreur est prêt à payer entrent en jeu. On croise plusieurs méthodes pour arriver à une fourchette argumentée, base de la négociation.',
+  'transmission-familiale': 'Transmettre à un enfant mêle entreprise, patrimoine et famille. Il faut préparer le successeur, organiser votre retrait et choisir un montage : vente, donation ou les deux.',
+};
+---
+<Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
+  description={fr(`${x.nom} : l’accompagnement du cabinet ${e.nom}, conseil en transmission et finance d’entreprise. Premier entretien sans engagement.`)}>
+  <div class="enveloppe entete-page pile">
+    <FilAriane etapes={ariane} />
+    <h1>{x.nom}</h1>
+  </div>
+  <div class="enveloppe">
+    <div class="cases">
+      <div class="pile cases__or" style={`--n:${n}`}>
+        {x.resume && <p class="question">{x.resume}</p>}
+        {famille?.texte && <p>{famille.texte}</p>}
+        <p><a class="bouton" href={u('/contact/')}>Demander un entretien</a></p>
+      </div>
+      {x.deroule && (
+        <div class="pile" style="--n:6">
+          <h2>Le déroulé</h2>
+          <ol class="pile">{x.deroule.map((d) => <li>{d}</li>)}</ol>
+        </div>
+      )}
+      {refs.length > 0 && (
+        <div class="pile" style={`--n:${ops.length ? 6 : 12}`}>
+          <h2>Cas liés</h2>
+          <ul class="pile">
+            {refs.map((r) => (
+              <li>
+                <a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a>
+                <p class="case__libelle">{[r.secteur, r.annee].filter(Boolean).join(', ')}</p>
+                {r.resultat && <p class="case__libelle">{r.resultat}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {ops.length > 0 && (
+        <div class="pile" style={`--n:${refs.length ? 6 : 12}`}>
+          <h2>{fr(`${ops.length} opérations au registre`)}</h2>
+          <ul class="ops">
+            {ops.map((t) => <li>{t.titre}<span class="case__libelle">{[t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span></li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  </div>
+  {reponses[x.id] && (
+    <section class="section"><div class="enveloppe pile"><h2 class="section__titre">{fr('Ce qu’il faut savoir')}</h2><p class="chapeau">{fr(reponses[x.id])}</p></div></section>
+  )}
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Comment ça se passe')}</h2>
+        {cabinet.approche?.map((p) => <p>{p}</p>)}
+        <ol class="etapes">{site.methode.map((m, i) => <li><h3>{m.titre}</h3><p>{temps[i]}</p></li>)}</ol>
+      </div>
+    </section>
+  )}
+  <section class="section">
+    <div class="enveloppe pile">
+      {voisines.length > 0 && (
+        <>
+          <h2 class="section__titre">{fr(`Aussi en ${famille!.titre.toLowerCase()}`)}</h2>
+          <ul class="actions">{voisines.map((v) => <li><a class="bouton" href={u(`/expertises/${v.id}/`)}>{v.nom}</a></li>)}</ul>
+        </>
+      )}
+      <p><a class="lien" href={u('/proposition/')}>Demander une proposition écrite</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1.5rem; }
+  .etapes li { display: grid; gap: 0.5rem; align-content: start; border-top: 2px solid var(--c-accent); padding-top: 0.75rem; }
+  .etapes h3 { font-size: var(--t-m); }
+  .question { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.2; }
+  .ops { display: grid; gap: 0.75rem; }
+  .ops li { display: grid; border-top: 1px solid var(--c-ligne); padding-top: 0.75rem; }
+</style>

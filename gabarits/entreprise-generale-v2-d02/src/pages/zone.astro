@@ -1,0 +1,48 @@
+---
+// Zone d'intervention : le siège en tête, puis un aplat par entrée de zone publiée. Ni carte ni rayon.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Faq from '../components/Faq.astro';
+import { site, e, adresseLigne, tel } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+const adresse = adresseLigne();
+const reponse = site.faq?.find((q) => /intervenez/i.test(q.q))?.r ?? null;
+const questions = site.faq?.filter((q) => /suit le chantier|vous joindre/i.test(q.q)) ?? null;
+const aplats = ['sable', 'beton', 'piscine', 'sable'];
+---
+<Base title="Zone d’intervention" type="page" ariane={ariane}
+  description={fr(`La zone d'intervention ${de(e.nom)} : où l'équipe réalise ses chantiers, et l'adresse de son siège.`)}>
+  <section class="section" data-aplat="blanc">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Zone d’intervention</h1>
+      {adresse && <address class="chapeau">{adresse}</address>}
+      {reponse && <p>{reponse}</p>}
+    </div>
+  </section>
+  {site.zone?.communes && (
+    <ul>{site.zone.communes.map((c, i) => <li class="bande" data-aplat={aplats[i % aplats.length]}><span class="enveloppe">{c}</span></li>)}</ul>
+  )}
+  <section class="section" data-aplat="blanc">
+    <div class="enveloppe pile">
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+      <Faq items={questions} />
+      {site.services && (
+        <>
+          <h2 class="section__titre">Les travaux que nous réalisons</h2>
+          <ul class="etapes">{site.services.map((x) => <li><a class="bouton" href={u(`/services/${x.id}/`)}>{x.nom}</a></li>)}</ul>
+        </>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .bande { background: var(--aplat); padding-block: calc(var(--u) * 4); font-family: var(--f-titre); font-weight: 700; font-size: var(--t-l); }
+  .bande span { display: block; }
+</style>

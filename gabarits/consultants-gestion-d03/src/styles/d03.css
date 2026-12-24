@@ -1,0 +1,131 @@
+/* Direction d03 « Jusqu'au bouclage » : vermillon et blanc, axe central, filets, rayon 0. */
+body { font-weight: 400; }
+h1, h2, h3, h4 { letter-spacing: -0.015em; font-weight: 700; }
+h1 { line-height: 1.04; }
+h3 { font-size: var(--t-m); font-weight: 600; }
+.section__titre { max-width: 24ch; }
+.section + .section { border-top: 1px solid var(--c-accent); }
+.bouton { font-weight: 600; border-width: 2px; }
+/* Survols, verbe « boucler » : la couleur se remplit dans le sens de l'anneau (de gauche à droite), puis se ferme. */
+.bouton, .bouton--principal { background-image: linear-gradient(var(--c-texte), var(--c-texte)); background-repeat: no-repeat; background-position: 0 0; background-size: 0% 100%; transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.2s, border-color 0.2s; }
+.bouton:hover { opacity: 1; background-size: 100% 100%; color: #fff; border-color: var(--c-texte); }
+.bouton:active { scale: 0.98; }
+.lien { color: var(--c-accent); font-weight: 600; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 1px) / 100% 2px no-repeat; }
+.lien:hover { animation: trait 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes trait { from { background-size: 0% 2px; } }
+.centre { text-align: center; }
+.centre > * { margin-inline: auto; }
+.centre .actions { justify-content: center; }
+.logo { display: block; width: 104px; }
+.logo img { width: 100%; height: auto; }
+@media (min-width: 1024px) { .logo { width: 132px; } }
+.entete__action { font-weight: 600; }
+
+/* Aplat : seuls h1, numéros d'arcs et boutons y sont écrits */
+.aplat { background: var(--c-accent); color: #fff; --focus: var(--focus-accent); --anneau-fond: var(--c-accent); }
+.aplat h1 { color: #fff; }
+
+/* Anneau */
+.anneau { position: relative; width: 100%; aspect-ratio: 1; margin-inline: auto; --anneau-fond: #fff; }
+.aplat .anneau { --anneau-fond: var(--c-accent); }
+.anneau svg { width: 100%; height: 100%; max-width: none; }
+@property --r { syntax: '<number>'; inherits: true; initial-value: 0; }
+.anneau__seg { --r: 0; transition: --r 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.anneau__seg.est-plein { --r: 1; }
+.anneau__contour { fill: none; stroke: currentColor; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.anneau__bande { fill: none; stroke: currentColor; stroke-linecap: butt; stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - var(--r)); }
+.anneau__seg text { font-family: var(--f-titre); font-weight: 700; font-size: 11px; fill: currentColor; transition: fill 0.2s; }
+.anneau__seg.est-plein text { fill: var(--anneau-fond); }
+.anneau__centre { position: absolute; inset: 19%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+
+/* Premier écran : h1, anneau, bande blanche dans le même axe */
+.hero__scene { display: flex; flex-direction: column; min-height: calc(100svh - var(--entete-h)); }
+/* Signature (≥ 768, JS et mouvement) : scène collante de 100svh, en-tête dans son padding haut, piste de 120vh. */
+@media (min-width: 768px) {
+  .hero.est-pistee { margin-top: calc(-1 * var(--entete-h)); }
+  .hero.est-pistee::after { content: ''; display: block; height: 120vh; }
+  .hero.est-pistee .hero__scene { position: sticky; top: 0; min-height: 100svh; padding-top: var(--entete-h); }
+}
+html.motion .hero__anneau[data-motion]:not(.est-visible) { opacity: 1; translate: none; }
+html.motion .hero__anneau[data-motion]:not(.est-visible) .anneau__seg { --r: 0; }
+html.motion .hero__anneau[data-motion]:not(.est-visible) .anneau__seg text { fill: currentColor; }
+html.motion .hero__anneau[data-motion]:not(.est-visible) .anneau__centre { opacity: 0; }
+.hero__anneau.est-scrub .anneau__seg { transition: none; }
+.hero__mot.est-jalon { font-size: clamp(1.125rem, 1.6vw, 1.5rem); font-weight: 600; line-height: 1.15; letter-spacing: 0; }
+.hero__titre { padding-top: clamp(1.25rem, 3.5vh, 3rem); text-align: center; }
+.hero__titre h1 { max-width: 21ch; margin-inline: auto; }
+.hero__anneau { flex: 1; display: grid; place-items: center; padding-block: clamp(0.75rem, 2.5vh, 2rem); }
+.hero__anneau .anneau { width: min(300px, 100% - 2 * var(--marge)); }
+@media (min-width: 768px) { .hero__anneau .anneau { width: clamp(340px, 100svh - 440px, 560px); } }
+.hero__temps { font-size: clamp(0.875rem, 1.2vw, 1.125rem); font-weight: 600; }
+.hero__mot { font-size: clamp(1.75rem, 3vw, 3rem); font-weight: 700; line-height: 1; letter-spacing: -0.015em; }
+.hero__bande { background: #fff; color: var(--c-texte); --focus: var(--focus-clair); padding-block: clamp(0.875rem, 2.2vh, 1.5rem); }
+.hero__bande .enveloppe { display: flex; flex-direction: column; align-items: center; gap: var(--u); text-align: center; }
+.hero__bande p { max-width: 46ch; font-size: var(--t-m); }
+@media (min-width: 1100px) { .hero__bande .enveloppe { flex-direction: row; justify-content: center; gap: 3rem; text-align: left; } }
+
+/* Neuf jalons */
+.temps { display: grid; gap: calc(var(--u) * 3); grid-template-columns: minmax(0, 1fr); max-width: 56rem; margin-inline: auto; margin-top: calc(var(--u) * 4); }
+@media (min-width: 768px) { .temps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.temps h3 { color: var(--c-accent); font-size: var(--t-l); border-bottom: 2px solid var(--c-accent); padding-bottom: 0.4em; text-align: left; }
+.jalons li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.5rem; align-items: baseline; padding-block: 0.65rem; border-bottom: 1px solid var(--c-ligne); text-align: left; }
+.jalons__n { font-weight: 700; color: var(--c-accent); }
+.jalons li:has(.anneau--mini) { grid-template-columns: 2.75rem minmax(0, 1fr); gap: 0.875rem; align-items: center; }
+.anneau--mini { width: 2.75rem; color: var(--c-accent); }
+.anneau--mini .anneau__contour { stroke-width: 1px; }
+.anneau--mini .anneau__centre { font-size: 0.8125rem; font-weight: 700; overflow: visible; }
+html.motion .jalons li[data-motion]:not(.est-visible) { opacity: 1; translate: none; }
+html.motion .jalons li[data-motion]:not(.est-visible) .anneau__seg--courant { --r: 0; }
+
+/* Rangées d'anneaux réduits */
+.rangee { display: grid; gap: calc(var(--u) * 5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); margin-top: calc(var(--u) * 4); }
+.rangee > li, .rangee > div { min-width: 0; display: flex; flex-direction: column; gap: var(--u); border-top: 1px solid var(--c-accent); padding-top: calc(var(--u) * 2); }
+.rangee .anneau { width: min(100%, 11rem); margin-inline: 0; color: var(--c-accent); }
+.rangee .anneau__centre { font-weight: 700; font-size: var(--t-petit); }
+/* Carte entière cliquable ; au survol, l'anneau se referme arc après arc. */
+.rangee > li { position: relative; }
+.rangee > li .lien::after { content: ''; position: absolute; inset: 0; }
+@media (hover: hover) {
+  .rangee > li:hover .anneau__seg { animation: reboucle 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i) * 45ms); }
+  .rangee > li:hover h3 { color: var(--c-accent); }
+}
+.rangee > li:focus-within .anneau__seg { animation: reboucle 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i) * 45ms); }
+@keyframes reboucle { from { --r: 0; } }
+
+/* Équipe */
+.equipe { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); justify-items: start; margin-top: calc(var(--u) * 4); }
+.equipe--trois { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); justify-items: center; }
+.equipe .portrait { width: 100%; }
+
+/* Listes à filets (transactions, bureaux, atouts) */
+.filets > li { border-top: 1px solid var(--c-ligne); padding-block: 0.9rem; }
+.colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: calc(var(--u) * 4); margin-top: calc(var(--u) * 3); }
+.petit { font-size: var(--t-petit); color: var(--c-discret); }
+.lead { font-size: var(--t-m); max-width: 56ch; }
+
+/* Deux colonnes : anneau à côté du texte sur grand écran */
+.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 5); align-items: start; }
+.duo > * { min-width: 0; }
+.duo .anneau { max-width: 26rem; color: var(--c-accent); }
+.duo .anneau__centre { font-size: var(--t-l); font-weight: 700; }
+@media (min-width: 900px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Formulaires */
+.formulaire input:not([type='radio']):not([type='checkbox']), .formulaire select, .formulaire textarea { width: 100%; border: 1px solid var(--c-texte); border-radius: 0; background: #fff; padding: 0.65rem 0.75rem; min-height: 44px; }
+.formulaire .champ { margin-bottom: calc(var(--u) * 1.75); }
+.formulaire fieldset { border: 0; padding: 0; margin-inline: 0; }
+.etapes-arcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--u); text-align: center; color: var(--c-accent); margin-top: calc(var(--u) * 3); max-width: 32rem; }
+.etapes-arcs .anneau { max-width: 8rem; }
+.etapes-arcs .anneau__centre { font-size: var(--t-l); font-weight: 700; }
+.etapes-arcs p { color: var(--c-texte); font-weight: 600; margin-top: 0.4rem; }
+
+/* Bouton fixe (390) */
+.fixe { position: fixed; inset: auto 0 0 0; z-index: 40; background: #fff; border-top: 1px solid var(--c-accent); padding: 4px var(--marge) calc(4px + env(safe-area-inset-bottom)); }
+.fixe .bouton { width: 100%; min-height: 44px; }
+.fixe.est-cache { visibility: hidden; }
+@media (min-width: 768px) { .fixe { display: none; } }
+.duo--cas { align-items: start; }
+.duo .anneau--arc .anneau__centre { font-size: var(--t-m); inset: 22%; }
+@media (max-width: 767px) { .hero__titre { padding-top: 1rem; } .hero__anneau { padding-block: 0.75rem; } .hero__bande p { font-size: 1rem; } }
+.anneau--arc { max-width: 12rem !important; margin-inline: 0; }
+.jalons h3 { font-size: var(--t-m); }

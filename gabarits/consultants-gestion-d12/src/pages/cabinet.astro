@@ -1,0 +1,97 @@
+---
+// /cabinet : présentation, fiche signalétique, méthode (les cinq titres), équipe, bureaux, publications.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Rangee from '../components/Rangee.astro';
+import { METHODE_TEXTES } from '../data/planches';
+import Portrait from '../components/Portrait.astro';
+import { site, e, adresseLigne } from '../data/site';
+import { cabinet, consultants, ressources } from '../data/metier';
+import { fr, telHref } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
+const fiche = [
+  ['Fondation', cabinet.fondation ? String(cabinet.fondation) : null],
+  ['Forme', cabinet.forme],
+  ['BCE', cabinet.bce],
+  ['Adresse', adresseLigne()],
+  ['Affiliations', cabinet.affiliations?.join(', ') ?? null],
+  ['Partenaires', cabinet.partenaires?.join(', ') ?? null],
+].filter((l): l is [string, string] => Boolean(l[1]));
+const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
+---
+<Base title="Le cabinet" type="a-propos" ariane={ariane} image={consultants[0]?.photo}
+  description={fr(`L’équipe du cabinet ${e.nom}, sa méthode en cinq temps et ses bureaux : conseil en transmission et finance d’entreprise${cabinet.fondation ? ` depuis ${cabinet.fondation}` : ''}.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Le cabinet</h1>
+      {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
+      {cabinet.approche?.map((p) => <p>{p}</p>)}
+      <dl class="pile">{fiche.map(([k, v]) => <div><dt><strong>{k}</strong></dt><dd>{v}</dd></div>)}</dl>
+      {cabinet.chiffres?.map((c) => <p>{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+    </div>
+  </section>
+
+  {site.methode && (
+    <section class="section" id="methode">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">La méthode</h2>
+        <ol class="trio">{site.methode.map((m, i) => <li class="planche pile" data-motion><h3 class="sous-titre">{m.titre}</h3><p>{METHODE_TEXTES[i]}</p></li>)}</ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="equipe">
+    <div class="enveloppe">
+      <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+      {cabinet.equipe_intro?.texte && <p>{cabinet.equipe_intro.texte}</p>}
+    </div>
+    <Rangee nom="L’équipe" etapes={consultants.map((c) => c.nom)}>
+      {consultants.map((c) => (
+        <li class="planche pile" id={c.id}>
+          <Portrait consultant={c} />
+          {c.parcours?.split(/\n+/).map((p) => <p>{p}</p>)}
+          {c.certifications && <p>{c.certifications.join(', ')}</p>}
+          {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}
+          <ul>
+            {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{c.telephone}</a></li>}
+            {c.email && <li><a class="lien" href={`mailto:${c.email}`}>{c.email}</a></li>}
+            {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener">LinkedIn</a></li>}
+          </ul>
+        </li>
+      ))}
+    </Rangee>
+  </section>
+
+  {cabinet.bureaux && (
+    <section class="section" id="bureaux">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">Les bureaux</h2>
+        <ul class="grille">
+          {cabinet.bureaux.map((b) => (
+            <li class="pile">
+              <h3>{b.nom}</h3>
+              <address>{b.rue}<br />{b.localite}</address>
+              {/* Les bureaux sans numéro propre portent celui de Namur dans les données : il ne leur est pas attribué. */}
+              {b.telephone && (b.nom === e.adresse?.commune || telHref(b.telephone) !== telHref(e.telephone ?? '')) && <p><a class="lien" href={telHref(b.telephone)}>{b.telephone}</a></p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {ressources.length > 0 && (
+    <section class="section" id="publications">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">Publications</h2>
+        <ul class="grille">
+          {ressources.map((r) => (
+            <li class="pile"><h3>{r.titre}</h3>{r.date && <p>{mois(r.date.replace(/[^\d-]/g, ''))}</p>}{r.resume && <p>{r.resume}</p>}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

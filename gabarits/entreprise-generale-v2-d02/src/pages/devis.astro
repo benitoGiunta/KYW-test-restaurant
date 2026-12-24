@@ -1,0 +1,49 @@
+---
+// Devis : formulaire en une colonne sur aplat sable (champs numérotés), téléphone et horaires à droite.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import Methode from '../components/Methode.astro';
+import { e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
+const adresse = adresseLigne();
+---
+<Base title="Demander un devis" type="contact" ariane={ariane}
+  description={fr(`Demandez un devis à l'équipe ${de(e.nom)} : type de travaux, commune, surface, budget et échéance.`)}>
+  <section class="section" data-aplat="sable">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Demander un devis</h1>
+      <p class="chapeau">{fr('Racontez le chantier que vous avez en tête : ce qui existe, ce que vous voulez changer.')}</p>
+      <div class="devis">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+        <aside class="pile" aria-label="Autres moyens de contact">
+          {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+          {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+          {adresse && <address>{adresse}</address>}
+          <Horaires />
+        </aside>
+      </div>
+    </div>
+  </section>
+  <div class="apres"><Methode titre="Après votre demande" /></div>
+</Base>
+
+<style>
+  .devis { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 5); align-items: start; }
+  .devis > * { min-width: 0; }
+  @media (min-width: 900px) { .devis { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
+  /* Une étiquette de phase par champ : le devis se lit comme les étapes du chantier. */
+  .devis :global(form) { counter-reset: champ; }
+  .devis :global([data-champ]) { counter-increment: champ; }
+  .devis :global([data-champ] > label::before), .devis :global([data-champ] > legend::before) {
+    content: counter(champ, decimal-leading-zero); display: inline-flex; align-items: center; justify-content: center;
+    min-width: 2.6em; min-height: 28px; margin-right: 0.6em; padding: 0 0.6em; border: 1px solid var(--encre);
+    border-radius: 999px; font-weight: 500; font-variant-numeric: tabular-nums; vertical-align: middle;
+  }
+  .devis :global([data-champ]:focus-within > label::before), .devis :global([data-champ]:focus-within > legend::before) { background: var(--encre); color: var(--blanc); }
+</style>

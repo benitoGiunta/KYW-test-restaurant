@@ -1,0 +1,83 @@
+---
+// /expertises/[id] : trois colonnes bord à bord (l'expertise, son déroulé ou ses questions, les cas liés).
+// Ni portrait ni interlocuteur désigné. Sous les colonnes, ce que le dossier dit de tout projet (approche, méthode, atouts).
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Invitation from '../../components/Invitation.astro';
+import LeCabinet from '../../components/LeCabinet.astro';
+import { e } from '../../data/site';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe } from '../../data/metier';
+import { recitExpertise } from '../../data/voix';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return expertises.map((x) => ({ params: { id: x.id } }));
+}
+const x = expertise(Astro.params.id!)!;
+const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
+const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)).filter(Boolean);
+const refs = referencesDe(x.id);
+const ops = transactionsDe(x.id);
+const questions = recitExpertise[x.id] ?? [];
+const deroule = x.deroule?.length ? x.deroule : null;
+const aDroite = refs.length > 0 || voisines.length > 0;
+const colonnes = 1 + (deroule || questions.length ? 1 : 0) + (aDroite ? 1 : 0);
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
+---
+<Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
+  description={fr(`${x.nom} : l’accompagnement du cabinet ${e.nom}, en transmission et finance d’entreprise. Premier entretien sans engagement.`)}>
+  <section class="section">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="colonnes" style={`--n:${colonnes}`}>
+        <div class="pile">
+          <h1>{x.nom}</h1>
+          {x.problemes?.filter((q) => q !== x.resume).map((q) => <p class="chapeau"><strong>{q}</strong></p>)}
+          {x.resume && <p class="chapeau">{x.resume}</p>}
+          {famille?.texte && <p class="discret">{famille.texte}</p>}
+          <p><a class="bouton" href={u('/proposition/')}>Demander une proposition</a></p>
+        </div>
+        {(deroule || questions.length > 0) && (
+          <div class="pile">
+            {deroule && (
+              <>
+                <h2 class="colonne__titre">Le déroulé</h2>
+                <ol class="lignes">{deroule.map((d) => <li>{d}</li>)}</ol>
+              </>
+            )}
+            {questions.map((q) => (<><h2 class="colonne__titre">{q.titre}</h2><p>{q.texte}</p></>))}
+          </div>
+        )}
+        {aDroite && (
+          <div class="pile">
+            {refs.length > 0 && (
+              <>
+                <h2 class="colonne__titre">Ce que cela a donné</h2>
+                <ul class="lignes">
+                  {refs.map((r) => (
+                    <li><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a><br /><span class="discret">{r.secteur}</span>{r.intervention && <p>{r.intervention}</p>}</li>
+                  ))}
+                </ul>
+                {ops.length > 0 && <p><a class="lien appel-texte" href={u('/etudes-de-cas/#registre')}>{fr(`Voir les opérations du registre (${ops.length})`)}</a></p>}
+              </>
+            )}
+            {voisines.length > 0 && (
+              <>
+                <h2 class="colonne__titre">{famille!.titre}</h2>
+                <ul class="lignes">{voisines.map((v) => <li><a class="lien" href={u(`/expertises/${v!.id}/`)}>{v!.nom}</a></li>)}</ul>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+  <LeCabinet troisieme="atouts" />
+  <Invitation titre={fr('Parlons de votre situation')} texte={null} />
+</Base>
+
+<style>
+  h1 { font-size: clamp(1.75rem, 1rem + 2vw, 2.75rem); overflow-wrap: break-word; hyphens: auto; }
+  .colonne__titre { font-size: var(--t-m); }
+</style>

@@ -1,0 +1,59 @@
+---
+// /expertises : huit anneaux réduits, divisés en arcs quand le déroulé est connu, pleins sinon.
+import Base from '../../layouts/Base.astro';
+import Anneau from '../../components/Anneau.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e, tel } from '../../data/site';
+import { cabinet, expertise } from '../../data/metier';
+import { lireDeroule } from '../../lib/anneau';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+const familles = (cabinet.familles_services ?? []).map((f) => ({ ...f, liste: f.expertises.map((id) => expertise(id)!).filter(Boolean) }));
+---
+<Base title="Expertises" type="liste" ariane={ariane}
+  description={fr(`Cession, acquisition, levée de fonds, évaluation, montage et reporting financier : les expertises du cabinet ${e.nom} à ${e.adresse?.commune}.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Les expertises de Closing</h1>
+      {cabinet.approche?.[0] && <p class="lead">{cabinet.approche[0]}</p>}
+      <p>{fr('Un anneau découpé montre un déroulé à suivre étape par étape. Un anneau plein désigne un appui ponctuel, mené en support d’une opération ou de votre gestion.')}</p>
+    </div>
+  </section>
+
+  {familles.map((f) => (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{f.titre}</h2>
+        {f.texte && <p class="lead">{f.texte}</p>}
+        <ul class="rangee">
+          {f.liste.map((x) => {
+            const temps = lireDeroule(x.deroule);
+            const n = temps.flatMap((t) => t.jalons).length;
+            return (
+              <li data-motion>
+                <Anneau n={n || 1} coupe={temps[0]?.jalons.length ?? null} />
+                <h3><a href={u(`/expertises/${x.id}/`)}>{x.nom}</a></h3>
+                {x.resume && <p>{x.resume}</p>}
+                {temps.map((t) => <p class="petit">{fr(`${t.temps} : ${t.jalons.join(', ')}.`)}</p>)}
+                <p><a class="lien" href={u(`/expertises/${x.id}/`)}>{fr(`Ouvrir la fiche ${x.nom}`)}</a></p>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="section">
+    <div class="enveloppe centre pile">
+      <h2 class="section__titre">{fr('Vous hésitez entre deux voies ?')}</h2>
+      <p>{fr('Décrivez-nous votre situation : nous verrons ensemble par quel anneau commencer.')}</p>
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+  </section>
+</Base>

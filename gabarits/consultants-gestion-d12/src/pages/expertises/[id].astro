@@ -1,0 +1,112 @@
+---
+// /expertises/[id] : rangée des planches du déroulé (planche unique sans déroulé), puis registre du même type.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Rangee from '../../components/Rangee.astro';
+import { site, e } from '../../data/site';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe } from '../../data/metier';
+import { etapesDe, ETAPES_FICHE, REPERES, METHODE_TEXTES } from '../../data/planches';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return expertises.map((x) => ({ params: { id: x.id } }));
+}
+const x = expertise(Astro.params.id!)!;
+const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
+const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)!);
+const etapes = etapesDe(x);
+const refs = referencesDe(x.id);
+const ops = transactionsDe(x.id);
+const num = (i: number) => String(i + 1).padStart(2, '0');
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
+---
+<Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
+  description={fr(`${x.nom} avec le cabinet ${e.nom}, conseil en transmission et finance d’entreprise : ce que l’on prépare et comment l’on avance.`)}>
+  <div class="enveloppe tete-page pile">
+    <FilAriane etapes={ariane} />
+    <h1>{x.nom}</h1>
+    {x.resume && <p class="chapeau">{x.resume}</p>}
+    <p>{REPERES[x.id]}</p>
+    <div class="actions">
+      <a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition</a>
+      <a class="bouton" href={u('/contact/')}>Demander un entretien</a>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="enveloppe"><h2 class="section__titre">{etapes.length ? 'Le déroulé' : 'Sur la planche'}</h2></div>
+    {etapes.length ? (
+      <Rangee nom={`Déroulé, ${x.nom}`} etapes={etapes.map((s) => s.nom)}>
+        {etapes.map((s, i) => (
+          <li class="planche planche--colonne">
+            <p class="planche__tete"><span class="planche__num">{num(i)}</span><span class="planche__phase">{s.phase}</span></p>
+            <h3 class="planche__titre">{s.nom}</h3>
+            {x.id === 'levee-de-fonds' && <p class="planche__texte planche__bas">{ETAPES_FICHE[s.nom]}</p>}
+          </li>
+        ))}
+      </Rangee>
+    ) : (
+      <div class="enveloppe">
+        <div class="planche pile" style="max-width: 36rem">
+          <p class="planche__tete"><span class="planche__num">01</span><span class="planche__phase">{famille?.titre}</span></p>
+          <h3 class="planche__titre">{x.nom}</h3>
+          {famille?.texte && <p>{famille.texte}</p>}
+        </div>
+      </div>
+    )}
+  </section>
+
+  {etapes.length > 0 && (
+    <section class="section">
+      <div class="enveloppe duo">
+        <h2 class="section__titre">Au premier échange</h2>
+        <p>{fr('On parle de votre projet, du point où vous en êtes et de ce que vous attendez d’un accompagnement : l’entreprise, vos objectifs personnels, le calendrier que vous imaginez. Vous repartez avec une vue plus claire des étapes possibles.')}</p>
+      </div>
+    </section>
+  )}
+
+  {refs.length > 0 && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">Dossiers racontés</h2>
+        <ul class="trio">
+          {refs.map((r) => (
+            <li class="planche pile">
+              <h3 class="sous-titre"><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.titre}</a></h3>
+              {r.secteur && <p class="planche__texte">{fr(`Secteur : ${r.secteur}`)}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {ops.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Au registre : ${x.nom.toLowerCase()}`)}</h2>
+        <ul class="registre liste-filets">
+          {ops.map((t) => <li><strong>{t.titre}</strong><br /><span>{[t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe duo">
+      {site.methode && (
+        <div class="pile">
+          <h2 class="section__titre">Le fil de la mission</h2>
+          <ol class="liste-filets">{site.methode.map((m, i) => <li><strong>{m.titre}</strong><br />{METHODE_TEXTES[i]}</li>)}</ol>
+        </div>
+      )}
+      {voisines.length > 0 && (
+        <div class="pile">
+          <h2 class="section__titre">{fr(`Autres sujets, ${famille!.titre.toLowerCase()}`)}</h2>
+          <ul class="liste-filets">{voisines.map((v) => <li><a class="lien" href={u(`/expertises/${v.id}/`)}>{v.nom}</a></li>)}</ul>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>

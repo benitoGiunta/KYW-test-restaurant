@@ -1,0 +1,58 @@
+---
+// /etudes-de-cas : « CAS » en marge, les cas se déplient sur place (ancre #id), pas de page par cas.
+import Base from '../../layouts/Base.astro';
+import PageMarge from '../../components/PageMarge.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e } from '../../data/site';
+import { references, expertise } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+---
+<Base title="Études de cas" ariane={ariane}
+  description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : le contexte, l’intervention et la suite, cas par cas.`)}>
+  <PageMarge mot="Cas" rangees={2}>
+    <section class="chapitre chapitre--haut" data-ton="ivoire">
+      <FilAriane etapes={ariane} />
+      <h2 class="titre">{fr('Des entreprises qui ont franchi le pas')}</h2>
+      <p class="chapeau">{fr('Derrière chaque opération, il y a une société, des dirigeants et un moment de leur histoire. Dépliez un cas pour lire d’où il partait et ce qui a suivi.')}</p>
+      <ul class="lignes">
+        {references.map((r) => (
+          <li id={r.id}>
+            <div>
+              <h3>{r.client}</h3>
+              <p>{[expertise(r.expertise)?.nom, r.secteur, r.annee].filter(Boolean).join(', ')}</p>
+            </div>
+            <div>
+              {r.intervention && <p>{r.intervention}</p>}
+              {(r.contexte || r.resultat) && (
+                <details>
+                  <summary>{fr(`Lire le cas ${r.client}`)}</summary>
+                  {r.contexte && <p>{r.contexte}</p>}
+                  {r.resultat && <p>{r.resultat}</p>}
+                </details>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section class="chapitre" data-ton="nuit">
+      <h2 class="titre">{fr('Et votre entreprise ?')}</h2>
+      <p class="chapeau">{fr('Aucune opération ne ressemble tout à fait à une autre. Racontez-nous la vôtre.')}</p>
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+        <a class="bouton" href={u('/proposition/')}>Demander une proposition</a>
+      </div>
+    </section>
+  </PageMarge>
+</Base>
+
+<script>
+  const ouvrir = () => {
+    const d = location.hash ? document.getElementById(location.hash.slice(1))?.querySelector('details') : null;
+    if (d) d.open = true;
+  };
+  addEventListener('hashchange', ouvrir);
+  ouvrir();
+</script>

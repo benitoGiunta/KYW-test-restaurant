@@ -1,0 +1,55 @@
+---
+// Demande de devis : les deux voies servent de premier choix (elles remplissent « Type de travaux »), puis le formulaire.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import Voies from '../components/Voies.astro';
+import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
+const adresse = adresseLigne();
+---
+<Base title="Décrire mon projet" type="contact" ariane={ariane}
+  description={fr(`Votre demande de devis à l'équipe ${de(e.nom)} : choisissez vos travaux puis indiquez la commune et le projet.`)}>
+  <section class="bande">
+    <div class="enveloppe">
+      <div class="tete"><FilAriane etapes={ariane} /><h1>{fr('Décrire mon projet')}</h1><p class="chapeau">{fr('Commencez par la famille de travaux qui ressemble à la vôtre.')}</p></div>
+      <Voies cible="choix" />
+    </div>
+  </section>
+  <section class="bande">
+    <div class="enveloppe paire">
+      {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+      <aside class="tete" aria-label="Autres moyens de contact" style="align-content: start">
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        <Horaires />
+      </aside>
+    </div>
+  </section>
+  {site.methode && (
+    <section class="bande">
+      <div class="enveloppe">
+        <div class="tete"><h2>{fr('Après votre envoi')}</h2></div>
+        <ol class="triple">{site.methode.map((m) => <li class="panneau"><h3>{m.titre}</h3>{m.texte && <p>{m.texte}</p>}</li>)}</ol>
+      </div>
+    </section>
+  )}
+</Base>
+<script>
+  const boutons = [...document.querySelectorAll<HTMLButtonElement>('[data-choix]')];
+  const select = document.querySelector<HTMLSelectElement>('.formulaire select');
+  const marquer = () => boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.choix === select?.value)));
+  boutons.forEach((b) => b.addEventListener('click', () => {
+    if (!select) return;
+    select.value = b.dataset.choix!;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    marquer();
+    select.focus();
+  }));
+  select?.addEventListener('change', marquer);
+</script>

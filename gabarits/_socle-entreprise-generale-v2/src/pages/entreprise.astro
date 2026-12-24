@@ -1,0 +1,56 @@
+---
+// L'entreprise : faits vérifiés (BCE), expérience du fondateur, équipe, engagements, méthode.
+import Base from '../layouts/Base.astro';
+import Personne from '../components/Personne.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Methode from '../components/Methode.astro';
+import { site, e } from '../data/site';
+import { experienceFondateur, fondateur } from '../data/metier';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
+const faits = [
+  ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva], ['Début de l’entreprise', e.fondee ? String(e.fondee) : null],
+].filter((f): f is [string, string] => Boolean(f[1]));
+---
+<Base title="L’entreprise" type="a-propos" ariane={ariane}
+  description={fr(`Qui fait les travaux chez ${e.nom} : le fondateur, l'équipe, les engagements et les données de l'entreprise.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>L’entreprise</h1>
+      {e.presentation && <p class="chapeau">{e.presentation}</p>}
+      {fondateur && experienceFondateur && <p>{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d'expérience.`)}</p>}
+    </div>
+  </section>
+
+  {site.equipe && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">L’équipe</h2>
+        <ul class="grille">{site.equipe.map((p) => <Personne personne={p} as="li" sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw" />)}</ul>
+      </div>
+    </section>
+  )}
+
+  {site.engagements && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Nos engagements</h2>
+        <ul class="grille">{site.engagements.map((x) => <li class="pile"><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr(`Les données ${de(e.nom)}`)}</h2>
+      <dl class="grille">{faits.map(([k, v]) => <div><dt class="chapeau">{k}</dt><dd>{v}</dd></div>)}</dl>
+      {site.certifications?.map((c) => (
+        <div class="pile"><h3>{c.nom}</h3>{c.detail && <p>{c.detail}</p>}</div>
+      ))}
+    </div>
+  </section>
+
+  <Methode />
+</Base>

@@ -1,0 +1,232 @@
+---
+// La maison au trait, en isométrie à 30° (une seule grille) : toute la géométrie est donnée en 3D (x, y, z) puis
+// projetée par P(). Traits d'épaisseur constante (non-scaling-stroke). Maison générique : aucune cote, aucune couche.
+// Six zones = six parties. `interactif` : zones = boutons (clavier). `actives` : parties remplies de leur aplat.
+// `zoom` : cadre le dessin sur une seule partie.
+import { PARTIES, type IdPartie } from '../data/parties';
+
+interface Props {
+  actives?: IdPartie[];
+  interactif?: boolean;
+  pastilles?: boolean;
+  zoom?: IdPartie | null;
+  class?: string;
+  /** Accueil : la maison se déplie (parties écartées qui se rassemblent) au chargement, sous html.motion. */
+  deplier?: boolean;
+  /** Description pour les lecteurs d'écran (dessin non interactif) ; '' = décoratif. */
+  titre?: string;
+}
+const { actives = [], interactif = false, pastilles = interactif, zoom = null, deplier = false, class: classe, titre = '' } = Astro.props;
+
+type V = [number, number, number];
+const S = 40;
+const C = Math.cos(Math.PI / 6);
+const P = ([x, y, z]: V): [number, number] => [(x - y) * C * S, ((x + y) * 0.5 - z) * S];
+const boites: Record<string, number[]> = {};
+let zoneCourante: string | null = null;
+const noter = (pts: V[]) => {
+  for (const v of pts) {
+    const [X, Y] = P(v);
+    for (const k of ['tout', zoneCourante].filter(Boolean) as string[]) {
+      const b = (boites[k] ??= [X, Y, X, Y]);
+      b[0] = Math.min(b[0], X); b[1] = Math.min(b[1], Y); b[2] = Math.max(b[2], X); b[3] = Math.max(b[3], Y);
+    }
+  }
+};
+const txt = (pts: V[]) => pts.map((v) => P(v).map((n) => n.toFixed(1)).join(',')).join(' L');
+/** Polygone fermé ; `trous` : ouvertures (fill-rule evenodd). */
+const poly = (pts: V[], cl = 'f', ...trous: V[][]) => {
+  noter(pts);
+  return { d: [pts, ...trous].map((p) => `M${txt(p)}Z`).join(''), cl };
+};
+const ligne = (pts: V[], cl = 't') => { noter(pts); return { d: `M${txt(pts)}`, cl }; };
+/** Parallélépipède vu de dessus : faces y1 (avant), x1 (droite) et z1 (dessus). */
+const bloc = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, cl = 'b') => [
+  poly([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], cl),
+  poly([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], cl),
+  poly([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], cl),
+];
+type Trait = { d: string; cl: string };
+const zone = (id: string, f: () => Trait[]) => { zoneCourante = id; const r = f(); zoneCourante = null; return r; };
+
+// Corps x 0→11, y 0→6 ; pièce ouverte à gauche (x < 5,5), deux niveaux à droite ; faîte en x = 5,5.
+const toit = (x: number) => (x <= 5.5 ? 3.7 + 0.6 * x : 3.7 + 0.6 * (11 - x));
+const RF = 2.2; // profondeur de toiture conservée : l'avant est coupé
+
+const annexe = zone('annexe', () => [
+  ...bloc(-3.4, 0, 2.4, 6, -0.25, 0),
+  ...bloc(-3.4, 0, 2.4, 6, 0, 2.7, 'f'),
+  ...bloc(-3.55, 0.05, 2.25, 6.15, 2.7, 2.95, 'f'),
+  poly([[-2.9, 6, 0], [-0.7, 6, 0], [-0.7, 6, 2.2], [-2.9, 6, 2.2]], 'v'),
+  ligne([[-1.8, 6, 0], [-1.8, 6, 2.2]]),
+  ligne([[-3.15, 6, 0], [-3.15, 6, 2.7]], 'fin'),
+  ligne([[-0.4, 6, 0], [-0.4, 6, 2.7]], 'fin'),
+]);
+
+// Murs et baies : mur gauche, pignon arrière avec la grande baie sur étais, coupe du mur gauche.
+const murs = zone('murs', () => [
+  poly([[0, 0, 0], [0, 6, 0], [0, 6, 3.7], [0, 0, 3.7]], 'f'),
+  poly([[0, 1.6, 1.2], [0, 3.8, 1.2], [0, 3.8, 2.6], [0, 1.6, 2.6]], 'v'),
+  ligne([[0, 2.7, 1.2], [0, 2.7, 2.6]]),
+  poly([[0, 0, 0], [5.5, 0, 0], [5.5, 0, 7], [0, 0, 3.7]], 'f', [[1.1, 0, 0], [4.3, 0, 0], [4.3, 0, 2.7], [1.1, 0, 2.7]]),
+  poly([[1.1, 0, 0], [1.1, -0.45, 0], [1.1, -0.45, 2.7], [1.1, 0, 2.7]], 'b'),
+  poly([[0.8, 0, 2.7], [4.6, 0, 2.7], [4.6, 0, 3.1], [0.8, 0, 3.1]], 'fort'),
+  ...bloc(1.9, 2.05, 0.35, 0.5, 0, 2.7, 'b'),
+  ...bloc(3.4, 3.55, 0.35, 0.5, 0, 2.7, 'b'),
+  ligne([[0, 0, 0.8], [1.1, 0, 0.8]], 'fin'), ligne([[0, 0, 1.6], [1.1, 0, 1.6]], 'fin'),
+  ligne([[4.3, 0, 0.8], [5.5, 0, 0.8]], 'fin'), ligne([[4.3, 0, 1.6], [5.5, 0, 1.6]], 'fin'),
+  ligne([[0, 0, 3.5], [5.5, 0, 3.5]], 'fin'),
+  poly([[-0.35, 6, 0], [0, 6, 0], [0, 6, 3.7], [-0.35, 6, 3.7]], 'fort'),
+]);
+
+// Sol de la pièce ouverte et rez-de-chaussée de droite (escalier en béton).
+const sol: Trait[] = [
+  poly([[0, 0, 0], [11, 0, 0], [11, 6, 0], [0, 6, 0]], 'p'),
+  ...[1, 2, 3, 4, 5].map((i) => ligne([[0, i, 0], [5.5, i, 0]], 'fin')),
+  poly([[5.5, 0, 0], [11, 0, 0], [11, 0, 3.4], [5.5, 0, 3.4]], 'p'),
+  poly([[8.6, 0, 1.3], [10.4, 0, 1.3], [10.4, 0, 2.6], [8.6, 0, 2.6]], 'v'),
+  ligne([[9.5, 0, 1.3], [9.5, 0, 2.6]]),
+  ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => bloc(6.2 + i * 0.55, 6.75 + i * 0.55, 4, 5.4, 0, 0.45 + i * 0.45, 'b')),
+  ...bloc(5.5, 5.75, 5.75, 6, 0, 3.4, 'b'),
+];
+
+// Intérieur sous toiture : salle de bain (baignoire, meuble vasque, miroir) et grenier.
+const interieur = zone('interieur', () => [
+  ...bloc(5.5, 11, 0, 6, 3.4, 3.7, 'b'),
+  poly([[5.5, 0, 3.7], [11, 0, 3.7], [11, 6, 3.7], [5.5, 6, 3.7]], 'f'),
+  poly([[5.5, 0, 3.7], [11, 0, 3.7], [5.5, 0, 7]], 'f'),
+  poly([[5.9, 0, 4.9], [7, 0, 4.9], [7, 0, 5.9], [5.9, 0, 5.9]], 'v'),
+  ...bloc(5.8, 7.2, 0.2, 1.1, 3.7, 4.5, 'b'),
+  ligne([[6.5, 0.65, 4.5], [6.5, 0.65, 4.85], [6.5, 0.85, 4.85]]),
+  ...bloc(5.9, 8.5, 2.6, 4.1, 3.7, 4.5, 'b'),
+  poly([[6.1, 2.8, 4.5], [8.3, 2.8, 4.5], [8.3, 3.9, 4.5], [6.1, 3.9, 4.5]], 'v'),
+  ...bloc(9, 10, 0.5, 1.5, 3.7, 4.4, 'b'),
+  ...bloc(9.2, 10.4, 3.3, 4.3, 3.7, 4.2, 'b'),
+  ...bloc(9.5, 10.2, 3.5, 4.1, 4.2, 4.65, 'b'),
+]);
+
+// Toiture et façade : façade droite, rampants conservés au fond, coupe des chevrons à l'avant.
+const toiture = zone('toiture', () => [
+  poly([[11, 0, 0], [11, 6, 0], [11, 6, 3.7], [11, 0, 3.7]], 'f'),
+  poly([[11, 0.8, 0], [11, 2.6, 0], [11, 2.6, 2.4], [11, 0.8, 2.4]], 'v'),
+  ligne([[11, 1.7, 0], [11, 1.7, 2.4]]),
+  poly([[11, 3.8, 1.2], [11, 5.2, 1.2], [11, 5.2, 2.5], [11, 3.8, 2.5]], 'v'),
+  ligne([[11, 4.5, 1.2], [11, 4.5, 2.5]]),
+  ...[0.6, 1.2, 1.8, 2.4, 3, 3.6].map((z) => ligne([[11, 5.4, z], [11, 6, z]], 'fin')),
+  poly([[11, 6, 0], [11.35, 6, 0], [11.35, 6, 3.7], [11, 6, 3.7]], 'fort'),
+  poly([[0, 0, toit(0)], [5.5, 0, toit(5.5)], [5.5, RF, toit(5.5)], [0, RF, toit(0)]], 'f'),
+  ...bloc(7.3, 8.1, 0.4, 1.1, 5.1, 6.7, 'f'),
+  poly([[5.5, 0, toit(5.5)], [11.35, 0, toit(11.35)], [11.35, RF, toit(11.35)], [5.5, RF, toit(5.5)]], 'f'),
+  ...[1.4, 2.8, 4.1, 6.9, 8.3, 9.7].map((x) => ligne([[x, 0, toit(x)], [x, RF, toit(x)]], 'fin')),
+  poly([[5.5, 6, 7], [11.35, 6, toit(11.35)], [11.35, 6, toit(11.35) - 0.3], [5.5, 6, 6.7]], 'f'),
+  poly([[-0.35, 6, toit(-0.35)], [5.5, 6, 7], [5.5, 6, 6.7], [-0.35, 6, toit(-0.35) - 0.3]], 'f'),
+  ligne([[5.5, RF, 7], [5.5, 6, 7]], 'tiret'),
+  ligne([[11.35, RF, toit(11.35)], [11.35, 6, toit(11.35)]], 'tiret'),
+  ligne([[0, RF, toit(0)], [0, 6, toit(0)]], 'tiret'),
+]);
+
+// Terrasse, devant la façade.
+const terrasse = zone('terrasse', () => [
+  ...bloc(11.4, 14.2, 0.6, 6.4, -0.25, 0, 'f'),
+  ...[1.7, 2.8, 3.9, 5].map((y) => ligne([[11.4, y, 0], [14.2, y, 0]], 'fin')),
+  ligne([[12.5, 3.4, 0], [12.5, 3.4, 0.8]]), ligne([[13.5, 3.4, 0], [13.5, 3.4, 0.8]]),
+  ligne([[12.5, 4.6, 0], [12.5, 4.6, 0.8]]), ligne([[13.5, 4.6, 0], [13.5, 4.6, 0.8]]),
+  ...bloc(12.3, 13.7, 3.2, 4.8, 0.8, 0.95, 'b'),
+]);
+
+// Dalle et égouttage : la dalle sous la maison, le tuyau et le regard.
+const dalle = zone('dalle', () => [
+  ...bloc(-0.35, 11.35, 0, 6, -0.7, 0, 'f').slice(0, 2),
+  ligne([[1.4, 6, -0.7], [1.4, 6.2, -1.25], [8.6, 6.2, -1.45], [8.6, 6.2, -0.7]], 'tuyau'),
+  ligne([[8.6, 6.2, -1.45], [10, 6.2, -1.5]], 'tuyau'),
+  ...bloc(10, 10.8, 5.8, 6.6, -1.85, -1.25, 'f'),
+  ligne([[10.15, 6.2, -1.25], [10.65, 6.2, -1.25]]),
+]);
+
+const groupes: Record<IdPartie, Trait[]> = { toiture, murs, interieur, dalle, terrasse, annexe };
+const ordre: (IdPartie | 'sol')[] = ['annexe', 'sol', 'murs', 'interieur', 'toiture', 'terrasse', 'dalle'];
+const ancres: Record<IdPartie, V> = {
+  toiture: [9.3, 1.1, toit(9.3)], murs: [0, 4.9, 1.9], interieur: [8.4, 5, 3.7],
+  dalle: [4.2, 6, -0.35], terrasse: [13.3, 1.8, 0], annexe: [-1.8, 6, 2.45],
+};
+const cadre = (k: string, marge: number) => {
+  const b = boites[k];
+  return `${(b[0] - marge).toFixed(0)} ${(b[1] - marge).toFixed(0)} ${(b[2] - b[0] + 2 * marge).toFixed(0)} ${(b[3] - b[1] + 2 * marge).toFixed(0)}`;
+};
+const viewBox = zoom ? cadre(zoom, 40) : cadre('tout', 8);
+---
+<svg class:list={['maison', classe, { 'maison--zoom': zoom, 'maison--deplier': deplier }]} viewBox={viewBox} preserveAspectRatio="xMidYMid meet"
+  role={interactif ? 'group' : titre ? 'img' : undefined} aria-label={interactif ? 'La maison : choisissez une partie' : titre || undefined}
+  aria-hidden={!interactif && !titre ? 'true' : undefined} focusable="false">
+  {ordre.map((id) => {
+    if (id === 'sol') return <g class="decor">{sol.map((t) => <path d={t.d} class={t.cl} />)}</g>;
+    const p = PARTIES.find((x) => x.id === id)!;
+    return (
+      <g class:list={['zone', `zone--${id}`, { 'est-actif': actives.includes(id) }]} data-zone={id}
+        role={interactif ? 'button' : undefined} tabindex={interactif ? '0' : undefined}
+        aria-label={interactif ? p.nom : undefined} aria-pressed={interactif ? String(actives.includes(id)) : undefined}>
+        {groupes[id].map((t) => <path d={t.d} class={t.cl} />)}
+      </g>
+    );
+  })}
+  {pastilles && PARTIES.map((p) => {
+    const [X, Y] = P(ancres[p.id]);
+    return (
+      <g class:list={['pastille', { 'est-actif': actives.includes(p.id) }]} data-pastille={p.id} aria-hidden="true">
+        <circle cx={X.toFixed(1)} cy={Y.toFixed(1)} r="21" />
+        <text x={X.toFixed(1)} y={(Y + 8).toFixed(1)}>{p.num}</text>
+      </g>
+    );
+  })}
+</svg>
+<style is:global>
+  /* Trait d'encre de 1,5 px constant, aplats unis. Une zone active prend l'aplat de sa partie. */
+  .maison { width: 100%; height: auto; overflow: visible; }
+  .maison path { transition: fill 0.45s ease, stroke-width 0.2s ease; stroke: var(--c-texte); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; fill: none; fill-rule: evenodd; }
+  .maison .f, .maison .b { fill: var(--c-papier); }
+  .maison .p { fill: #dde4e7; }
+  .maison .v { fill: #cfdbe0; }
+  .maison .fort { fill: #c9d1d5; }
+  .maison--zoom { overflow: hidden; aspect-ratio: 4 / 3; border-radius: 8px; }
+  .maison .fin { stroke-width: 0.75; opacity: 0.6; }
+  .maison .tiret { stroke-dasharray: 5 6; stroke-width: 1; }
+  .maison .tuyau { stroke-width: 3.5; }
+  .zone--toiture { --aplat: var(--a-toiture); }
+  .zone--murs { --aplat: var(--a-murs); }
+  .zone--interieur { --aplat: var(--a-interieur); }
+  .zone--dalle { --aplat: var(--a-dalle); }
+  .zone--terrasse { --aplat: var(--a-terrasse); }
+  .zone--annexe { --aplat: var(--a-annexe); }
+  .maison .zone.est-actif .f, .maison .zone.est-actif .fort { fill: var(--aplat); }
+  .maison [data-zone='dalle'].est-actif .tuyau { stroke-width: 5; }
+  /* Sens dans lequel chaque partie se retire de la maison (unités du dessin) : déplier, survol. */
+  .zone--toiture { --dx: 0px; --dy: -70px; }
+  .zone--murs { --dx: -48px; --dy: -28px; }
+  .zone--interieur { --dx: 0px; --dy: -40px; }
+  .zone--dalle { --dx: 0px; --dy: 56px; }
+  .zone--annexe { --dx: -62px; --dy: 36px; }
+  .zone--terrasse { --dx: 62px; --dy: 36px; }
+  .maison .zone { transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .maison [role='button'] { cursor: pointer; outline: none; }
+  @media (hover: hover) {
+    html.motion .maison [role='button']:hover { transform: translate(calc(var(--dx) * 0.12), calc(var(--dy) * 0.12)); }
+  }
+  html.motion .maison--deplier .zone, html.motion .maison--deplier .decor { animation: maison-deplier 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  html.motion .maison--deplier .decor { --dx: 0px; --dy: 0px; animation-delay: 0s; }
+  html.motion .maison--deplier .zone--dalle { animation-delay: 0.05s; }
+  html.motion .maison--deplier .zone--murs { animation-delay: 0.15s; }
+  html.motion .maison--deplier .zone--interieur { animation-delay: 0.25s; }
+  html.motion .maison--deplier .zone--toiture { animation-delay: 0.35s; }
+  html.motion .maison--deplier .zone--annexe { animation-delay: 0.42s; }
+  html.motion .maison--deplier .zone--terrasse { animation-delay: 0.48s; }
+  html.motion .maison--deplier .pastille { animation: maison-pastille 0.35s ease 1s backwards; }
+  @keyframes maison-deplier { from { transform: translate(var(--dx), var(--dy)); opacity: 0; } 40% { opacity: 1; } }
+  @keyframes maison-pastille { from { opacity: 0; } }
+  .maison [role='button']:hover path:not(.fin, .tuyau) { stroke-width: 2.5; }
+  .maison [role='button']:focus-visible path:not(.fin) { stroke: var(--focus); stroke-width: 3; }
+  .maison .pastille { pointer-events: none; }
+  .maison .pastille circle { transition: fill 0.3s ease; fill: var(--c-papier); stroke: var(--c-texte); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .maison .pastille text { font: 600 23px var(--f-texte); text-anchor: middle; fill: var(--c-texte); }
+  .maison .pastille.est-actif circle { fill: var(--c-texte); }
+  .maison .pastille.est-actif text { fill: #fff; }
+</style>

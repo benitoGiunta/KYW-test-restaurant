@@ -1,0 +1,121 @@
+---
+// /expertises/[id] : section numérotée, résumé, déroulé, note de marge sur les opérations du type.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Entoure from '../../components/rapport/Entoure.astro';
+import Note from '../../components/rapport/Note.astro';
+import Renvoi from '../../components/rapport/Renvoi.astro';
+import { e } from '../../data/site';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe, premierEntretien } from '../../data/metier';
+import { numero, reperes } from '../../data/rapport';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return expertises.map((x) => ({ params: { id: x.id } }));
+}
+const x = expertise(Astro.params.id!)!;
+const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
+const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)).filter(Boolean);
+const refs = referencesDe(x.id);
+const ops = transactionsDe(x.id);
+const repere = reperes[x.id];
+const atouts = ops.length === 0 && cabinet.atouts && cabinet.atouts_intro;
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
+---
+<Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
+  description={fr(`${x.nom} : ce que fait le cabinet ${e.nom} et comment demander une proposition de mission.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <p class="surtitre"><Entoure>{`Section ${numero(x.id)}`}</Entoure></p>
+      <h1>{x.nom}</h1>
+      <div class="marge">
+        <p class="chapeau">{x.resume}<Renvoi n={1} /></p>
+        <Note n={1}>
+          {ops.length > 0 ? (
+            <p>{fr(`Au registre du cabinet : ${ops.length} opérations de ce type.`)} <a href="#registre">{fr('Les lire')}</a></p>
+          ) : (
+            <p><cite>{famille?.titre}.</cite> {famille?.texte}</p>
+          )}
+        </Note>
+        <p class="pleine"><a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition de mission</a></p>
+      </div>
+    </div>
+  </section>
+
+  {x.deroule && x.deroule.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Le déroulé</h2>
+        <ol class="lignes">
+          {x.deroule.map((d) => {
+            const [temps, ...reste] = d.split(':');
+            return <li><h3>{temps.trim()}</h3><p>{reste.join(':').trim().replace(/^./, (c) => c.toUpperCase())}</p></li>;
+          })}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {repere && (
+    <section class="section">
+      <div class="enveloppe">
+        <div class="marge">
+          <div class="pile">
+            <h2 class="section__titre">{repere.titre}</h2>
+            {repere.texte.map((t) => <p>{t}</p>)}
+          </div>
+          {atouts && (
+            <Note n={2}>
+              <p>{cabinet.atouts_intro}</p>
+              <ul>{cabinet.atouts!.map((a) => <li>{fr(`– ${a}`)}</li>)}</ul>
+            </Note>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {refs.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Cas publiés</h2>
+        <ul class="lignes">
+          {refs.map((r) => <li><h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3><p>{r.secteur}</p></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {ops.length > 0 && (
+    <section class="section" id="registre">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`${ops.length} opérations au registre`)}</h2>
+        <ul class="lignes">
+          {ops.map((t) => <li><p>{[t.secteur, t.annee].filter(Boolean).join(', ')}</p><p>{t.titre}{t.role && ` (${t.role})`}</p></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe">
+      <div class="marge">
+        <div class="encadre">
+          <h2 class="section__titre">{fr('Ouvrir votre dossier')}</h2>
+          <p>{fr(`Indiquez « ${x.nom} » dans la demande, puis décrivez la situation de votre entreprise et la décision que vous préparez.`)}</p>
+          {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+          <p><a class="renvoi-proposition" href={u('/contact/')}>Demander un entretien</a></p>
+        </div>
+        {voisines.length > 0 && (
+          <nav class="note" aria-label="Sections voisines">
+            <p class="note__num">Voir aussi</p>
+            <ul>{voisines.map((v) => <li><a class="lien" href={u(`/expertises/${v!.id}/`)}>{`${numero(v!.id)} · ${v!.nom}`}</a></li>)}</ul>
+          </nav>
+        )}
+      </div>
+      <p class="folio" aria-hidden="true"></p>
+    </div>
+  </section>
+</Base>

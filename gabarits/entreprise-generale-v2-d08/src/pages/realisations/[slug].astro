@@ -1,0 +1,87 @@
+---
+// Fiche : chaque photo repérée d'après son sujet, fiche technique en regard (type, texte, lots, statut des photos).
+import Base from '../../layouts/Base.astro';
+import PhotoReperee from '../../components/PhotoReperee.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, e } from '../../data/site';
+import { libelleType, servicesDe, bilanStatuts, vignette, statutPhoto, largeurAffichee } from '../../data/metier';
+import { VIGNETTES, reperesDe } from '../../data/reperes';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Realisation } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+interface Props { r: Realisation }
+const { r } = Astro.props;
+const liste = site.realisations ?? [];
+const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
+const services = servicesDe(r);
+const photos = r.photos ?? [];
+// Chantiers du même lot (au plus trois), pour lire la fiche dans sa famille.
+const ids = new Set(services.map((s) => s.id));
+const voisins = liste.filter((x) => x.slug !== r.slug && servicesDe(x).some((s) => ids.has(s.id))).slice(0, 3);
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={vignette(r)}
+  description={fr(`${r.titre}, un chantier ${de(e.nom)} : photos repérées élément par élément et postes de travaux concernés.`)}>
+  <section class="section">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="section__tete">
+        <h1>{r.titre}</h1>
+        {r.texte && <p class="chapeau">{r.texte}</p>}
+      </div>
+      <div class="regard">
+        <ol class="planches planches--fiche">
+          {photos.map((p, i) => (
+            <li id={`planche-${i + 1}`} style={`--max:${largeurAffichee(p)}px`}>
+              <PhotoReperee src={p} reperes={reperesDe(p)} prioritaire={i === 0} sizes="(min-width: 1024px) 62vw, 100vw" />
+            </li>
+          ))}
+        </ol>
+        <aside class="regard__colle pile" aria-label="Fiche technique">
+          <dl class="plan" style="grid-template-columns: minmax(0, 1fr)">
+            {r.type && <div><dt>Type</dt><dd>{libelleType(r.type)}</dd></div>}
+            {photos.length > 0 && (
+              <div class="plan__releve">
+                <dt>{fr(`Planches · ${bilanStatuts(photos)}`)}</dt>
+                <dd><ol class="releve">{photos.map((p, i) => (
+                  <li><a href={`#planche-${i + 1}`}>{fr(`Planche ${i + 1}`)}</a><span>{fr(`${reperesDe(p).length} repère${reperesDe(p).length > 1 ? 's' : ''}`)}</span><span class="releve__statut">{statutPhoto(p)}</span></li>
+                ))}</ol></dd>
+              </div>
+            )}
+          </dl>
+          {services.map((s) => (
+            <div class="pile">
+              <h2 class="etiquette"><a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></h2>
+              {s.inclus && <ol class="postes">{s.inclus.map((x, j) => <li><span class="postes__num">{j + 1}</span><span>{x}</span></li>)}</ol>}
+            </div>
+          ))}
+          <div class="actions">
+            <a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a>
+            {suivante && <a class="bouton" href={u(`/realisations/${suivante.slug}/`)}>{fr('Chantier suivant')}</a>}
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+  {voisins.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Du même lot')}</h2>
+        <ul class="fiches">
+          {voisins.map((v) => (
+            <li class="fiche">
+              {v.type && <p class="etiquette">{libelleType(v.type)}</p>}
+              <h3><a href={u(`/realisations/${v.slug}/`)}>{v.titre}</a></h3>
+              {v.texte && <p>{v.texte}</p>}
+              {v.photos && <p class="etiquette">{fr(`Photos : ${bilanStatuts(v.photos)}`)}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

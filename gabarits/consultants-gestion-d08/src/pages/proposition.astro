@@ -1,0 +1,47 @@
+---
+// /proposition : la phrase complète (V2) avec les champs facultatifs et l'avertissement de confidentialité.
+import Base from '../layouts/Base.astro';
+import Phrase from '../components/Phrase.astro';
+import FilAriane from '../components/FilAriane.astro';
+import { site, e, tel } from '../data/site';
+import { cabinet, consultants } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') }];
+const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.porte_sur) ?? null;
+---
+<Base title="Demander une proposition" type="contact" fond="accent" ariane={ariane}
+  description={fr(`Décrivez votre projet de cession, d’acquisition ou de financement au cabinet ${e.nom} et demandez une proposition de mission.`)}>
+  <section class="ton-outremer entete-page">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Votre demande de proposition')}</h1>
+      <p class="ouverture__sous">{fr('Remplissez la phrase longue : plus elle est précise, mieux nous cadrons la mission.')}</p>
+      <Phrase longue id="proposition" />
+    </div>
+  </section>
+
+  <section class="ton-clair section">
+    <div class="enveloppe colonnes">
+      <h2 class="section__titre">{fr('La mission en cinq temps')}</h2>
+      <div class="pile">
+        {cabinet.approche?.[1] && <p class="chapeau">{cabinet.approche[1]}</p>}
+        {site.methode && <ol class="deroule">{site.methode.map((m) => <li>{m.titre}</li>)}</ol>}
+        <h3>{fr('Ce qui aide à vous répondre')}</h3>
+        <p>{fr('Dites-nous ce que fait votre société, ce qui déclenche votre réflexion et où vous voulez arriver. Si un associé, un enfant ou un repreneur est déjà dans le tableau, mentionnez-le en une ligne, sans nom.')}</p>
+      </div>
+    </div>
+  </section>
+
+  {expert && cabinet.labellisation_cheques?.preuve && (
+    <section class="ton-fonce section">
+      <div class="enveloppe colonnes">
+        <h2 class="section__titre">{fr('Chèques-entreprises')}</h2>
+        <div class="pile">
+          <p class="chapeau">{cabinet.labellisation_cheques.preuve}</p>
+          {tel && <div class="actions"><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></div>}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

@@ -1,0 +1,84 @@
+---
+// Fiche : photo cadrée, texte, photos légendées, puis la demande avec la question 1 déjà répondue.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Demande from '../../components/Demande.astro';
+import { site, e } from '../../data/site';
+import { legende, libelleType, servicesDe, vignette } from '../../data/metier';
+import { choixDe } from '../../data/demande';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Realisation } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+interface Props { r: Realisation }
+const { r } = Astro.props;
+const liste = site.realisations ?? [];
+const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
+const services = servicesDe(r);
+const tete = vignette(r);
+const autres = r.photos?.filter((p) => p !== tete) ?? [];
+const interieur = r.type === 'interieur';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={tete}
+  description={fr(`${r.titre}, une réalisation ${de(e.nom)} : les photos du chantier et les travaux concernés.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <div class="duo">
+        {tete && (
+          <figure style={interieur ? 'max-width: 640px' : undefined}>
+            <div class="cadre"><Photo src={tete} sizes="(min-width: 900px) 50vw, 100vw" prioritaire /></div>
+            <figcaption class="legende">{legende(tete)}</figcaption>
+          </figure>
+        )}
+        <div class="pile">
+          <h1>{r.titre}</h1>
+          {r.type && <p class="type">{libelleType(r.type)}</p>}
+          {r.texte && <p class="chapeau">{r.texte}</p>}
+          {autres.length > 0 && <p class="legende">{fr(`${autres.length + 1} photos de ce chantier, chacune légendée.`)}</p>}
+          {suivante && <p><a class="bouton" href={u(`/realisations/${suivante.slug}/`)}>Réalisation suivante</a></p>}
+        </div>
+      </div>
+    </div>
+  </section>
+  {autres.length > 0 && (
+    <section class="section">
+      <ul class="enveloppe photos">
+        {autres.map((p) => (
+          <li>
+            <figure>
+              <div class="cadre"><Photo src={p} sizes="(min-width: 1024px) 400px, 100vw" /></div>
+              <figcaption class="legende">{legende(p)}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+  {services.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{services.length > 1 ? 'Les travaux concernés' : 'Le type de travaux'}</h2>
+        <ul class="lies">
+          {services.map((s) => (
+            <li>
+              <h3><a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+              {s.resume && <p>{s.resume}</p>}
+              {s.inclus && <ul>{s.inclus.map((i) => <li>{i}</li>)}</ul>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+  <section class="section">
+    <Demande reponse={choixDe(r)}>
+      <h2 class="section__titre">{fr('Un projet de ce genre ?')}</h2>
+    </Demande>
+  </section>
+</Base>

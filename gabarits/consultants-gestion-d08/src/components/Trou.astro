@@ -1,0 +1,35 @@
+---
+// Un champ du contrat V1/V2 posé dans une phrase : mêmes attributs que Formulaire.astro (data-champ, data-type,
+// data-obligatoire, data-libelle, .champ__erreur), libellé réservé aux lecteurs d'écran.
+import type { Champ } from '../data/types';
+import { fr } from '../lib/fr';
+
+interface Props {
+  champ: Champ;
+  form: string;
+  /** Texte grisé d'un champ vide (ou de l'option vide d'une liste). */
+  vide: string;
+  /** Texte affiché par option (la valeur envoyée reste l'option du contrat). */
+  textes?: Record<string, string>;
+  /** Option présélectionnée. */
+  choisi?: string | null;
+}
+const { champ: c, form, vide, textes = {}, choisi = null } = Astro.props;
+const fid = `${form}-${c.nom}`;
+const types: Record<string, string> = { texte: 'text', email: 'email', tel: 'tel' };
+const commun = { id: fid, name: c.nom, 'aria-describedby': `${fid}-erreur`, 'data-libelle': c.libelle, 'data-type': c.type, required: c.obligatoire || undefined };
+---
+<span class:list={['trou', `trou--${c.nom}`]} data-champ={c.nom} data-type={c.type} data-obligatoire={c.obligatoire ? '' : undefined} data-libelle={c.libelle}>
+  <label class="sr-only" for={fid}>{c.libelle}{!c.obligatoire && ' (facultatif)'}</label>
+  {c.type === 'select' ? (
+    <select {...commun}>
+      <option value="">{fr(vide)}</option>
+      {c.options!.map((o) => <option value={o} selected={o === choisi || undefined}>{fr(textes[o] ?? o)}</option>)}
+    </select>
+  ) : c.type === 'message' ? (
+    <textarea {...commun} rows="1" placeholder={fr(vide)}></textarea>
+  ) : (
+    <input {...commun} type={types[c.type] ?? 'text'} autocomplete={c.autocomplete ?? undefined} inputmode={c.type === 'tel' ? 'tel' : undefined} placeholder={fr(vide)} />
+  )}
+  <span class="champ__erreur" id={`${fid}-erreur`} hidden></span>
+</span>

@@ -1,0 +1,134 @@
+---
+// Accueil « Cadres emboîtés » : ouverture, un chantier photo après photo, ce que ça demande, autres réalisations,
+// services, devis.
+import Base from '../layouts/Base.astro';
+import Cadre from '../components/Cadre.astro';
+import Emboitement from '../components/Emboitement.astro';
+import Etiquette from '../components/Etiquette.astro';
+import Formulaire from '../components/Formulaire.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { phases, sujet, statut, chantier, NB_REALISATIONS, SLUG_CHANTIER, APLAT_SERVICE } from '../data/chantier';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const commune = e.adresse?.commune ?? null;
+const h1 = commune ? `Maçonnerie et construction neuve, entreprise ${de(commune)}` : 'Maçonnerie et construction neuve';
+const derniere = phases.at(-1) ?? null;
+const bas = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const neuve = site.services?.find((s) => s.id === 'construction-neuve') ?? null;
+const autres = site.realisations?.filter((r) => r.slug !== SLUG_CHANTIER) ?? [];
+const p = parcoursPrincipal();
+---
+<Base type="accueil" image={derniere?.src ?? null}
+  description={fr(`${e.nom}, maçonnerie et construction neuve${commune ? ` à ${commune}` : ''} : les photos d'un chantier, des fouilles à la plage de piscine.`)}>
+  <section class="ouverture" data-aplat="sable">
+    <div class="enveloppe ouverture__grille">
+      <div class="ouverture__titre">
+        <h1>{fr(h1)}</h1>
+        <p class="ouverture__sous">{fr('Un même chantier, de la fouille à la plage de piscine, dans l\'ordre de ses photos.')}</p>
+        <a class="bouton bouton--principal" href={u('/realisations/')}>{fr(`Voir les ${NB_REALISATIONS} réalisations`)}</a>
+      </div>
+      {derniere && (
+        <figure class="ouverture__vignette">
+          <Cadre src={derniere.src} sizes="(min-width: 900px) 320px, 60vw" />
+          <figcaption>{fr(`Dernière étape : ${bas(sujet(derniere.src))}`)}</figcaption>
+        </figure>
+      )}
+    </div>
+  </section>
+
+  <Emboitement />
+
+  {chantier && (
+    <section class="section" data-aplat="blanc">
+      <div class="enveloppe duo">
+        <div class="pile">
+          <h2 class="section__titre" data-motion>{neuve ? neuve.nom : chantier.titre}</h2>
+          {neuve?.resume && <p class="chapeau">{neuve.resume}</p>}
+        </div>
+        {neuve?.inclus && (
+          <div class="pile">
+            <p>{fr('Ce que ce travail comprend, posé poste par poste :')}</p>
+            <ul class="etapes" data-motion>{neuve.inclus.map((i) => <li><Etiquette texte={i} /></li>)}</ul>
+            <p><a class="lien" href={u(`/realisations/${chantier.slug}/`)}>{fr('Revoir le garage et la piscine, photo par photo')}</a></p>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {autres.length > 0 && (
+    <section class="section" data-aplat="sable">
+      <div class="enveloppe">
+        <h2 class="section__titre" data-motion>{fr('D\'autres chantiers, d\'autres suites')}</h2>
+        <ul class="cadres cadres--4">
+          {autres.map((r, i) => (
+            <li>
+              {r.photos?.[0] && (
+                <figure>
+                  <Cadre src={r.photos[0]} ratio="4 / 3" motion="ouvre" delai={(i % 4) * 0.08} sizes="(min-width: 1100px) 300px, (min-width: 640px) 45vw, 100vw" />
+                  {statut(r.photos[0]) && <figcaption class="petit">{statut(r.photos[0])}</figcaption>}
+                </figure>
+              )}
+              <h3><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {site.services && (
+    <section class="section" id="services" data-aplat="blanc">
+      <div class="enveloppe">
+        <h2 class="section__titre" data-motion>{fr('Par où commence le vôtre ?')}</h2>
+        <ul class="aplats" data-motion>
+          {site.services.map((s) => (
+            <li><a class="aplat" data-aplat={APLAT_SERVICE[s.id] ?? 'sable'} href={u(`/services/${s.id}/`)}>
+              <span class="aplat__nom">{s.nom}</span>
+              {s.resume && <span>{s.resume}</span>}
+            </a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {p?.formulaire && (
+    <section class="section" id="devis" data-aplat="beton">
+      <div class="enveloppe duo duo--haut">
+        <div class="pile">
+          <h2 class="section__titre" data-motion>{fr('La première étape : nous raconter le projet')}</h2>
+          <p>{fr('Le type de travaux, la commune et votre numéro suffisent pour commencer. Le reste se précise ensemble.')}</p>
+          {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        </div>
+        <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" />
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .ouverture { background: var(--aplat); padding-block: calc(var(--u) * 4) calc(var(--u) * 1); }
+  .ouverture__grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 3); align-items: center; }
+  .ouverture__titre { container-type: inline-size; min-width: 0; }
+  .ouverture h1 { font-size: clamp(1.75rem, 4.38cqi, 3rem); }
+  @media (max-width: 479px) { .ouverture h1 { letter-spacing: -0.048em; } }
+  .ouverture__sous { margin-block: var(--u) calc(var(--u) * 2); font-size: var(--t-m); }
+  .ouverture__vignette { width: min(64%, 320px); }
+  .ouverture__vignette figcaption { margin-top: 0.4rem; font-size: var(--t-petit); line-height: 1.35; }
+  @media (min-width: 900px) {
+    .ouverture__grille { grid-template-columns: minmax(0, 1fr) 320px; }
+    .ouverture__vignette { width: 320px; }
+  }
+  .petit { font-size: var(--t-petit); margin-top: 0.35rem; }
+  .aplats { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--u); }
+  @media (min-width: 640px) { .aplats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .aplats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .aplat { display: flex; flex-direction: column; justify-content: space-between; gap: calc(var(--u) * 3); height: 100%; min-height: 12rem; padding: calc(var(--u) * 2); background: var(--aplat); text-decoration: none; }
+  .aplat__nom { font-family: var(--f-titre); font-weight: 700; font-size: var(--t-l); line-height: 1.12; }
+  /* Survol : un cadre intérieur s'ouvre depuis le centre de l'aplat. */
+  .aplat { position: relative; }
+  .aplat::before { content: ''; position: absolute; inset: calc(var(--u) * 0.75); border: 1px solid var(--encre); opacity: 0; scale: 0.94; transition: opacity 0.3s, scale 0.45s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
+  .aplat:hover::before, .aplat:focus-visible::before { opacity: 1; scale: 1; }
+  .aplat:hover .aplat__nom { text-decoration: underline; text-underline-offset: 0.2em; }
+</style>

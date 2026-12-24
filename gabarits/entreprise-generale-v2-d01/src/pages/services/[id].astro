@@ -1,0 +1,102 @@
+---
+// Service : en-tête et numéro réduit, inclus en lignes numérotées et question « travaux », liste liée limitée aux
+// réalisations du service, vignettes du service, capacités enregistrées qui le couvrent, autres services.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import ListeLiee from '../../components/ListeLiee.astro';
+import ColonneNumero from '../../components/ColonneNumero.astro';
+import { site, e, tel } from '../../data/site';
+import { apercu, capacites, capacitesDe, legende, libelleType, nette, photosDuService, realisationsDe, vignette } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Service } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+interface Props { s: Service }
+const { s } = Astro.props;
+const liees = realisationsDe(s);
+const premiere = apercu(s);
+const photos = [...(premiere && nette(premiere) ? [premiere] : []), ...photosDuService(s, 4, [premiere])].slice(0, 4);
+const question = site.faq?.find((q) => /quels travaux/i.test(q.q)) ?? null;
+const caps = capacitesDe(s);
+const autres = (site.services ?? []).filter((x) => x.id !== s.id);
+const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const lignes = liees.map((r) => ({
+  id: r.slug, titre: r.titre, href: u(`/realisations/${r.slug}/`), photo: vignette(r), texte: r.texte,
+  meta: [libelleType(r.type), r.photos?.length ? `${r.photos.length} photos` : null].filter(Boolean).join(', '),
+}));
+---
+<Base title={s.nom} type="service" ariane={ariane} image={premiere} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} par ${e.nom} : ce qui est compris, des photos de chantier et le numéro à appeler.`)}>
+  <section class="section service">
+    <div class="enveloppe deux">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{s.nom}</h1>
+        {s.resume && <p class="chapeau">{s.resume}</p>}
+        <div class="actions"><a class="bouton" href={u('/devis/')}>Décrire mon projet</a></div>
+      </div>
+      <ColonneNumero variante="page" faits={[['Service', s.nom], ['Réalisations en photos', liees.length ? String(liees.length) : null]]} />
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe deux">
+      {s.inclus && (
+        <div>
+          <h2 class="section__titre">Ce que ça couvre</h2>
+          <ol class="filets inclus">{s.inclus.map((i, n) => <li><span class="coord">{String(n + 1).padStart(2, '0')}</span><span class="cond">{i}</span></li>)}</ol>
+        </div>
+      )}
+      {question && <div class="pile service__question"><h2 class="coord">{question.q}</h2><p>{question.r}</p></div>}
+    </div>
+  </section>
+  {lignes.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Chantiers de ce type</h2>
+        <ListeLiee lignes={lignes} />
+      </div>
+    </section>
+  )}
+  {photos.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Sur nos chantiers</h2>
+        <ul class="vignettes">
+          {photos.map((p) => (
+            <li><figure><Photo src={p} sizes="(min-width: 640px) 360px, 100vw" /><figcaption>{legende(p)}</figcaption></figure></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+  <section class="section">
+    <div class="enveloppe deux">
+      {caps.length > 0 && capacites && (
+        <div>
+          <h2 class="section__titre">Capacités enregistrées</h2>
+          <ul class="filets caps">{caps.map((c) => <li class="cond">{c}</li>)}</ul>
+          <p class="discret">{fr(`${capacites.depuis ? `${capacites.depuis} à la Banque-Carrefour des Entreprises` : 'Inscrites à la Banque-Carrefour des Entreprises'}, avec ${capacites.items.length - caps.length} autres capacités listées sur la page Entreprise.`)} <a class="lien" href={u('/entreprise/')}>Voir l’entreprise</a></p>
+        </div>
+      )}
+      {autres.length > 0 && (
+        <nav class="pile" aria-label="Autres services">
+          <h2 class="coord">Autres services</h2>
+          <ul class="filets">{autres.map((x) => <li><a class="lien" href={u(`/services/${x.id}/`)}>{x.nom}</a>{x.resume && <span class="discret"> {x.resume}</span>}</li>)}</ul>
+        </nav>
+      )}
+    </div>
+  </section>
+</Base>
+<style>
+  .service h1 { font-size: clamp(2.5rem, 10vw, 4rem); max-width: 11em; }
+  .inclus li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); align-items: baseline; }
+  .inclus .cond { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.875rem); font-weight: 700; }
+  .service__question p { font-size: var(--t-m); }
+  .caps li { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.875rem); font-weight: 700; }
+  .discret { margin-top: 0.75rem; font-size: 0.875rem; color: var(--c-discret); }
+  @media (min-width: 1024px) { .service h1 { font-size: clamp(3.5rem, 4.6vw, 4.5rem); } .service__question { padding-top: 4.5rem; } }
+</style>

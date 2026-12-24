@@ -1,0 +1,46 @@
+---
+// Accueil : l'accueil est la liste. Titre, bouton, index des réalisations (une ligne ouverte), services,
+// méthode, invite au devis.
+import Base from '../layouts/Base.astro';
+import Chantiers from '../components/Chantiers.astro';
+import Rang from '../components/Rang.astro';
+import Invite from '../components/Invite.astro';
+import { site, e } from '../data/site';
+import { voix, realisations, num, OUVERTURE } from '../data/voix';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const commune = e.adresse?.commune ?? null;
+---
+<Base type="accueil" image={OUVERTURE.photo}
+  description={fr(`${e.nom}, entreprise générale${commune ? ` à ${commune}` : ''} : construction neuve, rénovation, extensions et aménagements, chantier par chantier.`)}>
+  <section class="ouverture grille12 large">
+    <h1>{fr(voix.h1(realisations.length, commune))}</h1>
+    <p class="ouverture__sous">{voix.sousTitre}</p>
+    <p class="ouverture__action"><a class="bouton bouton--principal" href="#r-01" data-ouvrir-suivante>{voix.ouvrir}</a></p>
+  </section>
+
+  <ul class="index" data-lignes aria-label="Réalisations">
+    <Chantiers items={realisations} ouverte={OUVERTURE.slug} accueil />
+    <Rang num={num(realisations.length + 1)} titre={voix.projetLigne} meta={voix.projetMeta} href={u('/devis/')} niveau="h2" />
+  </ul>
+
+  {site.services && (
+    <section class="section" id="services">
+      <div class="large"><h2 class="section__titre">{voix.services}</h2></div>
+      <ul class="index" data-motion>
+        {site.services.map((s, i) => <Rang num={num(i + 1)} titre={s.nom} texte={s.resume} href={u(`/services/${s.id}/`)} />)}
+      </ul>
+    </section>
+  )}
+
+  {site.methode && (
+    <section class="section">
+      <div class="large"><h2 class="section__titre">{voix.methode}</h2></div>
+      <ol class="index" data-motion>
+        {site.methode.map((m, i) => <Rang num={num(i + 1)} titre={m.titre} texte={m.texte} />)}
+      </ol>
+    </section>
+  )}
+
+  <Invite />
+</Base>

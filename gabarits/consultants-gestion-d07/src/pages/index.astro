@@ -1,0 +1,86 @@
+---
+// d07 « Où en êtes-vous » : bande d'encre, quatre bandes de situation, conseil financier, neuf cas en trois groupes,
+// associés, entretien (V1).
+import Base from '../layouts/Base.astro';
+import Bandes from '../components/Bandes.astro';
+import Entretien from '../components/Entretien.astro';
+import Portrait from '../components/Portrait.astro';
+import { e, tel } from '../data/site';
+import { cabinet, consultants, references, expertise, premierEntretien } from '../data/metier';
+import { conseil, question, couleur, SITUATIONS } from '../data/situations';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const associes = consultants.filter((c) => c.role === 'Associé');
+const commune = e.adresse?.commune;
+const groupes = SITUATIONS.map((id) => ({ x: expertise(id)!, cas: references.filter((r) => r.expertise === id) })).filter((g) => g.cas.length > 0);
+---
+<Base type="accueil" image={associes[0]?.photo}
+  description={fr(`Vendre, reprendre, transmettre ou lever des fonds : le cabinet ${e.nom} accompagne les dirigeants. Choisissez votre situation et demandez un entretien.`)}>
+  <div class="heros">
+    <div class="heros__encre">
+      <div class="grille12">
+        <h1>{fr(`Conseil en cession, reprise et levée de fonds${commune ? ` à ${commune}` : ''}`)}</h1>
+        <p class="heros__sous">{fr(`Choisissez votre situation, ${e.nom} vous montre la suite.`)}</p>
+      </div>
+    </div>
+    <Bandes />
+  </div>
+
+  {conseil.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Et quand la question porte sur vos chiffres ?')}</h2>
+        <ul class="lignes">
+          {conseil.map((x) => (
+            <li data-motion>
+              <a href={u(`/expertises/${x.id}/`)}><span class="lignes__question">{question(x)}</span><span class="lignes__nom">{x.nom}</span></a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {groupes.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Des dirigeants passés par là')}</h2>
+        <div class="groupes">
+          {groupes.map((g) => (
+            <div class="groupe" data-motion>
+              <h3 class="groupe__titre" data-couleur={couleur(g.x.id)}>{g.x.nom}</h3>
+              <ul>
+                {g.cas.map((r) => (
+                  <li><a href={u(`/etudes-de-cas/#${r.id}`)}><span class="groupe__client">{r.client}</span><span class="groupe__secteur">{[r.secteur, r.annee].filter(Boolean).join(', ')}</span></a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        {cabinet.chiffres?.map((c) => <p class="chiffre">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+      </div>
+    </section>
+  )}
+
+  {associes.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Les associés qui vous répondent')}</h2>
+        <div class="portraits">{associes.map((c) => <Portrait consultant={c} />)}</div>
+        <p class="actions"><a class="lien" href={u('/cabinet/')}>{fr(`Toute l’équipe ${de(e.nom)}`)}</a></p>
+      </div>
+    </section>
+  )}
+
+  <section class="contact-encre" id="entretien">
+    <div class="enveloppe contact-encre__colonnes">
+      <div class="pile">
+        <h2 class="section__titre">{cabinet.contact_invitation?.titre ?? 'Demander un entretien'}</h2>
+        {cabinet.contact_invitation?.texte && <p>{cabinet.contact_invitation.texte}</p>}
+        {premierEntretien && <p>{fr(`Le premier entretien est ${premierEntretien}.`)}</p>}
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+      </div>
+      <div><Entretien id="entretien-accueil" /></div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { exemple } from '../data/d10';
+const conseil = exemple('preparer-sa-demande');
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const champs = p?.formulaire?.map((c) => c.nom === 'type_travaux'
+  ? { ...c, type: 'radio' as const, options: ['Toiture', 'Isolation', 'Bardage', 'Autre'] } : c) ?? null;
+const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
+const adresse = adresseLigne();
+---
+<Base title="Décrire mon projet" type="contact" ariane={ariane} action={null}
+  description={fr(`Décrivez votre projet de toiture, d'isolation ou de bardage à l'équipe ${de(e.nom)} : commune, surface, budget et échéance.`)}>
+  <div class="enveloppe tete">
+    <FilAriane etapes={ariane} />
+    <h1>{fr('Décrire mon projet')}</h1>
+    <p class="chapeau">{fr('Commencez par la partie de la maison concernée. Pour un autre type de travaux, choisissez « Autre » et racontez-le en quelques lignes.')}</p>
+  </div>
+  <section class="section section--claire">
+    <div class="enveloppe moitie">
+      {champs && <Formulaire champs={champs} envoyer={fr('Envoyer ma demande de devis')} photosEnReponse />}
+      <aside class="pile" aria-label="Autres moyens de contact">
+        {tel && <p><a class="lien serif" href={tel.href}>{tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        <Horaires />
+        {conseil && <p class="citation">{conseil}</p>}
+      </aside>
+    </div>
+  </section>
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe moitie">
+        <h2 class="section__titre">{fr('Après votre demande')}</h2>
+        <ol class="filets">
+          {site.methode.map((m) => <li class="pile"><h3>{m.titre}</h3>{m.texte && <p>{m.texte}</p>}</li>)}
+        </ol>
+      </div>
+    </section>
+  )}
+</Base>

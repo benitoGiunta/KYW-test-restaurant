@@ -1,0 +1,102 @@
+/* Direction d09 « Nom en marge » : le mot vertical, les chapitres et leurs couleurs. */
+@font-face { font-family: 'Big Shoulders Display'; src: url('/fonts/big-shoulders-display-800-normal.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Public Sans'; src: url('/fonts/public-sans.woff2') format('woff2'); font-weight: 400 600; font-style: normal; font-display: swap; }
+
+h1, h2, h3, h4 { font-weight: 800; letter-spacing: 0.01em; line-height: 1.02; }
+h2.titre { font-size: var(--t-xl); text-transform: uppercase; }
+h3 { font-size: var(--t-l); }
+
+/* Grille : le h1 couvre toutes les rangées et porte le mot collant ; les chapitres prennent toute la largeur. */
+.marge { display: grid; grid-template-columns: var(--col-nom) minmax(0, 1fr); position: relative; --nom: var(--c-texte); --fond-nom: var(--c-fond); }
+.marge[data-ton='lilas'] { --nom: var(--c-accent); --fond-nom: var(--c-lilas); }
+.marge[data-ton='prune'] { --nom: var(--c-violet-clair); --fond-nom: var(--c-prune); }
+.marge[data-ton='nuit'] { --nom: var(--c-violet-clair); --fond-nom: var(--c-nuit); }
+
+.marge__h1 { grid-column: 1 / -1; grid-row: 1 / span var(--rangees); display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; z-index: 2; pointer-events: none; font-size: inherit; }
+.marge__colle { grid-column: 1 / -1; grid-row: 1 / -1; align-self: start; position: sticky; top: var(--entete-h); height: var(--bandeau); display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--fond-nom); color: var(--nom); transition: color 0.3s, background-color 0.3s; }
+.marge__mot { display: block; white-space: nowrap; text-transform: uppercase; line-height: 1; font-size: min(3rem, max(1.5rem, calc((100vw - 2rem) / (var(--n) * 0.52)))); }
+.marge__metier { grid-column: 1 / -1; grid-row: 1; display: block; padding: calc(var(--bandeau) + 2rem) var(--marge) 0.5rem; font-size: 2.125rem; line-height: 1; text-transform: uppercase; color: var(--c-texte); text-wrap: balance; }
+
+@media (min-width: 900px) {
+  .marge__colle { grid-column: 1; height: calc(100svh - var(--entete-h)); }
+  .marge__mot { writing-mode: vertical-rl; transform: rotate(180deg); line-height: 0.9; font-size: min(calc((100svh - var(--entete-h) - 2rem) / (var(--n) * 0.5)), calc(var(--col-nom) * 0.74)); }
+  .marge__metier { grid-column: 2; padding: clamp(2rem, 8svh, 6rem) var(--marge) 1rem; font-size: clamp(3rem, 5.4vw, 5.5rem); max-width: 22ch; }
+}
+
+/* Chapitres */
+.chapitre { grid-column: 1 / -1; min-width: 0; padding: clamp(3rem, 9svh, 6.5rem) var(--marge); padding-left: calc(var(--col-nom) + var(--marge)); background: var(--c-fond); color: var(--c-texte); }
+.chapitre > * { max-width: 64rem; }
+.chapitre--haut { padding-top: calc(var(--bandeau) + 2rem); }
+.chapitre--ouverture { padding-top: 0.75rem; }
+.chapitre[data-ton='lilas'] { background: var(--c-lilas); }
+.chapitre[data-ton='prune'], .chapitre[data-ton='nuit'] { color: var(--c-texte-sombre); --c-discret: #D5CCE0; --c-ligne: rgb(241 236 226 / 0.26); --focus: var(--focus-sombre); --c-erreur: #FFB4AB; }
+.chapitre[data-ton='prune'] { background: var(--c-prune); }
+.chapitre[data-ton='nuit'] { background: var(--c-nuit); }
+.marge > .chapitre:last-of-type { min-height: 55svh; }
+.marge--accueil > section:nth-of-type(1) { grid-row: 2; }
+.marge--accueil > section:nth-of-type(2) { grid-row: 3; }
+.marge--accueil > section:nth-of-type(3) { grid-row: 4; }
+.marge--accueil > section:nth-of-type(4) { grid-row: 5; }
+.marge--accueil > section:nth-of-type(5) { grid-row: 6; }
+.marge--page > section:nth-of-type(1) { grid-row: 1; }
+.marge--page > section:nth-of-type(2) { grid-row: 2; }
+.marge--page > section:nth-of-type(3) { grid-row: 3; }
+.marge--page > section:nth-of-type(4) { grid-row: 4; }
+.marge--page > section:nth-of-type(5) { grid-row: 5; }
+
+/* Boutons et liens */
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.7rem 1.3rem; border: 2px solid currentColor; border-radius: 0; background: transparent; color: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.bouton:hover { background: var(--c-texte); border-color: var(--c-texte); color: var(--c-fond); }
+.bouton--principal, .formulaire button[type='submit'] { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+.chapitre[data-ton='prune'] .bouton:hover, .chapitre[data-ton='nuit'] .bouton:hover { background: var(--c-texte-sombre); border-color: var(--c-texte-sombre); color: var(--c-nuit); }
+.chapitre[data-ton='prune'] .bouton--principal, .chapitre[data-ton='nuit'] .bouton--principal { background: var(--c-violet-clair); border-color: var(--c-violet-clair); color: var(--c-nuit); }
+.lien { text-decoration: underline; text-decoration-thickness: 1px; min-height: 32px; display: inline-block; padding-block: 0.25rem; }
+.lien:hover { text-decoration-thickness: 3px; }
+
+/* En-tête */
+.entete__rang { max-width: none; }
+.entete { background: var(--c-fond); border-bottom: 1px solid var(--c-ligne); }
+.entete__nom { font-family: var(--f-titre); font-size: 1.5rem; font-weight: 800; text-transform: uppercase; }
+.entete__action { background: var(--c-nuit); color: var(--c-texte-sombre); }
+@media (max-width: 899px) { .entete__logo { font-size: 1rem; } }
+
+/* Listes en lignes : expertises, fiches, transactions */
+.lignes { margin-top: 2rem; border-top: 2px solid currentColor; }
+.lignes > li { display: grid; gap: 0.4rem 2rem; padding-block: 1.4rem; border-bottom: 1px solid var(--c-ligne); }
+@media (min-width: 1100px) { .lignes > li { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: baseline; } }
+.lignes h3 { text-transform: uppercase; font-size: var(--t-xl); }
+.lignes h3 a { text-decoration: none; }
+.lignes h3 a:hover { text-decoration: underline; text-decoration-thickness: 4px; }
+.registre { margin-top: 2rem; border-top: 2px solid currentColor; }
+.registre li { padding-block: 0.8rem; border-bottom: 1px solid var(--c-ligne); }
+.registre span { display: block; color: var(--c-discret); font-size: var(--t-petit); }
+.colonnes { display: grid; gap: 2rem 3rem; margin-top: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: start; }
+.colonnes > * { min-width: 0; }
+.chapeau { font-size: var(--t-m); margin-top: 1rem; }
+.chapitre p + p { margin-top: 0.75rem; }
+.chapitre .actions { margin-top: 1.75rem; }
+.chapitre .fil { margin-bottom: 1.25rem; }
+.chiffre { margin-top: 2.5rem; border-left: 6px solid var(--c-violet-clair); padding-left: 1rem; }
+.atouts { margin-top: 1rem; }
+.atouts li { padding-block: 0.6rem; border-bottom: 1px solid var(--c-ligne); max-width: 60ch; }
+
+/* Équipe */
+.portraits { display: grid; gap: 1.5rem; margin-top: 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); align-items: start; }
+.portraits > * { min-width: 0; }
+.personne__nom { font-family: var(--f-titre); font-size: 1.625rem; font-weight: 800; text-transform: uppercase; margin-top: 0.5rem; }
+.portraits a { overflow-wrap: anywhere; }
+details > summary { min-height: 44px; display: flex; align-items: center; gap: 0.5rem; font-weight: 600; text-decoration: underline; }
+details > summary::after { content: '+'; font-size: 1.25rem; }
+details[open] > summary::after { content: '−'; }
+
+/* Dernier chapitre : le mot à l'horizontale au-dessus du bouton */
+.entretien { padding: clamp(3rem, 10svh, 7rem) var(--marge); background: var(--c-nuit); color: var(--c-texte-sombre); --focus: var(--focus-sombre); container-type: inline-size; text-align: center; }
+.entretien__nom { display: block; font-family: var(--f-titre); font-weight: 800; text-transform: uppercase; line-height: 0.9; white-space: nowrap; color: var(--c-violet-clair); font-size: min(24rem, calc(100cqi / (var(--n) * 0.52))); }
+.entretien p { margin-inline: auto; }
+.entretien .actions { justify-content: center; margin-top: 1.75rem; }
+.entretien h2 { margin-block: 2rem 1rem; }
+.entretien .bouton:hover { background: var(--c-texte-sombre); color: var(--c-nuit); }
+.entretien .bouton--principal { background: var(--c-violet-clair); border-color: var(--c-violet-clair); color: var(--c-nuit); }
+
+.pied { background: var(--c-fond); }

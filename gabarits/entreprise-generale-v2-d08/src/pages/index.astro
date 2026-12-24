@@ -1,0 +1,112 @@
+---
+// Accueil « Calque annoté » : ouverture repérée, annexe en brique foncée, six lots, neuf réalisations, entreprise, devis.
+import Base from '../layouts/Base.astro';
+import Ouverture from '../components/Ouverture.astro';
+import PhotoReperee from '../components/PhotoReperee.astro';
+import { site, e, tel } from '../data/site';
+import { capacites, capacitesDepuis, libelleType, srcDe } from '../data/metier';
+import { OUVERTURE, VIGNETTES, reperesDe, unRepere } from '../data/reperes';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const commune = e.adresse?.commune ?? null;
+const liste = site.realisations ?? [];
+const annexe = liste.find((r) => r.slug === 'annexe-brique-foncee') ?? null;
+const vues = ['annexe-07', 'annexe-02', 'annexe-03', 'annexe-04'].map(srcDe).filter((s): s is string => Boolean(s));
+---
+<Base type="accueil" image={OUVERTURE.src}
+  description={fr(`${e.nom}${commune ? ` à ${commune}` : ''} : extensions, gros œuvre et transformations, montrés sur des photos de chantier repérées élément par élément.`)}>
+  <div class="enveloppe intro">
+    <h1>{fr(commune ? `Extensions et gros œuvre à ${commune}` : 'Extensions et gros œuvre')}</h1>
+    <p>{fr('Ce que montrent nos photos de chantier, repéré et nommé : blocs, structure métallique, parement.')}</p>
+    <a class="bouton bouton--principal" href={u('/realisations/')}>{fr(`Voir les ${liste.length} réalisations`)}</a>
+  </div>
+  <Ouverture />
+
+  {annexe && (
+    <section class="section">
+      <div class="enveloppe">
+        <div class="section__tete">
+          <h2 class="section__titre">{fr('Une annexe, des blocs à la brique')}</h2>
+          <p class="chapeau">{fr('Quatre vues de la même annexe en cours de chantier : élévation, structure d’acier, puis parement foncé.')}</p>
+        </div>
+        <ul class="planches">
+          {vues.map((s) => <li data-motion="vue"><PhotoReperee src={s} reperes={reperesDe(s)} sizes="(min-width: 720px) 50vw, 100vw" /></li>)}
+        </ul>
+        <div class="actions"><a class="bouton" href={u(`/realisations/${annexe.slug}/`)}>{fr('Ouvrir la fiche de cette annexe')}</a></div>
+      </div>
+    </section>
+  )}
+
+  {site.services && (
+    <section class="section" id="services">
+      <div class="enveloppe">
+        <div class="section__tete">
+          <h2 class="section__titre">{fr('Les lots et leurs postes')}</h2>
+          <p class="chapeau">{fr('Six domaines, chacun détaillé poste par poste.')}</p>
+        </div>
+        <ul class="fiches">
+          {site.services.map((s, i) => (
+            <li class="fiche">
+              <p class="etiquette">Lot {String(i + 1).padStart(2, '0')}</p>
+              <h3><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+              {s.inclus && <ol class="postes">{s.inclus.map((x, j) => <li><span class="postes__num">{j + 1}</span><span>{x}</span></li>)}</ol>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {liste.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <div class="section__tete">
+          <h2 class="section__titre">{fr('Un repère par chantier')}</h2>
+        </div>
+        <ul class="planches planches--trois">
+          {liste.map((r) => {
+            const v = VIGNETTES[r.slug];
+            const src = v ? srcDe(v.src) : null;
+            return src && (
+              <li data-motion="vue">
+                <PhotoReperee src={src} reperes={unRepere(src, v.t)} legende={false} cadre={4 / 3} titre={r.titre} href={u(`/realisations/${r.slug}/`)} sizes="(min-width: 1024px) 30vw, (min-width: 720px) 50vw, 100vw" />
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe">
+      <div class="section__tete">
+        <h2 class="section__titre">{fr('Le cartouche de l’entreprise')}</h2>
+      </div>
+      <dl class="plan">
+        <div><dt>Entreprise</dt><dd>{e.nom}</dd></div>
+        {e.adresse?.commune && <div><dt>Siège</dt><dd>{e.adresse.commune}</dd></div>}
+        {e.bce && <div><dt>BCE</dt><dd>{e.bce}</dd></div>}
+        {e.fondee && <div><dt>Début</dt><dd>{e.fondee}</dd></div>}
+        {capacites.length > 0 && (
+          <div class="plan__large">
+            <dt>{fr(`Capacités ${capacitesDepuis?.toLowerCase() ?? 'enregistrées'}`)}</dt>
+            <dd><ul>{capacites.map((c) => <li>{c}</li>)}</ul></dd>
+          </div>
+        )}
+      </dl>
+      <div class="actions"><a class="bouton" href={u('/entreprise/')}>{fr(`Qui travaille chez ${e.nom}`)}</a></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Votre plan, vos photos, votre chantier')}</h2>
+      <p class="chapeau">{fr('Envoyez la description de l’existant et ce qui doit changer. Plans et photos rendent le chiffrage poste par poste plus juste.')}</p>
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+  </section>
+</Base>

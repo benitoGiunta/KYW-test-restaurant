@@ -1,0 +1,24 @@
+---
+// Cartes numérotées qui défilent face à un titre (et une photo) fixes.
+interface Carte { titre: string; texte?: string | null; href?: string | null }
+interface Props { titre: string; cartes: Carte[]; id?: string; niveau?: 2 | 3 }
+const { titre, cartes, id, niveau = 3 } = Astro.props;
+const H = `h${niveau}` as 'h3';
+---
+<section class="section cartes" id={id} data-motion="suivi">
+  <div class="enveloppe cartes__grille">
+    <div class="cartes__face">
+      <h2 class="section__titre">{titre}</h2>
+      <slot />
+    </div>
+    <ol class="cartes__liste">
+      {cartes.map((c, i) => (
+        <li class="carte">
+          <span class="carte__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <H class="carte__titre">{c.href ? <a href={c.href}>{c.titre}</a> : c.titre}</H>
+          {c.texte && <p>{c.texte}</p>}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

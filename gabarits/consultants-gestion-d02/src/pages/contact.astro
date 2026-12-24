@@ -1,0 +1,65 @@
+---
+// /contact : parcours V1 (premier entretien) sur une chemise ouverte, bureaux en onglets, questions.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Dossier from '../components/Dossier.astro';
+import Faq from '../components/Faq.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours, adresseLigne } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { voix } from '../data/voix';
+import { fr, telHref } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V1');
+const v = voix.contact;
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+// Un numéro identique à celui de Namur n'est pas propre au bureau : il ne s'affiche qu'à Namur.
+const numero = (b: { nom: string; telephone: string | null }) => (b.telephone && (b.nom === e.adresse?.commune || b.telephone !== e.telephone) ? b.telephone : null);
+---
+<Base title={v.titre} type="contact" ariane={ariane} faq={v.faq}
+  description={fr(`Demandez un premier entretien sans engagement au cabinet ${e.nom} : décrivez votre projet de cession, de reprise ou de financement.`)}>
+  <section class="section tete">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>{v.titre}</h1>
+      {cabinet.contact_invitation?.phrase && <p class="chapeau">{cabinet.contact_invitation.phrase}</p>}
+      {premierEntretien && <p>{voix.accueil.sansEngagement}</p>}
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe duo">
+      <Dossier titre={v.chemise}>
+        <div class="feuille">
+          {p?.formulaire && <Formulaire champs={p.formulaire} envoyer={v.envoyer} />}
+          <MentionDonnees />
+          <p><a class="lien" href={u('/proposition/')}>{v.alternative}</a></p>
+        </div>
+      </Dossier>
+      <aside aria-label="Autres moyens de contact">
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {cabinet.bureaux && (
+          <>
+            <h2 class="section__titre" style="margin-top:2rem">{v.bureaux}</h2>
+            <ul class="bureaux">
+              {cabinet.bureaux.map((b) => (
+                <li>
+                  <h3>{b.nom}</h3>
+                  <div class="bureaux__fiche">
+                    <address>{b.rue}<br />{b.localite}</address>
+                    {numero(b) && <a href={telHref(numero(b)!)}>{numero(b)}</a>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </aside>
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe colonnes-10">
+      <Faq items={v.faq} titre={v.faqTitre} />
+    </div>
+  </section>
+</Base>

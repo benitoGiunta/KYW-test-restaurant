@@ -1,0 +1,100 @@
+---
+// Métadonnées d'une page (G22). GARANTIES :
+// - `description` obligatoire et propre à la page : le build échoue sans elle ; avertissement hors 70–160 caractères ;
+// - noindex toujours (maquette) ; canonical sauf sur la 404 ;
+// - og:image par page, recadrée en 1200 × 630 depuis la photo principale de la page (sinon public/og.jpg) ;
+// - JSON-LD selon le type de page : entreprise (type schema.org du métier, horaires, priceRange, note) sur toutes
+//   les pages sauf la 404, + WebSite sur l'accueil, + BreadcrumbList, FAQPage, Service selon les props.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { site, e, adresseLigne } from '../data/site';
+import { fr } from '../lib/fr';
+import { asset, u } from '../lib/url';
+import type { QR } from '../data/types';
+import type { Etape } from './FilAriane.astro';
+
+export type TypePage = 'accueil' | 'service' | 'liste' | 'realisation' | 'contact' | 'a-propos' | 'faq' | 'page' | '404';
+export interface SEOProps {
+  /** Titre de la page (sans le nom de l'entreprise). Absent sur l'accueil : « Nom | métier à commune ». */
+  title?: string;
+  description: string;
+  type?: TypePage;
+  /** Photo principale (« photos/x.webp ») pour og:image. */
+  image?: string | null;
+  ariane?: Etape[];
+  faq?: QR[] | null;
+  service?: { nom: string; description?: string | null } | null;
+}
+type Props = SEOProps;
+const { title, description, type = 'page', image = null, ariane = [], faq = null, service = null } = Astro.props;
+
+const page = Astro.url.pathname;
+if (!description || !description.trim()) throw new Error(`SEO.astro : « description » obligatoire sur ${page}`);
+const desc = fr(description.trim());
+if (desc.length < 70 || desc.length > 160) console.warn(`SEO.astro : description de ${page} à ${desc.length} caractères (attendu 70 à 160)`);
+
+const commune = e.adresse?.commune;
+const metierLieu = [e.metier ? e.metier[0].toUpperCase() + e.metier.slice(1) : null, commune ? `à ${commune}` : null].filter(Boolean).join(' ');
+const fullTitle = fr(title ? `${title} | ${e.nom}` : metierLieu ? `${e.nom} | ${metierLieu}` : e.nom);
+const siteUrl = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
+const canonical = new URL(page, siteUrl).href;
+const accueil = new URL(u('/'), siteUrl).href;
+
+const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const meta = image ? fichiers[`../${image}`]?.default : undefined;
+const og = meta ? await getImage({ src: meta, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 75 }) : null;
+const ogImage = new URL(og ? og.src : asset('/og.jpg'), siteUrl).href;
+
+const JOURS_SCHEMA = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const semaine = site.horaires?.semaine;
+const horairesLd = semaine
+  ? Object.entries(semaine).flatMap(([j, plages]) => (plages ?? []).map((p) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: JOURS_SCHEMA[+j], opens: p.ouvre, closes: p.ferme })))
+  : undefined;
+
+const entreprise = {
+  '@type': e.schemaType,
+  '@id': `${accueil}#entreprise`,
+  name: e.nom,
+  url: accueil,
+  description: e.presentation ?? e.slogan ?? undefined,
+  image: ogImage,
+  telephone: e.telephone ?? undefined,
+  email: e.email ?? undefined,
+  vatID: e.tva ?? undefined,
+  foundingDate: e.fondee ? String(e.fondee) : undefined,
+  priceRange: e.prix ?? undefined,
+  address: adresseLigne() ? { '@type': 'PostalAddress', streetAddress: e.adresse?.rue ?? undefined, postalCode: e.adresse?.cp ?? undefined, addressLocality: commune ?? undefined, addressCountry: 'BE' } : undefined,
+  geo: site.zone?.siege ? { '@type': 'GeoCoordinates', latitude: site.zone.siege.lat, longitude: site.zone.siege.lng } : undefined,
+  areaServed: site.zone?.communes ?? undefined,
+  openingHoursSpecification: horairesLd,
+  aggregateRating: site.note ? { '@type': 'AggregateRating', ratingValue: site.note.note, reviewCount: site.note.nombre ?? undefined } : undefined,
+  sameAs: e.reseaux?.map((r) => r.url),
+};
+const graphe: Record<string, unknown>[] = [];
+if (type !== '404') {
+  graphe.push(entreprise);
+  if (type === 'accueil') graphe.push({ '@type': 'WebSite', name: e.nom, url: accueil, inLanguage: 'fr-BE' });
+  if (ariane.length) graphe.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ libelle: 'Accueil', href: u('/') }, ...ariane].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.libelle, item: new URL(x.href ?? page, siteUrl).href })),
+  });
+  if (faq?.length) graphe.push({ '@type': 'FAQPage', mainEntity: faq.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.r } })) });
+  if (service) graphe.push({ '@type': 'Service', name: service.nom, description: service.description ?? undefined, provider: { '@id': `${accueil}#entreprise` }, areaServed: site.zone?.communes ?? undefined });
+}
+const jsonLd = graphe.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': graphe }) : null;
+---
+<title>{fullTitle}</title>
+<meta name="description" content={desc} />
+<meta name="robots" content="noindex, nofollow" />
+{type !== '404' && <link rel="canonical" href={canonical} />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={e.nom} />
+<meta property="og:locale" content="fr_BE" />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={desc} />
+{type !== '404' && <meta property="og:url" content={canonical} />}
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+{jsonLd && <script type="application/ld+json" set:html={jsonLd} />}

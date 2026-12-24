@@ -1,0 +1,44 @@
+---
+// Signature « du trait à la photo » : la façade de la grange retracée à la craie (SVG, même viewBox 1696 x 902 que la
+// photo recadrée) et la photo du même cadrage, avec ses deux étiquettes.
+// - Sans mouvement (reduced motion, sans JS) : dessin et photo l'un sous l'autre, rien n'est masqué.
+// - html.motion : la photo se superpose au dessin au pixel près (même cellule de grille, même largeur, même ratio) et
+//   se découvre de bas en haut, rang de panneaux par rang (bandes BANDES du repère 1696 x 902), par --haut (en %).
+//   Accueil en bureau (piste=true) : défilement épinglé 140 vh ; mobile et fiche : une fois au passage (1,2 s).
+//   Pilotage : motion/trait.ts (genre data-motion="trait", chargé par le moteur M2).
+import Cliche from './Cliche.astro';
+import { viewBox, groupes, reprise } from '../data/trace';
+import { fr } from '../lib/fr';
+
+interface Props { photo?: boolean; prioritaire?: boolean; etiquettes?: boolean }
+const { photo = true, prioritaire = false, etiquettes = false } = Astro.props;
+const src = 'photos/recadrages/transformation-02.webp';
+const BANDES = [652, 495, 339, 0];
+// Ordre du tracé à l'ouverture (html.motion) : le contour, les ouvertures, la bâche, les rangs de bas en haut, le voisin, la reprise.
+const ordre = ['contour', 'ouvertures', 'bache', 'r1', 'r2', 'r3', 'r4', 'voisin', 'reprise'].filter((n) => n === 'reprise' || n in groupes);
+const H = 902;
+const paliers = BANDES.map((b) => +((b / H) * 100).toFixed(2)).join(',');
+---
+<div class:list={['trait', { 'trait--photo': photo }]} data-trait data-motion={photo ? 'trait' : undefined} data-paliers={paliers}>
+  <div class="trait__dessin">
+    <svg viewBox={viewBox} role="img" aria-label={fr('Façade de la grange dessinée au trait : pignon, ouvertures, rangs de panneaux isolants et bâche')}>
+      {ordre.map((nom, i) => <path class={`trait__${nom}`} data-rang={/^r\d$/.test(nom) ? nom : undefined} d={nom === 'reprise' ? reprise : groupes[nom]} pathLength="1" style={`--i:${i}`} />)}
+    </svg>
+    <i class="filet filet--bache" aria-hidden="true"></i>
+    <i class="filet filet--isolant" aria-hidden="true"></i>
+    <p class="etiq etiq--bache"><span>{fr('Pignon bâché')}</span></p>
+    <p class="etiq etiq--isolant"><span>{fr('Isolation de façade')}</span></p>
+  </div>
+  {photo && (
+    <div class="trait__photo">
+      <Cliche src={src} sizes="(min-width: 1024px) 56vw, 100vw" prioritaire={prioritaire} etiquettes={etiquettes} />
+      <i class="trait__couture" aria-hidden="true"></i>
+    </div>
+  )}
+</div>
+{photo && (
+  <script>
+    // Filet de sécurité : si le moteur ne prend pas la main (module non chargé), la photo se montre entière.
+    setTimeout(() => document.querySelectorAll('[data-trait]:not(.trait--pilote)').forEach((t) => t.classList.add('trait--libre')), 4000);
+  </script>
+)}

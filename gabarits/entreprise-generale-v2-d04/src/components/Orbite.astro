@@ -1,0 +1,28 @@
+---
+// Collage des annexes : six détails autour d'un titre coupé. État statique = état final (vignettes en place).
+// Phase 2 : graviter depuis le centre (data-orbite sur la section, data-vignette sur chaque pièce, data-moitie).
+import Photo from './Photo.astro';
+import { u } from '../lib/url';
+import { site } from '../data/site';
+import { ORBITE, realisationDe } from '../data/gabarit';
+const pieces = ORBITE.map((o) => ({ ...o, r: realisationDe(o.src) })).filter((o) => o.r);
+const service = site.services?.find((s) => s.id === 'extensions') ?? null;
+---
+{pieces.length > 0 && (
+  <section class="orbite" data-orbite data-motion="orbite" aria-labelledby="orbite-titre">
+    <h2 class="orbite__titre" id="orbite-titre"><span data-moitie="gauche">Annexes</span>{' '}<span data-moitie="droite">et garages</span></h2>
+    <ul class="orbite__liste" tabindex="0" aria-label="Détails des annexes">
+      {pieces.map((o) => (
+        <li class="orbite__piece" data-vignette>
+          <figure>
+            <div class="vue__cadre">
+              <Photo src={o.src} sizes="(min-width: 1024px) 22vw, 72vw" position={o.cadrage} />
+            </div>
+            <figcaption><span class="cartouche">{o.mot}</span><a class="orbite__lien" href={u(`/realisations/${o.r!.slug}/`)}>{o.r!.titre}</a></figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+    {service && <p class="enveloppe orbite__suite"><a class="lien" href={u(`/services/${service.id}/`)}>{service.nom}</a></p>}
+  </section>
+)}

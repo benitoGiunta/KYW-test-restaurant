@@ -1,0 +1,68 @@
+---
+// /contact : parcours V1 (premier entretien), trois associés en vignettes, téléphone, bureaux.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import TroisAssocies from '../components/TroisAssocies.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours, adresseLigne } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { recit } from '../data/voix';
+import { fr, telHref } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V1');
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+---
+<Base title="Demander un entretien" type="contact" ariane={ariane}
+  description={fr(`Demandez un premier entretien sans engagement au cabinet ${e.nom} : parlez-nous de votre projet de cession, de reprise ou de financement.`)}>
+  <section class="section ouverture">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="tete">
+        <h1>Demander un entretien</h1>
+        <div class="pile">
+          {cabinet.contact_invitation?.phrase && <p class="chapeau">{cabinet.contact_invitation.phrase}</p>}
+          {premierEntretien && <p class="discret">{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+        </div>
+      </div>
+    </div>
+  </section>
+  <TroisAssocies variante="vignettes" />
+  <section class="section">
+    <div class="enveloppe colonnes" style="--n:2">
+      <div class="pile">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander un entretien" />}
+        <MentionDonnees />
+        <p><a class="lien appel-texte" href={u('/proposition/')}>Demander plutôt une proposition écrite</a></p>
+      </div>
+      <aside class="pile" aria-label="Autres moyens de contact">
+        <h2 class="bloc">{fr('À quoi sert ce premier échange ?')}</h2>
+        <p>{recit.premierEchange}</p>
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien appel-texte" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        {cabinet.bureaux && (
+          <>
+            <h2 class="bloc">Les bureaux</h2>
+            <ul class="lignes">
+              {cabinet.bureaux.map((b) => (
+                <li>
+                  <strong>{b.nom}</strong><br />{b.rue}, {b.localite}
+                  {/* Les bureaux sans numéro propre portent celui de Namur dans les données : il ne leur est pas attribué. */}
+                  {b.telephone && telHref(b.telephone) !== telHref(e.telephone ?? '') && <><br /><a class="lien appel-texte" href={telHref(b.telephone)}>{b.telephone}</a></>}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ouverture { padding-block: calc(var(--u) * 4); }
+  h1 { font-size: var(--t-xl); }
+  .bloc { font-size: var(--t-m); }
+</style>

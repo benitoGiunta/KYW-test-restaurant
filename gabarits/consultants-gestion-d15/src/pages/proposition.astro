@@ -1,0 +1,50 @@
+---
+// /proposition : V2 sous une arche fermée (pleine, prune) qui porte l'avertissement de confidentialité.
+import Base from '../layouts/Base.astro';
+import Arche from '../components/Arche.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours } from '../data/site';
+import { cabinet, consultants } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V2');
+const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') }];
+const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.porte_sur) ?? null;
+---
+<Base title="Demander une proposition" type="contact" ariane={ariane}
+  description={fr(`Décrivez votre projet de cession, d’acquisition ou de financement au cabinet ${e.nom} et demandez une proposition de mission.`)}>
+  <div class="tete">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>Demander une proposition</h1>
+      <p class="chapeau">{fr('Décrivez le projet en quelques lignes : c’est la base d’une proposition de mission.')}</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="enveloppe devis">
+      <aside class="pile">
+        <Arche texte class="fermee">
+          <p class="italique avertissement">{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</p>
+        </Arche>
+        <p>{fr('Une proposition porte sur un périmètre précis : ce que vous voulez obtenir, la taille de la société et le moment où vous voulez agir. Plus ces trois points sont clairs, plus la réponse l’est aussi.')}</p>
+        {expert && cabinet.labellisation_cheques?.preuve && <p class="discret">{cabinet.labellisation_cheques.preuve}</p>}
+        {tel && <p><a class="lien" href={tel.href}>{fr(`Appeler le ${tel.texte}`)}</a></p>}
+      </aside>
+      <div class="pile">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander une proposition" />}
+        <MentionDonnees />
+        <p><a class="lien" href={u('/contact/')}>Préférer un premier entretien</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .devis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: start; }
+  .devis :global(.fermee) { max-width: 26rem; width: 100%; margin-inline: auto; --creux: clamp(5rem, 14vw, 8rem); }
+  .devis :global(.fermee .arche__dedans) { background: var(--c-accent); color: var(--c-sur-accent); min-height: 22rem; justify-content: center; }
+  .devis :global(.fermee .avertissement) { font-size: var(--t-l); line-height: 1.3; max-width: 16ch; }
+  @media (min-width: 900px) { .devis { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 5rem; } }
+</style>

@@ -1,0 +1,56 @@
+---
+// /etudes-de-cas : trois bandes (cession, acquisition, levée de fonds) ; chaque cas est déplié et repliable.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e } from '../../data/site';
+import { cabinet, references, expertise } from '../../data/metier';
+import { couleur, SITUATIONS } from '../../data/situations';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+const groupes = SITUATIONS.map((id) => ({ x: expertise(id)!, cas: references.filter((r) => r.expertise === id) })).filter((g) => g.cas.length > 0);
+const lignes = (r: (typeof references)[number]) => ([
+  ['L’entreprise', r.contexte],
+  ['Notre rôle', r.intervention],
+  ['La suite', r.resultat],
+] as [string, string | null][]).filter((l) => l[1]);
+---
+<Base title="Études de cas" type="references" ariane={ariane}
+  description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom}, rangées par situation.`)}>
+  <section class="tete-encre">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr(`${references.length} histoires d’entreprises`)}</h1>
+      <p class="chapeau">{fr('Cherchez la situation qui ressemble à la vôtre, puis lisez qui a repris quoi, et comment la suite s’est organisée.')}</p>
+    </div>
+  </section>
+
+  {groupes.map((g) => (
+    <section class="groupe-cas">
+      <h2 class="intertitre" data-couleur={couleur(g.x.id)}><span class="enveloppe">{g.x.nom}</span></h2>
+      <div class="enveloppe">
+        {g.cas.map((r) => (
+          <details class="cas" id={r.id} open>
+            <summary><h3>{r.client}</h3><span class="discret">{[r.secteur, r.annee].filter(Boolean).join(', ')}</span></summary>
+            <p class="cas__titre">{r.titre}</p>
+            <dl>
+              {lignes(r).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+            </dl>
+          </details>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section class="section">
+    <div class="enveloppe pile">
+      {cabinet.chiffres?.map((c) => <p class="chiffre">{fr(`Au total : ${c.valeur} ${c.libelle}. C’est un chiffre déclaré par le cabinet.`)}</p>)}
+      <p class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
+    </div>
+  </section>
+</Base>
+<script>
+  // Une ancre (#id) vers un cas replié le rouvre.
+  const d = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  if (d instanceof HTMLDetailsElement) d.open = true;
+</script>

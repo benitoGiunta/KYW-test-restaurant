@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Enseigne from '../components/Enseigne.astro';
+import Personne from '../components/Personne.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Appel from '../components/Appel.astro';
+import Methode from '../components/Methode.astro';
+import { site, e } from '../data/site';
+import { experienceFondateur, fondateur } from '../data/metier';
+import { enseigne, commune, suiviChantier } from '../data/gabarit';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
+const faits = [
+  ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva], ['Début de l’entreprise', e.fondee ? String(e.fondee) : null],
+].filter((f): f is [string, string] => Boolean(f[1]));
+---
+<Base title="L’entreprise" type="a-propos" ariane={ariane}
+  description={fr(`Qui fait les travaux chez ${e.nom} : le fondateur, l’équipe, les engagements et les numéros de l’entreprise.`)}>
+  <Enseigne titre={enseigne} accroche="Un nom, une équipe" texte={fondateur && experienceFondateur ? fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d’expérience.`) : null} />
+  <div class="enveloppe ariane"><FilAriane etapes={ariane} /></div>
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre">{fr(`Derrière le nom`)}</h2>
+      <dl class="faits">{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </div>
+  </section>
+  {site.equipe && (
+    <section class="section">
+      <div class="enveloppe deux">
+        <div class="pile">
+          <h2 class="section__titre">Sur le chantier</h2>
+          {suiviChantier && <p class="chapeau">{suiviChantier.r}</p>}
+        </div>
+        <ul class="lignes">{site.equipe.map((p) => <Personne personne={p} as="li" sizes="240px" />)}</ul>
+      </div>
+    </section>
+  )}
+  {site.engagements && (
+    <section class="section">
+      <div class="enveloppe deux">
+        <h2 class="section__titre">Ce que nous tenons</h2>
+        <ul class="lignes">{site.engagements.map((x) => <li><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
+      </div>
+    </section>
+  )}
+  <Methode titre={fr('Du premier échange au chantier')} />
+  {site.certifications && (
+    <section class="section">
+      <div class="enveloppe deux">
+        <h2 class="section__titre">Registre officiel</h2>
+        <ul class="lignes">{site.certifications.map((c) => <li><h3>{c.nom}</h3>{c.detail && <p>{c.detail}</p>}</li>)}</ul>
+      </div>
+    </section>
+  )}
+  <Appel titre={commune ? fr(`Des travaux à prévoir ?`) : undefined} />
+</Base>

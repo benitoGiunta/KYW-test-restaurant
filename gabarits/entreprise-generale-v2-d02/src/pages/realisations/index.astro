@@ -1,0 +1,65 @@
+---
+// Registre des réalisations sur aplats alternés : type, titre, texte, première photo (la deuxième au centre, qui
+// s'ouvre au survol ou au focus).
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Cadre from '../../components/Cadre.astro';
+import { site, e } from '../../data/site';
+import { libelleType } from '../../data/metier';
+import { statut, sujet, SLUG_CHANTIER } from '../../data/chantier';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const liste = site.realisations ?? [];
+const aplats = ['sable', 'blanc', 'beton', 'blanc'];
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={liste[0]?.photos?.[0] ?? null}
+  description={fr(`Les réalisations ${de(e.nom)} en photos : constructions neuves, rénovations, extensions et intérieurs.`)}>
+  <section class="section" data-aplat="sable">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Réalisations</h1>
+      <p class="chapeau">{fr('Chaque chantier garde ses propres photos. Certaines montrent le travail fini, d\'autres le gros œuvre.')}</p>
+    </div>
+  </section>
+  {liste.map((r, i) => (
+    <section class="section registre" data-aplat={aplats[i % aplats.length]}>
+      <div class="enveloppe duo">
+        <div class="pile">
+          {r.type && <p>{libelleType(r.type)}</p>}
+          <h2 class="registre__titre"><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h2>
+          {r.texte && <p>{r.texte}</p>}
+        </div>
+        {r.photos?.[0] && (
+          <figure>
+            <a class="registre__lien" href={u(`/realisations/${r.slug}/`)} aria-label={fr(`${r.titre} : voir les photos`)}>
+              <Cadre src={r.photos[0]} suivante={r.photos[1]} prioritaire={i === 0} sizes="(min-width: 900px) 55vw, 100vw"
+                sizesSuivante="(min-width: 900px) 55vw, 100vw" />
+            </a>
+            <figcaption>
+              <span class="registre__avant">{statut(r.photos[0])}</span>
+              {r.photos[1] && <span class="registre__apres" aria-hidden="true">{r.slug === SLUG_CHANTIER ? statut(r.photos[1]) : sujet(r.photos[1])}</span>}
+            </figcaption>
+          </figure>
+        )}
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .registre__titre { font-size: var(--t-xl); }
+  .registre__titre a { text-decoration: none; }
+  .registre__titre a:hover { text-decoration: underline; }
+  .registre__lien { display: block; }
+  .registre :global(.gigogne) { max-width: min(var(--max), 800px); }
+  /* Variante de la signature : la deuxième photo s'ouvre entière dans la première au survol ou au focus, et sa
+     légende remplace celle de la première. */
+  .registre__lien:is(:hover, :focus-visible) :global(.gigogne__suivante) { clip-path: inset(0); }
+  .registre__lien:focus-visible { outline: 3px solid var(--encre); outline-offset: 4px; }
+  .registre figcaption { display: grid; font-size: var(--t-petit); margin-top: 0.35rem; }
+  .registre figcaption > span { grid-area: 1 / 1; transition: clip-path 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .registre__apres { clip-path: inset(0 0 100% 0); }
+  .registre figure:has(.registre__lien:is(:hover, :focus-visible)) .registre__avant { clip-path: inset(100% 0 0 0); }
+  .registre figure:has(.registre__lien:is(:hover, :focus-visible)) .registre__apres { clip-path: inset(0); transition-delay: 0.35s; }
+</style>

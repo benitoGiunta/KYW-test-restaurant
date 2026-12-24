@@ -1,0 +1,30 @@
+---
+// Index filtrable : les filtres sont une ligne d'index ; chaque ligne s'ouvre sur la bande de ses photos.
+import Base from '../../layouts/Base.astro';
+import Chantiers from '../../components/Chantiers.astro';
+import Tete from '../../components/Tete.astro';
+import Invite from '../../components/Invite.astro';
+import { e } from '../../data/site';
+import { libelleType } from '../../data/metier';
+import { realisations } from '../../data/voix';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const types = [...new Set(realisations.map((r) => r.type).filter(Boolean))] as string[];
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+---
+<Base title="Réalisations" type="realisations" ariane={ariane}
+  description={fr(`Les réalisations ${de(e.nom)} : extensions, constructions neuves, rénovations et intérieurs, avec leurs photos de chantier.`)}>
+  <Tete titre="Tous les chantiers du registre" ariane={ariane}>
+    <p class="chapeau">{fr('Gardez un type de travaux, puis ouvrez la ligne qui ressemble à ce que vous avez en tête.')}</p>
+  </Tete>
+  <div class="filtres" role="group" aria-label="Filtrer par type de travaux">
+    <div class="large filtres__rang">
+      <button type="button" data-filtre="tout" aria-pressed="true">Tout</button>
+      {types.map((t) => <button type="button" data-filtre={t} aria-pressed="false">{libelleType(t)}</button>)}
+    </div>
+  </div>
+  <ul class="index" data-lignes>
+    <Chantiers items={realisations} ouverte={realisations[0]?.slug} />
+  </ul>
+  <Invite />
+</Base>

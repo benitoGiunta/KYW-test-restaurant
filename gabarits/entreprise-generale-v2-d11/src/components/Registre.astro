@@ -1,0 +1,37 @@
+---
+// Bordereau des réalisations : une ligne par fiche (n°, titre, type, nombre de photos), vignette agrafée en marge.
+import Coche from './Coche.astro';
+import Agrafee from './Agrafee.astro';
+import { site } from '../data/site';
+import { libelleType, vignette, enCours } from '../data/metier';
+import { numero } from '../data/bordereau';
+import { u } from '../lib/url';
+interface Props { niveau?: 2 | 3; texte?: boolean }
+const { niveau = 3, texte = false } = Astro.props;
+const H = `h${niveau}` as 'h2' | 'h3';
+---
+<ol class="registre">
+  {site.realisations?.map((r, i) => {
+    const v = vignette(r);
+    const n = r.photos?.length ?? 0;
+    return (
+      <li class="registre__ligne">
+        <span class="registre__num">{numero(i + 1)}</span>
+        <div class="registre__corps">
+          <H><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></H>
+          <p class="registre__faits">
+            <Coche />
+            <span>{[libelleType(r.type), `${n}\u00A0photo${n > 1 ? 's' : ''}`].filter(Boolean).join(' · ')}</span>
+          </p>
+          {texte && r.texte && <p>{r.texte}</p>}
+        </div>
+        {v && (
+          <div class="registre__vignette">
+            <Agrafee src={v} max={120} legende={false} />
+            {enCours(v) && <span>en cours</span>}
+          </div>
+        )}
+      </li>
+    );
+  })}
+</ol>

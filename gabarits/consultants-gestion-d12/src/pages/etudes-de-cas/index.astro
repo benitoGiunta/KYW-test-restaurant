@@ -1,0 +1,50 @@
+---
+// /etudes-de-cas : rangée des neuf cas dépliés (index numéroté), puis registre des transactions.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Rangee from '../../components/Rangee.astro';
+import { e } from '../../data/site';
+import { cabinet, references, transactions, expertise } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+<Base title="Études de cas" type="liste" ariane={ariane}
+  description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : contexte, intervention et registre des transactions.`)}>
+  <div class="enveloppe tete-page pile">
+    <FilAriane etapes={ariane} />
+    <h1>Études de cas</h1>
+    {cabinet.chiffres?.map((c) => <p class="chapeau">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+  </div>
+
+  <section class="section">
+    <div class="enveloppe"><h2 class="section__titre">Dossier après dossier</h2></div>
+    <Rangee nom="Études de cas" etapes={references.map((r) => r.client)} large>
+      {references.map((r, i) => (
+        <li class="planche planche--colonne" id={r.id}>
+          <p class="planche__tete"><span class="planche__num">{num(i)}</span><span class="planche__phase">{expertise(r.expertise)?.nom}</span></p>
+          <h3 class="sous-titre">{r.titre}</h3>
+          {r.secteur && <p class="planche__texte">{fr(`Secteur : ${r.secteur}`)}</p>}
+          {r.contexte && <><h4>Contexte</h4><p>{r.contexte}</p></>}
+          {r.intervention && <><h4>Intervention</h4><p>{r.intervention}</p></>}
+          {r.resultat && <><h4>Suite</h4><p>{r.resultat}</p></>}
+        </li>
+      ))}
+    </Rangee>
+  </section>
+
+  {transactions.length > 0 && (
+    <section class="section" id="registre">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Registre : ${transactions.length} opérations`)}</h2>
+        <ul class="registre liste-filets">
+          {transactions.map((t) => (
+            <li><strong>{t.titre}</strong><br /><span>{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span></li>
+          ))}
+        </ul>
+        <div class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>En parler avec un associé</a></div>
+      </div>
+    </section>
+  )}
+</Base>

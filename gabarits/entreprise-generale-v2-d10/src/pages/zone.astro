@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Onglets from '../components/Onglets.astro';
+import Horaires from '../components/Horaires.astro';
+import Faq from '../components/Faq.astro';
+import Appel from '../components/Appel.astro';
+import { site, e, adresseLigne } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+const adresse = adresseLigne();
+const textes = [
+  `Le siège : ${adresse ?? 'Malonne'}.`,
+  'Dites-nous la commune namuroise de la maison et la partie à refaire.',
+  'Pour une maison en Hainaut, indiquez la commune dans votre demande.',
+  'Pour une maison en Brabant wallon, indiquez la commune dans votre demande.',
+];
+const items = (site.zone?.communes ?? []).map((c, i) => ({ titre: c.charAt(0).toUpperCase() + c.slice(1), texte: textes[i] ? fr(textes[i]) : null }));
+const questions = site.faq?.filter((q) => /intervenez|vous joindre/i.test(q.q)) ?? null;
+---
+<Base title="Zone d’intervention" type="page" ariane={ariane} faq={questions}
+  description={fr(`Où ${e.nom} intervient : Malonne et environs, province de Namur, Hainaut et Brabant wallon. Adresse et horaires.`)}>
+  <div class="enveloppe tete">
+    <FilAriane etapes={ariane} />
+    <h1>{fr('Zone d’intervention')}</h1>
+    <p class="chapeau">{fr('Toiture, isolation et façade autour de Malonne et dans trois provinces wallonnes.')}</p>
+  </div>
+  <section class="section section--claire">
+    <div class="enveloppe"><Onglets items={items} id="zone" /></div>
+  </section>
+  <section class="section">
+    <div class="enveloppe moitie">
+      <div class="pile">
+        <h2 class="section__titre">{fr('Nous trouver')}</h2>
+        {adresse && <address class="serif">{adresse}</address>}
+        <Horaires />
+      </div>
+      <Faq items={questions} titre={null} />
+    </div>
+  </section>
+  {(site.services?.length ?? 0) > 0 && (
+    <section class="section section--claire">
+      <div class="enveloppe moitie">
+        <div class="pile">
+          <h2 class="section__titre">{fr('Les travaux, partout dans la zone')}</h2>
+          <p>{fr('Les mêmes travaux se font à Malonne comme dans les trois provinces. Pour une maison éloignée du siège, précisez la commune et l’accès au chantier : ils comptent dans l’organisation.')}</p>
+        </div>
+        <ul class="filets">
+          {site.services!.map((x) => <li class="pile"><h3><a class="lien" href={u(`/services/${x.id}/`)}>{x.nom}</a></h3>{x.resume && <p>{x.resume}</p>}</li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+  <Appel titre="Votre commune est dans la liste ?" />
+</Base>

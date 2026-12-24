@@ -1,0 +1,37 @@
+---
+// Jauge de profondeur : repères en liens d'ancre (aucune cote). Avec le mouvement, une sonde descend au scrub
+// (motion/gsap.ts, genre « jauge ») ; sans, le repère courant suit le défilement par ce script.
+import type { Repere } from '../data/coupe';
+interface Props { reperes: Repere[]; nom?: string }
+const { reperes, nom = 'Profondeur' } = Astro.props;
+---
+<nav class="jauge" aria-label={nom} data-jauge data-motion="jauge">
+  <span class="jauge__sonde" aria-hidden="true"></span><span class="jauge__plomb" aria-hidden="true"></span>
+  <ol>
+    {reperes.map((r, i) => (
+      <li><a href={`#${r.id}`} aria-current={i === 0 ? 'true' : undefined}><span class="jauge__nom">{r.libelle}</span></a></li>
+    ))}
+  </ol>
+</nav>
+<script>
+  // Repère courant (mouvement réduit) : la dernière cible dont le haut a passé 70 % de la hauteur d'écran.
+  document.querySelectorAll<HTMLElement>('[data-jauge]').forEach((j) => {
+    const liens = [...j.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+    // Avec le mouvement, motion/gsap.ts pilote la jauge au scrub (data-pilote) ; ce script n'agit plus.
+    const cibles = liens.map((a) => document.getElementById(a.hash.slice(1)));
+    let attente = false;
+    const maj = () => {
+      attente = false;
+      if (j.dataset.pilote) return;
+      let n = 0;
+      cibles.forEach((c, i) => { if (c && c.getBoundingClientRect().top < innerHeight * 0.7) n = i; });
+      if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) n = liens.length - 1;
+      if (scrollY < 4) n = 0;
+      liens.forEach((a, i) => (i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    };
+    const demander = () => { if (!attente) { attente = true; requestAnimationFrame(maj); } };
+    addEventListener('scroll', demander, { passive: true });
+    addEventListener('resize', demander);
+    maj();
+  });
+</script>

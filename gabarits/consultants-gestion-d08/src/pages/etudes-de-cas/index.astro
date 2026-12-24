@@ -1,0 +1,68 @@
+---
+// /etudes-de-cas : une phrase par cas, le détail se déplie, puis le registre des transactions.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e, tel } from '../../data/site';
+import { references, transactions, expertise } from '../../data/metier';
+import { CAS, sansAge } from '../../data/voix';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+---
+<Base title="Études de cas" type="liste" fond="accent" ariane={ariane}
+  description={fr(`Cessions, acquisition et levées de fonds accompagnées par le cabinet ${e.nom} : neuf dossiers racontés et le registre des transactions.`)}>
+  <section class="ton-outremer entete-page">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Neuf dossiers, neuf phrases')}</h1>
+      <p class="chapeau">{fr('Chaque opération tient d’abord en une ligne. Ouvrez celle qui ressemble à la vôtre.')}</p>
+    </div>
+  </section>
+
+  <section class="ton-clair section">
+    <div class="enveloppe cas">
+      {references.map((r) => (
+        <details class="cas__un" id={r.id}>
+          <summary><span class="cas__phrase">{CAS[r.id] ?? r.titre}</span></summary>
+          <div class="cas__detail pile">
+            <h2>{r.titre}</h2>
+            <p class="cas__meta">{[expertise(r.expertise)?.nom, r.secteur, r.annee].filter(Boolean).join(', ')}</p>
+            {r.contexte && <><h3>Contexte</h3><p>{sansAge(r.contexte)}</p></>}
+            {r.intervention && <><h3>Notre rôle</h3><p>{r.intervention}</p></>}
+            {r.resultat && <><h3>Et ensuite</h3><p>{r.resultat}</p></>}
+            <p><a class="lien" href={u('/contact/')}>En parler avec un associé</a></p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  {transactions.length > 0 && (
+    <section class="ton-fonce section" id="registre">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Registre : ${transactions.length} opérations`)}</h2>
+        <ul class="registre">
+          {transactions.map((t) => (
+            <li>
+              <h3>{t.titre}</h3>
+              <p>{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u('/proposition/')}>Recevoir une proposition</a>
+          {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>
+<script>
+  // Arrivée par une ancre (#yvelec) : le cas visé s'ouvre.
+  const ouvrir = () => {
+    const d = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (d instanceof HTMLDetailsElement) { d.open = true; d.scrollIntoView(); }
+  };
+  addEventListener('hashchange', ouvrir);
+  ouvrir();
+</script>

@@ -1,0 +1,102 @@
+---
+// /etudes-de-cas : neuf cas en colonnes dépliables (la colonne ouverte s'élargit), puis le registre des opérations.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Invitation from '../../components/Invitation.astro';
+import { e } from '../../data/site';
+import { cabinet, references, transactions, expertise } from '../../data/metier';
+import { voix } from '../../data/voix';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+const rangees = Array.from({ length: Math.ceil(references.length / 3) }, (_, i) => references.slice(i * 3, i * 3 + 3));
+---
+<Base title="Études de cas" type="liste" ariane={ariane}
+  description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : contexte, intervention et registre des opérations.`)}>
+  <section class="section">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="tete">
+        <h1>Études de cas</h1>
+        {cabinet.chiffres?.map((c) => <p class="chapeau">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe">
+      {rangees.map((rangee) => (
+        <div class="rangee">
+          {rangee.map((r) => (
+            <details class="cas" id={r.id} name="cas">
+              <summary>
+                <span class="cas__client">{r.client}</span>
+                <span class="cas__meta">{[expertise(r.expertise)?.nom, r.annee].filter(Boolean).join(', ')}</span>
+                <span class="cas__secteur">{r.secteur}</span>
+                <span class="cas__ouvrir" aria-hidden="true"></span>
+              </summary>
+              <div class="cas__corps pile">
+                <h2>{r.titre}</h2>
+                {r.contexte && <p>{r.contexte}</p>}
+                {r.intervention && <p><strong>{r.intervention}</strong></p>}
+                {r.resultat && <p>{r.resultat}</p>}
+              </div>
+            </details>
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {transactions.length > 0 && (
+    <section class="section" id="registre">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Le registre des opérations (${transactions.length})`)}</h2>
+        <ul class="registre">
+          {transactions.map((t) => (
+            <li>
+              <span class="registre__titre">{t.titre}</span>
+              <span class="discret">{fr([t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', '))}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+  <Invitation titre={voix.action} />
+</Base>
+
+<script>
+  // Un lien vers un cas (#id) l'ouvre.
+  const ouvrir = () => {
+    const cible = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (cible instanceof HTMLDetailsElement) { cible.open = true; cible.scrollIntoView(); }
+  };
+  addEventListener('hashchange', ouvrir);
+  ouvrir();
+</script>
+
+<style>
+  .rangee { display: flex; flex-direction: column; border-top: 2px solid var(--c-texte); }
+  .cas { min-width: 0; border-bottom: 1px solid var(--c-ligne); }
+  summary { display: grid; gap: 0.25rem; padding: calc(var(--u) * 2) 0; min-height: 44px; }
+  .cas__client { font-family: var(--f-titre); font-stretch: 125%; font-weight: 800; font-size: var(--t-l); line-height: 1.1; overflow-wrap: break-word; }
+  .cas__meta { font-weight: 500; }
+  .cas__secteur { color: var(--c-discret); }
+  .cas__ouvrir::before { content: 'Lire le cas'; display: inline-block; margin-top: 0.5rem; border-bottom: 2px solid var(--c-accent); }
+  .cas[open] .cas__ouvrir::before { content: 'Refermer'; }
+  .cas__corps { padding-bottom: calc(var(--u) * 3); }
+  .cas__corps h2 { font-size: var(--t-m); }
+  @media (min-width: 900px) {
+    .rangee { flex-direction: row; align-items: stretch; }
+    .cas { flex: 1 1 0; border-bottom: 0; border-left: 1px solid var(--c-ligne); padding-inline: calc(var(--u) * 2); transition: flex-grow 0.4s; }
+    .cas:first-child { border-left: 0; padding-left: 0; }
+    .cas:last-child { padding-right: 0; }
+    .cas[open] { flex-grow: 2.4; }
+  }
+  .registre { border-top: 2px solid var(--c-texte); }
+  .registre li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem 2rem; padding-block: calc(var(--u) * 1.25); border-bottom: 1px solid var(--c-ligne); }
+  .registre__titre { font-weight: 500; }
+  @media (min-width: 900px) { .registre li { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+  @media (prefers-reduced-motion: reduce) { .cas { transition: none; } }
+</style>

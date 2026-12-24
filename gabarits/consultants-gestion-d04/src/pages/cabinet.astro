@@ -1,0 +1,110 @@
+---
+// /cabinet : colonne fixe (fondation, approche, atouts) et colonne défilante des consultants ; puis méthode,
+// bureaux et publications.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Portrait from '../components/Portrait.astro';
+import Suite from '../components/Suite.astro';
+import { site, e } from '../data/site';
+import { cabinet, consultants, ressources } from '../data/metier';
+import { methodeTextes } from '../data/contenu';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
+const expert = cabinet.labellisation_cheques?.porte_sur ?? null;
+const mois = (d: string | null) => d ? new Intl.DateTimeFormat('fr-BE', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(d)) : null;
+---
+<Base title="Le cabinet" type="page" ariane={ariane} image={consultants[0]?.photo}
+  description={fr(`${e.nom}, cabinet indépendant fondé à Namur${cabinet.fondation ? ` en ${cabinet.fondation}` : ''} : son approche, ses consultants, sa méthode et ses bureaux.`)}>
+  <section class="tete">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Un cabinet, des visages')}</h1>
+      {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
+    </div>
+  </section>
+
+  <div class="partage equipe">
+    <div class="jour">
+      <div class="equipe__fixe pile">
+        {cabinet.fondation && <p class="fondation">{fr(`Fondé en ${cabinet.fondation}`)}{cabinet.forme && `, ${cabinet.forme}`}</p>}
+        {cabinet.approche?.map((p) => <p>{p}</p>)}
+        {cabinet.atouts && cabinet.atouts_intro && (
+          <>
+            <h2 class="atouts__intro">{cabinet.atouts_intro}</h2>
+            <ul class="lignes">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+          </>
+        )}
+      </div>
+    </div>
+    <section class="nuit" aria-labelledby="consultants">
+      <h2 class="section__titre" id="consultants">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+      <ul class="portraits">
+        {consultants.map((c) => (
+          <li>
+            <Portrait consultant={c} />
+            {c.certifications?.length ? <p class="portraits__note">{c.certifications.join(', ')}</p> : null}
+            {c.id === expert && cabinet.labellisation_cheques?.preuve && <p class="portraits__note">{cabinet.labellisation_cheques.preuve}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">La méthode</h2>
+        <ol class="lignes methode">
+          {site.methode.map((m, i) => <li data-motion><h3>{m.titre}</h3>{methodeTextes[i] && <p>{methodeTextes[i]}</p>}</li>)}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {cabinet.bureaux && (
+    <section class="section nuit">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">Les bureaux</h2>
+        <ul class="bureaux">
+          {cabinet.bureaux.map((b, i) => (
+            <li>
+              <h3>{b.nom}</h3>
+              <address>{b.rue}<br />{b.localite}</address>
+              {b.telephone && (i === 0 || b.telephone !== cabinet.bureaux![0].telephone) && <p><a class="lien" href={`tel:${b.telephone.replace(/\(0\)|[^\d+]/g, '')}`}>{b.telephone}</a></p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {ressources.length > 0 && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">Publications du cabinet</h2>
+        <ul class="lignes">
+          {ressources.map((r) => <li><h3>{r.titre}</h3>{mois(r.date) && <p class="date">{mois(r.date)}</p>}</li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <Suite titre="Mettre un nom sur votre interlocuteur" texte="Dites-nous ce qui vous amène ; le premier entretien est sans engagement." />
+</Base>
+
+<style>
+  .fondation { font-family: var(--f-titre); font-size: var(--t-xl); line-height: 1.15; }
+  .atouts__intro { font-size: var(--t-m); font-family: var(--f-texte); font-weight: 600; letter-spacing: 0; padding-top: var(--u); }
+  .portraits { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: calc(var(--u) * 3) calc(var(--u) * 2); align-items: start; }
+  .portraits li { min-width: 0; }
+  .portraits__note { font-size: var(--t-petit); color: var(--c-discret); margin-top: var(--u); }
+  .portraits :global(.personne__nom) { font-family: var(--f-titre); font-size: var(--t-m); font-weight: 500; line-height: 1.25; }
+  .portraits :global(.personne__role) { font-size: var(--t-petit); }
+  .methode h3 { font-size: var(--t-l); }
+  .bureaux { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: calc(var(--u) * 3); }
+  .bureaux li { border-top: 1px solid var(--c-ligne); padding-top: var(--u); }
+  .bureaux h3 { font-size: var(--t-l); margin-bottom: 0.3rem; }
+  .date { color: var(--c-discret); font-size: var(--t-petit); }
+  @media (min-width: 900px) { .equipe__fixe { position: sticky; top: calc(var(--entete-h) + 2rem); } }
+</style>

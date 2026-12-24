@@ -1,0 +1,94 @@
+---
+// L'entreprise : texte en serif, faits en colonne, engagements en liste, une tuile de chaque matière.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Personne from '../components/Personne.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Methode from '../components/Methode.astro';
+import { site, e, adresseLigne } from '../data/site';
+import { experienceFondateur, fondateur } from '../data/metier';
+import { MATIERES, principale, teinteRealisation, teinteService, nomMatiere } from '../data/matieres';
+import { finDeChantier } from '../data/conseils';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
+const faits = [
+  ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva], ['Début de l’entreprise', e.fondee ? String(e.fondee) : null], ['Siège', adresseLigne()],
+].filter((f): f is [string, string] => Boolean(f[1]));
+const echantillons = MATIERES.map((m) => ({ ...m, r: site.realisations?.find((r) => teinteRealisation(r) === m.id) })).filter((m) => m.r)
+  .map((m) => ({ ...m, services: (site.services ?? []).filter((x) => teinteService(x.id) === m.id) }));
+---
+<Base title="L’entreprise" type="a-propos" ariane={ariane}
+  description={fr(`Qui fait les travaux chez ${e.nom} : le fondateur, l'équipe, les engagements et les données de l'entreprise.`)}>
+  <div class="liseres">
+    <section class="section">
+      <div class="enveloppe duo" style="align-items: start">
+        <div class="pile">
+          <FilAriane etapes={ariane} />
+          <h1>L’entreprise</h1>
+          {fondateur && experienceFondateur && <p class="texte-large">{fr(`${fondateur.nom}, fondateur et bachelier en construction, compte ${experienceFondateur} ans d'expérience. Il est chaque jour sur le chantier.`)}</p>}
+          <p class="texte-large">{fr('Maçonnerie, dalles, bois de façade, pavage de pierre bleue : la maison se construit avec peu de matières, posées proprement. L’équipe est petite, et vous savez qui travaille chez vous.')}</p>
+          {e.presentation && <p>{e.presentation}</p>}
+        </div>
+        <dl class="pile">{faits.map(([k, v]) => <div><dt class="chapeau">{k}</dt><dd class="texte-large">{v}</dd></div>)}</dl>
+      </div>
+    </section>
+
+    {site.equipe && (
+      <section class="section">
+        <div class="enveloppe mesure">
+          <h2 class="section__titre">L’équipe</h2>
+          <ul class="pile">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
+        </div>
+      </section>
+    )}
+
+    {site.services && (
+      <section class="section">
+        <div class="enveloppe mesure">
+          <h2 class="section__titre">{fr('Ce que l’équipe construit')}</h2>
+          <ul class="liste-metiers">{site.services.map((x) => (
+            <li><a class="lien texte-large" href={u(`/services/${x.id}/`)}>{x.nom}</a>{x.resume && <p>{x.resume}</p>}<span class="chapeau">{nomMatiere(teinteService(x.id))}</span></li>
+          ))}</ul>
+        </div>
+      </section>
+    )}
+
+    {site.engagements && (
+      <section class="section">
+        <div class="enveloppe mesure">
+          <h2 class="section__titre">Nos engagements</h2>
+          <ul class="pile">{site.engagements.map((x) => <li><h3 class="texte-large">{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
+          <p class="engagements__fin">{finDeChantier}</p>
+        </div>
+      </section>
+    )}
+
+    {site.certifications && (
+      <section class="section">
+        <div class="enveloppe mesure pile">
+          <h2 class="section__titre">{fr(`Au registre des entreprises`)}</h2>
+          {site.certifications.map((c) => <div class="pile"><h3 class="texte-large">{c.nom}</h3>{c.detail && <p>{c.detail}</p>}</div>)}
+        </div>
+      </section>
+    )}
+  </div>
+
+  <Methode />
+
+  <section class="section">
+    <div class="enveloppe mesure pile">
+      <h2 class="section__titre">Les chantiers par matière</h2>
+      <ul class="echantillons echantillons--legendes">
+        {echantillons.map((m) => (
+          <li><a class="echantillon-lien" href={u(`/realisations/#${m.id}`)}>
+            <span class="echantillon" data-teinte={m.id}><Photo src={principale(m.r!)} alt="" sizes="160px" /></span>
+            <span class="echantillon__mot">{m.nom}</span>
+            {m.services.length > 0 && <span class="echantillon__travaux">{m.services.map((x) => x.nom).join(' · ')}</span>}
+          </a></li>
+        ))}
+      </ul>
+      <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Demander un devis</a></div>
+    </div>
+  </section>
+</Base>

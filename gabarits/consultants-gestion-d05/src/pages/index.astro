@@ -1,0 +1,132 @@
+---
+// Accueil d05 : h1 et trois associés au premier écran, deux familles, trois parcours, équipe, neuf cas, invitation.
+import Base from '../layouts/Base.astro';
+import TroisAssocies from '../components/TroisAssocies.astro';
+import Invitation from '../components/Invitation.astro';
+import Photo from '../components/Photo.astro';
+import { e, site } from '../data/site';
+import { cabinet, references, expertise, premierEntretien } from '../data/metier';
+import { voix, associes, equipe, aUnePage, debut } from '../data/voix';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+---
+<Base type="accueil" image={associes[0]?.photo}
+  description={fr(`Cession, acquisition, levée de fonds et transmission familiale à ${e.adresse?.commune} : rencontrez les trois associés du cabinet ${e.nom}.`)}>
+  <div class="ecran">
+    <div class="enveloppe ecran__tete">
+      <h1>{voix.h1}</h1>
+      <div class="ecran__chapeau">
+        <p class="chapeau">{voix.sousTitre}</p>
+        <p><a class="bouton bouton--principal" href={u('/contact/')}>{voix.action}</a></p>
+        {premierEntretien && <p class="discret">{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+      </div>
+    </div>
+    <TroisAssocies variante="heros" />
+  </div>
+
+  {cabinet.familles_services && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{voix.metiers}</h2>
+        <div class="colonnes" style="--n:2">
+          {cabinet.familles_services.map((f) => (
+            <div class="pile" data-motion>
+              <h3 class="famille">{f.titre}</h3>
+              {f.texte && <p>{f.texte}</p>}
+              <ul class="lignes">
+                {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => (
+                  <li><a class="lien lien--grand" href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        {cabinet.chiffres?.map((c) => <p class="chiffre">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="associes">
+    <div class="enveloppe">
+      <h2 class="section__titre">{voix.parcours}</h2>
+      <div class="colonnes" style="--n:3">
+        {associes.map((c) => (
+          <article class="pile" data-motion>
+            <h3>{c.nom}</h3>
+            <p>{debut(c.parcours)}</p>
+            {c.certifications && c.certifications.length > 0 && <p class="discret">{c.certifications.join(', ')}</p>}
+            <p><a class="lien appel-texte" href={u(`/cabinet/${c.id}/`)}>Lire le parcours<span class="sr-only">{` de ${c.nom}`}</span></a></p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre">{voix.equipe}</h2>
+      <ul class="vignettes">
+        {equipe.map((c) => (
+            <li data-motion>
+              <div class="vignettes__image"><Photo src={c.photo} sizes="200px" largeurs={[200, 320]} /></div>
+              {aUnePage(c)
+                ? <a class="vignettes__nom lien" href={u(`/cabinet/${c.id}/`)}>{c.nom}</a>
+                : <span class="vignettes__nom">{c.nom}</span>}
+              <span class="vignettes__role">{c.role}</span>
+            </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {references.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{voix.cas}</h2>
+        <ul class="lignes cas">
+          {references.map((r) => (
+            <li>
+              <a href={u(`/etudes-de-cas/#${r.id}`)}>
+                <span class="cas__client">{r.client}</span>
+                <span class="cas__secteur">{r.secteur}</span>
+                <span class="cas__type">{expertise(r.expertise)?.nom}</span>
+                <span class="cas__an">{r.annee}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <Invitation />
+</Base>
+
+<style>
+  .ecran { display: flex; flex-direction: column; height: calc(100svh - var(--entete-h)); min-height: 34rem; }
+  .ecran__tete { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding-block: calc(var(--u) * 2); flex: none; }
+  .ecran__tete > * { min-width: 0; }
+  .ecran__chapeau { display: grid; gap: 0.75rem; justify-items: start; }
+  .ecran__chapeau .discret { font-size: var(--t-petit); }
+  @media (min-width: 900px) {
+    .ecran__tete { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: calc(var(--u) * 4); align-items: end; }
+  }
+  .famille { font-size: var(--t-l); }
+  .chiffre { margin-top: calc(var(--u) * 4); padding-left: 1rem; border-left: 8px solid var(--c-accent); font-size: var(--t-m); }
+  .vignettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr)); gap: calc(var(--u) * 3) var(--u); }
+  .vignettes li { min-width: 0; max-width: 200px; }
+  .vignettes__image { aspect-ratio: 3 / 4; overflow: hidden; margin-bottom: 0.5rem; }
+  .vignettes__image :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .vignettes__nom { display: flex; align-items: center; min-height: 28px; font-weight: 500; }
+  .vignettes__role { display: block; font-size: var(--t-petit); color: var(--c-discret); }
+  .cas a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1rem; align-items: baseline; text-decoration: none; min-height: 44px; }
+  .cas a:hover .cas__client { text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 3px; }
+  .cas__client { font-family: var(--f-titre); font-stretch: 125%; font-weight: 700; font-size: var(--t-m); }
+  .cas__secteur { grid-column: 1; grid-row: 2; color: var(--c-discret); }
+  .cas__type { grid-column: 2; grid-row: 1; text-align: right; }
+  .cas__an { grid-column: 2; grid-row: 2; text-align: right; color: var(--c-discret); }
+  @media (min-width: 900px) {
+    .cas a { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 2fr) 3rem; }
+    .cas__secteur, .cas__type, .cas__an, .cas__client { grid-row: 1; grid-column: auto; text-align: left; }
+  }
+</style>

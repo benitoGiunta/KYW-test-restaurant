@@ -1,0 +1,30 @@
+---
+// La feuille de bordereau : papier, trous de classeur, en-tête « Entreprise · Commune ».
+// Porte aussi le filtre d'encre des tampons (#encre, une fois par page) et la pose des coches et tampons.
+import FilAriane from './FilAriane.astro';
+import Pose from './mouvement/Pose.astro';
+import { e } from '../data/site';
+interface Props { piece: string; ariane?: { libelle: string; href: string }[] }
+const { piece, ariane } = Astro.props;
+---
+<div class="feuille">
+  <svg class="feuille__defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="encre" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="bruit" />
+      <feColorMatrix in="bruit" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.6 0 0 0 3.4" result="trous" />
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" seed="11" result="nappe" />
+      <feColorMatrix in="nappe" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 0.35" result="densite" />
+      <feComposite in="trous" in2="densite" operator="arithmetic" k1="1" result="masque" />
+      <feComposite in="SourceGraphic" in2="masque" operator="in" result="encre" />
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="ondes" />
+      <feDisplacementMap in="encre" in2="ondes" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+  <div class="feuille__entete">
+    <p>{[e.nom, e.adresse?.commune].filter(Boolean).join(' · ')}</p>
+    <p>{piece}</p>
+  </div>
+  {ariane && <FilAriane etapes={ariane} />}
+  <slot />
+</div>
+<Pose />

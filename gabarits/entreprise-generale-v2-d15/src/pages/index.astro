@@ -1,0 +1,144 @@
+---
+// Accueil : la coupe verticale (façade, sous le parement, trait de sol, dalle, fondations, fouilles), puis le gros
+// œuvre, les réalisations, la méthode et la demande de devis.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Ouvrage from '../components/Ouvrage.astro';
+import Jauge from '../components/Jauge.astro';
+import Sol from '../components/Sol.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel } from '../data/site';
+import { libelleType } from '../data/metier';
+import { ACTION, reperes, ouverture, auDessus, dessous, serviceGrosOeuvre as gros, photoBande, largeurAffichee, methodeAccueil } from '../data/coupe';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const autres = site.services?.filter((s) => s.id !== gros?.id) ?? [];
+---
+<Base type="accueil" image={ouverture.photo}
+  description={fr(`${e.nom}, entreprise générale à ${e.adresse?.commune} : terrassement, égouttage, dalle en béton et maçonnerie, montrés en photos de chantier.`)}>
+  <div class="coupe">
+    <Jauge reperes={reperes} />
+
+    <section class="strate strate--0 ouverture" id="en-facade">
+      <div class="strate__int">
+        <h1>{ouverture.titre}</h1>
+        <p class="chapeau">{ouverture.sousTitre}</p>
+        <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>{ACTION}</a></div>
+        <Ouvrage src={ouverture.photo} largeur={1200} prioritaire class="ouvrage--ouverture"
+          sizes="(max-width: 699px) 170vw, (min-width: 1320px) 1200px, 92vw" />
+      </div>
+    </section>
+
+    {auDessus.map((s) => (
+      <section class={`strate strate--${s.profondeur} ouvrage-strate`} id={s.id}>
+        <div class="strate__int">
+          <div class="strate__texte" data-motion="descend">
+            <h2>{s.titres.join(', ')}</h2>
+            <p>{s.texte}</p>
+          </div>
+          <Ouvrage src={s.photo} motion="lampe" />
+        </div>
+      </section>
+    ))}
+
+    <Sol id="sol" />
+
+    {dessous.map((s, i) => {
+      const dernier = i === dessous.length - 1;
+      const texte = (
+        <div class="strate__texte" data-motion="descend">
+          {s.titres.length > 1
+            ? <h2>{s.titres.map((t) => <span class="strate__inclus">{t}</span>)}</h2>
+            : <h2>{s.titres[0]}</h2>}
+          <p>{s.texte}</p>
+        </div>
+      );
+      return (
+        <section class={`strate strate--${s.profondeur} ouvrage-strate${dernier ? ' ouvrage-strate--fond' : ''}`} id={s.id}>
+          <div class="strate__int">
+            {!dernier && texte}
+            <Ouvrage src={s.photo} motion="lampe" />
+            {dernier && (
+              <div class="fin">
+                {texte}
+                <div class="actions fin__actions">
+                  <a class="bouton bouton--principal" href={u('/devis/')}>{ACTION}</a>
+                  {tel && <a class="lien" href={tel.href}>Ou appelez le {tel.texte}</a>}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+
+  {site.services && (
+    <section class="strate strate--1 liste-strate" id="services">
+      <div class="strate__int colonnes">
+        {gros && (
+          <div>
+            <h2>{gros.nom}</h2>
+            {gros.resume && <p class="chapeau">{gros.resume}</p>}
+            <p><a class="lien" href={u(`/services/${gros.id}/`)}>Le gros œuvre, poste par poste</a></p>
+          </div>
+        )}
+        {gros?.inclus && <ul class="couches">{gros.inclus.map((i) => <li>{i}</li>)}</ul>}
+      </div>
+      {autres.length > 0 && (
+        <nav class="strate__int autres" aria-label="Autres travaux">
+          <h3>Et au-dessus des fondations</h3>
+          <ul>{autres.map((s) => <li><a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></li>)}</ul>
+        </nav>
+      )}
+    </section>
+  )}
+
+  {site.realisations && (
+    <section class="strate strate--2 liste-strate">
+      <div class="strate__int">
+        <h2>Nos chantiers, un par un</h2>
+        <ul class="registre">
+          {site.realisations.map((r) => {
+            const p = photoBande(r);
+            return (
+              <li>
+                <a href={u(`/realisations/${r.slug}/`)}>
+                  {p && <span class="registre__vue" style={`--max:${largeurAffichee(p, 320)}px`}><Photo src={p} alt="" sizes="(min-width: 860px) 176px, 96px" largeurs={[192, 360, 480]} /></span>}
+                  <span class="registre__nom">{r.titre}</span>
+                  {r.type && <span class="registre__type">{libelleType(r.type)}</span>}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {methodeAccueil && (
+    <section class="strate strate--3 liste-strate">
+      <div class="strate__int colonnes">
+        <h2>Du premier échange au chantier</h2>
+        <ol class="couches couches--numerotees">
+          {methodeAccueil.map((m) => <li><h3>{m.titre}</h3>{m.texte && <p>{m.texte}</p>}</li>)}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <section class="strate strate--4 liste-strate">
+    <div class="strate__int colonnes">
+      <div>
+        <h2>Parlons de ce qui va sous votre maison</h2>
+        <p>{fr('Un terrain, un plan ou une simple idée : dites-nous où vous en êtes.')}</p>
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u('/devis/')}>{ACTION}</a>
+        </div>
+        {tel && <p><a class="lien" href={tel.href}>{tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+      </div>
+      <Horaires />
+    </div>
+  </section>
+</Base>

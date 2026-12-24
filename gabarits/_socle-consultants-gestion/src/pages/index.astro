@@ -1,0 +1,96 @@
+---
+// Accueil du socle : entretien (V1) et proposition (V2), expertises par famille, références, équipe.
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import { e, tel } from '../data/site';
+import { cabinet, consultants, references, expertise, premierEntretien } from '../data/metier';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const associes = consultants.filter((c) => c.role === 'Associé');
+const commune = e.adresse?.commune;
+---
+<Base type="accueil" image={associes[0]?.photo}
+  description={fr(`Cession, acquisition, levée de fonds et transmission familiale : le cabinet ${e.nom} accompagne les dirigeants de PME. Premier entretien sans engagement.`)}>
+  <section class="section heros">
+    <div class="enveloppe pile">
+      <h1>{fr(`Conseil en transmission et finance d’entreprise${commune ? ` à ${commune}` : ''}`)}</h1>
+      {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+        <a class="bouton" href={u('/proposition/')}>Demander une proposition</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+  </section>
+
+  {cabinet.familles_services && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre" data-motion>Expertises</h2>
+        <div class="grille">
+          {cabinet.familles_services.map((f) => (
+            <div class="pile" data-motion>
+              <h3>{f.titre}</h3>
+              {f.texte && <p>{f.texte}</p>}
+              <ul class="pile">
+                {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => (
+                  <li><a class="lien" href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a>{x!.resume && <p>{x!.resume}</p>}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {references.length > 0 && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">Opérations accompagnées</h2>
+        <ul class="grille">
+          {references.slice(0, 3).map((r) => (
+            <li class="pile" data-motion>
+              <h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.titre}</a></h3>
+              <p>{[r.secteur, r.annee].filter(Boolean).join(', ')}</p>
+              {r.intervention && <p>{r.intervention}</p>}
+            </li>
+          ))}
+        </ul>
+        {cabinet.chiffres?.map((c) => <p>{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+        <p><a class="lien" href={u('/etudes-de-cas/')}>Toutes les études de cas</a></p>
+      </div>
+    </section>
+  )}
+
+  {cabinet.atouts && cabinet.atouts_intro && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{cabinet.atouts_intro}</h2>
+        <ul class="pile">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {associes.length > 0 && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">Les associés</h2>
+        <div class="grille">{associes.map((c) => <Portrait consultant={c} />)}</div>
+        <p><a class="lien" href={u('/cabinet/')}>Toute l’équipe</a></p>
+      </div>
+    </section>
+  )}
+
+  {cabinet.contact_invitation && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{cabinet.contact_invitation.titre}</h2>
+        {cabinet.contact_invitation.phrase && <p>{cabinet.contact_invitation.phrase}</p>}
+        {cabinet.contact_invitation.texte && <p>{cabinet.contact_invitation.texte}</p>}
+        {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+        <p><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
+      </div>
+    </section>
+  )}
+</Base>

@@ -1,0 +1,189 @@
+---
+// Registre des opérations : transactions[] tel quel. Détail déplié seulement si le client figure dans references[].
+import { transactions, references } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+interface Props { operation?: string | null; filtres?: boolean; limite?: number | null; id?: string; legende?: string }
+const { operation = null, filtres = false, limite = null, id = 'registre', legende = 'Registre des opérations publiées' } = Astro.props;
+const lignes = transactions
+  .map((t, i) => ({ t, n: String(i + 1).padStart(2, '0'), cas: references.find((r) => r.titre === t.titre) ?? null }))
+  .filter((l) => !operation || l.t.operation === operation);
+const valeurs = [...new Set(transactions.map((t) => t.operation))]
+  .map((v) => ({ v, nb: transactions.filter((t) => t.operation === v).length }))
+  .sort((a, b) => b.nb - a.nb);
+const compte = (n: number) => `${n}\u00A0opération${n > 1 ? 's' : ''}`;
+const avecRole = lignes.some((l) => l.t.role);
+const colonnes = avecRole ? 5 : 4;
+---
+<div class="reg" id={id} data-registre data-limite={limite ?? undefined}>
+  <div class="reg__barre">
+    <p class="reg__compte" aria-live="polite" data-compte>{compte(lignes.length)}</p>
+    {filtres && (
+      <div class="reg__filtres" role="group" aria-label="Filtrer par type d’opération">
+        <button type="button" data-filtre="" aria-pressed="true">{fr(`toutes ${lignes.length}`)}</button>
+        {valeurs.map((f) => <button type="button" data-filtre={f.v} aria-pressed="false">{`${f.v}\u00A0${f.nb}`}</button>)}
+      </div>
+    )}
+  </div>
+  <table>
+    <caption class="sr-only">{fr(legende)}</caption>
+    <colgroup><col class="c-n" /><col class="c-op" /><col class="c-sec" /><col />{avecRole && <col class="c-role" />}</colgroup>
+    <thead><tr><th scope="col">n°</th><th scope="col">opération</th><th scope="col">secteur</th><th scope="col">intitulé</th>{avecRole && <th scope="col" class="reg__role">rôle</th>}</tr></thead>
+    <tbody>
+      {lignes.map((l, i) => (
+        <>
+          <tr class:list={['reg__ligne', { 'est-active': i === 0, 'est-paire': i % 2 === 1 }]} data-operation={l.t.operation} data-n={l.n} data-cas={l.cas ? '' : undefined} data-sup={limite && i >= limite ? '' : undefined}>
+            <td class="reg__n">{l.n}</td>
+            <td class="reg__op">{l.t.operation}</td>
+            <td class="reg__sec">{l.t.secteur}</td>
+            <td class="reg__cellule-titre">
+              {l.cas ? <button type="button" class="reg__titre" aria-expanded="false" aria-controls={`${id}-${l.n}`}>{l.t.titre}</button> : <span class="reg__titre">{l.t.titre}</span>}
+            </td>
+            {avecRole && <td class="reg__role">{l.t.role}</td>}
+          </tr>
+          {l.cas && (
+            <tr class="reg__detail" id={`${id}-${l.n}`}>
+              <td colspan={colonnes}>
+                <div class="reg__fiche" role="group" aria-label={fr(`Détail : ${l.cas.client}`)}>
+                  <button type="button" class="bouton reg__fermer">Fermer</button>
+                  <p class="reg__fiche-titre">{[l.cas.client, l.t.role].filter(Boolean).join(', ')}</p>
+                  <dl>
+                    {l.cas.contexte && <><dt>Contexte</dt><dd>{l.cas.contexte}</dd></>}
+                    {l.cas.intervention && <><dt>Intervention</dt><dd>{l.cas.intervention}</dd></>}
+                    {l.cas.resultat && <><dt>Résultat</dt><dd>{l.cas.resultat}</dd></>}
+                  </dl>
+                  <div class="actions">
+                    <a class="bouton bouton--principal" href={u('/contact/')}>En parler avec un associé</a>
+                    <a class="bouton" href={u(`/etudes-de-cas/#${l.cas.id}`)}>{fr('Voir ce cas à part')}</a>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          )}
+        </>
+      ))}
+    </tbody>
+  </table>
+  {limite && lignes.length > limite && <button type="button" class="bouton reg__plus" data-plus>{fr(`voir les ${lignes.length}`)}</button>}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-registre]').forEach((reg) => {
+    const lignes = [...reg.querySelectorAll<HTMLTableRowElement>('.reg__ligne')];
+    const boutons = [...reg.querySelectorAll<HTMLButtonElement>('[data-filtre]')];
+    const plus = reg.querySelector<HTMLButtonElement>('[data-plus]');
+    const compte = reg.querySelector<HTMLElement>('[data-compte]')!;
+    const limite = Number(reg.dataset.limite) || 0;
+    const petit = matchMedia('(max-width: 859px)');
+    let filtre = '';
+    let etendu = false;
+    let ouverte: HTMLTableRowElement | null = null;
+
+    // Mouvement (code M1, sans moteur) : la liste se resserre par une transition de vue, les lignes entrantes
+    // s'inscrivent de gauche à droite, la ligne active reçoit un trait de surligneur. Tout est sauté en reduced motion.
+    const anime = () => document.documentElement.classList.contains('motion');
+    const avecVT = () => anime() && 'startViewTransition' in document;
+    const suite = reg.closest('section')?.nextElementSibling as HTMLElement | null;
+    let jeton = 0;
+    const nommer = (on: boolean) => {
+      lignes.forEach((l) => {
+        l.style.viewTransitionName = on ? `${reg.id}-${l.dataset.n}` : '';
+        l.style.setProperty('view-transition-class', on ? 'reg-ligne' : '');
+        const d = detail(l);
+        if (d) { d.style.viewTransitionName = on ? `${reg.id}-d${l.dataset.n}` : ''; d.style.setProperty('view-transition-class', on ? 'reg-fiche' : ''); }
+      });
+      compte.style.viewTransitionName = on ? `${reg.id}-compte` : '';
+      compte.style.setProperty('view-transition-class', on ? 'reg-compte' : '');
+      if (plus) plus.style.viewTransitionName = on ? `${reg.id}-plus` : '';
+      if (suite) suite.style.viewTransitionName = on ? `${reg.id}-suite` : '';
+    };
+    const transition = (maj: () => void) => {
+      if (!avecVT()) { maj(); return; }
+      const avant = new Set(lignes.filter((l) => !l.hidden));
+      const n = ++jeton;
+      nommer(true);
+      const vt = (document as any).startViewTransition(maj);
+      vt.ready.then(() => {
+        let rang = 0;
+        lignes.forEach((l) => {
+          if (l.hidden || avant.has(l)) return;
+          document.documentElement.animate(
+            { clipPath: ['inset(0 100% 0 0)', 'inset(0 0 0 0)'], opacity: [0.2, 1] },
+            { duration: 420, delay: 60 + rang++ * 28, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards', pseudoElement: `::view-transition-new(${reg.id}-${l.dataset.n})` },
+          );
+        });
+      }).catch(() => {});
+      vt.finished.finally(() => { if (n === jeton) nommer(false); });
+    };
+    const detail = (l: HTMLTableRowElement) => (l.hasAttribute('data-cas') ? (l.nextElementSibling as HTMLElement) : null);
+    const activer = (l: HTMLTableRowElement | null, trace = false) => lignes.forEach((x) => {
+      x.classList.toggle('est-active', x === l);
+      x.classList.remove('est-trace');
+      if (x === l && trace && anime()) { void x.offsetWidth; x.classList.add('est-trace'); }
+    });
+    const fermer = (rendreFocus = false) => {
+      if (!ouverte) return;
+      const b = ouverte.querySelector<HTMLButtonElement>('button.reg__titre');
+      b?.setAttribute('aria-expanded', 'false');
+      const d = detail(ouverte);
+      const l0 = ouverte;
+      if (petit.matches && anime() && d) {
+        // Mobile : la feuille redescend avant de disparaître.
+        const f = d.querySelector<HTMLElement>('.reg__fiche')!;
+        f.animate({ transform: ['none', 'translateY(100%)'] }, { duration: 240, easing: 'cubic-bezier(.4,0,.8,.4)' })
+          .finished.finally(() => { if (ouverte !== l0) d.classList.remove('est-ouvert'); });
+      } else d?.classList.remove('est-ouvert');
+      document.documentElement.style.overflow = '';
+      if (rendreFocus) b?.focus();
+      ouverte = null;
+    };
+    const ouvrir = (l: HTMLTableRowElement) => {
+      const d = detail(l);
+      if (!d) return;
+      fermer();
+      ouverte = l;
+      d.classList.add('est-ouvert');
+      l.querySelector('button.reg__titre')?.setAttribute('aria-expanded', 'true');
+      if (petit.matches) {
+        document.documentElement.style.overflow = 'hidden';
+        d.querySelector<HTMLButtonElement>('.reg__fermer')?.focus();
+      }
+    };
+    afficher();
+    boutons.forEach((b) => b.addEventListener('click', () => {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      if (petit.matches) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: anime() ? 'smooth' : 'auto' });
+      transition(() => {
+        fermer();
+        filtre = b.dataset.filtre ?? '';
+        boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        afficher();
+        activer(lignes.find((l) => !l.hidden) ?? null, true);
+      });
+    }));
+    plus?.addEventListener('click', () => {
+      transition(() => { etendu = true; afficher(); });
+      lignes[limite]?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+    });
+    lignes.forEach((l) => l.addEventListener('click', () => {
+      const deja = l.classList.contains('est-active');
+      if (!l.hasAttribute('data-cas')) { activer(l, !deja); return; }
+      const maj = () => { activer(l, !deja); if (ouverte === l) fermer(); else ouvrir(l); };
+      // Bureau : les lignes du dessous glissent pendant que la fiche se déplie ; mobile : la feuille monte (CSS).
+      if (petit.matches) maj(); else transition(maj);
+    }));
+    reg.querySelectorAll('.reg__fermer').forEach((b) => b.addEventListener('click', () => (petit.matches ? fermer(true) : transition(() => fermer(true)))));
+    reg.addEventListener('keydown', (ev) => {
+      if (!ouverte) return;
+      if (ev.key === 'Escape') fermer(true);
+      // Plein écran (mobile) : le focus reste dans la fiche ouverte.
+      if (ev.key === 'Tab' && petit.matches) {
+        const f = [...detail(ouverte)!.querySelectorAll<HTMLElement>('a[href], button')];
+        const i = f.indexOf(document.activeElement as HTMLElement);
+        if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); }
+        else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); }
+      }
+    });
+    petit.addEventListener('change', () => fermer());
+  });
+</script>

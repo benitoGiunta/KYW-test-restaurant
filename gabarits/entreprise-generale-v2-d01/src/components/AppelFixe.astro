@@ -1,0 +1,22 @@
+---
+// Mobile : bouton « Appeler » au bas de l'écran une fois le premier écran passé.
+import { tel } from '../data/site';
+---
+{tel && <a class="appel-fixe bouton bouton--principal" href={tel.href} data-appel-fixe hidden>Appeler le {tel.texte}</a>}
+<script>
+  const bouton = document.querySelector<HTMLElement>('[data-appel-fixe]');
+  const repere = document.querySelector('[data-premier-ecran]');
+  const bas = document.querySelectorAll('[data-geant], .kyw-footer, .pied');
+  if (bouton && repere) {
+    const vus = new Set<Element>();
+    let passe = false;
+    const maj = () => { bouton.hidden = !passe || vus.size > 0; };
+    new IntersectionObserver(([x]) => { passe = !x.isIntersecting && x.boundingClientRect.top < 0; maj(); }).observe(repere);
+    const io = new IntersectionObserver((es) => { es.forEach((x) => (x.isIntersecting ? vus.add(x.target) : vus.delete(x.target))); maj(); });
+    bas.forEach((el) => io.observe(el));
+  }
+</script>
+<style>
+  .appel-fixe { position: fixed; z-index: 40; left: var(--marge); right: var(--marge); bottom: 0.75rem; }
+  @media (min-width: 1024px) { .appel-fixe { display: none; } }
+</style>

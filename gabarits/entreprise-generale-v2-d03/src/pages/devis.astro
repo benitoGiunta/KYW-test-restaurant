@@ -1,0 +1,55 @@
+---
+// Devis : le formulaire est un index, chaque champ une ligne numérotée ; téléphone et horaires en marge.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import Tete from '../components/Tete.astro';
+import Horaires from '../components/Horaires.astro';
+import Rang from '../components/Rang.astro';
+import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { voix, num } from '../data/voix';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
+const adresse = adresseLigne();
+---
+<Base title="Décrire mon projet" type="contact" ariane={ariane}
+  description={fr(`Décrivez votre projet à l’équipe ${de(e.nom)} : type de travaux, commune, surface, budget et échéance.`)}>
+  <Tete titre={voix.decrire} ariane={ariane}>
+    <p class="chapeau">{fr('Quelques lignes suffisent : la nature des travaux, l’endroit, et ce que vous voudriez voir changer.')}</p>
+  </Tete>
+  <div class="grille12 large devis">
+    <div class="devis__formulaire">
+      {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+    </div>
+    <aside class="devis__marge" aria-label="Autres moyens de contact">
+      <p class="devis__marge-titre">{fr('Ou en direct')}</p>
+      <dl class="marge">
+        {tel && <div><dt>Téléphone</dt><dd><a class="bouton" href={tel.href}>{fr('Appeler le')} {tel.texte}</a></dd></div>}
+        {e.email && <div><dt>E-mail</dt><dd><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></dd></div>}
+        {adresse && <div><dt>Bureau</dt><dd><address>{adresse}</address></dd></div>}
+        {site.horaires && <div class="marge__horaires"><dt>Horaires</dt><dd><Horaires titre={null} /></dd></div>}
+      </dl>
+    </aside>
+  </div>
+  {site.methode && (
+    <section class="section">
+      <div class="large"><h2 class="section__titre">Après votre message</h2></div>
+      <ol class="index">
+        {site.methode.map((m, i) => <Rang num={num(i + 1)} titre={m.titre} texte={m.texte} />)}
+      </ol>
+    </section>
+  )}
+</Base>
+
+<script>
+  // Lignes du devis : une ligne remplie garde son numéro souligné à l'encre (elle est « inscrite » au registre).
+  document.querySelectorAll<HTMLElement>('.devis .champ').forEach((champ) => {
+    const ctrl = champ.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea');
+    if (!ctrl) return;
+    const maj = () => champ.toggleAttribute('data-rempli', ctrl.value.trim() !== '');
+    ctrl.addEventListener('change', maj);
+    ctrl.addEventListener('blur', maj);
+    maj();
+  });
+</script>

@@ -1,0 +1,55 @@
+---
+// /contact : la phrase d'invitation, fixe et entière, au-dessus du parcours V1 (premier entretien) ; téléphone,
+// adresse, bureaux.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours, adresseLigne } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V1');
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+---
+<Base title="Demander un entretien" type="contact" ariane={ariane}
+  description={fr(`Demandez un premier entretien sans engagement au cabinet ${e.nom} : décrivez votre projet de cession, de reprise ou de financement.`)}>
+  <section class="section">
+    <div class="enveloppe pile titre-page">
+      <FilAriane etapes={ariane} />
+      <h1>Demander un entretien</h1>
+      {cabinet.contact_invitation?.phrase && <p class="grand">{cabinet.contact_invitation.phrase}</p>}
+      {premierEntretien && <p class="vert">{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe douze">
+      <div class="col-saisie pile">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander un entretien" />}
+        <MentionDonnees />
+        <p><a class="lien" href={u('/proposition/')}>Demander plutôt une proposition écrite</a></p>
+      </div>
+      <aside class="col-aside pile" aria-label="Autres moyens de contact">
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        {cabinet.bureaux && (
+          <>
+            <h2 class="bureaux">Les bureaux</h2>
+            <ul class="lignes">{cabinet.bureaux.map((b) => <li><strong>{b.nom}</strong><br />{`${b.rue}, ${b.localite}`}</li>)}</ul>
+          </>
+        )}
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .bureaux { font-size: var(--t-l); margin-top: calc(var(--u) * 4); }
+  .douze { row-gap: calc(var(--u) * 5); }
+  @media (min-width: 900px) {
+    .douze > .col-saisie { grid-column: 1 / 8; }
+    .douze > .col-aside { grid-column: 9 / -1; }
+  }
+</style>

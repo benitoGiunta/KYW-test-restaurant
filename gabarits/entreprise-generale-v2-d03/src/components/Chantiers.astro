@@ -1,0 +1,65 @@
+---
+// La signature : l'index des réalisations. Les photos d'une ligne sont les mêmes éléments fermées (tranches de
+// 24 px à droite) et ouvertes (bande sur toute la largeur) : Ouvrir.astro anime le passage de l'une à l'autre (FLIP).
+import Photo from './Photo.astro';
+import { voix, rang, metaDe, photosDe, legendeCourte, cote, OUVERTURE, RESERVEES } from '../data/voix';
+import { u } from '../lib/url';
+import type { Realisation } from '../data/types';
+
+interface Props {
+  items: Realisation[];
+  ouverte?: string | null;
+  accueil?: boolean;
+  niveau?: 'h2' | 'h3';
+}
+const { items, ouverte = null, accueil = false, niveau: H = 'h2' } = Astro.props;
+---
+{items.map((r) => {
+  const estOuverte = r.slug === ouverte;
+  const photos = photosDe(r, r.slug === OUVERTURE.slug ? OUVERTURE.photo : undefined);
+  return (
+    <li class="ligne ligne--chantier" id={`r-${rang(r)}`} data-ligne data-type={r.type} data-ouverte={estOuverte ? '' : undefined}>
+      <H class="ligne__h">
+        <button class="ligne__bouton grille12" type="button" aria-expanded={estOuverte ? 'true' : 'false'} aria-controls={`bande-${r.slug} texte-${r.slug}`}>
+          <span class="ligne__num">{rang(r)}</span>
+          <span class="ligne__titre">{r.titre}</span>
+          <span class="ligne__meta">{metaDe(r).join(' · ')}</span>
+        </button>
+      </H>
+      {photos.length > 0 && (
+        <div class="bande" id={`bande-${r.slug}`} data-bande>
+          <ul class="bande__piste" tabindex={estOuverte ? '0' : '-1'} aria-label={`Photos : ${r.titre}`}>
+            {photos.map((p, i) => {
+              const { ratio, max } = cote(p);
+              return (
+                <li class="bande__vue" style={`--r:${ratio.toFixed(3)};--max:${max}px`} data-reservee={accueil && RESERVEES.includes(p) ? '' : undefined}>
+                  <figure>
+                    <Photo src={p} alt={legendeCourte(p)} sizes="(min-width: 900px) 420px, 200px" largeurs={[220, 440, 880]} prioritaire={accueil && estOuverte && i === 0} />
+                    <figcaption>{legendeCourte(p)}</figcaption>
+                  </figure>
+                </li>
+              );
+            })}
+          </ul>
+          <span class="bande__jauge" aria-hidden="true" hidden><span></span></span>
+        </div>
+      )}
+      <div class="ligne__panneau" id={`texte-${r.slug}`} data-panneau>
+        <div class="ligne__int">
+          <div class="grille12 ligne__corps">
+            <div class="ligne__contenu ligne__contenu--chantier">
+              {r.texte && <p>{r.texte}</p>}
+              <p class="ligne__liens">
+                <a class="lien" href={u(`/realisations/${r.slug}/`)}>{voix.ouvrirFiche}<span class="sr-only">{` : ${r.titre}`}</span></a>
+                <span class="bande__boutons" data-defiler hidden>
+                  <button type="button" data-sens="-1" aria-label="Photos précédentes">←</button>
+                  <button type="button" data-sens="1" aria-label="Photos suivantes">→</button>
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+})}

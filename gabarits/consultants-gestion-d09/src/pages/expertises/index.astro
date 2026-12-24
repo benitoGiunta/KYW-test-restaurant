@@ -1,0 +1,47 @@
+---
+// /expertises : mot en marge, un chapitre de couleur par famille.
+import Base from '../../layouts/Base.astro';
+import PageMarge from '../../components/PageMarge.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e, tel } from '../../data/site';
+import { cabinet, expertise } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+const familles = cabinet.familles_services ?? [];
+const tons = ['lilas', 'nuit'];
+---
+<Base title="Expertises" ariane={ariane}
+  description={fr(`Les expertises du cabinet ${e.nom} : transactions d’entreprise et conseil financier, de la première question jusqu’aux conventions.`)}>
+  <PageMarge mot="Expertises" rangees={familles.length + 1}>
+    <section class="chapitre chapitre--haut" data-ton="ivoire">
+      <FilAriane etapes={ariane} />
+      <h2 class="titre">{fr('Par quelle question commencer ?')}</h2>
+      <p class="chapeau">{fr('Chaque mission part d’une question que se pose un dirigeant : céder, reprendre, transmettre aux enfants, trouver des fonds ou mieux lire ses chiffres. Retrouvez la vôtre, puis ouvrez la page qui lui répond.')}</p>
+      <p>{fr('Les opérations sur le capital forment le premier groupe. Le second réunit les travaux financiers qui les soutiennent, et qui servent aussi à une direction en dehors de toute vente.')}</p>
+      <p>{fr('Si votre situation mêle plusieurs de ces sujets, dites-le lors du premier échange : nous verrons par où la prendre.')}</p>
+    </section>
+    {familles.map((f, i) => (
+      <section class="chapitre" data-ton={tons[i] ?? 'nuit'}>
+        <h2 class="titre">{f.titre}</h2>
+        <ul class="lignes">
+          {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => (
+            <li>
+              <h3><a href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></h3>
+              <div>
+                {x!.resume && <p>{x!.resume}</p>}
+                {x!.deroule?.length ? <p>{fr(`Au programme : ${x!.deroule.map((d) => d.split(/\s*:\s*/)[0].toLocaleLowerCase('fr')).join(' puis ')}.`)}</p> : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+        {i === familles.length - 1 && (
+          <div class="actions">
+            <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+            {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+          </div>
+        )}
+      </section>
+    ))}
+  </PageMarge>
+</Base>

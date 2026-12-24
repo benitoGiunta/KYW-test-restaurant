@@ -1,0 +1,30 @@
+---
+// Les parties de la maison en liste (variante « index » du dessin) : pastille de l'aplat et numéro, nom lié à la page
+// du service, puis un détail propre à la page (résumé du service ou capacité enregistrée à la BCE).
+import { PARTIES, serviceDe, type IdPartie } from '../data/parties';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+interface Props { exclure?: IdPartie[]; detail?: 'resume' | 'capacite' | null; class?: string }
+const { exclure = [], detail = 'resume', class: classe } = Astro.props;
+const lignes = PARTIES.filter((p) => !exclure.includes(p.id)).map((p) => ({ p, s: serviceDe(p) }));
+---
+<ul class:list={['parties-liste', classe]}>
+  {lignes.map(({ p, s }) => (
+    <li class:list={['parties-liste__ligne', `aplat--${p.id}`]}>
+      <span class="parties-liste__pastille" aria-hidden="true">{p.num}</span>
+      <div class="parties-liste__texte">
+        {s ? <a class="lien-bloc parties-liste__nom" href={u(`/services/${s.id}/`)}>{p.nom}</a> : <span class="parties-liste__nom">{p.nom}</span>}
+        {detail === 'resume' && s?.resume && <p>{s.resume}</p>}
+        {detail === 'capacite' && <p>{fr(`Capacité enregistrée : ${p.capacite}.`)}</p>}
+      </div>
+    </li>
+  ))}
+</ul>
+<style>
+  .parties-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0 calc(var(--u) * 3); }
+  .parties-liste__ligne { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: var(--u); align-items: start; border-top: 1px solid var(--c-ligne); padding-block: var(--u); }
+  .parties-liste__pastille { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1.5px solid var(--c-texte); border-radius: 50%; background: var(--aplat); color: var(--aplat-texte); font-weight: 600; font-size: var(--t-petit); }
+  .parties-liste__texte { min-width: 0; }
+  .parties-liste__nom { font-weight: 600; }
+  .parties-liste__texte p { font-size: var(--t-petit); line-height: 1.4; }
+</style>

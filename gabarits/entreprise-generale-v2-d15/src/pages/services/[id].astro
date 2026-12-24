@@ -1,0 +1,72 @@
+---
+// Service : résumé au niveau du sol, une bande par poste inclus (photo liée quand elle existe), capacité enregistrée.
+import Base from '../../layouts/Base.astro';
+import Tete from '../../components/Tete.astro';
+import Ouvrage from '../../components/Ouvrage.astro';
+import Appel from '../../components/Appel.astro';
+import Jauge from '../../components/Jauge.astro';
+import Sol from '../../components/Sol.astro';
+import { site, e } from '../../data/site';
+import { realisationsDe } from '../../data/metier';
+import { bandesDe, capacitesDe, depuisCapacites, teinte } from '../../data/coupe';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Service } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+interface Props { s: Service }
+const { s } = Astro.props;
+const bandes = bandesDe(s);
+const liees = realisationsDe(s);
+const capacites = capacitesDe(s);
+const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const premiere = bandes.findIndex((b) => b.photo);
+const numero = (i: number) => String(i + 1).padStart(2, '0');
+const avecCapacite = capacites.length > 0 && Boolean(depuisCapacites);
+const n = bandes.length + (liees.length ? 1 : 0) + (avecCapacite ? 1 : 0);
+const reperes = [{ id: 'sol', libelle: 'sol' }, ...bandes.map((_, i) => ({ id: `poste-${i + 1}`, libelle: numero(i) })),
+  ...(liees.length ? [{ id: 'chantiers', libelle: 'chantiers' }] : []), ...(avecCapacite ? [{ id: 'bce', libelle: 'BCE' }] : [])];
+---
+<Base title={s.nom} type="service" ariane={ariane} image={bandes[premiere]?.photo ?? null} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} : les postes compris par ${e.nom}, avec les photos de chantier correspondantes.`)}>
+  <div class="coupe">
+    <Jauge reperes={reperes} nom="Postes du service" />
+    <Tete titre={s.nom} ariane={ariane} />
+    <Sol id="sol" titre={fr('Au niveau du sol')} texte={s.resume} />
+    {bandes.map((b, i) => (
+      <section class="strate bande bande--poste" id={`poste-${i + 1}`} style={teinte(i, n)}>
+        <div class="strate__int">
+          <p class="bande__repere" data-motion="descend">{`Poste ${numero(i)}`}{!b.photo && <span>sans photo publiée</span>}</p>
+          <h2 class:list={{ 'sans-photo': !b.photo }} data-motion="descend">{b.noms.map((nom) => <span class="strate__inclus">{nom}</span>)}</h2>
+          {b.photo && <Ouvrage src={b.photo} largeur={1000} prioritaire={i === premiere} motion={i === premiere ? undefined : 'lampe'} />}
+        </div>
+      </section>
+    ))}
+    {s.prix && <section class="strate strate--4"><div class="strate__int"><p>{s.prix}</p></div></section>}
+    {liees.length > 0 && (
+      <section class="strate bande bande--liees" id="chantiers" style={teinte(bandes.length, n)}>
+        <div class="strate__int">
+          <p class="bande__repere" data-motion="descend">Chantiers liés</p>
+          <ul class="couches liees__services">{liees.map((r) => <li><h2><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h2>{r.texte && <p>{r.texte}</p>}</li>)}</ul>
+        </div>
+      </section>
+    )}
+    {avecCapacite && (
+      <section class="strate strate--5 bande bande--bce" id="bce">
+        <div class="strate__int colonnes">
+          <div>
+            <p class="bande__repere">Tout au fond</p>
+            <h2>Capacité enregistrée</h2>
+          </div>
+          <div>
+            <p>{fr(`Inscrite à la Banque-Carrefour des Entreprises ${depuisCapacites}\u00A0:`)}</p>
+            <ul class="capacites">{capacites.map((c) => <li>{c}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+    )}
+    <Appel profondeur={5} />
+  </div>
+</Base>

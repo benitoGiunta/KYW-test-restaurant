@@ -1,0 +1,144 @@
+---
+// /expertises/[id] : question de l'expertise, déroulé ou méthode, opérations du type. Pour l'acquisition : la
+// confirmation d'inscription en tête (arrivée depuis l'accueil), les articles et la bande d'inscription en pied.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Inscription from '../../components/Inscription.astro';
+import { e } from '../../data/site';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe, ressources } from '../../data/metier';
+import { texteFaq, methodeTextes, dateFr, articlesRepreneurs, inscrit } from '../../data/d13';
+import { site } from '../../data/site';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return expertises.map((x) => ({ params: { id: x.id } }));
+}
+const x = expertise(Astro.params.id!)!;
+const reprise = x.id === 'acquisition';
+const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
+const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)).filter(Boolean);
+const refs = referencesDe(x.id);
+const ops = transactionsDe(x.id);
+const question = x.problemes?.[0] ?? null;
+const bloc = texteFaq[x.id];
+const articles = ressources.filter((r) => articlesRepreneurs.some((t) => r.titre.startsWith(t)));
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
+---
+<Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
+  description={fr(`${x.nom} : l’accompagnement du cabinet ${e.nom}, conseil en transmission et finance d’entreprise. Premier entretien sans engagement.`)}>
+  {reprise && (
+    <div class="bande confirmation" id="confirmation" data-confirmation role="status" hidden>
+      <div class="enveloppe">
+        <p class="confirmation__titre" tabindex="-1">{inscrit}</p>
+        <p>{fr('Adresse enregistrée :')} <strong data-email></strong></p>
+      </div>
+    </div>
+  )}
+
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{x.nom}</h1>
+      {question && <p class="question">{question}</p>}
+      {x.resume && x.resume !== question && <p class="chapeau">{x.resume}</p>}
+      {famille?.texte && <p>{famille.texte}</p>}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+        <a class="bouton" href={u('/proposition/')}>Demander une proposition</a>
+      </div>
+    </div>
+  </section>
+
+  {x.deroule?.length ? (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Le déroulé</h2>
+        <ol class="registre">{x.deroule.map((d) => <li>{d}</li>)}</ol>
+      </div>
+    </section>
+  ) : null}
+
+  {x.id !== 'cession' && site.methode && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Comment on avance</h2>
+        <ol class="registre">
+          {site.methode.map((m, i) => <li><h3>{m.titre}</h3>{methodeTextes[i] && <p>{methodeTextes[i]}</p>}</li>)}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {bloc && (
+    <section class="section bande-claire">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{bloc.titre}</h2>
+        <p class="chapeau">{bloc.texte}</p>
+        {x.id !== 'cession' && cabinet.approche?.map((a) => <p>{a}</p>)}
+      </div>
+    </section>
+  )}
+
+  {ops.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Opérations de ce type</h2>
+        <ul class:list={['registre', ops.length > 8 && 'registre--serre']}>
+          {ops.map((t) => <li><h3>{t.titre}</h3><p>{[t.secteur, t.role].filter(Boolean).join(' · ')}</p></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {refs.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Cas racontés</h2>
+        <ul class="registre">
+          {refs.map((r) => (
+            <li>
+              <h3><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.titre}</a></h3>
+              <p>{[r.secteur, r.annee].filter(Boolean).join(' · ')}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {reprise && articles.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">À lire côté repreneur</h2>
+        <ul class="registre">
+          {articles.map((r) => (
+            <li><h3>{r.titre}</h3>{r.date && <p class="discret">{dateFr(r.date)}</p>}{r.resume && <p>{r.resume}</p>}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {voisines.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">À côté</h2>
+        <ul class="voisines">{voisines.map((v) => <li><a class="lien" href={u(`/expertises/${v!.id}/`)}>{v!.nom}</a></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {reprise && <Inscription id="inscription" />}
+</Base>
+
+<script>
+  const zone = document.querySelector<HTMLElement>('[data-confirmation]');
+  let email: string | null = null;
+  try { email = sessionStorage.getItem('d13-inscrit'); sessionStorage.removeItem('d13-inscrit'); } catch { /* sans stockage */ }
+  if (zone && email) {
+    zone.querySelector<HTMLElement>('[data-email]')!.textContent = email;
+    zone.hidden = false;
+    zone.querySelector<HTMLElement>('.confirmation__titre')!.focus({ preventScroll: true });
+  }
+</script>

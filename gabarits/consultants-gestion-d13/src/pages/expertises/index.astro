@@ -1,0 +1,46 @@
+---
+// /expertises : huit expertises en deux colonnes, chacune ouverte par sa question en mono.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e } from '../../data/site';
+import { cabinet, expertise, transactionsDe } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const colonnes = [
+  { question: fr('Vous reprenez ?'), note: fr('Du ciblage au financement de la reprise.'), ids: ['acquisition', 'evaluation', 'montage-financier'] },
+  { question: fr('Vous vendez ou financez ?'), note: fr('Céder, transmettre, lever des fonds, piloter.'), ids: ['cession', 'transmission-familiale', 'levee-de-fonds', 'conseil-financier-strategique', 'reporting'] },
+];
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+---
+<Base title="Expertises" type="liste" ariane={ariane}
+  description={fr(`Acquisition, cession, transmission familiale, levée de fonds, évaluation : les expertises du cabinet ${e.nom}.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Expertises</h1>
+      {cabinet.approche?.map((a) => <p class="chapeau">{a}</p>)}
+      {cabinet.familles_services?.map((f) => <p><strong>{f.titre}</strong>. {f.texte}</p>)}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe colonnes">
+      {colonnes.map((c) => (
+        <div>
+          <h2 class="question colonnes__question">{c.question}</h2>
+          <p class="colonnes__note">{c.note}</p>
+          <ul class="registre">
+            {c.ids.map((id) => expertise(id)).filter(Boolean).map((x) => (
+              <li>
+                <h3><a class="lien" href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></h3>
+                {x!.resume && <p>{x!.resume}</p>}
+                {x!.deroule?.map((d) => <p class="discret">{d}</p>)}
+                {transactionsDe(x!.id).length > 0 && <p class="discret">{fr(`${transactionsDe(x!.id).length} opérations au registre`)}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

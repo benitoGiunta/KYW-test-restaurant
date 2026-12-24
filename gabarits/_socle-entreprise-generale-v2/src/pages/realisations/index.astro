@@ -1,0 +1,34 @@
+---
+// Index des réalisations, groupées par type (communes et années inconnues : pas de filtre par lieu).
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import CarteRealisation from '../../components/CarteRealisation.astro';
+import { site, e } from '../../data/site';
+import { TYPES, libelleType, vignette } from '../../data/metier';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const liste = site.realisations ?? [];
+const groupes = Object.keys(TYPES).map((t) => ({ type: t, fiches: liste.filter((r) => r.type === t) })).filter((g) => g.fiches.length);
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={liste[0] ? vignette(liste[0]) : null}
+  description={fr(`Les réalisations ${de(e.nom)} en photos : constructions neuves, rénovations, extensions et aménagements intérieurs.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Réalisations</h1>
+      <p class="chapeau">{fr('Des photos de nos chantiers, terminés ou en cours, classées par type de travaux.')}</p>
+      {groupes.length > 1 && (
+        <ul class="actions">{groupes.map((g) => <li><a class="bouton" href={`#${g.type}`}>{libelleType(g.type)}</a></li>)}</ul>
+      )}
+    </div>
+  </section>
+  {groupes.map((g, i) => (
+    <section class="section" id={g.type}>
+      <div class="enveloppe">
+        <h2 class="section__titre">{libelleType(g.type)}</h2>
+        <ul class="grille">{g.fiches.map((r, j) => <CarteRealisation r={r} prioritaire={i === 0 && j === 0} avecTexte />)}</ul>
+      </div>
+    </section>
+  ))}
+</Base>

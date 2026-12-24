@@ -1,0 +1,43 @@
+---
+// Devis : le type de travaux se choisit en tuiles de matière ; téléphone, horaires et déroulé à côté.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import Methode from '../components/Methode.astro';
+import { e, tel, adresseLigne } from '../data/site';
+import { champsDevis } from '../data/champs';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+import { conseilDemande } from '../data/conseils';
+const champs = champsDevis();
+const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
+const adresse = adresseLigne();
+---
+<Base title="Demander un devis" type="contact" ariane={ariane}
+  description={fr(`Demandez un devis à l'équipe ${de(e.nom)} : type de travaux, commune, surface, budget et échéance de votre projet.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Demander un devis</h1>
+      <p class="chapeau">{fr('Commencez par la matière, puis dites-nous où se trouve la maison et ce que vous voulez changer.')}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe duo" style="align-items: start">
+      {champs && <Formulaire champs={champs} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+      <aside class="pile" aria-label="Autres moyens de contact">
+        <h2 class="section__titre">Plutôt de vive voix</h2>
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        <Horaires />
+        <div class="pile devis__conseil">
+          <h2 class="section__titre">{conseilDemande.titre}</h2>
+          <p>{conseilDemande.texte}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <Methode titre="Après votre demande" />
+</Base>

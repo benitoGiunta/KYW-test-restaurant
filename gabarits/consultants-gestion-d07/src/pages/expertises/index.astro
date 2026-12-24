@@ -1,0 +1,56 @@
+---
+// /expertises : huit bandes dépliables en deux familles (la situation garde sa couleur, le conseil reste en encre).
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Deroule from '../../components/Deroule.astro';
+import { e } from '../../data/site';
+import { cabinet, expertise } from '../../data/metier';
+import { couleur, question } from '../../data/situations';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+const familles = cabinet.familles_services ?? [];
+---
+<Base title="Expertises" type="services" ariane={ariane}
+  description={fr(`Les huit expertises du cabinet ${e.nom}, des transactions au conseil financier, chacune partant d’une question de dirigeant.`)}>
+  <section class="tete-encre">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Huit questions, huit expertises')}</h1>
+      {cabinet.approche?.[0] && <p class="chapeau">{cabinet.approche[0]}</p>}
+      {cabinet.approche?.[1] && <p>{cabinet.approche[1]}</p>}
+    </div>
+  </section>
+
+  {familles.map((f) => (
+    <section class="famille">
+      <div class="enveloppe famille__tete">
+        <h2 class="section__titre">{f.titre}</h2>
+        {f.texte && <p>{f.texte}</p>}
+      </div>
+      {f.expertises.map((id) => expertise(id)).map((x) => x && (
+        <details class="depli" id={x.id} data-couleur={couleur(x.id)} name="expertise" open={x.id === 'cession'}>
+          <summary>
+            <span class="depli__dedans">
+              <span class="depli__nom">{x.nom}</span>
+              <span class="depli__question">{question(x)}</span>
+              {x.resume && x.resume !== question(x) && <span class="depli__resume">{x.resume}</span>}
+            </span>
+          </summary>
+          <div class="depli__corps enveloppe">
+            {x.deroule && x.deroule.length > 0 && <Deroule lignes={x.deroule} />}
+            <p><a class="bouton" href={u(`/expertises/${x.id}/`)}>{fr(`Ouvrir la fiche ${x.nom.charAt(0).toLowerCase()}${x.nom.slice(1)}`)}</a></p>
+          </div>
+        </details>
+      ))}
+    </section>
+  ))}
+
+  <section class="section">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Vous hésitez entre deux situations ?')}</h2>
+      <p>{fr('Racontez-nous où vous en êtes, même en quelques lignes. Le premier échange sert justement à mettre un nom sur votre projet, à repérer ce qui doit être préparé d’abord et ce qui peut attendre. Vous choisirez la suite une fois ces points posés sur la table.')}</p>
+      <p class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
+    </div>
+  </section>
+</Base>

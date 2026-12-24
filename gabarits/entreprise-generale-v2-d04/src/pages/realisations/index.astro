@@ -1,0 +1,54 @@
+---
+// Index : photo d'annexe en tête, enseigne « Réalisations », filtre par type (radios, sans JS), neuf entrées à cartouche.
+import Base from '../../layouts/Base.astro';
+import Enseigne from '../../components/Enseigne.astro';
+import Vue from '../../components/Vue.astro';
+import Appel from '../../components/Appel.astro';
+import { site, e } from '../../data/site';
+import { PHOTOS, vueDe } from '../../data/gabarit';
+import { libelleType, servicesDe } from '../../data/metier';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const liste = (site.realisations ?? []).map((r) => ({ r, photo: vueDe(r), services: servicesDe(r) })).filter((x) => x.photo);
+const types = [...new Set(liste.map(({ r }) => r.type).filter((t): t is string => Boolean(t)))];
+const nombre = (t: string) => liste.filter(({ r }) => r.type === t).length;
+// Une règle par type : les autres entrées disparaissent, la grille se referme sans trou.
+const regles = types.map((t) => `[data-filtrable]:has(#type-${t}:checked) .entree:not([data-type="${t}"]) { display: none; }`).join('\n');
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={PHOTOS.index}
+  description={fr(`Les réalisations ${de(e.nom)} : annexes, maison en brique, bâtiment en pierre, terrasses, combles.`)}>
+  <style is:inline set:html={regles}></style>
+  <Vue src={PHOTOS.index} class="bandeau-photo" sizes="(min-width: 1400px) 1400px, 100vw" titre={false} prioritaire />
+  <Enseigne titre="Réalisations" texte={fr('Des annexes d’abord, puis la maison, la pierre, les abords et les combles.')} />
+  <section class="section index-real" data-filtrable>
+    <div class="enveloppe">
+      <div class="index-real__tete">
+        <h2 class="section__titre">{fr(`${liste.length} chantiers en photos`)}</h2>
+        <p class="chapeau">{fr('Photos publiées par l’entreprise, certaines prises pendant le gros œuvre. Chaque chantier ouvre sa page, avec toutes ses vues et les travaux concernés.')}</p>
+      </div>
+      {types.length > 1 && (
+        <fieldset class="filtre">
+          <legend class="filtre__titre">Afficher</legend>
+          <label class="filtre__choix"><input type="radio" name="type" id="type-tous" checked /><span>{fr(`Tout (${liste.length})`)}</span></label>
+          {types.map((t) => (
+            <label class="filtre__choix"><input type="radio" name="type" id={`type-${t}`} /><span>{fr(`${libelleType(t)} (${nombre(t)})`)}</span></label>
+          ))}
+        </fieldset>
+      )}
+      <ul class="trio index-real__grille">
+        {liste.map(({ r, photo, services }) => (
+          <li class="entree" data-type={r.type ?? undefined}>
+            <Vue src={photo!} sizes="(min-width: 900px) 32vw, (min-width: 640px) 48vw, 100vw" ratio="4 / 5" />
+            <div class="entree__texte">
+              {r.type && <p class="entree__type">{libelleType(r.type)}</p>}
+              {r.texte && <p>{r.texte}</p>}
+              {services.length > 0 && <p class="vue__sujet">{fr(`Travaux : ${services.map((s) => s.nom.toLowerCase()).join(', ')}`)}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <Appel />
+</Base>

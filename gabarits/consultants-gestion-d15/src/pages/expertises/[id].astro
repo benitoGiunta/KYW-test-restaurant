@@ -1,0 +1,118 @@
+---
+// Fiche d'expertise : une arche qui s'ouvre sur le déroulé (à défaut, sur le résumé), puis les opérations du type,
+// un repère rédigé (matière d'exemples.json) et les expertises voisines. Rien n'est écrit pour remplir.
+import Base from '../../layouts/Base.astro';
+import Arche from '../../components/Arche.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { cabinet, expertises, expertise, transactionsDe, referencesDe, premierEntretien } from '../../data/metier';
+import type { Expertise } from '../../data/metier';
+import { temps } from '../../data/temps';
+import { site, e } from '../../data/site';
+import { reperes } from '../../data/reperes';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return expertises.map((x) => ({ params: { id: x.id }, props: { x } }));
+}
+interface Props { x: Expertise }
+const { x } = Astro.props;
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
+const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
+const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)!).filter(Boolean);
+const trans = transactionsDe(x.id);
+const refs = referencesDe(x.id);
+const repere = reperes[x.id] ?? null;
+const question = x.problemes?.[0] ?? null;
+// Fiche sans opération au registre : la méthode du dossier (cinq temps) remplace la preuve absente.
+const etapes = trans.length === 0 && refs.length === 0 ? site.methode ?? [] : [];
+const chapeau = question && question !== x.resume ? question : null;
+---
+<Base title={x.nom} ariane={ariane}
+  description={fr(`${x.nom} : ce que fait le cabinet ${e.nom} avec les dirigeants de PME, et comment l’aborder.`)}>
+  <div class="tete">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>{x.nom}</h1>
+      {chapeau && <p class="chapeau">{chapeau}</p>}
+    </div>
+  </div>
+  <section class="section">
+    <div class="enveloppe ouverte">
+      <Arche texte class="ouverte__arche">
+        {x.resume && <h2>{x.resume}</h2>}
+        {x.deroule?.map((d) => <p>{d}</p>)}
+      </Arche>
+      <div class="pile ouverte__suite">
+        {repere && (
+          <>
+            <h2 class="section__titre">{repere.titre}</h2>
+            <p>{repere.texte}</p>
+          </>
+        )}
+        {famille?.texte && <p class="discret">{fr(`${famille.titre} : ${famille.texte}`)}</p>}
+        <p class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
+        {premierEntretien && <p class="italique">{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+      </div>
+    </div>
+  </section>
+
+  {refs.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Des ${x.id === 'levee-de-fonds' ? 'ouvertures de capital' : x.id === 'acquisition' ? 'reprises' : 'cessions'} menées`)}</h2>
+        <ul class="filets">
+          {refs.map((r) => (
+            <li><h3><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3><p class="discret">{r.secteur}</p></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {trans.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Au registre : ${x.nom.toLowerCase()}`)}</h2>
+        <ul class="filets registre">
+          {trans.map((t) => <li><p>{t.titre}</p><p class="discret">{[t.secteur, t.role].filter(Boolean).join(', ')}</p></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {etapes.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Le chemin d’un dossier')}</h2>
+        <ol class="filets">
+          {etapes.map((m) => <li><h3>{m.titre}</h3>{(m.texte ?? temps[m.titre]) && <p>{m.texte ?? temps[m.titre]}</p>}</li>)}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {voisines.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Les portes voisines')}</h2>
+        <ul class="filets">
+          {voisines.map((v) => (
+            <li><h3><a class="lien" href={u(`/expertises/${v.id}/`)}>{v.nom}</a></h3>{v.problemes?.[0] && <p class="discret">{v.problemes[0]}</p>}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .ouverte { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: start; }
+  .ouverte :global(.ouverte__arche) { max-width: 30rem; width: 100%; margin-inline: auto; --creux: clamp(5rem, 12vw, 8rem); }
+  .ouverte :global(.ouverte__arche h2) { font-size: var(--t-l); line-height: 1.2; }
+  @media (min-width: 1024px) { .ouverte { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 5rem; } }
+  .ouverte__suite :global(.section__titre) { margin-bottom: 0; }
+  .filets h3 { font-size: var(--t-l); }
+  .registre { columns: 1; }
+  @media (min-width: 800px) { .registre { columns: 2; column-gap: 3rem; } .registre li { break-inside: avoid; } .registre > li:first-child { border-top: 1px solid var(--c-ligne); } }
+</style>

@@ -1,0 +1,97 @@
+---
+// /expertises/[id] : question du dirigeant, déroulé en deux temps quand il existe, registre réduit à l'opération.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Faq from '../../components/Faq.astro';
+import Registre from '../../components/Registre.astro';
+import { e, tel } from '../../data/site';
+import { cabinet, expertise, expertises, transactionsDe, referencesDe } from '../../data/metier';
+import { questions } from '../../data/voix';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return expertises.map((x) => ({ params: { id: x.id } }));
+}
+const x = expertise(Astro.params.id!)!;
+const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
+const voisines = (famille?.expertises ?? []).filter((i) => i !== x.id).map((i) => expertise(i)!).filter(Boolean);
+const lignes = transactionsDe(x.id);
+const cas = referencesDe(x.id);
+const temps = (x.deroule ?? []).map((d) => {
+  const i = d.indexOf(':');
+  return i > 0 ? { titre: d.slice(0, i).trim(), texte: d.slice(i + 1).trim() } : { titre: null, texte: d };
+});
+const FAQ: Record<string, (keyof typeof questions)[]> = {
+  cession: ['quand', 'valeur'], acquisition: ['reprendre', 'valeur'], 'transmission-familiale': ['famille', 'quand'],
+  'levee-de-fonds': ['premierEchange', 'valeur'], evaluation: ['valeur'],
+};
+const faq = (FAQ[x.id] ?? ['premierEchange']).map((k) => questions[k]);
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
+---
+<Base title={x.nom} type="service" ariane={ariane} faq={faq} service={x.nom}
+  description={fr(`${x.nom} : ce que fait ${e.nom} pour les dirigeants de PME, étape par étape, et comment demander un entretien.`)}>
+  <section class="section tete-page">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>{x.nom}</h1>
+      {x.problemes?.[0] && x.problemes[0] !== x.resume && <p class="chapeau"><strong>{x.problemes[0]}</strong></p>}
+      {x.resume && <p class="chapeau">{x.resume}</p>}
+      <div class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>{fr('En parler avec un associé')}</a></div>
+    </div>
+  </section>
+
+  {temps.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Le déroulé, en deux temps')}</h2>
+        <table class="fiche-table">
+          <tbody>{temps.map((t) => <tr>{t.titre && <th scope="row" style="width: 18ch">{t.titre}</th>}<td>{t.texte}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  {lignes.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Au registre : ${x.nom.toLowerCase()}`)}</h2>
+        {cas.length > 0 && <p style="margin-bottom: var(--u)">{fr('Les lignes marquées d’un signe plus s’ouvrent sur le contexte, l’intervention et le résultat.')}</p>}
+        <Registre operation={lignes[0].operation} id={`reg-${x.id}`} legende={`Opérations de type ${lignes[0].operation}`} />
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe colonnes">
+      <Faq items={faq} titre={fr('Ce que l’on nous demande')} />
+      {voisines.length > 0 && (
+        <div>
+          <h2 class="faq__titre">{famille!.titre}</h2>
+          {famille!.texte && <p class="note" style="margin-bottom: var(--u)">{famille!.texte}</p>}
+          <ul class="lignes">
+            {voisines.map((v) => (
+              <li>
+                <a class="lien" href={u(`/expertises/${v.id}/`)}>{v.nom}</a>
+                {v.resume && <p class="note">{v.resume}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {(
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr('Comment nous travaillons avec vous')}</h2>
+        {cabinet.approche?.map((p) => <p>{p}</p>)}
+        <div class="actions">
+          <a class="bouton" href={u('/proposition/')}>{fr(`Décrire votre besoin ${de(x.nom.toLowerCase())}`)}</a>
+          {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

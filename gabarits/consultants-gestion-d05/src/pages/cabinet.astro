@@ -1,0 +1,116 @@
+---
+// /cabinet : présentation, trois associés en grand, le reste de l'équipe, la méthode (cinq titres), atouts, publications.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Photo from '../components/Photo.astro';
+import TroisAssocies from '../components/TroisAssocies.astro';
+import Invitation from '../components/Invitation.astro';
+import { site, e, adresseLigne } from '../data/site';
+import { cabinet, ressources } from '../data/metier';
+import { equipe, associes, aUnePage, recit } from '../data/voix';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
+const fiche = [
+  ['Fondation', cabinet.fondation ? String(cabinet.fondation) : null],
+  ['Forme', cabinet.forme],
+  ['BCE', cabinet.bce],
+  ['Adresse', adresseLigne()],
+  ['Affiliations', cabinet.affiliations?.join(', ') ?? null],
+  ['Partenaires', cabinet.partenaires?.join(', ') ?? null],
+].filter((l): l is [string, string] => Boolean(l[1]));
+const parEtape = [null, recit.reflexion, recit.preparation, recit.miseEnOeuvre, null];
+const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
+---
+<Base title="Le cabinet" type="a-propos" ariane={ariane} image={associes[0]?.photo}
+  description={fr(`Les onze personnes du cabinet ${e.nom}, sa méthode en cinq temps et ses affiliations${cabinet.fondation ? `, depuis ${cabinet.fondation}` : ''}.`)}>
+  <section class="section">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="tete">
+        <h1>Le cabinet</h1>
+        {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section equipe" id="equipe">
+    <div class="enveloppe">
+      <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+    </div>
+    <TroisAssocies variante="fiches" />
+    <div class="enveloppe autres">
+      {cabinet.equipe_intro?.texte && <p class="chapeau">{cabinet.equipe_intro.texte}</p>}
+      <ul class="vignettes">
+        {equipe.map((c) => (
+          <li id={c.id} data-motion>
+            <div class="vignettes__image"><Photo src={c.photo} sizes="200px" largeurs={[200, 320]} /></div>
+            {aUnePage(c)
+              ? <a class="vignettes__nom lien" href={u(`/cabinet/${c.id}/`)}>{c.nom}</a>
+              : <span class="vignettes__nom">{c.nom}</span>}
+            <span class="vignettes__role">{c.role}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {site.methode && (
+    <section class="section" id="methode">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('La méthode, en cinq temps')}</h2>
+        <ol class="colonnes" style="--n:5">
+          {site.methode.map((m, i) => (
+            <li class="pile" data-motion><h3>{m.titre}</h3>{parEtape[i] && <p>{parEtape[i]}</p>}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe">
+      <div class="colonnes" style="--n:2">
+        {cabinet.atouts && cabinet.atouts_intro && (
+          <div class="pile">
+            <h2 class="bloc">{cabinet.atouts_intro}</h2>
+            <ul class="lignes">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+          </div>
+        )}
+        <div class="pile">
+          <h2 class="bloc">{fr('En quelques lignes')}</h2>
+          <dl class="lignes">{fiche.map(([k, v]) => <div class="fiche"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {ressources.length > 0 && (
+    <section class="section" id="publications">
+      <div class="enveloppe">
+        <h2 class="section__titre">Publications</h2>
+        <ul class="colonnes" style="--n:4">
+          {ressources.map((r) => (
+            <li class="pile"><h3>{r.titre}</h3>{r.date && <p class="discret">{mois(r.date.replace(/[^\d-]/g, ''))}</p>}{r.resume && <p>{r.resume}</p>}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+  <Invitation />
+</Base>
+
+<style>
+  .equipe { padding-inline: 0; }
+  .autres { margin-top: calc(var(--u) * 6); }
+  .vignettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr)); gap: calc(var(--u) * 3) var(--u); margin-top: calc(var(--u) * 3); }
+  .vignettes li { min-width: 0; max-width: 200px; }
+  .vignettes__image { aspect-ratio: 3 / 4; overflow: hidden; margin-bottom: 0.5rem; }
+  .vignettes__image :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .vignettes__nom { display: flex; align-items: center; min-height: 28px; font-weight: 500; }
+  .vignettes__role { display: block; font-size: var(--t-petit); color: var(--c-discret); }
+  .bloc { font-size: var(--t-m); }
+  .fiche { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--c-ligne); padding-block: calc(var(--u) * 1.5); }
+  .fiche dd { text-align: right; }
+  h3 { font-size: var(--t-m); }
+</style>

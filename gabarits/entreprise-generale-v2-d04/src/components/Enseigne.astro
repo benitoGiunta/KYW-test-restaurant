@@ -1,0 +1,35 @@
+---
+// Le bandeau-enseigne : titre de page en capitales étendues sur la teinte du bardage.
+// Titre court (un mot) : ajusté à la largeur ; titre long : composé sur plusieurs lignes.
+interface Props { titre: string; accroche?: string | null; texte?: string | null }
+const { titre, accroche = null, texte = null } = Astro.props;
+const court = titre.length <= 14;
+---
+<div class:list={['enseigne', court && 'enseigne--ajustee']}>
+  <div class="enveloppe">
+    <h1 class="enseigne__titre">
+      <span class="enseigne__cadre"><span class="enseigne__nom" data-ajuste={court ? '' : undefined} style={`--lettres:${titre.length}`}>{titre}</span></span>
+      {accroche && <><span class="sr-only">, </span><span class="enseigne__accroche">{accroche}</span></>}
+    </h1>
+    {(texte || Astro.slots.has('default')) && (
+      <div class="enseigne__bas">
+        {texte && <p class="enseigne__texte">{texte}</p>}
+        <slot />
+      </div>
+    )}
+  </div>
+</div>
+
+<script>
+  // Ajuste le nom à la largeur exacte du bandeau.
+  const noms = [...document.querySelectorAll<HTMLElement>('[data-ajuste]')];
+  const ajuster = () => noms.forEach((n) => {
+    const cadre = n.parentElement!;
+    if (!n.offsetWidth) return;
+    const corps = parseFloat(getComputedStyle(n).fontSize) * (cadre.clientWidth / n.getBoundingClientRect().width) * 0.995;
+    n.style.fontSize = `${Math.min(corps, innerHeight * 0.3)}px`;
+  });
+  document.fonts.ready.then(ajuster);
+  let largeur = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== largeur) { largeur = innerWidth; ajuster(); } });
+</script>

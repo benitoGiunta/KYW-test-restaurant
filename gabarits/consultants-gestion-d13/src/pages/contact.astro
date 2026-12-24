@@ -1,0 +1,45 @@
+---
+// /contact : parcours V1, précédé du choix « je vends / je reprends / je finance » dans une bande indigo.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Formulaire from '../components/Formulaire.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours, adresseLigne } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { champProjet, texteFaq } from '../data/d13';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const p = parcours('V1');
+const adresse = adresseLigne();
+const invitation = cabinet.contact_invitation;
+---
+<Base title="Demander un entretien" type="contact" ariane={ariane}
+  description={fr(`Demandez un premier entretien individuel au cabinet ${e.nom} à Namur, sans engagement.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{invitation?.titre ?? 'Demander un entretien'}</h1>
+      {invitation?.texte && <p class="chapeau">{invitation.texte}</p>}
+      {premierEntretien && <p>{fr(`Premier entretien : ${premierEntretien}.`)}</p>}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe deux">
+      <div>
+        {p?.formulaire && <Formulaire id="entretien" champs={[champProjet, ...p.formulaire]} envoyer="Demander un entretien" />}
+        <MentionDonnees />
+      </div>
+      <aside class="pile">
+        <h2>Le cabinet à Namur</h2>
+        {adresse && <address>{adresse}</address>}
+        {tel && <p><a class="lien" href={tel.href}>{tel.texte}</a></p>}
+        <h3>{fr('Et au premier échange ?')}</h3>
+        <p>{fr('Il sert à comprendre votre projet, où vous en êtes et ce que vous attendez de nous. On parle de l’entreprise, de vos objectifs personnels et du calendrier que vous imaginez.')}</p>
+        <h3>{texteFaq.cession.titre}</h3>
+        <p>{texteFaq.cession.texte}</p>
+      </aside>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,448 @@
+---
+// La demande, une question à la fois. La validation, le résumé et le succès restent ceux de Formulaire.astro (socle) :
+// ce composant n'ajoute que le pas à pas, la progression, l'encart photo, la mémoire (localStorage) et l'envoi par e-mail.
+// Sans JavaScript, toutes les questions s'affichent à la suite.
+import Formulaire from './Formulaire.astro';
+import Photo from './Photo.astro';
+import { site, e, tel } from '../data/site';
+import { CHAMPS, CHOIX, COURTS, ENCARTS, NB_QUESTIONS } from '../data/demande';
+import { legende, fondateur } from '../data/metier';
+import { fr } from '../lib/fr';
+import { grouper } from '../lib/horaires';
+
+interface Props {
+  /** Question 1 déjà répondue (nom d'un service) : la demande s'ouvre à la question 2. */
+  reponse?: string | null;
+  /** Premier écran : occupe la hauteur disponible. */
+  plein?: boolean;
+  /** Page devis : chaque segment porte le nom de sa question. */
+  etapes?: boolean;
+  class?: string;
+}
+const { reponse = null, plein = false, etapes = false, class: classe } = Astro.props;
+const NOMS_ETAPES = [...CHAMPS.slice(0, NB_QUESTIONS - 1).map((c) => COURTS[c.nom] ?? c.libelle), fr('Plans, photos')];
+const preset = reponse && CHOIX.includes(reponse) ? reponse : null;
+const methode = site.methode?.[0]?.texte ?? null;
+const lignes = site.horaires?.semaine ? grouper(site.horaires.semaine) : site.horaires?.lignes ?? [];
+const bureau = lignes.map((l) => `${l.jours} ${l.heures}`).join(', ') || null;
+---
+<div class:list={['demande', plein && 'demande--plein', classe]} data-demande data-reponse={preset ?? undefined} data-courts={JSON.stringify(COURTS)} data-email={e.email ?? undefined} data-questions={NB_QUESTIONS}>
+  <ol class="demande__segments" aria-hidden="true">
+    {Array.from({ length: NB_QUESTIONS }, (_, i) => <li class={i === 0 ? 'est-plein' : undefined}></li>)}
+  </ol>
+  {etapes && (
+    <ol class="demande__etapes" aria-hidden="true">
+      {NOMS_ETAPES.map((n, i) => <li class={i === 0 ? 'est-plein' : undefined}>{n}</li>)}
+    </ol>
+  )}
+  <div class="demande__tete tete"><slot /></div>
+  <div class="demande__corps">
+    <div class="demande__scene">
+      <p class="demande__compteur" aria-live="polite">{`1 sur ${NB_QUESTIONS}`}</p>
+      <Formulaire champs={CHAMPS} id="demande" envoyer="Envoyer ma demande" titreSucces={fr('Votre demande est prête.')} />
+      {e.email && <p class="demande__mailto">{fr(`À l’envoi, votre messagerie s’ouvre avec la demande rédigée, adressée à ${e.email}.`)}</p>}
+      <div class="demande__nav">
+        <button class="lien" type="button" data-precedent hidden>Question précédente</button>
+        <button class="bouton bouton--principal" type="button" data-suivant hidden>Question suivante</button>
+        <button class="lien" type="button" data-recommencer hidden>Recommencer</button>
+      </div>
+    </div>
+    {ENCARTS.map((x) => (
+      <figure class="demande__encart" data-encart={x.choix} hidden>
+        <div class="cadre"><Photo src={x.src} sizes="(min-width: 1024px) 360px, 112px" largeurs={[240, 480, 720]} /></div>
+        <figcaption class="legende">{legende(x.src!)}</figcaption>
+      </figure>
+    ))}
+  </div>
+  {tel && fondateur && (
+    <p class="demande__appel">{fr(`Ou appelez ${fondateur.nom}`)} <a href={tel.href}>{tel.texte}</a></p>
+  )}
+  <template data-suite>
+    <p class="demande__suite">{fr('Envoyez l’e-mail qui vient de s’ouvrir : votre demande nous arrive ainsi.')}</p>
+    {methode && <p class="demande__suite">{methode}</p>}
+    {bureau && <p class="demande__suite">{fr(`Au bureau\u00A0: ${bureau}.`)}</p>}
+    <p><a class="lien" data-mailto>Ouvrir à nouveau l’e-mail</a></p>
+  </template>
+</div>
+
+<script>
+  const CLE = 'eg2-d13-demande';
+  type Memoire = { i: number; valeurs: Record<string, string> };
+  const lire = (): Memoire | null => { try { return JSON.parse(localStorage.getItem(CLE) ?? 'null'); } catch { return null; } };
+  const ecrire = (m: Memoire | null) => { try { m ? localStorage.setItem(CLE, JSON.stringify(m)) : localStorage.removeItem(CLE); } catch { /* mémoire indisponible */ } };
+
+  document.querySelectorAll<HTMLElement>('[data-demande]').forEach((racine) => {
+    const N = Number(racine.dataset.questions);
+    const courts: Record<string, string> = JSON.parse(racine.dataset.courts!);
+    const reponse = racine.dataset.reponse ?? null;
+    const form = racine.querySelector('form')!;
+    const blocs = [...form.querySelectorAll<HTMLElement>('[data-champ]')];
+    const envoyer = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const note = form.querySelector<HTMLElement>('.formulaire__note');
+    const compteur = racine.querySelector<HTMLElement>('.demande__compteur')!;
+    const segments = [...racine.querySelectorAll<HTMLElement>('.demande__segments li')];
+    const nomsEtapes = [...racine.querySelectorAll<HTMLElement>('.demande__etapes li')];
+    const prec = racine.querySelector<HTMLButtonElement>('[data-precedent]')!;
+    const suiv = racine.querySelector<HTMLButtonElement>('[data-suivant]')!;
+    const zero = racine.querySelector<HTMLButtonElement>('[data-recommencer]')!;
+    const mention = racine.querySelector<HTMLElement>('.demande__mailto');
+    const nav = racine.querySelector<HTMLElement>('.demande__nav')!;
+    let i = 0;
+    let premier = true;
+
+    // ---- Mouvement (phase 2) : rien ne bouge sans html.motion (posée seulement hors reduced motion). ----
+    const anime = () => document.documentElement.classList.contains('motion');
+    const large = () => matchMedia('(min-width: 1024px)').matches;
+    const DOUX = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+    let finirEcriture: (() => void) | null = null;
+
+    // La question s'écrit lettre par lettre : chaque lettre occupe déjà sa place (le centrage ne bouge pas) et
+    // apparaît à son tour ; à la fin, le libellé redevient un simple texte.
+    function ecrireQuestion(el: HTMLElement | null, attente = 0): number {
+      finirEcriture?.();
+      if (!el || !anime()) return 0;
+      const noeuds = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent!.trim());
+      if (!noeuds.length) return 0;
+      const lettres: HTMLElement[] = [];
+      const enveloppes = noeuds.map((n) => {
+        const env = document.createElement('span');
+        env.className = 'ecriture';
+        for (const ch of n.textContent!) {
+          const l = document.createElement('span');
+          l.className = 'lettre';
+          l.textContent = ch;
+          env.append(l);
+          lettres.push(l);
+        }
+        n.replaceWith(env);
+        return { env, texte: n.textContent! };
+      });
+      const pas = Math.max(18, Math.min(38, 700 / lettres.length));
+      let k = 0;
+      let minuteur = 0;
+      const finir = () => {
+        clearTimeout(minuteur);
+        enveloppes.forEach(({ env, texte }) => env.isConnected && env.replaceWith(document.createTextNode(texte)));
+        finirEcriture = null;
+      };
+      const suivante = () => {
+        lettres[k - 1]?.classList.remove('est-curseur');
+        if (k >= lettres.length) { minuteur = window.setTimeout(finir, 260); return; }
+        lettres[k].classList.add('est-ecrite', 'est-curseur');
+        k += 1;
+        minuteur = window.setTimeout(suivante, pas);
+      };
+      minuteur = window.setTimeout(suivante, attente);
+      finirEcriture = finir;
+      return attente + pas * lettres.length;
+    }
+
+    // La question suivante glisse (260 ms) : vers le haut en bureau, de côté au doigt (sens = avancer ou revenir).
+    function glisser(el: Element, sens: number, delai = 0, duree = 260) {
+      const d = 28 * sens;
+      const depart = large() ? `translateY(${d}px)` : `translateX(${d}px)`;
+      el.animate([{ opacity: 0, transform: depart }, { opacity: 1, transform: 'none' }], { duration: duree, delay: delai, easing: DOUX, fill: 'backwards' });
+    }
+
+    function choregraphie(avant: number) {
+      if (!anime()) return;
+      const sens = avant < 0 || i >= avant ? 1 : -1;
+      const fin = i === N;
+      compteur.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: DOUX });
+      if (fin) {
+        glisser(recap.querySelector('.demande__question')!, sens);
+        recap.querySelectorAll('dl > div').forEach((l, k) => glisser(l, sens, 60 + k * 45, 320));
+        blocs.slice(N).forEach((b, k) => glisser(b, sens, 360 + k * 45, 320));
+        glisser(envoyer, 1, 520, 320);
+        return;
+      }
+      const b = blocs[i];
+      const titre = b.querySelector<HTMLElement>(':scope > legend, :scope > label');
+      // Au premier affichage, le h1 est déjà là (image LCP : aucune entrée) ; la question attend un temps.
+      const duree = ecrireQuestion(titre, avant < 0 ? 280 : 60);
+      if (avant >= 0) glisser(b, sens);
+      const options = [...b.querySelectorAll('.champ__option')];
+      options.forEach((o, k) => glisser(o, 1, Math.round(duree * 0.45) + k * 55, 420));
+      const reste = [...b.children].filter((x) => x !== titre && !x.matches('.champ__options'));
+      if (avant < 0) reste.forEach((x) => glisser(x, 1, Math.round(duree * 0.5), 360));
+    }
+
+    // Au doigt (ou si la réponse a changé la hauteur), ramener la question en vue.
+    function enVue() {
+      const r = compteur.getBoundingClientRect();
+      const h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--entete-h')) || 64;
+      if (r.top < h + 8 || r.top > innerHeight * 0.55) window.scrollTo({ top: scrollY + r.top - h - 16, behavior: anime() ? 'smooth' : 'auto' });
+    }
+
+    const saisie = (b: HTMLElement) =>
+      b.matches('fieldset') ? b.querySelector<HTMLInputElement>('input:checked')?.value ?? '' : b.querySelector<HTMLInputElement>('input, textarea')!.value.trim();
+    const valeurs = () => Object.fromEntries(blocs.map((b) => [b.dataset.champ!, saisie(b)]).filter(([, v]) => v));
+
+    // Libellés courts pour le résumé et les messages d'erreur ; la question reste le libellé affiché.
+    blocs.forEach((b) => {
+      const c = courts[b.dataset.champ!];
+      b.dataset.libelle = c;
+      b.querySelector<HTMLElement>('input:not([type="radio"]), textarea')?.setAttribute('data-libelle', c);
+    });
+
+    const recap = document.createElement('div');
+    recap.className = 'demande__recap';
+    form.insertBefore(recap, blocs[N]);
+
+    function remplirRecap() {
+      recap.replaceChildren();
+      const titre = document.createElement('p');
+      titre.className = 'demande__question';
+      titre.textContent = 'Votre demande';
+      const dl = document.createElement('dl');
+      blocs.slice(0, N).forEach((b, k) => {
+        const dt = document.createElement('dt');
+        dt.textContent = courts[b.dataset.champ!];
+        const dd = document.createElement('dd');
+        const retour = document.createElement('button');
+        retour.type = 'button';
+        retour.className = 'demande__ligne';
+        retour.textContent = saisie(b) || 'Ajouter';
+        retour.setAttribute('aria-label', `${courts[b.dataset.champ!]}\u00A0: ${retour.textContent}. Modifier`);
+        retour.addEventListener('click', () => montrer(k, true));
+        dd.append(retour);
+        const ligne = document.createElement('div');
+        ligne.append(dt, dd);
+        dl.append(ligne);
+      });
+      recap.append(titre, dl);
+    }
+
+    let encartVu: HTMLElement | null = null;
+    function encart() {
+      const type = saisie(blocs[0]);
+      let vu: HTMLElement | null = null;
+      racine.querySelectorAll<HTMLElement>('[data-encart]').forEach((f) => {
+        f.hidden = !(i > 0 && f.dataset.encart === type);
+        if (!f.hidden) vu = f;
+      });
+      racine.classList.toggle('a-encart', !!vu);
+      // Entrée de l'encart quand le type change : la photo se découvre (rideau), la légende suit.
+      if (vu && vu !== encartVu && anime()) {
+        const f = vu as HTMLElement;
+        const depuis = large() ? 'inset(0 0 100% 0)' : 'inset(0 100% 0 0)';
+        f.querySelector('.cadre')?.animate([{ clipPath: depuis }, { clipPath: 'inset(0)' }], { duration: 560, easing: 'cubic-bezier(0.7, 0, 0.2, 1)' });
+        f.querySelector('img')?.animate([{ transform: 'scale(1.08)' }, { transform: 'none' }], { duration: 900, easing: DOUX });
+        f.querySelector('.legende')?.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 300, easing: DOUX, fill: 'backwards' });
+      }
+      encartVu = vu;
+    }
+
+    const memoriser = () => ecrire({ i, valeurs: valeurs() });
+
+    function montrer(n: number, focus = false) {
+      const avant = premier ? (performance.now() < 1500 ? -1 : -2) : i;
+      premier = false;
+      i = Math.max(0, Math.min(N, n));
+      const fin = i === N;
+      blocs.forEach((b, k) => (b.hidden = fin ? k < N : k !== i));
+      recap.hidden = envoyer.hidden = !fin;
+      if (mention) mention.hidden = !fin;
+      suiv.hidden = fin || i === 0;
+      prec.hidden = i === 0;
+      zero.hidden = i === 0;
+      compteur.textContent = fin ? 'Récapitulatif' : `${i + 1} sur ${N}`;
+      segments.forEach((s, k) => s.classList.toggle('est-plein', k <= i));
+      nomsEtapes.forEach((s, k) => { s.classList.toggle('est-plein', k <= i); s.classList.toggle('est-courant', k === i); });
+      racine.dataset.etape = String(i);
+      if (fin) remplirRecap();
+      encart();
+      if (avant !== -2 && avant !== i) choregraphie(avant);
+      if (focus) enVue();
+      if (focus) {
+        const cible = fin ? blocs[N].querySelector<HTMLElement>('input') : blocs[i].querySelector<HTMLElement>('input:checked, input, textarea');
+        cible?.focus({ preventScroll: true });
+      }
+    }
+
+    function suivant() {
+      const b = blocs[i];
+      if (b.hasAttribute('data-obligatoire') && !saisie(b)) {
+        const erreur = b.querySelector<HTMLElement>('.champ__erreur')!;
+        erreur.textContent = i === 0 ? 'Choisissez un type de travaux.' : 'Indiquez la commune du chantier.';
+        erreur.hidden = false;
+        return;
+      }
+      montrer(i + 1, true);
+      memoriser();
+    }
+
+    // Reprise de la saisie ; une réponse fournie par la page l'emporte sur la mémoire.
+    const memoire = lire();
+    blocs.forEach((b) => {
+      const v = b.dataset.champ === 'type_travaux' && reponse ? reponse : memoire?.valeurs?.[b.dataset.champ!];
+      if (!v) return;
+      if (b.matches('fieldset')) b.querySelectorAll<HTMLInputElement>('input').forEach((r) => (r.checked = r.value === v));
+      else b.querySelector<HTMLInputElement>('input, textarea')!.value = v;
+    });
+    if (note) note.hidden = true;
+    racine.classList.add('est-pas-a-pas');
+    const repris = memoire && (!reponse || memoire.valeurs?.type_travaux === reponse) ? memoire.i : 0;
+    montrer(reponse ? Math.max(1, repris) : repris);
+
+    blocs[0].querySelectorAll<HTMLElement>('.champ__option').forEach((l) =>
+      l.addEventListener('click', (ev) => {
+        if (ev.detail === 0) return;
+        // Le bloc choisi passe à l'ambre et se tasse d'un rien, puis la question suivante glisse.
+        if (anime()) l.animate([{ transform: 'scale(0.97)' }, { transform: 'none' }], { duration: 240, easing: DOUX });
+        setTimeout(() => { montrer(1); memoriser(); enVue(); }, anime() ? 200 : 0);
+      }));
+    blocs[0].addEventListener('change', () => { suiv.hidden = false; memoriser(); });
+    form.addEventListener('input', (ev) => {
+      const erreur = (ev.target as HTMLElement).closest('[data-champ]')?.querySelector<HTMLElement>('.champ__erreur');
+      if (erreur && !form.querySelector('[aria-invalid]')) erreur.hidden = true;
+      memoriser();
+    });
+    form.addEventListener('keydown', (ev) => {
+      const t = ev.target as HTMLElement;
+      if (ev.key === 'Enter' && i < N && t.tagName === 'INPUT') { ev.preventDefault(); suivant(); }
+    });
+    suiv.addEventListener('click', suivant);
+    prec.addEventListener('click', () => { montrer(i - 1, true); memoriser(); });
+    zero.addEventListener('click', () => {
+      form.reset();
+      if (reponse) blocs[0].querySelectorAll<HTMLInputElement>('input').forEach((r) => (r.checked = r.value === reponse));
+      montrer(reponse ? 1 : 0, true);
+      ecrire(null);
+    });
+
+    // Après la validation du socle (écoutée sur le formulaire, donc avant) : revenir à la première question en défaut.
+    racine.addEventListener('submit', () => {
+      const faux = form.querySelector<HTMLElement>('[data-champ].est-invalide');
+      if (!faux) return;
+      const k = blocs.indexOf(faux);
+      montrer(k < N ? k : N, true);
+      faux.querySelector<HTMLElement>('input, textarea')?.focus();
+    });
+
+    racine.addEventListener('formulaire:succes', (ev) => {
+      const v = (ev as CustomEvent<Record<string, string>>).detail;
+      const corps = Object.entries(v).map(([k, x]) => `${courts[k]}\u00A0: ${x}`).join('\n');
+      const lien = `mailto:${racine.dataset.email}?subject=${encodeURIComponent(`Demande de devis, ${v.type_travaux ?? 'travaux'}, ${v.commune ?? ''}`)}&body=${encodeURIComponent(corps)}`;
+      const succes = racine.querySelector<HTMLElement>('.formulaire__succes')!;
+      succes.querySelectorAll('.demande__suite, [data-ajout]').forEach((x) => x.remove());
+      const suite = racine.querySelector<HTMLTemplateElement>('template[data-suite]')!.content.cloneNode(true) as DocumentFragment;
+      suite.querySelector<HTMLAnchorElement>('[data-mailto]')!.href = lien;
+      suite.querySelector('[data-mailto]')!.parentElement!.setAttribute('data-ajout', '');
+      succes.querySelector('.formulaire__resume')!.after(suite);
+      nav.hidden = true;
+      if (mention) mention.hidden = true;
+      compteur.textContent = 'Récapitulatif';
+      ecrire(null);
+      if (racine.dataset.email) location.href = lien;
+    });
+    racine.querySelector('.formulaire__modifier')!.addEventListener('click', () => { nav.hidden = false; montrer(N, true); memoriser(); });
+  });
+</script>
+
+<style is:global>
+  .demande { display: flex; flex-direction: column; gap: calc(var(--u) * 2); width: min(100% - 2 * var(--marge), var(--largeur)); margin-inline: auto; padding-bottom: calc(var(--u) * 2); }
+  .demande__segments { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--g); }
+  .demande__segments li { position: relative; height: 6px; background: var(--c-bloc); overflow: hidden; }
+  .demande__segments li::after { content: ''; position: absolute; inset: 0; background: var(--c-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.42s cubic-bezier(0.7, 0, 0.2, 1); }
+  .demande__segments li.est-plein::after { transform: none; }
+  .demande__segments li.est-plein + li:not(.est-plein)::after { transition-duration: 0.26s; }
+  .demande__etapes { display: none; }
+  @media (min-width: 640px) {
+    .demande__etapes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--g); margin-top: 0.5rem; font-size: var(--t-petit); color: var(--c-discret); }
+    .demande__etapes li { transition: color 0.3s ease; }
+    .demande__etapes li.est-plein { color: var(--c-texte); }
+    .demande__etapes li.est-courant { color: var(--c-accent); font-weight: 600; }
+  }
+
+  /* La question s'écrit : chaque lettre tient sa place, le curseur ambre suit la dernière écrite. */
+  .ecriture .lettre { opacity: 0; }
+  .ecriture .lettre.est-ecrite { opacity: 1; transition: opacity 0.12s linear; }
+  .ecriture .lettre.est-curseur { position: relative; }
+  .ecriture .lettre.est-curseur::after { content: ''; position: absolute; left: 100%; top: 0.12em; bottom: 0.08em; width: 0.06em; min-width: 2px; margin-left: 0.04em; background: var(--c-accent); }
+  .demande__corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); align-content: start; }
+  .demande__scene { display: flex; flex-direction: column; gap: var(--u); min-width: 0; }
+  .demande__compteur { align-self: center; font-size: var(--t-petit); font-weight: 600; color: var(--c-accent); font-variant-numeric: tabular-nums; }
+  .demande .formulaire form { display: flex; flex-direction: column; max-width: none; gap: calc(var(--u) * 2); }
+  .demande .formulaire form > [type='submit'] { align-self: center; }
+  .demande .champ { width: min(100%, 36rem); margin-inline: auto; justify-items: stretch; gap: var(--u); }
+  .demande .champ label, .demande .champ legend, .demande__question { font-family: var(--f-titre); font-size: var(--t-question); font-weight: 400; line-height: 1.12; letter-spacing: -0.01em; text-align: center; text-wrap: balance; }
+  .demande .champ__facultatif { display: block; font-family: var(--f-texte); font-size: var(--t-petit); letter-spacing: 0; }
+  .demande .champ__aide, .demande .champ__erreur { text-align: center; margin-inline: auto; }
+  .demande .champ input:not([type='radio']), .demande .champ textarea { background: var(--c-bloc); border: 0; border-bottom: 3px solid var(--c-discret); min-height: 60px; font-size: var(--t-m); text-align: center; }
+  .demande .champ textarea { text-align: left; }
+  .demande .champ [aria-invalid='true'] { border-bottom: 3px solid var(--c-erreur); }
+
+  /* Question 1 : sept blocs pleins en mosaïque (4 + 3) */
+  .demande .champ--groupe { width: 100%; }
+  .demande .champ--groupe legend { float: left; width: 100%; margin-bottom: calc(var(--u) * 2); }
+  .demande .champ__options { clear: both; display: grid; gap: var(--g); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .demande .champ__option { position: relative; justify-content: center; min-width: 0; min-height: 4.75rem; padding: var(--u); background: var(--c-bloc); text-align: center; cursor: pointer; transition: background-color 0.18s ease, color 0.18s ease; }
+  /* Survol : un fond plus clair et une marge ambre qui monte du bas ; choisi : tout le bloc en ambre. */
+  .demande .champ__option::before { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: var(--c-accent); transform: scaleY(0); transform-origin: bottom; transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .demande .champ__option:hover::before { transform: none; }
+  .demande .champ__option:has(input:checked)::before { transform: scaleY(0); }
+  .demande .champ__option:active { background: var(--c-bloc-survol); }
+  .demande .champ__option:last-child { grid-column: 1 / -1; }
+  .demande .champ label.champ__option { font-family: var(--f-titre); font-size: var(--t-m); line-height: 1.2; }
+  .demande .champ__option:hover { background: var(--c-bloc-survol); }
+  .demande .champ__option input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .demande .champ__option:has(input:checked) { background: var(--c-accent); color: var(--c-sur-accent); }
+  .demande .champ__option:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: -6px; }
+  .demande .champ__option:has(input:checked:focus-visible) { outline-color: var(--c-sur-accent); }
+
+  .demande :is([data-champ='nom'], [data-champ='telephone'], [data-champ='email']) label { font-family: var(--f-texte); font-size: var(--t-texte); font-weight: 600; letter-spacing: 0; }
+  .demande :is([data-champ='nom'], [data-champ='telephone'], [data-champ='email']) .champ__facultatif { display: inline; }
+  .demande .champ:is([data-champ='nom'], [data-champ='telephone'], [data-champ='email']) input { min-height: 48px; text-align: left; }
+  .demande[data-etape='6'] .formulaire form { gap: var(--u); }
+  .demande__recap { display: grid; gap: calc(var(--u) * 2); width: min(100%, 36rem); margin-inline: auto; }
+  .demande__recap dl { display: grid; gap: var(--g); }
+  .demande__recap dl > div { display: grid; grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); align-items: center; gap: var(--u); background: var(--c-bloc); padding: 0 var(--u); }
+  .demande__recap dt { color: var(--c-discret); font-size: var(--t-petit); }
+  .demande__ligne { width: 100%; min-height: 44px; padding: 0.3rem 0; border: 0; background: none; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+  .demande__ligne:hover { color: var(--c-accent); }
+  .demande__mailto { text-align: center; margin-inline: auto; font-size: var(--t-petit); color: var(--c-discret); }
+  .demande:not(.est-pas-a-pas) .demande__mailto { display: none; }
+  .demande__nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(var(--u) * 2); }
+  .demande__nav .lien { min-height: 44px; }
+  .demande__appel { text-align: center; margin-inline: auto; }
+  .demande__appel a { display: inline-flex; align-items: center; min-height: 44px; margin-left: 0.4em; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .demande .formulaire__succes { margin-inline: auto; text-align: center; justify-items: center; }
+  .demande .formulaire__resume { text-align: left; }
+
+  .demande__encart { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--u); align-items: center; }
+  .demande__encart .cadre { --ratio: 1 / 1; overflow: hidden; }
+  .demande__encart { order: -1; }
+  .demande[data-etape='6'] .tete__chapo { display: none; }
+  .demande__ligne { transition: color 0.18s ease; }
+  .demande__encart .legende { margin: 0; }
+  @media (min-width: 1024px) {
+    .demande.a-encart .demande__corps { grid-template-columns: minmax(0, 1fr) 360px; gap: calc(var(--u) * 3); }
+    .demande__encart { grid-column: 2; grid-row: 1; display: block; align-self: start; order: 0; }
+    .demande__encart .cadre { --ratio: 4 / 3; }
+    .demande__encart .legende { margin-top: 0.4rem; }
+    .demande--plein { min-height: calc(100svh - var(--entete-h)); }
+    .demande--plein .demande__corps { flex: 1; align-content: stretch; grid-template-rows: minmax(0, 1fr); }
+    .demande--plein .demande__scene, .demande--plein .formulaire, .demande--plein .formulaire form { flex: 1; }
+    .demande--plein .formulaire { display: flex; flex-direction: column; }
+    .demande--plein .champ--groupe { flex: 1; display: flex; flex-direction: column; }
+    .demande--plein .champ__options { flex: 1; grid-auto-rows: minmax(6.5rem, 1fr); max-height: 22rem; }
+    .demande .champ__options { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .demande .champ__option { grid-column: span 3; }
+    .demande .champ__option:nth-child(n + 5) { grid-column: span 4; }
+    .demande .champ__option:last-child { grid-column: span 4; }
+    .demande .champ label.champ__option { font-size: var(--t-l); }
+    .demande.a-encart .champ label, .demande.a-encart .champ legend { text-wrap: balance; }
+    /* Questions 2 à 6 : la question et sa navigation forment un seul groupe, centré dans la hauteur. */
+    .demande--plein.est-pas-a-pas:not([data-etape='0']) .demande__scene { justify-content: center; }
+    .demande--plein.est-pas-a-pas:not([data-etape='0']) .formulaire,
+    .demande--plein.est-pas-a-pas:not([data-etape='0']) .formulaire form { flex: 0 0 auto; }
+    /* Récapitulatif : lignes sur deux colonnes, coordonnées sur une rangée ; le bouton d'envoi tient dans l'écran. */
+    .demande[data-etape='6'] .formulaire form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--u) calc(var(--u) * 1.5); }
+    .demande[data-etape='6'] .formulaire form > * { grid-column: 1 / -1; }
+    .demande[data-etape='6'] .formulaire form > :is([data-champ='nom'], [data-champ='telephone'], [data-champ='email']) { grid-column: auto; width: 100%; }
+    .demande[data-etape='6'] .formulaire form > [type='submit'] { justify-self: center; margin-top: var(--u); }
+    .demande__recap { width: min(100%, 52rem); gap: var(--u); }
+    .demande__recap dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

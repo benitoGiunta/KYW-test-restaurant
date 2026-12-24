@@ -1,0 +1,67 @@
+---
+// Layout de toutes les pages. GARANTIES (un gabarit ne les retire pas) :
+// - SEO.astro (description obligatoire, noindex, og:image, JSON-LD) ; lang="fr-BE" ;
+// - EnTete.astro (garanties d'en-tête) ; PiedSite.astro + pied KYW (packages/kyw-footer, mention de maquette) ;
+// - lien d'évitement « Aller au contenu », <main id="main"> ;
+// - mouvement selon le code M (props `motion`, défaut site.motion) :
+//     M0 : aucun JS d'animation ; M1 : CSS + IntersectionObserver (inline, < 1 Ko) ;
+//     M2 : GSAP + ScrollTrigger importés à la demande si la page a des [data-motion] ; M3 : M2 + Lenis (si `lenis`) ;
+// - pas de loader, pas de rideau, pas de ClientRouter, pas de curseur personnalisé par défaut (G11).
+// APPARENCE : tokens.css et base.css (remplaçables), `fond` de page, slot « head » (polices préchargées, styles).
+import SEO, { type SEOProps } from '../components/SEO.astro';
+import EnTete from '../components/EnTete.astro';
+import PiedSite from '../components/PiedSite.astro';
+import M1 from '../components/mouvement/M1.astro';
+import M2 from '../components/mouvement/M2.astro';
+import { site } from '../data/site';
+import { liens as liensDefaut, action as actionDefaut } from '../data/navigation';
+import { asset } from '../lib/url';
+import type { CodeM } from '../data/types';
+import type { LienNav, Action } from '../components/EnTete.astro';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/d15.css';
+import titre from '../assets/fonts/bodoni-moda-400_500-normal.woff2?url';
+import texte from '../assets/fonts/supreme-400-normal.woff2?url';
+
+interface Props extends SEOProps {
+  motion?: CodeM;
+  /** M3 seulement : défilement doux Lenis (jamais si V3 est essentiel). */
+  lenis?: boolean;
+  fond?: 'clair' | 'sombre' | 'accent';
+  liens?: LienNav[];
+  action?: Action | null;
+}
+const { motion = site.motion, lenis = false, fond = 'clair', liens = liensDefaut, action = actionDefaut, ...seo } = Astro.props;
+const v3Essentiel = site.parcours?.some((p) => p.code === 'V3' && p.essentiel) ?? false;
+const animer = motion !== 'M0';
+---
+<!doctype html>
+<html lang="fr-BE" data-fond={fond} data-motion-code={motion}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SEO {...seo} />
+    <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#F2EDE3" />
+    <link rel="preload" href={titre} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={texte} as="font" type="font/woff2" crossorigin />
+    {animer && (
+      <script is:inline>
+        document.documentElement.classList.add('js');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+      </script>
+    )}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="evitement" href="#main">Aller au contenu</a>
+    <EnTete liens={liens} action={action} fond={fond} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <PiedSite liens={liens} fond={fond} />
+    {motion === 'M1' && <M1 />}
+    {(motion === 'M2' || motion === 'M3') && <M2 lenis={motion === 'M3' && lenis && !v3Essentiel} />}
+  </body>
+</html>

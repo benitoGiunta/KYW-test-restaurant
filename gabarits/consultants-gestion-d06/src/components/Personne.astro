@@ -1,0 +1,28 @@
+---
+// Une personne de l'équipe (G23). Avec une photo présente dans src/photos/ : portrait + légende.
+// Sans photo : UNE LIGNE DE TEXTE (nom, rôle, détail), jamais d'initiales, de silhouette, d'icône ni de cadre vide.
+// APPARENCE libre ; garantie : aucun substitut visuel. `as` permet de l'insérer dans une liste (<li>).
+import type { Personne } from '../data/types';
+import Photo from './Photo.astro';
+
+interface Props { personne: Personne; sizes?: string; as?: 'div' | 'li'; class?: string; alt?: string; prioritaire?: boolean }
+const { personne: p, sizes = '(min-width: 1024px) 25vw, 50vw', as: Balise = 'div', class: classe, alt, prioritaire = false } = Astro.props;
+const fichiers = import.meta.glob('../photos/**/*.{jpg,jpeg,png,webp,avif}');
+const aPhoto = Boolean(p.photo && fichiers[`../${p.photo}`]);
+---
+{aPhoto ? (
+  <Balise class:list={['personne', 'personne--portrait', classe]}>
+    <figure>
+      <Photo src={p.photo} alt={alt ?? `Portrait de ${p.nom}`} sizes={sizes} prioritaire={prioritaire} />
+      <figcaption>
+        <span class="personne__nom">{p.nom}</span>
+        {p.role && <span class="personne__role">{p.role}</span>}
+        {p.detail && <span class="personne__detail">{p.detail}</span>}
+      </figcaption>
+    </figure>
+  </Balise>
+) : (
+  <Balise class:list={['personne', 'personne--ligne', classe]}>
+    <p><span class="personne__nom">{p.nom}</span>{p.role && <span class="personne__role">{`, ${p.role}`}</span>}{p.detail && <span class="personne__detail">{`. ${p.detail}`}</span>}</p>
+  </Balise>
+)}

@@ -1,0 +1,42 @@
+---
+// Zone : première entrée publiée aux deux bords, puis les quatre entrées, le siège et les horaires.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Seuil from '../components/Seuil.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, adresseLigne, tel } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+const adresse = adresseLigne();
+const commune = e.adresse?.commune ?? null;
+---
+<Base title="Zone d’intervention" type="page" ariane={ariane}
+  description={fr(`La zone d'intervention ${de(e.nom)} : les communes et provinces où l'équipe réalise ses chantiers, et son siège.`)}>
+  <div class="enveloppe tete">
+    <FilAriane etapes={ariane} />
+    <Seuil gauche={commune ?? fr('Nos')} droite={fr(commune ? 'et environs' : 'chantiers')} variante={site.zone?.communes ? 'liste' : 'texte'}>
+      <p class="chapeau">{fr('Voici où l’équipe se déplace avec ses briques et ses blocs.')}</p>
+      {site.zone?.communes && <ul class="inclus" aria-label={fr('Zone d’intervention')}>{site.zone.communes.map((c) => <li>{c}</li>)}</ul>}
+    </Seuil>
+  </div>
+  <section class="bande blanc">
+    <div class="enveloppe septcinq haut">
+      <div class="pile">
+        <h2 class="titre2">{fr('Le point de départ')}</h2>
+        {adresse && <address class="numero-adresse">{adresse}</address>}
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        <a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a>
+      </div>
+      <Horaires />
+    </div>
+  </section>
+  {site.services && (
+    <section class="bande nuit">
+      <div class="enveloppe">
+        <h2 class="titre2">{fr('Ce que nous venons faire')}</h2>
+        <ul class="titres">{site.services.map((s) => <li><a href={u(`/services/${s.id}/`)}><span>{s.nom}</span>{s.resume && <span>{s.resume}</span>}</a></li>)}</ul>
+      </div>
+    </section>
+  )}
+</Base>

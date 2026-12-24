@@ -1,0 +1,124 @@
+---
+// Accueil : h1, grand panneau et ligne des bureaux, opérations, deux familles, associés, affiliations, entretien.
+import Base from '../layouts/Base.astro';
+import LigneBureaux from '../components/LigneBureaux.astro';
+import Operation from '../components/Operation.astro';
+import Photo from '../components/Photo.astro';
+import { site, e, tel } from '../data/site';
+import { cabinet, consultants, references, expertises, premierEntretien } from '../data/metier';
+import { autresBureaux, enMots } from '../data/bureaux';
+import { familleVoix } from '../data/voix';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+
+const rue = e.adresse?.rue ?? '';
+const [voie] = rue.split(',');
+const lieu = voie.charAt(0).toLowerCase() + voie.slice(1);
+const associes = consultants.filter((c) => c.role === 'Associé' && c.photo);
+const chiffre = cabinet.chiffres?.[0];
+---
+<Base title={fr(`Transmission d’entreprise à ${e.adresse?.commune}`)} image={associes[0]?.photo}
+  description={fr(`${e.nom}, ${rue} à ${e.adresse?.commune} : cession, acquisition, transmission familiale et finance d’entreprise pour les PME.`)}>
+  <div class="enveloppe accueil__tete">
+    <h1>{fr(`Transmission d’entreprise, ${lieu} à ${e.adresse?.commune}`)}</h1>
+    <div class="accueil__chapo">
+      {site.zone?.note && <p>{fr(`${rue}, et ${enMots(autresBureaux)} autres bureaux : ${e.nom} accompagne les PME de ${site.zone.note}.`)}</p>}
+      <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+    </div>
+  </div>
+
+  <LigneBureaux />
+
+  <section class="section" aria-labelledby="titre-operations">
+    <div class="enveloppe">
+      <h2 class="section__titre" id="titre-operations">{fr('Des opérations accompagnées')}</h2>
+      <div class="trois">
+        {references.slice(0, 3).map((r) => <Operation cas={r} />)}
+      </div>
+      {chiffre && <p class="accueil__chiffre">{fr(`${chiffre.valeur} ${chiffre.libelle}, chiffre déclaré par le cabinet.`)}</p>}
+      <p><a class="lien" href={u('/etudes-de-cas/')}>Toutes les études de cas</a></p>
+    </div>
+  </section>
+
+  {cabinet.familles_services && (
+    <section class="section" aria-labelledby="titre-familles">
+      <div class="enveloppe">
+        <h2 class="section__titre" id="titre-familles">{fr('Deux familles de services')}</h2>
+        <div class="familles">
+          {cabinet.familles_services.map((f) => (
+            <div class="coiffe pile">
+              <h3>{f.titre}</h3>
+              {familleVoix[f.titre] && <p>{familleVoix[f.titre]}</p>}
+              <ul class="liste-filets">
+                {f.expertises.map((id) => expertises.find((x) => x.id === id)).map((x) => x && (
+                  <li><a class="lien" href={u(`/expertises/${x.id}/`)}>{x.nom}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {associes.length > 0 && (
+    <section class="section" aria-labelledby="titre-associes">
+      <div class="enveloppe">
+        <h2 class="section__titre" id="titre-associes">{fr('Les associés')}</h2>
+        <ul class="associes">
+          {associes.map((c) => (
+            <li>
+              <figure>
+                <div class="associes__cadre"><Photo src={c.photo} alt={fr(`Portrait en noir et blanc ${de(c.nom)}, associé chez ${e.nom}`)} sizes="(min-width: 640px) 26rem, 92vw" /></div>
+                <figcaption><strong>{c.nom}</strong> <span class="discret">{c.role}</span></figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+        <p><a class="lien" href={`${u('/cabinet/')}#equipe`}>Toute l’équipe</a></p>
+      </div>
+    </section>
+  )}
+
+  {(cabinet.affiliations || cabinet.partenaires) && (
+    <section class="section" aria-labelledby="titre-reseaux">
+      <div class="enveloppe deux">
+        <h2 class="section__titre" id="titre-reseaux">{fr('Affiliations et partenaires')}</h2>
+        <dl class="liste-filets appartenances">
+          {cabinet.affiliations && <div><dt class="discret">Affiliations</dt><dd>{cabinet.affiliations.join(', ')}</dd></div>}
+          {cabinet.partenaires && <div><dt class="discret">Partenaires</dt><dd>{cabinet.partenaires.join(', ')}</dd></div>}
+        </dl>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="titre-entretien">
+    <div class="enveloppe deux">
+      <h2 class="section__titre" id="titre-entretien">{cabinet.contact_invitation?.titre ?? 'Premier entretien'}</h2>
+      <div class="pile">
+        {cabinet.contact_invitation?.texte && <p class="chapeau">{cabinet.contact_invitation.texte}</p>}
+        {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+          {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .accueil__tete { padding-block: calc(var(--u) * 2) calc(var(--u) * 2); }
+  .accueil__tete h1 { max-width: 19em; }
+  .accueil__chapo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--u) calc(var(--u) * 3); margin-top: calc(var(--u) * 1.5); }
+  .accueil__chapo p { max-width: 52ch; font-size: var(--t-m); line-height: 1.4; }
+  .accueil__chiffre { margin-top: calc(var(--u) * 4); padding-block: var(--u); border-block: 1px solid var(--c-ligne); max-width: none; font-size: var(--t-m); }
+  .accueil__chiffre + p { margin-top: var(--u); }
+  .familles { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4) calc(var(--u) * 3); align-items: start; }
+  @media (min-width: 720px) { .familles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .associes { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 3); margin-bottom: var(--u); }
+  @media (min-width: 640px) { .associes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .associes__cadre :global(img) { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 24%; }
+  .associes figcaption { display: grid; padding-top: var(--u); }
+  .appartenances > div { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: var(--u); padding-block: var(--u); }
+</style>

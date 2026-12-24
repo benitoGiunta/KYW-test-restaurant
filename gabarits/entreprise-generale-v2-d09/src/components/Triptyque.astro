@@ -1,0 +1,157 @@
+---
+// Vrai triptyque à volets : panneau central et deux volets de même hauteur, larges de sa moitié, articulés à la jonction.
+// CSS en position ouverte ; --a est l'angle d'ouverture depuis la position fermée (0deg fermé, 180deg à plat).
+// La phase « signature » anime --a sur .trip ; sans JS, en mouvement réduit ou sans 3D, les volets restent ouverts.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+import { site } from '../data/site';
+import { legende, plafondPhoto, type Jeu } from '../data/d09';
+import { fr } from '../lib/fr';
+
+interface Props {
+  id: string;
+  jeu: Jeu;
+  etat?: 'entrouvert' | 'ouvert' | 'ferme';
+  /** Nom affiché sous le triptyque, à côté du bouton. */
+  nom?: string | null;
+  /** Largeur maximale du triptyque en px. */
+  largeur?: number;
+  prioritaire?: boolean;
+  survol?: boolean;
+  legendes?: boolean;
+}
+const { id, jeu, etat = 'entrouvert', nom = null, largeur = 1152, prioritaire = false, survol = false, legendes = true } = Astro.props;
+const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.webp', { eager: true });
+const panneaux = jeu.photos.map((src, i) => {
+  const meta = fichiers[`../${src}`]?.default;
+  const part = i === 1 ? 0.5 : 0.25;
+  // Recadrage « cover » dans un panneau central 3:2 : largeur d'image nécessaire = facteur × largeur du triptyque.
+  const facteur = Math.max(part, meta ? meta.width / meta.height / 3 : part);
+  return { src, facteur, max: Math.floor(plafondPhoto(src) / facteur) };
+});
+const w = Math.min(largeur, ...panneaux.map((p) => p.max));
+const sizes = (f: number) => `(max-width: 699px) ${Math.ceil(f * 140)}vw, ${Math.ceil(f * w)}px`;
+const largeurs = [320, 480, 640, 800, 1200];
+const [g, c, d] = panneaux;
+---
+<div class="trip" id={id} data-trip data-etat={etat} data-survol={survol ? '' : undefined} data-motion={etat === 'entrouvert' ? 'triptyque' : undefined} style={`max-width:${w}px`}>
+  <div class="trip__scene">
+    <div class="trip__long">
+      <div class="trip__rangee">
+        {[g, c, d].map((p, i) => i === 1 ? (
+          <div class="trip__centre" aria-hidden={etat === 'ferme' ? 'true' : undefined}>
+            <Photo src={p.src} sizes={sizes(p.facteur)} largeurs={largeurs} prioritaire={prioritaire} />
+          </div>
+        ) : (
+          <div class={`volet ${i === 0 ? 'volet--g' : 'volet--d'}`}>
+            <div class="volet__face"><Photo src={p.src} sizes={sizes(p.facteur)} largeurs={largeurs} /></div>
+            <div class="volet__dos"><span>{jeu.dos[i === 0 ? 0 : 1]}</span></div>
+          </div>
+        ))}
+      </div>
+      {legendes && etat !== 'ferme' && (
+        <ul class="trip__legendes">
+          {jeu.photos.map((src, i) => {
+            const l = legende(src);
+            return <li><p class="trip__pos">{[fr('Volet gauche'), fr('Panneau central'), fr('Volet droit')][i]}</p><p>{l.texte}</p>{l.realisation && <p class="trip__real">{l.realisation}</p>}</li>;
+          })}
+        </ul>
+      )}
+    </div>
+  </div>
+  {etat !== 'ferme' && (nom || etat === 'entrouvert') && (
+    <p class="trip__pied">
+      {nom && <span class="trip__nom">{nom}</span>}
+      {etat === 'entrouvert' && (
+        <button type="button" class="bouton trip__bouton" data-trip-bouton aria-expanded="false" aria-controls={id} data-ouvrir="Ouvrir" data-fermer="Refermer">Ouvrir</button>
+      )}
+    </p>
+  )}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-trip]').forEach((trip) => {
+    const b = trip.querySelector<HTMLButtonElement>('[data-trip-bouton]');
+    const scene = trip.querySelector<HTMLElement>('.trip__scene')!;
+    const poser = (ouvert: boolean) => {
+      trip.classList.toggle('est-ouvert', ouvert);
+      if (!b) return;
+      b.setAttribute('aria-expanded', String(ouvert));
+      b.textContent = ouvert ? b.dataset.fermer! : b.dataset.ouvrir!;
+      scene.scrollLeft = ouvert ? (scene.scrollWidth - scene.clientWidth) / 2 : 0;
+    };
+    // Geste du visiteur : il reprend la main sur le scrub (motion/triptyque.ts) et la transition CSS revient.
+    const manuel = (ouvert: boolean) => {
+      trip.dataset.manuel = '';
+      trip.classList.remove('trip--scrub');
+      trip.style.removeProperty('--a');
+      poser(ouvert);
+    };
+    b?.addEventListener('click', () => manuel(!trip.classList.contains('est-ouvert')));
+    // 390 : la rangée défile à l'horizontale, les légendes empilées restent dans la fenêtre.
+    const legendes = trip.querySelector<HTMLElement>('.trip__legendes');
+    if (legendes) scene.addEventListener('scroll', () => { legendes.style.translate = `${scene.scrollLeft}px 0`; }, { passive: true });
+    trip.addEventListener('trip:etat', (e) => poser((e as CustomEvent<boolean>).detail));
+    if (trip.dataset.etat === 'ouvert') poser(true);
+    if (trip.dataset.etat === 'entrouvert') scene.addEventListener('click', () => { if (!trip.classList.contains('est-ouvert')) manuel(true); });
+  });
+</script>
+
+<style is:global>
+  .trip { container-type: inline-size; width: 100%; margin-inline: auto; --a: 180deg; }
+  .trip[data-etat='ferme'] { --a: 0deg; }
+  html.motion .trip[data-etat='entrouvert'] { --a: 60deg; }
+  html.motion .trip[data-etat='entrouvert'].est-ouvert { --a: 180deg; }
+  @media (hover: hover) { html.motion .trip[data-survol]:hover, html.motion .trip[data-survol]:focus-within { --a: 180deg; } }
+  .trip__scene { padding-block: 2.25rem 0; }
+  .trip__rangee { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); aspect-ratio: 3 / 1; perspective: 1600px; transform-style: preserve-3d; }
+  .trip__centre, .volet { position: relative; min-width: 0; min-height: 0; }
+  .trip__centre { grid-column: 2; grid-row: 1; background: var(--c-dos); }
+  .volet { grid-row: 1; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.3, 0.6, 0.2, 1); }
+  .volet--g { grid-column: 1; transform-origin: right center; transform: translateZ(1px) rotateY(calc(180deg - var(--a))); }
+  .volet--d { grid-column: 3; transform-origin: left center; transform: translateZ(1px) rotateY(calc(var(--a) - 180deg)); }
+  .volet__face, .volet__dos { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; }
+  .trip__centre img, .volet__face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .volet__dos { transform: rotateY(180deg); background: var(--c-dos); color: var(--c-chaux); display: grid; place-items: center; padding: 6%; text-align: center; border: 1px solid var(--c-ombre); }
+  .volet__dos span { font-family: var(--f-titre); font-weight: 600; font-size: clamp(1rem, 2.9cqi, 2rem); line-height: 1.15; text-wrap: balance; hyphens: auto; }
+  .trip--scrub .volet { transition: none; }
+  /* Le scrub pilote l'apparition : le masquage d'entrée du socle ne s'applique pas (image LCP au premier écran). */
+  html.motion .trip[data-motion]:not(.est-visible) { opacity: 1; translate: none; }
+  .volet--g .volet__dos { box-shadow: inset 14px 0 18px -14px var(--c-ombre); }
+  .volet--d .volet__dos { box-shadow: inset -14px 0 18px -14px var(--c-ombre); }
+  .trip__legendes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); margin-top: 2.25rem; font-size: 0.875rem; line-height: 1.35; }
+  .trip__legendes li { padding-inline: 0.5rem; min-width: 0; }
+  .trip__legendes li { transition: clip-path 0.5s cubic-bezier(0.3, 0.6, 0.2, 1); }
+  .trip__pos { display: none; }
+  .trip__real { color: var(--c-discret); font-weight: 600; }
+  /* Volets refermés sur le centre : la légende d'une photo encore cachée ne se montre pas. */
+  html.motion .trip[data-etat='entrouvert']:not(.est-ouvert) .trip__legendes li:not(:nth-child(2)) { clip-path: inset(0 0 100% 0); }
+  @media (hover: hover) { html.motion .trip[data-survol]:hover .trip__legendes li, html.motion .trip[data-survol]:focus-within .trip__legendes li { clip-path: none !important; } }
+  .trip__pied { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem 1.25rem; margin: 0.75rem auto 0; max-width: none; }
+  .trip__nom { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-m); }
+  html:not(.motion) .trip__bouton { display: none; }
+  @media (max-width: 699px) {
+    .trip__scene { overflow-x: auto; overflow-y: hidden; }
+    .trip__long { width: 140cqi; }
+    .volet__dos span { font-size: 1rem; }
+    /* Rangée défilable : les légendes suivent le défilement horizontal (translate posé par le script, pas de sticky),
+       empilées et repérées par leur place dans le retable ; aucune n'est coupée par le bord. */
+    .trip__legendes { font-size: 0.8125rem; width: 100cqi; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; margin-top: 1.25rem; }
+    .trip__pos { display: block; font-family: var(--f-titre); font-weight: 600; }
+    html.motion .trip[data-etat='entrouvert']:not(.est-ouvert) .trip__pos { display: none; }
+    html.motion .trip[data-etat='entrouvert']:not(.est-ouvert) .trip__long { --decal: 20cqi; }
+    html.motion .trip[data-etat='entrouvert']:not(.est-ouvert) .trip__legendes { margin-left: var(--decal); }
+    html.motion .trip[data-etat='entrouvert']:not(.est-ouvert) .trip__scene { overflow: hidden; }
+    html.motion .trip[data-etat='entrouvert']:not(.est-ouvert) .trip__legendes li:not(:nth-child(2)) { height: 0; overflow: hidden; }
+    html.motion .trip[data-etat='entrouvert']:not(.est-ouvert) .trip__long,
+    .trip[data-etat='ferme'] .trip__long { margin-left: -20cqi; }
+    .trip[data-etat='ferme'] .trip__scene { overflow: hidden; }
+    /* Ouvert à 390 : la rangée se feuillette volet par volet (aimant sur chaque panneau). */
+    .trip.est-ouvert .trip__scene, .trip[data-etat='ouvert'] .trip__scene { scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+    .volet--g { scroll-snap-align: start; }
+    .trip__centre { scroll-snap-align: center; }
+    .volet--d { scroll-snap-align: end; }
+  }
+  @supports not (transform-style: preserve-3d) { .trip .volet { transform: none !important; } .volet__dos { display: none; } }
+</style>

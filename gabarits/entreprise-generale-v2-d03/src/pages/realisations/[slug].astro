@@ -1,0 +1,62 @@
+---
+// Fiche : la ligne d'index agrandie en tête, le texte, puis une ligne par photo qui s'ouvre sur la photo.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Tete from '../../components/Tete.astro';
+import Ligne from '../../components/Ligne.astro';
+import Rang from '../../components/Rang.astro';
+import Invite from '../../components/Invite.astro';
+import { e } from '../../data/site';
+import { servicesDe, vignette } from '../../data/metier';
+import { realisations, rang, metaDe, photosDe, legendeCourte, cote, num, OUVERTURE } from '../../data/voix';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Realisation } from '../../data/types';
+
+export function getStaticPaths() {
+  return realisations.map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+interface Props { r: Realisation }
+const { r } = Astro.props;
+const suivante = realisations.length > 1 ? realisations[(realisations.indexOf(r) + 1) % realisations.length] : null;
+const services = servicesDe(r);
+const tete = r.slug === OUVERTURE.slug ? OUVERTURE.photo : vignette(r);
+const photos = photosDe(r, tete ?? undefined);
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={tete}
+  description={fr(`${r.titre}, une réalisation ${de(e.nom)} : les photos du chantier, ligne par ligne, et les travaux concernés.`)}>
+  <Tete titre={r.titre} ariane={ariane} num={rang(r)} meta={metaDe(r).join(' · ')}>
+    {r.texte && <p class="chapeau">{r.texte}</p>}
+  </Tete>
+
+  <ul class="index" data-lignes aria-label="Photos du chantier">
+    {photos.map((p, i) => {
+      const { ratio, max } = cote(p);
+      return (
+        <Ligne id={`photo-${i}`} num={num(i + 1)} titre={legendeCourte(p)} ouverte={i === 0}>
+          <figure class="vue" style={`--r:${ratio.toFixed(3)};--max:${max}px`}>
+            <Photo src={p} alt={legendeCourte(p)} sizes={max < 420 ? `${max}px` : '(min-width: 900px) 760px, calc(100vw - 2rem)'} largeurs={[200, 480, 800, 1200]} prioritaire={i === 0} />
+          </figure>
+        </Ligne>
+      );
+    })}
+  </ul>
+
+  {services.length > 0 && (
+    <section class="section">
+      <div class="large"><h2 class="section__titre">Les travaux que ce chantier a demandés</h2></div>
+      <ul class="index">
+        {services.map((s, i) => <Rang num={num(i + 1)} titre={s.nom} texte={s.inclus?.length ? fr(s.inclus.slice(0, 3).join(' · ')) : null} href={u(`/services/${s.id}/`)} />)}
+      </ul>
+    </section>
+  )}
+
+  <Invite titre={fr('Un projet du même ordre ?')} texte={fr('Dites-nous ce qui ressemble à votre cas, et ce qui s’en écarte.')} />
+
+  {suivante && (
+    <ul class="index index--suite">
+      <Rang num={rang(suivante)} titre={suivante.titre} meta="Ligne suivante" href={u(`/realisations/${suivante.slug}/`)} niveau="p" />
+    </ul>
+  )}
+</Base>

@@ -1,0 +1,37 @@
+---
+// Deux cartes : les services existants regroupés en deux portes d'entrée.
+import { VOIES } from '../data/d09';
+import { u } from '../lib/url';
+interface Props { cible?: 'ancre' | 'page' | 'choix' }
+const { cible = 'page' } = Astro.props;
+---
+<div class="voies">
+  {VOIES.map((v) => (
+    <div class="voie">
+      <h2>{v.titre}</h2>
+      <ul>
+        {v.services.map((s) => (
+          <li>
+            {cible === 'choix'
+              ? <button type="button" data-choix={s.nom} aria-pressed="false">{s.nom}</button>
+              : <a href={cible === 'ancre' ? `#s-${s.id}` : u(`/services/${s.id}/`)}>{s.nom}</a>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>
+<style>
+  .voies { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .voie { border: 1px solid var(--c-texte); padding: clamp(1.25rem, 2.5vw, 2rem); }
+  .voie { transition: box-shadow 0.3s ease; }
+  .voie:focus-within { box-shadow: inset 0 0 0 3px var(--c-texte); }
+  @media (hover: hover) { .voie:hover { box-shadow: inset 0 0 0 3px var(--c-texte); } }
+  h2 { font-size: var(--t-l); margin-bottom: 0.75rem; }
+  li { border-top: 1px solid var(--c-ligne); }
+  a, button { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 0.4rem 0.5rem; text-align: left; text-decoration: none; background: none; border: 0; cursor: pointer; }
+  @media (hover: hover) { a:hover, button:hover { text-decoration: underline; } }
+  a:focus-visible { text-decoration: underline; }
+  button[aria-pressed='true'] { background: var(--c-texte); color: var(--c-chaux); }
+  @media (min-width: 800px) { .voies { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

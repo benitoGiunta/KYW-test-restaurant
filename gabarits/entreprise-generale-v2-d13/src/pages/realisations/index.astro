@@ -1,0 +1,59 @@
+---
+// Les neuf réalisations, filtrées par la question de l'accueil réduite à un filtre.
+// Filtre en HTML d'abord : boutons radio + une règle CSS par type (:has) ; le script n'annonce que le compte.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import CarteRealisation from '../../components/CarteRealisation.astro';
+import { site, e } from '../../data/site';
+import { realisationsDe } from '../../data/metier';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const liste = site.realisations ?? [];
+const filtres = (site.services ?? []).map((s) => ({ s, n: realisationsDe(s).length })).filter((x) => x.n > 0);
+const nombre = (n: number) => (n > 1 ? `${n} réalisations` : `${n} réalisation`);
+const regles = filtres
+  .map(({ s }) => `[data-filtrable]:has(#type-${s.id}:checked) .carte:not([data-services~="${s.id}"]) { display: none; }`)
+  .join('\n');
+---
+<Base title="Réalisations" type="liste" ariane={ariane}
+  description={fr(`Les chantiers ${de(e.nom)} en photos : annexes, maison neuve, transformations, abords et intérieurs.`)}>
+  <style is:inline set:html={regles}></style>
+  <div data-filtrable>
+    <section class="section">
+      <div class="enveloppe pile">
+        <FilAriane etapes={ariane} />
+        <h1 class="tete"><span class="tete__accroche">{fr(`${liste.length} réalisations, en photos`)}</span>{fr('Quels travaux ?')}</h1>
+        {filtres.length > 1 && (
+          <fieldset class="filtre">
+            <legend class="sr-only">Filtrer les réalisations par type de travaux</legend>
+            <div class:list={['mosaique', 'mosaique--filtre', filtres.length === 6 && 'mosaique--sept']}>
+              {filtres.map(({ s, n }) => (
+                <label class="mosaique__bloc" for={`type-${s.id}`}>
+                  <input class="sr-only" type="radio" name="type" id={`type-${s.id}`} value={s.id} data-n={n} />
+                  {s.nom}<span class="mosaique__detail">{nombre(n)}</span>
+                </label>
+              ))}
+              <label class="mosaique__bloc" for="type-tout">
+                <input class="sr-only" type="radio" name="type" id="type-tout" value="" data-n={liste.length} checked />
+                Tout voir<span class="mosaique__detail">{nombre(liste.length)}</span>
+              </label>
+            </div>
+          </fieldset>
+        )}
+        <p class="sr-only" aria-live="polite" data-compte></p>
+      </div>
+    </section>
+    <section class="section section--suite">
+      <ul class="enveloppe cartes">{liste.map((r, i) => <CarteRealisation r={r} niveau={2} prioritaire={i === 0} />)}</ul>
+    </section>
+  </div>
+</Base>
+<script>
+  const compte = document.querySelector<HTMLElement>('[data-compte]');
+  document.querySelectorAll<HTMLInputElement>('.filtre input').forEach((r) =>
+    r.addEventListener('change', () => {
+      const n = Number(r.dataset.n);
+      if (compte) compte.textContent = n > 1 ? `${n} réalisations affichées` : `${n} réalisation affichée`;
+    }));
+</script>

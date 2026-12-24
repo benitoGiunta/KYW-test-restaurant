@@ -1,0 +1,117 @@
+---
+// Accueil : le registre est la page. Puis chiffre déclaré, deux familles, neuf cas, associés, premier entretien.
+import Base from '../layouts/Base.astro';
+import Registre from '../components/Registre.astro';
+import Photo from '../components/Photo.astro';
+import { e, tel } from '../data/site';
+import { cabinet, consultants, references, transactions, expertise, premierEntretien } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const associes = consultants.filter((c) => c.role === 'Associé');
+const commune = e.adresse?.commune;
+const source = (s: string | null) => s?.match(/https?:\/\/[^\s)]+/)?.[0] ?? null;
+---
+<Base type="accueil"
+  description={fr(`Le registre des ${transactions.length} opérations publiées par ${e.nom} : cessions, acquisitions et levées de fonds de PME, avec les cas détaillés.`)}>
+  <section class="section heros">
+    <div class="enveloppe">
+      <h1>{fr(`Cession et acquisition de PME${commune ? ` à ${commune}` : ''}`)}</h1>
+      <div class="heros__ligne">
+        <p>{fr(`${e.nom}, conseil en transmission et finance d’entreprise${cabinet.fondation ? ` depuis ${cabinet.fondation}` : ''} : le registre des opérations publiées par le cabinet.`)}</p>
+        <a class="bouton bouton--encre" href={u('/contact/')}>Demander un entretien</a>
+      </div>
+      <Registre filtres limite={10} />
+    </div>
+  </section>
+
+  {cabinet.chiffres?.length && (
+    <section class="section" data-motion="filet">
+      <div class="enveloppe">
+        {cabinet.chiffres.map((c) => (
+          <div class="chiffre folio">
+            <p class="chiffre__valeur">{c.valeur}</p>
+            <div>
+              <p class="mono">{c.libelle}</p>
+              <p class="note">{fr('Chiffre déclaré par le cabinet.')} {source(c.source) && <a class="lien" href={source(c.source)!} rel="noopener">{fr('Source : FUSACQ 2025')}</a>}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {cabinet.familles_services && (
+    <section class="section" data-motion="filet">
+      <div class="enveloppe folio">
+        <div class="folio__tete"><span class="folio__n" aria-hidden="true">f° 02</span><h2 class="section__titre">{fr('Deux métiers, un même dossier')}</h2></div>
+        <div class="colonnes familles">
+          {cabinet.familles_services.map((f) => (
+            <div>
+              <h3>{f.titre}</h3>
+              {f.texte && <p class="note" style="margin-block: 0.5rem 0.75rem">{f.texte}</p>}
+              <ul class="lignes">
+                {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => (
+                  <li><a class="lien" href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {references.length > 0 && (
+    <section class="section" data-motion="filet">
+      <div class="enveloppe folio">
+        <div class="folio__tete"><span class="folio__n" aria-hidden="true">f° 03</span><h2 class="section__titre">{fr(`Les cas racontés, au nombre de ${references.length}`)}</h2></div>
+        <ul class="lignes">
+          {references.map((r, k) => (
+            <li class="cas-lien">
+              <a href={u(`/etudes-de-cas/#${r.id}`)}>
+                <span class="note">{String(k + 1).padStart(2, '0')}</span>
+                <strong>{r.client}</strong>
+                <span>{transactions.find((t) => t.titre === r.titre)?.secteur}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {associes.length > 0 && (
+    <section class="section" data-motion="filet">
+      <div class="enveloppe folio">
+        <div class="folio__tete"><span class="folio__n" aria-hidden="true">f° 04</span><h2 class="section__titre">Les associés</h2></div>
+        <div>
+        <ul class="associes">
+          {associes.map((c) => (
+            <li>
+              <Photo src={`photos/recadrages/portrait-${c.id}.webp`} sizes="112px" class="vignette" largeurs={[112, 224, 336]} />
+              <p><strong>{c.nom}</strong><br />{c.role}</p>
+            </li>
+          ))}
+        </ul>
+        <p style="margin-top: var(--u)"><a class="lien mono" href={u('/cabinet/')}>{fr(`Les ${consultants.length} personnes du cabinet`)}</a></p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {cabinet.contact_invitation && (
+    <section class="section invitation" data-motion="filet">
+      <div class="enveloppe folio">
+        <div class="folio__tete"><span class="folio__n" aria-hidden="true">f° 05</span><h2 class="section__titre">{cabinet.contact_invitation.titre}</h2></div>
+        <div class="pile">
+        {cabinet.contact_invitation.phrase && <p>{cabinet.contact_invitation.phrase}</p>}
+        {!cabinet.contact_invitation.phrase && premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+          {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+        </div>
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

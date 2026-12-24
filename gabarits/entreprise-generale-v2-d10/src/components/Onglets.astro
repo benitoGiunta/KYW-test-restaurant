@@ -1,0 +1,44 @@
+---
+// Onglets en grand corps : l'actif passe en italique lichen et change la photo. Sans JS, tout est affiché.
+import Cliche from './Cliche.astro';
+import { fr } from '../lib/fr';
+export interface Onglet { titre: string; photo?: string | null; texte?: string | null; lien?: { href: string; libelle: string } | null }
+interface Props { items: Onglet[]; id: string; titresPhoto?: boolean; etiquettes?: boolean }
+const { items, id, etiquettes = false } = Astro.props;
+---
+<div class="onglets" data-onglets style={`--n:${items.length}`}>
+  {items.map((o, i) => (
+    <>
+      <h3 class="onglets__titre" style={`--i:${i + 1}`}>
+        <button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`${id}-${i}`}>{o.titre}</button>
+      </h3>
+      <div class="onglets__panneau" id={`${id}-${i}`} data-actif={i === 0 ? '' : undefined}>
+        {o.photo && <Cliche src={o.photo} etiquettes={etiquettes} />}
+        {o.texte && <p class="onglets__texte">{o.texte}</p>}
+        {o.lien && <p><a class="lien" href={o.lien.href}>{fr(o.lien.libelle)}</a></p>}
+      </div>
+    </>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-onglets]').forEach((bloc) => {
+    const boutons = [...bloc.querySelectorAll<HTMLButtonElement>('.onglets__titre button')];
+    const activer = (b: HTMLButtonElement) => boutons.forEach((x) => {
+      const oui = x === b;
+      x.setAttribute('aria-expanded', String(oui));
+      document.getElementById(x.getAttribute('aria-controls')!)?.toggleAttribute('data-actif', oui);
+    });
+    boutons.forEach((b, i) => {
+      b.addEventListener('click', () => activer(b));
+      b.addEventListener('keydown', (ev) => {
+        const pas = ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowUp' ? -1 : 0;
+        if (!pas) return;
+        ev.preventDefault();
+        const suivant = boutons[(i + pas + boutons.length) % boutons.length];
+        suivant.focus();
+        activer(suivant);
+      });
+    });
+  });
+</script>

@@ -1,0 +1,107 @@
+---
+// /cabinet : mosaïque complète des onze (parcours dépliable), fiche, atouts avec leur phrase, méthode (5 titres).
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Personne from '../components/Personne.astro';
+import { site, e, adresseLigne } from '../data/site';
+import { cabinet, consultants } from '../data/metier';
+import { fr, de, telHref } from '../lib/fr';
+import { temps } from '../data/temps';
+import { u } from '../lib/url';
+import { sujet } from '../data/sujet';
+const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
+const fiche = [
+  ['Fondation', cabinet.fondation ? String(cabinet.fondation) : null],
+  ['Forme', cabinet.forme],
+  ['BCE', cabinet.bce],
+  ['Siège', adresseLigne()],
+  ['Affiliations', cabinet.affiliations?.join(', ') ?? null],
+  ['Partenaires', cabinet.partenaires?.join(', ') ?? null],
+].filter((l): l is [string, string] => Boolean(l[1]));
+---
+<Base title="Le cabinet" type="a-propos" ariane={ariane} image={consultants[0]?.photo}
+  description={fr(`L’équipe du cabinet ${e.nom}, sa méthode en cinq temps et son identité : conseil en transmission et finance d’entreprise${cabinet.fondation ? ` depuis ${cabinet.fondation}` : ''}.`)}>
+  <div class="enveloppe entete-page pile">
+    <FilAriane etapes={ariane} />
+    <h1>Qui vous accompagne</h1>
+    {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
+    {cabinet.approche?.map((p) => <p>{p}</p>)}
+  </div>
+
+  <section class="mosaique" aria-label={fr('L’équipe')} id="equipe">
+    <ul class="mo mo--parcours">
+      {consultants.map((c) => (
+        <li class="membre" id={c.id}>
+          <div class="membre__photo"><Personne personne={{ nom: c.nom, role: c.role, detail: null, photo: c.photo, email: null }} alt={sujet(c.photo)} sizes="200px" /></div>
+          {c.parcours && (
+            <details>
+              <summary>Parcours<span class="sr-only">{` ${de(c.nom)}`}</span></summary>
+              <div class="pile">
+                {c.parcours.split(/\n+/).map((p) => <p>{p}</p>)}
+                {c.certifications && <p>{c.certifications.join(', ')}</p>}
+                {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}
+                <ul>
+                  {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{c.telephone}</a></li>}
+                  {c.email && <li><a class="lien" href={`mailto:${c.email}`}>{c.email}</a></li>}
+                  {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener">LinkedIn</a></li>}
+                </ul>
+              </div>
+            </details>
+          )}
+        </li>
+      ))}
+      <li class="membre membre--action"><a href={u('/contact/')}>Demander un entretien</a></li>
+    </ul>
+  </section>
+
+  {cabinet.atouts && cabinet.atouts_intro && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{cabinet.atouts_intro}</h2>
+        <ul class="cases">{cabinet.atouts.map((x, i) => <li style={`--n:${i < 3 ? 4 : 6}`}>{x}</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {site.methode && (
+    <section class="section" id="methode">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">Cinq temps, dans cet ordre</h2>
+        <ol class="temps">{site.methode.map((m, i) => <li><h3>{m.titre}</h3>{temps[i] && <p>{temps[i]}</p>}</li>)}</ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">La fiche du cabinet</h2>
+      <dl class="fiche">{fiche.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .mo--parcours { grid-auto-rows: auto; gap: 1.5rem 0; }
+  .membre { min-width: 0; scroll-margin-top: calc(var(--entete-h) + 1rem); }
+  .membre__photo { max-width: 200px; }
+  .membre__photo :global(figure) { display: grid; margin: 0; }
+  .membre__photo :global(img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+  .membre__photo :global(figcaption) { display: grid; padding: 0.5rem 0.5rem 0; }
+  summary { display: flex; align-items: center; min-height: 44px; padding-inline: 0.5rem; text-decoration: underline; color: var(--c-accent); }
+  details > div { padding: 0 0.5rem; font-size: var(--t-petit); overflow-wrap: anywhere; }
+  .membre:has(details[open]) { grid-column: span 2; }
+  @media (min-width: 640px) { .membre:has(details[open]) { grid-column: span 3; } details > div { font-size: 0.9375rem; } }
+  .membre--action { display: flex; }
+  .membre--action a { display: flex; align-items: flex-end; width: 100%; min-height: 12rem; padding: 1rem; background: var(--c-accent); color: var(--c-sur-accent); font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.15; }
+  .temps { display: grid; counter-reset: t; }
+  .temps li { display: grid; gap: 0.5rem; padding-block: 1.25rem; border-top: 1px solid var(--c-ligne); }
+  .temps h3 { font-size: var(--t-l); }
+  @media (min-width: 800px) { .temps li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; } }
+  .fiche { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem; }
+  .fiche dt { color: var(--c-discret); font-size: var(--t-petit); }
+</style>
+<script>
+  const ouvrir = () => document.getElementById(location.hash.slice(1))?.querySelector('details')?.setAttribute('open', '');
+  ouvrir();
+  addEventListener('hashchange', ouvrir);
+</script>

@@ -1,0 +1,64 @@
+---
+// Zone : les entrées empilées en capitales condensées comme le titre d'ouverture (la commune du siège soulignée
+// brique), réponse de la FAQ, siège et horaires, services, question « joindre ».
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Faq from '../components/Faq.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, adresseLigne, tel } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+const adresse = adresseLigne();
+const commune = e.adresse?.commune ?? null;
+const questions = site.faq?.filter((q) => /suit le chantier|vous joindre/i.test(q.q)) ?? [];
+const reponse = site.faq?.find((q) => /intervenez/i.test(q.q))?.r ?? null;
+const entrees = (site.zone?.communes ?? []).map((c) => {
+  const i = commune ? c.indexOf(commune) : -1;
+  return i < 0 ? { avant: c, ville: null, apres: '' } : { avant: c.slice(0, i), ville: commune, apres: c.slice(i + (commune?.length ?? 0)) };
+});
+---
+<Base title="Zone d’intervention" type="page" ariane={ariane}
+  description={fr(`La zone d'intervention ${de(e.nom)} : les communes et provinces où l'équipe réalise ses chantiers, et son siège.`)}>
+  <section class="section zone">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>Zone d’intervention</h1>
+      {entrees.length > 0 && (
+        <ol class="zones">
+          {entrees.map((z, i) => <li><span class="coord">{String(i + 1).padStart(2, '0')}</span><span class="cond">{z.avant}{z.ville && <span class="mot-ville">{z.ville}</span>}{z.apres}</span></li>)}
+        </ol>
+      )}
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe deux">
+      <div class="pile">
+        {reponse && <p class="zone__reponse">{reponse}</p>}
+        {adresse && <div><span class="coord">Siège</span><address>{adresse}</address></div>}
+        <Horaires />
+        <div class="actions">
+          {tel && <a class="bouton bouton--principal" href={tel.href}>Appeler le {tel.texte}</a>}
+          <a class="bouton" href={u('/devis/')}>Décrire mon projet</a>
+        </div>
+      </div>
+      {site.services && (
+        <nav class="pile" aria-label="Services">
+          <h2 class="coord">Ce qu’on vient faire</h2>
+          <ul class="filets">{site.services.map((s) => <li><a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a>{s.resume && <span class="discret"> {s.resume}</span>}</li>)}</ul>
+        </nav>
+      )}
+    </div>
+  </section>
+  {questions.length > 0 && <section class="section"><div class="enveloppe deux"><Faq items={questions} /></div></section>}
+</Base>
+<style>
+  .zone h1 { font-size: var(--t-xl); }
+  .zones { margin-top: 1.5rem; }
+  .zones li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: center; border-top: 1px solid var(--c-ligne); padding-block: 0.4rem 0.2rem; }
+  .zones li:last-child { border-bottom: 1px solid var(--c-ligne); }
+  .zones .cond { font-size: clamp(2rem, 9vw, 3.5rem); }
+  .discret { color: var(--c-discret); font-size: 0.875rem; }
+  .zone__reponse { font-size: var(--t-m); max-width: 40ch; }
+  @media (min-width: 1024px) { .zones .cond { font-size: clamp(3.5rem, 5.6vw, 5.25rem); } .zones li { grid-template-columns: 4rem minmax(0, 1fr); } }
+</style>

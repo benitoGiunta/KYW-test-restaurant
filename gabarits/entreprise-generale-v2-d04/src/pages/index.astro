@@ -1,0 +1,66 @@
+---
+// Accueil : façade (photo + enseigne), collage des annexes, services, réalisations, engagements, devis court.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Enseigne from '../components/Enseigne.astro';
+import Orbite from '../components/Orbite.astro';
+import Cartes from '../components/Cartes.astro';
+import Vue from '../components/Vue.astro';
+import Formulaire from '../components/Formulaire.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { PHOTOS, CTA, enseigne, accrocheMetier, sousTitre, legendeVue, largeurMax, realisationDe } from '../data/gabarit';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ouverture = PHOTOS.ouverture;
+const champs = parcoursPrincipal()?.formulaire?.filter((c) => c.obligatoire) ?? [];
+---
+<Base type="accueil" surPhoto image={ouverture} faq={site.faq}
+  description={fr(`${e.nom} : ${accrocheMetier.toLowerCase().replace('malonne', 'Malonne')}. Annexes, garages, toitures plates et bardage bois.`)}>
+  <section class="facade" aria-label="Ouverture">
+    <figure class="facade__photo" style={`--max:${largeurMax(ouverture)}px`}>
+      <Photo src={ouverture} sizes="(min-width: 1400px) 1400px, 100vw" prioritaire position="50% 60%" />
+      <figcaption class="cartouche">{realisationDe(ouverture)?.titre}<span class="sr-only">{' : '}{legendeVue(ouverture)}</span></figcaption>
+    </figure>
+    <Enseigne titre={enseigne} accroche={accrocheMetier} texte={sousTitre}>
+      <a class="bouton bouton--creme" href={u('/devis/')}>{CTA}</a>
+    </Enseigne>
+  </section>
+
+  <Orbite />
+
+  {site.services && (
+    <Cartes id="services" titre={fr('Ce que l’équipe prend en main')}
+      cartes={site.services.map((s) => ({ titre: s.nom, texte: s.resume, href: u(`/services/${s.id}/`) }))}>
+      <Vue src={PHOTOS.services} sizes="(min-width: 1024px) 52vw, 100vw" ratio="4 / 3" />
+    </Cartes>
+  )}
+
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre">Dehors aussi</h2>
+      <div class="trio" data-motion>{PHOTOS.accueil.map((p) => <Vue src={p} sizes="(min-width: 900px) 32vw, 100vw" ratio="4 / 5" />)}</div>
+      <p class="suite"><a class="bouton" href={u('/realisations/')}>Voir les réalisations</a></p>
+    </div>
+  </section>
+
+  {site.engagements && (
+    <section class="section engagements" aria-labelledby="engagements-titre">
+      <div class="enveloppe">
+        <h2 class="sr-only" id="engagements-titre">Nos engagements</h2>
+        <ul class="ligne" data-motion>{site.engagements.map((x) => <li>{x.titre}</li>)}</ul>
+        <p class="suite"><a class="lien" href={u('/entreprise/')}>{fr(`Qui se cache derrière le nom ${enseigne}`)}</a></p>
+      </div>
+    </section>
+  )}
+
+  <section class="section devis-court">
+    <div class="enveloppe deux">
+      <div class="pile" data-motion>
+        <h2 class="section__titre">Votre projet, en quatre lignes</h2>
+        <p class="chapeau">{fr('Type de travaux, commune, nom et téléphone suffisent pour commencer.')}</p>
+        {tel && <p><a class="grand-tel" href={tel.href}>{tel.texte}</a></p>}
+      </div>
+      {champs.length > 0 && <Formulaire champs={champs} envoyer={fr('Envoyer ma demande de devis')} />}
+    </div>
+  </section>
+</Base>

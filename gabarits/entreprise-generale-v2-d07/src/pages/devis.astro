@@ -1,0 +1,90 @@
+---
+// Parcours essentiel : la maison est le premier champ (la partie touchée remplit « Type de travaux »), puis le formulaire.
+import Base from '../layouts/Base.astro';
+import Maison from '../components/Maison.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { PARTIES, serviceDe } from '../data/parties';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
+const adresse = adresseLigne();
+// Les textes de la méthode sont redits ici pour l'après-demande (aucune phrase reprise de l'accueil).
+const suite = ['On part de ce que vous voulez changer chez vous.', 'Un chiffrage gratuit, poste après poste.', 'Eric Depasse suit les travaux sur place, jour après jour.'];
+---
+<Base title="Décrire mon projet" type="contact" ariane={ariane}
+  description={fr(`Demandez un devis à l'équipe ${de(e.nom)} : partie de la maison, commune, surface, budget et échéance de votre projet.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Décrire mon projet</h1>
+      <p class="chapeau">{fr('Commencez par le dessin : quelle partie de la maison voulez-vous changer ?')}</p>
+    </div>
+    <div class="enveloppe devis">
+      <div class="pile">
+        <fieldset class="devis__maison" data-devis-maison>
+          <legend class="sr-only">La partie de la maison concernée</legend>
+          <Maison interactif />
+          <ul class="devis__parties">
+            {PARTIES.map((x) => (
+              <li><button type="button" class:list={['devis__bouton', `aplat--${x.id}`]} data-choix={x.id} aria-pressed="false"><strong>{x.num}</strong> {x.nom}</button></li>
+            ))}
+          </ul>
+        </fieldset>
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande" photosEnReponse />}
+      </div>
+      <aside class="pile" aria-label="Autres moyens de contact">
+        <h2 class="section__titre">{fr('De vive voix')}</h2>
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        <Horaires />
+      </aside>
+    </div>
+  </section>
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Après votre demande')}</h2>
+        <ol class="filets">{site.methode.map((m, i) => <li><h3>{`${i + 1}. ${m.titre}`}</h3><p>{fr(suite[i] ?? '')}</p></li>)}</ol>
+      </div>
+    </section>
+  )}
+</Base>
+
+<script define:vars={{ services: PARTIES.map((x) => ({ id: x.id, nom: serviceDe(x)?.nom ?? '' })) }} is:inline>
+  (() => {
+    const bloc = document.querySelector('[data-devis-maison]');
+    const select = document.querySelector('select[name="type_travaux"]');
+    if (!bloc || !select) return;
+    const marquer = (id) => {
+      bloc.querySelectorAll('[data-zone]').forEach((z) => { z.classList.toggle('est-actif', z.dataset.zone === id); z.setAttribute('aria-pressed', String(z.dataset.zone === id)); });
+      bloc.querySelectorAll('[data-pastille]').forEach((n) => n.classList.toggle('est-actif', n.dataset.pastille === id));
+      bloc.querySelectorAll('[data-choix]').forEach((b) => { b.classList.toggle('est-actif', b.dataset.choix === id); b.setAttribute('aria-pressed', String(b.dataset.choix === id)); });
+    };
+    const choisir = (id) => {
+      const s = services.find((x) => x.id === id);
+      if (!s) return;
+      select.value = s.nom;
+      select.dispatchEvent(new Event('input', { bubbles: true }));
+      marquer(id);
+    };
+    bloc.addEventListener('click', (ev) => { const c = ev.target.closest('[data-zone], [data-choix]'); if (c) choisir(c.dataset.zone || c.dataset.choix); });
+    bloc.addEventListener('keydown', (ev) => { const z = ev.target.closest('[data-zone]'); if (z && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); choisir(z.dataset.zone); } });
+    select.addEventListener('change', () => marquer(services.find((x) => x.nom === select.value)?.id));
+    choisir(new URLSearchParams(location.search).get('partie'));
+  })();
+</script>
+
+<style>
+  .devis { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); align-items: start; margin-top: calc(var(--u) * 3); }
+  .devis > * { min-width: 0; }
+  .devis__maison { border: 0; margin: 0; padding: 0; min-width: 0; max-width: 40rem; }
+  .devis__parties { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block: var(--u) calc(var(--u) * 2); }
+  .devis__bouton { min-height: 44px; padding: 0.3rem 0.7rem; border: 1.5px solid var(--c-texte); border-radius: 8px; background: var(--c-papier); color: var(--c-texte); font-size: var(--t-petit); cursor: pointer; }
+  .devis__bouton.est-actif { background: var(--aplat); color: var(--aplat-texte); }
+  @media (min-width: 900px) { .devis { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } }
+</style>

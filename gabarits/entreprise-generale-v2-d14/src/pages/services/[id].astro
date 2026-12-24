@@ -1,0 +1,90 @@
+---
+// « J'ai [inclus]. » : la phrase réduite aux inclus du service ; dessous résumé, photos liées, capacité, FAQ.
+import Base from '../../layouts/Base.astro';
+import PhraseTrou from '../../components/PhraseTrou.astro';
+import PhotoLegendee from '../../components/PhotoLegendee.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Faq from '../../components/Faq.astro';
+import { site, e, tel } from '../../data/site';
+import { realisationsDe, enCours, sujet } from '../../data/metier';
+import { phraseInclus, capacitesDe, minuscule, photoInclus } from '../../data/situations';
+import Photo from '../../components/Photo.astro';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Service } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+interface Props { s: Service }
+const { s } = Astro.props;
+const liees = realisationsDe(s);
+const photosService = liees.flatMap((r) => (r.photos ?? []).filter((p) => site.actifs[p]?.services?.includes(s.id)));
+const chantierDe = (p: string) => liees.find((r) => r.photos?.includes(p)) ?? null;
+const items = (s.inclus ?? []).map((inclus, i) => {
+  const vu = photoInclus(inclus, photosService);
+  return { cle: String(i), inclus, libelle: fr(phraseInclus(inclus) ?? minuscule(inclus)), vu, chantier: vu ? chantierDe(vu) : null };
+});
+const photos = realisationsDe(s)
+  .flatMap((r) => (r.photos ?? []).filter((p) => site.actifs[p]?.services?.includes(s.id)).sort((a, b) => Number(enCours(a)) - Number(enCours(b))).slice(0, 2).map((p) => ({ p, r })))
+  .sort((a, b) => Number(enCours(a.p)) - Number(enCours(b.p))).slice(0, 4);
+const capacites = capacitesDe(s.id);
+const questions = site.faq?.filter((q) => /gratuit|suit le chantier/i.test(q.q)) ?? null;
+const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
+---
+<Base title={s.nom} type="service" ariane={ariane} image={s.photo} faq={questions} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} par ${e.nom}, à ${e.adresse?.commune} : ce que le service comprend, des photos de chantiers et la demande à préparer.`)}>
+  <section class="ouverture">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <PhraseTrou variante="page" groupe="s" accroche={s.nom} debut="J’ai" liste="Les travaux compris" items={items.map(({ cle, libelle }) => ({ cle, libelle }))} />
+      <div class="sous-phrase" aria-live="polite">
+        {items.map((x, n) => (
+          <div class:list={['sous-phrase', { 'est-choisie': n === 0 }]} style="margin:0" data-groupe="s" data-reponse={x.cle}>
+            <a class="bouton bouton--principal" href={u(`/devis/?service=${s.id}&inclus=${x.cle}`)}>Préparer ma demande</a>
+            {x.vu && x.chantier ? (
+              <div class="inclus-vu">
+                <Photo src={x.vu} sizes="120px" alt="" />
+                <p>{sujet(x.vu)}{'. '}{fr('Vu sur ')}<a href={u(`/realisations/${x.chantier.slug}/`)}>{minuscule(x.chantier.titre)}</a>.</p>
+              </div>
+            ) : <p>{fr(`Compris dans « ${s.nom} ».`)}</p>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="reponses">
+    <div class="enveloppe deux">
+      <div class="pile">
+        <h2 class="section__titre">{fr('Ce qui est compris')}</h2>
+        {s.resume && <p class="chapeau">{fr(`${s.nom} : ${minuscule(s.resume)}`)}</p>}
+        <ul class="inclus">{items.map((x) => <li><strong>{fr(`J’ai ${x.libelle}`)}</strong>{'\u00A0: '}{minuscule(x.inclus)}.</li>)}</ul>
+      </div>
+      {capacites.length > 0 && (
+        <div class="pile">
+          <h3>{fr('Capacité enregistrée à la BCE')}</h3>
+          <ul class="inclus">{capacites.map((c) => <li>{c}</li>)}</ul>
+          {tel && <p><a class="lien" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        </div>
+      )}
+    </div>
+  </section>
+  {liees.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(liees.length > 1 ? `Vu sur ${liees.length} chantiers` : 'Vu sur un chantier')}</h2>
+        {liees.map((r) => {
+          const ph = photos.filter((x) => x.r.slug === r.slug).map((x) => x.p);
+          return (
+            <div class="chantier-lie">
+              <h3><a class="lien" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>
+              {r.texte && <p>{r.texte}</p>}
+              {ph.length > 0 && <ul class="rang-photos">{ph.map((p) => <li style={`--max:${/renovation-/.test(p) ? 360 : /sanitaire-/.test(p) ? 480 : 640}px`}><PhotoLegendee src={p} etape={fr(enCours(p) ? 'Pendant le chantier' : 'Travail fini')} sizes={`(min-width: 700px) ${/renovation-/.test(p) ? 360 : /sanitaire-/.test(p) ? 480 : 400}px, 92vw`} /></li>)}</ul>}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  )}
+  <section class="section"><div class="enveloppe"><Faq items={questions} /></div></section>
+</Base>

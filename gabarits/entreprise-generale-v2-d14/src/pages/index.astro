@@ -1,0 +1,122 @@
+---
+// Accueil « Vous avez » : la phrase à trou, la réponse recomposée, les six services, six réalisations, la zone, le téléphone.
+import Base from '../layouts/Base.astro';
+import PhraseTrou from '../components/PhraseTrou.astro';
+import PhotoLegendee from '../components/PhotoLegendee.astro';
+import Vignette from '../components/Vignette.astro';
+import Photo from '../components/Photo.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel, adresseLigne } from '../data/site';
+import { fondateur, sujet, enCours } from '../data/metier';
+import { SITUATIONS } from '../data/situations';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const commune = e.adresse?.commune ?? null;
+// Orientation de la photo de tête : en paysage, les vignettes passent dessous (pas de colonne plus haute que la photo).
+const fichiers = import.meta.glob<{ default: { width: number; height: number } }>('../photos/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const paysage = (src: string) => { const m = fichiers[`../${src.replace(/^\.?\//, '')}`]?.default; return !!m && m.width / m.height > 1.2; };
+const adresse = adresseLigne();
+const reals = site.realisations ?? [];
+const six = ['salle-de-bain-sous-toiture', 'terrasses-et-allees', 'annexe-bois-terrasse', 'maison-brique-baie-cintree', 'batiment-en-pierre', 'garage-et-piscine']
+  .map((s) => reals.find((r) => r.slug === s)).filter((r) => r !== undefined);
+---
+<Base type="accueil" image={SITUATIONS[0]?.photos[0].src}
+  description={fr(`Entreprise générale à ${commune} : salle de bain, grenier, annexe, terrasse ou mur à ouvrir. Dites ce que vous avez à faire à ${e.nom}.`)}>
+  <section class="ouverture">
+    <div class="enveloppe">
+      <PhraseTrou groupe="r" accroche={fr(`Entreprise générale à ${commune}`)} debut="J’ai" liste="Ce que vous avez à faire"
+        items={SITUATIONS.map((s) => ({ cle: s.cle, libelle: fr(s.libelle) }))} />
+      <div class="sous-phrase">
+        <a class="bouton bouton--principal" data-demande="r" href={u(`/devis/?situation=${SITUATIONS[0].cle}`)}>Préparer ma demande</a>
+        <p>{fr('Choisissez dans la phrase ce que vous avez à faire : voici le service, ce qu’il comprend et les photos.')}</p>
+        <a class="vers-reponse" data-vers="r" href={`#r-${SITUATIONS[0].cle}`}><span class="vers-reponse__fleche" aria-hidden="true"></span>{fr('Notre réponse : ')}<span class="vers-reponse__nom" data-nom>{site.services!.find((v) => v.id === SITUATIONS[0].service)!.nom}</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="reponses" aria-label={fr('Notre réponse')}>
+    <div class="enveloppe">
+      <div aria-live="polite">
+        {SITUATIONS.map((x, n) => {
+          const s = site.services!.find((v) => v.id === x.service)!;
+          const r = reals.find((v) => v.slug === x.realisation) ?? null;
+          const tete = (i: string) => x.tete.some((t) => fr(t) === i);
+          return (
+            <article class:list={['reponse', { 'est-choisie': n === 0, 'reponse--paysage': paysage(x.photos[0].src) && x.photos[0].max > 400, 'reponse--egal': x.photos[0].max <= 400 }]} id={`r-${x.cle}`} data-groupe="r" data-reponse={x.cle}>
+              <div class="reponse__visuel">
+              {r && <p class="reponse__chantier">{fr('Le chantier :')} <a class="lien" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></p>}
+              <div class="reponse__photos">
+                {x.photos.map((p, i) => <PhotoLegendee src={p.src} max={p.max} prioritaire={n === 0 && i === 0} sizes={i === 0 ? `(min-width: 1024px) ${p.max ?? 480}px, 82vw` : `(min-width: 1024px) ${paysage(x.photos[0].src) ? 340 : 260}px, 82vw`} />)}
+              </div>
+              </div>
+              <div class="reponse__texte pile">
+                <h2>{s.nom}</h2>
+                {s.resume && <p>{s.resume}</p>}
+                <ul class="inclus">
+                  {[...(s.inclus ?? [])].sort((a, b) => Number(tete(b)) - Number(tete(a))).map((i) => tete(i) ? <li class="est-tete"><span class="inclus__trait">{i}</span></li> : <li>{i}</li>)}
+                </ul>
+                <a class="bouton bouton--principal" href={u(`/devis/?situation=${x.cle}`)}>Préparer ma demande</a>
+                <ul class="rang-liens">
+                  <li><a class="lien" href={u(`/services/${s.id}/`)}>{fr(`Le service ${s.nom.charAt(0).toLowerCase()}${s.nom.slice(1)}`)}</a></li>
+                </ul>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <nav class="liens-reponses" aria-label="Les cinq réponses">
+        <ul>{SITUATIONS.map((x) => <li><a class="lien" href={`#r-${x.cle}`} data-choisir="r" data-cle={x.cle}>{fr(`J’ai ${x.libelle}`)}</a></li>)}</ul>
+      </nav>
+    </div>
+  </section>
+
+  {site.services && (
+    <section class="section" id="services">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Tout ce que nous faisons')}</h2>
+        <ul class="services-liste">
+          {site.services.map((s, k) => (
+            <li data-motion style={`--k:${k}`}>
+              <div>{s.photo && <Photo src={s.photo} sizes="(min-width: 768px) 208px, 104px" />}</div>
+              <h3><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+              <div>
+                {s.resume && <p>{s.resume}</p>}
+                {s.photo && <figcaption>{sujet(s.photo)}{enCours(s.photo) ? fr(', en cours de chantier') : ''}</figcaption>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre">{fr('Sorti de nos chantiers')}</h2>
+      <ul class="vignettes">{six.map((r) => <Vignette r={r} />)}</ul>
+      <div class="actions"><a class="bouton" href={u('/realisations/')}>Voir les réalisations</a></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe deux">
+      <div class="pile">
+        <h2 class="section__titre">{fr('C’est chez vous ?')}</h2>
+        {site.zone?.communes && <ul class="zone-liste">{site.zone.communes.map((c) => <li>{c}</li>)}</ul>}
+        {adresse && <address>{adresse}</address>}
+        <p><a class="lien" href={u('/zone/')}>La zone d’intervention</a></p>
+      </div>
+      <Horaires />
+    </div>
+  </section>
+
+  {tel && fondateur && (
+    <section class="section appel-eric">
+      <div class="enveloppe pile">
+        <p>{fr(`Plus simple de le dire de vive voix ? Appelez ${fondateur.nom}.`)}</p>
+        <p><a href={tel.href}>{tel.texte}</a></p>
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+      </div>
+    </section>
+  )}
+</Base>

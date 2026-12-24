@@ -1,0 +1,103 @@
+---
+// Accueil d04 : h1 sur fond clair, cinq passations en écran partagé, trois situations, autres opérations,
+// équipe (typographie seule), invitation au premier entretien (V1).
+import Base from '../layouts/Base.astro';
+import Passation from '../components/Passation.astro';
+import { e, tel } from '../data/site';
+import { cabinet, consultants, references } from '../data/metier';
+import { passations, voix } from '../data/contenu';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const dans = new Set(passations.map((p) => p.ref));
+const autres = references.filter((r) => !dans.has(r.id));
+const nature: Record<string, string> = { 'r-medic': 'Ouverture du capital', 'si-hbel-stassart': 'Acquisition', houppe: 'Augmentation de capital', solidfog: 'Rapprochement' };
+---
+<Base type="accueil"
+  description={fr(`Céder ou reprendre une PME : le cabinet ${e.nom}, à Namur, accompagne les transmissions jusqu’au bouclage. Premier entretien sans engagement.`)}>
+  <section class="tete">
+    <div class="enveloppe">
+      <h1>{voix.h1}</h1>
+      <div class="tete__bas">
+        <p class="chapeau">{voix.sousTitre}</p>
+        <div class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>{voix.entretien}</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="passations" data-passations aria-labelledby="passations-titre">
+    <h2 class="sr-only" id="passations-titre">{voix.passationsTitre}</h2>
+    {passations.map((p, i) => <Passation passation={p} rang={i + 1} />)}
+  </section>
+
+  <section class="section">
+    <div class="enveloppe situations">
+      <h2 class="section__titre">{voix.situationsTitre}</h2>
+      <ul class="lignes">
+        {voix.situations.map((s) => (
+          <li class="situations__ligne" data-motion>
+            <h3><a href={u(`/expertises/${s.id}/`)}>{s.titre}</a></h3>
+            <p>{s.texte}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section nuit">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{voix.autresTitre}</h2>
+      <ul class="lignes">
+        {autres.map((r) => (
+          <li class="autres__ligne" data-motion>
+            <h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3>
+            <p>{nature[r.id]}</p>
+            <p>{r.secteur}</p>
+          </li>
+        ))}
+      </ul>
+      {cabinet.chiffres?.map((c) => <p class="chiffre">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+      <p><a class="lien" href={u('/etudes-de-cas/')}>Lire les études de cas et le registre des transactions</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe equipe">
+      <h2 class="section__titre">{voix.equipeTitre}</h2>
+      <div>
+        <ul class="equipe__noms">
+          {consultants.map((c) => <li><span class="equipe__nom">{c.nom}</span><span>{c.role}</span></li>)}
+        </ul>
+        <p><a class="lien" href={u('/cabinet/')}>Découvrir le cabinet et ses portraits</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="partage invitation">
+    <div class="nuit"><h2>{voix.invitation}</h2></div>
+    <div class="jour pile">
+      <p class="chapeau">{voix.invitationTexte}</p>
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>{voix.entretien}</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .situations__ligne { display: grid; gap: var(--u); }
+  .situations h3 { font-size: var(--t-l); }
+  .autres__ligne { display: grid; gap: 0.25rem 2rem; }
+  .autres__ligne h3 { font-size: var(--t-l); }
+  .autres__ligne p { color: var(--c-discret); margin: 0; }
+  .chiffre { font-family: var(--f-titre); font-size: var(--t-m); max-width: 52ch; }
+  .equipe__noms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0 2rem; margin-bottom: calc(var(--u) * 3); }
+  .equipe__noms li { display: grid; border-top: 1px solid var(--c-ligne); padding-block: var(--u); color: var(--c-discret); }
+  .equipe__nom { font-family: var(--f-titre); font-size: var(--t-l); color: var(--c-texte); line-height: 1.2; }
+  .invitation h2 { font-size: var(--t-xl); max-width: 18ch; }
+  @media (min-width: 900px) {
+    .situations__ligne { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
+    .autres__ligne { grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.6fr); align-items: baseline; }
+    .equipe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 3rem; }
+  }
+</style>

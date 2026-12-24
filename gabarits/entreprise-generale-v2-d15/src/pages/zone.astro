@@ -1,0 +1,53 @@
+---
+// Zone : adresse du siège au niveau du sol, une bande par entrée publiée, horaires au fond.
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import Faq from '../components/Faq.astro';
+import Horaires from '../components/Horaires.astro';
+import Appel from '../components/Appel.astro';
+import { teinte } from '../data/coupe';
+import { site, e, adresseLigne } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+const adresse = adresseLigne();
+const ou = site.faq?.find((q) => /intervenez/i.test(q.q))?.r ?? null;
+const questions = site.faq?.filter((q) => /vous joindre|travaux réalisez/i.test(q.q)) ?? null;
+const communes = site.zone?.communes ?? [];
+const SECTEURS: Record<string, string> = {
+  'Malonne et environs': 'Le village du siège, rattaché à la ville de Namur.',
+  'province de Namur': 'La province du siège, de part et d’autre de la Meuse.',
+  'province de Hainaut': 'La province voisine, à l’ouest.',
+  'Brabant wallon': 'La province voisine, au nord.',
+};
+---
+<Base title="Zone d’intervention" type="page" ariane={ariane}
+  description={fr(`Où travaille l’équipe ${de(e.nom)} : les secteurs couverts au départ du siège, et ses heures.`)}>
+  <Tete titre="Où nous creusons" ariane={ariane} chapeau={e.adresse?.commune ? fr(`Au départ de ${e.adresse.commune}, voici les secteurs où l’équipe prend des chantiers.`) : null} />
+  {adresse && (
+    <div class="sol" id="siege">
+      <div class="sol__trait" aria-hidden="true" data-motion="trait"></div>
+      <div class="strate__int sol__texte">
+        <h2 class="sol__titre">Le siège</h2>
+        <address>{adresse}</address>
+      </div>
+    </div>
+  )}
+  {ou && <section class="strate strate--1 secteur"><div class="strate__int"><p class="chapeau" data-motion="descend">{ou}</p></div></section>}
+  {communes.map((c, i) => (
+    <section class="strate bande secteur" style={teinte(i + 1, communes.length + 1)}>
+      <div class="strate__int secteur__ligne" data-motion="descend">
+        <p class="bande__repere">{`Secteur ${String(i + 1).padStart(2, '0')}`}</p>
+        <h2>{c}</h2>
+        {SECTEURS[c] && <p class="discret">{fr(SECTEURS[c])}</p>}
+      </div>
+    </section>
+  ))}
+  <section class="strate strate--5" id="fond">
+    <div class="strate__int colonnes">
+      <Horaires />
+      <Faq items={questions} />
+    </div>
+  </section>
+  <Appel profondeur={5} />
+</Base>

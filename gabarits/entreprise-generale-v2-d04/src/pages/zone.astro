@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Enseigne from '../components/Enseigne.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import Appel from '../components/Appel.astro';
+import { site, e, adresseLigne, tel } from '../data/site';
+import { commune } from '../data/gabarit';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+const adresse = adresseLigne();
+const faq = (motif: RegExp) => site.faq?.find((f) => motif.test(f.q ?? '')) ?? null;
+const ou = faq(/où intervenez/i);
+const joindre = faq(/joindre/i);
+---
+<Base title="Zone d’intervention" type="contact" ariane={ariane}
+  description={fr(`Où travaille ${e.nom} : les provinces couvertes, l’adresse, les horaires et les moyens de joindre l’équipe.`)}>
+  <Enseigne titre={commune ?? 'Zone'} accroche={fr('Notre adresse et notre zone')} />
+  <div class="enveloppe ariane"><FilAriane etapes={ariane} /></div>
+  {site.zone?.communes && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Où nous travaillons</h2>
+        {ou && <p class="chapeau zone__chapeau">{ou.r}</p>}
+        <ul class="zones">{site.zone.communes.map((c) => <li>{c}</li>)}</ul>
+      </div>
+    </section>
+  )}
+  {site.services && (
+    <section class="section">
+      <div class="enveloppe deux">
+        <h2 class="section__titre">Les travaux proposés</h2>
+        <ul class="lignes">{site.services.map((s) => <li><h3><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>{s.inclus && <p>{s.inclus.join(', ')}</p>}</li>)}</ul>
+      </div>
+    </section>
+  )}
+  <section class="section">
+    <div class="enveloppe deux">
+      <div class="pile">
+        {adresse && <><h2 class="section__titre">Adresse</h2><address class="chapeau">{adresse}</address></>}
+        {joindre && <p>{joindre.r}</p>}
+        {tel && <p><a class="grand-tel" href={tel.href}>{tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+      </div>
+      <Horaires />
+    </div>
+  </section>
+  <Appel />
+</Base>

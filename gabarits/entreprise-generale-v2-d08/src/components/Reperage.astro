@@ -1,0 +1,56 @@
+---
+// Photos repérées : activation d'un repère (survol, focus, toucher d'une ligne du cartouche ou du rond) et, en M1,
+// tracé des traits de rappel à l'entrée dans l'écran (numéro du cartouche, trait du cartouche vers le repère, repère).
+// Les traits sont recalés en pixels (viewBox = taille réelle) pour que le tracé par stroke-dashoffset soit exact.
+// Sans mouvement (reduced motion, pas de JS) : traits pleins d'emblée, état actif sans transition.
+---
+<script>
+  const anime = document.documentElement.classList.contains('motion');
+
+  const caler = (svg: SVGSVGElement) => {
+    const { width: w, height: h } = svg.getBoundingClientRect();
+    if (!w || !h) return;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.removeAttribute('preserveAspectRatio');
+    svg.querySelectorAll<SVGPolylineElement>('polyline').forEach((pl) => {
+      const p = (pl.dataset.p ??= pl.getAttribute('points') ?? '');
+      pl.setAttribute('points', p.split(' ').map((c) => {
+        const [x, y] = c.split(',').map(Number);
+        return `${((x * w) / 100).toFixed(1)},${((y * h) / 100).toFixed(1)}`;
+      }).join(' '));
+      pl.style.setProperty('--l', pl.getTotalLength().toFixed(1));
+    });
+    svg.classList.add('est-cale');
+  };
+  const ro = 'ResizeObserver' in window ? new ResizeObserver((e) => e.forEach((x) => caler(x.target as SVGSVGElement))) : null;
+
+  const io = anime && 'IntersectionObserver' in window ? new IntersectionObserver((entrees) => {
+    entrees.forEach((x) => {
+      if (!x.isIntersecting) return;
+      x.target.classList.add('trace-ok');
+      io!.unobserve(x.target);
+    });
+  }, { threshold: 0.35 }) : null;
+
+  document.querySelectorAll<HTMLElement>('[data-reperee]').forEach((f) => {
+    const lignes = f.querySelectorAll<HTMLButtonElement>('[data-r]');
+    const persistant = f.classList.contains('ouv');
+    const activer = (n: string | null) => {
+      if (n) f.dataset.actif = n; else delete f.dataset.actif;
+      lignes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === n)));
+    };
+    lignes.forEach((b) => {
+      for (const ev of ['pointerenter', 'focus', 'click']) b.addEventListener(ev, () => activer(b.dataset.r!));
+    });
+    // Toucher ou cliquer un rond sur la photo active sa ligne (le cartouche reste l'accès clavier).
+    f.querySelectorAll<HTMLElement>('.rep__rond[data-n]').forEach((r) => r.addEventListener('click', () => activer(r.dataset.n!)));
+    if (!persistant) {
+      // Vignette à un seul repère : le survol de la photo suffit ; à la sortie de la souris, retour au repos.
+      if (lignes.length === 1) f.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') activer(lignes[0].dataset.r!); });
+      f.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') activer(null); });
+      f.addEventListener('focusout', (e) => { if (!f.contains(e.relatedTarget as Node)) activer(null); });
+    }
+    f.querySelectorAll<SVGSVGElement>('svg').forEach((svg) => { caler(svg); ro?.observe(svg); });
+    if (io) io.observe(f); else if (anime) f.classList.add('trace-ok');
+  });
+</script>

@@ -1,0 +1,45 @@
+---
+// /expertises : les huit expertises en registre à deux sections, avec le nombre d'opérations du même type.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e } from '../../data/site';
+import { cabinet, expertise, expertises, transactionsDe } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+const familles = cabinet.familles_services ?? [];
+---
+<Base title="Expertises" type="page" ariane={ariane}
+  description={fr(`Les ${expertises.length} expertises de ${e.nom} : transmission, acquisition, levée de fonds et conseil financier aux dirigeants de PME.`)}>
+  <section class="section tete-page">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Céder, acquérir, financer')}</h1>
+      {cabinet.approche?.map((p) => <p class="chapeau">{p}</p>)}
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe">
+      {familles.map((f) => (
+        <div style="margin-bottom: calc(var(--u) * 5)">
+          <h2 class="section__titre">{f.titre}</h2>
+          {f.texte && <p style="margin-bottom: var(--u)">{f.texte}</p>}
+          <table class="fiche-table" style="table-layout: fixed">
+            <thead><tr><th scope="col" style="width: 26%">expertise</th><th scope="col">votre question</th><th scope="col" style="width: 16%">au registre</th></tr></thead>
+            <tbody>
+              {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => (
+                <tr>
+                  <th scope="row"><a class="lien" href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></th>
+                  <td>{x!.problemes?.[0] && x!.problemes[0] !== x!.resume && <p><strong>{x!.problemes[0]}</strong></p>}{x!.resume && <p>{x!.resume}</p>}</td>
+                  <td class="mono note">{transactionsDe(x!.id).length ? fr(`${transactionsDe(x!.id).length} opérations`) : null}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+      <p class="chapeau">{fr('Votre situation ne tient pas dans une seule ligne ? Décrivez-la, nous verrons avec vous par où commencer. Le chiffre de la dernière colonne compte les opérations du même type inscrites au registre du cabinet.')}</p>
+      <div class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></div>
+    </div>
+  </section>
+</Base>

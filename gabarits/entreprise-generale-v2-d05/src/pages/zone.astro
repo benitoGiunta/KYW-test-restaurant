@@ -1,0 +1,53 @@
+---
+// Zone d'intervention : les entrées publiées sur fond pierre bleue, adresse et horaires.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Faq from '../components/Faq.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, adresseLigne, tel } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+import { visiteSurPlace, conseilDemande } from '../data/conseils';
+const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+const adresse = adresseLigne();
+const reponse = site.faq?.find((q) => /intervenez/i.test(q.q))?.r ?? null;
+const questions = site.faq?.filter((q) => /suit le chantier|vous joindre/i.test(q.q)) ?? null;
+---
+<Base title="Zone d’intervention" type="page" ariane={ariane} teinte="pierre"
+  description={fr(`La zone d'intervention ${de(e.nom)} : les communes et provinces des chantiers, et le siège.`)}>
+  <section class="section">
+    <div class="enveloppe mesure pile">
+      <FilAriane etapes={ariane} />
+      <h1>Zone d’intervention</h1>
+      {reponse && <p class="texte-large">{reponse}</p>}
+    </div>
+    <div class="enveloppe">
+      {site.zone?.communes && <ul class="dalles">{site.zone.communes.map((c, i) => <li class="dalle"><span class="chapeau" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span class="dalle__nom">{c}</span></li>)}</ul>}
+    </div>
+    <div class="enveloppe duo zone__bas">
+      <div class="pile">
+        <h2 class="section__titre">{fr('Venir voir la maison')}</h2>
+        <p>{visiteSurPlace}</p>
+        <p>{conseilDemande.texte}</p>
+        {site.services && (<>
+          <h2 class="section__titre">{fr('Les travaux dans la zone')}</h2>
+          <ul class="zone__travaux">{site.services.map((x) => <li><a class="lien" href={u(`/services/${x.id}/`)}>{x.nom}</a></li>)}</ul>
+        </>)}
+      </div>
+      <div class="pile">
+        <h2 class="section__titre">{fr('Le siège')}</h2>
+        {adresse && <address class="texte-large">{adresse}</address>}
+        {tel && <p><a class="lien" href={tel.href}>{tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        <Horaires />
+      </div>
+    </div>
+    <div class="enveloppe mesure pile">
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/devis/')}>Demander un devis</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+  </section>
+  <section class="section"><div class="enveloppe mesure"><Faq items={questions} /></div></section>
+</Base>

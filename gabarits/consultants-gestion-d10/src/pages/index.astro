@@ -1,0 +1,202 @@
+---
+// Accueil : le rapport. Sommaire, quatre sections de conseil financier, transactions, annexes, proposition.
+import Base from '../layouts/Base.astro';
+import Entoure from '../components/rapport/Entoure.astro';
+import Fleche from '../components/rapport/Fleche.astro';
+import Note from '../components/rapport/Note.astro';
+import Renvoi from '../components/rapport/Renvoi.astro';
+import Vignette from '../components/rapport/Vignette.astro';
+import { e } from '../data/site';
+import { cabinet, consultants, ressources, transactions, premierEntretien } from '../data/metier';
+import { conseil, operations, parType, publication, annee } from '../data/rapport';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+const commune = e.adresse?.commune;
+const [transactionsFam, conseilFam] = [cabinet.familles_services?.[0] ?? null, cabinet.familles_services?.[1] ?? null];
+const pubValeur = publication(ressources, 'Valorisation');
+const pubInvests = publication(ressources, 'invests');
+const fusacq = cabinet.chiffres?.[0] ?? null;
+
+// Phrase du résumé à souligner, section par section.
+const cibles: Record<string, string> = {
+  'conseil-financier-strategique': 'reporting périodique',
+  evaluation: 'méthodes de valorisation',
+  'montage-financier': 'dossier de (re)financement',
+  reporting: 'tableaux de bord de gestion',
+};
+const coupe = (id: string, texte: string) => {
+  const i = texte.indexOf(cibles[id] ?? '\u0000');
+  return i < 0 ? [texte, '', ''] : [texte.slice(0, i), cibles[id], texte.slice(i + cibles[id].length)];
+};
+const demandes: Record<string, string> = {
+  'conseil-financier-strategique': 'Demander une proposition de conseil',
+  evaluation: 'Demander une proposition d’évaluation',
+  'montage-financier': 'Demander une proposition de montage',
+  reporting: 'Demander une proposition de reporting',
+};
+const reponses: Record<string, string> = {
+  cession: 'La préparation du dossier, la recherche d’acquéreurs, puis les négociations jusqu’aux conventions.',
+  acquisition: 'Le ciblage, la valorisation de la cible, le financement et la négociation.',
+  'transmission-familiale': 'Les plannings du cédant, du successeur et de l’entreprise, puis la vente, la donation ou la succession.',
+  'levee-de-fonds': 'Le plan d’affaires, la recherche de partenaires, le roadshow et les conventions.',
+};
+const sommaire = [
+  ...conseil.map((x, i) => ({ num: String(i + 1), titre: x.nom, ancre: `s${i + 1}` })),
+  { num: '5', titre: 'Transactions', ancre: 's5' },
+  { num: 'A', titre: 'Opérations par type', ancre: 'annexe-a' },
+  { num: 'B', titre: 'Équipe', ancre: 'annexe-b' },
+];
+const titreH1 = fr(`Conseil financier et évaluation d’entreprise${commune ? ` à ${commune}` : ''}`);
+---
+<Base type="accueil"
+  description={fr(`Reporting, modélisation, évaluation et conseil stratégique : le cabinet ${e.nom} accompagne dirigeants et directions financières.`)}>
+  <section class="section heros">
+    <div class="enveloppe">
+      <h1>{titreH1}</h1>
+      <div class="marge heros__corps">
+        <p class="chapeau">{fr('Reporting, modélisation, évaluation, conseil stratégique : quatre sections, le plus souvent en support des transactions que Closing accompagne.')}</p>
+        <p class="pleine"><a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition de mission</a></p>
+        <div class="heros__sommaire">
+          <div class="releve">
+            <h2 class="heros__titre-sommaire"><Entoure>Sommaire</Entoure></h2>
+            <Fleche />
+          </div>
+          <Fleche bas />
+        </div>
+        {conseilFam && (
+          <Note n={1}>
+            <p><cite>{conseilFam.titre}.</cite> {conseilFam.texte}</p>
+          </Note>
+        )}
+        <ol class="sommaire">
+          {sommaire.map((s) => <li><a href={`#${s.ancre}`}><span class="sommaire__num">{s.num}</span><span>{s.titre}</span></a></li>)}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  {conseil.map((x, i) => {
+    const [avant, cible, apres] = coupe(x.id, x.resume ?? '');
+    const n = i + 2;
+    return (
+      <section class="section" id={`s${i + 1}`}>
+        <div class="enveloppe">
+          <div class="marge">
+            <div>
+              <div class="tete"><span class="tete__num">{i + 1}</span><h2><a class="tete__lien" href={u(`/expertises/${x.id}/`)}>{x.nom}</a></h2></div>
+              <p class="chapeau">{avant}{cible && <span class="souligne">{cible}</span>}{apres}<Renvoi n={n} /></p>
+              <p class="suite"><a class="renvoi-proposition" href={u('/proposition/')}>{fr(demandes[x.id] ?? 'Demander une proposition')}</a></p>
+            </div>
+            <Note n={n}>
+              {i === 0 && cabinet.approche?.[1] && <p>{cabinet.approche[1]}</p>}
+              {i === 1 && pubValeur && <p>{fr('Publication du cabinet')}{annee(pubValeur.date) && `, ${annee(pubValeur.date)}`}{'\u00A0: '}<cite>{pubValeur.titre}</cite></p>}
+              {i === 2 && pubInvests && <p>{fr('Publication du cabinet')}{annee(pubInvests.date) && `, ${annee(pubInvests.date)}`}{'\u00A0: '}<cite>{pubInvests.titre}</cite></p>}
+              {i === 3 && cabinet.atouts && cabinet.atouts_intro && <p>{cabinet.atouts_intro} <cite>{cabinet.atouts[0]}</cite></p>}
+            </Note>
+          </div>
+          <p class="folio" aria-hidden="true"></p>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="section" id="s5">
+    <div class="enveloppe">
+      <div class="tete"><span class="tete__num">5</span><h2>Transactions</h2></div>
+      <div class="marge">
+        <ul class="lignes">
+          {operations.map((x) => (
+            <li>
+              <h3><a href={u(`/expertises/${x.id}/`)}>{x.nom}</a></h3>
+              <div>
+                <p class="question">{x.resume}</p>
+                <p class="reponse">{fr(reponses[x.id] ?? '')}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {transactionsFam?.texte && <Note n={6}><p><cite>{transactionsFam.titre}.</cite> {transactionsFam.texte}</p></Note>}
+        <p><a class="renvoi-proposition" href={u('/proposition/')}>Demander une proposition de transaction</a></p>
+      </div>
+      <p class="folio" aria-hidden="true"></p>
+    </div>
+  </section>
+
+  <section class="section" id="annexe-a">
+    <div class="enveloppe">
+      <p class="surtitre">Annexe A</p>
+      <h2 class="section__titre">Opérations par type</h2>
+      <p class="chapeau">{fr('Comptées une à une dans le registre des transactions publiées par le cabinet.')}</p>
+      <dl class="chiffres">
+        {parType.map(([type, n]) => <div><dt>{fr(type)}</dt><dd>{n}</dd></div>)}
+        <div class="chiffres__total"><dt>opérations au registre</dt><dd><Entoure>{transactions.length}</Entoure></dd></div>
+      </dl>
+      {fusacq && (
+        <div class="marge source-bloc">
+          <div class="releve source">
+            <p><span class="source__chiffre">{fusacq.valeur}</span><br />{fr('au classement FUSACQ 2025')}<Renvoi n={7} /></p>
+            <Fleche />
+          </div>
+          <Note n={7}>
+            <p>{fr(`${fusacq.valeur} ${fusacq.libelle}. Chiffre déclaré par le cabinet.`)}</p>
+          </Note>
+        </div>
+      )}
+      <p><a class="renvoi-proposition" href={u('/etudes-de-cas/')}>Lire les opérations une à une</a></p>
+      <p class="folio" aria-hidden="true"></p>
+    </div>
+  </section>
+
+  <section class="section" id="annexe-b">
+    <div class="enveloppe">
+      <p class="surtitre">Annexe B</p>
+      <h2 class="section__titre">Équipe</h2>
+      <ul class="equipe">
+        {consultants.map((c) => (
+          <li><Vignette c={c} /><p><strong>{c.nom}</strong><span>{c.role}</span></p></li>
+        ))}
+      </ul>
+      <p><a class="renvoi-proposition" href={u('/cabinet/')}>Parcours de chacun sur la note du cabinet</a></p>
+      <p class="folio" aria-hidden="true"></p>
+    </div>
+  </section>
+
+  <section class="section" id="proposition">
+    <div class="enveloppe">
+      <div class="encadre">
+        <h2 class="section__titre">Votre proposition de mission</h2>
+        <p class="chapeau">{fr('Décrivez la décision qui vous occupe : c’est la première page de votre dossier.')}</p>
+        {cabinet.contact_invitation?.texte && <p>{cabinet.contact_invitation.texte}</p>}
+        {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition de mission</a>
+          <a class="bouton" href={u('/contact/')}>Demander un entretien</a>
+        </div>
+      </div>
+      <p class="folio" aria-hidden="true"></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .heros { padding-top: calc(var(--u) * 3); }
+  .heros h1 { margin-bottom: calc(var(--u) * 2); max-width: 17em; }
+  .heros__corps { row-gap: var(--u); }
+  .heros__titre-sommaire { font-size: var(--t-l); }
+  .heros__titre-sommaire :global(.entoure) { padding-inline: 0.6em; margin-left: 0; }
+  .heros .releve { padding-block: 0.5rem; }
+  @media (min-width: 900px) {
+    .heros__corps > :global(.note) { grid-row: 3 / span 2; }
+    .heros__corps > .sommaire { grid-column: 1; }
+  }
+  .tete__lien { display: inline; padding-block: 2px; text-decoration: none; }
+  .tete__lien:hover { text-decoration: underline; text-decoration-color: var(--c-rouge); }
+  .suite { margin-top: var(--u); }
+  .question { font-family: var(--f-titre); font-size: var(--t-m); }
+  .reponse { color: var(--c-discret); }
+  dt { order: 0; }
+  .source-bloc { margin-block: calc(var(--u) * 2); }
+  .source { margin-top: 0; }
+  #annexe-a .chapeau, .encadre .chapeau { margin-bottom: calc(var(--u) * 2); }
+</style>

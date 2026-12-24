@@ -1,0 +1,58 @@
+---
+// /etudes-de-cas : neuf cas dépliés en trois colonnes (pas de page par cas), puis le registre des opérations.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e } from '../../data/site';
+import { references, transactions, expertise } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+---
+<Base title="Études de cas" type="liste" ariane={ariane}
+  description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : contexte, intervention et registre des opérations.`)}>
+  <div class="enveloppe tete">
+    <FilAriane etapes={ariane} />
+    <h1>{fr('Études de cas')}</h1>
+    <p class="chapeau">{fr('Des entreprises qui ont changé de mains, ouvert leur capital ou rejoint un groupe.')}</p>
+  </div>
+
+  <section class="section">
+    <div class="enveloppe trois">
+      {references.map((r) => (
+        <article class="coiffe pile cas" id={r.id}>
+          <p class="discret">{[expertise(r.expertise)?.nom, r.secteur, r.annee].filter(Boolean).join(', ')}</p>
+          <h2>{r.titre}</h2>
+          {r.contexte && <><h3>Contexte</h3><p>{r.contexte}</p></>}
+          {r.intervention && <><h3>Intervention</h3><p>{r.intervention}</p></>}
+          {r.resultat && <><h3>Suite</h3><p>{r.resultat}</p></>}
+          <p><a class="lien" href={u('/contact/')}>{fr(`${r.client.split(' (')[0]} : parler d’un projet comparable`)}</a></p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {transactions.length > 0 && (
+    <section class="section" id="registre">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Registre : ${transactions.length} opérations`)}</h2>
+        <ul class="registre">
+          {transactions.map((t) => (
+            <li>
+              <h3>{t.titre}</h3>
+              <p class="discret">{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .cas h2 { font-size: var(--t-l); line-height: 1.1; }
+  .cas h3 { font-size: var(--t-texte); }
+  .registre { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: calc(var(--u) * 3); }
+  .registre li { min-width: 0; border-top: 1px solid var(--c-ligne); padding-block: var(--u); }
+  .registre h3 { font-size: var(--t-texte); }
+  @media (min-width: 720px) { .registre { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

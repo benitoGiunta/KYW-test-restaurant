@@ -1,0 +1,46 @@
+---
+// Deux panneaux de texte : les zones publiées, puis le siège et les horaires. Ni carte ni rayon (inconnus).
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import Faq from '../components/Faq.astro';
+import { site, e, adresseLigne, tel } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { realisationsDe } from '../data/metier';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+const adresse = adresseLigne();
+const questions = site.faq?.filter((q) => /suit le chantier|vous joindre/i.test(q.q)) ?? null;
+const reponse = site.faq?.find((q) => /intervenez/i.test(q.q))?.r ?? null;
+---
+<Base title="Zone d’intervention" type="page" ariane={ariane}
+  description={fr(`Où travaille l'équipe ${de(e.nom)} : provinces et environs couverts, adresse du siège et horaires de bureau.`)}>
+  <section class="bande">
+    <div class="enveloppe">
+      <div class="tete"><FilAriane etapes={ariane} /><h1>{fr('Zone d’intervention')}</h1></div>
+      <div class="paire">
+        <div class="panneau">
+          <h2>{fr('Où nous travaillons')}</h2>
+          {site.zone?.communes && <ul class="liste">{site.zone.communes.map((c) => <li><span>{c}</span></li>)}</ul>}
+        </div>
+        <div class="panneau">
+          <h2>{fr('Le siège')}</h2>
+          {adresse && <address>{adresse}</address>}
+          {tel && <p><a class="lien" href={tel.href}>{tel.texte}</a></p>}
+          <Horaires />
+          {reponse && <p>{reponse}</p>}
+        </div>
+      </div>
+      <div class="questions"><Faq items={questions} /></div>
+      <div class="tete"><h2>{fr('Les travaux sur place')}</h2></div>
+      <ul class="liste">{site.services?.map((x) => {
+        const n = realisationsDe(x).length;
+        return <li><a href={u(`/services/${x.id}/`)}><span>{x.nom}</span>{n > 0 && <span>{fr(`${n} ${n > 1 ? 'ouvrages' : 'ouvrage'} en photos`)}</span>}</a></li>;
+      })}</ul>
+      <p class="suites"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .questions { margin-block: 3rem; }
+</style>

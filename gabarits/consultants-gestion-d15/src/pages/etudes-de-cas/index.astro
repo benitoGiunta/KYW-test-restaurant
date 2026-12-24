@@ -1,0 +1,73 @@
+---
+// /etudes-de-cas : neuf cas dépliés (ancre #id), une arche fixe par cas, issue en italique, puis le registre.
+import Base from '../../layouts/Base.astro';
+import Arche from '../../components/Arche.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e } from '../../data/site';
+import { cabinet, references, transactions } from '../../data/metier';
+import { fr, de, du } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+---
+<Base title="Études de cas" ariane={ariane}
+  description={fr(`Cessions, reprises et ouvertures de capital accompagnées par le cabinet ${e.nom}, puis le registre de ses transactions.`)}>
+  <div class="tete">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Ce qui s’est signé')}</h1>
+      <p class="chapeau">{fr('Chaque porte raconte une entreprise : d’où elle vient, ce que le cabinet a fait, qui la tient maintenant.')}</p>
+      {cabinet.chiffres?.map((c) => <p class="chiffre">{fr(`${c.valeur} ${c.libelle}. Chiffre déclaré par le cabinet.`)}</p>)}
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="enveloppe">
+      {references.map((r) => (
+        <article class="cas" id={r.id}>
+          <Arche texte class="cas__arche">
+            {r.annee && <p class="cas__annee">{r.annee}</p>}
+            {r.secteur && <p>{r.secteur}</p>}
+            {r.province && <p>{fr(`Province de ${r.province}`)}</p>}
+          </Arche>
+          <div class="pile">
+            <h2>{r.client}</h2>
+            {r.contexte && <p>{r.contexte}</p>}
+            {r.intervention && <p>{r.intervention}</p>}
+            {r.resultat && <p class="cas__issue italique">{r.resultat}</p>}
+            <p><a class="lien" href={u('/contact/')}>{fr(`Parler d’un projet proche de celui ${r.client.startsWith('Groupe') ? du(r.client) : de(r.client)}`)}</a></p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {transactions.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Le registre des transactions')}</h2>
+        <ul class="filets registre">
+          {transactions.map((t) => (
+            <li>
+              <p class="registre__titre">{t.titre}</p>
+              <p class="discret">{[t.operation, t.secteur, t.role].filter(Boolean).join(', ')}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .chiffre { margin-top: 1.5rem; font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.25; max-width: 40ch; }
+  .cas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: start; padding-block: clamp(3rem, 6vw, 5rem); border-bottom: 1px solid var(--c-ligne); }
+  .cas:first-child { padding-top: 0; }
+  .cas :global(.cas__arche) { width: min(100%, 15rem); margin-inline: auto; --creux: 4.5rem; min-height: 19rem; }
+  .cas :global(.cas__arche p) { font-size: var(--t-petit); }
+  .cas :global(.cas__arche .cas__annee) { font-family: var(--f-titre); font-size: var(--t-l); color: var(--c-accent); }
+  .cas h2 { font-size: var(--t-xl); }
+  .cas__issue { font-size: var(--t-m); line-height: 1.45; max-width: 58ch; }
+  @media (min-width: 900px) { .cas { grid-template-columns: 16rem minmax(0, 1fr); gap: 5rem; } .cas :global(.cas__arche) { margin: 0; } }
+  .registre__titre { font-family: var(--f-titre); font-size: 1.5rem; line-height: 1.2; }
+  @media (min-width: 800px) { .registre { columns: 2; column-gap: 3rem; } .registre li { break-inside: avoid; } .registre > li:first-child { border-top: 1px solid var(--c-ligne); } }
+</style>

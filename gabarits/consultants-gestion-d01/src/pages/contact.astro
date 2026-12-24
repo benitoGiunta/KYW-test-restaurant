@@ -1,0 +1,55 @@
+---
+// /contact : parcours V1 (premier entretien) en lignes de registre, bureaux à droite.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Faq from '../components/Faq.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours } from '../data/site';
+import { cabinet } from '../data/metier';
+import { questions } from '../data/voix';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V1');
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const faq = [questions.premierEchange, questions.quand];
+// Un numéro n'est écrit à côté d'un bureau que s'il lui est propre (ou au siège).
+const numero = (b: { nom: string; telephone: string | null }) => (b.telephone && (b.nom === e.adresse?.commune || b.telephone !== e.telephone) ? b.telephone : null);
+---
+<Base title="Demander un entretien" type="contact" ariane={ariane} faq={faq}
+  description={fr(`Demandez un entretien individuel au cabinet ${e.nom}, sans engagement : décrivez votre projet de cession, de reprise ou de financement.`)}>
+  <section class="section tete-page">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>Demander un entretien</h1>
+      {cabinet.contact_invitation?.phrase && <p class="chapeau">{cabinet.contact_invitation.phrase}</p>}
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe colonnes">
+      <div class="pile">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander un entretien" />}
+        <MentionDonnees />
+        <p><a class="lien" href={u('/proposition/')}>{fr('Demander plutôt une proposition écrite')}</a></p>
+      </div>
+      <aside class="pile" aria-label="Autres moyens de contact">
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {cabinet.bureaux && (
+          <>
+            <h2 class="faq__titre">Les bureaux</h2>
+            <ul class="lignes">
+              {cabinet.bureaux.map((b) => (
+                <li>
+                  <p class="mono"><strong>{b.nom}</strong></p>
+                  <p class="note">{`${b.rue}, ${b.localite}`}</p>
+                  {numero(b) && <p class="note">{numero(b)}</p>}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <Faq items={faq} titre={fr('Avant d’écrire')} />
+      </aside>
+    </div>
+  </section>
+</Base>

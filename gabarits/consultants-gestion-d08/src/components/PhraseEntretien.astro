@@ -1,0 +1,39 @@
+---
+// La demande de premier entretien (V1) en phrase courte ; les champs facultatifs forment une seconde phrase.
+import Formulaire from './Formulaire.astro';
+import MentionDonnees from './MentionDonnees.astro';
+import Trou from './Trou.astro';
+import { parcours } from '../data/site';
+import { expertises } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+import { VERBES, TAILLES, AUTRE } from '../data/voix';
+
+const id = 'entretien';
+const champs = parcours('V1')!.formulaire!;
+const c = (nom: string) => champs.find((x) => x.nom === nom)!;
+const textesBesoin: Record<string, string> = Object.fromEntries(expertises.map((x) => [x.nom, VERBES[x.id] ?? x.nom]));
+for (const o of c('besoin').options!) if (!textesBesoin[o]) textesBesoin[o] = AUTRE;
+---
+<div class="phrase phrase--courte">
+  <Formulaire champs={champs} id={id} titreSucces="Votre demande est bien reçue">
+    <p class="phrase__texte">
+      {fr('Je m’appelle')}{' '}<span class="colle"><Trou champ={c('nom')} form={id} vide="prénom et nom" /></span>{' '}
+      {fr('et je souhaite')}{' '}<span class="colle"><Trou champ={c('besoin')} form={id} vide="choisir mon besoin" textes={textesBesoin} /><span class="ponct">.</span></span>
+    </p>
+    <p class="phrase__texte phrase__texte--suite">
+      <span>{fr('Si vous le voulez, dites-en plus. Ma société')}</span>{' '}<span class="colle"><Trou champ={c('societe')} form={id} vide="son nom" /><span class="ponct">,</span></span>{' '}
+      <span class="colle"><Trou champ={c('taille')} form={id} vide="de quelle taille ?" textes={TAILLES} /><span class="ponct">.</span></span>{' '}
+      {fr('Mon numéro')}{' '}<span class="colle"><Trou champ={c('telephone')} form={id} vide="téléphone" /><span class="ponct">.</span></span>{' '}
+      {fr('À savoir :')}{' '}<Trou champ={c('message')} form={id} vide="en deux lignes" />
+    </p>
+    <div class="phrase__envoi">
+      <p class="phrase__retour">{fr('Répondez-moi à')}{' '}<Trou champ={c('email')} form={id} vide="mon adresse e-mail" /></p>
+      <button class="bouton bouton--principal phrase__bouton" type="submit">Demander un entretien</button>
+    </div>
+  </Formulaire>
+  <div class="phrase__notes">
+    <MentionDonnees />
+    <p><a class="lien" href={u('/proposition/')}>Demander plutôt une proposition de mission</a></p>
+  </div>
+</div>

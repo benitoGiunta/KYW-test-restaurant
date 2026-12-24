@@ -1,0 +1,148 @@
+---
+// Accueil d15 : l'ouverture (h1 sur toute la largeur, arche au centre, approche à droite), les deux familles,
+// cinq cessions, les associés, le premier entretien. La disposition statique est l'état ouvert (sans JS et
+// mouvement réduit) ; la phase 2 ajoute la fermeture et l'ouverture au défilement sous `html.motion`.
+import Base from '../layouts/Base.astro';
+import Arche from '../components/Arche.astro';
+import Photo from '../components/Photo.astro';
+import Portrait from '../components/Portrait.astro';
+import { e } from '../data/site';
+import { cabinet, consultants, references, expertise, premierEntretien } from '../data/metier';
+import { lignes, issues, titres } from '../data/voix';
+import { fr, liste } from '../lib/fr';
+import { u } from '../lib/url';
+
+const commune = e.adresse?.commune;
+const associes = consultants.filter((c) => c.role === 'Associé');
+const visage = consultants.find((c) => c.id === 'david-franeau') ?? associes[0] ?? null;
+const autres = associes.filter((c) => c.id !== visage?.id);
+const cas = ['fidusud', 'yvelec', 'synaco', 'entreprises-denis', 'solidfog'].map((id) => references.find((r) => r.id === id)!).filter(Boolean);
+const approche = cabinet.approche?.[1] ?? null;
+---
+<Base type="accueil" image={visage?.photo}
+  description={fr(`Céder, reprendre ou ouvrir le capital d’une PME${commune ? ` depuis ${commune}` : ''} : le cabinet ${e.nom} et ses associés, pour un premier entretien sans engagement.`)}>
+  <section class="ouverture" data-arche>
+    <div class="enveloppe ouverture__scene">
+      <h1>{fr(`Conseil en cession d’entreprise${commune ? ` à ${commune}` : ''}`)}</h1>
+      <div class="ouverture__intro">
+        <p class="chapeau">{fr(`Vendre, acheter ou ouvrir le capital d’une entreprise : ${e.nom} vous accompagne jusqu’au bouclage.`)}</p>
+        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+      </div>
+      {visage?.photo && (
+        <figure class="ouverture__arche">
+          <Arche>
+            <Photo src={visage.photo} srcMobile="photos/recadrages/portrait-david-franeau.webp" sizes="(min-width: 768px) 43vw, 90vw" prioritaire />
+          </Arche>
+          <figcaption>{visage.nom}, {visage.role?.toLowerCase()}</figcaption>
+        </figure>
+      )}
+      {approche && <p class="ouverture__approche">{approche}</p>}
+    </div>
+  </section>
+
+  {cabinet.familles_services && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre" data-motion>{fr('Ce que nous menons avec vous')}</h2>
+        <div class="familles">
+          {cabinet.familles_services.map((f) => (
+            <div>
+              <h3 class="famille__nom">{f.titre}</h3>
+              <ul class="famille__liste">
+                {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => (
+                  <li>
+                    <h4><a href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></h4>
+                    {lignes[x!.id] && <p class="discret">{lignes[x!.id]}</p>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {cas.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre" data-motion>{titres.cas}</h2>
+        <ol class="cas filets">
+          {cas.map((r) => (
+            <li data-motion>
+              <h3 class="cas__nom"><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3>
+              <p class="cas__secteur discret">{[r.secteur, r.annee].filter(Boolean).join(', ')}</p>
+              {issues[r.id] && <p class="cas__issue italique">{issues[r.id]}</p>}
+            </li>
+          ))}
+        </ol>
+        <p class="suite"><a class="lien" href={u('/etudes-de-cas/')}>Parcourir toutes les opérations</a></p>
+      </div>
+    </section>
+  )}
+
+  {autres.length > 0 && (
+    <section class="section">
+      <div class="enveloppe equipe">
+        <div class="equipe__texte">
+          <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+          {visage && <p>{fr(`${liste(autres.map((c) => c.nom))} sont, avec ${visage.nom}, les associés du cabinet.`)}</p>}
+          <p class="suite"><a class="lien" href={u('/cabinet/')}>Toute l’équipe du cabinet</a></p>
+        </div>
+        <div class="arches">{autres.map((c) => <Portrait consultant={{ ...c, email: null }} />)}</div>
+      </div>
+    </section>
+  )}
+
+  {cabinet.contact_invitation && (
+    <section class="section">
+      <div class="enveloppe entretien">
+        <Arche texte class="entretien__arche">
+          <h2>{cabinet.contact_invitation.titre}</h2>
+          {cabinet.contact_invitation.texte && <p>{cabinet.contact_invitation.texte}</p>}
+          {premierEntretien && <p class="italique">{fr(`Le premier échange est ${premierEntretien}.`)}</p>}
+          <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+        </Arche>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .ouverture__scene { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2rem); padding-block: clamp(1.5rem, 3vw, 2.5rem) 4rem; }
+  .ouverture h1 { max-width: none; }
+  .ouverture__intro { display: grid; gap: 1.25rem; justify-items: start; }
+  .ouverture__arche { width: 90%; margin-inline: auto; }
+  .ouverture__arche :global(.arche__dedans) { aspect-ratio: 1 / 1; height: auto; }
+  .ouverture__arche figcaption { margin-top: 0.75rem; text-align: center; font-size: var(--t-petit); color: var(--c-discret); }
+  .ouverture__approche { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.25; }
+  @media (min-width: 768px) {
+    .ouverture__arche :global(.arche__dedans) { aspect-ratio: 3 / 4; }
+    .ouverture__arche { width: min(100%, 34rem); }
+  }
+  @media (min-width: 1024px) {
+    .ouverture__scene { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; align-items: start; }
+    .ouverture h1 { grid-column: 1 / -1; grid-row: 1; }
+    .ouverture__intro { grid-column: 1 / 4; grid-row: 2; padding-top: 1rem; }
+    .ouverture__arche { grid-column: 4 / 10; grid-row: 2; width: min(100%, calc((100svh - var(--entete-h)) * 0.75)); }
+    .ouverture__approche { grid-column: 10 / 13; grid-row: 2; align-self: center; }
+  }
+
+  .famille__nom { font-size: var(--t-xl); margin-bottom: 1.5rem; }
+
+  .cas li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem 1.5rem; align-items: baseline; }
+  .cas__nom { font-size: var(--t-xl); }
+  .cas__nom a { text-decoration: none; display: inline-block; min-height: 32px; }
+  .cas__nom a:hover { color: var(--c-accent); text-decoration: underline; text-decoration-thickness: 1px; }
+  .cas__issue { font-size: var(--t-l); line-height: 1.25; }
+  @media (min-width: 900px) { .cas li { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr); } }
+  .suite { margin-top: 1.5rem; }
+
+  .equipe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+  @media (min-width: 1024px) { .equipe { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } .equipe .arches { justify-content: flex-end; } }
+
+  .entretien { display: flex; justify-content: center; }
+  .entretien :global(.entretien__arche) { width: min(100%, 44rem); --creux: clamp(5rem, 14vw, 9rem); }
+  .entretien :global(h2) { font-size: var(--t-xl); max-width: 14ch; }
+  .entretien :global(.bouton) { margin-top: 1rem; }
+</style>

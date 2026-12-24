@@ -1,0 +1,61 @@
+---
+// /expertises : deux lignes à stations (une par famille), l'approche et les atouts.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Ligne from '../../components/Ligne.astro';
+import { e } from '../../data/site';
+import { cabinet, expertises, transactionsDe } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+const familles = (cabinet.familles_services ?? []).map((f) => ({
+  ...f,
+  stations: f.expertises.map((id) => expertises.find((x) => x.id === id)).flatMap((x) => {
+    if (!x) return [];
+    const n = transactionsDe(x.id).length;
+    return [{ titre: x.nom, texte: [x.resume, n ? fr(`${n} opérations au registre.`) : null].filter(Boolean).join(' '), href: u(`/expertises/${x.id}/`) }];
+  }),
+}));
+---
+<Base title="Expertises" type="liste" ariane={ariane}
+  description={fr(`Cession, acquisition, transmission familiale, levée de fonds et conseil financier : les expertises du cabinet ${e.nom}.`)}>
+  <div class="enveloppe tete">
+    <FilAriane etapes={ariane} />
+    <h1>{fr('Transmettre et financer')}</h1>
+    {cabinet.approche?.map((p) => <p class="chapeau">{p}</p>)}
+  </div>
+
+  {familles.map((f) => (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{f.titre}</h2>
+        {f.texte && <p class="famille__texte">{f.texte}</p>}
+        <Ligne stations={f.stations} libelle={f.titre} />
+      </div>
+    </section>
+  ))}
+
+  <section class="section">
+    <div class="enveloppe deux">
+      {cabinet.atouts && cabinet.atouts_intro && (
+        <div>
+          <h2 class="section__titre">{fr('Nos atouts')}</h2>
+          <p>{cabinet.atouts_intro}</p>
+          <ul class="liste-filets">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+        </div>
+      )}
+      <div class="pile">
+        <h2 class="section__titre">{fr('Parler de votre projet')}</h2>
+        <p>{fr('Vous ne savez pas encore quelle mission correspond à votre situation ? Décrivez-la : nous la situerons ensemble.')}</p>
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+          <a class="bouton" href={u('/proposition/')}>Demander une proposition</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .famille__texte { margin-bottom: calc(var(--u) * 4); max-width: 60ch; }
+</style>

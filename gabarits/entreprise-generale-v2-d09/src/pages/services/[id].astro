@@ -1,0 +1,89 @@
+---
+// Page d'un service : son triptyque, ce qui est compris, un triptyque par réalisation rattachée.
+import Base from '../../layouts/Base.astro';
+import Triptyque from '../../components/Triptyque.astro';
+import Figure from '../../components/Figure.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, e } from '../../data/site';
+import { jeuPage, realisationsDuService, CAPACITES } from '../../data/d09';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Service } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+interface Props { s: Service }
+const { s } = Astro.props;
+const jeu = jeuPage(s);
+const nombre = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
+const liees = realisationsDuService(s);
+const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
+---
+<Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} chez ${e.nom}, à Malonne : le détail des travaux et les photos des ouvrages concernés.`)}>
+  <section class="bande">
+    <div class="enveloppe">
+      <div class="tete service__tete">
+        <FilAriane etapes={ariane} />
+        <h1>{s.nom}</h1>
+        {CAPACITES[s.id] && <p class="chapeau">{fr(`Capacité enregistrée à la BCE pour ces travaux : ${CAPACITES[s.id]}.`)}</p>}
+      </div>
+      {jeu && <Triptyque id="tete" jeu={jeu} largeur={960} prioritaire />}
+    </div>
+  </section>
+  <section class="bande">
+    <div class="enveloppe paire">
+      {s.inclus && (
+        <div>
+          <div class="tete"><h2>{fr('Dans ce service')}</h2></div>
+          <ul class="liste">{s.inclus.map((i) => <li><span>{i}</span></li>)}</ul>
+        </div>
+      )}
+      <div>
+        {liees.length > 0 && (
+          <>
+            <div class="tete"><h2>{fr(`${nombre(liees.length, 'ouvrage', 'ouvrages')} en photos`)}</h2></div>
+            <ul class="liste">{liees.map(({ r, photos }) => (
+              <li><a href={`#o-${r.slug}`}><span>{r.titre}</span><span>{fr(nombre(photos.length, 'photo', 'photos'))}</span></a></li>
+            ))}</ul>
+          </>
+        )}
+        <p class="suites suites--debut"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a></p>
+      </div>
+    </div>
+  </section>
+  {liees.length > 0 && (
+    <section class="bande" id="realisations">
+      <div class="enveloppe">
+        <div class="tete"><h2>{fr('Les ouvrages de ce service')}</h2></div>
+        {liees.map(({ r, jeu, photos }) => (
+          <article class="ouvrage" id={`o-${r.slug}`}>
+            <h3><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>
+            {r.texte && <p>{r.texte}</p>}
+            {jeu
+              ? <Triptyque id={`r-${r.slug}`} jeu={jeu} largeur={880} />
+              : <div class="photos">{photos.map((p) => <Figure src={p} />)}</div>}
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>
+<style>
+  .ouvrage + .ouvrage { margin-top: 3.5rem; }
+  .suites--debut { justify-content: start; }
+  /* Variante « page » : titre et capacité côte à côte au-dessus d'un triptyque plus étroit que celui de l'accueil. */
+  .service__tete { max-width: 60rem; margin-inline: auto; }
+  .service__tete h1 { font-size: var(--t-xl); }
+  @media (min-width: 900px) {
+    .service__tete { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; column-gap: 2.5rem; }
+    .service__tete > :global(.fil) { grid-column: 1 / -1; }
+    .service__tete h1 { grid-column: 1; }
+    .service__tete .chapeau { grid-column: 2; padding-bottom: 0.4rem; }
+  }
+  .ouvrage > h3, .ouvrage > p { text-align: center; margin-inline: auto; }
+  .ouvrage > .photos { margin-top: 1.5rem; }
+  h3 { font-size: var(--t-l); }
+  h3 a { display: inline-flex; align-items: center; min-height: 32px; }
+</style>

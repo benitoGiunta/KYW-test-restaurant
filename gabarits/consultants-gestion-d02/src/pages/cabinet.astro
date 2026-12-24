@@ -1,0 +1,91 @@
+---
+// /cabinet : présentation, fiche signalétique, méthode (cinq titres), atouts, onze chemises nominatives.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Portrait from '../components/Portrait.astro';
+import Appels from '../components/Appels.astro';
+import { site, e } from '../data/site';
+import { cabinet, consultants } from '../data/metier';
+import { voix, fusacq } from '../data/voix';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const v = voix.cabinet;
+// Associés, puis les autres parcours, puis les chemises sans parcours (portrait, nom et rôle seuls) regroupées.
+const rang = (c: (typeof consultants)[number]) => (c.role === 'Associé' ? 0 : c.parcours ? 1 : 2);
+const equipe = [...consultants].sort((x, y) => rang(x) - rang(y));
+const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
+---
+<Base title="Le cabinet" type="a-propos" ariane={ariane}
+  description={fr(`L’équipe et la méthode ${de(e.nom)}, cabinet de conseil en transmission et finance d’entreprise fondé à Namur.`)}>
+  <section class="section tete">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>{v.titre}</h1>
+      {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe duo">
+      <div>
+        <h2 class="section__titre">{v.signaletique}</h2>
+        <dl class="signaletique">
+          {cabinet.fondation && <div><dt>Fondation</dt><dd>{cabinet.fondation}</dd></div>}
+          {cabinet.forme && <div><dt>Forme</dt><dd>{cabinet.forme}</dd></div>}
+          {cabinet.affiliations && <div><dt>Affiliations</dt><dd>{cabinet.affiliations.join(', ')}</dd></div>}
+          {cabinet.partenaires && <div><dt>Partenaires</dt><dd>{cabinet.partenaires.join(', ')}</dd></div>}
+          {fusacq && <div><dt>Transactions</dt><dd>{fusacq.valeur} {fusacq.libelle}. {fr('Chiffre déclaré par le cabinet.')}</dd></div>}
+        </dl>
+      </div>
+      {cabinet.atouts && (
+        <div>
+          <h2 class="section__titre">{cabinet.atouts_intro}</h2>
+          <ul class="noms">{cabinet.atouts.map((a) => <li><p style="padding-block:0.75rem">{a}</p></li>)}</ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{v.methode}</h2>
+        <ol class="etapes">
+          {site.methode.map((m, i) => <li><h3>{m.titre}</h3>{v.etapes[i] && <p>{v.etapes[i]}</p>}</li>)}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre">{v.equipeTitre}</h2>
+      {cabinet.equipe_intro?.titre && <p class="chapeau">{cabinet.equipe_intro.titre}</p>}
+      <div class="equipe" style="margin-top:2rem">
+        {equipe.map((c) => {
+          const tete = <span class="membre__onglet"><h3>{c.nom}</h3>{c.role && <span>{c.role}</span>}</span>;
+          const corps = (
+            <div class="membre__corps">
+              <Portrait consultant={c} />
+              {(c.parcours || c.email) && (
+                <div class="feuille">
+                  {c.parcours?.split('\n').filter(Boolean).map((p) => <p>{p}</p>)}
+                  {c.email && <p><a href={`mailto:${c.email}`}>{c.email}</a></p>}
+                </div>
+              )}
+            </div>
+          );
+          return c.parcours ? (
+            <details class="membre" open={c.role === 'Associé'}>
+              <summary>{tete}<span class="membre__bord"><span>{v.ouvrirPersonne}</span></span></summary>
+              {corps}
+            </details>
+          ) : (
+            <div class="membre">{tete}{corps}</div>
+          );
+        })}
+      </div>
+      <Appels />
+    </div>
+  </section>
+</Base>

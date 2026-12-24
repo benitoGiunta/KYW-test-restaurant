@@ -1,0 +1,70 @@
+---
+// Accueil : la demande est le premier écran ; puis la suite, les réalisations, les questions et les services.
+import Base from '../layouts/Base.astro';
+import Demande from '../components/Demande.astro';
+import Faq from '../components/Faq.astro';
+import Photo from '../components/Photo.astro';
+import { site, e } from '../data/site';
+import { legende } from '../data/metier';
+import { UNE_PAR_TYPE, sansGratuite } from '../data/demande';
+import { fr, de, a } from '../lib/fr';
+import { u } from '../lib/url';
+const commune = e.adresse?.commune ?? null;
+const metier = e.metier ?? 'entreprise générale';
+---
+<Base title={fr(`${e.nom}, ${metier}${commune ? ` ${a(commune)}` : ''}`)} type="accueil" faq={site.faq} action={null}
+  description={fr(`Décrivez votre projet ${de(e.nom)}, une question à la fois : travaux, commune, surface, budget, échéance, plans ou photos.`)}>
+  <Demande plein>
+    <h1>
+      <span class="tete__accroche">{fr(`${e.nom}, ${metier}`)}</span>
+      <span class="tete__phrase">{fr(`Votre projet${commune ? ` ${a(commune)}` : ''}, une question à la fois`)}</span>
+    </h1>
+    <p class="tete__chapo">{fr('Type de travaux, commune, surface, budget, échéance, plans ou photos ; puis nous en parlons et établissons un devis clair et détaillé.')}</p>
+  </Demande>
+
+  {site.methode && (
+    <section class="section" aria-labelledby="suite">
+      <div class="enveloppe" data-motion="cascade">
+        <h2 class="section__titre" id="suite">{fr('Ce qui se passe ensuite')}</h2>
+        <ol class="suite">
+          {site.methode.map((m) => <li><h3>{m.titre}</h3>{m.texte && <p>{sansGratuite(m.texte)}</p>}</li>)}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {UNE_PAR_TYPE.length > 0 && (
+    <section class="section" aria-labelledby="chantiers">
+      <div class="enveloppe" data-motion="cascade">
+        <h2 class="section__titre" id="chantiers">{fr('Quatre sortes de chantiers')}</h2>
+        <ul class="vignettes">
+          {UNE_PAR_TYPE.map(({ r, src }) => (
+            <li>
+              <a href={u(`/realisations/${r.slug}/`)}>
+                <div class="cadre"><Photo src={src} sizes="(min-width: 1024px) 320px, 50vw" largeurs={[240, 320, 480, 640]} /></div>
+                <h3>{r.titre}</h3>
+              </a>
+              <p class="legende">{legende(src)}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="actions centre"><a class="bouton" href={u('/realisations/')}>Voir les réalisations</a></div>
+      </div>
+    </section>
+  )}
+
+  {site.faq && (
+    <section class="section">
+      <div class="enveloppe" data-motion="cascade"><Faq items={site.faq} titre="Avant de répondre" /></div>
+    </section>
+  )}
+
+  {site.services && (
+    <section class="section" id="services" aria-labelledby="metiers">
+      <div class="enveloppe" data-motion="cascade">
+        <h2 class="section__titre" id="metiers">{fr('Ce que nous bâtissons')}</h2>
+        <ul class="liens-courts">{site.services.map((s) => <li><a href={u(`/services/${s.id}/`)}>{s.nom}</a></li>)}</ul>
+      </div>
+    </section>
+  )}
+</Base>

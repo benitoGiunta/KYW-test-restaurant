@@ -1,0 +1,61 @@
+---
+// /expertises : l'approche, deux familles en deux colonnes, les trois associés en bande basse (sans spécialité).
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import TroisAssocies from '../../components/TroisAssocies.astro';
+import Invitation from '../../components/Invitation.astro';
+import { e } from '../../data/site';
+import { cabinet, expertise } from '../../data/metier';
+import { recit } from '../../data/voix';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+---
+<Base title="Expertises" type="liste" ariane={ariane}
+  description={fr(`Deux familles de missions au cabinet ${e.nom} : les transactions et le conseil financier qui les accompagne.`)}>
+  <section class="section">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="tete">
+        <h1>{fr('Ce que vous cherchez à faire')}</h1>
+        <div class="pile">{cabinet.approche?.map((p) => <p>{p}</p>)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe">
+      <div class="colonnes" style="--n:2">
+        {cabinet.familles_services?.map((f) => (
+          <div class="pile" data-motion>
+            <h2 class="famille">{f.titre}</h2>
+            <ul class="lignes">
+              {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => (
+                <li class="pile">
+                  <a class="lien lien--grand" href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a>
+                  {x!.problemes?.filter((q) => q !== x!.resume).map((q) => <p><strong>{q}</strong></p>)}
+                  {x!.resume && <p>{x!.resume}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe tete">
+      <h2 class="section__titre">{fr('Avant le premier mot')}</h2>
+      <p class="chapeau">{recit.premierEchange}</p>
+    </div>
+  </section>
+
+  <TroisAssocies variante="bande" />
+  <Invitation />
+</Base>
+
+<style>
+  .famille { font-size: var(--t-l); }
+  .tete .section__titre { margin-bottom: 0; align-self: start; }
+</style>

@@ -1,0 +1,98 @@
+---
+// Accueil d13 : h1, question en mono, bande indigo d'inscription ; puis le parcours d'un repreneur.
+import Base from '../layouts/Base.astro';
+import Inscription from '../components/Inscription.astro';
+import { e, tel } from '../data/site';
+import { cabinet, consultants, expertise, transactionsDe, ressources, premierEntretien } from '../data/metier';
+import { temps, dateFr, articlesRepreneurs } from '../data/d13';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const acquisition = expertise('acquisition');
+const reprises = transactionsDe('acquisition');
+const articles = ressources.filter((r) => articlesRepreneurs.some((t) => r.titre.startsWith(t)));
+const associes = consultants.filter((c) => c.role === 'Associé');
+const question = cabinet.inscription_acquereur?.titre;
+const invitation = cabinet.contact_invitation;
+---
+<Base type="accueil" description={fr(`Reprendre une PME avec ${e.nom}, à Namur : ciblage, valorisation et négociation. Recevez des profils d’entreprises à reprendre.`)}>
+  <section class="ouverture">
+    <div class="enveloppe ouverture__haut">
+      <h1>{fr('Conseil en acquisition d’entreprise à Namur')}</h1>
+      {question && <p class="question ouverture__question">{question}</p>}
+    </div>
+    <Inscription id="inscription" vers={`${u('/expertises/acquisition/')}#confirmation`} />
+  </section>
+
+  {acquisition?.deroule && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Comment ${e.nom} mène une acquisition avec vous`)}</h2>
+        <div class="temps" data-motion>
+          {temps(acquisition.deroule).map((t) => (
+            <div>
+              <h3>{t.titre}</h3>
+              <ul class="lignes">{t.points.map((p) => <li>{p}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {reprises.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Des reprises au registre</h2>
+        <ul class="registre" data-motion>
+          {reprises.map((t) => (
+            <li><h3>{t.titre}</h3><p>{[t.secteur, t.role].filter(Boolean).join(' · ')}</p></li>
+          ))}
+        </ul>
+        <p class="suite"><a class="lien" href={u('/etudes-de-cas/#registre')}>Ouvrir le registre complet</a></p>
+      </div>
+    </section>
+  )}
+
+  {articles.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Deux lectures avant de vous lancer</h2>
+        <ul class="registre">
+          {articles.map((r) => (
+            <li><h3>{r.titre}</h3>{r.date && <p>{dateFr(r.date)}</p>}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section bande-claire">
+    <div class="enveloppe duo">
+      <div>
+        <h2 class="section__titre">{fr('Vous vendez ?')}</h2>
+        <p>{fr('Le carnet marche dans les deux sens : nous accompagnons aussi les cédants, de la réflexion aux conventions.')}</p>
+        <p class="suite"><a class="lien" href={u('/expertises/cession/')}>Voir la cession d’entreprise</a></p>
+      </div>
+      {associes.length > 0 && (
+        <div>
+          <h2 class="section__titre">À qui vous parlez</h2>
+          <ul class="lignes">{associes.map((c) => <li><strong>{c.nom}</strong> <span>{c.role}</span></li>)}</ul>
+          <p class="suite"><a class="lien" href={u('/cabinet/')}>Voir toute l’équipe</a></p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {invitation?.titre && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{invitation.titre}</h2>
+        {invitation.phrase ? <p class="chapeau">{invitation.phrase}</p> : premierEntretien && <p>{premierEntretien}</p>}
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+          {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

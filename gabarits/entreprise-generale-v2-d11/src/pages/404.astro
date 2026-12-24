@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Feuille from '../components/Feuille.astro';
+import { site, tel } from '../data/site';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+// Le bordereau à une case barrée : chaque case voisine dit ce qu'on y trouve (compteurs lus dans les données).
+const nR = site.realisations?.length ?? 0;
+const nS = site.services?.length ?? 0;
+const voisines = [
+  { href: u('/'), libelle: 'Accueil', texte: 'Le bordereau complet de l’entreprise.' },
+  nR ? { href: u('/realisations/'), libelle: 'Réalisations', texte: `${nR} fiches de chantier, en photos.` } : null,
+  nS ? { href: u('/#services'), libelle: 'Services', texte: `${nS} services, chacun avec ce qu’il comprend.` } : null,
+  { href: u('/entreprise/'), libelle: 'Entreprise', texte: 'Numéros officiels, équipe et capacités.' },
+  site.zone?.communes ? { href: u('/zone/'), libelle: 'Zone', texte: 'Les secteurs desservis et les horaires.' } : null,
+  { href: u('/devis/'), libelle: 'Décrire mon projet', texte: 'Le formulaire de demande de devis.' },
+].filter((v): v is { href: string; libelle: string; texte: string } => v !== null);
+---
+<Base title="Page introuvable" type="404" description="Cette adresse ne mène à aucune page du site. Reprenez depuis le bordereau ou l’une des rubriques.">
+  <Feuille piece="Case barrée">
+    <div class="titre-page">
+      <h1 class="barree">404 · page introuvable</h1>
+      <p class="chapeau">{fr('Cette case du bordereau ne mène nulle part. Les cases voisines, elles, sont remplies.')}</p>
+    </div>
+    <ul class="voisines">
+      {voisines.map((v) => <li><a href={v.href}>{v.libelle}</a><p>{fr(v.texte)}</p></li>)}
+    </ul>
+    {tel && <p class="voisines__tel"><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+  </Feuille>
+</Base>

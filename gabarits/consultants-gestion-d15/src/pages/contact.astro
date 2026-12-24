@@ -1,0 +1,72 @@
+---
+// /contact : V1 dans une arche ouverte sur papier, puis les questions du premier échange et les bureaux.
+import Base from '../layouts/Base.astro';
+import Arche from '../components/Arche.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Faq from '../components/Faq.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours, adresseLigne } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { questions } from '../data/questions';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V1');
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+const central = cabinet.bureaux?.[0]?.telephone ?? null;
+---
+<Base title="Demander un entretien" type="contact" ariane={ariane} faq={questions}
+  description={fr(`Demandez un premier entretien sans engagement au cabinet ${e.nom} : cession, reprise, transmission ou financement d’une PME.`)}>
+  <div class="tete">
+    <div class="enveloppe"><FilAriane etapes={ariane} /></div>
+  </div>
+  <section class="section porte">
+    <div class="enveloppe">
+      <Arche texte class="porte__arche">
+        <h1>Demander un entretien</h1>
+        {cabinet.contact_invitation?.phrase && <p>{cabinet.contact_invitation.phrase}</p>}
+        {premierEntretien && <p class="italique">{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+        <div class="porte__formulaire">
+          {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander un entretien" />}
+          <MentionDonnees />
+          <p><a class="lien" href={u('/proposition/')}>Demander plutôt une proposition écrite</a></p>
+        </div>
+      </Arche>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe contact">
+      <div>
+        <Faq items={questions} titre={fr('Avant de nous écrire')} />
+      </div>
+      <div class="pile">
+        <h2>{fr('Nos bureaux')}</h2>
+        {tel && <p><a class="lien" href={tel.href}>{fr(`Appeler le ${tel.texte}`)}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        {cabinet.bureaux && (
+          <ul class="filets">
+            {cabinet.bureaux.map((b) => (
+              <li>
+                <p>{fr(`${b.nom} : ${b.rue}, ${b.localite}`)}</p>
+                {b.telephone && b.telephone !== central && <p class="discret">{b.telephone}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .porte { padding-top: 2rem; }
+  .porte :global(.porte__arche) { max-width: 40rem; margin-inline: auto; --creux: clamp(5rem, 16vw, 9rem); }
+  .porte :global(h1) { font-size: clamp(2.125rem, 1rem + 3vw, 3.75rem); max-width: 12ch; }
+  .porte__formulaire { display: grid; gap: 1.5rem; width: 100%; text-align: left; margin-top: 2rem; }
+  .contact { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4rem; }
+  .contact h2 { font-size: var(--t-xl); }
+  .contact :global(.faq__titre) { font-size: var(--t-xl); margin-bottom: 1.5rem; }
+  @media (min-width: 900px) { .contact { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 5rem; } }
+</style>

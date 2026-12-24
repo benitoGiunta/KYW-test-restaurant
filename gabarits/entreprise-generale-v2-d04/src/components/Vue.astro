@@ -1,0 +1,21 @@
+---
+// Photo à cartouche : titre de la réalisation (lié) et sujet de la photo. Jamais au-delà de sa largeur maximale.
+import Photo from './Photo.astro';
+import { u } from '../lib/url';
+import { legendeVue, largeurMax, realisationDe } from '../data/gabarit';
+
+interface Props { src: string; sizes: string; ratio?: string; titre?: boolean; prioritaire?: boolean; class?: string; niveau?: 2 | 3 }
+const { src, sizes, ratio, titre = true, prioritaire = false, class: classe, niveau = 3 } = Astro.props;
+const r = realisationDe(src);
+const legende = legendeVue(src);
+const H = `h${niveau}` as 'h3';
+---
+<figure class:list={['vue', classe]} style={`max-width:${largeurMax(src)}px`}>
+  <div class="vue__cadre" style={ratio ? `aspect-ratio:${ratio}` : undefined}>
+    <Photo src={src} sizes={sizes} prioritaire={prioritaire} />
+  </div>
+  <figcaption>
+    {titre && r && <H class="vue__titre"><a class="cartouche" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></H>}
+    {legende && <p class="vue__sujet">{legende}</p>}
+  </figcaption>
+</figure>

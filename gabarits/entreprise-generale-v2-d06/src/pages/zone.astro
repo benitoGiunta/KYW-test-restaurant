@@ -1,0 +1,55 @@
+---
+// Zone : un intercalaire seul (la réponse de la FAQ, les zones publiées, l'adresse).
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Intercalaire from '../components/Intercalaire.astro';
+import Faq from '../components/Faq.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, adresseLigne, tel } from '../data/site';
+import { voix, SERVICE } from '../data/collection';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+const adresse = adresseLigne();
+const reponse = site.faq?.find((q) => /intervenez/i.test(q.q))?.r ?? null;
+const questions = site.faq?.filter((q) => /quels travaux|devis est-il gratuit/i.test(q.q)) ?? null;
+---
+<Base title="Zone d’intervention" type="page" ariane={ariane}
+  description={fr(`La zone d'intervention ${de(e.nom)} : les provinces où l'équipe réalise ses chantiers, et son adresse.`)}>
+  <div class="section"><div class="enveloppe"><FilAriane etapes={ariane} /></div></div>
+  <Intercalaire teinte="ardoise" onglet={fr('Où intervenez-vous ?')} niveau="h1">
+    <div class="enveloppe pile">
+      {reponse && <p class="chapeau">{reponse}</p>}
+      {site.zone?.communes && <ul class="zones">{site.zone.communes.map((c) => <li>{c}</li>)}</ul>}
+      {adresse && <address>{adresse}</address>}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/devis/')}>{voix.action}</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+  </Intercalaire>
+  {site.services && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Ce que nous y construisons')}</h2>
+        <ul class="lignes">
+          {site.services.map((s) => (
+            <li class="zone__service" style={`--teinte: var(--t-${SERVICE[s.id]?.teinte ?? 'sapin'})`}><h3><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>{s.resume && <p>{s.resume}</p>}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+  <section class="section">
+    <div class="enveloppe pile">
+      <Faq items={questions} />
+      <Horaires />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .zones li { font-family: var(--f-titre); font-size: var(--t-xl); line-height: 1.2; border-top: 1px solid currentColor; padding-block: var(--u); }
+  .zone__service { border-left: 6px solid var(--teinte); padding-left: 1rem; }
+  @media (min-width: 900px) { .zone__service { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: baseline; } }
+</style>

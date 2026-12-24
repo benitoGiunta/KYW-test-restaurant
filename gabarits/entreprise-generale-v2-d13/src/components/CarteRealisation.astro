@@ -1,0 +1,20 @@
+---
+// Carte d'une réalisation : photo légendée par son sujet (actifs.json), titre, texte.
+import Photo from './Photo.astro';
+import { legende, libelleType, vignette, servicesDe } from '../data/metier';
+import { u } from '../lib/url';
+import type { Realisation } from '../data/types';
+interface Props { r: Realisation; niveau?: 2 | 3; prioritaire?: boolean }
+const { r, niveau = 3, prioritaire = false } = Astro.props;
+const H = `h${niveau}` as 'h2';
+const photo = vignette(r);
+---
+<li class="carte" data-services={servicesDe(r).map((s) => s.id).join(' ')}>
+  <a href={u(`/realisations/${r.slug}/`)}>
+    {photo && <div class="cadre"><Photo src={photo} sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 100vw" prioritaire={prioritaire} /></div>}
+    <H>{r.titre}</H>
+  </a>
+  {r.type && <p class="legende">{libelleType(r.type)}</p>}
+  {r.texte && <p>{r.texte}</p>}
+  {photo && <p class="legende">{legende(photo)}</p>}
+</li>

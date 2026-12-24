@@ -1,0 +1,105 @@
+---
+// /cabinet : « Note sur le cabinet » puis tableau de l'équipe ; la méthode en cinq titres.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Entoure from '../components/rapport/Entoure.astro';
+import Note from '../components/rapport/Note.astro';
+import Renvoi from '../components/rapport/Renvoi.astro';
+import Vignette from '../components/rapport/Vignette.astro';
+import { site, e, adresseLigne } from '../data/site';
+import { cabinet, consultants } from '../data/metier';
+import { fr, telHref } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
+const fiche = [
+  ['Fondation', cabinet.fondation ? String(cabinet.fondation) : null],
+  ['Forme', cabinet.forme],
+  ['BCE', cabinet.bce],
+  ['Adresse', adresseLigne()],
+  ['Affiliations', cabinet.affiliations?.join(', ') ?? null],
+  ['Partenaires', cabinet.partenaires?.join(', ') ?? null],
+].filter((l): l is [string, string] => Boolean(l[1]));
+// Descriptions rédigées pour les temps sans description publiée (aucune durée ni livrable).
+const temps = [
+  'Le premier échange : votre projet, là où vous en êtes, ce que vous attendez.',
+  'Mettre au clair ce que vous voulez céder ou construire, avec qui, à quel moment et pour quelle suite.',
+  'Rassembler ce qu’un acquéreur ou un investisseur regardera : analyse, valorisation, documents de présentation.',
+  'Les contacts, les échanges et les négociations, en coordonnant avocats, comptables et banques.',
+  'La signature des conventions, qui clôt le projet et donne son nom au cabinet.',
+];
+---
+<Base title="Le cabinet" type="a-propos" ariane={ariane} image={consultants[0]?.photo}
+  description={fr(`Note sur le cabinet ${e.nom} : fondation, affiliations, méthode en cinq temps et équipe.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Note sur le cabinet</h1>
+      <div class="marge">
+        <div class="pile">
+          {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}<Renvoi n={1} /></p>}
+          {cabinet.approche?.[0] && <p>{cabinet.approche[0]}</p>}
+        </div>
+        <Note n={1}>
+          {cabinet.fondation && <p><Entoure>{fr(`Fondé en ${cabinet.fondation}`)}</Entoure></p>}
+          {cabinet.chiffres?.map((c) => <p>{fr(`${c.valeur} ${c.libelle}. Chiffre déclaré par le cabinet.`)}</p>)}
+        </Note>
+      </div>
+      <dl class="lignes">{fiche.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  {cabinet.atouts && cabinet.atouts_intro && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{cabinet.atouts_intro}</h2>
+        <ul class="lignes lignes--num">{cabinet.atouts.map((a, i) => <li><span aria-hidden="true">{i + 1}</span><p>{a}</p></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {site.methode && (
+    <section class="section" id="methode">
+      <div class="enveloppe">
+        <h2 class="section__titre">La méthode</h2>
+        <ol class="lignes">{site.methode.map((m, i) => <li><h3>{m.titre}</h3><p>{fr(temps[i] ?? '')}</p></li>)}</ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="equipe">
+    <div class="enveloppe">
+      <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+      <ul class="dossier">
+        {consultants.map((c) => (
+          <li id={c.id}>
+            <Vignette c={c} />
+            <div>
+              <h3>{c.nom}</h3>
+              <p class="dossier__role">{c.role}</p>
+              {c.parcours?.split(/\n+/).map((p) => <p>{p}</p>)}
+              {c.certifications && c.certifications.length > 0 && <p>{c.certifications.join(', ')}</p>}
+              {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}
+              <ul class="dossier__contacts">
+                {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{c.telephone}</a></li>}
+                {c.email && <li><a class="lien" href={`mailto:${c.email}`}>{c.email}</a></li>}
+                {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener" aria-label={`Profil LinkedIn de ${c.nom}`}>LinkedIn</a></li>}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {cabinet.equipe_intro?.texte && <p class="chapeau">{cabinet.equipe_intro.texte}</p>}
+      <p><a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition de mission</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .dossier { border-top: 1px solid var(--c-texte); margin-bottom: calc(var(--u) * 3); }
+  .dossier > li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 1.25rem; align-items: start; padding-block: calc(var(--u) * 2); border-bottom: 1px solid var(--c-ligne); }
+  .dossier h3 { font-size: var(--t-l); }
+  .dossier__role { color: var(--c-discret); font-size: var(--t-petit); }
+  .dossier p + p { margin-top: 0.4rem; }
+  .dossier__contacts { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: var(--t-petit); }
+  .dossier__contacts a { overflow-wrap: anywhere; }
+</style>

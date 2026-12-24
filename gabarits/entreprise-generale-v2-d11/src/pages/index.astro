@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import Feuille from '../components/Feuille.astro';
+import Rubrique from '../components/Rubrique.astro';
+import Tampon from '../components/Tampon.astro';
+import Coche from '../components/Coche.astro';
+import Agrafee from '../components/Agrafee.astro';
+import Source from '../components/Source.astro';
+import Registre from '../components/Registre.astro';
+import Cloture from '../components/Cloture.astro';
+import Personne from '../components/Personne.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, adresseLigne } from '../data/site';
+import { experienceFondateur } from '../data/metier';
+import { tampons, tvaDepuis, onssDepuis, source, listeCapacites, capacitesDate, sourceCapacites, numero } from '../data/bordereau';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+const commune = e.adresse?.commune ?? null;
+const presence = site.methode?.find((m) => /chantier/i.test(m.titre))?.texte ?? '';
+const surChantier = /chaque jour/i.test(presence);
+const fondateur = site.equipe?.[0] ?? null;
+const h1 = fondateur && surChantier
+  ? `Entreprise générale à ${commune}, ${fondateur.nom} sur le chantier chaque jour`
+  : `Entreprise générale à ${commune}`;
+const photo = 'photos/recadrages/exterieur-07.webp';
+// Une ligne « Deux ouvriers qualifiés, Ouvriers » redirait le nom : le rôle redondant est retiré.
+const equipe = site.equipe?.map((p) => ({ ...p, role: p.role && p.nom.toLowerCase().includes(p.role.toLowerCase().replace(/s$/, '')) ? null : p.role })) ?? null;
+---
+<Base type="accueil" image={photo}
+  description={fr(`${e.nom}, entreprise générale à ${commune} : les six services, l'équipe de chantier, les horaires et les numéros officiels de l'entreprise.`)}>
+  <Feuille piece="Bordereau de chantier">
+    <div class="ouverture">
+      <div class="ouverture__titre">
+        <h1>{fr(h1)}</h1>
+        <p class="chapeau">{fr("Services, équipe, horaires et numéros de l'entreprise, rangés comme un bordereau.")}</p>
+        <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a></div>
+      </div>
+
+      <div class="ouverture__r1">
+        {site.services && (
+          <Rubrique num="01" libelle="Services" id="services">
+            <ul class="cases cases--deux">
+              {site.services.map((s) => <li><Coche /><a href={u(`/services/${s.id}/`)}>{s.nom}</a></li>)}
+            </ul>
+          </Rubrique>
+        )}
+      </div>
+
+      <div class="ouverture__r2">
+        {equipe && (
+          <Rubrique num="02" libelle="Sur chantier">
+            <ul class="cases">
+              {equipe.map((p, i) => (
+                <li>
+                  <Coche />
+                  <div>
+                    <Personne personne={p} />
+                    {i === 0 && experienceFondateur && <p class="detail">{fr(`Expérience du fondateur : ${experienceFondateur} ans`)}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Rubrique>
+        )}
+      </div>
+
+      <aside class="ouverture__marge">
+        <Agrafee src={photo} prioritaire />
+        <div class="ouverture__tampon">
+          <Tampon lignes={tampons.bce} pose angle={-6} />
+          <Source texte={source} />
+        </div>
+      </aside>
+    </div>
+
+    <div class="suite">
+      {site.horaires && (
+        <Rubrique num="03" libelle="Horaires" coche>
+          <Horaires titre={null} />
+        </Rubrique>
+      )}
+      {e.bce && (
+        <Rubrique num="04" libelle="Numéro d’entreprise" coche>
+          <p class="valeur">{e.bce}</p>
+          {e.tva && <p class="detail">TVA {e.tva}</p>}
+          <Source texte={source} />
+          <Fragment slot="marge"><Tampon lignes={tampons.tva} angle={4} /></Fragment>
+        </Rubrique>
+      )}
+      {e.fondee && (
+        <Rubrique num="05" libelle="Début d’activité" coche>
+          <p class="valeur">{e.fondee}</p>
+          {tvaDepuis && <p class="detail">{fr(`Assujettie à la TVA depuis le ${tvaDepuis}`)}</p>}
+          {onssDepuis && <p class="detail">{fr(`Employeur ONSS depuis le ${onssDepuis}`)}</p>}
+          <Source texte={source} />
+          <Fragment slot="marge"><Tampon lignes={tampons.onss} angle={-3} /></Fragment>
+        </Rubrique>
+      )}
+      {site.zone?.communes && (
+        <Rubrique num="06" libelle="Zone" coche>
+          <p class="valeur">{site.zone.communes.join(', ')}</p>
+          {adresseLigne() && <p class="detail">{fr(`Siège : ${adresseLigne()}`)}</p>}
+        </Rubrique>
+      )}
+    </div>
+
+    {listeCapacites.length > 0 && (
+      <div class="partie">
+        <Rubrique libelle="Capacités enregistrées à la BCE" class="capacites">
+          {capacitesDate && <p class="detail">{fr(`${listeCapacites.length} intitulés, inscrits depuis le ${capacitesDate}.`)}</p>}
+          <ol class="lignes">
+            {listeCapacites.map((c, i) => <li><span>{numero(i + 1)}</span>{c}</li>)}
+          </ol>
+          <Source texte={sourceCapacites} />
+        </Rubrique>
+      </div>
+    )}
+
+    {site.realisations && (
+      <div class="partie">
+        <div class="partie__tete">
+          <h2>Réalisations</h2>
+          <p>{fr(`${site.realisations.length} fiches, chacune avec ses photos.`)}</p>
+        </div>
+        <Registre />
+        <p class="partie__suite"><a class="lien" href={u('/realisations/')}>Ouvrir le registre complet</a></p>
+      </div>
+    )}
+
+    <div class="partie"><Cloture titre="Devis et téléphone" /></div>
+  </Feuille>
+</Base>

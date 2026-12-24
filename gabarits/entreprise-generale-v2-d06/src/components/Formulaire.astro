@@ -1,0 +1,207 @@
+---
+// Formulaire piloté par un contrat de champs (G13). GARANTIES :
+// - les champs viennent de `champs` (fiche-metier.json → parcours[].formulaire, via charger.ts) : obligatoires et
+//   facultatifs, types ; aucun champ fichier (remplacé par une phrase si `photosEnReponse`) ;
+// - validation en français sous chaque champ (aria-invalid, aria-describedby), focus sur le premier champ en erreur,
+//   revalidation à la saisie ; jamais les bulles natives du navigateur (novalidate) ;
+// - select avec option vide « Choisir… », radio d'au moins deux options, date qui refuse le passé et les jours de
+//   fermeture (horaires.ts : semaine, exceptions, jours fériés belges) ;
+// - succès simulé : résumé de la demande, proposition d'appel, « Modifier ma demande » qui rend la saisie intacte.
+//   L'événement `formulaire:succes` (detail = valeurs) permet à un gabarit de transmettre à un outil externe.
+// APPARENCE : libre (classes .formulaire, .champ…, styles de base.css remplaçables).
+import type { Champ } from '../data/types';
+import { site, tel } from '../data/site';
+import { fr } from '../lib/fr';
+
+interface Props {
+  champs: Champ[];
+  /** Identifiant unique dans la page. */
+  id?: string;
+  /** Libellé du bouton d'envoi : verbe + objet (« Envoyer ma demande de devis »). */
+  envoyer?: string;
+  /** Phrase qui remplace un champ fichier. */
+  photosEnReponse?: boolean;
+  /** Délai de réponse publié par l'entreprise (donnees.json) ; rien n'est promis s'il est null. */
+  delaiReponse?: string | null;
+  titreSucces?: string;
+  /** Intertitres posés avant un champ (clé = nom du champ) ; « photos » : avant la phrase sur les photos. */
+  intertitres?: Record<string, { num: string; titre: string }>;
+}
+const { champs, id = 'formulaire', envoyer = 'Envoyer ma demande', photosEnReponse = false, delaiReponse = null, titreSucces = 'Merci, votre demande est bien notée.', intertitres = {} } = Astro.props;
+if (!champs?.length) throw new Error('Formulaire.astro : prop « champs » vide (contrat de champs du parcours manquant)');
+for (const c of champs) {
+  if (c.type === 'radio' && (c.options?.length ?? 0) < 2) throw new Error(`Formulaire.astro : le champ radio « ${c.nom} » doit avoir au moins deux options`);
+  if ((c.type === 'select' || c.type === 'cases') && !c.options?.length) throw new Error(`Formulaire.astro : le champ « ${c.nom} » n'a pas d'options`);
+}
+const horaires = site.horaires?.semaine ? JSON.stringify({ semaine: site.horaires.semaine, exceptions: site.horaires.exceptions ?? [], fermeJoursFeries: site.horaires.fermeJoursFeries }) : '';
+const fid = (c: Champ) => `${id}-${c.nom}`;
+const decrit = (c: Champ) => [c.aide ? `${fid(c)}-aide` : null, `${fid(c)}-erreur`].filter(Boolean).join(' ');
+const facultatifs = champs.some((c) => !c.obligatoire);
+const types: Record<string, string> = { texte: 'text', email: 'email', tel: 'tel', commune: 'text', nombre: 'number', date: 'date' };
+---
+<div class="formulaire" data-formulaire data-horaires={horaires || undefined}>
+  <form id={id} novalidate>
+    {facultatifs && <p class="formulaire__note">{fr('Tous les champs sont obligatoires, sauf mention « facultatif ».')}</p>}
+    {champs.map((c) => {
+      const titre = intertitres[c.nom];
+      const avant = titre && <h2 class={`etape etape--${titre.num}`}><span>{titre.num}</span> {titre.titre}</h2>;
+      const libelle = <>{c.libelle}{!c.obligatoire && <span class="champ__facultatif"> (facultatif)</span>}</>;
+      const commun = { id: fid(c), name: c.nom, 'aria-describedby': decrit(c), 'data-libelle': c.libelle, 'data-type': c.type, required: c.obligatoire || undefined };
+      if (c.type === 'radio' || c.type === 'cases') return (<>{avant}
+        <fieldset class="champ champ--groupe" data-champ={c.nom} data-type={c.type} data-obligatoire={c.obligatoire ? '' : undefined} data-libelle={c.libelle} aria-describedby={decrit(c)}>
+          <legend>{libelle}</legend>
+          {c.aide && <p class="champ__aide" id={`${fid(c)}-aide`}>{c.aide}</p>}
+          <div class="champ__options">
+            {c.options!.map((o, i) => (
+              <label class="champ__option">
+                <input type={c.type === 'radio' ? 'radio' : 'checkbox'} name={c.nom} value={o} id={i === 0 ? fid(c) : undefined} />
+                <span>{o}</span>
+              </label>
+            ))}
+          </div>
+          <p class="champ__erreur" id={`${fid(c)}-erreur`} hidden></p>
+        </fieldset>
+      </>);
+      return (<>{avant}
+        <div class="champ" data-champ={c.nom} data-type={c.type} data-obligatoire={c.obligatoire ? '' : undefined} data-libelle={c.libelle}>
+          <label for={fid(c)}>{libelle}</label>
+          {c.aide && <p class="champ__aide" id={`${fid(c)}-aide`}>{c.aide}</p>}
+          {c.type === 'message' ? (
+            <textarea {...commun} rows="5"></textarea>
+          ) : c.type === 'select' ? (
+            <select {...commun}>
+              <option value="">Choisir…</option>
+              {c.options!.map((o) => <option value={o}>{o}</option>)}
+            </select>
+          ) : (
+            <input {...commun} type={types[c.type] ?? 'text'} autocomplete={c.autocomplete ?? undefined}
+              inputmode={c.type === 'tel' ? 'tel' : c.type === 'nombre' ? 'numeric' : undefined}
+              min={c.min ?? undefined} max={c.max ?? undefined} />
+          )}
+          <p class="champ__erreur" id={`${fid(c)}-erreur`} hidden></p>
+        </div>
+      </>);
+    })}
+    {photosEnReponse && intertitres.photos && <h2 class="etape etape--photos"><span>{intertitres.photos.num}</span> {intertitres.photos.titre}</h2>}
+    {photosEnReponse && <p class="formulaire__note">{fr('Photos ou plans : vous pourrez les joindre en réponse à notre premier e-mail.')}</p>}
+    <button class="bouton bouton--principal" type="submit">{envoyer}</button>
+  </form>
+
+  <div class="formulaire__succes" role="status" hidden>
+    <h2 class="formulaire__titre" tabindex="-1">{titreSucces}</h2>
+    {delaiReponse && <p>{fr(`Réponse ${delaiReponse}.`)}</p>}
+    <h3>Votre demande</h3>
+    <dl class="formulaire__resume"></dl>
+    {tel && (
+      <p class="formulaire__appel">{fr('Pour en parler tout de suite :')} <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>
+    )}
+    <button class="lien formulaire__modifier" type="button">Modifier ma demande</button>
+  </div>
+</div>
+
+<script>
+  import { plagesDuJour, maintenantBruxelles, type ReglesHoraires } from '../lib/horaires';
+
+  const NB = '\u00A0';
+  type Champ = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+  function message(bloc: HTMLElement, regles: ReglesHoraires | null): string {
+    const type = bloc.dataset.type!;
+    const obligatoire = bloc.hasAttribute('data-obligatoire');
+    if (type === 'radio' || type === 'cases') {
+      const coche = bloc.querySelector('input:checked');
+      return obligatoire && !coche ? (type === 'radio' ? 'Choisissez une réponse.' : 'Cochez au moins une case.') : '';
+    }
+    const el = bloc.querySelector<Champ>('input, select, textarea')!;
+    const v = el.value.trim();
+    if (!v) return obligatoire ? (type === 'select' ? 'Choisissez une option dans la liste.' : `Ce champ est obligatoire${NB}: ${el.dataset.libelle!.toLowerCase()}.`) : '';
+    if (type === 'email' && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) return `Adresse e-mail incomplète${NB}: format attendu nom@domaine.be.`;
+    if (type === 'tel' && v.replace(/[^\d]/g, '').length < 9) return `Numéro incomplet${NB}: 9 chiffres au moins, comme 0470${NB}12${NB}34${NB}56.`;
+    if (type === 'nombre') {
+      const n = Number(v.replace(',', '.'));
+      const i = el as HTMLInputElement;
+      if (!Number.isFinite(n)) return 'Indiquez un nombre.';
+      if (i.min && n < Number(i.min)) return `Indiquez au moins ${i.min}.`;
+      if (i.max && n > Number(i.max)) return `Indiquez au plus ${i.max}.`;
+    }
+    if (type === 'date') {
+      const auj = maintenantBruxelles().date;
+      if (v < auj) return 'Choisissez une date à venir.';
+      if (regles) {
+        const d = new Date(`${v}T12:00:00Z`);
+        const jour = ((d.getUTCDay() + 6) % 7) + 1;
+        const { plages, motif } = plagesDuJour(regles, v, jour);
+        if (!plages.length) return `Fermé ce jour-là${motif ? ` (${motif})` : ''}${NB}: choisissez un autre jour.`;
+      }
+    }
+    return '';
+  }
+
+  function valider(bloc: HTMLElement, regles: ReglesHoraires | null): boolean {
+    const m = message(bloc, regles);
+    const erreur = bloc.querySelector<HTMLElement>('.champ__erreur')!;
+    erreur.textContent = m;
+    erreur.hidden = !m;
+    const cibles = bloc.matches('fieldset') ? [bloc] : [...bloc.querySelectorAll<HTMLElement>('input, select, textarea')];
+    cibles.forEach((c) => (m ? c.setAttribute('aria-invalid', 'true') : c.removeAttribute('aria-invalid')));
+    bloc.classList.toggle('est-invalide', Boolean(m));
+    return !m;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-formulaire]').forEach((racine) => {
+    const form = racine.querySelector('form')!;
+    const succes = racine.querySelector<HTMLElement>('.formulaire__succes')!;
+    const regles: ReglesHoraires | null = racine.dataset.horaires ? JSON.parse(racine.dataset.horaires) : null;
+    const blocs = [...form.querySelectorAll<HTMLElement>('[data-champ]')];
+    let tente = false;
+
+    const auj = maintenantBruxelles().date;
+    form.querySelectorAll<HTMLInputElement>('input[type="date"]').forEach((i) => (i.min = auj));
+
+    form.addEventListener('input', (ev) => {
+      if (!tente) return;
+      const bloc = (ev.target as HTMLElement).closest<HTMLElement>('[data-champ]');
+      if (bloc) valider(bloc, regles);
+    });
+    form.addEventListener('change', (ev) => {
+      const bloc = (ev.target as HTMLElement).closest<HTMLElement>('[data-champ]');
+      if (bloc && (tente || bloc.dataset.type === 'date')) valider(bloc, regles);
+    });
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      tente = true;
+      const invalides = blocs.filter((b) => !valider(b, regles));
+      if (invalides.length) {
+        const premier = invalides[0];
+        (premier.querySelector<HTMLElement>('input, select, textarea'))?.focus();
+        return;
+      }
+      const resume = succes.querySelector('.formulaire__resume')!;
+      resume.replaceChildren();
+      const valeurs: Record<string, string> = {};
+      for (const b of blocs) {
+        const libelle = b.dataset.libelle ?? b.querySelector('label')?.childNodes[0]?.textContent ?? b.dataset.champ!;
+        const v = b.matches('fieldset')
+          ? [...b.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.value).join(', ')
+          : (b.querySelector<Champ>('input, select, textarea')!.value.trim());
+        if (!v) continue;
+        valeurs[b.dataset.champ!] = v;
+        const dt = document.createElement('dt'); dt.textContent = libelle;
+        const dd = document.createElement('dd');
+        dd.textContent = b.dataset.type === 'date' ? new Date(`${v}T12:00:00Z`).toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : v;
+        resume.append(dt, dd);
+      }
+      form.hidden = true;
+      succes.hidden = false;
+      succes.querySelector<HTMLElement>('.formulaire__titre')!.focus();
+      racine.dispatchEvent(new CustomEvent('formulaire:succes', { detail: valeurs, bubbles: true }));
+    });
+
+    succes.querySelector('.formulaire__modifier')!.addEventListener('click', () => {
+      succes.hidden = true;
+      form.hidden = false;
+      form.querySelector<HTMLElement>('input, select, textarea')?.focus();
+    });
+  });
+</script>

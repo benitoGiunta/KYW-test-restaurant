@@ -1,0 +1,87 @@
+---
+// Fiche : photo principale sur le fond de sa matière, titre au centre, flèches, puis les photos suivantes.
+import Base from '../../layouts/Base.astro';
+import Vue from '../../components/Vue.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, e } from '../../data/site';
+import { libelleType, servicesDe } from '../../data/metier';
+import { principale, teinteRealisation, nomMatiere } from '../../data/matieres';
+import { conseilType, conseilDemande, NOTE_MATIERE } from '../../data/conseils';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Realisation } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+interface Props { r: Realisation }
+const { r } = Astro.props;
+const liste = site.realisations ?? [];
+const i = liste.findIndex((x) => x.slug === r.slug);
+const avant = liste[(i - 1 + liste.length) % liste.length];
+const apres = liste[(i + 1) % liste.length];
+const photo = principale(r);
+const autres = r.photos?.filter((p) => p !== photo) ?? [];
+const services = servicesDe(r);
+const teinte = teinteRealisation(r);
+const conseil = conseilType(r.type);
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={photo} teinte={teinte}
+  description={fr(`${r.titre} : les photos du chantier et les travaux concernés, par ${e.nom}.`)}>
+  <section class="section">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="fiche__tete pile">
+        <p class="fiche__mot" aria-hidden="true">{nomMatiere(teinte)}</p>
+        <h1>{r.titre}</h1>
+        {r.type && <p>{libelleType(r.type)}</p>}
+      </div>
+      <div class="fiche__scene" style={`--vt: photo-${r.slug}`}>
+        {photo && <Vue src={photo} sizes="(min-width: 1000px) 840px, 100vw" prioritaire class="vue--haute" />}
+      </div>
+      <nav class="fiche__fleches" aria-label="Autres réalisations">
+        <a href={u(`/realisations/${avant.slug}/`)}><span class="fleche" aria-hidden="true">←</span> {avant.titre}</a>
+        <a href={u(`/realisations/${apres.slug}/`)}>{apres.titre} <span class="fleche" aria-hidden="true">→</span></a>
+      </nav>
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe mesure pile">
+      {r.texte && <p class="texte-large">{r.texte}</p>}
+      <p class="fiche__note"><span class="chapeau">{nomMatiere(teinte)}</span> {NOTE_MATIERE[teinte]}</p>
+      <p>{fr('Sur une maison, chaque choix de matière se voit longtemps : le joint, l’appui de fenêtre, la marche d’entrée, la rive d’un toit. Avant d’ouvrir le chantier, on fixe avec vous l’ordre des travaux et on passe en revue les démarches nécessaires.')}</p>
+    </div>
+  </section>
+  {autres.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Le chantier en photos</h2>
+        <ul class="photos">{autres.map((p) => <li data-motion><Vue src={p} sizes="(min-width: 800px) 45vw, 100vw" /></li>)}</ul>
+      </div>
+    </section>
+  )}
+  <section class="section">
+    <div class="enveloppe mesure pile">
+      {services.length > 0 && (
+        <>
+          <h2 class="section__titre">Travaux concernés</h2>
+          {services.map((s) => (
+            <div class="pile">
+              <h3><a class="lien texte-large" href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+              {s.resume && <p class="texte-large">{s.resume}</p>}
+              {s.inclus && <p>{s.inclus.join(' · ')}</p>}
+            </div>
+          ))}
+        </>
+      )}
+      {conseil && (<div class="pile fiche__conseil"><h2 class="section__titre">{conseil.titre}</h2><p>{conseil.texte}</p></div>)}
+      <h2 class="section__titre">{fr('Un projet proche de celui-ci ?')}</h2>
+      <p>{conseilDemande.texte}</p>
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/devis/')}>Demander un devis</a>
+        <a class="bouton" href={u('/realisations/')}>Toutes les réalisations</a>
+      </div>
+    </div>
+  </section>
+</Base>

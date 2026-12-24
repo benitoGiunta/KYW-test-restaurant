@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import TraitPhoto from '../components/TraitPhoto.astro';
+import Cliche from '../components/Cliche.astro';
+import Onglets from '../components/Onglets.astro';
+import Faq from '../components/Faq.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel } from '../data/site';
+import { CTA, photosInclus, explications, photosDe } from '../data/d10';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+const enveloppe = site.services?.find((s) => s.id === 'toiture-facade') ?? null;
+const autres = site.services?.filter((s) => s.id !== 'toiture-facade') ?? [];
+const grange = site.realisations?.find((r) => r.slug === 'batiment-en-pierre') ?? null;
+const longere = 'photos/recadrages/transformation-08.webp';
+const onglets = (enveloppe?.inclus ?? []).map((titre, i) => ({
+  titre, photo: photosInclus['toiture-facade'][i], texte: explications[i] ?? null,
+}));
+const questions = site.faq?.filter((q) => /suit le chantier|devis est-il/i.test(q.q)) ?? null;
+---
+<Base title="Toiture, isolation et façade à Malonne" type="accueil" faq={questions}
+  description={fr(`${e.nom}, à Malonne : isolation de façade, toitures plates EPDM, bardage bois ou Eternit et rénovation de bâtiments anciens.`)}>
+  <div class="ouverture-piste">
+  <div class="enveloppe ouverture">
+    <div class="ouverture__texte">
+      <h1>{fr('Toiture, isolation et façade à Malonne')}</h1>
+      <p class="chapeau">{fr('Isolation de façade, toitures plates EPDM et bardage bois ou Eternit : ce que nous faisons sur l’enveloppe d’une maison.')}</p>
+      <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>{CTA}</a></div>
+    </div>
+    <TraitPhoto prioritaire />
+  </div>
+  </div>
+
+  {grange && (
+    <section class="section section--claire">
+      <div class="enveloppe moitie">
+        <div class="colle pile">
+          <h2 class="section__titre">{fr('La grange en pierre')}</h2>
+          <p>{fr('Un bâtiment ancien que nous transformons : la façade reçoit son isolant, le pignon un grand vitrage.')}</p>
+          <p><a class="lien" href={u(`/realisations/${grange.slug}/`)}>{fr('Suivre la grange en détail')}</a></p>
+        </div>
+        <div class="colonne">
+          {photosDe(grange).map((p, i) => <Cliche src={p} motion="rideau" />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe moitie">
+      <Cliche src={longere} sizes="(min-width: 1024px) 50vw, 100vw" motion="rideau" />
+      <div class="pile">
+        <h2 class="section__titre">{fr('Le toit d’abord')}</h2>
+        <p>{fr('Une longère en brique reçoit une toiture neuve en tuiles noires, percée de fenêtres de toit, avec des menuiseries blanches.')}</p>
+        <p>{fr('Sur une maison ancienne, on regarde la couverture avant le reste : c’est elle qui protège les murs et ce qu’on isole dessous.')}</p>
+      </div>
+    </div>
+  </section>
+
+  {enveloppe && (
+    <section class="section section--claire" id="services">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Trois gestes sur l’enveloppe')}</h2>
+        <Onglets items={onglets} id="enveloppe" />
+        <p class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>{CTA}</a></p>
+        <p><a class="lien" href={u('/services/toiture-facade/')}>{fr('Ce qui est compris dans toiture, isolation et façade')}</a></p>
+        <ul class="autres" aria-label={fr('Autres travaux')}>
+          {autres.map((s) => <li><a href={u(`/services/${s.id}/`)}>{s.nom}</a></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {questions && (
+    <section class="section">
+      <div class="enveloppe moitie">
+        <h2 class="section__titre">{fr('Avant de nous écrire')}</h2>
+        <Faq items={questions} titre={null} />
+      </div>
+    </section>
+  )}
+
+  <section class="section section--claire">
+    <div class="enveloppe moitie">
+      <div class="pile">
+        <h2 class="section__titre">{fr('Votre toit, vos murs')}</h2>
+        <p>{fr('Dites-nous la commune, la partie de la maison concernée et ce que vous voulez changer. Quelques photos aident à lire les murs.')}</p>
+        <p><a class="bouton bouton--principal" href={u('/devis/')}>{CTA}</a></p>
+      </div>
+      <div class="pile">
+        {tel && <p><a class="lien serif" href={tel.href}>{tel.texte}</a></p>}
+        <Horaires />
+      </div>
+    </div>
+  </section>
+</Base>

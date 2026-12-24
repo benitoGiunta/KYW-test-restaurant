@@ -1,0 +1,111 @@
+---
+// Fiche : colonne du numéro en tête (type, photos, travaux), texte, photos légendées en deux colonnes,
+// travaux liés, première étape de la méthode, puis la liste liée réduite aux chantiers voisins.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import ColonneNumero from '../../components/ColonneNumero.astro';
+import ListeLiee from '../../components/ListeLiee.astro';
+import { site, e, tel } from '../../data/site';
+import { enCours, legende, libelleType, servicesDe, vignette } from '../../data/metier';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Realisation } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+interface Props { r: Realisation }
+const { r } = Astro.props;
+const liste = site.realisations ?? [];
+const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
+const services = servicesDe(r);
+const photos = r.photos ?? [];
+const nEnCours = photos.filter(enCours).length;
+const comptePhotos = photos.length ? `${photos.length}${nEnCours ? `, dont ${nEnCours} en cours de chantier` : ''}` : null;
+const echange = site.methode?.find((m) => /échange/i.test(m.titre)) ?? null;
+const suivi = site.faq?.find((q) => /suit le chantier/i.test(q.q)) ?? null;
+// Chantiers voisins : même type d'abord, puis un service en commun ; trois au plus.
+const ids = new Set(services.map((s) => s.id));
+const voisins = liste
+  .filter((x) => x.slug !== r.slug && (x.type === r.type || servicesDe(x).some((s) => ids.has(s.id))))
+  .sort((a, b) => Number(b.type === r.type) - Number(a.type === r.type))
+  .slice(0, 3)
+  .map((x) => ({ id: x.slug, titre: x.titre, href: u(`/realisations/${x.slug}/`), photo: vignette(x), meta: libelleType(x.type), texte: x.texte }));
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={vignette(r)}
+  description={fr(`${r.titre}, une réalisation ${de(e.nom)} : photos du chantier et travaux concernés.`)}>
+  <section class="section fiche">
+    <div class="enveloppe deux">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{r.titre}</h1>
+        {r.texte && <p class="fiche__texte">{r.texte}</p>}
+      </div>
+      <ColonneNumero variante="fiche" faits={[['Type', libelleType(r.type)], ['Photos', comptePhotos], ['Travaux', services.map((s) => s.nom).join(', ') || null]]} />
+    </div>
+  </section>
+  {photos.length > 0 && (
+    <section class="section section--serree" aria-label="Photos du chantier">
+      <ul class="photos">
+        {photos.map((p, i) => (
+          <li><figure>
+            <Photo src={p} sizes="(min-width: 768px) 360px, 100vw" prioritaire={i === 0} />
+            <figcaption><span class="coord">{String(i + 1).padStart(2, '0')}</span> {legende(p)}</figcaption>
+          </figure></li>
+        ))}
+      </ul>
+    </section>
+  )}
+  <section class="section">
+    <div class="enveloppe deux">
+      {services.length > 0 && (
+        <div>
+          <h2 class="section__titre">Les travaux dans ces photos</h2>
+          <ul class="filets">
+            {services.map((s) => (
+              <li>
+                <h3 class="fiche__service"><a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+                {s.inclus && <p class="discret">{s.inclus.join(' · ')}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div class="pile fiche__suite">
+        <h2 class="fiche__question">Un projet semblable&nbsp;?</h2>
+        {echange?.texte && <p>{echange.texte}</p>}
+        <div class="actions">
+          {tel && <a class="bouton bouton--principal" href={tel.href}>Appeler le {tel.texte}</a>}
+          <a class="bouton" href={u('/devis/')}>Décrire mon projet</a>
+        </div>
+        {suivi && <div class="fiche__suivi"><h3 class="coord">{suivi.q}</h3><p>{suivi.r}</p></div>}
+      </div>
+    </div>
+  </section>
+  {voisins.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Chantiers voisins</h2>
+        <ListeLiee lignes={voisins} />
+        {suivante && <p class="fiche__suivante"><a class="lien" href={u(`/realisations/${suivante.slug}/`)}>Réalisation suivante&nbsp;: {suivante.titre}</a></p>}
+      </div>
+    </section>
+  )}
+</Base>
+<style>
+  .fiche h1 { font-size: clamp(2.5rem, 10vw, 4rem); max-width: 12em; }
+  .fiche__texte { font-size: var(--t-m); max-width: 40ch; }
+  .section--serree { padding-block: 0; }
+  .photos { width: auto; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 22.5rem)); max-width: calc(45rem + 2rem + 2 * var(--marge)); margin-inline: max(var(--marge), calc((100% - var(--largeur)) / 2)) auto; align-items: start; }
+  .photos :global(img) { width: 100%; }
+  .photos figcaption, .discret { margin-top: 0.5rem; font-size: 0.875rem; color: var(--c-discret); }
+  .photos figcaption .coord { color: var(--c-texte); margin-right: 0.35rem; }
+  .fiche__service { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
+  .fiche__question { font-size: var(--t-xl); }
+  .fiche__suivi { border-top: 1px solid var(--c-ligne); padding-top: 1rem; margin-top: 2rem; }
+  .fiche__suivi p { margin-top: 0.4rem; }
+  .fiche__suivante { margin-top: 1.5rem; }
+  @media (min-width: 1024px) { .fiche h1 { font-size: clamp(3.5rem, 4.6vw, 4.5rem); } .fiche__suite { padding-top: 0.5rem; } }
+</style>

@@ -1,0 +1,42 @@
+---
+// Devis : le numéro d'abord, l'écrit ensuite.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import NumeroGeant from '../components/NumeroGeant.astro';
+import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
+const adresse = adresseLigne();
+const etapes = site.methode?.filter((m) => /échange|devis/i.test(m.titre)) ?? [];
+---
+<Base title="Demander un devis" type="contact" ariane={ariane}
+  description={fr(`Appelez ou écrivez à l'équipe ${de(e.nom)} : type de travaux, commune, surface, budget et échéance de votre projet.`)}>
+  <section class="section devis">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Demander un devis</h1>
+      <p class="chapeau">{fr('Le plus court : un appel. Sinon, écrivez-le ci-dessous.')}</p>
+    </div>
+    <div style="margin-top: 2rem"><NumeroGeant /></div>
+  </section>
+  <section class="section">
+    <div class="enveloppe deux">
+      {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+      <aside class="pile" aria-label="Autres moyens de contact">
+        {tel && <p><a class="lien" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        <Horaires />
+        {etapes.length > 0 && <ol class="filets">{etapes.map((m) => <li><h2 class="etape">{m.titre}</h2>{m.texte && <p>{m.texte}</p>}</li>)}</ol>}
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .etape { font-size: 1.5rem; }
+  .devis h1 { font-size: var(--t-xl); }
+</style>

@@ -1,0 +1,125 @@
+---
+// Accueil « Cinq atouts » : la phrase du cabinet et ses cinq compléments (signature, mouvement en phase 2),
+// l'approche et les associés, les deux familles d'expertises, les opérations, l'équipe, le premier entretien.
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import { e, tel } from '../data/site';
+import { cabinet, consultants, references, transactions, expertise, premierEntretien } from '../data/metier';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+import '../styles/accueil.css';
+const commune = e.adresse?.commune;
+const atouts = cabinet.atouts_intro ? cabinet.atouts ?? [] : [];
+const associes = consultants.filter((c) => c.role === 'Associé');
+const autres = consultants.filter((c) => c.role !== 'Associé');
+---
+<Base type="accueil" image={associes[0]?.photo}
+  description={fr(`Cession, acquisition, levée de fonds et transmission familiale : le cabinet ${e.nom} accompagne les dirigeants de PME. Premier entretien sans engagement.`)}>
+  <section class="manifeste" data-signature="atouts">
+    <div class="enveloppe douze">
+      <h1>{fr(`Conseil en transmission d’entreprise${commune ? ` à ${commune}` : ''}`)}</h1>
+      <div class="manifeste__tete">
+        {cabinet.presentation?.texte && <p class="manifeste__sous">{cabinet.presentation.texte}</p>}
+        <a class="bouton bouton--principal manifeste__action" href={u('/contact/')}>Demander un entretien</a>
+      </div>
+      {atouts.length > 0 && (
+        <div class="phrase">
+          <p class="phrase__intro grand" id="phrase-intro">{cabinet.atouts_intro}</p>
+          <ol class="phrase__atouts suite" aria-labelledby="phrase-intro">
+            {atouts.map((a, i) => (
+              <li class="atout">
+                <div><span class="atout__texte">{a}{i < atouts.length - 1 ? ',' : '.'}</span></div>
+                <span class="compteur">{`${i + 1}/${atouts.length}`}</span>
+              </li>
+            ))}
+          </ol>
+          <p class="phrase__fin"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {cabinet.approche && (
+    <section class="section">
+      <div class="enveloppe douze">
+        <h2 class="section__titre col-titre">Un moment clé, accompagné</h2>
+        <div class="col-corps pile">
+          {cabinet.approche.map((p, i) => <p class={i === 0 ? 'grand' : 'etroit'}>{p}</p>)}
+        </div>
+        {associes.length > 0 && (
+          <ul class="col-corps associes">
+            {associes.map((c) => <li><Portrait consultant={c} sizes="(min-width: 900px) 270px, 30vw" /></li>)}
+          </ul>
+        )}
+      </div>
+    </section>
+  )}
+
+  {cabinet.familles_services && (
+    <section class="section">
+      <div class="enveloppe douze">
+        <h2 class="section__titre">Vendre, acheter, financer</h2>
+        {cabinet.familles_services.map((f) => (
+          <div class="famille">
+            <h3 class="vert">{f.titre}</h3>
+            {f.texte && <p>{f.texte}</p>}
+            <ul class="lignes">
+              {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => (
+                <li><a class="ligne__nom" href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {references.length > 0 && (
+    <section class="section">
+      <div class="enveloppe douze">
+        <h2 class="section__titre col-titre">Des dirigeants accompagnés</h2>
+        <div class="col-corps pile">
+          <ul class="lignes">
+            {references.map((r) => (
+              <li class="ligne">
+                <a class="ligne__nom" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a>
+                <span class="ligne__detail">{r.secteur}</span>
+              </li>
+            ))}
+          </ul>
+          {cabinet.chiffres?.map((c) => <p class="etroit">{fr(`${c.valeur} ${c.libelle}, chiffre déclaré par le cabinet.`)}</p>)}
+          {transactions.length > 0 && <p><a class="lien" href={u('/etudes-de-cas/#registre')}>{`Voir les ${transactions.length} opérations du registre`}</a></p>}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe douze">
+      <div class="col-titre pile">
+        <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+        <p><a class="lien" href={u('/cabinet/#equipe')}>Voir les parcours</a></p>
+      </div>
+      <ul class="col-corps lignes">
+        {autres.map((c) => (
+          <li class="ligne">
+            <span class="ligne__nom">{c.nom}</span>
+            <span class="ligne__detail">{c.role}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section entretien">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{cabinet.contact_invitation?.titre ?? 'Demander un entretien'}</h2>
+      {cabinet.contact_invitation?.texte && <p class="grand">{cabinet.contact_invitation.texte}</p>}
+      {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,35 @@
+---
+// Direction d09 : un mot vertical collant en marge (bandeau horizontal en mobile) et des chapitres de couleur.
+// Les enfants sont des <section class="chapitre" data-ton="…">. Le mot fait partie du h1.
+import { fr } from '../lib/fr';
+interface Props { mot: string; metier?: string | null; rangees: number }
+const { mot, metier = null, rangees } = Astro.props;
+---
+<div class:list={['marge', metier ? 'marge--accueil' : 'marge--page']} data-ton="ivoire" data-marge style={`--rangees: ${metier ? rangees + 1 : rangees}`}>
+  <h1 class="marge__h1">
+    <span class="sr-only">{fr(mot)}</span>
+    <span class="marge__colle" aria-hidden="true"><span class="marge__mot" style={`--n: ${Math.max(3, mot.length)}`}>{fr(mot)}</span></span>
+    {metier && <span class="sr-only">{' '}</span>}
+    {metier && <span class="marge__metier">{metier}</span>}
+  </h1>
+  <slot />
+</div>
+
+<script>
+  // Couleur du mot selon le chapitre qu'il traverse.
+  const marge = document.querySelector<HTMLElement>('[data-marge]');
+  if (marge) {
+    const chapitres = [...marge.querySelectorAll<HTMLElement>(':scope > section')];
+    let attente = false;
+    const suivre = () => {
+      attente = false;
+      const etroit = matchMedia('(max-width: 899px)').matches;
+      const y = etroit ? 100 : innerHeight * 0.5;
+      const courant = chapitres.filter((c) => c.getBoundingClientRect().top <= y).pop();
+      marge.dataset.ton = courant?.dataset.ton ?? 'ivoire';
+    };
+    addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(suivre); } }, { passive: true });
+    addEventListener('resize', suivre);
+    suivre();
+  }
+</script>

@@ -1,0 +1,39 @@
+---
+// Devis : téléphone et horaires au niveau du sol, formulaire en une colonne, jauge = progression des champs.
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import Jauge from '../components/Jauge.astro';
+import Formulaire from '../components/Formulaire.astro';
+import Horaires from '../components/Horaires.astro';
+import Methode from '../components/Methode.astro';
+import { e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
+const adresse = adresseLigne();
+const GROUPES: [string, string][] = [['type_travaux', 'travaux'], ['nom', 'vous'], ['surface', 'maison']];
+const reperes = GROUPES.filter(([n]) => p?.formulaire?.some((c) => c.nom === n)).map(([n, libelle]) => ({ id: `formulaire-${n}`, libelle }));
+---
+<Base title="Décrire mon projet" type="contact" ariane={ariane}
+  description={fr(`Écrivez à l’équipe ${de(e.nom)} : nature des travaux, commune, surface, budget et échéance.`)}>
+  <div class="coupe">
+    <Jauge reperes={reperes} nom="Parties du formulaire" />
+    <Tete titre="Décrire mon projet de construction" ariane={ariane} chapeau={fr('Dites-nous ce qui doit sortir de terre, ou ce qui doit changer.')}>
+      <div class="colonnes joindre">
+        <div>
+          {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+          {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+          {adresse && <address>{adresse}</address>}
+        </div>
+        <Horaires />
+      </div>
+    </Tete>
+    <section class="strate strate--1 strate--formulaire">
+      <div class="strate__int">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+      </div>
+    </section>
+    <Methode titre={fr('Après votre message')} />
+  </div>
+</Base>

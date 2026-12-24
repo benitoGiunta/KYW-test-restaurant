@@ -1,0 +1,130 @@
+---
+// /cabinet : présentation, la méthode en cinq titres (compteur 1/5 à 5/5, bascule en phase 2), l'équipe,
+// les publications et les bureaux.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Portrait from '../components/Portrait.astro';
+import { site, e, adresseLigne } from '../data/site';
+import { cabinet, consultants, ressources } from '../data/metier';
+import { fr, telHref } from '../lib/fr';
+import { glose } from '../data/reperes';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
+const fiche = [
+  ['Fondation', cabinet.fondation ? String(cabinet.fondation) : null],
+  ['Forme', cabinet.forme],
+  ['BCE', cabinet.bce],
+  ['Adresse', adresseLigne()],
+  ['Affiliations', cabinet.affiliations?.join(', ') ?? null],
+  ['Partenaires', cabinet.partenaires?.join(', ') ?? null],
+].filter((l): l is [string, string] => Boolean(l[1]));
+const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
+---
+<Base title="Le cabinet" type="a-propos" ariane={ariane} image={consultants[0]?.photo}
+  description={fr(`L’équipe du cabinet ${e.nom}, sa méthode en cinq temps et ses bureaux : conseil en transmission et finance d’entreprise${cabinet.fondation ? ` depuis ${cabinet.fondation}` : ''}.`)}>
+  <section class="section">
+    <div class="enveloppe pile titre-page">
+      <FilAriane etapes={ariane} />
+      <h1>Le cabinet</h1>
+      <p class="grand">{fr(`Indépendant, établi à ${e.adresse?.commune ?? 'Namur'}, ${e.nom} ne fait qu’un métier : la transmission et la finance d’entreprise.`)}</p>
+      <dl class="fiche">{fiche.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  {site.methode && (
+    <section class="section" id="methode">
+      <div class="enveloppe douze">
+        <h2 class="section__titre col-titre">Cinq temps</h2>
+        <ol class="col-corps suite" data-bascule>
+          {site.methode.map((m, i) => (
+            <li>
+              <div class="pile"><h3 class="temps">{m.titre}</h3>{glose(m.titre) && <p class="etroit">{glose(m.titre)}</p>}</div>
+              <span class="compteur">{`${i + 1}/${site.methode!.length}`}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="equipe">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">Qui vous accompagne</h2>
+      <div class="equipe">
+        {consultants.map((c) => (
+          <article class="membre" id={c.id}>
+            <div class="membre__portrait"><Portrait consultant={c} /></div>
+            <div class="pile">
+              {c.parcours?.split(/\n+/).map((p) => <p>{p}</p>)}
+              {c.certifications && <p class="ligne__detail">{c.certifications.join(', ')}</p>}
+              {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}
+              <ul class="contacts">
+                {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{c.telephone}</a></li>}
+                {c.email && <li><a class="lien" href={`mailto:${c.email}`}>{c.email}</a></li>}
+                {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener">LinkedIn</a></li>}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {ressources.length > 0 && (
+    <section class="section">
+      <div class="enveloppe douze">
+        <h2 class="section__titre col-titre">Publications</h2>
+        <ul class="col-corps lignes">
+          {ressources.map((r) => (
+            <li class="pile">
+              <h3>{r.titre}</h3>
+              <p class="ligne__detail">{[r.type, r.date ? mois(r.date) : null].filter(Boolean).join(', ')}</p>
+              {r.resume && <p>{r.resume}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {cabinet.bureaux && (
+    <section class="section" id="bureaux">
+      <div class="enveloppe douze">
+        <h2 class="section__titre col-titre">Les bureaux</h2>
+        <ul class="col-corps lignes">
+          {cabinet.bureaux.map((b) => (
+            <li class="ligne">
+              <span class="ligne__nom">{b.nom}</span>
+              <span class="ligne__detail">{`${b.rue}, ${b.localite}`}</span>
+              {/* Les bureaux sans numéro propre portent celui de Namur dans les données : il ne leur est pas attribué. */}
+              {b.telephone && (b.nom === e.adresse?.commune || telHref(b.telephone) !== telHref(e.telephone ?? '')) && <a class="lien" href={telHref(b.telephone)}>{b.telephone}</a>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">Parlons de votre entreprise</h2>
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+        <a class="bouton" href={u('/proposition/')}>Demander une proposition</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .fiche { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 4); }
+  .fiche div { border-top: 1px solid var(--c-ligne); padding-top: var(--u); }
+  .fiche dt { color: var(--c-compteur); }
+  .fiche dd { margin: 0; }
+  .temps { font-size: var(--t-xl); color: var(--c-accent); }
+  .equipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: calc(var(--u) * 5) calc(var(--u) * 4); }
+  .membre { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(var(--u) * 2); border-top: 1px solid var(--c-ligne); padding-top: calc(var(--u) * 2); }
+  .membre__portrait { flex: 0 1 200px; min-width: 0; }
+  .membre > .pile { flex: 1 1 16rem; min-width: 0; }
+  .contacts { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; overflow-wrap: anywhere; }
+</style>

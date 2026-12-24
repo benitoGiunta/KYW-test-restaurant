@@ -1,0 +1,16 @@
+---
+// Photo entière avec légende ; la figure ne dépasse jamais la largeur permise de la photo (cadre 3:2).
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+import { legende, plafondPhoto } from '../data/d09';
+interface Props { src: string; prioritaire?: boolean }
+const { src, prioritaire = false } = Astro.props;
+const meta = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.webp', { eager: true })[`../${src}`]?.default;
+const facteur = Math.max(1, meta ? meta.width / meta.height / 1.5 : 1);
+const w = Math.floor(plafondPhoto(src) / facteur);
+const l = legende(src);
+---
+<figure style={`max-width:${w}px`}>
+  <div class="cadre"><Photo src={src} sizes={`(max-width: 699px) ${Math.ceil(facteur * 100)}vw, ${Math.ceil(Math.min(w, 560) * facteur)}px`} largeurs={[320, 480, 640, 800, 1200]} prioritaire={prioritaire} /></div>
+  <figcaption>{l.texte}{l.realisation && <span>{l.realisation}</span>}</figcaption>
+</figure>

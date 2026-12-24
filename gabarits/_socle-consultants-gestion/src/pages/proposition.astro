@@ -1,0 +1,44 @@
+---
+// /proposition : parcours V2 (demande de proposition de mission), avec l'avertissement de confidentialité.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { site, e, tel, parcours } from '../data/site';
+import { cabinet, consultants } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V2');
+const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') }];
+const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.porte_sur) ?? null;
+---
+<Base title="Demander une proposition" type="contact" ariane={ariane}
+  description={fr(`Décrivez votre projet de cession, d’acquisition ou de financement au cabinet ${e.nom} et demandez une proposition de mission.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Demander une proposition</h1>
+      {cabinet.approche?.[1] && <p class="chapeau">{cabinet.approche[1]}</p>}
+      <p><strong>{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</strong></p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe grille" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start">
+      <div class="pile">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander une proposition" />}
+        <MentionDonnees />
+        <p><a class="lien" href={u('/contact/')}>Préférer un premier entretien</a></p>
+      </div>
+      <aside class="pile" aria-label="La mission">
+        {site.methode && (
+          <>
+            <h2 class="section__titre">La méthode</h2>
+            <ol class="pile">{site.methode.map((m) => <li>{m.titre}</li>)}</ol>
+          </>
+        )}
+        {expert && cabinet.labellisation_cheques?.preuve && <p>{cabinet.labellisation_cheques.preuve}</p>}
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+      </aside>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,92 @@
+---
+// /cabinet : présentation, méthode (cinq titres dans l'ordre), équipe, atouts, affiliations, bureaux.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Portrait from '../components/Portrait.astro';
+import { site, e, tel } from '../data/site';
+import { cabinet, consultants, ressources } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
+const thierry = cabinet.labellisation_cheques;
+---
+<Base title="Le cabinet" type="page" ariane={ariane}
+  description={fr(`${e.nom}, cabinet indépendant à Namur : équipe, méthode en cinq temps, atouts et bureaux.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Le cabinet</h1>
+      {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
+      {cabinet.approche?.map((a) => <p>{a}</p>)}
+      {cabinet.fondation && <p>{fr(`Fondé en ${cabinet.fondation}, à Namur.`)}</p>}
+      {cabinet.chiffres?.map((c) => (
+        <p class="chiffre"><strong>{c.valeur}</strong> {c.libelle}. <span class="discret">Chiffre déclaré par le cabinet.</span></p>
+      ))}
+    </div>
+  </section>
+
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">La méthode</h2>
+        <ol class="methode">{site.methode.map((m) => <li>{m.titre}</li>)}</ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe">
+      {cabinet.equipe_intro?.titre && <h2 class="section__titre">{cabinet.equipe_intro.titre}</h2>}
+      {cabinet.equipe_intro?.texte && <p class="chapeau">{cabinet.equipe_intro.texte}</p>}
+      <ul class="equipe">
+        {consultants.map((c) => <li><Portrait consultant={c} /></li>)}
+      </ul>
+      {thierry?.preuve && <p class="discret">{thierry.preuve}</p>}
+    </div>
+  </section>
+
+  {cabinet.atouts && cabinet.atouts_intro && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{cabinet.atouts_intro}</h2>
+        <ul class="lignes">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+        {cabinet.affiliations && <p class="suite">{fr(`Membre de : ${cabinet.affiliations.join(', ')}.`)}</p>}
+      </div>
+    </section>
+  )}
+
+  {cabinet.bureaux && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Les bureaux</h2>
+        <ul class="bureaux">
+          {cabinet.bureaux.map((b) => (
+            <li>
+              <h3>{b.nom}</h3>
+              <address>{b.rue}<br />{b.localite}{b.telephone && (b.nom === 'Namur' || b.telephone !== e.telephone) && <><br />{b.telephone}</>}</address>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {ressources.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Publications</h2>
+        <ul class="registre">{ressources.map((r) => <li><h3>{r.titre}</h3>{r.date && <p class="discret">{new Date(`${r.date}T12:00:00Z`).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</p>}</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <div class="bande bande--pied">
+    <div class="enveloppe pile">
+      <p class="question">{fr('On en parle ?')}</p>
+      <div class="actions">
+        <a class="bouton bouton--inverse" href={u('/contact/')}>Demander un entretien</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+  </div>
+</Base>

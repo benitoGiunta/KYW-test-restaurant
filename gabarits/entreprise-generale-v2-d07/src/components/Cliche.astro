@@ -1,0 +1,18 @@
+---
+// Photo légendée par son sujet (actifs.json), son statut et le titre de sa réalisation. Jamais plus large que sa source.
+import Photo from './Photo.astro';
+import { site } from '../data/site';
+import { sujet, enCours } from '../data/metier';
+import { fr } from '../lib/fr';
+interface Props { src: string; sizes: string; titre?: boolean; prioritaire?: boolean; ratio?: string; max?: number }
+const { src, sizes, titre = true, prioritaire = false, ratio = '4 / 3', max = 640 } = Astro.props;
+const actif = site.actifs[src];
+const r = titre ? site.realisations?.find((x) => x.photos?.includes(src)) : null;
+const largeur = Math.min(actif?.largeur_max ?? max, max);
+const s = sujet(src);
+const statut = enCours(src) && !/en cours|gros œuvre/i.test(s ?? '');
+---
+<figure class="cliche" style={`max-width:${largeur}px`}>
+  <div class="cadre" style={`--ratio:${ratio}`}><Photo src={src} sizes={sizes} prioritaire={prioritaire} /></div>
+  <figcaption>{r && <strong>{r.titre}</strong>}{s}{statut && fr(', chantier en cours')}</figcaption>
+</figure>

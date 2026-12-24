@@ -1,0 +1,55 @@
+---
+// /expertises : écran partagé Transactions (clair) | Conseil financier (nuit).
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Suite from '../../components/Suite.astro';
+import { e } from '../../data/site';
+import { cabinet, expertise } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+---
+<Base title="Expertises" type="page" ariane={ariane}
+  description={fr(`Cession, acquisition, levée de fonds, évaluation et reporting : les expertises du cabinet ${e.nom}, en transactions et en conseil financier.`)}>
+  <section class="tete">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Transactions et conseil financier')}</h1>
+      <p class="chapeau">{fr('Deux métiers côte à côte : conduire une opération, et donner à la direction les chiffres pour la décider.')}</p>
+    </div>
+  </section>
+
+  <div class="partage">
+    {cabinet.familles_services?.map((f, i) => (
+      <section class={i === 0 ? 'jour' : 'nuit'}>
+        <h2 class="section__titre">{f.titre}</h2>
+        {f.texte && <p class="famille__texte">{f.texte}</p>}
+        <ul class="lignes">
+          {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => (
+            <li>
+              <h3><a href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></h3>
+              {x!.resume && <p>{x!.resume}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <section class="section">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('À quel moment vous joindre')}</h2>
+      <p>{fr('Certains dirigeants arrivent avec un acquéreur en tête, d’autres avec une simple question sur l’après. Les deux sont de bons moments pour commencer : la réflexion, la préparation puis la mise en œuvre se suivent à votre rythme, jusqu’à la signature.')}</p>
+      <p>{fr('Vous n’avez rien à préparer pour ce premier contact, sinon ce que vous savez déjà de votre projet : l’entreprise, vos objectifs personnels et le calendrier que vous imaginez.')}</p>
+      <p>{fr('Si votre question ne tient dans aucune de ces lignes, posez-la telle quelle : nous vous dirons si elle relève d’une transaction, d’un appui financier ou d’aucun des deux.')}</p>
+    </div>
+  </section>
+
+  <Suite titre="Par où commencer ?" texte="Un premier entretien, sans engagement, pour situer votre projet parmi ces expertises." />
+</Base>
+
+<style>
+  .famille__texte { margin-bottom: calc(var(--u) * 3); color: var(--c-discret); }
+  .lignes h3 { font-size: var(--t-l); }
+  .lignes p { margin-top: var(--u); }
+</style>

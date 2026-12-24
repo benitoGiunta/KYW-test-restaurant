@@ -1,0 +1,98 @@
+---
+// Service sur le fond de sa matière principale : inclus en serif, réalisations liées, capacités enregistrées.
+import Base from '../../layouts/Base.astro';
+import Vue from '../../components/Vue.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Methode from '../../components/Methode.astro';
+import { site, e } from '../../data/site';
+import { realisationsDe } from '../../data/metier';
+import { teinteService, principale, realisationDePhoto, nomMatiere } from '../../data/matieres';
+import { conseilService, NOTE_MATIERE } from '../../data/conseils';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Service } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+interface Props { s: Service }
+const { s } = Astro.props;
+const liees = realisationsDe(s);
+// Capacités enregistrées à la BCE qui correspondent au service (lues dans les données, jamais inventées).
+const MOTS: Record<string, RegExp> = {
+  'construction-neuve': /gros œuvre|entreprise générale/i, renovation: /entreprise générale|plafonnage/i, extensions: /gros œuvre|entreprise générale/i,
+  'toiture-facade': /toiture|menuiserie et vitrerie/i, interieur: /plafonnage|carrelage|installation|finition/i, exterieur: /carrelage/i,
+};
+const bce = site.certifications?.find((c) => /Capacit/i.test(c.nom))?.detail ?? null;
+const capacites = bce ? bce.slice(bce.indexOf(':') + 1).split(';').map((x: string) => x.trim()).filter((x: string) => MOTS[s.id]?.test(x)) : [];
+const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
+const teinte = teinteService(s.id);
+const conseil = conseilService(s.id);
+const autres = (site.services ?? []).filter((x) => x.id !== s.id);
+---
+<Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }} teinte={teinte}
+  description={fr(`${s.nom} par ${e.nom} : ce qui est compris, des photos de chantiers et la demande de devis.`)}>
+  <section class="section">
+    <div class="enveloppe duo">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <p class="fiche__mot" aria-hidden="true">{nomMatiere(teinte)}</p>
+        <h1>{s.nom}</h1>
+        {s.resume && <p class="texte-large">{s.resume}</p>}
+        {s.inclus && <ul class="liste-serif">{s.inclus.map((x) => <li>{x}</li>)}</ul>}
+        {s.prix && <p><strong>{s.prix}</strong></p>}
+        <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Demander un devis</a></div>
+      </div>
+      {s.photo && <Vue src={s.photo} titre={realisationDePhoto(s.photo)?.titre} sizes="(min-width: 900px) 45vw, 100vw" prioritaire />}
+    </div>
+  </section>
+  {liees.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Chantiers liés</h2>
+        <ul class="photos">
+          {liees.map((r) => {
+            const p = principale(r);
+            return (
+              <li class="pile" data-motion>
+                <h3><a class="lien texte-large" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>
+                {p && <Vue src={p} sizes="(min-width: 800px) 45vw, 100vw" />}
+                {r.texte && <p>{r.texte}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  )}
+  <section class="section">
+    <div class="enveloppe mesure pile">
+      {capacites.length > 0 && (
+        <>
+          <h2 class="section__titre">Enregistré à la BCE</h2>
+          <p class="texte-large">{capacites.join(' · ')}</p>
+          <p>{fr('Ces capacités entrepreneuriales figurent au registre public de la Banque-Carrefour des Entreprises.')}</p>
+        </>
+      )}
+      <p><span class="chapeau">{nomMatiere(teinte)}</span> {NOTE_MATIERE[teinte]}</p>
+      {conseil && (<><h2 class="section__titre">{conseil.titre}</h2><p>{conseil.texte}</p></>)}
+      <h2 class="section__titre">{fr('Avant de chiffrer')}</h2>
+      <p>{fr('Avant de chiffrer, il faut voir la maison : l’état des murs, l’accès au chantier, ce qui se trouve derrière un doublage. On écoute ce que vous voulez changer, puis on repart avec une liste claire des travaux.')}</p>
+    </div>
+  </section>
+  <Methode />
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre">Les autres travaux</h2>
+      <ul class="nuancier">
+        {autres.map((x) => (
+          <li><a class="nuancier__lien" data-teinte={teinteService(x.id)} href={u(`/services/${x.id}/`)}>
+            <span class="nuancier__mot">{nomMatiere(teinteService(x.id))}</span>
+            <span class="nuancier__nom">{x.nom}</span>
+            {x.resume && <span class="nuancier__resume">{x.resume}</span>}
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>

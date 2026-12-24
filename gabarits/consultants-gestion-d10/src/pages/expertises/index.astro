@@ -1,0 +1,61 @@
+---
+// /expertises : sommaire des huit expertises en deux parties, notes de marge.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Note from '../../components/rapport/Note.astro';
+import Renvoi from '../../components/rapport/Renvoi.astro';
+import Entoure from '../../components/rapport/Entoure.astro';
+import { e } from '../../data/site';
+import { cabinet, expertise, transactionsDe } from '../../data/metier';
+import { numero, lignes } from '../../data/rapport';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+const parties = [...(cabinet.familles_services ?? [])].reverse();
+---
+<Base title="Sommaire des expertises" type="liste" ariane={ariane}
+  description={fr(`Les huit expertises du cabinet ${e.nom}, en deux parties : conseil financier et transactions.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Huit expertises, deux parties')}</h1>
+      <p class="chapeau">{fr('La première partie traite des chiffres qui fondent une décision ; la seconde, des opérations qui changent la propriété d’une entreprise. Ouvrez la section qui vous concerne.')}</p>
+    </div>
+  </section>
+  {parties.map((f, k) => (
+    <section class="section">
+      <div class="enveloppe">
+        <p class="surtitre">{`Partie ${k + 1}`}</p>
+        <h2 class="section__titre">{k === 0 ? <Entoure>{f.titre}</Entoure> : f.titre}</h2>
+        <p class="intro">{fr(k === 0 ? 'Quatre sections pour décider sur des chiffres : où vous en êtes, ce que vaut l’entreprise, ce qu’un projet demande et ce qu’il faut suivre.' : 'Quatre sections pour changer de mains ou de taille : vendre, acheter, transmettre en famille ou ouvrir le capital.')}</p>
+        <div class="marge">
+          <ol class="sommaire sommaire--grand">
+            {f.expertises.map((id) => expertise(id)).map((x) => x && (
+              <li>
+                <a href={u(`/expertises/${x.id}/`)}><span class="sommaire__num">{numero(x.id)}</span><span>{x.nom}</span></a>
+                <p>{lignes[x.id]}{transactionsDe(x.id).length > 0 && ` ${fr(`Au registre : ${transactionsDe(x.id).length} opérations.`)}`}</p>
+              </li>
+            ))}
+          </ol>
+          <Note n={k + 1}>
+            <p>{f.texte}</p>
+            {k === 1 && cabinet.approche?.[0] && <p>{cabinet.approche[0]}</p>}
+          </Note>
+        </div>
+      </div>
+    </section>
+  ))}
+  <section class="section">
+    <div class="enveloppe">
+      <div class="encadre">
+        <h2 class="section__titre">{fr('Votre question ne rentre dans aucune ligne ?')}</h2>
+        <p>{fr('Choisissez « Autre sujet » dans la demande et racontez la situation avec vos mots.')}</p>
+        <p><a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition de mission</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { margin-bottom: calc(var(--u) * 2); }
+</style>

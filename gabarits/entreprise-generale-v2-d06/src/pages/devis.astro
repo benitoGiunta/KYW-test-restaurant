@@ -1,0 +1,60 @@
+---
+// Devis : formulaire en une colonne sur crème, chaque groupe sous un onglet ; téléphone, horaires, méthode.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import Methode from '../components/Methode.astro';
+import { e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { voix, reponse } from '../data/collection';
+import { fondateur } from '../data/metier';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
+const adresse = adresseLigne();
+const ordre = ['type_travaux', 'commune', 'surface', 'budget', 'echeance', 'message', 'nom', 'telephone', 'email'];
+const rang = (n: string) => (ordre.indexOf(n) + 1 || 99);
+const champs = p?.formulaire ? [...p.formulaire].sort((a, b) => rang(a.nom) - rang(b.nom)) : null;
+---
+<Base title={voix.action} type="contact" ariane={ariane}
+  description={fr(`Parlez de votre projet à l'équipe ${de(e.nom)} : type de travaux, commune, surface, budget et échéance.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{voix.action}</h1>
+      <p class="chapeau">{fr('Dites-nous ce que vous voulez changer chez vous, et où.')}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe devis">
+      {champs && (
+        <Formulaire champs={champs} envoyer={fr('Envoyer ma demande')} photosEnReponse intertitres={{
+          type_travaux: { num: '1', titre: fr('Votre projet') },
+          nom: { num: '2', titre: fr('Vous joindre') },
+          photos: { num: '3', titre: fr('Photos et plans') },
+        }} />
+      )}
+      <aside class="pile" aria-label="Autres moyens de contact">
+        {tel && <p><a class="bouton" href={tel.href}>{fondateur ? fr(`Appeler ${fondateur.nom} au ${tel.texte}`) : `Appeler le ${tel.texte}`}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        <Horaires />
+      </aside>
+    </div>
+  </section>
+  <Methode titre={fr('Ce qui suit votre message')} textes={[reponse(/vous joindre/i), reponse(/devis est-il gratuit/i), reponse(/suit le chantier/i)]} />
+</Base>
+
+<style is:global>
+  .devis { display: grid; gap: calc(var(--u) * 5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .devis > * { min-width: 0; }
+  @media (min-width: 900px) { .devis { grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); } }
+  .etape { display: flex; border-bottom: 3px solid var(--etape); font-size: 1.5rem; margin-top: var(--u); }
+  .etape::before { content: ''; }
+  .etape span { display: inline-flex; align-items: center; justify-content: center; min-width: 3.5rem; min-height: var(--onglet-h); margin-right: 1rem; background: var(--etape); color: #f4f1e4; }
+  .etape { align-items: center; }
+  .etape--1 { --etape: var(--t-sapin); }
+  .etape--2 { --etape: var(--t-brique); }
+  .etape--3, .etape--photos { --etape: var(--t-ardoise); }
+</style>

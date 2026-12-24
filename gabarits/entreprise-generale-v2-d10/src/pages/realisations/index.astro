@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Onglets from '../../components/Onglets.astro';
+import Appel from '../../components/Appel.astro';
+import { site, e } from '../../data/site';
+import { libelleType, servicesDe, realisationsDe, TYPES } from '../../data/metier';
+import { couvertureDe, photosDe } from '../../data/d10';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const liste = site.realisations ?? [];
+const items = liste.map((r) => ({
+  titre: r.titre, photo: couvertureDe(r),
+  texte: fr([libelleType(r.type), r.texte, `${photosDe(r).length} photos`, servicesDe(r).map((s) => s.nom).join(', ')].filter(Boolean).join(' · ')),
+  lien: { href: u(`/realisations/${r.slug}/`), libelle: `Voir ${r.titre.toLowerCase()}` },
+}));
+// En-tête de collection : nombre de chantiers par type.
+const PLURIEL: Record<string, string> = { neuf: 'constructions neuves', renovation: 'rénovations', extension: 'extensions', interieur: 'aménagements intérieurs' };
+const comptes = Object.keys(TYPES).map((t) => [PLURIEL[t] ?? t, liste.filter((r) => r.type === t).length] as const).filter(([, n]) => n > 0);
+const nbPhotos = liste.reduce((n, r) => n + photosDe(r).length, 0);
+// Rangement par travaux : chaque service et les chantiers où il apparaît.
+const parService = (site.services ?? []).map((s) => ({ s, rs: realisationsDe(s) })).filter((x) => x.rs.length > 0);
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={liste[0] ? couvertureDe(liste[0]) : null}
+  description={fr(`Les réalisations ${de(e.nom)} en photos : annexes, maison en brique, bâtiment en pierre, abords, combles et salle de bain.`)}>
+  <div class="enveloppe tete">
+    <FilAriane etapes={ariane} />
+    <h1>{fr('Réalisations')}</h1>
+    <p class="chapeau">{fr(`${liste.length} chantiers et ${nbPhotos} photos, des fondations aux finitions. Choisissez un chantier dans la liste : sa photo s’affiche à côté.`)}</p>
+    <p class="compte">{comptes.map(([nom, n]) => <span><strong>{n}</strong>{fr(nom)}</span>)}</p>
+  </div>
+  <section class="section section--claire">
+    <div class="enveloppe"><Onglets items={items} id="chantiers" etiquettes /></div>
+  </section>
+  {parService.length > 0 && (
+    <section class="section">
+      <div class="enveloppe moitie">
+        <div class="pile">
+          <h2 class="section__titre">{fr('Par travaux')}</h2>
+          <p>{fr('Un même chantier touche souvent plusieurs métiers : le gros œuvre, puis la couverture, puis les finitions. Chaque ligne relie un type de travaux aux chantiers où on le voit en photo.')}</p>
+        </div>
+        <ul class="filets">
+          {parService.map(({ s, rs }) => (
+            <li class="pile">
+              <h3><a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+              <p class="liens-ligne">{rs.map((r) => <a class="lien" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a>)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+  <Appel titre="Un chantier qui ressemble au vôtre ?" />
+</Base>

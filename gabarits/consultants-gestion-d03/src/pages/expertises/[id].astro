@@ -1,0 +1,135 @@
+---
+// /expertises/[id] : l'anneau de l'expertise en grand, puis les opérations du même type.
+import Base from '../../layouts/Base.astro';
+import Anneau from '../../components/Anneau.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e, tel } from '../../data/site';
+import { cabinet, expertises, transactionsDe, referencesDe, type Expertise } from '../../data/metier';
+import { lireDeroule } from '../../lib/anneau';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return expertises.map((x) => ({ params: { id: x.id }, props: { x } }));
+}
+const { x } = Astro.props as { x: Expertise };
+const temps = lireDeroule(x.deroule);
+const jalons = temps.flatMap((t) => t.jalons);
+const debut = (i: number) => temps.slice(0, i).reduce((s, t) => s + t.jalons.length, 0);
+const operations = transactionsDe(x.id);
+const cas = referencesDe(x.id);
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
+const autres = expertises.filter((o) => o.id !== x.id);
+// Repère de lecture par expertise, dans la voix de la direction (matière générique de exemples.json, sans fait).
+const reperes: Record<string, string> = {
+  cession: 'Une cession se joue souvent avant la mise en vente. La place que vous occupez dans l’entreprise, la façon dont elle est organisée et la clarté de ses comptes comptent aux yeux d’un repreneur. Commencer tôt laisse le temps de corriger ce qui peut l’être.',
+  acquisition: 'Avant de chercher, dites ce que vous cherchez : un secteur, une taille, une région, le rôle que vous voulez tenir. Les cibles se repèrent ensuite, puis s’analysent une à une. Aucune offre ne part avant cette lecture.',
+  'transmission-familiale': 'Passer la main à un enfant touche à la fois à l’entreprise, au patrimoine et à la famille. Il faut préparer celle ou celui qui reprend, organiser votre retrait et choisir la forme juste : vente, donation ou un mélange des deux.',
+  'levee-de-fonds': 'Un investisseur veut comprendre où va l’entreprise et à quoi servira l’argent. Le business plan et l’évaluation lui donnent de quoi répondre, le dossier de présentation les met en ordre. Les discussions viennent ensuite, avec des questions précises.',
+  evaluation: 'La valeur d’une entreprise ne tient pas dans une formule. Elle dépend de sa rentabilité, de ses perspectives, de ses actifs et de ce qu’un acquéreur accepte de payer. Plusieurs approches se croisent pour aboutir à une fourchette argumentée, point de départ de la négociation.',
+  'conseil-financier-strategique': 'Certaines décisions engagent le haut du bilan : s’associer, se scinder, investir, ouvrir le capital. Les poser à plat avec un regard extérieur permet de comparer les voies avant d’en choisir une.',
+  'montage-financier': 'Un modèle financier traduit un projet en chiffres qu’on peut discuter : hypothèses, besoins, remboursements. Un banquier ou un partenaire y lit ce que vous comptez faire et ce que vous demandez.',
+  reporting: 'Un tableau de bord utile montre peu de choses, mais les bonnes, au rythme où vous prenez vos décisions. On part de vos questions de gestion, puis on choisit les chiffres qui y répondent.',
+};
+---
+<Base title={x.nom} type="service" ariane={ariane}
+  description={fr(`${x.nom} avec le cabinet ${e.nom}, à ${e.adresse?.commune} : ${x.resume ?? ''}`.slice(0, 155))}>
+  <section class="section">
+    <div class="enveloppe duo">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{x.nom}</h1>
+        {x.resume && <p class="lead">{x.resume}</p>}
+        {x.problemes?.filter((p) => p !== x.resume).map((p) => <p>{p}</p>)}
+        <div class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></div>
+      </div>
+      <Anneau n={jalons.length || 1} coupe={temps[0]?.jalons.length ?? null} numeros={jalons.length > 1}
+        label={jalons.length > 1 ? fr(`Anneau des ${jalons.length} étapes : ${x.nom}`) : fr(`Anneau plein : ${x.nom}`)}>
+        {jalons.length > 1 ? <span>{x.nom}</span> : null}
+      </Anneau>
+    </div>
+  </section>
+
+  {temps.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Le chemin, étape par étape')}</h2>
+        <div class="temps">
+          {temps.map((t, i) => (
+            <div>
+              <h3>{t.temps}</h3>
+              <ol class="jalons" start={debut(i) + 1}>
+                {t.jalons.map((j, k) => <li><span class="jalons__n">{debut(i) + k + 1}</span><span>{j}</span></li>)}
+              </ol>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {cas.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Cas racontés')}</h2>
+        <ul class="colonnes filets">
+          {cas.map((r) => <li><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a>{r.secteur && <span class="petit">{` · ${r.secteur}`}</span>}</li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {operations.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Opérations de ce type : ${x.nom.toLowerCase()}`)}</h2>
+        <ul class="colonnes filets">
+          {operations.map((t) => (
+            <li>
+              <h3>{t.titre}</h3>
+              <p class="petit">{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(' · ')}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe duo">
+      <div class="pile">
+        <h2 class="section__titre">{fr('Avant de commencer')}</h2>
+        {reperes[x.id] && <p class="lead">{fr(reperes[x.id])}</p>}
+        {cabinet.approche?.[0] && <p>{cabinet.approche[0]}</p>}
+        <h3>{fr('À noter avant le premier échange')}</h3>
+        <ul class="filets">
+          <li>{fr('Ce qui vous amène à vous poser la question maintenant.')}</li>
+          <li>{fr('L’activité et la taille de l’entreprise, en quelques lignes.')}</li>
+          <li>{fr('Ce que vous voulez qu’elle devienne, et votre place ensuite.')}</li>
+        </ul>
+      </div>
+      {cabinet.atouts && cabinet.atouts_intro && (
+        <div class="pile">
+          <h2 class="section__titre">{fr('À vos côtés')}</h2>
+          <p>{cabinet.atouts_intro}</p>
+          <ul class="filets">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Les autres anneaux')}</h2>
+      <ul class="colonnes filets">
+        {autres.map((o) => <li><a class="lien" href={u(`/expertises/${o.id}/`)}>{o.nom}</a></li>)}
+      </ul>
+      {cabinet.contact_invitation?.titre && (
+        <div class="actions">
+          <a class="bouton" href={u('/proposition/')}>Demander une proposition</a>
+          {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+        </div>
+      )}
+    </div>
+  </section>
+</Base>

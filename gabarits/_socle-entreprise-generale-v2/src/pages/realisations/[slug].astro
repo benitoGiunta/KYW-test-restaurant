@@ -1,0 +1,69 @@
+---
+// Fiche d'une réalisation : texte, caractéristiques connues (null = absentes), photos légendées, services liés.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, e } from '../../data/site';
+import { legende, libelleType, servicesDe, vignette } from '../../data/metier';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Realisation } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+interface Props { r: Realisation }
+const { r } = Astro.props;
+const liste = site.realisations ?? [];
+const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
+const services = servicesDe(r);
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={vignette(r)}
+  description={fr(`${r.titre}, une réalisation ${de(e.nom)} : photos du chantier et travaux concernés.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{r.titre}</h1>
+      {r.type && <p class="chapeau">{[libelleType(r.type), r.commune, r.annee].filter(Boolean).join(', ')}</p>}
+      {r.texte && <p>{r.texte}</p>}
+      {r.caracteristiques && <dl class="pile">{r.caracteristiques.map((c) => <div><dt>{c.libelle}</dt><dd>{c.valeur}</dd></div>)}</dl>}
+    </div>
+  </section>
+  {r.photos && (
+    <section class="section">
+      <ul class="enveloppe grille">
+        {r.photos.map((p, i) => (
+          <li>
+            <figure>
+              <div class="cadre"><Photo src={p} sizes="(min-width: 1024px) 45vw, 100vw" prioritaire={i === 0} /></div>
+              <figcaption class="chapeau">{legende(p)}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+  <section class="section">
+    <div class="enveloppe pile">
+      {services.length > 0 && (
+        <>
+          <h2 class="section__titre">Travaux concernés</h2>
+          <ul class="grille">
+            {services.map((s) => (
+              <li class="pile">
+                <h3><a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+                {s.resume && <p>{s.resume}</p>}
+                {s.inclus && <ul>{s.inclus.map((i) => <li>{i}</li>)}</ul>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/devis/')}>Demander un devis</a>
+        {suivante && <a class="bouton" href={u(`/realisations/${suivante.slug}/`)}>Réalisation suivante</a>}
+      </div>
+    </div>
+  </section>
+</Base>

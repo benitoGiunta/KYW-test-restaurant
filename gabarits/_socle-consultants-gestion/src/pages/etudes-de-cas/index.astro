@@ -1,0 +1,49 @@
+---
+// /etudes-de-cas : les cas publiés (contexte, intervention, résultat quand il existe) puis le registre des
+// transactions. Pas de page par cas (moins de 250 mots chacun).
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e } from '../../data/site';
+import { references, transactions, expertise } from '../../data/metier';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+---
+<Base title="Études de cas" type="liste" ariane={ariane}
+  description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : contexte, intervention et registre des transactions.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Études de cas</h1>
+    </div>
+  </section>
+
+  {references.map((r) => (
+    <section class="section" id={r.id}>
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{r.titre}</h2>
+        <p>{[expertise(r.expertise)?.nom, r.secteur, r.annee].filter(Boolean).join(', ')}</p>
+        {r.contexte && <><h3>Contexte</h3><p>{r.contexte}</p></>}
+        {r.intervention && <><h3>Intervention</h3><p>{r.intervention}</p></>}
+        {r.resultat && <><h3>Suite</h3><p>{r.resultat}</p></>}
+        <p><a class="lien" href={u('/contact/')}>En parler avec un associé</a></p>
+      </div>
+    </section>
+  ))}
+
+  {transactions.length > 0 && (
+    <section class="section" id="registre">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr(`Registre : ${transactions.length} opérations`)}</h2>
+        <ul class="grille">
+          {transactions.map((t) => (
+            <li class="pile">
+              <h3>{t.titre}</h3>
+              <p>{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

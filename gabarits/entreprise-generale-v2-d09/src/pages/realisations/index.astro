@@ -1,0 +1,65 @@
+---
+// Index : chaque réalisation en triptyque à mi-échelle (photos d'elle seule, rattachées à un même service).
+import Base from '../../layouts/Base.astro';
+import Triptyque from '../../components/Triptyque.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, e } from '../../data/site';
+import { jeuRealisation } from '../../data/d09';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import { libelleType } from '../../data/metier';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+// Filtre par type, sans JS : un bouton radio par type présent, une règle CSS générée par type (cartes masquées
+// en display: none, la grille se referme sans trou).
+const types = [...new Set((site.realisations ?? []).map((r) => r.type).filter((t): t is string => Boolean(t)))];
+const compte = (t: string) => (site.realisations ?? []).filter((r) => r.type === t).length;
+const regles = types.map((t) => `[data-filtrable]:has(#type-${t}:checked) .oeuvres > li:not([data-type="${t}"]) { display: none; }`).join('\n');
+---
+<Base title="Réalisations" type="realisations" ariane={ariane}
+  description={fr(`Les réalisations ${de(e.nom)} en photos : annexes, maison en brique, transformations, abords, salle de bain et combles.`)}>
+  <section class="bande">
+    <div class="enveloppe">
+      <div class="tete"><FilAriane etapes={ariane} /><h1>{fr('Réalisations')}</h1><p class="chapeau">{fr('Ouvrez les volets : chaque ensemble ne montre qu’un seul ouvrage.')}</p></div>
+      <div data-filtrable>
+      {types.length > 1 && (
+        <fieldset class="filtre">
+          <legend>Type d’ouvrage</legend>
+          <label><input type="radio" name="type" id="type-tous" checked /> Tous <span>{site.realisations?.length}</span></label>
+          {types.map((t) => <label><input type="radio" name="type" id={`type-${t}`} /> {libelleType(t)} <span>{compte(t)}</span></label>)}
+        </fieldset>
+      )}
+      <style is:inline set:html={regles}></style>
+      <ul class="paire oeuvres">
+        {site.realisations?.map((r, i) => {
+          const jeu = jeuRealisation(r);
+          return (
+            <li data-type={r.type ?? undefined}>
+              <h2><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h2>
+              {r.texte && <p>{r.texte}</p>}
+              {jeu && <Triptyque id={`r-${r.slug}`} jeu={jeu} largeur={560} survol legendes={false} prioritaire={i === 0} />}
+            </li>
+          );
+        })}
+      </ul>
+      </div>
+      <p class="suites"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a></p>
+    </div>
+  </section>
+</Base>
+<script>
+  // Cartes masquées par le filtre : les déclencheurs de défilement (scrub tactile) se recalculent.
+  document.querySelector('.filtre')?.addEventListener('change', () => window.dispatchEvent(new Event('resize')));
+</script>
+<style>
+  .oeuvres > li { min-width: 0; }
+  .filtre { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin: 0 0 clamp(1.5rem, 4vh, 2.5rem); }
+  .filtre legend { width: 100%; margin-bottom: 0.5rem; font-weight: 600; }
+  .filtre label { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.35rem 1rem; border: 1px solid var(--c-texte); cursor: pointer; }
+  .filtre input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .filtre span { font-variant-numeric: tabular-nums; }
+  .filtre label:has(:checked) { background: var(--c-texte); color: var(--c-chaux); }
+  .filtre label:has(:focus-visible) { outline: 3px solid var(--c-texte); outline-offset: 3px; }
+  @media (hover: hover) { .filtre label:hover { box-shadow: inset 0 0 0 2px var(--c-texte); } }
+  h2 { font-size: var(--t-l); }
+  h2 a { display: inline-flex; align-items: center; min-height: 32px; }
+</style>

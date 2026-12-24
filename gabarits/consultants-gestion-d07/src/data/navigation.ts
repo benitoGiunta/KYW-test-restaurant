@@ -1,0 +1,13 @@
+// d07 : l'en-tête porte le premier entretien (V1) ; la proposition (V2) est dans la navigation.
+import { u } from '../lib/url';
+import type { LienNav, Action } from '../components/EnTete.astro';
+
+export const liens: LienNav[] = [
+  { href: u('/expertises/'), libelle: 'Expertises' },
+  { href: u('/etudes-de-cas/'), libelle: 'Études de cas' },
+  { href: u('/cabinet/'), libelle: 'Cabinet' },
+  { href: u('/proposition/'), libelle: 'Proposition' },
+  { href: u('/contact/'), libelle: 'Contact' },
+];
+
+export const action: Action | null = { href: u('/contact/'), libelle: 'Demander un entretien', court: 'Entretien' };

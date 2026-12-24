@@ -1,0 +1,81 @@
+---
+// Page d'un lot : résumé, photo dont chaque repère porte le numéro du poste, postes, chantiers liés, capacité.
+import Base from '../../layouts/Base.astro';
+import PhotoReperee from '../../components/PhotoReperee.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, e } from '../../data/site';
+import { capacites, capacitesDepuis, realisationsDe, srcDe, bilanStatuts, vignette } from '../../data/metier';
+import { CAPACITES, NOTES, SERVICES_PHOTO } from '../../data/reperes';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Service } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+interface Props { s: Service }
+const { s } = Astro.props;
+const photo = SERVICES_PHOTO[s.id];
+const src = photo ? srcDe(photo.src) : null;
+const lies = realisationsDe(s);
+const capacite = capacites.find((c) => c === CAPACITES[s.id]) ?? null;
+const numeros = new Set(photo?.reperes.map((r) => r.n) ?? []);
+const autres = (site.services ?? []).map((x, i) => ({ s: x, rang: i + 1 })).filter((a) => a.s.id !== s.id);
+const ariane = [{ libelle: 'Services', href: u('/#services') }, { libelle: s.nom, href: u(`/services/${s.id}/`) }];
+---
+<Base title={s.nom} type="service" ariane={ariane} image={src}
+  description={fr(`${s.nom} : les postes réalisés par ${e.nom}, repérés sur une photo de chantier.`)}>
+  <section class="section">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="section__tete">
+        <h1>{s.nom}</h1>
+        {s.resume && <p class="chapeau">{s.resume}</p>}
+      </div>
+      <div class="regard">
+        <div>{src && <PhotoReperee src={src} reperes={photo.reperes} prioritaire sizes="(min-width: 1024px) 62vw, 100vw" />}</div>
+        <div class="pile">
+          {s.inclus && (
+            <>
+              <h2 class="etiquette">{fr('Postes du lot')}</h2>
+              <ol class="postes">
+                {s.inclus.map((x, j) => <li class:list={[numeros.has(j + 1) && 'postes__repere']}><span class="postes__num">{j + 1}</span><span>{x}</span></li>)}
+              </ol>
+            </>
+          )}
+          {NOTES[s.id] && <p>{fr(NOTES[s.id])}</p>}
+          {capacite && <p class="cartouche__pied">{fr(`Capacité inscrite à la BCE : ${capacite}${capacitesDepuis ? `, ${capacitesDepuis.toLowerCase()}` : ''}.`)}</p>}
+          <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  {lies.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Chantiers où ce lot apparaît')}</h2>
+        <ul class="fiches">
+          {lies.map((r) => (
+            <li class="fiche">
+              <h3><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h3>
+              {r.texte && <p>{r.texte}</p>}
+              <p class="etiquette">{fr(`Photos : ${bilanStatuts(r.photos ?? [])}`)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+  {autres.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Les autres lots')}</h2>
+        <ol class="lots">
+          {autres.map((a) => (
+            <li><span class="lots__num">{String(a.rang).padStart(2, '0')}</span><a href={u(`/services/${a.s.id}/`)}>{a.s.nom}</a>{a.s.resume && <span class="lots__resume">{a.s.resume}</span>}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+</Base>

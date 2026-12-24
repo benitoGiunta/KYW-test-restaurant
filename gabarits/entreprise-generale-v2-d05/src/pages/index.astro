@@ -1,0 +1,171 @@
+---
+// Accueil : titre et trois tuiles de matière, extensions sur brique, réalisations une par écran, rénovation sur pierre, devis.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Vue from '../components/Vue.astro';
+import Formulaire from '../components/Formulaire.astro';
+import { site, e, tel } from '../data/site';
+import { MATIERES, principale, teinteRealisation, nomMatiere, realisationSlug, teinteService } from '../data/matieres';
+import { champsDevis } from '../data/champs';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+
+const commune = e.adresse?.commune;
+const tuiles = [
+  { teinte: 'brique', slug: 'annexe-brique-foncee', photo: 'photos/annexe-03.webp', statut: 'en cours' },
+  { teinte: 'pierre', slug: 'abords-pierre-bleue', photo: 'photos/exterieur-04.webp', statut: null },
+  { teinte: 'bois', slug: 'annexe-bois-terrasse', photo: 'photos/recadrages/annexe-08-tuile.webp', statut: null, alt: site.actifs['photos/annexe-08.webp']?.sujet ?? '' },
+].map((t) => ({ ...t, r: realisationSlug(t.slug) })).filter((t) => t.r);
+const extensions = site.services?.find((s) => s.id === 'extensions') ?? null;
+const renovation = site.services?.find((s) => s.id === 'renovation') ?? null;
+const champs = champsDevis();
+const liste = site.realisations ?? [];
+---
+<Base type="accueil" image="photos/annexe-03.webp" teintePied="pierre"
+  description={fr(`${e.nom}, entreprise générale à ${commune} : construction, extensions et rénovation en brique, pierre bleue et bois.`)}>
+  <section class="section ouverture">
+    <div class="enveloppe">
+      <h1>{fr(`Brique, pierre bleue et bois : construction et rénovation à ${commune}`)}</h1>
+      <p class="chapeau">{fr('Une annexe en brique, des marches en pierre bleue, un bardage en bois : choisissez une matière.')}</p>
+      <div class="actions"><a class="bouton bouton--principal" href={u('/realisations/')}>Voir les réalisations par matière</a></div>
+    </div>
+    <ul class="tuiles" data-tuiles>
+      {tuiles.map((t, i) => (
+        <li style="display:contents">
+          <a class="tuile" data-teinte={t.teinte} href={u(`/realisations/${t.slug}/`)} style={`--vt: photo-${t.slug}`}>
+            <span class="tuile__cadre">
+              <Photo src={t.photo} alt={t.alt} sizes={t.teinte === 'bois' ? '(min-width: 800px) 380px, 55vw' : '(min-width: 800px) 60vw, 70vw'} largeurs={t.teinte === 'bois' ? [240, 480] : undefined} prioritaire={i === 0} />
+            </span>
+            <span class="tuile__mot">{nomMatiere(t.teinte as any)}</span>
+            <span class="tuile__titre">{[t.r!.titre, t.statut].filter(Boolean).join(' · ')}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {extensions && (
+    <section class="section" data-teinte="brique" id="extensions">
+      <div class="enveloppe duo">
+        <div class="pile" data-motion>
+          <h2 class="section__titre">{extensions.nom}</h2>
+          {extensions.inclus && <ul class="liste-serif">{extensions.inclus.map((x) => <li>{x}</li>)}</ul>}
+          <p>{fr('Une annexe se monte souvent à l’extérieur avant qu’on ouvre le mur existant : la maison reste habitable plus longtemps, et l’ordre des travaux se fixe avec vous.')}</p>
+          <div class="actions"><a class="bouton" href={u(`/services/${extensions.id}/`)}>Voir les extensions</a></div>
+        </div>
+        <Vue src="photos/recadrages/annexe-02.webp" titre={realisationSlug('annexe-brique-foncee')?.titre} sizes="(min-width: 900px) 45vw, 100vw" />
+      </div>
+    </section>
+  )}
+
+  {liste.length > 0 && (
+    <section class="carrousel" aria-label="Réalisations" data-carrousel>
+      <h2 class="sr-only">Réalisations</h2>
+      <div class="carrousel__piste" tabindex="0">
+        {liste.map((r) => {
+          const p = principale(r);
+          return (
+            <article class="carrousel__vue" data-teinte={teinteRealisation(r)}>
+              <h3>{r.titre}</h3>
+              {p && <Vue src={p} sizes="(min-width: 800px) 800px, 100vw" />}
+              <p><a class="lien" href={u(`/realisations/${r.slug}/`)}>Voir la réalisation</a></p>
+            </article>
+          );
+        })}
+      </div>
+      <button type="button" class="carrousel__fleche carrousel__fleche--avant" aria-label="Réalisation précédente" data-pas="-1">←</button>
+      <button type="button" class="carrousel__fleche carrousel__fleche--apres" aria-label="Réalisation suivante" data-pas="1">→</button>
+      <div class="carrousel__jauge" aria-hidden="true" style={`--n: ${liste.length}`}><span></span></div>
+    </section>
+  )}
+
+  {renovation && (
+    <section class="section" data-teinte={teinteService('renovation')} id="renovation">
+      <div class="enveloppe duo">
+        <Vue src="photos/recadrages/transformation-03.webp" titre={realisationSlug('batiment-en-pierre')?.titre} sizes="500px" />
+        <div class="pile" data-motion>
+          <h2 class="section__titre">{renovation.nom}</h2>
+          {renovation.inclus && <ul class="liste-serif">{renovation.inclus.map((x) => <li>{x}</li>)}</ul>}
+          <div class="actions"><a class="bouton" href={u(`/services/${renovation.id}/`)}>Voir la rénovation</a></div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {site.services && (
+    <section class="section" id="services">
+      <div class="enveloppe mesure pile">
+        <h2 class="section__titre">Du gros œuvre aux abords</h2>
+        <ul class="pile">{site.services.map((s) => <li><a class="lien texte-large" href={u(`/services/${s.id}/`)}>{s.nom}</a></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {champs && (
+    <section class="section">
+      <div class="enveloppe duo" style="align-items: start">
+        <div class="pile">
+          <h2 class="section__titre">{fr('Parlez-nous de votre maison')}</h2>
+          <p class="texte-large">{fr('Des plans s’il y en a, quelques photos de l’existant, vos priorités : plus la demande est précise, plus le chiffrage poste par poste peut l’être.')}</p>
+          {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        </div>
+        <Formulaire champs={champs} envoyer="Envoyer ma demande de devis" photosEnReponse />
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  // Réalisations : flèches, jauge et encre des flèches accordées à la vue courante.
+  const ENCRE: Record<string, [string, string]> = { brique: ['#F1EBE2', '#8E4B3A'], pierre: ['#F1EBE2', '#4F5A62'], bois: ['#1D1B19', '#B88A5E'], carrelage: ['#1D1B19', '#D3C8B8'], creme: ['#1D1B19', '#F1EBE2'] };
+  const bloc = document.querySelector<HTMLElement>('[data-carrousel]');
+  const piste = bloc?.querySelector<HTMLElement>('.carrousel__piste');
+  if (bloc && piste) {
+    const vues = Array.from(piste.children) as HTMLElement[];
+    const jauge = bloc.querySelector<HTMLElement>('.carrousel__jauge');
+    const doux = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+    const courant = () => Math.round(piste.scrollLeft / Math.max(1, piste.clientWidth));
+    const accorder = () => {
+      const i = Math.min(vues.length - 1, courant());
+      const [texte, fond] = ENCRE[vues[i]?.dataset.teinte ?? 'creme'] ?? ENCRE.creme;
+      bloc.style.setProperty('--c-texte-vue', texte);
+      bloc.style.setProperty('--c-fond-vue', fond);
+      jauge?.style.setProperty('--i', String(i));
+    };
+    let attente = 0;
+    piste.addEventListener('scroll', () => { cancelAnimationFrame(attente); attente = requestAnimationFrame(accorder); }, { passive: true });
+    accorder();
+    bloc.querySelectorAll<HTMLButtonElement>('[data-pas]').forEach((b) => b.addEventListener('click', () => {
+      const n = vues.length;
+      piste.scrollTo({ left: ((courant() + Number(b.dataset.pas) + n) % n) * piste.clientWidth, behavior: doux() });
+    }));
+  }
+
+  // Clic sur une tuile : sa photo (et son mot, qui reste au-dessus) entrent dans la transition de vue vers la fiche.
+  const nommer = (e: Event) => {
+    const vt = (e as any).viewTransition; const url = (e as any).activation?.entry?.url;
+    if (!vt || !url) return;
+    const t = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-tuiles] .tuile')).find((a) => a.href === url);
+    const img = t?.querySelector<HTMLElement>('.tuile__cadre img'); const mot = t?.querySelector<HTMLElement>('.tuile__mot');
+    if (!t || !img || !mot) return;
+    img.style.viewTransitionName = t.style.getPropertyValue('--vt').trim();
+    mot.style.viewTransitionName = 'mot-tuile';
+  };
+  addEventListener('pageswap', nommer);
+
+  // Tactile (pas de survol) : la bande qui passe au milieu de l'écran donne sa teinte à la page.
+  const tuiles = Array.from(document.querySelectorAll<HTMLElement>('[data-tuiles] .tuile'));
+  if (tuiles.length && matchMedia('(hover: none)').matches) {
+    const corps = document.body;
+    let attente = 0;
+    const teinter = () => {
+      const milieu = innerHeight / 2;
+      const active = scrollY > 24 ? tuiles.find((t) => { const r = t.getBoundingClientRect(); return r.top < milieu && r.bottom > milieu; }) : undefined;
+      if (active) corps.dataset.teinteActive = active.dataset.teinte;
+      else delete corps.dataset.teinteActive;
+    };
+    addEventListener('scroll', () => { cancelAnimationFrame(attente); attente = requestAnimationFrame(teinter); }, { passive: true });
+    addEventListener('pagehide', () => delete corps.dataset.teinteActive);
+    teinter();
+  }
+</script>

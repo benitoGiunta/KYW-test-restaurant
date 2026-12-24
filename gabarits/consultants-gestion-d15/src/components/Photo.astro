@@ -1,0 +1,64 @@
+---
+// Photo responsive (G12). Variantes 480/800/1200/1600 générées au build (sharp via astro:assets), jamais au-delà
+// de la largeur source ni de `largeur_max` d'actifs.json. `sizes` est obligatoire : il dit au navigateur la
+// largeur affichée réelle (ex. "(min-width: 1024px) 33vw, 100vw").
+// Photo absente (src null ou fichier introuvable) : le composant ne rend RIEN (G23, aucun cadre vide).
+// Les photos vivent dans src/photos/ ; `src` = chemin de donnees.json / actifs.json (« photos/x.webp »).
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { site } from '../data/site';
+
+interface Props {
+  src: string | null | undefined;
+  /** Texte alternatif. Par défaut : `sujet` d'actifs.json. '' pour une image décorative. */
+  alt?: string;
+  sizes: string;
+  prioritaire?: boolean; // photo LCP : eager + fetchpriority high
+  class?: string;
+  /** Recadrage CSS (object-position) si l'actif le demande. */
+  position?: string;
+  largeurs?: number[];
+  /** d15 : autre cadrage servi sous 768 px (carré visage d'actifs.json). */
+  srcMobile?: string | null;
+}
+const { src, alt, sizes, prioritaire = false, class: classe, position, largeurs = [480, 800, 1200, 1600], srcMobile = null } = Astro.props;
+if (!sizes) throw new Error(`Photo.astro : prop « sizes » obligatoire (${src})`);
+
+const fichiers = import.meta.glob<{ default: ImageMetadata }>('../photos/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const meta = src ? fichiers[`../${src.replace(/^\.?\//, '')}`]?.default : undefined;
+const actif = src ? site.actifs[src] : undefined;
+let img: Awaited<ReturnType<typeof getImage>> | null = null;
+if (meta) {
+  // Photo floue ou mal cadrée (cadre « exclure_grand_format ») : jamais servie au-delà de 480 px.
+  const exclure = actif?.cadre === 'exclure_grand_format';
+  const plafond = Math.min(meta.width, actif?.largeur_max ?? Infinity, exclure ? 480 : Infinity);
+  const widths = largeurs.filter((w) => w <= plafond);
+  if (!widths.length || (plafond < Math.max(...largeurs) && widths[widths.length - 1] !== plafond)) widths.push(plafond);
+  const repli = widths.filter((w) => w <= 800).pop() ?? widths[0];
+  img = await getImage({ src: meta, widths, width: repli, format: 'webp', quality: 78 });
+}
+if (src && !meta) console.warn(`Photo.astro : ${src} introuvable dans src/photos/ (rien n'est rendu)`);
+// Élision du sujet d'actifs.json (« de Olivier » → « d’Olivier »).
+const texteAlt = (alt ?? actif?.sujet ?? '').replace(/\bde (?=[AEIOU])/g, 'd’');
+const metaMobile = srcMobile ? fichiers[`../${srcMobile}`]?.default : undefined;
+const mobile = metaMobile ? await getImage({ src: metaMobile, widths: [480, Math.min(metaMobile.width, site.actifs[srcMobile!]?.largeur_max ?? 900)], format: 'webp', quality: 78 }) : null;
+const ratio = meta ? { width: meta.width, height: meta.height } : null;
+---
+{img && ratio && (
+  <picture style="display:contents">
+    {mobile && <source media="(max-width: 767px)" srcset={mobile.srcSet.attribute} sizes="90vw" width={mobile.options.width} height={mobile.options.width} />}
+    <img
+    src={img.src}
+    srcset={img.srcSet.attribute}
+    sizes={sizes}
+    width={ratio.width}
+    height={ratio.height}
+    alt={texteAlt}
+    loading={prioritaire ? 'eager' : 'lazy'}
+    fetchpriority={prioritaire ? 'high' : 'auto'}
+    decoding={prioritaire ? 'sync' : 'async'}
+    class={classe}
+    style={position ? `object-position:${position}` : undefined}
+  />
+  </picture>
+)}

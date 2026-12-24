@@ -1,0 +1,71 @@
+---
+// /proposition : parcours V2 en trois planches successives (regroupement des champs par script ; sans JS, une seule
+// planche). Le composant Formulaire du socle garde sa validation et son écran de succès.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { site, e, tel, parcours } from '../data/site';
+import { cabinet, consultants } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V2');
+const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') }];
+const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.porte_sur) ?? null;
+const groupes = [
+  { num: '01', titre: 'Qui vous êtes', champs: ['nom', 'email', 'telephone', 'fonction'] },
+  { num: '02', titre: 'Votre société', champs: ['societe', 'taille', 'aide_publique'] },
+  { num: '03', titre: 'Votre projet', champs: ['besoin', 'message', 'echeance'] },
+];
+---
+<Base title="Demander une proposition" type="contact" ariane={ariane}
+  description={fr(`Décrivez votre projet de cession, d’acquisition ou de financement au cabinet ${e.nom} et demandez une proposition de mission.`)}>
+  <div class="enveloppe tete-page pile">
+    <FilAriane etapes={ariane} />
+    <h1>Demander une proposition</h1>
+    <p class="chapeau">{fr('Trois planches à remplir : vous, votre société, votre projet. Le tout part en un seul envoi.')}</p>
+    <p><strong>{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</strong></p>
+  </div>
+  <section class="section">
+    <div class="enveloppe duo">
+      <div class="planche pile" data-etapes={JSON.stringify(groupes.map((g) => ({ ...g, titre: fr(g.titre) })))}>
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander une proposition" />}
+        <MentionDonnees />
+        <p><a class="lien" href={u('/contact/')}>Préférer un premier entretien</a></p>
+      </div>
+      <aside class="pile" aria-label="La mission">
+        {site.methode && (
+          <>
+            <h2 class="section__titre">Ce qui suit votre demande</h2>
+            <ol class="liste-filets">{site.methode.map((m) => <li>{m.titre}</li>)}</ol>
+          </>
+        )}
+        <p>{fr('Plus votre description est précise, plus la proposition colle à votre situation : activité de la société, ce que vous voulez financer ou céder, personnes à associer à la décision.')}</p>
+        {expert && cabinet.labellisation_cheques?.preuve && <p>{cabinet.labellisation_cheques.preuve}</p>}
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const zone = document.querySelector<HTMLElement>('[data-etapes]');
+  const form = zone?.querySelector('form');
+  if (zone && form) {
+    const envoi = form.querySelector('[type="submit"]');
+    const repere = envoi?.closest('form > *') ?? null;
+    for (const g of JSON.parse(zone.dataset.etapes!) as { num: string; titre: string; champs: string[] }[]) {
+      const bloc = document.createElement('div');
+      bloc.className = 'etape-form';
+      const titre = document.createElement('h2');
+      titre.className = 'sous-titre';
+      titre.textContent = `${g.num} ${g.titre}`;
+      bloc.append(titre);
+      for (const nom of g.champs) {
+        const champ = form.querySelector(`[data-champ="${nom}"]`);
+        if (champ) bloc.append(champ);
+      }
+      form.insertBefore(bloc, repere);
+    }
+  }
+</script>

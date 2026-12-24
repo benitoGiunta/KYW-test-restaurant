@@ -1,0 +1,21 @@
+---
+// Formulaire V1 (ou V2) suivi de la mention RGPD ; `besoin` préselectionne la situation.
+import Formulaire from './Formulaire.astro';
+import MentionDonnees from './MentionDonnees.astro';
+import { parcours } from '../data/site';
+interface Props { id: string; besoin?: string | null; envoyer?: string }
+const { id, besoin = null, envoyer = 'Envoyer ma demande d’entretien' } = Astro.props;
+const champs = parcours('V1')?.formulaire;
+---
+{champs && (
+  <div class="entretien" data-entretien data-besoin={besoin ?? undefined}>
+    <Formulaire id={id} champs={champs} envoyer={envoyer} />
+    <MentionDonnees />
+  </div>
+)}
+<script>
+  document.querySelectorAll<HTMLElement>('[data-entretien][data-besoin]').forEach((r) => {
+    const s = r.querySelector<HTMLSelectElement>('select[name="besoin"]');
+    if (s) s.value = r.dataset.besoin!;
+  });
+</script>

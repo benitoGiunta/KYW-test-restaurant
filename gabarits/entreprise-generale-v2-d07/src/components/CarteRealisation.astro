@@ -1,0 +1,25 @@
+---
+// Vignette d'une réalisation : photo terminée de préférence, titre lié à la fiche, type.
+import Photo from './Photo.astro';
+import { libelleType, vignette, enCours, sujet } from '../data/metier';
+import type { Realisation } from '../data/types';
+import { u } from '../lib/url';
+import { fr } from '../lib/fr';
+interface Props { r: Realisation; niveau?: 2 | 3; prioritaire?: boolean; avecTexte?: boolean }
+const { r, niveau = 3, prioritaire = false, avecTexte = false } = Astro.props;
+const H = `h${niveau}` as 'h2' | 'h3';
+const photo = vignette(r);
+---
+<li class="pile">
+  {photo && <div class="cadre"><Photo src={photo} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" prioritaire={prioritaire} /></div>}
+  {photo && <p class="carte__sujet">{sujet(photo)}{enCours(photo) && !/en cours|gros œuvre/i.test(sujet(photo) ?? '') && fr(', chantier en cours')}</p>}
+  <H><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></H>
+  {r.type && <p class="chapeau">{libelleType(r.type)}</p>}
+  {avecTexte && r.texte && <p>{r.texte}</p>}
+</li>
+
+<style>
+  .carte__sujet { font-size: var(--t-petit); color: var(--c-discret); line-height: 1.35; }
+  /* Cible tactile d'au moins 24 px pour le titre lié. */
+  h2 a, h3 a { display: inline-block; min-height: 24px; }
+</style>

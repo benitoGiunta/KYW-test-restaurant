@@ -1,0 +1,68 @@
+---
+// L'entreprise en strates, du plus visible au plus administratif : qui, depuis quand, engagements, capacités.
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import Personne from '../components/Personne.astro';
+import Appel from '../components/Appel.astro';
+import Jauge from '../components/Jauge.astro';
+import Sol from '../components/Sol.astro';
+import { site, e } from '../data/site';
+import { experienceFondateur, fondateur } from '../data/metier';
+import { listeCapacites, depuisCapacites } from '../data/coupe';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
+const reperes = [site.equipe && { id: 'qui', libelle: 'qui' }, e.fondee && { id: 'depuis', libelle: 'depuis' },
+  site.engagements && { id: 'engagements', libelle: 'engagements' }, { id: 'registres', libelle: 'registres' }].filter((x): x is { id: string; libelle: string } => Boolean(x));
+const faits = [['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva]].filter((f): f is [string, string] => Boolean(f[1]));
+---
+<Base title="L’entreprise" type="a-propos" ariane={ariane}
+  description={fr(`Les personnes qui montent les murs chez ${e.nom}, leurs engagements et les inscriptions officielles.`)}>
+  <div class="coupe">
+  <Jauge reperes={reperes} nom="Couches de l’entreprise" />
+  <Tete titre="L’entreprise" ariane={ariane} chapeau={fondateur ? fr(`Une équipe réduite, menée sur place par ${fondateur.nom}.`) : null} />
+  <Sol titre={fr('Du plus visible au plus administratif')} texte={null} />
+  {site.equipe && (
+    <section class="strate strate--1" id="qui">
+      <div class="strate__int colonnes">
+        <div>
+          <h2>Qui travaille chez vous</h2>
+          {fondateur && experienceFondateur && <p>{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d’expérience.`)}</p>}
+        </div>
+        <ul class="couches">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
+      </div>
+    </section>
+  )}
+  {e.fondee && (
+    <section class="strate strate--2" id="depuis">
+      <div class="strate__int colonnes">
+        <h2>Depuis quand</h2>
+        <p class="annee" data-motion="descend"><span class="annee__chiffre" aria-hidden="true">{e.fondee}</span><span>{fr(`L’entreprise a débuté en ${e.fondee}.`)}</span></p>
+      </div>
+    </section>
+  )}
+  {site.engagements && (
+    <section class="strate strate--3" id="engagements">
+      <div class="strate__int colonnes">
+        <h2>Ce à quoi nous tenons</h2>
+        <ul class="couches">{site.engagements.map((x) => <li><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
+      </div>
+    </section>
+  )}
+  <section class="strate strate--5" id="registres">
+    <div class="strate__int colonnes">
+      <div>
+        <h2>Tout au fond, les registres</h2>
+        <dl class="faits">{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+      {listeCapacites.length > 0 && depuisCapacites && (
+        <div>
+          <p class="discret">{fr(`Capacités entrepreneuriales enregistrées à la BCE ${depuisCapacites} :`)}</p>
+          <ul class="capacites">{listeCapacites.map((c) => <li>{c}</li>)}</ul>
+        </div>
+      )}
+    </div>
+  </section>
+  <Appel profondeur={5} />
+  </div>
+</Base>

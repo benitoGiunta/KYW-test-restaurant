@@ -1,0 +1,41 @@
+---
+// Zone d'intervention : entrées publiées telles quelles, siège, réponse de la FAQ. Pas de carte ni de rayon (inconnu).
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Faq from '../components/Faq.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, adresseLigne, tel } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+const adresse = adresseLigne();
+const reponse = site.faq?.find((q) => /intervenez/i.test(q.q))?.r ?? null;
+const questions = site.faq?.filter((q) => /suit le chantier|vous joindre/i.test(q.q)) ?? null;
+---
+<Base title="Zone d’intervention" type="page" ariane={ariane}
+  description={fr(`La zone d'intervention ${de(e.nom)} : les communes et provinces où l'équipe réalise ses chantiers, et son siège.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Zone d’intervention</h1>
+      {reponse && <p class="chapeau">{reponse}</p>}
+      {site.zone?.communes && <ul class="pile">{site.zone.communes.map((c) => <li>{c}</li>)}</ul>}
+      {site.zone?.rayon_km && <p>{fr(`Rayon d'environ ${site.zone.rayon_km} km.`)}</p>}
+      {adresse && <address>{adresse}</address>}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/devis/')}>Demander un devis</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+  </section>
+  {site.services && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">Les travaux que nous réalisons</h2>
+        <ul class="grille">{site.services.map((s) => <li><a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></li>)}</ul>
+        <Horaires />
+      </div>
+    </section>
+  )}
+  <section class="section"><div class="enveloppe"><Faq items={questions} /></div></section>
+</Base>

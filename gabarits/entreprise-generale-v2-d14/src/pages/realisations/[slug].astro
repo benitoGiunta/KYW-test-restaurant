@@ -1,0 +1,77 @@
+---
+// « Ici : [titre]. » : le trou mène aux autres réalisations du même type.
+import Base from '../../layouts/Base.astro';
+import PhraseTrou from '../../components/PhraseTrou.astro';
+import PhotoLegendee from '../../components/PhotoLegendee.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, e } from '../../data/site';
+import { servicesDe, libelleType, enCours } from '../../data/metier';
+import { minuscule, capacitesDe, phraseInclus } from '../../data/situations';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Realisation } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+interface Props { r: Realisation }
+const { r } = Astro.props;
+const voisines = site.realisations!.filter((v) => v.type === r.type);
+const autres = voisines.filter((v) => v.slug !== r.slug);
+const services = servicesDe(r);
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+// Récit : les photos prises pendant le chantier d'abord, puis le résultat (phase lue dans actifs.json).
+const photos = [...(r.photos ?? [])].sort((a, b) => Number(enCours(b)) - Number(enCours(a)));
+const pendant = photos.filter((p) => enCours(p)).length;
+const etape = (p: string, i: number) => fr(`${i + 1}/${photos.length} · ${enCours(p) ? 'pendant le chantier' : 'travail fini'}`);
+const resume = fr(pendant === photos.length ? `${photos.length} photos, toutes prises pendant le chantier.` : pendant === 0 ? `${photos.length} photos du travail fini.` : `${photos.length} photos : ${pendant} pendant le chantier, ${photos.length - pendant} du travail fini.`);
+const longue = fr(`${r.titre}, par ${e.nom} : ${minuscule(r.texte ?? '')} Les photos et la demande à préparer.`);
+const description = r.texte && longue.length <= 160 ? longue : fr(`${r.titre}, par ${e.nom} : le détail du chantier, les photos et la demande à préparer.`);
+const devis = u(services[0] ? `/devis/?service=${services[0].id}` : '/devis/');
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={r.photos?.[0]}
+  description={description}>
+  <section class="ouverture">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <PhraseTrou variante="fiche" groupe="f" debut="Ici :" liste={`Autres réalisations, ${minuscule(libelleType(r.type) ?? '')}`} choisi={r.slug}
+        items={voisines.map((v) => ({ cle: v.slug, libelle: minuscule(v.titre), href: u(`/realisations/${v.slug}/`) }))} />
+      <div class="sous-phrase">
+        <a class="bouton bouton--principal" href={devis}>Préparer ma demande</a>
+        {r.texte && <p>{r.texte}</p>}
+      </div>
+    </div>
+  </section>
+  {photos.length > 0 && (
+    <section class="reponses" aria-label={fr('Le chantier en photos')}>
+      <div class="enveloppe">
+        <p class="source" style="margin-bottom:1.25rem">{resume}</p>
+        <ul class="rang-photos">
+          {photos.map((p, i) => <li style={`--max:${/renovation-|sanitaire-/.test(p) ? (/renovation-/.test(p) ? 360 : 480) : 640}px`}><PhotoLegendee src={p} prioritaire={i === 0} etape={etape(p, i)} sizes={`(min-width: 700px) ${/renovation-/.test(p) ? 360 : /sanitaire-/.test(p) ? 480 : 400}px, 92vw`} /></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+  <section class="section">
+    <div class="enveloppe deux">
+      {services.length > 0 && (
+        <div class="pile">
+          <h2 class="section__titre">{fr(services.length > 1 ? 'Les services du chantier' : 'Le service du chantier')}</h2>
+          {services.map((s) => (
+            <div class="pile">
+              <h3><a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+              {s.inclus && <p>{fr(`À nous confier pour ${s.inclus.map((i) => phraseInclus(i) ?? minuscule(i)).join(', ').replace(/, ([^,]+)$/, ' ou $1')}.`)}</p>}
+              {capacitesDe(s.id).length > 0 && <p class="source">{fr(`Capacité enregistrée à la BCE : ${capacitesDe(s.id).map(minuscule).join(', ')}.`)}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+      <div class="pile">
+        <h2 class="section__titre">{fr('Le même genre chez vous ?')}</h2>
+        <p>{fr('Dites-nous ce que vous voulez changer et où. Le type de travaux est déjà choisi dans la demande.')}</p>
+        <a class="bouton bouton--principal" href={devis}>Préparer ma demande</a>
+        {autres.length > 0 && <ul class="pile">{autres.map((v) => <li><a class="lien" href={u(`/realisations/${v.slug}/`)}>{v.titre}</a></li>)}</ul>}
+      </div>
+    </div>
+  </section>
+</Base>

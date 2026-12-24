@@ -1,0 +1,181 @@
+---
+// Fiche d'une réalisation : titre, texte, photos emboîtées l'une dans l'autre au clic sur « Photo suivante »
+// (variante pilotée par boutons de la signature ; colonne de cadres sans mouvement), travaux concernés.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Cadre from '../../components/Cadre.astro';
+import Etiquette from '../../components/Etiquette.astro';
+import { site, e } from '../../data/site';
+import { libelleType, servicesDe } from '../../data/metier';
+import { sujet, statut, aplatPhoto, phases, SLUG_CHANTIER } from '../../data/chantier';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Realisation } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+interface Props { r: Realisation }
+const { r } = Astro.props;
+const liste = site.realisations ?? [];
+const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
+const services = servicesDe(r);
+const photos = r.photos ?? [];
+const aplat = (p: string, i: number) => (r.slug === SLUG_CHANTIER ? phases[i]?.aplat : null) ?? aplatPhoto(p);
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={photos[0] ?? null}
+  description={fr(`${r.titre}, une réalisation ${de(e.nom)} : les photos et les travaux concernés.`)}>
+  <section class="section" data-aplat="blanc">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{r.titre}</h1>
+      {r.type && <p>{libelleType(r.type)}</p>}
+      {r.texte && <p class="chapeau">{r.texte}</p>}
+    </div>
+  </section>
+  {photos.length > 0 && (
+    <section class="suite" data-emboitement-fiche data-aplat={aplat(photos[0], 0)} aria-label={fr('Les photos de la réalisation, dans l\'ordre')}>
+      <ol class="suite__liste">
+        {photos.map((p, i) => (
+          <li class="suite__phase" data-phase={i + 1} data-aplat={aplat(p, i)}
+            data-etat={i === 0 ? 'active' : i === 1 ? 'suivante' : 'fermee'}>
+            <figure class="suite__figure">
+              <Cadre src={p} prioritaire={i === 0} sizes="(min-width: 1100px) 960px, 100vw" />
+              <figcaption>
+                <Etiquette texte={sujet(p)} repere={`${i + 1}/${photos.length}`} />
+                {statut(p) && <span>{statut(p)}</span>}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
+      {photos.length > 1 && (
+        <div class="suite__commandes">
+          <button class="suite__pas" type="button" data-pas="-1" disabled>{fr('Photo précédente')}</button>
+          <button class="suite__pas suite__pas--suivante" type="button" data-pas="1">{fr('Photo suivante')}</button>
+          <p class="sr-only" aria-live="polite" data-annonce></p>
+        </div>
+      )}
+      {photos.length > 1 && (
+        <ol class="etapes suite__index" aria-label={fr('Aller à une photo')}>
+          {photos.map((p, i) => (
+            <li><button type="button" class="suite__aller" data-aller={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <Etiquette texte={sujet(p)} repere={`${i + 1}/${photos.length}`} />
+            </button></li>
+          ))}
+        </ol>
+      )}
+    </section>
+  )}
+  <section class="section" data-aplat="blanc">
+    <div class="enveloppe pile">
+      {services.length > 0 && (
+        <>
+          <h2 class="section__titre">Travaux concernés</h2>
+          <ul class="cadres">
+            {services.map((s) => (
+              <li class="pile">
+                <h3><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+                {s.resume && <p>{s.resume}</p>}
+                {s.inclus && <ul class="etapes">{s.inclus.map((i) => <li><Etiquette texte={i} /></li>)}</ul>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a>
+        {suivante && <a class="bouton" href={u(`/realisations/${suivante.slug}/`)}>{fr(`Ensuite : ${suivante.titre}`)}</a>}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Photo suivante / précédente : la photo k s'ouvre depuis son rectangle de 18 % (transition CSS du clip-path),
+  // l'aplat de la section prend la couleur de la phase. Sans mouvement : la colonne reste, aucun bouton.
+  const sec = document.querySelector<HTMLElement>('[data-emboitement-fiche]');
+  const lis = sec ? [...sec.querySelectorAll<HTMLElement>('li.suite__phase')] : [];
+  const boutons = sec ? [...sec.querySelectorAll<HTMLButtonElement>('[data-pas]')] : [];
+  const annonce = sec?.querySelector<HTMLElement>('[data-annonce]');
+  const allers = sec ? [...sec.querySelectorAll<HTMLButtonElement>('[data-aller]')] : [];
+  let k = 0;
+  const montrer = (n: number, annoncer = true) => {
+    k = Math.min(lis.length - 1, Math.max(0, n));
+    lis.forEach((li, i) => { li.dataset.etat = i === k ? 'active' : i < k ? 'ouverte' : i === k + 1 ? 'suivante' : 'fermee'; });
+    if (sec && lis[k]) sec.dataset.aplat = lis[k].dataset.aplat;
+    boutons.forEach((b) => { b.disabled = Number(b.dataset.pas) < 0 ? k <= 0 : k >= lis.length - 1; });
+    allers.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
+    const texte = lis[k]?.querySelector('.etiquette span:last-child')?.textContent ?? '';
+    if (annonce && annoncer) annonce.textContent = `Photo ${k + 1} sur ${lis.length}, ${texte}`;
+  };
+  // Rectangle de naissance : 18 % de la largeur du cadre précédent, rapporté au cadre qui s'ouvre (même centre).
+  const cadres = lis.map((li) => li.querySelector<HTMLElement>('.gigogne'));
+  const caler = () => cadres.forEach((c, i) => {
+    const prec = cadres[i - 1];
+    if (c && prec && c.offsetWidth) c.style.setProperty('--depart', `${Math.max(0, 50 - (9 * prec.offsetWidth) / c.offsetWidth).toFixed(2)}%`);
+  });
+  if (sec && lis.length > 1 && document.documentElement.classList.contains('motion')) {
+    sec.classList.add('suite--anime');
+    caler();
+    new ResizeObserver(caler).observe(sec);
+    montrer(0, false);
+    boutons.forEach((b) => b.addEventListener('click', () => montrer(k + Number(b.dataset.pas))));
+    allers.forEach((b, i) => b.addEventListener('click', () => montrer(i)));
+    // Le rectangle de la suivante est lui aussi une commande (souris) ; le clavier passe par les boutons.
+    lis.forEach((li, i) => li.addEventListener('click', () => { if (li.dataset.etat === 'suivante') montrer(i); }));
+    sec.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowRight') { montrer(k + 1); ev.preventDefault(); }
+      if (ev.key === 'ArrowLeft') { montrer(k - 1); ev.preventDefault(); }
+    });
+  }
+</script>
+
+<style>
+  /* Sans mouvement (reduced motion, sans JS) : colonne des photos, chacune sur l'aplat de sa phase. */
+  .suite__phase { background: var(--aplat); padding-block: calc(var(--u) * 3); }
+  .suite__figure { width: min(100% - 2 * var(--marge), 60rem); margin-inline: auto; }
+  .suite__figure :global(.gigogne) { margin-inline: auto; }
+  figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u); margin-top: var(--u); }
+  .suite__commandes, .suite__index { display: none; }
+  /* Avec mouvement : la mécanique de l'accueil pilotée par boutons. Toutes les photos dans la même case ; la
+     suivante attend en rectangle de 18 % au centre de la photo ouverte et s'y ouvre au clic. */
+  :global(html.motion) .suite { background: var(--aplat); transition: background-color 0.7s cubic-bezier(0.65, 0, 0.35, 1); padding-block: calc(var(--u) * 3); }
+  :global(html.motion) .suite__liste { display: grid; grid-template-areas: 'case'; width: min(100% - 2 * var(--marge), 60rem, (100svh - var(--entete-h) - 19rem) * 1.6); margin-inline: auto; }
+  :global(html.motion) .suite__phase { grid-area: case; min-width: 0; padding: 0; background: none; }
+  :global(html.motion) .suite__figure { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); }
+  :global(html.motion) .suite__figure::before { content: ''; grid-area: 1 / 1; aspect-ratio: 16 / 10; }
+  :global(html.motion) .suite__figure :global(.gigogne) { grid-area: 1 / 1; align-self: center; justify-self: center; transition: clip-path 0.95s cubic-bezier(0.65, 0, 0.35, 1); }
+  :global(html.motion) .suite__phase[data-etat='suivante'] :global(.gigogne) { clip-path: inset(var(--depart, 41%)); }
+  :global(html.motion) .suite__phase[data-etat='fermee'] :global(.gigogne) { clip-path: inset(50%); }
+  :global(html.motion) .suite__phase[data-etat='suivante'] :global(.gigogne) { cursor: pointer; }
+  :global(html.motion) .suite__phase figcaption :global(.etiquette) { display: none; }
+  :global(html.motion) .suite__phase:not([data-etat='active']) figcaption { visibility: hidden; }
+  /* Index des photos : toutes les légendes en étiquettes de phase, l'active en encre ; chacune mène à sa photo. */
+  :global(html.motion) .suite__index { display: flex; width: min(100% - 2 * var(--marge), 60rem, (100svh - var(--entete-h) - 19rem) * 1.6); margin: var(--u) auto 0; }
+  .suite__aller { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 999px; }
+  .suite__aller :global(.etiquette) { transition: background-color 0.35s, color 0.35s; }
+  .suite__aller:hover :global(.etiquette) { box-shadow: inset 0 0 0 1px var(--encre); }
+  .suite__aller[aria-pressed='true'] :global(.etiquette) { background: var(--encre); color: var(--blanc); }
+  .suite__aller:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+  :global(html.motion) .suite:not(.suite--anime) .suite__phase:first-child figcaption { visibility: visible; }
+  :global(html.motion) .suite__phase[data-etat='active'] figcaption { animation: legende 0.45s 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  :global(html.motion) .suite__commandes { display: flex; justify-content: flex-end; gap: 0.5rem; width: min(100% - 2 * var(--marge), 60rem, (100svh - var(--entete-h) - 19rem) * 1.6); margin: var(--u) auto 0; }
+  .suite__pas { position: relative; min-height: 44px; padding: 0 1.1em; border: 1px solid var(--encre); border-radius: 999px; background: transparent; color: var(--encre); font: inherit; font-weight: 500; cursor: pointer; }
+  .suite__pas--suivante:not(:disabled) { background: var(--encre); color: var(--blanc); }
+  .suite__pas::after { content: ''; position: absolute; inset: 4px; border: 1px solid currentColor; border-radius: inherit; opacity: 0; scale: 1.08; transition: opacity 0.3s, scale 0.4s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
+  .suite__pas:not(:disabled):hover::after, .suite__pas:not(:disabled):active::after { opacity: 1; scale: 1; }
+  .suite__pas:disabled { border-style: dashed; cursor: default; }
+  .suite__pas--suivante:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+  @keyframes legende { from { clip-path: inset(100% 0 0 0); translate: 0 0.5rem; } to { clip-path: inset(0); translate: 0 0; } }
+  @media (max-width: 767px) {
+    .suite__figure :global(.gigogne) { --ratio: 4 / 5 !important; }
+    figcaption { flex-direction: column; align-items: stretch; }
+    :global(html.motion) .suite__liste, :global(html.motion) .suite__commandes, :global(html.motion) .suite__index { width: calc(100% - 2 * var(--marge)); }
+    .suite__aller { width: 100%; }
+    :global(html.motion) .suite__figure::before { aspect-ratio: 4 / 5; }
+    :global(html.motion) .suite__commandes { justify-content: stretch; }
+    :global(html.motion) .suite__pas { flex: 1 1 0; }
+  }
+</style>

@@ -1,0 +1,132 @@
+---
+// Phrase à trou (signature d14). Sans `href` : liste à choix (listbox) qui affiche la réponse du groupe.
+// Avec `href` sur les éléments : liste de liens qui s'ouvre au même endroit.
+import { mots } from '../lib/mots';
+import { fr } from '../lib/fr';
+
+export interface Choix { cle: string; libelle: string; href?: string }
+interface Props {
+  groupe: string; debut: string; items: Choix[]; liste: string;
+  /** Clé affichée au départ (première par défaut) ; `libelle` remplace le texte du trou. */
+  choisi?: string; libelle?: string; accroche?: string;
+  /** Échelle : accueil (affiche), page (intérieure), fiche (titre long). */
+  variante?: 'accueil' | 'page' | 'fiche';
+}
+const { groupe, debut, items, liste, accroche, variante = 'accueil' } = Astro.props;
+const liens = items.some((i) => i.href);
+const choisi = Astro.props.choisi ?? items[0]?.cle;
+const texte = Astro.props.libelle ?? items.find((i) => i.cle === choisi)?.libelle ?? '';
+const id = `liste-${groupe}`;
+---
+<div class:list={['trou-phrase', `trou-phrase--${variante}`]} data-trou={groupe}>
+  <h1 class:list={['phrase', { [`phrase--${variante}`]: variante !== 'accueil' }]}>
+    {accroche && <span class="phrase__accroche">{accroche}<span class="sr-only">{'\u00A0:'}</span></span>}
+    <span class="phrase__texte">{fr(debut)}{' '}<span class="trou" data-bouton role="button" tabindex="0" aria-haspopup={liens ? 'true' : 'listbox'} aria-expanded="false" aria-controls={id} set:html={mots(texte)}></span></span>
+  </h1>
+  {liens ? (
+    <ul class="liste-trou" id={id} data-liste aria-label={fr(liste)} hidden>
+      {items.map((i, n) => <li style={`--i:${n}`}><a data-option href={i.href} aria-current={i.cle === choisi ? 'page' : undefined}><span class="option__texte">{i.libelle}</span></a></li>)}
+    </ul>
+  ) : (
+    <ul class="liste-trou" id={id} data-liste role="listbox" aria-label={fr(liste)} hidden>
+      {items.map((i, n) => <li data-option role="option" tabindex="-1" style={`--i:${n}`} aria-selected={i.cle === choisi ? 'true' : 'false'} data-valeur={i.cle} data-libelle={i.libelle}><span class="option__texte">{i.libelle}</span></li>)}
+    </ul>
+  )}
+</div>
+
+<script>
+  import { mots } from '../lib/mots';
+  document.querySelectorAll<HTMLElement>('[data-trou]').forEach((racine) => {
+    const groupe = racine.dataset.trou!;
+    const bouton = racine.querySelector<HTMLElement>('[data-bouton]')!;
+    const liste = racine.querySelector<HTMLElement>('[data-liste]')!;
+    const options = [...liste.querySelectorAll<HTMLElement>('[data-option]')];
+    const courante = () => options.find((o) => o.getAttribute('aria-selected') === 'true' || o.hasAttribute('aria-current')) ?? options[0];
+    const ouvrir = (oui: boolean, focus = true) => {
+      if (oui) { placer(); bouton.classList.remove('invite'); }
+      liste.hidden = !oui;
+      bouton.setAttribute('aria-expanded', String(oui));
+      if (focus) (oui ? courante() : bouton)?.focus({ preventScroll: true });
+      if (oui) liste.scrollIntoView({ block: 'nearest', behavior: anime() ? 'smooth' : 'auto' });
+    };
+    // Le mot roule : l'ancien sort par le haut de sa fenêtre (120 ms), le nouveau entre par le bas (280 ms, CSS).
+    const anime = () => document.documentElement.classList.contains('motion');
+    let jeton = 0;
+    const rouler = (libelle: string) => {
+      const n = ++jeton;
+      const poser = () => {
+        if (n !== jeton) return;
+        bouton.innerHTML = mots(libelle);
+        bouton.classList.remove('roule'); void bouton.offsetWidth; bouton.classList.add('roule');
+        placer();
+      };
+      const anciens = [...bouton.querySelectorAll<HTMLElement>('.mot__i')];
+      if (!anime() || !anciens.length || !anciens[0].animate) { poser(); return; }
+      bouton.classList.remove('roule');
+      const sorties = anciens.map((m, i) => m.animate(
+        [{ translate: '0 0', opacity: 1 }, { translate: '0 -105%', opacity: 0 }],
+        { duration: 120, delay: i * 18, easing: 'cubic-bezier(0.5, 0, 0.75, 0)', fill: 'forwards' }));
+      Promise.all(sorties.map((a) => a.finished)).then(poser, poser);
+    };
+    // Retrait de la liste : elle s'aligne sous le début du trou (bureau), pleine largeur en mobile (CSS).
+    const placer = () => {
+      const r = bouton.getClientRects()[0];
+      if (r) racine.style.setProperty('--retrait', `${Math.round(r.left - racine.getBoundingClientRect().left)}px`);
+    };
+    placer();
+    addEventListener('resize', placer, { passive: true });
+    document.fonts?.ready.then(placer);
+    // Invitation au repos : sans interaction après 4 s, le chevron fait signe une fois.
+    let touche = false;
+    const marquer = () => { touche = true; bouton.classList.remove('invite'); };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => addEventListener(t, marquer, { once: true, passive: true }));
+    setTimeout(() => { if (!touche && liste.hidden) bouton.classList.add('invite'); }, 4000);
+    const choisir = (cle: string) => {
+      const option = options.find((o) => o.dataset.valeur === cle);
+      if (!option) return;
+      options.forEach((o) => o.setAttribute('aria-selected', String(o === option)));
+      rouler(option.dataset.libelle!);
+      document.querySelectorAll<HTMLElement>(`[data-groupe="${groupe}"]`).forEach((r) => {
+        const oui = r.dataset.reponse === cle;
+        r.classList.toggle('est-choisie', oui);
+        r.classList.toggle('entre', oui);
+      });
+      document.querySelectorAll<HTMLAnchorElement>(`a[data-vers="${groupe}"]`).forEach((a) => {
+        const r = document.getElementById(`${groupe}-${cle}`);
+        const nom = a.querySelector<HTMLElement>('[data-nom]');
+        a.href = `#${groupe}-${cle}`;
+        if (nom && r) { nom.textContent = r.querySelector('h2')?.textContent ?? ''; nom.classList.remove('roule'); void nom.offsetWidth; nom.classList.add('roule'); }
+      });
+      document.querySelectorAll<HTMLAnchorElement>(`a[data-demande="${groupe}"]`).forEach((a) => {
+        const url = new URL(a.href); url.searchParams.set('situation', cle); a.href = url.pathname + url.search;
+      });
+    };
+    const activer = (o: HTMLElement) => {
+      if (o.dataset.valeur) { choisir(o.dataset.valeur); ouvrir(false); }
+    };
+    bouton.addEventListener('click', () => ouvrir(liste.hidden));
+    bouton.addEventListener('keydown', (ev) => {
+      if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(ev.key)) { ev.preventDefault(); ev.stopPropagation(); ouvrir(true); }
+    });
+    options.forEach((o) => o.addEventListener('click', () => activer(o)));
+    racine.addEventListener('keydown', (ev) => {
+      if (liste.hidden) return;
+      if (ev.key === 'Escape') { ev.preventDefault(); ouvrir(false); return; }
+      const i = options.indexOf(document.activeElement as HTMLElement);
+      if (i < 0) return;
+      const n = options.length;
+      const cible = ({ ArrowDown: (i + 1) % n, ArrowUp: (i - 1 + n) % n, Home: 0, End: n - 1 } as Record<string, number>)[ev.key];
+      if (cible !== undefined) { ev.preventDefault(); options[cible].focus(); }
+      else if ((ev.key === 'Enter' || ev.key === ' ') && options[i].dataset.valeur) { ev.preventDefault(); activer(options[i]); }
+    });
+    racine.addEventListener('focusout', (ev) => {
+      const vers = ev.relatedTarget as Node | null;
+      if (vers && !racine.contains(vers)) ouvrir(false, false);
+    });
+    document.addEventListener('click', (ev) => { if (!liste.hidden && !racine.contains(ev.target as Node)) ouvrir(false, false); });
+    // Liens d'ancre vers les réponses : ils choisissent la réponse avant le saut.
+    document.querySelectorAll<HTMLElement>(`[data-choisir="${groupe}"]`).forEach((a) => a.addEventListener('click', () => choisir(a.dataset.cle!)));
+    const ancre = location.hash.slice(1);
+    if (ancre.startsWith(`${groupe}-`)) choisir(ancre.slice(groupe.length + 1));
+  });
+</script>

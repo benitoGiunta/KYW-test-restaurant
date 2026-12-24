@@ -1,0 +1,55 @@
+---
+// /contact : parcours V1 à côté d'un arc unique « Premier contact ».
+import Base from '../layouts/Base.astro';
+import Anneau from '../components/Anneau.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { site, e, tel, parcours, adresseLigne } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V1');
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+const premier = site.methode?.[0]?.titre ?? 'Premier contact';
+---
+<Base title="Demander un entretien" type="contact" ariane={ariane} fixe={false}
+  description={fr(`Demandez un premier entretien sans engagement au cabinet ${e.nom} : parlez de votre projet de cession, de reprise ou de financement.`)}>
+  <section class="section">
+    <div class="enveloppe duo">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{fr('Demander un premier entretien')}</h1>
+        {cabinet.contact_invitation?.phrase && <p class="lead">{cabinet.contact_invitation.phrase}</p>}
+        {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        <Anneau n={1} class="anneau--arc">
+          <span>{premier}</span>
+        </Anneau>
+      </div>
+      <div class="pile">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande d’entretien" />}
+        <MentionDonnees />
+        <p><a class="lien" href={u('/proposition/')}>Demander plutôt une proposition écrite</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre">Les bureaux</h2>
+      {adresse && <p class="lead">{fr(`Siège : ${adresse}`)}</p>}
+      {cabinet.bureaux && (
+        <ul class="colonnes filets">
+          {cabinet.bureaux.map((b) => (
+            <li>
+              <h3>{b.nom}</h3>
+              <p class="petit">{`${b.rue}, ${b.localite}`}</p>
+              {b.telephone && (b.nom === 'Namur' || b.telephone !== e.telephone) && <p class="petit">{b.telephone}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+</Base>

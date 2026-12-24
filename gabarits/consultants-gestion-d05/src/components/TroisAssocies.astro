@@ -1,0 +1,60 @@
+---
+// Les trois associés bord à bord, même hauteur, sans gouttière. Survol ou focus : la colonne choisie s'élargit.
+// Variantes : « heros » (premier écran), « fiches » (en grand, /cabinet), « bande » (basse, pages intérieures),
+// « vignettes » (au-dessus d'un formulaire). Chaque colonne mène à la page de parcours.
+import Photo from './Photo.astro';
+import { associes, prenom, nomFamille } from '../data/voix';
+import { u } from '../lib/url';
+interface Props { variante?: 'heros' | 'fiches' | 'bande' | 'vignettes' }
+const { variante = 'heros' } = Astro.props;
+const sizes = variante === 'vignettes' || variante === 'bande'
+  ? '33vw'
+  : '(min-width: 1024px) 45vw, 60vw';
+---
+<ul class:list={['ta', `ta--${variante}`]}>
+  {associes.map((c, i) => (
+    <li class="ta__col" style={`--rang:${i}`}>
+      <a href={u(`/cabinet/${c.id}/`)} data-associe={c.id}>
+        <span class="ta__legende">
+          <span class="ta__nom"><span>{prenom(c.nom)}</span> <span>{nomFamille(c.nom)}</span></span>
+          <span class="ta__role">{c.role}</span>
+        </span>
+        <span class="ta__cadre">
+          <Photo src={c.photo} sizes={sizes} prioritaire={variante === 'heros' && i === 0} largeurs={[320, 480, 800, 1200]} />
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .ta { display: flex; align-items: stretch; width: 100%; }
+  .ta__col { flex: 1 1 0; min-width: 0; transition: flex-grow 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @media (hover: hover) { .ta__col:hover { flex-grow: 1.6; } }
+  .ta__col:focus-within { flex-grow: 1.6; }
+  a { display: flex; flex-direction: column; height: 100%; text-decoration: none; }
+  a:focus-visible { outline-offset: -3px; }
+  .ta__legende { order: 2; display: block; padding: 0.75rem 0.5rem 0.5rem; border-top: 3px solid var(--c-accent); }
+  .ta__col:hover .ta__legende, .ta__col:focus-within .ta__legende { border-top-width: 8px; }
+  .ta__nom { display: block; font-family: var(--f-titre); font-stretch: 125%; font-weight: 800; font-size: var(--t-nom); line-height: 1.02; letter-spacing: -0.02em; }
+  .ta__nom > span { display: block; }
+  .ta__role { display: block; margin-top: 0.25rem; font-size: var(--t-petit); color: var(--c-discret); }
+  .ta__cadre { display: block; position: relative; overflow: hidden; aspect-ratio: 3 / 4; }
+  .ta__cadre :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
+
+  /* Premier écran : les portraits tiennent le bas de l'écran (60 svh au plus). */
+  .ta--heros { flex: 1 1 0; min-height: 15rem; }
+  .ta--heros .ta__cadre { aspect-ratio: auto; flex: 1 1 0; min-height: 0; max-height: 60svh; margin-top: auto; }
+
+  @media (min-width: 900px) {
+    .ta__legende { order: 0; padding: 0.75rem var(--marge) 0.75rem; border-top: 0; border-bottom: 3px solid var(--c-accent); }
+    .ta__col:hover .ta__legende, .ta__col:focus-within .ta__legende { border-top-width: 0; border-bottom-width: 8px; }
+    .ta--fiches .ta__cadre { aspect-ratio: 4 / 5; }
+    .ta--vignettes .ta__legende, .ta--bande .ta__legende { padding-inline: 1rem; }
+  }
+  .ta--bande .ta__cadre { aspect-ratio: auto; height: clamp(10rem, 20vw, 16rem); }
+  .ta--vignettes .ta__cadre { aspect-ratio: auto; height: clamp(9rem, 18vw, 14rem); }
+  .ta--bande .ta__cadre :global(img), .ta--vignettes .ta__cadre :global(img) { object-position: 50% 33%; }
+  .ta--bande .ta__nom, .ta--vignettes .ta__nom { font-size: clamp(0.9375rem, 1.5vw, 1.375rem); }
+  @media (prefers-reduced-motion: reduce) { .ta__col { transition: none; } }
+</style>

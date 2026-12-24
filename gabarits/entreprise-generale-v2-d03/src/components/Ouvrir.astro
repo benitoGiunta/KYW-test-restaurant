@@ -1,0 +1,155 @@
+---
+// Comportement des lignes ouvrantes : une seule ouverte par index, Échap referme, filtre par type,
+// bouton « Ouvrir une réalisation », défilement des bandes (jamais la molette verticale).
+// Signature (phase 2, verbe « écarter ») : chaque bascule est un FLIP en Web Animations (code M1, aucun moteur) :
+// les tranches de la ligne s'écartent jusqu'à leur place dans la bande, les lignes suivantes descendent, et la ligne
+// cliquée ne bouge pas à l'écran (compensation du défilement). Mouvement réduit : mêmes états, aucune animation.
+---
+<script>
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+  const EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
+  const DUREE = 560;
+  let enCours: Animation[] = [];
+  const bouton = (li: Element) => li.querySelector<HTMLButtonElement>('.ligne__bouton')!;
+
+  function etat(li: HTMLElement, ouverte: boolean) {
+    li.toggleAttribute('data-ouverte', ouverte);
+    bouton(li).setAttribute('aria-expanded', String(ouverte));
+    li.querySelector<HTMLElement>('.bande__piste')?.setAttribute('tabindex', ouverte ? '0' : '-1');
+    if (ouverte) requestAnimationFrame(() => fleches(li));
+  }
+  function fleches(li: HTMLElement) {
+    const piste = li.querySelector<HTMLElement>('.bande__piste');
+    if (!piste) return;
+    const boutons = li.querySelector<HTMLElement>('[data-defiler]');
+    const deborde = piste.scrollWidth > piste.clientWidth + 2;
+    if (boutons) boutons.hidden = !deborde;
+    jauge(piste);
+  }
+  // Jauge sous la bande : la part visible et la position, suivies au doigt comme aux flèches.
+  function jauge(piste: HTMLElement) {
+    const j = piste.parentElement?.querySelector<HTMLElement>('.bande__jauge');
+    if (!j) return;
+    const v = Math.min(1, piste.clientWidth / Math.max(1, piste.scrollWidth));
+    const course = piste.scrollWidth - piste.clientWidth;
+    j.hidden = v >= 0.99;
+    j.style.setProperty('--v', v.toFixed(4));
+    j.style.setProperty('--p', course > 0 ? (piste.scrollLeft / course).toFixed(4) : '0');
+  }
+
+  function terminer() {
+    enCours.forEach((a) => a.finish());
+    enCours = [];
+    document.querySelectorAll<HTMLElement>('.flip').forEach((l) => {
+      l.classList.remove('flip');
+      [...l.children].forEach((x) => (x as HTMLElement).style.removeProperty('z-index'));
+    });
+  }
+
+  // FLIP d'un index : mesure, change l'état, garde `ancre` immobile à l'écran, puis anime de l'ancien au nouveau.
+  function flip(liste: HTMLElement, changer: () => void, ancre?: Element | null) {
+    terminer();
+    const animer = !reduit.matches;
+    const lis = [...liste.children] as HTMLElement[];
+    const hauts = new Map<HTMLElement, number>();
+    const images = new Map<Element, DOMRect>();
+    const avant = new Set<HTMLElement>();
+    if (animer) lis.forEach((l) => {
+      if (!l.hidden) hauts.set(l, l.getBoundingClientRect().top);
+      if (l.hasAttribute('data-ouverte')) avant.add(l);
+      l.querySelectorAll('.bande__vue img').forEach((i) => { const r = i.getBoundingClientRect(); if (r.width) images.set(i, r); });
+    });
+    const a0 = ancre?.getBoundingClientRect().top ?? 0;
+    const racine = document.documentElement;
+    racine.style.overflowAnchor = 'none';
+    if (animer) liste.classList.add('flip');
+    changer();
+    if (ancre) {
+      const d = ancre.getBoundingClientRect().top - a0;
+      if (Math.abs(d) > 0.5) scrollBy({ top: d, behavior: 'instant' as ScrollBehavior });
+    }
+    racine.style.removeProperty('overflow-anchor');
+    if (!animer) return;
+    const opts = { duration: DUREE, easing: EASE, fill: 'backwards' as FillMode };
+    lis.forEach((l, n) => {
+      l.style.zIndex = String(n + 1);
+      if (l.hidden) return;
+      const t0 = hauts.get(l);
+      const dy = t0 === undefined ? 0 : t0 - l.getBoundingClientRect().top;
+      if (t0 === undefined) enCours.push(l.animate([{ opacity: 0 }, { opacity: 1 }], { ...opts, duration: 320 }));
+      else if (Math.abs(dy) > 0.5) enCours.push(l.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], opts));
+      const ouverte = l.hasAttribute('data-ouverte');
+      if (ouverte === avant.has(l)) return;
+      // Les photos de la ligne qui bascule : de la tranche à la bande (ou l'inverse), recadrées comme object-fit: cover.
+      l.querySelectorAll<HTMLElement>('.bande__vue img').forEach((img, k) => {
+        const F = img.getBoundingClientRect();
+        if (!F.width) return;
+        const I = images.get(img);
+        const delay = k * 35;
+        if (!I) {
+          enCours.push(img.animate([{ opacity: 0, transform: 'translateX(-1.5rem)' }, { opacity: 1, transform: 'none' }], { ...opts, delay: 140 + delay }));
+          return;
+        }
+        const s = Math.max(I.width / F.width, I.height / F.height);
+        const lx = Math.max(0, (F.width - I.width / s) / 2);
+        const ly = Math.max(0, (F.height - I.height / s) / 2);
+        const tx = I.left - F.left - lx * s;
+        const ty = I.top - F.top - ly * s - dy;
+        enCours.push(img.animate([
+          { transform: `translate(${tx}px, ${ty}px) scale(${s})`, clipPath: `inset(${ly}px ${lx}px)` },
+          { transform: 'none', clipPath: 'inset(0px 0px)' },
+        ], { ...opts, delay }));
+      });
+      if (ouverte) l.querySelectorAll('figcaption, .ligne__contenu, .bande__jauge').forEach((el) => enCours.push(
+        el.animate([{ opacity: 0, transform: 'translateY(0.5rem)' }, { opacity: 1, transform: 'none' }], { ...opts, duration: 360, delay: 280 }),
+      ));
+    });
+    const lot = enCours;
+    Promise.all(lot.map((a) => a.finished.catch(() => null))).then(() => { if (lot === enCours) terminer(); });
+  }
+
+  function basculer(li: HTMLElement, ouvrir: boolean, ancre: Element = bouton(li)) {
+    const liste = li.parentElement!;
+    flip(liste, () => {
+      if (ouvrir) liste.querySelectorAll<HTMLElement>(':scope > [data-ligne][data-ouverte]').forEach((x) => x !== li && etat(x, false));
+      etat(li, ouvrir);
+    }, ancre);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-ligne]').forEach((li) => {
+    bouton(li).addEventListener('click', () => basculer(li, !li.hasAttribute('data-ouverte')));
+    li.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && li.hasAttribute('data-ouverte')) { basculer(li, false); bouton(li).focus(); }
+    });
+    const piste = li.querySelector<HTMLElement>('.bande__piste');
+    piste?.addEventListener('scroll', () => jauge(piste), { passive: true });
+    li.querySelectorAll<HTMLButtonElement>('[data-sens]').forEach((b) => b.addEventListener('click', () => {
+      piste?.scrollBy({ left: Number(b.dataset.sens) * piste.clientWidth * 0.8, behavior: reduit.matches ? 'auto' : 'smooth' });
+    }));
+    if (li.hasAttribute('data-ouverte')) fleches(li);
+  });
+  addEventListener('resize', () => document.querySelectorAll<HTMLElement>('[data-ligne][data-ouverte]').forEach(fleches));
+
+  document.querySelector('[data-ouvrir-suivante]')?.addEventListener('click', (ev) => {
+    const lignes = [...document.querySelectorAll<HTMLElement>('.ligne--chantier')].filter((x) => !x.hidden);
+    if (!lignes.length) return;
+    ev.preventDefault();
+    const li = lignes[(lignes.findIndex((x) => x.hasAttribute('data-ouverte')) + 1) % lignes.length];
+    basculer(li, true);
+    li.scrollIntoView({ block: 'start', behavior: reduit.matches ? 'auto' : 'smooth' });
+    bouton(li).focus({ preventScroll: true });
+  });
+
+  const filtres = [...document.querySelectorAll<HTMLButtonElement>('[data-filtre]')];
+  filtres.forEach((f) => f.addEventListener('click', () => {
+    const type = f.dataset.filtre!;
+    filtres.forEach((x) => x.setAttribute('aria-pressed', String(x === f)));
+    const lignes = [...document.querySelectorAll<HTMLElement>('.ligne--chantier')];
+    const liste = lignes[0]?.parentElement;
+    if (!liste) return;
+    flip(liste, () => lignes.forEach((li) => {
+      li.hidden = type !== 'tout' && li.dataset.type !== type;
+      if (li.hidden) etat(li, false);
+    }), f);
+  }));
+</script>

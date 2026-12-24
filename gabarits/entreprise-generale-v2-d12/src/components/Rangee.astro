@@ -1,0 +1,23 @@
+---
+// Rangée d'une réalisation : titre de part et d'autre d'une image qui s'élargit au survol et au focus.
+import Photo from './Photo.astro';
+import { couper, vignette, etat, sujet, libelleType } from '../data/metier';
+import { u } from '../lib/url';
+import type { Realisation } from '../data/types';
+interface Props { r: Realisation; prioritaire?: boolean; niveau?: 'h2' | 'h3' }
+const { r, prioritaire = false, niveau = 'h2' } = Astro.props;
+const Titre = niveau;
+const [g, d] = couper(r.titre);
+const photo = vignette(r);
+const meta = [libelleType(r.type), photo ? sujet(photo) : null, photo ? etat(photo) : null].filter(Boolean).join(', ');
+---
+<li class="rangee">
+  <Titre>
+    <a href={u(`/realisations/${r.slug}/`)}>
+      <span class="rangee__mot">{g}</span>
+      {photo && <span class="rangee__image"><Photo src={photo} alt="" sizes="(min-width: 900px) 352px, min(100vw, 640px)" prioritaire={prioritaire} /></span>}
+      {' '}<span class="rangee__mot">{d}</span>
+    </a>
+  </Titre>
+  <p class="legende">{meta}</p>
+</li>

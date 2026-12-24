@@ -1,0 +1,22 @@
+---
+// Photo agrafée au bordereau : 280 px au plus et jamais au-delà de largeur_max ; légende = sujet et statut.
+import Photo from './Photo.astro';
+import { site } from '../data/site';
+import { legendePhoto } from '../data/bordereau';
+interface Props { src: string | null | undefined; max?: number; titre?: string | null; href?: string | null; prioritaire?: boolean; legende?: boolean; class?: string }
+const { src, max = 280, titre = null, href = null, prioritaire = false, legende = true, class: classe } = Astro.props;
+const largeur = Math.min(max, (src ? site.actifs[src]?.largeur_max : null) ?? max);
+const texte = src ? legendePhoto(src) : '';
+---
+{src && (
+  <figure class:list={['agrafee', classe]} style={`--l:${largeur}px`}>
+    <Photo src={src} sizes={`${largeur}px`} prioritaire={prioritaire} />
+    <span class="agrafee__agrafe" aria-hidden="true"></span>
+    {legende && (
+      <figcaption>
+        {titre && (href ? <a href={href}>{titre}</a> : <strong>{titre}</strong>)}
+        <span>{texte}</span>
+      </figcaption>
+    )}
+  </figure>
+)}

@@ -1,0 +1,78 @@
+---
+// Signature : le tiroir d'archives vu de dessus. Neuf chemises empilées en profondeur (décalage et retrait de largeur,
+// aucun texte sous transformation 3D), onglets en quinconce. Sans JS, chaque onglet mène au dossier dans l'index ;
+// avec JS, il ouvre la chemise à plat dans une fenêtre (précédent, suivant, Échap).
+import Chemise from './Chemise.astro';
+import { voix, ordreTiroir, dossierSouleve } from '../data/voix';
+import { expertise } from '../data/metier';
+import { u } from '../lib/url';
+---
+<div class="tiroir" id="tiroir">
+  <div class="tiroir__boite">
+    <ul class="tiroir__chemises" style={`--n:${ordreTiroir.length}`} aria-label={voix.accueil.tiroir}>
+      {ordreTiroir.map((r, i) => (
+        <li class:list={['chemise', i % 2 ? 'chemise--droite' : 'chemise--gauche', { 'est-souleve': r.id === dossierSouleve }]} style={`--i:${i}`}>
+          <a class="onglet" href={u(`/etudes-de-cas/#${r.id}`)} data-dossier={r.id}>
+            <span class="onglet__client">{r.client}</span>
+            {r.expertise && <span class="onglet__expertise">{expertise(r.expertise)?.nom}</span>}
+            {r.secteur && <span class="onglet__secteur">{r.secteur}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="tiroir__facade" aria-hidden="true"><span class="tiroir__etiquette">{voix.accueil.tiroir}</span></div>
+</div>
+
+{ordreTiroir.map((r) => (
+  <dialog class="fenetre" id={`fenetre-${r.id}`} data-fenetre={r.id} aria-labelledby={`titre-${r.id}`}>
+    <div class="fenetre__barre">
+      <button type="button" data-aller="-1">{voix.dossier.precedent}</button>
+      <button type="button" data-aller="1">{voix.dossier.suivant}</button>
+      <button type="button" data-fermer>{voix.dossier.fermer}</button>
+    </div>
+    <Chemise dossier={r} titreId={`titre-${r.id}`} />
+  </dialog>
+))}
+
+<script>
+  const onglets = [...document.querySelectorAll<HTMLAnchorElement>('[data-dossier]')];
+  const fenetres = onglets.map((a) => document.querySelector<HTMLDialogElement>(`[data-fenetre="${a.dataset.dossier}"]`)!);
+  let ouvert = -1;
+  let depuis: HTMLAnchorElement | null = null;
+  const marquer = () => onglets.forEach((a, k) => a.parentElement!.classList.toggle('est-ouvert', k === ouvert));
+  const montrer = (k: number) => {
+    const n = fenetres.length;
+    const suivant = (k + n) % n;
+    if (ouvert >= 0 && fenetres[ouvert].open) { fenetres[ouvert].dataset.relais = ''; fenetres[ouvert].close(); }
+    ouvert = suivant;
+    fenetres[ouvert].showModal();
+    fenetres[ouvert].scrollTop = 0;
+    marquer();
+  };
+  onglets.forEach((a, k) => {
+    a.setAttribute('aria-haspopup', 'dialog');
+    a.addEventListener('click', (ev) => {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      ev.preventDefault();
+      depuis = a;
+      montrer(k);
+    });
+  });
+  fenetres.forEach((f) => {
+    f.querySelectorAll<HTMLButtonElement>('[data-aller]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const sens = Number(b.dataset.aller);
+        montrer(ouvert + sens);
+        fenetres[ouvert].querySelector<HTMLButtonElement>(`[data-aller="${sens}"]`)?.focus();
+      }));
+    f.querySelector('[data-fermer]')!.addEventListener('click', () => f.close());
+    f.addEventListener('click', (ev) => { if (ev.target === f) f.close(); });
+    f.addEventListener('close', () => {
+      if ('relais' in f.dataset) { delete f.dataset.relais; return; }
+      ouvert = -1;
+      marquer();
+      depuis?.focus();
+    });
+  });
+</script>

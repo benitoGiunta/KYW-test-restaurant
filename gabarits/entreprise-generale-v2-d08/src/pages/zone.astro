@@ -1,0 +1,49 @@
+---
+// Zone : les quatre entrées publiées, le siège marqué d'un repère, deux questions de la FAQ.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Faq from '../components/Faq.astro';
+import { site, e, adresseLigne, tel } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+const adresse = adresseLigne();
+const questions = site.faq?.filter((q) => /suit le chantier|vous joindre/i.test(q.q)) ?? null;
+// La réponse « Où intervenez-vous ? » sert de texte à la page (elle n'est pas répétée en question).
+const ou = site.faq?.find((q) => /où intervenez/i.test(q.q))?.r ?? null;
+---
+<Base title="Zone d’intervention" type="page" ariane={ariane} faq={questions}
+  description={fr(`La zone d'intervention ${de(e.nom)} : les communes et provinces des chantiers, et l'adresse du siège.`)}>
+  <section class="section">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="situation">
+        <div class="pile">
+          <h1>{fr('Où nous construisons')}</h1>
+          {ou && <p class="chapeau">{fr(ou)}</p>}
+          <div class="actions">
+            <a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a>
+            {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+          </div>
+        </div>
+        <dl class="plan situation__plan">
+          {adresse && <div class="situation__siege"><dt>{fr('Siège')}</dt><dd class="adresse"><span class="rond" aria-hidden="true">1</span><span>{adresse}</span></dd></div>}
+          {site.zone?.communes && (
+            <div><dt>{fr(`Zone d'intervention · ${site.zone.communes.length} entrées`)}</dt>
+              <dd><ol class="situation__liste">{site.zone.communes.map((c, i) => <li><span class="postes__num">{String.fromCharCode(65 + i)}</span><span>{c}</span></li>)}</ol></dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </div>
+  </section>
+  {site.services && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Les travaux que nous réalisons dans cette zone')}</h2>
+        <ul class="fiches">{site.services.map((s) => <li class="fiche"><h3><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>{s.resume && <p>{s.resume}</p>}</li>)}</ul>
+      </div>
+    </section>
+  )}
+  <section class="section"><div class="enveloppe"><Faq items={questions} /></div></section>
+</Base>

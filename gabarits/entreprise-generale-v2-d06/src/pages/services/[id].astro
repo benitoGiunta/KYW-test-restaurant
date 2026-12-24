@@ -1,0 +1,92 @@
+---
+// Service : l'intercalaire du service (résumé, inclus, photo) ; l'engagement le plus proche en onglet, sur l'aplat
+// les capacités enregistrées qui couvrent ces travaux ; les chantiers liés ; les autres services en onglets.
+import Base from '../../layouts/Base.astro';
+import Intercalaire from '../../components/Intercalaire.astro';
+import Vignette from '../../components/Vignette.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import CarteRealisation from '../../components/CarteRealisation.astro';
+import { site, e } from '../../data/site';
+import { realisationsDe } from '../../data/metier';
+import { SERVICE, PHOTO_SERVICE, engagements, voix, autreVue, capacites, capacitesDe } from '../../data/collection';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Service } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+interface Props { s: Service }
+const { s } = Astro.props;
+const liees = realisationsDe(s);
+const reglage = SERVICE[s.id] ?? { teinte: 'sapin', engagement: 0 };
+const engagement = engagements[reglage.engagement];
+const photo = PHOTO_SERVICE[s.id] ?? s.photo;
+const caps = capacitesDe(s.id);
+const autres = (site.services ?? []).filter((x) => x.id !== s.id);
+const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
+---
+<Base title={s.nom} type="service" ariane={ariane} image={photo} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} par ${e.nom} : ce qui est compris, des photos de chantiers et comment en parler avec nous.`)}>
+  <div class="section"><div class="enveloppe"><FilAriane etapes={ariane} /></div></div>
+  <Intercalaire teinte={reglage.teinte} onglet={s.nom} niveau="h1">
+    <div class="enveloppe feuille service">
+      <div class="pile">
+        {s.resume && <p class="chapeau">{s.resume}</p>}
+        {s.inclus && (
+          <>
+            <h2 class="service__sous">{fr(`Compris dans ce service (${s.inclus.length})`)}</h2>
+            <ul class="inclus">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+          </>
+        )}
+        {s.prix && <p><strong>{s.prix}</strong></p>}
+        <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>{voix.action}</a></div>
+      </div>
+      <div class="vue"><Vignette src={photo} sizes="(min-width: 900px) 480px, 100vw" prioritaire /></div>
+    </div>
+  </Intercalaire>
+  {engagement && (
+    <Intercalaire teinte={engagement.teinte} rang={1} num={engagement.num} onglet={engagement.titre} href={u(`/entreprise/#${engagement.ancre}`)}>
+      <div class="enveloppe service__caps">
+        {caps.length > 0 && capacites ? (
+          <>
+            <h2 class="service__sous">{fr('Capacités enregistrées pour ces travaux')}</h2>
+            <p>{fr(`${capacites.intro} à la Banque-Carrefour des Entreprises :`)}</p>
+            <ul class="caps">{caps.map((c) => <li>{c}</li>)}</ul>
+            {capacites.source && <p class="caps__source">{fr(`Source : ${capacites.source}.`)}</p>}
+          </>
+        ) : engagement.texte && <p class="phrase">{engagement.texte}</p>}
+        <p><a class="lien" href={u(`/entreprise/#${engagement.ancre}`)}>{fr(`Lire l’engagement ${engagement.num} et les quatre autres`)}</a></p>
+      </div>
+    </Intercalaire>
+  )}
+  {liees.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(liees.length > 1 ? `${liees.length} chantiers où l’on voit ces travaux` : 'Un chantier où l’on voit ces travaux')}</h2>
+        <ul class="vignettes">{liees.map((r) => <CarteRealisation r={r} photo={autreVue(r)} avecTexte />)}</ul>
+      </div>
+    </section>
+  )}
+  {autres.length > 0 && (
+    <nav class="voisines" aria-label={fr('Les autres travaux')}>
+      <p class="enveloppe voisines__titre">{fr('Les autres travaux')}</p>
+      {autres.map((x, i) => (
+        <Intercalaire teinte={SERVICE[x.id]?.teinte ?? 'sapin'} rang={i} onglet={x.nom} href={u(`/services/${x.id}/`)} niveau="p" />
+      ))}
+    </nav>
+  )}
+</Base>
+
+<style>
+  .service__sous { font-family: var(--f-texte); font-size: 1rem; font-weight: 500; letter-spacing: 0.01em; margin-top: calc(var(--u) * 3); }
+  .inclus li { border-top: 1px solid currentColor; padding-block: var(--u); }
+  .inclus li:last-child { border-bottom: 1px solid currentColor; }
+  .service__caps > * + * { margin-top: calc(var(--u) * 1.5); }
+  .service__caps .service__sous { margin-top: 0; }
+  .caps li { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.25; padding-block: 0.4rem; }
+  .caps li::first-letter { text-transform: uppercase; }
+  .caps__source { font-size: var(--t-petit); }
+  .voisines__titre { font-size: var(--t-petit); margin-block: calc(var(--u) * 4) var(--u); }
+  @media (min-width: 900px) { .service .vue { max-width: 30rem; justify-self: end; } }
+</style>

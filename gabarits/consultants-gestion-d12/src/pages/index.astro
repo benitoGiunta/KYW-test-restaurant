@@ -1,0 +1,130 @@
+---
+// Accueil « Roadshow » : h1 collé à gauche, rangée des sept planches de la levée puis des quatre levées.
+import Base from '../layouts/Base.astro';
+import Rangee from '../components/Rangee.astro';
+import Portrait from '../components/Portrait.astro';
+import { e, tel } from '../data/site';
+import { cabinet, consultants, references, transactionsDe, expertise, premierEntretien } from '../data/metier';
+import { etapesDe, ETAPES_LEVEE, VOISINES } from '../data/planches';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+
+const commune = e.adresse?.commune;
+const levee = expertise('levee-de-fonds')!;
+const etapes = etapesDe(levee);
+const rang = ['R-Medic', 'Brasserie Houppe', 'Carrières', 'Thelis'];
+const clef = (titre: string) => rang.find((r) => titre.includes(r.replace('Brasserie ', ''))) ?? titre;
+const levees = transactionsDe('levee-de-fonds')
+  .map((t) => {
+    const nom = clef(t.titre);
+    const ref = references.find((r) => r.client === nom) ?? null;
+    return { t, nom: nom === 'Carrières' ? 'Carrières de la Pierre Bleue Belge' : nom, ref };
+  })
+  .sort((a, b) => rang.findIndex((r) => a.t.titre.includes(r.replace('Brasserie ', ''))) - rang.findIndex((r) => b.t.titre.includes(r.replace('Brasserie ', ''))));
+const autres = (cabinet.familles_services?.find((f) => f.expertises.includes(levee.id))?.expertises ?? [])
+  .filter((id) => id !== levee.id).map((id) => expertise(id)!);
+const conseil = cabinet.familles_services?.find((f) => !f.expertises.includes(levee.id)) ?? null;
+const associes = consultants.filter((c) => c.role === 'Associé');
+const num = (i: number) => String(i + 1).padStart(2, '0');
+const index = [...etapes.map((x) => x.nom), ...levees.map((l) => l.nom), 'Votre levée'];
+---
+<Base type="accueil" image={associes[0]?.photo}
+  description={fr(`Levée de fonds à Namur : ${e.nom} prépare votre dossier, cherche fonds et partenaires et mène les négociations jusqu’aux conventions.`)}>
+  <div class="scene">
+    <div class="scene__titre">
+      <h1>{fr(`Levée de fonds et finance d’entreprise${commune ? ` à ${commune}` : ''}`)}</h1>
+      <p class="chapeau">{fr(`${e.nom} prépare votre dossier, cherche fonds et partenaires, mène les négociations jusqu’aux conventions.`)}</p>
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition de mission</a>
+      </div>
+    </div>
+    <section class="scene__rail" aria-labelledby="titre-rangee">
+      <h2 id="titre-rangee" class="sr-only">Lever des fonds, planche après planche</h2>
+      <Rangee nom="Planches de la levée de fonds" etapes={index}>
+        {etapes.map((x, i) => (
+          <li class="planche planche--colonne">
+            <p class="planche__tete"><span class="planche__num">{num(i)}</span><span class="planche__phase">{x.phase}</span></p>
+            <h3 class="planche__titre">{x.nom}</h3>
+            {ETAPES_LEVEE[x.nom] && <p class="planche__texte planche__bas">{ETAPES_LEVEE[x.nom]}</p>}
+          </li>
+        ))}
+        {levees.map((l, i) => (
+          <li class="planche planche--colonne planche--fonce">
+            <p class="planche__tete"><span class="planche__num">{num(etapes.length + i)}</span><span class="planche__phase">Levée accompagnée</span></p>
+            <h3 class="planche__titre">{l.nom}</h3>
+            <p>{l.t.titre}</p>
+            {l.t.secteur && <p class="planche__texte">{fr(`Secteur : ${l.t.secteur}`)}</p>}
+            {l.ref && (
+              <div class="planche__bas pile">
+                {l.ref.intervention && <p>{l.ref.intervention}</p>}
+                <p><a class="lien" href={u(`/etudes-de-cas/#${l.ref.id}`)}>{fr(`Le dossier ${l.nom}`)}</a></p>
+              </div>
+            )}
+          </li>
+        ))}
+        <li class="planche planche--colonne">
+          <p class="planche__tete"><span class="planche__num">{num(index.length - 1)}</span><span class="planche__phase">Et la vôtre</span></p>
+          <h3 class="planche__titre">Votre levée</h3>
+          <p class="planche__texte">{fr('Décrivez votre projet : la société, sa taille, ce que les fonds doivent permettre.')}</p>
+          <p class="planche__bas"><a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition</a></p>
+        </li>
+      </Rangee>
+    </section>
+  </div>
+
+  <section class="section">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">À côté de la levée</h2>
+      <ul class="trio">
+        {autres.map((x) => (
+          <li class="planche planche--colonne" data-motion>
+            <h3 class="sous-titre">{x.nom}</h3>
+            <p>{VOISINES[x.id] ?? x.resume}</p>
+            <p class="planche__bas"><a class="lien" href={u(`/expertises/${x.id}/`)}>{fr(`Voir le déroulé : ${x.nom.toLowerCase()}`)}</a></p>
+          </li>
+        ))}
+      </ul>
+      {conseil && (
+        <div class="pile">
+          <h3 class="sous-titre">{conseil.titre}</h3>
+          {conseil.texte && <p>{conseil.texte}</p>}
+          <ul class="registre liste-filets">
+            {conseil.expertises.map((id) => expertise(id)!).map((x) => <li><a class="lien" href={u(`/expertises/${x.id}/`)}>{x.nom}</a></li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {associes.length > 0 && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">Qui monte sur la route avec vous</h2>
+        <div class="equipe">{associes.map((c) => <Portrait consultant={c} />)}</div>
+        <p><a class="lien" href={u('/cabinet/')}>Toute l’équipe et ses parcours</a></p>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe">
+      <div class="planche duo">
+        <div class="pile">
+          <h2 class="section__titre">{cabinet.contact_invitation?.titre ?? 'Demandez un entretien'}</h2>
+          {cabinet.contact_invitation?.texte && <p>{cabinet.contact_invitation.texte}</p>}
+          {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+          <div class="actions">
+            <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+            {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+          </div>
+        </div>
+        {cabinet.atouts && cabinet.atouts_intro && (
+          <div class="pile">
+            <p><strong>{cabinet.atouts_intro}</strong></p>
+            <ul class="liste-filets">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</Base>

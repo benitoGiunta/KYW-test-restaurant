@@ -1,0 +1,19 @@
+---
+// Un ouvrage : la photo à sa largeur, puis sa légende (sujet, réalisation, statut lu dans actifs.json).
+import Photo from './Photo.astro';
+import { sujetPhoto, realisationDe, statutPhoto, largeurAffichee } from '../data/coupe';
+import { u } from '../lib/url';
+interface Props { src: string; largeur?: number; prioritaire?: boolean; titreRealisation?: boolean; sizes?: string; class?: string; motion?: string }
+const { src, largeur = 1600, prioritaire = false, titreRealisation = true, sizes, class: classe, motion } = Astro.props;
+const max = largeurAffichee(src, largeur);
+const r = titreRealisation ? realisationDe(src) : null;
+const statut = statutPhoto(src);
+---
+<figure class:list={['ouvrage', classe]} style={`--max:${max}px`} data-motion={motion}>
+  <Photo src={src} sizes={sizes ?? `(min-width: ${max + 120}px) ${max}px, 100vw`} prioritaire={prioritaire} />
+  <figcaption class="legende">
+    <span class="legende__sujet">{sujetPhoto(src)}</span>
+    {r && <a class="legende__titre" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a>}
+    {statut && <span class="legende__statut">{statut}</span>}
+  </figcaption>
+</figure>

@@ -1,0 +1,99 @@
+---
+// /cabinet : méthode (cinq titres, bande d'encre), équipe, atouts, fiche, publications, bande d'entretien.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Portrait from '../components/Portrait.astro';
+import { site, e, adresseLigne } from '../data/site';
+import { cabinet, consultants, ressources } from '../data/metier';
+import { fr, telHref } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
+const fiche = ([
+  ['Fondation', cabinet.fondation ? String(cabinet.fondation) : null],
+  ['Forme', cabinet.forme],
+  ['BCE', cabinet.bce],
+  ['Siège', adresseLigne()],
+  ['Affiliations', cabinet.affiliations?.join(', ') ?? null],
+  ['Partenaires', cabinet.partenaires?.join(', ') ?? null],
+] as [string, string | null][]).filter((l) => l[1]);
+// Descriptions rédigées d'après exemples.json (usage methode), rangées par titre d'étape.
+const ETAPES: Record<string, string> = {
+  'Réflexion': 'Vous dites ce que vous voulez : tout céder ou une partie, à qui, quand, et ce que vous espérez pour vous comme pour la société. Le cap du projet se prend ici.',
+  'Préparation': 'On réunit ce qu’un acheteur ou un investisseur demandera pour juger : analyse de la société, valeur argumentée, documents qui la présentent.',
+  'Mise en œuvre': 'Place aux contacts, aux discussions et aux conventions à signer. Le conseil fait avancer avocats, comptables et banques au même pas.',
+};
+const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
+---
+<Base title="Le cabinet" type="a-propos" ariane={ariane} image={consultants[0]?.photo}
+  description={fr(`Qui vous accompagne chez ${e.nom} : une méthode en cinq temps, l’équipe et ses parcours${cabinet.fondation ? `, depuis ${cabinet.fondation}` : ''}.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr(`Avec qui vous avancez`)}</h1>
+      {cabinet.presentation?.texte && <p class="chapeau">{cabinet.presentation.texte}</p>}
+      {cabinet.approche?.[1] && <p>{cabinet.approche[1]}</p>}
+    </div>
+  </section>
+
+  {site.methode && (
+    <section class="methode" id="methode">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('La méthode, en cinq temps')}</h2>
+        <ol>
+          {site.methode.map((m) => <li data-motion><h3>{m.titre}</h3>{ETAPES[m.titre.replace(/\u00A0/g, ' ')] && <p>{fr(ETAPES[m.titre.replace(/\u00A0/g, ' ')])}</p>}</li>)}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="equipe">
+    <div class="enveloppe">
+      <h2 class="section__titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+      {cabinet.equipe_intro?.texte && <p class="chapeau">{cabinet.equipe_intro.texte}</p>}
+      <div class="equipe">
+        {consultants.map((c) => (
+          <article class="pile" id={c.id}>
+            <Portrait consultant={c} />
+            {c.parcours?.split(/\n+/).map((p) => <p>{p}</p>)}
+            {c.certifications && <p>{c.certifications.join(', ')}</p>}
+            {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}
+            {(c.telephone || c.linkedin) && (
+              <ul class="equipe__liens">
+                {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{c.telephone}</a></li>}
+                {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener">LinkedIn</a></li>}
+              </ul>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe duo">
+      {cabinet.atouts && cabinet.atouts_intro && (
+        <div class="pile">
+          <h2 class="section__titre">{cabinet.atouts_intro}</h2>
+          <ul class="atouts">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+        </div>
+      )}
+      <div class="pile">
+        <h2 class="section__titre">{fr('La fiche')}</h2>
+        <dl class="fiche">{fiche.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        {ressources.length > 0 && (
+          <>
+            <h3>Publications</h3>
+            <ul class="pile">{ressources.map((r) => <li>{r.titre}{r.date && <span class="discret">{`, ${mois(r.date)}`}</span>}</li>)}</ul>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="appel-bande" data-couleur="cession">
+    <div class="enveloppe">
+      <h2 class="section__titre">{fr('Mettre votre projet sur la table')}</h2>
+      <p class="actions"><a class="bouton" href={u('/contact/')}>Demander un entretien</a></p>
+    </div>
+  </section>
+</Base>

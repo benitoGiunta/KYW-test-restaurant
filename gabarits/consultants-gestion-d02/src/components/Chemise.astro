@@ -1,0 +1,39 @@
+---
+// Une chemise ouverte à plat : onglet (client), titre, deux pages (contexte | intervention, résultat s'il existe),
+// appel à l'entretien. Utilisée à l'accueil, dans la fenêtre du tiroir et dans l'index des dossiers.
+import { voix } from '../data/voix';
+import { expertise, type Reference } from '../data/metier';
+import { u } from '../lib/url';
+interface Props { dossier: Reference; niveau?: 2 | 3; titreId?: string; onglet?: boolean; fin?: boolean }
+const { dossier: r, niveau = 2, titreId, onglet = true, fin = true } = Astro.props;
+const H = `h${niveau}` as 'h2';
+const S = `h${niveau + 1}` as 'h3';
+const meta = [r.expertise ? expertise(r.expertise)?.nom : null, r.secteur, r.annee].filter(Boolean).join(', ');
+---
+<article class="ouverte">
+  {onglet && <p class="ouverte__onglet">{r.client}</p>}
+  <div class="ouverte__dos">
+    <header class="ouverte__tete">
+      <H class="ouverte__titre" id={titreId}>{r.titre}</H>
+      {meta && <p class="ouverte__meta">{meta}</p>}
+    </header>
+    <div class="ouverte__pages">
+      {r.contexte && (
+        <div class="feuille">
+          <S class="feuille__titre">{voix.dossier.contexte}</S>
+          <p>{r.contexte}</p>
+        </div>
+      )}
+      <div class="feuille">
+        {r.intervention && (<><S class="feuille__titre">{voix.dossier.intervention}</S><p>{r.intervention}</p></>)}
+        {r.resultat && (<><S class="feuille__titre feuille__titre--suite">{voix.dossier.resultat}</S><p>{r.resultat}</p></>)}
+      </div>
+    </div>
+    {fin && (
+      <p class="ouverte__fin">
+        <span>{voix.dossier.fin}</span>
+        <a class="bouton bouton--principal" href={u('/contact/')}>{voix.dossier.entretien}</a>
+      </p>
+    )}
+  </div>
+</article>

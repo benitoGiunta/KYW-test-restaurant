@@ -1,0 +1,76 @@
+---
+// Rangée de planches (signature) : scroll-snap horizontal, glisser à la souris, boutons, flèches clavier, index
+// synchronisé par IntersectionObserver. Le défilement vertical de la page n'est jamais détourné.
+import { fr } from '../lib/fr';
+interface Props { nom: string; etapes: string[]; large?: boolean }
+const { nom, etapes, large = false } = Astro.props;
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+<div class:list={['rangee', { 'rangee--large': large }]} data-rangee>
+  <ol class="rangee__piste" tabindex="0" aria-label={fr(nom)}>
+    <slot />
+  </ol>
+  {etapes.length > 1 && (
+    <>
+      <div class="rangee__commandes">
+        <button type="button" class="rangee__pas" data-pas="-1">Précédent</button>
+        <ol class="rangee__index">
+          {etapes.map((t, i) => (
+            <li><button type="button" data-aller={i} aria-label={fr(`Planche ${num(i)} : ${t}`)} aria-current={i === 0 ? 'true' : 'false'}><span class="rangee__num">{num(i)}</span></button></li>
+          ))}
+        </ol>
+        <button type="button" class="rangee__pas" data-pas="1">Suivant</button>
+      </div>
+      <div class="rangee__trait" aria-hidden="true"><span></span></div>
+    </>
+  )}
+</div>
+
+<script>
+  for (const rangee of document.querySelectorAll<HTMLElement>('[data-rangee]')) {
+    const piste = rangee.querySelector<HTMLElement>('.rangee__piste')!;
+    const planches = [...piste.children] as HTMLElement[];
+    const boutons = [...rangee.querySelectorAll<HTMLButtonElement>('[data-aller]')];
+    const trait = rangee.querySelector<HTMLElement>('.rangee__trait span');
+    const pas = [...rangee.querySelectorAll<HTMLButtonElement>('[data-pas]')];
+    let actif = 0;
+    const marquer = (i: number) => {
+      actif = i;
+      boutons.forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
+      if (trait) trait.style.transform = `scaleX(${(i + 1) / planches.length})`;
+      pas.forEach((b) => (b.disabled = b.dataset.pas === '-1' ? i === 0 : i === planches.length - 1));
+    };
+    const aller = (i: number) => {
+      const c = planches[Math.max(0, Math.min(planches.length - 1, i))];
+      const marge = parseFloat(getComputedStyle(piste).paddingLeft) || 0;
+      piste.scrollTo({ left: piste.scrollLeft + c.getBoundingClientRect().left - piste.getBoundingClientRect().left - marge, behavior: 'smooth' });
+    };
+    const ratios = new Map<Element, number>();
+    const io = new IntersectionObserver((entrees) => {
+      entrees.forEach((x) => ratios.set(x.target, x.intersectionRatio));
+      const i = planches.findIndex((p) => (ratios.get(p) ?? 0) >= 0.9);
+      if (i !== -1) marquer(i);
+    }, { root: piste, threshold: [0, 0.5, 0.9, 1] });
+    planches.forEach((p) => io.observe(p));
+    marquer(0);
+    boutons.forEach((b) => b.addEventListener('click', () => aller(Number(b.dataset.aller))));
+    pas.forEach((b) => b.addEventListener('click', () => aller(actif + Number(b.dataset.pas))));
+    piste.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      ev.preventDefault();
+      aller(actif + (ev.key === 'ArrowRight' ? 1 : -1));
+    });
+    // Glisser à la souris (le doigt utilise le défilement natif).
+    let depart: { x: number; s: number } | null = null;
+    let glisse = false;
+    piste.addEventListener('pointerdown', (ev) => { if (ev.pointerType === 'mouse' && ev.button === 0) { depart = { x: ev.clientX, s: piste.scrollLeft }; glisse = false; } });
+    window.addEventListener('pointermove', (ev) => {
+      if (!depart) return;
+      const d = ev.clientX - depart.x;
+      if (Math.abs(d) > 5) { glisse = true; piste.classList.add('est-glisse'); piste.scrollLeft = depart.s - d; }
+    });
+    window.addEventListener('pointerup', () => { depart = null; piste.classList.remove('est-glisse'); });
+    piste.addEventListener('click', (ev) => { if (glisse) { ev.preventDefault(); glisse = false; } }, true);
+    piste.addEventListener('dragstart', (ev) => ev.preventDefault());
+  }
+</script>

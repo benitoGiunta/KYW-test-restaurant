@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import Feuille from '../../components/Feuille.astro';
+import Rubrique from '../../components/Rubrique.astro';
+import Coche from '../../components/Coche.astro';
+import Agrafee from '../../components/Agrafee.astro';
+import Source from '../../components/Source.astro';
+import Cloture from '../../components/Cloture.astro';
+import { site, e } from '../../data/site';
+import { realisationsDe, vignette } from '../../data/metier';
+import { capacitesDe, sourceCapacites, numero } from '../../data/bordereau';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Service } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+interface Props { s: Service }
+const { s } = Astro.props;
+const liees = realisationsDe(s);
+const notes = capacitesDe(s.id);
+const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
+---
+<Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} par ${e.nom} : les travaux inclus, la capacité inscrite au registre et des photos de chantiers.`)}>
+  <Feuille piece="Bordereau de service" ariane={ariane}>
+    <div class="titre-page">
+      <h1>{s.nom}</h1>
+      {s.resume && <p class="chapeau">{s.resume}</p>}
+    </div>
+    <div class="suite">
+      {s.inclus && (
+        <Rubrique num="01" libelle="Compris">
+          <ul class="cases">{s.inclus.map((i) => <li><Coche /><span>{i}</span></li>)}</ul>
+          {notes.length > 0 && <p class="note">{fr(`Capacité enregistrée à la BCE : ${notes.join(' ; ')}.`)}</p>}
+          {notes.length > 0 && <Source texte={sourceCapacites} />}
+          <Fragment slot="marge"><Agrafee src={s.photo} prioritaire /></Fragment>
+        </Rubrique>
+      )}
+      {liees.length > 0 && (
+        <Rubrique num="02" libelle="Chantiers liés">
+          <ul class="lignes lignes--liens">
+            {liees.map((r, i) => <li><span>{numero(i + 1)}</span><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></li>)}
+          </ul>
+          <ul class="bande">
+            {liees.slice(0, 3).map((r) => <li><Agrafee src={vignette(r)} max={200} titre={r.titre} href={u(`/realisations/${r.slug}/`)} /></li>)}
+          </ul>
+        </Rubrique>
+      )}
+    </div>
+    <div class="partie"><Cloture /></div>
+  </Feuille>
+</Base>

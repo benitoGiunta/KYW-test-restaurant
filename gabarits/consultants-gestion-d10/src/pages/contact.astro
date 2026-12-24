@@ -1,0 +1,59 @@
+---
+// /contact : parcours V1 dans un encadré de rapport, bureaux en tableau.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import Entoure from '../components/rapport/Entoure.astro';
+import { e, tel, parcours } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { fr, telHref } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V1');
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+---
+<Base title="Demander un entretien" type="contact" ariane={ariane}
+  description={fr(`Demandez un entretien au cabinet ${e.nom} : formulaire, téléphone et adresses des bureaux.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Demander un entretien</h1>
+      {cabinet.contact_invitation?.phrase && <p class="chapeau">{cabinet.contact_invitation.phrase}</p>}
+      {premierEntretien && <p><Entoure>{fr(`Premier entretien ${premierEntretien}`)}</Entoure></p>}
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe">
+      <div class="marge">
+        <div class="encadre">
+          {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander un entretien" />}
+          <MentionDonnees />
+        </div>
+        <aside class="note" aria-label="Autres moyens de contact">
+          {tel && <p>{fr('De vive voix :')} <a class="lien" href={tel.href}>{tel.texte}</a></p>}
+          <p><a class="lien" href={u('/proposition/')}>{fr('Vous préférez une proposition écrite ?')}</a></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+  {cabinet.bureaux && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Les bureaux</h2>
+        <table class="tableau">
+          <thead><tr><th scope="col">Bureau</th><th scope="col">Adresse</th><th scope="col">Téléphone</th></tr></thead>
+          <tbody>
+            {cabinet.bureaux.map((b) => (
+              <tr>
+                <th scope="row">{b.nom}</th>
+                <td>{`${b.rue}, ${b.localite}`}</td>
+                {/* Un bureau sans numéro propre porte celui de Namur dans les données : il ne lui est pas attribué. */}
+                <td>{b.telephone && (b.nom === e.adresse?.commune || telHref(b.telephone) !== telHref(e.telephone ?? '')) && <a class="lien" href={telHref(b.telephone)}>{b.telephone}</a>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+</Base>

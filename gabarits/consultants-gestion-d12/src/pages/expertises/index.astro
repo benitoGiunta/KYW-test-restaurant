@@ -1,0 +1,51 @@
+---
+// /expertises : huit planches en une rangée par famille.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Rangee from '../../components/Rangee.astro';
+import { e } from '../../data/site';
+import { cabinet, expertise, transactionsDe } from '../../data/metier';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+<Base title="Expertises" type="liste" ariane={ariane}
+  description={fr(`Les expertises ${de(e.nom)} : cession, acquisition, transmission familiale, levée de fonds, évaluation, montage et reporting financier.`)}>
+  <div class="enveloppe tete-page pile">
+    <FilAriane etapes={ariane} />
+    <h1>Expertises</h1>
+    {cabinet.approche?.map((p) => <p class="chapeau">{p}</p>)}
+  </div>
+
+  {cabinet.familles_services?.map((f) => {
+    const liste = f.expertises.map((id) => expertise(id)!).filter(Boolean);
+    return (
+      <section class="section">
+        <div class="enveloppe">
+          <h2 class="section__titre">{f.titre}</h2>
+          {f.texte && <p>{f.texte}</p>}
+        </div>
+        <Rangee nom={`Expertises, ${f.titre}`} etapes={liste.map((x) => x.nom)}>
+          {liste.map((x, i) => (
+            <li class="planche planche--colonne" id={x.id}>
+              <p class="planche__tete"><span class="planche__num">{num(i)}</span></p>
+              <h3 class="sous-titre">{x.nom}</h3>
+              {x.resume && <p>{x.resume}</p>}
+              {x.deroule && <ul class="liste-filets">{x.deroule.map((d) => <li>{d}</li>)}</ul>}
+              <div class="planche__bas">
+                {transactionsDe(x.id).length > 0 && <p class="planche__texte">{fr(`Au registre : ${transactionsDe(x.id).length} opérations.`)}</p>}
+                <a class="lien" href={u(`/expertises/${x.id}/`)}>{fr(`La fiche ${x.nom.toLowerCase()}`)}</a>
+              </div>
+            </li>
+          ))}
+        </Rangee>
+      </section>
+    );
+  })}
+
+  <div class="enveloppe actions" style="padding-bottom: 3rem">
+    <a class="bouton bouton--principal" href={u('/proposition/')}>Demander une proposition</a>
+    <a class="bouton" href={u('/contact/')}>Demander un entretien</a>
+  </div>
+</Base>

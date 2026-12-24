@@ -1,0 +1,78 @@
+---
+// /cabinet/[id] : portrait en tête (moitié d'écran), nom en grand, parcours cité du dossier. Seules les personnes
+// dont le parcours est connu ont une page.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Photo from '../../components/Photo.astro';
+import LeCabinet from '../../components/LeCabinet.astro';
+import { e, site } from '../../data/site';
+import { cabinet, consultants } from '../../data/metier';
+import { aUnePage, paragraphes, associes } from '../../data/voix';
+import { fr, telHref, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return consultants.filter((c) => Boolean(c.parcours)).map((c) => ({ params: { id: c.id } }));
+}
+const c = consultants.find((p) => p.id === Astro.params.id)!;
+const max = c.photo ? site.actifs[c.photo]?.largeur_max ?? 320 : 320;
+const associe = c.role === 'Associé';
+const largeur = Math.min(max, associe ? 720 : 480);
+const preuve = cabinet.labellisation_cheques?.porte_sur === c.id && !c.parcours?.includes('chèques-entreprises') ? cabinet.labellisation_cheques.preuve : null;
+const autres = associes.filter((a) => a.id !== c.id && aUnePage(a));
+const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }, { libelle: c.nom, href: u(`/cabinet/${c.id}/`) }];
+---
+<Base title={c.nom} type="a-propos" ariane={ariane} image={c.photo}
+  description={fr(`Le parcours ${de(c.nom)}, ${c.role?.toLowerCase()} au cabinet ${e.nom} à ${e.adresse?.commune}.`)}>
+  <article class="profil">
+    <div class="profil__portrait" style={`max-width:${largeur}px; view-transition-name: portrait-${c.id}`}>
+      <Photo src={c.photo} sizes={`(min-width: 900px) ${largeur}px, 100vw`} prioritaire />
+    </div>
+    <div class="profil__texte">
+      <FilAriane etapes={ariane} />
+      <h1>{c.nom}</h1>
+      <p class="profil__role">{c.role}</p>
+      {paragraphes(c.parcours).map((p) => <p>{p}</p>)}
+      {c.certifications && c.certifications.length > 0 && <p class="profil__certif">{c.certifications.join(', ')}</p>}
+      {preuve && <p>{preuve}</p>}
+      <ul class="profil__contacts">
+        {c.telephone && <li><a class="lien appel-texte" href={telHref(c.telephone)}>{c.telephone}</a></li>}
+        {c.email && <li><a class="lien appel-texte" href={`mailto:${c.email}`}>{c.email}</a></li>}
+        {c.linkedin && <li><a class="lien appel-texte" href={c.linkedin} rel="noopener">LinkedIn</a></li>}
+      </ul>
+      <p><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
+    </div>
+  </article>
+
+  <LeCabinet troisieme="metiers" />
+
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre">{fr(associe ? 'Les deux autres associés' : 'Les associés')}</h2>
+      <ul class="colonnes" style={`--n:${autres.length}`}>
+        {autres.map((a) => (
+          <li><a class="lien lien--grand appel-texte" href={u(`/cabinet/${a.id}/`)}>{a.nom}</a></li>
+        ))}
+      </ul>
+      <p class="retour"><a class="lien appel-texte" href={u('/cabinet/')}>Toute l’équipe</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .profil { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .profil > * { min-width: 0; }
+  .profil__portrait { width: 100%; }
+  .profil__portrait :global(img) { width: 100%; height: auto; max-height: 80svh; object-fit: cover; object-position: 50% 24%; }
+  .profil__texte { padding: calc(var(--u) * 3) var(--marge) calc(var(--u) * 6); }
+  .profil__texte > * + * { margin-top: calc(var(--u) * 1.5); }
+  h1 { font-size: var(--t-xxl); overflow-wrap: break-word; }
+  .profil__role { font-size: var(--t-m); padding-bottom: 0.75rem; border-bottom: 3px solid var(--c-accent); }
+  .profil__certif { font-weight: 500; }
+  .retour { margin-top: calc(var(--u) * 3); }
+  @media (min-width: 900px) {
+    .profil { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 3); }
+    .profil__portrait { position: sticky; top: var(--entete-h); }
+    .profil__portrait :global(img) { height: calc(100svh - var(--entete-h)); max-height: none; }
+  }
+</style>

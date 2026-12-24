@@ -1,0 +1,233 @@
+/* La coupe : strates de terre de plus en plus profondes, trait de sol, jauge de profondeur. Aucun rayon. */
+body { letter-spacing: 0.01em; }
+h1, h2, h3 { letter-spacing: -0.01em; font-optical-sizing: auto; }
+h2 { font-size: var(--t-xl); }
+h3 { font-size: var(--t-m); }
+.marque { font-family: var(--f-titre); font-size: 1.0625rem; line-height: 1.05; max-width: 9rem; letter-spacing: -0.01em; }
+@media (min-width: 1024px) { .marque { font-size: 1.25rem; max-width: none; } }
+.bouton { font-weight: 600; }
+.bouton--principal:hover { opacity: 1; background: #8bbcdd; border-color: #8bbcdd; }
+.actions { align-items: center; column-gap: calc(var(--u) * 2.5); }
+
+/* Strates */
+.strate { position: relative; padding-block: clamp(2.5rem, 6vw, 5rem); background-color: var(--fond-strate); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"), linear-gradient(var(--fond-strate), var(--fond-bas, var(--fond-strate))); }
+.strate--0 { --fond-strate: var(--terre-0); }
+.strate--1 { --fond-strate: var(--terre-1); }
+.strate--2 { --fond-strate: var(--terre-2); }
+.strate--3 { --fond-strate: var(--terre-3); }
+.strate--4 { --fond-strate: var(--terre-4); }
+.strate--5 { --fond-strate: var(--terre-5); }
+.strate__int { width: min(100% - 2 * var(--marge), var(--largeur)); margin-inline: auto; }
+
+/* Ouvrage et légende */
+.ouvrage { width: min(100%, var(--max)); margin: 0 auto; }
+.ouvrage img { width: 100%; height: auto; }
+.legende { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; align-items: baseline; padding-top: 0.75rem; font-size: 0.9375rem; line-height: 1.4; color: var(--c-discret); }
+.legende__sujet { color: var(--c-texte); }
+.legende__titre { display: inline-flex; align-items: center; min-height: 24px; color: inherit; }
+.legende__statut { margin-left: auto; font-size: 0.8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--c-repere); }
+
+/* Coupe et jauge */
+.coupe { position: relative; }
+.jauge { position: sticky; top: var(--entete-h); z-index: 20; height: var(--jauge-h); background: var(--terre-5); border-bottom: 1px solid var(--c-ligne); }
+.jauge ol { display: flex; align-items: stretch; height: 100%; padding-inline: var(--marge); gap: 0.5rem; }
+.jauge li { display: flex; flex: 0 0 1.75rem; }
+.jauge li:has([aria-current]) { flex: 1 1 auto; }
+.jauge a { position: relative; display: flex; align-items: center; width: 100%; min-width: 24px; min-height: 24px; text-decoration: none; color: var(--c-repere); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.08em; }
+.jauge a::before { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; background: currentColor; }
+.jauge a[aria-current] { color: var(--c-accent); }
+.jauge__nom { clip-path: inset(50%); white-space: nowrap; width: 0; overflow: hidden; }
+.jauge a[aria-current] .jauge__nom { clip-path: none; width: auto; padding-bottom: 6px; }
+@media (min-width: 1024px) {
+  /* La jauge flotte dans la marge gauche : les strates passent dessous, sur toute la largeur. */
+  .coupe { display: grid; grid-template-columns: var(--jauge-l) minmax(0, 1fr); align-content: start; }
+  .coupe > .jauge { grid-column: 1; grid-row: 1 / span 40; align-self: start; height: calc(100svh - var(--entete-h)); background: none; border: 0; pointer-events: none; }
+  .coupe > :not(.jauge, script) { grid-column: 2; margin-left: calc(-1 * var(--jauge-l)); padding-left: var(--jauge-l); }
+  .jauge ol { flex-direction: column; padding: 2rem 0 2rem 0.75rem; gap: 0; }
+  .jauge li, .jauge li:has([aria-current]) { flex: 1 1 0; }
+  .jauge a { pointer-events: auto; align-items: flex-start; width: 5rem; padding: 0.35rem 0 0 0.75rem; }
+  .jauge a::before { top: 0; bottom: 0; right: auto; width: 2px; height: auto; }
+  .jauge a:focus-visible { outline-offset: -3px; }
+  .jauge__nom, .jauge a[aria-current] .jauge__nom { clip-path: none; width: auto; white-space: normal; overflow: visible; padding: 0; }
+}
+[id] { scroll-margin-top: var(--jauge-h); }
+
+/* Ouverture */
+.ouverture { padding-top: clamp(1.25rem, 4vh, 3.5rem); }
+.ouverture h1 { max-width: 22ch; font-size: clamp(2.375rem, 1.3rem + 3.9vw, 4.25rem); }
+.ouverture .chapeau { margin-top: 1rem; max-width: 52ch; }
+.ouverture .actions { margin-top: 1.25rem; }
+.ouvrage--ouverture { margin-top: clamp(1.5rem, 4vh, 2.5rem); }
+@media (max-width: 699px) { .ouvrage--ouverture img { aspect-ratio: 4 / 5; object-fit: cover; } }
+@media (min-width: 700px) { .ouvrage--ouverture img { aspect-ratio: 3 / 2; object-fit: cover; } }
+
+/* Strates d'ouvrage : nom et texte sur six colonnes, photo entre deux strates */
+.ouvrage-strate { display: grid; align-content: center; }
+@media (min-width: 1024px) { .ouvrage-strate { min-height: 70vh; } }
+.strate__texte { max-width: 34rem; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.strate__texte p { margin-top: 0.75rem; color: var(--c-discret); }
+.strate__inclus { display: block; }
+
+/* Trait de sol */
+.sol { background: var(--terre-1); }
+.sol__trait { margin-left: calc(-1 * var(--jauge-l)); }
+.sol__trait { height: 22px; border-top: 3px solid var(--c-texte); background: repeating-linear-gradient(135deg, rgb(237 230 220 / 0.45) 0 1.5px, transparent 1.5px 11px); }
+.sol__texte { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 2rem; padding-block: 1.25rem 2rem; }
+.sol__titre { font-size: var(--t-l); }
+.sol__texte p { color: var(--c-discret); }
+.appel .actions { margin-top: 0; }
+
+/* Listes après la coupe */
+.colonnes { display: grid; gap: calc(var(--u) * 4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 860px) { .colonnes { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+.colonnes > * > * + * { margin-top: var(--u); }
+.couches > li { padding-block: 1rem; border-top: 1px solid var(--c-ligne); font-size: var(--t-m); }
+.couches > li:last-child { border-bottom: 1px solid var(--c-ligne); }
+.couches > * + li { margin-top: 0; }
+.couches p { margin-top: 0.35rem; font-size: var(--t-texte); color: var(--c-discret); }
+.couches--numerotees { counter-reset: etape; }
+.couches--numerotees > li { counter-increment: etape; display: grid; grid-template-columns: 3rem minmax(0, 1fr); }
+.couches--numerotees > li::before { content: counter(etape, decimal-leading-zero); grid-row: 1 / span 2; color: var(--c-repere); font-variant-numeric: tabular-nums; }
+.couches--numerotees > li > * { grid-column: 2; }
+.autres { margin-top: calc(var(--u) * 5); }
+.autres ul { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: var(--u); }
+
+.registre { margin-top: calc(var(--u) * 3); display: grid; grid-template-columns: minmax(0, 1fr); }
+.registre li { border-top: 1px solid var(--c-ligne); }
+.registre a { display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: 1.25rem; align-content: center; align-items: center; min-height: 100%; padding-block: 0.75rem; text-decoration: none; }
+.registre__vue { grid-row: 1 / span 2; width: 100%; max-width: var(--max); }
+.registre__vue img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.registre__nom { font-family: var(--f-titre); font-weight: 600; font-size: var(--t-m); line-height: 1.2; align-self: end; }
+.registre__type { font-size: 0.9375rem; color: var(--c-discret); align-self: start; }
+.registre a:hover .registre__nom { text-decoration: underline; text-underline-offset: 0.2em; }
+@media (min-width: 860px) {
+  .registre { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--u) * 4); }
+  .registre a { grid-template-columns: 11rem minmax(0, 1fr); }
+}
+
+/* Pages intérieures */
+.tete { padding-top: 1.5rem; }
+.tete h1 { margin-top: 1.5rem; max-width: 20ch; }
+.tete .chapeau { margin-top: 1rem; }
+.entre { display: grid; gap: calc(var(--u) * 3); }
+.liste-nue > li + li { margin-top: 0.75rem; }
+.pied { background: var(--terre-5); }
+.champ input, .champ select, .champ textarea { background: var(--terre-5) !important; border-color: var(--c-repere) !important; }
+.champ [aria-invalid='true'] { border-color: var(--c-erreur) !important; }
+.bouton[type='submit'] { background: var(--c-accent); color: var(--c-sur-accent); border-color: var(--c-accent); }
+.bande h2 a { text-decoration: none; display: inline-flex; min-height: 24px; align-items: center; }
+.bande h2 a:hover { text-decoration: underline; }
+.bande h2:not(.sans-photo) { margin-bottom: 1.5rem; }
+.bande .strate__texte h2 { margin-bottom: 0; }
+.bande h2 { font-size: var(--t-l); }
+.type, .discret { color: var(--c-discret); margin-top: 0.75rem; }
+.liees ul { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 1rem 0 2rem; }
+.liees h2 { font-size: var(--t-l); }
+.liees + p { margin-top: 1rem; }
+.joindre { margin-top: 2rem; }
+.joindre .bouton { margin-bottom: 0.5rem; }
+.faits div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); padding-block: 0.75rem; border-bottom: 1px solid var(--c-ligne); }
+.faits { margin-top: 1.5rem; }
+.faits dt { color: var(--c-repere); }
+.capacites li { padding-block: 0.5rem; border-bottom: 1px solid var(--c-ligne); }
+.secteur { padding-block: clamp(1.75rem, 4vw, 3rem); }
+.section { background: var(--terre-4); }
+.formulaire form { margin-inline: auto; }
+.liees ul.liees__liste { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.liees__liste .discret { margin-top: 0.25rem; }
+.bande .ouvrage img { max-height: 85svh; object-fit: cover; }
+
+/* ---- Phase 2 : signature, teintes, mouvement ---- */
+/* Teintes : la terre de surface au-dessus du trait ; dessous, un fond continu qui s'assombrit jusqu'au fond de fouille. */
+.coupe #sous-le-parement { --fond-strate: var(--terre-0); }
+.coupe #sous-la-dalle { --fond-strate: var(--terre-1); --fond-bas: var(--terre-2); }
+.coupe #fondations { --fond-strate: var(--terre-2); --fond-bas: var(--terre-4); }
+.coupe #fond-de-fouille { --fond-strate: var(--terre-4); --fond-bas: var(--terre-5); }
+
+/* Fond de la coupe : la photo des fouilles, puis le nom de la strate et la demande, sur une même ligne en bureau. */
+.ouvrage-strate--fond { padding-bottom: clamp(1.5rem, 3vw, 2rem); }
+.fin { display: grid; gap: 1.25rem 3rem; margin-top: 1.25rem; }
+.fin .strate__texte { margin-bottom: 0; }
+.fin__actions { margin-top: 0; }
+@media (min-width: 860px) {
+  .fin { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; }
+  .fin__actions { justify-content: flex-end; }
+}
+
+/* Mouvement (M2) : ces genres ont leur propre état de départ (motion/gsap.ts) ; jauge et trait restent visibles. */
+html.motion :is([data-motion='descend'], [data-motion='lampe']):not(.est-visible) { translate: none; }
+html.motion :is([data-motion='jauge'], [data-motion='trait']):not(.est-visible) { opacity: 1; translate: none; }
+
+/* Jauge pilotée au scrub : sonde bleue et plomb (bureau), remplissage du repère courant (barre mobile). */
+.jauge__sonde, .jauge__plomb { display: none; }
+.jauge[data-pilote] a::before { opacity: 0.4; }
+.jauge[data-pilote] a { transition: color 0.3s ease; }
+.jauge[data-pilote] a:hover { color: var(--c-texte); }
+.jauge[data-pilote] a[aria-current]:hover { color: var(--c-accent); }
+@media (max-width: 1023px) {
+  .jauge[data-pilote] a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; background: var(--c-accent); transform: scaleX(0); transform-origin: 0 50%; }
+  .jauge[data-pilote] a.est-franchi::after { transform: none; }
+  .jauge[data-pilote] a[aria-current]::after { transform: scaleX(var(--av, 0)); }
+  .jauge[data-pilote] a[aria-current] .jauge__nom { display: inline-block; animation: jauge-pose 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+}
+@keyframes jauge-pose { from { transform: translateY(-80%); opacity: 0; } }
+@media (min-width: 1024px) {
+  .jauge[data-pilote] .jauge__sonde { display: block; position: absolute; top: 0; left: 0.75rem; width: 2px; height: 100%; background: var(--c-accent); transform: scaleY(0); transform-origin: 50% 0; pointer-events: none; }
+  .jauge[data-pilote] .jauge__plomb { display: block; position: absolute; top: -4px; left: calc(0.75rem - 3px); width: 8px; height: 8px; background: var(--c-accent); pointer-events: none; }
+  .jauge[data-pilote] a.est-franchi { color: var(--c-discret); }
+}
+
+/* États : registre et liens de légende */
+.registre li { transition: border-color 0.3s ease; }
+.registre li:has(a:hover), .registre li:has(a:focus-visible) { border-top-color: var(--c-accent); }
+.legende__titre { text-underline-offset: 0.2em; transition: color 0.2s ease; }
+.legende__titre:hover { color: var(--c-texte); }
+
+/* ---- Phase 2b : pages intérieures ---- */
+/* Bandes teintées une à une (teinte() de coupe.ts) ; un filet clair marque chaque passage de couche. */
+.bande[style] { border-top: 1px solid rgb(237 230 220 / 0.07); }
+.bande__repere { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-bottom: 0.75rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.08em; color: var(--c-repere); }
+.bande__repere span { color: var(--c-discret); }
+.bande__repere span::before { content: '·'; margin-right: 1.25rem; color: var(--c-repere); }
+.bande--photo .bande__repere { width: min(100%, var(--max)); margin-inline: auto; }
+.bande--photo .ouvrage + * { margin-top: 0; }
+.bande--chantier .strate__texte h2 { font-size: var(--t-xl); }
+.bande--chantier .strate__texte p:not(.bande__repere) { max-width: 34rem; }
+.bande--poste h2.sans-photo { color: var(--c-discret); }
+.liees__services > li h2 { font-size: var(--t-l); }
+.liees__services > li h2 a { text-decoration: none; }
+.liees__services > li h2 a:hover, .liees__services > li h2 a:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
+.liees__services { max-width: 48rem; }
+.suivante { margin-top: 2rem; }
+.bande--bce .capacites { margin-top: 1rem; }
+/* Entreprise : l'année du début, seule chose en grand de la couche « depuis quand ». */
+.annee { display: grid; gap: 0.5rem; }
+.annee__chiffre { font-family: var(--f-titre); font-weight: 600; font-size: clamp(4rem, 2rem + 8vw, 9rem); line-height: 0.9; letter-spacing: -0.02em; color: var(--c-texte); }
+.annee > span:last-child { color: var(--c-discret); }
+/* Zone : coupe courte, une couche par secteur. */
+.secteur__ligne { display: grid; gap: 0.25rem 2rem; }
+.secteur__ligne .bande__repere { margin-bottom: 0; }
+@media (min-width: 860px) { .secteur__ligne { grid-template-columns: 10rem minmax(0, 5fr) minmax(0, 6fr); align-items: baseline; } .secteur__ligne .discret { margin-top: 0; } }
+#siege address { font-style: normal; color: var(--c-discret); }
+
+/* Devis : une couche de terre par groupe de champs (travaux, vous, maison), pleine largeur, sans toucher au formulaire. */
+.strate--formulaire { --fond-strate: var(--terre-4); overflow-x: clip; padding-top: 0; }
+.strate--formulaire form { gap: 0; }
+.strate--formulaire form > :not(button) { padding-block: 0.75rem; }
+.strate--formulaire [data-champ], .strate--formulaire form > .formulaire__note:first-child {
+  border-image: linear-gradient(var(--fond-groupe) 0 0) fill 0 / / 0 100vw;
+}
+.strate--formulaire :is([data-champ='type_travaux'], [data-champ='commune']) { --fond-groupe: var(--terre-2); }
+.strate--formulaire :is([data-champ='nom'], [data-champ='telephone'], [data-champ='email']) { --fond-groupe: var(--terre-3); }
+.strate--formulaire :is([data-champ='surface'], [data-champ='budget'], [data-champ='echeance'], [data-champ='message']) { --fond-groupe: var(--terre-4); }
+.strate--formulaire form > .formulaire__note:first-child { --fond-groupe: var(--terre-1); padding-top: clamp(2rem, 4vw, 3rem); }
+.strate--formulaire form > [type='submit'] { justify-self: start; margin-top: 0.75rem; }
+.strate--formulaire :is([data-champ='type_travaux'], [data-champ='nom'], [data-champ='surface']) { padding-top: 2.5rem; }
+.strate--formulaire :is([data-champ='type_travaux'], [data-champ='nom'], [data-champ='surface'])::before {
+  display: block; margin-bottom: 0.75rem; font-size: 0.8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--c-repere);
+}
+.strate--formulaire [data-champ='type_travaux']::before { content: 'Les travaux'; }
+.strate--formulaire [data-champ='nom']::before { content: 'Vous'; }
+.strate--formulaire [data-champ='surface']::before { content: 'La maison'; }
+.strate--formulaire :is([data-champ='commune'], [data-champ='email'], [data-champ='message']) { padding-bottom: 2.5rem; }
+.coupe > .section { background: var(--terre-5); }

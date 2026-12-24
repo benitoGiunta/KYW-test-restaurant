@@ -1,0 +1,62 @@
+---
+// /etudes-de-cas : pour chaque cas, le contexte fixe, puis l'intervention et la suite qui basculent à son entrée
+// (phase 2) ; puis le registre des transactions. Pas de page par cas.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e } from '../../data/site';
+import { references, transactions, expertise } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+---
+<Base title="Études de cas" type="liste" ariane={ariane}
+  description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : contexte, intervention et registre des transactions.`)}>
+  <section class="section">
+    <div class="enveloppe pile titre-page">
+      <FilAriane etapes={ariane} />
+      <h1>Études de cas</h1>
+      <p class="grand">{fr('D’où chacun partait, ce que nous avons fait, ce qui a suivi.')}</p>
+    </div>
+  </section>
+
+  {references.map((r) => (
+    <section class="section" id={r.id}>
+      <div class="enveloppe douze">
+        <div class="col-titre pile">
+          <h2>{r.titre}</h2>
+          <p class="ligne__detail">{[expertise(r.expertise)?.nom, r.secteur, r.annee].filter(Boolean).join(', ')}</p>
+        </div>
+        <div class="col-corps pile">
+          {r.contexte && <p class="etroit">{r.contexte}</p>}
+          <div class="pile" data-bascule>
+            {r.intervention && <><h3>Notre rôle</h3><p class="bascule">{r.intervention}</p></>}
+            {r.resultat && <><h3>Ce qui a suivi</h3><p class="etroit">{r.resultat}</p></>}
+          </div>
+          <p><a class="lien" href={u('/contact/')}>En parler avec un associé</a></p>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  {transactions.length > 0 && (
+    <section class="section" id="registre">
+      <div class="enveloppe douze">
+        <h2 class="section__titre">{fr(`Registre : ${transactions.length} opérations`)}</h2>
+        <ul class="lignes">
+          {transactions.map((t) => (
+            <li class="ligne">
+              <span class="ligne__nom">{t.titre}</span>
+              <span class="ligne__detail">{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  h2 { font-size: var(--t-l); }
+  h2.section__titre { font-size: var(--t-xl); }
+  h3 { font-size: var(--t-m); color: var(--c-discret); }
+</style>

@@ -1,0 +1,100 @@
+---
+// L'entreprise : la maison entière, toutes parties remplies ; capacités enregistrées, équipe en lignes, engagements.
+import Base from '../layouts/Base.astro';
+import Maison from '../components/Maison.astro';
+import Personne from '../components/Personne.astro';
+import FilAriane from '../components/FilAriane.astro';
+import { site, e } from '../data/site';
+import { experienceFondateur, fondateur } from '../data/metier';
+import { PARTIES } from '../data/parties';
+import Parties from '../components/Parties.astro';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
+const faits = [
+  ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva], ['Début de l’entreprise', e.fondee ? String(e.fondee) : null],
+].filter((f): f is [string, string] => Boolean(f[1]));
+const inscription = site.certifications?.[0] ?? null;
+const capacites = site.certifications?.find((c) => /capacit/i.test(c.nom)) ?? null;
+// Déroulé d'un chantier : matière générique d'exemples.json (aucun délai, aucune gratuité, aucune garantie).
+const deroule = [
+  ['Voir la maison', 'Avant de chiffrer, il faut voir l’état des murs, l’accès au chantier et ce qui se trouve derrière un doublage. Ce passage sert surtout à écouter ce que vous voulez changer et à repartir avec une liste claire.'],
+  ['Fixer l’ordre des travaux', 'Avant d’ouvrir le chantier, l’ordre des travaux est arrêté avec vous et les démarches nécessaires sont passées en revue, comme un permis quand il est requis. Chacun sait ce qui arrive et qui intervient.'],
+  ['Faire le tour à la fin', 'Le chantier se termine par un tour des travaux avec vous, pièce par pièce. Ce qui reste à reprendre est noté et traité avant de considérer le chantier comme terminé.'],
+].map(([t, x]) => [fr(t), fr(x)]);
+const [quand, liste] = capacites?.detail?.split(/\s*:\s+/) ?? [null, null];
+---
+<Base title="L’entreprise" type="a-propos" ariane={ariane}
+  description={fr(`Qui travaille chez ${e.nom} : le fondateur, l'équipe, les engagements et les capacités enregistrées de l'entreprise.`)}>
+  <section class="section">
+    <div class="enveloppe tete">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{fr('Toute la maison, une seule entreprise')}</h1>
+        {fondateur && experienceFondateur && <p class="chapeau">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d'expérience. Du toit à la dalle, son équipe travaille sur chaque partie de la maison.`)}</p>}
+        <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a></div>
+      </div>
+      <div class="tete__dessin">
+        <Maison actives={PARTIES.map((p) => p.id)} titre="La maison au trait, toutes les parties remplies" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre">{fr('Six parties, un seul interlocuteur')}</h2>
+      <p class="intro">{fr('Pour chaque partie de la maison dessinée plus haut, la capacité inscrite à la Banque-Carrefour des Entreprises qui permet de la prendre en charge.')}</p>
+      <Parties detail="capacite" />
+    </div>
+  </section>
+
+  {site.equipe && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Qui vient chez vous')}</h2>
+        <ul class="filets">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
+      </div>
+    </section>
+  )}
+
+  {capacites && liste && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{capacites.nom}</h2>
+        {quand && <p>{fr(`${quand} à la Banque-Carrefour des Entreprises.`)}</p>}
+        <ul class="colonnes filets">{liste.split(/\s*;\s*/).map((c) => <li>{c}</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {site.engagements && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Ce à quoi nous tenons')}</h2>
+        <ul class="grille">{site.engagements.map((x) => <li class="pile"><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre">{fr('Comment un chantier se déroule')}</h2>
+      <ol class="grille deroule">{deroule.map(([t, x], i) => <li class="pile"><span class="deroule__num" aria-hidden="true">{i + 1}</span><h3>{t}</h3><p>{x}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Sur le papier')}</h2>
+      <dl class="grille">{faits.map(([k, v]) => <div><dt class="chapeau">{k}</dt><dd>{v}</dd></div>)}</dl>
+      {inscription && inscription !== capacites && inscription.detail && <p>{inscription.detail}</p>}
+    </div>
+  </section>
+</Base>
+<style>
+  .colonnes { columns: 2 18rem; column-gap: calc(var(--u) * 4); }
+  .colonnes li { break-inside: avoid; }
+  .intro { max-width: 60ch; margin-bottom: calc(var(--u) * 2); }
+  .deroule li { border-top: 1.5px solid var(--c-texte); padding-top: var(--u); }
+  .deroule__num { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1; }
+</style>

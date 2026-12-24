@@ -1,0 +1,53 @@
+---
+// /etudes-de-cas : references[] complet, une ligne par cas, le premier déplié.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e } from '../../data/site';
+import { references, transactions } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+const ligne = (titre: string) => transactions.find((t) => t.titre === titre) ?? null;
+---
+<Base title="Études de cas" type="page" ariane={ariane}
+  description={fr(`Cessions, acquisition et levées de fonds racontées par ${e.nom} : contexte, intervention du cabinet et suite de l’opération.`)}>
+  <section class="section tete-page">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Études de cas, ligne par ligne')}</h1>
+      <p class="chapeau">{fr('Ouvrez une ligne : la situation de départ, le travail du cabinet, ce qui a suivi.')}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe">
+      <div class="lignes">
+        {references.map((r, i) => (
+          <details class="cas" id={r.id} open={i === 0}>
+            <summary>
+              <span class="note">{String(i + 1).padStart(2, '0')}</span>
+              <span class="cas__client">{r.client}</span>
+              <span>{r.secteur}</span>
+              <span class="note">{ligne(r.titre)?.operation}</span>
+            </summary>
+            <div class="cas__corps">
+              <h2 class="mono" style="font-size: var(--t-l)">{r.titre}</h2>
+              {ligne(r.titre)?.role && <p class="note">{ligne(r.titre)!.role}</p>}
+              {r.contexte && <><h3 class="note">Contexte</h3><p>{r.contexte}</p></>}
+              {r.intervention && <><h3 class="note">Intervention</h3><p>{r.intervention}</p></>}
+              {r.resultat && <><h3 class="note">Résultat</h3><p>{r.resultat}</p></>}
+              <p><a class="bouton" href={u('/contact/')}>En parler avec un associé</a></p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  const ouvrirCible = () => {
+    const d = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (d instanceof HTMLDetailsElement) { d.open = true; d.scrollIntoView(); }
+  };
+  addEventListener('hashchange', ouvrirCible);
+  ouvrirCible();
+</script>

@@ -1,0 +1,45 @@
+# d13 · Carnet d'acquéreurs
+
+## Concept Card
+- Idée : le carnet d'adresses qu'on ouvre aux repreneurs. Une question, un champ, une porte.
+- Signature : e-mail validé, la bande indigo monte et couvre l'écran, puis `/expertises/acquisition` s'ouvre, confirmation en tête.
+- Émotion : opportunité. Voix C3 (complice, directe), ton concis et technique. Gamme G1. Parcours V1 (entretien), V2.
+- Verbe de mouvement : inscrire. Code M1 (CSS + IntersectionObserver) ; transition de page en phase 2.
+
+## Système
+- Palette : fond `#F4F4F2`, encre `#16162A`, indigo `#3B2FB8` (bande, liens actifs, questions), indigo clair `#DAD7F5`, filet `#C9CCD6`, discret `#45455E`.
+- Typo : DM Mono 500 (titres, questions, boutons de bande), DM Sans 400-600 variable (texte). Google Fonts, auto-hébergées.
+- Grille 84rem, marges fluides ; rayon 0, aucune ombre, filets pour les listes ; champ et bouton soudés.
+- Hiérarchie de l'accueil : h1 (6rem max) > question (4,5rem max) > promesse.
+- Imagerie : typographie ; portraits en vignettes de 200 px au plus sur `/cabinet`.
+- Mouvement : M1 ; phase 2 = montée de la bande (24 → 100 svh, 500 ms) puis transition de vue.
+
+## Wireframes
+```
+ACCUEIL                         FICHE (acquisition)             ÉTUDES DE CAS
+[Closing  nav  tel  Entretien]  [confirmation (bande)]          h1 + chapô
+  h1 (2 lignes)                 fil, h1, question, CTA          [bande filtre : Tout|Vendeur|...]
+  question mono (indigo)        déroulé (filets)                cas : titre | contexte, intervention
+[bande : promesse,              méthode, « Par où commencer »   registre 3 colonnes
+  nom | e-mail|bouton, mention] opérations, cas, 2 articles
+Acquisition en 2 temps          [bande inscription en pied]     CABINET
+registre reprises, 2 articles                                   présentation, chiffre, méthode 5 titres,
+Vous vendez ? | associés        EXPERTISES                      vignettes, atouts, bureaux,
+Premier entretien               2 colonnes, question mono       publications, [bande « On en parle ? »]
+                                en tête de chacune
+CONTACT / PROPOSITION : h1, puis formulaire (7/12, choix vends/reprends/finance en bande) + aparté (5/12)
+404 : « Vous cherchiez ? », liens, téléphone
+```
+
+## Test de généricité
+L'inscription acquéreur est une offre réelle du dossier (question et promesse reprises telles quelles) ; sans elle le premier écran n'existe pas.
+
+## Consignes du cahier et de la critique
+- h1 « Conseil en acquisition d'entreprise à Namur », plus grand texte ; question une seule fois, sous-titre réduit à la promesse, contre le champ.
+- « Demander un entretien » bouton d'en-tête à 1440 et 390 (deux lignes) ; téléphone en lien `tel:` partout.
+- Portraits : `consultants[].photo`, vignettes ≤ 200 px ; alt = sujet d'actifs.json (composants du socle).
+- Entretien : seul « sans engagement » ; aucun honoraire ni durée. Labellisation rattachée à Thierry Dehout seul.
+- FUSACQ : libellé complet + « Chiffre déclaré par le cabinet », sans compteur. Atouts précédés d'`atouts_intro`.
+- Transactions : titre, opération, secteur tels quels, rôle seulement s'il existe ; articles datés de leur date réelle.
+- Méthode : cinq titres dans l'ordre sur `/cabinet`. Inscription : formulaire interne (e-mail, nom facultatif, RGPD), sans V7.
+- Destination unique `/expertises/acquisition#confirmation` (ancre, aucun paramètre). Pas de `/etudes-de-cas/[id]`.

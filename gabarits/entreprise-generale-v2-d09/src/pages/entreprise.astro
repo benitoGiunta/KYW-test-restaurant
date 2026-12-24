@@ -1,0 +1,57 @@
+---
+// Trois panneaux de texte, comme un triptyque sans photo : les faits, l'équipe, les engagements.
+import Base from '../layouts/Base.astro';
+import Personne from '../components/Personne.astro';
+import FilAriane from '../components/FilAriane.astro';
+import { site, e } from '../data/site';
+import { experienceFondateur, fondateur } from '../data/metier';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
+const faits = [
+  ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva], ['Début de l’entreprise', e.fondee ? String(e.fondee) : null],
+].filter((f): f is [string, string] => Boolean(f[1]));
+// Sur le chantier : l'étape de méthode qui dit qui est présent (pas reprise de l'accueil).
+const surPlace = site.methode?.find((m) => /chantier/i.test(m.titre))?.texte ?? null;
+const sources = [...new Set(site.certifications?.map((c) => c.preuve).filter((x): x is string => Boolean(x)) ?? [])];
+---
+<Base title="L’entreprise" type="a-propos" ariane={ariane}
+  description={fr(`Derrière ${e.nom} : un fondateur présent sur chantier, son équipe, ses engagements et ses données officielles.`)}>
+  <section class="bande">
+    <div class="enveloppe">
+      <div class="tete">
+        <FilAriane etapes={ariane} />
+        <h1>{fr('L’entreprise')}</h1>
+        {fondateur && experienceFondateur && <p class="chapeau">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d'expérience.`)}</p>}
+      </div>
+      <div class="triple">
+        <div class="panneau">
+          <h2>Les faits</h2>
+          <dl>{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          {site.certifications?.map((c) => <div><h3>{c.nom}</h3>{c.detail && <p>{c.detail}</p>}</div>)}
+          {sources.length > 0 && <p class="source">{fr(`Source : ${sources.join(' ; ')}.`)}</p>}
+        </div>
+        {site.equipe && (
+          <div class="panneau">
+            <h2>{fr('L’équipe')}</h2>
+            <ul>{site.equipe.map((p) => <Personne personne={p} as="li" sizes="240px" />)}</ul>
+            {surPlace && <><h3>Sur le chantier</h3><p>{surPlace}</p></>}
+          </div>
+        )}
+        {site.engagements && (
+          <div class="panneau">
+            <h2>Les engagements</h2>
+            <ul>{site.engagements.map((x) => <li><h3>{x.titre}</h3>{x.texte && <p>{x.texte}</p>}</li>)}</ul>
+          </div>
+        )}
+      </div>
+      <p class="suites"><a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a><a class="bouton" href={u('/realisations/')}>Voir les réalisations</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .panneau ul > :global(li + li) { margin-top: 1rem; }
+  .panneau h3 { font-size: var(--t-m); }
+  .source { font-size: var(--t-petit); color: var(--c-discret); }
+  @media (min-width: 900px) { .triple { align-items: stretch; } }
+</style>

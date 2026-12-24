@@ -1,0 +1,50 @@
+---
+// Le cabinet en trois colonnes, sous une fiche d'expertise ou un parcours : approche, cinq temps de la méthode, et
+// atouts (fiche d'expertise) ou métiers (parcours). Rien n'y est attribué à une personne.
+import { site } from '../data/site';
+import { cabinet, expertise } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+interface Props { troisieme: 'atouts' | 'metiers' }
+const { troisieme } = Astro.props;
+---
+<section class="section">
+  <div class="enveloppe">
+    <div class="colonnes" style="--n:3">
+      {cabinet.approche && (
+        <div class="pile">
+          <h2 class="bloc">{fr('À vos côtés, étape par étape')}</h2>
+          {cabinet.approche.map((p) => <p>{p}</p>)}
+        </div>
+      )}
+      {site.methode && (
+        <div class="pile">
+          <h2 class="bloc">{fr('Les cinq temps d’un projet')}</h2>
+          <ol class="lignes">{site.methode.map((m) => <li>{m.titre}</li>)}</ol>
+        </div>
+      )}
+      {troisieme === 'atouts' && cabinet.atouts && cabinet.atouts_intro && (
+        <div class="pile">
+          <h2 class="bloc">{cabinet.atouts_intro}</h2>
+          <ul class="lignes">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+        </div>
+      )}
+      {troisieme === 'metiers' && cabinet.familles_services && (
+        <div class="pile">
+          <h2 class="bloc">{fr('Ce que fait le cabinet')}</h2>
+          {cabinet.familles_services.map((f) => (
+            <>
+              <p>{f.texte}</p>
+              <ul class="lignes">
+                {f.expertises.map((id) => expertise(id)).filter(Boolean).map((x) => <li><a class="lien" href={u(`/expertises/${x!.id}/`)}>{x!.nom}</a></li>)}
+              </ul>
+            </>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+<style>
+  .bloc { font-size: var(--t-m); }
+</style>

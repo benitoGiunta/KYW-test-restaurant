@@ -1,0 +1,54 @@
+---
+// Signature d11 (code M1, aucun moteur) : coches et tampons se posent à l'entrée dans l'écran, une seule fois.
+// - Chaque coche et chaque tampon non posé est observé seul : ceux qui entrent ensemble se posent en suivant
+//   l'ordre de lecture (70 ms entre deux coches, le tampon après les coches), comme une main qui descend la liste.
+// - Ligne de déclenchement : 80 % de la hauteur en bureau, 70 % au doigt (≤ 899 px) : à 390 la liste se coche
+//   ligne à ligne sous le pouce, et le tampon tombe dans son emplacement de cachet (cadre pointillé) quand il monte.
+// - Déjà au-dessus de l'écran au chargement : posé sans animation. Sans .motion (mouvement réduit) : tout est posé
+//   par le CSS, rien n'est caché. Pas de filet à 2,5 s : la pose doit se voir au défilement.
+---
+<script is:inline>
+  (function () {
+    var html = document.documentElement;
+    if (!html.classList.contains('motion')) return;
+    var els = Array.prototype.slice.call(document.querySelectorAll('.coche, [data-pose="tampon"]'));
+    if (!els.length) return;
+    html.classList.add('pose-active');
+    var poser = function (el, delai) {
+      if (delai == null) el.classList.add('pose-sans');
+      else el.style.setProperty('--pose-delai', delai + 'ms');
+      el.classList.add('posee');
+    };
+    if (!('IntersectionObserver' in window)) { els.forEach(function (el) { poser(el); }); return; }
+    var mobile = matchMedia('(max-width: 899px)').matches;
+    var premier = true;
+    var io = new IntersectionObserver(function (entrees) {
+      var entres = entrees.filter(function (x) {
+        if (x.isIntersecting) return true;
+        if (premier && x.boundingClientRect.bottom < 0) { poser(x.target); io.unobserve(x.target); }
+        return false;
+      }).map(function (x) { return x.target; });
+      premier = false;
+      entres.sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; });
+      var n = 0;
+      entres.filter(function (el) { return el.classList.contains('coche'); }).forEach(function (el) { poser(el, 90 + n++ * 70); io.unobserve(el); });
+      var t = 90 + n * 70 + (n ? 80 : 0);
+      entres.filter(function (el) { return !el.classList.contains('coche'); }).forEach(function (el) { poser(el, t); t += 160; io.unobserve(el); });
+    }, { rootMargin: mobile ? '0px 0px -30% 0px' : '0px 0px -20% 0px' });
+    var debut = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    debut.then(function () { setTimeout(function () { els.forEach(function (el) { io.observe(el); }); }, 150); });
+    // Saut (ancre, touche Fin) : ce qui est passé au-dessus de l'écran sans être vu est posé sans animation.
+    var attente = false;
+    addEventListener('scroll', function () {
+      if (attente) return; attente = true;
+      requestAnimationFrame(function () {
+        attente = false;
+        els = els.filter(function (el) {
+          if (el.classList.contains('posee')) return false;
+          if (el.getBoundingClientRect().bottom < 0) { poser(el); io.unobserve(el); return false; }
+          return true;
+        });
+      });
+    }, { passive: true });
+  })();
+</script>

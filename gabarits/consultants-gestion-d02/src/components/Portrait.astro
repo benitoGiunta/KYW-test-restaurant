@@ -1,0 +1,17 @@
+---
+// Portrait en tirage posé à bord blanc. Borné à largeur_max de l'actif (320 px au plus) ; texte alternatif = sujet
+// d'actifs.json (élision corrigée).
+import Photo from './Photo.astro';
+import { site } from '../data/site';
+import type { Consultant } from '../data/metier';
+interface Props { consultant: Consultant }
+const { consultant: c } = Astro.props;
+const actif = c.photo ? site.actifs[c.photo] : undefined;
+const max = Math.min(actif?.largeur_max ?? 320, 320);
+const alt = (actif?.sujet ?? `Portrait, ${c.nom}`).replace(/\bde (?=[AEIOUYÉÈ])/g, 'd’');
+---
+{c.photo && (
+  <div class="tirage" style={`max-width:${max}px`}>
+    <Photo src={c.photo} alt={alt} sizes={`${max}px`} largeurs={[200, 320, 640]} />
+  </div>
+)}

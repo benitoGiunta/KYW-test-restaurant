@@ -1,0 +1,41 @@
+---
+// Index : une bande de terre par réalisation, sa première photo nette entre deux bandes ; jauge = numéro de bande.
+import Base from '../../layouts/Base.astro';
+import Tete from '../../components/Tete.astro';
+import Jauge from '../../components/Jauge.astro';
+import Ouvrage from '../../components/Ouvrage.astro';
+import Sol from '../../components/Sol.astro';
+import Appel from '../../components/Appel.astro';
+import { site, e } from '../../data/site';
+import { libelleType } from '../../data/metier';
+import { photoBande, teinte } from '../../data/coupe';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const liste = site.realisations ?? [];
+const numero = (i: number) => String(i + 1).padStart(2, '0');
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={liste[0] ? photoBande(liste[0]) : null}
+  description={fr(`Neuf, rénovation, extensions, intérieurs et abords : les chantiers ${de(e.nom)} en photos, l’un après l’autre.`)}>
+  <div class="coupe">
+    <Jauge reperes={liste.map((r, i) => ({ id: r.slug, libelle: numero(i) }))} nom="Chantiers" />
+    <Tete titre="Réalisations" ariane={ariane} chapeau={fr('Chaque bande est un chantier. Descendez, puis ouvrez celui qui ressemble au vôtre.')} />
+    <Sol titre={fr('Sous le trait, un chantier par couche')} texte={null} />
+    {liste.map((r, i) => {
+      const p = photoBande(r);
+      return (
+        <section class="strate bande bande--chantier" id={r.slug} style={teinte(i, liste.length)}>
+          <div class="strate__int">
+            <div class="strate__texte" data-motion="descend">
+              <p class="bande__repere">{`Bande ${numero(i)}`}{r.type && <span>{libelleType(r.type)}</span>}</p>
+              <h2><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></h2>
+              {r.texte && <p>{r.texte}</p>}
+            </div>
+            {p && <Ouvrage src={p} titreRealisation={false} prioritaire={i === 0} largeur={1200} motion={i === 0 ? undefined : 'lampe'} />}
+          </div>
+        </section>
+      );
+    })}
+    <Appel profondeur={5} />
+  </div>
+</Base>

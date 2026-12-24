@@ -1,0 +1,124 @@
+---
+// Accueil d03 : h1 et anneau dans le même axe, neuf jalons, autres situations, trois cas, associés, invitation.
+import Base from '../layouts/Base.astro';
+import Anneau from '../components/Anneau.astro';
+import Portrait from '../components/Portrait.astro';
+import { e, tel } from '../data/site';
+import { cabinet, consultants, references, expertise, premierEntretien } from '../data/metier';
+import { lireDeroule } from '../lib/anneau';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const associes = consultants.filter((c) => c.role === 'Associé');
+const commune = e.adresse?.commune;
+const cession = lireDeroule(expertise('cession')?.deroule);
+const jalons = cession.flatMap((t) => t.jalons);
+const sequence = cession.flatMap((t) => t.jalons.map((j) => ({ t: t.temps, j })));
+const debut = (i: number) => cession.slice(0, i).reduce((s, t) => s + t.jalons.length, 0);
+const autres = [
+  { id: 'acquisition', titre: 'Vous achetez', lien: 'Voir le déroulé de l’acquisition' },
+  { id: 'transmission-familiale', titre: 'Vous transmettez à vos enfants', lien: 'Voir le déroulé de la transmission' },
+  { id: 'levee-de-fonds', titre: 'Vous levez des fonds', lien: 'Voir le déroulé de la levée' },
+].map((a) => ({ ...a, temps: lireDeroule(expertise(a.id)?.deroule) })).filter((a) => a.temps.length);
+const cas = ['yvelec', 'synaco', 'entreprises-denis'].map((id) => references.find((r) => r.id === id)).filter(Boolean) as typeof references;
+---
+<Base type="accueil" image={associes[0]?.photo}
+  description={fr(`Vendre, acheter, transmettre ou financer une entreprise : le cabinet ${e.nom}, à ${commune}, suit les dirigeants jusqu’au bouclage. Entretien sans engagement.`)}>
+  <section class="hero aplat" data-hero>
+    <div class="hero__scene">
+      <div class="enveloppe hero__titre">
+        <h1>{fr(`Vendre son entreprise${commune ? ` à ${commune}` : ''} : conseil en cession`)}</h1>
+      </div>
+      <div class="hero__anneau" data-scene data-motion="anneau" data-jalons={JSON.stringify(sequence)} data-fin-temps={fr('Jusqu’au')} data-fin-mot="closing">
+        <Anneau n={jalons.length} coupe={cession[0]?.jalons.length} numeros label={fr(`Anneau des ${jalons.length === 9 ? 'neuf' : jalons.length} jalons d’une cession, fermé sur le mot closing`)}>
+          <p class="hero__temps" data-temps>{fr('Jusqu’au')}</p>
+          <p class="hero__mot" data-mot>closing</p>
+        </Anneau>
+      </div>
+      <div class="hero__bande" data-sans-fixe>
+        <div class="enveloppe">
+          <p>{fr('Closing vous accompagne de la réflexion à la préparation puis à la mise en œuvre, jusqu’au bouclage.')}</p>
+          <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien sans engagement</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="jalons">
+    <div class="enveloppe centre pile">
+      <h2 class="section__titre">{fr('Les neuf jalons d’une cession')}</h2>
+      {cabinet.approche?.[1] && <p class="lead">{cabinet.approche[1]}</p>}
+      <div class="temps">
+        {cession.map((t, i) => (
+          <div>
+            <h3>{t.temps}</h3>
+            <ol class="jalons" start={debut(i) + 1}>
+              {t.jalons.map((j, k) => (
+                <li data-jalon={debut(i) + k + 1} data-temps-jalon={t.temps} data-motion="jalon"><span class="jalons__n"><Anneau n={jalons.length} coupe={cession[0]?.jalons.length} rempli={debut(i) + k + 1} courant class="anneau--mini">{debut(i) + k + 1}</Anneau></span><span>{j}</span></li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>{fr('Premier contact : demander un entretien')}</a>
+      </div>
+    </div>
+  </section>
+
+  {autres.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Acheter, transmettre, lever des fonds')}</h2>
+        <ul class="rangee">
+          {autres.map((a) => (
+            <li data-motion>
+              <Anneau n={a.temps.flatMap((t) => t.jalons).length} coupe={a.temps[0].jalons.length} />
+              <h3>{fr(a.titre)}</h3>
+              <p><a class="lien" href={u(`/expertises/${a.id}/`)}>{fr(a.lien)}</a></p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {cas.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Trois anneaux déjà fermés')}</h2>
+        <ul class="rangee">
+          {cas.map((r) => (
+            <li data-motion>
+              <Anneau n={r.resultat ? 3 : 2} />
+              <h3>{r.client}</h3>
+              {r.secteur && <p>{r.secteur}</p>}
+              <p><a class="lien" href={u(`/etudes-de-cas/#${r.id}`)}>{fr(`Lire le cas ${r.client}`)}</a></p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe centre">
+      <h2 class="section__titre">{fr('Vos interlocuteurs associés')}</h2>
+      <div class="equipe equipe--trois">
+        {associes.map((c) => <Portrait consultant={c} />)}
+      </div>
+      <p class="actions"><a class="lien" href={u('/cabinet/')}>Voir toute l’équipe</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe centre pile">
+      {cabinet.contact_invitation?.titre && <h2 class="section__titre">{cabinet.contact_invitation.titre}</h2>}
+      {cabinet.contact_invitation?.texte && <p class="lead">{cabinet.contact_invitation.texte}</p>}
+      {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>Réserver un premier échange</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+  </section>
+</Base>

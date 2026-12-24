@@ -1,0 +1,35 @@
+---
+// Horaires + statut d'ouverture (G21). Tableau rendu au build ; statut calculé dans le navigateur au fuseau
+// Europe/Brussels (horaires.ts), jours fériés belges et exceptions compris. Sans semaine lisible : les lignes
+// publiées s'affichent telles quelles et le statut disparaît. Sans horaires du tout : le composant disparaît.
+import { site } from '../data/site';
+import { grouper } from '../lib/horaires';
+interface Props { statut?: boolean; titre?: string | null }
+const { statut = true, titre = 'Horaires' } = Astro.props;
+const h = site.horaires;
+const lignes = h?.semaine ? grouper(h.semaine) : h?.lignes ?? null;
+const regles = h?.semaine ? JSON.stringify({ semaine: h.semaine, exceptions: h.exceptions ?? [], fermeJoursFeries: h.fermeJoursFeries }) : null;
+---
+{h && (lignes || h.mention) && (
+  <div class="horaires" data-horaires={regles ?? undefined}>
+    {titre && <p class="horaires__titre">{titre}</p>}
+    {statut && regles && <p class="horaires__statut" data-statut hidden></p>}
+    {lignes && (
+      <dl class="horaires__liste">
+        {lignes.map((l) => <div><dt>{l.jours}</dt><dd>{l.heures}</dd></div>)}
+      </dl>
+    )}
+    {h.mention && <p class="horaires__mention">{h.mention}</p>}
+  </div>
+)}
+<script>
+  import { statut } from '../lib/horaires';
+  document.querySelectorAll<HTMLElement>('.horaires[data-horaires]').forEach((b) => {
+    const el = b.querySelector<HTMLElement>('[data-statut]');
+    if (!el) return;
+    const s = statut(JSON.parse(b.dataset.horaires!));
+    el.textContent = s.texte;
+    el.dataset.ouvert = String(s.ouvert);
+    el.hidden = false;
+  });
+</script>

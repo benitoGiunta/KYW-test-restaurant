@@ -1,0 +1,86 @@
+---
+// /expertises/[id] : la phrase avec le besoin déjà rempli, puis résumé, déroulé, opérations du même type.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Phrase from '../../components/Phrase.astro';
+import { site, e, tel } from '../../data/site';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe, premierEntretien } from '../../data/metier';
+import { QUESTIONS } from '../../data/voix';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return expertises.map((x) => ({ params: { id: x.id } }));
+}
+const x = expertise(Astro.params.id!)!;
+const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
+const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)!).filter(Boolean);
+const refs = referencesDe(x.id);
+const ops = transactionsDe(x.id);
+const question = QUESTIONS[x.id] ?? null;
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
+---
+<Base title={x.nom} type="service" fond="accent" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
+  description={fr(`${x.nom} : l’accompagnement du cabinet ${e.nom}, conseil en transmission et finance d’entreprise à Namur.`)}>
+  <section class="ton-outremer entete-page">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{x.nom}</h1>
+      {x.problemes?.[0] && <p class="ouverture__sous">{x.problemes[0]}</p>}
+      <div id="phrase"><Phrase besoin={x.id} /></div>
+    </div>
+  </section>
+
+  <section class="ton-clair section">
+    <div class="enveloppe colonnes">
+      <h2 class="section__titre">{fr('Ce que nous faisons')}</h2>
+      <div class="pile">
+        {x.resume && !x.resume.endsWith('?') && <p class="chapeau">{x.resume}</p>}
+        {famille?.texte && <p>{famille.texte}</p>}
+        {x.deroule && x.deroule.length > 0 && (
+          <ol class="deroule">{x.deroule.map((d) => <li>{d}</li>)}</ol>
+        )}
+        {question && <><h3>{question.q}</h3><p>{question.r}</p></>}
+      </div>
+    </div>
+  </section>
+
+  {refs.length > 0 && (
+    <section class="ton-blanc section">
+      <div class="enveloppe colonnes">
+        <h2 class="section__titre">{fr('Dossiers publiés')}</h2>
+        <ul class="cas-courts">
+          {refs.map((r) => <li><h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.titre}</a></h3>{r.intervention && <p>{r.intervention}</p>}</li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {ops.length > 0 && (
+    <section class="ton-clair section">
+      <div class="enveloppe colonnes">
+        <h2 class="section__titre">{fr('Au registre')}</h2>
+        <ul class="lignes lignes--fines">
+          {ops.map((t) => <li><span class="lignes__q">{t.titre}</span><span class="lignes__r">{t.secteur}</span></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="ton-fonce section">
+    <div class="enveloppe colonnes">
+      <h2 class="section__titre">{fr('À côté de ce besoin')}</h2>
+      <div class="pile">
+        <ul class="lignes lignes--fines">
+          {voisines.map((v) => <li><a href={u(`/expertises/${v.id}/`)}><span class="lignes__q">{v.problemes?.[0] ?? v.nom}</span><span class="lignes__r">{v.nom}</span></a></li>)}
+        </ul>
+        {cabinet.approche?.[0] && <p>{cabinet.approche[0]}</p>}
+        {premierEntretien && <p>{fr(`Un premier entretien ${premierEntretien} reste possible à tout moment.`)}</p>}
+        <div class="actions">
+          <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+          {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

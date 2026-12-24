@@ -1,0 +1,40 @@
+---
+// La demande seule, pleine page ; puis parler, la suite et la question de la gratuité.
+import Base from '../layouts/Base.astro';
+import Demande from '../components/Demande.astro';
+import Faq from '../components/Faq.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel, adresseLigne } from '../data/site';
+import { SUITE_DEVIS } from '../data/demande';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
+const adresse = adresseLigne();
+const gratuit = site.faq?.filter((q) => /gratuit/i.test(q.q)) ?? null;
+---
+<Base title="Demander un devis" type="contact" ariane={ariane} action={null}
+  description={fr(`Demandez un devis à ${e.nom} en six questions, ou appelez : les horaires du bureau et la suite donnée à votre demande.`)}>
+  <Demande plein etapes>
+    <h1><span class="tete__accroche">{e.nom}</span>Demander un devis</h1>
+  </Demande>
+  <section class="section">
+    <div class="enveloppe pile centre">
+      <h2 class="section__titre">{fr('Vous préférez parler ?')}</h2>
+      <div class="actions">
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+        {e.email && <a class="bouton" href={`mailto:${e.email}`}>{e.email}</a>}
+      </div>
+      {adresse && <address>{adresse}</address>}
+      <div style="width: min(100%, 24rem); margin-inline: auto"><Horaires /></div>
+    </div>
+  </section>
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Après l’envoi</h2>
+        <ol class="suite">{site.methode.map((m, i) => <li><h3>{m.titre}</h3><p>{SUITE_DEVIS[i]}</p></li>)}</ol>
+      </div>
+    </section>
+  )}
+  <section class="section"><div class="enveloppe"><Faq items={gratuit} titre={null} /></div></section>
+</Base>

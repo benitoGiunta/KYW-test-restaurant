@@ -1,0 +1,27 @@
+---
+// Bande indigo d'inscription acquéreur (signature d13) : promesse, champ e-mail soudé au bouton, mention.
+// `vers` : page ouverte après validation (la phase 2 ajoutera la montée de la bande et la transition de page).
+import Formulaire from './Formulaire.astro';
+import { cabinet } from '../data/metier';
+import { champsInscription, mentionInscription, inscrit } from '../data/d13';
+interface Props { id: string; vers?: string | null }
+const { id, vers = null } = Astro.props;
+const promesse = cabinet.inscription_acquereur?.texte;
+---
+<div class="bande inscription" data-bande data-inscription data-vers={vers ?? undefined}>
+  <div class="enveloppe">
+    {promesse && <p class="inscription__promesse">{promesse}</p>}
+    <Formulaire id={id} champs={champsInscription} envoyer="S’inscrire avec son e-mail" titreSucces={inscrit} />
+    <p class="inscription__mention">{mentionInscription}</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-inscription][data-vers]').forEach((bande) => {
+    bande.addEventListener('formulaire:succes', (ev) => {
+      const valeurs = (ev as CustomEvent<Record<string, string>>).detail;
+      try { sessionStorage.setItem('d13-inscrit', valeurs.email); } catch { /* stockage refusé : la page s'ouvre sans rappel */ }
+      location.assign(bande.dataset.vers!);
+    });
+  });
+</script>

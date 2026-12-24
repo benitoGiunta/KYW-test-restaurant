@@ -1,0 +1,59 @@
+---
+// /contact : parcours V1 (premier entretien) en phrase courte, téléphone, bureaux, questions.
+import Base from '../layouts/Base.astro';
+import PhraseEntretien from '../components/PhraseEntretien.astro';
+import FilAriane from '../components/FilAriane.astro';
+import { e, tel, adresseLigne } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { fr } from '../lib/fr';
+import { telHref } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+---
+<Base title="Demander un entretien" type="contact" fond="accent" ariane={ariane}
+  description={fr(`Demandez un premier entretien sans engagement au cabinet ${e.nom} à Namur : cession, reprise, transmission ou financement.`)}>
+  <section class="ton-outremer entete-page">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Parlons-en de vive voix')}</h1>
+      {premierEntretien && <p class="ouverture__sous">{fr(`Un premier entretien ${premierEntretien}, pour voir ensemble ce que vous avez en tête.`)}</p>}
+      <PhraseEntretien />
+    </div>
+  </section>
+
+  <section class="ton-clair section">
+    <div class="enveloppe colonnes">
+      <h2 class="section__titre">{fr('Avant de nous écrire')}</h2>
+      <div class="pile">
+        {cabinet.contact_invitation?.texte && <p class="chapeau">{cabinet.contact_invitation.texte}</p>}
+        <h3>{fr('À quoi sert ce premier échange ?')}</h3>
+        <p>{fr('À poser votre projet sur la table : où vous en êtes, ce que vous attendez d’un conseil, ce que vous visez pour l’entreprise et pour vous. Vous repartez en voyant mieux les étapes possibles.')}</p>
+        <h3>{fr('Faut-il avoir un dossier prêt ?')}</h3>
+        <p>{fr('Non. Une intention suffit pour commencer. Gardez les documents sensibles chez vous tant que nous ne nous sommes pas parlé.')}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ton-fonce section">
+    <div class="enveloppe colonnes">
+      <div class="pile">
+        <h2 class="section__titre">{fr('Nous joindre')}</h2>
+        {tel && <p><a class="grand-tel" href={tel.href}>{tel.texte}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+      </div>
+      {cabinet.bureaux && (
+        <ul class="bureaux">
+          {cabinet.bureaux.map((b) => (
+            <li>
+              <h3>{b.nom}</h3>
+              <address>{b.rue}<br />{b.localite}</address>
+              {b.telephone && (b.nom === e.adresse?.commune || telHref(b.telephone) !== telHref(e.telephone ?? '')) && <p><a class="lien" href={telHref(b.telephone)}>{b.telephone}</a></p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,109 @@
+---
+// /expertises/[id] : le nom de l'expertise en marge ; déroulé, opérations du même type, question fréquente.
+import Base from '../../layouts/Base.astro';
+import PageMarge from '../../components/PageMarge.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, e, tel } from '../../data/site';
+import { cabinet, expertises, referencesDe, transactionsDe, type Expertise } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return expertises.map((x) => ({ params: { id: x.id }, props: { x } }));
+}
+interface Props { x: Expertise }
+const { x } = Astro.props;
+const refs = referencesDe(x.id);
+const ops = transactionsDe(x.id);
+const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
+
+// Question courante et réponse, rédigées à partir de la matière générique du métier.
+const questions: Record<string, [string, string]> = {
+  cession: ['Quand faut-il s’y mettre ?', 'Bien avant de signer quoi que ce soit. Un repreneur regarde comment l’entreprise est organisée, quelle place vous y tenez et si les comptes se lisent facilement. En commençant tôt, vous gardez le temps de redresser ce qui peut l’être.'],
+  acquisition: ['Par quoi commence une reprise ?', 'Par le portrait de ce que vous cherchez : le secteur, la taille, la région et le rôle que vous voulez tenir ensuite. Les cibles se repèrent après, puis se comparent une à une, et l’offre ne vient qu’au bout de cette analyse.'],
+  'transmission-familiale': ['Vendre ou donner à ses enfants ?', 'La réponse touche à la fois l’entreprise, le patrimoine et la famille. Il faut préparer la personne qui reprend, organiser le retrait de celle qui cède et choisir un montage adapté : une vente, une donation ou un mélange des deux.'],
+  evaluation: ['Comment se fixe la valeur ?', 'Aucune formule ne suffit à elle seule. La rentabilité, les perspectives, les actifs et ce qu’un acheteur accepte de payer comptent ensemble. En croisant les approches, on obtient une fourchette défendable, sur laquelle la négociation peut s’appuyer.'],
+  'conseil-financier-strategique': ['Faut-il avoir un projet de vente ?', 'Non. Cet appui accompagne aussi bien la gestion financière de tous les jours qu’une décision de haut de bilan : partenariat, scission, investissement, refinancement ou ouverture du capital.'],
+  'montage-financier': ['Que doit montrer un dossier ?', 'Un projet expliqué simplement, des hypothèses que vous pouvez défendre et une lecture de ce que la société pourra supporter. Le modèle financier relie ces trois éléments entre eux.'],
+  reporting: ['À quoi sert un tableau de bord ?', 'À décider plus tôt. Quelques indicateurs bien choisis, suivis à rythme régulier, montrent si la marge tient ou s’effrite, avant que la trésorerie ne le fasse sentir.'],
+};
+const question = questions[x.id] ?? null;
+const etapes = (x.deroule ?? []).map((d) => { const [nom, ...reste] = d.split(/\s*:\s*/); return reste.length ? { nom, texte: reste.join(', ') } : { nom: null, texte: d }; });
+const aOperations = ops.length > 0 || refs.length > 0;
+const rangees = 1 + (aOperations ? 1 : 0) + 1;
+---
+<Base title={x.nom} ariane={ariane} description={fr(`${x.nom} : comment le cabinet ${e.nom} mène ce type de mission auprès des dirigeants de PME. Demandez un premier entretien.`)}>
+  <PageMarge mot={x.nom} rangees={rangees}>
+    <section class="chapitre chapitre--haut" data-ton="ivoire">
+      <FilAriane etapes={ariane} />
+      <h2 class="titre">{x.problemes?.[0] ?? x.nom}</h2>
+      {x.resume && x.resume !== x.problemes?.[0] && <p class="chapeau">{x.resume}</p>}
+      {etapes.length > 0 && (
+        <ul class="lignes">
+          {etapes.map((s) => (
+            <li>{s.nom && <h3>{s.nom}</h3>}<p>{s.texte}</p></li>
+          ))}
+        </ul>
+      )}
+      {question && (
+        <div style="margin-top: 2.5rem">
+          <h3>{fr(question[0])}</h3>
+          <p>{fr(question[1])}</p>
+        </div>
+      )}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+      </div>
+    </section>
+
+    {aOperations && (
+      <section class="chapitre" data-ton="nuit">
+        {refs.length > 0 && (
+          <>
+            <h2 class="titre">{fr('Ce que nous avons accompagné')}</h2>
+            <ul class="lignes">
+              {refs.map((r) => (
+                <li>
+                  <h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3>
+                  <p>{r.intervention}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {ops.length > 0 && (
+          <>
+            <h2 class="titre" style="margin-top: 3rem">{fr('Au registre du cabinet')}</h2>
+            <ul class="registre">
+              {ops.map((t) => <li>{t.titre}<span>{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span></li>)}
+            </ul>
+          </>
+        )}
+      </section>
+    )}
+
+    <section class="chapitre" data-ton="prune">
+      <h2 class="titre">{famille ? famille.titre : 'Expertises'}</h2>
+      {famille?.texte && <p class="chapeau">{famille.texte}</p>}
+      <ul class="pile" style="margin-top: 1.5rem">
+        {(famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertises.find((a) => a.id === id)).filter(Boolean).map((a) => (
+          <li><a class="lien" href={u(`/expertises/${a!.id}/`)}>{a!.nom}</a></li>
+        ))}
+      </ul>
+      {cabinet.atouts && cabinet.atouts_intro && (
+        <div style="margin-top: 2.5rem">
+          <p><strong>{cabinet.atouts_intro}</strong></p>
+          <ul class="atouts">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+        </div>
+      )}
+      {site.methode && (
+        <div style="margin-top: 2.5rem">
+          <h3>{fr('Les temps d’une mission')}</h3>
+          <ol class="pile">{site.methode.map((m) => <li>{m.titre}</li>)}</ol>
+        </div>
+      )}
+      {tel && <div class="actions"><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></div>}
+    </section>
+  </PageMarge>
+</Base>

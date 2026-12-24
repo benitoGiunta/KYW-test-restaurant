@@ -1,0 +1,76 @@
+---
+// Fiche : photo principale, enseigne au nom de la réalisation, texte entouré des autres photos.
+import Base from '../../layouts/Base.astro';
+import Vue from '../../components/Vue.astro';
+import Enseigne from '../../components/Enseigne.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Appel from '../../components/Appel.astro';
+import { site, e } from '../../data/site';
+import { libelleType, servicesDe, vignette, enCours } from '../../data/metier';
+import { largeurMax, interieur, conseilType, suiviChantier } from '../../data/gabarit';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Realisation } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+interface Props { r: Realisation }
+const { r } = Astro.props;
+const liste = site.realisations ?? [];
+const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
+const services = servicesDe(r);
+const principale = r.photos?.find((p) => !enCours(p)) ?? r.photos?.[0] ?? null;
+const pleine = principale ? largeurMax(principale) >= 1200 && !interieur(principale) : false;
+const autres = r.photos?.filter((p) => p !== principale) ?? [];
+const nbPhotos = r.photos?.length ?? 0;
+const nbEnCours = r.photos?.filter((p) => enCours(p)).length ?? 0;
+const pris = nbEnCours === 0 ? '' : nbEnCours === nbPhotos ? (nbPhotos > 1 ? ', toutes prises en cours de chantier' : ', prise en cours de chantier') : `, dont ${nbEnCours} prise${nbEnCours > 1 ? 's' : ''} en cours de chantier`;
+const etat = nbPhotos ? fr(`${nbPhotos} photo${nbPhotos > 1 ? 's' : ''}${pris}.`) : null;
+const conseil = conseilType(r.type);
+// Autres chantiers qui partagent un service avec celui-ci.
+const voisines = liste.filter((x) => x.slug !== r.slug && servicesDe(x).some((s) => services.some((t) => t.id === s.id))).slice(0, 4);
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={vignette(r)}
+  description={fr(`${r.titre} : photos et travaux concernés, par ${e.nom}.`)}>
+  {principale && pleine && <Vue src={principale} class="bandeau-photo" sizes="(min-width: 1400px) 1400px, 100vw" titre={false} prioritaire />}
+  <Enseigne titre={r.titre} texte={libelleType(r.type)} />
+  <div class="enveloppe ariane"><FilAriane etapes={ariane} /></div>
+  <section class="section">
+    <div class="enveloppe collage" data-motion="gravite">
+      <div class="collage__texte pile">
+        <h2 class="section__titre">Ce qu’on voit sur ce chantier</h2>
+        {r.texte && <p class="chapeau">{r.texte}</p>}
+        {etat && <p class="vue__sujet">{etat}</p>}
+        {services.length > 0 && (
+          <ul class="lignes">
+            {services.map((s) => (
+              <li><a class="cartouche" href={u(`/services/${s.id}/`)}>{s.nom}</a>{s.inclus && <p class="vue__sujet">{s.inclus.join(', ')}</p>}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {principale && !pleine && <Vue src={principale} sizes="(min-width: 640px) 640px, 100vw" titre={false} prioritaire />}
+      {autres.map((p) => <Vue src={p} sizes="(min-width: 900px) 32vw, 100vw" titre={false} />)}
+    </div>
+  </section>
+  {(suiviChantier || conseil) && (
+    <section class="section fiche-notes">
+      <div class="enveloppe deux">
+        {suiviChantier && <div class="pile"><h2 class="section__titre">{suiviChantier.q}</h2><p class="chapeau">{suiviChantier.r}</p></div>}
+        {conseil && <div class="pile fiche-notes__conseil"><h2 class="fiche-notes__titre">{conseil.titre}</h2><p>{conseil.texte}</p></div>}
+      </div>
+    </section>
+  )}
+  <section class="section fiche-suite">
+    {voisines.length > 0 && (
+      <div class="enveloppe pile">
+        <h2 class="fiche-notes__titre">Mêmes travaux, autres chantiers</h2>
+        <ul class="puces">{voisines.map((v) => <li><a class="cartouche" href={u(`/realisations/${v.slug}/`)}>{v.titre}</a></li>)}</ul>
+      </div>
+    )}
+    {suivante && <p class="enveloppe suite"><a class="bouton" href={u(`/realisations/${suivante.slug}/`)}>{fr(`Chantier suivant : ${suivante.titre}`)}</a></p>}
+  </section>
+  <Appel />
+</Base>

@@ -1,0 +1,23 @@
+---
+// L'anneau : la signature du gabarit. Chaque arc = un contour (secteur, trait fin) et une bande (trait de 26 unités
+// sur l'arc médian, pathLength 1) dont le remplissage suit la variable --r (0 vide, 1 plein ; @property, d03.css).
+// Sans JS et en mouvement réduit, l'anneau est dans son état final (rempli = n) : la classe .est-plein pose --r: 1.
+// La phase 2 pilote les arcs par data-arc (classe .est-plein ou --r en ligne) ; le centre (slot) est horizontal.
+// `courant` marque l'arc de rang `rempli` (le dernier rempli) : la liste des jalons le remplit au passage.
+import { arcs, EPAISSEUR } from '../lib/anneau';
+interface Props { n: number; rempli?: number; coupe?: number | null; numeros?: boolean; ouverture?: number; label?: string | null; courant?: boolean; class?: string }
+const { n, rempli = n, coupe = null, numeros = false, ouverture = 0, label = null, courant = false, class: classe = '' } = Astro.props;
+const liste = arcs(n, coupe, ouverture);
+---
+<div class:list={['anneau', classe]} data-anneau>
+  <svg viewBox="0 0 200 200" role={label ? 'img' : undefined} aria-label={label ?? undefined} aria-hidden={label ? undefined : 'true'} focusable="false">
+    {liste.map((a, i) => (
+      <g class:list={['anneau__seg', { 'est-plein': i < rempli, 'anneau__seg--courant': courant && i === rempli - 1 }]} data-arc={i + 1} style={`--i:${i}`}>
+        <path class="anneau__bande" d={a.m} pathLength="1" stroke-width={EPAISSEUR} />
+        <path class="anneau__contour" d={a.d} fill-rule="evenodd" />
+        {numeros && <text x={a.num[0]} y={a.num[1]} text-anchor="middle" dominant-baseline="central">{i + 1}</text>}
+      </g>
+    ))}
+  </svg>
+  <div class="anneau__centre"><slot /></div>
+</div>

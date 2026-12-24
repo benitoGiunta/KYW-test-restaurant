@@ -1,0 +1,43 @@
+---
+// /proposition : parcours V2, choix de la situation en bandes, avertissement de confidentialité.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel } from '../data/site';
+import { champsBandes } from '../data/situations';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const champs = champsBandes('V2');
+const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') }];
+---
+<Base title="Demander une proposition" type="contact" ariane={ariane}
+  description={fr(`Décrivez votre projet de vente, de reprise ou de financement et demandez au cabinet ${e.nom} une proposition de mission.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Demander une proposition écrite')}</h1>
+      <p class="chapeau">{fr('Vous avez un projet assez avancé pour le décrire ? Dites-nous la situation, la taille de la société et ce que vous attendez de nous.')}</p>
+      <p class="alerte"><strong>{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</strong></p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe colonnes-contact">
+      <div class="choix-bandes">
+        {champs.length > 0 && <Formulaire champs={champs} envoyer="Envoyer ma demande de proposition" />}
+        <MentionDonnees />
+        <p><a class="lien" href={u('/contact/')}>Préférer un premier entretien</a></p>
+      </div>
+      <aside class="pile" aria-label="Ce qui nous aide à répondre">
+        <h2 class="section__titre">{fr('Ce qui nous aide')}</h2>
+        <ul class="atouts">
+          <li>{fr('Le rôle que vous tenez dans l’entreprise aujourd’hui.')}</li>
+          <li>{fr('La forme que vous imaginez : vente, achat, passage de témoin ou apport de capital.')}</li>
+          <li>{fr('L’échéance que vous avez en tête, même approximative.')}</li>
+          <li>{fr('Si une aide publique vous intéresse, cochez-le : la question se pose tôt.')}</li>
+        </ul>
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+      </aside>
+    </div>
+  </section>
+</Base>

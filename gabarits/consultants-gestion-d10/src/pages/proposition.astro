@@ -1,0 +1,43 @@
+---
+// /proposition : parcours V2 en formulaire de rapport numéroté, avertissement en note de marge.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import Entoure from '../components/rapport/Entoure.astro';
+import Renvoi from '../components/rapport/Renvoi.astro';
+import { site, e, tel, parcours } from '../data/site';
+import { cabinet, consultants } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V2');
+const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') }];
+const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.porte_sur) ?? null;
+---
+<Base title="Demander une proposition" type="contact" ariane={ariane}
+  description={fr(`Décrivez votre besoin en finance d’entreprise au cabinet ${e.nom} et demandez une proposition de mission.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Demander une proposition</h1>
+      <p class="chapeau">{fr('Remplissez la demande dans l’ordre : qui vous êtes, ce qui vous occupe, puis ce que vous en attendez. Quelques phrases suffisent pour commencer, sans pièce jointe ni chiffre sensible.')}<Renvoi n={1} /></p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe">
+      <div class="marge">
+        <div class="encadre formulaire--numerote">
+          {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander une proposition" />}
+          <MentionDonnees />
+        </div>
+        <aside class="note" id="note-1" aria-label="Avant d’envoyer">
+          <p><Entoure>Confidentialité</Entoure></p>
+          <p><cite>{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</cite></p>
+          {expert && cabinet.labellisation_cheques?.preuve && <p>{`${expert.nom}, ${expert.role?.toLowerCase()}.`} {cabinet.labellisation_cheques.preuve}</p>}
+          {tel && <p><a class="lien" href={tel.href}>{tel.texte}</a></p>}
+          <p><a class="lien" href={u('/contact/')}>Demander plutôt un entretien</a></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</Base>

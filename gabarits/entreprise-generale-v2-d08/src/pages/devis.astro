@@ -1,0 +1,46 @@
+---
+// Devis en fiche technique : champs numérotés comme des repères, plans et photos mis en évidence, contact direct.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, tel, parcoursPrincipal, adresseLigne } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcoursPrincipal();
+const ariane = [{ libelle: 'Devis', href: u('/devis/') }];
+const adresse = adresseLigne();
+---
+<Base title="Décrire mon projet" type="contact" ariane={ariane}
+  description={fr(`Demandez un devis à l'équipe ${de(e.nom)} : type de travaux, commune, surface, budget et échéance.`)}>
+  <section class="section">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="section__tete">
+        <h1>{fr('Décrire mon projet')}</h1>
+        <p class="chapeau">{fr('Type de travaux, commune, ce qui doit changer : chaque case précise le chiffrage.')}</p>
+      </div>
+      <div class="regard">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de devis" photosEnReponse />}
+        <aside class="pile" aria-label="Autres moyens de contact">
+          {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+          {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+          {adresse && <address>{adresse}</address>}
+          <Horaires />
+        </aside>
+      </div>
+    </div>
+  </section>
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Après votre demande')}</h2>
+        <ol class="fiches">
+          {site.methode.map((m, i) => (
+            <li class="fiche"><p class="etiquette">Étape {i + 1}</p><h3>{m.titre}</h3>{m.texte && <p>{m.texte}</p>}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+</Base>

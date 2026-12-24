@@ -1,0 +1,60 @@
+---
+// Page d'un service : ce qui est compris, photo, réalisations liées (actifs.json → services), méthode.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import CarteRealisation from '../../components/CarteRealisation.astro';
+import Methode from '../../components/Methode.astro';
+import { site, e } from '../../data/site';
+import { legende, realisationsDe } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Service } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+interface Props { s: Service }
+const { s } = Astro.props;
+const liees = realisationsDe(s);
+const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
+---
+<Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} par ${e.nom} : ce qui est compris, des photos de réalisations et la demande de devis.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{s.nom}</h1>
+      {s.resume && <p class="chapeau">{s.resume}</p>}
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe grille">
+      <div class="pile">
+        {s.inclus && (
+          <>
+            <h2 class="section__titre">Compris</h2>
+            <ul class="pile">{s.inclus.map((i) => <li>{i}</li>)}</ul>
+          </>
+        )}
+        {s.prix && <p><strong>{s.prix}</strong></p>}
+        <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Demander un devis</a></div>
+      </div>
+      {s.photo && (
+        <figure>
+          <div class="cadre"><Photo src={s.photo} sizes="(min-width: 1024px) 560px, 100vw" prioritaire /></div>
+          <figcaption class="chapeau">{legende(s.photo)}</figcaption>
+        </figure>
+      )}
+    </div>
+  </section>
+  {liees.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">Réalisations liées</h2>
+        <ul class="grille">{liees.map((r) => <CarteRealisation r={r} avecTexte />)}</ul>
+      </div>
+    </section>
+  )}
+  <Methode />
+</Base>

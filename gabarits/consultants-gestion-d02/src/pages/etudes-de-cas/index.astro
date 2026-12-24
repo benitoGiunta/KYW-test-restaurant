@@ -1,0 +1,58 @@
+---
+// /etudes-de-cas : les neuf chemises à plat en grille ; chacune se déplie en double page (pas de page par cas).
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Chemise from '../../components/Chemise.astro';
+import Appels from '../../components/Appels.astro';
+import { e } from '../../data/site';
+import { references, expertise } from '../../data/metier';
+import { voix } from '../../data/voix';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Les dossiers', href: u('/etudes-de-cas/') }];
+---
+<Base title="Les dossiers" type="liste" ariane={ariane}
+  description={fr(`Les opérations accompagnées par ${e.nom} : contexte, intervention et suite de chaque dossier de transmission, de reprise ou de levée de fonds.`)}>
+  <section class="section tete">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <h1>{voix.etudes.titre}</h1>
+      <p class="chapeau">{voix.etudes.intro}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe">
+      <div class="a-plat">
+        {references.map((r, i) => (
+          <details class="plat" id={r.id} open={i === 0}>
+            <summary>
+              <span class="plat__onglet">{r.client}</span>
+              <span class="plat__face">
+                <h2>{r.titre}</h2>
+                <span class="plat__meta">{[r.expertise ? expertise(r.expertise)?.nom : null, r.secteur].filter(Boolean).join(', ')}</span>
+                <span class="plat__geste">{voix.etudes.lire}</span>
+              </span>
+            </summary>
+            <Chemise dossier={r} niveau={3} onglet={false} />
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe">
+      <Appels />
+    </div>
+  </section>
+
+  <script>
+    const ouvrir = () => {
+      const cible = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+      if (cible instanceof HTMLDetailsElement) { cible.open = true; cible.scrollIntoView(); }
+    };
+    addEventListener('hashchange', ouvrir);
+    ouvrir();
+  </script>
+</Base>

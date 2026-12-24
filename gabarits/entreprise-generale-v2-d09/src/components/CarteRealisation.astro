@@ -1,0 +1,22 @@
+---
+// Vignette d'une réalisation : photo terminée de préférence, titre lié à la fiche, type.
+import Photo from './Photo.astro';
+import { libelleType, vignette } from '../data/metier';
+import type { Realisation } from '../data/types';
+import { u } from '../lib/url';
+interface Props { r: Realisation; niveau?: 2 | 3; prioritaire?: boolean; avecTexte?: boolean }
+const { r, niveau = 3, prioritaire = false, avecTexte = false } = Astro.props;
+const H = `h${niveau}` as 'h2' | 'h3';
+const photo = vignette(r);
+---
+<li class="pile">
+  {photo && <div class="cadre"><Photo src={photo} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" prioritaire={prioritaire} /></div>}
+  <H><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></H>
+  {r.type && <p class="chapeau">{libelleType(r.type)}</p>}
+  {avecTexte && r.texte && <p>{r.texte}</p>}
+</li>
+
+<style>
+  /* Cible tactile d'au moins 24 px pour le titre lié. */
+  h2 a, h3 a { display: inline-block; min-height: 24px; }
+</style>

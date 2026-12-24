@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Feuille from '../components/Feuille.astro';
+import Rubrique from '../components/Rubrique.astro';
+import Coche from '../components/Coche.astro';
+import Horaires from '../components/Horaires.astro';
+import Cloture from '../components/Cloture.astro';
+import { site, e, tel, adresseLigne } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+const adresse = adresseLigne();
+const reponse = (motif: RegExp) => site.faq?.find((q) => motif.test(q.q))?.r ?? null;
+const ou = reponse(/intervenez/i);
+const joindre = reponse(/joindre/i);
+const suivi = reponse(/suit le chantier/i);
+---
+<Base title="Zone d’intervention" type="page" ariane={ariane}
+  description={fr(`Les secteurs où ${e.nom} intervient, l'adresse de son siège et ses horaires.`)}>
+  <Feuille piece="Secteurs desservis" ariane={ariane}>
+    <div class="titre-page">
+      <h1>Zone d’intervention</h1>
+      {ou && <p class="chapeau">{ou}</p>}
+    </div>
+    <div class="suite">
+      {site.zone?.communes && (
+        <Rubrique num="01" libelle="Secteurs">
+          <ul class="cases">{site.zone.communes.map((c) => <li><Coche /><span>{c}</span></li>)}</ul>
+        </Rubrique>
+      )}
+      {adresse && (
+        <Rubrique num="02" libelle="Adresse" coche>
+          <address class="valeur">{adresse}</address>
+        </Rubrique>
+      )}
+      {site.horaires && (
+        <Rubrique num="03" libelle="Horaires" coche>
+          <Horaires titre={null} />
+          {joindre && <p class="detail">{joindre}</p>}
+        </Rubrique>
+      )}
+      {(tel || e.email) && (
+        <Rubrique num="04" libelle="Joindre" coche>
+          {tel && <p class="valeur"><a class="lien" href={tel.href}>{tel.texte}</a></p>}
+          {e.email && <p class="detail"><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        </Rubrique>
+      )}
+      {site.services && (
+        <Rubrique num="05" libelle="Travaux assurés">
+          <ul class="cases">{site.services.map((s) => <li><Coche /><div><a href={u(`/services/${s.id}/`)}>{s.nom}</a>{s.resume && <p class="detail">{s.resume}</p>}</div></li>)}</ul>
+        </Rubrique>
+      )}
+      {suivi && (
+        <Rubrique num="06" libelle="Sur le chantier" coche>
+          <p>{suivi}</p>
+        </Rubrique>
+      )}
+    </div>
+    <div class="partie"><Cloture /></div>
+  </Feuille>
+</Base>

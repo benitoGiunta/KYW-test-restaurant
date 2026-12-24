@@ -1,0 +1,57 @@
+---
+// L'entreprise : le cartouche de légende agrandi à la page (identité, capacités), équipe en lignes, engagements.
+import Base from '../layouts/Base.astro';
+import Personne from '../components/Personne.astro';
+import FilAriane from '../components/FilAriane.astro';
+import { site, e } from '../data/site';
+import { capacites, capacitesDepuis, experienceFondateur, fondateur } from '../data/metier';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
+const inscription = site.certifications?.find((g) => /BCE/.test(g.nom)) ?? null;
+const capa = site.certifications?.find((g) => /capacit/i.test(g.nom)) ?? null;
+const sources = [...new Set([inscription?.preuve, capa?.preuve].filter(Boolean))] as string[];
+const suivi = site.faq?.find((q) => /suit le chantier/i.test(q.q))?.r ?? null;
+const faits = [['Entreprise', e.nom], ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva]].filter((f): f is [string, string] => Boolean(f[1]));
+---
+<Base title="L’entreprise" type="a-propos" ariane={ariane}
+  description={fr(`Qui fait les travaux chez ${e.nom} : le fondateur, l'équipe, les engagements et les inscriptions officielles.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('L’entreprise, en clair')}</h1>
+      {fondateur && experienceFondateur && <p class="chapeau">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d'expérience.`)}</p>}
+      <dl class="plan plan--page">
+        {faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        {inscription?.detail && <div class="plan__large"><dt>{inscription.nom}</dt><dd>{inscription.detail}</dd></div>}
+        {capacites.length > 0 && (
+          <div class="plan__large">
+            <dt>{fr(`Capacités ${capacitesDepuis?.toLowerCase() ?? 'enregistrées'}`)}</dt>
+            <dd><ul>{capacites.map((c) => <li>{c}</li>)}</ul></dd>
+          </div>
+        )}
+        {sources.length > 0 && <div class="plan__large plan__source"><dt>Source</dt><dd>{sources.map((x) => fr(x)).join(' · ')}</dd></div>}
+      </dl>
+    </div>
+  </section>
+  {site.equipe && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Sur le chantier')}</h2>
+        {suivi && <p class="chapeau situation__texte">{fr(suivi)}</p>}
+        <ul class="pile">{site.equipe.map((p) => <Personne personne={p} as="li" />)}</ul>
+      </div>
+    </section>
+  )}
+  {site.engagements && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Ce que nous tenons')}</h2>
+        <ol class="fiches">
+          {site.engagements.map((g) => <li class="fiche"><h3>{g.titre}</h3>{g.texte && <p>{g.texte}</p>}</li>)}
+        </ol>
+        <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a></div>
+      </div>
+    </section>
+  )}
+</Base>

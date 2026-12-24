@@ -1,0 +1,95 @@
+---
+// Héros : les quatre bandes de situation. Choisir une bande la déploie et réduit les autres à un filet ;
+// flèches haut/bas pour passer d'une bande à l'autre, Échap pour revenir aux quatre. Sans JS : tout est déplié.
+import Deroule from './Deroule.astro';
+import { situations, couleur, question } from '../data/situations';
+import { transactionsDe, referencesDe } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+---
+<div class="bandes" data-bandes>
+  {situations.map((x) => {
+    const ops = transactionsDe(x.id);
+    const secteurs = [...new Set(ops.map((t) => t.secteur).filter(Boolean))].slice(0, 6);
+    const cas = referencesDe(x.id);
+    return (
+      <div class="bande" data-bande data-couleur={couleur(x.id)} data-besoin={x.nom}>
+        <h2 class="bande__tete">
+          <button type="button" class="bande__bouton" id={`bande-${x.id}`} aria-expanded="false" aria-controls={`panneau-${x.id}`}>
+            <span class="bande__nom">{x.nom}</span>
+            <span class="bande__question">{question(x)}</span>
+          </button>
+        </h2>
+        <div class="bande__panneau" id={`panneau-${x.id}`} role="region" aria-labelledby={`bande-${x.id}`}>
+          <div class="bande__suite">
+            {x.deroule && x.deroule.length > 0 && <Deroule lignes={x.deroule} />}
+            {ops.length > 0 && (
+              <div class="bande__ops">
+                <h3>{fr(`${ops.length} opérations de ce type au registre`)}</h3>
+                {secteurs.length > 0 && <ul class="etiquettes">{secteurs.map((s) => <li>{s}</li>)}</ul>}
+              </div>
+            )}
+            {cas.length > 0 && <p class="bande__cas">{fr(cas.length > 1 ? 'Études de cas :' : 'Étude de cas :')} {cas.slice(0, 3).map((r, i) => <>{i > 0 && ', '}<a href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></>)}</p>}
+            <p><a class="lien" href={u(`/expertises/${x.id}/`)}>{fr(`Tout sur ${x.nom.charAt(0).toLowerCase()}${x.nom.slice(1)}`)}</a></p>
+          </div>
+          <div class="bande__entretien">
+            <p class="bande__invite">{fr('Parlons-en : la situation est déjà indiquée, vous pouvez la changer.')}</p>
+            <div data-hote></div>
+          </div>
+        </div>
+      </div>
+    );
+  })}
+  <p class="bandes__retour" hidden><button type="button" class="lien" data-retour>Revoir les quatre situations</button></p>
+</div>
+
+<script>
+  // Le formulaire unique (#entretien en bas de page) se déplace dans la bande ouverte.
+  const racine = document.querySelector<HTMLElement>('[data-bandes]');
+  if (racine) {
+    const heros = racine.closest<HTMLElement>('.heros')!;
+    const bandes = [...racine.querySelectorAll<HTMLElement>('[data-bande]')];
+    const boutons = bandes.map((b) => b.querySelector<HTMLButtonElement>('.bande__bouton')!);
+    const retour = racine.querySelector<HTMLElement>('.bandes__retour')!;
+    const forme = document.querySelector<HTMLElement>('[data-entretien]');
+    const foyer = forme?.parentElement ?? null;
+
+    const ouvrir = (i: number) => {
+      bandes.forEach((b, k) => {
+        b.classList.toggle('est-ouverte', k === i);
+        b.classList.toggle('est-filet', i >= 0 && k !== i);
+        boutons[k].setAttribute('aria-expanded', String(k === i));
+      });
+      heros.classList.toggle('a-choisi', i >= 0);
+      retour.hidden = i < 0;
+      if (!forme || !foyer) return;
+      const hote = i >= 0 ? bandes[i].querySelector<HTMLElement>('[data-hote]')! : foyer;
+      hote.append(forme);
+      const s = forme.querySelector<HTMLSelectElement>('select[name="besoin"]');
+      if (s && i >= 0) s.value = bandes[i].dataset.besoin!;
+    };
+
+    boutons.forEach((bouton, i) => {
+      bouton.addEventListener('click', () => {
+        const fermer = bouton.getAttribute('aria-expanded') === 'true';
+        ouvrir(fermer ? -1 : i);
+        if (!fermer) requestAnimationFrame(() => bandes[i].scrollIntoView({ block: 'start' }));
+      });
+      bouton.addEventListener('keydown', (ev) => {
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+          ev.preventDefault();
+          const k = (i + (ev.key === 'ArrowDown' ? 1 : -1) + bandes.length) % bandes.length;
+          if (heros.classList.contains('a-choisi')) ouvrir(k);
+          boutons[k].focus();
+        }
+      });
+    });
+    racine.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape' || !heros.classList.contains('a-choisi')) return;
+      const i = bandes.findIndex((b) => b.classList.contains('est-ouverte'));
+      ouvrir(-1);
+      boutons[i]?.focus();
+    });
+    retour.querySelector('button')!.addEventListener('click', () => { ouvrir(-1); boutons[0].focus(); });
+  }
+</script>

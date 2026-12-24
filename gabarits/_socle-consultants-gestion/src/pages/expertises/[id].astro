@@ -1,0 +1,110 @@
+---
+// /expertises/[id] : résumé, déroulé, références et registre du même type, méthode. Une expertise peu documentée
+// reste courte : aucun texte de remplissage.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, e } from '../../data/site';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe, premierEntretien } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return expertises.map((x) => ({ params: { id: x.id } }));
+}
+const x = expertise(Astro.params.id!)!;
+const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
+const voisines = (famille?.expertises ?? []).filter((id) => id !== x.id).map((id) => expertise(id)).filter(Boolean);
+const refs = referencesDe(x.id);
+const ops = transactionsDe(x.id);
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
+---
+<Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
+  description={fr(`${x.nom} : l’accompagnement du cabinet ${e.nom}, conseil en transmission et finance d’entreprise. Premier entretien sans engagement.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{x.nom}</h1>
+      {x.resume && <p class="chapeau">{x.resume}</p>}
+      {famille?.texte && <p>{famille.texte}</p>}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+        <a class="bouton" href={u('/proposition/')}>Demander une proposition</a>
+      </div>
+    </div>
+  </section>
+
+  {x.deroule && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">Le déroulé</h2>
+        <ol class="pile">{x.deroule.map((d) => <li>{d}</li>)}</ol>
+      </div>
+    </section>
+  )}
+
+  {refs.length > 0 && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">Références</h2>
+        <ul class="grille">
+          {refs.map((r) => (
+            <li class="pile" data-motion>
+              <h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.titre}</a></h3>
+              <p>{[r.secteur, r.annee].filter(Boolean).join(', ')}</p>
+              {r.intervention && <p>{r.intervention}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {ops.length > 0 && (
+    <section class="section">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr(`${ops.length} opérations au registre`)}</h2>
+        <ul class="pile">
+          {ops.map((t) => <li>{t.titre}<br /><span>{[t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe grille">
+      {cabinet.approche && (
+        <div class="pile">
+          <h2 class="section__titre">L’approche</h2>
+          {cabinet.approche.map((p) => <p>{p}</p>)}
+        </div>
+      )}
+      {site.methode && (
+        <div class="pile">
+          <h2 class="section__titre">La méthode</h2>
+          <ol class="pile">{site.methode.map((m) => <li>{m.titre}</li>)}</ol>
+        </div>
+      )}
+      {cabinet.atouts && cabinet.atouts_intro && (
+        <div class="pile">
+          <h2 class="section__titre">{cabinet.atouts_intro}</h2>
+          <ul class="pile">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe pile">
+      {cabinet.contact_invitation && <h2 class="section__titre">{cabinet.contact_invitation.titre}</h2>}
+      {cabinet.contact_invitation?.phrase && <p>{cabinet.contact_invitation.phrase}</p>}
+      {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+      <p><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></p>
+      {voisines.length > 0 && (
+        <>
+          <h3>{fr(`Aussi dans « ${famille!.titre} »`)}</h3>
+          <ul class="pile">{voisines.map((v) => <li><a class="lien" href={u(`/expertises/${v!.id}/`)}>{v!.nom}</a></li>)}</ul>
+        </>
+      )}
+    </div>
+  </section>
+</Base>

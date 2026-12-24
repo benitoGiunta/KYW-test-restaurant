@@ -1,0 +1,59 @@
+---
+// /expertises : les deux familles, puis la mosaïque des huit expertises et de deux cases chiffres.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e } from '../../data/site';
+import { cabinet, expertises, transactionsDe } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }];
+const famille = (id: string) => cabinet.familles_services?.find((f) => f.expertises.includes(id))?.titre ?? null;
+// Après la 1re et la 4e case : le compte des opérations de ce type.
+const comptes: Record<number, { n: number; libelle: string; span: number }> = {
+  0: { n: transactionsDe('cession').length, libelle: 'cessions au registre du cabinet', span: 3 },
+  3: { n: transactionsDe('levee-de-fonds').length, libelle: 'levées de fonds au registre du cabinet', span: 3 },
+};
+const largeurs = [5, 4, 6, 6, 5, 4, 6, 6];
+---
+<Base title="Expertises" type="liste" ariane={ariane}
+  description={fr(`Cession, acquisition, transmission familiale, levée de fonds et conseil financier : les huit expertises du cabinet ${e.nom}.`)}>
+  <div class="enveloppe entete-page pile">
+    <FilAriane etapes={ariane} />
+    <h1>Huit expertises</h1>
+    <p class="chapeau">{fr('Partez de votre question. Chaque case mène à la façon dont on la traite.')}</p>
+  </div>
+  <section class="section">
+    <div class="enveloppe pile">
+      {cabinet.familles_services && (
+        <div class="cases">
+          {cabinet.familles_services.map((f) => <div style="--n:6"><h2>{f.titre}</h2>{f.texte && <p>{f.texte}</p>}</div>)}
+        </div>
+      )}
+      <ul class="cases">
+        {expertises.map((x, i) => (
+          <>
+            <li class="pile" style={`--n:${largeurs[i] ?? 4}`}>
+              <p class="case__libelle">{famille(x.id)}</p>
+              <h3><a href={u(`/expertises/${x.id}/`)}>{x.nom}</a></h3>
+              {x.resume && <p>{x.resume}</p>}
+              {x.deroule?.map((d) => <p class="case__libelle">{d}</p>)}
+            </li>
+            {comptes[i] && comptes[i].n > 0 && (
+              <li class="cases__or compte" style={`--n:${comptes[i].span}`}>
+                <span class="case__valeur">{comptes[i].n}</span><span>{fr(comptes[i].libelle)}</span>
+              </li>
+            )}
+          </>
+        ))}
+      </ul>
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .compte { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; }
+  h3 a { display: inline-flex; min-height: 32px; align-items: center; }
+</style>

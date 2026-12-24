@@ -1,0 +1,150 @@
+---
+// Accueil : h1, mosaïque des onze et des cinq chiffres, bande des chiffres, familles, cas, bureaux, invitation.
+// Phase 2 : épingler [data-mosaique] (Flip), agrandir [data-chiffre="operations"], réunir les [data-chiffre] dans [data-bande].
+import Base from '../layouts/Base.astro';
+import CaseChiffre from '../components/CaseChiffre.astro';
+import CasePortrait from '../components/CasePortrait.astro';
+import { e, tel } from '../data/site';
+import { cabinet, consultants, references, expertise, premierEntretien } from '../data/metier';
+import { chiffres } from '../data/chiffres';
+import { fr, a } from '../lib/fr';
+import { u } from '../lib/url';
+
+const metier = 'Consultants en transmission d’entreprise';
+const titre = fr(e.adresse?.commune ? `${metier} ${a(e.adresse.commune)}` : metier);
+const enLettres: Record<number, string> = { 7: 'sept', 11: 'Onze' };
+const accroche = fr(`${enLettres[consultants.length] ?? consultants.length} personnes, ${enLettres[cabinet.bureaux?.length ?? 0] ?? cabinet.bureaux?.length} bureaux, un métier : la cession et la finance des PME.`);
+// Maxime Claes (photo d'ouverture du cahier) en tête, le reste dans l'ordre du dossier.
+const equipe = [...consultants].sort((x, y) => Number(y.id === 'maxime-claes') - Number(x.id === 'maxime-claes'));
+const P = (i: number) => equipe[i];
+const lignes: Record<string, string> = {
+  Transactions: 'Vendre, reprendre, transmettre ou ouvrir le capital : on tient le dossier avec vous.',
+  'Conseil financier': 'Valeur, montage et chiffres de gestion, pour décider les yeux ouverts.',
+};
+const spans = [8, 4, 4, 8, 4, 4, 4, 6, 6];
+---
+<Base title={titre} type="accueil" image={P(0)?.photo} description={fr(`${titre} : ${e.nom} accompagne la cession, la reprise et le financement des PME. Premier entretien ${premierEntretien ?? ''}.`)}>
+  <div class="ouverture mosaique">
+    <h1>{titre}</h1>
+    <p class="ouverture__chapeau">{accroche}</p>
+  </div>
+
+  <section class="equipe-chiffres mosaique" aria-label={fr('L’équipe et les chiffres du cabinet')} data-mosaique>
+    <ul class="mo">
+      <CasePortrait consultant={P(0)} prioritaire />
+      <CaseChiffre id="fondation" />
+      <CasePortrait consultant={P(1)} />
+      <CaseChiffre id="bureaux" />
+      <CasePortrait consultant={P(2)} />
+      <CasePortrait consultant={P(3)} />
+      <li class="case case--action">
+        <a class="case__lien" href={u('/contact/')}>
+          <span class="case__appel">Demander un entretien</span>
+          {premierEntretien && <span>{fr(`Vous avez une cession ou une reprise en tête ? Le premier entretien est ${premierEntretien}.`)}</span>}
+          <span class="case__suite">{fr('Prendre contact →')}</span>
+        </a>
+      </li>
+      <CasePortrait consultant={P(4)} />
+      <CaseChiffre id="operations" />
+      <CasePortrait consultant={P(5)} />
+      <CaseChiffre id="fusacq" />
+      <CasePortrait consultant={P(6)} />
+      <CasePortrait consultant={P(7)} />
+      <CaseChiffre id="expertises" />
+      {equipe.slice(8).map((c) => <CasePortrait consultant={c} />)}
+    </ul>
+  </section>
+
+  <section class="section bilan" aria-labelledby="bilan-titre">
+    <div class="mosaique">
+      <h2 class="section__titre" id="bilan-titre">{fr('Le cabinet en cinq chiffres')}</h2>
+      <ul class="bande" data-bande>
+        {chiffres.map((c) => <li data-chiffre={c.id}><span class="case__valeur">{c.valeur}</span><span class="case__libelle">{c.long}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  {cabinet.familles_services && (
+    <section class="section" aria-labelledby="familles-titre">
+      <div class="enveloppe pile">
+        <h2 class="section__titre" id="familles-titre">{fr('Deux façons de vous épauler')}</h2>
+        <div class="familles">
+          {cabinet.familles_services.map((f) => (
+            <div class="famille">
+              <h3>{f.titre}</h3>
+              {lignes[f.titre] && <p>{fr(lignes[f.titre])}</p>}
+              <ul>{f.expertises.map((id) => <li><a href={u(`/expertises/${id}/`)}>{expertise(id)?.nom}<span aria-hidden="true">→</span></a></li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {references.length > 0 && (
+    <section class="section" aria-labelledby="cas-titre">
+      <div class="enveloppe pile">
+        <h2 class="section__titre" id="cas-titre">{fr('Ils nous ont confié leur dossier')}</h2>
+        <ul class="cases">
+          {references.map((r, i) => (
+            <li class:list={['cas', { 'cases__or': i === 3 }]} style={`--n:${spans[i] ?? 4}`}>
+              <a href={u(`/etudes-de-cas/#${r.id}`)}>
+                <span class="cas__client">{r.client}</span>
+                <span>{[expertise(r.expertise)?.nom, r.annee].filter(Boolean).join(', ')}</span>
+                <span class="cas__secteur">{r.secteur}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {cabinet.bureaux && (
+    <section class="section" aria-labelledby="bureaux-titre">
+      <div class="enveloppe pile">
+        <h2 class="section__titre" id="bureaux-titre">{fr('Près de chez vous')}</h2>
+        <ul class="bureaux">
+          {cabinet.bureaux.map((b) => <li><strong>{b.nom}</strong><span>{b.localite}</span></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section invitation">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{cabinet.contact_invitation?.titre ?? fr('Parlons de votre projet')}</h2>
+      {cabinet.contact_invitation?.texte && <p class="chapeau">{cabinet.contact_invitation.texte}</p>}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ouverture { display: grid; align-content: center; gap: calc(var(--u) * 1.5); padding-block: calc(var(--u) * 3) calc(var(--u) * 2); }
+  .ouverture h1 { max-width: 22ch; }
+  .ouverture__chapeau { font-size: var(--t-m); color: var(--c-discret); }
+  /* 1440×900 : titre puis exactement deux rangées entières de cases de 200 px. */
+  @media (min-width: 1200px) and (min-height: 820px) { .ouverture { min-height: clamp(16rem, 100svh - var(--entete-h) - 536px, 22rem); } .ouverture h1 { max-width: 22ch; } }
+  .case__lien { display: flex; flex-direction: column; justify-content: space-between; gap: var(--u); height: 100%; text-decoration: none; }
+  .case__lien:focus-visible { outline-color: var(--c-sur-accent); outline-offset: -2px; }
+  .case__lien:hover .case__suite { text-decoration-thickness: 3px; }
+  .bilan .section__titre { margin-bottom: calc(var(--u) * 3); }
+  .familles { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 5); }
+  @media (min-width: 800px) { .familles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .famille { display: grid; gap: var(--u); align-content: start; }
+  .famille h3 { font-size: var(--t-l); }
+  .famille a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 56px; border-top: 1px solid var(--c-ligne); font-family: var(--f-titre); font-size: var(--t-m); text-decoration: none; }
+  .famille a:hover, .famille a:focus-visible { color: var(--c-accent); }
+  .cas { padding: 0 !important; }
+  .cas a { display: grid; gap: 0.35rem; align-content: space-between; height: 100%; min-height: 9rem; padding: 1.25rem; text-decoration: none; }
+  .cas a:hover .cas__client, .cas a:focus-visible .cas__client { text-decoration: underline; }
+  .cas__client { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.15; }
+  .cas__secteur { font-size: var(--t-petit); }
+  .bureaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 1.5rem 1rem; }
+  .bureaux li { display: grid; align-content: start; gap: 0.25rem; border-top: 2px solid var(--c-accent); padding-top: 0.75rem; }
+  .bureaux span { font-size: var(--t-petit); color: var(--c-discret); }
+</style>

@@ -1,0 +1,57 @@
+---
+// Les réalisations rangées par matière dominante ; chaque groupe sur sa teinte, sa tuile en en-tête.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Vue from '../../components/Vue.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, e } from '../../data/site';
+import { libelleType } from '../../data/metier';
+import { MATIERES, principale, teinteRealisation } from '../../data/matieres';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+const groupes = MATIERES.map((m) => ({ ...m, liste: (site.realisations ?? []).filter((r) => teinteRealisation(r) === m.id) })).filter((g) => g.liste.length);
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+---
+<Base title="Réalisations" type="realisation" ariane={ariane} teintePied={groupes.at(-1)?.id}
+  description={fr(`Les réalisations ${de(e.nom)} rangées par matière : brique, pierre bleue, bois et carrelage, avec leurs photos de chantier.`)}>
+  <section class="section">
+    <div class="enveloppe mesure pile">
+      <FilAriane etapes={ariane} />
+      <h1>Réalisations par matière</h1>
+      <p>{fr('Choisissez ce que vous aimeriez voir chez vous, puis ouvrez le chantier.')}</p>
+      <ul class="actions">{groupes.map((g) => <li><a class="bouton" data-teinte={g.id} href={`#${g.id}`}>{g.nom}</a></li>)}</ul>
+    </div>
+  </section>
+  {groupes.map((g) => (
+    <section class="section" data-teinte={g.id} id={g.id}>
+      <div class="enveloppe">
+        <div class="matiere__tete">
+          <h2 class="matiere__mot">{g.nom}</h2>
+          <ol class="matiere__sommaire">{g.liste.map((r) => <li><a href={u(`/realisations/${r.slug}/`)}>{r.titre}</a></li>)}</ol>
+          <span class="matiere__cadre" aria-hidden="true"><Photo src={principale(g.liste[0])} alt="" sizes="(min-width: 800px) 40vw, 100vw" /></span>
+        </div>
+        <ul class="photos">
+          {g.liste.map((r) => {
+            const p = principale(r);
+            return (
+              <li class="pile" style="text-align:center" data-motion>
+                <h3 class="texte-large">{r.titre}</h3>
+                {r.type && <p style="margin-inline:auto">{libelleType(r.type)}</p>}
+                {p && <Vue src={p} sizes="(min-width: 800px) 45vw, 100vw" />}
+                {r.texte && <p style="margin-inline:auto">{r.texte}</p>}
+                <p style="margin-inline:auto"><a class="lien" href={u(`/realisations/${r.slug}/`)}>Voir le chantier<span class="sr-only">&nbsp;: {r.titre}</span></a></p>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  ))}
+  <section class="section">
+    <div class="enveloppe mesure pile">
+      <h2 class="section__titre">{fr('Une matière en tête ?')}</h2>
+      <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>Demander un devis</a></div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,43 @@
+---
+// Réalisations groupées par partie de la maison : chaque groupe s'ouvre sur la maison, sa partie remplie.
+import Base from '../../layouts/Base.astro';
+import Maison from '../../components/Maison.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import CarteRealisation from '../../components/CarteRealisation.astro';
+import { e } from '../../data/site';
+import { GROUPES, realisation } from '../../data/parties';
+import { vignette } from '../../data/metier';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const groupes = GROUPES.map((g) => ({ ...g, liste: g.fiches.map(realisation).filter((r) => r !== null) }));
+const premiere = groupes[0]?.liste[0];
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={premiere ? vignette(premiere) : null}
+  description={fr(`Les réalisations ${de(e.nom)} en photos, rangées par partie de la maison : gros œuvre, toiture et façade, intérieur, extérieur.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Réalisations</h1>
+      <p class="chapeau">{fr('Cherchez la partie de votre maison : les photos, chantiers finis ou encore ouverts, sont rangées dessous.')}</p>
+      <ul class="actions">{groupes.map((g) => <li><a class="bouton" href={`#${g.id}`}>{g.nom}</a></li>)}</ul>
+    </div>
+  </section>
+  {groupes.map((g, i) => (
+    <section class="section" id={g.id}>
+      <div class="enveloppe">
+        <div class="groupe__tete">
+          <Maison actives={g.parties} class="groupe__maison" />
+          <h2 class="section__titre">{g.nom}</h2>
+        </div>
+        <ul class="cartes-photo">{g.liste.map((r, j) => <CarteRealisation r={r} prioritaire={i === 0 && j === 0} avecTexte />)}</ul>
+        <div class="actions"><a class="bouton" href={u(`/devis/?partie=${g.parties[0]}`)}>Décrire mon projet</a></div>
+      </div>
+    </section>
+  ))}
+</Base>
+<style>
+  .groupe__tete { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 2); margin-bottom: calc(var(--u) * 2); }
+  .groupe__tete :global(.groupe__maison) { width: 160px; }
+  .groupe__tete .section__titre { margin: 0; }
+</style>

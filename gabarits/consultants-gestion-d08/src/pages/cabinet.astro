@@ -1,0 +1,114 @@
+---
+// /cabinet : la présentation en une phrase, la méthode, l'équipe, les bureaux et les publications.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Portrait from '../components/Portrait.astro';
+import { site, e, tel } from '../data/site';
+import { cabinet, consultants, ressources } from '../data/metier';
+import { ETAPES } from '../data/voix';
+import { fr, telHref } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
+const chiffre = cabinet.chiffres?.[0] ?? null;
+const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const fiche = [
+  cabinet.fondation ? ['Fondé en', String(cabinet.fondation)] : null,
+  cabinet.forme ? ['Forme', cabinet.forme] : null,
+  cabinet.affiliations?.length ? ['Membre de', cabinet.affiliations.join(', ')] : null,
+  cabinet.partenaires?.length ? ['Partenaires', cabinet.partenaires.join(', ')] : null,
+].filter(Boolean) as string[][];
+---
+<Base title="Le cabinet" type="page" fond="accent" ariane={ariane}
+  description={fr(`${e.nom}, cabinet indépendant de transmission d’entreprises et de finance d’entreprise à Namur : méthode, équipe et bureaux.`)}>
+  <section class="ton-outremer entete-page">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Le cabinet</h1>
+      {cabinet.presentation?.texte && <p class="phrase-ouverture">{cabinet.presentation.texte}</p>}
+    </div>
+  </section>
+
+  <section class="ton-clair section">
+    <div class="enveloppe colonnes">
+      <dl class="fiche">{fiche.map(([t, v]) => <div><dt>{t}</dt><dd>{v}</dd></div>)}</dl>
+      <div class="pile">
+        {cabinet.approche?.map((a) => <p class="chapeau">{a}</p>)}
+        {chiffre && <p>{fr(`${chiffre.valeur} ${chiffre.libelle}, chiffre déclaré par le cabinet.`)}</p>}
+        {cabinet.atouts && cabinet.atouts_intro && (
+          <>
+            <p><strong>{cabinet.atouts_intro}</strong></p>
+            <ul class="atouts">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {site.methode && (
+    <section class="ton-blanc section">
+      <div class="enveloppe colonnes">
+        <h2 class="section__titre">{fr('La méthode')}</h2>
+        <ol class="methode">
+          {site.methode.map((m, i) => <li><h3>{m.titre}</h3>{(ETAPES[i] ?? (i === 0 ? m.texte : null)) && <p>{ETAPES[i] ?? m.texte}</p>}</li>)}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <section class="ton-fonce section" id="equipe">
+    <div class="enveloppe">
+      <h2 class="section__titre">{fr('L’équipe')}</h2>
+      {cabinet.equipe_intro?.texte && <p class="chapeau">{cabinet.equipe_intro.texte}</p>}
+      <ul class="equipe">
+        {consultants.map((c) => (
+          <li>
+            <Portrait consultant={c} />
+            {c.certifications && c.certifications.length > 0 && <p>{c.certifications.join(', ')}</p>}
+            {(c.parcours || c.email || c.linkedin) && (
+              <details>
+                <summary>Parcours et contact</summary>
+                <div class="pile">
+                  {c.parcours?.split(/\n+/).map((p) => <p>{p}</p>)}
+                  {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}
+                  <ul>
+                    {c.telephone && <li><a class="lien" href={telHref(c.telephone)}>{c.telephone}</a></li>}
+                    {c.email && <li><a class="lien" href={`mailto:${c.email}`}>{c.email}</a></li>}
+                    {c.linkedin && <li><a class="lien" href={c.linkedin} rel="noopener">LinkedIn</a></li>}
+                  </ul>
+                </div>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {cabinet.bureaux && (
+    <section class="ton-clair section" id="bureaux">
+      <div class="enveloppe colonnes">
+        <h2 class="section__titre">Les bureaux</h2>
+        <ul class="bureaux">
+          {cabinet.bureaux.map((b) => (
+            <li>
+              <h3>{b.nom}</h3>
+              <address>{b.rue}<br />{b.localite}</address>
+              {b.telephone && (b.nom === e.adresse?.commune || telHref(b.telephone) !== telHref(e.telephone ?? '')) && <p><a class="lien" href={telHref(b.telephone)}>{b.telephone}</a></p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {ressources.length > 0 && (
+    <section class="ton-blanc section" id="publications">
+      <div class="enveloppe colonnes">
+        <h2 class="section__titre">Publications</h2>
+        <ul class="cas-courts">
+          {ressources.map((r) => <li><h3>{r.titre}</h3>{r.date && <p>{mois(r.date.replace(/[^\d-]/g, ''))}</p>}{r.resume && <p>{r.resume}</p>}</li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

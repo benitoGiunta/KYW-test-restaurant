@@ -1,0 +1,48 @@
+---
+// /contact : parcours V1 sur une planche, puis les bureaux en planches.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { fr, telHref } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V1');
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+---
+<Base title="Demander un entretien" type="contact" ariane={ariane}
+  description={fr(`Demandez un premier entretien sans engagement au cabinet ${e.nom} : décrivez votre projet de cession, de reprise ou de financement.`)}>
+  <div class="enveloppe tete-page pile">
+    <FilAriane etapes={ariane} />
+    <h1>Demander un entretien</h1>
+    {cabinet.contact_invitation?.phrase && <p class="chapeau">{cabinet.contact_invitation.phrase}</p>}
+    {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+  </div>
+  <section class="section">
+    <div class="enveloppe duo">
+      <div class="planche pile">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander un entretien" />}
+        <MentionDonnees />
+        <p><a class="lien" href={u('/proposition/')}>Demander plutôt une proposition écrite</a></p>
+      </div>
+      <aside class="pile" aria-label="Bureaux et téléphone">
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {cabinet.bureaux && (
+          <>
+            <h2 class="section__titre">Les bureaux</h2>
+            <ul class="trio">
+              {cabinet.bureaux.map((b) => (
+                <li class="planche pile">
+                  <h3 class="sous-titre">{b.nom}</h3>
+                  <address>{b.rue}<br />{b.localite}</address>
+                  {b.telephone && (b.nom === e.adresse?.commune || telHref(b.telephone) !== telHref(e.telephone ?? '')) && <p><a class="lien" href={telHref(b.telephone)}>{b.telephone}</a></p>}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </aside>
+    </div>
+  </section>
+</Base>

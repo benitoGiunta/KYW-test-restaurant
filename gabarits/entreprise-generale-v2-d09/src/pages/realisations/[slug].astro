@@ -1,0 +1,77 @@
+---
+// Fiche : triptyque ouvert, puis toutes les photos légendées en grille.
+import Base from '../../layouts/Base.astro';
+import Triptyque from '../../components/Triptyque.astro';
+import Figure from '../../components/Figure.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, e } from '../../data/site';
+import { enCours, libelleType, servicesDe, vignette } from '../../data/metier';
+import { jeuRealisation, photosDe } from '../../data/d09';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Realisation } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+interface Props { r: Realisation }
+const { r } = Astro.props;
+const liste = site.realisations ?? [];
+const suivante = liste.length > 1 ? liste[(liste.findIndex((x) => x.slug === r.slug) + 1) % liste.length] : null;
+const services = servicesDe(r);
+const jeu = jeuRealisation(r);
+// Ce que montrent les photos, lu dans actifs.json (phase) : chantier en cours ou ouvrage fini.
+const NOMBRES = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'];
+const dit = (n: number) => NOMBRES[n] ?? String(n);
+const photos = r.photos ?? [];
+const nEnCours = photos.filter(enCours).length;
+const nFini = photos.length - nEnCours;
+const pluriel = (n: number, un: string, plusieurs: string) => `${dit(n)} ${n > 1 ? plusieurs : un}`;
+const etat = photos.length === 0 ? null
+  : nEnCours === 0 ? `${pluriel(photos.length, 'photo', 'photos')}, toutes de l'ouvrage fini.`
+  : nFini === 0 ? `${pluriel(photos.length, 'photo', 'photos')}, toutes prises en cours de chantier.`
+  : `${pluriel(photos.length, 'photo', 'photos')} : ${pluriel(nEnCours, 'prise', 'prises')} en cours de chantier, ${pluriel(nFini, 'montre', 'montrent')} l'ouvrage fini.`;
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={vignette(r)}
+  description={fr(`${r.titre}, par ${e.nom} : les photos de cet ouvrage et les travaux qu'il rassemble.`)}>
+  <section class="bande">
+    <div class="enveloppe">
+      <div class="tete">
+        <FilAriane etapes={ariane} />
+        <h1>{r.titre}</h1>
+        {r.type && <p class="chapeau">{libelleType(r.type)}</p>}
+        {r.texte && <p class="fiche__texte">{r.texte}</p>}
+        {etat && <p>{fr(etat.charAt(0).toUpperCase() + etat.slice(1))}</p>}
+      </div>
+      {jeu && <Triptyque id="tete" jeu={jeu} etat="ouvert" legendes={false} prioritaire />}
+    </div>
+  </section>
+  {r.photos && (
+    <section class="bande">
+      <div class="enveloppe">
+        <div class="tete"><h2>{fr('Photo par photo')}</h2></div>
+        <div class="photos">{r.photos.map((p) => <Figure src={p} />)}</div>
+      </div>
+    </section>
+  )}
+  <section class="bande">
+    <div class="enveloppe">
+      {services.length > 0 && (
+        <>
+          <div class="tete"><h2>Travaux concernés</h2></div>
+          <ul class="liste">{services.map((s) => (
+            <li><a href={u(`/services/${s.id}/`)}><span>{s.nom}</span><span>{fr(`${pluriel(photosDe(r, s), 'photo', 'photos')} de cet ouvrage`)}</span></a></li>
+          ))}</ul>
+        </>
+      )}
+      <p class="suites">
+        <a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a>
+        {suivante && <a class="bouton" href={u(`/realisations/${suivante.slug}/`)}>{fr('Ouvrage suivant')}</a>}
+      </p>
+    </div>
+  </section>
+</Base>
+<style>
+  .fiche__texte { font-size: var(--t-m); max-width: 40ch; }
+</style>

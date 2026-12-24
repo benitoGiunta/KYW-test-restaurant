@@ -1,0 +1,45 @@
+---
+// /contact : parcours V1 (premier entretien), téléphone, adresse, bureaux.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours, adresseLigne } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V1');
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+---
+<Base title="Demander un entretien" type="contact" ariane={ariane}
+  description={fr(`Demandez un premier entretien sans engagement au cabinet ${e.nom} : décrivez votre projet de cession, de reprise ou de financement.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Demander un entretien</h1>
+      {cabinet.contact_invitation?.phrase && <p class="chapeau">{cabinet.contact_invitation.phrase}</p>}
+      {premierEntretien && <p>{fr(`Premier entretien ${premierEntretien}.`)}</p>}
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe grille" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start">
+      <div class="pile">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander un entretien" />}
+        <MentionDonnees />
+        <p><a class="lien" href={u('/proposition/')}>Demander plutôt une proposition écrite</a></p>
+      </div>
+      <aside class="pile" aria-label="Autres moyens de contact">
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        {cabinet.bureaux && (
+          <>
+            <h2 class="section__titre">Les bureaux</h2>
+            <ul class="pile">{cabinet.bureaux.map((b) => <li>{fr(`${b.nom} : ${b.rue}, ${b.localite}`)}</li>)}</ul>
+          </>
+        )}
+      </aside>
+    </div>
+  </section>
+</Base>

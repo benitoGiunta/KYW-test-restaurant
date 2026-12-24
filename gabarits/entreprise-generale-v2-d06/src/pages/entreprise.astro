@@ -1,0 +1,80 @@
+---
+// L'entreprise : les cinq engagements sur leurs teintes, puis les faits (BCE), les capacités et l'équipe.
+import Base from '../layouts/Base.astro';
+import Personne from '../components/Personne.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Intercalaire from '../components/Intercalaire.astro';
+import { site, e } from '../data/site';
+import { experienceFondateur, fondateur } from '../data/metier';
+import { engagements, voix, reponse, capacites } from '../data/collection';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Entreprise', href: u('/entreprise/') }];
+const faits = [
+  ['Forme', e.forme], ['BCE', e.bce], ['TVA', e.tva], ['Début de l’entreprise', e.fondee ? String(e.fondee) : null],
+].filter((f): f is [string, string] => Boolean(f[1]));
+---
+<Base title="L’entreprise" type="a-propos" ariane={ariane}
+  description={fr(`Qui fait les travaux chez ${e.nom} : le fondateur, l'équipe, les engagements et les données de l'entreprise.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>L’entreprise</h1>
+      {e.presentation && <p class="chapeau">{e.presentation}</p>}
+      <p class="chapeau">{fr(`Cinq engagements écrits par ${e.nom}, puis qui fait les travaux et ce qui est enregistré à la Banque-Carrefour des Entreprises.`)}</p>
+    </div>
+  </section>
+
+  {engagements.map((x) => (
+    <Intercalaire teinte={x.teinte} rang={x.rang} num={x.num} onglet={x.titre} id={x.ancre}>
+      <div class="enveloppe engagement">
+        {x.texte && <p class="phrase">{x.texte}</p>}
+        {x.rang === 2 && reponse(/suit le chantier/i) && <p class="engagement__appui">{reponse(/suit le chantier/i)}</p>}
+        {x.rang === 4 && fondateur && experienceFondateur && <p class="engagement__appui">{fr(`${fondateur.nom}, fondateur, compte ${experienceFondateur} ans d'expérience.`)}</p>}
+      </div>
+    </Intercalaire>
+  ))}
+
+  {site.equipe && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Qui vient chez vous')}</h2>
+        <ul class="lignes">{site.equipe.map((p) => <Personne personne={p} as="li" sizes="240px" />)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre">{fr(`Les données ${de(e.nom)}`)}</h2>
+      <dl class="faits">{faits.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <ul class="lignes">
+        {site.certifications?.filter((c) => c !== undefined && !(capacites && /capacit/i.test(c.nom))).map((c) => <li><h3>{c.nom}</h3>{c.detail && <p>{c.detail}</p>}</li>)}
+        {capacites && (
+          <li>
+            <h3>{fr(`Capacités entrepreneuriales (${capacites.liste.length})`)}</h3>
+            <p>{fr(`${capacites.intro} :`)}</p>
+            <ul class="capacites">{capacites.liste.map((c) => <li>{c}</li>)}</ul>
+          </li>
+        )}
+      </ul>
+      {capacites?.source && <p class="source">{fr(`Source : ${capacites.source}.`)}</p>}
+      <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>{voix.action}</a></div>
+    </div>
+  </section>
+
+</Base>
+
+<style>
+  .faits { display: grid; gap: calc(var(--u) * 2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin-bottom: calc(var(--u) * 4); }
+  .faits dt { font-size: var(--t-petit); color: var(--c-discret); }
+  .faits dd { font-family: var(--f-titre); font-size: var(--t-l); }
+  .engagement { display: grid; gap: calc(var(--u) * 2); }
+  .engagement__appui { max-width: 46ch; font-size: var(--t-m); }
+  @media (min-width: 900px) { .engagement { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: end; } }
+  .capacites { columns: 2 16rem; column-gap: 2rem; margin-top: 0.5rem; }
+  @media (min-width: 900px) { .lignes > li > .capacites { grid-column: 2; } }
+  .capacites li { break-inside: avoid; padding-block: 0.2rem; }
+  .capacites li::first-letter { text-transform: uppercase; }
+  .source { font-size: var(--t-petit); color: var(--c-discret); margin-top: var(--u); }
+</style>

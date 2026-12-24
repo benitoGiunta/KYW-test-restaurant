@@ -1,0 +1,57 @@
+---
+// /contact : parcours V1, la situation d'abord (bandes de couleur), puis coordonnées, bureaux et questions.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Faq from '../components/Faq.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, adresseLigne } from '../data/site';
+import { cabinet, premierEntretien } from '../data/metier';
+import { champsBandes } from '../data/situations';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const champs = champsBandes('V1');
+const ariane = [{ libelle: 'Contact', href: u('/contact/') }];
+const adresse = adresseLigne();
+const questions = [
+  { q: 'À quoi sert un premier échange ?', r: 'À saisir votre projet : où il en est, ce que vous voulez pour la société et pour vous, à quel horizon. Vous repartez en voyant mieux les étapes possibles.' },
+  { q: 'Quand faut-il penser à la vente ?', r: 'Tôt. L’organisation, votre rôle dans la société et la clarté des comptes comptent aux yeux d’un repreneur, et il faut de la marge pour les améliorer.' },
+  { q: 'Je veux reprendre une société, par quoi commencer ?', r: 'Par le portrait de ce que vous cherchez : activité, dimension, région, rôle à tenir. L’identification puis l’examen des cibles viennent ensuite, avant toute offre.' },
+  { q: 'Transmettre à mes enfants, est-ce différent ?', r: 'Oui : la famille entre dans la discussion, à côté de la société et du patrimoine. Préparer la personne qui reprend compte autant que le choix du montage.' },
+].map((x) => ({ q: fr(x.q), r: fr(x.r) }));
+---
+<Base title="Demander un entretien" type="contact" ariane={ariane} faq={questions}
+  description={fr(`Indiquez votre situation au cabinet ${e.nom} et demandez un premier entretien sans engagement.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Commençons par votre situation')}</h1>
+      {cabinet.contact_invitation?.phrase && <p class="chapeau">{cabinet.contact_invitation.phrase}</p>}
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe colonnes-contact">
+      <div class="choix-bandes">
+        {champs.length > 0 && <Formulaire champs={champs} envoyer="Envoyer ma demande d’entretien" />}
+        <MentionDonnees />
+        <p><a class="lien" href={u('/proposition/')}>Plutôt une proposition écrite</a></p>
+      </div>
+      <aside class="pile" aria-label="Autres moyens de contact">
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+        {e.email && <p><a class="lien" href={`mailto:${e.email}`}>{e.email}</a></p>}
+        {adresse && <address>{adresse}</address>}
+        {cabinet.bureaux && (
+          <>
+            <h2 class="section__titre">Les bureaux</h2>
+            <ul class="bureaux">{cabinet.bureaux.map((b) => <li><strong>{b.nom}</strong><span>{b.rue}</span><span>{b.localite}</span></li>)}</ul>
+          </>
+        )}
+      </aside>
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe pile">
+      <Faq items={questions} titre="Avant de nous écrire" />
+    </div>
+  </section>
+</Base>

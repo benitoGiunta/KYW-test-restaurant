@@ -1,0 +1,31 @@
+---
+// Panneau d'une partie : nom, ce que l'entreprise y fait (inclus du service), deux ou trois photos, devis pré-rempli.
+import Cliche from './Cliche.astro';
+import { serviceDe, type Partie } from '../data/parties';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+interface Props { partie: Partie; actif?: boolean }
+const { partie: p, actif = false } = Astro.props;
+const s = serviceDe(p);
+---
+<article class:list={['panneau', 'aplat', `aplat--${p.id}`, { 'est-actif': actif }]} id={`partie-${p.id}`} data-panneau={p.id} aria-labelledby={`titre-${p.id}`}>
+  <p class="panneau__partie">{p.num}. {p.nom}</p>
+  {s && <h2 class="panneau__titre" id={`titre-${p.id}`}>{s.nom}</h2>}
+  {s?.inclus && <ul class="panneau__inclus">{s.inclus.map((i) => <li>{i}</li>)}</ul>}
+  <div class="panneau__photos">
+    {p.photos.map((src) => <Cliche src={src} sizes="(min-width: 1100px) 200px, (min-width: 640px) 30vw, 45vw" ratio="1 / 1" />)}
+  </div>
+  <p class="panneau__actions">
+    <a class="bouton bouton--papier" href={u(`/devis/?partie=${p.id}`)}>{fr('Décrire ces travaux')}</a>
+    {s && <a class="lien" href={u(`/services/${s.id}/`)}>{fr('Le détail')}<span class="sr-only">{` : ${s.nom}`}</span></a>}
+  </p>
+</article>
+<style>
+  .panneau { display: grid; gap: calc(var(--u) * 1.5); align-content: start; min-width: 0; }
+  .panneau__partie { font-weight: 600; font-size: var(--t-petit); }
+  .panneau__titre { font-size: var(--t-l); }
+  .panneau__inclus { display: grid; }
+  .panneau__inclus li { border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); padding-block: 0.3rem; line-height: 1.35; }
+  .panneau__photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--u); align-items: start; }
+  .panneau__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) calc(var(--u) * 2); }
+</style>

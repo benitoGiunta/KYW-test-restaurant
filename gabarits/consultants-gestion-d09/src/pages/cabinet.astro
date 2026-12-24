@@ -1,0 +1,107 @@
+---
+// /cabinet : « ÉQUIPE » en marge ; présentation, méthode (les cinq titres), onze fiches, bureaux et publications.
+import Base from '../layouts/Base.astro';
+import PageMarge from '../components/PageMarge.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Portrait from '../components/Portrait.astro';
+import { site, e, adresseLigne } from '../data/site';
+import { cabinet, consultants, ressources } from '../data/metier';
+import { fr, de, telHref } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Cabinet', href: u('/cabinet/') }];
+const fiche = [
+  ['Fondation', cabinet.fondation ? String(cabinet.fondation) : null],
+  ['Forme', cabinet.forme],
+  ['BCE', cabinet.bce],
+  ['Siège', adresseLigne()],
+  ['Affiliations', cabinet.affiliations?.join(', ') ?? null],
+  ['Partenaires', cabinet.partenaires?.join(', ') ?? null],
+].filter((l): l is [string, string] => Boolean(l[1]));
+const mois = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
+// Une description par étape, dans l'ordre des cinq titres du cabinet.
+const etapes = [
+  'Une conversation pour comprendre où vous en êtes et ce que vous attendez.',
+  'On met à plat vos intentions : vendre une partie ou le tout, à qui, à quel moment, avec quelles attentes pour vous et pour la société. Ce cap guide la suite.',
+  'Les éléments sont réunis et mis en forme : chiffres, valeur, documents à présenter et profils à approcher.',
+  'Les contacts sont pris, les discussions menées et chaque intervenant coordonné.',
+  'Les conventions se concluent et le relais s’organise.',
+];
+---
+<Base title="Le cabinet" type="a-propos" ariane={ariane} image={consultants[0]?.photo}
+  description={fr(`Les personnes du cabinet ${e.nom}, sa méthode en cinq temps et ses bureaux${cabinet.fondation ? `, en activité depuis ${cabinet.fondation}` : ''}.`)}>
+  <PageMarge mot="Équipe" rangees={4}>
+    <section class="chapitre chapitre--haut" data-ton="ivoire">
+      <FilAriane etapes={ariane} />
+      <h2 class="titre">{fr('Un cabinet indépendant et ceux qui le font')}</h2>
+      <div class="colonnes">
+        <dl class="pile">{fiche.map(([k, v]) => <div><dt><strong>{k}</strong></dt><dd>{v}</dd></div>)}</dl>
+        <div>
+          {cabinet.atouts && cabinet.atouts_intro && (
+            <>
+              <p><strong>{cabinet.atouts_intro}</strong></p>
+              <ul class="atouts">{cabinet.atouts.map((a) => <li>{a}</li>)}</ul>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <section class="chapitre" data-ton="lilas" id="methode">
+      <h2 class="titre">{fr('La méthode, en cinq temps')}</h2>
+      <ol class="lignes">
+        {site.methode?.map((m, i) => <li><h3>{m.titre}</h3><p>{fr(etapes[i] ?? '')}</p></li>)}
+      </ol>
+    </section>
+
+    <section class="chapitre" data-ton="nuit" id="equipe">
+      <h2 class="titre">{cabinet.equipe_intro?.titre ?? 'L’équipe'}</h2>
+      <div class="portraits">
+        {consultants.map((c) => (
+          <article class="pile" id={c.id}>
+            <Portrait consultant={c} />
+            {c.certifications?.length ? <p>{c.certifications.join(', ')}</p> : null}
+            {cabinet.labellisation_cheques?.porte_sur === c.id && cabinet.labellisation_cheques.preuve && !c.parcours?.includes('chèques-entreprises') && <p>{cabinet.labellisation_cheques.preuve}</p>}
+            {c.parcours && (
+              <details>
+                <summary>{fr(`Parcours ${de(c.nom.split(' ')[0])}`)}</summary>
+                {c.parcours.split(/\n+/).map((p) => <p>{p}</p>)}
+              </details>
+            )}
+            {c.linkedin && <p><a class="lien" href={c.linkedin} rel="noopener">{fr(`Profil LinkedIn`)}</a></p>}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="chapitre" data-ton="ivoire" id="bureaux">
+      {cabinet.bureaux && (
+        <>
+          <h2 class="titre">{fr('Où nous trouver')}</h2>
+          <ul class="colonnes">
+            {cabinet.bureaux.map((b) => (
+              <li>
+                <h3>{b.nom}</h3>
+                <address>{b.rue}<br />{b.localite}</address>
+                {/* Les bureaux sans numéro propre portent celui de Namur dans les données : il ne leur est pas attribué. */}
+                {b.telephone && (b.nom === e.adresse?.commune || telHref(b.telephone) !== telHref(e.telephone ?? '')) && <p><a class="lien" href={telHref(b.telephone)}>{b.telephone}</a></p>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {ressources.length > 0 && (
+        <div style="margin-top: 3.5rem">
+          <h2 class="titre">{fr('Nos publications')}</h2>
+          <ul class="colonnes">
+            {ressources.map((r) => (
+              <li><h3>{r.titre}</h3>{r.date && <p>{mois(r.date.replace(/[^\d-]/g, ''))}</p>}{r.resume && <p>{r.resume}</p>}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div class="actions">
+        <a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a>
+      </div>
+    </section>
+  </PageMarge>
+</Base>

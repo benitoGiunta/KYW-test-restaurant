@@ -1,0 +1,212 @@
+---
+// Accueil d07 : la maison au trait sert de sommaire (six parties), puis les réalisations par partie, la méthode, le devis.
+import Base from '../layouts/Base.astro';
+import Maison from '../components/Maison.astro';
+import Panneau from '../components/Panneau.astro';
+import Formulaire from '../components/Formulaire.astro';
+import { site, e, tel, parcoursPrincipal } from '../data/site';
+import { PARTIES, PARTIE_DEFAUT, GROUPES, realisation, serviceDe } from '../data/parties';
+import { libelleType } from '../data/metier';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const commune = e.adresse?.commune ?? null;
+const p = parcoursPrincipal();
+---
+<Base type="accueil" image="photos/recadrages/transformation-04.webp"
+  description={fr(`${e.nom}, entreprise générale${commune ? ` à ${commune}` : ''} : touchez une partie de la maison pour voir ce que nous y faisons, du gros œuvre à la terrasse.`)}>
+  <section class="ouverture" id="services" data-maison-piste>
+    <div class="ouverture__grille enveloppe" data-maison-scene>
+      <div class="ouverture__titre">
+        <h1>{fr(commune ? `Entreprise générale à ${commune}, partie par partie` : 'Entreprise générale, partie par partie')}</h1>
+        <p class="chapeau">{fr('Touchez le toit, un mur, la salle de bain ou la terrasse : voici ce que nous y faisons.')}</p>
+        <p class="ouverture__actions">
+          <a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a>
+          <a class="lien" href={u('/realisations/')}>Voir les réalisations</a>
+        </p>
+      </div>
+      <div class="ouverture__dessin">
+        <Maison interactif deplier actives={[PARTIE_DEFAUT]} />
+        <ul class="parties" aria-label="Les six parties de la maison">
+          {PARTIES.map((x) => (
+            <li><button type="button" class:list={['parties__bouton', `aplat--${x.id}`, { 'est-actif': x.id === PARTIE_DEFAUT }]} data-choix={x.id} aria-pressed={String(x.id === PARTIE_DEFAUT)} aria-controls={`partie-${x.id}`}><span class="parties__num">{x.num}</span><span>{x.nom}</span></button></li>
+          ))}
+        </ul>
+        <div class="ouverture__jauge" aria-hidden="true"><span></span></div>
+      </div>
+      <div class="ouverture__panneaux" aria-live="polite">
+        {PARTIES.map((x) => <Panneau partie={x} actif={x.id === PARTIE_DEFAUT} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="chantiers">
+    <div class="enveloppe">
+      <h2 class="section__titre">{fr('Les chantiers, rangés comme la maison')}</h2>
+      <ul class="groupes">
+        {GROUPES.map((g) => (
+          <li>
+            <Maison actives={g.parties} class="groupes__maison" />
+            <h3>{g.nom}</h3>
+            <ul class="filets">
+              {g.fiches.map(realisation).map((r) => r && (
+                <li><a class="lien-bloc" href={u(`/realisations/${r.slug}/`)}>{r.titre}</a>{r.type && <span class="groupes__type">{libelleType(r.type)}</span>}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      <div class="actions"><a class="bouton" href={u('/realisations/')}>Toutes les réalisations en photos</a></div>
+    </div>
+  </section>
+
+  {site.methode && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Trois étapes, du premier échange au chantier')}</h2>
+        <ol class="etapes">
+          {site.methode.map((m, i) => (
+            <li><span class="etapes__num">{i + 1}</span><h3>{m.titre}</h3>{m.texte && <p>{m.texte}</p>}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {p?.formulaire && (
+    <section class="section" id="devis">
+      <div class="enveloppe devis-accueil">
+        <div class="pile">
+          <h2 class="section__titre">{fr('Votre projet, par écrit')}</h2>
+          <p>{fr('La partie touchée plus haut remplit déjà le type de travaux. Ajoutez votre commune et ce que vous voulez changer.')}</p>
+          {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+          <Maison actives={[PARTIE_DEFAUT]} class="devis-accueil__maison" />
+        </div>
+        <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande" photosEnReponse />
+      </div>
+    </section>
+  )}
+</Base>
+
+<script define:vars={{ services: PARTIES.map((x) => ({ id: x.id, nom: serviceDe(x)?.nom ?? '' })), sequence: PARTIES.map((x) => x.id), defaut: PARTIE_DEFAUT }} is:inline>
+  // Choisir une partie : aplat du dessin, pastille, bouton, panneau et type de travaux (événement « maison:activer »).
+  // Défilement (≥ 1100 px, html.motion) : la scène est épinglée 150 vh et les six parties s'activent une à une
+  // (murs au repos, intérieur à 50 %, terrasse à 100 %). Un choix du visiteur tient jusqu'au palier suivant.
+  (() => {
+    const racine = document.querySelector('[data-maison-scene]');
+    const piste = document.querySelector('[data-maison-piste]');
+    if (!racine || !piste) return;
+    const html = document.documentElement;
+    let actif = defaut;
+    const activer = (id, parLeVisiteur) => {
+      if (id === actif && !parLeVisiteur) return;
+      actif = id;
+      racine.querySelectorAll('[data-zone]').forEach((z) => { z.classList.toggle('est-actif', z.dataset.zone === id); z.setAttribute('aria-pressed', String(z.dataset.zone === id)); });
+      racine.querySelectorAll('[data-pastille], [data-panneau]').forEach((n) => n.classList.toggle('est-actif', (n.dataset.pastille || n.dataset.panneau) === id));
+      racine.querySelectorAll('[data-choix]').forEach((b) => { b.classList.toggle('est-actif', b.dataset.choix === id); b.setAttribute('aria-pressed', String(b.dataset.choix === id)); });
+      document.querySelectorAll('.devis-accueil__maison [data-zone]').forEach((z) => z.classList.toggle('est-actif', z.dataset.zone === id));
+      const select = document.querySelector('#devis select[name="type_travaux"]');
+      const service = services.find((s) => s.id === id);
+      if (parLeVisiteur && select && service) select.value = service.nom;
+      // Tiroir (sous 1100 px) : le panneau ouvert sous le dessin remonte dans l'écran s'il est sous le pli.
+      if (parLeVisiteur && !epingle) {
+        const panneau = racine.querySelector(`[data-panneau="${id}"]`);
+        const r = panneau && panneau.getBoundingClientRect();
+        if (r && r.top > innerHeight - 160) window.scrollBy({ top: r.top - innerHeight * 0.4, behavior: html.classList.contains('motion') ? 'smooth' : 'auto' });
+      }
+    };
+    racine.addEventListener('maison:activer', (ev) => activer(ev.detail, false));
+    racine.addEventListener('click', (ev) => {
+      const cible = ev.target.closest('[data-zone], [data-choix]');
+      if (cible) activer(cible.dataset.zone || cible.dataset.choix, true);
+    });
+    racine.addEventListener('keydown', (ev) => {
+      const zone = ev.target.closest('[data-zone]');
+      if (zone && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); activer(zone.dataset.zone, true); }
+    });
+
+    const mq = matchMedia('(min-width: 1100px) and (min-height: 700px)');
+    let epingle = false, palier = -1, prevu = 0;
+    const mesurer = () => {
+      piste.classList.remove('sans-epingle');
+      epingle = html.classList.contains('motion') && mq.matches;
+      // Filet : si le panneau le plus haut déborde de la scène, pas d'épinglage (tout reste lisible).
+      if (epingle && racine.scrollHeight > racine.clientHeight + 2) { piste.classList.add('sans-epingle'); epingle = false; }
+      piste.classList.toggle('est-epingle', epingle);
+      suivre();
+    };
+    const suivre = () => {
+      prevu = 0;
+      if (!epingle) return;
+      const course = piste.offsetHeight - racine.offsetHeight;
+      const haut = parseFloat(getComputedStyle(racine).top) || 0;
+      const p = Math.min(1, Math.max(0, (haut - piste.getBoundingClientRect().top) / course));
+      racine.style.setProperty('--p', p.toFixed(3));
+      const n = Math.min(sequence.length - 1, Math.max(0, Math.floor(p * sequence.length - 0.5)));
+      if (n !== palier) { const premier = palier === -1; palier = n; if (!premier || sequence[n] !== actif) activer(sequence[n], false); }
+    };
+    addEventListener('scroll', () => { if (!prevu) prevu = requestAnimationFrame(suivre); }, { passive: true });
+    addEventListener('resize', () => { palier = -1; mesurer(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(mesurer); else mesurer();
+  })();
+</script>
+
+<style>
+  .ouverture { padding-block: calc(var(--u) * 2.5) calc(var(--u) * 5); }
+  .ouverture__grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); align-items: start; }
+  .ouverture__grille > * { min-width: 0; }
+  .ouverture__titre { display: grid; gap: calc(var(--u) * 1.5); container-type: inline-size; align-content: start; }
+  h1 { font-size: clamp(2rem, 11cqi, 3.5rem); line-height: 1.06; }
+  .ouverture__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u) calc(var(--u) * 2); }
+  .parties { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: var(--u); }
+  .parties__bouton { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.3rem 0.7rem; border: 1.5px solid var(--c-texte); border-radius: 8px; background: var(--c-papier); color: var(--c-texte); font-size: var(--t-petit); text-align: left; cursor: pointer; }
+  .parties__bouton.est-actif { background: var(--aplat); color: var(--aplat-texte); font-weight: 600; }
+  .parties__num { font-weight: 600; }
+  .parties__bouton { transition: background-color 0.35s ease, color 0.35s ease; }
+  @media (hover: hover) { .parties__bouton:not(.est-actif):hover { background: color-mix(in srgb, var(--aplat) 35%, var(--c-papier)); } }
+  .parties__bouton:active { translate: 0 1px; }
+  /* Jauge de la piste : visible seulement quand la scène est épinglée. */
+  .ouverture__jauge { display: none; }
+  .ouverture.est-epingle .ouverture__jauge { display: block; height: 2px; margin-top: var(--u); background: color-mix(in srgb, var(--c-texte) 18%, transparent); }
+  .ouverture__jauge span { display: block; height: 100%; background: var(--c-texte); transform-origin: left; transform: scaleX(var(--p, 0)); }
+  /* Sans JavaScript, les six panneaux s'affichent à la suite ; avec, seul l'actif (tiroir qui se déplie sous 1100 px,
+     panneaux superposés dans une même case au-delà : la scène garde sa hauteur d'une partie à l'autre). */
+  .ouverture__panneaux { display: grid; gap: calc(var(--u) * 2); }
+  :global(.js) .ouverture__panneaux :global(.panneau:not(.est-actif)) { display: none; }
+  :global(html.motion) .ouverture__panneaux :global(.panneau.est-actif) { animation: tiroir 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  :global(html.motion) .ouverture__panneaux :global(.panneau.est-actif > *) { animation: tiroir-contenu 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  :global(html.motion) .ouverture__panneaux :global(.panneau.est-actif > :nth-child(2)) { animation-delay: 0.05s; }
+  :global(html.motion) .ouverture__panneaux :global(.panneau.est-actif > :nth-child(n + 3)) { animation-delay: 0.1s; }
+  @keyframes tiroir { from { clip-path: inset(0 0 100% 0 round var(--rayon)); } to { clip-path: inset(0 0 0 0 round var(--rayon)); } }
+  @keyframes tiroir-contenu { from { opacity: 0; translate: 0 -0.75rem; } }
+  @media (min-width: 1100px) {
+    :global(.js) .ouverture__panneaux :global(.panneau) { grid-area: 1 / 1; align-self: center; }
+    :global(.js) .ouverture__panneaux :global(.panneau:not(.est-actif)) { display: grid; visibility: hidden; }
+  }
+  /* Épinglage (M1, CSS sticky) : la scène tient dans l'écran sous l'en-tête ; la piste ajoute 150 vh de course. */
+  @media (min-width: 1100px) and (min-height: 700px) {
+    :global(html.motion) .ouverture:not(.sans-epingle) .ouverture__grille { position: sticky; top: var(--entete-h); height: calc(100vh - var(--entete-h)); align-content: center; align-items: center; padding-block: calc(var(--u) * 1.5); }
+    :global(html.motion) .ouverture:not(.sans-epingle) .ouverture__titre { padding-top: 0; }
+    .ouverture.est-epingle { height: calc(100vh - var(--entete-h) + 149vh); padding-block: 0; }
+  }
+  @media (min-width: 1100px) {
+    .ouverture__grille { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr); gap: calc(var(--u) * 2.5); }
+    .ouverture__titre { padding-top: calc(var(--u) * 4); }
+  }
+  @media (min-width: 700px) and (max-width: 1099px) {
+    .ouverture__grille { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .ouverture__titre { grid-column: 1 / -1; max-width: 34rem; }
+  }
+  .groupes { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-top: var(--u); }
+  .groupes > li { display: grid; gap: var(--u); align-content: start; }
+  .groupes :global(.groupes__maison) { width: 160px; }
+  /* Survol d'un groupe : sa partie sort un peu de la maison (même geste que sur le grand dessin). */
+  @media (hover: hover) { :global(html.motion) .groupes > li:hover :global(.zone.est-actif) { transform: translate(calc(var(--dx) * 0.18), calc(var(--dy) * 0.18)); } }
+  .groupes__type { display: block; font-size: var(--t-petit); color: var(--c-discret); }
+  .etapes { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .etapes li { display: grid; gap: 0.5rem; align-content: start; border-top: 1.5px solid var(--c-texte); padding-top: var(--u); }
+  .etapes__num { font-family: var(--f-titre); font-size: var(--t-xl); line-height: 1; }
+  .devis-accueil { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 4); align-items: start; }
+  .devis-accueil > * { min-width: 0; }
+  .devis-accueil :global(.devis-accueil__maison) { width: min(100%, 24rem); }
+  @media (min-width: 900px) { .devis-accueil { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+</style>

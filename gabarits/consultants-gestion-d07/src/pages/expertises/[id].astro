@@ -1,0 +1,110 @@
+---
+// /expertises/[id] : la bande de l'expertise ouverte (question en h1), déroulé, opérations, cas, entretien prérempli.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Deroule from '../../components/Deroule.astro';
+import Entretien from '../../components/Entretien.astro';
+import { e, tel } from '../../data/site';
+import { cabinet, expertises, expertise, referencesDe, transactionsDe, premierEntretien } from '../../data/metier';
+import { couleur, question } from '../../data/situations';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return expertises.map((x) => ({ params: { id: x.id } }));
+}
+const x = expertise(Astro.params.id!)!;
+const refs = referencesDe(x.id);
+const ops = transactionsDe(x.id);
+// Repères rédigés d'après la matière générique du métier (exemples.json), sans fait sur le cabinet.
+const REPERES: Record<string, [string, string]> = {
+  cession: ['Commencer avant de vouloir vendre', 'Un repreneur regarde comment la société tourne sans vous et si ses comptes se lisent facilement. Ces deux points se corrigent, à condition de s’y prendre avant la mise en vente.'],
+  acquisition: ['Savoir ce que vous cherchez', 'Avant de regarder des dossiers, fixez le secteur, la taille, la région et la place que vous voulez occuper. Les cibles se comparent ensuite à ce portrait, puis vient l’offre.'],
+  'transmission-familiale': ['Trois sujets à la fois', 'L’entreprise, le patrimoine et la famille avancent ensemble. On prépare celui qui reprend, on organise le retrait de celui qui part, puis on choisit entre vente, donation ou un mélange des deux.'],
+  'levee-de-fonds': ['Ce que l’investisseur veut lire', 'Il se fait une opinion sur pièces : une analyse de la société, une valeur argumentée et une présentation claire du projet. Un dossier complet évite les mauvaises surprises en pleine discussion.'],
+  evaluation: ['Une fourchette plutôt qu’un chiffre', 'La valeur dépend de la rentabilité, des perspectives, des actifs et de ce qu’un acheteur accepte de payer. Croiser plusieurs méthodes donne une base défendable pour négocier.'],
+};
+const repere = REPERES[x.id] ?? null;
+const famille = cabinet.familles_services?.find((f) => f.expertises.includes(x.id)) ?? null;
+const ariane = [{ libelle: 'Expertises', href: u('/expertises/') }, { libelle: x.nom, href: u(`/expertises/${x.id}/`) }];
+---
+<Base title={x.nom} type="service" ariane={ariane} service={{ nom: x.nom, description: x.resume }}
+  description={fr(`${x.nom} avec ${e.nom} : ${question(x).charAt(0).toLowerCase()}${question(x).slice(1)} Demandez un premier entretien.`)}>
+  <section class="ouverte" data-couleur={couleur(x.id)}>
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <p class="ouverte__nom">{x.nom}</p>
+      <h1>{question(x)}</h1>
+      {x.resume && x.resume !== question(x) && <p class="chapeau">{x.resume}</p>}
+      {famille?.texte && <p>{famille.texte}</p>}
+      {cabinet.approche?.[1] && <p>{cabinet.approche[1]}</p>}
+      <p class="actions">
+        <a class="bouton" href="#entretien">Demander un entretien</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </p>
+    </div>
+  </section>
+
+  {x.deroule && x.deroule.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Ce qui se passe, dans l’ordre')}</h2>
+        <Deroule lignes={x.deroule} />
+      </div>
+    </section>
+  )}
+
+  {ops.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Registre : ${ops.length} opérations`)}</h2>
+        <ul class="registre">
+          {ops.map((t) => (
+            <li>
+              <span class="registre__titre">{t.titre}</span>
+              <span class="registre__detail">{[t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {(refs.length > 0 || repere) && (
+    <section class="section">
+      <div class="enveloppe duo">
+        {repere && (
+          <div class="pile">
+            <h2 class="section__titre">{fr(repere[0])}</h2>
+            <p>{fr(repere[1])}</p>
+          </div>
+        )}
+        {refs.length > 0 && (
+          <div class="pile">
+            <h2 class="section__titre">{fr('Des cas à lire')}</h2>
+            <ul class="pile">
+              {refs.slice(0, 3).map((r) => (
+                <li class="pile">
+                  <h3><a href={u(`/etudes-de-cas/#${r.id}`)}>{r.client}</a></h3>
+                  {r.intervention && <p>{r.intervention}</p>}
+                  {(x.id !== 'cession' && r.resultat) && <p>{r.resultat}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section class="contact-encre" id="entretien">
+    <div class="enveloppe contact-encre__colonnes">
+      <div class="pile">
+        <h2 class="section__titre">{fr('Parlez-nous de votre situation')}</h2>
+        <p>{fr(`Le formulaire est déjà réglé sur ${x.nom.charAt(0).toLowerCase()}${x.nom.slice(1)}. Changez le choix si votre projet est ailleurs.`)}</p>
+        {premierEntretien && <p>{fr(`Premier rendez-vous ${premierEntretien}.`)}</p>}
+      </div>
+      <div><Entretien id={`entretien-${x.id}`} besoin={x.nom} /></div>
+    </div>
+  </section>
+</Base>

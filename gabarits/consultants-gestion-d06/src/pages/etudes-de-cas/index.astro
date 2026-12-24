@@ -1,0 +1,69 @@
+---
+// /etudes-de-cas : neuf cases sombres dépliables (pas de page par cas), puis le registre des transactions.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { e } from '../../data/site';
+import { references, transactions, expertise } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+---
+<Base title="Études de cas" type="liste" ariane={ariane}
+  description={fr(`Cessions, acquisitions et levées de fonds accompagnées par le cabinet ${e.nom} : contexte, intervention et registre des transactions.`)}>
+  <div class="enveloppe entete-page pile">
+    <FilAriane etapes={ariane} />
+    <h1>Études de cas</h1>
+    <p class="chapeau">{fr('Qui vendait, qui reprenait, ce que nous avons fait. Ouvrez une case pour lire l’histoire.')}</p>
+  </div>
+  <div class="enveloppe">
+    <ul class="cases">
+      {references.map((r) => (
+        <li class="pile" id={r.id} style="--n:4">
+          <h2>{r.client}</h2>
+          <p class="case__libelle">{[expertise(r.expertise)?.nom, r.secteur, r.annee].filter(Boolean).join(', ')}</p>
+          {r.intervention && <p>{r.intervention}</p>}
+          {(r.contexte || r.resultat) && (
+            <details>
+              <summary>Lire la suite</summary>
+              <div class="pile">
+                {r.contexte && <><h3>Au départ</h3><p>{r.contexte}</p></>}
+                {r.resultat && <><h3>Ensuite</h3><p>{r.resultat}</p></>}
+              </div>
+            </details>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+  {transactions.length > 0 && (
+    <section class="section" id="registre">
+      <div class="enveloppe pile">
+        <h2 class="section__titre">{fr(`Le registre : ${transactions.length} opérations`)}</h2>
+        <ul class="registre">
+          {transactions.map((t) => (
+            <li>
+              <span>{t.titre}</span>
+              <span class="case__libelle">{[t.operation, t.secteur, t.annee, t.role].filter(Boolean).join(', ')}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="actions"><a class="bouton bouton--principal" href={u('/contact/')}>Demander un entretien</a></div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  summary { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; color: var(--c-accent); }
+  details h3 { font-size: var(--t-m); }
+  li { align-content: start; }
+  li:has(details[open]) { grid-column: 1 / -1; }
+  .registre { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 2rem; }
+  .registre li { display: grid; gap: 0.25rem; padding-block: 1rem; border-top: 1px solid var(--c-ligne); }
+  .registre .case__libelle { color: var(--c-discret); }
+</style>
+<script>
+  const ouvrir = () => document.getElementById(location.hash.slice(1))?.querySelector('details')?.setAttribute('open', '');
+  ouvrir();
+  addEventListener('hashchange', ouvrir);
+</script>

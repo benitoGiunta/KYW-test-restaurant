@@ -1,0 +1,71 @@
+---
+// Numéro en quatre groupes, horaires dessous ; sur l'accueil, libellé du service actif (région live).
+import { tel } from '../data/site';
+import { horaireCourt } from '../data/metier';
+// variante : « accueil » (grand numéro, libellé du service), « page » (numéro réduit, index et service),
+// « fiche » (numéro réduit, faits libellés sous les quatre groupes).
+type Fait = string | [string, string | null | undefined] | null | undefined;
+interface Props { service?: { titre: string; href: string } | null; faits?: Fait[]; variante?: 'accueil' | 'page' | 'fiche' }
+const { service = null, faits = [], variante = 'accueil' } = Astro.props;
+const lignes = faits.flatMap((f) => (!f ? [] : typeof f === 'string' ? [{ k: null, v: f }] : f[1] ? [{ k: f[0], v: f[1] }] : []));
+const groupes = tel ? tel.texte.split(/\s+/) : [];
+---
+{tel && (
+  <div class:list={['colonne', `colonne--${variante}`]}>
+    <a class="colonne__numero cond" href={tel.href} aria-label={`Appeler le ${tel.texte}`}>
+      {groupes.map((g) => <span>{g}</span>)}
+    </a>
+    {horaireCourt && <p class="coord">{horaireCourt}</p>}
+    {service && (
+      <div class="colonne__service">
+        <p aria-live="polite" data-service-titre>{service.titre}</p>
+        <a class="colonne__lien" href={tel.href}>Appeler pour ce service</a>
+      </div>
+    )}
+    {lignes.length > 0 && (
+      <dl class="colonne__faits">
+        {lignes.map((l) => <div class="colonne__fait">{l.k && <dt class="coord">{l.k}</dt>}<dd>{l.v}</dd></div>)}
+      </dl>
+    )}
+  </div>
+)}
+
+<script>
+  // Libellé du service actif : annoncé (région live) seulement sur une action explicite, pas au défilement ;
+  // il remonte d'un cran à chaque changement (aucun effet si le mouvement est réduit).
+  document.addEventListener('ligne-active', (ev) => {
+    const cible = document.querySelector<HTMLElement>('[data-service-titre]');
+    if (!cible) return;
+    const { titre, annoncer = true } = (ev as CustomEvent).detail;
+    cible.setAttribute('aria-live', annoncer ? 'polite' : 'off');
+    cible.textContent = titre;
+    cible.classList.remove('bascule');
+    void cible.offsetWidth;
+    cible.classList.add('bascule');
+  });
+</script>
+
+<style>
+  .colonne { border-top: 1px solid var(--c-ligne); padding-top: 1rem; }
+  .colonne__numero { display: flex; flex-wrap: wrap; column-gap: 0.3em; font-size: clamp(3.25rem, 15vw, 4.5rem); line-height: 0.9; text-decoration: none; font-variant-numeric: tabular-nums;
+    text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 3px; text-underline-offset: 0.08em; transition: text-decoration-color 0.15s ease; }
+  .colonne__numero:hover { text-decoration-color: var(--c-accent); }
+  .colonne__numero:focus-visible { outline-offset: 6px; }
+  .colonne__numero span { flex: 0 0 40%; }
+  .colonne__service { margin-top: 1rem; border-top: 1px solid var(--c-ligne); padding-top: 0.75rem; }
+  .colonne__service p { font-weight: 600; }
+  :global(html.motion) .bascule { animation: bascule 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @keyframes bascule { from { clip-path: inset(0 0 100% 0); transform: translateY(0.5em); } to { clip-path: inset(0 0 -0.3em 0); transform: none; } }
+  .colonne__lien { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; text-underline-offset: 0.2em; transition: text-underline-offset 0.15s ease; }
+  .colonne__lien:hover { text-underline-offset: 0.35em; }
+  .colonne__faits { margin-top: 1rem; }
+  .colonne__fait { border-top: 1px solid var(--c-ligne); padding-block: 0.6rem; }
+  .colonne__fait dd { margin: 0.15rem 0 0; font-weight: 600; }
+  .colonne--page .colonne__numero, .colonne--fiche .colonne__numero { font-size: clamp(2.5rem, 11vw, 3.25rem); }
+  @media (min-width: 1024px) {
+    .colonne { border-top: 0; border-left: 1px solid var(--c-ligne); padding: 0 0 0 2rem; }
+    .colonne__numero { flex-direction: column; flex-wrap: nowrap; font-size: min(5rem, 9vh, 5.6vw); }
+    .colonne__numero span { flex: none; }
+    .colonne--page .colonne__numero, .colonne--fiche .colonne__numero { font-size: min(3.5rem, 7vh, 3.9vw); }
+  }
+</style>

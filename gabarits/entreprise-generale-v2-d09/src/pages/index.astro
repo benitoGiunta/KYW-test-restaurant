@@ -1,0 +1,104 @@
+---
+// Accueil : ouverture et triptyque des aménagements extérieurs, deux voies, six services, réalisations, entreprise et zone, devis.
+import Base from '../layouts/Base.astro';
+import Triptyque from '../components/Triptyque.astro';
+import Voies from '../components/Voies.astro';
+import { site, e, tel } from '../data/site';
+import { libelleType } from '../data/metier';
+import { jeuOuverture, jeuService, serviceOuverture } from '../data/d09';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const commune = e.adresse?.commune ?? null;
+---
+<Base type="accueil" image={jeuOuverture?.photos[1]}
+  description={fr(`${e.nom} à Malonne : construction, rénovation, extensions, toiture et aménagements, chaque service montré en photos.`)}>
+  <section class="ouverture">
+    <div class="enveloppe">
+      <div class="ouverture__tete">
+        <h1>{fr(commune ? `Aménagements intérieurs, extérieurs et annexes à ${commune}` : 'Aménagements intérieurs, extérieurs et annexes')}</h1>
+        <p class="ouverture__sous">{fr('Six services, chacun montré par trois de ses propres photos.')}</p>
+        <a class="bouton bouton--principal ouverture__action" href="#services">{fr('Voir les services en photos')}</a>
+      </div>
+      {jeuOuverture && <Triptyque id="ouverture" jeu={jeuOuverture} nom={serviceOuverture?.nom} prioritaire />}
+    </div>
+  </section>
+
+  <section class="bande">
+    <div class="enveloppe" data-motion><Voies cible="ancre" /></div>
+  </section>
+
+  {site.services && (
+    <div id="services">
+      {site.services.map((s) => {
+        const jeu = jeuService(s);
+        return (
+          <section class="bande service" id={`s-${s.id}`}>
+            <div class="enveloppe">
+              <div class="tete tete--centre" data-motion>
+                <h2>{s.nom}</h2>
+                {s.resume && <p class="chapeau">{s.resume}</p>}
+              </div>
+              {jeu && <Triptyque id={`t-${s.id}`} jeu={jeu} />}
+              <p class="suites">
+                <a class="bouton" href={u(`/services/${s.id}/#realisations`)}>Voir les réalisations</a>
+                <a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a>
+              </p>
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  )}
+
+  {site.realisations && (
+    <section class="bande">
+      <div class="enveloppe">
+        <div class="tete" data-motion><h2>{fr('Les réalisations, une par une')}</h2></div>
+        <ul class="liste" data-motion="fondu">
+          {site.realisations.map((r) => (
+            <li><a href={u(`/realisations/${r.slug}/`)}><span>{r.titre}</span><span>{libelleType(r.type)}</span></a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="bande">
+    <div class="enveloppe paire">
+      <div class="tete">
+        <h2>{fr('L’entreprise')}</h2>
+        <p>{fr(`${e.nom} a débuté en ${e.fondee}. Son fondateur, Eric Depasse, est bachelier en construction : il suit vos travaux sur place, jour après jour, entouré de deux ouvriers qualifiés et d’un apprenti.`)}</p>
+        <a class="lien" href={u('/entreprise/')}>{fr('Qui fait les travaux')}</a>
+      </div>
+      <div class="tete">
+        <h2>{fr('La zone')}</h2>
+        <p>{fr('Le siège est à Malonne. Les chantiers se répartissent autour du village, dans la province de Namur, en Hainaut et en Brabant wallon.')}</p>
+        <a class="lien" href={u('/zone/')}>{fr('Adresse et horaires')}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bande">
+    <div class="enveloppe tete tete--centre">
+      <h2>{fr('Votre maison, vos travaux')}</h2>
+      <p class="chapeau">{fr('Indiquez le type de travaux, la commune et ce que vous voulez changer.')}</p>
+      <p class="suites">
+        <a class="bouton bouton--principal" href={u('/devis/')}>Décrire mon projet</a>
+        {tel && <a class="bouton" href={tel.href}>Appeler le {tel.texte}</a>}
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ouverture { padding-block: clamp(1.25rem, 4vh, 2.5rem) clamp(2.5rem, 6vh, 4rem); }
+  .ouverture__tete { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem 2rem; justify-items: start; max-width: 60rem; margin-inline: auto; }
+  h1 { font-size: var(--t-xxl); line-height: 1.04; }
+  .ouverture__sous { font-size: var(--t-m); }
+  @media (min-width: 900px) {
+    .ouverture__tete { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+    h1 { grid-column: 1 / -1; max-width: 24ch; }
+    .ouverture__sous { grid-column: 1; align-self: center; }
+    .ouverture__action { grid-column: 2; grid-row: 2; }
+  }
+</style>

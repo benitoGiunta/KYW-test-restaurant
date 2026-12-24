@@ -1,0 +1,44 @@
+---
+// L'étape « commune » de la demande, en page : les quatre zones publiées en blocs, le siège et les horaires.
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Mosaique from '../components/Mosaique.astro';
+import Faq from '../components/Faq.astro';
+import Horaires from '../components/Horaires.astro';
+import { site, e, adresseLigne, tel } from '../data/site';
+import { fr, de } from '../lib/fr';
+import { u } from '../lib/url';
+const ariane = [{ libelle: 'Zone', href: u('/zone/') }];
+const adresse = adresseLigne();
+const questions = site.faq?.filter((q) => /intervenez/i.test(q.q)) ?? null;
+const zones = (site.zone?.communes ?? []).map((c) => ({ href: u('/devis/'), libelle: c.charAt(0).toUpperCase() + c.slice(1) }));
+---
+<Base title="Zone d’intervention" type="page" ariane={ariane}
+  description={fr(`La zone d'intervention ${de(e.nom)} : les environs du siège et les provinces où se mènent les chantiers.`)}>
+  <section class="section">
+    <div class="enveloppe pile centre">
+      <FilAriane etapes={ariane} />
+      <h1>{fr('Où se situe votre projet ?')}</h1>
+      <Mosaique items={zones} />
+      {site.zone?.rayon_km && <p>{fr(`Rayon d'environ ${site.zone.rayon_km} km.`)}</p>}
+      <p class="zone__note">{fr('Chaque bloc ouvre la demande : votre commune exacte s’y écrit à la deuxième question, juste après le type de travaux.')}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe pile centre">
+      <h2 class="section__titre">Le siège</h2>
+      {adresse && <address>{adresse}</address>}
+      {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+      <div style="width: min(100%, 24rem); margin-inline: auto"><Horaires /></div>
+    </div>
+  </section>
+  {site.services && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr('Les travaux menés là-bas')}</h2>
+        <ul class="faits">{site.services.map((s) => <li><h3><a class="lien" href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>{s.resume && <p>{s.resume}</p>}</li>)}</ul>
+      </div>
+    </section>
+  )}
+  <section class="section"><div class="enveloppe"><Faq items={questions} /></div></section>
+</Base>

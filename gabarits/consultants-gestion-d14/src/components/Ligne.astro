@@ -1,0 +1,38 @@
+---
+// Une ligne à stations : horizontale à partir de 900 px, verticale en dessous. Chaque station : titre, texte, lien.
+export interface Station { titre: string; texte?: string | null; href?: string }
+interface Props { stations: Station[]; niveau?: 2 | 3; libelle?: string; petit?: boolean }
+const { stations, niveau = 3, libelle, petit = false } = Astro.props;
+const H = `h${niveau}` as 'h3';
+---
+{stations.length > 0 && (
+  <ol class:list={['ligne', petit && 'ligne--petit']} style={`--n: ${stations.length}`} aria-label={libelle} data-ligne>
+    {stations.map((s) => (
+      <li class="ligne__station">
+        <H class="ligne__titre">{s.href ? <a href={s.href}>{s.titre}</a> : s.titre}</H>
+        {s.texte && <p>{s.texte}</p>}
+        <slot name="sous" />
+      </li>
+    ))}
+  </ol>
+)}
+
+<style>
+  .ligne { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .ligne__station { position: relative; min-width: 0; padding: 0 0 calc(var(--u) * 3) calc(var(--u) * 3 + 12px); }
+  .ligne__station::before { content: ''; position: absolute; left: 0; top: 0.35em; width: 12px; height: 12px; border-radius: 50%; background: var(--c-fond); border: 3px solid var(--c-trait); z-index: 1; }
+  .ligne__station:not(:last-child)::after { content: ''; position: absolute; left: 5px; top: calc(0.35em + 12px); bottom: -0.35em; width: 2px; background: var(--c-trait); }
+  .ligne__station > * + * { margin-top: var(--u); }
+  .ligne__titre { line-height: 1.15; }
+  .ligne__titre a { display: inline-block; min-height: 24px; }
+  @media (min-width: 900px) {
+    .ligne { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+    .ligne--petit { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+    .ligne__station { padding: calc(var(--u) * 2.5 + 12px) calc(var(--u) * 2) 0 0; }
+    .ligne__station::before { top: 0; }
+    .ligne__station:not(:last-child)::after { left: 12px; right: 0; top: 5px; bottom: auto; width: auto; height: 2px; }
+    .ligne__titre { overflow-wrap: anywhere; hyphens: auto; }
+    .ligne--petit .ligne__titre { font-size: var(--t-texte); }
+    .ligne--petit p { font-size: var(--t-petit); }
+  }
+</style>

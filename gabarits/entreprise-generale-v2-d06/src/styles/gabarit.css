@@ -1,0 +1,125 @@
+/* Apparence « Cinq engagements » : un classeur à intercalaires. Aplats unis, angles droits, aucune ombre. */
+@font-face { font-family: 'Literata'; src: url('/fonts/literata-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Literata'; src: url('/fonts/literata-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Work Sans'; src: url('/fonts/work-sans-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Work Sans'; src: url('/fonts/work-sans-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Literata repli'; src: local('Georgia'); size-adjust: 106%; }
+@font-face { font-family: 'Work Sans repli'; src: local('Arial'); size-adjust: 108%; }
+
+body { letter-spacing: 0.01em; }
+h1, h2, h3, h4 { letter-spacing: -0.01em; }
+.bouton { font-weight: 500; }
+.bouton:hover { opacity: 1; text-decoration: underline; text-decoration-thickness: 2px; }
+.entete__logo { font-family: var(--f-titre); }
+.entete__appel, .entete__action, .entete__menu { font-weight: 500; }
+.entete__appel { font-variant-numeric: tabular-nums; }
+.section { padding-block: calc(var(--u) * 6); }
+.section__titre { max-width: 20ch; }
+
+/* Teintes */
+.t-sapin { --aplat: var(--t-sapin); --sur: #f4f1e4; }
+.t-brique { --aplat: var(--t-brique); --sur: #f4f1e4; }
+.t-ardoise { --aplat: var(--t-ardoise); --sur: #f4f1e4; }
+.t-ocre { --aplat: var(--t-ocre); --sur: #1e1a10; }
+.t-prune { --aplat: var(--t-prune); --sur: #f4f1e4; }
+
+/* Intercalaire : un onglet (un cinquième de la largeur, en escalier) au-dessus d'un aplat */
+.intercalaire { color: var(--sur); --focus: var(--sur); scroll-margin-top: var(--entete-h); }
+.intercalaire__tete { display: flex; min-height: var(--onglet-h); align-items: stretch; }
+.intercalaire__onglet { margin: 0 0 0 calc(var(--rang) * 7.5%); width: 70%; display: flex; align-items: stretch; background: var(--aplat); font-family: var(--f-texte); font-size: 1rem; font-weight: 500; letter-spacing: 0.01em; line-height: 1.2; }
+.intercalaire__onglet > * { display: flex; align-items: center; gap: 0.75em; width: 100%; padding: 0.4rem var(--marge); text-decoration: none; }
+.intercalaire__onglet a { background: linear-gradient(var(--sur), var(--sur)) no-repeat top / 100% 0; transition: background-size 0.18s ease-out; }
+.intercalaire__onglet a:hover, .intercalaire__onglet a:focus-visible { background-size: 100% 4px; }
+.intercalaire__onglet a:hover .intercalaire__nom { text-decoration: underline; text-underline-offset: 0.2em; }
+.intercalaire__onglet a:active { background-size: 100% 6px; }
+.intercalaire__onglet a:focus-visible { outline-offset: -6px; }
+.intercalaire__num { font-variant-numeric: tabular-nums; }
+.intercalaire__corps { background: var(--aplat); padding-block: calc(var(--u) * 4); }
+.intercalaire__corps :focus-visible { outline-color: var(--sur); }
+@media (min-width: 900px) {
+  .intercalaire__onglet { margin-left: calc(var(--rang) * 20%); width: 20%; }
+  .intercalaire__onglet > * { padding-inline: 1.25rem; }
+}
+/* Onglet qui porte le titre de la page */
+.intercalaire--titre .intercalaire__onglet { margin-left: 0; width: auto; max-width: 92%; }
+.intercalaire--titre h1.intercalaire__onglet { font-size: var(--t-xl); font-family: var(--f-titre); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+.intercalaire--titre h1.intercalaire__onglet > * { padding-block: var(--u); }
+@media (min-width: 900px) { .intercalaire--titre .intercalaire__onglet > * { padding-inline: var(--marge); } }
+
+/* Bouton et liens posés sur un aplat */
+.intercalaire .bouton--principal { background: var(--sur); color: var(--aplat); border-color: var(--sur); }
+.intercalaire .bouton--principal:focus-visible { outline-color: var(--sur); }
+
+/* Classeur : sur grand écran, une scène collante ; chaque aplat suivant monte et se pose sous l'onglet du précédent,
+   un aplat tous les --pas de défilement (timeline de défilement CSS, aucun script), puis --repos sur la pile complète.
+   Course de la scène : suivants × pas + repos (4 × 40 + 20 = 180 vh à l'accueil), le contenu change tous les 40 vh. */
+.classeur { --pas: 40svh; --repos: 20svh; }
+.classeur__pas { display: none; height: var(--pas); }
+html.motion [data-motion='pile']:not(.est-visible) { opacity: 1; translate: none; }
+@media (min-width: 900px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .classeur:not(.classeur--flux) {
+      view-timeline: --pile block;
+      height: calc(100svh - var(--entete-h) + var(--suivants) * var(--pas) + var(--repos));
+      --depart: calc(100svh - var(--entete-h));
+    }
+    .classeur:not(.classeur--flux) > .classeur__pas { display: block; visibility: hidden; position: absolute; }
+    .classeur:not(.classeur--flux) > .classeur__scene { position: sticky; top: var(--entete-h); height: calc(100svh - var(--entete-h)); overflow: clip; }
+    .classeur:not(.classeur--flux) .classeur__scene > .intercalaire { position: absolute; inset: calc(var(--rang) * var(--onglet-h)) 0 0; display: flex; flex-direction: column; }
+    .classeur:not(.classeur--flux) .classeur__scene > .intercalaire:first-child { position: relative; inset: auto; height: 100%; }
+    .classeur:not(.classeur--flux) .classeur__scene > .intercalaire:not(:first-child) {
+      animation: intercalaire-pose cubic-bezier(0.25, 0.6, 0.3, 1) both;
+      animation-timeline: --pile;
+      animation-range: cover calc(var(--depart) + (var(--rang) - 1) * var(--pas)) cover calc(var(--depart) + var(--rang) * var(--pas));
+    }
+    .classeur:not(.classeur--flux) .classeur__scene > .intercalaire > .intercalaire__corps { flex: 1; display: grid; align-content: safe center; padding-block: calc(var(--onglet-h) + var(--u)) var(--u); min-height: 0; }
+  }
+}
+@keyframes intercalaire-pose { from { transform: translateY(100%); } to { transform: none; } }
+
+/* Contenu d'un aplat : texte à gauche, photo à droite */
+.feuille { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 3); align-items: center; }
+.feuille > * { min-width: 0; }
+.phrase { font-family: var(--f-titre); font-size: clamp(2rem, 1.2rem + 3vw, 3.75rem); line-height: 1.15; letter-spacing: -0.01em; max-width: 15ch; }
+.vue > img { width: 100%; height: auto; }
+.vue figcaption, .legende { font-size: var(--t-petit); line-height: 1.45; margin-top: 0.6rem; max-width: 52ch; }
+.legende { color: var(--c-discret); }
+.intercalaire .legende, .intercalaire .chapeau { color: inherit; }
+@media (max-width: 899px) { .intercalaire__corps { font-size: 1.25rem; } }
+@media (min-width: 900px) {
+  .feuille { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: calc(var(--u) * 5); }
+  .vue { justify-self: end; width: min(100%, 35rem); }
+}
+/* La photo reste dans la hauteur laissée par les onglets */
+@media (min-width: 900px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+@supports (animation-timeline: view()) {
+  .classeur:not(.classeur--flux) .classeur__scene .vue > img { max-height: calc(100svh - var(--entete-h) - (var(--rang) + 2) * var(--onglet-h) - 2 * var(--u) - 6rem); width: auto; max-width: 100%; margin-left: auto; }
+  .classeur:not(.classeur--flux) .classeur__scene .vue figcaption { margin-left: auto; text-align: right; }
+  /* Index des réalisations : les vignettes d'un aplat occupent toute la largeur, photo bornée par la place laissée */
+  .classeur:not(.classeur--flux) .classeur__scene ul.vignettes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: calc(var(--u) * 2) calc(var(--u) * 3); }
+  .classeur:not(.classeur--flux) .classeur__scene ul.vignettes .cadre { aspect-ratio: auto; height: clamp(9rem, calc(100svh - var(--entete-h) - (var(--rang) + 2) * var(--onglet-h) - 2 * var(--u) - 13rem), 26rem); }
+  .classeur:not(.classeur--flux) .classeur__scene ul.vignettes p { max-width: 48ch; }
+}
+}
+
+/* Vignettes légendées */
+.vignettes { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); align-items: start; }
+.vignettes > * { min-width: 0; }
+.vignettes h3 { font-size: 1.5rem; margin-top: 0.75rem; }
+.vignettes h3 a { display: inline-block; min-height: 24px; }
+
+/* Lignes (services, équipe, faits) */
+.lignes > li { display: grid; gap: 0.35rem var(--marge); padding-block: calc(var(--u) * 1.75); border-top: 1px solid var(--c-ligne); }
+.lignes > li:last-child { border-bottom: 1px solid var(--c-ligne); }
+.lignes h3 { font-size: 1.5rem; }
+.lignes h3 a { display: inline-block; min-height: 24px; }
+@media (min-width: 900px) { .lignes > li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: baseline; } }
+
+/* Pied de l'entreprise */
+.pied { background: var(--c-fond); }
+
+/* Onglet seul (lien vers une autre fiche ou un autre engagement) : aplat réduit à un liseré */
+nav > .intercalaire .intercalaire__corps { padding-block: 0.4rem; }
+.lignes .personne__nom { font-family: var(--f-titre); font-size: 1.5rem; }
+
+@media (max-width: 599px) { .entete__nom { white-space: normal; line-height: 1.1; font-size: 0.9375rem; } }

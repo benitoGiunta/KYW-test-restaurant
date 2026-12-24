@@ -1,0 +1,61 @@
+---
+// /proposition : parcours V2, trois arcs (vous, la société, le besoin) qui se remplissent à la saisie.
+import Base from '../layouts/Base.astro';
+import Anneau from '../components/Anneau.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { e, tel, parcours } from '../data/site';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V2');
+const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') }];
+const temps = [
+  { nom: 'Vous', champs: 'nom,email', texte: 'Qui nous écrit, et comment vous joindre.' },
+  { nom: 'La société', champs: 'societe,taille', texte: 'Son nom et sa taille suffisent à ce stade.' },
+  { nom: 'Le besoin', champs: 'besoin,message', texte: 'Ce que vous voulez faire, avec vos mots.' },
+];
+---
+<Base title="Demander une proposition" type="contact" ariane={ariane} fixe={false}
+  description={fr(`Décrivez votre projet de cession, d’acquisition ou de financement au cabinet ${e.nom} et demandez une proposition de mission.`)}>
+  <section class="section">
+    <div class="enveloppe duo">
+      <div class="pile">
+        <FilAriane etapes={ariane} />
+        <h1>{fr('Demander une proposition de mission')}</h1>
+        <p class="lead">{fr('Trois arcs à remplir : vous, votre société, votre besoin. Plus la description est nette, plus le premier échange va à l’essentiel.')}</p>
+        <p><strong>{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</strong></p>
+        <div class="etapes-arcs">
+          {temps.map((t, i) => (
+            <div data-arc-champs={t.champs}>
+              <Anneau n={1} rempli={0}><span>{i + 1}</span></Anneau>
+              <p>{t.nom}</p>
+              <p class="petit">{fr(t.texte)}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="pile">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Envoyer ma demande de proposition" />}
+        <MentionDonnees />
+        <p><a class="lien" href={u('/contact/')}>Préférer un premier entretien</a></p>
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  // Un arc se remplit quand les champs obligatoires de son temps sont renseignés.
+  const form = document.querySelector<HTMLFormElement>('form');
+  const groupes = document.querySelectorAll<HTMLElement>('[data-arc-champs]');
+  const maj = () => {
+    if (!form) return;
+    const d = new FormData(form);
+    groupes.forEach((g) => {
+      const plein = g.dataset.arcChamps!.split(',').every((n) => String(d.get(n) ?? '').trim() !== '');
+      g.querySelector('.anneau__seg')?.classList.toggle('est-plein', plein);
+    });
+  };
+  form?.addEventListener('input', maj);
+  form?.addEventListener('change', maj);
+</script>

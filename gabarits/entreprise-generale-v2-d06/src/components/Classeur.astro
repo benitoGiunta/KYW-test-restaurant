@@ -1,0 +1,43 @@
+---
+// La pile d'intercalaires. Sur grand écran (CSS seul, timeline de défilement), une scène collante de la hauteur de
+// l'écran ; chaque aplat suivant monte et se pose sous l'onglet du précédent, un aplat tous les `--pas` de défilement
+// (40 vh), puis un court repos sur la pile complète. Sans timeline de défilement, en mobile, en mouvement réduit, ou
+// si un aplat ne tient pas dans la place laissée, les aplats restent en flux.
+// Un onglet ramène à son aplat ; le focus clavier pose l'aplat qui le porte.
+interface Props { feuilles: number }
+const { feuilles } = Astro.props;
+---
+<div class="classeur" data-classeur data-motion="pile" style={`--suivants:${Math.max(0, feuilles - 1)}`}>
+  <div class="classeur__scene"><slot /></div>
+  <div class="classeur__pas" aria-hidden="true"></div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-classeur]').forEach((pile) => {
+    const scene = pile.querySelector<HTMLElement>('.classeur__scene')!;
+    const pas = pile.querySelector<HTMLElement>('.classeur__pas')!;
+    const feuilles = [...scene.querySelectorAll<HTMLElement>(':scope > .intercalaire')];
+    const empile = () => getComputedStyle(scene).position === 'sticky';
+    const mesurer = () => {
+      pile.classList.remove('classeur--flux');
+      const trop = empile() && feuilles.some((f) => f.scrollHeight > f.clientHeight + 2);
+      pile.classList.toggle('classeur--flux', trop);
+    };
+    // Position de défilement où l'aplat i est posé : haut de la pile sous l'en-tête, plus i pas.
+    const position = (i: number) => pile.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(scene).top) + i * pas.offsetHeight;
+    feuilles.forEach((f, i) => {
+      f.querySelector('a[data-onglet]')?.addEventListener('click', (ev) => {
+        if (!empile()) return;
+        ev.preventDefault();
+        scrollTo({ top: position(i), behavior: 'smooth' });
+      });
+      f.addEventListener('focusin', (ev) => {
+        const cible = ev.target as HTMLElement;
+        if (empile() && cible.matches(':focus-visible')) scrollTo({ top: position(i), behavior: 'auto' });
+      });
+    });
+    mesurer();
+    document.fonts.ready.then(mesurer);
+    addEventListener('resize', mesurer);
+  });
+</script>

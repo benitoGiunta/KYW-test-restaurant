@@ -1,0 +1,41 @@
+---
+// Index : les neuf réalisations, une photo et un repère chacune, cartouche (titre, type, statut lu dans actifs.json).
+import Base from '../../layouts/Base.astro';
+import PhotoReperee from '../../components/PhotoReperee.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site, e } from '../../data/site';
+import { libelleType, srcDe } from '../../data/metier';
+import { VIGNETTES, unRepere } from '../../data/reperes';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const liste = site.realisations ?? [];
+---
+<Base title="Réalisations" type="page" ariane={ariane}
+  description={fr(`Les chantiers ${de(e.nom)} : extensions, maison neuve, transformations, abords et intérieurs, photo par photo.`)}>
+  <section class="section">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="section__tete">
+        <h1>{fr(`${liste.length} chantiers repérés`)}</h1>
+        <p class="chapeau">{fr('Sur chaque photo, un élément cerclé ; sous la photo, le titre et l’état au moment de la prise de vue.')}</p>
+      </div>
+      <ul class="planches planches--trois">
+        {liste.map((r, i) => {
+          const v = VIGNETTES[r.slug];
+          const src = v ? srcDe(v.src) : null;
+          return src && (
+            <li>
+              <PhotoReperee src={src} reperes={unRepere(src, v.t)} legende={false} cadre={4 / 3} niveau={2} titre={r.titre} href={u(`/realisations/${r.slug}/`)} prioritaire={i === 0} sizes="(min-width: 1024px) 30vw, (min-width: 720px) 50vw, 100vw" />
+              <div class="planches__texte pile">
+                {r.type && <p class="etiquette">{libelleType(r.type)}</p>}
+                {r.texte && <p>{r.texte}</p>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a></div>
+    </div>
+  </section>
+</Base>

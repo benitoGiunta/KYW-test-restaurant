@@ -1,0 +1,84 @@
+---
+// /etudes-de-cas : annexe des cas en lignes dépliables, puis registre complet des transactions.
+// L'ancre #<id> est posée dans le contenu du <details> : le navigateur l'ouvre tout seul.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Entoure from '../../components/rapport/Entoure.astro';
+import { e } from '../../data/site';
+import { references, transactions, expertise } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Études de cas', href: u('/etudes-de-cas/') }];
+---
+<Base title="Études de cas" type="liste" ariane={ariane}
+  description={fr(`Cessions, acquisitions et levées de fonds du cabinet ${e.nom} : les cas publiés, dépliables, et le registre des transactions.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Études de cas</h1>
+      <p class="chapeau">{fr('Chaque ligne se déplie : la situation de départ, le rôle du cabinet et, quand elle est connue, la suite.')}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="enveloppe">
+      <h2 class="section__titre"><Entoure>{fr('Les cas')}</Entoure></h2>
+      <div class="cas">
+        <div class="cas__ligne cas__tete" aria-hidden="true"><span>Client</span><span>Secteur</span><span>Opération</span></div>
+        {references.map((r, i) => (
+          <details open={i === 0}>
+            <summary class="cas__ligne"><strong>{r.client}</strong><span>{r.secteur}</span><span>{expertise(r.expertise)?.nom}</span></summary>
+            <div class="cas__detail">
+              <span id={r.id}></span>
+              <h3>{r.titre}</h3>
+              {r.contexte && <><h4>La situation</h4><p>{r.contexte}</p></>}
+              {r.intervention && <><h4>Le rôle du cabinet</h4><p>{r.intervention}</p></>}
+              {r.resultat && <><h4>La suite</h4><p>{r.resultat}</p></>}
+              <p><a class="renvoi-proposition" href={u('/proposition/')}>Demander une proposition</a></p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {transactions.length > 0 && (
+    <section class="section" id="registre">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`Registre des ${transactions.length} opérations`)}</h2>
+        <table class="tableau">
+          <thead><tr><th scope="col">Opération</th><th scope="col">Intitulé</th><th scope="col">Secteur</th></tr></thead>
+          <tbody>
+            {transactions.map((t) => (
+              <tr><td>{[t.operation, t.annee].filter(Boolean).join(', ')}</td><th scope="row">{t.titre}{t.role && <span class="role">{` (${t.role})`}</span>}</th><td>{t.secteur}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .cas { border-top: 1px solid var(--c-texte); }
+  details { border-bottom: 1px solid var(--c-ligne); }
+  .cas__ligne { display: grid; grid-template-columns: minmax(0, 1fr) 2rem; gap: 0.15rem 1.25rem; align-items: baseline; min-height: 44px; padding-block: 0.65rem; }
+  .cas__ligne > * { grid-column: 1; }
+  summary::after { content: '+'; grid-column: 2; grid-row: 1; justify-self: end; font-size: 1.5rem; line-height: 1; color: var(--c-rouge); }
+  details[open] summary::after { content: '–'; }
+  summary strong { font-family: var(--f-titre); font-size: var(--t-m); }
+  .cas__tete { display: none; }
+  @media (min-width: 800px) {
+    .cas__ligne { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr) 2rem; }
+    .cas__ligne > *:nth-child(2) { grid-column: 2; }
+    .cas__ligne > *:nth-child(3) { grid-column: 3; }
+    summary::after { grid-column: 4; }
+    .cas__tete { display: grid; font-size: var(--t-petit); font-weight: 600; min-height: 0; border-bottom: 1px solid var(--c-ligne); }
+  }
+  .cas__detail { padding: 0.5rem 0 1.5rem; max-width: 68ch; }
+  .cas__detail > * + * { margin-top: 0.5rem; }
+  .cas__detail h3 { font-size: var(--t-l); }
+  .cas__detail h4 { margin-top: 1rem; }
+  tbody th { font-weight: 400; }
+  .role { color: var(--c-discret); }
+</style>

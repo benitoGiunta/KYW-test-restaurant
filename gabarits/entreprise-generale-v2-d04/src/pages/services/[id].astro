@@ -1,0 +1,79 @@
+---
+// Service : enseigne au nom du service, une carte par élément compris, face à une photo ; réalisations liées.
+import Base from '../../layouts/Base.astro';
+import Vue from '../../components/Vue.astro';
+import Enseigne from '../../components/Enseigne.astro';
+import Cartes from '../../components/Cartes.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Appel from '../../components/Appel.astro';
+import { site, e } from '../../data/site';
+import { realisationsDe } from '../../data/metier';
+import { capacitesDe, vueDe, conseilService, suiviChantier } from '../../data/gabarit';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Service } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+interface Props { s: Service }
+const { s } = Astro.props;
+const liees = realisationsDe(s);
+const capacites = capacitesDe(s.id);
+const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
+// Conseil réécrit à partir d'exemples.json, sans fait ajouté. Le résumé du service reste à l'accueil (pas de phrase recopiée).
+const conseil = conseilService(s.id);
+const autresServices = (site.services ?? []).filter((x) => x.id !== s.id);
+const nbInclus = s.inclus?.length ?? 0;
+const bilan = fr([nbInclus ? `${nbInclus} poste${nbInclus > 1 ? 's' : ''} compris` : null, liees.length ? `${liees.length} chantier${liees.length > 1 ? 's' : ''} en photos` : null].filter(Boolean).join(' · '));
+---
+<Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} par ${e.nom} : ce qui est compris et des photos de réalisations.`)}>
+  <Enseigne titre={s.nom} texte={bilan || null} />
+  <div class="enveloppe ariane"><FilAriane etapes={ariane} /></div>
+  {s.inclus && (
+    <Cartes titre="Ce qui est compris" cartes={s.inclus.map((i) => ({ titre: i }))}>
+      {s.photo && <Vue src={s.photo} sizes="(min-width: 1024px) 52vw, 100vw" prioritaire />}
+    </Cartes>
+  )}
+  {(capacites.length > 0 || conseil) && (
+    <section class="section">
+      <div class="enveloppe deux">
+        {capacites.length > 0 && (
+          <div class="pile">
+            <h2 class="section__titre">Enregistré à la BCE</h2>
+            <ul class="puces">{capacites.map((c) => <li class="cartouche">{c}</li>)}</ul>
+          </div>
+        )}
+        {conseil && <div class="pile fiche-notes__conseil"><h2 class="fiche-notes__titre">{conseil.titre}</h2><p>{conseil.texte}</p></div>}
+      </div>
+    </section>
+  )}
+  {suiviChantier && (
+    <section class="section fiche-notes">
+      <div class="enveloppe deux">
+        <h2 class="section__titre">{suiviChantier.q}</h2>
+        <p class="chapeau">{suiviChantier.r}</p>
+      </div>
+    </section>
+  )}
+  {liees.length > 0 && (
+    <section class="section">
+      <div class="enveloppe">
+        <h2 class="section__titre">{fr(`${s.nom} : les chantiers`)}</h2>
+        <ul class="trio">{liees.slice(0, 6).map((r) => vueDe(r) && (
+          <li class="entree"><Vue src={vueDe(r)!} sizes="(min-width: 900px) 32vw, (min-width: 640px) 48vw, 100vw" ratio="4 / 5" />{r.texte && <div class="entree__texte"><p>{r.texte}</p></div>}</li>
+        ))}</ul>
+      </div>
+    </section>
+  )}
+  {autresServices.length > 0 && (
+    <section class="section fiche-suite">
+      <div class="enveloppe pile">
+        <h2 class="fiche-notes__titre">{fr('Les autres travaux de l’équipe')}</h2>
+        <ul class="puces">{autresServices.map((x) => <li><a class="cartouche" href={u(`/services/${x.id}/`)}>{x.nom}</a></li>)}</ul>
+      </div>
+    </section>
+  )}
+  <Appel />
+</Base>

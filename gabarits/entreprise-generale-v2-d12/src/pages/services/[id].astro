@@ -1,0 +1,55 @@
+---
+// Service : nom aux deux bords, photo du service, travaux compris en grand, capacité enregistrée, réalisations liées.
+import Base from '../../layouts/Base.astro';
+import Figure from '../../components/Figure.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Seuil from '../../components/Seuil.astro';
+import Rangee from '../../components/Rangee.astro';
+import Methode from '../../components/Methode.astro';
+import { site, e } from '../../data/site';
+import { couper, realisationsDe, capaciteDe } from '../../data/metier';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Service } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.services ?? []).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+interface Props { s: Service }
+const { s } = Astro.props;
+const liees = realisationsDe(s);
+const capacite = capaciteDe(s);
+const [g, d] = couper(s.nom);
+const ariane = [{ libelle: s.nom, href: u(`/services/${s.id}/`) }];
+---
+<Base title={s.nom} type="service" ariane={ariane} image={s.photo} service={{ nom: s.nom, description: s.resume }}
+  description={fr(`${s.nom} par ${e.nom} : ce qui est compris, des photos de réalisations et la demande de devis.`)}>
+  <div class="enveloppe tete">
+    <FilAriane etapes={ariane} />
+    <Seuil gauche={g} droite={d} variante={s.photo ? 'photo' : 'texte'}>
+      {s.photo ? <Figure src={s.photo} sizes="(min-width: 1200px) 1200px, 100vw" prioritaire /> : s.resume && <p class="chapeau">{s.resume}</p>}
+    </Seuil>
+  </div>
+  <section class="bande blanc">
+    <div class="enveloppe septcinq haut">
+      <div>
+        <h2 class="titre2">{fr('Ce que nous faisons')}</h2>
+        {s.inclus && <ul class="inclus">{s.inclus.map((i) => <li>{i}</li>)}</ul>}
+      </div>
+      <div class="pile">
+        {s.resume && <p class="chapeau">{s.resume}</p>}
+        {capacite && <p>{fr(`Capacité enregistrée à la BCE : ${capacite}.`)}</p>}
+        <a class="bouton bouton--principal" href={u('/devis/')}>{fr('Décrire mon projet')}</a>
+      </div>
+    </div>
+  </section>
+  {liees.length > 0 && (
+    <section class="bande nuit">
+      <div class="enveloppe">
+        <h2 class="titre2">{fr('Sur le chantier')}</h2>
+        <ul>{liees.map((r) => <Rangee r={r} niveau="h3" />)}</ul>
+      </div>
+    </section>
+  )}
+  <div class="bande"><Methode titre={fr('Du premier échange au chantier')} /></div>
+</Base>

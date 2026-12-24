@@ -1,0 +1,79 @@
+---
+// Fiche : un intercalaire ouvert à la teinte du type, les autres réalisations du type en onglets.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Intercalaire from '../../components/Intercalaire.astro';
+import Vignette from '../../components/Vignette.astro';
+import { site, e } from '../../data/site';
+import { libelleType, servicesDe, vignette } from '../../data/metier';
+import { TEINTE_TYPE, engagements, voix } from '../../data/collection';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+import type { Realisation } from '../../data/types';
+
+export function getStaticPaths() {
+  return (site.realisations ?? []).map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+interface Props { r: Realisation }
+const { r } = Astro.props;
+const voisines = (site.realisations ?? []).filter((x) => x.type === r.type && x.slug !== r.slug);
+const services = servicesDe(r);
+const qualite = engagements[0];
+const teinte = TEINTE_TYPE[r.type ?? ''] ?? 'sapin';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }, { libelle: r.titre, href: u(`/realisations/${r.slug}/`) }];
+---
+<Base title={r.titre} type="realisation" ariane={ariane} image={vignette(r)}
+  description={fr(`${r.titre} : les photos de ce chantier et les travaux concernés, avec ${e.nom}.`)}>
+  <div class="section"><div class="enveloppe"><FilAriane etapes={ariane} /></div></div>
+  <Intercalaire teinte={teinte} onglet={r.titre} niveau="h1">
+    <div class="enveloppe pile">
+      {r.type && <p class="fiche__type">{fr(`${libelleType(r.type)}${r.photos ? ` · ${r.photos.length} photo${r.photos.length > 1 ? 's' : ''}` : ''}`)}</p>}
+      {r.texte && <p class="fiche__texte">{r.texte}</p>}
+      {r.photos && <ul class="vignettes photos">{r.photos.map((p, i) => <li><Vignette src={p} sizes="(min-width: 640px) 360px, 100vw" prioritaire={i === 0} /></li>)}</ul>}
+    </div>
+  </Intercalaire>
+  <section class="section">
+    <div class="enveloppe pile">
+      {services.length > 0 && (
+        <>
+          <h2 class="section__titre">{fr('Les travaux que l’on y voit')}</h2>
+          <ul class="lignes travaux">
+            {services.map((s) => (
+              <li>
+                <h3><a href={u(`/services/${s.id}/`)}>{s.nom}</a></h3>
+                {s.resume && <p>{s.resume}</p>}
+                {s.inclus && <ul class="travaux__inclus">{s.inclus.map((i) => <li>{i}</li>)}</ul>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {qualite?.texte && (
+        <p class="engagement"><a href={u(`/entreprise/#${qualite.ancre}`)}><span class="engagement__num">{qualite.num}</span> {qualite.titre}</a> {qualite.texte}</p>
+      )}
+      <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>{voix.action}</a></div>
+    </div>
+  </section>
+  {voisines.length > 0 && (
+    <nav class="voisines" aria-label={fr('Autres réalisations de ce type')}>
+      <p class="enveloppe voisines__titre">{fr(`Autres réalisations : ${(libelleType(r.type ?? '') ?? '').toLowerCase()}`)}</p>
+      {voisines.map((v, i) => (
+        <Intercalaire teinte={teinte} rang={i} onglet={v.titre} href={u(`/realisations/${v.slug}/`)} niveau="p" />
+      ))}
+    </nav>
+  )}
+</Base>
+
+<style>
+  .photos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 22.5rem)); margin-top: calc(var(--u) * 3); }
+  .fiche__type { font-size: var(--t-petit); letter-spacing: 0.01em; }
+  .fiche__texte { font-family: var(--f-titre); font-size: var(--t-l); line-height: 1.3; max-width: 34ch; }
+  .travaux > li { grid-template-columns: minmax(0, 1fr); }
+  .travaux__inclus { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; font-size: var(--t-petit); }
+  .travaux__inclus li::before { content: '— '; }
+  .engagement { font-family: var(--f-titre); font-size: var(--t-l); margin-top: calc(var(--u) * 4); }
+  .engagement a { font-family: var(--f-texte); font-size: 1rem; font-weight: 500; display: inline-flex; gap: 0.75em; padding: 0.4rem 1.25rem; min-height: 24px; background: var(--t-sapin); color: #f4f1e4; text-decoration: none; margin-right: 0.75rem; }
+  .engagement a:hover { text-decoration: underline; }
+  .voisines__titre { font-size: var(--t-petit); margin-block: calc(var(--u) * 4) var(--u); }
+  @media (min-width: 900px) { .travaux > li { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .travaux > li > :not(h3) { grid-column: 2; } .travaux > li > h3 { grid-row: span 2; } }
+</style>

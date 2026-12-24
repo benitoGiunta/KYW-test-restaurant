@@ -1,0 +1,31 @@
+---
+// Entrées en cascade (d13, code M1, sans moteur) : pour chaque [data-motion="cascade"], les enfants (et les éléments
+// des listes enfants) reçoivent un retard croissant ; la classe .est-vu, posée à l'entrée dans l'écran, les révèle.
+// Sans JavaScript ou en reduced motion (pas de html.motion), rien n'est masqué.
+---
+<script is:inline>
+  (function () {
+    var conteneurs = document.querySelectorAll('[data-motion="cascade"]');
+    if (!conteneurs.length || !document.documentElement.classList.contains('motion')) return;
+    conteneurs.forEach(function (c) {
+      var k = 0;
+      Array.prototype.forEach.call(c.children, function (x) {
+        var cibles = /^(UL|OL)$/.test(x.tagName) ? x.children : [x];
+        Array.prototype.forEach.call(cibles, function (el) {
+          el.classList.add('cascade__el');
+          el.style.setProperty('--d', Math.min(k, 8) * 0.07 + 's');
+          k += 1;
+        });
+      });
+    });
+    var voir = function (c) { c.classList.add('est-vu'); };
+    if (!('IntersectionObserver' in window)) { conteneurs.forEach(voir); return; }
+    var io = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (x) {
+        // Déjà dépassé (ancre, retour arrière) : visible tout de suite.
+        if (x.isIntersecting || x.boundingClientRect.bottom < 0) { voir(x.target); io.unobserve(x.target); }
+      });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    conteneurs.forEach(function (c) { io.observe(c); });
+  })();
+</script>

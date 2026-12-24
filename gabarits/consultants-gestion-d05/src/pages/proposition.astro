@@ -1,0 +1,66 @@
+---
+// /proposition : parcours V2, avertissement de confidentialité, un portrait d'associé en marge.
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Photo from '../components/Photo.astro';
+import MentionDonnees from '../components/MentionDonnees.astro';
+import { site, e, tel, parcours } from '../data/site';
+import { cabinet, consultants } from '../data/metier';
+import { associes } from '../data/voix';
+import { fr } from '../lib/fr';
+import { u } from '../lib/url';
+const p = parcours('V2');
+const ariane = [{ libelle: 'Demander une proposition', href: u('/proposition/') }];
+const expert = consultants.find((c) => c.id === cabinet.labellisation_cheques?.porte_sur) ?? null;
+const visage = associes[0];
+---
+<Base title="Demander une proposition" type="contact" ariane={ariane}
+  description={fr(`Décrivez votre projet de cession, d’acquisition ou de financement au cabinet ${e.nom} et demandez une proposition de mission.`)}>
+  <section class="section ouverture">
+    <div class="enveloppe">
+      <FilAriane etapes={ariane} />
+      <div class="tete">
+        <h1>Demander une proposition</h1>
+        <div class="pile">
+          <p class="chapeau">{fr('Racontez l’entreprise et le projet en quelques lignes : la proposition de mission part de là. Une vente, un achat, une levée de fonds ou un montage à étudier, dites simplement où vous en êtes.')}</p>
+          <p class="avertissement">{fr('N’envoyez aucune information confidentielle avant notre premier échange.')}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="enveloppe colonnes" style="--n:2">
+      <div class="pile">
+        {p?.formulaire && <Formulaire champs={p.formulaire} envoyer="Demander une proposition" />}
+        <MentionDonnees />
+        <p><a class="lien appel-texte" href={u('/contact/')}>Préférer un premier entretien</a></p>
+      </div>
+      <aside class="pile marge" aria-label="La mission">
+        {visage && (
+          <figure class="marge__portrait">
+            <Photo src={visage.photo} sizes="(min-width: 900px) 320px, 240px" largeurs={[320, 480]} />
+            <figcaption><a class="lien appel-texte" href={u(`/cabinet/${visage.id}/`)}>{fr(`${visage.nom}, ${visage.role?.toLowerCase()}`)}</a></figcaption>
+          </figure>
+        )}
+        {site.methode && (
+          <>
+            <h2 class="bloc">{fr('Comment se déroule une mission')}</h2>
+            <ol class="lignes">{site.methode.map((m) => <li>{m.titre}</li>)}</ol>
+          </>
+        )}
+        {expert && cabinet.labellisation_cheques?.preuve && <p>{cabinet.labellisation_cheques.preuve}</p>}
+        {tel && <p><a class="bouton" href={tel.href}>Appeler le {tel.texte}</a></p>}
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ouverture { padding-block: calc(var(--u) * 4); }
+  h1 { font-size: var(--t-xl); }
+  .bloc { font-size: var(--t-m); }
+  .avertissement { padding-left: 1rem; border-left: 8px solid var(--c-accent); font-weight: 500; }
+  .marge__portrait { max-width: 320px; }
+  .marge__portrait :global(img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+</style>

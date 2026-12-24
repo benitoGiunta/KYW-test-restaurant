@@ -1,0 +1,39 @@
+---
+// Réalisations : un aplat par type de travaux, onglets en escalier, vignettes légendées.
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Classeur from '../../components/Classeur.astro';
+import Intercalaire from '../../components/Intercalaire.astro';
+import CarteRealisation from '../../components/CarteRealisation.astro';
+import { site, e } from '../../data/site';
+import { TYPES, libelleType, vignette } from '../../data/metier';
+import { TEINTE_TYPE, voix, autreVue } from '../../data/collection';
+import { fr, de } from '../../lib/fr';
+import { u } from '../../lib/url';
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const liste = site.realisations ?? [];
+const groupes = Object.keys(TYPES).map((t) => ({ type: t, fiches: liste.filter((r) => r.type === t) })).filter((g) => g.fiches.length);
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={liste[0] ? vignette(liste[0]) : null}
+  description={fr(`Les réalisations ${de(e.nom)} en photos : constructions neuves, rénovations, extensions et aménagements intérieurs.`)}>
+  <section class="section">
+    <div class="enveloppe pile">
+      <FilAriane etapes={ariane} />
+      <h1>Réalisations</h1>
+      <p class="chapeau">{fr('Nos chantiers en photos, rangés par sorte de travaux. Certains sont finis, d’autres en plein ouvrage.')}</p>
+    </div>
+  </section>
+  <Classeur feuilles={groupes.length}>
+    {groupes.map((g, i) => (
+      <Intercalaire teinte={TEINTE_TYPE[g.type]} rang={i} onglet={libelleType(g.type)!} id={g.type} href={`#${g.type}`}>
+        <ul class="enveloppe vignettes">{g.fiches.map((r) => <CarteRealisation r={r} photo={autreVue(r)} avecTexte />)}</ul>
+      </Intercalaire>
+    ))}
+  </Classeur>
+  <section class="section">
+    <div class="enveloppe pile">
+      <h2 class="section__titre">{fr('Et chez vous ?')}</h2>
+      <div class="actions"><a class="bouton bouton--principal" href={u('/devis/')}>{voix.action}</a></div>
+    </div>
+  </section>
+</Base>
