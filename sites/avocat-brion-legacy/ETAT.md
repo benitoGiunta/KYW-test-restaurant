@@ -1,12 +1,11 @@
-# ETAT · avocat-brion-legacy · phase 2/3 terminée (2026-12-24)
+# ETAT · avocat-brion-legacy · phase 3/3 terminée (2026-12-24)
 
 ## Fait
-- Phase 1 : AUDIT.md, DESIGN.md, comp.md, 10 pages, `.hallmark/log.json`.
-- Phase 2 : menu Popover sous 72rem (sans script), en-tête mobile avec téléphone et adresse, états des boutons, formulaire (`data-endpoint=""`, validation, « Rien n'a été envoyé », lien messagerie préparé ; sans script : `mailto:` d'origine), registre signature (tête datée, survol, restack mobile), rendez-vous en deux colonnes, titre du hero calé sur c1, reduced motion global.
-- Vérifié : build OK ; sloplint src + rendu accueil 0 FAIL, 0 REFLEX, 4 WARN (49, faux positif : `nowrap` porté par `.btn`), 1 NOTE (58) ; 320 à 1920 sans débordement ; aucune erreur console ; grep déontologie vide ; noindex et mention sur 10/10.
+- Phases 1 et 2 : AUDIT.md, DESIGN.md, comp.md, 10 pages, menu mobile, formulaire, registre.
+- Phase 3 : sloplint sur 9 routes (0 FAIL, 0 REFLEX, gate 77 levée), corrections (h2 déontologie, fiches mobiles), RAPPORT.md, checklist, build et `pnpm index`.
 
 ## Reste
-- Phase 3 : sloplint sur les autres routes, RAPPORT.md, preflight.json, captures complètes (agent « captures »), `pnpm index`.
+- Rien pour la construction. preflight.json, compare.html et jury non produits (voir RAPPORT.md).
 
 ## Pièges
 - `page.css` est chargé par `<style is:global>@import` dans `Base.astro` (sloplint ne suit pas l'import JS).

@@ -44,6 +44,20 @@ Matières en table à filets (pas de tuiles) ; fiche `<dl>` ; trois colonnes à 
 - [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : `src/styles/base.css`
 - [x] 72. Breakpoints en rem, registre restacké, safe-area, menu sous 72rem · preuve : mesures 320 à 1920 sans débordement, `src/styles/page.css:34`
 
+- [x] 8. Rien d’inventé (46a) · preuve : grep déontologie § 9 sur `dist/` : aucune occurrence réelle (RAPPORT.md § 5)
+- [x] 9, 10, 11. Aucun eyebrow, « A · B · C », dégradé, emoji · preuve : sloplint et captures 1440 et 375 des 9 routes (`.hallmark/shots/`)
+- [x] 12. Titre, phrase, action à 1280x800 · preuve : capture accueil 1280x800, c1
+- [x] 14. Conteneur 1440 / gouttière 64 · preuve : `src/styles/tokens.css:10`
+- [x] 15, 16. Stamp en tête de CSS ; sloplint rendu · preuve : `src/styles/page.css:1`, .logs/brion-leg-sloplint2.log (0 FAIL, 0 REFLEX)
+- [x] 18, 25. Couleurs en tokens, contrastes AA · preuve : grep hex hors tokens = 0 ; axe 0 violation (QA-build.md)
+- [x] 26, 27, 28. Images, liens sans repli, aucun tiret cadratin · preuve : QA-build.md, captures 1440 et 375 des 9 routes (`.hallmark/shots/`), grep tirets = 0
+- [x] 31, 32, 33, 34, 35, 36, 37, 38, 39, 40. Gates Reflex de type, hero, forme, rythme, accent · preuve : .logs/brion-leg-sloplint2.log (0 FAIL, 0 REFLEX)
+- [x] 41, 43, 44, 45, 46, 47, 50, 51, 52, 53, 54. Gates Reflex de détail · preuve : .logs/brion-leg-sloplint2.log (0 FAIL, 0 REFLEX) ; captures 1440 et 375 des 9 routes (`.hallmark/shots/`)
+- [x] 55, 57, 59, 60, 61, 62, 64, 65, 66, 67. Gates Finish · preuve : .logs/brion-leg-sloplint2.log (0 FAIL, 0 REFLEX) ; `.fiche` empilée à 375 (F20, F25)
+- [x] 68, 69, 70, 71. Craft : type, OKLCH, un axe, photo client en LCP · preuve : `tokens.css:17`, `base.css:8`, `index.astro:9`
+- [ ] 13. ~80 mots par écran : NOTE 58 sur 6 écrans (82 à 164 mots), textes du cabinet et mentions gardés entiers.
+- [ ] 42. Sections non minces : gate 77 levée (waive en tête de `page.css`) ; gate 78 corrigée sur la déontologie.
+
 ## Signature et mouvement (phase 2)
 Le registre est tenu comme un livre du jour : tête datée (« Barreau de Namur, depuis 1971 »), filets en deux graisses, lignes liées qui se teintent au survol et au focus avec soulignement épaissi ; sous 40rem, chaque matière devient une entrée empilée. Numéro de rendez-vous en IBM Plex Mono. Mouvement : états seuls et ouverture du menu (220 ms, fermeture à 65 %).
 
