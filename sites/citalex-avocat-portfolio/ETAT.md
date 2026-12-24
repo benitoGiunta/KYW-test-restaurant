@@ -1,4 +1,4 @@
-# ETAT · citalex-avocat · portfolio (phase 2 sur 3 terminée)
+# ETAT · citalex-avocat · portfolio (phase 3 sur 3 terminée)
 
 ## Fait (phase 1)
 - Gabarit d06 adapté avec les seuls faits du dossier, 21 pages. Grep déontologie § 9 : restent « garantir le résultat » en
@@ -15,9 +15,11 @@
 - Contrôle ciblé des 21 pages (1440, 390, 320 en reduced motion) : 0 erreur console, 0 texte caché, 0 trait non tracé ;
   clics d'en-tête, fiche, menu, transition et pied KYW vus. Build OK.
 
+## Fait (phase 3, 24/12)
+- QA terminée, voir RAPPORT.md ; og.jpg vu et gardé ; build, index, commit et push.
+
 ## Reste
-- Phase 3 : shoot complet (agent « captures »), audit, contraste (axe), RAPPORT.md (grep déontologique), `pnpm index`,
-  commit et push. `public/og.jpg` à juger.
+- Rien pour la construction. Revue ensuite ; publication par la session de correction.
 
 ## Décisions et hypothèses
 - Aucun e-mail publié : pas de mailto ; la fiche ne transmet rien. Mise en garde de la déontologie § 4 mot pour mot.

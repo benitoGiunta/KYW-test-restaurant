@@ -129,7 +129,7 @@ export const site = {
     procedure: 'Ces frais sont distincts des frais de procédure (citation, greffe, actes administratifs), qui ne dépendent pas de l’avocat.',
   },
   premier_rdv: 'La première consultation permet de faire connaissance, d’évaluer la situation et de proposer des solutions.',
-  mentions: { ordre: 'Ordre des avocats du barreau de Namur ; Ordre des barreaux francophones et germanophone (AVOCATS.BE)', deontologie_url: 'https://avocats.be' },
+  mentions: { ordre: 'Ordre des avocats du barreau de Namur\u00a0; Ordre des barreaux francophones et germanophone (AVOCATS.BE)', deontologie_url: 'https://avocats.be' },
 };
 
 export const matieres = site.matieres.filter((m) => m.groupe === 'matiere');
