@@ -2,7 +2,7 @@
 
 ## Fait
 - Phase 1 : DESIGN.md, scaffold, engine, 7 pages (voir l'historique git).
-- Phase 2 : pilote `src/motion/chaises.ts` (place choisie : voiles des deux autres places au survol d'un nom ou de la photo, clic sur la photo vers la fiche ; `data-pose` mot à mot ; chaises au trait dessinées puis posées), `src/motion/menu.ts` (menu téléphone plein écran, focus piégé, Échap, retour du focus, chaise dessinée), `src/motion/setup.ts` (rideau noir qui descend, chaise d'or tracée, -�� 1 s par sens).
+- Phase 2 : pilote `src/motion/chaises.ts` (place choisie : voiles des deux autres places au survol d'un nom ou de la photo, clic sur la photo vers la fiche ; `data-pose` mot à mot ; chaises au trait dessinées puis posées), `src/motion/menu.ts` (menu téléphone plein écran, focus piégé, Échap, retour du focus, chaise dessinée), `src/motion/setup.ts` (rideau noir qui descend, chaise d'or tracée, ≤ 1 s par sens).
 - Hovers par rôle sous `(hover: hover)` + `:focus-visible`, `:active` qui pose le CTA ; lien du pied KYW souligné au survol.
 - Téléphone : marque + « Menu » en ligne 1, numéro en pleine largeur en ligne 2 ; « Appeler » du héros masqué sous 40rem (doublon).
 - Favicon chaise d'or (`public/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`).

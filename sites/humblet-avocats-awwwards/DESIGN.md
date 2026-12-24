@@ -69,10 +69,10 @@ Test de généricité : un modèle générique poserait un héros plein écran s
 8. [x] Test de généricité : ci-dessus.
 9. [x] Sélection or (`site.css` `::selection`), focus accent, favicon à l'identité, OG composée (`public/og.jpg`), pied composé, 404 dans le concept.
 10. [x] Police : `public/fonts/hanken-100_900-normal.woff2`.
-11. [x] Échelle fluide `--t-mega`--�`--t-xs` : `tokens.css`.
+11. [x] Échelle fluide `--t-mega`…`--t-xs` : `tokens.css`.
 12. [x] Display : 800, -0,035em, interligne 0,95, `balance` ; gouttière mesurée (aucun `left` < 15 px).
-13. [x] Corps -�� 17 px, mesure -�� 62ch ; UI -�� 13 px.
-14. [x] Typographie française : apostrophes --�, « », insécables sur les montants du cadre, aucun tiret long (grep sur `dist/`).
+13. [x] Corps ≥ 17 px, mesure ≤ 62ch ; UI ≥ 13 px.
+14. [x] Typographie française : apostrophes ’, « », insécables sur les montants du cadre, aucun tiret long (grep sur `dist/`).
 15. [x] Grille 12 colonnes : `site.css`.
 16. [x] Une famille de section au plus une fois par page : wireframe.
 17. [x] Héros en 3 s à 1440×900 : h1 108-399, CTA 347-399, photo dès 439 ; 1280×720 et 1024×768 : CTA à 339 px.
