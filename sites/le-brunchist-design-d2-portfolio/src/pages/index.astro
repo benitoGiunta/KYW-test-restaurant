@@ -1,0 +1,121 @@
+---
+import Base from '../layouts/Base.astro';
+import Planche from '../components/Planche.astro';
+import Cadran from '../components/Cadran.astro';
+import Picto from '../components/Picto.astro';
+import { R, carte, presse } from '../data';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const plats = carte.flatMap((g) => g.plats);
+const legende = plats.filter((p) => [1, 2, 6, 7].includes(p.n));
+---
+<Base page="accueil" og="accueil" title="Le Brunchist · Brunch et café de spécialité, Place d'Armes, Namur" description="Café-brunch cosy du centre de Namur, cuisine locale et maison. Place d'Armes 8, du mercredi au dimanche de 09:30 à 15:30. Appelez le 0474 06 92 27.">
+  <section class="hero papier">
+    <div class="wrap hero__grid">
+      <div class="hero__texte">
+        <p class="label">Namur · Place d'Armes 8</p>
+        <h1 class="display">Brunch et café de spécialité</h1>
+        <p class="lede">Un café-brunch cosy au centre de Namur. Cuisine locale, faite maison, du mercredi au dimanche, de 09:30 à 15:30.</p>
+        <div class="hero__actions">
+          <a class="btn" href={R.telHref}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>
+            Appeler le {R.telAffiche}
+          </a>
+          <a class="btn btn--ghost" href={`${base}carte/`}>Voir la carte</a>
+        </div>
+      </div>
+      <div class="hero__plan">
+        <Planche variant="table" />
+        <ol class="legende" aria-label="Légende de la planche">
+          {legende.map((p) => <li><span class="num" aria-hidden="true">{p.n}</span>{p.nom}</li>)}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section inverse">
+    <div class="wrap fenetre">
+      <div class="fenetre__texte">
+        <p class="label muted">La fenêtre</p>
+        <h2 class="h2">Six heures de lumière, cinq jours sur sept</h2>
+        <p class="lede">Du mercredi au dimanche, de 09:30 à 15:30. Fermé le lundi et le mardi.</p>
+        <a class="btn" href={`${base}infos/`}>Horaires et accès</a>
+      </div>
+      <Cadran id="cadran-accueil" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="tete">
+        <p class="label muted">Sur la table</p>
+        <h2 class="h2">Ce qu'on vient y prendre</h2>
+      </div>
+      <ul class="plats">
+        {plats.map((p) => (
+          <li class="plat">
+            <a href={`${base}carte/#plat-${p.n}`} class="plat__lien">
+              <Picto kind={p.picto} size={96} />
+              <span class="plat__nom"><span class="num" aria-hidden="true">{p.n}</span><span class="trait">{p.nom}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section presse-sec">
+    <div class="wrap duo">
+      <div>
+        <p class="label muted">Ils en ont parlé</p>
+        <h2 class="h2">Dans la presse</h2>
+      </div>
+      <ul class="presse">
+        {presse.map((a) => (
+          <li>
+            <a href={a.url} rel="noopener" class="presse__lien">
+              <span class="label">{a.media} · <time datetime={a.iso}>{a.date}</time></span>
+              <span class="h3 trait">« {a.titre} »</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { border-bottom: 1px solid var(--color-on-surface); }
+  .hero__grid { display: grid; gap: 40px 48px; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; padding-block: clamp(40px, 7vw, 104px); }
+  .hero__texte { grid-column: 1 / span 6; display: grid; gap: 24px; }
+  .hero__plan { grid-column: 7 / -1; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 12px 16px; margin-top: 8px; }
+  .legende { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 20px; font-family: var(--font-mono); font-size: .9375rem; }
+  .legende li { display: inline-flex; align-items: center; gap: 8px; }
+  .fenetre { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px; align-items: center; }
+  .fenetre__texte { grid-column: 1 / span 5; display: grid; gap: 20px; justify-items: start; }
+  .fenetre :global(.cadran) { grid-column: 7 / -1; }
+  .tete { display: grid; gap: 12px; margin-bottom: 48px; }
+  .plats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--color-on-surface); border-left: 1px solid var(--color-on-surface); }
+  .plat { border-right: 1px solid var(--color-on-surface); border-bottom: 1px solid var(--color-on-surface); }
+  .plat__lien { display: grid; justify-items: center; gap: 16px; padding: 28px 12px 24px; text-decoration: none; height: 100%; }
+  .plat__nom { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; text-align: left; font-size: 1rem; }
+  .plat:hover .trait::after { transform: scaleX(1); }
+  .plat__lien:focus-visible { outline: 3px solid var(--color-on-surface); outline-offset: -8px; box-shadow: inset 0 0 0 8px var(--color-tertiary); }
+  @media (max-width: 600px) {
+    .plats { grid-template-columns: 1fr 1fr; }
+    .plat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  .plats__note { margin-top: 20px; }
+  .presse-sec { border-top: 1px solid var(--color-on-surface); }
+  .duo { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px 48px; }
+  .duo > :first-child { grid-column: 1 / span 4; display: grid; gap: 12px; align-content: start; }
+  .presse { grid-column: 6 / -1; display: grid; }
+  .presse li { border-top: 1px solid var(--color-on-surface); }
+  .presse li:last-child { border-bottom: 1px solid var(--color-on-surface); }
+  .presse__lien { display: grid; gap: 10px; padding: 24px 0; text-decoration: none; }
+  .presse__lien:hover .trait::after { transform: scaleX(1); }
+  @media (max-width: 900px) {
+    .hero__grid, .fenetre, .duo { grid-template-columns: minmax(0, 1fr); }
+    .hero__texte, .hero__plan, .fenetre__texte, .fenetre :global(.cadran), .duo > :first-child, .presse { grid-column: 1 / -1; }
+  }
+</style>

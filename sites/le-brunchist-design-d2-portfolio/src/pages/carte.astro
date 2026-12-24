@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Planche from '../components/Planche.astro';
+import Picto from '../components/Picto.astro';
+import { R, carte } from '../data';
+---
+<Base page="carte" og="carte" title="La carte · Le Brunchist, brunch à Namur" description="Eggs benedict, toast à l'avocat, pancakes, granola maison, granola bowls, jus frais et café de spécialité. Prix et carte du jour affichés sur place.">
+  <section class="tete papier">
+    <div class="wrap tete__grid">
+      <div class="tete__texte">
+        <p class="label">La carte · 7 repères</p>
+        <h1 class="display">La carte</h1>
+        <p class="lede">Les classiques du brunch, cuisine locale et maison. Prix et carte du jour affichés sur place.</p>
+      </div>
+      <div class="tete__plan"><Planche variant="service" /></div>
+    </div>
+  </section>
+
+  {carte.map((g, i) => (
+    <section class="groupe" aria-labelledby={`g-${i}`}>
+      <div class="wrap groupe__grid">
+        <div class="groupe__tete">
+          <p class="label muted">{String(i + 1).padStart(2, '0')}</p>
+          <h2 class="h2" id={`g-${i}`}>{g.groupe}</h2>
+          <p class="muted">{g.note}</p>
+        </div>
+        <ul class="liste">
+          {g.plats.map((p) => (
+            <li class="plat" id={`plat-${p.n}`}>
+              <Picto kind={p.picto} size={112} />
+              <div class="plat__txt">
+                <span class="num" aria-hidden="true">{p.n}</span>
+                <h3 class="h3">{p.nom}</h3>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="section inverse">
+    <div class="wrap fin">
+      <h2 class="h2">Une question sur la carte du jour ?</h2>
+      <a class="btn" href={R.telHref}>Appeler le {R.telAffiche}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tete { border-bottom: 1px solid var(--color-on-surface); }
+  .tete__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 48px; align-items: end; padding-block: clamp(40px, 6vw, 96px); }
+  .tete__texte { grid-column: 1 / span 6; display: grid; gap: 24px; }
+  .tete__plan { grid-column: 7 / -1; }
+  .groupe { border-bottom: 1px solid var(--color-on-surface); }
+  .groupe__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px 48px; padding-block: clamp(48px, 7vw, 96px); }
+  .groupe__tete { grid-column: 1 / span 4; display: grid; gap: 12px; align-content: start; }
+  .liste { grid-column: 5 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0; border-top: 1px solid var(--color-on-surface); }
+  .liste .plat { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 20px; padding: 24px 8px; border-bottom: 1px solid var(--color-line); scroll-margin-top: 24px; }
+  .plat__txt { display: grid; gap: 10px; justify-items: start; }
+  .plat:target .num { background: var(--color-tertiary); }
+  .fin { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; }
+  @media (max-width: 900px) {
+    .tete__grid, .groupe__grid { grid-template-columns: minmax(0, 1fr); }
+    .tete__texte, .tete__plan, .groupe__tete, .liste { grid-column: 1 / -1; }
+  }
+</style>
