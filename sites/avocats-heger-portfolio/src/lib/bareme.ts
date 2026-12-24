@@ -25,5 +25,5 @@ export const tranches: Tranche[] = brut.map((t, i) => ({
   couleur: couleurs[i % couleurs.length],
 }));
 
-export const noteCalcul =
-  'Honoraire proportionnel : sommes récupérées ou paiement évité, avec un minimum au taux horaire convenu. TVA 21 % en sus. Le calcul relève de la convention d’honoraires.';
+export const conditionBareme =
+  `Lorsque l’enjeu est évaluable en argent : pourcentage dégressif qui peut s’appliquer aux sommes récupérées ou dont le paiement a été évité, avec un minimum au taux horaire convenu (base ${site.honoraires.taux_court}). Frais, débours et TVA (21 %) en sus, selon la convention d’honoraires.`;

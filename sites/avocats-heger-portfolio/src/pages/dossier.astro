@@ -3,7 +3,6 @@
 import Base from '../layouts/Base.astro';
 import Entete from '../components/Entete.astro';
 import { site, telHref } from '../data/site';
-import { tranches } from '../lib/bareme';
 const c = site.cabinet;
 ---
 <Base title="Exposer votre dossier" description={`Exposez votre dossier à ${c.nom} : matière, montant en jeu, situation.`}>
@@ -16,16 +15,6 @@ const c = site.cabinet;
           <label>Matière <select name="matiere"><option value="">Je ne sais pas</option>{site.matieres.map((m) => <option value={m.id}>{m.nom}</option>)}</select></label>
         </div>
         <label>Montant en jeu, en euros (facultatif) <input name="montant" type="text" inputmode="numeric" autocomplete="off" data-montant /></label>
-        <div>
-          <ol class="mini" style="margin-block: 0 var(--u)" aria-label="Barème proportionnel">
-            {tranches.map((t, i) => (
-              <li class={`disque disque--${t.couleur}`} style={`--z: ${tranches.length - i}; --p: ${t.poids.toFixed(3)}`} data-tranche data-max={t.max ?? ''} data-texte={t.texte} data-taux={t.taux}>
-                <span class="disque__face"><span class="disque__taux">{t.taux}</span><span class="sr-only"> pour {t.texte}</span></span>
-              </li>
-            ))}
-          </ol>
-          <p aria-live="polite" data-annonce>Le taux dépend de la tranche du montant en jeu.</p>
-        </div>
         <div class="form__deux">
           <label>Urgence <select name="urgence"><option>Pas d’urgence</option><option>Audience ou délai proche</option></select></label>
           <label>Date d’audience (le cas échéant) <input type="date" name="date_audience" /></label>
@@ -55,7 +44,13 @@ const c = site.cabinet;
     if (!form) return;
     const envoyer = (ev: SubmitEvent) => {
       ev.preventDefault();
-      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      // Libellé du champ et texte de l'option, jamais les clés techniques.
+      const champs = [...form.elements].filter((el): el is HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement => 'value' in el && !!(el as HTMLInputElement).name && !!(el as HTMLInputElement).value);
+      const corps = champs.map((el) => {
+        const libelle = (el.closest('label')?.firstChild?.textContent ?? el.name).replace(/\s*\(.*\)/, '').trim();
+        const valeur = el instanceof HTMLSelectElement ? el.selectedOptions[0].text : el.value;
+        return `${libelle} : ${valeur}`;
+      }).join('\n');
       location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Exposé de dossier')}&body=${encodeURIComponent(corps)}`;
       const statut = form.querySelector('[data-statut]');
       if (statut) statut.textContent = `Votre messagerie s’ouvre avec votre texte : relisez-le et envoyez-le vous-même. Si rien ne s’ouvre, écrivez à ${form.dataset.email} ou appelez le cabinet.`;

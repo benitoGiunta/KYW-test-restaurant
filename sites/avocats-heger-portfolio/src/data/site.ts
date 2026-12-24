@@ -44,8 +44,7 @@ export const site = {
     "circulation",
     "responsabilite-medicale",
     "immobilier",
-    "obligations",
-    "famille"
+    "obligations"
    ],
    "matieres_preferentielles": [
     "Droit des assurances et des responsabilités (médicale, professionnelle, incendie, familiale, etc.)",
@@ -269,7 +268,6 @@ export const site = {
     "J’ai besoin d’un calcul d’indemnisation."
    ],
    "avocats": [
-    "fauconval",
     "pierard"
    ]
   },
@@ -413,7 +411,7 @@ export const site = {
  ],
  "mentions": {
   "ordre": "Ordre des avocats du barreau de Namur",
-  "deontologie_url": "https://avocats.be",
+  "deontologie_url": "https://avocats.be/deontologie",
   "confidentialite": "https://www.avocatsheger.be/vie-privee-et-conditions-dutilisation-du-site-web/"
  }
 };

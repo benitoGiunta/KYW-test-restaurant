@@ -36,7 +36,7 @@ export function setupMotion() {
       const disques = [...bloc.querySelectorAll<HTMLElement>('[data-tranche]')];
       const annonce = bloc.querySelector<HTMLElement>('[data-annonce]');
       const repere = bloc.querySelector<HTMLElement>('[data-repere]');
-      if (!champ || !disques.length) return;
+      if (!champ) return;
       const repos = annonce?.textContent ?? '';
       const dire = (t: string) => { if (annonce) annonce.textContent = t; };
       let avant: number | null = null;
@@ -48,7 +48,7 @@ export function setupMotion() {
           d.classList.toggle('avant-actif', actif > 0 && i === actif - 1);
         });
         const d = disques[actif];
-        dire(d ? `Votre montant tombe dans la tranche « ${d.dataset.texte} » : ${d.dataset.taux}. Aucun total calculé.` : repos);
+        dire(d ? `Sur l’échelle dégressive, votre montant atteint la tranche « ${d.dataset.texte} » (${d.dataset.taux}). Le calcul relève de la convention d’honoraires ; aucun total n’est donné ici.` : repos);
         if (repere) repere.textContent = d?.dataset.taux ?? '';
         const porter = bloc.querySelector<HTMLAnchorElement>('[data-porter]');
         if (porter) porter.search = m > 0 ? `?montant=${m}` : '';

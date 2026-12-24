@@ -1,8 +1,10 @@
 ---
 // Signature « La pesée » : cinq disques pleins chevauchés, un par tranche publiée. La saisie du montant repère la tranche
 // (disque devant, anneau, taux répété en grand). Aucun total. Mouvement : motion/setup.ts.
-import { tranches, noteCalcul } from '../lib/bareme';
+import { tranches, conditionBareme } from '../lib/bareme';
 import { u } from '../lib/url';
+interface Props { lien?: string }
+const { lien = u('/honoraires/') } = Astro.props;
 ---
 <div class="pesee" data-pesee style={tranches.map((t, i) => `--p${i + 1}: ${t.poids.toFixed(3)}`).join('; ')}>
   <div class="pesee__saisie">
@@ -12,7 +14,8 @@ import { u } from '../lib/url';
       <span aria-hidden="true">€</span>
       <span class="pesee__repere" aria-hidden="true" data-repere></span>
     </span>
-    <p class="pesee__annonce" aria-live="polite" data-annonce>Saisissez un montant pour repérer sa tranche.</p>
+    <p class="pesee__annonce" aria-live="polite" data-annonce>Saisissez un montant pour le situer sur l’échelle dégressive.</p>
+    <p class="pesee__condition">{conditionBareme} <a class="link" href={lien}>Honoraires et frais</a></p>
     <slot />
   </div>
   <ol class="pesee__rang" aria-label="Barème proportionnel, par tranche du montant en jeu">
@@ -26,7 +29,6 @@ import { u } from '../lib/url';
     ))}
   </ol>
   <div class="pesee__pied">
-    <p>{noteCalcul}</p>
     <a class="btn btn--primary" href={u('/dossier/')} data-porter="montant">Demander le calcul pour mon dossier</a>
   </div>
 </div>

@@ -35,3 +35,6 @@ Critères : 5 avocats en association ; assurances, roulage, médical, immobilier
 ## Adéquation estimée : 80 %
 1. Le barème publié porte la signature sans rien inventer. 2. Frais et modes de calcul riches. 3. Matières et situations du cabinet en toutes lettres.
 Limites : pas de FAQ ni d'horaires, deux avocates sans portrait, accroche de signature centrée sur les honoraires alors que la clientèle vient surtout pour un accident ou un litige.
+
+## Révision 1
+Accueil : h1 et accès aux matières avant la pesée (F1-2). Les taux ne s’affichent qu’avec leur condition complète (accueil, honoraires) ; la phrase de fin de page et le dossier n’ont plus de mini pesée (F0-1).
