@@ -1,17 +1,21 @@
-# ETAT, yves-printz awwwards (phase 1 sur 3)
+# ETAT, yves-printz awwwards (phase 2 sur 3 faite)
 
 ## Fait
-Brief, concepts, DESIGN.md, engine (sans GL), tokens, layout, données (src/data/site.ts, sourcées), pages /, matieres, cabinet, honoraires, rendez-vous, mentions, 404 ; og.png, favicon ; build OK ; mesure hero et débordements à 4 largeurs (aucune erreur console ni requête en échec).
+- Phase 1 : brief, concepts, DESIGN.md, engine sans GL, tokens, pages, og.png, favicon (voir DESIGN.md).
+- Phase 2 : src/motion/{setup,idle,farde,menu,transition}.ts ; pile des intercalaires pilotée (--range, onglets qui se déplient, matière courante, repos et survol de l'onglet) ; transition « intercalaire » avec onglet nommé ; menu mobile plein écran accessible ; 3 rôles de survol dans site.css ; révélations data-split / data-reveal ; lien d'évitement caché ; liens et focus blancs sur le vert ; favicon-32.png et apple-touch-icon.png ; build OK.
+- Vérifié (.logs/yp-aw2-verif.log, script Playwright ciblé) : pile à mi-course, repos, transition vers Honoraires, survol bouton, menu (Tab piégé, Échap), scrollWidth 390 sur les 7 pages, mouvement réduit sans contenu caché, aucune erreur console.
 
-## Reste
-- Phase 2 : src/motion/setup.ts (vide) : intercalaires, révélations, transition (rideau), hovers des onglets, état de repos.
-- Phase 3 : QA complète (shoot, audit, axe), RAPPORT.md, points 42 à 63.
-- Vérifier au défilement réel l'empilement sticky des intercalaires (feuilles de hauteurs inégales) et les onglets à 390 px.
+## Reste (phase 3)
+- QA complète (shoot, audit, axe), RAPPORT.md, points 35, 36, 39, 45 par report.json, points 42 à 63.
+- Regarder à l'œil la pile sur /matieres/ (feuilles plus hautes, listes complètes) et la fin de pile avant l'appel.
 - pnpm index et publication : non faits.
 
 ## Décisions
-- Concept « La même farde » ; pas de loader, pas de GL.
-- Honoraires repris avec toutes leurs conditions, y compris l'honoraire de résultat en supplément (jamais seul) ; publication vers 2021, taux indexable : à confirmer auprès du cabinet.
-- Écartés : consultation en ligne, téléphone mobile de la BCE, citation de Philippe Dumas, aide juridique, horaires.
-- Libellés des matières : réunion des blocs du site, textes reformulés sans « expertise » ni « garantir ».
-- Assureur ETHIAS cité (conditions générales).
+- Concept « La même farde » ; pas de loader, pas de GL, pas de follower de curseur.
+- Hero immobile au repos (motivé dans DESIGN.md) : shoot.mjs peut rendre idleMotion false à l'ouverture, le repos vit dans la farde.
+- Menu sous 1024 px remplace la bande défilante (bande gardée sans JS).
+- Honoraires, écarts de contenu : inchangés depuis la phase 1.
+
+## Pièges
+- Le port 4471 était pris par un autre agent : serveur de vérification sur 4487.
+- Onglets cachés sous html.motion tant que farde.ts n'a pas posé .est-deplie (portée limitée à .intercalaires > .intercalaire ; la 404 n'est pas concernée).

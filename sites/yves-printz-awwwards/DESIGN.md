@@ -36,8 +36,14 @@ Matières : chapeau, farde complète. Cabinet : portrait et parcours, fonctions,
 Mobile 390 : une colonne, navigation en bande défilante, intercalaires non collants aux onglets toujours décalés.
 Test de généricité : le réflexe serait « hero photo plein cadre et grille de six cartes à icônes » ; remplacé par la farde.
 
-## Mouvement prévu (phase 2)
-Easing ease.out et ease.soft de l'engine ; 0,5 à 0,9 s. Hover : boutons (fond encre), liens texte (soulignement épaissi, accent), onglets (soulèvement de 4 px). Repos : immobile, sauf l'onglet de la matière courante ; à décider et motiver.
+## Mouvement (phase 2, fait)
+Verbe « feuilleter ». Une famille d'easing : ease.out (expo.out) pour les entrées, ease.inOut pour le rideau, power3.out (--e-soft) pour les survols ; jetons CSS --e-out et --e-soft (tokens.css).
+Pilote : src/motion/farde.ts. Variable : la position de lecture dans la farde, calculée sur le flux. Au bureau, chaque feuille recouverte se range (--range 0 à 1 : réduction de 4 % et voile vert de 22 %) ; l'onglet de chaque feuille se déplie à son entrée (clip-path, bureau et téléphone) ; la matière courante porte un filet rouge sous son onglet.
+Repos : l'onglet de la matière courante respire (soulèvement de 1 à 4 px, gsap.ticker, farde à l'écran seulement), le pointeur l'incline (idle.x) et au toucher la vitesse de défilement ; la feuille survolée ou focalisée se lève de 4 px de plus. Le papier s'étire sous l'onglet soulevé. Le hero reste immobile, décision : une personne pressée y cherche le numéro, la vie est portée par la farde et les survols.
+Rôles de survol (3) : boutons, une feuille d'encre glisse depuis le bas (::before scale 1 0 → 1 1), :active à 0,97 ; navigation, un onglet rouge tiré sous le lien (aussi page courante) ; liens texte soulignés au repos, le soulignement remonte et s'épaissit. Tous sous (hover: hover) et répétés sur :focus-visible.
+Transition : un intercalaire vert monte (0,75 s), son onglet porte le nom de la page demandée, décalé selon son rang ; il passe au-dessus et découvre la page (0,8 s). src/motion/transition.ts.
+Menu mobile (sous 1024 px) : bouton « Menu », panneau vert plein écran, liens en onglets décalés qui se déplient. Sans JS : bande défilante.
+Intro : titres data-split lines (data-intro), chapeau en data-reveal up ; révélations au défilement sur titres de section, photo du porte-manteau (clip), valeurs, parcours, listes, bandeau. Aucun bloc à lien révélé. Pas de loader ni de GL (Concept Card).
 
 ## Sur-utilisation de la skill
 - [x] 1 Trois concepts notés, ancre, échange : § Trois concepts.
@@ -58,3 +64,31 @@ Easing ease.out et ease.soft de l'engine ; 0,5 à 0,9 s. Hover : boutons (fond e
 - [x] 16 Une famille de section par page : pages/index.astro.
 - [x] 17 Hero en 3 s : mesure 1440x900, 1280x720, 1024x768, 390x844, boutons visibles (.logs/yp-aw-mesure.log).
 - [x] 18 Mobile recomposé : media queries de site.css, scrollWidth 390 sur les 7 pages.
+- [x] 19 Menu mobile accessible : src/motion/menu.ts (aria-expanded, overlay plein écran, Tab piégé, Échap, focus rendu) ; vérifié à 390 (.logs/yp-aw2-verif.log : tab Matières > … > Fermer > Matières, Échap rend le focus à tete__menu).
+- [x] 20 Engine verbatim, src/engine/astro.ts ; transition:persist sur #curtain (seul élément persistant : ni #gl ni #cursor) ; transition:animate="none" sur <html> (layouts/Base.astro).
+- [x] 21 Une horloge : grep addEventListener('scroll') et requestAnimationFrame dans src/motion = 0 ; idle et repos sur gsap.ticker.
+- [x] 22 Code de page dans onPage() avec nettoyage : farde.ts, menu.ts.
+- [x] 23 Aucune CSS transform sur élément GSAP : curtain__panel, titres split et blocs révélés sans transform CSS ; onglets et feuilles bougent par translate/scale CSS pilotés par variables, jamais par GSAP.
+- [x] 24 Module pilote avec startIdle et pointeur : motion/farde.ts (idle.t, idle.x), motion/idle.ts.
+- [x] 25 Loader décidé : non (Concept Card, Théâtre), aucun composant ni role="status".
+- [x] 26 Transition du concept 0,75 s / 0,8 s : motion/transition.ts.
+- [x] 27 Intro data-intro sur les h1 et chapeaux ; photo du hero peinte au premier rendu.
+- [x] 28 Épinglages : aucun pin ScrollTrigger ; pile en CSS sticky, positions calculées sur le flux.
+- [x] 29 Repli statique dessiné : sans .motion, onglets visibles, feuilles à plat (--range 0), menu en bande sans JS.
+- [x] 30 Copies décoratives : aucune ; l'onglet de la farde est aria-hidden (le h3 porte le nom).
+- [x] 31 Une famille d'easing, Timing (survols 0,3 à 0,45 s, lignes 1,2 s, rideau 0,75 à 0,8 s), stagger 0,06 (menu) et 0,08 (lignes).
+- [x] 32 Trois traitements : bouton (feuille d'encre), nav (onglet tiré), lien texte (soulignement) ; styles/site.css.
+- [x] 33 Hover sous (hover: hover), répété sur :focus-visible ; en réduit l'état reste visible (transitions à 0,01 ms).
+- [x] 34 Liens texte soulignés au repos (.lien).
+- [ ] 35 hover.noHoverChange : phase 3 (report.json).
+- [ ] 36 idleMotion : immobilité du hero écrite ci-dessus ; repos mesuré dans la farde (--leve 4,48 | 4,88 | 4,58 | 3,73 en 1,2 s, .logs/yp-aw2-verif.log) ; report.json en phase 3.
+- [x] 37 Curseur natif, pas de follower ; rien ne dépend du survol au toucher (menu au clic).
+- [x] 38 Ni blur animé, ni box-shadow au défilement (filet de la matière courante posé par classe, sans transition), aucun will-change.
+- [x] 39 Réduit : motion=false, lenis=false, 0 élément caché sur / et /cabinet/ (.logs/yp-aw2-verif.log) ; reduced.* en phase 3.
+- [x] 40 GL : sans objet, décision écrite (Concept Card).
+- [x] 41 Sans objet (pas de GL).
+- [x] 44 Lien d'évitement en premier, caché au-delà de la gouttière ; anneau de focus rouge, blanc sur le vert (farde, menu, appel).
+- [ ] 45 Contraste AA à chaque état : phase 3.
+- [x] 46 Texte réel partout, aucun canvas.
+- [x] 47 Cibles : boutons 52 px, Menu et téléphone 44 px (mesure 390 : h44).
+
