@@ -1,0 +1,1 @@
+- 2026-12-24 recherche themis-ambre : l'entrée KYN (nom d'avocate, BCE personne physique récente) peut ne pas figurer sur le site rattaché (ici aucun lien publié avec Themisambre) : vérifier le nom de la base sur le site avant de le présenter.
