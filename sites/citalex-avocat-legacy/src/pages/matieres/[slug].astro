@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import Tete from '../../components/Tete.astro';
+import Appel from '../../components/Appel.astro';
+import { matieres } from '../../data/site';
+export function getStaticPaths() {
+  const mandats = matieres.filter((m) => m.mandat);
+  return [
+    ...matieres.map((m) => ({ params: { slug: m.slug }, props: { m, liste: [] } })),
+    { params: { slug: 'mandats-judiciaires' }, props: { m: { slug: 'mandats-judiciaires', nom: 'Mandats judiciaires', resume: 'Des missions confiées au cabinet par la justice.', situations: [] }, liste: mandats } },
+  ];
+}
+const { m, liste } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const autres = matieres.filter((x) => x.slug !== m.slug && !!x.mandat === !!m.mandat);
+---
+<Base title={`${m.nom} · CITALEX, Namur`} description={m.resume} current="matieres/">
+  <Tete titre={m.nom} chapo={m.resume} />
+  <section class="section">
+    <div class="wrap deux">
+      <h2>{liste.length ? 'Les mandats' : 'Situations traitées'}</h2>
+      <ul class="rangs">
+        {liste.length
+          ? liste.map((x) => <li><a href={`${base}matieres/${x.slug}/`}>{x.nom}</a></li>)
+          : m.situations.map((s) => <li>{s}</li>)}
+      </ul>
+    </div>
+  </section>
+  {!liste.length && (
+    <section class="section papier2">
+      <div class="wrap deux">
+        <h2>{m.mandat ? 'Autres mandats' : 'Autres matières'}</h2>
+        <ul class="rangs">{autres.map((x) => <li><a href={`${base}matieres/${x.slug}/`}>{x.nom}</a></li>)}</ul>
+      </div>
+    </section>
+  )}
+  <Appel />
+</Base>

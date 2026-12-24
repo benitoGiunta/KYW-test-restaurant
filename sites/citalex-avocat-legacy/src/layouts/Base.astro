@@ -1,0 +1,67 @@
+---
+import KywFooter from '@kyw/footer';
+import { cabinet, nav } from '../data/site';
+import Horaires from '../components/Horaires.astro';
+interface Props { title: string; description: string; current?: string }
+const { title, description, current = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'LegalService', name: cabinet.nom, telephone: cabinet.tel,
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: cabinet.geo.lat, longitude: cabinet.geo.lon },
+};
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Radio+Canada:wght@400;500&family=Radio+Canada+Big:wght@400;700&display=swap" />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonld)}></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="nav">
+    <div class="wrap nav__in">
+      <a class="mot" href={base} aria-label="CITALEX, accueil"><span class="mot__carre" aria-hidden="true"></span><span><strong>CITALEX</strong><span>Avocates à Namur</span></span></a>
+      <nav aria-label="Navigation principale">
+        <ul>
+          {nav.map((n) => <li><a href={base + n.href} aria-current={current === n.href ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <a class="nav__tel" href={cabinet.telLien}>{cabinet.telAffiche}</a>
+    </div>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <footer class="pied">
+    <div class="wrap pied__in">
+      <p class="pied__mot">CITALEX</p>
+      <div class="pied__cols">
+        <address>{cabinet.rue}<br />{cabinet.ville}<br /><a href={cabinet.telLien}>{cabinet.telAffiche}</a><br /><a href={cabinet.carte}>Voir le plan</a></address>
+        <Horaires />
+        <ul class="pied__liens">
+          {nav.map((n) => <li><a href={base + n.href}>{n.label}</a></li>)}
+          <li><a href={base + 'mentions/'}>Mentions et vie privée</a></li>
+        </ul>
+        <p>Barreau de Namur<br />AVOCATS.BE<br />BCE {cabinet.bce}</p>
+      </div>
+    </div>
+  </footer>
+  <div class="barre">
+    <a class="btn" href={cabinet.telLien}>Appeler</a>
+    <a class="btn btn--ligne" href={base + 'contact/'}>Prendre rendez-vous</a>
+  </div>
+  <KywFooter base={import.meta.env.BASE_URL} />
+</body>
+</html>
+<style is:global>
+  @import "../styles/page.css";
+</style>
