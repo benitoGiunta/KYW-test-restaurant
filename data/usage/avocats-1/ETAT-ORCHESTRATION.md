@@ -29,3 +29,6 @@ Pilotage + Couverture, compte rendu (b), revue indépendante → v2, compte rend
 ## Journal
 - 24/12 02:22 UTC : limite de 5 h atteinte vers 22:33 (boudry, lothe) et 00:27 (svs) ; reset 02:20. « Reprise » envoyée aux 3 sessions dev.
   svs : 3 variantes construites, revues en cours (≈ 18,3 $ dépensés) ; boudry et lothe : rien de poussé.
+- 24/12 03:06 : avocat-lothe corrigé dans ma session (46ce6d06, mesures db114222) ; publication publier.sh refusée par le classifieur
+  (« destructif », purge) → à refaire quand Benito l'autorise (dernier appel du tour pour qu'il soit sollicité).
+- 24/12 03:07 : dev paermentier-avocate lancé en Workflow dans ma session (run wf_c20228cd-e3e, tâche w48ijpgjn).
