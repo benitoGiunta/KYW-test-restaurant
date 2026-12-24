@@ -8,6 +8,8 @@ import { creerTrivision, copie } from './trivision';
 
 const SUIVANT = ['ArrowDown', 'ArrowRight', 'PageDown'];
 const PRECEDENT = ['ArrowUp', 'ArrowLeft', 'PageUp'];
+// Même condition que dans signature.css : sous ce seuil, la scène n'est pas épinglée.
+const ECRAN_BAS = '(max-height: 620px) and (orientation: landscape)';
 
 onPage(() => {
   const panneau = document.querySelector<HTMLElement>('[data-panneau]');
@@ -23,17 +25,26 @@ onPage(() => {
     if (ol && li && ol.scrollWidth > ol.clientWidth)
       ol.scrollTo({ left: li.offsetLeft - (ol.clientWidth - li.offsetWidth) / 2, behavior: doux ? 'smooth' : 'auto' });
   };
-  if (prefersReducedMotion()) {
-    // Mouvement réduit : les affiches se suivent ; seul le sommaire suit la lecture.
+  // Clavier : l'entrée qui reçoit le focus est ramenée dans la bande, sans déplacer la page.
+  ol?.addEventListener('focusin', (e) => {
+    const li = (e.target as HTMLElement).closest('li');
+    if (li && ol.scrollWidth > ol.clientWidth) ol.scrollTo({ left: li.offsetLeft - (ol.clientWidth - li.offsetWidth) / 2 });
+  });
+  const bas = matchMedia(ECRAN_BAS);
+  const recharger = () => location.reload();
+  bas.addEventListener('change', recharger);
+  const oublier = () => bas.removeEventListener('change', recharger);
+  if (prefersReducedMotion() || bas.matches) {
+    // Mouvement réduit ou écran bas : les affiches se suivent ; seul le sommaire suit la lecture.
     const vu = new IntersectionObserver(
       (entrees) => entrees.forEach((e) => e.isIntersecting && marquer(affiches.indexOf(e.target as HTMLElement), false)),
       { rootMargin: '-50% 0px -50% 0px' },
     );
     affiches.forEach((a) => vu.observe(a));
-    return () => vu.disconnect();
+    return () => { vu.disconnect(); oublier(); };
   }
   const N = affiches.length;
-  if (N < 2) return;
+  if (N < 2) return oublier;
   const tri = creerTrivision(vue, { n: () => (isMobile() ? 8 : 24), pas: () => (isMobile() ? 0.055 : 0.025) });
   const borne = (i: number) => Math.max(0, Math.min(N - 1, i));
   let vivant = true;
@@ -156,6 +167,7 @@ onPage(() => {
 
   return () => {
     vivant = false;
+    oublier();
     offScroll();
     clearTimeout(aimant);
     clearTimeout(filet);

@@ -6,7 +6,7 @@ export interface Matiere { id: string; nom: string; court: string; texte: string
 export const site = {
   cabinet: {
  "nom": "SVS Avocats",
- "denomination": "SVS AVOCATS, société civile d'avocats",
+ "denomination": "SVS AVOCATS, société civile d’avocats",
  "forme": "société en nom collectif",
  "barreau": "Namur-Dinant",
  "bce": "0823.480.114",
@@ -71,7 +71,7 @@ export const site = {
   "id": "securite-sociale",
   "nom": "Droit de la sécurité sociale",
   "court": "Sécurité sociale",
-  "texte": "La sécurité sociale concerne les cotisations et les prestations, par exemple le chômage, les indemnités de maladie et les pensions.",
+  "texte": "La sécurité sociale concerne les cotisations et les prestations, comme le chômage, les indemnités de maladie et les pensions.",
   "info": [
    "Les travailleurs salariés, les indépendants et les fonctionnaires relèvent de régimes différents.",
    "Les cotisations sociales participent au financement des prestations.",
