@@ -13,14 +13,16 @@ export function getStaticPaths() {
 const { m, liste } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 // Matières préférentielles citées par l’annuaire ; aucune ligne pour les autres matières.
-const dancot = { id: 'dancot', nom: 'Me Dancot' };
-const ledoux = { id: 'ledoux', nom: 'Me Ledoux' };
-const referentes: Record<string, { qui: typeof dancot[]; precision?: string }> = {
+type Referente = { id: string; nom: string; precision?: string };
+const dancot: Referente = { id: 'dancot', nom: 'Me Dancot' };
+const ledoux: Referente = { id: 'ledoux', nom: 'Me Ledoux' };
+const referentes: Record<string, { qui: Referente[]; precision?: string }> = {
   'droit-familial': { qui: [dancot] },
   'droit-de-la-construction': { qui: [ledoux] },
   'droit-des-biens': { qui: [ledoux] },
   'droit-immobilier-et-du-bail': { qui: [ledoux], precision: 'baux à loyer et baux commerciaux' },
-  'droit-commercial-des-societes-et-contrats': { qui: [dancot, ledoux] },
+  // L’annuaire ne cite pas les mêmes matières pour les deux associées : précision par personne.
+  'droit-commercial-des-societes-et-contrats': { qui: [{ ...dancot, precision: 'droit des sociétés, droit commercial' }, { ...ledoux, precision: 'sociétés et personnes morales' }] },
 };
 const ref = referentes[m.slug];
 const autres = matieres.filter((x) => x.slug !== m.slug && !!x.mandat === !!m.mandat);
@@ -32,7 +34,7 @@ const autres = matieres.filter((x) => x.slug !== m.slug && !!x.mandat === !!m.ma
       <div>
         <h2>{liste.length ? 'Les mandats' : 'Situations traitées'}</h2>
         {ref && (
-          <p>Matière préférentielle de {ref.qui.map((q, i) => <Fragment>{i > 0 && ' et de '}<a class="lien" href={`${base}avocates/#${q.id}`}>{q.nom}</a></Fragment>)}{ref.precision && ` (${ref.precision})`}.</p>
+          <p>Matière préférentielle de {ref.qui.map((q, i) => <Fragment>{i > 0 && ' et de '}<a class="lien" href={`${base}avocates/#${q.id}`}>{q.nom}</a>{q.precision && ` (${q.precision})`}</Fragment>)}{ref.precision && ` (${ref.precision})`}.</p>
         )}
       </div>
       <ul class="rangs">
