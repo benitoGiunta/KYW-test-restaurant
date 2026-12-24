@@ -8,7 +8,7 @@
 // No WebGL? Delete the five lines marked `// GL`.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { initScroll, resetScroll, startScroll, stopScroll } from './scroll';
+import { hashTarget, initScroll, jumpTo, resetScroll, startScroll, stopScroll } from './scroll';
 import { initReveals } from './reveal';
 import { initCursor, initMagnetic } from './interactions';
 import { runLoader } from './loader';
@@ -99,6 +99,10 @@ export async function enter({ transition = true, scrollTop = true } = {}) {
   cleanup(); // no-op if the adapter already cleaned up
   if (scrollTop) resetScroll();
   initPage();
+  // Ancre : aller à la cible. Retour arrière : garder la position que le routeur vient de rétablir.
+  const ancre = hashTarget();
+  if (!scrollTop) jumpTo(window.scrollY);
+  else if (ancre) jumpTo(ancre);
   if (transition) await playEnter();
   startScroll();
   intro?.play();

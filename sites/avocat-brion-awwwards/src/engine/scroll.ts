@@ -52,6 +52,19 @@ export function resetScroll() {
   state.y = 0;
   state.velocity = 0;
 }
+/** Cible de l'ancre de l'URL (#penal), si elle existe dans la page. */
+export function hashTarget() {
+  return location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+}
+/** Défile sans animation vers un élément ou une position, après remplacement de la page. */
+export function jumpTo(target: HTMLElement | number) {
+  const marge = typeof target === 'number' ? 0 : parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+  const y = typeof target === 'number' ? target : target.getBoundingClientRect().top + scrollY - marge;
+  if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); }
+  else scrollTo(0, y);
+  state.y = y;
+  state.velocity = 0;
+}
 export function scrollToTarget(target: string | HTMLElement | number) {
   if (lenis) lenis.scrollTo(target, { duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 4) });
   else if (typeof target === 'number') scrollTo({ top: target });

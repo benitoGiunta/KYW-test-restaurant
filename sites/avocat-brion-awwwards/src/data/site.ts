@@ -33,7 +33,7 @@ export const fil = [
 
 // Domaines de prédilection (le-cabinet.txt) ; textes de famille et divorce repris de accueil.txt.
 export const predilection = [
-  { id: 'famille', nom: 'Droit de la famille', texte: 'La collaboration entre parents est recommandée, notamment par la médiation, de plus en plus préconisée par les juges aux affaires familiales pour tenter de résoudre les conflits.', situations: ['Conflits entre parents', 'Médiation familiale'] },
+  { id: 'famille', nom: 'Droit de la famille', texte: 'La collaboration entre parents est recommandée, notamment par la médiation, de plus en plus préconisée par les juges aux affaires familiales pour tenter de résoudre les conflits.', situations: [] as string[] },
   { id: 'divorce', nom: 'Droit du divorce', texte: 'Introduire une procédure de divorce est toujours une démarche difficile. À l’amiable ou par voie contentieuse, le divorce est introduit devant le Tribunal de la famille et de la jeunesse compétent.', situations: ['Divorce à l’amiable', 'Divorce par voie contentieuse'] },
   { id: 'penal', nom: 'Droit pénal', texte: null, situations: ['Vous avez reçu une citation à comparaître au tribunal'] },
 ];
@@ -55,7 +55,7 @@ export const miseEnGarde = 'N’indiquez pas ici d’informations confidentielle
 export const principes = [
   { nom: 'L’indépendance', texte: 'Votre avocat vous conseille et vous défend librement, sans autre souci que votre intérêt légitime et la justice. Il lui est interdit d’intervenir en situation de conflit d’intérêts.' },
   { nom: 'La loyauté', texte: 'La profession repose sur la loyauté : respecter les devoirs de la justice et de la morale et s’abstenir de tout comportement qui porterait atteinte à l’honneur de la profession.' },
-  { nom: 'Le secret professionnel', texte: 'La loi oblige votre avocat au secret. La correspondance entre lui et vous est confidentielle. Vous pouvez vous confier : pour bien vous défendre, il doit être pleinement informé.' },
+  { nom: 'Le secret professionnel', texte: 'La loi oblige votre avocat au secret. La correspondance entre lui et vous est confidentielle : sauf de rares exceptions, elle ne peut être produite en justice. Vous pouvez vous confier : pour bien vous défendre, il doit être pleinement informé.' },
 ];
 
-export const photo = { alt: 'La Meuse à Namur, le pont de Jambes, les façades du quai et la citadelle.', legende: 'Namur : la Meuse, le pont de Jambes et la citadelle.', credit: 'photo : cabinet Yvon Brion' };
+export const photo = { alt: 'La Meuse à Namur, le pont de Jambes, les façades du quai et la citadelle.', legende: 'Namur : la Meuse, le pont de Jambes et la citadelle.', credit: 'Source : site du cabinet, auteur non précisé.' };
