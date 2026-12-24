@@ -43,3 +43,4 @@ Aucun F0, F1 ni F2. Les quatre F3 de la passe 2, hors périmètre de la révisio
 - Le lien d'évitement visible dans les captures pleine page est un artefact (hors écran en fenêtre : bas à -48 px).
 - Build : celui du QA (OK), non relancé.
 - Captures et scripts : `/tmp/claude-0/s/637628118786/scratchpad/heger-r3/` ; journaux `.logs/heger-r3-etat.log`, `heger-r3-check.log`, `heger-r3-h.log`.
+- À faire avant publication : les changements de REVISION-2 (`src/`, `public/og.png`, `dist/avocats-heger/awwwards/`, dont le nouveau fichier JS) ne sont pas encore commités dans l'arbre de travail ; la relecture porte sur cet état.
