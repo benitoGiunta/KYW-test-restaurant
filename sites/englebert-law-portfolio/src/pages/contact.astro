@@ -21,13 +21,14 @@ import { site, matieres, telHref } from '../data/site';
         <label>Matière
           <select name="matiere"><option value="">Je ne sais pas</option>{matieres.map((m) => <option>{m.court}</option>)}</select>
         </label>
-        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /><span class="form__erreur">Indiquez votre nom.</span></label>
         <label>Téléphone (facultatif) <input type="tel" name="telephone" autocomplete="tel" /></label>
-        <label>E-mail <input type="email" name="email" autocomplete="email" required /></label>
-        <label>Objet de votre demande <textarea name="message" rows="5" required></textarea></label>
+        <label>E-mail <input type="email" name="email" autocomplete="email" required /><span class="form__erreur">Indiquez une adresse e-mail complète.</span></label>
+        <label>Objet de votre demande <textarea name="message" rows="5" required></textarea><span class="form__erreur">Décrivez brièvement l’objet de votre demande.</span></label>
         <p class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
         <button class="bouton bouton--plein" type="submit">Préparer l’e-mail</button>
         <p class="note">Le bouton ouvre votre messagerie : rien n’est envoyé par ce site.</p>
+        <p class="form__etat" role="status" data-etat></p>
       </form>
     </div>
   </section>
@@ -42,6 +43,8 @@ import { site, matieres, telHref } from '../data/site';
       ev.preventDefault();
       const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
       location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande au cabinet')}&body=${encodeURIComponent(corps)}`;
+      const etat = form.querySelector<HTMLElement>('[data-etat]');
+      if (etat) etat.textContent = `Votre messagerie doit s’ouvrir avec le message prêt à envoyer. Sinon, écrivez à ${form.dataset.email}.`;
     };
     form.addEventListener('submit', envoyer);
     return () => form.removeEventListener('submit', envoyer);

@@ -1,13 +1,12 @@
-# ETAT · englebert-law · portfolio · construction-1
+# ETAT · englebert-law · portfolio · construction-2
 
 ## Fait
-- Scaffold depuis gabarits/avocats-d04, contenu (src/data/site.ts), 12 pages, palette, photos, favicon, OG, JSON-LD.
-- Build : `scripts/q.sh englebert-build node scripts/build-site.mjs sites/englebert-law-portfolio` passe.
+- Phase 1 : scaffold depuis gabarits/avocats-d04, contenu (src/data/site.ts), 12 pages, palette, photos, favicon, OG, JSON-LD.
+- Phase 2 : scrub de l'accueil réglé sur les trois lignes (dernier vide ajusté à la hauteur, citation retirée sur écran bas, boutons visibles en fin de course de 1024×600 à 1920×1080) ; aparté et phrases en colonnes 9 à 12 (chevauchement avec « une cause » corrigé) ; listes qui retrouvent leur interligne (src/motion/espace.ts) ; menu mobile (Échap, clic dehors) ; erreurs et état du formulaire ; cibles 44 px ; accueil mobile : titre, présentation, boutons puis phrases ; CSS du gabarit inutile élagué.
+- Vérifié : build ; 12 pages à 1440, 1280, 1024, 390 et 320 sans débordement ni erreur console ; mouvement réduit sans épingle ni contenu caché ; transitions par l'en-tête et le menu.
 
 ## Reste
-- Phase 2 : motion (src/motion/empile.ts hérité, scrub de l'accueil à régler sur les nouvelles lignes), transitions.
-- Phase 3 : captures, audit, contrastes (hovers de la surcharge en fin de base.css), largeur de « chaque cas, » et « d'expression » à 390 px, menu mobile, grep déontologie, `pnpm index`.
-- CSS du gabarit devenu inutile (questions, registre, barème, équipe) à élaguer dans base.css.
+- Phase 3 : captures complètes, audit, contrastes, grep déontologie final (passé en phase 2 : seules occurrences sourcées), RAPPORT.md, `pnpm index`.
 - public/og.jpg : recadrage simple de la carte orange.
 
 ## Décisions et hypothèses

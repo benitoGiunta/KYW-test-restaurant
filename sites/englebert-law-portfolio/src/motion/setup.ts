@@ -3,6 +3,8 @@
 import { gsap } from 'gsap';
 import { ease, setTransition } from '../engine';
 import { initEmpile } from './empile';
+import { initEspace } from './espace';
+import { initMenu } from './menu';
 
 export function setupMotion() {
   setTransition({
@@ -19,4 +21,6 @@ export function setupMotion() {
     },
   });
   initEmpile();
+  initEspace();
+  initMenu();
 }

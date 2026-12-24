@@ -18,7 +18,20 @@ function scrub(s: HTMLElement) {
   const finale = s.querySelector<HTMLElement>('.empile__suite > .empile__phrase');
   if (!mots.length || !vides.length || !fin) return;
   const entete = () => document.querySelector<HTMLElement>('.header')?.offsetHeight ?? 0;
-  const ouvert = () => Math.round(innerHeight * 0.27); // un tiers d'écran au plus entre deux mots
+  const large = () => Math.round(innerHeight * 0.27); // un tiers d'écran au plus entre deux mots
+  // Le dernier vide se règle sur la place restante : le cadre final (deuxième mot → boutons) tient dans l'écran.
+  // Écran trop bas : la citation finale, qui redit le titre, est retirée plutôt que de couper les boutons.
+  const serre = () => {
+    const cs = getComputedStyle(s);
+    const h = (el: Element | null) => (el as HTMLElement | null)?.offsetHeight ?? 0;
+    const texte = vides[vides.length - 1].querySelector<HTMLElement>('.empile__phrase')?.scrollHeight ?? 0;
+    const rang = Math.max(h(mots[mots.length - 1]), h(s.querySelector('.empile__aparte')));
+    const fixe = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + h(mots[mots.length - 2]) + rang + h(s.querySelector('.empile__appel')) + 24;
+    const citation = (finale?.scrollHeight ?? 0) + 36;
+    const reste = s.clientHeight - fixe;
+    s.classList.toggle('sans-citation', reste - citation < texte);
+    return Math.round(Math.max(texte, Math.min(large(), reste - (reste - citation < texte ? 0 : citation))));
+  };
 
   // Tant que la pile tient, elle reste centrée ; au-delà, son pied reste au bas de l'écran et PRENONS sort par le haut.
   const recaler = () => {
@@ -50,14 +63,14 @@ function scrub(s: HTMLElement) {
     const p = v.querySelector<HTMLElement>('.empile__phrase');
     // Le premier vide est entrouvert (« Un conseil ? » lisible au chargement) ; les suivants partent de zéro.
     const depart = i === 0 ? () => Math.max(v.offsetHeight, p?.offsetHeight ?? 0) : 0;
-    tl.fromTo(v, { height: depart }, { height: ouvert, duration: d }, i * pas);
+    tl.fromTo(v, { height: depart }, { height: i === vides.length - 1 ? serre : large, duration: d }, i * pas);
     if (p && i > 0) tl.fromTo(p, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: d * 0.55 }, i * pas + d * 0.25);
   });
   // La dernière phrase n'occupe aucune place à l'état fermé (la pile tient alors dans l'écran) ; elle s'ouvre à son tour.
   if (finale) tl.fromTo(finale, { autoAlpha: 0, y: 24, maxHeight: 0, paddingBlock: 0 }, { autoAlpha: 1, y: 0, maxHeight: '12rem', paddingBlock: '0.75rem', duration: 0.15 }, 0.78);
   tl.to({}, { duration: 0.07 }); // tenue : l'interligne ouvert reste un instant avant de libérer la page
   recaler();
-  return () => { s.classList.remove('is-scrub'); s.style.removeProperty('--decal'); };
+  return () => { s.classList.remove('is-scrub', 'sans-citation'); s.style.removeProperty('--decal'); };
 }
 
 export function initEmpile() {
