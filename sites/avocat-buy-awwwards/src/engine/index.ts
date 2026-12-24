@@ -7,7 +7,7 @@
 // tweens and ScrollTriggers it creates are reverted automatically. Return a cleanup for the rest.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { initScroll, resetScroll, startScroll, stopScroll } from './scroll';
+import { initScroll, jumpTo, resetScroll, startScroll, stopScroll } from './scroll';
 import { initReveals } from './reveal';
 import { initCursor, initMagnetic } from './interactions';
 import { runLoader } from './loader';
@@ -98,7 +98,10 @@ export async function enter({ transition = true, scrollTop = true } = {}) {
   cleanup(); // no-op if the adapter already cleaned up
   if (scrollTop) resetScroll();
   initPage();
+  const ancre = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (ancre) jumpTo(ancre);
   if (transition) await playEnter();
   startScroll();
+  if (ancre) requestAnimationFrame(() => jumpTo(ancre)); // après ScrollTrigger.refresh()
   intro?.play();
 }

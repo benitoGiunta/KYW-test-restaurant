@@ -36,7 +36,7 @@ Source Serif (titres, chiffres publiés) et Archivo (texte, interface), 2 fichie
 Accueil  [nom mega, matières, CTA    |portrait]
          [registre : 3 familles              ]
          [      citation sur vert            ]
-         [première réunion  |  photo entretien]
+         [première réunion  |  photo au téléphone]
          [talon jaune à pointillés           ]
 ```
 Familles : poster, index, statement, paire, pied final. Cabinet : paire, dates, média plein cadre, index. Mobile 390 : une colonne, nav visible sur une ligne, portrait 4:3 après les CTA.
@@ -117,3 +117,6 @@ Un modèle générique atterrirait sur marine, or et balance (le logo actuel) : 
 - [ ] 63. Voir RAPPORT.md (auto-notation sous 8 en Creativity).
 
 Repos : `desktop.idleMotion` = false selon shoot.mjs (le doigt d'encre, 4rem x 6 px, passe sous son seuil) ; le mouvement de `--fx` a été mesuré en phase 2. Accessoire retiré : le découpage du texte de la citation (SplitText, aria-label interdit sur un paragraphe).
+
+## Révision 1
+Accueil, bureau (>= 64 rem) : hero raccourci (photo à 52svh) pour que la première ligne surlignée du registre soit au premier écran ; adresse sous les boutons ; « La première réunion » montre la photo au téléphone (la photo d'entretien, avec une personne non identifiée, est retirée). Honoraires : le montant géant est supprimé, le tarif vit dans le registre avec la TVA et les frais. Liens dans le texte soulignés ; textes secondaires à 16 px minimum.

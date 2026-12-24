@@ -30,7 +30,7 @@ export const avocat = {
     ['2018', 'Médiateur de dettes'],
     ['2024', 'Curateur de faillites'],
   ],
-  formation: ['Master en droit (UCL)', 'Master complémentaire en droit économique et fiscal (ULg)', 'Master en gestion fiscale (ULB, Solvay)'],
+  formation: ['Master en droit (UCL)', 'Master complémentaire en droit économique et fiscal (ULg)'],
   enseignement: "Séminaires et cours en matière fiscale aux Ateliers des FUCaM, à l’O.E.C.C.B.B. et à l’EPHEC.",
 };
 
@@ -61,7 +61,7 @@ export const honoraires = { // honoraires/
   premier: `125${nb}€${nb}HTVA`,
   taux: `En 2025, entre 100,00${nb}€${nb}HTVA et 150,00${nb}€${nb}HTVA de l’heure, selon la matière, la complexité du dossier et la situation financière. Le taux est majoré en cas d’urgence.`,
   lignes: [
-    ['Première réunion', `Une heure maximum : examiner la situation et donner les premiers conseils. 125,00${nb}€${nb}HTVA.`],
+    ['Première réunion', `Une heure maximum : examiner la situation et donner les premiers conseils. 125,00${nb}€${nb}HTVA. TVA de 21${nb}% en sus. Les frais et débours sont comptés séparément.`],
     ['Tarification horaire', "Dans la majorité des cas."],
     ['Forfait', 'Négociable dans certains cas.'],
     ['Abonnement', 'Possible pour des questions récurrentes.'],

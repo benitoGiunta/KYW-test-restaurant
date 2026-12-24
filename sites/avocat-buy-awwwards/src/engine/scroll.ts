@@ -52,6 +52,11 @@ export function resetScroll() {
   state.y = 0;
   state.velocity = 0;
 }
+/** Jump without animation (ancre à l'arrivée d'une navigation). */
+export function jumpTo(target: HTMLElement) {
+  if (lenis) { lenis.resize(); lenis.scrollTo(target, { immediate: true, force: true }); }
+  else target.scrollIntoView();
+}
 export function scrollToTarget(target: string | HTMLElement | number) {
   if (lenis) lenis.scrollTo(target, { duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 4) });
   else if (typeof target === 'number') scrollTo({ top: target });
