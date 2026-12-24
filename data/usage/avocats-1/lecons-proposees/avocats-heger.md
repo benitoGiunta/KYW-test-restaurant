@@ -1,1 +1,2 @@
 - 24/12/2026 recherche : la base KYN peut ne porter qu'un avocat en personne physique alors que le site est celui d'une société (autre BCE) et l'adresse de la base être périmée ; chercher la société à la BCE et dater le siège.
+- 2026-12-24 variante-portfolio : les gabarits avocats ont été construits sur les données Heger d'origine et gardent des valeurs d'exemple en dur (montant « 18 000 » dans Pesee/Phrase, champ « partie adverse », horaires, photos d'assistantes hors dossier) ; pour ce cabinet, réécrire site.ts depuis donnees.json au lieu de retoucher celui du gabarit.

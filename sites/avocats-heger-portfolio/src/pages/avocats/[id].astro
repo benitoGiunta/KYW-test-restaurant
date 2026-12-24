@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import Portrait from '../../components/Portrait.astro';
+import Disques from '../../components/Disques.astro';
+import Phrase from '../../components/Phrase.astro';
+import { site, dimensions, type Avocat } from '../../data/site';
+import { u } from '../../lib/url';
+import { initiales, matierePour } from '../../lib/texte';
+export function getStaticPaths() {
+  return site.avocats.map((a) => ({ params: { id: a.id }, props: { a } }));
+}
+interface Props { a: Avocat }
+const { a } = Astro.props;
+const grande = a.photo && dimensions[a.photo].largeur > 640;
+---
+<Base title={`Me ${a.nom}`} description={`Me ${a.nom}, ${a.role} chez ${site.cabinet.nom}, à Namur.`}>
+  <section class="entete">
+    <div class="wrap duo">
+      <div class="stack">
+        <h1 class="entete__titre">Me {a.nom}</h1>
+        <p class="lead">{a.role.replace(/^./, (l) => l.toUpperCase())}{a.barreau && `, barreau de ${a.barreau}`}</p>
+        {a.presentation && <p>{a.presentation}</p>}
+        {a.parcours && <ul class="parcours">{a.parcours.split('\n').map((l) => <li>{l}</li>)}</ul>}
+      </div>
+      {grande ? (
+        <Portrait src={a.photo!} alt={`Me ${a.nom}`} critical />
+      ) : (
+        <Disques label={`Me ${a.nom}`} items={[{ titre: a.role, photo: a.photo, initiales: initiales(a.nom) }]} />
+      )}
+    </div>
+  </section>
+  <section class="section lavis--vert">
+    <div class="wrap">
+      <h2 class="titre">Matières préférentielles</h2>
+      <Disques label="Matières préférentielles" items={a.matieres_preferentielles.map((t) => { const m = matierePour(t); return { titre: t.replace(/\s*\(.*\)$/, ''), href: m ? u(`/matieres/${m.id}/`) : undefined }; })} />
+    </div>
+  </section>
+  {a.publications.length > 0 && (
+    <section class="section">
+      <div class="wrap col">
+        <h2 class="titre">Publications</h2>
+        <ul class="stack">{a.publications.map((p) => <li class="lead">{p}</li>)}</ul>
+      </div>
+    </section>
+  )}
+  <Phrase />
+</Base>
