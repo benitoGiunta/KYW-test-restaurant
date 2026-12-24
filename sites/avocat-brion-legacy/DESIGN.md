@@ -28,3 +28,25 @@ Matières en table à filets (pas de tuiles) ; fiche `<dl>` ; trois colonnes à 
 - [x] 3. Scaffold et stamp · preuve : `src/styles/page.css:1`
 - [x] 4. Deux comps · preuve : `comp.md`
 - [x] 5. Build statique · preuve : `.logs/brion-build.log`, 10 pages
+- [x] 2 (10a). Pas de `transition: all` ni d'animation de géométrie · preuve : `src/styles/page.css:60` ; sloplint 0 FAIL
+- [x] 6. `:focus-visible` partout, instantané (26a, 15) · preuve : `src/styles/base.css` (`:focus-visible`), `src/styles/page.css:145`
+- [x] 7. Reduced motion et contenu visible sans script (27, 62) · preuve : `src/styles/base.css` (bloc `prefers-reduced-motion`) ; rien n'est caché au repos, menu en Popover natif
+- [x] 17. Hero en `dvh` (6a) · preuve : `src/styles/page.css:69`
+- [x] 19. Aucun sticky (56) · preuve : grep `sticky` vide dans `src/styles/page.css`
+- [x] 20, 21, 24. Sans objet : ni radios-onglets, ni vidéo, ni tooltip ou auto-rotation
+- [x] 22. Aucun reveal (Almanac : « No reveal ») · preuve : stamp de `page.css`
+- [x] 23. États d'input (39a) · preuve : `src/styles/page.css:147`
+- [x] 29. Aucun faux envoi (70) · preuve : `src/pages/contact.astro` (`data-endpoint=""`, « Rien n'a été envoyé ») ; contrôle Playwright envoi vide puis valide
+- [x] 30. Aucun SVG décoratif · preuve : chevron du select en CSS
+- [x] 48, 49. Hover en `@media (hover: hover)`, `:active`, `:disabled`, contrôles 48 px · preuve : `src/styles/page.css:66`
+- [x] 56. Un primaire rempli par page (F4) · preuve : `src/components/Joindre.astro` (prop `secondaire`)
+- [x] 58. Angles 0 ou 2 px, aucun motif de défilement · preuve : `src/styles/tokens.css`
+- [x] 63. `::selection`, `caret-color`, `scrollbar-color` (F16) · preuve : `src/styles/base.css`
+- [x] 72. Breakpoints en rem, registre restacké, safe-area, menu sous 72rem · preuve : mesures 320 à 1920 sans débordement, `src/styles/page.css:34`
+
+## Signature et mouvement (phase 2)
+Le registre est tenu comme un livre du jour : tête datée (« Barreau de Namur, depuis 1971 »), filets en deux graisses, lignes liées qui se teintent au survol et au focus avec soulignement épaissi ; sous 40rem, chaque matière devient une entrée empilée. Numéro de rendez-vous en IBM Plex Mono. Mouvement : états seuls et ouverture du menu (220 ms, fermeture à 65 %).
+
+## Hero review (auto-notation, `self`)
+`fix` · 1 finding : la phrase de la plaque se coupait à 1920 (resolved, plaque à 40rem).
+
