@@ -23,3 +23,5 @@ Correction : Agent identifier-rectifier-site-avocat-v2, 3 par cabinet ; commits 
 - 24/12 18:55 : boplaw corrigé (7 problèmes, 2 déontologie dans legacy : conditions des montants, image de documents non appelée supprimée).
 - 24/12 19:27 : davreux-avocats développé (8f5122a1b ; site thales.be = bureau THALES Namur, 5 avocats). Captures puis correction.
 - 24/12 19:40 : davreux-avocats corrigé (6 problèmes, 0 déontologie).
+- 24/12 19:47 : wallaw développé (cabinet Steinier/Leblanc ; prospect Alix Embrechts présentée comme avocate, lien à vérifier). Captures puis correction.
+- 24/12 19:57 : wallaw corrigé (2 problèmes, 0 déontologie).
