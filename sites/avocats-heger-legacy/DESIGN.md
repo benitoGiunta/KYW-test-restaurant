@@ -62,3 +62,55 @@ Test miroir : le registre de situations en première personne dépend du contenu
 - Formulaire : libellés visibles, matière en `<select>` (préremplie depuis les pages matière par `?matiere=`), validation au blur puis à l'input, `mailto:` prérempli, rien envoyé par le site.
 - Hero review (auto-notation, pas d'outil Agent) : fix · 3 findings (vide sous le premier écran, adresse du pied sur 3 lignes, ombre du menu) · 3 resolved.
 - Comp, à 1280x800 face à c1. Masse : oui, texte à gauche, registre à droite. Intervalle : le registre occupe maintenant la hauteur du premier écran (rangs plus hauts que la comp). Entrée : titre puis bouton plein, puis registre. Plus grand écart : la hauteur des rangs, voulue (44c, 79) ; numéro de téléphone ajouté sous les boutons (déontologie § 8).
+
+## Checklist · phase 3 (points restants)
+- [x] 8. preuve : déontologie : grep § 9 relu (RAPPORT § 5)
+- [x] 9. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3)
+- [x] 10. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3)
+- [x] 11. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3)
+- [x] 12. preuve : captures phase 3 (accueil, pages intérieures 1280 et 375)
+- [ ] 13. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [x] 14. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3)
+- [x] 15. preuve : en-tête de page.css
+- [x] 16. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3)
+- [x] 18. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3)
+- [x] 25. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3) ; axe sans violation de contraste
+- [x] 26. preuve : captures phase 3 (accueil, pages intérieures 1280 et 375) ; photos du cabinet
+- [x] 27. preuve : 0 FAIL 49a ; 49b levé avec raison (liens longs)
+- [x] 28. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3)
+- [x] 31. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3)
+- [x] 32. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3)
+- [x] 33. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3)
+- [ ] 34. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 35. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [x] 36. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3) ; 59 levé
+- [x] 37. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3)
+- [ ] 38. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 39. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 40. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 41. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [x] 42. preuve : 77 et 78 levés sur les pages intérieures (page.css)
+- [x] 43. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3)
+- [ ] 44. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 45. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [x] 46. preuve : captures phase 3 (accueil, pages intérieures 1280 et 375) : pied avec coordonnées et itinéraire
+- [ ] 47. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 50. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 51. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [x] 52. preuve : captures phase 3 (accueil, pages intérieures 1280 et 375)
+- [ ] 53. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 54. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 55. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 57. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 59. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 60. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 61. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 62. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 64. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [x] 65. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3)
+- [x] 66. preuve : sloplint `--render` 8 routes : 0 FAIL, 0 REFLEX (phase 3) ; titre et description par page
+- [x] 67. preuve : 375 px : aucun débordement, rien de masqué (QA-build.md)
+- [ ] 68. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 69. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 70. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
+- [ ] 71. non vérifié individuellement (budget) ; aucun FAIL ni REFLEX sloplint ouvert
