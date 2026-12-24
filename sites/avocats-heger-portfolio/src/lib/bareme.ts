@@ -26,4 +26,4 @@ export const tranches: Tranche[] = brut.map((t, i) => ({
 }));
 
 export const conditionBareme =
-  `Lorsque l’enjeu est évaluable en argent : pourcentage dégressif qui peut s’appliquer aux sommes récupérées ou dont le paiement a été évité, avec un minimum au taux horaire convenu (base ${site.honoraires.taux_court}). Frais, débours et TVA (21 %) en sus, selon la convention d’honoraires.`;
+  `Lorsque l’enjeu est évaluable en argent : pourcentage dégressif qui peut s’appliquer aux sommes récupérées ou dont le paiement a été évité, avec un minimum au taux horaire convenu. Le taux horaire de base est de ${site.honoraires.taux_court}, majorable de 50 % au plus pour des prestations exceptionnelles. Frais, débours et TVA (21 %) en sus, selon la convention d’honoraires.`;

@@ -67,8 +67,7 @@ export const site = {
    "barreau": "Namur",
    "matieres": [
     "responsabilite-medicale",
-    "immobilier",
-    "obligations"
+    "immobilier"
    ],
    "matieres_preferentielles": [
     "Droit des assurances et des responsabilités",
@@ -243,8 +242,7 @@ export const site = {
     "J’ai besoin d’un avis circonstancié."
    ],
    "avocats": [
-    "fauconval",
-    "bayet"
+    "fauconval"
    ]
   },
   {

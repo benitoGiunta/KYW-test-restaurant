@@ -47,7 +47,7 @@ export const matieres = [
     situations: ['Je souhaiterais me séparer mais je ne connais pas mes droits.', 'Mon enfant fait l’objet de mesures protectionnelles du juge de la jeunesse.', 'Mon enfant a commis un acte objectivement illicite et ma responsabilité civile est engagée.', 'J’ai besoin d’un calcul d’indemnisation.'] },
   { slug: 'penal', nom: 'Droit pénal', court: 'Pénal',
     sous: ['Détention préventive', 'Droit pénal financier', 'Tribunal correctionnel', 'Cour d’assises'],
-    notes: ['La chambre du conseil examine à intervalles réguliers si la détention doit être maintenue.', 'Blanchiment, détournement ou abus de confiance peuvent par exemple être reprochés à un dirigeant de société.', 'Il juge les délits et les crimes correctionnalisés ; on y est cité ou renvoyé.', 'Elle juge, avec un jury, les crimes les plus graves.'],
+    notes: ['La chambre du conseil examine à intervalles réguliers si la détention doit être maintenue.', 'Un dirigeant de société peut notamment se voir reprocher un blanchiment, un détournement ou un abus de confiance.', 'Il juge les délits et les crimes correctionnalisés ; on y est cité ou renvoyé.', 'Elle juge, avec un jury, les crimes les plus graves.'],
     situations: ['Je dirige une société et il m’est reproché des infractions financières : blanchiment, détournement, abus de confiance, etc.', 'Je suis en détention préventive et comparais régulièrement devant la chambre du conseil.', 'J’aimerais être libéré au plus vite.', 'Je suis cité à comparaître ou renvoyé devant le tribunal correctionnel.', 'J’ai commis un crime susceptible d’être renvoyé devant la cour d’assises.'] },
 ];
 

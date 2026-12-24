@@ -44,7 +44,7 @@ export const matieres: Matiere[] = [ // pages de pôles du site ; « avocats » 
     ['a', 'Je suis en conflit avec mon voisin et je subis un trouble excessif de voisinage.'],
     ['a', 'Mon assureur RC incendie / immeuble refuse d’intervenir et d’indemniser mes dommages.'],
     ['a', 'Je suis confronté à des dégâts de gibier, soit comme chasseur, soit comme agriculteur ou particulier.']] },
-  { id: 'professionnel', nom: 'Obligations professionnelles', court: 'Obligations professionnelles', sous: ['Responsabilités', 'Récupération de créances', 'Contrats et conditions générales', 'RC professionnelle'], avocats: ['de-fauconval', 'bayet'], situations: [
+  { id: 'professionnel', nom: 'Obligations professionnelles', court: 'Obligations professionnelles', sous: ['Responsabilités', 'Récupération de créances', 'Contrats et conditions générales', 'RC professionnelle'], avocats: ['de-fauconval'], situations: [
     ['a', 'Je suis confronté à une faute professionnelle et j’aimerais connaître mes droits.'],
     ['a', 'Je souhaiterais éditer un contrat ou revoir mes conditions générales.'],
     ['a', 'Mon assurance RC professionnelle refuse d’intervenir pour défendre mes intérêts.'],
