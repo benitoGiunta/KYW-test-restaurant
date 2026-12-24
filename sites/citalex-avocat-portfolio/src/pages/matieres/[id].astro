@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import Para from '../../components/Para.astro';
+import Annot from '../../components/Annot.astro';
+import { site, dossier, telHref, type Matiere } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return site.matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: Matiere };
+const h = site.honoraires;
+const avocats = site.avocats.filter((a) => m.avocats.includes(a.id));
+---
+<Base title={m.nom} description={m.resume} folio="§ 1 Situation">
+  <Para num="1" titre="Situation" id="situation" premier renvoi={false}>
+    <p class="muted petit">{dossier.reference} · {m.groupe === 'mandat' ? 'Mandat judiciaire' : 'Matière'} · <a class="link" href={u('/matieres/')}>toutes les matières</a></p>
+    <h1>{m.nom}</h1>
+    <p class="serif" style="font-size: var(--t-m)">{m.resume}</p>
+    <h2>{m.intitule}</h2>
+    <ul class="registre situations">{m.situations.map((s) => <li><p class="serif situation__q">{s}</p></li>)}</ul>
+    <p slot="marge" class="note">Votre question n’y figure pas ? Appelez le <a class="link" href={telHref()}>{site.cabinet.telephone}</a>.</p>
+  </Para>
+  <Para num="2" titre="Coût" id="cout">
+    <h2>Ce que cela <Annot>coûte</Annot></h2>
+    <p class="serif" style="font-size: var(--t-l)"><Annot type="entoure">{h.taux}</Annot> de l’heure, hors frais.</p>
+    <p>D’autres modes de calcul existent. {h.choix}</p>
+    <p><a class="link" href={u('/honoraires/')}>Les trois façons de compter et le détail des frais</a></p>
+    {avocats.length > 0 && <div><h3>Matière pratiquée par</h3>
+      <ul class="registre">{avocats.map((a) => <li><a class="ligne" href={u(`/avocats/${a.id}/`)}><span class="ligne__titre">{a.nom}</span><span class="ligne__detail">{a.matieres_preferentielles.join(' ; ')}</span><span aria-hidden="true">→</span></a></li>)}</ul></div>}
+    <p slot="marge" class="note">{dossier.note_taux}</p>
+  </Para>
+</Base>

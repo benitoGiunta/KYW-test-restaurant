@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import Para from '../components/Para.astro';
+import Annot from '../components/Annot.astro';
+import Agrafe from '../components/Agrafe.astro';
+import Frais from '../components/Frais.astro';
+import Rdv from '../components/Rdv.astro';
+import Fiche from '../components/Fiche.astro';
+import { site, matieres, mandats, dossier, telHref, adresseLigne } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const h = site.honoraires;
+---
+<Base folio="§ 3 Honoraires">
+  <section class="para para--premier wrap" id="s3" data-folio="3" data-folio-titre="Honoraires">
+    <div class="para__folio">
+      <nav aria-label="Sommaire du dossier">
+        <ol class="registre petit sommaire">
+          {dossier.sommaire.map((s) => <li><a href={`#${s.ancre}`} aria-current={s.num === '3' ? 'true' : undefined}>§ {s.num} {s.titre}</a></li>)}
+        </ol>
+      </nav>
+    </div>
+    <div class="para__texte">
+      <p class="muted petit">{dossier.reference} · § 3 Honoraires · cabinet d’avocats à {c.adresse.commune}</p>
+      <h1>Trois façons de compter vos honoraires</h1>
+      <h2 class="serif" style="font-size: var(--t-m)">§ 3.1 Au taux horaire</h2>
+      <p class="serif taux"><Annot type="entoure">{h.taux}</Annot> de l’heure, hors frais.</p>
+      <p>Le cabinet calcule aussi un pourcentage sur l’enjeu du litige, également fonction du résultat obtenu, ou un forfait. {h.choix}</p>
+      <div class="actions">
+        <a class="btn btn--stylo" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+        <a class="link" href={telHref()}>ou appeler le {c.telephone}</a>
+      </div>
+    </div>
+    <div class="para__marge"><p class="note" data-note>{dossier.note_taux}</p></div>
+  </section>
+
+  <Para onglets num="1" titre="Qui tient le dossier">
+    <h2>Deux avocates associées au <Annot>barreau de {c.barreau}</Annot></h2>
+    <ul class="registre">
+      {site.avocats.map((a) => (
+        <li data-reveal="up"><a class="ligne" href={u(`/avocats/${a.id}/`)}><span class="ligne__titre">{a.nom}</span><span class="ligne__detail">{a.matieres_preferentielles.slice(0, 2).join(' ; ')}</span><span class="petit">au barreau depuis le {a.inscription}</span></a></li>
+      ))}
+    </ul>
+    <Agrafe critical src="photos/avocates-muret.webp" alt="Maître Véronique Dancot et Maître Géraldine Ledoux" legende="Maîtres Dancot et Ledoux" />
+    <p><a class="link" href={u('/avocats/')}>Avec l’équipe administrative : Madyson Hallin et Noémie Devaux</a></p>
+    <p slot="marge" class="note">Cabinet fondé en 2005 sous le nom d’association Dancot-Ledoux.</p>
+  </Para>
+
+  <Para onglets num="2" titre="Matières">
+    <h2>Sept matières, des questions <Annot>nommées</Annot></h2>
+    <ul class="registre">
+      {matieres.map((m) => <li data-reveal="up"><a class="ligne" href={u(`/matieres/${m.id}/`)}><span class="ligne__titre">{m.nom}</span><span class="ligne__detail">{m.situations.slice(0, 3).join(' ; ')}</span><span aria-hidden="true">→</span></a></li>)}
+    </ul>
+  </Para>
+
+  <Para onglets num="3" titre="Frais" id="s3b">
+    <h2>Les frais, <Annot>poste par poste</Annot></h2>
+    <Frais />
+    <p>{h.reserve}</p>
+    <p><a class="link" href={u('/honoraires/')}>Le § 3 en entier</a></p>
+    <p slot="marge" class="note">Montants publiés par le cabinet.</p>
+  </Para>
+
+  <Para onglets num="4" titre="Mandats judiciaires">
+    <h2>Quand le tribunal <Annot>désigne</Annot></h2>
+    <ul class="registre">
+      {mandats.map((m) => <li data-reveal="up"><a class="ligne" href={u(`/matieres/${m.id}/`)}><span class="ligne__titre">{m.nom}</span><span class="ligne__detail">{m.resume}</span><span aria-hidden="true">→</span></a></li>)}
+    </ul>
+  </Para>
+
+  <Para onglets num="5" titre="Premier rendez-vous">
+    <h2>Le premier rendez-vous, <Annot>faire connaissance</Annot></h2>
+    <Rdv />
+  </Para>
+
+  <Para onglets num="6" titre="Demande de rendez-vous" renvoi={false}>
+    <h2>Préparez votre <Annot>appel</Annot></h2>
+    <Fiche />
+  </Para>
+
+  <Para num="7" titre="Venir au cabinet" renvoi={false}>
+    <h2>Au bord de la <Annot>Meuse</Annot></h2>
+    <address>{adresseLigne()}</address>
+    <p><a class="link" href={telHref()}>{c.telephone}</a></p>
+    <dl class="horaires">{c.horaires.map((x) => <><dt>{x.jours}</dt><dd>{x.heures}</dd></>)}</dl>
+    <p>{c.mention_horaires}</p>
+    <p><a class="link" href={u('/contact/')}>Contact et accès</a> · <a class="link" href={u('/mentions/')}>Mentions légales</a></p>
+  </Para>
+</Base>
