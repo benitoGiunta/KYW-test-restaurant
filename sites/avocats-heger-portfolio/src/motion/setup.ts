@@ -35,7 +35,6 @@ export function setupMotion() {
       const champ = bloc.querySelector<HTMLInputElement>('[data-montant]');
       const disques = [...bloc.querySelectorAll<HTMLElement>('[data-tranche]')];
       const annonce = bloc.querySelector<HTMLElement>('[data-annonce]');
-      const repere = bloc.querySelector<HTMLElement>('[data-repere]');
       if (!champ) return;
       const repos = annonce?.textContent ?? '';
       const dire = (t: string) => { if (annonce) annonce.textContent = t; };
@@ -49,14 +48,11 @@ export function setupMotion() {
         });
         const d = disques[actif];
         dire(d ? `Sur l’échelle dégressive, votre montant atteint la tranche « ${d.dataset.texte} » (${d.dataset.taux}). Le calcul relève de la convention d’honoraires ; aucun total n’est donné ici.` : repos);
-        if (repere) repere.textContent = d?.dataset.taux ?? '';
         const porter = bloc.querySelector<HTMLAnchorElement>('[data-porter]');
         if (porter) porter.search = m > 0 ? `?montant=${m}` : '';
-        // Le disque repéré se tasse puis reprend sa taille ; son taux monte en grand (pas au chargement).
+        // Le disque repéré se tasse puis reprend sa taille ; pas au chargement.
         if (anime && d && avant !== null && actif !== avant) {
           gsap.fromTo(d, { scale: 0.93 }, { scale: 1, duration: 0.7, ease: ease.out, clearProps: 'transform', overwrite: 'auto' });
-          const grand = d.querySelector('.disque__grand');
-          if (grand) gsap.fromTo(grand, { yPercent: 35, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, ease: ease.out, clearProps: 'transform,opacity' });
         }
         avant = actif;
       };

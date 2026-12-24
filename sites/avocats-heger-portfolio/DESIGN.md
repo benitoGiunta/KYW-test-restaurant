@@ -38,3 +38,5 @@ Limites : pas de FAQ ni d'horaires, deux avocates sans portrait, accroche de sig
 
 ## Révision 1
 Accueil : h1 et accès aux matières avant la pesée (F1-2). Les taux ne s’affichent qu’avec leur condition complète (accueil, honoraires) ; la phrase de fin de page et le dossier n’ont plus de mini pesée (F0-1).
+
+Révision 2 : plus de taux répété en grand ni de pastille près du montant (le taux ne se lit que sur le disque, avec sa tranche) ; le titre du barème est au-dessus du champ à toutes les largeurs.

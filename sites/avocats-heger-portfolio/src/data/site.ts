@@ -112,7 +112,6 @@ export const site = {
    "role": "collaboratrice",
    "barreau": "Namur",
    "matieres": [
-    "responsabilite-medicale",
     "immobilier"
    ],
    "matieres_preferentielles": [
@@ -132,7 +131,6 @@ export const site = {
    "role": "collaboratrice",
    "barreau": "Namur",
    "matieres": [
-    "responsabilite-medicale",
     "immobilier",
     "famille"
    ],
@@ -200,9 +198,7 @@ export const site = {
    "avocats": [
     "fauconval",
     "bayet",
-    "van-helleputte",
-    "colot",
-    "pierard"
+    "van-helleputte"
    ]
   },
   {

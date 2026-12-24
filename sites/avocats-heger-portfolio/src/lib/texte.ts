@@ -3,7 +3,7 @@ import { site } from '../data/site';
 /** Rattache une matière préférentielle déclarée à une fiche matière, ou null. */
 export const matierePour = (libelle: string) => {
   const cles: Record<string, RegExp> = {
-    circulation: /circulation/i, 'responsabilite-medicale': /médicale|corporels/i, immobilier: /construction|bail|chasse|gibier|incendie|expropriation/i,
+    circulation: /circulation/i, 'responsabilite-medicale': /médicale/i, immobilier: /construction|bail|chasse|gibier|incendie|expropriation/i,
     obligations: /commercial|contrat|créance|professionnelle/i, famille: /famil|succession|divorce|jeunesse/i, penal: /pénal(?!e et civile)/i,
   };
   return site.matieres.find((m) => cles[m.id]?.test(libelle)) ?? null;
