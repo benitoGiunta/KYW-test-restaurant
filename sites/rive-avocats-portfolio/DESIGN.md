@@ -47,3 +47,16 @@ minimum. Symbole du logo dans l'en-tête et en favicon ; OG composée (`public/o
 ## Signature (gabarit)
 
 Les demi-lignes de la phrase s'écartent autour de l'arche (variable `--ouvre`, `src/motion/setup.ts`), inchangé.
+
+## Ajouts au gabarit (phase 2)
+
+- Premier écran mobile : adresse et les deux lignes directes, arche réduite.
+- Cibles de 44 px, texte secondaire à 17 px, états actif, survol des arches et `:user-invalid`.
+- Message après « Préparer mon e-mail », e-mail aux libellés lisibles.
+- Barre mobile effacée devant tout bouton ; deux avocates côte à côte sur les pages Matière.
+- `og.jpg` refaite avec les polices du site.
+
+## Adéquation
+
+La matrice et la décision sont dans « Choix du gabarit ». Limite principale : la matière publiée par le cabinet
+(pas de tarifs, pas de publications, pas de barreau prouvé, portraits pour une partie de l'équipe seulement).

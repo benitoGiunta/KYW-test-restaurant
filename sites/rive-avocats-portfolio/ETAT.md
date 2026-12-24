@@ -1,4 +1,4 @@
-# ETAT : rive-avocats portfolio (phase 2 sur 3, 2026-12-24)
+# ETAT : rive-avocats portfolio (phase 3 sur 3, terminée, 2026-12-24)
 
 ## Fait
 - Gabarit d02 copié et adapté (src/data/site.ts réécrit, toutes les pages), 14 pages, build OK dans
@@ -14,9 +14,11 @@
   avec les polices du site.
 - Build OK, audit 0 FAIL (2 WARN sitemap/robots sous base), grep §9 : seuls les %20 de l'URL d'itinéraire.
 
+## Phase 3 faite
+- QA sur toutes les pages, aucune correction de code ; RAPPORT.md, DESIGN.md complété, build final OK.
+
 ## Reste
-- Captures complètes (agent « captures »), puis phase 3 : QA sur captures, RAPPORT.md, DESIGN.md (ajouts ci-dessus),
-  index général, commit, push.
+- Rien sur la variante. Index général et publication : hors de cette passe si d'autres sites sont en cours.
 
 ## Pièges
 - Captures pleine page : l'en-tête et « Aller au contenu » apparaissent au milieu (artefact, pas un défaut).
