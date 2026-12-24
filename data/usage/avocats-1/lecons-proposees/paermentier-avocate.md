@@ -1,0 +1,1 @@
+- 2026-12-24 recherche (paermentier-avocate) : Nominatim refuse le proxy (« Access denied ») ; géocoder par https://photon.komoot.io/api/?q=<adresse>.
