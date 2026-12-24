@@ -58,4 +58,4 @@ export const principes = [
   { nom: 'Le secret professionnel', texte: 'La loi oblige votre avocat au secret. La correspondance entre lui et vous est confidentielle et, sauf de rares exceptions, elle ne peut être produite en justice. Vous pouvez vous confier, car pour bien vous défendre, il doit être pleinement informé.' },
 ];
 
-export const photo = { alt: 'La Meuse à Namur, le pont de Jambes, les façades du quai et la citadelle.', legende: 'Namur : la Meuse, le pont de Jambes et la citadelle.', credit: 'Source : site du cabinet, auteur non précisé.' };
+export const photo = { alt: 'La Meuse à Namur, le pont de Jambes, les façades du quai et la citadelle.', legende: 'Namur : la Meuse, le pont de Jambes et la citadelle.' };
