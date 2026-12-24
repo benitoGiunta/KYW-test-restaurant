@@ -2,7 +2,8 @@
 
 **Hallmark · v2.0.0 · variante legacy KYW**
 - Redesign : full. Before : AUDIT.md. Keeps : faits, liens tel et mailto, les deux portes, bleu du logo, PT Sans. Files : src/.
-- Shape : accueil à deux portes puis pages par parcours (kept). Empreinte : Overpass | PT Sans | filets | bouton plein bleu | photo en bandeau | un reveal (phase 2).
+- Shape : accueil à deux portes puis pages par parcours (kept). Empreinte : Overpass | PT Sans | filets | bouton plein bleu | photo en bandeau | un reveal (le trait de la route).
+- Posture couleur : committed (bleu du logo en aplats : panneaux, appel) ; motion : calm.
 - Theme : brand (bleu du logo #0d539b). Deal road-traffic-law-firm-0ee8 r0 écarté : Coral (matière papeterie), Console (fond sombre, public en stress), Dose (vert pharmacie) ; le logo impose la marque.
 - Chrome : barre à logo à gauche et bouton téléphone ; pied en colophon puis pied KYW.
 - Hero : Index, titre à gauche, deux panneaux à droite.
@@ -36,3 +37,29 @@ Matières en rangées (nom, phrase) ; parcours en liste numérotée reliée ; ho
 - [x] 3. Deux comps · preuve : comp.md, .hallmark/comps/planche.png
 - [x] 4. Stamp en première ligne · preuve : src/styles/page.css:1
 - [x] 5. sloplint sur src sans FAIL ni REFLEX (3 WARN) · preuve : .logs/evrard-sloplint-src.log ; rendu à confirmer en phase 2
+
+## Phase 2 : motion, états, mobile
+- Signature : poteau planté jusqu'au bas du premier écran (bureau) ; les panneaux avancent de 10 px dans leur direction au survol et au focus.
+- Reveal unique : le trait entre les cinq étapes se trace (verticale, puis horizontale dès 75rem) ; textes et numéros toujours visibles.
+- Nav edge-aligned ; sous 60rem, menu popover (Échap, sans script) ; téléphone toujours dans la barre.
+- Formulaire : data-endpoint="", novalidate, erreurs au blur puis à l'input, bouton désactivé sans script.
+- Comp c2 (1280x800) : Masse, titre à gauche et deux panneaux à droite, reproduite ; Intervalle, colonnes 7/5, reproduit ; Entrée, aucune (hero peint d'emblée). Plus grand écart : le poteau va désormais du bandeau au bas de l'écran (voulu : vide sous le hero, gate 79).
+- hero-review (self, pas d'outil Agent) : ship · 0 finding bloquant (captures .hallmark/shots/*-hero-*.png).
+- Waiver : gate 3 (le filet épais est le poteau). WARN laissés : 23 (pastilles numérotées), F4 (.btn--inverse = le même primaire inversé sur fond bleu).
+
+## Sur-utilisation, phase 2
+- [x] 2. Pas de transition all ni de géométrie (10a) · preuve : src/styles/page.css (translate, transform seuls)
+- [x] 6. :focus-visible partout (26a, 15) · preuve : src/styles/base.css, contrôle Tab (8 arrêts, outline solid)
+- [x] 7. Reduced motion et sans script (27, 62) · preuve : contrôle Playwright, trait à transform none
+- [x] 17. Hero en svh (6a) · preuve : src/styles/page.css, min-height du .hero bureau
+- [x] 19. Aucun sticky (56) · preuve : src/styles/page.css
+- [x] 22. Reveal sous .js seulement · preuve : src/styles/page.css, .js .etapes[data-reveal]
+- [x] 23. États d'input (39a) · preuve : src/styles/page.css, .form
+- [x] 29. Aucun faux envoi (70) · preuve : src/pages/contact.astro
+- [x] 30. Aucun SVG décoratif dans les pages (33) · preuve : src/
+- [x] 48. Un signal de survol par élément (11, 12, 16) · preuve : src/styles/page.css, @media (hover: hover)
+- [x] 49. :active, :disabled, contrôles 44 px et plus (26b, 39b) · preuve : contrôle 320 à 1280, aucune cible sous 43 px hors liens en ligne
+- [x] 56. Un primaire rempli (F4) · preuve : WARN F4 expliqué ci-dessus
+- [x] 58. Une recette de conteneur, un pattern de scroll (F7, F8) · preuve : rayon 10 px, un seul reveal
+- [x] 63. ::selection, caret, scrollbar (F16) · preuve : src/styles/base.css
+- [x] 72. Responsive : 60rem et 40rem (plus 75rem route, 23rem barre), safe-area · preuve : scrollWidth sans débordement à 320, 375, 961, 1024, 1280

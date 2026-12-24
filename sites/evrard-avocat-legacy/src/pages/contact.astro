@@ -19,21 +19,54 @@ import { tel, gsm, email, suivi } from '../data/site';
   <section class="bloc bloc--teinte">
     <div class="container duo">
       <h2>Écrire au cabinet</h2>
-      <form class="form" data-endpoint="">
-        <label for="nom">Nom et prénom</label><input id="nom" name="nom" autocomplete="name" required />
-        <label for="mail">Adresse e-mail</label><input id="mail" name="email" type="email" autocomplete="email" required />
-        <label for="tel">Téléphone (facultatif)</label><input id="tel" name="telephone" type="tel" autocomplete="tel" />
+      <form class="form" data-endpoint="" novalidate>
+        <label for="nom">Nom et prénom</label>
+        <input id="nom" name="nom" type="text" autocomplete="name" required aria-describedby="nom-aide" data-erreur="Indiquez votre nom et votre prénom." />
+        <p class="form__aide" id="nom-aide" aria-live="polite"></p>
+        <label for="mail">Adresse e-mail</label>
+        <input id="mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="vous@exemple.be" required aria-describedby="mail-aide" data-erreur="Écrivez une adresse complète, comme vous@exemple.be." />
+        <p class="form__aide" id="mail-aide" aria-live="polite"></p>
+        <label for="tel">Téléphone (facultatif)</label>
+        <input id="tel" name="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="081 00 00 00" />
+        <p class="form__aide"></p>
         <label for="sujet">Sujet</label>
         <select id="sujet" name="sujet"><option>Infraction de roulage</option><option>Accident, indemnisation</option><option>Litige avec un assureur</option><option>Créance impayée</option><option>Droit de la famille</option><option>Autre demande</option></select>
-        <label for="message">Message</label><textarea id="message" name="message" rows="5" required></textarea>
+        <p class="form__aide"></p>
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="5" required aria-describedby="message-aide" data-erreur="Décrivez en quelques mots l’objet de votre demande."></textarea>
+        <p class="form__aide" id="message-aide" aria-live="polite"></p>
         <p class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
-        <button class="btn" type="submit">Envoyer la demande</button>
+        <button class="btn" type="submit" disabled>Envoyer la demande</button>
+        <noscript><p>Sans JavaScript, ce formulaire est inactif : appelez ou écrivez au cabinet.</p></noscript>
         <p class="form__etat" role="status"></p>
       </form>
     </div>
   </section>
 </Base>
 <script>
-  const f = document.querySelector<HTMLFormElement>('.form');
-  f?.addEventListener('submit', (e) => { e.preventDefault(); f.querySelector('.form__etat')!.textContent = 'Ce formulaire n’envoie rien sur cette maquette. Contactez le cabinet par téléphone ou par e-mail.'; });
+  import { tel, email } from '../data/site';
+  const f = document.querySelector<HTMLFormElement>('.form[data-endpoint]');
+  if (f) {
+    const champs = [...f.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-erreur]')];
+    const etat = f.querySelector('.form__etat')!;
+    const vide = (c: HTMLInputElement | HTMLTextAreaElement) => c.value.trim() === '';
+    const juger = (c: HTMLInputElement | HTMLTextAreaElement) => {
+      const ok = !vide(c) && c.checkValidity();
+      if (ok) c.removeAttribute('aria-invalid'); else c.setAttribute('aria-invalid', 'true');
+      document.getElementById(`${c.id}-aide`)!.textContent = ok ? '' : c.dataset.erreur!;
+      return ok;
+    };
+    champs.forEach((c) => {
+      c.addEventListener('blur', () => { if (!vide(c)) juger(c); });
+      c.addEventListener('input', () => { etat.textContent = ''; if (c.hasAttribute('aria-invalid')) juger(c); });
+    });
+    f.querySelector('button')!.disabled = false;
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const faux = champs.filter((c) => !juger(c));
+      if (faux.length) { etat.textContent = ''; faux[0].focus(); return; }
+      // data-endpoint vide : aucun envoi, et on le dit.
+      etat.textContent = `Rien n’a été envoyé : ce formulaire n’est pas encore relié. Appelez le ${tel.affiche} ou écrivez à ${email}.`;
+    });
+  }
 </script>
