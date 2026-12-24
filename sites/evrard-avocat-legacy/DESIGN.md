@@ -119,3 +119,5 @@ Matières en rangées (nom, phrase) ; parcours en liste numérotée reliée ; ho
 - [x] 69. conforme · preuve : tokens.css, § Tokens, captures
 - [x] 70. conforme · preuve : tokens.css, § Tokens, captures
 - [x] 71. conforme · preuve : tokens.css, § Tokens, captures
+
+- Révision 1 : polices auto-hébergées (public/fonts/) à la place de Google Fonts (vie privée) ; image Open Graph typographique (public/og.jpg).
