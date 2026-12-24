@@ -37,6 +37,17 @@ const courant = (href: string) => (ici.startsWith(href.replace(/\/+$/, '')) ? 'p
   import { gsap } from 'gsap';
   import { prefersReducedMotion } from '../engine';
   let observateur: IntersectionObserver | null = null;
+  const menuOuvert = () => document.querySelector<HTMLDetailsElement>('.menu-mobile[open]');
+  document.addEventListener('keydown', (ev) => {
+    const menu = menuOuvert();
+    if (ev.key !== 'Escape' || !menu) return;
+    menu.open = false;
+    menu.querySelector('summary')?.focus();
+  });
+  document.addEventListener('click', (ev) => {
+    const menu = menuOuvert();
+    if (menu && (!menu.contains(ev.target as Node) || (ev.target as Element).closest('a'))) menu.open = false;
+  });
   document.addEventListener('astro:page-load', () => {
     observateur?.disconnect();
     const num = document.querySelector('[data-folio-num]');

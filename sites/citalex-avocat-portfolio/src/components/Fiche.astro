@@ -3,7 +3,7 @@
 import { site, matieres, mandats, dossier, telHref } from '../data/site';
 const choix = [...matieres.map((m) => m.nom), ...mandats.map((m) => m.nom), 'Je ne sais pas'];
 ---
-<form class="fiche" data-fiche data-endpoint="" novalidate>
+<form class="fiche" data-fiche method="dialog" data-endpoint="" novalidate>
   <fieldset class="champ champ--large">
     <legend>Vous êtes</legend>
     <div class="cases">
@@ -19,13 +19,14 @@ const choix = [...matieres.map((m) => m.nom), ...mandats.map((m) => m.nom), 'Je 
       <label><input type="checkbox" name="Disponibilités" value="après-midi" /> Après-midi</label>
     </div>
   </fieldset>
-  <div class="champ"><label for="f-nom">Nom</label><input id="f-nom" name="Nom" autocomplete="name" required aria-describedby="e-nom" /><span class="erreur" id="e-nom">à compléter</span></div>
-  <div class="champ"><label for="f-tel">Téléphone</label><input id="f-tel" type="tel" name="Téléphone" autocomplete="tel" required aria-describedby="e-tel" /><span class="erreur" id="e-tel">à compléter</span></div>
-  <div class="champ champ--large"><label for="f-objet">L’objet de votre demande, en une ligne</label><input id="f-objet" name="Objet" required aria-describedby="e-objet" /><span class="erreur" id="e-objet">à compléter</span></div>
+  <div class="champ"><label for="f-nom">Nom</label><input id="f-nom" name="Nom" autocomplete="name" required /><span class="erreur" id="e-nom">à compléter</span></div>
+  <div class="champ"><label for="f-tel">Téléphone</label><input id="f-tel" type="tel" name="Téléphone" autocomplete="tel" required /><span class="erreur" id="e-tel">à compléter</span></div>
+  <div class="champ champ--large"><label for="f-objet">L’objet de votre demande, en une ligne</label><input id="f-objet" name="Objet" required /><span class="erreur" id="e-objet">à compléter</span></div>
   <p class="champ champ--large petit">{dossier.secret}</p>
   <p class="champ champ--large petit muted">Rien n’est envoyé depuis cette page : la fiche reprend vos réponses pour préparer votre appel.</p>
-  <div class="champ champ--large actions"><button class="btn btn--stylo" type="submit">Préparer mon appel</button></div>
-  <div class="champ champ--large recap" data-recap role="status" hidden>
+  <div class="champ champ--large actions"><button class="btn btn--stylo" type="submit" disabled>Préparer mon appel</button></div>
+  <noscript><p class="champ champ--large petit">Sans JavaScript, la fiche reste vierge : appelez directement le <a class="link" href={telHref()}>{site.cabinet.telephone}</a>.</p></noscript>
+  <div class="champ champ--large recap" data-recap tabindex="-1" hidden>
     <p><strong>Votre fiche, à garder sous les yeux :</strong></p>
     <ul data-recap-liste></ul>
     <p><a class="btn" href={telHref()}>Appeler le {site.cabinet.telephone}</a></p>
@@ -37,13 +38,27 @@ const choix = [...matieres.map((m) => m.nom), ...mandats.map((m) => m.nom), 'Je 
   onPage(() => {
     const form = document.querySelector<HTMLFormElement>('[data-fiche]');
     if (!form) return;
+    const bouton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const recap = form.querySelector<HTMLElement>('[data-recap]')!;
+    bouton.disabled = false;
+    const marquer = (champ: HTMLInputElement, vide: boolean) => {
+      champ.closest('.champ')!.classList.toggle('is-erreur', vide);
+      champ.setAttribute('aria-invalid', String(vide));
+      // La mention d'erreur n'est rattachée au champ que lorsqu'elle est affichée.
+      if (vide) champ.setAttribute('aria-describedby', champ.id.replace('f-', 'e-'));
+      else champ.removeAttribute('aria-describedby');
+    };
+    const retoucher = (ev: Event) => {
+      const champ = ev.target as HTMLInputElement;
+      if (champ.getAttribute('aria-invalid') === 'true' && champ.value.trim()) marquer(champ, false);
+      recap.hidden = true;
+    };
     const preparer = (ev: SubmitEvent) => {
       ev.preventDefault();
       let premier: HTMLElement | null = null;
       form.querySelectorAll<HTMLInputElement>('[required]').forEach((champ) => {
         const vide = !champ.value.trim();
-        champ.closest('.champ')!.classList.toggle('is-erreur', vide);
-        champ.setAttribute('aria-invalid', String(vide));
+        marquer(champ, vide);
         if (vide) premier ??= champ;
       });
       if (premier) return (premier as HTMLElement).focus();
@@ -52,10 +67,13 @@ const choix = [...matieres.map((m) => m.nom), ...mandats.map((m) => m.nom), 'Je 
         li.textContent = `${k} : ${v}`;
         return li;
       }));
-      form.querySelector<HTMLElement>('[data-recap]')!.hidden = false;
+      recap.hidden = false;
+      recap.focus({ preventScroll: true });
+      recap.scrollIntoView({ block: 'nearest' });
     };
     form.addEventListener('submit', preparer);
-    return () => form.removeEventListener('submit', preparer);
+    form.addEventListener('input', retoucher);
+    return () => { form.removeEventListener('submit', preparer); form.removeEventListener('input', retoucher); };
   });
 </script>
 <style>

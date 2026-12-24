@@ -32,3 +32,8 @@ OG : photo des deux associées. Photos en agrafes, sans photo de banque d'images
 ## Adéquation estimée : 75 %
 Honoraires publiés (signature juste), registre sobre adapté au droit civil et aux mandats, photos réelles.
 Limite : ni FAQ ni publications ; texte des matières court ; portraits de 400 px (petits formats seulement).
+
+## Mouvement et signature (phase 2)
+Un seul geste, le stylo bleu : trait plein au repos, tracé à l'entrée de chaque § puis note de marge écrite (`motion/annot.ts`,
+`motion/trait.ts`) ; feuille suivante titrée et soulignée entre les pages ; folio qui tourne ; lignes des registres qui
+montent (opacité seule, clavier préservé) ; récapitulatif de la fiche écrit au stylo. Reduced motion : tout est posé, sans animation.
