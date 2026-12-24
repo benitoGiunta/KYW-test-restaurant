@@ -1,20 +1,17 @@
-# État après la phase 1 (construction-1, 24/12/2026)
+# État après la phase 2 (construction-2, 24/12/2026)
 
 ## Fait
-- DESIGN.md (brief, concepts, Concept Card « La quatrième chaise », système, wireframes, points 1 à 18).
-- Scaffold, engine (verbatim engine.md, sans GL), Hanken auto-hébergée, `src/data/site.ts`.
-- Pages : `/`, `/matieres/`, `/cabinet/`, `/rendez-vous/`, `/honoraires/`, `/mentions/`, 404. Build OK.
-- Mesure à 1440, 1280, 1024, 390 : aucun débordement, aucune requête en échec sur les 7 pages.
+- Phase 1 : DESIGN.md, scaffold, engine, 7 pages (voir l'historique git).
+- Phase 2 : pilote `src/motion/chaises.ts` (place choisie : voiles des deux autres places au survol d'un nom ou de la photo, clic sur la photo vers la fiche ; `data-pose` mot à mot ; chaises au trait dessinées puis posées), `src/motion/menu.ts` (menu téléphone plein écran, focus piégé, Échap, retour du focus, chaise dessinée), `src/motion/setup.ts` (rideau noir qui descend, chaise d'or tracée, ≤ 1 s par sens).
+- Hovers par rôle sous `(hover: hover)` + `:focus-visible`, `:active` qui pose le CTA ; lien du pied KYW souligné au survol.
+- Téléphone : marque + « Menu » en ligne 1, numéro en pleine largeur en ligne 2 ; « Appeler » du héros masqué sous 40rem (doublon).
+- Favicon chaise d'or (`public/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`).
+- Contrôle Playwright (1440, 390, réduit) : 0 erreur console, 0 débordement sur 7 pages, 0 texte caché, menu conforme, signature conforme. Build OK.
 
-## Reste
-- Phase 2 : `src/motion/setup.ts` est vide. Chaise au trait (`.chaise [data-trait]`), pose des trois places (verbe « prendre place »), assombrissement des autres places au survol d'un nom (desktop : la photo est une seule image, découper en 3 calques ou voile en `clip-path`), hovers, transitions (`#curtain`).
-- Phase 3 : QA navigateur complète, audit, jury, RAPPORT.md, points 42 à 63.
-- Détails à voir : les noms sous la photo passent sous la flottaison à 1440×900 ; « avocats » doré du logo peu lisible à petite taille (logo du client, décoratif, `alt=""`).
+## Reste (phase 3)
+- Shoot complet (agent captures), audit, jury, RAPPORT.md, points 35, 45 et 42 à 63 de DESIGN.md.
+- Détail connu de la phase 1 : les noms sous la photo passent sous la flottaison à 1440×900.
 
 ## Décisions
-- Pas de loader ni de GL. Photo 04 (chaises retournées) ; découpes centrées par personne pour le téléphone.
-- Matières sans attribution par avocat (déduite dans donnees.json) ; texte seulement pour la médiation (faits datés et définition générale).
-- Honoraires repris en entier, sans les références au droit français ; « success fee » précisé comme complément.
-- Écartés : « experte », « trouvons toujours la solution », « meilleur résultat », actualités, fiche « avocats.be », aide juridique, langues, PMR.
-- Dates contradictoires de « Commissaire au Syndic des curateurs » (2021 / 2022) : date non affichée.
-- Grep déontologie : « expert » (débours d'expert) et « réussite » (« prime de réussite » du cabinet) sont légitimes.
+- Pas de loader, pas de GL, pas de suiveur de curseur, aucun épinglage ; immobilité au repos (écrite).
+- Les reveals de l'engine (`data-split`, `data-reveal`, qui montent) ne sont pas utilisés : `data-pose` du pilote fait descendre, dans le verbe « prendre place ».
