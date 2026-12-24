@@ -27,8 +27,8 @@ onPage(() => {
   let enCours = false;
   let aimant = 0;
   let filet = 0;
-  // Sous 500 px de haut les affiches sont empilées (même condition qu'en CSS) : le moteur ne pilote rien.
-  const bas = matchMedia('(max-height: 500px)');
+  // Sous 580 px de haut les affiches sont empilées (même condition qu'en CSS) : le moteur ne pilote rien.
+  const bas = matchMedia('(max-height: 580px)');
   const entete = document.querySelector<HTMLElement>('.header');
   const coller = () => {
     const r = panneau.getBoundingClientRect();

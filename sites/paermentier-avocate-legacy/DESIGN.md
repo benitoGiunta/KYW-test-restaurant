@@ -78,3 +78,7 @@
 - [x] 64, 65, 66, 67. Ni sliver ni orphelin, niveaux de titres suivis, `lang`, title, description, rien de caché à 375 hors prénoms dans la nav
 - [x] 68, 69, 70. Type, OKLCH, un axe, aucune ombre · preuve : tokens.css
 - [x] 71. Sans objet : aucune image
+
+## Révision 1 (24/12/2026)
+- Hauteur du hero bureau ramenée à `min(100svh - 17rem, 44rem)` (au lieu de `100svh - 4rem`, 60rem) pour que « Matières » s'amorce dès le premier écran (R6). Duo et esperluette inchangés.
+- Adresse (lien carte) dans le pied du hero (R1) ; avis « pas d'envoi » au-dessus du formulaire (R4).

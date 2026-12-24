@@ -8,11 +8,13 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, ease, prefersReducedMotion } from '../engine';
 import { idle } from './idle';
 
-const etat = { p: 0.5 };
+const etat = { p: 0.5, debut: 0 };
 
 function appliquer(duo: HTMLElement) {
-  // Pivot : ±9 degrés sur la traversée du duo, ±5 par le pointeur, ±1,5 de respiration lente.
-  const rot = (etat.p - 0.5) * 18 + idle.x * 10 + Math.sin(idle.t * 0.5) * 1.5;
+  // Pivot : ±9 degrés sur la traversée du duo, ±5 par le pointeur, ±1,5 d'une seule respiration
+  // à l'arrivée (terminée avant 5 s : aucun mouvement automatique ensuite, WCAG 2.2.2).
+  const age = Math.min((idle.t - etat.debut) / 4.8, 1);
+  const rot = (etat.p - 0.5) * 18 + idle.x * 10 + Math.sin(age * Math.PI * 2) * 1.5;
   const dx = idle.x * 14; // px : l'esperluette se penche vers le pointeur, sans quitter la couture
   const dy = idle.y * 10;
   duo.style.setProperty('--rot', rot.toFixed(2));
@@ -26,6 +28,7 @@ export function startEsperluette() {
     if (!duo || prefersReducedMotion()) return;
     // Intro : les deux pans se rejoignent sur la couture, l'esperluette s'y pose.
     intro.fromTo(duo, { '--joint': 0 }, { '--joint': 1, duration: 1.3, ease: ease.out }, 0.15);
+    etat.debut = gsap.ticker.time;
     const tick = () => appliquer(duo);
     const st = ScrollTrigger.create({
       trigger: duo, start: 'top bottom', end: 'bottom top',

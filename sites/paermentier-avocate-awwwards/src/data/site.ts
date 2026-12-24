@@ -21,7 +21,7 @@ export const matieres = [
   { id: 'droit-de-la-famille', nom: 'Droit de la famille', qui: 'christine-paermentier',
     info: 'Mariage, cohabitation, séparation, divorce, filiation, autorité parentale, contributions alimentaires : ces questions relèvent pour une large part du tribunal de la famille.' },
   { id: 'gestion-des-conflits', nom: 'Gestion des conflits', qui: 'christine-paermentier',
-    info: 'Face à un différend, plusieurs voies existent : la discussion entre les parties, la conciliation ou, si nécessaire, une procédure devant le juge.' },
+    info: 'Un différend peut se régler par la discussion entre les parties, par la conciliation ou, si nécessaire, devant le juge.' },
   { id: 'reglement-collectif-de-dettes', nom: 'Règlement collectif de dettes', qui: 'christine-paermentier',
     info: 'C’est une procédure devant le tribunal du travail pour les personnes surendettées. Le tribunal désigne un médiateur de dettes, chargé d’établir un plan de règlement.' },
   { id: 'administrateur-de-biens', nom: 'Administrateur de biens', qui: 'christine-paermentier',
