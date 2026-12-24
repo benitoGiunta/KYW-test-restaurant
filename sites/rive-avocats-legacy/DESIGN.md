@@ -9,7 +9,8 @@
   Deal `law-firm-namur-women-c47b·8427b6db·2026-12-24·r0` écarté : Dose (vert pharmacie, pas la marque), Console (sombre, mesure), Coral (corail hors marque).
 - Chrome : barre simple avec logo et cinq liens ; pied « mast ». Hero : Poster (kept). Signature : la diagonale turquoise du symbole sous le hero.
 - Sections : hero, matières (lignes), philosophie (split), avocates, étapes, contact.
-- Material : photos du client. Comp : c1 (comp.md). Draw 0847dd : Bento, Counter, banner et barre rétractable refusés (l'accueil long et le hero photo d'origine priment) ; pied mast gardé. Sweep : phase 3.
+- Material : photos du client. Comp : c1 (comp.md). Draw 0847dd : Bento, Counter, banner et barre rétractable refusés (l'accueil long et le hero photo d'origine priment) ; pied mast gardé. Sweep : phase 3, sloplint 0 FAIL, 0 REFLEX (render 45 captures), 4 gates levées en tête de page.css.
+- finish-review: self (pas d’outil sous-agent) · 3 findings · 3 resolved 0 unresolved · gap: pages filles courtes, contenu publié limité.
 
 ## Approche
 Macrostructure : page longue narrative à pages filles. Empreinte : Raleway | Noto Sans | filets 1 à 3 px | bouton plein 4 px | photo en panneau | un reveal au plus (phase 2).
@@ -51,3 +52,23 @@ Comp c1 (1280x800) : Masse oui (panneau marine à gauche, photo à droite) ; Int
 - [x] 2 (10a). Aucune transition: all, aucune géométrie animée · preuve : src/styles/page.css:131
 - [x] 72. Seuils en rem, hover: none, safe-area, aucun débordement à 320, 390, 768, 961, 1440, 1600, 1920 · preuve : .logs/rive-p2-check2.log
 - [x] Focus visible partout, clair sur fond marine · preuve : src/styles/page.css:28
+
+## Sur-utilisation, phase 3
+Numérotation de la liste de phase 3. P = src/styles/page.css ; S = .logs/rive-sloplint2.log ; C = captures .hallmark/shots/.
+- [x] 1, 18, 69. Couleurs en tokens, neutres teintés, aucun hex hors tokens · preuve : grep sur page.css et base.css
+- [x] 3, 40, 41. Aucun italique de titre, mot accentué ni mono · preuve : S, grep italic
+- [x] 4, 5. overflow-x clip, pas de 100vw, minmax(0, 1fr) · preuve : grep styles, P `.row`, `.links`
+- [x] 8, 46. Rien d'inventé ; clôture = coordonnées, adresse, rendez-vous · preuve : grep déontologie (seul « 3% » d'une URL), src/components/Contact.astro
+- [x] 9, 10, 11, 39, 54. Ni eyebrow, ni « A · B · C », ni dégradé, carte imbriquée, glow ou texte dégradé · preuve : S 0 REFLEX, C
+- [x] 12, 34, 35. Titre, phrase et action au premier écran ; hero en deux colonnes, posture stampée · preuve : C 1280x800, P en-tête
+- [ ] 13. ~80 mots par écran : 151 sur un écran de l'accueil (liste des matières, mots du cabinet gardés) · preuve : S NOTE 58
+- [x] 14, 15, 47, 66. Conteneur 76rem, stamp et waivers en tête de CSS, chrome nommé, lang, titre, description · preuve : P, src/layouts/Base.astro
+- [x] 16. 0 FAIL, 0 REFLEX ouvert, rendu exécuté · preuve : S
+- [x] 25. Contraste : axe 0 violation sur les pages du site · preuve : QA-build.md, S
+- [x] 26, 44, 45, 71. Photos du client et vue de Namur, hero en fetchpriority, aucune image cassée, illustration ou faux produit · preuve : C, src/pages/index.astro
+- [x] 27, 28, 31, 32. Liens de nav sur une ligne, aucun tiret cadratin, Raleway et Noto Sans, 3 graisses par famille au plus · preuve : S, src/layouts/Base.astro
+- [x] 33, 36, 37, 38. Pas de carte-tell, coutures variées, jetons d'espace, accent rare · preuve : C, src/styles/tokens.css
+- [x] 42, 43 (sections minces des fiches courtes levées, gate 77) · preuve : waivers en tête de P
+- [x] 50, 51, 52, 53, 59, 60, 61, 62. Aucune icône, décor, slot vide, appareil, avatar factice ni outlier · preuve : C (initiales pour deux avocates sans portrait)
+- [x] 55, 57, 65, 67, 68. Apostrophes typographiques, balance, pas de justifié, rien de caché à 375, corps 17px à 1,6 ; aucun prix · preuve : P:11-12, C 375
+- [x] 64, 70. Ni sliver ni ombre empilée, z-index par jetons · preuve : P, C

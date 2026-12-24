@@ -1,11 +1,14 @@
-# ETAT · rive-avocats legacy · après la phase 2
+# ETAT · rive-avocats legacy · après la phase 3
 
 ## Fait
 AUDIT.md, DESIGN.md, comp.md, deal/draw/scaffold/stamp, 2 comps, 9 pages statiques, build OK (`dist/rive-avocats/legacy/`), grep déontologie propre (seule occurrence : « 3% » dans une URL), mention KYW sur chaque page.
 
 Phase 2 : nav collante avec menu Popover sous 60rem, diagonale tracée une fois (seul reveal), états, mobile, mouvement réduit, fiches avocates réordonnées au téléphone, sloplint 0 FAIL / 0 REFLEX, hero review (self), build OK. Aucun débordement ni erreur console de 320 à 1920.
 
-## Reste (phase 3)
+## Phase 3 faite (QA, sloplint 0 FAIL 0 REFLEX, log, RAPPORT.md, build)
+Reste pour la revue : confirmation des faits (RAPPORT.md § 6).
+
+## Ancien reste (soldé)
 Captures complètes (agent « captures ») ; contraste et audit complet ; hallmark reviews ; RAPPORT.md ; entrée de `.hallmark/log.json` (nav : edge-aligned).
 
 ## Pièges
