@@ -1,7 +1,6 @@
 // Module pilote du concept « le trait qui se lève ».
 // Une seule variable, --b (0 : trait absent, 1 : mot couvert), distribuée à tout ce qui porte le concept :
 //   [data-trait]  mot caviardé à l'encre puis découvert sur sa bande orange (intro ou entrée à l'écran)
-//   .fin          nom du pied, couvert d'orange, qui se découvre en arrivant en fin de page (scrub)
 //   .traits a     la bande orange de la ligne de matière entre du côté où arrive le pointeur (--o)
 // Aucun code DOM au niveau module : tout passe par onPage(), nettoyages rendus.
 import { gsap } from 'gsap';
@@ -44,17 +43,7 @@ export function setupTrait() {
       }
     });
 
-    // 2. Le nom du pied se découvre en fin de page (une seule horloge : ScrollTrigger sur le ticker).
-    const fin = document.querySelector<HTMLElement>('footer.pied .fin');
-    if (fin) {
-      gsap.set(fin, { '--o': '100%' });
-      gsap.fromTo(fin, { '--b': 1 }, {
-        '--b': 0, ease: 'none',
-        scrollTrigger: { trigger: fin, start: 'top bottom', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true },
-      });
-    }
-
-    // 3. Influence du pointeur : la bande de la ligne de matière part du côté d'entrée.
+    // 2. Influence du pointeur : la bande de la ligne de matière part du côté d'entrée.
     if (!isTouch()) {
       document.querySelectorAll<HTMLElement>('.traits a').forEach((a) => {
         const cote = (e: PointerEvent) => {

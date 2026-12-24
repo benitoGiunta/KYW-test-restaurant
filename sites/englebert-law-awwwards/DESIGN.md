@@ -96,3 +96,11 @@ Test de généricité : un modèle générique mettrait du marine et or, une bal
 41. [x] Sans objet (pas de GL).
 44. [x] Skip link en premier (Base.astro), focus `#A93000` sur clair, orange sur encre (base.css:5 et 6).
 47. [x] Cibles : bouton Menu 44 px mesuré, liens du menu `min-height: 44px`, téléphone en pleine largeur sous le logo à 390 (bas à 119 px).
+
+### Phase 3 (preuves : RAPPORT.md)
+42-43. [x] Un h1 par page, canonical, OG, twitter:card, favicon, JSON-LD LegalService (Base.astro), og.jpg composée.
+48-52. [x] LCP téléphone 932 ms, CLS 0, JS 60 Ko gz, 503 Ko max, settled 2351 ms, 60 FPS (report.json, audit).
+53-57. [x] 0 tiret long, 0 lorem ni TODO dans dist, crédit « Photo : © Alexis Haulot ».
+58-60. [x] Grep déontologie lu, robots partout, pied KYW exigé par le build, audit 0 FAIL.
+61-62. [ ] Deux passes à critique neuf : non faites (auto-notation).
+63. [ ] Scores sous 8 en Design et Creativity (auto-notation) ; accessoire retiré : scrub du nom du pied (les mentions antérieures de ce scrub sont caduques).

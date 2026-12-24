@@ -1,4 +1,4 @@
-# ETAT englebert-law awwwards (construction-2, 24/12/2026)
+# ETAT englebert-law awwwards (construction-3, 24/12/2026)
 
 ## Fait
 - Phase 1 : DESIGN.md (concept « le trait qui se lève »), site.ts sourcé, engine (sans GL), pages /, matieres/, cabinet/, rendez-vous/, honoraires/, mentions/, 404.
@@ -11,10 +11,10 @@
   - Favicon SVG des trois traits + apple-touch-icon 180 px.
   - Contrôles Playwright (1440, 390, réduit) : 0 erreur console, 0 bloc caché après défilement, menu (aria-expanded, Échap, retour du focus, navigation), scrollWidth 390, réduit sans texte caché. Build OK.
 
-## Reste (phase 3)
-- Shoot complet (agent captures), lire `report.json` : points 35 (hover), 36 (`idleMotion` attendu false, décision), 39, 41, 44, 45, 47.
-- Image OG composée (public/og.jpg provisoire), RAPPORT.md, `pnpm index`, commit dist, push.
-- Revérifier : CTA du hero à 1280x720, h1 404 à 1024.
+## Phase 3 (construction-3, 24/12/2026) : terminée
+- Corrigé : superposition texte/photo (matières, téléphone), boutons du hero à 1280x720, cibles tactiles, marge photo cabinet, og.jpg ; scrub du nom du pied retiré.
+- Build OK, audit 0 FAIL. RAPPORT.md écrit.
+- Reste : jury indépendant (non fait) ; publication par le superviseur.
 
 ## Décisions et pièges
 - Ne pas présenter De Backer ni Adam ; ne pas reprendre « Mes causes ».
