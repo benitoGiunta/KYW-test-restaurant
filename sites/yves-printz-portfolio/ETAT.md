@@ -6,13 +6,19 @@
 - Photos en WebP, og.jpg, logo et favicon. Build OK (`scripts/q.sh yppf-build pnpm build:site sites/yves-printz-portfolio`).
 - Grep déontologie : restent « 21 % » (TVA publiée) et « expertise » (débours), justifiés.
 
-## Reste (phases 2 et 3)
-- QA navigateur (shoot, audit, clics d'en-tête, bas de page) : rien n'a été vu à l'écran.
-- Motion : vérifier la roue avec 24 crans (`components/Roue.astro`, `motion/setup.ts`), phrases longues à 390 px.
-- Vérifier le panneau (résumé de matière long : hauteur de la scène), logo dans l'en-tête à 320-390 px, nav mobile.
-- Purger `base.css` des règles inutiles (.exemple, .equipe, .qui-secretariat, .barre__photo).
-- og.jpg est un simple recadrage de la photo du bureau.
+## Fait (phase 2 sur 3, 24/12/2026)
+- Motion du gabarit vérifiée avec les 24 crans : entrée, glisser, flèches, boutons, transition entre pages, étapes empilées.
+- Roue moins haute (boutons visibles à 1440 x 900) ; téléphone : actions du panneau avant la présentation de la matière.
+- Mouvement réduit : la liste suit le choix (défilement de la boîte, pas de la page).
+- 320 px : « Rendez-vous » sur une ligne, « Situations » masqué à 360 px et moins ; cibles 44 px ; états du formulaire.
+- CSS inutile purgée ; og.jpg = capture 1200 x 630 de l'ouverture (boutons de la roue masqués). Build OK.
+- Contrôles ciblés : liens d'en-tête au clic réel OK, préremplissage du rendez-vous OK, 10 pages sans débordement ni
+  image cassée, 0 erreur console, pied KYW visible.
+
+## Reste (phase 3)
+- Shoot complet et audit (agent captures), puis corrections.
 - RAPPORT.md, `pnpm index`, push ; `pnpm-lock.yaml` à commiter avec le lot (partagé entre agents).
+- Piège : les captures pleine page montrent le lien d'évitement et l'en-tête au milieu de l'image (artefact).
 
 ## Décisions et hypothèses
 - LinkedIn non repris (URL non vérifiée). Téléphone mobile de la BCE non affiché.
