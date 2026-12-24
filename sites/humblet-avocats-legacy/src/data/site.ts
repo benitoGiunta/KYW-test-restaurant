@@ -56,7 +56,7 @@ export const personnes = [
     serment: { iso: '1998-09-15', texte: '15 septembre 1998' },
     portrait: '06-portrait-benedicte-humblet.webp',
     bureau: { src: '09-bureau-benedicte-humblet.webp', alt: 'Me Bénédicte Humblet à son bureau, sous une lampe allumée, avec des dossiers', w: 650, h: 434 },
-    matieres: ['Droit de la famille', 'Contrats', 'Assurances', 'Droit des biens', 'Droit des sociétés', 'Droit fiscal', 'Droit pénal', 'Médiation', 'Personnes et entreprises en difficultés financières'],
+    matieres: ['Droit de la famille', 'Contrats', 'Assurances', 'Droit des biens', 'Droit des sociétés', 'Droit pénal', 'Médiation', 'Personnes et entreprises en difficultés financières'],
     parcours: [
       'Profondevilloise de naissance, elle a entamé son stage auprès de Maître Pierre Dellieu à Bois-de-Villers, où elle a désormais ouvert un bureau secondaire.',
       'Namuroise d’adoption, elle a installé son bureau principal à Saint-Servais en 2002.',

@@ -8,7 +8,9 @@ export function getStaticPaths() {
   return matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
 }
 const { m } = Astro.props as { m: Matiere };
-const description = `${m.nom} au cabinet Humblet, Saint-Servais (Namur) : ${m.points.join(', ')}.`;
+// Des points entiers seulement : pas de description coupée au milieu d'une liste.
+const debut = `${m.nom} au cabinet Humblet, Saint-Servais (Namur) : `;
+const description = debut + m.points.reduce((t, p) => ((debut + t + ' ; ' + p).length < 154 ? `${t} ; ${p}` : t)) + '.';
 ---
 <Base title={m.nom} description={description} folio="§ 2 Matières">
   <Para num="2" titre="Matière" premier>

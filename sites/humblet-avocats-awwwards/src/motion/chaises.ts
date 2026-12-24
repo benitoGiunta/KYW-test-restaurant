@@ -53,7 +53,7 @@ export function dessinerChaise(svg: SVGElement, duree = 1.1) {
   const traits = svg.querySelectorAll('[data-trait]');
   return gsap.timeline()
     .fromTo(traits, { strokeDashoffset: 1.05 }, { strokeDashoffset: 0, duration: duree, ease: ease.inOut, stagger: duree * 0.18 })
-    .fromTo(svg, { y: -12 }, { y: 0, duration: 0.6, ease: ease.spring }, duree * 0.9);
+    .fromTo(svg, { y: -12 }, { y: 0, duration: 0.6, ease: ease.out }, duree * 0.9);
 }
 
 /** Joue une fois à l'entrée dans l'écran, ou tout de suite si un saut d'ancre l'a déjà dépassé. */
@@ -95,7 +95,7 @@ export function initChaises() {
     const noms = document.querySelectorAll('.chaises__noms a');
     if (noms.length) {
       gsap.set(noms, { opacity: 0 });
-      intro.fromTo(noms, { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: ease.spring, stagger: 0.08 }, 0.35);
+      intro.fromTo(noms, { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: ease.out, stagger: 0.08 }, 0.35);
     }
 
     // Chaises au trait d'or (hors rideau) : dessin à l'entrée dans l'écran ou avec l'intro.

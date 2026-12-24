@@ -1,6 +1,6 @@
 // Signature « annoter » : à l'entrée de chaque section dans la vue, son annotation se trace au stylo
 // (trait SVG, voir trait.ts), puis la note de marge s'écrit de gauche à droite.
-// Premier écran : le taux entouré en 0,9 s dans l'intro de la page. Reduced motion : tout est déjà tracé
+// Premier écran : le mot annoté du titre tracé en 0,9 s dans l'intro de la page. Reduced motion : tout est déjà tracé
 // (les états cachés de base.css n'existent que sous `.motion`). L'alignement des notes vaut dans tous les cas.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
