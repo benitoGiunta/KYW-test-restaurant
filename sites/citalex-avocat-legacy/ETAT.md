@@ -1,10 +1,10 @@
-# ETAT · citalex-avocat legacy · phase 2/3 (2026-12-24)
+# ETAT · citalex-avocat legacy · phase 3/3 (2026-12-24)
 ## Fait
 - Phase 1 : AUDIT, DESIGN, comp, deal/draw/scaffold, `src/` (21 pages), photos WebP.
 - Phase 2 : nav collante + menu `popover` sous 70rem, états (boutons, liens, champs), formulaire sans envoi avec validation, jour courant, reveal des filets, mouvement réduit et sans script, responsive 60/40rem, adresse dans le hero, favicon, og:image, build OK. Sloplint rendu : 0 FAIL, 0 REFLEX.
-## Reste (phase 3)
-- Captures complètes (agent captures), QA navigateur et relecture mobile ; sweep Hallmark ; RAPPORT.md.
-- Sloplint : 2 WARN statiques (28a, 49) et 2 NOTE 58, à `answered` ou laisser.
+## Reste
+- Rien : phase 3 faite (QA, sloplint 0 FAIL / 0 REFLEX, RAPPORT.md, build). Publication hors de cette phase.
+
 ## Décisions et hypothèses
 - « Pourcentage sur l’enjeu » omis (art. 446ter) ; TVA non citée (numéro du site erroné), BCE 0740.510.173.
 - Pièces jointes du formulaire retirées ; pages conditions et vie privée génériques fusionnées dans Mentions.

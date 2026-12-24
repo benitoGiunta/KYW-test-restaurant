@@ -54,3 +54,17 @@ Test miroir : un autre cabinet n’aurait pas cette vue de Namur avec ses associ
 - Caractère calme : un seul reveal (les filets blancs de l’index des matières se tracent, 420 ms, 70 ms d’écart), entrée du menu 220 ms, appui des boutons 120 ms. Rien sur le texte ni sur le LCP.
 - Jour courant des horaires (heure de Bruxelles) : carré rouge et graisse, « aujourd’hui » ; aucune mention « ouvert » ou « fermé » déduite.
 - Formulaire : validation au départ du champ puis à la saisie ; pas d’état chargement ni succès puisque rien ne part.
+
+## Checklist, phase 3 (points restants)
+- [x] 8-11. Rien d'inventé ; aucun eyebrow ni capitales trackées (mot-marque CITALEX excepté, nom propre) ; pas de « A · B · C », flèche, point de statut, dégradé, carte dans carte, emoji · preuve : grep déontologie (RAPPORT § 5), planches 1440 et 375
+- [x] 12-16. Titre, phrase et action au premier écran ; conteneur `--container` 1440 ; stamp et waivers en tête de page.css ; rendu 0 FAIL, 0 REFLEX · preuve : .logs/sloplint.log (13 : écrans à plus de 80 mots sur pages de texte, NOTE 58 laissée)
+- [x] 18. Pas de #000/#fff hors tokens · preuve : grep page.css = 0
+- [x] 25-28. Contraste AA (axe : aucune violation de contraste sur accueil et fiche), aucune image cassée sur 21 pages à 3 largeurs, aucun débord à 320/375/1024/1440, aucun tiret cadratin dans src · preuve : QA-build.md, script Playwright de phase 3
+- [x] 31-33. Radio Canada Big et Radio Canada (2 familles), prose 62ch, pas de carte-tell · preuve : page.css
+- [x] 34-47. Hero à rupture (texte / photo), coutures variées, espacements par tokens, accent réservé, pas de glow, mono, illustration, compteur ni faux produit ; clôture = coordonnées et rendez-vous · preuve : planches ; 44c, 59, 77, 78, 79 levés par waive (page.css)
+- [x] 50-55. Pas d'icônes ; aucun slot vide ; aucun frame d'appareil ni gradient text ; apostrophes typographiques et `balance`/`pretty` · preuve : planches, page.css:13-17
+- [x] 57, 59-62, 64-67. Horaires alignés ; pas d'avatar factice ; soulignement 2px ; `lang`, `<title>`, description par page ; rien de caché à 375 hors « aujourd'hui » (lisible aux lecteurs d'écran) · preuve : Base.astro, page.css
+- [x] 68-71. 2 familles en 400/500/700, OKLCH en tokens, sans ombre ni texture, photos du client, hero non différé · preuve : tokens.css, index.astro
+- Gates jugées (auto-notation `self`) : 8/32 forme conservée de l'original (multi-page), 85 clôture conforme ; 19 titres français sans tell.
+- House style à retenir pour les pages intérieures courtes : têtes sans visuel (waivers 44c, 77, 79).
+- Finish review (`self`, pas d'outil Agent) : ship · 3 findings (nom accessible du mot-marque, descriptions meta courtes, libellé du bouton d'appel repliable) · 3 résolus · écart : fiches d'avocates proches d'une liste.
