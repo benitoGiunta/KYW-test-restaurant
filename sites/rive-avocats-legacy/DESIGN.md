@@ -37,7 +37,7 @@ Hero review (auto-notation, pas d'outil Agent) : fix, 2 findings (titre sur 3 li
 Comp c1 (1280x800) : Masse oui (panneau marine à gauche, photo à droite) ; Intervalle partiel (bloc centré, comp calé en haut : gardé centré, le hero remplit l'écran) ; Entrée oui (titre lu d'abord). Plus grand écart : la diagonale est passée sur le bas du hero.
 
 ## Sur-utilisation, phase 2
-- [x] 6. sloplint src + rendu : 0 FAIL, 0 REFLEX · preuve : .logs/rive-p2-sloplint.log (les WARN F3 et F20 sont corrigés après ce passage ; WARN 49 : .btn est en nowrap)
+- [x] 6. sloplint src + rendu : 0 FAIL, 0 REFLEX · preuve : .logs/rive-p2-sloplint.log (WARN 49 : .btn est en nowrap)
 - [x] 7. Mouvement réduit et contenu sans script · preuve : src/styles/base.css:25, src/styles/page.css:57, src/layouts/Base.astro (classe posée par le script seul)
 - [x] 17. Hero en dvh · preuve : src/styles/page.css:48
 - [x] 19. Un seul sticky · preuve : src/styles/page.css:35
