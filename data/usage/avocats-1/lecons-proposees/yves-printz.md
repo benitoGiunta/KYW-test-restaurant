@@ -1,0 +1,2 @@
+- 2026-12-24 recherche (yves-printz) : sur un site Webflow, les photos principales (accueil, bureau, portrait) sont des fonds CSS absents de page.html : lire aussi la feuille .webflow.css (url(...)) ; les conditions générales en PDF portent l'assureur RC, les provisions et l'aide juridique.
+- 2026-12-24 · yves-printz · les agents des variantes d'un même cabinet tournent en parallèle : un nom de journal q.sh générique (yp-build) mêle leurs sorties ; préfixer par variante.

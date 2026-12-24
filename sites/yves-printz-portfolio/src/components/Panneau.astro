@@ -1,0 +1,22 @@
+---
+// Panneau d'une situation : matière, intitulé publié, présentation du cabinet, avocat, rendez-vous.
+import { site, telHref } from '../data/site';
+import { textes, type Situation } from '../data/situations';
+import { u } from '../lib/url';
+import Photo from './Photo.astro';
+interface Props { s: Situation; titre?: 'h2' | 'h3'; cache?: boolean; id?: string }
+const { s, titre: T = 'h2', cache = false, id } = Astro.props;
+const a = site.avocat;
+---
+<article class="panneau" id={id} data-panneau hidden={cache}>
+  <p class="panneau__matiere"><a class="link" href={u(`/matieres/${s.matiere.id}/`)}>{s.matiere.nom}</a></p>
+  <T class="panneau__q">{s.prestation}</T>
+  <p>{s.matiere.resume}</p>
+  <ul class="qui" aria-label="Qui traite votre dossier">
+    <li><Photo src={a.vignette} alt="" /><span>Me {a.nom}, {a.statut.toLowerCase().replace('namur', 'Namur')}</span></li>
+  </ul>
+  <div class="actions">
+    <a class="btn btn--primary" href={u(`/rendez-vous/?situation=${s.slug}`)}>{textes.rdv}</a>
+    <a class="btn" href={telHref()}>{site.cabinet.telephone}</a>
+  </div>
+</article>
