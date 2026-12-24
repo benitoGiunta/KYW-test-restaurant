@@ -27,6 +27,9 @@ onPage(() => {
   sonde.setAttribute('aria-hidden', 'true');
   let annule = false, pose = false, delai = 0, largeur = 0, hauteur = 0;
 
+  // Pose en cours : à terminer avant que le détachement n'enregistre l'état des pavés (retour, rechargement).
+  let finirPose: (() => void) | null = null;
+
   const rendre = (n: HTMLElement) => {
     n.classList.replace('pave', 'tuile');
     n.classList.remove('pave--cle');
@@ -74,6 +77,7 @@ onPage(() => {
   const detachable = () => accueil && !!reserve && innerWidth >= 900 && !prefersReducedMotion() && lettres[0]?.offsetParent !== null;
 
   const partir = () => {
+    finirPose?.();
     volants = [...place.keys()];
     const state = Flip.getState(volants);
     volants.forEach((n) => { rendre(n); n.classList.add('vol'); reserve!.appendChild(n); });
@@ -86,7 +90,8 @@ onPage(() => {
     vol = gsap.timeline({ paused: true });
     vol.add(Flip.from(state, { scale: true, duration: 1, ease: EASE, stagger: (_i: number, el: HTMLElement) => retard(el) }), 0);
     const restes = racine.querySelectorAll('.nom__paves .pave--plein, .nom__paves .creux, .nom__accroche');
-    vol.to(restes, { autoAlpha: 0, y: -24, duration: 0.3, ease: 'power2.in', stagger: { amount: 0.15 } }, 0);
+    // opacity (et non autoAlpha) : le h1 reste dans l'arbre d'accessibilité.
+    vol.to(restes, { opacity: 0, y: -24, duration: 0.3, ease: 'power2.in', stagger: { amount: 0.15 } }, 0);
   };
   const revenir = () => {
     if (!vol) return;
@@ -113,13 +118,13 @@ onPage(() => {
     if (!accueil || prefersReducedMotion()) return;
     const lettresPleines = [...racine.querySelectorAll<HTMLElement>('.nom__plein .lettre')];
     if (!lettresPleines.length || lettresPleines[0].offsetParent === null) return;
-    chute = gsap.timeline({ scrollTrigger: { trigger: racine.querySelector('.nom'), start: 'top top', end: () => `+=${innerHeight * 0.6}`, scrub: true } });
+    chute = gsap.timeline({ scrollTrigger: { trigger: racine.querySelector('.nom'), start: 'top top', end: () => `+=${innerHeight * 0.6}`, scrub: true, onUpdate: (s) => { if (s.progress > 0) finirPose?.(); } } });
     // Vitesses de chute inégales : le nom se défait en pavés, les plus rapides passent sous la mosaïque.
     const blocs = lettresPleines.flatMap((l) => [...l.children]);
-    chute.to(blocs, { y: (i: number) => innerHeight * 0.6 * (0.8 + ((i * 37) % 11) / 20), rotation: (i: number) => ((i * 53) % 13) - 6, ease: 'none', duration: 1.5 }, 0);
+    chute.fromTo(blocs, { y: 0, rotation: 0 }, { y: (i: number) => innerHeight * 0.6 * (0.8 + ((i * 37) % 11) / 20), rotation: (i: number) => ((i * 53) % 13) - 6, ease: 'none', duration: 1.5, immediateRender: false }, 0);
     chute.fromTo(blocs, { opacity: 1 }, { opacity: 0, duration: 0.45, ease: 'none', stagger: { amount: 0.4, from: 'random' }, immediateRender: false }, 0);
   };
-  const desarmer = () => { st?.kill(); st = null; revenir(); chute?.scrollTrigger?.kill(); chute?.revert(); chute = null; };
+  const desarmer = () => { st?.kill(); st = null; revenir(); chute?.scrollTrigger?.kill(); if (chute) { const blocs = chute.getChildren().flatMap((t) => (t as gsap.core.Tween).targets()); chute.kill(); gsap.set(blocs, { clearProps: 'transform,opacity' }); } chute = null; };
   const armer = () => {
     if (!detachable()) return;
     st = ScrollTrigger.create({
@@ -133,31 +138,30 @@ onPage(() => {
   const poser = () => {
     if (pose) return;
     pose = true;
-    if (prefersReducedMotion()) return;
+    // Page déjà défilée (rechargement, retour) : le nom est affiché tel quel.
+    if (prefersReducedMotion() || scrollY > 2) return;
     const blocs = lettres.filter((l) => l.offsetParent !== null).flatMap((l, li) => [...l.children].map((b) => ({ b, li })));
-    racine.querySelectorAll<HTMLElement>('.nom__plein .lettre').forEach((l, li) => { if (l.offsetParent !== null) blocs.push(...[...l.children].map((b) => ({ b, li }))); });
-    const rang = (b: Element) => { const g = getComputedStyle(b); return (parseInt(g.gridRowStart) - 1) * 3 + parseInt(g.gridColumnStart) - 1; };
+    // Sous 1200 px, la pose anime la lettre entière et la chute ses pavés : pas de conflit sur la même opacité.
+    racine.querySelectorAll<HTMLElement>('.nom__plein .lettre').forEach((l, li) => { if (l.offsetParent !== null) blocs.push({ b: l, li }); });
+    const rang = (b: Element) => { const g = getComputedStyle(b); return (parseInt(g.gridRowStart) - 1) * 3 + parseInt(g.gridColumnStart) - 1 || 0; };
     const d = blocs.map(({ b, li }) => li * 0.12 + rang(b) * 0.03);
     const els = blocs.map((x) => x.b);
-    gsap.fromTo(els, { autoAlpha: 0, yPercent: 30 }, {
+    const tween = gsap.fromTo(els, { autoAlpha: 0, yPercent: 30 }, {
       autoAlpha: 1, yPercent: 0, duration: 0.5, ease: 'power3.out', delay: (i: number) => d[i] || 0, clearProps: 'opacity,visibility',
     });
-    // Filet : à la fin de la pose, tout pavé encore masqué ou décalé (tween interrompu) est rendu à sa place.
-    gsap.delayedCall(Math.max(0, ...d) + 0.6, () => {
-      if (vol || scrollY > 2) return;
-      els.forEach((b) => {
-        const g = getComputedStyle(b);
-        if (b.isConnected && (g.visibility === 'hidden' || parseFloat(g.opacity) < 1 || (g.transform !== 'none' && g.transform !== 'matrix(1, 0, 0, 1, 0, 0)'))) {
-          gsap.killTweensOf(b);
-          gsap.set(b, { clearProps: 'opacity,visibility,transform' });
-        }
-      });
-    });
+    finirPose = () => {
+      finirPose = null;
+      tween.kill();
+      gsap.set(els, { clearProps: 'opacity,visibility,transform' });
+    };
+    // Filet : à la fin de la pose (ou si elle a été interrompue), tout pavé est rendu à sa place.
+    gsap.delayedCall(Math.max(0, ...d) + 0.6, () => finirPose?.());
   };
 
   const composer = () => {
     if (annule) return;
     largeur = innerWidth; hauteur = innerHeight;
+    finirPose?.();
     desarmer();
     const visible = lettres.length && lettres[0].offsetParent !== null;
     if (!visible) { vider(); cles(); racine.dataset.pret = ''; poser(); armerMobile(); return; } // mobile, accueil : pavés pleins décoratifs, titres dans la mosaïque
