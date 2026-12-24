@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Ecran from '../components/Ecran.astro';
+import Appel from '../components/Appel.astro';
+import { matieres, messages } from '../data/site';
+import { u } from '../lib/url';
+const groupes = [['infractions', 'Infractions routières'], ['victimes', 'Victimes d’accidents'], ['autres', 'Assureurs et créances']] as const;
+---
+<Base title="Matières" description="Les matières du cabinet Avocats Evrard : infractions routières, indemnisation des victimes, litiges avec un assureur et créances impayées.">
+  <Ecran lignes={['Les', 'matières']} label="Les matières" />
+  <section class="ligne ligne--serree">
+    <ul class="rangs">
+      {groupes.map(([id, nom]) => <li><a class="rang rang--geant" href={`#${id}`}>{nom}</a></li>)}
+    </ul>
+    <p class="muted" style="margin-top: var(--u)">Le droit de la famille figure aussi parmi les matières annoncées par le cabinet : renseignez-vous par téléphone.</p>
+  </section>
+  {groupes.map(([id, nom]) => (
+    <section class="ligne" id={id} style="scroll-margin-top: 70px">
+      <h2 class="titre">{nom}</h2>
+      {matieres.filter((m) => m.groupe === id).map((m) => {
+        const msg = messages.find((x) => x.matiere === m.id);
+        return (
+          <div class="tri fiche" id={m.id === id ? undefined : m.id} style="scroll-margin-top: 70px; margin-top: calc(var(--u) * 3)">
+            <h3 class="sous">{m.nom}</h3>
+            <div class="stack">{m.texte.map((t) => <p class="texte">{t}</p>)}</div>
+            <div class="stack">
+              {m.points.length > 0 && <ul class="rangs">{m.points.map((p) => <li><div class="rang">{p}</div></li>)}</ul>}
+              {msg && <p><a class="link" href={u(`/message/${msg.slug}/`)}>Voir « {m.nom} »</a></p>}
+            </div>
+          </div>
+        );
+      })}
+      <Appel />
+    </section>
+  ))}
+</Base>

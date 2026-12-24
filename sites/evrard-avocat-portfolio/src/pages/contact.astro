@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Ecran from '../components/Ecran.astro';
+import Appel from '../components/Appel.astro';
+import Photo from '../components/Photo.astro';
+import { site, adresseLigne, enLocal, telHref, telAffiche } from '../data/site';
+const c = site.cabinet;
+const carte = (a: (typeof c.adresses)[number]) => `https://www.openstreetmap.org/search?query=${encodeURIComponent(adresseLigne(a))}`;
+---
+<Base title="Contact et adresses" description="Avocats Evrard : Mianoye 11 à Assesse et rue de Bruxelles 57 à Namur. Téléphone 083 611 081.">
+  <Ecran lignes={['Nous', 'trouver']} label="Nous trouver" />
+  <section class="ligne">
+    <div class="tri">
+      {c.adresses.map((a) => <div class="stack"><h2 class="titre titre--l">{a.commune}</h2><p class="muted">{a.libelle}</p><p class="lead">{adresseLigne(a)}</p><p><a class="link" href={carte(a)} rel="noopener">Voir sur la carte<span class="sr-only"> : {a.commune}</span></a></p></div>)}
+      <div class="stack">
+        <h2 class="titre titre--l">Joindre</h2>
+        <dl class="table">
+          <div><dt>Cabinet</dt><dd><a class="link" href={telHref()}>{telAffiche()}</a></dd></div>
+          <div><dt>Mobile</dt><dd><a class="link" href={telHref(c.mobile)}>{enLocal(c.mobile)}</a></dd></div>
+          <div><dt>E-mail</dt><dd><a class="link" href={`mailto:${c.email}`}>{c.email}</a></dd></div>
+          {c.horaires.map((h) => <div><dt>{h.jours}</dt><dd>{h.heures}</dd></div>)}
+        </dl>
+      </div>
+    </div>
+    <Appel />
+  </section>
+  <section class="ligne">
+    <figure class="bandeau-photo"><Photo src="photos/namur-nuit.webp" alt="Namur et sa citadelle, de nuit" /></figure>
+  </section>
+</Base>

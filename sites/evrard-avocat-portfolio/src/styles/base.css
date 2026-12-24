@@ -1,0 +1,171 @@
+/* Panneau de roulage : lignes bord à bord, radius 0, trame de points. */
+@import './engine.css';
+
+body { background: var(--c-bg); color: var(--c-fg); font-family: var(--f-body); font-size: var(--t-body); line-height: 1.5; }
+::selection { background: var(--c-jaune); color: var(--c-bg); }
+:focus-visible { outline: 3px solid var(--c-fg); outline-offset: 3px; }
+h1, h2, h3, .cond { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; letter-spacing: -0.01em; line-height: 0.92; text-wrap: balance; }
+a { color: inherit; }
+.skip-link { transform: translateY(calc(-100% - var(--gutter) - 1rem)); }
+.skip-link:focus { transform: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--c-muted); }
+.stack > * + * { margin-top: var(--u); }
+
+/* Lignes bord à bord */
+.ligne { position: relative; padding: calc(var(--u) * 4) var(--gutter); border-top: 2px solid var(--c-gris); }
+.ligne--serree { padding-block: calc(var(--u) * 2.5); }
+.ligne--jaune { background: var(--c-jaune); color: #161616; border-top-color: var(--c-jaune); }
+.ligne--claire { background: var(--c-fg); color: #161616; border-top-color: var(--c-fg); }
+.ligne--jaune .muted, .ligne--claire .muted { color: #3A3A3A; }
+.ligne--jaune :focus-visible, .ligne--claire :focus-visible { outline-color: #161616; }
+.tri { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 3); container-type: inline-size; }
+.tri > * { min-width: 0; }
+@media (min-width: 900px) {
+  .tri { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tri__2 { grid-column: span 2; }
+  /* Titre dans une colonne de tiers : le corps suit la largeur de la grille (cqi) pour que le mot le plus long tienne. */
+  .tri > .titre:not(.titre--l):not([style*='grid-column']) { font-size: min(var(--t-xl), 6.2cqi); }
+  .tri .titre--l { font-size: min(var(--t-l), 4.3cqi); }
+}
+.titre { font-size: var(--t-xl); }
+.titre--l { font-size: var(--t-l); }
+h3.sous { font-size: var(--t-m); }
+.lead { font-size: var(--t-m); line-height: 1.3; max-width: 36ch; }
+.texte { max-width: 60ch; }
+.citation { font-size: var(--t-m); line-height: 1.25; max-width: 30ch; font-weight: 600; }
+
+/* Liste en rangs : un lien pleine largeur par ligne */
+.rangs { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--c-gris); }
+.rangs > li { border-bottom: 2px solid var(--c-gris); }
+.ligne--jaune .rangs, .ligne--jaune .rangs > li, .ligne--claire .rangs, .ligne--claire .rangs > li { border-color: #161616; }
+.rang { display: block; padding: calc(var(--u) * 1.25) 0; text-decoration: none; min-height: 44px; transition: color 0.15s, padding 0.15s; }
+/* Survol d'un rang : filet de panneau qui court par pas sous la ligne, puis flèche allumée. */
+a.rang { position: relative; padding-inline-end: 1.6em; background: linear-gradient(var(--c-jaune), var(--c-jaune)) no-repeat 0 100% / 0% 4px; transition: color 0.15s, padding 0.15s, background-size 0.3s steps(6, end); }
+a.rang::after { content: '→'; position: absolute; right: 0.2em; top: 50%; translate: -0.4em -50%; opacity: 0; font-family: var(--f-body); font-weight: 600; font-size: var(--t-m); transition: opacity 0.15s steps(2, end), translate 0.2s steps(3, end); }
+a.rang:hover, a.rang:focus-visible { color: var(--c-jaune); padding-inline-start: var(--u); background-size: 100% 4px; }
+a.rang:hover::after, a.rang:focus-visible::after { opacity: 1; translate: 0 -50%; }
+.ligne--jaune a.rang, .ligne--claire a.rang { background-image: linear-gradient(#161616, #161616); }
+.ligne--jaune a.rang:hover, .ligne--claire a.rang:hover { color: #161616; }
+/* Situations en ligne de panneau : condensée d'affichage, capitales, comme les lignes du héros. */
+.rangs .citation { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: clamp(1.55rem, 0.9rem + 1.9vw, 2.75rem); line-height: 1; letter-spacing: 0; max-width: 28ch; }
+.rang--geant { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: var(--t-l); line-height: 1; }
+dl.table { display: grid; margin: 0; }
+dl.table > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2em var(--u); padding: var(--u) 0; border-bottom: 2px solid var(--c-gris); }
+.ligne--claire dl.table > div, .ligne--jaune dl.table > div { border-color: #161616; }
+dl.table dt { font-weight: 600; }
+dl.table dd { margin: 0; }
+
+/* Trame de points (masque CSS) : la signature */
+.points {
+  /* Pas de la trame proportionnel au corps : assez de points pour que l'accent aigu (É) ne se lise pas comme un tréma. */
+  --pas: max(3px, 0.038em);
+  font-family: var(--f-display); font-weight: 900; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.98;
+  color: var(--c-jaune);
+}
+/* Le masque s'arrête à la boîte de la ligne : 0,16 em de marge haute pour que les accents des capitales restent dans la trame. */
+.points > span { display: block; white-space: nowrap; padding-top: 0.16em; margin-top: -0.16em; -webkit-mask-image: radial-gradient(circle, #000 0 46%, transparent 56%); mask-image: radial-gradient(circle, #000 0 46%, transparent 56%); -webkit-mask-size: var(--pas) var(--pas); mask-size: var(--pas) var(--pas); }
+.ecran {
+  background-color: #070707; border: 6px solid var(--c-gris); box-shadow: 2px 2px 0 #000;
+  background-image: radial-gradient(circle, rgb(255 210 0 / 0.09) 0 30%, transparent 40%); background-size: 8px 8px;
+  text-align: center;
+}
+/* Allumage : chaque ligne passe de « points éteints » à allumée, par paliers, de haut en bas.
+   Peint au premier rendu (opacité basse, jamais 0 ni clip fermé) ; rejoué à chaque message car [hidden] remet l'animation à zéro. */
+@keyframes allumage { from { opacity: 0.14; } to { opacity: 1; } }
+@keyframes balayage { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+html.motion .points > span { animation: allumage 0.36s steps(4, end) both; }
+html.motion .points > span:nth-child(2) { animation-delay: 0.16s; }
+html.motion .points > span:nth-child(3) { animation-delay: 0.32s; }
+html.motion .points > span:nth-child(4) { animation-delay: 0.48s; }
+/* Changement de message : balayage des rangées de points de haut en bas, 0,6 s pour trois lignes. */
+html.motion .ecran.balaye .points > span { animation: balayage 0.2s steps(7, end) both; }
+html.motion .ecran.balaye .points > span:nth-child(2) { animation-delay: 0.2s; }
+html.motion .ecran.balaye .points > span:nth-child(3) { animation-delay: 0.4s; }
+/* Mini-panneau des pages intérieures */
+.bandeau { display: grid; place-items: center; padding: calc(var(--u) * 3) var(--gutter); margin: var(--gutter); min-height: 14rem; }
+.bandeau .points { font-size: clamp(2.6rem, 8vw, 8.5rem); margin: 0; max-width: 100%; }
+/* Halo des diodes : la lumière bave un peu sur le noir du caisson. */
+.ecran .points { filter: drop-shadow(0 0 0.05em rgb(255 210 0 / 0.38)); }
+@media (max-width: 767px) { .bandeau { margin: var(--u); min-height: 11rem; padding-inline: var(--u); } .bandeau .points { font-size: clamp(2.2rem, 11.5vw, 4rem); } .points { --pas: 3px; } }
+
+/* Boutons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 48px; padding: 0.6em 1.5em; border: 2px solid currentColor; border-radius: var(--pilule); background-color: transparent; color: inherit; font: 600 var(--t-body)/1.2 var(--f-body); text-decoration: none; cursor: pointer; transition: background 0.15s, color 0.15s; }
+/* Survol des boutons : remplissage par colonnes de points (steps), comme une ligne du panneau qui s'allume. */
+.btn { --btn-fill: var(--c-fg); background-image: linear-gradient(var(--btn-fill), var(--btn-fill)); background-size: 0% 100%; background-repeat: no-repeat; transition: background-size 0.3s steps(6, end), color 0.12s 0.06s, border-color 0.15s; }
+.btn:hover, .btn:focus-visible { background-size: 100% 100%; color: #161616; border-color: var(--btn-fill); }
+.btn:active { transform: translateY(1px); }
+.btn--appel { background-color: var(--c-jaune); color: #161616; border-color: var(--c-jaune); }
+.ligne--jaune .btn, .ligne--claire .btn { --btn-fill: #161616; }
+.ligne--jaune .btn:hover, .ligne--claire .btn:hover, .ligne--jaune .btn:focus-visible, .ligne--claire .btn:focus-visible { color: var(--c-jaune); }
+.ligne--jaune .btn--appel, .ligne--claire .btn--appel { --btn-fill: var(--c-jaune); background-color: #161616; color: var(--c-fg); border-color: #161616; }
+.ligne--jaune .btn--appel:hover, .ligne--claire .btn--appel:hover, .ligne--jaune .btn--appel:focus-visible, .ligne--claire .btn--appel:focus-visible { color: #161616; border-color: #161616; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--u); margin-top: calc(var(--u) * 2.5); }
+.link { display: inline-block; padding-block: 0.25em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: text-decoration-thickness 0.15s, text-underline-offset 0.15s; }
+.link:hover, .link:focus-visible { text-decoration-thickness: 3px; text-underline-offset: 0.28em; }
+
+/* En-tête */
+.header { position: sticky; top: 0; z-index: var(--z-header); background: var(--c-bg); border-bottom: 2px solid var(--c-gris); }
+.header__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--u) calc(var(--u) * 2); padding: 0.6rem var(--gutter); min-height: 64px; }
+.header__brand { font-family: var(--f-display); font-weight: 900; font-size: 1.9rem; text-transform: uppercase; line-height: 1; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.header__brand { background: linear-gradient(var(--c-jaune), var(--c-jaune)) no-repeat 0 85% / 0% 3px; transition: color 0.15s, background-size 0.25s steps(5, end); }
+.header__brand:hover, .header__brand:focus-visible { color: var(--c-jaune); background-size: 100% 3px; }
+.nav { display: flex; flex-wrap: wrap; gap: 0 calc(var(--u) * 1.75); margin: 0; }
+.nav a { padding: 0.6em 0; font-weight: 600; font-size: var(--t-s); text-decoration: none; background: linear-gradient(var(--c-jaune), var(--c-jaune)) no-repeat 0 100% / 0% 3px; transition: background-size 0.25s steps(5, end), color 0.15s; }
+.nav a:hover, .nav a:focus-visible, .nav a[aria-current='page'] { background-size: 100% 3px; }
+.nav a:hover { color: var(--c-jaune); }
+.header__appel { white-space: nowrap; min-height: 44px; padding-block: 0.4em; font-size: var(--t-s); }
+.menu-mobile { display: none; }
+.barre-appel { display: none; }
+@media (max-width: 1099px) {
+  .header .nav, .header__appel { display: none; }
+  .menu-mobile { display: block; }
+  .menu-mobile summary { list-style: none; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; padding: 0 1em; border: 2px solid var(--c-gris); font-weight: 600; }
+  .menu-mobile summary::-webkit-details-marker { display: none; }
+  .menu-mobile nav { position: absolute; left: 0; right: 0; top: 100%; background: var(--c-bg); border-bottom: 2px solid var(--c-gris); padding: var(--u) var(--gutter) calc(var(--u) * 2); }
+  .menu-mobile nav a { display: block; padding: 0.55em 0; border-bottom: 2px solid var(--c-gris); font-family: var(--f-display); font-weight: 900; font-size: 1.8rem; text-transform: uppercase; text-decoration: none; }
+  .menu-mobile nav a[aria-current='page'] { color: var(--c-jaune); }
+}
+@media (max-width: 767px) {
+  .barre-appel { display: grid; grid-template-columns: 1.6fr 1fr; position: fixed; inset: auto 0 0 0; z-index: var(--z-header); background: var(--c-bg); border-top: 2px solid var(--c-gris); padding-bottom: env(safe-area-inset-bottom); }
+  .barre-appel a { display: flex; align-items: center; justify-content: center; min-height: 56px; font-weight: 600; text-decoration: none; }
+  .barre-appel a:first-child { background: var(--c-jaune); color: #161616; }
+  body { padding-bottom: 58px; }
+}
+
+/* Pied */
+.footer { border-top: 2px solid var(--c-gris); padding: calc(var(--u) * 4) var(--gutter); font-size: var(--t-s); }
+.footer__cols { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.footer address { font-style: normal; }
+.horaires { display: grid; grid-template-columns: max-content 1fr; gap: 0.3em calc(var(--u) * 2); }
+.horaires dd { margin: 0; }
+
+/* Portraits */
+.portrait { margin: 0; }
+.portrait img { width: 100%; height: auto; filter: grayscale(1) contrast(1.2); display: block; }
+
+/* Formulaire */
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); width: 100%; max-width: 40rem; min-width: 0; }
+.form label { min-width: 0; }
+.form input, .form select, .form textarea { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.form label { display: grid; gap: 0.3em; font-weight: 600; }
+.form input, .form select, .form textarea { min-height: 48px; padding: 0.6em 0.8em; border: 2px solid var(--c-muted); border-radius: 0; background: #070707; color: var(--c-fg); font: 400 1rem var(--f-body); }
+.form input:focus-visible, .form select:focus-visible, .form textarea:focus-visible { border-color: var(--c-jaune); }
+
+/* Rideau de transition : un écran de points éteints, même trame que le panneau. */
+.curtain__panel { background-color: #070707; background-image: radial-gradient(circle, rgb(255 210 0 / 0.09) 0 30%, transparent 40%); background-size: 8px 8px; }
+/* Masques de SplitText : place pour les accents des capitales (É, È) au-dessus de lignes serrées. */
+[data-split] .split-line-mask { padding-top: 0.2em; margin-top: -0.2em; }
+
+/* Cabinet Evrard : le bleu du logo, celui des panneaux d'autoroute. */
+.ligne--bleue { background: var(--c-bleu); color: #fff; border-top-color: var(--c-bleu); }
+.ligne--bleue .muted { color: #e3ecf7; }
+.ligne--bleue .btn--appel:hover { color: var(--c-jaune); }
+.ligne--bleue a.rang:hover, .ligne--bleue a.rang:focus-visible { color: #fff; }
+.panneau__ecran, .bandeau { border-color: var(--c-bleu); }
+.header__brand img { display: block; width: auto; height: 34px; }
+.monogramme { display: grid; place-items: center; min-height: 14rem; }
+.monogramme .points { font-size: clamp(6rem, 18vw, 14rem); }
+.bandeau-photo { margin: calc(var(--u) * 2) 0 0; }
+.bandeau-photo img { display: block; width: 100%; height: auto; max-height: 60vh; object-fit: cover; }
+.portrait img { filter: grayscale(1) contrast(1.1); }
+.garde { font-size: var(--t-s); border-left: 4px solid var(--c-jaune); padding-left: var(--u); margin: 0; }

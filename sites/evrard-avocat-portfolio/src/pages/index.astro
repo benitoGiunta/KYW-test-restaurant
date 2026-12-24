@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import Panneau from '../components/Panneau.astro';
+import Appel from '../components/Appel.astro';
+import Photo from '../components/Photo.astro';
+import { site, matieres, matiereDe, messages, telHref, telAffiche, horairesLigne, adresseLigne } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const infractions = matieres.filter((m) => m.groupe === 'infractions');
+const victimes = matieres.filter((m) => m.groupe === 'victimes' && m.id !== 'victimes');
+const pageDe = (id: string) => {
+  const m = messages.find((x) => x.matiere === id);
+  return u(m ? `/message/${m.slug}/` : `/matieres/#${id}`);
+};
+---
+<Base>
+  <Panneau />
+
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre" data-split="words">Deux côtés de la route</h2>
+      <div class="stack" data-reveal="up">
+        <p class="lead">{c.presentation}</p>
+        <p class="texte muted">{site.public}</p>
+        <p><a class="link" href={u('/avocat/')}>Maître Olivier Evrard</a></p>
+      </div>
+      <figure class="portrait" data-reveal="up">
+        <Photo src="photos/route.webp" alt="Voiture en circulation sur une route" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre" data-split="words">Une infraction</h2>
+      <ul class="rangs tri__2">
+        {infractions.map((m) => <li><a class="rang rang--geant" href={pageDe(m.id)}>{m.nom}</a></li>)}
+      </ul>
+    </div>
+    <Appel message="tribunal-de-police" />
+  </section>
+
+  <section class="ligne ligne--bleue">
+    <div class="tri">
+      <h2 class="titre" data-split="words">Victime ?</h2>
+      <div class="stack">
+        <p class="lead">{matiereDe('victimes').texte[0]}</p>
+        <p><a class="link" href={u('/victimes/')}>Les étapes de l’indemnisation</a></p>
+      </div>
+      <ul class="rangs">
+        {victimes.map((m) => <li><a class="rang" href={pageDe(m.id)}>{m.nom}</a></li>)}
+      </ul>
+    </div>
+    <Appel message="victime-d-un-accident" />
+  </section>
+
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">Et aussi</h2>
+      <ul class="rangs tri__2">
+        {['assureur', 'creances'].map((id) => <li><a class="rang rang--geant" href={pageDe(id)}>{matiereDe(id).nom}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre" data-split="words">Devant quels tribunaux</h2>
+      <div class="tri__2 stack"><p class="lead">{site.tribunaux}</p></div>
+    </div>
+  </section>
+
+  <section class="ligne ligne--claire">
+    <div class="tri">
+      <h2 class="titre" data-split="words">Protection juridique</h2>
+      <div class="tri__2 stack">
+        <p class="lead">{site.protection}</p>
+        <p><a class="link" href={u('/honoraires/')}>Honoraires</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre" data-split="words">Deux adresses</h2>
+      <ul class="rangs tri__2">
+        {c.adresses.map((a) => <li><a class="rang" href={u('/contact/')}><strong>{a.libelle}</strong><br />{adresseLigne(a)}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="ligne ligne--jaune">
+    <h2 class="titre" style="font-size: var(--t-mega)"><a href={telHref()} style="text-decoration: none">{telAffiche()}</a></h2>
+    <p class="lead">{horairesLigne()}.</p>
+    <Appel />
+  </section>
+</Base>
