@@ -22,7 +22,7 @@ export const avocat = {
   nom: 'Julien Buy',
   titre: 'Avocat au barreau de Namur', // a-propos-de-nous/
   presentation: "Associé du cabinet Walter, bureau d’avocats à Namur, j’entends vous rendre un service personnalisé, être à l’écoute de vos besoins et de vos souhaits et traiter personnellement votre dossier.", // accueil
-  actif: 'Je suis actif principalement dans le droit fiscal : dossiers de contentieux et dossiers de consultance.',
+  actif: 'Je suis actif principalement dans le droit fiscal : dossiers de contentieux et dossiers de consultance.',
   parcours: [
     ['2007', "Juriste au département « Corporate Tax » d’Ernst & Young, à Bruxelles"],
     ['2009', 'Avocat au barreau de Namur'],
@@ -59,10 +59,9 @@ export const groupes: { id: string; titre: string; court: string; matieres: Mati
 
 export const honoraires = { // honoraires/
   premier: `125${nb}€${nb}HTVA`,
-  taux: `En 2025, entre 100,00${nb}€${nb}HTVA et 150,00${nb}€${nb}HTVA de l’heure, selon la matière, la complexité du dossier et la situation financière. Le taux est majoré en cas d’urgence.`,
   lignes: [
     ['Première réunion', `Une heure au maximum pour examiner la situation et donner les premiers conseils. 125,00${nb}€${nb}HTVA. TVA de 21${nb}% en sus. Les frais et débours sont comptés séparément.`],
-    ['Tarification horaire', "Dans la majorité des cas."],
+    ['Tarification horaire', `Dans la majorité des cas. En 2025, entre 100,00${nb}€${nb}HTVA et 150,00${nb}€${nb}HTVA de l’heure, selon la matière, la complexité du dossier et la situation financière, avec un taux majoré en cas d’urgence. TVA de 21${nb}% en sus. Les frais et débours sont comptés séparément.`],
     ['Forfait', 'Négociable dans certains cas.'],
     ['Abonnement', 'Possible pour des questions récurrentes.'],
     ["Convention d’honoraires", 'Envoyée avant toute prestation.'],
@@ -87,4 +86,4 @@ export const publications: [string, string][] = [ // publications/
 ];
 
 export const mentions = { bce: '0823.877.319', tva: 'BE0823.877.319' };
-export const credit = 'Photos : cabinet Julien Buy';
+export const credit = 'Photos : cabinet Julien Buy';
