@@ -1,0 +1,28 @@
+---
+import { nav, site, routes } from '../data/site';
+import { u, asset } from '../data/url';
+const { route = '' } = Astro.props;
+---
+<header class="tete">
+  <div class="wrap tete__barre">
+    <a class="tete__logo" href={u()}><img src={asset('photos/logo-320.webp')} width="320" height="175" alt="Boplaw Avocats, accueil" /></a>
+    <nav class="tete__nav" id="menu" popover aria-label="Navigation principale">
+      <ul>{nav.map((n) => <li><a href={u(n.route)} aria-current={route === n.route ? 'page' : undefined}>{n.nom}</a></li>)}</ul>
+      <button class="tete__fermer btn btn--contour" type="button" popovertarget="menu" popovertargetaction="hide">Fermer le menu</button>
+    </nav>
+    <div class="tete__actions">
+      <a class="tete__tel" href={site.telHref}>{site.tel}</a>
+      <a class="btn btn--contour tete__rdv" href={u(routes.contact)}>Rendez-vous</a>
+    </div>
+    <button class="tete__menu btn btn--contour" type="button" popovertarget="menu">Menu</button>
+  </div>
+</header>
+<script>
+  const menu = document.getElementById('menu');
+  const bouton = document.querySelector('.tete__menu');
+  if (menu && bouton && 'showPopover' in menu) {
+    bouton.setAttribute('aria-expanded', 'false');
+    menu.addEventListener('toggle', (e) => bouton.setAttribute('aria-expanded', String((e as ToggleEvent).newState === 'open')));
+    matchMedia('(min-width: 72.001rem)').addEventListener('change', (e) => { if (e.matches && menu.matches(':popover-open')) menu.hidePopover(); });
+  }
+</script>

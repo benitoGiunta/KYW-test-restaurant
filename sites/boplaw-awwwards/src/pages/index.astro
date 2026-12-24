@@ -1,0 +1,88 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { cabinet, matieres, avocats, engagements } from '../data/site';
+import { u } from '../lib/url';
+import associes from '../assets/photos/associes.jpg';
+import bureau from '../assets/photos/bureau.jpg';
+import sion from '../assets/photos/sion.jpg';
+import etienne from '../assets/photos/etienne.jpg';
+import lambert from '../assets/photos/lambert.jpg';
+import dassonville from '../assets/photos/dassonville.jpg';
+const portraits: Record<string, ImageMetadata> = { sion, etienne, lambert, dassonville };
+---
+<Base title="Cabinet d’avocats à Namur" description="Boplaw Avocats, cabinet pluridisciplinaire rue Rogier 28 à Namur : famille, biens, responsabilité, construction, sociétés, social, pénal, roulage et bail.">
+  <section class="hero" aria-labelledby="h-accueil">
+    <div class="hero__haut bleu">
+      <div class="wrap">
+        <p class="hero__phrase">Droit de la famille, des biens, de la construction et des sociétés&#160;; droit commercial, social et pénal&#160;; roulage, bail, responsabilité et assurances.</p>
+        <div class="actions">
+          <a class="btn btn--plein" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+          <a class="btn" href={cabinet.telHref}>Appeler le cabinet</a>
+        </div>
+      </div>
+    </div>
+    <h1 id="h-accueil">
+      <span class="coupe"><span class="wrap">Boplaw</span></span>
+      <span class="wrap hero__suite" data-split="words" data-intro>Avocats à Namur</span>
+    </h1>
+    <div class="wrap hero__bas">
+      <div>
+        <address class="hero__adresse">{cabinet.rue}, {cabinet.cp} {cabinet.commune}</address>
+        <p>Cabinet pluridisciplinaire, réparti en plusieurs départements, avec quatre avocats associés.</p>
+      </div>
+      <figure>
+        <Picture src={associes} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[480, 800, 1200, associes.width]} sizes="(min-width: 60rem) 62vw, 94vw" alt="Les quatre avocats associés de Boplaw, debout côte à côte" loading="eager" fetchpriority="high" decoding="async" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="bloc" aria-labelledby="h-matieres">
+    <div class="wrap">
+      <h2 class="titre" data-split="words" id="h-matieres">Les matières</h2>
+      <ul class="index">
+        {matieres.map((m) => (
+          <li><a href={u(`/matieres/#${m.id}`)}><strong>{m.nom}</strong><span>{m.avocats.map((id) => { const a = avocats.find((x) => x.id === id)!; return `Me ${a.nom}`; }).join(', ')}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="mur" aria-labelledby="h-associes">
+    <div class="wrap">
+      <h2 class="titre" data-split="words" id="h-associes">Les associés</h2>
+      <ul>
+        {avocats.map((a, i) => (
+          <li><a href={u(`/cabinet/#${a.id}`)}>
+            <div class="panse" data-reveal="clip" data-delay={String(i * 0.06)}><Picture src={portraits[a.id]} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[320, 560, 800]} sizes="(min-width: 60rem) 23vw, 45vw" alt={`Portrait de Maître ${a.prenom} ${a.nom}`} /></div>
+            <strong>{a.prenom} {a.nom}</strong>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bloc" aria-labelledby="h-travail">
+    <div class="wrap deux">
+      <div>
+        <h2 class="titre" data-split="words" id="h-travail">La façon de travailler</h2>
+        <figure class="plan" data-reveal="clip"><Picture src={bureau} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[480, 800, 1200]} sizes="(min-width: 60rem) 40vw, 94vw" alt="Un bureau du cabinet éclairé par une lampe, avec des sièges autour de la table" /></figure>
+      </div>
+      <ul class="liste liste--grande" data-reveal="up">{engagements.map((e) => <li>{e}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="bleu bloc--souffle" aria-labelledby="h-rdv">
+    <div class="wrap deux">
+      <h2 class="titre" data-split="words" id="h-rdv">Venir au cabinet</h2>
+      <div>
+        <p>Vous prenez rendez-vous par téléphone, par e-mail ou par le formulaire. Les rendez-vous ont lieu au cabinet, {cabinet.rue} à {cabinet.commune}.</p>
+        <p><a class="gros" href={cabinet.telHref}>{cabinet.tel}</a></p>
+        <div class="actions">
+          <a class="btn btn--plein" href={u('/rendez-vous/')}>Contacter le cabinet</a>
+          <a class="btn" href={u('/honoraires/')}>Lire les honoraires</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

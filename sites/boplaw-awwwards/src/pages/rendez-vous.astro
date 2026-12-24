@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTete from '../components/PageTete.astro';
+import { cabinet, matieres, aideJuridique } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="Rendez-vous et contact" description="Prendre rendez-vous chez Boplaw Avocats : 081 23 05 02, info@boplaw.be ou formulaire. Le cabinet se trouve rue Rogier 28, 5000 Namur.">
+  <PageTete titre="Rendez-vous">
+    <p>Par téléphone, par e-mail ou par le formulaire. Les rendez-vous ont lieu au cabinet.</p>
+  </PageTete>
+
+  <section class="bloc--souffle" aria-label="Coordonnées">
+    <div class="wrap deux">
+      <address class="coordonnees">
+        <a class="gros" href={cabinet.telHref}>{cabinet.tel}</a><br />
+        <a class="seul" href={`mailto:${cabinet.email}`}>{cabinet.email}</a>
+        <p>{cabinet.rue}<br />{cabinet.cp} {cabinet.commune}</p>
+        <a class="btn" href={cabinet.carte} rel="noopener">Voir sur la carte</a>
+      </address>
+      <div>
+        <p>Avant une première consultation, la page <a href={u('/honoraires/')}>honoraires</a> explique ce qui est facturé et comment.</p>
+        <p>Maître François Étienne accepte l’aide juridique. L’aide de première ligne (premiers conseils) est gratuite ; en deuxième ligne, un avocat est désigné par le Bureau d’aide juridique de Namur et l’aide est gratuite ou partiellement gratuite selon les revenus. <a href={aideJuridique}>Conditions de l’aide juridique sur avocats.be</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc--souffle" aria-labelledby="h-form">
+    <div class="wrap deux">
+      <h2 class="titre" data-split="words" id="h-form">Écrire au cabinet</h2>
+      <div>
+        <form class="form" id="contact" method="post" action={`mailto:${cabinet.email}`} data-email={cabinet.email}>
+          <label>Nom et prénom<input name="nom" autocomplete="name" required /></label>
+          <label>Téléphone<input name="telephone" type="tel" autocomplete="tel" /></label>
+          <label>E-mail<input name="email" type="email" autocomplete="email" /></label>
+          <label>Matière
+            <select name="matiere"><option value="">Je ne sais pas encore</option>{matieres.map((m) => <option>{m.nom}</option>)}</select>
+          </label>
+          <label>Objet de votre demande<textarea name="objet" required></textarea></label>
+          <p class="garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+          <button class="btn btn--plein" type="submit" disabled>Ouvrir mon e-mail</button>
+        </form>
+        <noscript><p>Le formulaire a besoin de JavaScript. Appelez le <a href={cabinet.telHref}>{cabinet.tel}</a> ou écrivez à <a href={`mailto:${cabinet.email}`}>{cabinet.email}</a>.</p></noscript>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  function brancher() {
+    const f = document.querySelector<HTMLFormElement>('#contact');
+    if (!f || f.dataset.pret) return;
+    f.dataset.pret = '1';
+    f.querySelector('button')!.disabled = false;
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(f);
+      const v = (n: string) => String(d.get(n) || '').trim();
+      const corps = [['Nom', v('nom')], ['Téléphone', v('telephone')], ['E-mail', v('email')], ['Matière', v('matiere')]]
+        .filter(([, x]) => x).map(([k, x]) => `${k} : ${x}`).join('\n') + `\n\n${v('objet')}`;
+      location.href = `mailto:${f.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    });
+  }
+  brancher();
+  document.addEventListener('astro:page-load', brancher);
+</script>

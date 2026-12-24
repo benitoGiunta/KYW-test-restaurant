@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import { routes, site, avocats, matieres, maitre } from '../data/site';
+import { asset } from '../data/url';
+---
+<Base title="Prendre rendez-vous avec un avocat à Namur | Boplaw" description="Téléphone, e-mail et adresse du cabinet Boplaw, rue Rogier 28 à Namur." route={routes.contact}>
+  <Entete titre="Contact et rendez-vous" chapo={`${site.rue}, ${site.ville}.`}>
+    <p class="bande__actions"><a class="btn btn--inverse" href={site.telHref}>{site.tel}</a> <a class="hero__tel" href={`mailto:${site.email}`}>{site.email}</a></p>
+  </Entete>
+  <section class="section wrap duo" aria-labelledby="t-form">
+    <div>
+      <h2 id="t-form">Écrire au cabinet</h2>
+      <p>Les champs sans la mention « facultatif » sont obligatoires.</p>
+      <form class="form" method="post" action={`mailto:${site.email}`} data-mail={site.email} data-endpoint="" novalidate>
+        <p><label for="f-nom">Nom</label><input id="f-nom" name="Nom" autocomplete="family-name" required aria-describedby="a-nom" /><span class="form__aide" id="a-nom" aria-live="polite"></span></p>
+        <p><label for="f-prenom">Prénom</label><input id="f-prenom" name="Prénom" autocomplete="given-name" required aria-describedby="a-prenom" /><span class="form__aide" id="a-prenom" aria-live="polite"></span></p>
+        <p><label for="f-tel">Téléphone (facultatif)</label><input id="f-tel" name="Téléphone" type="tel" autocomplete="tel" /><span class="form__aide"></span></p>
+        <p><label for="f-mail">E-mail</label><input id="f-mail" name="E-mail" type="email" autocomplete="email" required aria-describedby="a-mail" /><span class="form__aide" id="a-mail" aria-live="polite"></span></p>
+        <p class="large"><label for="f-soc">Société (facultatif)</label><input id="f-soc" name="Société" autocomplete="organization" /><span class="form__aide"></span></p>
+        <p class="large"><label for="f-mat">Matière (facultatif)</label><select id="f-mat" name="Matière"><option value="">Je ne sais pas</option>{matieres.map((m) => <option>{m.nom}</option>)}</select><span class="form__aide"></span></p>
+        <p class="large"><label for="f-rem">Objet de votre demande</label><textarea id="f-rem" name="Remarque" rows="5" required aria-describedby="a-rem"></textarea><span class="form__aide" id="a-rem" aria-live="polite"></span></p>
+        <p class="large garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+        <p class="large form__envoi"><button class="btn btn--plein" type="submit" disabled>Préparer l’e-mail</button></p>
+        <p class="large">Si votre messagerie ne s’ouvre pas, écrivez à <a href={`mailto:${site.email}`}>{site.email}</a> ou appelez le <a href={site.telHref}>{site.tel}</a>.</p>
+        <noscript><p class="large">Sans JavaScript, appelez le <a href={site.telHref}>{site.tel}</a> ou écrivez à <a href={`mailto:${site.email}`}>{site.email}</a>.</p></noscript>
+      </form>
+    </div>
+    <div>
+      <h2>Venir au cabinet</h2>
+      <address>{site.rue}<br />{site.ville}</address>
+      <p><a class="lien" href={site.carte}>Voir sur la carte OpenStreetMap</a></p>
+      <h3>Écrire à un associé</h3>
+      <ul class="simple">{avocats.map((a) => <li>{maitre(a)}<br /><a href={`mailto:${a.email}`}>{a.email}</a></li>)}</ul>
+      <img src={asset('photos/telephone-900.webp')} width="900" height="220" loading="lazy" alt="Plan de travail avec une lampe et un téléphone" />
+    </div>
+  </section>
+  <script>
+    const f = document.querySelector<HTMLFormElement>('form[data-mail]');
+    if (f) {
+      type Champ = HTMLInputElement | HTMLTextAreaElement;
+      const vides: Record<string, string> = {
+        'f-nom': 'Indiquez votre nom.',
+        'f-prenom': 'Indiquez votre prénom.',
+        'f-mail': 'Indiquez votre adresse e-mail.',
+        'f-rem': 'Décrivez en quelques mots l’objet de votre demande.',
+      };
+      const champs = [...f.querySelectorAll<Champ>('[required]')];
+      const touches = new Set<Champ>();
+      const verifie = (c: Champ) => {
+        let message = '';
+        if (!c.value.trim()) message = vides[c.id];
+        else if (c.type === 'email' && !c.validity.valid) message = 'Adresse incomplète : il faut un texte avant et après le signe @.';
+        c.setAttribute('aria-invalid', String(!!message));
+        document.getElementById(c.getAttribute('aria-describedby')!)!.textContent = message;
+        return !message;
+      };
+      champs.forEach((c) => {
+        c.addEventListener('blur', () => { if (c.value) touches.add(c); if (touches.has(c)) verifie(c); });
+        c.addEventListener('input', () => { if (touches.has(c)) verifie(c); });
+      });
+      f.querySelector('button')!.disabled = false;
+      f.addEventListener('submit', (e) => {
+        e.preventDefault();
+        champs.forEach((c) => touches.add(c));
+        const faux = champs.filter((c) => !verifie(c));
+        if (faux.length) { faux[0].focus(); return; }
+        const corps = [...new FormData(f)].filter(([, v]) => String(v).trim()).map(([k, v]) => `${k} : ${v}`).join('\n');
+        location.href = `mailto:${f.dataset.mail}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+      });
+    }
+  </script>
+</Base>
