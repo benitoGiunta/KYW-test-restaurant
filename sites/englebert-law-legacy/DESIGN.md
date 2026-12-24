@@ -59,3 +59,64 @@ Signature : la carte se pose dans sa pince à l’ouverture (une fois, sans rebo
 Comp c1 (1440x900, auto-contrôle) : masse (texte et carte à parts égales) et entrée (le titre) reproduites ; écart principal : l’en-tête, la phrase et le contact ajoutent de la hauteur au texte, corps du h1 ramené à --text-display.
 Nav : menu Popover sous 76rem (sept liens) ; sous 40rem « Appeler » + bandeau numéro et adresse (masqué à l’accueil, déjà dans l’ouverture).
 Sloplint --render : 0 FAIL sur les routes passées ; waivers 59, 49b, 44c (les lignes « WAIVER 59 REJECTED » viennent de doublons du CSS) ; REFLEX 77 restant sur mentions, vie privée, crédit (pages de texte), à trancher en phase 3.
+
+## Phase 3 (sweep, contrôle final)
+Sweep : sloplint --render --kept sur 13 routes, puis les trois pages légales après correction : 0 FAIL, 0 REFLEX. Intertitres juridiques ramenés de --text-section à 2,5rem. Waive 77 (pages légales : un bloc de texte sous le titre).
+finish-review: self (pas d'outil Agent) · 2 findings (intertitres légaux disproportionnés ; motifs « dropped » trop courts) · 2 resolved 0 unresolved · gap: écrans denses (NOTE 58, 84 à 183 mots) sur les pages de texte.
+Gates jugées (auto-notation, planches) : 8/32 forme différente des trois derniers logs (nav en liens, hero partagé) ; 16, 23, 29, 63-70, 80-85 sans écart constaté ; 19 : titres relus, aucun tell français.
+
+- [x] 5. minmax(0, …) et overflow-wrap (50) · preuve : page.css:45, base.css:8
+- [x] 8. Rien d'inventé (46a) · preuve : RAPPORT.md § 5
+- [x] 9. Ni eyebrow ni capitales trackées (54, 67) · preuve : aucun uppercase dans styles/
+- [x] 10. Pas de flèche collée ni point de statut (63) · preuve : planches 13 pages
+- [x] 11. Pas de dégradé violet, carte dans carte, emoji (2a, 4, 30a, 47a) · preuve : planches
+- [x] 12. Titre, phrase, action du hero à 1280x800 (44b) · preuve : .hallmark/shots/d-01-hero.png
+- [ ] 13. ~80 mots par écran (58) · raison : NOTE 58 sur les pages de texte (contenu du cabinet, listes et pages légales)
+- [x] 14. Conteneur 1440, gouttière 64 (44d) · preuve : tokens.css:9, base.css:17
+- [x] 15. Stamp, critique, waivers en tête de CSS (20) · preuve : page.css:1-12
+- [x] 16. sloplint --render 0 FAIL, 0 REFLEX · preuve : .logs/eng-sloplint.log, eng-sloplint3.log
+- [x] 18. Pas de #000/#fff hors tokens (7a, 22) · preuve : grep styles/, sloplint
+- [x] 20. Sans objet (pas d'onglets) · preuve : src/pages
+- [x] 21. Sans objet (pas de vidéo) · preuve : src/pages
+- [x] 23. Sans objet (pas de champ) · preuve : src/pages
+- [x] 24. Sans objet (pas de tooltip) · preuve : src/pages
+- [x] 25. Contrastes (40, 41) · preuve : sloplint 0 FAIL ; axe 0 sur accueil et cabinet (QA-build.md)
+- [x] 26. Aucune image cassée, crédits (73, 76) · preuve : script 13 routes x 2 largeurs ; /credit-photographique/
+- [x] 27. Aucun bouton ni lien de nav replié (49a) · preuve : sloplint 0 FAIL
+- [x] 28. Aucun tiret cadratin ni tell · preuve : 0 U+2013/2014 dans dist/englebert-law/legacy
+- [x] 31. Display hors liste (1) · preuve : Schibsted Grotesk, tokens.css
+- [x] 32. Prose 65ch, une famille, ≤ 3 graisses · preuve : page.css:87
+- [x] 33. Pas de carte-tell (3) · preuve : planches
+- [x] 34. Hero partagé, posture stampée (6b, 44a, 44c) · preuve : page.css:2 et 45
+- [x] 35. Forme différente des 3 derniers logs (8, 32) · preuve : .hallmark/log.json
+- [x] 36. Coutures variées (9, 59) · preuve : waive 59 pour le seul écart avant le pied KYW
+- [x] 37. --space-* (24a, 24b) · preuve : sloplint
+- [x] 38. Accent restreint (23) · preuve : d-01-hero.png (hors photo de la carte)
+- [x] 39. Pas de glow ni crème + serif (29, 65) · preuve : planches
+- [x] 40. Pas de mot accentué en titre (38iii) · preuve : planches
+- [x] 41. Pas de mono, texte ≥ 12px (64, 75) · preuve : sloplint
+- [x] 42. Titres ≥ 40px à 1440 (78) · preuve : page.css:204 (2.5rem)
+- [x] 43. Têtes et boîtes aérées (71, 72) · preuve : planches
+- [x] 44. Ni illustration, image vide, compteur (80-83) · preuve : planches
+- [x] 45. Pas de faux produit (84) · preuve : planches
+- [x] 46. Clôture coordonnées et adresse (85) · preuve : components/Appel.astro
+- [x] 47. Chrome nommé (42) · preuve : DESIGN.md (tête), page.css:2
+- [x] 50. Aucune bibliothèque d'icônes (30b) · preuve : traits en pseudo-éléments, page.css:132
+- [x] 51. Pas de texte de décoration (66) · preuve : planches
+- [x] 52. Aucun slot vide (68, 69) · preuve : planches ; le téléphone est répété par parcours (appel)
+- [x] 53. Aucun cadre d'appareil ni matériau imité (47b, 47c) · preuve : planches
+- [x] 54. Pas de gradient text ni swatch Tailwind (2b, 74) · preuve : tokens.css
+- [x] 55. Guillemets, balance/pretty (F1-F3, F26) · preuve : base.css:8-11
+- [x] 57. Chiffres tabulaires disponibles ; ni prix tabulé ni horaires (F6) · preuve : base.css:18
+- [x] 59. Pas d'avatar factice ni Lottie · preuve : photos client seules
+- [x] 60. Soulignement ≤ 2px (F11, F12) · preuve : sloplint
+- [x] 61. Outlier à un rôle (F13, F14) · preuve : --font-outlier = --font-body, tokens.css
+- [x] 62. Invariants de page (F15) · preuve : layouts/Base.astro commun
+- [x] 64. Pas de sliver (F17, F18) · preuve : sloplint
+- [x] 65. Ni niveau sauté ni justifié (F20-F22) · preuve : sloplint 0 FAIL, 0 REFLEX
+- [x] 66. lang, title, description (F23, F24) · preuve : layouts/Base.astro:14-20
+- [x] 67. Rien de caché à 375 (F25) · preuve : planche mobile 390
+- [x] 68. Type : une famille, corps 17px · preuve : page.css (body 1.0625rem)
+- [x] 69. OKLCH, posture calme · preuve : tokens.css
+- [x] 70. Un axe, ≤ 1 ombre, z-index nommés, pas de texture · preuve : page.css:26-38
+- [x] 71. Photos client, sans filtre invert · preuve : components/Image.astro
