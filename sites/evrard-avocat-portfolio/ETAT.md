@@ -1,15 +1,15 @@
-# ETAT · evrard-avocat portfolio · phase 1/3 (24/12/2026)
+# ETAT · evrard-avocat portfolio · phase 2/3 (24/12/2026)
 
 ## Fait
-- Gabarit d11 copié et adapté : `src/data/site.ts` (tout le contenu), toutes les pages, en-tête, pied, panneau, photos WebP, logo, favicon, og.jpg.
-- Build OK (`pnpm build:site sites/evrard-avocat-portfolio`), 18 pages. Greps : mention maquette et noindex partout, liens internes présents, aucun résidu du gabarit.
-- Grep déontologie : « spécialiste » (titre publié par le cabinet), « experts » et « expertise » (médecins), pourcentages CSS. Rien d'autre.
+- Phase 1 : gabarit d11 adapté, 18 pages, contenu dans `src/data/site.ts`.
+- Phase 2 : moteur du gabarit vérifié sur les nouveaux blocs (panneau, volet, rideau, réinit après navigation, liens d'en-tête au clic réel).
+- Ajouts : voyants qui s'allument sur les parcours en étapes (victimes, rendez-vous) ; photo vélo révélée au défilement ; menu mobile déroulé par rangées, fermé par Échap ou appui à côté ; retour après « Préparer l'e-mail » ; libellés français dans le mailto ; erreur de champ en rouge ; liens de tableau à 44 px ; espacements de texte ; ligne « Ordre » reformulée (donnée BCE).
+- Contrôles : 1440, 390, 320 sans débordement ni erreur console ; motion réduite (liste des situations, pas de rotation) ; sans JS (liste) ; 18 pages noindex avec mention maquette.
+- Build OK.
 
-## Reste (phases 2 et 3)
-- Captures, shoot/audit, contrôle navigateur (liens d'en-tête, pied KYW, débordements à 390 : longueur des lignes du panneau « sur la route ? », « Des factures »).
-- Motion : vérifier que le moteur du gabarit fonctionne avec les nouveaux blocs (`.ligne--bleue`, monogramme).
-- Vérifier les contrastes sur fond bleu (`.muted`, `.link`, boutons) et la taille du logo d'en-tête.
-- `pnpm index`, push (non faits : arbre partagé avec d'autres agents).
+## Reste (phase 3)
+- Captures complètes, shoot et audit, contrôle du bas de page à la molette, `RAPPORT.md`.
+- `pnpm index` et push (non faits : arbre partagé avec d'autres agents).
 
 ## Décisions
 - « Avocat » sans barreau local (non prouvé). Titre de spécialiste repris du site, non recoupé à l'annuaire.

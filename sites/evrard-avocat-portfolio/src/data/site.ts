@@ -25,7 +25,7 @@ export const site = {
     titre: 'Avocat',
     specialiste: 'Titre de spécialiste en droit de la circulation routière et réparation du dommage',
     formation: 'Certificat en droit des assurances, Université catholique de Louvain (2019)',
-    ordre: 'Reconnu par l’Ordre des barreaux francophones et germanophone depuis le 01/10/2004 (inscription à la BCE).',
+    ordre: 'Selon la Banque-Carrefour des Entreprises : avocat reconnu par l’Ordre des barreaux francophones et germanophone depuis le 01/10/2004.',
   },
   tribunaux:
     'Le cabinet conseille ses clients et les représente devant les tribunaux de Wallonie et de Bruxelles. Pour les dossiers en Flandre, il sollicite leur renvoi devant le tribunal francophone le plus proche et travaille avec des cabinets flamands expérimentés.',

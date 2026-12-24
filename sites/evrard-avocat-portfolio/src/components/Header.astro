@@ -32,3 +32,22 @@ const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : u
   <a href={telHref()}>Appeler {telAffiche()}</a>
   <a href={u('/rendez-vous/')}>Rendez-vous</a>
 </div>
+
+<script>
+  // Menu mobile : il se referme avec Échap ou d’un appui à côté.
+  import { onPage } from '../engine';
+  onPage(() => {
+    const menu = document.querySelector<HTMLDetailsElement>('.menu-mobile');
+    if (!menu) return;
+    const ac = new AbortController();
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }, { signal: ac.signal });
+    document.addEventListener('pointerdown', (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    }, { signal: ac.signal });
+    return () => ac.abort();
+  });
+</script>

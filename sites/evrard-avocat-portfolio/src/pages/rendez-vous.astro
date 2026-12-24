@@ -30,13 +30,14 @@ const prefill = Object.fromEntries(messages.map((m) => [m.slug, { matiere: matie
         <label>Téléphone<input type="tel" name="telephone" autocomplete="tel" required /></label>
         <p class="garde">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
         <div class="actions" style="margin-top: 0"><button class="btn btn--appel" type="submit">Préparer l’e-mail</button></div>
+        <p class="retour" role="status" data-retour hidden>Votre messagerie s’ouvre avec le message préparé : il ne part que lorsque vous l’envoyez. Si rien ne s’ouvre, écrivez à <a class="link" href={`mailto:${c.email}`}>{c.email}</a> ou appelez le <a class="link" href={telHref()}>{telAffiche()}</a>.</p>
       </form>
     </div>
   </section>
   <section class="ligne">
     <div class="tri">
       <h2 class="titre titre--l">Comment cela se passe</h2>
-      <ol class="rangs">
+      <ol class="rangs etapes" data-etapes>
         <li><div class="rang"><strong>Vous prenez contact</strong><br /><span class="muted">Par téléphone, par le formulaire ou par e-mail.</span></div></li>
         <li><div class="rang"><strong>Le dossier est examiné</strong><br /><span class="muted">{site.relation[0]}</span></div></li>
         <li><div class="rang"><strong>Vous êtes tenu informé</strong><br /><span class="muted">{site.relation[1]}</span></div></li>
@@ -57,7 +58,9 @@ const prefill = Object.fromEntries(messages.map((m) => [m.slug, { matiere: matie
     if (p && sel) sel.value = p.matiere;
     const envoyer = (ev: SubmitEvent) => {
       ev.preventDefault();
-      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      const noms: Record<string, string> = { matiere: 'Matière', lieu: 'Cabinet souhaité', date_audience: 'Date d’audience', message: 'Objet de la demande', nom: 'Nom', telephone: 'Téléphone' };
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${noms[k] ?? k} : ${k === 'date_audience' ? String(v).split('-').reverse().join('/') : v}`).join('\n');
+      form.querySelector<HTMLElement>('[data-retour]')!.hidden = false;
       location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
     };
     form.addEventListener('submit', envoyer);
