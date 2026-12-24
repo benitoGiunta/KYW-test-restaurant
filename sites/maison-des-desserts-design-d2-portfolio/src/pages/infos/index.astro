@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import Etiquette from '../../components/Etiquette.astro';
+import { Picture } from 'astro:assets';
+import { maison, horaires } from '../../data/site';
+import facade from '../../assets/01-facade-vitrine-noel.jpg';
+---
+<Base page="infos" og="infos" title="Infos pratiques" description="La Maison des Desserts, rue Haute Marcelle 17 à Namur : ouvert du mardi au samedi de 8 h à 18 h. Téléphone 081 22 74 51, e-mail, boutique en ligne et réseaux.">
+  <section class="tete mur" aria-labelledby="titre">
+    <div class="tete__etiquette">
+      <Etiquette as="h1" label="Venir, appeler, commander" titre pique>Infos pratiques</Etiquette>
+    </div>
+  </section>
+
+  <section class="fiche mur" aria-label="Adresse, horaires et contact">
+    <div class="fiche__horaires lambris sur-clair">
+      <h2>Horaires</h2>
+      <table class="horaires">
+        <caption class="sr-only">Horaires d’ouverture de la semaine</caption>
+        <tbody>
+          {horaires.map(([j, h]) => (<tr class:list={{ ferme: !h }}><th scope="row">{j}</th><td>{h ?? 'Fermé'}</td></tr>))}
+        </tbody>
+      </table>
+      <dl class="fiche__service">
+        <div><dt>Petit déjeuner</dt><dd>De 8 h 30 à 10 h 30</dd></div>
+        <div><dt>Cuisine de midi</dt><dd>De 12 h à 15 h</dd></div>
+        <div><dt>Cuisine de la journée</dt><dd>De 11 h 30 à 17 h 30</dd></div>
+      </dl>
+    </div>
+
+    <div class="fiche__adresse">
+      <p class="label">Adresse</p>
+      <p class="fiche__rue">Rue Haute Marcelle 17</p>
+      <p>5000 Namur<br />{maison.quartier}</p>
+      <a class="bouton" href={maison.carteLien} rel="noopener">Ouvrir le plan <span class="fleche" aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="fiche__contact">
+      <p class="label">Contact et réservation</p>
+      <a class="fiche__tel" href={maison.telLien}>{maison.telephone}</a>
+      <p class="fiche__aide">Les « Bulles au déjeuner » (petit déjeuner festif, 2 personnes minimum) et les commandes de fêtes se réservent par téléphone.</p>
+      <ul class="fiche__liens">
+        <li><a class="lien" href={`mailto:${maison.email}`}>{maison.email}</a></li>
+        <li><a class="lien" href={maison.boutique} rel="noopener">Boutique en ligne</a></li>
+        <li><a class="lien" href={maison.instagram} rel="noopener">Instagram</a></li>
+        <li><a class="lien" href={maison.facebook} rel="noopener">Facebook</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="nuit" aria-label="La façade">
+    <Picture src={facade} alt="La façade rue Haute Marcelle à la tombée du jour, vitrines éclairées et guirlandes de Noël" formats={['avif', 'webp']} widths={[600, 1000, 1600]} sizes="100vw" loading="lazy" class="revele" />
+    <p class="nuit__legende label">Rue Haute Marcelle, quartier Saint-Loup</p>
+  </section>
+</Base>
+
+<style>
+  .tete { padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(3rem, 6vw, 5rem); }
+  .tete__etiquette { grid-column: 1 / -1; padding-inline: var(--pad); }
+  @media (min-width: 900px) { .tete__etiquette { grid-column: 2 / 7; padding: 0; } }
+
+  .fiche { row-gap: 3rem; padding-bottom: clamp(3rem, 6vw, 6rem); }
+  .fiche__horaires { grid-column: 1 / -1; display: grid; gap: 1.25rem; align-content: start; }
+  .fiche__horaires h2 { font-size: var(--t-md); }
+  .horaires { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  .horaires th, .horaires td { text-align: left; padding: .6rem 0; border-bottom: 1px solid var(--rule); font-weight: 400; }
+  .horaires td { text-align: right; font-weight: 700; }
+  .horaires .ferme, .horaires .ferme td { color: var(--on-panel-muted); font-weight: 400; }
+  .fiche__service { margin: .5rem 0 0; display: grid; gap: .5rem; font-size: var(--t-small); }
+  .fiche__service div { display: flex; justify-content: space-between; gap: 1rem; }
+  .fiche__service dt { color: var(--on-panel-muted); }
+  .fiche__service dd { margin: 0; }
+  .fiche__adresse, .fiche__contact { grid-column: 1 / -1; padding-inline: var(--pad); display: grid; gap: .75rem; align-content: start; justify-items: start; }
+  .fiche .label { color: var(--on-wall-muted); }
+  .fiche__horaires .label { color: var(--on-panel-muted); }
+  .fiche__rue { font: 400 var(--t-lg)/1 var(--f-display); }
+  .fiche__tel { position: relative; font: 400 var(--t-lg)/1 var(--f-display); text-decoration: none; font-variant-numeric: lining-nums; padding-block: .4rem .5rem; min-height: 48px; display: inline-flex; align-items: center; }
+  .fiche__tel::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--signal); transform: scaleY(.34); transform-origin: bottom; }
+  .fiche__tel:hover::after { transform: scaleY(1); }
+  @media (prefers-reduced-motion: no-preference) { .fiche__tel::after { transition: transform var(--d-hover) var(--ease-out); } }
+  .fiche__aide { color: var(--on-wall-muted); max-width: 36ch; font-size: var(--t-small); }
+  .fiche__liens { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .15rem; }
+  .fiche__liens a { display: inline-flex; align-items: center; min-height: 44px; }
+  .fiche__adresse .bouton { margin-top: .75rem; }
+  @media (min-width: 900px) {
+    .fiche__horaires { grid-column: 1 / 4; }
+    .fiche__adresse { grid-column: 4 / 6; padding: 2.5rem 1.5rem 0 2rem; }
+    .fiche__contact { grid-column: 6 / 9; padding: 2.5rem var(--pad) 0 1.5rem; }
+  }
+
+  .nuit { position: relative; }
+  .nuit :global(img) { width: 100%; height: clamp(280px, 70vh, 760px); object-fit: cover; }
+  .nuit__legende { position: absolute; left: var(--pad); bottom: 1.25rem; background: var(--wall-deep); color: var(--on-wall); padding: .5rem .8rem; }
+</style>

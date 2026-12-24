@@ -1,0 +1,138 @@
+---
+import Base from '../../layouts/Base.astro';
+import Etiquette from '../../components/Etiquette.astro';
+import Piece from '../../components/Piece.astro';
+import { Picture } from 'astro:assets';
+import carte from '../../data/carte.json';
+import { maison } from '../../data/site';
+import rouge from '../../assets/08-patisserie-entremets-rouge.jpg';
+import croute from '../../assets/11-pain-rond-croute.jpg';
+import graines from '../../assets/13-pain-aux-graines.jpg';
+import mie from '../../assets/15-mie-baguette.jpg';
+import chocolat from '../../assets/17-chocolat-epices.jpg';
+import dore from '../../assets/10-patisserie-entremets-dore.jpg';
+
+const boulangerie = carte.find((c) => c.id === 'boulangerie')!.plats;
+const fetesTout = carte.find((c) => c.id === 'fetes-de-fin-d-annee-2026-2027')!.plats;
+const estChoco = (n: string) => /Macarons|Namuco|Baisers|Pralines artisanales|Biétrumés/.test(n);
+const chocolaterie = fetesTout.filter((p) => estChoco(p.nom));
+const fetes = fetesTout.filter((p) => !estChoco(p.nom));
+---
+<Base page="comptoir" og="comptoir" title="Le comptoir" description="Au comptoir de La Maison des Desserts : pains, cramique, craquelin, cougnous, pralines, biétrumés, macarons, et les bûches et gâteaux des fêtes 2026-2027 sur commande.">
+  <section class="tete mur" aria-labelledby="titre">
+    <div class="tete__photo">
+      <Picture src={rouge} alt="Entremets rond au glaçage rouge, étiquette de la maison piquée sur le dessus" formats={['avif', 'webp']} widths={[400, 700, 1000]} sizes="(min-width: 900px) 37vw, 75vw" loading="eager" fetchpriority="high" />
+    </div>
+    <div class="tete__etiquette">
+      <Etiquette as="h1" label="Boulangerie · chocolaterie" titre pique>Le comptoir</Etiquette>
+    </div>
+    <p class="tete__chapo">Ce qui s’emporte : pains du jour, viennoiseries, pâtisseries, pralines et biétrumés, la spécialité de la maison. Aussi sur la <a class="lien" href={maison.boutique} rel="noopener">boutique en ligne</a>.</p>
+  </section>
+
+  <section class="bloc mur section" id="boulangerie" aria-labelledby="boul-t">
+    <div class="bloc__tete">
+      <h2 id="boul-t">Boulangerie</h2>
+      <p class="label">Prix à la pièce</p>
+    </div>
+    <div class="bloc__images">
+      <Piece class="revele" img={croute} alt="Pain rond à la croûte dorée et farinée" label="Boulangerie" nom="Pains de 400 g" prix="2,50 €" />
+      <Piece class="decale revele" img={graines} alt="Pain rond aux graines, croûte brune" label="Pains de 400 g" nom="Mélan, Molon, Le Fély…" prix="2,50 €" />
+    </div>
+    <div class="bloc__liste lambris sur-clair">
+      <ul class="plats">
+        {boulangerie.map((p) => (
+          <li class="plat"><span class="plat__nom">{p.nom}</span><span class:list={["plat__prix", { "plat__prix--long": p.prix.length > 16 }]}>{p.prix}</span>{p.desc && <span class="plat__desc">{p.desc}</span>}</li>
+        ))}
+      </ul>
+    </div>
+    <div class="bloc__mie">
+      <Picture src={mie} alt="Mie alvéolée d’une baguette tradition, croûte dorée" formats={['avif', 'webp']} widths={[600, 1000, 1400]} sizes="(min-width: 900px) 62vw, 100vw" loading="lazy" class="revele" />
+    </div>
+  </section>
+
+  <section class="bloc bloc--choco mur section" id="chocolaterie" aria-labelledby="choco-t">
+    <div class="bloc__tete">
+      <h2 id="choco-t">Chocolaterie</h2>
+      <p class="label">Depuis 1946</p>
+    </div>
+    <div class="bloc__photo-choco">
+      <Picture src={chocolat} alt="Chocolat noir en morceaux, bâtons de cannelle, badiane et vanille" formats={['avif', 'webp']} widths={[400, 700]} sizes="(min-width: 900px) 25vw, 70vw" loading="lazy" class="revele" />
+    </div>
+    <div class="bloc__liste lambris sur-clair">
+      <ul class="plats plats--une">
+        {chocolaterie.map((p) => (
+          <li class="plat"><span class="plat__nom">{p.nom}</span><span class:list={["plat__prix", { "plat__prix--long": p.prix.length > 16 }]}>{p.prix}</span>{p.desc && <span class="plat__desc">{p.desc}</span>}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bloc bloc--fetes mur section" id="fetes" aria-labelledby="fetes-t">
+    <div class="bloc__tete">
+      <h2 id="fetes-t">Fêtes 2026–2027</h2>
+      <p class="label">Sur commande au {maison.telephone}</p>
+    </div>
+    <div class="bloc__liste lambris sur-clair">
+      <ul class="plats plats--une">
+        {fetes.map((p) => (
+          <li class="plat"><span class="plat__nom">{p.nom}</span><span class:list={["plat__prix", { "plat__prix--long": p.prix.length > 16 }]}>{p.prix}</span>{p.desc && <span class="plat__desc">{p.desc}</span>}</li>
+        ))}
+      </ul>
+      <p class="bloc__phrase">« Toutes nos réalisations sont fabriquées par nos équipes passionnées. »</p>
+      <div class="bloc__actions">
+        <a class="bouton" href={maison.telLien}>Commander au {maison.telephone}</a>
+        <a class="bouton filet" href={maison.boutique} rel="noopener">Boutique en ligne <span class="fleche" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="bloc__photo-fetes">
+      <Picture src={dore} alt="Entremets doré noué d’un ruban, sur une table en marbre" formats={['avif', 'webp']} widths={[400, 700]} sizes="(min-width: 900px) 25vw, 70vw" loading="lazy" class="revele" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tete { padding: clamp(2rem, 5vw, 4rem) 0 0; row-gap: 2rem; }
+  .tete__photo { grid-column: 1 / 4; grid-row: 1; }
+  .tete__photo :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .tete__etiquette { grid-column: 1 / -1; grid-row: 2; margin: -4rem 0 0 calc(var(--stripe) * 1.2); z-index: 2; }
+  .tete__chapo { grid-column: 1 / -1; padding-inline: var(--pad); max-width: 46ch; color: var(--on-wall-muted); margin-top: 1.5rem; }
+  .tete__chapo .lien { color: var(--on-wall); }
+  @media (min-width: 900px) {
+    .tete__photo { grid-column: 4 / 7; }
+    .tete__etiquette { grid-column: 2 / 5; grid-row: 1; align-self: start; margin: 4rem 0 0 0; }
+    .tete__chapo { grid-column: 2 / 4; grid-row: 1; align-self: end; padding: 0 1.5rem 0 0; margin: 0; }
+  }
+
+  .bloc { row-gap: 2rem; }
+  .bloc__tete { grid-column: 1 / -1; padding-inline: var(--pad); display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.5rem; }
+  .bloc__tete h2 { font-size: var(--t-xl); line-height: .9; letter-spacing: -0.02em; }
+  .bloc__tete .label { color: var(--on-wall-muted); }
+  .bloc__images { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; padding: 0 var(--pad) 2rem; }
+  .bloc__images :global(.decale) { margin-top: 3rem; }
+  .bloc__liste { grid-column: 1 / -1; }
+  .bloc__mie { grid-column: 1 / -1; }
+  .bloc__mie :global(img) { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; }
+  .bloc__photo-choco, .bloc__photo-fetes { grid-column: 2 / -1; padding-right: var(--pad); }
+  .bloc__photo-choco :global(img), .bloc__photo-fetes :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .bloc__phrase { margin-top: 1.75rem; font: 400 var(--t-sm)/1.3 var(--f-display); max-width: 30ch; }
+  .bloc__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+
+  .plats { list-style: none; margin: 0; padding: 0; display: grid; }
+  .plat { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1.5rem; padding: .85rem 0; border-bottom: 1px solid var(--rule); }
+  .plat__nom { font-weight: 700; font-size: var(--t-small); }
+  .plat__prix { grid-column: 2; grid-row: 1; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; text-align: right; font-size: var(--t-small); max-width: 16ch; }
+  .plat__prix--long { grid-column: 1 / -1; grid-row: auto; text-align: left; max-width: none; }
+  .plat__desc { grid-column: 1; color: var(--on-panel-muted); font-size: var(--t-small); line-height: 1.45; }
+
+  @media (min-width: 900px) {
+    .bloc__tete { grid-column: 2 / -1; padding-inline: 0; }
+    .bloc__images { grid-column: 2 / 4; grid-template-columns: 1fr; padding: 0 2rem 0 0; gap: 4rem; }
+    .bloc__images :global(.decale) { margin: 0 0 0 2rem; }
+    .bloc__liste { grid-column: 4 / 8; align-self: start; }
+    .bloc__mie { grid-column: 4 / -1; margin-top: -1rem; }
+    .bloc--choco .bloc__photo-choco { grid-column: 2 / 4; grid-row: 2; padding: 0 2rem 0 0; }
+    .bloc--choco .bloc__liste { grid-column: 4 / 8; grid-row: 2; }
+    .bloc--fetes .bloc__liste { grid-column: 2 / 6; grid-row: 2; }
+    .bloc--fetes .bloc__photo-fetes { grid-column: 6 / 8; grid-row: 2; padding: 4rem 0 0 2rem; }
+  }
+</style>
