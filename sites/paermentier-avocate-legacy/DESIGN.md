@@ -61,3 +61,20 @@
 - [x] 72. Responsive 60rem / 40rem, sans défilement horizontal de 320 à 1920 · preuve : contrôle Playwright
 - Sloplint statique et rendu : 0 FAIL, 0 REFLEX. WARN 49 (nom en nav : `nowrap` posé en CSS, non vu par la passe statique), NOTE 58 (h1 = les deux noms et les années), waive 23 (les deux aplats de la marque).
 - Hero review : `self` (pas de sous-agent dans cette session).
+
+### Phase 3 (QA, auto-contrôle : pas de sous-agent dans cette session)
+- [x] 1, 18. Couleurs en tokens, ni `#000` ni `#fff` hors tokens · preuve : grep page.css = 0 (hors commentaires)
+- [x] 3, 4, 5. Aucun italique, `overflow-x: clip`, `minmax(0, 1fr)` · preuve : base.css:2, page.css
+- [x] 8, 28. Rien d'inventé, aucun tiret long, liste 19 · preuve : grep déontologie vide sur dist, comptage des tirets = 0
+- [x] 9, 10, 11. Ni eyebrow ni capitales trackées, ni « A · B · C », ni dégradé violet, emoji ou faux navigateur · preuve : .hallmark/shots
+- [x] 12, 13, 14, 27. Hero avec action visible, conteneur 1440 / 64, aucun lien replié · preuve : shots 1280 à 1920 ; NOTE 58 (90 mots sur /mentions/)
+- [x] 15, 16, 25, 26. Stamp en tête, sloplint rendu 0 FAIL 0 REFLEX, axe 0 violation sur /, /mentions/, 404, aucune image
+- [x] 31, 32, 33, 34, 35. Schibsted Grotesk seule, mesure 65ch, sans carte, posture Counter, forme conservée
+- [x] 36, 37, 38, 39. Coutures variées, `--space-*`, accent : waive 23 (aplats de la marque), ni glow ni crème et serif
+- [x] 40, 41, 42, 43, 44, 45. Pas de mot accentué, pas de mono, titres à l'échelle, aucune illustration ni compteur · preuve : shots
+- [x] 46, 47, 50, 51, 52. Clôture sur coordonnées, chrome nommé, sans icône ni texte décoratif · preuve : Colophon.astro ; le téléphone est répété volontairement (nav, hero, rendez-vous, pied)
+- [x] 53, 54, 55, 57. Ni appareil ni gradient text ; guillemets et `balance`/`pretty` ; chiffres tabulaires sur le téléphone
+- [x] 59, 60, 61, 62. Ni avatar ni Lottie, soulignement ≤ 2px, aide `1lh`, invariants de page
+- [x] 64, 65, 66, 67. Ni sliver ni orphelin, niveaux de titres suivis, `lang`, title, description, rien de caché à 375 hors prénoms dans la nav
+- [x] 68, 69, 70. Type, OKLCH, un axe, aucune ombre · preuve : tokens.css
+- [x] 71. Sans objet : aucune image

@@ -1,14 +1,12 @@
-# ETAT · paermentier-avocate-legacy (fin phase 2, 2026-12-24)
+# ETAT · paermentier-avocate-legacy (phase 3 terminée, 2026-12-24)
 
 ## Fait
-- Phase 1 : AUDIT.md, DESIGN.md, comp.md, tokens, pages /, /mentions/, 404.
-- Phase 2 : bug de mise en page corrigé (h1 limité à 20ch, noms coupés lettre par lettre), signature (esperluette sur la couture, deux couleurs, une entrée), nav Popover sous 60rem, formulaire (états, erreurs, aucun envoi), mouvement réduit, responsive 320 à 1920, og.jpg refait depuis la page réelle, build OK, sloplint rendu 0 FAIL 0 REFLEX, grep déontologie vide, noindex et mention KYW sur les 3 pages.
+- Phases 1 à 3. QA corrigée, build OK, sloplint rendu 0 FAIL 0 REFLEX, axe 0, RAPPORT.md, DESIGN.md § Sur-utilisation, `pnpm index`.
 
-## Reste (phase 3)
-- Captures complètes (agent « captures »), finish-review, RAPPORT.md, DESIGN.md § Sur-utilisation n° 3, `pnpm index`.
+## Reste
+- Rien côté construction. Publication : hors de cette phase.
 
 ## Pièges
-- `.duo__et` : le texte réel est masqué, les deux moitiés sont des pseudo-éléments découpés ; au téléphone la couture est horizontale (`grid-auto-rows: 1fr` garde les deux aplats égaux).
+- `.duo__et` : texte réel masqué, deux moitiés en pseudo-éléments découpés ; couture horizontale au téléphone.
 - `.hero` n'est étiré au premier écran qu'au-dessus de 60rem.
 - A vérifier avec le cabinet : présence d'Aline Comps à Malonne (siège BCE à La Bruyère).
-- Dev : `KYW_BASE=/paermentier-avocate/legacy/ pnpm exec astro dev --root sites/paermentier-avocate-legacy --port <libre>`.
