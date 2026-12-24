@@ -93,5 +93,5 @@ Transition : les colonnes A (bleue, gauche) et B (jaune, droite) se referment su
 ## Révision 1 (24/12/2026)
 
 - Seules les cases de l'accueil sont des cases : Matières liste les situations sans dessin de case, l'index du hero porte une flèche.
-- Le relevé devient collant en bas d'écran dès la première case ; les matières cochées pré-remplissent l'objet du formulaire (sessionStorage, rien n'est envoyé).
+- Le relevé devient collant en bas d'écran dès la première case ; les matières cochées pré-remplissent l'objet du formulaire (sessionStorage, rien n'est envoyé). Les cases cochées (rang dans `constat-cases`) sont recochées au retour sur l’accueil, croix et relevé compris ; les Mentions décrivent ce stockage.
 - Case cochée : fond papier derrière la phrase (le soulignement est réservé aux liens). Taux horaire au niveau d'un intertitre.

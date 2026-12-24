@@ -7,6 +7,7 @@ import { onPage, onScroll, ease, prefersReducedMotion } from '../engine';
 
 const VIDE = 'Aucune case cochée. Vous pouvez aussi appeler sans rien cocher.';
 const CLE = 'constat-matieres';
+const CLE_CASES = 'constat-cases'; // rang des cases cochées, pour les recocher au retour
 const OFFSET = 1.05; // pathLength 1 + cap rond : 1,05 masque tout le trait
 // GSAP arrondit les valeurs en px (autoRound) : 1,05 deviendrait 1 et laisserait un point.
 gsap.defaults({ autoRound: false } as gsap.TweenVars);
@@ -94,11 +95,12 @@ export function constat() {
     const form = document.querySelector<HTMLFormElement>('[data-constat]');
     const sortie = form?.querySelector<HTMLElement>('[data-releve]');
     if (form && sortie) {
+      const cases = () => [...form.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
       const maj = (anime: boolean) => {
         const cochees = [...form.querySelectorAll<HTMLInputElement>('input:checked')];
         const noms = [...new Set(cochees.map((i) => i.dataset.matiere))];
         const texte = cochees.length
-          ? `${cochees.length} ${cochees.length > 1 ? 'cases cochées' : 'case cochée'} : ${noms.join(', ')}. Dites-le simplement au téléphone.`
+          ? `${cochees.length} ${cochees.length > 1 ? 'cases cochées' : 'case cochée'} : ${noms.join(', ')}. Dites-le au téléphone.`
           : VIDE;
         if (sortie.textContent === texte) return;
         sortie.textContent = texte;
@@ -111,13 +113,23 @@ export function constat() {
         maj(true);
         // Matières cochées reportées dans le formulaire de rendez-vous : reste dans l'onglet, rien n'est envoyé.
         const noms = [...new Set([...form.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.dataset.matiere))];
+        const rangs = cases().flatMap((i, n) => (i.checked ? [n] : []));
         try {
-          if (noms.length) sessionStorage.setItem(CLE, noms.join(', '));
-          else sessionStorage.removeItem(CLE);
+          if (noms.length) {
+            sessionStorage.setItem(CLE, noms.join(', '));
+            sessionStorage.setItem(CLE_CASES, JSON.stringify(rangs));
+          } else {
+            sessionStorage.removeItem(CLE);
+            sessionStorage.removeItem(CLE_CASES);
+          }
         } catch { /* stockage refusé : le formulaire reste vide */ }
       };
-      // L'état restauré par le navigateur (retour arrière) est redessiné sans animation.
-      form.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((i) => tracer(i, false));
+      // Au retour sur la page, les cases gardées dans l'onglet sont recochées, puis redessinées sans animation.
+      try {
+        const rangs: unknown = JSON.parse(sessionStorage.getItem(CLE_CASES) ?? 'null');
+        if (Array.isArray(rangs)) cases().forEach((i, n) => { i.checked = rangs.includes(n); });
+      } catch { /* stockage refusé : on garde l'état du navigateur */ }
+      cases().forEach((i) => tracer(i, false));
       maj(false);
       form.addEventListener('change', change);
       nettoyages.push(() => form.removeEventListener('change', change));
