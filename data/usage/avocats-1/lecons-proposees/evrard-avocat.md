@@ -1,0 +1,1 @@
+- 2026-12-24 recherche : site E-net avec satellites par matière (liens externes de l'accueil) : les lire, ils portent la matière et les horaires ; y ignorer les avis ; un « portrait » du client peut être une image de banque (le regarder) ; vérifier à la BCE si une SRL récente double la personne physique.
