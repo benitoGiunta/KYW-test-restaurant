@@ -35,7 +35,7 @@ export const matieres: Matiere[] = [
     id: 'penal', nom: 'Droit pénal', court: 'Pénal', // penal.html
     resume: 'Contraventions, délits et crimes, à tous les stades de la procédure.',
     texte: [
-      'Le droit pénal est une matière éminemment sensible, où les enjeux sont particulièrement importants.',
+      'Le droit pénal est une matière sensible, où les enjeux sont importants.',
       'J’assure votre défense si vous êtes cité à comparaître devant les juridictions pénales : Tribunal correctionnel, Tribunal de l’application des peines, Cour d’appel.',
       'Je traite également les phases d’information et d’instruction du dossier, notamment en vous assistant lors des interrogatoires devant les services de police et les juges d’instruction (procédure Salduz) et devant les juridictions d’instruction : chambre du conseil et chambre des mises en accusation.',
       'Je vous assiste également si vous souhaitez vous constituer partie civile, parce que vous estimez subir un dommage du fait d’une infraction (vol, violences, menaces), à tous les stades de la procédure.',
@@ -48,8 +48,8 @@ export const matieres: Matiere[] = [
     id: 'famille', nom: 'Droit de la famille', court: 'Famille', // famille.html + accueil
     resume: 'Divorce, garde d’enfant, succession, jeunesse.',
     texte: [
-      'Je pratique avec passion le droit de la famille et de la jeunesse.',
-      'L’intervention de l’avocat en ces matières est bien souvent essentielle pour, selon les cas, dégager des accords profitables à tous, ou porter la voix d’un père, d’une mère ou de grands-parents face à une situation vécue comme injuste.',
+      'Je pratique le droit de la famille et de la jeunesse.',
+      'L’intervention de l’avocat en ces matières sert souvent, selon les cas, à dégager des accords profitables à tous ou à porter la voix d’un père, d’une mère ou de grands-parents face à une situation vécue comme injuste.',
       'J’interviens devant toutes les juridictions compétentes, ainsi que devant le Service de l’aide à la jeunesse (SAJ) et le Service de la protection de la jeunesse (SPJ).',
     ],
     situations: ['Divorce', 'Garde d’enfant', 'Succession', 'Famille et jeunesse'],
@@ -60,7 +60,7 @@ export const matieres: Matiere[] = [
     resume: 'Voisinage, factures impayées, contrat de bail.',
     texte: [
       'Problème de voisinage, factures impayées, problème de contrat de bail : je vous assiste à tous les stades de la procédure, de la mise en demeure jusqu’au procès.',
-      'J’interviens également à vos côtés lors des vues des lieux et peux me rendre sur place avant toute procédure, afin de vous conseiller sur l’opportunité d’introduire ou non une action.',
+      'J’interviens également lors des vues des lieux et peux me rendre sur place avant toute procédure, afin de vous conseiller sur l’opportunité d’introduire ou non une action.',
     ],
     situations: ['Problèmes de voisinage', 'Factures impayées', 'Contrat de bail', 'Contestation de facture'],
     lieux: ['Sur place, avant toute procédure', 'La mise en demeure', 'La vue des lieux', 'Le procès'],
@@ -150,5 +150,5 @@ export const aide = { // aide.html (seuils de 2017 non repris)
 
 export const paroles = {
   ecoute: 'Je mets l’écoute au centre de ma pratique professionnelle.',
-  suite: 'Il m’apparaît essentiel de prendre le temps de discuter et de comprendre les enjeux de chaque dossier, les demandes et les envies du client, le tout en respectant le principe cardinal de l’indépendance de l’avocat.',
+  suite: 'Je tiens à prendre le temps de discuter et de comprendre les enjeux de chaque dossier, les demandes et les envies du client, le tout en respectant le principe cardinal de l’indépendance de l’avocat.',
 };

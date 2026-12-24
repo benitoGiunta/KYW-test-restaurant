@@ -15,7 +15,7 @@ export const cabinet = {
   site: SITE,
 };
 
-export const accroche = 'À la recherche d’un avocat à Namur ?';
+export const accroche = 'Écrivez au cabinet pour demander un rendez-vous à Namur.';
 export const presentation = 'Avocat depuis 2009, je vous accompagne et assure la défense de vos intérêts devant toutes les juridictions francophones de Belgique.';
 export const ecoute = 'Je mets l’écoute au centre de ma pratique professionnelle. Il m’apparaît essentiel de prendre le temps de discuter et de comprendre les enjeux de chaque dossier, les demandes et les envies du client, le tout en respectant le principe cardinal de l’indépendance de l’avocat.';
 export const generaliste = 'Je me définis comme un avocat généraliste, avec plusieurs matières préférentielles : droit pénal, droit de la famille, droit des étrangers.';
@@ -27,7 +27,6 @@ export const matieres: Matiere[] = [
     id: 'droit-penal', court: 'Pénal', nom: 'Droit pénal', source: `${SITE}/penal.html`,
     situation: 'Vous êtes cité à comparaître devant les juridictions pénales, ou vous voulez vous constituer partie civile.',
     texte: [
-      'Le droit pénal est une matière éminemment sensible, où les enjeux sont particulièrement importants.',
       'J’assure votre défense si vous êtes cité à comparaître devant les juridictions pénales (Tribunal correctionnel, Tribunal de l’application des peines, Cour d’appel).',
       'Je traite également les phases d’information et d’instruction du dossier, notamment en vous assistant lors des interrogatoires devant les services de police et les juges d’instruction (procédure Salduz) et devant les juridictions d’instruction (chambre du conseil et chambre des mises en accusation).',
       'Je vous assiste également si vous souhaitez vous constituer partie civile, parce que vous estimez subir un dommage du fait d’une infraction réprimée par la loi pénale (vol, violences, menaces), à tous les stades de la procédure.',
@@ -39,7 +38,7 @@ export const matieres: Matiere[] = [
     id: 'droit-famille', court: 'Famille', nom: 'Droit de la famille', source: `${SITE}/famille.html`,
     situation: 'Divorce, garde d’enfant, succession : porter la voix d’un père, d’une mère ou de grands-parents.',
     texte: [
-      'Je pratique avec passion le droit de la famille et de la jeunesse.',
+      'Je pratique le droit de la famille et de la jeunesse.',
       'L’intervention de l’avocat en ces matières est bien souvent essentielle pour, selon les cas, dégager des accords profitables à tous, ou porter la voix d’un père, d’une mère ou de grands-parents face à une situation vécue comme injuste.',
       'J’interviens devant toutes les juridictions compétentes.',
     ],
@@ -49,7 +48,7 @@ export const matieres: Matiere[] = [
     id: 'circulation-routiere', court: 'Circulation', nom: 'Droit de la circulation routière', source: `${SITE}/circulation.html`,
     situation: 'Vous êtes cité devant le Tribunal de police, ou vous êtes victime d’un accident de la route.',
     texte: [
-      'Vous êtes cité devant le Tribunal de police pour un excès de vitesse, pour avoir conduit en état d’ivresse, pour avoir grillé un feu rouge ?',
+      'Vous êtes cité devant le Tribunal de police pour un excès de vitesse, une conduite en état d’ivresse ou un feu rouge grillé.',
       'J’assure votre défense en prenant préalablement contact avec votre assurance, laquelle comprend souvent une protection juridique qui peut prendre en charge vos frais d’avocat.',
       'Vous êtes victime d’un accident de la route : je vous assiste dans la procédure d’indemnisation de votre dommage.',
     ],
@@ -69,7 +68,7 @@ export const matieres: Matiere[] = [
     situation: 'Problème de voisinage, factures impayées, contrat de bail.',
     texte: [
       'Je vous assiste à tous les stades de la procédure, de la mise en demeure jusqu’au procès.',
-      'J’interviens également à vos côtés lors des vues des lieux et peux me rendre sur place préalablement à toute procédure afin de vous conseiller sur l’opportunité d’introduire ou non une action.',
+      'J’interviens également lors des vues des lieux et peux me rendre sur place préalablement à toute procédure afin de vous conseiller sur l’opportunité d’introduire ou non une action.',
     ],
     situations: ['Problèmes de voisinage', 'Factures impayées', 'Contrat de bail', 'De la mise en demeure au procès', 'Vues des lieux'],
   },
