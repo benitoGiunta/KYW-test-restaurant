@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import { cabinet, avocats } from '../data/site';
+const aide = avocats.filter((a) => a.aideJuridique).map((a) => `Me ${a.nom}`);
+const aideNoms = `${aide.slice(0, -1).join(', ')} et ${aide.at(-1)}`;
+---
+<Base title="Rendez-vous et accès" description="Prendre rendez-vous chez Wallaw : 081/21.32.21 ou 081/570.999. Rue Thémis 10/32 à Namur, accès par la rue des Bourgeois, cabinet accessible PMR.">
+  <div class="titre wrap grille">
+    <h1 data-split="lines" data-intro>Consultations sur rendez-vous</h1>
+    <p data-reveal="up" data-intro data-delay="0.2">Appelez ou écrivez directement à l’un des deux associés.</p>
+  </div>
+
+  <section class="bloc--serre wrap trait grille" aria-label="Appeler ou écrire">
+    {avocats.filter((a) => a.tel).map((a) => (
+      <div class="moitie">
+        <h2 data-split="lines">Me {a.prenom} {a.nom}</h2>
+        <p><a class="numero" href={a.telHref}>{a.tel}</a></p>
+        <p class="liens-seuls"><a href={`mailto:${a.email}`}>{a.email}</a></p>
+      </div>
+    ))}
+  </section>
+
+  <section class="bloc wrap trait grille" id="acces" aria-labelledby="h-acces">
+    <div class="cote">
+      <h2 data-split="lines" id="h-acces">Venir au cabinet</h2>
+      <address>{cabinet.rue}<br />{cabinet.cp} {cabinet.localite}</address>
+      <p class="liens-seuls"><a href={cabinet.plan} rel="noopener">Ouvrir le plan</a></p>
+    </div>
+    <div class="large">
+      <ol class="chemin">
+        <li>Accédez par la rue des Bourgeois.</li>
+        <li>Dans la rue Thémis, prenez l’allée piétonne à droite de l’accès de l’Interparking «&nbsp;Casernes-Palais de Justice&nbsp;».</li>
+        <li>Au bâtiment B, prenez la 2e porte à votre droite : un grand «&nbsp;10&nbsp;» figure au bas de la porte d’entrée vitrée.</li>
+      </ol>
+      <p>Cabinet accessible aux personnes à mobilité réduite. Centre-ville, parking public souterrain.</p>
+    </div>
+  </section>
+
+  <section class="bloc--serre wrap trait grille" aria-labelledby="h-aide">
+    <h2 data-split="lines" class="cote" id="h-aide">Aide juridique</h2>
+    <div class="large">
+      <p>L’aide juridique de première ligne donne de premiers conseils, gratuitement. En deuxième ligne, le Bureau d’aide juridique (BAJ) de Namur désigne un avocat ; cette aide est gratuite ou partiellement gratuite selon les revenus.</p>
+      <p>{aideNoms} interviennent dans le cadre de l’aide juridique.</p>
+      <p class="liens-seuls"><a href="https://avocats.be/aide-juridique" rel="noopener">Conditions de l’aide juridique sur avocats.be</a></p>
+    </div>
+  </section>
+
+  <section class="bloc wrap trait grille" aria-labelledby="h-ecrire">
+    <h2 data-split="lines" class="cote" id="h-ecrire">Préparer un e-mail</h2>
+    <div class="large">
+      <form class="formulaire" method="post" action={`mailto:${cabinet.email}`} data-mail>
+        <p>Le message s’adresse à Me Steinier.</p>
+        <div><label for="f-nom">Nom et prénom</label><input id="f-nom" name="nom" type="text" autocomplete="name" required /></div>
+        <div><label for="f-tel">Téléphone</label><input id="f-tel" name="tel" type="tel" autocomplete="tel" required /></div>
+        <div><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required /></div>
+        <fieldset>
+          <legend>Comment souhaitez-vous être recontacté&nbsp;?</legend>
+          <label><input type="radio" name="reponse" value="par téléphone" checked /> Par téléphone</label>
+          <label><input type="radio" name="reponse" value="par e-mail" /> Par e-mail</label>
+        </fieldset>
+        <div><label for="f-objet">Objet de votre demande, en quelques mots</label><textarea id="f-objet" name="objet" rows="4" required></textarea></div>
+        <p class="mise-en-garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+        <noscript><p>Pour écrire, utilisez l’adresse <a href={`mailto:${cabinet.email}`}>{cabinet.email}</a> ou appelez le <a class="num" href={cabinet.telHref}>{cabinet.tel}</a>.</p></noscript>
+        <div><button class="btn btn--plein" type="submit" disabled>Ouvrir mon e-mail</button></div>
+      </form>
+    </div>
+  </section>
+</Base>

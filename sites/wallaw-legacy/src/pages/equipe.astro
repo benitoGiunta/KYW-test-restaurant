@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import { u, avocats } from '../data/site';
+---
+<Base titre="Équipe, Wallaw avocats à Namur" description="Les avocats du cabinet Wallaw : parcours, formation et matières pratiquées." path="equipe/">
+  <section class="titre">
+    <div class="container">
+      <h1>L’équipe</h1>
+      <ul class="sommaire">
+        {avocats.map((a) => <li><a href={`#${a.id}`}>{a.nom}</a></li>)}
+      </ul>
+    </div>
+  </section>
+  {avocats.map((a, i) => (
+    <section class:list={['fiche', { 'fiche--bande': i % 2 === 1 }]} id={a.id} aria-labelledby={`t-${a.id}`}>
+      <div class="container fiche__grille">
+        <figure class="portrait">
+          <img src={u(`photos/${a.photo}.webp`)} alt={`Portrait de ${a.nom}`} width="373" height="559" loading={i ? 'lazy' : 'eager'} />
+        </figure>
+        <div class="fiche__texte">
+          <h2 id={`t-${a.id}`}>{a.nom}</h2>
+          <p class="lead">{a.titre}{a.collaboratif && <Fragment>. {a.collaboratif}.</Fragment>}</p>
+          <p>{a.barreau}. {a.inscription} {a.naissance}</p>
+          {a.ligne && (
+            <p class="fiche__contact">
+              <a class="num" href={a.ligne.href}>{a.ligne.tel}</a>
+              <a href={`mailto:${a.ligne.email}`}>{a.ligne.email}</a>
+            </p>
+          )}
+          <h3>Matières</h3>
+          <ul class="liste liste--deux">
+            {a.matieres.map((m) => <li>{m}</li>)}
+          </ul>
+          <h3>Formation</h3>
+          <ul class="liste">
+            {a.formation.map((f) => <li>{f}</li>)}
+          </ul>
+          {a.parcours.length > 0 && (
+            <details class="parcours">
+              <summary>Mandats et parcours</summary>
+              <ul class="liste">
+                {a.parcours.map((p) => <li>{p}</li>)}
+              </ul>
+            </details>
+          )}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>

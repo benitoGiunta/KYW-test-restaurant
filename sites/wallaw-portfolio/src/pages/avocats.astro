@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Empile from '../components/Empile.astro';
+import Photo from '../components/Photo.astro';
+import { avocats, familles, cabinet } from '../data/site';
+import { u } from '../lib/url';
+// Matières groupées par famille (les familles de la page Matières).
+const matieresDe = (id: string) => familles.map((f) => ({ id: f.id, titre: f.titre, noms: f.matieres.filter((m) => (m.avocats as string[]).includes(id)).map((m) => m.nom) })).filter((f) => f.noms.length > 0);
+---
+<Base title="Avocats" description="Parcours et matières de Karl Steinier, Céline Leblanc, Charline Bothy et Alix Embrechts, avocats de Wallaw à Namur.">
+  <Empile titre="Les avocats" lignes={['Les', 'avocats']} />
+  <section class="section section--blanc">
+    <div class="grille">
+      {avocats.map((a, i) => (
+        <article class="fiche plein" id={a.id}>
+          <div class="fiche__tete">
+            <span class="fiche__photo trame" data-reveal={i > 0 ? 'clip' : undefined}><Photo src={a.photo} alt={`Portrait de ${a.nom}`} critical={i === 0} /></span>
+          </div>
+          <div class="fiche__corps">
+            <h2>{a.nom}</h2>
+            <p>{a.titre} au barreau de {cabinet.barreau}, inscription en {a.inscription.replace('1er octobre 2022', 'octobre 2022')}.</p>
+            {a.agrement && <p><strong>{a.agrement}.</strong></p>}
+            {a.telephone && <p class="coords"><a class="link seul" href={`tel:${a.tel}`}>{a.telephone}</a><a class="link seul" href={`mailto:${a.email}`}>{a.email}</a></p>}
+            <h3>Matières</h3>
+            <ul class="liste-nue filets groupes">{matieresDe(a.id).map((f) => <li><a class="link seul" href={u('/matieres/') + '#' + f.id}>{f.titre}</a><p>{f.noms.join(' · ')}</p></li>)}</ul>
+            <h3>Formation</h3>
+            <ul>{a.formation.map((f) => <li>{f}</li>)}</ul>
+            {a.fonctions.length > 0 && <><h3>Parcours et mandats</h3><ul>{a.fonctions.map((f) => <li>{f}</li>)}</ul></>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

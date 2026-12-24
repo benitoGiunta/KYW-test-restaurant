@@ -1,0 +1,65 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { avocats, presentation, signe, charte, libelleMatiere } from '../data/site';
+import steinier from '../assets/photos/steinier.png';
+import leblanc from '../assets/photos/leblanc.png';
+import bothy from '../assets/photos/bothy.png';
+import embrechts from '../assets/photos/embrechts.png';
+import toge from '../assets/photos/toge.jpg';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const portraits: Record<string, ImageMetadata> = { 'karl-steinier': steinier, 'celine-leblanc': leblanc, 'charline-bothy': bothy, 'alix-embrechts': embrechts };
+---
+<Base title="Le cabinet" description="Le cabinet Wallaw à Namur : Karl Steinier, Céline Leblanc, Charline Bothy et Alix Embrechts, leurs matières, leur formation et leur parcours.">
+  <div class="titre wrap grille">
+    <h1 data-split="lines" data-intro>Wallonie et Law, à Namur</h1>
+    <p data-reveal="up" data-intro data-delay="0.2">{presentation.accroche}</p>
+  </div>
+
+  <section class="bloc sur-brun wrap" aria-labelledby="h-signe">
+    <h2 data-split="lines" id="h-signe">Ce que dit notre signe</h2>
+    <dl class="signe">
+      {signe.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="bloc--serre wrap grille enonce">
+    <h2 data-split="lines">Prévenir, puis accompagner</h2>
+    <div>
+      <p>{presentation.prevention}</p>
+      <p>{presentation.terme}</p>
+    </div>
+  </section>
+
+  {avocats.map((a) => (
+    <article class="fiche wrap grille" id={a.id}>
+      <div class="fiche__portrait">
+        <Picture src={portraits[a.id]} formats={['avif', 'webp']} fallbackFormat="webp" widths={[320, 373]} sizes="(max-width: 62rem) 90vw, 23rem" alt={`Portrait ${/^[AEIOUÉÈ]/.test(a.prenom) ? 'd’' : 'de '}${a.prenom} ${a.nom}`} />
+      </div>
+      <div class="fiche__texte">
+        <h2 data-split="lines">{a.prenom} {a.nom}</h2>
+        <p>{a.titre} au barreau de Namur-Dinant. {a.inscription}. Langue : français.</p>
+        {a.agrements.map((g) => <p>{g}.</p>)}
+        {a.aideJuridique && <p>Intervient dans le cadre de l’aide juridique.</p>}
+        {a.tel && <p class="liens-seuls"><a class="num" href={a.telHref}>{a.tel}</a> <a href={`mailto:${a.email}`}>{a.email}</a></p>}
+        <h3>Matières</h3>
+        <ul class="fiche__matieres">
+          {a.matieres.map((id) => <li><a href={`${b}matieres/#${id}`}>{libelleMatiere(a, id)}</a></li>)}
+        </ul>
+        <h3>Formation</h3>
+        <ul>{a.formation.map((f) => <li>{f}</li>)}</ul>
+        {a.parcours.length > 0 && <Fragment><h3>Mandats et parcours</h3><ul>{a.parcours.map((f) => <li>{f}</li>)}</ul></Fragment>}
+      </div>
+    </article>
+  ))}
+
+  <section class="bloc wrap trait grille charte" aria-labelledby="h-charte">
+    <div class="charte__texte">
+      <h2 data-split="lines" id="h-charte">La charte de l’avocat</h2>
+      <ul>{charte.map((c) => <li>{c}</li>)}</ul>
+    </div>
+    <figure>
+      <Picture src={toge} formats={['avif', 'webp']} fallbackFormat="webp" widths={[274]} alt="Toge et rabat suspendus à côté d’une vitre portant le nom du cabinet" />
+    </figure>
+  </section>
+</Base>
