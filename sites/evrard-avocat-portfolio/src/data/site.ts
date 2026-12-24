@@ -49,7 +49,7 @@ export const site = {
     { titre: 'Accidents consécutifs à un vice de la voirie en Wallonie : qui est responsable ?', url: 'https://www.victime-accident.be/page/accident-vice-voirie-route-responsabilite-dommage-materiel-prejudice-corporel-avocat-wallonie.html' },
   ],
   mentions: {
-    deontologie_url: 'https://avocats.be',
+    deontologie_url: 'https://avocats.be/deontologie',
   },
 };
 
@@ -89,9 +89,6 @@ export const messages: Message[] = [
 export const description = 'Avocats Evrard, à Assesse et à Namur : Maître Olivier Evrard, droit de la circulation routière, défense au tribunal de police et indemnisation des victimes.';
 export const dimensions: Record<string, { largeur: number; hauteur: number }> = {
   'photos/namur-nuit.webp': { largeur: 1600, hauteur: 640 },
-  'photos/route.webp': { largeur: 1600, hauteur: 960 },
-  'photos/casque-velo.webp': { largeur: 1600, hauteur: 960 },
-  'photos/vehicule.webp': { largeur: 1600, hauteur: 960 },
   'photos/logo-clair.png': { largeur: 480, hauteur: 111 },
 };
 export const enLocal = (tel: string) => tel.replace(/^\+32\s?/, '0');

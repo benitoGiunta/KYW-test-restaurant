@@ -9,7 +9,7 @@
 - Hero : Index, titre à gauche, deux panneaux à droite.
 - Signature : les portes d'origine deviennent des panneaux de direction sur un poteau.
 - Sections (accueil) : cabinet, tribunal de police (rangées), cinq étapes (route numérotée), autres matières, lieux et horaires, appel.
-- Material : photos du site du cabinet (route, casque et vélo, Namur de nuit) ; véhicule accidenté et portrait de banque écartés.
+- Material : photos du site du cabinet (route, casque et vélo, Namur de nuit) ; véhicule accidenté et portrait de banque écartés. Correction 1 (24/12) : photos de banque route et casque/vélo retirées ; seule Namur de nuit reste.
 - Comp : 2, c2 (comp.md). Draw fe156c, refusés : Conversational FAQ, search-led bar, mast, sticky booking bar, Switcher de menu (shape et nav conservées, pas de réservation en ligne).
 
 ## Approche
