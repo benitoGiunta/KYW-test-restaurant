@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import Gens from '../../components/Gens.astro';
+import Plan from '../../components/Plan.astro';
+import { u, cabinet, tel, matieres, avocat } from '../../data/site';
+export const getStaticPaths = () => matieres.map((m) => ({ params: { slug: m.slug }, props: { m } }));
+const { m } = Astro.props;
+---
+<Base titre={m.nom.length > 30 ? `${m.nom}, ${cabinet}` : `${m.nom} à Namur, ${cabinet}`} description={`${m.nom}. ${m.court}`} path="nos-specialites/">
+  <section class="entete"><div class="container"><a class="fil" href={u('nos-specialites/')}>Toutes les matières</a><h1>{m.nom}</h1><p class="lead">{m.court}</p></div></section>
+  <section class="section">
+    <div class="container split">
+      <div class="prose">
+        {m.texte.map((p) => <p>{p}</p>)}
+        <div class="actions"><a class="btn btn--plein" href={tel.href}>Appeler le {tel.txt}</a><a class="btn" href={`${u('contact/')}?matiere=${m.slug}`}>Écrire au cabinet</a></div>
+      </div>
+      <ul class="liste">{m.liste.map((l) => <li>{l}</li>)}</ul>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="head"><h2>{m.avocats.length > 1 ? 'Les avocats de cette matière' : 'L’avocat de cette matière'}</h2></div>
+      <Gens liste={m.avocats.map(avocat)} />
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="head"><h2>Toutes les matières du cabinet</h2></div>
+      <Plan courant={m.slug} repere={true} />
+    </div>
+  </section>
+</Base>

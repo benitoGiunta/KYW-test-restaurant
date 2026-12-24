@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import Tete from '../../components/Tete.astro';
+import Vignette from '../../components/Vignette.astro';
+import { matieres, avocatsDe, nomComplet, cabinet, telHref, type Matiere } from '../../data/site';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: Matiere };
+const i = matieres.findIndex((x) => x.id === m.id);
+const avant = matieres[(i + matieres.length - 1) % matieres.length];
+const apres = matieres[(i + 1) % matieres.length];
+---
+<Base title={m.nom} description={`${m.resume} ${cabinet.nom}, Namur.`}>
+  <Tete titre={m.nom} ton={m.ton} scene={m.scene} alt={m.alt}>
+    <p class="chapo">{m.resume}</p>
+    <div class="actions">
+      <a class="btn btn--plein" href={u(`/rendez-vous/?matiere=${m.id}`)}>Rendez-vous pour cette matière</a>
+      <a class="btn" href={telHref()}>Appeler le {cabinet.telephone}</a>
+    </div>
+  </Tete>
+
+  <section class="panneau panneau--sombre bloc bloc--deux" aria-labelledby="t-situations">
+    <div>
+      <h2 class="titre titre--l" id="t-situations">Ce que recouvre la matière</h2>
+      {m.texte.map((t) => <p>{t}</p>)}
+    </div>
+    <ul class="situations">{m.situations.map((s) => <li>{s}</li>)}</ul>
+  </section>
+
+  <section class="panneau panneau--pale bloc" aria-labelledby="t-avocats">
+    <h2 class="titre titre--l" id="t-avocats">Avocats de la matière</h2>
+    <ul class="bandes bandes--mini">
+      {avocatsDe(m.id).map((a) => (
+        <li><Vignette id={a.id} /><span>{nomComplet(a)}<small>{a.role}</small><a class="link" href={u(`/avocats/#${a.id}`)}>Sa fiche<span class="sr"> : {nomComplet(a)}</span></a></span></li>
+      ))}
+    </ul>
+  </section>
+
+  <nav class="voisines" aria-label="Autres matières">
+    <a href={u(`/matieres/${avant.id}/`)}><small>Matière précédente</small>{avant.nom}</a>
+    <a href={u(`/matieres/${apres.id}/`)}><small>Matière suivante</small>{apres.nom}</a>
+  </nav>
+</Base>

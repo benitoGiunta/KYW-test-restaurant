@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import { avocats, matieres, barreau, cabinet } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base titre="Le cabinet et ses avocats"
+  description="Fondé en 1980 par Maître Gaëtan Goisse, installé rue Pépin 26 à Namur depuis 1991 : les quatre avocats du cabinet, leur parcours et leurs matières.">
+  <div class="wrap grille tete">
+    <h1 class="display">Le cabinet</h1>
+    <p class="chapo">La devise du cabinet : « Être conseillé avant évite le procès après. »</p>
+    <div class="actions"><a class="btn btn--plein" href={u('rendez-vous/')}>Prendre rendez-vous</a></div>
+  </div>
+  <section class="wrap" aria-labelledby="histoire">
+    <h2 id="histoire" class="h3">Trois adresses depuis {cabinet.fonde}</h2>
+    <ol class="etapes">
+      <li class="f-blanc" data-reveal="clip"><strong>Gembloux</strong>Maître Gaëtan Goisse fonde le cabinet en 1980.</li>
+      <li class="f-pre" data-reveal="clip" data-delay="0.06"><strong>Jambes</strong>Le cabinet s’y installe ensuite.</li>
+      <li class="f-colza" data-reveal="clip" data-delay="0.12"><strong>Namur, rue Pépin 26</strong>Depuis 1991. Maître Vincent Lamal a rejoint le cabinet comme associé : l’association Goisse-Lamal date de 2005.</li>
+    </ol>
+  </section>
+  <div class="wrap bloc">
+    {avocats.map((a) => (
+      <section class="grille fiche" id={a.id} aria-labelledby={`n-${a.id}`}>
+        <div class="fiche__photo" data-reveal="clip"><Portrait id={a.id} alt={a.alt} sizes="(min-width: 801px) 32vw, 90vw" /></div>
+        <div class="fiche__corps">
+          <h2 id={`n-${a.id}`} class="h2" data-split="lines">{a.prenom} {a.nom}</h2>
+          <p class="chapo">{a.titre}</p>
+          <div class="prose" style="margin-top: var(--s-s)">{a.bio.map((b) => <p>{b}</p>)}</div>
+          <dl>
+            <dt>Barreau</dt><dd>{barreau.replace('barreau de ', '')}. {a.serment}.</dd>
+            <dt>Matières</dt>
+            <dd>{matieres.filter((m) => m.avocats.includes(a.id)).map((m, i) => <Fragment>{i > 0 && ', '}<a class="lien-texte" href={u(`matieres/#${m.id}`)} style="text-decoration:underline;text-underline-offset:.2em">{m.nom}</a></Fragment>)}</dd>
+            <dt>Formation</dt><dd>{a.formation.map((f) => <span style="display:block">{f}</span>)}</dd>
+            <dt>Langue</dt><dd>{cabinet.langue}</dd>
+            {a.aide && <Fragment><dt>Aide juridique</dt><dd>Maître {a.prenom} {a.nom} accepte l’aide juridique.</dd></Fragment>}
+            <dt>E-mail</dt><dd><a class="lien" href={`mailto:${a.email}`}>{a.email}</a></dd>
+          </dl>
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>

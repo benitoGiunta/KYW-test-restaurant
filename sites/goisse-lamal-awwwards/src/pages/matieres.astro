@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Bornes from '../components/Bornes.astro';
+import { cabinet, matieres, avocat, tel } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base titre="Matières"
+  description="Bail à ferme, droit rural, successions, droits réels immobiliers, droit civil, familial et pénal : les matières du cabinet et les avocats concernés.">
+  <div class="wrap grille tete">
+    <h1 class="display">Sept matières</h1>
+    <p class="chapo">Le bail à ferme d’abord, puis le droit rural, les successions, les biens, la famille, le droit civil et le droit pénal.</p>
+    <div class="actions"><a class="btn btn--plein" href={u('rendez-vous/')}>Prendre rendez-vous</a></div>
+  </div>
+  <nav class="wrap" aria-label="Sommaire des matières">
+    <ul class="sommaire">{matieres.map((m) => <li class={`f-${m.fond}`}><a href={`#${m.id}`}>{m.nom}</a></li>)}</ul>
+  </nav>
+  <div class="wrap" style="margin-top: var(--s-m)">
+    {matieres.map((m) => (
+      <section class="grille matiere" id={m.id} aria-labelledby={`t-${m.id}`}>
+        <div class={`matiere__titre f-${m.fond}`}>
+          <h2 id={`t-${m.id}`}>{m.nom}</h2>
+          <p>{m.court}</p>
+          <Bornes />
+        </div>
+        <div class="matiere__corps" data-reveal="up">
+          <div class="prose">{m.texte.map((t) => <p>{t}</p>)}</div>
+          <ul class="matiere__liste">{m.liste.map((s) => <li>{s}</li>)}</ul>
+          <h3>Avocats concernés</h3>
+          <ul class="qui">{m.avocats.map((id) => <li><a class="lien" href={u(`cabinet/#${id}`)}>{avocat(id).prenom} {avocat(id).nom}</a></li>)}</ul>
+        </div>
+      </section>
+    ))}
+  </div>
+  <section class="bloc--serre trait-haut">
+    <div class="wrap grille">
+      <h2 class="h3 col-titre">Une question sur la matière</h2>
+      <p class="col-texte">Le cabinet répond au <a class="lien chiffres" href={tel(cabinet.tel)}>{cabinet.telAffiche}</a> ou par <a class="lien" href={`mailto:${cabinet.email}`}>e-mail</a>.</p>
+    </div>
+  </section>
+</Base>

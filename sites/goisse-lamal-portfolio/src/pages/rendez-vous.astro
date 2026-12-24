@@ -1,0 +1,54 @@
+---
+// Demande de rendez-vous : aucun envoi serveur, le formulaire prépare un e-mail. ?matiere=<id> préremplit la liste.
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import { cabinet, bureaux, matieres, adresseLigne, telHref } from '../data/site';
+---
+<Base title="Prendre rendez-vous" description={`Prendre rendez-vous avec ${cabinet.nom} : téléphone ${cabinet.telephone}, e-mail ou formulaire.`}>
+  <Tete titre="Prendre rendez-vous" ton="celadon" scene="rendez-vous" alt="Une personne téléphone depuis chez elle, l’agenda ouvert.">
+    <div class="actions">
+      <a class="btn btn--plein" href={telHref()}>Appeler le {cabinet.telephone}</a>
+      <a class="btn" href={`mailto:${cabinet.email}`}>Écrire un e-mail</a>
+    </div>
+    <p>{bureaux.map((b) => adresseLigne(b)).join(' · ')}</p>
+  </Tete>
+
+  <section class="panneau panneau--sombre bloc bloc--deux" aria-labelledby="t-form">
+    <div>
+      <h2 class="titre titre--l" id="t-form">Votre demande</h2>
+      <p>Indiquez la matière et l’objet de votre demande en quelques mots.</p>
+    </div>
+    <form class="form" data-rdv data-email={cabinet.email} method="post" action={`mailto:${cabinet.email}`}>
+      <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+      <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+      <label>Bureau <select name="bureau">{bureaux.map((b) => <option>{b.libelle.replace('Bureau de ', '')}</option>)}</select></label>
+      <label>Matière <select name="matiere">{matieres.map((m) => <option value={m.nom} data-id={m.id}>{m.nom}</option>)}<option>Je ne sais pas</option></select></label>
+      <label class="large">Objet de votre demande <textarea name="message" rows="4" required></textarea></label>
+      <p class="large garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+      <button class="btn btn--plein large" type="submit" disabled>Préparer l’e-mail</button>
+      <noscript><p class="large">Sans JavaScript, appelez le <a class="link" href={telHref()}>{cabinet.telephone}</a> ou écrivez à <a class="link" href={`mailto:${cabinet.email}`}>{cabinet.email}</a>.</p></noscript>
+    </form>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const id = new URLSearchParams(location.search).get('matiere');
+    const option = id && form.querySelector<HTMLOptionElement>(`option[data-id="${CSS.escape(id)}"]`);
+    if (option) option.selected = true;
+    const bouton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (bouton) bouton.disabled = false;
+    const libelles: Record<string, string> = { nom: 'Nom', telephone: 'Téléphone', bureau: 'Bureau', matiere: 'Matière', message: 'Objet' };
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      if (!form.reportValidity()) return;
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${libelles[k] ?? k} : ${v}`).join('\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>
