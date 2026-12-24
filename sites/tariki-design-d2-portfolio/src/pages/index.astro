@@ -1,0 +1,156 @@
+---
+import Base from '../layouts/Base.astro';
+import Flamme from '../components/Flamme.astro';
+import braises from '../assets/braises.jpg';
+import { baseline, typeCuisine, auFeu, formules, etapes, horaires, adresseLigne, telephone, telHref, reservationUrl, presse } from '../data/tariki';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const midi = formules[0];
+const voyage = formules[1];
+const article = presse[0];
+const dateArticle = new Date(article.date).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
+---
+<Base
+  page="accueil"
+  og="accueil"
+  title="Tariki · Cuisine levantine au feu de bois, Namur"
+  description="Grillades au charbon et mezzés à partager, rue de l'Ouvrage à Namur. Carte, horaires et réservation."
+>
+  <section class="hero feuille reperes" aria-labelledby="titre">
+    <i class="rep hg"></i><i class="rep hd"></i><i class="rep bg"></i><i class="rep bd"></i>
+    <div class="grille hero-grille">
+      <p class="label vertical hero-etiquette doux">{typeCuisine}</p>
+      <div class="hero-texte">
+        <h1 id="titre" class="display">{baseline}</h1>
+        <p class="hero-sous">Grillades au charbon, mezzés à partager. {adresseLigne}.</p>
+        <div class="hero-actions">
+          <a class="btn" href={reservationUrl} rel="noopener">Réserver une table <span class="fleche" aria-hidden="true">→</span></a>
+          <a class="btn-ligne" href={`${base}carte/`}>Voir la carte</a>
+        </div>
+      </div>
+      <div class="hero-flamme">
+        <Flamme src={braises} alt="Braises rougeoyantes et flammes sur le bois" widths={[360, 540, 720, 1080]} sizes="(max-width: 720px) 72vw, 34vw" priority vt position="58% 60%" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section feuille" aria-labelledby="feu">
+    <div class="section-tete">
+      <h2 id="feu" class="headline">{auFeu.categorie}</h2>
+      <a class="lien" href={`${base}carte/`}>Toute la carte</a>
+    </div>
+    <ul class="lignes trace">
+      {auFeu.plats.map((p) => (
+        <li class="ligne"><span class="nom">{p.nom}</span><span class="desc">{p.description}</span><span class="px chiffre">{p.prix}<small>€</small></span></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="nuit section chemin-bande" aria-labelledby="chemin">
+    <div class="feuille grille">
+      <div class="chemin-intro">
+        <p class="arabe chemin-ar" lang="ar" aria-hidden="true">طريقي</p>
+        <h2 id="chemin" class="headline">Tariki, « mon chemin »</h2>
+        <p class="doux">Un chemin commencé en Syrie, passé par le Liban, la Turquie et la Grèce, avant de trouver un foyer en Belgique.</p>
+        <p><a class="lien" href={`${base}chemin/`}>Lire le chemin</a></p>
+      </div>
+      <ol class="lignes etapes">
+        {etapes.map((e, i) => (
+          <li class="ligne etape num3"><span class="num chiffre doux">0{i + 1}</span><span class="nom">{e}</span>{i === etapes.length - 1 ? <span class="px">Namur</span> : <span class="px" aria-hidden="true"></span>}</li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section feuille formules" aria-labelledby="formules">
+    <h2 id="formules" class="sr-only">Formules</h2>
+    <div class="grille">
+      {[midi, voyage].map((f) => (
+        <article class="formule">
+          <p class="label doux">{f.quand}</p>
+          <p class="formule-prix chiffre" aria-hidden="true">{f.prix}<span>€</span></p>
+          <h3 class="title">{f.nom}<span class="sr-only"> : {f.prix} €{f.unite ? ` ${f.unite}` : ''}</span></h3>
+          {f.unite && <p class="small doux">{f.unite}</p>}
+          <ul class="formule-liste small">{f.composition.map((c) => <li>{c}</li>)}</ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section feuille pratique" aria-labelledby="pratique">
+    <div class="section-tete">
+      <h2 id="pratique" class="headline">Ouvert six jours</h2>
+      <a class="lien" href={`${base}infos/`}>Infos pratiques</a>
+    </div>
+    <div class="grille">
+      <table class="semaine">
+        <caption class="sr-only">Horaires d'ouverture</caption>
+        <thead><tr><th scope="col"><span class="sr-only">Jour</span></th><th scope="col" class="label doux">Midi</th><th scope="col" class="label doux">Soir</th></tr></thead>
+        <tbody>
+          {horaires.map((h) => (
+            <tr data-jour={h.idx}><th scope="row">{h.jour}</th>{h.ferme ? <td colspan="2" class="doux">Fermé</td> : <><td class="heure">{h.midi ?? '—'}</td><td class="heure">{h.soir}</td></>}</tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="pratique-contact">
+        <p class="title">{adresseLigne}</p>
+        <p><a class="lien chiffre" href={telHref}>{telephone}</a></p>
+        <p class="presse small doux">Cité par <a class="lien inline" href={article.url} rel="noopener">{article.media}</a> ({dateArticle}) parmi quatorze adresses recommandées à Namur.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Repère le jour courant dans le tableau (amélioration : sans script, le tableau reste complet).
+  const j = new Date().getDay();
+  document.querySelector(`.semaine tr[data-jour="${j}"]`)?.classList.add('aujourdhui');
+</script>
+
+<style>
+  .hero { margin-top: clamp(24px, 3vw, 40px); padding: clamp(20px, 3vw, 40px) 0 clamp(32px, 4vw, 56px); }
+  .hero-grille { align-items: center; row-gap: 32px; }
+  .hero-etiquette { grid-column: 1; align-self: start; justify-self: start; }
+  .hero-texte { grid-column: 2 / span 7; }
+  .hero-texte h1 { max-width: 12.5ch; font-size: clamp(3rem, 1.2rem + 6vw, 6.5rem); }
+  .hero-sous { margin-top: 24px; max-width: 34ch; font-size: 1.25rem; line-height: 1.5; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .hero-flamme { grid-column: 9 / span 4; padding-right: var(--reg); }
+  @media (max-width: 860px) {
+    .hero-etiquette { display: none; }
+    .hero-texte { grid-column: 1 / -1; }
+    .hero-flamme { grid-column: 2 / span 10; grid-row: 1; max-width: 360px; justify-self: center; width: 100%; }
+  }
+  @media (max-width: 720px) {
+    .hero-flamme { grid-column: 3 / span 8; max-width: 200px; }
+    .hero-sous { font-size: 1.125rem; }
+  }
+
+  .chemin-bande .grille { row-gap: 40px; align-items: start; }
+  .chemin-intro { grid-column: 1 / span 5; display: grid; gap: 18px; }
+  .chemin-ar { font-size: clamp(4rem, 2.5rem + 5vw, var(--text-arabic)); color: var(--color-on-night-accent); line-height: 1.1; justify-self: start; }
+  .etapes { grid-column: 7 / span 6; border-top-color: color-mix(in oklab, var(--color-on-night) 55%, var(--color-night)); }
+  .etape { grid-template-columns: 3rem minmax(0, 1fr) auto; }
+  .etape .nom { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+  .etape:last-child .nom { color: var(--color-on-night-accent); }
+  .etape .px { font-weight: 500; font-size: var(--text-small); }
+  .nuit .ligne::before { background: color-mix(in oklab, var(--color-on-night) 8%, var(--color-night)); }
+  @media (max-width: 860px) { .chemin-intro, .etapes { grid-column: 1 / -1; } }
+  @media (max-width: 720px) { .etape { grid-template-columns: 2.5rem minmax(0, 1fr) auto; } .etape .desc { display: none; } }
+
+  .formules .grille { row-gap: 48px; }
+  .formule { grid-column: span 6; border-top: 1.5px solid var(--color-rule); padding-top: 20px; display: grid; gap: 10px; align-content: start; }
+  .formule-prix { font-size: clamp(5rem, 3rem + 8vw, 10rem); font-weight: 850; letter-spacing: -0.05em; line-height: 0.85; color: var(--color-primary); margin: 8px 0 6px; }
+  .formule-prix span { font-size: 0.32em; font-weight: 700; letter-spacing: 0; margin-left: 0.08em; vertical-align: 0.95em; }
+  .formule-liste { display: grid; gap: 4px; margin-top: 6px; }
+  .formule-liste li::before { content: '— '; color: var(--color-ink-soft); }
+  @media (max-width: 720px) { .formule { grid-column: 1 / -1; } }
+
+  .semaine { grid-column: 1 / span 7; border-collapse: collapse; width: 100%; border-top: 1.5px solid var(--color-rule); }
+  .semaine th, .semaine td { text-align: left; padding: 12px 0; border-bottom: 1px solid var(--color-rule); font-weight: 400; }
+  .semaine tbody th { font-weight: 700; width: 34%; }
+  .semaine thead th { padding: 14px 0 10px; }
+  .semaine tr.aujourdhui th::after { content: ' · aujourd’hui'; font-weight: 500; color: var(--color-primary); }
+  .pratique-contact { grid-column: 9 / span 4; display: grid; gap: 14px; align-content: start; }
+  .presse { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--color-rule); }
+  @media (max-width: 860px) { .semaine, .pratique-contact { grid-column: 1 / -1; } .pratique-contact { margin-top: 32px; } }
+</style>

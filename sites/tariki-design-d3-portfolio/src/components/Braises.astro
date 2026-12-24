@@ -1,0 +1,28 @@
+---
+// Plaque de braises : 16:9 au-delà de 700 px, recadrage 4:5 centré sur la bûche en dessous.
+// Largeurs servies ≤ natives ; largeur affichée plafonnée à 1600 px (native / 1,2) par le CSS.
+import { getImage } from 'astro:assets';
+import large from '../assets/braises.jpg';
+import etroit from '../assets/braises-4x5.jpg';
+interface Props { alt: string; priority?: boolean; sizes: string; class?: string }
+const { alt, priority = false, sizes, class: cls = '' } = Astro.props;
+const set = async (src, widths, format) => {
+  const imgs = await Promise.all(widths.map((w) => getImage({ src, width: w, format, quality: 72 })));
+  return imgs.map((i, k) => `${i.src} ${widths[k]}w`).join(', ');
+};
+const lw = [960, 1440, 1920];
+const ew = [480, 864];
+const [lAvif, lWebp, eAvif, eWebp] = await Promise.all([
+  set(large, lw, 'avif'), set(large, lw, 'webp'), set(etroit, ew, 'avif'), set(etroit, ew, 'webp'),
+]);
+const fallback = await getImage({ src: large, width: 1440, format: 'jpg', quality: 74 });
+---
+<picture class={cls}>
+  <source media="(min-width: 700px)" type="image/avif" srcset={lAvif} sizes={sizes} width="1920" height="1080" />
+  <source media="(min-width: 700px)" type="image/webp" srcset={lWebp} sizes={sizes} width="1920" height="1080" />
+  <source type="image/avif" srcset={eAvif} sizes="100vw" width="864" height="1080" />
+  <source type="image/webp" srcset={eWebp} sizes="100vw" width="864" height="1080" />
+  <img src={fallback.src} width="1920" height="1080" alt={alt}
+    loading={priority ? 'eager' : 'lazy'} decoding={priority ? 'sync' : 'async'}
+    fetchpriority={priority ? 'high' : 'auto'} />
+</picture>

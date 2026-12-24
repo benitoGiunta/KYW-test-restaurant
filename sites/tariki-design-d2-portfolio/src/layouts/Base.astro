@@ -1,0 +1,94 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-tariki.png';
+import fontLatin from '../assets/fonts/schibsted-latin.woff2?url';
+import masque from '../assets/flamme-masque.png';
+import { nom, adresseLigne, telephone, telHref, email, reservationUrl, instagram, horaires, itineraireUrl } from '../data/tariki';
+
+interface Props { title: string; description: string; og: string; page: 'accueil' | 'carte' | 'chemin' | 'infos' }
+const { title, description, og, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const href = (p: string) => base + p;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogUrl = new URL(`${base}og/${og}.jpg`, Astro.site);
+const liens = [
+  { p: 'carte/', t: 'La carte', id: 'carte' },
+  { p: 'chemin/', t: 'Le chemin', id: 'chemin' },
+  { p: 'infos/', t: 'Infos', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr" style={`--masque:url(${masque.src})`}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#fcfaf7" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:site_name" content={nom} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${nom} : la flamme du logo découpée sur des braises`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href={href('favicon.png')} />
+  <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin />
+</head>
+<body data-page={page}>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <div class="feuille">
+      <a class="marque" href={base} aria-label={`${nom}, accueil`}>
+        <Image src={logo} alt="" width={130} height={120} densities={[1, 2]} loading="eager" />
+      </a>
+      <nav class="nav" aria-label="Principale">
+        <ul>
+          {liens.map((l) => (
+            <li><a class="lien-trace" href={href(l.p)} aria-current={page === l.id ? 'page' : undefined}>{l.t}</a></li>
+          ))}
+        </ul>
+        <a class="btn" href={reservationUrl} rel="noopener">Réserver</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="pied">
+    <div class="feuille grille">
+      <div class="col-a">
+        <h2 class="label">Adresse</h2>
+        <p>{adresseLigne}</p>
+        <p class="small"><a class="lien" href={itineraireUrl} rel="noopener">Itinéraire</a></p>
+      </div>
+      <div class="col-b">
+        <h2 class="label">Horaires</h2>
+        <dl class="horaires-mini">
+          {horaires.map((h) => (<><dt>{h.jour}</dt><dd class="heure">{h.ferme ? 'Fermé' : [h.midi, h.soir].filter(Boolean).join(' · ')}</dd></>))}
+        </dl>
+      </div>
+      <div class="col-c">
+        <h2 class="label">Réserver</h2>
+        <p><a class="lien chiffre" href={telHref}>{telephone}</a></p>
+        <p><a class="lien" href={`mailto:${email}`}>{email}</a></p>
+        <p><a class="lien" href={reservationUrl} rel="noopener">Réservation en ligne</a></p>
+        <p><a class="lien" href={instagram} rel="noopener">Instagram</a></p>
+      </div>
+      <p class="bas"><span>{nom}, cuisine levantine au feu de bois</span><span>Namur</span></p>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+</body>
+</html>

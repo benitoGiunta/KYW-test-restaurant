@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import Flamme from '../../components/Flamme.astro';
+import feu from '../../assets/feu-de-camp.jpg';
+import { horaires, adresse, adresseLigne, telephone, telHref, email, reservationUrl, instagram, itineraireUrl } from '../../data/tariki';
+---
+<Base
+  page="infos"
+  og="infos"
+  title="Infos pratiques · Tariki, Namur"
+  description="Horaires, adresse et réservation de Tariki, rue de l'Ouvrage 2 à Namur. Ouvert du lundi au samedi, fermé le dimanche."
+>
+  <section class="infos-tete feuille reperes" aria-labelledby="titre">
+    <i class="rep hg"></i><i class="rep hd"></i><i class="rep bg"></i><i class="rep bd"></i>
+    <div class="grille">
+      <div class="it-texte">
+        <p class="label doux">Infos pratiques</p>
+        <h1 id="titre" class="display it-adresse">{adresse.rue}&nbsp;{adresse.numero}</h1>
+        <p class="title">{adresse.cp} {adresse.commune}</p>
+        <p><a class="lien" href={itineraireUrl} rel="noopener">Itinéraire vers Tariki</a></p>
+      </div>
+      <div class="it-flamme">
+        <Flamme src={feu} alt="Flammes d'un feu de bois dans la nuit" widths={[300, 460, 640]} sizes="(max-width: 720px) 36vw, 20vw" priority vt position="50% 64%" zoom={1.9} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section feuille" aria-labelledby="t-horaires">
+    <div class="grille">
+      <h2 id="t-horaires" class="headline h-titre">Horaires</h2>
+      <table class="semaine">
+        <caption class="sr-only">Horaires d'ouverture de Tariki</caption>
+        <thead><tr><th scope="col"><span class="sr-only">Jour</span></th><th scope="col" class="label doux">Midi</th><th scope="col" class="label doux">Soir</th></tr></thead>
+        <tbody>
+          {horaires.map((h) => (
+            <tr data-jour={h.idx}><th scope="row">{h.jour}</th>{h.ferme ? <td colspan="2" class="doux">Fermé</td> : <><td class="heure">{h.midi ?? '—'}</td><td class="heure">{h.soir}</td></>}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="braise-bande section" aria-labelledby="t-reserver">
+    <div class="feuille grille">
+      <div class="r-tete">
+        <h2 id="t-reserver" class="headline">Réserver</h2>
+        <p class="doux">Par téléphone ou par le module de réservation en ligne.</p>
+        <a class="btn" href={reservationUrl} rel="noopener">Réserver en ligne <span class="fleche" aria-hidden="true">→</span></a>
+      </div>
+      <ul class="lignes contacts">
+        <li class="ligne"><span class="num label">Téléphone</span><a class="nom lien chiffre" href={telHref}>{telephone}</a></li>
+        <li class="ligne"><span class="num label">Courriel</span><a class="nom lien" href={`mailto:${email}`}>{email}</a></li>
+        <li class="ligne"><span class="num label">Adresse</span><a class="nom lien" href={itineraireUrl} rel="noopener">{adresseLigne}</a></li>
+        <li class="ligne"><span class="num label">Instagram</span><a class="nom lien" href={instagram} rel="noopener">@tariki.restaurant</a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const j = new Date().getDay();
+  document.querySelector(`.semaine tr[data-jour="${j}"]`)?.classList.add('aujourdhui');
+</script>
+
+<style>
+  .infos-tete { margin-top: clamp(28px, 4vw, 56px); padding: clamp(28px, 4vw, 56px) 0; }
+  .infos-tete .grille { align-items: center; row-gap: 24px; }
+  .it-texte { grid-column: 1 / span 8; display: grid; gap: 16px; }
+  .it-adresse { max-width: 9ch; }
+  .it-flamme { grid-column: 10 / span 3; padding-right: var(--reg); }
+  @media (max-width: 720px) { .it-texte { grid-column: 1 / -1; } .it-flamme { grid-column: 8 / span 5; grid-row: 1; } }
+
+  .h-titre { grid-column: 1 / span 4; }
+  .semaine { grid-column: 5 / span 8; border-collapse: collapse; width: 100%; border-top: 1.5px solid var(--color-rule); font-size: 1.25rem; }
+  .semaine th, .semaine td { text-align: left; padding: 16px 0; border-bottom: 1px solid var(--color-rule); font-weight: 400; }
+  .semaine tbody th { font-weight: 760; width: 36%; }
+  .semaine thead th { padding: 14px 0 10px; font-size: var(--text-label); }
+  .semaine tr.aujourdhui th::after { content: ' · aujourd’hui'; font-weight: 500; color: var(--color-primary); font-size: var(--text-small); }
+  @media (max-width: 860px) { .h-titre, .semaine { grid-column: 1 / -1; } .h-titre { margin-bottom: 20px; } .semaine { font-size: 1.0625rem; } }
+
+  .braise-bande .grille { row-gap: 40px; }
+  .r-tete { grid-column: 1 / span 5; display: grid; gap: 18px; justify-items: start; align-content: start; }
+  .contacts { grid-column: 7 / span 6; }
+  .contacts .ligne { grid-template-columns: 8rem minmax(0, 1fr); }
+  .contacts .num { color: var(--color-on-night-accent); }
+  .contacts .nom { font-size: 1.25rem; justify-self: start; overflow-wrap: anywhere; }
+  .braise-bande .ligne::before { background: color-mix(in oklab, var(--color-on-night) 8%, var(--color-ember-deep)); box-shadow: none; }
+  @media (max-width: 860px) { .r-tete, .contacts { grid-column: 1 / -1; } }
+  @media (max-width: 720px) { .contacts .ligne { grid-template-columns: minmax(0, 1fr); row-gap: 4px; } .contacts .nom { grid-row: 2; grid-column: 1; } }
+</style>

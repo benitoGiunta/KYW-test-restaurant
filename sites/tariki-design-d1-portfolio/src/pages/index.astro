@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import AppelFinal from '../components/AppelFinal.astro';
+import Plat from '../components/Plat.astro';
+import braises from '../assets/braises.jpg';
+import feu from '../assets/feu.jpg';
+import logoNuit from '../assets/logo-nuit.png';
+import { donnees as d, lien, reservation, plat, prix } from '../lib/donnees.js';
+
+const tawook = plat('Au feu de bois', 'Tawook');
+const kefta = plat('Au feu de bois', 'Kefta');
+const magret = plat('Au feu de bois', 'Magret de canard');
+const partager = d.carte.find((c) => c.categorie === 'À partager').plats;
+const prixPartager = partager.map((p) => p.prix);
+const sandwichs = d.carte.find((c) => c.categorie.startsWith('Midi')).plats;
+const formule = d.menus.find((m) => m.nom === 'Formule midi');
+---
+<Base page="accueil" surNuit titre="Tariki — cuisine levantine au feu de bois, Namur" description="Tariki, à Namur : grillades au charbon et à flamme ouverte, mezzés à partager. Cuisine levantine au feu de bois.">
+  <section class="heros" aria-labelledby="heros-nom">
+    <Image src={braises} alt="Braises rougeoyantes et flammes sur le bois" widths={[640, 960, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" class="heros__photo photo" format="webp" quality={78} />
+    <div class="heros__texte">
+      <h1 id="heros-nom" class="heros__nom">
+        <Image src={logoNuit} alt="Tariki, cuisine levantine au feu de bois" widths={[160, 320, 403]} sizes="(max-width: 700px) 150px, 300px" loading="eager" class="heros__logo" format="webp" />
+      </h1>
+      <p class="heros__promesse">{d.baseline}</p>
+      <p class="heros__phrase">Grillades au charbon et à flamme ouverte, mezzés à partager, à Namur.</p>
+      <a class="bouton" href={reservation} rel="noopener">Réserver une table</a>
+    </div>
+  </section>
+
+  <section class="mot" aria-labelledby="mot-titre">
+    <p class="mot__arabe" lang="ar" dir="rtl" aria-hidden="true">طريقي</p>
+    <div class="mot__texte">
+      <h2 id="mot-titre">Un nom qui veut dire « mon chemin ».</h2>
+      <p>Un chemin commencé en Syrie, passé par le Liban, la Turquie et la Grèce, avant de trouver un foyer en Belgique. Après Bayti et Bayti le Comptoir, Tariki ouvre un nouveau chapitre, autour du feu.</p>
+      <a class="lien" href={lien('chemin/')}>Lire notre chemin</a>
+    </div>
+  </section>
+
+  <section class="feu" aria-labelledby="feu-titre">
+    <div class="feu__tete">
+      <h2 id="feu-titre">Au charbon, à flamme ouverte.</h2>
+      <p>Les grillades passent sur la braise, les mezzés se posent au milieu de la table et se partagent.</p>
+      <a class="lien" href={lien('carte/')}>Toute la carte</a>
+    </div>
+    <ul class="feu__liste liste-plats" aria-label="Quelques plats de la carte">
+      <Plat nom={tawook.nom} description={tawook.description} montant={tawook.prix} />
+      <Plat nom={kefta.nom} description={kefta.description} montant={kefta.prix} />
+      <Plat nom={magret.nom} description={magret.description} montant={magret.prix} />
+      <Plat nom="Mezzés à partager" description={partager.slice(0, 5).map((p) => p.nom).join(', ') + '…'} montant={`${prix(Math.min(...prixPartager)).replace('\u00a0€', '')} à ${prix(Math.max(...prixPartager))}`} />
+    </ul>
+  </section>
+
+  <section class="midi" aria-labelledby="midi-titre">
+    <div class="midi__inner">
+      <Image src={feu} alt="Feu de bois qui flambe dans la nuit" widths={[480, 720, 1024]} sizes="(max-width: 700px) 90vw, 440px" class="midi__photo photo" format="webp" quality={78} />
+      <div class="midi__texte">
+        <h2 id="midi-titre">Le midi, le feu de bois aussi.</h2>
+        <p>Du mercredi au samedi, un sandwich sorti du feu : {sandwichs.map((s) => s.nom).join(', ').replace(/, ([^,]*)$/, ' ou $1')}.</p>
+        <ul class="midi__prix">
+          <li><span class="midi__libelle">Le sandwich</span> <span class="midi__montant">{prix(sandwichs[0].prix)}</span></li>
+          <li><span class="midi__libelle">La formule</span> <span class="midi__montant">{prix(formule.prix)}</span></li>
+        </ul>
+        <p class="midi__note">La formule : un sandwich, un accompagnement (houmous, mutabal, salade fatoush ou batata harra) et une pièce de baklava.</p>
+      </div>
+    </div>
+  </section>
+
+  <AppelFinal />
+</Base>

@@ -1,0 +1,104 @@
+---
+import Base from '../../layouts/Base.astro';
+import Flamme from '../../components/Flamme.astro';
+import braises from '../../assets/braises.jpg';
+import { etapes, valeurs, presse } from '../../data/tariki';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const article = presse[0];
+const dateArticle = new Date(article.date).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' });
+const titreArticle = article.titre.split(' (')[0];
+const adresses = [
+  { nom: 'Bayti', note: 'Le foyer trouvé en Belgique, né de la gratitude.' },
+  { nom: 'Bayti le Comptoir', note: 'La deuxième adresse.' },
+  { nom: 'Tariki', note: 'Un nouveau chapitre, autour du feu.' },
+];
+const valeurTexte = (v: string) => v[0].toUpperCase() + v.slice(1);
+---
+<Base
+  page="chemin"
+  og="chemin"
+  title="Le chemin · Tariki, Namur"
+  description="Tariki veut dire « mon chemin » : de la Syrie à la Belgique, en passant par le Liban, la Turquie et la Grèce. Après Bayti et Bayti le Comptoir, un nouveau chapitre autour du feu."
+>
+  <section class="chemin-tete feuille reperes" aria-labelledby="titre">
+    <i class="rep hg"></i><i class="rep hd"></i><i class="rep bg"></i><i class="rep bd"></i>
+    <div class="grille">
+      <div class="ct-texte">
+        <p class="arabe ct-ar" lang="ar">طريقي</p>
+        <h1 id="titre" class="headline">Tariki veut dire « mon chemin ».</h1>
+        <p class="ct-chapo">Un chemin commencé en Syrie, passé par le Liban, la Turquie et la Grèce, avant de trouver un foyer en Belgique.</p>
+      </div>
+      <div class="ct-flamme">
+        <Flamme src={braises} alt="Gros plan sur des braises de bois incandescentes" widths={[300, 460, 640]} sizes="(max-width: 720px) 40vw, 24vw" priority vt position="30% 75%" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section feuille" aria-labelledby="t-route">
+    <h2 id="t-route" class="label doux route-label">Cinq étapes</h2>
+    <ol class="lignes trace route">
+      {etapes.map((e, i) => (
+        <li class="ligne num3"><span class="num chiffre doux">0{i + 1}</span><span class="nom">{e}</span><span class="px doux">{i === etapes.length - 1 ? 'Namur' : ''}</span></li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="nuit section" aria-labelledby="t-adresses">
+    <div class="feuille grille">
+      <div class="adr-tete">
+        <h2 id="t-adresses" class="headline">Trois adresses</h2>
+        <p class="doux">Bayti est né de cette gratitude, puis Bayti le Comptoir. Tariki est la troisième adresse : grillades au charbon et mezzés à partager.</p>
+      </div>
+      <ol class="lignes adr-liste">
+        {adresses.map((a, i) => (
+          <li class="ligne"><span class="num chiffre">0{i + 1}</span><span class="nom">{a.nom}</span><span class="desc">{a.note}</span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section feuille" aria-labelledby="t-valeurs">
+    <div class="section-tete">
+      <h2 id="t-valeurs" class="headline">Autour du feu</h2>
+      <a class="lien" href={`${base}carte/`}>Voir la carte</a>
+    </div>
+    <ul class="lignes trace valeurs">
+      {valeurs.map((v, i) => (<li class="ligne num3"><span class="num chiffre doux">0{i + 1}</span><span class="nom">{valeurTexte(v)}</span><span class="px" aria-hidden="true"></span></li>))}
+    </ul>
+    <p class="presse small doux">« {titreArticle} », <a class="lien inline" href={article.url} rel="noopener">{article.media}</a>, {dateArticle}.</p>
+  </section>
+</Base>
+
+<style>
+  .chemin-tete { margin-top: clamp(28px, 4vw, 56px); padding: clamp(28px, 4vw, 56px) 0; }
+  .chemin-tete .grille { align-items: center; row-gap: 24px; }
+  .ct-texte { grid-column: 1 / span 7; display: grid; gap: 18px; }
+  .ct-ar { font-size: clamp(5rem, 3rem + 8vw, 10rem); line-height: 1.5; justify-self: start; margin-bottom: -0.1em; }
+  .ct-texte h1 { max-width: 16ch; }
+  .ct-chapo { max-width: 38ch; font-size: 1.25rem; line-height: 1.5; }
+  .ct-flamme { grid-column: 9 / span 4; padding-right: var(--reg); }
+  @media (max-width: 720px) {
+    .ct-texte { grid-column: 1 / -1; }
+    .ct-flamme { grid-column: 8 / span 5; grid-row: 1; }
+    .ct-ar { font-size: 4.5rem; line-height: 1.5; }
+  }
+  .route-label { margin-bottom: 18px; }
+  .route .ligne, .valeurs .ligne, .adr-liste .ligne { grid-template-columns: 4rem minmax(0, 1fr) auto; }
+  .route .nom { font-size: clamp(2rem, 1rem + 4.2vw, 4.75rem); font-weight: 820; letter-spacing: -0.035em; line-height: 1; }
+  .route .ligne:last-child .nom { color: var(--color-primary); }
+  .valeurs .nom { font-size: clamp(1.375rem, 1rem + 1.4vw, 2.25rem); font-weight: 760; letter-spacing: -0.02em; line-height: 1.15; }
+  .adr-tete { grid-column: 1 / span 5; display: grid; gap: 16px; align-content: start; }
+  .adr-liste { grid-column: 7 / span 6; }
+  .adr-liste .ligne { grid-template-columns: 3rem minmax(0, 0.8fr) minmax(0, 1fr); }
+  .adr-liste .nom { font-size: 1.375rem; font-weight: 780; }
+  .adr-liste .ligne:last-child .nom { color: var(--color-on-night-accent); }
+  .nuit .ligne::before { background: color-mix(in oklab, var(--color-on-night) 8%, var(--color-night)); }
+  .nuit .grille { row-gap: 32px; }
+  @media (max-width: 860px) { .adr-tete, .adr-liste { grid-column: 1 / -1; } }
+  @media (max-width: 720px) {
+    .route .ligne, .valeurs .ligne { grid-template-columns: 2.75rem minmax(0, 1fr) auto; }
+    .adr-liste .ligne { grid-template-columns: 2.5rem minmax(0, 1fr); }
+    .adr-liste .desc { grid-column: 2; grid-row: 2; }
+  }
+  .presse { margin-top: 40px; max-width: 70ch; }
+</style>

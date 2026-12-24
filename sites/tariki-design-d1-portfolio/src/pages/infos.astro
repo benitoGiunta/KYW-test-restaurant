@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import AppelFinal from '../components/AppelFinal.astro';
+import logoClair from '../assets/logo-clair.png';
+import { donnees as d, telHref, adresseLigne, reservation, plan, jours } from '../lib/donnees.js';
+
+const lignes = jours.map((j) => {
+  const v = d.horaires[j];
+  if (v === 'fermé') return { jour: j, midi: null, soir: null, ferme: true };
+  const plages = v.split(',').map((s) => s.trim().replace('-', '\u2009–\u2009'));
+  const midi = plages.find((p) => p.startsWith('11'));
+  const soir = plages.find((p) => p.startsWith('18'));
+  return { jour: j, midi, soir, ferme: false };
+});
+const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+<Base page="infos" titre="Infos pratiques — Tariki, Namur" description="Tariki, Rue de l'Ouvrage 2 à Namur : horaires, téléphone, réservation en ligne et accès.">
+  <section class="infos-tete" aria-labelledby="infos-titre">
+    <div class="infos-tete__coord">
+      <h1 id="infos-titre">Infos pratiques</h1>
+      <address class="coord">
+        <p class="coord__adresse">{d.adresse.rue} {d.adresse.numero}<br />{d.adresse.cp} {d.adresse.commune}</p>
+        <p class="coord__tel"><a href={telHref} class="tel">{d.telephone}</a></p>
+        <p class="coord__mail"><a class="lien" href={`mailto:${d.email}`}>{d.email}</a></p>
+      </address>
+      <a class="bouton" href={reservation} rel="noopener">Réserver une table</a>
+    </div>
+    <div class="infos-tete__horaires">
+      <p class="libelle" id="horaires-titre">Horaires</p>
+      <table class="horaires" aria-labelledby="horaires-titre">
+        <thead><tr><th scope="col"><span class="vh">Jour</span></th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+        <tbody>
+          {lignes.map((l) => (
+            <tr data-jour={l.jour}>
+              <th scope="row">{maj(l.jour)}</th>
+              {l.ferme ? <td colspan="2">Fermé</td> : <>
+                <td>{l.midi ?? '—'}</td>
+                <td>{l.soir}</td>
+              </>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="acces" aria-labelledby="acces-titre">
+    <Image src={logoClair} alt="" widths={[200, 403]} sizes="(max-width: 700px) 160px, 260px" class="acces__logo" format="webp" />
+    <div class="acces__texte">
+      <h2 id="acces-titre">Venir, réserver.</h2>
+      <p>Pour l'itinéraire jusqu'à la rue de l'Ouvrage : <a class="lien" href={plan} rel="noopener">ouvrir le plan</a>.</p>
+      <p>La réservation en ligne se fait sur le site de Tariki : indiquez le nombre d'adultes et d'enfants. Vous pouvez aussi appeler, ou écrire.</p>
+      <p>Les nouvelles de la maison passent par <a class="lien" href={d.reseaux.instagram} rel="noopener">Instagram</a>.</p>
+    </div>
+  </section>
+
+  <AppelFinal titre="Une table chez Tariki" avecTelephone={false} />
+  <script>
+    const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    const auj = jours[new Date().getDay()];
+    const tr = document.querySelector(`.horaires tr[data-jour="${auj}"]`);
+    if (tr) {
+      tr.classList.add('aujourdhui');
+      const th = tr.querySelector('th');
+      if (th) th.insertAdjacentHTML('beforeend', ' <span class="aujourdhui__mot">aujourd’hui</span>');
+    }
+  </script>
+</Base>
