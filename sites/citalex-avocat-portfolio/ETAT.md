@@ -25,6 +25,6 @@
 - Aucun e-mail publié : pas de mailto ; la fiche ne transmet rien. Mise en garde de la déontologie § 4 mot pour mot.
 - TVA omise (numéro du site erroné, taux non précisé). Aide juridique non mentionnée.
 - « Pourcentage… fonction du résultat obtenu » repris avec la réserve sur le résultat.
-- Matières par avocate : d'après l'annuaire ; pénal et mandats sans attribution.
+- Matières par avocate (révision 2) : attribuées seulement si la liste de l'annuaire les nomme ; droit civil, immobilier/bail, pénal et mandats sans attribution.
 - Lien déontologie : racine `avocats.be` (adresse exacte du code non vérifiée).
 - `gabarits/avocats-d06` (protégé) garde : fiche en GET sans script, coût au taux horaire sur les mandats, débordement à 320 px.

@@ -52,12 +52,12 @@ export const site = {
   ] as Membre[],
   matieres: [
     {
-      id: 'droit-civil', nom: 'Droit civil', groupe: 'matiere', intitule: 'Questions traitées', avocats: ['veronique-dancot', 'geraldine-ledoux'],
+      id: 'droit-civil', nom: 'Droit civil', groupe: 'matiere', intitule: 'Questions traitées', avocats: [],
       resume: 'Le droit civil régit la plupart de vos relations juridiques : contrats, responsabilité, dommages.',
       situations: ['Responsabilité civile (accidents, dommages)', 'Contrats entre particuliers', 'Dommages et intérêts', 'Troubles de voisinage', 'Protection des consommateurs', 'Médiation et résolution amiable'],
     },
     {
-      id: 'droit-commercial-societes', nom: 'Droit commercial, des sociétés et contrats', groupe: 'matiere', intitule: 'Questions traitées', avocats: ['veronique-dancot', 'geraldine-ledoux'],
+      id: 'droit-commercial-societes', nom: 'Droit commercial, des sociétés et contrats', groupe: 'matiere', intitule: 'Questions traitées', avocats: ['veronique-dancot'],
       resume: 'L’accompagnement juridique des relations d’affaires et de la vie des sociétés.',
       situations: ['Contrats commerciaux et conditions générales', 'Recouvrement de créances', 'Litiges avec fournisseurs et clients', 'Rupture de contrats et dommages-intérêts', 'Négociation et médiation commerciale', 'Création de sociétés (SRL, SA, SNC…)', 'Rédaction et modification des statuts', 'Assemblées générales et gouvernance', 'Cession de parts et transmission d’entreprise', 'Conflits entre associés', 'Dissolution et liquidation'],
     },
@@ -77,7 +77,7 @@ export const site = {
       situations: ['Divorce (à l’amiable ou contentieux)', 'Garde d’enfants et droits de visite', 'Pension alimentaire', 'Séparation et cohabitation légale', 'Successions et héritages', 'Adoption et filiation'],
     },
     {
-      id: 'droit-immobilier-bail', nom: 'Droit immobilier et du bail', groupe: 'matiere', intitule: 'Questions traitées', avocats: ['geraldine-ledoux'],
+      id: 'droit-immobilier-bail', nom: 'Droit immobilier et du bail', groupe: 'matiere', intitule: 'Questions traitées', avocats: [],
       resume: 'Achat, vente, investissement et location : le cadre juridique de vos projets immobiliers.',
       situations: ['Achat et vente de biens immobiliers', 'Compromis et actes notariés', 'Vices cachés et garanties', 'Servitudes et droits réels', 'Expertise et évaluation de dommages', 'Litiges avec agents immobiliers', 'Rédaction et révision de baux', 'Congés et résiliation de bail', 'Garantie locative et état des lieux', 'Loyers impayés et expulsion', 'Réparations et charges locatives', 'Baux commerciaux et professionnels'],
     },
