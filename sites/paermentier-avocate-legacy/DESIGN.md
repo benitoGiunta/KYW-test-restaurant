@@ -1,0 +1,43 @@
+# DESIGN · Christine Paermentier & Aline Comps · legacy
+
+**Hallmark · v2.0.0 · variante legacy KYW**
+- **Redesign** · full · 1 page d'origine (/) ; ajouts obligatoires : /mentions/, 404
+- **Before** · 174 FAIL, 40 REFLEX (code Wix compris) ; les deux fiches colorées sont claires et restent
+- **Keeps** · turquoise, prune, esperluette, page unique, champs Nom / E-mail / Objet / Message, téléphone, fax, adresse
+- **Files** · create : src/ (Base, Nav, Colophon, index, mentions, 404, site.ts, tokens, base, page.css) ; delete : aucun
+- **Shape** · conservée : one-page (draw fcd8ef « Conversational FAQ » refusée : aucune FAQ dans le dossier) · job : book, l'action est l'appel
+- **Theme** · brand (couleurs lues sur le site actuel) : pas de deal, la marque du cabinet prime ; police Schibsted Grotesk auto-hébergée (l'origine était l'Helvetica par défaut de Wix)
+- **Chrome** · nav : barre simple, noms, trois ancres, téléphone (bannière rétractable du draw écartée : page courte) · pied : letter close (draw)
+- **Hero** · Counter (draw) : les deux noms, puis « Appeler »
+- **Signature** · l'esperluette sur la couture entre l'aplat turquoise et l'aplat prune
+- **Sections** · Hero (duo) · Matières (Rows) · Rendez-vous (statement sur aplat turquoise) · Contact (lieu et formulaire) · Letter close
+- **Material** · réel : noms, années 1999 et 2014, six matières, adresse, téléphone, fax, BCE · images : aucune · absent : e-mail, horaires, portraits, tarifs, barreau officiel
+- **Comp** · 2 construites, c2 (voir comp.md)
+- **Sweep** · phase 3 (statique sur src : 1 FAIL et 1 REFLEX corrigés ; rendu à passer)
+
+## Approche
+- Macrostructure : page unique de cabinet, deux fiches puis contact. Empreinte : Heading grotesque 800 | Body même famille | Divider filet | Button rectangle plein | Image aucune | Reveal aucun.
+- Posture : calme, sans scroll narratif.
+- Dérogations : photo de stock retirée (83) ; carte Google intégrée remplacée par un lien (tiers, poids) ; faux envoi remplacé par `method="dialog"` et `data-endpoint=""` (70).
+- Test miroir : un voisin avec deux associés obtiendrait un duo ; l'esperluette et les deux couleurs viennent de ce cabinet, et les matières sont marquées par la couleur de l'avocate.
+
+## Format (tokens.css)
+- Couleurs : paper blanc, ink prune très sombre, accent prune `oklch(42.5% 0.027 319)`, turquoise `oklch(72.4% 0.106 197)` (surface seulement, texte encre), teal `oklch(48.7% 0.072 196)` (esperluette, focus).
+- Type : Schibsted Grotesk 400 à 900, corps 17 px, titres `--text-display` et `--text-section`.
+- Espace : échelle 4 px du scaffold ; rayon 4 px ; aucune ombre.
+
+## Composants
+- Matières : Rows (layout.md § 5), nom à gauche, avocate et pastille carrée de sa couleur à droite.
+- Avocates : dans le hero (nom, « Avocate depuis … ») ; pas de section de portraits.
+- Horaires : aucun (non publiés) ; « Consultation uniquement sur rendez-vous ».
+- Honoraires : paragraphe général (déontologie § 5), aucun montant.
+- Formulaire : étiquettes, mise en garde au-dessus du bouton, message d'état sans envoi.
+- Pied : letter close, puis KywFooter.
+
+## Sur-utilisation
+- [x] 1. Audit avant refonte · preuve : AUDIT.md, .hallmark/before.txt
+- [x] 2. Draw tiré et journalisé · preuve : fcd8ef, .hallmark/log.json
+- [ ] 3. Deal de thème · answered : marque du cabinet (brand-truth), scaffold --brand
+- [x] 4. Scaffold et stamp · preuve : src/styles/page.css:1
+- [x] 5. Comps · preuve : comp.md, .hallmark/comps/
+- [x] 6. Sloplint statique · preuve : .logs/paerm-sloplint-src.log

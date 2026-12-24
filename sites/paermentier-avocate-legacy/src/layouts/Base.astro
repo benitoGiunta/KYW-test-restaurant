@@ -1,0 +1,46 @@
+---
+import KywFooter from '@kyw/footer';
+import Nav from '../components/Nav.astro';
+import Colophon from '../components/Colophon.astro';
+import { cabinet } from '../data/site';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(`${base}og.jpg`, Astro.site).href;
+const police = `${base}fonts/schibsted-grotesk-400_900-normal.woff2`;
+const ff = `@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:400 900;font-display:swap;src:url(${police}) format('woff2');}`;
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'LegalService', name: cabinet.nom, telephone: cabinet.telHref.slice(4),
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: cabinet.cp, addressLocality: cabinet.localite, addressCountry: 'BE' } });
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={police} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={ff}></style>
+    <script is:inline type="application/ld+json" set:html={ld}></script>
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <Nav />
+    <main id="contenu"><slot /></main>
+    <Colophon />
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </body>
+</html>
+
+<style is:global>@import "../styles/page.css";</style>
