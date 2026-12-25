@@ -1,0 +1,74 @@
+---
+import KywFooter from '@kyw/footer';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { NOM, RESA_URL, TEL_RESA } from '../data/site.js';
+import SiteFooter from '../components/SiteFooter.astro';
+import CallBand from '../components/CallBand.astro';
+
+interface Props { title: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos'; appel: { titre: string; texte: string } }
+const { title, description, page, appel } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { href: `${base}carte/`, label: 'Carte', id: 'carte' },
+  { href: `${base}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${base}infos/`, label: 'Infos', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0E1E5B" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" />
+    <slot name="head" />
+  </head>
+  <body data-page={page}>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <div class="entete__inner">
+        <a class="entete__nom" href={base} aria-label={`${NOM}, accueil`}>Le Lodge Wépion</a>
+        <nav class="entete__nav" aria-label="Pages">
+          <ul>
+            {liens.map((l) => <li><a class="lien-nav" href={l.href} aria-current={l.id === page ? 'page' : undefined}>{l.label}</a></li>)}
+          </ul>
+        </nav>
+        <a class={`bouton ${page === 'carte' || page === 'maison' ? 'bouton--principal' : 'bouton--contour'} bouton--entete`} href={RESA_URL} rel="noopener">Réserver</a>
+        <details class="entete__menu">
+          <summary>Menu</summary>
+          <ul>
+            <li><a class="lien-nav" href={base} aria-current={page === 'accueil' ? 'page' : undefined}>Accueil</a></li>
+            {liens.map((l) => <li><a class="lien-nav" href={l.href} aria-current={l.id === page ? 'page' : undefined}>{l.label}</a></li>)}
+            <li><a class="lien-nav" href={TEL_RESA.lien}>Appeler le {TEL_RESA.affiche}</a></li>
+          </ul>
+        </details>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+      <CallBand titre={appel.titre} texte={appel.texte} />
+    </main>
+    <SiteFooter base={base} />
+    <KywFooter base={base} />
+    <script is:inline>
+      (function () {
+        var j = (new Date().getDay() + 6) % 7;
+        document.querySelectorAll('[data-jour="' + j + '"]').forEach(function (el) {
+          el.classList.add('est-aujourdhui');
+          var m = el.querySelector('.jour__auj');
+          if (m) m.hidden = false;
+        });
+      })();
+    </script>
+  </body>
+</html>
