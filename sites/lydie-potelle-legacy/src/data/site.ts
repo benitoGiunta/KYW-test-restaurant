@@ -31,7 +31,7 @@ export const premiereConsultation =
 export const faq = [
   { q: 'Comment me contacter ?', r: `Par e-mail à ${email} et par téléphone au ${tel.txt}.` },
   { q: 'Comment se passe la première consultation ?', r: premiereConsultation },
-  { q: 'Ce que je vous confie reste-t-il confidentiel ?', r: 'La relation avocat-client est protégée par le secret professionnel. Toutes les informations que vous partagez avec moi sont confidentielles et ne peuvent pas être divulguées sans votre consentement, sauf dans des circonstances très spécifiques prévues par la loi.' },
+  { q: 'Ce que je vous confie reste-t-il confidentiel ?', r: 'La relation avocat-client est protégée par le secret professionnel. Toutes les informations que vous partagez avec moi sont confidentielles.' },
   { q: 'Combien coûte une consultation ?', r: 'Le coût peut varier en fonction de la complexité de votre problème juridique, du temps nécessaire à sa résolution, et des honoraires.' },
   { q: 'Combien de temps faut-il pour résoudre un litige ?', r: 'La durée de résolution d’un litige dépend de nombreux facteurs, notamment la complexité de l’affaire, la juridiction, et la coopération des parties.' },
 ];

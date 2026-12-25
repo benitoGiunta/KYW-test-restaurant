@@ -10,7 +10,7 @@ export const cabinet = {
   telephone: '081 25 75 97',
   email: 'contact@lydiepotelle.be',
   baseline: 'Assurances, dommage corporel, responsabilité, circulation routière',
-  presentation: 'Je suis Lydie Potelle, une avocate du barreau de Namur, en droit des assurances, responsabilité, circulation routière et dommages corporels.',
+  presentation: 'Je suis Lydie Potelle, une avocate du Barreau de Namur-Dinant, en droit des assurances, responsabilité, circulation routière et dommages corporels.',
   deontologie: 'https://avocats.be/deontologie',
   aideJuridique: 'https://avocats.be/aide-juridique',
 };
