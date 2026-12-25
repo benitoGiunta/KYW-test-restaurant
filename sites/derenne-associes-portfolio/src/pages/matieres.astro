@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Ecran from '../components/Ecran.astro';
+import Appel from '../components/Appel.astro';
+import { matieres, nomAvocat } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="Matières" description="Circulation routière, réparation du dommage, assurances, responsabilité, contrats : les domaines d’activité de Derenne & Associés à Namur.">
+  <Ecran lignes={['Matières']} />
+  <section class="ligne ligne--serree">
+    <ul class="rangs">{matieres.map((m) => <li><a class="rang rang--geant" href={`#${m.id}`}>{m.nom}</a></li>)}</ul>
+  </section>
+  {matieres.map((m) => (
+    <section class="ligne" id={m.id}>
+      <div class="tri">
+        <div class="stack">
+          <h2 class="titre titre--l">{m.nom}</h2>
+          <p class="texte">{m.texte}</p>
+        </div>
+        <div class="stack">
+          <h3 class="sous">Domaines</h3>
+          <ul class="rangs">{m.situations.map((s) => <li><div class="rang">{s}</div></li>)}</ul>
+        </div>
+        <div class="stack">
+          <h3 class="sous">Avocats</h3>
+          {m.avocats.length
+            ? <ul class="rangs">{m.avocats.map(([id, libelle]) => <li><a class="rang" href={u(`/avocats/#${id}`)}><strong>{nomAvocat(id)}</strong><br /><span class="muted">{libelle}</span></a></li>)}</ul>
+            : <p class="texte">Contactez le cabinet.</p>}
+          <Appel matiere={m.id} />
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>

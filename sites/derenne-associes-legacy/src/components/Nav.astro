@@ -1,0 +1,24 @@
+---
+import { u, nav, nom, rue, tel, telHref } from '../data/site';
+const { path } = Astro.props;
+---
+<header class="tete">
+  <div class="container tete__barre">
+    <a class="marque" href={u()}><strong>{nom}</strong><span>{`${rue}, Namur`}</span></a>
+    <button type="button" class="btn menu__bouton" popovertarget="menu">Menu</button>
+    <nav id="menu" class="menu" popover aria-label="Navigation principale">
+      <ul>
+        {nav.map((l) => <li><a href={u(l.href)} aria-current={path === l.href ? 'page' : undefined}>{l.txt}</a></li>)}
+      </ul>
+      <button type="button" class="btn menu__fermer" popovertarget="menu" popovertargetaction="hide">Fermer le menu</button>
+    </nav>
+    <a class="tete__tel" href={telHref}>{tel}</a>
+  </div>
+</header>
+<script>
+  // Menu resté ouvert au passage en affichage large : le fermer (la liste redevient la barre).
+  const menu = document.getElementById('menu');
+  matchMedia('(min-width: 76rem)').addEventListener('change', (e) => {
+    if (e.matches && menu?.matches(':popover-open')) menu.hidePopover();
+  });
+</script>

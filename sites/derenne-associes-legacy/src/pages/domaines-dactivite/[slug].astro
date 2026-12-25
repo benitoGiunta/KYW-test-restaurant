@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import { u, tel, telHref, matieres, avocats, enumerer } from '../../data/site';
+export function getStaticPaths() {
+  return matieres.map((m) => ({ params: { slug: m.slug }, props: { m } }));
+}
+const { m } = Astro.props;
+const fiche = (n: string) => u(`equipe/#${avocats.find((a) => `Me ${a.nom}` === n)!.slug}`);
+---
+<Base titre={`${m.nom}, Derenne & Associés à Namur`} path="domaines-dactivite/" description={`${m.nom} : ${enumerer(m.situations.slice(0, 3))}. Cabinet d’avocats à Namur.`}>
+  <div class="container tetiere">
+    <h1>{m.nom}</h1>
+    <p class="lead">{m.texte}</p>
+    <div class="actions">
+      <a class="btn btn--plein" href={u('contact/')}>Prendre rendez-vous</a>
+      <a class="btn" href={telHref}>Appeler le {tel}</a>
+    </div>
+  </div>
+  <section class="container section duo" aria-labelledby="h-situations">
+    <h2 id="h-situations">Ce que recouvre la matière</h2>
+    <ul class="liste">{m.situations.map((s) => <li>{s}</li>)}</ul>
+  </section>
+  {m.avocats.length > 0 && (
+    <section class="container section duo" aria-labelledby="h-avocats">
+      <h2 id="h-avocats">Avocats</h2>
+      <ul class="liste">
+        {m.avocats.map(([n, l]) => <li><a class="lien" href={fiche(n)}><strong>{n}</strong></a><span class="quand">{l}</span></li>)}
+      </ul>
+    </section>
+  )}
+  <section class="container section duo" aria-labelledby="h-autres">
+    <h2 id="h-autres">Autres domaines</h2>
+    <ul class="liste">
+      {matieres.filter((x) => x.slug !== m.slug).map((x) => <li><a class="lien" href={u(`domaines-dactivite/${x.slug}/`)}>{x.nom}</a></li>)}
+    </ul>
+  </section>
+</Base>

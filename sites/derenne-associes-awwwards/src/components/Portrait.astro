@@ -1,0 +1,8 @@
+---
+import { Picture } from 'astro:assets';
+interface Props { slug: string; alt: string; sizes: string; eager?: boolean; priority?: boolean }
+const { slug, alt, sizes, eager = false, priority = false } = Astro.props;
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+const src = photos[`../assets/photos/${slug}.jpg`].default;
+---
+<Picture src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" widths={[240, 420, 640].filter((w) => w <= src.width)} sizes={sizes} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={priority ? 'high' : 'auto'} />
