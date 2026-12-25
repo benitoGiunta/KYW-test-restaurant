@@ -1,0 +1,35 @@
+---
+// En-tête des pages intérieures : la route (3vw) avec des jalons qui portent les données propres à la page.
+interface Jalon { nom: string; href?: string; detail?: string }
+interface Props { titre: string; italique?: string; jalons?: Jalon[]; fin?: boolean; numerote?: boolean }
+const { titre, italique, jalons = [], fin = false } = Astro.props;
+---
+<header class:list={['route', fin && 'route--stop', jalons.length > 4 && 'route--dense']}>
+  <div class="wrap">
+    <h1 class="route__titre">{titre}{italique && <> <em>{italique}</em></>}</h1>
+    <slot />
+  </div>
+  <div class="route__voie">
+    {jalons.length > 0 ? (
+    <ul class="route__jalons">
+        {jalons.map((j, k) => (
+          <li style={`--i:${k}`}>
+            {j.href ? (
+              <a class="jalon" href={j.href}>
+                <span class="route__rond" aria-hidden="true"></span>
+                <span class="jalon__nom">{j.nom}</span>
+                {j.detail && <span class="muted route__detail">{j.detail}</span>}
+              </a>
+            ) : (
+              <>
+                <span class="route__rond" aria-hidden="true"></span>
+                <span>{j.nom}</span>
+                {j.detail && <span class="muted route__detail">{j.detail}</span>}
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    ) : <div class="route__jalons"></div>}
+  </div>
+</header>

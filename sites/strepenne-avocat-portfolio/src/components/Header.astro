@@ -1,0 +1,60 @@
+---
+import { site, adresseLigne, telHref } from '../data/site';
+import { u, asset } from '../lib/url';
+const c = site.cabinet;
+const liens = [
+  { href: u('/matieres/'), label: 'Matières' },
+  { href: u('/cabinet/'), label: 'Le cabinet' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+---
+<div class="coords">
+  <div class="wrap coords__inner">
+    <span>{adresseLigne()}</span>
+    <a href={telHref()}>{c.telephone}</a>
+  </div>
+</div>
+<header class="header">
+  <div class="wrap header__inner">
+    <a class="header__brand" href={u('/')}>
+      <img src={asset('/photos/monogramme.webp')} width="48" height="40" alt="" />
+      <span>{c.nom_court}<small>{c.titre}</small></span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+      <a class="btn btn--primary" href={u('/contact/#rendez-vous')}>Prendre rendez-vous</a>
+    </nav>
+  </div>
+</header>
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const b = document.querySelector<HTMLButtonElement>('.menu-btn'), n = document.getElementById('nav');
+    if (!b || !n) return;
+    const regler = (ouvert: boolean) => {
+      n.classList.toggle('is-open', ouvert);
+      b.setAttribute('aria-expanded', String(ouvert));
+      b.textContent = ouvert ? 'Fermer' : 'Menu';
+    };
+    const ouvert = () => n.classList.contains('is-open');
+    b.addEventListener('click', () => regler(!ouvert()));
+    n.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) regler(false); });
+    const clavier = (e: KeyboardEvent) => { if (e.key === 'Escape' && ouvert()) { regler(false); b.focus(); } };
+    const dehors = (e: Event) => { if (ouvert() && !(e.target as HTMLElement).closest('.header')) regler(false); };
+    const bureau = matchMedia('(min-width: 900px)');
+    const large = () => { if (bureau.matches) regler(false); };
+    document.addEventListener('keydown', clavier);
+    document.addEventListener('pointerdown', dehors);
+    document.addEventListener('focusin', dehors);
+    bureau.addEventListener('change', large);
+    return () => {
+      document.removeEventListener('keydown', clavier);
+      document.removeEventListener('pointerdown', dehors);
+      document.removeEventListener('focusin', dehors);
+      bureau.removeEventListener('change', large);
+    };
+  });
+</script>

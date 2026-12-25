@@ -1,0 +1,115 @@
+---
+// La signature : la fiscalité, un tronc qui se divise en deux voies (impôts directs, impôts indirects).
+// Sans JS les deux détails sont visibles ; choisir une voie passe l'autre en brume et replie son détail.
+import { site, voies } from '../data/site';
+import { u } from '../lib/url';
+const c = site.cabinet;
+const traces = [
+  'M600 502C724 502 736 373 860 373H1440',
+  'M600 502C724 502 736 648 860 648H1440',
+];
+const y = [373, 648];
+---
+<section class="fourche" data-fourche aria-label={c.nom}>
+  <div class="fourche__scene">
+    <div class="fourche__tete">
+      <h1 class="fourche__titre">{c.nom_court}<span class="sr">{', '}</span><em>{c.titre.toLowerCase()}</em></h1>
+    </div>
+    <p class="fourche__note">Votre fiscalité<span class="fourche__consigne">Choisissez une voie.</span></p>
+    <svg class="fourche__route" viewBox="0 0 1440 810" role="group" aria-label="Deux voies au choix">
+      <path class="route__tronc" d="M0 502H610" pathLength="1" />
+      {voies.map((v, k) => (
+        <a class="voie" href={`#voie-${v.id}`} data-voie={v.id}>
+          <path class="voie__focus" d={traces[k]} />
+          <path class="voie__trace" d={traces[k]} pathLength="1" />
+          <g class="voie__etiquette" style={`--k:${k}`}>
+            <circle class="voie__jalon" cx="878" cy={y[k]} r="9" />
+            <text x="906" y={y[k] + 11}>{v.nom}</text>
+          </g>
+        </a>
+      ))}
+    </svg>
+    <ul class="fourche__bandes">
+      {voies.map((v, k) => <li style={`--k:${k}`}><a class="bande" href={`#voie-${v.id}`} data-voie={v.id}><span class="bande__nom">{v.nom}</span></a></li>)}
+    </ul>
+    <div class="fourche__aside">
+      <p class="fourche__accroche">{c.accroche}</p>
+      <p><a class="link seul" href={u('/contact/#rendez-vous')}>Prendre rendez-vous</a></p>
+    </div>
+  </div>
+  <div class="voies">
+    {voies.map((v) => (
+      <article class="voie-detail wrap" id={`voie-${v.id}`} data-detail={v.id} tabindex="-1">
+        <h2 class="voie-detail__nom">{v.nom}</h2>
+        <p class="lead">{v.info}</p>
+        <p>{`L’une des matières préférentielles de Me ${c.nom_court}.`}</p>
+        <p class="actions"><a class="btn" href={u(`/contact/?matiere=${v.id}#rendez-vous`)}>Prendre rendez-vous<span class="sr">{`\u00a0: ${v.nom}`}</span></a></p>
+      </article>
+    ))}
+    <p class="wrap voies__tout" hidden><button type="button" class="btn" data-tout>Revoir les deux voies</button></p>
+  </div>
+</section>
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onPage, prefersReducedMotion, ease, scrollToTarget } from '../engine';
+  // Choisir une voie : l'autre passe en brume, son détail se replie, et le nom de la voie choisie
+  // quitte la route pour devenir le titre de son détail (FLIP : on mesure, on bascule, on rejoue l'écart).
+  onPage(() => {
+    document.querySelectorAll<HTMLElement>('[data-fourche]').forEach((root) => {
+      const liens = [...root.querySelectorAll<HTMLElement>('[data-voie]')];
+      const details = [...root.querySelectorAll<HTMLElement>('[data-detail]')];
+      const tout = root.querySelector<HTMLElement>('.voies__tout');
+      const choisir = (id: string | null, source?: HTMLElement) => {
+        const depart = source?.querySelector('text, .bande__nom') ?? source;
+        const a = depart?.getBoundingClientRect();
+        const fsA = depart ? parseFloat(getComputedStyle(depart).fontSize) * (depart instanceof SVGElement ? (depart.ownerSVGElement!.clientWidth / 1440) : 1) : 0;
+        root.toggleAttribute('data-choisie', !!id);
+        liens.forEach((l) => {
+          const actif = l.getAttribute('data-voie') === id;
+          l.classList.toggle('is-active', actif);
+          actif ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current');
+        });
+        details.forEach((d) => { d.hidden = !!id && d.dataset.detail !== id; });
+        if (tout) tout.hidden = !id;
+        ScrollTrigger.refresh();
+        const cible = details.find((d) => d.dataset.detail === id)?.querySelector<HTMLElement>('.voie-detail__nom');
+        if (!cible || !a || !a.width || prefersReducedMotion()) return;
+        const b = cible.getBoundingClientRect();
+        const s = fsA / parseFloat(getComputedStyle(cible).fontSize);
+        gsap.fromTo(cible, { x: a.left - b.left, y: a.top - b.top, scale: s, transformOrigin: '0 0' },
+          { x: 0, y: 0, scale: 1, duration: 1.3, ease: ease.inOut, clearProps: 'transform' });
+      };
+      liens.forEach((l) => {
+        l.addEventListener('click', (e) => {
+          e.preventDefault();
+          const id = l.getAttribute('data-voie');
+          choisir(id, l);
+          const d = details.find((x) => x.dataset.detail === id);
+          if (!d) return;
+          history.replaceState(history.state, '', `#voie-${id}`);
+          scrollToTarget(d.getBoundingClientRect().top + scrollY - (document.querySelector('.header')?.clientHeight ?? 0) - 16);
+          d.focus({ preventScroll: true });
+        });
+        l.addEventListener('keydown', (e) => {
+          const k = (e as KeyboardEvent).key;
+          if (!['ArrowUp', 'ArrowDown'].includes(k)) return;
+          e.preventDefault();
+          const freres = [...l.closest('svg, ul')!.querySelectorAll<HTMLElement>('[data-voie]')];
+          const n = freres[k === 'ArrowUp' ? 0 : 1];
+          n.focus(); choisir(n.getAttribute('data-voie'));
+        });
+      });
+      tout?.querySelector('[data-tout]')?.addEventListener('click', () => {
+        const avant = liens.find((l) => l.classList.contains('is-active') && l.getClientRects().length);
+        choisir(null);
+        history.replaceState(history.state, '', location.pathname + location.search);
+        scrollToTarget(0);
+        avant?.focus({ preventScroll: true });
+      });
+      // Adresse partagée ou retour sur la page : la voie nommée dans l'URL est déjà choisie.
+      const voulue = location.hash.startsWith('#voie-') ? location.hash.slice(6) : null;
+      if (voulue && details.some((d) => d.dataset.detail === voulue)) choisir(voulue);
+    });
+  });
+</script>

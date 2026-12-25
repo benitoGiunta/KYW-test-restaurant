@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import Route from '../components/Route.astro';
+import { site, adresseLigne, telHref } from '../data/site';
+const c = site.cabinet;
+const carte = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresseLigne())}`;
+---
+<Base title="Contact et rendez-vous" description="Prendre rendez-vous avec Me Laurent Strepenne : téléphone +32 81 24 19 94, e-mail ls@strepenne.be, Rue Léanne 96 à Namur.">
+  <Route titre="Contact et" italique="rendez-vous" jalons={[
+    { nom: 'Appeler ou écrire', href: '#joindre' },
+    { nom: 'Honoraires', href: '#honoraires' },
+    { nom: 'Demander un rendez-vous', href: '#rendez-vous' },
+  ]}>
+    <p class="lead">{c.invitation}</p>
+  </Route>
+  <section class="section">
+    <div class="wrap cols">
+      <div>
+        <h2 class="section__title" id="joindre">Appeler ou écrire</h2>
+        <dl class="coordonnees">
+          <dt>Téléphone</dt><dd><a class="link" href={telHref()}>{c.telephone}</a></dd>
+          <dt>Mobile</dt><dd><a class="link" href={telHref(c.mobile)}>{c.mobile}</a></dd>
+          <dt>E-mail</dt><dd><a class="link" href={`mailto:${c.email}`}>{c.email}</a></dd>
+          <dt>Adresse</dt><dd>{adresseLigne()}<br /><a class="link" href={carte} rel="noopener">Ouvrir dans Google Maps</a></dd>
+        </dl>
+        <h2 class="section__title apres-table" id="honoraires">Honoraires</h2>
+        <p class="prose">Dès le premier rendez-vous, l’avocat informe son client de la méthode de calcul de ses honoraires, frais et débours. Une assurance protection juridique peut, selon le contrat, intervenir.</p>
+      </div>
+      <div id="rendez-vous">
+        <h2 class="section__title">Demander un rendez-vous</h2>
+        <noscript><p>{'Appelez le '}<a class="link" href={telHref()}>{c.telephone}</a>{' ou écrivez à '}<a class="link" href={`mailto:${c.email}`}>{c.email}</a>.</p></noscript>
+        <form class="form" method="post" action={`mailto:${c.email}`} data-rdv data-email={c.email}>
+          <p class="muted">Les champs « Nom et prénom » et « Objet de la demande » sont obligatoires.</p>
+          <label>Nom et prénom<input name="nom" autocomplete="name" required /></label>
+          <label>Téléphone<input name="telephone" type="tel" autocomplete="tel" /></label>
+          <label>Matière
+            <select name="matiere">
+              <option value="">Je ne sais pas</option>
+              {site.matieres.map((m) => <option value={m.id}>{m.nom}</option>)}
+            </select>
+          </label>
+          <label>Objet de la demande, en quelques mots<textarea name="objet" rows="4" required></textarea></label>
+          <p>Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+          <button class="btn btn--primary" type="submit" disabled>Préparer l’e-mail</button>
+          <p class="form__etat" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const f = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!f) return;
+    const choix = f.querySelector('select')!;
+    const m = new URLSearchParams(location.search).get('matiere');
+    if (m && [...choix.options].some((o) => o.value === m)) choix.value = m;
+    f.querySelector('button')!.disabled = false;
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(f);
+      const matiere = choix.value ? choix.selectedOptions[0].text : '';
+      const corps = [`Nom : ${d.get('nom')}`, d.get('telephone') ? `Téléphone : ${d.get('telephone')}` : null, matiere ? `Matière : ${matiere}` : null, '', String(d.get('objet'))]
+        .filter((l) => l !== null).join('\r\n');
+      f.querySelector('.form__etat')!.textContent = 'Votre messagerie s’ouvre avec le message préparé\u00a0: il vous reste à l’envoyer. Si rien ne s’ouvre, appelez le cabinet ou écrivez-lui à ' + f.dataset.email + '.';
+      location.href = `mailto:${f.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    });
+  });
+</script>
