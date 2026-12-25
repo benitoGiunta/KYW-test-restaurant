@@ -22,6 +22,10 @@ collection, après 24 à 45 jurys. Ici, avant le premier jury. Plafond : 15 rép
 3. Pour chaque paire : `a`, `b`, `bouge` (celui qui s'éloigne le plus facilement de sa propre matrice, ou le moins
    bien noté par la planche), `quoi` (ce qui change, concret : « fond sombre au lieu du papier, photo d'ouverture
    chantier c4 au lieu de c1 »). Ne désigne pas plus d'un tiers de la collection : priorise.
+3b. **Seuils v3 sur la planche** (`REGLES-V3.md`) : un heros à plus de 3 images, plus de 2 niveaux de titre, sans
+   métier lisible, ou dont les services n'arrivent pas au deuxième écran se signale dans `HEROS.md` (paire avec
+   lui-même, `bouge` = ce gabarit, `quoi` = la règle et le changement) ; idem pour plus d'un tiers de heros qui
+   montrent le même segment (R10).
 4. Écris `<dossier>/HEROS.md` : planches, paires, excès de collection, et au tour 2 ce qui est résolu ou non.
 
 Réponds par l'objet demandé : paires (vide si la collection tient) et résumé.

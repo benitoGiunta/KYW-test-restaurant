@@ -1,0 +1,64 @@
+---
+// Index des réalisations (v3, règle R7) : une liste complète reste lisible. Colonnes nommées (réalisation, service,
+// commune si publiée), filtre par service en HTML et CSS (:has), chaque ligne vers sa page ; le détail est sur la page.
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { site } from '../../data/site';
+import { fr } from '../../lib/fr';
+import { u } from '../../lib/url';
+
+const ariane = [{ libelle: 'Réalisations', href: u('/realisations/') }];
+const service = (photos: string[] | null) => { const id = photos?.map((p) => site.actifs[p]?.services?.[0]).find(Boolean); return site.services?.find((s) => s.id === id) ?? null; };
+const lignes = (site.realisations ?? []).map((r) => ({ r, s: service(r.photos) }));
+const filtres = [...new Map(lignes.filter((l) => l.s).map((l) => [l.s!.id, l.s!])).values()];
+const avecCommune = lignes.some((l) => l.r.commune);
+const regles = filtres.map((f) => `.registre:has(#filtre-${f.id}:checked) .registre__ligne:not([data-service="${f.id}"]) { display: none; }`).join('\n');
+---
+<Base title="Réalisations" type="liste" ariane={ariane} image={lignes[0]?.r.photos?.[0]}
+  description={fr('Les chantiers de l’entreprise, rangés par service : chaque réalisation a sa page, avec ses photos et les travaux réalisés.')}>
+  <section class="section">
+    <div class="enveloppe pile registre">
+      <FilAriane etapes={ariane} />
+      <h1>Réalisations</h1>
+      {filtres.length > 1 && (
+        <fieldset class="registre__filtres">
+          <legend class="sr-only">{fr('Filtrer par service')}</legend>
+          <label><input type="radio" name="filtre" id="filtre-tous" checked /> <span>{fr('Tous les services')}</span></label>
+          {filtres.map((f) => <label><input type="radio" name="filtre" id={`filtre-${f.id}`} /> <span>{f.nom}</span></label>)}
+        </fieldset>
+      )}
+      <div class="registre__entete" aria-hidden="true"><span>{fr('Réalisation')}</span><span>{fr('Service')}</span>{avecCommune && <span>{fr('Commune')}</span>}</div>
+      <ul class="registre__liste">
+        {lignes.map(({ r, s }) => (
+          <li class="registre__ligne" data-service={s?.id}>
+            <a href={u(`/realisations/${r.slug}/`)}>
+              {r.photos?.[0] && <Photo src={r.photos[0]} alt="" sizes="96px" class="registre__vignette" largeurs={[480]} />}
+              <span class="registre__nom">{r.titre}</span>
+              <span class="registre__service">{s?.nom}</span>
+              {avecCommune && <span class="registre__commune">{r.commune}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <style is:inline set:html={regles}></style>
+</Base>
+
+<style>
+  .registre__filtres { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; }
+  .registre__filtres label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--c-ligne); border-radius: var(--rayon); cursor: pointer; }
+  .registre__filtres label:has(:checked) { border-color: currentColor; }
+  .registre__entete { display: none; }
+  .registre__ligne a { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0.25rem var(--u); align-items: center; padding-block: 0.75rem; border-top: 1px solid var(--c-ligne); color: inherit; text-decoration: none; }
+  .registre__ligne a :global(img) { grid-row: span 2; width: 96px; aspect-ratio: 4 / 3; object-fit: cover; }
+  .registre__nom { font-size: var(--t-m); }
+  .registre__service, .registre__commune { color: var(--c-discret); }
+  @media (min-width: 900px) {
+    .registre__entete, .registre__ligne a { display: grid; grid-template-columns: 96px minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--u); }
+    .registre__entete { padding-block: 0.5rem; font-size: var(--t-petit); color: var(--c-discret); }
+    .registre__entete span:first-child { grid-column: 2; }
+    .registre__ligne a :global(img) { grid-row: auto; }
+  }
+</style>

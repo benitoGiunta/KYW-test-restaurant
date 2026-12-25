@@ -26,9 +26,15 @@ Entrées : les trois premiers jurys (`gabarits/<slug>-<id>/jury/p1/PREUVES.md`, 
    assertion sur le motif) et note les gabarits où le motif est absent (le réviseur s'en chargera). Rebuild chaque
    gabarit touché (`scripts/q.sh <slug>-dc-<id> node scripts/build-site.mjs gabarits/<slug>-<id>`) ; un build qui casse
    se restaure (`git checkout` du fichier) et se signale.
+   Un défaut de données commun aux gabarits (source d'un chiffre affichée, formule de communiqué, légende trop
+   longue, état de photo) se corrige une fois au chargement du socle du métier (`charger.ts` ou un module qu'il
+   appelle), puis se propage. Cherche d'abord dans `_socle-<slug>/src` le texte en dur qui produit le défaut (grep
+   `déclaré|sur son site|publiées par|a eu le plaisir`) avant de viser les gabarits un par un.
 4. **Défaut du socle commun** (`gabarits/_socle-portfolio/`) : tu ne le modifies pas ; décris-le précisément dans
    `DEFAUTS-COMMUNS.md` (fichier, règle, correctif proposé) pour la session mère.
 5. **Défaut de méthode** (une règle de rôle produit le défaut) : rends le paragraphe à ajouter dans `defauts` et
-   ajoute une ligne à `agents/lecons/portfolio-gabarit.md` (une règle, sans doublon).
+   ajoute une ligne à `agents/lecons/portfolio-gabarit.md` (une règle, sans doublon). Un défaut qui enfreint une règle
+   v3 (`REGLES-V3.md`) sur deux gabarits ou plus (services absents, premier écran chargé, site cru) se signale comme
+   commun même s'il vient des cahiers : nomme la règle et les gabarits, le réviseur le traite en F1.
 
 Réponds par l'objet demandé : défauts (une ligne chacun), socle_corrige, gabarits_patches.

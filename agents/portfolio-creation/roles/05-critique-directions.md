@@ -20,7 +20,8 @@ Tu cherches ce qui ferait une collection moyenne ou mensongère. Par défaut, un
 tableau de `DIRECTIONS.md`). **Verdict `A_REMPLACER` automatique** pour toute direction qui a un FAIL
 `donnees_consommees` (champ consommé null), `segment_demontrable` ou `portrait_requis`, ou dont le concept met en
 scène une offre absente de `donnees.json` (vérifie par grep dans les données ; la liste des champs ne suffit pas :
-lis l'idée, la signature et le premier écran). Les autres FAIL (matrice, champs) donnent au moins `A_REPRENDRE`.
+lis l'idée, la signature et le premier écran). Les autres FAIL (matrice, champs, bloc `v3`) donnent au moins
+`A_REPRENDRE`.
 
 ## 1. Pour chaque direction : `OK`, `A_REPRENDRE` ou `A_REMPLACER`, avec une preuve
 
@@ -38,7 +39,24 @@ lis l'idée, la signature et le premier écran). Les autres FAIL (matrice, champ
    ne dit pas (délais, gratuité, garanties, zone). `pitch_galerie` ≤ 18 mots, sans jargon, segments annoncés
    démontrables.
 6. **Copie** : compare chacun des N premiers écrans à son étalon, un par un (pas seulement les cas flagrants) : une
-   direction qui reprend fond + place du titre + mécanique est une copie.
+   direction qui reprend fond + place du titre + mécanique est une copie. Regarde aussi la capture de signature au
+   milieu de page, et compare les mécaniques entre directions (deux « choisir puis panneau latéral » = doublon).
+7. **Règles v3** (`agents/portfolio-creation/REGLES-V3.md`) : **`A_REPRENDRE` au moins** pour une direction
+   - dont le concept **remplace l'entrée par service** au lieu d'y retomber (R1) : services absents des deux premiers
+     écrans, entrée principale par matière (d05 d'entreprise-generale-v2), par un cas unique (d02) ou par un
+     sous-segment ; `v3.services.presentation` vague ;
+   - qui **joue tout sur un cas, une matière ou un segment** (R10 : d04, tout sur l'annexe et le garage) ;
+   - dont **une animation n'apporte aucune information** (R4 : clic qui surligne, dépliant de d12) ou dont le
+     déclencheur n'est pas visible avec ce qu'il change (d01 : liste sous l'image) ;
+   - qui **énonce son credo** en titre ou le répète sur chaque section (R3 : d05, d09, d10) ;
+   - dont le premier écran prévu dépasse 3 images, 2 niveaux de titre ou 1 + 1 appels (R2 : d03), ou dont le
+     concept ne laisse qu'un fond et aucun relief (R8 : d10, d12, sites « crus »).
+   Référence positive à citer : d07 « Maison en coupe » (la coupe distribue les services). À l'échelle de la
+   collection, aucun segment ne domine (segment principal de plus d'un tiers des directions : reprises désignées).
+8. **Tours suivants** : compare entre eux les premiers écrans repris (une reprise crée souvent un nouveau doublon) et
+   relis tes consignes précédentes ; chiffre à 1440×900 toute taille avant d'en faire une consigne (une consigne qui
+   contredit le cahier, « phrase 40 px » contre « plus de la moitié de l'écran », est pire que pas de consigne) ;
+   vérifie les contrastes des palettes reprises.
 
 Une réserve sur une direction `OK` s'écrit comme une consigne impérative et vérifiable dans la section de la direction :
 l'auteur la recopie dans `consignes_construction` à la reprise (sinon elle n'atteint pas le constructeur). Une consigne

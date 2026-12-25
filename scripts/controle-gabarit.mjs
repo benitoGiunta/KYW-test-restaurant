@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Contrôle bloquant d'un gabarit du portfolio (chantier A de la v2 de portfolio-creation, 23/12/2026).
+// v3 (25/12/2026) : règles des retours sur entreprise-generale-v2 (tel-coupe en FAIL ; premier écran, numéros, services, méta-discours en WARN : voir CONTROLES.md).
 // Mesure le rendu réel de toutes les routes de dist/gabarits/<id>/ (+ 404) et confronte le texte visible aux données du
 // client. Règles et seuils : scripts/CONTROLES.md ; problèmes G-xx : data/revue-portfolios/RAPPORT.md.
 // Usage : scripts/q.sh ctl-<id> node scripts/controle-gabarit.mjs <id-gabarit> --port <p> --data <data/portfolio-<slug>/>
@@ -651,6 +652,67 @@ async function controlerEpingles(page, r, W, H) {
   }
 }
 
+// règles v3 (retours de Benito sur entreprise-generale-v2, R1, R2, R9) : WARN, sauf le téléphone coupé (FAIL)
+async function controlerV3(page, r, W, H) {
+  await defiler(page, 0); await page.waitForTimeout(350);
+  const v = await page.evaluate(({ accueil, W, H }) => {
+    const C = window.__cg;
+    const vis = (e) => { const q = e.getBoundingClientRect(); return e.getClientRects().length && q.width > 1 && q.height > 1 && C.opEff(e) > 0.1 && getComputedStyle(e).visibility !== 'hidden' && !C.ah(e); };
+    const dansEcran = (q) => q.bottom > 0 && q.top < H && q.right > 0 && q.left < W;
+    const mention = (e) => !!e.closest('.kyw-footer, footer, .sr-only, .visually-hidden, [data-mention], small');
+    const res = { telCoupes: [], h1: 0, images: [], niveaux: [], petits: [], numeros: [], compteurs: [], navServices: null };
+    // R9 : un numéro ne se coupe jamais (hauteur du texte chiffré > 1,6 × hauteur de ligne)
+    for (const a of document.querySelectorAll('a[href^="tel:"]')) {
+      if (!vis(a)) continue;
+      const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT); let n; let top = Infinity; let bas = -Infinity; let lh = 0; let txt = '';
+      while ((n = w.nextNode())) {
+        if ((n.textContent.match(/\d/g) || []).length < 2 || !n.parentElement || !vis(n.parentElement)) continue;
+        const cs = getComputedStyle(n.parentElement); const fs = parseFloat(cs.fontSize); lh = Math.max(lh, cs.lineHeight === 'normal' ? fs * 1.2 : parseFloat(cs.lineHeight));
+        const rg = document.createRange(); rg.selectNodeContents(n);
+        for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) { top = Math.min(top, q.top); bas = Math.max(bas, q.bottom); }
+        txt += n.textContent;
+      }
+      if (lh && bas - top > 1.6 * lh) res.telCoupes.push({ t: txt.replace(/\s+/g, ' ').trim().slice(0, 30), h: Math.round(bas - top), lh: Math.round(lh), sel: C.sel(a) });
+    }
+    res.h1 = [...document.querySelectorAll('h1')].filter((e) => !C.ah(e)).length;
+    // R2 : numéros de carte (« 01 », « 02 »…) et compteurs décoratifs (« 5 types de travaux »)
+    const groupes = {};
+    for (const e of document.querySelectorAll('main *')) {
+      if (e.children.length || e.closest('form, table, ol, time, a[href^="tel:"]') || !vis(e)) continue;
+      const t = e.textContent.trim();
+      if (/^0[1-9][.)]?$|^\d{1,2}\s?[/—–-]\s?\d{1,2}$/.test(t)) { const g = e.parentElement?.parentElement; const k = g ? C.sel(g) : '?'; (groupes[k] ||= new Set()).add(t); }
+      if (t.length <= 40 && /^\d+\s+(types?|métiers?|services?|domaines?|savoir-faire|spécialités|engagements?|familles?|corps de métier|expertises?|prestations?)\b/i.test(t)) res.compteurs.push(t);
+    }
+    for (const [k, s] of Object.entries(groupes)) if (s.size >= 3) res.numeros.push(`${k} : ${[...s].slice(0, 4).join(', ')}`);
+    if (accueil && W >= 1200) {
+      // R2 : premier écran à 1440×900 : 3 images au plus, 2 niveaux de titre au plus, aucun texte sous 14 px
+      for (const e of document.querySelectorAll('img, video')) { const q = e.getBoundingClientRect(); if (!vis(e) || !dansEcran(q) || mention(e)) continue; const w = Math.min(q.right, W) - Math.max(q.left, 0); const h = Math.min(q.bottom, H) - Math.max(q.top, 0); if (w >= 64 && h >= 64) res.images.push((e.currentSrc || e.src || e.poster || '').split('/').pop().slice(0, 40)); }
+      res.niveaux = [...new Set([...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].filter((e) => vis(e) && dansEcran(e.getBoundingClientRect()) && !e.closest('header, nav, footer')).map((e) => e.tagName))];
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+      while ((n = w.nextNode())) {
+        const t = n.textContent.trim(); const e = n.parentElement; if (t.length < 2 || !e || !vis(e) || mention(e)) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n); const q = rg.getBoundingClientRect(); if (!dansEcran(q) || q.width < 2) continue;
+        const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < 14) res.petits.push(`${Math.round(fs * 10) / 10} px « ${t.slice(0, 30)} »`);
+      }
+      // R1 : la navigation nomme les services (ou leur équivalent métier)
+      const liens = [...document.querySelectorAll('header a, header button, nav a')].map((a) => a.textContent.trim()).filter(Boolean);
+      res.navServices = liens.some((t) => /services?|travaux|métiers?|expertises?|prestations?|savoir-faire|domaines?|offres?|soins|spécialités/i.test(t));
+    }
+    return res;
+  }, { accueil: r.route === '/', W, H });
+  for (const t of v.telCoupes) ajoute('FAIL', 'tel-coupe', r.route, W, `numéro « ${t.t} » sur plusieurs lignes (${t.h} px pour une ligne de ${t.lh} px) : white-space: nowrap, groupes accolés`, t.sel);
+  if (W !== 1440) return;
+  if (v.h1 > 1) ajoute('WARN', 'h1-multiple', r.route, W, `${v.h1} h1 (un seul titre principal par page)`, null);
+  if (v.numeros.length) ajoute('WARN', 'numeros-decoratifs', r.route, W, `${v.numeros.length} groupes de cartes numérotées (01, 02…) : retirer les numéros qui n'ordonnent rien`, ex(v.numeros, 3));
+  if (v.compteurs.length) ajoute('WARN', 'compteur-decoratif', r.route, W, `compteur affiché en libellé (« N types de… ») : le nom des éléments suffit`, ex(v.compteurs, 3));
+  if (r.route !== '/') return;
+  R.mesures.premier_ecran = { images: v.images.length, niveaux_titre: v.niveaux, h1: v.h1, textes_sous_14px: v.petits.length, nav_services: v.navServices };
+  if (v.images.length > 3) ajoute('WARN', 'premier-ecran-images', '/', 1440, `${v.images.length} images visibles au premier écran à 1440×900 (3 au plus)`, ex(v.images, 6));
+  if (v.niveaux.length > 2) ajoute('WARN', 'premier-ecran-titres', '/', 1440, `${v.niveaux.length} niveaux de titre au premier écran (${v.niveaux.join(', ')} ; 2 au plus)`, null);
+  if (v.petits.length) ajoute('WARN', 'premier-ecran-petit-texte', '/', 1440, `${v.petits.length} textes sous 14 px au premier écran (hors pied KYW et mentions)`, ex(v.petits, 4));
+  if (v.navServices === false) ajoute('WARN', 'nav-sans-services', '/', 1440, 'la navigation ne nomme pas les services (« Services » ou équivalent métier)', null);
+}
+
 async function controlerPage(r) {
   const pg = { route: r.route, mots: 0, visible: [] }; parPage[r.route] = pg;
   const url = urlPage(port, id, r.route);
@@ -658,6 +720,7 @@ async function controlerPage(r) {
     const { ctx, page, reseau } = await ouvrir(1440, 900, false);
     try {
       await preparerPage(page, url); await installer(page);
+      await controlerV3(page, r, 1440, 900).catch((e) => ajoute('WARN', 'erreur-controle', r.route, 1440, 'règles v3 : ' + e.message.slice(0, 150), null));
       const tx = await controlerTextes(page, r, 1440);
       await controlerDivers(page, r, 1440);
       if (fiche && telRequis) pg.tel1440 = await controlerTel(page);
@@ -690,6 +753,7 @@ async function controlerPage(r) {
     const { ctx, page, reseau } = await ouvrir(390, 844, true);
     try {
       await preparerPage(page, url); await installer(page);
+      await controlerV3(page, r, 390, 844).catch((e) => ajoute('WARN', 'erreur-controle', r.route, 390, 'règles v3 : ' + e.message.slice(0, 150), null));
       await controlerTextes(page, r, 390);
       await controlerDivers(page, r, 390);
       if (fiche && telRequis) pg.tel390 = await controlerTel(page);
@@ -818,6 +882,30 @@ for (const r of routes) {
     if (m >= 2 && pg.js.gsap.length && !pg.dataMotion && Object.values(parPage).some((p) => p.dataMotion)) ajoute('FAIL', 'js-code-m', r.route, 1440, 'GSAP chargé sur une page sans section data-motion', null);
   }
   if (pg.js.lenis && parcoursEssentiels.includes('V3')) ajoute('WARN', 'js-code-m', r.route, 1440, 'Lenis détourne la molette alors que le dépannage (V3) est essentiel', null);
+}
+
+// règles v3 sur le texte et les liens (WARN) : R1 accueil lié à chaque page service ; méta-discours et formules de communiqué
+{
+  const tous = routesGabarit(id);
+  const RX_SERVICE = /^\/(services?|travaux|metiers|expertises|prestations|domaines|savoir-faire|soins|specialites)\/[^/]+\/$/;
+  const services = tous.map((r) => r.route).filter((rt) => RX_SERVICE.test(rt));
+  const accueil = tous.find((r) => r.route === '/');
+  if (services.length && accueil) {
+    const h = fs.readFileSync(path.join(distG, accueil.fichier), 'utf8');
+    const hrefs = [...h.matchAll(/href=["']([^"'#?]+)/g)].map((m) => m[1].replace(/\/?$/, '/'));
+    const manque = services.filter((rt) => !hrefs.some((x) => x.endsWith(rt)));
+    R.mesures.services_lies_accueil = { pages_service: services.length, liees: services.length - manque.length };
+    if (manque.length) ajoute('WARN', 'accueil-liens-services', '/', null, `${manque.length} pages service sur ${services.length} sans lien depuis l'accueil (chaque service mène à sa page)`, ex(manque, 6));
+  }
+  const RX_META = /\b\d+\s+(photos?|vues?)\b|d'après (les|ses|nos) photos|au moment des photos|encore visible|sans photo publiée|(chiffre|nombre)s? déclarée?s?|déclarée?s? par (le|la|l')|sur son site|selon (son|le|la) (site|registre)|données? (publiées?|vérifiées?|disponibles?)|même type\)|comptée?s? une à une|autre décompte|ne pas confondre/i;
+  const RX_COMMUNIQUE = /a eu le plaisir|est (ravie?|fière?|heureuse?|heureux) d|avons le plaisir|sommes (ravis|fiers|heureux) d/i;
+  for (const r of routes) {
+    const pg = parPage[r.route]; if (!pg) continue;
+    const textes = [...new Set(pg.visible)].filter((t) => !/Maquette KYW, certaines données/.test(t));
+    const meta = textes.filter((t) => RX_META.test(t)); const com = textes.filter((t) => RX_COMMUNIQUE.test(t));
+    if (meta.length) ajoute('WARN', 'meta-discours', r.route, null, `${meta.length} textes qui parlent des photos, des chiffres ou de leur source (jamais de méta-discours : à classer F0 au jury si confirmé)`, ex(meta.map((t) => t.match(RX_META) ? t.slice(Math.max(0, t.search(RX_META) - 30), t.search(RX_META) + 50) : t), 3));
+    if (com.length) ajoute('WARN', 'formule-communique', r.route, null, `${com.length} formules de communiqué (« a eu le plaisir », « est fier de ») : raconter le cas sans elles`, ex(com, 3));
+  }
 }
 
 // ------------------------------------------------------------------ sortie

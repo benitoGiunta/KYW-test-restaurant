@@ -42,6 +42,25 @@ visés, puis la matrice et `DIRECTIONS.md`. Plafond : 45 réponses.
    (`visage: true`) dans `actifs.json`. Sans portrait, les personnes sont des lignes de texte (`Personne.astro`).
 6. **Une référence prête un principe, jamais l'ouverture entière.** Dans `retenu` et `a_egaler`, écris le principe
    repris puis « Ni … » pour chaque élément de composition de l'étalon non repris (fond, place du titre, mécanique).
+7. **Règles v3** (`agents/portfolio-creation/REGLES-V3.md`, R1 à R12, issues des retours sur entreprise-generale-v2) :
+   chaque cahier les tient dans son bloc `v3` (point 7 de la méthode), vérifié par la matrice.
+   - **R1 Services d'abord** : le concept ouvre ou illustre, puis retombe sur la liste des services par catégories du
+     métier dès l'écran 1 ou 2 (nom du service en grand, une ligne, lien vers sa page ; « Services » dans la
+     navigation). Jamais d'entrée principale par matière, cas unique ou sous-segment. Modèle : d07 « Maison en coupe »
+     d'entreprise-generale-v2, où la coupe de la maison distribue les services au lieu de les remplacer.
+   - **R3 Credo suggéré** : une seule place en majeur pour la signature, puis des échos (forme, cadrage, couleur,
+     motif) ; jamais un titre qui énonce le procédé (« une matière à la fois »), jamais la même mécanique sur chaque
+     section ; un procédé interactif au plus deux fois par page.
+   - **R4 Interaction utile** : chaque interaction dit quelle information elle révèle (détail, comparaison, étape, prix,
+     délai) et comment déclencheur et visuel restent visibles ensemble à 1440×900 et 1366×768 ; un sélecteur de besoin
+     avance seul (4 à 6 s). Une animation spectaculaire qui n'apprend rien (dépliant de d12) change d'idée.
+   - **R10 Tout le métier** : `segments_montres` (héros et réalisations mises en avant) couvre au moins deux segments ;
+     un cas illustre, il ne remplace pas (contre-exemples : d02, tout sur un seul cas ; d04, tout sur l'annexe et le
+     garage).
+   - **R2, R8** dès le cahier : premier écran à 1440×900 avec 3 images au plus, 2 niveaux de titre, 1 appel primaire
+     et 1 secondaire (contre-exemple : d03, 6 images et 3 titres) ; chaque section a son plan de fond et son relief
+     (contre-exemples : d10 et d12, sites « crus » à un seul fond) ; aucun schéma qui ne puisse être dessiné
+     proprement (contre-exemple : d15, schémas naïfs).
 
 ## Méthode
 
@@ -81,6 +100,10 @@ visés, puis la matrice et `DIRECTIONS.md`. Plafond : 45 réponses.
      variante_signature, contenu, longueur}},
    conversion, composants_cles: [{nom, comportement, états, mobile}], mobile_390, reduced_motion,
    donnees_consommees: [chemins], photo_ouverture, consignes_construction: [phrases impératives vérifiables],
+   v3 : {services: {ecran: 1|2, presentation (comment le concept retombe sur la liste), categories: [{nom, segments}]
+     couvrant tous les segments démontrables}, signature: {majeure (où, une fois), echos: [forme, cadrage, couleur,
+     motif]}, interactions: [{procede, information (ce que le visiteur apprend), declencheur_visuel (comment les deux
+     restent visibles ensemble)}], segments_montres: [ids, au moins 2]},
    matrice : chantier_ouverture, fond_percu (clair_neutre|clair_chaud|sombre|sature|evolutif), accent_hue (0-359 ou
      null si achromatique), type_heros (nom_geant|typo_seule|photo_pleine|photo_cadree|objet|schema|outil|mosaique|
      portrait), sujet_premier_ecran (realisation|chantier|personne|lieu|services|faq|outil|prix|methode|manifeste|avis),
@@ -88,13 +111,15 @@ visés, puis la matrice et `DIRECTIONS.md`. Plafond : 45 réponses.
    risques, cliches_evites, genericite_test
    ```
    `consignes_construction` reçoit aussi, à la reprise, chaque réserve de la critique qui concerne la direction : c'est
-   le seul canal vers le constructeur.
+   le seul canal vers le constructeur. `directions.json` porte `"version": "v3"` en tête (la matrice exige alors le bloc
+   `v3` de chaque cahier). Pages intérieures : les types service et fiche suivent la structure R6 du socle
+   (`services/[id]`, `realisations/[slug]`) ; leur `variante_signature` s'y pose sans retirer de section.
 8. Contraintes : Astro + socle commun `gabarits/_socle-portfolio/` ; GSAP (ScrollTrigger, SplitText, Flip) chargé à la
    demande selon `code_M` ; canvas ou WebGL pour 3 directions au plus ; ni vidéo tournée ni modèle 3D sur mesure.
 9. **Contrôle par script, jusqu'à 0 FAIL** : `scripts/q.sh <slug>-matrice python3
    agents/portfolio-creation/outils/matrice-diversite.py <slug>`. Il vérifie le contrat de chaque cahier (champs,
    données consommées non null, segment principal démontrable, photo d'ouverture, portrait, pitch de galerie, pages
-   intérieures) et la matrice de collection (chantier ≤ 2, clair neutre ≤ N/3, accent à ±20° ≤ 3, type de héros et
+   intérieures, bloc `v3`) et la matrice de collection (segment principal ≤ N/3, chantier ≤ 2, clair neutre ≤ N/3, accent à ±20° ≤ 3, type de héros et
    sujet de premier écran ≤ 3 chacun pour 15, blocs pauvres, règles 1 à 4 de `taxonomie.md`). Tu ne rends pas la
    main avec un FAIL sans l'écrire dans `DIRECTIONS.md` et rendre `matrice_ok: false`.
 10. `DIRECTIONS.md` : tableau de diversité (N × P, T, S, M, verbe, fond perçu, accent, type de héros, sujet, chantier
@@ -109,5 +134,10 @@ Applique les reprises par un script de correctifs avec assertions (`R(id, chemin
 nomme la même chose (pitch, pitch_galerie, signature, screenshot, structure[0], imagerie, photo_ouverture,
 premier_ecran) : la critique relève leurs contradictions. Tout compte de contenu client (« quinze situations ») se lit
 dans `donnees.json` au moment d'écrire. Grep final des mots interdits par la critique dans tout `directions.json`.
+Quand une reprise change la mécanique, grep aussi le verbe et les objets de l'ancienne signature (ils survivent dans
+`pages_interieures`, `reduced_motion`, `art_direction`, `retenu`). Si plusieurs directions changent de codes ou de fond,
+planifie d'abord toute la collection (codes, teintes calculées depuis l'hex, règle des claires) avant les correctifs.
+Seul le premier écran doit différer d'une direction à l'autre : n'exclus jamais tout un chantier d'une direction pour
+éviter un doublon. Une photo imposée par la critique se vérifie dans `actifs.json` (floue, phase) avant d'être prise.
 
 Réponds par l'objet demandé : ids (liste complète), matrice_ok, et les N noms avec leur pitch_galerie.

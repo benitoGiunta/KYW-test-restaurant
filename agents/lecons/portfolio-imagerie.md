@@ -1,5 +1,7 @@
 # Leçons · portfolio-imagerie
 
+Intégré à la v3 le 25/12 : rien (mesures propres à une collection de photos).
+
 - 24/12/2026 (entreprise-generale-v2) : le sceau vert de l'entreprise (« D E », 29 photos sur 64) se détecte par les pixels vert vif (g > 150, g − r > 25, g − b > 80, r > 80) du quart bas droit, en remontant depuis le bord tant qu'il y a ≥ 2 px par ligne ; le texte circulaire, plus pâle, dépasse le carré détecté : couper à 1,45 × sa hauteur, puis contrôler par une planche des coins bas droits (30 % × 20 %) des recadrages. Le seuil « g > r + 40 » seul prend la pelouse et les haies pour un logo.
 - 24/12/2026 : la mesure de bandes blanches « ≥ 97 % de pixels blancs par colonne » sous-estime une bande que le logo traverse ; repasser `sharp().trim({background:'#fff', threshold:25})` sur le recadrage une fois le logo coupé.
 - 24/12/2026 : l'empreinte moyenne 8×8 donne une distance ≤ 2 pour un avant / après pris du même point de vue (transformation-01 / 03) : regarder la paire avant de la déclarer doublon ; c'est souvent la meilleure paire avant-après.

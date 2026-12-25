@@ -1,5 +1,7 @@
 # Leçons · portfolio-directions
 
+Intégré à la v3 le 25/12 : grep de l'ancien vocabulaire après un changement de mécanique, planification des codes de toute la collection avant les correctifs, « seul le premier écran diffère » (pas d'exclusion de chantier), vérification d'une photo imposée dans actifs.json (rôle 04, Révision) ; statut des photos par actifs.json (rôle 06, charte). Les lignes ci-dessous restent pour leurs détails propres (solveurs, chemins de champs, comptes au mot près).
+
 Dédoublonné le 23/12/2026 : les règles sur les correctifs scriptés, le « Ni … » des références, le regard sur la photo
 d'ouverture, les comptes lus dans donnees.json et la relecture des champs qui nomment la même chose sont dans le rôle 04.
 

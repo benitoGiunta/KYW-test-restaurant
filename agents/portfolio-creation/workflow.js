@@ -1,6 +1,6 @@
 export const meta = {
   name: 'portfolio-creation',
-  description: 'v2 : crée une collection de N gabarits pour un corps de métier : cadrage, client vérifié, imagerie, collecte, évaluation, directions, socle commun, construction, pages intérieures, planche des heros, jury en trois appels, revue de collection, clôture sans publication',
+  description: 'v3 (règles R1-R12 des retours sur entreprise-generale-v2) : crée une collection de N gabarits pour un corps de métier : cadrage, client vérifié, imagerie, collecte, évaluation, directions, socle commun, construction, pages intérieures, planche des heros, jury en trois appels, revue de collection, clôture sans publication',
   whenToUse: 'Lancer avec args = { metier, slug, client: { nom, site, ville } | prospects: { depot, ids } | source_donnees, nb_directions?, phase?, jusqua?, ids?, seuil_strict? } (mode d emploi : agents/portfolio-creation/README.md)',
   phases: [
     { title: 'Préparation', detail: 'copie des données d une autre collection (source_donnees) et inventaire du dossier pour une reprise (haiku low)' },
@@ -10,12 +10,12 @@ export const meta = {
     { title: 'Imagerie', detail: 'actifs.json : sujet, phase, netteté, largeur max, recadrages (opus high + sharp)' },
     { title: 'Collecte', detail: '4 angles en parallèle (sonnet medium), fusion et lots (haiku low)' },
     { title: 'Évaluation', detail: 'par lot : captures contrôlées par script (sonnet low) puis notation (sonnet high) ; familles (sonnet medium)' },
-    { title: 'Directions', detail: 'cahiers (opus xhigh), matrice de diversité assertée par script, critique (sonnet high), reprise (opus high), 3 tours' },
-    { title: 'Socle', detail: '_socle-<slug> dérivé de gabarits/_socle-portfolio (sonnet high)' },
+    { title: 'Directions', detail: 'cahiers avec bloc v3 (opus xhigh), matrice de diversité et contrat v3 assertés par script, critique (sonnet high), reprise (opus high), 3 tours' },
+    { title: 'Socle', detail: '_socle-<slug> dérivé de gabarits/_socle-portfolio, blocs v3 branchés (services par catégories, rangée de réalisations, séquence, pages R6) (sonnet high)' },
     { title: 'Construction', detail: 'par gabarit : structure (sonnet high), signature (opus high)' },
     { title: 'Intérieures', detail: 'pages intérieures (opus high), QA à 0 FAIL de controle-gabarit (sonnet medium, 2 essais)' },
     { title: 'Heros', detail: 'planche des heros (script + opus high), corrections des paires trop proches avant tout jury' },
-    { title: 'Jury', detail: 'preuves (sonnet medium), critique neuf (sonnet high) et étalon aveugle (sonnet medium), verdict calculé ; défauts communs après 3 jurys ; révision ; finition F2' },
+    { title: 'Jury', detail: 'preuves et grille v3 (sonnet medium), critique neuf avec test de lecture en 5 s (sonnet high) et étalon aveugle (sonnet medium), verdict calculé (F1 automatiques R1/R6/R8/R12) ; défauts communs après 3 jurys ; révision ; finition F2' },
     { title: 'Collection', detail: 'revue (opus xhigh), révisions finales, rejury jusqu à 0 F0/F1, contrôle final (sonnet medium)' },
     { title: 'Clôture', detail: 'controle-gabarit sur toute la collection, aperçus, index, BILAN, indicateurs (sonnet medium) ; rend pret_a_publier, ne publie jamais' },
   ],
@@ -42,8 +42,8 @@ const P = {
   modele_critique: A.modele_critique || 'sonnet',
   publier: !!A.publier,
 }
-if (A.seuil_jury) log(`args.seuil_jury (${A.seuil_jury}) est ignoré en v2 : le verdict se calcule sur la note stricte (seuil_strict ${P.seuil_strict})`)
-if (P.publier) log('args.publier est ignoré en v2 : la clôture rend pret_a_publier, la session mère lance scripts/publier.sh')
+if (A.seuil_jury) log(`args.seuil_jury (${A.seuil_jury}) est ignoré depuis la v2 : le verdict se calcule sur la note stricte (seuil_strict ${P.seuil_strict})`)
+if (P.publier) log('args.publier est ignoré depuis la v2 : la clôture rend pret_a_publier, la session mère lance scripts/publier.sh')
 
 const ORDRE = ['cadrage', 'client', 'verification', 'imagerie', 'collecte', 'evaluation', 'directions', 'socle', 'construction', 'interieures', 'heros', 'jury', 'collection', 'cloture']
 const DEPART = ORDRE.indexOf(A.phase || 'cadrage')
@@ -83,7 +83,7 @@ Serveur local : scripts/serve-gabarit.sh <port> (sert dist/ à la racine, PID da
 Si WebFetch n'est pas dans tes outils, lis une page par « scripts/q.sh web-<nom> curl -sL --max-time 20 <url> » puis grep dans .logs/. Ne commite pas (sauf rôle clôture). Ne lance jamais scripts/publier.sh.
 Paramètres du run : ${JSON.stringify(P)}. Données du métier : ${DATA}/.`
 const socle = (role, extra = '') => `${commun()}
-Rôle : lis ${PKG}/roles/${role}.md et applique-le ; vocabulaire commun : ${PKG}/taxonomie.md (quand ton rôle le cite). Lis aussi ${ROOT}/agents/lecons/portfolio-${LECON[role] || role}.md s'il existe (pièges connus du rôle).
+Rôle : lis ${PKG}/roles/${role}.md et applique-le ; vocabulaire commun : ${PKG}/taxonomie.md (quand ton rôle le cite) ; règles de lecture v3 opposables (R1 à R12) : ${PKG}/REGLES-V3.md (quand ton rôle le cite). Lis aussi ${ROOT}/agents/lecons/portfolio-${LECON[role] || role}.md s'il existe (pièges connus du rôle).
 ${extra}`
 
 // ---------- Schémas ----------
@@ -110,7 +110,11 @@ const SCH_QA = OBJ({ build_ok: BOOL, fails: INT, warns: INT, resume: STR })
 const CORR = ARR(OBJ({ niveau: { type: 'string', enum: ['F0', 'F1', 'F2', 'F3'] }, nature: { type: 'string', enum: ['design', 'creativite', 'usabilite', 'contenu', 'technique'] }, quoi: STR }))
 const SCH_PREUVES = OBJ({ build_ok: BOOL, controle_fail: INT, controle_warn: INT, dossier: STR, signature_image_fixe: { type: 'string', enum: ['tenue', 'partielle', 'non_tenue'] }, corrections: CORR, resume: STR })
 const NOTES = OBJ({ design: NUM, usabilite: NUM, creativite: NUM, contenu: NUM })
-const SCH_CRITIQUE = OBJ({ idee: STR, notes: NOTES, corrections: CORR })
+// v3 : test de lecture en 5 s (R12) et grille des retours sur entreprise-generale-v2 ; le workflow en tire des F1.
+const OK_DEFAUT = { type: 'string', enum: ['ok', 'defaut'] }
+const LECTURE_5S = OBJ({ que_fait: STR, services: STR, contact: STR, effort: { type: 'array', items: { type: 'string', enum: ['que_fait', 'services', 'contact'] }, description: 'questions dont la réponse a demandé un effort (vide si les trois se lisent en 5 s)' } })
+const GRILLE_V3 = OBJ({ services_visibles: OK_DEFAUT, hierarchie: OK_DEFAUT, interaction_utile: OK_DEFAUT, pages_structurees: OK_DEFAUT, finition_pro: OK_DEFAUT, segment_equilibre: OK_DEFAUT })
+const SCH_CRITIQUE = OBJ({ idee: STR, lecture_5s: LECTURE_5S, grille: GRILLE_V3, notes: NOTES, corrections: CORR })
 const SCH_ETALON = OBJ({ site_1: OBJ({ design: NUM, creativite: NUM }), site_2: OBJ({ design: NUM, creativite: NUM }) })
 const SCH_REVISION = OBJ({ build_ok: BOOL, faites: INT, non_faites: INT, controle_fail: INT, amendements: ARR(STR) })
 const SCH_DEFAUTS = OBJ({ defauts: ARR(STR), socle_corrige: BOOL, gabarits_patches: ARR(STR), resume: STR })
@@ -134,17 +138,25 @@ const bilan = { slug: S, ports: { base: PORT0 } }
 
 // ---------- Préparation : copie depuis une autre collection, inventaire pour les reprises ----------
 let inv = null
+// Vérification (1b) et imagerie (1c) : leurs sorties se reprennent de la collection source seulement si ces phases ne tournent pas.
+const VERIF = ['client/VERIFICATION.md', 'client/exemples.json', 'client/interdits.txt', 'client/a-demander-au-client.md']
+const IMAGES = ['client/actifs.json', 'client/IMAGERIE.md']
+const COPIE_VERIF = [...(dansPlage('verification') ? [] : VERIF), ...(dansPlage('imagerie') ? [] : IMAGES)]
+const EXCLU_VERIF = [...(dansPlage('verification') ? VERIF : []), ...(dansPlage('imagerie') ? IMAGES : [])]
 if (P.source_donnees || DEPART > 0) {
   phase('Préparation')
   if (P.source_donnees) {
     await ag(`${commun()}
-Agent mécanique. Prépare ${DATA}/ à partir de data/portfolio-${P.source_donnees}/ SANS rien écraser : copie (cp -rn) fiche-metier.json, FICHE-METIER.md, client/ (dossier.md, donnees.json, photos/, site-actuel/, choix.json, CHOIX.md, CANDIDATS.md), collecte-*.json, sites.json, lots/, eval-*.json, familles.json, FAMILLES.md ; pour captures/, un lien symbolique (ln -s ../portfolio-${P.source_donnees}/captures ${DATA}/captures) s'il n'existe pas. Ne copie JAMAIS directions.json, DIRECTIONS.md, CRITIQUE-DIRECTIONS.md, REVUE-COLLECTION.md, BILAN.md, client/VERIFICATION.md, client/actifs.json, client/exemples.json, client/interdits.txt. Puis fixe le champ slug de ${DATA}/fiche-metier.json à « ${S} » (jq, fichier temporaire puis mv). Écris ${DATA}/ORIGINE.md (une ligne : source, liste des éléments copiés). Au plus 8 réponses.`,
+Agent mécanique. Prépare ${DATA}/ à partir de data/portfolio-${P.source_donnees}/ SANS rien écraser : copie (cp -rn) fiche-metier.json, FICHE-METIER.md, client/ (dossier.md, donnees.json, donnees-brut.json, photos/ avec photos/recadrages/, site-actuel/, choix.json, CHOIX.md, CANDIDATS.md${COPIE_VERIF.length ? ', ' + COPIE_VERIF.join(', ') : ''}), collecte-*.json, sites.json, lots/, eval-*.json, familles.json, FAMILLES.md ; pour captures/, un lien symbolique relatif vers la cible finale des captures de la source (si data/portfolio-${P.source_donnees}/captures est déjà un lien, suis-le avec readlink -f ; ln -s ../<dossier cible> ${DATA}/captures) s'il n'existe pas, puis vérifie que ls ${DATA}/captures/ liste des dossiers. Ne copie JAMAIS ${['directions.json', 'DIRECTIONS.md', 'matrice-diversite.json', 'CRITIQUE-DIRECTIONS.md', 'heros/', 'DEFAUTS-COMMUNS.md', 'REVUE-COLLECTION.md', 'BILAN.md', ...EXCLU_VERIF].join(', ')}. Puis fixe le champ slug de ${DATA}/fiche-metier.json à « ${S} » (jq, fichier temporaire puis mv). Écris ${DATA}/ORIGINE.md (une ligne : source, liste des éléments copiés). Au plus 8 réponses.`,
     { label: 'preparation', phase: 'Préparation', model: 'haiku', effort: 'low' })
   }
   inv = await ag(`${commun()}
 Agent mécanique, lecture seule. Inventaire de ${DATA}/ et des gabarits : fiche = fiche-metier.json existe ; client = client/donnees.json existe ; verification = client/VERIFICATION.md existe ; actifs = client/actifs.json existe ; collecte = sites.json existe ; nb_lots = nombre de lots/lot-<n>.json ; evals_complets = un eval-<n>.json pour chaque lot ; familles = familles.json existe ; directions = liste des id de directions.json (jq -r '.directions[].id', vide si absent) ; socle = gabarits/_socle-${S}/package.json existe ; gabarits = noms des dossiers gabarits/${S}-*/ (sans le préfixe « ${S}- »). Une seule commande Bash. Au plus 3 réponses.`,
     { label: 'inventaire', phase: 'Préparation', schema: SCH_INVENTAIRE, model: 'haiku', effort: 'low' })
   bilan.inventaire = inv
+  // Départ après la vérification ou l'imagerie : leurs sorties doivent être là (sinon les directions liraient des données brutes).
+  const manquants = [!dansPlage('verification') && dansPlage('directions') && !inv?.verification && 'client/VERIFICATION.md', !dansPlage('imagerie') && dansPlage('directions') && !inv?.actifs && 'client/actifs.json', !dansPlage('evaluation') && dansPlage('directions') && !inv?.familles && 'familles.json'].filter(Boolean)
+  if (inv && manquants.length) throw new Error(`départ à la phase « ${A.phase} » : ${manquants.join(', ')} absent(s) de ${DATA}/ (copier depuis source_donnees ou partir d'une phase antérieure)`)
 }
 // Une étape réutilisable est sautée si ses sorties existent et qu'elle n'est pas la phase de départ demandée.
 const REUTILISABLE = { client: () => inv?.client, collecte: () => inv?.collecte && inv?.nb_lots > 0, evaluation: () => inv?.evals_complets && inv?.familles }
@@ -242,7 +254,7 @@ if (faire('directions')) {
     const rep = await reprise(A.reprendre, tour0 - 1)
     for (const id of rep?.ids || []) if (!tous.includes(id)) tous.push(id)
   } else {
-    const dir = await ag(socle('04-directions', `Nombre de directions : ${P.nb_directions}.`), { label: 'directions', phase: 'Directions', schema: SCH_DIRECTIONS, model: 'opus', effort: 'xhigh' })
+    const dir = await ag(socle('04-directions', `Nombre de directions : ${P.nb_directions}. Contrat v3 : "version": "v3" en tête de directions.json et un bloc v3 par cahier (règles R1 à R12 de ${PKG}/REGLES-V3.md) ; la matrice le vérifie.`), { label: 'directions', phase: 'Directions', schema: SCH_DIRECTIONS, model: 'opus', effort: 'xhigh' })
     if (!dir?.ids?.length) throw new Error('étape 04 (directions) sans réponse : reprendre le run (resumeFromRunId) une fois la cause levée')
     tous = dir.ids
     if (dir && !dir.matrice_ok) log('Directions : la matrice de diversité n\'est pas encore à 0 FAIL (la critique la reprendra)')
@@ -350,12 +362,23 @@ const jugement = async (id, tag, phaseName, extra = '') => {
     { label: `preuves-${tag}:${id}`, phase: phaseName, schema: SCH_PREUVES, model: 'sonnet', effort: 'medium' })
   if (!preuves) return { id, tag, dossier, verdict: 'A_REVISER', motifs: ['preuves sans réponse'], note_stricte: null, notes: null, f01: 0, f2du: 0, controle_fail: 1, signature_image_fixe: null, etalon: null, corrections: [] }
   const [critique, etalon] = await parallel([
-    () => ag(`Tu es un juré Awwwards qui découvre un site. Tu ne reçois que des preuves. Lis ${ROOT}/.claude/skills/jury/references/quality-bar.md (sections « Score rubric » et « Critic brief », sans ouvrir calibration.md) et applique le brief. Preuves : les planches de ${ROOT}/${dossier}planches/ (lis d'abord ${ROOT}/${dossier}planches/INDEX.md qui dit ce que montre chaque fichier) et les mesures de ${ROOT}/${dossier}controle.json. N'ouvre rien d'autre : ni le code, ni le dépôt, ni aucun fichier .md du gabarit, ni le web, ni les dossiers aveugle/ ou d'autres passes. Écris en une phrase l'idée du site telle que tu la lis. Note design, usabilite, creativite, contenu de 1 à 10 (pars de 6 ; chaque point au-dessus se gagne par une preuve citée). Liste les corrections, les plus rentables d'abord, chacune avec niveau F0 (faux, cassé, bloquant), F1 (majeur), F2 (notable), F3 (détail), nature (design, creativite, usabilite, contenu, technique) et quoi (fichier de planche cité, ce qui ne va pas, quoi changer). Écris ta carte dans ${ROOT}/${dossier}CRITIQUE.md. Plafond : 25 réponses.`,
+    () => ag(`Tu es un juré Awwwards qui découvre un site. Tu ne reçois que des preuves. Lis ${ROOT}/.claude/skills/jury/references/quality-bar.md (sections « Score rubric » et « Critic brief », sans ouvrir calibration.md) et applique le brief. Preuves : les planches de ${ROOT}/${dossier}planches/ (lis d'abord ${ROOT}/${dossier}planches/INDEX.md qui dit ce que montre chaque fichier) et les mesures de ${ROOT}/${dossier}controle.json. N'ouvre rien d'autre : ni le code, ni le dépôt, ni aucun fichier .md du gabarit, ni le web, ni les dossiers aveugle/ ou d'autres passes. Écris en une phrase l'idée du site telle que tu la lis. Puis le TEST DE LECTURE EN 5 SECONDES sur la planche du haut de l'accueil à 1440 (et 1366×768 si présente), comme un visiteur pressé : que fait l'entreprise ? quels sont ses services ? comment la contacter ? Réponds avec ce que tu as lu ; mets dans effort chaque question dont la réponse t'a demandé de chercher (défilement, lecture fine, déduction). Puis la GRILLE (ok ou defaut, chacun prouvé par une planche dans ta carte) : services_visibles (les services du métier, nommés en grand, dans les deux premiers écrans, chacun menant à sa page ; pas une entrée par matière, cas unique ou sous-segment), hierarchie (par écran un titre principal, au plus un sous-titre, un appel primaire et un secondaire ; premier écran ≤ 3 images et ≤ 2 niveaux de titre ; ni numéros de carte, ni compteurs décoratifs, ni redites du nom, ni libellés mécaniques ; corps lisible ; voir mesures.premier_ecran de controle.json), interaction_utile (chaque interaction apprend quelque chose ; déclencheur et visuel visibles ensemble ; pas de clic qui surligne seulement ni d'animation gratuite ; pas de grille 2×2 de phases au lieu d'une séquence), pages_structurees (pages service et réalisation en sections distinctes à intertitres ; ni deux colonnes qui défilent l'une contre l'autre, ni « photos partout, presque pas de texte »), finition_pro (relief, fonds alternés, sections distinctes, images bien cadrées, schémas professionnels ; un site « cru » ou amateur est en défaut), segment_equilibre (le héros et les réalisations mises en avant couvrent plusieurs types de travaux ; aucun ne domine). Note design, usabilite, creativite, contenu de 1 à 10 (pars de 6 ; chaque point au-dessus se gagne par une preuve citée). Liste les corrections, les plus rentables d'abord, chacune avec niveau F0 (faux, cassé, bloquant), F1 (majeur), F2 (notable), F3 (détail), nature (design, creativite, usabilite, contenu, technique) et quoi (fichier de planche cité, ce qui ne va pas, quoi changer). Écris ta carte dans ${ROOT}/${dossier}CRITIQUE.md. Plafond : 25 réponses.`,
       { label: `critique-${tag}:${id}`, phase: phaseName, schema: SCH_CRITIQUE, model: P.modele_critique, effort: 'high' }),
     () => ag(`Tu compares deux sites que tu ne connais pas, sur preuves seulement : ${ROOT}/${dossier}aveugle/site-1/ et ${ROOT}/${dossier}aveugle/site-2/ (mêmes vues pour les deux : bureau haut, deux vues de défilement, mobile haut). N'ouvre rien d'autre (aucun autre fichier du dossier, ni code, ni web). Avec la grille « Score rubric » de ${ROOT}/.claude/skills/jury/references/quality-bar.md, note pour chacun Design et Créativité de 1 à 10, au demi-point, en partant de 6. Écris ${ROOT}/${dossier}aveugle/NOTES.md (deux lignes de preuve par site). Plafond : 10 réponses.`,
       { label: `etalon-${tag}:${id}`, phase: phaseName, schema: SCH_ETALON, model: 'sonnet', effort: 'medium' }),
   ])
-  const corrections = [...(preuves.corrections || []), ...(critique?.corrections || [])]
+  // v3 : chaque question du test de 5 s qui demande un effort est un F1 usabilité (R12) ; services, pages intérieures et finition en défaut sont des F1 (R1, R6, R8).
+  const QUESTIONS = { que_fait: 'ce que fait l\'entreprise', services: 'ses services', contact: 'comment la contacter' }
+  const v3 = [
+    ...[...new Set(critique?.lecture_5s?.effort || [])].filter((q) => QUESTIONS[q]).map((q) => ({ niveau: 'F1', nature: 'usabilite', quoi: `R12 test de lecture en 5 s : ${QUESTIONS[q]} ne se lit pas sans effort au premier écran (CRITIQUE.md)` })),
+    ...[['services_visibles', 'usabilite', 'R1 les services ne ressortent pas dans les deux premiers écrans (nom en grand, lien vers chaque page, liste par catégories)'],
+      ['pages_structurees', 'design', 'R6 pages intérieures sans structure (sections distinctes, intertitres, service en grand)'],
+      ['finition_pro', 'design', 'R8 finition amateur : site cru (un seul fond, pas de relief, sections indistinctes, schémas naïfs)']]
+      .filter(([k]) => critique?.grille?.[k] === 'defaut').map(([, nature, quoi]) => ({ niveau: 'F1', nature, quoi: `${quoi} (CRITIQUE.md)` })),
+    ...[['hierarchie', 'design', 'R2 hiérarchie : trop de texte, de titres ou d\'images par écran'], ['interaction_utile', 'creativite', 'R4 interaction sans bénéfice ou mal placée'], ['segment_equilibre', 'contenu', 'R10 un segment domine la page']]
+      .filter(([k]) => critique?.grille?.[k] === 'defaut').map(([, nature, quoi]) => ({ niveau: 'F2', nature, quoi: `${quoi} (CRITIQUE.md)` })),
+  ]
+  const corrections = [...(preuves.corrections || []), ...(critique?.corrections || []), ...v3]
   const note = critique ? strict(critique.notes) : null
   const f01 = corrections.filter((c) => c.niveau === 'F0' || c.niveau === 'F1').length
   const f2du = corrections.filter((c) => c.niveau === 'F2' && ['design', 'usabilite'].includes(c.nature)).length
@@ -364,13 +387,13 @@ const jugement = async (id, tag, phaseName, extra = '') => {
   const motifs = []
   if (!critique) motifs.push('critique sans réponse')
   if (critique && note < P.seuil_strict) motifs.push(`note stricte ${note} < ${P.seuil_strict}`)
-  if (f01) motifs.push(`${f01} F0/F1`)
+  if (f01) motifs.push(`${f01} F0/F1${v3.some((c) => c.niveau === 'F1') ? ` (dont ${v3.filter((c) => c.niveau === 'F1').length} des règles v3)` : ''}`)
   if (f2du > P.f2_max) motifs.push(`${f2du} F2 design/usabilité > ${P.f2_max}`)
   if (fails) motifs.push(`controle-gabarit ${fails} FAIL`)
-  return { id, tag, dossier, verdict: accepte ? 'ACCEPTE' : 'A_REVISER', motifs, note_stricte: note, notes: critique?.notes || null, idee: critique?.idee || null, f01, f2du, controle_fail: fails, signature_image_fixe: preuves.signature_image_fixe, etalon: lectureEtalon(etalon, etalonEnPremier), corrections }
+  return { id, tag, dossier, verdict: accepte ? 'ACCEPTE' : 'A_REVISER', motifs, note_stricte: note, notes: critique?.notes || null, idee: critique?.idee || null, lecture_5s: critique?.lecture_5s || null, grille: critique?.grille || null, v3_f1: v3.filter((c) => c.niveau === 'F1').length, f01, f2du, controle_fail: fails, signature_image_fixe: preuves.signature_image_fixe, etalon: lectureEtalon(etalon, etalonEnPremier), corrections }
 }
-const resumeJury = (j) => ({ passe: j?.tag, verdict: j?.verdict, note: j?.note_stricte, f01: j?.f01, fails: j?.controle_fail, etalon: j?.etalon?.lecture ?? null })
-const verdictTexte = (j) => JSON.stringify({ verdict: j.verdict, motifs: j.motifs, note_stricte: j.note_stricte, notes: j.notes, etalon: j.etalon, signature_image_fixe: j.signature_image_fixe, corrections: j.corrections })
+const resumeJury = (j) => ({ passe: j?.tag, verdict: j?.verdict, note: j?.note_stricte, f01: j?.f01, v3_f1: j?.v3_f1 ?? 0, fails: j?.controle_fail, etalon: j?.etalon?.lecture ?? null })
+const verdictTexte = (j) => JSON.stringify({ verdict: j.verdict, motifs: j.motifs, note_stricte: j.note_stricte, notes: j.notes, lecture_5s: j.lecture_5s, grille: j.grille, etalon: j.etalon, signature_image_fixe: j.signature_image_fixe, corrections: j.corrections })
 const reviser = (id, j, phaseName, fichier) => ag(socle('08-revision', `Gabarit ${G(id)} ; port ${PORT(id)}. Commence par écrire ${G(id)}${fichier.replace('REVISION', 'JURY')} avec ce verdict CALCULÉ par le workflow (ne le discute pas) : ${verdictTexte(j)}. Preuves et carte du critique : ${j.dossier}PREUVES.md et ${j.dossier}CRITIQUE.md. Traite les corrections puis ramène controle-gabarit à 0 FAIL. Écris ${fichier}.`),
   { label: `${fichier.replace('.md', '').toLowerCase()}:${id}`, phase: phaseName, schema: SCH_REVISION, ...modeleRevision(j.corrections) })
 
@@ -392,7 +415,7 @@ const boucleJury = async (id, initial) => {
   }
   const statut = j?.verdict === 'ACCEPTE' ? 'accepte' : 'escalade'
   if (statut === 'escalade') log(`${id} : pas accepté après ${P.passes_max} passes (${(j?.motifs || []).join(' ; ')}) : à trancher par un humain`)
-  return { id, statut, passes, dernier: j ? { note: j.note_stricte, f01: j.f01, fails: j.controle_fail, etalon: j.etalon?.lecture ?? null, motifs: j.motifs } : null }
+  return { id, statut, passes, dernier: j ? { note: j.note_stricte, f01: j.f01, v3_f1: j.v3_f1 ?? 0, grille: j.grille, fails: j.controle_fail, etalon: j.etalon?.lecture ?? null, motifs: j.motifs } : null }
 }
 
 let gabarits = []
@@ -481,6 +504,7 @@ Agent d'exécution. Pour chaque gabarit ${ids.map((i) => `${S}-${i}`).join(', ')
     gabarits: (bilan.gabarits || []).map((g) => ({ id: g.id, statut: g.statut, passes: g.passes, dernier: g.dernier })),
     jury_final: bilan.jury_final, controle: bilan.controle, controle_cloture: bilan.controle_cloture, heros: bilan.heros,
     defauts_communs: bilan.defauts_communs?.defauts, amendements: bilan.amendements || [],
+    v3: { f1_regles_dernier_jury: (bilan.gabarits || []).reduce((t, g) => t + (g.dernier?.v3_f1 || 0), 0), grilles: (bilan.gabarits || []).map((g) => ({ id: g.id, grille: g.dernier?.grille || null })) },
     cout: { agents: NB_AGENTS + 1, jetons_sortie: budget.spent() },
   }
   bilan.cloture = await ag(socle('10-cloture', `Résultats du workflow à reporter dans BILAN.md et data/portfolio-indicateurs.json : ${JSON.stringify(resultats)}. Gabarits encore en FAIL : ${JSON.stringify(enFail)} (si la liste n'est pas vide, pret_a_publier est faux). categorie_id du CDM (table categorie) : ${A.categorie_id ?? 'à lire dans la base de prospection'}. Port : ${PORT_COLLECTION}. Tu peux commiter et pousser sur la branche de travail ; tu ne publies pas.`),

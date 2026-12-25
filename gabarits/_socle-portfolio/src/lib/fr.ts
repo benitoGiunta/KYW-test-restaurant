@@ -109,7 +109,8 @@ export function telAffiche(tel: string): string { return tel.trim().replace(/\s+
 
 /** Lien tel: au format international belge. */
 export function telHref(tel: string): string {
-  const chiffres = tel.replace(/[^\d+]/g, '');
+  // « +32 (0)81 … » : le (0) ne se compose pas depuis l’indicatif.
+  const chiffres = (tel.trim().startsWith('+') ? tel.replace(/\(0\)/, '') : tel).replace(/[^\d+]/g, '');
   return `tel:${chiffres.startsWith('0') ? '+32' + chiffres.slice(1) : chiffres}`;
 }
 

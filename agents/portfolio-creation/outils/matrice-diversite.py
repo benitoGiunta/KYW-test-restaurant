@@ -218,6 +218,51 @@ for sid, demo in seg_demo.items():
         if n < 2:
             W("taxonomie_4", "collection", f"segment démontrable {sid} couvert par {n} direction(s)")
 
+# ---------- Contrat v3 (agents/portfolio-creation/REGLES-V3.md) : exigé si directions.json porte "version": "v3" ----------
+V3 = isinstance(dirs_doc, dict) and str(dirs_doc.get("version", "")).lower() == "v3"
+demontrables = [s for s, v in seg_demo.items() if v]
+if V3:
+    for d in dirs:
+        i = d.get("id", "?")
+        v = d.get("v3")
+        if not isinstance(v, dict):
+            F("v3", i, "bloc v3 absent (services, signature, interactions, segments_montres)")
+            continue
+        sv = v.get("services") or {}
+        if sv.get("ecran") not in (1, 2):
+            F("v3_R1", i, f"services.ecran = {sv.get('ecran')} : les services sont présentés dès l'écran 1 ou 2")
+        cats = sv.get("categories") or []
+        if not cats or not all(isinstance(c, dict) and c.get("nom") and c.get("segments") for c in cats):
+            F("v3_R1", i, "services.categories vide ou incomplet ([{nom, segments}])")
+        else:
+            couverts = {s for c in cats for s in c.get("segments") or []}
+            manque = [s for s in demontrables if s not in couverts]
+            if manque:
+                F("v3_R1", i, f"services sans catégorie : {', '.join(manque)} (tous les segments démontrables sont présentés)")
+        if not str(sv.get("presentation") or "").strip():
+            F("v3_R1", i, "services.presentation vide (comment le concept retombe sur la liste des services)")
+        sg = v.get("signature") or {}
+        if not str(sg.get("majeure") or "").strip() or not sg.get("echos"):
+            F("v3_R3", i, "signature.majeure (une seule place) et signature.echos (forme, cadrage, couleur, motif) requis")
+        inter = v.get("interactions") or []
+        for it in inter:
+            if not str((it or {}).get("information") or "").strip():
+                F("v3_R4", i, f"interaction « {(it or {}).get('procede')} » sans information révélée")
+            elif re.search(r"\bsurlign|\ballume\b|\bmet en (avant|valeur)\b", str(it.get("information")), re.I):
+                W("v3_R4", i, f"interaction « {it.get('procede')} » : l'information révélée ressemble à un simple surlignage")
+        for p, n in Counter(str((it or {}).get("procede") or "").lower() for it in inter).items():
+            if p and n > 2:
+                F("v3_R3", i, f"procédé « {p} » utilisé {n} fois (2 au plus par page)")
+        sm = set(v.get("segments_montres") or [])
+        if len(demontrables) >= 2 and len(sm) < 2:
+            F("v3_R10", i, f"segments_montres = {sorted(sm)} : le héros et les réalisations mises en avant couvrent au moins 2 segments")
+    # R10 à l'échelle de la collection : aucun segment principal pour plus d'un tiers des directions.
+    for s, n in Counter((d.get("segments") or [None])[0] for d in dirs).items():
+        if s and n > math.ceil(N / 3):
+            F("v3_R10", "collection", f"segment « {s} » principal de {n} directions (au plus {math.ceil(N / 3)})")
+elif any("v3" in d for d in dirs):
+    W("v3", "collection", "blocs v3 présents mais directions.json sans \"version\": \"v3\" : contrat v3 non vérifié")
+
 matrice = [{k: d.get(k) for k in ("id", "chantier_ouverture", "fond_percu", "accent_hue", "type_heros", "sujet_premier_ecran", "actifs_contenu", "code_M", "photo_ouverture")} for d in dirs]
 with open(os.path.join(D, "matrice-diversite.json"), "w", encoding="utf-8") as f:
     json.dump({"slug": slug, "nb_directions": N, "fail": fail, "warn": warn, "matrice": matrice}, f, ensure_ascii=False, indent=1)

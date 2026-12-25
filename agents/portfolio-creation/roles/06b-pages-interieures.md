@@ -28,20 +28,38 @@ sans exception).
    avec ses données non null, la zone avec ses communes, l'équipe). Aucune phrase de plus de 40 caractères reprise de
    l'accueil. Longueur visible ≥ `mots_min` du type (fiche), en contenu réel : quand la matière manque, la page se fond
    dans son `regroupe_dans` au lieu d'être remplie.
-3. **Données nulles** : une fiche de réalisation sans commune, année ni surface n'affiche ni la ligne ni un « non
+3. **Structure R6** (`agents/portfolio-creation/REGLES-V3.md`) : une page intérieure se lit de haut en bas en sections
+   distinctes (fond ou espacement marqué, intertitre explicite). La variante de signature habille ces sections, elle
+   n'en retire aucune et ne les remplace pas par un dispositif.
+   - **Réalisation** : en-tête avec le nom de la réalisation ET le service en grand, lien vers la page service ;
+     contexte en 2 à 3 phrases ; travaux réalisés ; galerie ordonnée (vue la plus aboutie d'abord, rangées régulières
+     de 3 au plus, toutes les photos visibles sans clic) ; réalisations liées ; appel.
+   - **Service** : ce que c'est ; pour qui et pour quels projets (si les données le disent) ; le déroulé ; les
+     réalisations liées ; questions fréquentes propres au service si la matière existe ; appel décliné selon le service.
+   - Jamais deux colonnes de texte qui défilent l'une contre l'autre ; une colonne collante (≥ 900 px) ne porte que
+     service, lieu et appel. Pas de page « photos partout, presque pas de texte » (contre-exemples : d03 et d09
+     d'entreprise-generale-v2), ni « trop de texte » (d15) : moins de texte, mieux mis en valeur.
+   - Seuils R2 en tête de page : un h1, ≤ 2 niveaux de titre dans le premier écran, aucun numéro de carte ni compteur
+     décoratif, aucun libellé mécanique (R11).
+4. **La signature continue** : chaque page intérieure reprend une FORME de la signature (pas seulement sa couleur),
+   à sa place d'écho (R3). Une variante ne masque pas de contenu (onglets, `display: none`) : ce qui est masqué n'est
+   ni lu par le jury ni compté par le contrôle ; ordonner plutôt que cacher.
+5. **Données nulles** : une fiche de réalisation sans commune, année ni surface n'affiche ni la ligne ni un « non
    publié » ; elle se compose sur ce qui existe (photos, sujet, services, texte).
-4. **Index** (réalisations, services, situations) : chaque entrée mène à une page qui existe ; tri et filtres en
-   HTML d'abord ; un filtre qui masque des cartes les réordonne (pas de trou dans la grille).
-5. **Contact ou devis** : le `Formulaire.astro` du socle, restylé, jamais réécrit ; coordonnées complètes (pas
+6. **Index** (réalisations, services, situations) : chaque entrée mène à une page qui existe ; tri et filtres en
+   HTML d'abord ; un filtre qui masque des cartes les réordonne (pas de trou dans la grille). Un registre complet a
+   des colonnes nommées et un filtre par service (R7) ; seul le nom est en texte principal.
+7. **Contact ou devis** : le `Formulaire.astro` du socle, restylé, jamais réécrit ; coordonnées complètes (pas
    d'e-mail inventé ; un e-mail `null` n'est pas affiché) ; un seul parcours si l'outil externe ne reçoit pas les champs.
-6. **404** du gabarit : titre dans le ton, lien vers l'accueil et vers l'action principale, description SEO propre.
-7. Toute la conversion reste à un clic depuis chaque page (en-tête du socle).
+8. **404** du gabarit : titre dans le ton, lien vers l'accueil et vers l'action principale, description SEO propre.
+9. Toute la conversion reste à un clic depuis chaque page (en-tête du socle).
 
 ## Fin de phase
 
 Build qui passe ; capture des pages intérieures (`scripts/q.sh <slug>-<id>-cap node scripts/capture-gabarit.mjs
 <slug>-<id> --port <port> --out <dossier> --pages toutes`) et lecture des planches par type de page (accueil et page à
-côté : on doit voir la même famille, pas la même page) ; mots visibles par page relevés dans `ETAT.md`. La QA
+côté : on doit voir la même famille, pas la même page) ; mots visibles par page relevés dans `ETAT.md` ; liste des
+sections de chaque type de page contre la structure R6 (présente, fondue faute de données, absente : pourquoi). La QA
 (phase 3) suit et exige 0 FAIL de `controle-gabarit.mjs`, dont les règles de longueur et de phrases copiées.
 
 Réponds par l'objet demandé : build_ok, et dans `reste` ce qui manque par page.

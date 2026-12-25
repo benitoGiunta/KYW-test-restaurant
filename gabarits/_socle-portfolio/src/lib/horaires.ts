@@ -10,8 +10,8 @@ export interface Exception { date: string; plages: Plage[]; motif?: string | nul
 export interface ReglesHoraires {
   semaine: Semaine;
   exceptions?: Exception[] | null;
-  /** Fermé les jours fériés belges (vrai par défaut). */
-  fermeJoursFeries?: boolean;
+  /** Fermé les jours fériés belges seulement si les données le disent (true) ; null ou absent : on ne conclut pas. */
+  fermeJoursFeries?: boolean | null;
 }
 
 export const JOURS = ['', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const;
@@ -60,7 +60,7 @@ export function plagesDuJour(r: ReglesHoraires, date: string, jour: number): { p
   const ex = r.exceptions?.find((e) => e.date === date);
   if (ex) return { plages: ex.plages, motif: ex.motif ?? undefined };
   const ferie = joursFeriesBelges(Number(date.slice(0, 4)))[date];
-  if (ferie && r.fermeJoursFeries !== false) return { plages: [], motif: ferie };
+  if (ferie && r.fermeJoursFeries === true) return { plages: [], motif: ferie };
   return { plages: r.semaine[jour as 1] ?? [] };
 }
 
@@ -70,6 +70,10 @@ export const heure = (h: string) => {
 };
 
 export interface Statut { ouvert: boolean; texte: string; jusqua?: string; prochaine?: { jour: string; heure: string } }
+
+/** Les sept jours sont publiés et la règle des jours fériés est connue : seul cas où un statut d'ouverture se calcule. */
+export const statutCalculable = (r: { semaine: Semaine | null; fermeJoursFeries?: boolean | null }) =>
+  !!r.semaine && [1, 2, 3, 4, 5, 6, 7].every((j) => r.semaine![j as 1] !== undefined) && typeof r.fermeJoursFeries === 'boolean';
 
 /** Statut d'ouverture à l'instant `d` (Europe/Brussels). Texte en français, sans majuscule capitalisée. */
 export function statut(r: ReglesHoraires, d: Date = new Date()): Statut {
@@ -101,9 +105,11 @@ export function statut(r: ReglesHoraires, d: Date = new Date()): Statut {
 
 /** Regroupe les jours identiques pour l'affichage : [{ jours: 'du lundi au vendredi', heures: '8 h – 19 h' }]. */
 export function grouper(semaine: Semaine): { jours: string; heures: string }[] {
+  // Seuls les jours publiés s'affichent : un jour absent des données n'est jamais « fermé ».
   const cle = (j: number) => (semaine[j as 1] ?? []).map((p) => `${p.ouvre}-${p.ferme}`).join(',');
   const groupes: { de: number; a: number; cle: string }[] = [];
   for (let j = 1; j <= 7; j++) {
+    if (semaine[j as 1] === undefined) continue;
     const g = groupes[groupes.length - 1];
     if (g && g.cle === cle(j) && g.a === j - 1) g.a = j; else groupes.push({ de: j, a: j, cle: cle(j) });
   }

@@ -97,18 +97,29 @@ export function champsDepuisFiche(formulaire: any, options?: Record<string, stri
 }
 
 function horaires(brut: any, mention: any): Horaires | null {
-  if (typeof brut === 'string') { const t = str(brut); return t ? { semaine: null, lignes: null, exceptions: null, fermeJoursFeries: true, mention: t } : null; }
+  if (typeof brut === 'string') { const t = str(brut); return t ? { semaine: null, lignes: null, exceptions: null, fermeJoursFeries: null, mention: t } : null; }
   const lignesBrutes = Array.isArray(brut) ? nul<Brut[]>(brut) : null;
   if (!lignesBrutes) return null;
   const lignes = lignesBrutes.map((l) => ({ jours: str(l.jours) ?? '', heures: str(l.heures) ?? '' })).filter((l) => l.jours && l.heures);
   let semaine: Semaine | null = {};
   for (const l of lignes) { const s = lireHoraire(l.jours, l.heures); if (!s) { semaine = null; break; } Object.assign(semaine, s); }
-  return { semaine, lignes: lignes.length ? lignes : null, exceptions: null, fermeJoursFeries: true, mention: str(mention) };
+  return { semaine, lignes: lignes.length ? lignes : null, exceptions: null, fermeJoursFeries: null, mention: str(mention) };
 }
+
+/** Chaîne ou objet { texte, titre } (accroche, presentation) → texte (jamais « [object Object] »). */
+const texteDe = (v: any): string | null => (v && typeof v === 'object' ? str(v.texte ?? v.titre) : str(v));
+
+/** Rôle déjà dit par le nom (« Un apprenti », rôle « Apprenti ») : retiré. */
+const roleUtile = (nom: string | null, role: string | null) =>
+  nom && role && nom.toLowerCase().includes(role.toLowerCase().replace(/s$/, '')) ? null : role;
+
+/** « personne physique (Nom, Prénom) », libellé brut du registre → forme lisible. */
+const forme = (f: string | null) =>
+  f?.replace(/^personne physique(?:\s*\(([^,()]+),\s*([^()]+)\))?$/i, (_, n, p) => `Entreprise en personne physique${n ? ` (${p} ${n})` : ''}`) ?? null;
 
 function personnes(actifs: Record<string, Actif>, ...listes: any[]): Personne[] | null {
   const p = listes.flatMap((l) => nul<Brut[]>(l) ?? []).map((x) => ({
-    nom: str(x.nom)!, role: str(x.role), detail: str(premier(x, 'detail', 'presentation', 'matieres_preferentielles')),
+    nom: str(x.nom)!, role: roleUtile(str(x.nom), str(x.role)), detail: str(premier(x, 'detail', 'presentation', 'matieres_preferentielles')),
     photo: photos([x.photo], actifs)?.[0] ?? null, email: str(x.email),
   })).filter((x) => x.nom);
   return p.length ? p.map((x) => ({ ...x, detail: Array.isArray(x.detail) ? x.detail.join(', ') : x.detail })) : null;
@@ -118,10 +129,13 @@ const ACTIF_VIDE = { chantier: null, services: null, phase: null, cadre: null, l
 
 /** Photos d'une fiche : chaînes ou objets { src, alt, sujet, avant } → chemins ; l'alt manquant dans actifs.json
  *  y est ajouté (sujet), une photo « avant » est marquée phase en_cours. */
+// donnees.json cite parfois l'original d'une photo recadrée ; actifs.json (`original`) fait foi.
+let ALIAS: Record<string, string> = {};
 function photos(v: any, actifs: Record<string, Actif>): string[] | null {
   const l = (nul<any[]>(v) ?? []).map((x) => {
-    if (typeof x === 'string') return x;
-    const src = str(x?.src ?? x?.fichier);
+    if (typeof x === 'string') return ALIAS[x] ?? x;
+    const brut = str(x?.src ?? x?.fichier);
+    const src = brut ? ALIAS[brut] ?? brut : null;
     if (src && !actifs[src]) actifs[src] = { fichier: src, sujet: str(x.alt ?? x.sujet), ...ACTIF_VIDE, phase: x.avant ? 'en_cours' : null };
     return src;
   }).filter((x): x is string => Boolean(x));
@@ -145,20 +159,25 @@ export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): 
   const d = donnees;
   const e: Brut = d.entreprise ?? d.cabinet ?? d.etablissement ?? d.restaurant ?? {};
   const adr = nul<Brut>(e.adresse);
-  const zone = nul<Brut>(d.zone);
+  const zone = nul<Brut>(typeof (d.zone ?? e.zone) === 'string' ? { note: d.zone ?? e.zone } : d.zone ?? e.zone);
   const reseaux = nul<Brut>(e.reseaux);
   const avisBrut = d.avis;
   const avisListe = Array.isArray(avisBrut) ? nul<Brut[]>(avisBrut) : null;
   const noteObj = !Array.isArray(avisBrut) ? nul<Brut>(avisBrut) : null;
 
   const actifs: Record<string, Actif> = {};
+  ALIAS = {};
   for (const a of (Array.isArray(actifsBruts) ? actifsBruts : actifsBruts?.photos ?? []) as Brut[]) {
     if (!a?.fichier) continue;
+    if (a.original && a.original !== a.fichier) ALIAS[a.original] = a.fichier;
     actifs[a.fichier] = {
       fichier: a.fichier, sujet: str(a.sujet), chantier: str(a.chantier), services: strs(a.services), phase: a.phase ?? null,
       cadre: a.cadre ?? null, largeur_source: num(a.largeur_source), largeur_max: num(a.largeur_max), visage: a.visage ?? null, droits: str(a.droits),
     };
   }
+
+  // Notes de tri du dossier (visages, lumière, cadrage) : jamais publiées en légende ni en alt.
+  for (const a of Object.values(actifs)) a.sujet = a.sujet?.replace(/\s*\(visages non reconnaissables\)|,\s*faible lumière|,\s*cadrage vertical[^;]*?(?=\s*;|$)/g, '') ?? null;
 
   const parcours: Parcours[] | null = nul<Brut[]>(fiche?.parcours)?.map((p) => ({
     code: String(p.code), essentiel: Boolean(p.essentiel), libelle_court: str(p.libelle_court),
@@ -171,8 +190,8 @@ export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): 
   return {
     entreprise: {
       nom: String(e.nom), schemaType: fiche?.schemaType ?? 'LocalBusiness', metier: str(fiche?.metier),
-      forme: str(e.forme), bce: str(e.bce), tva: str(e.tva), fondee: num(premier(e, 'fondee', 'fondation')),
-      slogan: str(premier(e, 'slogan', 'accroche')), presentation: str(e.presentation),
+      forme: forme(str(e.forme)), bce: str(e.bce), tva: str(e.tva), fondee: num(premier(e, 'fondee', 'fondation')),
+      slogan: texteDe(premier(e, 'slogan', 'accroche')), presentation: texteDe(e.presentation),
       adresse: adr ? { rue: str(adr.rue), cp: str(adr.cp), commune: str(adr.commune) } : null,
       telephone: str(e.telephone), email: str(e.email), whatsapp: str(e.whatsapp), responsable: str(e.responsable),
       reseaux: reseaux ? Object.entries(reseaux).filter(([, u]) => typeof u === 'string').map(([nom, url]) => ({ nom, url: url as string })) : null,
@@ -191,7 +210,7 @@ export function charger(donnees: Brut, actifsBruts?: any, fiche?: Brut | null): 
     faq: nonVide((nul<Brut[]>(d.faq) ?? []).filter((x) => x.q && x.r).map((x) => ({ q: String(x.q), r: String(x.r) }))),
     forfaits: nul<Brut[]>(d.forfaits)?.map((f) => ({ nom: String(f.nom), a_partir_de: str(f.a_partir_de), inclus: strs(f.inclus), exclus: strs(f.exclus) })) ?? null,
     certifications: nul<Brut[]>(d.certifications ?? d.garanties)?.map((c) => ({ nom: String(c.nom), detail: str(c.detail), preuve: str(c.preuve), lien: str(c.lien) })) ?? null,
-    methode: nul<Brut[]>(d.methode)?.map((m) => ({ titre: String(m.titre), texte: str(m.texte), duree: str(m.duree) })) ?? null,
+    methode: nul<Brut[]>(d.methode)?.map((m) => ({ titre: String(m.titre), texte: str(m.texte ?? m.description), duree: str(m.duree) })) ?? null,
     engagements: nul<Brut[]>(d.engagements)?.map((m) => (typeof m === 'string' ? { titre: m, texte: null } : { titre: String(m.titre), texte: str(m.texte) })) ?? null,
     aides: nul<Brut[]>(d.aides)?.map((a) => ({ nom: String(a.nom), texte: str(a.texte), lien: str(a.lien_officiel ?? a.lien) })) ?? null,
     parcours,

@@ -1,5 +1,7 @@
 # Leçons · portfolio-evaluation (et captures des références)
 
+Intégré à la v3 le 25/12 : rien (bandeaux et sites particuliers).
+
 Dédoublonné le 23/12/2026 (9 leçons → 6). La planche bureau/mobile illisible est traitée en v2 (planche.py sans option, bureau et mobile séparés ; contrôle des vues vides ou voilées par script).
 
 - Bandeaux de consentement : CookieYes `--supprimer ".cky-overlay"` ; Usercentrics `"#usercentrics-cmp-ui"` / `"#usercentrics-root"` ; tarteaucitron `"#tarteaucitronRoot"` ; CookieHub `--clic .ch2-deny-all-btn --supprimer .ch2-container`. `--clic "<texte>"` peut cliquer le paragraphe du bandeau : passer le sélecteur du bouton lu dans page.html (`#onetrust-accept-btn-handler`…).

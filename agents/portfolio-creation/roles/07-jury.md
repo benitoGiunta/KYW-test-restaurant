@@ -38,7 +38,11 @@ Dossier de sortie (donné par le prompt) : `gabarits/<slug>-<id>/jury/<passe>/`.
    si `dist/` est plus ancien que les sources ; `scripts/q.sh <slug>-<id>-<passe>-cap node scripts/capture-gabarit.mjs
    <slug>-<id> --port <port> --out <dossier>/captures` ; `scripts/q.sh <slug>-<id>-<passe>-ctl node
    scripts/controle-gabarit.mjs <slug>-<id> --port <port> --data data/portfolio-<slug>/ --json <dossier>/controle.json`.
-   `build_ok` faux si le build échoue (le verdict sera A_REVISER).
+   `build_ok` faux si le build échoue (le verdict sera A_REVISER). Jamais capture et contrôle en même temps sur le
+   même port (le contrôle réutilise le serveur de la capture, qui se ferme avant lui : faux `page-pauvre` à 24 mots) ;
+   sous forte charge, la capture part en arrière-plan puis le contrôle seul. Disque : captures brutes et `TMPDIR`
+   dans `/dev/shm/<slug>-<id>-<passe>/` (créé avant), seules les planches (JPEG ou WebP) restent dans le dossier de
+   passe. En reprise, des captures postérieures à `dist/` se réutilisent.
 2. **Dossier du critique** : copie les planches de `captures.json` dans `<dossier>/planches/` et écris
    `<dossier>/planches/INDEX.md` : une ligne par fichier (page, largeur, état : mouvement normal ou réduit, position de
    défilement, épinglage). Rien d'autre dans `planches/` : ni pitch, ni nom de direction, ni texte du cahier.
@@ -57,7 +61,32 @@ Dossier de sortie (donné par le prompt) : `gabarits/<slug>-<id>/jury/<passe>/`.
    visuelle est-elle tenue sur image fixe à 0, 50 et 100 % ? `tenue`, `partielle` ou `non_tenue` (une `non_tenue`
    donne une correction F1 design ; `partielle` une F2).
 7. **Parcours** : parcours principal trouvable en 3 s et à un clic depuis chaque page ; formulaire du contrat de la
-   fiche ; 1440, 768 et 390.
+   fiche (jouer un envoi : aucune réception simulée) ; menu mobile ouvert à 390 ; 1440, 768 et 390.
+8. **Grille v3** (`agents/portfolio-creation/REGLES-V3.md`), une ligne de preuve par critère dans `PREUVES.md`, à partir
+   de `controle.json` (`mesures.premier_ecran`, `mesures.services_lies_accueil`, WARN et FAIL v3), de `directions.json`
+   (bloc `v3` du cahier) et des planches :
+   - **services visibles** (R1) : liste des services dans les deux premiers écrans à 1440×900, tous les segments
+     démontrables présents, chaque service lié à sa page, « Services » dans la navigation ;
+   - **hiérarchie** (R2, R11) : images, niveaux de titre, CTA et textes < 14 px du premier écran ; numéros de carte,
+     compteurs, redites du nom, libellés mécaniques ;
+   - **interaction utile** (R3, R4, R5) : pour chaque interaction du cahier, l'information révélée et la capture où
+     déclencheur et visuel sont ensemble à 1440×900 et 1366×768 (capture ciblée à 1366×768) ; avance auto des
+     sélecteurs ; procédé répété plus de 2 fois ; séquence au lieu d'une grille 2×2 ;
+   - **pages intérieures structurées** (R6) : sections d'une page service et d'une page réalisation contre la liste ;
+   - **finition pro** (R8) : fonds, relief, cadrage, qualité des schémas, sections indistinctes ;
+   - **segment dominant** (R10) : segments du héros et des réalisations mises en avant ;
+   - **coordonnées** (R9) : `tel-coupe` de `controle.json`.
+   Dans `planches/INDEX.md`, ajoute la planche 1366×768 du haut de l'accueil et, pour chaque interaction, la planche
+   qui la montre : le critique en a besoin pour le test de lecture en 5 s.
+9. **Ce que `controle-gabarit` ne voit pas** (à vérifier à chaque passe, par grep dans `dist/` ou mesure) : méta-discours
+   hors interdits (`déclaré|sur son site|publiés|vérifié|d'après les photos|N photos`) ; état de chaque photo affiché
+   contre `actifs.json` (« terminé », « Après » ou « ouvrages finis » sur une photo `en_cours`, faux avant/après entre
+   chantiers différents) ; texte des `<details>` fermés (FAQ, notes) qui peut inventer visite, garantie ou aide
+   fiscale ; horaires (jour non publié dit « fermé », « Fermé, ouvre lundi ») ; mots coupés au milieu (mesure par
+   Range sur titres, onglets, libellés, à 1440, 1024, 390 et 360) ; `scrollWidth` à 1440, 1024, 768, 390 et 360 ;
+   largeur affichée d'une photo contre `largeur_max` ; h1 plus grand texte et bouton du héros au premier écran ;
+   signature et scènes collantes à 1366×768 et 1280×720 ; parcours pas à pas joués à 1440 et 390 ; renvois et liens
+   appariés par un mot partiel (un poste ou une ligne qui mène au mauvais cas).
 
 ## Charte de véracité (texte complet : `roles/06-gabarit.md`)
 
@@ -70,7 +99,9 @@ F0, même s'il est discret ou « marqué ».
 
 `F0` bloquant (fait faux ou inventé, interdit affiché, méta-discours visible, page cassée, pied KYW couvert) ; `F1`
 majeur (offre absente mise en scène, photo qui contredit son sujet, consigne de construction non tenue, premier écran
-sans métier ni ville) ; `F2` notable ; `F3` détail. Nature : `design`, `creativite`, `usabilite`, `contenu`,
+sans métier ni ville ; **tout manquement à R1, R6 ou R8**, « site cru ou amateur » étant un F1 design ; R4 non tenue
+sur la signature ; segment qui domine la page) ; `F2` notable (autres règles v3 : R2, R3, R5, R7, R10, R11) ; `F3`
+détail. Un méta-discours confirmé (`meta-discours` de `controle.json` lu en contexte) est un F0. Nature : `design`, `creativite`, `usabilite`, `contenu`,
 `technique`. Chaque FAIL de `controle.json` est au moins une correction F2 technique (le verdict exige 0 FAIL de toute
 façon). **Ne réclame jamais une donnée `null`** (durée d'un rendez-vous, délai, visite gratuite) : ajoute-la à
 `client/a-demander-au-client.md` si elle n'y est pas, et vérifie au contraire qu'aucun bloc ne la simule.

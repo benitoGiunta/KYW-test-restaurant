@@ -36,7 +36,8 @@ export interface Horaires {
   /** Lignes telles que publiées, pour l'affichage quand `semaine` est null. */
   lignes: { jours: string; heures: string }[] | null;
   exceptions: Exception[] | null;
-  fermeJoursFeries: boolean;
+  /** null : les données ne disent rien des jours fériés (aucune conclusion sur l'ouverture). */
+  fermeJoursFeries: boolean | null;
   mention: string | null; // « sur rendez-vous en dehors de ces heures »
 }
 

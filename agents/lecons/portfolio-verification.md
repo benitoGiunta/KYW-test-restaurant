@@ -1,4 +1,6 @@
 # Leçons : portfolio-verification (rôle 01b)
+
+Intégré à la v3 le 25/12 : rien (pièges propres à un dossier).
 - 2026-12-24 (entreprise-generale-v2) : `site-actuel/` ne contenait ni `pages/*.txt` ni de page KBO (seulement captures et `page.html` de l'accueil) ; télécharger chaque page citée par `dossier.md` (`scripts/q.sh … curl -sL -o`), en extraire le texte vers `site-actuel/pages/<page>.txt` (HTMLParser, scripts/style exclus, coupe avant la politique de confidentialité), et la fiche KBO vers `pages/kbo.txt`, avant la relecture mot à mot.
 - 2026-12-24 : les `services[].segment` du brut peuvent porter des ids libres (`neuf`, `energetique`) absents de `fiche-metier.json` ; les remplacer par les ids de la fiche (ou `null`) sinon `demontrable` et les directions ne se raccordent pas.
 - 2026-12-24 : la collecte peut laisser des albums de la galerie sans fiche de réalisation (Terrasse, Rénovation maison) alors qu'ils prouvent un service : comparer les préfixes de `photos/index.json` aux photos citées par `realisations` et compléter (illustratif: true).

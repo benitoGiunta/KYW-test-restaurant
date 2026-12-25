@@ -69,11 +69,18 @@ Principe : FAIL = défaut visible et certain (bloque) ; WARN = à juger (affich�
 | `menu-mobile` | G14 | 390 (accueil) | bouton menu (aria-expanded, aria-controls ou « menu ») : FAIL s'il n'ouvre aucun panneau, si Échap ne le ferme pas ; WARN sans aria-expanded |
 | `elements-fixes` | G14 | 390 | part de la hauteur couverte par les éléments fixes/collants à 40 % de la page : FAIL > 20 %, WARN > 15 % |
 | `mouvement-reduit-invisible` | G17 | 1440 réduit (accueil) | WARN : images ou textes du main d'opacité < 0,1 en mouvement réduit |
+| `tel-coupe` | v3 R9 | 1440, 390 | FAIL : texte chiffré d'un lien `tel:` visible dont la hauteur rendue dépasse 1,6 × la hauteur de ligne (numéro sur plusieurs lignes) |
+| `premier-ecran-images`, `premier-ecran-titres`, `premier-ecran-petit-texte` | v3 R2 | 1440×900 (accueil, défilement 0) | WARN : plus de 3 images ≥ 64 × 64 visibles ; plus de 2 niveaux h1-h6 hors en-tête et pied ; texte < 14 px hors pied, `small`, `.sr-only`, `[data-mention]` ; mesures dans `mesures.premier_ecran` |
+| `h1-multiple` | v3 R2 | 1440 | WARN : plus d'un h1 non `aria-hidden` |
+| `numeros-decoratifs`, `compteur-decoratif` | v3 R2 | 1440 | WARN : au moins 3 éléments frères (même grand-parent) au texte « 01 », « 02 »… ou « n / N » hors formulaire, tableau et liste ordonnée ; libellé court « N types de… », « N métiers »… |
+| `nav-sans-services` | v3 R1 | 1440 (accueil) | WARN : aucun lien d'en-tête ou de nav ne nomme les services (services, travaux, métiers, expertises, prestations…) |
+| `accueil-liens-services` | v3 R1 | HTML | WARN : page `/services/<x>/` (ou `/travaux/`, `/expertises/`…) sans lien depuis l'accueil ; `mesures.services_lies_accueil` |
+| `meta-discours`, `formule-communique` | v3 (consultants-gestion) | texte | WARN (à classer F0 au jury si confirmé) : comptes de photos, « d'après les photos », « déclaré par », « sur son site », « même type) »… ; « a eu le plaisir », « est fier de »… |
 
 ### Non couvert ou approximé
 
 - G15 : l'opacité moyenne des textes aux positions d'un épinglage n'est pas mesurée (les états intermédiaires sont dans les planches `-epingles.png` de capture-gabarit, à juger).
-- G16 : « CTA identiques ≤ 2 par écran » et « premier écran lisible en 5 s » non mesurés (jugement).
+- G16 : « CTA identiques ≤ 2 par écran » et « premier écran lisible en 5 s » non mesurés (jugement : test de lecture en 5 s du critique, v3 R12).
 - G17 : anneau de focus et contraste des états (survol, focus) non mesurés ; contraste à 1440 seulement.
 - G21 (statut d'ouverture selon le fuseau) non couvert.
 - G01 : les communes sont reconnues par une liste fermée (province de Namur et villes belges usuelles) ; une adresse ou un nom de personne inventés ne sont pas détectés.

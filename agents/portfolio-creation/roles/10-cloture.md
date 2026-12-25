@@ -20,8 +20,12 @@ le refuse aux sous-agents et la règle du dépôt réserve la publication à la 
    Aucune capture de QA dans `dist/` (`qa/`, `jury/`, planches restent hors de `dist/`).
 2. **Contrôles de marque avant tout commit** (règles du dépôt, en plus du JSON de controle) : chaque page de
    `dist/gabarits/<slug>-*/` porte `noindex`, la mention « Maquette KYW, certaines données sont illustratives » et
-   `kyw-signature` ; chaque gabarit a son `404.html` à sa racine ; `du -sh dist/gabarits/<slug>-*` ; aucun
-   `dist/gabarits/_socle-*` (un socle ne se publie pas : supprime-le s'il existe).
+   `kyw-signature` (pied KYW à 17 px : aucune surcharge de `.kyw-footer` dans les feuilles des gabarits, grep
+   `kyw-footer` dans `gabarits/<slug>-*/src`) ; chaque gabarit a son `404.html` à sa racine ; **élagage** :
+   `bash scripts/elaguer-dist.sh dist/gabarits/<slug>-*` (retire les originaux de photos non référencés, ~8 Mo par
+   gabarit), puis vérifie qu'aucune image référencée ne manque (grep des `_astro/` cités contre les fichiers) ;
+   `du -sh dist/gabarits/<slug>-*` ; aucun `dist/gabarits/_socle-*` (un socle ne se publie pas : supprime-le s'il
+   existe).
 3. **Catégorie et galerie** : écris `categorie_id` et `categorie` (libellé de la table `categorie` de la base de
    prospection) dans `data/portfolio-<slug>/fiche-metier.json`. La galerie (`dist/portfolio/<slug>/`, hub, `cdm.json`)
    est produite par `scripts/portfolio.mjs`, appelé par `scripts/q.sh <slug>-index pnpm index` ; tu ne modifies pas
@@ -34,10 +38,12 @@ le refuse aux sous-agents et la règle du dépôt réserve la publication à la 
    `a-demander-au-client.md`) ; défauts communs et défauts du socle commun à remonter ; coût (agents, jetons de sortie
    transmis par le workflow) ; décisions et limites. Une seule échelle : la note stricte.
 5. **Indicateurs** : `data/portfolio-indicateurs.json` est partagé entre collections (relis-le juste avant d'écrire,
-   remplace seulement l'entrée de ta collection) : `{"collections": [{"slug", "date", "version_agent": "v2",
+   remplace seulement l'entrée de ta collection) : `{"collections": [{"slug", "date", "version_agent": "v3",
    "nb_gabarits", "acceptes", "escalades", "note_stricte_moyenne", "note_stricte_min", "note_stricte_max",
    "f0_ouverts", "f1_ouverts", "f2_ouverts", "fails_cloture", "poids_moyen_accueil_mobile_ko", "passes_jury_total",
-   "cout": {"agents", "jetons_sortie"}}]}` (poids lus dans les `controle-cloture.json`).
+   "cout": {"agents", "jetons_sortie"}, "v3": {"lecture_5s_f1", "grille_f1", "warn_v3"}}]}` (poids et WARN v3 lus
+   dans les `controle-cloture.json`, F1 v3 transmis par le workflow). BILAN.md ajoute une colonne « grille v3 » (critères
+   en défaut au dernier jury).
 6. **Leçons** : relis les leçons ajoutées pendant le run dans `agents/lecons/portfolio-*.md` ; fusionne les doublons
    (une règle = une puce, la plus précise) ; toute leçon mesurable (un débordement, un texte, une taille, une
    présence) se liste dans BILAN.md, section « Règles à ajouter à controle-gabarit », au lieu de rester une phrase de

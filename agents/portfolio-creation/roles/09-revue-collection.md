@@ -27,14 +27,31 @@ parles sont des **notes strictes** du critique (jamais d'estimation « + 1,1 »)
    plusieurs gabarits : dis si le socle du métier, le socle commun ou une règle de rôle est en cause.
 4. **Couverture** : chaque segment démontrable, gamme et parcours essentiel a-t-il au moins 2 gabarits acceptés ?
    Aucun gabarit n'annonce un segment non démontrable (pitch de galerie, navigation, premier écran).
+4b. **Règles v3 sur la collection** (`agents/portfolio-creation/REGLES-V3.md`) :
+   - **tous les services partout** : pour chaque gabarit, liste des services visibles à l'accueil (deux premiers écrans)
+     contre les services de `donnees.json` et les segments démontrables (`mesures.services_lies_accueil` du contrôle,
+     planches) ; un service manquant ou une entrée principale par matière, cas ou sous-segment = F1 ;
+   - **aucun segment dominant** : décompte, sur les N accueils, des segments du héros et des réalisations mises en
+     avant ; un segment présent en tête de plus d'un tiers des gabarits = défaut de collection, avec les gabarits qui
+     bougent ; un gabarit dont la page tient sur un seul segment ou un seul cas = F1 ;
+   - **test de lecture en 5 s** refait sur la planche des heros (métier, services, contact) : un gabarit où une réponse
+     demande un effort = F1 usabilité ;
+   - **finition** : les gabarits « crus » (un fond, aucun relief, sections indistinctes) se voient mieux côte à côte :
+     F1 design ;
+   - **méta-discours et formules de communiqué** sur tout `dist/gabarits/<slug>-*/` par script de motifs (comptes et
+     états de photos, « déclaré par », « sur son site », « d'après les photos », « a eu le plaisir ») : F0 chacun.
 5. **Honnêteté sur les N gabarits, par script** (charte de véracité de `roles/06-gabarit.md` : null = bloc absent,
    rien d'inventé, aucun méta-discours visible ; tout écart est un F0) : pour chaque gabarit, le dernier `controle.json` (lexique interdit,
    interdits, valeurs absentes des données, substituts) ; s'il est antérieur à la dernière révision du gabarit
    (`ls -l --time-style=+%s`), relance `controle-gabarit.mjs` sur ce gabarit. Puis un contrôle de collection : phrases
    de plus de 40 caractères identiques dans 3 gabarits ou plus (hors pied KYW et hors noms propres), par un script
-   sur le texte visible de `dist/gabarits/<slug>-*/`. Lecture humaine en plus sur 3 gabarits.
+   sur le texte visible de `dist/gabarits/<slug>-*/`. Lecture humaine en plus sur 3 gabarits. Un `erreur-controle` peut
+   masquer un débordement : `scrollWidth` à 390 et 360 sur toutes les pages avant de conclure. Si le défaut vient du
+   socle du métier (texte en dur), dis-le : il se corrige une fois, pas quinze.
 6. **Galerie** : chaque carte aura-t-elle un `pitch_galerie` lisible, un profil, des libellés courts justes
-   (segments et parcours de la fiche) ? Sinon, correction à faire dans `directions.json` avant la clôture.
+   (segments et parcours de la fiche) ? Sinon, correction à faire dans `directions.json` avant la clôture. Les
+   `profil` se regroupent (4 à 6 intertitres, pas 15) ; un `libelle_court` ne promet pas un segment non démontrable ;
+   la photo d'ouverture réelle (`heros.json`) égale `photo_ouverture` du cahier.
 
 Sortie : pour chaque gabarit visé, `{id, corrections: [{niveau F0-F3, nature, quoi, preuve}]}` ; les défauts communs ;
 le verdict de collection `PRETE` ou `A_REVISER`. Ne vise pas plus de la moitié des gabarits : priorise, mais tout F0

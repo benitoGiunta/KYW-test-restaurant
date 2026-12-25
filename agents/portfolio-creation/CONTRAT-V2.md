@@ -111,3 +111,25 @@ Compatibles avec ce qui précède (ajouts de champs, aucun renommage) :
   `mouvement/M1`, `mouvement/M2`. `code_M` d'une direction ∈ `M0` (aucun JS), `M1` (CSS + IntersectionObserver), `M2`
   (GSAP à la demande), `M3` (M2 + Lenis, si demandé et V3 non essentiel) : moteur chargé, distinct de `codes.M` de la
   taxonomie ; il va dans `fiche.json` → `motion` du gabarit. `dist/gabarits/_socle-*` est supprimé après chaque build.
+
+## Version 3 (25/12/2026)
+
+Le fichier garde son nom (cité par `README.md` et `scripts/CONTROLES.md`) ; ce qui suit s'ajoute au contrat v2 sans en
+retirer de garantie. Règles : `agents/portfolio-creation/REGLES-V3.md` (R1 à R12).
+
+- **Cahier** : `directions.json` porte `"version": "v3"` ; chaque direction a un bloc `v3` = `{services: {ecran: 1|2,
+  presentation, categories: [{nom, segments}]}, signature: {majeure, echos: []}, interactions: [{procede, information,
+  declencheur_visuel}], segments_montres: []}`. `matrice-diversite.py` l'exige (FAIL `v3*`) et vérifie le segment
+  principal (≤ N/3 de la collection) ; sans `"version": "v3"`, rien ne change pour les collections v2.
+- **Socle commun** : composants `Services` (R1), `RangeeRealisations` (R7), `Sequence` et `Deroule` (R5) ; pages
+  `services/[id]`, `realisations/[slug]` (R6) et `realisations/` (registre R7) ; correctifs des défauts communs v2
+  (README du socle, « Corrections v3 »). L'étape socle écrit `src/data/categories.ts`.
+- **Contrôle** (`scripts/controle-gabarit.mjs`) : `tel-coupe` (FAIL) ; WARN `premier-ecran-images`,
+  `premier-ecran-titres`, `premier-ecran-petit-texte`, `h1-multiple`, `numeros-decoratifs`, `compteur-decoratif`,
+  `nav-sans-services`, `accueil-liens-services`, `meta-discours`, `formule-communique` ; mesures
+  `mesures.premier_ecran` et `mesures.services_lies_accueil` dans le JSON.
+- **Critique du jury** : rend en plus `lecture_5s` `{que_fait, services, contact, effort: []}` et `grille`
+  `{services_visibles, hierarchie, interaction_utile, pages_structurees, finition_pro, segment_equilibre}` (`ok` ou
+  `defaut`). Le workflow ajoute un F1 par question du test de 5 s qui demande un effort et par défaut de
+  `services_visibles`, `pages_structurees` ou `finition_pro` ; un F2 pour les trois autres critères.
+- **Indicateurs** : `version_agent: "v3"` et `v3: {lecture_5s_f1, grille_f1, warn_v3}` par collection.

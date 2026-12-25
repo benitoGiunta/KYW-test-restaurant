@@ -1,14 +1,15 @@
 ---
 // Horaires + statut d'ouverture (G21). Tableau rendu au build ; statut calculé dans le navigateur au fuseau
-// Europe/Brussels (horaires.ts), jours fériés belges et exceptions compris. Sans semaine lisible : les lignes
+// Europe/Brussels (horaires.ts), jours fériés belges et exceptions compris, SEULEMENT si les sept jours et la règle des
+// jours fériés sont publiés (statutCalculable) ; un jour absent n'est jamais « fermé ». Sans semaine lisible : les lignes
 // publiées s'affichent telles quelles et le statut disparaît. Sans horaires du tout : le composant disparaît.
 import { site } from '../data/site';
-import { grouper } from '../lib/horaires';
+import { grouper, statutCalculable } from '../lib/horaires';
 interface Props { statut?: boolean; titre?: string | null }
 const { statut = true, titre = 'Horaires' } = Astro.props;
 const h = site.horaires;
 const lignes = h?.semaine ? grouper(h.semaine) : h?.lignes ?? null;
-const regles = h?.semaine ? JSON.stringify({ semaine: h.semaine, exceptions: h.exceptions ?? [], fermeJoursFeries: h.fermeJoursFeries }) : null;
+const regles = h?.semaine && statutCalculable(h) ? JSON.stringify({ semaine: h.semaine, exceptions: h.exceptions ?? [], fermeJoursFeries: h.fermeJoursFeries }) : null;
 ---
 {h && (lignes || h.mention) && (
   <div class="horaires" data-horaires={regles ?? undefined}>

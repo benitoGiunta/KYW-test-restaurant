@@ -1,15 +1,40 @@
-# agent-portfolio-creation (v2, 23/12/2026)
+# agent-portfolio-creation (v3, 25/12/2026)
 
 Paquet autonome et extractible qui produit une **collection de N gabarits originaux** (15 par défaut) pour un corps
 de métier : sites de référence collectés et évalués, regroupés en directions réellement différentes, construits sur
 les données **vérifiées** d'un client de référence et sur un socle commun, jugés par un critique indépendant dont le
 verdict est **calculé**, puis revus en collection.
 
-La v2 répond à la revue des 60 gabarits de la v1 : `data/revue-portfolios/RAPPORT.md` (1 183 constats, 23 problèmes
-généraux G01 à G23, version machine `synthese.json`, audit du processus `processus.json`). Interfaces partagées avec
-les scripts de contrôle, le socle commun et la galerie : `CONTRAT-V2.md`.
+La v3 répond aux retours du propriétaire sur les 15 gabarits d'`entreprise-generale-v2` (`data/retours-eg-v2/RETOURS.md`),
+ramenés à douze règles de lecture **R1 à R12**, opposables à chaque étape : `REGLES-V3.md`. Elle intègre aussi les
+leçons des runs consultants-gestion et entreprise-generale-v2 (`agents/lecons/portfolio-*.md`, en-têtes « Intégré à la
+v3 ») et les amendements proposés par leurs jurys (`data/retours-eg-v2/amendements-runs-v2.md`). La v2 (réponse à la
+revue des 60 gabarits de la v1, `data/revue-portfolios/RAPPORT.md`) reste dans l'historique git (eea9473e7, 1619a324f) ;
+toutes ses garanties sont conservées. Interfaces partagées avec les scripts de contrôle, le socle commun et la galerie :
+`CONTRAT-V2.md` (§ « Version 3 » pour les ajouts).
 
-## Ce qui change par rapport à la v1, et pourquoi
+## Ce qui change par rapport à la v2, et pourquoi
+
+| Retour sur EG v2 (`RETOURS.md`) | Changement v3 |
+| --- | --- |
+| Les services ne ressortent pas : le concept (un cas, une matière, l'annexe, l'avant-après) prend la place de l'entrée par service (d01-d06, d09, d10, d15) | **R1** : bloc `v3.services` de chaque cahier (écran 1 ou 2, catégories couvrant tous les segments démontrables, façon dont le concept retombe sur la liste), FAIL de matrice sinon ; `Services.astro` au socle commun ; critique des directions `A_REPRENDRE` si le concept remplace l'entrée par service ; contrôles `accueil-liens-services` et `nav-sans-services` ; grille du critique `services_visibles` → **F1 calculé** |
+| Trop de texte, hiérarchie plate : numéros de carte, compteurs, libellés, redites (d01, d03, d06, d09, d11, d15) | **R2** chiffrée (premier écran ≤ 3 images, ≤ 2 niveaux de titre, 1 h1, 1 + 1 CTA, rien sous 14 px) dans 04, 06, 06b ; contrôles `premier-ecran-images`, `premier-ecran-titres`, `premier-ecran-petit-texte`, `h1-multiple`, `numeros-decoratifs`, `compteur-decoratif` |
+| Credo énoncé et répété (d05, d09, d10) | **R3** : `v3.signature` (une place majeure + échos), procédé ≤ 2 fois par page (assertion de matrice), critique et jury |
+| Interactions sans bénéfice ou mal placées (d01, d08, d09, d12, d14) | **R4** : `v3.interactions` (information révélée, déclencheur et visuel ensemble à 1440×900 et 1366×768), avance automatique 4-6 s des sélecteurs ; grille `interaction_utile` ; planche 1366×768 au jury |
+| Récits de chantier en grille 2×2, déroulé sans appel (d09, d15) | **R5** : `Sequence.astro` (cadre collant ≥ 900 px, images superposées, annotation par étape) et `Deroule.astro` (appel sur l'étape de premier échange) au socle commun |
+| Pages intérieures sans structure (d03, d09, d15) | **R6** : pages `services/[id]` et `realisations/[slug]` du socle commun dans l'ordre des sections ; règle 3 de 06b ; grille `pages_structurees` → **F1 calculé** |
+| Galeries et registres illisibles (d03, d11, d15) | **R7** : `RangeeRealisations.astro` (scroll-snap, Précédent / Suivant, cartes entières) et registre `realisations/` (colonnes, filtre par service) |
+| Finition amateur, sites « crus » (d06, d10, d12, d15) | **R8** : relief et sections distinctes exigés dès le cahier et en fin de phase 2 ; « site cru » = F1 design ; grille `finition_pro` → **F1 calculé** |
+| Téléphone sur 4 lignes (d01) | **R9** : `a[href^="tel:"]` insécable au socle commun ; contrôle `tel-coupe` en **FAIL** |
+| Tout sur l'annexe et le garage, tout sur un cas (d02, d04) | **R10** : `v3.segments_montres` ≥ 2, segment principal ≤ N/3 de la collection (matrice) ; revue de collection « aucun segment dominant » |
+| « Pignon bâché », croquis, libellés descriptifs (d09, d10) | **R11** dans 06 et 06b, jury |
+| Lecture difficile : on s'y perd (d03, d11) | **R12** : test de lecture en 5 s du critique (`lecture_5s`) ; chaque réponse qui demande un effort devient un **F1 usabilité calculé** par le workflow |
+| Méta-discours sur l'origine des chiffres (14 gabarits consultants sur 15), formules de communiqué, compteurs faux, défauts du socle corrigés 15 fois | contrôles `meta-discours` et `formule-communique` ; charte de véracité élargie (06) ; socle commun corrigé une fois (404, pied en bas, menu mobile, formulaire replié et sans réception simulée, horaires sans jour inventé, chargeur) ; élagage `scripts/elaguer-dist.sh` au build, à la révision et à la clôture |
+
+Référence positive transmise aux directions et aux critiques : d07 « Maison en coupe » (le concept distribue les
+services). Contre-exemples nommés : d03, d11, d12.
+
+## Ce qui avait changé par rapport à la v1 (v2, conservé)
 
 | Constat de la revue (v1) | Changement v2 |
 | --- | --- |
@@ -48,7 +73,7 @@ matière réelle) ; des directions taillées pour des profils du métier.
 | `passes_max` | 3 | passes jury → révision par gabarit avant escalade |
 | `tours_directions` | 3 | tours de critique des directions |
 | `modele_critique` | `sonnet` | modèle du critique (différent du constructeur de la signature, opus) |
-| `phase` | `cadrage` | reprise : `cadrage, client, verification, imagerie, collecte, evaluation, directions, socle, construction, interieures, heros, jury, collection, cloture` |
+| `phase` | `cadrage` | reprise : `cadrage, client, verification, imagerie, collecte, evaluation, directions, socle, construction, interieures, heros, jury, collection, cloture` ; avec `source_donnees`, les sorties de vérification et d'imagerie de la source sont copiées seulement si ces phases ne tournent pas (départ à `directions` : tout est repris) |
 | `jusqua` | `cloture` | dernière phase exécutée (ex. `directions` pour valider les cahiers avant de construire) |
 | `ids` | tous | sous-ensemble de directions à (re)construire ou à juger ; sinon lu dans `directions.json` |
 | `reprendre` | — | avec `phase: "directions"` : reprend seulement ces directions puis relance la critique (tour `tour_depart`, 2 par défaut) |
@@ -107,7 +132,7 @@ qualité (cadrage, vérification des données, imagerie, directions, signature, 
 | 6e | Planche des heros (`09b-planche-heros.md`) | opus · high | 1 à 2 | Jugement visuel comparatif |
 | 6f | Correction de diversité (`08-revision.md`) | opus · high | 1 par gabarit désigné ║ | Changer un premier écran sans casser le système |
 | 7a | Jury · preuves (`07-jury.md`) | sonnet · medium | 1 par passe ║ | Exécuter scripts et confronter aux données ; aucune note |
-| 7b | Jury · critique (prompt dans `workflow.js`) | sonnet · high (`modele_critique`) | 1 par passe ║ | Agent neuf, autre modèle que le constructeur, preuves seules |
+| 7b | Jury · critique (prompt dans `workflow.js`) | sonnet · high (`modele_critique`) | 1 par passe ║ | Agent neuf, autre modèle que le constructeur, preuves seules ; test de lecture en 5 s et grille v3, d'où le workflow tire des F1 (R1, R6, R8, R12) |
 | 7c | Jury · étalon aveugle (prompt dans `workflow.js`) | sonnet · medium | 1 par passe ║ | Deux sites anonymes, Design et Créativité seulement |
 | 7d | Défauts communs (`07b-defauts-communs.md`) | sonnet · high | 1 | Corriger le socle une fois, propager par script |
 | 7e | Révision (`08-revision.md`) | opus · high si design ou créativité F0-F2, sinon sonnet · medium | 1 par passe ║ | Le modèle suit la nature des corrections |
@@ -149,6 +174,22 @@ args: { metier: "entreprise générale", slug: "entreprise-generale-v2", source_
         phase: "verification", categorie_id: 1 }
 ```
 
+**Collection v3 d'entreprise générale**, sur les données vérifiées de la v2 (fiche, client normalisé, vérification,
+exemples, interdits, actifs et recadrages, collecte, lots, évaluations, familles ; captures en lien symbolique), en
+repartant des directions :
+
+```
+Workflow({ scriptPath: "agents/portfolio-creation/workflow.js",
+           args: { metier: "entreprise générale", slug: "entreprise-generale-v3",
+                   source_donnees: "entreprise-generale-v2", phase: "directions", categorie_id: 1 } })
+```
+
+La préparation copie `data/portfolio-entreprise-generale-v2/` vers `data/portfolio-entreprise-generale-v3/` sans rien
+écraser (jamais `directions.json`, `matrice-diversite.json`, critiques, `heros/`, défauts communs, revue ni bilan),
+fixe le slug de la fiche, puis l'inventaire vérifie `client/VERIFICATION.md`, `client/actifs.json` et `familles.json`
+(le run s'arrête s'ils manquent). Client, vérification, imagerie, collecte et évaluation ne tournent pas. Pour valider
+les cahiers avant de construire : ajouter `jusqua: "directions"`, puis relancer avec `phase: "socle"`.
+
 Deux collections peuvent tourner en même temps : ports, dossiers et journaux dépendent du slug. Reprise après
 interruption : `resumeFromRunId` (même script, mêmes `args`), ou `phase` et `ids`. Chaque agent écrit son état sur
 disque (`ETAT.md`) et ne refait pas ce qui existe. Avant le lancement : vérifier l'utilisation du compte et le quota de
@@ -168,7 +209,8 @@ l'artefact « Couverture des CDM ». URL : hub `/portfolio/`, page du métier `/
 - Scripts : `capture-site.mjs`, `planche.py`, `build-site.mjs`, `q.sh`, et ceux du contrat v2 : `serve-gabarit.sh`,
   `capture-gabarit.mjs`, `controle-gabarit.mjs`, `planche-heros.mjs`, `scan-brouillon.py --gabarit`, `portfolio.mjs`.
 - Socle commun `gabarits/_socle-portfolio/` et pied de marque `packages/kyw-footer`.
-- `agents/portfolio-creation/outils/matrice-diversite.py` (Python 3, sans dépendance) ; `sharp` (Node) et PIL (Python).
+- `agents/portfolio-creation/outils/matrice-diversite.py` (Python 3, sans dépendance ; contrat v3 si `directions.json`
+  porte `"version": "v3"`) ; `scripts/elaguer-dist.sh` ; `sharp` (Node) et PIL (Python).
 - Règles de sobriété `agents/sobriete.md` (sinon les prompts gardent leurs plafonds).
 
 ## Suivi

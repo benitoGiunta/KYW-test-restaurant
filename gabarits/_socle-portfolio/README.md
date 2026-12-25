@@ -1,8 +1,8 @@
-# `_socle-portfolio` : socle commun des gabarits portfolio (v2)
+# `_socle-portfolio` : socle commun des gabarits portfolio (v3, 25/12/2026)
 
 Paquet Astro indépendant du métier, qui build tel quel avec des données neutres (« Atelier Socle »). Il remplace
 `_socle`, `_socle-avocats`, `_socle-entreprise-generale` et `_socle-installation-electrique` pour les nouvelles
-collections. Contrat : `agents/portfolio-creation/CONTRAT-V2.md` §B. Problèmes traités : G02, G05, G11, G12, G13, G14,
+collections. Contrat : `agents/portfolio-creation/CONTRAT-V2.md` §B et § « Version 3 ». Problèmes traités : G02, G05, G11, G12, G13, G14,
 G17, G18, G21, G22, G23 (`data/revue-portfolios/RAPPORT.md`).
 
 Un socle **ne se publie pas** : après un build, supprimer `dist/gabarits/_socle-*` (ne jamais le commiter).
@@ -25,11 +25,13 @@ src/data/site.ts         point d'entrée : choisit client/ ou demo, applique frP
 src/data/navigation.ts   liens de l'en-tête et du pied, action principale
 src/data/client/         reçoit donnees.json, actifs.json, fiche.json à l'étape « socle » (vide ici)
 src/photos/              photos du site (traitées par sharp au build)
-src/components/          Photo, EnTete, Formulaire, Personne, SEO, Horaires, Faq, FilAriane, PiedSite, mouvement/M1, mouvement/M2
+src/components/          Photo, EnTete, Formulaire, Personne, SEO, Horaires, Faq, FilAriane, PiedSite, mouvement/M1, mouvement/M2,
+                         v3 : Services, RangeeRealisations, Sequence, Deroule
 src/layouts/Base.astro   layout unique
 src/motion/gsap.ts       moteur M2/M3, importé dynamiquement
 src/styles/              tokens.css (valeurs neutres, noms contractuels), base.css (styles neutres + garanties)
-src/pages/               index, services (page intérieure type), contact (formulaire), 404
+src/pages/               index, services, services/[id] et realisations/[slug] (structures R6), realisations (registre R7),
+                         contact (formulaire), 404
 ```
 
 ## Comment l'étape « socle » le copie et le remplit
@@ -80,6 +82,10 @@ structurée ; champ `pieces_jointes` retiré du formulaire).
 | `Horaires` | `statut?`, `titre?` | statut calculé dans le navigateur au fuseau Europe/Brussels (identique quel que soit le fuseau du visiteur), fériés belges, exceptions ; disparaît sans horaires |
 | `Faq` | `items`, `titre?`, `niveau?` | `<details>` sans marqueur natif ; disparaît si null |
 | `FilAriane` | `etapes` | nav étiquetée, `aria-current` sur la page |
+| `Services` (v3, R1) | `categories?` `[{nom, services: ids}]`, `base?` (`/services/`), `titre?`, `niveau?` | chaque service une fois, dans sa catégorie (les oubliés vont dans « Autres travaux ») ; le nom est le plus grand texte du bloc, une ligne secondaire au plus ; chaque service mène à sa page ; ni numéro, ni compteur |
+| `RangeeRealisations` (v3, R7) | `slugs?`, `base?`, `titre?`, `tout?`, `max?` (6) | 3 à 6 réalisations en ligne défilante (scroll-snap, Précédent / Suivant désactivés aux bouts), nombre entier de cartes en bureau ; nom en texte principal, service et commune en petit |
+| `Sequence` (v3, R5) | `etapes` `[{titre, texte?, photo?}]`, `titre?`, `appel?` `{libelle, href, etape}` | ≥ 900 px et mouvement normal : cadre collant à côté des étapes, images superposées qui changent à chaque étape (IntersectionObserver, compatible M1) ; sinon chaque étape montre sa photo dans le flux ; jamais de grille 2×2 |
+| `Deroule` (v3, R5) | `etapes?` (défaut `site.methode`), `titre?`, `appel?` | flux d'étapes réelles, une phrase chacune, appel posé sur l'étape de premier échange ; rien sans méthode publiée |
 
 Mouvement : marquer `data-motion` (`monte`, `fondu`, `rideau`, `parallaxe` en M2+) sur les blocs qui s'animent ;
 jamais sur le héros ni l'image LCP. Sans JS ou sous mouvement réduit, tout est visible ; filet : tout s'affiche
@@ -96,7 +102,26 @@ pages, nouveaux composants, code M de sa direction, polices préchargées dans l
 la mention de maquette, noindex ; afficher un substitut pour une donnée null ; réintroduire `Exemple.astro`, un badge
 « exemple » ou un lexique de vérification (à confirmer, illustratif, démonstration…) ; servir une image sans `sizes` ;
 charger GSAP/Lenis hors code M2/M3 ; ajouter loader, rideau ou ClientRouter sans que le cahier le demande ;
-utiliser `text-transform: capitalize` ; descendre sous 12 px de texte ou 24 px de cible ; ajouter un champ fichier.
+utiliser `text-transform: capitalize` ; descendre sous 12 px de texte ou 24 px de cible ; ajouter un champ fichier ;
+surcharger le pied KYW (17 px, `packages/kyw-footer`) ; couper un numéro de téléphone (`a[href^="tel:"]` en nowrap).
+
+## Corrections v3 (25/12/2026, défauts communs des collections consultants-gestion et entreprise-generale-v2)
+
+- `SEO.astro` reconnaît la 404 à son adresse (`est404`) : jamais de canonical ni d'og:url sur la 404.
+- `base.css` : `body` en colonne et `main { flex: 1 0 auto }` (plus de bande nue sous le pied KYW) ; titres-liens ≥ 24 px ;
+  téléphone insécable.
+- `EnTete.astro` : menu ouvert sous 1024 px, « Appeler » masqué (le numéro est dans le panneau), panneau pleine hauteur.
+- `Formulaire.astro` : facultatifs repliés sous « Ajouter des précisions » (`replier={false}` pour un formulaire à
+  étapes) ; « Photos ou plans : envoyez-les à <e-mail> » et rien sans e-mail ; **aucune réception simulée** : avec un
+  e-mail publié, le succès prépare un brouillon (`mailto:` avec sujet et résumé) et dit que rien ne part avant cet envoi.
+- `charger.ts` : rôle redit par le nom retiré ; forme juridique lisible ; photo citée par son original remappée vers le
+  recadrage (`actifs.json` → `original`) ; notes de tri retirées des sujets ; accroche ou présentation en objet lue
+  (jamais « [object Object] ») ; `methode[].description` lue ; zone en chaîne acceptée ; jours fériés inconnus (`null`).
+- `horaires.ts` / `Horaires.astro` : seuls les jours publiés s'affichent (un jour absent n'est jamais « fermé ») ; le
+  statut d'ouverture ne se calcule que si les sept jours et la règle des jours fériés sont publiés (`statutCalculable`).
+- `fr.ts` : `telHref` retire le « (0) » d'un numéro « +32 (0)81 ».
+- Sur les données de démonstration, les pages service et réalisation sont en `page-pauvre` (attendu : le socle du métier
+  les remplit avec les données vérifiées ou les fond dans leur `regroupe_dans`).
 
 ## Limites connues
 
