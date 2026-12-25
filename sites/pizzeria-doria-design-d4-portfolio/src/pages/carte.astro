@@ -1,0 +1,101 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import roquette from '../assets/03-plat-carpaccio-roquette.jpg';
+import bouchons from '../assets/04-decor-bouchons.jpg';
+import { data, prix, desc, familles, slug, cornets, paninis } from '../lib.js';
+const rub = (nom) => data.carte.find((c) => c.categorie === nom);
+const titre = (nom) => nom.replace('Salades & Antipasti', 'Salades et antipasti').replace('Glaces & Desserts', 'Glaces et desserts').replace('Vins (bouteilles 75 cl)', 'Vins en bouteille (75 cl)');
+const photos = {
+  'Salades & Antipasti': { src: roquette, alt: 'Assiette de roquette, tomates cerises, copeaux de fromage et crème de balsamique' },
+  'Vins (bouteilles 75 cl)': { src: bouchons, alt: 'Cadre de bouchons de liège accroché au mur orangé de la salle' },
+};
+const notes = {
+  Pasta: 'Pâtes fraîches bio artisanales Eggusto sur toutes les pâtes : +2,50 €.',
+};
+---
+<Base
+  title="La carte · Pizzeria Doria, Malonne"
+  description="Toute la carte de la Pizzeria Doria : 45 pizzas et pains, pâtes, viandes, antipasti, desserts, apéritifs, bières et vins italiens, avec les prix."
+  page="carte"
+  appel="Votre pizza est choisie ? Appelez, ou commandez-la à emporter."
+  appelDetail="Les commandes à emporter se passent en ligne sur pizzy.be ou par téléphone."
+>
+  <div class="carte-tete wrap">
+    <h1 class="titre-page">Toute la carte, du Crodino au limoncello</h1>
+    <p class="chapeau">Antipasti, 45 pizzas et pains, pâtes, viandes, desserts, puis les apéritifs, les bières et la cave italienne. Les plats marqués SL existent avec un fior di latte sans lactose, sur demande.</p>
+  </div>
+  <div class="carte wrap">
+    <nav class="index" aria-label="Rubriques de la carte">
+      {familles.map((f) => (
+        <div class="index__famille">
+          <p class="index__titre">{f.titre.split(',')[0]}</p>
+          <ul>
+            {f.id === 'midi' ? (
+              <li><a href="#cornets-et-paninis">Cornets et paninis</a></li>
+            ) : f.rubriques.map((r) => <li><a href={`#${slug(r)}`}>{titre(r)}</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </nav>
+    <div class="carte__corps">
+      {familles.map((f) => (
+        <section class="famille" aria-labelledby={`f-${f.id}`}>
+          <h2 id={`f-${f.id}`} class="famille__titre">{f.titre}</h2>
+          {f.id === 'midi' ? (
+            <section class="rubrique" id="cornets-et-paninis" aria-labelledby="r-midi">
+              <div class="rubrique__tete"><h3 id="r-midi">Cornets et paninis</h3><p class="rubrique__note">Les lundis, jeudis et vendredis midi des jours scolaires.</p></div>
+              <ul class="plats">
+                {cornets.map((c) => <li class="plat"><p class="plat__txt"><span class="plat__nom">Cornet {c.nom}</span></p><span class="prix">{c.prix}</span></li>)}
+                {paninis.map((c) => <li class="plat"><p class="plat__txt"><span class="plat__nom">Panini</span> <span class="plat__desc">{c.nom.replaceAll('-', ', ')}</span></p><span class="prix">{c.prix}</span></li>)}
+              </ul>
+            </section>
+          ) : f.rubriques.map((r) => {
+            const c = rub(r);
+            const ph = photos[r];
+            return (
+              <section class="rubrique" id={slug(r)} aria-labelledby={`r-${slug(r)}`}>
+                <div class="rubrique__tete">
+                  <h3 id={`r-${slug(r)}`}>{titre(r)}</h3>
+                  {notes[r] && <p class="rubrique__note">{notes[r]}</p>}
+                </div>
+                {ph && (
+                  <figure class="rubrique__photo cadre">
+                    <Picture src={ph.src} formats={['avif', 'webp']} widths={[480, 720]} sizes="(min-width: 1024px) 480px, 100vw" alt={ph.alt} loading="eager" decoding="async" />
+                  </figure>
+                )}
+                <ul class="plats">
+                  {c.plats.map((p) => (
+                    <li class="plat">
+                      <p class="plat__txt">
+                        <span class="plat__nom">{p.nom}</span>
+                        {p.sans_lactose_sur_demande && <abbr class="sl" title="Fior di latte sans lactose sur demande">SL</abbr>}
+                        {p.description && p.description !== p.nom && <span class="plat__desc"> {desc(p.description)}</span>}
+                      </p>
+                      <span class="prix">{prix(p.prix)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </section>
+      ))}
+    </div>
+  </div>
+  <script>
+    // Index de carte : rubrique en cours marquée (IntersectionObserver), aria-current reflété.
+    const liens = [...document.querySelectorAll('.index a')];
+    const parId = new Map(liens.map((a) => [a.getAttribute('href').slice(1), a]));
+    const marquer = (id) => {
+      liens.forEach((a) => { const on = a === parId.get(id); a.classList.toggle('actif', on); a.setAttribute('aria-current', on ? 'true' : 'false'); });
+      const a = parId.get(id);
+      const barre = a?.closest('.index');
+      if (a && barre && barre.scrollWidth > barre.clientWidth) barre.scrollTo({ left: a.offsetLeft - 16, behavior: 'auto' });
+    };
+    const obs = new IntersectionObserver((entrees) => {
+      entrees.forEach((e) => { if (e.isIntersecting) marquer(e.target.id); });
+    }, { rootMargin: '-30% 0px -65% 0px', threshold: 0 });
+    document.querySelectorAll('.rubrique[id]').forEach((s) => obs.observe(s));
+  </script>
+</Base>
