@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import { u, avocats, secretariat } from '../data/site';
+const groupes = [
+  { id: 'associes', titre: 'Avocats associés', liste: avocats.filter((a) => a.associe) },
+  { id: 'collaborateurs', titre: 'Avocats collaborateurs', liste: avocats.filter((a) => !a.associe) },
+];
+---
+<Base titre="Notre équipe, Derenne & Associés à Namur" path="equipe/" description="Les avocats associés et collaborateurs de Derenne & Associés à Namur, et le secrétariat.">
+  <div class="container tetiere">
+    <h1>Notre équipe</h1>
+    <p class="lead">Depuis longtemps, le cabinet traite à Namur les accidents, la responsabilité et les assurances.</p>
+  </div>
+  {groupes.map((g, i) => (
+    <section class="container section duo duo--equipe" aria-labelledby={g.id}>
+      <h2 id={g.id}>{g.titre}</h2>
+      <div class="fiches">
+        {g.liste.map((a, j) => (
+          <article class="fiche" id={a.slug}>
+            <img src={u(`photos/${a.slug}.webp`)} alt={`Portrait de ${a.nom}`} width="480" height="720" loading={i === 0 && j === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 && j === 0 ? 'high' : undefined} />
+            <div class="pile">
+              <h3>{`Me ${a.nom}`}</h3>
+              <p>{a.barreau ? `${a.titre}, ${a.barreau}` : a.titre}</p>
+              {a.spec && <p><strong>{a.spec}</strong></p>}
+              {a.matieres.length > 0 && <p>{`${a.libelle}\u00a0: ${a.matieres.join('\u00a0; ')}`}</p>}
+              {a.langues && <p>{`Langues\u00a0: ${a.langues}`}</p>}
+              <ul>{a.bio.map((l) => <li>{l}</li>)}</ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+  <section class="container section duo duo--equipe" aria-labelledby="secretariat">
+    <h2 id="secretariat">Secrétariat</h2>
+    <div class="fiches">
+      {secretariat.map((p) => (
+        <article class="fiche">
+          <img src={u(`photos/${p.slug}.webp`)} alt={`Portrait de ${p.nom}`} width="480" height="720" loading="lazy" />
+          <div class="pile">
+            <h3>{p.nom}</h3>
+            <p>{p.titre}</p>
+            {p.formation.map((f) => <p>{f}</p>)}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

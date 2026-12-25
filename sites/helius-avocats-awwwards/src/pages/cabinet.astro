@@ -1,0 +1,36 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { avocats, cabinet, liens } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="Le cabinet et les avocats" description="Eve Ramaekers et Gilles Vandermeeren, avocats au Barreau de Namur-Dinant : leurs matières chez Helius Avocats.">
+  <header class="titre wrap">
+    <h1 class="display ombre" data-t="Le cabinet">Le cabinet</h1>
+    <p class="intro">Hautement concernés par la mise en œuvre des politiques publiques, nous nous impliquons dans des projets concrets et suivons de près les évolutions réglementaires, jurisprudentielles et doctrinales.</p>
+    <p class="devise">{cabinet.devise}</p>
+  </header>
+  {avocats.map((a, i) => (
+    <article class:list={['avocat', 'wrap', { 'avocat--inverse': i % 2 }]} id={a.slug} aria-labelledby={`t-${a.slug}`}>
+      <figure class="avocat__photo cadre">
+        <Picture src={a.photo} alt={`Portrait de ${a.prenom} ${a.nom}`} formats={['avif', 'webp']} fallbackFormat="webp" widths={[360, 560, 728]} sizes="(min-width: 60rem) 36vw, 100vw" loading={i ? 'lazy' : 'eager'} />
+      </figure>
+      <div class="avocat__texte">
+        <h2 id={`t-${a.slug}`} data-split="lines">{`${a.prenom} ${a.nom}`}</h2>
+        <p class="role">{`${a.titre}, ${a.barreau}`}</p>
+        {a.bio.map((p) => <p>{p}</p>)}
+        <h3>Matières</h3>
+        <ul class="puces">{a.matieres.map((m) => <li>{m}</li>)}</ul>
+        <dl class="faits">
+          {a.formation.length > 0 && (<div><dt>Formation</dt><dd>{a.formation.join(', ')}</dd></div>)}
+          <div><dt>Langue</dt><dd>{a.langues.join(', ')}</dd></div>
+          {a.aideJuridique && (<div><dt>Aide juridique</dt><dd><a class="lien" href={liens.aide}>Accepte l’aide juridique</a></dd></div>)}
+          <div><dt>E-mail</dt><dd><a class="lien" href={`mailto:${a.email}`}>{a.email}</a></dd></div>
+          <div><dt>Téléphone</dt><dd><a class="lien num" href={cabinet.telHref}>{cabinet.tel}</a></dd></div>
+          {a.mobile && (<div><dt>Mobile</dt><dd><a class="lien num" href={a.mobileHref}>{a.mobile}</a></dd></div>)}
+        </dl>
+      </div>
+    </article>
+  ))}
+  <p class="wrap fin actions"><a class="bouton bouton--plein" href={u('rendez-vous/')}>Prendre rendez-vous</a><a class="bouton" href={u('matieres/')}>Voir les matières</a></p>
+</Base>

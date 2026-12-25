@@ -1,0 +1,1 @@
+import{o as n,a as c}from"./index.DfOeQlFV.js";n(()=>{const e=decodeURIComponent(location.hash.slice(1)),o=e&&document.getElementById(e);if(!o)return;const t=setTimeout(()=>c(o,!0),450);return()=>clearTimeout(t)});

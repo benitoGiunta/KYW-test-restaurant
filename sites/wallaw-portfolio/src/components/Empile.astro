@@ -1,0 +1,32 @@
+---
+// La phrase empilée, signature du gabarit : un mot par ligne, une phrase réelle du cabinet dans chaque vide.
+// Le HTML statique est l'état « interligne ouvert » (mobile, sans JS, mouvement réduit). Phase 2 : scrub des vides.
+// Slot `tete` : bloc posé avant le premier mot (accueil : h1, adresse, téléphones).
+interface Props { titre?: string; lignes: string[]; inserts?: (string | undefined)[]; variante?: 'accueil' | 'page'; fond?: 'garance' | 'rose' | 'clair' | 'blanc' }
+import { cabinet as c, adresseLigne } from '../data/site';
+const { titre, lignes, inserts = [], variante = 'page', fond = 'garance' } = Astro.props;
+const lettres = Math.max(5, ...lignes.map((l) => l.length));
+const dernier = lignes.length - 1;
+---
+<section class={`empile empile--${variante} empile--${fond}`} style={`--lettres:${lettres}`} data-empile>
+  {titre && <h1 class="sr-only">{titre}</h1>}
+  {Astro.slots.has('tete') && <div class="empile__tete"><slot name="tete" /></div>}
+  {lignes.map((ligne, i) => (
+    <>
+      <span class="empile__mot" aria-hidden="true" data-mot>{ligne}</span>
+      {i < dernier && <div class="empile__vide" data-vide>{inserts[i] && <p class="empile__phrase">{inserts[i]}</p>}</div>}
+    </>
+  ))}
+  <div class="empile__fin">
+    <div class="empile__suite">
+      {inserts[dernier] && <p class="empile__phrase">{inserts[dernier]}</p>}
+      <slot />
+      {variante === 'page' && (
+        <p class="empile__coords">
+          <span>{adresseLigne}</span>
+          {c.contacts.map((x) => <a class="link nw" href={`tel:${x.tel}`}><span class="sr-only">{x.nom} : </span>{x.telephone}</a>)}
+        </p>
+      )}
+    </div>
+  </div>
+</section>

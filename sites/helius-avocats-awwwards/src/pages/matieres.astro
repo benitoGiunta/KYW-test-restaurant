@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { matieres, avocats, cabinet } from '../data/site';
+import { u } from '../lib/url';
+const par = (s: string) => avocats.find((a) => a.slug === s)!;
+---
+<Base title="Matières" description="Droit administratif, immobilier, marchés publics, urbanisme, environnement et droit communal : les matières traitées par Helius Avocats à Namur.">
+  <header class="titre wrap">
+    <h1 class="display ombre" data-t="Matières">Matières</h1>
+    <p class="intro">{cabinet.actifs}</p>
+    <nav aria-label="Aller à une matière">
+      <ul class="sommaire">{matieres.map((m) => <li><a href={`#${m.slug}`}>{m.nom}</a></li>)}</ul>
+    </nav>
+  </header>
+  {matieres.map((m, i) => (
+    <section class="matiere wrap" id={m.slug} aria-labelledby={`t-${m.slug}`} style={`--i:${i}`}>
+      <div class="matiere__tete">
+        <span class="matiere__soleil" aria-hidden="true"></span>
+        <h2 id={`t-${m.slug}`} class="ombre" data-t={m.nom}>{m.nom}</h2>
+      </div>
+      <div class="matiere__corps">
+        <p>{m.texte}</p>
+        <ul class="situations" data-reveal="up">{m.situations.map((s) => <li>{s}</li>)}</ul>
+        <dl class="qui">
+          {m.qui.map(([s, libelle]) => (
+            <div>
+              <dt><a class="lien" href={u(`cabinet/#${s}`)}>{`${par(s).prenom} ${par(s).nom}`}</a></dt>
+              <dd>{libelle}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  ))}
+  <p class="wrap fin actions"><a class="bouton bouton--plein" href={u('rendez-vous/')}>Prendre rendez-vous</a></p>
+</Base>

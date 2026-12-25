@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import Seuil from '../../components/Seuil.astro';
+import Mention from '../../components/Mention.astro';
+import { matieres } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() { return matieres.map((m) => ({ params: { id: m.id }, props: { m } })); }
+const { m } = Astro.props;
+---
+<Base title={m.nom} description={`${m.nom} : Helius Avocats, cabinet d’avocats à Namur. Sujets traités et avocats du cabinet.`}>
+  <Seuil titre={m.nom} ligne={50} niveau="h1">
+    <p class="reponse" data-reponse>{m.court}</p>
+    <Mention matiere={m.id} />
+    <p><a class="lien" href={u(`/rendez-vous/?matiere=${m.id}`)}>En parler au cabinet</a></p>
+  </Seuil>
+  <section class="section duo">
+    <h2>De quoi il s’agit</h2>
+    <div class="stack">{m.texte.map((t) => <p>{t}</p>)}</div>
+  </section>
+  <section class="section duo">
+    <h2>Sujets traités</h2>
+    <ul class="sujets">{m.situations.map((s) => <li>{s}</li>)}</ul>
+  </section>
+  <nav class="section duo" aria-label="Autres matières">
+    <h2>Autres matières</h2>
+    <ul>{matieres.filter((x) => x.id !== m.id).map((x) => <li><a class="lien" href={u(`/matieres/${x.id}/`)}>{x.nom}</a></li>)}</ul>
+  </nav>
+</Base>

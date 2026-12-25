@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import { cabinet, avocat } from '../data/site';
+---
+<Base titre="Prendre rendez-vous" description="Appelez le 0497/38.34.85 ou écrivez à Proesmans Avocats, rue des Cognassiers 1 à Namur (Vedrin). Français et néerlandais.">
+  <Entete titre="Prendre rendez-vous" chapo="Par téléphone ou par e-mail." />
+
+  <section class="section contact">
+    <div class="contact__direct">
+      <h2 class="titre" data-split="lines">Appeler</h2>
+      <p><a class="geant" href={cabinet.telHref}>{cabinet.tel}</a></p>
+      <h2 class="titre" data-split="lines">Écrire</h2>
+      <dl class="fiche">
+        <div><dt>Secrétariat</dt><dd><a class="lien" href={`mailto:${cabinet.email}`}>{cabinet.email}</a></dd></div>
+        <div><dt>{avocat.nom}</dt><dd><a class="lien" href={`mailto:${avocat.email}`}>{avocat.email}</a></dd></div>
+      </dl>
+    </div>
+    <div class="contact__lieu">
+      <h2 class="titre" data-split="lines">Venir</h2>
+      <address class="grand">{cabinet.rue}<br />{cabinet.cp} {cabinet.ville}</address>
+      <p><a class="lien" href={cabinet.plan} rel="noopener">Voir sur le plan</a></p>
+      <p>Langues : français et néerlandais.</p>
+    </div>
+  </section>
+
+  <section class="section demande">
+    <h2 class="titre" data-split="lines">Préparer un message</h2>
+    <form id="demande" method="post" action={`mailto:${cabinet.email}`}>
+      <label for="d-nom">Votre nom</label>
+      <input id="d-nom" name="nom" autocomplete="name" required />
+      <label for="d-tel">Votre téléphone (facultatif)</label>
+      <input id="d-tel" name="telephone" type="tel" autocomplete="tel" />
+      <label for="d-objet">L’objet de votre demande, en quelques mots</label>
+      <textarea id="d-objet" name="objet" rows="4" required></textarea>
+      <p class="garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+      <button class="btn btn--plein" type="submit" disabled>Ouvrir mon e-mail</button>
+      <noscript><p>Sans script, appelez le <a class="lien" href={cabinet.telHref}>{cabinet.tel}</a> ou écrivez à <a class="lien" href={`mailto:${cabinet.email}`}>{cabinet.email}</a>.</p></noscript>
+    </form>
+  </section>
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('#demande');
+    if (!form) return;
+    form.querySelector('button')!.disabled = false;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const corps = [d.get('objet'), '', d.get('nom'), d.get('telephone')].filter((v) => v !== null).join('\n');
+      location.href = `${form.getAttribute('action')}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    });
+  });
+</script>

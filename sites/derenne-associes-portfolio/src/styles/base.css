@@ -1,0 +1,197 @@
+/* Panneau de roulage : lignes bord à bord, radius 0, trame de points. */
+@import './engine.css';
+
+html { scroll-padding-top: calc(var(--header-h) + 8px); }
+body { background: var(--c-bg); color: var(--c-fg); font-family: var(--f-body); font-size: var(--t-body); line-height: 1.5; }
+::selection { background: var(--c-jaune); color: var(--c-bg); }
+:focus-visible { outline: 3px solid var(--c-fg); outline-offset: 3px; }
+h1, h2, h3, .cond { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.04; text-wrap: balance; }
+a { color: inherit; }
+.skip-link { transform: translateY(calc(-100% - var(--gutter) - 1rem)); }
+.skip-link:focus { transform: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--c-muted); }
+.stack > * + * { margin-top: var(--u); }
+
+/* Lignes bord à bord */
+.ligne { position: relative; padding: calc(var(--u) * 4) var(--gutter); border-top: 2px solid var(--c-gris); }
+.ligne--serree { padding-block: calc(var(--u) * 2.5); }
+.ligne--jaune { background: var(--c-jaune); color: #16171B; border-top-color: var(--c-jaune); }
+.ligne--claire { background: var(--c-fg); color: #16171B; border-top-color: var(--c-fg); }
+.ligne--jaune .muted, .ligne--claire .muted { color: #3A3A3A; }
+.ligne--jaune :focus-visible, .ligne--claire :focus-visible { outline-color: #16171B; }
+.tri { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 3); container-type: inline-size; }
+.tri > * { min-width: 0; }
+@media (min-width: 900px) {
+  .tri { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tri__2 { grid-column: span 2; }
+  /* Titre dans une colonne de tiers : le corps suit la largeur de la grille (cqi) pour que le mot le plus long tienne. */
+  .tri > .titre:not(.titre--l):not([style*='grid-column']) { font-size: min(var(--t-xl), 6.2cqi); }
+  .tri .titre--l { font-size: min(var(--t-l), 4.3cqi); }
+}
+.titre { font-size: var(--t-xl); }
+.titre--l { font-size: var(--t-l); }
+h3.sous { font-size: var(--t-m); }
+.lead { font-size: var(--t-m); line-height: 1.3; max-width: 36ch; }
+.texte { max-width: 60ch; }
+.citation { font-size: var(--t-m); line-height: 1.25; max-width: 30ch; font-weight: 600; }
+.exemple { display: inline-block; padding: 0.1em 0.5em; border: 1px solid currentColor; font-size: var(--t-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Liste en rangs : un lien pleine largeur par ligne */
+.rangs { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--c-gris); }
+.rangs > li { border-bottom: 2px solid var(--c-gris); }
+.ligne--jaune .rangs, .ligne--jaune .rangs > li, .ligne--claire .rangs, .ligne--claire .rangs > li { border-color: #16171B; }
+.rang { display: block; padding: calc(var(--u) * 1.25) 0; text-decoration: none; min-height: 44px; transition: color 0.15s, padding 0.15s; }
+/* Survol d'un rang : filet de panneau qui court par pas sous la ligne. */
+a.rang { position: relative; padding-inline-end: 1.6em; background: linear-gradient(var(--c-jaune), var(--c-jaune)) no-repeat 0 100% / 0% 4px; transition: color 0.15s, padding 0.15s, background-size 0.3s steps(6, end); }
+a.rang:hover, a.rang:focus-visible { color: var(--c-jaune); padding-inline-start: var(--u); background-size: 100% 4px; }
+.ligne--jaune a.rang, .ligne--claire a.rang { background-image: linear-gradient(#16171B, #16171B); }
+.ligne--jaune a.rang:hover, .ligne--claire a.rang:hover { color: #16171B; }
+/* Situations en ligne de panneau : condensée d'affichage, capitales, comme les lignes du héros. */
+.rangs .citation { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: clamp(1.55rem, 0.9rem + 1.9vw, 2.75rem); line-height: 1; letter-spacing: 0; max-width: 28ch; }
+.rang--geant { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: var(--t-l); line-height: 1; }
+dl.table { display: grid; margin: 0; }
+dl.table > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.2em var(--u); padding: var(--u) 0; border-bottom: 2px solid var(--c-gris); }
+.ligne--claire dl.table > div, .ligne--jaune dl.table > div { border-color: #16171B; }
+dl.table dt { font-weight: 600; }
+dl.table dd { margin: 0; }
+
+/* Trame de points (masque CSS) : la signature */
+.points {
+  /* Pas de la trame proportionnel au corps : assez de points pour que l'accent aigu (É) ne se lise pas comme un tréma. */
+  --pas: max(3px, 0.038em);
+  font-family: var(--f-display); font-weight: 900; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.98;
+  color: var(--c-jaune);
+}
+/* Le masque s'arrête à la boîte de la ligne : 0,16 em de marge haute pour que les accents des capitales restent dans la trame. */
+.points > span { display: block; white-space: nowrap; padding-top: 0.16em; margin-top: -0.16em; -webkit-mask-image: radial-gradient(circle, #000 0 46%, transparent 56%); mask-image: radial-gradient(circle, #000 0 46%, transparent 56%); -webkit-mask-size: var(--pas) var(--pas); mask-size: var(--pas) var(--pas); }
+.ecran {
+  background-color: #070707; border: 6px solid var(--c-gris); box-shadow: 2px 2px 0 #000;
+  background-image: radial-gradient(circle, rgb(232 188 85 / 0.09) 0 30%, transparent 40%); background-size: 8px 8px;
+  text-align: center;
+}
+/* Allumage : chaque ligne passe de « points éteints » à allumée, par paliers, de haut en bas.
+   Peint au premier rendu (opacité basse, jamais 0 ni clip fermé) ; rejoué à chaque message car [hidden] remet l'animation à zéro. */
+@keyframes allumage { from { opacity: 0.14; } to { opacity: 1; } }
+@keyframes balayage { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+html.motion .points > span { animation: allumage 0.36s steps(4, end) both; }
+html.motion .points > span:nth-child(2) { animation-delay: 0.16s; }
+html.motion .points > span:nth-child(3) { animation-delay: 0.32s; }
+html.motion .points > span:nth-child(4) { animation-delay: 0.48s; }
+/* Changement de message : balayage des rangées de points de haut en bas, 0,6 s pour trois lignes. */
+html.motion .ecran.balaye .points > span { animation: balayage 0.2s steps(7, end) both; }
+html.motion .ecran.balaye .points > span:nth-child(2) { animation-delay: 0.2s; }
+html.motion .ecran.balaye .points > span:nth-child(3) { animation-delay: 0.4s; }
+/* Mini-panneau des pages intérieures */
+.bandeau { display: grid; place-items: center; padding: calc(var(--u) * 3) var(--gutter); margin: var(--gutter); min-height: 14rem; }
+.bandeau .points { font-size: clamp(2.6rem, 8vw, 8.5rem); margin: 0; max-width: 100%; }
+/* Halo des diodes : la lumière bave un peu sur le noir du caisson. */
+.ecran .points { filter: drop-shadow(0 0 0.05em rgb(232 188 85 / 0.38)); }
+@media (max-width: 767px) { .bandeau { margin: var(--u); min-height: 11rem; padding-inline: var(--u); } .bandeau .points { font-size: clamp(2.2rem, 11.5vw, 4rem); } .points { --pas: 3px; } }
+
+/* Boutons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 48px; padding: 0.6em 1.5em; border: 2px solid currentColor; border-radius: var(--pilule); background-color: transparent; color: inherit; font: 600 var(--t-body)/1.2 var(--f-body); text-decoration: none; cursor: pointer; transition: background 0.15s, color 0.15s; }
+/* Survol des boutons : remplissage par colonnes de points (steps), comme une ligne du panneau qui s'allume. */
+.btn { --btn-fill: var(--c-fg); background-image: linear-gradient(var(--btn-fill), var(--btn-fill)); background-size: 0% 100%; background-repeat: no-repeat; transition: background-size 0.3s steps(6, end), color 0.12s 0.06s, border-color 0.15s; }
+.btn:hover, .btn:focus-visible { background-size: 100% 100%; color: #16171B; border-color: var(--btn-fill); }
+.btn:active { transform: translateY(1px); }
+.btn--appel { background-color: var(--c-jaune); color: #16171B; border-color: var(--c-jaune); }
+.ligne--jaune .btn, .ligne--claire .btn { --btn-fill: #16171B; }
+.ligne--jaune .btn:hover, .ligne--claire .btn:hover, .ligne--jaune .btn:focus-visible, .ligne--claire .btn:focus-visible { color: var(--c-jaune); }
+.ligne--jaune .btn--appel, .ligne--claire .btn--appel { --btn-fill: var(--c-jaune); background-color: #16171B; color: var(--c-fg); border-color: #16171B; }
+.ligne--jaune .btn--appel:hover, .ligne--claire .btn--appel:hover, .ligne--jaune .btn--appel:focus-visible, .ligne--claire .btn--appel:focus-visible { color: #16171B; border-color: #16171B; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--u); margin-top: calc(var(--u) * 2.5); }
+.link { display: inline-block; padding-block: 0.25em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: text-decoration-thickness 0.15s, text-underline-offset 0.15s; }
+.link:hover, .link:focus-visible { text-decoration-thickness: 3px; text-underline-offset: 0.28em; }
+
+/* En-tête */
+.header { position: sticky; top: 0; z-index: var(--z-header); background: var(--c-bg); border-bottom: 2px solid var(--c-gris); }
+.header__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--u) calc(var(--u) * 2); padding: 0.6rem var(--gutter); min-height: 64px; }
+.header__brand { font-family: var(--f-display); font-weight: 900; font-size: 1.9rem; text-transform: uppercase; line-height: 1; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.header__brand { background: linear-gradient(var(--c-jaune), var(--c-jaune)) no-repeat 0 85% / 0% 3px; transition: color 0.15s, background-size 0.25s steps(5, end); }
+.header__brand:hover, .header__brand:focus-visible { color: var(--c-jaune); background-size: 100% 3px; }
+.nav { display: flex; flex-wrap: wrap; gap: 0 calc(var(--u) * 1.75); margin: 0; }
+.nav a { padding: 0.6em 0; font-weight: 600; font-size: var(--t-s); text-decoration: none; background: linear-gradient(var(--c-jaune), var(--c-jaune)) no-repeat 0 100% / 0% 3px; transition: background-size 0.25s steps(5, end), color 0.15s; }
+.nav a:hover, .nav a:focus-visible, .nav a[aria-current='page'] { background-size: 100% 3px; }
+.nav a:hover { color: var(--c-jaune); }
+.header__appel { white-space: nowrap; min-height: 44px; padding-block: 0.4em; font-size: var(--t-s); }
+.menu-mobile { display: none; }
+.barre-appel { display: none; }
+@media (max-width: 1199px) {
+  .header .nav, .header__appel { display: none; }
+  .menu-mobile { display: block; }
+  .menu-mobile summary { list-style: none; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; padding: 0 1em; border: 2px solid var(--c-gris); font-weight: 600; }
+  .menu-mobile summary::-webkit-details-marker { display: none; }
+  .menu-mobile nav { position: absolute; left: 0; right: 0; top: 100%; background: var(--c-bg); border-bottom: 2px solid var(--c-gris); padding: var(--u) var(--gutter) calc(var(--u) * 2); }
+  .menu-mobile nav a { display: block; padding: 0.5em 0; line-height: 1.1; border-bottom: 2px solid var(--c-gris); font-family: var(--f-display); font-weight: 900; font-size: 1.8rem; text-transform: uppercase; text-decoration: none; }
+  .menu-mobile nav a[aria-current='page'] { color: var(--c-jaune); }
+}
+@media (max-width: 767px) {
+  .barre-appel { display: grid; grid-template-columns: 1.6fr 1fr; position: fixed; inset: auto 0 0 0; z-index: var(--z-header); background: var(--c-bg); border-top: 2px solid var(--c-gris); gap: 8px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
+  .barre-appel a { display: flex; align-items: center; justify-content: center; min-height: 48px; font-weight: 600; text-decoration: none; }
+  .barre-appel a:first-child { background: var(--c-jaune); color: #16171B; }
+  body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  /* Le focus et les ancres ne passent jamais sous la barre d’appel (WCAG 2.4.11). */
+  html { scroll-padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+}
+
+/* Pied */
+.footer { border-top: 2px solid var(--c-gris); padding: calc(var(--u) * 4) var(--gutter); font-size: var(--t-s); }
+.footer__cols { display: grid; gap: calc(var(--u) * 3); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.footer address { font-style: normal; }
+.horaires { display: grid; grid-template-columns: max-content 1fr; gap: 0.3em calc(var(--u) * 2); }
+.horaires dd { margin: 0; }
+
+/* Portraits */
+.portrait { margin: 0; }
+.portrait img { width: 100%; height: auto; filter: grayscale(1) contrast(1.2); display: block; }
+
+/* Formulaire */
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); width: 100%; max-width: 40rem; min-width: 0; }
+.form label { min-width: 0; }
+.form input, .form select, .form textarea { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.form label { display: grid; gap: 0.3em; font-weight: 600; }
+.form input, .form select, .form textarea { min-height: 48px; padding: 0.6em 0.8em; border: 2px solid var(--c-muted); border-radius: 0; background: #070707; color: var(--c-fg); font: 400 var(--t-body) var(--f-body); }
+.form input:focus-visible, .form select:focus-visible, .form textarea:focus-visible { border-color: var(--c-jaune); }
+
+/* Rideau de transition : un écran de points éteints, même trame que le panneau. */
+.curtain__panel { background-color: #070707; background-image: radial-gradient(circle, rgb(232 188 85 / 0.09) 0 30%, transparent 40%); background-size: 8px 8px; }
+/* Titres de section : allumage par rangées (classes posées par motion/setup.ts, jamais sans JS). */
+h2.eteint { opacity: 0.14; }
+html.motion h2.allume { animation: allumage-titre 0.5s steps(5, end) both; }
+@keyframes allumage-titre { from { opacity: 0.14; clip-path: inset(-0.3em 0 100% 0); } to { opacity: 1; clip-path: inset(-0.3em 0 -0.2em 0); } }
+
+/* Nom, adresse et téléphone au premier écran de chaque page. */
+.header__brand { font-size: clamp(1.25rem, 0.8rem + 1.6vw, 1.9rem); }
+.coordonnees { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 calc(var(--u) * 2); padding: 0 var(--gutter); border-bottom: 2px solid var(--c-gris); }
+.coordonnees p { margin: 0; }
+.coordonnees a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.ouverture { padding: calc(var(--u) * 2) var(--gutter) 0; }
+.ouverture h1 { font-size: clamp(2.2rem, 1rem + 4vw, 5rem); margin: 0; }
+.ouverture p { margin: var(--u) 0 0; max-width: 70ch; }
+.texte--liste > p { max-width: 70ch; margin: 0 0 var(--u); }
+.prose a { text-decoration: underline; }
+textarea { resize: vertical; }
+.form label.form__ligne { display: grid; }
+.mise-en-garde { border: 2px solid var(--c-jaune); padding: var(--u); margin: 0; }
+.btn:disabled { opacity: 0.55; cursor: default; background-size: 0 0; color: inherit; }
+.btn--appel:disabled { color: #16171B; }
+body .kyw-footer, body .kyw-footer * { font-size: 1.0625rem; }
+.kyw-footer { position: relative; z-index: var(--z-content); }
+
+/* Liens de prose sans classe : soulignés. */
+p a:not([class]) { text-decoration: underline; text-underline-offset: 0.2em; }
+p a:not([class]):hover, p a:not([class]):focus-visible { text-decoration-thickness: 3px; }
+/* Liens seuls sur leur ligne : cible de 44 px. */
+p > .link:only-child, dd > .link:only-child, .lead > a:only-child, .titre > a:only-child { display: inline-flex; align-items: center; min-height: 44px; }
+.footer .stack > * + * { margin-top: calc(var(--u) * 0.5); }
+.form input:hover, .form select:hover, .form textarea:hover { border-color: var(--c-fg); }
+.form input:focus-visible, .form select:focus-visible, .form textarea:focus-visible { border-color: var(--c-jaune); }
+.form input:user-invalid, .form textarea:user-invalid { border-color: var(--c-rouge); border-width: 3px; }
+.menu-mobile summary:hover, .menu-mobile[open] summary { border-color: var(--c-jaune); color: var(--c-jaune); }
+.menu-mobile nav a:hover { color: var(--c-jaune); }
+.menu-mobile nav { max-height: calc(100dvh - var(--header-h) - 58px); overflow-y: auto; overscroll-behavior: contain; }
+html.motion .menu-mobile[open] nav { animation: balayage 0.3s steps(6, end) both; }
+/* Ligne de fiche visée par une ancre : filet jaune à gauche. */
+section.ligne[id]:target { box-shadow: inset 4px 0 0 var(--c-jaune); }
+dd > a:not(.link) { text-decoration: underline; text-underline-offset: 0.2em; }
+dd > a:only-child { display: inline-flex; align-items: center; min-height: 44px; }

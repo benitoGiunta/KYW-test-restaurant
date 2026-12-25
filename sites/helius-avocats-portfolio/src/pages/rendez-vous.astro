@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import { cabinet as c, matieres, premierEntretien, telHref, adresseLigne } from '../data/site';
+---
+<Base title="Rendez-vous" description={`Prendre rendez-vous avec ${c.nom} à Namur : téléphone, e-mail ou message préparé.`}>
+  <Seuil titre="Prendre rendez-vous" ligne={50} niveau="h1" court>
+    <p class="reponse">{'Appelez le cabinet au '}<a href={telHref()}>{c.telephone}</a>{' ou écrivez-lui.'}</p>
+  </Seuil>
+  <section class="section duo">
+    <h2>Votre message</h2>
+    <div class="stack">
+      <form class="form" id="demande" method="post" action={`mailto:${c.email}`} data-email={c.email} data-tel={c.telephone}>
+        <label>Nom et prénom <input name="nom" autocomplete="name" required /></label>
+        <label>Téléphone <input name="telephone" type="tel" autocomplete="tel" /></label>
+        <label>E-mail <input name="email" type="email" autocomplete="email" required /></label>
+        <label>Matière <select name="matiere" id="matiere"><option value="">Je ne sais pas</option>{matieres.map((m) => <option value={m.id}>{m.nom}</option>)}</select></label>
+        <label>Objet de votre demande, en quelques mots <textarea name="message" rows="4"></textarea></label>
+        <p class="petit">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+        <p class="petit">Ce formulaire prépare un message dans votre messagerie ; c’est vous qui l’envoyez.</p>
+        <button class="btn" type="submit" disabled>Préparer le message</button>
+        <p class="petit form__etat" role="status"></p>
+      </form>
+      <noscript><p>{'Sans JavaScript, appelez le cabinet au '}<a href={telHref()}>{c.telephone}</a>{' ou écrivez à '}<a href={`mailto:${c.email}`}>{c.email}</a>.</p></noscript>
+    </div>
+  </section>
+  <section class="section duo">
+    <h2>Le premier entretien</h2>
+    <div class="stack">
+      <p class="lead">{premierEntretien}</p>
+      <p>{`Le cabinet se trouve ${adresseLigne()}.`}</p>
+    </div>
+  </section>
+  <script>
+    import { onPage } from '../engine';
+    onPage(() => {
+      const form = document.querySelector<HTMLFormElement>('#demande');
+      if (!form) return;
+      const select = form.querySelector<HTMLSelectElement>('#matiere')!;
+      const voulu = new URLSearchParams(location.search).get('matiere');
+      if (voulu && [...select.options].some((o) => o.value === voulu)) select.value = voulu;
+      form.querySelector('button')!.disabled = false;
+      const envoyer = (ev: Event) => {
+        ev.preventDefault();
+        const d = new FormData(form);
+        const matiere = select.value ? select.selectedOptions[0].text : '';
+        const sujet = matiere ? `Demande de rendez-vous : ${matiere}` : 'Demande de rendez-vous';
+        const corps = [`Nom : ${d.get('nom')}`, `Téléphone : ${d.get('telephone')}`, `E-mail : ${d.get('email')}`, '', String(d.get('message') ?? '')].join('\r\n');
+        form.querySelector('[role="status"]')!.textContent = `Relisez le message dans votre messagerie, puis envoyez-le. Si rien ne s’ouvre, appelez le ${form.dataset.tel}.`;
+        location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+      };
+      form.addEventListener('submit', envoyer);
+      return () => form.removeEventListener('submit', envoyer);
+    });
+  </script>
+</Base>

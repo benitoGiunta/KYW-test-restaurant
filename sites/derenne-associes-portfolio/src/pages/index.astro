@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import Panneau from '../components/Panneau.astro';
+import Appel from '../components/Appel.astro';
+import Photo from '../components/Photo.astro';
+import AideJuridique from '../components/AideJuridique.astro';
+import { cabinet, matieres, avocats, mission, presentation, histoire, protectionJuridique, telHref, telAffiche, adresseLigne } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base>
+  <div class="ouverture">
+    <h1>{cabinet.nom}, avocats à Namur</h1>
+    <p>Accidents, responsabilité, assurances, circulation routière. {cabinet.mention}.</p>
+  </div>
+  <Panneau />
+
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre">Matières</h2>
+      <ul class="rangs tri__2">{matieres.map((m) => <li><a class="rang rang--geant" href={u(`/matieres/#${m.id}`)}>{m.nom}</a></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="ligne ligne--jaune">
+    <div class="tri">
+      <h2 class="titre titre--l">Le cabinet</h2>
+      <div class="tri__2 stack">
+        <p class="lead">{presentation}</p>
+        <p class="texte">Nous conseillons les particuliers et les entreprises de toute taille. {histoire}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ligne">
+    <h2 class="titre titre--l">Les avocats</h2>
+    <ul class="trombi">
+      {avocats.map((a) => (
+        <li><a href={u(`/avocats/#${a.id}`)}>
+          <figure class="portrait"><Photo src={a.photo} alt="" /></figure>
+          <span class="cond">Me {a.nom}</span>
+          <span class="muted">{a.role}</span>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ligne ligne--claire">
+    <div class="tri">
+      <h2 class="titre titre--l">Notre mission</h2>
+      <ol class="rangs tri__2">{mission.map((e) => <li><div class="rang"><strong>{e.titre}.</strong> <span class="muted">{e.texte}</span></div></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">Honoraires et aide juridique</h2>
+      <div class="stack">
+        <h3 class="sous">Honoraires</h3>
+        <p class="texte">{protectionJuridique[0]}</p>
+        <p><a class="link" href={u('/honoraires/')}>La méthode de calcul des honoraires et des frais</a></p>
+      </div>
+      <div class="stack"><h3 class="sous">Aide juridique</h3><AideJuridique /></div>
+    </div>
+  </section>
+
+  <section class="ligne ligne--jaune">
+    <h2 class="titre titre--l">Premier rendez-vous</h2>
+    <p class="lead">Nous vous recevons à Namur ou à distance pour un premier rendez-vous. Contactez le cabinet par téléphone, par e-mail ou par le formulaire.</p>
+    <p class="lead"><a href={telHref}>{telAffiche}</a></p>
+    <p class="lead">{adresseLigne}. {cabinet.acces}</p>
+    <Appel />
+  </section>
+</Base>
+
+<style>
+  .trombi { list-style: none; padding: 0; margin: calc(var(--u) * 2) 0 0; display: grid; gap: calc(var(--u) * 2) var(--u); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 768px) { .trombi { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .trombi { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+  .trombi a { display: grid; gap: 0.3em; text-decoration: none; }
+  .trombi img { aspect-ratio: 2 / 3; object-fit: cover; transition: filter 0.2s steps(4, end); }
+  .trombi a:hover img, .trombi a:focus-visible img { filter: none; }
+  .trombi figure { border-bottom: 4px solid transparent; transition: border-color 0.15s; }
+  .trombi a:hover figure, .trombi a:focus-visible figure { border-color: var(--c-jaune); }
+  .trombi .cond { font-size: 1.5rem; }
+  .trombi a:hover .cond, .trombi a:focus-visible .cond { text-decoration: underline; color: var(--c-jaune); }
+</style>

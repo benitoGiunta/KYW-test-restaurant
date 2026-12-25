@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Appel from '../components/Appel.astro';
+import { matieres, autresMatieres, avocatPar } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="Matières" description="Responsabilité, assurances, circulation routière, réparation du dommage, contrats et obligations : les matières de Derenne & Associés à Namur.">
+  <div class="page-tete wrap">
+    <h1 data-split="lines" data-intro>Matières</h1>
+    <p>Nous conseillons les particuliers et les entreprises. Choisissez la matière qui concerne votre demande.</p>
+    <nav aria-label="Sommaire des matières"><ul class="ancres">{matieres.map((m) => <li><a class="lien" href={`#${m.id}`}>{m.nom}</a></li>)}</ul></nav>
+  </div>
+  {matieres.map((m) => (
+    <section class="maillon" id={m.id} aria-labelledby={`${m.id}-titre`}>
+      <h2 data-split="lines" id={`${m.id}-titre`}>{m.nom}</h2>
+      <div class="maillon__grille" data-reveal="up">
+        <div>
+          <p class="texte">{m.texte}</p>
+          {m.qui.length > 0 && (
+            <div class="qui">
+              <h3>Avocats concernés</h3>
+              <ul>
+                {m.qui.map((q) => (
+                  <li><a class="seul lien" href={u(`cabinet/#${q.slug}`)}>{`Me ${avocatPar(q.slug).prenom} ${avocatPar(q.slug).nom}`}</a>{q.libelle !== m.nom && <span>{q.libelle}</span>}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+        <ul class="liste">{m.situations.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    </section>
+  ))}
+  <div class="wrap bloc" id="autres-matieres">
+    <h2>Autres matières</h2>
+    <ul class="qui">
+      {autresMatieres.map((x) => (
+        <li><span>{x.nom}</span><a class="seul lien" href={u(`cabinet/#${x.slug}`)}>{`Me ${avocatPar(x.slug).prenom} ${avocatPar(x.slug).nom}`}</a></li>
+      ))}
+    </ul>
+  </div>
+  <Appel />
+</Base>

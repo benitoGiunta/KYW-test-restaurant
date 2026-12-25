@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import { tel, telHref, email, rue, ville, acces, rdv, itineraire, matieres } from '../data/site';
+---
+<Base titre="Contact et rendez-vous, Derenne & Associés à Namur" path="contact/" description="Téléphone, e-mail et adresse du cabinet à Namur. Consultations uniquement sur rendez-vous.">
+  <div class="container tetiere">
+    <h1>Contact et rendez-vous</h1>
+    <p class="lead">{rdv}. Nous vous recevons à Namur ou à distance pour un premier rendez-vous.</p>
+    <div class="actions">
+      <a class="btn btn--plein" href={telHref}>Appeler le {tel}</a>
+      <a class="btn" href={`mailto:${email}`}>Écrire à {email}</a>
+    </div>
+  </div>
+  <section class="container section duo" aria-labelledby="h-venir">
+    <h2 id="h-venir">Venir au cabinet</h2>
+    <div class="pile">
+      <p>{rue}<br />{ville}</p>
+      <p>{acces}</p>
+      <a class="lien" href={itineraire}>Itinéraire</a>
+    </div>
+  </section>
+  <section class="container section duo" aria-labelledby="h-form">
+    <div class="pile">
+      <h2 id="h-form">Demande de renseignements</h2>
+      <p>Privilégiez le téléphone ou l’e-mail pour les informations relatives à votre dossier. Le formulaire est prévu pour les demandes de renseignements généraux.</p>
+    </div>
+    <form id="demande" method="post" action={`mailto:${email}`} data-endpoint="" novalidate>
+      <div class="champ">
+        <label for="f-nom">Nom <span>(obligatoire)</span></label>
+        <input id="f-nom" name="nom" autocomplete="name" required aria-required="true" aria-describedby="a-nom" data-manque="Indiquez votre nom pour que le cabinet sache à qui répondre." />
+        <p class="aide" id="a-nom" aria-live="polite"></p>
+      </div>
+      <div class="champ">
+        <label for="f-email">Adresse e-mail <span>(obligatoire)</span></label>
+        <input id="f-email" type="email" name="email" autocomplete="email" spellcheck="false" required aria-required="true" aria-describedby="a-email" data-manque="Indiquez votre adresse e-mail pour recevoir une réponse." data-format="Cette adresse semble incomplète : vérifiez le signe @ et ce qui le suit." />
+        <p class="aide" id="a-email" aria-live="polite"></p>
+      </div>
+      <div class="champ">
+        <label for="f-tel">Téléphone <span>(facultatif)</span></label>
+        <input id="f-tel" type="tel" name="telephone" autocomplete="tel" />
+      </div>
+      <div class="champ">
+        <label for="f-objet">Objet de la demande</label>
+        <select id="f-objet" name="objet">
+          {matieres.map((m) => <option>{m.nom}</option>)}
+          <option>Autre</option>
+        </select>
+      </div>
+      <div class="champ">
+        <label for="f-protection">Avez-vous une protection juridique ?</label>
+        <select id="f-protection" name="protection"><option>Je ne sais pas</option><option>Oui</option><option>Non</option></select>
+      </div>
+      <div class="champ">
+        <label for="f-message">Message <span>(obligatoire)</span></label>
+        <textarea id="f-message" name="message" required aria-required="true" aria-describedby="a-message" data-manque="Décrivez en quelques lignes l’objet de votre demande."></textarea>
+        <p class="aide" id="a-message" aria-live="polite"></p>
+      </div>
+      <p class="note">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles. Décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+      <button type="submit" class="btn btn--plein" disabled>Préparer l’e-mail</button>
+      <noscript><p>Pour nous joindre, appelez le <a href={telHref}>{tel}</a> ou écrivez à <a href={`mailto:${email}`}>{email}</a>.</p></noscript>
+    </form>
+  </section>
+</Base>
+
+<script>
+  const f = document.querySelector<HTMLFormElement>('#demande');
+  if (f) {
+    type Champ = HTMLInputElement | HTMLTextAreaElement;
+    const champs = [...f.querySelectorAll<Champ>('[aria-required="true"]')];
+    const touches = new WeakSet<Champ>();
+    const verifier = (c: Champ) => {
+      const message = !c.value.trim() ? c.dataset.manque ?? '' : c.validity.typeMismatch ? c.dataset.format ?? '' : '';
+      document.getElementById(c.getAttribute('aria-describedby')!)!.textContent = message;
+      if (message) c.setAttribute('aria-invalid', 'true');
+      else c.removeAttribute('aria-invalid');
+      return !message;
+    };
+    for (const c of champs) {
+      // Première vérification à la sortie d’un champ rempli ou modifié, puis à chaque frappe.
+      let verifie = false;
+      c.addEventListener('input', () => { touches.add(c); if (verifie) verifier(c); });
+      c.addEventListener('blur', () => { if (touches.has(c)) { verifie = true; verifier(c); } });
+    }
+    f.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled = false;
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const faux = champs.filter((c) => { touches.add(c); return !verifier(c); });
+      if (faux.length) { faux[0].focus(); return; }
+      const v = (n: string) => String(new FormData(f).get(n) ?? '').trim();
+      const corps = [`Nom : ${v('nom')}`, `E-mail : ${v('email')}`, `Téléphone : ${v('telephone')}`, `Protection juridique : ${v('protection')}`, '', v('message')].join('\r\n');
+      window.location.href = `${f.getAttribute('action')}?subject=${encodeURIComponent(`Demande : ${v('objet')}`)}&body=${encodeURIComponent(corps)}`;
+    });
+  }
+</script>

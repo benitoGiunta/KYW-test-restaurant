@@ -1,0 +1,1 @@
+- 2026-12-25 recherche : quand une SRL récente double une personne physique arrêtée, les mentions du site gardent l’ancien BCE/TVA : vérifier à la BCE les deux numéros.

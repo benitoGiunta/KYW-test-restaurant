@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import { cabinet, telHref } from '../data/site';
+---
+<Base title="Prendre rendez-vous" description={`Prendre rendez-vous au ${cabinet.nom} : par téléphone, par e-mail ou avec un message préparé.`}>
+  <Entete titre="Prendre rendez-vous" ton="menthe">
+    <p class="lead">Le premier échange se fait de préférence par téléphone. La consultation est fixée pendant l’appel.</p>
+  </Entete>
+  <section class="section">
+    <div class="wrap duo">
+      <form class="form" method="post" action={`mailto:${cabinet.email}`} data-rdv data-tel={cabinet.telephone}>
+        <h2 class="section__title">Préparer un e-mail</h2>
+        <label>Nom et prénom<input name="nom" autocomplete="name" required /></label>
+        <label>Téléphone<input name="telephone" type="tel" autocomplete="tel" /></label>
+        <label>Objet de votre demande<textarea name="objet" rows="4" required></textarea></label>
+        <p class="garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+        <p><button class="btn btn--primary" type="submit" disabled>Préparer l’e-mail</button></p>
+        <p class="form__etat" role="status" data-etat></p>
+        <noscript><p>Sans JavaScript, appelez le {cabinet.telephone} ou écrivez à {cabinet.email}.</p></noscript>
+      </form>
+      <div class="stack">
+        <h2 class="section__title">Appeler ou écrire</h2>
+        <p><a class="btn" href={telHref}>Appeler le {cabinet.telephone}</a></p>
+        <p>{cabinet.jours}, {cabinet.heures}.</p>
+        <p><a class="link" href={`mailto:${cabinet.email}`}>{cabinet.email}</a></p>
+        <p class="rappel">Dès réception d’un avis de fixation, prenez contact avec le secrétariat pour convenir d’une rencontre.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const bouton = form.querySelector('button')!;
+    bouton.disabled = false;
+    const envoyer = (e: SubmitEvent) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const corps = `Nom : ${d.get('nom')}\nTéléphone : ${d.get('telephone')}\n\n${d.get('objet')}`;
+      form.querySelector('[data-etat]')!.textContent = `Votre messagerie s’ouvre avec le message prêt : il ne part que lorsque vous l’envoyez. Si rien ne s’ouvre, appelez le ${form.dataset.tel}.`;
+      location.href = `${form.getAttribute('action')}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

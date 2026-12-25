@@ -1,0 +1,73 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Sourire from '../components/Sourire.astro';
+import { cabinet, avocats, matieres, presentation } from '../data/site';
+import associes from '../assets/photos/associes.png';
+import steinier from '../assets/photos/steinier.png';
+import leblanc from '../assets/photos/leblanc.png';
+import bothy from '../assets/photos/bothy.png';
+import embrechts from '../assets/photos/embrechts.png';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const portraits: Record<string, ImageMetadata> = { 'karl-steinier': steinier, 'celine-leblanc': leblanc, 'charline-bothy': bothy, 'alix-embrechts': embrechts };
+---
+<Base title="Cabinet d’avocats à Namur" description="Wallaw, cabinet d’avocats rue Thémis à Namur : famille, pénal, droit civil, entreprises en difficulté, règlement collectif de dettes. Sur rendez-vous.">
+  <div class="hero wrap">
+    <div>
+      <h1 data-split="lines" data-intro><span>Conseiller, négocier,</span> <span>défendre, plaider.</span></h1>
+      <p class="hero__lead" data-reveal="up" data-intro data-delay="0.25">Wallaw, cabinet d’avocats à Namur : famille, pénal, droit civil, entreprises en difficulté, dettes.</p>
+      <div class="actions">
+        <a class="btn btn--plein num" href={cabinet.telHref}>Appeler le {cabinet.tel}</a>
+        <a class="btn" href={`${b}rendez-vous/`}>Prendre rendez-vous</a>
+      </div>
+      <p class="hero__adresse">{cabinet.rue}, {cabinet.cp} {cabinet.localite}. Consultations sur rendez-vous.</p>
+    </div>
+    <figure class="hero__media">
+      <div class="carre">
+        <div class="carre__fond">
+          <Picture src={associes} formats={['avif', 'webp']} fallbackFormat="webp" widths={[320, 448]} sizes="(max-width: 62rem) 90vw, 26rem" alt="Céline Leblanc et Karl Steinier, debout côte à côte devant une toile" loading="eager" fetchpriority="high" />
+        </div>
+        <Sourire />
+      </div>
+      <figcaption>Céline Leblanc et Karl Steinier, avocats associés</figcaption>
+    </figure>
+  </div>
+
+  <section class="bloc wrap trait grille enonce">
+    <h2 data-split="lines">Une étude à taille humaine</h2>
+    <div>
+      <p>{presentation.taille}</p>
+      <p>{presentation.approche}</p>
+      <p>{presentation.cout}</p>
+    </div>
+  </section>
+
+  <section class="bloc--serre wrap" aria-labelledby="h-matieres">
+    <h2 data-split="lines" id="h-matieres">Matières</h2>
+    <ul class="registre">
+      {matieres.map((m) => <li><a href={`${b}matieres/#${m.id}`}>{m.nom}</a></li>)}
+    </ul>
+  </section>
+
+  <section class="verbes wrap sur-brun" aria-labelledby="h-verbes">
+    <h2 id="h-verbes" class="sr-only">Notre manière de travailler</h2>
+    <p aria-hidden="true" data-split="lines"><span>écouter,</span><span>définir,</span><span>hiérarchiser.</span></p>
+    <p class="suite">{presentation.ecoute}</p>
+    <p class="suite">{presentation.resolution} {presentation.terme}</p>
+  </section>
+
+  <section class="bloc wrap" aria-labelledby="h-equipe">
+    <h2 data-split="lines" id="h-equipe">Les avocats</h2>
+    <ul class="equipe">
+      {avocats.map((a) => (
+        <li>
+          <a href={`${b}cabinet/#${a.id}`}>
+            <Picture src={portraits[a.id]} formats={['avif', 'webp']} fallbackFormat="webp" widths={[240, 373]} sizes="(max-width: 62rem) 62vw, 22vw" alt={`Portrait ${/^[AEIOUÉÈ]/.test(a.prenom) ? 'd’' : 'de '}${a.prenom} ${a.nom}`} />
+            <h3>{a.prenom} {a.nom}</h3>
+            <p>{a.titre}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

@@ -1,0 +1,105 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import KywFooter from '@kyw/footer';
+import { cabinet, avocats } from '../data/site';
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/site.css';
+
+interface Props { title: string; description: string; erreur?: boolean }
+const { title, description, erreur = false } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const fullTitle = `${title} | ${cabinet.nom}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const nav = [['matieres/', 'Matières'], ['cabinet/', 'Cabinet'], ['honoraires/', 'Honoraires'], ['rendez-vous/', 'Rendez-vous']];
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'LegalService', name: cabinet.nom, legalName: cabinet.societe,
+  url: new URL(b, Astro.site).href, telephone: cabinet.tel, email: cabinet.email, sameAs: [cabinet.site, cabinet.facebook],
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: cabinet.cp, addressLocality: cabinet.localite, addressCountry: 'BE' },
+  employee: avocats.map((a) => ({ '@type': 'Person', name: `${a.prenom} ${a.nom}`, jobTitle: a.titre.split(' ')[0] })),
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    {!erreur && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#8f4627" />
+    <link rel="icon" href={`${b}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${b}favicon-32.png`} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${b}apple-touch-icon.png`} />
+    <link rel="sitemap" href={`${b}sitemap-index.xml`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(`${b}og.jpg`, Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <link rel="preload" href={`${b}fonts/general-sans-400-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${b}fonts/general-sans-500-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__panel"></div></div>
+    <header class="site-head">
+      <a class="marque" href={b} aria-label="Wallaw, accueil">WAL<span>LAW</span></a>
+      <nav aria-label="Navigation principale">
+        <ul>{nav.map(([h, l]) => <li><a href={`${b}${h}`} aria-current={Astro.url.pathname.startsWith(`${b}${h}`) ? 'page' : undefined}>{l}</a></li>)}</ul>
+      </nav>
+      <a class="head-tel num" href={cabinet.telHref}>{cabinet.tel}</a>
+      <button class="menu-btn" type="button" data-menu-ouvrir aria-expanded="false" aria-controls="menu">Menu</button>
+    </header>
+    <dialog id="menu" class="menu sur-brun" aria-label="Menu">
+      <div class="menu__haut">
+        <span class="marque marque--clair" aria-hidden="true">WAL<span>LAW</span></span>
+        <button class="menu-btn" type="button" data-menu-fermer>Fermer</button>
+      </div>
+      <nav aria-label="Menu principal">
+        <ul>
+          <li><a href={b}>Accueil</a></li>
+          {nav.map(([h, l]) => <li><a href={`${b}${h}`} aria-current={Astro.url.pathname.startsWith(`${b}${h}`) ? 'page' : undefined}>{l}</a></li>)}
+        </ul>
+      </nav>
+      <p class="menu__coord"><a class="num" href={cabinet.telHref}>{cabinet.tel}</a><br />{cabinet.rue}, {cabinet.cp} {cabinet.localite}</p>
+    </dialog>
+    <main id="main" tabindex="-1"><slot /></main>
+    <section class="pied sur-brun wrap" aria-label="Coordonnées du cabinet">
+      <p class="pied__nom"><span>Wallonie</span> <span>+ Law</span> <span>= Wallaw</span></p>
+      <div class="pied__infos">
+        <div>
+          <address>{cabinet.rue}<br />{cabinet.cp} {cabinet.localite}</address>
+          <a href={`${b}rendez-vous/#acces`}>Venir au cabinet</a>
+        </div>
+        <div>
+          {avocats.filter((a) => a.tel).map((a) => (
+            <p>Me {a.nom}<br /><a class="num" href={a.telHref}>{a.tel}</a><br /><a href={`mailto:${a.email}`}>{a.email}</a></p>
+          ))}
+        </div>
+        <nav aria-label="Pied de page">
+          <ul>
+            {nav.map(([h, l]) => <li><a href={`${b}${h}`}>{l}</a></li>)}
+            <li><a href={`${b}mentions/`}>Mentions légales</a></li>
+            <li><a href={cabinet.facebook} rel="noopener">Page Facebook</a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+    <KywFooter base={import.meta.env.BASE_URL} note="Maquette KYW, certaines données sont illustratives" />
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>

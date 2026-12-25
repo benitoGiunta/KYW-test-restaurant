@@ -1,0 +1,36 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageTete from '../components/PageTete.astro';
+import { avocats } from '../data/site';
+import fenetres from '../assets/photos/fenetres.jpg';
+import sion from '../assets/photos/sion.jpg';
+import etienne from '../assets/photos/etienne.jpg';
+import lambert from '../assets/photos/lambert.jpg';
+import dassonville from '../assets/photos/dassonville.jpg';
+const portraits: Record<string, ImageMetadata> = { sion, etienne, lambert, dassonville };
+---
+<Base title="Le cabinet et ses avocats" description="Les avocats associés de Boplaw à Namur : Maîtres François Sion, François Étienne, Olivier Lambert et Jean-François Dassonville, leurs matières et contacts.">
+  <PageTete titre="Le cabinet">
+    <p>Fondé par Maître Paul Bourtembourg, le cabinet réunit aujourd’hui quatre avocats associés, épaulés par des collaboratrices et stagiaires.</p>
+  </PageTete>
+  <figure class="wrap bloc--souffle plan">
+    <Picture src={fenetres} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[480, 800, 1200]} sizes="94vw" alt="Cloisons vitrées, stores et fenêtres à l’intérieur du cabinet" loading="eager" />
+  </figure>
+  <div class="wrap">
+    {avocats.map((a) => (
+      <section class="fiche" id={a.id} aria-labelledby={`h-${a.id}`}>
+        <figure class="panse" data-reveal="clip"><Picture src={portraits[a.id]} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[320, 560, 800]} sizes="(min-width: 60rem) 26rem, 94vw" alt={`Portrait de Maître ${a.prenom} ${a.nom}`} /></figure>
+        <div>
+          <h2 id={`h-${a.id}`} data-split="words">{a.prenom} {a.nom}</h2>
+          <p class="fiche__statut">Avocat associé au barreau de Namur-Dinant. Langue : français.</p>
+          <p>{a.bio}</p>
+          {a.aideJuridique && <p>Maître {a.nom} accepte l’aide juridique.</p>}
+          <h3>Matières pratiquées</h3>
+          <ul class="liste">{a.matieres.map((m) => <li>{m}</li>)}</ul>
+          <a class="btn" href={`mailto:${a.email}`}>{a.email}</a>
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>

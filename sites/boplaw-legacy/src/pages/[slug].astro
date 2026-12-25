@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Entete from '../components/Entete.astro';
+import RendezVous from '../components/RendezVous.astro';
+import { avocats, matieres, site, routes, maitre, nomComplet, avocatsDe, matieresDe, type Avocat, type Matiere } from '../data/site';
+import { u, asset } from '../data/url';
+
+export function getStaticPaths() {
+  return [
+    ...avocats.map((a) => ({ params: { slug: a.slug }, props: { a } })),
+    ...matieres.map((m) => ({ params: { slug: m.slug }, props: { m } })),
+  ];
+}
+const { a, m } = Astro.props as { a?: Avocat; m?: Matiere };
+const slug = Astro.params.slug;
+---
+{a && (
+  <Base title={`Maître ${nomComplet(a)}, avocat à Namur | Boplaw`} description={`Maître ${nomComplet(a)}, avocat associé du cabinet Boplaw à Namur.`} route={routes.avocats}>
+    <Entete titre={`Maître ${nomComplet(a)}`} chapo="Avocat associé, barreau de Namur-Dinant" />
+    <section class="section wrap fiche" aria-label="Parcours et matières">
+      <img class="fiche__portrait" src={asset(`photos/${a.photo}-900.webp`)} width={a.w} height={a.h} alt={`Portrait de Maître ${nomComplet(a)}`} fetchpriority="high" />
+      <div class="prose">
+        {a.bio.map((p) => <p>{p}</p>)}
+        <h2>Matières pratiquées</h2>
+        <ul>{a.matieres.map((x) => <li>{x}</li>)}</ul>
+        <dl class="faits">
+          <div><dt>Inscription au barreau</dt><dd><time datetime={a.inscription}>{a.dateTexte}</time></dd></div>
+          <div><dt>Langue</dt><dd>Français</dd></div>
+          <div><dt>E-mail</dt><dd><a href={`mailto:${a.email}`}>{a.email}</a></dd></div>
+          <div><dt>Téléphone</dt><dd><a href={site.telHref}>{site.tel}</a></dd></div>
+        </dl>
+        {a.aide && <p>Maître {a.nom} accepte l’aide juridique. L’aide juridique de deuxième ligne est la désignation d’un avocat par le Bureau d’aide juridique (BAJ) de Namur, gratuite ou partiellement gratuite selon les revenus. <a href={site.aide}>L’aide juridique sur avocats.be</a></p>}
+        <h2 id="t-pages">Ses pages de compétences</h2>
+        <ul class="simple">{matieresDe(a).map((x) => <li><a href={u(x.slug)}>{x.nom}</a></li>)}</ul>
+      </div>
+    </section>
+    <RendezVous />
+  </Base>
+)}
+{m && (
+  <Base title={`${m.nom} à Namur | Boplaw`} description={`${m.nom} au cabinet d’avocats Boplaw, à Namur.`} route={routes.competences}>
+    <Entete titre={m.nom} />
+    <section class="section wrap duo" aria-label={m.nom}>
+      <div class="prose">
+        {m.texte && <p class="grand">{m.texte}</p>}
+        <h2>Ce que traite le cabinet</h2>
+        <ul>{m.points.map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <div>
+        <h2>{avocatsDe(m).length > 1 ? 'Les avocats' : 'L’avocat'}</h2>
+        <ul class="qui">
+          {avocatsDe(m).map((x) => (
+            <li>
+              <img src={asset(`photos/${x.photo}-480.webp`)} width={x.w} height={x.h} alt="" loading="lazy" />
+              <p><a href={u(x.slug)}>{maitre(x)}</a><br /><a href={`mailto:${x.email}`}>{x.email}</a></p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+    <section class="section wrap" aria-labelledby="t-autres">
+      <h2 id="t-autres">Les autres compétences</h2>
+      <ul class="rail">{matieres.filter((x) => x.slug !== slug).map((x) => <li><a href={u(x.slug)}>{x.nom}</a></li>)}</ul>
+    </section>
+    <RendezVous />
+  </Base>
+)}
+<style>h2 { overflow-wrap: break-word; min-width: 0; }</style>

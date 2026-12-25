@@ -1,0 +1,47 @@
+---
+import { cabinet, telHref } from '../data/site';
+import { u } from '../lib/url';
+import Photo from './Photo.astro';
+const liens = [
+  { href: u('/'), label: 'Accueil' },
+  { href: u('/matieres/'), label: 'Matières' },
+  { href: u('/avocats/'), label: 'Le cabinet' },
+  { href: u('/faq/'), label: 'Questions' },
+  { href: u('/honoraires/'), label: 'Honoraires' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+---
+<header class="header">
+  <div class="wrap header__inner">
+    <a class="header__brand" href={u('/')}><Photo src="photos/logo.png" alt={cabinet.nom} critical /></a>
+    <button type="button" class="btn header__menu" popovertarget="menu">Menu</button>
+    <nav class="nav" id="menu" popover data-lenis-prevent aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    <a class="btn btn--primary header__rdv" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+  </div>
+</header>
+<script>
+  import { onPage } from '../engine';
+  // Sous 1100 px la navigation est un panneau « popover » (Échap et clic extérieur natifs) ; on le ferme au choix d'un lien.
+  onPage(() => {
+    const menu = document.getElementById('menu');
+    if (!menu || !('hidePopover' in menu)) return;
+    const fermer = () => { if (menu.matches(':popover-open')) menu.hidePopover(); };
+    const clic = (e: Event) => { if ((e.target as HTMLElement).closest('a')) fermer(); };
+    const large = matchMedia('(min-width: 1101px)');
+    // Le focus qui quitte le menu et son bouton le ferme : il ne passe jamais sous le panneau (WCAG 2.4.11).
+    const bouton = document.querySelector<HTMLElement>('.header__menu');
+    const sortie = (e: FocusEvent) => {
+      const vers = e.relatedTarget as Node | null;
+      if (vers && vers !== bouton && !menu.contains(vers)) fermer();
+    };
+    menu.addEventListener('focusout', sortie);
+    bouton?.addEventListener('focusout', sortie);
+    menu.addEventListener('click', clic);
+    large.addEventListener('change', fermer);
+    return () => { menu.removeEventListener('focusout', sortie); bouton?.removeEventListener('focusout', sortie); menu.removeEventListener('click', clic); large.removeEventListener('change', fermer); };
+  });
+</script>

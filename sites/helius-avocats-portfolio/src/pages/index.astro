@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import Mention from '../components/Mention.astro';
+import Portrait from '../components/Portrait.astro';
+import { cabinet as c, matieres, avocats, modes, honoraires, adresseLigne, telHref } from '../data/site';
+import { u } from '../lib/url';
+const lignes = [46, 40, 34, 28, 22, 16];
+---
+<Base>
+  <Seuil titre="Helius Avocats" ligne={50} niveau="h1" id="cabinet" repere={`Avocats à Namur, ${adresseLigne()}`}>
+    <p class="reponse" data-reponse>{`${c.presentation} ${c.clients}`}</p>
+    <p class="mention">{c.devise}</p>
+    <p><a class="lien" href={u('/rendez-vous/')}>Prendre rendez-vous</a></p>
+    <nav class="sommaire" slot="pied" aria-label="Sommaire des matières">
+      <ol class="sommaire__grille">{matieres.map((m, n) => <li><a href={`#chapitre-${n + 1}`}>{`${n + 1}. ${m.nom}`}</a></li>)}</ol>
+      <details>
+        <summary>Les six matières</summary>
+        <ol>{matieres.map((m, n) => <li><a href={`#chapitre-${n + 1}`}>{`${n + 1}. ${m.nom}`}</a></li>)}</ol>
+      </details>
+    </nav>
+  </Seuil>
+
+  {matieres.map((m, i) => (
+    <Seuil titre={m.nom} ligne={lignes[i]} id={`chapitre-${i + 1}`}>
+      <p class="reponse" data-reponse>{m.court}</p>
+      <Mention matiere={m.id} />
+      <p><a class="lien" href={u(`/matieres/${m.id}/`)}>{`La matière : ${m.nom.toLowerCase()}`}</a></p>
+    </Seuil>
+  ))}
+
+  <section class="section duo">
+    <h2>Comment nous intervenons</h2>
+    <div>
+      {modes.map((m) => (
+        <details class="pli" name="modes">
+          <summary>{m.titre}</summary>
+          <div><p class="texte">{m.texte}</p></div>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Les avocats</h2>
+    <ul class="equipe">
+      {avocats.map((a) => (
+        <li><Portrait nom={`${a.prenom} ${a.nom}`} photo={a.photo} /><h3><a href={u(`/avocats/#${a.id}`)}>{`Me ${a.prenom} ${a.nom}`}</a></h3><p class="petit">{`${a.titre}, ${c.barreau}`}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section duo">
+    <h2>Honoraires</h2>
+    <div class="stack">
+      <p class="lead">{honoraires.methode}</p>
+      <p><a class="lien" href={u('/honoraires/')}>Frais, TVA et provisions</a></p>
+    </div>
+  </section>
+
+  <section class="section duo">
+    <h2>Joindre le cabinet</h2>
+    <div class="stack">
+      <p class="lead"><a href={telHref()}>{c.telephone}</a></p>
+      <p><a class="lien" href={`mailto:${c.email}`}>{c.email}</a></p>
+      <p>{adresseLigne()}</p>
+      <p><a class="btn" href={u('/rendez-vous/')}>Prendre rendez-vous</a></p>
+    </div>
+  </section>
+</Base>

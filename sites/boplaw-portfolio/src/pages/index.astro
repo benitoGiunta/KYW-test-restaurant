@@ -1,0 +1,98 @@
+---
+// Accueil : la pile des dix matières, puis index, équipe et honoraires.
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import Vignette from '../components/Vignette.astro';
+import Index from '../components/Index.astro';
+import { cabinet, matieres, avocats, avocatsDe, numero, total, nomComplet, adresseLigne, telHref } from '../data/site';
+import { asset, u } from '../lib/url';
+---
+<Base>
+  <div class="pile" data-pile>
+    {matieres.map((m, i) => (
+      <div class:list={['feuille', i === 0 && 'feuille--ouverture']} id={m.id} data-feuille>
+        <article class={`panneau panneau--${m.ton} pan`} aria-labelledby={`t-${m.id}`}>
+          <div class="pan__texte">
+            {i === 0 && (
+              <Fragment>
+                <h1 class="enseigne">{cabinet.nom}<small>Avocats à Namur</small></h1>
+                <p class="joindre">
+                  <span>{adresseLigne()}</span>
+                  <a class="link" href={telHref()}>{cabinet.telephone}</a>
+                </p>
+              </Fragment>
+            )}
+            <p class="compteur"><span>{numero(i)}</span> / {total}
+              {i === 0 && <a class="link seul compteur__liste" href={u('/matieres/')}>Les dix matières</a>}
+            </p>
+            <h2 class="titre" id={`t-${m.id}`}>{m.court}</h2>
+            <p class="situation">{m.resume}</p>
+            <ul class="equipe-mini" aria-label="Avocats de la matière">
+              {avocatsDe(m.id).map((a) => (
+                <li class="premier">
+                  <Vignette id={a.id} critical={i === 0} />
+                  <span>{nomComplet(a)}<small>{a.role}</small></span>
+                </li>
+              ))}
+            </ul>
+            <ul class="intitules">
+              {m.situations.slice(0, i === 0 ? 2 : 3).map((s) => <li>{s}</li>)}
+            </ul>
+            <div class="actions">
+              <a class="btn btn--plein" href={u(`/rendez-vous/?matiere=${m.id}`)}>Rendez-vous pour cette matière</a>
+              <a class="btn" href={u(`/matieres/${m.id}/`)}>Voir la matière<span class="sr"> : {m.nom}</span></a>
+            </div>
+          </div>
+          <Scene id={m.scene} alt={m.alt} trace={i === 0 ? 'load' : 'scroll'} />
+        </article>
+        {i === 0 && <div class="bords" aria-hidden="true">{matieres.slice(1).map((x, k) => <i class={x.ton} style={`--k:${k}`}></i>)}</div>}
+      </div>
+    ))}
+  </div>
+
+  <section class="panneau panneau--sombre bloc bloc--index" aria-labelledby="t-index">
+    <div>
+      <h2 class="titre titre--l" id="t-index" data-reveal="up">Toutes les matières</h2>
+      <p class="chapo" data-reveal="up">Un cabinet pluridisciplinaire, réparti en plusieurs départements.</p>
+      <p>Fondé par Maître Paul Bourtembourg, le cabinet est installé rue Rogier 28 à Namur.</p>
+      <div class="actions">
+        <a class="btn btn--plein" href={u('/rendez-vous/')}>Prendre rendez-vous</a>
+        <a class="btn" href={u('/contact/')}>Venir au cabinet</a>
+      </div>
+    </div>
+    <Index replie />
+  </section>
+
+  <section class="panneau panneau--brun bloc" aria-labelledby="t-equipe">
+    <h2 class="titre titre--l" id="t-equipe" data-reveal="up">Les quatre avocats associés</h2>
+    <figure class="groupe">
+      <img src={asset('/photos/associes.webp')} alt="Les quatre avocats associés du cabinet, debout sur fond blanc." width="1400" height="990" loading="lazy" decoding="async" />
+    </figure>
+    <ul class="bandes bandes--mini">
+      {avocats.map((a) => (
+        <li data-reveal="up"><Vignette id={a.id} /><span>{nomComplet(a)}<small>{a.role}</small></span></li>
+      ))}
+    </ul>
+    <p><a class="btn" href={u('/avocats/')}>Voir le cabinet et les avocats</a></p>
+  </section>
+
+  <section class="panneau panneau--celadon bloc bloc--deux" aria-labelledby="t-engagements">
+    <h2 class="titre titre--l" id="t-engagements" data-reveal="up">La façon de travailler</h2>
+    <ul class="situations">
+      <li>Une approche pragmatique des dossiers</li>
+      <li>Un cabinet accessible</li>
+      <li>Une acceptation claire et précise du mandat confié</li>
+      <li>Une affectation des dossiers, à l’intérieur du cabinet, en fonction des compétences</li>
+      <li>La gestion des délais par un échéancier administratif et un échéancier judiciaire</li>
+      <li>La restitution au client des pièces confiées au cabinet</li>
+    </ul>
+  </section>
+
+  <section class="panneau panneau--pale bloc bloc--deux" aria-labelledby="t-honoraires">
+    <h2 class="titre titre--l" id="t-honoraires" data-reveal="up">Honoraires</h2>
+    <div>
+      <p class="chapo">Dès le premier entretien, le cabinet vous informe de son mode de calcul et des tarifs appliqués.</p>
+      <p><a class="btn" href={u('/honoraires/')}>Comprendre les honoraires</a></p>
+    </div>
+  </section>
+</Base>

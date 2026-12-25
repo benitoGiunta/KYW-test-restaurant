@@ -1,0 +1,112 @@
+/* Panneaux empilés : fond ardoise, panneaux à grand rayon, trait bleu gris, bleu du logo en accent. */
+@import './engine.css';
+
+body { background: var(--c-bg); color: var(--c-fg); font-family: var(--f-body); font-size: var(--t-body); line-height: 1.55; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
+a { color: inherit; }
+ul[class], ol[class] { list-style: none; padding: 0; }
+address { font-style: normal; }
+:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.titre { font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4rem); overflow-wrap: break-word; }
+.titre--l { font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem); }
+.titre--m { font-size: var(--t-m); }
+.chapo { font-size: var(--t-m); line-height: 1.4; max-width: 46ch; }
+.link { display: inline-block; padding-block: 0.25em; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+.link:hover { color: inherit; text-decoration-thickness: 2px; }
+
+/* Boutons */
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.55em 1.35em; border: 1.5px solid currentColor; border-radius: 999px; background: none; color: inherit; font: inherit; font-size: var(--t-s); text-decoration: none; cursor: pointer; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+.btn:hover { background: var(--c-tourbe); border-color: var(--c-tourbe); color: var(--c-pale); }
+.panneau--sombre .btn:hover, .panneau--brun .btn:hover, .vide .btn:hover { background: var(--c-pale); border-color: var(--c-pale); color: var(--c-tourbe); }
+.btn.btn--plein { background: var(--c-logo); border-color: var(--c-logo); color: #fff; }
+.btn.btn--plein:hover, .panneau .btn.btn--plein:hover { background: var(--c-tourbe); border-color: var(--c-accent); color: var(--c-accent); }
+
+/* Bouton jumelé */
+.jumele { display: inline-flex; border: 1.5px solid var(--c-accent); border-radius: 999px; overflow: hidden; font-size: var(--t-s); }
+.jumele a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1.2em; text-decoration: none; transition: background-color 0.3s, color 0.3s; }
+.jumele a + a { border-left: 1.5px solid var(--c-accent); }
+.jumele a:focus-visible { outline-offset: -5px; }
+
+/* En-tête */
+.header { position: sticky; top: 0; z-index: var(--z-header); height: var(--hh); background: var(--c-bg); }
+.header__inner { display: flex; align-items: center; gap: 1.5rem; height: 100%; padding-inline: var(--gutter); }
+.header__brand { font-size: clamp(1.0625rem, 0.6rem + 1.3vw, 1.5rem); font-weight: 600; letter-spacing: -0.02em; text-decoration: none; margin-right: auto; min-height: 44px; display: flex; align-items: center; }
+.nav { display: flex; gap: 1.5rem; font-size: var(--t-s); }
+.nav a { padding-block: 0.6em; text-decoration: none; border-bottom: 1.5px solid transparent; }
+.nav a:hover { border-color: var(--c-celadon); }
+.nav a[aria-current] { border-color: var(--c-accent); }
+.menu-mobile, .barre-basse.jumele { display: none; }
+@media (max-width: 899px) {
+  :root { --hh: 4rem; }
+  .nav, .header__jumele.jumele { display: none; }
+  .menu-mobile { display: block; }
+  .menu-mobile summary { list-style: none; min-height: 44px; display: flex; align-items: center; padding-inline: 1.1em; border: 1.5px solid var(--c-line); border-radius: 999px; cursor: pointer; font-size: var(--t-s); }
+  .menu-mobile summary::-webkit-details-marker { display: none; }
+  .menu-mobile nav { position: absolute; inset: var(--hh) 0.5rem auto; display: grid; padding: 1rem 1.5rem; border-radius: 24px; background: var(--c-pale); color: var(--c-tourbe); box-shadow: 0 24px 48px rgb(0 0 0 / 0.4); }
+  .menu-mobile nav a { padding-block: 0.6em; font-size: var(--t-m); text-decoration: none; }
+  .barre-basse.jumele { display: grid; grid-template-columns: 1fr 1fr; position: fixed; z-index: var(--z-header); inset: auto 0.75rem 0.75rem; background: var(--c-tourbe); box-shadow: 0 8px 32px rgb(0 0 0 / 0.5); }
+  .barre-basse a { min-height: 52px; }
+  body { padding-bottom: 4.5rem; }
+}
+
+/* Focus clavier jamais sous l'en-tête ni sous la barre basse (WCAG 2.4.11). */
+html { scroll-padding-top: calc(var(--hh) + 16px); }
+@media (max-width: 899px) { html { scroll-padding-bottom: 6rem; } }
+/* Pied KYW à 17 px (déontologie § 8), sans modifier le paquet partagé. */
+.kyw-footer.kyw-footer { font-size: 1.0625rem; }
+
+/* Panneaux : la mécanique commune à toutes les pages */
+.panneau { margin-inline: auto; width: min(100% - 1rem, 84rem); border-radius: var(--radius); box-shadow: 0 -12px 32px rgb(0 0 0 / 0.28); }
+.panneau--pale { background: var(--c-pale); color: var(--c-tourbe); }
+.panneau--celadon { background: var(--c-celadon); color: var(--c-tourbe); }
+.panneau--brun { background: var(--c-brun); color: var(--c-fg); }
+.panneau--sombre { background: #10233a; color: var(--c-fg); }
+.panneau--pale :focus-visible, .panneau--celadon :focus-visible { outline-color: #013f72; }
+.bords { display: grid; justify-items: center; }
+.bords i { display: block; height: 8px; width: min(100% - 2.5rem, 82rem); border-radius: 0 0 20px 20px; }
+.bords .pale { background: var(--c-pale); }
+.bords .celadon { background: var(--c-celadon); }
+.bords .brun { background: #2a4d70; }
+.bords i:nth-child(n) { box-shadow: 0 1px 0 var(--c-tourbe); }
+.bords i:nth-child(2) { width: min(100% - 3.5rem, 80rem); }
+.bords i:nth-child(3) { width: min(100% - 4.5rem, 78rem); }
+.bords i:nth-child(4) { width: min(100% - 5.5rem, 76rem); }
+.bords i:nth-child(5) { width: min(100% - 6.5rem, 74rem); }
+.bords i:nth-child(6) { width: min(100% - 7.5rem, 72rem); }
+.bords i:nth-child(7) { width: min(100% - 8.5rem, 70rem); }
+.bords i:nth-child(8) { width: min(100% - 9.5rem, 68rem); }
+
+/* Scène : toujours céladon sur tourbe */
+.scene { margin: 0; min-height: 0; background: var(--c-tourbe); border-radius: 20px; display: grid; place-items: center; padding: 0.75rem; overflow: hidden; }
+.scene svg { width: 100%; height: 100%; max-height: 100%; }
+.scene path { fill: none; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 1199px) { .scene path { stroke-width: 1.6; } }
+@media (max-width: 899px) { .scene path { stroke-width: 2.4; } }
+.scene__t { stroke: var(--c-celadon); }
+.scene__a { stroke: var(--c-accent); }
+
+/* Pied */
+.pied { margin-top: 1rem; padding: calc(var(--u) * 3) clamp(1.25rem, 4vw, 3rem); font-size: var(--t-s); margin-bottom: 1rem; }
+.pied__cols { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.pied__nom, .pied__titre { font-weight: 600; margin-bottom: 0.5rem; }
+.pied a { min-height: 28px; }
+.horaires { display: grid; grid-template-columns: max-content 1fr; gap: 0.25em 1.5em; }
+
+/* En-tête : une seule ligne de la marque aux boutons. */
+.header__brand { transition: color 0.2s; }
+.header__brand:hover { color: var(--c-accent); }
+@media (min-width: 900px) { .header__brand, .nav a, .jumele a { white-space: nowrap; } }
+@media (min-width: 900px) and (max-width: 1149px) {
+  .header__inner { gap: 1rem; }
+  .header__brand { font-size: 1.0625rem; }
+  .nav { gap: 0.85rem; }
+  .header__jumele a { padding-inline: 0.85em; }
+}
+@media (max-width: 899px) {
+  .menu-mobile summary:hover, .menu-mobile[open] summary { border-color: var(--c-accent); color: var(--c-accent); }
+  .menu-mobile nav a:hover, .menu-mobile nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+  .menu-mobile nav :focus-visible { outline-color: #013f72; }
+}

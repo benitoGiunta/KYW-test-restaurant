@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import { groupes, matieresCabinet, nomComplet, cabinet } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base titre="Matières et avocats" description="Les matières traitées à Namur par les avocats de THALES, classées en trois groupes, avec l’avocat à contacter pour chacune. Et les matières du cabinet.">
+  <section class="tete wrap">
+    <h1 class="display" data-intro data-split="lines">Matières</h1>
+    <p class="chapo">Chaque matière traitée à Namur, avec les avocats qui la pratiquent.</p>
+    <nav aria-label="Groupes de matières">
+      <ul class="ancres">
+        {groupes.map((g) => <li><a href={`#${g.id}`}>{g.titre}</a></li>)}
+        <li><a href="#cabinet-thales">Matières du cabinet THALES</a></li>
+      </ul>
+    </nav>
+  </section>
+
+  {groupes.map((g, i) => (
+    <section class="registre wrap" id={g.id} aria-labelledby={`${g.id}-t`} style={`--k:${i + 1}`}>
+      <h2 id={`${g.id}-t`} class="titre registre__titre" data-trace>{g.titre}</h2>
+      <ul>
+        {g.matieres.map((m) => (
+          <li>
+            <h3>{m.nom}</h3>
+            <p>{m.avocats.map((id, j) => (<>{j > 0 && ', '}<a class="lien" href={u(`cabinet/#${id}`)}>{nomComplet(id)}</a></>))}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <section class="firme wrap" id="cabinet-thales" aria-labelledby="firme-t">
+    <h2 id="firme-t" class="titre" data-split="lines">Matières du cabinet THALES</h2>
+    <p class="chapo">{cabinet.bureaux} Voici ses matières pour l’ensemble de ses bureaux.</p>
+    <div class="firme__liste">
+      {matieresCabinet.map((m) => (
+        <details>
+          <summary><h3>{m.nom}</h3></summary>
+          <p>{m.texte}</p>
+          {m.situations.length > 0 && <ul>{m.situations.map((s) => <li>{s}</li>)}</ul>}
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="suite wrap" aria-labelledby="suite-t">
+    <h2 id="suite-t" class="titre" data-split="lines">Votre demande</h2>
+    <p>Appelez le cabinet ou écrivez-lui.</p>
+    <div class="actions">
+      <a class="btn btn--plein" href={u('rendez-vous/')}>Prendre rendez-vous</a>
+      <a class="btn" href={`tel:${cabinet.tel}`}>{cabinet.telAff}</a>
+    </div>
+  </section>
+</Base>

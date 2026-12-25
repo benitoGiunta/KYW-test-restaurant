@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import Portrait from '../components/Portrait.astro';
+import { cabinet as c, avocats, matieres, telHref, liens } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="Avocats" description={`Me Eve Ramaekers et Me Gilles Vandermeeren, avocats de ${c.nom} à Namur.`}>
+  <Seuil titre="Les avocats" ligne={50} niveau="h1" court>
+    <p class="reponse">{c.clients}</p>
+  </Seuil>
+  <section class="section">
+    {avocats.map((a) => (
+      <article class="fiche duo" id={a.id}>
+        <div><Portrait nom={`${a.prenom} ${a.nom}`} photo={a.photo} /></div>
+        <div class="stack">
+          <h2>{`Me ${a.prenom} ${a.nom}`}</h2>
+          <p class="petit">{`${a.titre}, ${c.barreau}`}</p>
+          {a.paragraphes.map((p) => <p>{p}</p>)}
+          <div>
+            <h3>{a.libelleMatieres}</h3>
+            <ul>{a.matieres.map((m) => <li>{m}</li>)}</ul>
+          </div>
+          {a.autresMatieres && (
+            <div>
+              <h3>Il pratique aussi</h3>
+              <ul>{a.autresMatieres.map((m) => <li>{m}</li>)}</ul>
+            </div>
+          )}
+          {a.aideJuridique && <p>{`Me ${a.nom} accepte l’aide juridique. `}<a href={liens.aide} rel="noopener">L’aide juridique, sur AVOCATS.BE</a>.</p>}
+          <ul class="contacts">
+            <li><a class="lien" href={`mailto:${a.email}`}>{a.email}</a></li>
+            <li><a class="lien" href={telHref()}>{c.telephone}</a></li>
+            {a.mobile && <li><a class="lien" href={telHref(a.mobile)}>{`Mobile ${a.mobile}`}</a></li>}
+          </ul>
+          <div>
+            <p class="petit">Pages matières</p>
+            <ul class="contacts">{matieres.filter((m) => m.avocats.some((x) => x.id === a.id)).map((m) => <li><a class="lien" href={u(`/matieres/${m.id}/`)}>{m.nom}</a></li>)}</ul>
+          </div>
+        </div>
+      </article>
+    ))}
+  </section>
+</Base>

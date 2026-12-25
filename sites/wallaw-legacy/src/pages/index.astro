@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import { u, cabinet, lignes, avocats, groupes } from '../data/site';
+---
+<Base titre="Wallaw, cabinet d’avocats à Namur" description="Cabinet d’avocats Wallaw, rue Thémis à Namur. Consultations sur rendez-vous." path="">
+  <section class="hero">
+    <div class="container hero__grille">
+      <div class="hero__texte">
+        <h1>Cabinet d’avocats au centre de Namur</h1>
+        <p class="lead">Consultations sur rendez-vous, <span class="nw">rue Thémis 10/32</span> à Namur.</p>
+        <p class="actions">
+          <a class="btn btn--plein" href={u('contact/')}>Prendre rendez-vous</a>
+          <a class="btn btn--contour" href="#matieres">Voir les matières</a>
+        </p>
+        <ul class="hero__lignes">
+          {lignes.map((l) => (
+            <li><span>{l.nom}</span> <a class="num" href={l.href}>{l.tel}</a></li>
+          ))}
+        </ul>
+      </div>
+      <figure class="carre">
+        <img src={u('photos/associes.webp')} alt="Céline Leblanc et Karl Steinier devant un tableau" width="436" height="398" fetchpriority="high" />
+        <figcaption>Céline Leblanc et Karl Steinier, avocats associés</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="matieres" id="matieres" aria-labelledby="t-matieres">
+    <div class="container">
+      <div class="tete">
+        <h2 id="t-matieres">Les matières</h2>
+        <p class="lead">Pour chaque matière, les avocats qui la pratiquent.</p>
+      </div>
+      {groupes.map((g) => (
+        <div class="groupe">
+          <h3>{g.titre}</h3>
+          <ul class="index">
+            {g.matieres.map((m) => (
+              <li>
+                <p class="index__nom">{m.nom}{m.detail && <span class="index__detail">{m.detail}</span>}</p>
+                <ul class="index__qui">
+                  {m.qui.map((a) => (
+                    <li><a href={u(`equipe/#${a.id}`)}>{a.court}</a></li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="devise" aria-labelledby="t-devise">
+    <div class="container devise__grille">
+      <h2 id="t-devise" class="devise__mots" data-reveal>
+        {cabinet.slogan.map((m, i) => <Fragment><span style={`--i:${i}`}>{m}{i < 3 ? ',' : '.'}</span>{' '}</Fragment>)}
+      </h2>
+      <div class="devise__texte">
+        <p>Nous écoutons, définissons et hiérarchisons vos objectifs afin de fixer ensemble la stratégie adéquate.</p>
+        <p>Nous cherchons avec vous le mode de résolution du conflit le plus adapté&nbsp;: la voie judiciaire ou les techniques alternatives.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cabinet" aria-labelledby="t-cabinet">
+    <div class="container cabinet__grille">
+      <div class="tete">
+        <h2 id="t-cabinet">Une étude à taille humaine</h2>
+        <p class="lead">WALLAW est la contraction de Wallonie et de Law.</p>
+      </div>
+      <dl class="rangs">
+        <div><dt>Relation</dt><dd>La taille humaine de l’étude permet une relation personnalisée, nécessaire à la confiance entre l’avocat et son client.</dd></div>
+        <div><dt>Approche</dt><dd>Pluridisciplinaire et approfondie&nbsp;; la prévention et la maîtrise des risques guident l’analyse.</dd></div>
+        <div><dt>Secret</dt><dd>La confidentialité, protégée par le secret professionnel, et le respect de la déontologie fondent notre profession.</dd></div>
+        <div><dt>Suivi</dt><dd>Nous vous assistons jusqu’au terme de votre dossier et vous représentons devant toutes les juridictions.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="gens" aria-labelledby="t-gens">
+    <div class="container">
+      <div class="tete"><h2 id="t-gens">L’équipe</h2></div>
+      <ul class="portraits">
+        {avocats.map((a) => (
+          <li>
+            <a href={u(`equipe/#${a.id}`)}>
+              <img src={u(`photos/${a.photo}.webp`)} alt="" width="373" height="559" loading="lazy" />
+              <span class="portraits__nom">{a.nom}</span>
+              <span class="portraits__titre">{a.titre}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="venir" aria-labelledby="t-venir">
+    <div class="container venir__grille">
+      <div class="venir__bloc">
+        <h2 id="t-venir">Venir au cabinet</h2>
+        <p class="lead">{cabinet.rue}, {cabinet.cp}&nbsp;{cabinet.commune}.</p>
+        <p>Accès par la rue des Bourgeois. Parking public souterrain. Cabinet accessible aux personnes à mobilité réduite.</p>
+        <p><a class="btn btn--contour" href={u('plan/')}>Accès détaillé</a></p>
+      </div>
+      <div class="venir__bloc">
+        <h2>Les honoraires</h2>
+        <p class="lead">La méthode de calcul est débattue avec vous avant toute intervention.</p>
+        <p>Les frais et honoraires se règlent par provisions ou états intermédiaires, puis à la clôture du dossier.</p>
+        <p><a class="btn btn--contour" href={u('honoraires/')}>Frais et honoraires</a></p>
+      </div>
+    </div>
+  </section>
+  <script is:inline>
+    (() => {
+      const el = document.querySelector('[data-reveal]');
+      if (!el || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (el.getBoundingClientRect().top < innerHeight) return;
+      document.documentElement.classList.add('reveal-on');
+      new IntersectionObserver((es, io) => es.forEach((e) => {
+        if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
+        el.classList.add('is-in');
+        io.disconnect();
+      }), { rootMargin: '0px 0px -15% 0px' }).observe(el);
+    })();
+  </script>
+<style>.devise__mots { overflow-wrap: break-word; min-width: 0; }</style>
+</Base>

@@ -4,12 +4,12 @@ const NB = '\u00a0';
 
 export const cabinet = {
   nom: 'Julie André et Blaise Ghesquiere',
-  nomComplet: "Julie André et Blaise Ghesquiere, cabinet d'avocats",
+  nomComplet: "Julie André et Blaise Ghesquiere, cabinet d’avocats",
   nomCourt: 'André & Ghesquiere',
   commune: 'Namur',
   fondation: 2003,
   barreau: 'Namur-Dinant',
-  presentation: "Situé à Namur et fondé en 2003, notre cabinet a la vocation d'assurer la prise en charge personnalisée de votre défense juridique dans le respect, l'écoute et la transparence.",
+  presentation: "Situé à Namur et fondé en 2003, notre cabinet a la vocation d’assurer la prise en charge personnalisée de votre défense juridique dans le respect, l’écoute et la transparence.",
   adresse: { rue: 'Chaussée de Dinant 343 boîte 4', cp: '5000', commune: 'Namur' },
   telephone: '+32 81 313 913',
   telephoneAffiche: `081${NB}313${NB}913`,

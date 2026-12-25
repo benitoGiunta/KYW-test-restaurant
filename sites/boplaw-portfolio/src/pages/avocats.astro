@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Tete from '../components/Tete.astro';
+import { cabinet, avocats, matieres, nomComplet, aideJuridiqueUrl } from '../data/site';
+import { asset, u } from '../lib/url';
+---
+<Base title="Le cabinet et les avocats" description="François Sion, François Étienne, Olivier Lambert et Jean-François Dassonville, avocats associés au barreau de Namur-Dinant.">
+  <Tete titre="Le cabinet et les avocats" ton="celadon" scene="accueil" alt="Une personne pousse une porte.">
+    <p class="chapo">Fondé par Maître Paul Bourtembourg, le cabinet pluridisciplinaire Boplaw est réparti en plusieurs départements.</p>
+    <p>Son équipe est composée de quatre avocats associés, épaulés par des collaboratrices et stagiaires internes.</p>
+  </Tete>
+
+  <section class="panneau panneau--sombre bloc" aria-label="Les avocats">
+    {avocats.map((a) => (
+      <article class="bande" id={a.id} aria-labelledby={`n-${a.id}`}>
+        <figure class="portrait">
+          <img src={asset(`/photos/${a.id}.webp`)} alt={`Portrait ${/^[AEIOUYÉÈ]/.test(a.prenom) ? 'd’' : 'de '}${nomComplet(a)}`} width={a.photo.l} height={a.photo.h} loading="lazy" decoding="async" />
+        </figure>
+        <div>
+          <h2 class="titre titre--l" id={`n-${a.id}`}>{nomComplet(a)}</h2>
+          <p class="bande__role">{a.role} au barreau de {cabinet.barreau}. {a.serment}.</p>
+          {a.bio.map((p) => <p>{p}</p>)}
+          <h3 class="titre--m">Pratique</h3>
+          <ul>{a.domaines.map((d) => <li>{d}</li>)}</ul>
+          <h3 class="titre--m">Matières du cabinet</h3>
+          <ul class="etiquettes">{matieres.filter((m) => m.avocats.includes(a.id)).map((m) => <li><a href={u(`/matieres/${m.id}/`)}>{m.nom}</a></li>)}</ul>
+          {a.aide && <p>Maître {a.nom} accepte l’aide juridique. <a class="link" href={aideJuridiqueUrl} rel="noopener">Comprendre l’aide juridique sur AVOCATS.BE</a></p>}
+          <p><a class="link" href={`mailto:${a.email}`}>{a.email}</a></p>
+        </div>
+      </article>
+    ))}
+    <p>Langue de travail : français.</p>
+  </section>
+</Base>
+
+<script>
+  import { onPage, scrollToTarget } from '../engine';
+  onPage(() => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const cible = id && document.getElementById(id);
+    if (!cible) return;
+    // 450 ms : Lenis a mesuré la hauteur de la nouvelle page (mesure différée), sous le rideau.
+    const t = setTimeout(() => scrollToTarget(cible, true), 450);
+    return () => clearTimeout(t);
+  });
+</script>
+

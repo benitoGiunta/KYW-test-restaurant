@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { matieres, avocatsDe, matieresDe, nomComplet, statut, cabinet, telHref, type Matiere } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+interface Props { m: Matiere }
+const { m } = Astro.props;
+const qui = avocatsDe(m);
+---
+<Base title={m.nom} description={`${m.nom} à Namur : ${qui.map(nomComplet).join(' et ')}, THALES Namur.`}>
+  <section class="entete" data-ton={m.ton}>
+    <div class="wrap">
+      <h1>{m.nom}</h1>
+      <p class="lead">Matière pratiquée à Namur par {qui.map(nomComplet).join(' et ')}.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={u(`/rendez-vous/?matiere=${m.id}`)}>Prendre rendez-vous</a>
+        <a class="btn" href={telHref}>{cabinet.telephone}</a>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">{qui.length > 1 ? 'Les avocats' : qui[0].feminin ? 'L’avocate' : 'L’avocat'}</h2>
+      <ul class="cartes cartes--2">
+        {qui.map((a) => (
+          <li class="carte">
+            <Photo src={a.photo.fichier} alt={`Portrait de ${nomComplet(a)}`} l={a.photo.l} h={a.photo.h} />
+            <h3><a class="link seul" href={u(`/avocats/#${a.id}`)}>{nomComplet(a)}</a></h3>
+            <p>{statut(a)}</p>
+            <p><a class="link seul" href={`mailto:${a.email}`}>{a.email}</a></p>
+            <p>Autres matières : {matieresDe(a).filter((x) => x.id !== m.id).map((x) => x.nom).join(', ')}.</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  {m.cabinet && (
+    <section class="section">
+      <div class="wrap prose">
+        <h2 class="section__title">{m.cabinet.titre}</h2>
+        <p>{m.cabinet.texte}</p>
+        <ul>{m.cabinet.liste.map((l) => <li>{l}</li>)}</ul>
+        <p><a class="link seul" href={m.cabinet.url} rel="noopener">En savoir plus sur thales.be</a></p>
+      </div>
+    </section>
+  )}
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">Les autres matières</h2>
+      <ul class="puces">{matieres.filter((x) => x.id !== m.id).map((x) => <li><a href={u(`/matieres/${x.id}/`)}>{x.nom}</a></li>)}</ul>
+    </div>
+  </section>
+</Base>

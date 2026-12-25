@@ -1,0 +1,23 @@
+---
+// Panneau d'une matière : qui la traite à Namur, comment le joindre.
+import { avocatsDe, nomComplet, statut, cabinet, telHref, type Matiere } from '../data/site';
+import { u } from '../lib/url';
+import Photo from './Photo.astro';
+interface Props { s: Matiere; cache?: boolean; id?: string }
+const { s, cache = false, id } = Astro.props;
+const qui = avocatsDe(s);
+---
+<article class="panneau" id={id} data-panneau hidden={cache}>
+  <h2 class="panneau__q">{s.nom}</h2>
+  <p>{qui.length > 1 ? 'Les avocats du bureau de Namur qui la pratiquent' : `L’${qui[0].feminin ? 'avocate' : 'avocat'} du bureau de Namur qui la pratique`}</p>
+  <ul class="qui">
+    {qui.map((a) => (
+      <li><Photo src={a.photo.fichier} alt="" l={a.photo.l} h={a.photo.h} /><span><a class="link seul" href={u(`/avocats/#${a.id}`)}>{nomComplet(a)}</a><br />{statut(a)}</span></li>
+    ))}
+  </ul>
+  <div class="actions">
+    <a class="btn btn--primary" href={u(`/rendez-vous/?matiere=${s.id}`)}>Prendre rendez-vous</a>
+    <a class="btn" href={telHref}>{cabinet.telephone}</a>
+  </div>
+  <p class="panneau__plus"><a class="link seul" href={u(`/matieres/${s.id}/`)}>La page de cette matière</a></p>
+</article>

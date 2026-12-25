@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import { cabinet, lignes } from '../data/site';
+---
+<Base titre="Contact et rendez-vous, Wallaw avocats" description="Appeler ou écrire au cabinet Wallaw à Namur. Consultations sur rendez-vous." path="contact/">
+  <section class="titre">
+    <div class="container">
+      <h1>Prendre rendez-vous</h1>
+      <p class="lead">Les consultations ont lieu sur rendez-vous.</p>
+      <div class="directs">
+        {lignes.map((l) => (
+          <address>
+            <strong>{l.nom}</strong>
+            <a class="num directs__tel" href={l.href}>{l.tel}</a>
+            <a href={`mailto:${l.email}`}>{l.email}</a>
+          </address>
+        ))}
+        <address>
+          <strong>Au cabinet</strong>
+          <span>{cabinet.rue}</span>
+          <span>{cabinet.cp}&nbsp;{cabinet.commune}</span>
+        </address>
+      </div>
+    </div>
+  </section>
+  <section class="bloc bloc--bande" aria-labelledby="t-ecrire">
+    <div class="container cabinet__grille">
+      <div class="tete">
+        <h2 id="t-ecrire">Écrire au cabinet</h2>
+        <p class="lead">Votre messagerie s’ouvre avec le message préparé.</p>
+      </div>
+      <div>
+        <noscript><p class="garde">Sans JavaScript, appelez le 081/21.32.21 ou le 081/570.999, ou écrivez à k.steinier@wallaw.be ou c.leblanc@wallaw.be.</p></noscript>
+        <form class="formulaire" id="formulaire" method="post" action="mailto:k.steinier@wallaw.be" novalidate data-endpoint="">
+          <p class="champ"><label for="f-dest">Destinataire</label>
+            <select id="f-dest" name="destinataire">
+              {lignes.map((l) => <option value={l.email}>{l.nom}</option>)}
+            </select></p>
+          <p class="champ"><label for="f-nom">Nom</label><input id="f-nom" name="nom" type="text" autocomplete="family-name" required aria-describedby="f-nom-aide" /><span class="aide" id="f-nom-aide"></span></p>
+          <p class="champ"><label for="f-prenom">Prénom</label><input id="f-prenom" name="prenom" type="text" autocomplete="given-name" /></p>
+          <p class="champ"><label for="f-tel">Téléphone</label><input id="f-tel" name="telephone" type="tel" autocomplete="tel" required aria-describedby="f-tel-aide" /><span class="aide" id="f-tel-aide"></span></p>
+          <p class="champ"><label for="f-mail">Adresse e-mail</label><input id="f-mail" name="email" type="email" autocomplete="email" required aria-describedby="f-mail-aide" /><span class="aide" id="f-mail-aide"></span></p>
+          <fieldset class="champ champ--large">
+            <legend>Comment souhaitez-vous être recontacté&nbsp;?</legend>
+            <label class="choix"><input type="radio" name="rappel" value="par e-mail" checked /> Par e-mail</label>
+            <label class="choix"><input type="radio" name="rappel" value="par téléphone" /> Par téléphone</label>
+          </fieldset>
+          <p class="champ champ--large"><label for="f-question">Objet de votre demande</label><textarea id="f-question" name="question" rows="5" required aria-describedby="f-question-aide"></textarea><span class="aide" id="f-question-aide"></span></p>
+          <p class="garde champ--large">Ce formulaire prépare un message dans votre messagerie&nbsp;; n’y indiquez pas d’informations confidentielles.</p>
+          <p class="champ--large"><button class="btn btn--plein" type="submit" disabled>Préparer le message</button></p>
+          <p class="champ--large etat" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+  <script is:inline>
+    (() => {
+      const f = document.getElementById('formulaire');
+      const bouton = f.querySelector('button[type="submit"]');
+      const etat = f.querySelector('.etat');
+      const messages = {
+        nom: 'Indiquez votre nom.',
+        telephone: 'Indiquez un numéro de téléphone complet.',
+        email: 'Indiquez une adresse e-mail complète.',
+        question: 'Décrivez brièvement l’objet de votre demande.',
+      };
+      const champs = Object.keys(messages).map((n) => f.elements.namedItem(n));
+      const valide = (c) => {
+        const v = c.value.trim();
+        if (!v) return false;
+        if (c.name === 'telephone') return v.replace(/\D/g, '').length >= 9;
+        if (c.name === 'email') return c.checkValidity() && /@[^@\s]+\.[^@\s]+$/.test(v);
+        return true;
+      };
+      const controler = (c) => {
+        const ok = valide(c);
+        c.setAttribute('aria-invalid', String(!ok));
+        document.getElementById(c.getAttribute('aria-describedby')).textContent = ok ? '' : messages[c.name];
+        return ok;
+      };
+      champs.forEach((c) => {
+        c.addEventListener('blur', () => { if (c.value) controler(c); });
+        c.addEventListener('input', () => { etat.textContent = ''; if (c.getAttribute('aria-invalid') === 'true') controler(c); });
+      });
+      bouton.disabled = false;
+      f.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const faux = champs.filter((c) => !controler(c));
+        if (faux.length) { etat.textContent = ''; faux[0].focus(); return; }
+        const d = new FormData(f);
+        const corps = [
+          `Nom : ${d.get('nom')}`, `Prénom : ${d.get('prenom')}`, `Téléphone : ${d.get('telephone')}`,
+          `E-mail : ${d.get('email')}`, `Me recontacter ${d.get('rappel')}`, '', d.get('question'),
+        ].join('\r\n');
+        const lien = document.createElement('a');
+        lien.href = `mailto:${d.get('destinataire')}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+        f.append(lien);
+        lien.click();
+        lien.remove();
+        etat.textContent = 'Relisez le message dans votre messagerie, puis envoyez-le.';
+      });
+    })();
+  </script>
+</Base>

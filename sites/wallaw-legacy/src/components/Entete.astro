@@ -1,0 +1,42 @@
+---
+import { u, nav, lignes, cabinet } from '../data/site';
+const { path = '' } = Astro.props;
+---
+<header class={`entete${path === '' ? ' entete--accueil' : ''}`}>
+  <div class="container entete__haut">
+    <a class="marque" href={u()}>
+      <img src={u('photos/logo.png')} alt="Wallaw, cabinet d’avocats" width="282" height="121" />
+    </a>
+    <ul class="entete__lignes">
+      {lignes.map((l) => (
+        <li><span>{l.nom}</span>{' '}<a class="num" href={l.href}>{l.tel}</a></li>
+      ))}
+    </ul>
+    <button class="entete__menu btn btn--contour" type="button" popovertarget="menu" aria-controls="menu">Menu</button>
+  </div>
+  <nav class="rang" id="menu" popover aria-label="Pages du cabinet">
+    <ul class="container">
+      {nav.map((n) => (
+        <li><a href={u(n.href)} aria-current={n.href === path ? 'page' : undefined}>{n.label}</a></li>
+      ))}
+    </ul>
+    <ul class="rang__lignes container">
+      {lignes.map((l) => (
+        <li><a href={l.href}>{l.nom}{' '}<span class="num">{l.tel}</span></a></li>
+      ))}
+    </ul>
+    <button class="rang__fermer btn btn--contour" type="button" popovertarget="menu" popovertargetaction="hide">Fermer</button>
+  </nav>
+</header>
+<script is:inline>
+  (() => {
+    const m = document.getElementById('menu');
+    const b = document.querySelector('.entete__menu');
+    if (!m || !b || !m.hidePopover) return;
+    b.setAttribute('aria-expanded', 'false');
+    const fermer = () => { if (m.matches(':popover-open')) m.hidePopover(); };
+    m.addEventListener('toggle', (e) => b.setAttribute('aria-expanded', String(e.newState === 'open')));
+    m.addEventListener('click', (e) => { if (e.target.closest('a')) fermer(); });
+    matchMedia('(min-width: 60.01rem)').addEventListener('change', (e) => { if (e.matches) fermer(); });
+  })();
+</script>

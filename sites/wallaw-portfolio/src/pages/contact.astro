@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Empile from '../components/Empile.astro';
+import { cabinet as c, adresseLigne, acces, accesFaits, itineraire } from '../data/site';
+---
+<Base title="Contact, rendez-vous et accès" description={`Joindre Wallaw au ${c.contacts.map((x) => x.telephone).join(' ou au ')}, ${adresseLigne}. Consultations sur rendez-vous.`}>
+  <Empile titre="Contact" lignes={['Contact']} inserts={['Consultations sur rendez-vous.']} />
+
+  <section class="section section--blanc" id="joindre">
+    <div class="grille">
+      <h2 class="titre plein">Appeler ou écrire</h2>
+      {c.contacts.map((x) => (
+        <div class="moitie contact">
+          <h3>{x.nom}</h3>
+          <p><a class="contact__tel seul" href={`tel:${x.tel}`}>{x.telephone}</a></p>
+          <p><a class="link seul" href={`mailto:${x.email}`}>{x.email}</a></p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="demande">
+    <div class="grille">
+      <div class="exposer__aide texte">
+        <h2 class="titre">Demander un rendez-vous</h2>
+        <p>Indiquez l’objet de votre demande et la personne à qui l’adresser.</p>
+      </div>
+      <form class="form" method="post" action={`mailto:${c.contacts[0].email}`} data-rdv>
+        <label>Adresser à
+          <select name="destinataire">{c.contacts.map((x) => <option value={x.email}>{x.nom}</option>)}</select>
+        </label>
+        <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+        <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+        <label>E-mail (facultatif) <input type="email" name="email" autocomplete="email" /></label>
+        <label>Objet de votre demande <textarea name="objet" rows="4" required></textarea></label>
+        <p class="form__garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+        <button class="bouton bouton--plein" type="submit" disabled>Préparer le message</button>
+        <p class="form__etat" role="status" data-etat></p>
+        <noscript><p>Appelez le {c.contacts.map((x) => x.telephone).join(' ou le ')}, ou écrivez à {c.contacts.map((x) => x.email).join(' ou à ')}.</p></noscript>
+      </form>
+    </div>
+  </section>
+
+  <section class="section section--blanc" id="acces">
+    <div class="grille">
+      <div class="moitie texte">
+        <h2 class="titre" data-reveal="up">Venir au cabinet</h2>
+        <address class="chapo">{adresseLigne}</address>
+        <ul>{accesFaits.map((f) => <li>{f}</li>)}</ul>
+        <p><a class="link seul" href={itineraire} rel="noopener">Voir le cabinet sur une carte</a></p>
+      </div>
+      <ol class="moitie charte">{acces.map((e) => <li>{e}</li>)}</ol>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const bouton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const etat = form.querySelector<HTMLElement>('[data-etat]')!;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const d = new FormData(form);
+      const corps = [`Nom : ${d.get('nom')}`, `Téléphone : ${d.get('telephone')}`, `E-mail : ${d.get('email')}`, '', String(d.get('objet'))].join('\r\n');
+      etat.textContent = `Le message est préparé dans votre messagerie : il vous reste à l’envoyer. Si rien ne s’ouvre, écrivez à ${d.get('destinataire')}.`;
+      location.href = `mailto:${d.get('destinataire')}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    bouton.disabled = false;
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>
