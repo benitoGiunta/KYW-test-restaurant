@@ -1,0 +1,103 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import logo from '../assets/logo.png';
+import { R, tel, telHref, commande, adresse, ville, itineraire, horaires, pages } from '../data';
+import Tel from '../components/Tel.astro';
+
+interface Props { title: string; description: string; page: string; appel: string }
+const { title, description, page, appel } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#000000" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <div class="sentinelle" aria-hidden="true"></div>
+  <header class="tete">
+    <a class="tete__nom" href={b}>Yayami Sushi</a>
+    <nav class="tete__nav" aria-label="Pages">
+      <button class="tete__menu" popovertarget="menu" aria-controls="menu">Menu</button>
+      <ul id="menu" class="tete__liens" popover="auto">
+        {pages.map((p) => (
+          <li><a href={b + p.href} aria-current={p.href === page ? 'page' : undefined}>{p.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="btn btn--tete" href={commande} rel="noopener">Commander</a>
+  </header>
+
+  <main id="contenu">
+    <slot />
+
+    <section class="appel" aria-labelledby="appel-titre">
+      <div class="appel__inner">
+        <h2 id="appel-titre" class="appel__phrase">{appel}</h2>
+        <a class="appel__num" href={telHref}><Tel /><span>{tel}</span></a>
+        <p class="appel__suite">
+          <a class="btn btn--noir" href={commande} rel="noopener">Commander en ligne</a>
+          <span>Midi 12 h – 14 h, soir 18 h – 22 h, tous les jours.</span>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="pied__grille">
+      <div class="pied__lieu">
+        <Image src={logo} alt="Yayami" widths={[320, 640]} sizes="320px" class="pied__logo" />
+        <p class="pied__adr">{adresse}<br />{ville}</p>
+        <p><a href={itineraire} rel="noopener">Itinéraire jusqu’à la rue de Bruxelles</a></p>
+        <p><a class="pied__tel" href={telHref}><Tel />{tel}</a></p>
+      </div>
+      <div class="pied__horaires">
+        <h2 class="pied__titre">Ouvert midi et soir</h2>
+        <table class="horaires horaires--pied">
+          <caption class="sr">Horaires de la semaine</caption>
+          <tbody>
+            {horaires.map((h) => (
+              <tr data-jour={h.i}><th scope="row">{h.jour}</th><td>{h.services.length ? h.services.join(' · ') : 'Fermé'}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="pied__pages">
+        <h2 class="pied__titre">Le site</h2>
+        <ul>
+          {pages.map((p) => <li><a href={b + p.href}>{p.label}</a></li>)}
+        </ul>
+        <a class="btn" href={commande} rel="noopener">Commander en ligne</a>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={b} />
+
+  <script>
+    // Jour courant (lundi = 0), contenu lisible sans JS
+    const j = (new Date().getDay() + 6) % 7;
+    document.querySelectorAll<HTMLElement>(`[data-jour="${j}"]`).forEach((tr) => {
+      tr.classList.add('aujourdhui');
+      tr.setAttribute('aria-current', 'date');
+    });
+    // En-tête : le bouton Commander se remplit une fois le héros dépassé
+    const s = document.querySelector('.sentinelle');
+    if (s && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => document.documentElement.classList.toggle('defile', !e.isIntersecting))
+        .observe(s);
+    }
+  </script>
+</body>
+</html>

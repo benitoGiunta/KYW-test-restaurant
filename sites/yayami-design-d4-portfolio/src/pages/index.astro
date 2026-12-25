@@ -1,0 +1,107 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Tel from '../components/Tel.astro';
+import nigiri from '../assets/23-nigiri-saumon-noir.jpg';
+import matsu from '../assets/03-menu-matsu.jpg';
+import udon from '../assets/11-udon-scampis.jpg';
+import { R, prix, tel, telHref, commande, adresse, ville, nomPlat, desc } from '../data';
+
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const menu = (n: string) => R.menus.find((m: any) => m.nom === n)!;
+const signatures = ['Menu Matsu', 'Menu Miko', 'Menu Osaka', 'Vegetarian Box', 'Sakana Box'].map(menu);
+const chauds = R.carte.find((c: any) => c.categorie === 'Plats chauds')!.plats;
+const chaud = (n: string) => chauds.find((p: any) => nomPlat(p.nom) === n)!;
+const choixChauds = ['Nouilles udon aux scampis', 'Nouilles udon au poulet', 'Canard grillé légumes', 'Karaage', 'Raviolis grillés'].map(chaud);
+const cat = (c: string) => R.carte.find((x: any) => x.categorie === c)!.plats;
+const minMax = (ps: any[]) => {
+  const v = ps.map((p) => parseFloat(p.prix));
+  return [Math.min(...v), Math.max(...v)].map((x) => prix(x.toFixed(2)));
+};
+const [makiMin, makiMax] = minMax(cat('Maki'));
+---
+<Base
+  page=""
+  title="Yayami Sushi · sushi et plats chauds à emporter, Namur"
+  description="Yayami Sushi, rue de Bruxelles 15 à Namur : sushi, maki, menus et plats chauds à emporter ou livrés, midi et soir, tous les jours."
+  appel="Une envie de maki ce soir ? Un appel, et c’est en route."
+>
+  <section class="heros" aria-labelledby="titre">
+    <h1 id="titre" class="heros__titre"><span class="heros__nom">Yayami</span> <span class="heros__sushi">Sushi</span></h1>
+    <div class="heros__bas">
+      <div class="heros__texte">
+        <p class="heros__chapeau">Sushi et plats chauds à emporter ou livrés, rue de Bruxelles 15 à Namur.</p>
+        <p class="heros__actions">
+          <a class="btn btn--grand" href={commande} rel="noopener">Commander en ligne</a>
+          <a class="lien-tel" href={telHref}><Tel />{tel}</a>
+        </p>
+      </div>
+      <figure class="heros__photo">
+        <Picture src={nigiri} formats={['avif', 'webp']} widths={[480, 800, 1066]}
+          sizes="(min-width: 1024px) 62vw, 100vw" loading="eager" fetchpriority="high"
+          alt="Un nigiri au saumon posé sur fond noir, son reflet dessous" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="faits" aria-label="Commander chez Yayami">
+    <ul class="faits__liste">
+      <li><strong>−10 %</strong><span>en venant chercher votre commande rue de Bruxelles</span></li>
+      <li><strong>30 €</strong><span>de commande et la livraison est offerte</span></li>
+      <li><strong>7 j / 7</strong><span>midi et soir, lundi compris</span></li>
+      <li><strong>7</strong><span>codes postaux livrés autour de Namur</span></li>
+    </ul>
+  </section>
+
+  <section class="menus jour" aria-labelledby="menus-titre">
+    <div class="menus__tete">
+      <h2 id="menus-titre">Des plateaux déjà composés, de 14,90 € à 42,90 €</h2>
+      <p class="menus__lien"><a href={b + 'carte/#menus'}>Les neuf menus et box sur la carte</a></p>
+    </div>
+    <ol class="menus__liste">
+      {signatures.map((m: any) => (
+        <li>
+          <h3>{m.nom}</h3>
+          <p class="menus__contenu">{m.description}</p>
+          <p class="menus__prix">{prix(m.prix)}</p>
+        </li>
+      ))}
+    </ol>
+    <figure class="menus__photo cadre">
+      <Picture src={matsu} formats={['avif', 'webp']} widths={[400, 640, 900]}
+        sizes="(min-width: 1024px) 34vw, 92vw" alt="Le menu Matsu en barquette : sushi saumon, thon, crevette, anguille et maki saumon" />
+      <figcaption>Menu Matsu, {prix(menu('Menu Matsu').prix)}</figcaption>
+    </figure>
+  </section>
+
+  <section class="chauds nuit" aria-labelledby="chauds-titre">
+    <div class="chauds__texte">
+      <h2 id="chauds-titre">À côté des sushi, des nouilles udon sautées</h2>
+      <ul class="ledger ledger--nuit">
+        {choixChauds.map((p: any) => (
+          <li><span class="ledger__nom">{nomPlat(p.nom)}{p.description && <small>{desc(p.description)}</small>}</span><span class="ledger__prix">{prix(p.prix)}</span></li>
+        ))}
+      </ul>
+      <p><a href={b + 'carte/#plats-chauds'}>Les quatorze plats chauds</a></p>
+    </div>
+    <figure class="chauds__photo">
+      <Picture src={udon} formats={['avif', 'webp']} widths={[480, 800, 1200]}
+        sizes="(min-width: 1024px) 58vw, 100vw" alt="Nouilles udon sautées aux scampis, parsemées de sésame" />
+    </figure>
+  </section>
+
+  <section class="piece jour" aria-labelledby="piece-titre">
+    <h2 id="piece-titre">Deux nigiri pour 4,50 €, un temaki pour 6 €</h2>
+    <table class="piece__table">
+      <caption class="sr">Sushi à la pièce</caption>
+      <thead><tr><th scope="col">À la pièce</th><th scope="col">Par</th><th scope="col">Prix</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nigiri <small>saumon, thon, crevette, omelette…</small></th><td>2 pièces</td><td>{prix(cat('Nigiri')[0].prix)}</td></tr>
+        <tr><th scope="row">Maki <small>saumon avocat, dragon roll, croustillante…</small></th><td>3 ou 6 pièces</td><td>{makiMin} à {makiMax}</td></tr>
+        <tr><th scope="row">Temaki <small>crevette, crabe ou saumon avocat, anguille, algue</small></th><td>1 pièce</td><td>{prix(cat('Temaki')[0].prix)}</td></tr>
+        <tr><th scope="row">Chirashi bowl</th><td>1 bol</td><td>{prix(menu('Chirashi bowl').prix)}</td></tr>
+      </tbody>
+    </table>
+    <p class="piece__adr">{adresse}, {ville}. <a href={b + 'infos/'}>Horaires, livraison et paiement</a></p>
+  </section>
+</Base>

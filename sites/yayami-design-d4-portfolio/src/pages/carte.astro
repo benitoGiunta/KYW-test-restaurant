@@ -1,0 +1,88 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import california from '../assets/18-california-roll-noir.jpg';
+import barquette from '../assets/09-plateau-barquette.jpg';
+import maki from '../assets/19-maki-assortiment-noir.jpg';
+import gyoza from '../assets/21-gyoza-noir.jpg';
+import wakame from '../assets/17-salade-wakame.jpg';
+import asahi from '../assets/22-biere-asahi.jpg';
+import ramune from '../assets/20-ramune.jpg';
+import { rubriques, prix } from '../data';
+
+const photos: Record<string, { src: any; alt: string }> = {
+  menus: { src: barquette, alt: 'Une barquette de maki et de california, avocat et mangue' },
+  maki: { src: maki, alt: 'Une rangée de maki et de california au sésame sur fond noir' },
+  'plats-chauds': { src: gyoza, alt: 'Raviolis grillés posés sur une feuille de salade' },
+  salades: { src: wakame, alt: 'Un bol de salade d’algues wakame et sa sauce' },
+  bieres: { src: asahi, alt: 'Une bouteille d’Asahi et son verre' },
+  boissons: { src: ramune, alt: 'Une bouteille de ramune' },
+};
+const total = rubriques.reduce((n, r) => n + r.plats.length, 0);
+---
+<Base
+  page="carte/"
+  title="La carte · Yayami Sushi, Namur"
+  description={`La carte complète de Yayami Sushi : ${total} références, menus et box, nigiri, maki, temaki, plats chauds, salades, bières et ramune, avec leurs prix.`}
+  appel="Vous avez fait votre choix ? Dites-le-nous au téléphone."
+>
+  <section class="page-tete jour" aria-labelledby="titre">
+    <div class="page-tete__texte">
+      <h1 id="titre">Toute la carte, du nigiri à la ramune</h1>
+      <p class="page-tete__chapeau">{total} références avec leurs prix, à emporter ou livrées. Les menus et box sont en tête, la carte suit.</p>
+    </div>
+    <figure class="page-tete__photo noir">
+      <Picture src={california} formats={['avif', 'webp']} widths={[400, 700]}
+        sizes="(min-width: 1024px) 36vw, 92vw" loading="eager" fetchpriority="high"
+        alt="Deux california roll au sésame sur fond noir" />
+    </figure>
+  </section>
+
+  <nav class="carte-nav" aria-label="Rubriques de la carte">
+    <ul>
+      {rubriques.map((r) => <li><a href={`#${r.id}`} data-rub={r.id}>{r.court}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="carte jour">
+    {rubriques.map((r) => (
+      <section class="rubrique" id={r.id} aria-labelledby={`t-${r.id}`}>
+        <header class="rubrique__tete">
+          <h2 id={`t-${r.id}`}>{r.titre}</h2>
+          {photos[r.id] && (
+            <figure class="rubrique__photo noir">
+              <Picture src={photos[r.id].src} formats={['avif', 'webp']} widths={[280, 560]}
+                sizes="(min-width: 1024px) 280px, 40vw" alt={photos[r.id].alt} />
+            </figure>
+          )}
+        </header>
+        <ul class="ledger ledger--carte">
+          {r.plats.map((p: any) => (
+            <li class={p.long ? 'ledger__long' : undefined}>
+              <span class="ledger__nom">{p.nom}{p.desc && <small>{p.desc}</small>}</span>
+              <span class="ledger__prix">{prix(p.prix)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <script>
+    const liens = new Map<string, HTMLAnchorElement>();
+    document.querySelectorAll<HTMLAnchorElement>('.carte-nav a').forEach((a) => liens.set(a.dataset.rub!, a));
+    const nav = document.querySelector('.carte-nav ul') as HTMLElement | null;
+    const actif = (id: string) => {
+      liens.forEach((a, k) => (k === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      const a = liens.get(id);
+      if (a && nav) nav.scrollTo({ left: a.offsetLeft - 16, behavior: 'instant' as ScrollBehavior });
+    };
+    const vus = new Set<string>();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => (e.isIntersecting ? vus.add(e.target.id) : vus.delete(e.target.id)));
+      const premier = [...liens.keys()].find((k) => vus.has(k));
+      if (premier) actif(premier);
+    }, { rootMargin: '-140px 0px -55% 0px' });
+    document.querySelectorAll('.rubrique').forEach((s) => io.observe(s));
+  </script>
+</Base>
