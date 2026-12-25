@@ -12,3 +12,6 @@ Dev : Workflow agents/avocat/<v>/workflow-avocat.js ; correction : Agent identif
 - 25/12 00:51 : helius-avocats développé (e733f3c78). Dev huet-duvivier lancé (wf_44b73db2-276). Captures helius puis correction v3.
 - 25/12 00:54 : bouvier-avocats corrigé (6 mineurs, 0 déontologie).
 - 25/12 01:03 : helius-avocats corrigé (3 mineurs, 0 déontologie).
+- 25/12 01:17 : derenne-associes développé (c28ba5eb4 ; Lydie Potelle fait partie du cabinet et a son propre site). Dev lydie-potelle lancé (wf_14250222-e2d). Captures derenne puis correction v3.
+- 25/12 01:17 : limite de 5 h atteinte (reset 03:20 UTC). À reprendre : lydie-potelle (wf_14250222-e2d), stubla (wf_8d45d9bf-723) et huet-duvivier (wf_44b73db2-276) par resumeFromRunId ; corrections derenne-associes après captures.
+- 25/12 03:22 : reprise après la limite : stubla, huet-duvivier, lydie-potelle relancés (resumeFromRunId) ; corrections derenne-associes lancées (3 variantes). huet-duvivier : avocat-namur.be est un service tiers, seul avocatshd.be est le site du cabinet.
