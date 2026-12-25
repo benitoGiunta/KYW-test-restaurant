@@ -1,0 +1,114 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Icone from '../../components/Icones.astro';
+import { nom, carte, menus, familles, slug } from '../../data/resto';
+import burger from '../../assets/photos/19-burger.jpg';
+
+const parNom = new Map(carte.map((c) => [c.categorie, c]));
+const groupes = familles.map((f) => ({ ...f, rubriques: f.rubriques.map((r) => parNom.get(r)!).filter(Boolean) }));
+const ids = (r: string) => (r.startsWith('Vins') ? 'vins' : slug(r));
+---
+<Base
+  title={`La carte · ${nom}`}
+  description="La carte des Terrasses de Crupet : à partager, entrées, plats, enfants, desserts, cocktails, bières, vins et boissons chaudes, avec tous les prix."
+  page="carte"
+  appel="Une envie de carbonnade ? Réservez avant de venir"
+>
+  <section class="intro section-verte" aria-labelledby="titre-carte">
+    <div class="intro-texte">
+      <h1 id="titre-carte" class="intro-titre">La carte de la brasserie, prix compris</h1>
+      <p class="chapeau">Des plats à partager, la cuisine de brasserie, une carte pour les enfants, puis le bar : cocktails, bières belges, vins et cafés Delahaut. Cuisine ouverte de 12 h à 14 h et de 18 h à 22 h.</p>
+    </div>
+    <Photo
+      class="intro-photo"
+      src={burger}
+      alt="Burger au pain brioché, salade et tomate, en cuisine"
+      ratio="4/3"
+      sizes="(max-width: 760px) 100vw, 30vw"
+      widths={[400, 560, 699]}
+      priorite
+      position="40% 55%"
+    />
+  </section>
+
+  <div class="carte-corps section-claire">
+    <nav class="index" aria-label="Rubriques de la carte">
+      {groupes.map((f) => (
+        <div class="index-famille">
+          <p>{f.court}</p>
+          <ul>
+            {f.rubriques.map((r) => (
+              <li><a class="index-lien" href={`#${ids(r.categorie)}`}><Icone nom="hex" class="hex" />{r.categorie}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <div class="index-famille">
+        <p>À emporter</p>
+        <ul><li><a class="index-lien" href="#menus-de-fetes"><Icone nom="hex" class="hex" />Menus de fêtes</a></li></ul>
+      </div>
+    </nav>
+
+    <div class="carte-contenu">
+      {groupes.map((f) => (
+        <section class="famille" aria-labelledby={`famille-${f.id}`}>
+          <h2 id={`famille-${f.id}`} class="famille-titre">{f.titre}</h2>
+          {f.rubriques.map((r) => (
+            <section class="rubrique" id={ids(r.categorie)} data-rubrique aria-labelledby={`t-${ids(r.categorie)}`} tabindex="-1">
+              <h3 id={`t-${ids(r.categorie)}`} class="rubrique-titre"><Icone nom="hex" class="hex" />{r.categorie}</h3>
+              <ul class="plats">
+                {r.plats.map((p) => (
+                  <li class="plat">
+                    <span class="plat-nom">{p.nom}</span>
+                    <span class="plat-prix nums">{p.prix}</span>
+                    {p.description && <span class="plat-desc">{p.description.charAt(0).toUpperCase() + p.description.slice(1)}</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </section>
+      ))}
+
+      <section class="famille rubrique" id="menus-de-fetes" data-rubrique aria-labelledby="titre-menus" tabindex="-1">
+        <h2 id="titre-menus" class="famille-titre">Pour les fêtes, la cuisine se commande à emporter</h2>
+        <ul class="menus">
+          {menus.map((m) => (
+            <li class="menu">
+              <span class="menu-nom">{m.nom}</span>
+              <span class="menu-desc">{m.description}</span>
+              <span class="menu-prix nums">{m.prix.replace(/ €/g, '\u00a0€')}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // Rubrique en cours dans l'index (S10) : IntersectionObserver, un seul lien actif, aria-current.
+    const liens = new Map<string, HTMLAnchorElement>();
+    document.querySelectorAll<HTMLAnchorElement>('.index-lien').forEach((a) => liens.set(a.hash.slice(1), a));
+    const visibles = new Set<string>();
+    const ordre = [...document.querySelectorAll<HTMLElement>('[data-rubrique]')].map((s) => s.id);
+    const activer = (id: string) => {
+      liens.forEach((a, cle) => {
+        const actif = cle === id;
+        a.classList.toggle('est-actif', actif);
+        if (actif) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+      const a = liens.get(id);
+      const index = a?.closest('.index') as HTMLElement | null;
+      if (a && index && index.scrollWidth > index.clientWidth) {
+        index.scrollTo({ left: a.offsetLeft - 16, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+    };
+    const io = new IntersectionObserver((entrees) => {
+      entrees.forEach((e) => (e.isIntersecting ? visibles.add(e.target.id) : visibles.delete(e.target.id)));
+      const premier = ordre.find((id) => visibles.has(id));
+      if (premier) activer(premier);
+    }, { rootMargin: '-30% 0px -55% 0px' });
+    ordre.forEach((id) => io.observe(document.getElementById(id)!));
+  </script>
+</Base>
