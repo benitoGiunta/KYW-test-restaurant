@@ -1,0 +1,33 @@
+---
+/** Horaires de la semaine (S12, O8). Jour courant marqué en JS (classe .is-today), lisible sans JS. */
+import { horaires } from '../lib/donnees';
+interface Props { variante?: 'grille' | 'liste' }
+const { variante = 'grille' } = Astro.props;
+---
+{variante === 'grille' ? (
+  <ol class="hgrid" aria-label="Horaires de la semaine">
+    {horaires.map((h) => (
+      <li class:list={['hgrid__day', { 'is-closed': !h.ouvert }]} data-day={h.js}>
+        <span class="hgrid__name">{h.jour}</span>
+        {h.ouvert ? (
+          <span class="hgrid__time"><span>{h.ouvert[0]}</span><span aria-hidden="true" class="hgrid__dash"></span><span class="sr">à</span><span>{h.ouvert[1]}</span></span>
+        ) : (
+          <span class="hgrid__time hgrid__time--closed">Fermé</span>
+        )}
+        <span class="hgrid__today" aria-hidden="true">Aujourd’hui</span>
+      </li>
+    ))}
+  </ol>
+) : (
+  <table class="hlist">
+    <caption class="sr">Horaires de la semaine</caption>
+    <tbody>
+      {horaires.map((h) => (
+        <tr data-day={h.js} class:list={{ 'is-closed': !h.ouvert }}>
+          <th scope="row">{h.jour}</th>
+          <td>{h.ouvert ? <span class="nowrap">{h.ouvert[0]}-{h.ouvert[1]}</span> : 'Fermé'}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}
