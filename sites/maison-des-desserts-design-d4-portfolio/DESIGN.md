@@ -149,7 +149,7 @@ components:
 ### Direction photo (design-imagery-photography)
 Inventaire (`largeur native / 1,2` = largeur d'affichage max) : 01 vitrine Noël 1600 → 1333 ; 02 façade 2000 → 1667 ; 03/04/05 salles 1500×2000 → 1250 ; 06/07/08 pâtisseries 2000² → 1667 ; 09 dôme 640 → 533 ; 10 entremets doré 1013 → 844 ; 11–14 pains 1500×2000 → 1250 ; 15 mie 2000 → 1667. Exclues : 16, 17, 18 (banque d'images), 19 (logo bitmap, remplacé par le nom en texte).
 - **DA photo** : sujet = la pièce seule, cadrée serré ; température chaude ; contraste fort (fonds sombres 07/08, fonds clairs 06/11–14) ; pas de personne. Pas de vignettage ni de désaturation.
-- **Ratios** : 4:5 (pièces et pains, portrait), 21:9 (bande façade), 3:4 (salles).
+- **Ratios** : 4:5 (pièces et pains, portrait), 3:4 (salles), 3:2 (héros de l'accueil, vitrine, mie), 21:9 (bande façade à ≥ 760 px, 3:2 en dessous).
 - **Traitement commun** : aucun filtre ; coin 6 px ; fond de réserve = couleur moyenne de la photo (évite le flash).
 - **Affectation (un héros par page)** : accueil héros 08 (entremets rouge, 4:5) ; accueil supports 07, 11, 02 (bande 21:9), 03. Carte héros 06 (millefeuille, petit, à côté du h1). Maison héros 04 (salle rayée), supports 05, 15, 10. Infos héros 01 (vitrine), support 14. Aucune photo deux fois sur une page, aucune sur deux héros.
 - **Substitut** sans photo : la plaque verte à filet clair (bande d'appel, pied).
