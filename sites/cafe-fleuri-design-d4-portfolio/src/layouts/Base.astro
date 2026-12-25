@@ -1,0 +1,84 @@
+---
+import KywFooter from '@kyw/footer';
+import '@kyw/footer/css';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import Tel from '../components/Tel.astro';
+import Horaires from '../components/Horaires.astro';
+import { resto } from '../data.js';
+const { title, description, page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { href: base, label: 'Accueil', id: 'accueil' },
+  { href: `${base}carte/`, label: 'La carte', id: 'carte' },
+  { href: `${base}maison/`, label: 'La maison', id: 'maison' },
+  { href: `${base}infos/`, label: 'Infos', id: 'infos' },
+];
+---
+<!doctype html>
+<html lang="fr" class="no-js">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#B5123D" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Figtree:wght@400;600;700&display=swap" />
+  <script is:inline>document.documentElement.classList.replace('no-js','js');</script>
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <div class="entete__in">
+      <a class="entete__nom" href={base}>Café Fleuri</a>
+      <nav class="entete__nav" id="nav" aria-label="Pages">
+        <ul>
+          {liens.map((l) => <li><a href={l.href} aria-current={l.id === page ? 'page' : undefined}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+      <button class="entete__menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+      <Tel class="entete__appel" />
+    </div>
+  </header>
+  <main id="contenu">
+    <slot />
+  </main>
+  <footer class="pied">
+    <div class="wrap pied__in">
+      <div class="pied__col pied__adresse">
+        <p class="pied__nom">Café Fleuri</p>
+        <address>{resto.rue} {resto.numero}<br />{resto.cp} {resto.commune}</address>
+        <a class="lien" href={resto.itineraire} rel="noopener">Itinéraire</a>
+      </div>
+      <div class="pied__col">
+        <h2 class="pied__titre">La semaine</h2>
+        <Horaires compact />
+        <p class="pied__petit">Heures du jour par téléphone.</p>
+      </div>
+      <div class="pied__col">
+        <h2 class="pied__titre">Une table, une question</h2>
+        <a class="pied__tel" href={resto.telLien}>{resto.telAffiche}</a>
+        <Tel label="Appeler le café" />
+      </div>
+      <nav class="pied__col" aria-label="Pages du site">
+        <h2 class="pied__titre">Pages</h2>
+        <ul class="pied__liens">
+          {liens.map((l) => <li><a class="lien" href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </footer>
+  <KywFooter base={base} />
+  <script is:inline>
+    (function(){
+      var j=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][new Date().getDay()];
+      document.querySelectorAll('tr[data-jour="'+j+'"]').forEach(function(r){r.classList.add('aujourdhui');var th=r.querySelector('th');if(th)th.insertAdjacentHTML('beforeend',' <span class="auj">aujourd’hui</span>');});
+      var b=document.querySelector('.entete__menu'),n=document.getElementById('nav');
+      if(b&&n){b.addEventListener('click',function(){var o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));n.classList.toggle('ouvert',!o);});}
+    })();
+  </script>
+</body>
+</html>
