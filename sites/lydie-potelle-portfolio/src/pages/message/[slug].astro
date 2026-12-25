@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import Ecran from '../../components/Ecran.astro';
+import Appel from '../../components/Appel.astro';
+import { messages, matiereDe } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return messages.map((m) => ({ params: { slug: m.slug }, props: { m } }));
+}
+const { m } = Astro.props as { m: (typeof messages)[number] };
+const matiere = matiereDe(m.matiere);
+const autres = messages.filter((x) => x.slug !== m.slug);
+---
+<Base title={m.situation} description={`${m.situation} : Lydie Potelle, avocate à Namur.`}>
+  <Ecran lignes={m.lignes} label={m.situation} />
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">{m.situation}</h2>
+      <div class="stack">
+        {m.texte.map((t) => <p class="texte">{t}</p>)}
+        <p><a class="link" href={u(`/matieres/#${matiere.id}`)}>{matiere.nom}</a></p>
+      </div>
+      <div class="stack">
+        <p class="lead">Lydie Potelle, avocate</p>
+        <Appel message={m.slug} />
+      </div>
+    </div>
+  </section>
+  <section class="ligne">
+    <h2 class="titre titre--l">Les autres situations</h2>
+    <ul class="rangs" style="margin-top: calc(var(--u) * 2)">
+      {autres.map((x) => <li><a class="rang rang--geant" href={u(`/message/${x.slug}/`)}>{x.situation}</a></li>)}
+    </ul>
+  </section>
+</Base>

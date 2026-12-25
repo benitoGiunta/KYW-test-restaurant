@@ -1,0 +1,26 @@
+---
+// Panneau d'un sujet : matière, ses sujets (celui choisi est marqué), avocates, rendez-vous.
+import { cabinet, avocates, type Situation } from '../data/site';
+import { u } from '../lib/url';
+import Photo from './Photo.astro';
+interface Props { s: Situation; cache?: boolean; id?: string }
+const { s, cache = false, id } = Astro.props;
+const t = cabinet.telephones[0];
+const qui = avocates.filter((a) => a.matieres.includes(s.matiere.id));
+---
+<article class="panneau" id={id} data-panneau hidden={cache}>
+  <p class="panneau__matiere"><a class="link" href={u(`/matieres/${s.matiere.id}/`)}>Matière : {s.matiere.nom}</a></p>
+  <h2 class="panneau__q">{s.texte}</h2>
+  {s.matiere.situations.length > 1 ? (
+    <ul class="sujets" aria-label={`Sujets de la matière ${s.matiere.nom}`}>
+      {s.matiere.situations.map((x) => <li aria-current={x === s.texte ? 'true' : undefined}>{x}</li>)}
+    </ul>
+  ) : <p>{s.matiere.texte}</p>}
+  <ul class="qui" aria-label="Avocates">
+    {qui.map((a) => <li><Photo src={a.photo} alt="" /><span>Me {a.nom}</span></li>)}
+  </ul>
+  <div class="actions">
+    <a class="btn btn--primary" href={u(`/rendez-vous/?matiere=${s.matiere.id}`)}>Prendre rendez-vous</a>
+    <a class="btn" href={`tel:${t.tel}`}>Appeler le cabinet</a>
+  </div>
+</article>

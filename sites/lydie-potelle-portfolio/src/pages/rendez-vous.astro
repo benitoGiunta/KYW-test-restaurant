@@ -1,0 +1,58 @@
+---
+// Aucun envoi : le formulaire prépare un e-mail (mailto composé par script). Sans JS, bouton inactif.
+import Base from '../layouts/Base.astro';
+import Ecran from '../components/Ecran.astro';
+import { cabinet, messages, faq, telHref } from '../data/site';
+const prefill = Object.fromEntries(messages.map((m) => [m.slug, m.situation]));
+---
+<Base title="Appeler ou prendre rendez-vous" description="Prendre rendez-vous avec Lydie Potelle, avocate à Namur : téléphone, e-mail, première consultation.">
+  <Ecran lignes={['Prendre', 'rendez-vous']} label="Prendre rendez-vous" />
+  <section class="ligne ligne--jaune">
+    <h2 class="titre"><a href={telHref()} style="text-decoration: none">{cabinet.telephone}</a></h2>
+    <p class="lead"><a class="link" href={`mailto:${cabinet.email}`}>{cabinet.email}</a></p>
+  </section>
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">Écrire au cabinet</h2>
+      <form class="form tri__2" data-rdv method="post" action={`mailto:${cabinet.email}`} data-email={cabinet.email} data-prefill={JSON.stringify(prefill)}>
+        <label>Prénom <input type="text" name="Prénom" autocomplete="given-name" required /></label>
+        <label>Nom <input type="text" name="Nom" autocomplete="family-name" required /></label>
+        <label>E-mail <input type="email" name="E-mail" autocomplete="email" required /></label>
+        <label>Téléphone <input type="tel" name="Téléphone" autocomplete="tel" /></label>
+        <label>Je souhaite <select name="Je souhaite"><option>Prendre rendez-vous</option><option>Demander des informations</option><option>Autre</option></select></label>
+        <label>Message <textarea name="Message" rows="4" required></textarea></label>
+        <p class="texte">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+        <div class="actions" style="margin-top: 0"><button class="btn btn--appel" type="submit" disabled>Préparer l’e-mail</button></div>
+        <p class="texte form__etat" data-etat role="status"></p>
+        <noscript><p class="texte">Sans JavaScript, appelez le <a class="link" href={telHref()}>{cabinet.telephone}</a> ou écrivez à <a class="link" href={`mailto:${cabinet.email}`}>{cabinet.email}</a>.</p></noscript>
+      </form>
+    </div>
+  </section>
+  <section class="ligne">
+    <div class="tri">
+      <h2 class="titre titre--l">Questions fréquentes</h2>
+      <dl class="table tri__2">{faq.map(([q, r]) => <div><dt>{q}</dt><dd>{r}</dd></div>)}</dl>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    form.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled = false;
+    const slug = new URLSearchParams(location.search).get('message');
+    const situation = slug ? JSON.parse(form.dataset.prefill!)[slug] : null;
+    const txt = form.querySelector<HTMLTextAreaElement>('textarea');
+    if (situation && txt && !txt.value) txt.value = situation;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const corps = [...new FormData(form)].filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n');
+      form.querySelector('[data-etat]')!.textContent = `Votre messagerie s’ouvre avec le message préparé : envoyez-le depuis celle-ci. Si rien ne s’ouvre, écrivez à ${form.dataset.email}.`;
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Demande via le site')}&body=${encodeURIComponent(corps)}`;
+    };
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Route from '../components/Route.astro';
+import { site, voies } from '../data/site';
+import { u } from '../lib/url';
+const info = (id: string) => voies.find((v) => v.id === id)?.info;
+---
+<Base title="Matières" description="Les matières préférentielles de Me Laurent Strepenne, avocat fiscaliste à Namur, dont les impôts directs et les impôts indirects.">
+  <Route titre="Matières" italique="préférentielles" jalons={site.matieres.map((m) => ({ nom: m.nom, href: `#${m.id}` }))}>
+    <p class="lead">Les matières préférentielles de Me {site.cabinet.nom_court}, avocat fiscaliste.</p>
+  </Route>
+  <div class="wrap section jalonnee" data-jalonnee>
+    {site.matieres.map((m) => (
+      <section class:list={['matiere', !info(m.id) && 'matiere--nue']} id={m.id} aria-labelledby={`t-${m.id}`}>
+        <h2 id={`t-${m.id}`}>{m.nom}</h2>
+        {info(m.id) && <p class="prose">{info(m.id)}</p>}
+        <p><a class="link seul" href={u(`/contact/?matiere=${m.id}#rendez-vous`)}>Prendre rendez-vous<span class="sr">{`\u00a0: ${m.nom}`}</span></a></p>
+      </section>
+    ))}
+  </div>
+</Base>

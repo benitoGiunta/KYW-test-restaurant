@@ -1,0 +1,53 @@
+---
+import { cabinet, telHref } from '../data/site';
+import { u } from '../lib/url';
+import Logo from './Logo.astro';
+const liens = [
+  { href: u('/'), label: 'Accueil' },
+  { href: u('/matieres/'), label: 'Matières' },
+  { href: u('/a-propos/'), label: 'À propos' },
+  { href: u('/honoraires/'), label: 'Honoraires' },
+  { href: u('/rendez-vous/'), label: 'Rendez-vous' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+---
+<header class="header">
+  <div class="header__inner">
+    <a class="header__brand" href={u('/')}><Logo /><span>{cabinet.personne}</span></a>
+    <nav class="nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    <a class="btn btn--appel header__appel" href={telHref()}>Appeler {cabinet.telephone}</a>
+    <details class="menu-mobile">
+      <summary>Menu</summary>
+      <nav aria-label="Navigation" data-lenis-prevent>
+        {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+      </nav>
+    </details>
+  </div>
+</header>
+<div class="barre-appel">
+  <a href={telHref()}>Appeler {cabinet.telephone}</a>
+  <a href={u('/rendez-vous/')}>Rendez-vous</a>
+</div>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const menu = document.querySelector<HTMLDetailsElement>('.menu-mobile');
+    if (!menu) return;
+    const ac = new AbortController();
+    const fermer = () => { menu.open = false; };
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !menu.open) return;
+      fermer();
+      menu.querySelector('summary')!.focus();
+    }, { signal: ac.signal });
+    document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node)) fermer(); }, { signal: ac.signal });
+    menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) fermer(); }, { signal: ac.signal });
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', fermer, { signal: ac.signal }));
+    return () => ac.abort();
+  });
+</script>

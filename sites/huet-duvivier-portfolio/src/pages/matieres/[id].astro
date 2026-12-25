@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { matieres, avocates, cabinet, type Matiere } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+interface Props { m: Matiere }
+const { m } = Astro.props;
+const qui = avocates.filter((a) => a.matieres.includes(m.id));
+const t = cabinet.telephones[0];
+---
+<Base title={m.nom} description={`${m.nom} : ${m.texte} Avocats Huet-Duvivier, Namur.`}>
+  <section class="entete" data-ton={m.ton}>
+    <div class="wrap">
+      <h1>{m.nom}</h1>
+      <p class="lead">{m.texte}</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={u(`/rendez-vous/?matiere=${m.id}`)}>Prendre rendez-vous</a>
+        <a class="btn" href={`tel:${t.tel}`}>Appeler le {t.affiche}</a>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap duo">
+      <div>
+        <h2 class="section__title">{qui.length > 1 ? 'Les avocates' : 'L’avocate'}</h2>
+        <ul class="lignes">
+          {qui.map((a) => <li><p class="qui"><Photo src={a.photo} alt="" /></p><a class="link" href={u(`/avocats/#${a.id}`)}>Me {a.nom}</a><br />{a.statut}</li>)}
+        </ul>
+      </div>
+      <nav class="carte" aria-label="Autres matières">
+        <h2 class="panneau__q">Autres matières</h2>
+        {matieres.filter((x) => x.id !== m.id).map((x) => <p><a class="link" href={u(`/matieres/${x.id}/`)}>{x.nom}</a></p>)}
+      </nav>
+    </div>
+  </section>
+</Base>

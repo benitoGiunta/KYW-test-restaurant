@@ -1,0 +1,62 @@
+---
+import KywFooter from '@kyw/footer';
+import Nav from '../components/Nav.astro';
+import Pied from '../components/Pied.astro';
+import { u, cabinet, fixe, mobile } from '../data/site';
+const { titre, description, page = '' } = Astro.props;
+const image = new URL(u('og.jpg'), Astro.site).href;
+const face = (famille: string, fichier: string, graisse: string) =>
+  `@font-face{font-family:"${famille}";font-style:normal;font-weight:${graisse};font-display:swap;src:url(${u(`fonts/${fichier}.woff2`)}) format("woff2")}`;
+const polices = [
+  face('Montserrat', 'montserrat-100_900-normal', '100 900'),
+  face('Source Serif', 'source-serif-200_900-normal', '200 900'),
+  '@font-face{font-family:"Repli serif";src:local("Georgia"),local("Liberation Serif"),local("Tinos");size-adjust:102%}',
+  '@font-face{font-family:"Repli sans";src:local("Arial"),local("Liberation Sans"),local("Arimo");size-adjust:110%}',
+].join('');
+const jsonld = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  name: `${cabinet.nom}, avocat fiscaliste`,
+  email: cabinet.email,
+  telephone: [fixe.txt, mobile.txt],
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: cabinet.cp, addressLocality: cabinet.commune, addressCountry: 'BE' },
+});
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{titre}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Laurent Strepenne, avocat fiscaliste : Vivre votre fiscalité sereinement" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href={u('photos/ls.png')} />
+    <link rel="preload" href={u('fonts/montserrat-100_900-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={u('fonts/source-serif-200_900-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <style set:html={polices}></style>
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <script is:inline type="application/ld+json" set:html={jsonld}></script>
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <Nav page={page} />
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+    <Pied />
+    <KywFooter base={import.meta.env.BASE_URL} />
+  </body>
+</html>
+
+<style is:global>
+  @import "../styles/page.css";
+</style>

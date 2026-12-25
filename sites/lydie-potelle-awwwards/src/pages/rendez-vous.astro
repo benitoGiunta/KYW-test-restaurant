@@ -1,0 +1,76 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { cabinet, premierRdv, liens } from '../data/site';
+import entretien from '../assets/photos/08-entretien.jpeg';
+import citadelle from '../assets/photos/11-namur-citadelle.jpg';
+---
+<Base title="Rendez-vous" description="Prendre rendez-vous avec Me Lydie Potelle : 081 25 75 97, contact@lydiepotelle.be, rue Galliot 15 à Namur ou chaussée de Couvin 50b à Chimay.">
+  <section class="bloc bloc--serre">
+    <div class="wrap grid">
+      <div class="cinq trait">
+        <h1 class="display h2" data-split="lines" data-intro>Prendre rendez-vous</h1>
+        <p class="lead" style="margin-top:1.5rem">Par téléphone ou par e-mail.</p>
+        <div class="actions" style="margin-top:1.5rem">
+          <a class="btn btn--plein" href={cabinet.telHref}>Appeler le {cabinet.tel}</a>
+          <a class="btn" href={`mailto:${cabinet.email}`}>Écrire un e-mail</a>
+        </div>
+        <p style="margin-top:1rem">{cabinet.email}</p>
+      </div>
+      <div class="sept" data-reveal="up" data-intro data-delay="0.25">
+        <h2 class="display h3">Où venir</h2>
+        <ul class="liste" style="margin-top:1rem">
+          <li><strong>Namur, cabinet principal</strong><br />{`${cabinet.rue}, ${cabinet.cp} ${cabinet.commune}`}<br /><a class="lien" href={cabinet.plan}>Voir le plan de Namur</a></li>
+          <li><strong>Chimay, cabinet secondaire</strong><br />{`${cabinet.chimay.rue}, ${cabinet.chimay.cp} ${cabinet.chimay.commune}`}<br /><a class="lien" href={cabinet.planChimay}>Voir le plan de Chimay</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="bloc bloc--teinte" aria-labelledby="premiere">
+    <div class="wrap grid">
+      <figure class="cinq figure figure--arc figure--portrait" style="max-width:28rem">
+        <Picture src={entretien} formats={['avif', 'webp']} fallbackFormat="webp" widths={[360, 640, 960]} sizes="(min-width: 56rem) 28rem, 90vw" alt="Lydie Potelle en entretien à une table" loading="lazy" />
+      </figure>
+      <div class="sept prose" data-reveal="up" data-delay="0.1">
+        <h2 id="premiere" class="display h3">La première consultation</h2>
+        <p class="lead">{premierRdv}</p>
+        <p>La relation avocat-client est protégée par le secret professionnel.</p>
+        <h2 class="display h3">Honoraires et aide juridique</h2>
+        <p>Le coût peut varier en fonction de la complexité de votre problème juridique et du temps nécessaire à sa résolution. L’avocat vous informe, dès le premier rendez-vous, de la méthode de calcul de ses honoraires, frais et débours. Une assurance protection juridique peut, selon le contrat, intervenir dans ces frais.</p>
+        <p>Me Potelle accepte l’aide juridique. La première ligne donne gratuitement de premiers conseils. En deuxième ligne, un avocat est désigné par le Bureau d’aide juridique (BAJ) de Namur&nbsp;; elle est gratuite ou partiellement gratuite selon les revenus. <a href={liens.aide}>Les conditions de l’aide juridique</a>.</p>
+      </div>
+    </div>
+  </section>
+  <section class="bloc" aria-labelledby="ecrire">
+    <div class="wrap grid">
+      <h2 id="ecrire" class="display h2 cinq" data-split="lines">Préparer un message</h2>
+      <div class="sept" data-reveal="up" data-delay="0.1">
+        <form class="form" id="contact" method="post" action={`mailto:${cabinet.email}`} data-mail={cabinet.email}>
+          <label>Votre nom<input name="nom" autocomplete="name" required /></label>
+          <label>Votre téléphone<input name="telephone" type="tel" autocomplete="tel" /></label>
+          <label>Objet de votre demande<textarea name="message" rows="5" required></textarea></label>
+          <p class="avis-secret">Ce formulaire prépare un message dans votre messagerie&nbsp;; n’y indiquez pas d’informations confidentielles.</p>
+          <button class="btn btn--plein" type="submit" disabled>Ouvrir mon e-mail</button>
+          <noscript><p>{`Sans JavaScript, appelez le ${cabinet.tel} ou écrivez à ${cabinet.email}.`}</p></noscript>
+        </form>
+      </div>
+    </div>
+  </section>
+  <figure class="figure figure--bande">
+    <Picture src={citadelle} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1280]} sizes="100vw" alt="Namur : la Meuse et la citadelle" loading="lazy" />
+  </figure>
+  <script>
+    document.addEventListener('astro:page-load', () => {
+      const f = document.getElementById('contact') as HTMLFormElement | null;
+      if (!f || f.dataset.pret) return;
+      f.dataset.pret = '1';
+      f.querySelector('button')!.disabled = false;
+      f.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const d = new FormData(f);
+        const corps = `${d.get('message')}\n\n${d.get('nom')}\n${d.get('telephone') ?? ''}`;
+        location.href = `mailto:${f.dataset.mail}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+      });
+    });
+  </script>
+</Base>

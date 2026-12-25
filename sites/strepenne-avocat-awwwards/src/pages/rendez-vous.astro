@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import { cabinet } from '../data/site';
+---
+<Base titre="Rendez-vous et contact" description="Prendre rendez-vous avec Me Laurent Strepenne : téléphone, mobile, e-mail et adresse du cabinet, Rue Léanne 96, 5000 Namur.">
+  <header class="tete-page">
+    <div class="wrap">
+      <div class="equerre tete-page__equerre" data-aplomb>
+        <h1 class="display">Rendez-vous</h1>
+        <p class="chapo">Le rendez-vous se prend par téléphone ou par e-mail.</p>
+      </div>
+    </div>
+  </header>
+  <section class="section" aria-labelledby="joindre-titre">
+    <div class="wrap contacts">
+      <h2 id="joindre-titre" class="sr-only">Joindre le cabinet</h2>
+      <a class="contact equerre" href={cabinet.mobile.href}><span>Mobile</span><strong>{cabinet.mobile.aff}</strong></a>
+      <a class="contact equerre" href={cabinet.tel.href}><span>Téléphone</span><strong>{cabinet.tel.aff}</strong></a>
+      <a class="contact equerre" href={`mailto:${cabinet.email}`}><span>E-mail</span><strong>{cabinet.email}</strong></a>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="venir-titre">
+    <div class="wrap duo">
+      <h2 id="venir-titre" class="titre-section" data-split="lines">Venir au cabinet</h2>
+      <div>
+        <address class="grande-adresse">{cabinet.rue}<br />{cabinet.ville}</address>
+        <p><a class="lien" href={cabinet.carteUrl} rel="noopener">Voir l’adresse sur OpenStreetMap</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="honoraires-titre">
+    <div class="wrap duo">
+      <h2 id="honoraires-titre" class="titre-section" data-split="lines">Honoraires</h2>
+      <div class="prose">
+        <p>Dès le premier rendez-vous, l’avocat vous informe de la méthode de calcul de ses honoraires, frais et débours.</p>
+        <p>Si vous avez une assurance protection juridique, vérifiez auprès de votre assureur si elle couvre votre demande.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="ecrire-titre">
+    <div class="wrap duo">
+      <h2 id="ecrire-titre" class="titre-section" data-split="lines">Écrire au cabinet</h2>
+      <form class="formulaire" method="post" action={`mailto:${cabinet.email}`} data-email={cabinet.email}>
+        <p><label for="f-nom">Votre nom</label><input id="f-nom" name="nom" autocomplete="name" required /></p>
+        <p><label for="f-tel">Votre téléphone (facultatif)</label><input id="f-tel" name="telephone" type="tel" autocomplete="tel" /></p>
+        <p><label for="f-objet">Objet de votre demande</label><textarea id="f-objet" name="objet" rows="5" required></textarea></p>
+        <p class="garde">Ce formulaire prépare un message dans votre messagerie&nbsp;; n’y indiquez pas d’informations confidentielles.</p>
+        <p><button class="bouton" type="submit" disabled>Ouvrir mon e-mail</button></p>
+        <noscript><p class="garde">Sans JavaScript, écrivez à <a href={`mailto:${cabinet.email}`}>{cabinet.email}</a> ou appelez le <a href={cabinet.mobile.href}>{cabinet.mobile.aff}</a>.</p></noscript>
+      </form>
+    </div>
+  </section>
+</Base>
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const f = document.querySelector<HTMLFormElement>('.formulaire');
+    if (!f) return;
+    const b = f.querySelector('button')!;
+    b.disabled = false;
+    const envoyer = (e: Event) => {
+      e.preventDefault();
+      const d = new FormData(f);
+      const corps = `${d.get('objet')}\n\n${d.get('nom')}${d.get('telephone') ? `\n${d.get('telephone')}` : ''}`;
+      location.href = `mailto:${f.dataset.email}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    f.addEventListener('submit', envoyer);
+    return () => f.removeEventListener('submit', envoyer);
+  });
+</script>

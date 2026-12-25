@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import Lieu from '../../components/Lieu.astro';
+import { u, tel, matieres } from '../../data/site';
+export function getStaticPaths() {
+  return matieres.map((m) => ({ params: { matiere: m.slug }, props: { m } }));
+}
+const { m } = Astro.props;
+---
+<Base path={`expertise/${m.slug}/`} titre={`${m.nom} | Lydie Potelle, avocate à Namur`} description={m.resume}>
+  <section class="tete tete--creme">
+    <div class="container colonnes">
+      <div>
+        <h1>{m.nom}</h1>
+        <Lieu />
+      </div>
+      <div class="prose">
+        <p class="lead">{m.intro}</p>
+        <p class="actions"><a class="btn" href={u('contact/')}>Demander un rendez-vous</a><a class="btn btn--contour" href={tel.href}>Appeler le {tel.txt}</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="bloc" aria-label="Détail de la matière">
+    <div class="container">
+      <h2 class="visually-hidden">Ce que recouvre la matière</h2>
+      {m.parties.map((p) => (
+        <article class="fiche">
+          <h3>{p.titre}</h3>
+          <div><p>{p.texte}</p>{p.points && <ul class="liste">{p.points.map((x) => <li>{x}</li>)}</ul>}</div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <nav class="autres" aria-label="Autres matières">
+    <div class="container">
+      <p>Autres matières</p>
+      <ul>{matieres.filter((x) => x.slug !== m.slug).map((x) => <li><a href={u(`expertise/${x.slug}/`)}>{x.nom}</a></li>)}</ul>
+    </div>
+  </nav>
+</Base>

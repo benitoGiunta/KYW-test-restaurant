@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import nathalie from '../assets/photos/nathalie-duvivier.jpg';
+import helene from '../assets/photos/helene-huet.jpg';
+import { avocats, relais, histoire, matieres } from '../data/site';
+import { u } from '../lib/url';
+const photos = { 'nathalie-duvivier': nathalie, 'helene-huet': helene } as const;
+---
+<Base titre="Le cabinet" description="Cabinet créé par Me JP Huet à Namur : Me Nathalie Duvivier et Me Hélène Huet en assurent la continuité. Parcours, barreau, matières et contact.">
+  <section class="titre-page wrap">
+    <h1 data-split="lines" data-intro class="display">Le cabinet</h1>
+    <p data-reveal="fade" data-intro data-delay="0.2" class="chapo">Une structure familiale, à taille humaine, portée par la transmission.</p>
+  </section>
+
+  <section class="bloc wrap" aria-labelledby="histoire-titre">
+    <h2 data-split="lines" id="histoire-titre">Histoire du cabinet</h2>
+    <div class="histoire">
+      <div data-reveal="fade" class="prose">{histoire.map((p) => <p>{p}</p>)}</div>
+      <ol class="relais relais--vertical">
+        {relais.map((r, i) => (
+          <li class={`relais__${i + 1}`}>
+            <h3>{r.nom}{r.deces && <span class="croix"><span aria-hidden="true"> †</span><span class="sr-only"> (décédé)</span></span>}</h3>
+            <p>{r.role}</p>
+            <p class="serment">{r.serment}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <div class="wrap">
+    {avocats.map((a, i) => (
+      <section id={a.id} class={`avocate ${i % 2 ? 'avocate--inverse' : ''}`} aria-labelledby={`${a.id}-titre`}>
+        <div class="avocate__photo cadre">
+          <div data-reveal="scale"><Image src={photos[a.id as keyof typeof photos]} alt={`Me ${a.nom} en robe d’avocate`} widths={[320, 395, 640]} sizes="(min-width: 60rem) 24rem, 90vw" loading="lazy" /></div>
+        </div>
+        <div class="avocate__texte">
+          <h2 data-split="lines" id={`${a.id}-titre`}>{`Me ${a.nom}`}</h2>
+          <p class="chapo">{a.titre}</p>
+          <p>{`${a.barreau}. Langue : ${a.langues}.`}</p>
+          {a.parcours.map((p) => <p>{p}</p>)}
+          <h3>Matières</h3>
+          <ul class="points">{matieres.filter((m) => !a.sansMatieres.includes(m.id)).map((m) => <li>{m.nom}</li>)}</ul>
+          {a.preferentielles.length > 0 && (
+            <>
+              <h3>Matières préférentielles</h3>
+              <ul class="points">{a.preferentielles.map((m) => <li>{m}</li>)}</ul>
+            </>
+          )}
+          <p><a class="lien" href={`mailto:${a.email}`}>{a.email}</a></p>
+        </div>
+      </section>
+    ))}
+    <p class="bloc"><a class="lien" href={u('matieres/')}>Le détail des matières</a></p>
+  </div>
+</Base>

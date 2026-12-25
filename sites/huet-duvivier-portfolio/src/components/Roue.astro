@@ -1,0 +1,225 @@
+---
+// La roue des sujets. Sans JS : liste de liens. Avec JS : listbox tournante (glisser, flèches, boutons, clic ; la molette verticale fait défiler la page). La roue boucle : le premier cran a des voisins au-dessus et au-dessous.
+// Desktop avec mouvement : roue continue (pos), Draggable + Inertia, snap par cran, entrée de 90°, aucun mouvement au repos.
+// 800 px et moins : rangée de puces à défilement natif, choix au toucher ou aux boutons, voisines inclinées.
+import { situations, cabinet } from '../data/site';
+import { u } from '../lib/url';
+import Panneau from './Panneau.astro';
+const ecart = (i: number) => (i === 0 ? '0' : i === 1 ? '1' : i === situations.length - 1 ? '-1' : 'loin');
+---
+<section class="scene" data-roue data-ton={situations[0].ton}>
+  <div class="wrap scene__grid">
+    <div class="scene__gauche">
+      <h1 class="scene__titre">Avocats <span class="nw">Huet-Duvivier</span> <span class="scene__sous">avocates à {cabinet.adresse.commune}</span></h1>
+      <p class="scene__consigne">{cabinet.baseline} Choisissez un sujet.</p>
+      <div class="roue">
+        <div class="roue__axe" data-roue-axe aria-hidden="true"></div>
+        <ul class="roue__liste" data-roue-liste aria-label="Sujets">
+          {situations.map((s, i) => (
+            <li class="roue__cran" data-ecart={ecart(i)} data-ton={s.ton}>
+              <a id={`cran-${s.slug}`} href={u(`/matieres/${s.matiere.id}/`)} data-cran data-ton={s.ton}>{s.texte}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="roue__boutons">
+        <button type="button" class="btn" data-tourner="-1">Précédent</button>
+        <button type="button" class="btn" data-tourner="1">Suivant</button>
+        <span class="roue__compteur" aria-live="polite"><span data-compteur>1</span> / {situations.length}</span>
+      </div>
+    </div>
+    <div class="scene__droite">
+      {situations.map((s, i) => <Panneau s={s} cache={i !== 0} id={`panneau-${s.slug}`} />)}
+      <p class="panneau__heures">Permanence téléphonique : {cabinet.permanences.map((h) => `${h.jours.toLowerCase()} ${h.heures}`).join(', ')}.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { Draggable } from 'gsap/Draggable';
+  import { InertiaPlugin } from 'gsap/InertiaPlugin';
+  import { onPage, ease } from '../engine';
+  gsap.registerPlugin(Draggable, InertiaPlugin);
+
+  const PAS = 12; // degrés au plus entre le cran central et ses voisins (moins sur une roue basse)
+  const PAS_LOIN = 4; // degrés entre deux crans éloignés : 1 ou 2 sujets visibles de chaque côté
+  const angle = (d: number, pas: number) => { const a = Math.abs(d); return Math.sign(d) * (a <= 1 ? a * pas : pas + (a - 1) * PAS_LOIN); };
+  onPage(({ intro }) => {
+    const scene = document.querySelector<HTMLElement>('[data-roue]');
+    if (!scene) return;
+    const liste = scene.querySelector<HTMLElement>('[data-roue-liste]')!;
+    const axe = scene.querySelector<HTMLElement>('[data-roue-axe]')!;
+    const crans = [...liste.querySelectorAll<HTMLAnchorElement>('[data-cran]')];
+    const lis = crans.map((c) => c.parentElement!);
+    const panneaux = [...scene.querySelectorAll<HTMLElement>('[data-panneau]')];
+    const compteur = scene.querySelector<HTMLElement>('[data-compteur]')!;
+    const etroit = matchMedia('(max-width: 800px)');
+    const calme = matchMedia('(prefers-reduced-motion: reduce)');
+    const tourne = () => !etroit.matches && !calme.matches;
+    const n = crans.length;
+    const boucle = (d: number) => ((((d + n / 2) % n) + n) % n) - n / 2; // écart signé le plus court
+    const indice = (i: number) => ((i % n) + n) % n;
+    const dernierCran = crans.length - 1;
+    const etat = { pos: 0 };
+    // L'aplat du sujet choisi colore l'ouverture et les sections qui la suivent ([data-ton-suit]).
+    const suivantes = [...document.querySelectorAll<HTMLElement>('[data-ton-suit]')];
+    const teinter = (ton?: string) => { if (!ton) return; scene.dataset.ton = ton; suivantes.forEach((x) => { x.dataset.ton = ton; }); };
+    let actif = 0;
+    let vu = 0;
+    let tween: gsap.core.Tween | gsap.core.Timeline | null = null;
+
+    // Taille rendue d'au moins 17 px : le facteur de réduction est borné par le corps du cran.
+    let plancher = 1;
+    let demi = 0; // demi-hauteur de la roue
+    let pas = PAS;
+    let largeurs: number[] = []; // largeur du texte de chaque cran, à taille pleine
+    const toile = document.createElement('canvas').getContext('2d')!;
+    const calibrer = () => {
+      plancher = Math.min(1, 17.05 / parseFloat(getComputedStyle(crans[0]).fontSize));
+      demi = liste.clientHeight / 2;
+      pas = Math.min(PAS, Math.max(9, (Math.asin(Math.min(1, (demi - 12) / 940)) * 180) / Math.PI));
+      const style = getComputedStyle(crans[0]);
+      toile.font = `700 ${style.fontSize} ${style.fontFamily}`;
+      largeurs = crans.map((c) => toile.measureText(c.textContent!).width);
+    };
+
+    // Rendu continu de la roue : chaque cran tourne autour du centre de l'arc (à gauche).
+    const rendre = () => {
+      if (!tourne()) return;
+      const p = etat.pos;
+      lis.forEach((li, k) => {
+        const d = boucle(k - p);
+        const a = Math.abs(d);
+        const s = Math.max(plancher, 1 - Math.min(a, 1) * 0.5);
+        li.style.transform = `rotate(${angle(d, pas).toFixed(2)}deg)`;
+        li.style.opacity = (1 - Math.min(a, 1) * 0.25).toFixed(3);
+        // Un cran qui sortirait de la roue est masqué plutôt que coupé.
+        const hauteur = Math.abs(Math.sin((angle(d, pas) * Math.PI) / 180)) * (648 + Math.min(largeurs[k] * s, lis[k].clientWidth)) + 10;
+        li.style.visibility = a >= 0.5 && hauteur > demi ? 'hidden' : 'visible';
+        li.classList.toggle('est-centre', a < 0.5);
+        // Voisins sur une ligne : la largeur compense la réduction pour que la phrase tienne dans la colonne.
+        crans[k].style.width = a < 0.5 ? '' : `${(100 / s).toFixed(2)}%`;
+        crans[k].style.transform = `scale(${s.toFixed(3)})`;
+      });
+      axe.style.transform = `rotate(${(-p * pas).toFixed(2)}deg)`;
+      const c = indice(Math.round(p));
+      if (c !== vu) { vu = c; teinter(crans[c].dataset.ton); }
+    };
+
+    // Le panneau arrive dans le sens du cran (même pivot à gauche que la roue) ; le repère « cliquette » une fois.
+    const montrer = (k: number, anime: boolean, sens = 1) => {
+      panneaux.forEach((p, j) => { p.hidden = j !== k; });
+      if (!anime || calme.matches) return;
+      gsap.fromTo(panneaux[k], { opacity: 0, rotation: sens * 4, transformOrigin: '-60% 50%' }, { opacity: 1, rotation: 0, duration: 0.6, ease: ease.out, overwrite: true, clearProps: 'transform,opacity' });
+      gsap.fromTo(scene, { '--tic': `${sens * -14}deg` }, { '--tic': '0deg', duration: 0.5, ease: ease.out, overwrite: 'auto' });
+    };
+    const amener = () => {
+      lis[actif].scrollIntoView({ block: 'nearest', inline: 'center', behavior: calme.matches ? 'auto' : 'smooth' });
+    };
+
+    const choisir = (i: number, focus = false, anime = true) => {
+      const avant = actif;
+      actif = indice(i);
+      crans.forEach((c, k) => {
+        const d = Math.round(boucle(k - actif));
+        lis[k].dataset.ecart = Math.abs(d) > 1 ? 'loin' : String(d);
+        c.setAttribute('aria-selected', String(d === 0));
+        c.tabIndex = d === 0 ? 0 : -1;
+      });
+      if (avant !== actif || !anime) montrer(actif, anime && avant !== actif, boucle(actif - avant) < 0 ? -1 : 1);
+      teinter(crans[actif].dataset.ton);
+      vu = actif;
+      compteur.textContent = String(actif + 1);
+      if (focus) {
+        crans[actif].focus({ preventScroll: true });
+        if (!tourne()) amener();
+      }
+      const cible = etat.pos + boucle(actif - etat.pos);
+      if (tourne() && anime && Math.abs(etat.pos - cible) > 0.001) {
+        tween?.kill();
+        tween = gsap.to(etat, { pos: cible, duration: 0.8, ease: ease.out, onUpdate: rendre });
+      }
+    };
+
+    liste.setAttribute('role', 'listbox');
+    crans.forEach((c, k) => {
+      lis[k].setAttribute('role', 'presentation');
+      c.setAttribute('role', 'option');
+      c.setAttribute('aria-controls', panneaux[k].id);
+    });
+    scene.classList.add('est-active');
+    choisir(0, false, false);
+
+    const ctrl = new AbortController();
+    const signal = ctrl.signal;
+    crans.forEach((c, k) => c.addEventListener('click', (e) => {
+      if (k !== actif) { e.preventDefault(); choisir(k); if (etroit.matches) amener(); }
+    }, { signal }));
+    scene.querySelectorAll<HTMLButtonElement>('[data-tourner]').forEach((b) => b.addEventListener('click', () => {
+      choisir(actif + Number(b.dataset.tourner));
+      if (!tourne()) amener();
+    }, { signal }));
+    liste.addEventListener('keydown', (e) => {
+      const pas: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, Home: -actif, End: dernierCran - actif };
+      if (!(e.key in pas)) return;
+      e.preventDefault();
+      choisir(actif + pas[e.key], true);
+    }, { signal });
+    // Molette verticale : la page défile (jury 1). Seul le geste horizontal du pavé tactile tourne la roue.
+    let dernier = 0;
+    liste.addEventListener('wheel', (e) => {
+      if (etroit.matches || calme.matches) return;
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.5) return;
+      const sens = Math.sign(e.deltaX);
+      if (!sens) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.timeStamp - dernier < 220) return;
+      dernier = e.timeStamp;
+      choisir(actif + sens);
+    }, { passive: false, signal });
+    // Glisser : la roue suit le doigt ou la souris, l'inertie la laisse filer puis l'arrête sur un cran.
+    const pivot = document.createElement('div');
+    let PX = 160;
+    const mesurer = () => { PX = Math.max(120, liste.clientHeight * 0.34); };
+    const drag = Draggable.create(pivot, {
+      type: 'y', trigger: liste, inertia: true, minimumMovement: 4,
+      onPress() {
+        tween?.kill();
+        mesurer();
+        gsap.set(pivot, { y: -etat.pos * PX });
+        this.update();
+      },
+      onDrag() { etat.pos = -this.y / PX; rendre(); },
+      onThrowUpdate() { etat.pos = -this.y / PX; rendre(); },
+      snap: { y: (v: number) => Math.round(v / PX) * PX },
+      onDragEnd() { scene.classList.remove('est-saisie'); },
+      onDragStart() { scene.classList.add('est-saisie'); },
+      onThrowComplete() { etat.pos = indice(Math.round(etat.pos)); choisir(etat.pos); },
+    })[0];
+    const regler = () => {
+      if (tourne()) { scene.classList.add('est-tournante'); drag.enable(); etat.pos = actif; calibrer(); rendre(); }
+      else {
+        scene.classList.remove('est-tournante'); drag.disable();
+        lis.forEach((li) => { li.style.cssText = ''; li.classList.remove('est-centre'); });
+        crans.forEach((c) => { c.style.transform = ''; c.style.width = ''; });
+        axe.style.transform = '';
+      }
+    };
+    regler();
+    etroit.addEventListener('change', regler, { signal });
+    addEventListener('resize', () => { if (tourne()) { calibrer(); rendre(); } }, { signal });
+
+    // Entrée : la roue arrive en tournant de 90°, puis reste immobile.
+    if (tourne()) {
+      etat.pos = -90 / PAS;
+      rendre();
+      intro.add(gsap.to(etat, { pos: 0, duration: 1.8, ease: ease.out, onUpdate: rendre }), 0.15);
+    } else if (etroit.matches && !calme.matches) {
+      intro.add(gsap.from(lis.slice(0, 3), { opacity: 0, x: 40, duration: 0.6, stagger: 0.07, ease: ease.out, clearProps: 'transform,opacity' }), 0.15);
+    }
+
+    return () => { ctrl.abort(); drag.kill(); tween?.kill(); };
+  });
+</script>

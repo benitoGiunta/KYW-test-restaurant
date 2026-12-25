@@ -1,0 +1,68 @@
+---
+import { email, tel, misEnGarde } from '../data/site';
+const champs = [
+  { nom: 'prenom', label: 'Prénom', auto: 'given-name', type: 'text', vide: 'Indiquez votre prénom.' },
+  { nom: 'nom', label: 'Nom', auto: 'family-name', type: 'text', vide: 'Indiquez votre nom.' },
+  { nom: 'email', label: 'E-mail', auto: 'email', type: 'email', vide: 'Indiquez votre adresse e-mail.' },
+  { nom: 'telephone', label: 'Téléphone (facultatif)', auto: 'tel', type: 'tel', vide: '' },
+];
+---
+<form class="formulaire" method="post" action={`mailto:${email}`} data-endpoint="" novalidate>
+  <p class="formulaire__note">Tous les champs sont à remplir, sauf le téléphone.</p>
+  <div class="formulaire__deux">
+    {champs.map((c) => (
+      <div class="champ">
+        <label for={`f-${c.nom}`}>{c.label}</label>
+        <input id={`f-${c.nom}`} name={c.nom} type={c.type} autocomplete={c.auto} required={c.vide !== ''} data-vide={c.vide || undefined} aria-describedby={c.vide ? `e-${c.nom}` : undefined} />
+        <p class="champ__aide" id={`e-${c.nom}`} aria-live="polite"></p>
+      </div>
+    ))}
+  </div>
+  <div class="champ">
+    <label for="f-objet">Je souhaite</label>
+    <select id="f-objet" name="objet"><option>Prendre rendez-vous</option><option>Demander des informations</option><option>Autre</option></select>
+    <p class="champ__aide"></p>
+  </div>
+  <div class="champ">
+    <label for="f-message">Message</label>
+    <textarea id="f-message" name="message" rows="5" required data-vide="Écrivez votre message." aria-describedby="e-message"></textarea>
+    <p class="champ__aide" id="e-message" aria-live="polite"></p>
+  </div>
+  <p class="formulaire__garde" id="garde">Ce formulaire prépare un message dans votre messagerie. {misEnGarde}</p>
+  <button class="btn" type="submit" aria-describedby="garde" disabled>Préparer l’e-mail</button>
+  <noscript><p>Sans JavaScript, appelez le <a href={tel.href}>{tel.txt}</a> ou écrivez à <a class="casse" href={`mailto:${email}`}>{email}</a>.</p></noscript>
+</form>
+<script>
+  type Champ = HTMLInputElement | HTMLTextAreaElement;
+  const f = document.querySelector<HTMLFormElement>('.formulaire');
+  if (f) {
+    const champs = [...f.querySelectorAll<Champ>('[required]')];
+    const vus = new Set<Champ>();
+    const erreur = (c: Champ) => {
+      const v = c.value.trim();
+      if (!v) return c.dataset.vide ?? '';
+      if (c.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Adresse incomplète\u00a0: il faut un «\u00a0@\u00a0» suivi d’un nom de domaine.';
+      return '';
+    };
+    const verifier = (c: Champ) => {
+      const m = erreur(c);
+      vus.add(c);
+      document.getElementById(c.getAttribute('aria-describedby')!)!.textContent = m;
+      if (m) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid');
+      return !m;
+    };
+    champs.forEach((c) => {
+      c.addEventListener('blur', () => { if (c.value || vus.has(c)) verifier(c); });
+      c.addEventListener('input', () => { if (vus.has(c)) verifier(c); });
+    });
+    f.querySelector('button')!.disabled = false;
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const faux = champs.filter((c) => !verifier(c));
+      if (faux.length) { faux[0].focus(); return; }
+      const d = new FormData(f), v = (k: string) => String(d.get(k) ?? '').trim();
+      const corps = `${v('message')}\n\n${v('prenom')} ${v('nom')}\n${v('email')}\n${v('telephone')}`;
+      location.href = `${f.getAttribute('action')}?subject=${encodeURIComponent(v('objet'))}&body=${encodeURIComponent(corps)}`;
+    });
+  }
+</script>

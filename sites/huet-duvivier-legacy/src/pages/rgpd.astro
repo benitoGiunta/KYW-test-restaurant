@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Coord from '../components/Coord.astro';
+import blocs from '../data/rgpd.json';
+const groupes: { t: string; v: any }[] = [];
+for (const b of blocs) {
+  if (b.t === 'li') {
+    const last = groupes[groupes.length - 1];
+    if (last?.t === 'ul') last.v.push(b.v);
+    else groupes.push({ t: 'ul', v: [b.v] });
+  } else groupes.push(b);
+}
+---
+<Base titre="Politique de confidentialité | Avocats Huet-Duvivier" description="Politique de confidentialité RGPD de HUET-DUVIVIER SRL, cabinet d’avocats à Namur." path="rgpd/">
+  <section class="page page--tete">
+    <div class="container">
+      <Coord />
+      <h1>Politique de confidentialité RGPD</h1>
+    </div>
+  </section>
+  <section class="page page--corps">
+    <div class="container prose">
+      <p>Vos données sont traitées par&nbsp;: Huet-Duvivier SRL, Rue Jean-Baptiste Brabant, 24 bp8 à 5000 Namur, inscrite sous le n° de BCE BE445.927.410, représentée par Maître Nathalie Duvivier, Avocate et responsable des données de la société.</p>
+      <ul class="liste-nue"><li><a class="seul" href="mailto:rgpd@avocatshd.be">rgpd@avocatshd.be</a></li><li><a class="seul nw" href="tel:+3281737940">081&nbsp;73&nbsp;79&nbsp;40</a></li><li><a class="seul nw" href="tel:+32472602966">0472&nbsp;60&nbsp;29&nbsp;66</a></li></ul>
+      {groupes.map((g) => g.t === 'h' ? <h2>{g.v}</h2> : g.t === 'ul' ? <ul>{g.v.map((x: string) => <li>{x}</li>)}</ul> : <p>{g.v}</p>)}
+    </div>
+  </section>
+</Base>
