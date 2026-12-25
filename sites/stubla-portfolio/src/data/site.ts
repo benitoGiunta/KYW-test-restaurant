@@ -60,7 +60,7 @@ export const avocats: Avocat[] = [
 ];
 
 export interface Matiere {
-  id: string; nom: string; resume: string; situations: string[];
+  id: string; nom: string; resume: string; situations: string[]; note?: string;
   /** Avocats que la source nomme pour cette matière, avec les mots de leur fiche. */
   avocats: { id: string; mots: string }[];
 }
@@ -92,7 +92,8 @@ export const matieres: Matiere[] = [
   { id: 'transmission', nom: 'Transmission d’entreprises',
     avocats: [{ id: 'fatmir-stubla', mots: 'restructuration et transmission d’entreprises' }, { id: 'florence-urbain', mots: 'restructuration, transmission et création d’entreprises' }],
     resume: 'Cession, reprise et transmission d’entreprises, pour les entreprises, les actionnaires et les dirigeants.',
-    situations: ['Cession', 'Reprise', 'Transmission', 'Chèques-entreprises pour un projet d’acquisition ou de cession'] },
+    situations: ['Cession', 'Reprise', 'Transmission'],
+    note: 'Vous pouvez bénéficier de chèques-entreprises pour l’assistance apportée par Maître Stubla dans le cadre d’un projet de création, d’acquisition ou de cession d’entreprise(s).' },
   { id: 'civil-commercial', nom: 'Matières civiles et commerciales',
     avocats: [{ id: 'florence-urbain', mots: 'matières civiles et commerciales' }],
     resume: 'Maître Urbain accompagne les clients du cabinet en matières civiles et commerciales.',
