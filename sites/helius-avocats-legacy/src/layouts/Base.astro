@@ -1,0 +1,91 @@
+---
+import KywFooter from '@kyw/footer';
+import { u, cabinet, nav, avocats } from '../data/site';
+interface Props { titre: string; description: string }
+const { titre, description } = Astro.props;
+const ici = Astro.url.pathname.replace(/\/?$/, '/');
+// Données structurées : seuls nom, adresse, téléphone et e-mail de donnees.json.
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  name: cabinet.nom,
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  telephone: cabinet.tel,
+  email: cabinet.email,
+};
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titre}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(u('og.jpg'), Astro.site).href} />
+    <link rel="icon" href={u('photos/01-logo.svg')} type="image/svg+xml" />
+    <link rel="preload" href={u('fonts/questrial-400-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={u('fonts/figtree-400-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <Fragment set:html={`<style>@font-face{font-family:'Questrial';src:url('${u('fonts/questrial-400-normal.woff2')}') format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Figtree';src:url('${u('fonts/figtree-400-normal.woff2')}') format('woff2');font-weight:400 700;font-display:swap}</style>`} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="tete">
+      <div class="container tete__ligne">
+        <a class="marque" href={u()}><img src={u('photos/logo-tete.svg')} alt="Helius Avocats, accueil" width="130" height="60" /></a>
+        <div class="tete__contact">
+          <a class="tete__tel" href={cabinet.telHref}>{cabinet.tel}</a>
+          <span><span class="nw">{`${cabinet.rue},`}</span>{' '}<span class="nw">Namur</span></span>
+        </div>
+        <button type="button" class="btn btn--contour tete__menu" popovertarget="menu">Menu</button>
+        <nav class="tete__nav" id="menu" popover aria-label="Navigation principale">
+          <button type="button" class="btn btn--contour tete__fermer" popovertarget="menu" popovertargetaction="hide">Fermer</button>
+          <ul>
+            {nav.map((n) => <li><a href={u(n.href)} aria-current={ici === u(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu"><slot /></main>
+    <section class="pied" aria-label="Coordonnées du cabinet">
+      <div class="container">
+        <p class="pied__nom">{cabinet.nom}</p>
+        <div class="pied__cols">
+          <address>
+            {cabinet.rue}<br />{cabinet.ville}<br />
+            <a href={cabinet.telHref}>{cabinet.tel}</a><br />
+            <a href={`mailto:${cabinet.email}`}>{cabinet.email}</a>
+          </address>
+          <ul>
+            {avocats.map((a) => <li><a href={u(`notre-cabinet/#${a.id}`)}>{a.nom}</a><br />{`${a.titre}, ${a.barreau}`}</li>)}
+          </ul>
+          <ul>
+            {nav.map((n) => <li><a href={u(n.href)}>{n.label}</a></li>)}
+          </ul>
+          <ul>
+            <li><a href={u('mentions-legales/')}>Mentions légales</a></li>
+            <li><a href={u('vie-privee/')}>Vie privée</a></li>
+            <li><a href={u('cookies/')}>Cookies</a></li>
+            <li>{`BCE ${cabinet.bce}`}</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <KywFooter base={import.meta.env.BASE_URL} />
+    <script>
+      // Le menu ouvert au téléphone se referme quand la fenêtre passe en largeur bureau.
+      const menu = document.getElementById('menu');
+      matchMedia('(min-width: 60rem)').addEventListener('change', (e) => {
+        if (e.matches && menu?.matches(':popover-open')) menu.hidePopover();
+      });
+    </script>
+  </body>
+</html>
+<style is:global>
+  @import '../styles/page.css';
+</style>

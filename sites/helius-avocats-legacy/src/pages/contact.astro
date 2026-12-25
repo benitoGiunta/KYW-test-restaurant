@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { fr, cabinet, avocats, matieres } from '../data/site';
+const champs = [
+  { id: 'prenom', label: 'Prénom', auto: 'given-name', type: 'text', erreur: 'Indiquez votre prénom.' },
+  { id: 'nom', label: 'Nom', auto: 'family-name', type: 'text', erreur: 'Indiquez votre nom.' },
+  { id: 'email', label: 'E-mail', auto: 'email', type: 'email', erreur: 'Indiquez une adresse e-mail complète, avec le signe @.' },
+];
+---
+<Base titre="Contact, Helius Avocats à Namur" description="Joindre le cabinet Helius : Rue Henri Lemaître 86, 5000 Namur, téléphone et e-mail.">
+  <section class="container entete">
+    <h1>Contact</h1>
+    <p class="lead">Par téléphone, par e-mail ou avec le formulaire.</p>
+  </section>
+  <section class="container duo bloc" aria-labelledby="t-coord">
+    <div class="prose">
+      <h2 id="t-coord">Venir et appeler</h2>
+      <address>{cabinet.rue}<br />{cabinet.ville}</address>
+      <p><a class="lien" href={cabinet.itineraire}>Voir l’itinéraire</a></p>
+      <ul class="coordonnees">
+        <li><a href={cabinet.telHref}>{cabinet.tel}</a></li>
+        <li><a href={`mailto:${cabinet.email}`}>{cabinet.email}</a></li>
+      </ul>
+      {avocats.map((a) => (
+        <div>
+          <h3>{a.nom}</h3>
+          <ul class="coordonnees">
+            <li><a href={`mailto:${a.email}`}>{a.email}</a></li>
+            {a.mobile && <li><a href={`tel:${a.mobile.replace(/\s/g, '')}`}>{a.mobile}</a></li>}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <Photo nom="contact" petit={640} grand={1200} w={1200} h={1624} sizes="(max-width: 60rem) 100vw, 34rem" alt="Meuble en bois avec une lampe de bureau et une robe d’avocat posée sur une chaise" />
+  </section>
+  <section class="bande" id="formulaire" aria-labelledby="t-form">
+    <div class="container duo">
+      <div class="prose">
+        <h2 id="t-form">Écrire au cabinet</h2>
+        <p>Décrivez brièvement l’objet de votre demande.</p>
+      </div>
+      <form class="formulaire" method="dialog" novalidate data-endpoint="" data-mail={cabinet.email}>
+        {champs.map((c) => (
+          <div class="champ">
+            <label for={`f-${c.id}`}>{c.label}</label>
+            <input id={`f-${c.id}`} name={c.label} type={c.type} autocomplete={c.auto} required aria-describedby={`e-${c.id}`} data-erreur={c.erreur} />
+            <p class="champ__erreur" id={`e-${c.id}`}></p>
+          </div>
+        ))}
+        <div class="champ"><label for="f-gsm">N° de GSM (facultatif)</label><input id="f-gsm" name="GSM" type="tel" autocomplete="tel" /></div>
+        <div class="champ champ--large">
+          <label for="f-matiere">Matière (facultatif)</label>
+          <select id="f-matiere" name="Matière">
+            <option value="">Choisir une matière</option>
+            {matieres.map((m) => <option>{m.nom}</option>)}
+          </select>
+        </div>
+        <div class="champ champ--large">
+          <label for="f-message">Message</label>
+          <textarea id="f-message" name="Message" rows="6" required aria-describedby="e-message" data-erreur="Écrivez l’objet de votre demande."></textarea>
+          <p class="champ__erreur" id="e-message"></p>
+        </div>
+        <p class="champ--large garde">{fr('Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.')}</p>
+        <noscript><p class="champ--large">{fr('Sans JavaScript, appelez le')} <a href={cabinet.telHref}>{cabinet.tel}</a> ou écrivez à <a href={`mailto:${cabinet.email}`}>{cabinet.email}</a>.</p></noscript>
+        <p class="champ--large"><button class="btn" type="submit" disabled>Préparer le message</button></p>
+      </form>
+    </div>
+  </section>
+</Base>
+<script>
+  const f = document.querySelector<HTMLFormElement>('.formulaire');
+  if (f) {
+    type Champ = HTMLInputElement | HTMLTextAreaElement;
+    const champs = [...f.querySelectorAll<Champ>('[data-erreur]')];
+    const verifier = (c: Champ) => {
+      const ok = c.value.trim() !== '' && c.validity.valid;
+      c.setAttribute('aria-invalid', String(!ok));
+      document.getElementById(c.getAttribute('aria-describedby')!)!.textContent = ok ? '' : c.dataset.erreur!;
+      return ok;
+    };
+    champs.forEach((c) => {
+      // Vérification à la sortie du champ, puis à chaque frappe une fois le champ signalé.
+      c.addEventListener('blur', () => { if (c.value !== '' || c.hasAttribute('aria-invalid')) verifier(c); });
+      c.addEventListener('input', () => { if (c.hasAttribute('aria-invalid')) verifier(c); });
+    });
+    f.querySelector('button')!.disabled = false;
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fautes = champs.filter((c) => !verifier(c));
+      if (fautes.length) { fautes[0].focus(); return; }
+      const d = new FormData(f);
+      const corps = [...d.entries()].filter(([, v]) => v).map(([k, v]) => `${k}\u00a0: ${v}`).join('\r\n');
+      const sujet = `Demande de ${d.get('Prénom')} ${d.get('Nom')}`;
+      location.href = `mailto:${f.dataset.mail}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+    });
+  }
+</script>

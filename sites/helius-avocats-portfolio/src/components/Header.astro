@@ -1,0 +1,45 @@
+---
+// Bandeau : marque du cabinet (deux mots, comme le logo), numéro, navigation et bouton de rendez-vous.
+import { cabinet as c, telHref } from '../data/site';
+import { u } from '../lib/url';
+const nav = [['Matières', '/matieres/'], ['Avocats', '/avocats/'], ['Honoraires', '/honoraires/'], ['Contact', '/contact/']];
+const rdv = '/rendez-vous/';
+const ici = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<header class="bandeau">
+  <div class="bandeau__gauche">
+    <a class="bandeau__marque" href={u('/')} aria-label={`${c.nom}, accueil`}><b>Helius</b> <span>Avocats</span></a>
+    <p class="bandeau__appel"><a href={telHref()}>{c.telephone}</a></p>
+  </div>
+  <nav class="bandeau__nav" aria-label="Navigation principale">
+    {nav.map(([nom, href]) => <a href={u(href)} aria-current={ici.includes(href) ? 'page' : undefined}>{nom}</a>)}
+    <a class="bandeau__rdv" href={u(rdv)} aria-current={ici.endsWith(rdv) ? 'page' : undefined}>Rendez-vous</a>
+  </nav>
+  <details class="bandeau__menu">
+    <summary>Menu</summary>
+    <nav class="bandeau__nav" aria-label="Menu">
+      <a href={u('/')}>Accueil</a>
+      {nav.map(([nom, href]) => <a href={u(href)} aria-current={ici.includes(href) ? 'page' : undefined}>{nom}</a>)}
+      <a href={u(rdv)} aria-current={ici.endsWith(rdv) ? 'page' : undefined}>Rendez-vous</a>
+    </nav>
+  </details>
+</header>
+<script>
+  // Menu mobile : se ferme avec Échap, au clic à côté et quand le focus en sort.
+  import { onPage } from '../engine';
+  onPage(() => {
+    const menu = document.querySelector<HTMLDetailsElement>('.bandeau__menu');
+    if (!menu) return;
+    const echap = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary')!.focus();
+    };
+    const dehors = (e: Event) => { if (!menu.contains(e.target as Node)) menu.open = false; };
+    const sortie = (e: FocusEvent) => { if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) menu.open = false; };
+    document.addEventListener('keydown', echap);
+    document.addEventListener('pointerdown', dehors);
+    menu.addEventListener('focusout', sortie);
+    return () => { document.removeEventListener('keydown', echap); document.removeEventListener('pointerdown', dehors); };
+  });
+</script>

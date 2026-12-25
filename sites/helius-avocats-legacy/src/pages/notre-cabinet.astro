@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { u, cabinet, avocats } from '../data/site';
+---
+<Base titre="Notre cabinet, Helius Avocats à Namur" description="Eve Ramaekers et Gilles Vandermeeren, avocats au cabinet Helius à Namur.">
+  <section class="container entete">
+    <h1>Notre cabinet</h1>
+    <p class="lead">Engagement, innovation, intégrité.</p>
+  </section>
+  <section class="container duo bloc" aria-labelledby="t-pratique">
+    <h2 id="t-pratique">Notre pratique</h2>
+    <div class="prose">
+      <p>Notre pratique est axée sur tous les domaines impliquant les pouvoirs publics et le développement de projets immobiliers.</p>
+      <p>Concernés par la mise en œuvre des politiques publiques, nous nous impliquons dans des projets concrets et suivons de près les évolutions réglementaires, jurisprudentielles et doctrinales.</p>
+      <p>Nos domaines comprennent le droit des contrats publics et des aides d’état, le droit de l’urbanisme et de l’environnement, ainsi que le droit des biens et de la construction ou encore le droit communal.</p>
+      <p>{cabinet.accroche}</p>
+    </div>
+  </section>
+  {avocats.map((a, i) => (
+    <section class={`fiche ${i === 0 ? 'bande' : 'bloc'}`} id={a.id} aria-labelledby={`t-${a.id}`}>
+      <div class={`container fiche__grille ${i % 2 ? 'fiche__grille--inverse' : ''}`}>
+        <Photo nom={a.photo.nom} petit={a.photo.petit} grand={a.photo.grand} w={a.photo.w} h={a.photo.h} sizes="(max-width: 60rem) 100vw, 28rem" alt={`Portrait de ${a.nom}`} />
+        <div class="prose">
+          <h2 id={`t-${a.id}`}>{a.affiche}</h2>
+          <p class="lead">{`${a.titre}, ${a.barreau}`}</p>
+          {a.bio.map((p) => <p>{p}</p>)}
+          <h3>Matières</h3>
+          <ul class="liste">{a.matieres.map((m) => <li>{m}</li>)}</ul>
+          {a.aideJuridique && <p>{`${a.nom} accepte l’aide juridique.`}<br /><a class="lien" href={u('faqs/#aide-juridique')}>Comment fonctionne l’aide juridique</a></p>}
+          <ul class="coordonnees">
+            <li><a href={cabinet.telHref}>{cabinet.tel}</a></li>
+            {a.mobile && <li><a href={`tel:${a.mobile.replace(/\s/g, '')}`}>{a.mobile}</a></li>}
+            <li><a href={`mailto:${a.email}`}>{a.email}</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>

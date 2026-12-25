@@ -1,0 +1,103 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import KywFooter from '@kyw/footer';
+import { cabinet, avocats } from '../data/site';
+import { base as b, u } from '../lib/url';
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/site.css';
+
+interface Props { title: string; description: string; erreur?: boolean; accueil?: boolean }
+const { title, description, erreur = false, accueil = false } = Astro.props;
+const fullTitle = `${title} | ${cabinet.nom}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const nav = [['matieres/', 'Matières'], ['cabinet/', 'Le cabinet'], ['honoraires/', 'Honoraires'], ['rendez-vous/', 'Rendez-vous']];
+const courant = (h: string) => (Astro.url.pathname.startsWith(u(h)) ? 'page' : undefined);
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'LegalService', name: cabinet.nom, url: new URL(b, Astro.site).href,
+  telephone: cabinet.tel, email: cabinet.email, sameAs: [cabinet.site], image: new URL(u('og.png'), Astro.site).href,
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: cabinet.cp, addressLocality: cabinet.localite, addressCountry: 'BE' },
+  employee: avocats.map((a) => ({ '@type': 'Person', name: `${a.prenom} ${a.nom}`, jobTitle: a.titre })),
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    {!erreur && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#292929" />
+    <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={u('favicon-32.png')} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={u('apple-touch-icon.png')} />
+    <link rel="sitemap" href={u('sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(u('og.png'), Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <link rel="preload" href={u('fonts/cabinet-grotesk-800-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={u('fonts/switzer-400-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+      setTimeout(function () { if (!document.documentElement.classList.contains('is-booted')) document.documentElement.classList.add('sans-moteur'); }, 3000);
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__panel"></div></div>
+    <header class="tete">
+      <a class="marque" href={b}><img src={u('logo.svg')} width="107" height="48" alt="Helius Avocats, accueil" /></a>
+      <p class="tete__adresse">{`${cabinet.rue}, ${cabinet.cp} ${cabinet.localite}`}</p>
+      <nav class="tete__nav" aria-label="Navigation principale">
+        <ul>{nav.map(([h, l]) => <li><a href={u(h)} aria-current={courant(h)}>{l}</a></li>)}</ul>
+      </nav>
+      <a class="tete__tel num" href={cabinet.telHref}>{cabinet.tel}</a>
+      <button class="menu-btn" type="button" data-menu-ouvrir aria-expanded="false" aria-controls="menu">Menu</button>
+    </header>
+    <noscript><nav class="nav-secours wrap" aria-label="Pages du site"><ul>{nav.map(([h, l]) => <li><a href={u(h)}>{l}</a></li>)}</ul></nav></noscript>
+    <dialog id="menu" class="menu" aria-label="Menu">
+      <button class="menu-btn" type="button" data-menu-fermer>Fermer</button>
+      <nav aria-label="Menu principal">
+        <ul>
+          <li><a href={b}>Accueil</a></li>
+          {nav.map(([h, l]) => <li><a href={u(h)} aria-current={courant(h)}>{l}</a></li>)}
+          <li><a href={u('mentions/')}>Mentions légales</a></li>
+        </ul>
+      </nav>
+      <p><a class="num" href={cabinet.telHref}>{cabinet.tel}</a><br />{`${cabinet.rue}, ${cabinet.cp} ${cabinet.localite}`}</p>
+    </dialog>
+    <main id="main" tabindex="-1"><slot /></main>
+    <section class="pied" aria-label="Coordonnées du cabinet">
+      <div class="wrap pied__grille">
+        <p class="pied__devise">{cabinet.devise}</p>
+        <div class="pied__contact">
+          <p><a class="num gros" href={cabinet.telHref}>{cabinet.tel}</a></p>
+          <p><a class="lien" href={`mailto:${cabinet.email}`}>{cabinet.email}</a></p>
+          <p>{cabinet.rue}<br />{`${cabinet.cp} ${cabinet.localite}`}</p>
+        </div>
+        <nav aria-label="Pied de page">
+          <ul>
+            {nav.map(([h, l]) => <li><a href={u(h)}>{l}</a></li>)}
+            <li><a href={u('mentions/')}>Mentions légales</a></li>
+          </ul>
+        </nav>
+      </div>
+      <p class="pied__mot ombre" data-t="Helius" aria-hidden="true">Helius</p>
+    </section>
+    <KywFooter base={import.meta.env.BASE_URL} note="Maquette KYW, certaines données sont illustratives" />
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>
