@@ -76,9 +76,11 @@ export async function portfolio() {
   const dp = join(racine, 'dist/portfolio');
   mkdirSync(dp, { recursive: true });
   const fichier = join(dp, 'cdm.json');
+  // PORTFOLIO_EXCLURE="slug1,slug2" : collections construites mais pas encore publiées, retirées du hub et de cdm.json.
+  const exclues = (process.env.PORTFOLIO_EXCLURE || "").split(",").filter(Boolean);
   const ancien = existsSync(fichier) ? JSON.parse(readFileSync(fichier, 'utf8')).cdm : [];
   const jour = new Date().toISOString().slice(0, 10);
-  const cdm = [...ancien];
+  const cdm = ancien.filter((e) => !exclues.includes(e.slug));
   const garder = (e) => {
     const i = cdm.findIndex((c) => c.slug === e.slug);
     const avant = i >= 0 ? cdm[i] : null;
@@ -86,7 +88,7 @@ export async function portfolio() {
     if (i >= 0) cdm[i] = entree; else cdm.push(entree);
   };
 
-  for (const slug of slugsPortfolio()) {
+  for (const slug of slugsPortfolio().filter((s) => !exclues.includes(s))) {
     if (!existsSync(directionsDe(slug))) continue;
     const cat = CATEGORIES[slug];
     if (!cat) { console.warn(`portfolio : catégorie inconnue pour ${slug}, ignoré`); continue; }
