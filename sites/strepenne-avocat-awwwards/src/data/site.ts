@@ -35,3 +35,4 @@ export const matieres = [
 
 // [site] « Secteurs d’activité » (ce ne sont pas des matières).
 export const secteurs = ['Public et non-marchand', 'Immobilier', 'Commerce intérieur', 'Commerce international'];
+export const secteursPhrase = `${[secteurs[0], ...secteurs.slice(1).map((s) => s.toLowerCase())].join(', ')}.`;
