@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Appel from '../components/Appel.astro';
+import { Picture } from 'astro:assets';
+import { R, HORAIRES } from '../data.js';
+import p12 from '../assets/photos/12-salle-tables-rouges.jpg';
+---
+<Base page="infos" title="Infos pratiques · Wok de Jin, Jambes" description="Adresse, téléphone, horaires et accès de Wok de Jin, avenue du Bourgmestre Jean Materne 219 à Jambes. Ouvert midi et soir, fermé le mardi.">
+  <header class="infos-top">
+    <div class="infos-top__txt">
+      <h1>Infos pratiques</h1>
+      <div class="coord">
+        <div>
+          <h2>Adresse</h2>
+          <address>{R.rue}<br />{R.cp} {R.commune}</address>
+          <p><a class="tlink" href={R.itineraire} rel="noopener">Itinéraire sur Google Maps</a></p>
+        </div>
+        <div>
+          <h2>Réservation</h2>
+          <p>Par téléphone pour une table, en ligne pour le réveillon.</p>
+          <p><a class="tlink" href={R.reveillonUrl} rel="noopener">Réserver le réveillon</a></p>
+        </div>
+      </div>
+    </div>
+    <div class="infos-top__ph">
+      <Picture src={p12} formats={['avif', 'webp']} widths={[600, 900, 1300]} sizes="(max-width: 860px) 100vw, 45vw" alt="La salle aux chaises rouges et aux tables rondes" class="photo" loading="eager" fetchpriority="high" />
+    </div>
+  </header>
+
+  <section class="grille" aria-labelledby="t-horaires">
+    <div class="wrap">
+      <h2 id="t-horaires" class="sec-title">Midi et soir tous les jours, sauf le mardi</h2>
+      <div class="hgrid" role="table" aria-label="Horaires par jour et par service">
+        <div role="row" style="display:contents">
+          <div class="s" role="columnheader">Jour</div>
+          <div class="s" role="columnheader">Midi</div>
+          <div class="s" role="columnheader">Soir</div>
+        </div>
+        {HORAIRES.map((h) => (
+          <div role="row" style="display:contents">
+            <div class={`d${h.ferme ? ' f' : ''}`} role="rowheader" data-day={h.js}>{h.jour}</div>
+            {h.ferme
+              ? <><div class="o f" role="cell" data-day={h.js}>Fermé</div><div class="o f" role="cell" data-day={h.js}>Fermé</div></>
+              : <><div class="o" role="cell" data-day={h.js}>{h.midi}</div><div class="o" role="cell" data-day={h.js}>{h.soir}</div></>}
+          </div>
+        ))}
+      </div>
+      <p class="hgrid__note">Le jour en jaune, c'est aujourd'hui.</p>
+    </div>
+  </section>
+
+  <section class="acces" aria-labelledby="t-acces">
+    <div class="wrap">
+      <h2 id="t-acces" class="sec-title">Trouvez-nous avenue Jean Materne, à Jambes</h2>
+      <ul class="ledger">
+        <li><span class="nm">Itinéraire</span><span class="ds"><a class="tlink" href={R.itineraire} rel="noopener">Ouvrir dans Google Maps</a></span></li>
+        <li><span class="nm">Enfants</span><span class="ds">Salle de jeux sur place ; gratuit de 0 à 3 ans, demi-tarif de 4 à 11 ans.</span></li>
+        <li><span class="nm">Anniversaire</span><span class="ds">−50 % sur le buffet hors boissons, sur présentation d'identité, à ± 3 jours.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <Appel titre="Dites-nous combien vous serez" texte="Une table se réserve par téléphone." />
+</Base>
