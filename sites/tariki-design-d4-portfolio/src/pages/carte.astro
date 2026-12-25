@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import { donnees, prix } from '../data/site';
+
+const titres: Record<string, { id: string; court: string; h2: string; service: string }> = {
+  'À grignoter': { id: 'grignoter', court: 'À grignoter', h2: 'À grignoter, de quoi ouvrir la table', service: 'Soir' },
+  'À partager': { id: 'partager', court: 'À partager', h2: 'À partager, les mezzés au milieu de la table', service: 'Soir' },
+  'Au feu de bois': { id: 'feu', court: 'Au feu de bois', h2: 'Au feu de bois, sur le charbon et la flamme', service: 'Soir' },
+  'Accompagnements': { id: 'accompagnements', court: 'Accompagnements', h2: 'Accompagnements, à côté des grillades', service: 'Soir' },
+  'Desserts': { id: 'desserts', court: 'Desserts', h2: 'Desserts, de la rose à la pistache', service: 'Soir' },
+  'Midi : sandwichs au feu de bois': { id: 'midi', court: 'Midi', h2: 'Le midi, des sandwichs passés au feu de bois', service: 'Midi, mer.–sam.' },
+};
+const rubriques = donnees.carte.map((r) => ({ ...titres[r.categorie], plats: r.plats }));
+const formules = donnees.menus.map((m) =>
+  m.nom.startsWith('Le début du voyage')
+    ? { nom: 'Le début du voyage', note: 'Le soir, à partir de 2 personnes, prix par personne', description: 'Une sélection de mezzés à partager avant les grillades : houmous, rakakat, halloumi, falafel', prix: m.prix }
+    : { nom: m.nom, note: 'Du mercredi au samedi, le midi', description: m.description, prix: m.prix }
+);
+---
+<Base
+  page="carte/"
+  titre="La carte · Tariki, Namur"
+  description="La carte de Tariki : à grignoter, mezzés à partager, grillades au feu de bois, desserts et sandwichs du midi, avec les prix."
+  appel="Une kefta, un tawook, des mezzés : on vous garde une table"
+>
+  <header class="tete">
+    <div class="in">
+      <h1>La carte du soir et du midi</h1>
+      <p>Mezzés à partager, grillades au charbon, et le midi des sandwichs au feu de bois.</p>
+    </div>
+  </header>
+
+  <nav class="rubriques" aria-label="Rubriques de la carte">
+    <ul>
+      {rubriques.map((r) => <li><a href={`#${r.id}`}>{r.court}</a></li>)}
+      <li><a href="#formules">Formules</a></li>
+    </ul>
+  </nav>
+
+  <div class="in">
+    {rubriques.map((r) => (
+      <section class="carte-r" id={r.id} aria-labelledby={`${r.id}-t`}>
+        <div class="carte-r__tete">
+          <h2 id={`${r.id}-t`}>{r.h2}</h2>
+          <span class="carte-r__service">{r.service}</span>
+        </div>
+        <ul class="plats">
+          {r.plats.map((p) => (
+            <li class="plat">
+              <span class="plat__nom">{p.nom}</span>
+              <span class="plat__prix">{prix(p.prix)}</span>
+              <span class="plat__desc">{p.description}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <section class="carte-r" id="formules" aria-labelledby="formules-t">
+      <div class="carte-r__tete">
+        <h2 id="formules-t">Deux formules, une pour le midi, une pour le soir</h2>
+        <span class="carte-r__service">Midi et soir</span>
+      </div>
+      <ul class="plats">
+        {formules.map((f) => (
+          <li class="plat">
+            <span class="plat__nom">{f.nom}</span>
+            <span class="plat__prix">{prix(f.prix)}</span>
+            <span class="plat__desc">{f.note}. {f.description}.</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var liens = Array.prototype.slice.call(document.querySelectorAll('.rubriques a'));
+      var secs = Array.prototype.slice.call(document.querySelectorAll('.carte-r'));
+      var barre = document.querySelector('.rubriques ul');
+      if (!('IntersectionObserver' in window) || !liens.length) return;
+      var marquer = function () {
+        var cur = null;
+        secs.forEach(function (s) { if (s.getBoundingClientRect().top <= 200) cur = s.id; });
+        if (!cur) cur = secs[0].id;
+        liens.forEach(function (a) {
+          var on = a.getAttribute('href') === '#' + cur;
+          a.classList.toggle('actif', on);
+          if (on) {
+            a.setAttribute('aria-current', 'location');
+            var g = a.offsetLeft - barre.offsetLeft, d = g + a.offsetWidth;
+            if (g < barre.scrollLeft || d > barre.scrollLeft + barre.clientWidth) barre.scrollLeft = g - 16;
+          } else a.removeAttribute('aria-current');
+        });
+      };
+      var seuils = []; for (var i = 0; i <= 20; i++) seuils.push(i / 20);
+      var io = new IntersectionObserver(marquer, { threshold: seuils });
+      secs.forEach(function (s) { io.observe(s); });
+      var rq = 0; addEventListener('scroll', function () { if (!rq) rq = requestAnimationFrame(function () { rq = 0; marquer(); }); }, { passive: true });
+      marquer();
+    })();
+  </script>
+</Base>

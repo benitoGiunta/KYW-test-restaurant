@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import Appel from '../components/Appel.astro';
+import Disque from '../components/Disque.astro';
+import { Picture } from 'astro:assets';
+import viande from '../assets/20-plat-viande-ardoise.jpg';
+import { carte, prix, menu, menuServices, menuConditions } from '../lib/resto';
+const ancre = (c: string) => c.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
+const titres: Record<string, string> = {
+  'Entrées': 'Entrées, du velouté des bois aux Saint-Jacques',
+  'Plats': 'Plats, de la daurade royale à la biche du Pays',
+  'Desserts': 'Desserts, du gâteau de Mamy aux sorbets',
+};
+const rubriques = [...carte.map((c) => ({ id: ancre(c.categorie), nom: c.categorie })), { id: 'menu-52', nom: `Menu ${menu.prix} €` }];
+---
+<Base titre="La carte · Épices & Nous, Erpent" description="La carte d'Épices & Nous : entrées, plats, desserts et menu 3 services à 52 €, avec tous les prix." page="carte">
+  <section class="tete tete--carte" aria-labelledby="h-carte">
+    <div class="tete__texte">
+      <h1 id="h-carte" class="tete__titre">De la pomme de terre Macaire au macaron farci</h1>
+      <p class="tete__chapeau">Quatre entrées, cinq plats, les desserts et le menu en trois services. Prix en euros, sur la ligne de chaque plat.</p>
+    </div>
+    <figure class="tete__photo">
+      <Picture src={viande} formats={['avif', 'webp']} widths={[480, 720, 960, 1200]} sizes="(min-width: 900px) 60vw, 100vw" alt="Viande rouge tranchée, purées et pousses sur ardoise noire" loading="eager" fetchpriority="high" />
+    </figure>
+  </section>
+
+  <nav class="rubriques" aria-label="Rubriques de la carte">
+    <ul class="rubriques__liste">
+      {rubriques.map((r) => (
+        <li><a class="rubriques__lien" href={`#${r.id}`}><Disque taille={14} class="rubriques__disque" />{r.nom}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="carte enveloppe">
+    {carte.map((c) => (
+      <section class="rubrique" id={c.categorie ? ancre(c.categorie) : undefined} aria-labelledby={`h-${ancre(c.categorie)}`}>
+        <h2 id={`h-${ancre(c.categorie)}`} class="rubrique__titre">{titres[c.categorie] ?? c.categorie}</h2>
+        <ul class="grille-plats">
+          {c.plats.map((p) => (
+            <li class="ligne-plat">
+              <span class="ligne-plat__nom">{p.nom}</span>
+              <span class="ligne-plat__prix prix">{prix(p.prix)}</span>
+              {p.description && <span class="ligne-plat__desc">{p.description}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <section class="rubrique rubrique--menu" id="menu-52" aria-labelledby="h-menu52">
+      <div class="rubrique__tete-menu">
+        <h2 id="h-menu52" class="rubrique__titre">Trois services à <span class="prix">{menu.prix}&nbsp;€</span>, servis à toute la table</h2>
+        <p class="rubrique__note">{menuConditions}.</p>
+      </div>
+      <ul class="grille-plats">
+        {menuServices.map((s) => s.choix.map((c) => {
+          const m = c.match(/^([^,(]+?)\s*([,(].*)?$/)!;
+          const desc = (m[2] ?? '').replace(/^,\s*/, '');
+          return (
+            <li class="ligne-plat">
+              <span class="ligne-plat__nom"><span class="ligne-plat__service">{s.nom.replace(/s$/, '')}</span> {m[1]}</span>
+              {desc && <span class="ligne-plat__desc">{desc[0].toUpperCase() + desc.slice(1)}</span>}
+            </li>
+          );
+        }))}      </ul>
+    </section>
+  </div>
+
+  <Appel id="h-appel" titre="Le menu se commande pour toute la table : réservez-la" />
+</Base>
+<script>
+  // Rubrique en cours de lecture (le lien reste un simple lien d'ancre sans JS).
+  const liens = [...document.querySelectorAll<HTMLAnchorElement>('.rubriques__lien')];
+  const parId = new Map(liens.map((a) => [a.hash.slice(1), a]));
+  const visibles = new Set<string>();
+  const marque = () => {
+    const ids = [...parId.keys()];
+    const actif = ids.find((id) => visibles.has(id)) ?? null;
+    liens.forEach((a) => a.hash.slice(1) === actif ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  };
+  const io = new IntersectionObserver((entrees) => {
+    entrees.forEach((e) => (e.isIntersecting ? visibles.add(e.target.id) : visibles.delete(e.target.id)));
+    marque();
+  }, { rootMargin: '-35% 0px -55% 0px' });
+  parId.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+</script>

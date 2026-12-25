@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import Appel from '../components/Appel.astro';
+import { Picture } from 'astro:assets';
+import { TARIFS, BOISSONS } from '../data.js';
+import p07 from '../assets/photos/07-buffet-sushis-tapis.jpg';
+import p08 from '../assets/photos/08-makis-crevette.jpg';
+import p04 from '../assets/photos/04-buffet-fruits-de-mer.jpg';
+import p09 from '../assets/photos/09-buffet-wok-ingredients.jpg';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const rubs = [
+  {
+    id: 'buffet-seul', titre: 'Le buffet seul, par personne', nav: 'Buffet seul',
+    intro: 'Hors boissons. Le prix dépend du moment où vous venez.',
+    items: TARIFS.services.map((s, i) => ({ nm: `Buffet seul · ${s.toLowerCase()}`, ds: 'par personne, hors boissons', pr: TARIFS.seul[i] })),
+  },
+  {
+    id: 'avec-boissons', titre: 'Ajoutez les boissons à la formule', nav: 'Buffet et boissons',
+    intro: `Boissons comprises : ${BOISSONS}.`,
+    items: TARIFS.services.map((s, i) => ({ nm: `Buffet et boissons · ${s.toLowerCase()}`, ds: i === 0 ? BOISSONS : 'mêmes boissons', pr: TARIFS.boissons[i] })),
+  },
+  {
+    id: 'enfants-fetes', titre: 'Venez avec les enfants, fêtez votre anniversaire', nav: 'Enfants et anniversaires',
+    intro: 'Sur présentation de la carte d\'identité.',
+    items: [
+      { nm: 'Enfants de 0 à 3 ans', ds: 'sur présentation de la carte d\'identité', pr: 'gratuit', word: true },
+      { nm: 'Enfants de 4 à 11 ans', ds: 'sur présentation de la carte d\'identité', pr: 'demi-tarif', word: true },
+      { nm: 'Anniversaire', ds: 'sur le buffet hors boissons, sur présentation d\'identité, à ± 3 jours', pr: '−50 %' },
+    ],
+  },
+  {
+    id: 'au-buffet', titre: 'Ce qui vous attend dans les bacs', nav: 'Au buffet',
+    intro: 'Buffets chaud et froid, compris dans chaque formule.',
+    items: [
+      { nm: 'Sushis', ds: 'nigiris, makis et créations de la maison', pr: 'compris', word: true },
+      { nm: 'Poissons et fruits de mer', ds: 'homards et huîtres au buffet froid', pr: 'compris', word: true },
+      { nm: 'Wok', ds: 'ingrédients au choix, cuisinés devant vous', pr: 'compris', word: true },
+      { nm: 'Teppanyaki', ds: 'ingrédients au choix, cuisinés devant vous sur la plaque', pr: 'compris', word: true },
+      { nm: 'Desserts', ds: 'macarons, pâtisseries', pr: 'compris', word: true },
+    ],
+  },
+  {
+    id: 'reveillon', titre: 'Le 31 décembre, un buffet de fête', nav: 'Réveillon',
+    intro: 'Jeudi 31 décembre 2026, dès 18:00, avec un DJ.',
+    items: [
+      { nm: 'Réveillon', ds: 'buffet de fête (cochon de lait rôti, dinde aux cranberries, escargots), boissons comprises', pr: '80 €' },
+      { nm: 'Acompte à la réservation', ds: 'par personne, non remboursable, déduit de l\'addition', pr: '20 €' },
+      { nm: 'Enfants jusqu\'à 4 ans', ds: 'à régler sur place', pr: '5 €' },
+    ],
+  },
+];
+---
+<Base page="buffet" title="Buffet et tarifs · Wok de Jin, Jambes" description="Tous les prix du buffet à volonté de Wok de Jin : midi, soir en semaine, week-end et jours fériés, avec ou sans boissons. Enfants, anniversaires, réveillon.">
+  <header class="phead">
+    <div class="phead__txt">
+      <h1>Buffet et tarifs</h1>
+      <p class="phead__lead">Un prix par personne selon le service, puis le buffet à volonté : sushis, fruits de mer, wok, teppanyaki et desserts.</p>
+    </div>
+    <div class="phead__photo">
+      <Picture src={p07} formats={['avif', 'webp']} widths={[600, 900, 1200]} sizes="(max-width: 860px) 100vw, 47vw" alt="Le long comptoir des sushis, saumon et makis alignés" class="photo" loading="eager" fetchpriority="high" />
+    </div>
+  </header>
+
+  <nav class="rubnav" aria-label="Rubriques du buffet">
+    <ul>
+      {rubs.map((r) => <li><a href={`#${r.id}`} data-rub={r.id}>{r.nav}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="carte wrap">
+    {rubs.map((r) => (
+      <section class="rub" id={r.id} aria-labelledby={`t-${r.id}`}>
+        <h2 id={`t-${r.id}`}>{r.titre}</h2>
+        <p class="rub__intro">{r.intro}</p>
+        <ul class="ledger">
+          {r.items.map((it) => (
+            <li>
+              <span class="nm">{it.nm}</span>
+              <span class={`price${it.word ? ' is-word' : ''}`}>{it.pr}</span>
+              <span class="ds">{it.ds}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <div class="carte__photos">
+      <div class="ph"><Picture src={p08} formats={['avif', 'webp']} widths={[400, 600]} sizes="(max-width: 860px) 33vw, 440px" alt="Makis à la crevette sur un plateau noir" class="photo" loading="lazy" /></div>
+      <div class="ph"><Picture src={p04} formats={['avif', 'webp']} widths={[400, 600]} sizes="(max-width: 860px) 33vw, 440px" alt="Bacs de poissons, coquillages et crevettes au buffet froid" class="photo" loading="lazy" /></div>
+      <div class="ph"><Picture src={p09} formats={['avif', 'webp']} widths={[400, 600]} sizes="(max-width: 860px) 33vw, 440px" alt="Viandes et légumes crus à choisir pour le wok" class="photo" loading="lazy" /></div>
+    </div>
+  </div>
+
+  <Appel titre="Un groupe, un anniversaire ? Prévenez-nous." texte="Les grandes tables se réservent par téléphone." />
+
+  <script is:inline>
+    (function () {
+      var links = document.querySelectorAll('.rubnav a');
+      if (!('IntersectionObserver' in window) || !links.length) return;
+      var map = {};
+      links.forEach(function (a) { map[a.dataset.rub] = a; });
+      var visible = {};
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+        var current = null;
+        document.querySelectorAll('.rub').forEach(function (s) { if (!current && visible[s.id]) current = s.id; });
+        if (!current) return;
+        links.forEach(function (a) {
+          var on = a.dataset.rub === current;
+          a.classList.toggle('is-active', on);
+          if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+        });
+      }, { rootMargin: '-140px 0px -55% 0px' });
+      document.querySelectorAll('.rub').forEach(function (s) { io.observe(s); });
+    })();
+  </script>
+</Base>

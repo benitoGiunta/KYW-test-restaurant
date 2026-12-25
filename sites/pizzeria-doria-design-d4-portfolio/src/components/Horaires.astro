@@ -1,0 +1,24 @@
+---
+import { horaires } from '../lib.js';
+interface Props { compact?: boolean; titreId?: string }
+const { compact = false, titreId } = Astro.props;
+---
+<table class:list={['horaires', { 'horaires--compact': compact }]} aria-labelledby={titreId}>
+  {!compact && <caption class="sr">Horaires de la semaine, midi et soir</caption>}
+  <thead><tr><th scope="col"><span class="sr">Jour</span></th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
+  <tbody>
+    {horaires.map((h) => (
+      <tr data-jour={h.jour} class:list={{ ferme: !h.midi && !h.soir }}>
+        <th scope="row">{h.jour}</th>
+        {!h.midi && !h.soir ? (
+          <td colspan="2" class="h-ferme">Fermé</td>
+        ) : (
+          <>
+            <td class:list={{ 'h-vide': !h.midi }}>{h.midi ?? '—'}</td>
+            <td>{h.soir}</td>
+          </>
+        )}
+      </tr>
+    ))}
+  </tbody>
+</table>

@@ -1,0 +1,113 @@
+---
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import logo from '../assets/16-logo.png';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { R, HORAIRES } from '../data.js';
+import Phone from '../components/Phone.astro';
+
+interface Props { title: string; description: string; page: string }
+const { title, description, page } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const fontCss = `@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 400 900; font-stretch: 62% 125%; font-display: swap; src: url('${b}fonts/archivo-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 400 900; font-stretch: 62% 125%; font-display: swap; src: url('${b}fonts/archivo-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }`;
+const nav = [
+  { id: 'buffet', href: `${b}buffet/`, label: 'Buffet et tarifs' },
+  { id: 'reveillon', href: `${b}reveillon/`, label: 'Réveillon' },
+  { id: 'maison', href: `${b}maison/`, label: 'La maison' },
+  { id: 'infos', href: `${b}infos/`, label: 'Infos pratiques' },
+];
+---
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#17110E" />
+  <link rel="icon" type="image/png" href={`${b}favicon.png`} />
+  <link rel="preload" href={`${b}fonts/archivo-latin.woff2`} as="font" type="font/woff2" crossorigin />
+  <style is:inline set:html={fontCss}></style>
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content={new URL(`${b}og.jpg`, Astro.site).href} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
+</head>
+<body data-page={page}>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="top">
+    <a class="top__brand" href={b} aria-label="Wok de Jin, accueil">
+      <Image src={logo} alt="" width={40} height={40} loading="eager" class="top__logo" />
+      <span class="top__name">Wok de Jin</span>
+    </a>
+    <nav class="top__nav" aria-label="Pages">
+      {nav.map((n) => <a class="navlink" href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <a class="btn btn--call top__call" href={R.telHref}><Phone />Appeler</a>
+    <details class="menu">
+      <summary aria-label="Ouvrir le menu"><span class="menu__bars" aria-hidden="true"></span><span class="menu__txt">Menu</span></summary>
+      <nav class="menu__panel" aria-label="Pages (mobile)">
+        <a class="navlink" href={b} aria-current={page === 'accueil' ? 'page' : undefined}>Accueil</a>
+        {nav.map((n) => <a class="navlink" href={n.href} aria-current={page === n.id ? 'page' : undefined}>{n.label}</a>)}
+      </nav>
+    </details>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <footer class="resto" aria-label="Wok de Jin">
+    <div class="resto__grid">
+      <div class="resto__col">
+        <p class="resto__name">Wok de Jin</p>
+        <p>Buffet asiatique à volonté</p>
+        <address>{R.rue}<br />{R.cp} {R.commune}</address>
+        <a class="tlink tlink--light" href={R.itineraire} rel="noopener">Itinéraire sur Google Maps</a>
+      </div>
+      <div class="resto__col">
+        <p class="resto__label">Horaires</p>
+        <table class="week" aria-label="Horaires de la semaine">
+          <tbody>
+            {HORAIRES.map((h) => (
+              <tr data-day={h.js} class={h.ferme ? 'is-closed' : undefined}>
+                <th scope="row">{h.jour}</th>
+                {h.ferme ? <td colspan="2">Fermé</td> : <><td>{h.midi}</td><td>{h.soir}</td></>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="resto__col">
+        <p class="resto__label">Réserver</p>
+        <a class="resto__tel" href={R.telHref}>{R.tel}</a>
+        <a class="btn btn--call" href={R.telHref}><Phone />Appeler</a>
+        <a class="tlink tlink--light" href={R.reveillonUrl} rel="noopener">Réserver le réveillon en ligne</a>
+      </div>
+      <nav class="resto__col resto__pages" aria-label="Pages (pied)">
+        <a class="tlink tlink--light" href={b}>Accueil</a>
+        {nav.map((n) => <a class="tlink tlink--light" href={n.href}>{n.label}</a>)}
+      </nav>
+    </div>
+  </footer>
+  <KywFooter base={b} />
+  <script is:inline>
+    (function () {
+      var d = new Date().getDay();
+      document.querySelectorAll('[data-day="' + d + '"]').forEach(function (el) {
+        el.classList.add('is-today');
+        el.setAttribute('aria-current', 'date');
+      });
+      var top = document.querySelector('.top');
+      var onScroll = function () { top.classList.toggle('is-scrolled', window.scrollY > 8); };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    })();
+  </script>
+</body>
+</html>

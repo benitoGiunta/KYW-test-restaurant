@@ -1,0 +1,91 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { familles, rubriques, prix } from '../data/site.js';
+import bol from '../assets/06-plat-bol-soupe.jpg';
+import panee from '../assets/13-plat-viande-panee.jpg';
+import meringue from '../assets/07-dessert-assiette.jpg';
+const photos = {
+  bol: { src: bol, alt: 'Bol de soupe et feuilleté aux herbes sur un plateau noir, verres à vin à l’arrière' },
+  panee: { src: panee, alt: 'Viande panée dorée, salade verte et petite saucière, sur assiette blanche' },
+  meringue: { src: meringue, alt: 'Dessert meringué nappé de crème, sur assiette blanche' },
+};
+---
+<Base
+  page="carte"
+  title="La carte · Le Lodge Wépion"
+  description="La carte du Lodge Wépion avec tous ses prix : à partager, entrées, salades, viandes, tartares, burgers, poissons, pâtes Mil'pat, desserts, glaces, crêpes, boissons."
+  appel={{ titre: 'Vous avez choisi ? Gardez-vous une table.', texte: 'Un tartare, une truite d’Annevoie ou une dame blanche : réservez par téléphone ou en ligne.' }}
+>
+  <section class="tete-page tete-page--carte" aria-labelledby="titre">
+    <div class="tete-page__inner">
+      <h1 id="titre" class="titre-page">La carte du Lodge, des tartares aux crêpes</h1>
+      <p class="tete-page__chapeau">Tous les prix sont en euros. À la brasserie, une table = une addition.</p>
+    </div>
+  </section>
+
+  <nav class="rubriques" aria-label="Rubriques de la carte">
+    <ul class="rubriques__liste">
+      {rubriques.map((r) => <li><a class="rubriques__lien" href={`#${r.id}`}>{r.court}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="carte">
+    {familles.map((f) => (
+      <section class="famille" id={`famille-${f.id}`} aria-labelledby={`f-${f.id}`}>
+        <div class="famille__tete">
+          <h2 id={`f-${f.id}`} class="famille__titre">{f.titre}</h2>
+          {f.photo && (
+            <Picture src={photos[f.photo].src} formats={['avif', 'webp']} widths={[240, 360, 540]} sizes="240px" alt={photos[f.photo].alt} loading="lazy" class="famille__photo" />
+          )}
+        </div>
+        {f.rubriques.map((r) => (
+          <section class="rubrique" id={r.id} aria-labelledby={`r-${r.id}`}>
+            <h3 id={`r-${r.id}`} class="rubrique__titre">{r.titre}</h3>
+            {r.note && <p class="rubrique__note">{r.note}</p>}
+            <ul class="plats">
+              {r.plats.map((p) => (
+                <li class="plat">
+                  <p class="plat__texte"><span class="plat__nom">{p.nom}</span>{p.description && <span class="plat__desc">{p.description}</span>}</p>
+                  <span class="plat__prix">{prix(p.prix)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </section>
+    ))}
+  </div>
+
+  <script>
+    const liens = [...document.querySelectorAll<HTMLAnchorElement>('.rubriques__lien')];
+    const cibles = liens.map((l) => document.querySelector<HTMLElement>(l.hash)).filter(Boolean) as HTMLElement[];
+    const barre = document.querySelector<HTMLElement>('.rubriques__liste');
+    const activer = (id: string) => {
+      liens.forEach((l) => {
+        const actif = l.hash === '#' + id;
+        l.classList.toggle('est-actif', actif);
+        if (actif) {
+          l.setAttribute('aria-current', 'true');
+          if (barre) {
+            const g = l.offsetLeft - barre.clientWidth / 2 + l.clientWidth / 2;
+            barre.scrollTo({ left: g, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          }
+        } else l.removeAttribute('aria-current');
+      });
+    };
+    let actuel = '';
+    const maj = () => {
+      const ligne = innerHeight * 0.4;
+      let id = cibles[0]?.id || '';
+      for (const c of cibles) if (c.getBoundingClientRect().top < ligne) id = c.id;
+      if (id !== actuel) { actuel = id; activer(id); }
+    };
+    const io = new IntersectionObserver(maj, { rootMargin: '-35% 0px -60% 0px', threshold: 0 });
+    cibles.forEach((c) => io.observe(c));
+    const tete = document.querySelector('.tete-page');
+    if (tete) io.observe(tete);
+    addEventListener('scrollend', maj, { passive: true });
+    maj();
+  </script>
+</Base>
