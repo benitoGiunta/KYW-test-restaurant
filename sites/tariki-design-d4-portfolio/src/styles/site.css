@@ -1,0 +1,289 @@
+/* Tariki · D4 — « l'affiche de service ». Tokens : tokens.css (exportés de DESIGN.md). */
+:root {
+  --papier: var(--color-papier);
+  --ocre: var(--color-ocre);
+  --encre: var(--color-encre);
+  --braise: var(--color-braise);
+  --ocre-f: var(--color-ocre-fonce);
+  --gris: var(--color-gris-encre);
+  --braise-c: var(--color-braise-claire);
+  --ff: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --t: 180ms;
+  --gout: clamp(20px, 3.4vw, 48px);
+  --max: 1344px;
+  --sec: clamp(72px, 9vw, 144px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: var(--ease-out); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 140px; }
+body {
+  margin: 0; background: var(--papier); color: var(--encre);
+  font-family: var(--ff); font-size: clamp(17px, 1.25vw, 18px); line-height: 1.55;
+  font-kerning: normal; text-rendering: optimizeLegibility;
+}
+img, svg { display: block; max-width: 100%; height: auto; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-weight: 800; letter-spacing: -0.02em; }
+p { margin: 0; text-wrap: pretty; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: inherit; }
+address { font-style: normal; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.evitement { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--encre); color: var(--papier); padding: 10px 14px; }
+.evitement:focus { top: 12px; }
+:focus-visible { outline: 3px solid var(--braise); outline-offset: 3px; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.in { width: min(100% - 2 * var(--gout), var(--max)); margin-inline: auto; }
+
+/* ---------- Liens et boutons (S16 : changement mesurable, 150–300 ms) ---------- */
+.lien {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  text-decoration-color: currentColor;
+  transition: text-decoration-thickness var(--t) var(--ease-out), color var(--t) var(--ease-out), background-color var(--t) var(--ease-out);
+}
+.lien-clair { color: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; transition: text-decoration-thickness var(--t) var(--ease-out), background-color var(--t) var(--ease-out); }
+.bouton {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 22px;
+  font: 700 17px/1 var(--ff); text-decoration: none; border-radius: var(--radius-bouton);
+  transition: background-color var(--t) var(--ease-out), transform 120ms ease-out, color var(--t) var(--ease-out);
+}
+.bouton--action { background: var(--braise); color: var(--papier); }
+.bouton--encre { background: var(--encre); color: var(--papier); }
+.bouton:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .lien:hover { text-decoration-thickness: 3px; }
+  .lien-clair:hover { text-decoration-thickness: 3px; background-color: rgb(255 255 255 / .12); }
+  .bouton--action:hover { background: #8A2806; transform: translateY(-1px); }
+  .bouton--encre:hover { background: #3A352B; transform: translateY(-1px); }
+}
+
+/* ---------- En-tête (S6) ---------- */
+.entete { position: sticky; top: 0; z-index: 50; background: var(--papier); border-bottom: 1px solid transparent; transition: border-color var(--t) var(--ease-out); }
+.entete.defile { border-bottom-color: var(--encre); }
+.entete__in { width: min(100% - 2 * var(--gout), var(--max)); margin-inline: auto; display: flex; align-items: center; gap: 32px; height: 72px; }
+.entete__nom { font-weight: 800; font-size: 22px; letter-spacing: 0.08em; text-decoration: none; margin-right: auto; padding: 6px 0; background: linear-gradient(var(--ocre), var(--ocre)) 0 100% / 0 3px no-repeat; transition: background-size var(--t) var(--ease-out); }
+.entete__nav ul { display: flex; gap: 28px; }
+.entete__nav a { position: relative; text-decoration: none; font-weight: 600; font-size: 17px; padding: 8px 0; }
+.entete__nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 3px; background: var(--ocre); transform: scaleX(0); transform-origin: left; transition: transform var(--t) var(--ease-out); }
+.entete__nav a[aria-current="page"]::after { transform: scaleX(1); background: var(--encre); }
+@media (hover: hover) and (pointer: fine) {
+  .entete__nav a:hover::after { transform: scaleX(1); }
+  .entete__nom:hover { background-size: 100% 3px; }
+}
+.entete__menu { display: none; }
+.entete__menu summary { list-style: none; cursor: pointer; font-weight: 700; font-size: 16px; padding: 10px 4px; min-height: 44px; display: flex; align-items: center; }
+.entete__menu summary::-webkit-details-marker { display: none; }
+.entete__menu ul { position: absolute; right: 0; left: 0; top: 100%; background: var(--papier); border-bottom: 1px solid var(--encre); padding: 8px var(--gout) 20px; }
+.entete__menu li a { display: block; padding: 12px 0; font-weight: 700; font-size: 20px; text-decoration: none; border-bottom: 1px solid #E5E0D6; }
+@media (max-width: 760px) {
+  .entete__in { height: 60px; gap: 14px; }
+  .entete__nav { display: none; }
+  .entete__menu { display: block; }
+  .entete__nom { font-size: 19px; }
+  .entete__cta { min-height: 42px; padding: 10px 16px; font-size: 16px; }
+}
+
+/* ---------- Libellé vertical (affiche 07-carte-midi.jpg) ---------- */
+.marge { position: relative; }
+.libelle-v { position: absolute; top: 0; right: calc(-1 * var(--gout) + 6px); writing-mode: vertical-rl; font-weight: 600; font-size: 14px; letter-spacing: 0.04em; color: var(--ocre-f); }
+@media (max-width: 760px) { .libelle-v { right: -14px; font-size: 13px; } }
+
+/* ---------- Héros (S1, S4, S5, S7) ---------- */
+.heros { padding-block: clamp(28px, 4vw, 56px) clamp(48px, 6vw, 96px); }
+.heros__grille { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gout); align-items: center; }
+.heros__texte { grid-column: 1 / span 7; }
+.heros h1 { font-size: clamp(88px, 17.4vw, 250px); line-height: 0.9; letter-spacing: -0.035em; font-weight: 800; }
+.heros__chapo { margin-top: 28px; font-size: clamp(20px, 1.8vw, 26px); line-height: 1.35; max-width: 30ch; }
+.heros__actions { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.heros__tel { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.heros__tel svg { width: 20px; height: 20px; }
+.heros__type { margin-top: 40px; font-size: 15px; color: var(--gris); }
+.heros__image { grid-column: 8 / -1; }
+.heros__image .assiette { width: 100%; max-width: 560px; margin-left: auto; }
+@media (max-width: 900px) {
+  .heros__grille { grid-template-columns: 1fr; }
+  .heros__texte, .heros__image { grid-column: 1; }
+  .heros__image .assiette { max-width: 330px; margin: 28px auto 0; }
+}
+@media (max-width: 760px) {
+  .heros { padding-top: 20px; }
+  .heros h1 { font-size: 30vw; }
+  .heros__chapo { margin-top: 14px; font-size: 19px; }
+  .heros__actions { margin-top: 20px; gap: 10px 18px; }
+  .heros__type { display: none; }
+  .heros__image .assiette { max-width: 300px; margin-top: 18px; }
+}
+
+/* ---------- Titres de section ---------- */
+.titre { font-size: clamp(34px, 3.9vw, 56px); line-height: 1.02; max-width: 18ch; }
+.meta { font-size: 15px; font-weight: 600; color: var(--gris); margin-top: 14px; }
+.section { padding-block: var(--sec); }
+
+/* ---------- Plats signatures (O7) : ledger d'affiche ---------- */
+.signatures { border-top: 1px solid var(--encre); }
+.signatures__tete { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
+.ledger li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto; gap: 8px 32px; align-items: baseline; padding: 22px 0; border-top: 1px solid var(--encre); transition: border-color var(--t) var(--ease-out); }
+.ledger li:last-child { border-bottom: 1px solid var(--encre); }
+.ledger__nom { font-size: clamp(36px, 4.2vw, 60px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.ledger__desc { color: var(--gris); font-size: 18px; }
+.ledger__prix { font-size: clamp(36px, 4.2vw, 60px); font-weight: 700; line-height: 1; color: var(--braise); }
+@media (max-width: 760px) {
+  .ledger li { grid-template-columns: 1fr auto; }
+  .ledger__desc { grid-column: 1 / -1; grid-row: 2; }
+}
+.suite { margin-top: 36px; font-weight: 700; }
+
+/* ---------- Bande braises (O3) ---------- */
+.braises { background: var(--encre); color: var(--papier); }
+.braises figure { margin: 0; }
+.braises img { width: 100%; aspect-ratio: 21 / 9; min-height: 50vh; object-fit: cover; object-position: 40% 60%; }
+.braises figcaption { width: min(100% - 2 * var(--gout), var(--max)); margin-inline: auto; padding: 20px 0 24px; font-size: 18px; font-weight: 600; }
+@media (max-width: 760px) { .braises img { aspect-ratio: 4 / 5; min-height: 0; } }
+
+/* ---------- Midi (O6) ---------- */
+.midi { background: var(--ocre); }
+.midi__grille { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gout); align-items: start; }
+.midi__offres { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gout); }
+.offre { border-top: 2px solid var(--encre); padding-top: 18px; }
+.offre__prix { font-size: clamp(56px, 6vw, 88px); font-weight: 800; line-height: 0.95; color: var(--braise); letter-spacing: -0.03em; }
+.offre__nom { font-size: 24px; font-weight: 800; margin-top: 10px; }
+.offre ul { margin-top: 12px; }
+.offre li { padding: 6px 0; border-top: 1px solid rgb(23 21 15 / .25); font-size: 17px; }
+.offre li b { font-weight: 700; }
+.offre p:not(.offre__prix) { margin-top: 12px; font-size: 17px; }
+@media (max-width: 900px) { .midi__grille, .midi__offres { grid-template-columns: 1fr; } }
+
+/* ---------- Frise du chemin ---------- */
+.frise { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 48px; border-top: 2px solid var(--encre); }
+.frise li { padding: 18px 12px 0 0; position: relative; font-size: clamp(22px, 2.4vw, 34px); font-weight: 700; letter-spacing: -0.01em; }
+.frise li::before { content: ""; position: absolute; top: -9px; left: 0; width: 16px; height: 16px; background: var(--encre); border-radius: 50%; }
+.frise li:last-child::before { background: var(--braise); }
+.frise li:last-child { color: var(--braise); }
+@media (max-width: 760px) {
+  .frise { grid-template-columns: 1fr; border-top: 0; border-left: 2px solid var(--encre); margin-left: 8px; }
+  .frise li { padding: 0 0 18px 24px; }
+  .frise li::before { top: 8px; left: -9px; }
+}
+.chemin__texte { max-width: 62ch; margin-top: 32px; font-size: 19px; }
+
+/* ---------- Bande d'appel (S13, O13) ---------- */
+.appel { background: var(--braise); color: var(--papier); padding-block: clamp(64px, 8vw, 120px); }
+.appel__in { width: min(100% - 2 * var(--gout), var(--max)); margin-inline: auto; }
+.appel__phrase { font-size: clamp(28px, 3vw, 42px); line-height: 1.1; max-width: 22ch; }
+.appel__tel { display: inline-flex; align-items: center; gap: 18px; margin-top: 28px; font-size: clamp(40px, 7vw, 104px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; background: linear-gradient(currentColor, currentColor) 0 100% / 0 4px no-repeat; padding-bottom: 8px; transition: background-size var(--t) var(--ease-out); }
+.appel__tel svg { width: 0.6em; height: 0.6em; flex: none; }
+.appel__suite { margin-top: 22px; font-size: 18px; }
+@media (hover: hover) and (pointer: fine) { .appel__tel:hover { background-size: 100% 4px; } }
+@media (max-width: 760px) { .appel__tel { font-size: 11.4vw; gap: 10px; } }
+@media (min-width: 761px) { .appel__tel { font-size: clamp(64px, 7vw, 104px); } }
+
+/* ---------- Pied du restaurant (S14) ---------- */
+.pied { background: var(--ocre); color: var(--encre); padding-block: 72px 56px; }
+.pied__in { width: min(100% - 2 * var(--gout), var(--max)); margin-inline: auto; display: grid; grid-template-columns: 1.1fr 1fr 1.5fr 0.7fr; gap: 40px var(--gout); }
+.pied__marque { font-weight: 800; font-size: 40px; letter-spacing: 0.06em; line-height: 1; margin-bottom: 10px; }
+.pied__nom .bouton { margin-top: 24px; }
+.pied__titre { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 8px; }
+.pied__bloc > * + .pied__titre { margin-top: 24px; }
+.pied li { padding: 3px 0; }
+.pied .lien { display: inline-block; padding: 4px 0; }
+@media (max-width: 1000px) { .pied__in { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .pied__in { grid-template-columns: 1fr; } }
+
+/* ---------- Horaires (S12, O8) ---------- */
+.horaires { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.horaires th, .horaires td { text-align: left; padding: 7px 10px 7px 0; border-top: 1px solid rgb(23 21 15 / .3); white-space: nowrap; }
+.horaires thead th { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; border-top: 0; }
+.horaires tbody th { font-weight: 600; text-transform: capitalize; }
+.horaires .jour-court { display: none; }
+.horaires .vide { color: rgb(23 21 15 / .75); }
+.horaires .ferme { font-weight: 700; }
+.horaires .aujourdhui th, .horaires .aujourdhui td { font-weight: 800; }
+.horaires .auj { display: inline-block; margin-left: 8px; padding: 1px 7px; background: var(--braise); color: var(--papier); font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: 0.02em; border-radius: 2px; }
+.horaires--pied { font-size: 16px; }
+
+/* Grille jours × services (page infos, O8) */
+.horaires--grille { font-size: 19px; }
+.horaires--grille th, .horaires--grille td { padding: 16px 18px; border-top: 2px solid var(--papier); }
+.horaires--grille tbody td { background: #F3EDE2; }
+.horaires--grille tbody td.vide { background: #E7E0D3; color: var(--gris); }
+.horaires--grille tbody tr.est-ferme td { background: var(--encre); color: var(--papier); }
+.horaires--grille tbody tr.aujourdhui td:not(.ferme):not(.vide) { background: var(--braise); color: var(--papier); }
+@media (max-width: 600px) {
+  .horaires--grille { font-size: 17px; }
+  .horaires--grille th, .horaires--grille td { padding: 12px 10px; }
+  .horaires--grille .jour-long { display: none; }
+  .horaires--grille .jour-court { display: inline; }
+}
+
+/* ---------- Pages intérieures : en-tête typographique (S15) ---------- */
+.tete { padding-block: clamp(40px, 6vw, 88px) clamp(40px, 5vw, 72px); border-bottom: 1px solid var(--encre); }
+.tete h1 { font-size: clamp(48px, 6.6vw, 96px); line-height: 0.95; letter-spacing: -0.03em; max-width: 16ch; }
+.tete p { margin-top: 22px; font-size: clamp(19px, 1.6vw, 22px); max-width: 52ch; }
+
+/* ---------- Carte (S8, S9, S10) ---------- */
+.rubriques { position: sticky; top: 72px; z-index: 40; background: var(--papier); border-bottom: 1px solid var(--encre); }
+.rubriques ul { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; width: min(100% - 2 * var(--gout), var(--max)); margin-inline: auto; padding-block: 10px; }
+.rubriques ul::-webkit-scrollbar { display: none; }
+.rubriques a { display: block; white-space: nowrap; text-decoration: none; font-weight: 600; font-size: 16px; padding: 8px 14px; border-radius: 2px; transition: background-color var(--t) var(--ease-out), color var(--t) var(--ease-out); }
+.rubriques a.actif { background: var(--encre); color: var(--papier); }
+@media (hover: hover) and (pointer: fine) { .rubriques a:not(.actif):hover { background: var(--ocre); } }
+@media (max-width: 760px) { .rubriques { top: 60px; } .rubriques a { font-size: 15px; padding: 8px 10px; } }
+
+.carte-r { padding-block: 64px 24px; }
+.carte-r + .carte-r { border-top: 1px solid var(--encre); }
+.carte-r__tete { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+.carte-r h2 { font-size: clamp(28px, 2.8vw, 40px); line-height: 1.05; max-width: 26ch; }
+.carte-r__service { font-size: 14px; font-weight: 600; color: var(--ocre-f); white-space: nowrap; }
+.plats { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--gout) * 1.5); }
+.plat { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; padding: 16px 0; border-top: 1px solid #D9D2C4; transition: border-color var(--t) var(--ease-out); }
+.plat__nom { font-weight: 700; font-size: 19px; }
+.plat__desc { color: var(--gris); font-size: 16px; grid-column: 1; }
+.plat__prix { font-weight: 700; font-size: 19px; grid-row: 1; grid-column: 2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 1023px) { .plats { grid-template-columns: 1fr; } }
+
+/* ---------- Le chemin ---------- */
+.lignee li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 32px; padding: 22px 0; border-top: 1px solid var(--encre); }
+.lignee li:last-child { border-bottom: 1px solid var(--encre); }
+.lignee b { font-size: clamp(26px, 2.6vw, 36px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+@media (max-width: 760px) { .lignee li { grid-template-columns: 1fr; } }
+.archive { background: var(--encre); color: var(--papier); }
+.archive__grille { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gout); align-items: center; }
+.archive__plaque { background: var(--papier); padding: clamp(28px, 4vw, 56px); display: grid; place-items: center; }
+.archive__plaque img { width: min(100%, 320px); }
+.archive p { margin-top: 18px; font-size: 19px; max-width: 46ch; }
+@media (max-width: 900px) { .archive__grille { grid-template-columns: 1fr; } }
+.presse blockquote { margin: 28px 0 0; font-size: clamp(22px, 2.2vw, 30px); font-weight: 600; line-height: 1.25; max-width: 40ch; }
+
+/* ---------- Infos ---------- */
+.contact { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gout); }
+.contact__ledger { grid-column: 1 / span 7; }
+.contact__ledger li { display: grid; grid-template-columns: 150px 1fr; gap: 6px 24px; padding: 18px 0; border-top: 1px solid var(--encre); font-size: 19px; }
+.contact__ledger li:last-child { border-bottom: 1px solid var(--encre); }
+.contact__ledger .cle { font-weight: 700; }
+.contact__ledger .big { font-size: clamp(24px, 2.4vw, 32px); font-weight: 800; letter-spacing: -0.01em; }
+.contact__note { grid-column: 9 / -1; align-self: start; background: var(--ocre); padding: 28px; }
+.contact__note p + p { margin-top: 12px; }
+@media (max-width: 900px) { .contact__ledger, .contact__note { grid-column: 1 / -1; } .contact__ledger li { grid-template-columns: 1fr; } }
+.horaires-sec { background: #FFFFFF; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Correctifs mobiles (contrôle 1) */
+.pied__in > * { min-width: 0; }
+@media (max-width: 600px) {
+  .horaires .auj { display: block; margin: 4px 0 0; width: max-content; }
+  .horaires--pied .jour-long { display: none; }
+  .horaires--pied .jour-court { display: inline; }
+}
+@media (max-width: 760px) { .appel__tel { font-size: 9.4vw; } }
+@media (max-width: 600px) {
+  .horaires--grille th, .horaires--grille td { padding: 11px 6px; }
+  .horaires--grille { font-size: 16px; }
+}

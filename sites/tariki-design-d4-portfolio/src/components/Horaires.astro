@@ -1,0 +1,37 @@
+---
+import { semaine } from '../data/site';
+interface Props { variante?: 'grille' | 'pied'; id?: string }
+const { variante = 'grille', id } = Astro.props;
+---
+<table class={`horaires horaires--${variante}`} id={id}>
+  <caption class="sr-only">Horaires d'ouverture de Tariki, du lundi au dimanche</caption>
+  <thead>
+    <tr><th scope="col">Jour</th><th scope="col">Midi</th><th scope="col">Soir</th></tr>
+  </thead>
+  <tbody>
+    {semaine.map((j) => (
+      <tr data-jour={j.num} class={j.ferme ? 'est-ferme' : ''}>
+        <th scope="row"><span class="jour-long">{j.jour}</span><span class="jour-court" aria-hidden="true">{j.court}</span></th>
+        {j.ferme ? (
+          <td colspan="2" class="ferme">Fermé</td>
+        ) : (
+          <>
+            <td class={j.midi ? '' : 'vide'}>{j.midi ?? '—'}{!j.midi && <span class="sr-only">pas de service</span>}</td>
+            <td>{j.soir ?? '—'}</td>
+          </>
+        )}
+      </tr>
+    ))}
+  </tbody>
+</table>
+<script is:inline>
+  (function () {
+    var d = new Date().getDay();
+    document.querySelectorAll('.horaires tr[data-jour="' + d + '"]').forEach(function (tr) {
+      tr.classList.add('aujourdhui');
+      tr.setAttribute('aria-current', 'date');
+      var th = tr.querySelector('th');
+      if (th && !th.querySelector('.auj')) { var s = document.createElement('span'); s.className = 'auj'; s.textContent = "aujourd'hui"; th.appendChild(s); }
+    });
+  })();
+</script>
