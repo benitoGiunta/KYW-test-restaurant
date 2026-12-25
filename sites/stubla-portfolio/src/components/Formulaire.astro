@@ -1,0 +1,61 @@
+---
+// Aucun envoi serveur : le message est préparé dans la messagerie du visiteur. Sans JS, le bouton reste inactif.
+import { cabinet, matieres, portes, publics, telHref, type Public } from '../data/site';
+interface Props { public?: Public }
+const { public: preset } = Astro.props;
+---
+<form class="form" data-qualif data-tel={cabinet.telephone} action={`mailto:${cabinet.email}`} method="post">
+  <fieldset>
+    <legend>Votre demande concerne</legend>
+    {publics.map((p) => <label class="choix"><input type="radio" name="public" value={portes[p].libelle} data-public={p} checked={preset === p} />{p === 'patrimoine' ? 'Un patrimoine' : 'Une entreprise'}</label>)}
+  </fieldset>
+  <label class="champ">Matière
+    <select name="matiere" required>
+      <option value="">Choisir une matière</option>
+      {matieres.map((m) => <option value={m.nom} data-id={m.id}>{m.nom}</option>)}
+      <option value="Autre ou je ne sais pas">Autre ou je ne sais pas</option>
+    </select>
+  </label>
+  <label class="champ">Nom<input type="text" name="nom" autocomplete="family-name" required /></label>
+  <label class="champ">Prénom<input type="text" name="prenom" autocomplete="given-name" /></label>
+  <label class="champ">Téléphone<input type="tel" name="telephone" autocomplete="tel" /></label>
+  <label class="champ">Message<textarea name="message" rows="5"></textarea></label>
+  <p class="avertissement">N’indiquez pas ici d’informations confidentielles : décrivez brièvement l’objet de votre demande, le cabinet vous recontacte.</p>
+  <button type="submit" class="btn btn--plein" disabled>Préparer mon message</button>
+  <p class="muted">Le message s’ouvre dans votre messagerie, adressé à {cabinet.email}. Vous l’envoyez vous-même.</p>
+  <p class="form__etat" role="status" data-etat-form></p>
+  <noscript><p>Sans JavaScript, appelez le <a class="link" href={telHref()}>{cabinet.telephone}</a> ou écrivez à <a class="link" href={`mailto:${cabinet.email}`}>{cabinet.email}</a>.</p></noscript>
+</form>
+<script>
+  function preparer() {
+    const form = document.querySelector<HTMLFormElement>('form[data-qualif]');
+    if (!form || form.dataset.pret) return;
+    form.dataset.pret = '1';
+    const q = new URLSearchParams(location.search);
+    const radio = form.querySelector<HTMLInputElement>(`[data-public="${q.get('public')}"]`);
+    if (radio) radio.checked = true;
+    // Les deux faces du site : le formulaire prend celle du public choisi.
+    const face = () => {
+      const p = form.querySelector<HTMLInputElement>('input[name="public"]:checked')?.dataset.public;
+      if (!p) return;
+      form.classList.remove('face--patrimoine', 'face--entreprise');
+      form.classList.add(`face--${p}`);
+      form.dataset.face = p;
+    };
+    form.addEventListener('change', face);
+    face();
+    const select = form.querySelector<HTMLSelectElement>('select[name="matiere"]')!;
+    const option = select.querySelector<HTMLOptionElement>(`[data-id="${q.get('matiere')}"]`);
+    if (option) select.value = option.value;
+    form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled = false;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const v = (n: string) => String(d.get(n) ?? '').trim();
+      const corps = [`Demande : ${v('public') || 'non précisée'}`, `Matière : ${v('matiere')}`, `Nom : ${v('nom')} ${v('prenom')}`, `Téléphone : ${v('telephone')}`, '', v('message')].join('\n');
+      form.querySelector('[data-etat-form]')!.textContent = `Si votre messagerie ne s’ouvre pas, écrivez à ${form.getAttribute('action')!.slice(7)} ou appelez le ${form.dataset.tel}.`;
+      location.href = `${form.getAttribute('action')}?subject=${encodeURIComponent(`Demande, ${v('matiere')}`)}&body=${encodeURIComponent(corps)}`;
+    });
+  }
+  document.addEventListener('astro:page-load', preparer);
+</script>

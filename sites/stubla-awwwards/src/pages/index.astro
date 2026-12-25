@@ -1,0 +1,52 @@
+---
+import { Image, Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { cabinet, avocats, matieres } from '../data/site';
+import { u } from '../lib/url';
+import moulures from '../assets/photos/09-moulures.jpg';
+import p1 from '../assets/photos/02-portrait-fatmir-stubla.png';
+import p2 from '../assets/photos/03-portrait-florence-urbain.png';
+const portraits = [p1, p2];
+---
+<Base titre="Avocats fiscalistes à Namur" description="Cabinet d’avocats STUBLA à Namur : droit fiscal et droit patrimonial, en conseil et en contentieux. Téléphone 081 85 62 32, rendez-vous.">
+  <section class="hero wrap">
+    <div class="moulure">
+      <div class="hero__texte"><h1>Droit fiscal et droit patrimonial, à Namur.</h1></div>
+      <div class="hero__bas">
+        <p>{cabinet.presentation} Conseil et contentieux, pour les entreprises, actionnaires, dirigeants d’entreprise, investisseurs, héritiers et légataires.</p>
+      </div>
+      <div class="hero__actions actions">
+        <a class="bouton" href={u('rendez-vous/')}>Prendre rendez-vous</a>
+        <a class="bouton bouton--creux" href={cabinet.telHref}>Appeler le cabinet</a>
+      </div>
+    </div>
+    <figure class="mur"><Picture src={moulures} alt="" formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1400, 2000]} sizes="100vw" loading="eager" /></figure>
+  </section>
+
+  <section class="bloc wrap" aria-labelledby="m">
+    <div class="tete">
+      <h2 id="m" data-split="lines">Les matières</h2>
+    </div>
+    <ul class="lambris">
+      {matieres.map((m) => (
+        <li><a class="moulure" href={u(`matieres/#${m.id}`)}><h3>{m.nom}</h3><span>{m.situations.slice(0, 2).map((s, i) => (i ? s.charAt(0).toLowerCase() + s.slice(1) : s)).join(', ') || avocats.find((a) => a.id === m.avocats[0][0])!.court}</span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="bloc wrap" aria-labelledby="a">
+    <div class="tete">
+      <h2 id="a" data-split="lines">Les avocats</h2>
+    </div>
+    <div class="duo">
+      {avocats.map((a, i) => (
+        <article class="moulure fiche">
+          <Image class="medaillon" src={portraits[i]} alt={`Portrait de ${a.nom}`} widths={[320, 544, 800]} sizes="17rem" />
+          <h3>{a.nom}</h3>
+          <p>{a.titre}, {a.barreau}</p>
+          <a class="lien" href={u(`cabinet/#${a.id}`)}>La fiche de {a.court}</a>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

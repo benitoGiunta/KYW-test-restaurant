@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import TetePage from '../components/TetePage.astro';
+import { t, phrase } from '../data/site';
+import brut from '../data/vie-privee.txt?raw';
+const lignes = brut.trim().split('\n').map((l) => ({ l: /^\d+\. /.test(l) || (l === l.toUpperCase() && /[A-Z]/.test(l)) ? t(phrase(l)) : t(l), h2: /^\d+\. [A-ZÀ-Ü ’,-]{8,}/.test(l) }));
+// Les « ➢ » du texte source deviennent des listes, mots inchangés.
+const liste = (l: string) => {
+  const blocs: { li: boolean; x: string }[] = [];
+  l.split(/\s*➢\s*/).forEach((bout, i) => {
+    const [tete, ...suite] = bout.trim().split(/(?<=[.\wé]) (?=Pour des raisons de sécurité|En l’absence de décision|Nous ne manquerons)/);
+    if (tete) blocs.push({ li: i > 0 && !/:$/.test(tete), x: tete });
+    if (suite.length) blocs.push({ li: false, x: suite.join(' ') });
+  });
+  const groupes: { li: boolean; x: string[] }[] = [];
+  blocs.forEach((b) => { const d = groupes.at(-1); if (b.li && d?.li) d.x.push(b.x); else groupes.push({ li: b.li, x: [b.x] }); });
+  return groupes;
+};
+---
+<Base titre="Vie privée, cabinet d’avocats STUBLA" description="Politique de protection des données à caractère personnel du cabinet STUBLA." path="vie-privee/">
+  <TetePage titre="Politique de protection des données" />
+  <div class="container bloc prose">
+    {lignes.map((x) => (x.h2 ? <h2>{x.l.split(/(\S+-t-il)/).map((m, i) => (i % 2 ? <span style="white-space:nowrap">{m}</span> : m))}</h2> : x.l.includes('➢') ? liste(x.l).map((g) => (g.li ? <ul class="puces">{g.x.map((i) => <li>{i}</li>)}</ul> : <p>{g.x[0]}</p>)) : <p>{x.l}</p>))}
+  </div>
+</Base>

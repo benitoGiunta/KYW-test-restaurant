@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Seuil from '../components/Seuil.astro';
+import Formulaire from '../components/Formulaire.astro';
+import { portes, publics, matiere, pageFormulaire, type Public } from '../data/site';
+import { u } from '../lib/url';
+export function getStaticPaths() {
+  return publics.map((p) => ({ params: { porte: portes[p].slug }, props: { public: p } }));
+}
+interface Props { public: Public }
+const p = Astro.props.public;
+const autre: Public = p === 'patrimoine' ? 'entreprise' : 'patrimoine';
+const porte = portes[p];
+---
+<Base title={porte.titre.join(' ')} description={porte.intro} parcours={p}>
+  <Seuil etiquette={porte.libelle} gauche={p} droite={autre} part={66} pile secondaire="droite">
+    <div slot="gauche" class="stack">
+      <h1 class="t-xl">{porte.titre.join(' ')}</h1>
+      <p class="lead">{porte.intro}</p>
+      <a class="btn btn--plein" href={u(pageFormulaire) + `?public=${p}`}>Écrire au cabinet</a>
+    </div>
+    <div slot="droite"><a class="seuil__porte" href={u(`/${portes[autre].slug}/`)}>Voir le {portes[autre].cote}</a></div>
+  </Seuil>
+  <section class="section" aria-labelledby="matieres">
+    <div class="wrap stack">
+      <h2 class="t-l" id="matieres">Matières</h2>
+      <ul class="rangees">
+        {porte.matieres.map((id) => (
+          <li class="rangee rangee--deux" data-reveal="up">
+            <h3 class="t-m"><a href={u(`/matieres/${id}/`)}>{matiere(id).nom}</a></h3>
+            <p class="muted">{matiere(id).resume}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="ecrire">
+    <div class="wrap grid12">
+      <div class="c4 stack"><h2 class="t-l" id="ecrire">Écrire au cabinet</h2></div>
+      <div class="c8"><Formulaire public={p} /></div>
+    </div>
+  </section>
+</Base>

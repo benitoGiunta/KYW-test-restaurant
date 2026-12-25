@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { cabinet, avocats, matieres, groupes } from '../data/site';
+import { u } from '../lib/url';
+const qui = (id: string) => avocats.find((a) => a.id === id)!;
+---
+<Base titre="Matières" description="Fiscalité immobilière, planification successorale, TVA, contentieux fiscal, restructuration et transmission : les matières du cabinet STUBLA.">
+  <section class="titre-page wrap">
+    <h1>Les matières</h1>
+    <p>{cabinet.mission}</p>
+    <ul class="index">{matieres.map((m) => <li><a href={`#${m.id}`}>{m.nom}</a></li>)}</ul>
+  </section>
+  {groupes.map((g) => (
+    <section class="bloc wrap" aria-labelledby={`g-${g.id}`}>
+      <div class="tete"><h2 id={`g-${g.id}`} data-split="lines">{g.nom}</h2></div>
+      {matieres.filter((m) => m.groupe === g.id).map((m) => (
+        <article class="moulure matiere" id={m.id}>
+          {g.id !== 'civil' && <h3>{m.nom}</h3>}
+          {m.texte && <p>{m.texte}</p>}
+          {m.situations.length > 0 && <ul>{m.situations.map((s) => <li>{s}</li>)}</ul>}
+          {m.id === 'transmission' && <p class="prose"><a href={cabinet.chequesEntreprises} rel="noopener">La fiche du cabinet sur chèques-entreprises.be</a></p>}
+          {m.avocats.length > 0 && (
+            <div class="qui">
+              <ul>{m.avocats.map(([id, mots]) => <li><a class="lien" href={u(`cabinet/#${id}`)}>{qui(id).nom}</a>{`\u00a0: ${mots.charAt(0).toLowerCase()}${mots.slice(1)}`}</li>)}</ul>
+            </div>
+          )}
+        </article>
+      ))}
+    </section>
+  ))}
+</Base>

@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Couture from '../components/Couture.astro';
+import Equipe from '../components/Equipe.astro';
+import Photo from '../components/Photo.astro';
+import { cabinet, portes, publics, matiere, conferences, dateLongue, pageFormulaire } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base>
+  <Couture />
+  <section class="section face--patrimoine" aria-labelledby="mission">
+    <div class="wrap grid12">
+      <div class="c4 stack">
+        <h2 class="t-l" id="mission">Droit fiscal et droit patrimonial</h2>
+        <p>{cabinet.mission}</p>
+        <a class="link" href={u(pageFormulaire)}>Écrire au cabinet</a>
+      </div>
+      <figure class="c8 photo"><Photo src="photos/table-de-travail.webp" alt="Une personne en costume lit un document à son bureau, devant des boiseries blanches." /></figure>
+    </div>
+  </section>
+  {publics.map((p) => (
+    <section class:list={['section', `face--${p}`]} aria-labelledby={`parcours-${p}`}>
+      <div class="wrap grid12">
+        <div class="c4 stack">
+          <h2 class="t-l" id={`parcours-${p}`}>{portes[p].titre.join(' ')}</h2>
+          <p class="muted">{portes[p].intro}</p>
+          <a class="btn" href={u(`/${portes[p].slug}/`)}>Voir le {portes[p].cote}</a>
+        </div>
+        <ul class="c8 rangees">
+          {portes[p].matieres.slice(0, p === 'patrimoine' ? 3 : 2).map((id) => (
+            <li class="rangee rangee--simple" data-reveal="up">
+              <h3 class="t-m"><a href={u(`/matieres/${id}/`)}>{matiere(id).nom}</a></h3>
+              <p class="muted">{matiere(id).resume}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+  <section class="section face--patrimoine" aria-labelledby="equipe">
+    <div class="wrap stack">
+      <h2 class="t-l" id="equipe">La même équipe derrière les deux portes</h2>
+      <Equipe />
+    </div>
+  </section>
+  <section class="section face--patrimoine" aria-labelledby="conf" style="border-top: 1px solid var(--c-line)">
+    <div class="wrap grid12">
+      <div class="c4 stack">
+        <h2 class="t-l" id="conf">Conférences et interventions</h2>
+        <a class="link" href={u('/conferences/')}>Toute la liste</a>
+      </div>
+      <ul class="c8 rangees">
+        {conferences.slice(0, 3).map((c) => (
+          <li class="rangee rangee--simple"><p class="muted">{dateLongue(c.date)}</p><p>{c.titre}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
