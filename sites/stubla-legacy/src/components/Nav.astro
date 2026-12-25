@@ -1,0 +1,25 @@
+---
+import { u, nav, tel, cabinet } from '../data/site';
+const { path } = Astro.props;
+---
+<header class="head">
+  <div class="container head__in">
+    <a class="head__marque" href={u()}><img src={u('photos/logo-360.webp')} width="360" height="89" alt={cabinet} /></a>
+    <nav class="nav" id="menu" popover aria-label="Pages du site">
+      {nav.map(([href, label]) => <a href={u(href)} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+    </nav>
+    <div class="head__actions">
+      <a class="head__tel" href={tel.href}><span class="head__num">{tel.txt}</span><span class="head__appel">Appeler</span></a>
+      <button class="head__menu" type="button" popovertarget="menu">Menu</button>
+    </div>
+  </div>
+</header>
+<script>
+  // Le Popover ouvre, ferme (Échap, clic à côté) sans script ; ici : état annoncé et fermeture au passage au bureau.
+  const menu = document.getElementById('menu') as HTMLElement;
+  const bouton = document.querySelector('.head__menu') as HTMLButtonElement;
+  bouton.setAttribute('aria-expanded', 'false');
+  menu.addEventListener('toggle', (e) => bouton.setAttribute('aria-expanded', String((e as ToggleEvent).newState === 'open')));
+  menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a') && menu.matches(':popover-open')) menu.hidePopover(); });
+  matchMedia('(min-width: 72rem)').addEventListener('change', (m) => { if (m.matches && menu.matches(':popover-open')) menu.hidePopover(); });
+</script>

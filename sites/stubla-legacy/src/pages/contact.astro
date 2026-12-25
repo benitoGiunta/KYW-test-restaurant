@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import TetePage from '../components/TetePage.astro';
+import { u, t, adresse, tel, email, itineraire, liens } from '../data/site';
+---
+<Base titre="Contact : STUBLA, avenue Reine Astrid à Namur" description="Téléphone, e-mail, adresse et honoraires du cabinet d’avocats STUBLA à Namur." path="contact/">
+  <TetePage titre="Contact"><p class="lead">Nous traiterons votre demande avec diligence et confidentialité.</p></TetePage>
+  <div class="container bloc duo">
+    <section id="formulaire" aria-labelledby="h-form">
+      <h2 id="h-form">Écrire au cabinet</h2>
+      <form class="form" id="f-contact" method="post" action={`mailto:${email}`} data-endpoint="" data-mail={email}>
+        <div class="champ">
+          <label for="nom">Nom <span>(obligatoire)</span></label>
+          <input id="nom" name="nom" autocomplete="family-name" required aria-describedby="nom-aide" />
+          <p class="champ__aide" id="nom-aide" aria-live="polite"></p>
+        </div>
+        <div class="champ">
+          <label for="prenom">Prénom</label>
+          <input id="prenom" name="prenom" autocomplete="given-name" aria-describedby="prenom-aide" />
+          <p class="champ__aide" id="prenom-aide" aria-live="polite"></p>
+        </div>
+        <div class="champ">
+          <label for="email">Adresse e-mail <span>(obligatoire)</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-aide" />
+          <p class="champ__aide" id="email-aide" aria-live="polite"></p>
+        </div>
+        <div class="champ">
+          <label for="telephone">Téléphone</label>
+          <input id="telephone" name="telephone" type="tel" autocomplete="tel" aria-describedby="telephone-aide" />
+          <p class="champ__aide" id="telephone-aide" aria-live="polite"></p>
+        </div>
+        <div class="champ">
+          <label for="message">Objet de votre demande <span>(obligatoire)</span></label>
+          <textarea id="message" name="message" rows="5" required aria-describedby="message-aide"></textarea>
+          <p class="champ__aide" id="message-aide" aria-live="polite"></p>
+        </div>
+        <p class="form__garde">{t('Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.')}</p>
+        <button class="btn btn--plein" type="submit" disabled>Préparer l’e-mail</button>
+        <noscript><p>{t('Sans JavaScript, contactez le cabinet directement :')} <a href={tel.href}>{tel.txt}</a> ou <a href={`mailto:${email}`}>{email}</a>.</p></noscript>
+      </form>
+    </section>
+    <div class="prose">
+      <address class="cadre hero__coord">
+        {adresse.rue}<br />{adresse.cp} {adresse.ville}<br />
+        <a class="seul" href={tel.href}>{tel.txt}</a><br />
+        <a class="seul" href={`mailto:${email}`}>{email}</a><br />
+        <a class="seul" href={itineraire}>Itinéraire</a>
+      </address>
+      <figure class="image-large"><img src={u('photos/bureau-large-800.webp')} srcset={`${u('photos/bureau-large-800.webp')} 800w, ${u('photos/bureau-large-1400.webp')} 1400w`} sizes="(min-width: 60rem) 40vw, 100vw" width="1400" height="724" alt="Bureau du cabinet en grand angle : parquet, lustre et murs à moulures" /></figure>
+    </div>
+  </div>
+  <section class="bloc bloc--teinte" id="honoraires" aria-labelledby="h-hon">
+    <div class="container prose">
+      <h2 id="h-hon">Honoraires</h2>
+      <p>Au début de sa mission, l’avocat vous informe clairement du mode de calcul de ses honoraires et des frais éventuels. Il privilégie une formule forfaitaire ; les prestations peuvent aussi être facturées au montant horaire de base, fixé au début de la mission et actualisé périodiquement, avec information du client.</p>
+      <p>{t('Ce montant peut être ajusté à la hausse ou à la baisse selon notamment l’importance de l’affaire et l’urgence du dossier, avec un coefficient correcteur de 50 % au maximum. Le montant est notamment majoré en cas de demande d’intervention en urgence. Sont urgentes notamment les prestations après 19 heures, le week-end ou demandant une disponibilité immédiate.')}</p>
+      <p>{t('En complément de ces honoraires : à la clôture du dossier, en cas de succès complet ou partiel dans un litige, l’état de frais et honoraires est augmenté d’un honoraire sur résultat, sur base des montants récupérés ou des dettes évitées, en principal et intérêts, majorés des amendes, pénalités ou accroissements. La formule et le taux sont fixés au début de la mission.')}</p>
+      <p>{t('Les frais sont facturés par un forfait de 10 % des honoraires. Ils couvrent notamment les frais de fonctionnement du cabinet de l’avocat, l’ouverture, la gestion et la clôture du dossier, la dactylographie et l’envoi de courriers, le fax, l’e-mail, la téléphonie, les photocopies, les frais de déplacement et de parking. Les débours (notamment droits de greffe, frais d’huissier, traducteur juré, expert-conseil) sont facturés en plus. Des provisions sont demandées en cours de dossier et un état définitif est dressé à la clôture.')}</p>
+      <p>L’avocat vous demande si une assurance protection juridique, un groupement ou un syndicat peut intervenir. Vous restez personnellement tenu au paiement de ce que ce tiers ne prend pas en charge.</p>
+      <p><a class="seul" href={u('conditions-generales/')}>Texte complet des conditions générales</a></p>
+      <p><a class="seul" href={liens.aide}>Aide juridique : conditions sur avocats.be</a></p>
+    </div>
+  </section>
+  <script>
+    // Aucun envoi par le site : le script compose un e-mail dans la messagerie du visiteur.
+    const f = document.getElementById('f-contact') as HTMLFormElement;
+    const b = f.querySelector('button') as HTMLButtonElement;
+    type Champ = HTMLInputElement | HTMLTextAreaElement;
+    const champs = [...f.querySelectorAll<Champ>('input, textarea')];
+    const manque: Record<string, string> = {
+      nom: 'Indiquez votre nom.',
+      email: 'Indiquez votre adresse e-mail pour que le cabinet puisse vous répondre.',
+      message: 'Décrivez brièvement l’objet de votre demande.',
+    };
+    const verifie = (c: Champ) => {
+      const vide = c.required && !c.value.trim();
+      const faux = !vide && c.type === 'email' && c.value !== '' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.value.trim());
+      const aide = document.getElementById(`${c.id}-aide`) as HTMLElement;
+      aide.textContent = vide ? manque[c.name] : faux ? 'Cette adresse est incomplète\u00a0: vérifiez le signe @ et le nom de domaine.' : '';
+      c.setAttribute('aria-invalid', String(vide || faux));
+      return !(vide || faux);
+    };
+    const touches = new Set<Champ>();
+    champs.forEach((c) => {
+      c.addEventListener('blur', () => { if (c.value !== '' || touches.has(c)) { touches.add(c); verifie(c); } });
+      c.addEventListener('input', () => { if (touches.has(c)) verifie(c); });
+    });
+    f.noValidate = true;
+    b.disabled = false;
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      champs.forEach((c) => touches.add(c));
+      const faux = champs.filter((c) => !verifie(c));
+      if (faux.length) { faux[0].focus(); return; }
+      const d = new FormData(f);
+      const corps = [`Nom : ${d.get('nom')}`, `Prénom : ${d.get('prenom')}`, `E-mail : ${d.get('email')}`, `Téléphone : ${d.get('telephone')}`, '', String(d.get('message'))].join('\r\n');
+      location.href = `mailto:${f.dataset.mail}?subject=${encodeURIComponent('Demande de contact')}&body=${encodeURIComponent(corps)}`;
+    });
+  </script>
+</Base>

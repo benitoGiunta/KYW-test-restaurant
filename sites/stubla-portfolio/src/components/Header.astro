@@ -1,0 +1,59 @@
+---
+import { cabinet, portes, publics, adresseLigne, telHref, itineraire, pageFormulaire, type Public } from '../data/site';
+import { u } from '../lib/url';
+interface Props { parcours?: Public }
+const { parcours } = Astro.props;
+const liens = [
+  { href: u('/patrimoine/'), label: 'Patrimoine' },
+  { href: u('/entreprise/'), label: 'Entreprise' },
+  { href: u('/avocats/'), label: 'Avocats' },
+  { href: u('/conferences/'), label: 'Conférences' },
+  { href: u('/honoraires/'), label: 'Honoraires' },
+  { href: u('/contact/'), label: 'Contact' },
+];
+const ici = Astro.url.pathname.replace(/\/+$/, '');
+const courant = (href: string) => (href.replace(/\/+$/, '') === ici ? 'page' : undefined);
+const cta = u(pageFormulaire) + (parcours ? `?public=${parcours}` : '');
+const face = parcours ? `face--${parcours}` : 'face--patrimoine';
+---
+<div class="coordonnees">
+  <a href={itineraire} rel="noopener">{adresseLigne()}</a>
+  <a href={telHref()}>{cabinet.telephone}</a>
+</div>
+<header class:list={['entete', face]}>
+  <div class="entete__in">
+    <a class="marque" href={u('/')}>STUBLA{' '}<small>Avocats à Namur</small></a>
+    <nav class="entete__nav" aria-label="Navigation principale">
+      {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+    </nav>
+    <a class="btn btn--plein entete__cta" href={cta}>Écrire<span class="sr-only"> au cabinet</span></a>
+    <details class="menu">
+      <summary>Menu</summary>
+      <nav class="menu__panneau" aria-label="Menu">
+        {liens.map((l) => <a href={l.href} aria-current={courant(l.href)}>{l.label}</a>)}
+        <a href={cta}>Écrire au cabinet</a>
+        <div class="bascule" role="group" aria-label="Changer de parcours">
+          {publics.map((p) => <a href={u(`/${portes[p].slug}/`)} aria-current={p === parcours ? 'true' : undefined}>{portes[p].libelle}</a>)}
+        </div>
+      </nav>
+    </details>
+  </div>
+</header>
+<script>
+  const ouvert = () => document.querySelector<HTMLDetailsElement>('details.menu[open]');
+  document.addEventListener('click', (e) => {
+    const m = ouvert();
+    const t = e.target as Element;
+    if (m && (!m.contains(t) || t.closest('a'))) m.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    const m = ouvert();
+    if (e.key !== 'Escape' || !m) return;
+    m.open = false;
+    m.querySelector('summary')?.focus();
+  });
+  document.addEventListener('focusin', (e) => {
+    const m = ouvert();
+    if (m && !m.contains(e.target as Node)) m.open = false;
+  });
+</script>

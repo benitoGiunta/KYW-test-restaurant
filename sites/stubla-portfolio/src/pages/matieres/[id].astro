@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { matieres, avocat, portes, publics, pageFormulaire, type Matiere } from '../../data/site';
+import { u } from '../../lib/url';
+export function getStaticPaths() {
+  return matieres.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+interface Props { m: Matiere }
+const { m } = Astro.props;
+const cotes = publics.filter((p) => portes[p].matieres.includes(m.id));
+---
+<Base title={m.nom} description={m.resume}>
+  <section class="section face--entreprise">
+    <div class="wrap stack">
+      <p class="muted">{cotes.map((p, i) => <>{i > 0 && ' · '}<a class="link" href={u(`/${portes[p].slug}/`)}>{portes[p].libelle}</a></>)}</p>
+      <h1 class="t-xl">{m.nom}</h1>
+      <p class="lead">{m.resume}</p>
+      <a class="btn btn--plein" href={u(pageFormulaire) + `?matiere=${m.id}`}>Écrire au cabinet</a>
+    </div>
+  </section>
+  {m.situations.length > 0 && (
+    <section class="section" aria-labelledby="domaine">
+      <div class="wrap grid12">
+        <div class="c4"><h2 class="t-l" id="domaine">Dans cette matière</h2></div>
+        <div class="c8 stack">
+          <ul class="rangees">{m.situations.map((s) => <li class="rangee rangee--simple"><p class="t-m">{s}</p></li>)}</ul>
+          {m.note && <p>{m.note}</p>}
+        </div>
+      </div>
+    </section>
+  )}
+  {m.avocats.length > 0 && (
+    <section class="section" aria-labelledby="avocats" style="border-top: 1px solid var(--c-line)">
+      <div class="wrap grid12">
+        <div class="c4"><h2 class="t-l" id="avocats">Avocats concernés</h2></div>
+        <ul class="c8 cartes liste-nue">
+          {m.avocats.map(({ id, mots }) => (
+            <li class="carte">
+              <div class="vignette"><Photo src={avocat(id).photo} alt="" /></div>
+              <h3 class="t-m"><a class="link" href={u(`/avocats/#${id}`)}>Me {avocat(id).prenomNom}</a></h3>
+              <p class="muted">{mots[0].toUpperCase() + mots.slice(1)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

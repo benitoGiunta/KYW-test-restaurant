@@ -1,0 +1,56 @@
+---
+import { Image, Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { cabinet, avocats, conferences, dateFr } from '../data/site';
+import travail from '../assets/photos/05-photo-stubla.jpg';
+import p1 from '../assets/photos/02-portrait-fatmir-stubla.png';
+import p2 from '../assets/photos/03-portrait-florence-urbain.png';
+const portraits = [p1, p2];
+---
+<Base titre="Le cabinet et ses avocats" description="Fatmir Stubla et Florence Urbain, avocats fiscalistes à Namur : matières, formation, langue de travail et coordonnées du cabinet STUBLA.">
+  <section class="titre-page wrap">
+    <h1>Le cabinet</h1>
+    <p>{cabinet.presentation} {cabinet.mission}</p>
+  </section>
+  <section class="bloc wrap">
+    <figure class="moulure photo">
+      <Picture src={travail} alt="Au cabinet, un homme en costume lit un document à son bureau, devant des boiseries blanches" formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1400, 2000]} sizes="(min-width: 90rem) 82rem, 92vw" loading="eager" />
+    </figure>
+  </section>
+  <section class="bloc wrap" aria-labelledby="av">
+    <div class="tete"><h2 id="av" data-split="lines">Les avocats</h2></div>
+    <div class="duo">
+      {avocats.map((a, i) => (
+        <article class="moulure fiche" id={a.id}>
+          <Image class="medaillon" src={portraits[i]} alt={`Portrait de ${a.nom}`} widths={[320, 544, 800]} sizes="17rem" />
+          <h3>{a.nom}</h3>
+          <p>{a.titre}, {a.barreau}. Langue&nbsp;: {a.langues.toLowerCase()}.</p>
+          {a.textes.map((t) => <p>{t}</p>)}
+          <h4>Matières</h4>
+          <ul>{a.matieres.map((m) => <li>{m}</li>)}</ul>
+          {a.preferentielles.length > 0 && <h4>Matières préférentielles</h4>}
+          {a.preferentielles.length > 0 && <ul>{a.preferentielles.map((m) => <li>{m}</li>)}</ul>}
+          {a.agrement && <p>{a.agrement}</p>}
+          <h4>Formation</h4>
+          <ul>{a.formation.map((f) => <li>{f}</li>)}</ul>
+          {a.aideJuridique && <p class="prose"><span>{a.court} accepte l’aide juridique. <a href="https://avocats.be/aide-juridique" rel="noopener">Conditions sur avocats.be</a></span></p>}
+          <p><a class="lien" href={`mailto:${a.email}`}>{a.email}</a></p>
+          <p><a class="lien" href={a.linkedin} rel="noopener">{a.court} sur LinkedIn</a></p>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section class="bloc wrap" aria-labelledby="conf">
+    <div class="tete"><h2 id="conf" data-split="lines">Conférences et interventions</h2></div>
+    <ul class="registre">
+      {conferences.map(([d, t]) => <li><time datetime={d}>{dateFr(d)}</time><span>{t}</span></li>)}
+    </ul>
+  </section>
+  <section class="bloc wrap" aria-labelledby="rec">
+    <div class="tete">
+      <h2 id="rec" data-split="lines">Recrutement</h2>
+      <p>Le cabinet recrute un avocat ou un juriste en droit fiscal. Envoyez votre candidature par e-mail.</p>
+      <p><a class="lien" href={`mailto:${cabinet.email}`}>{cabinet.email}</a></p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,57 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { cabinet } from '../data/site';
+import bureau from '../assets/photos/07-contact.jpg';
+---
+<Base titre="Rendez-vous et contact" description="Prendre rendez-vous au cabinet STUBLA : 081 85 62 32, fs@stubla.law, Avenue Reine Astrid 61, boîte 1A, 5000 Namur.">
+  <section class="titre-page wrap">
+    <h1>Prendre rendez-vous</h1>
+    <p>Appelez le cabinet ou écrivez-lui. Votre demande est traitée avec diligence et confidentialité.</p>
+    <div class="actions">
+      <a class="bouton" href={cabinet.telHref}>{cabinet.telAff}</a>
+      <a class="bouton bouton--creux" href={`mailto:${cabinet.email}`}>{cabinet.email}</a>
+    </div>
+  </section>
+  <section class="bloc wrap paire">
+    <div class="prose">
+      <h2 data-split="lines">Venir au cabinet</h2>
+      <address>{cabinet.rue}<br />{cabinet.ville}</address>
+      <p><a href={cabinet.plan} rel="noopener">Voir l’adresse sur un plan</a></p>
+    </div>
+    <figure class="moulure photo">
+      <Picture src={bureau} alt="Un bureau du cabinet : moulures blanches, table en verre, fauteuils et parquet" formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 960, 1070]} sizes="(min-width: 62rem) 52vw, 92vw" />
+    </figure>
+  </section>
+  <section class="bloc wrap" aria-labelledby="f">
+    <div class="tete">
+      <h2 id="f" data-split="lines">Écrire au cabinet</h2>
+    </div>
+    <div class="moulure">
+      <form class="formulaire" method="dialog" data-courriel={cabinet.email}>
+        <label>Nom et prénom <input name="nom" autocomplete="name" required /></label>
+        <label>Téléphone <input name="tel" type="tel" autocomplete="tel" /></label>
+        <label>Objet de la demande <textarea name="message" rows="5" required></textarea></label>
+        <p>Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+        <button class="bouton" type="submit" disabled>Ouvrir mon e-mail</button>
+        <noscript><p>Sans JavaScript, appelez le <a href={cabinet.telHref}>{cabinet.telAff}</a> ou écrivez à <a href={`mailto:${cabinet.email}`}>{cabinet.email}</a>.</p></noscript>
+      </form>
+    </div>
+  </section>
+  <script>
+    import { onPage } from '../engine';
+    onPage(() => {
+      const f = document.querySelector<HTMLFormElement>('form[data-courriel]');
+      if (!f) return;
+      f.querySelector('button')!.disabled = false;
+      const envoyer = (e: Event) => {
+        e.preventDefault();
+        const d = new FormData(f);
+        const corps = `${d.get('message')}\n\n${d.get('nom')}\n${d.get('tel') || ''}`;
+        location.href = `mailto:${f.dataset.courriel}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+      };
+      f.addEventListener('submit', envoyer);
+      return () => f.removeEventListener('submit', envoyer);
+    });
+  </script>
+</Base>

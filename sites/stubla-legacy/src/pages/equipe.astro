@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import TetePage from '../components/TetePage.astro';
+import { u, t, avocats, cheques, liens, tel } from '../data/site';
+---
+<Base titre="Équipe : Me Fatmir Stubla et Me Florence Urbain, avocats à Namur" description="Les avocats fiscalistes du cabinet STUBLA à Namur : matières, formation et contact." path="equipe/">
+  <TetePage titre="Équipe" />
+  <div class="container">
+    {avocats.map((a) => (
+      <article class="fiche" id={a.id}>
+        <figure class="portrait">
+          <img src={u(`photos/${a.id}-800.webp`)} width="800" height="800" alt={`Portrait de Me ${a.nom}`} loading={a.id === 'fatmir-stubla' ? 'eager' : 'lazy'} />
+        </figure>
+        <div class="fiche__texte">
+          <h2>{`Me ${a.nom}`}</h2>
+          <p>{`${a.titre}, ${a.barreau}`}</p>
+          {a.bio.map((p) => <p>{t(p)}</p>)}
+          {a.id === 'fatmir-stubla' && <p>Vous pouvez bénéficier de chèques-entreprises pour l’assistance apportée par Maître Stubla dans le cadre d’un projet de création, d’acquisition ou de cession d’entreprise : <a href={cheques}>fiche sur cheques-entreprises.be</a>.</p>}
+          <h3>Matières</h3>
+          <ul class="puces">{a.matieres.map((m) => <li>{m}</li>)}</ul>
+          {a.preferentielles.length > 0 && (<h3>Matières préférentielles</h3>)}
+          {a.preferentielles.length > 0 && (<ul class="puces">{a.preferentielles.map((m) => <li>{m}</li>)}</ul>)}
+          <h3>Formation</h3>
+          <ul class="puces">{a.formation.map((m) => <li>{m}</li>)}</ul>
+          <h3>Langue</h3>
+          <p>Français</p>
+          {a.aide && (
+            <Fragment>
+              <h3>Aide juridique</h3>
+              <p>{t(`Me ${a.nom} accepte l’aide juridique. L’aide juridique de première ligne (premiers conseils) est gratuite. Celle de deuxième ligne, avec un avocat désigné par le Bureau d’aide juridique (BAJ) de Namur, est gratuite ou partiellement gratuite selon les revenus.`)}</p>
+              <p><a class="seul" href={liens.aide}>Conditions de l’aide juridique sur avocats.be</a></p>
+            </Fragment>
+          )}
+          <div class="actions">
+            <a class="btn" href={`mailto:${a.email}`}>{a.email}</a>
+            <a class="btn" href={tel.href}>{tel.txt}</a>
+            <a class="btn" href={a.linkedin} aria-label={`Profil LinkedIn de Me ${a.nom}`}>Profil LinkedIn</a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</Base>
