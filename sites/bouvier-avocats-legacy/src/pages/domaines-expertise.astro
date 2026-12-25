@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Rdv from '../components/Rdv.astro';
+import { u, matieres, nomComplet } from '../data/site';
+---
+<Base page="domaines-expertise" titre="Domaines d’intervention, Bouvier avocats à Namur" description="Les matières pratiquées au cabinet Bouvier et les avocats concernés.">
+  <section class="container tete">
+    <h1>Domaines d’intervention</h1>
+    <p class="lead">Chaque matière, avec les avocats qui la pratiquent.</p>
+
+  <div class="sommaire">
+    <ul class="colonnes">
+      {matieres.map((m) => <li><a href={`#${m.id}`}>{m.nom}</a></li>)}
+    </ul>
+  </div>
+  </section>
+
+  <section class="container section rangs" aria-label="Matières">
+    {matieres.map((m) => (
+      <article class="rang" id={m.id}>
+        <h2>{m.nom}</h2>
+        <div>
+          {m.situations.length > 0 && (<p class="rang__intro">Cela peut inclure :</p>)}
+          {m.situations.length > 0 && (<ul class="situations">{m.situations.map((s) => <li>{s}</li>)}</ul>)}
+          {m.groupes.map((g) => (
+            <p class="rang__avocats">
+              {m.groupes.length > 1 ? `${g.libelle} : ` : g.avocats.length > 1 ? 'Avocats : ' : 'Avocat : '}
+              {g.avocats.map((a, i) => (<Fragment><span class="nw"><a href={u(`${a.slug}/`)}>{nomComplet(a)}</a>{i < g.avocats.length - 1 ? ',' : ''}</span>{' '}</Fragment>))}
+            </p>
+          ))}
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <Rdv />
+</Base>

@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import { u, cabinet } from '../data/site';
+---
+<Base page="contact" titre="Contact, Bouvier avocats à Beez (Namur)" description="081 25 01 00, info@bouvier.be, avenue Reine Elisabeth 40 à Beez. Du lundi au vendredi.">
+  <section class="container tete">
+    <h1>Contact</h1>
+    <p class="lead">Le premier échange se fait de préférence par téléphone.</p>
+  </section>
+
+  <section class="container section scinde" aria-labelledby="h-coord">
+    <div>
+      <h2 id="h-coord">Coordonnées</h2>
+      <dl class="faits">
+        <div><dt>Téléphone</dt><dd><a href={cabinet.telHref}>{cabinet.tel}</a></dd></div>
+        <div><dt>E-mail</dt><dd><a href={`mailto:${cabinet.email}`}>{cabinet.email}</a></dd></div>
+        <div><dt>Adresse</dt><dd>{cabinet.rue}, {cabinet.ville}</dd></div>
+        <div><dt>Heures</dt><dd>{cabinet.horaires}</dd></div>
+      </dl>
+      <p><a class="lien" href={cabinet.itineraire} rel="noopener">Ouvrir l’itinéraire</a></p>
+      <figure class="contact__image"><img src={u('photos/facade-soir-443.webp')} width="443" height="590" loading="lazy" alt="Façade du cabinet à la tombée du soir, fenêtres éclairées" /></figure>
+    </div>
+    <div>
+      <h2>Écrire au cabinet</h2>
+      <form class="formulaire" method="post" action={`mailto:${cabinet.email}`} data-endpoint="">
+        <p class="consigne">Tous les champs sont à remplir, sauf le prénom.</p>
+        <label for="f-nom">Nom</label><input id="f-nom" name="nom" type="text" autocomplete="family-name" required aria-describedby="e-nom" data-erreur="Indiquez votre nom." /><p class="aide" id="e-nom"></p>
+        <label for="f-prenom">Prénom (facultatif)</label><input id="f-prenom" name="prenom" type="text" autocomplete="given-name" aria-describedby="e-prenom" /><p class="aide" id="e-prenom"></p>
+        <label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email" data-erreur="Indiquez une adresse e-mail complète, avec le signe @ et le domaine." /><p class="aide" id="e-email"></p>
+        <label for="f-tel">Téléphone</label><input id="f-tel" name="telephone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="e-tel" data-erreur="Indiquez un numéro de téléphone complet, préfixe compris." /><p class="aide" id="e-tel"></p>
+        <label for="f-msg">Objet de votre demande</label><textarea id="f-msg" name="message" rows="5" required aria-describedby="e-msg" data-erreur="Décrivez brièvement l’objet de votre demande."></textarea><p class="aide" id="e-msg"></p>
+        <p class="garde">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+        <button class="bouton" type="submit" disabled>Préparer le message</button>
+        <p class="etat" role="status" data-texte={`Votre messagerie doit s’ouvrir avec le message prêt. Sinon, appelez le ${cabinet.tel} ou écrivez à ${cabinet.email}.`}></p>
+        <noscript><p>Appelez le <a href={cabinet.telHref}>{cabinet.tel}</a> ou écrivez à <a href={`mailto:${cabinet.email}`}>{cabinet.email}</a>.</p></noscript>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const f = document.querySelector<HTMLFormElement>('.formulaire');
+  if (f) {
+    type Champ = HTMLInputElement | HTMLTextAreaElement;
+    const champs = [...f.querySelectorAll<Champ>('input, textarea')];
+    const touches = new Set<Champ>();
+    const valide = (c: Champ) => {
+      const v = c.value.trim();
+      if (!c.required) return true;
+      if (c.type === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      if (c.type === 'tel') return /^[+\d\s./()-]+$/.test(v) && v.replace(/\D/g, '').length >= 9;
+      return v !== '';
+    };
+    const verifier = (c: Champ) => {
+      const ok = valide(c);
+      if (ok) c.removeAttribute('aria-invalid'); else c.setAttribute('aria-invalid', 'true');
+      document.getElementById(c.getAttribute('aria-describedby')!)!.textContent = ok ? '' : c.dataset.erreur ?? '';
+      return ok;
+    };
+    champs.forEach((c) => {
+      c.addEventListener('blur', () => { if (c.value) touches.add(c); if (touches.has(c)) verifier(c); });
+      c.addEventListener('input', () => { if (touches.has(c)) verifier(c); });
+    });
+    f.noValidate = true;
+    f.querySelector('button')!.disabled = false;
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      champs.forEach((c) => touches.add(c));
+      const fautifs = champs.filter((c) => !verifier(c));
+      if (fautifs.length) { fautifs[0].focus(); return; }
+      const d = new FormData(f);
+      const corps = [d.get('message'), '', `${d.get('prenom')} ${d.get('nom')}`.trim(), d.get('email'), d.get('telephone')].join('\r\n');
+      location.href = `${f.getAttribute('action')}?subject=${encodeURIComponent('Demande de contact')}&body=${encodeURIComponent(corps)}`;
+      const etat = f.querySelector<HTMLElement>('.etat')!;
+      etat.textContent = etat.dataset.texte ?? '';
+    });
+  }
+</script>

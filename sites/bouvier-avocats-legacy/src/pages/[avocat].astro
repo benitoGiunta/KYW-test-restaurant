@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import { u, cabinet, avocats, metier, nomComplet, ancre } from '../data/site';
+export function getStaticPaths() { return avocats.map((a) => ({ params: { avocat: a.slug }, props: { a } })); }
+const { a } = Astro.props;
+---
+<Base page="avocats" titre={`${nomComplet(a)}, ${a.titre.toLowerCase()} au cabinet Bouvier`} description={`${nomComplet(a)}, ${a.titre.toLowerCase()} au cabinet d’avocats Bouvier à Beez : matières, formation et contact.`}>
+  <section class="container fiche">
+    <div class="fiche__texte">
+      <h1>{nomComplet(a)}</h1>
+      <p class="lead">{`${a.titre} au cabinet Bouvier. ${metier(a)}.`}</p>
+      {a.serment && <p>{`Prestation de serment : ${a.serment}.`}</p>}
+      {a.citation && <p class="fiche__citation">{a.citation}</p>}
+      <p class="actions"><a class="bouton" href={cabinet.telHref}>Appeler le {cabinet.tel}</a> <a class="lien" href={`mailto:${cabinet.email}`}>Écrire à {cabinet.email}</a></p>
+    </div>
+    <figure class="fiche__portrait"><Portrait a={a} eager sizes="(max-width: 40rem) 100vw, 420px" /></figure>
+  </section>
+
+  <section class="container section scinde" aria-labelledby="h-m">
+    <div>
+      <h2 id="h-m">Matières</h2>
+      <ul class="liste">
+        {a.matieres.map((m) => <li><a href={u(`domaines-expertise/#${ancre(m)}`)}>{m}</a></li>)}
+      </ul>
+      {a.mandats && (<Fragment><h2 class="fiche__h2">Mandats</h2><ul class="liste">{a.mandats.map((m) => <li>{m}</li>)}</ul></Fragment>)}
+      {a.aide && (<p>{`${nomComplet(a)} accepte l’aide juridique. `}<a class="lien" href="https://avocats.be/aide-juridique" rel="noopener">Conditions sur avocats.be</a></p>)}
+    </div>
+    <div>
+      <h2>Formation</h2>
+      <ul class="liste">{a.formation.map((f) => <li>{f}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="container section" aria-label="Autres avocats du cabinet">
+    <h2>Les autres avocats</h2>
+    <ul class="colonnes">
+      {avocats.filter((x) => x.slug !== a.slug).map((x) => <li><a href={u(`${x.slug}/`)}>{nomComplet(x)}</a></li>)}
+    </ul>
+  </section>
+</Base>

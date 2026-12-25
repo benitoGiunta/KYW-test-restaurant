@@ -1,0 +1,7 @@
+# Audit Hallmark · Cabinet d’avocats Bouvier · 2026-12-24
+
+- Source : `data/avocats/bouvier-avocats/site-actuel/` (Duda, 3 pages sauvegardées) et https://www.bouvier.be/. Genre inféré : editorial (cabinet familial, faits datés, pages de texte).
+- Lecture : (1) joindre le cabinet et trouver l’avocat ; (2) restent le logo (argent et ocre), les six portraits noir et blanc, la maison de briques, l’histoire datée, horaires et téléphone ; (3) généré : photos de banque et clichés, « experts », « excellence », compteurs « 5 / 3 / +15 », 9 familles de polices (37), tuiles icône (3) ; (4) cassé : titre coupé à 390 px, noir pur (7b), textes sur fond trop peu contrasté (40), liens qui passent à la ligne à 320 (49b).
+- Structure d’origine : accueil, Le cabinet, Domaines (une longue page), six fiches, FAQ, Frais et honoraires, Contact, Mentions, Confidentialité ; nav transparente sur hero photo plein écran, titre à gauche ; pied sombre ; aucune animation notable.
+- Findings (`.hallmark/before.txt`) : Floor 189 FAIL ; Reflex 190 (1 police d’affichage, 3 tuiles, 7b, 24b, 26b, 37, 39b, 49b, 71) ; Finish 21 WARN (28a, 40, 77, F1, F2, F3, F17, F21, F26). Jugées : 8 (gabarit hero, atouts numérotés, compteurs), 54 (surtitres), 58 (texte trop dense), 80-85 (banque, chiffres).
+- Axes : 1. retirer les textes interdits et les images de banque (déontologie) ; 2. tête claire avec la maison ; 3. matières reliées aux avocats ; 4. seul un passage complet règle la composition et les neuf polices.

@@ -1,0 +1,27 @@
+---
+import { u, cabinet } from '../data/site';
+const { page } = Astro.props;
+const liens = [['le-cabinet', 'Le cabinet'], ['domaines-expertise', 'Domaines'], ['avocats', 'Avocats'], ['faq', 'FAQ'], ['frais-et-honoraires', 'Honoraires'], ['contact', 'Contact']];
+const href = (s: string) => (s === 'avocats' ? u('le-cabinet/#avocats') : u(`${s}/`));
+---
+<header class="entete">
+  <div class="container entete__bande">
+    <a class="marque" href={u('')}><img src={u('photos/logo-clair.png')} width="480" height="109" alt="Cabinet d’avocats Bouvier, accueil" /></a>
+    <a class="entete__tel" href={cabinet.telHref}>{cabinet.tel}</a>
+    <p class="entete__adresse">{cabinet.rue}, {cabinet.ville}</p>
+    <button type="button" class="entete__menu" popovertarget="menu">Menu</button>
+    <nav class="nav" id="menu" popover aria-label="Menu principal">
+      <button type="button" class="nav__fermer" popovertarget="menu" popovertargetaction="hide">Fermer</button>
+      <ul>
+        {liens.map(([s, t]) => <li><a href={href(s)} aria-current={page === s ? 'page' : undefined}>{t}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</header>
+<script>
+  // Le panneau se ferme au choix d'un lien (ancre de la page courante) et au passage en bureau.
+  const menu = document.getElementById('menu');
+  const fermer = () => { if (menu?.matches(':popover-open')) menu.hidePopover(); };
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', fermer));
+  matchMedia('(min-width: 75rem)').addEventListener('change', (e) => { if (e.matches) fermer(); });
+</script>

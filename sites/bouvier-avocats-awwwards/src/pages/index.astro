@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Plaque from '../components/Plaque.astro';
+import { cabinet, adresses, avocats, matieres, slugify } from '../data/site';
+import facade from '../assets/photos/facade.jpg';
+const b = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const portraits = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+const portrait = (id: string) => portraits[`../assets/photos/${id}.jpg`].default;
+const enAvant = ['Droit familial', 'Droit pénal', 'Droit des assurances', 'Droit immobilier', 'Droit commercial', 'Droit fiscal', 'Droit des sociétés', 'Droit du travail'];
+---
+<Base title="Avocats à Beez (Namur)" description="Cabinet d’avocats Bouvier, avenue Reine Elisabeth 40 à Beez (Namur). Fondé à Namur en 1967. Téléphone 081 25 01 00, du lundi au vendredi.">
+  <section class="hero wrap">
+    <h1 class="hero__titre display"><span>Cabinet d’avocats</span> <span class="hero__nom">Bouvier</span></h1>
+    <div class="hero__texte">
+      <p class="chapo">Fondé à Namur en 1967, installé à Beez depuis 2008. Droit familial, pénal, immobilier, commercial, fiscal et d’autres matières.</p>
+      <p class="actions">
+        <a class="bouton bouton--plein" href={`${b}rendez-vous/`}>Prendre rendez-vous</a>
+        <a class="bouton num" href={cabinet.telHref}>Appeler le {cabinet.tel}</a>
+      </p>
+      <p class="hero__adresse">{`${cabinet.rue}, ${cabinet.cp} ${cabinet.localite}`}</p>
+    </div>
+    <div class="hero__media">
+      <Image src={facade} alt="La maison en brique et pierre du cabinet, avenue Reine Elisabeth à Beez" widths={[480, 800, 1200, 1536]} sizes="(min-width: 60rem) 48vw, 100vw" loading="eager" fetchpriority="high" />
+      <span class="hero__numero num" aria-hidden="true">40</span>
+    </div>
+  </section>
+
+  <section class="trajet bande-bleue" aria-labelledby="h-trajet">
+    <div class="wrap">
+      <h2 id="h-trajet" class="titre-l" data-split="lines">Les trois adresses du cabinet</h2>
+      <ol class="trajet__liste">
+        <li class="trajet__filet" aria-hidden="true"></li>
+        {adresses.map((a) => (
+          <li>
+            <Plaque annee={a.annee} rue={a.rue} numero={a.numero} ville={a.ville} />
+            <p>{a.fait}</p>
+          </li>
+        ))}
+      </ol>
+      <p><a class="lien" href={`${b}cabinet/`}>Lire l’histoire du cabinet</a></p>
+    </div>
+  </section>
+
+  <section class="section wrap accueil-matieres" aria-labelledby="h-matieres">
+    <h2 id="h-matieres" class="titre-xl" data-split="lines">Matières</h2>
+    <ul class="registre" data-reveal="up">
+      {enAvant.map((n) => {
+        const m = matieres.find((x) => x.nom === n)!;
+        return (
+          <li>
+            <a href={`${b}matieres/#${slugify(n)}`}>
+              <span class="registre__nom">{n}</span>
+              <span class="registre__qui">{m.avocats.map((a) => a.prenom).join(', ')}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <p><a class="bouton" href={`${b}matieres/`}>Toutes les matières</a></p>
+  </section>
+
+  <section class="section wrap" aria-labelledby="h-avocats">
+    <h2 id="h-avocats" class="titre-xl" data-split="lines">Les avocats</h2>
+    <ul class="galerie">
+      {avocats.map((a, i) => (
+        <li data-reveal="up" data-delay={String(i * 0.06)}>
+          <a href={`${b}cabinet/#${a.id}`}>
+            <Image src={portrait(a.id)} alt="" widths={[300, 450, 700]} sizes="(min-width: 60rem) 15vw, (min-width: 40rem) 30vw, 70vw" />
+            <span class="galerie__nom">{`${a.prenom} ${a.nom}`}</span>
+            <span>{a.titre}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
