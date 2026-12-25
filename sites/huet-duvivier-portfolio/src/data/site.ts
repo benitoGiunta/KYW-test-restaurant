@@ -74,7 +74,7 @@ export const avocates: Avocate[] = [
   },
   {
     id: 'helene-huet', nom: 'Hélène Huet', statut: 'Avocate, collaboratrice', barreau: 'Barreau de Namur-Dinant',
-    bce: '1013.496.382', email: 'h.huet@avocatshd.be', photo: 'photos/helene-huet.webp', matieres: toutes,
+    bce: '1013.496.382', email: 'h.huet@avocatshd.be', photo: 'photos/helene-huet.webp', matieres: toutes.filter((id) => id !== 'responsabilite-medicale'),
     bio: [
       'Diplômée de l’UCL en 2024 en master civil et pénal, elle prête serment en septembre 2024.',
       'Elle a défendu le mémoire intitulé « Les modes d’indemnisation du dommage corporel - forfait, rente, capital : La guerre des Trois aura-t-elle lieu ? ».',

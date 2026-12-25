@@ -50,6 +50,7 @@ export const avocats = [
       'Oratrice de la Rentrée solennelle du Barreau de Namur en décembre 2007\u00a0: «\u00a0Tu Quoque Filia Mea\u00a0».',
     ],
     preferentielles: ['Responsabilité, assurances, circulation routière', 'Droit de la responsabilité médicale'], // annuaire
+    sansMatieres: [] as string[],
   },
   {
     id: 'helene-huet', nom: 'Hélène Huet', court: 'Me Huet',
@@ -63,11 +64,12 @@ export const avocats = [
       'Elle est également certifiée en droit des assurances (formation UCL 2026).',
     ],
     preferentielles: [] as string[],
+    sansMatieres: ['responsabilite-medicale'],
   },
 ];
 
-// textes/accueil.txt (cinq domaines, mots du cabinet). Les deux noms sont portés par la présentation
-// de l'accueil et, pour la responsabilité médicale, par la méta description du site.
+// textes/accueil.txt (cinq domaines, mots du cabinet). La présentation de l'accueil nomme les deux avocates
+// pour tout sauf la responsabilité médicale, que l'annuaire ne cite que pour Me Duvivier.
 export const matieres = [
   { id: 'circulation-routiere', nom: 'Circulation routière', texte: 'Infractions, accidents, permis, assurances et conséquences civiles ou pénales.' },
   { id: 'prejudice-corporel', nom: 'Préjudice corporel', texte: 'Évaluation du dommage, expertises, négociation et indemnisation des victimes.' },
@@ -76,7 +78,6 @@ export const matieres = [
   { id: 'famille-patrimoine', nom: 'Famille et patrimoine', texte: 'Droit de la famille, contrats, bail, biens et conflits civils du quotidien.' },
 ];
 
-export const concernes = 'Me Nathalie Duvivier et Me Hélène Huet';
 
 // donnees.honoraires (textes du site)
 export const honoraires = [
