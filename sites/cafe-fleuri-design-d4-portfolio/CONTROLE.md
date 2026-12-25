@@ -68,7 +68,14 @@ Rendus : O1 (nom à 87 % de la largeur à 1440, 100 % à 390), O5 (note Google 4
 | 19 | tenue | JS coupé + reduced-motion : 0 élément masqué sur les 4 pages. |
 | 20 | tenue | pas de galerie. |
 | 21 | tenue | illustrations vectorielles ; logo KYW ratio ≥ 0,83. |
-| 22 | à confirmer par axe | corps ≥ 15 px partout (tour 1 : libellé à 14 px, corrigé) ; contraste : voir axe du jury. |
+| 22 | tenue | corps ≥ 15 px partout (tour 1 : libellé à 14 px, corrigé) ; axe (jury) : 0 erreur sérieuse sur l'accueil et la carte. |
 | 23 | tenue | accueil : 2 lignes nom-prix + 4 plats sans prix. |
 | 24 | tenue | `tabular-nums` sur le corps ; prix, numéros en `nowrap`. |
 | 25 | tenue | seule date : 2020 (`histoire`) ; « Aujourd'hui » de la frise remplacé par « Depuis ». |
+
+**Règles D1 : 22/25 tenues** (échecs 3, 7, 10, tous liés à l'absence de photo ou à une exigence D4 : S12, O13).
+
+## Mesures finales
+- Impeccable 4.13.20 : 4 pages, 6 constats (5 slop dont 4 « shape-assembled-illustration » consultatifs, 1 « kicker-above-heading » ; 1 quality « tight-leading »).
+- jury (critique aveugle, sous-agent frais) : global 6,8 (Design 7, Usability 7, Creativity 6, Content 7) ; accueil LCP mobile 600 ms, CLS 0, axe 0.
+- Défaut relevé par le jury, non corrigé après mesure : en bas de carte, la barre des rubriques laisse « À la carte » active quand « Boissons » remplit l'écran (rootMargin de l'IntersectionObserver).
