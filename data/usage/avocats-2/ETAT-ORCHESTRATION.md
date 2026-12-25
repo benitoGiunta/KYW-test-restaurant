@@ -28,3 +28,4 @@ Correction : Agent identifier-rectifier-site-avocat-v2, 3 par cabinet ; commits 
 - 24/12 20:09 : proesmans-avocat développé (dernier de la file). Captures puis correction.
 - 24/12 20:21 : proesmans-avocat corrigé (2 mineurs). LOT 11 TERMINÉ (9 cabinets). Collecte lot 12 (run 20, saisie 083) lancée en sous-agent.
 - 24/12 22:26 : limite de 5 h (≈20:50 → 22:20) ; revue v3 et collecte lot 12 reprises par SendMessage. Run 19 clos (saisie KYN 085), BILAN (eaed1a569), suivi run 19 mis à jour, compte rendu (b) envoyé. claude/avocats-publication = lots 1 + 2 (b81fa7c64), publier.sh en attente de l'accord de Benito.
+- 25/12 11:16 : PUBLIÉ (accord de Benito) : lots 1 et 2, 24 cabinets, publication b81fa7c64 via scripts/publier.sh ; purge : 1 ancien déploiement supprimé, en ligne dpl_69atFPRseSDQZkQxcHgbrNZRLjHy ; vérif en ligne : pied KYW et noindex OK (lothe, arcis, wallaw, evrard).
