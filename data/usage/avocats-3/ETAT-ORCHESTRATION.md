@@ -18,3 +18,4 @@ Dev : Workflow agents/avocat/<v>/workflow-avocat.js ; correction : Agent identif
 - 25/12 03:50 → 11:00 : limite HEBDOMADAIRE atteinte (corrections derenne portfolio, dev stubla/huet/lydie coupés). 25/12 11:10 : relance sur demande (« relance ») : stubla, huet-duvivier, lydie-potelle (resumeFromRunId), correction derenne portfolio (SendMessage).
 - 25/12 11:10 : derenne-associes corrigé (7 problèmes, 1 déontologie : promesse retirée).
 - 25/12 12:09 : stubla corrigé (4 problèmes, 1 déontologie : statuette de Thémis recadrée).
+- 25/12 12:28 : dethier-confidentielles HORS MÉTIER (médiatrices agréées, non avocates) → retiré. Lot 12 = 7 cabinets.
