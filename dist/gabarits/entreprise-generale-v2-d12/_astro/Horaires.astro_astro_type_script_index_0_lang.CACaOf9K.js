@@ -1,0 +1,1 @@
+import{s as a}from"./horaires.Dtcm_Yp9.js";document.querySelectorAll(".horaires[data-horaires]").forEach(r=>{const t=r.querySelector("[data-statut]");if(!t)return;const e=a(JSON.parse(r.dataset.horaires));e.texte&&(t.textContent=e.texte,t.dataset.ouvert=String(e.ouvert),t.hidden=!1)});
