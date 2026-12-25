@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Ecran from '../components/Ecran.astro';
+import Appel from '../components/Appel.astro';
+import { matieres, messages } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="Matières" description="Circulation routière, réparation du dommage, responsabilité et assurances : les matières de Lydie Potelle, avocate à Namur.">
+  <Ecran lignes={['Les', 'matières']} label="Les matières" />
+  <section class="ligne ligne--serree">
+    <ul class="rangs">
+      {matieres.map((m) => <li><a class="rang rang--geant" href={`#${m.id}`}>{m.nom}</a></li>)}
+    </ul>
+  </section>
+  {matieres.map((m) => (
+    <section class="ligne" id={m.id}>
+      <div class="tri">
+        <div class="stack">
+          <h2 class="titre titre--l" data-split="words">{m.nom}</h2>
+          <p class="texte">{m.resume}</p>
+        </div>
+        <div class="tri__2 stack">
+          <ul class="rangs">
+            {m.situations.map((s) => {
+              const msg = messages.find((x) => s.startsWith(x.situation));
+              return <li>{msg ? <a class="rang rang--situation" href={u(`/message/${msg.slug}/`)}>{s}</a> : <div class="rang rang--situation">{s}</div>}</li>;
+            })}
+          </ul>
+          <Appel />
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>

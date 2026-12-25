@@ -1,0 +1,95 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { cabinet as c, adresses, matieres, description as descriptionSite } from '../data/site';
+import { asset } from '../lib/url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string; // image OG (1200x630) dans public/, chemin sans base : '/og.jpg'
+  theme?: string; // crochet de thème par page, ex. data-theme="dark"
+}
+const { title, description = descriptionSite, image = '/og.jpg', theme } = Astro.props;
+const long = `${title} | ${c.nom}`;
+const court = `${title} | ${c.personne}`;
+const fullTitle = title ? (long.length <= 70 ? long : court.length <= 70 ? court : title) : `${c.personne}, avocate à Namur | Roulage, dommage, assurances`;
+const siteUrl = Astro.site ?? new URL('https://kyw-test-restaurant.vercel.app');
+// Astro.url.pathname contient déjà `base` au build.
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const ogImage = new URL(asset(image), siteUrl).href;
+
+// Polices auto-hébergées (public/fonts/), préchargées : titres en points et texte au premier écran.
+const polices = ['/fonts/big-shoulders-display-900-normal.woff2', '/fonts/big-shoulders-display-800-normal.woff2', '/fonts/barlow-400-normal.woff2', '/fonts/barlow-600-normal.woff2'];
+const faces = [['Big Shoulders Display', 800, 'big-shoulders-display-800-normal'], ['Big Shoulders Display', 900, 'big-shoulders-display-900-normal'], ['Barlow', 400, 'barlow-400-normal'], ['Barlow', 600, 'barlow-600-normal']]
+  .map(([f, w, n]) => `@font-face{font-family:'${f}';font-weight:${w};font-style:normal;font-display:swap;src:url('${asset(`/fonts/${n}.woff2`)}') format('woff2')}`).join('');
+
+// Données prouvées seulement (pas d'horaires publiés).
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Attorney',
+  name: c.nom,
+  description: descriptionSite,
+  url: new URL(asset('/'), siteUrl).href,
+  telephone: '+32 81 25 75 97',
+  email: c.email,
+  vatID: c.tva,
+  image: ogImage,
+  address: adresses.map((a) => ({ '@type': 'PostalAddress', streetAddress: a.rue, postalCode: a.cp, addressLocality: a.commune, addressCountry: 'BE' })),
+  knowsAbout: matieres.map((m) => m.nom),
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none" data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#161616" />
+    <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={asset('/sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={c.nom} />
+    <meta property="og:locale" content="fr_BE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {polices.map((p) => <link rel="preload" as="font" type="font/woff2" href={asset(p)} crossorigin />)}
+    <style is:inline set:html={faces}></style>
+    <slot name="head" />
+    <!-- Avant le premier rendu : marque JS + motion pour que les états « caché avant reveal » ne clignotent jamais. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+      // Si le script de page ne se charge pas, rien ne reste caché.
+      setTimeout(function () { var h = document.documentElement.classList; if (!h.contains('is-booted')) h.remove('motion'); }, 4000);
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true"><div class="curtain__panel"></div></div>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+---
+import { u, nav, tel, nom } from '../data/site';
+const { path = '' } = Astro.props;
+const courant = (h: string) => (h === path || (h === 'domaines-dexpertise/' && path.startsWith('expertise/')) ? 'page' : undefined);
+---
+<header class="entete">
+  <div class="container entete__ligne">
+    <a class="marque" href={u()}>
+      <span class="marque__signe" aria-hidden="true" style={`--signe:url(${u('photos/monogramme.svg')})`}></span>
+      <span class="marque__nom">{nom}<small>Avocate à Namur</small></span>
+    </a>
+    <nav class="liens" id="menu" popover aria-label="Navigation principale">
+      {nav.map((l) => <a href={u(l.href)} aria-current={courant(l.href)}>{l.txt}</a>)}
+    </nav>
+    <a class="entete__tel" href={tel.href}>{tel.txt}</a>
+    <button type="button" class="entete__menu" popovertarget="menu">Menu</button>
+  </div>
+</header>
+<script>
+  const menu = document.getElementById('menu');
+  const bouton = document.querySelector('.entete__menu');
+  if (menu && bouton && 'showPopover' in menu) {
+    bouton.setAttribute('aria-expanded', 'false');
+    menu.addEventListener('toggle', (e) => bouton.setAttribute('aria-expanded', String((e as ToggleEvent).newState === 'open')));
+    matchMedia('(min-width: 68.01rem)').addEventListener('change', (e) => { if (e.matches && menu.matches(':popover-open')) menu.hidePopover(); });
+  }
+</script>
