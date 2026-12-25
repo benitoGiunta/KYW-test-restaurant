@@ -40,3 +40,8 @@ Outils retenus rendus : O1 (nom bord à bord), O5 (titre Namur.top dans le premi
 - 7 : horaires complets sur la page infos et dans le pied de chaque page (imposé par S12/S14).
 - 10 : numéro de téléphone en corps d'affichage (bande d'appel, imposé par O13).
 - 12 : carte sans sommaire collant (3 rubriques seulement, S10 sans objet).
+
+## Mesures finales
+- Impeccable 4.13.20 (`--no-config`, 4 pages) : 19 signalements, tous indicatifs (slop 12 : shape-assembled-illustration ; quality 7 : hard-offset-shadow). Premier passage : 33 (cream-palette 4, low-contrast 2, cramped-padding 7) corrigés au 2e tour.
+- jury (critique aveugle, sous-agent frais, 3 pages : accueil, carte, 404) : global 6,85 ; Design 7, Usability 7, Creativity 6,5, Content 6,5. Accueil mobile : LCP 792 ms, CLS 0, axe 0. Estimation, sans lien avec Awwwards.
+- Pistes du critique non appliquées (mesure seule) : transition de page lue comme coupe franche, survols des liens jugés faibles, carte sans descriptions ni prix (absents des données), 404 générique KYW, og:image absente.
