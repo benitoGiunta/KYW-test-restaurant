@@ -8,3 +8,6 @@ Dev : Workflow agents/avocat/<v>/workflow-avocat.js ; correction : Agent identif
 ## Journal
 - 24/12 22:31 : collecte lot 12 finie (run 20 clos, saisie 084 : 20/20 contactables, 18 sûres). Campagne préparée (data/avocats.json, campagnes/avocats-3.json), run 21 créé (saisie 086), suivi https://claude.ai/artifact/VWMWwhSDHMjYykE9vhoBE8. Attente : revue v3.
 - 24/12 22:36 : v3 commitée (31613d5ec ; captures-pages.sh vérifie le HTTP 200). Dev lancés en v3 : derenne-associes (wf_7e99f992-6e6), bouvier-avocats (wf_a01be8ef-c25), helius-avocats (wf_8314ec34-de2). Corrections : agent identifier-rectifier-site-avocat-v3.
+- 25/12 00:39 : bouvier-avocats développé (a7b8d5311). Dev stubla lancé (wf_8d45d9bf-723). Captures bouvier puis correction v3.
+- 25/12 00:51 : helius-avocats développé (e733f3c78). Dev huet-duvivier lancé (wf_44b73db2-276). Captures helius puis correction v3.
+- 25/12 00:54 : bouvier-avocats corrigé (6 mineurs, 0 déontologie).

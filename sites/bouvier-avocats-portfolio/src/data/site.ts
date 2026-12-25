@@ -19,7 +19,7 @@ export const cabinet = {
 };
 export const telHref = `tel:+32${cabinet.telephone.replace(/\D/g, '').slice(1)}`;
 export const adresseLigne = `${cabinet.rue}, ${cabinet.cp} ${cabinet.commune} (${cabinet.quartier})`;
-export const description = `${cabinet.nom}, à Beez (Namur) : matières, avocats, questions fréquentes, honoraires et prise de rendez-vous.`;
+export const description = `${cabinet.nom}, à Beez (Namur) : matières, avocats, questions fréquentes, honoraires et prise de rendez-vous.`;
 
 export interface Avocat {
   id: string; prenom: string; nom: string; statut: string; barreau: string | null; inscription: string;
@@ -30,34 +30,34 @@ export const avocats: Avocat[] = [
     matieres: ['Droit fiscal', 'Régularisations fiscales', 'Droit immobilier', 'Droit patrimonial', 'Planification successorale', 'Droit des sociétés', 'Droit commercial', 'Droit des affaires', 'Faillites et liquidations'],
     preferentielles: ['Droit des biens', 'Droit commercial', 'Droit pénal des affaires', 'Droit de la construction', 'Droit fiscal'],
     mandats: ['Curateur', 'Administrateur de biens'],
-    formation: ['1986-1988 : candidature en droit, Université de Namur', '1988-1991 : licence en droit, UCLouvain', '1991-1992 : licence de spécialisation en droit économique, UCLouvain (grande distinction)', '1992-1993 : licence de spécialisation en droit fiscal, ULB (distinction)'],
+    formation: ['1986-1988 : candidature en droit, Université de Namur', '1988-1991 : licence en droit, UCLouvain', '1991-1992 : licence de spécialisation en droit économique, UCLouvain (grande distinction)', '1992-1993 : licence de spécialisation en droit fiscal, ULB (distinction)'],
     aide: false, photo: 'photos/thibault.webp' },
   { id: 'geoffroy', prenom: 'Geoffroy', nom: 'Bouvier', statut: 'Associé', barreau: cabinet.barreau, inscription: 'Prestation de serment en septembre 1993',
     matieres: ['Droit des assurances', 'Droit commercial', 'Droit familial', 'Droit pénal'],
     preferentielles: ['Droit des biens', 'Droit pénal', 'Responsabilité, assurances, circulation routière', 'Droit médical'],
     mandats: ['Curateur'],
-    formation: ['1987-1989 : candidature en droit, Université de Namur (avec distinction)', '1989-1992 : licence en droit, UCLouvain (avec distinction)', '1992-1993 : licence de spécialisation en droit économique et des assurances, ULB (avec grande distinction)'],
+    formation: ['1987-1989 : candidature en droit, Université de Namur (avec distinction)', '1989-1992 : licence en droit, UCLouvain (avec distinction)', '1992-1993 : licence de spécialisation en droit économique et des assurances, ULB (avec grande distinction)'],
     aide: false, photo: 'photos/geoffroy.webp' },
   { id: 'justine', prenom: 'Justine', nom: 'Bouvier', statut: 'Associée', barreau: cabinet.barreau, inscription: 'Prestation de serment le 24 septembre 2021',
     matieres: ['Droit commercial', 'Droit des biens', 'Droit pénal', 'Droit immobilier', 'Droit familial', 'Droit de la circulation routière', 'Droit des malades mentaux'],
     preferentielles: [], mandats: [],
-    formation: ['2015-2018 : bachelier en droit, Université de Namur', '2018-2020 : master en droit de l’entreprise, UCLouvain', '2020-2021 : LL.M. in International Business Law, ULB (avec distinction)', 'Membre de la Conférence du Jeune Barreau depuis 2022'],
+    formation: ['2015-2018 : bachelier en droit, Université de Namur', '2018-2020 : master en droit de l’entreprise, UCLouvain', '2020-2021 : LL.M. in International Business Law, ULB (avec distinction)', 'Membre de la Conférence du Jeune Barreau depuis 2022'],
     aide: true, photo: 'photos/justine.webp' },
   { id: 'henri', prenom: 'Henri', nom: 'Lesne', statut: 'Collaborateur', barreau: cabinet.barreau, inscription: 'A rejoint le barreau de Namur en 2021',
     matieres: ['Droit des assurances', 'Droit de la responsabilité civile et des contrats', 'Droit de la santé et du dommage corporel', 'Droit social', 'Droit de la circulation', 'Droit du bail'],
     preferentielles: ['Responsabilité, assurances, circulation routière', 'Droit du travail', 'Réparation du dommage', 'Droit de la sécurité sociale', 'Droit social'],
     mandats: [],
-    formation: ['Bachelier en droit, Université de Namur', 'Master en droit, UCLouvain (finalité justice civile et pénale, options droit de la santé et droit des assurances)', '2018 : Moot Court avec l’Université de Namur (concours de plaidoiries devant la Cour constitutionnelle, procès fictif)'],
+    formation: ['Bachelier en droit, Université de Namur', 'Master en droit, UCLouvain (finalité justice civile et pénale, options droit de la santé et droit des assurances)', '2018 : Moot Court avec l’Université de Namur (concours de plaidoiries devant la Cour constitutionnelle, procès fictif)'],
     aide: true, photo: 'photos/henri.webp' },
   { id: 'lise', prenom: 'Lise', nom: 'Roiseux', statut: 'Collaboratrice', barreau: null, inscription: 'Prestation de serment le 28 avril 2023',
     matieres: ['Droit de la famille', 'Droit de la jeunesse', 'Droit du bail', 'Droit des assurances', 'Droit de la circulation routière'],
     preferentielles: [], mandats: [],
-    formation: ['2017-2021 : bachelier en droit, Université Saint-Louis Bruxelles (option interdisciplinaire, satisfaction)', '2020-2022 : master en droit, finalité justice civile et pénale, UCLouvain, options droit de la famille et droit des assurances (distinction)'],
+    formation: ['2017-2021 : bachelier en droit, Université Saint-Louis Bruxelles (option interdisciplinaire, satisfaction)', '2020-2022 : master en droit, finalité justice civile et pénale, UCLouvain, options droit de la famille et droit des assurances (distinction)'],
     aide: false, photo: 'photos/lise.webp' },
   { id: 'claire', prenom: 'Claire', nom: 'Guillaume', statut: 'Collaboratrice', barreau: cabinet.barreau, inscription: 'Prestation de serment le 25 octobre 2024',
     matieres: ['Droit commercial', 'Droit pénal', 'Droit des biens', 'Droit familial', 'Droit de la circulation routière', 'Droit de la responsabilité civile', 'Droit des assurances', 'Droit des malades mentaux', 'Droit de la propriété intellectuelle', 'Droit du numérique'],
     preferentielles: [], mandats: [],
-    formation: ['2017-2021 : bachelier en droit, Université de Namur', '2021-2023 : master en droit, finalité civile et pénale, ULB', '2023-2024 : master complémentaire en IP/IT, Université Paris 1 Panthéon-Sorbonne'],
+    formation: ['2017-2021 : bachelier en droit, Université de Namur', '2021-2023 : master en droit, finalité civile et pénale, ULB', '2023-2024 : master complémentaire en IP/IT, Université Paris 1 Panthéon-Sorbonne'],
     aide: true, photo: 'photos/claire.webp' },
 ];
 export const nomDe = (a: Avocat) => `Me ${a.prenom} ${a.nom}`;
@@ -126,7 +126,7 @@ export const crans: Cran[] = [
 export const honoraires = {
   methode: 'Les honoraires rémunèrent le travail intellectuel de l’avocat. Notre cabinet travaille sur base d’un tarif horaire. Ce dernier vous est précisé lors de notre rencontre.',
   provision: 'Les frais et honoraires se règlent régulièrement par le biais de provisions ou d’états intermédiaires et à la clôture du dossier.',
-  prestations: 'Les honoraires couvrent notamment : correspondance usuelle, consultations et avis, actes de procédure, conventions, conclusions, réunions utiles à l’avancement du dossier, recherches juridiques si besoin, comparutions aux audiences, plaidoiries et démarches habituelles liées au traitement d’un dossier.',
+  prestations: 'Les honoraires couvrent notamment : correspondance usuelle, consultations et avis, actes de procédure, conventions, conclusions, réunions utiles à l’avancement du dossier, recherches juridiques si besoin, comparutions aux audiences, plaidoiries et démarches habituelles liées au traitement d’un dossier.',
 };
 
 export const dimensions: Record<string, [number, number]> = {

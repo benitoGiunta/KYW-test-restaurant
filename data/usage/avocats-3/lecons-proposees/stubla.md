@@ -1,0 +1,1 @@
+- 2026-12-25 stubla (recherche) : photon.komoot.io coupé par le proxy (reset) ; les coordonnées se lisent dans l'iframe Google Maps de la page contact (« !2d<lon>!3d<lat> »). Sites Divi : captures blanches (révélations au défilement), extraire le texte et les captures par Playwright à la molette avec opacity:1 forcé.

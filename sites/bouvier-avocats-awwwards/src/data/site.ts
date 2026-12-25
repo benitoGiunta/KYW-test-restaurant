@@ -54,7 +54,7 @@ export const avocats: Avocat[] = [
   },
   {
     id: 'henri', prenom: 'Henri', nom: 'Lesne', titre: 'Collaborateur', barreau: 'Barreau de Namur-Dinant', // statut a_verifier
-    serment: 'Au barreau de Namur depuis 2021',
+    serment: 'A rejoint le barreau en 2021',
     matieres: ['Droit des assurances', 'Droit de la responsabilité civile et des contrats', 'Droit de la santé et du dommage corporel', 'Droit social', 'Droit de la circulation', 'Droit du bail', 'Droit du travail' /* fiche annuaire */],
     langues: ['Français'],
     formation: ['Bachelier en droit, Université de Namur', 'Master en droit, UCLouvain (justice civile et pénale, options droit de la santé et droit des assurances)'],
