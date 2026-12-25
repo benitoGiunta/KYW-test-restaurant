@@ -1,0 +1,124 @@
+---
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/site.css';
+import { ClientRouter } from 'astro:transitions';
+import KywFooter from '@kyw/footer';
+import { Image } from 'astro:assets';
+import monogramme from '../assets/photos/monogramme.png';
+import { cabinet, avocats, mailRdv, miseEnGarde } from '../data/site';
+import { u, asset } from '../lib/url';
+
+interface Props { titre: string; description: string; talon?: boolean; sansCanonique?: boolean }
+const { titre, description, talon = true, sansCanonique = false } = Astro.props;
+const title = `${titre} | ${cabinet.nom}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL(asset('og.jpg'), Astro.site).href;
+const nav = [['Matières', 'matieres/'], ['Cabinet', 'cabinet/'], ['Honoraires', 'honoraires/'], ['Rendez-vous', 'rendez-vous/']];
+const ici = Astro.url.pathname.replace(/\/?$/, '/');
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'LegalService', name: cabinet.nom,
+  url: new URL(u(''), Astro.site).href, telephone: '+3281737940', email: avocats[0].email, image: og,
+  address: { '@type': 'PostalAddress', streetAddress: cabinet.rue, postalCode: '5000', addressLocality: 'Namur', addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: cabinet.geo.lat, longitude: cabinet.geo.lon },
+  employee: avocats.map((a) => ({ '@type': 'Person', name: a.nom, jobTitle: 'Avocate' })),
+};
+---
+<!doctype html>
+<html lang="fr" transition:animate="none">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {!sansCanonique && <link rel="canonical" href={canonical} />}
+  <meta name="theme-color" content="#241a2e" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_BE" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+  <link rel="icon" type="image/png" sizes="32x32" href={asset('favicon-32.png')} />
+  <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+  <link rel="sitemap" href={asset('sitemap-index.xml')} />
+  <link rel="preload" href={asset('fonts/erode-500-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={asset('fonts/synonym-400-normal.woff2')} as="font" type="font/woff2" crossorigin />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  <script is:inline>(function(){var h=document.documentElement;h.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('motion');setTimeout(function(){if(!h.classList.contains('is-booted'))h.classList.remove('motion');},4000);})();</script>
+  <ClientRouter fallback="swap" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <div id="curtain" aria-hidden="true" transition:persist><div class="curtain__panel"></div><div class="curtain__fil"></div></div>
+  <header class="entete">
+    <div class="wrap entete__ligne">
+      <a class="marque" href={u('')}>
+        <Image src={monogramme} alt="" widths={[64, 128]} sizes="3.5rem" loading="eager" />
+        <span>Huet-Duvivier<small>Avocats à Namur</small></span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <ul>{nav.map(([t, h]) => <li><a href={u(h)} aria-current={ici === u(h) ? 'page' : undefined}>{t}</a></li>)}</ul>
+      </nav>
+      <a class="appel" href={cabinet.tels[0].href}><span class="sr-only">Appeler le </span>{cabinet.tels[0].aff}</a>
+      <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <p class="entete__adresse">{`${cabinet.rue}, ${cabinet.ville}`}</p>
+    </div>
+    <dialog id="menu" class="menu" aria-labelledby="menu-titre">
+      <div class="wrap menu__haut">
+        <p id="menu-titre" class="menu__titre">Huet-Duvivier</p>
+        <button class="menu__fermer" type="button">Fermer</button>
+      </div>
+      <nav class="wrap menu__nav" aria-label="Menu">
+        <ul>
+          <li><a href={u('')} aria-current={ici === u('') ? 'page' : undefined}>Accueil</a></li>
+          {nav.map(([t, h]) => <li><a href={u(h)} aria-current={ici === u(h) ? 'page' : undefined}>{t}</a></li>)}
+          <li><a href={u('mentions/')} aria-current={ici === u('mentions/') ? 'page' : undefined}>Mentions</a></li>
+        </ul>
+      </nav>
+      <div class="wrap menu__pied">
+        {cabinet.tels.map((t) => <a class="bouton bouton--lilas" href={t.href}><span class="sr-only">Appeler le </span>{t.aff}</a>)}
+        <address>{`${cabinet.lieu}, ${cabinet.rue}, ${cabinet.ville}`}</address>
+      </div>
+    </dialog>
+  </header>
+  <main id="main" tabindex="-1"><slot /></main>
+  {talon && (
+    <section class="talon" aria-labelledby="talon-titre">
+      <div class="wrap talon__grille">
+        <h2 id="talon-titre">Prendre rendez-vous</h2>
+        <div class="talon__corps">
+          <p>Par téléphone pendant la permanence, ou par e-mail. Les rendez-vous ont lieu au cabinet de Namur.</p>
+          <div class="actions">
+            {cabinet.tels.map((t) => <a class="bouton bouton--lilas" href={t.href}>{t.aff}</a>)}
+            <a class="bouton bouton--clair" href={mailRdv}>Écrire au cabinet</a>
+          </div>
+          <p class="garde">{miseEnGarde}</p>
+          <address>{cabinet.lieu}<br />{cabinet.rue}<br />{cabinet.ville}</address>
+        </div>
+      </div>
+      <p class="wrap talon__liens">
+        <a href={u('rendez-vous/')}>Permanence et accès</a>
+        <a href={u('mentions/')}>Mentions légales et vie privée</a>
+      </p>
+    </section>
+  )}
+  {!talon && (
+    <section class="talon talon--court" aria-label="Pied du cabinet">
+      <p class="wrap talon__liens">
+        <a href={u('')}>Accueil</a>
+        <a href={u('mentions/')}>Mentions légales et vie privée</a>
+      </p>
+    </section>
+  )}
+  <KywFooter base={import.meta.env.BASE_URL} />
+  <script>
+    import { start } from '../engine/astro';
+    import { setup } from '../motion/setup';
+    start(setup);
+  </script>
+</body>
+</html>

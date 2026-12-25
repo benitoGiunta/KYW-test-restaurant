@@ -1,0 +1,80 @@
+---
+// Parcours principal : rendez-vous. Aucun envoi serveur : le formulaire prépare un e-mail.
+import Base from '../layouts/Base.astro';
+import { cabinet, avocates, matieres, adresseLigne } from '../data/site';
+const t = cabinet.telephones[0];
+const parId = Object.fromEntries(matieres.map((m) => [m.id, m.nom]));
+---
+<Base title="Prendre rendez-vous" description={`Prendre rendez-vous avec ${cabinet.nom} à Namur : téléphone ${t.affiche} ou e-mail.`}>
+  <section class="entete" data-ton="lilas">
+    <div class="wrap">
+      <h1>Prendre rendez-vous</h1>
+      <p class="lead">{cabinet.rendezVous}</p>
+      <div class="actions">
+        {cabinet.telephones.map((x, i) => <a class={i === 0 ? 'btn btn--primary' : 'btn'} href={`tel:${x.tel}`}>Appeler le {x.affiche}</a>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap duo">
+      <div>
+        <h2 class="section__title">Préparer un e-mail</h2>
+        <form class="form" method="post" action={`mailto:${avocates[0].email}`} data-rdv data-matieres={JSON.stringify(parId)}>
+          <label>À l’attention de
+            <select name="destinataire">{avocates.map((a) => <option value={a.email}>Me {a.nom}</option>)}</select>
+          </label>
+          <label>Matière
+            <select name="matiere">{matieres.map((m) => <option>{m.nom}</option>)}<option>Je ne sais pas</option></select>
+          </label>
+          <label>Nom <input type="text" name="nom" autocomplete="name" required /></label>
+          <label>Téléphone <input type="tel" name="telephone" autocomplete="tel" required /></label>
+          <label>Objet de votre demande <textarea name="message" rows="4" required></textarea></label>
+          <p class="rappel">Ce formulaire prépare un message dans votre messagerie ; n’y indiquez pas d’informations confidentielles.</p>
+          <noscript><p>Le formulaire demande JavaScript. Appelez le <a href={`tel:${t.tel}`}>{t.affiche}</a> ou écrivez à {avocates.map((a) => <a href={`mailto:${a.email}`}>{a.email} </a>)}</p></noscript>
+          <p class="actions"><button class="btn btn--primary" type="submit" disabled>Préparer l’e-mail</button></p>
+          <p class="form__suite" role="status" data-suite></p>
+          <span hidden data-suite-texte>Votre messagerie doit s’ouvrir : le message part seulement quand vous l’envoyez depuis celle-ci. Si rien ne s’ouvre, appelez le <a href={`tel:${t.tel}`}>{t.affiche}</a> ou écrivez à l’adresse <span data-adresse></span>.</span>
+        </form>
+      </div>
+      <div class="stack">
+        <div class="carte">
+          <h2 class="panneau__q">Permanence téléphonique</h2>
+          <dl class="horaires">{cabinet.permanences.map((h) => <><dt>{h.jours}</dt><dd>{h.heures}</dd></>)}</dl>
+        </div>
+        <div class="carte">
+          <h2 class="panneau__q">Au cabinet</h2>
+          <p>{cabinet.adresse.lieu}, {adresseLigne()}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../engine';
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-rdv]');
+    if (!form) return;
+    const bouton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    bouton.disabled = false;
+    const envoyer = (ev: SubmitEvent) => {
+      ev.preventDefault();
+      const d = new FormData(form);
+      const corps = [['Matière', d.get('matiere')], ['Nom', d.get('nom')], ['Téléphone', d.get('telephone')], ['Objet', d.get('message')]].map(([k, v]) => `${k} : ${v}`).join('\n');
+      const suite = form.querySelector<HTMLElement>('[data-suite]')!;
+      suite.replaceChildren(...[...form.querySelector('[data-suite-texte]')!.childNodes].map((x) => x.cloneNode(true)));
+      const adresse = document.createElement('a');
+      adresse.href = `mailto:${d.get('destinataire')}`;
+      adresse.textContent = String(d.get('destinataire'));
+      suite.querySelector('[data-adresse]')!.replaceChildren(adresse);
+      location.href = `mailto:${d.get('destinataire')}?subject=${encodeURIComponent('Demande de rendez-vous')}&body=${encodeURIComponent(corps)}`;
+    };
+    // Prérempli depuis ?matiere=<id>.
+    const id = new URLSearchParams(location.search).get('matiere') ?? '';
+    const nom = JSON.parse(form.dataset.matieres ?? '{}')[id];
+    if (nom) form.querySelector<HTMLSelectElement>('[name="matiere"]')!.value = nom;
+    form.addEventListener('submit', envoyer);
+    return () => form.removeEventListener('submit', envoyer);
+  });
+</script>

@@ -1,0 +1,47 @@
+---
+import { u, nav, tels } from '../data/site';
+const { path = '' } = Astro.props;
+const href = (id: string) => (path === '' ? `#${id}` : `${u()}#${id}`);
+---
+<header class="masthead">
+  <div class="masthead__bar container">
+    <a class="marque" href={u()}>
+      <img src={u('photos/logo.webp')} width="360" height="408" alt="" />
+      <span><span class="nw">Avocats</span> <span class="nw">Huet-Duvivier</span></span>
+    </a>
+    <button class="masthead__menu" type="button" popovertarget="menu" aria-expanded="false">Menu</button>
+    <nav id="menu" class="masthead__nav" popover aria-label="Navigation principale">
+      <ul>{nav.map(([id, t]) => <li><a href={href(id)}>{t}</a></li>)}</ul>
+    </nav>
+    <a class="btn masthead__appel" href={tels[0].href}><span class="masthead__appel-court">Appeler</span><span class="masthead__appel-long">{tels[0].txt}</span></a>
+  </div>
+</header>
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    const menu = document.getElementById('menu');
+    const bouton = document.querySelector('.masthead__menu');
+    if (!menu || !bouton) return;
+    const ouvert = () => { try { return menu.matches(':popover-open'); } catch { return false; } };
+    const fermer = () => { if (ouvert()) menu.hidePopover(); };
+    menu.addEventListener('toggle', (e) => {
+      const o = e.newState === 'open';
+      bouton.setAttribute('aria-expanded', String(o));
+      bouton.textContent = o ? 'Fermer' : 'Menu';
+    });
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) fermer(); });
+    /* le focus qui quitte le menu le ferme : rien ne reste caché dessous */
+    [menu, bouton].forEach((el) => el.addEventListener('focusout', (e) => {
+      const t = e.relatedTarget;
+      if (t && t !== bouton && !menu.contains(t)) fermer();
+    }));
+    matchMedia('(min-width: 68rem)').addEventListener('change', fermer);
+    /* lien de la section en cours */
+    const liens = [...menu.querySelectorAll('a[href^="#"]')];
+    if (!liens.length || !('IntersectionObserver' in window)) return;
+    const vue = new IntersectionObserver((entrees) => entrees.forEach((e) => {
+      if (!e.isIntersecting) return;
+      liens.forEach((a) => (a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+    }), { rootMargin: '-40% 0px -59% 0px' });
+    document.querySelectorAll('main > section').forEach((s) => vue.observe(s));
+  });
+</script>

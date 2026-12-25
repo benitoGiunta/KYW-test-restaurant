@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { cabinet, avocates, matieres } from '../data/site';
+import { u } from '../lib/url';
+const nom = (id: string) => matieres.find((m) => m.id === id)!.nom;
+---
+<Base title="Le cabinet" description="Avocats Huet-Duvivier à Namur : l’histoire du cabinet et les parcours de Me Nathalie Duvivier et Me Hélène Huet.">
+  <section class="entete" data-ton="perle"><div class="wrap"><h1>Le cabinet</h1><p class="lead">Une structure familiale, à taille humaine, portée par la transmission.</p></div></section>
+  <section class="section">
+    <div class="wrap">
+      <h2 class="section__title">Les avocates</h2>
+      <ul class="fiches">
+        {avocates.map((a) => (
+          <li class={`carte fiche${a.id === 'helene-huet' ? ' fiche--portrait' : ''}`} id={a.id}>
+            <Photo src={a.photo} alt={`Me ${a.nom} en robe`} />
+            <h3>Me {a.nom}</h3>
+            <p><strong>{a.statut}</strong><br />{a.barreau}</p>
+            {a.bio.map((l) => <p>{l}</p>)}
+            <p><strong>Matières</strong></p>
+            <ul>{a.matieres.map((id) => <li><a class="link" href={u(`/matieres/${id}/`)}>{nom(id)}</a></li>)}</ul>
+            {a.preferentielles.length > 0 && <p><strong>Matières préférentielles</strong> : {a.preferentielles.join(' ; ')}.</p>}
+            <p><a class="link" href={`mailto:${a.email}`}>{a.email}</a></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap duo">
+      <div class="prose">
+        <h2 class="section__title">Histoire du cabinet</h2>
+        <p><strong>{cabinet.fondateur}</strong></p>
+        {cabinet.histoire.map((p) => <p>{p}</p>)}
+      </div>
+      <div class="carte">
+        <h2 class="panneau__q">Comment le cabinet travaille</h2>
+        <p>{cabinet.approche}</p>
+        <p class="actions"><a class="btn btn--primary" href={u('/rendez-vous/')}>Prendre rendez-vous</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
