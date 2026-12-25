@@ -1,0 +1,99 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { carte, menus, prix } from '../lib/data.mjs';
+import photo from '../../../../data/restaurants/le-d-arville/photos/03-plat-dressage-sauce.jpg';
+
+const ids = { 'Les entrées': 'entrees', 'Les plats': 'plats', 'Fromages': 'fromages', 'Desserts': 'desserts' };
+const titres = {
+  'Les entrées': 'Cinq entrées, chacune à 30 €',
+  'Les plats': 'Du vivier au gibier',
+  'Fromages': "Affinés ici, en France et ailleurs",
+  'Desserts': "Du chocolat des Caraïbes à l'île flottante",
+};
+const courts = { 'Les entrées': 'Entrées', 'Les plats': 'Plats', 'Fromages': 'Fromages', 'Desserts': 'Desserts' };
+const [tendance, balade, enfant, bonPlan] = menus;
+const accord = (m) => m.description.match(/Accord mets, vins et café : (\d+) €/)?.[1];
+const corps = (m) => m.description.replace(/\.? ?Accord mets.*$/, '').trim();
+---
+<Base
+  titre="La carte et les menus · Le D'Arville, Wierde"
+  description="Entrées à 30 €, homard du vivier, sole meunière, lièvre en deux préparations, chariot de fromages. Menus Tendance de saison à 73 € et Balade à 90 €."
+  page="carte"
+  appel="Le homard vous attend au vivier"
+  appelTexte="Réservez votre table en ligne ou par téléphone."
+>
+  <section class="page-tete page-tete--carte" aria-labelledby="carte-titre">
+    <div class="page-tete__texte">
+      <h1 id="carte-titre" class="page-titre">La carte et les menus</h1>
+      <p class="page-chapeau">Une cuisine inventive de saison : chasse, poissons et homard. Les menus suivent la même carte.</p>
+    </div>
+    <figure class="page-tete__photo">
+      <Picture src={photo} formats={['avif', 'webp']} widths={[360, 600, 900]} sizes="(min-width: 900px) 28vw, 60vw" alt="En cuisine, une sauce versée à la cuillère sur une assiette dressée" loading="eager" fetchpriority="high" />
+    </figure>
+  </section>
+
+  <nav class="rubriques" aria-label="Rubriques de la carte">
+    <ul>
+      <li><a href="#menus">Menus</a></li>
+      {carte.map((r) => <li><a href={`#${ids[r.rubrique]}`}>{courts[r.rubrique]}</a></li>)}
+    </ul>
+  </nav>
+
+  <section id="menus" class="carte-menus rubrique" tabindex="-1" aria-labelledby="menus-h">
+    <div class="carte-menus__inner">
+      <h2 id="menus-h" class="titre-section">Deux menus de saison, et un pour les enfants</h2>
+      <div class="carte-menus__grille">
+        {[tendance, balade].map((m) => (
+          <article class="formule">
+            <h3 class="formule__nom">{m.nom.replace('Menu ', '').replace(/[«»]/g, '').trim()}</h3>
+            <p class="formule__prix">{prix(m.prix)}</p>
+            <p class="formule__desc">{corps(m)}.</p>
+            <p class="formule__accord">Accord mets, vins et café <strong class="nombre">{accord(m)}&nbsp;€</strong> par personne</p>
+          </article>
+        ))}
+        <article class="formule formule--enfant">
+          <h3 class="formule__nom">Menu enfant</h3>
+          <p class="formule__prix">{prix(enfant.prix)}</p>
+          <p class="formule__desc">{enfant.description}.</p>
+        </article>
+      </div>
+      <p class="carte-menus__note">Le menu « Bon Plan » est servi le jeudi soir, le vendredi midi et le samedi midi : demandez-le au téléphone.</p>
+    </div>
+  </section>
+
+  <div class="carte-plats">
+    {carte.map((r) => (
+      <section id={ids[r.rubrique]} class="rubrique" tabindex="-1" aria-labelledby={`${ids[r.rubrique]}-h`}>
+        <h2 id={`${ids[r.rubrique]}-h`} class="rubrique__titre"><span class="rubrique__nom">{courts[r.rubrique]}</span> {titres[r.rubrique]}</h2>
+        {r.plats.every((p) => !p.prix) && <p class="rubrique__note">Prix affichés sur place.</p>}
+        <ul class="plats">
+          {r.plats.map((p) => (
+            <li class="plat">
+              <p class="plat__ligne"><span class="plat__nom">{p.nom}</span>{p.prix && <span class="plat__prix">{p.prix}</span>}</p>
+              <p class="plat__desc">{p.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <script>
+    // Rubrique en cours (S10) : IntersectionObserver, reflété par aria-current.
+    const liens = [...document.querySelectorAll('.rubriques a')];
+    const parId = new Map(liens.map((a) => [a.getAttribute('href').slice(1), a]));
+    const visibles = new Set();
+    const marque = () => {
+      const sections = [...document.querySelectorAll('.rubrique')].filter((s) => visibles.has(s.id));
+      const courante = sections[0];
+      liens.forEach((a) => a.removeAttribute('aria-current'));
+      if (courante) parId.get(courante.id)?.setAttribute('aria-current', 'true');
+    };
+    const io = new IntersectionObserver((entrees) => {
+      entrees.forEach((e) => (e.isIntersecting ? visibles.add(e.target.id) : visibles.delete(e.target.id)));
+      marque();
+    }, { rootMargin: '-140px 0px -55% 0px' });
+    document.querySelectorAll('.rubrique').forEach((s) => io.observe(s));
+  </script>
+</Base>

@@ -1,0 +1,31 @@
+---
+import { horaires } from '../lib/data.mjs';
+interface Props { variante?: 'grille' | 'pied' }
+const { variante = 'grille' } = Astro.props;
+---
+{variante === 'grille' ? (
+  <table class="horaires">
+    <caption class="sr-only">Services de la semaine</caption>
+    <thead>
+      <tr><th scope="col"><span class="sr-only">Jour</span></th><th scope="col">Midi</th><th scope="col">Soir</th></tr>
+    </thead>
+    <tbody>
+      {horaires.map((h) => (
+        <tr data-jour={h.jour}>
+          <th scope="row">{h.jour}</th>
+          <td class={h.midi ? 'est-ouvert' : 'est-ferme'}>{h.midi ? 'Service' : 'Fermé'}</td>
+          <td class={h.soir ? 'est-ouvert' : 'est-ferme'}>{h.soir ? 'Service' : 'Fermé'}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+) : (
+  <dl class="horaires-pied">
+    {horaires.map((h) => (
+      <div data-jour={h.jour}>
+        <dt>{h.jour}</dt>
+        <dd>{h.ferme ? 'fermé' : [h.midi && 'midi', h.soir && 'soir'].filter(Boolean).join(' et ')}</dd>
+      </div>
+    ))}
+  </dl>
+)}

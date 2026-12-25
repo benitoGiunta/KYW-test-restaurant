@@ -1,0 +1,113 @@
+---
+import KywFooter from '@kyw/footer';
+import Horaires from '../components/Horaires.astro';
+import { nom, telAffiche, telLien, email, reservation, adresseLigne, itineraire, facebook, facebookBarabas } from '../lib/data.mjs';
+import '../styles/tokens.css';
+import '../styles/site.css';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'carte' | 'maison' | 'infos'; appel: string; appelTexte: string }
+const { titre, description, page, appel, appelTexte } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const liens = [
+  { cle: 'carte', href: `${base}carte/`, label: 'La carte' },
+  { cle: 'maison', href: `${base}maison/`, label: 'La maison' },
+  { cle: 'infos', href: `${base}infos/`, label: 'Infos et horaires' },
+];
+const favicon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M2 6 30 2 8 30z" fill="#D4240A"/></svg>');
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{titre}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={titre} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#F3F5F7" />
+  <link rel="icon" href={favicon} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" />
+  <slot name="head" />
+</head>
+<body data-page={page}>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="entete__nom" href={base} aria-current={page === 'accueil' ? 'page' : undefined}>{nom}</a>
+    <nav id="menu" class="entete__nav" popover aria-label="Pages">
+      <ul>
+        <li class="entete__accueil"><a href={base} aria-current={page === 'accueil' ? 'page' : undefined}>Accueil</a></li>
+        {liens.map((l) => <li><a href={l.href} aria-current={page === l.cle ? 'page' : undefined}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="bouton-entete" href={reservation} rel="noopener">Réserver</a>
+    <button class="entete__menu" type="button" popovertarget="menu" aria-label="Ouvrir le menu des pages">Menu</button>
+  </header>
+
+  <main id="contenu">
+    <slot />
+  </main>
+
+  <section class="appel" aria-labelledby="appel-titre">
+    <div class="appel__inner">
+      <h2 id="appel-titre" class="appel__titre">{appel}</h2>
+      <p class="appel__texte">{appelTexte}</p>
+      <div class="appel__actions">
+        <a class="bouton-blanc" href={telLien}>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+          <span>{telAffiche}</span>
+        </a>
+        <a class="lien-blanc" href={reservation} rel="noopener">Réserver en ligne</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pied" aria-label="Le D'Arville">
+    <div class="pied__inner">
+      <div class="pied__bloc pied__adresse">
+        <p class="pied__nom">{nom}</p>
+        <address>
+          <p>{adresseLigne}</p>
+          <p><a class="lien-pied" href={itineraire} rel="noopener">Itinéraire</a></p>
+          <p><a class="lien-pied" href={telLien}>{telAffiche}</a></p>
+          <p><a class="lien-pied" href={`mailto:${email}`}>{email}</a></p>
+        </address>
+        <a class="bouton-contour" href={reservation} rel="noopener">Réserver une table</a>
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre">La semaine</p>
+        <Horaires variante="pied" />
+      </div>
+      <div class="pied__bloc">
+        <p class="pied__titre">Pages</p>
+        <ul class="pied__liens">
+          <li><a class="lien-pied" href={base}>Accueil</a></li>
+          {liens.map((l) => <li><a class="lien-pied" href={l.href}>{l.label}</a></li>)}
+        </ul>
+        <p class="pied__titre">Facebook</p>
+        <ul class="pied__liens">
+          <li><a class="lien-pied" href={facebook} rel="noopener">Le D'Arville</a></li>
+          <li><a class="lien-pied" href={facebookBarabas} rel="noopener">La Suite du D'Arville</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+  <KywFooter base={import.meta.env.BASE_URL} />
+
+  <script is:inline>
+    // Jour courant (heure de Bruxelles) : la classe n'ajoute qu'une mise en évidence, le contenu reste lisible sans JS.
+    (function () {
+      try {
+        var j = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', timeZone: 'Europe/Brussels' }).format(new Date()).toLowerCase();
+        document.querySelectorAll('[data-jour="' + j + '"]').forEach(function (el) {
+          el.classList.add('est-aujourdhui');
+          el.setAttribute('aria-current', 'date');
+        });
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
