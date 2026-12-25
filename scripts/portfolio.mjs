@@ -10,6 +10,7 @@ const racine = resolve(new URL('..', import.meta.url).pathname);
 // (table « categorie »). À compléter à chaque nouveau portfolio.
 const CATEGORIES = { 'entreprise-generale': { categorie_id: 1, categorie: 'Entreprises générales (résidentiel)' },
   'entreprise-generale-v2': { categorie_id: 1, categorie: 'Entreprises générales (v2)' },
+  'entreprise-generale-v3': { categorie_id: 1, categorie: 'Entreprises générales (v3)' },
   'consultants-gestion': { categorie_id: 21, categorie: 'Consultants en gestion' },
   avocats: { categorie_id: 67, categorie: 'Avocats : cabinets indépendants et associés' },
   'installation-electrique': { categorie_id: 41, categorie: 'Installation électrique : électriciens résidentiels et petits tertiaires' } };
