@@ -16,3 +16,4 @@ Dev : Workflow agents/avocat/<v>/workflow-avocat.js ; correction : Agent identif
 - 25/12 01:17 : limite de 5 h atteinte (reset 03:20 UTC). À reprendre : lydie-potelle (wf_14250222-e2d), stubla (wf_8d45d9bf-723) et huet-duvivier (wf_44b73db2-276) par resumeFromRunId ; corrections derenne-associes après captures.
 - 25/12 03:22 : reprise après la limite : stubla, huet-duvivier, lydie-potelle relancés (resumeFromRunId) ; corrections derenne-associes lancées (3 variantes). huet-duvivier : avocat-namur.be est un service tiers, seul avocatshd.be est le site du cabinet.
 - 25/12 03:50 → 11:00 : limite HEBDOMADAIRE atteinte (corrections derenne portfolio, dev stubla/huet/lydie coupés). 25/12 11:10 : relance sur demande (« relance ») : stubla, huet-duvivier, lydie-potelle (resumeFromRunId), correction derenne portfolio (SendMessage).
+- 25/12 11:10 : derenne-associes corrigé (7 problèmes, 1 déontologie : promesse retirée).
